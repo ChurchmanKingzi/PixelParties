@@ -4389,17 +4389,40 @@ function academyLinesFromClient(raw) {
   for (const k of ['greeting', 'victory', 'defeat', 'heroKilled']) if (typeof raw[k] === 'string' && raw[k].length <= 240) out[k] = raw[k];
   return Object.keys(out).length ? out : null;
 }
-// Ziel eines Academy-Duells (academy/src/game-bridge.js `step.goal`, Town Rally 97e): { winBy: X } = Rowan muss in seinen ersten
-// X eigenen Zügen gewinnen (beginnt der X+1. Zug des Gegners nach Rowans X. Zug, endet die Partie als verfehlt, Grund 'goal_missed');
-// { survive: N } = Rowan steht noch, wenn sein N+1. Zug beginnen würde (Partie endet als geschafft, Grund 'goal_survived' — kein
-// Sieg: keine Siegesfolgen, academyGoalWrap/endCampaignBattle). Gezählt werden begonnene eigene Züge (gs._goalTurns, je Seite), nicht
-// gs.turn; übersprungene Züge (Zhu) zählen nicht. Unbekannt/ungültig → null (normales Duell).
+// Ziel eines Academy-Duells (academy/src/game-bridge.js `step.goal`; Renn- und Ausdauerduelle, zuerst Town Rally 97e):
+//   { winBy: X }   Rennen: Rowan muss bis zum ENDE SEINES X. EIGENEN ZUGS gewinnen — egal wer anfängt, er hat genau X eigene Züge.
+//                  Beginnt danach irgendein Zug (der des Gegners oder ein Extrazug Rowans), endet die Partie als verfehlt
+//                  (Grund 'goal_missed'). Zugende-Effekte von Rowans X. Zug zählen noch, Zugbeginn-Effekte des nächsten nicht mehr.
+//   { survive: N } Durchhalten: Rowan steht noch, wenn sein N+1. Zug beginnen würde (Partie endet als geschafft, Grund 'goal_survived'
+//                  — kein Sieg: keine Siegesfolgen, academyGoalWrap/endCampaignBattle). Ein echter Sieg zählt natürlich auch.
+//   foe (optional, bei beiden Zielen): Spielregeln zugunsten des Gegners —
+//     extraAction: true  → der Gegner hat in JEDER seiner Action Phases eine Zusatz-Action (gs.extraActionEachPhase, Engine
+//                          `_zusatzActionJePhase`: derselbe zweite Platz wie Torchure, die CPU nutzt ihn wie jede Bonus-Action)
+//     first: true        → der Gegner beginnt die Partie, AUSSER Rowan hat einen Effekt, der ihn anfangen lässt (academyDrink.first)
+// Gezählt werden begonnene eigene Züge (gs._goalTurns, je Seite), nicht gs.turn; übersprungene Züge (Zhu) zählen nicht.
+// Unbekannt/ungültig → null (normales Duell).
 function academyGoalFromClient(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const n = (v) => { const k = Math.floor(Number(v)); return k >= 1 && k <= 40 ? k : null; };
-  if (n(raw.winBy)) return { winBy: n(raw.winBy) };
-  if (n(raw.survive)) return { survive: n(raw.survive) };
-  return null;
+  const g = n(raw.winBy) ? { winBy: n(raw.winBy) } : n(raw.survive) ? { survive: n(raw.survive) } : null;
+  if (!g) return null;
+  const f = raw.foe;
+  if (f && typeof f === 'object' && !Array.isArray(f)) {
+    const foe = {};
+    if (f.extraAction === true) foe.extraAction = true;
+    if (f.first === true) foe.first = true;
+    if (Object.keys(foe).length) g.foe = foe;
+  }
+  return g;
+}
+// Wer ein Academy-Duell beginnt (0 = Rowan, 1 = Gegner): ein Effekt, der Rowan anfangen lässt (Getränk/Buff: academyDrink.first),
+// geht vor; sonst beginnt der Gegner, wenn das Ziel es verlangt (goal.foe.first); sonst entscheidet der Zufall.
+function academyFirstPlayer(campaign) {
+  if (campaign && campaign.academy) {
+    if (campaign.academyDrink && campaign.academyDrink.first) return 0;
+    if (campaign.goal && campaign.goal.foe && campaign.goal.foe.first) return 1;
+  }
+  return Math.random() < 0.5 ? 0 : 1;
 }
 // Zählt die begonnenen Züge je Seite und beendet ein Academy-Duell mit Ziel am Zugbeginn (nach allen Zugende-Effekten des vorigen
 // Zugs, vor allen Zugbeginn-Effekten des neuen). Nur im echten Spiel, nie in einer MCTS-Simulation. Ohne Ziel wird nur gezählt.
@@ -4412,7 +4435,8 @@ function academyGoalWrap(engine) {
     if (gs && !gs.result && !this._inMctsSim && !this._fastMode && !this.isPuzzle) {
       const t = gs._goalTurns || (gs._goalTurns = [0, 0]), p = gs.activePlayer, g = gs.campaignGoal;
       if (g && g.survive && p === 0 && t[0] >= g.survive && typeof this.onGameOver === 'function') { this.onGameOver(this.room, 0, 'goal_survived'); return; }
-      if (g && g.winBy && p === 1 && t[0] >= g.winBy && typeof this.onGameOver === 'function') { this.onGameOver(this.room, 1, 'goal_missed'); return; }
+      // Rennen: nach Rowans X. Zug beginnt kein Zug mehr — weder der des Gegners noch ein Extrazug Rowans
+      if (g && g.winBy && (p === 0 || p === 1) && t[0] >= g.winBy && typeof this.onGameOver === 'function') { this.onGameOver(this.room, 1, 'goal_missed'); return; }
       if (p === 0 || p === 1) t[p] = (t[p] || 0) + 1;
     }
     return orig.apply(this, args);
@@ -20410,7 +20434,11 @@ io.on('connection', (socket) => {
       room.gameState.campaignArena = campaign.arena || null;   // Kampffeld des Duells (Client: app-fx-55)
       room.gameState.isAnte = !!campaign.ante;
       // Academy: Ziel des Duells (Town Rally: Rennen/Durchhalten, academyGoalWrap) und Zugzähler je Seite (Ergebnis `turns`)
-      if (campaign.academy) { room.gameState.campaignGoal = campaign.goal || null; room.gameState._goalTurns = [0, 0]; }
+      if (campaign.academy) {
+        room.gameState.campaignGoal = campaign.goal || null; room.gameState._goalTurns = [0, 0];
+        // Ausdauerduell: der Gegner hat in jeder Action Phase eine Zusatz-Action (Engine `_zusatzActionJePhase`)
+        if (campaign.goal && campaign.goal.foe && campaign.goal.foe.extraAction) room.gameState.extraActionEachPhase = [false, true];
+      }
       // Testschalter (siehe CAMPAIGN_TEST_ENEMY_HP): greift NACH
       // setupGameState und VOR startGameEngine, damit die Engine die
       // gesenkten Werte als Ausgangslage übernimmt.
@@ -20450,7 +20478,7 @@ io.on('connection', (socket) => {
         if (/^data:image\/png;base64,[A-Za-z0-9+/=]{16,24000}$/.test(pa)) room.gameState.players[0].avatar = pa;
       }
     }
-    const firstPlayer = Math.random() < 0.5 ? 0 : 1;
+    const firstPlayer = campaign ? academyFirstPlayer(campaign) : (Math.random() < 0.5 ? 0 : 1);   // Academy: Ziel/Getränk bestimmen den Beginn
     console.log(`[SP trace] firstPlayer=${firstPlayer} (0=human, 1=CPU)`);
     await startGameEngine(room, roomId, firstPlayer, (engine) => {
       engine.onGameOver = (r, winnerIdx, reason) => (campaign
@@ -20680,12 +20708,14 @@ io.on('connection', (socket) => {
           ante: false, retry: false, academy: true, academyDeck: deck, playerName, playerAvatar,
           academyUp: (opponentUp && typeof opponentUp === 'object' && !Array.isArray(opponentUp)) ? opponentUp : null,
           academySleeve: (typeof sleeve === 'string' && /^[a-z0-9-]{1,60}$/.test(sleeve)) ? sleeve : null,
-          // Getränk aus dem Café (academy/src/drinks.js): The Mulligan = bis zu zwei zusätzliche Mulligans, Top Deck = oberste Karte sehen
-          academyDrink: (drinkFx && typeof drinkFx === 'object') ? { mulligans: Math.max(0, Math.min(2, Math.floor(Number(drinkFx.mulligans) || 0))), peek: drinkFx.peek === true } : null,
+          // Getränk aus dem Café (academy/src/drinks.js): The Mulligan = bis zu zwei zusätzliche Mulligans, Top Deck = oberste Karte sehen;
+          // first = Rowan beginnt die Partie (geht auch vor goal.foe.first, academyFirstPlayer)
+          academyDrink: (drinkFx && typeof drinkFx === 'object') ? { mulligans: Math.max(0, Math.min(2, Math.floor(Number(drinkFx.mulligans) || 0))), peek: drinkFx.peek === true, first: drinkFx.first === true } : null,
           // Friday Night Draft (academy/src/fnd.js): die Figur spielt ein Deck aus dem Draft-Pool (academy_fnd_*) — ihre Sprüche zum eigenen
           // Deck passen dann nicht; die Academy schickt eigene ({ greeting, victory, defeat, heroKilled }, nur Text)
           academyLines: academyLinesFromClient(lines),
-          // Town Rally (academy/src/97e-rally-harbor.js): Ziel { winBy } / { survive } (academyGoalFromClient, academyGoalWrap)
+          // Renn-/Ausdauerduell (Town Rally 97e-rally-harbor.js): Ziel { winBy } / { survive }, optional foe { extraAction, first }
+          // (academyGoalFromClient, academyGoalWrap, academyFirstPlayer)
           goal: academyGoalFromClient(goal),
           // Swap Night (academy/src/96-lanes.js): die Figur spielt Rowans Deck (gleiche Prüfung wie das Spielerdeck), Rowan spielt ihres.
           // Town Rally (academy/src/97a-rally-shop.js, step.opponentDeckOverride in game-bridge.js): ausdrücklich übergebenes Gegnerdeck
