@@ -70,6 +70,19 @@
 .cm-root [hidden]{display:none!important}`;
 
   // what things say when looked at (by sprite name without its direction; first match wins)
+  // Anschlagbretter im Freien (Objekt „notice“), je nach nächstem Ort
+  const NOTICES = {
+    '': 'A notice board: club sign-ups, a lost deck box and a timetable nobody has updated.',
+    great_arena: 'Fixtures for the Arena: exhibition nights, the Battle Team\'s tryout dates, and a sign-up sheet for line judges with one name on it.',
+    quad: 'Ladder notices, club sign-ups, a lost deck box ("REWARD: gratitude") and a campus map with YOU ARE HERE rubbed off by fingers.',
+    design_lab: 'A call for playtesters, the print room schedule, and a sketch of a card nobody has claimed.',
+    commons_beach: 'The Commons board: a chore rota in Mama\'s handwriting, one lost sandal, and a reminder in red that supper is at six.',
+    job_board: 'Club posters, and an arrow pointing inside: JOB BOARD. Slips on the cork wall.',
+    w_bandstand: 'Concert dates for the bandstand, mostly in the past, and a poster for a choir that badly wants basses.',
+    old_observatory: 'Notices about the observatory\'s opening hours, curled with damp. The newest is eleven years old.',
+    w_ranger_lodge: 'Trail notices from the ranger: two paths closed, the fire-risk arrow on "moderate", and a drawing of a goat marked DO NOT FEED.',
+    w_townhall: 'Lost cats, a choir rota and tear-off slips for odd jobs.'
+  };
   const LOOK = [
     [/^i_x(loom|spinning|sewing)/, 'Thread, treadle and a half-finished length of cloth. Somebody works here every day.'],
     [/^i_x(forge|anvil|bellows|grindstone)/, 'Soot, scale and the smell of hot iron.'],
@@ -433,6 +446,12 @@
         if (A.signs) for (const sg of A.signs) if (sg[0] * T + 8 === o[1] && sg[1] * T + 16 === o[2]) own = sg[2];
         const written = own || pl.sign || String(pl.name || '').replace(/\s+—\s+/g, ' · ').toUpperCase();
         return { kind: 'sign', title: de ? 'Das Schild' : 'The sign', text: (de ? 'Darauf steht: ' : 'It reads: ') + '\u201c' + written + '\u201d' };
+      }
+      if (n === 'notice') {                              // Anschlagbrett im Freien: Text nach dem nächsten Ort (vorher ganz ohne Text)
+        for (const sp of spots) if (sp.map === A.id && Math.abs(sp.x - o[1]) < 24 && Math.abs(sp.y - o[2]) < 24) return null;   // hat das Brett eine Handlung (Stadt-Aushang), geht die vor
+        let best = null, bd = 24 * 24;                   // der nächste Ort der Karte (die Bretter stehen bis zu 21 Zellen von ihm)
+        for (const p of A.places) { const d = (p.x - o[1] / T) ** 2 + (p.y - o[2] / T) ** 2; if (d < bd) { bd = d; best = p; } }
+        return { kind: 'object', title: '', text: NOTICES[best && best.id] || NOTICES[''], name: n };
       }
       for (const [re, text] of LOOKS) if (re.test(n)) return text ? { kind: 'object', title: '', text, name: n } : null;
       return null;

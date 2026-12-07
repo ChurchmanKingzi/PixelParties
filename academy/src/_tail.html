@@ -578,7 +578,7 @@ async function talkTo(o){
   }, walk ? [] : [sprite], o.free || (o.at && nah(o.at, S.location)) ? S.location : (o.at || S.location));
 }
 async function talkFollower(id){
-  if (busy) return; const sc = DATA.followers[id]; if (!sc) return;
+  if (busy) return; const sc = (S.flags.d2_walk && STORY.scenes['d2walk_' + id]) ? 'd2walk_' + id : DATA.followers[id]; if (!sc) return;   // Gang zum Quad an Tag 2 (46-day2-breakfast.js)
   convWith = id; talkConv = true;
   await conversation(async () => { await playScene(sc, true); }, [id], S.location);
 }
@@ -681,6 +681,9 @@ const baseMap = (id) => String(id || '').replace(/__\d+$/, '');
 function zoneRule(){
   if (!S) return null;
   { const xr = typeof window.ppZoneExtra === 'function' ? window.ppZoneExtra(S) : null; if (xr) return xr; }   // Sonderregel anderer Dateien (Town Rally, 97t)
+  // Tag 2 bis nach Orientation (Tour vorbei, spätestens 15 Uhr): nur der Campus im engeren Sinn (Wunsch des Autors), ohne
+  // Klippenweg, Landzunge und Wellenbrecher; Haupttor (Station der Tour) und Spectral Tower gehören dazu (Mama an Tag 1)
+  if (S.day === 2 && !(S.flags && S.flags.or_tour_done) && S.minutes < 900) return { ok: (m) => DAY2_CAMPUS.indexOf(baseMap(m)) >= 0, say: "Mama said campus only until Orientation's done." };
   if (S.day !== 1) return zoneSteps();
   const ph = S.vars && S.vars.pl_phase;
   if (!ph && S.minutes < 810 && S.flags && (S.scenesDone || {}).commons_arrival) return { ok: (m) => baseMap(m) === 'commons', say: "I should look around here first and get to know people." };
@@ -695,6 +698,7 @@ function zoneRule(){
 // Freyas First Friday in der Cove an Tag 12 (55). Gebiete, die in keiner Stufe stehen (Fähre, Sonderkarten), sind nie gesperrt.
 // Die Wegekarten der größeren Insel (mapgen/world_plan.py, dort `zone`) hängen an der Stufe des Ortes, zu dem sie führen: der South Walk
 // (Campus – Commons), Cliff Walk, Headland und Breakwater gehören zum Campus, Hafenstraße und Küstenstraße zur Stadt usw.
+const DAY2_CAMPUS = ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons', 'south_walk', 'gate', 'spectral'];
 const ZONE_CAMPUS = ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons', 'gate', 'spectral', 'south_walk', 'cliff_walk', 'headland', 'breakwater'];
 const ZONE_STEPS = [
   { maps: ['town_north', 'harbour', 'lighthouse', 'tide', 'harbor_road', 'toll_bridge', 'ferry_bay', 'saltings', 'fields', 'old_lanes', 'church_hill', 'terraces', 'market', 'shipyard', 'fishers_row', 'point_road', 'cove_path', 'spit'], name: 'Port Mulligan, Mulligan Point and Driftwood Cove',
