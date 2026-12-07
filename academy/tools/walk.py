@@ -14,7 +14,8 @@ Ein Schritt-Bild (Kontaktpose) entsteht so:
     in heller Kleidung endet, liegt die Hüfte. Bei Kleidern und Mänteln bleiben so nur die Füße unter dem Saum übrig.
     Beinpixel sind die Pixel unterhalb der Hüfte, die über der Breite der Füße liegen; Hände, Taschen, Schirme daneben
     gehören zum Oberkörper.
-  * Oberkörper (alles andere) 1 px tiefer: die Hüfte sinkt beim Aufsetzen (nicht bei sehr kurzen Beinen unter Kleidern).
+  * Oberkörper (alles andere) 1 px tiefer: die Hüfte sinkt beim Aufsetzen, bei jeder Figur (Spielgestalter: auch Figuren in
+    langen Gewändern wippen). Schaut nur der Fuß unter dem Saum hervor, liegt der zur Kamera nähere Fuß vor dem Saum.
   * von vorn/hinten/schräg: das hintere Bein hebt den Fuß 1 px; schräg setzt das vordere Bein zusätzlich 1 px in
     Blickrichtung auf und das hintere 1 px dagegen. Welches Bein vorn ist, folgt der Blickrichtung (linke Seite der
     Figur bei Blick (fx, fy) liegt in Richtung (fy, −fx), y nach unten).
@@ -123,8 +124,8 @@ def step(px, d, left_first, legs, fw, fh, ax):
     seam, hip, ybot = legs
     fx, fy = FACE[d]
     A, B, rest = split(px, seam, hip, ybot, ax)
-    short = ybot - hip <= 2                                 # nur Füße unter einem Saum: kein Absinken
-    sink = 0 if short else 1
+    short = ybot - hip <= 2                                 # nur Füße unter einem Saum (Kleid, Robe, langer Mantel)
+    sink = 1                                                # die Hüfte sinkt beim Aufsetzen, bei jeder Figur
     out = {}
     if fx and not fy:                                       # Seite: Schrittstellung
         legs_all = {**A, **B}
@@ -145,6 +146,13 @@ def step(px, d, left_first, legs, fw, fh, ax):
     fwd, back = (B, A) if left_is_B == left_first else (A, B)
     if not left_first and lx == 0: fwd, back = B, A
     sx = fx                                                  # schräg: vorderes Bein in Blickrichtung
+    if short:                                                # Füße unter dem Saum: der zur Kamera nähere Fuß liegt vor dem
+        near_fwd = fy > 0                                    # gesunkenen Saum, der fernere dahinter (sonst verschwänden beide)
+        far, far_d, near, near_d = (back, (-sx if fx else 0, -1), fwd, (sx if fx else 0, 0)) if near_fwd else (fwd, (sx if fx else 0, 0), back, (-sx if fx else 0, -1))
+        paint(out, far, far_d[0], far_d[1], fh, fw)
+        paint(out, rest, 0, sink, fh, fw)
+        paint(out, near, near_d[0], near_d[1], fh, fw)
+        return out
     paint(out, back, -sx if fx else 0, -1, fh, fw)
     paint(out, fwd, sx if fx else 0, 0, fh, fw)
     paint(out, rest, 0, sink, fh, fw)
