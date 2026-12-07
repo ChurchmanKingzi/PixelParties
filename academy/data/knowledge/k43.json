@@ -59,6 +59,12 @@
    "cat": "event",
    "deep": false,
    "text": "During Fiona's ghost story at the Bonfire Mixer he stood at the very edge of the light, pretending to be leaving, and did not leave until it was over."
+  },
+  "rafa_x_bonfire_grill": {
+   "who": "rafa",
+   "cat": "event",
+   "deep": false,
+   "text": "At the Bonfire Mixer he worked Hedda's clean grill under her supervision, saying aloud every turn of the corn so she could hear that nothing went near a sausage."
   }
  },
  "sources": [
@@ -398,7 +404,7 @@
    "to": "22:45"
   },
   {
-   "key": "willas_x_bonfire_grill",
+   "key": "rafa_x_bonfire_grill",
    "scene": "bf_shell",
    "file": "52-bonfire.js",
    "day": 5,

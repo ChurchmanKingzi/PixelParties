@@ -4024,6 +4024,14 @@
    "how": "Notice an empty velvet slot in her suite, or meet her by chance near the pawn shop.",
    "sources": []
   },
+  "jessica_11": {
+   "who": "jessica",
+   "cat": "trait",
+   "text": "She plays the violin to concert standard and brought it to the island in the third of her trunks, in a case with a blue ribbon.",
+   "deep": false,
+   "how": "Bonfire Mixer (Day 5), once Ed's guitar has tried her patience.",
+   "sources": []
+  },
   "jessica_like_1": {
    "who": "jessica",
    "cat": "like",
@@ -13851,6 +13859,14 @@
      "cond": "option \"Nobody. The door was open.\""
     }
    ]
+  },
+  "gideon_9": {
+   "who": "gideon",
+   "cat": "trait",
+   "text": "The narrowest of his four cases holds a violin he has not once opened on the island.",
+   "deep": false,
+   "how": "Trusted; or notice his gloved fingers keeping time on a seam when someone plays.",
+   "sources": []
   },
   "gideon_like_1": {
    "who": "gideon",
@@ -34190,6 +34206,14 @@
    "how": "Trusted; or catch him at one.",
    "sources": []
   },
+  "tobias_10": {
+   "who": "tobias",
+   "cat": "trait",
+   "text": "Classical music is his guilty pleasure: he can name most pieces within a few bars, from the one radio station in the care home that had no adverts, and would much rather nobody knew.",
+   "deep": false,
+   "how": "Bonfire Mixer (Day 5), when Jessica plays; or the music room.",
+   "sources": []
+  },
   "tobias_like_1": {
    "who": "tobias",
    "cat": "like",
@@ -34874,6 +34898,14 @@
      "note": "WIDERSPRUCH zur Bibel ed_8 (Hut des älteren Bruders); Zeit geschätzt (Fährüberfahrt)"
     }
    ]
+  },
+  "ed_9": {
+   "who": "ed",
+   "cat": "trait",
+   "text": "He signed Guitar No. 6 out of the music room for the Bonfire Mixer and knows three chords, all of them cheerful, which he plays to everything.",
+   "deep": false,
+   "how": "Bonfire Mixer (Day 5), or the sign-out book in the music room.",
+   "sources": []
   },
   "ed_like_1": {
    "who": "ed",
@@ -95339,17 +95371,6 @@
      "how": "told",
      "learner": "rowan",
      "note": "bonfire: day 5 evening to day 6 10:00"
-    },
-    {
-     "scene": "bf_shell",
-     "file": "52-bonfire.js",
-     "day": 5,
-     "from": "21:00",
-     "to": "21:40",
-     "how": "seen",
-     "learner": "rowan",
-     "cond": "Option: zum Grill",
-     "note": "k43"
     }
    ],
    "added_by": "k10"
@@ -104342,6 +104363,27 @@
    ],
    "added_by": "k43"
   },
+  "rafa_x_bonfire_grill": {
+   "who": "rafa",
+   "cat": "event",
+   "text": "At the Bonfire Mixer he worked Hedda's clean grill under her supervision, saying aloud every turn of the corn so she could hear that nothing went near a sausage.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bf_shell",
+     "file": "52-bonfire.js",
+     "day": 5,
+     "from": "21:00",
+     "to": "21:40",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option: zum Grill",
+     "note": "k43"
+    }
+   ],
+   "added_by": "k43"
+  },
   "bex_x_projector": {
    "who": "bex",
    "cat": "skill",
@@ -107140,7 +107182,7 @@
   "rafa_x_banquet": {
    "who": "rafa",
    "cat": "event",
-   "text": "At the Bonfire Mixer he laid out a banquet on three borrowed bungalow doors; Keoni wrote repair slips for the doors and ate anyway, and Hedda was first in line.",
+   "text": "At the Bonfire Mixer he and Baylee laid out a banquet on three borrowed bungalow doors; Teobalt noted the doors down for rehanging and ate anyway, and Hedda was first in the line again.",
    "deep": false,
    "how": "",
    "sources": [
@@ -107151,7 +107193,7 @@
      "from": "20:05",
      "to": "20:45",
      "how": "seen",
-     "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys,willas,ophelia,keoni,pilar,thandi,gani",
+     "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys",
      "cond": "immer (Bankett)",
      "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
     }
@@ -107172,7 +107214,7 @@
      "from": "20:05",
      "to": "20:45",
      "how": "seen",
-     "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys,willas,ophelia,keoni,pilar,thandi,gani",
+     "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys",
      "cond": "immer (Freddie fragt Teobalt)",
      "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
     }
@@ -107182,7 +107224,7 @@
   "ashton_x_waltz_jessica": {
    "who": "ashton",
    "cat": "event",
-   "text": "At the Bonfire Mixer he and Jessica waltzed to slack-key guitar on wet sand, the only two people on the beach who knew the steps. Her 'one song' became three.",
+   "text": "At the Bonfire Mixer he and Jessica waltzed to Ed's three guitar chords on wet sand, the only two people on the beach who knew the steps. Her 'one song' became three.",
    "deep": false,
    "how": "",
    "sources": [
@@ -107193,7 +107235,7 @@
      "from": "20:05",
      "to": "20:45",
      "how": "seen",
-     "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys,willas,ophelia,keoni,pilar,thandi,gani",
+     "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys",
      "cond": "immer",
      "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
     }
@@ -107214,17 +107256,17 @@
      "from": "20:05",
      "to": "20:45",
      "how": "seen",
-     "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys,willas,ophelia,keoni,pilar,thandi,gani",
+     "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys",
      "cond": "immer",
      "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
     }
    ],
    "added_by": "k52"
   },
-  "inya_x_dance_off_gani": {
+  "inya_x_dance_off_sunny": {
    "who": "inya",
    "cat": "event",
-   "text": "At the Bonfire Mixer she challenged Gani to a dance-off over the arcade high score, lost by a mile, and booked a rematch on the spot.",
+   "text": "At the Bonfire Mixer she challenged Sunny to a dance-off, lost by a mile knee-deep in the shallows, and booked a rematch on dry land.",
    "deep": false,
    "how": "",
    "sources": [
@@ -107235,8 +107277,29 @@
      "from": "20:05",
      "to": "20:45",
      "how": "seen",
-     "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys,willas,ophelia,keoni,pilar,thandi,gani",
+     "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys",
      "cond": "ohne Inya-Route",
+     "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
+    }
+   ],
+   "added_by": "k52"
+  },
+  "tobias_x_names_bach": {
+   "who": "tobias",
+   "cat": "event",
+   "text": "At the Bonfire Mixer he named Jessica's Bach from his rock before he could stop himself ('Radio. In the home.'); she let him choose the next piece.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bf_dance",
+     "file": "52b-mixer-dance.js",
+     "day": 5,
+     "from": "20:05",
+     "to": "20:45",
+     "how": "seen",
+     "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys",
+     "cond": "immer (Musik)",
      "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
     }
    ],

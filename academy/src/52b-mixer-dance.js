@@ -3,17 +3,20 @@
 //   1. DAS DATE mit der Partnerin, die Rowan eingeladen hat (STORY.romance.route, 42b-romance-route.js). Die Partnerin führt,
 //      Rowan hat nur wenige Wahlen; die Szenen laufen als Ereignisse dort, wo Rowan gerade ist, und bringen ihn zum Feuer.
 //        · Inya  (date_inya, ab 10:00, sobald die Freizeit beginnt): ihre Liste „alles, was man an einem Freitag tun kann,
-//          gerankt“: Tanzautomat in Coin-Op Cove (anonymer Highscore, siehe Gani), Möhren am Hafen, Deck-Tuning auf ihren Stufen.
+//          gerankt“: Tanzautomat in Coin-Op Cove (anonymer Highscore, bleibt ein Rätsel), Möhren am Hafen, Deck-Tuning auf ihren Stufen.
 //        · Marit (date_marit, 14:30–17:30): Probe im Little Theater für den gemeinsamen Auftritt; date_marit_dune (19:10–19:40):
 //          der Auftritt die Düne hinunter (bf_crowd liest date_marit_entrance).
 //        · Pippa (date_pippa, 16:15–17:45): Golden Hour an den Tide Pools, Kamera; endet an der Bonfire Pit.
 //        · Fiona (date_fiona, 18:50–19:45): erscheint erst in der Dämmerung, will dafür bis in die Nacht bleiben.
 //      Am Feuer: der Tanz mit der Partnerin (date_dance_<id>, aus bf_dance) und danach das „Danach“ (date_after_<id>, aus
 //      bf_embers in 52-bonfire.js). Fionas Danach geht über Mitternacht (Klippenpfad, Leuchtturm) und endet mit sleep.
-//   2. DER MIXER SELBST (bf_dance, Beat nach bf_song, etwa 20:10): Rafas Bankett auf drei ausgehängten Bungalowtüren, Musik
-//      (Keonis Radio mit Slack-Key-Gitarre, Thandi singt die Basslinie, Mama Odalys einen Bolero), Pilar erklärt das Tanzen
-//      zur Pflicht. Viele kleine Auftritte: Mama und Baylee, Freddie holt Teobalt zum Tanz (er schreibt es erst auf die Rota),
-//      Gani verrät sich als Arcade-Geist, Ashton und Jessica walzern, Rafa und Hedda, Inya gegen Gani (ohne Inya-Route) u. a.
+//   2. DER MIXER SELBST (bf_dance, Beat nach bf_song, etwa 20:10): Rafas Bankett auf drei ausgehängten Bungalowtüren (Rafa und
+//      Baylee tragen), Musik nur von Erstklässlern: Ed mit einer Gitarre aus dem Musikraum (drei Akkorde, alle fröhlich),
+//      Jessica lässt Ashton ihre Geige aus dem dritten Koffer holen, Tobias erkennt jedes Stück (sein „guilty pleasure“,
+//      tobias_10), Mama Odalys singt einen Bolero. Noor erklärt das Tanzen zur Pflicht, Cas verkündet das Urteil.
+//      Viele kleine Auftritte: Mama und Baylee, Freddie holt Teobalt zum Tanz (er schreibt es erst auf die Rota), Ashton
+//      und Jessica walzern zu Eds drei Akkorden, Rafa und Hedda, Inya gegen Sunny im Flachwasser (ohne Inya-Route) u. a.
+//      Keine Oberstufe: Willas, Keoni & Co. kommen später (Battle Team usw.).
 //      Mit Route: der Tanz mit dem Date; Freya flirtet nur im Vorbeigehen und fasst nichts an. Ohne Route: Rowan tanzt mit
 //      bis zu zwei Mädchen seiner Wahl, darunter Freya, die ihn nüchtern und ausdrücklich zu sich einlädt (bf_dance_freya);
 //      angenommen geht er nach der Glut mit ihr die Reihe hinauf (bf_freya_door → freya_night in 41-freya-evenings.js).
@@ -32,15 +35,14 @@ const RT = (s) => (STORY.romance && STORY.romance.route(s)) || null;
 const DATE = (id) => (s) => RT(s) === id;
 const ANYDATE = (s) => !!RT(s);
 const DECL = (id) => (s) => !!(s.flags || {})["romance_declined_" + id];
-const AL = { keoni: "Man with eight keys", pilar: "Girl with a clipboard", thandi: "Tall girl with a pocket watch", gani: "Boy with a headset",
+const AL = { ed: "Boy in a cowboy hat", tobias: "Boy on the rock", noor: "Girl in a blue hijab", maisie: "Girl in welding goggles",
   freddie: "Dripping girl with goggles", teobalt: "Boy with a clipboard", rafa: "Boy in a chef's bandana", odalys: "Woman with a wooden spoon",
-  willas: "Red-haired boy with rolled sleeves", cas: "Boy with a microphone", tomi: "Boy with a ledger", dmitri: "Boy under a blanket",
+  cas: "Boy with a microphone", tomi: "Boy with a ledger", dmitri: "Boy under a blanket",
   jessica: "Girl in a silk dress", ashton: "Boy in cream linen", sunny: "Girl with a towel", trixie: "Girl with cupped hands", hedda: "Girl with a scrubbing brush",
-  freya: "Ice-blonde girl", sammy: "Boy in a long black coat", mikoto: "Boy in round glasses", ophelia: "Girl with chopped blond hair", victoria: "Girl with a parasol" };
+  freya: "Ice-blonde girl", sammy: "Boy in a long black coat", mikoto: "Boy in round glasses", victoria: "Girl with a parasol" };
 const SAY = (id, text, o) => Object.assign({ say: id, alias: AL[id], text }, o || {});
 const CROWD = ["nathan", "baylee", "inya", "livvie", "rana", "tomi", "hedda", "trixie", "freya", "fiona", "sammy", "tobias", "maisie", "ed", "viktor", "dmitri",
-  "cas", "rafa", "marit", "sunny", "pippa", "victoria", "mikoto", "teobalt", "eloise", "noor", "freddie", "jessica", "ashton", "odalys", "willas", "ophelia",
-  "keoni", "pilar", "thandi", "gani"];
+  "cas", "rafa", "marit", "sunny", "pippa", "victoria", "mikoto", "teobalt", "eloise", "noor", "freddie", "jessica", "ashton", "odalys"];
 const ALL = ["rowan"].concat(CROWD);
 
 // Rowans Faktentext für das Date (People-Fenster)
@@ -261,8 +263,8 @@ scene("date_dance_inya", {
     { show: "inya" },
     { say: "inya", text: "\"Dancing's a game with no score. That's broken. I fixed it.\" She holds up the notebook. \"One point per song you don't step on me. Minus one per apology. Apologies are worse than stepping.\"" },
     { text: "She leads, because of course she does, fast and slightly ahead of the music, as if the song were a clock she could beat." },
-    { when: F("date_inya_met"), text: "Across the sand Nathan is still accusing Gani of being the arcade ghost, and Inya stops dead in your arms." },
-    { when: F("date_inya_met"), say: "inya", text: "\"That's him. That's ninety-nine thousand nine hundred and eighty.\" A long, outraged pause. \"Rematch. Saturday. You're coming. You're my witness.\"" },
+    { when: F("date_inya_met"), text: "Across the sand Nathan is telling anybody who will listen about the arcade ghost, and Inya stops dead in your arms." },
+    { when: F("date_inya_met"), say: "inya", text: "\"Ninety-nine thousand nine hundred and eighty. Somebody on this beach did that.\" She glares round at the whole cove. \"Saturday. Rematch. You're coming. You're my witness.\"" },
     { choice: [
       { text: "Spin her.", steps: [
         { text: "You spin her. It is not elegant. She comes back round laughing, hood half off, mint hair everywhere." },
@@ -309,7 +311,7 @@ scene("date_dance_marit", {
     { show: "marit" },
     { say: "marit", text: "\"LADIES AND GENTLEMEN! THE FIRST DANCE!\" She hauls you into the middle of the sand. \"He takes her hand! The crowd GASPS!\"" },
     SAY("cas", "\"And the crowd does gasp, folks, it's a big gasp, a generous gasp, Nathan is gasping for at least three people.\""),
-    { text: "Halfway through the song, Keoni's radio gives a small cough and dies." },
+    { text: "Halfway through the song, Jessica's E string snaps with a sound like a slapped wrist, and Ed, who has been following her, stops dead too." },
     { text: "Suddenly there is nothing but the sea and the fire. Marit stops narrating. For a second her face does something it must have done once, a long time ago, in a very quiet house." },
     { choice: [
       { text: "Keep dancing, in the quiet.", steps: [
@@ -318,16 +320,16 @@ scene("date_dance_marit", {
         { say: "marit", text: "\"…Thank you,\" very low, into your collar. It is not in any script." },
         { flag: "date_marit_quiet" },
         AFF("marit", 3, "Kept dancing in the quiet") ] },
-      { text: "Hum the tune until the radio comes back.", steps: [
+      { text: "Hum the tune until the music comes back.", steps: [
         { text: "You hum. Badly. She laughs, and then she hums too, and then half the cove is humming." },
         { say: "marit", text: "\"The ORCHESTRA!\" But her hand in yours has gone very warm. \"…Thanks.\"" },
         AFF("marit", 2, "Filled the quiet with me") ] },
-      { text: "Shout for batteries.", steps: [
-        ME("\"Keoni! Batteries!\""),
-        { say: "marit", text: "\"Saved by the STEWARD!\" She is laughing again at once. You can feel that her fingers have gone cold, all the same." } ] }
+      { text: "Shout for Ed to keep playing.", steps: [
+        ME("\"Ed! Keep playing!\""),
+        { say: "marit", text: "\"Saved by the COWBOY!\" She is laughing again at once. You can feel that her fingers have gone cold, all the same." } ] }
     ] },
-    { text: "Maisie has the back off the radio inside a minute. It comes back louder than before, and Marit is narrating again by the second bar." },
-    NOTE("marit", "Froze for a second when the radio died during her first dance at the mixer: the quiet frightens her."),
+    { text: "Jessica has a new string on inside a minute, without once looking hurried. Ed is back in on the second bar, and Marit is narrating again by the third." },
+    NOTE("marit", "Froze for a second when the music stopped during her first dance at the mixer: the quiet frightens her."),
     { time: 10 }
   ]
 });
@@ -335,8 +337,9 @@ scene("date_dance_marit", {
 scene("date_dance_fiona", {
   steps: [
     { show: "fiona" },
-    { say: "fiona", text: "\"Mama.\" Across the sand, with great courtesy. \"Something slow, in three-four. If possible about death.\"" },
-    SAY("odalys", "\"Everything slow is about death, mija.\" And she begins a bolero so slow the fire seems to lean in to listen."),
+    { say: "fiona", text: "\"Miss Montclair.\" Across the sand, with great courtesy. \"Something slow, in three-four. If possible about death.\"" },
+    SAY("jessica", "\"Everything worth playing slowly is, Miss Blackwood.\" She lifts the bow, and begins something so slow the fire seems to lean in to listen."),
+    SAY("tobias", "\"Chopin,\" says Tobias from his rock, very quietly, to nobody. \"Arranged. Shouldn't work on a fiddle.\" A pause. \"Does.\""),
     { say: "fiona", text: "\"At home we dance after the funerals,\" she says, taking your hand and your shoulder exactly where they should be. \"Somebody has to show the dead that it can still be done.\"" },
     { text: "She leads a waltz the way they must dance at Hollowcliff wakes: slow, upright, unhurried, entirely sure. You step on her hem twice. She says nothing either time." },
     { text: "On the last turn you dip her, without asking, and she laughs, and the laugh jumps a whole octave up into her real voice, light and sweet and nothing like a crypt." },
@@ -539,31 +542,44 @@ scene("bf_dance", {
     // Bankett
     { show: "rafa" },
     { text: "When the song runs out, Rafa claps his hands once, and the whole cove discovers that it has been hungry all along." },
-    { text: "Out of the dark he and Willas carry a banquet: three bungalow doors laid across drinks crates, and on them more food than the Commons has seen in one place all week." },
+    { text: "Out of the dark he and Baylee carry a banquet: three bungalow doors laid across drinks crates, and on them more food than the Commons has seen in one place all week." },
     SAY("rafa", "\"Jollof. Plantain. Fish from this morning's boats, corn off the coals, and Mama's beans, because Mama's beans.\" He spreads his hands over it. \"Eat first. Then dance. Fire doesn't hurry. Food does.\""),
-    { show: "keoni" },
-    { text: "[[keoni|The row's steward, eight keys round his neck]], looks at the table for a long moment." },
-    SAY("keoni", "\"Those are the doors of four, five and nine.\""),
+    { show: "teobalt" },
+    { text: "Teobalt looks at the table for a long moment, the way he looks at a crooked picture." },
+    SAY("teobalt", "\"Those are the doors of four, five and nine.\""),
     SAY("rafa", "\"They'll go back on.\""),
-    { text: "Keoni writes three pink repair slips on his knee, folds them into his pocket, and takes a plate." },
-    LEARN("keoni_1"),
+    { say: "baylee", text: "\"Took 'em off. I'll hang 'em back.\" He thinks about it. \"Tomorrow.\"" },
+    { text: "Teobalt writes three lines on the back of the FIRE ROTA, ticks none of them yet, and takes a plate." },
     { text: "Hedda is first in the line again, which nobody mentions, and takes a second spoonful of the jollof she once called a crime, which everybody does." },
     WITNESS(ALL, "rafa_x_banquet"),
-    // Musik
-    { text: "Then Keoni sets his radio on a crate and turns it up: slack-key guitar, unhurried, the strings bending like warm wire." },
-    LEARN("keoni_like_5"),
-    { show: "thandi" },
-    { text: "[[thandi|A tall Tower girl with close-cropped hair]], who has been checking a brass pocket watch all evening, puts it away, stands up, and begins to hum the bass line under the guitar." },
-    SAY("thandi", "\"Altos to my left.\" Dry, to Freya. \"You were right earlier. Everybody here is an alto.\""),
-    LEARN("thandi_5"),
+    // Musik: nur Erstklässler
+    { show: "ed" },
+    { text: "Then Ed climbs onto a drinks crate with a guitar stenciled ACADEMY MUSIC ROOM, NO. 6 on the back, and tells everybody that he signed it out himself, in the book, in pen." },
+    SAY("ed", "\"I know three chords!\" He plays them. \"That's all of 'em! They go with EVERYTHING!\""),
+    LEARN("ed_9"),
+    { text: "They do go with everything, cheerfully, at the same speed. After a verse and a half Jessica closes her eyes, the way other people close a window." },
+    { show: "jessica" },
+    SAY("jessica", "\"Ashton. The third trunk. The case with the blue ribbon.\" A pause. \"Please.\""),
+    { text: "Ashton goes up the Tower path at a run, comes back at a run, and kneels in the sand with the case open like a man presenting a ring. Inside, on old blue velvet, lies a violin." },
+    { text: "Jessica tunes it to Ed's guitar, which takes a while, and then to itself, which does not. Then she tucks it under her chin and plays, and the whole cove goes quiet as if somebody had shut a door." },
+    LEARN("jessica_11"),
+    { show: "tobias" },
+    SAY("tobias", "\"Bach.\" From his rock, before he can stop himself. \"The D-minor. The gigue.\""),
+    { text: "Every face on the beach turns to Tobias. He looks down at his knuckles, which have never been less help." },
+    SAY("tobias", "\"Radio. In the home.\" Gruffly. \"Only station without adverts.\""),
+    LEARN("tobias_10"),
+    { text: "Jessica lowers the bow and looks at him for a long moment, honestly surprised, which is not a face the cove has seen on her before." },
+    SAY("jessica", "\"Correct.\" Then, quite seriously: \"You choose the next one, Mr. Crowe.\""),
+    SAY("tobias", "\"…The slow one. Massenet.\" Barely audible. \"If you've got it.\""),
+    { text: "She has it. Ed, very bravely, finds that one of his three chords fits, and plays it under her every fourth bar like a man holding a ladder." },
+    WITNESS(ALL, "tobias_x_names_bach"),
     { show: "odalys" },
     { text: "And Mama Odalys, ladle still in hand, sings a bolero over the top of them both, in a voice that filled a hot, loud lunch counter for twenty years and finds a beach no trouble at all." },
     LEARN("odalys_4"),
-    { show: "pilar" },
-    { text: "[[pilar|A small girl with a high ponytail and a clipboard covered in stickers]] climbs onto a drinks crate." },
-    SAY("pilar", "\"Hi! Pilar, student council, events! The council asked me to make sure this counts as a mixer. I have checked the bylaws, and a mixer has dancing.\" She smiles at the whole cove at once. \"So.\""),
+    { show: "noor" },
+    { text: "Noor stands up on a log with the rulebook under her arm, and waits until the song has finished, because interrupting it would be out of order." },
+    SAY("noor", "\"Point of order. To be precise: the notice in the Commons says 'Bonfire Mixer', and every definition of a mixer I can find includes dancing.\" She sits. \"I merely note it.\""),
     SAY("cas", "\"And the ruling is in, folks. Dancing is mandatory. The crowd looks terrified. The crowd looks thrilled.\""),
-    LEARN("pilar_1"),
     { time: 10 },
     // Wer alles glänzt
     { show: ["odalys", "baylee"] },
@@ -582,25 +598,22 @@ scene("bf_dance", {
     SAY("freddie", "\"THERE he is!\""),
     WITNESS(ALL, "teobalt_x_danced_freddie"),
     { flag: "bf_tf_dance" },
-    { show: "gani" },
-    { text: "[[gani|A slight boy with a headset pushed up on his temple]], who has spent the evening rigging bulbs for Pilar, is pulled into the dancing by Trixie and does one lazy, perfect spin before he can stop himself." },
-    SAY("nathan", "\"WAIT. That's the arcade spin! The anonymous one! YOU'RE THE ARCADE GHOST!\""),
-    SAY("gani", "\"Nobody can prove that.\" He pulls the headset down over one ear like a disguise, and goes back to his bulbs."),
-    WITNESS(ALL, "gani_5"),
-    { when: NOT(DATE("inya")), show: "inya" },
-    { when: NOT(DATE("inya")), say: "inya", text: "\"You. Arcade. Dance-off. Now.\" Inya has planted herself in front of Gani with her chin up. \"I've been chasing that score for a WEEK.\"" },
-    { when: NOT(DATE("inya")), text: "It is not close. Gani dances like a cue landing; Inya dances like a rabbit in an argument. She loses by a mile, says \"Rude.\", and books a rematch at the arcade on the spot." },
-    { when: NOT(DATE("inya")), ...WITNESS(ALL, "inya_x_dance_off_gani") },
+    { when: NOT(DATE("inya")), show: ["inya", "sunny"] },
+    { when: NOT(DATE("inya")), say: "inya", text: "\"You. Sunny. Dance-off. Now.\" Inya has planted herself in front of Sunny with her chin up. \"You've been showing off since you came out of the sea.\"" },
+    { when: NOT(DATE("inya")), say: "sunny", text: "\"In the water, then!\"" },
+    { when: NOT(DATE("inya")), text: "It is not close. Sunny dances knee-deep like a wave with somewhere to be; Inya dances like a rabbit in an argument. She loses by a mile, soaked to the waist, says \"Rude.\", and books a rematch on dry land." },
+    { when: NOT(DATE("inya")), ...WITNESS(ALL, "inya_x_dance_off_sunny") },
     { show: ["ashton", "jessica"] },
-    { text: "Ashton bows to Jessica. Jessica considers it, and stands. They are the only two people on the beach who know the steps of anything, and they waltz to slack-key guitar on wet sand with perfect, ridiculous grace." },
-    SAY("jessica", "\"One song.\" Over his shoulder, to nobody in particular. It becomes three."),
+    { text: "When Jessica lays the violin back in its velvet, Ashton bows to her. She considers it, and stands. They are the only two people on the beach who know the steps of anything, and they waltz to Ed's three chords on wet sand with perfect, ridiculous grace." },
+    SAY("jessica", "\"One song.\" Over his shoulder, to nobody in particular. It becomes three, and then she goes back to the violin, because Tobias has asked for something else."),
     WITNESS(ALL, "ashton_x_waltz_jessica"),
     { text: "Mikoto dances from a book held open in one hand, counting under his breath. Trixie dances with her cupped hands held high, so that Florence the moth can see. Livvie dances with a paper plate, and the plate leads." },
     SAY("dmitri", "\"Three minutes forty,\" from under the blanket, of the song. \"Slightly long. Nobody minds.\""),
-    { text: "On the dune Viktor and Eloise draw the dancers in two different styles and compare pages after every song. Noor rules that Mikoto's book does not count as a partner. Tobias, on his rock, does not dance, and makes it look like a decision." },
+    { text: "On the dune Viktor and Eloise draw the dancers in two different styles and compare pages after every song. Noor rules that Mikoto's book does not count as a partner. Tobias, back on his rock, does not dance, and makes it look like a decision." },
+    { text: "Now and then he names the next piece before Jessica has finished the first bar, and now and then she plays something only to see whether he can." },
     SAY("tomi", "\"Teobalt to finish the song, four to one. Freddie to ask him again, evens. Ladies, gentlemen, the book is open.\""),
-    { text: "Sunny drags Nathan down into the shallows and dances there, knee-deep, as if the sea were a partner who could keep up. Victoria will not dance; two logs behind her, Ophelia taps one foot exactly in time, and stops the moment anybody looks." },
-    { text: "Willas announces that he does not dance; he carries. Mama loads him with a stack of plates, and when his hands are full she dances with him anyway, and he lets her." },
+    { text: "Sunny drags Nathan down into the shallows and dances there, knee-deep, as if the sea were a partner who could keep up. Victoria will not dance, and says so to everybody who has not asked her." },
+    { text: "Maisie dances alone by the crates in her welding goggles, in sharp little steps, as if testing whether the sand is earthed." },
     { text: "Rafa takes off his bandana, which nobody has ever seen him do, and asks Hedda something. Hedda says she is inspecting the grill. Then she dances with him once, stiffly, for inspection purposes, and goes back and scrubs the grill for a long time." },
     WITNESS(ALL, "hedda_x_danced_rafa"),
     { when: NOT(DATE("fiona")), text: "At the very edge of the light, Sammy dances alone in his long coat, slowly and mysteriously, to nobody." },

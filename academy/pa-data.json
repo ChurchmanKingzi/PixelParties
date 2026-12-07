@@ -230,8 +230,6 @@
      "marit",
      "sunny",
      "pippa",
-     "saoirse",
-     "willas",
      "jessica",
      "ashton",
      "freya",
@@ -242,9 +240,13 @@
      "trixie",
      "fiona",
      "victoria",
-     "ophelia"
+     "ophelia",
+     "ed",
+     "tobias",
+     "teobalt",
+     "noor"
     ],
-    "gm": "The first big social scene (Evening into Night). Everyone here has known everyone else for five days at most; no old friendships, no in-jokes older than Monday. By name: Freya discovers the drinks and by the second verse is conducting the singing with a bottle; Hedda inspects the grill; Sammy stands at the edge of the light being mysterious at nobody; Cas narrates the marshmallows; Rafa feeds people; Trixie introduces a moth; Fiona tells a ghost story in her deep voice and three boys forget to breathe (Sammy, Tobias, and Gideon Pryce at the very edge of the light, pretending to be leaving); Victoria sits on a log with her parasol open against the sparks, Ophelia two logs behind her. Other dorms come down: Marit makes an entrance, Sunny arrives wet from the sea, Jessica comes 'to see how the other half lives' and stays longer than she meant to, Ashton hands out roses, Willas carries the wood for everybody and shouts at someone for dropping a log. Firelight duels with no holograms: Rowan's gentlest first games in front of people. The talking shell goes round — whoever holds it tells a true story; Nathan's is long and embarrassing. Most routes can be opened here. If Rowan stays away, he hears the row singing through the plank wall.",
+    "gm": "The first big social scene (Evening into Night). Everyone here has known everyone else for five days at most; no old friendships, no in-jokes older than Monday. By name: Freya discovers the drinks and by the second verse is conducting the singing with a bottle; Hedda inspects the grill; Sammy stands at the edge of the light being mysterious at nobody; Cas narrates the marshmallows; Rafa feeds people; Trixie introduces a moth; Fiona tells a ghost story in her deep voice and three boys forget to breathe (Sammy, Tobias, and Gideon Pryce at the very edge of the light, pretending to be leaving); Victoria sits on a log with her parasol open against the sparks, Ophelia two logs behind her. Other dorms come down: Marit makes an entrance, Sunny arrives wet from the sea, Jessica comes 'to see how the other half lives' and stays longer than she meant to, Ashton hands out roses, Baylee carries the crates for everybody, one word at a time. The music is all first-years: Ed plays three cheerful chords on Guitar No. 6 from the music room, Jessica sends Ashton up the hill for the violin in her third trunk and plays Bach, and Tobias names the piece from his rock before he can stop himself (classical music is his guilty pleasure); she lets him choose the next one. Noor rules that a mixer has dancing. The upperclassmen stay out of it: this is the first-years' night. Firelight duels with no holograms: Rowan's gentlest first games in front of people. The talking shell goes round — whoever holds it tells a true story; Nathan's is long and embarrassing. Most routes can be opened here. If Rowan stays away, he hears the row singing through the plank wall.",
     "kind": "social"
    },
    {
@@ -13741,6 +13743,11 @@
       "id": "jessica_10",
       "text": "There is a piece missing from the second casket that she will not talk about.",
       "how": "Notice an empty velvet slot in her suite, or meet her by chance near the pawn shop."
+     },
+     {
+      "id": "jessica_11",
+      "text": "She plays the violin to concert standard and brought it to the island in the third of her trunks, in a case with a blue ribbon.",
+      "how": "Bonfire Mixer (Day 5), once Ed's guitar has tried her patience."
      }
     ],
     "secret": "The Montclair fortune is gone. Her father, Armand, mortgaged the house, the vineyard and finally the name into a private-credit scheme that collapsed eighteen months ago; it is not public yet because the creditors are also old friends and nobody wants the scene. Her mother has retreated to a lakeside city abroad and the conviction that Jessica will marry it all better. The caskets are not vanity: two hold grandmother Eugénie's jewels, left to Jessica personally, the only assets no creditor can touch — and her entire tuition, allowance and escape fund. The third holds no jewelry at all but Eugénie's old tournament deck and scorebooks: her grandmother was the commentator at the very first Kaboom Alpha exhibition and was laughed off the desk for being 'decorative'. Jessica reads a board better than half the CP year and hides it; putting a Montclair back on the microphone, taken seriously this time, is the real ambition under the dating plans. She pawns one piece at a time, discreetly, at the Port Mulligan pawn shop (first on Day 13), choosing the ones with the weakest stories and grieving each anyway. She chose the Auxiliary major, commentary track, because a beautiful, composed woman who understands money can earn her own living in front of a camera, and she intends to. So: the 'lady who invests more in dating plans than in dueling' is partly a role she was bred for, partly real pleasure — she does love attention, loves being looked at, sees nothing shameful in the low necklines or in enjoying desire — and partly a survival strategy she despises: her family expects a rich husband, and Ashton Beaumont-Lyle was the audition she walked out of by letter. Her contradiction is that the most 'kept'-looking woman on the island is quietly the most financially literate and the most alone with it. She is smarter than she lets on because letting on has never been safe. Private joke: she grades men's approaches out of ten in a tiny notebook, in a foreign language; Rowan's first entry is a question mark.\nWhy she is the deepest route: she must be COURTED — invited, planned for, surprised — by a boy who has no money, and must discover that courtship is attention, not expenditure; and he must discover that she is not a prize but a person doing arithmetic in the dark. The turn in her route is the pawn ticket. If Rowan finds out and treats her as fallen, or as a damsel to rescue with coins, the route dies. If he treats her as she is — proud, frightened, competent — she stops performing.\nDark turn: she is not brave about monsters and does not pretend to be. After Day 40 she sleeps with the lamp on and the caskets under the bed, and looks after Georgie with fierce practical tenderness. Marrow notices her (name, face, need of money) around Day 70 and offers her a 'presenter contract' with strings; whether she takes it depends on whether anyone has shown her she has another option. In Stage D she is the one who can talk to boards, lawyers and cameras as an equal, and that turns out to be a weapon.",
@@ -16907,6 +16914,11 @@
       "id": "gideon_8",
       "text": "He keeps a small black notebook in his inside pocket and writes in it after conversations.",
       "how": "Watch him leave a room."
+     },
+     {
+      "id": "gideon_9",
+      "text": "The narrowest of his four cases holds a violin he has not once opened on the island.",
+      "how": "Trusted; or notice his gloved fingers keeping time on a seam when someone plays."
      }
     ],
     "secret": "Gideon is not what he dresses as. Pryce & Hallam, his family's firm, has made licensed Pixel Parties accessories — sleeves, playmats, deck boxes — for twenty years, and it is hollow: the company is in debt to an investment fund controlled by Lucian Marrow, who holds his father's note and could call it tomorrow. Gideon was sixteen when he sat in a car beside his father, Howard, a proud man, and watched him cry after a meeting with 'the fund'. He learned the lesson whole: loyalty is for people who cannot afford anything else; be the one holding the file. Marrow keeps him, in his own phrase, 'on a leash of debt' and has promised a guaranteed pro contract at the end of it. The job: be eyes and ears. He reports by a prepaid phone, calling Marrow 'sir' — Viktor Hale's maps (kept in the left pannier), Inya's Thursday visits to her grandfather's workshop, Chuck's sea-chest, the count of first prints in the Archive case, and what Professor Santángel's lab is really doing (Marrow does not trust Santángel either). He worked out who 'Inya Bell' is by himself and told Marrow on Day 14, and could not resist hinting at it to her face days before the roster was printed. The elitism is camouflage laid on with a trowel by a boy terrified of anyone learning that the money is gone; the gloves are because his hands sweat. Contradiction: he despises the Commons kids for being exactly as precarious as he is. He likes Ashton more than he intends to — Ashton is kind to him without wanting anything, which Gideon cannot parse — and he is unsettled by Georgie, who beat him in the placements and said 'sorry'. Private habit: he writes his reports twice, once true and once as sent.\nAfter the bang Marrow wants the crater; Gideon gets him the cordon schedule. On the night of Day 72 he walks into the Card Archive on Santángel's credential and swaps one Alpha for an excellent modern reprint (a white cotton thread stays in the case hinge); he turns over Pippa's darkroom around the same time and searches her room around Day 80 if nobody has stopped him. He is clever enough to notice '{H}' early and afraid of it in a way he cannot explain — it looked at him once and said 'You have two faces as well. Are you polite?' If {H}'s shape is publicly exposed before Day 106, the Guest takes Gideon over the winter break (he stays on the island alone at Marrow's instruction; nobody would notice a change in a boy who never showed himself to anyone): from Day 106 'Gideon' is the Guest, better dressed, with Marrow's secrets as well. If not, his arc is the choice between Marrow and the first people who were ever decent to him. He turns if he is shown that Marrow's fund has ALREADY called in his father's note (Octavia can find that in the accounts): then his true reports are devastating evidence.",
@@ -26685,6 +26697,11 @@
       "id": "tobias_9",
       "text": "He has brought a crowbar to a card school, and has a list of doors.",
       "how": "Trusted; or catch him at one."
+     },
+     {
+      "id": "tobias_10",
+      "text": "Classical music is his guilty pleasure: he can name most pieces within a few bars, from the one radio station in the care home that had no adverts, and would much rather nobody knew.",
+      "how": "Bonfire Mixer (Day 5), when Jessica plays; or the music room."
      }
     ],
     "secret": "Tobias Crowe went into care in Saltgate at seven with his sister Keeley, then three, and came out of it at eighteen alone, because the system separated them at her second placement. He boxed, he thieved, he did four months in a young offenders' unit for a warehouse job, and he has a code as rigid as Eberhart's regimen: never from the weak, never with violence against someone who cannot hit back, and a share always goes to somebody worse off — beginning, he says with a straight face, with himself, since he is poor. He sees himself as a modern Robin Hood and is honest enough to grin at the description. He qualified at an open regional with a deck built entirely from stolen cards and regards the Academy as the richest building he has ever been let into by the front door: 'a club for fat cats', with a founder who keeps sixty cards worth a street of houses in a sea-chest. He is here to rob it. He has smuggled in a crowbar (under the floorboard, with a roll of coins, a set of picks and Keeley's school photograph), and he has a list: Ashton Beaumont-Lyle's cufflinks and cravat pins; Jessica Montclair's three caskets; the campus store's cash box; and, as the season's real prize, the Card Archive.\nComplications, in the order he meets them. Jessica: he cases her suite within a fortnight, follows her into town, and sees her come out of the pawn shop with a ticket — and understands at once, as only someone who has pawned things can, that the caskets are all she has. He crosses her off the list and tells no one; it is the first crack in his theory about the rich. Brant Kessler: a bully who robs the poor is, to Tobias, the lowest thing alive; from about Day 9 the cards Brant extorts start reappearing on their owners' pillows, and Brant never works out how. Leona Helical: he knows a professional's walk when he sees one and has kept quiet about hers. Fiona Blackwood: he leaves flowers lifted from the Spectral terrace planters on her porch and cannot think of a single thing to say to her. Marrow: from Day 61 a man in a gray suit lets it be known, through intermediaries, that first prints from the Archive would be bought with no questions; Tobias is exactly the tool Marrow would use, and exactly the one who would enjoy robbing Marrow more.\nAfter Day 40: he took Brant's hoard back from him card by card, and then saw what was done to him in a single night — everything taken, by the rules, with the owner's consent. It is the purest robbery he has ever heard of, and it turns his stomach. 'That's not thieving. A thief leaves you yourself.' He is a Hollowing risk because he would stake anything on a job, and an asset because the Card Archive, the print works safe and Umbra House are all doors, and he opens doors. Arc: from robbing the school to robbing FOR it.",
@@ -26925,6 +26942,11 @@
       "id": "ed_8",
       "text": "The hat was his older brother's.",
       "how": "Trusted; he takes it off to show the name inside."
+     },
+     {
+      "id": "ed_9",
+      "text": "He signed Guitar No. 6 out of the music room for the Bonfire Mixer and knows three chords, all of them cheerful, which he plays to everything.",
+      "how": "Bonfire Mixer (Day 5), or the sign-out book in the music room."
      }
     ],
     "secret": "Ed Venture (the name is real; his parents are Dale and Marlene Venture of the Lazy V Ranch, up on the high plains) grew up half-wild on a ranch at seven thousand feet with an older brother, Cody, who was the daring one: rodeo rider, cliff-jumper, the boy every story was about. Cody died at nineteen when a bull fell on him at a county fair; Ed was thirteen. He put on his brother's hat that week and has not taken it off, and somewhere in the same week he quietly stopped believing that anything could happen to HIM — because the alternative, that it can happen to anyone at any moment, was too big. So he is boundlessly, sincerely cheerful, wants to see every dangerous place there is, and has no sense of self-preservation whatever. It is not bravery; a brave person feels the fear. Contradiction: the sunniest boy on the island is running, at a dead sprint, away from the one afternoon of his life he has never talked about. He came to the Academy because it is on a volcano.\nHe rooms with Viktor Hale, who is the real thing, and trails him into the jungle like a happy dog; Viktor's attempts to shake him have only taught him to scout ahead. He is the first-year most likely to be found in the lava tubes, on the rope bridge in a gale, inside the crater cordon or halfway up the radio tower, and he finds things by falling into them. He is smitten with Inya Bell, who is the only person he has met who moves faster than he does and tells him he is an idiot to his face.\n{H=ed?|On the night of Day 26 he slept through the bang — the only person on the row who did — and woke to find that {H=nathan?Nathan had|{H?Nathan and {H} had both|half the row had}} gone to see a crashed spaceship without him. He has not got over it. From Day 27 he thinks '{H}' is the coolest person he knows ('{H:he} doesn't even blink, man') and is not afraid of {H:him} at all, which makes him the most endangered student in the year: asked 'would you play me for something?', Ed would say 'sure!' before hearing what. The default timeline spares {H:him} only because the thing {H=@near?on the steps of|in} bungalow 7, finding no conflict in {H:him}, has not thought to ask. Someone should get to {H:him} first. }His arc is the hat: admitting what happened to Cody, and being frightened, properly, for the first time in five years — for somebody else.",
@@ -95871,6 +95893,23 @@
      "Learn to waltz, badly, before the Winter Gala"
     ],
     "secret": "Marit's kingdom and a second, gentler Nerve track: the stage-presence workshop and any performance raise it. Mask workshop Day 53; gala dance lesson Day 101; festival rehearsal Day 178. The Night of Masks pageant retells 'the Founder's shipwreck' as comedy; Chuck watches it every year from the back row and leaves before the cave scene. D54: '{H}' asks Marit, with real wonder, whether a person in a mask is 'allowed to be the other one'. She thinks it is the best thing anyone has ever said to her; she remembers it very differently later."
+   },
+   "music_room": {
+    "name": "The Music Room",
+    "zone": "campus",
+    "bg": "theatre",
+    "night": false,
+    "part": "theatre",
+    "hours": "Behind the stage-right wing of the Little Theater; open from morning until curfew, never locked. Instruments go out on the honor system: write your name in the sign-out book, bring it back tuned.",
+    "sight": "A long, low practice room behind the stage-right wing that smells of rosin and old carpet. An upright piano with three sticky keys, a wall of guitars on pegs numbered in white paint, a cello asleep in the corner and violin cases on a shelf; by the door, the sign-out book.",
+    "things": [
+     "Sign out an instrument (write your name, bring it back tuned)",
+     "Sit at the piano for a minute",
+     "Learn a chord or three from Ed",
+     "Hear Jessica practice, if you knock first",
+     "Later: bring Rowan's own guitar here"
+    ],
+    "secret": "No painted background yet: the theater picture stands in. Ed signed out Guitar No. 6 on Day 5 for the Bonfire Mixer; Jessica returned it retuned ('J.M.'). Rowan's guitar plays here later."
    },
    "old_observatory": {
     "name": "The Old Observatory",
