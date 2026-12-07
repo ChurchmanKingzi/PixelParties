@@ -114,7 +114,7 @@ function bgUrl(name){
 const PN = () => (S && S.vars && S.vars.pn) || 'Rowan';
 const LN = () => (S && S.vars && S.vars.pl) || 'Vance';
 // [[id|Beschreibung]] in Texten und Antworten: der Name, sobald Rowan die Figur kennt (met_id), sonst die Beschreibung
-function knownRef(s){ return String(s).replace(/\[\[([a-z_]+)\|([^\]]+)\]\]/g, (m, id, d) => met(id) ? (STAFF_TITLE.test(castName(id) || '') ? tagName(id) : callName(id)) : d); }
+function knownRef(s){ return String(s).replace(/\[\[([a-z_]+)\|([^\]]+)\]\]/g, (m, id, d) => named(id) ? (STAFF_TITLE.test(castName(id) || '') ? tagName(id) : callName(id)) : d); }
 // Rufname: der Spitzname in Anführungszeichen, falls der volle Name einen hat (Winifred "Freddie" Camara → Freddie), sonst der Vorname
 function callName(id){ const n = shownName(id) || '', q = /"([^"]+)"/.exec(n); return q ? q[1] : n.split(' ')[0]; }
 function sub(s){
@@ -137,6 +137,10 @@ const knowsRel = (a, b) => !!(S.flags['rel_' + a + '_' + b] || S.flags['rel_' + 
 // Bezeichnung einer Beziehung; sie kann sich mit einem Strang ändern: stages: [{ v: 'sf_stage', min: 3, label: 'friends' }] (die letzte erfüllte Stufe gilt)
 const bondLabel = (b) => { let l = b.label; for (const st of b.stages || []) if (((S.vars && S.vars[st.v]) || 0) >= st.min) l = st.label; return l; };
 const met = (id) => !!S.flags['met_' + id];
+// Name gezeigt: Spricht jemand mit seinem echten Namensschild (ohne alias), obwohl Rowan ihn noch nicht kennt (met_id), kennt der
+// Spieler den Namen trotzdem. Dann nennen ihn auch Zuneigungs-Einblendungen und [[id|…]]-Stellen beim Namen statt mit der
+// Beschreibung (S.named; die met_-Flags und alles, was an ihnen hängt, bleiben unberührt).
+const named = (id) => met(id) || !!(S.named && S.named[id]);
 const following = () => Object.keys(DATA.followers).filter(id => S.flags['follow_' + id]);
 
 // ───────── Ton: Musik und Sounds der Website ─────────
@@ -387,6 +391,7 @@ function say(l){
     affNow = {};
     $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive');
     const name = sub(l.name || (l.speaker ? ((l.alias && !met(l.speaker)) ? l.alias : tagName(l.speaker)) : (l.think ? 'Rowan' : null)));
+    if (l.speaker && l.speaker !== 'rowan' && !l.name && !l.alias && !met(l.speaker)) { S.named = S.named || {}; S.named[l.speaker] = 1; }
     speakerId = l.speaker && l.speaker !== 'rowan' ? l.speaker : ((l.speaker === 'rowan' || l.think) ? '__rowan' : null);
     if (view === 'cut' && CMAP && CMAP.cutActive) CMAP.cutSpeaker(l.speaker === 'rowan' || l.think ? 'rowan' : (l.speaker || null));
     if (speakerId && speakerId !== '__rowan') { addActor(speakerId); markSeen(speakerId); spoke(speakerId); }
@@ -430,7 +435,7 @@ function popup(p){
   // Eis-Zutaten (96-food.js über snacks.js, window.ppAffBonus): die erste Person einer Gruppe, die Rowan heute wohlgesinnt wird, +1 extra
   if (p && p.type === 'aff' && p.n > 0 && typeof window.ppAffBonus === 'function' && S && S.vars) { try { const b = window.ppAffBonus(S, p.id);
     if (b && b.n) { S.vars['aff_' + p.id] = (S.vars['aff_' + p.id] || 0) + b.n; p = Object.assign({}, p, { n: p.n + b.n, why: (p.why ? p.why + ' · ' : '') + (b.why || '') }); } } catch (e) {} }
-  const nm = (p.type === 'aff' && !met(p.id)) ? aliasName(p.id) : shownName(p.id);
+  const nm = (p.type === 'aff' && !named(p.id)) ? aliasName(p.id) : shownName(p.id);
   if (p.type === 'met') { sfx('reveal', .5); toast('', 'New acquaintance', esc(p.name || nm), p.id); }
   else if (p.type === 'aff') {
     const prev = affNow[p.id];
