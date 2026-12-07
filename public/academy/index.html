@@ -30299,7 +30299,8 @@ scene("sleep", {
     // vor Mitternacht eingeschlafen: nächster Tag; nach Mitternacht: derselbe Kalendertag. Früh wach, wenn Teobalt am Strand ist.
     { run: (s)=>{ if (s.minutes >= 720) s.day += 1; s.minutes = tfMorning(s) ? 390 : 420; } },
     { goto: "commons_room", travel: 0 },
-    { fx: "fadein", ms: 700 },
+    // Tageswechsel als eigene Überblendung (_tail.html daybreak): Titelkarte „DAY N · Wochentag“, Nacht → Dämmerung → Morgen im Raster
+    { fx: "daybreak" },
     { when: (s)=>!s.flags["pp_day2_note"], jump: "first" },
     { when: (s)=>!!tfMorning(s), think: "Awake before seven, for no reason you can name. Through the shutters the cove is gray and glassy, and very nearly empty." },
     { when: (s)=>s.day === 3, say: "nathan", text: "\"Rowan! CLASSES! First bell's at twenty to nine, they hand the timetables out on the Quad! I've been up since six! I've been dressed since five past six!\"" },
@@ -84317,7 +84318,7 @@ const io = {
   exit(id){ actors = actors.filter(a => a !== id); renderConv(); },
   move(){}, face(){}, dim(){}, music(n){ if (MUSIC[n]) { musicOverride = true; setMusic(n); } },
   // fx als Funktion: Zwischenszene auf der Karte, (CUT, S) => Promise (siehe CUT unten)
-  fx: async (name, ms) => { if (typeof name === 'function') { try { await name(CUT, S); } catch (e) { console.error('[Kampagne] fx warf:', e); } return; } const f = $('fade'); if (name === 'fadeout') { f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); $('box').classList.add('overfade'); } else if (name === 'fadein') { $('box').classList.remove('overfade'); f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
+  fx: async (name, ms) => { if (typeof name === 'function') { try { await name(CUT, S); } catch (e) { console.error('[Kampagne] fx warf:', e); } return; } const f = $('fade'); if (name === 'fadeout') { f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); $('box').classList.add('overfade'); } else if (name === 'fadein') { $('box').classList.remove('overfade'); f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'daybreak') { try { await daybreak(); } catch (e) { console.error('[Kampagne] daybreak:', e); $('box').classList.remove('overfade'); f.classList.remove('on'); } } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
   applyReward: async (r) => { mutate(s => { if (r.coins) s.coins = Math.max(0, s.coins + r.coins); for (const f of r.flags || []) s.flags[f] = true; }); },
   duel: (step) => new Promise(res => {
     $('spk').hidden = false; $('spk').textContent = 'DUEL'; $('txt').className = '';
@@ -84756,6 +84757,51 @@ function ditherCover(cover){
     const step = () => { k += cover ? -1 : 1; if (k < 0 || k > 16) { if (!cover) ov.hidden = true; res(); return; } set(); setTimeout(step, 33); };
     setTimeout(step, 33);
   });
+}
+// ───────── Tageswechsel (Schlaf): Titelkarte + Sonnenaufgang ─────────
+// Spielgestalter 7.12.2026: „Beim Übergang von Nacht 1 zu Morgen 2 fehlt noch ein richtiger Übergang, es schneidet einfach hart dorthin.“
+// io.fx("daybreak") ersetzt im Schlaf (45-days.js, Szene sleep) das schlichte fadein: Auf Schwarz steht die Titelkarte „DAY N“ mit dem
+// Wochentag (Stempel mit turn_start), dann löst sich das Schwarz im 4×4-Bayer-Raster in die NACHT-Fassung des Zimmers auf, und der Morgen
+// zieht in zwei Raster-Auflösungen herauf (Nacht → Dämmerung → Tag, je 16 Stufen im ~22-Hz-Takt, Klang: helle Glocke tief gestimmt).
+// Zuletzt rastert die Titelkarte weg. Rasterzelle = Pixelgröße der Figuren (pxScale), harte Kanten, keine Alpha-Blende.
+const DAYNAME = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+function rasterLayer(el, s, k){ const u = 'url(' + dissolveMask(s, k) + ')'; el.style.webkitMaskImage = u; el.style.maskImage = u; el.style.webkitMaskSize = el.style.maskSize = (4 * s) + 'px ' + (4 * s) + 'px'; }
+// el von sichtbar (k = 0) nach weg (k = 16) rastern; ms je Stufe
+function rasterOut(el, s, ms){ return new Promise(res => { let k = 0; const step = () => { k++; if (k >= 16 || !el.isConnected) { el.remove(); res(); return; } rasterLayer(el, s, k); setTimeout(step, ms); }; rasterLayer(el, s, 0); setTimeout(step, ms); }); }
+// Ebene mit einem Hintergrundbild über dem Gespräch (unter Textbox und Schwarz)
+function bgLayer(url, z){ const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;pointer-events:none;image-rendering:pixelated;z-index:' + z; d.style.background = getComputedStyle($('conv')).background; if (url) d.style.backgroundImage = url; $('stage').append(d); return d; }
+const loadBg = (f) => new Promise(r => bgPreload(f, r));
+async function daybreak(){
+  const stage = $('stage'), conv = $('conv'), fadeEl = $('fade'); if (!stage || !conv) { $('box').classList.remove('overfade'); fadeEl.classList.remove('on'); return; }
+  const s = Math.max(2, Math.round(pxScale(Math.max(1, actors.length))));
+  const p = bgPainted(curBg), dayUrl = conv.style.backgroundImage;
+  const fileUrl = (f) => 'url("assets/bg/' + f + '.png")';
+  const stages = [];   // Bildfolge vor dem Tagesbild: Nacht, dann Dämmerung (nur vorhandene Fassungen)
+  if (p && bgHasTime(p, 'night')) stages.push(p + '_night');
+  if (p && bgHasTime(p, 'dusk')) stages.push(p + '_dusk');
+  await Promise.all(stages.map(loadBg));
+  // 1. Titelkarte auf Schwarz
+  const card = document.createElement('div'); card.id = 'dayCard';
+  card.style.cssText = 'position:absolute;inset:0;z-index:42;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;pointer-events:none;font-family:"Pixelify Sans",monospace;text-shadow:3px 3px 0 #08060c;padding-bottom:18%';
+  card.innerHTML = '<div style="font-size:54px;font-weight:700;letter-spacing:6px;color:#fad54a">DAY ' + (S.day | 0) + '</div><div style="font-size:22px;letter-spacing:8px;color:#f1e5fa">' + DAYNAME[((S.day - 1) % 7 + 7) % 7] + '</div>';
+  card.style.visibility = 'hidden'; stage.append(card);
+  await sleep(250); card.style.visibility = ''; sfx('turn_start', .4);
+  await sleep(950);
+  // 2. Schwarz rastert weg: darunter das Zimmer in der Nachtfassung (bzw. der ersten vorhandenen)
+  const layers = stages.map((f, i) => bgLayer(fileUrl(f), 6 - i));   // oberste Ebene = Nacht
+  const black = document.createElement('div'); black.style.cssText = 'position:absolute;inset:0;z-index:39;pointer-events:none;background:#000'; stage.append(black);
+  fadeEl.style.transition = 'none'; fadeEl.classList.remove('on'); void fadeEl.offsetWidth; fadeEl.style.transition = '';
+  await rasterOut(black, s, 33);
+  await sleep(380);
+  // 3. Der Morgen zieht herauf: jede Fassung rastert weg und gibt die nächste frei (zuletzt das Tagesbild im Gespräch)
+  if (layers.length) sfx('elem_holy', .3, { rate: .7 });
+  for (const l of layers) { await rasterOut(l, s, 45); await sleep(120); }
+  if (!layers.length) await sleep(200);
+  conv.style.backgroundImage = dayUrl;
+  // 4. Titelkarte rastert weg, die Textbox kommt zurück
+  await sleep(250);
+  await rasterOut(card, s, 33);
+  $('box').classList.remove('overfade');
 }
 const cutActor = (a) => { const id = a.id; cutHide.add(id); loadFig(id); return { id, name: '', sprite: cutSprite(id), at: a.at, face: a.face }; };
 const CUT = {

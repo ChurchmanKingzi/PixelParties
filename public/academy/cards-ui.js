@@ -14,9 +14,7 @@
 //                     beim Vergeben einen konkreten Pack-Typ (packFor: passend zur gebenden Figur, sonst gewichtet zufällig);
 //                     ein bestimmter Typ: { item: "Rise of Monia Booster" } usw.
 //           S.flags.shop_open_<laden> = Laden freigeschaltet (Testschalter; sonst or_tour_done bzw. town_shops_open, siehe shopOpen)
-// Karten:   cards.json (aus data/cards.json des Spiels, mit Bildposition aus Pixel Academy: art = [Teil-Atlas, Spalte, Zeile];
-//           Motive 76×51 in assets/cardart/<Teil-Atlas>.png, bis zu 16 nach Archetyp, geladen erst wenn sichtbar; packen:
-//           python3 academy/tools/card-chunks.py)
+// Karten:   cards.json (aus data/cards.json des Spiels, mit Bildposition aus Pixel Academy: art = [Blatt, Spalte, Zeile])
 // Regeln:   wie isDeckLegal/getCardMax in public/app-shared.jsx, vereinfacht auf das, was Rowans Sammlung betreffen kann:
 //           3 Helden (verschieden), Main Deck genau 60, je Karte höchstens 4 (Fähigkeiten beliebig, Potions 2 über Main + Potion
 //           Deck), Potion Deck 0 oder 5–15 und nur Potions, Potions im Main Deck nur mit Nicolas, Potions insgesamt höchstens 15,
@@ -48,13 +46,20 @@
     campus_store: { name: 'The Campus Store', packs: true, singles: 0, buys: 0, note: 'Boosters and sleeves. No singles, and the store does not buy cards.' },
     card_shop: { name: 'The Sleeve & Binder', packs: 'all', singles: 10, buys: SELL_RATE, note: 'Singles change every day. Dex and Mika buy cards at half their value.' },
   };
-  let CDB = null, POOL = null, loading = null, ART = null, MASKS = null;
+  let CDB = null, POOL = null, loading = null, ART = null, MASKS = null, GART = null;
   const POOLS = {};
   const card = (n) => (CDB && CDB[n]) || null;
 
   // ── Laden der Kartendaten ──
   function load() {
     if (CDB) return Promise.resolve(CDB);
+    // Rückfall-Kunst: der Atlas des Hauptspiels (/cardgen/art.json), für Karten, die im Academy-Atlas (assets/cardart/) fehlen
+    // Index der Hauptspiel-Kunst: zuerst die Teil-Atlanten (art-chunks.json, je ~16 Motive), sonst der alte Gesamt-Atlas (art.json)
+    if (GART === null) {
+      GART = false;
+      const get = (u) => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+      get('/cardgen/art-chunks.json').then(j => (j && Array.isArray(j.chunks) ? j : get('/cardgen/art.json'))).then(j => { GART = j && (j.a || j.b) ? j : false; });
+    }
     if (!loading) loading = fetch('cards.json').then(r => r.json()).then(list => {
       CDB = {}; for (const c of list) CDB[c.n] = c;
       POOL = list.filter(c => c.art && c.t !== 'Ascended Hero').map(c => c.n);
@@ -242,7 +247,40 @@
 .ppc-decks input{font:inherit;font-size:16px;background:#0a0810;color:var(--text);border:2px solid var(--edge);padding:1px 6px;width:14ch}
 .ppc-packs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}`;
   const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
-  const artDiv = (n) => { const c = card(n), d = document.createElement('div'); d.className = 'art' + (c && c.art ? '' : ' none'); if (c && c.art) d.style.cssText = 'background-image:url("assets/cardart/' + c.art[0] + '.png");background-position:' + (-c.art[1] * 76) + 'px ' + (-c.art[2] * 51) + 'px'; return d; };
+  // Kartenmotiv 76×51: zuerst der Academy-Atlas (c.art), sonst die Kunst des Hauptspiels (Befund 7.12.2026: 85 Karten wie Aggressive
+  // Town Guard, Cannon Tower, Summoning Magic fehlten im Academy-Atlas und zeigten nur das Karomuster). artCrop liefert die Quelle und
+  // den Ausschnitt im Seitenverhältnis 76:51 (mittig zugeschnitten); gezeichnet wird ohne Glättung (pixelated, nächster Nachbar).
+  const AW = 76, AH = 51;
+  const fit = (x, y, w, h) => { if (w / h > AW / AH) { const cw = h * AW / AH; return [x + (w - cw) / 2, y, cw, h]; } const ch = w * AH / AW; return [x, y + (h - ch) / 2, w, ch]; };
+  const SHEET = {};   // Bildgröße je Teil-Atlas (für background-size), erst nach dem Laden bekannt
+  function artCrop(n) {
+    const c = card(n);
+    if (c && c.art) return { url: 'assets/cardart/' + c.art[0] + '.png', r: [c.art[1] * AW, c.art[2] * AH, AW, AH] };
+    const g = GART; if (!g) return null;
+    const a = g.a && g.a[n];
+    if (a && g.chunks) { const url = '/cardgen/chunks/' + g.chunks[a[0]]; return { url, r: fit(a[1], a[2], a[3], a[4]), sheet: SHEET[url], needSheet: true }; }
+    if (a) return { url: '/cardgen/' + (g.atlas || 'art.png'), r: fit(a[0], a[1], a[2], a[3]), sheet: g.size };
+    if (g.b && g.b[n]) return { url: '/cardgen/art/' + encodeURIComponent(g.b[n]), whole: true };
+    return null;
+  }
+  function cssOf(a) {
+    if (a.whole) return 'background-image:url("' + a.url + '");background-size:cover;background-position:center';
+    const [x, y, w] = a.r, f = AW / w;
+    return 'background-image:url("' + a.url + '");background-position:' + Math.round(-x * f) + 'px ' + Math.round(-y * f) + 'px' +
+      (a.sheet && f !== 1 ? ';background-size:' + Math.round(a.sheet[0] * f) + 'px ' + Math.round(a.sheet[1] * f) + 'px' : '');
+  }
+  // Motiv auf ein .art-Element legen; bei Teil-Atlanten unbekannter Größe erst nach dem Laden des Chunks (vorher leer)
+  function artInto(d, n) {
+    const a = artCrop(n); d.className = 'art' + (a ? '' : ' none'); if (!a) return d;
+    if (a.needSheet && !a.sheet) {
+      const im = new Image();
+      im.onload = () => { SHEET[a.url] = [im.naturalWidth, im.naturalHeight]; a.sheet = SHEET[a.url]; d.style.cssText = cssOf(a); };
+      im.src = a.url;
+    } else d.style.cssText = cssOf(a);
+    return d;
+  }
+  const artCss = (n) => { const a = artCrop(n); return a && !(a.needSheet && !a.sheet) ? cssOf(a) : null; };
+  const artDiv = (n) => artInto(document.createElement('div'), n);
   const rtag = (r) => '<span class="ppc-rt ' + r + '">' + esc(LABEL[r] || r) + '</span>';
   function cardTile(n, sub, rar, onClick) {
     const b = document.createElement('button'); b.className = 'ppc-card ppc-r-' + (rar || 'common'); b.append(artDiv(n));
@@ -420,7 +458,8 @@
   const artCanvas = (n, k) => {
     const c = card(n), cv = document.createElement('canvas'); cv.width = 76 * k; cv.height = 51 * k;
     cv.style.cssText = 'width:' + (76 * k) + 'px;height:' + (51 * k) + 'px;flex:0 0 auto;border:3px solid var(--edge);image-rendering:pixelated;background:var(--bg)';
-    if (c && c.art) { const im = new Image(); im.onload = () => { const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, c.art[1] * 76, c.art[2] * 51, 76, 51, 0, 0, 76 * k, 51 * k); }; im.src = 'assets/cardart/' + c.art[0] + '.png'; }
+    const src = artCrop(n);
+    if (src) { const im = new Image(); im.onload = () => { const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; const r = src.whole ? fit(0, 0, im.naturalWidth, im.naturalHeight) : src.r; g.drawImage(im, r[0], r[1], r[2], r[3], 0, 0, 76 * k, 51 * k); }; im.src = src.url; }
     else { const g = cv.getContext('2d'); for (let y = 0; y < 51 * k; y += 4) for (let x = 0; x < 76 * k; x += 4) { g.fillStyle = ((x + y) / 4) % 2 ? '#291f3d' : '#1a1a2e'; g.fillRect(x, y, 4, 4); } }
     return cv;
   };
@@ -473,7 +512,7 @@
   for (const id of Object.keys(SHOPS)) if (W.locations[id]) Object.assign(W.locations[id], { shop: id });
   const t0 = setInterval(() => { if (S) { ensure(); save(); clearInterval(t0); } }, 200);
   load();
-  window.PPCards = { ensure, problems, open, shop, openBooster, load, SHOPS, decks, setDecks, syncDecks: () => syncDecks(S),
+  window.PPCards = { ensure, problems, open, shop, openBooster, load, SHOPS, decks, setDecks, syncDecks: () => syncDecks(S), artCss, artInto,
     PACKS, packItem, packFor, isPack, packKeys, packCount, poolOf, unlocked, openPacks, nextRelease, RELEASE, weighted,
     card, artDiv, rtag, showDetail, cardTile, LABEL, maskFn,
     poolNow: () => POOL || null };   // poolNow: alle Kartennamen mit Motiv, sobald load() fertig ist (sonst null)   // Kartenanzeige für andere Fenster (Friday Night Draft, fnd.js)
