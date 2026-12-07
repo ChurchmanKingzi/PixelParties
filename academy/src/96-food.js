@@ -28,7 +28,7 @@
 //   Smoked Fillet (uncommon), Smoked Delicacy (rare); Legendäres räuchert Ox nicht. s.smoke = [{ name, n, ready }].
 //   Angeln gibt es noch nicht: Fische kommen bis dahin nur aus anderen Quellen in S.items (kind "fish").
 // ZEIT: Eis-Zutaten verschieben das Tagesende (vanilla +10, honey/fig/cream je +5 Minuten) über window.ppLateSources (_tail.html);
-//   Mint kürzt die ersten acht Randübergänge um je eine Minute (window.ppWalkMinutes). Müdigkeit ist nur vorgemerkt (_tail.html).
+//   Mint macht die ersten acht Randübergänge zeitlos (je eine Minute weniger, also 0) (window.ppWalkMinutes). Müdigkeit ist nur vorgemerkt (_tail.html).
 // FIGUREN: xavi (terraces__29), ansel (fields__3), hattie (fields__1); Bibel cast.CAST/decks.DECKS, Sprites tools/town-sprites-essen.js.
 (function (world, scene) {
 const T = STORY.town8;
@@ -112,7 +112,7 @@ const ING = {
   vanilla: { name: "Vanilla", base: true, tag: "a little later to bed", fx: "ten more minutes awake tonight" },
   chocolate: { name: "Dark Chocolate", base: true, tag: "+1 coin per duel prize", fx: "one extra Smug Coin for every table prize you win today" },
   strawberry: { name: "Strawberry", base: true, tag: "classmates", fx: "the first classmate who warms to you today warms a little more" },
-  mint: { name: "Mint", base: true, tag: "quicker walks", fx: "your first eight crossings from one area to the next take a minute less" },
+  mint: { name: "Mint", base: true, tag: "quicker walks", fx: "your first eight crossings from one area to the next take no time at all" },
   lemon: { name: "Lemon", base: true, tag: "cheaper flour and smoking", fx: "flour and Ox's smoking fee cost one Smug Coin less today" },
   honey: { name: "Honey", tag: "townsfolk, a bit later", fx: "five more minutes awake, and the first townsperson who warms to you today warms a little more" },
   fig: { name: "Wild Fig", tag: "staff, a bit later", fx: "five more minutes awake, and the first teacher or staff member who warms to you today warms a little more" },
@@ -285,7 +285,7 @@ Object.assign(FD, {
   SNACK, SNACK_SAY, ING, INGS, FG, SMOKED, groupOf, snackOn, iceOn, windy, canBake, breadLeft, breadCards, fishBonus, duel, daily,
   isSnack: (name) => !!SNACK[name] || name === "Card Bread",
   late: (s) => { if (!s || !s.ice) return 0; let m = 0; for (const k of s.ice.ings || []) m += LATE[k] || 0; return m; },
-  walk: (s, m0) => { if (!iceOn(s, "mint") || (s.ice.mint || 0) >= 8) return m0; s.ice.mint = (s.ice.mint || 0) + 1; return Math.max(2, m0 - 1); },
+  walk: (s, m0) => { if (!iceOn(s, "mint") || (s.ice.mint || 0) >= 8) return m0; s.ice.mint = (s.ice.mint || 0) + 1; return Math.max(0, m0 - 1); },
   affBonus: (s, id) => {
     const g = groupOf(id), k = g && GROUP_ING[g]; if (!k || !iceOn(s, k)) return null;
     const grp = s.ice.grp = s.ice.grp || {}; if (grp[g]) return null; grp[g] = s.day;
