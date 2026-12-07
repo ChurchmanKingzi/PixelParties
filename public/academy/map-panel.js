@@ -453,7 +453,25 @@ var PaMap = (() => {
   };
   const ZNAME = { campus: "Main Campus", dorms: "The Dormitories", town: "Port Mulligan", wild: "The Wild Island" };
   const HIKE = { 1: "A short walk out of bounds", 2: "A proper hike", 3: "A long, hard climb" };
-  let ui = { view: null, nm: { island: false, campus: true, town: true, north: true }, sel: null };
+  let ui = { view: null, nm: { island: false, campus: true, town: true, north: true }, sel: null, z: null };
+  // Zoom (Spielgestalter 7.12.2026: „reinzoomen können, vor allem der Campus ist sonst unübersichtlich“): Stufe 1–4 je Ansicht,
+  // ui.z = { vk, lvl, cx, cy } (Mitte in Karteneinheiten). Der gezoomte Ausschnitt ist eine eigene, neu gerechnete Ansicht (kein
+  // Hochskalieren: die Insel wird in feinerem Raster gezeichnet), Schlüssel „<ansicht>@<stufe>@<x>@<y>“; höchstens 12 im Speicher.
+  const ZMAX = 4;
+  const zMeters = (lbl, f) => { const m = parseFloat(lbl) * (/km/.test(lbl) ? 1000 : 1) / f; return m >= 1000 ? +(m / 1000).toFixed(1) + " km" : Math.round(m) + " m"; };
+  const zView = (vk) => {
+    const z = ui.z; if (!z || z.vk !== vk || z.lvl <= 1) return vk;
+    const B = VIEWS[vk], [bx, by, bs] = B.r, s = bs / z.lvl, sh = s * ASPECT, bh = bs * ASPECT;
+    const x = Math.round(clamp(z.cx - s / 2, bx, bx + bs - s) * 8) / 8, y = Math.round(clamp(z.cy - sh / 2, by, by + bh - sh) * 8) / 8;
+    z.cx = x + s / 2; z.cy = y + sh / 2;
+    const k = vk + "@" + z.lvl + "@" + x + "@" + y;
+    if (!VIEWS[k]) {
+      const zk = Object.keys(VIEWS).filter((n) => n.indexOf("@") > 0);
+      if (zk.length >= 12) for (const n of zk.slice(0, zk.length - 11)) { delete VIEWS[n]; for (const c of [...cache.keys()]) if (c.startsWith(n + ":")) cache.delete(c); }
+      VIEWS[k] = Object.assign({}, B, { r: [x, y, s], scale: [B.scale[0] / z.lvl * (z.lvl >= 3 ? 2 : 1), zMeters(B.scale[1], z.lvl / (z.lvl >= 3 ? 2 : 1))] });
+    }
+    return k;
+  };
   const flagURL = (() => { let u; return () => { if (u) return u; const c = document.createElement("canvas"); c.width = 7; c.height = 9; const x = c.getContext("2d");
     ["kkkkkk.", "kmmmmk.", "kmmmmmk", "kmmmmk.", "kkkkkk.", "kk.....", "kk.....", "kk.....", "kk....."].forEach((r, j) => [...r].forEach((ch, i) => { if (ch !== ".") { x.fillStyle = ch === "k" ? "#0d0b14" : "#ffd24a"; x.fillRect(i, j, 1, 1); } }));
     return (u = c.toDataURL()); }; })();
@@ -487,7 +505,7 @@ var PaMap = (() => {
     if (!ui.view || !VIEWS[ui.view]) ui.view = "island";
     const inRect = (vk, x, y, m) => { const [vx, vy, vs] = VIEWS[vk].r; return x > vx + m && y > vy + m && x < vx + vs - m && y < vy + vs * ASPECT - m; };
     const inView = (vk, id) => inRect(vk, M[id][0], M[id][1], 1.2);
-    if (ui.fresh !== st.gid + ":" + here) { ui.fresh = st.gid + ":" + here; ui.sel = null; ui.view = "island"; }
+    if (ui.fresh !== st.gid + ":" + here) { ui.fresh = st.gid + ":" + here; ui.sel = null; ui.view = "island"; ui.z = null; }
     const root = el("div", { class: "pamap" + (two ? " two" : "") });
     const box = el("div", { class: "mapbox pam-box", style: `width:${W}px;height:${HH}px` });
     const cv = el("canvas", { width: N, height: NH, style: `width:${W}px;height:${HH}px` }); box.append(cv);
@@ -523,22 +541,23 @@ var PaMap = (() => {
     };
     let hoverT = 0;
     const draw = () => {
-      const vk = ui.view, [vx, vy, vs] = VIEWS[vk].r, base = render(vk, N), ctx = cv.getContext("2d");
+      const vk0 = ui.view, vk = zView(vk0), [vx, vy, vs] = VIEWS[vk].r, base = render(vk, N), ctx = cv.getContext("2d");
       ctx.imageSmoothingEnabled = false; ctx.drawImage(base, 0, 0); drawPaths(ctx, vk, N, known);
       [...box.querySelectorAll(".pin,.pam-rl,.pam-sc,.pam-wm,.pam-you")].forEach((n) => n.remove());
-      for (const b of bar.querySelectorAll("[data-v]")) b.classList.toggle("an", b.dataset.v === vk);
-      box.classList.toggle("names", !!ui.nm[vk]); bar.querySelector(".pam-nm").classList.toggle("an", !!ui.nm[vk]);
+      for (const b of bar.querySelectorAll("[data-v]")) b.classList.toggle("an", b.dataset.v === vk0);
+      box.classList.toggle("names", !!ui.nm[vk0]); bar.querySelector(".pam-nm").classList.toggle("an", !!ui.nm[vk0]);
+      zb.lvl.textContent = "×" + (ui.z && ui.z.vk === vk0 ? ui.z.lvl : 1); zb.minus.disabled = !(ui.z && ui.z.vk === vk0 && ui.z.lvl > 1); zb.plus.disabled = !!(ui.z && ui.z.vk === vk0 && ui.z.lvl >= ZMAX);
       const pos = (id) => [Math.round(((M[id][0] - vx) / vs) * N), Math.round(((M[id][1] - vy) / vs) * N)];
       const mo = st.at && GEO.maps && GEO.maps[st.at.map], you = mo ? [mo[0] + st.at.x * GEO.k, mo[1] + st.at.y * GEO.k] : null;
       const youFar = !!you && !(hereAnchor && Math.hypot(M[hereAnchor][0] - you[0], M[hereAnchor][1] - you[1]) < 2.5);   // Rowan steht abseits des Ortes der Geschichte
       const prio = (id) => (id === hereAnchor ? 0 : id === selId() ? 1 : LAND.has(id) ? 1.5 : (C[id].part ? 4 : 2) + (st.visited?.[id] ? 0 : 1));
-      let list = ids.filter((id) => inView(vk, id) && (vk !== "island" || !C[id].part || id === hereAnchor) && !(TYP[id] === "ferry" && id !== hereAnchor)).sort((a, b) => prio(a) - prio(b) || M[a][1] - M[b][1]);
+      let list = ids.filter((id) => inView(vk, id) && (vk0 !== "island" || !C[id].part || id === hereAnchor) && !(TYP[id] === "ferry" && id !== hereAnchor)).sort((a, b) => prio(a) - prio(b) || M[a][1] - M[b][1]);
       const taken = [], hit = (r) => taken.some((t) => r[0] < t[2] && t[0] < r[2] && r[1] < t[3] && t[1] < r[3]);
       // Schlichte Kartenorte (w_…) und die Namen der Wegekarten: kleine neutrale Marken, nicht anwählbar. Orte nur in den Ausschnitten.
       const wm = [];
       for (const [kind, mid, nm, x, y] of GEO.marks || []) {
         if (kind === "p" && known[mid] && C[mid] && M[mid]) continue;                 // schon ein echter Ort mit Symbol (95-places.js)
-        if (!inRect(vk, x, y, 0.8) || (kind === "p" && vk === "island")) continue;
+        if (!inRect(vk, x, y, 0.8) || (kind === "p" && vk0 === "island")) continue;
         const cx = Math.round(((x - vx) / vs) * N), cy = Math.round(((y - vy) / vs) * N);
         if (kind === "p") { ctx.fillStyle = HEX.ink; ctx.fillRect(cx - 2, cy - 1, 5, 3); ctx.fillRect(cx - 1, cy - 2, 3, 5); ctx.fillStyle = HEX.ro5; ctx.fillRect(cx - 1, cy - 1, 3, 3); ctx.fillStyle = HEX.ro3; ctx.fillRect(cx, cy, 1, 1); }
         const e = el("div", { class: "pam-wm" + (kind === "a" ? " a" : "") }, nm); box.append(e); wm.push([e, kind, cx, cy]);
@@ -577,7 +596,7 @@ var PaMap = (() => {
         b.addEventListener("focus", () => { if (ui.sel !== p.id && b.matches(":focus-visible")) { ui.sel = p.id; mark(); showInfo(); } });
         b.addEventListener("click", () => {
           clearTimeout(hoverT);
-          if (p.small && vk === "island") { const z = ["campus", "town", "north"].find((k) => inView(k, p.id)); if (z) { ui.view = z; ui.sel = p.id; draw(); showInfo(); center(); return; } }
+          if (p.small && vk0 === "island") { const z = ["campus", "town", "north"].find((k) => inView(k, p.id)); if (z) { ui.view = z; ui.z = null; ui.sel = p.id; draw(); showInfo(); center(); return; } }
           if (touch && ui.sel !== p.id) { ui.sel = p.id; mark(); showInfo(); return; }
           // Keine freie Schnellreise mehr (Spielgestalter 6.12.2026): ein Klick wählt nur aus; reisen nur mit Wilfs Karren (rideRow)
           ui.sel = p.id; mark(); showInfo();
@@ -592,7 +611,7 @@ var PaMap = (() => {
       }
       // Regionen-Schriftzüge
       const rl = [];
-      for (const [txt, vws, cand, stil] of REGL) if (vws.split(" ").includes(vk)) { const e = el("div", { class: "pam-rl" + (stil ? " " + stil : "") }, txt.split("|").map((t) => el("div", {}, t))); box.append(e); rl.push([e, cand]); }
+      for (const [txt, vws, cand, stil] of REGL) if (vws.split(" ").includes(vk0) && (vk === vk0 || cand.some(([ux, uy]) => inRect(vk, ux, uy, 2)))) { const e = el("div", { class: "pam-rl" + (stil ? " " + stil : "") }, txt.split("|").map((t) => el("div", {}, t))); box.append(e); rl.push([e, cand]); }
       const sc = base._sc; box.append(el("div", { class: "pam-sc", style: `left:${(sc[0] + sc[2] + 4) * S}px;top:${(sc[1] - 4) * S}px` }, VIEWS[vk].scale[1]));
       const mark = () => { for (const [b, p] of lab) b.classList.toggle("sel", p.id === selId()); };
       draw.mark = mark;
@@ -641,7 +660,50 @@ var PaMap = (() => {
     };
     const scr = el("div", { class: "pam-scroll" }, box);
     const center = () => { const dr = root.querySelector(".pam-drag"); if (dr) dr.hidden = !(scr.scrollWidth > scr.clientWidth + 2); const hp = box.querySelector(".pin.sel") || box.querySelector(".pin.here"); if (scr.scrollWidth > scr.clientWidth + 2) scr.scrollLeft = hp ? hp.offsetLeft + hp.offsetWidth / 2 - scr.clientWidth / 2 : (scr.scrollWidth - scr.clientWidth) / 2; };
-    for (const vk of Object.keys(VIEWS)) bar.append(el("button", { "data-v": vk, onclick: () => { ui.view = vk; draw(); center(); } }, VIEWS[vk].name));
+    for (const vk of Object.keys(VIEWS)) if (vk.indexOf("@") < 0) bar.append(el("button", { "data-v": vk, onclick: () => { ui.view = vk; ui.z = null; draw(); center(); } }, VIEWS[vk].name));
+    // Zoom: Knöpfe (Mitte: gewählter Ort bzw. bisherige Mitte), Mausrad (Mitte: Mauszeiger), Ziehen verschiebt den gezoomten Ausschnitt
+    const zoomTo = (lvl, ux, uy) => {
+      const vk0 = ui.view, cur = ui.z && ui.z.vk === vk0 ? ui.z : null, L = clamp(lvl, 1, ZMAX);
+      if (L === (cur ? cur.lvl : 1)) return;
+      const r = VIEWS[zView(vk0)].r;
+      if (ux == null) { const id = ui.sel && known[ui.sel] ? ui.sel : null; if (!cur && id && M[id] && inRect(vk0, M[id][0], M[id][1], 0)) { ux = M[id][0]; uy = M[id][1]; } else { ux = r[0] + r[2] / 2; uy = r[1] + r[2] * ASPECT / 2; } }
+      ui.z = L > 1 ? { vk: vk0, lvl: L, cx: ux, cy: uy } : null;
+      try { if (typeof sfx === "function") sfx("ui_click", .3, { rate: L > (cur ? cur.lvl : 1) ? 1.15 : .85 }); } catch (e) {}
+      draw(); showInfo();
+    };
+    const zb = { minus: el("button", { class: "pam-z", title: "Zoom out", onclick: () => zoomTo((ui.z && ui.z.vk === ui.view ? ui.z.lvl : 1) - 1) }, "−"),
+      lvl: el("span", { class: "pam-zl" }, "×1"),
+      plus: el("button", { class: "pam-z", title: "Zoom in", onclick: () => zoomTo((ui.z && ui.z.vk === ui.view ? ui.z.lvl : 1) + 1) }, "+") };
+    bar.append(el("span", { class: "pam-zg" }, zb.minus, zb.lvl, zb.plus));
+    box.addEventListener("wheel", (e) => {
+      e.preventDefault(); if (Math.abs(e.deltaY) < 1) return;
+      const r = box.getBoundingClientRect(), [vx, vy, vs] = VIEWS[zView(ui.view)].r, ux = vx + ((e.clientX - r.left) / W) * vs, uy = vy + ((e.clientY - r.top) / W) * vs;
+      const cur = ui.z && ui.z.vk === ui.view ? ui.z.lvl : 1, L = cur + (e.deltaY < 0 ? 1 : -1);
+      if (L < 1 || L > ZMAX) return;
+      // der Punkt unter dem Mauszeiger bleibt stehen
+      const s1 = VIEWS[ui.view].r[2] / L, fx = (e.clientX - r.left) / W, fy = (e.clientY - r.top) / HH;
+      zoomTo(L, ux + (0.5 - fx) * s1, uy + (0.5 - fy) * s1 * ASPECT);
+    }, { passive: false });
+    let drag = null, dragged = false;
+    box.addEventListener("pointerdown", (e) => { if (!(ui.z && ui.z.vk === ui.view && ui.z.lvl > 1) || e.button > 0) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false }; dragged = false; });
+    box.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = Math.round((e.clientX - drag.x) / S) * S, dy = Math.round((e.clientY - drag.y) / S) * S;
+      if (!drag.on && Math.hypot(dx, dy) < 6) return;
+      if (!drag.on) { drag.on = true; try { box.setPointerCapture(e.pointerId); } catch (er) {} box.classList.add("pam-zieht"); }
+      box.style.transform = "translate(" + dx + "px," + dy + "px)";
+    });
+    const dragEnd = (e) => {
+      if (!drag || (e && e.pointerId !== drag.id)) return;
+      const d = drag; drag = null; box.style.transform = ""; box.classList.remove("pam-zieht");
+      if (!d.on || !e) return;
+      dragged = true; setTimeout(() => { dragged = false; }, 0);
+      const vs = VIEWS[zView(ui.view)].r[2];
+      ui.z.cx -= ((e.clientX - d.x) / W) * vs; ui.z.cy -= ((e.clientY - d.y) / W) * vs;
+      draw();
+    };
+    box.addEventListener("pointerup", dragEnd); box.addEventListener("pointercancel", () => dragEnd(null));
+    box.addEventListener("click", (e) => { if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);
     bar.append(el("span", { class: "pam-luft" }), el("button", { class: "pam-nm", title: "Show names", onclick: (e) => { ui.nm[ui.view] = !ui.nm[ui.view]; box.classList.toggle("names", ui.nm[ui.view]); e.currentTarget.classList.toggle("an", ui.nm[ui.view]); } }, "Names"));
     const legRow = (c, t) => el("div", { class: "pam-lr" }, c, el("span", {}, t));
     const mini = (fn, w, h) => { const c = el("canvas", { width: w, height: h, style: `width:${w * 2}px;height:${h * 2}px` }); fn(c.getContext("2d")); return c; };

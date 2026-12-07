@@ -2166,7 +2166,6 @@ TOD("pilar", ["post_placement", "day2", "classes", "club_fair", "bonfire", "town
 
 // ═══════════ OCTAVIA ═══════════ (4. Jahr Game Design, Spectral, Council-Präsidentin; „Noted.“)
 SMALL5.octavia = [
-  SM((s) => s.day >= 8 && s.day <= 10, "\"Your list is to be countersigned at the clerk's desk by Wednesday evening. Ten places, otherwise.\" She does not repeat it. She has told you once."),
   SM(D2_, "\"Sessions on Mondays and Thursdays at two. Petitions at noon. Anything else, in writing.\""),
   SM(EVN_, EVL((e) => "\"" + CAP(e.txt) + ", " + e.when + ". Approved. " + CAP(e.det) + ".\"")),
   SM(D2_, (s) => "\"Your rank is " + RANK(s) + ".\" She does not look up. \"I mention it so that you know I know.\""),
@@ -2202,7 +2201,6 @@ TALK("octavia", "post_placement", {
       { text: "\"What does the council actually do?\"", steps: [
         "\"Petitions at noon on weekdays. Sessions on Mondays and Thursdays at two. Nothing in student life happens without a signature.\" A pause, perfectly timed. \"Mine.\"",
         LEARN("octavia_1", "octavia_x_council_hours"),
-        "\"Your list was registered today at the placements. It must be countersigned at the clerk's desk by the tenth, or it costs ten places. I tell everybody once.\"",
       ] },
     ] },
   ],
@@ -2301,8 +2299,6 @@ TALK("octavia", "town", {
 });
 TALK("octavia", "week2", {
   main: [
-    { when: (s) => s.day <= 10, say: "octavia", text: "\"The registration deadline is Wednesday evening. Lists countersigned at the clerk's desk, or ten ranks' penalty. I don't make exceptions. I rarely need to; nobody asks twice.\"" },
-    { when: (s) => s.day > 10, say: "octavia", text: "\"Your list is countersigned, I assume. If not, you have already lost ten ranks and the reason why.\"" },
     { when: MET_("dom"), say: "octavia", text: "\"You've met the vice-captain. Mr. Achterberg will give you your numbers. Believe them. I always have.\"" },
     { when: MET_("dom"), ...LEARN("dom_5") },
   ],

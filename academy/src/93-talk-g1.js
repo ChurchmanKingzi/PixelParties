@@ -211,7 +211,6 @@ const UPS = [
   ["judge", 8, 465, 8, 1140, 3, null, () => "the Judge Circle meets in Seminar Room 2B at seven tonight"],
   ["teobalt", 8, 1140, 9, 960, 2, MET_("teobalt"), (s) => "there's cake for Teobalt's birthday in the council chamber at four " + ON_(s, 9)],
   ["premiere", 8, 1140, 9, 1170, 4, null, (s) => "The Top Deck goes back on air at seven " + ON_(s, 9, true) + ", doors at half past six"],
-  ["countersign", 9, 1170, 10, 1080, 3, null, (s) => "every placement list has to be countersigned at the council clerk's desk by six " + ON_(s, 10)],
   ["trixie", 10, 1080, 10, 1200, 3, MET_("trixie"), () => "there's cake for Trixie at Mama's at about seven"],
   ["movie", 10, 1080, 11, 1200, 6, null, (s) => "movie night is " + ON_(s, 11, true) + " in the student lounge: seats from half past seven, an old pirate film at eight"],
   ["firstfriday", 11, 1200, 12, 1290, 9, MET_("freya"), (s) => "Freya's party at Driftwood Cove is " + ON_(s, 12, true) + ", from half past eight"],
@@ -2495,7 +2494,6 @@ scene("talk_livvie_week2", {
     LEARN("livvie_x_week1_same"),
     T("livvie", "\"New slips every Monday. I've four shifts this week, and a fifth if Tomi stops underpricing me.\""),
     LEARN("livvie_1"),
-    { when: (s) => s.day >= 8 && s.day <= 10, say: "livvie", text: (s) => "\"Quick thing — placement lists have to be countersigned at the council clerk's desk by six " + ON_(s, 10) + ". Ten places' penalty if not. Ten places is a lot of money.\"" },
     { choice: [
       { text: "\"Need a hand with one?\"", steps: [
         ME("\"Need a hand with one?\""),
@@ -2900,7 +2898,6 @@ scene("talk_rana_week2", {
     LEARN("rana_x_week1_rise"),
     T("rana", "\"Last year I was up twenty by now. Then I stopped.\" A pause. \"Don't say anything about that.\""),
     LEARN("rana_x_last_year_stall"),
-    { when: (s) => s.day >= 8 && s.day <= 10, say: "rana", text: (s) => "\"Countersign your list at the clerk's desk by six " + ON_(s, 10) + ". Ten places if you don't.\" A pause. \"I'm not reminding you. I'm saying it out loud.\"" },
     { choice: [
       { text: "\"Want to test against me? Not ranked.\"", steps: [
         ME("\"Want to test against me? Not ranked.\""),

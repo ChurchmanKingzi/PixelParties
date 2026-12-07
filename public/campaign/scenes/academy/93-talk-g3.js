@@ -117,7 +117,7 @@ const EVX = [
   [7, "14:00", "the Beach Day", "at Driftwood Cove"],
   [8, "07:45", "the first printed ladder sheet", "by the board"], [8, "19:00", "the Judge Circle", "in Seminar Room 2B"],
   [9, "16:00", "[[teobalt|a Rare Hall boy]]'s birthday cake", "in the council chamber", "teobalt"], [9, "18:30", "The Top Deck's season premiere, doors open,", "at the broadcast studio"],
-  [10, "14:00", "the countersigning of the decklists", "at the council clerk's desk, until six"], [10, "15:00", "[[ed|a Commons boy]]'s expedition to the blowhole", "from the tide pools", "ed"],
+  [10, "15:00", "[[ed|a Commons boy]]'s expedition to the blowhole", "from the tide pools", "ed"],
   [10, "19:00", "[[trixie|a Commons girl]]'s birthday cake", "in Mama's kitchen", "trixie"],
   [11, "19:30", "Movie Night", "in the student lounge"], [12, "20:30", "[[freya|a Commons girl]]'s beach party", "at Driftwood Cove", "freya"],
   [13, "08:30", "the Harbor Market", "on Main Street"], [13, "11:00", "Professor Ashdown's walk to the ruins", "from the main gate"],
@@ -908,7 +908,6 @@ scene("talk_teobalt_week2", {
     Object.assign({}, TELL("teobalt", "rowan_x_bungalow7"), { when: (s) => s.day <= 14 }),
     { when: (s) => s.day >= 10 || (s.day === 9 && s.minutes >= 990), say: "teobalt", text: (s) => "\"The council made me a cake " + (s.day === 9 ? "this afternoon" : "on Tuesday") + ", shaped like a clipboard. I'd scheduled eleven minutes for it. It took fourteen.\" A pause. \"I've moved the three minutes to 'things I'll allow'.\"" },
     Object.assign({}, LEARN("teobalt_x_birthday"), { when: (s) => s.day >= 10 || (s.day === 9 && s.minutes >= 990) }),
-    { when: AND(DAY(10), (s) => s.minutes < 1080), say: "teobalt", text: "\"And today is the countersigning: every decklist from the placements, at the council clerk's desk, two till six. Unsigned lists lose ten ranks. I've told everybody twice. I'll tell you a third time: two till six.\"" },
     { choice: [
       { text: "\"Isn't tomorrow your birthday?\"", when: AND(D8, NF("talk_teobalt_bday"), MT("cas")), steps: [{ say: "rowan", text: "\"Isn't tomorrow your birthday?\"" }, { say: "teobalt", text: "\"Who told you?\" It is not a question. \"...Cas. Cas told you. Cas tells the fountain everything.\"" }, LEARN("teobalt_x_birthday", "cas_x_tells_fountain"), AFF("teobalt", 1, "Knew about his birthday"), { flag: "talk_teobalt_bday" }] },
       { text: "\"Happy birthday, Teobalt. Late.\"", when: AND((s) => s.day >= 10, NF("talk_teobalt_bday")), steps: [{ say: "rowan", text: "\"Happy birthday, Teobalt. Late.\"" }, { say: "teobalt", text: "\"It was on Tuesday —\" He stops. \"Thank you. Late is still on the list. It's on the good part.\"" }, LEARN("teobalt_x_birthday"), AFF("teobalt", 2, "Remembered his birthday"), { flag: "talk_teobalt_bday" }] },
@@ -1121,7 +1120,6 @@ scene("talk_junho_week2", {
     { when: D8, say: "junho", text: "\"I said no. Then I said, not yet.\" A pause, examining that. \"I don't know why I said 'not yet'. I'll find out.\"" },
     Object.assign({}, LEARN("junho_x_board_ambition"), { when: D8 }),
     { when: (s) => s.day > 8, say: "junho", text: "\"The printed sheet comes out on Mondays. The pencil arrows people draw on it are not standardized. I've drafted a key. I haven't posted it. It's on version three.\"" },
-    { when: (s) => s.day <= 10, say: "junho", text: "\"Reminder: the decklists from the placements must be countersigned on the tenth, two till six, at the council clerk's desk. Unsigned lists drop ten places. That's a very bad patch for forgetting something.\"" },
     { say: "junho", text: "\"Patch report: I've changed how I say good morning. The previous version was testing as cold. Teobalt says the new one is warmer by a degree. I'm aiming for three.\"" },
     LEARN("junho_4"),
     { choice: [
@@ -2300,13 +2298,12 @@ scene("talk_noor_week2", {
     { when: (s) => s.day > 8 && s.day < 15, say: "noor", text: "\"I chaired the first Judge Circle on Monday. Twelve people argued about a single trigger for an hour and forty minutes. It was the best evening I have had on this island.\"" },
     { when: (s) => s.day >= 15, say: "noor", text: "\"The Judge Circle meets on Mondays. I chair it. Last week twelve people argued about a single trigger for an hour and forty minutes. It was a good evening.\"" },
     LEARN("noor_x_judge_circle"),
-    { when: (s) => s.day <= 10, say: "noor", text: "\"And on the tenth every list registered at the placements must be countersigned at the council desk, two until six, or it costs ten places. I mention it because I shall be checking them.\"" },
     { choice: [
       { text: "\"I'll bring my ruling I got wrong.\"", when: F("talk_noor_circle"), steps: [{ say: "rowan", text: "\"I'll bring my ruling I got wrong.\"" }, { say: "noor", text: "\"Good. Bring it written down. People remember their mistakes more kindly than they made them.\"" }, AFF("noor", 1, "Took the Judge Circle seriously")] },
       { text: "\"Do you ever bend a rule?\"", steps: [{ say: "rowan", text: "\"Do you ever bend a rule?\"" }, { say: "noor", text: "\"No.\" Then, precisely: \"My roommate keeps a table that says otherwise. It has three entries. I contest all three.\"" }, LEARN("sunny_x_medal_table"), AFF("noor", 1, "Asked her honestly")] },
       { text: "\"Any rulings I should know about?\"", steps: [{ say: "rowan", text: "\"Any rulings I should know about?\"" }, { say: "noor", text: "\"One. A card that says 'may' is optional even when it is good for you. Three people this week lost a game insisting otherwise. I found against all three, kindly.\"" }] },
       { text: "Leave her to her reading.", steps: [] }] },
-    ...CLOSE("noor", "week2", { desc: true, lines: [{ w: (s) => s.day <= 10, t: "\"Countersign by the tenth. I shall not remind you a third time. I shall remind you a second.\"" }] })
+    ...CLOSE("noor", "week2", { desc: true, lines: [{ w: (s) => s.day <= 10, t: "\"The printed sheet goes up on Monday. I shall read it before anyone else does. I shall find something.\"" }] })
   ]
 });
 
