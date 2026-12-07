@@ -47,7 +47,12 @@ SPRITE = [_sprite(d) for d in range(N)]
 # von hinten (3, 4, 5) darf langes Haar Nacken und Wange verdecken
 _orig = Image.open(os.path.join(CS, 'rowan.png')).convert('RGBA')
 FACE = [set() if d in (3, 4, 5) else {(x, y) for y in range(8, 13) for x in range(FW) if _orig.getpixel((d * FW + x, y))[3] and hx(_orig.getpixel((d * FW + x, y))) in (RB.SKIN + list(EYES))} for d in range(N)]
-for d in range(N): FACE[d] |= set(RB.view(d)['brow'])                 # Brauen bleiben sichtbar (außer style eyes)
+# Stirn über den Brauen: Brauenzeile und die Zeile darüber bleiben über die ganze Brauenbreite (±1) frei, sonst bilden der
+# dunkle Rand des Haars und die Brauen eine Linie. Ponyfrisuren (style fringe) verdecken die Brauen stattdessen ganz.
+BROWS = []
+for d in range(N):
+    b_ = RB.view(d)['brow']
+    BROWS.append({(x, y - k) for x in range(min(p[0] for p in b_) - 1, max(p[0] for p in b_) + 2) for y in {p[1] for p in b_} for k in (0, 1)} if b_ else set())
 
 # ───────── Rauschen ─────────
 def _hash(ix, iy, iz, seed):
@@ -300,7 +305,8 @@ def render(style, d):
             sc = sp.get((x, y))
             # hinter Rücken/Armen; over: Tiefe, ab der das Teil vor dem Sprite liegt (Zöpfe seitlich am Arm: von vorn und hinten sichtbar)
             if sc is not None and y >= 12 and zw[cj, ci] < parts[w].get('over', 0.5): continue
-            if (x, y) in FACE[d] and not (style.get('eyes') and d in (0, 7) and y <= 9): continue   # Gesicht bleibt frei (eyes: Pony darf von vorn über ein Auge)
+            if (x, y) in FACE[d] and not (style.get('eyes') and d in (0, 7) and y <= 9): continue
+            if (x, y) in BROWS[d] and not style.get('fringe'): continue   # Gesicht bleibt frei (eyes: Pony darf von vorn über ein Auge)
             pix[(x, y)] = (cj, ci, k, w)
     part_of = {}
     for (x, y), (cj, ci, k, w) in pix.items():
@@ -423,7 +429,7 @@ style('quiff', 'Quiff', [cap(SHORT, thick(0.5), mat='straight', streak=14, base=
 style('slicked_back', 'Slicked back', [cap(BACKLINE, thick(0.7, top=0.5, back=0.6), mat='slick', base=2.3, lock=3.6)])
 style('curtains', 'Curtains', [cap(lambda el, psi, ux, uy, uz: el >= np.where(np.abs(psi) < 0.12, 0.85, np.interp(np.abs(psi), [0.12, 0.6, 1.57, 3.15], [0.28, 0.4, -0.3, -1.0])),
                                    thick(1.0, top=0.6, side=0.45), mat='straight', streak=6, part=0.0)])
-style('bowl_cut', 'Bowl cut', [cap(line(0.22, 0.18, -0.05, -0.55), thick(1.0, top=0.5, side=0.55), mat='straight', streak=11, base=2.6)])
+style('bowl_cut', 'Bowl cut', [cap(line(0.02, 0.1, -0.05, -0.55), thick(1.0, top=0.5, side=0.55), mat='straight', streak=11, base=2.6, jag=0.12)], fringe=True)
 def _crest(base, top, teeth, n):
     """Kamm von der Stirn über den Scheitel zum Nacken, oben gezackt (n Zacken)"""
     def f(el, psi, ux, uy, uz):
@@ -450,7 +456,7 @@ style('long_wavy', 'Long and wavy', [cap(line(0.48, 0.3, -0.45, -1.0), thick(1.1
 style('mullet', 'Mullet', [cap(SHORT, thick(0.8, top=0.8, front=0.4), mat='straight', streak=9), curtain(lambda psi: 8.0 + 0.8 * np.cos(psi), y0=0.5, fz=-1.5, ax=R + 0.6, widen=-0.6, mat='straight', streak=9)])
 style('bob', 'Bob', [cap(line(0.55, 0.35, -0.45, -1.0), thick(1.1, top=0.4, side=0.7), mat='straight', streak=9, base=2.6), curtain(4.0, fz=1.6, ax=R + 1.4, mat='straight', streak=9, base=2.4)])
 style('emo_fringe', 'Swoop fringe', [cap(line(0.3, 0.3, -0.45, -1.0, tilt=-0.7), thick(1.1, top=0.5, side=0.4), mat='straight', streak=7, flow='sweep', base=2.4),
-                                     curtain(3.6, fz=-0.5, ax=R + 0.9, mat='straight', streak=7)], eyes=True)
+                                     curtain(3.6, fz=-0.5, ax=R + 0.9, mat='straight', streak=7)], eyes=True, fringe=True)
 style('side_fringe', 'Side-swept fringe', [cap(line(0.42, 0.32, -0.25, -0.95, tilt=0.3), thick(1.0, top=0.6, front=0.3), mat='straight', streak=7, flow='sweep')])
 style('cornrows', 'Cornrows', [cap(BACKLINE, thick(0.6), mat='rows', rowW=1.5, base=2.4)])
 _dreads = [tube([(math.sin(a) * 4.1, -1.0, math.cos(a) * 4.1), (math.sin(a) * 5.0, 3.0, math.cos(a) * 5.0 - 0.3), (math.sin(a) * 5.2, 6.8 + (i % 3) * 0.7, math.cos(a) * 5.0 - 0.6)],
