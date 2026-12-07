@@ -68,7 +68,7 @@ const ODD_LINE = ["\"Odds and ends, my friend! A box of mysteries that isn't a b
 // Kiste mit Verkleidungen aus einer Theaterauflösung (Kleidung, clothes.js; Spielgestalter 7.12.2026): je Markttag fünf Stücke
 const DRESS_IDS = ["wizard_hat", "crown", "halo", "viking_helmet", "tricorne", "propeller_cap", "chef_hat", "fake_mustache", "eye_patch",
   "heart_shades", "flower_lei", "bag_jetpack", "bag_dragon_wings", "bag_angel_wings",
-  "jester_hat", "nightcap", "clown_nose", "bag_cape"];
+  "jester_hat", "nightcap", "clown_nose", "bag_cape", "shoes_gold"];
 const DRS = ROTA(DRESS_IDS, 5, 4, (s) => WEEK(s) * 2 + (DOW(s) === SAT ? 1 : 0));
 TALK("merrick", {
   meet: [
@@ -130,6 +130,7 @@ TALK("merrick", {
         WEAR("A striped nightcap with a bobble. (8 Smug Coins)", 8, "nightcap", "Nightcap", [Mk("\"From a play where everybody fell asleep! On stage, I mean. Mostly on stage.\"")], DRS("nightcap")),
         WEAR("A red foam clown nose. (3 Smug Coins)", 3, "clown_nose", "Clown nose", [Mk("\"Squeeze it! Go on!\" It squeaks. He laughs so hard he has to hold the stall. \"Every time, my friend. Every single time.\"")], DRS("clown_nose")),
         WEAR("A purple velvet cape with gold clasps. (28 Smug Coins)", 28, "bag_cape", "Purple cape", [Mk("\"The king's cape! The crown's in here somewhere too. Wear them together and the whole market will bow. Or stare. Staring is a kind of bowing.\"")], DRS("bag_cape")),
+        WEAR("Painted golden shoes. (15 Smug Coins)", 15, "shoes_gold", "Golden shoes", [Mk("\"The pantomime king's! They squeak, my friend! Royalty squeaks! It's how you know it's coming!\"")], DRS("shoes_gold")),
         O("\"Nothing today.\"", [Mk("\"Nothing today! Next market day, more! The Players had a LOT of plays, my friend!\"")])] }],
       { repeat: true, noEcho: true, hint: "Shop", time: 2, when: (s) => SHOPS_OPEN(s) && AT_STALL(s) && DRESS_IDS.some(id => !WEAR_HAS(s, id)) }),
     SHUT("mk_shut", "Ask to buy a box.", [

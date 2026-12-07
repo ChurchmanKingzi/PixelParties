@@ -11,7 +11,7 @@
 //   Sicht kommt; nichts ist vorgebacken, jede Kombination entsteht zur Laufzeit (Zwischenspeicher der letzten 40 Outfits).
 // Schuluniform (Spielgestalter 6.12.2026): Sobald Rowan die rote Jacke besitzt, ist sie IMMER zu sehen. Oberteile (slot top) sind
 //   dann, was er darunter trägt (Ausschnitt, Kragen); Standard ist uniform_shirt (Hemd und Krawatte). Vor der Ausgabe trägt er das
-//   graue T-Shirt. Schichtfolge: body, tee_solo ODER academy_jacket + top, bag, hair, neck, face, head.
+//   graue T-Shirt. Schichtfolge: body, legs, feet, tee_solo ODER academy_jacket + top, bag, hair, neck, face, head.
 // Frisuren (Spielgestalter 7.12.2026): Slot hair, auf die Glatze von body gelegt, über Jacke und Oberteil (lange Haare fallen über
 //   den Rücken), unter Schal, Brille und Hut. Standard sind Rowans Locken (hair_default, immer im Besitz); eine Frisur lässt sich
 //   wechseln, aber nicht ablegen. Die übrigen (hair_<id>) zeichnet academy/tools/hair.py; geschnitten werden sie bei Sal. Ein neues Kleidungsstück braucht
@@ -20,11 +20,14 @@
 //   (academy/tools/rowan_nobag.py) und sie der Layer bag_default (immer im Besitz, Standard, solange nichts anderes gewählt ist).
 //   Anders als die Frisur lässt sich die Tasche ablegen: wear.bag = '' heißt „keine Tasche“ (fehlt wear.bag, trägt er seine).
 //   Gezeichnet in academy/tools/bags.py; die Hände liegen vor der Tasche, ein Rucksack hinter dem Rücken.
+// Hosen und Schuhe (Spielgestalter 7.12.2026): Slots legs und feet. Rowans eigene Hose und Schuhe sind Teil von body; ihre
+//   Einträge pants_default/shoes_default haben darum keinen Layer (immer im Besitz, Standard). Die übrigen (academy/tools/legs.py)
+//   färben genau diese Pixel je Frame um und liegen direkt über body, unter T-Shirt bzw. Jacke (der Saum deckt den Bund).
 // Hüte sitzen auf dem Kopf (Spielgestalter 7.12.2026): unter dem Hut blendet compose() das Haar aus (underHat).
 // Haarfarbe (Spielgestalter 7.12.2026): frei wählbar in der Garderobe (Standardfarben oder Farbrad). Jede Wahl ist eine Farbe der
 //   256-Farben-Palette; index.json › hairColors (academy/tools/hair_colors.py) hält zu jeder einen Verlauf aus sechs Palettenfarben.
 //   compose() färbt damit die Frisur und die Brauen (body) um: Ton i von hairColors.source wird ramps[Farbe][i]. Ohne Wahl: Rowans Braun.
-// Spielstand: S.clothes = { own: { id: Tag }, wear: { hair, top, bag, neck, face, head }, nu: { id: 1 } (noch nicht angesehen), jk: 1 (Jacke
+// Spielstand: S.clothes = { own: { id: Tag }, wear: { hair, top, legs, feet, bag, neck, face, head }, nu: { id: 1 } (noch nicht angesehen), jk: 1 (Jacke
 //   übernommen), hc: '#rrggbb' (Haarfarbe, fehlt = natürlich) }. Alte ids (denim_jacket, oilskin_coat, wear.top = academy_jacket) setzt st() um.
 // API (STORY.clothes = window.PPClothes):
 //   give(id, s?) → true, wenn neu (Belohnungen: STORY.reward.give([{ clothes: id, name }]) in 95-rewards.js ruft das auf)
@@ -37,10 +40,10 @@
 (function () {
   'use strict';
   if (window.PPClothes || typeof STORY === 'undefined') return;
-  const SLOTS = ['hair', 'top', 'bag', 'neck', 'face', 'head'];
-  const SLOT_NAME = { hair: 'Hair', top: 'Tops', bag: 'Bags', neck: 'Around the neck', face: 'Eyes', head: 'Hats' };
-  const DEF = { hair: 'hair_default', bag: 'bag_default' };   // Standard je Slot (immer im Besitz)
-  const KEEP = { hair: 1 };                                   // Slots, die nie leer sind (die Tasche lässt sich ablegen)
+  const SLOTS = ['hair', 'top', 'legs', 'feet', 'bag', 'neck', 'face', 'head'];
+  const SLOT_NAME = { hair: 'Hair', top: 'Tops', legs: 'Trousers', feet: 'Shoes', bag: 'Bags', neck: 'Around the neck', face: 'Eyes', head: 'Hats' };
+  const DEF = { hair: 'hair_default', bag: 'bag_default', legs: 'pants_default', feet: 'shoes_default' };   // Standard je Slot (immer im Besitz)
+  const KEEP = { hair: 1, legs: 1, feet: 1 };                 // Slots, die nie leer sind (die Tasche lässt sich ablegen)
   // Katalog: slot, name, text (Beschreibung), from (woher, nur gezeigt, solange es fehlt), shop: true = in einem Laden zu kaufen
   const SAL = 'Sal could cut it for you, at his barbershop on Main Street.';
   const CAT = {
@@ -123,6 +126,27 @@
     tricorne: { slot: 'head', name: 'Tricorne', text: 'A black three-cornered pirate hat with a gold edge. You have started saying "arr" under your breath.', from: 'In Merrick\'s crate of fancy dress, on market days.', shop: true },
     propeller_cap: { slot: 'head', name: 'Propeller cap', text: 'Four bright panels and a little propeller on top that spins in a sea breeze. No lift so far.', from: 'In Merrick\'s crate of fancy dress, on market days.', shop: true },
     chef_hat: { slot: 'head', name: 'Chef\'s hat', text: 'Tall, white and pleated. Bram looked at it for a long time and then said nothing, which from a baker is a lot.', from: 'In Merrick\'s crate of fancy dress, on market days.', shop: true },
+    // Hosen und Schuhe (Spielgestalter 7.12.2026; academy/tools/legs.py). Die eigenen sind Teil von body (ohne Layer).
+    pants_default: { slot: 'legs', name: 'School trousers', text: 'Navy, pressed once at the start of term and never since. They came with the jacket, or the jacket came with them.', from: 'You arrived in them.' },
+    pants_jeans: { slot: 'legs', name: 'Blue jeans', text: 'Washed pale at the knees by somebody else\'s years, with the hems turned up twice.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    pants_ripped_jeans: { slot: 'legs', name: 'Ripped black jeans', text: 'Black denim with both knees torn through. Tinka swears she bought them like that. Nobody believes her.', from: 'On Tinka\'s hook at Maison Topdeck.', shop: true },
+    pants_chinos: { slot: 'legs', name: 'Chinos', text: 'Sand-colored cotton with a crease down the front. The trousers of somebody who owns a sailing boat, or wants you to think so.', from: 'On the rail at Maison Topdeck.', shop: true },
+    pants_cargo: { slot: 'legs', name: 'Cargo trousers', text: 'Olive with blotchy camouflage and a pocket on each thigh. Big enough for two decks and a sandwich each.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    pants_shorts: { slot: 'legs', name: 'Shorts and socks', text: 'Sand-colored shorts to just above the knee and white socks pulled up proudly. The sea wind has opinions about it.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    pants_track: { slot: 'legs', name: 'Track pants', text: 'Navy, with two white stripes down each side. You are not going running. They do not need to know that.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    pants_tartan: { slot: 'legs', name: 'Tartan trousers', text: 'Red tartan with green and gold lines. Aurèle says the pattern belongs to a clan. He will not say which, in case they hear.', from: 'On the rail at Maison Topdeck.', shop: true },
+    pants_sailor: { slot: 'legs', name: 'Sailor trousers', text: 'White, high-waisted and flared at the hem, the way the navy wore them before anyone alive was born.', from: 'On the rail at Maison Topdeck.', shop: true },
+    pants_leather: { slot: 'legs', name: 'Leather trousers', text: 'Black, shiny and loud when you sit down. Aurèle sold them to you without making eye contact.', from: 'On the rail at Maison Topdeck.', shop: true },
+    pants_rainbow: { slot: 'legs', name: 'Rainbow leggings', text: 'Six stripes, red to violet, all the way down. Tinka says they are "for emergencies". She will not say what kind.', from: 'On Tinka\'s hook at Maison Topdeck.', shop: true },
+    shoes_default: { slot: 'feet', name: 'Your old shoes', text: 'Brown, scuffed, resoled once by Aunt Dee\'s neighbor. They know every puddle between the laundromat and the bus stop.', from: 'You arrived in them.' },
+    shoes_sneakers: { slot: 'feet', name: 'White sneakers', text: 'White canvas, white soles, one red stripe. They stay white for exactly one day on this island.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    shoes_high_tops: { slot: 'feet', name: 'Red high-tops', text: 'Red canvas up over the ankle, white rubber toes. Tinka has drawn a small skull on the left one. It is smiling.', from: 'On Tinka\'s hook at Maison Topdeck.', shop: true },
+    shoes_rain_boots: { slot: 'feet', name: 'Yellow rain boots', text: 'Bright yellow rubber halfway up your shins. They match the sou\'wester, which is either the point or a warning.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    shoes_boots: { slot: 'feet', name: 'Leather boots', text: 'Brown lace-up boots with brass eyelets. Heavy enough that people hear you coming down the corridor.', from: 'On the clothes rack at Second Draw Pawn & Loan.', shop: true },
+    shoes_dress: { slot: 'feet', name: 'Polished shoes', text: 'Black, with a shine you can check your hair in. Aurèle polished them in front of you, to make a point.', from: 'On the rail at Maison Topdeck.', shop: true },
+    shoes_sandals: { slot: 'feet', name: 'Sandals', text: 'Brown leather straps on a cork sole. Good for the beach, and for annoying people who think feet should stay indoors.', from: 'On the rail at Maison Topdeck.', shop: true },
+    shoes_slippers: { slot: 'feet', name: 'Fluffy slippers', text: 'Pink and fluffy, with white trim. Technically indoor shoes. You have decided the whole island is indoors.', from: 'On Tinka\'s hook at Maison Topdeck.', shop: true },
+    shoes_gold: { slot: 'feet', name: 'Golden shoes', text: 'Painted gold, with glitter in the paint. From a king in a pantomime. They squeak on the second step of every staircase.', from: 'In Merrick\'s crate of fancy dress, on market days.', shop: true },
     // Spielgestalter 7.12.2026, dritte Runde: frei gezeichnet, aus allen Richtungen stimmig (academy/tools/hats2.py, bags.py)
     hair_bow: { slot: 'head', name: 'Big hair bow', text: 'A red bow with white polka dots, as wide as your face, pinned on top of your hair. Tinka tied it twice and said the second one was "the loud one".', from: 'On Tinka\'s hat stands at Maison Topdeck.', shop: true },
     antenna_boppers: { slot: 'head', name: 'Antenna boppers', text: 'Two pink pompoms on springs, on a black headband. They wobble when you nod, and you nod a lot more now.', from: 'On Tinka\'s hat stands at Maison Topdeck.', shop: true },
@@ -296,7 +320,7 @@
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
     const jk = ids.includes('academy_jacket');
     const of = (sl) => ids.find(id => CAT[id] && CAT[id].slot === sl);
-    const order = ['body', jk ? 'academy_jacket' : 'tee_solo', jk && of('top'), of('bag'), of('hair') || DEF.hair, of('neck'), of('face'), of('head')].filter(Boolean);
+    const order = ['body', of('legs'), of('feet'), jk ? 'academy_jacket' : 'tee_solo', jk && of('top'), of('bag'), of('hair') || DEF.hair, of('neck'), of('face'), of('head')].filter(Boolean);
     const hat = of('head');
     for (const id of order) {
       const hair = CAT[id] && CAT[id].slot === 'hair';
@@ -344,7 +368,7 @@
     const c = st(), all = GRID(), own = all.filter(has), uni = uniform();
     let h = '<div class="cl-wrap"><div class="cl-stage"><canvas class="cl-big" data-cl-big="1"></canvas>'
       + '<div class="cl-rot"><button data-cl-rot="-1" title="Turn left">&lt;</button><span>' + esc(DIRN[dir]) + '</span><button data-cl-rot="1" title="Turn right">&gt;</button></div></div><div class="cl-side">';
-    h += '<div class="note">Clothes you have collected: ' + own.length + ' / ' + all.length + '. Click to put something on; click a worn bag, hat, scarf or pair of glasses again to take it off. You wear them on the map, too.</div>'
+    h += '<div class="note">Clothes you have collected: ' + own.length + ' / ' + all.length + '. Click to put something on; click a worn bag, hat, scarf or pair of glasses again to take it off. Your own trousers and shoes are always there to go back to. You wear them on the map, too.</div>'
       + '<div class="note">' + (uni ? 'The red Competitive Play jacket is your school uniform: it stays on. Tops are what you wear under it.'
         : 'You are in the gray T-shirt you came in. Once the Academy issues your jacket, tops are what you wear under it.') + '</div>';
     for (const sl of SLOTS) {

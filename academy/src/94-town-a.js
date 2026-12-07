@@ -186,7 +186,8 @@ SMALL("ravi", { card: ["\"Psst. Spare card. You didn't get it from me.\""], coin
 // ═══════════ Aurèle Fontaine, Maison Topdeck ═══════════
 { const A = say("aurele");
 // Aurèles Stange: dazu jeden Tag zwei der feinen Stücke (ROTA, 94-town-0.js)
-const AUR_IDS = ["velvet_stole", "ermine_stole", "feather_boa", "ruff_collar", "bow_tie", "top_hat", "round_glasses", "monocle"], AUR = ROTA(AUR_IDS, 2, 1);
+const AUR_IDS = ["velvet_stole", "ermine_stole", "feather_boa", "ruff_collar", "bow_tie", "top_hat", "round_glasses", "monocle",
+  "pants_chinos", "pants_tartan", "pants_sailor", "pants_leather", "shoes_dress", "shoes_sandals"], AUR = ROTA(AUR_IDS, 3, 1);
 TALK("aurele", {
   meet: [
     N("A very tall, very thin man with a silver braid and a tape measure around his neck looks at your shirt before he looks at your face. He keeps looking at the shirt."),
@@ -225,6 +226,12 @@ TALK("aurele", {
         WEAR("A black silk top hat with a red band. (30 Smug Coins)", 30, "top_hat", "Top hat", [A("\"Tall hats are for people who stand straight. Stand straight, then.\"")], AUR("top_hat")),
         WEAR("Round gold-wire glasses. (14 Smug Coins)", 14, "round_glasses", "Round glasses", [A("\"Clear glass. Nothing to correct. Only the impression.\"")], AUR("round_glasses")),
         WEAR("A monocle on a gold chain. (19 Smug Coins)", 19, "monocle", "Monocle", [A("\"Left eye. Raise the eyebrow, do not squint. Squinting is for people who need it.\"")], AUR("monocle")),
+        WEAR("Sand-colored chinos with a crease. (17 Smug Coins)", 17, "pants_chinos", "Chinos", [A("\"The crease is the point. Do not sit on it. Sit beside it.\"")], AUR("pants_chinos")),
+        WEAR("Red tartan trousers. (24 Smug Coins)", 24, "pants_tartan", "Tartan trousers", [A("\"A clan pattern. I will not say which clan. They are very large men and they travel.\"")], AUR("pants_tartan")),
+        WEAR("White flared sailor trousers. (21 Smug Coins)", 21, "pants_sailor", "Sailor trousers", [A("\"Flared so they roll up over a boot at sea. On land they simply look magnificent.\"")], AUR("pants_sailor")),
+        WEAR("Black leather trousers. (34 Smug Coins)", 34, "pants_leather", "Leather trousers", [A("\"I did not make these.\" He hands them over without looking. \"A rock singer left them for alteration and never came back. I understand why.\"")], AUR("pants_leather")),
+        WEAR("Polished black shoes. (26 Smug Coins)", 26, "shoes_dress", "Polished shoes", [A("\"Shoes first. People look at the shoes, then they decide about the rest of you.\"")], AUR("shoes_dress")),
+        WEAR("Leather sandals on a cork sole. (14 Smug Coins)", 14, "shoes_sandals", "Sandals", [A("\"For summer. Not with socks. Never with socks. I will know.\"")], AUR("shoes_sandals")),
         O("\"Just looking.\"", [A("\"Look with your shoulders back. Then it counts.\"")])] }],
       { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["breton_shirt", "green_cardigan", "wool_scarf"].concat(AUR_IDS).some(id => !WEAR_HAS(s, id)) }),
     TOPIC("aurele_laurent", "\"Do you dress anyone from the Academy?\"", [
@@ -262,7 +269,8 @@ SMALL("aurele", { card: ["\"A customer left this in a pocket. It belongs to some
 // Tinkas Hutständer und Haken: dazu jeden Tag drei der verspielten Stücke (ROTA, 94-town-0.js)
 const TNK_IDS = ["dragon_beanie", "cat_beanie", "frog_hat", "toadstool_hat", "beret", "flat_cap", "bunny_ears", "flower_crown",
   "bag_ladybug_backpack", "bag_teddy_backpack", "bag_kitty_window", "bag_mushroom_satchel", "bag_turtle_shell",
-  "hair_bow", "antenna_boppers", "baseball_cap", "glasses_3d"], TNK = ROTA(TNK_IDS, 4, 2);
+  "hair_bow", "antenna_boppers", "baseball_cap", "glasses_3d", "pants_ripped_jeans", "pants_rainbow", "shoes_high_tops", "shoes_slippers"],
+  TNK = ROTA(TNK_IDS, 5, 2);
 // ═══════════ Tinka Horvath, Maison Topdeck (freitags in der Arcade) ═══════════
 { const K = say("tinka");
 TALK("tinka", {
@@ -312,6 +320,10 @@ TALK("tinka", {
         WEAR("Wobbly antenna boppers. (7 Smug Coins)", 7, "antenna_boppers", "Antenna boppers", [K("\"Nod.\" You nod. They boing. \"Perfect. You're an alien now. A friendly one. Probably.\"")], TNK("antenna_boppers")),
         WEAR("A red baseball cap with a navy peak. (11 Smug Coins)", 11, "baseball_cap", "Baseball cap", [K("\"Peak at the front. If I catch you wearing it backwards I'm sewing it on.\"")], TNK("baseball_cap")),
         WEAR("Cardboard 3D glasses. (4 Smug Coins)", 4, "glasses_3d", "3D glasses", [K("\"From the cinema on the mainland. Everything looks the same through them. That's the joke. The joke's on the cinema.\"")], TNK("glasses_3d")),
+        WEAR("Ripped black jeans. (16 Smug Coins)", 16, "pants_ripped_jeans", "Ripped black jeans", [K("\"They came like that. I didn't do it. I did do the left one a bit more. For balance.\"")], TNK("pants_ripped_jeans")),
+        WEAR("Rainbow leggings. (12 Smug Coins)", 12, "pants_rainbow", "Rainbow leggings", [K("\"Six stripes. Red at the top so people look up. Then they look down. Then they look away. You win.\"")], TNK("pants_rainbow")),
+        WEAR("Red canvas high-tops. (18 Smug Coins)", 18, "shoes_high_tops", "Red high-tops", [K("\"I drew a skull on the left one. He's smiling because you bought him.\"")], TNK("shoes_high_tops")),
+        WEAR("Fluffy pink slippers. (9 Smug Coins)", 9, "shoes_slippers", "Fluffy slippers", [K("\"Outdoors? Obviously outdoors. The whole island is a big room with weather in it.\"")], TNK("shoes_slippers")),
         O("\"Nothing today.\"", [K("\"Your head's going to get cold out of spite.\"")])] }],
       { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && s.location !== "arcade" && ["beanie", "bucket_hat", "bag_tote_bag", "bag_fanny_pack"].concat(TNK_IDS).some(id => !WEAR_HAS(s, id)) }),
     TOPIC("tinka_deck", "\"Do you play?\"", [
@@ -375,8 +387,8 @@ const TRAYBUY = TRAY.map(c => ({ text: c + ". (25 Smug Coins)", when: (s) => PIC
   P("\"Twenty-five. Once. I don't sell the same card twice.\" The card goes into a paper sleeve, the sleeve into your hand.")] }));
 // Kleiderständer und Schale an der Kasse: dazu jeden Tag drei weitere Fundstücke (ROTA, 94-town-0.js)
 const PRP_IDS = ["mortarboard", "fez", "headphones", "aviators", "house_scarf", "blue_bandana", "lucky_card_pendant", "bag_guitar_case",
-  "bag_deck_box", "bag_potion_bandolier", "cowboy_hat", "trapper_hat", "hard_hat", "head_bandana", "ski_goggles", "bag_quiver"],
-  PRP = ROTA(PRP_IDS, 4, 3);
+  "bag_deck_box", "bag_potion_bandolier", "cowboy_hat", "trapper_hat", "hard_hat", "head_bandana", "ski_goggles", "bag_quiver",
+  "pants_jeans", "pants_cargo", "pants_shorts", "pants_track", "shoes_sneakers", "shoes_rain_boots", "shoes_boots"], PRP = ROTA(PRP_IDS, 5, 3);
 TALK("proprietor", {
   meet: [
     N("Behind the grille sits a stooped, bald old man with a white mustache and a jeweler's loupe screwed into one eye. Cloth sleeve protectors, a cardigan with elbow patches, and all the time in the world."),
@@ -425,6 +437,13 @@ TALK("proprietor", {
         WEAR("A navy head bandana with white dots. (8 Smug Coins)", 8, "head_bandana", "Head bandana", [P("\"The neck one's cousin. Knot at the back, young man. The front is for your face.\"")], PRP("head_bandana")),
         WEAR("Ski goggles from the tray. (13 Smug Coins)", 13, "ski_goggles", "Ski goggles", [P("\"There are no mountains on this island. I have never let that stop a sale.\"")], PRP("ski_goggles")),
         WEAR("A leather quiver of blunt arrows. (20 Smug Coins)", 20, "bag_quiver", "Quiver", [P("\"From an archery club that closed. The bows went to a collector. The arrows have no points. Neither, I'm told, did the club.\"")], PRP("bag_quiver")),
+        WEAR("Faded blue jeans. (15 Smug Coins)", 15, "pants_jeans", "Blue jeans", [P("\"Broken in by a previous owner. You are paying for his years, young man. They are very reasonably priced.\"")], PRP("pants_jeans")),
+        WEAR("Olive camouflage cargo trousers. (17 Smug Coins)", 17, "pants_cargo", "Cargo trousers", [P("\"Camouflage. You cannot see them on the rack. That is how I know they work.\"")], PRP("pants_cargo")),
+        WEAR("Sand-colored shorts and white socks. (10 Smug Coins)", 10, "pants_shorts", "Shorts and socks", [P("\"Socks pulled up. All the way. A man in half-mast socks has given up on something.\"")], PRP("pants_shorts")),
+        WEAR("Navy track pants with white stripes. (12 Smug Coins)", 12, "pants_track", "Track pants", [P("\"From a gym that became a bakery. The bakery is doing much better.\"")], PRP("pants_track")),
+        WEAR("White sneakers with a red stripe. (16 Smug Coins)", 16, "shoes_sneakers", "White sneakers", [P("\"White. For now. Walk on the paving, not the grass, and they may last until Thursday.\"")], PRP("shoes_sneakers")),
+        WEAR("Yellow rubber rain boots. (13 Smug Coins)", 13, "shoes_rain_boots", "Yellow rain boots", [P("\"The trawlerman's again. He left the whole outfit. He wanted to be dry, he said, in every sense.\"")], PRP("shoes_rain_boots")),
+        WEAR("Brown lace-up leather boots. (24 Smug Coins)", 24, "shoes_boots", "Leather boots", [P("\"Resoled twice. By me. They will outlive both of us, which, in my case, is a lower bar.\"")], PRP("shoes_boots")),
         O("\"Just browsing.\"", [P("\"Browse with your eyes. The rack is older than you.\"")])] }],
       { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["denim_shirt", "rollneck", "souwester", "sunglasses", "party_shades", "bag_canvas_messenger", "bag_courier_bag", "bag_backpack"].concat(PRP_IDS).some(id => !WEAR_HAS(s, id)) }),
     TOPIC("prop_name", "\"Go on. What's your real name?\"", [

@@ -22,6 +22,9 @@ Taschen (Spielgestalter 7.12.2026): Die Grundfiguren sind ohne Rowans Umhängeta
 Layer bag_default im Slot bag (über Jacke und Oberteil, unter Frisur, Hals, Augen und Kopf), die weiteren Taschen bag_<id> zeichnet
 academy/tools/bags.py. body + tee_solo/academy_jacket + bag_default + hair_default ergibt im Stand pixelgenau das Original (geprüft).
 
+Hosen und Schuhe (Spielgestalter 7.12.2026): Slots legs und feet, academy/tools/legs.py. Sie färben Rowans eigene Hose und Schuhe
+(Teil von body) je Frame um und liegen direkt über body, unter T-Shirt bzw. Jacke; ohne Stück trägt er seine eigenen.
+
 Weitere Stücke (Spielgestalter 7.12.2026, „einen Haufen davon“): Hüte in academy/tools/hats.py, Halsstücke und Gesichts-Accessoires
 in academy/tools/accessories.py (Zeichenraster wie die Hüte; Umhänge wie Stola und Boa zeichnet render_drape), Taschen in bags.py.
 Hüte mit Teilen neben dem Kopf (Flügel, Hörner) blenden Haar nur unter der eigentlichen Mütze aus, Stücke auf dem Haar (Blumenkranz,
@@ -659,6 +662,9 @@ def render_hair(it, f):
 # Zeichnung in academy/tools/bags.py (bag_default = Rowans Ledertasche aus dem Original); Einpassen je Lauf-Frame in layer()
 import bags as BAGS
 for _id in BAGS.STYLES: ITEMS['bag_' + _id] = {'slot': 'bag', 'bag': _id}
+# Hosen und Schuhe (Spielgestalter 7.12.2026): academy/tools/legs.py färbt Rowans Hose und Schuhe je Frame um
+import legs as LEGS
+render_pants, render_shoes = LEGS.define(ITEMS, sys.modules[__name__])
 RENDER = {'top': render_under, 'neck': lambda it, f: (render_drape if 'drape' in it else render_neck)(it, f), 'face': render_face, 'head': render_head, 'hair': render_hair}
 ORDER = [k for k in ITEMS if ITEMS[k]['slot'] != 'base' and k != 'hair_default']
 
@@ -701,6 +707,11 @@ def layer(id_):
     im = Image.new('RGBA', (FW * N, OH * PH), (0, 0, 0, 0))
     it = ITEMS[id_]
     if it['slot'] == 'bag': return bag_layer(im, it)
+    if it['slot'] in ('legs', 'feet'):                                  # je Frame aus dem Lauf-Charset (die Beine bewegen sich)
+        for k in range(N * PH):
+            for (x, y), c in (render_pants if it['slot'] == 'legs' else render_shoes)(it, k).items():
+                im.putpixel(((k % N) * FW + x, (k // N) * OH + y + HEAD), c)
+        return im
     stand = {}
     for k in range(N * PH):
         d, ph = k % N, k // N
@@ -751,7 +762,7 @@ def write_index(gen=None):
         if b not in ids: sys.exit('Grundlayer fehlt: ' + b + '.png')
     meta = {'frameWidth': FW, 'frameHeight': OH, 'headroom': HEAD, 'frames': N, 'rows': PH,
             'phases': ['stand', 'left foot forward', 'right foot forward'],
-            'directions': ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'], 'slots': ['hair', 'top', 'bag', 'neck', 'face', 'head'],
+            'directions': ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'], 'slots': ['hair', 'top', 'legs', 'feet', 'bag', 'neck', 'face', 'head'],
             'base': BASE, 'layers': ids, 'gen': sorted(gen),
             'clip': {i: clip_text(clip_lows(i)) for i in sorted(ITEMS) if clip_lows(i) is not None},
             'hairColors': HAIR_COLORS.table(),
@@ -760,7 +771,7 @@ def write_index(gen=None):
                     'headroom px tiefer als im Charset rowan.png (Platz für Hüte), sonst durchsichtig. body = Rowan ohne Oberteil und mit Glatze, '
                     'hair_default = seine Locken (Frisuren: Slot hair), '
                     'tee_solo = graues T-Shirt (vor der Jackenausgabe), academy_jacket = Uniformjacke ohne Hemd (danach immer). '
-                    'Schichtfolge: body, tee_solo bzw. academy_jacket + top, bag, hair, neck, face, head (bag_default = Rowans Ledertasche, '
+                    'Schichtfolge: body, legs, feet, tee_solo bzw. academy_jacket + top, bag, hair, neck, face, head (bag_default = Rowans Ledertasche, '
                     'body ist ohne Tasche). Die Stücke in gen erzeugt '
                     'academy/tools/clothes.py (nicht von Hand ändern); von Hand gezeichnete Layer einfach dazulegen und '
                     '"python3 academy/tools/clothes.py --index" laufen lassen. Name, Slot und Text stehen im Katalog CAT in clothes.js. '
@@ -774,8 +785,8 @@ def write_index(gen=None):
     return ids
 
 def compose(layers_im, ids, uniform=True):
-    """Vorschau wie clothes.js: body, Jacke (oder T-Shirt), Darunter, Tasche, Frisur, Hals, Augen, Kopf."""
-    layers = ['body', 'academy_jacket' if uniform else 'tee_solo']
+    """Vorschau wie clothes.js: body, Hose, Schuhe, Jacke (oder T-Shirt), Darunter, Tasche, Frisur, Hals, Augen, Kopf."""
+    layers = ['body'] + [i for sl in ('legs', 'feet') for i in ids if ITEMS[i]['slot'] == sl][:2] + ['academy_jacket' if uniform else 'tee_solo']
     if uniform: layers.append(next((i for i in ids if ITEMS[i]['slot'] == 'top'), 'uniform_shirt'))
     layers.append(next((i for i in ids if ITEMS[i]['slot'] == 'bag'), 'bag_default'))
     layers.append(next((i for i in ids if ITEMS[i]['slot'] == 'hair'), 'hair_default'))
