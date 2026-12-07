@@ -84,7 +84,8 @@ scene("sleep", {
     // vor Mitternacht eingeschlafen: nächster Tag; nach Mitternacht: derselbe Kalendertag. Früh wach, wenn Teobalt am Strand ist.
     { run: (s)=>{ if (s.minutes >= 720) s.day += 1; s.minutes = tfMorning(s) ? 390 : 420; } },
     { goto: "commons_room", travel: 0 },
-    { fx: "fadein", ms: 700 },
+    // Tageswechsel als eigene Überblendung (_tail.html daybreak): Titelkarte „DAY N · Wochentag“, Nacht → Dämmerung → Morgen im Raster
+    { fx: "daybreak" },
     { when: (s)=>!s.flags["pp_day2_note"], jump: "first" },
     { when: (s)=>!!tfMorning(s), think: "Awake before seven, for no reason you can name. Through the shutters the cove is gray and glassy, and very nearly empty." },
     { when: (s)=>s.day === 3, say: "nathan", text: "\"Rowan! CLASSES! First bell's at twenty to nine, they hand the timetables out on the Quad! I've been up since six! I've been dressed since five past six!\"" },
