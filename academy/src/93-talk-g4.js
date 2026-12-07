@@ -2582,7 +2582,7 @@ TALK("bex", "club_fair", {
 TALK("bex", "bonfire", {
   main: [
     IF((s) => s.day === 5, BE(`"Covered the bonfire from the cliff with a long lens. Very moody. Very 'the first-years discover fire'." She scrubs through footage. "Spill. Who did something stupid?"`)),
-    IF((s) => s.day !== 5, BE(`"Last night's bonfire is trending in a chat of four hundred people, three hundred of whom were there." She yawns. "Peak Commons. Spill anyway. Who did something stupid?"`)),
+    IF((s) => s.day !== 5, BE(`"Last night's bonfire is trending in a chat of a hundred and forty people, thirty-eight of whom were there." She yawns. "Peak Commons. Spill anyway. Who did something stupid?"`)),
     ...BXR("dungeon_meshi", `"Somebody grilled a crab from the tide pools on a stick, on the beach, in the dark." Reverent. "Very Delicious in Dungeon. Senshi would've made a sauce out of the seaweed."`),
     { choice: [
       OPT("Give her something harmless.", [

@@ -1251,7 +1251,7 @@ scene("talk_santangel_day2", {
     { when: ON(/^campus_core__4$/), jump: "office" },
     { when: ON(/^campus_west$/), jump: "terraces" },
     { text: "The Quad is full before breakfast is over. Prof. Santángel stands by the main steps with no notes, watching the board finish its clatter." },
-    { say: "santangel", text: (s) => s.minutes < 485 ? "\"In a few minutes I shall tell three hundred people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" : "\"I have just told three hundred people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" },
+    { say: "santangel", text: (s) => s.minutes < 485 ? "\"In a few minutes I shall tell a hundred and forty-four people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" : "\"I have just told a hundred and forty-four people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" },
     { say: "santangel", text: "\"Orientation is at nine, in the Lecture Hall. The ladder will still be here at three.\"" },
     { jump: "done" },
     { label: "office" },
