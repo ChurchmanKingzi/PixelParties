@@ -309,9 +309,15 @@ const BUY = (text, price, steps, o) => O(text, [{ coins: -price }, ...(steps || 
 // bis dahin bezahlt die Academy die Ladenleute dafür, die First-Years bei Laune zu halten. Café, Gasthaus, Bar und Garküchen
 // bewirten weiter (Essen und Trinken gehört zum Bei-Laune-Halten). SHUT(key, text, steps): das Ersatzthema, solange zu ist.
 const SHOPS_OPEN = F("town_shops_open");
+// Kleidung kaufen (clothes.js): WEAR(text, preis, id, name, steps) als Antwortoption — nur solange Rowan das Stück nicht hat und genug
+// Smug Coins dabei sind. Gibt das Stück über STORY.clothes.give (fehlt clothes.js, wird es in s.vars.clothes_owed vorgemerkt).
+const WEAR_HAS = (s, id) => !!(s.clothes && s.clothes.own && s.clothes.own[id] != null) || ((s.vars || {}).clothes_owed || []).indexOf(id) >= 0;
+const WEAR = (text, price, id, name, steps) => O(text, [{ coins: -price },
+  { run: (s) => { const C = STORY.clothes; if (C && C.give) C.give(id, s); else { const L = (s.vars.clothes_owed = s.vars.clothes_owed || []); if (L.indexOf(id) < 0) L.push(id); } } },
+  ...(steps || []), { text: "(" + name + ". It is in your Pockets, under Clothes.)" }], { when: (s) => !WEAR_HAS(s, id) && (s.coins || 0) >= price });
 const SHUT = (key, text, steps) => TOPIC(key, text, steps, { repeat: true, when: (s) => !SHOPS_OPEN(s), hint: "Shop", noEcho: true, time: 1 });
 const SC = (n) => WORDS(n) + " Smug Coin" + (n === 1 ? "" : "s");
-Object.assign(T, { OUTSIDE, ON, F, NF, ME, AFFD, HAS, GET, TAKE, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, SC, PUT, SHOPS_OPEN, SHUT });
+Object.assign(T, { OUTSIDE, ON, F, NF, ME, AFFD, HAS, GET, TAKE, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, SC, PUT, SHOPS_OPEN, SHUT, WEAR, WEAR_HAS });
 
 })(defineWorld, defineScene);
 </script>

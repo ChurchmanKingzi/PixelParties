@@ -53,8 +53,13 @@
   // ── Laden der Kartendaten ──
   function load() {
     if (CDB) return Promise.resolve(CDB);
-    // Rückfall-Kunst: der Atlas des Hauptspiels (/cardgen/art.json), für Karten, die im Academy-Atlas (assets/cardsN.png) fehlen
-    if (GART === null) { GART = false; fetch('/cardgen/art.json').then(r => (r.ok ? r.json() : false)).then(j => { GART = j && (j.a || j.b) ? j : false; }).catch(() => {}); }
+    // Rückfall-Kunst: der Atlas des Hauptspiels (/cardgen/art.json), für Karten, die im Academy-Atlas (assets/cardart/) fehlen
+    // Index der Hauptspiel-Kunst: zuerst die Teil-Atlanten (art-chunks.json, je ~16 Motive), sonst der alte Gesamt-Atlas (art.json)
+    if (GART === null) {
+      GART = false;
+      const get = (u) => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+      get('/cardgen/art-chunks.json').then(j => (j && Array.isArray(j.chunks) ? j : get('/cardgen/art.json'))).then(j => { GART = j && (j.a || j.b) ? j : false; });
+    }
     if (!loading) loading = fetch('cards.json').then(r => r.json()).then(list => {
       CDB = {}; for (const c of list) CDB[c.n] = c;
       POOL = list.filter(c => c.art && c.t !== 'Ascended Hero').map(c => c.n);
@@ -247,22 +252,35 @@
   // den Ausschnitt im Seitenverhältnis 76:51 (mittig zugeschnitten); gezeichnet wird ohne Glättung (pixelated, nächster Nachbar).
   const AW = 76, AH = 51;
   const fit = (x, y, w, h) => { if (w / h > AW / AH) { const cw = h * AW / AH; return [x + (w - cw) / 2, y, cw, h]; } const ch = w * AH / AW; return [x, y + (h - ch) / 2, w, ch]; };
+  const SHEET = {};   // Bildgröße je Teil-Atlas (für background-size), erst nach dem Laden bekannt
   function artCrop(n) {
     const c = card(n);
-    if (c && c.art) return { url: 'assets/cards' + c.art[0] + '.png', r: [c.art[1] * AW, c.art[2] * AH, AW, AH] };
+    if (c && c.art) return { url: 'assets/cardart/' + c.art[0] + '.png', r: [c.art[1] * AW, c.art[2] * AH, AW, AH] };
     const g = GART; if (!g) return null;
-    if (g.a && g.a[n]) { const [x, y, w, h] = g.a[n]; return { url: '/cardgen/' + (g.atlas || 'art.png'), r: fit(x, y, w, h), sheet: g.size }; }
+    const a = g.a && g.a[n];
+    if (a && g.chunks) { const url = '/cardgen/chunks/' + g.chunks[a[0]]; return { url, r: fit(a[1], a[2], a[3], a[4]), sheet: SHEET[url], needSheet: true }; }
+    if (a) return { url: '/cardgen/' + (g.atlas || 'art.png'), r: fit(a[0], a[1], a[2], a[3]), sheet: g.size };
     if (g.b && g.b[n]) return { url: '/cardgen/art/' + encodeURIComponent(g.b[n]), whole: true };
     return null;
   }
-  function artCss(n) {
-    const a = artCrop(n); if (!a) return null;
+  function cssOf(a) {
     if (a.whole) return 'background-image:url("' + a.url + '");background-size:cover;background-position:center';
     const [x, y, w] = a.r, f = AW / w;
     return 'background-image:url("' + a.url + '");background-position:' + Math.round(-x * f) + 'px ' + Math.round(-y * f) + 'px' +
       (a.sheet && f !== 1 ? ';background-size:' + Math.round(a.sheet[0] * f) + 'px ' + Math.round(a.sheet[1] * f) + 'px' : '');
   }
-  const artDiv = (n) => { const css = artCss(n), d = document.createElement('div'); d.className = 'art' + (css ? '' : ' none'); if (css) d.style.cssText = css; return d; };
+  // Motiv auf ein .art-Element legen; bei Teil-Atlanten unbekannter Größe erst nach dem Laden des Chunks (vorher leer)
+  function artInto(d, n) {
+    const a = artCrop(n); d.className = 'art' + (a ? '' : ' none'); if (!a) return d;
+    if (a.needSheet && !a.sheet) {
+      const im = new Image();
+      im.onload = () => { SHEET[a.url] = [im.naturalWidth, im.naturalHeight]; a.sheet = SHEET[a.url]; d.style.cssText = cssOf(a); };
+      im.src = a.url;
+    } else d.style.cssText = cssOf(a);
+    return d;
+  }
+  const artCss = (n) => { const a = artCrop(n); return a && !(a.needSheet && !a.sheet) ? cssOf(a) : null; };
+  const artDiv = (n) => artInto(document.createElement('div'), n);
   const rtag = (r) => '<span class="ppc-rt ' + r + '">' + esc(LABEL[r] || r) + '</span>';
   function cardTile(n, sub, rar, onClick) {
     const b = document.createElement('button'); b.className = 'ppc-card ppc-r-' + (rar || 'common'); b.append(artDiv(n));
@@ -494,7 +512,7 @@
   for (const id of Object.keys(SHOPS)) if (W.locations[id]) Object.assign(W.locations[id], { shop: id });
   const t0 = setInterval(() => { if (S) { ensure(); save(); clearInterval(t0); } }, 200);
   load();
-  window.PPCards = { ensure, problems, open, shop, openBooster, load, SHOPS, decks, setDecks, syncDecks: () => syncDecks(S), artCss,
+  window.PPCards = { ensure, problems, open, shop, openBooster, load, SHOPS, decks, setDecks, syncDecks: () => syncDecks(S), artCss, artInto,
     PACKS, packItem, packFor, isPack, packKeys, packCount, poolOf, unlocked, openPacks, nextRelease, RELEASE, weighted,
     card, artDiv, rtag, showDetail, cardTile, LABEL, maskFn,
     poolNow: () => POOL || null };   // poolNow: alle Kartennamen mit Motiv, sobald load() fertig ist (sonst null)   // Kartenanzeige für andere Fenster (Friday Night Draft, fnd.js)
