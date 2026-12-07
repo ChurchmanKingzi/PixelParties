@@ -1,0 +1,64 @@
+# Roboter-Umfrage – läuft NEBEN dem Spiel, aber getrennt davon:
+# eigener Benutzer, eigenes Verzeichnis (/opt/umfrage), eigene Daten (/var/lib/umfrage), eigener Port (3100).
+# Ein Fehler hier darf das Spiel nicht beeinträchtigen, deshalb eigene (kleine) Grenzen und niedrige CPU-Priorität.
+[Unit]
+Description=Roboter-Umfrage (Studie, getrennt vom Spiel)
+After=network-online.target
+Wants=network-online.target
+# Fünf Fehlstarts in einer Minute: es liegt am Code, nicht am Zufall – dann stehen bleiben statt endlos kreiseln.
+StartLimitBurst=5
+StartLimitIntervalSec=60
+
+[Service]
+Type=simple
+User=umfrage
+Group=umfrage
+WorkingDirectory=/opt/umfrage
+
+# ADMIN_TOKEN steht in /etc/umfrage/env (chmod 640, root:umfrage)
+EnvironmentFile=/etc/umfrage/env
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3100
+Environment=TRUST_PROXY=1
+Environment=DATA_DIR=/var/lib/umfrage
+Environment=NODE_OPTIONS=--max-old-space-size=192
+
+ExecStart=/usr/bin/node server.js
+
+Restart=always
+RestartSec=5
+
+# Eigene Grenzen: die Umfrage braucht kaum etwas, das Spiel behält Vorrang.
+MemoryMax=300M
+TasksMax=64
+CPUWeight=50
+
+# ── Härtung (wie der Spielserver, dazu noch etwas strenger) ────
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectProc=invisible
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+SystemCallArchitectures=native
+# Schreiben darf der Prozess nur in seine eigenen Daten.
+ReadWritePaths=/var/lib/umfrage
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=umfrage
+
+[Install]
+WantedBy=multi-user.target

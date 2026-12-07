@@ -1,0 +1,12 @@
+[Unit]
+Description=Roboter-Umfrage – tägliche Datensicherung
+
+[Service]
+Type=oneshot
+ExecStart=/opt/umfrage/deploy/backup.sh
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+ReadOnlyPaths=/var/lib/umfrage
+ReadWritePaths=/var/backups/umfrage

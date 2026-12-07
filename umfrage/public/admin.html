@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Studienleitung – Roboter-Umfrage</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <main class="card">
+      <h1>Studienleitung</h1>
+      <label class="code-label" for="token">Admin-Token (steht beim Start des Servers im Terminal bzw. in data/admin-token.txt)</label>
+      <input class="text-input" id="token" type="password" autocomplete="off">
+      <div class="actions"><button class="btn btn-primary" id="load" type="button">Status laden</button></div>
+      <pre id="status" aria-live="polite"></pre>
+      <div id="downloads" hidden>
+        <h2>Daten herunterladen</h2>
+        <p>
+          <label><input type="checkbox" id="semi"> Semikolon als Trennzeichen (deutsches Excel)</label>
+        </p>
+        <div class="actions" style="justify-content:flex-start">
+          <button class="btn btn-primary" data-format="persons" type="button">Auswertungsdatei (1 Zeile je Person)</button>
+          <button class="btn" data-format="trials" type="button">Detaildatei (1 Zeile je Person × Roboter)</button>
+          <button class="btn" data-format="long" type="button">Long-Format (1 Zeile je Antwort)</button>
+          <button class="btn" data-format="json" type="button">Rohdaten (JSON)</button>
+        </div>
+        <h2>QR-Code zur Umfrage</h2>
+        <p>Zum Aufhängen oder Verteilen: <a href="qr.html" target="_blank" rel="noopener">QR-Code-Seite öffnen</a> (zeigt automatisch die Adresse, unter der du gerade bist).</p>
+      </div>
+    </main>
+  </div>
+  <script src="admin.js"></script>
+</body>
+</html>

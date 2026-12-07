@@ -1,0 +1,285 @@
+{
+  "studyId": "robots-school-v1",
+  "configVersion": "0.1-platzhalter",
+  "placeholderMode": false,
+  "title": "Roboter in der Schule",
+  "welcome": {
+    "heading": "Welcher Roboter überzeugt dich?",
+    "paragraphs": [
+      "Roboter könnten künftig im Unterricht helfen. Wir wollen wissen, welcher Roboter auf dich am sympathischsten und am kompetentesten wirkt.",
+      "Du lernst gleich 3 Roboter kennen. Jeder erklärt dir kurz ein Thema. Danach bewertest du jeden Roboter mit ein paar Aussagen.",
+      "Es gibt keine richtigen oder falschen Antworten – uns interessiert dein spontaner Gesamteindruck. Die Umfrage ist anonym, hat nichts mit Noten zu tun, und du kannst jederzeit abbrechen. Wir fragen nicht nach deinem Namen."
+    ],
+    "assentText": "Ich habe die Hinweise gelesen und möchte teilnehmen.",
+    "codeLabel": "Klassen-Code (von deiner Lehrkraft)",
+    "codeRequired": false
+  },
+  "speechText": "Hallo, ich bin ein Roboter. Heute erkläre ich dir kurz ein Thema. [Hier steht der Erklärtext der Tonspur.]",
+  "showTranscript": false,
+  "requireFullListen": true,
+  "robots": [
+    {
+      "id": "R1",
+      "label": "Roboter A",
+      "image": "assets/robot-1.png",
+      "alt": "Ein kleiner weißer Roboter mit Kettenantrieb und Display-Gesicht"
+    },
+    {
+      "id": "R2",
+      "label": "Roboter B",
+      "image": "assets/robot-2.png",
+      "alt": "Ein menschenähnlicher weißer Roboter mit Tablet vor der Brust"
+    },
+    {
+      "id": "R3",
+      "label": "Roboter C",
+      "image": "assets/robot-3.png",
+      "alt": "Eine durchsichtige Kugel mit Technik im Inneren"
+    }
+  ],
+  "voices": [
+    {
+      "id": "V1",
+      "label": "Audio 1",
+      "audio": "audio/voice-1.mp3"
+    },
+    {
+      "id": "V2",
+      "label": "Audio 2",
+      "audio": "audio/voice-2.mp3"
+    },
+    {
+      "id": "V3",
+      "label": "Audio 3",
+      "audio": "audio/voice-3.mp3"
+    }
+  ],
+  "testSound": "audio/testton.wav",
+  "scale": {
+    "labels": [
+      "stimmt gar nicht",
+      "stimmt eher nicht",
+      "teils, teils",
+      "stimmt eher",
+      "stimmt genau"
+    ]
+  },
+  "background": [
+    {
+      "id": "grade",
+      "type": "choice",
+      "required": true,
+      "text": "In welcher Klassenstufe bist du?",
+      "options": [
+        {
+          "value": "5",
+          "label": "5"
+        },
+        {
+          "value": "6",
+          "label": "6"
+        },
+        {
+          "value": "7",
+          "label": "7"
+        },
+        {
+          "value": "8",
+          "label": "8"
+        },
+        {
+          "value": "9",
+          "label": "9"
+        },
+        {
+          "value": "10+",
+          "label": "10+"
+        }
+      ]
+    },
+    {
+      "id": "age",
+      "type": "number",
+      "required": true,
+      "min": 10,
+      "max": 20,
+      "text": "Wie alt bist du?"
+    },
+    {
+      "id": "gender",
+      "type": "choice",
+      "required": true,
+      "text": "Was trifft auf dich zu?",
+      "options": [
+        {
+          "value": "f",
+          "label": "Mädchen"
+        },
+        {
+          "value": "m",
+          "label": "Junge"
+        },
+        {
+          "value": "d",
+          "label": "Divers"
+        },
+        {
+          "value": "na",
+          "label": "Möchte ich nicht sagen"
+        }
+      ]
+    },
+    {
+      "id": "exp_assistant",
+      "type": "scale",
+      "required": true,
+      "text": "Ich nutze oft Sprachassistenten (z. B. Alexa, Siri oder Google Assistant)."
+    },
+    {
+      "id": "exp_robot",
+      "type": "scale",
+      "required": true,
+      "text": "Ich hatte schon häufig mit echten Robotern zu tun (z. B. Saugroboter, Lernroboter, Roboter in Ausstellungen)."
+    }
+  ],
+  "prePost": [
+    {
+      "id": "robots_in_school",
+      "text": "Ich fände es gut, wenn Roboter in meiner Schule helfen würden."
+    }
+  ],
+  "robotItems": [
+    {
+      "id": "clear1",
+      "construct": "intelligibility",
+      "text": "Ich habe den Roboter gut verstanden."
+    },
+    {
+      "id": "lik1",
+      "construct": "likability",
+      "text": "Dieser Roboter wirkt freundlich."
+    },
+    {
+      "id": "comp1",
+      "construct": "competence",
+      "text": "Dieser Roboter weiß, wovon er spricht."
+    },
+    {
+      "id": "smart1",
+      "construct": "smart",
+      "text": "Dieser Roboter wirkt klug."
+    }
+  ],
+  "attentionCheck": {
+    "enabled": false,
+    "onTrial": 3,
+    "id": "attn",
+    "text": "Kurze Aufmerksamkeitsfrage: Wähle hier bitte die 2.",
+    "correctValue": 2,
+    "afterItem": 2,
+    "textFaces": "Kurze Aufmerksamkeitsfrage: Wähle hier bitte das zweite Gesicht von links."
+  },
+  "comparison": [
+    {
+      "id": "cmp_learn",
+      "text": "Mit welchem Roboter würdest du am liebsten zusammen lernen?"
+    }
+  ],
+  "openText": {
+    "text": "Wie war dein Gesamteindruck von den Robotern? Was möchtest du uns noch dazu sagen? (Du darfst das Feld auch leer lassen.)",
+    "maxLength": 1000
+  },
+  "thanks": {
+    "heading": "Danke fürs Mitmachen!",
+    "paragraph": "Du hast uns sehr geholfen. Du kannst dieses Fenster jetzt schließen."
+  },
+  "lang": "de",
+  "ui": {
+    "banner": "PLATZHALTER-MODUS: Texte, Bilder und Töne sind nur Platzhalter – die Daten sind Testdaten.",
+    "progress": "Fortschritt",
+    "kicker": "Schüler:innen-Umfrage",
+    "start": "Starten",
+    "next": "Weiter",
+    "submit": "Abschicken",
+    "hintAssent": "Bitte setze erst das Häkchen, wenn du teilnehmen möchtest.",
+    "hintCode": "Bitte gib den Klassen-Code ein.",
+    "hintMissingMany": "Bitte beantworte alle Fragen. Die fehlenden sind markiert.",
+    "hintMissingOne": "Bitte beantworte die Frage.",
+    "bgTitle": "Kurz zu dir",
+    "audioTitle": "Ton-Test",
+    "audioLead": "Gleich hörst du Roboter sprechen – am besten mit Kopfhörern. Spiel den Testton ab und stell die Lautstärke passend ein. Am Handy: Lautlos-Schalter ausschalten und die Lautstärke hochdrehen.",
+    "playTest": "Ton abspielen",
+    "heardQ": "Konntest du den Ton gut hören?",
+    "yes": "Ja",
+    "no": "Nein",
+    "heardNoHelp": "Kein Ton? Probier Folgendes: 1) Lautstärke am Gerät hochdrehen. 2) Am iPhone den Lautlos-Schalter an der Seite ausschalten (kein oranger Streifen). 3) Kopfhörer oder Bluetooth prüfen. 4) Die Seite direkt in Chrome oder Safari öffnen (nicht in der Vorschau von WhatsApp, Mail oder Dateien). Dann den Testton noch einmal abspielen. Wenn es nicht klappt, sag deiner Lehrkraft Bescheid.",
+    "audioFail": "Der Ton konnte nicht abgespielt werden. Bitte sag deiner Lehrkraft Bescheid.",
+    "preTitle": "Zum Einstieg",
+    "kickerTrial": "Roboter {n} von {m}",
+    "robotN": "Roboter {n}",
+    "rateTitle": "Wie wirkt Roboter {n} auf dich?",
+    "listenRobot": "Roboter anhören",
+    "listenAgain": "Nochmal anhören",
+    "listen": "Anhören",
+    "speaking": "Spricht …",
+    "listenAria": "Roboter {n} anhören",
+    "listenWait": "Höre dir den Roboter bis zum Ende an.",
+    "toQuestions": "Weiter zu den Fragen",
+    "nextRobot": "Weiter zum nächsten Roboter",
+    "cmpTitle": "Der direkte Vergleich",
+    "cmpLead": "Wähle den Roboter, der am besten passt. Mit „Anhören“ kannst du dir jeden Roboter noch einmal anhören.",
+    "postTitle": "Zum Abschluss",
+    "openTitle": "Dein Eindruck in eigenen Worten",
+    "teacherLabel": "Hinweis für die Lehrkraft: ",
+    "teacherText": "Die Antworten konnten nicht an den Server übertragen werden. Bitte die Sicherungsdatei herunterladen und an die Studienleitung geben.",
+    "downloadBackup": "Sicherungsdatei herunterladen",
+    "resend": "Erneut senden",
+    "viewResults": "Ergebnisse ansehen",
+    "restart": "Für das nächste Kind neu starten",
+    "dataTitle": "Ergebnisse (nur in diesem Browser gespeichert)",
+    "dataStats": "{n} Teilnehmer begonnen, {done} abgeschlossen.",
+    "dataSemicolon": " Semikolon als Trennzeichen (deutsches Excel)",
+    "dataCsv": "Auswertungsdatei (1 Zeile je Person)",
+    "dataJson": "Rohdaten (JSON)",
+    "dataDelete": "Alle Daten löschen",
+    "dataConfirm": "Wirklich ALLE gespeicherten Ergebnisse in diesem Browser löschen?",
+    "dataBack": "Zur Umfrage",
+    "sfxOn": "Klicktöne ausschalten",
+    "sfxOff": "Klicktöne einschalten",
+    "dataDetail": "Detaildatei (je Person × Roboter)"
+  },
+  "randomizeItemOrder": false,
+  "preEnabled": false,
+  "shuffleComparisonOrder": false,
+  "postEnabled": false,
+  "theme": "kids",
+  "scaleStyle": "faces",
+  "attentionQuiz": {
+    "enabled": true,
+    "beforeTrial": 3,
+    "id": "byte_bits",
+    "kicker": "Zwischenfrage",
+    "text": "Aus wie vielen Bits besteht ein Byte?",
+    "options": [
+      {
+        "value": "1",
+        "label": "1"
+      },
+      {
+        "value": "2",
+        "label": "2"
+      },
+      {
+        "value": "8",
+        "label": "8"
+      },
+      {
+        "value": "100",
+        "label": "100"
+      }
+    ],
+    "correctValue": "8",
+    "correctText": "Genau! Super!",
+    "wrongText": "Leider falsch. Deine Roboter-Lehrer sind enttäuscht :("
+  }
+}
