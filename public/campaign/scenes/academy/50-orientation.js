@@ -19,8 +19,10 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   08:10–08:44 or_magnus    Magnus sucht Rowan für das erste Ranked-Duell (nur in Reichweite ±20; Rang 143 ist es nicht): jetzt auf den
 //                            Terraces (Duell, Zeynep stempelt, Platztausch über vars.or_swap), später, oder nein.
 //   08:10–08:49 or_terraces  die Terraces: Dom, Kenji und Priya spielen je eine Schlange von Herausforderern ab.
-//   08:50–08:59 or_bell      die Glocke; die First-Years gehen gemeinsam hinauf (mitgehen / gleich / schwänzen).
-//   09:04–10:39 or_late      Rowan ist nicht im Saal: noch hingehen (zu spät) oder es lassen (or_hall_missed).
+//   08:50–08:59 or_bell      die Glocke; die First-Years gehen gemeinsam hinauf. Orientation ist PFLICHT (Spielgestalter 7.12.2026):
+//                            nur mit Nathan/den Commons gehen oder allein kurz danach; wer nicht auf dem Quad ist, den holt Nathan.
+//   09:04–10:39 or_late      Rowan ist (z. B. nach einem langen Duell) nicht im Saal: er geht zu spät hinein, ohne Wahl.
+//   Schwänzen (or_hall_missed) und vorzeitiges Gehen (or_hall_left) gibt es nicht mehr; die Flags bleiben nur für alte Spielstände.
 //   08:30–10:53 or_hall      Betreten der Kowalczyk Lecture Hall (Innenraum campus_core__1; Ort lecture_hall, siehe Platz unten): der Saal
 //                            in fünf Beats nach Bibel-Reihenfolge, jeder vollständig. Wer spät kommt, steht bis zur nächsten Beat-Grenze an der
 //                            Rückwand und sitzt dann hinten (or_hall_partial). Ende 10:54 (geplant 10:45; Octavias Rede: Teobalts „nine
@@ -492,11 +494,16 @@ scene("or_bell", {
   steps: [
     { when: (s) => ON_QUAD(s) || ON_TERR(s), jump: "here" },
     TH("A bell, faintly, from up the hill: ten to nine. Orientation's at nine, in the Lecture Hall."),
-    { choice: [
-      { text: "Go up to the Lecture Hall.", steps: [{ flag: "or_go" }] },
-      { text: "Not today.", steps: [TH("Whoever stays away misses it. Fine. I'll miss it."), { flag: "or_hall_missed" }] }
+    // Nicht auf dem Quad: Nathan holt Rowan (Mamas Regel: niemand geht verloren)
+    { when: MT("nathan"), say: "nathan", text: "\"ROWAN!\" From a long way off, and getting closer. Nathan arrives at a run, out of breath and very pleased with himself. \"Found you! Orientation! Mama said nobody gets lost, so I'm getting you!\"" },
+    { when: MT("nathan"), choice: [
+      { text: "Go up with him.", steps: [ME("\"Lead the way.\""), SAY("nathan", "\"I LOVE leading the way!\""), { flag: "or_walked_up" }] },
+      { text: "\"Go on ahead. I'll be right behind you.\"", steps: [ME("\"Go on ahead. I'll be right behind you.\""),
+        SAY("nathan", "\"Right behind! I'll save you a seat! I'll save you TWO seats, in case you're big!\""), N("He runs. You give it a minute on your own, then follow him up the hill."), { flag: "or_after_nathan" }] }
     ] },
-    ...WALK_IN.map(x => Object.assign({}, x, { when: F("or_go") })),
+    // Nathan rennt: mit ihm (oder knapp hinter ihm) ist man noch vor neun im Saal, egal von wo
+    { run: (s) => { s.minutes = Math.max(s.minutes, HM(s.flags["or_after_nathan"] ? "08:59" : "08:58")); s.location = "lecture_hall"; } },
+    { mapTo: ["campus_core__1", 12, 15] },
     { end: true },
     { label: "here" },
     N("The clock tower rings ten to nine, two seconds early, and the Quad empties toward the Lecture Hall. Not by order: the first-years simply start walking, the Commons in a loose gray clump, Rare Hall in a neat blue file, the Tower in ones and twos."),
@@ -504,34 +511,30 @@ scene("or_bell", {
     { when: MT("baylee"), text: "Baylee falls in on your other side without a word, the straw hat pushed back, and adjusts his stride to yours." },
     { choice: [
       { text: "Walk up with them.", steps: [{ flag: "or_go" }, { flag: "or_walked_up" }] },
-      { text: "\"Go on. I'll be right behind you.\"", steps: [ME("\"Go on. I'll be right behind you.\""), N("They go. The Quad is suddenly very large and very empty.")] },
-      { text: "Let them go. Skip it.", steps: [
-        TH("Two hours of people telling me where the toilets are. I'll find the toilets."),
-        { when: MT("nathan"), text: "Nathan looks back twice. The second time he waves, uncertainly, and then the doors swallow him." },
-        { flag: "or_hall_missed" } ] }
+      { text: "\"Go on. I'll be right behind you.\"", steps: [ME("\"Go on. I'll be right behind you.\""),
+        N("They go. The Quad is suddenly very large and very empty. You give it a minute, alone with the board and the gulls, and then you follow them up.")] }
     ] },
     { when: F("or_go"), text: "Up the path, past the lamp posts, in at the tall doors of the Kowalczyk Lecture Hall with the whole first year around you." },
-    { when: F("or_go"), run: (s) => { s.minutes = Math.max(s.minutes, HM("08:56")); s.location = "lecture_hall"; } },
-    { when: F("or_go"), mapTo: ["campus_core__1", 12, 15] }
+    { when: (s) => !s.flags["or_go"], text: "Up the path on your own, past the lamp posts, in at the tall doors of the Kowalczyk Lecture Hall just behind the last of the first year." },
+    { run: (s) => { s.minutes = Math.max(s.minutes, HM(s.flags["or_go"] ? "08:56" : "08:58")); s.location = "lecture_hall"; } },
+    { mapTo: ["campus_core__1", 12, 15] }
   ]
 });
 
 // ═════════════════════ NICHT IM SAAL (ab 09:04) ═════════════════════
 scene("or_late", {
   steps: [
-    TH("Orientation started at nine. Up on the Quad the doors of the Lecture Hall are shut, with the whole first year on the other side of them."),
-    { choice: [
-      { text: "Go anyway. Late still counts for something.", steps: [{ flag: "or_go_late" }] },
-      { text: "Let it go.", steps: [TH("Whoever stays away misses it. Today that's me."), { flag: "or_hall_missed" }] }
-    ] },
-    { when: F("or_go_late"), text: "You go up the hill at a pace that isn't quite running, past the clock tower and the silent board, to the tall doors of the Kowalczyk Lecture Hall." },
-    ...WALK_IN.map(x => Object.assign({}, x, { when: F("or_go_late") }))
+    TH("Orientation started at nine. Up on the Quad the doors of the Lecture Hall are shut, with the whole first year on the other side of them. Late still counts for something."),
+    { flag: "or_go_late" },
+    N("You go up the hill at a pace that isn't quite running, past the clock tower and the silent board, to the tall doors of the Kowalczyk Lecture Hall."),
+    ...WALK_IN
   ]
 });
 
 // ═════════════════════ DIE LECTURE HALL (09:00–10:54) ═════════════════════
 // Flüstern mit den Sitznachbarn: je Beat eine Stelle, je Platz ein Austausch (Wahl mit Zuneigung)
-const LEAVE = (when) => ({ when, choice: [
+// Vorzeitig gehen ist abgeschaltet (Orientation ist Pflicht); die Stellen bleiben, damit die Szene unverändert gebaut wird.
+const LEAVE = (when) => ({ when: () => false, choice: [
   { text: "Stay where you are.", steps: [] },
   { text: "Slip out the back.", steps: [{ flag: "or_leave" }] } ] });
 scene("or_hall", {
