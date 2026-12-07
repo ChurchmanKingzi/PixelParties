@@ -101,7 +101,7 @@
         "......KYyK......",
         ".......KK......."] },
     g2_orchid_cutting: { name: "Potted Orchid Cutting", text: "A jungle orchid cutting settled into a clay pot with proper bark and moss. One stubborn white flower has already opened.",
-      for: ["okonkwo"], bible: "An orchid cutting from the jungle trail, properly potted", shop: "jungle trail",
+      for: ["vicar"], bible: "An orchid cutting from the jungle trail, properly potted", shop: "jungle trail",
       px: [
         "......YyK.......",
         "..YK.YHWWK.yK...",
@@ -120,7 +120,7 @@
         "..Ko6666666xxK..",
         "...KKKKKKKKKK..."] },
     g2_incident_report: { name: "Incident Report", text: "A clipboard holding a report with every box ticked, every time logged, and not a single adjective.",
-      for: ["okonkwo"], bible: "A well-written incident report",
+      for: ["vicar"], bible: "A well-written incident report",
       px: [
         "......3K4K......",
         ".....3YKK2K.....",
@@ -139,7 +139,7 @@
         ".zBBbbbbzbzbzzK.",
         ".KKKKKKKKKKKKKK."] },
     g2_earl_grey: { name: "Earl Grey Tin", text: "A blue tin of Earl Grey that smells of bergamot the moment the lid moves.",
-      for: ["okonkwo"], bible: "A tin of Earl Grey",
+      for: ["vicar"], bible: "A tin of Earl Grey",
       px: [
         "................",
         "..ggg66666666K..",

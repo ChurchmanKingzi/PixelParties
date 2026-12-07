@@ -21,7 +21,7 @@ const crypto = require('crypto');
 const DATEIEN = [
   'public/card-render.js', 'public/card-image-shim.js', 'public/rank-frames.js',   // rank-frames.js: Rang-Rahmen werden in die Karten eingebacken
   'public/cardgen/sprites.png', 'public/cardgen/sprites.json', 'public/cardgen/glyphs.json',
-  'public/cardgen/art.json', 'public/cardgen/art.png',
+  'public/cardgen/art.json', 'public/cardgen/art.png', 'public/cardgen/art-chunks.json',   // Chunk-Dateien tragen den Inhalts-Hash im Namen
   'data/cards.json', 'data/card-render.json', 'data/skins.json', 'data/i18n/de-cards.json', 'public/i18n.js',
 ];
 const ORDNER = ['public/cardgen/art'];          // einzelne Kunstdateien in Vollaufloesung

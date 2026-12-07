@@ -90,6 +90,9 @@ const MKT = (s) => MARKET.indexOf(s.day) >= 0;
 Object.assign(T, { DOW, MON, TUE, WED, THU, FRI, SAT, SUN, HM, H, AND, OR, NOT, WDAYS, D2, MKT });
 
 // ── Plätze ── wie 93-talk-g7.js: nur nach den eigenen Placements und nicht, solange die Figur in einer anderen Szene steht
+// Runde 7: Arbeitsorte teils in die neuen Viertel verlegt (Bäckerei und Post in den Old Lanes, Rathaus am Market Square, Kirche
+// und Kirchhof auf Church Hill, Netzgrün und Räucherei in Fishermen's Row, Harbormaster's Office an der Werft). Wohnsitze und
+// „abends zu Hause“: 95-homes.js (STORY.homes; dort auch die Türen der Wohnhäuser und die Hausnamen).
 let OTH = null;
 const busy = (id, s) => {
   if (!OTH) { OTH = {}; for (const l of Object.values(L)) for (const o of l.objects || []) if (o.sprite && !o._amb && !/^talk_/.test(String(o.id))) (OTH[o.sprite] = OTH[o.sprite] || []).push(o); }
@@ -110,17 +113,19 @@ PUT("tinka", "arcade", ["harbour__2", 2, 8], AND(WDAYS(FRI), H("18:00", "22:00")
 PUT("proprietor", "pawn_shop", ["town_north__3", 8, 6], AND(TUSA, H("10:00", "17:00")));                    // hinter dem Ladentisch
 PUT("hesper", "main_street", ["town_north", 20, 45], AND(MOSA, H("09:00", "17:30")));                       // vor Quigley & Daughter
 PUT("sal", "main_street", ["town_north", 53, 38], AND(MOSA, H("09:00", "18:00")));                          // Spieltisch im Fenster der Barbierstube
-PUT("bram", "main_street", ["town_north", 12, 30], H("06:00", "10:00"));                                    // vor De Wit's (fresh at five, gone by nine)
+PUT("bram", "w_well_court", ["old_lanes__17", 4, 5], H("05:00", "12:00"));                                  // hinter dem Tresen der Bäckerei an der Well Court (Runde 7; fresh at five, gone by nine)
 PUT("yusuf", "main_street", ["town_north", 12, 14], AND(MOSA, H("08:30", "18:00")));                        // vor Mulligan Chemist, Barometer an der Tür
-PUT("clementine", "main_street", ["town_north", 57, 30], OR(AND(MOFR, H("09:00", "16:00")), AND(WDAYS(SAT), H("09:00", "12:00"))));
+PUT("clementine", "w_well_court", ["old_lanes__6", 9, 4], OR(AND(MOFR, H("09:00", "16:00")), AND(WDAYS(SAT), H("09:00", "12:00"))));   // Post Office in den Old Lanes (Runde 7)
 PUT("dot", "main_street", ["town_north", 48, 45], AND(MOSA, H("08:00", "12:00")));                          // Wache, Lost & Found
 PUT("dot", "harbor", ["harbour", 45, 21], AND(MOSA, H("13:00", "17:00")));                                  // Runde am Hafen
 PUT("dot", "main_street", ["town_north", 34, 17], AND(D2, H("19:00", "22:00"), NOT(H("15:00", "19:00"))));   // Abendrunde mit Gladys
-PUT("augustin", "main_street", ["town_north", 57, 14], AND(MOFR, H("09:00", "12:00")));                     // Rathaus
+PUT("augustin", "w_townhall", ["market__19", 12, 4], AND(MOFR, H("09:00", "12:00")));                        // Rathaus am Market Square, neben dem Pult (Runde 7)
 PUT("augustin", "main_street", ["town_north", 26, 19], AND(MOSA, H("14:00", "17:00")));                     // „on duty“ auf der Café-Terrasse
-PUT("ezekiel", "main_street", ["town_north", 40, 2], H("07:00", "18:00"));                                   // oben an der Main Street, Weg zur Kirche
+PUT("ezekiel", "w_church", ["church_hill__8", 17, 7], OR(H("07:00", "08:00"), H("17:30", "18:30")));          // in der Kirche: Glocke um sieben und sechs (Runde 7)
+PUT("ezekiel", "w_graveyard", ["church_hill", 23, 16], H("08:00", "17:30"));                                // im Kirchhof bei den Gräbern
 PUT("juno", "card_shop", ["town_north__2", 8, 4], OR(AND(WDAYS(SAT), H("10:00", "17:00")), AND(WDAYS(FRI), H("18:00", "21:30"))));
 PUT("ola", "main_street", ["town_north", 36, 16], H("15:00", "19:00"));                                      // busking
+PUT("ola", "w_market", ["market", 50, 38], AND(WDAYS(WED, SAT), H("10:00", "13:00")));                      // Musikpavillon am Market Square, an den Markttagen (Runde 7)
 PUT("leo", "main_street", ["town_north", 38, 33], AND(WDAYS(SAT, SUN), H("10:00", "17:00")));
 PUT("luz", "main_street", ["town_north", 40, 33], AND(WDAYS(SAT, SUN), H("10:00", "17:00")));
 // Hafen (harbour) und Häuser am Hafen
@@ -130,12 +135,14 @@ PUT("nell", "harbor", ["harbour", 16, 27], AND(NOT(MKT), H("08:00", "18:00")));
 PUT("nell", "night_market", ["harbour", 22, 23], AND(MKT, H("17:00", "22:00")));
 PUT("nell", "main_street", ["town_north", 50, 24], AND(NOT(MKT), H("18:00", "20:30")));
 PUT("tomasz", "fish_market", ["harbour__0", 5, 4], AND(MOSA, H("06:00", "11:00")));
+PUT("tomasz", "w_smokehouse", ["fishers_row__4", 8, 4], AND(MOSA, H("12:00", "16:00")));                    // nachmittags in der Räucherei (Runde 7)
 PUT("hob", "harbor", ["harbour", 10, 13], AND(MOSA, H("08:00", "18:00")));                                   // vor Penhallow's Tackle & Hardware
 PUT("hob", "harbor", ["harbour", 36, 44], AND(WDAYS(SUN), H("06:00", "11:00")));                             // sonntags auf dem Steg
-PUT("ada", "harbor", ["harbour", 19, 30], H("09:00", "16:00"));                                               // die Netzbank am Kai
-PUT("bess", "harbor", ["harbour", 21, 30], H("09:00", "16:00"));
-PUT("constance", "harbor", ["harbour", 23, 30], H("09:00", "16:00"));
-PUT("imogen", "harbor", ["harbour", 44, 38], OR(H("06:00", "12:00"), H("14:00", "17:00")));                 // am Turm und auf dem Kai
+PUT("ada", "w_net_green", ["fishers_row", 29, 31], H("09:00", "16:00"));                                      // am Netzgrün in Fishermen's Row (Runde 7)
+PUT("bess", "w_net_green", ["fishers_row", 31, 31], H("09:00", "16:00"));
+PUT("constance", "w_net_green", ["fishers_row", 33, 31], H("09:00", "16:00"));
+PUT("imogen", "harbor", ["harbour", 44, 38], H("06:00", "08:00"));                                           // am Turm: Flaggen um sechs
+PUT("imogen", "w_customs", ["shipyard__9", 8, 4], OR(H("08:00", "12:00"), H("14:00", "17:00")));            // Harbormaster's Office an der Werft (Runde 7)
 PUT("tamsin", "harbor", ["harbour", 34, 30], H("07:00", "17:00"));                                           // die Hafenbank
 PUT("greta", "harbor", ["harbour", 61, 13], AND(MOSA, H("09:00", "17:00")));                                 // vor Holm Photographic
 PUT("marisol", "harbor", ["harbour", 46, 26], H("18:00", "23:59"));                                          // Noodle Bar (18 bis 1 Uhr)
@@ -302,9 +309,15 @@ const BUY = (text, price, steps, o) => O(text, [{ coins: -price }, ...(steps || 
 // bis dahin bezahlt die Academy die Ladenleute dafür, die First-Years bei Laune zu halten. Café, Gasthaus, Bar und Garküchen
 // bewirten weiter (Essen und Trinken gehört zum Bei-Laune-Halten). SHUT(key, text, steps): das Ersatzthema, solange zu ist.
 const SHOPS_OPEN = F("town_shops_open");
+// Kleidung kaufen (clothes.js): WEAR(text, preis, id, name, steps) als Antwortoption — nur solange Rowan das Stück nicht hat und genug
+// Smug Coins dabei sind. Gibt das Stück über STORY.clothes.give (fehlt clothes.js, wird es in s.vars.clothes_owed vorgemerkt).
+const WEAR_HAS = (s, id) => !!(s.clothes && s.clothes.own && s.clothes.own[id] != null) || ((s.vars || {}).clothes_owed || []).indexOf(id) >= 0;
+const WEAR = (text, price, id, name, steps) => O(text, [{ coins: -price },
+  { run: (s) => { const C = STORY.clothes; if (C && C.give) C.give(id, s); else { const L = (s.vars.clothes_owed = s.vars.clothes_owed || []); if (L.indexOf(id) < 0) L.push(id); } } },
+  ...(steps || []), { text: "(" + name + ". It is in your Pockets, under Clothes.)" }], { when: (s) => !WEAR_HAS(s, id) && (s.coins || 0) >= price });
 const SHUT = (key, text, steps) => TOPIC(key, text, steps, { repeat: true, when: (s) => !SHOPS_OPEN(s), hint: "Shop", noEcho: true, time: 1 });
 const SC = (n) => WORDS(n) + " Smug Coin" + (n === 1 ? "" : "s");
-Object.assign(T, { OUTSIDE, ON, F, NF, ME, AFFD, HAS, GET, TAKE, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, SC, PUT, SHOPS_OPEN, SHUT });
+Object.assign(T, { OUTSIDE, ON, F, NF, ME, AFFD, HAS, GET, TAKE, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, SC, PUT, SHOPS_OPEN, SHUT, WEAR, WEAR_HAS });
 
 })(defineWorld, defineScene);
 </script>

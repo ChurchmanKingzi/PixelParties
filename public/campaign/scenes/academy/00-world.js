@@ -894,6 +894,7 @@ world({
     student_lounge: { music: "dorm", name: "The Student Lounge", background: "student_lounge" },
     summit_shrine: { music: "ruins", name: "The Summit Shrine", background: "summit_shrine" },
     theatre: { music: "theater", name: "The Little Theater", background: "theatre" },
+    music_room: { music: "theater", name: "The Music Room", background: "theatre" },   // Übungsraum hinter der rechten Bühnengasse des Little Theater (eigenes Bild fehlt noch)
     tide_pools: { name: "The Tide Pools", background: "tide_pools", music: "beach" },
     trial_dome: { name: "The Trial Domes", background: "trial_domes_plaza", music: "duel" },   // draußen der Vorplatz; drinnen (campus_west__1/2) zeigt roomBg das Dome-Innere
     umbra_house: { music: "umbra", name: "Umbra House", background: "umbra_house" },

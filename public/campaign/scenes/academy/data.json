@@ -1139,7 +1139,7 @@
   "noor": {
    "name": "Noor Al-Sayed",
    "first": "Noor",
-   "romance": true,
+   "romance": false,
    "deck": {
     "name": "Countdown",
     "heroes": [
@@ -1258,7 +1258,7 @@
   "livvie": {
    "name": "Olivia \"Livvie\" Thana",
    "first": "Livvie",
-   "romance": true,
+   "romance": false,
    "deck": {
     "name": "Crystal Gifts",
     "heroes": [
@@ -1365,7 +1365,7 @@
   "jessica": {
    "name": "Jessica Montclair",
    "first": "Jessica",
-   "romance": true,
+   "romance": false,
    "deck": {
     "name": "Dowry",
     "heroes": [
@@ -1585,7 +1585,7 @@
   "victoria": {
    "name": "Victoria Capulet",
    "first": "Victoria",
-   "romance": true,
+   "romance": false,
    "deck": {
     "name": "Pretty Things",
     "heroes": [
@@ -1686,7 +1686,7 @@
   "sunny": {
    "name": "Sunniva \"Sunny\" Aldane",
    "first": "Sunny",
-   "romance": true,
+   "romance": false,
    "deck": {
     "name": "Slip 'n Slide",
     "heroes": [
@@ -1932,7 +1932,7 @@
   "rana": {
    "name": "Rana Marika",
    "first": "Rana",
-   "romance": true,
+   "romance": false,
    "deck": {
     "name": "Debug Mode",
     "heroes": [
@@ -2128,7 +2128,7 @@
   "cati": {
    "name": "Catarina \"Cati\" Fagundes",
    "first": "Cati",
-   "romance": true,
+   "romance": false,
    "deck": {
     "name": "Signed For",
     "heroes": [
@@ -2350,7 +2350,7 @@
   "octavia": {
    "name": "Octavia Sterling",
    "first": "Octavia",
-   "romance": true,
+   "romance": false,
    "deck": {
     "name": "Nine Circles",
     "heroes": [
@@ -2579,7 +2579,7 @@
   "hedda": {
    "name": "Hedda Njord",
    "first": "Hedda",
-   "romance": true,
+   "romance": false,
    "deck": {
     "name": "Elven Vanguard",
     "heroes": [
@@ -2781,7 +2781,7 @@
   "trixie": {
    "name": "Beatrix \"Trixie\" Hollis",
    "first": "Trixie",
-   "romance": true,
+   "romance": false,
    "deck": {
     "name": "Bzzz-BOOM",
     "heroes": [
@@ -2870,7 +2870,7 @@
   "maisie": {
    "name": "Maisie Voltage",
    "first": "Maisie",
-   "romance": true,
+   "romance": false,
    "deck": {
     "name": "Overdraft Mk. III",
     "heroes": [
@@ -3085,7 +3085,7 @@
   "leona": {
    "name": "Leona Helical",
    "first": "Leona",
-   "romance": true,
+   "romance": false,
    "deck": {
     "name": "Borrowed Brilliance",
     "heroes": [
@@ -3472,7 +3472,7 @@
   "hana": {
    "name": "Ms. Kirishima",
    "first": "Hana",
-   "romance": true,
+   "romance": false,
    "deck": {
     "name": "Rules Check",
     "heroes": [
@@ -3561,7 +3561,7 @@
   "zeynep": {
    "name": "Zeynep Arslan",
    "first": "Zeynep",
-   "romance": true,
+   "romance": false,
    "deck": {
     "name": "Letter of the Law",
     "heroes": [

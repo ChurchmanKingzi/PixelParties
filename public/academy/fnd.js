@@ -16,7 +16,15 @@
 (function () {
   'use strict';
   if (window.PPFnd || typeof STORY === 'undefined') return;
-  const FD = () => window.PPFndData || { cubes: {}, info: {}, box: [], abilities: [], pool: [] };
+  // Cosmic-Depths-Karten (Kampagnen-Bann, window.PPBanned aus cards-ui.js) fallen aus Cubes und Heldenkiste heraus.
+  const BAN = (n) => (typeof window.PPBanned === 'function' ? window.PPBanned(n) : /Cosmic Depths|^Argos, the Eye|^Cosmic Ma(lfunction|nipulation)$/.test(n));
+  let FDC = null;
+  const FD = () => {
+    const d = window.PPFndData; if (!d) return { cubes: {}, info: {}, box: [], abilities: [], pool: [] };
+    if (!FDC || FDC.src !== d) { const cubes = {}; for (const k of Object.keys(d.cubes || {})) cubes[k] = d.cubes[k].filter(n => !BAN(n));
+      FDC = { src: d, val: Object.assign({}, d, { cubes, box: (d.box || []).filter(n => !BAN(n)) }) }; }
+    return FDC.val;
+  };
   const R = () => window.PpRarities;
   const C = () => window.PPCards || {};
   const ENTRY = 150;
@@ -27,7 +35,7 @@
   const cubeOf = (day) => day < 34 ? 'autumn' : day < 132 ? 'newset' : 'spring';
   const CUBE_NAME = { autumn: "Dex's Autumn Cube", newset: "Dex's Tidebreak Cube", spring: "Dex's Ashfall Crown Cube" };
   const SPOT = [6, 9], MAP = 'town_north__2';
-  const PACK = 16, BOOSTERS = 3, SEATS = 8, PICKS = PACK * BOOSTERS;
+  const PACK = 16, BOOSTERS = 3, SEATS = 8, PICKS_ALL = PACK * BOOSTERS;
 
   // ── Wer am Tisch sitzt, und wie stark ──
   const TIER = { kenji: 'strong', inya: 'strong', dex: 'strong', gus: 'strong', enzo: 'strong', constance: 'strong', priya: 'strong', fiona: 'strong',
@@ -54,7 +62,7 @@
   const firstName = (h) => String(h).split(',')[0].trim();
   const need = (n) => { const i = inf(n); return i[2] && i[4] > 0 ? { school: i[2], alt: i[3] || null, level: i[4] } : null; };
   const heroLv = (h) => { const o = {}; for (const a of (inf(h)[9] || [])) o[a] = (o[a] || 0) + 1; return o; };
-  const rarOf = (day, n) => { const r = R(); if (!r || !r.rollDraftRarity) return 'common'; return r.rollDraftRarity(n, rng(day + ':rar:' + n), (x) => !!inf(x)[8]); };
+  const rarOf = (day, n) => { const r = R(); if (!r || !r.rollDraftRarity) return 'common'; const v = r.rollDraftRarity(n, rng(day + ':rar:' + n), (x) => !!inf(x)[8]); return v === 'umbra' ? 'stained' : v; };   // keine Umbra in Kampagnen-Packs (Spielgestalter 6.12.2026)
   const rank = (r) => { const x = R(); return x && x.rank ? x.rank(r || 'common') : 0; };
 
   // ── Packs: 3 Runden × 8 Packs à 16; je Pack zwei Helden (wie cubeBuildPacks im Hauptspiel: Helden gleichmäßig) ──
@@ -78,8 +86,8 @@
     }
     return Object.entries(w).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
   }
-  function pickValue(n, pool, pol, rar, r) {
-    const i = inf(n), pickNo = pool.length;
+  function pickValue(n, pool, pol, rar, r, picks) {   // picks: Picks des ganzen Drafts (Standard 48; der Rallye-Draft hat weniger)
+    const i = inf(n), pickNo = pool.length, PICKS = picks || PICKS_ALL;
     let v = i[1];
     const heroes = pool.filter(isHero).length, ln = pickNo >= 8 ? lanes(pool) : [];
     if (isHero(n)) {
@@ -558,5 +566,8 @@
     return [{ id: 'fnd:table', label: live ? 'Friday Night Draft (your seat)' : 'Friday Night Draft: sign up', map: MAP, tx: SPOT[0], ty: SPOT[1], lid: 'card_shop', act: () => open() }];
   });
 
-  window.PPFnd = { open: () => open(), state: st, isFnd, plan, suggest: (c) => suggest(c || st().cur), problems: (d) => problems(st().cur, d || st().cur.deck) };
+  // core: Bausteine für andere Drafts mit demselben Cube, denselben Pick-Profilen und demselben Deckbau (Town Rally, Station „draft“,
+  // 97a-rally-shop.js). cur-Objekte dort: { day, pool, box, rar } wie hier; rarOf(Schlüssel, Karte) würfelt wie die Packs hier.
+  const core = { data: FD, inf, isHero, firstName, rng, shuffle, POL, TIER, pickValue, rarOf, cubeOf, suggest, problems, ownedFor, addRar, abilities: ABIL };
+  window.PPFnd = { open: () => open(), state: st, isFnd, plan, core, suggest: (c) => suggest(c || st().cur), problems: (d) => problems(st().cur, d || st().cur.deck) };
 })();

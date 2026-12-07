@@ -5,7 +5,7 @@ Cover: Bubbles, the Bouncy Bunny
 == HEROES ==
 Bubbles, the Bouncy Bunny
 Natas, the Master of Hell
-Argos, the Eye of the Cosmos
+Enigma, the Seller of Secrets
 
 == MAIN DECK ==
 1x Accusation
@@ -56,7 +56,7 @@ Argos, the Eye of the Cosmos
 1x Super Fan
 1x Support Magic
 1x Tearing Mountain
-1x The Cosmic Depths
+1x Spatial Crevice
 1x The Third Circle of Hell
 1x Thicket
 1x Tobi, the Average Student

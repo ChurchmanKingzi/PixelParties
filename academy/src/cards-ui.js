@@ -46,16 +46,31 @@
     campus_store: { name: 'The Campus Store', packs: true, singles: 0, buys: 0, note: 'Boosters and sleeves. No singles, and the store does not buy cards.' },
     card_shop: { name: 'The Sleeve & Binder', packs: 'all', singles: 10, buys: SELL_RATE, note: 'Singles change every day. Dex and Mika buy cards at half their value.' },
   };
-  let CDB = null, POOL = null, loading = null, ART = null, MASKS = null;
+  let CDB = null, POOL = null, loading = null, ART = null, MASKS = null, GART = null;
   const POOLS = {};
   const card = (n) => (CDB && CDB[n]) || null;
+  // Kampagnen-Bann (Spielgestalter): Cosmic-Depths-Karten spielt allein der Visitor. Sie kommen in keinem Booster, Laden,
+  // Draft, Fund oder Geschenk der Kampagne vor. window.PPBanned(name) gilt auch für fnd.js und 95-rewards.js.
+  const BANNED = new Set(['Analyzer from the Cosmic Depths', 'Gatherer from the Cosmic Depths', 'Life-Searcher from the Cosmic Depths',
+    'Invader from the Cosmic Depths', 'Argos, the Eye of the Cosmos', 'The Cosmic Depths', 'Arrival from the Cosmic Depths',
+    'Cosmic Malfunction', 'Cosmic Manipulation']);
+  const banned = (x) => { const n = typeof x === 'string' ? x : x && (x.n || x.name); const c = typeof x === 'string' ? card(x) : x;
+    return BANNED.has(n) || !!(c && (c.ar || c.archetype) === 'Cosmic Depths'); };
+  window.PPBanned = banned;
 
   // ── Laden der Kartendaten ──
   function load() {
     if (CDB) return Promise.resolve(CDB);
+    // Rückfall-Kunst: der Atlas des Hauptspiels (/cardgen/art.json), für Karten, die im Academy-Atlas (assets/cardart/) fehlen
+    // Index der Hauptspiel-Kunst: zuerst die Teil-Atlanten (art-chunks.json, je ~16 Motive), sonst der alte Gesamt-Atlas (art.json)
+    if (GART === null) {
+      GART = false;
+      const get = (u) => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+      get('/cardgen/art-chunks.json').then(j => (j && Array.isArray(j.chunks) ? j : get('/cardgen/art.json'))).then(j => { GART = j && (j.a || j.b) ? j : false; });
+    }
     if (!loading) loading = fetch('cards.json').then(r => r.json()).then(list => {
       CDB = {}; for (const c of list) CDB[c.n] = c;
-      POOL = list.filter(c => c.art && c.t !== 'Ascended Hero').map(c => c.n);
+      POOL = list.filter(c => c.art && c.t !== 'Ascended Hero' && !banned(c)).map(c => c.n);
       return CDB;
     }).catch(e => { console.warn('cards.json', e); CDB = {}; POOL = []; return CDB; });
     return loading;
@@ -74,7 +89,7 @@
     if (POOLS[id]) return POOLS[id];
     if (!R || !R.cardsOfPack) return POOL;
     const ai = await artIndex();
-    const list = Object.values(CDB).filter(c => ai ? true : !!c.art).map(c => ({ name: c.n, cardType: c.t, setID: c.set, archetype: c.ar }));
+    const list = Object.values(CDB).filter(c => (ai ? true : !!c.art) && !banned(c)).map(c => ({ name: c.n, cardType: c.t, setID: c.set, archetype: c.ar }));
     return (POOLS[id] = R.cardsOfPack(id, list, ai || undefined).map(c => c.name));
   }
   // Umbra/Stained/Storm nur für Karten mit Motiv-Maske (wie der Server); im Playtest ohne Masken jede Karte.
@@ -85,7 +100,16 @@
     return () => true;
   }
   // ── Welcher Pack-Typ? ──
-  const weighted = (rnd) => { const r = (rnd == null ? Math.random() : rnd) * PACKS.reduce((a, p) => a + p.w, 0); let x = r; for (const p of PACKS) { x -= p.w; if (x < 0) return p; } return PACKS[0]; };
+  // SETS IN DER KAMPAGNE (Spielgestalter 6.12.2026): Hero und Ability Pack gibt es immer; von den Sets zu Beginn nur Set 1, Clash of
+  // Heroes. Die übrigen erscheinen nach und nach („Release“ an einem festen Tag, je zwei Wochen; Testschalter Flag set_<id>).
+  // Gesperrte Sets gibt es weder im Laden noch als zufälligen Booster (Belohnungen, Pakete, „Booster Pack“); schon besessene
+  // Booster eines Sets lassen sich trotzdem öffnen.
+  const ALWAYS = { hero: 1, ability: 1 };
+  const RELEASE = { clash: 1, monia: 15, future: 29, world1: 43, world2: 57, trials: 71, community: 85 };
+  const unlocked = (p) => !!p && (!!ALWAYS[p.id] || (S && (!!(S.flags || {})['set_' + p.id] || (S.day || 1) >= (RELEASE[p.id] || 1))));
+  const openPacks = () => { const a = PACKS.filter(unlocked); return a.length ? a : PACKS.filter(p => ALWAYS[p.id] || p.id === 'clash'); };
+  const nextRelease = () => { const d = (S && S.day) || 1; let best = null; for (const p of PACKS) { const r = RELEASE[p.id]; if (r && !unlocked(p) && (!best || r < RELEASE[best.id])) best = p; } return best ? { pack: best, day: RELEASE[best.id], inDays: RELEASE[best.id] - d } : null; };
+  const weighted = (rnd) => { const L = openPacks(), r = (rnd == null ? Math.random() : rnd) * L.reduce((a, p) => a + p.w, 0); let x = r; for (const p of L) { x -= p.w; if (x < 0) return p; } return L[0]; };
   // Typ einer Figur: der Set-Pack, aus dem die meisten Karten ihres Duelldecks stammen (Helden und Fähigkeiten zählen
   // nicht; dafür gibt es eigene Packs). Ohne Duelldeck oder ohne Kartendaten: keiner.
   const SIG = {};
@@ -99,7 +123,7 @@
     return (SIG[id] = best ? PACK_BY_ID[best] || null : null);
   }
   // packFor(id): Booster von einer Figur sind meist (60 %) aus „ihrem“ Set, sonst und ohne Figur gewichtet zufällig.
-  function packFor(id) { const sig = signature(id); if (sig && Math.random() < 0.6) return sig; return weighted(); }
+  function packFor(id) { const sig = signature(id); if (sig && unlocked(sig) && Math.random() < 0.6) return sig; return weighted(); }
   // Wer gibt gerade? Tischpreis (dp_id), dann die sprechende Figur, sonst die einzige Figur auf der Bühne.
   function giverNow() {
     const v = (S && S.vars) || {}, ok = (id) => !!id && id !== 'rowan' && id !== '__rowan' && !!(W.cast || {})[id];
@@ -231,7 +255,40 @@
 .ppc-decks input{font:inherit;font-size:16px;background:#0a0810;color:var(--text);border:2px solid var(--edge);padding:1px 6px;width:14ch}
 .ppc-packs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}`;
   const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
-  const artDiv = (n) => { const c = card(n), d = document.createElement('div'); d.className = 'art' + (c && c.art ? '' : ' none'); if (c && c.art) d.style.cssText = 'background-image:url("assets/cards' + c.art[0] + '.png");background-position:' + (-c.art[1] * 76) + 'px ' + (-c.art[2] * 51) + 'px'; return d; };
+  // Kartenmotiv 76×51: zuerst der Academy-Atlas (c.art), sonst die Kunst des Hauptspiels (Befund 7.12.2026: 85 Karten wie Aggressive
+  // Town Guard, Cannon Tower, Summoning Magic fehlten im Academy-Atlas und zeigten nur das Karomuster). artCrop liefert die Quelle und
+  // den Ausschnitt im Seitenverhältnis 76:51 (mittig zugeschnitten); gezeichnet wird ohne Glättung (pixelated, nächster Nachbar).
+  const AW = 76, AH = 51;
+  const fit = (x, y, w, h) => { if (w / h > AW / AH) { const cw = h * AW / AH; return [x + (w - cw) / 2, y, cw, h]; } const ch = w * AH / AW; return [x, y + (h - ch) / 2, w, ch]; };
+  const SHEET = {};   // Bildgröße je Teil-Atlas (für background-size), erst nach dem Laden bekannt
+  function artCrop(n) {
+    const c = card(n);
+    if (c && c.art) return { url: 'assets/cardart/' + c.art[0] + '.png', r: [c.art[1] * AW, c.art[2] * AH, AW, AH] };
+    const g = GART; if (!g) return null;
+    const a = g.a && g.a[n];
+    if (a && g.chunks) { const url = '/cardgen/chunks/' + g.chunks[a[0]]; return { url, r: fit(a[1], a[2], a[3], a[4]), sheet: SHEET[url], needSheet: true }; }
+    if (a) return { url: '/cardgen/' + (g.atlas || 'art.png'), r: fit(a[0], a[1], a[2], a[3]), sheet: g.size };
+    if (g.b && g.b[n]) return { url: '/cardgen/art/' + encodeURIComponent(g.b[n]), whole: true };
+    return null;
+  }
+  function cssOf(a) {
+    if (a.whole) return 'background-image:url("' + a.url + '");background-size:cover;background-position:center';
+    const [x, y, w] = a.r, f = AW / w;
+    return 'background-image:url("' + a.url + '");background-position:' + Math.round(-x * f) + 'px ' + Math.round(-y * f) + 'px' +
+      (a.sheet && f !== 1 ? ';background-size:' + Math.round(a.sheet[0] * f) + 'px ' + Math.round(a.sheet[1] * f) + 'px' : '');
+  }
+  // Motiv auf ein .art-Element legen; bei Teil-Atlanten unbekannter Größe erst nach dem Laden des Chunks (vorher leer)
+  function artInto(d, n) {
+    const a = artCrop(n); d.className = 'art' + (a ? '' : ' none'); if (!a) return d;
+    if (a.needSheet && !a.sheet) {
+      const im = new Image();
+      im.onload = () => { SHEET[a.url] = [im.naturalWidth, im.naturalHeight]; a.sheet = SHEET[a.url]; d.style.cssText = cssOf(a); };
+      im.src = a.url;
+    } else d.style.cssText = cssOf(a);
+    return d;
+  }
+  const artCss = (n) => { const a = artCrop(n); return a && !(a.needSheet && !a.sheet) ? cssOf(a) : null; };
+  const artDiv = (n) => artInto(document.createElement('div'), n);
   const rtag = (r) => '<span class="ppc-rt ' + r + '">' + esc(LABEL[r] || r) + '</span>';
   function cardTile(n, sub, rar, onClick) {
     const b = document.createElement('button'); b.className = 'ppc-card ppc-r-' + (rar || 'common'); b.append(artDiv(n));
@@ -322,7 +379,8 @@
     if (!pool || !pool.length || !((S.items || {})[key] > 0)) return;
     // Kampagnen-Booster: Verteilung wie im Shop (rarities.js rollPack), aber exklusiv dürfen auch Commons darin sein —
     // was sonst eine Uncommon wäre, ist mit 50 % Wahrscheinlichkeit eine Common.
-    let pack = (R ? R.rollPack(pool, { hasMask }) : pool.slice(0, 9).map(n => ({ name: n, rarity: 'common' }))).map(c => (c.rarity === 'uncommon' && Math.random() < 0.5 ? { name: c.name, rarity: 'common' } : c));
+    // Umbra gibt es in regulären Packs der Kampagne nicht (Spielgestalter 6.12.2026): wird zu Stained (dieselbe Motiv-Pflicht).
+    let pack = (R ? R.rollPack(pool, { hasMask }) : pool.slice(0, 9).map(n => ({ name: n, rarity: 'common' }))).map(c => (c.rarity === 'uncommon' && Math.random() < 0.5 ? { name: c.name, rarity: 'common' } : c.rarity === 'umbra' ? { name: c.name, rarity: 'stained' } : c));
     if (window.PPDrinks) pack = window.PPDrinks.luckySeven(pack, hasMask);   // Lucky Seven: jede Karte eine Seltenheit höher
     mutate(s => { s.items[key]--; if (!s.items[key]) delete s.items[key]; for (const c of pack) { const o = (s.owned[c.name] = s.owned[c.name] || {}); o[c.rarity] = (o[c.rarity] || 0) + 1; s.collection[c.name] = (s.collection[c.name] || 0) + 1; } });
     if (window.ppAcademyBooster) { window.ppAcademyBooster(pack, after, pk.id); return; }   // im Spiel: Öffnung wie im Shop (game-bridge.js)
@@ -353,8 +411,8 @@
   function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   // Booster im Laden: die Sleeve & Binder führt alle Pack-Typen, der Campus Store jeden Tag drei (fest je Tag)
   function shopPacks(id) {
-    if (SHOPS[id].packs === 'all') return PACKS.slice();
-    const r = rng(S.day * 104729 + 17), left = PACKS.slice(), out = [];
+    if (SHOPS[id].packs === 'all') return openPacks();
+    const r = rng(S.day * 104729 + 17), left = openPacks(), out = [];
     while (out.length < 3 && left.length) { const tot = left.reduce((a, p) => a + p.w, 0); let x = r() * tot, i = 0; for (; i < left.length - 1; i++) { x -= left[i].w; if (x < 0) break; } out.push(left.splice(i, 1)[0]); }
     return PACKS.filter(p => out.indexOf(p) >= 0);
   }
@@ -364,12 +422,16 @@
     const sold = (S.shopSold || {})[id + '|' + S.day] || [];
     return tiers.slice(0, s.singles).map((rar, i) => ({ i, name: POOL[Math.floor(r() * POOL.length)], rarity: rar, price: Math.max(1, Math.round(VALUE[rar] * MARKUP)), sold: sold.includes(i) }));
   }
+  // Hinweis im Laden: frisch erschienenes Set (die ersten sieben Tage) und das nächste mit Erscheinungstag
+  const relNote = () => { const d = (S && S.day) || 1, fresh = PACKS.filter(p => RELEASE[p.id] > 1 && unlocked(p) && d - RELEASE[p.id] < 7), nx = nextRelease();
+    const t = [].concat(fresh.map(p => 'New this week: ' + p.name + '!'), nx ? ['Next set: ' + nx.pack.name + ', out on day ' + nx.day + '.'] : []);
+    return t.length ? '<div class="note">' + esc(t.join(' ')) + '</div>' : ''; };
   async function shop(id) {
     unlockAudio(); sfx('ui_prompt_open', .35); ensure(); await load();
     const s = SHOPS[id], o = $('overlay'); o.hidden = false;
     const draw = () => {
       o.innerHTML = '<div><h2>' + esc(s.name) + '</h2><div class="note">' + esc(s.note) + ' · You have <span class="ppc-coin">' + S.coins + ' SC</span></div>'
-        + (s.packs ? '<div class="hh">BOOSTERS</div><div class="ppc-packs">' + shopPacks(id).map(p => '<button data-buy="' + p.id + '"' + (S.coins < PACK_PRICE ? ' disabled' : '') + '>' + esc(packItem(p)) + ' — ' + PACK_PRICE + ' SC</button>').join('') + '</div>' : '')
+        + (s.packs ? '<div class="hh">BOOSTERS</div>' + relNote() + '<div class="ppc-packs">' + shopPacks(id).map(p => '<button data-buy="' + p.id + '"' + (S.coins < PACK_PRICE ? ' disabled' : '') + '>' + esc(packItem(p)) + ' — ' + PACK_PRICE + ' SC</button>').join('') + '</div>' : '')
         + (s.singles ? '<div class="hh">SINGLES TODAY</div><div class="ppc-grid" id="ppcS"></div>' : '')
         + (s.buys ? '<div class="hh">SELL</div><div class="note">Only copies your deck does not use. They pay ' + Math.round(s.buys * 100) + ' % of a card\'s value.</div><div id="ppcSell"></div>' : '')
         + '<div class="ppc-detail" id="ppcDet" hidden></div><p><button id="ovok">Leave the shop</button></p></div>';
@@ -404,7 +466,8 @@
   const artCanvas = (n, k) => {
     const c = card(n), cv = document.createElement('canvas'); cv.width = 76 * k; cv.height = 51 * k;
     cv.style.cssText = 'width:' + (76 * k) + 'px;height:' + (51 * k) + 'px;flex:0 0 auto;border:3px solid var(--edge);image-rendering:pixelated;background:var(--bg)';
-    if (c && c.art) { const im = new Image(); im.onload = () => { const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, c.art[1] * 76, c.art[2] * 51, 76, 51, 0, 0, 76 * k, 51 * k); }; im.src = 'assets/cards' + c.art[0] + '.png'; }
+    const src = artCrop(n);
+    if (src) { const im = new Image(); im.onload = () => { const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; const r = src.whole ? fit(0, 0, im.naturalWidth, im.naturalHeight) : src.r; g.drawImage(im, r[0], r[1], r[2], r[3], 0, 0, 76 * k, 51 * k); }; im.src = src.url; }
     else { const g = cv.getContext('2d'); for (let y = 0; y < 51 * k; y += 4) for (let x = 0; x < 76 * k; x += 4) { g.fillStyle = ((x + y) / 4) % 2 ? '#291f3d' : '#1a1a2e'; g.fillRect(x, y, 4, 4); } }
     return cv;
   };
@@ -457,7 +520,8 @@
   for (const id of Object.keys(SHOPS)) if (W.locations[id]) Object.assign(W.locations[id], { shop: id });
   const t0 = setInterval(() => { if (S) { ensure(); save(); clearInterval(t0); } }, 200);
   load();
-  window.PPCards = { ensure, problems, open, shop, openBooster, load, SHOPS, decks, setDecks, syncDecks: () => syncDecks(S),
-    PACKS, packItem, packFor, isPack, packKeys, packCount, poolOf,
-    card, artDiv, rtag, showDetail, cardTile, LABEL, maskFn };   // Kartenanzeige für andere Fenster (Friday Night Draft, fnd.js)
+  window.PPCards = { ensure, problems, open, shop, openBooster, load, SHOPS, decks, setDecks, syncDecks: () => syncDecks(S), artCss, artInto,
+    PACKS, packItem, packFor, isPack, packKeys, packCount, poolOf, unlocked, openPacks, nextRelease, RELEASE, weighted,
+    card, artDiv, rtag, showDetail, cardTile, LABEL, maskFn,
+    poolNow: () => POOL || null, banned };   // poolNow: alle Kartennamen mit Motiv, sobald load() fertig ist (sonst null)   // Kartenanzeige für andere Fenster (Friday Night Draft, fnd.js)
 })();

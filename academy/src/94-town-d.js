@@ -78,9 +78,16 @@ TALK("rosalind", {
         O("\"I'll do a shift tonight.\"", [
           N("Two hours of plates. Fergus calls every guest 'my friend'. A scout with a clipboard tips you in bottle caps. A sponsor asks what deck you play and doesn't listen. You don't drop anything."),
           Ro("\"Nothing dropped. Correct change at every table.\" She counts out your wages, twice. \"Twelve. Next week, if you like.\""),
-          { coins: 12 }, { run: (s) => { s.vars.t8_waiter_week = WEEK(s); } }, { flag: "t8_waiter_once" },
+          { coins: 12 },
+          // Einmal-Regel (96-jobs.js): Kellnern ist eine echte Schicht, wöchentlich; die Karte gibt es nur beim ersten Mal.
+          { when: NF("t8_waiter_once"), say: "rosalind", text: "\"And this. A guest paid for his pudding with it in 1998 and never came back for his change.\"" },
+          { when: NF("t8_waiter_once"), cards: () => [[STORY.reward.one(["Waitress", "Barkeeper", "Grand Feast", "Beer", "Tea", "Juice"]), 1, STORY.reward.roll("JOB")]], from: "rosalind" },
+          // Schicht-Zugabe wie am Brett (96-jobs.js J.PAY): jedes Mal zwei Commons, nie dieselben (STORY.reward lädt erst später: träge)
+          N("From the tips saucer Fergus empties at the end of every night, two cards somebody left with the coins. \"House rule. Cards go to the waiter.\""),
+          { cards: (s) => STORY.reward.distinct(2, "shift_commons", "common").cards(s), from: "rosalind" },
+          { run: (s) => { s.vars.t8_waiter_week = WEEK(s); } }, { flag: "t8_waiter_once" },
           LEARN("fergus_4", "rosalind_2", "rosalind_like_2"), AFF("rosalind", 1, "Worked a shift"), AFF("fergus", 1, "Worked a shift")], { time: 120, when: (s) => s.minutes <= 1200 }),
-        O("\"Maybe another week.\"", [Ro("\"The plates will wait. Fergus won't.\"")])] }], { repeat: true, noEcho: true, hint: "Work", time: 2, when: (s) => (s.vars || {}).t8_waiter_week !== WEEK(s) }),
+        O("\"Maybe another week.\"", [Ro("\"The plates will wait. Fergus won't.\"")])] }], { repeat: true, noEcho: true, hint: "Shift", time: 2, when: (s) => (s.vars || {}).t8_waiter_week !== WEEK(s) }),
     TOPIC("ros_stair", "\"Your stair really does lean.\"", [
       Ro("\"It's always leaned. It's character.\" She corrects a figure in the ledger. \"Fergus says it's 'a bit wonky'. It is fourteen degrees. I measured.\""),
       LEARN("rosalind_habit")]),
@@ -321,6 +328,8 @@ SMALL("enzo", { card: ["\"From the bargain box. Don't tell anyone I have a barga
 { const Hm = say("hamish");
 const MENU = [["The Mulligan", 8, "\"Ginger, lime, a wee bit of patience. That's a Mulligan. Throw it back and try again.\""],
   ["Top Deck", 8, "\"Strawberry float. Whatever's on top is the best part. Like your deck, next game.\""],
+  ["First Round", 10, "\"Sunrise soda with a wee flag on it. Whoever drinks it sits down first. Twice, mind; then it's just juice.\""],
+  ["Chaser", 8, "\"Cherry cola, one big cube. For folk who like to see what the other side does before they move. Good for two games.\""],
   ["Poker Face", 6, "\"Sour lemonade. Finish it without wincing and nothing else can rattle you.\""],
   ["Double or Nothing", 10, "\"Cold brew under sweet cream. Two straws. Half of it's a bet you already lost.\""],
   ["Last Call", 12, "\"Blue cream soda. Drink it slow. It's the last thing I sell before the shutters, and it knows it.\""],

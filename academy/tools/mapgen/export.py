@@ -115,7 +115,8 @@ import rooms2 as _r2                                   # the cottages outside th
 interior.KIND_OF['sb_cottage'] = 'home'                # so that no room of the quarters changes when one is added
 _r2.QPOOL['sb_'] = ['gardener', 'family', 'weaver', 'hermit', 'fisher', 'carpenter']
 ROOM_NAME = {'bungalow': 'A Bungalow', 'towerroom': 'Tower Room', 'duelroom': 'Trial Dome', 'storage': 'Store Room', 'cave': 'Cave', 'home': 'A House'}
-INSIDE = {'bungalow6': 'commons_room', 'b_rare': 'rare_common_room', 'b_infirmary': 'infirmary_ward', 'b_library': 'card_archive', 'ruin_gate': 'vault_antechamber'}
+INSIDE = {'bungalow6': 'commons_room', 'b_rare': 'rare_common_room', 'b_infirmary': 'infirmary_ward', 'b_library': 'card_archive', 'ruin_gate': 'vault_antechamber', 'b_theatre': 'theatre'}
+INSIDE_MORE = {'b_theatre': [('music_room', 15, 3)]}         # further places in a room (tile): the music room behind the stage-right wing
 pack = lambda M, objs: {'w': M['w'], 'h': M['h'], 'terr': b64(M['terr']), 'deco': base64.b64encode(b''.join(int(v).to_bytes(2, 'little') for r in M['deco'] for v in r)).decode(),
                         'block': b64([[1 if v else 0 for v in r] for r in M['block']]), 'objs': [[ni[n], x, y] for n, x, y in osort(objs)]}
 nrooms = 0
@@ -142,6 +143,8 @@ for A in areas.AREAS + WIDE:
         places = []
         if name in INSIDE:
             places.append({'id': INSIDE[name], 'name': PP[INSIDE[name]]['n'], 'x': R['w'] // 2, 'y': R['h'] // 2})
+        for pid_, px_, py_ in INSIDE_MORE.get(name, []):  # after the room's own place, so that walking in still means the room itself
+            places.append({'id': pid_, 'name': PP[pid_]['n'], 'x': px_, 'y': py_})
         maps[rid] = dict(pack(R, R['objs']), name=title, places=places, exits={}, inside=True, out=[M['id'], x, y], spawn=list(R['spawn']))
         if 'links' in A and kind in ROOM_BG:               # a painted picture that fits such a room (conversations indoors)
             maps[rid]['bg'] = ROOM_BG[kind]

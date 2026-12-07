@@ -15,7 +15,7 @@
 //      Abzeichen `🪙N` am Area-Feld (`areaBadge`) — der Gegner sieht, was „Pay Up" kostet.
 //   2. SUMMON — `areaEffect`/`onAreaEffect`: „both players may once per turn". Die Engine
 //      stempelt hier NICHTS (`areaEffectOwnHopt`): das Einmal-pro-Zug gilt nur fuer den
-//      Summon (`pyramid-of-schemers:<spieler>`), „Pay Up" bleibt davon unberuehrt.
+//      Summon (`pyramid-of-schemers:<Instanz>:<Spieler>`, je Pyramid einmal), „Pay Up" bleibt davon unberuehrt.
 //      Wie bei Necromancy zaehlen Level, Schule und Bedingungen der Kreatur
 //      (`heroMeetsLevelReq` mit `pileSide: 'discard'`, `canSummon`, Beschwoerungssperren,
 //      Heldenvoraussetzung) — aber OHNE die Negation. Beschworen wird ueber die EINE
@@ -49,8 +49,9 @@ const SUMMON_PHASES = [2, 4];            // Main Phase 1/2 — wie jede Area-Akt
 const PAY_UP_PHASES = [1, 2, 3, 4, 5];   // „at any time during their turn"
 
 // ── Zustand ────────────────────────────────────────────────────────
-function summonKey(pi) { return `pyramid-of-schemers:${pi}`; }
-function summonSchonGenutzt(engine, pi) { return engine.gs.hoptUsed?.[summonKey(pi)] === engine.gs.turn; }
+// Einmal pro Zug JE PYRAMID (Instanz) und Spieler: liegen zwei Pyramids (je eine pro Seite), darf jeder Spieler mit beiden je einmal beschwoeren.
+function summonKey(pi, inst) { return `pyramid-of-schemers:${inst?.id ?? 'x'}:${pi}`; }
+function summonSchonGenutzt(engine, pi, inst) { return engine.gs.hoptUsed?.[summonKey(pi, inst)] === engine.gs.turn; }
 function gezahlt(inst) { return Math.max(0, Math.floor(Number(inst?.counters?.[PAID]) || 0)); }
 
 // ── Summon: Kandidaten ─────────────────────────────────────────────
@@ -91,9 +92,9 @@ function kandidaten(engine, pi) {
   return out;
 }
 
-function summonMoeglich(engine, pi) {
+function summonMoeglich(engine, pi, inst) {
   if (!SUMMON_PHASES.includes(engine.gs.currentPhase)) return false;
-  if (summonSchonGenutzt(engine, pi)) return false;
+  if (summonSchonGenutzt(engine, pi, inst)) return false;
   return kandidaten(engine, pi).length > 0;
 }
 
@@ -124,7 +125,7 @@ async function payUp(engine, activator, inst) {
 
 // ── Summon ausfuehren ──────────────────────────────────────────────
 
-async function summonAusfuehren(engine, activator, promptCtx) {
+async function summonAusfuehren(engine, activator, promptCtx, inst) {
   const gs = engine.gs;
   const ps = gs.players[activator];
   const liste = kandidaten(engine, activator);
@@ -160,7 +161,7 @@ async function summonAusfuehren(engine, activator, promptCtx) {
   // Einmal pro Zug und Spieler — erst HIER stempeln (abbrechbare Fragen liegen davor);
   // scheitert die Beschwoerung (Kostenwahl der Kreatur abgebrochen), wird freigegeben.
   if (!gs.hoptUsed) gs.hoptUsed = {};
-  gs.hoptUsed[summonKey(activator)] = gs.turn;
+  gs.hoptUsed[summonKey(activator, inst)] = gs.turn;
 
   const res = await engine.summonFromDiscard(activator, activator, name, ziel.heroIdx, ziel.slotIdx, {
     source: CARD_NAME,
@@ -168,7 +169,7 @@ async function summonAusfuehren(engine, activator, promptCtx) {
     ...(seite !== activator ? { heldSeite: seite } : {}),
   });
   if (!res?.inst) {
-    delete gs.hoptUsed[summonKey(activator)];
+    delete gs.hoptUsed[summonKey(activator, inst)];
     return false;
   }
   // „as an additional Action" — als ausgefuehrte Aktion des Helden melden.
@@ -258,8 +259,8 @@ module.exports = {
     const activator = ctx._activator ?? engine.gs.activePlayer;
     if (activator == null || activator < 0) return false;
     const inst = ctx.card;
-    if (activator === inst?.owner) return summonMoeglich(engine, activator);
-    return summonMoeglich(engine, activator) || payUpMoeglich(engine, activator, inst);
+    if (activator === inst?.owner) return summonMoeglich(engine, activator, inst);
+    return summonMoeglich(engine, activator, inst) || payUpMoeglich(engine, activator, inst);
   },
 
   async onAreaEffect(ctx) {
@@ -277,11 +278,11 @@ module.exports = {
     };
     const promptCtx = engine._createContext(pseudoInst, {});
 
-    const summonOk = summonMoeglich(engine, activator);
+    const summonOk = summonMoeglich(engine, activator, inst);
     // Der Besitzer bekommt NUR den Summon — keine Auswahl.
     if (activator === inst.owner) {
       if (!summonOk) return false;
-      return summonAusfuehren(engine, activator, promptCtx);
+      return summonAusfuehren(engine, activator, promptCtx, inst);
     }
 
     const payOk = payUpMoeglich(engine, activator, inst);
@@ -304,7 +305,7 @@ module.exports = {
       cancellable: true,
     });
     if (!wahl || wahl.cancelled || !wahl.optionId) return false;
-    if (wahl.optionId === 'summon' && summonOk) return summonAusfuehren(engine, activator, promptCtx);
+    if (wahl.optionId === 'summon' && summonOk) return summonAusfuehren(engine, activator, promptCtx, inst);
     if (wahl.optionId === 'pay' && payOk) return payUp(engine, activator, inst);
     return false;
   },

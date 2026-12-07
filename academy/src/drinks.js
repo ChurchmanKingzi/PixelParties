@@ -14,6 +14,9 @@
 //                     PPDrinks.unnoticed(s) für Szenen, die Rowan nachts erwischen würden)
 //   wild_card         wirkt wie eines der anderen Hausgetränke, zufällig; Rowan erfährt nicht, welches
 //   poker_face        für den Tag: einmal in Truth or Dare „Pass“ sagen, ohne dass es jemandem auffällt
+//   first_round       Rowan beginnt seine nächsten ZWEI Duelle (drinkFx.first; Server academyFirstPlayer, geht auch vor foe.first der
+//                     Ziel-Duelle, z. B. Dunstans Durchhalten in der Rallye). Spielgestalter: „Guaranteed to go first/second for 2 duels“.
+//   chaser            Rowan ist in seinen nächsten ZWEI Duellen Zweiter (drinkFx.second). Beide zählen S.drink.left herunter.
 // API: window.PPDrinks = { drink(name), active(), is(id), spend(), duelFx(), unnoticed(s), luckySeven(pack, hasMask), note(), isDrink(name) }.
 // Läuft nach _tail.html, cards-ui.js und trinkets-ui.js (nutzt S, W, STORY, mutate, sfx, esc, dayEndDue).
 (function () {
@@ -21,7 +24,8 @@
   if (window.PPDrinks || typeof STORY === 'undefined') return;
   const ITEMS = () => (window.PPSPR && window.PPSPR.items) || {};
   const idByName = (name) => { const it = ITEMS(); return Object.keys(it).find(k => it[k].name === name && it[k].kind === 'drink') || null; };
-  const HOUSE = ['the_mulligan', 'lucky_seven', 'double_or_nothing', 'top_deck', 'last_call', 'poker_face'];
+  const HOUSE = ['the_mulligan', 'lucky_seven', 'double_or_nothing', 'top_deck', 'last_call', 'poker_face', 'first_round', 'chaser'];
+  const TWO = { first_round: 'first', chaser: 'second' };   // Anzug für zwei Duelle
   const LATE = { coffee: 60, last_call: 60 };   // Minuten über 23:30 hinaus
   const active = (s) => { s = s || S; return s && s.drink && !s.drink.spent ? s.drink : null; };
   const is = (id, s) => { const d = active(s); return !!(d && d.id === id); };
@@ -37,6 +41,8 @@
     last_call: 'It tastes like the hour after midnight. Nobody is going to count heads tonight. Not yours, anyway.',
     wild_card: 'The bartender slides it over without a word. It tastes of something. You could not say what.',
     poker_face: 'Smooth and completely forgettable. Your face feels very, very calm.',
+    first_round: 'Bright and sharp, like an alarm clock you were glad to hear. You feel like sitting down at the table before anyone else does.',
+    chaser: 'Sweet, dark, and patient. You feel like letting the other side show their hand first.',
   };
   const LATER = 'You drink it. It is good, but whatever these drinks do, they only do it once a day. Nothing happens.';
 
@@ -65,7 +71,9 @@
 
   // ── Länger wach (coffee, last_call) ──
   const extra = (s) => { const d = active(s); return d ? (LATE[d.id] || 0) : 0; };
-  try {
+  // Seit Runde 7 (Essen) sammelt _tail.html alle Quellen in window.ppLateSources (dayEndDue und pp_late_sleep); der alte Weg bleibt als Rückfall.
+  if (Array.isArray(window.ppLateSources)) window.ppLateSources.push((s) => extra(s));
+  else try {
     const base = dayEndDue;
     // eslint-disable-next-line no-global-assign
     dayEndDue = function () { if (extra(S) && S.minutes >= 1380) return false; return base(); };   // ab 23:00 übernimmt pp_late_sleep nach Mitternacht
@@ -103,6 +111,7 @@
     const d = active(); if (!d) return null;
     if (d.id === 'the_mulligan') { spend(); return { mulligans: 2 }; }
     if (d.id === 'top_deck') { spend(); return { peek: true }; }
+    if (TWO[d.id]) { const left = (d.left == null ? 2 : d.left) - 1; mutate(s => { if (left <= 0) s.drink.spent = true; else s.drink.left = left; }); return { [TWO[d.id]]: true }; }
     return null;
   }
   // ── Lucky Seven: nächster Booster ──
@@ -117,7 +126,7 @@
 
   // ── Anzeige im Pockets-Fenster (Reiter Bag, trinkets-ui.js): Knopf „Drink“ je Getränk und die laufende Wirkung ──
   const NAME = (id) => { const it = ITEMS()[id]; return it ? it.name : id; };
-  const note = () => { const d = active(); return d ? ('Active drink: ' + (d.wild ? 'a Wild Card (who knows what it does)' : NAME(d.id)) + '. It wears off when you sleep.') : (S && S.drinkDay === S.day ? 'You have had your drink for today. Anything else is just thirst.' : 'No drink in effect. The first one of the day is the one that counts.'); };
+  const note = () => { const d = active(); return d ? ('Active drink: ' + (d.wild ? 'a Wild Card (who knows what it does)' : NAME(d.id) + (TWO[d.id] ? ' (' + (d.left == null ? 2 : d.left) + ' duel' + ((d.left == null ? 2 : d.left) === 1 ? '' : 's') + ' left)' : '')) + '. It wears off when you sleep.') : (S && S.drinkDay === S.day ? 'You have had your drink for today. Anything else is just thirst.' : 'No drink in effect. The first one of the day is the one that counts.'); };
   const isDrink = (name) => !!idByName(name);
 
   window.PPDrinks = { drink, active: () => active(), is: (id) => is(id), spend, duelFx, unnoticed, luckySeven, note, isDrink, HOUSE };

@@ -38447,7 +38447,7 @@ function StRanking({ res, players, myIdx }) {
           <span className="st-rank-place">{r.place}.</span>
           <span className="st-rank-dot" style={{ background: r.p.color || '#7f7f7f' }} />
           <span className="st-rank-name">{r.p.username}</span>
-          <span className="st-rank-sc">{r.sc} SC</span>
+          {!res.noSc && <span className="st-rank-sc">{r.sc} SC</span>}{/* Pixel Academy (Kartenclub): Übungsrunde ohne SC */}
         </div>
       ))}
     </div>
@@ -53268,6 +53268,34 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } catch (e) { /* nur Optik */ }
     };
     socket.on('play_serket_morph', onSerketMorph);
+    // ── Taunting Elephant (app-fx-92): kleine Stampede der Idle-Figuren aller mitgezählten Creatures auf das Ziel ──
+    const onStampede = (d) => {
+      try {
+        if (!d || !window.ppFx92Start || !Array.isArray(d.runners) || !d.target) return;
+        const sel = (o, h, z) => z < 0
+          ? `[data-hero-zone][data-hero-owner="${ownerLbl(o, myIdx)}"][data-hero-idx="${h}"]`
+          : `[data-support-zone][data-support-owner="${ownerLbl(o, myIdx)}"][data-support-hero="${h}"][data-support-slot="${z}"]`;
+        const tgtSel = sel(d.target.owner, d.target.heroIdx, d.target.zoneSlot);
+        const tgtEl = document.querySelector(tgtSel);
+        const runners = d.runners.map(r => { const s = sel(r.owner, r.heroIdx, r.zoneSlot); return { sel: s, el: document.querySelector(s), name: r.name }; }).filter(r => r.el);
+        if (tgtEl && runners.length) window.ppFx92Start({ runners, tgtEl, tgtSel, hitMs: d.hitMs, backMs: d.backMs });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_stampede', onStampede);
+    // ── Reverse Prism (app-fx-93): Prismen über den eigenen Zielen, die Strahlen der verschonten laufen zum gewählten zusammen ──
+    const onReversePrism = (d) => {
+      try {
+        if (!d || !window.ppFx93Start || !Array.isArray(d.all) || !d.chosen) return;
+        const sel = (z) => z.zoneSlot < 0
+          ? `[data-hero-zone][data-hero-owner="${ownerLbl(z.owner, myIdx)}"][data-hero-idx="${z.heroIdx}"]`
+          : `[data-support-zone][data-support-owner="${ownerLbl(z.owner, myIdx)}"][data-support-hero="${z.heroIdx}"][data-support-slot="${z.zoneSlot}"]`;
+        const mk = (z) => { const s = sel(z); return { sel: s, el: document.querySelector(s), owner: z.owner, heroIdx: z.heroIdx, zoneSlot: z.zoneSlot }; };
+        const chosen = mk(d.chosen);
+        const all = d.all.map(mk).filter(z => z.el);
+        if (chosen.el && all.length > 1) window.ppFx93Start({ all, chosen });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_reverse_prism', onReversePrism);
 
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
@@ -55088,6 +55116,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_brackle_catapult', onBrackleCatapult);
       socket.off('play_assault_swarm', onAssaultSwarm);
       socket.off('play_serket_morph', onSerketMorph);
+      socket.off('play_stampede', onStampede);
+      socket.off('play_reverse_prism', onReversePrism);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);
@@ -57223,6 +57253,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }
       if (t === 'creature_summoned') { const p = playerByName(entry.player); return <span>{pName(p.name, p.color)} summoned {cName(entry.card)}!</span>; }
       if (t === 'hero_ascension') { const p = playerByName(entry.player); return <span>🦋 {pName(p.name, p.color)}'s {entry.oldHero} ascended into {cName(entry.newHero)}!</span>; }
+      // Ausdauerduell der Academy (server.js academyGoalWrap, goal.foe.extraAction): Zusatz-Action in jeder Action Phase
+      if (t === 'extra_action_each_phase') { const p = playerByName(entry.player); return <span className="log-status">⚡ {pName(p.name, p.color)} may perform an additional Action this Action Phase (Endurance duel).</span>; }
       if (t === 'torchure_poison') { const p = playerByName(entry.player); return <span>☠️ {pName(p.name, p.color)} torchured {entry.hero}!</span>; }
       if (t === 'willy_draw') { const p = playerByName(entry.player); return <span>🍀 {pName(p.name, p.color)}'s Willy drew {entry.count} cards!</span>; }
       if (t === 'willy_gold') { const p = playerByName(entry.player); return <span>💰 {pName(p.name, p.color)}'s Willy granted {entry.amount} Gold!</span>; }
@@ -58577,7 +58609,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               <div className="board-zone-spacer" />
               <div className={'board-zone board-zone-hero' + (hero?.name ? ' zone-has-card' : '') + (isDead ? ' board-zone-dead' : '') + ((abilityIneligible || equipIneligible || creatureIneligible || spellAttackIneligible || surpriseIneligible || ascensionIneligible || pickHeroDropIneligible || heroActionDimmed || additionalActionDimmed || attachPickHeroDim) ? ' board-zone-dead' : '') + (attachPickHeroDim ? ' attach-pick-dim' : '') + ((abilityTarget || equipTarget || spellTarget || surpriseTarget || ascensionTarget || pickHeroDropTarget || attachPickEligibleHero || isCsppHeroTarget || spellPickEntry) ? ' board-zone-play-target' : '') + (attachPickEligibleHero ? ' attach-pick-target' : '') + (isValidHeroTarget ? ' potion-target-valid' : '') + (isValidHeroTarget && accentGreenTargetIds.has(heroTargetId) ? ' potion-target-accent-green' : '') + (isIneligibleHeroTarget ? ' potion-target-ineligible' : '') + (isRedMarkedHeroTarget ? ' potion-target-marked-red' : '') + (isSelectedHeroTarget ? ' potion-target-selected' : '') + (zielMarkeLeuchtet ? ' prompt-marked' : '') + (oppTargetHighlight.includes(heroTargetId) ? ' opp-target-highlight' : '') + ((isHeroEffectActive || klickHeilungOffen) ? ' zone-hero-effect-active' : '') + (isHeldKreaturActivatable ? ' zone-creature-activatable' : '') + (stReadyGlow && !stBonus ? ' st-actor-ready' : '') + (stBonus && !stActing ? ' st-actor-bonus' : '') + (stActing ? ' st-actor-acting' : '') + (stExhausted && !stBonus && !stActing && hero?.hp > 0 ? ' st-actor-exhausted' : '') + (isCharmed ? ' hero-charmed' : '') + (isControlled ? ' hero-charmed' : '') + (isChainPickValid ? ' chain-pick-valid' : '') + (isChainPickSelected ? ' chain-pick-selected' : '') + chainPickRolle(heroTargetId, !!hero?.name) + (isZonePickHero ? ' zone-pick-target' : '') + ((allianzHover && allianzHover.some(a => a.owner === (isOpp ? oppIdx : myIdx) && a.heroIdx === i)) ? ' zone-alliance-linked' : '')}
                 data-hero-zone="1" data-hero-idx={i} data-hero-owner={ownerLabel} data-hero-name={hero?.name || ''}
-                onClick={onHeroClick}
+                onClick={isIneligibleHeroTarget ? undefined : onHeroClick}   // Zielwahl-gesperrter Held: nur Hover/Tooltip, kein Klick
                 style={zsMerge('hero', { ...((isCsppHeroTarget || isHeroEffectActive || isHeldKreaturActivatable || isValidHeroTarget || isChainPickValid || attachPickEligibleHero || isZonePickHero || spellPickEntry) ? { cursor: 'pointer' } : undefined), ...((isCharmed || isControlled) ? { '--charmed-color': charmedByColor || '#fc69c6' } : undefined) })}>
                 {isChainPickSelected && !chainPickSteps && <div className="chain-pick-number">{chainPickStep + 1}</div>}
                 {/* v718: dauerhaft uebernommener Held. Der pulsende
@@ -61339,6 +61371,24 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                         Spieler — die Beschriftung heisst deshalb „TURN", nicht „ROUND". */}
                     <span className="board-round-counter-label">{stInfo ? 'ROUND' : 'TURN'}</span>
                     <span className="board-round-counter-zahl">{zaehlerWert}</span>
+                    {/* Pixel Academy, Town Rally (server.js academyGoalWrap): Ziel des Duells mit Rowans eigenem Zug —
+                        „WIN BY / 3/8“ (gewinnen bis zum Ende des 8. eigenen Zugs) bzw. „HOLD / 3/6“ (stehen, wenn der 7. eigene Zug
+                        beginnt). Zweizeilig, weil die Spalte schmal ist; harter Pixelrahmen aus box-shadow-Ringen, Palettenfarben, im
+                        letzten Zug gold. Auf dem Telefon quer fällt es mit der Beschriftung weg (die Szene nennt das Ziel vorher).
+                        Mit goal.foe.extraAction (Ausdauerduell: Gegner hat in jeder Action Phase eine Zusatz-Action) steht darunter
+                        rot „FOE / +1 ACT“ — die Zusatz-Action selbst meldet das Action Log (extra_action_each_phase). */}
+                    {gameState.campaignGoal && !isSpectator && (() => {
+                      const g = gameState.campaignGoal, n = g.winBy || g.survive || 0;
+                      const k = Math.max(1, Math.min(n, gameState.campaignTurns || 1));
+                      return (
+                        <span className="board-round-counter-label" data-pp-goal="1"
+                          style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'calc(2px * var(--board-scale))', marginTop: 'calc(5px * var(--board-scale))', padding: 'calc(3px * var(--board-scale)) calc(3px * var(--board-scale))', fontSize: 'calc(10px * var(--board-scale))', background: '#12101f', color: k >= n ? '#fbc86a' : '#e6e6e6', boxShadow: '0 0 0 2px #a89370, 0 0 0 4px #12101f' }}>
+                          <span>{g.winBy ? 'WIN BY' : 'HOLD'}</span>
+                          <span>{k + '/' + n}</span>
+                          {g.foe && g.foe.extraAction && <span data-pp-goal-foe="1" style={{ color: '#fe5154', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'calc(2px * var(--board-scale))', marginTop: 'calc(2px * var(--board-scale))' }}><span>FOE</span><span>+1 ACT</span></span>}
+                        </span>
+                      );
+                    })()}
                   </div>
                 );
               })()}
@@ -65173,13 +65223,16 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             r.reason === 'disconnect_timeout' ? 'Opponent timed out' :
             r.reason === 'opponent_left' ? 'Opponent left the game' :
             r.reason === 'surrender' ? (w ? 'Opponent surrendered' : 'You surrendered') :
-            r.reason === 'all_heroes_dead' ? (w ? 'All enemy Heroes defeated!' : 'All your Heroes were defeated') :
+            r.reason === 'all_heroes_dead' ? (w ? 'All enemy Heroes defeated!' : 'All your Heroes were defeated') + (r.campaignGoal && r.campaignGoal.winBy ? (r.goalMet ? ` On your turn ${r.campaignTurns}, in time!` : w ? ` But only on your turn ${r.campaignTurns}: the goal was turn ${r.campaignGoal.winBy}.` : '') : '') :
+            // Pixel Academy, Town Rally (server.js academyGoalWrap): Ziel erreicht bzw. verfehlt
+            r.reason === 'goal_survived' ? ((n) => `You held out for ${n} turn${n === 1 ? '' : 's'}!`)((r.campaignGoal && r.campaignGoal.survive) || r.campaignTurns) :
+            r.reason === 'goal_missed' ? `Out of time: the goal was to win by the end of your turn ${(r.campaignGoal && r.campaignGoal.winBy) || r.campaignTurns}.` :
             ppGameOverText(r.reason, w ? 'win' : 'lose', r.loserName, r.winnerName)
           )); })();
         return (
         <ResultCeremony
           won={!!iWon} spectator={!!isSpectator}
-          title={isSpectator ? `${result.winnerName || gameState.players?.[result.winnerIdx]?.username || '?'} WINS!` : (iWon ? (satz ? 'SET VICTORY!' : 'VICTORY') : (stRes ? stPlaceTitle(stRes.placements?.[myIdx]) : (satz ? 'SET LOST!' : 'DEFEAT')))}
+          title={isSpectator ? `${result.winnerName || gameState.players?.[result.winnerIdx]?.username || '?'} WINS!` : (iWon ? (result.reason === 'goal_survived' ? 'SURVIVED!' : satz ? 'SET VICTORY!' : 'VICTORY') : result.reason === 'goal_missed' ? "TIME'S UP" : (stRes ? stPlaceTitle(stRes.placements?.[myIdx]) : (satz ? 'SET LOST!' : 'DEFEAT')))}
           subtitle={stRes ? `${stRes.rounds} round${stRes.rounds === 1 ? '' : 's'} played` : (satz ? `Best of ${result.format}  |  Score ${(result.setScore || [0, 0])[0]} - ${(result.setScore || [0, 0])[1]}` : grundText)}
           rewards={stRes ? ((isSpectator || user?.isGuest) ? [] : stRewards(stRes, myIdx)) : ((!isSpectator && scEarned && !user?.isGuest) ? (scEarned.rewards || []) : [])}
           total={stRes ? ((isSpectator || user?.isGuest) ? 0 : (stRes.sc?.[myIdx] || 0)) : ((!isSpectator && scEarned && !user?.isGuest) ? (scEarned.total || 0) : 0)}
@@ -65224,7 +65277,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 Zeile eine feste Hoehe und setzt den Inhalt mittig
                 (style.css). Gilt auch fuer die Satz-Variante oben. */}
             <div className="ergebnis-knoepfe" style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
-              {(isSpectator || stRes) ? (
+              {(stRes && stRes.campaign && !isSpectator) ? (
+                // Pixel Academy (Kartenclub, app-academy.jsx): die Runde gehört der Story — weiter zur Szene, wie nach einem Kampagnen-Duell
+                <button className="btn btn-success" style={{ padding: '12px 32px', fontSize: 14 }} onClick={handleLeave}>→ CONTINUE</button>
+              ) : (isSpectator || stRes) ? (
                 <button className="btn btn-danger" style={{ padding: '12px 32px', fontSize: 14 }} onClick={handleLeave}>LEAVE</button>
               ) : gameState.isCampaign ? (
                 // KAMPAGNEN-DUELL: der Ausgang gehoert der STORY. Kein

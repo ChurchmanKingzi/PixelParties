@@ -220,8 +220,8 @@ const OTHERS = {};
 const othersOf = (sp) => { if (!OTHERS[sp]) { OTHERS[sp] = []; for (const l of Object.values(W.locations)) for (const o of (l.objects || [])) if (!o._amb && o.sprite === sp) OTHERS[sp].push(o); } return OTHERS[sp]; };
 const shown = (o, s) => { try { return typeof o.when === "function" ? !!o.when(s) : (typeof cmpCond === "function" ? cmpCond(s, o.when) : o.when == null); } catch (e) { return false; } };
 const busyElsewhere = (sp, s) => othersOf(sp).some(o => shown(o, s));
-// An Tag 5 läuft vorher der Bonfire Mixer an derselben Feuerstelle (52-bonfire.js): dort erst ab 22:10, sonst stünde sie leer
-const todLate = (s) => !!DAYS.todTonight(s) && (s.minutes >= (s.day === 5 ? 1330 : 1290) || s.minutes < 330);
+// Truth-or-Dare-Abend (Tag 3, 42-truth-or-dare.js): ab 21:30 sind Fionas Gäste an der Bonfire Pit
+const todLate = (s) => !!DAYS.todTonight(s) && (s.minutes >= 1290 || s.minutes < 330);
 // ── ABENDREGEL (Wunsch des Autors: „Abends, so ab acht, sollten die NPCs beginnen, sich in ihre Räume/Bungalows zu begeben …
 //    Man sollte spüren, dass Zeit vergeht“). Gilt für alle Plätze dieser Datei (active), für STORY.talkAt (99-talk-route.js
 //    wickelt jedes when ein) und setzt die Figuren dort ab, wo sie wohnen (Heim-Figuren, ebenfalls in 99-talk-route.js).
@@ -260,8 +260,8 @@ const EVE = (function () {
     willas: [17, 40], octavia: [34, 39], dom: [35, 40], sebastian: [32, 40], baraka: [18, 39], branden: null, thandi: null };
   const AWAY = new Set(["cati", "keoni", "tavita"]);                          // Commons ohne Bungalow (Steward, Proctor, Botin): nur Wohnbereich
   const OWN = { wren: ["design_lab"], saoirse: ["boathouse", "beach_cove"] };   // wohnen, wo sie arbeiten (Bibel schedule Night)
-  const STAFF = new Set(["camille", "odalys", "rox", "hana", "ashdown", "vivienne", "santangel", "helical", "blum", "okonkwo", "chuck", "silas",
-    "dex", "mika", "josie", "selene", "oru", "abel", "marrow", "isolde", "rex", "vicar"]);
+  const STAFF = new Set(["camille", "odalys", "rox", "hana", "ashdown", "vivienne", "santangel", "helical", "blum", "vicar", "chuck", "silas",
+    "dex", "mika", "josie", "selene", "oru", "abel", "marrow", "isolde", "rex"]);
   const NIGHT = { camille: 1440, josie: 1440, tavita: 1410 };                    // Nachtdienst: Krankenstation, Tresen, Laternenrunde
   const KIDS = { branden: [1140, 1140], georgie: [1200, 1230] };               // Branden (10) und Georgie (14) gehen früh hinein
   const COMMONS = ["commons_beach", "commons_room", "commons_kitchen", "commons_laundry", "commons_shore", "bonfire_pit"];

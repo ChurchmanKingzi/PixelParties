@@ -129,7 +129,9 @@ const STORY = helpers.story, DATA = helpers.data;
 //   SAMMYS TURNIER (Woche 2 oder später, längerer Nebenstrang): Sammy plant ein großes Turnier mit Sonderregeln und besonderen
 //     Preisen. Rowan kann ihm auf verschiedene Weise helfen und Leute für ihn gewinnen: Teobalt für die Regeln, Tomi für die
 //     Preise, Rafa fürs Catering usw., dazu interessierte Spieler. Wen Rowan gewinnt und wie, prägt das Turnier.
-//   ROMANZEN: Die ersten romanceable Figuren sind Pippa, Fiona und Marit. Marit (Rare Hall, Kommentatorin, spricht für die letzte
+//   ROMANZEN: Vorerst sind NUR Inya, Marit, Fiona und Pippa romanceable (data: romance true). Alle anderen stehen auf
+//     romance false (Bibel: romanceLater true, falls sie früher als Kandidatinnen geführt waren) und können später dazukommen.
+//     Die Akt-1-Route entscheidet sich bei Truth or Dare (42-truth-or-dare.js, 42b-romance-route.js). Marit (Rare Hall, Kommentatorin, spricht für die letzte
 //     Reihe, die echte leise Stimme rutscht nur selten durch; Angst: Stille) ist auf ihre bombastische Art gern dabei und soll in
 //     Szenen mit vielen Leuten oft als Randfigur auftauchen.
 //   CLUBS: Clubs gehören zur Academy. Die Club Fair ist an Tag 3 auf dem Quad (Stände um den Brunnen). Rowan wird Mitglied im
@@ -478,6 +480,9 @@ const WAGER_NOTE = (id, key, L, won, dflt) => { const V = "wager_" + key, k = wo
   return own.concat([Object.assign({}, NOTE(id, dflt), { when: (s) => !L.some((w, i) => w[k] && s.vars[V] === i) })]); };
 // Getränke (drinks.js): DRINK(s, id) – wirkt gerade dieses Getränk (das erste des Tages, bis Rowan schläft)?
 const DRINK = (s, id) => !!(s && s.drink && s.drink.id === id && !s.drink.spent);
+// Snacks (96-food.js, snacks.js): SNACK(s, id) – wirkt gerade dieser Snack (der erste des Tages, bis Rowan schläft)? ICE(s, k): Eis-Zutat heute
+const SNACK = (s, id) => !!(s && s.snack && s.snack.id === id && !s.snack.spent);
+const ICE = (s, k) => !!(s && s.ice && Array.isArray(s.ice.ings) && s.ice.ings.indexOf(k) >= 0);
 // Double or Nothing: verdoppelte Wette (Münzen, Booster, Gegenstände, Kartenpreis), null bei Karte oder Gefallen als Einsatz
 const WAGER_DOUBLE = (b) => { if (!b || !(b.prize || b.stake) || (b.stake && (b.stake.card || b.stake.flag))) return null;
   const two = (x) => { if (!x) return x; const y = Object.assign({}, x); if (y.coins) y.coins *= 2; if (y.pack) y.pack *= 2; if (y.item || y.card) y.n = (y.n || 1) * 2; delete y.text; delete y.note; return y; };

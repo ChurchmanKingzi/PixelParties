@@ -1,0 +1,169 @@
+{
+ "facts": {
+  "rowan_x_mixer_date": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He went to the Bonfire Mixer with a date who had asked him herself."
+  },
+  "rafa_x_banquet": {
+   "who": "rafa",
+   "cat": "event",
+   "deep": false,
+   "text": "At the Bonfire Mixer he and Baylee laid out a banquet on three borrowed bungalow doors; Teobalt noted the doors down for rehanging and ate anyway, and Hedda was first in the line again."
+  },
+  "teobalt_x_danced_freddie": {
+   "who": "teobalt",
+   "cat": "event",
+   "deep": false,
+   "text": "At the Bonfire Mixer Freddie asked him to dance. He wrote it on the rota first, danced like a man folding a map, and by the third chorus had stopped counting out loud."
+  },
+  "ashton_x_waltz_jessica": {
+   "who": "ashton",
+   "cat": "event",
+   "deep": false,
+   "text": "At the Bonfire Mixer he and Jessica waltzed to Ed's three guitar chords on wet sand, the only two people on the beach who knew the steps. Her 'one song' became three."
+  },
+  "inya_x_dance_off_sunny": {
+   "who": "inya",
+   "cat": "event",
+   "deep": false,
+   "text": "At the Bonfire Mixer she challenged Sunny to a dance-off, lost by a mile knee-deep in the shallows, and booked a rematch on dry land."
+  },
+  "tobias_x_names_bach": {
+   "who": "tobias",
+   "cat": "event",
+   "deep": false,
+   "text": "At the Bonfire Mixer he named Jessica's Bach from his rock before he could stop himself ('Radio. In the home.'); she let him choose the next piece."
+  },
+  "freya_x_mixer_invite": {
+   "who": "freya",
+   "cat": "event",
+   "deep": false,
+   "text": "At the Bonfire Mixer she switched to water at the second song so that she could ask Rowan, sober, to her door after the embers."
+  }
+ },
+ "sources": [
+  {
+   "key": "rowan_x_mixer_date",
+   "scene": "date_inya",
+   "file": "52b-mixer-dance.js",
+   "day": 5,
+   "from": "10:00",
+   "to": "15:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Inya-Route: Beginn des Dates",
+   "note": "Bonfire Mixer, Tag 5 (Teil 1: Date)"
+  },
+  {
+   "key": "rowan_x_mixer_date",
+   "scene": "date_marit",
+   "file": "52b-mixer-dance.js",
+   "day": 5,
+   "from": "14:30",
+   "to": "17:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Marit-Route: Probe im Little Theater",
+   "note": "Bonfire Mixer, Tag 5 (Teil 1: Date)"
+  },
+  {
+   "key": "rowan_x_mixer_date",
+   "scene": "date_pippa",
+   "file": "52b-mixer-dance.js",
+   "day": 5,
+   "from": "16:15",
+   "to": "17:45",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Pippa-Route: Golden Hour",
+   "note": "Bonfire Mixer, Tag 5 (Teil 1: Date)"
+  },
+  {
+   "key": "rowan_x_mixer_date",
+   "scene": "date_fiona",
+   "file": "52b-mixer-dance.js",
+   "day": 5,
+   "from": "18:50",
+   "to": "19:45",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Fiona-Route: in der Dämmerung",
+   "note": "Bonfire Mixer, Tag 5 (Teil 1: Date)"
+  },
+  {
+   "key": "rafa_x_banquet",
+   "scene": "bf_dance",
+   "file": "52b-mixer-dance.js",
+   "day": 5,
+   "from": "20:05",
+   "to": "20:45",
+   "how": "seen",
+   "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys",
+   "cond": "immer (Bankett)",
+   "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
+  },
+  {
+   "key": "tobias_x_names_bach",
+   "scene": "bf_dance",
+   "file": "52b-mixer-dance.js",
+   "day": 5,
+   "from": "20:05",
+   "to": "20:45",
+   "how": "seen",
+   "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys",
+   "cond": "immer (Musik)",
+   "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
+  },
+  {
+   "key": "teobalt_x_danced_freddie",
+   "scene": "bf_dance",
+   "file": "52b-mixer-dance.js",
+   "day": 5,
+   "from": "20:05",
+   "to": "20:45",
+   "how": "seen",
+   "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys",
+   "cond": "immer (Freddie fragt Teobalt)",
+   "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
+  },
+  {
+   "key": "ashton_x_waltz_jessica",
+   "scene": "bf_dance",
+   "file": "52b-mixer-dance.js",
+   "day": 5,
+   "from": "20:05",
+   "to": "20:45",
+   "how": "seen",
+   "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys",
+   "cond": "immer",
+   "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
+  },
+  {
+   "key": "inya_x_dance_off_sunny",
+   "scene": "bf_dance",
+   "file": "52b-mixer-dance.js",
+   "day": 5,
+   "from": "20:05",
+   "to": "20:45",
+   "how": "seen",
+   "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys",
+   "cond": "ohne Inya-Route",
+   "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
+  },
+  {
+   "key": "freya_x_mixer_invite",
+   "scene": "bf_dance_freya",
+   "file": "52b-mixer-dance.js",
+   "day": 5,
+   "from": "20:05",
+   "to": "20:45",
+   "how": "seen",
+   "learner": "rowan,freya",
+   "cond": "ohne Route, Tanz mit Freya, nicht abgelehnt/Freunde, noch keine Nacht",
+   "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
+  }
+ ],
+ "rel": []
+}

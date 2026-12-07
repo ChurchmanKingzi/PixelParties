@@ -11,7 +11,7 @@
 //   Bram: das Brot auf der Hafenbank („Bench Loaf“) → Old Tamsin (94-town-c.js); Coconut Rolls für die Ruiz-Zwillinge.
 (function (world, scene) {
 const T = STORY.town8;
-const { F, NF, ME, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, HAS, GET, TAKE, AFFD, DOW, SAT, SUN, FRI, SHOPS_OPEN, SHUT } = T;
+const { F, NF, ME, O, UP, DOWN, TOPIC, TALK, GIFT, CARDS, DUEL, SMALL, BUY, HAS, GET, TAKE, AFFD, DOW, SAT, SUN, FRI, SHOPS_OPEN, SHUT, WEAR, WEAR_HAS } = T;
 const say = (id) => (text, o) => Object.assign({ say: id, text }, o || {});
 const N = (text, o) => Object.assign({ text }, o || {});
 const AFF_ = (id, n) => (s) => AFFD(s, id) >= n;
@@ -208,6 +208,15 @@ TALK("aurele", {
       { choice: [
         O("\"What's wrong with a good logo?\"", [A("\"A logo is a sentence somebody else wrote on your chest.\" Cold. \"You may leave.\" You may not, apparently; he keeps pinning."), LEARN("aurele_dislike_1"), DOWN("aurele", "Defended logos")]),
         O("\"I'd rather wear color than somebody's name.\"", [A("\"...Yes.\" The pause before it is long, and approving. \"Beige is loud. It shouts that you are afraid.\""), LEARN("aurele_like_2"), UP("aurele", "Chose color over logos")])] }]),
+    // Kleidung (clothes.js): die Stange mit fertiger Ware
+    TOPIC("aurele_rail", "Look at the rail of ready-to-wear.", [
+      A("\"Ready-to-wear.\" He says it the way other people say 'fast food'. \"Still: nothing on that rail was cut in a hurry. Touch. Do not pull.\""),
+      { choice: [
+        WEAR("The Breton shirt, navy stripes on white. (18 Smug Coins)", 18, "breton_shirt", "Breton shirt", [A("\"Twenty-one stripes. Counted. A sailor could find you in fog.\"")]),
+        WEAR("The green cardigan. (22 Smug Coins)", 22, "green_cardigan", "Green cardigan", [A("\"Green. Good. You were wearing gray like an apology.\"")]),
+        WEAR("The long wool scarf, rust red. (12 Smug Coins)", 12, "wool_scarf", "Wool scarf", [A("\"Twice around. Not once. Once is for people waiting for a bus.\"")]),
+        O("\"Just looking.\"", [A("\"Look with your shoulders back. Then it counts.\"")])] }],
+      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["breton_shirt", "green_cardigan", "wool_scarf"].some(id => !WEAR_HAS(s, id)) }),
     TOPIC("aurele_laurent", "\"Do you dress anyone from the Academy?\"", [
       A("\"Ms. Laurent buys gloves. She has the best posture on this island, and she knows it, and she is right to know it.\""),
       LEARN("aurele_4", "aurele_like_3"),
@@ -264,6 +273,14 @@ TALK("tinka", {
       { choice: [
         O("\"Fine. Make it loud. Surprise me.\"", [K("\"NOW we're talking.\" She writes something on her arm in pen. \"Red. Safety pins. You'll hate it for a week and then you'll love it forever.\""), UP("tinka", "Let her make it loud")]),
         O("\"Maybe I'll just look.\"", [K("\"Looking's free. Touching's free. Saying 'normal' costs you.\"")])] }]),
+    // Kleidung (clothes.js): Tinkas Hutständer (nicht freitags in der Arcade)
+    TOPIC("tinka_stands", "Look at the hats on Tinka's stands.", [
+      K("\"Hats! Mine. All of them. The ones with feathers are his.\" Pop. \"Try anything. Breathe on nothing.\""),
+      { choice: [
+        WEAR("A red knitted beanie with a white bobble. (10 Smug Coins)", 10, "beanie", "Red beanie", [K("\"RED. Yes. Now people can find you in a crowd, which is the whole point of people.\"")]),
+        WEAR("A pale blue bucket hat. (14 Smug Coins)", 14, "bucket_hat", "Bucket hat", [K("\"A hat for people who've given up, nicely. I respect it. I'd never wear it.\"")]),
+        O("\"Nothing today.\"", [K("\"Your head's going to get cold out of spite.\"")])] }],
+      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && s.location !== "arcade" && ["beanie", "bucket_hat"].some(id => !WEAR_HAS(s, id)) }),
     TOPIC("tinka_deck", "\"Do you play?\"", [
       K("\"Safety Pins! Homemade aggro. Cheap Attacks, Glass Swords, Spiky Armor. I attack every turn and I never count what's coming back.\""),
       K("\"Fridays I'm at the arcade. If anyone tells me to slow down, I speed up out of spite.\""),
@@ -343,6 +360,17 @@ TALK("proprietor", {
     SHUT("prop_shut", "Look through the trays of single cards.", [
       N("A green baize cloth lies over the trays. On it, a typed card: NOT FOR SALE TO ACADEMY STUDENTS UNTIL THE HUNT IS CONCLUDED."),
       P("\"The Academy pays this whole street to keep its first-years amused. Amusement, young man, is a full-time occupation.\" The loupe turns your way. \"When your hunt is over, I'll sell to you. Until then, I am merely charming.\"")]),
+    // Kleidung (clothes.js): der Kleiderständer an der Tür und die Schale an der Kasse (Oberteile = unter der Uniformjacke)
+    TOPIC("prop_rack", "Look at the clothes rack by the door.", [
+      P("\"Shirts nobody came back for. Hats from the same people. Spectacles from cleverer ones.\" The loupe takes in your red jacket. \"You'll be wanting things that go under the uniform, I expect. Each one has a story. The stories are free. The shirts are not.\""),
+      { choice: [
+        WEAR("The faded denim shirt. (16 Smug Coins)", 16, "denim_shirt", "Denim shirt", [P("\"A guitarist's, once. He played on my step. I charged him for the noise. He paid in shirt.\"")]),
+        WEAR("The cream rollneck. (20 Smug Coins)", 20, "rollneck", "Cream rollneck", [P("\"From a trawlerman who retired to somewhere dry. He left the sou'wester too. He said he never wanted to see weather again.\"")]),
+        WEAR("A yellow sou'wester. (9 Smug Coins)", 9, "souwester", "Sou'wester", [P("\"It goes with the rollneck. It goes with the rain. It does not go with the Academy, but nothing does.\"")]),
+        WEAR("Dark sunglasses from the tray by the till. (7 Smug Coins)", 7, "sunglasses", "Sunglasses", [P("\"A sailor's. Scratched on the left. Most sailors are.\"")]),
+        WEAR("Pink party shades from the tray by the till. (5 Smug Coins)", 5, "party_shades", "Party shades", [P("\"Pawned on a Sunday morning. Nobody has ever pawned anything on a Sunday morning that they wanted back.\"")]),
+        O("\"Just browsing.\"", [P("\"Browse with your eyes. The rack is older than you.\"")])] }],
+      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["denim_shirt", "rollneck", "souwester", "sunglasses", "party_shades"].some(id => !WEAR_HAS(s, id)) }),
     TOPIC("prop_name", "\"Go on. What's your real name?\"", [
       P("\"People have offered me money for a guess. I don't take guesses.\" He sets the watch down. \"Questions about names are the only thing in this shop that isn't for sale.\""),
       LEARN("proprietor_dislike_2"), DOWN("proprietor", "Pressed him for his name")]),
@@ -527,12 +555,12 @@ DUEL("sal", { need: 0, busy: 10, affEach: true, yes: "\"SIT! If you win, the sha
 SMALL("sal", { card: ["\"Take it! I have four. A barber needs only three of anything.\""], coins: ["\"A tip. From the barber, to the customer. The world upside down. Take it.\""], thing: ["\"For you. A little something. Don't tell my other customers.\""] });
 }
 
-// ═══════════ Bram de Wit, De Wit's Bakery ═══════════
+// ═══════════ Bram de Wit, De Wit's Bakery (seit Runde 7 in den Old Lanes an der Well Court, old_lanes__17) ═══════════
 { const B = say("bram");
 const EARLY = (s) => s.minutes < 420;
 TALK("bram", {
   meet: [
-    N("Outside De Wit's, a tall man with a blond beard and arms like loaves is sliding the last trays onto the window shelf. Flour up to the elbows. Wooden clogs."),
+    N("In the little bakery by the well in the Old Lanes, a tall man with a blond beard and arms like loaves is sliding the last trays onto the shelf behind the counter. Flour up to the elbows. Wooden clogs."),
     B("\"Fresh at five. Gone at nine.\"", { alias: "Floury baker" }),
     B("\"Bram.\" He nods at the trays. \"Ginger. Today. Tomorrow, coconut.\""),
     LEARN("bram_1"), MET("bram", "Bram de Wit")],
@@ -541,15 +569,24 @@ TALK("bram", {
     { w: (s) => s.minutes >= 540, n: "The window shelves are mostly empty. Bram is sweeping crumbs.", t: "\"Nine o'clock. Gone. Come at five.\"" },
     { n: "Bram is stacking trays, very quietly.", t: "\"Morning.\"" }],
   topics: [
-    TOPIC("bram_buy", "\"What's left?\"", [
-      B((s) => s.minutes >= 540 ? "\"Not much. Two coconut rolls. One ginger biscuit, broken.\"" : "\"Ginger biscuits. Coconut rolls. One bacon roll, for whoever is first.\""),
+    // Verkauf (96-food.js, fd_bakery): Card Bread, Snacks (Ingwer/Kokos im Tageswechsel, Bacon Roll, Currant Bun, Stroopwafel); Essen gibt es schon vor town_shops_open
+    TOPIC("bram_buy", "\"What's left?\"", [{ scene: "fd_bakery" }], { repeat: true, hint: "Shop", noEcho: true, time: 3 }),
+    TOPIC("bram_pretzel", "\"Am I the first one in?\"", [{ scene: "fd_pretzel" }], { repeat: true, noEcho: false, time: 2, when: (s) => s.minutes < 360 && (s.vars || {}).fd_pretzel_d !== s.day }),
+    TOPIC("bram_early", "\"Who gets the pretzel on the hook by the door?\"", [
+      B("\"First one in. Before six.\" He looks at you, measuring, the way he measures flour. \"Students don't come before six. Students sleep.\""),
       { choice: [
-        BUY("A bag of coconut rolls. (3 Smug Coins)", 3, [GET("Coconut Rolls"), B("\"Coconut. Good choice.\"")]),
-        BUY("Ginger biscuits. (3 Smug Coins)", 3, [GET("Ginger Biscuits"), B("\"Ginger. Today.\"")]),
-        O("\"Have you got anything gluten-free?\"", [N("A long, flat pause. Somewhere inside, the oven ticks."), B("\"No.\""), LEARN("bram_dislike_1"), DOWN("bram", "Asked for gluten-free")], { when: NF("t8_bram_gf"), flag: "t8_bram_gf" }),
-        O("\"Just saying hello.\"", [B("\"Hello.\"")])] }], { repeat: true, hint: "Shop", noEcho: true, time: 3 }),
+        O("\"Then I'll set my alarm for half past five tomorrow.\"", [B("\"Hm. We'll see.\""), { run: (s) => { s.vars.fd_alarm = s.day + 1; } },
+          N("(Your alarm is set: tomorrow you wake at half past five. The pretzel goes to whoever is first through Bram's door before six.)")]),
+        O("\"Before six? Never mind.\"", [B("\"Most people say that.\"")])] }],
+      { repeat: true, noEcho: false, time: 2, when: (s) => s.minutes >= 360 && (s.vars || {}).fd_alarm !== s.day + 1 && (s.vars || {}).fd_pretzel_d !== s.day }),
+    TOPIC("bram_bake", "Ask if you can use his oven for your flour.", [{ scene: "fd_bake_bram" }], { repeat: true, noEcho: true, hint: "Bake", time: 2,
+      when: (s) => s.minutes >= 540 && !!(STORY.food && STORY.food.canBake && STORY.food.canBake(s)) }),
+    TOPIC("bram_mill", "\"Where does your flour come from?\"", [
+      B((s) => (s.flags || {}).mill_fixed ? "\"The mill. On the hill. Ansel's.\" He rubs some between his fingers. \"Real flour again. Good.\"" : "\"Mainland. In paper sacks. On the ferry.\" He says mainland the way other people say mold."),
+      B((s) => (s.flags || {}).mill_fixed ? "\"Windy days, Ansel grinds. Then I bake better.\"" : "\"The mill on the hill is broken. Ansel won't fix it. Won't ask. Old men.\" A pause. \"I am also an old man. I don't ask either.\""),
+      LEARN("bram_x_mill_flour", "ansel_1")]),
     TOPIC("bram_quiet", "Stand with him in the quiet for a while.", [
-      N("You don't say anything. Neither does he. A gull lands on the step, considers the trays, and leaves. The church bell rings, far off at the top of the street."),
+      N("You don't say anything. Neither does he. A gull lands on the step, considers the trays, and leaves. The church bell rings, far off up on Church Hill."),
       B("\"Quiet is good for dough. And for people.\""),
       LEARN("bram_2", "bram_like_1"), UP("bram", "Kept the morning quiet with him")], { when: EARLY, noEcho: true, time: 10 }),
     TOPIC("bram_hedda", "\"Does a girl called Hedda come by? She knows a lot about birds.\"", [

@@ -153,7 +153,7 @@
   "odalys_x_house_rules": {
    "who": "odalys",
    "cat": "trait",
-   "text": "Her Commons rules: nobody eats alone, nobody skips breakfast, lights out means quiet, and if you are sad, tell somebody.",
+   "text": "Her Commons rules: nobody eats alone, nobody skips breakfast, quiet from ten, and if you are sad, tell somebody.",
    "deep": false
   },
   "odalys_x_waits_for_abel": {
@@ -1347,7 +1347,7 @@
    "note": "geschätzt"
   },
   {
-   "key": "okonkwo_1",
+   "key": "vicar_1",
    "scene": "quad_address",
    "file": "13-13-ferry-docks.js",
    "day": 1,
@@ -1355,10 +1355,10 @@
    "to": "11:40",
    "how": "told",
    "learner": "rowan",
-   "note": "Szenen-Id vicar = Bibel okonkwo; geschätzt"
+   "note": "geschätzt"
   },
   {
-   "key": "okonkwo_habit",
+   "key": "vicar_habit",
    "scene": "quad_address",
    "file": "13-13-ferry-docks.js",
    "day": 1,
@@ -1366,7 +1366,7 @@
    "to": "11:40",
    "how": "overheard",
    "learner": "rowan",
-   "note": "„The position is …“; vicar = okonkwo; geschätzt"
+   "note": "„The position is …“; geschätzt"
   },
   {
    "key": "octavia_1",
