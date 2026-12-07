@@ -91,7 +91,12 @@ button:disabled{opacity:.4;cursor:not-allowed}
 #holdSkip .pxbox{width:8px;height:8px;background:var(--bg);box-shadow:0 0 0 2px var(--edge)}
 #holdSkip input:checked+.pxbox{background:var(--gold);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--edge)}
 #holdSkip:hover{color:var(--gold)}
-#box.picklive #holdSkip{display:none}#bPresent{right:10px;background:var(--cyan);color:#1a1626;border-color:#000}
+#box.picklive #holdSkip{display:none}
+/* Zwischenszene auf der Karte: Sprite der sprechenden Figur als Porträt links in der Textbox (ganzzahlig vergrößert, harter Rahmen) */
+#cport{position:absolute;left:16px;top:16px;background:var(--bg);box-shadow:0 0 0 2px var(--edge),0 0 0 4px #000;image-rendering:pixelated}
+#box.hasport{padding-left:var(--portL,16px)}
+#box.picklive #cport{display:none}#box.picklive.hasport{padding-left:16px}
+#bPresent{right:10px;background:var(--cyan);color:#1a1626;border-color:#000}
 #bBack:disabled{opacity:.2;box-shadow:none;border-color:var(--edge);color:var(--dim);cursor:default}
 #bar{display:flex;flex-direction:column;gap:8px}
 #bar .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -196,7 +201,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
     <div id="toasts"></div>
     <div id="fade"></div>
   </div>
-  <div id="box"><div id="review" hidden></div><div id="spk" hidden></div><div id="txt"></div><div id="choices"></div><div id="more" hidden>▼</div><button id="bBack" title="Read the previous textbox again" disabled>◀ Back</button><button id="bPresent" hidden>To Present ▶▶</button><label id="holdSkip" title="Holding Space, Enter or the right arrow skips through textboxes. Off: every press advances one textbox."><input type="checkbox" checked><span class="pxbox"></span>Hold to skip</label></div>
+  <div id="box"><canvas id="cport" hidden></canvas><div id="review" hidden></div><div id="spk" hidden></div><div id="txt"></div><div id="choices"></div><div id="more" hidden>▼</div><button id="bBack" title="Read the previous textbox again" disabled>◀ Back</button><button id="bPresent" hidden>To Present ▶▶</button><label id="holdSkip" title="Holding Space, Enter or the right arrow skips through textboxes. Off: every press advances one textbox."><input type="checkbox" checked><span class="pxbox"></span>Hold to skip</label></div>
   <div id="bar" hidden></div>
 </div>
 <!-- Beim Laden schwarz statt hidden: Bis der Brief (neues Spiel) bzw. die Szene steht, ist nichts dahinter zu sehen (_tail.html, Start). -->
