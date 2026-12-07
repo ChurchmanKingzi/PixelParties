@@ -1158,13 +1158,24 @@ function deckPanel(coll){
   body.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const k = b.dataset.c.slice(0, 1), n = b.dataset.c.slice(2); const list = k === 'h' ? R.heroes : k === 'm' ? R.main : R.potions; const c = list.find(x => x.name === n); $('ceff').innerHTML = '<b>' + esc(n) + '</b> · ' + esc(c.type || '') + '<br>' + esc(c.effect || ''); });
 }
 
+// Weiter-Tasten: Leertaste, Enter und Pfeil rechts (im Rückblick blättert Pfeil rechts vorwärts, sonst wie die Leertaste).
+// „Hold to skip“ (Kästchen unten in der Textbox, Standard an): Gedrückthalten überspringt Textboxen (Tastenwiederholung);
+// aus: Wiederholungen zählen nicht, jeder einzelne Druck geht genau eine Textbox weiter. Gemerkt je Browser (localStorage).
+const HOLD_KEY = 'academy_holdskip';
+const holdSkip = () => { try { return localStorage.getItem(HOLD_KEY) !== '0'; } catch (e) { return true; } };
+{ const l = $('holdSkip'), i = l && l.querySelector('input');
+  if (i) { i.checked = holdSkip(); i.onchange = () => { try { localStorage.setItem(HOLD_KEY, i.checked ? '1' : '0'); } catch (e) {} sfx('ui_click', .3); i.blur(); };
+    l.addEventListener('click', (e) => e.stopPropagation()); } }   // kein Weiterklicken der Textbox
 document.addEventListener('keydown', (e) => {
   unlockAudio();
   if ((view !== 'conv' && view !== 'cut') || !$('overlay').hidden) return;
+  const go = e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight';
+  if (go && e.repeat && !holdSkip()) { e.preventDefault(); return; }
   const fb = document.activeElement && document.activeElement.tagName === 'BUTTON' ? document.activeElement : null;
+  if (e.key === 'ArrowRight') { e.preventDefault(); if (review !== null) stepForward(); else { if (fb && !fb.closest('#choices')) fb.blur(); if (!fb || !fb.closest('#choices')) advance(); } return; }
   if ((e.key === ' ' || e.key === 'Enter') && fb && !fb.closest('#choices')) { e.preventDefault(); fb.blur(); advance(); return; }   // liegengebliebener Menü-Fokus
   if ((e.key === ' ' || e.key === 'Enter') && !fb) { e.preventDefault(); advance(); }
-  if (e.key === 'ArrowLeft') back(); if (e.key === 'ArrowRight') stepForward();
+  if (e.key === 'ArrowLeft') back();
 });
 // Escape schließt jedes Untermenü (People, Cards, Karte, Log, Flags, Läden, Booster). Nur der Brief mit der Namenswahl hat
 // keinen Schließen-Knopf und bleibt offen. Läuft in der Capture-Phase, damit Karte und Dialog die Taste nicht zuerst bekommen.
