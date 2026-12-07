@@ -170,14 +170,14 @@ def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None):
         sn = 1 if near_fwd else -1
         nshoe = max(1, min(3, round(L * 0.4)))                   # Schuh: die untersten Zeilen bewegen sich als Ganzes
         ytop_shoe = ybot - nshoe + 1
-        def dxrow(y):
-            if y >= ytop_shoe: return amp
-            return min(amp, round(amp * (y - hip) / max(1, ytop_shoe - hip)))
         def sheared(Lg, top, bottom, dark_):
-            """oben (Hüfte) um top versetzt, der Fuß um bottom, dazwischen gestuft"""
+            """oben (Hüfte) um top versetzt, der Fuß um bottom, dazwischen gleichmäßig gestuft: von Zeile zu Zeile höchstens
+            1 px (sonst reißt die Kontur), der Schuh als Ganzes"""
+            k = max(1, ytop_shoe - hip)
             o = {}
             for (x, y), c in Lg.items():
-                o[(x + top + round((bottom - top) * dxrow(y) / amp), y)] = shade.get(c, c) if dark_ and shade else c
+                i = min(k, max(0, y - hip))
+                o[(x + top + round((bottom - top) * i / k), y)] = shade.get(c, c) if dark_ and shade else c
             return o
         # Fußziele: nah amp vor bzw. amp + 1 hinter seinen Stand; fern gegengleich: nach vorn bis amp vor den Stand des nahen Beins, nach hinten
         # amp hinter seinen eigenen Stand (off) – so ist es in beiden Schrittbildern zu sehen
