@@ -84085,7 +84085,15 @@ function newState(){const st=W.start,known=[];for(const[id,l]of Object.entries(W
 // Stelle auf der Karte im Spielstand (S.mapPos): nur, solange man frei herumläuft — mitten im Gespräch passt die Karte nicht zum Ort
 // der Geschichte (Ortswechsel in der Szene). Beim Start stellt sie Rowan dorthin zurück, wenn der Ort noch derselbe ist.
 function markPos(){ try { if (S && CMAP && view === 'map' && !busy) { const w = CMAP.where(); if (w && w.map) S.mapPos = { loc: S.location, map: w.map, x: w.x, y: w.y }; } } catch (e) {} }
-function save(){markPos();try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'_at',String(Date.now()));}catch(e){} if(window.ppAcademyHooks)window.ppAcademyHooks.saved();}
+// Speicherpunkt am Anfang einer Zwischenszene (Wunsch des Spielgestalters): Während eines Gesprächs speichert das Spiel nicht den
+// Stand mitten in der Szene, sondern den Stand, mit dem sie begann (cutSnap, vor eventsDone/scenesDone). Lädt man neu, spielt
+// die Szene darum von vorn: Ereignisse über pickEvent (noch nicht erledigt), Ankunftsszenen über arriveScene, Gespräche über S.cut
+// (Szene, Bühne, Ort; Startcode unten). Ausnahme: die Rallye-Uhr läuft weiter (97-rally.js: die Zeit ist der Preis).
+let cutSnap = null;
+function cutPoint(replay){ try { const o = JSON.parse(JSON.stringify(S)); delete o.cut; if (replay) o.cut = replay; cutSnap = o; } catch (e) { cutSnap = null; } }
+function saveState(){ if (!(busy && cutSnap)) return S; if (S.rally && cutSnap.rally) cutSnap.rally.ms = Math.max(cutSnap.rally.ms || 0, S.rally.ms || 0); return cutSnap; }
+window.ppSaveState = saveState;
+function save(){markPos();try{localStorage.setItem(KEY,JSON.stringify(saveState()));localStorage.setItem(KEY+'_at',String(Date.now()));}catch(e){} if(window.ppAcademyHooks)window.ppAcademyHooks.saved();}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);if(s&&s.v===3)return s;}}catch(e){}return null;}
 const mutate = (fn) => { const b = { c: S.coins, it: Object.assign({}, S.items), co: Object.assign({}, S.collection) }; fn(S); save(); renderTop(); foundToasts(b); };
 // Gefundenes zeigt eine Einblendung UND ist hörbar (je Änderung ein Klang: Karte > Gegenstand > Münzen).
@@ -84596,11 +84604,12 @@ function arriveScene(){ const loc = W.locations[S.location] || {}, arr = loc.onA
 const hasPending = () => dayEndDue() || !!pickEvent();
 async function afterScene(){
   const de = W.dayEnd;
-  if (dayEndDue()) { if (de.scene && STORY.scenes[de.scene]) await playScene(de.scene, true); else mutate(s => { s.day++; s.minutes = cmpTime(de.wake, 420); }); if (de.location) mutate(s => { s.location = de.location; }); }
+  if (dayEndDue()) { cutPoint(); save(); if (de.scene && STORY.scenes[de.scene]) await playScene(de.scene, true); else mutate(s => { s.day++; s.minutes = cmpTime(de.wake, 420); }); if (de.location) mutate(s => { s.location = de.location; }); }
   let guard = 0, ev;
   // Automatische Szene (Ansage, Rundenende …): wer noch auf der Bühne steht, geht vorher ab
   // Ausnahme: Spricht man gerade mit jemandem, den die Szene in `keepTalk` nennt, bleibt er stehen (die Szene spielt dann aus dem Gespräch heraus, siehe TALKING).
   while ((ev = pickEvent()) && guard++ < 6) {
+    cutPoint(); save();   // Speicherpunkt: Neuladen spielt dieses Ereignis von vorn
     mutate(s => { s.eventsDone[ev.id || ev.scene] = true; });
     const sc = STORY.scenes[ev.scene], bleibt = sc && Array.isArray(sc.keepTalk) && convWith && sc.keepTalk.indexOf(convWith) >= 0 && actors.indexOf(convWith) >= 0 ? convWith : null;
     actors = bleibt ? [bleibt] : []; speakerId = null; convKeep = new Set(bleibt ? [bleibt] : []); renderConv(); await playScene(ev.scene, true);
@@ -84611,8 +84620,8 @@ let convWith = null;
 // Ein Gespräch: Überblendung ins Gespräch, Szene(n) spielen, danach zurück zur Karte.
 // keepLoc: Ort, an dem Rowan nach dem Gespräch weiterläuft; steht er dort noch, kehrt er auf den Pixel zurück (kein Teleport zum Ortsanfang).
 let convStartHist = -1;
-async function conversation(fn, preset, keepLoc, instantBg){
-  if (busy) return; busy = true; updateBar(); convStartHist = hist.length;
+async function conversation(fn, preset, keepLoc, instantBg, replay){
+  if (busy) return; markPos(); cutPoint(replay); busy = true; save(); updateBar(); convStartHist = hist.length;
   const pos = CMAP && view === 'map' ? { map: CMAP.A.id, x: CMAP.P.x, y: CMAP.P.y } : null;
   convKeep = new Set(preset || []);
   const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; setBg(instantBg || talkView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; };
@@ -84621,7 +84630,7 @@ async function conversation(fn, preset, keepLoc, instantBg){
   convWith = null; talkConv = false; talkView = null;
   if (CMAP && CMAP.cutActive) CUT.end();   // eine Zwischenszene endet spätestens mit dem Gespräch
   await fade(async () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive'); setView('map'); syncMap(pos, keepLoc); });
-  busy = false; locationMusic(); refresh();
+  busy = false; cutSnap = null; save(); locationMusic(); refresh();
 }
 const followerIds = () => following().map(id => (W.cast[id] && W.cast[id].sprite) || id);
 async function talkTo(o){
@@ -84648,14 +84657,15 @@ async function talkTo(o){
       if (!alone && sprite) { convKeep.add(sprite); addActor(sprite); }
     }
     if (!alone && o.scene && cmpCond(S, o.when)) await playScene(o.scene, true);
-  }, walk ? [] : [sprite], o.free || (o.at && nah(o.at, S.location)) ? S.location : (o.at || S.location));
+  }, walk ? [] : [sprite], o.free || (o.at && nah(o.at, S.location)) ? S.location : (o.at || S.location), undefined,
+     !walk && o.scene ? { scene: o.scene, preset: sprite ? [sprite] : [], keep: o.free || (o.at && nah(o.at, S.location)) ? S.location : (o.at || S.location), talk: sprite || null } : null);
 }
 async function talkFollower(id){
   if (busy) return; const sc = (S.flags.d2_walk && STORY.scenes['d2walk_' + id]) ? 'd2walk_' + id : DATA.followers[id]; if (!sc) return;   // Gang zum Quad an Tag 2 (46-day2-breakfast.js)
   convWith = id; talkConv = true;
-  await conversation(async () => { await playScene(sc, true); }, [id], S.location);
+  await conversation(async () => { await playScene(sc, true); }, [id], S.location, undefined, { scene: sc, preset: [id], keep: S.location, talk: id });
 }
-async function runAction(a){ if (busy || !a.scene) return; await conversation(async () => { await playScene(a.scene, true); }, [], S.location); }
+async function runAction(a){ if (busy || !a.scene) return; await conversation(async () => { await playScene(a.scene, true); }, [], S.location, undefined, { scene: a.scene, preset: [], keep: S.location }); }
 // ───────── Wegezeit: Kartenränder kosten Zeit ─────────
 // Wunsch des Spielgestalters: „die Wege sollen beim Traversieren Zeit kosten, aber nicht viel. Pro Mapübergang 3, 4 Minuten.“
 // Jeder Schritt über einen Kartenrand von einer Außenkarte zur Nachbarkarte kostet 3 oder 4 Spielminuten – fest je Kartenpaar
@@ -85298,7 +85308,10 @@ function askName(){
     if (nameP && askName.fadeIn) askName.fadeIn();   // Kartenaufbau fertig: jetzt den Brief einblenden
   }
   if (nameP) await nameP;
-  await conversation(async () => { const sc = arriveScene(); if (sc) await playScene(sc, true); }, []);
+  // Neu geladen mitten in einem Gespräch: es beginnt von vorn (Speicherpunkt, siehe cutPoint); Ereignisse folgen danach von selbst.
+  const cut = S.cut; delete S.cut;
+  if (cut && cut.scene && STORY.scenes[cut.scene]) { convWith = cut.talk || null; talkConv = !!cut.talk; await conversation(async () => { await playScene(cut.scene, true); }, cut.preset || [], cut.keep || S.location, undefined, cut); }
+  else await conversation(async () => { const sc = arriveScene(); if (sc) await playScene(sc, true); }, []);
 })();
 </script>
 

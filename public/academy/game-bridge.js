@@ -325,7 +325,7 @@
   // ── Speichern am Account ──
   let saveT = null;
   const localAt = () => Number(localStorage.getItem(KEY_AT)) || 0;
-  function flush() { clearTimeout(saveT); saveT = null; if (S && S.v === 3) send({ type: 'save', state: compact(S), at: localAt() || Date.now() }); }
+  function flush() { clearTimeout(saveT); saveT = null; if (S && S.v === 3) send({ type: 'save', state: compact(window.ppSaveState ? window.ppSaveState() : S), at: localAt() || Date.now() }); }
   window.ppAcademyHooks = {
     saved() { clearTimeout(saveT); saveT = setTimeout(flush, 2500); },
     slot(n, entry) { send({ type: 'slot', n, entry: entry ? { at: entry.at, state: compact(entry.state) } : null }); },
