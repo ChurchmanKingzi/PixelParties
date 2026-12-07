@@ -19,7 +19,7 @@
 (function () {
   'use strict';
   const VOID = 15;
-  const HANG = ['i_painting', 'i_board', 'i_poster', 'i_banner', 'i_clock', 'i_dart', 'i_window_curtain', 'i_map', 'i_starchart', 'i_notice', 'i_hoop', 'i_scoreboard', 'i_toolwall', 'i_oars', 'i_net', 'i_mural', 'i_gatebars', 'i_torch_in', 'i_curtain'];
+  const HANG = ['i_painting', 'i_board', 'i_poster', 'i_banner', 'i_clock', 'i_dart', 'i_window_curtain', 'i_map', 'i_starchart', 'i_notice', 'i_hoop', 'i_scoreboard', 'i_toolwall', 'i_oars', 'i_net', 'i_mural', 'i_gatebars', 'i_torch_in', 'i_curtain', 'i_win_'];
   const FLAT = ['i_rug', 'i_mat'];
   const PLANS = ['box', 'L', 'alcove', 'bays', 'split', 'corners', 'cave'];
   const WALLS = ['plaster', 'white', 'wood', 'stone', 'brick', 'rockw'];
@@ -28,6 +28,7 @@
   const DIRS = /_(sw|w|nw|n|ne|e|se)$/;
   const isHang = n => HANG.some(h => n.startsWith(h));
   const K = (x, y) => y * 64 + x;                    // cell key (rooms are far smaller than 64 wide)
+  const WORLD = { replace: {}, winLift: {} };          // from world.json (CalderaRooms.world): older piece -> successor, lift of the new windows
   const hashStr = s => { let n = 2166136261; for (let i = 0; i < s.length; i++) n = Math.imul(n ^ s.charCodeAt(i), 16777619); return n >>> 0; };
 
   function vnoise(seed) {
@@ -95,14 +96,17 @@
       return seen;
     }
     // ── furniture ──
-    v(name, d) { return name && this.SM[name + '_' + d] ? name + '_' + d : name; }
+    // nm: the piece that is really placed — the figure-sized successor of an older piece, where world.json names one (D.replace,
+    // set through CalderaRooms.world(D)); a room programme may go on naming the old piece
+    nm(name) { const r = name && WORLD.replace[name]; return r && this.SM[r] ? r : name; }
+    v(name, d) { name = this.nm(name); return name && this.SM[name + '_' + d] ? name + '_' + d : name; }
     cells(name, tx, ty) {
-      const m = this.SM[name], fw = Math.max(1, m[4]), fd = Math.max(1, m[5]), out = [], xl = tx - ((fw - 1) >> 1);
+      const m = this.SM[this.nm(name)], fw = Math.max(1, m[4]), fd = Math.max(1, m[5]), out = [], xl = tx - ((fw - 1) >> 1);
       for (let y = ty - fd + 1; y <= ty; y++) for (let x = xl; x < xl + fw; x++) out.push(K(x, y));
       return out;
     }
     put(name, tx, ty, solid, loose) {
-      solid = solid !== false;
+      solid = solid !== false; name = this.nm(name);
       if (!name || !this.SM[name]) return false;
       const m = this.SM[name], cs = this.cells(name, tx, ty);
       if (cs.some(c => !this.F.has(c) || this.used.has(c) || (this.keep.has(c) && solid))) return false;
@@ -112,22 +116,23 @@
       for (const c of cs) { this.used.add(c); if (solid) this.B.add(c); }
       return true;
     }
-    putl(name, xl, ty, solid) { return !!this.SM[name] && this.put(name, xl + ((Math.max(1, this.SM[name][4]) - 1) >> 1), ty, solid); }
-    rug(name, tx, ty) { if (this.SM[name] && this.f(tx, ty)) this.objs.push([name, tx * 16 + 8, ty * 16 + 16]); }
+    putl(name, xl, ty, solid) { name = this.nm(name); return !!this.SM[name] && this.put(name, xl + ((Math.max(1, this.SM[name][4]) - 1) >> 1), ty, solid); }
+    rug(name, tx, ty) { name = this.nm(name); if (this.SM[name] && this.f(tx, ty)) this.objs.push([name, tx * 16 + 8, ty * 16 + 16]); }
     hang(name, x, y) {
+      name = this.nm(name);
       if (!this.SM[name] || this.f(x, y) || !this.f(x, y + 1)) return false;
       const wd = (this.SM[name][2] + 15) >> 4, x0 = x - ((wd - 1) >> 1);
       for (let c = x0; c < x0 + wd; c++) if (this.hung.has(K(c, y)) || this.f(c, y) || !this.f(c, y + 1)) return false;
       for (let c = x0; c < x0 + wd; c++) this.hung.add(K(c, y));
-      this.objs.push([name, x * 16 + (wd % 2 ? 8 : 16), y * 16 + 16]);
+      this.objs.push([name, x * 16 + (wd % 2 ? 8 : 16), y * 16 + 16 - (WORLD.winLift[name] || 0)]);   // new windows hang clear of the floor line
       return true;
     }
-    width(name) { const m = this.SM[name]; return isHang(name) ? (m[2] + 15) >> 4 : Math.max(1, m[4]); }
+    width(name) { name = this.nm(name); const m = this.SM[name]; return isHang(name) ? (m[2] + 15) >> 4 : Math.max(1, m[4]); }
     zone(z) { return Array.isArray(z) ? z : this.Z[z] || this.Z.main; }
     back(zone, names, y) {
       const [x0, y0, x1] = this.zone(zone); y = y == null ? y0 : y;
       const xs = []; for (let x = x0; x <= x1; x++) if (this.f(x, y) && !this.f(x, y - 1)) xs.push(x);
-      names = names.filter(n => n && this.SM[n]);
+      names = names.map(n => this.nm(n)).filter(n => n && this.SM[n]);
       if (!xs.length || !names.length) return 0;
       const span = xs[xs.length - 1] - xs[0] + 1, sum = () => names.reduce((a, n) => a + this.width(n), 0);
       while (names.length && sum() > span) names.pop();
@@ -141,7 +146,7 @@
     }
     side(zone, lr, names, ya, yb) {
       const [x0, y0, x1, y1] = this.zone(zone); ya = ya == null ? y0 + 1 : ya; yb = yb == null ? y1 : yb;
-      names = names.filter(n => n && this.SM[n] && !isHang(n)).map(n => this.v(n, lr === 'L' ? 'e' : 'w'));
+      names = names.map(n => this.nm(n)).filter(n => n && this.SM[n] && !isHang(n)).map(n => this.v(n, lr === 'L' ? 'e' : 'w'));
       if (!names.length) return 0;
       const tot = names.reduce((a, n) => a + Math.max(1, this.SM[n][5]), 0), gap = Math.max(0, (yb - ya + 1 - tot) / (names.length + 1)); let pos = ya + gap, done = 0;
       for (const n of names) {
@@ -152,7 +157,7 @@
       return done;
     }
     grid(zone, name, sx, sy, chair, mx, my, nx, ny, max) {
-      const [x0, y0, x1, y1] = this.zone(zone);
+      const [x0, y0, x1, y1] = this.zone(zone); name = this.nm(name);
       if (!this.SM[name]) return 0;
       const fw = Math.max(1, this.SM[name][4]), fd = Math.max(1, this.SM[name][5]), cd = chair ? 1 : 0;
       chair = chair ? this.v(chair, 'n') : null;              // chairs in front of a table are seen from behind
@@ -174,7 +179,7 @@
     shuffle(c) { for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; }
     sorted() { return [...this.F].sort((a, b) => a - b).map(k => [k % 64, k >> 6]); }
     scatter(names, n) {
-      names = names.filter(k => this.SM[k]); if (!names.length) return 0;
+      names = names.map(k => this.nm(k)).filter(k => this.SM[k]); if (!names.length) return 0;
       const c = this.shuffle(this.sorted().filter(([x, y]) => !this.used.has(K(x, y)) && !this.keep.has(K(x, y)) && (!this.f(x - 1, y) || !this.f(x + 1, y) || !this.f(x, y - 1))));
       let k = 0;
       for (const [x, y] of c) {
@@ -187,7 +192,7 @@
       return k;
     }
     walls(names, n) {
-      names = names.filter(k => this.SM[k]);
+      names = names.map(k => this.nm(k)).filter(k => this.SM[k]);
       const c = this.shuffle(this.sorted().filter(([x, y]) => !this.f(x, y - 1) && !this.hung.has(K(x, y - 1))).map(([x, y]) => [x, y - 1]));
       let k = 0;
       for (const [x, y] of c) {
@@ -225,6 +230,8 @@
 
   const clampInt = (v, a, b, d) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
   const baseNames = D => { const s = new Set(); for (const n of D.names) if (n.startsWith('i_')) s.add(n.replace(DIRS, '')); return s; };
+  /** Hands the builder the tables of world.json it places by (called by build(); island.js calls it for its hand-made rooms). */
+  function world(D) { WORLD.replace = (D && D.replace) || {}; WORLD.winLift = (D && D.winLift) || {}; }
   /** Makes any answer a valid recipe (unknown pieces and values are dropped); null when nothing usable is left. */
   function normalize(r, D) {
     if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
@@ -247,6 +254,7 @@
 
   /** The room of a recipe. Never throws for a normalized recipe; a furniture-less room is the last resort. */
   function build(recipe, D, seed) {
+    world(D);
     const SM = {}; D.names.forEach((n, i) => { SM[n] = D.ometa[i]; });
     const make = items => {
       const r = recipe, R = new Room(r.w, r.h, r.wall, r.floor, SM, D.decoIdx, seed >>> 0, r.windows), w = r.w, h = r.h, v = (seed >>> 3) % 2;
@@ -312,5 +320,5 @@
     return { standing: std.join(' '), wall: hang.join(' '), rugs: rugs.join(' ') };
   }
 
-  window.CalderaRooms = { build, normalize, fallback, catalogue, hashStr, PLANS, WALLS, FLOORS, ATS, Room };
+  window.CalderaRooms = { build, world, normalize, fallback, catalogue, hashStr, PLANS, WALLS, FLOORS, ATS, Room };
 })();

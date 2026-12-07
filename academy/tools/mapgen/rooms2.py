@@ -13,6 +13,10 @@ import random, zlib
 from rooms import Room
 import w3_interior as W3
 
+import os as _os, json as _json
+# the door cell of every room as first built (x of the cell inside the door): refurnishing a house re-rolls what stands
+# in it, never the side its door is on
+DOORS = _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'data', 'room_doors.json'), encoding='utf-8'))
 KINDS = ('home', 'bakery', 'grocer', 'post', 'chandler', 'tavern', 'guesthouse', 'school', 'customs', 'harbormaster', 'smithy', 'smokehouse', 'townhall',
          'church', 'chapel', 'mill', 'barn', 'warehouse', 'shipwright', 'boatshed')
 _count = {}
@@ -43,7 +47,7 @@ class Pick:
             pref = [n for n in names if n.rsplit('_', 1)[-1] in s.cols + s.woods]
             if pref and s.rr.random() < 0.8:
                 names = pref
-        return s.rr.choice(names)
+        return s.R.nm(s.rr.choice(names))                    # the figure-sized successor, where the family has one (rooms.REPL)
 
     def some(s, fams, n):
         return [s(f, True) for f in (s.rr.sample(fams, min(n, len(fams))) if len(fams) >= n else fams)]
@@ -74,11 +78,11 @@ def table_set(R, P, z, kind='tcloth|tround|tcoffee', chairs=2, dx=0, dy=0, chair
     if p and chairs:
         fw = R.SM[t][4]
         c = P(chair)
-        for k in range(min(chairs, fw)):
-            R.put(c, p[0] + k, p[1] + 1, solid=False)
-        if chairs > fw:
-            R.put(c, p[0] - 1, p[1], solid=False)
-            R.put(c, p[0] + fw, p[1], solid=False)
+        for k in range(min(chairs, fw)):                     # in front of the table: seen from behind
+            R.put(R.v(c, 'n'), p[0] + k, p[1] + 1, solid=False)
+        if chairs > fw:                                      # at its ends: turned to the table
+            R.put(R.v(c, 'e'), p[0] - 1, p[1], solid=False)
+            R.put(R.v(c, 'w'), p[0] + fw, p[1], solid=False)
     return p
 
 
@@ -140,7 +144,7 @@ def r_study(R, P, z, rich=1):
     R.back(z, [P('books'), P('books|vitrine|apothecary'), P('filing|safe|clock'), P('books')][:max(2, (x1 - x0 + 1) // 2)])
     p = near(R, P('study_typing|i_desk|tlong'), (x0 + x1) // 2 - 1, (y0 + y1) // 2 + 1)
     if p:
-        R.put(P('chair|stool'), p[0], p[1] + 1, solid=False)
+        R.put(R.v(P('chair|stool'), 'n'), p[0], p[1] + 1, solid=False)
     R.put(P('study_globe|bust'), x1, y0 + 2)
     R.put(P('armchair'), x0, y1)
     R.put(P('lampf'), x0 + 1, y1) or R.put(P('lampf'), x1, y1)
@@ -201,7 +205,7 @@ CH = {
                 ['living', 'study', 'bed', 'kitchen'], ['i_xglobe', 'i_xshipmodel', 'i_xchest_wood', 'i_xarmor', 'i_xbust', 'i_xcandelabra', 'i_xtrunk_wood'], ['i_mapx1', 'hang_wheel', 'hang_barometer', 'hang_landscape', 'hang_diploma', 'hang_anchor'],
                 [], 1),
     'student': (['paint_yellow', 'paint_green', 'plaster', 'paint_gray'], ['f_carpet_gray', 'f_carpet_teal', 'f_planks_light', 'f_painted'], ['i_win_blinds0', 'i_win_sash0'], ['orange', 'teal', 'yellow'], ['plank'],
-                ['bedsit', 'kitchen', 'bath', 'study'], ['i_xbookpile_red', 'i_xbookpile_blue', 'i_xbookpile2', 'i_xsuitcase_red', 'i_xguitar_red', 'i_xlaundry_blue', 'i_xbean_orange', 'i_xradio_plank'], ['hang_poster', 'hang_calendar', 'hang_hooks'],
+                ['bedsit', 'kitchen', 'bath', 'study'], ['i_xbookpile_red', 'i_xbookpile_blue', 'i_xbookpile2', 'i_xsuitcase_red', 'i_xguitar_red', 'i_xlaundry_blue', 'i_xbean_red', 'i_xradio_plank'], ['hang_poster', 'hang_calendar', 'hang_hooks'],
                 [], 0),
     'elder': (['flower_pink', 'flower_yellow', 'stripe_green', 'wains_cream'], ['f_carpet_ochre', 'f_carpet_pink', 'f_herring', 'f_wood'], ['i_win_curtain0', 'i_win_curtain3', 'i_win_box1'], ['pink', 'purple', 'leaf'], ['wood'],
               ['living', 'kitchen', 'bed', 'bath'], ['i_xrocker_wood', 'i_xcatbed_red', 'i_xbirdcage_yellow', 'i_xradio_wood', 'i_xvase_blue', 'i_xsewing', 'i_xflowers_pink', 'i_xplant_fern'], ['hang_plate', 'hang_embroidery', 'hang_painting', 'i_hang_clock2', 'hang_mirror'],
@@ -211,7 +215,7 @@ CH = {
                ['i_xloom', 'i_xsewing', 'i_xspinning', 'i_xmannequin_blue', 'i_xgoods4', 'i_xmannequin_white'], 0),
     'painter': (['limewash', 'paint_gray', 'white', 'paint_blue'], ['f_painted', 'f_concrete', 'f_planks_light'], ['i_win_tall0', 'i_win_arch0'], ['yellow', 'blue', 'red'], ['plank', 'thatch'],
                 ['work', 'bedsit', 'kitchen'], ['i_xeasel_red', 'i_xvase_yellow', 'i_xbust', 'i_xstool_plank', 'i_xbucket', 'i_xbookpile_red', 'i_xplant_snake'], ['hang_painting', 'hang_landscape', 'hang_painting', 'hang_poster'],
-                ['i_xbench', 'i_xeasel_blue', 'i_xeasel_yellow', 'i_xeasel_red', 'i_xlow2'], 0),
+                ['i_xbench', 'i_xeasel_blue', 'i_xeasel_yellow', 'i_xeasel_red', 'i_lowshelfx2'], 0),
     'musician': (['stripe_red', 'diamond_purple', 'wains_cream', 'paint_pink'], ['f_herring', 'f_carpet_purple', 'f_chess'], ['i_win_curtain2', 'i_win_arch0', 'i_win_curtain4'], ['purple', 'red'], ['wood'],
                  ['living', 'bed', 'kitchen', 'study'], ['i_xharp_gold', 'i_xcello_wood', 'i_xstand_slate', 'i_xgramophone_wood', 'i_xdrum_red', 'i_xguitar_thatch', 'i_xcello_brick'], ['hang_poster', 'hang_painting', 'hang_sconce', 'hang_mirror'],
                  ['i_pianox_dark', 'i_xstand_slate', 'i_xharp_gold'], 1),
@@ -241,7 +245,7 @@ CH = {
                [], 0),
     'potter': (['limewash', 'paint_yellow', 'rubble'], ['f_terracotta', 'f_clay', 'f_flag'], ['i_win_arch0', 'i_win_shutter1'], ['orange', 'teal'], ['thatch'],
                ['work', 'kitchen', 'bed'], ['i_xvase_blue', 'i_xvase_red', 'i_xvase_teal', 'i_xvase_yellow', 'i_xbucket', 'i_xsack2'], ['hang_wshelf', 'hang_plate', 'hang_wshelf', 'hang_plate'],
-               ['i_xpotter', 'i_xkachel_tile', 'i_xlow0', 'i_xcup_thatch', 'i_xpotter'], 0),
+               ['i_xpotter', 'i_xkachel_tile', 'i_lowshelfx0', 'i_xcup_thatch', 'i_xpotter'], 0),
 }
 POOL = {
     'town': ['elder', 'captain', 'student', 'family', 'weaver', 'scholar', 'musician', 'collector', 'cook', 'painter', 'gardener', 'carpenter', 'fisher', 'potter'],
@@ -340,6 +344,8 @@ def finish(R, P, hang, sig, rr, nh=4, ns=4, wins=None, mat=True):
 
 
 def home(name, rid, SM, D, seed):
+    import rooms as _rooms
+    _rooms.CUR.update(rid=rid, flip='later')
     rr = random.Random(zlib.crc32(rid.encode()))
     if name[:3] in QPOOL:                                      # the quarters of the port have their own people
         POOL[name] = POOL.get(name) or QPOOL[name[:3]]
@@ -355,6 +361,9 @@ def home(name, rid, SM, D, seed):
     main = zones[0]
     ex_want = (zrect(R, main)[0] + zrect(R, main)[2] + 1) // 2
     R.exit(ex_want)
+    want = DOORS.get(rid)                                    # the side the door was on when the house was first built: it stays there
+    flip = None if want is None or R.ex * 2 == R.w else want != R.ex
+    R.reserve(rid, flip)
     P = Pick(R, rr, cols, woods)
     zs = sorted(zones[1:], key=lambda z: -(zrect(R, z)[2] - zrect(R, z)[0] + 1) * (zrect(R, z)[3] - zrect(R, z)[1] + 1))
     hangs = list(hang)
@@ -381,7 +390,9 @@ def home(name, rid, SM, D, seed):
         near(R, P('stove|kachel'), mz[0], mz[1], rad=3)
     finish(R, P, hangs, sig, rr, nh=3 + rich * 2 + len(zones), ns=3 + len(zones) + (0 if rich else 1), wins=wins)
     R.winstep, R.winoff = rr.choice((3, 4, 4, 5)), rr.randrange(3)
-    return R.done(rr.random() < 0.5)
+    f2 = rr.random() < 0.5
+    __import__('rooms3').dense(R, 'home', name, rid)
+    return R.done(f2 if flip is None else flip)
 
 
 # ───────────── trades ─────────────
@@ -399,7 +410,12 @@ def trade(kind, name, rid, SM, D, seed):
     P = None
     hang, sig = [], []
     flip = n % 2 == 1
-    if kind == 'bakery':
+    import rooms as _rooms
+    _rooms.CUR.update(rid=rid, flip=flip)
+    import rooms3
+    if kind in rooms3.TRADE:                                 # furnished by hand (rooms3.py)
+        R, P, hang, sig = rooms3.TRADE[kind](mk, rr, n, v)
+    elif kind == 'bakery':
         R = mk(19, 13, ['paint_yellow', 'tiled'], ['f_terracotta', 'f_bw'], ['i_win_shopfront0', 'i_win_box0'])
         if v == 0:
             R.splitv(12, 8, floor_b='f_flag'); shop, bake = 'a', 'b'
@@ -482,7 +498,7 @@ def trade(kind, name, rid, SM, D, seed):
             r_bed(R, P, z, 1, double=i == 2)
         P.cols = ['leaf', 'red']
         R.putl('i_xcounter7', 15, 11)
-        R.back((1, 10, 9, 14), ['i_xbooks1', 'i_xclock_wood'])
+        R.back((1, 10, 9, 14), ['i_booksx1', 'i_xclock_wood'])
         rugat(R, P('rug_persianbig'), 5, 12, True)
         near(R, P('sofa'), 3, 12); near(R, P('tcoffee'), 3, 13); R.put(P('armchair'), 7, 13)
         R.put('i_xhatstand_red', 21, 14); R.put('i_xsuitcase_leaf', 13, 14); R.put('i_xplant_palm', 1, 14)
@@ -495,7 +511,7 @@ def trade(kind, name, rid, SM, D, seed):
             R.hang('i_hang_board0', x, 2)
         R.putl('i_xteacher', 5, 4); R.put('i_xglobe', 11, 3); R.put('i_xabacus', 1, 3); R.put('i_xflag_red', 12, 4)
         R.grid((1, 6, 13, 12), 'i_xschooldesk', 3, 2, mx=1, my=0)
-        R.back('b', ['i_xbooks0', 'i_xlow1'])
+        R.back('b', ['i_booksx0', 'i_lowshelfx1'])
         R.side('b', 'R', ['i_xshoes', 'i_xtrunk_plank', 'i_xstand_slate'], 6, 12)
         R.put('i_xdrum_red', 15, 8)
         R.wallz('b', 'paint_blue')
@@ -507,7 +523,7 @@ def trade(kind, name, rid, SM, D, seed):
         R.exit(7)
         P = Pick(R, rr, ['blue', 'slate'], ['wood'])
         R.refloor(R.Z['store'], 'f_concrete'); R.wallz('store', 'brick'); R.refloor(R.Z['office'], 'f_carpet_blue')
-        R.back('main', ['i_xfiling_slate', 'i_xgoods9', 'i_xfiling_wood', 'i_xbooks4', 'i_xclock_wood'])
+        R.back('main', ['i_xfiling_slate', 'i_xgoods9', 'i_xfiling_wood', 'i_booksx4', 'i_xclock_wood'])
         R.putl('i_xcounter7', 2, 7); R.putl('i_xcounter7', 8, 7)
         R.putl('i_bench_in', 1, 12); R.putl('i_bench_in', 10, 12); R.put('i_xflag_blue', 1, 4); R.put('i_xflag_red', 13, 4)
         R.back('store', ['i_xcrate3', 'i_xtrunk_wood', 'i_xbarrel0', 'i_xcrate0']); R.side('store', 'R', ['i_xsack1', 'i_xchest_wood'], 4, 6)
@@ -522,7 +538,7 @@ def trade(kind, name, rid, SM, D, seed):
         R.put('i_xwing_slate', 5, 4)
         R.put('i_telescope', 11, 4) or R.put('i_xglobe', 12, 4)
         m = zrect(R, 'main')
-        R.back((1, m[1], 3, m[3]), ['i_xbooks2']); R.back((13, m[1], 15, m[3]), ['i_xfiling_wood', 'i_xsafe'])
+        R.back((1, m[1], 3, m[3]), ['i_booksx2']); R.back((13, m[1], 15, m[3]), ['i_xfiling_wood', 'i_xsafe'])
         R.side('main', 'L', ['i_xshipmodel', 'i_xchest_wood'], 8, 11); R.side('main', 'R', ['i_xglobe', 'i_xclock_wood'], 8, 11)
         rugat(R, 'i_rug2_persian_blue', 8, 9, True)
         R.putl('i_bench_in', 3, 11)
@@ -567,7 +583,7 @@ def trade(kind, name, rid, SM, D, seed):
                 R.put(P('chair'), x, y + 1, solid=False)
         rugat(R, 'i_rug2_runnerv_red', 10, 13)
         R.back('left', ['i_xsafe', 'i_xfiling_wood']); near(R, 'i_xtyping', 1, 11); R.put('i_xwing_red', 4, 13)
-        R.back('right', ['i_xbooks4', 'i_xvit_wood']); R.put('i_xbust', 19, 12); R.put('i_xglobe', 17, 13); R.putl('i_bench_in', 17, 10)
+        R.back('right', ['i_booksx4', 'i_xvit_wood']); R.put('i_xbust', 19, 12); R.put('i_xglobe', 17, 13); R.putl('i_bench_in', 17, 10)
         hang, sig = ['hang_painting', 'i_mapx0', 'hang_diploma', 'hang_painting', 'hang_tapestry', 'hang_clock', 'hang_sconce'], ['i_xplant_palm', 'i_xplant_ficus', 'i_xcandelabra', 'i_xarmor']
     elif kind in ('church', 'chapel'):
         big = kind == 'church'
@@ -662,6 +678,7 @@ def trade(kind, name, rid, SM, D, seed):
         rugat(R, 'i_rug2_patch_teal' if n % 2 else 'i_rug2_stripe_blue', 8, m[3] - 1, True)
         hang, sig = ['i_oars', 'i_net', 'hang_buoy', 'hang_anchor', 'hang_fish', 'i_oars', 'hang_hooks'], ['i_xbucket', 'i_coil', 'i_xlantern', 'i_xbasket2', 'i_xbarrel2', 'i_xcrate3']
     finish(R, P, hang, sig, rr, nh=len(hang), ns=4 + v, wins=R.winstyle, mat=kind not in ('church', 'chapel', 'barn', 'mill'))
+    __import__('rooms3').dense(R, kind, name, rid)
     return R.done(flip)
 
 

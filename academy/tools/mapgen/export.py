@@ -33,9 +33,10 @@ if len(sys.argv) > 3:                                      # optional: the walki
     hero.paste(src, (0, 0)); hero.paste(src, (18, 1))
     hero.save(os.path.join(out, 'hero.png'))
 # sprite numbers stay stable: the first-generation names in their old order (lamp_glow came last), new sprites after them
-import w2_sprites, w3_interior, w4_atlas, w4_edges, w5_salon
-_new = w2_sprites.NAMES | w3_interior.NAMES | w4_atlas.NAMES | w4_edges.NAMES | w5_salon.NAMES
+import w2_sprites, w3_interior, w4_atlas, w4_edges, w5_salon, w6_seating, w6_home
+_new = w2_sprites.NAMES | w3_interior.NAMES | w4_atlas.NAMES | w4_edges.NAMES | w5_salon.NAMES | w6_seating.NAMES | w6_home.NAMES
 names = sorted(n for n in ometa if n != 'lamp_glow' and n not in _new) + ['lamp_glow'] + sorted(n for n in ometa if n in w2_sprites.NAMES) + sorted(n for n in ometa if n in w3_interior.NAMES) + sorted(n for n in ometa if n in w4_atlas.NAMES) + sorted(n for n in ometa if n in w4_edges.NAMES and n not in w4_atlas.NAMES) + sorted(n for n in ometa if n in w5_salon.NAMES)
+names += sorted(n for n in ometa if n in w6_seating.NAMES) + sorted(n for n in ometa if n in w6_home.NAMES)   # the furniture sized to the figure: appended, so no older number moves
 ni = {n: i for i, n in enumerate(names)}
 b64 = lambda rows: base64.b64encode(bytes(v for r in rows for v in r)).decode()
 osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]))      # pools of light last, as in the first export
@@ -183,6 +184,8 @@ for m_ in maps.values():
 data = {'tile': 16, 'cols': meta['cols'], 'terrains': meta['terrains'], 'rows': meta['rows'], 'names': names, 'ometa': [ometa[n] for n in names], 'maps': maps,
         'start': ['gate', j[0], j[1] + 5], 'decoIdx': {k: v for k, v in meta['deco'].items() if k.startswith(('f_', 'w_', 'spring')) or k == 'lava0'}, 'anim': {str(meta['deco']['fall0']): 3, str(meta['deco']['lava0']): 3},
         'gridSize': [world_plan.COLS, world_plan.ROWS], 'smoke': SMOKE,
+        # rooms built at run time (room-builder.js, island.js) and the engine's texts: older piece -> its figure-sized successor; lift of the new windows
+        'replace': {o: n for o, n in sorted(rooms.REPL.items()) if n in ni}, 'winLift': {n: v for n, v in sorted(rooms.WINLIFT.items()) if n in ni},
         # Farbreihen (Tagblatt) für die Laufzeit-Animation der Dinge (map-anim.js): Flammenpixel flackern, Wasserpixel glitzern
         'fxCols': {k: [list(c) for c in _RAMP[k]] for k in ('lava', 'yellow', 'sea', 'deep', 'glass')}}
 json.dump(data, open(os.path.join(out, 'world.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

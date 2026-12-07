@@ -75,7 +75,9 @@
     i_tub: [['bath', -1, 18, 22, 4]], i_tub_n: [['bath', -1, 18, 20, 4]], i_tub_e: [['bath', 0, 27, 5, 20]], i_tub_w: [['bath', -1, 28, 5, 22]],
     i_tub_ne: [['bath', 0, 27, 14, 12]], i_tub_nw: [['bath', 0, 27, 14, 12]], i_tub_se: [['bath', 0, 27, 14, 12]], i_tub_sw: [['bath', -1, 27, 14, 12]],
     // Öfen und Räucherschrank der Inselerweiterung (Rohrmündung oben, gemessen an objects.png)
-    i_stovex_red: [['pipe', -1, 30]], i_stovex_slate: [['pipe', -1, 30]], i_stovex_white: [['pipe', -1, 30]], i_xpotbelly: [['pipe', 0, 30]], i_xsmoker: [['pipe', 0, 11, 14]]
+    i_stovex_red: [['pipe', -1, 30]], i_stovex_slate: [['pipe', -1, 30]], i_stovex_white: [['pipe', -1, 30]], i_xpotbelly: [['pipe', 0, 30]], i_xsmoker: [['pipe', 0, 11, 14]],
+    // Möbel in Figurengröße (w6_home): Ofenrohr und Wannendampf, gemessen an objects.png
+    i_ystove2: [['pipe', 6, 55]], i_ypotbelly: [['pipe', -1, 57]], i_ytub: [['bath', 0, 22, 32, 4]], i_ytub2: [['bath', 0, 22, 32, 4]], i_ytub2_n: [['bath', 0, 22, 32, 4]]
   };
   // Schornsteine: Mitte der Kaminöffnung (automatisch gesucht: dunkles Feld in der grauen Kaminkappe), alle acht Richtungen
   'b_bar:27,108;b_bar_e:-8,163;b_bar_n:-29,96;b_bar_ne:-26,147;b_bar_nw:-15,108;b_bar_se:14,159;b_bar_sw:24,119;b_bar_w:7,107;b_cafeteria:51,108;b_cafeteria_e:-8,211;b_cafeteria_n:-53,96;b_cafeteria_ne:-43,181;b_cafeteria_nw:-32,108;b_cafeteria_se:31,193;b_cafeteria_sw:41,119;b_cafeteria_w:7,107;b_cottage:11,106;b_cottage_e:-8,129;b_cottage_n:-13,94;b_cottage_ne:-15,122;b_cottage_nw:-4,106;b_cottage_se:3,134;b_cottage_sw:13,116;b_cottage_w:7,105;b_inn:43,138;b_inn_e:-8,225;b_inn_n:-45,126;b_inn_ne:-37,200;b_inn_nw:-26,138;b_inn_se:25,211;b_inn_sw:36,148;b_inn_w:7,137;b_kitchen:28,110;b_kitchen_e:-8,165;b_kitchen_n:-28,98;b_kitchen_ne:-25,149;b_kitchen_nw:-15,110;b_kitchen_se:14,161;b_kitchen_sw:25,121;b_kitchen_w:7,109;b_spa:27,108;b_spa_e:-8,163;b_spa_n:-29,96;b_spa_ne:-26,147;b_spa_nw:-15,108;b_spa_se:14,159;b_spa_sw:24,119;b_spa_w:7,107;b_umbra:52,168;b_umbra_e:-8,271;b_umbra_n:-52,156;b_umbra_ne:-42,241;b_umbra_nw:-32,168;b_umbra_se:31,253;b_umbra_sw:42,179;b_umbra_w:7,167;b_workshop:28,112;b_workshop_e:-8,165;b_workshop_n:-28,98;b_workshop_ne:-25,149;b_workshop_nw:-15,110;b_workshop_se:14,161;b_workshop_sw:25,121;b_workshop_w:7,109;house0:11,106;house0_e:-8,129;house0_n:-13,94;house0_ne:-15,122;house0_nw:-4,106;house0_se:3,134;house0_sw:13,116;house0_w:7,105;house2:11,106;house2_e:-8,129;house2_n:-13,94;house2_ne:-15,122;house2_nw:-4,106;house2_se:3,134;house2_sw:13,116;house2_w:7,105;house4:11,106;house4_e:-8,129;house4_n:-13,94;house4_ne:-15,122;house4_nw:-4,106;house4_se:3,134;house4_sw:13,116;house4_w:7,105;works:81,182;works_e:-17,328;works_n:-83,150;works_ne:-70,282;works_nw:-47,167;works_se:46,306;works_sw:69,189;works_w:15,164'.split(';').forEach((e) => { const [n, v] = e.split(':'), [dx, up] = v.split(',').map(Number); EMIT[n] = [[n.indexOf('works') === 0 ? 'stack' : 'chimney', dx, up]]; });
@@ -410,9 +412,9 @@
   //     glitzern auf; der Rand (jeder Pixel mit einem Nachbarn außerhalb des Wassers) bleibt, wie er gemalt ist.
   // 12 Bilder/s fürs Feuer, 8 fürs Wasser; reine Funktion der Zeit; ganze Pixel, nur Farben aus dem Sprite und seiner Reihe.
   const PX_OPEN = /^(bonfire|torch|i_torch|i_brazier|i_fire|i_candles|i_xcandelabra|i_xforge)/;
-  const PX_BOX = /^(i_stove|i_xkachel|i_xpotbelly|i_xsmoker)/;
+  const PX_BOX = /^(i_stove|i_ystove|i_xkachel|i_ykachel|i_xpotbelly|i_ypotbelly|i_xsmoker)/;
   const PX_GLOW = /^(i_xlantern|st_gaslamp)/;
-  const PX_WATER = /^(trough|pump|well$|i_tub|i_xtub|i_sink|i_xwashstand|i_xaquarium|i_xfont|i_xwaterbarrel|spring)/;
+  const PX_WATER = /^(trough|pump|well$|i_tub|i_xtub|i_ytub|i_sink|i_ysink|i_ywashstand|i_xwashstand|i_xaquarium|i_xfont|i_xwaterbarrel|spring)/;
   const pxKind = (n) => PX_OPEN.test(n) ? 'open' : PX_BOX.test(n) ? 'box' : PX_GLOW.test(n) ? 'glow' : PX_WATER.test(n) ? 'water' : null;
   // Glut einer offenen Feuerstelle ohne eigene Quelle: Funken über der Flamme (Mitte und Breite der Maske)
   const PX_EMBER = /^(i_firex|i_xforge)/;

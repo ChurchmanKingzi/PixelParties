@@ -59,7 +59,7 @@
 
   // Ein Raum aus der Hand: Möbel werden Zelle für Zelle gesetzt (Room.putl = linke Zelle, vordere Reihe).
   function room(D, w, h, mat, floor, seed, fill, windows) {
-    const CR = window.CalderaRooms, SM = {}; D.names.forEach((n, i) => { SM[n] = D.ometa[i]; });
+    const CR = window.CalderaRooms, SM = {}; D.names.forEach((n, i) => { SM[n] = D.ometa[i]; }); if (CR.world) CR.world(D);
     const R = new CR.Room(w, h, mat, floor, SM, D.decoIdx, seed, !!windows); R.box(); R.exit(w >> 1);
     fill(R);
     const M = R.done(), idx = {}; D.names.forEach((n, i) => { idx[n] = i; });
@@ -105,12 +105,17 @@
   // Fenster mit Läden, darunter Schreibtisch und Hocker.
   function bungalow7(D) {
     return room(D, 17, 11, 'wood', 'f_wood', 7, R => {
-      R.hang('i_poster2', 2, 2);
-      R.putl('i_bed_blue', 1, 5); R.putl('i_bed_red', 3, 5);
+      // Möbel in Figurengröße (Betten 24 px breit, Kopfende an der Wand); die Zellen der Betten sind dieselben wie zuvor.
+      R.hang('i_poster2', 2, 2); R.hang('i_poster1', 4, 2); R.hang('i_painting1', 15, 2);
+      R.putl('i_bed_blue', 1, 5); R.putl('i_nightstand', 2, 4); R.putl('i_bed_red', 3, 5);
       R.putl('i_chest', 1, 6); R.putl('i_chest', 3, 6);
-      R.putl('i_wardrobe', 6, 3); R.putl('i_mirror', 8, 3);
-      R.hang('i_window_curtain', 11, 2); R.putl('i_desk', 10, 3); R.putl('i_stool', 11, 4);
-      R.putl('i_bed_teal', 14, 5); R.putl('i_chest', 14, 6);
+      R.putl('i_xbookpile_red', 5, 3); R.putl('i_wardrobe', 6, 3); R.putl('i_mirror', 8, 3); R.putl('i_xguitar_red', 9, 3);
+      R.hang('i_window_curtain', 11, 2); R.putl('i_desk', 10, 3); R.putl('i_ychair_n', 11, 4, false);
+      R.putl('i_xplant_ficus', 12, 3); R.putl('i_nightstand', 13, 4);
+      R.putl('i_bed_teal', 14, 5); R.putl('i_chest', 14, 6); R.putl('i_xlampt_cream', 15, 4);
+      // die Mitte: ein Läufer, Sitzsack und Wäschekorb, Schuhe neben der Tür
+      R.putl('i_rug_blue', 5, 8, false);
+      R.putl('i_xlaundry_blue', 1, 9); R.putl('i_xsuitcase_red', 15, 9); R.putl('i_ybean_teal', 12, 7); R.putl('i_xbookpile_blue', 13, 7); R.putl('i_ybean_blue', 14, 8); R.putl('i_shoes', 10, 9, false);
     });
   }
   // Das Steuerhaus der Fähre (hinter der Tür auf dem Deckshaus): Fenster nach vorn, das Rad in der Mitte auf dem roten Läufer,
@@ -118,10 +123,12 @@
   function wheelhouse(D) {
     return room(D, 13, 10, 'white', 'f_wood', 5, R => {
       R.putl('i_console', 2, 3); R.putl('i_console', 9, 3); R.putl('i_radio', 11, 3);
-      R.hang('i_clock', 4, 2); R.hang('i_map', 8, 2);
+      R.hang('i_clock', 4, 2); R.hang('i_map', 8, 2); R.hang('i_win_ybay0', 6, 2);   // das breite Fenster nach vorn (46 px, über dem Rad)
       R.putl('i_rug_red', 5, 5, false); R.putl('i_helm', 6, 5);
       R.putl('i_charttable', 1, 6); R.putl('i_cratetarp', 8, 8);
-    }, true);
+      R.hang('i_hang_barometer0', 1, 2); R.hang('i_hang_buoy0', 11, 2);
+      R.putl('i_ybench_e', 11, 6); R.putl('i_xcrate3', 1, 8); R.putl('i_coil', 11, 8);
+    }, false);
   }
   const loadImg = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
   const bytes = (v) => typeof v === 'string' ? Uint8Array.from(atob(v), c => c.charCodeAt(0)) : v;
@@ -198,7 +205,7 @@
   // ihre Fußzeile wird gesperrt.
   function blockObjs(D) {
     if (window.__ppNoBlockObjs) return;
-    const SOLID = /^(volley|sign|i_bench_in|boat_)/, T = 16;
+    const SOLID = /^(volley|sign|i_bench_in|i_ybench|boat_|i_yboat_)/, T = 16;
     for (const [id, m] of Object.entries(D.maps)) {
       if (!m.objs) continue; const B = bytes(m.block).slice(); let changed = 0;
       for (const o of m.objs) {
@@ -234,6 +241,11 @@
       R.putl('i_armchair_blue', 16, 10);
       for (const [x, y] of [[1, 5], [31, 5], [1, 11], [31, 11]]) R.putl('i_spot', x, y);
       for (const y of [16]) { R.putl('i_pew_e', 1, y); R.putl('i_pew_e', 3, y); R.putl('i_pew_e', 29, y); R.putl('i_pew_e', 31, y); }
+      // Zuschauerbänke vor der hinteren Reihe (Blick zu den Tischen), Punktetafeln, Schließfächer und Grün an der Rückwand
+      for (const x of [6, 9, 21, 24]) R.putl('i_ybench_n', x, 17);
+      R.hang('i_scoreboard', 5, 2); R.hang('i_scoreboard', 26, 2);
+      R.putl('i_lockers', 11, 3); R.putl('i_lockers', 19, 3); R.putl('i_xplant_palm', 1, 3); R.putl('i_xplant_palm', 31, 3); R.putl('i_vending', 28, 3);
+      R.putl('i_xplant_ficus', 13, 19); R.putl('i_xplant_ficus', 19, 19); R.putl('i_cardrack', 5, 3); R.putl('i_xtowels_blue', 25, 3);
     });
   }
   async function ship(D, base) {

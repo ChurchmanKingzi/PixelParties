@@ -13,6 +13,19 @@ HANG = ('i_painting', 'i_board', 'i_poster', 'i_banner', 'i_clock', 'i_dart', 'i
         'i_scoreboard', 'i_toolwall', 'i_oars', 'i_net', 'i_mural', 'i_gatebars', 'i_torch_in', 'i_curtain', 'i_hang_', 'i_mapx', 'i_win_')
 HANG2 = ('i_hang_', 'i_mapx')                               # second generation: drawn without the empty rows underneath, so they are hung higher
 FLOORRUG = ('i_rug', 'i_mat', 'towel')
+import w6_seating as _w6s, w6_home as _w6h
+# The furniture sized to the figure (w6_seating, w6_home) stands in for every older piece it replaces: a room programme
+# may go on naming the old piece, Room.nm() hands out its successor (with the successor's footprint).
+REPL = dict(_w6s.REPLACE)
+REPL.update(_w6h.REPLACE)
+WINLIFT = _w6h.WALL                                         # new windows: px between the floor line and their lower edge
+import os as _os, json as _json
+# Cells of a room the game stands somebody or something on (taken from the game's sources as bare coordinates, see
+# data/room_cells.json): no piece may stand there, whatever the room is furnished with. CUR: the room being built and
+# whether it is mirrored at the end (None: either way).
+RESERVED = _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'data', 'room_cells.json'), encoding='utf-8'))
+CUR = {'rid': None, 'flip': False}
+LOWRISE = 20                                                # a window may show above a piece that rises no higher than this over the floor line
 
 
 class Room:
@@ -26,6 +39,18 @@ class Room:
         s.ex = None
         s.wallof = {}                                        # floor cell -> wall material of the wall above it (rooms of one house may differ)
         s.winstyle, s.winstep, s.winoff = None, 4, 2         # window sprites (w3_interior) instead of the one window tile
+        s.top = {}                                           # blocked cell -> top pixel row of the piece standing on it
+        s.resv = set()                                       # cells kept clear of every piece (RESERVED)
+
+    def reserve(s, rid, flip):
+        for x, y in RESERVED.get(rid, ()):
+            for f in ((False, True) if flip is None else (flip,)):
+                s.resv.add((s.w - 1 - x if f else x, y))
+
+    def nm(s, name):
+        """The piece that is really placed: the figure-sized successor of an older piece, where there is one."""
+        r = REPL.get(name)
+        return r if r and r in s.SM else name
 
     def wallz(s, zone, mat):
         x0, y0, x1, y1 = s.Z[zone] if isinstance(zone, str) else zone
@@ -160,6 +185,7 @@ class Room:
 
     def over(s, name, tx, ty):
         """Stands a small piece on top of something already placed (a lamp on a stage)."""
+        name = s.nm(name)
         if name in s.SM:
             s.objs.append((name, tx * 16 + 8, ty * 16 + 16))
 
@@ -177,6 +203,8 @@ class Room:
         # keep only what the way out reaches
         seen = s._reach(set())
         s.F = seen
+        if CUR['flip'] != 'later':
+            s.reserve(CUR['rid'], CUR['flip'])
 
     def _reach(s, extra):
         st = (s.ex, s.h - 2)
@@ -191,30 +219,32 @@ class Room:
 
     # ── furniture ──
     def has(s, name):
-        return name in s.SM
+        return s.nm(name) in s.SM
 
     def v(s, name, d):
         """The piece turned to face d ('e', 'w', 'n', 'se' ...), if it exists in that direction."""
+        name = s.nm(name)
         return name + '_' + d if name and name + '_' + d in s.SM else name
 
     def pick(s, *names):
         for n in names:
-            if n in s.SM:
-                return n
+            if s.nm(n) in s.SM:
+                return s.nm(n)
         return None
 
     def cells(s, name, tx, ty):
-        m = s.SM[name]
+        m = s.SM[s.nm(name)]
         fw, fd = max(1, m[4]), max(1, m[5])
         return [(x, y) for y in range(ty - fd + 1, ty + 1) for x in range(tx - (fw - 1) // 2, tx - (fw - 1) // 2 + fw)]
 
     def put(s, name, tx, ty, solid=True, loose=False):
         """Stands a piece with its footprint's front row on (tx, ty). False if it does not fit there."""
+        name = s.nm(name)
         if name is None or name not in s.SM:
             return False
         m = s.SM[name]
         cs = s.cells(name, tx, ty)
-        if any(c not in s.F or c in s.used or (c in s.keep and solid) for c in cs):
+        if any(c not in s.F or c in s.used or c in s.resv or (c in s.keep and solid) for c in cs):
             return False
         if solid and not loose:
             free = len(s.F) - len(s.B) - len(cs)
@@ -225,19 +255,24 @@ class Room:
         s.used.update(cs)
         if solid:
             s.B.update(cs)
+            for c in cs:
+                s.top[c] = ty * 16 + 16 - m[3]
         return True
 
     def putl(s, name, xl, ty, **k):
+        name = s.nm(name)
         if name not in s.SM:
             return False
         return s.put(name, xl + (max(1, s.SM[name][4]) - 1) // 2, ty, **k)
 
     def rug(s, name, tx, ty):
+        name = s.nm(name)
         if name in s.SM and (tx, ty) in s.F:
             s.objs.append((name, tx * 16 + 8, ty * 16 + 16))
 
     def hang(s, name, x, y):
         """Hangs a flat piece on the wall face whose lower cell is (x, y)."""
+        name = s.nm(name)
         if name not in s.SM or (x, y) in s.F or (x, y + 1) not in s.F:
             return False
         wd = (s.SM[name][2] + 15) // 16
@@ -245,11 +280,11 @@ class Room:
         if any((c, y) in s.hung or (c, y) in s.F or (c, y + 1) not in s.F for c in cols):
             return False
         s.hung.update((c, y) for c in cols)
-        s.objs.append((name, x * 16 + (8 if wd % 2 else 16), y * 16 + (9 if name.startswith(HANG2) else 16)))
+        s.objs.append((name, x * 16 + (8 if wd % 2 else 16), y * 16 + (16 - WINLIFT[name] if name in WINLIFT else 9 if name.startswith(HANG2) else 16)))
         return True
 
     def width(s, name):
-        m = s.SM[name]
+        m = s.SM[s.nm(name)]
         return (m[2] + 15) // 16 if name.startswith(HANG) else max(1, m[4])
 
     def back(s, zone, names, y=None):
@@ -257,15 +292,21 @@ class Room:
         x0, y0, x1, y1 = s.Z[zone] if isinstance(zone, str) else zone
         y = y0 if y is None else y
         xs = [x for x in range(x0, x1 + 1) if (x, y) in s.F and (x, y - 1) not in s.F]
-        names = [n for n in names if n and n in s.SM]
+        names = [s.nm(n) for n in names if n and s.nm(n) in s.SM]
         if not xs or not names:
             return
         span = xs[-1] - xs[0] + 1
         while names and sum(s.width(n) for n in names) > span:
             names.pop()
-        gap = (span - sum(s.width(n) for n in names)) / (len(names) + 1.0)
+        # pieces of the figure's size are wider than their cells (22-24 px on one cell): two of them side by side get a cell between them
+        over = lambda n: 0 if n.startswith(HANG) else max(0, (s.SM[n][2] - 16 * max(1, s.SM[n][4])) // 2)
+        pads = lambda: [1 if over(a) + over(b) > 5 else 0 for a, b in zip(names, names[1:])]
+        while len(names) > 1 and sum(s.width(n) for n in names) + sum(pads()) > span:
+            names.pop()
+        pad = pads() + [0]
+        gap = (span - sum(s.width(n) for n in names) - sum(pad)) / (len(names) + 1.0)
         pos = xs[0] + gap
-        for n in names:
+        for i, n in enumerate(names):
             xl = int(round(pos))
             wd = s.width(n)
             for d in (0, 1, -1):
@@ -274,13 +315,13 @@ class Room:
                         break
                 elif s.putl(n, xl + d, y + max(1, s.SM[n][5]) - 1):
                     break
-            pos += wd + gap
+            pos += wd + pad[i] + gap
 
     def side(s, zone, lr, names, ya=None, yb=None):
         """Stands pieces along the left or right wall of a zone, top to bottom."""
         x0, y0, x1, y1 = s.Z[zone] if isinstance(zone, str) else zone
         ya, yb = (y0 + 1 if ya is None else ya), (y1 if yb is None else yb)
-        names = [s.v(n, 'e' if lr == 'L' else 'w') for n in names if n and n in s.SM and not n.startswith(HANG)]
+        names = [s.v(n, 'e' if lr == 'L' else 'w') for n in names if n and s.nm(n) in s.SM and not n.startswith(HANG)]
         if not names:
             return
         tot = sum(max(1, s.SM[n][5]) for n in names)
@@ -297,6 +338,7 @@ class Room:
 
     def grid(s, zone, name, sx, sy, chair=None, mx=1, my=1, nx=99, ny=99):
         x0, y0, x1, y1 = s.Z[zone] if isinstance(zone, str) else zone
+        name = s.nm(name)
         if name not in s.SM:
             return 0
         fw, fd = max(1, s.SM[name][4]), max(1, s.SM[name][5])
@@ -326,7 +368,7 @@ class Room:
 
     def scatter(s, names, n):
         """Fills free spots along the walls with small pieces."""
-        names = [k for k in names if k in s.SM]
+        names = [s.nm(k) for k in names if s.nm(k) in s.SM]
         if not names:
             return
         c = [p for p in sorted(s.F) if p not in s.used and p not in s.keep and
@@ -344,7 +386,7 @@ class Room:
 
     def walls(s, names, n):
         """Hangs pieces on free wall faces."""
-        names = [k for k in names if k in s.SM]
+        names = [s.nm(k) for k in names if s.nm(k) in s.SM]
         c = [(x, y - 1) for (x, y) in sorted(s.F) if (x, y - 1) not in s.F and (x, y - 1) not in s.hung]
         s.rnd.shuffle(c)
         k = 0
@@ -354,7 +396,7 @@ class Room:
             if any((x + d, y) in s.hung for d in (-2, -1, 1, 2)):
                 continue
             # not behind tall furniture
-            if (x, y + 1) in s.B:
+            if (x, y + 1) in s.B and (y + 1) * 16 - s.top.get((x, y + 1), -99) > LOWRISE - 8:
                 continue
             if s.hang(names[k % len(names)], x, y):
                 k += 1
@@ -368,6 +410,36 @@ class Room:
                     s.used.add((x, y))
 
     # ── result ──
+    def _clear_for_window(s, face):
+        """The new windows are two cells wide: where pictures took every stretch of wall, the pictures on the best
+        stretch come down so that the room keeps a window (a room with windows before should not lose them all)."""
+        if not (s.windows and s.winstyle) or any(n.startswith('i_win') for n, _, _ in s.objs):
+            return
+        wd = max((s.SM[s.nm(n)][2] + 15) // 16 for n in s.winstyle if s.nm(n) in s.SM) if any(s.nm(n) in s.SM for n in s.winstyle) else 0
+        if not wd:
+            return
+        low = lambda c, y: (c, y + 2) not in s.B or (y + 2) * 16 - s.top.get((c, y + 2), -99) <= LOWRISE
+        cand = []
+        for (x, y), k in face.items():
+            if k != 'top' or face.get((x - 1, y)) != 'top':
+                continue
+            cs = range(x, x + wd + 1)
+            if all(face.get((c, y)) == 'top' and not any((c, yy) in s.F for yy in range(0, y)) for c in cs) and all(low(c, y) for c in range(x, x + wd)):
+                cand.append((sum((c, y + 1) in s.hung for c in range(x - 1, x + wd + 1)), abs(x + wd / 2 - s.w / 2), x, y))
+        if not cand or min(cand)[0] == 0:
+            return
+        _, _, x, y = min(cand)
+        gone = {(c, y + 1) for c in range(x - 1, x + wd + 1)}
+        keep = []
+        for o in s.objs:
+            m = s.SM[o[0]]
+            cx0, cx1 = (o[1] - m[2] // 2) // 16, (o[1] + (m[2] - 1) // 2) // 16
+            if max(1, m[4]) * max(1, m[5]) == 1 and m[4] == 0 and y * 16 < o[2] <= (y + 2) * 16 + 2 and any((c, y + 1) in gone for c in range(cx0, cx1 + 1)):
+                continue
+            keep.append(o)
+        s.objs[:] = keep
+        s.hung -= gone
+
     def done(s, flip=False):
         w, h, D = s.w, s.h, s.D
         F = s.F
@@ -382,6 +454,7 @@ class Room:
                     face[(x, y)] = 'base'
                 elif (x, y + 2) in F:
                     face[(x, y)] = 'top'
+        s._clear_for_window(face)
         wins, wcell = [], []
         for y in range(h):
             for x in range(w):
@@ -395,19 +468,21 @@ class Room:
                     block[y][x] = p in s.B
                 elif p in face:
                     k = face[p]
+                    wn = wd = None
                     if s.winstyle:                           # window sprites go where no tall piece stands in front, a few cells apart
-                        wok = (x, y + 2) not in s.B and not any(wy == y and x - wx < s.winstep for wx, wy in wcell)
+                        wn = s.nm(s.winstyle[len(wins) % len(s.winstyle)])
+                        wd = (s.SM[wn][2] + 15) // 16        # cells of wall a window takes (2, or 3 for bay and shop windows)
+                        low = lambda c: (c, y + 2) not in s.B or (y + 2) * 16 - s.top.get((c, y + 2), -99) <= LOWRISE
+                        wok = all(low(c) for c in range(x, x + wd)) and not any(wy == y and x - wx < max(s.winstep, pw + 1) for wx, wy, pw in wcell)
                     else:
                         wok = (x + s.winoff) % s.winstep == 0
                     win = (s.windows and k == 'top' and (s.winstyle or s.mat in ('plaster', 'white')) and wok and face.get((x - 1, y)) == 'top' and face.get((x + 1, y)) == 'top'
                            and not any((x + d, y + 1) in s.hung for d in (-1, 0, 1)) and not any((x, yy) in F for yy in range(0, y)))
                     mat = s.wallof.get((x, y + 1 if k == 'base' else y + 2), s.mat)
                     if win and s.winstyle:
-                        wn = s.winstyle[len(wins) % len(s.winstyle)]
-                        wide = s.SM[wn][2] > 16
-                        if not wide or (face.get((x + 2, y)) == 'top' and not (x + 2, y + 1) in s.hung):
-                            wins.append((wn, x * 16 + (16 if wide else 8), y * 16 + 24))
-                            wcell.append((x + (1 if wide else 0), y))
+                        if all(face.get((c, y)) == 'top' and (c, y + 1) not in s.hung and not any((c, yy) in F for yy in range(0, y)) for c in range(x + 1, x + wd + 1)):
+                            wins.append((wn, x * 16 + wd * 8, y * 16 + 32 - WINLIFT.get(wn, 8)))
+                            wcell.append((x, y, wd))
                         win = False
                     deco[y][x] = D['w_window'] if win else D['w_%s_%s' % (mat, k)]
                 elif any((x + dx, y + dy) in F or (x + dx, y + dy) in face for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
@@ -443,6 +518,7 @@ STYLE = {
 def build_room(kind, name, SM, D, seed=0, rid=None):
     import rooms2
     rid = rid or '%s#%d' % (name, seed)
+    CUR.update(rid=rid, flip=None if kind == 'bungalow' else False)
     if kind == 'salon':                                      # Sal's Barbershop: authored by hand (w5_salon.py)
         import w5_salon
         return w5_salon.room(name, rid, SM, D, seed)
@@ -575,26 +651,8 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
         R.seat('i_chair', [(15, 10)])
         R.walls(POST, 2)
     elif kind == 'dining':
-        R = mk(24, 18)
-        R.splith(6, 17, 2, floor_back='f_stone')
-        R.exit()
-        R.back('back', ['i_fridge', 'i_kitchen', 'i_stove', 'i_sink', 'i_shelf_pots', 'i_cupboard', 'i_sacks'])
-        R.putl('i_counter_long', 2, 10)                     # the serving line
-        R.putl('i_counter', 7, 10)
-        R.hang('i_board', 10, 8)                            # menu board
-        for x, c in ((2, 'red'), (6, 'blue'), (14, 'teal'), (16, 'purple')):
-            R.hang('i_banner_' + c, x, 8)
-        R.putl('i_stairs', 20, 10)                          # up to the mezzanine
-        te = R.v('i_table', 'e')
-        for x in (3, 7, 16, 20):                            # long tables
-            for y in (13, 15):
-                if R.put(te, x, y):
-                    R.seat('i_chair', [(x - 1, y - 1), (x - 1, y)], 'e')
-                    R.seat('i_chair', [(x + 1, y - 1), (x + 1, y)], 'w')
-        R.put('i_vending', 22, 9)
-        R.put('i_cooler', 22, 12)
-        R.put('i_plant', 1, 16)
-        R.put('i_plant', 22, 16)
+        import rooms3
+        R = rooms3.mess(mk)
     elif kind == 'lounge':
         R = mk(23, 15)
         R.niches(3, [(5, 8), (12, 13)])
@@ -743,6 +801,8 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
         R.put('i_towelrack', 19, 13)
     elif kind == 'baths':
         if name == 'b_spa':
+            R = __import__('rooms3').spa(mk)
+        elif name == 'b_spa_old':
             # bath hall with the steaming pool, the cold plunge and a row of tubs; the relaxation room behind an inner wall
             R = mk(22, 14, mat_='wood')
             R.carve(1, 3, 20, 12)
@@ -939,20 +999,8 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
         R.put('i_keg', 1, 6)
         R.walls(P4 + P4, 5)                                 # the group photographs
     elif kind == 'cafe':
-        R = mk(19, 13)
-        R.L(6, 3, 'tl')
-        R.exit(11)
-        R.back('wing', ['i_kitchen', 'i_shelf_pots', 'i_fridge'])
-        R.putl('i_counter_long', 8, 5)
-        R.putl('i_display', 14, 5)                          # the pastry case
-        for i in range(4):
-            R.put('i_stool', 9 + i, 6, solid=False)
-        R.hang('i_board', 3, 5)                             # chalkboard menu
-        R.put('i_plant', 6, 6)
-        tb = R.pick('i_roundtable', 'i_table')
-        R.grid((1, 7, 17, 11), tb, 4, 2, chair='i_chair', mx=1, my=0)
-        R.side('main', 'R', ['i_cooler', 'i_plant'], 8, 11)
-        R.walls(['i_poster3', 'i_clock', 'i_painting2'], 3)
+        import rooms3
+        R = rooms3.cafe(mk)
     elif kind == 'bar':
         R = mk(20, 14, windows=False)
         R.splitv(14, 9, 2, floor_b='f_stone')
@@ -996,6 +1044,8 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
         R.L(5, 3, 'tl' if v % 2 else 'tr')
         R.exit(8)
         if name == 'b_boathouse':
+            R = __import__('rooms3').boathouse(mk, v)
+        elif name == 'b_boathouse_old':
             R.back('wing', ['i_oars', 'board_rack', 'i_net', 'i_stairs'])    # boards, the ladder to the loft
             R.put('boat_blue', 8, 7)
             R.put('boat_teal', 12, 9)
@@ -1004,7 +1054,7 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
             R.walls(['i_net', 'i_oars'], 1)
         else:
             R.back('wing', ['i_toolwall', 'i_shelf_metal', 'i_cupboard'])
-            R.grid((3, 6, 14, 9), 'crate', 3, 2, mx=1, my=0)
+            R.putl('i_workbench', 3, 6) if v % 2 == 0 else R.putl('i_xsawhorse', 4, 7)   # the middle is filled by rooms3.dense (stacks of crates, barrels, sacks)
             R.side('main', 'L', ['i_sacks', 'barrel', 'i_sacks'], 7, 10)
             R.side('main', 'R', ['stack', 'i_coil', 'i_anvil'], 7, 10)
         R.scatter(['crate', 'barrel', 'i_sacks'], 3)
@@ -1107,10 +1157,10 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
         R.putl('i_duel', 20, 8)
         R.seat('i_chair', [(20, 9), (21, 9)], 'n')
         R.put('i_armchair_blue', 25, 7)
-        R.putl('i_tub', 19, 13)
-        R.put('i_sink', 21, 13)
+        R.putl('i_tub', 19, 13)                              # the long tub (three cells)
+        R.put('i_sink', 22, 13)
         R.put('i_towelrack', 25, 13)
-        R.put('i_mirror', 22, 13)
+        R.put('i_mirror', 23, 13)
     elif kind == 'arena':
         R = mk(31, 23, windows=False)
         R.octagon(6)
@@ -1319,4 +1369,5 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
             R.put('torch', 8, 5)
             R.put('torch', 14, 5)
     rooms2.dress(R, kind, name, rid)
+    __import__('rooms3').dense(R, kind, name, rid)
     return R.done(flip)

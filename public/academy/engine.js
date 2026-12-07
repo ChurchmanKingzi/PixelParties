@@ -267,6 +267,8 @@
     const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
     const rowsOf = D.terrains.map(n => D.rows[n]);
     const baseName = D.names.map(n => n.replace(DIRS, ''));
+    const OLDN = {};   // neuer Grundname -> alte Grundnamen (für die Beschreibungen in LOOK)
+    for (const o of Object.keys(D.replace || {})) { const k = D.replace[o].replace(DIRS, ''), v = o.replace(DIRS, ''); if (!OLDN[k]) OLDN[k] = []; if (OLDN[k].indexOf(v) < 0) OLDN[k].push(v); }
     // Lebendige Karte (map-anim.js): Uhrzeiger nach Spielzeit (opt.minutes), Rauch, Dampf, Kielwasser. Fehlt die Datei, bleibt alles still.
     const AN = window.ppMapAnim ? window.ppMapAnim.create({ D, T, day: objects, minutes: opt.minutes }) : null;
     let animT = 0, roomDark = false;
@@ -479,6 +481,8 @@
         return { kind: 'object', title: '', text: NOTICES[best && best.id] || NOTICES[''], name: n };
       }
       for (const [re, text] of LOOKS) if (re.test(n)) return text ? { kind: 'object', title: '', text, name: n } : null;
+      // Ein Nachfolge-Möbel (world.json replace: alter Name -> neuer in Figurengröße) sagt, was sein Vorgänger sagte.
+      for (const old of OLDN[n] || []) for (const [re, text] of LOOKS) if (re.test(old)) return text ? { kind: 'object', title: '', text, name: n } : null;
       return null;
     }
     function targets() {
