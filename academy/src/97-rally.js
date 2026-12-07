@@ -155,9 +155,9 @@ RL.PICK = (o) => { o = o || {}; const n = o.n || 3, max = o.max || 2;
     { run: (s) => { const pool = (typeof o.pool === "function" ? o.pool(s) : o.pool) || RL.UP, own = st(s).owned;
       const free = pool.filter(c => ((own[c] || {}).common || 0) < max), out = [];
       while (out.length < n && free.length) out.push(free.splice(Math.floor(Math.random() * free.length), 1)[0]);
-      st(s).offer = out; } },
+      st(s).offer = out; st(s).offerNone = out.length === 0; } },
     { when: (s) => (st(s).offer || []).length > 0, prompt: o.prompt || "Pick one for your rally deck. It goes into your rally box; you build it in yourself.", choice: [0, 1, 2, 3, 4].slice(0, n).map(opt) },
-    { when: (s) => (st(s).offer || []).length === 0 && !o.quiet, text: "(Your rally box has every card on offer already.)" },
+    { when: (s) => !!st(s).offerNone && !o.quiet, text: "(Your rally box has every card on offer already.)" },
   ]; };
 RL.cardLine = (n) => { try { const c = window.PPCards && window.PPCards.card ? window.PPCards.card(n) : null; if (!c) return ""; return [c.t, c.lv != null && c.lv !== "" ? "Lv " + c.lv : "", c.hp ? c.hp + " HP" : ""].filter(Boolean).join(" · "); } catch (e) { return ""; } };
 
