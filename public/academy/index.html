@@ -71398,6 +71398,8 @@ const packName = (kind, from) => { const C = PK(); if (!C) return "Booster Pack"
 const sleeveList = () => { try { return (window.PPSleeves || []).map(x => x.id); } catch (e) { return []; } };
 const hasSleeve = (id) => { try { return !!(window.PPSleeveBox && window.PPSleeveBox.has(id)); } catch (e) { return false; } };
 const sleeveName = (id) => { try { const x = (window.PPSleeves || []).find(v => v.id === id); return x ? x.name : id; } catch (e) { return id; } };
+// Mehrzahl-Stücke („Hob's spare oilskin trousers“) heißen „They are …“; „A pair of …“ bleibt Einzahl
+const CL_PL = (n) => !!n && !/^a pair\b/i.test(n) && /\b(trousers|shoes|boots|leathers|waders|spikes|leggings|plimsolls|sneakers|glasses|bottoms|slippers|clogs|stripes)\b/i.test(n);
 R.give = (list, o) => { o = o || {}; const out = [];
   for (const e of [].concat(list || [])) {
     if (!e) continue;
@@ -71415,7 +71417,7 @@ R.give = (list, o) => { o = o || {}; const out = [];
     if (e.recipe) out.push({ run: (s) => { const Rc = STORY.recipes; if (Rc && Rc.take) Rc.take(s, e.recipe); } });
     if (e.clothes) out.push({ run: (s) => { const C = STORY.clothes; if (C && C.give) { try { C.give(e.clothes); return; } catch (err) {} }
         const L = (s.vars.clothes_owed = s.vars.clothes_owed || []); if (L.indexOf(e.clothes) < 0) L.push(e.clothes); } },
-      { text: "(" + (e.name || "A piece of clothing") + ". It is in your Pockets, under Clothes. Put it on whenever you like.)" });
+      { text: "(" + (e.name || "A piece of clothing") + (CL_PL(e.name) ? ". They are in your Pockets, under Clothes. Put them on whenever you like.)" : ". It is in your Pockets, under Clothes. Put it on whenever you like.)") });
   }
   return out; };
 if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("load", () => { try { window.PPCards && window.PPCards.load(); } catch (e) {} });
@@ -74506,7 +74508,7 @@ J.add({ id: "c_binder_value", color: "green", title: "SECOND PAIR OF EYES · ONE
   slip: "SECOND PAIR OF EYES WANTED · ONE ESTATE BINDER · ONE AFTERNOON · HONEST PEOPLE ONLY, I'LL KNOW · 20 SC · D.Q. Underneath, smaller: \"not a sorting shift.\"",
   need: OR(F("met_dex"), F("met_mika")), needText: "MUST HAVE BEEN IN THE SHOP AT LEAST ONCE. I've never been introduced to anyone behind that counter.",
   cards: ["Treasure Chest", "Royal Treasury", "War Chest", "Trade", "Smug Coin"],
-  give: [{ sleeve: ["dragons-hoard", "garden-of-gold"] }],
+  give: [{ sleeve: ["dragons-hoard", "garden-of-gold"] }, { clothes: "jewelers_loupe", name: "Dex's second-best jeweler's loupe" }],
   site: [{ map: "town_north", tx: 25, ty: 31, lid: "card_shop", label: "The Sleeve & Binder: price the estate binder", when: SHOP_PM }],
   scene: "c_binder_value", status: () => "The Sleeve & Binder, any afternoon but Monday." });
 scene("c_binder_value", { steps: [
@@ -75133,7 +75135,7 @@ J.add({ id: "c_judge_quiz", color: "green", title: "QUIZ ME · JUDGE CERTIFICATI
   slip: "QUIZ ME · LEVEL-TWO JUDGE CERTIFICATION NEXT MONTH · ONE HOUR OF QUESTIONS, BOTH WAYS · BRING A PENCIL AND NO OPINIONS · 10 SC · J. CASTELLANOS. Written in a hand so tidy it looks typeset.",
   need: F("met_juno"), needText: "J. CASTELLANOS. I haven't met the judge yet.",
   cards: ["Trial of Knowledge", "Wisdom", "See through the Ruse", "Detection", "Declare the Winner"],
-  give: [{ item: "First-Edition Rulebook" }],
+  give: [{ item: "First-Edition Rulebook" }, { clothes: "dealer_visor", name: "Juno's spare dealer's visor" }],
   site: [{ map: "town_north", tx: 24, ty: 31, lid: "card_shop", label: "The Sleeve & Binder: quiz the judge", when: AND(ON(5), IN("14:00", "17:00")) }],
   scene: "c_judge_quiz", status: () => "The Sleeve & Binder, Saturday afternoon." });
 scene("c_judge_quiz", { steps: [
@@ -75157,7 +75159,7 @@ J.add({ id: "c_undercard_tip", color: "green", title: "SOURCES WANTED · THE UND
   slip: "SOURCES WANTED · 'THE UNDERCARD', THE ISLAND'S ONLY CARD GOSSIP COLUMN · ANONYMITY GUARANTEED (MOSTLY) · 10 SC PER USABLE ITEM · R. The R is drawn with a little cape.",
   need: F("met_ravi"), needText: "Just R. I don't know who writes that column yet.",
   cards: ["Spreading Rumor", "Gather Intel", "Informant", "Enigma, the Seller of Secrets", "Letter of Misinformations"],
-  give: [{ item: "Plain Black Notebook" }],
+  give: [{ item: "Plain Black Notebook" }, { clothes: "press_pass", name: "A press pass from The Undercard" }],
   site: [{ map: "town_north", tx: 21, ty: 12, lid: "cafe", label: "Café Cantrip: meet the gossip columnist", when: AND(ON(5, 6), IN("09:00", "17:00")) }],
   scene: "c_undercard_tip", status: () => "Café Cantrip on Main Street, weekends." });
 scene("c_undercard_tip", { steps: [
@@ -75437,7 +75439,7 @@ add({ id: "d_tamsin", title: "READER WANTED · SMALL PRINT", by: "tamsin", pay: 
   place: "The harbor bench", hours: "daily, 7 AM–5 PM",
   slip: "WANTED · YOUNG EYES TO READ SMALL PRINT · ONE AFTERNOON · BRING A PENCIL · 12 SC AND A STORY · OLD TAMSIN, THE BENCH. Written very large, with a drawing of a gull in a hat.",
   cards: ["Glimpse of the Future", "Chasing the Legend", "Brainstorming", "Letter of Misinformations", "Night, the Herald of Chess"],
-  give: [{ item: "Message in a Bottle" }],
+  give: [{ item: "Message in a Bottle" }, { clothes: "tortoise_glasses", name: "Tamsin's old reading glasses" }],
   site: [{ map: "harbour", tx: 33, ty: 31, lid: "harbor", label: "Read the small print for Old Tamsin", when: IN("07:00", "17:00") }],
   scene: "job_d_tamsin", status: () => "The harbor bench, any day between 7 AM and 5 PM." });
 scene("job_d_tamsin", { steps: [
@@ -75575,7 +75577,7 @@ add({ id: "d_hide", title: "THE COUNT AT THE HIDE", by: "maud", pay: 12, from: 2
   place: "The Bird Hide, the Saltings", hours: "afternoons, 2–6 PM",
   slip: "VOLUNTEER WANTED FOR THE AUTUMN COUNT · THE HIDE, THE SALTINGS · ONE AFTERNOON · QUIET VOICE ESSENTIAL · 12 SC · M. PENGELLY. Underneath, in a much larger, much angrier hand: AND ACCURATE!!! — H.N.",
   cards: ["Bird", "Cute Bird", "Crying Seagulls", "Robird", "Golden Wings", "Scavenging Crane"],
-  give: [{ item: "Seabird Field Guide" }],
+  give: [{ item: "Seabird Field Guide" }, { clothes: "birdwatcher_hat", name: "Maud's spare birdwatching hat" }],
   site: [{ map: "saltings__0", tx: 10, ty: 7, lid: "w_bird_hide", label: "Help with the count at the hide", when: IN("14:00", "18:00") }],
   scene: "job_d_hide", status: () => "The Bird Hide in the Saltings, any afternoon, 2–6 PM." });
 scene("job_d_hide", { steps: [
@@ -75653,7 +75655,7 @@ add({ id: "d_referee", title: "REFEREE WANTED · SUNDAYS AT THE MILL", by: "anse
   place: "The Windmill, Mulligan Fields", hours: "Sundays, 10 AM–4 PM",
   slip: "REFEREE WANTED · THE CHILDREN PLAY AT THE MILL DOOR ON SUNDAYS FOR A BAG OF FLOUR · I WILL NOT RULE · NEVER AGAIN · 15 SC · A. PRUITT. The words NEVER AGAIN have been written, crossed out, and written again.",
   cards: ["Tengu Windstorm", "Whirlwind Strike", "Future Tech Weathercock", "Guard Duty", "Field Standard"],
-  give: [{ item: "Bag of Flour" }, { item: "Fig Rolls" }],
+  give: [{ item: "Bag of Flour" }, { item: "Fig Rolls" }, { clothes: "whistle_lanyard", name: "The referee's whistle from the mill" }],
   site: [{ map: "fields", tx: 52, ty: 22, lid: "w_windmill", label: "Referee the children's game at the mill", when: AND(ON(6), IN("10:00", "16:00")) }],
   scene: "job_d_referee", status: () => "The windmill in Mulligan Fields, Sunday, 10 AM–4 PM." });
 scene("job_d_referee", { steps: [
@@ -76338,7 +76340,7 @@ add({ id: "d_deckhand", title: "A DECK FOR THE NEW DECKHAND", by: "abel", pay: 1
   place: "The Academy Ferry Dock", hours: "ferry days (Wed & Sat), 9:30 AM–noon",
   slip: "A DECK WANTED FOR MY NEW DECKHAND · NEVER PLAYED · LONG CROSSINGS · BUILD IT FROM THE CRATE IN THE WHEELHOUSE · 18 SC · CAPT. A. STROUD. In the corner: \"Joke number four on request.\"",
   cards: ["Whale Race Boat", "Pinta, the Singing Ship"],
-  give: [{ pack: "random" }, { item: "Whittled Cribbage Peg" }],
+  give: [{ pack: "random" }, { item: "Whittled Cribbage Peg" }, { clothes: "captain_hat", name: "Captain Stroud's old cap" }],
   site: [{ map: "gate", tx: 39, ty: 33, lid: "ferry_dock", label: "Build a deck for Captain Stroud's deckhand", when: AND(ON(2, 5), IN("09:30", "12:00")) }],
   scene: "job_d_deckhand", status: () => "The Academy Ferry Dock, Wednesday or Saturday, 9:30 AM–noon." });
 scene("job_d_deckhand", { steps: [
@@ -76358,7 +76360,7 @@ add({ id: "d_league", title: "LEAGUE TABLE · END OF TERM", by: "josie", pay: 20
   place: "The Mulligan, on the harbor", hours: "evenings 6–11 PM, not Tuesdays",
   slip: "END OF TERM · THE BACK TABLE LEAGUE · SCORESHEETS TO ADD UP, ONE DECIDER TO PLAY · NO STUDENTS WHO CAN'T ADD · 20 SC · J.H. A ring from a glass of ginger beer, very neatly placed.",
   cards: ["Barkeeper", "Waitress", "Party Crasher", "Surprise Party", "Arthor, the King of Blackport"],
-  give: [{ pack: "random", n: 2 }, { sleeve: "last-round" }],
+  give: [{ pack: "random", n: 2 }, { sleeve: "last-round" }, { clothes: "laurel_wreath", name: "A laurel wreath from the league table" }],
   site: [{ map: "harbour__1", tx: 6, ty: 6, lid: "bar", label: "Add up the league table for Josie", when: AND((s) => DOW(s) !== 1, IN("18:00", "23:00")) }],
   scene: "job_d_league", status: () => "The Mulligan, any evening except Tuesday, 6–11 PM." });
 scene("job_d_league", { steps: [

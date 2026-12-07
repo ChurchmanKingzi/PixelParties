@@ -256,7 +256,7 @@ J.add({ id: "c_binder_value", color: "green", title: "SECOND PAIR OF EYES · ONE
   slip: "SECOND PAIR OF EYES WANTED · ONE ESTATE BINDER · ONE AFTERNOON · HONEST PEOPLE ONLY, I'LL KNOW · 20 SC · D.Q. Underneath, smaller: \"not a sorting shift.\"",
   need: OR(F("met_dex"), F("met_mika")), needText: "MUST HAVE BEEN IN THE SHOP AT LEAST ONCE. I've never been introduced to anyone behind that counter.",
   cards: ["Treasure Chest", "Royal Treasury", "War Chest", "Trade", "Smug Coin"],
-  give: [{ sleeve: ["dragons-hoard", "garden-of-gold"] }],
+  give: [{ sleeve: ["dragons-hoard", "garden-of-gold"] }, { clothes: "jewelers_loupe", name: "Dex's second-best jeweler's loupe" }],
   site: [{ map: "town_north", tx: 25, ty: 31, lid: "card_shop", label: "The Sleeve & Binder: price the estate binder", when: SHOP_PM }],
   scene: "c_binder_value", status: () => "The Sleeve & Binder, any afternoon but Monday." });
 scene("c_binder_value", { steps: [
@@ -883,7 +883,7 @@ J.add({ id: "c_judge_quiz", color: "green", title: "QUIZ ME · JUDGE CERTIFICATI
   slip: "QUIZ ME · LEVEL-TWO JUDGE CERTIFICATION NEXT MONTH · ONE HOUR OF QUESTIONS, BOTH WAYS · BRING A PENCIL AND NO OPINIONS · 10 SC · J. CASTELLANOS. Written in a hand so tidy it looks typeset.",
   need: F("met_juno"), needText: "J. CASTELLANOS. I haven't met the judge yet.",
   cards: ["Trial of Knowledge", "Wisdom", "See through the Ruse", "Detection", "Declare the Winner"],
-  give: [{ item: "First-Edition Rulebook" }],
+  give: [{ item: "First-Edition Rulebook" }, { clothes: "dealer_visor", name: "Juno's spare dealer's visor" }],
   site: [{ map: "town_north", tx: 24, ty: 31, lid: "card_shop", label: "The Sleeve & Binder: quiz the judge", when: AND(ON(5), IN("14:00", "17:00")) }],
   scene: "c_judge_quiz", status: () => "The Sleeve & Binder, Saturday afternoon." });
 scene("c_judge_quiz", { steps: [
@@ -907,7 +907,7 @@ J.add({ id: "c_undercard_tip", color: "green", title: "SOURCES WANTED · THE UND
   slip: "SOURCES WANTED · 'THE UNDERCARD', THE ISLAND'S ONLY CARD GOSSIP COLUMN · ANONYMITY GUARANTEED (MOSTLY) · 10 SC PER USABLE ITEM · R. The R is drawn with a little cape.",
   need: F("met_ravi"), needText: "Just R. I don't know who writes that column yet.",
   cards: ["Spreading Rumor", "Gather Intel", "Informant", "Enigma, the Seller of Secrets", "Letter of Misinformations"],
-  give: [{ item: "Plain Black Notebook" }],
+  give: [{ item: "Plain Black Notebook" }, { clothes: "press_pass", name: "A press pass from The Undercard" }],
   site: [{ map: "town_north", tx: 21, ty: 12, lid: "cafe", label: "Café Cantrip: meet the gossip columnist", when: AND(ON(5, 6), IN("09:00", "17:00")) }],
   scene: "c_undercard_tip", status: () => "Café Cantrip on Main Street, weekends." });
 scene("c_undercard_tip", { steps: [

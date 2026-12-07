@@ -241,3 +241,92 @@ def define(ITEMS, hat, RAMP, P):
         2: [at((10, 'FFFFF')), at((2, 'SSSSSSSSFLLWF')), at((2, 'SSSSSSSSFLLLF')), at((10, 'FFFFF'))],
         3: [E, at((2, 'SSSSSSSSSSSSSF')), at((2, 'SSSSSSSSSSSSSF')), E],
         4: [E, at((2, 'SSSSSSSSSSSSSS')), at((2, 'SSSSSSSSSSSSSS')), E]}, SK, P('#0a0a12'), 7, slot='face')
+
+    # ══ Vierte Runde: exklusive Stücke als Belohnung von Aufträgen am Brett (Spielgestalter 7.12.2026: „auch andere Arten wie
+    # Hüte und Accessoires“) ══
+    def shift(rows, n):
+        """Zeilen um n Spalten nach rechts (n < 0: links) verschoben"""
+        return [(('.' * n) + r)[:18] if n >= 0 else (r[-n:] + '.' * -n) for r in rows]
+    # Kartengeber-Schirm: grünes, durchscheinendes Schild an einem schwarzen Stirnband, das Haar quillt oben heraus (Juno)
+    VI = {'B': {'ramp': RAMP('#06060c', '#14141e', '#24243a'), 'base': 1.2, 'amp': 1.0, 'kind': 'band'},
+          'V': {'ramp': RAMP('#0c2a1c', '#164a2a', '#26703a', '#3a8a2a', '#5cb43a'), 'base': 2.8, 'amp': 1.0, 'kind': 'flat'},
+          'U': {'ramp': RAMP('#0c2a1c', '#164a2a', '#26703a'), 'base': 1.4, 'amp': 0.8, 'kind': 'flat'},
+          'L': {'fix': P('#a8dc4a')}}
+    ITEMS['dealer_visor'] = hat({
+        0: ['...BBBBBBBBBBBB...', '..VVVVVVVVLVVVVV..', '..VVVVVVVVVVVVVV..', '...UUUUUUUUUUUU...'],
+        1: ['...BBBBBBBBBBBB...', '...BVVVVVVVVVLVVVV', '....VVVVVVVVVVVVV.', '.....UUUUUUUUUUUU.'],
+        2: ['...BBBBBBBBBBBB...', '...BBBBBBBBBVVVLVV', '............VVVVVV', '.............UUUU.'],
+        3: ['...BBBBBBBBBBBB...', '...BBBBBBBBBBBBVV.', E, E],
+        4: ['...BBBBBBBBBBBB...', '...BBBBBBBBBBBB...', E, E]}, VI, None, 3, onhair=True)
+    # Lorbeerkranz, grün mit goldenen Beeren, vorn offen, die Blätter stehen an den Seiten hoch (Liga-Sieg)
+    LF = RAMP('#0c2a1c', '#164a2a', '#26703a', '#3a8a2a', '#5cb43a', '#a8dc4a')
+    LW = {'L': {'ramp': LF, 'base': 3.6, 'amp': 1.2, 'kind': 'dome'}, 'K': {'ramp': LF, 'base': 2.0, 'amp': 1.0, 'kind': 'dome'},
+          'Y': {'fix': P('#f0c83c')}}
+    W0 = sym('.L.......', '.KL......', '..LKY....', '...KLKLKL')
+    ITEMS['laurel_wreath'] = hat({
+        0: W0, 1: shift(W0, 1),
+        2: ['..L.........L.....', '..KL.......LK.....', '...LKLKLKLKLK.....', '....KLKLKLKL......'],
+        3: shift(W0, -1), 4: W0}, LW, P('#3a2804'), 1, onhair=True)
+    # Kapitänsmütze: weiße Krone, schwarzes Band, goldene Kordel und Anker-Abzeichen, glänzender schwarzer Schirm (Abel)
+    CP = {'W': {'ramp': WHITE, 'base': 3.0, 'amp': 1.2, 'kind': 'dome'},
+          'B': {'ramp': RAMP('#06060c', '#14141e', '#24243a'), 'base': 1.2, 'amp': 1.0, 'kind': 'band'},
+          'G': {'fix': P('#f0c83c')},
+          'C': {'ramp': GOLD, 'base': 2.0, 'amp': 1.2, 'kind': 'band', 'tex': 'rib'},
+          'V': {'ramp': RAMP('#06060c', '#14141e', '#3c3c5c', '#8c93a6'), 'base': 1.6, 'amp': 1.4, 'kind': 'brim'}}
+    ITEMS['captain_hat'] = hat({
+        0: ['....WWWWWWWWWW....', '..WWWWWWWWWWWWWW..', '...WWWWWGGWWWWW...', '...BBBBBGGBBBBB...', '...CCCCCCCCCCCC...', '...VVVVVVVVVVVV...'],
+        1: ['.....WWWWWWWWWW...', '...WWWWWWWWWWWWWW.', '...WWWWWWWGGWWWW..', '...BBBBBBBGGBBBB..', '...CCCCCCCCCCCCC..', '.....VVVVVVVVVVVV.'],
+        2: ['....WWWWWWWWWW....', '..WWWWWWWWWWWWWW..', '...WWWWWWWWWWWW...', '...BBBBBBBBBBBGB..', '...CCCCCCCCCCCCC..', '..........VVVVVVV.'],
+        3: ['...WWWWWWWWWW.....', '..WWWWWWWWWWWWWW..', '...WWWWWWWWWWWW...', '...BBBBBBBBBBBB...', '...BBBBBBBBBBBB...', E],
+        4: ['....WWWWWWWWWW....', '..WWWWWWWWWWWWWW..', '...WWWWWWWWWWWW...', '...BBBBBBBBBBBB...', '...BBBBBBBBBBBB...', E]},
+        CP, P('#24243a'), -1)
+    # Vogelbeobachter-Hut: olivgrüner Fischerhut mit einer Fasanenfeder hinten im Band (Maud)
+    BH = {'C': {'ramp': RAMP('#1c2410', '#2e3a1a', '#46552a', '#64783a', '#8a9c54'), 'base': 2.4, 'amp': 1.3, 'kind': 'dome', 'tex': 'stitch'},
+          'B': {'ramp': RAMP('#2a1608', '#4a2a14', '#6a4024'), 'base': 1.4, 'amp': 1.0, 'kind': 'band'},
+          'W': {'ramp': RAMP('#1c2410', '#2e3a1a', '#46552a', '#64783a', '#8a9c54'), 'base': 2.0, 'amp': 1.2, 'kind': 'brim'},
+          'F': {'ramp': RAMP('#5a3418', '#a8501c', '#e07a2c', '#f0a83c'), 'base': 2.0, 'amp': 1.3, 'kind': 'flat'},
+          'D': {'fix': P('#14141e')}}
+    ITEMS['birdwatcher_hat'] = hat({
+        0: ['.........F........', '........FD........', '.....CCCFFCCC.....', '....CCCCCCCCCC....', '...CCCCCCCCCCCC...',
+            '...BBBBBBBBBBBB...', '..WWWWWWWWWWWWWW..', '.WWWWWWWWWWWWWWWW.'],
+        1: ['........F.........', '.......FD.........', '.....CCFFCCCCC....', '....CCCCCCCCCC....', '...CCCCCCCCCCCC...',
+            '...BBBBBBBBBBBB...', '..WWWWWWWWWWWWWWW.', '..WWWWWWWWWWWWWWW.'],
+        2: ['..F...............', '..DF..............', '...FFCCCCCCC......', '....CCCCCCCCCC....', '...CCCCCCCCCCCC...',
+            '...BBBBBBBBBBBB...', '..WWWWWWWWWWWWWWW.', '.WWWWWWWWWWWWWWWWW'],
+        3: ['.......F..........', '.......DF.........', '.....CCFFCCCC.....', '....CCCFCCCCCC....', '...CCCCCCCCCCCC...',
+            '...BBBBBBBBBBBB...', '..WWWWWWWWWWWWWW..', '.WWWWWWWWWWWWWWWW.'],
+        4: ['........F.........', '........DF........', '.....CCCFFCCC.....', '....CCCCFCCCCC....', '...CCCCCFCCCCCC...',
+            '...BBBBBBBBBBBB...', '..WWWWWWWWWWWWWW..', '.WWWWWWWWWWWWWWWW.']},
+        BH, P('#0e1208'), -3, noclip='FD')
+
+    # Uhrmacherlupe vor seinem linken Auge (rechts im Bild), schwarzer Zylinder mit Glas (Dex)
+    LP = {'K': {'ramp': RAMP('#06060c', '#14141e', '#3c3c5c'), 'base': 1.4, 'amp': 1.0, 'kind': 'dome'},
+          'G': {'fix': P('#9af0f8')}, 'g': {'fix': P('#3ac8e0')}}
+    ITEMS['jewelers_loupe'] = hat({
+        0: [at((10, 'KK')), at((9, 'KGgK')), at((9, 'KggK')), at((10, 'KK'))],
+        1: [at((11, 'KK')), at((10, 'KGgK')), at((10, 'KggK')), at((11, 'KK'))],
+        2: [], 3: [], 4: [], 5: [],
+        6: [at((3, 'KKK')), at((2, 'GKKK')), at((2, 'gKKK')), at((3, 'KKK'))],
+        7: [at((9, 'KK')), at((8, 'KGgK')), at((8, 'KggK')), at((9, 'KK'))]}, LP, None, 7, slot='face')
+    # eckige Lesebrille mit Schildpatt-Rahmen, dick und gesprenkelt (Tamsin)
+    HM = {'R': {'fix': P('#140a04')}, 'T': {'fix': P('#c46a2c')}, 'A': {'fix': P('#2a1608')}}
+    ITEMS['tortoise_glasses'] = hat({
+        0: [at((5, 'RTRR'), (9, 'RRTR')), at((3, 'AA'), (5, 'R'), (8, 'TR'), (12, 'T'), (13, 'AA')), at((5, 'T'), (8, 'RR'), (12, 'R')), at((5, 'RRTR'), (9, 'RTRR'))],
+        1: [at((6, 'RTRR'), (10, 'RRTR')), at((4, 'AA'), (6, 'R'), (9, 'TR'), (13, 'T')), at((6, 'T'), (9, 'RR'), (13, 'R')), at((6, 'RRTR'), (10, 'RTRR'))],
+        2: [at((10, 'RTRR')), at((6, 'AAAA'), (10, 'R'), (13, 'T')), at((10, 'T'), (13, 'R')), at((10, 'RRTR'))],
+        3: [], 4: []}, HM, None, 7, slot='face')
+    # Schiedsrichterpfeife an roter Kordel (Ansel)
+    WH = {'C': {'fix': P('#c42a30')}, 'W': {'ramp': WHITE, 'base': 2.0, 'amp': 1.4, 'kind': 'dome'}, 'D': {'fix': P('#24243a')}}
+    ITEMS['whistle_lanyard'] = hat({
+        0: [at((6, 'C'), (11, 'C')), at((7, 'C'), (10, 'C')), at((8, 'CC')), at((7, 'WWW')), at((7, 'WWD'))],
+        1: [at((7, 'C'), (12, 'C')), at((8, 'C'), (11, 'C')), at((9, 'CC')), at((8, 'WWW')), at((8, 'WWD'))],
+        2: [at((9, 'C')), at((10, 'C')), at((10, 'C')), at((10, 'WWW')), at((10, 'WDW'))],
+        3: [], 4: []}, WH, P('#3c3c5c'), 12, slot='neck')
+    # Presseausweis am blauen Band (Ravi)
+    PP = {'C': {'fix': P('#2c4ca0')}, 'O': {'fix': P('#3c3c5c')}, 'W': {'ramp': WHITE, 'base': 2.4, 'amp': 1.0, 'kind': 'flat'},
+          'K': {'fix': P('#c42a30')}, 'T': {'fix': P('#14141e')}}
+    ITEMS['press_pass'] = hat({
+        0: [at((6, 'C'), (11, 'C')), at((7, 'C'), (10, 'C')), at((7, 'OCCO')), at((7, 'OKKO')), at((7, 'OWWO')), at((7, 'OTTO')), at((7, 'OOOO'))],
+        1: [at((7, 'C'), (12, 'C')), at((8, 'C'), (11, 'C')), at((8, 'OCCO')), at((8, 'OKKO')), at((8, 'OWWO')), at((8, 'OTTO')), at((8, 'OOOO'))],
+        2: [at((9, 'C')), at((10, 'C')), at((10, 'OCO')), at((10, 'OKO')), at((10, 'OWO')), at((10, 'OTO')), at((10, 'OOO'))],
+        3: [], 4: []}, PP, None, 12, slot='neck')

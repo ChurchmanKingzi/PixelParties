@@ -63,6 +63,8 @@ const packName = (kind, from) => { const C = PK(); if (!C) return "Booster Pack"
 const sleeveList = () => { try { return (window.PPSleeves || []).map(x => x.id); } catch (e) { return []; } };
 const hasSleeve = (id) => { try { return !!(window.PPSleeveBox && window.PPSleeveBox.has(id)); } catch (e) { return false; } };
 const sleeveName = (id) => { try { const x = (window.PPSleeves || []).find(v => v.id === id); return x ? x.name : id; } catch (e) { return id; } };
+// Mehrzahl-Stücke („Hob's spare oilskin trousers“) heißen „They are …“; „A pair of …“ bleibt Einzahl
+const CL_PL = (n) => !!n && !/^a pair\b/i.test(n) && /\b(trousers|shoes|boots|leathers|waders|spikes|leggings|plimsolls|sneakers|glasses|bottoms|slippers|clogs|stripes)\b/i.test(n);
 R.give = (list, o) => { o = o || {}; const out = [];
   for (const e of [].concat(list || [])) {
     if (!e) continue;
@@ -80,7 +82,7 @@ R.give = (list, o) => { o = o || {}; const out = [];
     if (e.recipe) out.push({ run: (s) => { const Rc = STORY.recipes; if (Rc && Rc.take) Rc.take(s, e.recipe); } });
     if (e.clothes) out.push({ run: (s) => { const C = STORY.clothes; if (C && C.give) { try { C.give(e.clothes); return; } catch (err) {} }
         const L = (s.vars.clothes_owed = s.vars.clothes_owed || []); if (L.indexOf(e.clothes) < 0) L.push(e.clothes); } },
-      { text: "(" + (e.name || "A piece of clothing") + ". It is in your Pockets, under Clothes. Put it on whenever you like.)" });
+      { text: "(" + (e.name || "A piece of clothing") + (CL_PL(e.name) ? ". They are in your Pockets, under Clothes. Put them on whenever you like.)" : ". It is in your Pockets, under Clothes. Put it on whenever you like.)") });
   }
   return out; };
 if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("load", () => { try { window.PPCards && window.PPCards.load(); } catch (e) {} });

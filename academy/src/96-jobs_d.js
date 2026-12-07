@@ -125,7 +125,7 @@ add({ id: "d_tamsin", title: "READER WANTED · SMALL PRINT", by: "tamsin", pay: 
   place: "The harbor bench", hours: "daily, 7 AM–5 PM",
   slip: "WANTED · YOUNG EYES TO READ SMALL PRINT · ONE AFTERNOON · BRING A PENCIL · 12 SC AND A STORY · OLD TAMSIN, THE BENCH. Written very large, with a drawing of a gull in a hat.",
   cards: ["Glimpse of the Future", "Chasing the Legend", "Brainstorming", "Letter of Misinformations", "Night, the Herald of Chess"],
-  give: [{ item: "Message in a Bottle" }],
+  give: [{ item: "Message in a Bottle" }, { clothes: "tortoise_glasses", name: "Tamsin's old reading glasses" }],
   site: [{ map: "harbour", tx: 33, ty: 31, lid: "harbor", label: "Read the small print for Old Tamsin", when: IN("07:00", "17:00") }],
   scene: "job_d_tamsin", status: () => "The harbor bench, any day between 7 AM and 5 PM." });
 scene("job_d_tamsin", { steps: [
@@ -263,7 +263,7 @@ add({ id: "d_hide", title: "THE COUNT AT THE HIDE", by: "maud", pay: 12, from: 2
   place: "The Bird Hide, the Saltings", hours: "afternoons, 2–6 PM",
   slip: "VOLUNTEER WANTED FOR THE AUTUMN COUNT · THE HIDE, THE SALTINGS · ONE AFTERNOON · QUIET VOICE ESSENTIAL · 12 SC · M. PENGELLY. Underneath, in a much larger, much angrier hand: AND ACCURATE!!! — H.N.",
   cards: ["Bird", "Cute Bird", "Crying Seagulls", "Robird", "Golden Wings", "Scavenging Crane"],
-  give: [{ item: "Seabird Field Guide" }],
+  give: [{ item: "Seabird Field Guide" }, { clothes: "birdwatcher_hat", name: "Maud's spare birdwatching hat" }],
   site: [{ map: "saltings__0", tx: 10, ty: 7, lid: "w_bird_hide", label: "Help with the count at the hide", when: IN("14:00", "18:00") }],
   scene: "job_d_hide", status: () => "The Bird Hide in the Saltings, any afternoon, 2–6 PM." });
 scene("job_d_hide", { steps: [
@@ -341,7 +341,7 @@ add({ id: "d_referee", title: "REFEREE WANTED · SUNDAYS AT THE MILL", by: "anse
   place: "The Windmill, Mulligan Fields", hours: "Sundays, 10 AM–4 PM",
   slip: "REFEREE WANTED · THE CHILDREN PLAY AT THE MILL DOOR ON SUNDAYS FOR A BAG OF FLOUR · I WILL NOT RULE · NEVER AGAIN · 15 SC · A. PRUITT. The words NEVER AGAIN have been written, crossed out, and written again.",
   cards: ["Tengu Windstorm", "Whirlwind Strike", "Future Tech Weathercock", "Guard Duty", "Field Standard"],
-  give: [{ item: "Bag of Flour" }, { item: "Fig Rolls" }],
+  give: [{ item: "Bag of Flour" }, { item: "Fig Rolls" }, { clothes: "whistle_lanyard", name: "The referee's whistle from the mill" }],
   site: [{ map: "fields", tx: 52, ty: 22, lid: "w_windmill", label: "Referee the children's game at the mill", when: AND(ON(6), IN("10:00", "16:00")) }],
   scene: "job_d_referee", status: () => "The windmill in Mulligan Fields, Sunday, 10 AM–4 PM." });
 scene("job_d_referee", { steps: [
@@ -1026,7 +1026,7 @@ add({ id: "d_deckhand", title: "A DECK FOR THE NEW DECKHAND", by: "abel", pay: 1
   place: "The Academy Ferry Dock", hours: "ferry days (Wed & Sat), 9:30 AM–noon",
   slip: "A DECK WANTED FOR MY NEW DECKHAND · NEVER PLAYED · LONG CROSSINGS · BUILD IT FROM THE CRATE IN THE WHEELHOUSE · 18 SC · CAPT. A. STROUD. In the corner: \"Joke number four on request.\"",
   cards: ["Whale Race Boat", "Pinta, the Singing Ship"],
-  give: [{ pack: "random" }, { item: "Whittled Cribbage Peg" }],
+  give: [{ pack: "random" }, { item: "Whittled Cribbage Peg" }, { clothes: "captain_hat", name: "Captain Stroud's old cap" }],
   site: [{ map: "gate", tx: 39, ty: 33, lid: "ferry_dock", label: "Build a deck for Captain Stroud's deckhand", when: AND(ON(2, 5), IN("09:30", "12:00")) }],
   scene: "job_d_deckhand", status: () => "The Academy Ferry Dock, Wednesday or Saturday, 9:30 AM–noon." });
 scene("job_d_deckhand", { steps: [
@@ -1046,7 +1046,7 @@ add({ id: "d_league", title: "LEAGUE TABLE · END OF TERM", by: "josie", pay: 20
   place: "The Mulligan, on the harbor", hours: "evenings 6–11 PM, not Tuesdays",
   slip: "END OF TERM · THE BACK TABLE LEAGUE · SCORESHEETS TO ADD UP, ONE DECIDER TO PLAY · NO STUDENTS WHO CAN'T ADD · 20 SC · J.H. A ring from a glass of ginger beer, very neatly placed.",
   cards: ["Barkeeper", "Waitress", "Party Crasher", "Surprise Party", "Arthor, the King of Blackport"],
-  give: [{ pack: "random", n: 2 }, { sleeve: "last-round" }],
+  give: [{ pack: "random", n: 2 }, { sleeve: "last-round" }, { clothes: "laurel_wreath", name: "A laurel wreath from the league table" }],
   site: [{ map: "harbour__1", tx: 6, ty: 6, lid: "bar", label: "Add up the league table for Josie", when: AND((s) => DOW(s) !== 1, IN("18:00", "23:00")) }],
   scene: "job_d_league", status: () => "The Mulligan, any evening except Tuesday, 6–11 PM." });
 scene("job_d_league", { steps: [
