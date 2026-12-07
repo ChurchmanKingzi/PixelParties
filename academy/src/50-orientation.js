@@ -33,7 +33,7 @@
 //     B5 10:47 Chuck kommt zu spät (Wren und das Skalpell), neunzig Sekunden Tarleinn-Geschichte (Rowans Online-Name!), Stundenpläne, Pilar
 //              liest die Tour-Gruppen: COMMONS mit Tavita Leota, RARE HALL mit Pilar Estévez, SPECTRAL TOWER mit Sebastian Thorne.
 //   Sitzplatz (vars.or_seat): commons (Nathan, Baylee) · front (Marit, Jun-ho) · aisle (Fiona am Gang, Sammy) · back (Tobias, Dmitri, Pippa,
-//   Victoria am Reihenende, Freya). Je Beat ein Flüstern mit den Nachbarn (Zuneigung ±), dazu Mitschreiben, Einnicken, Gehen.
+//   Victoria am Reihenende, Freya). Je Beat ein Flüstern mit den Nachbarn (Zuneigung ±), dazu Mitschreiben und Einnicken (vorzeitig gehen gibt es nicht).
 //
 // FLAGS (Übergabe an 51 und spätere Rückblicke): or_hall_done (bis zum Ende da), or_hall_partial (zu spät gekommen oder vorher gegangen),
 //   or_hall_left (vorher gegangen; Saal danach zu), or_hall_missed (bewusst geschwänzt), or_charter_signed, or_tours_announced,
@@ -527,10 +527,6 @@ scene("or_late", {
 
 // ═════════════════════ DIE LECTURE HALL (09:00–10:54) ═════════════════════
 // Flüstern mit den Sitznachbarn: je Beat eine Stelle, je Platz ein Austausch (Wahl mit Zuneigung)
-// Vorzeitig gehen ist abgeschaltet (Orientation ist Pflicht); die Stellen bleiben, damit die Szene unverändert gebaut wird.
-const LEAVE = (when) => ({ when: () => false, choice: [
-  { text: "Stay where you are.", steps: [] },
-  { text: "Slip out the back.", steps: [{ flag: "or_leave" }] } ] });
 scene("or_hall", {
   background: HALL_BG,
   steps: [
@@ -710,7 +706,7 @@ scene("or_hall", {
     { when: NOT(MT("gideon")), text: "Halfway up the hall [[gideon|a boy in white gloves]] has turned in his seat. He isn't looking at the coach. He's looking at you, with the polite interest of a man watching who yawns." },
     { when: SEAT("commons"), text: "Nathan's elbow arrives in your ribs a second too late to help. \"You were SNORING,\" he whispers. \"A bit. Nicely.\"" },
     { label: "after_rox" },
-    N("At the back [[trixie|the girl in the striped shirt]] slips out of the front row and up the steps to the red jackets along the wall. One of them, a red-haired boy with rolled sleeves, listens, and points gloomily at a door."),
+    N("Down in the front row [[trixie|the girl in the striped shirt]] slips out of her seat and up the steps to the red jackets along the wall. One of them, a red-haired boy with rolled sleeves, listens, and points gloomily at a door. She is through it at a fast walk."),
     N("A woman in a stage blazer comes down the steps as if there were a spotlight following her. There isn't. It doesn't matter."),
     MET("vivienne", "Ms. Laurent"),
     SAY("vivienne", "\"Welcome back.\""),
@@ -751,10 +747,8 @@ scene("or_hall", {
       { text: "\"Should we wake him?\"", steps: [ME("\"Should we wake him?\""), SAY("tobias", "\"Never wake a man who's winning.\""), AFF("tobias", 1, "Let Dmitri sleep")] },
       { text: "Leave him be.", steps: [] }
     ] },
-    { when: SEAT("front"), text: "At the other end of the front row Trixie is still sitting on her hands. Hedda's elbow is ready, just in case." },
+    { when: SEAT("front"), text: "At the other end of the front row Trixie is back in her seat, sitting on her hands again. Hedda's elbow is ready, just in case." },
     AT(HM("09:44")),
-    LEAVE((s) => true),
-    { when: F("or_leave"), jump: "leave" },
 
     // ── B3 09:46: die drei Majors, die Ladder, Credits, Noten ──
     { label: "b3" },
@@ -885,8 +879,6 @@ scene("or_hall", {
       { text: "Smile, and say nothing.", steps: [] }
     ] },
     AT(HM("10:38")),
-    LEAVE((s) => true),
-    { when: F("or_leave"), jump: "leave" },
     N("The other four, one line each."),
     MET("sebastian", "Sebastian Thorne"),
     SAY("sebastian", "\"Sebastian Thorne, vice-president. Permits and sanctions. Let's keep this calm: if you need a yes, come early. I say 'not this term' far more often than I say no.\""),
@@ -935,19 +927,7 @@ scene("or_hall", {
     TH("Six minutes till the tours. The fountain, at eleven."),
     { run: (s) => { s.location = "quad"; s.minutes = Math.max(s.minutes, T_END + 1); } },
     { mapTo: ["campus_core", 35, 31] },
-    { end: true },
-
-    // ── Vorzeitig gegangen ──
-    { label: "leave" },
-    { flag: "or_hall_partial" }, { flag: "or_hall_left" },
-    N("You get up, as if you'd been sent for, and climb the steps to the back. Mr. Grieve opens the door for you a hand's width."),
-    SAY("silas", "\"Not my business.\""),
-    LEARN("silas_habit"),
-    N("At the side aisle the very large proctor watches you go, the way a man watches the last bench on his round. Behind you the door closes on the hall."),
-    WITNESS(["tavita", "silas"], "rowan_x_left_orientation"),
-    { goto: "quad" },
-    { run: (s) => { s.location = "quad"; s.minutes += 2; } },
-    { mapTo: ["campus_core", 15, 14] }
+    { end: true }
   ]
 });
 
