@@ -5,7 +5,7 @@
 // Bibel: calendar.AGENDA["2"] o_tour1 / o_lunch / o_tour2 (Stationen IN DIESER REIHENFOLGE), calendar.EVENTS „orientation“,
 //   places.PLACES (Öffnungszeiten, Personal), plot.TIMELINE t_orientation (Umbra House wird vom Quad aus gezeigt: „closed, keep off“),
 //   plot.MYSTERIES M6 (nur „surface“) und plot.ACTS Akt 1 (foreground/mustNotHint): Umbra House ist eine verbarrikadierte Kuriosität.
-// Teil 1 (Board, Saal 09:00–10:54, Pause auf dem Quad) gehört 50-orientation.js. Schnittstelle: scratchpad or_contract.md.
+// Teil 1 (Board, Saal 09:00–10:54, danach ohne freie Pause direkt die Tour) gehört 50-orientation.js. Schnittstelle: scratchpad or_contract.md.
 //
 // ABLAUF: Jede Etappe ist eine durchgehende Zwischenszene (engine.js: cutscene; _tail.html: Ansicht 'cut', Helfer CUT). Rowan steuert
 //   nicht; die Gruppe (Tavita, Rowan, die Commons-First-Years) läuft gemeinsam von Station zu Station, die Kamera fährt zu den Orten,
