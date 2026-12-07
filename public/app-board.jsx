@@ -42546,7 +42546,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   }, [hand]);
 
   // Play-mode drag state (Action Phase — dragging to board)
-  const [playDrag, setPlayDrag] = useState(null);
+  // ★ Ereignis-Flut (Al 7.12., Ballad Harpyformer per Drag/Drop): Der Drop sendet `play_creature` & Co. AUS DEM UPDATER heraus
+  // (`setPlayDrag(prev => { socket.emit(…); return null; })`). React darf Updater aber mehrfach ausführen — liegt beim Loslassen
+  // noch eine Mausbewegung (andere Priorität) in der Warteschlange, wird der Loslass-Updater beim nächsten Rendern erneut
+  // angewandt (gemessen: drei `play_creature` für einen Drop). Der Emit-Hüter (`handPlayWartet`) stößt dabei selbst ein neues
+  // Rendern an; mit großer Hand (teures Rendern, ständig unterbrochene Durchläufe) wurde daraus eine Endlosschleife — Tab
+  // eingefroren, Server trennt wegen Ereignis-Flut. Darum wenden beide Zieh-Setter Updater SOFORT und genau EINMAL an
+  // (gegen den Ref, der jeden Schreibvorgang mitführt) und reichen React nur noch den fertigen Wert.
+  const [playDrag, _setPlayDragRoh] = useState(null);
+  const playDragRef = useRef(null);
+  const setPlayDrag = useCallback((wert) => {
+    const naechster = typeof wert === 'function' ? wert(playDragRef.current) : wert;
+    playDragRef.current = naechster;
+    _setPlayDragRoh(naechster);
+  }, []);
 
   // Nachschlage-Fenster fuer eine geteilte Support-Zone (Alice, the
   // Transfer Student). Haelt die Instanz-Zeilen des angeklickten
@@ -42556,7 +42569,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   const [stapelZielWahl, setStapelZielWahl] = useState(null); // Alice-Stapel in einer Mehrfach-Zielwahl: { owner, heroIdx, slotIdx, title } — Kopien an-/abwaehlen
 
   // Ability drag state (Main Phases — dragging ability to hero/zone)
-  const [abilityDrag, setAbilityDrag] = useState(null); // { idx, cardName, card, mouseX, mouseY, targetHero, targetZone }
+  // Sofort angewandte Updater wie bei `setPlayDrag` (Drop sendet `play_ability` aus dem Updater).
+  const [abilityDrag, _setAbilityDragRoh] = useState(null); // { idx, cardName, card, mouseX, mouseY, targetHero, targetZone }
+  const abilityDragRef = useRef(null);
+  const setAbilityDrag = useCallback((wert) => {
+    const naechster = typeof wert === 'function' ? wert(abilityDragRef.current) : wert;
+    abilityDragRef.current = naechster;
+    _setAbilityDragRoh(naechster);
+  }, []);
 
   // While any card drag is in progress, pin the grabbing (closed-fist) cursor
   // globally via a body class. The custom JS drag moves the pointer off the
