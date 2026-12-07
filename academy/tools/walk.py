@@ -19,9 +19,8 @@ Ein Schritt-Bild (Kontaktpose) entsteht so:
   * von vorn/hinten/schräg: das hintere Bein hebt den Fuß 1 px; schräg setzt das vordere Bein zusätzlich 1 px in
     Blickrichtung auf und das hintere 1 px dagegen. Welches Bein vorn ist, folgt der Blickrichtung (linke Seite der
     Figur bei Blick (fx, fy) liegt in Richtung (fy, −fx), y nach unten).
-  * von der Seite (E/W): Schrittstellung wie bei Rowan (umgekehrtes V): der ganze Beinblock zweimal, an der Hüfte deckungs-
-    gleich, nach unten gestuft 1 px (ab 5 Zeilen Beinlänge 2 px) vor bzw. zurück; das ferne Bein in dunkleren Tönen aus den
-    eigenen Farben der Figur, das nahe darüber.
+  * von der Seite (E/W): das nahe (vordere, gut sichtbare) Bein samt Schuh schert unten gestuft 1 px (ab 5 Zeilen Beinlänge
+    2 px) vor bzw. zurück, das ferne – eine abgedunkelte Kopie, die an seiner eigenen Stelle dahinter ansetzt – gegengleich.
   * Getragenes zwischen den Beinen (PROP, z. B. Georgies Drache) bleibt samt Umriss beim Oberkörper.
 Alles bleibt pixelgenau aus den Originalfarben (keine neuen Farben, Palette unberührt).
 """
@@ -148,20 +147,41 @@ def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None):
     short = ybot - hip <= 2                                 # nur Füße unter einem Saum (Kleid, Robe, langer Mantel)
     sink = 1                                                # die Hüfte sinkt beim Aufsetzen, bei jeder Figur
     out = {}
-    if fx and not fy:                                       # Seite: Schrittstellung wie bei Rowan (umgekehrtes V)
-        # Von der Seite decken sich die Beine; der ganze Beinblock wird zweimal gezeichnet, oben an der Hüfte deckungsgleich,
-        # nach unten gestuft auseinander: ein Bein in Blickrichtung, eins zurück. Das ferne Bein in dunkleren Tönen der Figur
-        # zuerst, das nahe darüber. Linke Seite der Figur bei Blick nach Osten liegt hinten (fern), nach Westen vorn.
+    if fx and not fy:                                       # Seite: nahes Bein vor, fernes gegengleich zurück
+        # Im Stand von der Seite ist das nahe Bein vorn gut zu sehen (rechts beim Blick nach rechts), das ferne nur als Streifen
+        # dahinter (Spielgestalter zu Abel: „das besser sichtbare vordere Bein sollte sich vor- und zurückbewegen und das
+        # schlechter sichtbare hintere sich invers dazu verhalten“). Das nahe Bein samt Schuh wird an der dunklen Umrissspalte
+        # zwischen den Beinen herausgelöst und unten gestuft vor- bzw. zurückgeschert; das ferne ist eine abgedunkelte Kopie
+        # des nahen, setzt an seiner eigenen Stelle an (off px dahinter) und schert gegengleich. Ohne erkennbare Trennung
+        # (ein Beinblock, Robe) ist der ganze Block das nahe Bein, das ferne beginnt deckungsgleich.
         legs_all = {**A, **B}
-        L = max(1, ybot - hip); off = 2 if L >= 5 else 1
-        near_fwd = left_first == (fx < 0)
-        def leg_copy(sign, dark):
+        L = max(1, ybot - hip); amp = 2 if L >= 5 else 1
+        up = list(range(hip, hip + max(1, (L + 1) // 2)))       # Oberschenkel (über dem Schuh)
+        xs = [x for x, y in legs_all if y in up] or [x for x, y in legs_all]
+        x0, x1 = min(xs), max(xs)
+        cand = [x for x in range(x0 + 1, x1) if all((x, y) in legs_all and dark(px, x, y) for y in up)]
+        seam2 = min(cand, key=lambda x: abs(x - (x0 + x1) / 2)) if cand else None
+        if seam2 is not None:
+            near = {p: c for p, c in legs_all.items() if (p[0] - seam2) * fx >= 0}
+            off = (x0 if fx > 0 else x1) - seam2                     # fernes Bein: so weit hinter dem nahen
+        else:
+            near, off = legs_all, 0
+        near_fwd = left_first == (fx < 0)                        # linke Seite der Figur: beim Blick nach Osten fern
+        sn = 1 if near_fwd else -1
+        nshoe = max(1, min(3, round(L * 0.4)))                   # Schuh: die untersten Zeilen bewegen sich als Ganzes
+        ytop_shoe = ybot - nshoe + 1
+        def dxrow(y):
+            if y >= ytop_shoe: return amp
+            return min(amp, round(amp * (y - hip) / max(1, ytop_shoe - hip)))
+        def sheared(Lg, top, bottom, dark_):
+            """oben (Hüfte) um top versetzt, der Fuß um bottom, dazwischen gestuft"""
             o = {}
-            for (x, y), c in legs_all.items():
-                o[(x + sign * fx * round(off * (y - hip) / L), y)] = shade.get(c, c) if dark and shade else c
+            for (x, y), c in Lg.items():
+                o[(x + top + round((bottom - top) * dxrow(y) / amp), y)] = shade.get(c, c) if dark_ and shade else c
             return o
-        paint(out, leg_copy(-1 if near_fwd else 1, True), 0, 0, fh, fw)     # fern
-        paint(out, leg_copy(1 if near_fwd else -1, False), 0, 0, fh, fw)    # nah
+        # Fußziele vom Standpunkt des nahen Beins aus: nah ±amp, fern ∓amp (gegengleich); das ferne setzt oben bei off an
+        paint(out, sheared(near, off, -sn * fx * amp, True), 0, 0, fh, fw)   # fern, dunkler
+        paint(out, sheared(near, 0, sn * fx * amp, False), 0, 0, fh, fw)    # nah
         paint(out, rest, 0, sink, fh, fw)
         return {p: c for p, c in out.items() if 0 <= p[0] < fw and 0 <= p[1] < fh}
     # vorn/hinten/schräg: welches Bild-Bein ist das linke der Figur?
