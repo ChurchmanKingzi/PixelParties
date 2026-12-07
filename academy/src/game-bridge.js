@@ -4,6 +4,14 @@
 //   Duelle:  io.duel schickt Rowans aktuelles Deck an das Spiel; der Server spielt eine echte Partie gegen
 //            public/campaign/decks/academy_<figur>.txt und meldet Sieg oder Niederlage zurück. Rowans Kartenrückseite ist die in
 //            „Pockets“ gewählte Academy-Sleeve (S.sleeve, nur gesammelte; sonst die Standardrückseite, nie die des Accounts).
+//            Ausnahmen je Duell-Schritt: deckOverride (Rowan spielt ein Deck außerhalb seiner Sammlung), deckId (anderes Gegnerdeck
+//            als academy_<figur>.txt), swap (Swap Night: die Figur spielt Rowans Deck) und opponentDeckOverride (das Gegnerdeck
+//            AUSDRÜCKLICH, Form wie S.deck; geht vor deckId und swap; server.js spielt es wie bei swap statt der Deckdatei, nach
+//            derselben Prüfung wie das Spielerdeck). Town Rally (97a-rally-shop.js): Station „draft“ – Mika spielt ihr Draft-Deck,
+//            Station „swap“ – Josie spielt Rowans RALLYE-Deck. Dazu checkDeck() (Liste der Probleme; ersetzt PPCards.problems,
+//            z. B. RL.problems gegen die Rallye-Box) und fixDeck() (async, öffnet den passenden Deck-Builder statt des normalen).
+//            Ohne checkDeck wird ein opponentDeckOverride nur grob geprüft (3 Heroes, 60 Karten im Hauptdeck). Nach dem Duell
+//            steht ein Startfehler in io.duelError (sonst null), damit eine Szene ihn von einer echten Niederlage unterscheiden kann.
 //   Skill Test: io.skillTest({ id, seats: [{ id, name }], avatar, simplified, ranked: false }) (Kartenclub 96-church.js, Rallye-Station
 //            97d-rally-kids.js) spielt eine echte Partie im Modus „Skill Test“: Rowan gegen EINEN CPU-Sitz mit dem Namen eines Kindes
 //            (server.js start_campaign_skilltest, ohne Wertung). Immer 1 gegen 1 (Spielgestalter 7.12.2026: mehr als zwei Spieler
@@ -167,6 +175,13 @@
     const d = over || S.deck || {};
     return { name: d.name || 'Rowan', heroes: (d.heroes || []).slice(0, 3), main: Object.assign({}, d.main || {}), potions: Object.assign({}, d.potions || {}), rar: d.rar && typeof d.rar === 'object' ? JSON.parse(JSON.stringify(d.rar)) : null };
   };
+  // Grobe Prüfung eines ausdrücklich übergebenen Gegnerdecks (step.opponentDeckOverride ohne checkDeck); genauer prüft server.js
+  const basicProblems = (d) => {
+    const sum = (o) => Object.values(o || {}).reduce((a, k) => a + (Number(k) || 0), 0), out = [];
+    if (!d || (d.heroes || []).length !== 3) out.push('The opposing deck needs exactly 3 Heroes.');
+    if (!d || sum(d.main) !== 60) out.push('The opposing deck needs exactly 60 cards (' + (d ? sum(d.main) : 0) + '/60).');
+    return out;
+  };
   const shownName = (id, step) => met(id) ? ((S.names && S.names[id]) || step.opponentName || id) : (aliasName(id) || step.opponentName || 'Opponent');
   const avatarOf = (id) => (DATA.px || []).indexOf(id) >= 0 ? '/academy/assets/sprites/' + id + '.png' : '/academy/assets/portraits/' + id + '.png';
 
@@ -208,11 +223,18 @@
     // step.deckOverride: ein Deck außerhalb der Sammlung (Friday Night Draft; der Aufrufer prüft es selbst), step.deckId: das Gegnerdeck
     // (academy_<deckId>.txt) statt dem der Figur, step.lines: eigene Sprüche ({ greeting, victory, defeat, heroKilled }), step.up: Rarities des Gegnerdecks.
     // step.swap (Swap Night, 96-lanes.js): Rowan spielt step.deckOverride (das Deck der Figur), die Figur spielt Rowans Deck (opponentDeck) – das muss legal sein
-    let probs = window.PPCards && (!step.deckOverride || step.swap) ? window.PPCards.problems() : [];
+    // step.opponentDeckOverride / checkDeck / fixDeck: siehe Kopf (Town Rally). Getter werden erst beim Senden gelesen (nach fixDeck).
+    io.duelError = null;
+    const hasOpp = () => { try { return !!step.opponentDeckOverride; } catch (e) { return false; } };
+    let check = null, fix = null;
+    if (typeof step.checkDeck === 'function') { check = () => { try { return step.checkDeck() || []; } catch (e) { return ['The deck could not be checked.']; } }; fix = typeof step.fixDeck === 'function' ? step.fixDeck : null; }
+    else if (hasOpp()) check = () => basicProblems(step.opponentDeckOverride);
+    else if (window.PPCards && (!step.deckOverride || step.swap)) { check = () => window.PPCards.problems(); fix = gameEditor; }
+    let probs = check ? check() : [];
     if (probs.length) {
       await say({ text: 'Your deck is not legal yet: ' + probs.slice(0, 2).join(' ') + ' Fix it before the duel.' });
-      await gameEditor();
-      probs = window.PPCards.problems();
+      if (fix) { try { await fix(); } catch (e) {} }
+      probs = check();
       if (probs.length) { await say({ text: 'You forfeit the duel.' }); return false; }
     }
     $('spk').hidden = false; $('spk').textContent = 'DUEL'; $('txt').className = '';
@@ -227,10 +249,11 @@
       // opponentUp: Karten, die Rowan der Figur in höherer Seltenheit geschenkt hat (S.npcDeckUp, 49-card-gifts.js); der Server ersetzt
       // damit im Gegnerdeck je eine niedrigere Kopie (server.js, academyOpponentRarities).
       const up = step.up || (S.npcDeckUp && S.npcDeckUp[id]) || null;
-      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), opponentDeck: step.swap ? deckForServer() : null, playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
+      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), opponentDeck: hasOpp() ? deckForServer(step.opponentDeckOverride) : step.swap ? deckForServer() : null, playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
     });
     duelEndedAt = Date.now(); window.ppDuelOn = false;
     resendMusic();
+    io.duelError = result.error || null;
     if (result.error) await say({ text: 'The duel could not start: ' + result.error });
     return !!result.won;
   };
