@@ -183,6 +183,79 @@ def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None):
     paint(out, rest, 0, sink, fh, fw)
     return out
 
+# Figuren, deren Original schon eine Gehpose ist (Spielgestalter: „Tomi ist standardmäßig in einer Schrittbewegung – bei ihm
+# wäre die Default-Pose nicht das mittlere Frame“): Das Original ist dann selbst ein Schrittbild (rechtes Bein vorn), die
+# Beine sind getrennt zu sehen. Ihr Blatt hat 4 Zeilen: 0 Original (Stand), 1 linker Fuß vor (Beine tauschen die Stellung),
+# 2 rechter Fuß vor (Original-Beine), 3 Mittelbild (Beine unter dem Körper, beide Füße am Boden); Laufzyklus 1, 3, 2, 3
+# (engine.js, walkFrame). hip: oberste Beinzeile; legs: Farben von Hose und Schuhen.
+STRIDE = {
+    'tomi': {'hip': 20, 'legs': {'#161c34', '#2a3864', '#3c5290', '#2a2a34', '#b4b4cc', '#9e9eb3', '#f4f0e8'}},
+}
+
+def bend(leg, dx, dy):
+    """ein Bein zeilenweise scheren/strecken: oben fest, unten um (dx, dy) versetzt; beim Strecken wird die Zeile darüber
+    wiederholt, damit keine Lücke entsteht (das Bein bleibt ganz)"""
+    if not leg: return {}
+    top, bot = min(y for x, y in leg), max(y for x, y in leg)
+    span = max(1, bot - top); rows = {}
+    for (x, y), c in leg.items(): rows.setdefault(y, {})[x] = c
+    out = {}; prev = None
+    for y in range(top, bot + 1):
+        t = (y - top) / span; ox, ny = round(dx * t), y + round(dy * t)
+        if prev is not None:
+            for gy in range(prev[0] + 1, ny):                 # Lücke beim Strecken: vorige Zeile wiederholen
+                for x, c in prev[1].items(): out[(x + prev[2], gy)] = c
+        r = rows.get(y, {})
+        for x, c in r.items(): out[(x + ox, ny)] = c
+        prev = (ny, r, ox)
+    return out
+
+def stride_frames(px, d, spec, fw, fh):
+    """→ (links vor, rechts vor, Mittelbild) für eine Figur mit Gehpose im Original"""
+    hexc = lambda c: '#%02x%02x%02x' % c[:3]
+    legpx = {p: c for p, c in px.items() if p[1] >= spec['hip'] and hexc(c) in spec['legs']}
+    rest = {p: c for p, c in px.items() if p not in legpx}
+    ybot = max(y for x, y in legpx)
+    xs = sorted({x for x, y in legpx if y >= ybot - 3})          # Lücke zwischen den Unterschenkeln
+    gap = next(((a + b) / 2 for a, b in zip(xs, xs[1:]) if b > a + 1), None)
+    if gap is None: gap = (xs[0] + xs[-1]) / 2
+    A = {p: c for p, c in legpx.items() if p[0] < gap}; B = {p: c for p, c in legpx.items() if p[0] >= gap}
+    foot = lambda L: ((min(x for x, y in L if y >= max(yy for _, yy in L) - 1) + max(x for x, y in L if y >= max(yy for _, yy in L) - 1)) / 2, max(y for x, y in L))
+    (ax_, ay), (bx_, by) = foot(A), foot(B)
+    fx, fy = FACE[d]
+    # nahes Bein: rechtes Bein ist im Original vorn; rechte Seite der Figur liegt in Richtung (−fy, fx), y nach unten
+    rx, ry = -fy, fx
+    if fy == 0: near_B = (bx_ - ax_) * fx > 0 if ry > 0 else (bx_ - ax_) * fx < 0     # Seite: rechtes (vorderes) Bein nah bei Blick nach Osten
+    else: near_B = by >= ay
+    order = lambda a, b: (a, b) if near_B else (b, a)               # erst fern, dann nah
+    def compose(LA, LB, sink):
+        out = {}
+        for L in order(LA, LB): paint(out, L, 0, 0, fh, fw)
+        paint(out, rest, 0, sink, fh, fw)
+        return {p: c for p, c in out.items() if 0 <= p[0] < fw and 0 <= p[1] < fh}
+    if fy == 0:
+        # von der Seite: Tomis Oberschenkel setzen weit auseinander an, getauschte Beine kreuzten sich zum X. Die Stellung bleibt,
+        # getauscht wird, welches Bein nah ist: das bisher nahe verliert seine hellen Töne und liegt hinten, das ferne bekommt
+        # innen hellere Töne der Figur und liegt vorn (wie Rowans zwei Schrittbilder, die sich nur so unterscheiden)
+        cols = set(px.values())
+        dk = {c: min([k for k in cols if lum(k) < lum(c) - 6 and lum(k) > 40] or [c], key=lambda k: sum((a - b) ** 2 for a, b in zip(k[:3], (v * 0.72 for v in c[:3])))) if lum(c) > 70 else c for c in cols}
+        lt = {c: min([k for k in cols if lum(k) > lum(c) + 6] or [c], key=lambda k: sum((a - b) ** 2 for a, b in zip(k[:3], (v * 1.4 for v in c[:3])))) if lum(c) > 40 else c for c in cols}
+        def recol(L, m, inner_only):
+            return {(x, y): (m[c] if not inner_only or all((x + ex, y) in L for ex in (-1, 1)) else c) for (x, y), c in L.items()}
+        nearL, farL = (B, A) if near_B else (A, B)
+        out = {}
+        paint(out, recol(nearL, dk, False), 0, 0, fh, fw)
+        paint(out, recol(farL, lt, True), 0, 0, fh, fw)
+        paint(out, rest, 0, 1, fh, fw)
+        swapped = {p: c for p, c in out.items() if 0 <= p[0] < fw and 0 <= p[1] < fh}
+    else:
+        swapped = compose(bend(A, 0, by - ay), bend(B, 0, ay - by), 1)
+    right = compose(A, B, 1)
+    mx = (ax_ + bx_) / 2
+    yb = max(ay, by)
+    mid = compose(bend(A, round((mx - ax_) * 0.75) if fy == 0 else 0, yb - ay), bend(B, round((mx - bx_) * 0.75) if fy == 0 else 0, yb - by), 0)
+    return swapped, right, mid
+
 def build(name):
     j = json.load(open(os.path.join(CS, name + '.json'), encoding='utf-8'))
     fw = j['frameWidth']; im = Image.open(os.path.join(CS, j['sheet'])).convert('RGBA'); fh = im.height
@@ -191,7 +264,8 @@ def build(name):
     ys = [y for x, y in fr[0]]
     cap = max(2, round((max(ys) - min(ys) + 1) * 0.28))       # Beine höchstens gut ein Viertel der Figur
     legs0 = find_legs(fr[0], ax, cap)
-    out = Image.new('RGBA', (fw * N, fh * PH), (0, 0, 0, 0))
+    spec = STRIDE.get(name)
+    out = Image.new('RGBA', (fw * N, fh * (4 if spec else PH)), (0, 0, 0, 0))
     info = {}
     leg_h = LEGS.get(name) or ((legs0[2] - legs0[1]) if legs0 else cap)   # Beinlänge (Vorderansicht), gilt für alle Ansichten
     shade = shade_map({c for f in fr for c in f.values()})
@@ -205,11 +279,16 @@ def build(name):
             ybot, xs = body_feet(px, ax)
             legs = (int(round((min(xs) + max(xs)) / 2)), ybot - leg_h, ybot)
         info[d] = legs
+        if spec:
+            for ph, fr_ in zip((1, 2, 3), stride_frames(px, d, spec, fw, fh)):
+                for (x, y), c in fr_.items(): out.putpixel((d * fw + x, ph * fh + y), c)
+            for (x, y), c in px.items(): out.putpixel((d * fw + x, y), c)
+            continue
         for ph, lf in ((1, True), (2, False)):
             for (x, y), c in step(px, d, lf, legs, fw, fh, ax, shade, prop).items(): out.putpixel((d * fw + x, ph * fh + y), c)
         for (x, y), c in px.items(): out.putpixel((d * fw + x, y), c)
     out.save(os.path.join(CS, name + '_walk.png'))
-    return {'w': fw, 'h': fh, 'leg': leg_h, 'legs': {str(d): (list(v) if v else None) for d, v in info.items()}}
+    return {'w': fw, 'h': fh, 'rows': 4 if spec else PH, 'leg': leg_h, 'legs': {str(d): (list(v) if v else None) for d, v in info.items()}}
 
 def main():
     names = [a for a in sys.argv[1:] if not a.startswith('--')]
@@ -219,6 +298,7 @@ def main():
     idx = json.load(open(idx_path, encoding='utf-8')) if os.path.exists(idx_path) else {}
     for n in todo:
         r = build(n); idx[n] = {'w': r['w'], 'h': r['h']}
+        if r['rows'] != PH: idx[n]['rows'] = r['rows']
         bad = [d for d, v in r['legs'].items() if v is None]
         print(n, 'Beinlänge', r['leg'], 'ohne Naht:', ','.join(d for d in r['legs'] if FACE[int(d)][1] and r['legs'][d] is None))
     idx = {k: idx[k] for k in sorted(idx) if k in allnames}

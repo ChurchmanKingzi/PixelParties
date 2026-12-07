@@ -85847,13 +85847,13 @@ function locationMusic(){ if (musicOverride) return; const l = W.locations[S.loc
 
 // ───────── Figuren: Ganzkörper-Sprites aus den Porträt-Sheets (Bild 256x320) ─────────
 // Laufbilder der Figuren mit 8-Richtungs-Charset (academy/tools/walk.py): assets/charsets/<id>_walk.png, 8 Ansichten S SE E NE N NW
-// W SW nebeneinander, 3 Zeilen Stand / linker Fuß vor / rechter Fuß vor. Auf der Karte (Personen, Follower, Szenen-Figuren) ersetzen
+// W SW nebeneinander, 3 Zeilen Stand / linker Fuß vor / rechter Fuß vor (rows 4 in walk.json: dazu das Mittelbild). Auf der Karte (Personen, Follower, Szenen-Figuren) ersetzen
 // sie den einzelnen Sprite (rec.small); rec.px bleibt der Sprite für Köpfe und Porträt-Ausschnitte.
 const walkIdx = fetch('assets/charsets/walk.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
 function loadWalk(id, info){
   return new Promise(done => { const im = new Image();
     im.onload = () => { try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0);
-      c.ppNative = true; c.ppDirs = 8; c.ppFW = info.w; c.ppRows = 3; im.src = ''; done(c); } catch (e) { console.warn('walk', id, e); done(null); } };
+      c.ppNative = true; c.ppDirs = 8; c.ppFW = info.w; c.ppRows = info.rows || 3; im.onerror = null; im.src = ''; done(c); } catch (e) { console.warn('walk', id, e); done(null); } };
     im.onerror = () => done(null); im.src = 'assets/charsets/' + id + '_walk.png'; });
 }
 const figs = new Map(); let figChain = Promise.resolve();
@@ -85864,7 +85864,7 @@ function loadFig(id){
   rec.p = figChain = figChain.then(() => isPx ? walkIdx : null).then(idx => new Promise(done => {
     const im = new Image();
     im.onload = () => {
-      if (isPx) { try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0); c.ppNative = true; rec.px = c; rec.small = c; } catch (e) { console.warn('sprite', id, e); } im.src = '';
+      if (isPx) { try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0); c.ppNative = true; rec.px = c; rec.small = c; } catch (e) { console.warn('sprite', id, e); } im.onerror = null; im.src = '';   // ohne onerror: src = '' löst sonst einen Fehler aus, der das Laden vor dem Laufblatt beendet
         const fin = (w) => { if (w) rec.small = w; rec.ok = !!rec.small; done(rec); };
         if (rec.small && idx && idx[id]) loadWalk(id, idx[id]).then(fin); else fin(null);
         return; }
