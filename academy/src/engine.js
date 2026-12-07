@@ -27,7 +27,7 @@
 //   setPeople(list)   list of { id, name, sprite (canvas 18x22), place (place id) | near: [map, tx, ty] (a free cell at or close to that cell) | map + x + y (pixels) | map alone (a free spot in that room) }
 //   goPlace(id), goTo(map, tx, ty), where() -> { map, x, y, place, inside }, say(title, text), pause(bool),
 //   shrink(image, sx, sy, sw, sh) -> canvas 18x22 (a small outlined figure from a portrait), destroy(), D, P, area(id)
-//   hasPlace(id), placeOf(id) -> map id, setHero(canvas; Charset: canvas.ppDirs Ansichten à canvas.ppFW px nebeneinander, Reihenfolge S SE E NE N NW W SW), setGerman(bool) (switch the interface language later),
+//   hasPlace(id), placeOf(id) -> map id, setHero(canvas; Charset: canvas.ppDirs Ansichten à canvas.ppFW px nebeneinander, Reihenfolge S SE E NE N NW W SW; canvas.ppRows = 3: Zeilen Stand, linker Fuß vor, rechter Fuß vor), setGerman(bool) (switch the interface language later),
 //   addMap(id, map) registers a map made at runtime (doors work inside rooms too: area(id).doors.push([x, y, toMapId, 0, -1]) on the
 //   floor cell below a wall opens a door in that wall; the room behind it names its way back in `out`),
 //   setFollowers(list of { id, name, sprite }) figures that trail the player; route(map, tx, ty) -> { dist, step, maps } the walking
@@ -571,9 +571,22 @@
       if (mx || my) o.dir = dirOf(mx, my);
       if (o.x === tx && o.y === ty) { o.path.shift(); if (!o.path.length) { o.moving = false; if (o.endFace) setFace(o, o.endFace); } }
     }
+    // Schritte hörbar (Ton-Regel): ein leiser Schritt, sobald ein Fuß aufsetzt — im Laufzyklus 1-0-2-0 jedes zweite Bild
+    // (linker und rechter Fuß vor). Drinnen härter (Holz, Fliesen), draußen weicher, der rechte Fuß etwas tiefer, dazu ein
+    // Hauch Zufall, damit es nicht maschinell klingt. Figuren in Zwischensequenzen leiser und nur, solange sie im Bild sind.
+    function footstep(o, vol) {
+      if (!o.moving) { o.stepHeard = -1; return; }
+      const n = Math.floor(o.step || 0);
+      if (n === o.stepHeard) return;
+      o.stepHeard = n;
+      if (n & 1 || typeof sfx !== 'function') return;
+      try { sfx('footstep', vol, { rate: (A.inside ? 1.12 : 0.9) * (n & 2 ? 0.93 : 1) * (0.96 + Math.random() * 0.08) }); } catch (e) {}
+    }
     function cutTick() {
       for (const o of [cut.me, ...cut.actors.values()]) cutStepObj(o);
       P.x = cut.me.x; P.y = cut.me.y; P.face = cut.me.face; P.dir = cut.me.dir || 0; P.moving = !!cut.me.moving; P.step = cut.me.step || 0;
+      if (!cut.hurry) footstep(P, 0.16);           // im Schnelldurchlauf stumm
+      for (const o of cut.actors.values()) if (!cut.hurry && Math.abs(o.x - cam.x - VW / 2) < VW / 2 + 8 && Math.abs(o.y - cam.y - VH / 2) < VH / 2 + 16) footstep(o, 0.09); else o.stepHeard = -1;
       // Kamera: ganzzahlige Schritte, Tempo steigt an und fällt vor dem Ziel wieder ab
       const w = cutCamWant(cutCamPoint()), dx = w.x - cam.x, dy = w.y - cam.y, d = Math.hypot(dx, dy);
       if (cut.camSnap) { cam.x = w.x; cam.y = w.y; cut.camSnap = false; cut.camRun = 0; }
@@ -611,7 +624,7 @@
     // Sprechende Figur: ein kleiner Pixel-Pfeil über dem Kopf, hüpft im Takt um ein Pixel (steps, kein weiches Pulsieren)
     function cutDrawSpeaker(time) {
       const o = cut && cut.speaker ? cutObj(cut.speaker) : null; if (!o || objMap(o) !== A.id || (o === cut.me && cut.hideMe)) return;
-      const sh = o === cut.me ? hero : (typeof o.sprite === 'function' ? o.sprite() : o.sprite), h = sh && sh.ppNative ? sh.height : 22;
+      const sh = o === cut.me ? hero : (typeof o.sprite === 'function' ? o.sprite() : o.sprite), h = figH(sh);
       const x = Math.round(o.x) - cam.x, y = Math.round(o.y) - h - 6 - cam.y + (Math.floor(time / 400) % 2);
       g.fillStyle = '#141020'; g.fillRect(x - 4, y - 1, 9, 4); g.fillRect(x - 3, y + 3, 7, 1); g.fillRect(x - 2, y + 4, 5, 1); g.fillRect(x - 1, y + 5, 3, 1);
       g.fillStyle = '#e8c170'; g.fillRect(x - 3, y, 7, 2); g.fillRect(x - 2, y + 2, 5, 1); g.fillRect(x - 1, y + 3, 3, 1); g.fillRect(x, y + 4, 1, 1);
@@ -771,6 +784,7 @@
         if (dx && dy) { P.diag = P.dir; P.diagT = 0.12; } else if (P.diagT > 0) P.diagT -= dt; }
       else if (P.diagT > 0) { P.dir = P.diag; P.face = dirFace(P.dir, P.face); P.diagT = 0; }
       P.step = P.moving ? P.step + dt * (run ? 11 : 7) : 0;
+      footstep(P, run ? 0.2 : 0.16);
       if (P.moving && followers.length) { const l = trail[0]; if (!l || Math.abs(l[0] - P.x) + Math.abs(l[1] - P.y) >= 2) { trail.unshift([P.x, P.y]); if (trail.length > 40 + followers.length * 12) trail.pop(); } }
       const mw = A.w * T, mh = A.h * T;
       // Kamera aus der GERUNDETEN Spielerposition: so steht der Spieler pixelfest und die Welt scrollt in ganzen Pixeln (sonst springt
@@ -816,12 +830,22 @@
     }
     // Breite einer Figur: Charset (ppDirs Ansichten nebeneinander, je ppFW breit), eigener Sprite (ppNative) oder altes 18×22-Raster
     const figW = (sh) => sh && sh.ppDirs ? sh.ppFW : sh && sh.ppNative ? sh.width : 18;
+    const figH = (sh) => sh && sh.ppNative ? sh.height / (sh.ppRows || 1) : 22;   // Höhe eines Bildes (Charset: eine Zeile)
+    // Laufbild: Charset mit Laufphasen im Zyklus linker Fuß – Stand – rechter Fuß – Stand (step zählt ~7 Schritte/s, rennend 11),
+    // sonst wie bisher abwechselnd 0/1 (1 px Wippen)
+    const WALK = [1, 0, 2, 0];
+    const walkFrame = (sh, moving, step) => !moving ? 0 : sh && sh.ppRows > 1 ? WALK[Math.floor(step || 0) & 3] : Math.floor(step || 0) % 2;
     function drawFigure(sheet, frame, wx, wy, face, dir) {
       wx = Math.round(wx); wy = Math.round(wy);   // erst die Weltposition auf ganze Pixel, dann versetzen (Breite und Kamera sind ganzzahlig)
       const x = wx - 9 - cam.x, y = wy - 21 - cam.y;
       g.fillStyle = '#141020'; for (let i = -5; i <= 5; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0 && Math.abs(i) < 6 - j * 2) g.fillRect(Math.round(wx - cam.x) + i, Math.round(wy - cam.y) + j, 1, 1);
-      // Charset: die Ansicht der Blickrichtung (kein Spiegeln: jede Richtung ist eigens gezeichnet), beim Gehen 1 px Wippen
-      if (sheet.ppDirs) { const w = sheet.ppFW, h = sheet.height, k = ((dir | 0) % sheet.ppDirs + sheet.ppDirs) % sheet.ppDirs; g.drawImage(sheet, k * w, 0, w, h, wx - (w >> 1) - cam.x, wy - h + 1 - cam.y + (frame ? 1 : 0), w, h); return; }
+      // Charset: die Ansicht der Blickrichtung (kein Spiegeln: jede Richtung ist eigens gezeichnet). Mit Laufphasen (ppRows = 3:
+      // Zeile 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor; das Wippen steckt in den Bildern) ist frame die Zeile, sonst 1 px Wippen.
+      if (sheet.ppDirs) {
+        const w = sheet.ppFW, rows = sheet.ppRows || 1, h = sheet.height / rows, k = ((dir | 0) % sheet.ppDirs + sheet.ppDirs) % sheet.ppDirs;
+        const r = rows > 1 ? Math.min(rows - 1, frame | 0) : 0, bob = rows > 1 ? 0 : (frame ? 1 : 0);
+        g.drawImage(sheet, k * w, r * h, w, h, wx - (w >> 1) - cam.x, wy - h + 1 - cam.y + bob, w, h); return;
+      }
       if (sheet.ppNative) { const w = sheet.width, h = sheet.height, nx = wx - (w >> 1) - cam.x, ny = wy - h + 1 - cam.y + (frame ? 1 : 0); if (face < 0) { g.save(); g.translate(nx + w, ny); g.scale(-1, 1); g.drawImage(sheet, 0, 0); g.restore(); } else g.drawImage(sheet, nx, ny); return; }
       const sx = sheet.width >= 36 ? frame * 18 : 0, oy = sheet.width >= 36 ? 0 : frame;
       if (face < 0) { g.save(); g.translate(x + 18, y + oy); g.scale(-1, 1); g.drawImage(sheet, sx, 0, 18, 22, 0, 0, 18, 22); g.restore(); }
@@ -847,12 +871,12 @@
       if (!cut) followers.forEach((f, i) => { const t = along(20 * (i + 1)) || [P.x, P.y - 1]; f.x = t[0]; f.y = t[1]; f.face = t[0] < P.x - 1 ? 1 : t[0] > P.x + 1 ? -1 : P.face; figs.push({ y: f.y - 0.01, x: f.x, p: f, walk: true, sheet: f.sprite }); });
       if (noFigs) figs.length = 0;
       figs.sort((a, b) => a.y - b.y);
-      const drawFig = f => f.cut ? drawFigure(f.sheet, f.p.moving ? Math.floor(f.p.step) % 2 : 0, f.p.x, f.p.y, f.p.face, f.p.dir) : f.me ? drawFigure(hero, P.moving ? Math.floor(P.step) % 2 : 0, P.x, P.y, P.face, P.dir) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
+      const drawFig = f => f.cut ? drawFigure(f.sheet, walkFrame(f.sheet, f.p.moving, f.p.step), f.p.x, f.p.y, f.p.face, f.p.dir) : f.me ? drawFigure(hero, walkFrame(hero, P.moving, P.step), P.x, P.y, P.face, P.dir) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
       const list = [];
       for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (!OMf(o[0])[6] && o[1] > xa && o[1] < xb) list.push(o);
       let floor = 0;
       for (const f of figs) {
-        const sw = figW(f.sheet), sh = f.sheet && f.sheet.ppNative ? f.sheet.height : 22;
+        const sw = figW(f.sheet), sh = figH(f.sheet);
         f.bx = Math.round(f.x - sw / 2) - 1; f.by = Math.round(f.y - sh) - 1; f.bw = sw + 2; f.bh = sh + 5; f.at = floor; f.again = [];
         for (let i = 0; i < list.length; i++) {
           const o = list[i], m = OMf(o[0]), ox = o[1] - m[8], oy = o[2] - m[3];
