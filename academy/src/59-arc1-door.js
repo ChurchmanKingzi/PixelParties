@@ -716,10 +716,10 @@ scene("umb_hearing", {
     { show: "vicar" },
     { text: "A tall room at the top of the main building, dark wood and navy leather, one wall of windows over the Quad. The desk is bare except for a blotter, a brass ship's clock and a single card in a block of clear resin." },
     { text: "The Chancellor's chair is turned a little to one side, so that she faces the Quad and not the north windows. She doesn't look up until you have sat down. The chair is lower than hers." },
-    LEARN("okonkwo_7"),
+    LEARN("vicar_7"),
     SAY("vicar", "\"Sit down, Mr. Vance. You are in trouble.\" A pause, measured. \"That is commoner in this room than I would like.\""),
     SAY("vicar", "\"The proctor's book says you were on the north ridge after dark. You told him so yourself, which I note.\" She closes the book. \"Umbra House is closed. That is the whole of the position.\""),
-    LEARN("okonkwo_dislike_3"),
+    LEARN("vicar_dislike_3"),
     SAY("vicar", "\"Who was with you?\""),
     { choice: [
       { text: "\"Nobody.\"", steps: [ME("\"Nobody.\""),

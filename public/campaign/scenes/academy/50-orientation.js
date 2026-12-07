@@ -584,7 +584,7 @@ scene("or_hall", {
     SAY("vicar", "\"Good morning. You are the twelfth intake of this Academy. Four years. Three majors. One Ladder.\""),
     N("From the third row [[ed|a boy in a battered hat]] whoops, once. Nobody joins in. He seems pleased with it anyway."),
     SAY("vicar", "\"The position is this. We expect two things of you: that you attend, and that you are honest at the table. Everything else we can teach. Those two we cannot.\""),
-    LEARN("okonkwo_habit"),
+    LEARN("vicar_habit"),
     SAY("vicar", "\"The island ends, for students, where I say it ends. The wild interior by daylight only, and never alone. Umbra House, on the north ridge, is closed. Keep off.\""),
     N("She says it to the back wall. Behind her the hologram table is dark, and she doesn't look at it."),
     LEARN("vicar_x_umbra_closed"),

@@ -49,13 +49,21 @@
   let CDB = null, POOL = null, loading = null, ART = null, MASKS = null;
   const POOLS = {};
   const card = (n) => (CDB && CDB[n]) || null;
+  // Kampagnen-Bann (Spielgestalter): Cosmic-Depths-Karten spielt allein der Visitor. Sie kommen in keinem Booster, Laden,
+  // Draft, Fund oder Geschenk der Kampagne vor. window.PPBanned(name) gilt auch für fnd.js und 95-rewards.js.
+  const BANNED = new Set(['Analyzer from the Cosmic Depths', 'Gatherer from the Cosmic Depths', 'Life-Searcher from the Cosmic Depths',
+    'Invader from the Cosmic Depths', 'Argos, the Eye of the Cosmos', 'The Cosmic Depths', 'Arrival from the Cosmic Depths',
+    'Cosmic Malfunction', 'Cosmic Manipulation']);
+  const banned = (x) => { const n = typeof x === 'string' ? x : x && (x.n || x.name); const c = typeof x === 'string' ? card(x) : x;
+    return BANNED.has(n) || !!(c && (c.ar || c.archetype) === 'Cosmic Depths'); };
+  window.PPBanned = banned;
 
   // ── Laden der Kartendaten ──
   function load() {
     if (CDB) return Promise.resolve(CDB);
     if (!loading) loading = fetch('cards.json').then(r => r.json()).then(list => {
       CDB = {}; for (const c of list) CDB[c.n] = c;
-      POOL = list.filter(c => c.art && c.t !== 'Ascended Hero').map(c => c.n);
+      POOL = list.filter(c => c.art && c.t !== 'Ascended Hero' && !banned(c)).map(c => c.n);
       return CDB;
     }).catch(e => { console.warn('cards.json', e); CDB = {}; POOL = []; return CDB; });
     return loading;
@@ -74,7 +82,7 @@
     if (POOLS[id]) return POOLS[id];
     if (!R || !R.cardsOfPack) return POOL;
     const ai = await artIndex();
-    const list = Object.values(CDB).filter(c => ai ? true : !!c.art).map(c => ({ name: c.n, cardType: c.t, setID: c.set, archetype: c.ar }));
+    const list = Object.values(CDB).filter(c => (ai ? true : !!c.art) && !banned(c)).map(c => ({ name: c.n, cardType: c.t, setID: c.set, archetype: c.ar }));
     return (POOLS[id] = R.cardsOfPack(id, list, ai || undefined).map(c => c.name));
   }
   // Umbra/Stained/Storm nur für Karten mit Motiv-Maske (wie der Server); im Playtest ohne Masken jede Karte.
@@ -474,5 +482,5 @@
   window.PPCards = { ensure, problems, open, shop, openBooster, load, SHOPS, decks, setDecks, syncDecks: () => syncDecks(S),
     PACKS, packItem, packFor, isPack, packKeys, packCount, poolOf, unlocked, openPacks, nextRelease, RELEASE, weighted,
     card, artDiv, rtag, showDetail, cardTile, LABEL, maskFn,
-    poolNow: () => POOL || null };   // poolNow: alle Kartennamen mit Motiv, sobald load() fertig ist (sonst null)   // Kartenanzeige für andere Fenster (Friday Night Draft, fnd.js)
+    poolNow: () => POOL || null, banned };   // poolNow: alle Kartennamen mit Motiv, sobald load() fertig ist (sonst null)   // Kartenanzeige für andere Fenster (Friday Night Draft, fnd.js)
 })();

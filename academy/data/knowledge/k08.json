@@ -132,12 +132,6 @@
    "text": "He sits with his back to a wall and counts the ways out of a place.",
    "deep": false
   },
-  "tobias_x_leaves_flowers": {
-   "who": "tobias",
-   "cat": "relation",
-   "text": "He is very probably the one leaving unsigned flowers on Fiona's porch.",
-   "deep": true
-  },
   "tobias_x_bacon": {
    "who": "tobias",
    "cat": "like",
@@ -166,12 +160,6 @@
    "who": "freya",
    "cat": "family",
    "text": "Her grandmother, by her account, was nobody's idea of a prim old lady.",
-   "deep": false
-  },
-  "freya_x_fancies_tobias": {
-   "who": "freya",
-   "cat": "relation",
-   "text": "She fancies Tobias, who keeps turning her down because he is 'working'.",
    "deep": false
   },
   "freya_x_confides_hedda": {
@@ -527,12 +515,6 @@
    "cat": "opinion",
    "text": "He sneers at Fiona as 'the cove's witch' and at Sammy as her apprentice.",
    "deep": false
-  },
-  "gideon_x_avoids_fiona_eyes": {
-   "who": "gideon",
-   "cat": "tic",
-   "text": "He never once looks at Fiona, not even while talking about her.",
-   "deep": true
   },
   "tobias_x_watches_for_sammy": {
    "who": "tobias",
@@ -1013,6 +995,12 @@
    "cat": "event",
    "text": "On Inya's dare at Fiona's fire he told the whole circle his worst ranked loss, move by move.",
    "deep": false
+  },
+  "tobias_x_knows_flowers": {
+   "who": "tobias",
+   "cat": "relation",
+   "text": "He knows who has been leaving unsigned flowers on Fiona's porch, and will not say.",
+   "deep": true
   }
  },
  "sources": [
@@ -1778,7 +1766,7 @@
    "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
   },
   {
-   "key": "tobias_x_leaves_flowers",
+   "key": "tobias_x_knows_flowers",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
    "day": 3,
@@ -1790,17 +1778,6 @@
   },
   {
    "key": "freya_x_always_dare",
-   "scene": "tod_night",
-   "file": "42-truth-or-dare.js",
-   "day": 3,
-   "from": "21:45",
-   "to": "00:30",
-   "how": "seen",
-   "learner": "rowan,fiona,sammy,tobias,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
-   "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
-  },
-  {
-   "key": "freya_x_fancies_tobias",
    "scene": "tod_night",
    "file": "42-truth-or-dare.js",
    "day": 3,
@@ -3440,17 +3417,6 @@
    "to": "08:05",
    "how": "seen",
    "learner": "rowan,sammy,gideon,marit",
-   "note": "Ranglisten-Brett auf dem Quad"
-  },
-  {
-   "key": "gideon_x_avoids_fiona_eyes",
-   "scene": "sf_defend",
-   "file": "43-sammy-fiona.js",
-   "day": 12,
-   "from": "07:45",
-   "to": "08:05",
-   "how": "inferred",
-   "learner": "rowan",
    "note": "Ranglisten-Brett auf dem Quad"
   },
   {

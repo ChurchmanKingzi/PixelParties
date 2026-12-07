@@ -1011,7 +1011,7 @@ scene("talk_hedda_bonfire", {
     { when: DAY6AM, say: "hedda", text: "\"The clean grill held. Nobody put a sausage on it. I watched it for three hours.\"" },
     { when: DAY6AM, say: "hedda", text: "\"Thirty-eight gulls this morning. Three fewer. They don't like smoke.\" She shuts the notebook. \"Last night was good, though. I'm allowed to say both.\"" },
     Object.assign(LEARN("hedda_5"), { when: DAY6AM }),
-    T("hedda", "\"The boy from Rare Hall in the chef's bandana brought me a whole tray. He asked what I eat FIRST.\" She goes pink, and is furious about it. \"Nobody asks first.\""),
+    T("hedda", "\"The boy from Rare Hall in the chef's bandana brought me a whole tray. He asked what I eat FIRST.\" She says it like a complaint, and it is not one. \"Nobody asks first.\""),
     LEARN("hedda_x_rafa_tray"),
     FEEL("hedda", "rafa", 1, "Brought her a tray and asked what she eats first"),
     NOTE("hedda", "At the Bonfire Mixer a boy from Rare Hall in a chef's bandana asked her first what she eats. She has not recovered."),
@@ -1201,7 +1201,7 @@ scene("talk_hedda_tod", {
         T("hedda", "\"Nobody. That's how you know it was a proper argument.\"") ] },
       { text: "\"Sounds like you two secretly get on.\"", steps: [
         ME("\"Sounds like you two secretly get on.\""),
-        T("hedda", "\"We do NOT get on. We ARGUE.\" She goes pink to the ears. \"That's completely different. Write that down.\""),
+        T("hedda", "\"We do NOT get on. We ARGUE.\" She glares at you over the notebook. \"That's completely different. Write that down.\""),
         AFF("hedda", -1, "Said Ashton and I get on") ] },
       { text: "\"Maybe let him have his kippers? It's only breakfast.\"", steps: [
         ME("\"Maybe let him have his kippers? It's only breakfast.\""),

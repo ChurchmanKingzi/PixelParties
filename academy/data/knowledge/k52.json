@@ -24,12 +24,6 @@
    "deep": false,
    "text": "At the Bonfire Mixer he and Jessica waltzed to Ed's three guitar chords on wet sand, the only two people on the beach who knew the steps. Her 'one song' became three."
   },
-  "hedda_x_danced_rafa": {
-   "who": "hedda",
-   "cat": "event",
-   "deep": false,
-   "text": "At the Bonfire Mixer she danced once with Rafa, 'for inspection purposes', and then scrubbed the grill for a long time."
-  },
   "inya_x_dance_off_sunny": {
    "who": "inya",
    "cat": "event",
@@ -136,18 +130,6 @@
   },
   {
    "key": "ashton_x_waltz_jessica",
-   "scene": "bf_dance",
-   "file": "52b-mixer-dance.js",
-   "day": 5,
-   "from": "20:05",
-   "to": "20:45",
-   "how": "seen",
-   "learner": "rowan,nathan,baylee,inya,livvie,rana,tomi,hedda,trixie,freya,fiona,sammy,tobias,maisie,ed,viktor,dmitri,cas,rafa,marit,sunny,pippa,victoria,mikoto,teobalt,eloise,noor,freddie,jessica,ashton,odalys",
-   "cond": "immer",
-   "note": "Bonfire Mixer, Tag 5 (Teil 2: der Mixer selbst)"
-  },
-  {
-   "key": "hedda_x_danced_rafa",
    "scene": "bf_dance",
    "file": "52b-mixer-dance.js",
    "day": 5,

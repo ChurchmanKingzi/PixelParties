@@ -1903,7 +1903,7 @@ scene("talk_eloise_evening1", {
     { say: "eloise", text: "\"Marit says the sun goes down at seven here, all year. Like a shop.\" She paints. \"It doesn't go down. It goes orange, then a red like a bruise, then a blue that isn't anywhere in my box.\"" },
     { say: "eloise", text: "\"The Commons were having supper. Through the window it was all one yellow. Eighteen people, one yellow. I painted the window instead of the sky for a while.\"" },
     { say: "eloise", text: "\"Rare Hall had supper too, I think. I was there. There was soup. Marit says I ate it. I believe her; she was watching.\"" },
-    { when: F("eloise_said_lids"), say: "eloise", text: "\"Somebody put the lids back on my jars on the ferry. All of them but one. I found out who: a boy from Rare Hall with a stylus. He blushed when I said thank you. It was a good pink. I'd use it.\"" },
+    { when: F("eloise_said_lids"), say: "eloise", text: "\"Somebody put the lids back on my jars on the ferry. All of them but one. I found out who: a boy from Rare Hall with a stylus. He said it was a matter of evaporation and walked off. He had stylus ink on his thumb, a good blue. I'd use it.\"" },
     Object.assign({}, LEARN("junho_x_capped_jars"), { when: F("eloise_said_lids") }),
     { say: "eloise", text: "\"Tomorrow there's a board, Marit says, at a quarter to eight. I've written it on my hand twice, in case one of them washes off.\"" },
     { choice: [
@@ -1946,7 +1946,7 @@ scene("talk_eloise_classes", {
     Object.assign({}, LEARN("eloise_x_artless_card"), { when: D3 }),
     { when: D5, say: "eloise", text: "\"Card Design. Chuck asked what my card wants. I said, to look back at you. He said, 'Good. Now make it cost three.'\" A slow frown. \"I don't know what three costs. In color.\"" },
     Object.assign({}, LEARN("eloise_x_first_card", "eloise_want"), { when: D5 }),
-    { when: D5, say: "eloise", text: "\"And Jun-ho tidied my brushes while I was talking. Every one, by size. He didn't ask.\" A pause. \"It was wrong, and it was nice. I put them back the way they were afterward, and then I wished I hadn't.\"" },
+    { when: D5, say: "eloise", text: "\"And Jun-ho tidied my brushes while I was talking. Every one, by size. He didn't ask.\" A pause. \"It was wrong, but it was tidy. I put them back the way they were afterward.\"" },
     Object.assign({}, LEARN("junho_x_tidied_brushes"), { when: D5 }),
     { when: D3, say: "eloise", text: "\"This afternoon there's a fair, Marit says. Half past two. She wants a banner. I've got a sheet and three pots of red.\"" },
     { when: D5, say: "eloise", text: "\"Tonight there's a fire on your beach. I'm going to try to paint it. Fire is the hardest. It never holds still long enough to be the same color twice.\"" },

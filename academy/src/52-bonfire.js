@@ -208,7 +208,7 @@ scene("bf_song", {
     SAY("freya", "\"Altos! You are ALL altos! Louder, the altos!\""),
     { text: "On the next log Cas has taken up the marshmallows as a sport." },
     SAY("cas", "\"…and Yamaguchi's marshmallow is golden, folks, even, never once in the flame. That is distance. That is discipline. That is a boy who has read about this.\""),
-    { text: "Rafa goes round the circle with a tray, feeding people in order of how unhappy they look. He gets to you third, which you decide not to think about. Hedda takes her corn first, before anything, and goes pink when he notices." },
+    { text: "Rafa goes round the circle with a tray, feeding people in order of how unhappy they look. He gets to you third, which you decide not to think about. Hedda takes her corn first, before anything, and inspects it before she eats it." },
     WITNESS(["rowan", "hedda", "rafa"], "hedda_x_rafa_tray"),
     { text: "Trixie goes from log to log with her hands cupped round something she is introducing to people. And at the exact edge of the firelight, where the sand goes cold, [[sammy|a boy in a long black coat]] stands with his collar up, being mysterious at nobody." },
     { show: "odalys" },
