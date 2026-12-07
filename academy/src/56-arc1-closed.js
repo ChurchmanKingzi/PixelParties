@@ -144,7 +144,7 @@ scene("umb_rollcall", {
         { flag: "umb_rc_viktor" }, LEARN("viktor_x_watches_ashdown"),
         WH(MT("viktor"), NOTE("viktor", "Came to the first Lore class, sat in the back corner, and watched Professor Ashdown, not the slides.")) ] },
       { text: "Get your pencil out. Take notes.", steps: [
-        N("You write the date at the top of a clean page, and LORE & HISTORY, and underline it. Around you two hundred phones come up for the first slide."),
+        N("You write the date at the top of a clean page, and LORE & HISTORY, and underline it. Around you thirty-seven phones come up for the first slide."),
         { flag: "umb_rc_notes" }, LEARN("rowan_x_handwritten_notes") ] }
     ] },
     { jump: "lecture" },
@@ -184,7 +184,7 @@ scene("umb_rollcall", {
     WH(F("umb_rc_ashdown"), LEARN("ashdown_8")),
     N("She ends on the island itself: \"The island keeps its own counsel. So should a good historian, until she has two sources.\" Two rows in front of you, somebody writes that down twice."),
     TO(HM("10:30")),
-    N("The bell. The lights come up. Two hundred people discover they have legs."),
+    N("The bell. The lights come up. Thirty-eight people discover they have legs."),
     WH(OR(F("umb_rc_viktor"), F("umb_lore_late")), N("The corner seat at the back is empty. You didn't see him go. Nobody did; that seems to be the idea.")),
     WH(AND(NF("umb_rc_viktor"), NF("umb_lore_late")), N("When you look round, the back row is empty. Whoever was in the corner has gone without anybody seeing.")),
     // Zu spät gekommen: Ed hat den Namensaufruf gehört (wie seine Ersatzzeile in g2)

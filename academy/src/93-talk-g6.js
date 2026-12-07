@@ -892,7 +892,7 @@ TALK("gani", "classes", [
 
 TALK("gani", "club_fair", [
   TXT("On the fountain steps Gani is taping cables down in neat glow-yellow crosses for the demonstrations, headset on, counting.", AT6("gani", "fair")),
-  SAY("gani", "\"Demonstrations at half past three. Four hundred people, one portable table, and an extension cord I don't trust.\" Into the headset: \"Standing by.\" To you: \"Don't trip on my crosses. They're there so nobody trips.\"", AT6("gani", "fair")),
+  SAY("gani", "\"Demonstrations at half past three. A hundred and forty people, one portable table, and an extension cord I don't trust.\" Into the headset: \"Standing by.\" To you: \"Don't trip on my crosses. They're there so nobody trips.\"", AT6("gani", "fair")),
   { when: AT6("gani", "fair"), ...LEARN("gani_habit") },
   SAY("gani", "\"The fair went fine. The extension cord held.\" He pats a coil of it on his shoulder. \"I've thanked it. You laugh. It held.\"", (s) => WHERE("gani", s) !== "fair"),
   SAY("gani", "\"Friday's the bonfire. No rig, no lights, just fire. My night off. Fire never drops a cue.\"", (s) => WHERE("gani", s) !== "fair" && s.day <= 5),

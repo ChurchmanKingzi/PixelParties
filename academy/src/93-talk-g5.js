@@ -1770,7 +1770,7 @@ TALK("thandi", "day2", {
     "\"She's on the board. One hundred and seventh, because the placements went in order and she was first. Somebody on the lawn called that showing off.\" A pause. \"I'd like his name.\"",
     LEARN("georgie_x_placement", "thandi_x_guards_georgie"),
     // Orientation (9 bis etwa 15 Uhr): vorher die Ankündigung, danach der Rückblick
-    { when: (s) => s.day > 2 || s.minutes >= 900, say: "thandi", text: "\"Orientation ran long. The ten-year-old asked the Chancellor a question in front of four hundred people. It was a good question. I've written it down.\"" },
+    { when: (s) => s.day > 2 || s.minutes >= 900, say: "thandi", text: "\"Orientation ran long. The ten-year-old asked the Chancellor a question in front of the whole first year. It was a good question. I've written it down.\"" },
     { when: (s) => s.day === 2 && s.minutes < 900, say: "thandi", text: "\"Orientation at nine. Both of mine are going. The ten-year-old has prepared a question for the Chancellor, and I've asked him not to ask it.\"" },
     // Thesis: am Tag 1 schon erzählt, wenn Rowan „What do you study?“ gefragt hat (KNOWS thandi_3); sonst wie früher hier
     { when: (s) => !KNOWS(s, "thandi_3"), say: "thandi", text: "\"My thesis is a game where nobody is eliminated. My professors call that a lack of tension. I call it a thesis.\"" },

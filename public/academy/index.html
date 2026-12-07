@@ -38016,9 +38016,9 @@ scene("or_hall", {
   steps: [
     { when: (s) => s.minutes > T_START, jump: "late" },
     { when: (s) => s.minutes < HM("08:50"), text: "The Kowalczyk Lecture Hall is nearly empty. Mr. Grieve stands by the back doors with a ring of keys the size of a dinner plate and nods you in without a word." },
-    { when: (s) => s.minutes < HM("08:50"), text: "You sit, and wait, and watch two hundred seats fill up from the front: the first-years by collar, more or less, as if somebody had told them to. Nobody did." },
+    { when: (s) => s.minutes < HM("08:50"), text: "You sit, and wait, and watch the first rows fill up from the front: the first-years by collar, more or less, as if somebody had told them to. Nobody did. Behind them the tiers climb away empty." },
     AT(HM("08:56")),
-    N("Two hundred seats in tiers, and every desk has a felt playmat stretched over it where the writing surface ought to be. In the pit at the bottom sits a hologram table the size of a rowing boat, dark."),
+    N("Two hundred seats in tiers, far too many for thirty-eight first-years, and every desk has a felt playmat stretched over it where the writing surface ought to be. In the pit at the bottom sits a hologram table the size of a rowing boat, dark."),
     N("The strip lights make everyone faintly green. At the back the upper-years who were told to come stand along the wall in red team jackets, arms folded, doing their best to look frightening. Mr. Grieve has the keys."),
     LEARN("silas_1"),
     { choice: [
@@ -38044,7 +38044,7 @@ scene("or_hall", {
     { label: "late" },
     { flag: "or_hall_partial" },
     { set: { or_seat: "back" } },
-    N("Mr. Grieve opens the back door a hand's width, looks at you for exactly as long as it takes to be sure you know you're late, and lets you in. The strip lights hum. Two hundred seats; nobody turns around except the people who always do."),
+    N("Mr. Grieve opens the back door a hand's width, looks at you for exactly as long as it takes to be sure you know you're late, and lets you in. The strip lights hum. Thirty-seven first-years in the front rows; nobody turns around except the people who always do."),
     N("You stand against the back wall beside [[sunny|a tall, sun-browned girl]], who is taking notes standing up, and wait for a gap to sit down in."),
     LEARN("sunny_7"),
     { when: (s) => s.minutes < T_SIGN, text: "Down in the pit the Chancellor is reading something aloud from a small book, steadily, article after article." },
@@ -38175,7 +38175,7 @@ scene("or_hall", {
     N("A woman with a whistle around her neck doesn't come down to the pit. She just stands up in the front row and turns around."),
     MET("rox", "Coach Delgado"),
     SAY("rox", "\"Delgado. Practicum, Conditioning, Battle Team. Everybody up.\""),
-    N("Two hundred seats creak. The whole hall stands."),
+    N("Thirty-seven seats creak. The whole first year stands, and along the back wall the upper-years in red jackets straighten up out of habit."),
     { when: F("or_dozed"), jump: "rox_late" },
     SAY("rox", "\"Sit.\" They sit. \"Your legs are weak. Gym opens at seven.\" She sits down. It has taken forty seconds."),
     LEARN("rox_x_stand_up"),
@@ -38383,7 +38383,7 @@ scene("or_hall", {
     AT(T_B5),
     N("The side door bangs open so hard that the hologram table flickers. A big old man in a salt-stained coat comes in backward, talking over his shoulder to somebody outside, drops a sheaf of notes on the steps and leaves them there."),
     MET("chuck", "Chuck Kaboom"),
-    SAY("chuck", "\"Sorry! Sorry. The tide.\" He beams up at two hundred seats. \"Have I missed me? Founder, honorary lecturer, gloriously unreliable. Hello, Wren!\""),
+    SAY("chuck", "\"Sorry! Sorry. The tide.\" He beams up at thirty-seven first-years and a hundred and sixty-odd empty seats. \"Have I missed me? Founder, honorary lecturer, gloriously unreliable. Hello, Wren!\""),
     N("He waves at the third-year in the gold jacket. Wren waves back, with the scalpel she has been trimming card stock with all morning. The two people on either side of her move a seat away."),
     LEARN("wren_x_scalpel_wave"),
     SAY("chuck", "\"I'm meant to say something useful. Instead I'll tell you about the time I crossed the Sandlands with Tarleinn. We had one canteen between us, and Tarleinn said —\""),
@@ -38410,7 +38410,7 @@ scene("or_hall", {
     LEARN("teobalt_x_measures"),
     { flag: "or_hall_done" },
     { goto: "quad" },
-    N("Two hundred seats empty at once. The whole first year pours down the steps and out into the white sunshine of the Quad, blinking, toward the fountain."),
+    N("The front rows empty at once. The whole first year pours down the steps and out into the white sunshine of the Quad, blinking, toward the fountain."),
     { when: MT("nathan"), say: "nathan", text: "\"Commons! Tavita! He's the big one! He looks like a DOOR!\"" },
     TH("Six minutes till the tours. The fountain, at eleven."),
     { run: (s) => { s.location = "quad"; s.minutes = Math.max(s.minutes, T_END + 1); } },
@@ -43805,7 +43805,7 @@ scene("umb_rollcall", {
         { flag: "umb_rc_viktor" }, LEARN("viktor_x_watches_ashdown"),
         WH(MT("viktor"), NOTE("viktor", "Came to the first Lore class, sat in the back corner, and watched Professor Ashdown, not the slides.")) ] },
       { text: "Get your pencil out. Take notes.", steps: [
-        N("You write the date at the top of a clean page, and LORE & HISTORY, and underline it. Around you two hundred phones come up for the first slide."),
+        N("You write the date at the top of a clean page, and LORE & HISTORY, and underline it. Around you thirty-seven phones come up for the first slide."),
         { flag: "umb_rc_notes" }, LEARN("rowan_x_handwritten_notes") ] }
     ] },
     { jump: "lecture" },
@@ -43845,7 +43845,7 @@ scene("umb_rollcall", {
     WH(F("umb_rc_ashdown"), LEARN("ashdown_8")),
     N("She ends on the island itself: \"The island keeps its own counsel. So should a good historian, until she has two sources.\" Two rows in front of you, somebody writes that down twice."),
     TO(HM("10:30")),
-    N("The bell. The lights come up. Two hundred people discover they have legs."),
+    N("The bell. The lights come up. Thirty-eight people discover they have legs."),
     WH(OR(F("umb_rc_viktor"), F("umb_lore_late")), N("The corner seat at the back is empty. You didn't see him go. Nobody did; that seems to be the idea.")),
     WH(AND(NF("umb_rc_viktor"), NF("umb_lore_late")), N("When you look round, the back row is empty. Whoever was in the corner has gone without anybody seeing.")),
     // Zu spät gekommen: Ed hat den Namensaufruf gehört (wie seine Ersatzzeile in g2)
@@ -62624,7 +62624,7 @@ TALK("bex", "club_fair", {
 TALK("bex", "bonfire", {
   main: [
     IF((s) => s.day === 5, BE(`"Covered the bonfire from the cliff with a long lens. Very moody. Very 'the first-years discover fire'." She scrubs through footage. "Spill. Who did something stupid?"`)),
-    IF((s) => s.day !== 5, BE(`"Last night's bonfire is trending in a chat of four hundred people, three hundred of whom were there." She yawns. "Peak Commons. Spill anyway. Who did something stupid?"`)),
+    IF((s) => s.day !== 5, BE(`"Last night's bonfire is trending in a chat of a hundred and forty people, thirty-eight of whom were there." She yawns. "Peak Commons. Spill anyway. Who did something stupid?"`)),
     ...BXR("dungeon_meshi", `"Somebody grilled a crab from the tide pools on a stick, on the beach, in the dark." Reverent. "Very Delicious in Dungeon. Senshi would've made a sauce out of the seaweed."`),
     { choice: [
       OPT("Give her something harmless.", [
@@ -64591,7 +64591,7 @@ TALK("thandi", "day2", {
     "\"She's on the board. One hundred and seventh, because the placements went in order and she was first. Somebody on the lawn called that showing off.\" A pause. \"I'd like his name.\"",
     LEARN("georgie_x_placement", "thandi_x_guards_georgie"),
     // Orientation (9 bis etwa 15 Uhr): vorher die Ankündigung, danach der Rückblick
-    { when: (s) => s.day > 2 || s.minutes >= 900, say: "thandi", text: "\"Orientation ran long. The ten-year-old asked the Chancellor a question in front of four hundred people. It was a good question. I've written it down.\"" },
+    { when: (s) => s.day > 2 || s.minutes >= 900, say: "thandi", text: "\"Orientation ran long. The ten-year-old asked the Chancellor a question in front of the whole first year. It was a good question. I've written it down.\"" },
     { when: (s) => s.day === 2 && s.minutes < 900, say: "thandi", text: "\"Orientation at nine. Both of mine are going. The ten-year-old has prepared a question for the Chancellor, and I've asked him not to ask it.\"" },
     // Thesis: am Tag 1 schon erzählt, wenn Rowan „What do you study?“ gefragt hat (KNOWS thandi_3); sonst wie früher hier
     { when: (s) => !KNOWS(s, "thandi_3"), say: "thandi", text: "\"My thesis is a game where nobody is eliminated. My professors call that a lack of tension. I call it a thesis.\"" },
@@ -66417,7 +66417,7 @@ TALK("gani", "classes", [
 
 TALK("gani", "club_fair", [
   TXT("On the fountain steps Gani is taping cables down in neat glow-yellow crosses for the demonstrations, headset on, counting.", AT6("gani", "fair")),
-  SAY("gani", "\"Demonstrations at half past three. Four hundred people, one portable table, and an extension cord I don't trust.\" Into the headset: \"Standing by.\" To you: \"Don't trip on my crosses. They're there so nobody trips.\"", AT6("gani", "fair")),
+  SAY("gani", "\"Demonstrations at half past three. A hundred and forty people, one portable table, and an extension cord I don't trust.\" Into the headset: \"Standing by.\" To you: \"Don't trip on my crosses. They're there so nobody trips.\"", AT6("gani", "fair")),
   { when: AT6("gani", "fair"), ...LEARN("gani_habit") },
   SAY("gani", "\"The fair went fine. The extension cord held.\" He pats a coil of it on his shoulder. \"I've thanked it. You laugh. It held.\"", (s) => WHERE("gani", s) !== "fair"),
   SAY("gani", "\"Friday's the bonfire. No rig, no lights, just fire. My night off. Fire never drops a cue.\"", (s) => WHERE("gani", s) !== "fair" && s.day <= 5),
@@ -68364,7 +68364,7 @@ scene("talk_santangel_day2", {
     { when: ON(/^campus_core__4$/), jump: "office" },
     { when: ON(/^campus_west$/), jump: "terraces" },
     { text: "The Quad is full before breakfast is over. Prof. Santángel stands by the main steps with no notes, watching the board finish its clatter." },
-    { say: "santangel", text: (s) => s.minutes < 485 ? "\"In a few minutes I shall tell three hundred people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" : "\"I have just told three hundred people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" },
+    { say: "santangel", text: (s) => s.minutes < 485 ? "\"In a few minutes I shall tell a hundred and forty-four people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" : "\"I have just told a hundred and forty-four people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" },
     { say: "santangel", text: "\"Orientation is at nine, in the Lecture Hall. The ladder will still be here at three.\"" },
     { jump: "done" },
     { label: "office" },
