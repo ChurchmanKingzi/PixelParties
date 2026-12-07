@@ -1,0 +1,47 @@
+=== PIXEL PARTIES DECK ===
+Name: Rally Deck: Gulls
+Cover: Kit, the Shark Researcher
+
+== HEROES ==
+Kit, the Shark Researcher
+Maya, the Nature Fairy
+Barker, the Monster Tamer
+
+== MAIN DECK ==
+1x 3-Headed Giant
+2x Aggressive Town Guard
+2x Alchemy
+3x Bird
+2x Book of Doom
+3x Buttap
+1x Cannon Tower
+3x Cavalry
+2x Cloud Pillow
+2x Creativity
+1x Drill Sergeant
+2x Empty Armor
+2x Golden Ankh
+3x Horned Demon
+1x Juice
+2x Lamenting Knight
+3x Mimic
+1x Mr. Jiggles
+2x Pocket Catapult
+1x Snow Cannon
+3x Spearman
+7x Summoning Magic
+2x Suspicious Monster
+1x The Golden Abomination
+1x Thicket
+1x Toughness
+4x Treasure Chest
+1x Undurdle
+1x Wheels
+
+== POTION DECK ==
+2x Healing Potion
+1x Life Serum
+1x Poison Vial
+1x Resuscitation Potion
+
+== SIDE DECK ==
