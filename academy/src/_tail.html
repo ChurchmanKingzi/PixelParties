@@ -402,7 +402,7 @@ async function choose(c){
 }
 // Auf der Fähre (Tag 1 bis zum Anlegen um 10:40) kosten Gespräche nur gut die Hälfte der Zeit, damit man mehr Leute ansprechen kann.
 const FERRY_TIME = 0.55;
-function addTime(m){ if (!m) return; if (S && S.day === 1 && S.minutes < 640 && /^ferry/.test(S.location || '') && m > 0) m = Math.max(1, Math.round(m * FERRY_TIME)); mutate(s => { s.minutes += m; while (s.minutes >= 1440) { s.minutes -= 1440; s.day++; } }); }
+function addTime(m){ if (!m) return; if (m > 0 && typeof window.ppTimeFrozen === 'function' && S && window.ppTimeFrozen(S)) return; if (S && S.day === 1 && S.minutes < 640 && /^ferry/.test(S.location || '') && m > 0) m = Math.max(1, Math.round(m * FERRY_TIME)); mutate(s => { s.minutes += m; while (s.minutes >= 1440) { s.minutes -= 1440; s.day++; } }); }
 
 // ───────── Popups: kennengelernt, Zuneigung, Deck ─────────
 function toast(kind, head, sub, id){
@@ -460,7 +460,12 @@ const io = {
     $('spk').hidden = false; $('spk').textContent = 'DUEL'; $('txt').className = '';
     $('txt').innerHTML = 'Duel vs. <strong>' + esc(met(step.opponent) ? (S.names && S.names[step.opponent]) || step.opponentName || step.opponent : aliasName(step.opponent)) + '</strong>' + (step.ante ? ' (ante)' : '') + '. <span class="note">Preview build: the real game plays this out. Pick the result to test the branches.</span>';
     const box = $('choices'); box.innerHTML = '';
-    [['I win', true], ['I lose', false]].forEach(([t, v]) => { const b = document.createElement('button'); b.textContent = t; b.onclick = (e) => { e.stopPropagation(); sfx(v ? 'victory' : 'debuff', .5); box.innerHTML = ''; res(v); }; box.appendChild(b); });
+    // Duellziel (step.goal, game-bridge.js): Ausgänge mit Zugzahl, damit sich alle Zweige prüfen lassen (io.lastDuel wie im Spiel)
+    const g = step.goal || null, X = g && (g.winBy || g.survive);
+    const opts = !g ? [['I win', true, true, 5, 'all_heroes_dead'], ['I lose', false, false, 5, 'all_heroes_dead']]
+      : g.winBy ? [['I win on turn ' + X, true, true, X, 'all_heroes_dead'], ['Out of time after turn ' + X, false, false, X, 'goal_missed'], ['I lose', false, false, Math.max(1, X - 2), 'all_heroes_dead']]
+      : [['I hold out ' + X + ' turns', false, true, X, 'goal_survived'], ['I win outright', true, true, X - 1, 'all_heroes_dead'], ['I fall on turn ' + Math.max(1, X - 2), false, false, Math.max(1, X - 2), 'all_heroes_dead']];
+    opts.forEach(([t, v, met, turns, reason]) => { const b = document.createElement('button'); b.textContent = t; b.onclick = (e) => { e.stopPropagation(); sfx(met ? 'victory' : 'debuff', .5); box.innerHTML = ''; io.lastDuel = { duel: step.duel, won: v, turns, goal: g, goalMet: g ? met : null, reason }; res(v); }; box.appendChild(b); });
     $('more').hidden = true;
   }),
   deckEdit: async () => {},
@@ -675,6 +680,7 @@ function convTint(){
 const baseMap = (id) => String(id || '').replace(/__\d+$/, '');
 function zoneRule(){
   if (!S) return null;
+  { const xr = typeof window.ppZoneExtra === 'function' ? window.ppZoneExtra(S) : null; if (xr) return xr; }   // Sonderregel anderer Dateien (Town Rally, 97t)
   if (S.day !== 1) return zoneSteps();
   const ph = S.vars && S.vars.pl_phase;
   if (!ph && S.minutes < 810 && S.flags && (S.scenesDone || {}).commons_arrival) return { ok: (m) => baseMap(m) === 'commons', say: "I should look around here first and get to know people." };

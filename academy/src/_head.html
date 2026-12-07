@@ -389,7 +389,11 @@ function cmpMakeRunner(io) {
     if (step.duel) {
       const ts = timeAhead.get(step);
       if (ts) { timeDone.add(ts); io.addTime(ts.time); }
-      const won = await io.duel(step);
+      if (step.goal) io.lastDuel = null;
+      let won = await io.duel(step);
+      // Duellziel (game-bridge.js, Town Rally): mit step.goal zählt „Ziel erreicht“ (io.lastDuel.goalMet) statt des Siegs — für s.duels,
+      // onWin/onLose, gotoWin/gotoLose, reward und mustWin
+      if (step.goal) won = !!(io.lastDuel && io.lastDuel.duel === step.duel && io.lastDuel.goalMet);
       io.mutate(s => { s.duels[step.duel] = won ? 'won' : 'lost'; });
       // Wer gegen jemanden gespielt hat, kennt danach dessen Deck (wie DECK(id) in 05-helpers.js: Flag, Wissens-Katalog, Einblendung)
       const opp = typeof step.opponent === 'string' ? step.opponent : null;

@@ -28,17 +28,19 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   3. NACHHILFE (Kartenclub, Dorrit): Di/Do 15–17 Uhr im Schulhaus, nach dem Gespräch do_club (Flag tut_on). Die Kinder lernen das
 //      vereinfachte Skill-Test-Format (18 Handkarten, frei setzen, Recycler, Ready; bei Dorrit offen auf dem Tisch). Je Sitzung (Stelle
 //      „Help at the card club“, einmal am Tag, 2 Stunden): Rowan setzt sich zu einem Kind (Lektion mit guter/schlechter Antwort →
-//      vars.tut_lv_<kind> 0–5), dann eine Runde Skill Test. Die Runde läuft über io.fx "skilltest:club": im Spiel spielt Rowan sie echt
-//      über die Brücke io.skillTest (game-bridge.js → public/app-academy.jsx → server.js start_campaign_skilltest): eine Partie im Modus
-//      „Skill Test“ gegen drei CPU-Sitze namens Leo, Luz, Nell (schwächste Bot-Stufe, ohne Wertung); zurück kommen Rowans Platz
-//      (vars.st_place, st_real 1, st_style "open") und der Sieger (st_kid, wenn ein Kind gewinnt). Ohne Brücke (Seite allein geöffnet)
-//      oder bei Abbruch der Runde entscheidet eine Auswahl (Spielweise) das Ergebnis (vars.st_place).
+//      vars.tut_lv_<kind> 0–5; vars.tut_sat = dieses Kind), dann eine Runde Skill Test 1 GEGEN 1 gegen genau dieses Kind (Spielgestalter
+//      7.12.2026: mehr als zwei Spieler funktionieren in der Academy von der Bedienung her nicht; die anderen beiden schauen zu). Die
+//      Runde läuft über io.fx "skilltest:club": im Spiel spielt Rowan sie echt über die Brücke io.skillTest (game-bridge.js →
+//      public/app-academy.jsx → server.js start_campaign_skilltest): eine Partie im Modus „Skill Test“ gegen EINEN CPU-Sitz mit dem
+//      Namen des Kindes (schwächste Bot-Stufe, ohne Wertung); zurück kommt Rowans Platz (vars.st_place 1 = gewonnen, 2 = verloren;
+//      st_real 1, st_style "open"), st_kid ist immer das Gegenüber. Ohne Brücke (Seite allein geöffnet) oder bei Abbruch der Runde
+//      entscheidet eine Auswahl (Spielweise) das Ergebnis (vars.st_place).
 //      Helfer aus dem Jahrgang: Pippa dienstags, Willas donnerstags (nur wenn schon kennengelernt). Bibel: Pippa hat drei jüngere Brüder
 //      und vermisst es, gebraucht zu werden (pippa_6); Willas mag „Commons food and Commons kids“ und „Being asked to teach something
 //      practical“. Jede gemeinsame Sitzung +1 Zuneigung, nach 3 und 6 gemeinsamen Sitzungen eine eigene kleine Szene.
 //      Lohn je Sitzung 6 SC, die Schulkarte (JOB) nur bei der ersten Sitzung (Einmal-Regel, 96-jobs.js); nach 4 und 8 Sitzungen 15 SC + Karte (QUEST); nach 12 Sitzungen das Halbjahres-
 //      turnier der Kinder, 30 SC + Karte (BIG). Die Kinder werden besser: Stufe 2 und 4 → bessere Kopie einer Schlüsselkarte im Deck.
-//      Zustand: vars.tut_n, tut_day, tut_lv_<kind>, tut_h_<helfer>, st_place, st_real, st_style. Flags: tut_on, tut_m4, tut_m8, tut_term.
+//      Zustand: vars.tut_n, tut_day, tut_sat, tut_lv_<kind>, tut_h_<helfer>, st_place, st_real, st_style, st_kid. Flags: tut_on, tut_m4, tut_m8, tut_term.
 // Gegenstände: keine neuen (liest „Bell Tower Key“ aus 96-jobs.js).
 (function (world, scene) {
 const W = STORY.world, L = W.locations, EPO = STORY.epoch;
@@ -379,13 +381,13 @@ const LESSON = {
         O("\"Before you go: show Leo how you did that.\"", [{ say: "nell", text: "\"Ugh. Fine.\" She shows him. She is a much better teacher than she wants anyone to know." }, { run: (s) => { s.vars.tut_good = "nell"; } }, AFF("nell", 1, "Asked her to teach Leo")]),
         O("Let her go. She's earned it.", [N("The door bangs. Ms. Ames writes something in the register and says nothing, which is worse.")])] }] }],
 };
-const lessonSteps = (k) => { const out = []; LESSON[k].forEach((v, i) => { const w = v.w || ((s) => LV(s, k) >= 3); out.push({ when: w, jump: "l_" + k + "_" + i }); });
+const lessonSteps = (k) => { const out = [{ run: (s) => { s.vars.tut_sat = k; } }]; LESSON[k].forEach((v, i) => { const w = v.w || ((s) => LV(s, k) >= 3); out.push({ when: w, jump: "l_" + k + "_" + i }); });
   out.push({ jump: "l_" + k + "_end" });
   LESSON[k].forEach((v, i) => { out.push({ label: "l_" + k + "_" + i }, ...v.steps, { jump: "l_" + k + "_end" }); });
   out.push({ label: "l_" + k + "_end" }); return out; };
 
 scene("tut_session", { steps: [
-  { run: (s) => { s.vars.tut_day = s.day; s.vars.tut_good = ""; s.vars.st_style = ""; } },
+  { run: (s) => { s.vars.tut_day = s.day; s.vars.tut_good = ""; s.vars.st_style = ""; s.vars.tut_sat = ""; } },
   { show: "dorrit" }, { show: "leo" }, { show: "luz" }, { show: "nell" },
   { when: (s) => V(s, "tut_n") === 0, text: "The schoolhouse smells of chalk and orange peel. Eight little desks have been pushed together into one long table, and three children sit at it with their hands face up in front of them, as if for inspection." },
   { when: (s) => V(s, "tut_n") > 0, text: (s) => ["The long table again, the chalk smell, the three of them with their cards face up.", "Leo is already arguing. Luz is already sorting. Nell is already nearly at the door.", "Somebody has drawn a Recycler on the blackboard, with teeth."][V(s, "tut_n") % 3] },
@@ -402,14 +404,14 @@ scene("tut_session", { steps: [
   Object.assign(LEARN("willas_like_5", "willas_like_6"), { when: (s) => HELPER(s) === "willas" && V(s, "tut_h_willas") === 0 }),
   { when: (s) => HELPER(s) === "willas" && V(s, "tut_h_willas") > 0, say: "willas", text: (s) => ["\"Thursday. Good. I've been teaching Leo to bridge a deck. He's taken the roof off twice.\"", "\"You're late. No, you're not. I'm early. I'm always early for this one, don't tell anyone.\"", "\"Nell beat me Tuesday. I wasn't even here Tuesday. She came and found me on campus to do it.\""][V(s, "tut_h_willas") % 3] },
   // Zu welchem Kind setzt sich Rowan?
-  { prompt: "Who do you sit with first?", choice: [
+  { prompt: "Who do you sit with today? Whoever it is plays you at the end.", choice: [
     { text: "Sit with Leo.", steps: lessonSteps("leo") },
     { text: "Sit with Luz.", steps: lessonSteps("luz") },
     { text: "Sit with Nell.", steps: lessonSteps("nell") },
   ] },
   { time: 40 },
   // Die Runde Skill Test (echt über die Brücke, sonst Auswahl der Spielweise)
-  D("\"Right. Round. Eighteen cards each, build your board, feed the Recycler what you don't want, then 'Ready'. And our helper plays too, so you've got somebody worth beating.\""),
+  D((s) => "\"Right. Round. Eighteen cards each, build your board, feed the Recycler what you don't want, then 'Ready'. One against one: our helper against " + NAME(s.vars.tut_sat || "leo") + ". The other two watch, and every time somebody plays a card, the watchers ask 'and why?'\""),
   { fx: "skilltest:club" },
   { when: (s) => !V(s, "st_real"), prompt: "How do you play your own board?", choice: [
     { text: "Face up, explaining every move out loud, the way Ms. Ames wants.", steps: [{ run: (s) => { s.vars.st_style = "open"; } }] },
@@ -417,12 +419,13 @@ scene("tut_session", { steps: [
     { text: "Quietly make a mess of it, so one of them wins.", steps: [{ run: (s) => { s.vars.st_style = "throw"; } }] },
   ] },
   { when: (s) => !V(s, "st_real"), run: (s) => {
-    const pow = KIDS.reduce((a, k) => a + LV(s, k), 0) + (s.vars.tut_good ? 1 : 0), st = s.vars.st_style;
-    s.vars.st_place = st === "win" ? 1 : st === "throw" ? 4 : pow >= 10 ? 3 : pow >= 5 ? 2 : 1;
-    s.vars.st_kid = KIDS.slice().sort((a, b) => LV(s, b) - LV(s, a) || (a === s.vars.tut_good ? -1 : 1))[0];
+    // 1 gegen 1: das Kind, bei dem Rowan saß; je weiter es ist (Stufe, heute gut gelernt), desto eher gewinnt es eine offene Partie
+    const k = s.vars.tut_sat || KIDS[0], pow = LV(s, k) + (s.vars.tut_good === k ? 1 : 0), st = s.vars.st_style;
+    s.vars.st_place = st === "win" ? 1 : st === "throw" ? 2 : pow >= 3 ? 2 : 1;
+    s.vars.st_kid = k;
   } },
-  { when: (s) => V(s, "st_place") === 1, text: (s) => s.vars.st_style === "win" ? "Your board eats theirs one by one. It isn't close. Nobody learns anything, except that you are good at this." : "You win, but slowly, out loud, every move turned face up and explained, and by the end Leo is shouting your moves before you make them." },
-  { when: (s) => V(s, "st_place") > 1 && s.vars.st_style !== "throw", text: (s) => "You finish " + ["", "first", "second", "third", "fourth"][V(s, "st_place")] + ". " + NAME(s.vars.st_kid) + " wins the table, properly, with a board you can see every reason for." },
+  { when: (s) => V(s, "st_place") === 1, text: (s) => s.vars.st_style === "win" ? "Your board eats " + NAME(s.vars.st_kid) + "'s piece by piece. It isn't close. Nobody learns anything, except that you are good at this." : "You win, but slowly, out loud, every move turned face up and explained, and by the end " + NAME(s.vars.st_kid) + " is calling out your moves before you make them." },
+  { when: (s) => V(s, "st_place") > 1 && s.vars.st_style !== "throw", text: (s) => NAME(s.vars.st_kid) + " beats you, properly, with a board you can see every reason for. The two watchers are torn between cheering and asking 'and why?', and do both." },
   { when: (s) => s.vars.st_style === "throw", text: (s) => "You leave your Heroes open and your Recycler hungry. " + NAME(s.vars.st_kid) + " wins. " + NAME(s.vars.st_kid) + " is ecstatic." },
   { when: (s) => s.vars.st_style === "throw" && s.vars.st_kid !== "nell", say: "nell", text: (s) => "\"You let " + (s.vars.st_kid === "leo" ? "him" : "her") + " win.\" Flat. \"That's cheating, backwards.\"" },
   { when: (s) => s.vars.st_style === "throw" && s.vars.st_kid === "nell", say: "luz", text: "\"You let her win! That's not fair! That's not fair on HER!\"" },
@@ -477,11 +480,13 @@ scene("tut_session", { steps: [
   AFF("willas", 2, "Saw him walk Nell home in the rain"), LEARN("willas_8", "willas_3"), { flag: "tut_willas6" }, { jump: "pay" },
   // Lohn: jede Sitzung SC und eine Schulkarte; nach 4 und 8 Sitzungen mehr; nach 12 das Halbjahresturnier
   { label: "pay" },
-  D((s) => V(s, "tut_n") === 1 ? "\"The club has a helper's fund. It is a biscuit tin. Here.\" Coins, and a card from the club's prize box. \"Same time next week. You'll come.\" It is not a question." : ["\"Same time next week.\"", "\"Six out of ten for the drawing. Ten for turning up.\"", "\"Good afternoon. They talk about you at lunch. Mostly kindly.\""][V(s, "tut_n") % 3]),
+  D((s) => V(s, "tut_n") === 1 ? "\"The club has a helper's fund. It is a biscuit tin. Here.\" Coins, and a card from the club's prize box, and two spares from the swap pile. \"Same time next week. You'll come.\" It is not a question." : ["\"Same time next week. Two from the swap pile; the children insist.\"", "\"Six out of ten for the drawing. Ten for turning up. Two from the swap pile.\"", "\"Good afternoon. They talk about you at lunch. Mostly kindly. Take two from the swap pile.\""][V(s, "tut_n") % 3]),
   { coins: 6 },
   // Einmal-Regel (96-jobs.js): der Kartenclub ist eine wiederkehrende Schicht; die Schulkarte gibt es nur bei der ersten Sitzung
   // (die Meilensteine 4/8/12 bringen weiterhin ihre eigene Karte).
   Object.assign({ when: (s) => V(s, "tut_n") === 1 }, R.card(SCHOOL, { table: "JOB", from: "dorrit" })),
+  // Schicht-Zugabe wie am Brett (96-jobs.js J.PAY): jede Sitzung zwei Commons, nie dieselben
+  Object.assign(R.distinct(2, "shift_commons", "common"), { from: "dorrit" }),
   { when: (s) => V(s, "tut_n") === 4 && !s.flags.tut_m4, say: "dorrit", text: "\"Four weeks. Leo has stopped putting his cannon in front. That's your doing.\" She hands you a card from her own deck box. \"I don't give these out. I'm giving this one out.\"" },
   { when: (s) => V(s, "tut_n") === 4 && !s.flags.tut_m4, coins: 15 },
   Object.assign({ when: (s) => V(s, "tut_n") === 4 && !s.flags.tut_m4 }, R.card(SCHOOL, { table: "QUEST", from: "dorrit" })),
@@ -495,8 +500,8 @@ scene("tut_session", { steps: [
   { end: true },
   { label: "term" },
   N("At the end of the twelfth afternoon Ms. Ames claps once. The children go silent at once, which is the most frightening thing you have seen on the island."),
-  D("\"End of term. The Church Hill Junior Skill Test. Three players, one table, no helpers.\" She looks at you over her glasses. \"Helpers watch. That's the hardest part.\""),
-  N((s) => { const top = KIDS.slice().sort((a, b) => LV(s, b) - LV(s, a))[0]; return "You watch. Leo builds his board like a fortress and doesn't recycle a single good card. Luz's rainbow is still a rainbow, and it is lethal. Nell plays face up, every card, and explains her moves to nobody in a mutter. " + NAME(top) + " wins, by a hair, and the other two are furious in exactly the right way."; }),
+  D("\"End of term. The Church Hill Junior Skill Test. One against one, everybody plays everybody, no helpers.\" She looks at you over her glasses. \"Helpers watch. That's the hardest part.\""),
+  N((s) => { const top = KIDS.slice().sort((a, b) => LV(s, b) - LV(s, a))[0]; return "You watch. Leo builds his board like a fortress and doesn't recycle a single good card. Luz's rainbow is still a rainbow, and it is lethal. Nell plays face up, every card, and explains her moves to nobody in a mutter. " + NAME(top) + " wins the last game, by a hair, and the other two are furious in exactly the right way."; }),
   D("\"Ten out of ten.\" She has never said it before. Everyone in the room knows. \"For all of you. Even the helper.\""),
   D("\"I want to send one child from this island to the Academy, one day, on a scholarship. I used to think it was a silly thing to want.\" She tucks the red pencil behind her ear. \"I don't, this afternoon.\""),
   LEARN("dorrit_want"), AFF("dorrit", 3, "Saw the children through a whole term"),
@@ -527,9 +532,9 @@ if (typeof window !== "undefined" && window.addEventListener) window.addEventLis
       if (name === "cardbox") return cardboxPick();
       if (typeof name === "string" && name.indexOf("skilltest:") === 0) {
         if (typeof io.skillTest === "function") {
-          let r = null; try { r = await io.skillTest({ id: name.slice(10), seats: KIDS.map(k => ({ id: k, name: NAME(k) })), simplified: true, ranked: false }); } catch (e) { r = null; }
-          // r.winner: id des Siegersitzes ("rowan" oder ein Kind); hat Rowan gewonnen, steht st_kid für das beste Kind (r.places)
-          const kid = (r && KIDS.indexOf(r.winner) >= 0) ? r.winner : (r && r.places ? KIDS.slice().sort((a, b) => (r.places[a] || 9) - (r.places[b] || 9))[0] : KIDS[0]);
+          // 1 gegen 1: Rowan gegen das Kind, bei dem er saß (tut_sat); st_kid ist immer dieses Kind (gewonnen oder verloren)
+          const kid = KIDS.indexOf(S.vars.tut_sat) >= 0 ? S.vars.tut_sat : KIDS[0];
+          let r = null; try { r = await io.skillTest({ id: name.slice(10), seats: [{ id: kid, name: NAME(kid) }], avatar: kid, simplified: true, ranked: false }); } catch (e) { r = null; }
           mutate(s => { if (r && r.placement) { s.vars.st_real = 1; s.vars.st_place = r.placement; s.vars.st_style = "open"; s.vars.st_kid = kid; } else s.vars.st_real = 0; });
         } else mutate(s => { s.vars.st_real = 0; });
         return;

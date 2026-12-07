@@ -21,9 +21,11 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   J.STAGE, z. B. Mühlenteil, Vogelscheuchen) bleiben in Rowans Tasche, bis sie abgeschlossen sind, und sind dann ebenfalls weg.
 //   AUSNAHME NUR ECHTE BEZAHLTE ARBEITSSCHICHTEN (shift: true; repeat ist gleichbedeutend und wird zu shift): Thekendienst, Gläser
 //   spülen, Pakete austragen, Orgelbalg, Netze, Campus-Schichten aus curriculum.JOBS … Sie hängen jeden Montag neu (ein abgerissener
-//   Abschnitt gilt sieben Tage), stehen auf dem Zettel und in Pockets sichtbar als „SHIFT · …“ und zahlen jedes Mal SC — die Karte
-//   und alle give-Extras aber NUR bei der ersten Erledigung (J.PAY: J.n(s, id) war 0 vor dem Abschluss). Szenen sagen ihre Lohnzeile
-//   über J.PAYLINE(id, sprecher, ersteZeile, spätereZeile), damit ab der zweiten Schicht keine Karte versprochen wird.
+//   Abschnitt gilt sieben Tage), stehen auf dem Zettel und in Pockets sichtbar als „SHIFT · …“ und zahlen jedes Mal SC plus zwei
+//   Commons als Zugabe (Spielgestalter 6.12.2026: „nur Commons, und immer verschiedene“ — STORY.reward.distinct über
+//   s.vars.shift_commons, keine Karte kommt zweimal, über alle Schichten hinweg). Die thematische Karte und alle give-Extras gibt es
+//   NUR bei der ersten Erledigung (J.PAY: J.n(s, id) war 0 vor dem Abschluss). Szenen sagen ihre Lohnzeile über
+//   J.PAYLINE(id, sprecher, ersteZeile, spätereZeile), damit ab der zweiten Schicht keine besondere Karte versprochen wird.
 //   Schichten (Stand Runde 7): kitchen, card_shop, grounds, bar, spa, lifeguard, stream_crew, playtest, ferry, orderly (diese Datei),
 //   bellows, nets, parcels, draft_floor, pawn_sort (96-jobs_b.js). Außerhalb des Bretts: Kellnern bei Rosalind (94-town-d.js, ros_work)
 //   und der Kartenclub bei Dorrit (96-church.js, tut_session) folgen derselben Regel (Karte nur beim ersten Mal).
@@ -38,7 +40,7 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //     · site[i].stage: Stelle nur in dieser Stufe (J.stage); site[i].scene sonst job.scene. sites(s) liefert Stellen zur Laufzeit.
 //     · Lädt eine Datei VOR dieser: (STORY.jobsQ = STORY.jobsQ || []).push(spec) — wird hier nachgetragen.
 //   Schritte für Szenen: STORY.jobs.PAY(id, o) (Liste: erledigt + SC + Karte + give; o.pay, o.cards, o.table, o.give, o.extra; bei shift Karte
-//     und give nur beim ersten Mal), J.PAYLINE(id, sprecher, erste, spätere) (Lohnzeile je nach erster/späterer Schicht), STORY.jobs.STAGE(id, n),
+//     und give nur beim ersten Mal, dazu jedes Mal zwei verschiedene Commons), J.PAYLINE(id, sprecher, erste, spätere) (Lohnzeile je nach erster/späterer Schicht), STORY.jobs.STAGE(id, n),
 //     STORY.jobs.TAKE(id) (Job ohne Brett geben). Lesen: J.n(s, id) erledigt-Zahl, J.stage(s, id), J.active(s, id), J.isDone(s, id).
 //   FERNHANDEL-HAKEN (Agent „Post“): STORY.jobs.board.extra.push((s, where) => [ { id, title, text, color?, steps? | scene?, hint? } ])
 //     where = "campus" | "town". Die Angebote erscheinen am Brett in der eigenen Gruppe „Trade offers“ (Zettel in Weiß, wenn keine
@@ -103,11 +105,13 @@ J.add = (spec) => {
 // Schritte für Szenen
 // Schicht: Karte und give nur bei der ersten Erledigung (nach J.finish ist J.n dann 1); Einmal-Aufträge zahlen ohnehin nur einmal.
 const FIRSTPAY = (id) => (s) => { const j = DEF[id] || {}; return !j.shift || J.n(s, id) <= 1; };
+const SHIFT_COMMONS = 2;                                                // Schicht-Zugabe: jedes Mal zwei Commons, nie dieselben (95-rewards.js distinct)
 const gate = (st, f) => Object.assign({}, st, { when: st.when ? (s) => f(s) && !!st.when(s) : f });
 J.PAY = (id, o) => { o = o || {}; const j = DEF[id] || {}; const pay = o.pay != null ? o.pay : j.pay; const first = FIRSTPAY(id);
   return [{ run: (s) => J.finish(s, id) }, ...(pay ? [{ coins: pay }] : []),
     gate(STORY.reward.card(o.cards || j.cards, { table: o.table || j.table || "JOB", from: o.from || j.by }), first),
-    ...((o.give || j.give) ? STORY.reward.give(o.give || j.give, { from: o.from || j.by }).map(st => gate(st, first)) : []), ...(o.extra || [])]; };   // give: weitere Belohnungen (95-rewards.js R.give)
+    ...((o.give || j.give) ? STORY.reward.give(o.give || j.give, { from: o.from || j.by }).map(st => gate(st, first)) : []),
+    ...(j.shift ? [Object.assign(STORY.reward.distinct(SHIFT_COMMONS, "shift_commons", "common"), { from: o.from || j.by })] : []), ...(o.extra || [])]; };   // give: weitere Belohnungen (95-rewards.js R.give)
 // Lohnzeile vor J.PAY: erste Erledigung (mit Karte) oder spätere Schicht (nur SC)
 J.PAYLINE = (id, who, first, again) => [
   { when: (s) => J.n(s, id) === 0, say: who, alias: ALIAS(who), text: first },
@@ -137,7 +141,7 @@ const COLORS = [
 ];
 const SC = (n) => n + " SC";
 const slipLine = (j) => (j.shift ? "SHIFT · " : "") + j.title + (j.pay ? " · " + SC(j.pay) : "");
-const SHIFT_NOTE = "Stamped across the top in red: SHIFT · WEEKLY. Paid every time you work it; the card that comes with it is a one-off, for your first shift.";
+const SHIFT_NOTE = "Stamped across the top in red: SHIFT · WEEKLY. Paid every time you work it, with a couple of spare common cards thrown in each time. The special card is a one-off, for your first shift.";
 const need = (j) => (s) => okFn(j.need, s, true);
 // Einen Zettel lesen und abreißen
 const readSlip = (j, back) => {
