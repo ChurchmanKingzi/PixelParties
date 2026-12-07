@@ -81926,7 +81926,7 @@ scene("rl_kids", { steps: [
 (function (world, scene) {
 const RL = STORY.rally;
 if (!RL || !RL.station) return;
-const RACE_X = 14, HOLD_N = 5;                       // Ziele (eigene Züge), kalibriert 7.12.2026 (CPU: race ~60 %, hold ~75 % je Versuch)
+const RACE_X = 16, HOLD_N = 5;                       // Ziele (eigene Züge), nachgemessen 7.12.2026 mit dem Rallye-Deck „Siege Crew“ (CPU gegen CPU, je 24 Spiele: race bis Zug 16 ≈ 38 %, hold 5 Züge ≈ 71 % je Versuch; mit Upgrades leichter)
 const sst = (s, id) => RL.sst(s, id);
 const FL = (s) => s.flags || {};
 // Ergebnis des eben gespielten Duells (io.lastDuel, game-bridge.js) in den Stationszustand: Texte danach lesen es über last()

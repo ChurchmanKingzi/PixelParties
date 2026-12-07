@@ -31,7 +31,7 @@ F("ms_pond", "town_north", 7, 40, "Something by the pond", "On a flat stone at t
 // Hafen
 F("hb_pier", "harbour", 35, 49, "Something on the last plank", "At the very end of the long pier, tacked to the last plank with a bent nail: a Rally Token. The committee wanted somebody to walk all the way out here, and somebody did.");
 F("hb_cottage", "harbour", 5, 6, "Something in a flowerpot", "Under the window of the little yellow cottage in the trees, in a flowerpot with nothing growing in it: a Rally Token, planted with great care.");
-F("hb_beach", "harbour", 21, 40, "Something in the sand", "Half buried in the sand of the little beach below the harbor, between a driftwood log and a striped towel, like a shell: a Rally Token.");
+F("hb_beach", "harbour", 16, 44, "Something in the sand", "Half buried in the sand of the little beach below the harbor, between a driftwood log and a striped towel, like a shell: a Rally Token.");
 // Mulligan Point
 F("mp_cliff", "lighthouse", 9, 8, "Something in the rock", "On the cliff top at the north end of Mulligan Point, wedged in a crack in the rock where the wind can't take it: a Rally Token. Your hair will never be the same.");
 F("mp_cove", "lighthouse", 61, 8, "Something under the palm", "In the little sandy cove on the far side of the Point, under the only palm tree, pressed into the sand with a thumb: a Rally Token.");
