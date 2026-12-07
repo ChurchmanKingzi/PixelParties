@@ -31027,12 +31027,12 @@ scene("sf_defend_hook", {
 
 <script>/* 46-day2-breakfast.js */
 // TAG 2, DER MORGEN BIS ZUR TAFEL (Spielgestalter 7.12.2026): Frühstück ist Pflicht, eine richtige Szene wie das Abendessen an Tag 1,
-// danach gehen die Commons GEMEINSAM zum Quad (Follower wie auf der Fähre, nur mit dem Großteil der Commons).
+// danach gehen die Commons GEMEINSAM zum Quad — als Überblendung direkt in or_board (kein freies Laufen vor der Tafel).
 //   07:00 day2_morning (45-days.js, hier ersetzt): Aufwachen, Nathan, Mamas Glocke → sofort in Bungalow 1.
 //   07:05–07:28 day2_breakfast: alle Commons außer Viktor (vor Sonnenaufgang unterwegs, Teller unter dem Geschirrtuch) und Freddie (Tower);
-//         Dmitri kommt zu spät, Rana geht allein voraus. Am Ende stellt Mama die Reihe auf: Rowan vorneweg, die übrigen dahinter.
-//   Gang zum Quad: Flags follow_<id> + d2_walk; Ansprechen unterwegs: Szenen d2walk_<id> (DATA.followers, talkFollower in _tail.html).
-//         Die Gruppe löst sich auf, sobald Rowan den Quad erreicht (or_board, 50-orientation.js) oder spätestens mit der Rede um 08:05.
+//         Dmitri kommt zu spät, Rana geht allein voraus. Danach Überblendung auf den Quad und sofort or_board (50-orientation.js).
+//   Alt (Spielstände vor dem 7.12.): Gang als Follower-Reihe, Flags follow_<id> + d2_walk, Szenen d2walk_<id>; bleibt nur, damit solche
+//         Stände weiterlaufen (or_board / or_season lösen die Reihe auf).
 // Die Rede Santángels ist Pflicht: wer um 08:05 nicht auf dem Quad steht, wird geholt (or_season_pull).
 (function (world, scene) {
 const W = STORY.world;
@@ -31146,18 +31146,16 @@ scene("day2_breakfast", {
     ] },
     AT("07:26"),
     N("The spoon comes down on a pan. The table goes quiet without being told."),
-    SAY("odalys", "\"Now. You walk up together. All of you, as one house! Nobody wanders off, nobody gets lost in a row, and nobody looks at that board alone.\""),
+    SAY("odalys", "\"Now. Up the hill, all of you, together, as one house! Nobody wanders off, and nobody looks at that board alone.\""),
     LEARN("odalys_x_house_rules"),
-    SAY("odalys", "\"Rowan! You walked the whole campus yesterday, I saw you. You go first. The rest of you, behind him, in a line, like ducks.\""),
-    SAY("ed", "\"DUCKS!\""),
-    N("Nathan quacks. Trixie quacks back. Hedda doesn't."),
-    SAY("hedda", "\"I am walking in a line voluntarily. I want that noted.\""),
     N("Rana is already out of the door, well ahead of everyone, as though she merely happens to be going the same way."),
     SAY("dmitri", "\"I'll follow at the speed of coffee.\""),
     AT("07:28"),
-    { run: (s) => { s.flags.d2_walk = true; for (const id of GROUP) if (s.flags["met_" + id]) s.flags["follow_" + id] = true; } },
-    { mapTo: ["commons", 60, 13] },
-    N("On the steps of bungalow one the Commons fall in behind you, more or less in a line. The Quad is up the South Walk, past the workshops, at the top of the hill.")
+    // Der Gang zum Quad ist eine Überblendung (Spielgestalter 7.12.2026): kein freies Laufen mehr vor der Tafel, sonst spräche man
+    // Leute an, die ihren Rang „heute Morgen“ schon gesehen haben wollen. Die Gruppe geht gemeinsam; oben spielt sofort or_board.
+    N("The Commons go up the South Walk together, past the workshops, in one loose, noisy knot. Nathan talks the whole way. Baylee says \"yup\" twice. Far ahead, Rana is a dot; far behind, Dmitri is another."),
+    { goto: "quad", travel: 3 },
+    { scene: "or_board" }
   ]
 });
 
