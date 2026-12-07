@@ -361,18 +361,24 @@
     // Placements are remembered per person and request, so a list that only changes in looks (an alert blinking) moves nobody.
     const placeMemo = new Map();
     function setPeople(list) {
+      people = placeList(list);
+      // never stand on the player
+      for (const p of people) if (A && p.map === A.id && Math.abs(p.x - P.x) < 9 && Math.abs(p.y - P.y) < 7) { for (const [dx, dy] of [[0, 16], [16, 0], [-16, 0], [0, -16], [16, 16], [-16, 16]]) if (!hitIn(A, P.x + dx, P.y + dy)) { P.x += dx; P.y += dy; break; } }
+    }
+    // die Plätze für eine Liste ausrechnen (gemerkt je Person und Anfrage, s. o.), ohne jemanden hinzustellen; who: Sprite der Person
+    function placeList(list) {
       const taken = new Set(), K = (m, x, y) => m + ':' + x + ':' + y;
       const sig = (p) => p.id + '|' + (p.near ? p.near.join(',') : '') + '|' + (p.place || '') + '|' + (p.map || '') + '|' + (p.indoors ? 1 : 0) + '|' + (p.x != null ? p.x + ',' + p.y : '');
       const listSig = (list || []).map(sig).join(';');
       if (placeMemo.has('__list') && placeMemo.get('__list') !== listSig) placeMemo.clear();
       placeMemo.set('__list', listSig);
-      people = (list || []).map((p, i) => {
+      return (list || []).map((p, i) => {
         let map = p.map, x = p.x, y = p.y;
         const spot = p.near && D.maps[p.near[0]] ? p.near : null;                                 // near: [map, tx, ty] — a free cell close to that cell
         const anywhere = !spot && !(p.place && placeOf[p.place]) && p.map && p.x == null && D.maps[p.map];   // { map } alone: somewhere in that room
         if (spot || (p.place && placeOf[p.place]) || anywhere) {
           const memo = placeMemo.get(sig(p));
-          if (memo && !taken.has(K(memo[0], memo[1], memo[2]))) { taken.add(K(memo[0], memo[1], memo[2])); return { id: p.id, name: p.name, sprite: p.sprite, map: memo[0], x: memo[1] * T + 8, y: memo[2] * T + 12, face: i % 2 ? -1 : 1 }; }
+          if (memo && !taken.has(K(memo[0], memo[1], memo[2]))) { taken.add(K(memo[0], memo[1], memo[2])); return { id: p.id, who: p.who, name: p.name, sprite: p.sprite, map: memo[0], x: memo[1] * T + 8, y: memo[2] * T + 12, face: i % 2 ? -1 : 1 }; }
           let [mid, pl] = spot ? [spot[0], { x: spot[1], y: spot[2] }] : anywhere ? [p.map, null] : placeOf[p.place]; const room = spot ? null : anywhere ? p.map : p.indoors ? inner(p.place) : null;
           if (room) { mid = room; const R = area(room); pl = { x: R.w >> 1, y: (R.h >> 1) - 1 }; }   // inside the building: around the middle of the room
           const B = area(mid); map = mid;
@@ -419,10 +425,8 @@
           taken.add(K(mid, found[0], found[1])); placeMemo.set(sig(p), [mid, found[0], found[1]]);
           x = found[0] * T + 8; y = found[1] * T + 12;
         }
-        return map && D.maps[map] ? { id: p.id, name: p.name, sprite: p.sprite, map, x, y, face: i % 2 ? -1 : 1 } : null;
+        return map && D.maps[map] ? { id: p.id, who: p.who, name: p.name, sprite: p.sprite, map, x, y, face: i % 2 ? -1 : 1 } : null;
       }).filter(Boolean);
-      // never stand on the player
-      for (const p of people) if (A && p.map === A.id && Math.abs(p.x - P.x) < 9 && Math.abs(p.y - P.y) < 7) { for (const [dx, dy] of [[0, 16], [16, 0], [-16, 0], [0, -16], [16, 16], [-16, 16]]) if (!hitIn(A, P.x + dx, P.y + dy)) { P.x += dx; P.y += dy; break; } }
     }
 
     // ── input ──
@@ -1120,6 +1124,8 @@
       setFollowers(list) { const old = followers; followers = (list || []).map(f => old.find(o => o.id === f.id && o.sprite === f.sprite) || { id: f.id, name: f.name, sprite: f.sprite, x: P.x, y: P.y, face: 1 }); if (!followers.length) trail = []; },
       get followers() { return followers; },
       // Prüfhilfe: wer gerade wo steht (Kachelkoordinaten)
+      // wo die Leute einer Liste stehen würden (wie setPeople, aber niemand wird hingestellt): [{ id, who, map, tx, ty }]
+      placeDry(list) { return placeList(list).map(p => ({ id: p.id, who: p.who, map: p.map, tx: Math.round((p.x - 8) / T), ty: Math.round((p.y - 12) / T) })); },
       peopleNow() { return people.filter(Boolean).map(p => ({ id: p.id, map: p.map, tx: Math.round((p.x - 8) / T), ty: Math.round((p.y - 12) / T) })); },
       setGerman(v) { de = !!v; },
       // registers (or replaces) a map made at runtime: same fields as a map in world.json; terr/block/deco may be typed arrays
