@@ -68413,6 +68413,8 @@ SMALL("ravi", { card: ["\"Psst. Spare card. You didn't get it from me.\""], coin
 // ═══════════ Aurèle Fontaine, Maison Topdeck ═══════════
 { const A = say("aurele");
 // Aurèles Stange: dazu jeden Tag zwei der feinen Stücke (ROTA, 94-town-0.js)
+// Hemdenregal: zwölf einfarbige Hemden, je 6 Smug Coins, immer alle da (keine Tagesauswahl)
+const SHIRT_IDS = ["shirt_red", "shirt_orange", "shirt_yellow", "shirt_lime", "shirt_green", "shirt_teal", "shirt_sky", "shirt_royal", "shirt_lavender", "shirt_pink", "shirt_black", "shirt_white"];
 const AUR_IDS = ["velvet_stole", "ermine_stole", "feather_boa", "ruff_collar", "bow_tie", "top_hat", "round_glasses", "monocle",
   "pants_chinos", "pants_tartan", "pants_sailor", "pants_leather", "shoes_dress", "shoes_sandals",
   "pants_corduroy", "pants_pinstripe", "shoes_loafers"], AUR = ROTA(AUR_IDS, 4, 1);
@@ -68463,8 +68465,22 @@ TALK("aurele", {
         WEAR("Rust-brown corduroy trousers. (19 Smug Coins)", 19, "pants_corduroy", "Corduroy trousers", [A("\"Corduroy. It whispers when you walk. A professor's trousers, for a professor who has given up arguing.\"")], AUR("pants_corduroy")),
         WEAR("Charcoal pinstripe trousers. (27 Smug Coins)", 27, "pants_pinstripe", "Pinstripe trousers", [A("\"The stripes make you taller. The price makes you humbler. Between the two, a gentleman.\"")], AUR("pants_pinstripe")),
         WEAR("Burgundy loafers with a gold bar. (25 Smug Coins)", 25, "shoes_loafers", "Burgundy loafers", [A("\"No laces. A man with no laces has nowhere he must hurry to. Carry yourself like that.\"")], AUR("shoes_loafers")),
+        O("Look at the shelf of plain shirts. (6 Smug Coins each)", [A("\"Shirts. One cut, twelve colors. Plain on purpose: the color does the talking. Do not choose beige. I do not stock beige.\""), { choice: [
+          WEAR("The red shirt. (6 Smug Coins)", 6, "shirt_red", "Red shirt", [A("\"Red under red. Brave. Or tired. I will not ask which.\"")]),
+          WEAR("The orange shirt. (6 Smug Coins)", 6, "shirt_orange", "Orange shirt", [A("\"Orange. Stand near the water and somebody will throw you a rope.\"")]),
+          WEAR("The yellow shirt. (6 Smug Coins)", 6, "shirt_yellow", "Yellow shirt", [A("\"Mustard. It goes with nothing, which means it goes with everything.\"")]),
+          WEAR("The lime shirt. (6 Smug Coins)", 6, "shirt_lime", "Lime shirt", [A("\"I bought a box of these by mistake. Please. Take one.\"")]),
+          WEAR("The green shirt. (6 Smug Coins)", 6, "shirt_green", "Green shirt", [A("\"Green, like the felt on a good table. Sensible. I respect sensible, in small amounts.\"")]),
+          WEAR("The teal shirt. (6 Smug Coins)", 6, "shirt_teal", "Teal shirt", [A("\"Teal. The color of the sea when it is behaving.\"")]),
+          WEAR("The sky-blue shirt. (6 Smug Coins)", 6, "shirt_sky", "Sky-blue shirt", [A("\"Pale blue. For mornings, interviews and apologies.\"")]),
+          WEAR("The royal blue shirt. (6 Smug Coins)", 6, "shirt_royal", "Royal blue shirt", [A("\"Royal blue. Everyone will assume you are in charge of something.\"")]),
+          WEAR("The lavender shirt. (6 Smug Coins)", 6, "shirt_lavender", "Lavender shirt", [A("\"Lavender. For people who do not need to shout.\"")]),
+          WEAR("The pink shirt. (6 Smug Coins)", 6, "shirt_pink", "Pink shirt", [A("\"Pink. Good. Nobody on this island has been brave enough. Be the first.\"")]),
+          WEAR("The black shirt. (6 Smug Coins)", 6, "shirt_black", "Black shirt", [A("\"Black. Everything goes with it. That is its only flaw.\"")]),
+          WEAR("The white shirt. (6 Smug Coins)", 6, "shirt_white", "White shirt", [A("\"White. Crisp. It will last until the first cup of tea.\"")]),
+          O("\"Not today.\"", [A("\"Then come back when you are ready for a color.\"")])] }], { when: (s) => SHIRT_IDS.some(id => !WEAR_HAS(s, id) ) && (s.coins || 0) >= 6 }),
         O("\"Just looking.\"", [A("\"Look with your shoulders back. Then it counts.\"")])] }],
-      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["breton_shirt", "green_cardigan", "wool_scarf"].concat(AUR_IDS).some(id => !WEAR_HAS(s, id)) }),
+      { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["breton_shirt", "green_cardigan", "wool_scarf"].concat(AUR_IDS, SHIRT_IDS).some(id => !WEAR_HAS(s, id)) }),
     TOPIC("aurele_laurent", "\"Do you dress anyone from the Academy?\"", [
       A("\"Ms. Laurent buys gloves. She has the best posture on this island, and she knows it, and she is right to know it.\""),
       LEARN("aurele_4", "aurele_like_3"),

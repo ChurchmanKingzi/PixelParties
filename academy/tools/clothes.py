@@ -229,6 +229,34 @@ def neck_roll(f):
     return out
 ITEMS['rollneck'] = under(f_roll, neck=neck_roll)
 
+# Einfache Knopfhemden in zwölf klar verschiedenen Farben (Spielgestalter 7.12.2026: „ein Dutzend Hemden … sehr billig als
+# Optionen in der Boutique“): Kragen heller, Knopfleiste in der Mitte (wo sonst die Krawatte sitzt) mit Knöpfen jede dritte Zeile
+SHIRTS = {
+    'red':      (('#5a0a14', '#8a1420', '#c42a30', '#e85a4a', '#f8907a'), '#f8f8f4'),
+    'orange':   (('#6a2a10', '#a8501c', '#e07a2c', '#f0a83c', '#f8d078'), '#f8f8f4'),
+    'yellow':   (('#6a5a10', '#a88a10', '#e0b820', '#f8dc50', '#fcf09c'), '#5a3c08'),
+    'lime':     (('#2a4a10', '#4a7a1c', '#7ab42c', '#a8dc4a', '#d4f08c'), '#1c2410'),
+    'green':    (('#0c2a1c', '#164a2a', '#26703a', '#3a9a4a', '#6cc06c'), '#f8f8f4'),
+    'teal':     (('#06262a', '#0c4a4a', '#14786e', '#22a890', '#6cd8c0'), '#f8f8f4'),
+    'sky':      (('#2c4a7c', '#4a70a8', '#6e94c8', '#a0bce0', '#d0e0f4'), '#f8f8f4'),
+    'royal':    (('#0e1430', '#1c2a70', '#2c44a8', '#4a6ad8', '#8aa0f0'), '#f8f8f4'),
+    'lavender': (('#3a2a5a', '#5a4a8a', '#8a78bc', '#b8a8e0', '#e0d4f8'), '#f8f8f4'),
+    'pink':     (('#6a1448', '#a8287a', '#dc50a4', '#f088c4', '#fcc8e4'), '#f8f8f4'),
+    'black':    (('#06060c', '#14141e', '#24243a', '#3c3c5c', '#5a5a7a'), '#b9bfcc'),
+    'white':    (('#8c93a6', '#b9bfcc', '#dfe3ea', '#f8f8f4', '#ffffff'), '#5a6070'),
+}
+def shirt(ramp, button):
+    R, B = RAMP(*ramp), P(button)
+    def fn(x, y, f, r, c):
+        s = shade_u(x, y, c)
+        if r == 'c': return tone(R, 3.3 + s, x, y)                                                  # Kragen
+        if r in ('t', 'u'):                                                                          # Knopfleiste
+            if not c['back'] and (y - c['top']) % 3 == 2 and x % 2 == 0: return B
+            return tone(R, 2.0 + s, x, y)
+        return tone(R, 2.5 + s, x, y)
+    return under(fn)
+for _k, (_r, _b) in SHIRTS.items(): ITEMS['shirt_' + _k] = shirt(_r, _b)
+
 def render_under(it, f):
     c = ctx_of(f); out = {}
     if c:
