@@ -243,7 +243,7 @@ const CSS = ".rlSheet{max-width:720px}.rlSheet h2{margin:0 0 4px}.rlSheet .sub{c
   ".rlSheet li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;border-bottom:2px solid #ccb799}.rlSheet li:last-child{border-bottom:0}" +
   ".rlSheet li canvas{width:24px;height:24px;image-rendering:pixelated;flex:none}.rlSheet li b{font-weight:400}.rlSheet li small{display:block;color:#59606e}" +
   ".rlSheet li.done{color:#29663f}.rlSheet li.gone{color:#886c44;text-decoration:line-through}.rlSheet .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}" +
-  "#rlHud{position:absolute;left:8px;top:8px;z-index:6;display:none;gap:4px;align-items:center;padding:4px 6px;background:#12101f;box-shadow:0 0 0 2px #a89370,0 0 0 4px #12101f;font-size:16px}" +
+  "#rlHud{position:absolute;left:8px;top:34px;z-index:6;display:none;gap:4px;align-items:center;padding:4px 6px;background:#12101f;box-shadow:0 0 0 2px #a89370,0 0 0 4px #12101f;font-size:16px}" +
   "#rlHud canvas{width:24px;height:24px;image-rendering:pixelated}#rlHud .tok{color:var(--gold);margin:0 4px 0 6px}#rlHud button{padding:0 6px;font-size:15px;box-shadow:none}";
 let cssDone = false;
 const ensureCss = () => { if (cssDone || typeof document === "undefined") return; cssDone = true; const e = document.createElement("style"); e.textContent = CSS; document.head.appendChild(e); };
