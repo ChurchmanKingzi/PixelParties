@@ -14,7 +14,7 @@ Teile einer Frisur (beliebig viele, die Vereinigung ist die Frisur):
   drape  lange Haare: Schicht der Dicke th um Kopf, Hals und Oberkörper, von Höhe y0 bis Länge L(psi), vorn begrenzt (lz ≤ fz)
   ell    Ellipsoid (Dutt, Volumen), tube (Zopf, Pferdeschwanz, Dread: Polylinie mit Radien)
 Verdeckt wird durch Kopf (Kugel), Hals und Oberkörper; was hinter dem Körper hängt, verschwindet hinter Rowans Sprite.
-Malweise wie die übrige Kleidung: Rowans Haarfarben als Rampe, Licht von links oben vorn, 2×2-Schachbrett-Dither, Struktur
+Malweise wie die übrige Kleidung: Rowans Haarfarben als Rampe, Licht von rechts oben vorn (Spielgestalter 7.12.2026), 2×2-Schachbrett-Dither, Struktur
 je Teil (curly, straight, slick, stubble, rows, braid, dread), 1 px Umriss in der dunkelsten Farbe (auch zwischen Teilen).
 """
 import math, os, sys
@@ -31,7 +31,7 @@ TILT = 0.3
 R = 4.65                                   # etwas größer als die Kugel der Glatze: deckt ihren Umriss
 SS = 3                                     # Unterabtastung je Pixel (SS × SS)
 STEP = 0.18                                # Schrittweite des Strahls
-LIGHT = np.array([-0.55, -0.65, 0.55]); LIGHT = LIGHT / np.linalg.norm(LIGHT)   # Welt: x rechts, y unten, z zur Kamera
+LIGHT = np.array([0.55, -0.65, 0.55]); LIGHT = LIGHT / np.linalg.norm(LIGHT)   # Welt: x rechts, y unten, z zur Kamera
 BROWN = ['#1e120c', '#3a2618', '#5c3e24', '#86603a', '#b08a58', '#e0c085']        # Rowans Haarfarben, dunkel → hell; Glanz (Palette)
 HALF = LIGHT + np.array([0.0, 0.0, 1.0]); HALF = HALF / np.linalg.norm(HALF)         # Glanz: halber Weg Licht → Kamera
 BAYER = ((0.3125, 0.5625), (0.6875, 0.4375))                                         # 2×2: unter 0,31 / über 0,69 einfarbig, dazwischen 25/50/75 %
@@ -222,7 +222,7 @@ def texture(mat, lx, ly, lz, s, n, seed, part, rot):
         f = part.get('freq', 0.85)
         f1, f2, (vx, vy, vz) = worley(lx * f, ly * f, lz * f, seed)
         wx = vx * ct + vz * st                                            # Lockenvektor in Bildrichtung
-        bump = -(0.55 * wx + 0.65 * vy) / 0.55                            # jede Locke: oben links hell, unten rechts dunkel
+        bump = (LIGHT[0] * wx + LIGHT[1] * vy) / abs(LIGHT[0])            # jede Locke: zum Licht hin hell (oben rechts)
         o = 1.05 * np.clip(bump, -1, 1) - 1.35 * ((f2 - f1) < 0.16) + 0.3 * (noise3(lx * 2.3, ly * 2.3, lz * 2.3, seed + 7) - 0.5)
         return o, bump > 0.45
     if mat == 'wound':                                                    # Dutt: gewickelt, spiralige Lagen

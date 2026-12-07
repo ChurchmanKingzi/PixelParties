@@ -6,7 +6,9 @@ bag_default ist Rowans braune Ledertasche, Pixel für Pixel aus dem Original; nu
 (die Hand schwingt beim Gehen, darunter muss Tasche sein). Die übrigen Taschen benutzen dieselben Ankerpunkte je Ansicht.
 
 Raster: je Ansicht (Spalte x0, Zeile y0, Zeilen) mit Zeichen o Umriss, d dunkel, m Mitte, l hell, x/y Zierfarben, s Riemen,
-. leer. Die Farben je Tasche in COLORS (Palettenfarben; bag_default: Rowans eigene). Licht von links oben wie überall.
+. leer. Die Farben je Tasche in STYLES (Palettenfarben; bag_default: Rowans eigene). Licht von rechts oben wie überall
+(Spielgestalter 7.12.2026): die Raster sind hell links gezeichnet, _grid spiegelt die Töne jeder Zeile (relight); nur
+bag_default behält das Original.
 Jedes Pixel hat eine Art (mode), nach der clothes.py es je Lauf-Frame einpasst:
   over   über der Figur; Rowans Hände liegen davor
   sat    Umhängetasche: wie over, aber wo die Hand im Original hinter der Tasche lag (HAND_BEHIND), liegt die Tasche vorn
@@ -48,12 +50,18 @@ STRAP_PATH = {d: sorted(((x, y) for y in range(FH) for x in range(FW) if _px(_or
 # Hand hinter der Tasche: im Original Tasche, ohne Tasche Haut (dort liegt die Tasche vor der Hand)
 HAND_BEHIND = {d: {(x, y) for y in range(FH) for x in range(FW) if _px(_orig, d, x, y) in STRAP and _px(_nob, d, x, y) in SKIN} for d in range(N)}
 
-def _grid(x0, y0, rows, mode, out):
+def relight(r):
+    """Töne einer Rasterzeile spiegeln (hell links → hell rechts); Umriss, Zierfarben und Lücken bleiben, wo sie sind"""
+    sh = [ch for ch in r if ch in 'dml']; it = iter(sh[::-1])
+    return ''.join(next(it) if ch in 'dml' else ch for ch in r)
+
+def _grid(x0, y0, rows, mode, out, orig=False):
+    if not orig: rows = [relight(r) for r in rows]
     for j, r in enumerate(rows):
         for i, ch in enumerate(r):
             if ch != '.': out[(x0 + i, y0 + j)] = (ch, mode)
 
-def satchel(d, rows_of=None, drop=0):
+def satchel(d, rows_of=None, drop=0, orig=False):
     """Umhängetasche an Rowans Riemenpfad; rows_of(d, rows) darf das Raster der Tasche ändern, drop senkt sie ab"""
     out = {}
     path = STRAP_PATH[d]
@@ -64,12 +72,12 @@ def satchel(d, rows_of=None, drop=0):
     if drop and path:                                        # Riemen bis zur abgesenkten Tasche verlängern
         lx, ly = path[-1]
         for k in range(1, drop + 1): out[(lx, ly + k)] = ('s' if k % 2 else 't', 'over')
-    _grid(x0, BOX_Y + drop, rows, 'satleg' if d in LEG_VIEWS else 'sat', out)
+    _grid(x0, BOX_Y + drop, rows, 'satleg' if d in LEG_VIEWS else 'sat', out, orig)
     return out
 
 def default(d):
     """Rowans Tasche: genau das Original (geprüft), ergänzt hinter der Hand"""
-    out = satchel(d)
+    out = satchel(d, orig=True)
     for (x, y), (ch, m) in out.items():
         o = _px(_orig, d, x, y)
         if o in STRAP:

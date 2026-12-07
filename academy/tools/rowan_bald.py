@@ -8,7 +8,7 @@ Liest  public/academy/assets/charsets/rowan.png, rowan_jacket.png   (8 Ansichten
 Schreibt public/academy/assets/charsets/rowan_bald.png, rowan_jacket_bald.png  (dieselben Ansichten mit Glatze)
 
 Die Locken werden nicht gelöscht, sondern ersetzt: wo im Original Haar war, entsteht ein Schädel (Ellipse je Ansicht,
-Licht von links oben wie überall, 2×2-Dither zwischen den Hauttönen des Originals), dazu Ohren, Augenbrauen und ein Umriss
+Licht von rechts oben wie überall, 2×2-Dither zwischen den Hauttönen des Originals), dazu Ohren, Augenbrauen und ein Umriss
 in dunklem Hautbraun. Die Glatze bleibt ganz innerhalb der alten Haarfläche (nichts ragt in Pixel, die im Original leer
 waren, Gesicht und Kleidung bleiben unberührt). Darum ergibt Glatze + Haar-Layer (hair_default, academy/tools/clothes.py:
 genau die Haarpixel des Originals) wieder pixelgenau den alten Rowan.
@@ -30,7 +30,7 @@ pal = {h['hex'] for h in json.load(open(os.path.join(ROOT, 'data', 'palette.json
 assert OUTL in pal, 'Umriss nicht in der Palette'   # Haut- und Haarfarben sind Rowans eigene (aus dem Charset)
 
 # Schädel je Ansicht: Mitte (cx, cy) und Halbachsen (rx, ry) des Inneren; Ohr: Pixel → Ton (0..3 in SKIN);
-# Brauen: Pixel. Licht (lx, ly) von links oben, in der Ansicht von hinten gleich (die Welt dreht sich nicht mit).
+# Brauen: Pixel. Licht (lx, ly) von rechts oben, in der Ansicht von hinten gleich (die Welt dreht sich nicht mit).
 VIEW = {
     0: dict(c=(8.5, 6.6), r=(4.45, 4.3), ear={(4, 8): 2, (4, 9): 1, (13, 8): 1, (13, 9): 0},
             brow=[(6, 7), (7, 7), (10, 7), (11, 7)]),
@@ -63,7 +63,7 @@ def bald(px, d):
         u, w = (x - cx) / rx, (y - cy) / ry
         if u * u + w * w > 1.0: continue
         nz = math.sqrt(max(0.0, 1 - u * u - w * w))
-        lit = -0.55 * u - 0.62 * w + 0.55 * nz                       # Licht von links oben vorn
+        lit = 0.55 * u - 0.62 * w + 0.55 * nz                        # Licht von rechts oben vorn
         t = 1.55 + 1.35 * lit - (0.25 if back else 0) - 0.5 * max(0.0, w - 0.45)   # Hinterkopf, Nacken etwas dunkler
         if u * u + w * w > 0.82: t = min(t, 1.2)                      # Rand dunkler (Rundung)
         out[(x, y)] = col(tone(t, x, y))

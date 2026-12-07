@@ -30,7 +30,7 @@ Ausschnitt, seitlich ein Streifen, hinten der Kragenrand im Nacken; Standard: un
 Vor der Ausgabe gibt es nur das graue T-Shirt (tee_solo, Rowans Originalpixel).
 
 Malweise (wie die Karte, academy/tools/mapgen/pal.py): Farbrampen dunkel → hell mit Farbverschiebung (Schatten zum Blau,
-Licht zum Gelb), Licht von oben links, 2×2-Schachbrett-Dither zwischen zwei Tönen, 1 px Umriss. Hüte sind aus Teilflächen
+Licht zum Gelb), Licht von oben rechts (Spielgestalter 7.12.2026, wie in seinen eigenen Pixeleien), 2×2-Schachbrett-Dither zwischen zwei Tönen, 1 px Umriss. Hüte sind aus Teilflächen
 gezeichnet (Krone, Band, Krempe …), die der Schattierer als Kuppel, Zylinder oder Scheibe beleuchtet; dazu Stoffstrukturen
 (Rippen, Strohgeflecht, Steppnaht, Strick, Fransen). Alle Farben rasten auf die Spiel-Palette (data/palette.json) ein.
 Über dem Kopf ist HEAD px Platz (Hüte); die Laufzeit (academy/src/clothes.js) legt die Layer übereinander und schneidet ihn ab,
@@ -119,7 +119,7 @@ def masks(f):
             if j in UNDER: under[(x, y)] = UNDER[j]
     return tee, jk, under
 MASKS = [masks(k) for k in range(N * PH)]
-# Mitte des Ausschnitts je Ansicht (für Licht von links / Knopfleiste)
+# Mitte des Ausschnitts je Ansicht (für Licht von rechts / Knopfleiste)
 def under_cx(f):
     u = MASKS[f][2]
     return sum(x for x, y in u) / len(u) if u else FW / 2
@@ -134,10 +134,17 @@ ITEMS['hair_default'] = {'slot': 'hair'}
 def render_hair_default(f):
     return {(x, y): px(base, f, x, y) for y in range(FH) for x in range(FW) if cls(base, f, x, y) in HAIR}
 ITEMS['academy_jacket'] = {'slot': 'base'}
+# Gemeinsam ist, was T-Shirt- und Jacken-Fassung gleich haben (Kopf, Hose, Schuhe …): das trägt body. Alles andere gehört zur
+# Grundfigur — auch Arme und Hände, denn beim Gehen schwingt im T-Shirt der ganze nackte Unterarm, in der Jacke nur die Hand
+# (sonst ragte der Unterarm aus body neben dem Ärmel heraus). Den Ausschnitt unter der Jacke füllt das Oberteil (Slot top).
+def shared(f, x, y):
+    b = cls(base, f, x, y)
+    return b is not None and b == cls(jack, f, x, y) and b not in TEE and (x, y) not in MASKS[f][2]
 def render_tee_solo(f):
-    return {p: px(base, f, *p) for p in MASKS[f][0]}
+    return {(x, y): px(base, f, x, y) for y in range(FH) for x in range(FW) if cls(base, f, x, y) and not shared(f, x, y)}
 def render_jacket(f):
-    return {p: px(jack, f, *p) for p in MASKS[f][1]}
+    return {(x, y): px(jack, f, x, y) for y in range(FH) for x in range(FW)
+            if cls(jack, f, x, y) and not shared(f, x, y) and (x, y) not in MASKS[f][2]}
 
 # under(fn): fn(x, y, f, role, ctx) → Farbe. ctx: u (–1 links … 1 rechts im Ausschnitt), top (oberste Zeile des Ausschnitts)
 def under(fn, neck=None):
@@ -148,8 +155,8 @@ def ctx_of(f):
     xs = [x for x, y in u]; ys = [y for x, y in u]
     return {'cx': under_cx(f), 'w': max(1, (max(xs) - min(xs)) / 2), 'top': min(ys), 'bot': max(ys), 'back': f in (3, 4, 5)}
 def shade_u(x, y, c, k=0.6):
-    """Licht von links oben: links heller, nach unten dunkler"""
-    return -k * (x - c['cx']) / c['w'] - 0.12 * (y - c['top'])
+    """Licht von rechts oben: rechts heller, nach unten dunkler"""
+    return k * (x - c['cx']) / c['w'] - 0.12 * (y - c['top'])
 
 ITEMS['uniform_shirt'] = under(lambda x, y, f, r, c: px(jack, f, x, y))
 TEE_R = RAMP('#4a4c5c', '#7c7e8c', '#a6a8b2', '#cacbd0', '#e8e8e8')
@@ -210,7 +217,7 @@ def neck_roll(f):
         xs = [x for x in range(FW) if cls(base, f, x, y) in SKIN]
         if not xs: continue
         cx, w = sum(xs) / len(xs), max(1, (max(xs) - min(xs)) / 2)
-        for x in xs: out[(x, y)] = tone(ROLL, 2.8 - 0.7 * (x - cx) / w + (-0.8 if x % 2 else 0.3) + (0.4 if y == 11 else 0), x, y)
+        for x in xs: out[(x, y)] = tone(ROLL, 2.8 + 0.7 * (x - cx) / w + (-0.8 if x % 2 else 0.3) + (0.4 if y == 11 else 0), x, y)
     return out
 ITEMS['rollneck'] = under(f_roll, neck=neck_roll)
 
@@ -248,9 +255,9 @@ def render_neck(it, f):
     for y in rows:
         for x in range(l0, h0 + 1):
             u = (x - mid) / w
-            t = 2.6 - 0.9 * u - (0.8 if y == 13 else 0)                     # links hell, untere Lage im Schatten
+            t = 2.6 + 0.9 * u - (0.8 if y == 13 else 0)                     # rechts hell, untere Lage im Schatten
             if (x + 2 * y + f) % 4 == 0: t -= 1.1                            # Falte: schräg gedrehter Stoff
-            if st == 'silk' and abs(u + 0.4) < 0.25 and y == 12: t += 1.2   # Seidenglanz
+            if st == 'silk' and abs(u - 0.4) < 0.25 and y == 12: t += 1.2   # Seidenglanz
             if st == 'wool' and (x + y) % 2 == 0: t -= 0.4                   # Wolle: feine Struktur
             put(x, y, tone(Rm, t, x, y))
         put(l0 - 1, y, O); put(h0 + 1, y, O)
@@ -262,7 +269,7 @@ def render_neck(it, f):
         if t is not None:
             dx = int(round(cx + t[0] * 0.5))
             for y, ws in ((13, (dx - 1, dx, dx + 1)), (14, (dx, dx + 1)), (15, (dx,))):
-                for x in ws: put(x, y, tone(Rm, 2.4 - 0.8 * (x - dx) - 0.5 * (y - 13), x, y))
+                for x in ws: put(x, y, tone(Rm, 2.4 + 0.8 * (x - dx) - 0.5 * (y - 13), x, y))
             put(dx - 1, 14, O); put(dx + 2, 14, O); put(dx - 1, 15, O); put(dx + 1, 15, O); put(dx, 16, O)
             put(dx, 13, A); put(dx + 1, 14, A) if (dx + 1, 14) in out else None   # Tupfen
         else:
@@ -274,10 +281,10 @@ def render_neck(it, f):
             for i in range(ln):
                 y = 13 + i
                 for k in range(wd):
-                    tt = 2.8 - 1.2 * k / max(1, wd - 1) * (1 if wd > 1 else 0) - 0.15 * i - (0.9 if (y + k) % 3 == 0 and st == 'wool' else 0)
-                    if st == 'silk' and i == 1 and k == 0: tt += 1.0
+                    tt = 2.8 - 1.2 * (wd - 1 - k) / max(1, wd - 1) * (1 if wd > 1 else 0) - 0.15 * i - (0.9 if (y + k) % 3 == 0 and st == 'wool' else 0)
+                    if st == 'silk' and i == 1 and k == wd - 1: tt += 1.0
                     c = tone(Rm, tt, x0 + k, y)
-                    if i == ln - 1: c = tone(A, 1.6 - k * 0.8, x0 + k, y)     # Saum in der Zweitfarbe
+                    if i == ln - 1: c = tone(A, 1.6 - (wd - 1 - k) * 0.8, x0 + k, y)     # Saum in der Zweitfarbe
                     put(x0 + k, y, c)
                 if (x0 - 1, y) not in out: put(x0 - 1, y, O)
                 if (x0 + wd, y) not in out: put(x0 + wd, y, O)
@@ -307,8 +314,8 @@ def render_face(it, f):
         if groups and x == groups[-1][-1] + 1: groups[-1].append(x)
         else: groups.append([x])
     for g in groups:
-        out[(g[0], 8)] = it['shine']                                         # Lichtpunkt oben links
-        if len(g) > 1: out[(g[-1], 9)] = L[2]                               # Spiegelung unten rechts
+        out[(g[-1], 8)] = it['shine']                                        # Lichtpunkt oben rechts
+        if len(g) > 1: out[(g[0], 9)] = L[2]                                # Spiegelung unten links
     if len(groups) >= 2:
         for x in range(groups[0][-1] + 1, groups[1][0]): out[(x, 8)] = it['rim']
     for g, d in ((groups[0], -1), (groups[-1], 1)):
@@ -319,7 +326,7 @@ def render_face(it, f):
 
 # ══════════ Kopfbedeckungen ══════════
 # Zeichnung aus Teilflächen: Buchstabe → Fläche {ramp, base, amp, kind, tex}; feste Farben als Fläche mit 'fix'.
-# kind: dome (Kuppel), band (Zylinder: links hell), brim (Krempe von oben; die unterste Zeile je Spalte ist die Unterseite),
+# kind: dome (Kuppel), band (Zylinder: rechts hell), brim (Krempe von oben; die unterste Zeile je Spalte ist die Unterseite),
 #       flat. tex: rib (senkrechte Rippen), weave (Strohgeflecht), stitch (Steppnähte), knit. Umriss automatisch (1 px).
 # art: eine Zeichnung für alle Ansichten oder dict Ansicht 0–4 → Zeichnung (5/6/7 sind gespiegelte 3/2/1).
 def hat(art, regions, outline):
@@ -338,12 +345,12 @@ def shade_region(pix, spec):
     for x, y in pix:
         rx = rows[y]; c = (min(rx) + max(rx)) / 2; hw = max(1.0, (max(rx) - min(rx)) / 2)
         u = (x - c) / hw; v = (y - (y0 + y1) / 2) / max(1.0, (y1 - y0) / 2)
-        if kind == 'dome': t = b + a * (-0.75 * u - 0.6 * v) - 0.6 * max(0.0, u * u + v * v - 0.7)
-        elif kind == 'band': t = b + a * (-0.9 * u) - 0.5 * max(0.0, abs(u) - 0.7)
+        if kind == 'dome': t = b + a * (0.75 * u - 0.6 * v) - 0.6 * max(0.0, u * u + v * v - 0.7)
+        elif kind == 'band': t = b + a * (0.9 * u) - 0.5 * max(0.0, abs(u) - 0.7)
         elif kind == 'brim':
-            t = b + a * (-0.6 * u - 0.25 * v)
+            t = b + a * (0.6 * u - 0.25 * v)
             if y == max(cols[x]) and y > y0: t -= 1.3                        # Unterseite der Krempe vorn
-        else: t = b + a * (-0.5 * u - 0.5 * v)
+        else: t = b + a * (0.5 * u - 0.5 * v)
         if tex == 'rib': t += -0.8 if x % 2 else 0.2
         elif tex == 'weave': t += 0.5 if ((x // 2) + y) % 2 == 0 else -0.45
         elif tex == 'stitch': t += 0.7 if (y - y0) % 2 == 1 and x % 2 == 0 else 0
@@ -525,7 +532,9 @@ def body():
     im = Image.new('RGBA', (FW * N, OH * PH), (0, 0, 0, 0))
     for ph in range(PH): im.paste(bald.crop((0, ph * FH, FW * N, (ph + 1) * FH)), (0, ph * OH + HEAD))
     for k in range(N * PH):
-        for (x, y) in MASKS[k][0]: im.putpixel(((k % N) * FW + x, (k // N) * OH + y + HEAD), (0, 0, 0, 0))
+        for y in range(FH):
+            for x in range(FW):
+                if not shared(k, x, y) and cls(base, k, x, y) not in HAIR: im.putpixel(((k % N) * FW + x, (k // N) * OH + y + HEAD), (0, 0, 0, 0))
     return im
 BASE = ['body', 'tee_solo', 'academy_jacket', 'hair_default']
 
@@ -647,6 +656,13 @@ if __name__ == '__main__':
         c = Image.new('RGBA', (FW * N, OH * PH), (0, 0, 0, 0))
         for id_ in ['body', 'academy_jacket' if uni else 'tee_solo'] + (['uniform_shirt'] if uni else []) + ['bag_default', 'hair_default']: c.alpha_composite(ims[id_])
         assert c.crop((0, HEAD, FW * N, HEAD + FH)).tobytes() == o.tobytes(), orig + ': Grundlayer + Tasche + Locken ergeben nicht das Original'
+    # Probe: ohne Tasche ergeben die Grundlayer in allen Lauf-Frames genau die Lauf-Charsets (kein Unterarm neben dem Ärmel)
+    for sheet, uni in ((base, False), (jack, True)):
+        c = Image.new('RGBA', (FW * N, OH * PH), (0, 0, 0, 0))
+        for id_ in ['body', 'academy_jacket' if uni else 'tee_solo'] + (['uniform_shirt'] if uni else []) + ['hair_default']: c.alpha_composite(ims[id_])
+        for ph in range(PH):
+            got = c.crop((0, ph * OH + HEAD, FW * N, ph * OH + HEAD + FH)); want = sheet.crop((0, ph * FH, FW * N, (ph + 1) * FH))
+            assert got.tobytes() == want.tobytes(), ('jacket' if uni else 'tee') + ': Grundlayer ergeben in Laufphase %d nicht den Lauf-Charset' % ph
     if '--preview' in sys.argv:
         out = sys.argv[sys.argv.index('--preview') + 1]
         sets = [([], False), ([], True)] + [([i], True) for i in ORDER if i != 'uniform_shirt']
