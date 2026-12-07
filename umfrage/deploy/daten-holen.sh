@@ -8,7 +8,7 @@
 #
 #  Gebraucht wird nur das Admin-Token (wurde bei der Installation angezeigt, steht in /etc/umfrage/env auf dem Server).
 #  Es wird abgefragt (die Eingabe bleibt unsichtbar) oder aus UMFRAGE_TOKEN gelesen.
-#  Andere Adresse:   UMFRAGE_URL=https://meine-domain.de bash umfrage/deploy/daten-holen.sh
+#  Andere Adresse:   UMFRAGE_URL=https://andere-adresse.de/umfrage bash umfrage/deploy/daten-holen.sh
 #
 #  Geholt werden (mit Datum im Namen, bestehende Dateien werden nie überschrieben):
 #    personen_….csv            Hauptdatei: 1 Zeile je Person (Komma-getrennt: R, Python, Google Sheets)
@@ -23,11 +23,11 @@
 #    ssh al@<server> 'sudo tar -C /var/backups/umfrage -c .' | tar -x -C ./sicherungen
 #
 #  Einzelne Datei von Hand (Token steht dann in der Shell-Historie – lieber dieses Skript nehmen):
-#    curl -H "Authorization: Bearer <TOKEN>" "https://umfrage.pixelpartiestcg.com/api/admin/export?format=persons&sep=semicolon" -o personen.csv
+#    curl -H "Authorization: Bearer <TOKEN>" "https://pixelpartiestcg.com/umfrage/api/admin/export?format=persons&sep=semicolon" -o personen.csv
 # ══════════════════════════════════════════════════════════════
 set -euo pipefail
 
-URL="${UMFRAGE_URL:-https://umfrage.pixelpartiestcg.com}"
+URL="${UMFRAGE_URL:-https://pixelpartiestcg.com/umfrage}"
 URL="${URL%/}"
 OUT="${1:-umfrage-daten}"
 TOKEN="${UMFRAGE_TOKEN:-}"

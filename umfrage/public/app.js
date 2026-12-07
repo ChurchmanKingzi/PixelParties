@@ -360,7 +360,7 @@
     persistLocal();
     if (STANDALONE) return saveStandalone(final);
     try {
-      const r = await fetch('/api/save', {
+      const r = await fetch('api/save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sessionId: S.sessionId, final: !!final, state: S }),
@@ -378,7 +378,7 @@
   async function init() {
     let loaded;
     try {
-      loaded = STANDALONE ? window.__PP_CONFIGS__ || window.__PP_CONFIG__ : await (await fetch('/study.json', { cache: 'no-store' })).json();
+      loaded = STANDALONE ? window.__PP_CONFIGS__ || window.__PP_CONFIG__ : await (await fetch('study.json', { cache: 'no-store' })).json();
       CFGS = loaded.robots ? { [loaded.lang || 'de']: loaded } : loaded; // einzelne Konfiguration oder Master
     } catch (e) {
       app.replaceChildren(el('p', { class: 'fatal', text: 'The survey could not be loaded. / Die Umfrage konnte nicht geladen werden.' }));
@@ -569,7 +569,7 @@
     let sessionId, assignment;
     try {
       if (STANDALONE) throw new Error('standalone');
-      const r = await fetch('/api/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const r = await fetch('api/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       ({ sessionId, assignment } = await r.json());
     } catch (e) {

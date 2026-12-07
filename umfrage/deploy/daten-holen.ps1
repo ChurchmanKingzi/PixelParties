@@ -3,14 +3,14 @@
 #
 #     .\umfrage\deploy\daten-holen.ps1                      # nach .\umfrage-daten\
 #     .\umfrage\deploy\daten-holen.ps1 -Ziel D:\Studie\Lauf1
-#     .\umfrage\deploy\daten-holen.ps1 -Url https://meine-domain.de
+#     .\umfrage\deploy\daten-holen.ps1 -Url https://andere-adresse.de/umfrage
 #
 #  Falls Windows das Skript blockiert:  powershell -ExecutionPolicy Bypass -File .\umfrage\deploy\daten-holen.ps1
 #  Das Admin-Token wird abgefragt (unsichtbare Eingabe) oder aus der Umgebungsvariablen UMFRAGE_TOKEN gelesen.
 #  Dateien und Inhalt: siehe daten-holen.sh. (Dieses Skript wurde nicht unter Windows getestet.)
 # ══════════════════════════════════════════════════════════════
 param(
-	[string]$Url = $(if ($env:UMFRAGE_URL) { $env:UMFRAGE_URL } else { 'https://umfrage.pixelpartiestcg.com' }),
+	[string]$Url = $(if ($env:UMFRAGE_URL) { $env:UMFRAGE_URL } else { 'https://pixelpartiestcg.com/umfrage' }),
 	[string]$Ziel = 'umfrage-daten'
 )
 $ErrorActionPreference = 'Stop'

@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 const headers = () => ({ Authorization: 'Bearer ' + $('token').value.trim() });
 
 async function loadStatus() {
-  const r = await fetch('/api/admin/status', { headers: headers() });
+  const r = await fetch('api/admin/status', { headers: headers() });
   if (!r.ok) {
     $('status').textContent = r.status === 401 ? 'Token falsch.' : 'Fehler ' + r.status;
     $('downloads').hidden = true;
@@ -24,7 +24,7 @@ async function loadStatus() {
 
 async function download(format) {
   const sep = $('semi').checked ? '&sep=semicolon' : '';
-  const r = await fetch(`/api/admin/export?format=${format}${sep}`, { headers: headers() });
+  const r = await fetch(`api/admin/export?format=${format}${sep}`, { headers: headers() });
   if (!r.ok) return alert('Download fehlgeschlagen (' + r.status + ')');
   const blob = await r.blob();
   const name = (r.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/);

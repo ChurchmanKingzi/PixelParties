@@ -32,6 +32,14 @@
                 Referrer-Policy "strict-origin-when-cross-origin"
                 -Server
         }
+        # Roboter-Umfrage (Ordner umfrage/): eigener Dienst auf 127.0.0.1:3100 unter /umfrage.
+        # Das Cookie des Spiels wird nicht an die Umfrage weitergereicht.
+        redir /umfrage /umfrage/
+        handle_path /umfrage/* {
+                reverse_proxy 127.0.0.1:3100 {
+                        header_up -Cookie
+                }
+        }
         reverse_proxy 127.0.0.1:3000
         log {
                 output file /var/log/caddy/pixelparties.log {

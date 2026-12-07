@@ -37,7 +37,7 @@
   });
   $('edit').addEventListener('keydown', (e) => e.key === 'Enter' && $('apply').click());
 
-  fetch('/study.json', { cache: 'no-store' })
+  fetch('study.json', { cache: 'no-store' })
     .then((r) => r.json())
     .then((c) => {
       const cfg = c.robots ? c : c.de || Object.values(c)[0];
@@ -48,6 +48,6 @@
     })
     .catch(() => {});
 
-  // Standard: die Adresse, unter der diese Seite läuft (im Internet also automatisch die öffentliche Adresse)
-  show(location.origin + '/');
+  // Standard: die Adresse dieser Umfrage (der Ordner dieser Seite, also auch unter einem Unterpfad wie /umfrage/ richtig)
+  show(new URL('./', location.href).href);
 })();
