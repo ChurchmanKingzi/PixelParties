@@ -47,12 +47,21 @@ SPRITE = [_sprite(d) for d in range(N)]
 # von hinten (3, 4, 5) darf langes Haar Nacken und Wange verdecken
 _orig = Image.open(os.path.join(CS, 'rowan.png')).convert('RGBA')
 FACE = [set() if d in (3, 4, 5) else {(x, y) for y in range(8, 13) for x in range(FW) if _orig.getpixel((d * FW + x, y))[3] and hx(_orig.getpixel((d * FW + x, y))) in (RB.SKIN + list(EYES))} for d in range(N)]
-# Stirn über den Brauen: Brauenzeile und die Zeile darüber bleiben über die ganze Brauenbreite (±1) frei, sonst bilden der
-# dunkle Rand des Haars und die Brauen eine Linie. Ponyfrisuren (style fringe) verdecken die Brauen stattdessen ganz.
-BROWS = []
-for d in range(N):
+# Brauen frei halten: die Braue, das Pixel darüber und daneben (sonst bilden der dunkle Rand des Haars und die Brauen eine
+# Linie). Zwischen den Brauen bleibt die Stirn frei, weil der Haaransatz dort im Bogen am höchsten liegt (line).
+# Ponyfrisuren (style fringe) verdecken die Brauen stattdessen ganz.
+BROWS = [{(x + a, y + b) for (x, y) in RB.view(d)['brow'] for a, b in ((0, 0), (0, -1), (-1, 0), (1, 0))} for d in range(N)]
+# Pony im Bogen wie bei Rowans Locken (Ansichten mit Brauen): tiefste erlaubte Haarzeile je Spalte über der Stirn —
+# zwischen den Brauen 3 Zeilen über der Braue, über der Braue 2, daneben 1. Im 3D-Modell ginge das nicht: die Kamera
+# schaut von oben, ein so hoher Ansatz läge im Profil weit hinten auf dem Kopf.
+def _arch(d):
     b_ = RB.view(d)['brow']
-    BROWS.append({(x, y - k) for x in range(min(p[0] for p in b_) - 1, max(p[0] for p in b_) + 2) for y in {p[1] for p in b_} for k in (0, 1)} if b_ else set())
+    if not b_: return {}
+    by = b_[0][1]; xs = sorted({x for x, _ in b_}); out = {}
+    for x in range(xs[0] - 1, xs[-1] + 2):
+        out[x] = by - 1 if x in (xs[0] - 1, xs[-1] + 1) else by - 2 if x in xs else by - 3
+    return out
+ARCH = [_arch(d) for d in range(N)]
 
 # ───────── Rauschen ─────────
 def _hash(ix, iy, iz, seed):
@@ -306,7 +315,7 @@ def render(style, d):
             # hinter Rücken/Armen; over: Tiefe, ab der das Teil vor dem Sprite liegt (Zöpfe seitlich am Arm: von vorn und hinten sichtbar)
             if sc is not None and y >= 12 and zw[cj, ci] < parts[w].get('over', 0.5): continue
             if (x, y) in FACE[d] and not (style.get('eyes') and d in (0, 7) and y <= 9): continue
-            if (x, y) in BROWS[d] and not style.get('fringe'): continue   # Gesicht bleibt frei (eyes: Pony darf von vorn über ein Auge)
+            if not style.get('fringe') and ((x, y) in BROWS[d] or (x in ARCH[d] and ARCH[d][x] < y <= 7)): continue   # Gesicht bleibt frei (eyes: Pony darf von vorn über ein Auge)
             pix[(x, y)] = (cj, ci, k, w)
     part_of = {}
     for (x, y), (cj, ci, k, w) in pix.items():
@@ -369,10 +378,12 @@ def line(front, temple, side, back, tilt=0.0):
     (Seitenscheitel, schräger Pony: + senkt ihn auf der lx-Seite)"""
     # die Kamera schaut von oben: im Profil wirkt die Stirn höher als von vorn; darum sitzt der Haaransatz vorn tief und
     # endet von vorn an den Brauen (FACE schützt sie), sonst bleibt im Profil und schräg viel Stirn frei
-    front, temple = min(front, 0.32), min(temple, 0.26)
+    # Von vorn ein Bogen wie bei Rowans Locken: in der Mitte am höchsten, zu den Schläfen hin rund herab bis neben die Augen
+    front, temple = min(front, 0.36), min(temple, -0.05)
     def f(el, psi, ux, uy, uz):
         a = np.abs(psi)
-        h = np.interp(a, [0, 0.87, 1.2, 1.57, 3.15], [front, temple, (temple + 2 * side) / 3, side, back]) - tilt * np.sin(psi) * (a < 1.4)
+        arch = temple + (front - temple) * (1 - np.clip(a / 0.87, 0, 1)) ** 1.4
+        h = np.where(a < 0.87, arch, np.interp(a, [0.87, 1.2, 1.57, 3.15], [temple, (temple + 2 * side) / 3, side, back])) - tilt * np.sin(psi) * (a < 1.4)
         return el >= h
     return f
 def thick(base, top=0.0, front=0.0, side=0.0, back=0.0):
