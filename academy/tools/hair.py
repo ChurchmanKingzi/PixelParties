@@ -47,19 +47,18 @@ SPRITE = [_sprite(d) for d in range(N)]
 # von hinten (3, 4, 5) darf langes Haar Nacken und Wange verdecken
 _orig = Image.open(os.path.join(CS, 'rowan.png')).convert('RGBA')
 FACE = [set() if d in (3, 4, 5) else {(x, y) for y in range(8, 13) for x in range(FW) if _orig.getpixel((d * FW + x, y))[3] and hx(_orig.getpixel((d * FW + x, y))) in (RB.SKIN + list(EYES))} for d in range(N)]
-# Brauen frei halten: die Braue, das Pixel darüber und daneben (sonst bilden der dunkle Rand des Haars und die Brauen eine
-# Linie). Zwischen den Brauen bleibt die Stirn frei, weil der Haaransatz dort im Bogen am höchsten liegt (line).
+# Brauen bleiben frei; wo Haar an sie stößt, ist es hell gefärbt (render), damit Rand und Braue keine Linie bilden.
 # Ponyfrisuren (style fringe) verdecken die Brauen stattdessen ganz.
-BROWS = [{(x + a, y + b) for (x, y) in RB.view(d)['brow'] for a, b in ((0, 0), (0, -1), (-1, 0), (1, 0))} for d in range(N)]
+BROWS = [set(RB.view(d)['brow']) for d in range(N)]
 # Pony im Bogen wie bei Rowans Locken (Ansichten mit Brauen): tiefste erlaubte Haarzeile je Spalte über der Stirn —
-# zwischen den Brauen 3 Zeilen über der Braue, über der Braue 2, daneben 1. Im 3D-Modell ginge das nicht: die Kamera
+# zwischen den Brauen 2 Zeilen über der Braue, über der Braue 1, daneben bis auf Brauenhöhe. Im 3D-Modell ginge das nicht: die Kamera
 # schaut von oben, ein so hoher Ansatz läge im Profil weit hinten auf dem Kopf.
 def _arch(d):
     b_ = RB.view(d)['brow']
     if not b_: return {}
     by = b_[0][1]; xs = sorted({x for x, _ in b_}); out = {}
     for x in range(xs[0] - 1, xs[-1] + 2):
-        out[x] = by - 1 if x in (xs[0] - 1, xs[-1] + 1) else by - 2 if x in xs else by - 3
+        out[x] = by if x in (xs[0] - 1, xs[-1] + 1) else by - 1 if x in xs else by - 2
     return out
 ARCH = [_arch(d) for d in range(N)]
 
@@ -368,6 +367,11 @@ def render(style, d):
         t = max(1.0, min(len(ramp) - 1.0, t)); lo = int(math.floor(t)); fr = t - lo
         i = lo + 1 if fr > BAYER[y % 2][x % 2] else lo
         out[(x, y)] = rgba(ramp[min(i, len(ramp) - 1)])
+    # Haar, das an eine Braue stößt, ist hell (Strähnenspitze im Licht): sonst verschmelzen dunkler Rand und Braue zur Linie
+    for (x, y) in list(out):
+        if parts[part_of[(x, y)][0]].get('sparse') or style.get('fringe'): continue
+        if any((x + a, y + b) in BROWS[d] and (x + a, y + b) not in out for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            out[(x, y)] = rgba(ramp[3])
     # einzelne Ausreißer weg (ein Pixel ohne Nachbarn)
     for p_ in [p_ for p_ in out if not parts[part_of[p_][0]].get('sparse') and sum((p_[0] + a, p_[1] + b) in out for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))) == 0]: del out[p_]
     return out
