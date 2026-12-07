@@ -698,6 +698,42 @@
       rest.forEach((id, i) => { const c = cells[i] || around; moves.push({ id, to: c, face: c[0] < to[0] ? 1 : c[0] > to[0] ? -1 : 0 }); });
       return moves;
     }
+    // Gruppe mit Leitung vorn (o.front): die Leitung geht ihren Weg, die anderen fädeln an der nächsten Stelle dieses Wegs ein und gehen
+    // ihn im Abstand o.gap (Takte, Standard 5) hinter ihr nach – so überholt niemand, auch nicht bei Umwegen. Am Ziel stellt sich die
+    // Gruppe hinter der Leitung auf (o.around, wenn es hinter ihr liegt, sonst drei Zellen gegen die letzte Gehrichtung) und verlässt den
+    // Weg dort, wo er ihrem Platz am nächsten kommt. Wer dabei weiter vorn startet, wartet, bis er an der Reihe ist.
+    function cutGroupFront(ids, to, o) {
+      const lo = cutObj(ids[0]), a = lo ? area(objMap(lo)) : null;
+      if (!lo || a.id !== A.id) return cutSend(cutFormation(ids, to, o), o);
+      const sp = o.speed || 2, per = T / sp, gap = o.gap == null ? 5 : o.gap, L0 = cellOf(lo);
+      const lp = cutPath(a, L0, to), nodes = [L0].concat(lp.map(q => [(q[0] - 8) / T, (q[1] - 12) / T]));
+      if (!lp.length) return cutSend(cutFormation(ids, to, o), o);
+      const end = nodes[nodes.length - 1], back = nodes[Math.max(0, nodes.length - 5)], dx = end[0] - back[0], dy = end[1] - back[1], n = Math.hypot(dx, dy);
+      const dv = n >= 1 ? [dx / n, dy / n] : null;
+      let around = o.around || [end[0], end[1] + 2];
+      if (dv && ((around[0] - end[0]) * dv[0] + (around[1] - end[1]) * dv[1]) > -1) around = [Math.round(end[0] - dv[0] * 3), Math.round(end[1] - dv[1] * 3)];
+      const ch = (p, q) => Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1]));
+      const fol = [];
+      for (const id of ids.slice(1)) {
+        const ob = cutObj(id); if (!ob) continue;
+        if (ob.map && ob !== cut.me && ob.map !== A.id) continue;
+        const c = cellOf(ob); let j = 0, bd = 1e9; nodes.forEach((q, k) => { const d = ch(q, c); if (d < bd) { bd = d; j = k; } });
+        fol.push({ id, ob, c, j, bd });
+      }
+      fol.sort((x, y) => x.j - y.j || x.bd - y.bd);
+      // Plätze: der Leitung am nächsten zuerst (wer vorn in der Reihe geht, steht auch vorn)
+      const cells = cutSpread(a, around, fol.length, [end[0] + ',' + end[1]]).sort((p, q) => ch(p, end) - ch(q, end));
+      lo.path = lp; lo.delay = 0; lo.speed = sp; lo.endFace = 0;
+      fol.forEach((f, r) => {
+        const tgt = cells[r] || around; let m = f.j, md = 1e9;
+        for (let k = f.j; k < nodes.length; k++) { const d = ch(nodes[k], tgt); if (d < md) { md = d; m = k; } }
+        const app = cutPath(a, f.c, nodes[f.j]), tail = cutPath(a, nodes[m], tgt);
+        f.ob.path = app.concat(lp.slice(f.j, m), tail); f.ob.speed = sp; f.ob.endFace = tgt[0] < end[0] ? 1 : tgt[0] > end[0] ? -1 : 0;
+        f.ob.delay = Math.max(0, Math.round(f.j * per + gap * (r + 1) - app.length * per));
+      });
+      const all = [ids[0]].concat(fol.map(f => f.id));
+      return cutWait(() => all.every(id => { const ob = cutObj(id); return !ob || (!ob.delay && !(ob.path && ob.path.length)); }));
+    }
     const cutApi = {
       // Beginn: { actors: [{ id, name, sprite (Canvas oder Funktion), at: [tx, ty] | [map, tx, ty], face }], inset: Anteil unten, den die Textbox verdeckt }
       cutscene(o) {
@@ -721,6 +757,7 @@
         if (!cut) return Promise.resolve(); o = o || {};
         const moves = cutFormation(ids, to, o);
         if (o.instant) { cutApi.cutPlace(moves.map(m => ({ id: m.id, at: o.map ? [o.map, m.to[0], m.to[1]] : m.to, face: m.face }))); return Promise.resolve(); }
+        if (o.front && o.lead !== false) return cutGroupFront(ids, to, o);
         return cutSend(moves, o);
       },
       // Kamera: Ziel [tx, ty] (Zelle) oder Figuren-Id ('rowan' = folgt dem Helden); o.snap: sofort; o.max: Pixel je Takt (Standard 5)
