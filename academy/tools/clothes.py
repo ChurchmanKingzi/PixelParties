@@ -8,7 +8,8 @@ Liest  public/academy/assets/charsets/rowan.png        (Spielerfigur, graues T-S
 Schreibt public/academy/assets/clothes/<id>.png    (ein Layer je Stück: 8 Ansichten nebeneinander, sonst durchsichtig;
                                                     dazu body, tee_solo, academy_jacket)
          public/academy/assets/clothes/index.json  (Maße, Liste aller Layer im Ordner; die Laufzeit lädt nur, was gebraucht wird)
-Von Hand gezeichnete Stücke: <id>.png in derselben Größe (8 × 18 breit, 36 hoch) in den Ordner legen, Eintrag in CAT (clothes.js),
+Von Hand gezeichnete Stücke: <id>.png in derselben Größe (8 × 18 breit, 3 × 36 hoch: Stand, linker, rechter Fuß vor; in den
+Schritt-Zeilen 1 px tiefer) in den Ordner legen, Eintrag in CAT (clothes.js),
 dann  python3 academy/tools/clothes.py --index  (nimmt sie in index.json auf, ohne etwas neu zu erzeugen).
 
 Ansichten (Reihenfolge wie im Charset): 0 S, 1 SE, 2 E, 3 NE, 4 N, 5 NW, 6 W, 7 SW. Jede Ansicht ist eigens erzeugt.
@@ -31,6 +32,8 @@ from PIL import Image
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CS = os.path.join(ROOT, 'public', 'academy', 'assets', 'charsets')
 FW, FH, HEAD, N = 18, 31, 5, 8
+PH = 3                      # Laufphasen (Zeilen): 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor
+BOB = (0, 1, 1)             # in Schritt-Frames sitzt der Oberkörper 1 px tiefer (academy/tools/rowan_walk.py)
 OH = FH + HEAD
 
 # ── Palette ──
@@ -65,10 +68,11 @@ def tone(ramp, t, x, y):
     if fr > 0.7: return ramp[i + 1]
     return ramp[i + 1] if (x + y) % 2 == 0 else ramp[i]
 
-base = Image.open(os.path.join(CS, 'rowan.png')).convert('RGBA')
-jack = Image.open(os.path.join(CS, 'rowan_jacket.png')).convert('RGBA')
-assert base.size == (FW * N, FH) and jack.size == base.size, 'Charset-Größe unerwartet'
-px = lambda im, f, x, y: im.getpixel((f * FW + x, y)) if 0 <= x < FW and 0 <= y < FH else (0, 0, 0, 0)
+# Lauf-Charsets (rowan_walk.py): Raster 8 Richtungen × 3 Phasen. Frame k = Phase·8 + Richtung; k < 8 sind die Standbilder.
+base = Image.open(os.path.join(CS, 'rowan_walk.png')).convert('RGBA')
+jack = Image.open(os.path.join(CS, 'rowan_jacket_walk.png')).convert('RGBA')
+assert base.size == (FW * N, FH * PH) and jack.size == base.size, 'Charset-Größe unerwartet (erst academy/tools/rowan_walk.py)'
+px = lambda im, f, x, y: im.getpixel(((f % N) * FW + x, (f // N) * FH + y)) if 0 <= x < FW and 0 <= y < FH else (0, 0, 0, 0)
 hx = lambda c: '#%02x%02x%02x' % c[:3]
 def cls(im, f, x, y):
     c = px(im, f, x, y)
@@ -101,7 +105,7 @@ def masks(f):
             if j in JACKET: jk[(x, y)] = j
             if j in UNDER: under[(x, y)] = UNDER[j]
     return tee, jk, under
-MASKS = [masks(f) for f in range(N)]
+MASKS = [masks(k) for k in range(N * PH)]
 # Mitte des Ausschnitts je Ansicht (für Licht von links / Knopfleiste)
 def under_cx(f):
     u = MASKS[f][2]
@@ -488,24 +492,34 @@ RENDER = {'top': render_under, 'neck': render_neck, 'face': render_face, 'head':
 ORDER = [k for k in ITEMS if ITEMS[k]['slot'] != 'base']
 
 def body():
-    im = Image.new('RGBA', (FW * N, OH), (0, 0, 0, 0))
-    im.paste(base, (0, HEAD))
-    for f in range(N):
-        for (x, y) in MASKS[f][0]: im.putpixel((f * FW + x, y + HEAD), (0, 0, 0, 0))
+    im = Image.new('RGBA', (FW * N, OH * PH), (0, 0, 0, 0))
+    for ph in range(PH): im.paste(base.crop((0, ph * FH, FW * N, (ph + 1) * FH)), (0, ph * OH + HEAD))
+    for k in range(N * PH):
+        for (x, y) in MASKS[k][0]: im.putpixel(((k % N) * FW + x, (k // N) * OH + y + HEAD), (0, 0, 0, 0))
     return im
 BASE = ['body', 'tee_solo', 'academy_jacket']
 
 def layer(id_):
-    """ein Layer: 8 Ansichten nebeneinander, FW*N × OH, nur die Pixel dieses Stücks"""
+    """ein Layer: 8 Ansichten nebeneinander × 3 Laufphasen untereinander, FW*N × OH*PH, nur die Pixel dieses Stücks.
+    T-Shirt und Jacke kommen je Frame aus den Lauf-Charsets (die Hände schwingen über die Ärmel); alles andere wird im Stand
+    gezeichnet und wippt mit (BOB) — die Bereiche dafür sind in den Schritt-Frames genau die abgesenkten Standbereiche,
+    so bleiben Muster und Dither beim Gehen ruhig."""
     if id_ == 'body': return body()
-    im = Image.new('RGBA', (FW * N, OH), (0, 0, 0, 0))
+    im = Image.new('RGBA', (FW * N, OH * PH), (0, 0, 0, 0))
     it = ITEMS[id_]
-    for f in range(N):
-        pix = render_tee_solo(f) if id_ == 'tee_solo' else render_jacket(f) if id_ == 'academy_jacket' else RENDER[it['slot']](it, f)
+    stand = {}
+    for k in range(N * PH):
+        d, ph = k % N, k // N
+        if id_ in ('tee_solo', 'academy_jacket'):
+            pix, dy = (render_tee_solo(k) if id_ == 'tee_solo' else render_jacket(k)), 0
+        else:
+            if d not in stand: stand[d] = RENDER[it['slot']](it, d)
+            pix, dy = stand[d], BOB[ph]
         for (x, y), c in pix.items():
-            yy = y + HEAD
-            assert 0 <= x < FW and 0 <= yy < OH, (id_, f, x, y)
-            im.putpixel((f * FW + x, yy), c)
+            if dy and any(cls(im, k, x, y + dy) in SKIN and cls(im, d, x, y) not in SKIN for im in (base, jack)): continue   # schwingende Hand liegt vorn
+            yy = y + dy + HEAD
+            assert 0 <= x < FW and 0 <= yy < OH, (id_, k, x, y)
+            im.putpixel((d * FW + x, ph * OH + yy), c)
     return im
 
 def write_index(gen=None):
@@ -519,14 +533,16 @@ def write_index(gen=None):
         if not fn.endswith('.png'): continue
         id_ = fn[:-4]
         sz = Image.open(os.path.join(OUT, fn)).size
-        if sz != (FW * N, OH): sys.exit('%s: %d×%d statt %d×%d (8 Ansichten à %d×%d)' % (fn, sz[0], sz[1], FW * N, OH, FW, OH))
+        if sz != (FW * N, OH * PH): sys.exit('%s: %d×%d statt %d×%d (8 Ansichten × 3 Laufphasen à %d×%d)' % (fn, sz[0], sz[1], FW * N, OH * PH, FW, OH))
         ids.append(id_)
     for b in BASE:
         if b not in ids: sys.exit('Grundlayer fehlt: ' + b + '.png')
-    meta = {'frameWidth': FW, 'frameHeight': OH, 'headroom': HEAD, 'frames': N,
+    meta = {'frameWidth': FW, 'frameHeight': OH, 'headroom': HEAD, 'frames': N, 'rows': PH,
+            'phases': ['stand', 'left foot forward', 'right foot forward'],
             'directions': ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'], 'slots': ['top', 'neck', 'face', 'head'],
             'base': BASE, 'layers': ids, 'gen': sorted(gen),
-            'note': 'Ein Layer je Datei <id>.png: 8 Ansichten (S SE E NE N NW W SW) à frameWidth×frameHeight nebeneinander, die Figur '
+            'note': 'Ein Layer je Datei <id>.png: 8 Ansichten (S SE E NE N NW W SW) à frameWidth×frameHeight nebeneinander, darunter '
+                    'die Laufphasen (Zeile 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor; Oberkörper dort 1 px tiefer), die Figur '
                     'headroom px tiefer als im Charset rowan.png (Platz für Hüte), sonst durchsichtig. body = Rowan ohne Oberteil, '
                     'tee_solo = graues T-Shirt (vor der Jackenausgabe), academy_jacket = Uniformjacke ohne Hemd (danach immer). '
                     'Schichtfolge: body, tee_solo bzw. academy_jacket + top, neck, face, head. Die Stücke in gen erzeugt '
@@ -542,7 +558,7 @@ def compose(layers_im, ids, uniform=True):
     if uniform: layers.append(next((i for i in ids if ITEMS[i]['slot'] == 'top'), 'uniform_shirt'))
     for slot in ('neck', 'face', 'head'):
         layers += [i for i in ids if ITEMS[i]['slot'] == slot]
-    im = Image.new('RGBA', (FW * N, OH), (0, 0, 0, 0))
+    im = Image.new('RGBA', (FW * N, OH * PH), (0, 0, 0, 0))
     for id_ in layers: im.alpha_composite(layers_im[id_])
     return im
 
@@ -569,8 +585,17 @@ if __name__ == '__main__':
         sets = [([], False), ([], True)] + [([i], True) for i in ORDER if i != 'uniform_shirt']
         sc, pad = 6, 2
         sheet = Image.new('RGBA', ((FW * N) * sc, (OH + pad) * sc * len(sets)), (60, 70, 90, 255))
-        for k, (ids_, uni) in enumerate(sets):
-            im = compose(ims, ids_, uni).resize((FW * N * sc, OH * sc), Image.NEAREST)
-            sheet.alpha_composite(im, (0, k * (OH + pad) * sc))
+        comp = [compose(ims, ids_, uni) for ids_, uni in sets]
+        for k, im in enumerate(comp):
+            sheet.alpha_composite(im.crop((0, 0, FW * N, OH)).resize((FW * N * sc, OH * sc), Image.NEAREST), (0, k * (OH + pad) * sc))
         sheet.save(out)
         print('Vorschau:', out)
+        if '--gif' in sys.argv:                 # Laufzyklus 1 0 2 0 aller Stücke in allen Richtungen
+            g = sys.argv[sys.argv.index('--gif') + 1]; sc = 3; frames = []
+            for ph in (1, 0, 2, 0):
+                fr = Image.new('RGBA', ((FW * N) * sc, (OH + pad) * sc * len(sets)), (60, 70, 90, 255))
+                for k, im in enumerate(comp):
+                    fr.alpha_composite(im.crop((0, ph * OH, FW * N, (ph + 1) * OH)).resize((FW * N * sc, OH * sc), Image.NEAREST), (0, k * (OH + pad) * sc))
+                frames.append(fr.convert('RGB'))
+            frames[0].save(g, save_all=True, append_images=frames[1:], duration=143, loop=0)
+            print('Lauf-GIF:', g)
