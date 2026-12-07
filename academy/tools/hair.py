@@ -100,6 +100,7 @@ def angles(lx, ly, lz):
     r = np.sqrt(lx * lx + ly * ly + lz * lz) + 1e-9
     return np.arcsin(np.clip(-ly / r, -1, 1)), np.arctan2(lx, lz), r
 def cap(cov, thick, mat='straight', inner=0.9, **kw):
+    if mat in ('straight', 'wavy'): kw.setdefault('tips', 16)             # Strähnenspitzen am Ansatz, Büschel im Umriss
     return dict(kind='cap', cov=cov, thick=thick, mat=mat, inner=inner, **kw)
 def drape(th, L, y0=1.0, fz=-0.4, mat='straight', **kw):
     return dict(kind='drape', th=th, L=L, y0=y0, fz=fz, mat=mat, **kw)
@@ -124,6 +125,10 @@ def inside(part, lx, ly, lz):
     if k == 'cap':
         el, psi, r = angles(lx, ly, lz)
         t = part['thick'](el, psi, lx / r, ly / r, lz / r)
+        n = part.get('tips', 0)                     # Strähnenspitzen am Haaransatz und Büschel im Umriss (n rundum)
+        if n:
+            tri = 1 - np.abs(((psi * n / (2 * math.pi) + 0.5) % 1.0) * 2 - 1)            # 1 in der Strähnenmitte
+            el = el + part.get('jag', 0.2) * tri; t = t + part.get('bump', 0.3) * (tri - 0.5) * (t > 0.3)
         m = (r - R <= t) & (r - R >= -part['inner']) & part['cov'](el, psi, lx / r, ly / r, lz / r) & (t > 0.05)
         return m, (lx / r, ly / r, lz / r), None
     if k == 'drape':
@@ -178,6 +183,26 @@ def strands(a, k, lx, ly, lz, seed, width=0.17):
     g2 = (a * k * 2.6 / (2 * math.pi) + 1.3 * noise3(lx * 0.7, ly * 0.3, lz * 0.7, seed + 5)) % 1.0     # feine Strähnen
     o = o - 0.75 * (g2 < 0.16) + 0.45 * (noise3(lx * 1.6, ly * 0.5, lz * 1.6, seed + 9) - 0.5)
     return o, (g > 0.3) & (g < 0.7) & (g2 > 0.2)
+def locks(cross, along, tan, seed, lx, ly, lz):
+    """Strähnen in versetzten Lagen wie gepixeltes Haar: quer (cross) und längs (along) in Strähnenbreiten bzw. Lagenlängen.
+    Jede Strähne ist ein gewölbtes Band: Licht- und Schattenseite (tan = Licht entlang der Querrichtung, −1 … 1), dunkle Fuge
+    zur Nachbarin, Schatten an der Wurzel unter der Lage darüber und eine spitz zulaufende Spitze; zwischen den Spitzen liegt
+    die tiefere Lage im Schatten. → (Versatz, Glanz erlaubt?)"""
+    along = along + 0.35 * (noise3(lx * 0.5, ly * 0.5, lz * 0.5, seed + 3) - 0.5)
+    tier = np.floor(along); w = along - tier
+    g = cross + 0.5 * tier + 0.3 * (noise3(lx * 0.35, ly * 0.35, lz * 0.35, seed) - 0.5)
+    u = g % 1.0
+    half = 0.5 - 0.32 * np.clip((w - 0.45) / 0.55, 0, 1) ** 1.2              # Spitze: das Band wird zum Ende schmal
+    inl = np.abs(u - 0.5) < half
+    sv = np.clip((u - (0.5 - half)) / (2 * half), 0, 1)                      # 0 … 1 quer über das (verjüngte) Band
+    o = 0.55 * np.sin(math.pi * sv) + 0.85 * np.cos(math.pi * sv) * tan - 0.05
+    o = o - 1.0 * np.clip((0.28 - w) / 0.28, 0, 1)                           # Wurzel im Schatten der Lage darüber
+    o = o + 0.25 * (noise3(lx * 2.2, ly * 2.2, lz * 2.2, seed + 9) - 0.5)
+    o = np.where(inl, o, -1.35)                                              # Lücke zwischen Spitzen: tiefere Lage
+    o = np.where(inl & ((sv < 0.1) | (sv > 0.93)) & (w < 0.7), -1.25, o)     # Fuge
+    lit_side = np.where(tan >= 0, sv < 0.5, sv > 0.5)
+    return o, inl & lit_side & (w > 0.25) & (w < 0.75) & (np.abs(sv - 0.5) > 0.08)
+
 def texture(mat, lx, ly, lz, s, n, seed, part, rot):
     el, psi, r = angles(lx, ly, lz); ct, st = rot; yes = np.ones(np.shape(lx), bool)
     if mat == 'curly':
@@ -194,8 +219,17 @@ def texture(mat, lx, ly, lz, s, n, seed, part, rot):
     if mat in ('straight', 'wavy', 'slick'):
         k = 1.5 * part.get('streak', 12.0 if mat == 'slick' else 9.0); fl = 'back' if mat == 'slick' else part.get('flow')
         a = np.arctan2(lx, -ly + 3) if fl == 'back' else psi + 0.35 * ly if fl == 'sweep' else psi
-        o, mid = strands(a, k, lx, ly, lz, seed, 0.12 if mat == 'slick' else 0.17)
-        if mat == 'slick': o = o * 0.7
+        # Querrichtung in der Welt → wie viel Licht fällt auf die eine Seite der Strähne
+        if fl == 'back': tx, tz = np.ones(np.shape(lx)), np.zeros(np.shape(lx))
+        else: tx, tz = np.cos(psi), -np.sin(psi)
+        wx, wz = tx * ct + tz * st, -tx * st + tz * ct
+        tan = np.clip((wx * LIGHT[0] + wz * LIGHT[2]) / 0.7, -1, 1)
+        L = part.get('lock', 2.3)                                                       # Lagenlänge in Pixeln
+        if part['kind'] == 'cap':
+            along = (np.arcsin(np.clip(-lz / r, -1, 1)) + 1.6) * R / L if fl == 'back' else (math.pi / 2 - el) * R / L
+        else: along = (ly + 6.0) / (L * 1.3)
+        o, mid = locks(a * k / (2 * math.pi), along, tan, seed, lx, ly, lz)
+        if mat == 'slick': o = o * 0.75
         if mat == 'wavy':
             wv = np.sin(ly * 1.5 + 0.8 * np.sin(psi * 3) + seed); o = o + 0.6 * wv; mid = mid & (wv > -0.2)
         if 'part' in part: o = o - 1.8 * ((np.abs(lx - part['part']) < 0.4) & (ly < -1.2) & (lz > -2.5))
@@ -310,7 +344,12 @@ def render(style, d):
             thr = 0.0 if (parts[w].get('edge') or parts[w2].get('edge')) else 0.9
             if w2 != w and depth < d2 - thr and not (parts[w]['kind'] == parts[w2]['kind'] == 'cap' and not (parts[w].get('edge') or parts[w2].get('edge'))):
                 edge = True; break   # hinteres Teil an einem vorderen (zwei Kappen gehen ineinander über, außer mit edge)
-        if edge: out[(x, y)] = rgba(ramp[0]); continue
+        if edge:
+            # Umriss nach außen (Hintergrund) in der dunkelsten Farbe; wo das Haar nur an Haut grenzt (Stirn, Schläfe, Ohr),
+            # eine Stufe heller, wie bei Rowans Locken: die Stirn bekommt keinen schwarzen Strich
+            outs = [(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if (x + a, y + b) not in pix]
+            soft = outs and all(q in sp and hx(sp[q]) in RB.SKIN for q in outs) and y >= 4
+            out[(x, y)] = rgba(ramp[1] if soft else ramp[0]); continue
         t = max(1.0, min(len(ramp) - 1.0, t)); lo = int(math.floor(t)); fr = t - lo
         i = lo + 1 if fr > BAYER[y % 2][x % 2] else lo
         out[(x, y)] = rgba(ramp[min(i, len(ramp) - 1)])
@@ -381,7 +420,7 @@ style('side_part', 'Side part', [cap(line(0.5, 0.32, -0.25, -0.95, tilt=-0.15), 
 style('undercut', 'Undercut', [SIDE_SHORT, cap(TOP(0.42), thick(1.1, top=0.9, front=0.9), mat='straight', streak=8, flow='back', base=2.7, edge=True)])
 style('pompadour', 'Pompadour', [cap(SHORT, thick(0.55), mat='slick', base=2.0), cap(TOP(0.3), thick(0.9, top=2.2, front=1.5), mat='slick', base=2.6)])
 style('quiff', 'Quiff', [cap(SHORT, thick(0.5), mat='straight', streak=14, base=2.0), cap(TOP(0.35), thick(0.9, top=0.8, front=2.0), mat='straight', streak=6, flow='back', base=2.7)])
-style('slicked_back', 'Slicked back', [cap(BACKLINE, thick(0.7, top=0.5, back=0.6), mat='slick', base=2.3)])
+style('slicked_back', 'Slicked back', [cap(BACKLINE, thick(0.7, top=0.5, back=0.6), mat='slick', base=2.3, lock=3.6)])
 style('curtains', 'Curtains', [cap(lambda el, psi, ux, uy, uz: el >= np.where(np.abs(psi) < 0.12, 0.85, np.interp(np.abs(psi), [0.12, 0.6, 1.57, 3.15], [0.28, 0.4, -0.3, -1.0])),
                                    thick(1.0, top=0.6, side=0.45), mat='straight', streak=6, part=0.0)])
 style('bowl_cut', 'Bowl cut', [cap(line(0.22, 0.18, -0.05, -0.55), thick(1.0, top=0.5, side=0.55), mat='straight', streak=11, base=2.6)])
