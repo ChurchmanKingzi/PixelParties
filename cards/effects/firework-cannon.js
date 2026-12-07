@@ -29,16 +29,16 @@
 //    der Nutzen aber beim Kontrolleur der Kanone.
 //  • Ziel: ein beliebiges Ziel (Held oder Creature, beide Seiten). Stun für 1 Zug
 //    wie bei Gigantisaur Ankylos (`addHeroStatus` / `applyCreatureStatus`).
-//  • Animation: `play_firework_cannon` → `public/app-fx-94.jsx` (drei Raketen steigen
-//    von der Kanone auf, Bogen zum Ziel, Funkenregen + Sternchen am Ziel).
+//  • Animation: `play_firework_cannon` → `public/app-fx-94.jsx` (fünf Raketen steigen
+//    von der Kanone auf, bunte Feuerwerke rund ums Ziel, Finale + Konfetti, Sternchen).
 //    `ANIM_MS` hier = `GESAMT_MS` dort.
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Firework Cannon';
-const ANIM_MS = 1250;          // = GESAMT_MS in app-fx-94.jsx
-const STUN_NACH_MS = 900;      // der Stun liegt, wenn die Raketen am Ziel zünden
+const ANIM_MS = 2500;          // = GESAMT_MS in app-fx-94.jsx
+const STUN_NACH_MS = 1450;     // = FINALE_MS: der Stun liegt, wenn das Finale am Ziel zündet
 
 /** Ist der Guss eine Attack oder ein Spell (Karte)? */
 function istAttackOderSpell(cd) {
