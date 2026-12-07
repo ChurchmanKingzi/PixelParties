@@ -65,10 +65,11 @@ const goodsToday = (s) => { const k = WEEK(s) * 2 + (DOW(s) === SAT ? 1 : 0); re
 const MATS = [["Brass Scrap", 12], ["Silver Wire", 20]];
 const ODD_LINE = ["\"Odds and ends, my friend! A box of mysteries that isn't a box of cards!\"", "\"Something for everyone, and nothing for anyone in particular!\""];
 
-// Kiste mit Verkleidungen aus einer Theaterauflösung (Kleidung, clothes.js; Spielgestalter 7.12.2026): je Markttag vier Stücke
+// Kiste mit Verkleidungen aus einer Theaterauflösung (Kleidung, clothes.js; Spielgestalter 7.12.2026): je Markttag fünf Stücke
 const DRESS_IDS = ["wizard_hat", "crown", "halo", "viking_helmet", "tricorne", "propeller_cap", "chef_hat", "fake_mustache", "eye_patch",
-  "heart_shades", "flower_lei", "bag_jetpack", "bag_dragon_wings", "bag_angel_wings"];
-const DRS = ROTA(DRESS_IDS, 4, 4, (s) => WEEK(s) * 2 + (DOW(s) === SAT ? 1 : 0));
+  "heart_shades", "flower_lei", "bag_jetpack", "bag_dragon_wings", "bag_angel_wings",
+  "jester_hat", "nightcap", "clown_nose", "bag_cape"];
+const DRS = ROTA(DRESS_IDS, 5, 4, (s) => WEEK(s) * 2 + (DOW(s) === SAT ? 1 : 0));
 TALK("merrick", {
   meet: [
     N("Under a red awning on the Market Square, a barrel-chested man in a red waistcoat stands behind a stack of sealed cardboard boxes. He has a brass speaking trumpet on a cord round his neck, and he is not using it, and you can still hear him from the far side of the square."),
@@ -125,6 +126,10 @@ TALK("merrick", {
         WEAR("A silver jetpack with painted flames. (30 Smug Coins)", 30, "bag_jetpack", "Jetpack", [Mk("\"From a play about the moon! It doesn't fly. I tried. Off the stall. Once.\"")], DRS("bag_jetpack")),
         WEAR("A little pack with leathery dragon wings. (26 Smug Coins)", 26, "bag_dragon_wings", "Dragon-wing pack", [Mk("\"The dragon in their last show! Only the wings survived. The rest of the dragon was two people, and they went home.\"")], DRS("bag_dragon_wings")),
         WEAR("A pair of white feather wings. (24 Smug Coins)", 24, "bag_angel_wings", "Angel wings", [Mk("\"From the same nativity play as the halo! Wear both, my friend, and nobody will ever suspect you of anything!\"")], DRS("bag_angel_wings")),
+        WEAR("A red and green jester's cap with bells. (14 Smug Coins)", 14, "jester_hat", "Jester's cap", [Mk("\"The Players' fool! Best part in every play, my friend. He gets all the jokes AND all the truth!\"")], DRS("jester_hat")),
+        WEAR("A striped nightcap with a bobble. (8 Smug Coins)", 8, "nightcap", "Nightcap", [Mk("\"From a play where everybody fell asleep! On stage, I mean. Mostly on stage.\"")], DRS("nightcap")),
+        WEAR("A red foam clown nose. (3 Smug Coins)", 3, "clown_nose", "Clown nose", [Mk("\"Squeeze it! Go on!\" It squeaks. He laughs so hard he has to hold the stall. \"Every time, my friend. Every single time.\"")], DRS("clown_nose")),
+        WEAR("A purple velvet cape with gold clasps. (28 Smug Coins)", 28, "bag_cape", "Purple cape", [Mk("\"The king's cape! The crown's in here somewhere too. Wear them together and the whole market will bow. Or stare. Staring is a kind of bowing.\"")], DRS("bag_cape")),
         O("\"Nothing today.\"", [Mk("\"Nothing today! Next market day, more! The Players had a LOT of plays, my friend!\"")])] }],
       { repeat: true, noEcho: true, hint: "Shop", time: 2, when: (s) => SHOPS_OPEN(s) && AT_STALL(s) && DRESS_IDS.some(id => !WEAR_HAS(s, id)) }),
     SHUT("mk_shut", "Ask to buy a box.", [

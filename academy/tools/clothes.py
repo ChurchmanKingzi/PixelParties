@@ -638,6 +638,9 @@ ITEMS['harbor_cup_cap'] = hat(CAP, {'T': {'ramp': RAMP('#8c93a6', '#b9bfcc', '#d
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hats as HATS
 HATS.define(ITEMS, hat, RAMP, P)
+# dritte Runde, frei gezeichnet (Spielgestalter 7.12.2026): academy/tools/hats2.py
+import hats2 as HATS2
+HATS2.define(ITEMS, hat, RAMP, P)
 # weitere Halsstücke und Gesichts-Accessoires: academy/tools/accessories.py
 import accessories as ACC
 ACC.define(ITEMS, hat, drape, neckwear, glasses, RAMP, P)

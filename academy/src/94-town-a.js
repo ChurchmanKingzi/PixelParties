@@ -261,7 +261,8 @@ SMALL("aurele", { card: ["\"A customer left this in a pocket. It belongs to some
 
 // Tinkas Hutständer und Haken: dazu jeden Tag drei der verspielten Stücke (ROTA, 94-town-0.js)
 const TNK_IDS = ["dragon_beanie", "cat_beanie", "frog_hat", "toadstool_hat", "beret", "flat_cap", "bunny_ears", "flower_crown",
-  "bag_ladybug_backpack", "bag_teddy_backpack", "bag_kitty_window", "bag_mushroom_satchel", "bag_turtle_shell"], TNK = ROTA(TNK_IDS, 3, 2);
+  "bag_ladybug_backpack", "bag_teddy_backpack", "bag_kitty_window", "bag_mushroom_satchel", "bag_turtle_shell",
+  "hair_bow", "antenna_boppers", "baseball_cap", "glasses_3d"], TNK = ROTA(TNK_IDS, 4, 2);
 // ═══════════ Tinka Horvath, Maison Topdeck (freitags in der Arcade) ═══════════
 { const K = say("tinka");
 TALK("tinka", {
@@ -307,6 +308,10 @@ TALK("tinka", {
         WEAR("A lilac backpack with a cat in a round window. (19 Smug Coins)", 19, "bag_kitty_window", "Cat-window backpack", [K("\"The cat's stitched in. Don't let it out. It's not that kind of bag.\"")], TNK("bag_kitty_window")),
         WEAR("A little toadstool shoulder bag. (13 Smug Coins)", 13, "bag_mushroom_satchel", "Toadstool satchel", [K("\"Matches the hat. Matching is allowed if it's funny.\"")], TNK("bag_mushroom_satchel")),
         WEAR("A turtle-shell backpack. (16 Smug Coins)", 16, "bag_turtle_shell", "Turtle-shell backpack", [K("\"Slow and steady wins!\" She is already halfway across the shop. \"Probably!\"")], TNK("bag_turtle_shell")),
+        WEAR("A huge red hair bow with white dots. (9 Smug Coins)", 9, "hair_bow", "Big hair bow", [K("\"Bigger than your face. That's the rule. If it's smaller than your face it's a ribbon, and ribbons are for parcels.\"")], TNK("hair_bow")),
+        WEAR("Wobbly antenna boppers. (7 Smug Coins)", 7, "antenna_boppers", "Antenna boppers", [K("\"Nod.\" You nod. They boing. \"Perfect. You're an alien now. A friendly one. Probably.\"")], TNK("antenna_boppers")),
+        WEAR("A red baseball cap with a navy peak. (11 Smug Coins)", 11, "baseball_cap", "Baseball cap", [K("\"Peak at the front. If I catch you wearing it backwards I'm sewing it on.\"")], TNK("baseball_cap")),
+        WEAR("Cardboard 3D glasses. (4 Smug Coins)", 4, "glasses_3d", "3D glasses", [K("\"From the cinema on the mainland. Everything looks the same through them. That's the joke. The joke's on the cinema.\"")], TNK("glasses_3d")),
         O("\"Nothing today.\"", [K("\"Your head's going to get cold out of spite.\"")])] }],
       { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && s.location !== "arcade" && ["beanie", "bucket_hat", "bag_tote_bag", "bag_fanny_pack"].concat(TNK_IDS).some(id => !WEAR_HAS(s, id)) }),
     TOPIC("tinka_deck", "\"Do you play?\"", [
@@ -370,7 +375,8 @@ const TRAYBUY = TRAY.map(c => ({ text: c + ". (25 Smug Coins)", when: (s) => PIC
   P("\"Twenty-five. Once. I don't sell the same card twice.\" The card goes into a paper sleeve, the sleeve into your hand.")] }));
 // Kleiderständer und Schale an der Kasse: dazu jeden Tag drei weitere Fundstücke (ROTA, 94-town-0.js)
 const PRP_IDS = ["mortarboard", "fez", "headphones", "aviators", "house_scarf", "blue_bandana", "lucky_card_pendant", "bag_guitar_case",
-  "bag_deck_box", "bag_potion_bandolier"], PRP = ROTA(PRP_IDS, 3, 3);
+  "bag_deck_box", "bag_potion_bandolier", "cowboy_hat", "trapper_hat", "hard_hat", "head_bandana", "ski_goggles", "bag_quiver"],
+  PRP = ROTA(PRP_IDS, 4, 3);
 TALK("proprietor", {
   meet: [
     N("Behind the grille sits a stooped, bald old man with a white mustache and a jeweler's loupe screwed into one eye. Cloth sleeve protectors, a cardigan with elbow patches, and all the time in the world."),
@@ -413,6 +419,12 @@ TALK("proprietor", {
         WEAR("A brown leather guitar case. (22 Smug Coins)", 22, "bag_guitar_case", "Guitar case", [P("\"The guitarist's. The shirt's friend. He kept the guitar, which I respect.\"")], PRP("bag_guitar_case")),
         WEAR("A backpack shaped like a giant deck box. (21 Smug Coins)", 21, "bag_deck_box", "Deck-box backpack", [P("\"Promotional. A card shop on the mainland closed. Everything closes eventually, young man, except this shop.\"")], PRP("bag_deck_box")),
         WEAR("A leather bandolier with three corked vials. (18 Smug Coins)", 18, "bag_potion_bandolier", "Potion bandolier", [P("\"Do not drink them. I didn't. That is how I'm still here.\"")], PRP("bag_potion_bandolier")),
+        WEAR("A tan suede cowboy hat. (19 Smug Coins)", 19, "cowboy_hat", "Cowboy hat", [P("\"A rodeo came through once. Only once. They left in a hurry and without the hat.\"")], PRP("cowboy_hat")),
+        WEAR("A fleece-lined trapper hat with ear flaps. (17 Smug Coins)", 17, "trapper_hat", "Trapper hat", [P("\"From a man who wintered up north. He came back with all his fingers. He credits the hat. I credit the man.\"")], PRP("trapper_hat")),
+        WEAR("A yellow hard hat. (10 Smug Coins)", 10, "hard_hat", "Hard hat", [P("\"From the men who built the new jetty. The jetty is still standing. Draw your own conclusions about the hat.\"")], PRP("hard_hat")),
+        WEAR("A navy head bandana with white dots. (8 Smug Coins)", 8, "head_bandana", "Head bandana", [P("\"The neck one's cousin. Knot at the back, young man. The front is for your face.\"")], PRP("head_bandana")),
+        WEAR("Ski goggles from the tray. (13 Smug Coins)", 13, "ski_goggles", "Ski goggles", [P("\"There are no mountains on this island. I have never let that stop a sale.\"")], PRP("ski_goggles")),
+        WEAR("A leather quiver of blunt arrows. (20 Smug Coins)", 20, "bag_quiver", "Quiver", [P("\"From an archery club that closed. The bows went to a collector. The arrows have no points. Neither, I'm told, did the club.\"")], PRP("bag_quiver")),
         O("\"Just browsing.\"", [P("\"Browse with your eyes. The rack is older than you.\"")])] }],
       { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["denim_shirt", "rollneck", "souwester", "sunglasses", "party_shades", "bag_canvas_messenger", "bag_courier_bag", "bag_backpack"].concat(PRP_IDS).some(id => !WEAR_HAS(s, id)) }),
     TOPIC("prop_name", "\"Go on. What's your real name?\"", [
