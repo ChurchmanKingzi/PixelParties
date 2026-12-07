@@ -12,6 +12,13 @@
 //            z. B. RL.problems gegen die Rallye-Box) und fixDeck() (async, öffnet den passenden Deck-Builder statt des normalen).
 //            Ohne checkDeck wird ein opponentDeckOverride nur grob geprüft (3 Heroes, 60 Karten im Hauptdeck). Nach dem Duell
 //            steht ein Startfehler in io.duelError (sonst null), damit eine Szene ihn von einer echten Niederlage unterscheiden kann.
+//            Ergebnis im Detail: io.lastDuel = { duel, won, turns, goal, goalMet } (turns = Rowans begonnene eigene Züge).
+//   Duellziel (Town Rally, 97e-rally-harbor.js): ein Duell-Schritt mit `goal: { winBy: X }` (Rennen: gewinnen bis zum Ende des X. eigenen
+//            Zugs; beginnt danach der Zug des Gegners, beendet der Server die Partie als verfehlt) oder `goal: { survive: N }` (Durchhalten:
+//            Rowan steht noch, wenn sein N+1. Zug beginnen würde; der Server beendet die Partie dann als geschafft, ohne Sieg-Folgen
+//            und ohne Statistik, server.js academyGoalWrap). Die Rundenanzeige im Duell zeigt das Ziel („WIN BY 3/8“, „HOLD 3/6“). Mit
+//            `goal` heißen onWin/onLose/gotoWin/gotoLose/reward/mustWin „Ziel erreicht“ bzw. „Ziel verfehlt“ (_head.html), s.duels[duel]
+//            ebenso ('won'/'lost'); ein Sieg nach Zug X zählt beim Rennen als verfehlt. Details für den Szenentext: io.lastDuel.
 //   Skill Test: io.skillTest({ id, seats: [{ id, name }], avatar, simplified, ranked: false }) (Kartenclub 96-church.js, Rallye-Station
 //            97d-rally-kids.js) spielt eine echte Partie im Modus „Skill Test“: Rowan gegen EINEN CPU-Sitz mit dem Namen eines Kindes
 //            (server.js start_campaign_skilltest, ohne Wertung). Immer 1 gegen 1 (Spielgestalter 7.12.2026: mehr als zwei Spieler
@@ -249,14 +256,21 @@
       // opponentUp: Karten, die Rowan der Figur in höherer Seltenheit geschenkt hat (S.npcDeckUp, 49-card-gifts.js); der Server ersetzt
       // damit im Gegnerdeck je eine niedrigere Kopie (server.js, academyOpponentRarities).
       const up = step.up || (S.npcDeckUp && S.npcDeckUp[id]) || null;
-      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), opponentDeck: hasOpp() ? deckForServer(step.opponentDeckOverride) : step.swap ? deckForServer() : null, playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
+      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, goal: goalOf(step), opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), opponentDeck: hasOpp() ? deckForServer(step.opponentDeckOverride) : step.swap ? deckForServer() : null, playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
     });
     duelEndedAt = Date.now(); window.ppDuelOn = false;
     resendMusic();
     io.duelError = result.error || null;
     if (result.error) await say({ text: 'The duel could not start: ' + result.error });
+    // Ziel (step.goal): ältere Spielfassung ohne goalMet → aus Sieg und Zugzahl ableiten (Durchhalten dann nur bei Sieg)
+    const goal = goalOf(step), turns = Number.isFinite(result.turns) ? result.turns : null;
+    const goalMet = !goal ? null : result.goalMet != null ? !!result.goalMet : (!!result.won && (!goal.winBy || turns == null || turns <= goal.winBy));
+    io.lastDuel = { duel: step.duel, won: !!result.won, turns, goal, goalMet, reason: result.reason || null, error: result.error || null };
     return !!result.won;
   };
+  // Ziel eines Duell-Schritts: { winBy: X } oder { survive: N } (ganze Zahlen 1–40), sonst null
+  const goalOf = (step) => { const g = step && step.goal, n = (v) => { const k = Math.floor(Number(v)); return k >= 1 && k <= 40 ? k : null; };
+    return !g ? null : n(g.winBy) ? { winBy: n(g.winBy) } : n(g.survive) ? { survive: n(g.survive) } : null; };
 
   // ── Skill-Test-Runde (Kartenclub 96-church.js, Rallye 97d-rally-kids.js): echte Partie im Modus „Skill Test“, 1 gegen 1 ──
   // o: { id, seats: [{ id, name }], avatar, simplified, ranked } — ranked ist hier immer aus (die Runde zählt nirgends). Nur der erste
