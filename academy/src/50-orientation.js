@@ -928,9 +928,12 @@ scene("or_hall", {
     { goto: "quad" },
     N("The front rows empty at once. The whole first year pours down the steps and out into the white sunshine of the Quad, blinking, toward the fountain."),
     { when: MT("nathan"), say: "nathan", text: "\"Commons! Tavita! He's the big one! He looks like a DOOR!\"" },
-    TH("Six minutes till the tours. The fountain, at eleven."),
+    // Keine freie Pause bis zur Tour (Spielgestalter 7.12.2026): die sechs Minuten vergehen hier, dann beginnt die Tour sofort
+    // (51-orientation-tours.js, or_tour; stellt die Gruppen selbst am Brunnen auf und setzt or_tour_started).
+    N("The first year spreads out around the fountain to wait: six minutes of sun, gulls, spray on the wind, and everybody comparing what they think they heard."),
     { run: (s) => { s.location = "quad"; s.minutes = Math.max(s.minutes, T_END + 1); } },
     { mapTo: ["campus_core", 35, 31] },
+    { scene: "or_tour" },
     { end: true }
   ]
 });
