@@ -53268,6 +53268,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } catch (e) { /* nur Optik */ }
     };
     socket.on('play_serket_morph', onSerketMorph);
+    // ── Taunting Elephant (app-fx-92): kleine Stampede der Idle-Figuren aller mitgezählten Creatures auf das Ziel ──
+    const onStampede = (d) => {
+      try {
+        if (!d || !window.ppFx92Start || !Array.isArray(d.runners) || !d.target) return;
+        const sel = (o, h, z) => z < 0
+          ? `[data-hero-zone][data-hero-owner="${ownerLbl(o, myIdx)}"][data-hero-idx="${h}"]`
+          : `[data-support-zone][data-support-owner="${ownerLbl(o, myIdx)}"][data-support-hero="${h}"][data-support-slot="${z}"]`;
+        const tgtSel = sel(d.target.owner, d.target.heroIdx, d.target.zoneSlot);
+        const tgtEl = document.querySelector(tgtSel);
+        const runners = d.runners.map(r => { const s = sel(r.owner, r.heroIdx, r.zoneSlot); return { sel: s, el: document.querySelector(s), name: r.name }; }).filter(r => r.el);
+        if (tgtEl && runners.length) window.ppFx92Start({ runners, tgtEl, tgtSel, hitMs: d.hitMs, backMs: d.backMs });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_stampede', onStampede);
 
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
@@ -55088,6 +55102,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_brackle_catapult', onBrackleCatapult);
       socket.off('play_assault_swarm', onAssaultSwarm);
       socket.off('play_serket_morph', onSerketMorph);
+      socket.off('play_stampede', onStampede);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);
