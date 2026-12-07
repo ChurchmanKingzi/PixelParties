@@ -4,7 +4,8 @@
 //
 // Grafik: erzeugt von academy/tools/clothes.py (die Stücke in index.json › gen nie von Hand ändern); von Hand gezeichnete Layer
 //   dazulegen und  python3 academy/tools/clothes.py --index  laufen lassen.
-//   Ein Layer je Datei: public/academy/assets/clothes/<id>.png (8 Ansichten S SE E NE N NW W SW à 18×36 nebeneinander, die Figur
+//   Ein Layer je Datei: public/academy/assets/clothes/<id>.png (8 Ansichten S SE E NE N NW W SW à 18×36 nebeneinander, darunter
+//   die Laufphasen: Zeile 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor; academy/tools/rowan_walk.py), die Figur
 //   headroom px tiefer als im Charset; Platz für Hüte), Liste und Maße in index.json. Grundlayer: body (Rowan ohne Oberteil),
 //   tee_solo (graues T-Shirt), academy_jacket (Jacke ohne Hemd). Geladen wird nur, was getragen wird oder in der Garderobe in
 //   Sicht kommt; nichts ist vorgebacken, jede Kombination entsteht zur Laufzeit (Zwischenspeicher der letzten 40 Outfits).
@@ -17,7 +18,8 @@
 // API (STORY.clothes = window.PPClothes):
 //   give(id, s?) → true, wenn neu (Belohnungen: STORY.reward.give([{ clothes: id, name }]) in 95-rewards.js ruft das auf)
 //   has(id), wear(id), off(slot), worn(slot), name(id), CAT, SLOTS
-//   sheet() → Leinwand des Charsets mit der aktuellen Kleidung (ppDirs = 8, ppFW = 18; für CMAP.setHero), null solange nicht geladen
+//   sheet() → Leinwand des Charsets mit der aktuellen Kleidung (ppDirs = 8, ppFW = 18, ppRows = 3 Laufphasen; für CMAP.setHero),
+//     null solange nicht geladen
 //   frame(dir, scale, ids?) → eine Ansicht als Leinwand (Avatar im Profil, Duell-Bild, Vorschau), key() → ändert sich mit dem Aussehen
 // Vormerkungen aus der Zeit vor dem System (s.vars.clothes_owed) und die Jacken-Ausgabe übernimmt sync() beim Neuzeichnen.
 (function () {
@@ -115,17 +117,25 @@
   const cache = new Map();
   function compose(ids) {
     const key = ids.join(','); if (cache.has(key)) return cache.get(key);
-    const fw = meta.frameWidth, fh = meta.frameHeight, c = document.createElement('canvas'); c.width = fw * 8; c.height = fh;
+    const fw = meta.frameWidth, fh = meta.frameHeight, rows = meta.rows || 1, c = document.createElement('canvas'); c.width = fw * 8; c.height = fh * rows;
     const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
     const jk = ids.includes('academy_jacket');
     const order = ['body', jk ? 'academy_jacket' : 'tee_solo'].concat(SLOTS.map(sl => ids.find(id => CAT[id] && CAT[id].slot === sl))
       .filter(id => id && (jk || CAT[id].slot !== 'top')));
     for (const id of order) { const im = layer(id); if (im) g.drawImage(im, 0, 0); }
-    let top = 0; const d = g.getImageData(0, 0, c.width, meta.headroom).data;
-    scan: for (top = 0; top < meta.headroom; top++) for (let x = 0; x < c.width; x++) if (d[(top * c.width + x) * 4 + 3]) break scan;
+    // freie Zeilen über dem Kopf: in allen Laufphasen gleich viel abschneiden (sonst springt die Figur beim Gehen)
+    let top = meta.headroom;
+    for (let r = 0; r < rows; r++) {
+      const d = g.getImageData(0, r * fh, c.width, meta.headroom).data; let t = 0;
+      scan: for (t = 0; t < meta.headroom; t++) for (let x = 0; x < c.width; x++) if (d[(t * c.width + x) * 4 + 3]) break scan;
+      top = Math.min(top, t);
+    }
     let out = c;
-    if (top > 0) { out = document.createElement('canvas'); out.width = c.width; out.height = fh - top; const o = out.getContext('2d'); o.drawImage(c, 0, top, c.width, fh - top, 0, 0, c.width, fh - top); }
-    out.ppNative = true; out.ppDirs = 8; out.ppFW = fw;
+    if (top > 0) {
+      out = document.createElement('canvas'); out.width = c.width; out.height = (fh - top) * rows; const o = out.getContext('2d');
+      for (let r = 0; r < rows; r++) o.drawImage(c, 0, r * fh + top, c.width, fh - top, 0, r * (fh - top), c.width, fh - top);
+    }
+    out.ppNative = true; out.ppDirs = 8; out.ppFW = fw; out.ppRows = rows;   // Zeilen: Stand, linker Fuß vor, rechter Fuß vor
     cache.set(key, out); if (cache.size > 40) cache.delete(cache.keys().next().value);
     return out;
   }
@@ -133,8 +143,8 @@
   // eine Ansicht, ganzzahlig vergrößert (Menü) oder in Pixelgröße
   function frame(dir, scale, ids) {
     const sh = sheet(ids); if (!sh) return null; scale = scale || 1;
-    const c = document.createElement('canvas'), w = sh.ppFW; c.width = w * scale; c.height = sh.height * scale;
-    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(sh, ((dir | 0) & 7) * w, 0, w, sh.height, 0, 0, c.width, c.height);
+    const c = document.createElement('canvas'), w = sh.ppFW, h = sh.height / (sh.ppRows || 1); c.width = w * scale; c.height = h * scale;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(sh, ((dir | 0) & 7) * w, 0, w, h, 0, 0, c.width, c.height);
     if (scale === 1) c.ppNative = true;
     return c;
   }

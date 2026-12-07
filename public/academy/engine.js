@@ -27,7 +27,7 @@
 //   setPeople(list)   list of { id, name, sprite (canvas 18x22), place (place id) | near: [map, tx, ty] (a free cell at or close to that cell) | map + x + y (pixels) | map alone (a free spot in that room) }
 //   goPlace(id), goTo(map, tx, ty), where() -> { map, x, y, place, inside }, say(title, text), pause(bool),
 //   shrink(image, sx, sy, sw, sh) -> canvas 18x22 (a small outlined figure from a portrait), destroy(), D, P, area(id)
-//   hasPlace(id), placeOf(id) -> map id, setHero(canvas; Charset: canvas.ppDirs Ansichten à canvas.ppFW px nebeneinander, Reihenfolge S SE E NE N NW W SW), setGerman(bool) (switch the interface language later),
+//   hasPlace(id), placeOf(id) -> map id, setHero(canvas; Charset: canvas.ppDirs Ansichten à canvas.ppFW px nebeneinander, Reihenfolge S SE E NE N NW W SW; canvas.ppRows = 3: Zeilen Stand, linker Fuß vor, rechter Fuß vor), setGerman(bool) (switch the interface language later),
 //   addMap(id, map) registers a map made at runtime (doors work inside rooms too: area(id).doors.push([x, y, toMapId, 0, -1]) on the
 //   floor cell below a wall opens a door in that wall; the room behind it names its way back in `out`),
 //   setFollowers(list of { id, name, sprite }) figures that trail the player; route(map, tx, ty) -> { dist, step, maps } the walking
@@ -611,7 +611,7 @@
     // Sprechende Figur: ein kleiner Pixel-Pfeil über dem Kopf, hüpft im Takt um ein Pixel (steps, kein weiches Pulsieren)
     function cutDrawSpeaker(time) {
       const o = cut && cut.speaker ? cutObj(cut.speaker) : null; if (!o || objMap(o) !== A.id || (o === cut.me && cut.hideMe)) return;
-      const sh = o === cut.me ? hero : (typeof o.sprite === 'function' ? o.sprite() : o.sprite), h = sh && sh.ppNative ? sh.height : 22;
+      const sh = o === cut.me ? hero : (typeof o.sprite === 'function' ? o.sprite() : o.sprite), h = figH(sh);
       const x = Math.round(o.x) - cam.x, y = Math.round(o.y) - h - 6 - cam.y + (Math.floor(time / 400) % 2);
       g.fillStyle = '#141020'; g.fillRect(x - 4, y - 1, 9, 4); g.fillRect(x - 3, y + 3, 7, 1); g.fillRect(x - 2, y + 4, 5, 1); g.fillRect(x - 1, y + 5, 3, 1);
       g.fillStyle = '#e8c170'; g.fillRect(x - 3, y, 7, 2); g.fillRect(x - 2, y + 2, 5, 1); g.fillRect(x - 1, y + 3, 3, 1); g.fillRect(x, y + 4, 1, 1);
@@ -816,12 +816,22 @@
     }
     // Breite einer Figur: Charset (ppDirs Ansichten nebeneinander, je ppFW breit), eigener Sprite (ppNative) oder altes 18×22-Raster
     const figW = (sh) => sh && sh.ppDirs ? sh.ppFW : sh && sh.ppNative ? sh.width : 18;
+    const figH = (sh) => sh && sh.ppNative ? sh.height / (sh.ppRows || 1) : 22;   // Höhe eines Bildes (Charset: eine Zeile)
+    // Laufbild: Charset mit Laufphasen im Zyklus linker Fuß – Stand – rechter Fuß – Stand (step zählt ~7 Schritte/s, rennend 11),
+    // sonst wie bisher abwechselnd 0/1 (1 px Wippen)
+    const WALK = [1, 0, 2, 0];
+    const walkFrame = (sh, moving, step) => !moving ? 0 : sh && sh.ppRows > 1 ? WALK[Math.floor(step || 0) & 3] : Math.floor(step || 0) % 2;
     function drawFigure(sheet, frame, wx, wy, face, dir) {
       wx = Math.round(wx); wy = Math.round(wy);   // erst die Weltposition auf ganze Pixel, dann versetzen (Breite und Kamera sind ganzzahlig)
       const x = wx - 9 - cam.x, y = wy - 21 - cam.y;
       g.fillStyle = '#141020'; for (let i = -5; i <= 5; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0 && Math.abs(i) < 6 - j * 2) g.fillRect(Math.round(wx - cam.x) + i, Math.round(wy - cam.y) + j, 1, 1);
-      // Charset: die Ansicht der Blickrichtung (kein Spiegeln: jede Richtung ist eigens gezeichnet), beim Gehen 1 px Wippen
-      if (sheet.ppDirs) { const w = sheet.ppFW, h = sheet.height, k = ((dir | 0) % sheet.ppDirs + sheet.ppDirs) % sheet.ppDirs; g.drawImage(sheet, k * w, 0, w, h, wx - (w >> 1) - cam.x, wy - h + 1 - cam.y + (frame ? 1 : 0), w, h); return; }
+      // Charset: die Ansicht der Blickrichtung (kein Spiegeln: jede Richtung ist eigens gezeichnet). Mit Laufphasen (ppRows = 3:
+      // Zeile 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor; das Wippen steckt in den Bildern) ist frame die Zeile, sonst 1 px Wippen.
+      if (sheet.ppDirs) {
+        const w = sheet.ppFW, rows = sheet.ppRows || 1, h = sheet.height / rows, k = ((dir | 0) % sheet.ppDirs + sheet.ppDirs) % sheet.ppDirs;
+        const r = rows > 1 ? Math.min(rows - 1, frame | 0) : 0, bob = rows > 1 ? 0 : (frame ? 1 : 0);
+        g.drawImage(sheet, k * w, r * h, w, h, wx - (w >> 1) - cam.x, wy - h + 1 - cam.y + bob, w, h); return;
+      }
       if (sheet.ppNative) { const w = sheet.width, h = sheet.height, nx = wx - (w >> 1) - cam.x, ny = wy - h + 1 - cam.y + (frame ? 1 : 0); if (face < 0) { g.save(); g.translate(nx + w, ny); g.scale(-1, 1); g.drawImage(sheet, 0, 0); g.restore(); } else g.drawImage(sheet, nx, ny); return; }
       const sx = sheet.width >= 36 ? frame * 18 : 0, oy = sheet.width >= 36 ? 0 : frame;
       if (face < 0) { g.save(); g.translate(x + 18, y + oy); g.scale(-1, 1); g.drawImage(sheet, sx, 0, 18, 22, 0, 0, 18, 22); g.restore(); }
@@ -847,12 +857,12 @@
       if (!cut) followers.forEach((f, i) => { const t = along(20 * (i + 1)) || [P.x, P.y - 1]; f.x = t[0]; f.y = t[1]; f.face = t[0] < P.x - 1 ? 1 : t[0] > P.x + 1 ? -1 : P.face; figs.push({ y: f.y - 0.01, x: f.x, p: f, walk: true, sheet: f.sprite }); });
       if (noFigs) figs.length = 0;
       figs.sort((a, b) => a.y - b.y);
-      const drawFig = f => f.cut ? drawFigure(f.sheet, f.p.moving ? Math.floor(f.p.step) % 2 : 0, f.p.x, f.p.y, f.p.face, f.p.dir) : f.me ? drawFigure(hero, P.moving ? Math.floor(P.step) % 2 : 0, P.x, P.y, P.face, P.dir) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
+      const drawFig = f => f.cut ? drawFigure(f.sheet, walkFrame(f.sheet, f.p.moving, f.p.step), f.p.x, f.p.y, f.p.face, f.p.dir) : f.me ? drawFigure(hero, walkFrame(hero, P.moving, P.step), P.x, P.y, P.face, P.dir) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
       const list = [];
       for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (!OMf(o[0])[6] && o[1] > xa && o[1] < xb) list.push(o);
       let floor = 0;
       for (const f of figs) {
-        const sw = figW(f.sheet), sh = f.sheet && f.sheet.ppNative ? f.sheet.height : 22;
+        const sw = figW(f.sheet), sh = figH(f.sheet);
         f.bx = Math.round(f.x - sw / 2) - 1; f.by = Math.round(f.y - sh) - 1; f.bw = sw + 2; f.bh = sh + 5; f.at = floor; f.again = [];
         for (let i = 0; i < list.length; i++) {
           const o = list[i], m = OMf(o[0]), ox = o[1] - m[8], oy = o[2] - m[3];
