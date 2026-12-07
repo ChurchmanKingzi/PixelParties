@@ -179,8 +179,10 @@ def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None):
             for (x, y), c in Lg.items():
                 o[(x + top + round((bottom - top) * dxrow(y) / amp), y)] = shade.get(c, c) if dark_ and shade else c
             return o
-        # Fußziele vom Standpunkt des nahen Beins aus: nah ±amp, fern ∓amp (gegengleich); das ferne setzt oben bei off an
-        paint(out, sheared(near, off, -sn * fx * amp, True), 0, 0, fh, fw)   # fern, dunkler
+        # Fußziele: nah ±amp um seinen Stand; fern gegengleich: nach vorn bis amp vor den Stand des nahen Beins, nach hinten
+        # amp hinter seinen eigenen Stand (off) – so ist es in beiden Schrittbildern zu sehen
+        far_bottom = fx * amp if sn < 0 else off - fx * amp
+        paint(out, sheared(near, off, far_bottom, True), 0, 0, fh, fw)      # fern, dunkler
         paint(out, sheared(near, 0, sn * fx * amp, False), 0, 0, fh, fw)    # nah
         paint(out, rest, 0, sink, fh, fw)
         return {p: c for p, c in out.items() if 0 <= p[0] < fw and 0 <= p[1] < fh}
