@@ -28,7 +28,7 @@
   const DIRS = /_(sw|w|nw|n|ne|e|se)$/;
   const isHang = n => HANG.some(h => n.startsWith(h));
   const K = (x, y) => y * 64 + x;                    // cell key (rooms are far smaller than 64 wide)
-  const WORLD = { replace: {}, winLift: {} };          // from world.json (CalderaRooms.world): older piece -> successor, lift of the new windows
+  const WORLD = { replace: {}, winLift: {}, side: {} };          // from world.json (CalderaRooms.world): older piece -> successor, lift of the new windows
   const hashStr = s => { let n = 2166136261; for (let i = 0; i < s.length; i++) n = Math.imul(n ^ s.charCodeAt(i), 16777619); return n >>> 0; };
 
   function vnoise(seed) {
@@ -42,7 +42,7 @@
     constructor(w, h, mat, floor, SM, D, seed, windows) {
       Object.assign(this, { w, h, mat, floor, SM, D, windows: windows !== false, ex: null });
       this.F = new Set(); this.fl = new Map(); this.B = new Set(); this.used = new Set(); this.keep = new Set(); this.hung = new Set();
-      this.objs = []; this.Z = {};
+      this.objs = []; this.Z = {}; this.stood = [];   // stood: [Eintrag in objs, Zellen, fest] je mit put() gestelltem Stück
       this.rnd = rng(seed * 7919 + 13); [this.hh, this.sm] = vnoise(200 + seed);
     }
     f(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h && this.F.has(K(x, y)); }
@@ -112,9 +112,62 @@
       if (cs.some(c => !this.F.has(c) || this.used.has(c) || (this.keep.has(c) && solid))) return false;
       if (solid && !loose) { const free = this.F.size - this.B.size - cs.length; if (this._reach(new Set(cs)).size !== free) return false; }
       const fw = Math.max(1, m[4]);
-      this.objs.push([name, tx * 16 + (fw % 2 ? 8 : 16), ty * 16 + 16]);
+      const o = [name, tx * 16 + (fw % 2 ? 8 : 16), ty * 16 + 16];
+      this.objs.push(o); this.stood.push([o, cs, solid]);
       for (const c of cs) { this.used.add(c); if (solid) this.B.add(c); }
       return true;
+    }
+    /** Stellt n gleiche Stücke bündig nebeneinander (Nachbarn teilen genau eine Pixelspalte Kontur), ab der linken Zelle xl; gesperrt
+     *  werden alle Zellen, die die Reihe deckt. Für Reihen aus Möbeln, deren Bild breiter ist als ihre Stellfläche (Tischreihe, Bänke,
+     *  Waschmaschinen): im Zellenraster griffen sie ineinander. */
+    rowpx(name, n, xl, ty, solid, off) {
+      solid = solid !== false; name = this.nm(name); const m = this.SM[name]; if (!m) return false;
+      const W = n * (m[2] - 1) + 1, span = Math.ceil(W / 16), cs = [];
+      for (let i = 0; i < span; i++) cs.push(K(xl + i, ty));
+      if (cs.some(c => !this.F.has(c) || this.used.has(c) || (this.keep.has(c) && solid))) return false;
+      const left = xl * 16 + ((span * 16 - W) >> 1) + (off || 0);   // off: Versatz in Pixeln (Reihen verschiedener Breite mittig übereinander)
+      for (let i = 0; i < n; i++) this.objs.push([name, left + i * (m[2] - 1) + m[8], ty * 16 + 16]);
+      for (const c of cs) { this.used.add(c); if (solid) this.B.add(c); }
+      return true;
+    }
+    /** Nachbarn auf einer Grundlinie dürfen nicht ineinandergreifen (wie Room.apart in rooms.py; die Seitenprofile der Bilder
+     *  stehen in world.json, Schlüssel side): Sie rücken um ganze Pixel auseinander (je höchstens 8, nicht in die Wand), bis sie höchstens
+     *  eine Spalte teilen; was dann noch überlappt, verliert das geringere Stück (Sitz vor Möbel). Sitz am Tisch ist ausgenommen. */
+    apart() {
+      const SM = this.SM, NUDGE = 8, SEAT = /chair|stool|ybench|bench_in|ypew|ywing|yclub|armchair|ybean|xbean/,
+        TABLE = /table|round|ylong|ycloth|desk|duel|teacher|counter|piano|organ|ykcount|kitchen|workbench|sewing|loom|bar/;
+      const exc = (a, b) => (SEAT.test(a) && TABLE.test(b)) || (SEAT.test(b) && TABLE.test(a));
+      const P = [];
+      for (const [o, cs, solid] of this.stood) {
+        const m = SM[o[0]]; if (!m || m[6]) continue;
+        const xs = cs.map(c => c % 64), cy = Math.max(...cs.map(c => Math.floor(c / 64))), cx0 = Math.min(...xs), cx1 = Math.max(...xs), left = o[1] - m[8];
+        const lo = this.f(cx0 - 1, cy) ? -NUDGE : Math.min(0, cx0 * 16 - 3 - left), hi = this.f(cx1 + 1, cy) ? NUDGE : Math.max(0, (cx1 + 1) * 16 + 3 - (left + m[2]));
+        P.push({ o, cs, solid, x0: o[1], lo: Math.max(-NUDGE, lo), hi: Math.min(NUDGE, hi), dead: false });
+      }
+      // Überlappung in Pixelspalten: nach den Seitenprofilen aus world.json (side: je Höhenband linke/rechte deckende Spalte), sonst Bildrechteck
+      const band = n => WORLD.side[n] || Array(6).fill([0, SM[n][2] - 1]).flat();
+      const ov = (a, b) => {
+        const la = a.o[1] - SM[a.o[0]][8], lb = b.o[1] - SM[b.o[0]][8], A = band(a.o[0]), B = band(b.o[0]); let x0 = null, x1 = null;
+        for (let i = 0; i < 12; i += 2) { if (A[i] < 0 || B[i] < 0) continue; const l = Math.max(la + A[i], lb + B[i]), r = Math.min(la + A[i + 1], lb + B[i + 1]); if (r >= l) { x0 = x0 == null ? l : Math.min(x0, l); x1 = x1 == null ? r : Math.max(x1, r); } }
+        return x0 == null ? 0 : x1 - x0 + 1;
+      };
+      const shift = (q, d) => { const nx = Math.min(q.x0 + q.hi, Math.max(q.x0 + q.lo, q.o[1] + d)), mv = nx - q.o[1]; q.o[1] = nx; return mv; };
+      const rows = new Map(); for (const q of P) { if (!rows.has(q.o[2])) rows.set(q.o[2], []); rows.get(q.o[2]).push(q); }
+      for (const g of rows.values()) {
+        if (g.length < 2) continue;
+        const pairs = () => { const l = g.filter(q => !q.dead).sort((a, b) => a.o[1] - b.o[1]), out = []; for (let i = 0; i < l.length; i++) for (let j = i + 1; j < Math.min(l.length, i + 4); j++) if (!exc(l[i].o[0], l[j].o[0])) out.push([l[i], l[j]]); return out; };
+        for (let pass = 0; pass < 40; pass++) {
+          let moved = false;
+          for (const [a, b] of pairs()) { const need = ov(a, b) - 1; if (need <= 0) continue; const da = need >> 1; let got = da ? -shift(a, -da) : 0; got += shift(b, need - got); if (got !== need) got += -shift(a, -(need - got)); if (got) moved = true; }
+          if (!moved) break;
+        }
+        for (;;) {
+          const bad = pairs().find(([a, b]) => ov(a, b) > 1); if (!bad) break;
+          const rank = q => (q.solid ? 1000 : 0) + q.cs.length; (rank(bad[0]) < rank(bad[1]) ? bad[0] : bad[1]).dead = true;
+        }
+      }
+      for (const q of P) if (q.dead) { for (const c of q.cs) { this.used.delete(c); if (q.solid) this.B.delete(c); } this.objs.splice(this.objs.indexOf(q.o), 1); }
+      this.stood = [];
     }
     putl(name, xl, ty, solid) { name = this.nm(name); return !!this.SM[name] && this.put(name, xl + ((Math.max(1, this.SM[name][4]) - 1) >> 1), ty, solid); }
     rug(name, tx, ty) { name = this.nm(name); if (this.SM[name] && this.f(tx, ty)) this.objs.push([name, tx * 16 + 8, ty * 16 + 16]); }
@@ -205,6 +258,7 @@
     }
     // ── result ──
     done() {
+      this.apart();
       const { w, h, D } = this, deco = new Uint16Array(w * h), block = new Uint8Array(w * h).fill(1), terr = new Uint8Array(w * h).fill(VOID), face = new Map();
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (this.f(x, y)) continue; if (this.f(x, y + 1)) face.set(K(x, y), 'base'); else if (this.f(x, y + 2)) face.set(K(x, y), 'top'); }
       const tile = (f, x, y) => (D[f] != null ? f : f + Math.min(1, Math.floor(this.hh(x, y) * 2)));
@@ -231,7 +285,7 @@
   const clampInt = (v, a, b, d) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
   const baseNames = D => { const s = new Set(); for (const n of D.names) if (n.startsWith('i_')) s.add(n.replace(DIRS, '')); return s; };
   /** Hands the builder the tables of world.json it places by (called by build(); island.js calls it for its hand-made rooms). */
-  function world(D) { WORLD.replace = (D && D.replace) || {}; WORLD.winLift = (D && D.winLift) || {}; }
+  function world(D) { WORLD.replace = (D && D.replace) || {}; WORLD.winLift = (D && D.winLift) || {}; WORLD.side = (D && D.side) || {}; }
   /** Makes any answer a valid recipe (unknown pieces and values are dropped); null when nothing usable is left. */
   function normalize(r, D) {
     if (!r || typeof r !== 'object' || Array.isArray(r)) return null;

@@ -32,6 +32,7 @@ class Room:
     def __init__(s, w, h, mat, floor, SM, D, seed, windows=True):
         s.w, s.h, s.mat, s.floor, s.SM, s.D = w, h, mat, floor, SM, D
         s.F, s.fl, s.B, s.used, s.keep, s.hung = set(), {}, set(), set(), set(), set()
+        s.stood = []                                        # pieces stood by put(): [index in objs, cells, solid]
         s.objs, s.Z = [], {}
         s.rnd = random.Random(seed * 7919 + 13)
         s.hh, s.sm = vnoise(200 + seed)
@@ -252,6 +253,7 @@ class Room:
                 return False
         fw = max(1, m[4])
         s.objs.append((name, tx * 16 + (8 if fw % 2 else 16), ty * 16 + 16))
+        s.stood.append([len(s.objs) - 1, tuple(cs), solid])
         s.used.update(cs)
         if solid:
             s.B.update(cs)
@@ -344,6 +346,7 @@ class Room:
         fw, fd = max(1, s.SM[name][4]), max(1, s.SM[name][5])
         cd = 1 if chair else 0
         chair = s.v(chair, 'n')                               # chairs in front of a table are seen from behind
+        sy = max(sy, -(-(s.SM[name][3] * 2 // 3) // 16) + cd)   # rows far enough apart that a piece hides at most a third of the one behind it
         nx = min(nx, max(0, (x1 - x0 + 1 - 2 * mx - fw) // sx + 1))
         ny = min(ny, max(0, (y1 - y0 + 1 - 2 * my - fd - cd) // sy + 1))
         ox = x0 + mx + ((x1 - x0 + 1 - 2 * mx) - ((nx - 1) * sx + fw)) // 2
@@ -410,6 +413,114 @@ class Room:
                     s.used.add((x, y))
 
     # ── result ──
+    def apart(s):
+        """Neighbours on one base line must not run into each other. Pieces of the figure's size are wider than their
+        cells, so two of them on neighbouring cells overlap: they are moved apart by whole pixels (at most NUDGE each, not
+        into a wall) until they share one column of outline at most; kitchen units that stand a few pixels apart are
+        drawn together to the same joint. What still overlaps loses the lesser piece (a seat before furniture)."""
+        if _ALPHA is None or not s.stood:
+            return
+        SM = s.SM
+        P = []                                              # [index, name, x, y, cells, solid, x0 (as placed), lo, hi]
+        for idx, cs, solid in s.stood:
+            n, x, y = s.objs[idx]
+            m = SM[n]
+            if m[6]:
+                continue
+            cx0, cx1, cy = min(c[0] for c in cs), max(c[0] for c in cs), max(c[1] for c in cs)
+            lo = -NUDGE if (cx0 - 1, cy) in s.F else min(0, cx0 * 16 - 3 - (x - m[8]))
+            hi = NUDGE if (cx1 + 1, cy) in s.F else max(0, (cx1 + 1) * 16 + 3 - (x - m[8] + m[2]))
+            P.append([idx, n, x, y, cs, solid, x, max(-NUDGE, lo), min(NUDGE, hi)])
+        # the cells the game stands somebody or something on (s.resv) count as a piece one cell wide that never moves: the
+        # neighbours keep out of them, and nothing small stands hidden right behind them
+        SM = __import__('collections').ChainMap({'__resv': [0, 0, 16, 28, 1, 1, 0, 0, 8]}, SM)
+        _PROF['__resv'] = [(0, 15)] * 28
+        for k, (cx, cy) in enumerate(sorted(s.resv)):
+            if (cx, cy) in s.F and (cx, cy) not in s.B:
+                P.append([-1 - k, '__resv', cx * 16 + 8, cy * 16 + 16, ((cx, cy),), True, cx * 16 + 8, 0, 0])
+        rows = {}
+        for q in P:
+            rows.setdefault(q[3], []).append(q)
+        dead = set()
+        def ov(a, b):                                       # also as it stands when the room is mirrored (done(flip): x -> w*16 - x,
+            o1, o2 = overlap(SM, a[1], a[2], b[1], b[2]), overlap(SM, a[1], -a[2], b[1], -b[2])   # sprites are not mirrored, odd widths shift by a pixel)
+            return max(o1, o2)
+
+        def pairs(g):
+            g = sorted((q for q in g if q[0] not in dead), key=lambda q: q[2])
+            for i, a in enumerate(g):
+                for b in g[i + 1:i + 4]:
+                    if (a[0] < 0 or b[0] < 0) and (a[0] < 0 and b[0] < 0 or set(a[4]) & set(b[4])):
+                        continue                            # two game cells, or the seat that stands on its game cell
+                    if b[2] - SM[b[1]][8] < a[2] - SM[a[1]][8] + SM[a[1]][2] + 12:
+                        yield a, b
+
+        def shift(q, d):                                    # moves by up to d within its limits, returns what was moved
+            nx = min(q[6] + q[8], max(q[6] + q[7], q[2] + d))
+            mv = nx - q[2]; q[2] = nx
+            return mv
+
+        for g in rows.values():
+            if len(g) < 2:
+                continue
+            for _ in range(40):
+                moved = False
+                for a, b in pairs(g):                       # a stands left of b
+                    if _excused(a[1], b[1]):
+                        continue
+                    o = ov(a, b)
+                    need = o - 1
+                    if need > 0 or (need < 0 and need >= -9 and _UNIT.search(a[1]) and _UNIT.search(b[1])):
+                        da = need // 2 if need > 0 else -((-need) // 2)
+                        got = -shift(a, -da) if da else 0
+                        got += shift(b, need - got)
+                        if got != need:
+                            got += -shift(a, -(need - got))
+                        moved = moved or got != 0
+                if not moved:
+                    break
+            while True:                                     # what could not be parted: the lesser piece goes
+                bad = [(a, b) for a, b in pairs(g) if not _excused(a[1], b[1]) and ov(a, b) > 1]
+                if not bad:
+                    break
+                a, b = bad[0]
+                rank = lambda q: (q[0] < 0, q[5], len(q[4]), -q[0])   # seats first, then the smaller, then the later one (never a game cell)
+                dead.add(min((a, b), key=rank)[0])
+        hn = getattr(s, 'handn', None)                      # a room furnished by hand layers its pieces on purpose: there only
+        if True:                                            # what was strewn in afterwards (index >= hn) is judged
+            # a piece that hides more than a third of the one standing behind it: the lesser of the two goes
+            rank2 = lambda q: (q[5], len(q[4]), SM[q[1]][2] * SM[q[1]][3], -q[0])
+            for f in sorted(P, key=lambda q: -q[3]):
+                for r in P:
+                    if f[0] in dead:
+                        break
+                    if r[0] in dead or not 0 < f[3] - r[3] <= 64 or _excused(f[1], r[1]) or (_SEAT.search(f[1]) and _SEAT.search(r[1])):
+                        continue
+                    if r[0] < 0 or (f[0] < 0 and len(r[4]) > 1):
+                        continue
+                    if f[0] < 0:
+                        if hidden(SM, f[1], f[2], f[3], r[1], r[2], r[3]) > 0.5:
+                            dead.add(r[0])
+                        continue
+                    if hn is not None and f[0] < hn and r[0] < hn:
+                        continue
+                    if hidden(SM, f[1], f[2], f[3], r[1], r[2], r[3]) > 0.3:
+                        dead.add(max(f[0], r[0]) if hn is not None else min((f, r), key=rank2)[0])
+        P = [q for q in P if q[0] >= 0]
+        for q in P:
+            if q[0] in dead:
+                if q[5]:
+                    s.B.difference_update(q[4])
+                    for c in q[4]:
+                        s.top.pop(c, None)
+                s.used.difference_update(q[4])
+            elif q[2] != q[6]:
+                s.objs[q[0]] = (q[1], q[2], q[3])
+        if dead:
+            s.objs[:] = [o for i, o in enumerate(s.objs) if i not in dead]
+        s.stood = []
+        s.parted = (sum(1 for q in P if q[0] not in dead and q[2] != q[6]), len(dead))
+
     def _clear_for_window(s, face):
         """The new windows are two cells wide: where pictures took every stretch of wall, the pictures on the best
         stretch come down so that the room keeps a window (a room with windows before should not lose them all)."""
@@ -454,6 +565,7 @@ class Room:
                     face[(x, y)] = 'base'
                 elif (x, y + 2) in F:
                     face[(x, y)] = 'top'
+        s.apart()
         s._clear_for_window(face)
         wins, wcell = [], []
         for y in range(h):
@@ -513,6 +625,86 @@ STYLE = {
     # the wider island (world_plan.py)
     'home': ('plaster', 'f_wood'), 'church': ('white', 'f_stone'), 'chapel': ('white', 'f_stone'), 'mill': ('stone', 'f_wood'),
 }
+
+
+# ── side profiles of the sprites (for Room.apart): set_sheet() is called once with the sheet the rooms are built for ──
+NUDGE = 8
+_ALPHA, _PROF = None, {}
+_SEAT = __import__('re').compile(r'chair|stool|ybench|bench_in|ypew|ywing|yclub|armchair|ybean|xbean')
+_TABLE = __import__('re').compile(r'table|round|ylong|ycloth|desk|duel|teacher|counter|piano|organ|ykcount|kitchen|workbench|sewing|loom|bar')
+_UNIT = __import__('re').compile(r'i_ystove|i_ysink|i_ykcount|i_yfridge|i_yicebox|i_kitchen|i_xkcount')
+PARTED = [0, 0]                                             # pieces moved, pieces taken out (all rooms of this run)
+
+
+def set_sheet(sheet):
+    """sheet: the object sheet (pal.Img or a PIL image) whose sprites the ometa rows point into."""
+    global _ALPHA
+    import numpy as np
+    im = getattr(sheet, 'im', sheet)
+    _ALPHA = np.array(im.convert('RGBA'))[:, :, 3] > 40
+    _PROF.clear()
+
+
+def _prof(SM, name):
+    """Per pixel row, counted from the base line upwards: (leftmost, rightmost) opaque column, or None."""
+    if name not in _PROF:
+        sx, sy, w, h = SM[name][:4]
+        a = _ALPHA[sy:sy + h, sx:sx + w]
+        out = []
+        for r in range(h - 1, -1, -1):
+            xs = a[r].nonzero()[0]
+            out.append((int(xs[0]), int(xs[-1])) if len(xs) else None)
+        _PROF[name] = out
+    return _PROF[name]
+
+
+def overlap(SM, a, ax, b, bx):
+    """Pixel columns two sprites on one base line share at their widest overlap (0 or less: they do not touch; the
+    value is then minus the gap)."""
+    pa, pb = _prof(SM, a), _prof(SM, b)
+    la, lb = ax - SM[a][8], bx - SM[b][8]
+    best, x0, x1 = -99, None, None
+    for ra, rb in zip(pa, pb):
+        if ra and rb:
+            l, r = max(la + ra[0], lb + rb[0]), min(la + ra[1], lb + rb[1])
+            best = max(best, r - l + 1)
+            if r >= l:
+                x0, x1 = (l, r) if x0 is None else (min(x0, l), max(x1, r))
+    return best if x0 is None else x1 - x0 + 1              # all columns in which the two touch somewhere
+
+
+BANDS = (0, 8, 16, 24, 32, 48, 999)                        # pixel rows above the base line, for side_bands()
+
+
+def side_bands(SM, name):
+    """The side profile in six bands of height (BANDS): [l0, r0, l1, r1, ...], leftmost and rightmost opaque column of the
+    sprite in each band, -1 -1 where the band is empty. For the room builder in the game (room-builder.js, apart())."""
+    pr = _prof(SM, name)
+    out = []
+    for b0, b1 in zip(BANDS, BANDS[1:]):
+        rows = [r for r in pr[b0:b1] if r]
+        out += [min(r[0] for r in rows), max(r[1] for r in rows)] if rows else [-1, -1]
+    return out
+
+
+def hidden(SM, f, fx, fy, r, rx, ry):
+    """Share of the rear sprite r (base line ry) that the front sprite f (base line fy > ry) covers, by row extents."""
+    pf, pr = _prof(SM, f), _prof(SM, r)
+    lf, lr = fx - SM[f][8], rx - SM[r][8]
+    d = fy - ry
+    tot = hid = 0
+    for i, rr in enumerate(pr):
+        if not rr:
+            continue
+        tot += rr[1] - rr[0] + 1
+        ff = pf[i + d] if i + d < len(pf) else None
+        if ff:
+            hid += max(0, min(lf + ff[1], lr + rr[1]) - max(lf + ff[0], lr + rr[0]) + 1)
+    return hid / float(max(1, tot))
+
+
+def _excused(a, b):
+    return bool((_SEAT.search(a) and _TABLE.search(b)) or (_SEAT.search(b) and _TABLE.search(a)))
 
 
 def build_room(kind, name, SM, D, seed=0, rid=None):

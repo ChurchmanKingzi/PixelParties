@@ -76,7 +76,8 @@
       R.putl('i_cupboard', 19, 3); R.putl('i_shelf_pots', 20, 3); R.putl('i_stove', 22, 3); R.putl('i_stove', 24, 3);   // zwei Herde mit einer Zelle Abstand (nebeneinander überlappten sich die 20 px breiten Öfen)
       R.hang('i_pans', 7, 2); R.hang('i_garlic', 6, 2); R.hang('i_garlic', 9, 2); R.hang('i_pans', 16, 2); R.hang('i_garlic', 15, 2); R.hang('i_garlic', 18, 2); R.hang('i_garlic', 22, 2);
       // der lange Tisch: sieben Tischstücke in einer Reihe, Bänke davor und dahinter
-      for (let i = 0; i < 8; i++) { const x = 5 + i * 2; R.putl('i_bench_in', x, 8); R.putl('i_table', x, 9); R.putl(R.v('i_bench_in', 'n'), x, 10, false); }
+      // (bündig in Pixeln gestellt, R.rowpx: im Zellenraster griffen die 36 px breiten Tische und die Bänke ineinander)
+      R.rowpx('i_bench_in', 7, 5, 8, true, 8); R.rowpx('i_table', 7, 5, 9); R.rowpx(R.v('i_bench_in', 'n'), 7, 5, 10, false, 8);
       // Seiten: Vorräte, Radio, Fässer
       R.putl('i_keg', 1, 6); R.putl('i_sacks', 1, 9); R.putl('barrel', 1, 12); R.putl('i_sacks', 2, 13);
       R.putl('i_radio', 24, 6); R.putl(R.v('i_sacks', 'w'), 25, 10); R.putl('barrel', 25, 13); R.putl('i_plant', 23, 13);
@@ -88,9 +89,9 @@
   // Bungalow 8: die Waschküche der Row.
   function laundry(D) {
     return room(D, 21, 14, 'white', 'f_check', 8, R => {
-      for (const x of [1, 2, 3, 4]) R.putl('i_washer', x, 3);
-      R.putl('i_sink', 6, 3); R.putl('i_dryer', 8, 3); R.putl('i_dryer', 9, 3); R.putl('i_dryer', 10, 3);
-      R.putl('i_shelf_metal', 12, 3); R.putl('i_towelrack', 15, 3); R.putl('i_cupboard', 17, 3); R.putl('i_basket', 19, 3);
+      R.rowpx('i_washer', 4, 1, 3);
+      R.putl('i_sink', 6, 3); R.rowpx('i_dryer', 3, 8, 3);
+      R.putl('i_shelf_metal', 13, 3); R.putl('i_towelrack', 15, 3); R.putl('i_cupboard', 17, 3); R.putl('i_basket', 19, 3);
       R.hang('i_notice', 7, 2); R.hang('i_clock', 11, 2); R.hang('i_poster1', 16, 2);
       // Falttisch in der Mitte, Körbe darum
       R.putl('i_counter_long', 8, 8); R.putl('i_basket', 7, 8); R.putl('i_basket', 13, 9);

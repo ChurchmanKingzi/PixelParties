@@ -7,6 +7,7 @@ out = sys.argv[2]
 os.makedirs(out, exist_ok=True)
 sheet, meta = tiles.build()
 osheet, ometa = objects.atlas()
+import rooms as _rooms_sheet; _rooms_sheet.set_sheet(osheet)   # side profiles for Room.apart()
 PP = json.loads(open(sys.argv[1], encoding='utf-8').read().split('\n')[0])
 sheet.im.save(os.path.join(out, 'ground.png'))
 osheet.im.save(os.path.join(out, 'objects.png'))
@@ -186,6 +187,7 @@ data = {'tile': 16, 'cols': meta['cols'], 'terrains': meta['terrains'], 'rows': 
         'gridSize': [world_plan.COLS, world_plan.ROWS], 'smoke': SMOKE,
         # rooms built at run time (room-builder.js, island.js) and the engine's texts: older piece -> its figure-sized successor; lift of the new windows
         'replace': {o: n for o, n in sorted(rooms.REPL.items()) if n in ni}, 'winLift': {n: v for n, v in sorted(rooms.WINLIFT.items()) if n in ni},
+        'side': {n: rooms.side_bands(ometa, n) for n in names if n.startswith('i_') and not ometa[n][6]},
         # Farbreihen (Tagblatt) für die Laufzeit-Animation der Dinge (map-anim.js): Flammenpixel flackern, Wasserpixel glitzern
         'fxCols': {k: [list(c) for c in _RAMP[k]] for k in ('lava', 'yellow', 'sea', 'deep', 'glass')}}
 json.dump(data, open(os.path.join(out, 'world.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

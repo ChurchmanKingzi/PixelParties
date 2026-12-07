@@ -62,6 +62,7 @@ class Hand:
             R.B.add(c_)
         for c_ in R.resv | {(R.ex, R.h - 2), (R.ex - 1, R.h - 2)}:
             assert c_ in seen, (s.what, 'cell not reachable', c_)
+        R.handn = len(R.objs)                               # what comes after this was not set by hand (see Room.apart)
 
 
 def mess(mk):
@@ -114,7 +115,7 @@ def cafe(mk):
     H.p(T, 7, 8); H.c(C, 6, 8, 'e'); H.c(C, 9, 8, 'w'); H.c(C, 7, 9, 'n'); H.c(C, 8, 7)
     H.p(T, 12, 10); H.c(C, 14, 10, 'w'); H.c(C, 12, 9); H.c(C, 13, 11, 'n')
     H.p(T, 15, 8); H.c(C, 14, 8, 'e'); H.c(C, 17, 8, 'w'); H.c(C, 15, 9, 'n'); H.c(C, 16, 7)
-    H.p('i_cooler', 17, 10); H.p('i_plant', 17, 11); H.p('i_xflowers_pink', 1, 11); H.p('i_xplant_ficus', 7, 11)
+    H.p('i_cooler', 17, 10); H.opt('i_plant', 17, 8); H.p('i_xflowers_pink', 1, 11); H.p('i_xplant_ficus', 7, 11)
     R.walls(['i_poster3', 'i_clock', 'i_painting2'], 3)
     H.close()
     return R
@@ -212,7 +213,7 @@ def tavern(mk, rr, n, v):
         H.p('i_ypew', 2, 7); H.p('i_ylong_wood', 2, 8); H.row(CH, [(2, 9), (3, 9), (4, 9)], 'n'); H.p('i_xhatstand_blue', 6, 7)
         H.p('i_yround_wood', 2, 12); H.row(ST, [(1, 12), (4, 12), (3, 11), (2, 13)])
         H.p('i_yround_plank', 7, 10); H.row(ST, [(6, 10), (9, 10), (7, 9), (8, 11)])
-        H.p('i_yround_wood', 13, 9); H.row(ST, [(12, 9), (15, 9), (13, 8), (14, 10)])
+        H.p('i_yround_wood', 13, 9); H.row(ST, [(12, 9), (15, 9), (13, 8)])
         H.p('i_ycardtable', 13, 12); H.row(CH, [(13, 11), (14, 11)]); H.row(CH, [(13, 13), (14, 13)], 'n')
         H.p('i_ypiano_wood', 17, 9); H.c(ST, 18, 10)
         H.p('i_xbarrel0', 19, 13); H.p('i_keg', 19, 12); H.p('i_xcandelabra', 16, 13); H.p('i_xcrate3', 6, 13)
@@ -239,7 +240,7 @@ def guesthouse(mk, rr, n, v):
     H.w('i_hang_keys0', 14, 9); H.w('i_hang_clock1', 13, 9)
     H.p('i_xcounter7', 13, 11); H.p('i_xplant_ficus', 16, 10); H.c('i_ystool_wood', 14, 10)
     # the sofa corner
-    H.p('i_booksx1', 5, 10); H.p('i_booksx3', 7, 10); H.p('i_xclock_wood', 9, 10); H.p('i_xplant_palm', 1, 10)
+    H.p('i_booksx1', 5, 10); H.p('i_booksx3', 7, 10); H.p('i_xclock_wood', 9, 10)
     H.rug('i_rug2_persian_red', 4 * 16, 12 * 16 + 8)
     H.p('i_ysofa0_red', 3, 11); H.p(P('tcoffee'), 4, 13, solid=False); H.p('i_ywing_leaf_e', 1, 12); H.p('i_ywing_leaf_w', 7, 12)
     H.p('i_xlampf_cream', 1, 14); H.p('i_xsuitcase_red', 8, 14)
