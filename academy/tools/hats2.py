@@ -169,17 +169,20 @@ def define(ITEMS, hat, RAMP, P):
           ['..RRRR...', '.RRRRRRR.', 'RRR..RRRR', 'RR...RRRR', 'YY..RRRRR', 'YY.RRRRRR', '..RRRRRRR', '..RRRRRRR', '..BBBBBBB']]
     J1 = ['..RRRR....GGG.....', '.RRRRRRR.GGGGG....', 'RRR..RRRRGGGGGG...', 'RR...RRRRGGG.GG...', 'YY..RRRRRGGG..YY..',
           'YY.RRRRRRGGGG.YY..', '..RRRRRRRGGGGGGG..', '..RRRRRRRGGGGGGG..', '..BBBBBBBBBBBBBB..']
-    J2 = ['.......GGGG.......', '.....RRRRRGG......', '....RRRRRRRGG.....', '....RR..RRRRG.....', '....RR...RRRR.....',
-          '....YY..RRRRRR....', '...RYYRRRRRRRRR...', '..RRRRRRRRRRRRRR..', '..BBBBBBBBBBBBBB..']
+    # von der Seite: der nahe Zipfel als volle Rundung über die ganze Kappe, seine Spitze rollt sich zur Kamera ein (dunkle
+    # Falz D) und das Glöckchen hängt vorn über dem Ohr; oben lugt die Spitze des fernen hervor
+    J2 = ['.......GGGG.......', '.....RRRRRRGG.....', '....RRRRRRRRRG....', '...RRRRDDRRRRRG...', '..RRRRDRRDRRRRR...',
+          '..RRRRDRRRDRRRRR..', '..RRRRRYYRRRRRRR..', '..RRRRRYYRRRRRRR..', '..BBBBBBBBBBBBBB..']
     ITEMS['jester_hat'] = hat({
         # die Zipfel fallen nach links und rechts über die Ohren: von vorn sein rechter (rot) links im Bild, von hinten rechts;
         # schräg ist der nahe Zipfel breit, der ferne kürzer; von der Seite sieht man nur den nahen Zipfel von vorn verkürzt,
         # sein Glöckchen hängt über dem Ohr, dahinter lugt die Spitze des fernen hervor. Gespiegelte Ansichten (Westen und
         # schräg) tauschen die Farben, damit sein rechter Zipfel rot bleibt.
         0: J0, 1: J1, 2: J2, 3: [r[::-1] for r in J1], 4: [r[::-1] for r in J0],
-        **{v: [r[::-1].translate(str.maketrans('RG', 'GR')) for r in rows] for v, rows in ((5, [r[::-1] for r in J1]), (6, J2), (7, J1))}},
+        **{v: [r[::-1].translate(str.maketrans('RGDE', 'GRED')) for r in rows] for v, rows in ((5, [r[::-1] for r in J1]), (6, J2), (7, J1))}},
         {'R': {'ramp': JR, 'base': 1.8, 'amp': 1.2, 'kind': 'dome'},
          'G': {'ramp': JG, 'base': 2.4, 'amp': 1.2, 'kind': 'dome'},
+         'D': {'fix': P('#4a0810')}, 'E': {'fix': P('#0c2a1c')},
          'Y': {'ramp': GOLD, 'base': 2.0, 'amp': 1.4, 'kind': 'dome'},
          'B': {'ramp': GOLD, 'base': 1.8, 'amp': 1.2, 'kind': 'band', 'tex': 'rib'}},
         None, -5, noclip='Y')
