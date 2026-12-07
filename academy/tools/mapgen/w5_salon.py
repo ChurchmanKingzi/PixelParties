@@ -10,10 +10,12 @@ objects.atlas()), cached on its own, so no older sprite moves on the sheet or ch
     b_barber              the house: white boards, a wide shop window under a red-striped awning, a scissors board
     p5_barberpole         the pole by the door (its stripes are turned at run time: academy/src/map-anim.js, POLE)
     i_salon_chair         the barber chair one sits down in - the room's point of interaction (spot `salon_chair`)
-    i_salon_seat          the other barber chairs           i_salon_station, i_salon_station2   mirror and console
-    i_salon_wash          backwash unit                     i_salon_dryer                       hood dryer
-    i_salon_shelf, i_salon_counter, i_salon_bench, i_salon_mags, i_salon_trolley, i_salon_broom, i_salon_hair0/1
-    i_hang_salon_styles, i_hang_salon_colors (wall), i_win_salon (the shop window, seen from inside)
+    i_salon_seat          the other barber chairs           i_salon_station      mirror and console, three cells wide
+    i_salon_wash          backwash unit with its recliner   i_salon_dryer        hood dryer over its chair
+    i_salon_shelf, i_salon_counter, i_salon_bench, i_salon_mags, i_salon_trolley, i_salon_stool, i_salon_bin,
+    i_salon_umbrellas, i_salon_towels (solid models, sized to the figure: see "furniture" below), i_salon_broom,
+    i_salon_hair0/1 and i_salon_runner (flat on the floor)
+    i_hang_salon_styles, _colors, _shelf, _prices, _holder (wall), i_win_salon (the shop window, from inside)
 
 town_north is one of the first maps and is built exactly as before; stand() then puts the house on ten cells of the
 lawn by the open-air duel table (export.py calls it on the built map). Its door is appended after the map's own four
@@ -25,7 +27,7 @@ import w3_interior as W3
 from w3_interior import R, C, T, cube, face, topf, pad, ball, cyl, ell, hline, vline, legs, bottle, jar, inset, knob, bx, MIRROR, STEEL, BRASS, IRON, YEL
 
 NAMES = set()
-SOURCES = ('w5_salon.py', 'b3_buildings.py', 'big.py', 'm3.py')
+SOURCES = ('w5_salon.py', 'b3_buildings.py', 'big.py', 'm3.py', 'f3_a.py', 'w3_interior.py')
 MAP = 'town_north'
 HOUSE = 'b_barber'
 TX, TY = 55, 37                                              # the house: centre cell of its front row (cells 53..57 x 36..37)
@@ -216,216 +218,429 @@ def barberpole():
 
 
 # ───────────────────────── furniture ─────────────────────────
-def chair(col):
-    """A styling chair seen from behind (it faces the mirror on the back wall): headrest, padded back, chrome arms,
-    a pedestal on a round foot plate."""
-    im = Img(16, 26)
-    q = R(col)
-    pad(im, 5, 1, 6, 3, col, 3.0, 2.0, crease=False)
-    vline(im, 7, 4, 5, STEEL[1]); vline(im, 8, 4, 5, STEEL[3])
-    pad(im, 3, 5, 10, 10, col, 3.0, 1.0, 0.7, crease=False)
-    for x in range(4, 12):                                    # piping and two buttons
-        im.p(x, 6, q[3])
-    im.p(6, 9, q[0]); im.p(9, 9, q[0]); im.p(6, 12, q[0]); im.p(9, 12, q[0])
-    for x0, dk in ((1, 0), (13, 1)):                          # arms
-        vline(im, x0, 10, 15, STEEL[3 - dk]); vline(im, x0 + 1, 10, 15, STEEL[2 - dk])
-        im.p(x0, 9, q[2]); im.p(x0 + 1, 9, q[1])
-    face(im, 2, 15, 12, 2, col, 1.5, 0.5, rs=2)
-    hline(im, 3, 12, 15, q[0])
-    cyl(im, 6, 17, 4, 4, STEEL, 0.8, 3.0, q=1.0)
-    ell(im, 8, 22.5, 6, 2.4, lambda x, y, d: T(STEEL, 3.0 if d < 0.35 and x < 9 else 2.0 if x < 10 else 1.0, x, y))
-    hline(im, 3, 12, 24, STEEL[0])
-    return im
+# Scale (game designer, 7.12.2026: "chairs and the other pieces are a little small next to the player character"): the
+# figure on the map is 17 px wide and 31 px tall on 16 px cells. The pieces of this room are therefore solid models in
+# the make of the old 3D furniture (f3_a.py: m3.Model, one unit = one pixel, seen from the front and above) and sized
+# to that figure: a seat as wide as its shoulders (18), a chair back up to the head of somebody sitting (z 23..27),
+# counters to its hip (z 13..15), mirrors, hood dryers and the shelf above its head (z 32..35).
+def _F():
+    import f3_a
+    return f3_a
 
 
-def station(col):
-    """A styling place: a mirror with lamps on the wall, a console with brushes and bottles under it. The mirror shows
-    the back of the chair in front of it (col) and the room's far wall."""
-    im = Img(24, 46)
-    WF = R('white')
-    for y in range(0, 26):
-        for x in range(2, 22):
-            edge = x in (2, 3, 20, 21) or y in (0, 1, 24, 25)
-            if edge:
-                im.p(x, y, WF[3] if (x == 2 or y == 0) else WF[1] if (x == 21 or y == 25) else WF[2])
-            else:
-                s_ = (x - 4) + (y - 2)
-                im.p(x, y, MIRROR[3] if s_ in (5, 6, 11) and y < 15 else T(MIRROR, 2.0 if y < 8 else 1.5 if y < 13 else 1.0, x, y))
-    for x in (6, 10, 14, 18):                                 # lamps along the top of the frame
-        im.p(x, 0, RAMP['yellow'][3]); im.p(x, 1, RAMP['yellow'][2]); im.p(x - 1, 1, RAMP['yellow'][1])
-    q = R(col)                                                # the reflection: the chair's headrest and back
-    for y in range(15, 24):
-        for x in range(7, 17):
-            if y < 17 and not 9 <= x <= 14:
-                continue
-            if y == 17 and not 11 <= x <= 12:
-                continue
-            im.p(x, y, q[1] if (x > 13 or y > 21) else q[2] if (x + y) % 2 or y > 19 else q[1])
-    for y in range(4, 12):                                    # and a picture frame on the wall behind the viewer
-        for x in range(13, 19):
-            if x in (13, 18) or y in (4, 11):
-                im.p(x, y, MIRROR[0])
-    cube(im, 1, 30, 22, 5, 9, 'white', 3.0, 2.0, 1.0)
-    inset(im, 7, 37, 10, 5, 'white', 2.0)
-    knob(im, 11, 39)
-    legs(im, (2, 20), 44, 2, 'slate')
-    bottle(im, 3, 32, 6, 'pink'); bottle(im, 7, 32, 5, 'teal')
-    for x in range(11, 16):                                   # a brush
-        im.p(x, 32, R('wood')[2]); im.p(x, 31, R('dark')[3] if x < 14 else None)
-    bx(im, 17, 29, 4, 3, 'red', 2.2)                         # a hair dryer
-    im.p(16, 30, R('red')[1]); im.p(19, 32, R('slate')[1]); im.p(19, 33, R('slate')[1])
-    return im
+def _leather(col, w, h, rows=(5,), step=6, t=2.2):
+    """A buttoned leather face: a lit top seam, a dark seam at the bottom, buttons in rows."""
+    def tex(u, v):
+        if v < 1:
+            return (col, t + 0.8)
+        if u < 1 or u >= w - 1:
+            return (col, t + 0.3 if u < 1 else t - 0.6)
+        if v >= h - 1:
+            return (col, t - 0.9)
+        for r in rows:
+            if int(v) == r and int(u) % step == step // 2:
+                return (col, t - 1.2)
+            if int(v) == r - 1 and int(u) % step == step // 2:
+                return (col, t + 0.7)
+        return (col, t)
+    return tex
 
 
-def wash(col):
-    """A backwash unit: the basin against the wall on the right, a chair leaning back into it."""
-    im = Img(32, 28)
-    q = R(col)
-    # basin
-    cube(im, 19, 6, 12, 6, 13, 'white', 3.0, 2.0, 1.0)
-    ell(im, 25, 9.0, 4.5, 2.2, lambda x, y, d: R('white')[1] if d > 0.72 else T('slate', 1.0 if y < 9 else 2.0, x, y))
-    im.p(24, 9, R('slate')[3])
-    vline(im, 26, 2, 6, STEEL[2]); vline(im, 27, 2, 6, STEEL[1])
-    hline(im, 23, 26, 2, STEEL[3]); im.p(23, 3, STEEL[2])
-    face(im, 28, 10, 3, 6, 'pink', 3.0, 2.0, rs=1)
-    hline(im, 20, 29, 22, R('white')[1])
-    hline(im, 20, 30, 25, R('slate')[1]); hline(im, 20, 30, 26, R('slate')[0])
-    # chair
-    ell(im, 9, 25.0, 6.5, 2.2, lambda x, y, d: T(STEEL, 3.0 if d < 0.35 and x < 10 else 2.0 if x < 11 else 1.0, x, y))
-    cyl(im, 7, 20, 4, 4, STEEL, 0.8, 3.0, q=1.0)
-    pad(im, 2, 14, 13, 4, col, 3.0, 2.0, 0.6, 1, crease=False)
-    face(im, 2, 18, 13, 2, col, 1.5, 0.5, rs=2)
-    for i in range(8):                                        # the back, leaning into the basin
-        y = 15 - i
-        x0 = 12 + int(i * 0.9)
-        for k in range(4):
-            im.p(x0 + k, y, q[3] if k == 0 else q[2] if k < 3 else q[1])
-    for k in range(3):                                        # neck rest on the rim
-        im.p(18 + k, 7, q[3 - k]); im.p(18 + k, 6, R('white')[3 - k])
-    hline(im, 0, 3, 21, STEEL[2]); hline(im, 0, 3, 22, STEEL[0]); vline(im, 3, 19, 21, STEEL[1])
-    return im
+CHROME = lambda t=2.6: (lambda u, v: ('slate', t))
 
 
-def dryer(col):
-    """A hood dryer on its stand over a padded seat."""
-    im = Img(16, 36)
-    vline(im, 13, 6, 31, STEEL[2]); vline(im, 14, 6, 31, STEEL[0])
-    hline(im, 10, 13, 5, STEEL[3]); hline(im, 10, 14, 6, STEEL[1])
-    ball(im, 7, 6.5, 6.4, 5.8, 'white', 1.0, 3.0, spec=True)
-    ell(im, 7, 10.6, 5.2, 1.9, lambda x, y, d: T('slate', 0.5 if d < 0.6 else 1.5, x, y))
-    for x, y in ((4, 4), (6, 3), (8, 3), (5, 6), (7, 5), (9, 5)):
-        im.p(x, y, R('white')[1])
-    pad(im, 3, 14, 9, 8, col, 3.0, 1.0, 0.7, crease=False)
-    pad(im, 2, 22, 11, 4, col, 3.0, 2.0, 0.6, 1, crease=False)
-    face(im, 2, 26, 11, 3, col, 1.5, 0.5, rs=2)
-    for x0, dk in ((1, 0), (12, 1)):
-        vline(im, x0, 19, 27, STEEL[3 - dk])
-    legs(im, (2, 11), 29, 5, STEEL)
-    hline(im, 10, 15, 32, STEEL[1]); hline(im, 10, 15, 33, STEEL[0])
-    return im
+def chair(col='red', cape=False):
+    """A barber chair turned to face the room: buttoned leather back with a headrest, padded seat, chrome arms with
+    leather pads, a heavy round foot with its pump column and a footrest of chrome bars in front."""
+    F = _F()
+    M = F.new(14, 12)
+    M.cyl(7, 6, 0, 7.5, 1.5, tex=CHROME(2.2), top=lambda u, v: ('slate', 3.1 if u + v < 9 else 2.5))
+    M.cyl(7, 6, 1.5, 3, 5, tex=lambda u, v: ('slate', 3.0 if int(u) % 5 < 2 else 2.2))
+    M.box(5.5, 9, 3, 3, 6, 1.5, tex=CHROME(2.0))                               # the footrest on its arm
+    M.box(0, 14, 3.5, 14, 3, 1.5, tex=CHROME(2.4), top=lambda u, v: ('slate', 3.2 if int(u) % 3 else 1.8))
+
+    def seat(u, v):
+        e = min(u, v, 17 - u, 12 - v)
+        return (col, 0.6 if e < 1 else 2.6 if (u < 8 and v < 6) else 2.1)
+    M.box(-2, -1, 6.5, 18, 13, 4.5, tex=F.C(col, 0.6), top=seat, front=lambda u, v: (col, 2.0 if v < 1 else 1.4 if v >= 3.5 else 1.9))
+    M.box(-1, -4, 11, 16, 4, 12, tex=F.C(col, 0.6), front=_leather(col, 16, 12, rows=(4, 8), step=5, t=1.7), top=F.C(col, 1.2))
+    M.box(3, -4, 23, 8, 3.5, 4, tex=F.C(col, 0.7), front=_leather(col, 8, 4, rows=(), t=1.7), top=F.C(col, 1.3))
+    M.box(6, -3.5, 22, 2, 2, 2, tex=CHROME(2.4))
+    for x in (-5, 16):                                                        # arms: chrome brackets, leather pads
+        M.box(x + 0.5, 2, 7, 2, 2, 5, tex=CHROME(2.6))
+        M.box(x + 0.5, 8, 7, 2, 2, 5, tex=CHROME(2.6))
+        M.box(x, 0, 12, 3, 11.5, 2, tex=CHROME(2.4), top=lambda u, v: (col, 1.9 if v > 1 else 1.6))
+    if cape:                                                                  # the cape, folded over the arm
+        M.box(15.5, 3, 14, 4, 6, 1, tex=F.C('white', 2.0), top=lambda u, v: ('white', 2.4 if int(v) % 3 else 1.6))
+    return M
 
 
-def shelf():
-    """An open shelf of bottles, boxes of colour and folded towels."""
-    im = Img(30, 44)
-    W3.carcass(im, 0, 0, 30, 44, 'white', top=3, plinth=3)
-    WF = R('white')
-    rows = ((5, 14), (16, 25), (27, 36))
-    for (ya, yb) in rows:
-        for y in range(ya, yb + 1):
-            for x in range(2, 28):
-                im.p(x, y, T('slate', 0.0 if y == ya else 1.0 if x < 26 else 0.5, x, y))
-        hline(im, 2, 27, yb + 1, WF[3])
-    cols = ['pink', 'teal', 'purple', 'red', 'blue', 'orange', 'leaf', 'yellow']
-    for i, x in enumerate(range(3, 26, 4)):                   # bottles
-        bottle(im, x, 14, 6 + (i * 2) % 3, cols[i % 8])
-    for i, x in enumerate(range(3, 27, 3)):                   # boxes of hair colour, a swatch on each
-        c = cols[(i * 3 + 1) % 8]
-        for yy in range(5):
-            im.p(x, 25 - yy, WF[3]); im.p(x + 1, 25 - yy, WF[2])
-        im.p(x, 23, C(c, 3)); im.p(x + 1, 23, C(c, 2)); im.p(x, 22, C(c, 2)); im.p(x + 1, 22, C(c, 1))
-    jar(im, 3, 36, 4, 6, 'pink'); jar(im, 8, 36, 4, 5, 'teal')
-    for k in range(3):                                        # towels
-        pad(im, 14, 34 - k * 2 + 0, 6, 2, ('white', 'pink', 'white')[k], 3.0, 2.0, crease=False)
-    pad(im, 21, 33, 6, 3, 'teal', 3.0, 2.0, crease=False)
-    inset(im, 3, 38, 24, 3, 'white', 2.0)
-    knob(im, 14, 39)
-    return im
+def station():
+    """A barber's place, three cells wide: a console of dark wood with a marble top and the tools of the trade, and
+    over it the mirror in its wooden frame with a row of bulbs. The mirror shows the far wall and the shop window."""
+    F = _F()
+    M = F.new(46, 12)
+
+    def front(u, v):
+        if v >= 10:
+            return ('wood', 0.8)
+        k = int(u) // 15
+        du, dv = u - k * 15, v
+        if du < 1 or du >= 14:
+            return ('wood', 1.2)
+        if abs(dv - 5) < 0.6 and 2 <= du < 13:
+            return ('wood', 1.0)                                              # the joint between two drawers
+        if 6 <= du < 9 and int(dv) in (2, 7):
+            return ('gold', 2.6)
+        return ('wood', 2.0 if dv < 5 else 1.8)
+    M.box(0, 3, 0, 45, 9, 11, tex=F.C('wood', 1.7), front=front)
+
+    def marble(u, v):
+        if (int(u * 3 + v * 5) % 23) == 0 or (int(u + v * 2) % 17 == 3 and int(u) % 4 == 0):
+            return ('slate', 2.6)
+        return ('white', 2.3)
+    M.box(-1, 2, 11, 47, 11, 2, tex=F.C('white', 1.7), top=marble)
+    # on the marble: a basin, the jar of combs in blue disinfectant, shaving mug and brush, bottles, a folded towel
+    M.box(17, 4, 13, 12, 7, 0.6, tex=F.C('white', 2.4), top=lambda u, v: ('slate', 1.6) if 1.5 <= u < 10.5 and 1.5 <= v < 5.5 else ('white', 2.7))
+    M.box(22, 3, 13.6, 2, 2, 3, tex=CHROME(2.8))
+    M.box(22, 3, 16, 2, 4, 1, tex=CHROME(3.0))
+    M.cyl(5, 7, 13, 2.2, 6, tex=lambda u, v: ('blue', 2.6 if v > 1.5 else 3.2), top=F.C('slate', 2.8))
+    M.box(4.4, 6.4, 19, 1.2, 1.2, 2, tex=F.C('dark', 1.6))
+    M.cyl(11, 8, 13, 2, 3, tex=F.C('white', 2.4), top=F.C('cream', 2.8))
+    M.box(10.5, 7.5, 16, 1, 1, 3, tex=F.C('wood', 2.2), top=F.C('cream', 2.6))
+    for i, (x, c, h) in enumerate(((33, 'orange', 6), (36.5, 'leaf', 5), (40, 'red', 7))):
+        M.box(x, 5, 13, 2.5, 2.5, h, tex=F.C(c, 2.0), top=F.C('dark', 1.6))
+    M.box(32, 8.5, 13, 9, 3, 1.6, tex=F.C('white', 2.0), top=lambda u, v: ('white', 2.7 if int(u) % 3 else 1.9))
+    # the mirror on the wall
+    G = lambda i: MIRROR[i]
+
+    def glass(u, v):
+        e = min(u, v, 32 - u, 20 - v)
+        if e < 2:
+            return ('wood', 2.6 if (u < 2 or v < 2) else 1.6)
+        if e < 3:
+            return ('gold', 2.0)
+        s_ = u + v
+        if 9 <= s_ < 11 or 13 <= s_ < 14 or 30 <= s_ < 31:
+            return G(3)
+        if 18 <= u < 28 and 5 <= v < 12:                                      # the shop window, far across the room
+            return ('red', 2.0) if v < 7 and int(u) % 4 < 2 else G(3) if v < 7 else G(2)
+        if v >= 14:
+            return ('wood', 1.2) if int(v) == 14 else G(0)
+        return G(1) if int(u) % 6 == 0 else G(2) if v < 9 else G(1)
+    M.box(7, 0, 14, 32, 2, 20, tex=F.C('wood', 1.6), front=glass)
+    for x in range(10, 37, 5):                                                # the bulbs over it
+        M.box(x, 0.2, 34, 2, 2, 2, tex=F.C('yellow', 2.6), top=F.C('yellow', 3.0))
+    M.box(8, 0, 34, 30, 1.5, 0.8, tex=F.C('wood', 1.4))
+    return M
+
+
+def dryer(col='red'):
+    """A hood dryer, as tall as a man: the hood on its chrome stand over a padded chair."""
+    F = _F()
+    M = F.new(14, 12)
+    for x in (0, 12):
+        for y in (2, 10):
+            M.box(x, y, 0, 2, 2, 5, tex=CHROME(2.4))
+    M.box(-1, 1, 5, 16, 11, 4, tex=F.C(col, 0.6), top=lambda u, v: (col, 0.7 if min(u, v, 15 - u) < 1 else 2.2), front=lambda u, v: (col, 2.0 if v < 1 else 1.8))
+    M.box(-1, -1, 9, 16, 3.5, 11, tex=F.C(col, 0.6), front=_leather(col, 16, 11, rows=(4,), step=5, t=1.7), top=F.C(col, 1.2))
+    for x in (-3, 14.5):
+        M.box(x, 1, 10, 2.5, 10, 2, tex=CHROME(2.6), top=F.C(col, 1.1))
+        M.box(x + 0.5, 8, 5, 1.5, 2, 5, tex=CHROME(2.4))
+    M.box(6, -4, 0, 2, 2, 31, tex=CHROME(2.6))                                 # the stand behind the chair
+    M.box(1, -5, 0, 12, 4, 1.5, tex=CHROME(2.0))
+    M.box(6, -4, 29, 2, 6, 2, tex=CHROME(2.8))
+    M.cyl(7, 3.5, 22, 7.5, 3.5, tex=lambda u, v: ('white', 2.3) if v < 2.5 else ('slate', 1.4), top=F.C('white', 2.4))
+    M.dome(7, 3.5, 25.5, 7.5, 7.5, tex=lambda u, v: ('white', 2.5 if int(u) % 6 else 1.9))
+    M.box(5.5, 9.5, 24, 3, 1.5, 2, tex=F.C('red', 2.2))                        # the dial
+    return M
+
+
+def wash(col='red'):
+    """A backwash unit, three cells wide: the basin on its pedestal at the right end, and a reclining chair as long
+    as a body: leg rest, seat, and the back leaning down into the rim of the basin."""
+    F = _F()
+    M = F.new(46, 12)
+
+    def bowl(u, v):
+        dx, dy = (u - 7.5) / 5.5, (v - 6.5) / 4.6
+        d = dx * dx + dy * dy
+        if d < 0.5:
+            return ('slate', 1.2 if dy < 0 else 1.8)
+        if d < 1.0:
+            return ('slate', 2.8)
+        return ('white', 2.6)
+    M.box(34, 2, 0, 10, 9, 10, tex=F.C('white', 1.8))
+    M.box(31, 0, 10, 15, 13, 5, tex=F.C('white', 2.2), top=bowl)
+    M.box(43, 5, 15, 2, 2, 6, tex=CHROME(2.6))
+    M.box(38, 5.5, 20, 6, 1.5, 1.2, tex=CHROME(3.0))
+    M.box(35, 11, 15, 2.5, 2, 4, tex=F.C('leaf', 2.0), top=F.C('dark', 1.6))
+    M.box(38.5, 11, 15, 2.5, 2, 3, tex=F.C('orange', 2.0), top=F.C('dark', 1.6))
+    M.cyl(13, 6, 0, 6.5, 1.5, tex=CHROME(2.2), top=CHROME(2.9))
+    M.cyl(13, 6, 1.5, 3, 4.5, tex=CHROME(2.6))
+    pad_ = lambda u, v: (col, 0.7 if min(v, 11 - v) < 1 or u < 1 else 1.6)
+    side = lambda u, v: (col, 2.0 if v < 1 else 1.1)
+    M.box(-3, 1.5, 3, 1.5, 9, 6, tex=CHROME(2.6))                              # foot plate
+    M.box(-1.5, 1, 5, 8, 10, 2.5, tex=F.C(col, 1.2), top=pad_, front=side)      # leg rest
+    M.box(6.5, 0.5, 6, 13, 11, 4, tex=F.C(col, 1.2), top=pad_, front=side)      # seat
+    for i in range(6):                                                        # the back, leaning into the basin
+        M.box(19.5 + i * 2, 0.5, 6.5 + i * 1.5, 2.2, 11, 3.5, tex=F.C(col, 1.2), top=lambda u, v: (col, 0.7 if min(v, 11 - v) < 1 else 1.7), front=side)
+    M.box(30, 3, 15, 2.5, 7, 1.5, tex=F.C('dark', 2.2))                        # the neck rest on the rim
+    for y in (-0.5, 10.5):
+        M.box(8, y, 10, 10, 1.5, 2.5, tex=CHROME(2.6), top=lambda u, v: (col, 1.6))
+    return M
 
 
 def counter():
-    """The reception desk: a till, a bell, the appointment book."""
-    im = Img(32, 28)
-    cube(im, 0, 8, 32, 6, 14, 'white', 3.0, 2.0, 1.0)
-    for x0 in (2, 12, 22):
-        inset(im, x0, 16, 8, 8, 'red', 2.0)
-    hline(im, 1, 30, 26, R('slate')[1]); hline(im, 1, 30, 27, R('slate')[0])
-    # till
-    cube(im, 19, 0, 11, 3, 8, IRON, 3.0, 2.0, 1.0)
-    for x in range(21, 28, 2):
-        for y in (5, 7):
-            im.p(x, y, R('white')[2])
-    hline(im, 21, 26, 3, R('teal')[3]); hline(im, 21, 26, 4, R('teal')[1])
-    hline(im, 20, 28, 9, BRASS[2]); im.p(24, 10, BRASS[3])
-    # bell and book
-    ball(im, 5, 9.5, 2.2, 1.8, BRASS, 1.0, 3.0, spec=True)
-    hline(im, 3, 7, 11, BRASS[0]); im.p(5, 7, BRASS[3])
-    for y in range(9, 13):
-        for x in range(9, 17):
-            im.p(x, y, R('red')[1] if y == 12 or x == 9 else R('white')[3] if x != 13 else R('white')[1])
-    hline(im, 10, 12, 10, R('slate')[2]); hline(im, 14, 15, 10, R('slate')[2]); hline(im, 14, 16, 11, R('slate')[2])
-    return im
+    """The reception desk, hip-high and three cells wide: panelled dark wood, a brass rail, the till, a bell, the
+    appointment book and a jar of combs."""
+    F = _F()
+    M = F.new(46, 12)
+
+    def cust(u, v):
+        if v >= 11:
+            return ('dark', 2.0)
+        if v < 1.5:
+            return ('gold', 2.4)
+        k = int(u) // 15
+        du = u - k * 15
+        e = min(du, 15 - du, v - 1.5, 11 - v)
+        if e < 1:
+            return ('wood', 1.3)
+        if e < 2.5:
+            return ('wood', 2.5)
+        if e < 3.5:
+            return ('wood', 1.0)
+        return ('wood', 2.0)
+    M.box(0, 1, 0, 45, 10, 13, tex=F.C('wood', 1.8), front=cust, back=F.C('wood', 0.8))
+    M.box(-1, 0, 13, 47, 12, 2, tex=F.C('plank', 1.9), top=F.vl('plank', 2.2, 9, 0.4))
+    # the till: a cast-iron register with keys and a little window for the sum
+    M.box(29, 2, 15, 12, 8, 5, tex=F.C('dark', 2.6), top=lambda u, v: ('white', 2.2) if int(u) % 2 and int(v) % 2 and 1 < u < 11 else ('dark', 2.4),
+          front=lambda u, v: ('gold', 2.4) if 1 <= v < 2 or (5 <= u < 7 and v >= 3) else ('dark', 2.2))
+    M.box(30, 2, 20, 10, 3, 4, tex=F.C('dark', 2.6), front=lambda u, v: ('cream', 2.8) if 2 <= u < 8 and 1 <= v < 3 else ('dark', 2.4), top=F.C('gold', 2.0))
+    M.dome(8, 7, 15, 2.6, 2.6, tex=F.C('gold', 2.4))
+    M.box(7.5, 6.5, 17.4, 1, 1, 1, tex=F.C('gold', 3.0))
+
+    def book(u, v):
+        if u < 1 or v >= 6:
+            return ('red', 1.6)
+        if 5 <= u < 6:
+            return ('slate', 2.6)
+        return ('slate', 2.2) if int(v) % 2 == 1 and 1.5 < u < 10.5 else ('white', 2.6)
+    M.box(14, 3, 15, 12, 7, 1, tex=F.C('white', 1.8), top=book)
+    M.cyl(4, 3.5, 15, 1.8, 5, tex=F.C('blue', 2.8), top=F.C('slate', 2.6))
+    return M
 
 
-def bench(col):
-    """The waiting bench: buttoned back, padded seat, a magazine left lying on it."""
-    im = Img(32, 22)
-    q = R(col)
-    pad(im, 1, 1, 30, 8, col, 3.0, 1.0, 0.7, crease=False)
-    for x in range(5, 28, 6):
-        im.p(x, 4, q[0]); im.p(x, 3, q[3])
-    hline(im, 1, 30, 9, q[0])
-    pad(im, 0, 10, 32, 4, col, 3.0, 2.0, 0.6, 1, crease=False)
-    face(im, 0, 14, 32, 3, col, 1.5, 0.5, rs=2)
-    legs(im, (2, 28), 17, 4, STEEL)
-    for y in range(9, 13):                                    # the magazine
-        for x in range(19, 26):
-            im.p(x, y, R('pink')[3] if y < 11 and x < 22 else R('white')[3] if x < 25 else R('white')[1])
-    im.p(23, 10, R('skin')[2]); im.p(23, 9, R('wood')[1]); im.p(24, 9, R('wood')[1])
-    return im
+def bench(col='pine'):
+    """The waiting bench for three: a buttoned leather back, three seat cushions, wooden arms; a magazine left on it."""
+    F = _F()
+    M = F.new(46, 12)
+    M.box(0, -1, 0, 46, 4, 20, tex=F.C(col, 1.9), front=_leather(col, 46, 12, rows=(4, 8), step=6), back=F.C('wood', 1.2), top=F.C('wood', 2.2))
+    for x in (0, 42):
+        M.box(x, 3, 0, 4, 10, 13, tex=F.framed(10, 13, 'wood', 2.0), top=F.C('wood', 2.4))
+
+    def seat(u, v):
+        if int(u) in (12, 13, 25, 26) or v < 1:
+            return (col, 1.2)
+        return (col, 2.5 if int(u) % 13 < 5 and v < 5 else 2.1)
+    M.box(4, 3, 0, 38, 10, 8, tex=F.C(col, 1.7), top=seat, front=lambda u, v: ('wood', 1.4) if v >= 6 else (col, 2.5 if v < 1 else 1.2 if int(u) in (12, 13, 25, 26) else 1.9))
+    M.box(19, 5, 8, 8, 6, 0.6, tex=F.C('white', 1.8), top=lambda u, v: ('red', 2.2) if v < 2 else ('skin', 2.4) if 3 <= u < 5 and v < 5 else ('white', 2.6))
+    return M
+
+
+def shelf():
+    """The shelf of the trade, up to the ceiling: bottles of tonic and pomade, tins, shaving mugs, a stack of towels."""
+    F = _F()
+    M = F.new(30, 10)
+    cols = ['orange', 'leaf', 'blue', 'red', 'thatch', 'cream', 'purple', 'yellow']
+
+    def front(u, v):
+        u_, v_ = int(u), int(v)
+        if u < 2 or u >= 28 or v < 2:
+            return ('wood', 2.5 if u < 2 or v < 1 else 1.5)
+        if v >= 29:
+            return ('wood', 1.7 if (u_ // 13) % 2 == 0 else 1.9) if not (v_ == 30 and u_ % 13 == 6) else ('gold', 2.6)
+        row, dv = (v_ - 2) // 9, (v_ - 2) % 9
+        if dv == 8:
+            return ('wood', 2.7)
+        if row == 0:                                                          # bottles
+            k, du = (u_ - 3) // 4, (u_ - 3) % 4
+            h = 5 + (k * 2) % 3
+            if du < 3 and dv >= 8 - h:
+                return ('dark', 1.6) if dv == 8 - h else (cols[k % 8], 2.6 if du == 0 else 1.9)
+        elif row == 1:                                                        # tins and mugs
+            k, du = (u_ - 3) // 5, (u_ - 3) % 5
+            if du < 4 and dv >= 4:
+                if k % 2:
+                    return ('white', 2.7 if du == 0 else 2.1)
+                return (cols[(k * 3 + 1) % 8], 1.6) if dv == 5 else ('cream', 2.4 if du < 2 else 1.9)
+        else:                                                                 # towels
+            if 3 <= u_ < 14 and dv >= 2:
+                return ('white', 1.7 if dv % 2 == 0 else 2.6 - (0.5 if u_ > 11 else 0))
+            if 16 <= u_ < 27 and dv >= 4:
+                return ('red', 1.4 if dv % 2 == 0 else 2.2)
+        return ('wood', 0.7)
+    M.box(0, 0, 0, 30, 9, 34, tex=F.C('wood', 1.8), front=front, top=F.C('wood', 2.2))
+    M.box(-1, -0.5, 34, 32, 10.5, 1.5, tex=F.C('wood', 2.2), top=F.C('wood', 2.4))
+    return M
 
 
 def mags():
-    """A low table with a pile of magazines."""
-    im = Img(16, 22)
-    cube(im, 1, 10, 14, 5, 4, 'plank', 3.0, 2.0, 1.0, tex=W3.grain(2, 0.5))
-    legs(im, (2, 12), 19, 3, 'wood')
-    for k, (c, dx) in enumerate((('teal', 0), ('yellow', 1), ('pink', -1))):
-        y = 12 - k * 2
-        for x in range(4 + dx, 12 + dx):
-            im.p(x, y, C(c, 3 if x < 9 + dx else 2)); im.p(x, y + 1, R('white')[2 if x < 11 + dx else 0])
-    for x in range(4, 11):                                    # the cover on top
-        im.p(x, 7, R('pink')[3]); im.p(x, 6, R('pink')[2])
-    im.p(7, 6, R('skin')[3]); im.p(7, 5, R('wood')[1]); im.p(8, 5, R('wood')[1]); im.p(6, 5, R('wood')[1])
-    return im
+    """A low table with the magazines of the waiting customers."""
+    F = _F()
+    M = F.new(14, 12)
+    for x in (1, 11):
+        for y in (2, 9):
+            M.box(x, y, 0, 2, 2, 6, tex=F.C('wood', 1.8))
+    M.box(0, 1, 6, 14, 11, 2, tex=F.C('wood', 2.0), top=F.hl('wood', 2.3, 4))
+    for i, (x, y, c) in enumerate(((2, 2, 'blue'), (3, 3, 'thatch'), (2.5, 2.5, 'red'))):
+        M.box(x, y, 8 + i, 8, 7, 1, tex=F.C('white', 1.9), top=(lambda c: lambda u, v: (c, 2.3) if v < 2.5 else ('skin', 2.4) if 3 <= u < 5 and v < 5.5 else ('white', 2.6))(c))
+    return M
 
 
 def trolley():
-    """A trolley with rollers, combs and a spray bottle."""
-    im = Img(14, 24)
-    for x in (1, 12):
-        vline(im, x, 5, 21, STEEL[3 if x == 1 else 1])
-    for k, y in enumerate((5, 12, 18)):
-        cube(im, 1, y, 12, 2, 2, 'white', 3.0, 2.0, 1.0)
-        hline(im, 1, 12, y + 3, STEEL[0])
-    for i, x in enumerate((2, 5, 8)):                         # rollers
-        c = ('pink', 'teal', 'yellow')[i]
-        im.p(x, 4, C(c, 3)); im.p(x + 1, 4, C(c, 2)); im.p(x, 5, C(c, 2)); im.p(x + 1, 5, C(c, 1))
-    bottle(im, 10, 5, 5, 'blue')
-    hline(im, 3, 8, 11, R('dark')[3]); im.p(3, 12, R('dark')[3]); im.p(5, 12, R('dark')[3]); im.p(7, 12, R('dark')[3])
-    pad(im, 3, 16, 7, 2, 'pink', 3.0, 2.0, crease=False)
-    for x in (2, 11):
-        im.p(x, 22, R('dark')[2]); im.p(x, 23, R('dark')[0])
+    """The barber's trolley: three trays between chrome posts; clippers, a mug and brush, a spray bottle, towels."""
+    F = _F()
+    M = F.new(12, 10)
+    for x in (0, 10.5):
+        for y in (0, 8.5):
+            M.box(x, y, 0, 1.5, 1.5, 19, tex=CHROME(2.7))
+    for z, top in ((4, lambda u, v: ('white', 2.6 if int(u) % 4 else 1.8) if 2 <= u < 10 and 2 <= v < 8 else ('slate', 2.6)), (11, CHROME(2.5)), (18, CHROME(2.7))):
+        M.box(0, 0, z, 12, 10, 1.2, tex=CHROME(2.2), top=top)
+    M.box(2, 2, 12.2, 6, 3, 1.5, tex=F.C('dark', 2.2), top=F.C('dark', 2.6))     # clippers
+    M.box(8, 3, 12.2, 2, 2, 4, tex=F.C('blue', 2.2), top=F.C('white', 2.4))
+    M.cyl(3.5, 6, 19.2, 2, 3, tex=F.C('white', 2.3), top=F.C('cream', 2.8))
+    M.box(3, 5.5, 22.2, 1, 1, 2.5, tex=F.C('wood', 2.2), top=F.C('cream', 2.6))
+    M.box(7, 2, 19.2, 3.5, 6, 1, tex=F.C('slate', 2.4), top=lambda u, v: ('dark', 2.0) if int(v) % 2 else ('slate', 2.8))   # combs
+    return M
+
+
+def stool():
+    """The barber's stool: a round leather seat on a chrome column."""
+    F = _F()
+    M = F.new(12, 12)
+    M.cyl(6, 6, 0, 5, 1.2, tex=CHROME(2.2), top=CHROME(2.9))
+    M.cyl(6, 6, 1.2, 1.6, 8, tex=CHROME(2.7))
+    M.cyl(6, 6, 9.2, 5.5, 2.8, tex=F.C('red', 1.8), top=lambda u, v: ('red', 2.6 - (u + v) * 0.08))
+    return M
+
+
+def bin_():
+    """A wire paper basket."""
+    F = _F()
+    M = F.new(10, 10)
+    M.cyl(5, 5, 0, 4.5, 10, tex=lambda u, v: ('slate', 2.6) if v < 1 or v >= 9 else ('slate', 2.0) if (int(u) + int(v)) % 3 == 0 else ('dark', 2.4),
+          top=lambda u, v: ('white', 2.4) if (int(u * 1.7) + int(v * 2.3)) % 5 < 2 else ('dark', 1.8))
+    return M
+
+
+def umbrellas():
+    """A brass umbrella stand with two umbrellas and a walking stick."""
+    F = _F()
+    M = F.new(10, 10)
+    M.cyl(5, 5, 0, 4.5, 11, tex=lambda u, v: ('gold', 2.9 if int(u) % 7 < 2 else 2.0 if v > 1 else 2.6), top=F.C('dark', 1.4))
+    for x, y, h, c, hc in ((3, 3.5, 21, 'dark', 'wood'), (5.5, 5, 18, 'red', 'thatch'), (6.5, 2.5, 23, 'wood', 'wood')):
+        M.box(x, y, 9, 1.6, 1.6, h - 9, tex=F.C(c, 2.2))
+        M.box(x, y, h, 3.2, 1.6, 1.6, tex=F.C(hc, 2.4))
+    return M
+
+
+def towels():
+    """A wicker hamper with rolled towels."""
+    F = _F()
+    M = F.new(14, 11)
+    wick = lambda u, v: ('thatch', 2.6 if (int(u) // 2 + int(v) // 2) % 2 else 1.7)
+    M.box(0, 1, 0, 14, 10, 9, tex=wick, top=F.C('thatch', 1.4))
+    for i in range(4):
+        M.box(1 + i * 3, 2, 9, 3, 8, 2.5 - (i % 2) * 0.6, tex=F.C('white', 2.0), top=lambda u, v: ('white', 2.8 if u < 2 else 2.0), front=lambda u, v: ('white', 2.4) if 0.7 < u < 2.2 and v < 1.6 else ('slate', 2.6))
+    return M
+
+
+# ── flat things on the wall and on the floor ──
+def wall_shelf():
+    """A wall shelf: three cups the shop has won, bottles of tonic and the radio."""
+    im = Img(32, 20)
+    W_, B_ = R('wood'), BRASS
+    for i, cx in enumerate((4, 11)):                          # cups
+        for y, half in ((4, 2), (5, 2), (6, 2), (7, 1), (8, 1), (9, 0), (10, 0), (11, 1), (12, 2)):
+            for x in range(cx - half, cx + half + 1):
+                im.p(x, y + (1 if i else 0), B_[3] if x < cx else B_[2] if x == cx else B_[1])
+        im.p(cx - 3, 5 + i, B_[2]); im.p(cx + 3, 5 + i, B_[1])
+    for i, (x, c, h) in enumerate(((16, 'orange', 7), (19, 'leaf', 6))):
+        for y in range(14 - h, 14):
+            im.p(x, y, C(c, 3)); im.p(x + 1, y, C(c, 1))
+        im.p(x, 13 - h, R('dark')[2]); im.p(x + 1, 13 - h, R('dark')[1])
+    for y in range(6, 14):                                    # the radio
+        for x in range(22, 31):
+            edge = x in (22, 30) or y in (6, 13)
+            im.p(x, y, W_[1] if edge else R('thatch')[2] if x < 27 and (x + y) % 2 else R('thatch')[1] if x < 27 else R('cream')[3] if y < 10 else W_[2])
+    im.p(28, 11, B_[3]); im.p(29, 11, B_[2]); im.p(24, 5, R('slate')[2]); im.p(23, 4, R('slate')[2]); im.p(22, 3, R('slate')[3])
+    for x in range(32):                                       # the board and its brackets
+        im.p(x, 14, W_[3]); im.p(x, 15, W_[1])
+    for x in (3, 28):
+        for k in range(4):
+            im.p(x, 16 + k, W_[2]); im.p(x + 1, 16 + k, W_[0])
+    return im
+
+
+def prices():
+    """The price board: a blackboard in a wooden frame, a red head line and the list in chalk."""
+    im = Img(22, 26)
+    for y in range(26):
+        for x in range(22):
+            edge = x in (0, 1, 20, 21) or y in (0, 1, 24, 25)
+            im.p(x, y, R('wood')[3 if (x < 1 or y < 1) else 1 if (x > 20 or y > 24) else 2] if edge else R('dark')[1 if (x + y) % 7 else 2])
+    for x in range(5, 17):
+        im.p(x, 4, R('red')[3]); im.p(x, 5, R('red')[2])
+    for i, y in enumerate(range(8, 23, 3)):
+        for x in range(4, 12 - (i % 3)):
+            if (x + i) % 5:
+                im.p(x, y, R('white')[2])
+        im.p(16, y, R('white')[3]); im.p(17, y, R('white')[2])
+        if i % 2 == 0:
+            im.p(15, y, R('white')[2])
+    return im
+
+
+def holder():
+    """On the wall by the basins: a socket and a hair dryer in its ring."""
+    im = Img(12, 18)
+    for y in range(0, 6):                                     # the socket
+        for x in range(3, 9):
+            im.p(x, y, R('white')[3 if (x == 3 or y == 0) else 1 if (x == 8 or y == 5) else 2])
+    im.p(5, 2, R('dark')[1]); im.p(6, 2, R('dark')[1]); im.p(5, 3, R('dark')[2])
+    for i in range(6):                                        # the cable
+        im.p(5 + (i % 2), 6 + i, R('dark')[2])
+    for x in range(2, 10):                                    # the ring and the dryer hanging in it
+        im.p(x, 11, STEEL[3] if x < 6 else STEEL[1])
+    for y in range(9, 14):
+        for x in range(3, 9):
+            im.p(x, y, R('red')[3 if x == 3 else 1 if x == 8 or y == 13 else 2])
+    im.p(9, 10, R('dark')[2]); im.p(9, 11, R('dark')[1]); im.p(9, 12, R('dark')[2])
+    for y in range(14, 18):
+        im.p(4, y, R('red')[2]); im.p(5, y, R('red')[1])
+    return im
+
+
+def runner():
+    """The runner in front of the waiting bench (flat): dark red, a cream border, a small pattern down the middle."""
+    im = Img(46, 14)
+    for y in range(14):
+        for x in range(46):
+            e = min(x, y, 45 - x, 13 - y)
+            if e == 0:
+                c = R('wood')[1]
+            elif e in (1, 2):
+                c = R('cream')[2 if e == 1 else 3]
+            elif e == 3:
+                c = R('red')[0]
+            else:
+                c = R('thatch')[2] if (x % 6 == 2 and y in (6, 7)) or (x % 6 in (1, 3) and y in (5, 8)) else R('red')[1 if (x + y) % 2 else 2]
+            im.p(x, y, c)
+    for x in (0, 45):                                         # fringe
+        for y in range(1, 13, 2):
+            im.p(x, y, R('cream')[1])
     return im
 
 
@@ -467,7 +682,7 @@ def poster_styles():
         for x in range(28):
             edge = x in (0, 27) or y in (0, 21)
             im.p(x, y, R('slate')[1] if edge else R('white')[3] if y < 19 else R('white')[2])
-    cuts = [('wood', 'bob'), ('thatch', 'long'), ('red', 'curl'), ('dark', 'short'), ('pink', 'spike'), ('teal', 'bun')]
+    cuts = [('wood', 'bob'), ('thatch', 'long'), ('red', 'curl'), ('dark', 'short'), ('plank', 'spike'), ('slate', 'bun')]
     for i, (c, cut) in enumerate(cuts):
         cx, cy = 5 + (i % 3) * 9, 6 + (i // 3) * 9
         q = R(c)
@@ -504,8 +719,8 @@ def poster_colors():
     for y in range(22):
         for x in range(20):
             edge = x in (0, 19) or y in (0, 21)
-            im.p(x, y, R('wood')[1] if edge else R('pink')[3 if x < 14 else 2] if y < 4 else R('cream')[3])
-    cols = ['red', 'orange', 'yellow', 'leaf', 'teal', 'blue', 'purple', 'pink', 'wood', 'plank', 'thatch', 'dark', 'brick', 'slate', 'cream', 'white']
+            im.p(x, y, R('wood')[1] if edge else R('red')[2 if x < 14 else 1] if y < 4 else R('cream')[3])
+    cols = ['red', 'orange', 'yellow', 'leaf', 'pine', 'blue', 'purple', 'brick', 'wood', 'plank', 'thatch', 'dark', 'brick', 'slate', 'cream', 'white']
     for i, c in enumerate(cols):
         x0, y0 = 2 + (i % 4) * 4, 5 + (i // 4) * 4
         for dy in range(3):
@@ -533,25 +748,47 @@ def shopfront():
                 s_ = ((x - 2) % 14) + (y - 7)
                 im.p(x, y, G[3] if s_ in (4, 5, 9) else T(G, 2.0 if y < 12 else 1.5 if y < 17 else 1.0, x, y))
     for i, cx in enumerate((8, 22, 37)):                      # wig heads, seen from behind
-        q = R(('pink', 'yellow', 'teal')[i])
+        q = R(('wood', 'thatch', 'dark')[i])
         ell(im, cx, 18.0, 3.2, 3.6, lambda x, y, d, q=q: q[3] if (x - cx) + (y - 18) < -2 else q[2] if x <= cx else q[1])
         im.p(cx - 1, 22, WF[3]); im.p(cx, 22, WF[2]); im.p(cx - 2, 23, WF[3]); im.p(cx - 1, 23, WF[3]); im.p(cx, 23, WF[2]); im.p(cx + 1, 23, WF[1])
     cube(im, 0, 26, 46, 2, 2, 'white', 3.0, 2.0, 1.0)
     return im
 
 
+def _model(M):
+    """A model as a sprite: seen from the front (direction 0), without the shadow on the ground (indoors, as for the
+    old 3D furniture) and cut to what is drawn, evenly on both sides, so the footprint stays under its middle."""
+    import m3
+    im, _ = M.render(0)
+    px = im.im.load()
+    for y in range(im.h):
+        for x in range(im.w):
+            if px[x, y] == m3.SHADOW:
+                px[x, y] = (0, 0, 0, 0)
+    bb = im.im.getchannel('A').getbbox()
+    cut = min(bb[0], im.w - bb[2])
+    out = Img(im.w - 2 * cut, im.h - bb[1])
+    out.im.paste(im.im.crop((cut, bb[1], im.w - cut, im.h)), (0, 0))
+    out.px = out.im.load()
+    return out
+
+
 def _pieces():
-    """-> [(name, image, footprint, flat, cast)]"""
+    """-> [(name, image, footprint, flat)]"""
     out = []
+    for name, M, foot in (
+            ('i_salon_chair', chair('red', True), (1, 1)), ('i_salon_seat', chair('red'), (1, 1)), ('i_salon_station', station(), (3, 1)),
+            ('i_salon_wash', wash('red'), (3, 1)), ('i_salon_dryer', dryer('red'), (1, 1)), ('i_salon_shelf', shelf(), (2, 1)),
+            ('i_salon_counter', counter(), (3, 1)), ('i_salon_bench', bench('pine'), (3, 1)), ('i_salon_mags', mags(), (1, 1)),
+            ('i_salon_trolley', trolley(), (1, 1)), ('i_salon_stool', stool(), (1, 1)), ('i_salon_bin', bin_(), (1, 1)),
+            ('i_salon_umbrellas', umbrellas(), (1, 1)), ('i_salon_towels', towels(), (1, 1))):
+        out.append((name, _model(M), foot, False))
     for name, im, foot, flat, outline in (
-            ('i_salon_chair', chair('red'), (1, 1), False, True), ('i_salon_seat', chair('teal'), (1, 1), False, True),
-            ('i_salon_station', station('red'), (1, 1), False, True), ('i_salon_station2', station('teal'), (1, 1), False, True),
-            ('i_salon_wash', wash('teal'), (2, 1), False, True), ('i_salon_dryer', dryer('red'), (1, 1), False, True),
-            ('i_salon_shelf', shelf(), (2, 1), False, True), ('i_salon_counter', counter(), (2, 1), False, True),
-            ('i_salon_bench', bench('teal'), (2, 1), False, True), ('i_salon_mags', mags(), (1, 1), False, True),
-            ('i_salon_trolley', trolley(), (1, 1), False, True), ('i_salon_broom', broom(), (1, 1), False, True),
-            ('i_salon_hair0', hair(0), (0, 0), True, False), ('i_salon_hair1', hair(1), (0, 0), True, False),
+            ('i_salon_broom', broom(), (1, 1), False, True),
+            ('i_salon_hair0', hair(0), (0, 0), True, False), ('i_salon_hair1', hair(1), (0, 0), True, False), ('i_salon_runner', runner(), (0, 0), True, False),
             ('i_hang_salon_styles', poster_styles(), (0, 0), False, False), ('i_hang_salon_colors', poster_colors(), (0, 0), False, False),
+            ('i_hang_salon_shelf', wall_shelf(), (0, 0), False, True),
+            ('i_hang_salon_prices', prices(), (0, 0), False, False), ('i_hang_salon_holder', holder(), (0, 0), False, True),
             ('i_win_salon', shopfront(), (0, 0), False, True)):
         if outline:
             W3.finish(im)
@@ -630,52 +867,88 @@ def extend(sheet, meta_):
 
 
 # ───────────────────────── the room ─────────────────────────
-def room(name, rid, SM, D, seed):
-    """The barbershop: three places along the back wall (the middle chair is the one to sit down in), dryers, the
-    shelf of colours, two backwash units on the right, reception and waiting bench under the shop window on the left.
+CHAIR = (10, 5)                                              # the cell of the barber chair one sits down in
 
-    The result carries `spots`: [{'id': 'salon_chair', ...}] - the cell of the styling chair. export.py writes it into
-    the room's map in world.json; the game hangs its hairstyle menu on that cell (academy/src/engine.js, LOOK)."""
+
+def room(name, rid, SM, D, seed):
+    """The barbershop, 21 cells wide and 6 deep, furnished by hand. Along the back wall: the waiting bench under the
+    shop window, then three barber's places (mirror and console; the chair of each stands two cells in front of it,
+    turned to the room, so the barber can walk round it - the middle one is the chair to sit down in) and the shelf
+    of the trade. Left of the door the reception desk, right of it the hood dryers and the backwash unit. Row 6 is
+    the walkway: door, desk and all three chairs are reached from it.
+
+    The result carries `spots`: [{'id': 'salon_chair', ...}] - the cell of that chair. export.py writes it into the
+    room's map in world.json; the game hangs its hairstyle menu on that cell (academy/src/salon.js reads it there)."""
     import rooms
-    Rm = rooms.Room(23, 13, 'wains_cream', 'f_bw', SM, D, seed, windows=False)
+    Rm = rooms.Room(23, 10, 'wains_cream', 'f_bw', SM, D, seed, windows=False)
     Rm.box()
     Rm.exit(11)
-    Rm.refloor((18, 5, 21, 10), 'f_mosaic')                   # the wet corner
-    Rm.wallz((17, 3, 21, 3), 'tiled')
-    P = Rm.put
-    # the back wall
-    P('i_xplant_palm', 1, 3)
-    Rm.putl('i_salon_bench', 2, 3)
+    bottom = Rm.h - 2
+
+    def P(nm, x, y):                                          # every piece has its place: none may be dropped silently
+        assert Rm.put(nm, x, y, loose=True), ('barbershop: no room for', nm, x, y)
+
+    def PL_(nm, x, y):
+        assert Rm.putl(nm, x, y, loose=True), ('barbershop: no room for', nm, x, y)
+
+    def wall(nm, cx, yb=41):                                  # on the back wall: middle in pixels, lower edge
+        Rm.objs.append((nm, cx, yb))
+
+    def flat(nm, cx, yb):
+        Rm.objs.append((nm, cx, yb))
+    # the back wall, left to right
+    PL_('i_salon_bench', 1, 3)
+    Rm.objs.append(('i_win_salon', 2 * 16 + 8, 1 * 16 + 30))  # the shop window over the bench
+    flat('i_salon_runner', 2 * 16 + 8, 4 * 16 + 15)
     P('i_salon_mags', 4, 3)
-    for x, st, ch in ((7, 'i_salon_station2', 'i_salon_seat'), (11, 'i_salon_station', 'i_salon_chair'), (15, 'i_salon_station2', 'i_salon_seat')):
-        P(st, x, 3)
-        P(ch, x, 4)
-    P('i_salon_dryer', 17, 3); P('i_salon_dryer', 18, 3)
-    Rm.putl('i_salon_shelf', 20, 3)
-    Rm.objs.append(('i_win_salon', 3 * 16 + 8, 1 * 16 + 30))  # the shop window over the bench
-    for c in (2, 3, 4):
-        Rm.hung.add((c, 2))
-    Rm.hang('i_hang_salon_styles', 9, 2)
-    Rm.hang('i_hang_salon_colors', 13, 2)
-    Rm.hang(Rm.pick('i_hang_clock1', 'i_hang_clock0'), 5, 2)
-    # the right side: backwash units, the broom
-    Rm.putl('i_salon_wash', 20, 6)
-    Rm.putl('i_salon_wash', 20, 9)
-    P('i_salon_broom', 21, 11)
-    P('i_xplant_fern', 17, 11)
-    # reception and the corner by the door
-    Rm.putl('i_salon_counter', 3, 8)
-    P('i_salon_trolley', 13, 4)
-    P('i_xplant_ficus', 1, 11) or P('i_xplant_snake', 1, 11)
-    P('i_xhatstand_blue', 1, 6)
-    for nm, x, y in (('i_salon_hair0', 10, 5), ('i_salon_hair1', 12, 6), ('i_salon_hair0', 15, 6), ('i_salon_hair1', 8, 5)):
-        if nm in SM:
-            Rm.objs.append((nm, x * 16 + 8, y * 16 + 12))
+    wall('i_hang_salon_colors', 4 * 16 + 12)
+    for k, cx in enumerate((6, 10, 14)):
+        P('i_salon_station', cx, 3)
+        P('i_salon_chair' if (cx, 5) == CHAIR else 'i_salon_seat', cx, 5)
+    P('i_salon_towels', 8, 3)
+    wall('i_hang_salon_prices', 8 * 16 + 2, 43)
+    wall('i_hang_salon_holder', 9 * 16 + 4, 40)
+    P('i_salon_bin', 12, 3)
+    wall('i_hang_salon_styles', 12 * 16 + 8)
+    P('i_salon_stool', 16, 3)
+    P('i_xplant_fern', 18, 3)
+    wall('i_hang_salon_shelf', 16 * 16 + 10, 36)
+    clock = Rm.pick('i_hang_clock1', 'i_hang_clock0')
+    if clock:
+        wall(clock, 18 * 16 + 6, 38)
+    PL_('i_salon_shelf', 19, 3)
+    P('i_salon_broom', 21, 3)
+    # beside the chairs
+    P('i_salon_trolley', 8, 5)
+    P('i_salon_stool', 12, 5)
+    P('i_salon_trolley', 16, 5)
+    # left of the door: reception, coats, umbrellas, a plant
+    PL_('i_salon_counter', 1, 7)
+    P('i_xhatstand_blue', 4, 7)
+    P('i_salon_umbrellas', 6, bottom)
+    P('i_xplant_palm', 7, bottom)
+    # right of the door: the dryers with a low table between them, the backwash unit
+    P('i_salon_bin', 13, bottom)
+    P('i_xplant_ficus' if 'i_xplant_ficus' in SM else 'i_xplant_snake', 14, bottom)
+    P('i_salon_dryer', 16, 7)
+    P('i_salon_mags', 17, 7)
+    P('i_salon_dryer', 18, 7)
+    P('i_salon_towels', 20, 7)
+    PL_('i_salon_wash', 19, bottom)
+    for nm, x, y in (('i_salon_hair0', 9, 6), ('i_salon_hair1', 11, 5), ('i_salon_hair0', 15, 6), ('i_salon_hair1', 5, 5), ('i_salon_hair1', 13, 6), ('i_salon_hair0', 7, 6)):
+        flat(nm, x * 16 + 8, y * 16 + 12)
     mat = sorted(n for n in SM if n.startswith('i_rug2_mat'))
     if mat:
-        Rm.objs.append((mat[0], Rm.ex * 16, (Rm.h - 2) * 16 + 14))
+        Rm.objs.append((mat[0], Rm.ex * 16, bottom * 16 + 14))
+    # every free cell must be reachable from the door - above all the cell in front of the chair and the desk
+    free = Rm.F - Rm.B
+    seen = Rm._reach(set())
+    for c in free - seen:                                     # pockets behind furniture: closed
+        Rm.B.add(c)
+    for c in ((CHAIR[0], CHAIR[1] + 1), (2, bottom), (Rm.ex, bottom)):
+        assert c in seen, ('barbershop: cell not reachable', c)
     out = Rm.done(False)
-    out['spots'] = [{'id': SPOT, 'x': 11, 'y': 4, 'text': 'barber chair in front of the middle mirror'}]
+    out['spots'] = [{'id': SPOT, 'x': CHAIR[0], 'y': CHAIR[1], 'text': 'barber chair in front of the middle mirror'}]
     return out
 
 

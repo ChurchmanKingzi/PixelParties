@@ -84,11 +84,11 @@
     w_townhall: 'Lost cats, a choir rota and tear-off slips for odd jobs.'
   };
   const LOOK = [
-    // Sal's Barbershop (room town_north__4, sprites from tools/mapgen/w5_salon.py). The barber chair i_salon_chair stands on
-    // cell (11, 4) of the room, which world.json also names as the room's spot `salon_chair`. The hairstyle menu (salon.js)
-    // hangs on that cell as a spot provider, the way cards-ui.js does it for the shop counters; this text is only the fallback.
+    // Sal's Barbershop (room town_north__4, sprites from tools/mapgen/w5_salon.py). The cell of the barber chair i_salon_chair
+    // is named by the room itself in world.json (spot `salon_chair`); the hairstyle menu (salon.js) reads it there and hangs on
+    // that cell as a spot provider, the way cards-ui.js does it for the shop counters. This text is only the fallback.
     // A spot on an object goes before its look text (see targets()).
-    [/^i_salon_chair/, 'A barber chair of red leather on a chrome foot, turned to face the middle mirror. The seat is still warm.'],
+    [/^i_salon_chair/, 'A barber chair of red leather on a chrome foot, turned to the room, a cape folded over its arm. The seat is still warm.'],
     [/^i_salon_seat/, 'A barber chair, pumped up high and waiting for its next customer.'],
     [/^i_salon_station/, 'A tall mirror with a row of bulbs, and under it combs, scissors, a shaving brush and a mug of lather.'],
     [/^i_salon_wash/, 'A wash basin with a reclining chair. The towel on the rim is folded in thirds.'],
@@ -98,6 +98,13 @@
     [/^i_salon_bench|^i_salon_mags/, 'The waiting bench, with a stack of magazines read soft at the corners.'],
     [/^i_salon_trolley/, 'A trolley of clippers, clips and combs, everything in its tray.'],
     [/^i_salon_broom|^i_salon_hair/, 'Hair clippings, and a broom that is never far from them.'],
+    [/^i_salon_stool/, 'A round stool on a chrome column. It spins a little too easily.'],
+    [/^i_salon_bin/, 'A wire basket of paper strips and yesterday\'s newspaper.'],
+    [/^i_salon_umbrellas/, 'A brass stand with two umbrellas and a walking stick nobody has come back for.'],
+    [/^i_salon_towels/, 'A hamper of rolled towels, still warm.'],
+    [/^i_hang_salon_shelf/, 'Three cups for the best shave in town, and a radio turned down low.'],
+    [/^i_hang_salon_prices/, 'The price board, in chalk: cuts on the left, colors on the right.'],
+    [/^i_hang_salon_holder/, 'A hair dryer hanging in its ring by the socket.'],
     [/^i_hang_salon_styles/, 'A poster of hairstyles, numbered. Somebody has circled number four.'],
     [/^i_hang_salon_colors/, 'A color chart: little squares of every shade the shop can mix.'],
     [/^i_win_salon/, 'The shop window. Outside, Main Street goes about its day.'],

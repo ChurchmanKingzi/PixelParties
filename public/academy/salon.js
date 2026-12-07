@@ -1,6 +1,6 @@
 // Friseursalon (Spielgestalter 7.12.2026): „In der Stadt brauchen wir einen Friseursalon für das neue Hairstyle-System. Hier kann man
 // gegen SC seine Frisur ändern, Form und Farbe.“ Ort: Sal's Barbershop (Kartenort w_barbershop, Innenraum town_north__4); der
-// Frisierstuhl i_salon_chair auf Zelle (11, 4) ist die anklickbare Stelle (window.ppSpotProviders wie die Ladentheken in cards-ui.js).
+// Frisierstuhl i_salon_chair (Raum-Spot salon_chair in world.json) ist die anklickbare Stelle (window.ppSpotProviders wie die Ladentheken in cards-ui.js).
 // Läuft nach clothes.js (nutzt PPClothes: frame mit Vorschau-Haarfarbe, give, wear, dye, hairColors, onLoaded) und _tail.html
 // (S, $, esc, sfx, mutate, addTime, refresh, hasPending, conversation, showPanel, CMAP).
 // Fenster: links die drehbare Figur mit der AUSGEWÄHLTEN Frisur und Farbe (vor dem Bezahlen, der Spielstand bleibt unberührt),
@@ -24,10 +24,12 @@
   const MIN_CUT = 15, MIN_DYE = 30, MIN_BOTH = 40;
   const OPEN_FROM = 9 * 60, OPEN_TO = 18 * 60, CLOSED_WEEKDAY = 6;   // Wochentag wie DAYNAME in _tail.html: 0 = Montag … 6 = Sonntag
   const NAME = 'Sal\'s Barbershop', HOURS = 'Open Monday to Saturday, 09:00 to 18:00.';
-  const PLACE = 'w_barbershop', CHAIR = [11, 4];
+  const PLACE = 'w_barbershop', SPOT = 'salon_chair', CHAIR = [10, 5];   // CHAIR: nur Rückfall, die Zelle steht in world.json (Raum-Spot)
 
   const weekday = () => (((S.day - 1) % 7) + 7) % 7;
-  const isOpen = () => !!S && weekday() !== CLOSED_WEEKDAY && S.minutes >= OPEN_FROM && S.minutes < OPEN_TO;
+  // wie die übrigen Stadtläden (cards-ui.js › shopOpen): erst nach der Freigabe der Stadtläden (Flag town_shops_open; Testschalter shop_open_barber)
+  const unlocked = () => !!(S && S.flags && (S.flags.shop_open_barber || S.flags.town_shops_open));
+  const isOpen = () => !!S && unlocked() && weekday() !== CLOSED_WEEKDAY && S.minutes >= OPEN_FROM && S.minutes < OPEN_TO;
   const HAIR = Object.keys(CAT).filter(id => CAT[id].slot === 'hair');   // Reihenfolge des Katalogs, die eigenen Locken zuerst
   const cutPrice = (id) => (id === C.worn('hair') ? 0 : id === 'hair_default' ? PRICE_CUT_OWN : C.has(id) ? PRICE_CUT_AGAIN : PRICE_CUT_NEW);
   const isClassic = (hex) => { const P = C.hairColors(); return !!(P && P.presets.some(p => p.base === hex)); };
@@ -212,7 +214,9 @@
     let room = null; try { room = CMAP && CMAP.inner ? CMAP.inner(PLACE) : null; } catch (e) {}
     if (!room || !S) return [];
     const open = isOpen();
-    return [{ id: 'salon_chair' + (open ? '' : ':closed'), label: open ? 'Sit down in the barber chair' : NAME + ' (closed)', map: room, tx: CHAIR[0], ty: CHAIR[1], act: openMenu }];
+    // die Zelle des Stuhls nennt der Raum selbst (world.json › spots, aus tools/mapgen/w5_salon.py): zieht der Stuhl um, zieht die Stelle mit
+    let at = CHAIR; try { const sp = (CMAP.D.maps[room].spots || []).find(x => x.id === SPOT); if (sp) at = [sp.x, sp.y]; } catch (e) {}
+    return [{ id: 'salon_chair' + (open ? '' : ':closed'), label: open ? 'Sit down in the barber chair' : NAME + ' (closed)', map: room, tx: at[0], ty: at[1], act: openMenu }];
   });
   window.PPSalon = { open: openMenu, isOpen, cutPrice, dyePrice,
     PRICE: { cutNew: PRICE_CUT_NEW, cutAgain: PRICE_CUT_AGAIN, cutOwn: PRICE_CUT_OWN, dyeClassic: PRICE_DYE_CLASSIC, dyeWheel: PRICE_DYE_WHEEL, dyeNatural: PRICE_DYE_NATURAL },
