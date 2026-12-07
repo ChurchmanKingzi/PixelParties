@@ -38,7 +38,7 @@ Malweise (wie die Karte, academy/tools/mapgen/pal.py): Farbrampen dunkel → hel
 Licht zum Gelb), Licht von oben rechts (Spielgestalter 7.12.2026, wie in seinen eigenen Pixeleien), 2×2-Schachbrett-Dither zwischen zwei Tönen, 1 px Umriss. Hüte sind aus Teilflächen
 gezeichnet (Krone, Band, Krempe …), die der Schattierer als Kuppel, Zylinder oder Scheibe beleuchtet; dazu Stoffstrukturen
 (Rippen, Strohgeflecht, Steppnaht, Strick, Fransen). Alle Farben rasten auf die Spiel-Palette (data/palette.json) ein.
-Über dem Kopf ist HEAD px Platz (Hüte; 7 seit Teocuilatls Federkrone, die pixelgenau aus seinem Sprite stammt); die Laufzeit
+Über dem Kopf ist HEAD px Platz (Hüte; 7 Zeilen, damit auch hohe Stücke Platz haben); die Laufzeit
 (academy/src/clothes.js) liest ihn aus index.json, legt die Layer übereinander und schneidet ihn ab, wenn nichts hineinragt.
 """
 import json, os, sys, math
@@ -641,9 +641,6 @@ HATS.define(ITEMS, hat, RAMP, P)
 # weitere Halsstücke und Gesichts-Accessoires: academy/tools/accessories.py
 import accessories as ACC
 ACC.define(ITEMS, hat, drape, neckwear, glasses, RAMP, P)
-# Stücke mit Spielbezug, die Kopfbedeckungen pixelgenau aus den Hero-Sprites (data/hero-animations) ausgeschnitten (Semis Krönchen, Teocuilatls Federkrone, Fan-Shirts …): academy/tools/hero_items.py
-import hero_items as HERO
-HERO.define(ITEMS, hat, under, tone, shade_u, RAMP, P)
 
 # ══════════ Frisuren ══════════
 # Modelle und Zeichnung in academy/tools/hair.py (3D um Kopf und Körper, alle Ansichten aus einem Modell)

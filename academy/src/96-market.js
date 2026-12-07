@@ -67,7 +67,7 @@ const ODD_LINE = ["\"Odds and ends, my friend! A box of mysteries that isn't a b
 
 // Kiste mit Verkleidungen aus einer Theaterauflösung (Kleidung, clothes.js; Spielgestalter 7.12.2026): je Markttag vier Stücke
 const DRESS_IDS = ["wizard_hat", "crown", "halo", "viking_helmet", "tricorne", "propeller_cap", "chef_hat", "fake_mustache", "eye_patch",
-  "heart_shades", "flower_lei", "bag_jetpack", "bag_dragon_wings"];
+  "heart_shades", "flower_lei", "bag_jetpack", "bag_dragon_wings", "bag_angel_wings"];
 const DRS = ROTA(DRESS_IDS, 4, 4, (s) => WEEK(s) * 2 + (DOW(s) === SAT ? 1 : 0));
 TALK("merrick", {
   meet: [
@@ -124,6 +124,7 @@ TALK("merrick", {
         WEAR("A garland of paper flowers. (8 Smug Coins)", 8, "flower_lei", "Flower garland", [Mk("\"For luck, or summer, whichever comes first!\"")], DRS("flower_lei")),
         WEAR("A silver jetpack with painted flames. (30 Smug Coins)", 30, "bag_jetpack", "Jetpack", [Mk("\"From a play about the moon! It doesn't fly. I tried. Off the stall. Once.\"")], DRS("bag_jetpack")),
         WEAR("A little pack with leathery dragon wings. (26 Smug Coins)", 26, "bag_dragon_wings", "Dragon-wing pack", [Mk("\"The dragon in their last show! Only the wings survived. The rest of the dragon was two people, and they went home.\"")], DRS("bag_dragon_wings")),
+        WEAR("A pair of white feather wings. (24 Smug Coins)", 24, "bag_angel_wings", "Angel wings", [Mk("\"From the same nativity play as the halo! Wear both, my friend, and nobody will ever suspect you of anything!\"")], DRS("bag_angel_wings")),
         O("\"Nothing today.\"", [Mk("\"Nothing today! Next market day, more! The Players had a LOT of plays, my friend!\"")])] }],
       { repeat: true, noEcho: true, hint: "Shop", time: 2, when: (s) => SHOPS_OPEN(s) && AT_STALL(s) && DRESS_IDS.some(id => !WEAR_HAS(s, id)) }),
     SHUT("mk_shut", "Ask to buy a box.", [

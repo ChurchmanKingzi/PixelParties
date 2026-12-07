@@ -241,18 +241,13 @@ kitty = make_pack(['..ooooo..', '.olmmmdo.', 'olgkgkgdo', 'olkkkkkdo', 'olkekekd
                   ['.ooooo.', 'olmmmdo', 'okgkgko', 'okkkkko', 'okekeko', 'okkpkko', '.ooooo.', '.......', '.......'],
                   ['.ooo.', 'olmdo', 'olmdo', 'olmdo', 'olmdo', 'olmdo', 'olmdo', '.olo.', '..o..'])
 
-# Engelsflügel nach Cute Angel Molinda: weiße Federflügel mit lavendelfarbenem Rand, ohne Tasche und Riemen
+# Engelsflügel: weiße Federflügel mit lavendelfarbenem Rand, ohne Tasche und Riemen
 _AWING = ['oo.....', 'oloo...', 'ollloo.', 'olmllmo', '.olmlmo', '.olmlmo', '..omlmo', '...omo.', '....o..']
 _AWING_SIDE = ['.oo.', 'ollo', 'olmo', 'olmo', 'olmo', 'olmo', '.omo', '..o.']
 angel_wings = make_pack(['.' * 9] * 9, ['.' * 7] * 9, ['.' * 5] * 9, straps=False,
                         extra={**{d: [(0, 8, _AWING, 'behind'), (11, 8, _mir(_AWING), 'behind')] for d in (0, 1, 7)},
                                **{d: [(0, 8, _AWING, 'over'), (11, 8, _mir(_AWING), 'over')] for d in (3, 4, 5)},
                                2: [(3, 7, _AWING_SIDE, 'over')], 6: [(11, 7, _mir(_AWING_SIDE), 'over')]})
-# Semi-Plüschrucksack (Treasure Huntress Semi): rotes Haar, goldenes Krönchen, türkise Augen
-semi_plush = make_pack(['..y.y.y..', '.oyyyyyo.', 'olmmmmmdo', 'olkkkkkdo', 'olekkkedo', 'olkkpkkdo', 'olmkkkmdo', '.olmmmdo.', '..ooooo..'],
-                       ['.y.y.y.', 'oyyyyyo', 'olmmmdo', 'okkkkko', 'oekkeko', 'okkpkko', '.ommmo.', '..ooo..', '.......'],
-                       ['..y..', '.oyo.', 'olmdo', 'olmdo', 'olmdo', 'olmdo', 'olmdo', '.olo.', '..o..'], y0=12)
-
 # ══ Umhängetaschen-Varianten ══
 def mushroom(d):
     """Fliegenpilz-Tasche: roter Hut mit weißen Tupfen, cremefarbener Stiel"""
@@ -293,7 +288,6 @@ STYLES = {
     'mushroom_satchel': (mushroom, {'o': '#3a0a10', 'm': '#c42a30', 'l': '#e85a4a', 'x': '#f8f8f4', 'y': '#e8d8b4', 's': '#5a3c24', 't': '#8a6440'}, False),
     'potion_bandolier': (bandolier, {'s': '#5a3418', 't': '#8a5a2c', 'c': '#c4a070', 'x': '#d02a3a', 'y': '#3a7ad0', 'z': '#4ab43a'}, False),
     'angel_wings': (angel_wings, {'o': '#7a7ad8', 'm': '#c4c4f0', 'l': '#f6ffff'}, False),
-    'semi_plush': (semi_plush, {'o': '#420000', 'd': '#620000', 'm': '#b90000', 'l': '#ff0000', 'y': '#ffde5a', 'k': '#f7bc97', 'e': '#00fbfc', 'p': '#d5a565', 'x': '#ffde5a', 's': '#3a1408'}, False),
     'fanny_pack': (fanny, {'o': '#3a0c2a', 'd': '#9a2a5a', 'm': '#c83c6c', 'l': '#f06c9a', 'x': '#2ac0c0', 's': '#a8306a', 't': '#6e1a44'}, False),
 }
 
