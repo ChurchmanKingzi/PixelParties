@@ -249,18 +249,29 @@ def render_neck(it, f):
     out = {}
     def put(x, y, c):
         if 0 <= x < FW: out[(x, y)] = c
-    l0, h0 = max(min(row), int(round(cx)) - 3), min(max(row), int(round(cx)) + 3)
-    w = max(1, (h0 - l0) / 2); mid = (l0 + h0) / 2
-    rows = (12, 13) if st == 'wool' else (12,)
-    for y in rows:
+    # Band um den Hals (Spielgestalter 7.12.2026: breiter): zwei Lagen, die Wolle drei; je Zeile bis an den Umriss der Figur,
+    # höchstens hw px zu jeder Seite der Halsmitte, die unteren Lagen eine Spalte breiter (der Schal liegt auf den Schultern)
+    rows = (12, 13, 14) if st == 'wool' else (12, 13)
+    hw = 4.5 if st == 'wool' else 4
+    k = int(round(cx))
+    for i, y in enumerate(rows):
+        ext = [x for x in range(FW) if (cls(base, f, x, y) or cls(jack, f, x, y)) and cls(base, f, x, y) not in HAIR]
+        if not ext: continue
+        l0 = max(min(ext), int(math.floor(cx - hw - (1 if i else 0)))); h0 = min(max(ext), int(math.ceil(cx + hw + (1 if i else 0))))
+        w = max(1, (h0 - l0) / 2); mid = (l0 + h0) / 2
         for x in range(l0, h0 + 1):
             u = (x - mid) / w
-            t = 2.6 + 0.9 * u - (0.8 if y == 13 else 0)                     # rechts hell, untere Lage im Schatten
+            t = 2.7 + 0.9 * u - 0.7 * i                                     # rechts hell, untere Lagen im Schatten
             if (x + 2 * y + f) % 4 == 0: t -= 1.1                            # Falte: schräg gedrehter Stoff
-            if st == 'silk' and abs(u - 0.4) < 0.25 and y == 12: t += 1.2   # Seidenglanz
+            if st == 'silk' and abs(u - 0.4) < 0.25 and i == 0: t += 1.2    # Seidenglanz
             if st == 'wool' and (x + y) % 2 == 0: t -= 0.4                   # Wolle: feine Struktur
+            if i == len(rows) - 1 and not (l0 < x < h0): t -= 0.6            # Ecken der untersten Lage: Rundung
             put(x, y, tone(Rm, t, x, y))
-        put(l0 - 1, y, O); put(h0 + 1, y, O)
+        if min(ext) < l0: put(l0 - 1, y, O)
+        if max(ext) > h0: put(h0 + 1, y, O)
+    yb = rows[-1] + 1                                                        # unter dem Band: Umriss bzw. Enden
+    for x in range(FW):
+        if (x, rows[-1]) in out and out[(x, rows[-1])] != O and (cls(base, f, x, yb) or cls(jack, f, x, yb)) and cls(base, f, x, yb) not in SKIN: put(x, yb, O)
     if f in (3, 4, 5):                                                       # von hinten: Wickel über dem Nacken
         for x in range(l0, h0 + 1):
             if cls(base, f, x, 11) in SKIN: put(x, 11, tone(Rm, 1.8 - 0.6 * (x - mid) / w, x, 11))
@@ -268,18 +279,19 @@ def render_neck(it, f):
     if st == 'kerchief':
         if t is not None:
             dx = int(round(cx + t[0] * 0.5))
-            for y, ws in ((13, (dx - 1, dx, dx + 1)), (14, (dx, dx + 1)), (15, (dx,))):
-                for x in ws: put(x, y, tone(Rm, 2.4 + 0.8 * (x - dx) - 0.5 * (y - 13), x, y))
-            put(dx - 1, 14, O); put(dx + 2, 14, O); put(dx - 1, 15, O); put(dx + 1, 15, O); put(dx, 16, O)
-            put(dx, 13, A); put(dx + 1, 14, A) if (dx + 1, 14) in out else None   # Tupfen
+            y0 = yb                                                          # Zipfel unter dem Band
+            for y, ws in ((y0, (dx - 1, dx, dx + 1)), (y0 + 1, (dx, dx + 1)), (y0 + 2, (dx,))):
+                for x in ws: put(x, y, tone(Rm, 2.4 + 0.8 * (x - dx) - 0.5 * (y - y0), x, y))
+            put(dx - 2, y0, O); put(dx + 2, y0, O); put(dx - 1, y0 + 1, O); put(dx + 2, y0 + 1, O); put(dx - 1, y0 + 2, O); put(dx + 1, y0 + 2, O); put(dx, y0 + 3, O)
+            put(dx, y0, A); put(dx + 1, y0 + 1, A)                          # Tupfen
         else:
-            k = int(round(cx))                                               # Knoten im Nacken, Zipfel nach unten
-            put(k, 13, Rm[1]); put(k + 1, 13, Rm[2]); put(k, 14, Rm[1]); put(k - 1, 13, O); put(k + 2, 13, O); put(k + 1, 14, O); put(k, 15, O)
+            y0 = yb                                                          # Knoten im Nacken, Zipfel nach unten
+            put(k, y0, Rm[1]); put(k + 1, y0, Rm[2]); put(k, y0 + 1, Rm[1]); put(k - 1, y0, O); put(k + 2, y0, O); put(k + 1, y0 + 1, O); put(k, y0 + 2, O)
     else:
         if t is not None:
-            x0 = int(round(cx + t[0])); ln = 4 if st == 'silk' else 6; wd = t[1] + 1
+            x0 = int(round(cx + t[0])); ln = 4 if st == 'silk' else 5; wd = t[1] + 1
             for i in range(ln):
-                y = 13 + i
+                y = yb + i
                 for k in range(wd):
                     tt = 2.8 - 1.2 * (wd - 1 - k) / max(1, wd - 1) * (1 if wd > 1 else 0) - 0.15 * i - (0.9 if (y + k) % 3 == 0 and st == 'wool' else 0)
                     if st == 'silk' and i == 1 and k == wd - 1: tt += 1.0
@@ -288,7 +300,7 @@ def render_neck(it, f):
                     put(x0 + k, y, c)
                 if (x0 - 1, y) not in out: put(x0 - 1, y, O)
                 if (x0 + wd, y) not in out: put(x0 + wd, y, O)
-            fy = 13 + ln
+            fy = yb + ln
             if st == 'wool':                                                 # Fransen
                 for k in range(wd): put(x0 + k, fy, A[0] if k % 2 == 0 else O)
                 put(x0 + (0 if wd == 1 else 1), fy + 1, A[0]) if wd > 1 else None
@@ -329,8 +341,11 @@ def render_face(it, f):
 # kind: dome (Kuppel), band (Zylinder: rechts hell), brim (Krempe von oben; die unterste Zeile je Spalte ist die Unterseite),
 #       flat. tex: rib (senkrechte Rippen), weave (Strohgeflecht), stitch (Steppnähte), knit. Umriss automatisch (1 px).
 # art: eine Zeichnung für alle Ansichten oder dict Ansicht 0–4 → Zeichnung (5/6/7 sind gespiegelte 3/2/1).
-def hat(art, regions, outline):
-    return {'slot': 'head', 'art': art, 'reg': regions, 'o': outline}
+# y0: Zeile der ersten Rasterzeile (Spielgestalter 7.12.2026: Hüte sitzen auf dem Kopf, nicht auf dem Haar). Rowans Schädel beginnt
+# bei y = 2 (Umriss), die Locken bei y = 0, die Brauen liegen bei y = 7; ein Mützenrand gehört etwa auf y = 4–5. Haar über dem Hut
+# blendet die Laufzeit aus (je Spalte bis zum untersten Hutpixel; clothes.js, compose).
+def hat(art, regions, outline, y0):
+    return {'slot': 'head', 'art': art, 'reg': regions, 'o': outline, 'y0': y0}
 def shade_region(pix, spec):
     out = {}
     if 'fix' in spec:
@@ -365,7 +380,8 @@ def render_head(it, f):
         if mir: rows = [r[::-1] for r in rows]
     else:
         rows = art
-    top = -HEAD + 1   # die oberste Zeile bleibt für den Umriss frei
+    top = it['y0']
+    assert top >= -HEAD + 1, 'Hut ragt über den Platz über dem Kopf hinaus'
     reg = {}
     for i, r in enumerate(rows):
         for x, ch in enumerate(r):
@@ -383,18 +399,16 @@ def render_head(it, f):
 
 BEANIE = ['.......PPPP.......',
           '......PPPPPP......',
-          '.......CCCC.......',
           '.....CCCCCCCC.....',
           '....CCCCCCCCCC....',
           '...CCCCCCCCCCCC...',
           '...CCCCCCCCCCCC...',
-          '..CCCCCCCCCCCCCC..',
-          '..FFFFFFFFFFFFFF..',
-          '..FFFFFFFFFFFFFF..']
+          '...FFFFFFFFFFFF...',
+          '...FFFFFFFFFFFF...']
 RED_KNIT = RAMP('#3c0c18', '#6a1824', '#a02a30', '#cc4038', '#ec6a50')
 ITEMS['beanie'] = hat(BEANIE, {'C': {'ramp': RED_KNIT, 'base': 2.4, 'amp': 1.3, 'kind': 'dome', 'tex': 'knit'},
                                'F': {'ramp': RED_KNIT, 'base': 2.0, 'amp': 1.1, 'kind': 'band', 'tex': 'rib'},
-                               'P': {'ramp': RAMP('#8c93a6', '#b9bfcc', '#dfe3ea', '#f8f8f4'), 'base': 2.0, 'amp': 1.4, 'kind': 'dome'}}, P('#24080c'))
+                               'P': {'ramp': RAMP('#8c93a6', '#b9bfcc', '#dfe3ea', '#f8f8f4'), 'base': 2.0, 'amp': 1.4, 'kind': 'dome'}}, P('#24080c'), -2)
 STRAW = ['......CCCCCC......',
          '.....CCCCCCCC.....',
          '.....CCCCCCCC.....',
@@ -407,7 +421,7 @@ STRAW = ['......CCCCCC......',
 STRAW_R = RAMP('#6a4a1c', '#9a7432', '#c49c48', '#e2c46a', '#f6e4a0')
 ITEMS['hattie_hat'] = hat(STRAW, {'C': {'ramp': STRAW_R, 'base': 2.6, 'amp': 1.2, 'kind': 'band', 'tex': 'weave'},
                                   'B': {'ramp': RAMP('#143a24', '#225a34', '#3c7a4a', '#5c9a5a'), 'base': 1.8, 'amp': 1.2, 'kind': 'band'},
-                                  'W': {'ramp': STRAW_R, 'base': 2.7, 'amp': 1.2, 'kind': 'brim', 'tex': 'weave'}}, P('#3a2810'))
+                                  'W': {'ramp': STRAW_R, 'base': 2.7, 'amp': 1.2, 'kind': 'brim', 'tex': 'weave'}}, P('#3a2810'), -2)
 BUCKET = ['......CCCCCC......',
           '.....CCCCCCCC.....',
           '....CCCCCCCCCC....',
@@ -419,7 +433,7 @@ BUCKET = ['......CCCCCC......',
 BLUE_R = RAMP('#1e2f6a', '#3a5a98', '#6a8cc4', '#9ab8e0', '#cce0f4')
 ITEMS['bucket_hat'] = hat(BUCKET, {'C': {'ramp': BLUE_R, 'base': 2.7, 'amp': 1.2, 'kind': 'dome', 'tex': 'stitch'},
                                    'B': {'ramp': BLUE_R, 'base': 1.6, 'amp': 1.0, 'kind': 'band'},
-                                   'W': {'ramp': BLUE_R, 'base': 2.8, 'amp': 1.1, 'kind': 'brim', 'tex': 'stitch'}}, P('#141c3c'))
+                                   'W': {'ramp': BLUE_R, 'base': 2.8, 'amp': 1.1, 'kind': 'brim', 'tex': 'stitch'}}, P('#141c3c'), -1)
 # Südwester: vorn kurze Krempe mit hängenden Seitenlappen, hinten der lange Nackenschirm
 SOU = {
     0: ['......CCCCCC......',
@@ -473,43 +487,43 @@ SOU = {
 }
 YEL = RAMP('#5a3c08', '#9a6c14', '#d09a24', '#f0c83c', '#fae68c')
 ITEMS['souwester'] = hat(SOU, {'C': {'ramp': YEL, 'base': 2.7, 'amp': 1.3, 'kind': 'dome', 'tex': 'stitch'},
-                               'W': {'ramp': YEL, 'base': 2.6, 'amp': 1.2, 'kind': 'brim'}}, P('#3a2604'))
+                               'W': {'ramp': YEL, 'base': 2.6, 'amp': 1.2, 'kind': 'brim'}}, P('#3a2604'), -1)
 # Mütze des Harbor-Cup-Stewards: weißer Deckel, marineblaues Band, goldenes Abzeichen, schwarzer Lackschirm — je Richtung
 CAP = {
-    0: ['...TTTTTTTTTTTT...',
-        '..TTTTTTTTTTTTTT..',
-        '..TTTTTTTTTTTTTT..',
-        '...BBBBBGGBBBBB...',
-        '...BBBBBGGBBBBB...',
+    0: ['....TTTTTTTTTT....',
+        '...TTTTTTTTTTTT...',
+        '...TTTTTTTTTTTT...',
+        '....BBBBGGBBBB....',
+        '....BBBBGGBBBB....',
         '.....VVVVVVVV.....'],
-    1: ['...TTTTTTTTTTTT...',
-        '..TTTTTTTTTTTTTT..',
-        '..TTTTTTTTTTTTTT..',
-        '...BBBBBBBGGBBB...',
-        '...BBBBBBBGGBBB...',
+    1: ['....TTTTTTTTTT....',
+        '...TTTTTTTTTTTT...',
+        '...TTTTTTTTTTTT...',
+        '....BBBBBBGGBBB...',
+        '....BBBBBBGGBBB...',
         '.......VVVVVVVV...'],
-    2: ['...TTTTTTTTTTTT...',
-        '..TTTTTTTTTTTTTT..',
-        '..TTTTTTTTTTTTTT..',
-        '...BBBBBBBBBBBGB..',
-        '...BBBBBBBBBBBBVV.',
+    2: ['....TTTTTTTTTT....',
+        '...TTTTTTTTTTTT...',
+        '...TTTTTTTTTTTT...',
+        '....BBBBBBBBBBGB..',
+        '....BBBBBBBBBBBVV.',
         '.............VVVV.'],
-    3: ['...TTTTTTTTTTTT...',
-        '..TTTTTTTTTTTTTT..',
-        '..TTTTTTTTTTTTTT..',
-        '...BBBBBBBBBBBBB..',
-        '...BBBBBBBBBBBBBV.',
+    3: ['....TTTTTTTTTT....',
+        '...TTTTTTTTTTTT...',
+        '...TTTTTTTTTTTT...',
+        '....BBBBBBBBBBBB..',
+        '....BBBBBBBBBBBBV.',
         '................V.'],
-    4: ['...TTTTTTTTTTTT...',
-        '..TTTTTTTTTTTTTT..',
-        '..TTTTTTTTTTTTTT..',
-        '...BBBBBBBBBBBB...',
-        '...BBBBBBBBBBBB...'],
+    4: ['....TTTTTTTTTT....',
+        '...TTTTTTTTTTTT...',
+        '...TTTTTTTTTTTT...',
+        '....BBBBBBBBBB....',
+        '....BBBBBBBBBB....'],
 }
 ITEMS['harbor_cup_cap'] = hat(CAP, {'T': {'ramp': RAMP('#8c93a6', '#b9bfcc', '#dfe3ea', '#f8f8f4', '#ffffff'), 'base': 3.0, 'amp': 1.0, 'kind': 'brim'},
                                     'B': {'ramp': RAMP('#0e1430', '#1c2650', '#2c3c78', '#40569a'), 'base': 1.8, 'amp': 1.1, 'kind': 'band', 'tex': 'rib'},
                                     'G': {'ramp': RAMP('#7a5a1c', '#b0842a', '#dcb040', '#f6dc78'), 'base': 2.4, 'amp': 1.4, 'kind': 'flat'},
-                                    'V': {'ramp': RAMP('#0a0a12', '#1c2030', '#3a4258', '#8a96b4'), 'base': 1.2, 'amp': 1.4, 'kind': 'band'}}, P('#0c0a14'))
+                                    'V': {'ramp': RAMP('#0a0a12', '#1c2030', '#3a4258', '#8a96b4'), 'base': 1.2, 'amp': 1.4, 'kind': 'band'}}, P('#0c0a14'), -1)
 
 # ══════════ Frisuren ══════════
 # Modelle und Zeichnung in academy/tools/hair.py (3D um Kopf und Körper, alle Ansichten aus einem Modell)
@@ -626,8 +640,21 @@ def compose(layers_im, ids, uniform=True):
     for slot in ('neck', 'face', 'head'):
         layers += [i for i in ids if ITEMS[i]['slot'] == slot]
     im = Image.new('RGBA', (FW * N, OH * PH), (0, 0, 0, 0))
-    for id_ in layers: im.alpha_composite(layers_im[id_])
+    hats = [i for i in ids if ITEMS[i]['slot'] == 'head']
+    for id_ in layers:
+        L = layers_im[id_]
+        if hats and ITEMS.get(id_, {}).get('slot') == 'hair': L = under_hat(L, layers_im[hats[0]])
+        im.alpha_composite(L)
     return im
+
+def under_hat(hair_im, hat_im):
+    """Haar unter dem Hut: je Spalte und Laufphase verschwindet alles Haar bis zum untersten Hutpixel (wie clothes.js)"""
+    out = hair_im.copy(); a = hat_im.getchannel('A').load(); o = out.load()
+    for ph in range(PH):
+        for x in range(FW * N):
+            low = max((y for y in range(OH) if a[x, ph * OH + y]), default=-1)
+            for y in range(low + 1): o[x, ph * OH + y] = (0, 0, 0, 0)
+    return out
 
 OUT = os.path.join(ROOT, 'public', 'academy', 'assets', 'clothes')
 IDX = os.path.join(OUT, 'index.json')

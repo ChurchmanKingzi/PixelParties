@@ -20,6 +20,7 @@
 //   (academy/tools/rowan_nobag.py) und sie der Layer bag_default (immer im Besitz, Standard, solange nichts anderes gewählt ist).
 //   Anders als die Frisur lässt sich die Tasche ablegen: wear.bag = '' heißt „keine Tasche“ (fehlt wear.bag, trägt er seine).
 //   Gezeichnet in academy/tools/bags.py; die Hände liegen vor der Tasche, ein Rucksack hinter dem Rücken.
+// Hüte sitzen auf dem Kopf (Spielgestalter 7.12.2026): unter dem Hut blendet compose() das Haar aus (underHat).
 // Haarfarbe (Spielgestalter 7.12.2026): frei wählbar in der Garderobe (Standardfarben oder Farbrad). Jede Wahl ist eine Farbe der
 //   256-Farben-Palette; index.json › hairColors (academy/tools/hair_colors.py) hält zu jeder einen Verlauf aus sechs Palettenfarben.
 //   compose() färbt damit die Frisur und die Brauen (body) um: Ton i von hairColors.source wird ramps[Farbe][i]. Ohne Wahl: Rowans Braun.
@@ -199,6 +200,28 @@
     dyes.set(k, c); if (dyes.size > 24) dyes.delete(dyes.keys().next().value);
     return c;
   }
+  // Haar unter dem Hut (Spielgestalter 7.12.2026: Hüte sitzen auf dem Kopf, nicht auf dem Haar): je Spalte und Laufphase
+  // verschwindet alles Haar bis zum untersten Pixel des Huts; seitlich und unter der Krempe bleibt es stehen
+  const lows = new Map(), clips = new Map();
+  function hatLow(hat) {
+    if (lows.has(hat)) return lows.get(hat);
+    const im = layer(hat); if (!im) return null;
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+    const a = g.getImageData(0, 0, c.width, c.height).data, fh = meta.frameHeight, rows = meta.rows || 1, low = new Int16Array(c.width * rows).fill(-1);
+    for (let r = 0; r < rows; r++) for (let x = 0; x < c.width; x++) for (let y = fh - 1; y >= 0; y--) if (a[((r * fh + y) * c.width + x) * 4 + 3]) { low[r * c.width + x] = y; break; }
+    lows.set(hat, low); return low;
+  }
+  function underHat(im, key, hat) {
+    const low = hatLow(hat); if (!low) return im;
+    const k = key + '|' + hat; if (clips.has(k)) return clips.get(k);
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0);
+    const fh = meta.frameHeight, rows = meta.rows || 1;
+    for (let r = 0; r < rows; r++) for (let x = 0; x < c.width; x++) { const l = low[r * c.width + x]; if (l >= 0) g.clearRect(x, r * fh, 1, l + 1); }
+    clips.set(k, c); if (clips.size > 24) clips.delete(clips.keys().next().value);
+    return c;
+  }
   function compose(ids) {
     const hc = hairColor(), key = ids.join(',') + (hc ? '|' + hc : ''); if (cache.has(key)) return cache.get(key);
     const fw = meta.frameWidth, fh = meta.frameHeight, rows = meta.rows || 1, c = document.createElement('canvas'); c.width = fw * 8; c.height = fh * rows;
@@ -206,7 +229,13 @@
     const jk = ids.includes('academy_jacket');
     const of = (sl) => ids.find(id => CAT[id] && CAT[id].slot === sl);
     const order = ['body', jk ? 'academy_jacket' : 'tee_solo', jk && of('top'), of('bag'), of('hair') || DEF.hair, of('neck'), of('face'), of('head')].filter(Boolean);
-    for (const id of order) { const im = hc && (id === 'body' || (CAT[id] && CAT[id].slot === 'hair')) ? dyed(id, hc) : layer(id); if (im) g.drawImage(im, 0, 0); }
+    const hat = of('head');
+    for (const id of order) {
+      const hair = CAT[id] && CAT[id].slot === 'hair';
+      let im = hc && (id === 'body' || hair) ? dyed(id, hc) : layer(id);
+      if (im && hair && hat) im = underHat(im, id + '|' + (hc || ''), hat);
+      if (im) g.drawImage(im, 0, 0);
+    }
     // freie Zeilen über dem Kopf: in allen Laufphasen gleich viel abschneiden (sonst springt die Figur beim Gehen)
     let top = meta.headroom;
     for (let r = 0; r < rows; r++) {
