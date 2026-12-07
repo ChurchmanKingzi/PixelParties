@@ -697,6 +697,15 @@ TALK("hattie", {
       Hh("\"Hard winters, I put the bacon rind out for them. Before anyone's up.\" She shuts the book. \"Thirty years of war. Best friends I've got. Don't you DARE tell anyone.\""),
       LEARN("hattie_secret", "hattie_x_crow_names"), AFF("hattie", 3, "Guessed about the crows and kept it quiet"), NOTE("hattie", "Has named every crow on the farm; the list is in the back of her egg book.")],
       { noEcho: false, when: (s) => AFFD(s, "hattie") >= 6 && !!(s.flags || {}).t8_hattie_crows }),
+    // Der versprochene Strohhut (Auftrag scarecrows, 96-jobs_b.js): „when the straw's ready“ = frühestens drei Tage danach
+    TOPIC("hattie_hat", "\"Is the straw ready yet?\"", [
+      Hh("\"Is the straw ready, he asks. As if I'd forget.\" She disappears into the barn and comes back with a hat held out in both hands like a cake."),
+      N("A wide straw hat, braided tight and even, with a green band the color of her boots."),
+      Hh("\"Keeps the sun off and the crows guessing. Now put it on and stand up straight, and if anybody asks, it's a Tuttle.\""),
+      ...STORY.reward.give([{ clothes: "hattie_hat", name: "A Tuttle straw hat, braided by Hattie" }]),
+      AFF("hattie", 2, "Wore the hat she braided"),
+      NOTE("hattie", "Braided you a straw hat from this summer's straw, as promised.")],
+      { when: (s) => !!(s.flags || {}).hattie_hat_owed && s.day >= ((s.vars || {}).hattie_hat_day || 0) + 3 }),
     TOPIC("hattie_deck", "\"Do you play, Mrs. Tuttle?\"", [
       Hh("\"Hattie. Do I play! Crows, cows and a garden gnome, and every one of them has a job. Crow Patrol. I cheer for all of them, even the ones that lose.\""),
       DECK("hattie"), LEARN("hattie_deck")]),

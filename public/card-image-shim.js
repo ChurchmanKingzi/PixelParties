@@ -7,7 +7,7 @@
 //  Statt dafür 1.200 fertige Karten-PNGs auszuliefern, fängt diese Datei
 //  solche Quellen ab und lässt die Karte von `card-render.js` zusammensetzen:
 //  Rahmen + Icons + Schrift (zusammen ~40 KB) und die Kunst der Karte aus
-//  EINEM Atlas (`cardgen/art.png`). Der Rest des Spiels bleibt unverändert —
+//  einem kleinen Teil-Atlas (`cardgen/chunks/`, nur der Chunk der Karte wird geladen). Der Rest des Spiels bleibt unverändert —
 //  `img.src` liefert weiterhin die Karten-URL zurück.
 //
 //  Ablauf je Bild: Quelle -> Karte bestimmen (cards.json / skins.json) ->

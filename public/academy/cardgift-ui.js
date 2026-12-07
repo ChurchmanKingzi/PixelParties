@@ -23,7 +23,7 @@
   const click = () => { try { sfx('ui_click', .4); } catch (e) {} };
   function artDiv(c) {
     const d = document.createElement('div'); d.className = 'art' + (c && c.art ? '' : ' none');
-    if (c && c.art) d.style.cssText = 'background-image:url("assets/cards' + c.art[0] + '.png");background-position:' + (-c.art[1] * 76) + 'px ' + (-c.art[2] * 51) + 'px';
+    if (c && c.art) d.style.cssText = 'background-image:url("assets/cardart/' + c.art[0] + '.png");background-position:' + (-c.art[1] * 76) + 'px ' + (-c.art[2] * 51) + 'px';
     return d;
   }
   async function pick(id) {

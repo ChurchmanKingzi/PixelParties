@@ -54,8 +54,8 @@ const R = STORY.reward = {
 //   { item: "Name", n }                    Gegenstand, Geschenk oder Trinket (alles liegt in s.items; Name exakt wie in den Sprite-Dateien)
 //   { sleeve: <id> | [ids] | "random" }    Sleeve (window.PPSleeveBox; schon vorhandene werden übersprungen, notfalls ein anderer)
 //   { recipe: <id> }                       Rezept (95-recipes.js: STORY.recipes.take)
-//   { clothes: <id>, name }                Kleidungsstück: gibt es noch nicht als System — wird in s.vars.clothes_owed vorgemerkt und
-//                                          über STORY.clothes.give ausgegeben, sobald es das gibt (Hattie: Hut für die Vogelscheuchen).
+//   { clothes: <id>, name }                Kleidungsstück (clothes.js: STORY.clothes.give; id aus dessen Katalog CAT). Fehlt das System
+//                                          (Artefakt ohne clothes.js), wird es in s.vars.clothes_owed vorgemerkt und später übernommen.
 const PK = () => (typeof window !== "undefined" && window.PPCards) || null;
 const packName = (kind, from) => { const C = PK(); if (!C) return "Booster Pack"; let p = null;
   if (kind === "signature" && C.packFor) p = C.packFor(from); else if (kind && kind !== "random" && C.PACKS) p = C.PACKS.find(x => x.id === kind) || null;
@@ -80,7 +80,7 @@ R.give = (list, o) => { o = o || {}; const out = [];
     if (e.recipe) out.push({ run: (s) => { const Rc = STORY.recipes; if (Rc && Rc.take) Rc.take(s, e.recipe); } });
     if (e.clothes) out.push({ run: (s) => { const C = STORY.clothes; if (C && C.give) { try { C.give(e.clothes); return; } catch (err) {} }
         const L = (s.vars.clothes_owed = s.vars.clothes_owed || []); if (L.indexOf(e.clothes) < 0) L.push(e.clothes); } },
-      { text: "(" + (e.name || "A piece of clothing") + ". You will be able to wear it once you have somewhere to keep clothes.)" });
+      { text: "(" + (e.name || "A piece of clothing") + ". It is in your Pockets, under Clothes. Put it on whenever you like.)" });
   }
   return out; };
 if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("load", () => { try { window.PPCards && window.PPCards.load(); } catch (e) {} });
