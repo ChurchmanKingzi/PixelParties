@@ -18,7 +18,7 @@ Jedes Pixel hat eine Art (mode), nach der clothes.py es je Lauf-Frame einpasst:
   body   nur auf der Figur (Gürtel), Hände davor
 Ansichten: 0 S, 1 SE, 2 E, 3 NE, 4 N, 5 NW, 6 W, 7 SW.
 """
-import os
+import os, math
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -249,20 +249,50 @@ angel_wings = make_pack(['.' * 9] * 9, ['.' * 7] * 9, ['.' * 5] * 9, straps=Fals
                                **{d: [(0, 8, _AWING, 'over'), (11, 8, _mir(_AWING), 'over')] for d in (3, 4, 5)},
                                2: [(3, 7, _AWING_SIDE, 'over')], 6: [(11, 7, _mir(_AWING_SIDE), 'over')]})
 # ══ dritte Runde (Spielgestalter 7.12.2026: frei gezeichnet, aus allen Richtungen stimmig) ══
-# Umhang: von hinten deckt er den Rücken bis zum Knie, von vorn lugt er hinter Schultern und Beinen hervor, vorn halten ihn
-# zwei Goldschließen am Kragen; von der Seite fällt er hinter dem Rücken und bauscht sich unten nach hinten
-_CAPE_BACK = ['...oooooooooo...', '..ollmmmmmmmdo..', '..olmmmdmmmmdo..'] + ['..olmmdmmdmmdo..'] * 7 + ['.olmmdmmmdmmdmo.'] + \
-             ['olmmdmmmdmmmdmdo'] * 3 + ['oooooooooooooooo']
-_CAPE_SIDE = ['...oo', '..omo', '..omo', '..omo', '.omdo', '.omdo', '.omdo', 'omldo', 'omldo', 'omldo', 'omldo', 'omldo', 'omldo',
-              'omldo', 'ooooo']
+# Umhang: von hinten deckt er den Rücken bis unter das Knie, von vorn lugt sein Futter hinter Schultern und Beinen hervor, vorn
+# halten ihn zwei Goldschließen am Kragen; von der Seite fällt er hinter dem Rücken und bauscht sich unten nach hinten.
+# Gerechnet statt gerastert: Samt in fünf Tönen (a … e), Licht von rechts oben, Falten, die nach unten breiter werden,
+# Zwischentöne im 2×2-Schachbrett gedithert; Kragen über den Schultern, Schattenkante darunter, gestickte Goldpunkte und eine
+# geflochtene Goldborte am Saum (g/k); von vorn das hellere Futter (p … r).
+_CAPE_ROWS_BACK = {12: (4, 13), 13: (3, 14), **{y: (3, 14) for y in range(14, 22)}, 22: (2, 15), **{y: (1, 16) for y in range(23, 29)}}
+_CAPE_ROWS_SIDE = {12: (5, 6), 13: (5, 6), 14: (4, 6), 15: (4, 6), **{y: (3, 6) for y in range(16, 22)}, 22: (2, 6), 23: (2, 6),
+                   24: (2, 6), 25: (2, 6), 26: (1, 6), 27: (1, 6), 28: (1, 6)}
 _CAPE_CLASP = {0: [(5, 13), (12, 13)], 1: [(6, 13), (12, 13)], 7: [(5, 13), (11, 13)], 2: [(11, 13)], 6: [(6, 13)]}
+def _dither(levels, t, x, y):
+    """Ton t (0 … len-1) einer Buchstabenrampe, zwischen zwei Tönen im 2×2-Schachbrett gedithert (wie clothes.tone)"""
+    t = max(0.0, min(len(levels) - 1.0, t)); i = int(t); fr = t - i
+    if i >= len(levels) - 1: return levels[-1]
+    if fr < 0.3: return levels[i]
+    if fr > 0.7: return levels[i + 1]
+    return levels[i + 1] if (x + y) % 2 == 0 else levels[i]
+def _cape_cells(rows, mirror=False):
+    cells = {(x, y) for y, (a, b) in rows.items() for x in range(a, b + 1)}
+    return {(17 - x, y) for x, y in cells} if mirror else cells
 def cape(d):
     out = {}
-    # zwischen den Armen schmal (die Hände hängen daneben), unterhalb der Hände breit
-    if d in (3, 4, 5): _grid(1, 12, _CAPE_BACK, 'over', out)
-    elif d in (0, 1, 7): _grid(1, 12, _CAPE_BACK, 'behind', out)
-    elif d == 2: _grid(2, 12, _CAPE_SIDE, 'behind', out)
-    elif d == 6: _grid(11, 12, _mir(_CAPE_SIDE), 'behind', out)
+    side = d in (2, 6)
+    cells = _cape_cells(_CAPE_ROWS_SIDE if side else _CAPE_ROWS_BACK, mirror=(d == 6))
+    rim = {(x, y) for (x, y) in cells if any((x + dx, y + dy) not in cells for dx, dy in ((1, 0), (-1, 0), (0, 1)))}
+    rows = {}
+    for x, y in cells: rows.setdefault(y, []).append(x)
+    lining = d in (0, 1, 7)                                                     # von vorn sieht man das Futter
+    mode = 'over' if d in (3, 4, 5) else 'behind'
+    for (x, y) in cells:
+        if (x, y) in rim: out[(x, y)] = ('o', mode); continue
+        xs = rows[y]; cx = (min(xs) + max(xs)) / 2; hw = max(1.0, (max(xs) - min(xs)) / 2)
+        u = (x - cx) / hw
+        if d == 6: u = -u                                                       # von Westen: Licht bleibt rechts, der Stoff hängt links
+        amp = max(0.0, min(1.0, (y - 14) / 4))                                  # über den Schultern glatt, darunter Falten
+        k = (x - cx) / (1 + (y - 12) / 9)                                       # Falten fächern nach unten auf
+        fold = amp * math.cos(k * 1.7 + 0.6)
+        t = 2.5 + 0.7 * u - 0.04 * (y - 12) + 1.1 * fold + (0.5 if fold > 0.8 else 0)   # Faltengrate glänzen
+        if y <= 13: t += 0.8                                                    # Kragen über den Schultern
+        if y == 14: t -= 0.9                                                    # Schattenkante unter dem Kragen
+        if lining: out[(x, y)] = (_dither('pqr', t - 0.6, x, y), mode); continue
+        out[(x, y)] = (_dither('abcde', t, x, y), mode)
+        if not side and y == 27: out[(x, y)] = ('g' if x % 2 else 'k', mode)  # geflochtene Goldborte am Saum
+        if not side and y == 25 and (x - 1) % 4 == 2: out[(x, y)] = ('g', mode)   # gestickte Goldpunkte
+        if side and y == 27: out[(x, y)] = ('g' if x % 2 else 'k', mode)
     for p in _CAPE_CLASP.get(d, []): out[p] = ('x', 'over')
     return out
 # Köcher: Lederköcher schräg auf dem Rücken, oben ragen die Federn der Pfeile über die linke Schulter (von hinten links im
@@ -317,7 +347,8 @@ STYLES = {
     'kitty_window': (kitty, {'o': '#2a1a3a', 'd': '#5a4a8a', 'm': '#8a78c0', 'l': '#b4a4e0', 'g': '#9ad0e8', 'k': '#f08a34', 'e': '#14301c', 'p': '#f0a0b8', 's': '#2a1a3a', 'x': '#f0c83c'}, False),
     'mushroom_satchel': (mushroom, {'o': '#3a0a10', 'm': '#c42a30', 'l': '#e85a4a', 'x': '#f8f8f4', 'y': '#e8d8b4', 's': '#5a3c24', 't': '#8a6440'}, False),
     'potion_bandolier': (bandolier, {'s': '#5a3418', 't': '#8a5a2c', 'c': '#c4a070', 'x': '#d02a3a', 'y': '#3a7ad0', 'z': '#4ab43a'}, False),
-    'cape': (cape, {'o': '#1c0a2a', 'd': '#36124a', 'm': '#521c6a', 'l': '#74308a', 'x': '#f0c83c'}, False),
+    'cape': (cape, {'o': '#0c0414', 'a': '#1c0a2a', 'b': '#36124a', 'c': '#521c6a', 'd': '#74308c', 'e': '#9a54b0', 'g': '#f6dc78',
+              'k': '#b0842a', 'x': '#f0c83c', 'p': '#74308c', 'q': '#9a54b0', 'r': '#c07ab0'}, False),
     'quiver': (quiver, {'o': '#2a1608', 'd': '#5a3418', 'm': '#8a5a2c', 'l': '#b48048', 'y': '#c49a20', 'w': '#f8f8f4', 'f': '#d02a3a', 's': '#3a2410', 't': '#6a4426'}, False),
     'angel_wings': (angel_wings, {'o': '#7a7ad8', 'm': '#c4c4f0', 'l': '#f6ffff'}, False),
     'fanny_pack': (fanny, {'o': '#3a0c2a', 'd': '#9a2a5a', 'm': '#c83c6c', 'l': '#f06c9a', 'x': '#2ac0c0', 's': '#a8306a', 't': '#6e1a44'}, False),

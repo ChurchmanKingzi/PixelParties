@@ -163,19 +163,25 @@ def define(ITEMS, hat, RAMP, P):
     # ── Narrenkappe: zwei Zipfel (rot und grün) mit goldenen Glöckchen ──
     JR = RAMP('#4a0810', '#8a1420', '#c42a30', '#e85a4a')
     JG = RAMP('#0c2a1c', '#164a2a', '#26703a', '#3c9a48', '#6cc45c')
+    J1 = ['....RRRRR.GGGG....', '..RRRRRRRRGGGGGG..', '.RRRR..RRRGGG.GGG.', '.RRR....RRGG...GG.', '.YY.....RRGG...YY.',
+          '.YY....RRRGGG..YY.', '...RRRRRRGGGGGG...', '...BBBBBBBBBBBB...']
+    J2 = ['........GGG.......', '......RRRRGG......', '.....RRRRRRGG.....', '.....RR..RRRG.....', '.....YY.RRRRRR....',
+          '....RYYRRRRRRRR...', '...RRRRRRRRRRRR...', '...BBBBBBBBBBBB...']
+    J3 = ['....GGGG.RRRRR....', '..GGGGGGRRRRRRRR..', '.GGG.GGGRRR..RRRR.', '.GG...GGRR....RRR.', '.YY...GGRR.....YY.',
+          '.YY..GGGRRR....YY.', '...GGGGGGRRRRRR...', '...BBBBBBBBBBBB...']
     ITEMS['jester_hat'] = hat({
-        # die Zipfel fallen nach links und rechts: von hinten sind die Farben vertauscht; schräg ist der nahe Zipfel breit,
-        # der ferne kürzer; von der Seite zeigt einer nach vorn (grün, rechts im Bild), einer nach hinten (rot, links)
+        # die Zipfel fallen nach links und rechts über die Ohren: von hinten sind die Farben vertauscht; schräg ist der nahe
+        # Zipfel breit, der ferne kürzer; von der Seite sieht man nur den nahen (roten) Zipfel von vorn verkürzt, sein Glöckchen
+        # hängt über dem Ohr, dahinter lugt die Spitze des fernen (grünen) hervor
         0: ['...RRRRR..GGGGG...', '.RRRRRRRRGGGGGGGG.', 'RRRR..RRRGGG..GGGG', 'RRR....RRGG....GGG', 'YY.....RRGG.....YY',
             'YY....RRRGGG....YY', '...RRRRRRGGGGGG...', '...BBBBBBBBBBBB...'],
-        1: ['....RRRRR.GGGG....', '..RRRRRRRRGGGGGG..', '.RRRR..RRRGGG.GGG.', '.RRR....RRGG...GG.', '.YY.....RRGG...YY.',
-            '.YY....RRRGGG..YY.', '...RRRRRRGGGGGG...', '...BBBBBBBBBBBB...'],
-        2: ['.....RRRR.GGGG....', '...RRRRRRRGGGGGG..', '..RRR..RRRGGG.GGG.', '..RR....RRGG...GG.', '..YY....RRGG...YY.',
-            '..YY...RRRRGG..YY.', '...RRRRRRRGGGGG...', '...BBBBBBBBBBBB...'],
-        3: ['....GGGG.RRRRR....', '..GGGGGGRRRRRRRR..', '.GGG.GGGRRR..RRRR.', '.GG...GGRR....RRR.', '.YY...GGRR.....YY.',
-            '.YY..GGGRRR....YY.', '...GGGGGGRRRRRR...', '...BBBBBBBBBBBB...'],
+        1: J1,
+        2: J2,
+        3: J3,
         4: ['...GGGGG..RRRRR...', '.GGGGGGGGRRRRRRRR.', 'GGGG..GGGRRR..RRRR', 'GGG....GGRR....RRR', 'YY.....GGRR.....YY',
-            'YY....GGGRRR....YY', '...GGGGGGRRRRRR...', '...BBBBBBBBBBBB...']},
+            'YY....GGGRRR....YY', '...GGGGGGRRRRRR...', '...BBBBBBBBBBBB...'],
+        # gespiegelte Ansichten (Westen und schräg): Farben tauschen, damit sein rechter Zipfel rot bleibt
+        **{v: [r[::-1].translate(str.maketrans('RG', 'GR')) for r in rows] for v, rows in ((5, J3), (6, J2), (7, J1))}},
         {'R': {'ramp': JR, 'base': 1.8, 'amp': 1.2, 'kind': 'dome'},
          'G': {'ramp': JG, 'base': 2.4, 'amp': 1.2, 'kind': 'dome'},
          'Y': {'ramp': GOLD, 'base': 2.0, 'amp': 1.4, 'kind': 'dome'},
@@ -186,23 +192,23 @@ def define(ITEMS, hat, RAMP, P):
     NB = RAMP('#0e1430', '#1c2650', '#2c3c78', '#40569a', '#6a84c4')
     NW = RAMP('#8c93a6', '#b9bfcc', '#dfe3ea', '#f8f8f4')
     ITEMS['nightcap'] = hat({
-        # von vorn sieht man nur die Rundung, der Zipfel liegt hinter dem Kopf; von hinten hängt er mittig in den Nacken;
-        # von der Seite fällt er über den Hinterkopf (links im Bild), schräg seitlich versetzt
-        0: ['.......CCCC.......', '......WWWWWW......', '.....CCCCCCCC.....', '....WWWWWWWWWW....', '....CCCCCCCCCC....',
-            '...WWWWWWWWWWWW...', '...CCCCCCCCCCCC...', '...FFFFFFFFFFFF...'],
-        1: ['......CCCC........', '.....WWWWWW.......', '....CCCCCCCCC.....', '....WWWWWWWWWW....', '....CCCCCCCCCC....',
-            '...WWWWWWWWWWWW...', '...CCCCCCCCCCCC...', '...FFFFFFFFFFFF...'],
-        2: ['.....CCCCC........', '...WWWWWWWWW......', '..CCC.CCCCCCC.....', '..WW.WWWWWWWWW....', '.CC.CCCCCCCCCC....',
-            '.WW.WWWWWWWWWWW...', '.CC.CCCCCCCCCCC...', '.WW.FFFFFFFFFFF...', 'PPPP..............', 'PPPP..............', '.PP...............'],
-        3: ['.....CCCC.........', '....WWWWWW........', '....CCCCCCCC......', '...WWWWWWWWWW.....', '...CCCWWCCCCC.....',
-            '...WWWCCWWWWWW....', '...CCCWWCCCCCC....', '...FFFCCFFFFFF....', '.....PPPP.........', '.....PPPP.........', '......PP..........'],
-        4: ['.......CCCC.......', '......WWWWWW......', '.....CCCCCCCC.....', '....WWWWWWWWWW....', '....CCCWWCCCCC....',
-            '...WWWWCCWWWWWW...', '...CCCCWWCCCCCC...', '...FFFFCCFFFFFF...', '.......PPPP.......', '.......PPPP.......', '........PP........']},
+        # so hoch wie eine Strickmütze; von vorn sieht man nur die Rundung, der Zipfel liegt hinter dem Kopf; von hinten
+        # hängt er mittig in den Nacken; von der Seite fällt er über den Hinterkopf (links im Bild), schräg seitlich versetzt
+        0: ['.......CCCC.......', '.....WWWWWWWW.....', '....CCCCCCCCCC....', '...WWWWWWWWWWWW...', '...CCCCCCCCCCCC...',
+            '...FFFFFFFFFFFF...', '...FFFFFFFFFFFF...'],
+        1: ['......CCCC........', '....WWWWWWWWW.....', '....CCCCCCCCCC....', '...WWWWWWWWWWWW...', '...CCCCCCCCCCCC...',
+            '...FFFFFFFFFFFF...', '...FFFFFFFFFFFF...'],
+        2: ['....CCCCC.........', '..WWWWWWWWW.......', '.CC.CCCCCCCCCC....', '.WW.WWWWWWWWWWW...', '.CC.CCCCCCCCCCC...',
+            '.WW.FFFFFFFFFFF...', 'PPPPFFFFFFFFFFF...', 'PPPP..............', '.PP...............'],
+        3: ['.....CCCC.........', '...WWWWWWWWW......', '...CCCWWCCCCCC....', '...WWWCCWWWWWWW...', '...CCCWWCCCCCCC...',
+            '...FFFCCFFFFFFF...', '...FFFWWFFFFFFF...', '....PPPP..........', '....PPPP..........', '.....PP...........'],
+        4: ['.......CCCC.......', '.....WWWWWWWW.....', '....CCCCWWCCCC....', '...WWWWWCCWWWWW...', '...CCCCCWWCCCCC...',
+            '...FFFFFCCFFFFF...', '...FFFFFWWFFFFF...', '.......PPPP.......', '.......PPPP.......', '........PP........']},
         {'C': {'ramp': NB, 'base': 2.4, 'amp': 1.3, 'kind': 'dome'},
          'W': {'ramp': NW, 'base': 2.2, 'amp': 1.2, 'kind': 'dome'},
          'F': {'ramp': NW, 'base': 1.8, 'amp': 1.1, 'kind': 'band', 'tex': 'rib'},
          'P': {'ramp': NW, 'base': 2.2, 'amp': 1.3, 'kind': 'dome', 'tex': 'knit'}},
-        P('#0a0e20'), -4, noclip='P')
+        P('#0a0e20'), -1, noclip='P')
 
     # ══ Gesicht ══
     # Clownsnase: rote Kugel mit Glanzpunkt; von der Seite ragt sie über das Profil, von schräg hinten lugt die Spitze hervor
