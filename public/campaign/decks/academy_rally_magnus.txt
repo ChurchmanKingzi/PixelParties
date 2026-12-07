@@ -1,48 +1,49 @@
 === PIXEL PARTIES DECK ===
 Name: Rally Deck: Marlins
-Cover: Kit, the Shark Researcher
+Cover: Maya, the Nature Fairy
 
 == HEROES ==
-Kit, the Shark Researcher
+Maya, the Nature Fairy
+Orthos, the Loyal Guard Dog
 Ingo, Investor of Evil
-Argos, the Eye of the Cosmos
 
 == MAIN DECK ==
 2x Aggressive Town Guard
 2x Alchemy
-3x Bird
+2x Bird
 2x Book of Doom
-2x Buttap
-1x Capture Net
+1x Buttap
+2x Cannon Tower
+2x Capture Net
 2x Cavalry
-2x Cloud Pillow
-2x Doomed Pirate
-2x Drill Sergeant
-2x Empty Armor
+1x Cloud Pillow
+1x Deepsea Idol
+1x Doomed Pirate
+3x Empty Armor
+1x Field Cannon
+1x Fruit Bat, Nosferapple
 1x Golden Ankh
+1x Haressassin
 3x Horned Demon
-2x Lamenting Knight
-1x Leadership
-2x Mimic
-1x Mr. Jiggles
-2x Pocket Catapult
-1x Snow Cannon
+3x Pocket Catapult
+1x Powder Keg
+1x Realmniversal Emperor
+1x Smug Coin
+2x Snow Cannon
 2x Spearman
 7x Summoning Magic
 2x Suspicious Monster
-1x The Golden Abomination
-4x Treasure Chest
-1x Undurdle
-1x Waitress
+2x Toughness
+3x Treasure Chest
 3x Wealth
 1x Wheels
-1x Wire Hatchling
+2x Wire Hatchling
 2x Zira Racer
 
 == POTION DECK ==
-2x Healing Potion
-1x Poison Vial
+1x Elixir of Immortality
+1x Healing Potion
 1x Resuscitation Potion
-1x Tears of Creation
+2x Tears of Creation
 
 == SIDE DECK ==

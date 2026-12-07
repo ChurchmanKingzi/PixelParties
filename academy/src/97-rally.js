@@ -50,12 +50,26 @@ RL.TEAMS = {
 RL.RIVALS = ["inya", "gideon", "magnus", "georgie", "jessica"];
 // Teamnamen auf der Tafel: Nachnamen erst, wenn Rowan die Leute kennt; sonst „Team <Vorname des Kapitäns>“ (setzt 97t ggf. neu)
 
-// Startdeck (Platzhalter, bis die gemessenen Rallye-Decks feststehen; 97t/Deck-Datei überschreibt RL.BASE): drei Heroes mit
-// Summoning Magic, generische Schadens-Creatures, keine Playsets guter Karten.
-RL.BASE = RL.BASE || { id: "rally", name: "Town Rally", heroes: ["Sett, the Adept of Necromancy", "Barker, the Monster Tamer", "Orthos, the Loyal Guard Dog"],
-  main: { "Summoning Magic": 12, "Haressassin": 2, "Mr. Jiggles": 2, "Field Cannon": 1, "Cannon Tower": 1, "3-Headed Giant": 1 }, potions: {} };
-// Karten, die man an Stationen wählen kann (1 aus 3, RL.PICK); Platzhalter bis zur gemessenen Liste
-RL.UP = RL.UP || ["3-Headed Giant", "Cannon Tower", "Field Cannon", "Mr. Jiggles", "Haressassin", "Summoning Magic"];
+// Startdeck „Siege Crew“ (Rallye-Decks gemessen 7.12.2026, CPU gegen CPU, je 48 Spiele): Ralzish/Orthos/Ingo, Schadens-Creatures und
+// Artifacts, viel Gold über Wealth/Ingo, nur Commons, keine Playsets guter Karten (gute Karten je 1–2×). Gegen mittlere Structure Decks
+// ≈ 29 % Siege (gewollt schwach), gegen die Rivalen-Rallye-Decks (academy/data/decks/rally_<team>.txt, dieselbe Basis mit 6–9 Upgrades)
+// 40 % roh, 62 % mit sechs Upgrades. Das Potion Deck wirkt nur über Alchemy (ohne Alchemy spielt die CPU keine einzige Potion);
+// Level-3-Creatures kommen erst mit mehr Summoning Magic ins Spiel – darum sind Alchemy und Summoning Magic die stärksten Upgrades.
+RL.BASE = RL.BASE || { id: "rally", name: "Town Rally", heroes: ["Wall Breaker General Ralzish", "Orthos, the Loyal Guard Dog", "Ingo, Investor of Evil"],
+  main: { "Aggressive Town Guard": 2, "Alchemy": 1, "Bird": 4, "Book of Doom": 2, "Buttap": 2, "Cannon Tower": 1, "Capture Net": 2, "Cavalry": 2,
+    "Doomed Pirate": 2, "Empty Armor": 2, "Field Cannon": 1, "Golden Ankh": 1, "Haressassin": 1, "Horned Demon": 3, "Play Money": 1, "Pocket Catapult": 3,
+    "Powder Keg": 1, "Realmniversal Emperor": 1, "Smug Coin": 1, "Snow Cannon": 2, "Spearman": 2, "Summoning Magic": 7, "Suspicious Monster": 2,
+    "The Golden Abomination": 1, "Toughness": 1, "Treasure Chest": 3, "Undurdle": 1, "Wealth": 3, "Wheels": 1, "Wire Hatchling": 2, "Zira Racer": 2 },
+  potions: { "Healing Potion": 1, "Poison Vial": 1, "Resuscitation Potion": 1, "Tears of Creation": 2 } };
+// Karten, die man an Stationen wählen kann (1 aus 3, RL.PICK): 38 generische Upgrades (Abilities zuerst, dann Creatures, Artifacts, Potions)
+RL.UP = RL.UP || ["Alchemy", "Summoning Magic", "Performance", "Toughness",
+  "Mr. Jiggles", "Haressassin", "Aggressive Town Guard", "Assault Eagle", "Angler Angel", "Field Cannon", "Cannon Tower", "3-Headed Giant",
+  "Fruit Bat, Nosferapple", "The Spawn Mother", "Psychic Scout", "Wise Village Elder", "Monster Nest", "Duigno, the Flaming Phoenix",
+  "Moonlight Butterfly", "Bomb Mite", "Empty Armor", "Lamenting Knight", "Potion Juggler",
+  "Magnetic Glove", "Cute Cheese", "The Yeeting", "Dark Gear", "Deepsea Idol", "Field Standard", "Wheels", "Snow Cannon", "Alchemic Journal",
+  "Resuscitation Potion", "Elixir of Quickness", "Monster in a Bottle", "Acid Vial", "Elixir of Immortality", "Magnetic Potion"];
+// Abilities (beliebig viele Kopien im Deck): RL.PICK bietet sie immer wieder an
+RL.ABILITIES = ["Alchemy", "Summoning Magic", "Performance", "Toughness", "Wealth"];
 
 // ═══════════ Zustand ═══════════
 const st = RL.st = (s) => { if (!s.rally || typeof s.rally !== "object") s.rally = { phase: "", ms: 0, m: {}, tok: 0, st: {}, owned: {}, deck: null, found: {}, pen: 0, fin: [], offer: [], log: [] }; return s.rally; };
@@ -144,7 +158,7 @@ RL.find = (f) => { if (f && f.id && !RL.FINDS.some(x => x.id === f.id)) RL.FINDS
 // ═══════════ Rallye-Sammlung und Kartenwahl ═══════════
 const addCard = (s, n, k) => { const o = st(s).owned; const e = (o[n] = o[n] || {}); e.common = Math.max(0, (e.common || 0) + (k || 1)); };
 RL.addCard = addCard;
-// RL.PICK(o): drei Karten aus o.pool (Standard RL.UP), ohne die, von denen schon o.max (2) Stück in der Rallye-Sammlung liegen; Spieler
+// RL.PICK(o): drei Karten aus o.pool (Standard RL.UP), ohne die, von denen schon o.max (2) GEWONNENE Stück (über RL.BASE hinaus) in der Rallye-Sammlung liegen; Abilities immer; Spieler
 // wählt eine. o.n: Anzahl Angebote (3). o.prompt: Text vor der Wahl.
 RL.PICK = (o) => { o = o || {}; const n = o.n || 3, max = o.max || 2;
   const opt = (i) => { const x = { when: (s) => !!(st(s).offer || [])[i], steps: [{ run: (s) => { const c = st(s).offer[i]; if (c) { addCard(s, c, 1); st(s).offer = []; st(s).log.push(["pick", c]); } } }] };
@@ -153,7 +167,8 @@ RL.PICK = (o) => { o = o || {}; const n = o.n || 3, max = o.max || 2;
     return x; };
   return [
     { run: (s) => { const pool = (typeof o.pool === "function" ? o.pool(s) : o.pool) || RL.UP, own = st(s).owned;
-      const free = pool.filter(c => ((own[c] || {}).common || 0) < max), out = [];
+      const won = (c) => ((own[c] || {}).common || 0) - (((RL.BASE.main || {})[c] || 0) + ((RL.BASE.potions || {})[c] || 0));   // nur gewonnene Kopien zählen
+      const free = pool.filter(c => RL.ABILITIES.indexOf(c) >= 0 || won(c) < max), out = [];
       while (out.length < n && free.length) out.push(free.splice(Math.floor(Math.random() * free.length), 1)[0]);
       st(s).offer = out; st(s).offerNone = out.length === 0; } },
     { when: (s) => (st(s).offer || []).length > 0, prompt: o.prompt || "Pick one for your rally deck. It goes into your rally box; you build it in yourself.", choice: [0, 1, 2, 3, 4].slice(0, n).map(opt) },

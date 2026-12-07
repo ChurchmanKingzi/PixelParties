@@ -1,48 +1,51 @@
 === PIXEL PARTIES DECK ===
 Name: Rally Deck: Oysters
-Cover: Kit, the Shark Researcher
+Cover: Wall Breaker General Ralzish
 
 == HEROES ==
-Kit, the Shark Researcher
-Maya, the Nature Fairy
-Barker, the Monster Tamer
+Wall Breaker General Ralzish
+Orthos, the Loyal Guard Dog
+Ingo, Investor of Evil
 
 == MAIN DECK ==
-1x 3-Headed Giant
 2x Aggressive Town Guard
 2x Alchemy
-3x Bird
+1x Assault Eagle
+2x Bird
+1x Bomb Mite
 2x Book of Doom
-3x Buttap
+2x Buttap
 1x Cannon Tower
-3x Cavalry
-2x Cloud Pillow
-2x Creativity
-1x Drill Sergeant
+2x Capture Net
+2x Cavalry
+2x Doomed Pirate
 2x Empty Armor
-2x Golden Ankh
+1x Field Cannon
+1x Golden Ankh
 1x Haressassin
 3x Horned Demon
-1x Juice
-2x Lamenting Knight
-3x Mimic
-1x Mr. Jiggles
-2x Pocket Catapult
-1x Snow Cannon
+1x Moonlight Butterfly
+1x Play Money
+3x Pocket Catapult
+1x Powder Keg
+1x Psychic Scout
+1x Realmniversal Emperor
+1x Smug Coin
+2x Snow Cannon
 2x Spearman
 7x Summoning Magic
 2x Suspicious Monster
-1x The Golden Abomination
-1x Thicket
 1x Toughness
-4x Treasure Chest
-1x Undurdle
+3x Treasure Chest
+3x Wealth
 1x Wheels
+2x Wire Hatchling
+1x Zira Racer
 
 == POTION DECK ==
-2x Healing Potion
-1x Life Serum
-1x Poison Vial
+1x Elixir of Quickness
+1x Healing Potion
 1x Resuscitation Potion
+2x Tears of Creation
 
 == SIDE DECK ==
