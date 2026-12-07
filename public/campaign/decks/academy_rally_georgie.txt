@@ -1,0 +1,48 @@
+=== PIXEL PARTIES DECK ===
+Name: Rally Deck: Crabs
+Cover: Saya, the Plant Princess
+
+== HEROES ==
+Saya, the Plant Princess
+Maya, the Nature Fairy
+Klaus, the Cult Leader
+
+== MAIN DECK ==
+2x Alchemy
+4x Bird
+2x Buttap
+1x Cannon Tower
+3x Cavalry
+2x Cloud Pillow
+2x Empty Armor
+1x Friendship
+1x Fruit Bat, Nosferapple
+1x Golden Ankh
+3x Heal
+1x Healing Melody
+3x Horned Demon
+2x Instant Cryo Stasis
+1x Juice
+2x Lamenting Knight
+3x Mimic
+1x Mr. Jiggles
+2x Pocket Catapult
+1x Snow Cannon
+2x Spearman
+7x Summoning Magic
+2x Support Magic
+2x Suspicious Monster
+1x The Golden Abomination
+1x Thicket
+1x Toughness
+3x Treasure Chest
+1x Undurdle
+2x White Sacrificial Bull
+
+== POTION DECK ==
+2x Healing Potion
+1x Life Serum
+1x Poison Vial
+1x Resuscitation Potion
+
+== SIDE DECK ==
