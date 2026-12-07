@@ -198,10 +198,12 @@ teddy = make_pack(['oo.....oo', 'oyooooooyo'[:9], 'ommmmmmmo', 'olxmmmxdo', 'olm
 # Drachenflügel: kleiner Lederranzen, zwei Fledermausflügel, die von vorn hinter den Schultern hervorschauen
 _WING = ['x.....', 'xx....', 'xwx...', 'xwwxx.', 'xvwwwx', '.xvvwx', '..x.vx', '.....x']
 _WINGS = [(0, 9, _WING, 'behind'), (12, 9, _mir(_WING), 'behind')]
+# von der Seite zeigt der nahe Flügel zur Kamera: schmal und aufrecht vor dem Rücken, der ferne ist verdeckt
+_WING_SIDE = ['.x..', 'xwx.', 'xwwx', 'xwwx', 'xvwx', 'xvwx', '.xvx', '..xx']
 dragon_wings = make_pack(['.........', '.........', '..ooooo..', '.olmmmdo.', '.olyyydo.', '.olmmmdo.', '.olmmmdo.', '..ooooo..', '.........'],
                          ['.......', '.......', '.ooooo.', 'olmmmdo', 'olyyydo', 'olmmmdo', '.ooooo.', '.......', '.......'],
                          ['.....', '.....', '.ooo.', 'olmdo', 'olmdo', 'olmdo', '.ooo.', '.....', '.....'],
-                         extra={0: _WINGS, 1: _WINGS, 7: _WINGS, 2: [(0, 9, _WING, 'behind')], 6: [(12, 9, _mir(_WING), 'behind')],
+                         extra={0: _WINGS, 1: _WINGS, 7: _WINGS, 2: [(3, 8, _WING_SIDE, 'over')], 6: [(11, 8, _mir(_WING_SIDE), 'over')],
                                 3: [(0, 9, _WING, 'over'), (12, 9, _mir(_WING), 'over')], 4: [(0, 9, _WING, 'over'), (12, 9, _mir(_WING), 'over')],
                                 5: [(0, 9, _WING, 'over'), (12, 9, _mir(_WING), 'over')]})
 # Schildkrötenpanzer: grün, mit hellen Nähten zwischen den Schilden

@@ -13,17 +13,25 @@ def sym(*halves):
     return [h + h[::-1] for h in halves]
 
 def define(ITEMS, hat, RAMP, P):
+    E = '.' * 18
     # ── Drachenmütze: grüne Strickmütze mit Stachelkamm und zwei kleinen Fledermausflügeln ──
     G = RAMP('#0c2a1c', '#164a2a', '#26703a', '#3c9a48', '#6cc45c')
-    ITEMS['dragon_beanie'] = hat(sym('YY.......',
-                                     'XXYY.....',
-                                     'XXXXY...S',
-                                     'X.XXXY.SS',
-                                     '...X.YCCC',
-                                     '...CCCCCC',
-                                     '...CCCCCC',
-                                     '...FFFFFF',
-                                     '...FFFFFF'),
+    ITEMS['dragon_beanie'] = hat({
+        # vorn/hinten: Flügel seitlich ausgebreitet; schräg: Spannweite verkürzt; von der Seite zeigt der nahe Flügel auf die
+        # Kamera (aufrecht vor der Mütze, der ferne verdeckt), der Stachelkamm läuft von vorn nach hinten über die Mütze
+        0: sym('YY.......', 'XXYY.....', 'XXXXY...S', 'X.XXXY.SS', '...X.YCCC', '...CCCCCC', '...CCCCCC', '...FFFFFF', '...FFFFFF'),
+        1: sym('.YY......', '.XXYY....', '.XXXXY..S', '.X.XXXYSS', '....X.YCC', '...CCCCCC', '...CCCCCC', '...FFFFFF', '...FFFFFF'),
+        2: ['........YY........',
+            '.......YXXY.......',
+            '.......YXXY.......',
+            '.....S.YXXY.S.....',
+            '.....CCYXXYCC.....',
+            '...CCCCCCCCCCCC...',
+            '...CCCCCCCCCCCC...',
+            '...FFFFFFFFFFFF...',
+            '...FFFFFFFFFFFF...'],
+        3: sym('.YY......', '.XXYY....', '.XXXXY..S', '.X.XXXYSS', '....X.YCC', '...CCCCCC', '...CCCCCC', '...FFFFFF', '...FFFFFF'),
+        4: sym('YY.......', 'XXYY.....', 'XXXXY...S', 'X.XXXY.SS', '...X.YCCC', '...CCCCCC', '...CCCCCC', '...FFFFFF', '...FFFFFF')},
         {'C': {'ramp': G, 'base': 2.4, 'amp': 1.3, 'kind': 'dome', 'tex': 'knit'},
          'F': {'ramp': G, 'base': 1.9, 'amp': 1.1, 'kind': 'band', 'tex': 'rib'},
          'S': {'ramp': RAMP('#8a3a10', '#d07020', '#f0a83c', '#f8dc78'), 'base': 2.2, 'amp': 1.2, 'kind': 'dome'},
@@ -32,14 +40,13 @@ def define(ITEMS, hat, RAMP, P):
         P('#0a1410'), -4, noclip='XY')
     # ── Katzenmütze: schwarze Strickmütze mit Ohren (innen rosa) ──
     K = RAMP('#0c0c16', '#1c1c2c', '#30304a', '#4a4a6a', '#6c6c8c')
-    ITEMS['cat_beanie'] = hat(sym('....K....',
-                                  '...KIK...',
-                                  '...KIKCCC',
-                                  '...CCCCCC',
-                                  '...CCCCCC',
-                                  '...CCCCCC',
-                                  '...FFFFFF',
-                                  '...FFFFFF'),
+    ITEMS['cat_beanie'] = hat({
+        # Ohren oben seitlich: vorn innen rosa, von hinten nur Fell; schräg rücken sie zusammen, von der Seite steht eins mittig
+        0: sym('....K....', '...KIK...', '...KIKCCC', '...CCCCCC', '...CCCCCC', '...CCCCCC', '...FFFFFF', '...FFFFFF'),
+        1: ['.....K......K.....', '....KIK....KIK....', '....KIKCCCCKIK....'] + sym('...CCCCCC', '...CCCCCC', '...CCCCCC', '...FFFFFF', '...FFFFFF'),
+        2: ['........K.........', '.......KKK........', '.....CCKKKCCC.....'] + sym('...CCCCCC', '...CCCCCC', '...CCCCCC', '...FFFFFF', '...FFFFFF'),
+        3: ['.....K......K.....', '....KKK....KKK....', '....KKKCCCCKKK....'] + sym('...CCCCCC', '...CCCCCC', '...CCCCCC', '...FFFFFF', '...FFFFFF'),
+        4: sym('....K....', '...KKK...', '...KKKCCC', '...CCCCCC', '...CCCCCC', '...CCCCCC', '...FFFFFF', '...FFFFFF')},
         {'C': {'ramp': K, 'base': 2.3, 'amp': 1.3, 'kind': 'dome', 'tex': 'knit'},
          'K': {'ramp': K, 'base': 2.0, 'amp': 1.0, 'kind': 'flat'},
          'I': {'fix': P('#e87a9a')},
@@ -58,41 +65,46 @@ def define(ITEMS, hat, RAMP, P):
          'B': {'ramp': RAMP('#4a0810', '#8a1420', '#c42a30', '#e85a4a'), 'base': 1.8, 'amp': 1.2, 'kind': 'band'},
          'W': {'ramp': RAMP('#08080e', '#14141e', '#24243a', '#3c3c5c'), 'base': 1.6, 'amp': 1.2, 'kind': 'brim'}},
         P('#030306'), -3)
-    # ── Zaubererhut: nachtblau mit goldenen Sternen, die Spitze knickt nach rechts ──
-    ITEMS['wizard_hat'] = hat(['............C.....',
-                               '...........CC.....',
-                               '.........CCCC.....',
-                               '........CCGCC.....',
-                               '.......CCCCCC.....',
-                               '......CCCCCCCC....',
-                               '.....CCGCCCCCC....',
-                               '....BBBBBBBBBB....',
-                               '..WWWWWWWWWWWWWW..',
-                               '...WWWWWWWWWWWW...'],
+    # ── Zaubererhut: nachtblau mit goldenen Sternen, die Spitze knickt ab ──
+    ITEMS['wizard_hat'] = hat({
+        # die Spitze knickt nach hinten: vorn und hinten steht sie gerade, von der Seite und schräg zeigt sie zum Hinterkopf
+        0: ['........CC........', '........CC........', '.......CCCC.......', '.......CGCC.......', '......CCCCCC......', '......CCCCCC......', '.....CCGCCCCC.....', '....BBBBBBBBBB....', '..WWWWWWWWWWWWWW..', '...WWWWWWWWWWWW...'],
+        1: ['.....C............', '.....CC...........', '.....CCCC.........', '.....CCGCC........', '.....CCCCCC.......', '....CCCCCCCC......', '....CCCCCCGCC.....', '....BBBBBBBBBB....', '..WWWWWWWWWWWWWW..', '...WWWWWWWWWWWW...'],
+        2: ['.....C............', '.....CC...........', '.....CCCC.........', '.....CCGCC........', '.....CCCCCC.......', '....CCCCCCCC......', '....CCCCCCGCC.....', '....BBBBBBBBBB....', '..WWWWWWWWWWWWWW..', '...WWWWWWWWWWWW...'],
+        3: ['.....C............', '.....CC...........', '.....CCCC.........', '.....CCGCC........', '.....CCCCCC.......', '....CCCCCCCC......', '....CCCCCCGCC.....', '....BBBBBBBBBB....', '..WWWWWWWWWWWWWW..', '...WWWWWWWWWWWW...'],
+        4: ['........CC........', '........CC........', '.......CCCC.......', '.......CGCC.......', '......CCCCCC......', '......CCCCCC......', '.....CCGCCCCC.....', '....BBBBBBBBBB....', '..WWWWWWWWWWWWWW..', '...WWWWWWWWWWWW...']},
         {'C': {'ramp': RAMP('#0c0a2a', '#1c1a5a', '#2e2c8a', '#4a4ab4', '#7a7ad8'), 'base': 2.0, 'amp': 1.4, 'kind': 'band'},
          'G': {'fix': P('#f6dc78')},
          'B': {'ramp': RAMP('#7a5a1c', '#b0842a', '#dcb040', '#f6dc78'), 'base': 2.0, 'amp': 1.3, 'kind': 'band'},
          'W': {'ramp': RAMP('#0c0a2a', '#1c1a5a', '#2e2c8a', '#4a4ab4'), 'base': 2.0, 'amp': 1.2, 'kind': 'brim'}},
         P('#06041a'), -4)
-    # ── Doktorhut der Academy: schwarzes Brett, goldene Quaste rechts ──
-    ITEMS['mortarboard'] = hat(['...DDDDDDDDDDDD...',
-                                '.DDDDDDDDQDDDDDD..',
-                                '.EEEEEEEEEEEEEEEQ.',
-                                '...CCCCCCCCCCCC.Q.',
-                                '...CCCCCCCCCCCC.Q.',
-                                '...CCCCCCCCCCCCQQ.'],
+    # ── Doktorhut der Academy: schwarzes Brett, goldene Quaste ──
+    ITEMS['mortarboard'] = hat({
+        # Quaste an Rowans linker Seite: vorn rechts im Bild, von hinten links, von Westen vor der Kappe, von Osten verdeckt
+        0: ['...DDDDDDDDDDDD...', '.DDDDDDDQQDDDDDD..', '.EEEEEEEEEEEEEEEQ.', '...CCCCCCCCCCCC.Q.', '...CCCCCCCCCCCC.Q.', '...CCCCCCCCCCCCQQ.'],
+        1: ['...DDDDDDDDDDDD...', '.DDDDDDDQQDDDDDD..', '.EEEEEEEEEEEEEEEQ.', '...CCCCCCCCCCCC.Q.', '...CCCCCCCCCCCC.Q.', '...CCCCCCCCCCCCQQ.'],
+        2: ['...DDDDDDDDDDDD...', '.DDDDDDDQDDDDDDD..', '.EEEEEEEEEEEEEEE..', '...CCCCCCCCCCCC...', '...CCCCCCCCCCCC...', '...CCCCCCCCCCCC...'],
+        3: ['...DDDDDDDDDDDD...', '.DDDDDDDQDDDDDDD..', '.QEEEEEEEEEEEEEE..', '.Q.CCCCCCCCCCCC...', '.Q.CCCCCCCCCCCC...', '.QQCCCCCCCCCCCC...'],
+        4: ['...DDDDDDDDDDDD...', '.DDDDDDDQDDDDDDD..', '.QEEEEEEEEEEEEEE..', '.Q.CCCCCCCCCCCC...', '.Q.CCCCCCCCCCCC...', '.QQCCCCCCCCCCCC...'],
+        5: ['...DDDDDDDDDDDD...', '.DDDDDDDQDDDDDDD..', '.QEEEEEEEEEEEEEE..', '.Q.CCCCCCCCCCCC...', '.Q.CCCCCCCCCCCC...', '.QQCCCCCCCCCCCC...'],
+        6: ['...DDDDDDDDDDDD...', '.DDDDDDDQDDDDDDD..', '.EEEEEEEQEEEEEEE..', '...CCCCCQCCCCCC...', '...CCCCCQCCCCCC...', '...CCCCCQQCCCCC...'],
+        7: ['...DDDDDDDDDDDD...', '.DDDDDDDQQDDDDDD..', '.EEEEEEEEEEEEEEEQ.', '...CCCCCCCCCCCC.Q.', '...CCCCCCCCCCCC.Q.', '...CCCCCCCCCCCCQQ.']},
         {'D': {'ramp': RAMP('#0a0a12', '#16161f', '#26263a', '#3a3a55'), 'base': 1.8, 'amp': 1.2, 'kind': 'flat'},
          'E': {'fix': P('#05050a')},
          'C': {'ramp': RAMP('#0a0a12', '#16161f', '#26263a', '#3a3a55'), 'base': 1.4, 'amp': 1.2, 'kind': 'band'},
          'Q': {'ramp': RAMP('#7a5a1c', '#b0842a', '#dcb040', '#f6dc78'), 'base': 2.2, 'amp': 1.0, 'kind': 'flat'}},
         P('#030306'), -2, noclip='Q')
-    # ── Baskenmütze: weinrot, schief nach rechts, mit Stielchen ──
-    ITEMS['beret'] = hat(['.........S........',
-                          '....CCCCCCCCC.....',
-                          '..CCCCCCCCCCCCC...',
-                          '..CCCCCCCCCCCCCC..',
-                          '...CCCCCCCCCCCCCC.',
-                          '...BBBBBBBBBBBB...'],
+    # ── Baskenmütze: weinrot, schief, mit Stielchen ──
+    ITEMS['beret'] = hat({
+        # hängt zu Rowans rechter Seite: vorn links im Bild, von hinten rechts, von Osten zur Kamera hin, von Westen abgewandt
+        0: ['........S.........', '.....CCCCCCCCC....', '...CCCCCCCCCCCCC..', '..CCCCCCCCCCCCCC..', '.CCCCCCCCCCCCCC...', '...BBBBBBBBBBBB...'],
+        1: ['........S.........', '.....CCCCCCCCC....', '...CCCCCCCCCCCCC..', '..CCCCCCCCCCCCCC..', '.CCCCCCCCCCCCCC...', '...BBBBBBBBBBBB...'],
+        2: ['........S.........', '....CCCCCCCCCC....', '..CCCCCCCCCCCCCC..', '..CCCCCCCCCCCCCC..', '..CCCCCCCCCCCCCC..', '...BBBCCCCCCBBB...'],
+        3: ['.........S........', '....CCCCCCCCC.....', '..CCCCCCCCCCCCC...', '..CCCCCCCCCCCCCC..', '...CCCCCCCCCCCCCC.', '...BBBBBBBBBBBB...'],
+        4: ['.........S........', '....CCCCCCCCC.....', '..CCCCCCCCCCCCC...', '..CCCCCCCCCCCCCC..', '...CCCCCCCCCCCCCC.', '...BBBBBBBBBBBB...'],
+        5: ['.........S........', '....CCCCCCCCC.....', '..CCCCCCCCCCCCC...', '..CCCCCCCCCCCCCC..', '...CCCCCCCCCCCCCC.', '...BBBBBBBBBBBB...'],
+        6: ['........S.........', '.....CCCCCCCC.....', '...CCCCCCCCCCCC...', '..CCCCCCCCCCCCCC..', '...CCCCCCCCCCCC...', '...BBBBBBBBBBBB...'],
+        7: ['........S.........', '.....CCCCCCCCC....', '...CCCCCCCCCCCCC..', '..CCCCCCCCCCCCCC..', '.CCCCCCCCCCCCCC...', '...BBBBBBBBBBBB...']},
         {'S': {'fix': P('#3a0a18')},
          'C': {'ramp': RAMP('#3a0a18', '#5a1228', '#82203a', '#a83a50', '#cc6a74'), 'base': 2.2, 'amp': 1.4, 'kind': 'dome'},
          'B': {'ramp': RAMP('#2a0610', '#3a0a18', '#5a1228'), 'base': 1.0, 'amp': 1.0, 'kind': 'band'}},
@@ -124,12 +136,13 @@ def define(ITEMS, hat, RAMP, P):
          'V': {'ramp': TW, 'base': 1.6, 'amp': 1.0, 'kind': 'brim'}},
         P('#141418'), 1)
     # ── Dreispitz: schwarz mit Goldkante ──
-    ITEMS['tricorne'] = hat(['.T..............T.',
-                             '.WT..CCCCCCCC..TW.',
-                             '.WWTCCCCCCCCCCTWW.',
-                             '..WWTTTTTTTTTTWW..',
-                             '....WWWWWWWWWW....',
-                             '......WWWWWW......'],
+    ITEMS['tricorne'] = hat({
+        # vorn die Spitze zur Kamera, hinten die hochgeklappte Krempe; von der Seite vorn die Spitze, hinten eine Ecke
+        0: ['.T..............T.', '.WT..CCCCCCCC..TW.', '.WWTCCCCCCCCCCTWW.', '..WWTTTTTTTTTTWW..', '....WWWWWWWWWW....', '......WWWWWW......'],
+        1: ['.T..............T.', '.WT..CCCCCCCC..TW.', '.WWTCCCCCCCCCCTWW.', '..WWTTTTTTTTTTWW..', '.....WWWWWWWWWWW..', '.........WWWWWW...'],
+        2: ['.T................', '.WT..CCCCCCCC.....', '.WWTCCCCCCCCCT....', '..WWTTTTTTTTTWWT..', '...WWWWWWWWWWWWWT.', '............WWW...'],
+        3: ['.T..............T.', '.WT..CCCCCCCC..TW.', '.WWTCCCCCCCCCCTWW.', '..WWTTTTTTTTTTWW..', '...WWWWWWWWWWWW...', E],
+        4: ['.T..............T.', '.WT..CCCCCCCC..TW.', '.WWTCCCCCCCCCCTWW.', '..WWTTTTTTTTTTWW..', '...WWWWWWWWWWWW...', E]},
         {'T': {'ramp': RAMP('#7a5a1c', '#b0842a', '#dcb040', '#f6dc78'), 'base': 2.0, 'amp': 1.3, 'kind': 'band'},
          'C': {'ramp': RAMP('#08080e', '#14141e', '#24243a', '#3c3c5c'), 'base': 1.8, 'amp': 1.3, 'kind': 'dome'},
          'W': {'ramp': RAMP('#08080e', '#14141e', '#24243a', '#3c3c5c'), 'base': 1.7, 'amp': 1.2, 'kind': 'brim'}},
@@ -155,10 +168,11 @@ def define(ITEMS, hat, RAMP, P):
                '..WWWWWWWWWWWWWW..',
                '...WWWWWWWWWWWW...']
     ITEMS['frog_hat'] = hat({
+        # die Augen sitzen vorn oben: schräg eins mittig und eins am Rand, von der Seite hintereinander vorn
         0: ['....KKK....KKK....', '....EPE....EPE....', '....EEE....EEE....'] + _BUCKET,
-        1: ['.....KKK....KKK...', '.....EEP....EEP...', '.....EEE....EEE...'] + _BUCKET,
-        2: ['......KKK..KKK....', '......EEP..EEP....', '......EEE..EEE....'] + _BUCKET,
-        3: ['.....KKK....KKK...', '.....KKK....KKK...', '.....KKK....KKK...'] + _BUCKET,
+        1: ['.......KKK..KKK...', '.......EPE..EEP...', '.......EEE..EEE...'] + _BUCKET,
+        2: ['.........KKKKK....', '.........EEPEP....', '.........EEEEE....'] + _BUCKET,
+        3: ['......KKK...KKK...', '......KKK...KKK...', '......KKK...KKK...'] + _BUCKET,
         4: ['....KKK....KKK....', '....KKK....KKK....', '....KKK....KKK....'] + _BUCKET},
         {'K': {'ramp': FG, 'base': 2.6, 'amp': 1.2, 'kind': 'dome'},
          'E': {'ramp': RAMP('#b9bfcc', '#dfe3ea', '#f8f8f4'), 'base': 1.6, 'amp': 1.0, 'kind': 'dome'},
@@ -187,18 +201,18 @@ def define(ITEMS, hat, RAMP, P):
         P('#0c0a14'), -4, noclip='RYHS')
     # ── Wikingerhelm: Stahl, Nietenband, zwei Hörner ──
     ST = RAMP('#2a2c3a', '#4a4e62', '#70768e', '#a0a8bc', '#d4dae6')
-    ITEMS['viking_helmet'] = hat(['H................H',
-                                  'H.....CCCCCC.....H',
-                                  'HH..CCCCCCCCCC..HH',
-                                  '.HHCCCCCCCCCCCCHH.',
-                                  '...CCCCCCCCCCCC...',
-                                  '...BRBBRBBRBBRB...',
-                                  '...BBBBBBBBBBBB...'],
+    ITEMS['viking_helmet'] = hat({
+        # Hörner seitlich: schräg näher am Helm, von der Seite zeigt das nahe Horn zur Kamera (aufrecht vor dem Helm)
+        0: [E, 'H................H', 'H.....CCCCCC.....H', 'HH..CCCCCCCCCC..HH', '.HHCCCCCCCCCCCCHH.', '...CCCCCCCCCCCC...', '...BRBBRBBRBBRB...', '...BBBBBBBBBBBB...'],
+        1: [E, '.H..............H.', '.H....CCCCCC....H.', '.HH.CCCCCCCCCC.HH.', '..HCCCCCCCCCCCCH..', '...CCCCCCCCCCCC...', '...BRBBRBBRBBRB...', '...BBBBBBBBBBBB...'],
+        2: ['..........H.......', '.........HH.......', '......CCHHCC......', '....CCCCHHCCCC....', '...CCCCCHHCCCCC...', '...CCCCCCCCCCCC...', '...BRBBRBBRBBRB...', '...BBBBBBBBBBBB...'],
+        3: [E, '.H..............H.', '.H....CCCCCC....H.', '.HH.CCCCCCCCCC.HH.', '..HCCCCCCCCCCCCH..', '...CCCCCCCCCCCC...', '...BRBBRBBRBBRB...', '...BBBBBBBBBBBB...'],
+        4: [E, 'H................H', 'H.....CCCCCC.....H', 'HH..CCCCCCCCCC..HH', '.HHCCCCCCCCCCCCHH.', '...CCCCCCCCCCCC...', '...BRBBRBBRBBRB...', '...BBBBBBBBBBBB...']},
         {'H': {'ramp': RAMP('#8a7454', '#c4ac84', '#e8d8b4', '#f8f0dc'), 'base': 2.0, 'amp': 1.2, 'kind': 'flat'},
          'C': {'ramp': ST, 'base': 2.4, 'amp': 1.5, 'kind': 'dome'},
          'B': {'ramp': RAMP('#5a3c14', '#8a6020', '#b88a34'), 'base': 1.4, 'amp': 1.0, 'kind': 'band'},
          'R': {'fix': P('#f0d890')}},
-        P('#10121c'), -2, noclip='H')
+        P('#10121c'), -3, noclip='H')
     # ── Krone: Gold mit Rubinen und Saphiren ──
     ITEMS['crown'] = hat(['...G....GG....G...',
                           '...GG..GGGG..GG...',
@@ -217,12 +231,15 @@ def define(ITEMS, hat, RAMP, P):
          'B': {'ramp': RAMP('#3a6ad0', '#7aa8f0', '#c4dcfc'), 'base': 1.2, 'amp': 1.0, 'kind': 'flat'}},
         P('#0e240e'), 1, onhair=True)
     # ── Hasenohren auf einem Haarreif ──
-    ITEMS['bunny_ears'] = hat(sym('....EE...',
-                                  '....EI...',
-                                  '....EI...',
-                                  '....EI...',
-                                  '....EE...',
-                                  '...BBBBBB'),
+    ITEMS['bunny_ears'] = hat({
+        # Ohren oben seitlich auf dem Reif: vorn innen rosa, von hinten weiß; von der Seite ein Ohr mittig, der Reif läuft
+        # über den Kopf hinunter
+        0: sym('....EE...', '....EI...', '....EI...', '....EI...', '....EE...', '...BBBBBB'),
+        1: ['.....EE..EE.......', '.....EI..IE.......', '.....EI..IE.......', '.....EI..IE.......', '.....EE..EE.......', '....BBBBBBBBBB....'],
+        2: ['........EE........', '........EE........', '........EE........', '........EE........', '........EE........', '........BB........',
+            '........B.........', '........B.........', '........B.........', '........B.........'],
+        3: ['.....EE....EE.....', '.....EE....EE.....', '.....EE....EE.....', '.....EE....EE.....', '.....EE....EE.....', '....BBBBBBBBBB....'],
+        4: sym('....EE...', '....EE...', '....EE...', '....EE...', '....EE...', '...BBBBBB')},
         {'E': {'ramp': RAMP('#b9bfcc', '#dfe3ea', '#f8f8f4'), 'base': 1.4, 'amp': 1.0, 'kind': 'band'},
          'I': {'fix': P('#f0a0b8')},
          'B': {'ramp': RAMP('#a83a6a', '#e05a8a', '#f890b0'), 'base': 1.2, 'amp': 1.0, 'kind': 'band'}},
@@ -240,19 +257,20 @@ def define(ITEMS, hat, RAMP, P):
         0: sym('.....BBBB', '....B....', '...B.....', '..B......', '..B......', '.KK......', 'KKK......', 'KKK......', '.KK......'),
         1: ['.....BBBBBBBB.....', '....B........B....', '...B..........B...', '..B............B..', '..B............B..',
             '.KK............KK.', 'KKK............KK.', 'KKK............KK.', '.KK...............'],
-        2: ['......BBBB........', '.....B....B.......', '.....B............', '.....B............', '.....B............',
-            '....KKK...........', '...KKKKK..........', '...KKKKK..........', '....KKK...........'],
+        2: ['........B.........', '........B.........', '........B.........', '........B.........', '........B.........',
+            '.......KKK........', '......KKKKK.......', '......KKKKK.......', '.......KKK........'],
         3: ['.....BBBBBBBB.....', '....B........B....', '...B..........B...', '..B............B..', '..B............B..',
             '.KK............KK.', '.KK............KKK', '.KK............KKK', '...............KK.'],
         4: sym('.....BBBB', '....B....', '...B.....', '..B......', '..B......', '.KK......', 'KKK......', 'KKK......', '.KK......')},
         HB, P('#0a0a12'), -1, onhair=True)
     # ── Fes: rot, mit schwarzer Quaste ──
-    ITEMS['fez'] = hat(['......TTTTTTQ.....',
-                        '.....CCCCCCCQ.....',
-                        '.....CCCCCCCCQ....',
-                        '....CCCCCCCCCQQ...',
-                        '....CCCCCCCCCQQ...',
-                        '....CCCCCCCCCC....'],
+    ITEMS['fez'] = hat({
+        # die Quaste hängt hinten: vorn verdeckt, von hinten mittig, von der Seite am Hinterkopf
+        0: ['......TTTTTT......', '......CCCCCC......', '.....CCCCCCCC.....', '.....CCCCCCCC.....', '....CCCCCCCCCC....', '....CCCCCCCCCC....'],
+        1: ['.....QTTTTTT......', '....QCCCCCCC......', '....QCCCCCCCC.....', '...QQCCCCCCCC.....', '...QQCCCCCCCCC....', '....CCCCCCCCCC....'],
+        2: ['....QQQTTTTT......', '...Q..CCCCCC......', '...Q.CCCCCCCC.....', '..QQ.CCCCCCCC.....', '..QQCCCCCCCCCC....', '....CCCCCCCCCC....'],
+        3: ['......QTTTTT......', '......QCCCCC......', '.....CQCCCCCC.....', '.....QQCCCCCC.....', '....CQQCCCCCCC....', '....CCCCCCCCCC....'],
+        4: ['......TTQTTT......', '......CCQCCC......', '.....CCCQCCCC.....', '.....CCQQQCCC.....', '....CCCQQQCCCC....', '....CCCCCCCCCC....']},
         {'T': {'ramp': RAMP('#8a1420', '#c42a30', '#e85a4a'), 'base': 1.6, 'amp': 1.0, 'kind': 'flat'},
          'C': {'ramp': RAMP('#4a0810', '#8a1420', '#c42a30', '#e85a4a'), 'base': 2.0, 'amp': 1.3, 'kind': 'band'},
          'Q': {'ramp': RAMP('#0a0a12', '#1c1c2c', '#30304a'), 'base': 1.0, 'amp': 1.0, 'kind': 'flat'}},
