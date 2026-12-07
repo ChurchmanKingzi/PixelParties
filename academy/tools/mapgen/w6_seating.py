@@ -679,7 +679,7 @@ def teacher_desk():
             return ('gold', 2.6)
         return ('wood', 2.5)
     for xx in (x0 + 1, x0 + w - 12):
-        M.box(xx, y0 + 1, 0, 11, d - 2, 13, tex=Cc('wood', 2.0), front=drawers)
+        M.box(xx, y0 + 1, 0, 11, d - 2, 13, tex=Cc('wood', 2.0), front=drawers, left=F.framed(d - 2, 13, 'wood', 2.5, 2), right=F.framed(d - 2, 13, 'wood', 2.5, 2))
     M.box(x0 + 12, y0 + 1, 0, w - 24, 1.5, 13, tex=Cc('wood', 1.7))
     M.box(x0 + 1, y0 + 0.4, 0, w - 2, 1.5, 13, tex=Cc('wood', 2.0), back=F.framed(w - 2, 13, 'wood', 2.6, 2, F.vl('wood', 2.5, 7)))
     M.box(x0, y0, 13, w, d, 2, tex=Cc('wood', 2.2), top=boards('wood', 2.2, 5, 0.4, 'v'), front=lambda u, v: ('wood', 2.9 if v < 1 else 2.2))
@@ -725,7 +725,7 @@ def sewing_table():
     F = _F()
     M = F.new(14, 12)
     x0, w = -2, 18
-    iron = lambda u, v: ('slate', 1.4) if (int(u) + int(v)) % 4 < 2 or v < 1 else None
+    iron = lambda u, v: ('slate', 1.8) if u < 1.5 or u >= 8.5 or v < 1.2 or v >= 9.8 or abs(u - v * 0.9) < 0.8 or abs((10 - u) - v * 0.9) < 0.8 else None     # a cast-iron side: a frame and a cross
     for xx in (x0 + 0.5, x0 + w - 2):
         M.box(xx, 1, 0, 1.5, 10, 11, tex=Cc('slate', 1.4), left=iron, right=iron)
     M.box(x0 + 2, 5, 1, w - 4, 6, 1, tex=Cc('slate', 1.6), top=lambda u, v: ('slate', 2.0 if (int(u) + int(v)) % 3 else 1.2))     # the treadle
