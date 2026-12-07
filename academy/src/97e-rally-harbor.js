@@ -138,6 +138,7 @@ const HOLD_LINES = {
   defeat: "Well, I'll be. You've sunk the sea.",
   heroKilled: "Taking water. Bail.",
 };
+const FIRST_DRINK = () => !!(typeof window !== "undefined" && window.PPDrinks && window.PPDrinks.is("first_round"));
 const holdDuel = () => RL.DUEL({ duel: "rl_hold", opponent: "dunstan", opponentName: "Dunstan Keel", lines: HOLD_LINES, goal: { survive: HOLD_N, foe: { extraAction: true, first: true } }, arena: "werkstatt", mustWin: false,
   onWin: [LAST("hold"),
     { when: (s) => last(s, "hold").won, text: "Dunstan stares at the board for a long moment. Then he knocks on the table, twice, and listens." },
@@ -189,7 +190,9 @@ scene("rl_hold", { steps: [
   { prompt: "The tin box sits open on the trestle.", choice: [
     { text: "\"Launch her.\"", steps: [
       { say: "dunstan", text: "\"Right.\" He knocks once on the hull as he passes, for luck or for listening. \"Bail.\"" },
-      { text: "He sets two brass washers beside his deck, one for each Action, and deals himself in first. The sea's turn." },
+      { when: (s) => !FIRST_DRINK(), text: "He sets two brass washers beside his deck, one for each Action, and deals himself in first. The sea's turn." },
+      // Getränk „First Round“ (drinks.js): Rowan beginnt trotzdem (server.js academyFirstPlayer); die zwei Actions der See bleiben
+      { when: () => FIRST_DRINK(), text: "He sets two brass washers beside his deck, reaches to deal himself in first, and stops. He sniffs. \"Sunrise soda. Hamish's flag drink.\" He pushes the deck across to you. \"Fair's fair. You go first. The washers stay.\"" },
       holdDuel()] },
     { text: "\"What do I have to do again?\"", goto: "rules" },
     { text: "\"Not yet.\"", steps: [

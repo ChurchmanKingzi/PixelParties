@@ -4415,11 +4415,12 @@ function academyGoalFromClient(raw) {
   }
   return g;
 }
-// Wer ein Academy-Duell beginnt (0 = Rowan, 1 = Gegner): ein Effekt, der Rowan anfangen lässt (Getränk/Buff: academyDrink.first),
-// geht vor; sonst beginnt der Gegner, wenn das Ziel es verlangt (goal.foe.first); sonst entscheidet der Zufall.
+// Wer ein Academy-Duell beginnt (0 = Rowan, 1 = Gegner): ein Effekt, der Rowan anfangen lässt (Getränk „First Round“: academyDrink.first),
+// geht vor, dann „Chaser“ (academyDrink.second: Rowan ist Zweiter); sonst beginnt der Gegner, wenn das Ziel es verlangt (goal.foe.first); sonst entscheidet der Zufall.
 function academyFirstPlayer(campaign) {
   if (campaign && campaign.academy) {
     if (campaign.academyDrink && campaign.academyDrink.first) return 0;
+    if (campaign.academyDrink && campaign.academyDrink.second) return 1;   // Getränk „Chaser“: Rowan ist Zweiter
     if (campaign.goal && campaign.goal.foe && campaign.goal.foe.first) return 1;
   }
   return Math.random() < 0.5 ? 0 : 1;
@@ -20712,7 +20713,7 @@ io.on('connection', (socket) => {
           academySleeve: (typeof sleeve === 'string' && /^[a-z0-9-]{1,60}$/.test(sleeve)) ? sleeve : null,
           // Getränk aus dem Café (academy/src/drinks.js): The Mulligan = bis zu zwei zusätzliche Mulligans, Top Deck = oberste Karte sehen;
           // first = Rowan beginnt die Partie (geht auch vor goal.foe.first, academyFirstPlayer)
-          academyDrink: (drinkFx && typeof drinkFx === 'object') ? { mulligans: Math.max(0, Math.min(2, Math.floor(Number(drinkFx.mulligans) || 0))), peek: drinkFx.peek === true, first: drinkFx.first === true } : null,
+          academyDrink: (drinkFx && typeof drinkFx === 'object') ? { mulligans: Math.max(0, Math.min(2, Math.floor(Number(drinkFx.mulligans) || 0))), peek: drinkFx.peek === true, first: drinkFx.first === true, second: drinkFx.second === true } : null,
           // Friday Night Draft (academy/src/fnd.js): die Figur spielt ein Deck aus dem Draft-Pool (academy_fnd_*) — ihre Sprüche zum eigenen
           // Deck passen dann nicht; die Academy schickt eigene ({ greeting, victory, defeat, heroKilled }, nur Text)
           academyLines: academyLinesFromClient(lines),
