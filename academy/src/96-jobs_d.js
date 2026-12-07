@@ -72,7 +72,7 @@ add({ id: "d_crate", title: "A CRATE IN THE NET", by: "hob", pay: 15, from: 8,
   place: "Penhallow's Tackle & Hardware, the Harbor", hours: "Mon–Sat, 8 AM–6 PM",
   slip: "A CRATE IN THE NET · CAME UP OFF THE BAR THIS MORNING · FULL OF CARDS, WET · WANTED: DRY HANDS AND AN HONEST EYE TO SORT AND VALUE · 15 SC · H. PENHALLOW, TACKLE. Underneath, smaller: TRUE STORY.",
   cards: ["Deepsea Treasure", "Shipwrecked", "Treasure Chest", "Capture Net", "Teal Fishing Rod", "Deepsea Encounter"],
-  give: [{ item: "Waterproof Card Sleeves" }],
+  give: [{ item: "Waterproof Card Sleeves" }, { clothes: "pants_oilskin", name: "Hob's spare oilskin trousers" }],
   site: [{ map: "harbour", tx: 11, ty: 14, lid: "harbor", label: "Sort the crate from Hob's net", when: AND(MOSA, IN("08:00", "18:00")) }],
   scene: "job_d_crate", status: () => "The crate outside Penhallow's Tackle, Monday to Saturday, 8 AM–6 PM." });
 scene("job_d_crate", { steps: [
@@ -310,7 +310,7 @@ add({ id: "d_senna", title: "STOPWATCH HOLDER · THREE MORNINGS RUNNING", pay: 2
   place: "The end of the breakwater, by the Commons", hours: "7–8 AM, three mornings in a row",
   slip: "STOPWATCH HOLDER WANTED · THE BREAKWATER, 7 A.M. SHARP · THREE MORNINGS RUNNING, NO GAPS · YOU HOLD THE WATCH, I SWIM TO THE RED BUOY AND BACK · NO EXCUSES ACCEPTED · 20 SC · S. MARCHETTI. A stopwatch is drawn in the corner, very accurately.",
   cards: ["Tempeste Moana, the Rain Singer", "Water Golem", "Deepsea Siren", "Greatmaw Siren", "Divine Gift of Rain"],
-  give: [{ item: "Stopwatch" }, { sleeve: "into-the-deep" }],
+  give: [{ item: "Stopwatch" }, { sleeve: "into-the-deep" }, { clothes: "pants_swim_club", name: "The breakwater swim club's warm-up trousers" }],
   site: [{ map: "breakwater", tx: 42, ty: 29, lid: "w_breakwater_end", label: "Hold the swimmer's stopwatch", when: AND((s) => V(s, "d_senna_last") !== s.day, IN("07:00", "08:00")) }],
   scene: "job_d_senna", status: (s) => "The end of the breakwater at 7 AM, three mornings in a row. Mornings so far: " + V(s, "d_senna_n") + " of 3." });
 scene("job_d_senna", { steps: [
@@ -372,7 +372,7 @@ add({ id: "d_cows", title: "COWS WON'T COME IN", by: "hattie", pay: 15, from: 36
   place: "The Tuttle farm, Mulligan Fields", hours: "Mon–Sat, 6–10 AM",
   slip: "COWS WON'T COME IN · THEY ONLY ANSWER TO THEIR FULL NAMES · THE FULL NAMES ARE ON THE CARDS · I'VE A COLD AND NO VOICE · 15 SC · TUTTLE. A crow has been drawn in the corner, laughing.",
   cards: ["Sacred Cattle", "Strong Ox Headbutt", "Cute Cheese", "Hammer Horse", "Güldefaber, the King of Dwarfs"],
-  give: [{ item: "Farm Cream" }, { recipe: "d_hattie_custard" }],
+  give: [{ item: "Farm Cream" }, { recipe: "d_hattie_custard" }, { clothes: "pants_farm", name: "Hattie's old work trousers, mud included" }],
   site: [{ map: "fields", tx: 24, ty: 21, lid: "w_windmill", label: "Bring Hattie's cows in", when: AND(MOSA, IN("06:00", "10:00")) }],
   scene: "job_d_cows", status: () => "The Tuttle farm in Mulligan Fields, Monday to Saturday, 6–10 AM." });
 scene("job_d_cows", { steps: [
@@ -425,7 +425,7 @@ add({ id: "d_shearing", title: "SHEARING DAY · HIGH MEADOW", by: "baylee", pay:
   place: "Shepherd's Shelter, the High Meadow", hours: "Mon–Sat, 8 AM–4 PM",
   slip: "SHEARING DAY · HIGH MEADOW · HELP WANTED TO CATCH, HOLD AND SORT · ALL THE SHEEP HAVE NAMES · 18 SC AND DINNER · FOR M. TEAGUE, SHEPHERD'S REST. Written in slow, careful capitals, and signed at the bottom with a big M in a different pencil.",
   cards: ["Guardian Beast Yang", "Loyal Shepherd", "Loyal Terrier", "Animal Training", "Guardian Beast Niu"],
-  give: [{ item: "Skein of Gray Wool" }, { recipe: "d_morwenna_hotpot" }],
+  give: [{ item: "Skein of Gray Wool" }, { recipe: "d_morwenna_hotpot" }, { clothes: "pants_fleece", name: "Sheepskin leggings from the high meadow" }],
   site: [{ map: "high_meadow", tx: 27, ty: 21, lid: "w_shepherd_shelter", label: "Help with the shearing at the shelter", when: AND(MOSA, IN("08:00", "16:00")) }],
   scene: "job_d_shearing", status: () => "Shepherd's Shelter on the High Meadow, Monday to Saturday, 8 AM–4 PM." });
 scene("job_d_shearing", { steps: [
@@ -704,7 +704,7 @@ add({ id: "d_cabinet", title: "CABINET NINE EATS CARDS", by: "gus", pay: 15, fro
   place: "Coin-Op Cove, the Harbor", hours: "noon–10 PM",
   slip: "SMALL PERSON WANTED · OR A FLEXIBLE ONE · TO CRAWL BEHIND CABINET NINE (THE PACK-O-MATIC) AND SEE WHAT SHE'S BEEN EATING · 15 SC AND TOKENS · G. PALLINO. With a diagram of the cabinet, every screw numbered.",
   cards: ["Future Tech Gear", "Dark Gear", "Debt-O-Tron Model Money Printer", "Mystery Box", "Mana Absorbing Crystal"],
-  give: [{ item: "Arcade Token Roll" }, { item: "Gacha Capsule" }],
+  give: [{ item: "Arcade Token Roll" }, { item: "Gacha Capsule" }, { clothes: "shoes_light_up", name: "Light-up sneakers from the arcade's lost property" }],
   site: [{ map: "harbour__2", tx: 14, ty: 6, lid: "arcade", label: "Crawl behind cabinet nine", when: IN("12:00", "22:00") }],
   scene: "job_d_cabinet", status: () => "Coin-Op Cove on the harbor, noon to 10 PM." });
 scene("job_d_cabinet", { steps: [
@@ -783,7 +783,7 @@ add({ id: "d_watch", title: "MIND MY LINES", by: "odhran", pay: 12, from: 78,
   place: "The end of the breakwater, by the Commons", hours: "mornings, 6–10 AM",
   slip: "WANTED · A PATIENT PERSON TO MIND MY LINES FOR ONE HOUR WHILE I SEE THE DOCTOR ABOUT MY KNEE · THE FISH WILL NOT BOTHER YOU · AFTER, A GAME, AND TEA · 12 SC · O. VAIL, THE BREAKWATER. A small, hopeful fish is drawn at the bottom.",
   cards: ["Teal Fishing Rod", "Angler Angel", "Deepsea Encounter", "Call of the Deepsea", "Deepsea Witch"],
-  give: [{ item: "Tin of Sardines" }, { pack: "signature" }],
+  give: [{ item: "Tin of Sardines" }, { pack: "signature" }, { clothes: "shoes_waders", name: "Odhran's old fishing waders" }],
   site: [{ map: "breakwater", tx: 43, ty: 29, lid: "w_breakwater_end", label: "Mind Odhran's lines", when: IN("06:00", "10:00") }],
   scene: "job_d_watch", status: () => "The end of the breakwater, any morning, 6–10 AM." });
 scene("job_d_watch", { steps: [
@@ -811,7 +811,7 @@ add({ id: "d_relay", title: "RELAY RUNNER · RESULTS TO THE RIDGE", pay: 18, fro
   place: "The Harbormaster's Office at the shipyard, then the Old Signal Tower on Signal Ridge", hours: "office 8 AM–noon & 2–5 PM; tower 8 AM–6 PM",
   slip: "RELAY RUNNER WANTED · COLLECT THE HARBOR CUP RESULTS AND FLAG SEQUENCE FROM THE HARBORMASTER · CARRY TO SIGNAL RIDGE · KNOCK THREE · 18 SC · G. HALLORAN, SIGNAL TOWER. OVER. Pencil in each corner, as if she ran out of room.",
   cards: ["Communication Device", "Future Tech Lamp", "Mana Beacon", "Sol Rym, the Thunder Djinn", "Bottled Lightning"],
-  give: [{ item: "Radio Batteries" }, { sleeve: "night-watch" }],
+  give: [{ item: "Radio Batteries" }, { sleeve: "night-watch" }, { clothes: "shoes_spikes", name: "A pair of running spikes from the Signal Tower" }],
   site: [
     { stage: 0, map: "shipyard__9", tx: 10, ty: 5, lid: "w_customs", label: "Collect the Harbor Cup results from the harbormaster", when: OR(IN("08:00", "12:00"), IN("14:00", "17:00")), scene: "job_d_relay_pick" },
     { stage: 1, map: "signal_ridge", tx: 25, ty: 32, lid: "w_signal_tower", label: "Knock three at the signal tower", when: IN("08:00", "18:00"), scene: "job_d_relay_done" }],
@@ -991,7 +991,7 @@ add({ id: "d_invitational", title: "THE NET GREEN INVITATIONAL", by: "constance"
   place: "The Net Green, Fishermen's Row", hours: "Saturday, 9 AM–4 PM",
   slip: "THE NET GREEN INVITATIONAL · BY INVITATION ONLY · THIS IS THE INVITATION · TWO GAMES, TWO SISTERS · NO MAYORS · NO MARQUEES · 20 SC AND SHORTBREAD · A., B. & C. KALLOWAY. Three different signatures, each crowding the others.",
   cards: ["Crimson Web", "Spider Hive", "Box Spider", "Brain Spider", "Cute Spider", "Spider Silk Bridge"],
-  give: [{ item: "Shortbread Tin" }, { sleeve: "spider-nest" }, { clothes: "kalloway_gansey", name: "A Kalloway gansey, knitted in the island pattern" }],
+  give: [{ item: "Shortbread Tin" }, { sleeve: "spider-nest" }, { clothes: "kalloway_gansey", name: "A Kalloway gansey, knitted in the island pattern" }, { clothes: "shoes_plimsolls", name: "Net Green Invitational plimsolls" }],
   site: [{ map: "fishers_row", tx: 30, ty: 34, lid: "w_net_green", label: "Play in the Net Green Invitational", when: AND(ON(5), IN("09:00", "16:00")) }],
   scene: "job_d_invitational", status: () => "The Net Green on Fishermen's Row, Saturday, 9 AM–4 PM." });
 scene("job_d_invitational", { steps: [

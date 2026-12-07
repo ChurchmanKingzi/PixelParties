@@ -68,8 +68,9 @@ const ODD_LINE = ["\"Odds and ends, my friend! A box of mysteries that isn't a b
 // Kiste mit Verkleidungen aus einer Theaterauflösung (Kleidung, clothes.js; Spielgestalter 7.12.2026): je Markttag fünf Stücke
 const DRESS_IDS = ["wizard_hat", "crown", "halo", "viking_helmet", "tricorne", "propeller_cap", "chef_hat", "fake_mustache", "eye_patch",
   "heart_shades", "flower_lei", "bag_jetpack", "bag_dragon_wings", "bag_angel_wings",
-  "jester_hat", "nightcap", "clown_nose", "bag_cape", "shoes_gold"];
-const DRS = ROTA(DRESS_IDS, 5, 4, (s) => WEEK(s) * 2 + (DOW(s) === SAT ? 1 : 0));
+  "jester_hat", "nightcap", "clown_nose", "bag_cape", "shoes_gold",
+  "pants_pajama", "pants_harlequin", "pants_galaxy", "shoes_clogs", "shoes_bunny"];
+const DRS = ROTA(DRESS_IDS, 6, 4, (s) => WEEK(s) * 2 + (DOW(s) === SAT ? 1 : 0));
 TALK("merrick", {
   meet: [
     N("Under a red awning on the Market Square, a barrel-chested man in a red waistcoat stands behind a stack of sealed cardboard boxes. He has a brass speaking trumpet on a cord round his neck, and he is not using it, and you can still hear him from the far side of the square."),
@@ -131,6 +132,11 @@ TALK("merrick", {
         WEAR("A red foam clown nose. (3 Smug Coins)", 3, "clown_nose", "Clown nose", [Mk("\"Squeeze it! Go on!\" It squeaks. He laughs so hard he has to hold the stall. \"Every time, my friend. Every single time.\"")], DRS("clown_nose")),
         WEAR("A purple velvet cape with gold clasps. (28 Smug Coins)", 28, "bag_cape", "Purple cape", [Mk("\"The king's cape! The crown's in here somewhere too. Wear them together and the whole market will bow. Or stare. Staring is a kind of bowing.\"")], DRS("bag_cape")),
         WEAR("Painted golden shoes. (15 Smug Coins)", 15, "shoes_gold", "Golden shoes", [Mk("\"The pantomime king's! They squeak, my friend! Royalty squeaks! It's how you know it's coming!\"")], DRS("shoes_gold")),
+        WEAR("Striped pajama bottoms. (8 Smug Coins)", 8, "pants_pajama", "Pajama bottoms", [Mk("\"From the sleepwalker's scene! Three hundred nights on stage and never once woke up!\"")], DRS("pants_pajama")),
+        WEAR("Red-and-black harlequin trousers. (14 Smug Coins)", 14, "pants_harlequin", "Harlequin trousers", [Mk("\"Diamonds! Every one a different direction! Nobody can tell which way you're going, my friend!\"")], DRS("pants_harlequin")),
+        WEAR("Starry galaxy trousers. (18 Smug Coins)", 18, "pants_galaxy", "Galaxy trousers", [Mk("\"The night sky! From the astronomer in the second act! He fell off the telescope every single show!\"")], DRS("pants_galaxy")),
+        WEAR("Painted wooden clogs. (11 Smug Coins)", 11, "shoes_clogs", "Wooden clogs", [Mk("\"Clack, clack! They tell everyone you've arrived! Very useful if nobody was looking!\"")], DRS("shoes_clogs")),
+        WEAR("Fluffy white bunny slippers. (9 Smug Coins)", 9, "shoes_bunny", "Bunny slippers", [Mk("\"From the pantomime rabbit! Both feet! The ears are a little tired, like the actor!\"")], DRS("shoes_bunny")),
         O("\"Nothing today.\"", [Mk("\"Nothing today! Next market day, more! The Players had a LOT of plays, my friend!\"")])] }],
       { repeat: true, noEcho: true, hint: "Shop", time: 2, when: (s) => SHOPS_OPEN(s) && AT_STALL(s) && DRESS_IDS.some(id => !WEAR_HAS(s, id)) }),
     SHUT("mk_shut", "Ask to buy a box.", [

@@ -124,7 +124,7 @@ J.add({ id: "c_hundred_loaves", color: "green", title: "CARD BREAD · THE HUNDRE
   place: "The bakery at Well Court, Old Lanes", hours: "any morning, 5–8 AM",
   slip: "HANDS WANTED · ONE MORNING · 100 LOAVES, 100 CARDS, 100 WAX PAPERS · 5 O'CLOCK · NO TALKING BEFORE SIX · 12 SC · B. DE WIT. There is a floury thumbprint where the signature should be.",
   cards: ["Grand Feast", "Golden Bananas", "Cute Cheese", "Festive Werz", "Golden Apple"],
-  give: [{ item: "Card Bread", n: 2 }, { item: "Ginger Biscuits" }],
+  give: [{ item: "Card Bread", n: 2 }, { item: "Ginger Biscuits" }, { clothes: "pants_baker", name: "Bram's spare baker's check trousers" }],
   site: [{ map: "old_lanes", tx: 24, ty: 29, lid: "w_well_court", label: "The bakery: wrap cards for the Card Bread", when: IN("05:00", "08:00") }],
   scene: "c_hundred_loaves", status: () => "The bakery at Well Court, any morning from five." });
 scene("c_hundred_loaves", { steps: [
@@ -365,7 +365,7 @@ J.add({ id: "c_brass_counters", color: "green", title: "BELLOWS AND A STEADY HAN
   slip: "BELLOWS AND A STEADY HAND WANTED · 200 BRASS DAMAGE COUNTERS FOR THE TOWN TOURNAMENT · ONE DAY · HOT · 20 SC · V. STAHL. Pressed so hard into the paper that it is almost engraved.",
   need: F("met_vigo"), needText: "V. STAHL, the smithy. I haven't met the smith yet.",
   cards: ["Magic Hammer", "Hammer Throw", "Sacred Hammer of the Volcano", "Smug Coin", "Earth-Shattering Hammer, Relic of Deri"],
-  give: [{ item: "Brass Scrap", n: 2 }, { item: "Bar Iron" }],
+  give: [{ item: "Brass Scrap", n: 2 }, { item: "Bar Iron" }, { clothes: "pants_smith", name: "Vigo's old smithy leathers" }],
   site: [{ map: "old_lanes", tx: 37, ty: 29, lid: "w_well_court", label: "The smithy: strike the brass counters", when: SMITHY }],
   scene: "c_brass_counters", status: () => "The smithy at Well Court, Monday to Saturday." });
 scene("c_brass_counters", { steps: [
@@ -632,7 +632,7 @@ J.add({ id: "c_dead_letters", color: "green", title: "DEAD LETTERS · FORTY YEAR
   slip: "DEAD LETTERS · FORTY YEARS OF UNDELIVERABLE POST · MANY CONTAIN CARDS · CAREFUL READERS OF ADDRESSES ONLY · 15 SC · C. ARBUCKLE. Every line ruled in pencil first, then erased.",
   need: F("met_clementine"), needText: "C. ARBUCKLE, the post office. I haven't met the postmistress yet.",
   cards: ["Homecoming", "Reunion", "Transmission", "Birthday Present", "Letter of Misinformations"],
-  give: [{ item: "Found Card with Note" }, { item: "Posted Postcard" }],
+  give: [{ item: "Found Card with Note" }, { item: "Posted Postcard" }, { clothes: "shoes_postal", name: "A pair of Post Office boots" }],
   site: [{ map: "old_lanes", tx: 54, ty: 30, lid: "w_well_court", label: "The post office: the dead letters", when: POST }],
   scene: "c_dead_letters", status: () => "The post office in the Old Lanes, weekdays or Saturday morning." });
 scene("c_dead_letters", { steps: [
@@ -658,7 +658,7 @@ J.add({ id: "c_photo_match", color: "green", title: "EXHIBITION GAME · THE MAYO
   slip: "EXHIBITION GAME · YOUR MAYOR VS. AN ACADEMY STUDENT · TOWN HALL STEPS · PHOTOGRAPHER PRESENT · SLOGAN PROVIDED · 20 SC · A. PELLETIER, MAYOR. \"Town and Gown, Hand in Hand!\" is printed across the top in a font that has clearly been chosen by committee.",
   need: F("met_augustin"), needText: "A. PELLETIER, MAYOR. I've never met the mayor.",
   cards: ["Local Idol", "Fans in High Positions", "Epic Entrance", "Live Show", "Declare the Winner"],
-  give: [{ item: "Printed Photograph" }, { pack: "random" }],
+  give: [{ item: "Printed Photograph" }, { pack: "random" }, { clothes: "pants_morning", name: "A pair of the mayor's striped trousers" }],
   site: [{ map: "market", tx: 26, ty: 22, lid: "w_townhall", label: "The Town Hall steps: the exhibition game", when: AND(MOFR, IN("09:00", "12:00")) }],
   scene: "c_photo_match", status: () => "The Town Hall steps, weekday mornings." });
 scene("c_photo_match", { steps: [
@@ -684,7 +684,7 @@ J.add({ id: "c_busking", color: "green", title: "BUSKING PARTNER · YOU DEAL, I 
   slip: "BUSKING PARTNER WANTED · YOU DEAL A CARD, I SING ITS SONG · WE SPLIT THE HAT · 10 SC GUARANTEED, THE HAT IS NOT · O.B. A tiny line of music notes runs along the bottom and off the edge of the paper.",
   need: F("met_ola"), needText: "O.B. I haven't met the girl with the guitar yet.",
   cards: ["Singing", "Ballad Harpyformer", "Tempeste Moana, the Rain Singer", "Shanty Harpyformer", "Performance"],
-  give: [{ coins: 4 }, { sleeve: "rain-singer" }, { item: "Honey Cough Drops" }],
+  give: [{ coins: 4 }, { sleeve: "rain-singer" }, { item: "Honey Cough Drops" }, { clothes: "shoes_tap", name: "Ola's second-best tap shoes" }],
   site: [{ map: "market", tx: 51, ty: 38, lid: "w_market", label: "The bandstand: deal for Ola's songs", when: MARKET_DAY }],
   scene: "c_busking", status: () => "The bandstand on the Market Square, Wednesday or Saturday morning." });
 scene("c_busking", { steps: [
@@ -930,7 +930,7 @@ J.add({ id: "c_street_cup", color: "green", title: "REFEREE WANTED!!! MAIN STREE
   place: "The pavement on Main Street, by the bench", hours: "Sat & Sun, 10 AM–5 PM",
   slip: "REFEREE WANTED!!! THE MAIN STREET CHAMPIONSHIP · PAVEMENT DIVISION · PAY: 5 SC AND SWEETS (REAL) · LEO + LUZ RUIZ. In two colors of crayon, two different handwritings, each correcting the other's spelling.",
   cards: ["Cute Familiar", "Cute Dog", "Cute Cat", "Cute Phoenix", "Bunny Bombs"],
-  give: [{ item: "Jar of Boiled Sweets" }, { item: "Glass Marble" }],
+  give: [{ item: "Jar of Boiled Sweets" }, { item: "Glass Marble" }, { clothes: "pants_referee", name: "The referee's striped trousers" }],
   site: [{ map: "town_north", tx: 39, ty: 34, lid: "main_street", label: "The pavement: referee the Main Street Championship", when: WEEKEND }],
   scene: "c_street_cup", status: () => "The pavement on Main Street, weekend daytime." });
 scene("c_street_cup", { steps: [

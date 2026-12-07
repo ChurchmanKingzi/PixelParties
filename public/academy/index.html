@@ -68414,7 +68414,8 @@ SMALL("ravi", { card: ["\"Psst. Spare card. You didn't get it from me.\""], coin
 { const A = say("aurele");
 // Aurèles Stange: dazu jeden Tag zwei der feinen Stücke (ROTA, 94-town-0.js)
 const AUR_IDS = ["velvet_stole", "ermine_stole", "feather_boa", "ruff_collar", "bow_tie", "top_hat", "round_glasses", "monocle",
-  "pants_chinos", "pants_tartan", "pants_sailor", "pants_leather", "shoes_dress", "shoes_sandals"], AUR = ROTA(AUR_IDS, 3, 1);
+  "pants_chinos", "pants_tartan", "pants_sailor", "pants_leather", "shoes_dress", "shoes_sandals",
+  "pants_corduroy", "pants_pinstripe", "shoes_loafers"], AUR = ROTA(AUR_IDS, 4, 1);
 TALK("aurele", {
   meet: [
     N("A very tall, very thin man with a silver braid and a tape measure around his neck looks at your shirt before he looks at your face. He keeps looking at the shirt."),
@@ -68459,6 +68460,9 @@ TALK("aurele", {
         WEAR("Black leather trousers. (34 Smug Coins)", 34, "pants_leather", "Leather trousers", [A("\"I did not make these.\" He hands them over without looking. \"A rock singer left them for alteration and never came back. I understand why.\"")], AUR("pants_leather")),
         WEAR("Polished black shoes. (26 Smug Coins)", 26, "shoes_dress", "Polished shoes", [A("\"Shoes first. People look at the shoes, then they decide about the rest of you.\"")], AUR("shoes_dress")),
         WEAR("Leather sandals on a cork sole. (14 Smug Coins)", 14, "shoes_sandals", "Sandals", [A("\"For summer. Not with socks. Never with socks. I will know.\"")], AUR("shoes_sandals")),
+        WEAR("Rust-brown corduroy trousers. (19 Smug Coins)", 19, "pants_corduroy", "Corduroy trousers", [A("\"Corduroy. It whispers when you walk. A professor's trousers, for a professor who has given up arguing.\"")], AUR("pants_corduroy")),
+        WEAR("Charcoal pinstripe trousers. (27 Smug Coins)", 27, "pants_pinstripe", "Pinstripe trousers", [A("\"The stripes make you taller. The price makes you humbler. Between the two, a gentleman.\"")], AUR("pants_pinstripe")),
+        WEAR("Burgundy loafers with a gold bar. (25 Smug Coins)", 25, "shoes_loafers", "Burgundy loafers", [A("\"No laces. A man with no laces has nowhere he must hurry to. Carry yourself like that.\"")], AUR("shoes_loafers")),
         O("\"Just looking.\"", [A("\"Look with your shoulders back. Then it counts.\"")])] }],
       { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["breton_shirt", "green_cardigan", "wool_scarf"].concat(AUR_IDS).some(id => !WEAR_HAS(s, id)) }),
     TOPIC("aurele_laurent", "\"Do you dress anyone from the Academy?\"", [
@@ -68496,8 +68500,9 @@ SMALL("aurele", { card: ["\"A customer left this in a pocket. It belongs to some
 // Tinkas Hutständer und Haken: dazu jeden Tag drei der verspielten Stücke (ROTA, 94-town-0.js)
 const TNK_IDS = ["dragon_beanie", "cat_beanie", "frog_hat", "toadstool_hat", "beret", "flat_cap", "bunny_ears", "flower_crown",
   "bag_ladybug_backpack", "bag_teddy_backpack", "bag_kitty_window", "bag_mushroom_satchel", "bag_turtle_shell",
-  "hair_bow", "antenna_boppers", "baseball_cap", "glasses_3d", "pants_ripped_jeans", "pants_rainbow", "shoes_high_tops", "shoes_slippers"],
-  TNK = ROTA(TNK_IDS, 5, 2);
+  "hair_bow", "antenna_boppers", "baseball_cap", "glasses_3d", "pants_ripped_jeans", "pants_rainbow", "shoes_high_tops", "shoes_slippers",
+  "pants_checker", "pants_polka", "pants_patchwork", "shoes_canvas", "shoes_combat", "shoes_glitter", "shoes_rainbow_sneakers"],
+  TNK = ROTA(TNK_IDS, 6, 2);
 // ═══════════ Tinka Horvath, Maison Topdeck (freitags in der Arcade) ═══════════
 { const K = say("tinka");
 TALK("tinka", {
@@ -68551,6 +68556,13 @@ TALK("tinka", {
         WEAR("Rainbow leggings. (12 Smug Coins)", 12, "pants_rainbow", "Rainbow leggings", [K("\"Six stripes. Red at the top so people look up. Then they look down. Then they look away. You win.\"")], TNK("pants_rainbow")),
         WEAR("Red canvas high-tops. (18 Smug Coins)", 18, "shoes_high_tops", "Red high-tops", [K("\"I drew a skull on the left one. He's smiling because you bought him.\"")], TNK("shoes_high_tops")),
         WEAR("Fluffy pink slippers. (9 Smug Coins)", 9, "shoes_slippers", "Fluffy slippers", [K("\"Outdoors? Obviously outdoors. The whole island is a big room with weather in it.\"")], TNK("shoes_slippers")),
+        WEAR("Black-and-white checkerboard trousers. (16 Smug Coins)", 16, "pants_checker", "Checkerboard trousers", [K("\"Black square, white square. If anyone asks, you're a chess problem. Nobody can solve you.\"")], TNK("pants_checker")),
+        WEAR("Pink trousers with white polka dots. (13 Smug Coins)", 13, "pants_polka", "Polka-dot trousers", [K("\"Every dot is hand-painted. By me. On a Tuesday. I'll never do it again, so look after them.\"")], TNK("pants_polka")),
+        WEAR("Patchwork trousers, a different color every square. (19 Smug Coins)", 19, "pants_patchwork", "Patchwork trousers", [K("\"Twenty-two offcuts. I sewed them in the order they fell off the table. That's called art.\"")], TNK("pants_patchwork")),
+        WEAR("Navy canvas shoes with white toes. (11 Smug Coins)", 11, "shoes_canvas", "Canvas shoes", [K("\"Plain. I know. I'm allowed one plain thing. Draw on them yourself, that's the deal.\"")], TNK("shoes_canvas")),
+        WEAR("Black lace-up combat boots. (22 Smug Coins)", 22, "shoes_combat", "Combat boots", [K("\"Fourteen eyelets each. Lacing them takes a whole song. Pick a short one if you're late.\"")], TNK("shoes_combat")),
+        WEAR("Red glitter shoes. (17 Smug Coins)", 17, "shoes_glitter", "Red glitter shoes", [K("\"Click the heels together three times. Nothing happens. But it feels like it might.\"")], TNK("shoes_glitter")),
+        WEAR("White sneakers with rainbow sides. (15 Smug Coins)", 15, "shoes_rainbow_sneakers", "Rainbow sneakers", [K("\"They go with the leggings. They go with everything. They go, mostly, very fast.\"")], TNK("shoes_rainbow_sneakers")),
         O("\"Nothing today.\"", [K("\"Your head's going to get cold out of spite.\"")])] }],
       { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && s.location !== "arcade" && ["beanie", "bucket_hat", "bag_tote_bag", "bag_fanny_pack"].concat(TNK_IDS).some(id => !WEAR_HAS(s, id)) }),
     TOPIC("tinka_deck", "\"Do you play?\"", [
@@ -68615,7 +68627,8 @@ const TRAYBUY = TRAY.map(c => ({ text: c + ". (25 Smug Coins)", when: (s) => PIC
 // Kleiderständer und Schale an der Kasse: dazu jeden Tag drei weitere Fundstücke (ROTA, 94-town-0.js)
 const PRP_IDS = ["mortarboard", "fez", "headphones", "aviators", "house_scarf", "blue_bandana", "lucky_card_pendant", "bag_guitar_case",
   "bag_deck_box", "bag_potion_bandolier", "cowboy_hat", "trapper_hat", "hard_hat", "head_bandana", "ski_goggles", "bag_quiver",
-  "pants_jeans", "pants_cargo", "pants_shorts", "pants_track", "shoes_sneakers", "shoes_rain_boots", "shoes_boots"], PRP = ROTA(PRP_IDS, 5, 3);
+  "pants_jeans", "pants_cargo", "pants_shorts", "pants_track", "shoes_sneakers", "shoes_rain_boots", "shoes_boots",
+  "pants_urban_camo", "pants_bermuda", "pants_cutoffs", "shoes_hiking", "shoes_cowboy"], PRP = ROTA(PRP_IDS, 6, 3);
 TALK("proprietor", {
   meet: [
     N("Behind the grille sits a stooped, bald old man with a white mustache and a jeweler's loupe screwed into one eye. Cloth sleeve protectors, a cardigan with elbow patches, and all the time in the world."),
@@ -68671,6 +68684,11 @@ TALK("proprietor", {
         WEAR("White sneakers with a red stripe. (16 Smug Coins)", 16, "shoes_sneakers", "White sneakers", [P("\"White. For now. Walk on the paving, not the grass, and they may last until Thursday.\"")], PRP("shoes_sneakers")),
         WEAR("Yellow rubber rain boots. (13 Smug Coins)", 13, "shoes_rain_boots", "Yellow rain boots", [P("\"The trawlerman's again. He left the whole outfit. He wanted to be dry, he said, in every sense.\"")], PRP("shoes_rain_boots")),
         WEAR("Brown lace-up leather boots. (24 Smug Coins)", 24, "shoes_boots", "Leather boots", [P("\"Resoled twice. By me. They will outlive both of us, which, in my case, is a lower bar.\"")], PRP("shoes_boots")),
+        WEAR("Gray urban camouflage trousers. (16 Smug Coins)", 16, "pants_urban_camo", "Urban camo trousers", [P("\"Camouflage for a city. We have no city. You will be very visible. Enjoy it.\"")], PRP("pants_urban_camo")),
+        WEAR("Teal Bermuda shorts with hibiscus flowers. (12 Smug Coins)", 12, "pants_bermuda", "Bermuda shorts", [P("\"From a holidaymaker who stayed three weeks too long and left in a borrowed coat.\"")], PRP("pants_bermuda")),
+        WEAR("Cut-off denim shorts. (9 Smug Coins)", 9, "pants_cutoffs", "Denim cut-offs", [P("\"Formerly jeans. Formerly longer. Formerly, in short, a different garment altogether.\"")], PRP("pants_cutoffs")),
+        WEAR("Gray hiking boots with red laces. (21 Smug Coins)", 21, "shoes_hiking", "Hiking boots", [P("\"Signal Ridge in those, and back for tea. The laces are new. Everything else has been up a hill.\"")], PRP("shoes_hiking")),
+        WEAR("Tan cowboy boots with gold stitching. (26 Smug Coins)", 26, "shoes_cowboy", "Cowboy boots", [P("\"There are no cattle on this island. There are some very surprised sheep. Go easy on them.\"")], PRP("shoes_cowboy")),
         O("\"Just browsing.\"", [P("\"Browse with your eyes. The rack is older than you.\"")])] }],
       { repeat: true, hint: "Shop", noEcho: true, time: 3, when: (s) => SHOPS_OPEN(s) && ["denim_shirt", "rollneck", "souwester", "sunglasses", "party_shades", "bag_canvas_messenger", "bag_courier_bag", "bag_backpack"].concat(PRP_IDS).some(id => !WEAR_HAS(s, id)) }),
     TOPIC("prop_name", "\"Go on. What's your real name?\"", [
@@ -74356,7 +74374,7 @@ J.add({ id: "c_hundred_loaves", color: "green", title: "CARD BREAD · THE HUNDRE
   place: "The bakery at Well Court, Old Lanes", hours: "any morning, 5–8 AM",
   slip: "HANDS WANTED · ONE MORNING · 100 LOAVES, 100 CARDS, 100 WAX PAPERS · 5 O'CLOCK · NO TALKING BEFORE SIX · 12 SC · B. DE WIT. There is a floury thumbprint where the signature should be.",
   cards: ["Grand Feast", "Golden Bananas", "Cute Cheese", "Festive Werz", "Golden Apple"],
-  give: [{ item: "Card Bread", n: 2 }, { item: "Ginger Biscuits" }],
+  give: [{ item: "Card Bread", n: 2 }, { item: "Ginger Biscuits" }, { clothes: "pants_baker", name: "Bram's spare baker's check trousers" }],
   site: [{ map: "old_lanes", tx: 24, ty: 29, lid: "w_well_court", label: "The bakery: wrap cards for the Card Bread", when: IN("05:00", "08:00") }],
   scene: "c_hundred_loaves", status: () => "The bakery at Well Court, any morning from five." });
 scene("c_hundred_loaves", { steps: [
@@ -74597,7 +74615,7 @@ J.add({ id: "c_brass_counters", color: "green", title: "BELLOWS AND A STEADY HAN
   slip: "BELLOWS AND A STEADY HAND WANTED · 200 BRASS DAMAGE COUNTERS FOR THE TOWN TOURNAMENT · ONE DAY · HOT · 20 SC · V. STAHL. Pressed so hard into the paper that it is almost engraved.",
   need: F("met_vigo"), needText: "V. STAHL, the smithy. I haven't met the smith yet.",
   cards: ["Magic Hammer", "Hammer Throw", "Sacred Hammer of the Volcano", "Smug Coin", "Earth-Shattering Hammer, Relic of Deri"],
-  give: [{ item: "Brass Scrap", n: 2 }, { item: "Bar Iron" }],
+  give: [{ item: "Brass Scrap", n: 2 }, { item: "Bar Iron" }, { clothes: "pants_smith", name: "Vigo's old smithy leathers" }],
   site: [{ map: "old_lanes", tx: 37, ty: 29, lid: "w_well_court", label: "The smithy: strike the brass counters", when: SMITHY }],
   scene: "c_brass_counters", status: () => "The smithy at Well Court, Monday to Saturday." });
 scene("c_brass_counters", { steps: [
@@ -74864,7 +74882,7 @@ J.add({ id: "c_dead_letters", color: "green", title: "DEAD LETTERS · FORTY YEAR
   slip: "DEAD LETTERS · FORTY YEARS OF UNDELIVERABLE POST · MANY CONTAIN CARDS · CAREFUL READERS OF ADDRESSES ONLY · 15 SC · C. ARBUCKLE. Every line ruled in pencil first, then erased.",
   need: F("met_clementine"), needText: "C. ARBUCKLE, the post office. I haven't met the postmistress yet.",
   cards: ["Homecoming", "Reunion", "Transmission", "Birthday Present", "Letter of Misinformations"],
-  give: [{ item: "Found Card with Note" }, { item: "Posted Postcard" }],
+  give: [{ item: "Found Card with Note" }, { item: "Posted Postcard" }, { clothes: "shoes_postal", name: "A pair of Post Office boots" }],
   site: [{ map: "old_lanes", tx: 54, ty: 30, lid: "w_well_court", label: "The post office: the dead letters", when: POST }],
   scene: "c_dead_letters", status: () => "The post office in the Old Lanes, weekdays or Saturday morning." });
 scene("c_dead_letters", { steps: [
@@ -74890,7 +74908,7 @@ J.add({ id: "c_photo_match", color: "green", title: "EXHIBITION GAME · THE MAYO
   slip: "EXHIBITION GAME · YOUR MAYOR VS. AN ACADEMY STUDENT · TOWN HALL STEPS · PHOTOGRAPHER PRESENT · SLOGAN PROVIDED · 20 SC · A. PELLETIER, MAYOR. \"Town and Gown, Hand in Hand!\" is printed across the top in a font that has clearly been chosen by committee.",
   need: F("met_augustin"), needText: "A. PELLETIER, MAYOR. I've never met the mayor.",
   cards: ["Local Idol", "Fans in High Positions", "Epic Entrance", "Live Show", "Declare the Winner"],
-  give: [{ item: "Printed Photograph" }, { pack: "random" }],
+  give: [{ item: "Printed Photograph" }, { pack: "random" }, { clothes: "pants_morning", name: "A pair of the mayor's striped trousers" }],
   site: [{ map: "market", tx: 26, ty: 22, lid: "w_townhall", label: "The Town Hall steps: the exhibition game", when: AND(MOFR, IN("09:00", "12:00")) }],
   scene: "c_photo_match", status: () => "The Town Hall steps, weekday mornings." });
 scene("c_photo_match", { steps: [
@@ -74916,7 +74934,7 @@ J.add({ id: "c_busking", color: "green", title: "BUSKING PARTNER · YOU DEAL, I 
   slip: "BUSKING PARTNER WANTED · YOU DEAL A CARD, I SING ITS SONG · WE SPLIT THE HAT · 10 SC GUARANTEED, THE HAT IS NOT · O.B. A tiny line of music notes runs along the bottom and off the edge of the paper.",
   need: F("met_ola"), needText: "O.B. I haven't met the girl with the guitar yet.",
   cards: ["Singing", "Ballad Harpyformer", "Tempeste Moana, the Rain Singer", "Shanty Harpyformer", "Performance"],
-  give: [{ coins: 4 }, { sleeve: "rain-singer" }, { item: "Honey Cough Drops" }],
+  give: [{ coins: 4 }, { sleeve: "rain-singer" }, { item: "Honey Cough Drops" }, { clothes: "shoes_tap", name: "Ola's second-best tap shoes" }],
   site: [{ map: "market", tx: 51, ty: 38, lid: "w_market", label: "The bandstand: deal for Ola's songs", when: MARKET_DAY }],
   scene: "c_busking", status: () => "The bandstand on the Market Square, Wednesday or Saturday morning." });
 scene("c_busking", { steps: [
@@ -75162,7 +75180,7 @@ J.add({ id: "c_street_cup", color: "green", title: "REFEREE WANTED!!! MAIN STREE
   place: "The pavement on Main Street, by the bench", hours: "Sat & Sun, 10 AM–5 PM",
   slip: "REFEREE WANTED!!! THE MAIN STREET CHAMPIONSHIP · PAVEMENT DIVISION · PAY: 5 SC AND SWEETS (REAL) · LEO + LUZ RUIZ. In two colors of crayon, two different handwritings, each correcting the other's spelling.",
   cards: ["Cute Familiar", "Cute Dog", "Cute Cat", "Cute Phoenix", "Bunny Bombs"],
-  give: [{ item: "Jar of Boiled Sweets" }, { item: "Glass Marble" }],
+  give: [{ item: "Jar of Boiled Sweets" }, { item: "Glass Marble" }, { clothes: "pants_referee", name: "The referee's striped trousers" }],
   site: [{ map: "town_north", tx: 39, ty: 34, lid: "main_street", label: "The pavement: referee the Main Street Championship", when: WEEKEND }],
   scene: "c_street_cup", status: () => "The pavement on Main Street, weekend daytime." });
 scene("c_street_cup", { steps: [
@@ -75366,7 +75384,7 @@ add({ id: "d_crate", title: "A CRATE IN THE NET", by: "hob", pay: 15, from: 8,
   place: "Penhallow's Tackle & Hardware, the Harbor", hours: "Mon–Sat, 8 AM–6 PM",
   slip: "A CRATE IN THE NET · CAME UP OFF THE BAR THIS MORNING · FULL OF CARDS, WET · WANTED: DRY HANDS AND AN HONEST EYE TO SORT AND VALUE · 15 SC · H. PENHALLOW, TACKLE. Underneath, smaller: TRUE STORY.",
   cards: ["Deepsea Treasure", "Shipwrecked", "Treasure Chest", "Capture Net", "Teal Fishing Rod", "Deepsea Encounter"],
-  give: [{ item: "Waterproof Card Sleeves" }],
+  give: [{ item: "Waterproof Card Sleeves" }, { clothes: "pants_oilskin", name: "Hob's spare oilskin trousers" }],
   site: [{ map: "harbour", tx: 11, ty: 14, lid: "harbor", label: "Sort the crate from Hob's net", when: AND(MOSA, IN("08:00", "18:00")) }],
   scene: "job_d_crate", status: () => "The crate outside Penhallow's Tackle, Monday to Saturday, 8 AM–6 PM." });
 scene("job_d_crate", { steps: [
@@ -75604,7 +75622,7 @@ add({ id: "d_senna", title: "STOPWATCH HOLDER · THREE MORNINGS RUNNING", pay: 2
   place: "The end of the breakwater, by the Commons", hours: "7–8 AM, three mornings in a row",
   slip: "STOPWATCH HOLDER WANTED · THE BREAKWATER, 7 A.M. SHARP · THREE MORNINGS RUNNING, NO GAPS · YOU HOLD THE WATCH, I SWIM TO THE RED BUOY AND BACK · NO EXCUSES ACCEPTED · 20 SC · S. MARCHETTI. A stopwatch is drawn in the corner, very accurately.",
   cards: ["Tempeste Moana, the Rain Singer", "Water Golem", "Deepsea Siren", "Greatmaw Siren", "Divine Gift of Rain"],
-  give: [{ item: "Stopwatch" }, { sleeve: "into-the-deep" }],
+  give: [{ item: "Stopwatch" }, { sleeve: "into-the-deep" }, { clothes: "pants_swim_club", name: "The breakwater swim club's warm-up trousers" }],
   site: [{ map: "breakwater", tx: 42, ty: 29, lid: "w_breakwater_end", label: "Hold the swimmer's stopwatch", when: AND((s) => V(s, "d_senna_last") !== s.day, IN("07:00", "08:00")) }],
   scene: "job_d_senna", status: (s) => "The end of the breakwater at 7 AM, three mornings in a row. Mornings so far: " + V(s, "d_senna_n") + " of 3." });
 scene("job_d_senna", { steps: [
@@ -75666,7 +75684,7 @@ add({ id: "d_cows", title: "COWS WON'T COME IN", by: "hattie", pay: 15, from: 36
   place: "The Tuttle farm, Mulligan Fields", hours: "Mon–Sat, 6–10 AM",
   slip: "COWS WON'T COME IN · THEY ONLY ANSWER TO THEIR FULL NAMES · THE FULL NAMES ARE ON THE CARDS · I'VE A COLD AND NO VOICE · 15 SC · TUTTLE. A crow has been drawn in the corner, laughing.",
   cards: ["Sacred Cattle", "Strong Ox Headbutt", "Cute Cheese", "Hammer Horse", "Güldefaber, the King of Dwarfs"],
-  give: [{ item: "Farm Cream" }, { recipe: "d_hattie_custard" }],
+  give: [{ item: "Farm Cream" }, { recipe: "d_hattie_custard" }, { clothes: "pants_farm", name: "Hattie's old work trousers, mud included" }],
   site: [{ map: "fields", tx: 24, ty: 21, lid: "w_windmill", label: "Bring Hattie's cows in", when: AND(MOSA, IN("06:00", "10:00")) }],
   scene: "job_d_cows", status: () => "The Tuttle farm in Mulligan Fields, Monday to Saturday, 6–10 AM." });
 scene("job_d_cows", { steps: [
@@ -75719,7 +75737,7 @@ add({ id: "d_shearing", title: "SHEARING DAY · HIGH MEADOW", by: "baylee", pay:
   place: "Shepherd's Shelter, the High Meadow", hours: "Mon–Sat, 8 AM–4 PM",
   slip: "SHEARING DAY · HIGH MEADOW · HELP WANTED TO CATCH, HOLD AND SORT · ALL THE SHEEP HAVE NAMES · 18 SC AND DINNER · FOR M. TEAGUE, SHEPHERD'S REST. Written in slow, careful capitals, and signed at the bottom with a big M in a different pencil.",
   cards: ["Guardian Beast Yang", "Loyal Shepherd", "Loyal Terrier", "Animal Training", "Guardian Beast Niu"],
-  give: [{ item: "Skein of Gray Wool" }, { recipe: "d_morwenna_hotpot" }],
+  give: [{ item: "Skein of Gray Wool" }, { recipe: "d_morwenna_hotpot" }, { clothes: "pants_fleece", name: "Sheepskin leggings from the high meadow" }],
   site: [{ map: "high_meadow", tx: 27, ty: 21, lid: "w_shepherd_shelter", label: "Help with the shearing at the shelter", when: AND(MOSA, IN("08:00", "16:00")) }],
   scene: "job_d_shearing", status: () => "Shepherd's Shelter on the High Meadow, Monday to Saturday, 8 AM–4 PM." });
 scene("job_d_shearing", { steps: [
@@ -75998,7 +76016,7 @@ add({ id: "d_cabinet", title: "CABINET NINE EATS CARDS", by: "gus", pay: 15, fro
   place: "Coin-Op Cove, the Harbor", hours: "noon–10 PM",
   slip: "SMALL PERSON WANTED · OR A FLEXIBLE ONE · TO CRAWL BEHIND CABINET NINE (THE PACK-O-MATIC) AND SEE WHAT SHE'S BEEN EATING · 15 SC AND TOKENS · G. PALLINO. With a diagram of the cabinet, every screw numbered.",
   cards: ["Future Tech Gear", "Dark Gear", "Debt-O-Tron Model Money Printer", "Mystery Box", "Mana Absorbing Crystal"],
-  give: [{ item: "Arcade Token Roll" }, { item: "Gacha Capsule" }],
+  give: [{ item: "Arcade Token Roll" }, { item: "Gacha Capsule" }, { clothes: "shoes_light_up", name: "Light-up sneakers from the arcade's lost property" }],
   site: [{ map: "harbour__2", tx: 14, ty: 6, lid: "arcade", label: "Crawl behind cabinet nine", when: IN("12:00", "22:00") }],
   scene: "job_d_cabinet", status: () => "Coin-Op Cove on the harbor, noon to 10 PM." });
 scene("job_d_cabinet", { steps: [
@@ -76077,7 +76095,7 @@ add({ id: "d_watch", title: "MIND MY LINES", by: "odhran", pay: 12, from: 78,
   place: "The end of the breakwater, by the Commons", hours: "mornings, 6–10 AM",
   slip: "WANTED · A PATIENT PERSON TO MIND MY LINES FOR ONE HOUR WHILE I SEE THE DOCTOR ABOUT MY KNEE · THE FISH WILL NOT BOTHER YOU · AFTER, A GAME, AND TEA · 12 SC · O. VAIL, THE BREAKWATER. A small, hopeful fish is drawn at the bottom.",
   cards: ["Teal Fishing Rod", "Angler Angel", "Deepsea Encounter", "Call of the Deepsea", "Deepsea Witch"],
-  give: [{ item: "Tin of Sardines" }, { pack: "signature" }],
+  give: [{ item: "Tin of Sardines" }, { pack: "signature" }, { clothes: "shoes_waders", name: "Odhran's old fishing waders" }],
   site: [{ map: "breakwater", tx: 43, ty: 29, lid: "w_breakwater_end", label: "Mind Odhran's lines", when: IN("06:00", "10:00") }],
   scene: "job_d_watch", status: () => "The end of the breakwater, any morning, 6–10 AM." });
 scene("job_d_watch", { steps: [
@@ -76105,7 +76123,7 @@ add({ id: "d_relay", title: "RELAY RUNNER · RESULTS TO THE RIDGE", pay: 18, fro
   place: "The Harbormaster's Office at the shipyard, then the Old Signal Tower on Signal Ridge", hours: "office 8 AM–noon & 2–5 PM; tower 8 AM–6 PM",
   slip: "RELAY RUNNER WANTED · COLLECT THE HARBOR CUP RESULTS AND FLAG SEQUENCE FROM THE HARBORMASTER · CARRY TO SIGNAL RIDGE · KNOCK THREE · 18 SC · G. HALLORAN, SIGNAL TOWER. OVER. Pencil in each corner, as if she ran out of room.",
   cards: ["Communication Device", "Future Tech Lamp", "Mana Beacon", "Sol Rym, the Thunder Djinn", "Bottled Lightning"],
-  give: [{ item: "Radio Batteries" }, { sleeve: "night-watch" }],
+  give: [{ item: "Radio Batteries" }, { sleeve: "night-watch" }, { clothes: "shoes_spikes", name: "A pair of running spikes from the Signal Tower" }],
   site: [
     { stage: 0, map: "shipyard__9", tx: 10, ty: 5, lid: "w_customs", label: "Collect the Harbor Cup results from the harbormaster", when: OR(IN("08:00", "12:00"), IN("14:00", "17:00")), scene: "job_d_relay_pick" },
     { stage: 1, map: "signal_ridge", tx: 25, ty: 32, lid: "w_signal_tower", label: "Knock three at the signal tower", when: IN("08:00", "18:00"), scene: "job_d_relay_done" }],
@@ -76285,7 +76303,7 @@ add({ id: "d_invitational", title: "THE NET GREEN INVITATIONAL", by: "constance"
   place: "The Net Green, Fishermen's Row", hours: "Saturday, 9 AM–4 PM",
   slip: "THE NET GREEN INVITATIONAL · BY INVITATION ONLY · THIS IS THE INVITATION · TWO GAMES, TWO SISTERS · NO MAYORS · NO MARQUEES · 20 SC AND SHORTBREAD · A., B. & C. KALLOWAY. Three different signatures, each crowding the others.",
   cards: ["Crimson Web", "Spider Hive", "Box Spider", "Brain Spider", "Cute Spider", "Spider Silk Bridge"],
-  give: [{ item: "Shortbread Tin" }, { sleeve: "spider-nest" }, { clothes: "kalloway_gansey", name: "A Kalloway gansey, knitted in the island pattern" }],
+  give: [{ item: "Shortbread Tin" }, { sleeve: "spider-nest" }, { clothes: "kalloway_gansey", name: "A Kalloway gansey, knitted in the island pattern" }, { clothes: "shoes_plimsolls", name: "Net Green Invitational plimsolls" }],
   site: [{ map: "fishers_row", tx: 30, ty: 34, lid: "w_net_green", label: "Play in the Net Green Invitational", when: AND(ON(5), IN("09:00", "16:00")) }],
   scene: "job_d_invitational", status: () => "The Net Green on Fishermen's Row, Saturday, 9 AM–4 PM." });
 scene("job_d_invitational", { steps: [
@@ -77499,8 +77517,9 @@ const ODD_LINE = ["\"Odds and ends, my friend! A box of mysteries that isn't a b
 // Kiste mit Verkleidungen aus einer Theaterauflösung (Kleidung, clothes.js; Spielgestalter 7.12.2026): je Markttag fünf Stücke
 const DRESS_IDS = ["wizard_hat", "crown", "halo", "viking_helmet", "tricorne", "propeller_cap", "chef_hat", "fake_mustache", "eye_patch",
   "heart_shades", "flower_lei", "bag_jetpack", "bag_dragon_wings", "bag_angel_wings",
-  "jester_hat", "nightcap", "clown_nose", "bag_cape", "shoes_gold"];
-const DRS = ROTA(DRESS_IDS, 5, 4, (s) => WEEK(s) * 2 + (DOW(s) === SAT ? 1 : 0));
+  "jester_hat", "nightcap", "clown_nose", "bag_cape", "shoes_gold",
+  "pants_pajama", "pants_harlequin", "pants_galaxy", "shoes_clogs", "shoes_bunny"];
+const DRS = ROTA(DRESS_IDS, 6, 4, (s) => WEEK(s) * 2 + (DOW(s) === SAT ? 1 : 0));
 TALK("merrick", {
   meet: [
     N("Under a red awning on the Market Square, a barrel-chested man in a red waistcoat stands behind a stack of sealed cardboard boxes. He has a brass speaking trumpet on a cord round his neck, and he is not using it, and you can still hear him from the far side of the square."),
@@ -77562,6 +77581,11 @@ TALK("merrick", {
         WEAR("A red foam clown nose. (3 Smug Coins)", 3, "clown_nose", "Clown nose", [Mk("\"Squeeze it! Go on!\" It squeaks. He laughs so hard he has to hold the stall. \"Every time, my friend. Every single time.\"")], DRS("clown_nose")),
         WEAR("A purple velvet cape with gold clasps. (28 Smug Coins)", 28, "bag_cape", "Purple cape", [Mk("\"The king's cape! The crown's in here somewhere too. Wear them together and the whole market will bow. Or stare. Staring is a kind of bowing.\"")], DRS("bag_cape")),
         WEAR("Painted golden shoes. (15 Smug Coins)", 15, "shoes_gold", "Golden shoes", [Mk("\"The pantomime king's! They squeak, my friend! Royalty squeaks! It's how you know it's coming!\"")], DRS("shoes_gold")),
+        WEAR("Striped pajama bottoms. (8 Smug Coins)", 8, "pants_pajama", "Pajama bottoms", [Mk("\"From the sleepwalker's scene! Three hundred nights on stage and never once woke up!\"")], DRS("pants_pajama")),
+        WEAR("Red-and-black harlequin trousers. (14 Smug Coins)", 14, "pants_harlequin", "Harlequin trousers", [Mk("\"Diamonds! Every one a different direction! Nobody can tell which way you're going, my friend!\"")], DRS("pants_harlequin")),
+        WEAR("Starry galaxy trousers. (18 Smug Coins)", 18, "pants_galaxy", "Galaxy trousers", [Mk("\"The night sky! From the astronomer in the second act! He fell off the telescope every single show!\"")], DRS("pants_galaxy")),
+        WEAR("Painted wooden clogs. (11 Smug Coins)", 11, "shoes_clogs", "Wooden clogs", [Mk("\"Clack, clack! They tell everyone you've arrived! Very useful if nobody was looking!\"")], DRS("shoes_clogs")),
+        WEAR("Fluffy white bunny slippers. (9 Smug Coins)", 9, "shoes_bunny", "Bunny slippers", [Mk("\"From the pantomime rabbit! Both feet! The ears are a little tired, like the actor!\"")], DRS("shoes_bunny")),
         O("\"Nothing today.\"", [Mk("\"Nothing today! Next market day, more! The Players had a LOT of plays, my friend!\"")])] }],
       { repeat: true, noEcho: true, hint: "Shop", time: 2, when: (s) => SHOPS_OPEN(s) && AT_STALL(s) && DRESS_IDS.some(id => !WEAR_HAS(s, id)) }),
     SHUT("mk_shut", "Ask to buy a box.", [
