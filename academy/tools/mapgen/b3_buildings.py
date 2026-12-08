@@ -203,8 +203,39 @@ def _pipe(im, x, y0, y1, ramp='slate'):
 
 
 # ───────────────────────── the generator ─────────────────────────
+
+def _scaffold(im, x0, x1, H, floors):
+    """Builder's scaffolding drawn onto a facade (Umbra House, canon v2: the south front is being restored this year):
+    standards every 10 px, a plank deck with a ledger under it at every floor, one brace per lift, alternating."""
+    lt, dk = RAMP['white'][2], RAMP['white'][0]           # galvanized tubes and yellowed boards: they must read on dark stone
+    pl, pd = RAMP['plank'][3], RAMP['plank'][1]
+    xs = list(range(x0, x1 + 1, 10))
+    lifts = [H - HG + 4] + [H - HG - f * HF + 4 for f in range(1, floors)] + [3]
+    for y in lifts:
+        for x in range(xs[0], xs[-1] + 2):
+            im.p(x, y - 2, pl)
+            im.p(x, y - 1, pd if x % 5 else pl)
+            im.p(x, y, lt)
+            im.p(x, y + 1, dk)
+    for b, (ya, yb) in enumerate(zip(lifts[1:] + [H], lifts)):
+        if yb >= H:
+            continue
+        i = b % (len(xs) - 1)
+        xa, xb = xs[i], xs[i + 1]
+        y_top, y_bot = min(ya, yb) + 2, max(ya, yb) - 3
+        n = max(1, y_bot - y_top)
+        for k in range(n + 1):
+            x = int(round(xa + (xb - xa) * k / float(n)))
+            im.p(x, y_bot - k, dk)
+    for x in xs:
+        for y in range(0, H):
+            im.p(x, y, lt)
+            im.p(x + 1, y, dk)
+
+
 def building3(wt, wall='cream', rooft='tile', roofr='tile', floors=1, icon_name=None, awn=None, arcade=False, shutter=None, trim=None, lit=False,
-              door_ramp='wood', chimney=False, wtex='plaster', flowers=None, dormers=False, double=False, hip=None, depth=D0):
+              door_ramp='wood', chimney=False, wtex='plaster', flowers=None, dormers=False, double=False, hip=None, depth=D0,
+              scaffold=False):
     W, D = wt * 16 - 2, depth
     H = HG + (floors - 1) * HF
     flat = rooft == 'flat'
@@ -250,6 +281,8 @@ def building3(wt, wall='cream', rooft='tile', roofr='tile', floors=1, icon_name=
         if double:
             _shade(fr, dx - 6, H - 31, dw + 12, 3, wall, 0.4)
     upper(fr, W, cols, front=True)
+    if scaffold:                                           # restoration works on the left half of the front
+        _scaffold(fr, 2, int(W * 0.55), H, floors)
     if balcony:                                            # a glazed door onto the balcony when no sign is in the way
         if not sign_up:
             big.door(fr, cx - 6, H - HG - 24, 12, 22, 'dark' if door_ramp == 'dark' else 'white', arch=True)
@@ -283,6 +316,8 @@ def building3(wt, wall='cream', rooft='tile', roofr='tile', floors=1, icon_name=
         upper(im, D, xs, wn=wn)
         return im
     lf, rt = side(False), side(True)
+    if scaffold:                                           # ... and round the corner onto that side
+        _scaffold(rt, 2, D - 3, H, floors)
     T = m3.img_tex
     fb = (wall, 2.0)
 
@@ -516,7 +551,7 @@ def specs():
     add('b_theatre', True, B, 10, 'red', 'tile', 'slate', 2, 'mask', trim='gold', double=True, wtex='brick')
     add('b_jobs', True, B, 6, 'blue', 'tile', 'tile', 1, 'pen', arcade=True)
     add('b_rare', True, B, 13, 'cream', 'tile', 'blue', 3, 'bed', trim='blue', shutter='blue', wtex='stone', dormers=True, double=True, flowers='pink')
-    add('b_umbra', True, B, 11, 'rock', 'slate', 'slate', 3, None, shutter='slate', wtex='stone', door_ramp='dark', dormers=True, chimney=True)
+    add('b_umbra', True, B, 11, 'rock', 'slate', 'slate', 3, None, shutter='slate', wtex='stone', door_ramp='dark', dormers=True, chimney=True, scaffold=True)
     add('b_kitchen', True, B, 8, 'wood', 'thatch', 'thatch', 1, 'fork', wtex='board', chimney=True)
     add('b_cardshop', True, B, 8, 'teal', 'tile', 'slate', 2, 'cards', awn='yellow', wtex='board', flowers='yellow')
     add('b_cafe', True, B, 8, 'yellow', 'tile', 'tile', 2, 'cup', awn='blue', wtex='board', shutter='blue', flowers='pink')

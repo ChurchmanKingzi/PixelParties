@@ -264,7 +264,7 @@ TALK("nell", {
     TOPIC("nell_bell", "\"Constable Pryor's missing her bicycle bell. Brass. You wouldn't have...\"", [
       Nl("\"Gladys's bell?\" Too fast. \"Never seen it. What bell. Is it brass? I mean, what bell.\""),
       { choice: [
-        O("\"I won't tell her where it came from. Promise.\"", [Nl("\"...Promise-promise?\" She digs into a pocket that goes on for a long time and comes up with a brass bell with a dent in it. \"It was lonely. It kept ringing for nobody.\""), GET("Brass Bicycle Bell"), { flag: "t8_nell_bell" }, LEARN("nell_like_3"), NOTE("nell", "Gave you Gladys's bell to take back to Dot, on a promise not to say where it came from.")], { when: (s) => AFFD(s, "nell") >= 2 }),
+        O("\"I won't tell her where it came from. Promise.\"", [Nl("\"...Promise-promise?\" She digs into a pocket that goes on for a long time and comes up with a brass bell with a dent in it."), Nl("\"It was lonely. It kept ringing for nobody.\""), GET("Brass Bicycle Bell"), { flag: "t8_nell_bell" }, LEARN("nell_like_3"), NOTE("nell", "Gave you Gladys's bell to take back to Dot, on a promise not to say where it came from.")], { when: (s) => AFFD(s, "nell") >= 2 }),
         O("Hold out something sweet from De Wit's as a trade.", [TAKE_SWEET, Nl("\"...Deal. Don't tell. You never saw me.\" Out of the pocket comes a dented brass bell."), GET("Brass Bicycle Bell"), { flag: "t8_nell_bell" }], { when: SWEET }),
         O("\"Okay, never mind.\"", [Nl("\"Never mind is my favorite thing anybody says.\"")])] }], { when: (s) => !!s.flags.t8_dot_gladys && !s.flags.t8_nell_bell, noEcho: true }),
     TOPIC("nell_deck", "\"Do you play cards?\"", [
