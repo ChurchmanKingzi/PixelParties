@@ -36,14 +36,17 @@ if len(sys.argv) > 3:                                      # optional: the walki
 # sprite numbers stay stable: the first-generation names in their old order (lamp_glow came last), new sprites after them
 import w2_sprites, w3_interior, w4_atlas, w4_edges, w5_salon, w6_seating, w6_home
 _new = w2_sprites.NAMES | w3_interior.NAMES | w4_atlas.NAMES | w4_edges.NAMES | w5_salon.NAMES | w6_seating.NAMES | w6_home.NAMES
+import w7_aussen as _w7                                 # fences seen from the side, the building site, houses built less deep: numbered last
+_new = _new | _w7.NAMES
 names = sorted(n for n in ometa if n != 'lamp_glow' and n not in _new) + ['lamp_glow'] + sorted(n for n in ometa if n in w2_sprites.NAMES) + sorted(n for n in ometa if n in w3_interior.NAMES) + sorted(n for n in ometa if n in w4_atlas.NAMES) + sorted(n for n in ometa if n in w4_edges.NAMES and n not in w4_atlas.NAMES) + sorted(n for n in ometa if n in w5_salon.NAMES)
 names += sorted(n for n in ometa if n in w6_seating.NAMES) + sorted(n for n in ometa if n in w6_home.NAMES)   # the furniture sized to the figure: appended, so no older number moves
+names += sorted(n for n in ometa if n in _w7.NAMES)
 ni = {n: i for i, n in enumerate(names)}
 b64 = lambda rows: base64.b64encode(bytes(v for r in rows for v in r)).decode()
 osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]))      # pools of light last, as in the first export
 # the chimney mouth of every new house in every direction it is built in, from the model itself (m3.anchor)
 import m3 as _m3
-SMOKE = {n: _m3.CHIM[n] for n in sorted(_new) if n in ometa and n in _m3.CHIM}
+SMOKE = {n: _m3.CHIM[n] for n in sorted(ometa) if n in _m3.CHIM}      # every house: the older ones were made deeper, their chimneys moved (map-anim.js)
 import world_plan
 LK = world_plan.links()
 WIDE = world_plan.specs()
@@ -57,6 +60,8 @@ def built(A):
 SPOT_TEXT = [('fountain', 'rim of the fountain'), ('statue', 'foot of the statue'), ('well', 'the well'), ('notice', 'notice board'), ('bonfire', 'fire ring'),
              ('duel_table', 'open-air duel table'), ('bench', 'bench'), ('tent', 'tent'), ('boat', 'boat pulled up on the shore'), ('log', 'fallen log'), ('stump', 'tree stump')]
 REACH = {}
+SPOT_SRC = {}
+SPOTS0 = {}
 def reach(M):
     """Cells one can walk to from the map's exits."""
     w, h = M['w'], M['h']
@@ -81,17 +86,36 @@ def auto_spots(M):
                         if 1 <= tx + dx < M['w'] - 1 and 1 <= ty + dy < M['h'] - 1 and not M['block'][ty + dy][tx + dx] and M['terr'][ty + dy][tx + dx] >= 2]
                 free = [f for f in free if f[1:] in REACH[M['id']]]
                 if free:
-                    cand.append((SPOT_TEXT.index((key, txt)), key, txt) + min(free)[1:])
+                    cand.append((SPOT_TEXT.index((key, txt)), key, txt) + min(free)[1:] + ((n, x, y),))
                 break
     cand.sort()
     out = []
-    for _, key, txt, x, y in cand:
+    for _, key, txt, x, y, src in cand:
         if len(out) < 6 and all(abs(x - o['x']) + abs(y - o['y']) >= 12 for o in out):
             out.append({'id': '%s_%d' % (key, 1 + sum(1 for o in out if o['id'].startswith(key + '_'))), 'x': x, 'y': y, 'text': txt})
+            SPOT_SRC.setdefault(M['id'], []).append(src)   # the piece this spot was taken from: it stays where it is (areas.deepen)
     return out
 maps = {}
 for A in areas.AREAS + WIDE:
     built(A)
+import w7_aussen
+for A in areas.AREAS:                                      # a first map: its named spots are taken from the map as it always was; only then
+    M = built(A)                                           # do its houses get their new depth (areas.build_area, step 9), around those spots
+    REACH[M['id']] = reach(M)
+    SPOTS0[M['id']] = auto_spots(M) + M.get('xspots', [])
+    keep_ = set(SPOT_SRC.get(M['id'], ())) | set((s_['x'], s_['y']) for s_ in SPOTS0[M['id']]) | set((p_['x'], p_['y']) for p_ in M['places'])
+    for d_ in M['doors']:
+        keep_ |= {(d_[2], d_[3]), (d_[2] - d_[4], d_[3] - d_[5])}
+    M.pop('deepen')(keep_)
+STATES = {}
+for A in areas.AREAS + WIDE:                               # fences that run up the screen get their side view; Umbra House its building site
+    M = built(A)
+    w7_aussen.fences(M, ometa)
+    if M['id'] == w7_aussen.UMBRA_MAP:
+        STATES[M['id']] = w7_aussen.umbra(M, ometa, reach, set((s_['x'], s_['y']) for s_ in SPOTS0.get(M['id'], [])) | set((p_['x'], p_['y']) for p_ in M['places']) | set((d_[2], d_[3]) for d_ in M['doors']))
+_flat = sorted(set(o[0] for A in areas.AREAS + WIDE for o in built(A)['objs'] if _m3.EXTRA.get(o[0], {}).get('flat_left')))
+if _flat:                                                # a deepened house stands in a direction whose deep view is not rendered
+    raise SystemExit('deep view missing: add to b3_buildings.DEEP_USED and build again: ' + ' '.join(_flat))
 import w4_water                                          # both sides of every edge open the same cells (the first maps stay as they are)
 print('edges:', w4_water.seal(BUILT, ometa, set(a['id'] for a in areas.AREAS), meta['terrains']))
 for A in areas.AREAS + WIDE:
@@ -107,8 +131,7 @@ for A in areas.AREAS + WIDE:
         if not M['jetty']:
             del maps[M['id']]['jetty']
     else:                                                  # a first map: unchanged, in its new cell with its new neighbours
-        REACH[M['id']] = reach(M)
-        maps[M['id']]['spots'] = auto_spots(M) + M.get('xspots', [])
+        maps[M['id']]['spots'] = SPOTS0[M['id']]
         maps[M['id']]['grid'] = list(world_plan.GRID[M['id']])
         maps[M['id']]['exits'] = {d: LK[M['id']][d][0] for d in M['exits']}
 import interior, rooms, m3
@@ -160,6 +183,10 @@ for A in areas.AREAS + WIDE:
             maps[rid].update(bg='hair_salon', spots=R['spots'])
         doors.append([x, y, rid, ddx, ddy, dpx, dpy])
     maps[M['id']]['doors'] = doors
+for k_, st_ in STATES.items():                             # what a map looks like once a flag of the story is set (map-states.js)
+    if st_:
+        maps[k_]['states'] = {f_: {'drop': [[ni[n], x, y] for n, x, y in v['drop']], 'add': [[ni[n], x, y] for n, x, y in v['add']], 'free': v['free'], 'shut': v['shut']}
+                              for f_, v in st_.items()}
 # ── the ferry: a map of its own out at sea (bow down the screen), with the lounge as a room behind the deckhouse door
 def ferry_map():
     import tiles as _t, ship_art

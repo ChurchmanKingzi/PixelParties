@@ -510,7 +510,7 @@
     const overOf = [];                                 // je Sprite-Index: Quellen, die über allem liegen
     function look(i) {
       if (fxOf[i] !== undefined) return fxOf[i];
-      const n = D.names[i], m = D.ometa[i], sm = D.smoke && D.smoke[n], e = EMIT[n] || (sm ? [['chimney', sm[0], sm[1]]] : []), own = [], over = [];   // D.smoke: Kamine der neueren Häuser, vom Kartengenerator am Sprite vermessen
+      const n = D.names[i], m = D.ometa[i], sm = D.smoke && D.smoke[n], e = sm ? (EMIT[n] || []).filter(q => q[0] !== 'chimney').concat([['chimney', sm[0], sm[1]]]) : (EMIT[n] || []), own = [], over = [];   // D.smoke: Kamine, vom Kartengenerator am Sprite vermessen (gilt vor der Tabelle oben: die Häuser wurden tiefer, ihre Kamine sind gewandert)
       for (const q of e) (KIND[q[0]].over || (m && m[6]) ? over : own).push(q);
       overOf[i] = over.length ? over : null;
       const pk = DAY && D.fxCols ? pxKind(n) : null;

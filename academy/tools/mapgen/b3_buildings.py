@@ -19,7 +19,13 @@ import big
 import m3
 
 _h, _s = vnoise(57)
-D0 = 3 * 16 - 4          # depth of a three-tile building
+D0 = 3 * 16 - 4          # depth of a three-tile building: what every house had at first, and what the maps are still planned with
+
+
+def depth_of(wt):
+    """How deep a house of `wt` tiles' width is built (pixels): a small one about two thirds of its width, a long one five or
+    six tiles. Houses used to be D0 deep whatever their width and read as thin slabs, most of all the ones standing at 45 degrees."""
+    return (4 if wt <= 6 else 5 if wt <= 11 else 6) * 16 - 4
 HG = 40                  # ground floor
 HF = 30                  # each upper floor
 GRASS = (98, 168, 74)
@@ -74,14 +80,23 @@ def wall_fn(ramp, kind, base=2.3):
     return lambda u, v: (ramp, base + wt_(int(u), int(v)))
 
 
+ROOF_OVER = [None]       # (u, d, length, n) -> (ramp, tone) | None: what lies on the covering while a roof is being re-laid (the building site)
+
+
 def roof_fn(style, ramp, length, base=1.75, hip_run=None, hip_len=None, n=(0, 1)):
     """Roof covering for a slope: u runs along the eave, v down the slope from the ridge (`length` = slope length).
     Courses are counted up from the eave, so the lowest course is always whole. With hip_run the face is a hip
     face of `hip_len` along the eave and gets its hip tiles along the two slanted edges."""
+    over = ROOF_OVER[0]
+
     def tex(u, v):
         d = length - v                       # distance up from the eave
         yy, x = int(d), int(u)
         fc = facing(n)
+        if over:
+            r = over(u, d, length, n)
+            if r:
+                return (r[0], r[1] + fc)
         if d < 1.0:
             return (ramp, 0.0)               # the eave's shaded lip
         if v < 2.2:                          # ridge tiles
@@ -204,45 +219,168 @@ def _pipe(im, x, y0, y1, ramp='slate'):
 
 # ───────────────────────── the generator ─────────────────────────
 
-def _scaffold(im, x0, x1, H, floors):
-    """Builder's scaffolding drawn onto a facade (Umbra House, canon v2: the south front is being restored this year):
-    standards every 10 px, a plank deck with a ledger under it at every floor, one brace per lift, alternating."""
-    lt, dk = RAMP['white'][2], RAMP['white'][0]           # galvanized tubes and yellowed boards: they must read on dark stone
-    pl, pd = RAMP['plank'][3], RAMP['plank'][1]
-    xs = list(range(x0, x1 + 1, 10))
-    lifts = [H - HG + 4] + [H - HG - f * HF + 4 for f in range(1, floors)] + [3]
-    for y in lifts:
-        for x in range(xs[0], xs[-1] + 2):
-            im.p(x, y - 2, pl)
-            im.p(x, y - 1, pd if x % 5 else pl)
-            im.p(x, y, lt)
-            im.p(x, y + 1, dk)
-    for b, (ya, yb) in enumerate(zip(lifts[1:] + [H], lifts)):
-        if yb >= H:
-            continue
-        i = b % (len(xs) - 1)
-        xa, xb = xs[i], xs[i + 1]
-        y_top, y_bot = min(ya, yb) + 2, max(ya, yb) - 3
-        n = max(1, y_bot - y_top)
-        for k in range(n + 1):
-            x = int(round(xa + (xb - xa) * k / float(n)))
-            im.p(x, y_bot - k, dk)
-    for x in xs:
-        for y in range(0, H):
-            im.p(x, y, lt)
-            im.p(x + 1, y, dk)
+def _boarded(im, x, y, w, h):
+    """A window nailed shut: boards across it and one slanted over them."""
+    for yy in range(h):
+        for xx in range(-1, w + 1):
+            k = yy % 6
+            if k == 5:
+                im.p(x + xx, y + yy, RAMP['dark'][1])
+            else:
+                im.p(x + xx, y + yy, tone('plank', 2.6 - (0.7 if k == 4 else 0) - (0.5 if _h(xx // 3 + x, yy // 6 + y) > 0.6 else 0), x + xx, y + yy))
+    for i in range(h + 2):                                 # the slanted board
+        xx = x - 1 + int(i * (w + 1) / float(h + 1))
+        for d in (0, 1):
+            im.p(xx + d, y + h - i, RAMP['plank'][3 if d == 0 else 1])
+    for xx, yy in ((x, y + 1), (x + w - 1, y + 2), (x, y + h - 3), (x + w - 1, y + h - 2)):
+        im.p(xx, yy, RAMP['slate'][3])                     # nail heads
+
+
+def _sheeted(im, x, y, w, h):
+    """A window opening behind builder's sheeting: pale film in dither over the dark hole, battens round it."""
+    for yy in range(h):
+        for xx in range(w):
+            edge = xx in (0, w - 1) or yy in (0, h - 1)
+            if edge:
+                im.p(x + xx, y + yy, RAMP['plank'][2 if (xx + yy) % 5 else 3])
+            elif (xx + yy) % 2 == 0 or (xx - yy) % 7 == 0:
+                im.p(x + xx, y + yy, RAMP['white'][2 if (xx + 2 * yy) % 9 else 3])
+            else:
+                im.p(x + xx, y + yy, RAMP['dark'][2])
+
+
+def _roof_works(W, D, ov):
+    """What lies on the roof of the building site: on the right half of the front slope the old covering is off (felt and
+    battens), a blue tarpaulin is weighted down over part of it; the right hip slope is stripped to the battens too."""
+    x_open = W * 0.46 + ov                                 # along the eave of the front slope (u = x + ov)
+
+    def over(u, d, length, n):
+        if d < 1.0:
+            return None
+        if n == (0, 1):
+            if u < x_open:
+                return None
+            if u < x_open + 2:                             # the ragged edge of the remaining slates
+                return ('dark', 0.6) if int(d) % 4 < 2 else None
+            ta, tb = x_open + 20, x_open + 62              # the tarpaulin
+            if ta <= u < tb and 4 <= d < length - 5:
+                if int(u - ta) in (0, 1) or int(tb - u) in (1, 2) or d < 5.2 or d > length - 6.4:
+                    return ('blue', 3.2)                   # its hem
+                if (int(u - ta) + int(d) // 2) % 13 == 0:
+                    return ('blue', 0.9)                   # folds
+                return ('blue', 2.0 + (0.6 if (int(u - ta) // 7 + int(d) // 5) % 2 else 0))
+            if ta - 3 <= u < tb + 3 and (int(d) in (3, 4) or int(length - d) in (4, 5)):
+                return ('plank', 2.8)                      # the battens that hold it down
+        elif n == (1, 0):
+            if u > D + 2 * ov - 14:                        # the back end of the hip slope still carries its slates
+                return None
+        else:
+            return None
+        if int(d) % 5 == 2:
+            return ('plank', 2.9)                          # battens
+        if int(d) % 5 == 3:
+            return ('wood', 1.0)
+        if int(u) % 16 == 5:
+            return ('wood', 1.6)                           # rafters showing through the felt
+        return ('dark', 2.2 + (0.5 if (int(u) // 3 + int(d) // 5) % 4 == 0 else 0))
+    return over
+
+
+def _site(M, W, D, H, floors, cx, dw):
+    """The scaffolding of the building site as real tubes, decks and ladders (so it has depth, throws its shadow and hides
+    what stands behind it): along the right part of the front, round the corner and along the whole right side. A green
+    safety net hangs in front of the upper lifts in dither. The outer tubes stand 12 px off the wall."""
+    tube = lambda u, v: ('white', 2.6 if int(v) % 9 else 1.2)
+    tubed = m3.flat('white', 1.4)
+    deck = lambda u, v: ('plank', 2.7 - (0.9 if int(v) % 4 == 3 else 0) - (0.5 if int(u) % 17 == 0 else 0))
+    edge = lambda u, v: ('plank', 2.2 if int(u) % 13 else 0.8)
+    toe = lambda u, v: ('yellow', 2.4) if (int(u) // 4) % 2 else ('dark', 1.6)
+    out, zt = 12, H + 9
+    lifts = [HG - 3] + [HG - 3 + f * HF for f in range(1, floors)]
+    x0 = cx + dw // 2 + 6                                   # the front run starts right of the door
+    xs = [x0 + i * (W + out - 2 - x0) / 4.0 for i in range(5)]
+    ys = [D + out - 2 - i * (D + out - 4) / 3.0 for i in range(4)]
+    for x in xs:                                           # standards of the front run: an inner and an outer row
+        M.box(x, D + 1, 0, 2, 2, zt, tex=tube)
+        M.box(x, D + out - 2, 0, 2, 2, zt, tex=tube)
+        M.box(x - 1, D + out - 3, 0, 4, 4, 1.5, tex=m3.flat('wood', 1.6), top=m3.flat('plank', 2.4))     # sole boards
+    for y in ys[1:]:                                       # ... and of the side run
+        M.box(W + 1, y, 0, 2, 2, zt, tex=tube)
+        M.box(W + out - 2, y, 0, 2, 2, zt, tex=tube)
+        M.box(W + out - 3, y - 1, 0, 4, 4, 1.5, tex=m3.flat('wood', 1.6), top=m3.flat('plank', 2.4))
+    for i, z in enumerate(lifts):
+        M.box(x0, D + 1, z, W + out - x0, out - 1, 2, tex=edge, top=deck)                               # decks
+        M.box(W + 1, ys[-1], z, out - 1, D + 1 - ys[-1], 2, tex=edge, top=deck)
+        M.box(x0, D + out - 1, z + 2, W + out - x0, 1, 3, tex=toe)                                      # toe boards
+        M.box(W + out - 1, ys[-1], z + 2, 1, D + out - ys[-1], 3, tex=toe)
+        for zz in (z + 9, z + 15):                                                                      # guard rails
+            M.box(x0, D + out - 1.5, zz, W + out - x0, 1.2, 1.2, tex=tube, top=m3.flat('white', 3.0))
+            M.box(W + out - 1.5, ys[-1], zz, 1.2, D + out - ys[-1], 1.2, tex=tube, top=m3.flat('white', 3.0))
+    M.box(x0, D + out - 1.5, 14, W + out - x0, 1.2, 1.2, tex=tubed)                                     # ledger of the ground lift
+    M.box(W + out - 1.5, ys[-1], 14, 1.2, D + out - ys[-1], 1.2, tex=tubed)
+    # what stands on the decks: stacks of slates and a mortar tub on the top lift, a coil of rope below
+    zt_ = lifts[-1] + 2
+    slates = lambda u, v: ('slate', 2.6 if int(v) % 2 == 0 else 1.2)
+    M.box(xs[1] + 5, D + 3, zt_, 8, 6, 6, tex=slates, top=m3.flat('slate', 3.0))
+    M.box(xs[2] + 6, D + 3, zt_, 8, 6, 4, tex=slates, top=m3.flat('slate', 3.0))
+    M.box(W + 3, ys[2] + 5, zt_, 6, 8, 5, tex=slates, top=m3.flat('slate', 3.0))
+    M.cyl(xs[3] + 8, D + 6, zt_, 3, 4, tex=m3.flat('cobble', 1.8), top=m3.flat('cobble', 3.2))
+    if floors > 1:
+        M.cyl(xs[1] + 12, D + 6, lifts[0] + 2, 3, 3, tex=m3.flat('thatch', 2.0), top=lambda u, v: ('thatch', 3.0 if (u - 3) ** 2 + (v - 3) ** 2 > 2 else 1.0))
+    # something new that catches the sun up there: a length of bright zinc flashing lying across the top lift
+    M.box(xs[3] - 2, D + 2, zt_, 3, 9, 1.5, tex=m3.flat('white', 3.0), top=lambda u, v: ('white', 4.0 if int(v) % 3 else 3.0))
+    # see-through parts: diagonal braces, ladders from lift to lift, and the net
+    M.veil(True)
+    lad = lambda u, v: ('plank', 3.0) if (u < 1.2 or u >= 4.8) else (('plank', 2.2) if int(v) % 4 == 1 else None)
+    brace = lambda u, v: ('white', 1.8)
+    zs = [0] + lifts
+    for i in range(len(lifts)):
+        za, zb = zs[i] + (2 if i else 0), zs[i + 1]
+        j = 1 + (i % 2) * 2                                # ladders alternate between two bays
+        M.box(xs[j] + 4, D + out - 0.6, za, 6, 0.6, zb - za + 8, tex=lad)
+        a, b = (xs[i % 4], xs[i % 4 + 1]) if i % 2 == 0 else (xs[i % 4 + 1], xs[i % 4])                 # one brace per lift
+        _brace(M, a + 1, b + 1, za, zb, D + out - 0.9, 'y', brace)
+        ya, yb = (ys[1], ys[2]) if i % 2 == 0 else (ys[2], ys[1])
+        _brace(M, ya + 1, yb + 1, za, zb, W + out - 0.9, 'x', brace)
+    if floors > 1:
+        zn = lifts[0] + 6                                  # the net: from the first lift up to the top of the standards
+        net = lambda u, v: None if (int(u) + int(v)) % 2 else (('teal', 3.0) if int(v) < 2 or int(u) % 30 == 0 else ('teal', 1.6 + (0.8 if (int(u) // 5 + int(v) // 7) % 3 == 0 else 0)))
+        M.box(xs[2], D + out, zn, W + out - xs[2], 0.5, zt - zn - 1, tex=net)
+        M.box(W + out, ys[2], zn, 0.5, D + out - ys[2], zt - zn - 1, tex=net)
+    M.veil(False)
+
+
+def _brace(M, a, b, za, zb, pos, axis, tex):
+    """A thin diagonal tube from (a, za) to (b, zb) in the plane `axis` = pos (axis 'y': along x; axis 'x': along y)."""
+    L = math.hypot(b - a, zb - za)
+    da, dz = (b - a) / L, (zb - za) / L
+    na, nz = -dz, da                                        # normal to the tube within its plane
+    c = na * a + nz * za
+    lo, hi = min(a, b), max(a, b)
+    if axis == 'y':
+        M.poly([(na, 0, nz, c + 0.7, tex), (-na, 0, -nz, -(c - 0.7), tex), (0, 1, 0, pos + 0.6, tex), (0, -1, 0, -pos, tex), (1, 0, 0, hi, tex), (-1, 0, 0, -lo, tex),
+                (0, 0, 1, max(za, zb), tex), (0, 0, -1, -min(za, zb), tex)], (lo, pos, min(za, zb), hi, pos + 0.6, max(za, zb)))
+    else:
+        M.poly([(0, na, nz, c + 0.7, tex), (0, -na, -nz, -(c - 0.7), tex), (1, 0, 0, pos + 0.6, tex), (-1, 0, 0, -pos, tex), (0, 1, 0, hi, tex), (0, -1, 0, -lo, tex),
+                (0, 0, 1, max(za, zb), tex), (0, 0, -1, -min(za, zb), tex)], (pos, lo, min(za, zb), pos + 0.6, hi, max(za, zb)))
 
 
 def building3(wt, wall='cream', rooft='tile', roofr='tile', floors=1, icon_name=None, awn=None, arcade=False, shutter=None, trim=None, lit=False,
-              door_ramp='wood', chimney=False, wtex='plaster', flowers=None, dormers=False, double=False, hip=None, depth=D0,
-              scaffold=False):
-    W, D = wt * 16 - 2, depth
+              door_ramp='wood', chimney=False, wtex='plaster', flowers=None, dormers=False, double=False, hip=None, depth=None,
+              scaffold=False, thin=False):
+    """thin=True builds the house as shallow as it first was (D0): only its outline is used, to plan the maps (m3.plan_of).
+    scaffold=True is the house as a building site (Umbra House while it is being restored): see _site."""
+    W, D = wt * 16 - 2, (D0 if thin else depth or depth_of(wt))
     H = HG + (floors - 1) * HF
     flat = rooft == 'flat'
     if hip is None:
         hip = wt >= 8
     M = Model3()
     M.foot = (0, 0, W, D)
+    if not thin and D != D0:
+        kw = dict(wall=wall, rooft=rooft, roofr=roofr, floors=floors, icon_name=icon_name, awn=awn, arcade=arcade, shutter=shutter, trim=trim, lit=lit, door_ramp=door_ramp,
+                  chimney=chimney, wtex=wtex, flowers=flowers, dormers=dormers, double=double, hip=hip)
+        M.plan = (building3(wt, thin=True, **kw), (W / 2.0, D), (W / 2.0, D0))
     dw = 22 if double else 16
     cx = W // 2
     dx = cx - dw // 2
@@ -281,8 +419,10 @@ def building3(wt, wall='cream', rooft='tile', roofr='tile', floors=1, icon_name=
         if double:
             _shade(fr, dx - 6, H - 31, dw + 12, 3, wall, 0.4)
     upper(fr, W, cols, front=True)
-    if scaffold:                                           # restoration works on the left half of the front
-        _scaffold(fr, 2, int(W * 0.55), H, floors)
+    if scaffold:                                           # the building site: two windows boarded up, one behind sheeting
+        _boarded(fr, cols[-1] - 6, H - 30, 12, 16)
+        if floors > 1:
+            _sheeted(fr, cols[-2] - 6, H - HG - HF + 6, 12, 16)
     if balcony:                                            # a glazed door onto the balcony when no sign is in the way
         if not sign_up:
             big.door(fr, cx - 6, H - HG - 24, 12, 22, 'dark' if door_ramp == 'dark' else 'white', arch=True)
@@ -311,13 +451,16 @@ def building3(wt, wall='cream', rooft='tile', roofr='tile', floors=1, icon_name=
             xs, wn = [D // 2], 12
         else:
             xs, wn = [D // 4 + 1, D - D // 4 - 1], 10
+        if D != D0:                                        # a deeper house has more windows along its side, not wider ones
+            n_ = max(1, (D - 10) // (24 if shutter else 22))
+            xs = [int(round(5 + (D - 10) * (i + 0.5) / n_)) for i in range(n_)]
         for wx in xs:
             big.win(im, wx - wn // 2, H - 30, wn, 16, lit and not mirror, shutter, flowers=flowers)
         upper(im, D, xs, wn=wn)
         return im
     lf, rt = side(False), side(True)
-    if scaffold:                                           # ... and round the corner onto that side
-        _scaffold(rt, 2, D - 3, H, floors)
+    if scaffold and floors > 2:
+        _boarded(rt, D // 4 - 1, H - HG - 2 * HF + 6, 12, 16)
     T = m3.img_tex
     fb = (wall, 2.0)
 
@@ -377,10 +520,20 @@ def building3(wt, wall='cream', rooft='tile', roofr='tile', floors=1, icon_name=
         M.cyl(W - 30, 14, H, 4, 8, tex=lambda u, v: ('slate', 2.4 - (1.0 if int(v) % 3 == 0 else 0)), top=m3.flat('dark', 1.0))
         M.box(W - 22, 22, H, 12, 9, 6, tex=lambda u, v: ('white', 2.3) if int(v) % 2 == 0 or u < 1 or u > 11 else ('slate', 1.0),
               top=lambda u, v: ('white', 2.6) if (u - 6) ** 2 + (v - 4.5) ** 2 > 9 else ('slate', 1.0 + (int(u) + int(v)) % 2))
+        if D >= D0 + 16:                                   # a deeper deck: the stair head with its door, and a water tank
+            hut = Img(14, 12)
+            O.box(hut, 0, 0, 14, 12, wall, 2.2, light=0.3, shade=0.3, tex=big.wall_tex(wtex))
+            big.door(hut, 4, 2, 7, 10, 'slate', arch=False)
+            M.box(W - 34, D - 26, H, 14, 12, 12, tex=wall_fn(wall, wtex, 2.0), front=T(hut, 0, 0, fb), top=m3.flat('cobble', 2.5))
+            M.cyl(22, D - 17, H, 6, 9, tex=lambda u, v: ('plank', 2.4 - (0.9 if int(u) % 4 == 0 else 0)) if int(v) % 5 else ('slate', 1.6), top=m3.flat('plank', 1.6))
         ztop = H + ph
     else:
         ov = 3
         hr = 20 if rooft == 'thatch' else (18 if wt >= 8 else 16)
+        if D != D0:                                        # the roof keeps most of its pitch over the deeper body
+            hr = int(round(hr * (0.45 + 0.55 * (D + 6) / (D0 + 6.0))))
+        if scaffold:
+            ROOF_OVER[0] = _roof_works(W, D, ov)
         run = (D + 2 * ov) / 2.0
         Ls = math.sqrt(run * run + hr * hr)
         M.box(-ov, -ov, H - 2, W + 2 * ov, D + 2 * ov, 2, tex=m3.flat(roofr, 0.4), top=m3.flat(roofr, 1.0))   # the eave board
@@ -388,6 +541,7 @@ def building3(wt, wall='cream', rooft='tile', roofr='tile', floors=1, icon_name=
             roof_solid(M, -ov, -ov, H, W + 2 * ov, D + 2 * ov, hr, rooft, roofr, hip=True)
         else:
             roof_solid(M, -2, -ov, H, W + 4, D + 2 * ov, hr, rooft, roofr, end=gable_end_fn(wall, wtex, run, hr))
+        ROOF_OVER[0] = None
         ztop = H + hr
         if chimney:
             cxx, cyy = W - 40, D // 2 - 12
@@ -462,14 +616,18 @@ def building3(wt, wall='cream', rooft='tile', roofr='tile', floors=1, icon_name=
     if chimney:
         bxx = W - 22
         M.cyl(bxx, -5, 0, 4, 10, tex=lambda u, v: ('plank', 2.2) if int(v) % 5 not in (1,) else ('slate', 2.0), top=m3.flat('wood', 1.6))
+    if scaffold:
+        _site(M, W, D, H, floors, cx, dw)
     return M
 
 
 # ───────────────────────── stilt bungalow ─────────────────────────
-def bungalow3(col='teal', lit=False):
-    W, D = 4 * 16 - 2, 2 * 16 - 4
+def bungalow3(col='teal', lit=False, thin=False):
+    W, D = 4 * 16 - 2, (2 if thin else 3) * 16 - 4          # at first two tiles deep (thin: the outline the maps are planned with)
     M = Model3()
     M.foot = (0, 0, W, D)
+    if not thin:
+        M.plan = (bungalow3(col, lit, thin=True), (W / 2.0, D), (W / 2.0, 2 * 16 - 4))
     post = planks('wood', 1.9)
     for x in (3, 20, 38, 55):
         for y in (2, D - 6):
@@ -477,7 +635,7 @@ def bungalow3(col='teal', lit=False):
     M.box(4, 3, 9, W - 8, 2, 2, tex=m3.flat('wood', 1.2))            # ties between the stilts
     M.box(4, D - 5, 9, W - 8, 2, 2, tex=m3.flat('wood', 1.2))
     M.box(0, 0, 18, W, D, 4, tex=planks('plank', 2.1), top=planks('plank', 2.5, across=False))
-    cw, cd, ch, z0 = W - 8, 24, 30, 22
+    cw, cd, ch, z0 = W - 8, D - 4, 30, 22
     wt_ = big.wall_tex('board')
 
     def wall(Wd):
@@ -501,7 +659,8 @@ def bungalow3(col='teal', lit=False):
     big.win(bk, 9, 12, 12, 12, False)
     big.win(bk, cw - 21, 12, 12, 12, False)
     sd = wall(cd)
-    big.win(sd, cd // 2 - 5, 12, 10, 12, lit)
+    for wx in ([cd // 2] if thin else [cd // 4 + 1, cd - cd // 4 - 1]):
+        big.win(sd, wx - 5, 12, 10, 12, lit)
     T = m3.img_tex
     fb = (col, 2.0)
     M.box(4, 0, z0, cw, cd, ch, tex=m3.flat(col, 2), front=T(fr, 0, 0, fb), back=T(bk, 0, 0, fb), left=T(sd, 0, 0, fb), right=T(sd, 0, 0, fb))
@@ -513,7 +672,7 @@ def bungalow3(col='teal', lit=False):
     M.box(W - 1.5, cd, z0, 1.5, D - cd - 1.5, 7, tex=rl)
     for x in (0, gap0 - 2, gap1, W - 2):                             # posts carrying the roof over the porch
         M.box(x, D - 2, z0, 2, 2, ch, tex=m3.flat('wood', 1.8))
-    ov, hr = 3, 13
+    ov, hr = 3, (13 if thin else 16)
     H = z0 + ch
     M.box(-ov, -ov, H - 1.5, W + 2 * ov, D + ov + 1, 1.5, tex=m3.flat('thatch', 0.3))
     roof_solid(M, -ov, -ov, H, W + 2 * ov, D + ov + 1, hr, 'thatch', 'thatch', hip=True)
@@ -529,7 +688,7 @@ def specs():
     """(name, model factory, door flag) for every building, in the order of big.register."""
     B = building3
     L = []
-    add = lambda name, door, fn, *a, **k: L.append((name, (lambda: fn(*a, **k)), door))
+    add = lambda name, door, fn, *a, **k: (L.append((name, (lambda: fn(*a, **k)), door)), ARGS.__setitem__(name, (fn, a, k, door)))
     for i, c in enumerate(('pink', 'teal', 'blue', 'cream', 'yellow', 'pink', 'teal', 'blue')):
         add('bungalow%d' % i, True, bungalow3, c)
     add('b_lecture', True, B, 11, 'white', 'tile', 'tile', 2, 'pen', arcade=True, dormers=True, double=True)
@@ -570,19 +729,34 @@ def specs():
     return L
 
 
+# The views of the deepened houses that stand on a map (m3.deep_views). A house placed in another direction stays as shallow
+# as it first was until its name is added here; the build prints the names that are missing ("deep view missing").
+DEEP_USED = set('''
+b_bar b_barn b_boathouse b_boatshed b_cardshop b_chancellor_se b_class b_council_w b_design_se b_farmhouse b_fish b_hut_se b_hut_sw
+b_infirmary_sw b_lecture_se b_lodge_e b_lodge_sw b_rare_se b_shed b_shed_se b_shed_sw b_spa b_store b_theatre b_umbra_sw b_workshop_sw
+bungalow0 bungalow1 bungalow2_sw bungalow3 bungalow4_sw bungalow5_sw bungalow6 bungalow7_se
+house0 house1_ne house2_nw house3_nw house4 house5_w
+'''.split())
+m3.DEEP_ONLY = DEEP_USED
+
+ARGS = {}                # house -> (factory, args, kwargs, door), filled by specs(): w7_aussen builds the same houses less deep from it
+_ONLY = None             # {model index: directions} when render_all is to render only some views
 _JOBS = []
 
 
 def _job(j):
     i, k = j
-    im, foot = _JOBS[i].render(k)
+    M = m3.view_model(_JOBS[i], k)
+    im, foot = M.render(k)
+    if M is not _JOBS[i]:                                   # a view left shallow (m3.deep_views): the maps still plan with the deepened house's cells
+        foot = m3.extent(_JOBS[i], k)[2]
     return (i, k, im.w, im.h, im.im.tobytes(), foot)
 
 
 def render_all(models, procs=None):
     """Renders every model in eight directions; uses all cores when the platform can fork. -> {(i, k): (Img, foot)}"""
     global _JOBS
-    jobs = [(i, k) for i in range(len(models)) for k in range(8)]
+    jobs = [(i, k) for i in range(len(models)) for k in range(8) if not _ONLY or k in _ONLY.get(i, range(8))]
     out = {}
     procs = procs or int(os.environ.get('B3_PROCS', '0')) or (os.cpu_count() or 1)
     res = None
@@ -609,6 +783,8 @@ def render_all(models, procs=None):
 def register(reg, names=None):
     S = [s for s in specs() if names is None or s[0] in names]
     models = [s[1]() for s in S]
+    for s, M in zip(S, models):
+        m3.deep_views(M, s[0])
     done = render_all(models)
     for i, (name, _, door) in enumerate(S):
         M = models[i]

@@ -1367,7 +1367,7 @@ def build_all():
     import interior
     interior.build_furniture(reg)
     import importlib, os
-    for mod in ('props_a', 'props_b', 'f3_a', 'f3_b', 'f3_c', 'b3_buildings', 'b3_landmarks', 'veg2', 'hedge3', 'ship3', 'ship_art', 'glow3', 'w2_sprites', 'w3_interior', 'w3_town', 'w4_edges'):
+    for mod in ('props_a', 'props_b', 'f3_a', 'f3_b', 'f3_c', 'b3_buildings', 'b3_landmarks', 'veg2', 'hedge3', 'ship3', 'ship_art', 'glow3', 'w2_sprites', 'w3_interior', 'w3_town', 'w4_edges', 'w7_aussen'):
         if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), mod + '.py')):
             importlib.import_module(mod).register(reg)
     return SPRITES
