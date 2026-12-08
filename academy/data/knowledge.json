@@ -5656,7 +5656,7 @@
    "cat": "trait",
    "text": "She says she has already eaten far more often than she has.",
    "deep": false,
-   "how": "Watch her at the Commons kitchen for a few days.",
+   "how": "Watch her at the Commons kitchen for a few days; Mama Odalys says it out loud for her. She never jokes about it herself.",
    "sources": [
     {
      "scene": "ferry_livvie",
@@ -5778,6 +5778,141 @@
    "how": "Any scene at the infirmary.",
    "sources": []
   },
+  "livvie_11": {
+   "who": "livvie",
+   "cat": "trait",
+   "text": "She asks nearly everyone she meets whether they have any work for her.",
+   "deep": false,
+   "how": "Meet her; she asks before she has quite finished saying her name.",
+   "sources": [
+    {
+     "scene": "ferry_livvie",
+     "file": "34-lounge-b.js",
+     "day": 1,
+     "from": "08:30",
+     "to": "10:40",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Erstes Gespräch mit Livvie auf der Fähre",
+     "note": "fragt nach Arbeit"
+    },
+    {
+     "scene": "welcome_supper",
+     "file": "14-14-day1-commons.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "20:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Vorstellungsrunde beim Willkommensessen",
+     "note": "Mama Odalys: „skinny as a fork“"
+    }
+   ]
+  },
+  "livvie_12": {
+   "who": "livvie",
+   "cat": "trait",
+   "text": "She offers to referee or mediate other people's arguments, neutral and with a pen, for a coin each.",
+   "deep": false,
+   "how": "Have an argument within earshot of her: the Mess, Mama's kitchen, the Terraces, the lounge on the ferry.",
+   "sources": [
+    {
+     "scene": "table_settle",
+     "file": "11-11-ferry-lounge.js",
+     "day": 1,
+     "from": "08:30",
+     "to": "10:40",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Rowan baut mit Noor den zweiten Tisch",
+     "note": "Fähre, Lounge"
+    },
+    {
+     "scene": "talk_livvie_day2@cafeteria",
+     "file": "93-talk-g1.js",
+     "day": 2,
+     "from": "11:30",
+     "to": "14:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Livvie in der Mess am Tag 2",
+     "note": "Puddingstreit"
+    },
+    {
+     "scene": "lw_terr",
+     "file": "96-livvie-work.js",
+     "day": 3,
+     "from": "15:00",
+     "to": "18:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Erstes Treffen auf den Terrassen",
+     "note": "Duel Terraces"
+    },
+    {
+     "scene": "talk_tomi_bonfire",
+     "file": "93-talk-g2.js",
+     "day": 5,
+     "from": "19:00",
+     "to": "23:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Am Bonfire",
+     "note": "Livvie richtet die Wetten am Brett"
+    }
+   ]
+  },
+  "livvie_13": {
+   "who": "livvie",
+   "cat": "trait",
+   "text": "From her first Wednesday she referees the unranked tables on the Duel Terraces in the afternoons, paid by the hour out of Lucas Brennan's floor tin; she may not judge ranked games, because she has no Level-1 ticket.",
+   "deep": false,
+   "how": "Go down to the Terraces on an afternoon, or play an unranked game there while she is on.",
+   "sources": [
+    {
+     "scene": "lw_terr",
+     "file": "96-livvie-work.js",
+     "day": 3,
+     "from": "15:00",
+     "to": "18:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Livvie pfeift nachmittags die unranked Tische auf den Duel Terraces (werktags 15–18, Wochenende 13–17)",
+     "note": "Duel Terraces"
+    },
+    {
+     "scene": "duelw_*",
+     "file": "96-livvie-work.js",
+     "day": 3,
+     "from": "15:00",
+     "to": "18:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Rowan fordert jemanden auf den Terrassen heraus, während Livvie dort steht",
+     "note": "Duel Terraces, Herausforderung"
+    }
+   ]
+  },
+  "livvie_14": {
+   "who": "livvie",
+   "cat": "trait",
+   "text": "She picks up the shifts on the job board that nobody else has taken that week: the ferry, the nets, the card shop, the pawnshop, the spa, the design lab, the Mulligan.",
+   "deep": false,
+   "how": "Leave a shift on the board and go and see who is doing it.",
+   "sources": [
+    {
+     "scene": "lw_shift_<job>",
+     "file": "96-livvie-work.js",
+     "day": 4,
+     "from": "07:00",
+     "to": "20:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "An manchen Tagen arbeitet Livvie eine Schicht vom Brett, die Rowan diese Woche nicht angenommen hat",
+     "note": "Einsatzort der Schicht"
+    }
+   ]
+  },
   "livvie_like_1": {
    "who": "livvie",
    "cat": "like",
@@ -5820,7 +5955,7 @@
   "livvie_like_3": {
    "who": "livvie",
    "cat": "like",
-   "text": "Food shared casually ('I made too much') rather than given",
+   "text": "Being asked to settle something, for a fee",
    "deep": false,
    "how": "",
    "sources": [
@@ -5851,7 +5986,7 @@
   "livvie_like_4": {
    "who": "livvie",
    "cat": "like",
-   "text": "Praise for her designs",
+   "text": "Food shared casually ('I made too much') rather than given",
    "deep": false,
    "how": "",
    "sources": [
@@ -5871,7 +6006,7 @@
   "livvie_like_5": {
    "who": "livvie",
    "cat": "like",
-   "text": "People who are careful with other people's things",
+   "text": "Praise for her designs",
    "deep": false,
    "how": "",
    "sources": []
@@ -5879,7 +6014,7 @@
   "livvie_like_6": {
    "who": "livvie",
    "cat": "like",
-   "text": "Being walked home after a late shift",
+   "text": "People who are careful with other people's things",
    "deep": false,
    "how": "",
    "sources": []
@@ -5887,7 +6022,7 @@
   "livvie_like_7": {
    "who": "livvie",
    "cat": "like",
-   "text": "Honesty about money",
+   "text": "Being walked home after a late shift",
    "deep": false,
    "how": "",
    "sources": [
@@ -5907,7 +6042,7 @@
   "livvie_like_8": {
    "who": "livvie",
    "cat": "like",
-   "text": "Quiet",
+   "text": "Honesty about money",
    "deep": false,
    "how": "",
    "sources": [
@@ -5923,6 +6058,14 @@
      "note": "Runde 9 (Gesprächsstufen ausgebaut, Tag 1)"
     }
    ]
+  },
+  "livvie_like_9": {
+   "who": "livvie",
+   "cat": "like",
+   "text": "Quiet",
+   "deep": false,
+   "how": "",
+   "sources": []
   },
   "livvie_dislike_1": {
    "who": "livvie",
@@ -109328,6 +109471,80 @@
    ],
    "added_by": "k63-eigenheiten"
   },
+  "livvie_x_checks_tomi": {
+   "who": "livvie",
+   "cat": "habit",
+   "text": "She read Tomi's betting book upside down on the ferry, found the house's cut, and now checks his sums at a coin a page.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "ferry_tomi",
+     "file": "33-lounge-a.js",
+     "day": 1,
+     "from": "08:30",
+     "to": "10:40",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Erstes Gespräch mit Tomi auf der Fähre",
+     "note": "Fähre, Lounge"
+    },
+    {
+     "scene": "talk_tomi_post_placement",
+     "file": "93-talk-g2.js",
+     "day": 1,
+     "from": "16:00",
+     "to": "18:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Tomi zahlt nach den Placements aus",
+     "note": "Stufen von Bungalow 5"
+    }
+   ],
+   "added_by": "k63-eigenheiten"
+  },
+  "livvie_x_tomi_partner": {
+   "who": "livvie",
+   "cat": "relation",
+   "text": "She and Tomi work as a pair: he fronts the deals, she checks the sums, and they haggle with each other for sport. 'Partner price is the same as the price.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "talk_tomi_bonfire",
+     "file": "93-talk-g2.js",
+     "day": 5,
+     "from": "19:00",
+     "to": "23:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Am Bonfire"
+    },
+    {
+     "scene": "talk_livvie_town",
+     "file": "93-talk-g1.js",
+     "day": 6,
+     "from": "18:00",
+     "to": "21:30",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Nachtmarkt, Spießstand",
+     "note": "Tomi feilscht zum Spaß"
+    },
+    {
+     "scene": "talk_tomi_week2",
+     "file": "93-talk-g2.js",
+     "day": 8,
+     "from": "07:00",
+     "to": "23:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Woche 2",
+     "note": "Livvie prüft Tomis drittes Hauptbuch"
+    }
+   ],
+   "added_by": "k63-eigenheiten"
+  },
   "ines_x_lisbon_card": {
    "who": "ines",
    "cat": "history",
@@ -111335,7 +111552,7 @@
    "v": 1,
    "from": 4,
    "label": "teammates",
-   "text": "Trade partners: he fronts the deals, she does the sums.",
+   "text": "The island's two best hustlers. He fronts the deals, she does the sums; she checks his odds, he sends her work; and they argue about each other's prices in public, which both of them enjoy more than they let on. They size each other up on the ferry.",
    "public": true
   },
   "livvie>wren": {
@@ -111399,6 +111616,13 @@
    "from": 6,
    "label": "protégé",
    "text": "The treasurer counts the money into her hand and never comments on how often she is there. Livvie would work for her for nothing, and Imara would not allow it.",
+   "public": true
+  },
+  "livvie>lucas": {
+   "v": 0,
+   "from": 3,
+   "label": "employer",
+   "text": "He pays her by the hour from the floor tin to keep the unranked Terrace tables honest. She is the first person who has ever handed him an invoice.",
    "public": true
   },
   "marit>ashton": {
@@ -112105,7 +112329,7 @@
    "v": 1,
    "from": 4,
    "label": "teammates",
-   "text": "The only person he lets see both ledgers. He would flatten anyone who cheated her.",
+   "text": "The only person he lets see both ledgers. They size each other up on the ferry (she finds the house's cut in his odds); by the first weekend they are partners who haggle with each other for sport. He would flatten anyone who cheated her.",
    "public": true
   },
   "tomi>nathan": {
@@ -113701,7 +113925,7 @@
    "v": 2,
    "from": 2,
    "label": "friends",
-   "text": "Skinny as a fork and proud as a queen. Odalys feeds her by stealth.",
+   "text": "Skinny as a fork and proud as a queen. Odalys feeds her by stealth and tells her so, loudly, at every meal.",
    "public": true
   },
   "odalys>nathan": {
@@ -115963,6 +116187,13 @@
    "from": 0,
    "label": "colleagues",
    "text": "Year-mates on the judging track; she runs the ladder table, he the floor. They have never disagreed on a ruling.",
+   "public": true
+  },
+  "lucas>livvie": {
+   "v": 0,
+   "from": 3,
+   "label": "employer",
+   "text": "The Game Design first-year who watches the unranked tables for two coins an hour. Her rulings are right; she hands him an invoice every Friday, and he does not know what to do with it.",
    "public": true
   },
   "tariq>leona": {

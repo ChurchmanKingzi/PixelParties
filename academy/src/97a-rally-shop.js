@@ -3,7 +3,8 @@
 // Spielgestalter 6.12.2026:
 //   · DRAFT (violett, once): Dex und Mika, hintere Tische der Sleeve & Binder (card_shop). Mini-Draft mit der Technik des Friday Night
 //     Draft (fnd.js, window.PPFnd.core: derselbe Wochen-Cube, dieselben Pick-Profile, Seltenheiten, Hausregel „Hero box“, Deckvorschlag,
-//     Prüfung und Deck-Builder io.editCustomDeck mit dem Draft-Pool, Abilities frei). Pod aus VIER: Rowan, Ashton (links, pickt nach
+//     Prüfung und Deck-Builder io.editCustomDeck mit dem Draft-Pool, Abilities frei). Anzeige im Spiel (Spielgestalter 8.12.2026: „sollte
+//     das schon existierende Draft-System nutzen“): Draft- und Deckbau-Screen des Cube Draft (io.draftScreen, siehe „Oberfläche“ unten). Pod aus VIER: Rowan, Ashton (links, pickt nach
 //     Glanz: Profil „weak“), Mika („strong“), Victoria („weak“). Drei GROSSE Packs à 16 wie beim FND (2 Heroes + 14), Richtung wechselt
 //     je Pack, 48 Picks (Spielgestalter 7.12.2026: „Mach da 3 draus“; vorher 3 × 12 = 36, Abilities füllten dann rund die Hälfte des Decks).
 //     Der Wochen-Cube (512 Karten, 64 Heroes) reicht für 4 × 3 × 16 = 192 Karten (24 Heroes + 168 andere).
@@ -17,7 +18,8 @@
 //     NEULADEN (Spielgestalter 7.12.2026: „cheesy, aber Draft kostet sowieso Zeit“): Wer während Draft, Deckbau oder Duell neu lädt (oder
 //     das Spiel verlässt), steht wieder VOR dem Draft: Station offen, kein RL.FAIL, keine Karten, der angefangene Draft samt Würfelsamen
 //     verworfen (Dex mischt neu, Szene „redeal“). Erkannt an der Kennung der Seitenladung (SID): ein laufender Zustand aus einer anderen
-//     Ladung ist verwaist. Der echte Timer s.rally.ms läuft weiter (97-rally.js sichert ihn beim Verlassen der Seite) — die Zeit ist der Preis.
+//     Ladung ist verwaist. Wer so aus dem laufenden Duell gegen Mika aussteigt, bekommt einen Fehlversuch (RL.miss, +15 min im Register);
+//     Neuladen während Draft oder Deckbau kostet nichts (Spielgestalter 8.12.2026: es zählen nur Versuche).
 //     Zustand RL.sst(s, "draft"): { seen, seed, sid, stage: ""|"draft"|"build"|"ready"|"duel"|"won"|"lost", cur (laufender Draft:
 //     key, cube, round, pick, packs, pools, rar, talk; nach dem Draft pool, box, deck, mika), kept, redeal (Zahl), told }.
 //   · SWAP (orange, wiederholbar): Josie. Tag 2 ist ein Dienstag, und dienstags hat die Mulligan zu (94-town-0.js OPEN_MUL; Josie:
@@ -61,15 +63,22 @@ const dst = (s) => RL.sst(s, "draft");
 // beim Szenenstart ebenso (ein Duell, auf das keine Szene mehr wartet). Dann: alles zurück auf VOR den Draft (redeal), Timer bleibt.
 const SID = Math.random().toString(36).slice(2, 10), LIVE = ["draft", "build", "ready", "duel"];
 DR.stale = (s) => { const d = (s && s.rally && s.rally.st && s.rally.st.draft) || null; return !!d && LIVE.indexOf(d.stage || "") >= 0 && (d.stage === "duel" || d.sid !== SID); };
-DR.redeal = (s) => { const d = dst(s); delete d.cur; delete d.seed; delete d.sid; d.stage = ""; d.redeal = (d.redeal || 0) + 1; d.told = 0; };
+DR.redeal = (s) => { const d = dst(s); if (d.stage === "duel") RL.miss(s, "draft"); delete d.cur; delete d.seed; delete d.sid; d.stage = ""; d.redeal = (d.redeal || 0) + 1; d.told = 0; };
 // Gleich nach dem Laden aufräumen und speichern (auch am Account), damit Laufzettel und Zustand überall stimmen
 if (typeof window !== "undefined" && window.setInterval) { const iv = setInterval(() => { try { if (typeof S === "undefined" || !S) return; clearInterval(iv); if (DR.stale(S)) { DR.redeal(S); save(); } } catch (e) {} }, 300); }
-DR.ready = () => { const k = K(); return !!(k && k.data && (k.data().cubes || {})[k.cubeOf(2)]); };
+// NUR KARTEN OHNE ARCHETYP (Spielgestalter 8.12.2026: „viele Karten, die einfach nichts bewirken, weil sie Archetype-abhängig sind“):
+// Packs und Heldenkiste des Rallye-Drafts nehmen aus dem Wochen-Cube nur Karten ohne Archetyp (Kartendaten aus cards-ui.js, Feld ar).
+// Der Cube reicht dafür (ohne Archetyp je Cube rund 50 Heroes und 255–273 andere; gebraucht 24 + 168). Der Friday Night Draft (fnd.js)
+// bleibt beim ganzen Cube: acht Plätze brauchen 336 andere Karten.
+const plain = (n) => { const c = C().card ? C().card(n) : null; return !!c && !String(c.ar || c.archetype || "").trim(); };
+const cardsReady = () => { const k = K(), cube = (k.data().cubes || {})[k.cubeOf(2)] || []; return !!(cube.length && C().card && C().card(cube[0])); };
+DR.ready = () => { const k = K(); if (!(k && k.data && (k.data().cubes || {})[k.cubeOf(2)])) return false;
+  if (!cardsReady()) { try { if (C().load) C().load(); } catch (e) {} return false; } return true; };
 DR.stage = (s) => dst(s).stage || "";
 // Packs: je Pack zwei Heroes und vierzehn andere Karten aus dem Cube der Woche (wie packsOf in fnd.js, nur vier Plätze); aus dem Schlüssel
 // (Tag + Würfelsamen der Station). Ein Neuladen verwirft den Samen: neuer Tisch, neue Packs.
 function packsOf(cur, round) {
-  const k = K(), r = k.rng(cur.key + ":packs"), cube = k.shuffle(k.data().cubes[cur.cube] || [], r);
+  const k = K(), r = k.rng(cur.key + ":packs"), cube = k.shuffle((k.data().cubes[cur.cube] || []).filter(plain), r);
   const heroes = cube.filter(k.isHero), rest = cube.filter(n => !k.isHero(n)), all = [];
   for (let p = 0; p < SEATS.length * BOOSTERS; p++) all.push(k.shuffle(heroes.slice(p * 2, p * 2 + 2).concat(rest.slice(p * (PACK - 2), (p + 1) * (PACK - 2))), r));
   return all.slice(round * SEATS.length, (round + 1) * SEATS.length);
@@ -118,7 +127,7 @@ DR.pick = (name) => {
 function finishDraft(cur) {
   const k = K(), d = dst(S);
   const box = (pool, tag) => { const names = new Set(pool.filter(k.isHero).map(k.firstName)), r = k.rng(cur.key + ":box:" + tag), out = [];
-    for (const h of k.shuffle(k.data().box || [], r)) { if (names.size >= 3) break; if (!names.has(k.firstName(h))) { names.add(k.firstName(h)); out.push(h); } } return out; };
+    for (const h of k.shuffle((k.data().box || []).filter(plain), r)) { if (names.size >= 3) break; if (!names.has(k.firstName(h))) { names.add(k.firstName(h)); out.push(h); } } return out; };
   cur.pool = cur.pools[0].slice(); cur.box = box(cur.pool, "rowan");
   const mc = { day: cur.day, pool: cur.pools[2].slice(), rar: cur.rar }; mc.box = box(mc.pool, "mika");
   cur.deck = k.suggest(cur); cur.deck.id = "rally_draft"; cur.deck.name = "Rally Draft";
@@ -140,17 +149,78 @@ DR.keep = (s) => { const cur = dst(s).cur; if (!cur || !Array.isArray(cur.pool))
   const m = new Map(); for (const n of cur.pool) { const r = cur.rar[n] || "common", key = JSON.stringify([n, r]); m.set(key, (m.get(key) || 0) + 1); }
   return [...m.entries()].map(([key, k]) => { const [n, r] = JSON.parse(key); return [n, k, r]; }); };
 
-// ── Oberfläche (Overlay wie fnd.js; Klassen fnd-*/ppc-* aus fnd.js und cards-ui.js) ──
+// ── Oberfläche ──
+// Im Spiel: die Draft-Screens des Spiels (io.draftScreen → app-academy.jsx → CubeDraftScreen / CubeDraftBuildScreen aus app-main.jsx:
+// Pack mit Karten-Tooltips, Pool-Leiste, Ring der Mitspieler, danach der Cube-Deckbau mit freien Abilities und Vorschlag als Startdeck).
+// Die Academy rechnet weiter alles selbst (Packs, Picks der drei anderen, Deckvorschlag, Prüfung) und schickt nach jedem Schritt eine
+// neue Ansicht. Ohne Spiel (Artefakt-Fassung): das alte Overlay wie fnd.js (Klassen fnd-*/ppc-* aus fnd.js und cards-ui.js).
 let doneFn = null;
-DR.run = () => new Promise((res) => { doneFn = res; draw(); });
-const closeUI = () => { const o = $("overlay"); if (o) { o.hidden = true; o.innerHTML = ""; } const f = doneFn; doneFn = null; if (f) f(); };
+const SCREEN = () => { try { return (typeof io !== "undefined" && io && io.draftScreen) || null; } catch (e) { return null; } };
+DR.run = () => new Promise((res) => {
+  doneFn = res;
+  const scr = SCREEN(); if (scr) scr.open({ pick: (n) => DR.pick(n), ready: (deck) => DR.submit(deck), close: () => closeUI(true) });
+  draw();
+});
+const closeUI = (fromScreen) => {
+  const o = $("overlay"); if (o) { o.hidden = true; o.innerHTML = ""; }
+  const scr = SCREEN(); if (scr && !fromScreen) scr.end();
+  const f = doneFn; doneFn = null; if (f) f();
+};
 const label = (id) => { if (id === "rowan") return "You"; try { return (S.names && S.names[id]) || (W.cast[id] && W.cast[id].name) || id; } catch (e) { return id; } };
 const talk = (id, t) => "<div class=\"fnd-talk\"><b>" + esc(String(label(id)).split(" ")[0].toUpperCase()) + "</b>" + esc(t) + "</div>";
+const first = (id) => String(label(id)).split(" ")[0];
 const TYPE = { H: "Hero", C: "Creature", S: "Spell", A: "Attack", R: "Artifact", P: "Potion" };
-async function draw() {
-  const o = $("overlay"), d = dst(S), cur = d.cur;
+const fromSeat = (cur) => SEATS[(0 - (cur.round % 2 === 0 ? 1 : -1) + SEATS.length) % SEATS.length];
+const listOf = (o) => { const out = []; for (const [n, k] of Object.entries(o || {})) for (let i = 0; i < k; i++) out.push(n); return out; };
+// Ansicht für CubeDraftScreen (Form wie cubeDraftPlayerView in server.js): Rowan sitzt auf Platz 0, die Packs wandern in geraden Runden
+// zum nächsten Platz ('left' = im Ring nach unten), in ungeraden zurück.
+function pickView(cur) {
+  const rar = rarFn(cur), pack = (cur.packs[0] || []).slice(), rarities = {};
+  for (const n of pack.concat(cur.pools[0])) { const r = rar(n); if (r && r !== "common") rarities[n] = r; }
+  return { mode: "pick",
+    draft: { round: cur.round, totalRounds: BOOSTERS, pickInRound: cur.pick, totalPicks: PICKS, myPack: pack, myPool: cur.pools[0].slice(),
+      myPendingPick: null, myPicked: false, rarities, seatOrder: SEATS.map((_, i) => i), seatIdx: 0,
+      players: SEATS.map(id => ({ username: id === "rowan" ? "You" : first(id), isBot: false })), seatPicked: SEATS.map(() => false),
+      direction: cur.round % 2 === 0 ? "left" : "right", timerDisabled: true, suspended: false, isSpectator: false },
+    note: (cur.pick ? "This pack came from " + label(fromSeat(cur)) + "." : "Your own pack.") + " Hover a card for its text, click it to take it. One sitting, one game against Mika.",
+    talk: (cur.talk || []).map(([id, t]) => [first(id), t]) };
+}
+// Ansicht für CubeDraftBuildScreen: Pool = Draft + Dex' Heldenkiste, Abilities frei (nur die der Kampagne), Startdeck = Vorschlag
+function buildView(cur, problems) {
+  const k = K(), rarities = {};
+  for (const n of cur.pool) if (cur.rar[n] && cur.rar[n] !== "common") rarities[n] = cur.rar[n];
+  const d = cur.deck, talkL = [[first("dex"), "Sixty in the main, three Heroes. Abilities are on the house. Then one game."]];
+  if ((cur.box || []).length) talkL.push([first("dex"), "Short on Heroes? Hero box: " + cur.box.map(x => String(x).split(",")[0]).join(" and ") + ". Borrowed, not yours."]);
+  return { mode: "build", problems: problems || [],
+    build: { buildKey: cur.key, pool: cur.pool.concat(cur.box || []), rarities, cubeName: "Rally Draft", freeAbilities: k.abilities(), noSideDeck: true,
+      initialDeck: { name: d.name, heroes: (d.heroes || []).slice(0, 3), mainDeck: listOf(d.main), potionDeck: listOf(d.potions) } },
+    note: "The suggested deck is already built. Change it if you like. Win, and every card you drafted is yours to keep (not for the rally deck).",
+    talk: talkL };
+}
+// Fertiges Deck aus dem Cube-Deckbau ({ name, heroes: [{ hero }…], mainDeck, potionDeck }) in die Form der Kampagne; Prüfung wie fnd.js
+DR.submit = (deck) => {
+  const k = K(), d = dst(S), cur = d.cur; if (!k || !cur || d.stage !== "build" || !deck) return;
+  const cnt = (a) => { const o = {}; for (const n of Array.isArray(a) ? a : []) if (typeof n === "string") o[n] = (o[n] || 0) + 1; return o; };
+  const heroes = (Array.isArray(deck.heroes) ? deck.heroes : []).map(h => h && h.hero).filter(h => typeof h === "string").slice(0, 3);
+  const nd = { id: cur.deck.id, name: String(deck.name || cur.deck.name).slice(0, 40), heroes, main: cnt(deck.mainDeck), potions: cnt(deck.potionDeck),
+    rar: { main: {}, potions: {}, heroes: heroes.map(h => ({ hero: cur.rar[h] || "common" })) } };
+  for (const n of listOf(nd.main)) k.addRar(nd.rar.main, n, cur.rar[n]);
+  for (const n of listOf(nd.potions)) k.addRar(nd.rar.potions, n, cur.rar[n]);
+  const pr = k.problems(cur, nd);
+  mutate(() => { cur.deck = nd; if (!pr.length) d.stage = "ready"; });
+  if (pr.length) return draw(pr);
+  try { sfx("ui_click", .35); } catch (e) {}
+  closeUI();
+};
+async function draw(problems) {
+  const o = $("overlay"), d = dst(S), cur = d.cur, scr = SCREEN();
   if (C().load) { try { await C().load(); } catch (e) {} }
   if (!cur || !K()) return closeUI();
+  if (scr) {
+    if (d.stage === "draft") return scr.show(pickView(cur));
+    if (d.stage === "build") return scr.show(buildView(cur, problems));
+    return closeUI();
+  }
   o.hidden = false;
   if (d.stage === "draft") return drawDraft(cur, o);
   if (d.stage === "build") return drawBuild(cur, o);
@@ -158,7 +228,7 @@ async function draw() {
 }
 function drawDraft(cur, o) {
   const k = K(), pack = cur.packs[0] || [], rar = rarFn(cur);
-  const from = SEATS[(0 - (cur.round % 2 === 0 ? 1 : -1) + SEATS.length) % SEATS.length];
+  const from = fromSeat(cur);
   let h = "<div><h2>Rally draft</h2><div class=\"fnd-top\"><span>Pack <b>" + (cur.round + 1) + "/" + BOOSTERS + "</b></span><span>Pick <b>" + (cur.pick + 1) + "/" + PACK + "</b></span>" +
     "<span>" + (cur.pick ? "This pack came from " + esc(label(from)) : "Your own pack") + "</span><span>One sitting, one game against Mika</span></div>";
   for (const [id, t] of cur.talk || []) h += talk(id, t);
@@ -395,6 +465,7 @@ scene("rl_swap", { background: "harbor", steps: [
   ], [
     WH(() => !!dErr(), { say: "josie", text: "\"That never got started. Doesn't count. Crate's still here.\"" }),
     WH(() => !!dErr(), { end: true }),
+    RL.MISS("swap"),
     { say: "josie", text: "\"Your deck beat my deck. Congratulations, sort of.\" She squares both stacks. \"Look at what it did to you. Then sit back down.\"" },
     { show: "ashton" },
     { say: "ashton", text: "\"Beaten by your own cards, old thing. There's a sermon in that somewhere. I shan't give it.\" He gives it." },

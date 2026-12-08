@@ -229,6 +229,8 @@
     [/^stall_/, 'A market stall. The owner is somewhere near; the prices are on a card.'],
     [/^boat_/, 'A small boat, pulled up above the tide line.'],
     [/^mailbox/, 'A mailbox.'],
+    [/^duel_table_p/, 'Two students in the middle of a duel. Neither of them looks up.'],
+    [/^duel_fan/, 'A student watching the game at the next table.'],
     [/^duel_table/, 'An outdoor duel table, bolted down against the wind.'],
   ];
   const LOOK_DE = 'Leertaste / Enter: ansehen, ansprechen';

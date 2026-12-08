@@ -1,9 +1,8 @@
 # -*- coding: utf-8 -*-
 """Outdoors, eighth group of sprites (NAMES: numbered after w7_aussen, so no older number moves):
 
-  1. The Duel Terraces (campus_west): retaining walls with a railing (ter_wall, ter_pier), flights of steps (ter_stairs,
-     flat), big stone duel tables with two or four play mats and stone benches (duel_slab_*; the *_aw ones stand under a
-     striped awning), a results board (ter_board), a row of spectator steps (ter_seats).
+  1. The Duel Terraces (campus_west): the results board (ter_board); the duel table, the people at it and the walls
+     of the lawn terraces are in w9_duel.py and registered here.
   2. The pool (campus_sw): the tiled basin as ONE flat sprite laid over the water cells (pool_basin: coping stones with a
      lit edge, overflow gutter, tiled inner wall, shallow and deep end in dither, lane lines on the floor, lane ropes in
      dorm colours), starting blocks, ladders, the lifeguard's high chair, the diving tower, showers, a life ring, flags,
@@ -13,14 +12,13 @@ Where these stand is laid out in w8_plan.py (not a sprite source: changing a lay
 All sizes follow the figure (17 x 31 px)."""
 import math
 from pal import Img, RAMP, tone
+import w9_duel as _w9
 
 POOL_W, POOL_H = 18, 6                 # water cells of the basin (the sprite adds one cell of coping all round)
-AWN = ('red', 'teal', 'blue', 'yellow')
 FLAGS = ('red', 'blue', 'yellow', 'teal', 'purple')
-NAMES = {'ter_wall', 'ter_pier', 'ter_stairs', 'ter_board', 'ter_seats', 'duel_slab_a', 'duel_slab_b', 'duel_slab_c',
-         'pool_basin', 'pool_block', 'pool_ladder', 'pool_guard', 'pool_tower', 'pool_shower', 'pool_ring',
+NAMES = {'ter_board', 'pool_basin', 'pool_block', 'pool_ladder', 'pool_guard', 'pool_tower', 'pool_shower', 'pool_ring',
          'swim_ring', 'beach_ball', 'pool_bag', 'wet_steps', 'lawn_a', 'lawn_b', 'lawn_shade', 'lawn_tuft'} \
-    | set('duel_slab_a_aw_' + c for c in AWN) | set('duel_slab_b_aw_' + c for c in AWN) | set('pool_flag_' + c for c in FLAGS)
+    | set('pool_flag_' + c for c in FLAGS) | _w9.NAMES
 
 
 def C(r, i):
@@ -33,165 +31,7 @@ def fill(im, x0, y0, w, h, ramp, t, fn=None):
             im.p(x, y, tone(ramp, t + (fn(x, y) if fn else 0), x, y))
 
 
-# ───────────────────────── the Duel Terraces ─────────────────────────
-def _face(im, x0, y0, w, h, seed=0):
-    """A retaining wall's face: coursed stone, darker towards its foot, a dark joint line under the cap."""
-    for y in range(h):
-        for x in range(w):
-            course = y // 5
-            joint = (y % 5 == 4) or ((x + seed + (course % 2) * 4) % 8 == 7)
-            v = 2.3 - y * 0.07 - (0.9 if joint else 0) + (0.35 if (x * 7 + course * 13 + seed) % 11 == 0 else 0)
-            im.p(x0 + x, y0 + y, tone('cobble', v, x0 + x, y0 + y))
-    for x in range(w):
-        im.p(x0 + x, y0, C('cobble', 0))
-
-
-FACE = 30                              # height of a retaining wall's face in pixels: it stands on two rows of cells
-
-
-def ter_wall():
-    """One cell of retaining wall under the edge of the terrace above (two rows deep on the map): an iron railing on the
-    cap, the lit cap stone, the coursed face, a strip of shade on the pavement at its foot."""
-    im = Img(16, 12 + 4 + FACE + 3)
-    top = 12
-    for x in range(16):                                       # the cap: the edge of the upper terrace catches the light
-        im.p(x, top, C('plaza', 3)); im.p(x, top + 1, C('plaza', 3)); im.p(x, top + 2, C('plaza', 2 if x % 8 else 1)); im.p(x, top + 3, C('plaza', 1))
-    _face(im, 0, top + 4, 16, FACE)
-    for x in range(16):                                       # the shade at its foot
-        im.p(x, top + 4 + FACE, C('dark', 3))
-        if x % 2:
-            im.p(x, top + 5 + FACE, C('dark', 3))
-        if x % 4 == 1:
-            im.p(x, top + 6 + FACE, C('dark', 3))
-    for x in range(16):                                       # the railing: two rails, a baluster every four pixels
-        im.p(x, 2, C('slate', 3)); im.p(x, 3, C('slate', 1))
-        im.p(x, 8, C('slate', 2))
-        if x % 4 == 1:
-            for y in range(4, top):
-                im.p(x, y, C('slate', 2 if y % 2 else 1))
-    for y in range(0, top):                                   # a post
-        im.p(7, y, C('slate', 3)); im.p(8, y, C('slate', 0))
-    return im
-
-
-def ter_pier():
-    """The end of a run of wall: a stone pier with a ball finial, taller than the railing."""
-    hh = 12 + 4 + FACE
-    im = Img(16, hh + 9)
-    for y in range(8, hh + 8):
-        for x in range(2, 14):
-            joint = (y - 8) % 6 == 5
-            v = 2.7 - (x - 2) * 0.11 - (0.8 if joint else 0) - (y - 8) * 0.014
-            im.p(x, y, tone('plaza', v, x, y))
-    for x in range(1, 15):
-        im.p(x, 7, C('plaza', 3)); im.p(x, 8, C('plaza', 3 if x < 9 else 2)); im.p(x, 9, C('plaza', 0))
-        im.p(x, hh + 6, C('plaza', 1)); im.p(x, hh + 7, C('plaza', 0))
-    for dy in range(-3, 4):
-        for dx in range(-3, 4):
-            if dx * dx + dy * dy <= 10:
-                im.p(8 + dx, 3 + dy, tone('cobble', 2.6 - dx * 0.35 + (-dy) * 0.25, dx, dy))
-    im.outline()
-    return im
-
-
-def ter_stairs():
-    """A flight of steps through the wall, three cells wide and as long as the wall is high, seen from above: lit treads,
-    dark risers, a cheek stone each side."""
-    hh = FACE + 6
-    im = Img(48, hh)
-    for y in range(hh):
-        step = y // 4
-        for x in range(48):
-            if x < 4 or x > 43:                               # cheeks
-                im.p(x, y, tone('plaza', 2.5 - (1.2 if x in (3, 44) else 0) + (0.5 if x in (0, 47) else 0) - y * 0.02, x, y))
-            else:
-                r = y % 4
-                v = (3.0 if r == 0 else 2.6 if r == 1 else 1.7 if r == 2 else 0.2) - step * 0.05
-                if (x + step * 5) % 13 == 0 and r < 2:
-                    v -= 0.5
-                im.p(x, y, tone('plaza', v, x, y))
-    for y in range(hh):                                       # a hand rail down the middle
-        im.p(23, y, C('slate', 3)); im.p(24, y, C('slate', 1))
-    return im
-
-
-def _mat(im, x0, y0, col, flip=False):
-    """A play mat as it lies on a table (13 x 5 px): a coloured cloth with a pale border, card zones marked on it."""
-    for y in range(5):
-        for x in range(13):
-            edge = x in (0, 12) or y in (0, 4)
-            zone = (x in (2, 3, 5, 6, 8, 9)) and (y in (1, 2) if not flip else y in (2, 3))
-            c = C('white', 3) if edge else C(col, 3) if zone else C(col, 1 if (x + y) % 2 and y == (3 if not flip else 1) else 2)
-            im.p(x0 + x, y0 + y, c)
-    im.p(x0 + 11, y0 + (1 if not flip else 3), C('gold', 3))  # a die
-
-
-def _slab(im, x0, y0, w, mats, holo=True):
-    """A stone duel table: the slab (9 px of top, 5 of front), stone benches behind and in front. Top left at (x0, y0);
-    takes 32 px of height. `mats` = [(x, colour)] pairs of play mats facing each other."""
-    for x in range(x0 + 3, x0 + w - 3):                       # the bench behind
-        for y in range(y0 + 1, y0 + 7):
-            v = 2.6 if y < y0 + 4 else 1.5
-            im.p(x, y, tone('cobble', v - (0.8 if (x - x0) % 16 == 15 else 0) - (0.5 if x > x0 + w - 6 else 0), x, y))
-    for y in range(y0 + 8, y0 + 20):                          # the slab's top
-        for x in range(x0, x0 + w):
-            v = 3.0 - (x - x0) * (0.5 / w) - (0.5 if ((x * 5 + y * 3) % 17 == 0) else 0)
-            im.p(x, y, tone('plaza', v, x, y))
-    for x in range(x0, x0 + w):                               # its front edge and the leg slabs
-        im.p(x, y0 + 20, C('plaza', 1))
-        for y in range(y0 + 21, y0 + 25):
-            leg = (x - x0) < 5 or (x0 + w - 1 - x) < 5 or abs(x - x0 - w // 2) < 2
-            im.p(x, y, tone('cobble', (1.9 if leg else 0.6) - (y - y0 - 21) * 0.2, x, y) if leg or y == y0 + 21 else C('dark', 2) if (x + y) % 2 else None)
-    for mx, col in mats:
-        _mat(im, x0 + mx, y0 + 9, col, False)
-        _mat(im, x0 + mx, y0 + 14, col, True)
-        if holo:                                              # the small flat holograms over the mats
-            for hx_, hc in ((mx + 3, 'sea'), (mx + 8, 'pink')):
-                im.p(x0 + hx_, y0 + 11, C(hc, 3)); im.p(x0 + hx_, y0 + 12, C('foam', 2)); im.p(x0 + hx_ + 1, y0 + 12, C(hc, 2))
-                im.p(x0 + hx_, y0 + 15, C('foam', 2)); im.p(x0 + hx_ + 1, y0 + 16, C(hc, 3))
-    for x in range(x0 + 3, x0 + w - 3):                       # the bench in front
-        for y in range(y0 + 26, y0 + 32):
-            v = 2.8 if y < y0 + 29 else 1.4
-            im.p(x, y, tone('cobble', v - (0.8 if (x - x0) % 16 == 15 else 0) - (0.5 if x > x0 + w - 6 else 0), x, y))
-
-
-def _awning(im, x0, y0, w, col):
-    """A striped awning on four posts over a table: the cloth (14 px, seen from above and in front), a scalloped valance,
-    the two front posts down to the ground at y0 + 46 (the rear ones stand behind the cloth)."""
-    for y in range(14):
-        for x in range(w):
-            stripe = ((x + 2) // 6) % 2 == 0
-            v = 2.9 - y * 0.09 - x * (0.4 / w)
-            im.p(x0 + x, y0 + y, tone(col if stripe else 'white', v if stripe else v + 0.2, x0 + x, y0 + y))
-    for x in range(w):
-        im.p(x0 + x, y0, C('white', 3))
-        stripe = ((x + 2) // 6) % 2 == 0
-        for k in range(3 if (x % 6) in (1, 2, 3, 4) else 2):  # the valance
-            im.p(x0 + x, y0 + 14 + k, C(col if stripe else 'white', 1 if k else 0 if stripe else 1))
-    for px_ in (x0 + 1, x0 + w - 3):
-        for y in range(y0 + 16, y0 + 46):
-            im.p(px_, y, C('white', 3)); im.p(px_ + 1, y, C('white', 1))
-    for x in range(w):                                        # the shade it throws on the table: every other pixel darkened is done by the engine's shadow; here only a dark line under the cloth
-        if (x % 2) == 0:
-            im.p(x0 + x, y0 + 17, C('dark', 3))
-
-
-def duel_slab(kind, awn=None):
-    """kind 'a': three cells wide, one duel; 'b': four cells, two duels side by side; 'c': two cells, a small table."""
-    w = {'a': 44, 'b': 60, 'c': 28}[kind]
-    mats = {'a': [(15, 'teal')], 'b': [(7, 'red'), (39, 'blue')], 'c': [(7, 'purple')]}[kind]
-    W_ = w + 4
-    if awn:
-        im = Img(W_ + 4, 34 + 16)
-        _slab(im, 4, 17, w, mats)
-        _awning(im, 1, 1, w + 6, awn)
-    else:
-        im = Img(W_, 34)
-        _slab(im, 2, 1, w, mats)
-    im.outline()
-    return im
-
-
+# ───────────────────────── the Duel Terraces (tables, people, walls: w9_duel) ─────────────────────────
 def ter_board():
     """The results board of the terraces: a slate board in a timber frame under a small roof, chalked ladders of names."""
     im = Img(34, 40)
@@ -215,22 +55,6 @@ def ter_board():
     for px_ in (5, 28):                                       # the legs
         for y in range(30, 39):
             im.p(px_, y, C('plank', 3)); im.p(px_ + 1, y, C('wood', 1))
-    im.outline()
-    return im
-
-
-def ter_seats():
-    """Three stone steps to sit on and watch, two cells wide (they rise towards the back)."""
-    im = Img(34, 28)
-    for i in range(3):
-        y0 = 1 + i * 8
-        for x in range(1, 33):
-            for y in range(y0, y0 + 5):
-                im.p(x, y, tone('plaza', 3.0 - (y - y0) * 0.12 - (x - 1) * 0.012 - (0.7 if x % 11 == 10 else 0), x, y))
-            for y in range(y0 + 5, y0 + 9):
-                im.p(x, y, tone('cobble', 1.9 - (y - y0 - 5) * 0.4 - (0.6 if x % 11 == 10 else 0), x, y))
-    im.p(6, 3, C('red', 2)); im.p(7, 3, C('red', 3)); im.p(8, 3, C('red', 2))          # a cushion somebody left
-    im.p(6, 4, C('red', 1)); im.p(7, 4, C('red', 2)); im.p(8, 4, C('red', 1))
     im.outline()
     return im
 
@@ -562,12 +386,7 @@ def lawn(kind):
 
 def sprites():
     """[(name, Img, foot, flat)]"""
-    out = [('ter_wall', ter_wall(), (1, 2), False), ('ter_pier', ter_pier(), (1, 2), False), ('ter_stairs', ter_stairs(), (0, 0), True),
-           ('ter_board', ter_board(), (2, 1), False), ('ter_seats', ter_seats(), (2, 2), False),
-           ('duel_slab_a', duel_slab('a'), (3, 2), False), ('duel_slab_b', duel_slab('b'), (4, 2), False), ('duel_slab_c', duel_slab('c'), (2, 2), False)]
-    for c in AWN:
-        out.append(('duel_slab_a_aw_' + c, duel_slab('a', c), (3, 2), False))
-        out.append(('duel_slab_b_aw_' + c, duel_slab('b', c), (4, 2), False))
+    out = [('ter_board', ter_board(), (2, 1), False)] + _w9.sprites()
     out += [('pool_basin', pool_basin(), (0, 0), True), ('pool_block', pool_block(), (1, 1), False), ('pool_ladder', pool_ladder(), (1, 1), False),
             ('pool_guard', pool_guard(), (2, 1), False), ('pool_tower', pool_tower(), (2, 2), False), ('pool_shower', pool_shower(), (1, 1), False),
             ('pool_ring', pool_ring(), (1, 1), False), ('swim_ring', swim_ring(), (0, 0), True), ('beach_ball', beach_ball(), (0, 0), True),

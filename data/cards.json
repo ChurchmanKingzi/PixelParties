@@ -18545,7 +18545,7 @@
     "hp": null,
     "atk": null,
     "cost": 2,
-    "effect": "Take permanent control of all cards on the board that are originally owned by you. You may place any Creatures, Spells and Artifacts affected by this effect into the Support Zones of any Heroes you control. If you activate this card while your opponent controls no cards originally owned by you, draw 1 card instead.",
+    "effect": "Take permanent control of all cards on the board that are originally controlled by you. You may place any Creatures, Spells and Artifacts affected by this effect into the Support Zones of any Heroes you control. If you activate this card while your opponent controls no cards originally controlled by you, draw 1 card instead.",
     "archetype": "",
     "setID": "PP SOB",
     "banned": "",

@@ -12,6 +12,8 @@
 //            z. B. RL.problems gegen die Rallye-Box) und fixDeck() (async, öffnet den passenden Deck-Builder statt des normalen).
 //            Ohne checkDeck wird ein opponentDeckOverride nur grob geprüft (3 Heroes, 60 Karten im Hauptdeck). Nach dem Duell
 //            steht ein Startfehler in io.duelError (sonst null), damit eine Szene ihn von einer echten Niederlage unterscheiden kann.
+//            Sprüche im Duell (step.lines oder die der Figur aus academy-lines.json) sind mit „Rowan“/„Vance“ geschrieben; playerFirst/
+//            playerLast gehen mit, server.js (academyNameSwap) setzt den gewählten Namen ein wie sub() in den Szenen.
 //            Ergebnis im Detail: io.lastDuel = { duel, won, turns, goal, goalMet } (turns = Rowans begonnene eigene Züge).
 //   Duellziel (Renn- und Ausdauerduelle; zuerst Town Rally 97e-rally-harbor.js, später auch in der Stadt nutzbar): ein Duell-Schritt mit
 //            `goal: { winBy: X }` (Rennen: gewinnen bis zum ENDE des X. eigenen Zugs — egal wer anfängt, Rowan hat genau X eigene Züge;
@@ -122,13 +124,20 @@
   }
 
   // ── Nachrichten vom Spiel ──
-  let waiter = null, deckWaiter = null, custom = null;
+  let waiter = null, deckWaiter = null, custom = null, draftH = null;
   const asks = {};
   const ask = (msg, reply, ms) => new Promise((res, rej) => { asks[reply] = res; send(msg); setTimeout(() => { if (asks[reply] === res) { delete asks[reply]; rej(new Error('timeout')); } }, ms); });
   window.addEventListener('message', (e) => {
     if (e.origin !== ORIGIN || !e.data || e.data.pp !== 'academy') return;
     const m = e.data;
     if (asks[m.type]) { const r = asks[m.type]; delete asks[m.type]; r(m); return; }
+    if (m.type === 'draft_pick' || m.type === 'draft_ready' || m.type === 'draft_closed') {
+      const h = draftH; if (!h) return;
+      if (m.type === 'draft_closed') { draftH = null; if (h.close) h.close(); }
+      else if (m.type === 'draft_pick' && typeof m.name === 'string' && h.pick) h.pick(m.name);
+      else if (m.type === 'draft_ready' && m.deck && typeof m.deck === 'object' && h.ready) h.ready(m.deck);
+      return;
+    }
     if ((m.type === 'duel_result' || m.type === 'puzzle_result' || m.type === 'skilltest_result') && waiter) { const w = waiter; waiter = null; w(m); }
     else if ((m.type === 'deck_saved' || m.type === 'deck_closed') && custom) {
       // Eigener Deckbau (io.editCustomDeck, z. B. das Draft-Deck des Friday Night Draft): nicht in S.decks, nur an den Aufrufer
@@ -162,6 +171,8 @@
   // ── Deckbau im Editor des Spiels ──
   async function gameEditor() {
     if (!S) return;
+    // Während der Town Rally ersetzen Rallye-Deck und Rallye-Sammlung das eigene Deck und die Sammlung (97-rally.js RL.edit)
+    try { const RL = STORY.rally; if (RL && RL.live && RL.live(S) && RL.edit) { await RL.edit(); return; } } catch (e) { console.warn('[Rallye] Deck', e); }
     if (window.PPCards) { try { await window.PPCards.load(); window.PPCards.ensure(); } catch (e) {} }
     const d = S.deck || { heroes: [], main: {}, potions: {} };
     const list = (o) => { const out = []; for (const [n, k] of Object.entries(o || {})) for (let i = 0; i < k; i++) out.push(n); return out; };
@@ -180,6 +191,20 @@
     custom = { last: null, res };
     send({ type: 'deck_edit', decks: [JSON.parse(JSON.stringify(deck))], activeId: deck.id, owned: JSON.parse(JSON.stringify(owned || {})), rarPref: {}, deck: { name: deck.name, heroes: deck.heroes || [], mainDeck: [], potionDeck: [] }, collection: {} });
   });
+  // Draft-Screen des Spiels (Town Rally 97a-rally-shop.js): open(handlers { pick(name), ready(deck), close() }) meldet die Antworten an,
+  // show(view) zeigt { mode:'pick', draft, talk, note } bzw. { mode:'build', build, talk, note, problems }, end() schließt ihn.
+  io.draftScreen = {
+    open: (h) => { draftH = h || null; try { unlockAudio(); } catch (e) {} },
+    show: (view) => send(Object.assign({ type: 'draft_view' }, JSON.parse(JSON.stringify(view || {})))),
+    end: () => { draftH = null; send({ type: 'draft_end' }); },
+  };
+  // Escape im Deck-Builder: Der Builder liegt im Fenster des Spiels, der Fokus bleibt aber oft im iframe der Academy (dort wurde
+  // „Cards“ angeklickt). Solange ein Deckbau offen ist, geht Escape deshalb an das Spiel (app-academy.jsx: deck_key) statt an die Academy.
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || (!deckWaiter && !custom)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    send({ type: 'deck_key', key: 'Escape' });
+  }, true);
   const deckBtn = $('bDeck'); if (deckBtn) deckBtn.onclick = () => { gameEditor(); };
   window.deckPanel = () => { gameEditor(); };
   const deckForServer = (over) => {
@@ -260,7 +285,7 @@
       // opponentUp: Karten, die Rowan der Figur in höherer Seltenheit geschenkt hat (S.npcDeckUp, 49-card-gifts.js); der Server ersetzt
       // damit im Gegnerdeck je eine niedrigere Kopie (server.js, academyOpponentRarities).
       const up = step.up || (S.npcDeckUp && S.npcDeckUp[id]) || null;
-      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, goal: goalOf(step), opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), opponentDeck: hasOpp() ? deckForServer(step.opponentDeckOverride) : step.swap ? deckForServer() : null, playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
+      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, goal: goalOf(step), opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), opponentDeck: hasOpp() ? deckForServer(step.opponentDeckOverride) : step.swap ? deckForServer() : null, playerName: pv + ' ' + pl, playerFirst: pv, playerLast: pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
     });
     duelEndedAt = Date.now(); window.ppDuelOn = false;
     resendMusic();
@@ -284,8 +309,18 @@
   // ── Skill-Test-Runde (Kartenclub 96-church.js, Rallye 97d-rally-kids.js): echte Partie im Modus „Skill Test“, 1 gegen 1 ──
   // o: { id, seats: [{ id, name }], avatar, simplified, ranked } — ranked ist hier immer aus (die Runde zählt nirgends). Nur der erste
   // Sitz zählt (immer zwei Spieler: Rowan und ein Kind). Der Spielstand wird vorher gesichert (flush), wie vor einem Duell.
+  // Beim ERSTEN Skill Test der Kampagne erklärt ein neutraler Text (ohne Sprecher) das Format, sobald der Setup-Screen offen ist
+  // (app-academy.jsx, Feld explain; das normale Tutorial erklärt Skill Test nicht). Danach S.flags.st_format.
+  const ST_EXPLAIN = [
+    ["No decks", "Each player gets 18 random cards and builds a board from them."],
+    ["Setup", "Place Heroes, Abilities and Creatures wherever you like: no Levels needed, no costs. Every Ability counts as Level 3. Cards you don't place stay in your hand for the fight."],
+    ["Recycler", "Throw in cards you don't want: +4 Gold for each, and every second card brings a random new one. Whoever recycled the most goes first."],
+    ["Ready", "Press Ready when your board is done."],
+    ["The fight", "The game is played in Rounds. On your turn, ONE Hero or Creature does ONE thing, then it's the other player's turn. When nobody can act anymore, the Round ends and everyone is fresh again. The last player with a Hero standing wins."],
+  ];
   io.skillTest = async (o) => {
     o = o || {};
+    let explain = null; try { if (!(S.flags && S.flags.st_format)) { explain = ST_EXPLAIN; S.flags = S.flags || {}; S.flags.st_format = true; } } catch (e) {}
     const seats = (Array.isArray(o.seats) ? o.seats : []).slice(0, 1).map(x => ({ id: String((x && x.id) || ''), name: String((x && x.name) || '') }));
     if (!seats.length) return null;
     $('spk').hidden = false; $('spk').textContent = 'SKILL TEST'; $('txt').className = '';
@@ -297,7 +332,7 @@
       flush();
       let me = null; try { me = window.playerSprite ? window.playerSprite(1).toDataURL('image/png') : null; } catch (e) {}
       const pv = (S.vars && S.vars.pn) || 'Rowan', pl = (S.vars && S.vars.pl) || 'Vance';
-      send({ type: 'skilltest', stId: String(o.id || 'club'), seats, simplified: o.simplified !== false, ranked: false, playerName: pv + ' ' + pl, playerAvatar: me,
+      send({ type: 'skilltest', stId: String(o.id || 'club'), seats, explain, simplified: o.simplified !== false, ranked: false, playerName: pv + ' ' + pl, playerAvatar: me,
         avatar: avatarOf(/^[a-z0-9_]{1,24}$/.test(String(o.avatar || '')) ? o.avatar : (seats[0].id || 'dorrit')), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null });
     });
     duelEndedAt = Date.now(); window.ppDuelOn = false;

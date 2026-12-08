@@ -424,12 +424,29 @@ function SkillTestPrepScreen({ lobby, user, leaveRoom, notify }) {
     else el.textContent = name;
     layer.appendChild(el);
     const tr = (p, s, r) => `translate(${Math.round(p.x - w / 2)}px,${Math.round(p.y - h / 2)}px) rotate(${r}deg) scale(${s})`;
-    const mid = { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - opt.lift };
-    const frames = [{ transform: tr(a, opt.s0, opt.r0), opacity: 1 }];
-    if (opt.lift) frames.push({ transform: tr(mid, (opt.s0 + opt.s1) / 2 + 0.12, (opt.r0 + opt.r1) / 2), opacity: 1, offset: 0.5 });
-    frames.push({ transform: tr(b, opt.s1, opt.r1), opacity: opt.fade ? 0.2 : 1 });
-    const anim = el.animate(frames, { duration: opt.ms, easing: opt.ease, fill: 'forwards' });
-    const done = () => { el.remove(); if (opt.onDone) opt.onDone(); };
+    let frames, easing = opt.ease;
+    if (opt.lift) {
+      // ★ Al 8.12. („kleiner Ruckler beim Ausspucken"): Der Bogen bestand aus ZWEI geraden Stücken (Start → Scheitel → Ziel) — am Scheitel
+      // kehrte die Karte schlagartig um (≈ 20 px je Bild hoch, sofort ≈ 55 px runter), und die Ausroll-Kurve ließ sie am Ende gut 200 ms
+      // stillstehen, bevor die Handkarte übernahm. Jetzt eine echte Wurfparabel (quadratische Bézier-Kurve mit Scheitel auf halbem Weg), in
+      // Bildern abgetastet; der Fortschritt startet schnell (herausgeschossen) und läuft mit Restschwung in die Hand (keine Standzeit).
+      const mid = { x: (a.x + b.x) / 2, y: Math.min(a.y, b.y) - opt.lift };
+      const c = { x: 2 * mid.x - (a.x + b.x) / 2, y: 2 * mid.y - (a.y + b.y) / 2 };
+      const n = Math.max(8, Math.round(opt.ms / 33));
+      const fort = (u) => 0.2 * u + 0.8 * (1 - (1 - u) * (1 - u));
+      frames = [];
+      for (let i = 0; i <= n; i++) {
+        const t = fort(i / n), m = 1 - t;
+        const p = { x: m * m * a.x + 2 * t * m * c.x + t * t * b.x, y: m * m * a.y + 2 * t * m * c.y + t * t * b.y };
+        frames.push({ transform: tr(p, opt.s0 + (opt.s1 - opt.s0) * t + 0.12 * Math.sin(Math.PI * t), opt.r0 + (opt.r1 - opt.r0) * t), opacity: 1 });
+      }
+      easing = 'linear';
+    } else {
+      frames = [{ transform: tr(a, opt.s0, opt.r0), opacity: 1 }, { transform: tr(b, opt.s1, opt.r1), opacity: opt.fade ? 0.2 : 1 }];
+    }
+    const anim = el.animate(frames, { duration: opt.ms, easing, fill: 'forwards' });
+    // Erst die Handkarte einblenden lassen (React zeichnet im nächsten Bild), dann die Flugkarte entfernen — sonst ein Bild ohne beide.
+    const done = () => { if (opt.onDone) opt.onDone(); requestAnimationFrame(() => requestAnimationFrame(() => el.remove())); };
     anim.onfinish = done;
     anim.oncancel = done;
   };
@@ -471,13 +488,20 @@ function SkillTestPrepScreen({ lobby, user, leaveRoom, notify }) {
           const target = all[Math.max(0, all.length - pending[name])];
           pending[name]--;
           if (!target) { unhide(); return; }
-          const tr = target.getBoundingClientRect();
-          const cw = (target.querySelector('.pz-hand-card-inner') || target).offsetWidth || 64;
-          const ch = (target.querySelector('.pz-hand-card-inner') || target).offsetHeight || 90;
+          // Landepunkt = die sichtbare Karte selbst: die innere Karte trägt den Fächer (Hub `translate`, Winkel `rotate`), und die Handkarte
+          // erscheint mit dem Aufploppen (`stPop`, Skalierung 1,25 um die Mitte des Platzes). Die Flugkarte endet genau in diesem ersten Bild
+          // (Lage, Winkel, Größe) — vorher landete sie aufrecht in der Platzmitte und sprang beim Übergeben.
+          const inner = target.querySelector('.pz-hand-card-inner') || target;
+          const tr = target.getBoundingClientRect(), ir = inner.getBoundingClientRect();
+          const cw = inner.offsetWidth || 64;
+          const ch = inner.offsetHeight || 90;
+          const POP = 1.25;
+          const oc = { x: tr.left + tr.width / 2, y: tr.top + tr.height / 2 }, ic = { x: ir.left + ir.width / 2, y: ir.top + ir.height / 2 };
+          const winkel = parseFloat(getComputedStyle(inner).rotate) || 0;
           const arH = ar ? ar.height : 200;
           flyCard(name, { x: mouth.x, y: mouth.y - arH * 0.1, w: cw, h: ch },
-            { x: tr.left + tr.width / 2, y: tr.top + tr.height / 2 },
-            { ms: 760, s0: 0.35, s1: 1, r0: -14 + 5 * k, r1: 0, lift: Math.max(120, arH * 0.7) + 24 * k, ease: 'cubic-bezier(.3,.4,.35,1)', onDone: unhide });
+            { x: oc.x + (ic.x - oc.x) * POP, y: oc.y + (ic.y - oc.y) * POP },
+            { ms: 760, s0: 0.35, s1: POP, r0: -14 + 5 * k, r1: winkel, lift: Math.max(120, arH * 0.7) + 24 * k, onDone: unhide });
         });
       });
     }

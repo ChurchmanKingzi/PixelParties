@@ -13,11 +13,13 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   · BIETSPIEL in Runden (Auswahl): Rowan bietet +1, springt +2, wartet, oder fragt Ashton/Victoria (kostet keine Runde). Danach bietet
 //     höchstens EIN Rivale (feste, lesbare Muster unten in RIV). Bietet niemand, ruft Ox „going once“, „going twice“, beim dritten Mal
 //     „sold“. Die Tafel oben (#rlAuc, Pixelrahmen, Palette) zeigt Los, Preis in Münzen, Höchstbieter und die drei Lampen.
-//   · MUSTER (Lösung, für Prüfende): Los 1 — Freya ruft einmal „drei“, Magnus bietet +1 bis 5, gibt aber auf, sobald Rowan einmal
-//     gesprungen ist: Sprung auf 2, Freya 3, Rowan 4 → zugeschlagen für 4. Los 2 — Inya bietet NUR, wenn Rowan vorn liegt (bis 3; ist Rowan
-//     gesprungen, bis 11), Livvie eröffnet nie und bietet sonst +1 bis 4, Jessica bietet einmal beim ersten „going twice“ den Preis +2:
-//     warten, warten (Jessica 2), warten (Livvie 3), Rowan 4 → zugeschlagen für 4. Naiv (immer sofort +1) kostet es 8; Springen verliert.
-//   · Münzen in der Stadt (andere Dateien) reichen für etwa 12–18 bis zum Abend; um 18:00 hat man meist 6–10.
+//   · MUSTER (Lösung, für Prüfende; Spielgestalter 8.12.2026: Preise etwa verdoppelt, seit es 24 Fundstellen gibt): Los 1 — Freya ruft
+//     einmal „sechs“, Magnus bietet +1 bis 9, gibt aber auf, sobald Rowan einmal gesprungen ist: Sprung auf 2, Freya 6, Rowan 7 →
+//     zugeschlagen für 7. Los 2 — Inya bietet NUR, wenn Rowan vorn liegt (bis 6; ist Rowan gesprungen, bis 20), Livvie eröffnet nie und
+//     bietet sonst +1 bis 8, Jessica bietet einmal beim ersten „going twice“ den Preis +2 (mindestens 4): warten, warten (Jessica 4),
+//     warten (Livvie 5), Rowan 6, Livvie 7, Rowan 8 → zugeschlagen für 8. Naiv (immer sofort +1) kostet es deutlich mehr; Springen verliert.
+//     Die günstigsten Wege sind per Durchsuchung aller Bietfolgen geprüft (Scratchpad).
+//   · Münzen in der Stadt (andere Dateien, 24 Funde + 4 Leute) reichen für etwa 15–25 bis zum Abend; um 18:00 hat man meist 12–20.
 (function (world, scene) {
 const W = STORY.world, L = W.locations, RL = STORY.rally;
 if (!RL || !RL.station) return;
@@ -46,16 +48,16 @@ const LOTS = { 1: "A crate of cards for the rally box", 2: "The lava-glass marbl
 // Rivalen in fester Reihenfolge; bid(a) → neues Gebot oder 0. Höchstens einer bietet pro Runde.
 const RIV = {
   1: [
-    { id: "freya", bid: (a) => !a.used.freya && a.lead !== "freya" && a.p < 3 ? (a.used.freya = 1, 3) : 0 },
-    { id: "magnus", bid: (a) => a.lead !== "magnus" && !a.j && a.p + 1 <= 5 ? a.p + 1 : 0 },
+    { id: "freya", bid: (a) => !a.used.freya && a.lead !== "freya" && a.p < 6 ? (a.used.freya = 1, 6) : 0 },
+    { id: "magnus", bid: (a) => a.lead !== "magnus" && !a.j && a.p + 1 <= 9 ? a.p + 1 : 0 },
   ],
   2: [
-    { id: "inya", bid: (a) => a.lead === "rowan" && a.p + 1 <= (a.j ? 11 : 3) ? a.p + 1 : 0 },
-    { id: "livvie", bid: (a) => a.lead && a.lead !== "livvie" && a.p + 1 <= 4 ? a.p + 1 : 0 },
+    { id: "inya", bid: (a) => a.lead === "rowan" && a.p + 1 <= (a.j ? 20 : 6) ? a.p + 1 : 0 },
+    { id: "livvie", bid: (a) => a.lead && a.lead !== "livvie" && a.p + 1 <= 8 ? a.p + 1 : 0 },
   ],
 };
 // Sonderbieter beim ersten „going twice“ eines Loses (einmal)
-const SPECIAL = { 2: { id: "jessica", bid: (a) => !a.used.jessica && a.lead !== "jessica" ? (a.used.jessica = 1, Math.max(2, a.p + 2)) : 0 } };
+const SPECIAL = { 2: { id: "jessica", bid: (a) => !a.used.jessica && a.lead !== "jessica" ? (a.used.jessica = 1, Math.max(4, a.p + 2)) : 0 } };
 const LINES = {
   freya: (p) => "\"" + WORD(p).replace(/^./, c => c.toUpperCase()) + "!\" A single shout from the back. Then she drinks her probably-lemonade and looks at nobody.",
   magnus: (p) => "A hand goes up without the tablet going down. \"" + WORD(p).replace(/^./, c => c.toUpperCase()) + ".\"",
@@ -113,13 +115,13 @@ RL.fx("rl:bid", async () => { snd("gold_gain", .3); panel(); });
 
 // ═══════════ Hinweise der Begleiter ═══════════
 const TELL_A = {
-  1: ["\"Magnus has a number, and the number's in that tablet. Five, I'd wager. But he only trusts the model while the room behaves. Jump the price once, and he'll decide the model's broken and fold. Watch.\"",
+  1: ["\"Magnus has a number, and the number's in that tablet. Nine, I'd wager. But he only trusts the model while the room behaves. Jump the price once, and he'll decide the model's broken and fold. Watch.\"",
     "\"Freya shouts one number and goes home. It's charming. Let her.\""],
-  2: ["\"Look at Inya, Vance. She hasn't moved. She isn't bidding for the marble, she's bidding against you. The moment you're on top, she's there. If you jump, she'll go all the way out of spite. Don't give her a reason.\"",
-    "\"The clipboard girl, Livvie, priced it at four. She'll never start the bidding. Somebody else always has to start it for her.\""],
+  2: ["\"Look at Inya, Vance. She isn't bidding for the marble, she's bidding against you. The moment you're on top, she's there, but only up to six. Jump, and it's personal: she'll go all the way out of spite.\"",
+    "\"The clipboard girl, Livvie, priced it at eight. She'll never start the bidding. Somebody else always has to start it for her.\""],
 };
 const TELL_V = {
-  1: ["\"Miss Nordlicht said she always says her number once. Three.\" Victoria watches the girl with the bottle. \"She will not say a second number.\"",
+  1: ["\"Miss Nordlicht said she always says her number once. Six.\" Victoria watches the girl with the bottle. \"She will not say a second number.\"",
     "\"The boy with the tablet bids one more each time. He has not looked up once. I think he is reading, not watching.\""],
   2: ["\"Miss Montclair has not moved since we came in. She is waiting for something.\" A pause. \"Mr. Wierzbicki says 'going twice' very loudly. I think she is waiting for that.\"",
     "\"Nobody wants to be first. Everyone here is waiting for someone else to be first.\""],

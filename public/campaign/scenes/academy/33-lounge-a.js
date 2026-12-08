@@ -1113,6 +1113,15 @@ scene("ferry_tomi", {
     { say: "tomi", text: "\"Noted's fine! Noted's free!\" He waves the pencil at a very straight-backed girl in a black jacket, who does not wave back. \"She's been noting me since the harbor. I've got four to one on which paragraph I am. She won't take it.\"" },
     LEARN("anni_habit"),
     { flag: "tomi_anni_odds" },
+    { text: "A thin girl with a clipboard has stopped at Tomi's elbow on her way to the galley. She reads his open page upside down, faster than he can turn it." },
+    { when: (s)=>!!s.flags["met_livvie"], say: "livvie", text: "\"Quick thing — your 'sits down' and your 'doesn't' come to a hundred and six.\"" },
+    { when: (s)=>!s.flags["met_livvie"], say: "livvie", alias: "Girl with a clipboard", text: "\"Quick thing — your 'sits down' and your 'doesn't' come to a hundred and six.\"" },
+    { say: "tomi", text: "\"That's the house's six.\"" },
+    { when: (s)=>!!s.flags["met_livvie"], say: "livvie", text: "\"Then write 'house, six' at the bottom. People can read. They just don't.\" She is already walking on. \"I check sums. A coin a page.\"" },
+    { when: (s)=>!s.flags["met_livvie"], say: "livvie", alias: "Girl with a clipboard", text: "\"Then write 'house, six' at the bottom. People can read. They just don't.\" She is already walking on. \"I check sums. A coin a page.\"" },
+    { text: "For one second the patter stops completely. Then Tomi writes HOUSE, 6 at the foot of the page, very neatly, and looks after her with enormous respect." },
+    { say: "tomi", text: "\"A coin a page. On my own book. On my own boat.\" He sounds delighted. \"Find out her name for me, Wildcard. I'll owe you one.\"" },
+    LEARN("livvie_x_checks_tomi"),
     { say: "tomi", text: "\"Now. Professional question. One duffel, a rain jacket, and a starter pouch same as everybody's. What do you do with a pouch, Wildcard?\"" },
     { choice: [
       { text: "\"Keep it shut, mostly.\"", steps: [

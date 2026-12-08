@@ -1469,6 +1469,7 @@ const P_TOMI = [
   { when: AFTN, t: `"Hot day, Wildcard. Cold drinks go up a coin by two o'clock." A shrug. "Market forces. I didn't invent them. I just read them."` },
   { when: (s) => s.day >= 8 && s.day < 19, t: `"Freshman Cup's on the nineteenth. Four hundred to the winner and a line on the arena wall. The book's already open."` },
   // Arc 1: Gerüchte r07 (ab Tag 4) und r13 (ab Tag 8); Tomi verkauft sie, glaubt r13 selbst nicht und fragt nie nach dem Schlamm
+  { when: (s) => s.day >= 4 && !!s.flags["met_livvie"], t: `"Livvie checked my book last night. Found three coins I'd lost since the ferry, charged me one, and told me the other two were 'tuition'." A grin. "Best money I ever lost."` },
   { when: (s) => s.day >= 4, t: `"Free sample: a real Alpha common went on the mainland last year for more than a Commons kid's whole tuition." He lets that land. "The rest of the story costs extra."` },
   { when: (s) => s.day >= 8, t: `"Rumor of the week, half price: my quiet roommate's a treasure hunter. Mud to the knee, maps in the pack, gold in the ruins." A shrug. "I don't believe it. I'm still selling it."` },
   `"Rule of the binder: nobody cheats a Commons kid." Flat and quick, no patter in it. "That's not policy. That's me."`
@@ -1480,6 +1481,11 @@ TALK("tomi", "post_placement", [
   SAYA("tomi", `"Tomi. Tomás Reyes, bungalow five, the book, the binder, the whole operation."`),
   MET("tomi", "Tomás Reyes"),
   SAY("tomi", `"Book's closed, Wildcard. Everybody's paid. Biggest winner on the day: me, by a margin I'm not telling you."`),
+  NAR(`One step below him [[livvie|a thin girl with a clipboard]] is running a pencil down his payout page, line by line, faster than he can pay.`),
+  SAY("tomi", `"Trial run. A coin a page." He jerks his head at her, very pleased. "She's found two coins I've been losing since the harbor. Charged me one of them."`),
+  SAY("livvie", `"Line nine's out as well." She does not look up. "That's another coin. Or I can tell you for free and you owe me."`, { alias: "Girl with a clipboard" }),
+  SAY("tomi", `"I'll owe you." To you, behind his hand: "Never let her tell you anything for free. It's the most expensive thing she sells."`),
+  LEARN("livvie_x_checks_tomi"),
   SAY("tomi", (s) => [
     `"You, oh and three. Same as me. Welcome to the floor, Wildcard. The floor's got very good company."`,
     `"You, one and two. One more than the book had you down for at lunch, so the book apologizes."`,
@@ -1743,6 +1749,8 @@ TALK("tomi", "bonfire", [
   SAY("tomi", `"Small bets on the plank, Wildcard. Nobody loses more than a skewer. Nathan's lost three skewers and a sock."`, { when: BONF_ON }),
   Object.assign(LEARN("tomi_2", "nathan_4"), { when: BONF_ON }),
   SAY("tomi", `"And the ice held. Ice, on an island. Put it on my headstone."`, { when: BONF_ON }),
+  SAY("tomi", `"Livvie's refereeing the plank. A coin a dispute, from whoever loses the dispute." He watches her rule on a skewer with one flat look. "She's made more tonight than the book. I've never been prouder of anybody I'm losing money to."`, { when: BONF_ON }),
+  Object.assign(LEARN("livvie_12", "livvie_x_tomi_partner"), { when: BONF_ON }),
   SAY("tomi", `"Carts to town at nine, Wildcard. Bring a list, and I'll tell you what not to buy."`, { when: NOT(BONF_ON) }),
   SAY("tomi", `"The book did fine last night. Nathan's sock is in escrow."`, { when: NOT(BONF_ON) }),
   { choice: [
@@ -1827,6 +1835,12 @@ TALK("tomi", "week2", [
   ...PREB(PRE8),
   SAY("tomi", `"First printed sheet. I'm the floor. Somebody's got to be the floor, and I'm a very good floor."`),
   LEARN("tomi_x_week1_floor"),
+  NAR(`Livvie sits one step below him with his third ledger on her knees, checking it. Neither of them mentions it.`),
+  SAY("livvie", `"Column four's out by a coin."`),
+  SAY("tomi", `"Column four's always out by a coin. It's Ed's column." A beat. "Write it down anyway. Partner price."`),
+  SAY("livvie", `"Partner price is the same as the price."`),
+  SAY("tomi", `"I know." He looks enormously happy about it. "That's why I keep asking."`),
+  LEARN("livvie_x_tomi_partner"),
   SAY("tomi", `"Ed's expedition's Wednesday. I'm going. Somebody's got to hold the rope and the receipts."`, { when: NOT(EXPED_DONE) }),
   Object.assign(LEARN("ed_x_blowhole_expedition"), { when: NOT(EXPED_DONE) }),
   SAY("tomi", `"Ed's blowhole soaked my receipts. I've billed the sea. The sea's not paying."`, { when: EXPED_DONE }),

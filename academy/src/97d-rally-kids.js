@@ -126,6 +126,7 @@ scene("rl_kids", { steps: [
   // ── Verloren ──
   { label: "lost" },
   RL.CLOCK(false),
+  RL.MISS(ID),
   KS((s) => ["\"WINNER STAYS ON!\" Arms in the air, all the way up. \"I'm the winner. That's me. I'm staying on.\"", "\"Again! I won AGAIN!\" A victory lap around the crate, which is a very small lap.", "\"Good game. GOOD GAME.\" Said exactly the way a grown-up says it, which is somehow worse."][((K(s).losses || 1) - 1) % 3]),
   { text: (s) => NM(OTHER(s)) + (OTHER(s) === "leo" ? " is furious on your behalf. \"You had her! You had her in the third round! Why'd you feed the Recycler the good one?\"" : " leans over the crate. \"You fed the Recycler your best card. I saw. Everybody on the harbor saw.\"") },
   { when: (s) => (K(s).losses || 0) % 2 === 1, say: "ashton", text: "\"Beaten by a child. I shan't tell a soul, Vance.\" He considers. \"I shall tell everyone. Kindly.\"" },

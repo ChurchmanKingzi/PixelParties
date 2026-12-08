@@ -16,8 +16,11 @@
 //     nach ihm (label, z. B. „Kalloway Cottage“); vorher bleibt der neutrale Name. Laufzeit: Getter auf CMAP.area(raum).name
 //     (Banner beim Betreten, Ortsangabe oben) und CMAP.D.maps[raum].name; eingehängt über window.ppSpotProviders und vor jedem
 //     Türdurchgang (STORY.ambient.blocked). o.name === false: Figur benennt das Haus nicht.
-//   · Unbewohnte Häuser bleiben offen und neutral (Entscheidung Runde 7): andere Dateien und Testskripte nutzen sie (z. B.
-//     old_lanes__24), und leer sind sie abends ohnehin dunkel (roomLit in _tail.html: Licht nur, wo jemand ist).
+//   · Wohnhäuser der Stadt ohne Bewohner (Allerweltsname, Viertel in TOWN) sind schlicht verschlossen, solange niemand drin
+//     steht (Spielgestalter 8.12.2026: „wenn niemand zuhause ist, nicht betreten können“): offen nur, wenn ein Platz einer
+//     anderen Datei in diesem Raum gilt oder die Karte gerade eine Figur dorthin gestellt hat (CMAP.people). Folge: die
+//     Hausfunde (house-finds.js) leerer Häuser sind nur erreichbar, solange dort jemand ist. Die Bungalows der Commons
+//     (Privaträume, 91-ambient.js) und Häuser mit o.open gehören nicht dazu.
 // API:
 //   STORY.homes.add(id, raumId, label, o)  Wohnsitz eintragen. o (alles optional): { spot: [x, y], up: "07:00", bed: "22:00"
 //     (nach Mitternacht "25:30"), home: [["HH:MM", "HH:MM"], …] (statt up–bed), eve: [satzA, satzB], day: satz, sleep, away,
@@ -272,10 +275,9 @@ const homeNow = (e, s) => {
 homes.at = (id, s) => { const e = H[id], r = ROWS[id]; return !!e && !!r && MET(id, s) && homeNow(e, s) && ready(e, r); };
 
 // Türen bewohnter Häuser
-const roomOpen = (room, s) => {
-  if ((INROOM[room] || []).some((t) => { try { return !!t.when(s); } catch (x) { return false; } })) return true;   // andere Dateien
-  return (BY[room] || []).some((id) => homes.at(id, s));
-};
+const inRoom = (room, s) => (INROOM[room] || []).some((t) => { try { return !!t.when(s); } catch (x) { return false; } });   // andere Dateien
+const placed = (room) => { try { return typeof CMAP !== "undefined" && !!CMAP && (CMAP.people || []).some((p) => p.map === room); } catch (x) { return false; } };
+const roomOpen = (room, s) => inRoom(room, s) || placed(room) || (BY[room] || []).some((id) => homes.at(id, s));
 const roomText = (room, s) => {
   const ids = BY[room] || [], es = ids.map((id) => H[id]).filter(Boolean), m = clock(s);
   const shut = es.find((e) => e.shut); if (shut) return typeof shut.shut === "function" ? shut.shut(s) : shut.shut;
@@ -304,7 +306,23 @@ const installNames = () => {
     try { const a = CMAP.area(room); Object.defineProperty(a, "name", { configurable: true, enumerable: true, get }); } catch (x) {}
   }
 };
-if (typeof window !== "undefined") { window.ppSpotProviders = window.ppSpotProviders || []; window.ppSpotProviders.push(() => { installNames(); return []; }); }
+// Unbewohnte Wohnhäuser der Stadt: zu, solange niemand drin ist (Räume erst bekannt, wenn die Karte geladen ist)
+const TOWN = /^(old_lanes|market|fishers_row|terraces|shipyard|church_hill|breakwater)__\d+$/;
+const EMPTY = (s) => { const m = s ? clock(s) : 720; return m >= 1080 || m < 360 ? "The door is locked and the windows are dark. Nobody's home." : "The door is locked. Nobody's home."; };
+let lockedFor = null;
+const installLocks = () => {
+  const LK = STORY.ambient && STORY.ambient.LOCKS;
+  if (!homes._done || !LK || typeof CMAP === "undefined" || !CMAP || !CMAP.D || lockedFor === CMAP) return;
+  lockedFor = CMAP;
+  for (const room of Object.keys(CMAP.D.maps)) {
+    if (!TOWN.test(room) || LK[room]) continue;
+    const m = CMAP.D.maps[room], raw = m.__homeRaw != null ? m.__homeRaw : m.name;
+    if (!GENERIC.test(String(raw || "")) || (BY[room] || []).some((id) => H[id] && H[id].open)) continue;
+    LK[room] = [(s) => inRoom(room, s) || placed(room), EMPTY];
+  }
+};
+homes.TOWN = TOWN;
+if (typeof window !== "undefined") { window.ppSpotProviders = window.ppSpotProviders || []; window.ppSpotProviders.push(() => { installNames(); installLocks(); return []; }); }
 
 // ── finish (aus 99-talk-route.js, nach allen 96-*.js): Szenen, Heimplätze, Türen ──
 homes.finish = (api) => {
@@ -345,7 +363,7 @@ homes.finish = (api) => {
   const LK = STORY.ambient && STORY.ambient.LOCKS;
   if (LK) for (const room of Object.keys(BY)) if (managed(room) && !LK[room]) LK[room] = [(s) => roomOpen(room, s), (s) => roomText(room, s)];
   // vor jedem Türdurchgang die Hausnamen sicher einhängen (falls die Stellen-Liste noch nicht lief)
-  const A = STORY.ambient; if (A && A.blocked && !A.blocked.__homes) { const b = A.blocked; A.blocked = function (to, from) { installNames(); return b.apply(this, arguments); }; A.blocked.__homes = true; }
+  const A = STORY.ambient; if (A && A.blocked && !A.blocked.__homes) { const b = A.blocked; A.blocked = function (to, from) { installNames(); installLocks(); return b.apply(this, arguments); }; A.blocked.__homes = true; }
 };
 })();
 </script>

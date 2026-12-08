@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Layouts laid over a built first map (export.py calls them once the map's named spots are taken, so no spot moves):
 
-  terraces(M, SM)   campus_west: the Duel Terraces, three levels down the slope east of the arena
+  duel_tables(M, SM) every map: the big duel table where the small one stood
+  terraces(M, SM)   campus_west: the Duel Terraces, lawn terraces down the slope south of the arena
   pool(M, SM)       campus_sw: the tiled fifty-metre basin with its deck
   arena_lawn(M, SM) campus_west: mown stripes, hedges and beds round the arena
 
@@ -19,13 +20,14 @@ SOFT = ('tree', 'jtree', 'dtree', 'bigtree', 'palm', 'pine', 'fruit', 'bush', 'f
 
 # Cells the story sets figures on (the [map, x, y] triples in academy/src) and the travel booths: they stay open.
 KEEP = {
-    'campus_west': [(37, 40), (37, 41), (5, 46), (5, 47), (53, 42), (53, 43),   # booths
-        (5, 46), (7, 48), (8, 43), (13, 47), (16, 50), (18, 46), (20, 44), (23, 48), (24, 41), (25, 46), (26, 45), (26, 46), (37, 40), (38, 43), (39, 41), (40, 44), (41, 43), (52, 44), (53, 42), (53, 47), (54, 46), (54, 51), (56, 46), (57, 40), (57, 42), (57, 43), (57, 44), (57, 48), (58, 46), (59, 45), (60, 44), (60, 47), (62, 44), (63, 46), (69, 30)],
+    'campus_west': [(37, 40), (37, 41), (5, 46), (5, 47), (51, 40), (51, 41),   # booths
+        (5, 46), (7, 48), (8, 43), (13, 47), (16, 50), (18, 46), (20, 44), (23, 48), (24, 41), (25, 46), (26, 45), (26, 46), (37, 40), (38, 43), (39, 41), (40, 44), (41, 43), (52, 44), (53, 47), (54, 46), (54, 51), (56, 46), (57, 40), (57, 42), (57, 43), (57, 44), (57, 48), (58, 46), (59, 45), (60, 44), (60, 47), (62, 44), (63, 46), (69, 30)],
     'campus_sw': [(12, 11), (12, 12), (41, 11), (41, 12), (61, 34), (61, 35), (61, 15), (61, 16),   # booths
         (12, 11), (20, 18), (30, 25), (39, 14), (40, 12), (41, 11), (41, 15), (42, 15), (42, 16), (46, 17), (56, 17), (57, 35), (58, 16), (59, 15), (61, 15), (61, 34)],
 }
 
 
+PLANTS = ('tree', 'jtree', 'dtree', 'bigtree', 'palm', 'pine', 'fruit', 'bush', 'fern', 'flowers_', 'tallgrass', 'junglegrass', 'mushrooms', 'tuft', 'reeds', 'stump', 'log')      # what a new table may take the place of
 TREES = ('tree', 'jtree', 'dtree', 'bigtree', 'palm', 'pine', 'fruit')
 
 
@@ -103,70 +105,255 @@ class Zone:
         if self.put('lamp', tx, ty):
             self.objs.append(('lamp_glow', tx * T + 8, ty * T + T + 20))
 
+    def tryput(self, name, tx, ty):
+        """put(), taken back if a walk would be cut by it."""
+        before = _reach(self)
+        n = len(self.objs)
+        if not self.put(name, tx, ty):
+            return False
+        m = self.SM[name]
+        cs = set((x, y) for y in range(ty - max(1, m[5]) + 1, ty + 1) for x in range(tx, tx + max(1, m[4])))
+        if (before - _reach(self)) - cs:
+            del self.objs[n:]
+            if not m[6]:
+                for x, y in cs:
+                    self.block[y][x] = False
+            self._own = None
+            self.left.append((name, tx, ty, 'would cut a walk'))
+            return False
+        return True
+
+    def trylamp(self, tx, ty):
+        if self.tryput('lamp', tx, ty):
+            self.objs.append(('lamp_glow', tx * T + 8, ty * T + T + 20))
+
     def report(self, what):
         for l in self.left:
             print('%s: left out %s at %s,%s: %s' % ((what,) + tuple(l)))
 
 
-# ───────────────────────── the Duel Terraces ─────────────────────────
 TER_MAP = 'campus_west'
-TER = dict(x0=50, x1=68, y0=21, y1=48, walls=(28, 37), stairs={28: (60,), 37: (56, 66)}, top_x0=56)      # walls: their front row (they are two rows deep)
+
+
+# ───────────────────────── duel tables everywhere ─────────────────────────
+def _hash(a, b, c=0):
+    n = (a * 73856093) ^ (b * 19349663) ^ (c * 83492791)
+    n = (n ^ (n >> 13)) * 1274126177 & 0xffffffff
+    return ((n ^ (n >> 16)) & 0xffff) / 65536.0
+
+
+def _reach(Z):
+    ok = lambda x, y: 0 <= x < Z.W and 0 <= y < Z.H and not Z.block[y][x] and Z.terr[y][x] >= 2
+    q = [c for c in [(x, y) for x in range(Z.W) for y in (0, Z.H - 1)] + [(x, y) for y in range(Z.H) for x in (0, Z.W - 1)] if ok(*c)]
+    seen = set(q)
+    while q:
+        x, y = q.pop()
+        for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if c not in seen and ok(*c):
+                seen.add(c)
+                q.append(c)
+    return seen
+
+
+def duel_tables(M, SM, keep=(), spots=()):
+    """Every small open-air duel table of old (duel_table, two cells) becomes the big one for two (w9_duel: five cells by
+    two), as near to where it stood as there is room: plants in its way go, nothing else is touched (the parasol and
+    the bench beside it stay), no
+    cell in `keep` is covered and no walk is cut. A table that has a named spot stays free for the player and the spot
+    stays a free cell right at it (the table is set so that it is; if there is no such place, the spot goes along); of the others
+    about half have a game going on."""
+    Z = Zone(M, SM, keep)
+    old = [o for o in Z.objs if o[0] == 'duel_table']
+    if not old:
+        return
+    spot_list = [s_ for s_ in spots if isinstance(s_, dict)]
+    spots = set((s_['x'], s_['y']) for s_ in spot_list)
+    for o in old:
+        cs0 = Z.cells(o)
+        tx, ty = cs0[0]
+        Z.objs[:] = [p for p in Z.objs if p is not o]
+        for x, y in cs0:
+            Z.block[y][x] = False
+        Z._own = None
+        before = _reach(Z)
+        near_spot = any(abs(sx - tx - 0.5) <= 2.5 and abs(sy - ty) <= 2 for sx, sy in spots)
+        name = 'duel_table_big' if near_spot or _hash(tx, ty, len(M['id'])) < 0.45 else 'duel_table_p%d' % (1 + int(_hash(tx, ty, 7) * 6))
+        done = False
+        mine0 = [s_ for s_ in spot_list if abs(s_['x'] - tx - 0.5) <= 2.5 and abs(s_['y'] - ty) <= 2]
+        # its named spot is a free cell one can walk to, right at the table: best in front of it, else at an end or behind
+        ring = lambda x0, y1, sx, sy: x0 - 1 <= sx <= x0 + 4 and y1 - 2 <= sy <= y1 + 1 and not (x0 <= sx <= x0 + 3 and y1 - 1 <= sy <= y1)
+        off = lambda d: 0 if all(s_['y'] == ty + d[1] + 1 and tx + d[0] <= s_['x'] <= tx + d[0] + 3 for s_ in mine0) else \
+            0.5 if all(ring(tx + d[0], ty + d[1], s_['x'], s_['y']) for s_ in mine0) else 1
+        cand = sorted(((dx, dy) for dx in range(-10, 9) for dy in range(-7, 8)), key=lambda d: (off(d) if abs(d[0]) + abs(d[1]) <= 6 else 1, abs(d[0] + 1.5) + abs(d[1]) * 1.5))
+        for dx, dy in cand:
+            x0, y1 = tx + dx, ty + dy
+            cs = [(x, y) for y in (y1 - 1, y1) for x in range(x0, x0 + 4)]
+            if any(not (1 <= x < Z.W - 1 and 1 <= y < Z.H - 1) or (x, y) in Z.keep or Z.terr[y][x] < 2 for x, y in cs):
+                continue
+            inside = lambda x, y: (x, y) in cs
+            hard = [p for p in Z.objs if any(c in cs for c in (Z.cells(p) or ([Z.at(p)] if not SM[p[0]][6] else []))) and not p[0].startswith(PLANTS)]
+            if hard or any(Z.block[y][x] and (x, y) not in Z.own() for x, y in cs):
+                continue
+            px, py = x0 * T + 32, y1 * T + T                    # no roof or crown of something that stays may stand in front of it
+            if any(not SM[p[0]][6] and not (p[0].startswith(PLANTS) and (Z.at(p) in cs or SM[p[0]][3] <= 28)) and p[2] > py and abs(p[1] - px) < SM[p[0]][2] / 2 + 20 and p[2] - SM[p[0]][3] < py + 12 for p in Z.objs):
+                continue
+            was = [(x, y) for x, y in cs if not Z.block[y][x]]
+            for x, y in was:
+                Z.block[y][x] = True
+            lost = (before - _reach(Z)) - set(cs)
+            for x, y in was:
+                Z.block[y][x] = False
+            if lost:
+                continue
+            Z.clear(inside, only=PLANTS)
+            Z.objs[:] = [p for p in Z.objs if not (SM[p[0]][6] and p[0].startswith(('towel_', 'flowers_', 'tuft', 'mushrooms')) and (p[1] // T, (p[2] - 1) // T) in cs)]
+            done = Z.put(name, x0, y1)
+            if done:
+                for x, y in cs:                               # the ground's own tufts and flowers under it go
+                    Z.deco[y][x] = 0
+                for s_ in mine0:                              # a spot the table could not stay beside goes along to a free cell at it
+                    if not ring(x0, y1, s_['x'], s_['y']):
+                        now = _reach(Z)
+                        free = sorted((abs(x - x0 - 1.5) + (0 if y == y1 + 1 else 3), x, y) for x in range(x0 - 1, x0 + 5) for y in range(y1 - 2, y1 + 2)
+                                      if ring(x0, y1, x, y) and (x, y) in now and ((x, y) not in Z.keep or (x, y) in spots))
+                        if not free:
+                            print('duel_tables: %s: spot %s at %d,%d has no free cell at its table %d,%d' % (M['id'], s_.get('id'), s_['x'], s_['y'], x0, y1))
+                            continue
+                        print('duel_tables: %s: spot %s moves %d,%d -> %d,%d' % (M['id'], s_.get('id'), s_['x'], s_['y'], free[0][1], free[0][2]))
+                        Z.keep.discard((s_['x'], s_['y']))
+                        s_['x'], s_['y'] = free[0][1], free[0][2]
+                        Z.keep.add((free[0][1], free[0][2]))
+                break
+        if not done:
+            print('duel_tables: %s: no room for the table of %d,%d' % (M['id'], tx, ty))
+
+
+# ───────────────────────── the Duel Terraces ─────────────────────────
+# South of the arena the ground falls away to the south in three lawn terraces, each held by a low sandstone wall that
+# steps a row here and there as the slope does: the upper one with the paved court where people meet, two more below,
+# the lowest open to the south over a border of shrubs. The map is ten rows longer to the south for them (extend_south).
+TER_ROWS = 10
+#           wall: [(row, x from, x to), ...] sections west to east            its flights of steps: [(x from, x to), ...]
+WALLS = [([(42, 42, 66)], [(54, 59)]),
+         ([(49, 35, 46), (48, 47, 59), (49, 60, 68)], [(39, 41), (55, 59)]),
+         ([(54, 36, 43), (55, 44, 60), (54, 61, 68)], [(50, 53), (61, 63)])]
+TER = dict(court=(53, 43, 63, 47), x0=34, x1=68, top=42)
+#          table (left cell, front row, free for the player?)
+TABLES = [(44, 44, 0), (49, 47, 1), (64, 44, 0), (65, 47, 0),
+          (35, 52, 0), (43, 52, 1), (55, 53, 0), (60, 51, 0), (65, 53, 0),
+          (36, 57, 0), (41, 60, 0), (46, 58, 0), (52, 60, 1), (57, 58, 0), (63, 57, 1), (64, 60, 0)]
+SHADES = [('parasol_red', 50, 45), ('parasol_blue', 45, 50), ('parasol_teal', 61, 49), ('parasol_yellow', 48, 56), ('parasol_red', 65, 55)]
+FANS = [('duel_fan_3', 45, 45), ('duel_fan_3', 67, 45), ('duel_fan_4', 36, 53), ('duel_fan_1', 57, 51), ('duel_fan_2', 59, 56), ('duel_fan_4', 42, 61),
+        ('duel_fan_1', 38, 55), ('duel_fan_3', 66, 61)]
+
+
+def extend_south(M, SM, n=TER_ROWS):
+    """The map grows n rows to the south. Nothing moves: the old last row keeps its cells, and every cell that was open in
+    it (the way over the edge to the map below) is open in each new row under it, on the same ground; the rest of the new
+    rows is the wood that stood along the edge."""
+    W, H0 = M['w'], M['h']
+    last = H0 - 1
+    free = [not M['block'][last][x] and M['terr'][last][x] >= 2 for x in range(W)]
+    names = [k for k in ('tree0', 'tree1', 'palm0', 'palm1', 'tree0', 'tree1') if k in SM]
+    for k in range(n):
+        y = H0 + k
+        M['terr'].append(list(M['terr'][last]))
+        M['deco'].append([0] * W)
+        M['block'].append([not f for f in free])
+        for x in range(W):
+            if not free[x] and M['terr'][last][x] >= 2 and _hash(x, y, 11) < 0.6:
+                M['objs'].append((names[int(_hash(x, y, 12) * len(names))], x * T + 8, y * T + T))
+    M['h'] = H0 + n
+    return H0
 
 
 def terraces(M, SM, keep=()):
     Z = Zone(M, SM, keep)
     P = TER
-    x0, x1, y0, y1 = P['x0'], P['x1'], P['y0'], P['y1']
-    edge = {}
-    for y in range(y0, y1 + 1):                               # the zone: east of the arena (the blocked run reaching in from the west), one cell clear of it
-        x = x0 - 6
-        while x <= x1 and Z.block[y][x]:
-            x += 1
-        edge[y] = max(x + 1 if x > x0 - 6 else x0, x0, P['top_x0'] if y <= P['walls'][0] else x0)
-    for wy in P['walls']:
-        edge[wy - 1] = edge[wy] = max(edge[wy - 1], edge[wy])
-    zone = set((x, y) for y in range(y0, y1 + 1) for x in range(edge[y], x1 + 1))
+    H = M['h']
+    x0, x1 = P['x0'], P['x1']
+    rim = H - 1                                               # the map's last row: its open cells are the way to the map below
+    wall = {}
+    for secs, flights in WALLS:
+        for wy, a, b in secs:
+            for x in range(a, b + 1):
+                wall[x] = wall.get(x, []) + [wy]
+    zone = set()
+    for x in range(x0, x1 + 1):
+        top = min(wall.get(x, [H]))
+        if x >= 42:
+            top = P['top']
+        for y in range(top, rim):
+            zone.add((x, y))
+    zone |= {(41, 42), (67, 42)}
+    zone = set(c for c in zone if Z.terr[c[1]][c[0]] >= 2)
     inz = lambda x, y: (x, y) in zone
-    Z.clear(inz, also=('lamp',))
+    loose = [o for o in Z.objs if o[0] in ('bench', 'bike_rack') and any(inz(*c) for c in Z.cells(o))]
+    Z.clear(inz, also=('lamp', 'bike_rack'))
     Z.objs[:] = [o for o in Z.objs if not (o[0] == 'lamp_glow' and inz(o[1] // T, (o[2] - 21) // T))]
-    Z.pave(zone, 'plaza')
-    for wy in P['walls']:                                     # the retaining walls and the flights of steps through them
-        xs = sorted(x for x, y in zone if y == wy)
-        st = set()
-        for sx in P['stairs'][wy]:
-            st |= {sx, sx + 1, sx + 2}
-            Z.objs.insert(0, ('ter_stairs', sx * T + 24, wy * T + T + 4))
-        for x in xs:
+    Z.objs[:] = [o for o in Z.objs if not (SM[o[0]][6] and inz(o[1] // T, (o[2] - 1) // T))]      # what lay flat on the old ground
+    # the wood's last row to the south becomes a border of low shrubs: the terraces look out over it
+    row = [o for o in Z.objs if o[0].startswith(TREES) and Z.cells(o) and all(y == rim and x0 <= x <= x1 for x, y in Z.cells(o))]
+    ids = set(id(o) for o in row)
+    Z.objs[:] = [o for o in Z.objs if id(o) not in ids]
+    Z._own = None
+    for x in range(x0, x1 + 1):                               # low shrubs: they hide nothing of the tables before them
+        if Z.block[rim][x]:
+            Z.objs.append((('bush_f', 'bush', 'bush_berry', 'bush2')[int(_hash(x, rim, 3) * 4)], x * T + 8, rim * T + T))
+    Z._own = None
+    Z.pave(zone, 'grass')
+    cx0, cy0, cx1, cy1 = P['court']
+    Z.pave([(x, y) for y in range(cy0, cy1 + 1) for x in range(cx0, cx1 + 1)], 'plaza')
+    stairs, walls = set(), set()
+    for secs, flights in WALLS:
+        st = set(x for a, b in flights for x in range(a, b + 1))
+        cells = [(x, wy) for wy, a, b in secs for x in range(a, b + 1)]
+        for x, wy in cells:
+            walls.add((x, wy))
             if x in st:
-                continue
-            end = x == xs[0] or (x - 1) in st or (x + 1) in st or (x == xs[-1] and x < x1)
-            Z.put('ter_pier' if end else 'ter_wall', x, wy, dy=1 if end else 3)
-    # the top terrace
-    Z.put('ter_board', 61, 21)
-    Z.put('planter_pink', 60, 21); Z.put('planter_pink', 63, 21)
-    Z.put('duel_slab_b_aw_red', 56, 23)
-    Z.put('duel_slab_b_aw_blue', 64, 23)
-    Z.put('ter_seats', 57, 25); Z.put('ter_seats', 65, 25)
-    Z.lamp(59, 26); Z.lamp(63, 26)
-    # the middle terrace
-    Z.put('duel_slab_a_aw_teal', 56, 32)
-    Z.put('duel_slab_a_aw_yellow', 64, 32)
-    Z.put('duel_slab_b', 53, 34)
-    Z.put('duel_slab_c', 59, 34)
-    Z.put('duel_slab_a', 62, 34)
-    Z.put('planter_yellow', 59, 29); Z.put('planter_yellow', 63, 29)
-    Z.lamp(68, 29)
-    # the lower terrace: tables round the open floor where people gather
-    Z.put('duel_slab_b_aw_teal', 51, 41)
-    Z.put('duel_slab_b_aw_red', 60, 41)
-    Z.put('duel_slab_c', 50, 44)
-    Z.put('duel_slab_c', 66, 42)
-    Z.put('ter_seats', 66, 46)
-    Z.put('ter_seats', 50, 48)
-    Z.put('planter_pink', 55, 38); Z.put('planter_pink', 59, 38); Z.put('planter_pink', 65, 38)
-    Z.lamp(49, 39); Z.lamp(68, 44)
+                Z.objs.insert(0, ('ter_steps', x * T + 8, wy * T + T + 1))
+                stairs.add((x, wy))
+                Z.pave([(x, wy), (x, wy + 1)], 'plaza')
+            else:
+                Z.put('ter_edge', x, wy)
+        (wy0, a0, _), (wy1, _, b1) = secs[0], secs[-1]
+        if inz(a0 - 1, wy0) or a0 - 1 >= 41:
+            Z.put('ter_edge_l', a0 - 1, wy0)
+        if b1 + 1 < M['w'] - 1:
+            Z.put('ter_edge_r', b1 + 1, wy1)
+    # the paved way down the middle: from the court by the middle flights to the lowest terrace
+    Z.pave([(x, y) for x in range(55, 60) for y in range(49, 51)] + [(x, y) for x in range(50, 54) for y in range(52, 55)] + [(x, 51) for x in range(50, 60)], 'plaza')
+    n = 0
+    for tx, ty, free in TABLES:
+        n += 1
+        name = 'duel_table_big' if free else 'duel_table_p%d' % (1 + (n * 5) % 6)
+        cs = [(x, y) for y in (ty - 1, ty) for x in range(tx, tx + 4)]
+        if any(c in walls or c in stairs or not inz(*c) for c in cs):
+            Z.left.append((name, tx, ty, 'on a wall'))
+            continue
+        if Z.tryput(name, tx, ty):
+            Z.pave([c for c in cs if Z.terr[c[1]][c[0]] != TI['plaza']], 'plaza')
+    for name, x, y in SHADES + FANS + [('ter_board', 61, 43), ('planter_pink', 51, 43), ('planter_pink', 60, 43), ('bed_pink', 42, 43), ('bush', 46, 50),
+                                       ('planter_yellow', 49, 56), ('planter_yellow', 54, 56), ('bush', 43, 55), ('bed_yellow', 35, 50)]:
+        if inz(x, y) and (x, y) not in walls and (x, y) not in stairs:
+            Z.tryput(name, x, y)
+    for x, y in ((51, 45), (63, 43), (48, 43), (54, 50), (67, 50), (40, 56), (55, 56), (68, 58), (49, 61)):
+        if (x, y) not in walls and (x, y) not in stairs:
+            Z.trylamp(x, y)
+    for o in loose:                                           # the bench and the bicycle stand that stood here move to the edge of the court
+        for x, y in (((61, 47), (58, 43), (50, 44)) if o[0] == 'bench' else ((47, 41), (46, 41), (49, 41), (48, 40))):
+            if Z.tryput(o[0], x, y):
+                break
+        else:
+            Z.left.append((o[0], 0, 0, 'no place'))
+    foot = set((x, y + 1) for x, y in walls)
+    for x, y in sorted(zone):                                 # flowers in the grass at the foot of the walls and along the shrubs
+        if Z.terr[y][x] == TI['grass'] and not Z.block[y][x] and (x, y) not in stairs and (x, y) not in walls:
+            h = _hash(x, y, 5)
+            if (((x, y) in foot or y == rim - 1) and h < 0.22) or h < 0.05:
+                Z.objs.insert(0, (('flowers_white', 'flowers_yellow', 'flowers_pink', 'flowers_purple')[int(_hash(x, y, 9) * 4)], x * T + 8, y * T + T))
     Z.report('terraces')
-    return zone
+    return stairs | walls
 
 
 # ───────────────────────── the pool ─────────────────────────
@@ -218,7 +405,7 @@ def arena_lawn(M, SM, skip=()):
     the arena's shade in dither along its east and south-east foot, tufts and a few flowers at the edges of the lawn.
     Flat decals only: nothing is blocked, no cell changes. `skip`: cells that are something else now (the terraces)."""
     objs, block, terr = M['objs'], M['block'], M['terr']
-    W, H = M['w'], M['h']
+    W, H = M['w'], min(M['h'], 53)                             # the arena stands where it stood before the map grew to the south
     start = next(((x, y) for d in range(0, 12) for x, y in ((W // 2 + d, H // 2), (W // 2 - d, H // 2), (W // 2, H // 2 - d), (W // 2, H // 2 + d)) if block[y][x]), None)
     if not start or 'lawn_a' not in SM:
         return 0
