@@ -1757,9 +1757,9 @@ scene("talk_silas_day2", {
 scene("talk_silas_classes", {
   steps: [
     ...HEAD("silas", "talk_silas_classes", MEET.silas),
-    { say: "silas", text: (s) => s.day === 3 ? "\"Bell rang for your first class at twenty to nine. Half of you ran. The other half should have. I set that bell. It's two seconds fast. Always has been.\"" : "\"Bell's two seconds fast. Has been for thirty years. You'll stop hearing it by the end of term.\"" },
+    { say: "silas", text: (s) => s.day === 3 ? "\"Bell rang for your first class at twenty to nine. Half of you ran. The other half should have. I set that bell. It's two minutes fast. Always has been.\"" : "\"Bell's two minutes fast. Has been for thirty years. You'll stop hearing it by the end of term.\"" },
     { say: "silas", text: "\"Nobody's asked me to fix it. So it's not broken.\"" },
-    NOTE("silas", "Sets the campus bell. Says it runs two seconds fast, and has for thirty years."),
+    NOTE("silas", "Sets the campus bell. Says it runs two minutes fast, and has for thirty years."),
     LEARN("silas_x_bell_fast"),
     TIPSTEP("silas", "c", TPL.silas, ["classes"]),
     ...ENDR("silas", "talk_silas_classes", ["\"Twenty to nine.\""])
