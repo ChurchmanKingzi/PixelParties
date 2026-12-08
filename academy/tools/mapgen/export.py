@@ -104,7 +104,8 @@ for A in areas.AREAS + WIDE:
     built(A)
 import w7_aussen
 import w8_plan
-_keep8 = lambda M: set(w8_plan.KEEP.get(M['id'], ())) | set((s_['x'], s_['y']) for s_ in SPOTS0.get(M['id'], [])) | set((p_['x'], p_['y']) for p_ in M['places']) | set((d_[2], d_[3]) for d_ in M['doors'])
+_keep8 = lambda M: set(w8_plan.KEEP.get(M['id'], ())) | set((s_['x'], s_['y']) for s_ in M.get('spots', [])) | set((g_[0], g_[1] + 1) for g_ in M.get('signs', [])) | set((s_['x'], s_['y']) for s_ in SPOTS0.get(M['id'], [])) | set((p_['x'], p_['y']) for p_ in M['places']) | set((d_[2], d_[3]) for d_ in M['doors'])
+_keep9 = lambda M: _keep8(M) | set(tuple(c) for c in areas._keep_cells().get(M['id'], ()))
 for A in areas.AREAS:                                      # a first map: its named spots are taken from the map as it always was; only then
     M = built(A)                                           # do its houses get their new depth (areas.build_area, step 9), around those spots
     REACH[M['id']] = reach(M)
@@ -118,7 +119,8 @@ for A in areas.AREAS + WIDE:                               # fences that run up 
     M = built(A)
     w7_aussen.fences(M, ometa)
     if M['id'] == w8_plan.TER_MAP:
-        w8_plan.arena_lawn(M, ometa, w8_plan.terraces(M, ometa, _keep8(M)))
+        w8_plan.arena_lawn(M, ometa, w8_plan.terraces(M, ometa, _keep9(M)))
+    w8_plan.duel_tables(M, ometa, _keep9(M), set((s_['x'], s_['y']) for s_ in (SPOTS0.get(M['id']) or M.get('spots') or []) if str(s_.get('id', '')).startswith('duel_table')))
     if M['id'] == w8_plan.POOL_MAP:
         w8_plan.pool(M, ometa, _keep8(M))
     if M['id'] == w7_aussen.UMBRA_MAP:
