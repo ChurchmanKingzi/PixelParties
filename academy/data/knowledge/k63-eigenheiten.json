@@ -11,6 +11,12 @@
    "cat": "tic",
    "deep": false,
    "text": "Mention the Hero 'Card Game Player Inya' and she cuts you off before you have finished: 'Yeah, yeah, I know. I don't play it. Don't care.'"
+  },
+  "inya_x_hero_first": {
+   "who": "inya",
+   "cat": "habit",
+   "deep": false,
+   "text": "Bring Card Game Player Inya to a game against her and she goes for that Hero first. 'Nothing personal.'"
   }
  },
  "sources": [
@@ -99,6 +105,18 @@
    "learner": "rowan",
    "cond": "Erste Gabe der Karte Card Game Player Inya (Option „Give … a card.“)",
    "note": "Kartengeschenk"
+  },
+  {
+   "key": "inya_x_hero_first",
+   "scene": "duelw_inya",
+   "file": "49-card-gifts.js",
+   "day": 2,
+   "from": "08:00",
+   "to": "23:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Rowan hat Card Game Player Inya unter seinen Heroes und fordert sie heraus",
+   "note": "Herausfordern nach den Placements"
   }
  ]
 }
