@@ -1,28 +1,35 @@
 ---
 id: sf_friends
-title: TODO
-day: 16
+title: Ein schwarzer Schal für einen Winter, den es nicht gibt
+day: 16-18
 time: "21:00"
-block: 
+block: Abend
 strand: side
 duty: optional
+thread: sammy-fiona
 covers: [sf_friends]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Ein schwarzer Schal für einen Winter, den es nicht gibt
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Spätabends auf den Stufen von Bungalow 4 strickt Fiona bei Kerzenlicht einen langen schwarzen Schal, und Sammy hält die Wolle. Die beiden vollenden einander die düsteren Sätze; jeder sagt Rowan leise, was der andere ihm bedeutet.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Tag 16–18, 21:00–22:30 an den Stufen von Bungalow 4 (Figuren, `sf_stage` 3).
+- Der Freshman Cup ist am Freitag („A day of reckoning.“ – „For most.“). Maisie hört aus dem Haus mit.
+- Der Schal ist für Sammy, „for the winter“; Rowan: Hier gibt es keinen Winter. Fiona: „Then it will last for ever.“ Sammy prüft jetzt täglich die Temperatur und sagt sie Fiona.
+- Die Lektionen sind abgeschlossen: Pause, Kerze, im Türrahmen stehen. Mit `sf_sammy_spoke` war „die Stimme“ die letzte Lektion, die Sammy sich am Ladder Board selbst beigebracht hat; mit `sf_defend_hushed` will er beim nächsten Mal Nummer 31 sagen, „Nobody's to stop me“ (ohne Groll).
+- Fiona allein zu Rowan (Sammy holt Shortbread, „the tin, not the iron“): Sammy sagt ihr jeden Morgen beim Frühstück in der anderen Stimme guten Morgen und meint nichts damit. Genau darum hat sie das Meer auf der Überfahrt gebeten; „It came from the wrong bungalow.“ Sie sagt es ihm nicht, sie strickt es hinein. Hält Rowan schweigend die Wolle: mit `fiona_knows_laundromat` „Sheets. My aunt's laundromat.“
+- Sammy: Zu Hause hat er einmal gezählt, wer aufsieht, wenn er reinkommt – meist niemand. Hier sind es zwei: Fiona und Tobias (der so tut, als sähe er zur Tür). Rowan lässt sich mitzählen oder nennt mit `met_dmitri` auch Dmitri, der das Verandalicht von Bungalow 6 die ganze Nacht anlässt (dann vier).
+- Sammy und Fiona sind enge Freunde. Setzt `sf_stage` = 4 (Ende des Strangs).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Warm, still, späte Stunde; trockener Galgenhumor als Zärtlichkeit („Like a headstone, but you can wear it.“). Beide tragen die Szene im Wechsel, Rowan hört zu.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Der Freshman Cup am Freitag (Tag 19).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
