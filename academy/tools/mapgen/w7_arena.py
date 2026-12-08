@@ -344,11 +344,19 @@ def bowl(im, cx, cy, rx, ry):
                 zone(X(16), slot_y(s), 'blue', 'up' if hsh(s, k, 42) > 0.4 else None, ARTS[(s + k + 3) % 8], top)
                 zone(X(26), slot_y(s), 'thatch', 'up' if hsh(s, k, 43) > 0.62 else None, ARTS[(s * 3 + k) % 8], top)
             # the Hero's HP on a small display at the outer edge, level with its row
-            px0, py0 = X(48, 15), slot_y(g * 3 + 1) - 2
-            rect(px0, py0, 15, 9, 'slate', 1.0)
-            rect(px0, py0, 15, 1, col, 3.0)
-            rect(px0 + 1, py0 + 1, 13, 7, 'dark', 0.0)
-            digits(px0 + 2, py0 + 2, hp[g], RAMP['gold'][3])
+            # (turned like the cards: clockwise on the left, counter-clockwise on the right - the digits' tops face the centre line)
+            px0, py0 = X(48, 9), slot_y(g * 3) + 2
+            rect(px0, py0, 9, 15, 'slate', 1.0)
+            rect(px0 + (8 if sgn < 0 else 0), py0, 1, 15, col, 3.0)       # the display's upper edge, in the side's colour
+            rect(px0 + 1, py0 + 1, 7, 13, 'dark', 0.0)
+            for i, ch in enumerate('%03d' % hp[g]):
+                for j, row in enumerate(FONT[ch]):
+                    for q in range(3):
+                        if row[q] == '#':
+                            if sgn < 0:
+                                im.p(px0 + 2 + 4 - j, py0 + 2 + i * 4 + q, RAMP['gold'][3])
+                            else:
+                                im.p(px0 + 2 + j, py0 + 2 + (2 - i) * 4 + 2 - q, RAMP['gold'][3])
         # piles at the two ends of the outer column: Discard and Deleted, Deck and Potion deck
         for s, ramp, tp in ((0, 'slate', 'up'), (1, 'wood', None), (7, 'wood', 'down'), (8, 'teal', 'down')):
             zone(X(37), slot_y(s), ramp, tp, 'white' if s == 0 else None, top)
