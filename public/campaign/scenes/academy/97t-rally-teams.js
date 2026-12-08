@@ -156,6 +156,8 @@ const MAYOR = SAY("augustin"), PETRA = SAY("petra"), TOMI = SAY("tomi");
 const REGION = (s) => { try { const P = STORY.places; let m = P.mapOf(s.location);
   if (!m && typeof CMAP !== "undefined" && CMAP && CMAP.placeOf) m = CMAP.placeOf(s.location); return (m && P.regionOfMap(m)) || null; } catch (e) { return null; } };
 const INYA = SAY("inya");
+// Uhrzeit beim Abholen: meist zehn vor vier; nach einem Duell kurz davor auch schon später (die Rallye beginnt dann eben mit ihnen)
+const WHEN_ = (s) => s.minutes <= 955 ? "Ten to four." : "Gone four already.";
 const NOTICE = [
   N("Every phone in the first year buzzes at once, a sound like a startled hive."),
   N("ACADEMY NOTICE. All first-years: the Market Square, Port Mulligan, four o'clock sharp. THE TOWN RALLY. An island tradition older than the Academy. Comfortable shoes. Attendance is not optional.") ];
@@ -174,11 +176,17 @@ scene("rl_start", { steps: [
   Object.assign(N(NOTICE[1].text), { when: (s) => !(s.flags || {}).rl_notice }),
   { flag: "rl_notice" },
   { when: (s) => REGION(s) === "town", jump: "inya_town" },
-  N("Ten to four. Quick, hard footsteps, and [[inya|the girl with the bunny clip]] plants herself in front of you, deck box under one arm, a little out of breath, as if she had been looking for you in more than one place."),
+  { when: (s) => s.location === "duel_terraces", jump: "inya_table" },
+  N((s) => WHEN_(s) + " Quick, hard footsteps, and [[inya|the girl with the bunny clip]] plants herself in front of you, deck box under one arm, a little out of breath, as if she had been looking for you in more than one place."),
   INYA("\"There you are. Rally. Four o'clock. Town.\""),
   { jump: "inya_talk" },
+  // auf den Terraces (dort wartet sie bis 15:50; vielleicht hat Rowan gerade gegen sie gespielt)
+  { label: "inya_table" },
+  N((s) => WHEN_(s) + " [[inya|The girl with the bunny clip]] looks up at the clock tower, then sweeps the cards off the table into her deck box in one movement."),
+  INYA((s) => s.minutes > 955 ? "\"Rally. Town. It's already four, Rowan, why didn't you SAY.\"" : "\"Rally. Four o'clock. Town. Come on.\""),
+  { jump: "inya_talk" },
   { label: "inya_town" },
-  N("Ten to four. Somebody catches you by the sleeve: [[inya|the girl with the bunny clip]], deck box under one arm. She came down early to look at the square, she says, and then at the streets, and then for you."),
+  N((s) => WHEN_(s) + " Somebody catches you by the sleeve: [[inya|the girl with the bunny clip]], deck box under one arm. She came down early to look at the square, she says, and then at the streets, and then for you."),
   { label: "inya_talk" },
   INYA("\"I asked a third-year. It's teams. Threes.\" She looks you up and down like a deck list. \"If they let us pick, you're with me. If they draw, I want you standing right next to me, so it's easy for them.\""),
   INYA("\"Tower are going to walk it like a parade. I'm not losing to a parade. Not on the first day.\""),
@@ -193,7 +201,7 @@ scene("rl_start", { steps: [
   { fx: "fadeout", ms: 500 },
   { goto: "w_market", travel: 0, run: (s) => { s.minutes = Math.max(s.minutes, RL.START); } },
   { fx: "fadein", ms: 500 },
-  N("Four o'clock on the Market Square. Striped awnings, gulls on the stone needle, and thirty-eight first-years in every color of collar, milling about between the stalls like a shoal that hasn't decided which way to turn."),
+  N((s) => (s.minutes > 962 ? "A few minutes past four on the Market Square, just in time: the mayor is only now clearing his throat." : "Four o'clock on the Market Square.") + " Striped awnings, gulls on the stone needle, and thirty-eight first-years in every color of collar, milling about between the stalls like a shoal that hasn't decided which way to turn."),
   N("Somebody has wheeled a blackboard out of the Town Hall and ruled it into twelve columns. A boy in a yellow bandana is chalking a row of empty circles under each one."),
   N("On the steps of the bandstand a round man in a linen suit taps a glass with a pen. A chain of office hangs across his stomach, and he dabs his forehead before he speaks."),
   MAYOR("\"Academy! Welcome to Port Mulligan! Port Mulligan and the Academy: two hands, one deck!\"", { alias: "Man with a chain of office" }),
