@@ -21,7 +21,7 @@ scene("ferry_prologue", {
       text: "Two weeks ago you were folding other people's sheets in Aunt Dee's laundromat, phone propped against the detergent shelf, climbing the online ladder one match at a time between dryer cycles."
     },
     {
-      text: "Best_Tarleinn. Top ten on the ladder for your age bracket. Winner of the Wildcard Qualifier, the last open seat of the year."
+      text: "Best_Tarleinn. Top ten on the online ladder. Winner of the Wildcard Qualifier, the last open seat of the year."
     },
     {
       text: "You have never once played this game on a real table. Never shuffled a real deck in front of a real person who was looking at your hands."
