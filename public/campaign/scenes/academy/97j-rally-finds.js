@@ -5,15 +5,15 @@
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
 // TOWN RALLY: Münz-Fundstellen und Stadtleute, die Rowan während der Rallye einen Rally Token zustecken. Kern: 97-rally.js.
-//   · FUNDE (RL.find): neun Stellen, je 1 Token, nur während der Rallye und je einmal (97-rally.js RL.pickUp). Je drei auf Main Street
-//     (town_north), am Hafen (harbour) und auf Mulligan Point (lighthouse). Plätze wie in 48-finds.js gewählt: begehbare, von den
+//   · FUNDE (RL.find): 24 Stellen, je 1 Token, nur während der Rallye und je einmal (97-rally.js RL.pickUp). Main Street (town_north) 3,
+//     Hafen (harbour) 8, Mulligan Point (lighthouse) 3, Market Square 3, Werft 3, Fishermen's Row 2, Old Lanes 2. Plätze wie in 48-finds.js gewählt: begehbare, von den
 //     Türen erreichbare Kacheln (CMAP.hitIn, größte Zusammenhangskomponente), mindestens 3 Kacheln (Manhattan) von jedem NPC-Platz,
 //     2 von Türen, 3 von anderen Stellen (auch den Funden aus 48-finds.js). Geprüft mit einem Werkzeug im Scratchpad.
 //   · ZUSTECKEN (TIPS): Sal (Barbier, Main Street), Dr. Aydın (Apotheke, Main Street), Hesper (Schreibwaren, Main Street) und Imogen
 //     Ashby (Hafenturm) stehen während der Rallye an ihren gewohnten Plätzen (RL.npc, nur bis sie ihre Münze gegeben haben) und geben
 //     in einer kleinen Szene je 1 Token: einfach so, für eine Gefälligkeit (Barometer ablesen, Flaggenleine halten) oder fürs Höflichsein.
 //     Danach gilt wieder ihr normaler Tagesplan.
-//   · Summe: 9 (Funde) + 4 (Leute) = 13 Tokens; mit den Stationsbelohnungen bis zur Auktion (drei Murmeln, je 2–3) etwa 12–18 erreichbar.
+//   · Summe: 24 (Funde) + 4 (Leute) = 28 Tokens; mit den Stationsbelohnungen bis zur Auktion (drei Murmeln, je 2–3) etwa 15–25 erreichbar.
 // ZUSTAND: s.rally.found[<id>] (Kern), RL.sst(s, "tips") = { sal|yusuf|hesper|imogen: 1 }.
 (function (world, scene) {
 const RL = STORY.rally;
@@ -32,6 +32,24 @@ F("ms_pond", "town_north", 7, 40, "Something by the pond", "On a flat stone at t
 F("hb_pier", "harbour", 35, 49, "Something on the last plank", "At the very end of the long pier, tacked to the last plank with a bent nail: a Rally Token. The committee wanted somebody to walk all the way out here, and somebody did.");
 F("hb_cottage", "harbour", 5, 6, "Something in a flowerpot", "Under the window of the little yellow cottage in the trees, in a flowerpot with nothing growing in it: a Rally Token, planted with great care.");
 F("hb_beach", "harbour", 16, 44, "Something in the sand", "Half buried in the sand of the little beach below the harbor, between a driftwood log and a striped towel, like a shell: a Rally Token.");
+// Spielgestalter 8.12.2026: mehr Funde, auch mitten auf den Wegen (vorher nur Ränder; im Hafen fand man bis sechs Uhr keinen).
+// Plätze wie oben geprüft (Lauf-Raster aus CMAP.hitIn, Abstände zu Figuren, Türen, Stellen, Nells Verstecken), je an einem
+// sichtbaren Gegenstand; Lage per Screenshot kontrolliert.
+F("hb_stall", "harbour", 21, 10, "Something under the stall", "Under the counter of the red-striped stall, taped there like a secret: a Rally Token. The stallholder looks very hard at a lemon.");
+F("hb_yellow", "harbour", 45, 14, "Something under the stall", "Under the yellow-striped stall, in a jam jar of loose string: a Rally Token. You leave the string.");
+F("hb_palm", "harbour", 19, 24, "Something under the palm", "In the grass at the foot of the palm by the fish market, half under a fallen frond: a Rally Token.");
+F("hb_nets", "harbour", 21, 30, "Something in the nets", "Caught in the mesh of the net rack, like the one fish that didn't get away: a Rally Token.");
+F("hb_barrel", "harbour", 49, 33, "Something on a barrel", "Set down exactly in the middle of a barrel lid on the quay, in a ring of rust: a Rally Token.");
+F("mk_barrel", "market", 11, 18, "Something behind a barrel", "Between a barrel and the wall, where the cobbles dip: a Rally Token, and a very surprised beetle.");
+F("mk_crates", "market", 42, 28, "Something in the crates", "In the gap between two stacked crates by the stalls: a Rally Token with a price sticker on it. FIVE SMUG COINS. Somebody thinks they're funny.");
+F("mk_bike", "market", 57, 34, "Something in a bike basket", "In the basket of the bicycle parked by the café, under a paper bag of crumbs: a Rally Token.");
+F("sy_barrel", "shipyard", 10, 10, "Something on a barrel", "Inside a coil of tarred rope on a barrel by the warehouses: a Rally Token. Your fingers smell of tar for an hour.");
+F("sy_drums", "shipyard", 47, 13, "Something by the drums", "Between the oil drums in the customs yard, on the one dry flagstone: a Rally Token. Kerensa would want it declared.");
+F("sy_crates", "shipyard", 35, 36, "Something in the crates", "Behind the crates stacked by the shed on the quay, balanced on a nail: a Rally Token.");
+F("fr_barrel", "fishers_row", 19, 9, "Something in a rain barrel", "Floating on the water in a rain barrel between the cottages, in a matchbox boat with a paper sail: a Rally Token.");
+F("fr_crates", "fishers_row", 58, 27, "Something in the fish crates", "Among the empty fish crates, in the only one that doesn't smell: a Rally Token.");
+F("ol_barrel", "old_lanes", 38, 38, "Something on a barrel", "On top of a barrel in the lane, weighed down with a cobblestone: a Rally Token.");
+F("ol_cart", "old_lanes", 42, 14, "Something in a handcart", "In the bed of a wooden handcart, under a sack that turns out to be empty: a Rally Token.");
 // Mulligan Point
 F("mp_cliff", "lighthouse", 9, 8, "Something in the rock", "On the cliff top at the north end of Mulligan Point, wedged in a crack in the rock where the wind can't take it: a Rally Token. Your hair will never be the same.");
 F("mp_cove", "lighthouse", 61, 8, "Something under the palm", "In the little sandy cove on the far side of the Point, under the only palm tree, pressed into the sand with a thumb: a Rally Token.");
