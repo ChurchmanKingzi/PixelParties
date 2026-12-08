@@ -30,7 +30,7 @@ const AL = (id) => (typeof DATA !== "undefined" && DATA.alias && DATA.alias[id])
 // snd: 0 hohl, 1 Klimpern, 2 Knarren · smell: 0 Rauch (Schmiede), 1 Brot (Bäckerei), 2 Bier (Ash and Ante) · sight: 0 Deckel, 1 darunter, 2 Stapel
 const HIDE = [
   { label: "Rain barrel at the smithy", map: "old_lanes", tx: 35, ty: 30, snd: 0, smell: 0, sight: 0,
-    look: "You lift the lid of the rain barrel by the smithy. Rainwater, a drowned leaf, the sky looking back at you." },
+    look: "You lift the lid of the old rain barrel by the smithy. It has been dry since spring: a spider, a dead leaf, no Nell." },
   { label: "Horseshoe bench at the smithy", map: "old_lanes", tx: 40, ty: 31, snd: 1, smell: 0, sight: 1,
     look: "You crouch and look under Vigo's bench, where the horseshoes hang on nails. Soot, a lost glove, no Nell." },
   { label: "Bread crates at the bakery", map: "old_lanes", tx: 20, ty: 30, snd: 0, smell: 1, sight: 2,
@@ -45,7 +45,7 @@ const HIDE = [
 RL.NELL_HIDE = HIDE;
 const SND = [
   "\"Hm. Between two blows I heard a knock. Hollow. Wood with nothing inside it, or nothing much.\"",
-  "\"Hm. Metal. Many small pieces touching. A jingle. Not my anvil. My anvil does not jingle.\"",
+  "\"Hm. A jingle. Many small hard things knocking together. Not my anvil. My anvil does not jingle.\"",
   "\"Hm. Old wood. A creak, long, as if something took a weight it was not built for.\"" ];
 const SMELL = [
   "\"Wind's coming down the lane. Coal smoke on it. Under the smoke, licorice. The licorice is her.\"",
