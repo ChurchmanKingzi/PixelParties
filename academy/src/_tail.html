@@ -731,9 +731,9 @@ const baseMap = (id) => String(id || '').replace(/__\d+$/, '');
 function zoneRule(){
   if (!S) return null;
   { const xr = typeof window.ppZoneExtra === 'function' ? window.ppZoneExtra(S) : null; if (xr) return xr; }   // Sonderregel anderer Dateien (Town Rally, 97t)
-  // Tag 2 bis nach Orientation (Tour vorbei, spätestens 15 Uhr): nur der Campus im engeren Sinn (Wunsch des Autors), ohne
+  // Tag 2 bis nach Orientation (Tour vorbei, spätestens 14 Uhr): nur der Campus im engeren Sinn (Wunsch des Autors), ohne
   // Klippenweg, Landzunge und Wellenbrecher; Haupttor (Station der Tour) und Spectral Tower gehören dazu (Mama an Tag 1)
-  if (S.day === 2 && !(S.flags && S.flags.or_tour_done) && S.minutes < 900) return { ok: (m) => DAY2_CAMPUS.indexOf(baseMap(m)) >= 0, say: "Mama said campus only until Orientation's done." };
+  if (S.day === 2 && !(S.flags && S.flags.or_tour_done) && S.minutes < 840) return { ok: (m) => DAY2_CAMPUS.indexOf(baseMap(m)) >= 0, say: "Mama said campus only until Orientation's done." };
   if (S.day !== 1) return zoneSteps();
   const ph = S.vars && S.vars.pl_phase;
   if (!ph && S.minutes < 810 && S.flags && (S.scenesDone || {}).commons_arrival) return { ok: (m) => baseMap(m) === 'commons', say: "I should look around here first and get to know people." };
@@ -752,7 +752,7 @@ const DAY2_CAMPUS = ['campus_west', 'campus_core', 'campus_east', 'campus_sw', '
 const ZONE_CAMPUS = ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons', 'gate', 'spectral', 'south_walk', 'cliff_walk', 'headland', 'breakwater'];
 const ZONE_STEPS = [
   { maps: ['town_north', 'harbour', 'lighthouse', 'tide', 'harbor_road', 'toll_bridge', 'ferry_bay', 'saltings', 'fields', 'old_lanes', 'church_hill', 'terraces', 'market', 'shipyard', 'fishers_row', 'point_road', 'cove_path', 'spit'], name: 'Port Mulligan, Mulligan Point and Driftwood Cove',
-    open: (s) => s.day > 2 || (s.day === 2 && (!!(s.flags || {}).or_tour_done || s.minutes >= 900)) },
+    open: (s) => s.day > 2 || (s.day === 2 && (!!(s.flags || {}).or_tour_done || s.minutes >= 840)) },
   { maps: ['umbra', 'jungle', 'pine_stair', 'foothills', 'high_meadow'], name: 'Umbra Heights and the Jungle Trail', open: (s) => s.day >= 4 },
   { maps: ['falls', 'orchard', 'river_run', 'honey_hollow', 'plantation'], name: 'Falls and Springs, Orchard and Campsite', open: (s) => s.day >= 5 },
   { maps: ['radio', 'sea_cave', 'ruins', 'signal_ridge', 'far_gorge', 'pine_cliffs', 'gull_stacks'], name: 'Radio Ridge, the Singing Cave and the Ruins', open: (s) => s.day >= 8 },

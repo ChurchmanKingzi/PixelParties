@@ -6,7 +6,8 @@
 const STORY = helpers.story, DATA = helpers.data;
 const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
 // TOWN RALLY: RAHMEN, TEAMS AUF DER KARTE, FINALE (Spielgestalter 6./7.12.2026). Kern und Schnittstelle: 97-rally.js (STORY.rally = RL).
-//   · rl_start (Ereignis ab 15:00, nach den Touren): Nachricht aufs Telefon, Rowan auf dem Market Square, Bürgermeister Pelletier lost
+//   · rl_notice (Ereignis ab 14:00, nach den Touren): Nachricht aufs Telefon. rl_start (ab 15:50): Inya holt Rowan ab (sie hat gehört,
+//     dass in Dreierteams gespielt wird, und will gewinnen; Spielgestalter 8.12.2026), Rowan auf dem Market Square, Bürgermeister Pelletier lost
 //     die Teams aus einem Hummerkorb (ausdrücklich alle Kragenfarben gemischt; Teamnamen sind Fische: RL.FISH), Petra Nyqvist führt das
 //     Register und teilt die Laufzettel aus. Regeln kurz und in der Welt. Rallye-Deck (RL.init), Laufzettel (fx rl:sheet), Victoria und
 //     Ashton folgen (follow_victoria / follow_ashton), Phase „on“, Uhr 16:00.
@@ -151,10 +152,44 @@ RL.fx("rl:final", async () => {
 
 // ═══════════ Start: Market Square, Losziehung, Regeln ═══════════
 const MAYOR = SAY("augustin"), PETRA = SAY("petra"), TOMI = SAY("tomi");
+// Wo Rowan um 15:50 steht: Academy, Stadt oder anderswo (Region aus 95-places.js)
+const REGION = (s) => { try { const P = STORY.places; let m = P.mapOf(s.location);
+  if (!m && typeof CMAP !== "undefined" && CMAP && CMAP.placeOf) m = CMAP.placeOf(s.location); return (m && P.regionOfMap(m)) || null; } catch (e) { return null; } };
+const INYA = SAY("inya");
+const NOTICE = [
+  N("Every phone in the first year buzzes at once, a sound like a startled hive."),
+  N("ACADEMY NOTICE. All first-years: the Market Square, Port Mulligan, four o'clock sharp. THE TOWN RALLY. An island tradition older than the Academy. Comfortable shoes. Attendance is not optional.") ];
+// 14:00, gleich nach der Tour: die Ankündigung (wer sie verpasst hat, bekommt sie in rl_start)
+scene("rl_notice", { steps: [
+  { flag: "rl_notice" },
+  ...NOTICE,
+  TH("A rally. In a town I've only seen from the ferry rail. Port Mulligan's half an hour down the harbor road."),
+  { when: (s) => !!(s.flags || {}).or_tour2_done, think: "Two hours, then. Inya's waiting on the Terraces, and the Battle Team starts at three." },
+  { when: (s) => !(s.flags || {}).or_tour2_done, think: "Two hours, then. Plenty of time to get down there." }
+] });
+// 15:50: Inya holt Rowan ab. Sie hat von einem Drittsemester gehört, dass in Dreierteams gespielt wird, und will ihn neben sich haben,
+// wenn gelost wird. Gelost wird trotzdem (Gulls: Inya, Eberhart, Anni; Rowan bei den Herrings), siehe unten.
 scene("rl_start", { steps: [
-  N("At three o'clock every phone in the first year buzzes at once, a sound like a startled hive."),
-  N("ACADEMY NOTICE. All first-years: the Market Square, Port Mulligan, four o'clock sharp. THE TOWN RALLY. An island tradition older than the Academy. Comfortable shoes. Attendance is not optional."),
-  TH("A rally. In a town I've only seen from the ferry rail."),
+  { when: (s) => !(s.flags || {}).rl_notice, text: "At ten to four every phone in the first year buzzes at once, a sound like a startled hive." },
+  Object.assign(N(NOTICE[1].text), { when: (s) => !(s.flags || {}).rl_notice }),
+  { flag: "rl_notice" },
+  { when: (s) => REGION(s) === "town", jump: "inya_town" },
+  N("Ten to four. Quick, hard footsteps, and [[inya|the girl with the bunny clip]] plants herself in front of you, deck box under one arm, a little out of breath, as if she had been looking for you in more than one place."),
+  INYA("\"There you are. Rally. Four o'clock. Town.\""),
+  { jump: "inya_talk" },
+  { label: "inya_town" },
+  N("Ten to four. Somebody catches you by the sleeve: [[inya|the girl with the bunny clip]], deck box under one arm. She came down early to look at the square, she says, and then at the streets, and then for you."),
+  { label: "inya_talk" },
+  INYA("\"I asked a third-year. It's teams. Threes.\" She looks you up and down like a deck list. \"If they let us pick, you're with me. If they draw, I want you standing right next to me, so it's easy for them.\""),
+  INYA("\"Tower are going to walk it like a parade. I'm not losing to a parade. Not on the first day.\""),
+  { choice: [
+    { text: "\"I'm in. Let's win it.\"", steps: [ME("\"I'm in. Let's win it.\""), INYA("\"Obviously.\" One short, fierce nod, as if you had signed something."), AFF("inya", 1, "Said we'd win it together")] },
+    { text: "\"It's a town rally, Inya. It's meant to be fun.\"", steps: [ME("\"It's a town rally, Inya. It's meant to be fun.\""), INYA("\"Winning is fun.\" Flat as a table. \"Losing is just walking.\"")] },
+    { text: "\"Isn't it drawn by lot?\"", steps: [ME("\"Isn't it drawn by lot?\""), INYA("\"Lots can be stood next to.\" She is already walking. \"Come on.\"")] } ] },
+  { flag: "rl_inya_pickup" },
+  { when: (s) => REGION(s) === "academy", text: "The council has put two of the Academy's electric carts at the gate for stragglers. Inya gets you onto the last one by sitting down in it and looking at the driver until he goes." },
+  { when: (s) => REGION(s) !== "academy" && REGION(s) !== "town", text: "She has brought one of the Academy's electric carts, and a driver who looks as if he has not been asked whether he minded. The harbor road goes by in a rattle of shells." },
+  { when: (s) => REGION(s) === "town", text: "She tows you up the lanes toward the sound of a crowd, two steps to every one of yours." },
   { fx: "fadeout", ms: 500 },
   { goto: "w_market", travel: 0, run: (s) => { s.minutes = Math.max(s.minutes, RL.START); } },
   { fx: "fadein", ms: 500 },
@@ -180,6 +215,7 @@ scene("rl_start", { steps: [
   { say: "nathan", alias: DA().nathan, text: "\"OYSTERS! We're the OYSTERS!\"", alias: "Spiky-haired boy" },
   N("The pot goes round and round. Sprats, Squids, Groupers, Anchovies, Lobsters, Urchins. Then the mayor squints at three tickets for a long time."),
   MAYOR("\"Rowan Vance! Victoria Capulet! Ashton Beaumont-Lyle!\" A pause for effect. \"The Herrings!\""),
+  { when: (s) => !!(s.flags || {}).rl_inya_pickup, text: "Beside you Inya makes a small sound, like a kettle deciding not to boil. She looks at the lobster pot as if it had cheated, then at you. \"Gauntlet,\" she says. \"I'll see you there.\" She goes off to find a boy with a scar and a girl with a red pen." },
   N("Two people detach themselves from the crowd and come toward you from opposite sides of the square: a girl in a ruffled dress under a lace parasol, and a boy in a Spectral blazer with a rose in his buttonhole."),
   N("You know them from the ferry the way you know a face from a crowded train. That's about it."),
   A("\"Herrings.\" He straightens his cuffs. \"There's been a clerical error. I'm a Beaumont-Lyle. We're not a herring family.\"", { alias: "Boy with a rose" }),

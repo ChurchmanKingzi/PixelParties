@@ -4000,19 +4000,19 @@
     {
      "id": "o_lunch",
      "at": "12:30",
-     "dur": 45,
+     "dur": 35,
      "place": "cafeteria",
      "title": "Lunch at the Mess with the whole intake",
-     "gm": "@place cafeteria. Seating is unofficially by collar and today nobody enforces it. An ordinary free scene around ONE meal, eaten once (@did lunch eaten). At a quarter past one Tavita stands up, counts heads and collects his group.",
+     "gm": "@place cafeteria. Seating is unofficially by collar and today nobody enforces it. An ordinary free scene around ONE meal, eaten once (@did lunch eaten). At five past one Tavita stands up, counts heads and collects his group.",
      "ev": "orientation"
     },
     {
      "id": "o_tour2",
-     "at": "13:15",
-     "dur": 105,
+     "at": "13:05",
+     "dur": 55,
      "place": "cafeteria",
      "title": "Guided campus tour, second half",
-     "gm": "Same rules as the first half; stations IN ORDER, none left out: design_lab (Wren does not look up; Chuck's workshop lies behind it — in only when the half-door is open) → broadcast_studio (the ON AIR lamp; Bex waves through the glass) → gym and pool (Coach Rox; the lane ropes in dorm colors) → infirmary (Nurse Camille, a jar of barley sugar) → greenhouse → theater → past rare_lobby and, from outside only, the Spectral Tower (invitation only; @known spectral_lobby) → main_gate: the avenue down to Port Mulligan, half an hour on foot; Tavita points out where the Jungle Trail and the Cliff Path begin — daylight only, never alone (@known jungle_trail, @known cliff_path) → back on the quad at about three. Tavita's last words: classes start tomorrow in the Morning slot, timetable in your pocket. The tour ENDS there (@did campus tour finished) and the rest of the day is Rowan's own.",
+     "gm": "Same rules as the first half; stations IN ORDER, none left out: design_lab (Wren does not look up; Chuck's workshop lies behind it — in only when the half-door is open) → broadcast_studio (the ON AIR lamp; Bex waves through the glass) → gym and pool (Coach Rox; the lane ropes in dorm colors) → infirmary (Nurse Camille, a jar of barley sugar) → past rare_lobby and, from outside only, the Spectral Tower (invitation only; @known spectral_lobby) → main_gate: the avenue down to Port Mulligan, half an hour on foot; Tavita points out where the Jungle Trail and the Cliff Path begin — daylight only, never alone (@known jungle_trail, @known cliff_path) → back on the quad at two. Tavita's last words: classes start tomorrow in the Morning slot, timetable in your pocket; the Battle Team's first practice is at three in the Great Arena. The tour ENDS there (@did campus tour finished). Rowan is free until ten to four, when Inya fetches him for the Town Rally (Market Square, Port Mulligan, four o'clock; announced on every phone at two). The greenhouse and the theater are not on the tour; he finds them himself.",
      "ev": "orientation"
     }
    ],
