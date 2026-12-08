@@ -163,7 +163,7 @@ let duckT = null;
 function duck(ms){ if (!musicEl) return; const a = musicEl; try { a.volume = 0.05; } catch (e) {} clearTimeout(duckT); duckT = setTimeout(() => { if (musicEl === a) fadeTo(a, 0.3, 700); }, ms); }
 function sfx(name, vol){ if (!audioOn || !audioUnlocked || !name) return; if (name === 'victory') { vol = 0.95; duck(3600); } const a = new Audio('sounds/' + name + '.ogg'); a.volume = vol == null ? 0.45 : vol; const p = a.play(); if (p && p.catch) p.catch(() => {}); }
 window.playSFX = (n) => sfx(n);
-function unlockAudio(){ if (audioUnlocked) return; audioUnlocked = true; if (curMusic) { const k = curMusic; curMusic = null; setMusic(k); } }
+function unlockAudio(){ if (audioUnlocked) return; audioUnlocked = true; if (audioOn && window.ppVoice) window.ppVoice.warm(); if (curMusic) { const k = curMusic; curMusic = null; setMusic(k); } }
 function toggleSound(){
   audioOn = !audioOn; try { localStorage.setItem(KEY + '_snd', audioOn ? '1' : '0'); } catch (e) {}
   $('bSnd').textContent = audioOn ? '♪ On' : '♪ Off';
@@ -375,15 +375,24 @@ function cutPort(who){
   cv.hidden = false; box.style.setProperty('--portL', (16 + w * Sc + 18) + 'px'); box.classList.add('hasport');
 }
 function showLine(h, old){
-  clearInterval(typeTimer);
+  clearTimeout(typeTimer);
   $('spk').hidden = !h.name; $('spk').textContent = h.name || '';
   cutPort(h.who);
   $('txt').className = (h.think ? 'think ' : '') + (old ? 'old' : '');
   const segs = parseInline(h.text);
   fitLine = { segs, shake: h.shake }; fitTxt();
   if (old) { $('txt').innerHTML = renderSegs(segs, 99999, h.shake); typingDone = true; return; }
-  typing = { segs, len: plainLen(segs), n: 0, shake: h.shake }; typingDone = false;
-  typeTimer = setInterval(() => { typing.n += 1; if (typing.n >= typing.len) { typing.n = typing.len; typingDone = true; clearInterval(typeTimer); } $('txt').innerHTML = renderSegs(typing.segs, typing.n, typing.shake); updateMore(); }, 20);
+  // Sprech-Stimmen (voices.js): wörtliche Rede einer bekannten Figur (kein Gedanke) läuft im Takt ihrer Stimme und klingt je Silbe.
+  const vp = (h.who && !h.think && window.ppVoice) ? window.ppVoice.plan(h.who, segs.map(s => s.t).join('')) : null;
+  typing = { segs, len: plainLen(segs), n: 0, shake: h.shake, vp }; typingDone = false;
+  const tick = () => {
+    const i = typing.n; typing.n += 1;
+    if (typing.n >= typing.len) { typing.n = typing.len; typingDone = true; }
+    $('txt').innerHTML = renderSegs(typing.segs, typing.n, typing.shake); updateMore();
+    if (vp && vp.blip[i] && audioOn && audioUnlocked) window.ppVoice.play(vp.vo, vp.blip[i]);
+    if (!typingDone) typeTimer = setTimeout(tick, vp ? vp.delay[i] : 20);
+  };
+  typeTimer = setTimeout(tick, 20);
   $('txt').innerHTML = '';
 }
 // Passt der volle Text nicht in die Box (sehr kleines Fenster, langer zusammengesetzter Satz), wird nur diese Box
@@ -398,7 +407,7 @@ function fitTxt(){
   t.innerHTML = keep;
 }
 window.addEventListener('resize', () => fitTxt());
-function finishTyping(){ if (!typing || typingDone) return; clearInterval(typeTimer); typing.n = typing.len; typingDone = true; $('txt').innerHTML = renderSegs(typing.segs, typing.n, typing.shake); updateMore(); }
+function finishTyping(){ if (!typing || typingDone) return; clearTimeout(typeTimer); typing.n = typing.len; typingDone = true; $('txt').innerHTML = renderSegs(typing.segs, typing.n, typing.shake); updateMore(); }
 function updateMore(){ $('more').hidden = !(typingDone && waiter && review === null); }
 const choosingNow = () => $('box').classList.contains('choosing');
 function updateReview(){
@@ -443,7 +452,7 @@ async function choose(c){
   if (c.prompt) await say({ text: c.prompt });   // der Prompt ist eine eigene Textbox; danach kommt nur die Liste
   return new Promise(res => {
     const box = $('choices'); box.innerHTML = ''; review = null; speakerId = null; renderConv(); affNow = {};
-    clearInterval(typeTimer); typingDone = true;
+    clearTimeout(typeTimer); typingDone = true;
     c.options.forEach((o, i) => { const b = document.createElement('button'); const who = (o.who || []).filter(met).map(w => callName(w)); b.innerHTML = renderSegs(parseInline(sub(o.text)), 9999) + ((o.hint || who.length) ? '<small>' + esc((who.length ? 'with ' + who.join(', ') : '') + (who.length && o.hint ? ' · ' : '') + (o.hint || '')) + '</small>' : ''); b.onclick = (e) => { e.stopPropagation(); unlockAudio(); sfx('ui_click', .4); box.innerHTML = ''; res(i); }; box.appendChild(b); });
     $('more').hidden = true; $('choices').hidden = false; $('choices').scrollTop = 0; $('box').classList.add('choosing', 'picklive'); $('bPresent').hidden = true; $('review').hidden = true; $('bBack').disabled = hist.length < 1;
   });
@@ -1357,3 +1366,5 @@ function askName(){
 <script src="arcade.js"></script>
 <script src="fnd-data.js"></script>
 <script src="fnd.js"></script>
+<script src="voices-data.js"></script>
+<script src="voices.js"></script>
