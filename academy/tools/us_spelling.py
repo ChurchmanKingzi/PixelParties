@@ -123,7 +123,7 @@ def _cardnames():
 # Kartennamen bleiben wörtlich (z. B. „Mummy Maker Machine“), ebenso Earl Grey und der Trank („as if it were a draught“)
 _CN = [n for n in _cardnames() if re.search(r'(?i)mumm|grey|colour|our\b|ise|re\b', n)]
 PROTECT = re.compile('|'.join([r"Earl Grey", r"were a draught", r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)*__\d+\b"] + [re.escape(n) for n in _CN]))   # Raum-Ids im Fließtext ("harbour__1")
-IDLIKE = re.compile(r"^[a-z0-9_.:/#?=&%-]*$")
+IDLIKE = re.compile(r"^[a-z0-9_.:/#?=&%@-]*$")
 counts = {}
 
 def case_like(src, dst):

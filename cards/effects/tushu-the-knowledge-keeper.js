@@ -1,0 +1,276 @@
+// ═══════════════════════════════════════════
+//  CARD EFFECT: "Tushu, the Knowledge Keeper"
+//  Hero — 400 HP, 40 ATK (Creativity + Wisdom), PP MSCH
+//
+//  „You may once per turn activate 1 of the following effects:
+//   • The next time you play a Normal Non-Creature Spell this turn, you may place it into this Hero's free
+//     Support Zone as a Scroll Token after it resolves. Scroll Tokens do not count as Creatures.
+//   • You may delete a Scroll Token, and if you do, this Hero immediately uses that deleted Spell as if you
+//     had played it from your hand as an additional Action, if possible."
+//
+//  ── AUSLEGUNG (Spielgestalter 7.12.2026) ─────────────────────────
+//  • Einmal pro Zug und Spieler (harte HOPT der Engine, `heroHoptKey`): beide Punkte teilen EINEN Einsatz. Jeder Abbruchweg liefert `false` (kein Stempel).
+//  • Punkt 1 („Vormerken"): stempelt `ps._tushuScroll = { turn }`. Das NÄCHSTE Mal, dass dieser Spieler in diesem Zug einen Normalen Nicht-Kreatur-Spell spielt
+//    (cardType Spell + subtype Normal, egal welcher Held ihn wirkt, auch Zusatzaktionen), verbraucht die Vormerkung sich — unabhängig davon, ob am Ende
+//    platziert wird. Nach der Auflösung (`afterSpellResolved`, Ticket wie Inyas Fantasy Buddy) darf der Spieler den Spell, der sonst in die Ablage ginge,
+//    als „<Spell> Scroll Token" in eine freie Support Zone DIESES Helden legen. Verhandelt ein anderer Weg (Inya …) das Ticket schon, kommt nichts dazu.
+//  • Scroll Token = Instanz mit dem Namen des Spells (Kartenbild!) und `counters._scrollToken`; wirksame Kartendaten: cardType Token, KEINE HP, keine Creature
+//    (zählt nicht als Kreatur, ist aber ein Token). Skript/Hooks des Spells laufen nicht auf der Brettinstanz (`loadScript` → null). Verlässt der Token das Brett
+//    anders als durch Tushus Löschen, geht die Spell-Karte darunter in die ABLAGE ihres Besitzers (Fantasy-Buddy-Vorbild, `tokenStapelZiel`); „delete" löscht sie.
+//  • Punkt 2 („Zünden"): nur wählbar, wenn mindestens ein eigener Scroll Token liegt, dessen Spell dieser Held JETZT wirken kann (`kannSofortWirken`, Zusatzaktion:
+//    Level, Schule, Sperren, Spielbedingungen …; die Wisdom-Kosten fallen an wie beim Wirken aus der Hand). Der Token wird gelöscht (der Spell liegt kurz im
+//    Gelöscht-Stapel) und DIREKT von dort gewirkt (`_castSpellImmediately`, Wegwerf-Pool, Zusatzaktion). Nach dem Wirken geht die Karte in die Ablage.
+//    Bricht der Spieler in der Zielwahl ab, ist nichts passiert: der Token liegt wieder auf seinem Platz und der Einsatz ist nicht verbraucht.
+// ═══════════════════════════════════════════
+
+const { ZONES } = require('./_hooks');
+
+const CARD_NAME = 'Tushu, the Knowledge Keeper';
+const TEIL_NAME = 'Scroll Token';   // eigener Teilname: kein Alice-Teilen mit Fantasy Buddys/Kreaturen
+const OPT_PLACE = 'scroll_place';
+const OPT_CAST = 'scroll_cast';
+
+function tokenName(spellName) { return `${spellName} Scroll Token`; }
+
+/** Erste echt freie Basis-Zone (Alice-Teilen gilt für Scrolls nie). -1 = keine. */
+function freierPlatz(engine, feld, heroIdx) {
+  for (let z = 0; z < 3; z++) if (!engine.supportSlotBelegt(feld, heroIdx, z)) return z;
+  return -1;
+}
+
+/** Alle lebenden Scroll Tokens unter Kontrolle von `pi`. */
+function scrollTokens(engine, pi) {
+  return engine.cardInstances.filter(c =>
+    c.zone === ZONES.SUPPORT && c.counters?._scrollToken && (c.controller ?? c.owner) === pi);
+}
+
+/** Legt einen Scroll Token an (Platz `slot`, -1 = erster freier). Liefert { inst, actualSlot } oder null. */
+function legeScrollToken(engine, pi, feld, heroIdx, slot, spellName, besitzer) {
+  const placed = engine.safePlaceInSupport(spellName, feld, heroIdx, slot,
+    { teilName: TEIL_NAME, ...(feld !== pi ? { controller: pi } : {}) });
+  if (!placed) return null;
+  const { inst } = placed;
+  if (Number.isInteger(besitzer) && besitzer !== inst.originalOwner) inst.originalOwner = besitzer;   // Karten gehören IMMER ihrem permanenten Besitzer
+  const basis = engine._getCardDB()[spellName] || {};
+  inst.counters._scrollToken = true;
+  inst.counters._cardDataOverride = {
+    ...basis,
+    name: tokenName(spellName),
+    cardType: 'Token',
+    subtype: 'Normal',
+    hp: null, atk: null, level: null, cost: null,
+    spellSchool1: '', spellSchool2: '',
+    scrollSpell: spellName,   // Client: Kartenbild des Spells auf grauem Token-Rahmen
+    effect: `Scroll Token. ${CARD_NAME} can delete it to use "${spellName}" as an additional Action. Does not count as a Creature.`,
+  };
+  return placed;
+}
+
+/**
+ * Kann dieser Held den Spell jetzt als Zusatzaktion wirken — „as if you had played it from your hand, if possible"? Der Sofort-Guss (`kannSofortWirken`) prüft Sperren und
+ * Spielbedingungen, aber KEINE Stufe; die Stufen-, Schul- und Wisdom-Prüfung des normalen Ausspielens liefert `getHeroEligibleActionCards` (Probe: der Spell liegt kurz in der
+ * Hand, wie bei den Circles of Hell, `_hell-circles-shared.moeglicheWirker`).
+ */
+function wirkbar(engine, pi, feld, heroIdx, spellName) {
+  if (!engine.kannSofortWirken(pi, heroIdx, spellName, feld, { alsZusatzaktion: true })) return false;
+  const ps = engine.gs.players[pi];
+  const alteLaenge = ps.hand.length;
+  ps.hand[alteLaenge] = spellName;   // engine-direkt-ok: reine Probe, im finally sofort zurückgesetzt, kein Versand
+  try {
+    return engine.getHeroEligibleActionCards(pi, heroIdx, feld !== pi ? feld : null, {}).includes(spellName);
+  } finally {
+    ps.hand.length = alteLaenge;   // engine-direkt-ok: Rücksetzen der Probe
+  }
+}
+
+/** Scroll Tokens, deren Spell dieser Held jetzt wirken kann (unterschiedliche Spells einmal, erster Token). */
+function wirkbareTokens(engine, pi, feld, heroIdx) {
+  const gesehen = new Set();
+  const out = [];
+  for (const t of scrollTokens(engine, pi)) {
+    if (gesehen.has(t.name)) continue;
+    if (!wirkbar(engine, pi, feld, heroIdx, t.name)) continue;
+    gesehen.add(t.name);
+    out.push(t);
+  }
+  return out;
+}
+
+function heldLebt(engine, feld, heroIdx) {
+  const hero = engine.gs.players[feld]?.heroes?.[heroIdx];
+  return !!(hero?.name && hero.hp > 0);
+}
+
+module.exports = {
+  activeIn: ['hero'],
+  heroEffect: true,
+
+  // CPU: lieber zünden (sofort Wert), sonst vormerken; „Platzieren?"-Fragen bejahen; bei mehreren Schriftrollen die erste (Standard der Galerie).
+  cpuResponse(engine, kind, promptData) {
+    if (kind !== 'generic') return undefined;
+    if (promptData?.type === 'optionPicker') {
+      const ids = (promptData.options || []).map(o => o?.id);
+      if (ids.includes(OPT_CAST)) return { optionId: OPT_CAST };
+      if (ids.includes(OPT_PLACE)) return { optionId: OPT_PLACE };
+      return undefined;
+    }
+    if (promptData?.type === 'confirm') return { confirmed: true };
+    return undefined;
+  },
+
+  canActivateHeroEffect(ctx) {
+    const engine = ctx._engine;
+    const pi = ctx.cardOwner;
+    const feld = ctx.cardHeroOwner ?? pi;
+    const heroIdx = ctx.cardHeroIdx;
+    if (!heldLebt(engine, feld, heroIdx)) return false;
+    if (freierPlatz(engine, feld, heroIdx) >= 0) return true;               // Punkt 1 (Vormerken) — nur sinnvoll mit freier Zone
+    return wirkbareTokens(engine, pi, feld, heroIdx).length > 0;            // Punkt 2
+  },
+
+  async onHeroEffect(ctx) {
+    const engine = ctx._engine;
+    const gs = engine.gs;
+    const pi = ctx.cardOwner;
+    const ps = gs.players[pi];
+    const feld = ctx.cardHeroOwner ?? pi;
+    const heroIdx = ctx.cardHeroIdx;
+    if (!ps || !heldLebt(engine, feld, heroIdx)) return false;
+
+    const options = [];
+    if (freierPlatz(engine, feld, heroIdx) >= 0) {
+      options.push({ id: OPT_PLACE, label: 'Next Normal Non-Creature Spell becomes a Scroll Token' });
+    }
+    const wirkbare = wirkbareTokens(engine, pi, feld, heroIdx);
+    if (wirkbare.length > 0) {
+      options.push({ id: OPT_CAST, label: 'Delete a Scroll Token and use its Spell' });
+    }
+    if (options.length === 0) return false;
+
+    const wahl = await engine.promptGeneric(pi, {
+      type: 'optionPicker',
+      title: CARD_NAME,
+      description: 'Choose 1 effect to activate (once per turn):',
+      options,
+      cancellable: true,
+    });
+    if (!wahl || wahl.cancelled || !wahl.optionId) return false;
+
+    // ── Punkt 1: Vormerken ────────────────────────────────────────
+    if (wahl.optionId === OPT_PLACE) {
+      if (freierPlatz(engine, feld, heroIdx) < 0) return false;
+      ps._tushuScroll = { turn: gs.turn, heroIdx, feld };
+      engine.log('tushu_scroll_armed', { player: ps.username });
+      engine.sync();
+      return true;
+    }
+
+    // ── Punkt 2: Token löschen, Spell wirken ──────────────────────
+    if (wahl.optionId !== OPT_CAST) return false;
+    let token = wirkbare[0];
+    if (wirkbare.length > 1) {
+      const pick = await engine.promptGeneric(pi, {
+        type: 'cardGallery',
+        cards: wirkbare.map(t => ({ name: t.name })),
+        title: CARD_NAME,
+        description: 'Delete which Scroll Token and use its Spell as an additional Action?',
+        cancellable: true,
+      });
+      if (!pick?.cardName) return false;
+      token = wirkbare.find(t => t.name === pick.cardName);
+      if (!token) return false;
+    }
+    // Zustand zwischen Abfrage und Löschen unverändert?
+    if (!token || token.zone !== ZONES.SUPPORT || !token.counters?._scrollToken) return false;
+    const spellName = token.name;
+    if (!wirkbar(engine, pi, feld, heroIdx, spellName)) return false;
+
+    const tokFeld = engine.physicalSide ? engine.physicalSide(token) : (token.owner);
+    const tokHero = token.heroIdx;
+    const tokSlot = token.zoneSlot;
+    const besitzer = engine.kartenBesitzerVon ? engine.kartenBesitzerVon(token) : (token.originalOwner ?? token.owner);
+
+    await engine.showTriggeredEffect?.(CARD_NAME, { playerIdx: pi });
+    // Löschen: der Spell liegt danach im Gelöscht-Stapel seines Besitzers (tokenAbgang mit `geloescht`) …
+    await engine.actionMoveCard(token, ZONES.DELETED, -1, -1, { source: CARD_NAME, sourceOwner: pi });
+    // … und wird von dort direkt gewirkt (nie über die Hand).
+    const { ausGeloeschtEntnehmen } = require('./_hell-circles-shared');
+    const entnommen = await ausGeloeschtEntnehmen(engine, besitzer, spellName, CARD_NAME);
+    if (!entnommen) { engine.log('tushu_scroll_missing', { player: ps.username, spell: spellName }); return true; }   // der Spell war schon weg (Löschfolge hat ihn bewegt): gelöscht ist gelöscht
+
+    const res = await engine._castSpellImmediately(pi, heroIdx, spellName, {
+      fromZone: 'hand', pool: [spellName], poolIndex: 0, by: CARD_NAME, alsZusatzaktion: true, heroOwner: feld,
+    });
+    if (res?.cancelled) {
+      // Abbruch heißt: nichts ist passiert — der Token liegt wieder auf seinem Platz, der Einsatz bleibt frei.
+      const platz = engine.supportSlotBelegt(tokFeld, tokHero, tokSlot) ? -1 : tokSlot;
+      const zurueck = legeScrollToken(engine, pi, tokFeld, tokHero, platz, spellName, besitzer);
+      if (!zurueck) {   // kein Platz mehr (fremder Effekt hat ihn belegt): der Spell bleibt gelöscht
+        engine.legeInStapel?.(besitzer, 'deleted', spellName, { still: true });
+      }
+      engine.sync();
+      return false;
+    }
+    engine.log('tushu_scroll_cast', { player: ps.username, spell: spellName });
+    return true;
+  },
+
+  hooks: {
+    /**
+     * „The next time you play a Normal Non-Creature Spell this turn, you may place it … as a Scroll Token after it resolves."
+     * Ticket (`_buddy`) wie bei Inyas Fantasy Buddy: der Auflösungsweg legt die Karte danach NICHT zusätzlich ab.
+     */
+    afterSpellResolved: async (ctx) => {
+      const engine = ctx._engine;
+      const gs = engine.gs;
+      const pi = ctx.cardOwner;
+      const ps = gs.players[pi];
+      const arm = ps?._tushuScroll;
+      if (!arm || arm.turn !== gs.turn) return;
+      if (ctx.casterIdx !== pi) return;                                   // „you play"
+      const cd = ctx.spellCardData;
+      if (cd?.cardType !== 'Spell' || cd?.subtype !== 'Normal') return;   // Normal Non-Creature Spell (Creatures sind keine Spells)
+      const ticket = ctx._buddy;
+      if (!ticket) return;                                                // kein Spell-Kartenabschluss (Skript-Effekt ohne Karte)
+
+      // „Das nächste Mal": ab jetzt verbraucht — egal, ob platziert wird.
+      delete ps._tushuScroll;
+      if (ticket.token) return;                                           // ein anderer Weg (Inya) hat die Karte schon genommen
+      if (!ticket.ablageErwartet()) return;                               // Area, Attachment, Rückkehr auf die Hand, „Delete this card" …
+
+      const feld = ctx.cardHeroOwner ?? pi;
+      const heroIdx = ctx.cardHeroIdx;
+      if (!heldLebt(engine, feld, heroIdx)) return;
+      if (freierPlatz(engine, feld, heroIdx) < 0) return;
+
+      const spellName = ctx.spellName;
+      const ja = await engine.promptGeneric(pi, {
+        type: 'confirm',
+        title: CARD_NAME,
+        message: `Place ${spellName} into ${gs.players[feld].heroes[heroIdx].name}'s free Support Zone as a Scroll Token instead of discarding it?`,
+        showCard: spellName,
+        confirmLabel: 'Make Scroll!',
+        cancelLabel: 'Discard normally',
+        cancellable: true,
+      });
+      if (!engine._confirmSaidYes(ja)) return;
+      if (!ticket.ablageErwartet() || !ticket.kannNehmen()) return;
+      const slot = freierPlatz(engine, feld, heroIdx);
+      if (slot < 0) return;
+
+      const _gespielt = engine.findCards({ owner: pi, zone: 'hand', name: spellName })[0];
+      const besitzer = Number.isInteger(ticket.kartenBesitzer) ? ticket.kartenBesitzer : _gespielt?.originalOwner;
+      const placed = legeScrollToken(engine, pi, feld, heroIdx, slot, spellName, besitzer);
+      if (!placed) return;
+      ticket.nimm();           // liegt die Karte schon in der Ablage (Hand-Reaktion), kommt sie dort heraus
+      ticket.token = placed.inst;
+
+      engine._broadcastEvent('play_zone_animation', { type: 'gold_sparkle', owner: feld, heroIdx, zoneSlot: placed.actualSlot });
+      await engine.runHooks('onCardEnterZone', {
+        enteringCard: placed.inst, toZone: 'support', toHeroIdx: heroIdx, _skipReactionCheck: true,
+      });
+      engine.log('tushu_scroll_placed', { player: ps.username, spell: spellName, slot: placed.actualSlot });
+      engine.sync();
+    },
+  },
+};

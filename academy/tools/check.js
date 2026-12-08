@@ -27,9 +27,10 @@ async function runOnce(id, seed, preset) {
   const S = { day: 1, minutes: 400, location: 'ferry_deck', flags: Object.assign({}, preset), vars: {}, items: {}, coins: 150, known: [], locked: {}, visited: {}, scenesDone: {}, eventsDone: {}, duels: {}, collection: {} };
   let lines = 0, depth = 0, cur = id;
   const io = { state: () => S, mutate: (f) => f(S), sleep: async () => {}, popup() {}, addTime(m) { S.minutes += m; }, setBg() {}, clearActors() {}, enter() {}, exit() {}, move() {}, face() {}, dim() {}, music() {}, fx: async () => {}, revealCards: async () => {}, applyReward: async () => {}, deckEdit: async () => {}, gameOver: async () => {}, goTo: async (l) => { S.location = l; },
+    // Boxlänge: 30-px-Text auf 1366×650 mit Porträt = 80 Zeichen je Zeile, 4 Zeilen (siehe #txt in src/_head.html)
     say: async (l) => { if (++lines > 4000) throw new Error('mehr als 4000 Zeilen (Schleife?) in ' + cur);
-      const t = String(l && l.text || '').replace(/\*/g, ''); let n = 0; for (const para of t.split('\n')) { let c = 0; n++; for (const w of para.split(' ')) { if (!c) { c = w.length; continue; } if (c + 1 + w.length > 96) { n++; c = w.length; } else c += 1 + w.length; } }
-      if (n > 3 && !longSeen.has(t)) { longSeen.add(t); console.log('LANG ' + n + ' Zeilen in ' + cur + ': ' + t.slice(0, 120)); } },
+      const t = String(l && l.text || '').replace(/\*/g, ''); let n = 0; for (const para of t.split('\n')) { let c = 0; n++; for (const w of para.split(' ')) { if (!c) { c = w.length; continue; } if (c + 1 + w.length > 80) { n++; c = w.length; } else c += 1 + w.length; } }
+      if (n > 4 && !longSeen.has(t)) { longSeen.add(t); console.log('LANG ' + n + ' Zeilen in ' + cur + ': ' + t.slice(0, 120)); } },
     choose: async (c) => { if (++lines > 4000) throw new Error('Auswahl-Schleife in ' + cur); const o = c.options; const exit = o.length - 1; return rnd() < 0.15 ? exit : Math.floor(rnd() * o.length); },
     duel: async () => rnd() < 0.5,
     playScene: async (sid) => { const sc = STORY.scenes[sid]; if (!sc) { err(cur + ': ruft fehlende Szene ' + sid); return null; } if (sc.once && S.scenesDone[sid]) return null; if (!ctx.cmpCond(S, sc.when)) return null; if (++depth > 12) { depth--; err(cur + ': Szenen zu tief verschachtelt (' + sid + ')'); return null; } const prev = cur; cur = sid; const r = await runner.runSteps(sc.steps || []); cur = prev; depth--; S.scenesDone[sid] = true; return r; } };

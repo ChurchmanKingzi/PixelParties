@@ -113,6 +113,17 @@ function TALK(id, ep, main, again, pre) {
 }
 
 
+// ORTSFASSUNGEN TAG 2 (99-talk-route.js; Autor: „an jedem neuen Ort ein eigener Dialog“): talk_<id>_day2@<lid> spielt an jedem weiteren
+//   Ort des Tages statt der Grundfassung; deren Heimatort steht je Figur in STORY.talkHome (vor ihren Ortsfassungen). Gerüst wie die
+//   Grundfassung: TALK(id, "day2@<lid>", Hauptteil, Wiedersehenszeile), also eigenes _seen-Flag je Ort. Zeiten nach tools/talkplaces.js;
+//   in der Tour (11–15 Uhr) stehen die Commons nur in den Pausen: Quad am Brunnen (bis 12:05, Treffpunkt Arena), Mess nach dem Mittag
+//   (Treffpunkt Design Lab 13:40), im Schatten vor dem Gym nach Krankenstation und Plank bei Coach Delgado (Treffpunkt Gewächshaus 14:40).
+// HERE(id, text, o): Einleitung; {n} = Name, solange Rowan die Figur nicht kennt die Beschreibung (wie AL, mit Artikel).
+const NM2 = { nathan: "Nathan", baylee: "Baylee", ed: "Ed", tomi: "Tomi", viktor: "Viktor", sammy: "Sammy", tobias: "Tobias", dmitri: "Dmitri", freddie: "Freddie" };
+const AL2 = { nathan: "a spiky-haired boy", baylee: "a very tall boy in a straw hat", ed: "a boy in a battered hat", tomi: "a boy in a yellow bandana",
+  viktor: "a man with a compass", sammy: "a boy in a long black coat", tobias: "a boy with a broken nose", dmitri: "a boy under a blanket", freddie: "a girl with goggles on her head" };
+const HERE = (id, t, o) => NAR((s) => CAP(t.split("{n}").join(MT(id)(s) ? NM2[id] : AL2[id])), o);
+
 // ══════════ Nathan (Bungalow 7) ══════════
 // Bilanz: 2–1 (Runde 3 gegen Bell), gegen Rowan in Runde 3: 2–1 bzw. 3–0. Rang laut Kalender „about 120“.
 // Das Notizbuch-Gespräch am Abend setzt chat_nathan_3 (wie die Fähren-Fragerunde, 31-deck-a.js), damit sie es nicht noch einmal fragt.
@@ -270,6 +281,128 @@ TALK("nathan", "day2", [
   ] }
 ], POOL("nathan", P_NATHAN), [
   SAY("nathan", `"Quarter to eight! The BOARD! Get up! You're up. Good. Get MORE up!"`)
+]);
+
+// Ortsfassungen Tag 2: die Grundfassung oben spielt am Board auf dem Quad (morgens und in der ersten Tour-Pause)
+STORY.talkHome.nathan_day2 = ["quad"];
+TALK("nathan", "day2@commons_room", [
+  HERE("nathan", `{n} is in your room, sitting cross-legged on his bed with one shoe on, staring at the window that doesn't shut as if it had said something.`, { when: MORN }),
+  HERE("nathan", `{n} has come back to your room for something, forgotten what, and is standing in the middle of it, turning slowly, waiting for it to come back to him.`, { when: AFTN }),
+  HERE("nathan", `{n} is in your room, flat on his back on his bed with his feet up the wall, telling the ceiling about the day.`, { when: EVEN }),
+  SAY("nathan", `"ROWAN! You LIVE here! I keep forgetting, and then I remember, and it's great EVERY time!"`),
+  SAY("nathan", `"Look at Baylee's bed. Corners like a LETTER. I made mine too. Mine's more of a… nest."`),
+  SAY("nathan", `"And the window still doesn't shut. So I put a sock in it. It's holding. It's a GOOD sock."`),
+  { choice: [
+    OPT(`"Where's your other shoe?"`, { when: MORN, steps: [
+      SAY("nathan", `He looks down at his feet. He looks up at you. "…THAT'S what I came back for! Rowan, you're a GENIUS. It's under Baylee's bed. Everything ends up under Baylee's bed."`) ] }),
+    OPT(`"What did you come back for?"`, { when: AFTN, steps: [
+      SAY("nathan", `"I don't KNOW. It was important. It's gone." He pats his pockets. "If it comes back I'll shout. You'll hear."`) ] }),
+    OPT(`"What are you telling the ceiling?"`, { when: EVEN, steps: [
+      SAY("nathan", `"EVERYTHING. The board, the free lunch, the plank, Coach Delgado's whistle." He waves a foot at it. "It's a great listener. It's never ONCE interrupted."`) ] }),
+    OPT(`"I'll mention the window to the proctor. They'll send somebody to fix it."`, [
+      SAY("nathan", `"FIX it?" He sits up. "Then it's just a WINDOW, Rowan. Every room's got a window. Ours has got a window that doesn't shut."`),
+      NAR(`He looks at the sock, a little protectively.`),
+      AFF("nathan", -1, "Wanted the window fixed") ]),
+    OPT(`"It's a good room."`, [
+      SAY("nathan", `"It's the BEST room." He bounces once on the nest to prove it. "Wobbly step, window with a sock, a roommate who's FAMOUS on a phone and a roommate who's a mountain. I'd pick it again. I'd pick it a HUNDRED times."`, { when: F("row_knows_handle") }),
+      SAY("nathan", `"It's the BEST room." He bounces once on the nest to prove it. "Wobbly step, window with a sock, and the two of you. I'd pick it again. I'd pick it a HUNDRED times."`, { when: NF("row_knows_handle") }),
+      AFF("nathan", 1, "Liked our room"),
+      NOTE("nathan", "Thinks bungalow 7 is the best room on the row, and says so; has stuffed a sock into the window that won't shut.") ])
+  ] }
+], [
+  SAY("nathan", `"The sock's still holding! I checked! Twice!"`)
+]);
+TALK("nathan", "day2@cafeteria", [
+  HERE("nathan", `In the Mess the lunch trays have been pushed to one end of the gray table, and {n} is building a tower out of empty pudding cups while everybody waits for twenty to two.`),
+  SAY("nathan", `"FREE LUNCH, Rowan! The council paid! I had two puddings! I'd have had three, but Tavita LOOKED at me."`),
+  SAY("nathan", `"And Tavita ate FOUR rolls. I counted. He saw me counting. So he gave me one. He's a door with BREAD."`),
+  { choice: [
+    OPT(`Take his tower down for him before Tavita sees it.`, [
+      SAY("nathan", `"…Oh. Right. Yes." He helps, slowly, one cup at a time, as if putting something to bed. "It was going to be the Great Arena. It had a ROOF."`),
+      AFF("nathan", -1, "Took my tower down") ]),
+    OPT(`"What's a Design Lab?"`, [
+      SAY("nathan", `"I don't KNOW! That's the best bit! A lab, Rowan, where they DESIGN. Design WHAT? Nobody's said! I've got a theory." He doesn't have a theory. "I'll have one by twenty to two."`) ]),
+    OPT(`Balance one more cup on the top.`, [
+      NAR(`The tower sways. It holds. Nathan stops breathing for a second and a half, which is a personal record.`),
+      SAY("nathan", `"ARCHITECTURE." Much too loud; the Rare Hall table looks round. "We're a team. We're a building team. Leave it there. Leave it there FOREVER."`),
+      AFF("nathan", 1, "Built the pudding tower with me") ])
+  ] }
+], [
+  SAY("nathan", `"Twenty to two, the Design Lab! I'm telling everybody! I've told the tower!"`)
+]);
+TALK("nathan", "day2@gym", [
+  HERE("nathan", `In the shade of the gym wall, {n} is lying flat on the warm concrete with his arms out like a starfish, still getting over twenty seconds of plank.`),
+  SAY("nathan", `"Twenty SECONDS, she said. It was a HUNDRED. I counted in my head and my head was SCREAMING."`),
+  SAY("nathan", `"But she's the Battle Team coach, Rowan! Three o'clock, the arena, and the stands are OPEN! Real players! Doing DRILLS! We can just go in and WATCH!"`),
+  { choice: [
+    OPT(`"You talked all the way through the plank."`, [
+      SAY("nathan", `"It HELPS. If you stop talking you notice your arms." A pause, from the concrete. "I noticed my arms at the end. I didn't like them."`) ]),
+    OPT(`"I'll come and watch with you."`, [
+      SAY("nathan", `"YES! Front row! No, second row. Front row's for people who know what they're looking at." He sits up, red and delighted. "We'll know by the END, though."`),
+      AFF("nathan", 1, "Said he'd watch the Battle Team with me"),
+      NOTE("nathan", "Means to watch the Battle Team's first practice from the arena stands, and wanted company for it.") ]),
+    OPT(`"You're very red. Maybe go and sit in with Nurse Moreau for a bit?"`, [
+      SAY("nathan", `"I'm FINE! I'm just RED! I go red after things! I went red at my own BIRTHDAY!" He sits up very fast to prove it, and sees stars, and pretends he didn't.`),
+      AFF("nathan", -1, "Fussed over me") ])
+  ] }
+], [
+  SAY("nathan", `"Three o'clock! Battle Team! My arms are BACK, by the way. I'm using them to point."`)
+]);
+TALK("nathan", "day2@commons_beach", [
+  HERE("nathan", `On bungalow row, {n} is sitting on the bottom step of number 7, bouncing on it now and then, suspiciously.`, { when: (s) => s.minutes < 1110 }),
+  HERE("nathan", `The lamps are coming on along bungalow row. {n} is on the bottom step of number 7, bouncing on it now and then, suspiciously.`, { when: (s) => s.minutes >= 1110 }),
+  SAY("nathan", `"Rowan. The step's stopped wobbling." He bounces. Nothing. "It wobbled YESTERDAY. I've got it on record. I fell off it."`),
+  SAY("nathan", `"Something's HAPPENED to it, Rowan. Overnight. While we were ASLEEP."`),
+  { choice: [
+    OPT(`"Probably just the wood settling. Old steps do that."`, [
+      SAY("nathan", `"…Oh." He stops bouncing. "Settling." He says it as if it were the saddest word he knows. "Yeah. Probably."`),
+      AFF("nathan", -1, "Explained the step away") ]),
+    OPT(`"Maybe it just likes you."`, [
+      SAY("nathan", `"…Steps can't LIKE people." A pause. He looks down at it. "Can they?" He pats it, twice, just in case. "Good step. GOOD step."`),
+      AFF("nathan", 1, "Played along about the step") ]),
+    OPT(`"Does it matter? It's a better step now."`, [
+      SAY("nathan", `"It's a DIFFERENT step. That's how they get you, Rowan. One day it's your step. Next day it's a better step, and you never find out whose."`) ])
+  ] }
+], [
+  SAY("nathan", `"Still not wobbling!" Bounce. "I'm keeping an EYE on it."`)
+]);
+TALK("nathan", "day2@commons_kitchen", [
+  HERE("nathan", `At Mama's long table, {n} has a plate of rice and beans and is eating it like somebody might take it away, talking between forkfuls without losing a single grain.`),
+  SAY("nathan", `"Rowan! Sit! There's room! There's ALWAYS room, Mama says, and then she MAKES room!"`),
+  SAY("nathan", `"It's the bean thing! The SECRET thing! I asked her what's in it. She said 'love and cumin'. I don't know what cumin is. I think THAT'S the secret."`),
+  { choice: [
+    OPT(`"Cumin's just a spice."`, [
+      SAY("nathan", `"…That's EXACTLY what a spy would say." He narrows his eyes at you over the beans. Then he eats them anyway, because they are very good beans.`) ]),
+    OPT(`Call down the table: "Mama, best supper of the week!"`, [
+      SAY("nathan", `"IT'S TUESDAY!" he shouts, thrilled, and then, louder, toward the range: "ROWAN SAYS BEST OF THE WEEK!"`),
+      NAR(`From the range, without turning round, a wooden spoon goes up in salute.`),
+      AFF("nathan", 1, "Cheered Mama's supper with me") ]),
+    OPT(`"Slow down a bit. You'll give yourself hiccups."`, [
+      SAY("nathan", `"Slow?" He tries it. It costs him visibly. "Slow is how you lose your potatoes, Rowan. Everybody knows that."`),
+      NAR(`He eats the next three forkfuls at an ordinary speed, looking miserable, and then forgets and goes back to normal.`),
+      AFF("nathan", -1, "Told me to slow down") ])
+  ] }
+], [
+  SAY("nathan", `"Thirds! Mama does THIRDS! Nobody told me about thirds!"`)
+]);
+TALK("nathan", "day2@bonfire_pit", [
+  HERE("nathan", `Down at the bonfire pit the ash is cold and gray. {n} sits on one of the logs with a stick, drawing in the sand what looks like a ladder with far too many rungs.`),
+  SAY("nathan", `"It's the LADDER." He stabs one rung with the stick. "That's me. Right there. Climbing."`),
+  SAY("nathan", `"Somebody said they light this on Fridays. A real fire, Rowan, with music and people round it, and the sea right THERE." He points at it with the stick, in case you hadn't noticed the sea.`),
+  { choice: [
+    OPT(`Take the stick and draw yourself a rung right at the very top, as a joke.`, [
+      SAY("nathan", `"…Ha." It comes a beat late. "Yeah. You'd be up there."`),
+      NAR(`Without quite meaning to, he rubs his own rung out with his heel, and draws it again, a bit higher, and then not.`),
+      AFF("nathan", -1, "Drew himself at the top") ]),
+    OPT(`"How many rungs did you draw?"`, [
+      SAY("nathan", `"Forty. I ran out of BEACH." He looks at it with some regret. "The other hundred and four are implied."`) ]),
+    OPT(`Take the stick and draw your rung right next to his.`, [
+      SAY("nathan", `"SIDE BY SIDE." He stares at it. "That's not how ladders WORK, Rowan." A pause. "I don't CARE. Leave it. The tide can have it. The tide can have it TOMORROW."`),
+      AFF("nathan", 1, "Drew my rung next to his"),
+      NOTE("nathan", "Drew the ladder in the sand at the bonfire pit on the first evening, with his rung and Rowan's side by side.") ])
+  ] }
+], [
+  SAY("nathan", `"Friday, Rowan. FIRE. I'm counting. Three more sleeps."`)
 ]);
 
 TALK("nathan", "classes", [
@@ -570,6 +703,116 @@ TALK("baylee", "day2", [
   ] }
 ], POOL("baylee", P_BAYLEE), [
   SAY("baylee", `"Board's soon." He is already dressed, and has been for some time. "Nathan's been up since seven. Feels like longer."`)
+]);
+
+// Ortsfassungen Tag 2: die Grundfassung oben (die reparierte Stufe) spielt auf der Bungalow-Reihe
+STORY.talkHome.baylee_day2 = ["commons_beach"];
+TALK("baylee", "day2@greenhouse", [
+  HERE("baylee", `In the greenhouse, early, the glass is still running with the night's damp. {n} is bent nearly double over the seedling trays with a watering can far too small for his hand.`),
+  SAY("baylee", `"Door was open." A pause. "Nobody about."`),
+  SAY("baylee", `He tips the can along a row, slow and even. "They were dry." Another pause. "Can't leave 'em dry."`),
+  { choice: [
+    OPT(`"I'll tell the gardener it was you. He'd want to know."`, [
+      SAY("baylee", `The can stops. "…Rather you didn't." He looks at the trays, not at you. "They're watered. That's the thing."`),
+      AFF("baylee", -1, "Wanted to tell on my watering") ]),
+    OPT(`Hold the trays steady while he waters the back row.`, [
+      NAR(`You hold; he waters. Neither of you says anything for the length of three trays, and it is a good silence, the kind that does a job.`),
+      SAY("baylee", `"Ta." A nod, small and final. "Good hands."`),
+      AFF("baylee", 1, "Watered the seedlings with me"),
+      NOTE("baylee", "Waters the greenhouse seedlings first thing in the morning, before anybody is about, and doesn't want it known.") ]),
+    OPT(`"Whose are they?"`, [
+      SAY("baylee", `"Gardener's. Old fellow." He nods at the wicker chair by the stove. "That's his." A pause. "Didn't sit in it."`) ])
+  ] }
+], [
+  SAY("baylee", `"Last row." A pause. "Then the talking."`)
+]);
+TALK("baylee", "day2@quad", [
+  HERE("baylee", `By the fountain on the Quad, {n} has found the one patch of shade and stands in it as if it had been put there for him, hat brim down, while the gray collars scatter for the break.`),
+  SAY("baylee", `"Break." A pause. "Good."`),
+  SAY("baylee", `He looks up at the clock tower for some time. "Clock's fast." Another pause. "Two minutes." And then, as if it were a confession: "Somebody should."`),
+  { choice: [
+    OPT(`"How can you tell?"`, [
+      SAY("baylee", `"Bell went." He nods at the paving. "Shadow didn't agree." A pause. "Shadow's never wrong."`) ]),
+    OPT(`"Two minutes fast just means nobody's ever late. That's a feature."`, [
+      SAY("baylee", `He considers the clock for a while, politely. "Still wrong, though." He says it quietly, as if it were a pity you couldn't see it.`),
+      AFF("baylee", -1, "Said a wrong clock was fine") ]),
+    OPT(`"Somebody should. Not today, though."`, [
+      SAY("baylee", `The corner of his mouth moves. "Not today." A long pause. "Soon, maybe."`),
+      AFF("baylee", 1, "Understood about the clock"),
+      NOTE("baylee", "Noticed the clock tower on the Quad runs two minutes fast, and itches to put it right.") ])
+  ] }
+], [
+  SAY("baylee", `"Still two minutes." He doesn't look up at it. He doesn't need to.`)
+]);
+TALK("baylee", "day2@cafeteria", [
+  HERE("baylee", `At the gray end of the Mess, {n} has finished his plate, and possibly somebody else's, and sits with his big hands folded on the table like a man in church.`),
+  SAY("baylee", `"Free." He nods at the empty tray. "Didn't feel right, taking two." A pause. "Took two."`),
+  SAY("baylee", `"Mama's is better." A long pause. "Don't tell 'em."`),
+  { choice: [
+    OPT(`Sit down beside him and say nothing for a while.`, [
+      NAR(`The Mess roars around you both. Baylee watches the light move across the end of the table. After a while he nods, once, as if something had been agreed.`),
+      SAY("baylee", `"Nice, that."`),
+      AFF("baylee", 1, "Sat with me without talking") ]),
+    OPT(`"You've been quiet all morning. Everything all right?"`, [
+      SAY("baylee", `"…Fine." He looks at the door. "Just quiet." A long pause, and the back of his neck goes faintly red. "Am, usually."`),
+      AFF("baylee", -1, "Pushed me to talk") ]),
+    OPT(`"Do you know where the Design Lab is?"`, [
+      SAY("baylee", `"East. Long building. Big windows." A pause. "Tavita said." Another pause. "Follow Nathan. You'll hear where he is."`) ])
+  ] }
+], [
+  SAY("baylee", `"Twenty to two." A pause. "Lab."`)
+]);
+TALK("baylee", "day2@gym", [
+  HERE("baylee", `In the shade along the gym wall the gray collars are drinking from the tap in turns. {n} waits until everybody else has had theirs, then drinks for a long time.`),
+  SAY("baylee", `"Plank." He wipes his mouth with the back of his hand. "Like lying on a barn floor." A pause. "With opinions."`),
+  SAY("baylee", `"Coach is all right." A long pause. "Loud. All right, though."`),
+  { choice: [
+    OPT(`"Going to watch the Battle Team at three?"`, [
+      SAY("baylee", `"Might." He thinks about it. "Stands'll be shady."`) ]),
+    OPT(`"You held that plank like a gate post."`, [
+      SAY("baylee", `"Practice." He doesn't say of what. Then, after a moment, almost pleased: "Gate posts don't talk, though." He glances along the wall to where Nathan is lying on his back, still talking.`),
+      AFF("baylee", 1, "Said I held the plank well") ]),
+    OPT(`"You should try out for the Battle Team. You're built for it."`, [
+      SAY("baylee", `"…Nah." He pulls his hat brim down a little. "Not one for a crowd watching."`),
+      AFF("baylee", -1, "Pushed me at the team") ])
+  ] }
+], [
+  SAY("baylee", `"Greenhouse next." Something in his face settles. "Good."`)
+]);
+TALK("baylee", "day2@commons_kitchen", [
+  HERE("baylee", `At Mama's long table, {n} sits at the end of the bench with a heaped plate, eating steadily while the row talks over his head in every direction.`),
+  SAY("baylee", `"Seconds." He nods at the plate. "Then thirds." A pause. "Mama said."`),
+  SAY("baylee", `He tips his head at the sink, where the tap is dripping in time with the radio. "Washer's gone." A pause. "Not for long."`),
+  { choice: [
+    OPT(`"What's in the beans?"`, [
+      SAY("baylee", `"Beans." A long pause, while he takes another mouthful and thinks about it properly. "And something good."`) ]),
+    OPT(`"Mama should give you a bigger plate. You're twice the size of anyone here."`, [
+      NAR(`Two people along the bench look round at him. He goes slowly red, from the collar up.`),
+      SAY("baylee", `"…Plate's fine." He makes himself a little smaller on the bench, which on Baylee doesn't work.`),
+      AFF("baylee", -1, "Made a thing of my size") ]),
+    OPT(`Pass him the bread before he has to ask for it.`, [
+      SAY("baylee", `"…Ta." He takes it. A short nod, which from Baylee is very nearly a speech.`),
+      AFF("baylee", 1, "Passed the bread without asking") ])
+  ] }
+], [
+  SAY("baylee", `"Thirds." He looks at the plate with quiet satisfaction. "Told you."`)
+]);
+TALK("baylee", "day2@commons_room", [
+  HERE("baylee", `Your room, late: the lamp low, the fan ticking. {n} sits on the edge of his bed in his socks, looking at the window that doesn't shut.`),
+  SAY("baylee", `"Window." A long pause. "Frame's swelled. Damp." Another pause. "Somebody's put a sock in it."`),
+  SAY("baylee", `"Works." He sounds almost approving. "For now."`),
+  { choice: [
+    OPT(`"Fix it tomorrow? I'll hold the lamp."`, [
+      SAY("baylee", `He looks at you for a while. "Early." A pause. "Before Nathan."`),
+      AFF("baylee", 1, "Offered to help with the window") ]),
+    OPT(`"I'll ask the proctor to send somebody to fix it properly."`, [
+      SAY("baylee", `He looks at the window, and then at his own hands. "…Could." He lies back on the bed and says nothing else.`),
+      AFF("baylee", -1, "Wanted somebody else to fix it") ]),
+    OPT(`"Leave the sock. It's Nathan's."`, [
+      SAY("baylee", `"Yup." A long pause. "Good sock."`) ])
+  ] }
+], [
+  SAY("baylee", `"Night." A pause. "Board'll still be there."`)
 ]);
 
 TALK("baylee", "classes", [
@@ -916,6 +1159,104 @@ TALK("ed", "day2", [
   SAY("ed", `"Board's at quarter to eight! I've been up since six! I climbed the clock tower stairs! Not the clock tower. The stairs. They're very good stairs."`)
 ]);
 
+// Ortsfassungen Tag 2: die Grundfassung oben (Board, Hausordnung, Umbra House) spielt auf dem Quad
+STORY.talkHome.ed_day2 = ["quad"];
+TALK("ed", "day2@commons_beach", [
+  HERE("ed", `On the steps of bungalow 5, {n} sits with a pencil behind each ear and a notebook on his knees, adding to a list that already runs onto a second page.`, { when: MORN }),
+  HERE("ed", `On the steps of bungalow 5, {n} sits with his hat pushed back and a notebook on his knees, freshly sunburned across the nose, adding to a list that runs onto a second page.`, { when: NOT(MORN) }),
+  SAY("ed", `"Rowan! Look! Things to climb on this island!" He turns the notebook round. "Number one's the lighthouse. But Viktor won't take me. So I've moved it down to two, out of respect."`),
+  SAY("ed", `"One of the ticks is a palm tree I didn't mean to climb." A thoughtful pause. "I was looking for a coconut. Then I was looking DOWN."`),
+  { choice: [
+    OPT(`"Put the rope swing at Driftwood Cove on it."`, [
+      SAY("ed", `"The ROPE SWING." He writes it down so hard the pencil goes through. "How did I MISS that? Number twenty. No — number three. It's a swing AND a climb."`),
+      AFF("ed", 1, "Gave me something for the list"),
+      NOTE("ed", "Keeps a notebook list of things on the island to climb; Rowan added the rope swing at Driftwood Cove.") ]),
+    OPT(`"Write 'and come down again' after every one."`, [
+      SAY("ed", `"…That's IMPLIED, Rowan." He doesn't write it. He looks at the list as if you'd put a fence round it.`),
+      AFF("ed", -1, "Told me to be careful") ]),
+    OPT(`"Is any of it actually dangerous?"`, [
+      SAY("ed", `"I HOPE so." Then, more honestly: "Mostly it's just high. High's not dangerous. Coming down fast is dangerous. I'm going to come down SLOW."`) ])
+  ] }
+], [
+  SAY("ed", `"Twenty-one things now! I added the steps. These steps. They don't count. They're very low."`)
+]);
+TALK("ed", "day2@cafeteria", [
+  HERE("ed", `In the Mess, {n} is still at the gray end of the table, eating the last of somebody's pudding and looking at the vaulted ceiling with professional interest.`),
+  SAY("ed", `"Did you SEE me on the arena? You could see the SEA, Rowan. Then Tavita lifted me down by my belt. Very politely. Like a parcel he respected."`, { when: KN("ed_x_arena_ledge") }),
+  SAY("ed", `"I got up a ledge on the arena. Only a bit. You could see the SEA. Then Tavita lifted me down by my belt, very politely."`, { when: NOT(KN("ed_x_arena_ledge")) }),
+  SAY("ed", `He points his spoon at the beams. "Those, though. There's a way along. Beam, chain, lamp, banner." A pause. "I'm not GOING to. I'm just saying there's a way."`),
+  { choice: [
+    OPT(`"Show me the way along. With the spoon."`, [
+      SAY("ed", `He traces it, delighted: beam, chain, lamp, along the gray banner and down the Rare Hall one like a fireman's pole. "And NOBODY looks up in a Mess. Nobody. I checked."`),
+      AFF("ed", 1, "Let me show him the route") ]),
+    OPT(`"Whose pudding is that?"`, [
+      SAY("ed", `"Tobias's. He said 'go on'." He licks the spoon. "Other people's pudding is always better. That's science."`) ]),
+    OPT(`"Promise me you won't actually do it."`, [
+      SAY("ed", `"I SAID I'm not going to." For a second he looks properly stung. "I'm not an IDIOT, Rowan. I'm just a bit of one."`),
+      AFF("ed", -1, "Thought I'd do it anyway") ])
+  ] }
+], [
+  SAY("ed", `"Beam, chain, lamp, banner." He says it under his breath, like a prayer. "Just saying."`)
+]);
+TALK("ed", "day2@gym", [
+  HERE("ed", `In the shade by the gym wall, {n} stands with his hands in his pockets, very deliberately not looking at the drainpipe.`),
+  SAY("ed", `"They HAVE a rope, Rowan. Two ropes! And a whole wall with handholds shaped like coins and card symbols. I saw it through the door."`),
+  SAY("ed", `"And Nurse Moreau looked at me like she was already writing my name on a bed." Proud. "I've never got on a list that fast."`),
+  { choice: [
+    OPT(`"Gym's open seven till ten, she said. We'll try the wall."`, [
+      SAY("ed", `"WE?" He takes his hands out of his pockets. "Seven till TEN. That's fifteen hours of wall a day, Rowan. Fifteen!"`),
+      AFF("ed", 1, "Invited me to the climbing wall"),
+      NOTE("ed", "Can't wait to get on the climbing wall in the gym.") ]),
+    OPT(`"What did you want the crutches for?"`, [
+      SAY("ed", `"Planning." He nods, very serious. "You always want to know where the crutches are BEFORE. After, you're not in a state to look."`) ]),
+    OPT(`"We've got ten minutes. Let's just sit in the shade and rest."`, [
+      SAY("ed", `"Sit." The way a dog hears 'bath'. "Rowan, I've been sitting since NINE. My legs think I've died."`),
+      NAR(`He sits, out of politeness, and his knee goes up and down the whole time.`),
+      AFF("ed", -1, "Made me sit still") ])
+  ] }
+], [
+  SAY("ed", `"I'm not looking at the drainpipe." He isn't. Very hard.`)
+]);
+TALK("ed", "day2@beach_cove", [
+  HERE("ed", `At Driftwood Cove the sand is almost too bright to look at. {n} crouches at the foot of the black lava headland, laying the flat of his hand on the rock and snatching it back.`),
+  SAY("ed", `"Too hot! STILL too hot! I'm checking every ten minutes." He shakes his hand out. "It's science."`),
+  SAY("ed", `"And you CAME! Daylight, and now I'm not alone. That's both rules! My buddy!"`, { when: F("talk_ed_buddy") }),
+  SAY("ed", `"And now you're here, so I'm not alone any more. That's the rule. Daylight AND not alone. I'm being VERY good."`, { when: NF("talk_ed_buddy") }),
+  { choice: [
+    OPT(`"What's on the other side of the headland?"`, [
+      SAY("ed", `"Don't know!" Radiant. "That's the whole POINT of an other side."`) ]),
+    OPT(`"Let's leave it till Viktor's here. He knows rocks."`, [
+      SAY("ed", `"Viktor never TAKES me." It comes out faster than he meant. He looks at the rock instead of you. "I know rocks too. I'm getting to know this one RIGHT NOW."`),
+      AFF("ed", -1, "Wanted to wait for Viktor") ]),
+    OPT(`Lay your own hand flat on the rock beside his.`, [
+      NAR(`It's like putting your hand on a stove. You both snatch back at the same moment.`),
+      SAY("ed", `"SEE?" He is thrilled to have a witness. "Like a PAN. Ten more minutes. You time it. I'll do the touching."`),
+      AFF("ed", 1, "Tested the rock with me"),
+      NOTE("ed", "Spends hot afternoons at Driftwood Cove waiting for the headland rocks to cool enough to climb.") ])
+  ] }
+], [
+  SAY("ed", `"Nine minutes!" He has no watch. He holds up his hand anyway, like a clock.`)
+]);
+TALK("ed", "day2@main_street", [
+  HERE("ed", `Halfway up Main Street, outside a shop with coils of rope stacked in its window, {n} has a length of line in his hands and is tying a knot with his tongue between his teeth.`),
+  SAY("ed", `"Rowan! The man here lets you TRY them! Bowline, sheet bend, and one called a monkey's fist. I want a monkey's fist more than I've ever wanted anything."`),
+  SAY("ed", `"I can't afford a whole yard. I can afford about a foot." He looks at the line. "What do you climb with a foot?"`),
+  { choice: [
+    OPT(`"What would you climb with a yard?"`, [
+      SAY("ed", `"Nothing! Yet! You need about forty yards for anything GOOD." A sigh with real longing in it. "Saving."`) ]),
+    OPT(`Get him to teach you the bowline.`, [
+      NAR(`He shows you. "Rabbit comes up out of the hole, round the tree, back down the hole." Yours comes out as something no rabbit would recognize, and he fixes it with two quick tugs.`),
+      SAY("ed", `"THERE. Now you can't fall off anything." He thinks. "Well. You can. But you stay ATTACHED."`),
+      AFF("ed", 1, "Learned a knot from me") ]),
+    OPT(`"Be careful walking back in the dark, all right?"`, [
+      SAY("ed", `"…Yeah." The grin takes a moment to come back. "Everybody always says that. Right at the end, like a door shutting."`),
+      NAR(`He goes back to the knot, a bit quieter than before.`),
+      AFF("ed", -1, "Said be careful as a goodbye") ])
+  ] }
+], [
+  SAY("ed", `"Sheet bend!" He holds it up. "That one's for joining two ropes. So you can have a LONGER rope."`)
+]);
+
 TALK("ed", "classes", [
   ...PREB(PRE3),
   SAY("ed", `"First real class! Professor Ashdown said the ruins are 'outside the syllabus.' OUTSIDE! That's where all the good stuff is!"`, { when: D(3) }),
@@ -1255,6 +1596,99 @@ TALK("tomi", "day2", [
   SAY("tomi", `"Quarter to eight, Wildcard. Book's open till the first flap drops."`)
 ]);
 
+// Ortsfassungen Tag 2: die Grundfassung oben (die Wettbücher zur ersten Woche) spielt auf der Bungalow-Reihe
+STORY.talkHome.tomi_day2 = ["commons_beach"];
+TALK("tomi", "day2@quad", [
+  HERE("tomi", `On the Quad, at the edge of the crowd around the board, {n} leans on a lamppost with a stub of pencil and a little notebook, writing down names as they rise and fall.`, { when: (s) => s.minutes < 600 }),
+  HERE("tomi", `On the Quad, in the break, {n} sits on the rim of the fountain with his notebook open on his knee and the calm of a man doing his accounts.`, { when: (s) => s.minutes >= 600 }),
+  SAY("tomi", `"Morning, Wildcard. Best seat on the island, this. Everybody who walks past that board tells me something with their face."`, { when: (s) => s.minutes < 600 }),
+  SAY("tomi", `"Half an hour to the arena, Wildcard, and nobody's gone missing yet." He taps a column. "Except my quiet roommate, who technically was never present. The book's very clear on 'missing'. You have to have been there first."`, { when: (s) => s.minutes >= 600 }),
+  SAY("tomi", `"Faces are information. Information is the only thing on this island that goes up in value when you share it." He holds the pencil like a cigar. "Carefully."`),
+  { choice: [
+    OPT(`"Is any of this actually allowed?"`, [
+      SAY("tomi", `"Allowed." He closes the notebook on his finger. "It's a notebook, Wildcard. I write in it. People talk to me." A beat, flatter, no patter in it at all: "I'm not a crook."`),
+      AFF("tomi", -1, "Asked if the book was allowed") ]),
+    OPT(`"So what's the order on that board really worth?"`, [
+      SAY("tomi", `"Now THAT'S a question." He sits up, pleased. "Today? Nothing. Everybody's still reading. By Friday? Everything. That's when people start believing it."`),
+      AFF("tomi", 1, "Asked what it's really worth"),
+      NOTE("tomi", "Reckons the first-year board is worth nothing on day one and everything by Friday, \"when people start believing it\".") ]),
+    OPT(`"Who's the favorite to climb?"`, [
+      SAY("tomi", `"For you, friend price." A grin. "Which is the same as the price. Buy me a snack one day and ask me again."`) ])
+  ] }
+], [
+  SAY("tomi", `"Still writing, Wildcard. The board never sits still and neither do I."`)
+]);
+TALK("tomi", "day2@cafeteria", [
+  HERE("tomi", `At the gray end of the Mess, {n} has three untouched pudding cups lined up in front of him like stock.`),
+  SAY("tomi", `"Free lunch, Wildcard. A free pudding today is worth a coin and a half tomorrow, when it's four a tray again." He pats the cups. "Futures."`),
+  SAY("tomi", `He tips his head at the raised end, where the white collars eat. "Somebody up there will want something sweet by two o'clock, and he won't queue for it."`),
+  { choice: [
+    OPT(`"Won't they go warm?"`, [
+      SAY("tomi", `"Everything goes warm. The trick is selling it on the way."`) ]),
+    OPT(`"Bit sharp, isn't it? Selling free food?"`, [
+      SAY("tomi", `"Sharp." His face goes quite still. "It was free to the people who queued. Up there they pay for not queuing." A beat. "Nobody gets cheated at my table, Wildcard. Not one Commons kid. Ever."`),
+      AFF("tomi", -1, "Called my puddings sharp") ]),
+    OPT(`"Sell me one. Friend price."`, [
+      SAY("tomi", `"Friend price." He beams and slides a cup across. "Same as the price. Which today, for you, for the first one, is nothing. First one's always free."`),
+      AFF("tomi", 1, "Bought into the friend price") ])
+  ] }
+], [
+  SAY("tomi", `"Two cups left, Wildcard. The market's moving."`)
+]);
+TALK("tomi", "day2@gym", [
+  HERE("tomi", `In the shade outside the gym, {n} sits on an upturned bucket with his notebook, taking bets in a low voice on how long Coach Delgado's planks will be next week.`),
+  SAY("tomi", `"Twenty seconds today, Wildcard. Next week? The smart money's on forty-five. The brave money's on a full minute."`),
+  SAY("tomi", `"And Nurse Moreau keeps a jar of barley sugar on her desk. Free." A thoughtful pause. "There's a lot of free on this island, if you know where the desks are."`),
+  { choice: [
+    OPT(`"Put me down for the full minute. I believe in us."`, [
+      SAY("tomi", `"A BELIEVER." He writes it with a flourish. "I love a believer, Wildcard. Believers keep the whole book honest."`),
+      AFF("tomi", 1, "Backed the brave money") ]),
+    OPT(`"Careful, Coach Delgado's right behind that door."`, [
+      SAY("tomi", `"Then she's welcome to bet." But he shuts the notebook, and doesn't open it again, and gives you a long sideways look, as if you'd moved his prices.`),
+      AFF("tomi", -1, "Spooked my book") ]),
+    OPT(`"What's the brave money paying?"`, [
+      SAY("tomi", `"Four to one." Pencil like a cigar. "Bravery's always underpriced. Ask anybody brave."`) ])
+  ] }
+], [
+  SAY("tomi", `"Forty-five, Wildcard. I'm hearing forty-five."`)
+]);
+TALK("tomi", "day2@pool", [
+  HERE("tomi", `By the pool, {n} has a white lounger in the shade of the changing-room awning, the trade binder open on his knees and a cold drink sweating beside it. He is very obviously not swimming.`),
+  SAY("tomi", `"By it, Wildcard. Not in it. Damp people trade more. They want it over with so they can get back in."`),
+  SAY("tomi", `"Tower boy just gave me a foil for two commons and a wet handshake." He turns a page. "He'll be back. They always come back once they've dried off and done the arithmetic."`),
+  { choice: [
+    OPT(`"Come on. One length. I'll race you."`, [
+      SAY("tomi", `"In the binder?" He holds it up, appalled. "Wildcard. Some of us are at WORK."`),
+      AFF("tomi", -1, "Tried to get me in the pool") ]),
+    OPT(`Take the next lounger and watch the market with him.`, [
+      SAY("tomi", `"Pull up, Wildcard. Watch and learn." Low, out of the side of his mouth. "Lesson one: never look keen. Lesson two: never look keen. There is no lesson three."`),
+      AFF("tomi", 1, "Sat in on the market"),
+      NOTE("tomi", "Spends afternoons on a lounger by the pool with the trade binder, never swimming.") ]),
+    OPT(`"Was that a fair trade, for him?"`, [
+      SAY("tomi", `"For a Tower boy?" He thinks about it honestly. "Fair enough. He wanted the commons more than the foil. That's what fair IS, Wildcard. Two people getting what they wanted more."`) ])
+  ] }
+], [
+  SAY("tomi", `"Still not swimming, Wildcard. Still trading."`)
+]);
+TALK("tomi", "day2@arcade", [
+  HERE("tomi", `In Coin-Op Cove, among the blinking cabinets and the smell of hot dust, {n} stands in front of the claw machine with his arms folded, watching other people lose to it.`),
+  SAY("tomi", `"Best odds on the island, Wildcard. And the worst. Same machine."`),
+  SAY("tomi", `"I don't play it. I take bets on the people who play it." A nod at a boy feeding in his third coin. "Much better business. The machine doesn't get a cut."`),
+  { choice: [
+    OPT(`"Who's winning tonight?"`, [
+      SAY("tomi", `"The machine. Always the machine." He grins. "Second place: me."`) ]),
+    OPT(`"Show me how to read it."`, [
+      SAY("tomi", `"Watch the cable, not the claw." Low. "Left prong goes soft on the third shake. Every time. If the prize is on the left, don't bother. If it's on the right…" He shrugs. "Then you've got a small chance and a big story."`),
+      AFF("tomi", 1, "Asked me to teach him the machine"),
+      NOTE("tomi", "Has worked out the claw machine at Coin-Op Cove, and takes bets on the players instead of playing.") ]),
+    OPT(`"Shouldn't somebody tell the owner it's rigged?"`, [
+      SAY("tomi", `"Rigged?" He looks honestly offended on the machine's behalf. "It's not rigged, Wildcard. It's just honest about being hard." A beat. "And I don't tell on machines. Or on anybody."`),
+      AFF("tomi", -1, "Wanted to report the machine") ])
+  ] }
+], [
+  SAY("tomi", `"Third shake, Wildcard. Watch for it."`)
+]);
+
 TALK("tomi", "classes", [
   ...PREB(PRE3),
   SAY("tomi", `"Morning class, then trestles. Pilar wants forty tables and sixty sleeves for the Club Fair at half two. I've got thirty tables and a guy."`, { when: D(3) }),
@@ -1538,6 +1972,64 @@ TALK("viktor", "day2", [
       SAY("viktor", `"Afternoons, this week. It moves a little every day." A pause. "Go with somebody."`) ])
   ] }
 ], POOL("viktor", P_VIKTOR));
+
+// Ortsfassungen Tag 2: die Grundfassung oben (Blick von der Spitze, Orientation geschwänzt) spielt am Leuchtturm
+STORY.talkHome.viktor_day2 = ["lighthouse"];
+TALK("viktor", "day2@commons_kitchen", [
+  HERE("viktor", `At the far end of Mama's long table, out of the way of the range, {n} has a sheet of tracing paper weighted down with the salt and a tin mug, and is drawing a coastline with a very hard pencil.`),
+  SAY("viktor", `"Flat table. Dry. Coffee." A pause. "Best desk on the island."`),
+  SAY("viktor", `He taps the line he is drawing. "South coast at low water. They print it as one curve." A pause. "It's four."`),
+  { choice: [
+    OPT(`"The Academy must have a proper map you could trace from."`, [
+      SAY("viktor", `"Mm." He doesn't look up. "I've seen it." A pause. "That's why I'm drawing this one."`),
+      AFF("viktor", -1, "Offered me the official map") ]),
+    OPT(`Sit down across from him and say nothing for a while.`, [
+      NAR(`The radio plays boleros through the static. The pencil goes on, small and certain. After a long time, without looking up, he pushes the tin mug an inch toward you.`),
+      SAY("viktor", `"Good." That is all. It seems to be a lot.`),
+      AFF("viktor", 1, "Sat with me while I drew"),
+      NOTE("viktor", "Draws at the end of Mama's long table in the afternoons, where it is flat and dry and there is coffee.") ]),
+    OPT(`"Show me where the reef starts."`, [
+      SAY("viktor", `He puts the pencil point down: there, and there, and a dotted line between. "Here." A pause. "Not where they say."`) ])
+  ] }
+], [
+  SAY("viktor", `"Mm." The pencil doesn't stop. "Still four curves."`)
+]);
+TALK("viktor", "day2@pool", [
+  HERE("viktor", `At the south end of the pool, where the lamps come on first, {n} sits sideways on a lounger with a sketchbook on his knee, drawing the line of the terrace wall against the sea.`),
+  SAY("viktor", `"Good lamps." A pause. "Nobody else uses them for anything."`),
+  SAY("viktor", `He looks past the lane ropes at the water going dark. "Pool shuts at night." A pause. "Sensible."`),
+  { choice: [
+    OPT(`"Ever been tempted to swim after it shuts?"`, [
+      SAY("viktor", `"The Callow Reach baths, sixty-eight. A night swimmer. The gate chained from the outside, and one towel too many on the rail in the morning." Flat as a forecast. "Nobody was ever charged." A pause. "Swim in daylight."`) ]),
+    OPT(`"You've been drawing all day. Come and get some supper."`, [
+      SAY("viktor", `"Ate." He doesn't look up. "Light goes in an hour. Food doesn't."`),
+      AFF("viktor", -1, "Wanted me to waste the light") ]),
+    OPT(`Take the next lounger and watch the lamps come on with him.`, [
+      NAR(`For a while neither of you says anything. Then he tilts the sketchbook so you can see: the wall, the rail, the sea, every block of the wall drawn where it is.`),
+      SAY("viktor", `"Wall's two degrees off true." A pause. "Builders."`),
+      AFF("viktor", 1, "Kept quiet beside me") ])
+  ] }
+], [
+  SAY("viktor", `"Mm." He sharpens the pencil with a knife, toward himself, very carefully.`)
+]);
+TALK("viktor", "day2@commons_beach", [
+  HERE("viktor", `On bungalow row, at the dark end by number 5, {n} leans on the porch rail with his compass open in his palm, reading it by the lamp from the next porch along.`),
+  SAY("viktor", `"Wind's gone round to the north." A pause. "It said it would, this morning."`),
+  SAY("viktor", `"Clear night. You can see the light from the point go round from here." He doesn't look at it. He doesn't need to. "Count it, if you can't sleep."`),
+  { choice: [
+    OPT(`"Do you ever sleep?"`, [
+      SAY("viktor", `"Anywhere." A pause. "Not much."`) ]),
+    OPT(`Ask him which way north is, and actually look where he points.`, [
+      NAR(`He turns the compass so the needle is toward you. Then he points, over the dark roofs, at nothing in particular, and you look, properly.`),
+      SAY("viktor", `"There." A pause. "Now you know one true thing about the island."`),
+      AFF("viktor", 1, "Let me show him north") ]),
+    OPT(`"Want company up to the lighthouse tomorrow? I'll come along."`, [
+      SAY("viktor", `"No." Not unkindly. "I go alone." A long pause. "Thanks."`),
+      AFF("viktor", -1, "Wanted to come along") ])
+  ] }
+], [
+  SAY("viktor", `"North." He shuts the compass. "Still."`)
+]);
 
 TALK("viktor", "classes", [
   SAY("viktor", `"Wednesday. I went to one of them." A pause. "I was going to go to the other."`, { when: AND(D(3), T(660, 1440)) }),
@@ -1894,6 +2386,101 @@ TALK("sammy", "day2", [
   SAY("sammy", `"The board turns over at quarter to eight." Low and slow. "Names will rise." Ordinary: "And fall. Mostly fall, at the bottom."`)
 ]);
 
+// Ortsfassungen Tag 2: die Grundfassung oben (Board, „redet man beim Frühstück über mich?“) spielt auf dem Quad
+STORY.talkHome.sammy_day2 = ["quad"];
+TALK("sammy", "day2@cafeteria", [
+  HERE("sammy", `In the Mess, after lunch, {n} sits at the very end of the gray table in his long black coat, in the one strip of shadow the hanging banners leave.`),
+  SAY("sammy", `"I moved three times," low and slow, "until I found… the dark seat." Ordinary: "It's not dark. It's under the banner. But it counts."`),
+  SAY("sammy", `"I had the Chef's Gamble." Low, like a man who has seen things. Ordinary: "It was fish. Apparently it's always fish. The gamble is whether you notice."`),
+  { choice: [
+    OPT(`"Aren't you boiling in that coat? You could leave it on the bench."`, [
+      SAY("sammy", `"The coat stays." Low. Then, ordinary, and a little hurt: "Everybody asks that. It's part of it. That's the whole point of it."`),
+      AFF("sammy", -1, "Asked me to take the coat off") ]),
+    OPT(`"Is there room in the shadow for two?"`, [
+      NAR(`He looks at you as if nobody had ever asked him that, which may be true. Then he moves along an inch, very solemnly.`),
+      SAY("sammy", `"There is now." Low. A pause. Ordinary, quickly: "Sit. Please. Sorry. Sit."`),
+      AFF("sammy", 1, "Asked to sit with me"),
+      NOTE("sammy", "Always finds the one shadowy seat in a room, and lights up when somebody asks to share it.") ]),
+    OPT(`"What do you make of Tavita?"`, [
+      SAY("sammy", `"He counts us." Low. "Like a shepherd. Or a… ferryman." A pause. Ordinary: "A nice ferryman. Don't tell him I said ferryman."`) ])
+  ] }
+], [
+  SAY("sammy", `"Twenty to two." Low and slow, like a bell. Ordinary: "It's on Tavita's list. I just wanted to say it like that."`)
+]);
+TALK("sammy", "day2@gym", [
+  HERE("sammy", `In the shade by the gym wall, {n} stands very straight in his long black coat while everybody else lies flat on the concrete, as if the coat had decided it was above lying down.`),
+  SAY("sammy", `"I did the plank." Low. "In the coat." Ordinary: "Coach Delgado looked at me for a really long time. I think it went well?"`),
+  SAY("sammy", `"Nurse Moreau's eye chart is made of card symbols." Low and slow: "The bottom line… cannot be read." Ordinary: "It's just very small. But I'm going to say it the other way."`),
+  { choice: [
+    OPT(`"Did your arms shake?"`, [
+      SAY("sammy", `"Inside the coat," low, "nobody can tell." Ordinary: "They shook SO much."`) ]),
+    OPT(`"The bottom line's the best one. Nobody knows what it says."`, [
+      SAY("sammy", `"Nobody." Low, delighted. Then, ordinary, as if you'd handed him something: "That's exactly it. You get it. You get the bottom line."`),
+      AFF("sammy", 1, "Got the bottom line") ]),
+    OPT(`"Want to do a practice plank now, so you're ready for next week?"`, [
+      SAY("sammy", `"…Now?" He looks at the concrete as if it were a long way down. Ordinary: "I'd rather not, sorry. I've only just stopped. I'm still recovering in here."`),
+      AFF("sammy", -1, "Wanted me to plank again") ])
+  ] }
+], [
+  SAY("sammy", `"The greenhouse." Low. "Where things grow… in the steam." Ordinary: "It's just plants. I'm looking forward to it."`)
+]);
+TALK("sammy", "day2@student_lounge", [
+  HERE("sammy", `In the student lounge, in the corner where the lamp flickers, {n} sits very upright on a sofa much too soft for sitting upright on, his coat spread round him like spilled ink.`),
+  SAY("sammy", `"This is my corner." Low and slow. "The lamp… knows things." Ordinary: "It's got a loose wire. I asked them not to fix it."`),
+  SAY("sammy", `"Somebody's been asleep under a jacket over there since I came in." Low: "I think he lives here." Ordinary: "I'm a bit jealous."`),
+  { choice: [
+    OPT(`"It suits you, this corner."`, [
+      SAY("sammy", `"It does, doesn't it." Low, pleased all the way through. Ordinary: "I tried three corners. This was the only one that tried back."`),
+      AFF("sammy", 1, "Said the corner suits me"),
+      NOTE("sammy", "Has claimed the corner of the student lounge with the flickering lamp, and asked for the lamp not to be fixed.") ]),
+    OPT(`Reach over and tighten the flickering bulb for him.`, [
+      NAR(`The lamp steadies at once into an ordinary, even, yellow light. The corner becomes a corner.`),
+      SAY("sammy", `"Oh." Ordinary, very small. "Thank you." He looks at it as if a friend had stopped speaking to him.`),
+      AFF("sammy", -1, "Fixed my lamp") ]),
+    OPT(`"Who's the one under the jacket?"`, [
+      SAY("sammy", `"Nobody knows." Low. A pause. Ordinary, wistful: "Which is the dream, honestly."`) ])
+  ] }
+], [
+  SAY("sammy", `The lamp flickers. "It agrees," says Sammy, low. Ordinary: "It's the wire."`)
+]);
+TALK("sammy", "day2@" + "theatre", [   // Ort zusammengesetzt: tools/us_spelling.py hielte "day2@theatre" für Text (Ort heißt theatre)
+  HERE("sammy", `In the Little Theater the house lights are down and a single ghost light burns on its stand at center stage. {n} is in the wings, carrying a chair across the dark very slowly, as if it mattered enormously.`),
+  SAY("sammy", `"They let me move chairs." Low and slow. "Mysteriously." Ordinary: "The lighting man said 'put it anywhere', so I'm choosing very carefully."`),
+  SAY("sammy", `"The ghost light stays on all night, so the theater's never really dark." Low: "For the ghosts." Ordinary: "It's so nobody falls off the stage. But I prefer the ghosts."`),
+  { choice: [
+    OPT(`Take the other end of the chair and help him carry it.`, [
+      NAR(`Between you, the chair crosses the stage like something in a procession. He sets it down, steps back, and moves it a hand's width to the left.`),
+      SAY("sammy", `"Perfect." Low. Ordinary: "It's exactly where it was before. It FEELS different, though. That's what it's all about."`),
+      AFF("sammy", 1, "Carried the chair with me"),
+      NOTE("sammy", "Helps out in the Little Theater in the evenings, moving chairs, and takes great care over where each one goes.") ]),
+    OPT(`"You look really cute, creeping about with that chair."`, [
+      SAY("sammy", `"…Cute." He puts the chair down. Low, wounded: "I was going for… ominous." Ordinary: "It's fine. It's a lighting problem."`),
+      AFF("sammy", -1, "Called me cute") ]),
+    OPT(`"Would you ever want to be up there? On stage?"`, [
+      SAY("sammy", `"No." Low. "Beside it. In the dark part." Ordinary: "Where you can see everybody. And everything goes exactly when you say."`) ])
+  ] }
+], [
+  SAY("sammy", `"Another chair." Low and slow. "The night is long." Ordinary: "There are about three hundred of them."`)
+]);
+TALK("sammy", "day2@commons_beach", [
+  HERE("sammy", `On the porch of bungalow 6, {n} leans on the rail in his long black coat, a silhouette against the last of the light, quite obviously hoping somebody on the row will notice.`),
+  SAY("sammy", `"Good evening." Low and slow. A long pause. Ordinary: "Was that too much? I've been working on it since supper."`),
+  SAY("sammy", `"Dmitri's on the step. He says the night is the part he recommends." Low: "We're… allies." Ordinary: "He hasn't agreed to that yet."`),
+  { choice: [
+    OPT(`"What were the other versions?"`, [
+      SAY("sammy", `"'Evening falls.' 'The day is spent.'" Low, counting them off. Ordinary: "And 'hello'. 'Hello' was the backup."`) ]),
+    OPT(`"Honestly? Just say 'hi'. People like 'hi'."`, [
+      SAY("sammy", `"…'Hi.'" He tries it. It falls off the porch and lies there. Ordinary, deflated: "It doesn't DO anything. It just sits there."`),
+      AFF("sammy", -1, "Told me to just say hi") ]),
+    OPT(`Lean on the rail beside him and look mysterious too.`, [
+      NAR(`You lean. You look out at the dark. For a while there are two silhouettes on the porch of bungalow 6 instead of one.`),
+      SAY("sammy", `"Two silhouettes." Low, and moved. Ordinary: "That's so much better than one."`),
+      AFF("sammy", 1, "Stood at the rail with me") ])
+  ] }
+], [
+  SAY("sammy", `"Good evening." Low. A pause. Ordinary: "Second time's better, isn't it? Be honest."`)
+]);
+
 TALK("sammy", "classes", [
   ...PREB(PRE3),
   SAY("sammy", `"Ms. Laurent had us plan a room for an event. I gave it one door and a candle." A pause. "She wrote 'fire code' in the margin. Twice."`, { when: D(3) }),
@@ -2230,6 +2817,123 @@ TALK("tobias", "day2", [
   SAY("tobias", `"Board's at quarter to eight." He is already up, already dressed, already watching the path. "No rush."`)
 ]);
 
+// Ortsfassungen Tag 2: die Grundfassung oben (Board, Charta) spielt morgens in der Waschküche
+STORY.talkHome.tobias_day2 = ["commons_laundry"];
+TALK("tobias", "day2@quad", [
+  HERE("tobias", `On the Quad, {n} sits on the rim of the fountain with his forearms on his knees, watching the gray collars scatter for the break as if he were keeping count for somebody.`),
+  SAY("tobias", `"Break." A level look round. "Half the lot's gone up to the Terraces. Other half's looking for shade."`),
+  SAY("tobias", `"That job board." A pause. "Green slips are town work. Read a couple." Another pause. "Honest pay. Odd hours."`),
+  { choice: [
+    OPT(`"Thinking of taking one?"`, [
+      SAY("tobias", `"Thinking." A pause. "Thinking's free."`) ]),
+    OPT(`Sit down on the fountain rim beside him.`, [
+      NAR(`He shifts over to make room, which he didn't need to. For a minute you both watch the Quad.`),
+      SAY("tobias", `"Good spot, this." Level. "You see who comes and goes."`),
+      AFF("tobias", 1, "Sat with me at the fountain") ]),
+    OPT(`"Cheer up. You look like somebody died."`, [
+      SAY("tobias", `"Just my face." Level. A pause. "Had it a while."`),
+      AFF("tobias", -1, "Told me to cheer up") ])
+  ] }
+], [
+  SAY("tobias", `"Five past at the arena." He hasn't moved. "Plenty of time."`)
+]);
+TALK("tobias", "day2@cafeteria", [
+  HERE("tobias", `At the gray end of the Mess, {n} has finished his fish and laid the bones out along the rim of the plate, neat as the teeth of a comb.`),
+  SAY("tobias", `"Free." He nods at the card by the till. "Council paid." A pause. "Somebody always pays."`),
+  SAY("tobias", `His eyes go to the raised end, where the white collars eat. "Their own salt, up there." Level. "Down here we pass it."`),
+  { choice: [
+    OPT(`"You could go and sit up there today. Nobody's enforcing it."`, [
+      SAY("tobias", `"Could." He doesn't move. "Rather eat with people who pass things."`),
+      AFF("tobias", -1, "Said I could sit with the Tower") ]),
+    OPT(`Pass him the salt before he asks for it.`, [
+      NAR(`The corner of his mouth moves, about as far as it goes.`),
+      SAY("tobias", `"There you are." A pause. "That's how it works down this end."`),
+      AFF("tobias", 1, "Passed the salt"),
+      NOTE("tobias", "Notices that the raised end of the Mess has its own salt; prefers the end where people pass things.") ]),
+    OPT(`"Does it bother you? The raised end?"`, [
+      SAY("tobias", `"No." A pause. "Noticing it, that's all." Another pause. "Somebody should."`) ])
+  ] }
+], [
+  SAY("tobias", `"Lab at twenty to two." He stacks his tray on Ed's. "Ed'll be late."`)
+]);
+TALK("tobias", "day2@gym", [
+  HERE("tobias", `In the shade outside the gym, {n} stands in the open doorway with his hands in his pockets, looking at the battered punch bags in the far corner the way other people look at a view.`),
+  SAY("tobias", `"Found 'em." The bags. He prices them under his breath. "Leather. Forty, new. That one, twelve. Still does the job."`),
+  SAY("tobias", `"Coach is all right." Level. "Didn't count at us. Counted with us."`),
+  { choice: [
+    OPT(`"Go on, have a go. Nobody's in there."`, [
+      SAY("tobias", `He shakes his head, once. "Not with the nurse at the window." A pause. "Not on a tour."`),
+      AFF("tobias", -1, "Pushed me to have a go") ]),
+    OPT(`Stand beside him and look at the bags too.`, [
+      NAR(`You stand there. Nobody says anything. Somewhere behind you Nathan is explaining his arms to the whole wall.`),
+      SAY("tobias", `"Good, that." A pause. "Not everybody can just look."`),
+      AFF("tobias", 1, "Stood and looked with me") ]),
+    OPT(`"Open seven till ten, she said."`, [
+      SAY("tobias", `"Seven." A pause. "I'll be early."`) ])
+  ] }
+], [
+  SAY("tobias", `"Twelve, that one." He's still looking. "Worth more to the right man."`)
+]);
+TALK("tobias", "day2@boathouse", [
+  HERE("tobias", `In the Boathouse, with the big doors open onto the slipway, {n} kneels beside an upturned dinghy, scraping old paint off its hull in long, even strokes.`),
+  SAY("tobias", `"Saoirse said grab a scraper." He doesn't stop. "So I grabbed a scraper."`),
+  SAY("tobias", `"Nobody talks in here except the water." A long stroke. "Suits me."`),
+  { choice: [
+    OPT(`"Whose boat is it?"`, [
+      SAY("tobias", `"Boathouse's." A pause. "Name's half painted over." He nods at the bow. "Can't read it yet. Will, when it's done."`) ]),
+    OPT(`"You should get paid for this. Ask her."`, [
+      SAY("tobias", `The scraper stops. "Didn't ask for paying." A pause. "That's not why."`),
+      NAR(`He goes back to it, a shade harder than before.`),
+      AFF("tobias", -1, "Wanted me to ask for money") ]),
+    OPT(`Pick up the other scraper and take the other side of the hull.`, [
+      NAR(`For a long while there is just the sound of two scrapers and the water slapping the slipway. Old blue paint comes away in curls.`),
+      SAY("tobias", `"You've done this before."`), ME(`"No."`),
+      SAY("tobias", `"Could've fooled me." A pause. "Same time tomorrow, if you like."`),
+      AFF("tobias", 1, "Scraped the hull with me"),
+      NOTE("tobias", "Scrapes boat hulls at the Boathouse in the afternoons, unpaid, for the quiet.") ])
+  ] }
+], [
+  SAY("tobias", `"Starboard side's yours." The scraper doesn't stop. "If you want it."`)
+]);
+TALK("tobias", "day2@harbor", [
+  HERE("tobias", `On the harbor quay, where the fishing boats knock gently together, {n} sits on an upturned crate beside a game of old net-men, watching cards go down like dominoes.`),
+  SAY("tobias", `"Old fellows play for coins." A pause. "Watched three games. Learned more than in the hall."`),
+  SAY("tobias", `He nods at a lobster pot by his boot. "New, sixty. That one, twelve." A pause. "Still catches the same."`),
+  { choice: [
+    OPT(`Take the next crate and watch a game with him.`, [
+      NAR(`You watch. Nobody explains anything. After a while he tips his head at the old man in the flat cap.`),
+      SAY("tobias", `"Him. Watch his left hand." A pause. "Doesn't cheat. Just remembers everything."`),
+      AFF("tobias", 1, "Watched the net-men with me"),
+      NOTE("tobias", "Watches the old net-men's card games on the harbor quay in the evenings.") ]),
+    OPT(`"Let me get you a tea from somewhere. You look like you could use looking after."`, [
+      SAY("tobias", `"Don't need looking after." Level. Then, a shade gentler, because you meant it: "Ta, though."`),
+      AFF("tobias", -1, "Offered to look after me") ]),
+    OPT(`"Does this remind you of anywhere?"`, [
+      SAY("tobias", `"Saltgate." A pause. "Smaller boats. Bigger gulls."`, { when: F("tobias_said_saltgate") }),
+      SAY("tobias", `"Somewhere." A pause. "Smaller boats. Bigger gulls."`, { when: NF("tobias_said_saltgate") }) ])
+  ] }
+], [
+  SAY("tobias", `"Him with the cap's winning." A pause. "Again."`)
+]);
+TALK("tobias", "day2@commons_beach", [
+  HERE("tobias", `Late on the row, {n} comes up the path from town with his hands in his pockets and stops at the foot of the steps of bungalow 6, looking the porch over before he climbs them.`),
+  SAY("tobias", `"Late." A level look. "You too."`),
+  SAY("tobias", `"Kid in the coat's on the porch. Other one's on the step with his blanket." A pause. "Everybody's home, then. Good."`),
+  { choice: [
+    OPT(`"Long walk back from the harbor?"`, [
+      SAY("tobias", `"Not long." A pause. "Dark. Dark's fine. Quiet."`) ]),
+    OPT(`"Sit on the bottom step a minute before you go in."`, [
+      NAR(`He looks at the step, then at you, and sits. For a while there is nothing but the sea working at the sand.`),
+      SAY("tobias", `"…Yeah." A pause. "Ta."`),
+      AFF("tobias", 1, "Sat out with me") ]),
+    OPT(`"You shouldn't walk back from town alone at night, you know."`, [
+      SAY("tobias", `"Shouldn't." Level. "Did, though." He climbs the steps without hurry, and doesn't look back.`),
+      AFF("tobias", -1, "Told me off for walking home") ])
+  ] }
+], [
+  SAY("tobias", `"Night." A level look along the row. "Everybody's in."`)
+]);
+
 TALK("tobias", "classes", [
   ...PREB(PRE3),
   SAY("tobias", `"Coach had us stand in a line before we touched a card." A pause. "She knows how to stand. You can tell who's boxed."`, { when: D(3) }),
@@ -2555,6 +3259,115 @@ TALK("dmitri", "day2", [
   SAY("dmitri", `"Quarter to eight." He has not opened his eyes. "Go and look at the board for me. Tell me tonight."`)
 ]);
 
+// Ortsfassungen Tag 2: die Grundfassung oben (Board, Orientation mit offenen Augen, Sammys Spiegel) spielt in der ersten Tour-Pause auf dem Quad
+STORY.talkHome.dmitri_day2 = ["quad"];
+// Uhrzeit auf die Minute in Worten (seine Gewohnheit, dmitri_habit), z. B. „nine minutes to ten“
+const DM_NUM = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "a quarter",
+  "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one", "twenty-two", "twenty-three", "twenty-four", "twenty-five", "twenty-six",
+  "twenty-seven", "twenty-eight", "twenty-nine", "half"];
+const DM_H = ["twelve", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven"];
+const DM_CLOCK = (m) => { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), k = m % 60;
+  if (!k) return DM_H[h % 12] + " o'clock";
+  const unit = (n) => (n === 15 || n === 30) ? "" : (n === 1 ? " minute" : " minutes");
+  return k <= 30 ? DM_NUM[k] + unit(k) + " past " + DM_H[h % 12] : DM_NUM[60 - k] + unit(60 - k) + " to " + DM_H[(h + 1) % 12]; };
+TALK("dmitri", "day2@cafeteria", [
+  HERE("dmitri", `In the Mess, half the gray collars have stayed in their seats after lunch. {n} has his head down on his folded arms beside an empty tray, the blanket round his shoulders like a cape.`),
+  SAY("dmitri", `"I am not asleep." He does not lift his head. "I am digesting with my eyes closed. It is different. It is a technique."`),
+  SAY("dmitri", `"Free lunch." A long pause. "The best kind of lunch is the kind after which nothing is expected." Another. "The lights in here are too bright. Somebody chose them. I would like a word."`),
+  { choice: [
+    OPT(`"Want me to wake you at twenty to two?"`, [
+      SAY("dmitri", `"Yes." A pause. "Gently. With words, not with hands."`) ]),
+    OPT(`Fetch him a coffee from the counter to help him wake up.`, [
+      NAR(`He lifts his head an inch and regards the cup the way a man regards a dog he has not been introduced to.`),
+      SAY("dmitri", `"You mean it kindly." A pause. "It is noon. Coffee at noon is a lie you tell your body." He does not drink it.`),
+      AFF("dmitri", -1, "Tried to wake me up with coffee") ]),
+    OPT(`Sit quietly beside him until it's time to go.`, [
+      NAR(`The Mess roars on around you. He doesn't move. Some minutes later, without opening his eyes:`),
+      SAY("dmitri", `"You are good at sitting." A pause. "Rare. Most people fidget at me."`),
+      AFF("dmitri", 1, "Sat quietly with me"),
+      NOTE("dmitri", "Naps on his folded arms in the Mess after lunch, and likes company that can sit without talking.") ])
+  ] }
+], [
+  SAY("dmitri", `"Twenty to two." Into his sleeve. "I heard. I am coming. My body is coming."`)
+]);
+TALK("dmitri", "day2@gym", [
+  HERE("dmitri", `In the shade along the gym wall, {n} sits with his back to the timber and his blanket pulled over his head, so that only his boots show.`),
+  SAY("dmitri", `"The plank." From under the blanket. "I have done it. I was horizontal. It is my best position."`),
+  SAY("dmitri", `"The coach says the gym opens at seven." A pause. "In the morning. She said it as if it were good news."`),
+  { choice: [
+    OPT(`"Are you coming to watch the Battle Team at three?"`, [
+      SAY("dmitri", `"In body." A pause. "Perhaps under the seats. The seats make a shade."`) ]),
+    OPT(`Lift the blanket off him. He'll cook under that in this heat.`, [
+      NAR(`He blinks up at you in the daylight like something dug out of the ground.`),
+      SAY("dmitri", `"…Thank you." He puts it back on, carefully, all of it. "It is not for warmth."`),
+      AFF("dmitri", -1, "Took my blanket") ]),
+    OPT(`Sit down beside him in the shade.`, [
+      SAY("dmitri", `"Good." A pause, from under the blanket. "The shade is the night's embassy. We are on diplomatic ground."`),
+      AFF("dmitri", 1, "Sat in the shade with me") ])
+  ] }
+], [
+  SAY("dmitri", `"Greenhouse." Under the blanket. "Warm and wet. My two least favorite things, together."`)
+]);
+// Nach der Tour (14:00–15:00, Platzplan 91-ambient.js): die Hängematte hinter der Reihe
+TALK("dmitri", "day2@commons_shore", [
+  HERE("dmitri", `Behind the row, where the sand turns to roots, a hammock hangs between two palms. {n} lies in it like a letter in an envelope, blanket and all, one boot trailing on the ground to keep it swinging.`),
+  SAY("dmitri", `"The tour is over." He does not open his eyes. "I walked the whole island. Now the island can come to me."`),
+  SAY("dmitri", `"Two hours till the town thing." A pause. "I intend to spend them horizontal. It is the only position in which nobody explains anything to me."`),
+  { choice: [
+    OPT(`Give the hammock a gentle push and let it swing.`, [
+      NAR(`It swings. The palms creak. Somewhere under the blanket a long, contented breath goes out.`),
+      SAY("dmitri", `"Yes." A pause. "Exactly that. You have a gift."`),
+      AFF("dmitri", 1, "Rocked the hammock"),
+      NOTE("dmitri", "Spent the free hours after the orientation tour in a hammock behind the Commons row.") ]),
+    OPT(`"Coming to watch the Battle Team at three?"`, [
+      SAY("dmitri", `"In spirit." A pause. "My spirit is very good at sitting in stands. My body is staying here."`) ]),
+    OPT(`"Up you get. Nobody naps through their first free afternoon."`, [
+      NAR(`One eye opens and looks at you for a long time, the way the sea looks at a sandcastle.`),
+      SAY("dmitri", `"Some people," he says, "have never been tired in their lives." The eye closes. The hammock goes on swinging, a little away from you.`),
+      AFF("dmitri", -1, "Tried to get me out of the hammock") ])
+  ] }
+], [
+  SAY("dmitri", `"Still here." From inside the blanket. "Still horizontal. Still winning."`)
+]);
+TALK("dmitri", "day2@student_lounge", [
+  HERE("dmitri", `In the student lounge, in the big chair by the west window, {n} sits with his blanket round his shoulders and his eyes, for once, fully open, watching the light go orange over the Quad.`),
+  SAY("dmitri", `"Ah. It begins." He means the evening. He sits up a little. "In an hour I will be a person. You may have the first sentence."`),
+  SAY("dmitri", `He pats the arm of the chair. "The good chair. It faces west. All day somebody tries to take it." A pause. "In the evening they give up. The evening is on my side."`),
+  { choice: [
+    OPT(`"I'll guard it for you tomorrow, if anybody tries."`, [
+      SAY("dmitri", `"A guard for the chair." He considers this with great seriousness. "I accept. You will be paid in sentences. After dark I have many."`),
+      AFF("dmitri", 1, "Offered to guard my chair"),
+      NOTE("dmitri", "Has a favorite chair in the student lounge that faces west, and comes awake there as the light goes.") ]),
+    OPT(`"What happens in an hour?"`, [
+      SAY("dmitri", `"The sun goes." A faint smile. "Then I arrive."`) ]),
+    OPT(`"There are boosters in the vending machine. Open one with me? That'll wake you up."`, [
+      NAR(`He looks across the room at the vending machine: bright, humming, all foil and color.`),
+      SAY("dmitri", `"Later, perhaps." A pause. "When it is dark enough to forgive it." He settles back into the chair, a little further from you than before.`),
+      AFF("dmitri", -1, "Hurried my evening") ])
+  ] }
+], [
+  SAY("dmitri", (s) => s.minutes >= 1170 ? `"Nearly." He looks at the window. "The light is almost gone. I am almost here."` : `"Not yet." He looks at the window. "Come back when the orange goes."`)
+]);
+TALK("dmitri", "day2@commons_beach", [
+  HERE("dmitri", `On the porch of bungalow 6 the lamp is off, on purpose. {n} sits on the top step with a blanket over his knees and a thermos beside him, wide awake, watching the row the way other people watch a fire.`),
+  SAY("dmitri", `"Ah. Good evening." Warm, dry, unhurried; a different man from the one on the Quad. "Sit, if you like. This is the best seat on the row after dark."`),
+  SAY("dmitri", (s) => s.minutes < 1350 ? `"Six is still one short." A sip. "He will come back. They all come back." A pause. "I count. It is my one sport."` : `"Everybody is home." A sip. "I counted. It is my one sport."`),
+  { choice: [
+    OPT(`Sit down on the step and count with him.`, [
+      NAR(`You sit. A light goes off in number 3. Somebody laughs, low, behind the shutters of number 2. A door bangs somewhere down by the kitchen.`),
+      SAY("dmitri", (s) => `"${CAP(DM_CLOCK(s.minutes + 3))}." Precisely, as if writing it down. A pause. "You are good at this. Come again."`),
+      AFF("dmitri", 1, "Sat up and counted with me"),
+      NOTE("dmitri", "Sits on the dark porch of bungalow 6 at night with a blanket and a thermos, counting who comes home.") ]),
+    OPT(`"Want me to put the porch lamp on? You're sitting in the dark."`, [
+      SAY("dmitri", `"No." Quickly; then, more gently: "Thank you. The dark is the point. With the lamp I see the step. Without it I see the row."`),
+      AFF("dmitri", -1, "Offered to put the lamp on") ]),
+    OPT(`"What's in the thermos?"`, [
+      SAY("dmitri", `"Something hot." A pause. "At night, that is the whole recipe."`) ])
+  ] }
+], [
+  SAY("dmitri", `"Still awake." A sip. "So are you. Interesting."`)
+]);
+
 TALK("dmitri", "classes", [
   ...PREB(PRE3),
   SAY("dmitri", `"First lecture at nine." A pause. "Nine. They do it on purpose."`, { when: D(3) }),
@@ -2853,6 +3666,67 @@ TALK("freddie", "day2", [
   ] }
 ], POOL("freddie", P_FREDDIE), [
   SAY("freddie", (s) => `"${FR_NAME(s)}! Quarter to eight! The board! I've swum here from the Tower. Partly. Mostly the path."`)
+]);
+
+// Ortsfassungen Tag 2: die Grundfassung oben (Board, „hundred-and-thirties“) spielt beim Morgenschwimmen hinter der Commons-Reihe
+STORY.talkHome.freddie_day2 = ["commons_shore"];
+TALK("freddie", "day2@tide_pools", [
+  HERE("freddie", `Out on the lava shelf past the cove, {n} lies on her stomach with her goggles down and her nose an inch above a tide pool, talking to it.`),
+  SAY("freddie", `"Shh! Gerald's thinking." She points: a starfish, doing nothing whatsoever. "He's been thinking since Sunday. It must be a big one."`),
+  SAY("freddie", `"Tour's done! I ran all the way down. Well. The path ran. I mostly fell along it."`, { when: (s) => s.minutes >= 840 }),
+  SAY("freddie", (s) => `"When the tide turns it comes in round your feet like tearing silk, ${FR_NAME(s)}. You'll hear it before you feel it. Best noise on the island."`),
+  { choice: [
+    OPT(`"How do you know it's a he?"`, [
+      SAY("freddie", `"Look at him." She does, fondly. "He's got a Gerald face. You can't argue with a face."`) ]),
+    OPT(`Lie down beside her on the warm rock and look.`, [
+      NAR(`The rock is sharp and warm. The pool is a small, perfect world: anemones, a hermit crab in a borrowed shell, and Gerald.`),
+      SAY("freddie", `"THERE! He moved an arm!" A pause. "…No. That was the water." Completely delighted anyway. "Stay. He moves eventually. Everybody does."`),
+      AFF("freddie", 1, "Watched Gerald with me"),
+      NOTE("freddie", "Spends afternoons at the tide pools, watching a starfish she has named Gerald.") ]),
+    OPT(`"Pick him up, so we can see him properly."`, [
+      SAY("freddie", (s) => `"NO —" She puts a hand over the pool. "You don't LIFT people out of their houses, ${FR_NAME(s)}." Then, gentler, because you clearly didn't know: "He lives there. We're the visitors."`),
+      AFF("freddie", -1, "Wanted to pick Gerald up") ])
+  ] }
+], [
+  SAY("freddie", `"Still thinking." She doesn't look up from the pool. "He's very thorough."`)
+]);
+TALK("freddie", "day2@campus_store", [
+  HERE("freddie", `Behind the till of the Campus Store, {n} has her goggles pushed up into her hair and is building a pyramid of sunscreen bottles on the counter, for no reason anybody has given her.`),
+  SAY("freddie", (s) => `"Welcome to the store, ${FR_NAME(s)}! We have sleeves, noodles, and sunscreen in three strengths: pink, less pink, and lobster."`),
+  SAY("freddie", `Lower: "I'm not supposed to say the sleeves are overpriced. Tomi told me the real number. I've memorized it so I can very carefully not say it."`),
+  { choice: [
+    OPT(`"Shouldn't those go back on the shelf before somebody sees?"`, [
+      NAR(`She takes the pyramid down, bottle by bottle, a little crestfallen.`),
+      SAY("freddie", `"The rota boy said 'do something useful'." A pause. "I thought this was. It was very nearly a lighthouse."`),
+      AFF("freddie", -1, "Made me take the pyramid down") ]),
+    OPT(`Help her put the last bottle on top.`, [
+      NAR(`It wobbles. It holds. The till goes DING for no reason at all, as if in applause.`),
+      SAY("freddie", `"A LIGHTHOUSE!" She claps. "We've built a sunscreen lighthouse. Nobody buy anything from the top."`),
+      AFF("freddie", 1, "Built the pyramid with me"),
+      NOTE("freddie", "Works the till at the Campus Store in the early evenings, and builds things out of the stock when it's quiet.") ]),
+    OPT(`"Do they pay you for this?"`, [
+      SAY("freddie", `"Partly in noodles." She considers. "And partly in the till. It goes DING. Every time. I'm never going to get tired of it."`) ])
+  ] }
+], [
+  SAY("freddie", `Ding. "Sorry. I just like it."`)
+]);
+TALK("freddie", "day2@spectral_terrace", [
+  HERE("freddie", `Up on the Tower terrace the pool is lit from below, a slab of turquoise with the stars starting where it ends. {n} sits on its edge with her feet in the water, kicking slowly.`),
+  SAY("freddie", (s) => `"It's got CORNERS, ${FR_NAME(s)}. You can't swim properly in a pool with corners. You just keep arriving."`),
+  SAY("freddie", `"And the edge just stops. Two hundred feet of nothing, then the sea." Cheerfully. "I put my chin on it once. The man at the bar coughed."`),
+  { choice: [
+    OPT(`"Is it better than the sea?"`, [
+      SAY("freddie", `"Nothing's better than the sea." She kicks a slow splash toward the stars. "This is just the sea's hotel room."`) ]),
+    OPT(`"At least up here you can swim in peace, away from all the noise."`, [
+      SAY("freddie", `"…Peace." She says it the way people say 'a cold'. "That's the trouble with up here. You can hear the pool filter thinking."`),
+      AFF("freddie", -1, "Recommended the quiet") ]),
+    OPT(`Take your shoes off and put your feet in beside hers.`, [
+      NAR(`The water is warm as a bath. Far below, the surf goes on with its own business.`),
+      SAY("freddie", `"Lovely!" She kicks once, in welcome. "Now it's a committee. A pool's always better with a committee."`),
+      AFF("freddie", 1, "Put his feet in the pool with me") ])
+  ] }
+], [
+  SAY("freddie", `"Corners." She kicks at one. "I still haven't forgiven them."`)
 ]);
 
 TALK("freddie", "classes", [

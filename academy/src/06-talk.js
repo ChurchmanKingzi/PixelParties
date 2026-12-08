@@ -44,6 +44,10 @@
   // at(…): gilt in diesen Stufen – am Truth-or-Dare-Tag auch, wenn die Stufe des Tages passt (Plätze verschwinden dann nicht)
   const at = (...eps) => (s) => eps.indexOf(epoch(s)) >= 0 || eps.indexOf(baseEpoch(s)) >= 0;
   STORY.epochs = EPOCHS; STORY.epoch = epoch; STORY.baseEpoch = baseEpoch; STORY.talkAt = STORY.talkAt || [];
+  // Heimatorte der Grundfassungen: STORY.talkHome["<id>_<stufe>"] = ["lid", …] — dort spielt talk_<id>_<stufe>; an jedem anderen Ort
+  // braucht die Figur eine Ortsfassung talk_<id>_<stufe>@<lid> (99-talk-route.js). Ohne Eintrag gilt der erste Ort der Stufe
+  // (frühester Platz am ersten Tag der Stufe). Prüfen: node tools/talkplaces.js
+  STORY.talkHome = STORY.talkHome || {};
   // place(id, s): Ort der Geschichte, an dem die Figur gerade auf der Karte steht (wie mapPeople in _tail.html, samt Abendregel
   // und Heimplätzen der Abendregel), sonst null. Für Zeilen, die nur an einem Ort stimmen: STORY.talkHelp.at_(id, "quad", …)(s).
   const shownObj = (o, s) => { try { return typeof o.when === 'function' ? !!o.when(s) : (typeof cmpCond === 'function' ? !!cmpCond(s, o.when) : o.when == null); } catch (e) { return false; } };

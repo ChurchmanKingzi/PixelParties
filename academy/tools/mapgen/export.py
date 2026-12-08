@@ -33,9 +33,9 @@ if len(sys.argv) > 3:                                      # optional: the walki
     hero.paste(src, (0, 0)); hero.paste(src, (18, 1))
     hero.save(os.path.join(out, 'hero.png'))
 # sprite numbers stay stable: the first-generation names in their old order (lamp_glow came last), new sprites after them
-import w2_sprites, w3_interior, w4_atlas, w4_edges
-_new = w2_sprites.NAMES | w3_interior.NAMES | w4_atlas.NAMES | w4_edges.NAMES
-names = sorted(n for n in ometa if n != 'lamp_glow' and n not in _new) + ['lamp_glow'] + sorted(n for n in ometa if n in w2_sprites.NAMES) + sorted(n for n in ometa if n in w3_interior.NAMES) + sorted(n for n in ometa if n in w4_atlas.NAMES) + sorted(n for n in ometa if n in w4_edges.NAMES and n not in w4_atlas.NAMES)
+import w2_sprites, w3_interior, w4_atlas, w4_edges, w5_salon
+_new = w2_sprites.NAMES | w3_interior.NAMES | w4_atlas.NAMES | w4_edges.NAMES | w5_salon.NAMES
+names = sorted(n for n in ometa if n != 'lamp_glow' and n not in _new) + ['lamp_glow'] + sorted(n for n in ometa if n in w2_sprites.NAMES) + sorted(n for n in ometa if n in w3_interior.NAMES) + sorted(n for n in ometa if n in w4_atlas.NAMES) + sorted(n for n in ometa if n in w4_edges.NAMES and n not in w4_atlas.NAMES) + sorted(n for n in ometa if n in w5_salon.NAMES)
 ni = {n: i for i, n in enumerate(names)}
 b64 = lambda rows: base64.b64encode(bytes(v for r in rows for v in r)).decode()
 osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]))      # pools of light last, as in the first export
@@ -49,6 +49,8 @@ BUILT = {}
 def built(A):
     if A['id'] not in BUILT:
         BUILT[A['id']] = areas.build_area(A, ometa, meta['deco'], PP) if 'links' in A else areas.legacy_built(A['id'], ometa, meta['deco'], PP)
+        if A['id'] == w5_salon.MAP:                       # Sal's Barbershop: one house more on a first map, nothing else on it moves
+            w5_salon.stand(BUILT[A['id']], ometa)
     return BUILT[A['id']]
 SPOT_TEXT = [('fountain', 'rim of the fountain'), ('statue', 'foot of the statue'), ('well', 'the well'), ('notice', 'notice board'), ('bonfire', 'fire ring'),
              ('duel_table', 'open-air duel table'), ('bench', 'bench'), ('tent', 'tent'), ('boat', 'boat pulled up on the shore'), ('log', 'fallen log'), ('stump', 'tree stump')]
@@ -104,7 +106,7 @@ for A in areas.AREAS + WIDE:
             del maps[M['id']]['jetty']
     else:                                                  # a first map: unchanged, in its new cell with its new neighbours
         REACH[M['id']] = reach(M)
-        maps[M['id']]['spots'] = auto_spots(M)
+        maps[M['id']]['spots'] = auto_spots(M) + M.get('xspots', [])
         maps[M['id']]['grid'] = list(world_plan.GRID[M['id']])
         maps[M['id']]['exits'] = {d: LK[M['id']][d][0] for d in M['exits']}
 import interior, rooms, m3
@@ -112,6 +114,7 @@ import w3_town as _wt
 for _n in _wt.HOUSES:                                # the houses of the port's quarters are homes
     interior.KIND_OF[_n] = 'home'
 import rooms2 as _r2                                   # the cottages outside the town (w4_districts.LAND): homes with a round of their own,
+interior.KIND_OF[w5_salon.HOUSE] = 'salon'
 interior.KIND_OF['sb_cottage'] = 'home'                # so that no room of the quarters changes when one is added
 _r2.QPOOL['sb_'] = ['gardener', 'family', 'weaver', 'hermit', 'fisher', 'carpenter']
 ROOM_NAME = {'bungalow': 'A Bungalow', 'towerroom': 'Tower Room', 'duelroom': 'Trial Dome', 'storage': 'Store Room', 'cave': 'Cave', 'home': 'A House'}
@@ -127,6 +130,7 @@ BLD_NAME = {'b_bakery': 'Bakery', 'b_grocer': 'Grocer', 'b_post': 'Post Office',
 ROOM_BG = {'bar': 'bar', 'inn': 'inn', 'cafe': 'cafe', 'storage': 'store_shed', 'tavern': 'bar', 'guesthouse': 'inn', 'bakery': 'cafe', 'warehouse': 'store_shed', 'barn': 'store_shed',
            'boatshed': 'store_shed', 'smokehouse': 'store_shed'}
 PL = {k: v for A in WIDE for k, v in A.get('pl', {}).items()}
+PL.update(w5_salon.PL)
 for A in areas.AREAS + WIDE:
     M = built(A)
     doors = []
@@ -137,7 +141,7 @@ for A in areas.AREAS + WIDE:
             continue
         rid = '%s__%d' % (M['id'], k)
         more = k >= M.get('ndoors', len(M['doors']))        # a further door of a district row (w4_districts): a seed of its own, so no other room shifts
-        R = rooms.build_room(kind, name, ometa, meta['deco'], seed=(20000 + A['idx'] * 211 + k) if more else nrooms, rid=rid)
+        R = rooms.build_room(kind, name, ometa, meta['deco'], seed=(20000 + A.get('idx', 0) * 211 + k) if more else nrooms, rid=rid)
         nrooms += 0 if more else 1
         title = (PL[pid][0] if pid in PL else PP[pid]['n']) if pid else ('links' in A and BLD_NAME.get(name)) or ROOM_NAME.get(kind, kind.capitalize())
         places = []
@@ -148,6 +152,8 @@ for A in areas.AREAS + WIDE:
         maps[rid] = dict(pack(R, R['objs']), name=title, places=places, exits={}, inside=True, out=[M['id'], x, y], spawn=list(R['spawn']))
         if 'links' in A and kind in ROOM_BG:               # a painted picture that fits such a room (conversations indoors)
             maps[rid]['bg'] = ROOM_BG[kind]
+        if kind == 'salon':                                # the barbershop: its own picture and the named cell of the barber chair
+            maps[rid].update(bg='hair_salon', spots=R['spots'])
         doors.append([x, y, rid, ddx, ddy, dpx, dpy])
     maps[M['id']]['doors'] = doors
 # ── the ferry: a map of its own out at sea (bow down the screen), with the lounge as a room behind the deckhouse door

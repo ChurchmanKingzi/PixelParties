@@ -17,6 +17,7 @@
     { day: 2, at: '09:00', title: 'Orientation Day: the Chancellor, the staff, the majors, the ladder and the Charter', short: 'Orientation', place: 'lecture_hall', known: (s) => !!s.flags.heard_day2_plan || s.day > 1 },
     { day: 2, at: '11:00', title: 'Orientation tours by dorm, from the fountain', short: 'Campus tours', place: 'quad', known: (s) => !!s.flags.heard_day2_plan || s.day > 1 },
     { day: 2, at: '15:00', title: 'Battle Team: first practice of term (weekdays 3 to 6)', short: 'Battle Team practice', place: 'great_arena', known: (s) => s.day >= 2 },
+    { day: 2, at: '16:00', title: 'Town Rally: all first-years, the Market Square in Port Mulligan, four o\'clock sharp', short: 'Town Rally', place: 'w_market', known: (s) => !!(s.flags.rl_notice || s.flags.rl_started) || s.day > 2 },
     { day: 3, at: '08:40', title: 'Classes begin: timetables on the Quad at the first bell', short: 'Classes begin', place: 'quad', known: (s) => s.day >= 2 },
     { day: 5, at: '18:00', title: 'Commons Bonfire Mixer: wood at six, fire at a quarter to seven', short: 'Bonfire', place: 'bonfire_pit', known: (s) => s.day >= 4 },
     { day: 6, at: '09:00', title: 'First Town Saturday: carts every hour from the Main Gate, last one back at 21:30', short: 'Town Saturday', place: 'main_gate', known: (s) => s.day >= 5 },

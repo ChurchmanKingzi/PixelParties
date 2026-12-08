@@ -20,6 +20,9 @@ const AUSLOESER_HOOKS = new Set([
 ]);
 // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): Haltepunkte, an denen zurückgestellte Wiederbelebungen geopferter Extra-Life-Träger aufgelöst werden
 // (dieselben wie beim Elixir of Immortality; siehe `_loeseOpferWiederbelebungen`).
+// ★ Firework Cannon (7.12.2026): Meldungen, an denen die Engine mitschreibt, ob ein laufender Attack-/Spell-Guss ein ANDERES Ziel „getroffen“ hat (Schaden, Heilung, Status, Buff, Anhängsel).
+// Das Protokoll hängt am Wurfprotokoll des Gusses (`gs._spellDamageLog._treffer`), siehe `_trefferBeobachten` / `spellFremdeTreffer`.
+const TREFFER_BEOBACHTER = new Set(['afterDamage', 'afterCreatureDamageBatch', 'afterHeal', 'afterCreatureHeal', 'onStatusApplied', 'afterBuff', 'onCardEnterZone', 'onCreatureDeath', 'onCardLeaveZone', 'onTakeControl']);
 const OPFER_REVIVE_HALTEPUNKTE = new Set(['afterAllStatusDamage', 'afterSpellResolved', 'afterCreatureEffect', 'onAnyActionResolved', 'onActiveEffectUsed', 'onPhaseEnd']);
 // Spielgestalter-Entscheidung 17.11.2026 (JOH-01, ATT-15): Meldungen, bei denen sich die Status-Immunität eines Helden ändern kann (Johanna fällt, Light Ball kommt/geht, Zugbeginn nach dem Ende von Schutz/Buff) —
 // vor ihnen gleicht `statusAnhaengselAbgleichen` die Status der Anhängsel (Stowaway, Curse …) sofort ab, statt erst im nächsten `sync()`. Bewusst NICHT bei `onStatusRemoved`/`onStatusApplied`:
@@ -485,7 +488,7 @@ class CardInstance {
     // ★ W63b: Inyas Fantasy Buddy Token trägt den NAMEN des Zaubers (Bild), ist aber ein Token — der Zauber-Text und seine Hooks
     // (`afterSpellResolved`-Lauscher, Anhang-/Aura-Hooks wie Idej Projection …) gehören nicht zum Token. Ohne diese Sperre liefe das
     // Skript des Zaubers auf dem Brett an der Token-Instanz (und verschwände mit ihr).
-    if (this.counters && this.counters._fantasyBuddyToken) return null;
+    if (this.counters && (this.counters._fantasyBuddyToken || this.counters._scrollToken)) return null;   // Tushus Scroll Token: dasselbe (Name des Zaubers, aber ein Token)
     if (this.script === undefined || this.script === null) {
       this.script = loadCardEffect(this.name) || null;
     }
@@ -3252,6 +3255,7 @@ class GameEngine {
   }
 
   async runHooks(hookName, hookCtx = {}) {
+    if (this.gs?._spellDamageLog && TREFFER_BEOBACHTER.has(hookName)) this._trefferBeobachten(hookName, hookCtx);   // Firework Cannon: „hits other targets“
     // ★ Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): zurückgestellte Wiederbelebungen geopferter Extra-Life-Träger kehren an den Haltepunkten
     // zurück, nachdem der Effekt der Karte gelaufen ist, die das Opfer verlangte (`_loeseOpferWiederbelebungen`) — vor den Zuhörern, damit z. B. ein Elixir of Immortality sie nicht
     // zusätzlich belebt. Ein freier Ability-Effekt meldet sich nur auf oberster Ebene (nicht mitten in einem Zauber / Flächentreffer), wie beim Elixir.
@@ -17908,7 +17912,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     cardInstance.zoneSlot = toSlot !== undefined ? toSlot : -1;
     cardInstance.faceDown = toZone === ZONES.SURPRISE;
     // ★ W64a: ein Fantasy Buddy hat das Brett verlassen — die Instanz ist wieder die gewöhnliche Spell-Karte (Ablage/Gelöscht), kein Token mehr.
-    if (cardInstance.counters?._fantasyBuddyToken && toZone !== ZONES.SUPPORT && fromZone === ZONES.SUPPORT && cardInstance._ppSchonGelandet === toZone) {
+    if ((cardInstance.counters?._fantasyBuddyToken || cardInstance.counters?._scrollToken) && toZone !== ZONES.SUPPORT && fromZone === ZONES.SUPPORT && cardInstance._ppSchonGelandet === toZone) {
       this._fantasyBuddyEntmarken(cardInstance);
       cardInstance._buddyAbgang = true;   // die Karte liegt als NAME im Stapel; eine eigene Instanz braucht sie dort nicht (wie jeder abgelegte Zauber)
     }
@@ -28812,6 +28816,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           spellName: cardName, spellCardData: cardData,
           heroIdx, casterIdx: playerIdx,
           damageTargets: uniqueTargets,
+          fremdTreffer: this.spellFremdeTreffer({ casterIdx: playerIdx, heroOwner: opts.heroOwner ?? playerIdx, heroIdx }),   // Firework Cannon: Zahl der ANDEREN getroffenen Ziele
           isSecondCast: !!this.gs._bartasSecondCast,
           // ★ W16b (A01-pollution-24): Herkunft des Gusses — nur ein Zauber aus der HAND zählt für „plays a Spell from their hand"
           // (Acid Rain). Circle-Replays (Wegwerf-Pool aus dem Gelöscht-Stapel), Deck-/Ablage-Güsse sind keine Handzauber.
@@ -28837,6 +28842,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (_wirkerVorher === undefined) delete this.gs._wirkerSeite; else this.gs._wirkerSeite = _wirkerVorher;
       if (_ablageVorher === undefined) delete this.gs._inAblageGewirkt; else this.gs._inAblageGewirkt = _ablageVorher;
       // v1469: aeusseres Protokoll zurueck (auch bei Fehler/Abbruch).
+      // Firework Cannon: die Treffer eines Folgezaubers sind auch Treffer des äußeren Gusses (ein Zauber, der einen anderen wirkt, „trifft“ dessen Ziele).
+      if (_aeussererLog !== undefined && Array.isArray(this.gs._spellDamageLog) && this.gs._spellDamageLog._treffer?.length) {
+        (_aeussererLog._treffer || (_aeussererLog._treffer = [])).push(...this.gs._spellDamageLog._treffer);
+      }
       if (_aeussererLog === undefined) delete this.gs._spellDamageLog;
       else this.gs._spellDamageLog = _aeussererLog;
       // v1364: eigener Brett-Stempel auswerten, aeusseren wiederherstellen.
@@ -36727,6 +36736,18 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ INFIGHTING: die erste Wahl einer Creature im laufenden Effekt wird gemerkt (`festesZiel`) — Wiederholungen gehen automatisch gegen sie (Weiche im Kern).
     const fz = this._infightingAktiv(playerIdx);
     const ergebnis = await this._promptEffectTargetKern(playerIdx, validTargets, config);
+    // ★ Firework Cannon: ein GEWÄHLTES Brett-Ziel (Held/Creature/Ausrüstung) gehört zu den Treffern des laufenden Gusses — auch bei Wählern, die nicht über das Wurfprotokoll laufen
+    // (Midnight Assault, Kidnapping, Voodoo Curse …). Seite = der Wählende.
+    if (Array.isArray(ergebnis) && ergebnis.length && Array.isArray(validTargets) && Array.isArray(this.gs?._spellDamageLog)
+        && !config._waehlbarProbe && !config._sondeListe && !config._skipDamageLog) {
+      const log = this.gs._spellDamageLog;
+      for (const id of ergebnis) {
+        const t = validTargets.find(x => x && x.id === id);
+        if (!t || typeof t.owner !== 'number') continue;
+        if (t.type === 'hero') (log._treffer || (log._treffer = [])).push({ type: 'hero', owner: t.owner, heroIdx: t.heroIdx, srcSide: playerIdx });
+        else if (t.type === 'equip' || t.type === 'creature') (log._treffer || (log._treffer = [])).push({ type: 'creature', owner: t.owner, heroIdx: t.heroIdx, id: `slot${t.slotIdx}`, srcSide: playerIdx });
+      }
+    }
     if (fz && fz.festesZiel == null && !config._waehlbarProbe && !config._sondeListe && Array.isArray(ergebnis) && ergebnis.length === 1 && Array.isArray(validTargets)) {
       const t = validTargets.find(x => x && x.id === ergebnis[0]);
       const ci = t && t.type === 'equip' ? (t.cardInstance || t._cardInstance) : null;
@@ -52062,6 +52083,110 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * ★ Firework Cannon (7.12.2026): „performs an Attack or Spell but does not hit any other targets with it“ — Treffer-Protokoll eines Attack-/Spell-Gusses.
+   * „Treffen“ = jede Form von Schaden, Heilung, Status, Buff/Debuff, Anhängsel (und gewählte Ziele, AoE). Die Engine schreibt für den gerade auflösenden Guss mit
+   * (`gs._spellDamageLog._treffer`, je Eintrag Ziel + Seite der Quelle); `spellFremdeTreffer` zählt am Ende die Ziele AUSSER dem Wirker selbst. Nicht bekannte
+   * Quellen zählen mit, Quellen der Gegenseite (Reaktionen) nicht.
+   */
+  _trefferBeobachten(hookName, ctx) {
+    const log = this.gs._spellDamageLog;
+    if (!Array.isArray(log) || !ctx) return;
+    const seite = (q) => {
+      if (!q || typeof q !== 'object') return null;
+      const v = q.controller ?? q.owner ?? q.sourceOwner;
+      return (typeof v === 'number' && v >= 0) ? v : null;
+    };
+    const heldPlatz = (h) => {
+      if (!h) return null;
+      for (let pi = 0; pi < (this.gs.players || []).length; pi++) {
+        const hi = (this.gs.players[pi]?.heroes || []).indexOf(h);
+        if (hi >= 0) return { owner: pi, heroIdx: hi };
+      }
+      return null;
+    };
+    const notiere = (z, src) => { (log._treffer || (log._treffer = [])).push({ ...z, srcSide: seite(src) }); };
+    const kreatur = (inst) => ({ type: 'creature', owner: inst.controller ?? inst.owner, heroIdx: inst.heroIdx, id: inst.id });
+    switch (hookName) {
+      case 'afterDamage': {
+        const p = heldPlatz(ctx.target);
+        if (p) notiere({ type: 'hero', ...p }, ctx.source);
+        break;
+      }
+      case 'afterCreatureDamageBatch':
+        for (const e of (ctx.entries || [])) {
+          if (e?.inst) notiere(kreatur(e.inst), e.source ?? (typeof e.sourceOwner === 'number' ? { owner: e.sourceOwner } : null));
+        }
+        break;
+      case 'afterHeal':
+        if (typeof ctx.targetOwner === 'number' && typeof ctx.targetHeroIdx === 'number') notiere({ type: 'hero', owner: ctx.targetOwner, heroIdx: ctx.targetHeroIdx }, ctx.source);
+        break;
+      case 'afterCreatureHeal':
+        if (ctx.target) notiere(kreatur(ctx.target), ctx.source);
+        break;
+      case 'onStatusApplied': {
+        const o = ctx.opts || {};
+        const q = typeof o.appliedBy === 'number' ? { owner: o.appliedBy } : typeof o.sourceOwner === 'number' ? { owner: o.sourceOwner } : o.source;
+        const p = heldPlatz(ctx.target);
+        if (p) notiere({ type: 'hero', ...p }, q);
+        else if (ctx.target && ctx.target.zone === 'support') notiere(kreatur(ctx.target), q);
+        break;
+      }
+      case 'afterBuff': {
+        const o = ctx.opts || {};
+        notiere({ type: 'hero', owner: ctx.targetOwner, heroIdx: ctx.targetHeroIdx }, typeof o.sourceOwner === 'number' ? { owner: o.sourceOwner } : o.source);
+        break;
+      }
+      case 'onCardLeaveZone': {
+        // Eine Creature/Ausrüstung verlässt ein Support-Feld durch den Effekt (Zurückmischen, Bounce, Zerstören): ein Treffer auf sie.
+        const c = ctx.leavingCard || ctx._onlyCard;
+        if (ctx.fromZone === 'support' && c && typeof (ctx.fromOwner ?? c.owner) === 'number') notiere({ type: 'creature', owner: ctx.fromOwner ?? c.owner, heroIdx: ctx.fromHeroIdx ?? c.heroIdx, id: c.id }, null);
+        break;
+      }
+      case 'onTakeControl':
+        // Kontrollübernahme (Cute Conversion, Diplomacy …): ein Treffer auf das übernommene Ziel.
+        if (ctx.targetType === 'hero') notiere({ type: 'hero', owner: ctx.originalOwnerPi, heroIdx: ctx.heroIdx }, { owner: ctx.controllerPi });
+        else if (ctx.targetInst) notiere({ type: 'creature', owner: ctx.originalOwnerPi ?? ctx.targetInst.owner, heroIdx: ctx.targetInst.heroIdx, id: ctx.targetInst.id }, { owner: ctx.controllerPi });
+        break;
+      case 'onCreatureDeath': {
+        // Eine Creature fällt (Zerstören/„defeat" ohne Schadenspfad, Trial of Dominance …): ein Treffer auf sie.
+        const c = ctx.creature;
+        if (c && typeof (c.seite ?? c.owner) === 'number') notiere({ type: 'creature', owner: c.seite ?? c.owner, heroIdx: c.heroIdx, id: c.instId }, ctx.source);
+        break;
+      }
+      case 'onCardEnterZone':
+        // Anhängsel (Curse, Berserk …): legt sich ein Spell-Anhang an einen Helden, ist dieser getroffen.
+        if (typeof ctx._anhaengselAnleger === 'number' && ctx.enteringCard) {
+          notiere({ type: 'hero', owner: ctx.enteringCard.owner, heroIdx: ctx.toHeroIdx }, { owner: ctx._anhaengselAnleger });
+        }
+        break;
+      default: break;
+    }
+  }
+
+  /**
+   * Anzahl der ANDEREN Ziele (nicht der Wirker selbst), die der gerade auflösende Guss getroffen hat — aus den gewählten Zielen (`gs._spellDamageLog`), den
+   * mitgeschriebenen Treffern (`_trefferBeobachten`) und der Mehrziel-Klammer (≥ 2 Ziele eines Flächenschlags). `wirker` = { casterIdx, heroOwner, heroIdx }.
+   */
+  spellFremdeTreffer(wirker) {
+    const log = this.gs._spellDamageLog;
+    if (!Array.isArray(log)) return 0;
+    const ichSelbst = (t) => t.type === 'hero' && t.owner === wirker.heroOwner && t.heroIdx === wirker.heroIdx;
+    const keys = new Set();
+    for (const t of log) {
+      if (!t || ichSelbst(t)) continue;
+      keys.add(`${t.type}:${t.owner}:${t.heroIdx}:${t.id ?? t.slotIdx ?? ''}`);
+    }
+    for (const t of (log._treffer || [])) {
+      if (ichSelbst(t)) continue;
+      if (t.srcSide != null && t.srcSide !== wirker.casterIdx) continue;   // Reaktion der Gegenseite, kein Treffer dieses Gusses
+      keys.add(`${t.type}:${t.owner}:${t.heroIdx}:${t.id ?? ''}`);
+    }
+    let n = keys.size;
+    if ((log._mehrziel || 0) >= 2) n = Math.max(n, 1);   // Flächenschlag mit mindestens zwei Zielen: mindestens eines davon ist nicht der Wirker
+    return n;
+  }
+
+  /**
    * Klammer um einen Flaechenschlag: setzt den Merker, den
    * `interferenceShare` braucht. `anzahl` ist die Zahl ALLER Ziele des
    * Schlags (Helden UND Kreaturen) — „hits other targets IN ADDITION
@@ -53473,13 +53598,14 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Ein ausdrückliches „delete" bleibt Löschen (der Aufrufer nennt es: `tokenAbgang(inst, { geloescht: true })`).
    */
   tokenStapelZiel(inst) {
-    return inst?.counters?._fantasyBuddyToken ? 'discard' : 'deleted';
+    return (inst?.counters?._fantasyBuddyToken || inst?.counters?._scrollToken) ? 'discard' : 'deleted';
   }
 
   /** ★ W64a: Token-Markierungen eines Fantasy Buddys entfernen (die Instanz bleibt als gewöhnliche Karte in Ablage/Gelöscht-Stapel). */
   _fantasyBuddyEntmarken(inst) {
     if (!inst?.counters) return;
     delete inst.counters._fantasyBuddyToken;
+    delete inst.counters._scrollToken;   // Tushus Scroll Token (gleiche Entmarkung)
     delete inst.counters._cardDataOverride;
     delete inst.counters.currentHp;
     delete inst.counters.maxHp;

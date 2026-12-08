@@ -3408,6 +3408,10 @@
 "name": "Feuerwand",
 "effect": "Aktiviere diese Überraschung, wenn der Anwender von einem Angriff, Zauber oder Kreatureneffekt getroffen wird. Füge dem Angreifer 100 Schaden zu und verbrenne ihn für den Rest des Spiels."
 },
+"Firework Cannon": {
+"name": "Feuerwerkskanone",
+"effect": "Einmal pro Zug darfst du, wenn der ausgerüstete Held einen Angriff oder Zauber ausführt, dabei aber keine anderen Ziele trifft, ein Ziel wählen und es für 1 Zug betäuben."
+},
 "First Contact": {
 "name": "Erstkontakt",
 "effect": "Spiele diese Karte sofort, wenn du eine Kreatur beschwörst, von der du in diesem Spiel noch keine Exemplare beschworen hast. Beschwöre je nach Level der Kreatur bis zu 3/2/1 Exemplare dieser Kreatur aus deiner Hand als zusätzliche Aktionen. Dann darf dein Gegner sofort eine zusätzliche Aktion mit einem beliebigen seiner Helden ausführen. Danach endet dein Zug sofort. Du kannst diese Karte nicht in deinem ersten Zug spielen."
@@ -5584,7 +5588,7 @@
 },
 "Tushu, the Knowledge Keeper": {
 "name": "Tushu, der Wissenshüter",
-"effect": "Du darfst einmal pro Zug 1 der folgenden Effekte aktivieren:\n* Wenn du in diesem Zug das nächste Mal einen Normalen Zauber spielst, darfst du ihn nach seiner Abwicklung als Schriftrollen-Token in die freie Unterstützungszone dieses Helden platzieren. Schriftrollen-Token zählen nicht als Kreaturen.\n* Du darfst einen Schriftrollen-Token löschen, und wenn du das tust, verwendet dieser Held diesen gelöschten Zauber sofort als zusätzliche Aktion, als hättest du ihn aus deiner Hand gespielt, falls möglich."
+"effect": "Du darfst einmal pro Zug 1 der folgenden Effekte aktivieren:\n* Wenn du in diesem Zug das nächste Mal einen Normalen Nicht-Kreatur-Zauber spielst, darfst du ihn nach seiner Abwicklung als Schriftrollen-Token in die freie Unterstützungszone dieses Helden platzieren. Schriftrollen-Token zählen nicht als Kreaturen.\n* Du darfst einen Schriftrollen-Token löschen, und wenn du das tust, verwendet dieser Held diesen gelöschten Zauber sofort als zusätzliche Aktion, als hättest du ihn aus deiner Hand gespielt, falls möglich."
 },
 "Ultimate Destroyer Punch": {
 "name": "Ultimativer Zerstörerschlag",

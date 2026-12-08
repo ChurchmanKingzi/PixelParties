@@ -446,7 +446,7 @@ function ppKreaturStufe(cc, cardName) {
   const aufKarte = gedruckt != null && ov == null;
   return { gesamt, lethe, delta, ov, aufKarte, boardLevel: aufKarte && Math.max(0, gesamt) !== gedruckt ? Math.max(0, gesamt) : undefined };
 }
-function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, boardLevel, handLevel, handCost, handNotes, abilityLevel, liveCounters, rarity: rarityProp, children }) {
+function BoardCard({ cardName, scroll, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, boardLevel, handLevel, handCost, handNotes, abilityLevel, liveCounters, rarity: rarityProp, children }) {
   const card = faceDown ? null : CARDS_BY_NAME[cardName];
   // Rarity der Karteninstanz (Prop vor card.rarity; Test-Schalter ?rarity=… vor beidem). Auf dem Brett und in der Hand nur als Standbild (CardFoil, FoilBrettContext).
   const rar = faceDown ? 'common' : ppRarityOf(card, rarityProp);
@@ -468,6 +468,8 @@ function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosit
   // Ability auf dem Brett (Als Vorgabe 13.10.): die Box der aktuellen Stufe (1–3) ist hervorgehoben, die anderen beiden sind grau.
   // Der Renderer wendet das nur auf Faehigkeitskarten mit drei Stufen an; bei allen anderen Karten bleibt es ohne Wirkung.
   if (abilityLevel != null) bildParams.push('stufe=' + abilityLevel);
+  // Tushus Scroll Token: der Spell als grauer Token (Kunst des Spells, Token-Rahmen ohne Werte) — Renderer-Variante `scroll=1`.
+  if (scroll) bildParams.push('scroll=1');
   const boardImgUrl = ppRarityUrl(imgUrl && bildParams.length ? imgUrl + '?' + bildParams.join('&') : imgUrl, rar);
   // A caller (e.g. Biomancy Token in the puzzle builder) can override what
   // the hover tooltip renders without changing the card image / name by
@@ -492,9 +494,10 @@ function BoardCard({ cardName, faceDown, flipped, label, hp, maxHp, atk, hpPosit
     ? CARDS_BY_NAME[cardName]
     : card;
   // Gewählter Skin gilt auch im Hover-Tooltip (CardTooltipContent liest `_skinUrl`).
-  const tooltipBase00 = tooltipCardOverride || tooltipCardData;
+  const scrollKarte = (scroll && tooltipCardData && window.CardRender && window.CardRender.scrollTokenKarte) ? window.CardRender.scrollTokenKarte(tooltipCardData) : null;
+  const tooltipBase00 = scrollKarte ? { ...scrollKarte, _skinUrl: imgUrl ? imgUrl + '?scroll=1' : undefined } : (tooltipCardOverride || tooltipCardData);
   const tooltipBase0 = tooltipBase00 && rar !== 'common' && tooltipBase00.rarity !== rar ? { ...tooltipBase00, rarity: rar } : tooltipBase00;   // der Tooltip zeigt dieselbe Rarity (animiert)
-  const tooltipBase = (tooltipBase0 && !faceDown && skins && skins[cardName] && imgUrl) ? { ...tooltipBase0, _skinUrl: imgUrl } : tooltipBase0;
+  const tooltipBase = (tooltipBase0 && !faceDown && !scrollKarte && skins && skins[cardName] && imgUrl) ? { ...tooltipBase0, _skinUrl: imgUrl } : tooltipBase0;
   const tooltipTarget0 = (() => {
     if (!tooltipBase) return null;
     const hasLiveAbilities = Array.isArray(abilities) && abilities.length > 0;
@@ -42543,7 +42546,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   }, [hand]);
 
   // Play-mode drag state (Action Phase — dragging to board)
-  const [playDrag, setPlayDrag] = useState(null);
+  // ★ Ereignis-Flut (Al 7.12., Ballad Harpyformer per Drag/Drop): Der Drop sendet `play_creature` & Co. AUS DEM UPDATER heraus
+  // (`setPlayDrag(prev => { socket.emit(…); return null; })`). React darf Updater aber mehrfach ausführen — liegt beim Loslassen
+  // noch eine Mausbewegung (andere Priorität) in der Warteschlange, wird der Loslass-Updater beim nächsten Rendern erneut
+  // angewandt (gemessen: drei `play_creature` für einen Drop). Der Emit-Hüter (`handPlayWartet`) stößt dabei selbst ein neues
+  // Rendern an; mit großer Hand (teures Rendern, ständig unterbrochene Durchläufe) wurde daraus eine Endlosschleife — Tab
+  // eingefroren, Server trennt wegen Ereignis-Flut. Darum wenden beide Zieh-Setter Updater SOFORT und genau EINMAL an
+  // (gegen den Ref, der jeden Schreibvorgang mitführt) und reichen React nur noch den fertigen Wert.
+  const [playDrag, _setPlayDragRoh] = useState(null);
+  const playDragRef = useRef(null);
+  const setPlayDrag = useCallback((wert) => {
+    const naechster = typeof wert === 'function' ? wert(playDragRef.current) : wert;
+    playDragRef.current = naechster;
+    _setPlayDragRoh(naechster);
+  }, []);
 
   // Nachschlage-Fenster fuer eine geteilte Support-Zone (Alice, the
   // Transfer Student). Haelt die Instanz-Zeilen des angeklickten
@@ -42553,7 +42569,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   const [stapelZielWahl, setStapelZielWahl] = useState(null); // Alice-Stapel in einer Mehrfach-Zielwahl: { owner, heroIdx, slotIdx, title } — Kopien an-/abwaehlen
 
   // Ability drag state (Main Phases — dragging ability to hero/zone)
-  const [abilityDrag, setAbilityDrag] = useState(null); // { idx, cardName, card, mouseX, mouseY, targetHero, targetZone }
+  // Sofort angewandte Updater wie bei `setPlayDrag` (Drop sendet `play_ability` aus dem Updater).
+  const [abilityDrag, _setAbilityDragRoh] = useState(null); // { idx, cardName, card, mouseX, mouseY, targetHero, targetZone }
+  const abilityDragRef = useRef(null);
+  const setAbilityDrag = useCallback((wert) => {
+    const naechster = typeof wert === 'function' ? wert(abilityDragRef.current) : wert;
+    abilityDragRef.current = naechster;
+    _setAbilityDragRoh(naechster);
+  }, []);
 
   // While any card drag is in progress, pin the grabbing (closed-fist) cursor
   // globally via a body class. The custom JS drag moves the pointer off the
@@ -53297,6 +53320,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_reverse_prism', onReversePrism);
 
+    // ── Firework Cannon: drei Raketen von der Kanone zum Ziel, Feuerwerk + Stun-Sternchen (app-fx-94) ──
+    const onFireworkCannon = (d) => {
+      try {
+        if (!d || !window.ppFx94Start || !d.from || !d.to) return;
+        const sel = (z) => z.zoneSlot < 0
+          ? `[data-hero-zone][data-hero-owner="${ownerLbl(z.owner, myIdx)}"][data-hero-idx="${z.heroIdx}"]`
+          : `[data-support-zone][data-support-owner="${ownerLbl(z.owner, myIdx)}"][data-support-hero="${z.heroIdx}"][data-support-slot="${z.zoneSlot}"]`;
+        const mk = (z) => { const s = sel(z); return { sel: s, el: document.querySelector(s) }; };
+        const from = mk(d.from), to = mk(d.to);
+        if (from.el && to.el) window.ppFx94Start({ from, to });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_firework_cannon', onFireworkCannon);
+
     // ── Chaorc Interception: der Wurf (Als Vorgabe 26.9.) ──────────────
     // „Der geopferte Chaorc wird STATT DER GENERISCHEN SACRIFICE-ANIMATION
     //  auf das urspruengliche Ziel geworfen, klatscht dagegen, wird von
@@ -55118,6 +55155,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_serket_morph', onSerketMorph);
       socket.off('play_stampede', onStampede);
       socket.off('play_reverse_prism', onReversePrism);
+      socket.off('play_firework_cannon', onFireworkCannon);
       socket.off('play_chaorc_wurf', onChaorcWurf);
       socket.off('birthday_present_reveal_start', onBdayPresentStart);
       socket.off('birthday_present_pick_resolved', onBdayPresentResolved);
@@ -60473,7 +60511,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       <>
                         {equipStapelAnzeige
                           ? <EquipStack cards={cards} skins={gameSkins} rarities={rarCards} />
-                          : <BoardCard cardName={cards[cards.length-1]} skins={gameSkins} rarity={rarCards[cards.length-1] || undefined} />}
+                          : <BoardCard cardName={cards[cards.length-1]} scroll={!!cc?._scrollToken} skins={gameSkins} rarity={rarCards[cards.length-1] || undefined} />}
                         {ladung ? (
                           <div className={'zone-charge-badge' + (ladung.remaining === 0 ? ' zone-charge-empty' : '')}
                             onMouseEnter={e => showGameTooltip(e, ladung.max != null

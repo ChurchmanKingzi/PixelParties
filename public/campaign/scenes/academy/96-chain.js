@@ -173,7 +173,8 @@ scene("chain_12", { steps: [
   SAY("tamsin", "\"Collected in person.\" Her laugh is mostly pipe smoke. \"That old fool Sal. Kept it, did he? I told him to give it to the first kid who'd carry it.\""),
   SAY("tamsin", "\"I won that tournament, boy. Last draw. A storm in my hand and a gull on my chair. And at five the next morning I was on a tanker for Valparaíso because the captain said he wouldn't wait, and he didn't. Everybody here thinks that's one of my stories.\""),
   N("She breaks the wax with a tattooed thumb. Inside, wrapped in tissue gone the color of tea: a brass medal with a lightning bolt on it, and a little stack of five cards in stiff old sleeves, held together with a perished rubber band."),
-  SAY("tamsin", "\"The winner's five. First prints, every one, the storm cards I won it with. They gave the champion the best copies on the island.\" She fans them so the light runs across them, stained like old church glass. None of them looks like anything you've seen in a pack. \"I've got the Admiral and a bench. You've got a deck called a storm. Don't argue.\""),
+  SAY("tamsin", "\"The winner's five. First prints, every one, the storm cards I won it with. They gave the champion the best copies on the island.\" She fans them so the light runs across them, stained like old church glass. None of them looks like anything you've seen in a pack."),
+  SAY("tamsin", "\"I've got the Admiral and a bench. You've got a deck called a storm. Don't argue.\""),
   { item: "Sealed Prize Envelope", n: -1 },
   // Spielgestalter 6.12.2026: am Ende der Kette ein Stapel aus fünf Stained Rares (alle mit Motiv-Maske, data/subject-masks.json)
   { cards: [["Champion, the Stormbringer", 1, "stained"], ["Gathering Storm", 1, "stained"], ["Chain Lightning", 1, "stained"], ["Bottled Lightning", 1, "stained"], ["Kazena, the Storming Rebel", 1, "stained"]], from: "tamsin" },

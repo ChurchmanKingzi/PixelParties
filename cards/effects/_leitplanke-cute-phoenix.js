@@ -50,6 +50,20 @@
 //                            (mahlt 3) ruhen
 //    vogelTodLohnt           Bird wird proaktiv nur getötet, wenn danach 2 Handkarten für den Phoenix bleiben
 //    bewertung               gerade Handkartenzahl ≥ 2 (Futter für Phoenix/Bird) ist etwas wert
+//    Phoenix auf der Hand    (Spielgestalter 8.12.2026: Mini warf mit Summoning Magic 3 den beschwörbaren Phoenix ab, um
+//                            Bird zu holen) Liegt ein beschwörbarer Phoenix auf der Hand, hat er Vorrang: kein Mini-
+//                            und kein Bird-Vorrang, Mini ruht, solange sie nur mit dem Phoenix bezahlen könnte, ihre
+//                            Sofort-Beschwörung des Birds unterbleibt in dem Fall, und der Phoenix ist als Abwurf tabu
+//                            (ABWURF_PHOENIX_HAND), außer es liegt eine zweite Kopie auf der Hand
+//    Phoenix-Reserve         Liegt schon ein Phoenix in der Ablage, zählt ein weiterer dort nicht mehr: die letzte
+//                            Kopie der Hand bleibt als Reserve (ABWURF_PHOENIX_RESERVE), falls der auf dem Brett fällt
+//    handwert                Elixir of Quickness bei dünnem Deck: ruht ohnehin (veto) — dann nur noch Futter (8)
+//    Schutz der Hand         (Messung 8.12.2026, Abwürfe nach Quelle) GESCHÜTZT sind der einzige beschwörbare Phoenix
+//                            der Hand und Elixir of Quickness, solange er getrunken werden darf (Deck > 25). Eigene
+//                            Aktionen mit Abwurf-Kosten (Kartentext „discard a/1/up to …": Inventing, Training, Mini,
+//                            Cute Dog, Heinz …) warten, solange sie nur noch mit geschützten Karten bezahlt werden
+//                            könnten; Minis Sofort-Beschwörung des Birds ebenso. Monia schützt fremde Ziele nicht,
+//                            wenn sie dafür den einzigen beschwörbaren Phoenix abwerfen müsste.
 //    antwort                 Phoenix-Wiederbelebung fast immer: nur nicht, wenn die zwei billigsten Handkarten
 //                            nach gelernten Werten zusammen mehr als PHOENIX_WIEDERBELEBUNG_WERT wert sind
 // ═══════════════════════════════════════════
@@ -86,7 +100,10 @@ const ABWURF_BIRD_TOETEN = -80;   // Skull Necklace, der jetzt den eigenen Bird 
 const ABWURF_AUFHEBEN = 45;       // Skull Necklace / Bird / beschwörbarer Phoenix für den Plan behalten
 const ABWURF_EFFEKT = -15;        // Karte mit eigenem Abwurf-Effekt
 const ABWURF_NEUE_KREATUR = -10;  // Kreatur ohne Kopie in der Ablage (Phoenix-/Gravedigger-Schaden)
-const ABWURF_ZONE_BESETZT = 80;   // Cute Dog als Kosten des Birds: er nähme dem Phoenix die Zone
+const ABWURF_ZONE_BESETZT = 80;
+const ABWURF_PHOENIX_RESERVE = 160;  // Phoenix schon in der Ablage: die letzte Kopie der Hand als Reserve behalten (≥ 150: auch freiwillige Abwürfe wie Frolake hören vor ihr auf)
+const ABWURF_PHOENIX_HAND = 300;   // der einzige beschwörbare Phoenix auf der Hand: nie als Kosten, solange es andere Karten gibt
+const ZIEH_TRANK_DUENN_WERT = 8;   // Elixir of Quickness, wenn er wegen dünnen Decks ruht   // Cute Dog als Kosten des Birds: er nähme dem Phoenix die Zone
 
 // Deck-Ausdünnen (Spielgestalter-Vorgabe): Zieh-/Abwurf-Effekte nur, solange das eigene Deck ÜBER 25 Karten hat — oder
 // wenn die abgeworfenen Karten NEUE Kreaturen für Phoenix' Zählung sind bzw. einen eigenen Abwurf-Effekt haben.
@@ -95,6 +112,7 @@ const ABWURF_EFFEKT_KARTEN = new Set([SKULL, GLASS, CAT, DOG]);
 const TURTLE = 'Populated Island Turtle';
 const GIGANTISAUR = 'Gigantisaur Triceras';
 const ZIEH_TRAENKE = new Set(['Elixir of Quickness']);
+const KOSTEN_ARTEN = new Set(['karte', 'faehigkeit', 'heldEffekt', 'kreaturEffekt']);
 
 // Gerade Handkartenzahl ≥ 2 am Zugende als Phoenix-/Bird-Futter (je 2 Karten): weicher Anreiz im Evaluator.
 const HAND_GERADE_BONUS = 12;
@@ -190,6 +208,43 @@ function phoenixGesucht(engine, pi) {
   if (ps && !engine._inMctsSim) ps._lpPhoenixGesucht = (ps._lpPhoenixGesucht || 0) + 1;
 }
 /** Ein Phoenix auf der Hand, der beschworen werden kann, ist die Siegbedingung — sonst totes Gewicht. */
+/** Liegt ein Phoenix auf der Hand, den ein eigener Held beschwören kann (und noch keiner draußen)? Dann kommt ER, nicht der Bird. */
+function phoenixAufHand(engine, pi) {
+  const hand = engine.gs.players[pi]?.hand || [];
+  return hand.includes(PHOENIX) && !phoenixDraussen(engine, pi) && phoenixStufeErreichbar(engine, pi);
+}
+/** Liegt schon ein Phoenix in der Ablage? Dann füttert ein weiterer nichts mehr — eine Kopie der Hand bleibt als Reserve. */
+function reserveNoetig(engine, pi) { return (engine.gs.players[pi]?.discardPile || []).includes(PHOENIX); }
+
+// ── Schutz der Hand ───────────────────────────────────────────────
+/** Soll diese Handkarte nicht als Kosten gehen? Der einzige beschwörbare Phoenix; Quickness, solange er getrunken werden darf. */
+function geschuetzt(engine, pi, name, { nurPhoenix = false } = {}) {
+  if (name === PHOENIX) return anzahl(engine.gs.players[pi]?.hand, PHOENIX) === 1 && (phoenixAufHand(engine, pi) || reserveNoetig(engine, pi));
+  if (!nurPhoenix && ZIEH_TRAENKE.has(name)) return !deckDuenn(engine, pi);
+  return false;
+}
+/** Handkarten, mit denen gerade bezahlt werden könnte (ohne die Karte, die sich auflöst). */
+function zahlerNamen(engine, pi) {
+  const ps = engine.gs.players[pi];
+  if (!ps) return [];
+  let idx = null;
+  try { if (typeof engine._handIndizesOhneAufloesende === 'function') idx = engine._handIndizesOhneAufloesende(ps); } catch { idx = null; }
+  if (!Array.isArray(idx)) idx = (ps.hand || []).map((_, i) => i);
+  return idx.map(i => ps.hand[i]).filter(Boolean);
+}
+function freieZahler(engine, pi, opts) { return zahlerNamen(engine, pi).filter(n => !geschuetzt(engine, pi, n, opts)).length; }
+function geschuetzteAufHand(engine, pi, opts) { return zahlerNamen(engine, pi).some(n => geschuetzt(engine, pi, n, opts)); }
+
+/** Kostet diese Aktion einen eigenen Abwurf (Kartentext „discard a/1/up to … card")? Bird und Phoenix zahlen erst beim Tod. */
+const _wirftAb = new Map();
+function wirftAb(engine, name) {
+  if (!name || name === BIRD || name === PHOENIX) return false;
+  if (_wirftAb.has(name)) return _wirftAb.get(name);
+  const ja = /\bdiscard (a|an|\d+|one|two|three|up to|any number|as many)\b/i.test(String(cardDB(engine)[name]?.effect || ''));
+  _wirftAb.set(name, ja);
+  return ja;
+}
+
 function phoenixSuchenLohnt(engine, pi) {
   const hand = engine.gs.players[pi]?.hand || [];
   return !phoenixDraussen(engine, pi) && !hand.includes(PHOENIX) && phoenixStufeErreichbar(engine, pi) && phoenixSucheErlaubt(engine, pi);
@@ -224,6 +279,7 @@ function vorrang(engine, pi, aktion) {
   if (aktion?.art === 'heldEffekt') {
     // Mini: 1 Karte für die Suche, 1 für die sofortige Beschwörung — Bird schon im ersten Zug.
     if (name !== MINI || phoenixDraussen(engine, pi) || handOhneAufloesende(engine, pi) < 2) return 0;
+    if (phoenixAufHand(engine, pi)) return 0;   // der Phoenix der Hand kommt selbst — Mini nicht vorziehen
     const ps = engine.gs.players[pi];
     const hi = Number.isInteger(aktion.heroIdx) ? aktion.heroIdx : miniIndex(engine, pi);
     if (phoenixSuchenLohnt(engine, pi) && (ps.mainDeck || []).includes(PHOENIX) && heldKannBeschwoeren(engine, pi, hi, PHOENIX)) return VORRANG_MINI;
@@ -233,7 +289,7 @@ function vorrang(engine, pi, aktion) {
   }
   if (aktion?.art === 'karte') {
     if (name === PHOENIX && !phoenixDraussen(engine, pi)) return VORRANG_PHOENIX;
-    if (name === BIRD && birdWegOffen(engine, pi)
+    if (name === BIRD && birdWegOffen(engine, pi) && !phoenixAufHand(engine, pi)
         && eigene(engine, pi, BIRD).length === 0
         && handOhneAufloesende(engine, pi) - 1 >= BIRD_KOSTEN) return VORRANG_BIRD;   // Bird selbst verlässt die Hand
     if (name === GRAVEDIGGER) {
@@ -248,8 +304,13 @@ function vorrang(engine, pi, aktion) {
 
 // ── Veto: Deck nicht leerziehen ───────────────────────────────────
 function veto(engine, pi, aktion) {
-  if (!deckDuenn(engine, pi)) return false;
   const name = aktion?.cardName;
+  // Abwurf-Kosten nie mit geschützten Karten (einziger beschwörbarer Phoenix, trinkbarer Quickness) bezahlen: dann wartet die Aktion.
+  if (KOSTEN_ARTEN.has(aktion?.art) && wirftAb(engine, name) && geschuetzteAufHand(engine, pi)) {
+    const selbst = aktion.art === 'karte' && zahlerNamen(engine, pi).includes(name) && !geschuetzt(engine, pi, name) ? 1 : 0;   // die Karte selbst verlässt die Hand
+    if (freieZahler(engine, pi) - selbst < 1) return true;
+  }
+  if (!deckDuenn(engine, pi)) return false;
   const hand = engine.gs.players[pi]?.hand || [];
   if (aktion?.art === 'trank') return ZIEH_TRAENKE.has(name);
   if (aktion?.art === 'karte') return name === CAT;   // Cute Cat mahlt 3 Karten
@@ -263,6 +324,12 @@ function veto(engine, pi, aktion) {
 }
 
 // ── Stellung: gerade Handkartenzahl ≥ 2 ───────────────────────────
+// ── Handwert: ruhender Zieh-Trank ─────────────────────────────────
+function handwert(engine, pi, name) {
+  if (ZIEH_TRAENKE.has(name) && deckDuenn(engine, pi)) return ZIEH_TRANK_DUENN_WERT;
+  return undefined;
+}
+
 function bewertung(engine, pi) {
   const n = (engine.gs.players[pi]?.hand || []).length;
   return n >= 2 && n % 2 === 0 ? HAND_GERADE_BONUS : 0;
@@ -414,7 +481,15 @@ function abwurfWert(engine, pi, name, pd) {
   if (name === BIRD) return offen && eigene(engine, pi, BIRD).length === 0 ? ABWURF_AUFHEBEN : neueKreatur;
   // Gravedigger Slap ist (mit Fighting 2) der schnellste Bird-Killer — nicht als Kosten verheizen, solange der Bird-Weg offen ist.
   if (name === GRAVEDIGGER) return offen && !birdKosten && birdErreichbar(engine, pi) ? ABWURF_AUFHEBEN : 0;
-  if (name === PHOENIX) return phoenixStufeErreichbar(engine, pi) && !phoenixDraussen(engine, pi) ? ABWURF_AUFHEBEN : neueKreatur;
+  if (name === PHOENIX) {
+    // Kopien unter den WÄHLBAREN zählen: Monia wählt ihre 2 Kosten nacheinander, die erste Kopie liegt dann noch auf der Hand.
+    const waehlbar = Array.isArray(pd?.eligibleIndices) ? pd.eligibleIndices.map(i => ps.hand[i]) : ps.hand;
+    if (phoenixAufHand(engine, pi) && anzahl(waehlbar, PHOENIX) <= 1) return ABWURF_PHOENIX_HAND;
+    // Spielgestalter 8.12.2026: liegt schon ein Phoenix in der Ablage, füttert ein weiterer dort nichts mehr (Phoenix zählt NAMEN) —
+    // die letzte Kopie bleibt als Reserve auf der Hand, falls der auf dem Brett verloren geht. Weitere Kopien sind totes Gewicht.
+    if (reserveNoetig(engine, pi) && anzahl(waehlbar, PHOENIX) <= 1) return ABWURF_PHOENIX_RESERVE;
+    return phoenixStufeErreichbar(engine, pi) && !phoenixDraussen(engine, pi) ? ABWURF_AUFHEBEN : neueKreatur;
+  }
   if (name === DOG) {
     if (birdKosten) return ABWURF_ZONE_BESETZT;
     const genutzt = ps._cuteDogDiscardSummonTurn === engine.gs.turn && ps._cuteDogDiscardSummonUsed;
@@ -491,6 +566,18 @@ function heinzWahl(engine, pi, pd) {
   if (proName.size === 0) return undefined;
   const maxN = pd.maxSelect || 4;
   let kandidaten = [...proName.entries()].map(([name, idx]) => ({ name, idx, wert: abwurfWert(engine, pi, name, pd) }));
+  // Geschützte Karten (einziger beschwörbarer Phoenix, Phoenix-Reserve, trinkbarer Quickness) nie anbieten — und dann immer SELBST
+  // antworten: die allgemeine Wahl der CPU kennt den Schutz nicht und nahm sonst den Phoenix.
+  const schutz = kandidaten.some(k => geschuetzt(engine, pi, k.name));
+  kandidaten = kandidaten.filter(k => !geschuetzt(engine, pi, k.name));
+  if (kandidaten.length === 0) return { selectedCards: [] };
+  // Heinz wirft ALLE gewählten Kopien ab: liegt schon ein Phoenix in der Ablage, bleibt eine Kopie als Reserve auf der Hand.
+  let reserveGekuerzt = schutz;
+  if (reserveNoetig(engine, pi)) {
+    kandidaten = kandidaten.map(k => (k.name === PHOENIX && k.idx.length > 0 ? (reserveGekuerzt = true, { ...k, idx: k.idx.slice(0, -1), wert: 0 }) : k))
+      .filter(k => k.idx.length > 0);
+    if (kandidaten.length === 0) return { selectedCards: [] };
+  }
   if (deckDuenn(engine, pi)) {
     // Nur Phoenix-Futter: Karten mit Abwurf-Effekt (alle Kopien), neue Kreaturen (eine Kopie — die zweite zählt nicht mehr).
     kandidaten = kandidaten.filter(k => abwurfLohnt(engine, pi, k.name) && k.wert < ABWURF_AUFHEBEN)
@@ -508,7 +595,8 @@ function heinzWahl(engine, pi, pd) {
   else if (standard.wert >= ABWURF_AUFHEBEN) {
     wahl = kandidaten.filter(k => k.wert < ABWURF_AUFHEBEN).sort((a, b) => (b.idx.length - a.idx.length) || (a.wert - b.wert))[0] || null;
     if (!wahl) return { selectedCards: [] };
-  } else return undefined;
+  } else if (reserveGekuerzt) wahl = standard;   // selbst antworten (der Standard der Engine nähme ggf. den Phoenix / alle Kopien)
+  else return undefined;
   const idx = wahl.idx.slice(0, maxN);
   return { selectedCards: idx.map(i => ({ handIndex: i, cardName: ps.hand[i] })) };
 }
@@ -555,20 +643,47 @@ function wiederbelebung(engine, pi) {
   const ps = engine.gs.players[pi];
   let idx = (ps?.hand || []).map((_, i) => i);
   try { if (typeof engine._handIndizesOhneAufloesende === 'function') idx = engine._handIndizesOhneAufloesende(ps); } catch { /* alle */ }
-  if (idx.length < 2) return { confirmed: false };
+  if (idx.length < 2) return null;   // Nein (nicht `{ confirmed: false }`: wahrheitsfähig)
   const namen = idx.map(i => ps.hand[i]);
   const werte = namen.map(n => handWert(engine, pi, n));
   werte.sort((a, b) => a - b);
   const preis = werte[0] + werte[1];
-  return { confirmed: preis < PHOENIX_WIEDERBELEBUNG_WERT };
+  return preis < PHOENIX_WIEDERBELEBUNG_WERT ? { confirmed: true } : null;
 }
 
 /** Dog/Bunny: nicht in die Zone, die der Phoenix des gerade besiegten Birds braucht (`engine._phoenixPlatz`). */
 function platzReserviert(engine, pi) { const p = engine._phoenixPlatz; return !!p && p.pi === pi; }
 function istZonenDieb(pd) { return pd?.type === 'confirm' && (pd.title === DOG || pd.title === BUNNY); }
 
+/** Monia (fremdes Ziel): nicht, wenn die 2 Kosten-Karten nur mit dem einzigen beschwörbaren Phoenix bzw. der Phoenix-Reserve zusammenkämen. */
+function moniaVerzicht(engine, pi, pd) {
+  const info = pd?._moniaInfo;
+  if (pd?.type !== 'optionPicker' || !info || info.pi !== pi) return false;
+  if (!phoenixAufHand(engine, pi) && !reserveNoetig(engine, pi)) return false;
+  let plaetze = [];
+  try { plaetze = require('./_monia-shared').kostenPlaetze(engine, pi) || []; } catch { return false; }
+  const hand = engine.gs.players[pi]?.hand || [];
+  const namen = plaetze.map(i => hand[i]);
+  return namen.some(n => geschuetzt(engine, pi, n, { nurPhoenix: true }))
+    && namen.filter(n => !geschuetzt(engine, pi, n, { nurPhoenix: true })).length < 2;
+}
+
+/** Freiwilliger weiterer Abwurf („bis zu 2", Inventing/Cute Dog): aufhören, wenn nur noch geschützte Karten wählbar sind. */
+function nurGeschuetzteWaehlbar(engine, pi, pd) {
+  if (pd?.type !== 'forceDiscardCancellable') return false;
+  const ps = engine.gs.players[pi];
+  if (!ps) return false;
+  const ohne = new Set();
+  try { if (typeof engine._handIndizesOhneAufloesende === 'function') { const ok = new Set(engine._handIndizesOhneAufloesende(ps)); (ps.hand || []).forEach((_, i) => { if (!ok.has(i)) ohne.add(i); }); } } catch { /* alle */ }
+  const idx = (Array.isArray(pd.eligibleIndices) ? pd.eligibleIndices : (ps.hand || []).map((_, i) => i)).filter(i => !ohne.has(i) && ps.hand[i] != null);
+  if (idx.length === 0) return false;
+  return idx.every(i => geschuetzt(engine, pi, ps.hand[i]));
+}
+
 function antwort(engine, pi, pd) {
-  if (istZonenDieb(pd) && platzReserviert(engine, pi)) return { confirmed: false };
+  if (istZonenDieb(pd) && platzReserviert(engine, pi)) return null;   // Nein (nicht `{ confirmed: false }`: wahrheitsfähig)
+  if (moniaVerzicht(engine, pi, pd)) return null;
+  if (nurGeschuetzteWaehlbar(engine, pi, pd)) return null;   // = Fertig
   if (istWiederbelebung(pd)) return wiederbelebung(engine, pi);
   { const d = duennAbwurf(engine, pi, pd); if (d !== undefined) return d; }
   if (istMiniSuche(pd)) {
@@ -580,6 +695,8 @@ function antwort(engine, pi, pd) {
   }
   if (istMiniBeschwoerung(pd)) {
     if (phoenixDraussen(engine, pi)) return undefined;
+    // Bird sofort beschwören kostet eine Karte: nicht, wenn dafür nur noch der beschwörbare Phoenix bliebe (der Bird selbst zählt nicht).
+    if (pd.showCard === BIRD && geschuetzteAufHand(engine, pi) && freieZahler(engine, pi) - 1 < 1) return null;   // Nein (nicht `{ confirmed: false }`: wahrheitsfähig)
     // Phoenix sofort; Bird ebenso (Gratis-Beschwörung — töten lässt er sich auch später).
     return { confirmed: true };
   }
@@ -588,6 +705,8 @@ function antwort(engine, pi, pd) {
 }
 function beansprucht(engine, pi, pd) {
   if (istZonenDieb(pd)) return platzReserviert(engine, pi);
+  if (moniaVerzicht(engine, pi, pd)) return true;
+  if (nurGeschuetzteWaehlbar(engine, pi, pd)) return true;
   if (istWiederbelebung(pd)) return true;
   if (istDuennAbwurf(pd) && deckDuenn(engine, pi)) return true;
   if (istMiniSuche(pd)) return !!miniZiel(engine, pi, pd.cards.map(c => c.name));
@@ -613,6 +732,7 @@ module.exports = {
   zielAnpassen,
   abwurfWert,
   veto,
+  handwert,
   bewertung,
   antwort,
   beansprucht,
@@ -621,5 +741,6 @@ module.exports = {
   zuToetenderBird,
   phoenixStufeErreichbar,
   phoenixSucheErlaubt,
+  phoenixAufHand,
   deckDuenn,
 };

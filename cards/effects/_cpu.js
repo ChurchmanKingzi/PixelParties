@@ -30,6 +30,7 @@ const GC_ERZWINGEN_AB_BYTES = (() => {
 })();
 const deckProfile = require('./_deck-profile');
 const KreaturenBilanz = require('./_kreaturen-bilanz');
+const { drawBlockedFor } = require('./_draw-block-shared');
 // Deck-/Archetyp-Leitplanken (harte Spielplan-Regeln ganzer Decks, z. B. Guardian Beasts) — siehe `_cpu-leitplanken.js`.
 const Leitplanken = require('./_cpu-leitplanken');
 
@@ -1793,11 +1794,18 @@ async function fireHandActivations(engine, helpers) {
 }
 
 async function activateBoardEffects(engine, helpers) {
+  // Zieh-Tränke mit Kartenvorteil (Elixir of Quickness), die erst in diesem Durchgang auf die Hand kamen (Frolake, Inventing, Heinz …),
+  // VOR jeder Effekt-Gruppe trinken: sonst verlangt ein Effekt mit Abwurf-Kosten (Cute Annoyance Mini, Cute Dog) sie als Kosten, bevor
+  // der nächste Durchgang sie spielt (Messung 8.12.2026, Cute Commando).
+  const trinken = async () => { await playPotions(engine, helpers, { nurKartenvorteil: true }); return stillCpuTurn(engine, engine._cpuPlayerIdx); };
+  if (!(await trinken())) return;
   await activateFreeAbilities(engine, helpers);
   if (!stillCpuTurn(engine, engine._cpuPlayerIdx)) return;
+  if (!(await trinken())) return;
   await activateCreatureEffects(engine, helpers);
   await activateAreaEffects(engine, helpers);
   if (!stillCpuTurn(engine, engine._cpuPlayerIdx)) return;
+  if (!(await trinken())) return;
   await activateHeroEffects(engine, helpers);
   if (!stillCpuTurn(engine, engine._cpuPlayerIdx)) return;
   await activateEquipEffects(engine, helpers);
@@ -2408,6 +2416,7 @@ async function activateFreeAbilities(engine, helpers) {
       if (tried.has(key)) continue;
       const script = loadCardEffect(abilityName);
       if (!script?.freeActivation || !script.onFreeActivate) continue;
+      if (Leitplanken.veto(engine, cpuIdx, { art: 'faehigkeit', cardName: abilityName, heroIdx: e.heroIdx })) continue;   // wie bei den eigenen Stapeln
       if (gs.players[cpuIdx]?.handLocked || gs.players[cpuIdx]?.drawLocked) {
         const skip = script.cpuSkipActivationWhenDrawLocked;
         let sperren = false;
@@ -3312,7 +3321,7 @@ function pickHeroForArtifactCreature(engine, pi) {
 // the 'You cannot use more Potions this turn' lock!)". Targeted Potions are
 // deferred to sub-phase 2i — the targeting brain.
 
-async function playPotions(engine, helpers) {
+async function playPotions(engine, helpers, { nurKartenvorteil = false } = {}) {
   const cpuIdx = engine._cpuPlayerIdx;
   const gs = engine.gs;
   const ps = gs.players[cpuIdx];
@@ -3330,6 +3339,7 @@ async function playPotions(engine, helpers) {
       if (tried.has(cardName)) continue;
       const cd = cardDB[cardName];
       if (!cd || cd.cardType !== 'Potion') continue;
+      if (nurKartenvorteil && !(loadCardEffect(cardName)?.cpuMeta?.handValueAsCardDraw > 1)) continue;
       // Deck-Leitplanke: „jetzt nicht" (z. B. Zieh-Tränke, wenn das eigene Deck schon dünn ist). Nicht in `tried`.
       if (Leitplanken.veto(engine, cpuIdx, { art: 'trank', cardName })) continue;
       if (isPotionPlayable(engine, cpuIdx, cardName)) {
@@ -8144,7 +8154,13 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
   // aus der eigenen Ablage zuerst") steht über der Einzelkarte. Nicht bei Gerrymander (dann wählen wir FÜR den Gegner).
   if (!promptData._gerryRewritten) {
     const lp = Leitplanken.antwort(engine, cpuIdx, promptData);
-    if (lp !== undefined) return lp;
+    // Bestätigungen wie bei den Karten-Antworten auf die duale Form bringen; ein Nein ist `null`. `{ confirmed: false }` ist ein
+    // wahrheitsfähiges Objekt — Mini, Cute Dog, Cute Bunny (`if (!confirmed)`) lasen es als JA (Messung 8.12.2026: Minis
+    // Sofort-Beschwörung warf Quickness ab, obwohl die Leitplanke ablehnte; Phoenix-Wiederbelebung und Zonen-Freihalten ebenso).
+    if (lp !== undefined) {
+      if (promptData.type === 'confirm') return lp && lp.confirmed === false ? null : normalizeConfirm(lp);
+      return lp;
+    }
   }
 
   // Per-card override wins over the generic brain. Card authors export
@@ -11304,6 +11320,32 @@ function estimateHandCardValueFor(engine, pi, cardName, seenCount = 0) {
   }
   return estimateHandCardValueForRoh(engine, pi, cardName, seenCount);
 }
+// ── Kartenvorteil (Spielgestalter 8.12.2026: „Quickness sollte einen hohen Eigenwert haben") ──
+// Karten mit `cpuMeta.handValueAsCardDraw: n` ziehen beim Ausspielen n Karten (Elixir of Quickness: 3). Als reine Zieh-Karten
+// (`blockedByHandLock`) fielen sie unter den Tutor-Deckel (höchstens 12) und waren damit die billigste Abwurfkarte der Hand —
+// die CPU warf Quickness als Kosten ab, statt drei Karten zu ziehen. Wert: eine spielbare Karte (25) plus je Netto-Karte 20,
+// begrenzt durch das Restdeck; unter Hand-/Zieh-Sperre 10. Eine Trank-Sperre NUR für diesen Zug (`potionLocked`) senkt den Wert
+// nur (×0,75): die Karte ist im nächsten Zug wieder voll da.
+const KARTENVORTEIL_SOCKEL = 25;
+const KARTENVORTEIL_JE_KARTE = 20;
+function kartenvorteilHandwert(engine, pi, cardName) {
+  const brutto = loadCardEffect(cardName)?.cpuMeta?.handValueAsCardDraw;
+  if (!(typeof brutto === 'number' && brutto > 1)) return null;
+  const ps = engine.gs.players[pi];
+  if (!ps) return null;
+  if (drawBlockedFor(engine, pi, brutto)) return 10;
+  const cd = engine._getCardDB()[cardName];
+  let faktor = 1;
+  if (cd?.cardType === 'Potion' && engine.arePotionsLockedFor(pi)) {
+    // `potionLocked` ist das Zug-Flag (zu Beginn des eigenen Zuges gelöscht); sonst sperrt ein Blocker auf dem Brett dauerhaft.
+    if (!ps.potionLocked) return 10;
+    faktor = 0.75;
+  }
+  const deck = (ps.mainDeck || []).length;
+  const netto = Math.max(0, Math.min(brutto, deck) - 1);
+  return (KARTENVORTEIL_SOCKEL + KARTENVORTEIL_JE_KARTE * netto) * faktor;
+}
+
 function estimateHandCardValueForRoh(engine, pi, cardName, seenCount = 0) {
   const cardDB = engine._getCardDB();
   const cd = cardDB[cardName];
@@ -11331,7 +11373,10 @@ function estimateHandCardValueForRoh(engine, pi, cardName, seenCount = 0) {
   else if (cost <= gold + 6) base = 20;
   else if (cost <= gold + 12) base = 15;
   else base = 5;
-  if (!typeLocked) {
+  // Kartenvorteil (Elixir of Quickness): eigener Wert, nicht der Tutor-Deckel; ersetzt auch die Typ-Sperre (zugweise Trank-Sperre).
+  const _kartenvorteil = kartenvorteilHandwert(engine, pi, cardName);
+  if (_kartenvorteil != null) base = _kartenvorteil;
+  if (!typeLocked && _kartenvorteil == null) {
     const script = loadCardEffect(cardName);
     if (script?.blockedByHandLock && typeof script.resolve === 'function') {
       base = Math.min(base, 12);
@@ -11418,6 +11463,8 @@ function estimateHandCardValueForRoh(engine, pi, cardName, seenCount = 0) {
     }
     const blended = deckProfile.learnedCardValue(engine, pi, cardName, base, castGate);
     if (blended != null) base = blended;
+    // Kartenvorteil als Untergrenze: gelernte Werte stammen auch aus Partien, in denen die Karte als Kosten verheizt wurde.
+    if (_kartenvorteil != null) base = Math.max(base, _kartenvorteil);
     const handArrForPairs = ps?.hand;
     if (handArrForPairs && handArrForPairs.length > 1) {
       base += deckProfile.heldPairBonus(engine, pi, cardName, handArrForPairs, castGate);
@@ -11460,7 +11507,7 @@ function estimateHandCardValueForRoh(engine, pi, cardName, seenCount = 0) {
     // würden, und die würde sonst doppelt gezählt.
     {
       const tScript = loadCardEffect(cardName);
-      if (tScript?.blockedByHandLock && typeof tScript.resolve === 'function') {
+      if (_kartenvorteil == null && tScript?.blockedByHandLock && typeof tScript.resolve === 'function') {
         base = Math.min(base, 12);
       }
     }
@@ -15098,4 +15145,4 @@ function cpuHeroWert(engine, pi, hi) {
 }
 
 module.exports = { cpuHeroWert, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
-  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility } };
+  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert } };
