@@ -301,6 +301,16 @@ def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None, nearfoot=No
         paint(out, farS, 0, 0, fh, fw)                                      # fern, dunkler
         paint(out, nearS, 0, 0, fh, fw)                                     # nah
         paint(out, rest, 0, sink, fh, fw)
+        if sink < 0:
+            # unter dem angehobenen Saum: zwischen den Beinen sieht man in den Schatten unter dem Rock, nicht ins Freie
+            # (Spielgestalter zu Anni: „eine Lücke“) – dort die dunkelste Farbe des Saums
+            y = hip - 1
+            hem = [rest[(x, hip - 1)] for x in range(fw) if (x, hip - 1) in rest]
+            xs_ = [x for x in range(fw) if (x, y) in nearS or (x, y) in farS]
+            if hem and xs_:
+                dk = min(hem, key=lum)
+                for x in range(min(xs_), max(xs_) + 1):
+                    if (x, y) not in out and (x, y - 1) in out: out[(x, y)] = dk
         return {p: c for p, c in out.items() if 0 <= p[0] < fw and 0 <= p[1] < fh}
     # vorn/hinten/schräg: welches Bild-Bein ist das linke der Figur?
     lx = fy                                                  # linke Seite in Bildrichtung x: (fy, −fx) → x-Anteil fy
