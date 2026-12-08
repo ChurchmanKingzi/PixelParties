@@ -141,7 +141,7 @@ HIDE.forEach((h, i) => scene("rl_nell_look_" + i, { steps: [
   { when: (s) => SS(s).spot === i, text: h.look.split(".")[0] + ". And two eyes look back at you, and a gap where a front tooth should be." },
   { when: (s) => SS(s).spot === i, jump: "found" },
   // falsch: Nell zieht um
-  { run: (s) => { const z = SS(s); z.moves = (z.moves || 0) + 1; z.looks = (z.looks || 0) + 1; NEW_SPOT(s, i); }, sfx: "ui_cancel" },
+  { run: (s) => { const z = SS(s); z.moves = (z.moves || 0) + 1; z.looks = (z.looks || 0) + 1; NEW_SPOT(s, i); RL.miss(s, ID); }, sfx: "ui_cancel" },
   { text: "Behind you, somewhere else in the Lanes, a giggle and the slap of bare feet on cobbles. Then quiet. She's moved." },
   { when: (s) => (SS(s).moves || 0) === 1, say: "victoria", text: "\"The neighbors will have seen her go. What they told us before is about the old hiding place.\"" },
   { when: (s) => (SS(s).moves || 0) === 3, say: "ashton", text: "\"I'm beginning to think she's not hiding from us so much as performing for us. I respect that enormously.\"" },

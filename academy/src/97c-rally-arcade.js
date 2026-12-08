@@ -128,6 +128,7 @@ scene("rl_arcade", { steps: [
   // ── Verloren: nur diese Stufe noch einmal ──
   { label: "lost" },
   RL.CLOCK(false),
+  RL.MISS(ID),
   { when: (s) => (A(s).failAt || 0) === 0, text: "A low, sad bloop. The screen shows one word, GAME, and then, after a cruel pause, OVER." },
   { when: (s) => (A(s).failAt || 0) > 0, text: (s) => "STAGE " + ((A(s).failAt || 0) + 1) + " FAILED. The cabinet thinks about it, rattles, and lights the same stage up again. Everything before it stays lit." },
   { when: (s) => (A(s).failAt || 0) === 0, say: "gus", text: ROT(["\"Stage one ate you. It happens. It happens less, usually.\"", "\"Don't kick her. She remembers.\"", "\"Close. Probably. I wasn't watching. I was watching.\""], "fails") },

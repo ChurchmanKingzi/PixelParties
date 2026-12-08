@@ -12,7 +12,7 @@
 //     (Register), Mayor Pelletier stehen am Platz. Alle anderen Plätze der First-Years ruhen während der Rallye (HIDE unten).
 //   · rl_finale (Ereignis nach der 5. Murmel): Team-Gauntlet am Market Square. Fest: Ashton verliert gegen Georgie, Victoria gewinnt gegen
 //     Sunny; Rowan spielt ECHT gegen Gideon (RL.DUEL, Deck rally_gideon). Jede verlorene Partie: s.rally.pen += RL.LOSS_PEN (auch Ashtons,
-//     wie bei den anderen Teams: deren Gesamtzeit = TEAMS[k].rally + (3 − fin) × LOSS_PEN). Danach Tafel (fx rl:final), Siegerehrung
+//     wie bei den anderen Teams: deren Gesamtzeit = TEAMS[k].arr + miss × MISS_PEN + (3 − fin) × LOSS_PEN; Rowan: RL.score, 97-rally.js). Danach Tafel (fx rl:final), Siegerehrung
 //     (Preise nach Platz, PRIZE), Petra stellt den Island Pass aus und Rowan setzt den ersten Stempel am Häuschen des Platzes (TR.stampAnim),
 //     Rest-Münzen am Preistisch, RL.keep, town_shops_open, Begleiter weg, Phase „done“, Uhr 20:30.
 //   · TAGESPLAN: Während RL.live wartet jedes andere Ereignis (W.events, Hülle unten); das Gebiet ist auf die Stadt begrenzt
@@ -185,8 +185,11 @@ const waitOverlay = () => new Promise((res) => { const o = document.getElementBy
 RL.fx("rl:sheet", async () => { if (typeof document === "undefined") return; RL.sheet(); await waitOverlay(); });
 RL.fx("rl:board", async () => { if (typeof document === "undefined") return; RL.board(); await waitOverlay(); });
 RL.fx("rl:stamp", async () => { const T = TR(); try { if (T.stampAnim && typeof S !== "undefined" && S && S.pass && S.pass.st && !Object.keys(S.pass.st).length) await T.stampAnim("w_market"); } catch (e) { console.warn("[Rallye] Stempel", e); } });
-// Gesamtzeit je Team: feste Stationszeit + LOSS_PEN je verlorener Finalpartie; Rowan: RL.score (echte Zeit × FACTOR + Aufschläge)
-RL.totalOf = (s, k) => k === "rowan" ? RL.score(s) : (RL.TEAMS[k].rally || 0) + (3 - (RL.TEAMS[k].fin || 0)) * RL.LOSS_PEN;
+// Gesamtzeit je Team: Einlauf (Minuten ab 16:00) + MISS_PEN je Fehlversuch + LOSS_PEN je verlorener Finalpartie; Rowan: RL.score
+RL.partsOf = (s, k) => {
+  if (k === "rowan") return { arr: Math.min(RL.NEED, RL.marbles(s)) * RL.STEP, miss: RL.misses(s), lost: Math.round(((s.rally && s.rally.pen) || 0) / RL.LOSS_PEN) };
+  const t = RL.TEAMS[k]; return { arr: t.arr || 0, miss: t.miss || 0, lost: 3 - (t.fin || 0) }; };
+RL.totalOf = (s, k) => { if (k === "rowan") return RL.score(s); const p = RL.partsOf(s, k); return p.arr + p.miss * RL.MISS_PEN + p.lost * RL.LOSS_PEN; };
 RL.standings = (s) => Object.keys(RL.TEAMS).map(k => ({ k, t: RL.totalOf(s, k) })).sort((a, b) => a.t - b.t || (a.k === "rowan" ? -1 : b.k === "rowan" ? 1 : 0));
 RL.rank = (s) => RL.standings(s).findIndex(r => r.k === "rowan") + 1;
 const esc_ = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]);
@@ -194,9 +197,12 @@ RL.fx("rl:final", async () => {
   if (typeof document === "undefined" || typeof S === "undefined" || !S) return;
   const o = document.getElementById("overlay"); if (!o) return;
   RL.sheet(); o.hidden = true;   // Stil der Laufzettel (97-rally.js) laden
-  let h = "<div class=\"rlSheet\"><h2>Town Rally · Final times</h2><p class=\"sub\">Petra Nyqvist's register, copied onto the board by Tomi. Each lost board in the Gauntlet adds a quarter of an hour.</p><ol>";
-  RL.standings(S).forEach((r, i) => {
-    h += "<li class=\"" + (r.k === "rowan" ? "done" : "") + "\" style=\"padding:2px 0;justify-content:space-between\"><b>" + (i + 1) + ". " + esc_(RL.teamName(r.k)) + "</b><b>" + esc_(RL.fmt(r.t)) + "</b></li>"; });
+  let h = "<div class=\"rlSheet\"><h2>Town Rally · Final times</h2><p class=\"sub\">Petra Nyqvist's register, copied onto the board by Tomi: the town clock when a team ran in with five marbles (counted from four o'clock), plus a quarter of an hour for every failed attempt at a station and for every lost board in the Gauntlet.</p><ol>";
+  const at = (m) => { const t = RL.START + m, hh = Math.floor(t / 60) % 12 || 12; return hh + ":" + String(t % 60).padStart(2, "0"); };
+  const pl = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  RL.standings(S).forEach((r, i) => { const p = RL.partsOf(S, r.k);
+    h += "<li class=\"" + (r.k === "rowan" ? "done" : "") + "\" style=\"padding:2px 0;justify-content:space-between\"><div><b>" + (i + 1) + ". " + esc_(RL.teamName(r.k)) + "</b>" +
+      "<small>In at " + at(p.arr) + " · " + pl(p.miss, "failed attempt") + " · " + pl(p.lost, "lost board") + "</small></div><b>" + esc_(RL.fmt(r.t)) + "</b></li>"; });
   h += "</ol><div class=\"row\"><button id=\"ovok\">Close</button></div></div>";
   o.hidden = false; o.innerHTML = h;
   document.getElementById("ovok").onclick = () => { o.hidden = true; o.innerHTML = ""; };
@@ -326,6 +332,8 @@ scene("rl_start", { steps: [
   SHOW("petra", 1),
   N((s) => (met(s, "petra") ? "Petra" : "The clerk with the braid crown") + " goes down the line of teams handing out sheets. She gives yours to Victoria without being asked, as if she had decided at a glance who in your team keeps paper."),
   PETRA("\"Your team sheet. Ten stations, written as riddles, because the council thinks it is charming. Your marbles go in the circles. The times go in my register.\""),
+  PETRA("\"How the register works, once. Your time is the town clock when you run in with five marbles. Every attempt at a station that fails adds a quarter of an hour. So does every board you lose in the Gauntlet. Walking is free. Talking is free. Failing is not.\""),
+  N("(Rally time: the clock moves forty minutes with each marble you win and stands still otherwise. Each failed attempt at a station and each lost Gauntlet board adds fifteen minutes. Your sheet shows the running total.)"),
   // Tomi (kennt Rowan seit dem Willkommensessen in den Commons)
   SHOW("tomi", 1),
   N((s) => (met(s, "tomi") ? "Tomi turns up at your elbow and pushes" : "A boy in a yellow bandana pushes") + " three canvas deck boxes into your arms, one each, the town crest stamped on the lid."),

@@ -179,6 +179,7 @@ scene("rl_customs", { steps: [
   RL.CLOCK(true),
   { fx: "rl:customs" },
   RL.CLOCK(false),
+  { when: Z(z => z.res === "no"), ...RL.MISS(ID) },
   // richtig
   { when: Z(z => z.res === "ok"), say: "kerensa", text: "\"Correct.\" She stamps the ticket once, firmly, like a judge." },
   { when: Z(z => z.res === "ok" && !!z.why), say: "kerensa", text: (s) => SS(s).why },
