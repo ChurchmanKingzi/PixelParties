@@ -627,7 +627,7 @@ const MINI = {
   branden: [SAY("branden")("\"Herrings! We're the Sprats! We're SMALLER fish but we're FASTER!\" He bounces on his toes. \"The kids at the harbor beat me. Twice. They're NINE.\""), SAY("trixie")("\"They're ten. The girl told us. Twice.\"")],
   fiona: [SAY("fiona")("\"The Squids are taking a dignified pause in the churchyard.\" She arranges her lace. \"Ed climbed something. Teobalt wrote it down.\""), SAY("teobalt")("\"For the record. The shipyard man makes you hold out for so many turns. Count them yourself. He counts slowly.\"")],
   tobias: [SAY("tobias")("\"Groupers.\" Nothing else follows."), SAY("hedda")("\"We are three marbles behind and Rafa has found a bakery.\" Furious. \"It's a very good bakery.\"")],
-  sammy: [SAY("sammy")("\"The Anchovies are resting.\" He spreads his long black coat over a bollard and sits on it. \"Leona says the customs puzzle is beneath her. Eloise is drawing the cranes.\""), SAY("leona")("\"It isn't beneath me. It's beside me. I just haven't solved it.\"")],
+  sammy: [SAY("sammy")("\"The Anchovies are resting.\" He spreads his long black coat over a bollard and sits on it. \"Leona says the customs papers are a mystery novel with one page misprinted. Eloise is drawing the cranes.\""), SAY("leona")("\"Only one line, though.\" Even, mild, a little apologetic. \"Somebody always gets one small thing wrong. I like finding out who, and why.\"")],
 };
 for (const [k, lines] of Object.entries(MINI)) scene("rl_tm_" + k, { steps: [
   { show: RL.TEAMS[k].members.slice(1) },

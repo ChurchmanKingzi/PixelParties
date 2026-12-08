@@ -810,13 +810,13 @@ def shipyard(c):
     c.pave('pv_sett', 39, 0, 43, 26)
     # the warehouses on the north side
     c.seq(10, 1, ('s4_store_b', [7]), 1, ('s4_store_a', [2]), 1, ('s4_row', ['x', 3, 'x', 'x']), ('s4_tank', []), 1, ('s4_office', [0]), 's4_stack')
-    # the customs yard: a wall, a gate, the customs house and its own store
+    # the customs yard: a wall with an open gateway, the customs house and its own store
     c.pave('pv_brick', 46, 2, 62, 21)
     c.seq(11, 47, ('s4_store_a', [8]), 2, ('s4_customs', [6]))
     c.line('rim_wall_brick', 45, 1, 45, 22)
     c.line('rim_wall_brick', 63, 1, 63, 22)
     c.line('rim_wall_brick', 46, 22, 62, 22, skip=(55, 56))
-    c.prop('rim_gate_iron', 55, 22, block=False)
+    # kein Gittertor in der Lücke: der Hof ist offen (Zollhaus = Rallye-Station dahinter; ein geschlossen gezeichnetes Tor, durch das man läuft, war verwirrend)
     c.prop('p4_sentry', 57, 23)
     c.spot('customs_door', c.doors[6][0], c.doors[6][1])
     c.sign(1, 53, 23)
@@ -830,7 +830,7 @@ def shipyard(c):
     # the quay: rails, the slip with the hull, cranes, timber
     c.pave('pv_ballast', 17, 32, 62, 34); c.pave('pv_rail_h', 17, 33, 62, 33)
     c.pave('pv_slip', 4, 32, 15, 44, sea=True)
-    c.blk(4, 41, 15, 44)
+    # Spielgestalter 8.12.2026: der untere Teil der Helling ist als Planken gezeichnet und begehbar (bis ans Wasser), nicht gesperrt
     c.pave('pv_rail_v', 9, 31, 10, 44)
     c.prop('p4_hull', 5, 38); c.place('w_slip', 10, 39); c.spot('slip', 11, 39)
     c.prop('p4_gantry', 16, 37); c.spot('yard_crane', 17, 38)
