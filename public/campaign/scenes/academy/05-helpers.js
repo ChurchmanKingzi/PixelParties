@@ -145,6 +145,37 @@ const STORY = helpers.story, DATA = helpers.data;
 //     auf der Klippe, ein leerer Platz in der ersten Reihe, ihr Name auf der Tafel).
 //     Rekrutierung = „Captain's Pick“ (vom Autor abgesegnet): Teamplatz ohne Tryouts, den nur die Kapitänin vergibt; sie kommt
 //     dafür an einem Abend Mo–Do selbst zur Commons-Reihe (Details: Bibel, lilia_e1). Wochenenden: Kaboom Pro League, vom Campus weg.
+//     DREI GESICHTER (Autor, 8.12.2026; Bibel lilia.faces, lilia_10–13): (1) das IDOL in der Öffentlichkeit — perfekte,
+//     unantastbare Dame, immer lächelnd, freundlich, makellos, medientrainiert (Name, Dank, Team, keine Ergebnisse); das Lächeln
+//     erreicht fast nie die Augen. So kennen sie Insel, Stream und Liga (Poster, Interviews, Bex' Standbilder). (2) das ECHTE
+//     Gesicht — gelangweilt, melancholisch, sprunghaft und emotional, auf der Suche nach dem Kick durch einen wirklich starken
+//     Gegner; nie vor Kamera oder Menge, nur vor Willas, Saoirse, später Rowan. (3) das IN DIE ENGE GETRIEBENE Gesicht — erst ab
+//     lilia_e3 (oder wenn Willas bedroht ist): maßlos ehrgeizig, aggressiv, rücksichtslos, will um jeden Preis gewinnen, von der
+//     höflichen Form bleibt nichts. Vorgemerkt: (a) Rekrutierung (lilia_e1): die Reihe bekommt das Idol, Rowan für EINEN Satz
+//     (die Frage) das echte Gesicht; (b) lilia_e2 „Seventy per cent“: ganze Szenen im echten Gesicht, inkl. einer Imitation
+//     ihres eigenen Interviews (lilia_13), die nicht ganz ein Witz ist; (c) lilia_e3: Rowan nimmt ihr einen echten
+//     Entscheidungspunkt — das dritte Gesicht, kurz, kalt, schnell; danach wieder Lächeln, aber Rowan hat es gesehen
+//     (lilia_like „A game that makes her stop smiling“); (d) eine Pressekonferenz nach einem Pro-League-Sieg im Stream (Bex),
+//     makellos, und hinterher am Steg das echte Gesicht für Rowan; (e) wenn Willas vom Visitor genommen wurde (offener Beat) ist das dritte Gesicht
+//     ohne Spiel, das es beendet, die „kalte“ Lilia. Duell-Zeilen (academy-lines.json, lilia) zeigen schon Idol und Ecke.
+//   MAGNUS — wechselt WIRKLICH alle ein bis zwei Wochen sein Deck (Autor, 8.12.2026; 09-magnus-decks.js, Bibel magnus.deckPool):
+//     Pool = alle Starter-/Structure-Decks, die kein anderer NPC spielt (wechselnde Stadt-Herausforderer ausgenommen), 18 Stück,
+//     unverändert aus der Schachtel. Schlägt Rowan ihn, fliegt das Deck ab dem nächsten Morgen raus. Texte: MG_DECK(s).name/.wr/.why,
+//     MG_FRESH(s). Vorgemerkt: (a) Magnus wechselt einmal auf „Gather That Storm“ — Rowans eigene Basisliste —, um Rowan zu
+//     studieren (bewusst NICHT im Pool; eigene Szene, eine Woche, danach nie wieder: „It plays like you. I didn't like it.“);
+//     (b) jemand (Bex? Jun-ho?) führt Buch über seine Rotation und wettet auf das nächste Deck; (c) Georgie spielt einmal gegen
+//     jedes seiner Decks und gewinnt jedes Mal (sein Lieblingsärgernis); (d) die einzige Ausnahme vom Wechsel wäre ein Deck, das
+//     ihm etwas bedeutet — er hat keins (magnus_7), und genau das ist eine spätere, stille Szene.
+//   TEOBALT — RICHTIG schlechter Verlierer (Autor, 8.12.2026; Bibel teobalt_9–11, secret „WORST TRAIT“): verliert er irgendwas,
+//     kommen prozedurale Ausreden (Licht, Uhr, Tisch, Reihenfolge, Seil), es „zählt nicht“, er ist schnell gekränkt; er hört
+//     sich selbst und kann nicht aufhören. Später, wenn es vorbei ist, sehr kleinlaut, lange nummerierte Entschuldigung.
+//     Umgesetzt: Platzierung gegen Jun-ho (wackelnder Tisch, Entschuldigung am Morgen danach, von Jun-ho gestoppt: 19 Minuten),
+//     Inselduell (die Sonne), freie Duelle (49-card-gifts.js), tf_race = Stufe 1 (44-teobalt-freddie.js). FREDDIE hilft ihm über
+//     die Kampagne; noch zu schreiben: Stufe 2 — er verliert etwas Kleines öffentlich (Münzwurf um die Kochrota, Quiz in Mulligan's)
+//     und schafft „well swum“, bevor die Ausreden kommen, die kürzer ausfallen; Stufe 3 — er verliert etwas, das zählt (eine Abstimmung
+//     in Octavias Rat, ein Spiel im Freshman Cup, ein nötiger Ladder-Platz; die Rep-Wahl gewinnt er, Bibel) und fängt sich mitten in der Ausrede, vor
+//     Leuten; Stufe 4 — spät verliert er etwas Echtes, gibt dem Sieger zuerst die Hand und geht dann Freddie suchen. Nie ganz
+//     geheilt: er wird nur schneller mit der Entschuldigung. Duelle nach Stufe 2/3 können s.flags.tf_lose2/tf_lose3 lesen.
 //   GIDEON darf frei eingesetzt werden, solange er konsistent bleibt: sein verborgener Schwarm für Fiona zeigt sich nur darin,
 //     dass er sie nie ansieht und über ihre Bewunderer (Sammy) spottet.
 //   STRÄNGE werden konsequent fortgeführt: was eine Szene anstößt (z. B. Pippas „golden hour“ aus Truth or Dare, Pippa soll

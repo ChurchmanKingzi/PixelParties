@@ -1,0 +1,74 @@
+{
+ "facts": {
+  "freddie_x_well_swum": {
+   "who": "freddie",
+   "cat": "habit",
+   "deep": false,
+   "text": "She is teaching Teobalt to lose. Her rule: whoever loses says 'well swum' first, and argues after breakfast."
+  }
+ },
+ "sources": [
+  {
+   "key": "freddie_x_well_swum",
+   "scene": "tf_race",
+   "file": "44-teobalt-freddie.js",
+   "day": 14,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "frühestens zwei Tage nach tf_coda, Wasserkante der Bucht"
+  },
+  {
+   "key": "teobalt_9",
+   "scene": "tf_race",
+   "file": "44-teobalt-freddie.js",
+   "day": 14,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Wettschwimmen gegen Freddie"
+  },
+  {
+   "key": "teobalt_10",
+   "scene": "tf_race",
+   "file": "44-teobalt-freddie.js",
+   "day": 14,
+   "from": "07:30",
+   "to": "07:45",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Entschuldigung auf der Treppe von Bungalow 4"
+  },
+  {
+   "key": "teobalt_11",
+   "scene": "tf_race",
+   "file": "44-teobalt-freddie.js",
+   "day": 14,
+   "from": "07:30",
+   "to": "07:45",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "„well swum“-Regel"
+  },
+  {
+   "key": "lilia_10",
+   "scene": "talk_bex_small",
+   "file": "93-talk-g4.js",
+   "day": 2,
+   "how": "told",
+   "learner": "rowan",
+   "note": "Bex: zweihundertsechs Interviews, dasselbe Lächeln"
+  },
+  {
+   "key": "lilia_13",
+   "scene": "talk_bex_small",
+   "file": "93-talk-g4.js",
+   "day": 2,
+   "how": "told",
+   "learner": "rowan",
+   "note": "Bex: Medien-Drill der Liga"
+  }
+ ]
+}

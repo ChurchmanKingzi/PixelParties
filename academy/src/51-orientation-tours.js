@@ -676,7 +676,7 @@ scene("or_s_arcade", { steps: [
   VISIT([53, 18], [54, 21]), ARRIVED(),
   N("An arcade of white arches runs along the front of the Campus Store. In the window: sleeves by the thousand, plain deck boxes, notebooks, sunscreen, instant noodles, current boosters at list price. A sign agrees with everything Tavita is about to say: NO SINGLES · TRY TOWN."),
   T("tavita", `"Store. Eight till eight, Monday to Saturday, shut Sundays. Run by a rota of upper-years who'd rather be somewhere else. Sleeves, deck boxes, sunscreen, noodles, boosters at list. No singles. For singles you go to town."`),
-  T("cati", `"Mail window at the back!" [[cati|A girl with a mail satchel]] leans out of a hatch at the side, braids swinging. "Ferry's Wednesdays and Saturdays. I carry the sack up myself. Want it on tomorrow's boat? In my box by tonight. After supper it waits till Saturday."`),
+  T("cati", `"Mail window at the back!" [[cati|A girl with a mail satchel]] leans out of a hatch at the side, curls bouncing. "Ferry's Wednesdays and Saturdays. I carry the sack up myself. Want it on tomorrow's boat? In my box by tonight. After supper it waits till Saturday."`),
   LEARN("cati_1", "cati_x_mail_deadline"),
   T("tavita", `"Letters home go through Cati. Parcels from home come through Cati. Be nice to Cati."`),
   VISIT([57, 30], [55, 31]),

@@ -472,7 +472,7 @@ scene("post_magnus", {
 scene("ferry_noor", {
   steps: [
     { when: (s)=>!!s.flags["met_noor"], jump: "again" },
-    { text: "A calm girl in a blue hijab sits on a window bench with a heavy book open on her knee. Its margins bristle with pencil tabs. Her jacket is black; the brooch that pins the hijab is a very small silver gavel." },
+    { text: "A calm girl in a blue hijab sits on a window bench with a heavy book open on her knee. Its margins bristle with pencil tabs. Her jacket is black; the brooch that pins the hijab is a very small gold gavel." },
     LEARN("noor_x_gavel_brooch"),
     { text: "The window above her is spotless, and full of sea. She is not looking at the sea. She is reading, with the complete stillness of someone who finishes the sentence before reacting." },
     { text: "Around her the saloon is a fairground of duffel bags and raised voices. Her bench has a clear half-meter on either side, as if the whole crowd had agreed on it without being told." },
@@ -1985,7 +1985,7 @@ scene("isle_noor", {
   steps: [
     { when: (s)=>!!s.flags["isle_noor_done"], jump: "again" },
     { text: "The library closes the north end of the Quad like the last word of an argument: white steps, a deep arcade, and shade." },
-    { text: "Halfway up the steps, exactly in the middle, a girl in a black jacket and a blue hijab, pinned with a very small silver gavel, is reading a heavy blue book bristling with pencil tabs." },
+    { text: "Halfway up the steps, exactly in the middle, a girl in a black jacket and a blue hijab, pinned with a very small gold gavel, is reading a heavy blue book bristling with pencil tabs." },
     LEARN("noor_x_gavel_brooch"),
     { text: "The lawn below her is all noise and blankets. Nobody has sat within two steps of her." },
     { when: (s)=>!!s.flags["met_noor"], jump: "known" },

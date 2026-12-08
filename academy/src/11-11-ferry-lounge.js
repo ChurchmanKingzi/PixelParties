@@ -1271,7 +1271,7 @@ scene("ferry_tomi", {
   steps: [
     { when: (s)=>!(!!!s.flags["met_tomi"]), jump: "next_2" },
     {
-      text: "He is small and quick, a yellow bandana knotted over spiky black hair, a canvas bag of binders at his hip. He has the cheerful, unhurried eyes of someone who is already counting what you have in your pockets."
+      text: "He is small and quick, a yellow bandana knotted over spiky blue-black hair, a canvas bag of binders at his hip. He has the cheerful, unhurried eyes of someone who is already counting what you have in your pockets."
     },
     {
       text: "He is sitting on the back of a bench rather than the seat, so that he can see the whole saloon at once. A pencil is tucked behind one ear. Another is in his hand. A third, you suspect, is somewhere about his person."

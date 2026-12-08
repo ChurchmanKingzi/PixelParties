@@ -744,7 +744,7 @@ scene("arrival_stern", {
     },
     { label: "end_6" },
     {
-      text: "A girl with wet red hair and diving goggles pushed up on her forehead, a red jacket worn open over a swimsuit, is climbing the stern rail."
+      text: "A girl with wet red hair and diving goggles pushed up on her forehead, a gold jacket with a white, gold-edged collar worn open over a swimsuit, is climbing the stern rail."
     },
     { when: (s)=>!(!!s.flags["met_freddie"]), jump: "next_10" },
     { say: "freddie", text: "\"Rowan! Jacketless! Hold this!\"" },

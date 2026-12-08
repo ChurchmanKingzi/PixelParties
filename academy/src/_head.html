@@ -408,11 +408,23 @@ function cmpMakeRunner(io) {
       const ts = timeAhead.get(step);
       if (ts) { timeDone.add(ts); io.addTime(ts.time); }
       if (step.goal) io.lastDuel = null;
-      let won = await io.duel(step);
+      // Figuren mit wechselndem Deck (09-magnus-decks.js, STORY.deckRota): ohne eigenes Gegnerdeck im Schritt spielt die Figur ihr Deck
+      // der Woche. Object.create statt Kopie, damit Getter des Schritts (opponentDeckOverride …) erst beim Senden gelesen werden.
+      const rotaOpp = typeof step.opponent === 'string' ? step.opponent : null;
+      let duelStep = step, rota = false;
+      try {
+        const rid = rotaOpp && STORY.deckRota && !('deckId' in step) && !('deckOverride' in step) && !('opponentDeckOverride' in step) && !step.swap
+          ? STORY.deckRota.deckId(rotaOpp, io.state()) : null;
+        if (rid) rota = true;
+        if (rid && rid !== rotaOpp) duelStep = Object.create(step, { deckId: { value: rid, enumerable: true } });
+      } catch (e) {}
+      let won = await io.duel(duelStep);
       // Duellziel (game-bridge.js, Town Rally): mit step.goal zählt „Ziel erreicht“ (io.lastDuel.goalMet) statt des Siegs — für s.duels,
       // onWin/onLose, gotoWin/gotoLose, reward und mustWin
       if (step.goal) won = !!(io.lastDuel && io.lastDuel.duel === step.duel && io.lastDuel.goalMet);
       io.mutate(s => { s.duels[step.duel] = won ? 'won' : 'lost'; });
+      // Deck der Woche: Rowan hat gewonnen → die Figur wechselt morgen (Magnus, STORY.deckRota.after); nur, wenn sie ihr Rotationsdeck spielte
+      if (rota) io.mutate(s => { try { STORY.deckRota.after(rotaOpp, s, won); } catch (e) {} });
       // Wer gegen jemanden gespielt hat, kennt danach dessen Deck (wie DECK(id) in 05-helpers.js: Flag, Wissens-Katalog, Einblendung)
       const opp = typeof step.opponent === 'string' ? step.opponent : null;
       const pp = opp && typeof DATA !== 'undefined' && DATA.people && DATA.people[opp];

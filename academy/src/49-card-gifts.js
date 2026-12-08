@@ -987,7 +987,7 @@ CGL["magnus"] = {
     mid: ["\"This copy's worth about forty percent over list.\" He doesn't look up. \"Why are you giving it to me?\" A pause. \"...Fine. Thank you.\""],
     high: ["\"You know I'll use this against you.\" Clipped. \"Next ranked game. On the record.\" A tight pause. \"Thank you.\""],
     top: ["\"I don't keep cards for love. Love has a terrible win rate.\" He holds it anyway, carefully. \"I'll make an exception. Don't tell anyone.\""] },
-  key: { "Ghuanjun, the Undead Martial Artist": "\"Ghuanjun. Three different Attacks a turn if nobody else acts, and his targets can't drop below one. Sixty-one point four percent this week. Thank you.\"",
+  key: { "Ghuanjun, the Undead Martial Artist": "\"Ghuanjun. Three different Attacks a turn if nobody else acts, and his targets can't drop below one. Fifty-nine point four percent across the ladders. Thank you.\"",
     "Bill, the Angry Auctioneer": "\"Bill. Starts the game with two equipment cards already fetched. Pure tempo. You've done your homework.\"",
     "Elana, the Rocky Rebel": "\"Elana. One more card a turn. The numbers like her. I like the numbers.\"" },
 };
@@ -1087,7 +1087,11 @@ Object.assign(DWL, {
   mikoto: { yes: "\"Oh! A game! Yes, okay, but I check everything out loud, is that all right? It's all right? Okay!\"", no: "\"Ah — not right now, sorry, sorry! I promised to help someone. Tomorrow? Tomorrow!\"",
     win: "\"You got me! I checked everything and you still got me.\" A giggle. \"That's fair! That's so fair.\"", lose: "\"They came back! They always come back.\" He beams. \"Sorry. Good game!\"" },
   teobalt: { yes: "\"Certainly. Three things: we keep time, we call our triggers, and the loser tidies. Agreed?\"", no: "\"Regrettably not. I have a meeting, then a second meeting about the first.\"",
-    win: "\"Well played. I shall note where I went wrong. There is a column for that.\"", lose: "\"Turn fifteen.\" He checks his watch. \"Everything accounted for.\"" },
+    // schlechter Verlierer (Bibel teobalt_9–11): vor Freddies Rennen (tf_race) die volle Ausrede, danach „well swum“ zuerst
+    win: [{ say: "teobalt", text: (s) => s.flags.tf_race_done
+      ? "\"Well swum.\" He says it first, through his teeth, and then you can watch him do the arithmetic. \"The light was — no. After breakfast.\" He breathes out. \"Well played, Rowan.\""
+      : "\"That one doesn't count. You had the light, the clock ran slow, and the order of play —\" He hears himself and stops. \"I shall apologize for this in about an hour. Not yet.\"" }],
+    lose: "\"Turn fifteen.\" He checks his watch. \"Everything accounted for.\"" },
   junho: { yes: "\"Yes. I'll note any misplays as a courtesy.\" A pause. \"That isn't a threat. It's feedback.\"", no: "\"Not now. I'm revising a card. It's nearly finished. It is never finished.\"",
     win: "\"Good game. Observation: your sequencing on turn four was correct. I had not considered it.\"", lose: "\"Good game. Proposed adjustment: hold your removal one turn longer.\" Earnest. \"Only a suggestion.\"" },
   cas: { yes: "\"And the challenge is accepted! The boats are in the water, ladies and gentlemen!\"", no: "\"Abernathy regrets.\" Ordinary voice, catching on a consonant: \"S-sorry. I'm due somewhere. Another day?\"",
@@ -1122,9 +1126,11 @@ Object.assign(DWL, {
     win: "\"Better play.\" He says it as if it costs him. \"I'll remember it.\"", lose: "\"You attacked first.\" Softly. \"People always do.\"" },
   magnus: { yes: "\"Yes. Now. Sit.\" He is already logging it on the tablet.", yesUp: "\"You're ahead of me on the board. Point-something of a placement.\" Clipped. \"Sit. Let's fix that.\"",
     busy: 5, affEach: true, no: "\"Not now. I'm mid-analysis. Tomorrow. I'll hold you to it.\"",
-    win: "\"Noted.\" A tight, careful politeness. \"Good game, Vance.\"", lose: "\"Logged.\" He doesn't look up, but he is smiling at the tablet. \"Good game, Vance.\"" },
+    // Wochendeck (09-magnus-decks.js): ein Sieg Rowans wirft das Deck ab dem nächsten Morgen aus der Rotation
+    win: [{ say: "magnus", text: (s) => "\"Noted.\" A tight, careful politeness. \"Good game, Vance. That was " + MG_DECK(s).name + "'s last game. It goes back in the box tonight.\"" }],
+    lose: [{ say: "magnus", text: (s) => "\"Logged.\" He doesn't look up, but he is smiling at the tablet. \"" + MG_DECK(s).name + " holds at " + MG_DECK(s).wr + ". Good game, Vance.\"" }] },
   freddie: { yes: "\"A GAME! Yes! Hang on, I'm dripping. Okay, I'm still dripping. Let's go!\"", no: "\"Can't! I'm doing my lengths! Twenty more! Then maybe!\"",
-    win: "\"You beat me! That's fine. Mizune was having a day. Even Mizune has days.\"", lose: "\"Mizune did it! I just held the cards!\"" },
+    win: "\"FACT: I LOST! That was BRILLIANT!\" She means every word. \"Well swum, Rowan. Mizune was having a day. Even Mizune has days.\"", lose: "\"Mizune did it! I just held the cards!\"" },
   branden: { yes: "\"A *challenge*? From you? Accepted! Technically I accepted before you finished asking.\"", busy: 5, no: "\"Can't. I'm busy. Very busy. Champion stuff.\"",
     night: "\"I'm not allowed out this late. Technically I'm not out. I'm... going now.\"",
     win: "\"That was LUCK.\" A pause. \"Mostly luck. Rematch. Rematch right now — no, tomorrow. I need to think.\"",

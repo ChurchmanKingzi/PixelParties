@@ -1785,6 +1785,56 @@
     }
    ]
   },
+  "lilia_10": {
+   "who": "lilia",
+   "cat": "trait",
+   "text": "In public she is the perfect captain: always smiling, always gracious, flawless in every interview, and the smile almost never reaches her eyes.",
+   "deep": false,
+   "how": "Common knowledge from Day 1 (her Pro League interviews on Bex's stream, the poster over the job board). That it stops at her mouth: Bex, who has frozen the frames, or anybody who watches her closely once she has appeared.",
+   "sources": [
+    {
+     "scene": "talk_bex_small",
+     "file": "93-talk-g4.js",
+     "day": 2,
+     "how": "told",
+     "learner": "rowan",
+     "note": "Bex: zweihundertsechs Interviews, dasselbe Lächeln"
+    }
+   ]
+  },
+  "lilia_11": {
+   "who": "lilia",
+   "cat": "trait",
+   "text": "Away from an audience she is moody, restless and bored nearly past bearing, and says exactly what she thinks; a strong opponent is the only thing that has ever given her a kick.",
+   "deep": false,
+   "how": "After the recruitment, alone with her; Saoirse hints at it first ('drowning standing up').",
+   "sources": []
+  },
+  "lilia_12": {
+   "who": "lilia",
+   "cat": "trait",
+   "text": "Cornered at a table, the manners go completely: she turns ferocious and ruthless, fixed on nothing but winning, and does not care who sees.",
+   "deep": false,
+   "how": "Only by taking a real decision point from her (lilia_e3), or from Isolde, who has met it once and has not forgotten.",
+   "sources": []
+  },
+  "lilia_13": {
+   "who": "lilia",
+   "cat": "trait",
+   "text": "The league's media office trained her for the cameras in her first season; she can still run the whole drill in her sleep: name, thanks, team, no results.",
+   "deep": false,
+   "how": "Willas or Saoirse; at Friend she does an impression of herself, perfectly, and it is not entirely a joke.",
+   "sources": [
+    {
+     "scene": "talk_bex_small",
+     "file": "93-talk-g4.js",
+     "day": 2,
+     "how": "told",
+     "learner": "rowan",
+     "note": "Bex: Medien-Drill der Liga"
+    }
+   ]
+  },
   "lilia_like_1": {
    "who": "lilia",
    "cat": "like",
@@ -1849,6 +1899,22 @@
    "how": "",
    "sources": []
   },
+  "lilia_like_9": {
+   "who": "lilia",
+   "cat": "like",
+   "text": "People who talk to her and not to the poster",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "lilia_like_10": {
+   "who": "lilia",
+   "cat": "like",
+   "text": "A game that makes her stop smiling",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
   "lilia_dislike_1": {
    "who": "lilia",
    "cat": "dislike",
@@ -1905,6 +1971,22 @@
    "how": "",
    "sources": []
   },
+  "lilia_dislike_8": {
+   "who": "lilia",
+   "cat": "dislike",
+   "text": "Being told how gracious she is",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "lilia_dislike_9": {
+   "who": "lilia",
+   "cat": "dislike",
+   "text": "Cameras after a match",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
   "lilia_fear": {
    "who": "lilia",
    "cat": "fear",
@@ -1924,7 +2006,7 @@
   "lilia_secret": {
    "who": "lilia",
    "cat": "secret",
-   "text": "PRESENCE (read first; the full rule is under 'presence'): until the recruitment she is talked about constantly and never seen — no lines, no scene, no face in a crowd; at most a distant figure. Her first appearance is the recruitment, or by default the North Crown friendly on Day 68.\nLilia's wound is not a tragedy; it is an absence. She has been the best in every room since she was fifteen, and winning stopped teaching her anything about three years ago. She plays at seventy per cent and still wins, and has begun to suspect there is nothing behind the door she has been knocking on. The Kaboom Pro League was supposed to be the door. She has played its weekends since the start of her third year, on a student license, as an individual entrant: the professionals are better than students, and at seventy per cent she beats them too. She heads the individual table, the league puts her face on posters, and on the launch home on Sunday nights she feels exactly what she felt before. The degree she finishes pro forma: compulsory classes, top marks, nothing else. The league belongs to Kaboom Entertainment, whose board Lucian Marrow represents; she has never given that a thought. Graduation is a deadline: before she leaves she wants one person who can beat her when she holds nothing back, so that she knows the game is bigger than she is. She scouts every intake for that person — from a distance, through Dom's one-page sheets and Kenji's tapes, because the moment she walks into a room the room plays her instead of the game — patiently, kindly, and with a hunger she does not show; when she finds someone worth it she goes to them herself, which she has done for nobody in four years. The contradiction: she is the most generous teacher on the island and she is using everyone she teaches as an audition. Willas is the one part of her life that is not about being best — he was kind to her in first year when she was an awkward baker's daughter with a strange accent and no friends, and he has never once asked her to make him better. She would burn the team down for him and nobody understands that this is not weakness. Her captain's card, a first-print Thorad that Chuck gave her when she took the armband, is the most valuable thing she owns; she thinks of it as a nice old card. Canon v2: she is also one of the students Chuck personally invites to become an Umbra this year (the recruiting scenes are OPEN); once he has told her about the portal she is a target the Visitor must never win (GUEST.portalDanger). Private joke: they call the captain's armband 'the napkin', because he once used it as one.\nThe dark turn: she is the first strong player to notice that '{H:full}' is suddenly interesting (from Dom's tryout page on Day 33 and Kenji's sixty replays, somewhere around Day 45, without having seen {H:him} play in person), and she is pleased — which is the terrible part. She is slow to connect {H:him} with the Assimilated, and even then a part of her thinks: finally. A Charter Duel with the Visitor would be the game she has waited for, and it plays for memories. If Willas is taken in her place (OPEN beat, see willas), she breaks for about a week (does not leave the suite; Saoirse feeds her) and then goes cold: precise, sleepless, and set on winning back what was taken whatever it costs (her part in the final contest is OPEN). She does not want saving. She can be persuaded only by a rival she respects standing in the way with a better plan — that is what Rowan is for. If Rowan has earned Trusted she will play second chair to him, and it is the hardest thing she ever does. She stops taking the league launch the weekend the Visitor takes someone from the team (by default Kenji; when depends on play) and does not take it again this year; the league lists her as 'on leave'. (When and whether any of this happens depends on the conflicts in play; the old fixed dates are gone.)",
+   "text": "THREE FACES (the author's core note; full text under 'faces'): the idol everybody knows, the bored and restless real Lilia under it, and a third, ruthless face that comes out only when she is cornered at a table. Write her public scenes as the idol, her private scenes as the real one, and keep the third for the moments that cost her something.\nPRESENCE (read first; the full rule is under 'presence'): until the recruitment she is talked about constantly and never seen — no lines, no scene, no face in a crowd; at most a distant figure. Her first appearance is the recruitment, or by default the North Crown friendly on Day 68.\nLilia's wound is not a tragedy; it is an absence. She has been the best in every room since she was fifteen, and winning stopped teaching her anything about three years ago. She plays at seventy per cent and still wins, and has begun to suspect there is nothing behind the door she has been knocking on. The Kaboom Pro League was supposed to be the door. She has played its weekends since the start of her third year, on a student license, as an individual entrant: the professionals are better than students, and at seventy per cent she beats them too. She heads the individual table, the league puts her face on posters, and on the launch home on Sunday nights she feels exactly what she felt before. The degree she finishes pro forma: compulsory classes, top marks, nothing else. The league belongs to Kaboom Entertainment, whose board Lucian Marrow represents; she has never given that a thought. Graduation is a deadline: before she leaves she wants one person who can beat her when she holds nothing back, so that she knows the game is bigger than she is. She scouts every intake for that person, with the smile on for everybody else — from a distance, through Dom's one-page sheets and Kenji's tapes, because the moment she walks into a room the room plays her instead of the game — patiently, kindly, and with a hunger she does not show; when she finds someone worth it she goes to them herself, which she has done for nobody in four years. The contradiction: she is the most generous teacher on the island and she is using everyone she teaches as an audition; the idol is perfectly sincere, and it is still a performance. What she is really looking for is somebody who can make the third face come out and still be sitting there afterwards. Willas is the one part of her life that is not about being best — he was kind to her in first year when she was an awkward baker's daughter with a strange accent and no friends, and he has never once asked her to make him better. She would burn the team down for him and nobody understands that this is not weakness. Her captain's card, a first-print Thorad that Chuck gave her when she took the armband, is the most valuable thing she owns; she thinks of it as a nice old card. Canon v2: she is also one of the students Chuck personally invites to become an Umbra this year (the recruiting scenes are OPEN); once he has told her about the portal she is a target the Visitor must never win (GUEST.portalDanger). Private joke: they call the captain's armband 'the napkin', because he once used it as one.\nThe dark turn: she is the first strong player to notice that '{H:full}' is suddenly interesting (from Dom's tryout page on Day 33 and Kenji's sixty replays, somewhere around Day 45, without having seen {H:him} play in person), and she is pleased — which is the terrible part. She is slow to connect {H:him} with the Assimilated, and even then a part of her thinks: finally. A Charter Duel with the Visitor would be the game she has waited for, and it plays for memories. If Willas is taken in her place (OPEN beat, see willas), she breaks for about a week (does not leave the suite; Saoirse feeds her) and then goes cold, the cornered face with nothing left to hold it in: precise, sleepless, ruthless, and set on winning back what was taken whatever it costs (her part in the final contest is OPEN). She does not want saving. She can be persuaded only by a rival she respects standing in the way with a better plan — that is what Rowan is for. If Rowan has earned Trusted she will play second chair to him, and it is the hardest thing she ever does. She stops taking the league launch the weekend the Visitor takes someone from the team (by default Kenji; when depends on play) and does not take it again this year; the league lists her as 'on leave'. (When and whether any of this happens depends on the conflicts in play; the old fixed dates are gone.)",
    "deep": true,
    "how": "",
    "sources": []
@@ -1932,7 +2014,7 @@
   "lilia_habit": {
    "who": "lilia",
    "cat": "habit",
-   "text": "a quiet 'Good.' when someone surprises her",
+   "text": "a quiet 'Good.' when someone surprises her; it belongs to the real face, and the smile drops for it",
    "deep": false,
    "how": "",
    "sources": []
@@ -8554,6 +8636,63 @@
    "how": "Only at Trusted.",
    "sources": []
   },
+  "teobalt_9": {
+   "who": "teobalt",
+   "cat": "trait",
+   "text": "He is a truly bad loser: whenever he loses anything, he finds procedural reasons why it was unfair or does not count, and sulks.",
+   "deep": false,
+   "how": "Beat him at anything, or watch Jun-ho do it in the placements.",
+   "sources": [
+    {
+     "scene": "tf_race",
+     "file": "44-teobalt-freddie.js",
+     "day": 14,
+     "from": "06:30",
+     "to": "07:15",
+     "how": "seen",
+     "learner": "rowan",
+     "note": "Wettschwimmen gegen Freddie"
+    }
+   ]
+  },
+  "teobalt_10": {
+   "who": "teobalt",
+   "cat": "trait",
+   "text": "He knows it is his worst trait and cannot stop it in the moment; afterwards he always comes back, sheepish, and apologizes at great length.",
+   "deep": false,
+   "how": "Wait an hour or a day after beating him.",
+   "sources": [
+    {
+     "scene": "tf_race",
+     "file": "44-teobalt-freddie.js",
+     "day": 14,
+     "from": "07:30",
+     "to": "07:45",
+     "how": "seen",
+     "learner": "rowan",
+     "note": "Entschuldigung auf der Treppe von Bungalow 4"
+    }
+   ]
+  },
+  "teobalt_11": {
+   "who": "teobalt",
+   "cat": "trait",
+   "text": "Freddie, who grew up losing at everything to five brothers, is teaching him to lose: loudly, at once, and then breakfast.",
+   "deep": false,
+   "how": "Watch them race in the cove once she is teaching him to swim.",
+   "sources": [
+    {
+     "scene": "tf_race",
+     "file": "44-teobalt-freddie.js",
+     "day": 14,
+     "from": "07:30",
+     "to": "07:45",
+     "how": "seen",
+     "learner": "rowan",
+     "note": "„well swum“-Regel"
+    }
+   ]
+  },
   "teobalt_like_1": {
    "who": "teobalt",
    "cat": "like",
@@ -8674,6 +8813,14 @@
     }
    ]
   },
+  "teobalt_like_8": {
+   "who": "teobalt",
+   "cat": "like",
+   "text": "A rematch arranged properly, with the conditions written down",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
   "teobalt_dislike_1": {
    "who": "teobalt",
    "cat": "dislike",
@@ -8778,6 +8925,14 @@
    "how": "",
    "sources": []
   },
+  "teobalt_dislike_7": {
+   "who": "teobalt",
+   "cat": "dislike",
+   "text": "Losing, and anybody who says 'it's only a game' straight afterwards",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
   "teobalt_fear": {
    "who": "teobalt",
    "cat": "fear",
@@ -8832,7 +8987,7 @@
   "teobalt_secret": {
    "who": "teobalt",
    "cat": "secret",
-   "text": "Teobalt is from a small hill town in the mountains, eldest of six in a loud, loving, permanently overstretched family; his mother has multiple sclerosis and he has been the family's project manager since he was ten. Organizing is how he loves people and how he keeps panic at arm's length: if there is a list, there is a future. Wound: when he was fifteen his mother had a relapse on a day he had 'everything under control', and he has never trusted a plan fully since — he just makes more of them. Contradiction: a natural leader who does not believe he is allowed to need anything. Over the first weeks he falls, visibly to everyone but himself, for Freddie Camara (Winifred), who swims everywhere and shouts her facts in capitals: she is the first person who has ever been delighted to have her times written down. Private joke: his rota colors are named after his siblings' temperaments; orange is his brother Luc.\nHe wins the first-year rep election over Gideon Pryce by eleven votes, joins Octavia Sterling's council and admires her efficiency until he notices who she dines with. When the school calls the first collapse a seizure he believes it — institutions are supposed to tell the truth. By the third, he has a private incident log (dates, places, who found them, what the official notice said) that is the best timeline anyone has; it is evidence. Curfew logistics, buddy systems, a sign-out sheet for the Commons: all his. His crisis comes when he realizes Octavia is suppressing what the council knows on Marrow's advice: he has to choose between the minutes and the truth, and the first time in his life he breaks procedure — leaks the log to Bex — is his arc. He is not a fighter; he is the reason forty other people are where they need to be on the night it matters.",
+   "text": "Teobalt is from a small hill town in the mountains, eldest of six in a loud, loving, permanently overstretched family; his mother has multiple sclerosis and he has been the family's project manager since he was ten. Organizing is how he loves people and how he keeps panic at arm's length: if there is a list, there is a future. Wound: when he was fifteen his mother had a relapse on a day he had 'everything under control', and he has never trusted a plan fully since — he just makes more of them. Contradiction: a natural leader who does not believe he is allowed to need anything. Over the first weeks he falls, visibly to everyone but himself, for Freddie Camara (Winifred), who swims everywhere and shouts her facts in capitals: she is the first person who has ever been delighted to have her times written down. Private joke: his rota colors are named after his siblings' temperaments; orange is his brother Luc.\nHe wins the first-year rep election over Gideon Pryce by eleven votes, joins Octavia Sterling's council and admires her efficiency until he notices who she dines with. When the school calls the first collapse a seizure he believes it — institutions are supposed to tell the truth. By the third, he has a private incident log (dates, places, who found them, what the official notice said) that is the best timeline anyone has; it is evidence. Curfew logistics, buddy systems, a sign-out sheet for the Commons: all his. His crisis comes when he realizes Octavia is suppressing what the council knows on Marrow's advice: he has to choose between the minutes and the truth, and the first time in his life he breaks procedure — leaks the log to Bex — is his arc. He is not a fighter; he is the reason forty other people are where they need to be on the night it matters.\nWORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it. A loss feels like the plan failing, which is the day his mother relapsed under 'everything under control', so he argues with the evidence: the excuses are always procedural (the light, the clock, the order of play, the table, a rule nobody else noticed), never personal, and he gets offended quickly. He hears himself doing it and cannot stop. An hour or a day later he comes back, sheepish, and apologizes at great length, in numbered parts; the apology is entirely sincere, and so was the sulk. FREDDIE helps him over the campaign: she grew up losing to five brothers at everything and loses loudly, cheerfully, and at once ('FACT: I LOST! It was BRILLIANT!'). Stages: (1) Day ~12 on, the cove: she beats him in a race between the lanes, he disputes the rope, she disputes his dispute at volume four, and he apologizes on the steps of bungalow 4 an hour later; she makes it a rule — whoever loses says 'well swum' first and argues after breakfast. (2) He loses something small in public and gets as far as 'well swum' before the excuses, and the excuses come out shorter. (3) He loses something that matters (a council vote, a Freshman Cup game, a ladder place he needed) and catches himself mid-excuse, in front of people. (4) Late, he loses something real and shakes the winner's hand first, and then goes to find Freddie. Never fully cured: he only gets faster at the apology.",
    "deep": true,
    "how": "",
    "sources": []
@@ -28267,9 +28422,9 @@
   "magnus_2": {
    "who": "magnus",
    "cat": "trait",
-   "text": "He changes his deck every week or two to whatever the numbers favor.",
+   "text": "He really does change his deck every week or two: always a Starter or Structure Deck nobody else on campus is playing, unmodified, and he drops it the day after Rowan beats it.",
    "deep": false,
-   "how": "Play him twice.",
+   "how": "Play him in different weeks; he names the week's deck and its win rate as a greeting.",
    "sources": [
     {
      "scene": "chat_magnus",
@@ -28697,7 +28852,7 @@
   "magnus_secret": {
    "who": "magnus",
    "cat": "secret",
-   "text": "Magnus is the only son of Aurelio 'The Great' Prospero, a touring illusionist, and spent his childhood in a spangled waistcoat being sawn in half. His father's creed, delivered nightly: the audience remembers one name, and the other person on the stage is furniture. Magnus left the act at fourteen, found a ladder where position is a number nobody can take away with a flourish, and has been climbing it ever since with his father's work ethic and none of his joy. For two years he has sat one rank below Best_Tarleinn. He has built the whole thing into a rivalry — forty-one losses cataloged, a red circle on the window — and what he cannot forgive is not that Rowan beats him, but that Rowan does it from a cracked phone in a laundromat, on one deck he obviously loves, without knowing Magnus exists. It offends his entire theory of the world, which is that resources, preparation and the best list win. He has no deck of his own because he has never let himself love one: a favorite is a liability. Contradiction: the least sentimental player in the year is driven entirely by a feeling he will not name, and the name is 'look at me'.\nHis rivalry is one-sided and very aggressive: he challenges Rowan on the ladder whenever the rules allow, turns up at his matches to take notes, trash-talks on the stream, and will go on doing so. He is not malicious — he is honest about results, shakes hands, and is quietly fair to weaker players — and he is desperately easy to wound by indifference. The way to him is to remember one of the forty-one games. Ophelia Capulet, who beat him with a deck he had dismissed and did not even look pleased, has got under his skin as a rival.\nFrom Day 30 the ladder acquires a problem he cannot solve: a Commons nobody climbing faster than is arithmetically reasonable. He is the first to chart it and the first to be beaten by it in a ranked game (around Day 36), and it does not gloat, which he finds unbearable. In the weeks that follow he rotates decks at it like a man trying keys. Not in the default order, but he is a standing risk: he declares rivalries out loud, which is exactly the conflict it needs, and he would accept a formal rematch on any terms, even the stake it always names: his memories.",
+   "text": "Magnus is the only son of Aurelio 'The Great' Prospero, a touring illusionist, and spent his childhood in a spangled waistcoat being sawn in half. His father's creed, delivered nightly: the audience remembers one name, and the other person on the stage is furniture. Magnus left the act at fourteen, found a ladder where position is a number nobody can take away with a flourish, and has been climbing it ever since with his father's work ethic and none of his joy. For two years he has sat one rank below Best_Tarleinn. He has built the whole thing into a rivalry — forty-one losses cataloged, a red circle on the window — and what he cannot forgive is not that Rowan beats him, but that Rowan does it from a cracked phone in a laundromat, on one deck he obviously loves, without knowing Magnus exists. It offends his entire theory of the world, which is that resources, preparation and the best list win. He has no deck of his own because he has never let himself love one: a favorite is a liability. Contradiction: the least sentimental player in the year is driven entirely by a feeling he will not name, and the name is 'look at me'.\nHis rivalry is one-sided and very aggressive: he challenges Rowan on the ladder whenever the rules allow, turns up at his matches to take notes, trash-talks on the stream, and will go on doing so. He is not malicious — he is honest about results, shakes hands, and is quietly fair to weaker players — and he is desperately easy to wound by indifference. The way to him is to remember one of the forty-one games. Ophelia Capulet, who beat him with a deck he had dismissed and did not even look pleased, has got under his skin as a rival.\nFrom Day 30 the ladder acquires a problem he cannot solve: a Commons nobody climbing faster than is arithmetically reasonable. He is the first to chart it and the first to be beaten by it in a ranked game (around Day 36), and it does not gloat, which he finds unbearable. In the weeks that follow he rotates decks at it like a man trying keys. Not in the default order, but he is a standing risk: he declares rivalries out loud, which is exactly the conflict it needs, and he would accept a formal rematch on any terms, even the stake it always names: his memories.\nTHE DECK OF THE WEEK (author, 8.12.2026: he really does it): he rotates through every Starter and Structure Deck nobody else at the Academy plays (deckPool), unmodified, a new one most Mondays and always the day after Rowan beats him. It is the creed in practice: a favorite is a liability, so nothing is allowed to become one. Under it, each new deck is another key tried in the same lock; the one list he will not touch is Rowan's own.",
    "deep": true,
    "how": "",
    "sources": []
@@ -28724,7 +28879,7 @@
   "magnus_deck": {
    "who": "magnus",
    "cat": "deck",
-   "text": "Plays This Week: … (rotates; whatever tops the ladder).",
+   "text": "Plays This Week: … (a different Starter or Structure Deck every week or two, from the lists nobody else on campus plays; see deckPool).",
    "deep": false,
    "how": "Deck talk (flag deck_known_magnus).",
    "sources": []
@@ -69757,7 +69912,7 @@
   "noor_x_gavel_brooch": {
    "who": "noor",
    "cat": "body",
-   "text": "She pins her hijab with a tiny silver gavel brooch.",
+   "text": "She pins her hijab with a tiny gold gavel brooch.",
    "deep": false,
    "how": "",
    "sources": [
@@ -74875,7 +75030,7 @@
   "maisie_x_table_tech": {
    "who": "maisie",
    "cat": "trait",
-   "text": "She is a table tech on the Auxiliary track and wears the black jacket, often knotted round her waist.",
+   "text": "She is a table tech on the Auxiliary track and wears the black jacket open over her overalls, sleeves shoved up.",
    "deep": false,
    "how": "",
    "sources": [
@@ -89137,7 +89292,7 @@
   "lilia_x_looks": {
    "who": "lilia",
    "cat": "body",
-   "text": "In the team photo she stands half turned away from the camera: long dark-blue hair under a gold circlet, red jacket, captain's armband.",
+   "text": "In the team photo she smiles straight into the lens, the same smile as on the Pro League poster, and her eyes are somewhere past the camera: long dark-blue hair under a gold circlet, red jacket, pale-blue tie.",
    "deep": false,
    "how": "",
    "sources": [
@@ -109084,6 +109239,26 @@
    ],
    "added_by": "k62"
   },
+  "freddie_x_well_swum": {
+   "who": "freddie",
+   "cat": "habit",
+   "text": "She is teaching Teobalt to lose. Her rule: whoever loses says 'well swum' first, and argues after breakfast.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "tf_race",
+     "file": "44-teobalt-freddie.js",
+     "day": 14,
+     "from": "06:30",
+     "to": "07:15",
+     "how": "seen",
+     "learner": "rowan",
+     "note": "frühestens zwei Tage nach tf_coda, Wasserkante der Bucht"
+    }
+   ],
+   "added_by": "k63-eigenheiten"
+  },
   "ines_x_lisbon_card": {
    "who": "ines",
    "cat": "history",
@@ -110538,7 +110713,7 @@
    "v": 4,
    "from": 0,
    "label": "dating",
-   "text": "Her 'floor': the one part of her life that is not about being the best. Together since first year.",
+   "text": "Her 'floor': the one part of her life that is not about being the best, and the one person in front of whom she never wears the idol's face. Together since first year.",
    "public": true
   },
   "lilia>dom": {
@@ -110552,7 +110727,7 @@
    "v": 4,
    "from": 0,
    "label": "best friends",
-   "text": "The only person who has never wanted anything from her.",
+   "text": "The only person who has never wanted anything from her, and who has seen all three faces and stayed.",
    "public": true
   },
   "lilia>rox": {
@@ -110580,7 +110755,7 @@
    "v": -1,
    "from": 0,
    "label": "rivals",
-   "text": "The nearest thing to a real opponent she has had; three matches, three wins, all of them close enough to enjoy.",
+   "text": "The nearest thing to a real opponent she has had; three matches, three wins, all of them close enough to enjoy. In the closest, Isolde saw the smile go, and Lilia liked her better for it.",
    "public": true
   },
   "lilia>kenji": {
@@ -111441,7 +111616,7 @@
    "v": 1,
    "from": 1,
    "label": "roommates",
-   "text": "Rare Hall 102. The best-run room on the island: a shared sheet on the door headed ROOM — PATCH NOTES, now on version nine.",
+   "text": "Rare Hall 102. The best-run room on the island: a shared sheet on the door headed ROOM — PATCH NOTES, now on version nine. Beat him in the last placement round and received, at eleven that night, a nineteen-minute apology in five numbered parts.",
    "public": true
   },
   "teobalt>eberhart": {
@@ -111497,7 +111672,7 @@
    "v": 3,
    "from": 4,
    "label": "crush",
-   "text": "He times her swims, keeps a column on her in four colors of ink and calls it logistics. Everybody can see it before he can.",
+   "text": "He times her swims, keeps a column on her in four colors of ink and calls it logistics. Everybody can see it before he can. She is also, without either of them putting it that way, teaching him how to lose.",
    "public": true
   },
   "viktor>tomi": {
@@ -115501,7 +115676,7 @@
    "v": 1,
    "from": 1,
    "label": "roommates",
-   "text": "Teobalt accepts feedback in writing and returns it numbered. Jun-ho has never been so content.",
+   "text": "Teobalt accepts feedback in writing and returns it numbered. Jun-ho has never been so content. Jun-ho beat him in the placements and was told the table had the light; the apology came at eleven and he timed it.",
    "public": true
   },
   "junho>maisie": {

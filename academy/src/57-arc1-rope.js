@@ -493,7 +493,7 @@ scene("umb_lamp", {
         N("You take it down. He hears it come off the shelf; you can tell by his back. He lets you.")] }
     ] },
     N("Most of a page is weather. Then, in the same careful hand: Took off one man, N shore, eleven weeks ashore by his count. Would not let go of a sack of notebooks. Did not charge him."),
-    N("On the wall over the shelf hangs a photograph: a boy of thirteen at the oars of a small boat, and in the stern a much thinner man wrapped in a blanket, with a shock of dark hair and round glasses."),
+    N("On the wall over the shelf hangs a photograph: a boy of thirteen at the oars of a small boat, and in the stern a much thinner man wrapped in a blanket, with a shock of dark hair and heavy, bushy eyebrows."),
     LEARN("silas_x_log_north_shore"),
     { choice: [
       OPT("\"Is that you, at the oars?\"", [
