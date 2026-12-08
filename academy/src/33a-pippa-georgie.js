@@ -196,10 +196,12 @@ scene("ferry_pippa_georgie", {
     PHOTO("rowan_frame_eleven", "Frame thirty-four: Rowan, rope, pocket", { who: ["rowan"] }),
     { say: "pippa", text: "\"Frame thirty-four. Rowan, rope, pocket.\" She blows on the pencil, which cannot need it. \"I'm doing everybody before we dock. Thirty-eight faces, before anyone's learned which face to make here. On film, so one go at every second, and no deleting.\"" },
     LEARN("pippa_x_all_faces", "pippa_4", "pippa_7"),
+    { text: "She turns the camera so that you can see it properly: dented brass at the corners, a strap mended with fishing line." },
+    { say: "pippa", text: "\"It was my grandfather's. There's a light leak in one corner; I say it gives them character.\"" },
     { say: "georgie", text: "\"If it's bad, you just have to be sorry about it afterwards.\" She says it like a quotation." },
     { say: "pippa", text: "\"She *listens*. Nobody warned me she listens.\"" },
     { flag: "pippa_film" },
-    NOTE("pippa", "Shoots on film: one go at every second, no deleting."),
+    NOTE("pippa", "Shoots on film, on her grandfather's old camera: one go at every second, no deleting."),
     { when: (s)=>!!s.flags["found_lenscap"]&&!s.flags["lenscap_returned"], think: "The gray sock on her lens. And in your pocket, a black lens cap with LUND P. scratched inside it." },
     { when: (s)=>!!s.flags["found_lenscap"]&&!s.flags["lenscap_returned"], scene: "pippa_lenscap" },
     { when: (s)=>!!s.flags["ship_knows_wildcard"], jump: "known" },
@@ -311,6 +313,12 @@ scene("ferry_pippa", {
         { flag: "georgie_wants_game_now" }
       ] },
       { text: "Leave her to the light.", steps: [
+        // Einmalig: Pippa zeigt den Schatten der Reling.
+        { when: (s)=>!s.flags["pippa_showed_shadow"], say: "pippa", text: "\"Before you go — look. No, lower.\"" },
+        { when: (s)=>!s.flags["pippa_showed_shadow"], text: "You look. The shadow of the rail lies across the wet planks in five straight lines, like music paper, and tilts a little each time the ship rolls." },
+        { when: (s)=>!s.flags["pippa_showed_shadow"], say: "pippa", text: "\"In twenty minutes the sun's over the funnel and it's gone. Nobody will ever know it was there. Except me. And now you. Sorry, you're implicated.\"" },
+        Object.assign({ when: (s)=>!s.flags["pippa_showed_shadow"] }, AFF("pippa", 1, "Looked where she pointed")),
+        { flag: "pippa_showed_shadow" },
         { text: "She is already squinting past you at something only she can see. You leave her to it." }
       ] }
     ] },
@@ -587,6 +595,14 @@ scene("chat_georgie", {
         { say: "georgie", text: "\"People share them. Everyone. Even the people who lost. It's the only time I'm in a room where nobody's looking at the table.\" A tiny, private smile. \"I like that part very much.\"" },
         LEARN("georgie_x_after_handshake"),
         { choice: [
+          { text: "\"Really? I'd have guessed lifting the trophy.\"", steps: [
+            { say: "rowan", text: "\"Really? I'd have guessed lifting the trophy.\"" },
+            { say: "georgie", text: "\"…Oh.\"" },
+            { text: "Something closes, very politely, behind her eyes." },
+            { say: "georgie", text: "\"The trophy's nice too.\" She says it the way she must have said it to a hundred people with microphones. \"Thank you for asking.\"" },
+            { flag: "georgie_winning_push" },
+            AFF("georgie", -1, "Asked about the trophies")
+          ] },
           { text: "\"I'll bring sandwiches.\"", steps: [
             { say: "rowan", text: "\"I'll bring sandwiches.\"" },
             { text: "She looks at you for a long second." },
@@ -602,7 +618,7 @@ scene("chat_georgie", {
             NOTE("georgie", "Sandwich rulings: cheese, never tuna.")
           ] }
         ] },
-        AFF("georgie", 2, "Liked the sandwich part too"),
+        Object.assign({ when: (s)=>!s.flags["georgie_winning_push"] }, AFF("georgie", 2, "Liked the sandwich part too")),
         { flag: "chat_georgie_x" },
         NOTE("georgie", "Likes the part of a tournament after the last handshake, when people share sandwiches."),
         { time: 3 }

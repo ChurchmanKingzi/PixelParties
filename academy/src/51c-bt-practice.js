@@ -54,6 +54,9 @@ scene("bt_fetch", { steps: [
   { when: WITH("inya"), say: "inya", text: "[[inya|Inya]] plants herself in front of you with her deck box under her arm. \"Battle Team. Three o'clock. I'm watching how the vice-captain sequences. You can come and be quiet next to me.\" It is not a question." },
   { when: WITH("magnus"), say: "magnus", text: "[[magnus|Magnus]] falls into step beside you, tablet first. \"Four minutes ten from the Terraces to the Arena. Practice starts at three. I've left at two forty-nine. You're on the way.\"" },
   { when: WITH("magnus"), say: "magnus", text: "\"The vice-captain logs every game. I want to see what he logs.\"" },
+  { when: (s) => WITH("magnus")(s) && s.duels["or_magnus_ranked"] === "won", say: "magnus", text: "\"I've replayed this morning nine times.\" Still to the tablet. \"You win it in seven. I'd like to know what the other two were.\"" },
+  { when: (s) => WITH("magnus")(s) && s.duels["or_magnus_ranked"] === "lost", say: "magnus", text: "\"This morning's stamp is still on the board. I checked on the way.\" A small pause. \"Twice.\"" },
+  { when: (s) => WITH("magnus")(s) && !!s.flags["or_magnus_later"] && !s.flags["or_magnus_ranked"], say: "magnus", text: "\"'This week' is still open, Vance. The model has noticed.\"" },
   { when: WITH("gideon"), say: "gideon", text: "[[gideon|Gideon]] stops beside you in his white gloves as if by chance. \"Vance. I'm told the Battle Team plays at three. One ought to see what one is aiming at.\" A small pause. \"You may sit with me. The Tower has the good bench.\"" },
   { when: WITH("gideon"), text: "It is, unmistakably, an invitation. He walks off as if you had already accepted it." },
   { run: (s) => { s.minutes = Math.max(s.minutes, HM(14, 58)); s.location = "great_arena"; } },
@@ -72,12 +75,12 @@ scene("bt_practice", { background: "great_arena", steps: [
   { when: WITH("magnus"), say: "magnus", text: "[[magnus|Magnus]] chooses a seat level with the scoreboard, sets his tablet on his knees and starts a fresh page headed with today's date." },
   { when: WITH("gideon"), say: "gideon", text: "The Tower bench is cushioned. [[gideon|Gideon]] sits on it as if it had been put there for him, and moves his gloves an inch so you can sit, too." },
   { when: ALONE, text: "You find a seat halfway up, between a Rare girl doing homework and two Tower boys arguing about a deck list." },
-  N("Up on a rigging platform at the edge of the stage, a slight second-year with a headset has one hand on a lighting desk. At a long table below the stage a third-year with a black ledger and a brass stamp sits very straight and waits for something to stamp."),
+  N("Up on a rigging platform at the edge of the stage, a slight second-year with a headset has one hand on a lighting desk. At a long table below the stage [[zeynep|Zeynep]], the stamp from the placements, sits very straight behind her black ledger and waits for something to stamp."),
   N("At three exactly the house lights drop. The stands go quiet in a ripple, the gray end last."),
 
   // ── Rox eröffnet ──
-  N("A tall woman with a whistle and a stopwatch walks out onto the stage. She doesn't need a microphone and doesn't use one."),
-  ROX("\"Afternoon. Coach Delgado. Physical Conditioning, Tuesdays; the Battle Team, every weekday, three till six. Stands are open. Don't clap during drills.\""),
+  N("[[rox|Coach Delgado]] walks out onto the stage, whistle and stopwatch, the same as this morning. She doesn't need a microphone and doesn't use one."),
+  ROX("\"Afternoon. The Battle Team practices every weekday, three till six. Stands are open. Don't clap during drills.\""),
   ROX("\"First practice of term, the new year gets the show. Once. Enjoy it. Tomorrow it's drills and you'll be bored.\" She looks up at the rigging. \"Villaluz.\""),
   MET("rox", "Coach Delgado"),
   GANI("A voice from the headset speakers, slightly too close to the microphone, then corrected: \"Ladies and gentlemen. First-years. Your Battle Team.\""),
@@ -86,7 +89,7 @@ scene("bt_practice", { background: "great_arena", steps: [
   // ── Priya ──
   GANI("\"First reserve. Second year, Rare Hall. Deck: Pew-Pew! Priya Raman.\""),
   N("A spotlight finds the players' tunnel. Out of it walks a girl with a long black braid and a leather guard on her left wrist, upright, unhurried, a gray-rimmed pin on her red jacket. Over her head the hologram fills in: a hooded archer drawing a bow, Bow Sniper Darge, and a single arrow loosed across the whole width of the hall."),
-  N("She stops at her mark, turns to the stands and nods once, exactly. She does not wave. Her eyes go, briefly, to the white bench and then to the far end of the gray rows, where [[rana|a girl in a Commons jacket]] sits alone with her arms folded and looks anywhere but at her."),
+  N("She stops at her mark, turns to the stands and nods once, exactly. She does not wave. Her eyes go, briefly, to the white bench and then to the far end of the gray rows, where [[rana|Rana]] sits alone with her arms folded and looks anywhere but at her."),
   MET("priya", "Priya Raman"), LEARN("priya_1"),
 
   // ── Kenji ──
@@ -118,7 +121,7 @@ scene("bt_practice", { background: "great_arena", steps: [
 
   // ── Dom ──
   GANI("\"Vice-captain. Third year, Spectral. Deck: Endgame Study. Dominic Achterberg.\""),
-  N("[[dom|A tall third-year in rimless glasses]] walks out of the tunnel precisely on his name, hands behind his back, a slim tablet under one arm. His collar looks ironed; so, somehow, does his face. Over him the hologram lays out a chessboard of light, and a black king in a crown of iron steps onto it, Kasperov, the King of Kings, with pawns falling into line in front of him, square by square."),
+  N("[[dom|Dom]] walks out of the tunnel precisely on his name, hands behind his back, a slim tablet under one arm. His collar looks ironed; so, somehow, does his face. Over him the hologram lays out a chessboard of light, and a black king in a crown of iron steps onto it, Kasperov, the King of Kings, with pawns falling into line in front of him, square by square."),
   DOM("He stops at the microphone. \"Correction. Sixty-three and a half percent, not sixty-four.\" He looks up at the rigging. \"The win rate you were about to read out. You round up. Objectively, I don't.\""),
   GANI("A long pause from the speakers. \"…Thank you, Dom.\""),
   MET("dom", "Dominic Achterberg"), LEARN("dom_1"),
@@ -137,7 +140,7 @@ scene("bt_practice", { background: "great_arena", steps: [
   N("A groan from somewhere in the Spectral rows: they know how this goes. A cheer from everyone else, who don't."),
   N("Dom sits down, opens the tablet, and lays out his deck in four exact piles. He has a page of notes. You can see from the third row that it is headed SAOIRSE · LAST 200 and that it has subheadings."),
   N("Saoirse sits down cross-legged on her chair, shuffles one-handed, finishes the apple and sets the core on the corner of the table, where the scorer looks at it as if it were a procedural matter."),
-  ZEY("[[zeynep|The girl with the ledger]] lifts her stamp an inch. \"Exhibition. Not ranked, not stamped. Players, ready.\""),
+  ZEY("[[zeynep|Zeynep]] lifts her stamp an inch. \"Exhibition. Not ranked, not stamped. Players, ready.\""),
   N("Over the stage, the hologram splits the board in two, and the hall leans forward."),
   N("TURN ONE. Dom plays like a clock: a Pawn of Kings forward, then another, the chessboard of light filling square by square. On her side of the table Saoirse plays Coffee, and drinks some actual coffee, and passes."),
   N("TURN TWO. Knights out, both, on the exact squares his notes predicted. His King castles behind them. Saoirse summons a little Deepsea Primordium, looks at it fondly, and lets it slip back under the hologram's water the moment it is attacked. She draws a card for it. She seems pleased about the card."),

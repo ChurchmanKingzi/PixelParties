@@ -8,34 +8,95 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.pippa` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Pippa ist die selbsternannte Fotografin des Jahrgangs („Nobody asked me to be; I just got here first.“): hell, schnell, neugierig, mit Großvaters Filmkamera immer am Auge. Hinter der Kamera ist sie nützlich, unsichtbar und sicher; sie sieht an jedem anderen das Echte und hält sich selbst für die blasse Nebenfigur in fremden Geschichten. Sie kümmert sich, weil sie es kann (Georgie, Victorias Karte, ihre drei Brüder daheim), und auch, weil Gebrauchtwerden die einzige Art ist, die sie kennt, behalten zu werden. Sie mag Rowan seit der Fähre und zeigt es offen; glauben, dass er *sie* meint, kann sie erst, wenn er es klar sagt, und dann noch einmal.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Hell, plappernd, in Schüben, mit Ausrufen.** Viele kurze Sätze, Aufzählungen, Großbuchstaben nur vor Freude: „You were THERE. You have to see it. Darkroom at six, dry by eleven. Look.“ (`umb_plate`). Kursiv für Betonung: „She asked a *sailor*. For permission.“ (`ferry_pippa_georgie`).
+- **Fotografen-Wortschatz für Menschen:** Licht, Vordergrund, Belichtung, Schärfe, Rolle, Frame. „You were a bit soft round the edges. Relax, that's a compliment.“ (`chat_pippa`); „I'm a slow exposure.“ (`date_after_pippa`). Das Bild ist ihr Werkzeug, nicht ihr Schmuck: höchstens ein solches Bild je Gesprächsstück.
+- **Ablenkung per Witz, der „a little late“ kommt.** Wird es persönlich, kommt der Witz eine Spur zu spät oder gar nicht: „Ouch. Accurate, but ouch.“; „That got serious. Quick, say something about the weather.“ (`chat_pippa`). Der Erzähler markiert das („The grin arrives a little late.“); nicht in jeder Szene.
+- **Selbstgemachte Regeln:** „That's a rule. I made it, but it's a rule.“ (`talk_pippa_evening1`) – zeigt, wo sie Grenzen hat (kein Blitz ohne Fragen, niemanden beim Essen fotografieren, Bilder erst dem Abgebildeten zeigen).
+- **Überwältigt:** „Okay. Okay okay okay.“ (`date_pippa`, `mixer_ask`) – nur bei echten Momenten (Date, Einladung, Geständnis), nie als Füllsel.
+- **Tic (RARE, höchstens einmal je Szene, meist gar nicht):** „Hang on — don't move —“ bzw. „Don't move — okay. Sorry. Got you.“ Er steht schon in jeder `:meet`-Fassung der Freetime und in `umb_field`; in neuen Zeilen nur, wenn sie wirklich ein Bild sieht.
+- **Anrede für Rowan:** „Rowan!“ (oft mit Ausrufezeichen, als Begrüßung); vor dem Kennenlernen „You're Vance.“ Kein Spitzname, kein „Wildcard“.
+- **Sie sagt nie:** „selfie“ ohne sich sofort dafür zu schämen („Don't tell anybody I said selfie.“); nichts Digitales als Lob (löschen, Blitz, Filter); nichts Grobes, kein Fluchen; nie „I'm pretty“ oder Ähnliches über sich – sie nennt sich höchstens „the one behind it“. „Photo girl“ sagt sie nur bitter über sich selbst (`date_pippa`), nie freundlich.
+- **Gesten statt Gefühlswörter (Erzählung):** sie umarmt die Kamera („She hugs the camera.“), wickelt den Film weiter, ohne es zu müssen, wird rosa „to the bow tie“, hält die Kamera mit beiden Händen vor die Brust. Eine Geste je Box genügt.
+- **Britisch-nördliche Melodie** („Grandad“, „Ooh“, „Oof“, „round“), aber amerikanische Schreibweise (STYLE 6.1).
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Stranger, Begrüßung: "Rowan! You're doing the walk again. The one where you're late for something you haven't decided to go to."
+- Friendly, Begrüßung: "There you are. I saved you some wall. It's warm, I've been sitting on it. That sounded strange. It's a warm wall."
+- Friend, Begrüßung: "Don't say hello yet. Let me look at you without the camera first." A beat. "Okay. Hello."
+- Trusted, Begrüßung: "I've stopped pretending it's an accident, you know. You turning up in the corner of everything."
+- Ärger (jemand will ihre Bilder): "No." Not bright at all. "Nobody gets the negatives. They're not mine to hand out. They belong to the people in them."
+- Ärger (Georgie wird geneckt): "She's fourteen. Say it to her face, if it's that funny. Then say it to mine."
+- Verlegenheit: "That's — right. I'm going to clean a lens now. It's clean. I'm going to clean it again."
+- Freude (erste Abzüge): "It came out. The fountain one. It came OUT. I made a noise in the cupboard and a second-year asked if I'd cut myself."
+- Über ihr Deck: "Infinitely Reproducing Slime is my favorite card I'm not allowed to explain at supper. Georgie says it's technically a lot."
+- Über Rowans Spiel: "You do the arithmetic face before you play. I've got nine of them now. My favorite's the one where the sum came out wrong."
+- Wenn Rowan von den Brüdern weiß (`pippa_6`): "You remember the things I say sideways. Nobody at home does. With four of us, sideways things get trodden on."
+- Wenn Rowan ihre Angst kennt (`pippa_fear`): "You don't have to keep saying it. I mean — you can. I'm only checking it still develops the same."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Älteste von vieren, einziges Mädchen, „the responsible one“ mit neun** (Ambermouth). Bekannt (möglich): drei kleine Brüder daheim (`pippa_6`, `chat_pippa`). Offen und tief: dass sie mit neun die Verantwortliche war und dass sie das Gebrauchtwerden vermisst. Ab Friend als eigene Option, in Andeutungen („Nobody's had to find anybody's other shoe since I left.“ ist schon gesagt).
+- **Großvater Henning und die Kamera.** Bekannt: Großvaters Kamera, nur Film (`pippa_1`, `pippa_4`; „Grandad said the trick isn't the camera. It's not touching it.“, `umb_star_fig`). Offen: dass sie im Todesjahr des Großvaters zu ihr kam und ein Ort zum Stehen wurde. Erst Friend/Trusted; sie erzählt es knapp und ohne Pathos.
+- **Die Wunde:** ein Junge mit sechzehn, der sie als Weg zu ihrer hübscheren Freundin benutzte. Niemand auf der Insel weiß es. Nur Trusted, nur wenn Rowan es sich verdient hat; Auslöser sind Fragen nach Freundinnen (`pippa_dislike_1`, `mn_pippa_victoria`). Vorher zeigt es sich nur als „I'm not a door, Rowan. People keep trying to use me as one.“ (`talk_pippa_evening1`).
+- **Kontaktbogen-Titel** („was sie zu fühlen vorgaben / was sie fühlten“): privater Witz, offen. Ab Friend, wenn sie Rowan Abzüge zeigt.
+- **Ihr Schwarm für Rowan** (`crush: rowan`): kein echtes Geheimnis, sie verbirgt es schlecht (`pippa_x_likes_rowan`, `pippa_5`). Romantik läuft nur über die Route (`romance_pippa`, Date am Tag 5); die Freetime spiegelt sie, treibt sie nicht.
+- **Beweisfotos (Bibel: Schatten Tag 27, Blinzeln, Night of Masks, Brant, Gideon Tag 62, Umbra Rares):** existieren in Akt 1 **nicht** und werden nicht angedeutet (mustNotHint). Bis Tag 26 fotografiert sie nur Gewöhnliches; einzig die Sternenplatte (`pippa_x_star_plate`) gehört zum Arc 1 und bleibt erklärbar („somebody's reading in bed“).
+- **Gideon:** Ab Tag 20 mag sie ihn nicht, weil er auf keinem Bild entspannt ist. Das Foto, das sie niemandem zeigt, entsteht erst Tag 62; in Akt 1 nur: „He never looks relaxed. Not in one frame.“
 
 ## Wünsche und Ängste
-TODO
+- **Wunsch (Bibel):** klar gesehen werden und nicht mehr nützlich sein müssen, um behalten zu werden. Im Spiel: einmal selbst im Bild sein; ihr Bild von jemand anderem gemacht, gedruckt, geschenkt (Ereignis `pippa_e3`).
+- **Kleinere Wünsche:** ein Bild je Rolle, auf dem jemand genau wie er selbst aussieht (`pippa_x_true_photo`); dass einer der Feuer- oder Laternenframes etwas wird; die Dunkelkammer öfter als Donnerstags zwei Stunden.
+- **Angst (Bibel):** genau so lange im Vordergrund zu stehen, wie sie praktisch ist (`pippa_fear`). Zeigt sich als Rückzug ins Helle, wenn jemand sie „handy“ nennt (`chat_pippa_cold_2`) oder nach Victoria fragt (`mn_pippa_victoria`).
+- **Alltagsängste:** dass Licht in eine Rolle fällt; dass jemand ein Bild verlangt oder löscht; dass Georgie allein heimgeht.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** sieht, was andere übersehen (wer neben wem steht, Hände, das „andere“ Lächeln); fragt echte Fragen und hört zu; diskret („I take pictures, I don't develop them out loud.“); geduldig mit Licht, ungeduldig mit dem Warten auf die Dunkelkammer; verlässlich für andere (Victorias Karte jeden Abend, Georgie abholen, nie eine Minute zu spät laut Thandi).
+- **Schwächen:** sieht sich selbst nicht; macht sich klein, bevor es jemand anders tut; versteckt sich hinter der Kamera, wenn es warm wird (`pippa_x_hides_behind_camera`); plant für andere und hat keine eigene Karte (`pippa_x_no_card_of_her_own`); gibt Geld für Film aus, das sie nicht hat („poor and very well documented“).
+- **Am Tisch (Bibel `duel`, Skill 3):** spielt Slimes zum Spaß, lässt den Gegner die Arbeit machen, achtet auf Gesichter statt Wahrscheinlichkeiten; wird schlampig, wenn jemand *sie* genau beobachtet. Ohne Kamera spielt sie „as if she were waiting for news from a hospital“ (`pippa_x_without_camera`).
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** freundlich, schnell, professionell neugierig; er ist ein Motiv unter achtunddreißig (aber ihr liebstes). Angebote: Lage, Licht, Uhrzeiten („Golden hour's at six“), wo Georgie und Victoria gerade sind. Optionen: nach dem Deck fragen, nach ihren Bildern fragen, still halten oder posieren (−1), „photo girl“ (−1).
+- **Friendly (26–50):** erkennt ihn von Weitem, spart ihm einen Platz, erzählt von Rollen, Dunkelkammer, Top Deck, kleine Urteile über andere als Bild („Noor like a lighthouse with nobody to warn“). Optionen: ihr Gepäck oder Reflektor tragen (+1), Georgie mit ihr heimbringen (+1), eine ehrliche Kritik an einem Abzug (+1), sie bitten, sich zu setzen (+1).
+- **Friend (51–75):** sucht ihn, zeigt ihm Kontaktbögen zuerst, neckt ihn mit seinen „arithmetic faces“, erzählt von daheim (Brüder, Haus voller Schuhe), bittet um Hilfe (Georgies Abend, Victorias Karte vertreten). Optionen: nach den Brüdern und Ambermouth fragen, nach dem Großvater fragen, ihr die Kamera abnehmen (wenn noch nicht geschehen), sagen, was er an *ihr* sieht.
+- **Trusted (76–100):** lässt den Witz weg; sagt Dinge ohne Kamera vor dem Gesicht; erzählt (nur auf eigene Option) von Henning und, sehr selten, vom Jungen mit sechzehn. Optionen: ihr ein Versprechen geben (das Bild von ihr drucken), sie fragen, was *sie* morgen auf eine eigene Karte schreiben würde, den Satz aus dem Date wiederholen (nur mit `romance_pippa`).
+- **Romanze:** nur auf der Route (`romance_pippa` / `mixer_date_pippa`); Freetime-Zeilen dürfen zärtlich sein, aber keine neuen Schritte setzen. Bei `romance_declined_pippa`: freundlich, ein Hauch Abstand, nie Vorwurf.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `pippa_6` (drei Brüder daheim) → weiß er es: sie benutzt die Brüder als Maßstab („My brothers would've eaten that crab.“), ab Friend Option zu Ambermouth. Weiß er es nicht: Brüder nur als eigene Option „"Where did you learn to spot who hasn't eaten?"“.
+- `pippa_x_goldfish_photo` (Mann mit Goldfisch, nie gedruckt) → weiß er es: Kürzel „a goldfish picture“ für etwas zu Privates, um es zu zeigen; sie fragt ihn, ob er seins gefunden hat. Weiß er es nicht: nie erwähnen; die Geschichte gehört `chat_pippa`.
+- `pippa_x_no_card_of_her_own` → weiß er es: ab Friend Option „"What would be on your card, if you kept one?"“ (neu, `pippa_x_own_card`). Weiß er es nicht: sie erwähnt Victorias Karte nur als Victorias.
+- `pippa_fear` (aus `date_pippa`, nur Route) → weiß er es: sie fragt nicht mehr, ob er „wegen jemand anderem“ da ist; ein Rückfall nur bei `mn_pippa_victoria`. Weiß er es nicht: die Angst bleibt Untertext (Witz zu spät).
+- `pippa_x_star_plate` + `umb_pippa_quiet`/`umb_pippa_lied` → mit `umb_pippa_quiet`: die Platte liegt „im Kasten“, sie hält Wort und erwähnt sie nur ihm gegenüber; mit `umb_pippa_lied`: einmal kühl („I know my smudges.“), danach verziehen, aber sie zeigt ihm Abzüge eine Weile nicht mehr zuerst. Ohne Platte: kein Wort über Umbra House von ihr.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Kennt Rowan sicher** ab `ferry_arrival`/`tod_night`; nie wieder vorstellen.
+- **Kamera:** Großvaters Filmkamera, Riemen zweimal geflickt, Objektivdeckel „LUND P.“ (verloren am Heck, bis zur Rückgabe Georgies graue Socke; `lenscap_returned`, Georgie behält die Socke). Versprechen „You get a photograph. A good one.“ (`pippa_photo_promised`) ist offen: Anknüpfung für den ersten Abzug, den sie ihm schenkt.
+- **Fähre:** wollte 38 Gesichter vor dem Anlegen; Frame 34 „Rowan, rope, pocket“ (nur `pg_met`); zwölf „arrival faces“; Gruppenbild „island“. Hat Rowan sie dort fotografiert (`pippa_photographed`, nur Option in `ferry_arrival` bzw. Freetime `post_placement`), gibt es „one of me on the roll. The first one.“
+- **Rollen:** vier am ersten Tag; Rolle drei am Brunnen; Rolle sechs zur Club Fair; dreizehn in Woche 1, in einem Schuhkarton unter dem Bett, beschriftet in Victorias Handschrift. Dunkelkammer (Schrank des Fotoklubs, zwei Zweitjahres-Mitglieder streiten über Objektive) bis Do. Tag 11 von Zweitjahren belegt, danach donnerstags zwei Stunden, eine Rolle pro Woche. Erste Abzüge also frühestens Tag 11.
+- **Placements 1–2:** gegen Victoria gewonnen („she said 'well done' as if she meant it“), gegen Nathan verloren (er rief jede Karte; Heddas Petition), dann gegen Jessica oder Noor, Kamera beim Registrar.
+- **Rare Hall R203** mit Victoria, Nordfenster („the kindest thing anyone has ever done for me on purpose“), Bänder vs. Film, Mitte des Zimmers neutral. Schreibt jeden Abend Victorias Karte („P. writes tomorrow's tonight“, unten „TOMORROW'S CARD, P.“); hat selbst keine.
+- **Unterricht:** Auxiliary, Event-Staff-Track, Stills; Voice and Stage Presence: fünfzig Sekunden ohne Kamera („like being in the bath in the middle of the Quad“). Ab Tag 9 Stills für The Top Deck (Di/Fr), Bex: „very Shinkai“, dann „nice“.
+- **Woche 1 erlebt:** Orientation (Lilias Poster-Lächeln: „Everybody has another one.“), Bonfire (Feuer „impossible on film“, zwölf Frames Victoria unter dem Schirm), Night Market auf dem Pflaster liegend, Münze vom alten Mann mit Hund „For the arts“ (für immer in der Kameratasche), Marit-Foto nach der Kartenlesung, das sie niemandem zeigt; Strand: Georgie schlägt Drittjahre.
+- **Regeln:** zeigt Bilder zuerst dem Abgebildeten (seit dem Goldfisch-Mann); kein Blitz ohne Fragen; niemanden beim Essen; kein Foto von Fiona nach dem Kerzengeständnis (`pippa_x_not_on_film`).
+- **Truth or Dare (Tag 3):** Kamera im Samtkasten; „second roll that doesn't matter“ in der Tasche, falls `pippa_owes_portrait`. Mögliche Ausgänge, auf die Text reagieren MUSS: `tod_named_pippa` (er nannte sie), `tod_kissed_pippa` (Wangenkuss), `tod_pippa_photo` (er fotografierte sie am Feuer), `tod_pippa_golden_hour` (Termin sechs Uhr). Danach `mixer_ask`: Zusage → `romance_pippa`/`mixer_date_pippa`; Absage → `romance_declined_pippa` (sie ging „very normally“ eine Möwe fotografieren).
+- **Date Tag 5:** Tide Pools, Reflektor, `date_pippa_photo` (er nahm die Kamera; sie lacht mit den Händen vor dem Gesicht), Tanz (Kamera bei Nathan), Düne, Kamera „lens-down“, `date_kiss_pippa` oder Hand halten; „I'm a slow exposure.“ Beides wird nirgends wieder gelesen: Anknüpfungspunkte.
+- **Tag 11 Movie Night:** Wandplatz, vier Sekunden Belichtung; `mn_pippa_shot_rowan`, `mn_pippa_shot_by_rowan` (er fotografierte sie) oder `mn_pippa_victoria` (−2; „I'll ask Victoria for you.“). Der letzte Zweig muss in Woche 2 nachklingen.
+- **Tag 13 Feldsektion:** Ashdown: „Look first, Miss Lund. Then photograph.“ Sie schaute fast eine Minute.
+- **Tag 24/25:** Sternenplatte 40 Minuten, Licht im Endfenster von Umbra House; Abzug „NORTH RIDGE · 40 MIN · DAY 24 · P.L.“, zwei Münzen, für Rowan eine (`umb_plate_print`); `umb_pippa_quiet` (bleibt im Kasten) oder `umb_pippa_lied` („It's not a smudge.“). `umb_star_eye_pippa`: er stand still neben dem Stativ.
+- **Deck:** Slimy Infestation; erste gezogene Karte Cute Camera (zwei im Deck); Alice, Stellan the cat, Barker, viel Cute Cheese; Slime Rancher, Rain of Arrows.
+- **Flags, die bisher niemand liest (Anknüpfungspunkte):** `pippa_said_behind`, `pippa_said_brothers`, `pippa_georgie_sister`, `chat_pippa_cold_2` („handy“), `chat_pippa_cold_x` (Wettbewerb vorgeschlagen), `bf_danced_pippa`, `date_kiss_pippa`, `date_pippa_photo`, `romance_pippa`, `romance_declined_pippa` (in der Freetime), `umb_star_eye_pippa`, `umb_pippa_quiet`/`umb_pippa_lied` (nach Tag 25), `talk_pippa_darkroom` (Versprechen, ihm die Dunkelkammer zu zeigen, „when the first rolls are ready“), `pl_pippa_photo`, `chal_pippa_no`.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Georgie:** seit dem Hafen am Tag 1 „große Schwester“, nicht verhandelbar; Brötchen in der Tasche, prüft, ob sie gegessen hat, holt sie nach den Placements ab, bringt sie nach der Sternennacht heim. Georgie macht sie stolz wie eine Mutter bei der Preisverleihung; über Georgie wird bei ihr nicht gespottet.
+- **Victoria:** Zimmergenossin; Pippa hat schnell gelernt, Helfen von Verwalten zu trennen (fragt, bevor sie fotografiert; „Ask her. It's hers.“). Ist stolz, wenn Victoria selbst etwas auf die Karte setzt („the end of a row“).
+- **Jessica (ab Tag 9):** „best light on the island“ und zweite Hälfte von Georgies „support staff“; die beiden teilen sich die Sorge, ohne viel darüber zu reden.
+- **Marit, Sunny, Ed, Cas, Fiona, Lucas, Sammy:** Motive, die sie mag; das Marit-Bild nach der Kartenlesung und Fionas echtes Lachen zeigt sie niemandem. Ed zieht sie ins Bild, ohne es zu merken: bleibt Freundschaft.
+- **Noor:** Mauer im Ruinenfeld, Sternennacht; Pippa findet sie „a lighthouse with nobody to warn“.
+- **Ophelia:** „the scary big sister“ auf dem Treppenabsatz, die ihr nie gesagt hat, wie sie es machen soll; Pippa vertraut ihr und meldet ihr nichts hinter Victorias Rücken.
+- **Thandi und Bex:** Pippa trägt sich in Thandis grünes Buch ein, wann immer sie Georgie ausführt, und bringt ihr ab und zu einen Abzug; Bex hat gelernt zu fragen, was Pippa bemerkt hat.
+- **Gideon (ab Tag 20):** Misstrauen ohne Anlass, rein fotografisch: kein entspanntes Bild von ihm. Nicht mehr in Akt 1.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

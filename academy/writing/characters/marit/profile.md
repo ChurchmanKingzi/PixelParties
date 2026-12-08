@@ -8,34 +8,107 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.marit` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jedem Ort eine Bühne (Poller, Torbogen, Koffer, Düne), aus jedem Menschen eine Rolle und aus jeder Niederlage einen „tragedy in three acts“. Das ist echt, sie liebt das Spektakel und ist gut darin, aber es trägt Last: Hinter der Lautstärke steht ein Haus, in dem es still geworden ist, und die Überzeugung, dass die Stille hereinkommt, sobald sie aufhört. Darum gibt es zwei Stimmen, die große für den letzten Rang und die kurze, trockene „ordinary voice“, die die Wahrheit sagt und sich sofort wieder versteckt. Was sie gewinnt, ist nicht Applaus, sondern jemand, der auf die leise Stimme antwortet und dableibt, wenn der Saal leer ist. Ihr Deck (Phoenix Encore) ist ihr Glaubensbekenntnis: Etwas, das zurückkommt, ist die einzige Siegbedingung, an die sie glaubt.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Zwei Register in einer Box.** Erst die große Zeile (Ausrufe, `**FETT**` für Lautstärke, `*kursiv*` für Betonung, Bühnenwörter), danach mit Erzähler-Marke „Ordinary:“ / „quick and ordinary“ / „The ordinary voice“ die kleine Korrektur: „"Ladies and gentlemen, the gate is OPEN!" … "It's always open. I just like saying it."“ (`91-ambient.js`). Die kleine Zeile ist kurz, schlicht, oft eine Selbstkorrektur oder ein Geständnis. Nicht jede Zeile braucht beide Hälften; etwa jede zweite bis dritte.
+- **Je ernster, desto weniger Großbuchstaben.** In echten Momenten nur noch die leise Stimme: „No capitals at all.“ (`isle_marit`, nach verlorenem Placement), „"You came." The ordinary voice. "People say they'll come."“ (`date_marit_dune`). Danach kommt die Lautstärke oft „a beat too late“ zurück („"**ANYWAY!**"“, `talk_marit_post_placement`).
+- **Theaterwortschatz** statt Vergleichen: act one/two, curtain, exeunt, the back row, the stalls, entrance, sequel, interval, critics, cameo, places. Sie besetzt alle („the Tragic Artist“, „the Raven“, „Dark Stranger“, „my nemesis“). Leicht nördlicher Tonfall in der Wortwahl („I shan't look“, „Darling.“), Rechtschreibung amerikanisch.
+- **Sie gibt Zeilen zurück und nennt den Urheber:** „That's going in my notebook. With your name on it: I *credit*.“ (`chat_marit`). Gute Sätze anderer greift sie mit Dank auf, nie still.
+- **Anrede für Rowan:** laut „Rowan Vance“ (Vor- und Nachname), als Rolle „BROODING STRANGER“ (nur mit `marit_cast_rowan`), „STORM-BRINGER“ (nach `flag_marit_game`), „PROTAGONIST“, öffentlich „the Wildcard“; selten „darling“ (nur in der großen Stimme). In der leisen Stimme schlicht „Rowan“ („Night, Rowan.“, `tod_night`).
+- **Tic:** theatralischer Auftakt („**BEHOLD!**“, „**ALAS!**“), höchstens einmal je Szene, in den meisten gar nicht. Die Pool-Zeile „ALAS! … it builds up“ ist schon die Pointe dazu; nicht erklären.
+- **Was sie NIE sagt:** „calm down“ zu irgendwem; etwas Zynisches über Dinge, die andere lieben; Spott über jemanden, der vor Publikum zittert; etwas Privates in der großen Stimme (Privates kommt nur leise). In Akt 1 nie den Tod ihres Bruders, nie „drowned“, nie Jonas' Namen vor der Freigabe (s. Geheimnisse). Sie bittet nie um Mitleid und sagt nie schlicht „I'm sad“; sie sagt „A bit.“
+- **Länge:** große Zeilen dürfen voll sein, die leise Hälfte bleibt unter ~90 Zeichen. Ein Vergleich je Box höchstens, meist gar keiner; die Bühne ist ihr Bild, nicht „like a …“.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Stranger, Begrüßung: "Rowan Vance! *Enter*, stage left! You've walked into the middle of a scene." Ordinary: "It's a good one. Stay for the end."
+- Friendly, Begrüßung (mit `marit_cast_rowan`): "The **BROODING STRANGER**, on schedule!" Ordinary: "I was hoping you'd come this way. I didn't plan it. Much."
+- Friend, Begrüßung: "There you are." The ordinary voice first, for once; then, catching up with herself: "I mean — *behold!*"
+- Trusted, Begrüßung: "Hi." She leaves it there. "That's all. I wanted to say it at normal size."
+- Ärger: "No. Don't 'Marit' me in that voice." Ordinary, and flat. "Say the actual thing, or don't."
+- Ärger über Spott an Schwachen: "Laugh at the play all you like. Laugh at the girl who forgot her line and you're out of my theater. *Out.*"
+- Verlegenheit: "I'm not blushing. It's the lighting." There is no lighting. "It's *ambient* lighting."
+- Freude: "Nathan came to rehearsal! With a *notebook!* He wrote down the **BLOCKING!**" Ordinary: "Nobody's ever written down my blocking."
+- Karten: "The Phoenix came on turn nine. *Nine!* I'd lost everything I loved by turn six." Ordinary: "That's the deck working. That's how it's meant to feel."
+- Deck, auf „play something faster“: "Faster decks end faster." Ordinary: "I like a long last act. Somebody has to."
+- Wenn Rowan von dem leeren Kissen weiß und nicht nachfragt: "You didn't ask about the cushion again." Ordinary, after a while. "Thank you. That's the whole review."
+- Vor einem großen Auftritt Rowans (mit `marit_knows_stagefright`): "Front row, left of the aisle. Don't look for me before the first card. After that, look all you like."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Jonas (tief, Bibel `secret`, `marit_9`).** Ein sechs Jahre älterer Bruder, das ganze Publikum ihrer Kindheit; er ertrank vor einem Trawler, als sie fünfzehn war. Auf der Insel weiß es niemand. Erzählt ist nur der Rand: Er spielte den Jungen in „The Sandwich of Destiny“ (`marit_x_brother`, `chat_marit`), das leere Kissen ist „for somebody who used to clap at everything I did … Not here.“ (`mn_dark_marit`, nur mit Nähe), und die Eltern „don't come to things anymore“ (`talk_marit_club_fair`, Fehlgriff-Zweig). **Freigabe:** Name „Jonas“ frühestens ab Trusted bzw. Romanzenstufe „Dating“ (`marit_9`), dann nur als Kindheitsanekdote in der Vergangenheit, ohne Erklärung. Dass er tot ist und wie, gehört `marit_e4` („Seat C-3“, Akt 2 nach Beginn der Ausgangssperre). In Akt 1 keine Trauerszene, kein „was“ mit Endgültigkeit, keine Anspielung aufs Meer als Gefahr.
+- **Die tragende Fassade.** Dass sie aus Entschluss laut wurde, „because the house had gone silent“, sagt sie in Akt 1 nicht. Sichtbar ist nur die Wirkung (`marit_x_cant_stand_quiet`, `marit_x_silence_costs` sicher seit `tod_night`).
+- **Seat C-3** im Little Theater, bei jeder Probe frei, offiziell „reserved for the critics“. Der Witz darf ab Friendly fallen (Rowan sieht den Zettel auf dem Sitz); keine Erklärung vor `marit_e4`.
+- **Der Vater**, Fischer, der kaum redet (Bibel). Darf ab Friend als leichtes Detail kommen (neu, Vorschlag `marit_x_father_quiet`): "My dad says about four words a day. I say the rest. It's a system."
+- **Der gewöhnliche Dienstag.** Niemand hat sie unbeobachtet gesehen; Rowan weiß höchstens „I make tea and I talk to it“ (`date_marit`, nur Romanzenroute). Ab Trusted darf er es erleben (eine Szene ohne Publikum, in der sie nichts ansagt).
+- **Gefühle für Rowan** (`marit_x_sweet_on_rowan`): öffentlich als Bühnenflirt, privat vorsichtig. Romantik nur über ihren Strang (`romance_marit`), nicht beiläufig in Freetime.
 
 ## Wünsche und Ängste
-TODO
+- Will ein volles Haus und *einen* Menschen, der auch im leeren sitzt (`marit_want`). Konkret in Akt 1: dass jemand zu ihren Proben kommt (`marit_like_5`, offen), dass jemand auf die leise Stimme antwortet, ein Platz an Mamas Tafel (`marit_x_commons_supper`), die Abende ab sieben füllen („a SEASON“).
+- Sie will gut sein, nicht nur laut: Ms. Laurents „better“ zählt mehr als Applaus; sie neidet Cas sein Timing und Santángel seine elf Wörter.
+- Angst vor Stille, genauer: vor der Stille „after a door shuts“ (`talk_marit_bonfire`); gute Stille mit Menschen darin hält sie aus (`marit_x_shared_quiet`).
+- Angst vor Versprechen, die nicht gehalten werden („People say they'll come.“) und davor, ohne Bühne nicht erkannt zu werden (`marit_8`). Kleinere Wunde: „too much“, Rekord vier Minuten.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** großzügig zu anderen Darstellern (probt Victorias eine Zeile vierzigmal, wartet auf Cas' Stocken, liebt Walk-ins, „they haven't had time to be frightened“); stellt sich vor Leute, denen die Hände zittern; organisiert mühelos (elf von sechzehn Neuen); ehrlich in Notizen („No, you're right. It was 'gray as dishwater' first.“); mutig, wo es sie etwas kostet (die stille Minute).
+- **Schwächen:** kann eine Pause kaum stehen lassen und rettet sich mit „ANYWAY!“; überrollt Stille Menschen (Sammy nahm ihr die Club-Fair-Ansage übel); dreht Kränkung in einen Bit, statt sie zu sagen; verliert viel (0–3, Platz 144) und forciert gegen steinerne Gegner den Phoenix zu früh (Bibel `duel.tilt`); merkt nicht, wem Cas seine Zeilen aufsagt.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Er ist Publikum und Rolle. Volle Lautstärke, Ansagen, Termine („COMING SOON!“), höchstens eine leise Randbemerkung.
+  - Bietet: eine Rolle, einen Hut, einen Platz „next to me“, ein Spiel mit Kommentar.
+  - Sinnvolle Optionen: Rolle annehmen, nach dem Deck fragen, herausfordern, mitspielen (Zeile laut vorlesen).
+- **Friendly (26–50):** Erkennt seinen Beitrag wieder („with your name on it“), prüft montags seinen Platz auf dem Sheet, lädt zu Proben ein.
+  - Themen: Theater-Club, Top Deck, ihr Aufstieg auf der Ladder, Eloise, Ms. Laurent.
+  - Neue Optionen: zur Probe kommen (`marit_e1`), ihr eine Zeile schenken, nach der stillen Minute fragen, Ehrlichkeit über ihr Spiel.
+- **Friend (51–75):** Die leise Stimme kommt früher, manchmal zuerst. Sie bittet ihn, nach der Probe zu bleiben und Stühle zu stapeln; erzählt Kleines von zu Hause (Dorf, Hund, Vater, Moomin). Neckt ihn über seine Hände, aber nur, wenn er es selbst erzählt hat.
+  - Neue Optionen: eine echte Frage stellen und den Witz abwarten (`marit_e2`), den Rest der „Sandwich of Destiny“ mit echtem Sandwich einfordern, ihr ehrlich sagen, wann sie zu laut war (ohne „too much“).
+- **Trusted (76–100):** Sie lässt ihn einen gewöhnlichen Moment sehen: Tee, kein Ansagen, eine Minute Stille, die sie selbst vorschlägt. Bittet ihn, zu etwas zu kommen, und rechnet fest damit.
+  - Neue Optionen: im leeren Theater sitzen, nach Seat C-3 fragen (Akt 1: sie weicht aus, „critics“, und bedankt sich fürs Nichtnachbohren), ein Versprechen geben, das sie ernst nimmt. Name „Jonas“ höchstens hier (s. Geheimnisse).
+- **Romanzenroute** (`romance_marit`): öffentlich der volle Bühnenflirt, unter vier Augen leiser als bei jedem anderen. Nach `date_kiss_marit` ist der Bezugspunkt „the one that wasn't for the back row“. Nach `romance_declined_marit` bleibt sie freundlich und laut, hält aber ab und zu eine Armlänge Abstand und flirtet nicht mehr auf Rowan.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `marit_x_brother` (+ `marit_x_saved_cushion`) → **weiß er es:** ab Friend darf sie Kindheitsszenen mit „my brother“ beiläufig erzählen (Vergangenheit, nur Spiel und Theater), ohne Erklärung; Rowans Nachfrage bekommt eine kurze, freundliche Tür zu. **Weiß er es nicht:** „somebody at home“ bleibt das Äußerste; kein Bruder in ihrem Mund.
+- `marit_x_shared_quiet` (bzw. Flags `mn_marit_quiet`, `date_marit_quiet`) → **weiß er es:** sie kann selbst um Stille bitten („Do the thing. The quiet one.“) und erträgt sie neben ihm länger. **Nicht:** sie füllt jede Pause, auch neben ihm.
+- `rowan_x_stage_fright` auf ihrer Seite (Flag `marit_knows_stagefright`) → **weiß sie es:** sie stellt sich zwischen ihn und Zuschauer, bietet vor Freshman Cup und Arena „one face“ an, macht nie einen Witz über seine Hände. **Nicht:** sie hält ihn für kühl und neckt ihn als „brooding“.
+- `marit_x_sandwich_destiny` → **weiß er es:** offene Schuld „the rest, on land, with a real sandwich“; einlösbar ab Friend. **Nicht:** sie kann ihr Lieblingsstück noch als Neuigkeit anbieten.
+- „too much“ gesagt (`rowan_x_marit_too_much` bzw. Flag `mn_marit_toomuch`, Freetime-Option −2) → sie spielt sich bei ihm eine Weile auf „half“ herunter und kündigt das an („This is me at half, for you.“), bis er zweimal mitspielt; nie Vorwurf.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Schon erzählt, nie wiederholen** (Tag 1, `meet_marit`):
+  - Fähre: Poller, Möwen „a dreadful house“, „gray as a forgotten promise“, BROODING STRANGER/„underdressed“, Theatergruppe bei Sonnenaufgang mit „one gull, on probation“, „too much“-Rekord vier Minuten (Rowan hält fünf).
+  - `chat_marit`: „stand next to me … Nobody looks at the person next to me“, 400 Einwohner, der Hund, der weinte, „The Sandwich of Destiny“ (mit elf, neun Minuten; der Rest ist geschuldet „with a real sandwich“), der Bruder spielte den Jungen.
+  - Spiel am Poller: „a very quiet kind of thunder“, 14 Smug Coins im Blazer gesammelt.
+  - `isle_marit`: Schallprobe im Vorhof von Rare Hall, Koffer als Bühne, Suppe für Eloise, „dark at seven, all year, like a shop“, „a SEASON“.
+- **Freetime Woche 1–2:**
+  - Placements 0–3 (Noor, Mikoto, Rafa mit Keks), Platz 144, Woche 2: Platz 129 (`talk_marit_post_placement`, `_day2`, `_week2`)
+  - Ms. Laurents stille Minute, „better“ (`_classes`)
+  - Club Fair: Auditions Donnerstag, elf von sechzehn, Eloises schiefes Banner (`_club_fair`)
+  - Laterne die Düne hinunter, zweimal hingefallen (`_bonfire`, `date_marit_dune`)
+  - Madame Oru: „a lamp in a room with too many windows“, Laterne gekauft, „every second Saturday“ (`_town`, `nm_far_end`)
+  - schwarzer Badeanzug mit Clips, Pippas vierzig Bilder (`_beach`)
+  - Top Deck „camera on me twice“, „pure Utena shadow-play“, elf Reaktionen, „we were all trees“ (`_week2`).
+- **Truth or Dare** (`tod_night`):
+  - auf Ashtons Dare eine Minute still, „Don't do that to me again“ (`tod_marit_hushed`)
+  - Ashton „nemesis“ mit Todesszene
+  - Fiona „saved me an entrance“
+  - der Krabben-Ablenker für Rowan, wenn er von seinen Händen erzählt.
+- **Date** (nur Route, Tag 5): elf Proben, eine Zeile (`s.vars.marit_line`), „I make tea and I talk to it“, Tanz in der Stille, Bühnenkuss und zweiter Kuss (`date_marit`, `date_dance_marit`, `date_after_marit`).
+- **Kino** (Tag 11): zwei Kissen, eins „Saved“, „Pirates are research“, Kopf an der Schulter (`mn_p_marit`, `mn_dark_marit`).
+- **Feste Details:**
+  - Rare Hall 201 (Ecke, Fenster zum Meer, Eloise lässt es offen)
+  - Commentary track, Casting One (sie ist „color“, Cas „play-by-play“)
+  - Ms. Laurent (Voice and Stage Presence, Little Theater)
+  - Proben im Little Theater, der Tee dort ist schlecht (Rafa)
+  - morgens Aufwärmen am Torbogen
+  - sieben identische Clip-Sets
+  - Teobalt reparierte ihren Fensterladen.
+- **Flags, auf die Text reagieren MUSS:** `marit_cast_rowan` (Rolle), `flag_marit_game` (Storm-Bringer), `marit_knows_stagefright`, `tod_named_marit`/`tod_kissed_marit`/`tod_marit_turn_warm`, `tod_marit_hushed`, `romance_marit` bzw. `romance_declined_marit`, `date_kiss_marit`, `date_marit_quiet`, `mn_marit_toomuch`, `mn_marit_shoulder`.
+- **Gesetzt, aber nirgends gelesen (Anknüpfungspunkte):** `talk_marit_maybe` (Club Fair „maybe“: eine spätere Probe kann den „maybe in very large letters“ einlösen), `marit_gave_coins`/`marit_collection_returned`, `chal_marit_no`, `deck_skipped_marit`, `bf_danced_marit`, `date_kiss_marit`, `mn_marit_shoulder`, `rel_ashton_marit`, `rel_eloise_marit`, `romance_marit`, `romance_declined_marit`.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Eloise** (Zimmer 201): Marit bringt ihr Suppe, schließt nie das Fenster, hat sie als „Tragic Artist“ besetzt; Eloise hat Marit neunmal gemalt und malte statt Mitgliedschaft das Theater-Banner. Marit spricht über sie immer zärtlich, nie über ihre Vergesslichkeit als Witz.
+- **Noor:** schlug sie in Runde 1 („ruled on my opening while beating me with it“); Marit hat sie zur „stern confidante“ ernannt und holt sich nummerierte Gutachten ab.
+- **Cas:** ihr Herald und Rivale um Timing; sie wartet, wenn er an einem Wort hängt, und merkt nicht, für wen er seine Zeilen sagt. Nie verraten.
+- **Ashton** (Nemesis, Todesszene; in einem Zweig gesteht sie, sein Deck zu bewundern), **Fiona** („the Raven“, Presence ohne Projection), **Sammy** (Dark Stranger; die Club-Fair-Ansage hat ihn gekränkt, die Rolle versöhnt), **Victoria** (eine Zeile, vierzig Proben), **Pippa** (Fotografin über den Flur), **Mikoto** („apologized all the way to my Hero“), **Teobalt** (Fensterladen; sie kommentiert morgens seine Schwimmstunden), **Nathan** (ihr lautester Fan).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

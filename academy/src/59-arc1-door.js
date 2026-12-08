@@ -22,7 +22,6 @@
 //   umb_boat         S34 · ab Tag 15, Bootshaus (Stelle „The dinghy on its trolley“): UMBRA II. Viktor flickt abends dort Netze.
 //   umb_islet        S33 · ab Tag 20, nach umb_boat: Saoirse rudert nach Gull Rock (bei Tag). Akt-1-Fassung der Hütte: vier
 //                    neun Initialenpaare (darunter „D.O.“ und „A.H.“) und zwei Striche (K8). Mit viktor_trust kann Viktor mitkommen.
-//   umb_hearing      S35 · erster Morgen nach umb_caught (08:30–12:00), Chancellor's Office. Danach umb_hearing_after am Abend.
 //
 // FLAGS (gesetzt): umb_star_heard, umb_star_done, umb_star_late, umb_lamp_seen, umb_door_pact, umb_door_declined,
 //   umb_suggested_silas, umb_said_leave, umb_told_tavita (dann viktor_cut_off), umb_star_eye_<noor|dmitri|pippa|viktor>,
@@ -30,10 +29,10 @@
 //   umb_door_night (Rowan war dabei), umb_door_done, umb_knocked, umb_bar, umb_spoke_for_viktor, umb_lied_silas (Akt 2: kein
 //   Schlüssel 9 von Silas), umb_gave_key_demand, umb_jacket_promised, umb_sunday (Termin Tag 28, Leuchtturm, nach 09:30),
 //   umb_tired (Tag 26), umb_last_done, umb_dmitri_n (Var: Nächte), umb_boat_seen, umb_boat_viktor, umb_islet_initials, islet_seen,
-//   umb_islet_viktor, umb_hearing_done, umb_warned, viktor_warned (vorgezogen, nur Fail-Ast), viktor_cut_off.
+//   umb_islet_viktor, viktor_cut_off. (Die Anhörung S35 nach umb_caught ist entfallen, Spielgestalter 8.12.2026: Rest des alten Umbra-Plots.)
 // FLAGS (gelesen, aus anderen Szenen des Arcs): viktor_trust, viktor_journal_seen, umbra_entered, umb_lookout, umb_saw_room9_door,
 //   umb_hinges_oiled, umb_took, umb_fence_seen, umb_ghost_seen, umb_ghost_was_us, umb_lied_silas, umb_reached_ring, umb_rope_held,
-//   umb_ruins_night, umb_caught (Var umb_caught_day/umb_caught_with optional), or_umbra_seen, or_viktor_ridgepath.
+//   umb_ruins_night, or_umbra_seen, or_viktor_ridgepath.
 //   Wissen anderer Fragmente (S14/S17) liest RK() nur als Zusatz (fehlt der Fakt, fällt die Variante weg): silas_x_key_nine,
 //   silas_x_oils_umbra_locks.
 // Neue Fakten: data/knowledge/k50.json.
@@ -704,69 +703,8 @@ scene("umb_islet", {
 });
 
 // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-// S35 · DIE ANHÖRUNG (Folgetag nach umb_caught)
-// ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-// War Viktor in jener Nacht mit draußen? (Var umb_caught_with: "alone" | "viktor"; sonst aus den Nachtgängen geschlossen)
-const WITH_V = (s) => { const w = (s.vars || {}).umb_caught_with; if (w) return w === "viktor";
-  return !!(s.flags.umbra_entered || s.flags.umb_lookout || s.flags.umb_rope_held || s.flags.umb_ruins_night); };
-scene("umb_hearing", {
-  steps: [   // ohne Szenenbild: der Bote findet Rowan dort, wo er gerade ist; goto bringt ins Büro
-    { flag: "umb_hearing_done" },
-    { text: "A council runner with a sash finds you before you have got anywhere. \"The Chancellor's office,\" she says. \"Now, please.\" She doesn't say please as if it were a question." },
-    { goto: "chancellor_office", travel: 0 },
-    { show: "vicar" },
-    { text: "A tall room at the top of the main building, dark wood and navy leather, one wall of windows over the Quad. The desk is bare except for a blotter, a brass ship's clock and a single card in a block of clear resin." },
-    { text: "The Chancellor's chair is turned a little to one side, so that she faces the Quad and not the north windows. She doesn't look up until you have sat down. The chair is lower than hers." },
-    LEARN("vicar_7"),
-    SAY("vicar", "\"Sit down, Mr. Vance. You are in trouble.\" A pause, measured. \"That is commoner in this room than I would like.\""),
-    SAY("vicar", "\"The proctor's book says you were on the north ridge after dark. You told him so yourself, which I note.\" She closes the book. \"Umbra House is under works and closed to students. That is the whole of the position.\""),
-    LEARN("vicar_dislike_3"),
-    SAY("vicar", "\"Who was with you?\""),
-    { choice: [
-      { text: "\"Nobody.\"", steps: [ME("\"Nobody.\""),
-        { when: WITH_V, text: "She looks at you over the reading glasses for exactly as long as it takes you to understand that she knows. She writes something on the blotter, and doesn't ask again." },
-        { when: NOT(WITH_V), text: "She looks at you over the reading glasses for a long moment, and seems, on the whole, to believe you." },
-        SAY("vicar", "\"A formal warning, then. It goes on your file. A second one is a different conversation, in a less comfortable chair.\""),
-        { flag: "umb_warned" },
-        WH(WITH_V, { flag: "umb_hearing_nobody" }),
-        WH(WITH_V, AFF("vicar", -1, "Lied to her about the ridge"))] },
-      { text: "\"Viktor Hale.\"", when: WITH_V, steps: [ME("\"Viktor Hale.\""),
-        { text: "Her face does not change. Not one line of it. But her pen stops on the blotter." },
-        SAY("vicar", "\"Mr. —\" She stops. She doesn't finish the name. She puts the pen down, very precisely, parallel to the edge of the blotter."),
-        SAY("vicar", "\"You may go.\""),
-        { flag: "viktor_warned" }, { flag: "viktor_cut_off" }, { flag: "umb_hearing_named" },
-        NOTE("viktor", "You gave his name to the Chancellor. He knows.")] },
-      { text: "\"I'd rather not say.\"", steps: [ME("\"I'd rather not say.\""),
-        SAY("vicar", "\"Noted.\" She writes, briefly. \"Honesty about your silence is still honesty, Mr. Vance. It earns you a warning, and not a worse one.\""),
-        { flag: "umb_warned" }] }
-    ] },
-    { when: NF("umb_hearing_named"), text: "She does not stand up when you do. As you reach the door she speaks again, to the window rather than to you." },
-    WH(NF("umb_hearing_named"), SAY("vicar", "\"Keep off the ridge. There is scaffolding up; it is unsafe.\" A pause, very slightly too long. \"That is the position.\"")),
-    { text: "It is only on the stairs, going down, that you notice: in the whole of that conversation she never once said the name. Not when she asked. Not when she could have." },
-    LEARN("vicar_x_wont_say_hale"),
-    NOTE("vicar", "Will not say the name Hale aloud."),
-    { when: F("umb_warned"), ...NOTE("vicar", "Gave you a formal warning over the north ridge.") },
-    { time: 30 },
-    { goto: "quad", travel: 0 }
-  ]
-});
-
-// Abends danach in den Commons: Viktor hat es erfahren (Ed erzählt alles zweimal)
-scene("umb_hearing_after", {
-  steps: [
-    { flag: "umb_hearing_after_done" },
-    { show: "viktor" },
-    { when: F("umb_hearing_nobody"), text: "By supper Ed has told the whole row that you were called up to the Chancellor, twice, the second time in order. Viktor sits down opposite you at Mama's table for the first time ever, and sets a mug down in front of you." },
-    WH(F("umb_hearing_nobody"), SAY("viktor", "\"Didn't give me up.\" Not a question. He drinks his own tea and looks at the wall, and that is the end of it.")),
-    WH(F("umb_hearing_nobody"), AFF("viktor", 2, "Didn't give me up")),
-    { when: F("umb_hearing_named"), text: "By supper the row knows two things: that you were called up to the Chancellor, and that Viktor was called up after you. He comes in, takes a plate, and sits at the far end of Mama's table, where he can look at the door and not at you." }
-  ]
-});
-
-// ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // EREIGNISSE, FIGUREN, STELLEN
 // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-const HEAR_OK = (s) => s.day >= 2 && !!s.flags.umb_caught && !s.flags.umb_hearing_done && (s.vars.umb_caught_day == null || s.day > s.vars.umb_caught_day);
 const PIPPA_LID = { quad: "quad", town: "main_street", lobby: "rare_lobby" };
 W.events.push(
   { id: "umb_star_tip", scene: "umb_star_tip", day: 24, from: "07:00", to: "10:00", when: (s) => s.location === "commons_beach" && !s.flags.umb_star_heard },
@@ -775,10 +713,7 @@ W.events.push(
   { id: "umb_after_door", scene: "umb_after_door", day: 26, from: "06:30", to: "11:00", when: (s) => !!s.flags.umb_door_night && INC(s) },
   { id: "umb_viktor_sunday", scene: "umb_viktor_sunday", day: 26, from: "07:00", to: "12:00",
     when: (s) => s.location === "commons_beach" && !s.flags.umb_door_night && (TRUST(s) || !!s.flags.umb_told_tavita) },
-  { id: "umb_last_evening", scene: "umb_last_evening", day: 26, from: "18:00", to: "22:30", when: (s) => s.location === "commons_beach" && !s.flags.umb_last_done },
-  { id: "umb_hearing", scene: "umb_hearing", from: "08:30", to: "12:00", once: false, when: HEAR_OK },
-  { id: "umb_hearing_after", scene: "umb_hearing_after", from: "17:30", to: "22:00", once: false,
-    when: (s) => !!s.flags.umb_hearing_done && !s.flags.umb_hearing_after_done && (!!s.flags.umb_hearing_nobody || !!s.flags.umb_hearing_named) && s.location === "commons_kitchen" }
+  { id: "umb_last_evening", scene: "umb_last_evening", day: 26, from: "18:00", to: "22:30", when: (s) => s.location === "commons_beach" && !s.flags.umb_last_done }
 );
 // Ohne Vertrauen und ohne Tür: der Abend von Tag 26 nennt umb_sunday nicht; die Standardfassung bleibt im Off (Dmitris Log).
 

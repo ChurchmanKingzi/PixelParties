@@ -3942,7 +3942,7 @@ scene("talk_maisie_day2@gym", {
         AFF("maisie", -1, "Asked if she ever switches off") ] },
       { text: "\"You should go back and fix that drawer for the nurse.\"", steps: [
         ME("\"You should go back and fix that drawer for the nurse.\""),
-        MA("\"Should I?\" She considers it. \"Aye. Thursday, when the doctor's in. She'll be too busy to say no.\" A grin. \"You're a bad influence, love. I like it.\""),
+        MA("\"Should I?\" She considers it. \"Aye. Thursday, when the doctor's in. He'll be too busy to say no.\" A grin. \"You're a bad influence, love. I like it.\""),
         AFF("maisie", 1, "Encouraged her to fix the nurse's drawer"),
         NOTE("maisie", "Heard the dispensary drawer in the infirmary sticking from the doorway on the tour, and wants to fix it.") ] }
     ] },

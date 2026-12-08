@@ -8,34 +8,102 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.teobalt` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht seine sind: die Ausladeordnung der Fähre, die Commons-Reihe (nicht sein Wohnheim, „I checked twice“), das Ausgangsbuch am Tor, den Holzstoß fürs Feuer. Listen sind für ihn keine Kontrolle, sondern Fürsorge und Beruhigung zugleich: „things go wrong in an *order*. If you know the order, you can stand in front of it.“ (`chat_teobalt`). Dahinter steht ein Ältester von sechs, der seit seinem zehnten Lebensjahr den Haushalt plant und nicht glaubt, selbst etwas brauchen zu dürfen. Sein schlimmster Zug ist das Verlieren: Er bestreitet jede Niederlage mit Verfahrensgründen, hört sich dabei zu, kann nicht aufhören und entschuldigt sich später lang und nummeriert. In Akt 1 verliebt er sich sichtbar für alle außer ihm selbst in Freddie Camara und lernt bei ihr, zu verlieren.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Höflich, korrekt, knapp im Satzbau, lang nur beim Entschuldigen.** Vollständige Sätze, kaum Kurzformen in der Anfangszeit (Fähre: „That is, I'm afraid, not an order.“), ab der Freetime lockerer mit „I'm“, „it's“ („Bossy is telling people what to do. I'm writing down what they've already done.“). Keine Slangwörter, keine Flüche.
+- **Er denkt in Posten.** „Item:“ leitet Fakten ein („Item: none of it is dangerous. Item: all of it is somebody's. Item: the row works.“, `talk_teobalt_post_placement`); Zahlen sind genau und klein (212 Schritte, 190 Schritte, neun Minuten zu lang, „Twenty-four sixes. Not twenty-six sixes.“). Höchstens eine Zahl- oder Messpointe pro Box.
+- **Tic, sparsam:** „Three things.“ / laut nummerieren (Bibel: einmal je Szene, die meisten Szenen ohne). Bereits verbraucht in `teobalt_list`, `chal_teobalt`, `talk_teobalt_classes`, `talk_teobalt_day2` (Option), `umb_teobalt_list`, Vorrat. Neue Szenen: lieber ohne, oder nur in der Entschuldigung.
+- **Trockene Verfahrenswitze, über die er sich freut, wenn jemand sie versteht:** „Lines are cheap. Keeping them is the whole point of having them.“; „Fires don't look after themselves. It's the one thing they're famous for.“
+- **Gefühle als Buchführung:** Er „lässt eine Zeile frei“ für Unbenanntes („I do not yet know what the feeling is called. I have left a line for it.“), verschiebt Dinge zwischen Farben, schreibt etwas „in the wrong color“. Narrativ zeigt sich Getroffensein daran, dass er **nichts** aufschreibt („He writes nothing down, which is how you know it landed.“).
+- **Beim Verlieren:** sofort, kurz, gereizt, Verfahren statt Person („It doesn't count. The table wobbles. My side.“; Sonne „Eleven degrees“; Seil „Four centimeters“). Er hört sich selbst („I am not insufferable. I am appealing.“ und wird rot). Später die Entschuldigung in nummerierten Punkten, aufrichtig.
+- **Anrede für Rowan:** „Rowan“ als Regel; „Mr. Vance“ nur als förmlicher Auftakt (erste Freetime-Zeilen, „Mr. Vance. I'm not here. Officially I'm taking the air.“). „Vance“ allein steht nur in `umb_teobalt_list` und ist ein Ausreißer; nicht übernehmen. Andere nennt er „Mr./Miss + Nachname“ (Miss Njord, Mr. Abernathy, Miss Al-Sayed, Mr. Halvorsen, Mr. Whisper, Miss Aldane), Jun-ho, Eloise und Cas beim Vornamen; Freddie bis `tf_choice` „Miss Camara“, danach „Freddie“, und es kostet ihn jedes Mal noch etwas.
+- **Er sagt NIE:** „it's only a game“ (er hasst es), „whatever“, „bossy“ über sich, eine Bitte um Hilfe für sich selbst (vor Trusted), etwas Abfälliges über die Commons. Er droht nicht, meldet niemanden und macht sich nicht über Schwächere lustig.
+- **Erzählstimme um ihn:** Stift hinterm Ohr, Klick, das Klemmbrett „level, like a tray“, „A very small, very pleased pause“. Letzteres ist schon oft verwendet (Fähre, Insel, Liste): nicht mehr wörtlich wiederholen.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Begrüßung Stranger: "Rowan. I have ninety seconds before the council sits. I'd like to spend them on something that isn't a form."
+- Begrüßung Friendly: "Ah. Teal." A tick, very small. "I mean hello. The two are getting difficult to tell apart."
+- Begrüßung Friend: "Sit down a minute. Mama's rule, not mine; I've adopted it. Tell me one thing that went right today. I'm collecting them."
+- Begrüßung Trusted: "I haven't written anything down for four minutes. I wanted you to know. It's deliberate."
+- Ärger (direkt nach einer Niederlage): "It doesn't count. The lamp over table six flickers on the left, and I was seated on the left." A breath. "I can hear myself. I'd like to leave before the next sentence."
+- Verlegenheit: "That was — I've thanked you three times now. Please disregard two of them. They were drafts."
+- Freude: "Violet." He turns the page round so you can see it. "The Commons boiler. Violet. I may have it framed."
+- Über das Deck: "Order of Tusca doesn't really win. It closes the other person's options, one clause at a time, in order. People call it boring. I call it a finished agenda."
+- Entschuldigung (Stunden später): "Three parts. One: you won. Two: the clock was fine. Three is the part I can't number, which is that I'm sorry."
+- Über Freddie (ab `tf_together`): "She says 'well swum' before I've got my cap off. I'm still at the stage of saying it after. It's a stage. Stages end."
+- Wenn Rowan von der Mutter weiß (Trusted, `teobalt_x_mother_ms`): "You won't put it anywhere. I know. It's only that I've never said it out loud on this side of the water."
+- Wenn Teobalt vom Licht im Waschsalon weiß (`rowan_x_laundromat_light`, `bf_round`): "Somebody keeps a light on for you. Good. I've wondered who does that, for people who do it for others."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Familie (tief):** Kleine Bergstadt, Ältester von sechs; die Mutter hat Multiple Sklerose, er ist seit zehn der „Projektleiter“ der Familie. Mit fünfzehn hatte sie an einem Tag einen Schub, an dem er „everything under control“ hatte; seitdem traut er keinem Plan ganz und macht nur mehr davon. Auf der Insel weiß es niemand. Bekannt ist nur `teobalt_5` (sechs Kinder, ein Bad, Wachsmalrota mit zehn). Die MS und der Schub dürfen frühestens ab **Trusted** und **Woche 3** heraus, nicht beiläufig, am besten nachdem Rowan etwas ungefragt für ihn getan hat (Bibel `teobalt_e2`). Schlüssel neu (Vorschlag): `teobalt_x_mother_ms`, `teobalt_x_relapse_fifteen`.
+- **Die Farben sind Geschwister (privater Witz):** Die Rota-Farben sind nach den Temperamenten seiner Geschwister benannt; Orange ist sein Bruder Luc. Da Rowan in `chat_teobalt` „orange“ war, ist das ein kleines Geschenk ab **Friend**. Schlüssel neu (Vorschlag): `teobalt_x_orange_luc`.
+- **„Things I could not fix“ (`teobalt_8`, offen):** private Liste, länger als er zugibt; nur **Trusted**. Nicht mit der öffentlichen Liste unerklärter Dinge (`teobalt_x_unexplained_list`) verwechseln.
+- **Er bittet nie um Hilfe für sich (`teobalt_7`, offen):** Rowan kann es ab **Friend** bemerken („his lists have everybody's name on them but one“).
+- **Freddie** ist kein Geheimnis, nur für ihn selbst eines; alle anderen (Baylee, Marit, Nathan, Jun-ho) sehen es.
+- **Gesperrt in Akt 1:** Ereignisprotokoll, Oktavias Vertuschung, Marrow, das Leck an Bex (Bibel-Arc ab Akt 2). Höchstens: Er bewundert Octavias Effizienz (ab Tag 12) und mag keine Geheimnisse der Leitung vor den Studierenden (`teobalt_dislike_4`).
 
 ## Wünsche und Ängste
-TODO
+- **Will:** dass Dinge funktionieren und die Leute in seiner Obhut in Ordnung sind (`teobalt_want`); konkret in Akt 1: ein angemessener Boiler für die Commons, eine Liste der Reihe von jemandem, der sie mag, die Wahl zum Erstsemestersprecher (`teobalt_2`), Freddies Zeiten. Heimlich: einmal etwas verlieren, ohne sich danach schämen zu müssen.
+- **Mag zusätzlich zur Bibel:** wenn jemand eine Zeile „ACTUALLY HERE“ verdient; wenn ihm jemand sagt, er solle sich setzen, und es meint; Revanchen mit schriftlichen Bedingungen.
+- **Fürchtet:** das, um das man nicht herumplanen kann (`teobalt_fear`); Versprechen, die nicht gehalten werden; den Moment, in dem er sich beim Verlieren zuhört.
+- **Kann nicht:** sich setzen, ohne Minuten zu zählen („Four minutes. I'll sit four minutes.“).
 
 ## Stärken und Schwächen
-TODO
+- **Stark:** verlässlich, gründlich, bemerkt, wer fehlt (144 Namen auf der Tafel, 41 aus und 41 zurück); diskret (meldet nichts von der Commons-Liste); ehrlich gegen sich selbst, wenn die Stunde um ist; Organisationstalent, das andere tatsächlich entlastet (Club Fair, Tor, Feuer).
+- **Schwach:** schlechter Verlierer, schnell gekränkt („bossy“, „very you“); übernimmt ungefragt fremde Klemmbretter (Pilar bekommt Tabs); kann nicht delegieren, nicht ruhen; sieht seine eigenen Gefühle als Letzter. Im Spiel: Unordnung und schnelles, chaotisches Spiel bringen ihn in Zeitnot (Bibel `duel.tilt`).
+- **Im Duell:** Tuscan-Kontrolle, gewinnt „on turn fifteen with everything accounted for“, blufft nie, spielt die Uhr (Taschenuhr offen auf dem Filz).
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** höflich, sachlich, ein Termin mit Uhrzeit, ein Tipp („usually“). Rowan ist für ihn ein Posten mit Gesicht. Angebote: Lage, Zeiten, Kalender. Optionen: nach dem Deck fragen, eine Revanche mit Bedingungen vorschlagen, in eine Rota eintragen lassen.
+- **Friendly (26–50):** erkennt ihn, nennt ihn teal, berichtet Fortschritte der Listen (Boiler, Tuba, Raumdokument). Erzählt kleine Geschichten über Jun-ho, Pilar, Hedda. Neue Optionen: bei einem seiner Freiwilligentage helfen (Bibel `teobalt_e1`, „You are teal“), nach dem Stand seiner Wahl fragen, ihm die Stoppuhr halten.
+- **Friend (51–75):** sucht Rowan aktiv, neckt trocken zurück, gibt Alltägliches preis (Geschwister, Luc, die Bergstadt, das Kalenderführen). Er gesteht Niederlagen schon in der Woche, nicht erst am Tag danach. Neue Optionen: ihm ungefragt etwas abnehmen (Essen in den Ratssaal bringen, eine Rota-Lücke füllen; Bibel `teobalt_e2`), bemerken, dass sein Name auf keiner Liste steht (`teobalt_7`), nach zu Hause fragen.
+- **Trusted (76–100):** lässt das Klemmbrett liegen. Erzählt von der Mutter und dem Tag mit fünfzehn, zeigt die Liste „things I could not fix“. Bittet Rowan zum ersten Mal um etwas Eigenes (klein: ihn zu stoppen, wenn er nach einer Niederlage anfängt). Optionen: das Versprechen, ihn beim nächsten Verlieren zu stoppen; Trost ohne Lösung („Don't fix it. Just sit.“).
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `teobalt_5` (Ältester von sechs, Rota mit zehn) → **weiß es:** er spricht von „the five“ und dem Bad wie von bekannter Sache, fragt nach Rowans Haushalt zurück (Tante Dee, wenn `rowan_x_aunt_dee`). **Weiß es nicht:** „a large household“, mehr nicht; erst die Frage „How did you get like this?“ öffnet es.
+- `teobalt_9` / `teobalt_10` (schlechter Verlierer, entschuldigt sich lang) → **weiß es:** Er kann selbst darüber witzeln („You know the procedure. Give me an hour.“). **Weiß es nicht:** Rowan erlebt den Ausbruch frisch; Teobalt erklärt ihn nicht, er geht.
+- `teobalt_x_fond_of_freddie` bzw. Flag `tf_together` → **weiß es / zusammen:** „Freddie“ mit Mühe, Zeiten, Bahnen, „well swum“. **Nicht:** Er erwähnt sie höchstens als „the swimmer from the Spectral end“ und wechselt das Thema.
+- `teobalt_x_unexplained_list` / `teobalt_x_no_umbra_file` → **weiß es:** Er gibt Nachträge (Öl für die Schlösser, Initialen im Haushalt), stets nüchtern. **Nicht:** Umbra House kommt nicht vor; er redet über den Boiler.
+- `teobalt_x_mother_ms` (neu, tief, Trusted) → **weiß es:** keine Schonung, keine Wiederholung; kleine Verweise („Sunday is the call home. It goes better if I've made a list first.“). **Nicht:** niemals andeuten.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+**Erlebt, nie neu erzählen** (sicher bzw. auf dem jeweiligen Pfad):
+- Fähre (`meet_teobalt`, Tag 1): Rowan war der 14. Gefragte; 38 Passagiere, „very nearly seven hours of human life. On a pier.“; Kapitän: „it comes off in the order it comes off“. Liste mit drei Punkten, Kopie für Rowan (Gegenstand „Teobalt's unloading list“). Farben: teal Sorgen, orange gewöhnlich, violett gelöst, grau unentschieden; Rowan war grau, dann orange; „Start with the pier“ (PIER-Seite). Deck: Order of Tusca, Hatusbal verbietet das Mischen; Rowan konnte die Liste auswendig (`rowan_x_reads_decks`). Ziel: „For things to work.“
+- Tacker (`teobalt_stapler`): türkis, schabloniert, hinter einem Seesack „with a sock“, 10 Smug Coins aus dem Umschlag FINDER'S FEES; jetzt mit Delle („It's a record.“).
+- Tuba: Schild TUBA, jetzt in der Pförtnerloge mit Etikett PENDING; Besitzer unbekannt (`teobalt_tuba_quest`, offen).
+- Insel: Rare Hall bis Wegkreuz 212 Schritte, Quad-Diagonale 190; Sonnenstreit „Eleven degrees“ nach verlorenem Inselduell (`chal_teobalt`).
+- Placements: 2–1; schlug Cas auf Zeit (lobte dessen Kommentar), Noor (auf eine Formalie, die sie selbst nannte) oder Fiona (auf Geduld); verlor Runde 3 gegen Jun-ho („The table wobbles. My side.“, „I am not insufferable. I am appealing.“). Am Morgen mit Münze geprüft: eben. 14 Notizen von Jun-ho, alle richtig; Entschuldigung 19 Minuten, von Jun-ho gestoppt.
+- Raumdokument mit Jun-ho: elf Kommentare, neun richtig; v3 vor dem Abendessen Tag 1, v4 am Abend, v7 an Tag 2 mit Abschnitt „Sounds“ (er klickt, Jun-ho summt). Bibel: „version nine“ etwa ab Woche 2.
+- Commons-Liste AS FOUND · PERMITTED? · BY WHOM (Plakate B2, Maisies Kabel B4, Tomis Binder B5, Laken B3); meldet nichts. Rowan ist teal (`talk_teobalt_row` / `teobalt_x_teal`), auf der Hand am Tag 6 TEAL, im Rare-Hall-Buch „ACTUALLY HERE“.
+- Club Fair: Pilars Klemmbrett „for one minute“, bis fünf, Heddas Megafon mit Quittung, Tabs. Judge Circle „for the minutes“.
+- Bonfire (Tag 5): FIRE ROTA; vier Minuten gesessen; Feuer „within four minutes“ pünktlich; tanzte mit Freddie (`teobalt_x_danced_freddie`).
+- Town (Tag 6): Ausgangsbuch mit dem Pförtner (schlechtes Knie), elf Hände beschrieben, Eloise beide; Hesper, der Schreibwarenladen, „told by three separate people“.
+- Beach (Tag 7): Sonnencreme-Rota, Rowan erster Unterzeichner; Miss Aldane pfeift ihn an Land an.
+- Geburtstag Tag 9 (Dienstag): Kuchen in Klemmbrettform im Ratssaal, elf Minuten geplant, vierzehn gebraucht.
+- Woche 2: Zimmerinspektion Tag 14 („corners … under the beds“); „Down twice … I'm practicing saying it plainly.“
+- Teobalt & Freddie (`tf_*`, Faden `teobalt-freddie`): goldene Spalte (Gold = Farbe ihrer Jacke), Plan mit leerem Anhang B, Morgenstrand 06:40, Bahnen aus Seil, „06:40. FREDDIE + TEOBALT. EVERY DAY. NO END DATE.“ oder ihr Zettel „IF YOU ARE GOING TO TIME ME YOU CAN JOLLY WELL GET IN“, Rennen und „well swum“-Regel (gestritten wird nach dem Frühstück).
+- Umbra: Dach dreimal gepeilt, „Level, level, level.“; Häuser nach Seltenheit benannt; als Delegierter: keine Akte für Umbra House, LOCKS AND PAINT seit neun Jahren, RESTORATION WORKS „to be met by the Founder, personally“, Initialen des Kanzlerbüros.
+
+**Entscheidungs-Flags, auf die künftiger Text reagieren MUSS:**
+- `tf_helped` / `tf_talk` / `tf_discouraged` (Anhang B, Rat), `tf_stayed` / `tf_left_towel` / `tf_freddie_knows_towel`, `tf_sums` (Krabbenkarte offen), `tf_appointment` / `tf_told_her` / `tf_open`, `tf_together`, `tf_slow_way`, `tf_race_done`: Ab Woche 2 jede Freetime-Zeile zu Freddie danach staffeln. Rowan, der Anhang B mitgeschrieben hat, ist für ihn Mitautor.
+- `talk_teobalt_bday` (Geburtstag gewünscht oder nicht), `teobalt_thursday` (Spiel versprochen; es findet nirgends statt, siehe unten), `teobalt_teal_noticed`, `talk_teobalt_row`.
+- Affection-Fehlgriffe: „bossy“ (−2), „very you“, „It's easy to drop out“, „We'll see“ zum Donnerstag: Er vergisst so etwas nicht, trägt es aber nicht nach; eine spätere Zeile darf es trocken aufgreifen.
+
+**Bisher von niemandem gelesen (Anknüpfungspunkte):**
+- `teobalt_thursday`: Das Donnerstagsspiel (Tag 4) wird versprochen, aber nie gespielt. Nachholen als Revanche „properly, with conditions written down“ (`teobalt_like_8`).
+- `chal_teobalt_no`: „Ask me next week; I shall have one [column].“ Ab Tag 8 einlösen.
+- `t8_hesper_teobalt`: Hesper lässt ausrichten „Tell him the nibs.“ Teobalt sollte darauf reagieren.
+- `teobalt_tuba_quest`: Wem gehört die Tuba? Auflösung offen (nicht erfinden, ohne den Wissenskatalog zu ergänzen).
+- `rel_teobalt_freddie`, `deck_skipped_teobalt`, `talk_teobalt_row`, `umb_teobalt_list` (nur Logik).
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Jun-ho:** Zimmer R102, das Raumdokument ist ihre Sprache; Jun-ho darf ihm Fehler sagen, die er von anderen übelnimmt. Jun-ho hat die Gold-Spalte als „Column G?“ kommentiert (`tf_advice`, Weg `tf_silent`) und das Wort „insufferable“ dokumentiert.
+- **Freddie:** Siehe Kontinuität. Sie ist die Erste, die sich freut, dass jemand ihre Zeiten aufschreibt, und die Lehrerin im Verlieren. Er wärmt ihr Handtuch im Mantel.
+- **Cas:** Placement-Gegner, Teobalt lobte ihn danach; Cas hat Teobalts Geburtstag „dem Brunnen“ erzählt. Teobalt teilt ihm Marshmallows „in die Hand“ zu.
+- **Pilar, Hedda, Maisie, Eloise, Marit, Noor:** Pilar gibt ihm Klemmbretter, er gibt sie mit Tabs zurück; Heddas Ränder liniert er; Maisies Kabel steht auf der Liste, aber „well insulated“; Eloise schreibt auf Hände wie er; Marits Fensterladen hat er ungefragt repariert; mit Noor teilt er Regeltreue (Judge Circle).
+- **Hesper (Port Mulligan):** Schreibwarenladen, kennt ihn vom Postamt und von seinen Leihscheinen; er hat den Laden noch nicht betreten („I'm trying not to think about it.“).
+- **Ab Tag 10–13 (Bibel):** Gideon (Rivale, Wahl), Octavia, Imara, Tavita (Mentoren im Rat), Odalys (Reparatursamstage). Vor diesen Tagen nicht als bestehend voraussetzen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

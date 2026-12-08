@@ -8,34 +8,110 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.baylee` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everything“ und der größte Mensch auf dem Campus. Er versucht ständig, weniger Platz zu brauchen. Die Familie hat die Herde verkauft, um das Land zu halten; seinen Studienplatz bezahlt sein Anteil am Kuhgeld. Dafür schämt er sich still, und gerade deshalb ist er still entschlossen, dass sich das Geld lohnt. Er steht um halb fünf auf, repariert, was wackelt, hört zu, wenn er ganz ruhig wird, und weiß, ohne es zu wissen, wie ein Mensch stehen muss, damit ihm die Hände nicht zittern. Sein Bogen beginnt in Akt 1 klein: ein Mann, der sich klein macht, und der am Ende einmal in einer Tür steht und nicht weicht (das gehört in spätere Akte).
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Sehr wenige Wörter, langsam.** Sätze ohne Subjekt, Farmvokale, Pausen als Regieanweisung („A pause.“, „A long pause.“). Beleg: „Up at half past four. Fixed the third step.“ A pause. „It wobbled.“
+- **„Yup.“** als Standardantwort, aber nicht in jeder Szene. Die Antwort nach der Pause ist meist besser als die Frage.
+- **Präzise bei Tieren, Wetter, Dinosauriern.** Nur dort werden die Sätze länger und genau. Beleg: „Arms still wrong. Always wrong.“; „Sky's wrong for it.“
+- **Bauernsprüche, aber selbst gemacht, keine Kalenderweisheiten.** Beleg: „Calves don't stand first go either.“, „Good animal, though.“, „Rope's rope.“
+- **Er unterbricht nie und wird nie laut.** Großbuchstaben und Ausrufezeichen kommen bei ihm nicht vor.
+- **Tic, selten:** Er entschuldigt sich, wenn jemand ANDERES in ihn hineinläuft. Beleg (Bibel): „Was that your foot? Didn't feel it. Sorry.“ Bisher nirgends im Code benutzt. Höchstens einmal je Szene, gut für Menschenmengen (Board, Supper, Markt).
+- **Anrede:** Er nennt Rowan fast nie beim Namen. Wenn doch, ist es ein Ereignis und steht allein („…Rowan.“). Andere nennt er „fella“, „the kid“, Mama „Mama“. Die Bibel setzt bei Nathan den Spitznamen „Big Guy“ für Baylee; der Code nutzt ihn nicht.
+- **Was er NIE sagt:** ein böses Wort über jemanden, der kleiner ist; einen Witz über die Größe anderer; den Betrag auf seiner Hand laut; etwas über Kampf oder Kraft (`baylee_9`). Lügen tut er nicht, aber er lässt weg („Dad put it by.“).
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- *Begrüßung, Stranger:* He moves his feet so you can pass. „Morning.“ A pause. „Mind the third step. Fixed it. Still mind it.“
+- *Begrüßung, Friendly:* „Coffee's on your trunk.“ A pause. „Didn't know how you take it. Took a guess. Black.“
+- *Begrüßung, Friend:* He shifts along the step. That is the whole greeting. After a while: „Sky's good this morning.“
+- *Begrüßung, Trusted (in Akt 1 nicht erreichbar):* „…Rowan.“ A pause. „Saved you the step.“
+- *Tic (Gedränge am Board):* Somebody walks into his back and bounces. Baylee turns. „Sorry.“ A pause. „Didn't see you there behind me.“
+- *Ärger (Grausamkeit gegen ein Tier):* He doesn't raise his voice. He just stands up, all of him, slowly. „Put the gull down.“
+- *Verlegenheit (bedankt für eine Reparatur):* „Wasn't broke.“ A long pause. „Nearly broke. Same thing, with a step.“
+- *Freude:* „Trex came down on turn six.“ He is very nearly smiling. „Big ones take a long time to come down. Worth it.“
+- *Karten (Text lesen):* „Read it twice.“ He taps the card. „It says 'may'. Most folks read 'must'. Lose to 'may' all the time.“
+- *Rowans Deck:* „Fast deck.“ A pause. „Fast's fine. Calves are fast. Then they're cows.“
+- *Wenn Rowan `baylee_6` kennt (Zahl auf der Hand):* He closes his hand when you look. „Harvest.“ A pause. „Don't tell Nathan. He'd want to put in. He hasn't got it.“
+- *Wenn Rowan `baylee_x_walked_branden` kennt:* „Kid plays good.“ A pause. „Better than me. Don't tell him I said. He'd get big about it.“
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Das Kuhgeld (`baylee_7`, `baylee_want`, `baylee_fear`):** Die Herde wurde verkauft. Der Vater teilte das Geld durch fünf („go be something that isn't this“), und Baylee hat seinen Anteil in Karten gesteckt. Wer es weiß: die Familie. Auf der Insel niemand. Offiziell sagt er „Farm money. Dad put it by.“ (`baylee_x_farm_money`). Bibel: „A quiet Night in the bungalow once he is a Friend.“ In Akt 1 also ab Friend, nachts in B7, als Erzählung ohne Rowans Nachfrage.
+- **Die Zahl auf der Hand (`baylee_6`):** Er schickt seinen Joblohn heim. Erzählbar ab Friendly; den Betrag nennt er nie.
+- **Die Kraft (`baylee_9`):** Mit zwölf hat er einem Jungen den Kiefer gebrochen, weil der einen Hund quälte; seitdem behandelt er die Welt wie Glas. Bibel: nur Trusted oder „when someone needs protecting“. Trusted ist in Akt 1 unerreichbar (Höchstwert ~70), und Akt 1 erlaubt keine Gewalt über Sonnenbrand und verstauchtes Handgelenk hinaus. Darum in Akt 1 nur als Bild: Er hält Dinge zu vorsichtig, er ballt nie eine Faust, beim Tierquäler steht er nur auf.
+- **Livvie (`baylee_like_6`):** Er hat bemerkt, dass Livvie nicht isst, und lässt seit Woche 2 „aus Versehen“ ein halbes Frühstück auf dem Küchenfensterbrett. Er sagt nie ein Wort darüber. Rowan kann es sehen (ab Tag 10); Baylee bestätigt nichts und freut sich still, wenn Rowan sich um Livvie kümmert.
+- **Die Möwen:** Er benennt die Möwen am Bungalowdach nach seiner alten Herde (Bibel, privater Witz). In Akt 1 erzählbar, ohne Bezug auf spätere Ereignisse.
+- **Gast-Bezug:** Alles über Tag 26 hinaus (wer wann ging, die Möwen verlassen das Dach) bleibt unberührt. Er ist in Akt 1 nicht hervorzuheben (RULES 9).
 
 ## Wünsche und Ängste
-TODO
+- **Will:** dass das Farmgeld etwas bedeutet (`baylee_want`); Arbeit, die man teilt (`baylee_like_7`); frühes Frühstück; mehr Himmel.
+- **Fürchtet:** aus Versehen jemanden zu verletzen; das Letzte zu verschwenden, was sein Vater ihm geben konnte (`baylee_fear`). An der Oberfläche fürchtet er, im Mittelpunkt zu stehen (`baylee_dislike_1`), und laute Streits im Bungalow (`baylee_dislike_6`).
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:**
+  - Geduld.
+  - Kann Tiere und Menschen beruhigen.
+  - Repariert alles.
+  - Liest Kartentext zweimal und gewinnt dadurch gegen „may“.
+  - Hört zu.
+  - Ist ehrlich, wenn auch knapp.
+  - Ungeheuer stark, und kontrolliert genau das.
+- **Schwächen:**
+  - Langsam beim Spielen, langsam beim Sprechen, langsam beim Bitten.
+  - Kann nicht schwimmen.
+  - Verbrennt in der Sonne, weil er es nicht zugibt.
+  - Macht sich so klein, dass er nicht nein sagt.
+  - Schämt sich für Geld, das er nicht verschwendet hat.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Freundlich auf Abstand. Er nickt, macht Platz, sagt einen Satz. Er bietet Hilfe an Dingen an, nicht an Gefühlen (Koffer tragen, Schritt reparieren). Optionen: still neben ihm sitzen (+, `baylee_like_1`); ihn zum Reden drängen (−, `baylee_dislike_5`); Witz über seine Größe (−, `baylee_dislike_2`).
+- **Friendly (26–50):** Kaffee auf Rowans Truhe, eine Pause mehr. Er erzählt von Dinosauriern und Wetter, wenn man fragt. Bibel e1: Rowan ist einmal um halb fünf wach und hilft bei einer Reparatur am Strand oder sitzt nur mit ihm auf der Stufe. Optionen: mitarbeiten (+, `baylee_like_7`), Kartentext zusammen lesen (+, `baylee_like_2`).
+- **Friend (51–75, in Akt 1 höchstens ~70):** Er erzählt nachts von der Farm, vom verkauften Vieh (`baylee_7`). Er lässt Rowan sehen, wohin das halbe Frühstück geht. Er bringt Rowan, ohne es zu sagen, die Haltung bei, mit der die Hände nicht zittern (er stellt ihm die Füße hin wie einem nervösen Kalb). Bibel e2: Rowan hilft ihm ins Wasser (mit Sunny) oder sitzt mit ihm über Regeln in der Bibliothek.
+- **Trusted (76–100):** In Akt 1 nicht erreichbar. Danach `baylee_9` und Bibel e3, beides nach Tag 27.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `baylee_x_still_listening` (sicher) → Szenen dürfen sein Stillwerden als Zuhören lesen. Rowan kann darauf reagieren („You're listening.“ – „Yup.“).
+- `baylee_5` / `baylee_cant_swim` → **weiß er:** Option, ihn ins flache Wasser zu begleiten (mit Sunny ab Tag 9); Baylee: „Knees.“ A pause. „Then hips. Then we'll see.“ **Weiß er nicht:** Baylee bleibt am Rand und sagt, das Wasser sei „fine from here“.
+- `baylee_6` (Zahl auf der Hand) → **weiß er:** Baylee schließt die Hand nicht mehr, wenn Rowan hinsieht; später: „Sent it Friday.“ **Weiß er nicht:** Die Hand bleibt in der Tasche; Rowan sieht nur Tinte.
+- `baylee_x_walked_branden` → **weiß er:** Rowan kann Branden erwähnen, Baylee wird um einen Satz länger. **Weiß er nicht:** Baylee erwähnt Branden nicht von selbst.
+- `baylee_x_shell_story` (Kalb im Schneesturm) → **weiß er:** Baylee kann Rowan in einer Nacht erzählen, was danach mit dem Kalb wurde. Vorschlag: neu `baylee_x_calf_grew`: „She's a cow now. Was. Sold her with the rest.“ Das ist der Einstieg in `baylee_7` (Friend). **Weiß er nicht:** Die Kalbgeschichte bleibt beim Feuer.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Nicht wiederholen:**
+  - Die vier Dinge, Decke, Foto, Liniment, Lasso (ferry_docks)
+  - „Damage sags“ (or_tour_stations)
+  - Halb fünf und der dritte Schritt (day2)
+  - Groß-in-der-Reihe (classes)
+  - Gartenclub donnerstags, Lifeguard-Liste (club_fair)
+  - Kalb rückwärts, Nathan weinte (bf_shell, Freetime bonfire)
+  - „Boats. They float.“ (town)
+  - Knietiefe Linie, Sonnenbrand und Aloe (beach)
+  - Vier Plätze hoch, „To who?“ (week2)
+  - Branden zweimal fair verloren (tod)
+- **Feste Details:**
+  - Größter Erstsemester, anderthalb Köpfe.
+  - Bungalow 7, Tasche auf dem Schiff zurückgeschoben.
+  - Kühe aus den Schlafreden: Daisy (sicher), Marigold, Big Ruth, Professor (laut Nathan).
+  - Kein eigener Wecker (`baylee_x_no_clock`).
+  - Deck Big Stomp! (Gigantisaurs); Trex-Arme sind falsch.
+  - Starterdeck vom Futtermittelladen mit neunzehn.
+  - Placements gegen Trixie und Eloise gewonnen.
+  - Kaffee auf Rowans Truhe.
+- **Ungelesene Flags als Anknüpfung:**
+  - `baylee_gave_chimera` (er schenkte Rowan auf dem Schiff eine Chimera-Karte) → später: „Chimera working?“ A pause. „Three heads. One's always arguing.“
+  - `baylee_gift_refused` → er bietet nie wieder etwas an, er legt es nur hin.
+  - `told_baylee_nerves` (Rowan gestand ihm seine Nervosität) → Baylee stellt Rowan vor einem Ranked-Spiel einmal die Füße zurecht, ohne Erklärung.
+  - `deck_skipped_baylee`, `chal_baylee_no`, `bond_baylee`, `cr_wish_baylee`, `rc_ask_baylee`: in Woche 2–4 aufgreifen.
+- **Widerspruch:** `baylee_x_cows` („He has cows back home, a lot of them“, sicher in first_night) gegen Bibel `baylee_7` / Geheimnis (Herde letztes Frühjahr verkauft). Auflösung als Lesart: Er redet in der Gegenwart von ihnen, weil er es nicht anders kann. Das verlangt einen späteren Satz, der es aufklärt.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Nathan:** „He talks. I listen. It evens out.“ Laute Färse, „good animal, though“. Vorschlag: Bei Nathans Streit mit Brant (Woche 2) steht Baylee hinter ihm und sagt nichts; das reicht.
+- **Sunny:** bringt ihm ab Tag 9 das Schwimmen bei und hat nie gelacht.
+- **Livvie:** halbes Frühstück auf dem Fensterbrett, ab Woche 2. Kein Wort darüber.
+- **Mama Odalys:** Er repariert ihre Stufen und Läden, sie füttert ihn für drei.
+- **Silas:** Grundstücksjobs; ein Vormittag ohne Wort ist für beide ein guter.
+- **Hedda:** war wegen der Kühe verärgert, dann nannte er ihr die Namen. Sie zählen manchmal morgens Vögel.
+- **Branden:** hat ihn zweimal fair geschlagen; Baylee nimmt das ernst.
+- **Trixie, Maisie, Sammy, Keoni, Rafa:** kleine, wortlose Arbeitsfreundschaften (s. GEN-Block).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

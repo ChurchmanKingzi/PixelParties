@@ -97,7 +97,7 @@ scene("rl_race", { background: "harbor", steps: [
   // ── Erster Besuch ──
   { text: "At the very end of the jetty, where the planks smell of tar and old rope, a man in a bowler hat sits on a folding chair with a stopwatch on a string. Behind him a row of little painted boats bobs on the line: a whale, a crocodile, a frog, a snake." },
   { when: (s) => !FL(s).met_abel, text: "It takes you a second without the ship around him: the captain of the ferry that brought you over." },
-  { say: "abel", text: "\"Thirty-eight off my boat on Sunday, and here come three of them. Team sheet? Good. Hold it out of the spray.\"" },
+  { say: "abel", text: "\"Thirty-eight off my boat yesterday, and here come three of them. Team sheet? Good. Hold it out of the spray.\"" },
   { when: (s) => !FL(s).met_abel, say: "abel", alias: "The captain", text: "\"Captain Abel Stroud. Of the Second Chance. You won't remember; everybody's green on the crossing.\"" },
   { when: (s) => !FL(s).met_abel, ...MET("abel", "Captain Abel Stroud") },
   { say: "abel", text: "\"Harbor Race. I play one game a year with my race boats, and this is the day. Rally day.\"" },

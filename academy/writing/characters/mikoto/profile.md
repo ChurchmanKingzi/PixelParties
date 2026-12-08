@@ -8,34 +8,93 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.mikoto` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Mikoto ist der dünne Junge mit der runden Brille, der sich bei einer Möwe entschuldigt, weil sie sein Brot gestohlen hat. Er führt Listen von allem, was schiefgehen kann, nach Wahrscheinlichkeit geordnet, und eine kleinere Liste mit netten Dingen. Er lacht, wenn er Angst hat, und das hat ihn bisher jede Freundschaft gekostet. Am Spieltisch lacht er nie: Dort kennt er alle Kanten. Seine Skelette stehen wieder auf, wenn sie fallen; nichts ist je richtig zu Ende, und das tröstet ihn. Antrieb: ein Tisch, an dem die Leute froh sind, dass er sich gesetzt hat. Seinen Zimmergenossen, den strengsten Jungen des Jahrgangs, hat er in zwei Tagen als ungefährlich erkannt.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Hoch, eilig, Sätze stolpern übereinander** und laufen in Sorge aus. Gedankenstriche und Neuanfänge („I'm not angry. I just — sorry.“). In neuen Texten höchstens ein Abbruch je Box, sonst wird er zur Karikatur.
+- **„Sorry“ ist Satzzeichen, nicht Tic.** Er korrigiert sich ständig („Sorry. Magnus.“, „Sorry. Eberhart. That's a coin.“). Die Entwicklung: Ab Friend ersetzt er „sorry“ gelegentlich selbst durch „thank you“ und merkt es („I mean thank you, not sorry. I'm working on it.“, schon auf der Fähre angelegt).
+- **Kichern als Regieanweisung:** „A giggle, then horror.“ Pro Szene höchstens einmal; nie in der Zeile, in der er etwas Wahres sagt.
+- **Listen und Nummern:** „Number fourteen: 'gull'“, „a list of what could go wrong“, „the nice list“, „a page“. Neue Listen dürfen Nummern tragen, aber nur eine Liste je Szene.
+- **Tic (Bibel: höchstens einmal je Szene, die meisten ohne):** ein Spitzname, auf der Stelle erfunden und nie wieder aufgegeben. Bisher: Row-Row (wenn `mikoto_rowrow`), Ebi, Mrs. Pemberton (die Möwe), Maggie (Magnus), Nate-kun (Bibel, Akt 2). Neue Spitznamen sparsam und immer mit dem Gefühl, dass sie ihm entwischen.
+- **Anrede für Rowan:** „Row-Row“ nur mit `mikoto_rowrow`; mit `mikoto_no_nickname` / `mikoto_owed_nickname` „Rowan“, und er fragt höchstens einmal je Woche nach, ob er inzwischen darf. Nie „Vance“.
+- **Er sagt NIE:** etwas Gemeines, auch nicht über Leute, die gemein zu ihm waren; „I'm fine“, wenn er es nicht ist (er sagt stattdessen eine Liste); den Grund für die Spitznamen vor Friend; etwas über die Großmutter vor Trusted. Er lügt nicht, er lässt höchstens weg („a truer one I'm not going to say“).
+- **Ruhe am Tisch:** Im Duell ist er ein anderer Sprecher: kurz, genau, laut zählend („Bonegrinder on five. Every skeleton you kill is a card.“). Diesen Unterschied in jeder Duellszene sichtbar halten.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Begrüßung Stranger: "Hi! Sorry. Hi. I wasn't following you. I was going the same way, and then you were in it."
+- Begrüßung Friendly: "Row-Row! I've got news, but it's small. Do you want the small news or no news? No news is shorter."
+- Begrüßung Friend: "There you are. I knew it was you from the stairs. You put your left foot down harder. Sorry. That's a weird thing to know."
+- Begrüßung Trusted: "Sit here. I saved it. I didn't have to save it, nobody wanted it, but I saved it anyway, and that's the point."
+- Ärger (jemand ist gemein zu Trixie): "That's not — you can't — she gave you her moth." A breath. No giggle. "Give it back properly, or I'll tell Ebi which person."
+- Verlegenheit: "I called the Chancellor 'Sir Fountain' in my head and then it came out of my mouth. He said 'quite'. I'm moving to the sea."
+- Freude: "Chuck used my name! For a card! Not *my* name. The name I gave it. It's on the board in chalk. Nobody's rubbed it off. I've checked twice."
+- Über sein Deck: "They get up again. That's all they do. Somebody knocks them down, and they get up, and nobody says sorry. I'd like to learn that from them."
+- Über Karten allgemein: "A card without a name is only half a card. You can feel it waiting. It's very rude to keep it waiting."
+- Wenn Rowan von der Gesichtsblindheit weiß (`mikoto_x_faceblind`, neu, Friend): "So now you know why everyone's got a name. It's a peg. I hang your voice on it, and your walk, and the shoes. Row-Row is a very good peg. It's never fallen off."
+- Wenn Rowan von der Großmutter weiß (`mikoto_secret`, Trusted): "Grandma rehearsed the roof falling in every morning before breakfast. She was very good at it. I'm trying to rehearse one nice thing instead. It's harder. There's less to go on."
+- Nach einem Sieg (Friend): "I didn't laugh once. Not even at the end. I just said 'good game', like a person who wins things."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Gesichtsblindheit (Bibel `mikoto_secret`, e2):** leicht ausgeprägt. Er erkennt Leute an Stimme, Gang und Schuhen; der Spitzname ist der Haken, an dem er alles aufhängt. **Niemand** weiß es, auch Trixie nicht (Vorschlag: Trixie ahnt es, fragt nicht). Rowan darf es ab **Friend** erfahren, wenn er ernsthaft nach dem Grund der Spitznamen fragt und es für sich behält. Schlüssel neu (Vorschlag) `mikoto_x_faceblind`. Vorher nur Indizien: Er grüßt die falsche Person in gleicher Jacke; erkennt Rowan an den Schritten („left foot“). Die Oberflächenantwort kennt Rowan womöglich schon von der Fähre (`mikoto_x_why_nicknames`: „a name he made himself is one he cannot get wrong“); die Gesichtsblindheit ist der Grund dahinter und darf diese Antwort nicht widerrufen, nur vertiefen.
+- **Das Lachen ist Angst:** Das sagt er selbst schon auf der Fähre („I laugh when I'm frightened“). Kein Geheimnis, aber was es ihn gekostet hat (jede Freundschaft vorher) erst ab **Friendly**.
+- **Großmutter Setsuko (tief, Trusted):** hat ihn nach der Scheidung der Eltern in einer kalten Stadt im Norden aufgezogen und jeden Morgen das Unglück geprobt (Gas, Dach, Ansteckung). Die Listen stammen von ihr. Die Mutter lebt, wählte aber die Akademie (elf Seiten Handbuch). Lesart für den Text: Die Mutter hat aus der Ferne entschieden, die Großmutter hat ihn großgezogen. Erst ab **Trusted**, und ohne Vorwurf gegen sie; er liebt sie.
+- **Die wahrere Sache am Feuer (`talk_mikoto_bonfire`):** „a truer one I'm not going to say“. Der Code verrät sie über `mikoto_x_likes_it_here` (er mag es hier). Vorschlag für tiefer: dass er Angst hat, der Grund zu sein, warum Ebi umzieht (Bibel-Angst „being the reason someone leaves“). Ab **Friend**.
+- **Akt 2 tabu:** dass er am Gang erkennt, wer „falsch geht“ (Bibel e3), darf in Akt 1 nicht vorbereitet werden. Das Ohr für Schritte ja (harmlos), Unbehagen nein.
 
 ## Wünsche und Ängste
-TODO
+- **Will (Akt 1):** einen echten Tisch mit Leuten (ganz oben auf seiner Liste); ein Mitbewohner, dem er nicht lästig ist; einen Kartennamen, den jemand benutzt (Bibel `mikoto_e4`, Design Lab); in der Ladder nicht verloren gehen. Tiefer: einmal das ganze Set benennen (`mikoto_want`).
+- **Fürchtet:** alles, nach Wahrscheinlichkeit geordnet; vor allem, der Grund zu sein, dass jemand geht (`mikoto_fear`). Konkret: dass Eberhart um ein anderes Zimmer bittet; dass Trixie jemand Witzigeren findet; dass er lacht, wenn jemand weint.
+- **Neu (Vorschlag) `mikoto_x_list_nice_long`:** Die Liste netter Dinge ist im Lauf des Akts länger geworden als die Unglücksliste. Er merkt es in Woche 4 und weiß nicht, ob er sich das erlauben darf.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** geduldiger, unterschätzter Skelett-Spieler, besser als sein Rang (Bibel `duel`); prüft jeden Trigger laut; ohne Bosheit; merkt sich Stimmen und Schritte; benennt Karten treffsicher; treu (Ebi, Trixie, Rowan); tapfer auf seine Art: Er macht weiter, obwohl er Angst hat.
+- **Schwächen:** lacht im falschen Moment; entschuldigt sich zu lange; plant das Unglück, bis es kommt; lässt sich von lauten oder ungeduldigen Gegnern aus dem Takt bringen (Bibel `tilt`); traut sich nicht, Ja zu sagen, wenn man ihn einlädt („I might. I won't. I might.“); verwechselt Gesichter.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** dankbar, nervös, entschuldigt sich viel, bietet Spitznamen und eine Partie an. Themen: die Liste, Mrs. Pemberton, Ebi, die Ladder. Optionen: bei ihm bleiben, während er lacht (Bibel `mikoto_e1`); den Spitznamen annehmen.
+- **Friendly (26–50):** erkennt Rowan an den Schritten, trägt ihn in die nette Liste ein, zeigt Karten aus seinem Notizbuch. Erzählt, dass das Lachen ihn Freunde gekostet hat. Neue Optionen: ihm eine namenlose Karte zum Benennen geben (`mikoto_e4` vorbereiten); mit ihm in den Gartenklub gehen; ihn ernsthaft spielen und sagen, dass er gut ist (`mikoto_e2`, erster Teil).
+- **Friend (51–75):** spricht ohne Gedankenstriche, wenn Rowan dabei ist. Gibt den Grund für die Spitznamen preis (Gesichtsblindheit), sagt die wahrere Sache vom Feuer. Bittet Rowan, ihm zu sagen, falls Ebi seinetwegen umziehen will. Neue Optionen: die Gesichtsblindheit für sich behalten; ihn zur Top-Deck-Runde begleiten und neben ihm sitzen; Trixie und ihn zusammen ans Feuer holen.
+- **Trusted (76–100, ab Woche 2 möglich):** die Großmutter, die Morgenproben, warum er trotzdem hier ist. Er benennt etwas für Rowan (eine Karte, ein Deck). Bittet um etwas Kleines: „Tell Mikoto when the plan changes“ als Abmachung für immer. Optionen: einen Plan mit ihm machen, der nur aus netten Dingen besteht.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `mikoto_rowrow` / `mikoto_no_nickname` / `mikoto_owed_nickname` → **Row-Row:** Er sagt es mit Stolz und überprüft morgens, „that it's still there“. **Nein/verschoben:** „Rowan“, eine Frage pro Woche, ob er inzwischen darf (post_placement-Option „Have you thought of a name for me yet?“ hängt daran). Nie heimlich einen Spitznamen benutzen.
+- `mikoto_x_calm_at_table` → **weiß es:** Rowan darf ihn an den Tisch lotsen, wenn er kichert („Let's sit down.“), und es wirkt. **Nicht:** Rowan erlebt den Unterschied nur, ohne Erklärung.
+- `eberhart_x_timetable_for_mikoto` / `eberhart_x_coins_back` → **weiß es:** Mikoto weiß nicht, dass Rowan davon weiß; er erzählt es trotzdem gern noch einmal anders. Rowan sollte die Münzen nie vor Ebi erwähnen. **Nicht:** Mikoto erzählt es von sich aus (Woche 2).
+- `mikoto_x_faceblind` (neu, Friend) → **weiß es:** Rowan stellt sich mit einem Satz vor, wenn sie sich in Gruppen treffen („It's Rowan“), Mikoto ist dankbar und sagt es nicht. **Nicht:** Er verwechselt Leute und lacht darüber, bevor es jemand merkt.
+- `mikoto_secret` (Großmutter, Trusted) → **weiß es:** keine Mitleidsszene; er erwähnt Briefe von ihr („Grandma says the roof is still up.“). **Nicht:** Nur „home“ und „it's cold there“.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Fähre (`meet_mikoto`: `ferry_mikoto`, `deck_mikoto`, `post_mikoto`, `chat_mikoto`, `isle_mikoto`, `chal_mikoto`):**
+  - Möwe Mrs. Pemberton stiehlt sein Brot; Liste Nr. 14 „gull“; drei Dinge bis dahin passiert (Möwe, Kartenmann angelacht, Koffer).
+  - Ebi trägt seinen Koffer die Gangway hinauf und stellt ihn mit dem Fuß gerade; neue Listenzeile, gleichzeitig abgehakt. Später „two ticks now“.
+  - Käsebrötchen für drei Münzen (`mikoto_sandwich`); das Mittagessen auf der Insel war schlechter, „noted“.
+  - „Row-Row?“ (`mikoto_rowrow`, `mikoto_asked_no`, `mikoto_no_nickname`, `mikoto_owed_nickname`).
+  - Duell: Bonegrinder auf fünf; „Nothing's ever properly finished.“; Loyal Bone Dog als Geschenk (`mikoto_gave_dog`) oder abgelehnt (`mikoto_gift_refused`).
+  - Liste nach Wahrscheinlichkeit: 1. echter Tisch, 2. Mitbewohner, 3. Lachen; „Volcano“ in Tinte. Die nette Liste: heißer Milchtee, „The trunk was straight“.
+  - Mutter wählte die Akademie (elf Seiten Handbuch). „Tell Mikoto when the plan changes.“
+- **Placements:** R1 Niederlage gegen Eloise (Uhrzeit auf die Hand gemalt), R2 Sieg gegen Marit („worthy foe“, „ALAS“), R3 Niederlage gegen Gideon Pryce („very polite“). Ruhig am Tisch.
+- **Freetime Woche 1:**
+  - Zimmer 101, die Seite, die er sich ausgedacht hat; Kreidelinie, von der Ebi „nichts weiß“; Münzen in Ebis Becher.
+  - wartet bis halb zehn draußen, damit Ebi das Licht aus hat (`mikoto_x_waits_lights_out`).
+  - Tafel: neun Minuten, um sich zu finden; Jun-hos Index nicht benutzt.
+  - Klubs: sechs Listen, vier gestrichen; Design Guild und Gartenklub; Swim Squad „I might. I won't. I might.“
+  - Feuer: Muschel, die Fährgeschichte; Nathans Ziegengeschichte, vierzig Minuten.
+  - Town: Ärmelladen, Marits Deck-Lesung „tragically vague“; Teobalt schrieb ihm die letzte Abfahrt auf die Hand.
+  - Beach: Sunnys Pfeife an den Knöcheln; Volleyball-Punkte zählen.
+- **Woche 2:** Ladder „statistically a shrug“ (Maggie/Magnus); Ebis Stundenplan mit „Mikoto: seven“; Top Deck dienstags und freitags um sieben, sechs Antworten laut, Ebi sagt viermal „correct“ durch die Wand.
+- **Feste Details:** Topfschnitt, runde Brille, Ärmel bis über die Knöchel, Bleistift an der Schnur, dickes kleines Notizbuch (die nette Liste von hinten), Deckbox mit beiden Händen gehalten. Zimmer R101.
+- **Flags, auf die künftiger Text reagieren MUSS:** `mikoto_rowrow` / `mikoto_no_nickname` / `mikoto_owed_nickname` (Anrede), `mikoto_sandwich` (er schuldet Rowan etwas und vergisst es nicht: einlösen, z. B. Milchtee), `mikoto_gave_dog` (Rowan hat Loyal Bone Dog: Mikoto fragt, ob „he's been good“).
+- **Ungelesene Flags als Anknüpfung:** `mikoto_gave_dog`, `mikoto_gift_refused`, `chal_mikoto_no`, `mikoto_said_ebi`, `deck_skipped_mikoto`, `rel_mikoto_eberhart`.
+- **Hinweis Größe:** Mikoto nennt Eberhart „a very tall person“ / „The tall one“; die Bibel sagt „short and thickset“. Lesart: Mikoto ist sehr dünn und sieht nur Breite. In neuem Text Eberhart nicht mehr „tall“ nennen.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Eberhart (Ebi):** in zwei Tagen als ungefährlich erkannt. Mikoto überschreitet die Mitte des Zimmers vor sechs nie (Bibel-Bond). Er weiß nicht, dass Ebi die Münzen zurücklegt, und sammelt sie trotzdem weiter. Ab Tag 3 merkt er als Erster, dass Ebi wegen Hedda Njord stehen bleibt; er sagt es nur Rowan, flüsternd.
+- **Trixie:** beste Freundin auf der Reihe (Bibel), die Einzige, die mit ihm lacht und Spitznamen zurückgibt. Im Code bisher kaum; eine gemeinsame Szene fehlt.
+- **Marit:** „worthy foe“; sie leiht ihm Wörter („a tragedy in three acts“). Er bewundert ihre Lautstärke.
+- **Magnus (Maggie):** Statistik-Trost; Mikoto korrigiert den Spitznamen jedes Mal und benutzt ihn trotzdem.
+- **Jun-ho:** Index gegen Hinschauen; Mikoto mag ihn und hat leise Angst vor ihm.
+- **Sunny:** pfeift ihn aus dem Wasser, lädt ihn mittwochs zum Schwimmen ein; er kommt nicht. Noch nicht.
+- **Hedda:** teilt den Gartenklub mit ihm und Trixie. Er findet sie laut und mutig und hat Angst um Ebi.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

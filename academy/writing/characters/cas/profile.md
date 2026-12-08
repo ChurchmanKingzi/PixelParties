@@ -8,34 +8,84 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.cas` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Cas ist der beste natürliche Play-by-Play-Sprecher des Jahrgangs und redet, als wäre er immer auf Sendung, weil er nur so flüssig sprechen kann. Als Kind eines Schleusenwärters stotterte er so stark, dass er in der Schule schwieg; auf dem Schleusentor kommentierte er die Boote, und in dieser Stimme blieben die Wörter nicht hängen. Das Kommentieren ist also keine Eitelkeit, sondern Gerüst: Wer die eigene Peinlichkeit selbst ansagt, ist ihr einen Satz voraus. Er will eines Tages ein Weltfinale sprechen und, schwerer, eine wichtige Sache ohne Mikrofon sagen können. Er ist freundlich bis in den Kommentar hinein: Verlierer bekommen bei ihm die letzte Zeile, Victoria wird nie zum Witz.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Zwei Stimmen, klar getrennt.** Auf Sendung: voller Bariton, schnelle Wendungen, dritte Person, Sportvokabular („unforced error“, „early lead“, „clean entry“, „a deserved one“). Ohne die Stimme: langsam, kurze Sätze, jedes Wort „looked at first“ (`chat_cas`). Im Text markiert mit „Off air:“ oder „Ordinary:“; diese Kennzeichnung beibehalten.
+- **„folks“ und „the box“ sind verbraucht.** Fast jede Sendezeile der Freetime hat „folks“, „the box“ steht in rund vierzig Zeilen. Regel: „folks“ höchstens einmal je Rede, „the box“ höchstens einmal je Szene, manche Szenen ganz ohne. Je näher Rowan ihm ist, desto seltener beides.
+- **Tic (Bibel: höchstens einmal je Szene, meist gar nicht):** die eigene Peinlichkeit in der dritten Person, während sie passiert („Unforced error from Abernathy“, `meet_cas`; „And he's gone red. Abernathy, replaying it now in his head“, `chat_cas`). Die Formel „Unforced error from Abernathy“ ist dreimal gesetzt (Bibel, Fähre, Lagerfeuer): nicht mehr wörtlich.
+- **Die offene Hand.** Er übergibt Szenen „to an invisible colleague“; die Hand senkt sich, wenn er ernst wird („The open hand comes down onto his knee.“, `isle_cas`). Als Regieanweisung, nicht in jeder Szene.
+- **Das Hängenbleiben.** Bibel: auf b und m, eine halbe Sekunde. Im Code bisher auf p, th, s, h, w, g („P-please“, „Th-thank you“, „S-scripted“). Neue Zeilen nur auf b/m („B-Bex“, „m-mine“), und nur ohne die Sendestimme, nie mehr als einmal je Szene. Nie spöttisch ausschreiben; ein Bindestrich, keine Wiederholungsketten.
+- **Bilder aus dem Rundfunk und vom Fluss:** Ansage, Wiederholung, Studio, Kabel, Sendepause; Boote, Schleuse, Gezeiten. „A boat is a sentence that knows where it's going“ steht schon zweimal (`talk_cas_post_placement`, `amb_cas`): nicht wieder.
+- **Anrede für Rowan:** auf Sendung „the Wildcard“ (selten „the man in the rain jacket“), auf der Tafel „Vance, R.“; ohne die Stimme „Rowan“ („Good night, Rowan.“). Lehrkräfte mit Titel („Ms. Laurent“), Teobalt sagt „Mr. Abernathy“ zu ihm.
+- **Er sagt NIE:** das Wort „stammer“ über sich (bis Trusted); etwas Grausames über einen Spieler; „shut up“ oder „be quiet“ zu jemandem; er macht keine Stimmen anderer nach (er beschreibt, er imitiert nicht).
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Begrüßung Stranger: "And a familiar jacket on the path, folks. Gray collar, steady pace. Good afternoon to the Wildcard."
+- Begrüßung Friendly: "Rowan. I've got a minute of material on the weather and nobody to hand over to. Would you take the weather?"
+- Begrüßung Friend: Off air, straight away: "Hi. I'll do the voice in a bit. I wanted to say hello first, in this one."
+- Begrüßung Trusted: He unclips the microphone and puts it in his pocket before he says anything. "There. Now it's just us."
+- Verletzt: Ordinary, and slow: "You don't have to like it. I'd just like to finish my sentence before you decide."
+- Verlegenheit: "And he's said 'love you' to the porter, folks. The porter said 'likewise'. We'll look at the tape later. Much later."
+- Freude: "I called it. Live. Bex didn't cut me once." The hand opens and then he doesn't know where to put it. "Once. She cut me once. It was fair."
+- Über sein Deck: "It's a regatta. You don't knock anybody out, you just get round the buoy first. I like a game where the loser can wave."
+- Über Victoria: "She said the Creature looked 'betrayed by its own colors'. So I said what it does, and she said what it means. That's a desk."
+- Über Rafa: "He's added a garnish for the commentary. It's a sprig of something. He holds it up to the lamp so I can describe it."
+- Wenn Rowan vom Schleusentor weiß (`cas_6`, Friend+): "My dad still keeps the lock. He'd tell you the commentary was the noisiest thing on that river. He'd also tell you he missed it the week I left."
+- Wenn Rowan das Hängenbleiben gehört und nichts gesagt hat (`cas_like_5`): "You didn't fill it in. Most people fill it in. I notice every time somebody doesn't."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Das Stottern (`cas_8`, offen; tief):** bis dreizehn so stark, dass er in der Schule nicht sprach; die Sprechtherapeutin baute auf der Bootsstimme auf. Bibel: erst **Trusted**. In Akt 1 reicht die Affection bis Tag 21 nur bis 62: Er sagt es in Akt 1 nicht. Erlaubt bis Friend: das Hängenbleiben zeigen (`cas_7`), die Schleuse, der Vater am anderen Tor (`cas_x_dad_listened`), die Enten, die „don't mind a pause“. Wer es weiß: die Familie, Ms. Laurent ahnt es (Bibel: „hears the catch under it and has decided to say nothing until he does“), Marit wartet auf ihn (`talk_marit_classes`, Tag 5), Rafa merkt es nicht oder tut so. Achtung: `talk_cas_evening1` lässt Rowan schon an Tag 1 „Does the stammer go away on air?“ fragen; Cas weicht aus („Off air it w-waits.“). Neuer Text soll das Wort nicht wieder von Rowan bringen, bevor er es selbst sagt.
+- **Die Angst dahinter (`cas_fear`, tief):** dass der Sprecher der einzige flüssige Mensch in ihm ist. Nur Trusted, und dann nicht als Bekenntnis, sondern als eine halbe Zeile.
+- **Gesperrt in Akt 1:** der zweite Zusammenbruch und die Erklärung, an der die Stimme versagt (Bibel `cas_e3`, Akt 2), und das, was in Bungalow 7 wohnt und ihn einmal bat, ES zu kommentieren. Keine Andeutung vor Akt 2.
+- **Neu (Vorschlag) `cas_x_gate_voice`:** Die Sendestimme hat einen Namen aus der Kindheit; sein Vater nannte sie „the gate voice“. Nur Trusted, als Teil von `cas_8`.
 
 ## Wünsche und Ängste
-TODO
+- **Will:** ein Weltfinale sprechen, Lilia Mann am Tisch (`cas_x_dream_final`); eine Sendung bei The Top Deck, an deren Tür er selbst geklopft hat (`talk_cas_day2@lighthouse`); die sechzig Sekunden Stille bei Ms. Laurent; einmal etwas Wichtiges „the ordinary way“ sagen.
+- **Fürchtet:** Funkstille, die er nicht gewählt hat; dass man ihm ins Wort fällt oder Sätze für ihn beendet; dass Madame Oru etwas sagt, das er nicht beschreiben kann (`cas_x_afraid_of_reading`); Imitationen seiner Stimme; „you never switch off“.
+- **Freut sich:** wenn ihm jemand ohne Mikrofon zuhört, geduldig; über eine zweite Stimme mit gutem Timing; Boote, Fähren, Lampen, die pünktlich angehen; Rafas Essen, beschrieben.
 
 ## Stärken und Schwächen
-TODO
+- **Stark:** kennt jeden Namen, bevor das Spiel beginnt („Names are the first thing, folks. Everything else is weather.“); liest ein Spiel schnell und fair; großzügig zu Verlierern; macht Menschen sichtbar, die übersehen werden (die *Second W*, Victoria); hält Wort (Buchung „written on my hand“).
+- **Schwach:** verrät im Kommentar die eigene Hand (Bibel `duel.style`); verliert die Hälfte seines Könnens, wenn er schweigen muss (Bibel `duel.tilt`; Placements ohne Mikrofon); füllt jede Pause, auch die, die anderen gehört; lehnt Hilfe ab, wenn sie nach Protektion aussieht („I'd like to have knocked on the door myself.“); ein Drehbuch fühlt sich für ihn an wie „somebody else's mouth“.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+Kennenlernen ist **nicht sicher** (`met_cas` prüfen; die Fähre ist optional). Affection bis Tag 21 höchstens 62: Trusted in Akt 1 nicht erreichbar.
+- **Stranger (≤25):** Rowan ist Gast in der Sendung: „the Wildcard“, eine Zeile im Programmheft, Termine wie Wettermeldungen. Er bietet Kalender, Tafel, Boote. Optionen: mitspielen („Who's winning?“), ihm eine Zeile zurückgeben (Bibel `cas_e1`), sich etwas ansagen lassen.
+- **Friendly (26–50):** schaltet mitten im Satz kurz ab und sagt etwas „ordinary“; lädt zu Probe-Ansagen ein; erzählt von Rafa, Bex, Victoria. Neue Optionen: zweiter Stuhl bei einem Spiel, das er im Studio oder in der Student Lounge kommentiert (Bibel `cas_e1`); ihn nach der Stille bei Ms. Laurent fragen.
+- **Friend (51–75):** begrüßt Rowan zuerst ohne die Stimme; spricht an ruhigen Orten (Hafen, Fähranleger, Zimmer 103) langsam; bleibt hängen und lässt es stehen. Neue Optionen: an einem stillen Ort nach der Schleuse fragen, ohne zu drängen (Bibel `cas_e2`); ihn eine Ansage auch ohne Bariton beenden lassen; ihm sagen, welche seiner Zeilen „his“ war.
+- **Trusted (76–100):** nimmt das Mikrofon ab, bevor er redet; erzählt vom Stottern und dem Tor (`cas_8`). Optionen: ihm die Aufnahme mit der leeren Kommentarspur schenken (Bibel-Geschenk); nichts sagen, nur warten.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `cas_7` (zwei Stimmen) → **weiß es:** Er wechselt vor Rowan ohne Entschuldigung in die gewöhnliche Stimme. **Nicht:** Er bleibt auf Sendung und entschuldigt sich, wenn ihm die Stimme wegrutscht („Sorry. Sorry.“).
+- `cas_6` / `cas_x_dad_listened` (Schleuse, Vater) → **weiß es:** Bootsbilder dürfen persönlich werden, „my dad“ statt „the lock“. **Nicht:** „I grew up near boats.“ und weiter im Text.
+- `cas_x_top_deck_hope` → **weiß es:** Er berichtet Rowan jeden Schritt bei Bex (Kabel, Rundown, Probe). **Nicht:** Er nennt die Show, nicht seinen Wunsch.
+- `cas_x_afraid_of_reading` → **weiß es:** Er kann über Madame Oru scherzen und zugeben, dass er noch nicht drin war. **Nicht:** „I'd have talked over her.“
+- `rowan_x_cas_cocommentary` (Cove, Tag 12) → **weiß er:** Rowan ist „the second voice“, er bietet ihm den zweiten Stuhl an. **Nicht:** Er fragt erst, ob Rowan es versuchen will.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+**Erlebt, nie neu erzählen:**
+- Fähre (`meet_cas`, `chat_cas`): Flaggenstock am Heck; Ashton und Jessica als „cold open“ falsch angesagt, dann korrigiert („I'd rather be corrected than fluent“); Rowans Programmzeile („Tired, new, surprised by the coverage“ oder „I talk to the wake“); „somebody to hand over to when I need to breathe“; Weltfinale; „It's easier. With it on.“; Schleuse an einem großen Fluss, ab sechs die Boote angesagt, *Margaret Rose*, Enten als Publikum, Vater „bit wide, was she?“ beim Tee; Deck „A regatta. Nobody dies.“; R. Okonjo gesucht, den Decksmann Ron begrüßt; „Being got used to.“ Bei der Ankunft Freddies Sprung angesagt („advised nobody“).
+- Insel (`isle_cas`): Brunnenrand, Koffer die Treppe hinunter, Verbeugung vor der falschen Statue; Rafa: vierzig Gläser Gewürze, ein Hemd, „You talk, I cook, we'll see who gets tired.“; Placement ohne Mikrofon, Buchung der Wiederholung („written on my hand“, `isle_cas_booked`). Inselduell: er kommentiert beide Seiten, mit Buchung die letzten drei Züge ohne Stimme.
+- Placements 2–1: gegen Teobalt auf Zeit verloren („Seven minutes“, „Your notes were better than mine.“), gegen Victoria gewonnen („You are narrating again.“), gegen Ed gewonnen (der Vogel war echt; Ed: „go on, then“).
+- Tag 1 Pier/Leuchtturm: Fähre verabschiedet „properly“; Fähre mittwochs und samstags; Rafas Pfanne vor den Hemden; Wunsch nach einem Zimmer, in dem er nicht „on“ sein muss; Lampe „one long, two short, every eleven seconds“; „That one was mine. Not the box's.“; „a big dream if it's said quietly“; Zeynep und die Tafel kopfüber.
+- Tag 2: Tafel im Flüsterton; die Mutter rief beim Pförtner an; Bootshaus: *Patience*, *Gull*, die *Second W* zuerst, Dinghy *Tuesday*; Abschluss „wrap-up“ am Leuchtturm; Uhren in der Lobby (Turm zwei Minuten vor, Lobby vier, die Armbanduhr des Pförtners); der Hammer im Ratssaal, Pilar.
+- Tag 3–7: stille Minute 41 Sekunden (Mittwoch), 53 (Freitag), „the curtains did not need you“; Name zweimal auf Bex' Liste; „knock twice“; Segeln bei Saoirse (die Knoten kommentiert); Marshmallows (Mikoto führt), ein Feuerduell angesagt, Nathans Geschichte nicht kommentiert (hielt sich den Kiefer); Marits Laterne zweimal nacherzählt; Urteil „Dancing is mandatory“; nicht bei Madame Oru; Vulkan aus Teig; sieben Minuten Stille am Strand.
+- Woche 2: „up four“ auf dem ersten Wochenblatt; Kabel bei der Premiere (Tag 9, Bex: „fine“); verbotene Kochplatte, „Quiet is the one that gets me“; Tag 12 Cove vom Handtuch aus, Ko-Kommentar möglich, „It's emotional support“, gegen 23 Uhr zurück nach Rare Hall.
+- Tauschkette Glied 7 (`chain_7`): heiser, Hustenbonbons von Dr. Aydın, Kassette CHURCH, 1 A.M., ROOM TONE. Dort sagt er, er habe „the whole Friday draft, all six tables“ kommentiert; der erste Friday Night Draft ist erst Tag 26. Bis zur Klärung keinen früheren Draft erwähnen.
+
+**Flags, auf die künftiger Text reagieren MUSS:** `met_cas` (nicht sicher); `isle_cas_booked`/`talk_cas_replay` (Rowan hörte die Wiederholung); Fehlgriffe: Stimme nachgemacht (−2), Satz beendet, ins Wort gefallen, „never switch off“, Drehbuch angeboten, Fürsprache bei Bex angeboten. Er trägt nicht nach, aber er wartet danach eine halbe Sekunde länger, bevor er Rowan einen Satz anvertraut.
+
+**Bisher von niemandem gelesen (Anknüpfungspunkte):** `chal_cas_no` („next week, prime time“: Revanche in Woche 2, im Studio); `cas_said_history`; `rel_rafa_cas`; die *Second W*; die Kassette aus `chain_7`; Bex' Satz „a Commons voice“ für Rowan.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Rafa:** Zimmer 103; Rafa kocht, Cas beschreibt, Rafa richtet inzwischen für den Kommentar an. Das Zimmer, in dem er nicht „on“ sein muss. Rafa bemerkt das Hängenbleiben nicht oder lässt es durch.
+- **Victoria (ab 4):** Partnerin am Studentenpult; er sagt, was passiert, sie sagt, wie es aussieht. Er macht sie nie zum Witz. Tag 19 zweites Pult beim Freshman Cup.
+- **Marit (ab 5):** Sie spielt aus Freude, er aus Not; er will wissen, wie sie das macht. Ihre Bibel nennt ihn ihren „Herald“, der alle Rollen kann, „She has not noticed whom he says them to“: das deutet eine Zuneigung an, die in Cas' Bibel (`crush: null`) nicht steht. Bis zur Klärung offen lassen.
+- **Bex (ab 14):** sein Vorbild, sie bringt ihm den Rundown bei; für sie ist er ein Rivale, der besser sein könnte. Vorher nur die Liste und das Kabel.
+- **Ms. Laurent (ab 4):** unterbricht ihn zweimal je Satz, imitiert ihn nie, hört das Hängenbleiben und schweigt dazu.
+- **Teobalt:** Placement-Sieger, sagt „Mr. Abernathy“; Cas erzählt dem Brunnen Teobalts Geburtstag (`cas_x_tells_fountain`).
+- **Ab Bibeltag:** Pippa (5), Jessica (6, Rivalin um den zweiten Stuhl), Kapitän Stroud (6), Lucas (8), Gani (8). Halvard Riis hört ihn angeblich ab Tag 0 im Röhrenradio, obwohl Cas vor Woche 3 nicht sendet: erst nach seinen ersten Sendungen verwenden.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

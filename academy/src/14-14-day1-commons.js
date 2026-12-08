@@ -152,7 +152,7 @@ scene("row_mama", {
     { say: "rowan", text: "\"Who is on the row? I'd like to know whose bungalow is whose.\"" },
     {
       say: "odalys",
-      text: "\"Eighteen. Six bungalows' worth. Every one of them mine.\" A heavy, fond pause. \"Do not let the loud one tell you he is the most trouble. He is the most noise. It is different.\""
+      text: "\"Eighteen. Eight roofs' worth. Every one of them mine.\" A heavy, fond pause. \"Do not let the loud one tell you he is the most trouble. He is the most noise. It is different.\""
     },
     LEARN("odalys_x_loud_one", "odalys_5"),
     { jump: "choiceend_1" },
@@ -881,7 +881,7 @@ scene("placement_duel", {
     { say: "hana", text: "\"Your deck is quick, Mr. Vance. Most are not. Round two is paired when the last of the nineteen tables has finished, and called five minutes after.\"" },
     { say: "hana", text: "\"You may leave the dome. You may not leave earshot. When Zeynep rings, you come.\"" },
     { say: "zeynep", text: "\"Pairings go up on the board by the path when the last slip is in. Not before.\" She does not look up. \"Don't ask me who. I don't know yet either.\"" },
-    { text: "Rana is already gone. Around your empty table the dome goes on playing: eighteen games in two domes, in whispers that carry to the back wall." },
+    { text: "Rana is already gone. Around your empty table the dome goes on playing: nineteen games in two domes, in whispers that carry to the back wall." },
     { text: "Ms. Kirishima tucks her clipboard under her arm and walks off between the rows, unhurried, toward the first dome. Coach Delgado has already stepped outside. Nobody saw her go." },
     { time: 3 },
     { run: (s) => { s.vars["pl_end1"] = s.minutes; s.vars["pl_phase"] = "p1"; } },
@@ -959,7 +959,7 @@ scene("placement_r3", {
     WITNESS(["zeynep", "hana"], "rowan_x_placement_record"),
     { say: "hana", text: "\"A rank is a comparison, Mr. Vance, and a comparison needs everyone in it. Tiebreaks are your opponents' results. Some of your opponents are still playing.\"" },
     { text: "For the third time your table is the first to go dark. Around it the rest of the year plays on, nineteen games for one last result each." },
-    { think: "Three games. Fast ones. It's done, and it isn't, because a number has to wait for eighteen other tables." },
+    { think: "Three games. Fast ones. It's done, and it isn't, because a number has to wait for nineteen other tables." },
     { time: 3 },
     { run: (s) => { s.vars["pl_end3"] = s.minutes; s.vars["pl_phase"] = "p3"; } },
     PL_IN(12, 10)

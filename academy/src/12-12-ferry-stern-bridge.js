@@ -1163,9 +1163,9 @@ scene("bridge_binoculars", {
   steps: [
     { text: "The binoculars hang from a hook inside the door. Nobody stops you from borrowing them." },
     {
-      text: "Through the lenses the island becomes sharp and brilliant: the black rim of the crater, the green flanks, a white tower on the south cliff that must be the lighthouse. And, clear as a sketch, a long curve of pale beach with a row of tiny roofs along it. Seven of them. You count."
+      text: "Through the lenses the island becomes sharp and brilliant: the black rim of the crater, the green flanks, a white tower on the south cliff that must be the lighthouse. And, clear as a sketch, a long curve of pale beach with a row of tiny roofs along it. Eight of them. You count."
     },
-    { think: "Bungalow row. Seven roofs. Mine's the last one, probably. Late admission, last bungalow." },
+    { think: "Bungalow row. Eight roofs. One of them's mine, probably the worst one. Late admission." },
     { flag: "saw_commons_roofs" },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_2" },
     { say: "nathan", text: "\"Me next! Me next!\"", mood: "happy" },
@@ -1186,13 +1186,22 @@ scene("bridge_list", {
       text: "Thirty-seven names in a tidy column, and then, at the bottom, a thirty-eighth, in ink, squeezed in at a slight angle as if added in a hurry:"
     },
     { text: "*Vance, R. — Wildcard.*" },
-    { think: "Everyone who reads this list knows who the Wildcard is." },
+    { when: (s)=>!!s.flags["ship_knows_wildcard"], think: "Everyone who reads this list knows who the Wildcard is." },
+    { when: (s)=>!s.flags["ship_knows_wildcard"], think: "Everyone who reads this list knows the Wildcard's name. Not many of them know his face. Yet." },
     { flag: "read_passenger_list" },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_2" },
+    // Nathan weiß es nur, wenn er die Liste schon mit Rowan zusammengebracht hat (Prolog), es ihm gesagt wurde (ferry_nathan) oder es herum ist.
+    { when: (s)=>!(s.flags["nathan_read_list"] || s.flags["ship_knows_wildcard"]), jump: "nathan_unknowing" },
     { say: "nathan", text: "\"That's the list! The one with the ink name! That's YOU!\"", mood: "happy" },
     { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_4" },
     { say: "baylee", text: "\"We know.\"" },
     { label: "next_4" },
+    { jump: "end_3" },
+    { label: "nathan_unknowing" },
+    { when: (s)=>!!s.flags["nathan_inked"], say: "nathan", text: "\"That's the list! The one with the ink name! That's —\" He claps both hands over his own mouth. Through the fingers: \"…a very nice list.\"", mood: "happy" },
+    { when: (s)=>!!s.flags["nathan_inked"] && !!s.flags["follow_baylee"], say: "baylee", text: "\"He's holding it.\"" },
+    { when: (s)=>!s.flags["nathan_inked"], say: "nathan", text: "\"That's the list! I've read it four times. The ink one at the bottom, nobody knows who it is! I've got theories. Ask me later, it's a whole thing.\"", mood: "happy" },
+    { when: (s)=>!s.flags["nathan_inked"], think: "He is standing a foot away from Vance, R., and it has not crossed his mind." },
     { label: "end_3" },
     { label: "next_2" },
     { label: "end_1" },

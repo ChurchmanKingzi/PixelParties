@@ -8,34 +8,80 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.viktor` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Namen auf die Insel, um herauszufinden, was vor neun Jahren mit seinem Vater geschah. Das Kartenspiel ist sein Deckmantel, das Zeichnen nicht: Er will wirklich Illustrator werden und zeichnet den Boden unter allem, auf den Meter genau. Er ist langsam, geduldig und vorsichtig, weil er weiß, wie Gelände Menschen verschluckt; darum zählt er Köpfe, liest Gezeiten und geht trotzdem als Erster über jede Brücke. Was ihn antreibt, ist kein Abenteuer, sondern eine Rechnung, die nicht aufgeht: neun Menschen unter einem Berg, keine Leichen, ein Brief, den seine Mutter unterschreiben sollte.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Kurz, tief, mit Pausen.** Ein bis drei kurze Sätze, dazwischen „A pause.“ als eigener Takt. Beleg: "Daylight. Two of you. Water." Three rules, said like one. (`talk_viktor_post_placement`).
+- **Gelände statt Gefühl.** Persönliches lenkt er mit einer Tatsache über Boden, Wasser oder Wetter ab. Beleg: "Mm." … "The stream's lower today. It rained in the hills on Monday." (`talk_viktor_classes`, Frage nach den Noten).
+- **Er beantwortet oft die vorletzte Frage** und misst, statt zu prahlen: "Better than theirs." Not a boast; a measurement. (`talk_viktor_week2`).
+- **Trockener, plötzlicher Witz**, immer ohne Lächeln: "Twice. Once in order." (`talk_viktor_day2`), "It's very tiring, being included." (`talk_viktor_club_fair`).
+- **Fälle** (höchstens einer je Szene, immer erfunden): Name, Ort, Jahr, flach wie ein Wetterbericht, dann ein Satz, der die Warnung zieht: "Bridges should be where the map says." Nie Höhlen, Lavaröhren, Einstürze, verschwundene Väter oder Lehrer mit Schülern; das liegt zu nah an seinem eigenen Fall (STYLE Regel 11).
+- **Anrede:** „Rowan.“ als ganze Begrüßung (`isle_viktor`), sonst meist gar keine. „Vance“ nur einmal, vom Namensaufruf (`isle_viktor`, wenn noch nicht vorgestellt). Kein Spitzname, kein „mate“, kein „buddy“.
+- **Tic „Mm.“:** als ganze Antwort, höchstens einmal je Szene, in den meisten Szenen gar nicht. Ein „good mm“ (`umb_second_walk`) ist die wärmste Form.
+- **Er sagt NIE:** „I feel …“, „my dad“ (nur „my father“, und erst nach `umb_journal`), „friend“ über Rowan, „portal“, „alive“, „the other side“, eine Deutung von „the crossing“. Keine Ausrufezeichen, keine Fragen in der Runde („I don't do questions in a circle.“), keine Bitte außer „Don't tell Ed.“ und, ein einziges Mal, „Paper. Dry paper. Please.“ (`umb_storm`).
+- **Imperative statt Bitten:** "Boots." "Slit until the bridge." "Look at my boots. Not the river."
+- Er hat das Sprechen aus einem Buch gelernt (`umb_storm`): manchmal ein altmodisch genauer Satz, nie Slang.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Stranger, Begrüßung: "Rowan." He checks the compass, then the sky. "Wind's out of the west. That's all the news."
+- Friendly, Begrüßung: He moves the salt cellar off the corner of the map so you can see. "Ridge is in. Two days' walking. Don't lean on it, it's wet."
+- Friend, Begrüßung (nach `umb_rope_held`): "Rope's dry." A pause. "Yours too, I checked."
+- Trusted, Begrüßung (nach `viktor_journal_seen`): A second cup is already poured when you get there. He doesn't mention it, so you don't either.
+- Ärger (Rowan drängt auf „official“): "They wrote it down." Flat. "That's the whole of what they did."
+- Verlegenheit (jemand lobt seine Zeichnung laut): "It's a floor." He turns the sketchbook face down. "Floors hold still. That's the trick."
+- Freude (Rowan bringt ihm einen Ort, der nicht auf seiner Karte ist): "Mm." He's already unrolling the paper. "Show me with your finger. Not with words."
+- Karten/Deck: "That one was in a bait tin under the jetty. I still don't know what it does." He plays it anyway. "Neither does your deck."
+- Karten/Deck, nach einer Niederlage: "Lost." As if he'd read it off a tide table. "The camel was in the bottom six again. It likes it there."
+- Fall (Warnung vor Klippe): "The Corran Head picnic, sixty-six. Seven on the cliff, a blanket each. Six blankets folded in the morning." A pause. "Stay back from the edge."
+- Geheimnis bekannt (nach `viktor_journal_seen`, unter vier Augen): "I read the last page again." He doesn't say which book. "It still says tomorrow."
+- Geheimnis bekannt, Rowan bietet Hilfe an: "You've helped." A pause. "Keep doing it quietly. That's the help."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Wer sein Vater ist und warum er hier ist** (`viktor_6`, `viktor_7`, `viktor_8`, `viktor_x_father_aleksander`, `viktor_x_cave_collapse_letter`, `viktor_x_parcel`, `viktor_x_journal_twelve_pages`): Erfährt Rowan nur in `umb_journal` (frühestens Tag 10, Gate `viktor_trust`, als Tausch „one thing for one thing“). Vorher darf keine Freetime-Zeile „father“, „Hale“ als Familienname oder „nine years“ von ihm bringen. Das Bibel-„how“ zu `viktor_6` („It was my father's“ auf die Jackenfrage) ist inzwischen in `umb_journal` aufgegangen; in der Freetime nicht vorziehen.
+- **Wer es weiß:** Ashdown ahnt es seit dem Namensaufruf (sie stockt bei „Hale, V.“, `umb_rc_*`), Silas weiß es (Kinderzeichnung VIKTOR in Zimmer 9, „He knew on the quay“, `umb_door`), Josie behandelt ihn wie jemanden, den sie kennt (Doubles, zerrissener Zettel), sagt nichts. Felix merkt, dass seine Hintergründe Vermessungen sind, und fragt nicht. Ed und Leona wissen nichts; Viktor will das so („Not Ed … Not Leona.“, `umb_journal`).
+- **Die Träume** (`umb_ruins_night`): auf der Insel jede Nacht dieselbe Stimme des Vaters, die zählt; „Vitya, you've got taller“; er wacht mit Stiefeln an auf dem Pfad auf. Nur wer `viktor_journal_seen` hat, hört das. In der Freetime höchstens als Folge („Slept. Boots off.“), nie als Deutung.
+- **Was er nicht weiß und nicht ahnen darf (Akt 1):** Portal, dass der Vater lebt, wer das Paket schickte (Ashdown, offen), was die zwölf fehlenden Blätter enthalten, was hinter der Tür liegt. Er sagt nie etwas, das „crossing“ oder „keep the time“ deutet; er wiederholt den Satz höchstens („Whatever either of those means.“).
+- **Kleinere:** Er schläft nicht in Bungalow 5, wenn er es vermeiden kann (`viktor_1`; „It isn't the snoring.“). Er fällt in zwei Kursen durch (`viktor_5`, noch nirgends gelernt). Er hat die Zaunlücke geschnitten und flickt sie selbst („The groundsman thinks the groundsman did it.“).
 
 ## Wünsche und Ängste
-TODO
+- **Wunsch** (`viktor_want`): wissen, was wirklich geschah, und heimbringen, was heimzubringen ist. Klein und täglich: das Gelände auf Papier bringen, bevor das Gras zurückkommt („Somebody ought to have it on paper.“).
+- **Angst** (`viktor_fear`): dass die Antwort gewöhnlich ist, und ebenso, dass sie es nicht ist. Konkret: Türen („Mine shake at doors.“, `umb_storm`), Wasser über Fels, ein Seil, das morgens ordentlich aufgerollt daliegt.
+- Er fürchtet auch, eingeschlossen zu werden: in Runden, in Gemeinschaft, in Eds Liste („It's very tiring, being included.“). Dahinter steht, dass jeder, dem er etwas erzählt, eine Gefahr für die Suche ist.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** Orientierung, Knoten, Gezeiten, Wetter, Erste Hilfe; schläft überall (`viktor_4`); ein Gedächtnis für Orte, Stände, Fälle und Jahreszahlen („Thirty-one … thirty-two, if the man with the eels counts“); Geduld; er nimmt nichts mit („We don't take.“); hält Wort.
+- **Schwächen:** Er geht allein, auch wenn es dumm ist (Brücke ohne Seil, `umb_viktor_wrist`); er schließt Leute aus, um sie zu schützen, und nennt das „It isn't personal“; Noten und Unterricht sind ihm gleich; er vertraut keiner Amtsperson und deutet jedes Ausweichen als Schuld; er kann keine Gesichter zeichnen (Bibel, Bindung zu Eloise).
+- **Im Duell:** Skill 3, unsortierter Haufen „Shifting Sandlands“ (Rowan kennt es als „Sand“), spielt neugierig, wie es ausgeht; kippt nie, außer bei einer Karte, die er nur aus einem bestimmten Notizbuch kennt (Bibel `duel.tilt`; in Akt 1 nicht einlösen).
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Er nimmt Rowan zur Kenntnis wie eine Landmarke. Ein Satz Gelände, eine Warnung, fertig. Rowan bekommt Fakten über die Insel (Gezeiten, Pfade, Wetter), nie über ihn. Gute Optionen: still bleiben, nach der Richtung fragen. Schlechte: Familie, Noten, „official“.
+- **Friendly (26–50):** Er zeigt Routen auf seiner Karte, schenkt Kaffee nach, erzählt Fälle als Warnung. Er sagt, wo er morgen ist („Low water at four tomorrow. In case.“). Optionen: Route zeigen lassen, einen Ort mitbringen, mit ihm zeichnen, schweigend gehen. Noch keine Fragen nach dem Warum.
+- **Friend (51–75, ab Tag 8):** Er fragt Rowan um Hilfe (Seil, Lampe, Deckung) und dankt kurz. Er lässt Rowan neben sich sitzen, ohne die Karte wegzuräumen, und gibt beiläufig Kleinigkeiten preis (Eis, Wüste, Mutter schickt Socken nur nach `umb_storm`). Optionen: ihn decken, mitgehen, schweigen; Fragen nach dem Warum kosten erst, wenn sie vor Zeugen fallen.
+- **Trusted (76–100, ab Tag 10):** Er ist der Einzige, mit dem Viktor über das Tagebuch redet, aber nur unter vier Augen und nur in Andeutungen. Er wartet auf Rowan, statt allein zu gehen, und sagt es nicht. Er nennt ihn öfter beim Namen. Optionen: eine Seite mit ihm lesen, die Kinderzeichnung erwähnen (nur nach `umb_door`), ihn bremsen („Daylight.“). Er öffnet sich nie vor Ed, Leona oder Staff.
+- Die Arc-Stufe zählt mehr als die Zahl: `STORY.umbra.stage(s)` (0 nichts, 1 Seil gehalten oder Handgelenk, 2 `viktor_trust`, 3 Tagebuch plus Ruinen oder Haus, 4 drinnen mit Lampe). Freetime-Zeilen mit Tiefe brauchen beides, `BOND` und `stage`. `viktor_cut_off` setzt alles auf einen Blick und „Mm.“ zurück.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- **`viktor_2` (eigene Karte):** Mit: Rowan darf nach dem Stand fragen, Viktor zeigt Neues („Ridge is in.“). Ohne: Viktor zeigt sie nur, wenn Rowan nach dem Weg fragt.
+- **`viktor_12` (Fälle):** Mit: Rowan kann einen Fall anfordern oder einen weitererzählen; Viktor antwortet mit dem einen Detail, das zählt. Ohne: Er erzählt ihn ungefragt als Warnung. Geschichten draus machen kostet (`viktor_dislike_7`).
+- **`viktor_journal_seen` / `viktor_8`:** Mit: kurze Andeutungen unter vier Augen („the book“, „the last page“), Rowan darf schweigend dabei sein. Ohne: nichts; „Hale“ von Rowan (über `umb_yearbook_seen`) beantwortet er mit „Not your question to ask.“ oder „Common name.“, und es kostet, wenn kein `viktor_trust` besteht.
+- **`umb_door_night` / Zimmer 9 (Zeichnung, Silas):** Mit: Er spricht vom Sonntag (Tag 28) „like the name of a place on a map“; nie mehr. Ohne: kein Wort über Silas, nur Leuchtturm als Geländepunkt.
+- **`IMOGEN` (Ashdown = Imogen):** Mit und nach Tagebuch: Viktor sagt höchstens „I'll ask her. Not yet.“ Ohne: er beobachtet Ashdown wortlos („the way you'd take a bearing on a landmark“, `viktor_x_watches_ashdown`).
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Fähre und Ankunft** (`ferry_viktor`, `chat_viktor`, `isle_viktor`): Kurs SSW wegen des Riffs; drei Peilungen; die Kerbe am Berg ist ein Tal (`viktor_notch`/`viktor_notch_done`); Deck „Sand“ unter dem Seil (`viktor_said_deck`), Kamel gegen Lesezeichen, Gezeitentafeln; Reiherfeder vom Kai; Eis und Wüste; „Twenty-one. Also late“; Saltwren '61 (`viktor_case_ferry`), Kettlemoor (`viktor_case_crater`); Bucht 112 Schritte (`viktor_baseline`).
+- **Woche 1 (Freetime):** Kaffee am Wasserfall-Sims („only good coffee“), Fälle 300 m zu weit östlich, Pfad „newer ink“; zeichnet den Boden unter dem Modell; Outdoor-Club-Brücke 40 m falsch; Ed geht voraus; „I don't do questions in a circle“ (Truth or Dare); Gezeiten-Fels 40 Minuten; alte Karte vom Hafenmeister; Eiswinter.
+- **Bereits erzählte Fälle (nicht wiederholen):** Saltwren '61, Kettlemoor, Pennick Strand, Ashbeck '52, Glasshollow '82, Quillan '90, Brackwater Sound '74 (Flag `viktor_case_marrow`), Hollin Gill '68, Sealstone Steps '59, Ommery '71, Harrowdale '71, Dunmarrick lock '52, Wexley harbor clocks '79. Bibel nennt noch Thornrigg Edge (unerzählt, frei).
+- **Arc 1** (MAIN_PLOT): Seil-Anfrage Tag 8 (`umb_rope_yes`/`umb_rope_held`, sonst `umb_viktor_wrist`); Lampe, zweiter Gang (`umb_second_walk`); Deckung (`umb_covered_viktor`); Tagebuch am Wasserfall (`viktor_journal_seen`, Schuld `umb_owes_secret` bis `umb_secret_paid`); Ruinen-Nacht (`umb_ruins_night`, Mosaik „two people at a table“); Spülküche (`umb_scullery`, „We don't take.“); Geisterwache (`umb_ghost_was_us`); Sturm (`umb_storm`, Socken, „I learned to talk from a book“); Sternfigur (`umb_star_fig`, „That's not me. I'm here.“); Tür (`umb_door`, Termin Sonntag Tag 28); `umb_last_evening`.
+- **Feste Details:** Bett an der Tür in B5, nie benutzt; Mulligan samstags 18:00 (Tag 6, 13, 20), doppelter Kaffee, Zettel „V. HALE“, Josie zerreißt ihn; ab Tag 15 abends 18–20 Netze flicken im Bootshaus; Gull Rock: „He signed first. He would.“ (`umb_islet_viktor`).
+- **Ungelesene Flags als Anknüpfung:** `viktor_case_*` (Rowan hat welchen Fall gehört → später darauf verweisen statt neu erzählen), `viktor_baseline`, `or_viktor_keeper`, `or_viktor_ridgepath`, `umb_rc_viktor`, `umb_boat_viktor` (Finger auf UMBRA II), `umb_islet_viktor`, `umb_star_eye_viktor`, `umb_storm_viktor`, `umb_spoke_for_viktor`, `umb_named_viktor_ashdown`, `chal_viktor_no`, `rel_ed_viktor`, `rel_leona_viktor`; `viktor_warned` hängt an der toten Anhörung.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Ed:** Er zählt ihn mit, ohne es zuzugeben („I'm looking at the rocks. He happens to be on them.“), trägt die zweite Flasche, sagt aber „Don't tell Ed“ zu allem, was zählt. Ed bekommt nie das Tagebuch: „He'd go up there with a torch and a song.“
+- **Leona:** Kollegin, keine Vertraute. Sie tauschen Fälle über Salz; sie bekommt kein Wort über das Haus („She'd make it a case.“). Vor ihr spricht er schneller, das merkt nur Rowan.
+- **Tomi:** praktisch. Tomi fragt nicht und verkauft der Reihe die Schatzsucher-Version. Viktor zahlt dafür nicht, er sorgt nur dafür, dass Tomi nie lügen muss.
+- **Josie, Silas, Ashdown, Vicar:** Erwachsene, die etwas wissen. Josie wird geduldet, weil sie nicht fragt; Silas und Ashdown beobachtet er; der Vicar ist das Amt, das den Brief schickte. Freetime zeigt das nur in Blicken.
+- **Eloise und Felix:** die zwei, mit denen er zeichnet, ohne zu reden. Eloise am Wochenende (`viktor_11`, noch ungelernt), Felix nur im Studio.
+- **Saoirse:** ab Tag 15 die Person mit Boot und ohne Neugier; mehr als Rowan sieht sie nicht.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

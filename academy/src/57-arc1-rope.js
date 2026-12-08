@@ -110,7 +110,7 @@ const RETURN = (m) => ({ run: (s) => { if (m < 720 && s.minutes >= 720) s.day +=
 // Samstage, an denen Viktor abends in der Mulligan sitzt (S10 in 56-arc1-closed.js: Tag 6 18:00–18:30, Tag 13 und 20 18:00–21:30)
 const MULLIGAN = (s) => (s.day === 13 || s.day === 20) && s.minutes >= HM(17, 30) && s.minutes < HM(21, 45);
 const JDAY = (d) => (d === 13 || d === 20) ? d + 1 : d;   // Tagebuch nie an einem Mulligan-Samstag
-const TIRED = { run: (s) => { s.vars.umb_tired_day = s.day; }, _h: ["umb_tired"] };
+const TIRED = { run: (s) => { s.vars.umb_tired_day = s.day; s.vars.umb_tired_rope = 1; }, _h: ["umb_tired"] };
 const UMBRA_SEEN = (s) => !!(s.flags.umb_fence_seen || s.flags.umb_yearbook_seen || KNOWS(s, "baylee_x_roof_straight"));
 const HALE_KNOWN = (s) => !!(s.flags.umb_yearbook_seen || s.flags.viktor_journal_seen);
 
@@ -416,10 +416,14 @@ scene("umb_wrist", {
 // Am Morgen nach der Nacht: eine Zeile Müdigkeit (Nachtregel)
 scene("umb_tired", {
   steps: [
-    { run: (s) => { s.vars.umb_tired_day = 0; } },
-    { show: "nathan" },
-    SAY("nathan", "\"You look like a sock.\" Nathan, from the doorway, with real concern. \"A used one. Did you sleep on the BEACH?\""),
-    { think: "My hands still smell of rope. I'll be yawning in everything today." }
+    // Seilnacht (TIRED hier) oder eine andere späte Nacht (BACK in 58-arc1-inside.js: Ruinen, Spülküche, Geisterwache)
+    { run: (s) => { s.vars.umb_tired_day = 0; s.vars.umb_tired_x = s.vars.umb_tired_rope ? 1 : 0; s.vars.umb_tired_rope = 0; } },
+    { when: (s) => !!s.vars.umb_tired_x || s.day % 2 === 0, show: "nathan" },
+    { when: (s) => !!s.vars.umb_tired_x, say: "nathan", text: "\"You look like a sock.\" Nathan, from the doorway, with real concern. \"A used one. Did you sleep on the BEACH?\"" },
+    { when: (s) => !!s.vars.umb_tired_x, think: "My hands still smell of rope. I'll be yawning in everything today." },
+    { when: (s) => !s.vars.umb_tired_x && s.day % 2 === 0, say: "nathan", text: "\"You look like a sock.\" Nathan, from the top of a heap of blanket. \"A sock somebody WORE.\"" },
+    { when: (s) => !s.vars.umb_tired_x && s.day % 2 === 1, text: "Baylee puts a mug of coffee on your trunk without a word. Then, after some thought, a second one beside it." },
+    { when: (s) => !s.vars.umb_tired_x, think: "An hour and a bit of sleep. It feels like less, and it is going to feel like less all day." }
   ]
 });
 

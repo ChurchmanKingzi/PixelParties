@@ -435,7 +435,7 @@ scene("ferry_mikoto", {
         AFF("mikoto", 1, "Stayed after the laugh")
       ] }
     ] },
-    { say: "mikoto", text: "\"Three, so far. The gull. I laughed at the man who took the tickets, and he hadn't even said anything. And a very tall person picked up my trunk on the quay and walked away with it.\"" },
+    { say: "mikoto", text: "\"Three, so far. The gull. I laughed at the man who took the tickets, and he hadn't even said anything. And a very square person picked up my trunk on the quay and walked away with it.\"" },
     { say: "rowan", text: "\"Somebody stole your trunk?\"" },
     { say: "mikoto", text: "\"That's what I thought! I ran after him. He carried it all the way up the gangway, put it down with the others, pushed it with his foot until it was exactly straight, and left before I could say thank you.\"" },
     TELL("mikoto", "eberhart_5"),
@@ -548,8 +548,8 @@ scene("chat_mikoto", {
     // Die Themen r, 1 und 2 setzen die erste Begegnung an Bord voraus (Möwe, Koffer, „where we're allowed to stand“), 3 die Liste (Fähre oder isle_mikoto).
     { when: (s)=>(!!s.flags["chat_mikoto_1"] || !FMET("mikoto")(s)) && (!!s.flags["chat_mikoto_2"] || !FMET("mikoto")(s)) && !!s.flags["chat_mikoto_3"] && !!s.flags["chat_mikoto_x"] && (!!s.flags["chat_mikoto_r"] || !FMET("mikoto")(s) || !!s.flags["isle_mikoto_done"]) && (!!s.flags["deck_known_mikoto"] || !!s.flags["deck_skipped_mikoto"]) && !s.flags["chat_mikoto_done"], jump: "done" },
     { choice: [
-      { text: "\"The tall one who walked off with your trunk. Did you ever get to thank him?\"", when: (s)=>!s.flags["chat_mikoto_r"] && FMET("mikoto")(s) && !s.flags["isle_mikoto_done"], steps: [
-        { say: "rowan", text: "\"The tall one who walked off with your trunk. Did you ever get to thank him?\"" },
+      { text: "\"The square one who walked off with your trunk. Did you ever get to thank him?\"", when: (s)=>!s.flags["chat_mikoto_r"] && FMET("mikoto")(s) && !s.flags["isle_mikoto_done"], steps: [
+        { say: "rowan", text: "\"The square one who walked off with your trunk. Did you ever get to thank him?\"" },
         { say: "mikoto", text: "\"It's worse than that. I read my letter again, to calm down. Rare Hall, room 101, sharing with Eberhart von Düsterwald.\"" },
         LEARN("eberhart_x_rooms_with_mikoto", "mikoto_x_dorm"),
         { say: "mikoto", text: "\"And then I looked at the trunk he'd put next to mine. His own one. It's got 'E. v. Düsterwald' painted on the lid, in white.\"" },
@@ -1690,11 +1690,11 @@ scene("isle_mikoto", {
     { when: (s)=>!s.flags["met_mikoto"], say: "mikoto", alias: "Apologetic boy", text: "\"Sorry — was that yours? No. No, it was mine. He's taken mine. Sorry. You're Rowan Vance, they read it out, I wrote it down.\"" },
     { when: (s)=>!s.flags["met_mikoto"], ...TELL("mikoto", "rowan_x_wildcard") },
     { when: (s)=>!s.flags["met_mikoto"], text: "He laughs, high and helpless, and stops as though somebody had put a hand over it." },
-    { when: (s)=>!s.flags["met_mikoto"], say: "mikoto", alias: "Apologetic boy", text: "\"Mikoto Yamaguchi. I laugh when I'm frightened. It isn't funny. I've got a list of what could go wrong today, and 'tall person carries my trunk away' is on it. It's got two ticks now.\"" },
+    { when: (s)=>!s.flags["met_mikoto"], say: "mikoto", alias: "Apologetic boy", text: "\"Mikoto Yamaguchi. I laugh when I'm frightened. It isn't funny. I've got a list of what could go wrong today, and 'square person carries my trunk away' is on it. It's got two ticks now.\"" },
     { when: (s)=>!s.flags["met_mikoto"], ...LEARN("mikoto_2", "mikoto_3") },
     { when: (s)=>!!s.flags["met_mikoto"] && !!s.flags["mikoto_rowrow"], say: "mikoto", text: "\"Row-Row! He's done it again. The trunk. I was going to ask him this time, I had it written down, and he just — it went.\"" },
     { when: (s)=>!!s.flags["met_mikoto"] && !s.flags["mikoto_rowrow"] && !!s.flags["chat_mikoto_offered"], say: "mikoto", text: "\"Rowan! He's done it again. The trunk. I was going to ask him this time, I had it written down, and he just — it went.\"" },
-    { when: (s)=>!!s.flags["met_mikoto"] && !s.flags["mikoto_rowrow"] && !s.flags["chat_mikoto_offered"], say: "mikoto", text: "\"Rowan! Sorry. He's taken my trunk. The tall one. I was going to ask him, I had it written down, and he just — it went.\"" },
+    { when: (s)=>!!s.flags["met_mikoto"] && !s.flags["mikoto_rowrow"] && !s.flags["chat_mikoto_offered"], say: "mikoto", text: "\"Rowan! Sorry. He's taken my trunk. The square one. I was going to ask him, I had it written down, and he just — it went.\"" },
     MET("mikoto", "Mikoto Yamaguchi"),
     { when: (s)=>!!s.flags["mikoto_sandwich"] && (s.minutes || 0) >= 810, say: "mikoto", text: "\"They gave us lunch, by the way. At one, like the letter said. It wasn't as good as the cheese roll. I've noted that.\"" },
     { say: "mikoto", text: "\"That's my roommate. Eberhart. Room 101. I've been up once. His half is already finished: bed made, a sheet of paper pinned to the wall with times on it, absolutely square. My half has got me in it.\"" },

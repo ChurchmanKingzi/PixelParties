@@ -8,34 +8,123 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.sunny` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Sunny ist genau so fröhlich, wie sie wirkt, und das ist auch eine Disziplin: Sie hat beschlossen, nicht bitter zu werden, so wie sie früher beschloss, um fünf aufzustehen. In Coralhaven hieß es, sie fahre zu den Spielen. Dann kamen das gerissene Labrum mit siebzehn und zwei Operationen, und die Zeiten kamen nicht wieder. Das Spiel lernte sie in Physio-Wartezimmern, das Stipendium hat das Loch gefüllt („they wanted a lifeguard and a face for the brochure“). Unter dem Tempo liegt eine Stoppuhr: Mit sechzehn erreichte sie einen ertrinkenden Jungen vierzig Sekunden zu spät. Seitdem sagt sie alles sofort, mag sofort, handelt sofort, und sie sieht im Wasser nie weg. Was sie nicht erwartet und was sie am meisten trifft: dass jemand fragt, was sie *denkt*, und es dann benutzt.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Laut, direkt, in der Mitte des Satzes lachend.** Kurze Hauptsätze, Ausrufe, Sport als Bild für alles: „"I play fast, I lose fast, I win faster."“ (`talk_sunny_week2`). Komplimente kommen in der ersten Minute: „"Nice shoulders, by the way. That's a compliment, don't make it weird."“ (`meet`).
+- **Sonnenküsten-Ton:** „mate“, „bloke“, „literally the job“, „you right?“, „Ha!“, „Fair's fair.“ Rechtschreibung amerikanisch, kein britischer Akzent (gilt nur für Maisie).
+- **Kippt bei Wasser und Anfängern sofort ins Kurze und Ruhige.** „"No, it won't." Short and calm. "Nobody laughs at anybody in my water."“ (`talk_sunny_club_fair`), „"Past the rocks at night?" The grin is gone in one go.“ (`talk_sunny_evening1`). Ohne Übergang, ohne Predigt, danach kommt das Grinsen langsamer zurück.
+- **Das Grinsen „wird dünner“**, wenn man sie als „the fun one“ oder „just the lifeguard“ abtut. Sie widerspricht mit einem Satz, nicht mit Gekränktheit: „"I do the fun bit so people are near me when it stops being fun."“ (`talk_sunny_post_placement`).
+- **Zählen:** Köpfe, Bahnen, Pfiffe, Sekunden („Whistle count: fourteen.“, „If you lose count, I'm adding two.“). Zahlen sind bei ihr Zuneigung und Kontrolle zugleich.
+- **Anrede für Rowan:** „Wildcard“ (Standard), „Vance“ beim ersten Mal, „mate“ wenn sie ihn ermahnt, „Rowan“ erst, wenn es ernst wird oder sie ihn wirklich mag („Weak, Rowan. Weak.“). Noor ist „Noor“ oder „my roommate“, nie „the judge“ als Spott.
+- **Tic:** „No dramas“. Laut Bibel höchstens einmal je Szene und in den meisten nicht. Der Code nutzt es oft (evening1, club_fair, town, Vorrat). In neuen Szenen sparen, am besten dort, wo eben doch ein kleines Drama war.
+- **Was sie NIE sagt:** „too late“ über sich, „later“ als Ausrede, „maybe“ als Antwort, etwas Spöttisches über einen Anfänger, „relax“ über Wasser. Kein Wort über den Jungen am Strand (in Akt 1 überhaupt nicht ausgesprochen). Sie schmollt nicht und redet nicht hintenrum; Klatsch über Noor nur als stolze Medaillentabelle. Romanze erst später (Bibel `romanceLater`): Sie flirtet offen, aber keine Zeile darf eine Route eröffnen.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Stranger, Begrüßung: "Hey, Wildcard! You look like a man who's never been in the sea before eight. Fixable."
+- Friendly, Begrüßung: "There he is! Wet high five, no refunds. What's the board say? Don't tell me, I'll guess. Up."
+- Friend, Begrüßung: "Rowan!" She stops a whole meter early, for once, and grins. "I've been saving you a lane. Don't make a face. It's a nice thing."
+- Trusted, Begrüßung: "You right?" Not a greeting. She waits for the real answer, hands flat on the rail where you can see them.
+- Ärger (Wasser): "Out. Now. You can argue on the sand. I'll even let you win."
+- Ärger (abgetan): "'Just.' That's the word, isn't it. Say the sentence again without it and see if it's still true."
+- Verlegenheit: "You asked what I *think*." She laughs, too loud, and then doesn't. "Nobody asks that. Give me a sec. I've got loads."
+- Freude: "Baylee floated! Three whole seconds, face up, like a big happy log! I cried. Don't tell him. Tell him."
+- Über ihr Deck: "Nothing stays where you put it. Your big Creature? Slid. Your plan? Slid. Me? Laughing."
+- Nach einer Niederlage: "Ugh! Good! Again! No, wait, I overcommitted. I always overcommit when it's slow. Write that down for me."
+- Rat zum Matchup (wenn Rowan fragt, `sunny_like_3`): "Your Storm deck waits. Against waiters, you go first and you go hard. Against me, you wait. I hate that. Use it."
+- Wenn Rowan die Schulter kennt (`sunny_x_shoulder`): "Shoulder's fine for this. It's fine for everything except the thing it was for. No dramas. Mostly."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Die vierzig Sekunden** (Bibel `secret`, `sunny_8`, `sunny_fear`, tief): Mit sechzehn, freiwillig bei einer Surf-Patrouille, erreichte sie einen ertrinkenden Jungen vierzig Sekunden zu spät.
+  - Weiß es: niemand auf der Insel (Baraka ahnt etwas: er misst ihre Bahnen und sagt die Zahl nie).
+  - Freigabe: in Akt 1 **nicht erzählt**. Höchstens ab Trusted die Andeutung „I don't do 'later'. Long story. Not today's.“ Die Geschichte gehört `sunny_e4` (Akt 2, nach einem Fund an den Duel Terraces).
+  - Sichtbar ab Woche 1 nur als Verhalten: nie wegsehen, Köpfe zählen, nicht vom Stuhl gehen, das jähe Ende des Grinsens bei Leichtsinn.
+- **Die Schulter und die Spiele:** gerissenes Labrum, zwei Operationen, Zweite über 200 m Schmetterling bei den nationalen Junioren um eine Handbreite. Möglich schon in `chat_sunny`.
+  - Sie erzählt es als lustige Geschichte. „Next time“ kränkt sie (es gibt keins).
+  - Die Narbe darf ab Friendly sichtbar sein und von Rowan bemerkt werden (Bibel `sunny_6` „Notice the surgical scar“).
+- **Fröhlichkeit als Entscheidung:** „I decided not to be bitter. Same as deciding to get up at five.“ Nur Friend/Trusted, nur einmal. Neuer Schlüssel (Vorschlag): `sunny_x_decided_cheerful`.
+- **Das Broschürengesicht:** Das Stipendium wollte eine Rettungsschwimmerin und ein Gesicht für die Broschüre. Sie weiß es und lacht darüber, solange niemand es ausspricht. Ab Friend, wenn Rowan nach dem Stipendium fragt. Neuer Schlüssel (Vorschlag): `sunny_x_brochure`.
+- **Die Angst, die Lustige zu sein, die keiner ernst nimmt** (`sunny_9`, offen): Bibel nennt Dating-Stufe nach einer Abwertung. In Akt 1 nur Trusted und nur als Satz nach einer konkreten Kränkung (Ashton, Coach), nicht als Bekenntnis.
+- **Akt-2-Material, in Akt 1 tabu:** der Fund an den Duel Terraces, die Herzdruckmassage an jemandem, der atmet, Station B und Camille. Ebenso ihr Wunsch, „{H}“ herauszufordern, und alles aus `guest` (Ersatzfigur ab Tag 27).
 
 ## Wünsche und Ängste
-TODO
+- **Will:** schnell genug sein, diesmal, und dabei ernst genommen werden (`sunny_want`).
+  - Konkret in Akt 1: ein Rennen finden, für das sich das Tempo lohnt (Rox: „an engine and no race“), Eberhart im Rückspiel schlagen, Baylee zum Schwimmen bringen, das Swim Meet (Tag 17) für Rare Hall gewinnen.
+  - Und einmal „correct and on time“ sein statt „correct and early“.
+- **Mag:** Direktheit; gemeinsame Bewegung (Schwimmen, Laufen, Tragen); um ihre Meinung gefragt werden und sie benutzt sehen (`sunny_like_3`, offen); Leute, die etwas versuchen, worin sie schlecht sind.
+  - Außerdem: erwiderte Komplimente ohne Verlegenheit (`sunny_like_5`, offen), frühe Morgen, kaltes Wasser, große Frühstücke, Freundlichkeit zu Baylee (`sunny_like_7`, offen), herausgefordert werden.
+- **Angst:** wieder vierzig Sekunden zu spät zu sein (`sunny_fear`, offen); daneben, nur die Lustige zu sein.
+- **Mag nicht:** „just“ the lifeguard, Zaudern und gemischte Signale, Spott über Anfänger, Leichtsinn am Wasser, vom gefährlichen Teil ausgeschlossen werden (`sunny_dislike_5`, offen), Schmollen (`sunny_dislike_6`, offen).
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:**
+  - Liest Körper, wie Noor Regeln liest: zitternde Hände, kalte Lippen, wer zu lange unten ist.
+  - In echter Gefahr kurz, ruhig und praktisch.
+  - Geduldig mit Anfängern, ehrlich in beide Richtungen („tells them just as plainly when she has stopped“), großzügig (Pengu als Trophäe), eine geborene Mannschaftsfrau („That's teamwork. That's roommates.“).
+- **Schwächen:**
+  - Kann nicht warten. Im Spiel überzieht sie gegen langsame, zähe Gegner (Bibel `duel.tilt`), im Unterricht steht sie hinten.
+  - Plant nicht („no race“). Antwortet vor dem Ende der Frage.
+  - Steht Leuten zu nah, bevor sie gefragt hat; nimmt ein Nein gut, aber erst nach dem Schritt.
+  - Kann den Stuhl nicht verlassen, auch nicht, wenn es ihr guttäte.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** „Wildcard“. Mag ihn laut und sofort oder vergisst ihn bis zum nächsten Rennen. Bietet Wettrennen, Termine (sechs Uhr, Swim Squad mittwochs), den Rat mit den Armen unter dem Tisch.
+  - Sinnvolle Optionen: ja oder nein ohne Zaudern, mitschwimmen, mitzählen, zugeben, dass er langsam ist.
+  - Fehlgriffe: „the fun one“, „just watching“, „relax“ am Wasser, Spott über Baylee, Nachtschwimmen hinter den Felsen.
+- **Friendly (26–50):** Wet high fives, „I'll keep you“. Nimmt ihn zum Morgenschwimmen mit, erzählt von Noor (Medaillentabelle, Berufungen), Ashton (fünf Tage) und Coach Delgado.
+  - Neue Optionen: sie um Rat zu einem Matchup fragen und ihn befolgen (`sunny_like_3`, Vorstufe `sunny_e2`). Bei Baylees Stunde helfen. Ein Rennen bis zum Ende durchziehen (`sunny_e1`). Ein Kompliment zurückgeben, ohne rot zu werden (`sunny_like_5`).
+- **Friend (51–75):** Bleibt einen Meter früher stehen, „saving you a lane“. Erzählt die Schulter ohne Pointe zu Ende, Coralhaven, das Broschürengesicht.
+  - Neue Optionen: sie zum Swim Meet anfeuern oder für Commons mitschwimmen. Sie ernsthaft fragen, wofür sie schnell sein will. Ihr einen Platz im „gefährlichen Teil“ lassen (Sturm Tag 23: Läden sichern, Boote, nicht zurückhalten).
+  - „Where do I stand?“ (Bibel `sunny_e3`, um den Freshman Cup) kommt als offene Frage nach der Art der Freundschaft. Jede klare Antwort ist richtig, Gemurmel ist falsch.
+- **Trusted (76–100):** „You right?“ und wartet. Lässt ihn sehen, dass die Fröhlichkeit eine Entscheidung ist. Sagt einmal „I don't do 'later'“, ohne die Geschichte.
+  - Neue Optionen: bleiben, ohne zu trösten. Ihr sagen, dass er sie ernst nimmt, und es mit einer Frage beweisen.
+  - Keine Romanze in Akt 1 (nicht in der 42b-Liste, Bibel `romanceLater`). Ihre Wärme ist körperlich, aber unverbindlich, und darf keine Route anlegen.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `sunny_x_shoulder` / `sunny_x_second_nationals`: **weiß er es**, spricht sie von „the thing it was for“ ohne Erklärung. Bei „You must have won loads of medals“ (`talk_sunny_day2`) sollte die Zeile dann anders klingen („You know about the hand.“). **Nicht:** Medaillenfrage kränkt (−1), wie im Code.
+- `sunny_invited_swim` / sechs Uhr (`sunny_x_evening_swim`): **ist er gekommen**, rechnet sie mit ihm („Your lane. I checked.“). **Nicht gekommen:** fragt einmal, nie vorwurfsvoll, dann nicht mehr.
+- `rowan_x_ff_swam_out` (Tag 12, `ff_reckless`): **ist er in der Nacht hinausgeschwommen**, ist sie bis Woche 3 eine Spur kühler am Wasser und sagt es einmal klar: "You scared me. I don't say that. I'm saying it." **Nicht:** nichts.
+- `rowan_x_ff_drunk` / `ff_sunny_walked`: **hat sie ihn heimgebracht**, ein trockener Rückbezug ohne Moral („Glass of water on the step. Did you drink it? Don't lie, I counted the glasses.“).
+- `sunny_x_medal_table`: **weiß er es**, darf er neue Einträge vorschlagen. Sie nimmt nur, was Noor wirklich gebogen hat; Klatsch lehnt sie ab („Medals are earned, mate.“).
+- `sunny_x_brochure` (neu, Vorschlag): **weiß er es**, vertraut sie ihm Ernstes an (Swim Meet, Cup-Taktik). **Nicht:** Grinsen und Themenwechsel.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Schon erzählt, nie wiederholen** (Tag 1):
+  - Reling barfuß, Kartenstapel blind gefangen; Eimer Meerwasser („Second time I asked“); „I like you. There, said it.“
+  - Liegestütze-Spiel (`flag_sunny_game`), Pengu als Trophäe (`sunny_gave_pengu`) oder abgelehnt (`sunny_gift_refused`).
+  - Storm „doesn't slide. It just waits.“ Rowan las ihr Deck vor (`rowan_x_reads_decks`).
+  - Butterfly, Coralhaven, Labrum, Physio-Wartezimmer, Zweite um eine Handbreite; Ashton „Great jaw. Knows it.“; Rennen mit Freddie bei Tagesanbruch; Freddies 310 Sekunden; Herausforderung immer abgelehnt („I don't look away from somebody in the water.“).
+- **Placements:** 2–1 (Rafa, Leona geschlagen; gegen Eberhart verloren, „The fourth was afraid“). Stühle zu niedrig.
+- **Freetime Woche 1:**
+  - Arme unter dem Tisch schütteln; „Your kick's lazy“; fünf Bahnen um sechs in der Commons-Bucht; „Never past the rocks at night“.
+  - „Engine, no race“; Ashton mit Rose am Beckenrand (Tag 2), Abendessen (Tag 3), Schluss mitten im Schwimmen (Tag 6).
+  - „Correct, and early“; Hände flach auf dem Tisch; Rettungsstuhl auf dem Quad; vierzehn Namen.
+  - Dampfend am Feuer, Medaillentabelle (drei Einträge, Feuer = Gold); Teig in Inselform; „I like knowing exactly where it is. The sea.“; Strand 14 Pfiffe, „Nobody watches the water but me.“
+- **Woche 2:** elf Plätze hoch; Baylee lernt schwimmen (Gesicht im Wasser); Swim Meet am 17. („Commons need a fourth“); „Dear Whoever“, der Wecker „excessive“.
+- **Story:** `bf_duels` (Planke, zwanzig Liegestütze im Meer); `bf_dance`; Tag 12 Freya's First Friday als Gast („No whistle“, leere Hände), zählt Köpfe, holt Leichtsinnige zurück, bringt Freya oder Rowan heim.
+- **Feste Details:** R202 mit Noor. Roter Blazer mit blauem Kragen über Badeanzug, Handtuch als Schal, nasser Pferdeschwanz, Brillenringe. Morgens zwei Kilometer, abends sechs Uhr Commons-Bucht.
+  - Rettungsstuhl im Becken, Swim Squad mittwochs. Becken (laut `talk_sunny_day2`) bis halb zehn abends; Lifeguard unter Barakas Zertifikat.
+- **Flags, auf die Text reagieren MUSS:** `sunny_invited_swim`, `flag_sunny_game`, `sunny_gave_pengu`/`sunny_gift_refused`, `talk_sunny_squad`, `ff_reckless`, `ff_rowan_drunk`/`ff_sunny_walked`.
+- **Gesetzt, aber nirgends gelesen:**
+  - `bf_danced_sunny`, `chal_sunny_no`, `deck_skipped_sunny`, `fullname_sunny`.
+  - `rel_ashton_sunny`, `rel_sunny_freddie`, `sunny_gave_pengu`, `sunny_gift_refused`, `talk_sunny_squad` (außer club_fair).
+  - Alle `ff_*`-Folgen außerhalb von `55-first-friday.js`.
+- **Widersprüche im Code:**
+  - `meet_sunny`: „not on shift till Monday“ (gemeint ist Tag 8). `talk_sunny_day2` (Tag 2): „Lifeguard, day one of the job, officially!“, und am Strand (Tag 7) sitzt sie schon im Stuhl.
+  - `talk_sunny_day2`: Becken „seven till half nine at night, every day“; `talk_sunny_town`: „open till six on Saturdays“.
+  - `talk_sunny_post_placement` (nachmittags): „I unpacked by throwing“ (fertig). `talk_noor_evening1` (abends): „My roommate is still unpacking“.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Noor** (R202): anderer Takt, andere Lautstärke, „absurdly well“. Sunny führt die Medaillentabelle, legt Berufung bei „Dear Whoever“ ein, pfeift Noor am Strand an und schickt alle Swim-Squad-Leute an den Judge-Circle-Tisch.
+  - Sie ist stolz auf Noor und darf es ihr nie sagen („She'll make a ruling about it.“).
+  - Noors Bibel-Satz „she reads people's bodies the way Noor reads rules“ ist das Paar in einem Satz.
+- **Baylee:** ihr stolzester Schüler, „six foot seven and scared of the shallow end“; wer über ihn lacht, verliert sie (−2).
+- **Ashton:** fünf Tage in Woche 1, „all fun, then all foreground“, Schluss mitten im Schwimmen. Keine Bitterkeit; eine Entschuldigung würde sie mit verschränkten Armen anhören.
+- **Rox Delgado** (Coach, Mentorin): „engine and no race“. Die einzige, die mit ihr wie mit einer Athletin redet; Rox will ihr ein neues Rennen finden.
+- **Baraka** (Zertifikat): misst ihre Bahnen, sagt die Zahl nie; sie schwimmt ihm schon davon (`sunny_x_outswims_baraka`).
+- **Saoirse** (Surflehrerin, „favorite bad influence“), **Priya** (Morgen-Rivalin, Bogen gegen Schwimmen), **Trixie** (Klippenpfad im Volltempo, Streit über Bienen), **Ed** (hat sie zweimal aus dem Wasser geholt, sorgt sich mehr, als sie zeigt).
+- **Selene** (Spa-Flur, Schichttausch), **Pippa** (Fotos am Becken, Lakritz), **Freddie** (Rennen bei Tagesanbruch; Sunny „rundet ab“ beim Zeitnehmen).
+- **Eberhart** (Rückspiel offen), **Senna** (Rivalin, Becken gegen Wellenbrecher, einmal im Monat), **Hedda** (Mittelbahn, „like she's handing out leaflets“).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

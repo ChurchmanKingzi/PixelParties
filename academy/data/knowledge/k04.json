@@ -3705,17 +3705,6 @@
    "note": "Küche, Tag 1; geschätzt"
   },
   {
-   "key": "tomi_x_bungalow5",
-   "scene": "laundry_first",
-   "file": "40-island.js",
-   "day": 1,
-   "from": "11:00",
-   "to": "23:00",
-   "how": "inferred",
-   "learner": "rowan",
-   "note": "Waschplan an der Tür; erster Besuch der Waschküche (Bungalow 8), meist Tag 1; geschätzt"
-  },
-  {
    "key": "odalys_habit",
    "scene": "commons_supper",
    "file": "45-days.js",
@@ -3866,6 +3855,17 @@
    "learner": "rowan",
    "cond": "Tag ≥ 2, jeder dritte Tag",
    "note": "Aufwachen ab Tag 2, je nach Tag wechselnde Zeile"
+  },
+  {
+   "key": "tomi_x_bungalow5",
+   "scene": "laundry_fold",
+   "file": "40-island.js",
+   "day": 1,
+   "from": "11:00",
+   "to": "23:00",
+   "how": "inferred",
+   "learner": "rowan",
+   "note": "Waschplan an der Tür der Waschküche (Bungalow 8), beim Wäschefalten an Tag 1"
   }
  ],
  "rel": [

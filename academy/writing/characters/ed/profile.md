@@ -8,34 +8,115 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.ed` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so und ist der sonnigste Junge der Insel. Warnungen nimmt er als Empfehlung, schlechte Nachrichten als Detail. Er kam nach Caldera Key, weil „caldera“ Vulkan heißt, und will jeden Ort sehen, um den ein Zaun steht. Unter der Fröhlichkeit liegt ein Nachmittag, über den er nie spricht: Sein älterer Bruder Cody starb, als Ed dreizehn war. Seitdem trägt Ed Codys Hut und glaubt, dass ihm selbst nichts passieren kann. Das ist kein Mut, denn ein mutiger Mensch spürt die Angst. In Akt 1 sieht Rowan nur den Hut, die Karte über der Koje und einen Jungen, der überall hinaufklettert. Der Kern bleibt zu.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Hell, laut, offen, Ranch-Drawl.** Jeder Satz lehnt sich in den nächsten. Großbuchstaben für Begeisterung, nicht für Ärger. Beleg: „OUTSIDE! That's where all the good stuff is!“
+- **Nie wütend.** Wenn ihn etwas trifft, ist er „wounded, in a sunny sort of way“ (tod). Dann kommt sofort ein neuer Plan.
+- **Er bedankt sich ehrlich für jede Rettung** und zieht wieder los. Beleg: „Thank you!“ Sincerely. „I'd have been in SO much trouble.“
+- **Tic, selten (höchstens einmal je Szene):** „Is it dangerous?“ mit echter Hoffnung, oft gefolgt von „Like, properly?“. Der Tic ist schon stark verbreitet (supper, ferry, post_placement, umb_ed_two, Vorrat). Neue Szenen lassen ihn eher weg oder variieren das Danach („Okay. Okay! Which way?“).
+- **Ranch-Bilder statt Vergleiche aus Büchern:** Wetter, das man zwei Stunden kommen sieht; Viehtränke; Pickles, sein Pferd; Papa bindet den Palstek hinter dem Rücken.
+- **Anrede:** „Rowan“, laut und gern mitten im Satz („NINE, Rowan“). Keine Spitznamen für Rowan. Andere: „Viktor“, „Tomi“, „Mama“ (Odalys), „the nurse“.
+- **Was er NIE sagt:** „be careful“ (er hasst es als Abschied, `ed_dislike_4`); etwas Böses über jemanden; den Namen Cody (in Akt 1 überhaupt nicht, außer `ed_8` „my brother's“ ohne Namen); dass er Angst hat. Er nimmt den Hut nicht ab, auch nicht im Text.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- *Begrüßung, Stranger:* „Rowan! You're up! I've been up since six. Found a lizard. Lost it. Found a different lizard.“
+- *Begrüßung, Friendly:* „There you are! I saved you a spot on the list. Not ON the list. Next to it. It's a buddy spot.“
+- *Begrüßung, Friend:* He drops off the porch roof, lands badly, and stands up grinning. „Morning! You want to see where I just was?“
+- *Begrüßung, Trusted (in Akt 1 nicht erreichbar):* He doesn't climb anything. He just sits down next to you, which for Ed is a speech.
+- *Ärger (soweit es geht):* „They put a cordon round the lava field. A CORDON. With a little sign.“ He looks honestly betrayed. „It said 'please'.“
+- *Verlegenheit:* „I can't do the probability. I read it nine times. I'm not dumb, I just — it doesn't hold still. Like a calf.“
+- *Freude:* „She called me an idiot! By NAME! Inya! That's good, right? That's friends?“
+- *Karten/Deck:* „Monkee Rodeo! The monkeys just GO, you know? Grab the shiny thing, figure out the rest on the way down.“
+- *Rowans Deck:* „Your deck knows where it's going before it starts. I like that. Mine finds out.“
+- *Wenn Rowan `ed_8` kennt (der Hut war des Bruders):* He touches the brim, quick, like checking it's there. „Yep.“ Then, loud again: „Anyway! Rope!“
+- *Wenn Rowan `ed_x_wall_of_fame` kennt:* „Mom's added a shelf. For the new stuff. She says she's being optimistic. I think she means me.“
+- *Wenn Rowan ihn wirklich einmal festhält (Gürtel, `umb_ed_belt`):* „You grabbed my BELT. Like Tavita! Like the ARENA!“ A pause, quieter. „Thanks, though. Actually.“
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Cody (`ed_secret`):** Bruder, Rodeoreiter, mit neunzehn auf einer County Fair von einem Bullen erdrückt, Ed war dreizehn. Wer es weiß: die Familie, vielleicht Leute von daheim. Auf der Insel niemand. Herauskommen: Bibel e3, nach Tag 27, Trusted, wenn er den Hut abnimmt. In Akt 1 kein Wort über Tod, Unfall oder Rodeo-Unglück.
+- **Der Hut (`ed_1`, `ed_8`, `ed_x_would_chase_hat`):** In Akt 1 darf Rowan wissen, dass der Hut dem älteren Bruder gehörte (meet_ed, möglich). Das ist der äußerste Rand. Ed antwortet darauf kurz und lenkt sofort um. Warum er ihn nie absetzt, wird nicht erklärt.
+- **Die Angst (`ed_fear`):** Ein Telefon, das mit schlechten Nachrichten klingelt, und der sein, der zurückbleibt. In Akt 1 nur an der Oberfläche: Er hasst es, zurückgelassen zu werden (`ed_dislike_1`, tod). Telefone oder Anrufe von daheim gehören nicht in Akt-1-Szenen mit Ed.
+- **Gast-Bezug:** `ed_6` (Knall verschlafen) und alles ab Tag 27 bleiben unberührt. Ed darf in Akt 1 nicht hervorgehoben, geschützt oder betrauert werden (RULES 9). Rettungen durch Rowan bleiben Alltag (Gürtel, Seil), keine Vorzeichen.
 
 ## Wünsche und Ängste
-TODO
+- **Will (`ed_want`):** alles sehen, besonders die Teile mit Zaun drumherum; jeden Menschen seines Alters kennenlernen (`ed_x_wants_to_know_everyone`); mitgenommen werden (`ed_like_1`); in den Krater.
+- **Will auch:** dass jemand ihm sagt, er sei ein Idiot, und trotzdem mitkommt (`ed_like_6`). Verarztet werden ohne Vortrag (`ed_like_5`).
+- **Fürchtet:** zurückgelassen zu werden; stillsitzen; Vorträge drinnen. Darunter: s. Geheimnisse. Er sagt, das Angstgefühl im Bauch fühle sich an wie Weihnachten (`ed_x_scared_christmas`).
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:**
+  - Furchtlos, beweglich, kräftig in den Händen.
+  - Knoten (Palstek: „Rabbit, tree, hole“).
+  - Ehrliche Freude.
+  - Zieht andere mit (Pippa traut sich, wenn er vorangeht).
+  - Bedankt sich und trägt nichts nach.
+  - Hört, wenn ihm jemand schlicht sagt, dass etwas wirklich gefährlich ist (`ed_x_hears_actually`).
+- **Schwächen:**
+  - Kein Selbsterhaltungstrieb.
+  - Verliert Jacken.
+  - Liest eine Probability-Aufgabe neunmal.
+  - Unterschreibt während der Sicherheitseinweisung.
+  - Verwechselt „verboten“ mit „empfohlen“.
+  - Wird zur Last für Viktor, der ihm eine zweite Wasserflasche trägt.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Er mag Rowan sofort und erzählt ihm seine Liste. Rowan ist für ihn „ein möglicher Buddy“, mehr nicht. Optionen: mitkommen (+), „be careful“ als Abschied (−1), den Hut anfassen (−2).
+- **Friendly (26–50):** Er reserviert Rowan einen Platz bei jeder Expedition. Er fragt Rowan bei Hausaufgaben („Look. Not copy.“). Themen: Ranch, Pickles, Knoten, Viktor. Bibel e1: Rowan geht mit ihm an einen nur steilen Ort (Klippenpfad, Wasserfall, Gezeitentümpel) und bringt ihn heil zurück; mit ihm lachen, nicht über ihn.
+- **Friend (51–75, in Akt 1 höchstens ~60):** Er hört auf Rowan, einmal. Er fragt Rowan um Rat, bevor er losgeht, statt danach davon zu erzählen. Bibel e2 (Akt-1-Fassung): Rowan zieht ihn aus echter Klemme und verarztet ihn ohne Vortrag. Das geht nur im Rahmen von Akt 1, also Kratzer und Gürtel, keine Verletzung. Rowan fragt nach der Karte über der Koje (`ed_2`).
+- **Trusted (76–100):** In Akt 1 nicht erreichbar. Danach Bibel e3, der Name im Hut.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `ed_8` (Hut des Bruders) → **weiß er:** Hut-Themen werden zarter; Ed berührt die Krempe und lenkt ab. Rowan bekommt keine Option, nach dem Bruder zu fragen (in Akt 1). **Weiß er nicht:** Der Hut ist ein Running Gag („including to sleep“).
+- `ed_x_forbidden_list` / `ed_x_forbidden_map` / `ed_2` → **weiß er:** Ed zeigt neue Kreuze und Haken; Rowan kann einen Ort vorschlagen („Put the rope swing on it“). **Weiß er nicht:** Ed erwähnt „a LIST“ (bestehend).
+- `ed_x_hears_actually` → **weiß er:** In späteren Szenen reicht ein Satz von Rowan („That bit's actually dangerous.“), und Ed bleibt stehen. Das ist Rowans Sonderrecht. **Weiß er nicht:** Ed hört auf niemanden außer Inya und Silas.
+- `ed_x_expedition_two` / `umb_ed_belt` / `umb_ed_ledge` / `umb_ed_steered` / `umb_ed_silas` → je nach Ausgang: Ed erzählt die Zaun-Geschichte stolz (Gürtel), schwärmt vom Wasserfall-Sims (steered) oder erzählt, wie Silas ihn herausholte. Jede Fassung nur einmal.
+- `ed_x_slept_through_tod` → **weiß er:** Rowan kann ihn zum nächsten Abend wecken (`Next time I'll knock` gesetzt). **Weiß er nicht:** keine Erwähnung. Das Motiv „verschlafen“ nicht weiter ausbauen; es reimt auf `ed_6` (Tag 26) und wäre ein Vorzeichen.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Nicht wiederholen:**
+  - Vorstellung „ED VENTURE! Five! Lazy V Ranch“ (supper_call)
+  - Krater-Plan, Wall of Fame, Möwen-Verband (meet_ed)
+  - Arena-Sims und Tavita am Gürtel (or_tour_stations)
+  - „Only up“ (day2)
+  - Mama verweigert die Liste (evening1)
+  - Krabbe auf dem Hut (bonfire)
+  - Seil für vier SC (town)
+  - Wahrsagung „further than you should“ (nm_far_end, town)
+  - Neunzehnmal Seilschaukel (beach)
+  - Schlief um neun bei Truth or Dare (tod)
+  - Blowhole-Expedition, Tomis Quittungen (week2)
+  - Zaun mit Gartendraht (umb_ed_two)
+- **Feste Details:**
+  - Bungalow 5 mit Tomi und Viktor.
+  - Hut nie ab.
+  - Karte der Insel am Geländer, verbotene Orte rot umkreist.
+  - Karte über der Koje mit DANGER-Kreuzen und Haken.
+  - Pferd Pickles.
+  - Gebrochen: Schlüsselbein zweimal, Handgelenk, Knöchel, Rippe, drei Zehen; der erste Bruch mit vier vom Pferd.
+  - Mama hat die Gipse auf dem Regal.
+  - Smug-Coin-Karte im Hutband.
+  - Deck Monkee Rodeo (Monkees).
+  - Outdoor-Club. Guitar No. 6, drei fröhliche Akkorde (Bonfire).
+  - Placements: gegen Tobias verloren, zweites Spiel gewonnen, 1–2.
+- **Ungelesene Flags als Anknüpfung:**
+  - `ed_gave_smug_coin` / `ed_gift_refused`: Rowan hat (nicht) die Glückskarte bekommen. Später: „Still got the coin? Rub it before Ranked.“
+  - `wager_isle_ed_won`, `ed_said_rope_man`, `pl_ed_bird` (Rowan suchte den Vogel mit ihm): Woche 2 „The bird's still there! In the dome! I said hi from you.“
+  - `chal_ed_no`, `deck_skipped_ed`, `rel_ed_viktor`, `t8_gus_ed`
+  - `umb_ed_kept_out` (Rowan ließ ihn am Zaun nicht durch, −1)
+  - `umb_ed_two_no` / `umb_ed_two_q`
+  - `umb_ed_belt`, `umb_ed_ledge`, `umb_ed_silas`, `umb_ed_steered`: alle ungelesen, s. Wissenstore.
+- **Achtung Schaden:** Keine Verletzung über Kratzer hinaus in Akt 1. Der Verband (Möwe) und die Wall of Fame sind Vergangenheit. Krankenstation nur als Erzählung, keine Szene dort.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Viktor:** Zimmergenosse und Held. Ed geht ihm voraus, seit Viktor ihm das Folgen verboten hat; Viktor trägt eine zweite Wasserflasche.
+- **Tomi:** „the smartest person he has ever met“. Tomi führt ein Wettbuch darüber, welches Glied Ed zuerst bricht, und fühlt sich schlecht wegen der Quoten.
+- **Inya:** die einzige, die schneller ist und ihn einen Idioten nennt. Für Ed ist das Freundschaft.
+- **Nathan:** Ed glaubt jede Zeile des Notizbuchs. Zusammen planen sie Dinge, die man nicht planen sollte.
+- **Sunny, Saoirse:** halten ihn im Flachen. Sunny hat ihn zweimal aus dem Wasser gezogen.
+- **Silas, Cormac, Camille, Baraka:** die Erwachsenen, die ihn auffangen (Seil liegen lassen, „and back“ ins Hüttenbuch, Kekse, Verbände). Ed hält sie für Verbündete, nicht für Aufpasser.
+- **Pippa:** klettert, wenn er vorgeht; er findet sie „brilliant“.
+- **Trixie:** kommt wegen der Käfer und Krabben mit.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

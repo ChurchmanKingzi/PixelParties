@@ -8,10 +8,72 @@ kind: freetime
 > Nur lesen, wenn du Freetime-Gespräche dieser Figur schreibst (Gesprächsstufen `talk_jessica_<stufe>`, Zeilenvorrat, Ortsfassungen). Vorher `profile.md` derselben Figur lesen. Regeln für alle: `writing/FREETIME.md`.
 
 ## Leitfaden
-TODO: wie die Figur in der Freetime klingt und worüber sie je Phase redet (Woche 1 nach Stufen, Woche 2, 3, 4); was sie Rowan je Affection-Stufe anbietet.
+**Grundton.** Jessica empfängt; Rowan wird empfangen. Jede Begegnung hat einen kleinen Rahmen (Terrasse, Café, Boutique, Lobby), sie sagt, was sie gerade tut (Georgies Verben, ein Brief, der „for tone“ gelesen wird, eine Karte mit Uhrzeiten), und prüft mit einer Bemerkung, wie Rowan reagiert. Die Optionen testen drei Dinge: Behandelt er sie als Person mit Verstand (+) oder als Geldbörse, Ornament, Mitleidsfall (−)? Fragt er richtig (Tag, Uhrzeit, Plan)? Denkt er an Georgie und Victoria, ohne sie zu verwalten? Kein Gespräch prüft bisher die Affection; alles unten mit `BONDV("jessica", n)` staffeln. In Akt 1 reicht die Spanne höchstens bis Friend (66).
+
+**Was die Stufen ändern.** Stranger: Lageberichte mit Stil, gnädige Prüfungen. Friendly: sie nennt ihm ihre Termine, damit er sie einladen kann („Next time, ask by Thursday“). Friend: Anrede „Rowan“, Schmuckgeschichten ungefragt, ihre Brettlesung, Eugénie als Kommentatorin. Nie: Geld, Schulden, Pfandhaus als Gesprächsthema.
+
+**Plan je Phase × Stufe** (S = Stranger, F = Friendly, Fr = Friend; Trusted entfällt in Akt 1):
+
+- **post_placement** (Tag 1, fehlt)
+  - S: Klappstuhl vor den Domes, Rangkarte auf der kleinsten Schatulle. "Two and one, Mr. Vance. Respectable. I was warned it would be." (Ergebnis wie evening1 über `LOSS(s, "jessica")`; nicht doppelt erzählen, evening1 dann kürzen.)
+  - F (nur mit `jessica_game_after_docks`): "You remembered to ask. I said I notice who remembers." Option: "Name a time, then." → sie schreibt sie auf eine Karte; neu (Vorschlag) Flag `jessica_game_card` (löst `jessica_game_promised` ein), AFF +1.
+- **evening1** (Tag 1, Terrasse)
+  - S: wie heute (Georgies Verben, Clémence, Aldous).
+  - F: Zusatz nach Clémence: "Tomorrow I shall wear Agathe. She is jet, and has been to four funerals. Orientation will be her fifth." Ohne Option; nur wenn `jessica_6` gelernt.
+- **day2** (Board, Orientation; lobby, boutique, cafeteria)
+  - Alle: wie heute (117, Georgie als Wand). Ab F: "You may walk Georgie down tomorrow, if she asks you. She will not ask; I shall ask for her."
+- **classes** (Tag 3, 5)
+  - S: wie heute (Pult mit Marit).
+  - F: Ms. Laurent und das „expensive“-Vokabel-Training. Option: "Call me a turn, then. The next one in the Practicum." → sie sagt es voraus; neu (Vorschlag) LEARN `jessica_x_calls_early` („She calls a play a turn before it happens, in half the words“), AFF +1.
+  - Fr: Eugénie. "My grandmother sat at a desk like that once. They laughed her off it for being decorative. I intend to be decorative and right." Option: "Then be right first." → LEARN neu (Vorschlag) `jessica_x_eugenie_desk` (Teil von `jessica_8`, ohne die Schulden-Hälfte), AFF +1.
+- **club_fair** (Tag 3–4)
+  - Alle: wie heute (Bex' Segment). Ab F: "Miss Calloway came back with a time and a place. I have asked for the reason in writing. She called me a nightmare. It was the warm one of its meanings."
+- **tod** (Tag 4, nach Truth or Dare)
+  - Alle: wie heute (Agathe, Sand, Ashton-Zweige). Ab F, mit `tod_ashton_betrayed`: Option "I owe Ashton an apology, don't I?" → "You owe him nothing. You owe the evening a little. Tell him in daylight." AFF +1 „Owned it“, neu (Vorschlag) Flag `jessica_ashton_mended`. Ohne Option bleibt die Kühle bestehen (s. Lücken).
+- **bonfire** (Tag 5–6)
+  - S: wie heute (Spieß, Muschel). Ab F am Tag 6: die Geige. "Mr. Crowe named the Bach in four bars. I have not decided whether that is a compliment to me or to Bach." (Nur wenn `jessica_11` gelernt.)
+- **town** (Tag 6–7)
+  - S: wie heute (Hüte, Night Market). Ab F: Option "Ask by Thursday, you said. It's Thursday next week: harbor wall, Saturday, four o'clock?" → "Four o'clock. I shall wear something that survives salt." AFF +2 „Asked properly“, neu (Vorschlag) Flag `jessica_outing_harbor` (Ausflug Tag 13 oder 20, ohne Kosten; Vorgriff `jessica_e2`). Achtung: Sa. 13 ist ihr Pfandhaus-Tag; der Ausflug muss davor oder danach liegen und darf sie nicht dort „erwischen“.
+- **beach** (Tag 7)
+  - Alle: wie heute. Ab F: Victoria-Tee um vier. "I take tea with Miss Capulet at four on Sundays. You may join us next week if you bring nothing and say very little. It is the highest honor the island offers."
+- **Woche 2 (Tag 8–14)**
+  - S: wie heute (neun Plätze, „lose gracefully“).
+  - F: Donnerstag (Tag 11) Kochstunde, nur wenn Rowan in der Commons-Küche ist: "Mr. Vance. This is flour. I am told it goes in things. Please forget my face." Option "I can't cook either." → AFF +1; "You? Cooking?" → −1 „Laughed at the lesson“. LEARN `jessica_7`.
+  - Fr: Pilars Gala-Komitee (ab 14): "Miss Estévez has put me on the Gala committee. I have never been so happy to be given a seating plan." Teobalt am Rand: "Mr. Fullington keeps the minutes. He writes the time at the top. I find it very reassuring." (Schwarm nur andeuten, nie benennen.)
+  - Tag 13 (Sa.): höchstens Ambient am Hafen, „near the clock shop“, ohne Gespräch. Keine Option, sie anzusprechen.
+- **Woche 3 (Tag 15–21)**
+  - Swim Meet (17): "I am presiding from a deck chair. Somebody must, and I have the hat."
+  - Victorias Second Desk (19): Jessica bereitet Victoria vor (Farben, Zeiten, Schuhe) und sitzt im Studio an der Tür neben Ophelia. Danach, ab F: "She was the best thing on the stream, and Miss Calloway knows it, which is why she cut her off." Option: "Did you want that chair?" → "Yes. I wanted it to go to someone who deserved it before me. It did." AFF +2 „Asked the true question“. Mitleidsoption −1.
+  - Freshman Cup (19–20): sie kommentiert privat, aus dem Publikum, in halben Sätzen; Ergebnis nicht voraussetzen.
+- **Woche 4 (Tag 22–26)**
+  - Sturm (23): Tower, Lampen; sie liest Georgie und Anni vor (passt zu Georgies Leitfaden). "I read to the children during the thunder. I did all the voices, even the horse. Do not tell Miss Brandt she counted as a child."
+  - Stargazing (24): nicht ihr Abend; Ambient: "I sent Georgie up the hill with a scarf of mine. It is cashmere. It will come back smelling of cocoa, and I find I do not mind."
+  - Cas' Geburtstag (25): Rivalin mit Stil. "I have given Mr. Abernathy a pen. It is a very good pen. He will have to write down everything I say."
+  - Friday Night Draft (26): Eintritt 150 SC; sie geht nicht und nennt keinen Grund. Ab Fr: "I shall not be drafting tonight. I have decided Dex's prices are a draft of their own." Keine Vorzeichen auf die Nacht.
 
 ## Lücken und Ideen
-TODO: konkrete fehlende Zellen der Abdeckung unten (Phase × Stufe × Wissen) mit je einer Gesprächsidee.
+- [ ] Keine Affection-Staffelung; „Mr. Vance“ → „Rowan“ ab Friend als einmaliges Ereignis einbauen.
+- [ ] `jessica_game_promised` (Spiel „a time and a place, in writing“) wird nie eingelöst: Freetime-Option mit gravierter Karte, ein Spiel ohne Einsatz auf der Spectral-Terrasse.
+- [ ] Woche 3/4 ohne eigene Zeilen; Mindestbedarf: Swim Meet (17), Victorias Sendung (19), Sturm (23), Cas' Geburtstag (25).
+- [ ] `tod_ashton_betrayed` / `tod_pried_jessica` wirken nur am Tag nach ToD; die Kühle sollte bis zu einer Entschuldigung bleiben (eine Zeile im Vorrat mit Flag).
+- [ ] `jessica_7` (Kochen, donnerstags) und `jessica_like_2/5/6/7` sind offen; die Kochstunde ist die beste Freetime-Gelegenheit für „handgemacht statt gekauft“.
+- [ ] Pfandhaus ab Tag 13: Regeln für alle Autoren festhalten (keine Option zum Nachfragen, kein Geld, kein Mitleid); Aufdeckung erst Akt 2.
+- [ ] Bibel-Orte ungenutzt: broadcast_studio (morgens), spa (Wochenende), cafe (abends). Ortsfassung im Studio mit Ms. Laurent passt zu Woche 3.
+- [ ] Bibel-Gifts (Picknickkorb, Golden Apple, handgeschriebene Einladung, gepresste Orchidee) werden nirgends angeboten.
+
+- [ ] Jessicas eigenes Spielniveau (neun Plätze, „lose gracefully“) hat keinen Folgefaden: eine Freetime-Partie, in der sie absichtlich knapp verliert und Rowan es merken kann (`jessica_5`).
+- [ ] Ihre Rivalität mit Cas um den zweiten Stuhl (Bibel-Bond) taucht in keiner Zeile auf; Anknüpfung über Victorias Sendung (Tag 19) und Cas' Geburtstag (Tag 25).
+- [ ] Teobalt-Schwarm: in Akt 1 keine einzige Zeile; höchstens Komitee-Andeutungen (Gala, Tag 14+), nie ausgesprochen.
+
+**Vorratszeilen:**
+- `{ when: AND(BONDV("jessica", 1), DOW(6), AFT(15)), t: "\"It is nearly four, Mr. Vance. Miss Capulet will be at the fountain, and I shall be at the fountain with a teapot. You may walk me as far as the steps.\"" }`
+- `{ when: AND(DOW(3), NOON, BONDV("jessica", 1)), t: "\"Thursday. I have an engagement at three that I do not discuss. It involves an apron. That is all you will get.\"" }`
+- `{ when: AND(F("tod_ashton_betrayed"), NF("jessica_ashton_mended")), t: "\"Mr. Vance.\" A courtesy, measured to the millimeter, and nothing after it." }`
+- `{ when: FROM(14), t: "\"Miss Estévez has given me the seating plan for a Gala that is three months away. I have already moved Mr. Beaumont-Lyle twice.\"" }`
+- `{ when: AND(FROM(19), BONDV("jessica", 1)), t: "\"Miss Capulet said 'the inside of a mussel shell' on air, and four hundred people learned a color. That is commentary. I intend to steal the principle.\"" }`
+- `{ when: MORN, t: "\"Georgie's hair has defeated me again. I have pinned the feather straight, which is the part that matters, and conceded the rest.\"" }`
+- `{ when: AND(FROM(22), EVE), t: "\"The café has stopped asking what I would like. They bring it. I have become a regular, which my mother would call a decline.\"" }`
+- `{ when: BONDV("jessica", 2), t: "\"Rowan. Sit. I am in the middle of a very cruel remark about Mr. Prospero's graph and I need a witness.\"" }`
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

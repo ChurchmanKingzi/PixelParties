@@ -8,34 +8,96 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.dmitri` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Dmitri ist der Junge unter der gestreiften Decke, der tagsüber nur halb anwesend ist und nachts als Einziger auf der Commons-Reihe wirklich wach. Er hat die Nacht zu seinem Land gemacht („This is my country“, Night Market) und ist dort ihr zuverlässigster Bürger. Er sieht, wer wann heimkommt, und erzählt fast nichts davon weiter. Er bringt Leute nach Hause, schenkt Tee aus, entwirft um drei Uhr morgens Karten und hält Wache. Den Grund dafür kennt auf der Insel niemand. Antrieb: dass bis zum Morgen alle drin sind. Dass jemand auch einmal für ihn wach bleibt, hat er sich noch nicht zu wünschen erlaubt.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Tagsüber: Sätze wie bezahlte Wörter.** Ein bis vier Wörter, dann Pause („Morning.“ He says it like the name of an illness. „Go away. Come back after dark.“; „Nine. They do it on purpose.“). Höchstens eine trockene Pointe je Box.
+- **Nachts: dieselbe Trockenheit, aber warm und länger.** Ganze, sorgfältig gebaute Sätze in einer Zweitsprache, ohne Kurzformen („I do not sell“, „I have not forgotten the tea“, „Lazy people sleep at night. That is very lazy.“). Kein „gonna“, kein Slang, keine Ausrufezeichen.
+- **Er erklärt Dinge über Zeiten, nicht über Namen** („A name is gossip. A time is a fact.“, `umb_dmitri`). Leute auf der Reihe sind für ihn Bungalownummern („five“, „seven“).
+- **Tic (Bibel: höchstens einmal je Szene, die meisten ohne):** die Nachtuhrzeit auf die Minute. Er ist **stark verbraucht**: Fähre (6:19), `placement_r3`, `talk_dmitri_tod` („eight minutes to ten … nineteen minutes to one“), `talk_dmitri_bonfire`, `bf_dance` („Three minutes forty“), `bf_embers`, `umb_dmitri`, `umb_stargazing`, Prototypen „three-twelve / three-forty“. In neuen Szenen nur, wenn die Uhrzeit selbst die Pointe ist oder etwas verrät. Sonst ohne Uhrzeit.
+- **Erzählstimme um ihn:** „A pause.“, „Every word paid for.“, „A sip of tea.“, „The slow smile.“ sind schon dutzendfach verwendet. Für neue Szenen andere Gesten nehmen: Daumen am Thermosdeckel, die Kartenstapel-Gummibänder, das eine offene Auge, die Decke, die er jemandem über die Knie legt.
+- **Anrede für Rowan:** beim ersten Mal „Rowan Vance“, danach „Rowan“, und auch das selten. Meist gar keine Anrede. Im Nachtlog ist Rowan „seven“; das darf er Rowan gegenüber als Zärtlichkeit benutzen, ab Friend.
+- **Er sagt NIE:** wer mit wem heimkam (ein Name von ihm ist eine Ausnahme mit Gewicht); „I'm tired“ oder eine Klage über die Schlaflosigkeit; „good morning“ ohne Ironie; ein Wort über seinen Vater vor Trusted; etwas Abfälliges über Betrunkene. Er droht nicht und hebt nie die Stimme.
+- **Akt 1 hell halten:** Seine Wachsamkeit ist in Akt 1 Gewohnheit und Freundlichkeit, keine Vorahnung. Kein „something is wrong on the row“, keine Andeutung von Besuchern.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Begrüßung Stranger (Tag): One eye opens, then decides against the other. "Rowan. It is daylight. I am here only in outline."
+- Begrüßung Stranger (Nacht): "Sit, if you like. The step is cold. The tea is not."
+- Begrüßung Friendly: "You again. Good. The row is quieter with two people awake on it. It sounds wrong, but it is true."
+- Begrüßung Friend: "I poured the second cup before I saw you on the path." He hands it over. "I have stopped asking myself why."
+- Begrüßung Trusted (nur Akt 2+ erreichbar): "Take the blanket. All of it. Tonight you watch the row, and I close my eyes. Twenty minutes. Wake me if anything comes in."
+- Ärger (jemand spottet über Freya): "She found her door. That is the whole story. If somebody wants a longer one, let him write it himself, in daylight, and sign it."
+- Verlegenheit (jemand dankt ihm fürs Heimbringen): "I was on the path anyway. The path goes past her bungalow. It is a very convenient path."
+- Freude (ein Prototyp funktioniert): "It does the thing." He turns the card over, as if the back might have changed too. "Last night it did nothing. Tonight it does the thing."
+- Über sein Deck: "Four turns of nothing. People get bored, and bored people make mistakes. I do not get bored. That is the whole plan."
+- Über den Tag: "I attended the lecture. Some of me. The part that was there took notes. I have not been able to read them."
+- Wenn Rowan vom Funkgerät weiß (`dmitri_secret`, Trusted): "So now you know why I keep watch. You may laugh a little. The boat has been in for four years. It is only me who has not."
+- Wenn Rowan Nachtwache für ihn hielt (neu, `dmitri_x_slept_while_watched`): "Three hours and ten minutes. I counted when I woke up. It is the longest since I was sixteen. Do not tell anyone; they will want to try it too."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Vater, Boot, Funkgerät (tief, `dmitri_secret`):** Er stammt aus einer Hafenstadt im hohen Norden. Die Mutter war nachts Disponentin beim Rettungsdienst, der Vater Trawlerfischer. Mit sechzehn saß er drei Nächte am Funkgerät, weil das Boot im Januarsturm überfällig war. Das Boot kam heim, sein Schlaf nicht. Auf der Insel weiß es **niemand**; Freya fragt nie, Fiona strickt und schweigt. Darf erst bei **Trusted** heraus, nachts, und erst nachdem Rowan eine ganze Nacht mit ihm wach geblieben ist (Bibel `dmitri_e4`). In Akt 1 ist Trusted im Code nicht erreichbar (höchstens 62 bis Tag 26), also gehört es nach Akt 1.
+- **Vorstufen:** `dmitri_7` (Hafenstadt, Polarnacht) darf ab **Friendly** beiläufig fallen. `dmitri_8` (nie mehr als drei Stunden Schlaf am Stück seit sechzehn) ab **Friend**, ohne Grund dazu: „Since I was sixteen. That is a different story, and it is long, and it ends well.“
+- **„The Long Night“ (`dmitri_12`):** ein Set über eine Hafenstadt in den dunklen Monaten, seit vier Jahren allein gebaut, nie gezeigt. Ab **Friend** sieht Rowan einzelne Karten, ohne dass das Wort „Set“ fällt. Das Set als Ganzes erst bei **Trusted**. Die eine Karte, um die das Set gebaut ist (Bibel: das Boot, das heimkommt), bleibt Akt 2+ vorbehalten.
+- **Das Labor nach Mitternacht (`dmitri_11`):** Wren schließt ihm das Design Lab auf. Sie arbeiten an entgegengesetzten Enden und reden nicht. Das ist kein Skandal, aber er erzählt es nicht, weil es ihres ist. Ab **Friend**, wenn Rowan nachts dorthin mitkommt.
+- **Das Nachtlog (`dmitri_9`, `dmitri_x_log_five`):** nur Uhrzeiten, keine Namen. Was „five“ bedeutet, sagt er nicht und deutet es auch nicht. In Akt 1 bleibt das Log eine Gewohnheit. Alles, was Bibel und Akt 2 über Bungalow 7 und den Besucher sagen, ist für Akt 1 **tabu**.
+- **Freya:** dass er sie heimbringt, wissen einige (`tod_night`, `bf_embers`). Was er dabei sieht, sagt er niemandem, auch Rowan nicht.
 
 ## Wünsche und Ängste
-TODO
+- **Will (Akt 1, konkret):** jemanden, der um drei Uhr gegen seine Prototypen spielt und die Wahrheit sagt (`dmitri_like_4`); die Teeschuld von der Fähre einlösen; einen Klub mit „civilized hours“ (Astronomie); dass alle auf der Reihe drin sind, bevor er die Augen zumacht. Tiefer: eine ganze Nacht Schlaf (`dmitri_want`), und dass ausnahmsweise jemand für **ihn** wach bleibt (`dmitri_like_7`). Das sagt er nie selbst.
+- **Fürchtet:** auf Wache einzuschlafen und dann ist das Boot nicht da (`dmitri_fear`). Im Alltag von Akt 1 heißt das, kleiner: dass jemandem auf der Reihe etwas passiert, während er schläft. Am Tag als faul gelten (`dmitri_dislike_2`). Dass aus dem, was er gesehen hat, Klatsch wird (`dmitri_dislike_3`).
+- **Neu (Vorschlag) `dmitri_x_one_card`:** Eine Karte im Set funktioniert seit Jahren nicht. Er baut sie jede Woche neu und wirft sie weg. Er nennt sie nur „the last one“. Erst ab Friend, ohne Inhalt.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** sieht viel und verschweigt das Meiste (`dmitri_3`); nachts verlässlich, trocken, komisch, warm; geduldig wie sein Deck (`dmitri_4`); diskret bei Betrunkenen und Verletzlichen (`dmitri_dislike_5`); macht Karten mit der Hand und misst sie an der Uhr (`dmitri_10`); spielt nach Dunkelheit zwei Punkte besser.
+- **Schwächen:** tagsüber fast nutzlos: verpasst Trigger, vergisst, wer am Zug ist, fällt durch die Anwesenheitskontrolle (`dmitri_2`, Bibel `tilt`). Er lässt sich nicht helfen und macht aus Fürsorge eine Pflicht, die nur er erfüllen darf. „I saw nothing“ ist bei ihm Grundsatz und kann zur Ausrede werden, wenn etwas gesagt werden müsste. Ehrgeiz hat er keinen, deshalb unterschätzen ihn alle, er selbst eingeschlossen.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** höflich, abwesend, bei Tag kaum ansprechbar. Nachts bietet er Tee und den Stufenplatz an, mehr nicht. Themen: Uhrzeiten, Wetter, „come back after dark“. Optionen: sich setzen, ohne unterhalten werden zu wollen (Bibel `dmitri_e1`); den Tee annehmen.
+- **Friendly (26–50):** hält einen zweiten Becher bereit (neu `dmitri_x_second_cup`). Spielt nachts gegen Rowan und erzählt von seinen Prototypen. Den Norden erwähnt er beiläufig (`dmitri_7`). Neue Optionen: um drei Uhr testen (`talk_dmitri_playtest`); Astronomie (`talk_dmitri_astronomy`); ihn bei der Morgen-Anwesenheit decken (Bibel `dmitri_e2`, neues Flag `dmitri_covered_roll`); fragen, was er gesehen hat, und es behalten (`dmitri_like_5`).
+- **Friend (51–75):** nennt Rowan im Log „seven“ und sagt es ihm. Zeigt einzelne Karten aus „The Long Night“ und nimmt ihn mit ins nächtliche Labor (`dmitri_11`). Erwähnt, dass er seit sechzehn nicht richtig schläft (`dmitri_8`). Neue Optionen: für ihn eine Stunde wach bleiben, damit er schläft (Vorstufe von `dmitri_e3`/`e4`); ihm die Decke zurückgeben, wenn er friert; Freya gemeinsam heimbringen.
+- **Trusted (76–100, praktisch erst nach Akt 1):** Vater und Funkgerät; das ganze Set; die eine Karte ohne Wirkung. Er bittet um etwas: eine Nacht Wache. Optionen: die ganze Nacht wach bleiben (`dmitri_e4`); die Karte „the boat that comes in“ mit ihm zu Ende bauen.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `dmitri_x_plays_after_midnight` bzw. Flag `chal_dmitri_no` → **weiß es:** Rowan kann nachts ein Duell anbieten, Dmitri sagt ohne Zögern ja („It is after midnight. I am worth beating now.“). **Weiß es nicht:** Tagsüber weicht er jeder Herausforderung mit „Later“ aus und erklärt nicht, wie spät.
+- `dmitri_6` (bringt Leute heim) → **weiß es:** Rowan darf es ansprechen; Dmitri lenkt ab („convenient path“) und nimmt Hilfe beim Tragen an. **Weiß es nicht:** Es kommt nie von ihm, auch nicht als Andeutung.
+- `dmitri_10` / `dmitri_like_4` / Flag `talk_dmitri_playtest` → **weiß es:** Prototypen mit Uhrzeiten in der Ecke, Rowan spielt um drei gegen sie. Ehrliche Kritik ist ein Geschenk, Lob ohne Grund kommt nicht an. **Weiß es nicht:** Die Karten liegen um seinen Stuhl, er sagt nur „homework“.
+- `dmitri_9` (Nachtlog) bzw. Flag `umb_star_eye_dmitri` → **weiß es:** Er zeigt Seiten, Rowan bleibt „seven“, Namen nie. **Weiß es nicht:** „I count.“ Mehr sagt er nicht.
+- `dmitri_8` / `dmitri_secret` → **weiß es:** kein Mitleid, keine Wiederholung. Kleine Verweise („the radio hour“, der Januar). **Weiß es nicht:** Die Schlaflosigkeit bleibt ein Witz („Morning is a rumor“). Er deutet nichts an.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Fähre (`meet_dmitri`: `ferry_dmitri`, `chat_dmitri_ferry`, `chal_dmitri`):**
+  - vorderste Bank, gestreifte Decke, Augen offen. Er kam mit dem Nachtzug und saß bis zur Abfahrt auf einem Poller am Kai (`dmitri_x_quay_all_night`).
+  - Beobachtungen am Kai: 6:19, der Fuchs um vier. Nicht wiederholen.
+  - Hafenmauer-Tee: Flag `dmitri_ferry_tea` heißt, Rowan hat getrunken, und frischer Tee ist geschuldet. Eingelöst in `row_b6` („I pay my debts at midnight“) und in der Freetime („a very loyal thermos“).
+  - „One can like people from a bollard. It is the safest distance for it.“ Die Zeile ist verbraucht.
+  - „Ask me after midnight“ (`chal_dmitri_no`).
+- **Reihe (`row_b6`):** Bungalow 6 neben Rowans 7, mit Sammy (Spiegel unter schwarzem Tuch) und Tobias. Hängematte hinter der Reihe, elf bis drei.
+- **Placements:** verlor R1 gegen Leona, schlug R2 Tomi („yawned on lethal“). R3 gegen Rowan möglich („The moon was not up“, „Twenty minutes on the clock, and I waited nineteen“).
+- **Truth or Dare (`tod_night`):** holt Freya, „Bungalow two … I have checked“. Freya nennt ihn „my lighthouse“. Am Tag danach: „I saw nothing“ (`talk_dmitri_tod`).
+- **Bonfire (`bf_dance`, `bf_embers`):** Tanzlänge auf die Sekunde; Feuer aus um 22:14; Spectral-Leute zu dritt heim.
+- **Beach Day:** verschlafen im tiefsten Schatten, „the best Beach Day of my life“, Krabbe seit halb drei.
+- **Town:** Night Market „This is my country“; die Wahrsagerin („which day“ – „She charged me again“).
+- **Woche 2:** Prototypen mit Minuten in der Ecke; „I could be awake at three“ → `talk_dmitri_playtest`; „Then I will leave the porch light on.“
+- **`umb_dmitri` (Tag 6–26, 22:30):** Nachtlog, „Only the times. No names“, „five“ = Bungalow 5, „seven“ = Rowan („a very boring seven“). **`umb_star_tip` / `umb_stargazing` (Tag 24):** „I joined the club for the hours“, Beobachtungslog „Everybody writes the time. Nobody writes their name“, 22:40 Fenster am Nordgrat.
+- **Feste Details:**
+  - Thermos aus Stahl, verbeult; der Deckel ist zugleich der Becher.
+  - Decke cremefarben mit violetten Streifen, graue Mütze, goldene GD-Jacke darunter.
+  - Ein Ziegel handgeschnittener Karteikarten mit Gummiband steckt in der Deckenfalte.
+  - Abends sitzt er in der Lounge im guten Sessel („the good chair“), später auf der Veranda; mittags in der Hängematte.
+  - Tee „strong enough to stand a spoon in“; diese Formel ist schon mehrfach benutzt.
+- **Flags, auf die künftiger Text reagieren MUSS:** `dmitri_ferry_tea` (Teeschuld eingelöst: nicht wieder anbieten, als erledigt behandeln); `talk_dmitri_playtest` (Rowan hat zugesagt, um drei zu testen: ab Woche 2 mindestens eine Nachtszene oder Vorratszeile, die das einlöst); `talk_dmitri_astronomy` (Rowan steht auf der Klubliste: `umb_star_tip` sollte das kennen); `chal_dmitri_no`.
+- **Ungelesene Flags als Anknüpfung:** `chal_dmitri_no` (Nachtduell nachholen), `dmitri_ferry_saw` (Rowan hat bemerkt, dass er drei Freundlichkeiten ausgesucht hat: späterer Rückverweis „You were the one who noticed“), `umb_star_eye_dmitri` (Log geteilt: Woche-4-Zeile), `talk_dmitri_playtest`, `talk_dmitri_astronomy`, `rel_*_dmitri`.
+- **Widersprüche, nicht weiterführen:** Verandalicht (evening1 „Please don't“ gegen `dmitri_x_porch_light` und „I will leave the porch light on“). Lesart für neuen Text: Die kleine Lampe über **seiner** Stufe brennt ab Mitternacht, und er schaltet sie selbst ein; was er nicht mag, ist helles Deckenlicht (`dmitri_dislike_4`) und dass andere es für ihn anknipsen. Astronomie: „observatory padlocked … roof of the lab“ (Woche 1) gegen „opens the observatory at ten“ (Tag 24). Lesart: Ab Woche 3 hat der Klub den Schlüssel zur Kuppel (siehe freetime).
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Sammy:** Er tut so, als schliefe er, wenn Sammy hinter dem Tuch Gesichter übt. Sammy hat das Verandalicht bemerkt (`sf_friends`) und nichts gesagt. Dmitri rechnet ihm das hoch an.
+- **Tobias:** Drei Jungen, die Abstand halten. Dmitri hält am wenigsten Abstand, weil er nie im Zimmer ist.
+- **Freya:** „Lighthouse“. Er bringt sie heim, stellt Wasser auf die Stufe und hat sie nie angefasst. Gespräche über sie beendet er sofort.
+- **Fiona:** strickt um eins auf ihrer Veranda zwei Türen weiter. Sie reden über Wolle und Wetter, und das reicht beiden.
+- **Wren:** das Labor nach Mitternacht, entgegengesetzte Enden, kein Wort. Gegenseitiger Respekt ohne Gespräch.
+- **Nathan:** Banknachbar in Card Design, die Krabbe. Nathan ist der Einzige, dem Dmitri tagsüber zuhört.
+- **Leona / Tomi:** Leona schlug ihn bei Tag; er findet das fair. Tomi schlug er gähnend, Tomi hat es ihm nicht verziehen. Dmitri findet das komisch.
+- **Noor, Georgie, Pippa (Astronomie):** Noor korrigiert seinen Saturn, Pippa belichtet, er führt das Log. Der einzige Klub, in dem er pünktlich ist.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

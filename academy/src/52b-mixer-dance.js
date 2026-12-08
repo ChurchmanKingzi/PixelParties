@@ -6,7 +6,8 @@
 //          gerankt“: Tanzautomat in Coin-Op Cove (anonymer Highscore, bleibt ein Rätsel), Möhren am Hafen, Deck-Tuning auf ihren Stufen.
 //        · Marit (date_marit, 14:30–17:30): Probe im Little Theater für den gemeinsamen Auftritt; date_marit_dune (19:10–19:40):
 //          der Auftritt die Düne hinunter (bf_crowd liest date_marit_entrance).
-//        · Pippa (date_pippa, 16:15–17:45): Golden Hour an den Tide Pools, Kamera; endet an der Bonfire Pit.
+//        · Pippa (date_pippa, 16:15–17:30): Golden Hour (um sechs, wie in Truth or Dare) an den Tide Pools, Kamera (analoger Film:
+//          kein Display, kein Selfie; Pippa fotografiert sich nie selbst); endet an der Bonfire Pit vor 18:45 (Holz tragen).
 //        · Fiona (date_fiona, 18:50–19:45): erscheint erst in der Dämmerung, will dafür bis in die Nacht bleiben.
 //      Am Feuer: der Tanz mit der Partnerin (date_dance_<id>, aus bf_dance) und danach das „Danach“ (date_after_<id>, aus
 //      bf_embers in 52-bonfire.js). Fionas Danach geht über Mitternacht (Klippenpfad, Leuchtturm) und endet mit sleep.
@@ -35,6 +36,8 @@ const RT = (s) => (STORY.romance && STORY.romance.route(s)) || null;
 const DATE = (id) => (s) => RT(s) === id;
 const ANYDATE = (s) => !!RT(s);
 const DECL = (id) => (s) => !!(s.flags || {})["romance_declined_" + id];
+// Hat Rowan Pippa schon einmal mit ihrer eigenen Kamera fotografiert (Ankunft/Freetime, Truth or Dare)? Dann ist es nicht mehr das erste Mal.
+const PIPPA_SHOT = (s) => !!(s.flags || {}).pippa_photographed || !!(s.flags || {}).tod_pippa_photo;
 const AL = { ed: "Boy in a cowboy hat", tobias: "Boy on the rock", noor: "Girl in a blue hijab", maisie: "Girl in welding goggles",
   freddie: "Dripping girl with goggles", teobalt: "Boy with a clipboard", rafa: "Boy in a chef's bandana", odalys: "Woman with a wooden spoon",
   cas: "Boy with a microphone", tomi: "Boy with a ledger", dmitri: "Boy under a blanket",
@@ -87,23 +90,34 @@ scene("date_inya", {
         AFF("inya", 2, "Didn't go easy") ] },
       { text: "Challenge her, and let her win the last chorus.", steps: [
         { text: "Two pads, the same song. On the last chorus you miss three arrows on purpose. She stops dancing in the middle of the song." },
-        { say: "inya", text: "\"You let me win.\" Flat as a table. \"Don't. Ever. I'll know. I always know.\"" },
+        { when: (s) => !KNOWS(s, "inya_dislike_1"), say: "inya", text: "\"You let me win.\" Flat as a table. \"Don't. Ever. I'll know. I always know.\"" },
+        { when: (s) => KNOWS(s, "inya_dislike_1"), say: "inya", text: "\"You let me win.\" Flat as a table. \"You *know* I hate that. You knew, and you did it anyway. On a date.\"" },
         NOTE("inya", "Can tell at once when somebody lets her win, and hates it."),
         LEARN("inya_dislike_1"),
         AFF("inya", -1, "Let me win") ] }
     ] },
     { time: 60 },
     { goto: "harbor", travel: 15 },
-    { text: "Number two on the list is a paper bag of carrots from the market stall, eaten on the harbor wall with your legs over the water." },
+    { when: (s) => !KNOWS(s, "inya_5"), text: "Number two on the list is a paper bag of carrots from the market stall, eaten on the harbor wall with your legs over the water." },
+    { when: (s) => KNOWS(s, "inya_5"), text: "Number two on the list is a paper bag of carrots from the market stall, eaten on the harbor wall. She sits cross-legged on the stone, well back from the edge, and you do not ask why." },
     { say: "inya", text: "\"A rabbit's teeth never stop growing. Three millimeters a week. That's why hay. Carrots are a treat.\" In the tone other people keep for tax law. \"Don't tell them I said that.\"" },
     { when: F("inya_cocoa_owed"), text: "You buy two cocoas from the kiosk, because you owe her one. She ticks it off in the notebook in front of you, and makes sure you watch." },
     { when: F("inya_cocoa_owed"), unflag: "inya_cocoa_owed" },
+    { when: AND(F("tod_inya_draw"), NF("inya_cocoa_owed")), text: "You buy two cocoas from the kiosk, one each way, because Fiona ruled it a draw. Inya pays for hers first, so that she wins the buying." },
     { choice: [
-      { text: "\"What are your rabbits called?\"", steps: [
+      { text: "\"What are your rabbits called?\"", when: (s) => !KNOWS(s, "inya_x_colonel"), steps: [
         ME("\"What are your rabbits called?\""),
-        { say: "inya", text: "\"Biscuit, Mortimer and Admiral Fluff. Admiral Fluff outranks the others. He knows.\" A pause. \"Nobody asks their names. People ask what they taste like. Then I hate them.\"" },
-        NOTE("inya", "Has three rabbits at home: Biscuit, Mortimer and Admiral Fluff, who outranks the others."),
+        { say: "inya", text: "\"There are nine. Colonel's the big one. Biscuit and Mortimer are the lops. The dwarf is Admiral Fluff, and he outranks Colonel. Colonel knows.\"" },
+        { say: "inya", text: "\"Nobody asks their names.\" A pause. \"People ask what they taste like. Then I hate them.\"" },
+        LEARN("inya_x_colonel"),
+        NOTE("inya", "Among her nine rabbits: Colonel, the lops Biscuit and Mortimer, and the dwarf Admiral Fluff, who outranks Colonel."),
         AFF("inya", 2, "Asked their names") ] },
+      { text: "\"Who else is there at home, besides Colonel?\"", when: (s) => KNOWS(s, "inya_x_colonel"), steps: [
+        ME("\"Who else is there at home, besides Colonel?\""),
+        { say: "inya", text: "\"Biscuit and Mortimer, the lops. The dwarf is Admiral Fluff, and he outranks Colonel. Colonel knows.\" Narrowly. \"You remembered Colonel.\"" },
+        { say: "inya", text: "\"Nobody remembers their names. People ask what they taste like. Then I hate them.\"" },
+        NOTE("inya", "Among her nine rabbits: Colonel, the lops Biscuit and Mortimer, and the dwarf Admiral Fluff, who outranks Colonel."),
+        AFF("inya", 2, "Remembered Colonel") ] },
       { text: "\"Do you ever not compete?\"", steps: [
         ME("\"Do you ever not compete?\""),
         { say: "inya", text: "\"I'm not competing. I'm eating a carrot.\" She eats it faster than you eat yours. \"…Okay. Now I am.\"" } ] }
@@ -145,13 +159,20 @@ scene("date_marit", {
     { text: "You run it eleven times. She narrates every one of them, including the parts where nothing happens. Then the work light hums, and she stops, and for a moment the whole theater is very quiet." },
     { text: "She starts talking again much too fast." },
     { choice: [
-      { text: "\"What are you like when nobody's watching?\"", steps: [
+      { text: "\"What are you like when nobody's watching?\"", when: (s) => !KNOWS(s, "marit_8"), steps: [
         ME("\"What are you like when nobody's watching?\""),
         { say: "marit", text: "\"Ha! Unwatched? Unthinkable! A tree falls in a forest and —\"" },
         { text: "You wait. She looks at the empty seats, and then at you." },
         { say: "marit", text: "\"…Quieter.\" The ordinary voice, quick and low. \"I make tea and I talk to it. Don't tell anybody. It would ruin me.\"" },
         NOTE("marit", "Admitted, in her ordinary voice, that when nobody is watching she is quieter, and talks to her tea."),
         AFF("marit", 2, "Asked gently, and waited") ] },
+      { text: "\"You said you're quiet when nobody's watching. What do you do?\"", when: (s) => KNOWS(s, "marit_8"), steps: [
+        ME("\"You said you're quiet when nobody's watching. What do you do?\""),
+        { say: "marit", text: "\"Did I? Slander! I was clearly *in character* —\"" },
+        { text: "You wait. She looks at the empty seats, and then at you." },
+        { say: "marit", text: "\"…I make tea and I talk to it.\" The ordinary voice, quick and low. \"It doesn't answer, which is restful. Don't tell anybody. It would ruin me.\"" },
+        NOTE("marit", "When nobody is watching she makes tea and talks to it: 'It doesn't answer, which is restful.'"),
+        AFF("marit", 2, "Remembered, and asked gently") ] },
       { text: "Help her stack the chairs.", steps: [
         { text: "You put the chairs back, one on another, the way the stage crew leaves them. She watches you do it as if it were the end of a very good play." },
         { say: "marit", text: "\"Nobody stays to stack the chairs.\" Quietly. Then, at once, at full volume: \"The STAGEHAND! Unsung! Unpaid!\"" },
@@ -172,7 +193,8 @@ scene("date_marit_dune", {
     { show: "marit" },
     { text: "A paper lantern comes bobbing towards you through the dusk. Under it is Marit, in full cape, and for one second, before she sees you, she looks terrified." },
     { say: "marit", text: "\"You came.\" The ordinary voice. \"People say they'll come.\"" },
-    { say: "marit", text: "Then, at once, at full volume: \"PLACES!\"" },
+    { text: "Then, at once, she draws herself up to full volume." },
+    { say: "marit", text: "\"PLACES!\"" },
     { goto: "bonfire_pit", travel: 8 },
     { text: "The top of the big dune. Below you the whole cove is lit orange, and every face round the fire turns up towards the lantern." },
     { say: "marit", text: "\"**BEHOLD!**\" To the whole beach. \"The COMMONS FIRE! You may all go on!\"" },
@@ -194,35 +216,49 @@ scene("date_pippa", {
     { flag: "date_pippa_met" },
     { show: "pippa" },
     { text: "Pippa finds you with the camera already round her neck and a folded reflector under one arm, like a tray." },
-    { say: "pippa", text: "\"Golden hour's in forty minutes, and it doesn't wait for anybody. Not even me, and I've asked.\" She holds out the reflector. \"Tide pools, the far end, where the rocks go orange. Carry this?\"" },
+    { say: "pippa", text: "\"Golden hour's at six, and it doesn't wait for anybody. Not even me, and I've asked.\" She holds out the reflector. \"Tide pools, the far end, where the rocks go orange. Carry this?\"" },
+    { when: F("tod_pippa_golden_hour"), say: "pippa", text: "\"You asked me at Fiona's fire. Golden hour, and me in it.\" Very fast. \"I'm not holding you to it. I'm just saying I remember.\"" },
     LEARN("rowan_x_mixer_date"),
     { text: "You carry it. She talks the whole way there about light, which she describes the way other people describe the weather and their friends." },
     { goto: "tide_pools", travel: 20 },
-    { text: "The rocks at the far end have gone the color of marmalade. Every pool holds a small sky. Pippa crouches over an anemone for a full minute without breathing." },
+    // Golden Hour ist um sechs (Tag 3 in Truth or Dare, Freetime): wer früh kommt, wartet auf das Licht
+    { when: (s) => s.minutes < HM(17, 30), text: "You are much too early, which she says is the only way to be for light: you find the place first, and let the light come to it. You wait on a warm rock, and she tells you what it is going to do." },
+    { run: (s) => { if (s.minutes < HM(17, 40)) s.minutes = HM(17, 40); } },
+    { text: "Then it does it. The rocks at the far end go the color of marmalade. Every pool holds a small sky. Pippa crouches over an anemone for a full minute without breathing." },
     { say: "pippa", text: "\"Hang on — don't move.\"" },
     { text: "The shutter goes. You were not near the anemone." },
-    { say: "pippa", text: "\"Sorry. You were in the foreground. You're always in the foreground lately. It's very inconvenient.\" She lowers the camera. \"I'm the one behind it. That's the job. Nobody needs a picture of the photo girl.\"" },
+    PHOTO("date_pippa_rowan_pools", "Rowan in the foreground at the tide pools, golden hour, the anemone out of focus behind him", { who: ["rowan"] }),
+    { say: "pippa", text: "\"Sorry. I didn't ask. I always ask.\" She lowers the camera. \"You were in the foreground. You're always in the foreground lately. It's very inconvenient.\"" },
+    { when: (s) => !PIPPA_SHOT(s), say: "pippa", text: "\"I'm behind it. That's the job. Nobody needs a picture of the girl behind the camera.\"" },
+    { when: PIPPA_SHOT, say: "pippa", text: "\"I'm behind it. That's the job.\" A pause. \"You've had your go already. That's one more go than anybody else ever took.\"" },
     { choice: [
       { text: "Hold out your hand for the camera. \"Your turn.\"", steps: [
         ME("\"Your turn.\""),
-        { text: "She looks at your hand for a long moment. Then she takes the strap off over her head, very carefully, and gives you her grandfather's camera." },
+        { when: (s) => !PIPPA_SHOT(s) && (KNOWS(s, "pippa_1") || KNOWS(s, "pippa_4")), text: "She looks at your hand for a long moment. Then she takes the strap off over her head, very carefully, and gives you her grandfather's camera." },
+        { when: (s) => !PIPPA_SHOT(s) && !KNOWS(s, "pippa_1") && !KNOWS(s, "pippa_4"), text: "She looks at your hand for a long moment. Then she takes the strap off over her head, very carefully, and gives you the camera." },
+        { when: PIPPA_SHOT, text: "She looks at your hand, and then at you. You have done this once before, and she has plainly not forgotten it." },
+        { when: PIPPA_SHOT, say: "pippa", text: "\"Again? You'll spoil me.\" She takes the strap off over her head all the same, very carefully, and gives it to you." },
         { say: "pippa", text: "\"The focus is on the left. It sticks. Don't — I don't know where to put my hands.\"" },
         { text: "She ends up laughing with both hands over her face, in the orange light, and that is the one you take." },
-        { say: "pippa", text: "\"Nobody's ever —\" She takes the camera back and holds it against her chest. \"Okay. Okay okay okay.\"" },
+        PHOTO("date_pippa_by_rowan", "Pippa laughing with her hands over her face at golden hour, taken by Rowan with her own camera", { who: ["pippa"] }),
+        { when: (s) => !PIPPA_SHOT(s), say: "pippa", text: "\"Nobody's ever —\" She takes the camera back and holds it against her chest. \"Okay. Okay okay okay.\"" },
+        { when: PIPPA_SHOT, say: "pippa", text: "\"Twice. Nobody's ever done it twice.\" She takes the camera back and holds it against her chest. \"Okay. Okay okay okay.\"" },
+        { when: (s) => !PIPPA_SHOT(s), ...NOTE("pippa", "Let Rowan take her camera at golden hour and photograph her, laughing with her hands over her face. Nobody had before.") },
+        { when: PIPPA_SHOT, ...NOTE("pippa", "Let Rowan take her camera at golden hour and photograph her again, laughing with her hands over her face. 'Nobody's ever done it twice.'") },
         { flag: "date_pippa_photo" },
-        NOTE("pippa", "Let Rowan take her camera at golden hour and photograph her, laughing with her hands over her face. Nobody had before."),
         LEARN("pippa_like_2"),
         AFF("pippa", 3, "Took the camera and took me") ] },
-      { text: "\"Show me what you've got so far.\"", steps: [
-        ME("\"Show me what you've got so far.\""),
-        { text: "She scrolls the little screen for you: anemones, a crab with opinions, the light on the water. You tell her which one you like, and which one you don't, and why." },
-        { say: "pippa", text: "\"You didn't just say 'nice'.\" She sounds astonished. \"You're in eleven of them, by the way. Accidentally.\"" },
+      { text: "\"What are you taking? Show me.\"", steps: [
+        ME("\"What are you taking? Show me.\""),
+        { text: "There is nothing to show yet; it is film, and film keeps its secrets for a week. So she shows you through the viewfinder instead: the anemone, a crab with opinions, the light on the water, each one framed and held for you." },
+        { text: "You tell her which one you would take, and which one you would not, and why." },
+        { say: "pippa", text: "\"You didn't just say 'nice'.\" She sounds astonished. \"You're in the corner of half this roll, by the way. Accidentally.\"" },
         LEARN("pippa_like_6"),
         AFF("pippa", 1, "Honest about my pictures") ] },
       { text: "Stay where you are, and let her work.", steps: [
-        { text: "You stay where you are. She works, and you watch her work, and the sun goes down into the sea exactly as she said it would." } ] }
+        { text: "You stay where you are. She works, and you watch her work, and the light goes from gold to copper exactly when she said it would." } ] }
     ] },
-    { time: 45 },
+    { time: 35 },
     { say: "pippa", text: "\"Mama said everybody carries one log. If we go now we get the good ones.\"" },
     { goto: "bonfire_pit", travel: 15 },
     NOTE("pippa", "Took Rowan to the tide pools at golden hour before the mixer, and carried the light around like other people carry a bag."),
@@ -289,13 +325,13 @@ scene("date_dance_pippa", {
       { text: "Take the camera off her, hand it to Nathan, and ask her to dance.", steps: [
         { text: "You lift the strap off over her head and give the camera to Nathan." },
         SAY("nathan", "\"I'll guard it with my LIFE.\" He immediately takes a picture of his own thumb."),
-        { say: "pippa", text: "\"He's going to take four hundred pictures of the fire.\" She is laughing. \"Okay. Okay okay okay.\"" },
+        { say: "pippa", text: "\"He's going to use up my whole roll on the fire.\" She is laughing. \"Okay. Okay okay okay.\"" },
         LEARN("pippa_like_1"),
         AFF("pippa", 2, "Put me in the picture") ] },
       { text: "Ask her to dance, camera and all.", steps: [
         ME("\"Dance with me? Camera and all.\""),
-        { text: "The camera bumps between you for a whole song. At the end she holds it out at arm's length and takes the two of you with the fire behind." },
-        { say: "pippa", text: "\"Selfie. Don't tell anybody I said selfie.\"" },
+        { text: "The camera bumps between you for a whole song. Twice she lifts it for a shot over your shoulder, and twice she lets it drop again without taking it." },
+        { say: "pippa", text: "\"I'm not working. I'm dancing.\" Astonished at herself. \"Don't tell anybody I said that.\"" },
         AFF("pippa", 1, "Asked me to dance") ] }
     ] },
     { text: "She is a terrible dancer and says sorry every time she treads on you. From under her parasol, Victoria calls out instructions like a riding mistress." },
@@ -312,7 +348,7 @@ scene("date_dance_marit", {
     { say: "marit", text: "\"LADIES AND GENTLEMEN! THE FIRST DANCE!\" She hauls you into the middle of the sand. \"He takes her hand! The crowd GASPS!\"" },
     SAY("cas", "\"And the crowd does gasp, folks, it's a big gasp, a generous gasp, Nathan is gasping for at least three people.\""),
     { text: "Halfway through the song, Jessica's E string snaps with a sound like a slapped wrist, and Ed, who has been following her, stops dead too." },
-    { text: "Suddenly there is nothing but the sea and the fire. Marit stops narrating. For a second her face does something it must have done once, a long time ago, in a very quiet house." },
+    { text: "Suddenly there is nothing but the sea and the fire. Marit stops narrating. For a second her face is the face from Fiona's fire, all through Ashton's minute of silence." },
     { choice: [
       { text: "Keep dancing, in the quiet.", steps: [
         { text: "You keep dancing. No music, just the sea doing its slow count. After a moment she follows, and stops looking for the words." },
@@ -342,7 +378,7 @@ scene("date_dance_fiona", {
     SAY("tobias", "\"Chopin,\" says Tobias from his rock, very quietly, to nobody. \"Arranged. Shouldn't work on a fiddle.\" A pause. \"Does.\""),
     { say: "fiona", text: "\"At home we dance after the funerals,\" she says, taking your hand and your shoulder exactly where they should be. \"Somebody has to show the dead that it can still be done.\"" },
     { text: "She leads a waltz the way they must dance at Hollowcliff wakes: slow, upright, unhurried, entirely sure. You step on her hem twice. She says nothing either time." },
-    { text: "On the last turn you dip her, without asking, and she laughs, and the laugh jumps a whole octave up into her real voice, light and sweet and nothing like a crypt." },
+    { text: "On the last turn you dip her, without asking, and she laughs: the octave jump you heard at her own fire at midnight, light and sweet and nothing like a crypt." },
     { choice: [
       { text: "Say nothing about it.", steps: [
         { text: "You say nothing. You bring her up, and keep dancing, and let the laugh stay where it is." },
@@ -398,7 +434,9 @@ scene("date_after_inya", {
     { choice: [
       { text: "Kiss her, mid-argument.", steps: [
         { text: "She stops in the middle of the word. Then she kisses you back, hard and quick, like somebody calling a bluff." },
-        { say: "inya", text: "\"You can't do that in the middle of a point.\" Scarlet to the ears, chin up. \"…Do it again, so I can check.\"" },
+        { when: AND(NF("tod_kissed_inya"), NF("tod_inya_tomorrow")), say: "inya", text: "\"You can't do that in the middle of a point.\" Scarlet to the ears, chin up. \"…Do it again, so I can check.\"" },
+        { when: F("tod_inya_tomorrow"), say: "inya", text: "\"You can't do that in the middle of a point.\" Scarlet to the ears, chin up. \"That was the tomorrow. Two days late. …Do it again, so I can check.\"" },
+        { when: AND(F("tod_kissed_inya"), NF("tod_inya_tomorrow")), say: "inya", text: "\"You can't do that in the middle of a point.\" Scarlet to the ears, chin up. \"The fire one's in the notebook. This one goes under it. …Do it again, so I can check.\"" },
         { flag: "date_kiss_inya" },
         NOTE("inya", "Kissed Rowan back mid-argument on the plank after the mixer, then demanded another 'so she could check'."),
         AFF("inya", 2, "Didn't wait for the point to end") ] },
@@ -422,9 +460,10 @@ scene("date_after_pippa", {
   background: "bonfire_pit",
   steps: [
     { show: "pippa" },
-    { text: "Pippa sits beside you on the dune with the camera in her lap, scrolling back through the day on the little screen: tide pools, the fire, Teobalt dancing, Nathan's thumb." },
-    { when: F("date_pippa_photo"), text: "She stops on the one you took of her, laughing with her hands over her face. She looks at it for a long time." },
-    { when: F("date_pippa_photo"), say: "pippa", text: "\"I'm in it.\" Very quietly. \"I'm never in it.\"" },
+    { text: "Pippa sits beside you on the dune with the camera in her lap. There is nothing on it to look at for a week, so she tells you the day's roll from memory, frame by frame: tide pools, the fire, Teobalt dancing, which nobody will believe." },
+    { when: F("date_pippa_photo"), text: "At the frame you took of her at the pools she stops counting, and goes quiet over it, though there is nothing yet to see." },
+    { when: AND(F("date_pippa_photo"), NOT(PIPPA_SHOT)), say: "pippa", text: "\"I'm on this roll.\" Very quietly. \"I'm never on the roll.\"" },
+    { when: AND(F("date_pippa_photo"), PIPPA_SHOT), say: "pippa", text: "\"Me, on a roll. Again.\" Very quietly. \"I could get used to that. I'm not going to. But I could.\"" },
     { text: "Then she turns the camera over and sets it down on the sand beside her, lens-down." },
     { say: "pippa", text: "\"Can I say something without the camera? I asked you, and you said yes, and all day I've been waiting for you to ask where Victoria is.\"" },
     { choice: [
@@ -451,6 +490,7 @@ scene("date_after_pippa", {
         AFF("pippa", 1, "Held my hand") ] }
     ] },
     { text: "You walk her up the long path to Rare Hall. At the door she takes one more picture of you, by reflex, and does not apologize for it." },
+    PHOTO("date_after_pippa_door", "Rowan at the door of Rare Hall after the mixer", { who: ["rowan"] }),
     { say: "pippa", text: "\"That one's for me as well.\"" },
     { goto: "commons_beach", travel: 25 },
     { time: 10 }
@@ -470,7 +510,8 @@ scene("date_after_marit", {
     { choice: [
       { text: "Kiss her again, without a script.", steps: [
         { text: "The second one is quiet. She forgets to narrate it. She forgets, for once, that anybody might be watching." },
-        { say: "marit", text: "\"…That one wasn't for the back row.\" The ordinary voice, and nothing else." },
+        { when: NF("tod_kissed_marit"), say: "marit", text: "\"…That one wasn't for the back row.\" The ordinary voice, and nothing else." },
+        { when: F("tod_kissed_marit"), say: "marit", text: "\"…That one wasn't for the back row.\" The ordinary voice, and nothing else. \"Neither was the one at the fire. I've stopped pretending it was.\"" },
         { flag: "date_kiss_marit" },
         NOTE("marit", "Staged a kiss at the embers after the mixer; the second one, unstaged, she forgot to narrate."),
         AFF("marit", 3, "The second kiss") ] },
@@ -494,12 +535,13 @@ scene("date_after_fiona", {
     { goto: "cliff_path", travel: 15 },
     { text: "The cliff path at night is all sound: the sea below, the wind in the grass, her skirts. She walks it as if she had been born on it, which in a sense she says she was." },
     { choice: [
-      { text: "\"Tell me about the family business.\"", steps: [
-        ME("\"Tell me about the family business.\""),
-        { say: "fiona", text: "\"Blackwood & Daughters, of Hollowcliff. Funeral directors. Three generations of women.\" A sideways look, to see if you flinch. You do not." },
-        { say: "fiona", text: "\"My grandmother laid out half the town. My mother does the other half. I am supposed to do the half that is left.\" A pause. \"Nobody ever asks. They ask if it is creepy.\"" },
-        NOTE("fiona", "Her family are funeral directors in Hollowcliff, three generations of women; nobody asks about it, only whether it is creepy."),
-        AFF("fiona", 2, "Asked about the trade") ] },
+      { text: "\"Tell me about the family business. Properly.\"", steps: [
+        ME("\"Tell me about the family business. Properly.\""),
+        { say: "fiona", text: "\"Properly.\" She tries the word, as if for fit. \"Three generations of women, in Hollowcliff. My grandmother laid out half the town. My mother does the other half. I am supposed to do the half that is left.\"" },
+        { when: NF("fiona_funeral_home"), say: "fiona", text: "\"Nobody asks past the first question.\" A sideways look, to see if you flinch. You do not. \"They ask if it is creepy, and then they ask about the cellar.\"" },
+        { when: F("fiona_funeral_home"), say: "fiona", text: "\"You asked about my mother's trade on the first day, and did not flinch.\" A sideways look. \"Nobody asks twice. They ask if it is creepy, and then they ask about the cellar.\"" },
+        NOTE("fiona", "The family business is three generations of women in Hollowcliff; her grandmother laid out half the town, her mother does the other half."),
+        AFF("fiona", 2, "Asked about the trade, properly") ] },
       { text: "\"Was the ghost story true?\"", steps: [
         ME("\"Was the ghost story true?\""),
         { say: "fiona", text: "\"The bell was.\" Calmly. \"The rest was craft. A good story is a coffin: plain wood, good joints, and room for one more.\"" },
@@ -508,12 +550,14 @@ scene("date_after_fiona", {
     { goto: "lighthouse", travel: 20 },
     { text: "At the foot of Mulligan Point Light the rocks are still warm from the day. The beam goes over your heads every eleven seconds, and in between it is very dark indeed." },
     { text: "You sit there a long time. She tells you how to tell a sea mist from a sea fret, and which of the stars she would choose to be buried under, and why that is not morbid but practical." },
+    { when: F("tod_fiona_secret"), say: "fiona", text: "\"A light that goes round and round so that somebody gets home.\" She watches the beam go over. \"My mother would approve. It is only a candle with ambition.\"" },
     { time: 60 },
     { text: "At midnight a bell rings once, down on the point, though there is no fog for it to ring for." },
     { say: "fiona", text: "\"There.\" She sounds satisfied. \"The bell. Now the plan is finished.\" A pause. \"And I am still here, which was not in it.\"" },
     { choice: [
       { text: "Kiss her.", steps: [
         { text: "Her fingers are cold at your collar, and slow, as if she were arranging it. The kiss is slow, too. She is a person who enjoys a pause." },
+        { when: F("tod_kissed_fiona"), say: "fiona", text: "\"Not the hand, this time.\" Very low. \"Also correctly done.\"" },
         { text: "Afterwards she laughs, the high one, the real one, and this time she lets it stay." },
         { flag: "date_kiss_fiona" },
         { time: 20 },
@@ -546,7 +590,9 @@ scene("bf_dance", {
     SAY("rafa", "\"Jollof. Plantain. Fish from this morning's boats, corn off the coals, and Mama's beans, because Mama's beans.\" He spreads his hands over it. \"Eat first. Then dance. Fire doesn't hurry. Food does.\""),
     { show: "teobalt" },
     { text: "Teobalt looks at the table for a long moment, the way he looks at a crooked picture." },
-    SAY("teobalt", "\"Those are the doors of four, five and nine.\""),
+    // Türen: Bungalow 5 (Tomi, Viktor, Ed), 6 (Sammy, Tobias, Dmitri), 8 (Wäscherei). Nicht 2, 3, 4, 7: deren Türen braucht die
+    // Nacht noch (bf_freya_door, date_after_inya/_fiona, Rowans eigene); einen Bungalow 9 gibt es nicht.
+    SAY("teobalt", "\"Those are the doors of five, six and eight.\""),
     SAY("rafa", "\"They'll go back on.\""),
     { say: "baylee", text: "\"Took 'em off. I'll hang 'em back.\" He thinks about it. \"Tomorrow.\"" },
     { text: "Teobalt writes three lines on the back of the FIRE ROTA, ticks none of them yet, and takes a plate." },
@@ -762,7 +808,7 @@ scene("bf_freya_door", {
 W.events.unshift(
   { id: "date_inya", scene: "date_inya", day: 5, from: "10:00", to: "15:00", when: AND(DATE("inya"), NF("date_inya_met")) },
   { id: "date_marit", scene: "date_marit", day: 5, from: "14:30", to: "17:30", when: AND(DATE("marit"), NF("date_marit_met")) },
-  { id: "date_pippa", scene: "date_pippa", day: 5, from: "16:15", to: "17:45", when: AND(DATE("pippa"), NF("date_pippa_met")) },
+  { id: "date_pippa", scene: "date_pippa", day: 5, from: "16:15", to: "17:30", when: AND(DATE("pippa"), NF("date_pippa_met")) },
   { id: "date_fiona", scene: "date_fiona", day: 5, from: "18:50", to: "19:45", when: AND(DATE("fiona"), NF("date_fiona_met")) },
   { id: "date_marit_dune", scene: "date_marit_dune", day: 5, from: "19:10", to: "19:40", when: AND(DATE("marit"), F("date_marit_met"), NF("bf_crowd_done")) }
 );

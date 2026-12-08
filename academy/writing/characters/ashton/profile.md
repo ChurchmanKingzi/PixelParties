@@ -8,34 +8,88 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.ashton` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Ashton ist neunzehn, der zweite Sohn einer Lösungsmittel-Dynastie, und er führt seinen Namen vor sich her wie eine Rose im Revers. Darunter steckt ein Junge, den Kindermädchen und Internat großgezogen haben und der früh gelernt hat: Wer die Rosen verteilt, dem fällt nicht auf, dass er nie eine bekommen hat. Er ist weder dumm noch grausam, nur bequem mit Menschen, weil das bisher immer gereicht hat. Insgeheim liebt er das Spiel mehr als das Publikum. Er kennt die Replays aller und klettert, indem er sich tatsächlich anstrengt, was niemand wissen soll. Sein Antrieb: einmal von jemandem gewählt zu werden, der leicht hätte nein sagen können.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Gedehnte, amüsierte Oberschicht.** Lange, gebaute Sätze mit Nebensatz-Pointe: „I am a very nice person. It is simply a long way down.“ Nie eilig.
+- **Gespielt vs. echt.** Vor Publikum klingt er einstudiert (Reden in vier Absätzen, Rosen, „You'll know the name. If you don't, nobody does.“). Über Karten wird er plötzlich klar und kurz, wenn er vergisst zu spielen: „Pyroblast on turn four is a confession.“ Dieser Kippmoment ist der Kern jeder guten Ashton-Szene.
+- **Am sympathischsten in der halben Sekunde, nachdem ein Satz verpufft ist.** Er lässt den Fehlschlag stehen, statt ihn zu reparieren („Naturally. …What was the question?“).
+- **Tick sparsam:** „old thing“ / „darling“ für Leute, die er fünf Minuten kennt, höchstens einmal je Szene, oft gar nicht. Bei Leuten, die ihm wichtig werden, verschwindet der Tick. Das ist ein Zeichen.
+- **Anrede für Rowan:** „Vance“, gelegentlich „my dear Vance“ (nur wenn er sich wohlfühlt). Nie „Rowan“ in Akt 1.
+- **Röte:** wird rosa, wenn ihn jemand wählt, und schiebt es aufs Feuer (`ashton_x_goes_pink`). Bei Nervosität zupft er an den Manschetten (`ashton_x_cuffs_nervous`).
+- **NIE:** sich entschuldigen (das ist sein Bogen und bleibt für Akt 2+ aufgespart); zugeben, verlassen worden zu sein; derb über Frauen reden, mit denen er zusammen war; über Geld klagen; Leute aus dem Service schlecht behandeln. Gegenüber Branden und Georgie flirtet er nie, mit ihnen ist er beinahe brüderlich.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- *Begrüßung Stranger:* "Vance. Still wearing that jacket, I see. No, don't change. Somebody on this island ought to be beyond help."
+- *Begrüßung Friendly:* "Ah. The one man in the Tower who doesn't want anything from me. Sit, before somebody does."
+- *Begrüßung Friend:* "Vance." No flourish; he moves his coat off the other chair. "I was hoping it'd be you."
+- *Begrüßung Trusted (Akt 2):* "Don't say anything clever. I've had a day. Just sit there and be unimpressed with me. It helps."
+- *Ärger:* "That was unkind, and worse, it was accurate. I shall be cross with you until dinner. Possibly until pudding."
+- *Verlegenheit:* "It's the light in here. Very warm light. Somebody should speak to the Tower about the light."
+- *Freude (nach einem Ladder-Sieg):* "Nine places. Nine. Don't tell anyone I counted, Vance, I have a reputation for not counting."
+- *Über sein Deck:* "Pollution's honest, you know. Everybody's a little poisoned by turn six, me included. You find out who still plays properly."
+- *Über Rowans Deck:* "Your storm deck has one bad habit. You hold the finisher a turn too long because you like to be sure. Don't be sure. Be early."
+- *Über Clemmie:* "She's rated my last letter a six. Too many adjectives, not enough pirates. She's quite right."
+- *Wenn Rowan von der Liste weiß (`ashton_7`, ab Friend):* "So you know. Well. It's a short list, as lists go. It's only that every name on it is the one who left."
+- *Wenn Rowan die elf Wörter verraten hat (`tod_ashton_betrayed`):* "I trusted you with eleven words, Vance. Eleven. I shan't be trusting you with a twelfth for a while."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Familie und Geld** (`ashton_secret`): Lösungsmittel, zweiter Sohn, er findet es komisch, dass er Pollution spielt, sein Vater nicht. Halb offen: Den Namen trägt er vor sich her, die Herkunft des Geldes nennt er erst ab Friend und dann als Witz.
+- **Die Liste** (`ashton_7`): eine private Liste aller Mädchen, die ihn verlassen haben, und keiner hat er je eine Entschuldigung geschrieben. Weiß niemand. Darf ab Friend angedeutet werden. Ausgesprochen wird sie frühestens in Woche 3/4, im Rahmen der Quest `q_ashton_thorns` (ab Tag 16).
+- **Jessica** (`crush`): Sie ist die Einzige, die ihn richtig verlassen hat, per Brief auf gutem Papier. Den Brief hat er noch. Öffentlich behauptet er, er habe Schluss gemacht (`ashton_says_ended`, ToD-Szene mit `tod_pried_ashton`). Dass er den Brief aufbewahrt, ist neu (Vorschlag) `ashton_x_keeps_letter` und erst ab Friend erfahrbar.
+- **Ob man ihn ohne das Geld mag** (`ashton_8`): Er weiß es nicht und ahnt die Antwort. Rowan berührt das schon in `chal_ashton` („nothing of yours“). Das bleibt der wunde Punkt und wird nie direkt ausgesprochen, nur umspielt.
+- **Feigheit und Treue** zeigen sich erst ab den Kollapsen in Akt 2 (`ashton_e3`, Thermosflasche vor Georgies Tür). In Akt 1 nichts davon andeuten.
 
 ## Wünsche und Ängste
-TODO
+- **Will:** gewählt werden von jemandem, der leicht nein sagen könnte; in der Rangliste ernst genommen werden, ohne dass jemand sieht, wie sehr er sich anstrengt; eine Neun von Clemmie.
+- **Fürchtet:** dass ohne Namen und Rosen einfach nichts da ist; ignoriert zu werden; öffentliche Verachtung für Geld von Leuten, die dann doch den Drink nehmen.
+- **Fürchtet leiser:** bekannt statt begehrt zu sein. Er hat nur Letzteres geübt.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** echtes Kartengedächtnis (Replays, Openers, `ashton_4`); Großzügigkeit, auch heimlich (Trinkgeld in der Küche, `ashton_x_tips_quietly`); Haltung beim Verlieren; erkennt Gemeinheit gegenüber dem Personal sofort.
+- **Schwächen:** Er kann nichts ernst sagen, ohne es vorher zu verpacken. Mit Geld, das er nicht verdienen musste, ist er leichtsinnig. Er flieht vor echter Gegenliebe (Freya, „withdrew in good order“). Seine Version der Geschichte ist ihm wichtiger als die Wahrheit.
+- **Im Spiel:** Spell Industrialization (Pollution). Vergiftet das Feld für alle und liest dann, wer noch sauber spielt. Er ist besser, als er tut, verliert aber gegen Leute, deren Zuschauer ihn ablenken (Jessica).
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Rowan ist eine Pointe („the laundry boy with the storm deck“). Ashton redet auf ihn ein und hört nicht zu. Themen: Rosen, Jessica, der eigene Name, Replays als Angeberei. Optionen: ihn mit Witz statt Verachtung necken (+1, `ashton_like_1`).
+- **Friendly (≤50):** Rowan ist das Publikum, das er nicht beeindrucken muss. Er redet über Karten, wenn Rowan danach fragt, und vergisst dabei die Pose. Angebote: Replay-Analysen von Gegnern, ein Platz an seinem Tisch beim Dinner. Themen: Clemmie, das Little Theater, Sunny. Optionen: nach Clemmie fragen (+1, `ashton_like_4`), ein Replay mit ihm durchgehen (`ashton_e1`).
+- **Friend (≤75):** Rowan ist der Einzige, dem er nichts vorspielt, und das macht ihn nervös. Angebote: Port Mulligan, die Bar, er zahlt (`ashton_e2`, „let him pay without sneering“). Themen: der Brief von Jessica, die Liste, der Vater. Optionen: ihn fragen, wem er eine Entschuldigung schulden würde (+1 oder −1 je nach Ton), ihm sagen, dass er ihn auch ohne Geld spielen würde.
+- **Trusted (≤100, Akt 2):** Er bittet Rowan zum ersten Mal um etwas, das kein Witz ist (`ashton_e3`). Davor in Akt 1 nicht erreichbar.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `ashton_6` (Clemmie, tägliche Briefe): **weiß er es** → Ashton liest ihm Clemmies Antwortzeilen vor, ohne zu erklären, wer sie ist. **Nicht** → „my correspondent“, mit einem Lächeln, das er nicht erklärt.
+- `ashton_x_eleven_words` / `tod_ashton_betrayed`: **hat Rowan sie verraten** → in jeder Stufe danach ein Stich Kälte, bis Rowan einmal fair für ihn eintritt. **Hat er sie gehalten** → Ashton deutet an, dass er sie noch nicht gesagt hat („still eleven, still unsaid“).
+- `ashton_7` (die Liste): **weiß er es** → Ashton kann ihm gegenüber die Pose fallen lassen und sagt „Sunny left me“ einmal einfach so. **Nicht** → „We parted as equals“, jedes Mal.
+- `ashton_x_secretly_trying`: **weiß er es** → er zeigt ihm seine Notizen zum Ladder („Don't laugh. It's color-coded.“). **Nicht** → „I never look at the board, darling.“
+- `ashton_secret` (Lösungsmittel): **weiß er es** → Witze über „the family business“ und sein Deck werden zu einem gemeinsamen. **Nicht** → „Old money. Very old. Practically fossil.“
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Schon erzählt, nicht wiederholen:**
+  - `meet_ashton`: Rose an der Reling für Jessica; „You'll know the name …“; Partie vier, Zug drei gehalten („Frankly insolent“); drei Bewegungen zum Entdornen; Rede in vier Absätzen plus Möwenwitz („To get to the other tide“, Clemmie gab eine Neun); zwölf Rosen: elf weg, sieben angenommen, zwei über Bord; „chosen by somebody who could easily have said no“; die elf Wörter ohne Rose; Trinkgeld von 20 Münzen.
+  - `talk_ashton_evening1`: 1–2 (Jessica, Magnus, Viktor Hale); „seven courses, no story“.
+  - `talk_ashton_day2`: Rang 133 „an address“; Sunny zum Dinner gefragt; Theater-Todesszene.
+  - `talk_ashton_classes`: Ashdown, „old replays“; hat Rowans Opener gegen Prospero_GG gesehen.
+  - `talk_ashton_club_fair`: Little Theater „purely for the lighting“, „structurally a villain“.
+  - `talk_ashton_bonfire`: die Muschel, „never once been the one who was left“, alle lachten.
+  - `talk_ashton_town`: Sunny 9:15, „parted as equals“, Dauerauftrag in der Boutique, Silbermesser.
+  - `talk_ashton_beach`: Volleyball gegen Saoirse.
+  - `talk_ashton_week2`: elf Plätze hoch; Bex' „for comedy“; Jessicas „well played“.
+  - `talk_ashton_tod`: Anni um 00:40 „a kindness“; Prinzessin-oder-Gefäß-Frage.
+  - `bf_dance`: Walzer mit Jessica, aus einem Lied wurden drei.
+- **Feste Details:** Spectral Tower, Suite 4; Clemmie ist elf; Rosen auf Rechnung in der Town-Boutique; Rang 133 (Tag 2), danach elf Plätze hoch; Placement 1–2; Jessicas Kuss-Wertung sieben von zehn („very well rehearsed“, ToD); er isst Räucherhering zum Frühstück.
+- **Flags, auf die künftiger Text reagieren MUSS:** `tod_ashton_betrayed` (bisher nur in den tod-Talks gelesen, nicht in week2!); `ashton_says_ended` / `tod_pried_ashton` (Rowan hat ihn vor Jessica bloßgestellt, AFF −1); `ashton_advised` (Rowan riet zu den elf Wörtern).
+- **Flags ohne Leser (Haken):**
+  - `ashton_gave_coins`: Rowan nahm das Trinkgeld. Später einmal „I tipped you, didn't I. Dreadful habit.“
+  - `ashton_tip_refused`: „Nobody has ever handed one of those back.“ Stärkster ungelesener Haken; sollte in Woche 2 nachklingen.
+  - `ashton_owed_word`: Rowan schuldet Jessica das Wort „beautifully“. Eine Szene, in der Ashton es einfordert oder großmütig erlässt.
+  - `chal_ashton_no`, `rel_ashton_*`, `wager_isle_ashton_*`, `deck_remark_ashton`/`skipped`.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Gideon:** sein nächster männlicher Freund, und Ashton weiß nichts über ihn. Er bewundert die Handschuhe. Dass er an Gideon in der Lounge verloren hat, erzählt er als Kompliment an Gideon.
+- **Jessica:** Ihr gegenüber versagt die Masche. Er zeigt ihr eine zweite, private Höflichkeit, die sonst niemand bekommt.
+- **Georgie:** Er hat ihr die Krawatte gebunden. Kein Flirt, nie; er behandelt sie wie Clemmie mit drei Jahren Vorsprung.
+- **Anni:** Zweimal eine Rose auf ihrem Heft, sechs Einträge zurück. Er hält sie für die einzige Person im Turm, die er nicht kaufen kann, und mag sie deshalb heimlich.
+- **Magnus:** „our accountant“. Er hat gegen ihn verloren (412 Wörter, elf über die Jacke) und nimmt es ihm nicht übel.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

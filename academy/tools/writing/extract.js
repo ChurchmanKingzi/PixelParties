@@ -54,11 +54,19 @@ function literals(x) {
 function scanScene(id, sc) {
   const r = { cast: new Set(), lines: [], fx: [], choices: [], calls: [], reads: new Set(), duels: [], narr: 0, words: 0 };
   if (typeof sc.when === 'function') for (const x of reads(sc.when)) r.reads.add(x);
+  // Pfade folgen auch Sprungmarken: { label }, { jump } (mit/ohne when), Optionen mit goto und Duelle mit gotoWin/gotoLose. Eine Marke
+  // gilt unter dem gemeinsamen Anfang aller Wege, die zu ihr führen (Durchfall eingeschlossen); Rücksprünge (Schleifen) zählen nicht.
+  const lcp = (ps) => { let n = 0; while (ps.every(q => n < q.length && q[n] === ps[0][n])) n++; return ps[0].slice(0, n); };
   const walk = (steps, pathA) => {
+    const pending = {}; let cur = pathA;
+    const edge = (l, q) => { if (l != null) (pending[l] = pending[l] || []).push(q); };
     for (const st of steps || []) {
       if (!st) continue;
-      let p = pathA;
-      if (st.when != null) { const c = fn(st.when); p = pathA.concat('wenn ' + short(c, 140)); for (const x of reads(st.when)) r.reads.add(x); }
+      if (st.label != null) { const inc = (pending[st.label] || []).slice(); if (cur) inc.push(cur); cur = inc.length ? lcp(inc) : pathA.concat('nur über Rücksprung'); }
+      if (!cur) cur = pathA.concat('nur über Rücksprung');
+      let p = cur;
+      if (st.when != null) { const c = fn(st.when); p = cur.concat('wenn ' + short(c, 140)); for (const x of reads(st.when)) r.reads.add(x); }
+      if (st.jump != null) { edge(st.jump, p); cur = st.when != null ? cur.concat('wenn nicht ' + short(fn(st.when), 140)) : null; continue; }
       const txt = st.text;
       for (const k of ['text', 'think', 'run', 'say']) if (typeof st[k] === 'function') for (const x of reads(st[k])) r.reads.add(x);
       if (st.say) {
@@ -77,7 +85,8 @@ function scanScene(id, sc) {
       for (const k of Object.keys(st.set || {})) r.fx.push({ k: 'var=', a: [k, JSON.stringify(st.set[k])], path: p });
       if (st.run && !st._h) { const t = st.run.toString(); for (const m of t.matchAll(/s\.flags\[["']([^"']+)["']\]\s*=\s*true/g)) r.fx.push({ k: 'flag', a: [m[1]], path: p }); }
       if (st.scene) r.calls.push({ to: st.scene, path: p });
-      if (st.duel) { r.duels.push({ opp: st.opponent || st.duel, path: p }); walk(st.onWin, p.concat('Sieg')); walk(st.onLose, p.concat('Niederlage')); }
+      if (st.duel) { r.duels.push({ opp: st.opponent || st.duel, path: p }); walk(st.onWin, p.concat('Sieg')); walk(st.onLose, p.concat('Niederlage'));
+        edge(st.gotoWin, p.concat('Sieg')); edge(st.gotoLose, p.concat('Niederlage')); if (st.gotoWin && st.gotoLose && st.when == null) cur = null; }
       if (st.choice) {
         const ch = { prompt: short(typeof st.prompt === 'string' ? st.prompt : '', 160), path: p, options: [] };
         for (const o of st.choice) {
@@ -86,11 +95,12 @@ function scanScene(id, sc) {
           if (o.when != null) { q = q.concat('wenn ' + short(fn(o.when), 120)); for (const x of reads(o.when)) r.reads.add(x); }
           if (o.flag) r.fx.push({ k: 'flag', a: [o.flag], path: q });
           const before = r.fx.length;
-          walk(o.steps, q);
+          walk(o.steps, q); edge(o.goto, q);
           ch.options.push({ text: label, cond: o.when != null ? short(fn(o.when), 120) : '', fxFrom: before, fxTo: r.fx.length, flag: o.flag || '' });
         }
         r.choices.push(ch);
       }
+      if (st.end && st.when == null) cur = null;
     }
   };
   walk(sc.steps, []);

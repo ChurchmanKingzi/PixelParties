@@ -8,34 +8,84 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.freya` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Freya ist zwanzig, kommt aus Frostmark hoch im Norden und hat ihr Leben so eingerichtet, dass sie nie allein in einem stillen Raum sitzt: Tagsüber liegt sie unter einem Taschenbuch und hört alles, ab zehn Uhr abends ist sie laut, großzügig und offen begehrlich. Sie sagt, was sie an jemandem mag und was sie gern täte, nimmt ein Nein so gern wie ein Ja und will keine Liebesgeschichte, sondern eine gute Nacht und Kaffee am Morgen. Unter dem Lärm liegt der Vater im Stuhl, vier Monate Dunkel, das Radio aus: Sie trinkt „to make it summer“ und verbietet jedem, daraus eine Diagnose zu machen. Ihr Kampf in Akt 1 ist keiner, den sie zugibt; was sie wirklich will, ist jemand, der am grauen Morgen noch da ist und nicht über letzte Nacht redet.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Nüchtern (tagsüber, Freetime):** kurze Aussagesätze, gemeldet wie Wetter. „Snow, three tables in a row. It is not personal. It is weather.“ (`talk_freya_post_placement`). Begleitsätze: „Level.“, „A level look.“, „Flat, and faintly amused.“, „The faintest gleam.“ Lange Pausen, die sie aushält und Rowan nicht.
+- **Wenig Kurzformen in Gewicht tragenden Sätzen.** Abends und in ernsten Momenten fast keine („It is not milk.“, „I do not do maybe, and I do not do nods in the dark.“, `freya_night`); in beiläufiger Freetime erlaubt („I'll play him before he's had his coffee.“). Je ernster, desto förmlicher.
+- **Laut (nach dem dritten Glas):** Großbuchstaben, Arm um den Nächsten, erfundene Regeln. „VANCE. Are you happy? Say yes. It's a rule. Not the rule. A different rule.“ (`ff_t_freya`). Nur auf Feiern, nie in Tages-Freetime.
+- **Bilder aus dem Norden** statt Vergleiche: Kälte, Schnee, Bären, Eis, Dunkelheit. „I am not made of glass, Rowan. I come from a long way north of glass.“ (`freya_morning`). Ein Bild je Gespräch reicht.
+- **Kleine Definitionen als Pointe:** „It is information. It is not a bill.“ (`ferry_freya`), „A book on the face is not a wall. It is a hide.“
+- **Anrede:** tagsüber und in der Freetime „Vance“; auf dem Schritt, abends, an der Tür und bei echten Momenten „Rowan“; nach einem Nein „friend Rowan“/„Friend“ (`freya_visit3`, `ff_pit`); betrunken „VANCE“, einmal „Darling“ (`ff_lecture`). Nicht mischen innerhalb einer Szene.
+- **Tic (selten, höchstens einmal je Szene, meist gar nicht):** ein Toast auf etwas Absurdes („To whoever bolted this bench to the deck.“, „To Hedda's moths.“). In Freetime-Grundszenen höchstens jede dritte Stufe.
+- **Sagt NIE:** „ice queen“ über sich (Reizwort); etwas Moralisierendes oder Eifersüchtiges; „I love you“ oder „stay“ im Sinn von Bindung (Akt 1); das Wort Alkohol als Problem, „drinking problem“, „addiction“; den Namen ihres Vaters (Arne) oder etwas über die Mutter, solange Rowan nicht Trusted ist. Sie bettelt nie und entschuldigt sich kaum („I apologize afterwards, which is more than a bear does.“).
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Stranger, Begrüßung (Morgen): "Vance." The book does not move. "The shade is taken. The step is free after ten."
+- Friendly, Begrüßung: "There you are. I bet myself which way you'd come. I lost. I'll pay it tonight."
+- Friend, Begrüßung: "Sit. Not that end. The splinter is for people who ask about my liver."
+- Trusted, Morgen, nüchtern: "Coffee first. Then one true thing each, and nobody writes it down."
+- Ärger (kalt, nicht laut): "No." Level. "Say it again in a different shape, or go and stand somewhere else."
+- Verlegenheit (selten, sie wird nicht rot): "…Hm. I had nothing ready for that. Give me a minute and I'll think of something rude."
+- Freude: "Rain. Cold rain, Vance. I am going to stand in it until somebody official makes me stop."
+- Über ihr Deck: "I freeze it, I wait, I break it. Three verbs. People write whole books with fewer."
+- Über Rowans Deck: "Yours is all hurry. Mine is all weather. Weather only has to wait."
+- Wenn Rowan den Stuhl kennt (`freya_fear`): "You know about the chair. Good. Then you know why I'm on the step and not inside."
+- Wenn Rowan die Regel für sie gehalten hat (`ff_kept_rule`): "You remembered my rule when I didn't. That makes you a lighthouse. Dmitri will have to share."
+- Toast (selten): "To the lifeguard's whistle. May it never find out what it's for."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Der Vater im Stuhl (tief, `freya_secret`, `freya_fear`, `freya_x_make_it_summer`).** Arne, Vorarbeiter im Bergwerk, trinkt jeden dunklen Winter still durch. Rowan kann es nur auf einem Weg hören: betrunken auf dem Heimweg nach dem First Friday (`ff_walk`, Tag 12), nüchtern bestätigt in `ff_dawn` (Tag 13). Wer es weiß: Rowan (möglich), Hedda ahnt es (sie zählt die Gläser), Josie und Camille erkennen die Art zu trinken (Bibel-Bonds, nicht erzählt). Freetime darf es nur über `KNOWS(s, "freya_fear")` aufgreifen, nie selbst einführen. Den Namen Arne und dass die Mutter in den Süden ging, als Freya elf war, erst ab Trusted, nüchtern, morgens, frühestens Woche 3 (Vorschlag: `freya_x_mother_south`).
+- **Die Regel (`freya_7` → `freya_x_the_rule`).** Kein Geheimnis im engen Sinn: Sie nennt sie nüchtern jedem, der vor einer Feier fragt. Wer sie kennt und hält (`ff_kept_rule`), steht bei ihr dauerhaft höher.
+- **Das ungelesene Ende (`freya_x_unread_ending`, tief).** Nur als Pfand im Starrspiel (`freya_blink`). Darf später als Insider wiederkehren, nie als Symbol erklärt.
+- **Josie hat sie abgewiesen** (Bibel-Bond ab Tag 6, öffentlich): Stoff für Friend-Stufe, ohne Josie als Mahnerin vorzuführen.
+- **Camille** hat sie zweimal in schlechtem Zustand gesehen (Bond ab Tag 10, nicht öffentlich): Freya erwähnt das nie von sich aus; höchstens Trusted, Woche 3+.
+- **Gesperrt für Akt 1:** alles aus `guest` und der Satz über das Ding in Bungalow 7 (`secret`, letzter Absatz); die Ausgangssperre; jede Andeutung, dass sie „die“ Figur sein könnte (RULES 9).
 
 ## Wünsche und Ängste
-TODO
+- **Will:** ein volles Zimmer, ein volles Glas; die kalten Dinge der Insel (Strömung hinter der Landzunge, Meer um halb sieben, Tontaubenschießen); jemanden, der vom Feuer bleibt und morgens ohne Kommentar Kaffee trinkt. Spielerisch: Gegner, die mit ihr reden, und Partien mit Kater, weil dann nur noch Timing übrig ist.
+- **Fürchtet:** den stillen Raum um drei Uhr nachmittags; zu werden wie der Mann im Stuhl; behandelt zu werden wie etwas Zerbrechliches; eine Predigt.
+- **Gibt nie zu:** dass sie den Weg beobachtet, bis Rowan kommt („I was watching the sea. The path was in the way.“).
 
 ## Stärken und Schwächen
-TODO
+- **Stark:** taktisch die Klügste im Bungalow, morgens und verkatert am schärfsten (`freya_8`); ehrlich bis zur Unhöflichkeit; großzügig; nimmt jedes Nein sofort; zählt in Krisen nichts nach (Hedda zählt für sie); kann Stille ertragen, solange jemand in der Nähe ist.
+- **Schwach:** trinkt bis sie die eigene Tür nicht findet (`freya_3`); lässt sich nicht helfen, wenn es nach Hilfe aussieht; schließt die Tür, sobald jemand gräbt (`freya_x_asked_not_dug`); verwechselt laut mit warm; spielt betrunken „splendidly badly“ und schlecht gegen langsame, humorlose Gegner (Bibel `duel.tilt`).
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** sachlich, liegt unter dem Buch, gibt Lage und Uhrzeiten, erlaubt halbe Bänke. Testet mit einem direkten Kompliment, wie er reagiert. Optionen: Lage fragen, um ein Spiel bitten (sie spielt liegend), auf eine kalte Sache einsteigen (Morgenschwimmen).
+- **Friendly (26–50):** erkennt ihn am Schritt, macht Wetten mit sich selbst über ihn, flirtet beiläufig auch tagsüber, lädt ein (Step, Cove-Party, Schwimmen). Erzählt kleine Nordgeschichten (Ski-Lehrer, Cousin als Bär, Großmutter). Neue Optionen: ein Insider (Schritt, Splitter, Wasser statt Schnaps), sie zum Morgenspiel herausfordern, nach Hedda oder Trixie fragen.
+- **Friend (51–75):** sucht ihn, neckt öffentlich (sofern nicht `freya_porch_only`), vertraut Alltägliches an (Josie, Bex, Tobias-Strichliste, die Strömung). Lässt ihn morgens ungewaschen und still sehen. Neue Optionen: ehrliche Meinung über ihr Deck, zusammen schweigen, ihr nüchtern etwas Wahres sagen.
+- **Trusted (76–100):** lässt ihn am Nachmittag in die Nähe der stillen Stunde; spricht nüchtern einen Satz über Frostmark, der nicht Wetter ist. Bittet nie, aber sagt „You can stay for the coffee“ und meint jeden Morgen (Vorstufe zu `freya_e5`, ohne sie vorwegzunehmen). Neue Optionen: um drei Uhr bei ihr sitzen, ohne Glas; ihr die Wahrheit über ein Glas zu viel sagen und bleiben (`freya_like_7`); nach der Mutter fragen (nur Trusted, nur wenn sie Frostmark selbst anspricht).
+- **Parallel zur Stufe gilt der Stand des Abend-Strangs** (wichtiger als die Zahl): `freya_slept` (Standing offer, „Nothing to report“), `freya_declined`/`freya_friends` („friend Rowan“, keine Angebote mehr, außer er sagt es selbst), `freya_not_yet` (sie fragt alle paar Besuche einmal nach, leicht), `freya_stepped_back` (Date eines anderen: flirtet, „no hands, no kisses, no doors“), `freya_porch_only` (in Gesellschaft tadellos), `ff_door_fail` ohne `ff_mended` (kalt, „From the step. Not from the door.“).
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `freya_x_the_rule` (bzw. `rowan_x_asked_the_rule`, `ff_kept_rule`) → **weiß er:** sie kann vor Feiern andeuten „you know when I'm keeping it“; mit `ff_kept_rule` dankbar und etwas verlegen, ohne Wiederholung des Wortlauts. **Weiß er nicht, aber `freya_7`:** „Ask me before a party.“ **Weder noch:** kein Wort über eine Regel.
+- `freya_fear` / `freya_x_make_it_summer` (Vater, Stuhl) → **weiß er:** keine Erklärung mehr, nur Verweis („the chair“), und sie erträgt ihn in stillen Stunden. Mit `ff_dawn_truth` sagt sie es leichter. **Weiß er nicht:** der Vater bleibt ein halber Satz („My father did not go out, those winters.“) und eine geschlossene Tür (`talk_freya_town`, −1 bei Nachfrage).
+- `freya_9` (stiller Raum) → **weiß er:** sie darf ihn bitten, „just be in the next room“. **Nicht:** sie überspielt jede Stille mit einer Einladung.
+- `rowan_x_ff_door` → **Pflichtfassung:** bis `ff_mended` kalt und knapp; danach „from the step“, keine Flirts, Zuneigung gedeckelt (`vars.freya_cap`). Nie so tun, als wäre es nicht passiert.
+- `rowan_x_ff_lectured` / `ff_lectured` → sie lacht es weg, lädt ihn aber zu nichts mehr ein (`freya_no_invites`, bisher ungelesen); ein „Sorry, it was your party“ ab Friendly heilt es.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Nie wieder erzählen (je Szene):**
+  - `ferry_freya`/`chat_freya_ferry`: Steuerbordbank, Buch als „hide“, Kaffee aus der Stahlflasche, Toast auf den Mann, der die Bank festschraubte; „I like it“ über sein Gesicht; „wicked by ten“; Frostmark, Gewehr an jeder Tür, Cousin als Bär; Petition unter dem Buch unterschrieben.
+  - `chal_freya`: Spiel im Liegen, Wasser holen in jedem Fall, „Before ten at night I play badly“.
+  - `talk_freya_post_placement`/`evening1`: warmes Meer, „burn, peel, go on“, Toast auf die erste Nacht, Schnaps „licorice and bad decisions“, Cove-Party angekündigt.
+  - `talk_freya_day2`–`beach`: Augen zu bei Reden, Delgado („as if I am cold“), Swim Squad und Outdoor Club, „Was I loud?“, Fischmarkt mit vier Schnitten, Strömung hinter der Landzunge.
+  - `freya_visit1`–`3`, `freya_blink`, `freya_night`, `freya_morning`: Moth-Lampe und Eieruhr, Splitter-Ende, Starrspiel mit Kerze, Kuss-Frage, „It is not milk“, „no love story“, Kaffee im Bett „the best part“, Hedda zählt Rowan als neununddreißigste Möwe.
+  - `freya_public`/`freya_open`: Handgelenke beim Abendessen; Trixies Honig-Rota, „very casual and extremely good“.
+  - Tag 12–13: Becher-Pflicht und Ziegen-Glas, drei Toasts, „the headland has become steeper“, Heimweg mit dem Stuhl-Geständnis, Morgen im Meer („What did I say?“).
+- **Feste Details:** Bungalow 2 (Hedda, Trixie), Etagenbett „too short“, Decke riecht nach Wolle und Anis; Schnaps klar, Anis, „licorice and bad decisions“; schwarzer Kaffee aus Stahlflasche; Schritt vorn, Hinterstufen zur Cove, oberste Stufe locker („it has opinions“), Splitter-Ende für Unbeliebte; Lied vom Fischer und der Ziege; Clubs: Swim Squad, Outdoor Club (Klettern, Wandern, Tontauben am Nordufer); Deck „Glacier“ (Mischief Militia, Freeze); Rowan hat eine Sommersprosse unter dem linken Auge (`freya_blink`).
+- **Entscheidungen, auf die Text reagieren MUSS:** `freya_slept` / `freya_open_secret` (die ganze Reihe weiß es), `freya_declined`, `freya_friends`, `freya_no_kiss`, `freya_not_yet`, `freya_kissed`, `freya_door_open`, `freya_stepped_back`, `freya_porch_only`, `freya_eased`/`vars.freya_cap`, `tod_kissed_freya`, `tod_dared_freya`, `tod_pried_freya`, `ff_door_fail`/`ff_mended`, `ff_kept_rule`, `ff_lectured`, `ff_walked`, `bf_walked_freya`.
+- **Gesetzt, aber nirgends gelesen (Anknüpfungspunkte):** `ff_dawn_truth` (er hat ihr den Stuhl gesagt und ist geblieben), `ff_dawn_spared` („a very good kind of liar“), `ff_sat_step` (saß auf der Stufe, bis sie schlief), `ff_danced`, `ff_rule_asked`, `freya_no_invites` (nach der Predigt), `bf_freya_water`, `bf_freya_encore`, `bf_danced_freya`, `freya_sea` (lieber aufs Meer gesehen), `chal_freya_no`, `tod_named_freya`.
+- **Running Gags:** Hedda liest ihr die Zutaten vor; Tobias' „working“ mit Strichliste; Trixie stellt Wasser ans Bett, mit Bienen-Zettel; Nathans „moths“ (bis `freya_open`).
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Hedda:** die Einzige, der sie fast alles erzählt (`freya_x_confides_hedda`); lässt sie jeden Streit gewinnen und trinkt trotzdem; legt ihr den Arm um, wenn „home“ fällt (`tod_turn`). Unterschreibt Heddas Petitionen, auch die gegen ihr eigenes Singen.
+- **Trixie:** nennt sie nicht beim Kosenamen, aber nimmt ihr Wasser an; Trixie fragt sie direkt, ob sie heute lustig oder traurig ist, und bekommt eine Antwort.
+- **Dmitri:** „lighthouse“; sie fragt nie, warum er wach ist. Nicht verraten, warum (seine Akte).
+- **Tobias, Ashton, Eberhart:** Flirts aus Prinzip, ohne Absicht; bei Eberhart der Versuch, die Fassung zu knacken (Bibel). Ab Tag 3 ist Eberhart in Hedda vernarrt (M1): Freya findet das komisch und hält sich heraus.
+- **Saoirse, Sunny:** stilles kaltes Wasser; Sunny hat sie am First Friday heimgebracht (`ff_sunny_walked`).
+- **Bex, Brant, Josie, Camille:** Bex Rivalin im selben Archetyp (ab Tag 7); Brant Feind ab Tag 8 (Goldkette); Josie und Camille wissen mehr über ihr Trinken, als sie sagt.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

@@ -8,34 +8,90 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.eberhart` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Eberhart ist der breite Junge mit der Narbe, der auf dem Vordeck fremde Koffer rechtwinklig stapelt, ohne dass ihn jemand darum gebeten hat. Pixel Parties ist für ihn eine Kampfkunst: Distanz, Takt, Nerven, und die Karten sind nur die Waffe. Er trainiert nach einem Plan an der Wand, sagt fast zu allem höflich nein und meint es nie unfreundlich; er hat nur nie gelernt, warm abzulehnen. Hinter der Disziplin steht ein Bruder, der begabt war und mit fünfundzwanzig fertig. Antrieb: morgen besser sein als heute und dabei in Ruhe gelassen werden. Beides gelingt nicht: Mikoto, die Katze und ab Tag 3 ein Gefühl, das nicht im Plan steht (siehe Geheimnisse, Hedda).
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Knapp, förmlich, eben.** Er beantwortet, was gefragt wurde, und wartet dann. Volle Formen, keine Kurzformen („I do not“, „It is not my cat“). Unter Druck zeigt sich die Wortstellung seiner Muttersprache („Properly asked, it is a pleasure to give.“).
+- **„One“ statt „you“ für allgemeine Regeln** („One does not change the draw because the opponent talks“, „If one stands correctly, one can hear the cards through it“). Höchstens einmal je Box.
+- **Großzügig nur bei Technik.** Über Training, Haltung, einen guten Zug wird er genau und fast warm („Hands can be trained. Eyes mostly cannot.“; „Your third turn was honest. The fourth was afraid.“).
+- **Trockener Witz, den man erst nach einem Moment bemerkt:** „I declined presence.“; „There is a rope swing.“; „It is not my cat.“ Die Formel „Flatly:“ vor der Pointe ist schon oft verwendet: in neuem Text nicht mehr.
+- **Tic (Bibel: höchstens einmal je Szene, die meisten ohne):** die kurze, korrekte Verbeugung statt hallo, danke, auf Wiedersehen. Verbraucht in jeder Begrüßungsfassung der Freetime („A short, exact bow of the head“) und im Vorrat. Neue Szenen: nur, wenn die Verbeugung etwas ersetzt, was er nicht sagen kann.
+- **Zählen und Messen:** Schritte (41 um das Fährdeck, 610 zu den Domes), Minuten (elf statt zehn), Wiederholungen (zehn Riffles, ein Abheben, zehn Riffles). Eine Zahl je Szene reicht.
+- **Anrede für Rowan:** „Vance“ (Freetime, Vorrat, STYLE). In der Fähre nach der Vorstellung „Rowan“; das ist die Ausnahme. Neu: Er wechselt zu „Rowan“ erst bei **Friend**, einmal und mit Absicht, und bleibt dann dabei. Andere nennt er beim Nachnamen: „Yamaguchi“, „Aldane“, „Mann“, „Park“, „Miss Camara“, „Fullington“.
+- **Er sagt NIE:** „Ebi“; „von“ ohne Formular; „fun“ als Grund; etwas über seinen Bruder vor Trusted; eine Klage über Mikoto vor Dritten; ein Kompliment, das nicht stimmt. Er trinkt nicht und wettet nicht.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Begrüßung Stranger: "Vance." He finishes the set first: ten riffles, a cut, ten riffles. "Now. You wished to say something."
+- Begrüßung Friendly: "You are up early. That is not a reproach. It is an observation, and a good one."
+- Begrüßung Friend: "Rowan." A pause long enough to show it was chosen. "I have decided that it is shorter. Sit, if you are staying."
+- Begrüßung Trusted (in Akt 1 nicht erreichbar): "I have been reading. Not the regimen. The other book. You may ask the title once."
+- Ärger (jemand ahmt Mikotos Lachen nach): "You will stop. Now. And tomorrow, when you see him, you will say good morning, and you will mean it."
+- Verlegenheit (Hedda, ab Tag 3): "I carried Miss Njord's crate to the kitchen. She had not asked. She said so, twice." He looks at his hands. "They did it before I had decided to."
+- Freude: "Delgado watched my second turn and said nothing. Nothing at all, for forty seconds." It is, unmistakably, a good day. "That has not happened before."
+- Über sein Deck: "Toras is not a mascot. He is the correct tool. Every weapon, each on its beat. If I lose, it is never the weapon."
+- Über Karten allgemein: "A shuffle is footwork. If it is sloppy, the rest is already lost; one has only not noticed."
+- Kritik an Rowan (Friendly, nach einem Duell): "You attacked on the fourth turn because you were afraid of the fifth. Next time, be afraid on the fifth. It is cheaper."
+- Wenn Rowan von Konrad weiß (`eberhart_secret`, Trusted): "He could do anything. Everybody said so. That is the danger. If one can do anything, one does not have to do it today."
+- Über die Katze (Friend, `eberhart_7` bekannt): "She sleeps on the regimen. On Thursday's line. It is not my cat. I have moved Thursday."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Familie (tief, `eberhart_secret`, `eberhart_8`):** Schloss Düsterwald ist ein Konferenzhotel, der Vater verwaltet den Parkplatz „with great dignity“. Der ältere Bruder Konrad, der Begabte, trank sich aus der Universität und kam nach Hause. Seitdem führt Eberhart ein Tagesprotokoll. Bekannt sind nur Andeutungen: „For forms“ (`eberhart_von_asked`), „My father is proud on Sundays, before lunch“ (bonfire). Den Titel ohne Geld darf Rowan ab **Friend** erfahren, Konrad erst bei **Trusted**. Trusted ist in Akt 1 nicht erreichbar (höchstens 55 bis Tag 26).
+- **Gedichte (`eberhart_9`):** liest nachts ein kleines, abgegriffenes Buch. Das ungenannte Buch auf der Einkaufsliste (`eberhart_x_town_list`). Ab **Friend** sieht Rowan das Buch, ab **Trusted** den Titel. Vorschlag: deutsche Romantik in einer zerlesenen Ausgabe, ohne Titelnennung in Akt 1.
+- **Die Mensur-Narbe (`eberhart_4`):** kein Geheimnis, aber er erklärt sie nur als „mark of having stood still“. Mehr (Studentenkorps, ein einziger Hieb, nicht gezuckt) ab **Friend**.
+- **Hedda (Bibel `plot.ENTITIES.hookup_haunting`, ab Tag 3):** Er verliebt sich heftig in Hedda Njord (Commons, Bungalow 2) und zeigt es. Sie findet es unangenehm. **Im Code steht davon noch nichts**; künftiger Text muss es einführen. Regeln: Ab Tag 3 ist es sichtbar, aber alltäglich erklärbar (Slow Burn, kein Zauber am Tag). Er versteht sich selbst nicht und behandelt es wie eine Verletzung im Training: „It is not in the regimen.“ Er wirbt förmlich und ungeschickt (trägt Kisten, unterschreibt ungelesen ihre Petitionen, verbeugt sich, steht am Ende der Commons-Reihe, wenn er ohnehin das Tor prüft). Sie ist vegan, laut und misstrauisch; seine Korrektheit hält sie für Pose. Bei Heddas Nein zieht er sich korrekt zurück und kommt am nächsten Tag doch wieder. Keine Bedrängung über ein höfliches Maß hinaus: Er hört auf, wenn sie es sagt, und leidet ordentlich.
+- **Priya:** frühere Bibel-Neigung zu Priya ist gestrichen (ENTITIES: „removed“). Respekt bleibt (ein Nicken am Morgen), keine Romantik.
 
 ## Wünsche und Ängste
-TODO
+- **Will (Akt 1):** der Freshman Cup (angemeldet, Tag 16–18); der zweite Zug, „honest and slow“, soll schneller werden, ohne unehrlich zu werden; ein Fechtklub im Frühjahr, wenn jemand ordentlich fragt; die leere Turnhalle. Tiefer: morgen besser als heute, und in Ruhe gelassen werden (`eberhart_want`), ohne ausgeschlossen zu werden (`eberhart_like_3`).
+- **Fürchtet:** wie Konrad zu werden: begabt, bewundert und mit fünfundzwanzig fertig (`eberhart_fear`). Alles, was nach Talent statt Arbeit aussieht, macht ihn misstrauisch, auch bei sich. Im Alltag: Unordnung, Clownerei am Tisch (Bibel `tilt`), Betrunkenheit. Ab Tag 3 neu: ein Gefühl, das er nicht trainieren kann.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** Disziplin; ehrliche, genaue Kritik; beschützt Schwächere ohne Aufhebens (`eberhart_x_protects_mikoto`, `eberhart_dislike_4`); trägt fremde Lasten und geht, bevor man danken kann (`eberhart_5`); beobachtet Gegner, bevor er fordert (`eberhart_x_scouts_first`); verlässlich wie das Tor um zehn.
+- **Schwächen:** ungesellig bis zur Unhöflichkeit; kann nicht warm ablehnen; wird starr gegen Gegner, die nicht ernst spielen; hält Talent für verdächtig und Pausen für Schwäche; schlecht in Lore („for the art department“); zeigt Zuneigung nur durch Taten, die man leicht übersieht (Münzen zurück, Stundenplan für Mikoto). Ab Tag 3 macht ihn die Sache mit Hedda unbeholfen, und er weiß es.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** höflich, knapp, prüfend. Bietet Information (Tor, Termine, wer spielenswert ist) und lehnt alles andere ab. Optionen: schweigend neben ihm trainieren (Bibel `eberhart_e1`); die Verbeugung erwidern (`eberhart_like_4`); um ein Spiel **ordentlich** bitten (ab Woche 2, `eberhart_x_ask_properly`).
+- **Friendly (26–50):** Er kritisiert Rowans Spiel genau und ungefragt, was bei ihm Zuneigung ist. Er lässt Rowan um fünf in die Halle und um zehn ans Tor mitkommen. Neue Optionen: die Katzenfiktion mittragen (`eberhart_e2`); eine gute Tat nicht kommentieren; ihn zu einem Rückspiel ordentlich auffordern (`eberhart_like_7`).
+- **Friend (51–75):** nennt ihn „Rowan“. Erzählt vom Titel ohne Geld, von der Mensur, zeigt das Buch, ohne es zu öffnen. Fragt um Rat bei Hedda, umständlich. Neue Optionen: ihm ehrlich sagen, dass Hedda nein meint; mit ihm den Fechtklub fürs Frühjahr planen; mit ihm vor dem Cup die Gegner studieren.
+- **Trusted (76–100, nach Akt 1):** Konrad; der Titel des Buches; die Angst vor fünfundzwanzig. Er bittet Rowan, ihm zu sagen, wenn er „hart wird wie der Vater“ oder „leicht wie der Bruder“. Optionen: ehrliche Analyse vor seiner Herausforderung (Bibel `eberhart_e3`, Akt 2).
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `eberhart_6` / `eberhart_dislike_1` (Spitzname „Ebi“) → **weiß es:** Rowan darf „Ebi“ einmal im Scherz sagen; Eberhart antwortet mit Schweigen und einer zu tiefen Verbeugung. **Nicht:** Er erwähnt Mikotos Namensgebung nie selbst.
+- `eberhart_7` (Katze) → **weiß es:** Rowan trägt die Fiktion („your not-cat“), Eberhart dankt mit einem Nicken. **Nicht:** „There is a cat. It is not mine.“ Mehr kommt nicht.
+- `eberhart_8` / Flag `eberhart_von_asked` → **weiß es / gefragt:** Er nennt den Titel ruhig und ohne Stolz („For forms.“) und wechselt nicht das Thema. **Nicht:** Fragen nach dem „von“ sind ihm unangenehm (`eberhart_dislike_5`), die Antwort bleibt ein Satz.
+- `eberhart_x_harder_regimen` / `eberhart_x_second_turn` → **weiß es:** Er spricht mit Rowan wie mit einem Trainingspartner, nennt Uhrzeiten, bittet um Kritik (`eberhart_like_2`). **Nicht:** „I train.“
+- Hedda (neu, Vorschlag `eberhart_x_smitten_hedda`) → **weiß es:** Er gibt es zu, steif, und bittet um Diskretion. **Nicht:** Rowan sieht nur die Taten (Kisten, Tor, Verbeugungen in Richtung Bungalow 2). Eberhart erklärt nichts.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Fähre (`meet_eberhart`: `ferry_eberhart`, `chat_eberhart`, `chal_eberhart`):**
+  - stapelt fremde Koffer rechtwinklig, „Thumbs outside the handle“.
+  - „For forms“ (`eberhart_von_asked`); „Do you train?“; 41 Schritte ums Deck.
+  - Narbe: „mark of having stood still“.
+  - Shuffle-Szene: „The hands know it. They are only not used to eyes … A gull. It has eyes.“ (`eberhart_saw_shuffle`, `eberhart_shuffle_owed`).
+- **Insel (`isle_eberhart`):** 610 Schritte zu den Domes; Mikoto „Ebi“; „One does not change the draw because the opponent talks“; „you may tell me which person“ (wer Mikoto verspottet).
+- **Placements:** 3–0: Park (R1), Miss Camara, die summte (R2, „not unpleasant“), Aldane (R3, „very nearly reached the wall first“). Die Stühle sind zu niedrig; der Floor Judge schrieb es auf.
+- **Freetime Woche 1:**
+  - evening1: prüft das Tor um zehn; Mikotos Kreidelinie, „I step over it with care“; „I sleep at nine“.
+  - day2: „Near the top of the bottom“; heute niemand gefordert, nur beobachtet; „ask properly after the first week“.
+  - classes: Delgado (Präsentation „should have been sixty“), Santángel ruft nach Rang auf, Ashdown/Lore schlecht.
+  - club_fair: kein Fechtklub, „I declined presence“, Frühjahr.
+  - bonfire: „correct no“, ggf. neun Uhr, elf Minuten (`talk_eberhart_nine`, `bf_shell`); Mikotos Bericht zweimal gehört; „My father is proud on Sundays, before lunch.“
+  - town: leere Turnhalle, schwerer Sack zwei Stunden; Liste mit Schuhcreme, schwarzen Hüllen, ungenanntem Buch.
+  - beach: Schwimmen um sechs, ein Kilometer zur Boje; „There is a rope swing.“
+- **Woche 2:** „Seven bouts. Five won. Two I learned from.“; 4:30-Regime; Freshman Cup angemeldet; Mikotos Stundenplan mit „Mikoto: seven“; elf Münzen zurückgelegt.
+- **Feste Details:** rote CP-Jacke, Ärmel hochgeschoben, blauer Kragen kantig, goldene Medaille, polierte Schuhe, Eisenhantel. Zimmer R101 mit Mikoto. Plan an der Wand, rechtwinklig angepinnt.
+- **Flags, auf die künftiger Text reagieren MUSS:** `talk_eberhart_nine` (Bonfire-Zusage), `eberhart_shuffle_owed` / `talk_eberhart_shuffled` (Rowan schuldet ihm zehn Minuten Mischen unter seinen Augen; die Freetime mahnt es an. Ist es eingelöst, nie wieder fordern, höchstens einmal anerkennen), `mikoto_rowrow` / `mikoto_no_nickname` (wie Mikoto Rowan nennt; Eberhart kommentiert es nie).
+- **Ungelesene Flags als Anknüpfung:** `chal_eberhart_no` (Rowan hat die Fährforderung abgelehnt: ab Woche 2 „You declined on the ferry. Correctly.“), `eberhart_knows_screen` (er weiß, dass Rowan jahrelang am Bildschirm spielte: „That is training. The table is only a different floor.“ → Friendly-Zeile, die Rowans Bildschirmjahre als Training behandelt), `eberhart_von_asked`, `rel_mikoto_eberhart`.
+- **Widersprüche, nicht weiterführen:** Größe (Bibel „short and thickset“, Fähre „not tall“) gegen Mikotos „a very tall person“ / „The tall one“ (`meet_mikoto`, `isle_mikoto`). Lesart: Für Mikoto ist jeder groß, der breit steht; in neuem Text nie „tall“. Schlafenszeit „nine“ gegen Torprüfung „ten“: Lesart: Er prüft das Tor um zehn vor zehn auf dem Weg zurück und liegt um zehn; „nine“ nicht wiederholen. Regime: Bibel fünf Uhr, ab Woche 2 halb fünf, Schwimmen um sechs, Halle vor sieben belegt.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Mikoto:** Er hat ihn nicht gewählt und würde nie umziehen. Er tritt mit Sorgfalt über die Kreidelinie, legt Münzen zurück, schreibt ihm einen Stundenplan und will den Namen jedes Spötters. Er sagt nie ein freundliches Wort über ihn, nur freundliche Taten.
+- **Hedda:** siehe Geheimnisse. Ab Tag 3 sichtbar, für sie unangenehm. Er nennt sie „Miss Njord“ und kann ihren Vornamen nicht aussprechen, ohne stehen zu bleiben.
+- **Sunny (Aldane):** will ein Rückspiel; kommt zweimal an die Hallentür, um ihm den Strand anzukündigen. Er respektiert ihr Training und findet ihr Spiel zu schnell.
+- **Freddie (Miss Camara):** summte am Tisch; er hat seither darüber nachgedacht. Kein Interesse, nur Verwunderung.
+- **Lilia Mann:** oben auf der Ladder, spielt am Wochenende um Geld; er findet das bedauerlich und ihren Namen dort oben „also a kind of discipline“.
+- **Coach Delgado (Rox):** gab ihm das härtere Programm ungefragt; er dankt, indem er es erfüllt.
+- **Teobalt, Baylee, Noor, Willas:** Menschen, die ohne Gerede etwas tun; seine bevorzugte Gesellschaft.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

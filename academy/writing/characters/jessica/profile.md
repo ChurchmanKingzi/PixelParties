@@ -8,34 +8,83 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.jessica` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Jessica ist die Dame aus altem Geld, die jeden Morgen beschließt, wer sie heute ist, und dafür ein Schmuckstück auswählt. Hinter der vollendeten Haltung steht eine Frau, die heimlich rechnet: Das Montclair-Vermögen ist weg, die drei Schatullen sind ihr Studiengeld und ihr Fluchtfonds, und ab Tag 13 bringt sie das erste Stück ins Pfandhaus von Port Mulligan. Sie liest ein Brett besser als die Hälfte des CP-Jahrgangs und versteckt es, weil Zeigen nie sicher war; ihr eigentlicher Ehrgeiz ist, eine Montclair zurück ans Kommentatorenpult zu bringen und diesmal ernst genommen zu werden. Sie will gewählt werden von jemandem, der dafür den Raum durchqueren musste, und nie wieder vom Geld eines Mannes abhängen.
+
+**Akt-1-Rahmen:** `romanceLater`, jetzt nicht romanceable; ihr Schwarm ist Teobalt (zeigt sich darin, dass sie kleine Komitees findet und ihn mit ungewöhnlicher Aufmerksamkeit nach seiner Meinung fragt). Rowans Einladungen sind in Akt 1 Ausflüge und Höflichkeiten, keine Dates. Affection-Spanne bis Tag 21: 0–66, Trusted ist in Akt 1 nicht erreichbar.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Lange, geschliffene Sätze ohne Hast**, leicht ausländisch geschult; sie lässt eine Stille stehen, bis der andere sie füllt. Belege: „Supper in the Tower is served at seven by a man named Aldous, who pours your water as if it were a confession.“; „It is going to be a beautiful evening. I have decided so, and I am rarely contradicted by evenings.“
+- **Unmut ist Abkühlung, nie Lautstärke.** Der Erzähltext markiert ihn mit Temperatur („one degree cooler“, „quite cold at the edges“, „something is quietly repriced“). Sie flucht nie und hebt nie die Stimme. Ihr schärfstes Mittel ist ein neutral wiederholtes Wort („Precious.“, „How candid.“).
+- **„One does / one does not“** als Regel aus der Erziehung („One does not ask what gifts cost. One asks who gave them.“). Unterschied zu Victoria: Jessica spielt den Kodex und weiß, dass sie ihn spielt; Victoria lebt ihn wörtlich.
+- **Schmuck mit Namen** wird vorgestellt wie Personen: Agathe (Jet-Brosche, vier Beerdigungen), Clémence (Emaillevogel, schläft in der Oper), die Schwalbe der Großmutter („Swallows come back“). Neue Stücke nur mit Namen und einem Satz Geschichte.
+- **Tic (RARE, höchstens einmal je Szene, meist gar nicht):** „How lovely“, das drei Dinge heißen kann (aufrichtig, amüsiert, eisig). Wenn benutzt, verrät der Erzähltext, welche Bedeutung gemeint ist.
+- **Anrede:** im Code durchgehend „Mr. Vance“; die Bibel-Zeilen sagen „Rowan“. Vorschlag: „Mr. Vance“ bis Friendly, ab Friend „Rowan“ als bewusstes Ereignis, einmal angekündigt („I think I shall call you Rowan now. Do tell me if it presumes.“). Andere: „Miss Solberg“, „Mr. Beaumont-Lyle“, „Master Sunflower“, „Miss Brandt“, „Ms. Laurent“, „Miss Calloway“; nur Georgie, Victoria (unter vier Augen „Victoria“) und Pippa beim Vornamen.
+- **Gesten statt Worte:** Hand auf der kleinsten Schatulle; ein Stück Schmuck berühren, bevor sie davon erzählt; die gravierte Karte mit dem Plan vorzeigen statt ihn aufzusagen; den Kopf um einen Grad neigen, wenn etwas sie wirklich freut. Sie zappelt nie und eilt nie; wenn sie doch einmal eilt, ist das ein Ereignis und gehört erzählt.
+- **Humor:** trocken, aus Untertreibung („Marginally.“, „With what, a parade?“); sie übt kleine Witze (`jessica_x_practices_jokes`) und prüft danach, ob sie gelandet sind.
+- **Sie sagt nie:** über Geld klagen, Preise nennen, „I need“, Schimpfwörter; nie etwas Abfälliges über Georgie, Victoria oder Personal.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Stranger, Begrüßung: "Mr. Vance. You may stand there; the light is better for you than for me, which I find generous of it."
+- Friendly, Begrüßung: "Mr. Vance. You are four minutes early. I shall pretend not to have noticed, and you will pretend not to have hurried."
+- Friend, Begrüßung: "Rowan. Sit. I have been saving a remark about Mr. Prospero's graph, and it is no use to me unheard."
+- Ärger: "You have decided what I can afford, Mr. Vance. I had thought that was my department."
+- Verlegenheit: "I laughed. Out loud, on a terrace. Please forget it; I have a reputation for being decorative to keep up."
+- Freude: "Ms. Laurent asked me to call a turn before it happened. I called it. The room went quiet in the correct way."
+- Über Karten: "Everyone watches the Hero. I watch who is holding the gold. Gold is never in a hurry, and it always arrives."
+- Über ihr Deck: "Dowry is a patient deck. It looks like jewelry until the turn it becomes the bill."
+- Über Victoria: "Miss Capulet does not need managing. She needs a time, a place, and somebody who turns up. So do I, as it happens."
+- Wenn Rowan sie in Hafennähe gesehen hat (`jessica_x_seen_near_pawn`, neu, Vorschlag): "I was looking at clocks, Mr. Vance. Port Mulligan has a great many clocks, and none of them agree."
+- Wenn Rowan `jessica_x_third_casket` kennt: "The third one is the only one I would carry out of a fire. It does not sparkle. That is how you know."
+- Wenn Rowan ihr eine selbstgemachte Kleinigkeit gibt (`jessica_like_2`): "How lovely. No: truly. You have made a thing, and given it, and not mentioned what it cost. I am quite undone. Briefly."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Der Ruin** (Bibel `jessica_secret`): Vater Armand verlor Haus, Weinberg und Namen an ein zusammengebrochenes Privatkreditgeschäft vor achtzehn Monaten; noch nicht öffentlich, weil die Gläubiger alte Freunde sind. Mutter am See im Ausland, erwartet eine reiche Heirat. In Akt 1 wird nichts davon ausgesprochen.
+- **Die Schatullen:** zwei mit Eugénies Schmuck (persönlich vererbt, unpfändbar, Studiengeld und Fluchtfonds), die dritte ohne Schmuck: Eugénies Turnierdeck und Scorebücher (Eugénie kommentierte die allererste Kaboom-Alpha-Ausstellung und wurde als „decorative“ vom Pult gelacht). In Akt 1 nur `jessica_x_third_casket` („something of her grandmother's that is not jewelry“).
+- **Das Pfandhaus** (`jessica_10`, offen): erstes Stück am Tag 13 (Second Draw Pawn & Loan), schwächste Geschichte zuerst, trotzdem betrauert. Tobias folgte ihr und schweigt (relBase ab Tag 14). Darf in Akt 1 höchstens als Begegnung in der Nähe des Ladens auftauchen (Sa. 13, 20), ohne Erklärung; Rowan bekommt eine Ausrede, keine Beichte. Die Aufdeckung (`jessica_e3`) ist Akt 2 (ab Tag 47).
+- **Kochstunden bei Mama Odalys** donnerstags ab Tag 11 (`jessica_7`, offen, nicht öffentlich). Erlaubt in Akt 1: Rowan sieht sie zufällig in der Commons-Küche; sie bittet um Diskretion mit vollendeter Würde und Mehl am Ärmel.
+- **Das Notizbuch** (Bibel): bewertet Annäherungen von Männern auf zehn, in einer Fremdsprache; Rowans erster Eintrag ist ein Fragezeichen. Ab Friend darf sie es erwähnen, nie zeigen.
+- **Der Brett-Verstand:** Sie verliert „gracefully“ und viel seltener, als ihr Rang sagt (`jessica_5`, week2); neun Plätze in Woche 1, niemandem gesagt außer Rowan.
 
 ## Wünsche und Ängste
-TODO
+- **Wunsch (Bibel):** für sich selbst gewählt werden, von jemandem, der den Raum durchquert hat; nie wieder vom Geld eines Mannes abhängen.
+- **Beruflicher Wunsch:** die zweite Stimme am Pult, die man sich gemerkt hat („the one people notice they had been listening to“, `jessica_x_be_listened_to`); Rivalität mit Cas um den zweiten Stuhl (Bibel-Bond).
+- **Kleiner Wunsch:** einmal überrascht werden (`jessica_9`); selbst eingeladen werden, statt immer zu planen (`jessica_x_rarely_invited`).
+- **Angst (Bibel):** genau das zu werden, was die Mutter plant: ein Schmuckstück, verkauft, um eine Schuld zu decken (`jessica_fear`, offen; in Akt 1 nur als Unterton bei Geldangeboten).
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** Haltung und Zeitgefühl; Organisation (Ausflüge auf gravierten Karten); Sprachen (vier), Finanzteil vor dem Frühstück; liest Spiele einen Zug früher als Cas („the call a turn early in half the words“); praktische Fürsorge für Georgie und Victoria; Geige auf Konzertniveau (Bach am Bonfire).
+- **Schwächen:** kann nicht kochen; nimmt Hilfe nur, wenn sie als Höflichkeit verpackt ist; zeigt ihren Verstand ungern; Mitleid und Geldangebote beenden das Gespräch; „Respectable“ als Fessel, die sie mitträgt.
+- **Am Tisch:** Dowry (Gold & Artifacts, Teocuilatl); Placements 2–1 (Sieg über Ashton, Niederlage meist gegen Branden), Rang 117, dann neun Plätze hinauf.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** gnädig, amüsiert, prüfend; sie öffnet Türen („Name a day and a time“) und beobachtet, wer hindurchgeht. Gute Optionen: ein bestimmtes Schmuckstück ansprechen, ihre Meinung erfragen, Georgie zuerst nennen. Fehlgriffe: „must be nice“ (−1), Preis fragen (−1), Mitleid (−1), Geld (−1), ihr etwas aus der Hand nehmen (−1), „posh“ bestätigen (−1).
+- **Friendly (26–50):** sie erwartet eine richtige Einladung (Bibel `jessica_e1`): Tag, Uhrzeit, Plan, und sei es bescheiden. Neue Optionen: Ausflug mit Uhrzeit vorschlagen (Hafenmauer, Strand, Obstgarten), sie nach dem Pult fragen, ihre Ladderbewegung ernst nehmen.
+- **Friend (51–66 in Akt 1):** „Rowan“; sie erzählt Schmuckgeschichten ungefragt, erwähnt Eugénie, die Kommentatorin (nicht die Schulden), lässt ihn ihre Spielanalysen hören. Option: ein Ausflug, der nichts kostet (Vorgriff `jessica_e2`), pünktlich. Kein Pfandhaus-Gespräch.
+- **Trusted:** in Akt 1 unerreichbar; nichts schreiben.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `jessica_like_1` (sicher seit `tod_night`) → jede Einladungsoption muss Tag und Uhrzeit nennen, sonst „Casual offers I only ever forget.“
+- `jessica_x_third_casket` → weiß er es: er fragt nie, was darin ist; sie rechnet es ihm an (+1, „Did not ask“). Weiß er es nicht: die Schatullen bleiben Schmuck.
+- `jessica_5` / `jessica_x_week1_rise` → weiß er es: er darf ihr ernsthafte Brettfragen stellen, sie antwortet genauer als nötig. Weiß er es nicht: „I lose gracefully“ bleibt Fassade.
+- `jessica_x_seen_near_pawn` (neu, Vorschlag; nur Tag 13+) → weiß er es: kein Kommentar ist die einzige gute Option; jede Frage kostet −1, jedes Angebot −2. Weiß er es nicht: nichts.
+- `tod_ashton_betrayed` (Flag) → Rowan hat Ashton beim Truth or Dare bloßgestellt; Jessica bleibt eine Stufe kühler, bis er es anspricht.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Sicher erzählt:** drei Schatullen, täglich anderer Schmuck (`ferry_prologue`, `ferry_docks`); Spectral Tower; Deck Dowry (`placement_r2`); Agathe und Einladungsregel (`tod_night`).
+- **Fähre (`meet_jessica`, optional):** Liegestuhl am Heck, Schatullen nie im Gepäckkäfig; Ashton redet von der Reling an ihr vorbei; „one season in the city … I ended it by letter … He is not a bad man. He is a rehearsed one.“; Überfahrt „four hours and ten minutes“ geplant; Rowans Tante (Brief „A letter can be kept“); Spiel „After we dock. If you remember to ask me then.“; Herausforderung auf dem Rasen immer abgelehnt.
+- **Woche 1:** Placements 2–1, „Respectable“; Georgies Flap zuerst, Georgie hinter ihr (`or_board`); Casting and Media am Pult mit Marit (lachte öffentlich, zum ersten Mal seit elf); Bex' Segment-Angebot („posh about the ladder“), sie verlangt Zeit, Ort, Grund; Truth or Dare: Schatullen im Turm gelassen, Seide im Sand, zurück um zwanzig vor eins, Anni schrieb es auf; Bonfire: Geige, Walzer mit Ashton („One song“, es wurden drei), die Muschel („I like being asked“); Tag 6: elf Hüte, einer für Georgie; Night Market geplant; Tag 7: Strand nur über Georgie.
+- **Woche 2:** neun Plätze hinauf, nur Rowan erzählt; „I lose gracefully … nobody trained me for that at all.“
+- **Feste Termine:** Tee mit Victoria sonntags um vier (Victoria-Freetime Tag 7); Kochstunde donnerstags (ab Tag 11); Pfandhaus Tag 13; Swim Meet Tag 17: präsidiert vom Liegestuhl; Victorias Second Desk Tag 19; Gala-Komitee bei Pilar (ab Tag 14).
+- **Entscheidungs-Flags, auf die Text reagieren MUSS:** `jessica_plain` / `jessica_cheesy` (erste Anrede), `jessica_sat` (blieb sitzen; wirkt in ToD), `jessica_game_promised` (Spiel „a time and a place, in writing“, nie eingelöst), `tod_ashton_betrayed`, `tod_jessica_sand`, `tod_pried_jessica`, `tod_asked_jessica` (alle in `talk_jessica_tod`, danach vergessen).
+- **Ungelesene Flags (Anknüpfung):** `chal_jessica_no`, `deck_skipped_jessica`, `rel_ashton_jessica`, `rl_tm_jessica`; `jessica_game_promised` (offen seit Tag 1).
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Georgie:** Suite nebenan; Haare, Feder, Hausaufgaben, „She always tells me where she'll be. In case.“ Jessica ist die Wand, hinter der Georgie steht, und will niemanden aus ihr ein Maskottchen machen lassen.
+- **Victoria:** Tee sonntags um vier; die einzige, vor der Jessica nicht spielen muss. Victorias Second Desk (Tag 19) trifft Jessicas eigenen Wunsch nach dem zweiten Stuhl: sie freut sich öffentlich für sie und gönnt es ihr ehrlich, und genau das kostet etwas.
+- **Ashton:** Ex, eine Saison; „rehearsed“; sie mag ihn mehr, als sie sagt (`jessica_x_ashton`), und ließ ihm beim ToD seine Version.
+- **Marit, Cas, Bex, Ms. Laurent, Vivienne:** das Pult. Marit bringt sie öffentlich zum Lachen; Cas ist „a sentence behind the play“; Bex will sie als Segment; Ms. Laurent: „composure is a profession“.
+- **Tobias:** schaut ihren Schmuck an wie ein Schätzer (sie misstraut ihm); er weiß vom Pfandhaus und schützt sie, ohne dass sie es ahnt.
+- **Teobalt (Schwarm):** in Akt 1 nur sichtbar als Aufmerksamkeit (Komitees, Fragen nach seiner Meinung); nie ausgesprochen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

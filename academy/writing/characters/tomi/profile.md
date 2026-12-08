@@ -8,34 +8,95 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.tomi` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bungalow 5 (oder auf einer Banklehne, nie auf dem Sitz), führt den Tauschordner, das Wettbuch und inzwischen ein drittes Heft für Pilars Event-Crew. Geld ist für ihn Wetter, das man liest und nicht bekämpft; sein Ehrgefühl ist strenger als jede Schulregel: nie einen Commons-Kid betrügen, Schulden zuerst begleichen, Information ist Ware. Unter dem Geplapper steckt ein Junge, der mit zwölf zugesehen hat, wie zwei Männer den Stand seines Onkels leerräumten, und der seitdem dafür sorgt, dass er derjenige ist, der unterschreibt. Alles, was er verdient, läuft auf eine Erdgeschosswohnung für seine Großmutter zu. In Akt 1 ist er Komik und Wärme der Reihe; seine Wunde (Brants „Steuer“) und seine Angst sind Stoff ab Woche 2 und nur gegatet.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Tempo und Form:** schnelle, freundliche Händlerrede in kurzen Sätzen, oft drei Schläge mit Dreh: "Sleeves. Singles. Odds." (`ferry_tomi`), "Smart. Or poor. Same thing, on a boat." Preise immer auf die Münze, Quoten als Zahlwort ("evens", "twelve to one", "three to one").
+- **Körper zum Satz:** der Bleistift ("He holds the pencil like a cigar", "He licks the pencil"), Münzen in Fünferstapeln ohne Hinsehen, das Binder-Zuklappen als Satzende. Pro Szene ein solcher Begleitsatz, nicht mehr.
+- **Der Bruch:** Wenn jemand betrogen wird oder man ihn Gauner nennt, stoppt das Geplapper; übrig bleibt ruhig und eben: "Crooked is when the house doesn't pay." (`talk_tomi_post_placement`), "Crooks don't write it down." (`mn_dark_tomi`). Der Erzähler markiert das fast immer mit „Flat and quick, no patter in it“ oder „The patter stops dead“. Diese Formel nicht in jeder Szene wiederholen; ein Mal je Szene, gern nur „Level.“
+- **Anrede:** "Wildcard" (fast immer); in Gruppen und gegenüber Viktor/Ed "my friend" (`umb_ed_two`, `umb_pawn`); "Rowan" nur einmal (Rallye, `rl_tomi`). Ab Friend darf er "Rowan" sagen, wenn es ernst wird; das ist dann ein Signal.
+- **Tic (selten):** "Friend price. Which is the same as the price." Höchstens einmal je Szene, in den meisten gar nicht; er ist in Woche 1 schon oft gefallen (sicher bekannt: `tomi_habit`). Ab Woche 2 lieber Varianten, die ihn umdrehen ("Partner price is the same as the price." gehört Livvie).
+- **Wortfeld:** book, line, odds, market, futures, escrow, handling fee, inventory, ledger, column, OWED. Er macht aus allem Buchhaltung ("A hedge with feelings").
+- **NIE:** sagt glatt „no“ zu einem Geschäft (er sagt „Offer stands“, „Come back with something to trade“) – außer wenn jemand betrogen werden soll, dann sofort und einsilbig ("No."); erzählt etwas weiter, das ihm im Vertrauen gesagt wurde; macht Bücher auf Geheimnisse, Truth or Dare oder auf einen Commons-Kid in einem schlechten Jahr; prahlt mit Gewalt oder lässt jemanden „für ihn“ zuschlagen; nennt Brant beim Namen, bevor Rowan es weiß.
+- **Britische Wendungen vermeiden:** Der Code hat Ausreißer ("Don't hand it me for free", "I'd not know where to start"); neue Zeilen amerikanisch ("Don't hand it to me").
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Begrüßung Stranger: "Wildcard. You're early, which means you want something, which means I'm listening."
+- Begrüßung Friendly: "Pull up a step, Wildcard. I saved you the one without splinters. No charge. Yet."
+- Begrüßung Friend: "There he is. I had you down for Thursday. You've cost me a page."
+- Ärger (jemand wird übers Ohr gehauen): "Put it back on the table. All of it." A beat. "Thank you. Now we can talk about a price."
+- Verlegenheit (Rowan bedankt sich ernst): "Don't. That goes in the wrong column, and I have to do the whole page again."
+- Freude: "Sold out by four. I'm going to go and lie down on the takings. Figuratively. Mostly."
+- Über Karten/Deck: "I don't keep a deck, Wildcard. I keep a list of people who'll lend me one. That's a better deck."
+- Über Rowans Deck: "Seventy-four Commons and every one of them is worth a coin. Put them in your hands and they're worth a seat. I can't price that. I've tried."
+- Über Viktor (Woche 2, ohne Wissen): "My roommate bought four batteries off me last night. I don't ask what for. Not asking is the one thing I don't charge him for."
+- Wenn Rowan `tomi_x_ground_floor` kennt: "It's a post Friday. Don't ask how much. Enough for a step. One step less is still a step less."
+- Wenn Rowan `tomi_7` kennt (neu, ab Friend): "It's priced in, Wildcard." Quiet. "Priced in isn't the same as fine. I know that. I'm the one who wrote it down."
+- Nach dem Freshman Cup (Woche 3, Freund): "I signed for the prize table. Four hundred, counted twice, locked once. Nobody took a thing off it. Nobody even tried."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Großmutter und Wohnung** (`tomi_x_ground_floor`, `tomi_6`, `tomi_want`): Er wuchs bei der Großmutter auf (Name Corazon, Bibel; im Spiel noch nie genannt), die Mutter arbeitet in Übersee. Wohnung „ohne Treppen“ ist in `chat_tomi` angedeutet, die Geldanweisung jeden zweiten Freitag in `mn_dark_tomi`. Den Namen Corazon und die Mutter erst ab Friend, nur auf Rowans Frage. Was er Rowan im Dunkeln sagt, ist „not public“ (`mn_walk_tomi`); wer es einem Dritten erzählt, verliert ihn (−2, siehe Wissenstore).
+- **Brants Steuer** (`tomi_7`, Bibel `bonds.brant` ab Tag 9, Ereignis `tomi_e2`): Brant Kessler nimmt wöchentlich Rares aus dem Ordner; Tomi zahlt, hasst sich und hat es „eingepreist“. Ab Tag 9 darf Rowan eine fehlende Seite bemerken; Tomi weicht aus ("So who takes your cut" ist schon die verbotene Frage, `tomi_dislike_5`). Den Namen sagt er frühestens ab Friend und nur, wenn Rowan ihn schon kennt oder es selbst gesehen hat. Lösung (Charter-Duell, Teobalt, Willas) gehört in eine Story-Szene, nicht in Freetime.
+- **Nathans Einsatz** (Bibel: „in week two“): Nathan hat sich laut für ihn gegen Brant gestellt und den Ärger abbekommen; Tomi hat sich das nicht verziehen. Noch nicht erzählt; braucht eine Szene in Woche 2, danach erst Freetime-Nachhall.
+- **Die Wunde** (`tomi_8`, `tomi_fear`): mit zwölf zugesehen, wie zwei Männer den Stand des Onkels nahmen, und nichts getan. Nur Trusted, nie beiläufig. In Akt 1 nach heutigem Code nicht erreichbar (Höchstwert 54).
+- **Viktor:** Er verkauft das Gerücht, Viktor sei Schatzsucher, und glaubt es nicht (Vorrat, ab Tag 8). Er weiß nichts von Umbra-Nächten im Einzelnen und will es nicht wissen; er fragt nie nach.
+- **Pfandhaus:** Er weiß, was unter dem Tuch liegt (alte Treasure Chest, Fährschein; `umb_pawn`: "I know what's under that cloth, my friend"). Die Herkunft deutet er nie an.
+- **Akt 2 (NICHT andeuten):** sein mögliches Fallen, das Schließen des Buchs auf den Gast, die Schuldenlehre. Kein Vorzeichen, keine besondere Zärtlichkeit (RULES 9).
 
 ## Wünsche und Ängste
-TODO
+- Will: nie wieder derjenige sein, dem etwas genommen wird; die Erdgeschosswohnung für die Großmutter; den Preistisch eines großen Turniers führen (`tomi_11`: "nobody takes things from the person who signs for them"), später ein eigenes Geschäft mit ihrem Namen über der Tür.
+- Fürchtet: danebenzustehen, wenn jemand Größeres Freunden etwas nimmt (`tomi_fear`). Darum duldet er keine Fäuste auf seiner Reihe ("That's just a tax with extra steps.", `talk_tomi_evening1`) und schämt sich doppelt, wenn andere für ihn einstehen.
+- Kleiner Wunsch: dass jemand fragt, was etwas *wirklich* wert ist (`tomi_like_8`). Darauf reagiert er jedes Mal sichtbar.
 
 ## Stärken und Schwächen
-TODO
+- Stark: Zahlen, Gesichter, Gedächtnis für Schulden; beschafft alles bis Freitag zu fairem Preis mit Quittung (`tomi_9`); schützt die Ärmsten still (beste Preise für Commons, ein schlechter Tausch zurück); erkennt Betrug sofort.
+- Schwach: macht aus Menschen Posten ("he prices people in favors", Rowans Zahl steigt); kann nichts unbewertet lassen, auch wo es wehtut; schweigt aus Angst, wo er handeln müsste (Brant); spielt selbst nicht ("I'm retired"), weil er am Tisch der „Junge auf der falschen Seite“ wäre; bei echten Einsätzen verkrampft (Bibel `duel.tilt`).
+- Deck: keins. Wenn er muss, leiht er eins und gibt es mit frischen Sleeves zurück (`tomi_deck`, Placements 0–3 mit geliehenem Free-Port-Deck).
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Rowan ist ein Markt ("You're a market this morning"). Freundlich, schnell, verkauft Tipps und Sleeves, erklärt Regeln seines Buchs. Angebote: Quoten, Preistipps, Hinweise auf Orte und Zeiten. Optionen: wetten, Rat einholen, nach dem „wirklichen Wert“ fragen (+1/+2), Fehlgriffe „crooked“ (−2) oder „sell to the Tower“ (−1).
+- **Friendly (26–50):** Rowan steht im Heft unter OWED oder als „investment“. Tomi teilt Insider (wer was unterschrieben hat), lässt ihn beim Handeln zusehen, gibt ihm den größeren Keks. Themen: Livvie, Pilar, Ed und Viktor als Mitbewohner, die Reihe. Neue Optionen: Gefallen erbitten (Gegenwert nennen), ihm beim Tragen helfen, ihm eine echte Information bringen (`tomi_e1`).
+- **Friend (51–75):** Er wartet auf Rowan, hebt ihm Dinge auf und sagt einmal „Rowan“. Persönliches: Großmutter, der Onkel, die Wohnung, der Preistisch. Bitten: bei Beschaffung helfen (`tomi_e4`), eine Quittung gegenzeichnen. Optionen: nach der fehlenden Ordnerseite fragen (gegatet), nach Corazon fragen, ihm die Wahrheit über einen Preis sagen. Ab Tag 12 erreichbar.
+- **Trusted (76–100):** Lässt den Schutz fallen: die Szene mit dem Stand des Onkels, die Angst, klein zu sein. Bittet Rowan nie um Schutz, aber um einen Zeugen. In Akt 1 nach heutigem Code nicht erreichbar; neue Freetime-Quellen sollen das nicht künstlich erzwingen.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `tomi_x_ground_floor` (Wohnung ohne Treppen) → kennt Rowan es: Tomi nickt nur, fragt nie, woher; ab Friend nennt er „Gran“ beim Namen (neu: `tomi_x_corazon`). Kennt er es nicht: die Kette (Fahrrad → Ordner) bleibt ein Witz, keine Andeutung.
+- `tomi_6` / Flag `mn_tomi_gran` (Geldanweisung jeden zweiten Freitag, Hafenschalter, halb neun) → an post Fridays (Tag 12, 26) kurzer Hinweis, dass er früh weg muss; ohne Wissen nur "Harbor run. Back by ten."
+- `tomi_7` (jemand nimmt Anteil am Ordner; offen) → mit Wissen: der Satz über „priced in“; ohne Wissen: ab Tag 9 fehlt eine Seite, Tomi blättert schneller darüber. Nie Brants Namen, solange Rowan ihn nicht hat.
+- `tomi_x_no_book_on_secrets` (kein Buch auf Truth or Dare) → mit Wissen darf er Rowan beim Geisterwache-Buch (Tag 22) aufziehen: "Ghosts are public. Fires aren't." Ohne: kein Bezug.
+- Rowan-Fakt `rowan_x_held_tomis_tin` (Flag `mn_tomi_tin`) → Tomi gibt ihm ab Tag 12 Dinge zum Halten, ohne zu zählen; mit `mn_tomi_crook` (Rowan nannte ihn Gauner) bleibt er bis Woche 3 eine Spur förmlicher und zählt vor ihm demonstrativ nach.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Feste Daten:** Tomás „Tomi“ Reyes, 18, Auxiliary (Event-Staff-Track), schwarze Jacke, grauer Kragen, Bungalow 5 mit Ed und Viktor; gelbes Bandana, Bleistift hinter dem Ohr. Placements 0–3 mit geliehenem Deck (R1 gegen Freddie, R2 gegen Dmitri), Deck mit Dankeszettel und frischen Sleeves zurück. Erster Wochenzettel: „the floor“ (`talk_tomi_week2`).
+- **Bereits erzählt, nie wiederholen** (nur weiterführen, „like I told you …“):
+  - Fähre (`ferry_tomi`, `chat_tomi`): Rowan als „market“; Buch „honest, both sides, paid at the dock“; „I price what's public“; Livvie „a coin a page“ und HOUSE, 6; Anni „four to one on which paragraph“; Kaffee ist das Einzige, was sich an Bord zu kaufen lohnt; Rowans Deck „Commons, so new they squeak“, im Ordner nichts, am Tisch ein Platz an der Schule.
+  - Herkunft (`chat_tomi`): Onkelstand an den East Docks ab acht, drei Regeln (condition, price, „look like you're lying about everything“); „Nobody walks off with a thing while a kid is saying its price out loud“; Fahrrad gegen Cereal-Promo, Fahrrad gegen ersten Ordner; „Ground floor“.
+  - Meinungen (`chat_tomi`): „Spectral wins the first week, Rare the first month, Commons the year“; Rowan „top eight, twelve to one“; Gideon zahlt doppelt (grauer Kragen vom Tisch geschickt); Charity vs. „investment“.
+  - Tag 1–2 (Freetime): Placements 0–3, „I'm retired“; Nathan schuldet sechs und darf anschreiben; Pudding-„futures“ in der Mess, Lounger am Pool („Damp people trade more“), Claw-Machine („left prong goes soft on the third shake“), Planks-Wette vor der Turnhalle.
+  - Woche 1: Ms. Laurent „the art of nobody noticing you“; dreißig Tische und „a guy“; Eis vom Fischmarkt; Trestle neun, OWED-Seite; Nathans Socke „in escrow“; Ringwurf-Buch auf Inya am Night Market; Harbor Market am 13.; Sleeve & Binder „the glass is where money goes to be admired“; Cordial 2 SC „cheaper than drowning“; „bag committee“ mit Tobias; Baylee-Sonnenbrand-Buch geschlossen; kein Buch auf Truth or Dare.
+  - Woche 2: „the floor“ auf dem ersten Zettel; Livvie prüft das dritte Heft („Partner price“); Rechnung an das Meer (Blowhole Tag 10); Movie Night: Popcorn 31 Tüten, „the Mess man gets a third“, Kasse im Dunkeln, „forty-percent chest“.
+- **Arc-Auftritte** (Tomi weiß vom Hauptplot nur, was er dabei sah):
+  - `umb_wrist` (Tag 9–14, nur ohne Seilnacht): zehn Münzen von Viktor fürs einhändige Mischen; Viktor zahlt wortlos, Tomi mag ihn dafür.
+  - `umb_pawn`: steht in der Tür, „I know what's under that cloth, my friend“, rät ab; mehr sagt er nie.
+  - `umb_ed_two` (Tag 16–18): „neutral party“, „Ed through the fence, evens“, „Through is through“, „Less the handling fee“; Zeuge, dass jemand den Zaun schneidet (`ed_x_expedition_two`).
+  - `umb_ghost_watch` (Tag 22): Seite GHOST · EVENS; Zeuge von Tavitas „Ghosts don't need matches“.
+  - `umb_last_evening` (Tag 26): 18:20–21:40 beim Friday Night Draft, davor/danach auf der Kiste vor 5; gewinnt eine Hand gegen Viktor, Bezahlung in Jerky.
+- **Running Gags (sparsam):** Wettbuch auf alles; „friend price“; Bleistift wie Zigarre; Livvie findet seine verlorenen Münzen.
+- **Entscheidungs-Flags, auf die Text reagieren muss:**
+  - `mn_tomi_crook` (Rowan nannte ihn Gauner) → förmlicher, zählt vor ihm nach; `mn_tomi_tin` / `rowan_x_held_tomis_tin` → Vertrauen.
+  - `mn_tomi_gran` → Rowan kennt den post Friday; `tomi_honest` → Rowan fragte, wer das Buch ehrlich hält.
+  - `bet_gideon`/`bet_inya`, `bf_bet_inya`, `mn_bet` → Rowan hat bei ihm gewettet und bezahlt (`tomi_e1` angestoßen); `talk_tomi_haggle` → Rowan ließ ihn handeln.
+  - `umb_ed_steered`/`umb_ed_belt`/`umb_ed_silas`/`umb_ed_ledge` → Ausgang von Eds Expedition, Tomi war Zeuge.
+- **Gesetzt, aber nirgends gelesen (Anknüpfungspunkte):** `mn_tomi_tin`, `chal_tomi_no` (Rowan forderte ihn nicht heraus), `deck_remark_tomi`, `fullname_tomi`, `t8_wynn_tomi` (Wynn weiß von einem gemeinsamen Geschäft).
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Livvie:** Partnerin im Rechnen; sie prüft seine Bücher für eine Münze die Seite und macht ihm Preise, die er nie herunterhandelt ("Partner price is the same as the price"). Er würde jeden plattmachen, der sie betrügt; Rowans „Livvie gibt mir Freundespreis“ trifft ihn (`tomi_dislike_6`).
+- **Ed und Viktor (B5):** Ed bewundert ihn; Tomi führt ein Buch, welches Glied Ed zuerst bricht, und schämt sich für die kurzen Quoten. Viktor ist der Mitbewohner, bei dem er absichtlich nichts weiß; ihr Verhältnis ist Respekt in Münzen und Batterien.
+- **Nathan:** lässt ihn anschreiben, weil „somebody should“ an ihn glauben. Nach Nathans Einsatz gegen Brant (Woche 2, noch ungeschrieben) Schuldgefühl.
+- **Tobias:** versteht sich wortlos mit ihm; kauft nichts, was sich zurückverfolgen ließe. Beide bewachen am Strand die Taschen.
+- **Sammy:** "Kid's all right. Tell him I said so and I'll deny it." (`talk_tomi_tod`). Für Sammys Turnier (Bibel, ab Woche 2, ungeschrieben) liefert Tomi die Preise zum Selbstkostenpreis.
+- **Mika (Schwarm):** Preiskrieg, unterbietet sie um eine Münze und bringt dann Snacks; nie ausgesprochen.
+- **Imara, Shirin, Zeynep:** Imara will ihm ein Quittungsbuch aufnötigen; Shirin will „ein Wort wegen der alten Prüfungen“; Zeynep verweigert ihm Ergebnisse vor dem Stempel. Gute Reibung für Woche 2–4.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

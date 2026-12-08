@@ -8,34 +8,109 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.leona` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist Mitte zwanzig und gibt sich als neunzehnjährige Erstsemesterin im Game Design aus. In Wahrheit ist sie Agentin und sucht auf der Insel nach einer Waffenanlage; das bleibt in Akt 1 vollständig verborgen. Echt an ihr ist nur eines, die Liebe zum fairen Krimi. Knox' Regeln glaubt sie wirklich, Regel zwei („no supernatural agencies“) am meisten. Was sie antreibt: einmal selbst die Detektivin sein, die den Fall sauber löst und einen sauberen Bericht schreibt. In Akt 1 sieht Rowan davon nur die Oberfläche, also Ordnung, Beobachtung, kleine Sachfragen und eine Uhr, die vorgeht.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Kurze, vollständige Sätze, kein Slang, keine Betonung, keine Ausrufe.** Beleg: „I got in the same way everyone did. There was a form.“ Großbuchstaben, „!“ und Füllwörter („like“, „totally“) kommen bei ihr nie vor.
+- **Sie beendet ein Thema, indem sie zustimmt.** Wer sie aufziehen will, bekommt recht, und dann ist das Gespräch vorbei: „That's fair.“ / „You're probably right.“ Eine Pointe kommt danach nicht.
+- **Regieanweisung „Mild.“** vor ihren Sätzen ist der Normalfall. Wird es ihr ernst, kippt die Milde ins Flache und Genaue, „like a form being filled in“: Zahlen, Uhrzeiten, Reihenfolgen, keine Adjektive. Beispiel: „Eleven exits. The plan says nine. Two of them are doors somebody painted over.“
+- **Tic, selten (höchstens einmal je Szene, die meisten Szenen ohne):** Auf eine persönliche Frage antwortet sie mit einer kleinen Sachfrage. Beleg: „Do you ask everybody that, or only the quiet ones?“ Der Tic gehört in Zweige, die Rowan nach ihr fragen, nie in Begrüßungen.
+- **Einziges Thema, bei dem sie von sich aus redet:** Krimis. Die Milde wird dann „by a single degree“ wärmer. Sie zitiert Knox, Christie, Sayers oder van Dine knapp wie einen Fahrplan. Die fünfte Regel lässt sie aus („a prejudice, not a rule“). Van Dines Detektiv nennt sie nicht beim Namen, und Buchtitel nur ohne reale Orte (Regel in `05-helpers`).
+- **Witze ohne Miene.** Beleg: „It isn't a talent. It's a face.“ Ob es ein Witz war, merkt man erst am Satz danach oder gar nicht.
+- **Anrede:** „Rowan“, sorgfältig ausgesprochen, als würde sie den Namen ablegen. Spitznamen benutzt sie nie, auch „Wildcard“ nicht. Andere nennt sie beim Vornamen; Lehrkräfte heißen „Ms Kirishima“ bzw. „Professor Helical“, auch der Professor, ohne jede Färbung.
+- **Was sie NIE sagt:** wie sie hereingekommen ist (außer „There was a form.“), ihr Alter, ihren echten Namen, irgendetwas über den Professor über „coincidence“ hinaus. Auch kein Lob über sich selbst und kein „I'm sorry“, das sie nicht meint („I'd apologize, but you'd only think I meant it.“). Und kein Wort über Geister als Möglichkeit: Für Spuk hat sie eine Regel, keine Meinung.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- *Begrüßung, Stranger:* „Rowan.“ Mild. „You found the quiet table. Most people walk straight past it.“
+- *Begrüßung, Friendly:* „You're early. That's twice this week.“ A pause. „I noticed. I notice that sort of thing.“
+- *Begrüßung, Friend:* She moves her satchel off the second chair before he asks. „I kept it. Nobody asked for it, but I kept it.“
+- *Begrüßung, Trusted (erst Akt 2):* „You're the only person on this island who looks for me first.“ Flat. „I haven't decided what to do about that.“
+- *Ärger (leise, über eine Schummelei im Krimi oder einen Schummler am Tisch):* „The poison nobody has heard of.“ Flat. „Chapter twenty-six. After all that work.“
+- *Ärger, persönlich (jemand fasst ihre Sachen an):* „That's mine.“ She takes it back without hurry. „Thank you for finding it.“
+- *Verlegenheit (Rowan merkt sich etwas, das sie gesagt hat):* „You remembered that.“ A small pause. „I'm not used to being the one who's remembered. It's a strange sort of draft.“
+- *Freude (Rowan schlägt sie mit seiner eigenen Karte, die sie ihm gestohlen hat):* Something happens at the corner of her mouth. „That was yours. I was using it badly. That's fair.“
+- *Freude (Krimi):* „Sayers puts the clue in the first chapter and tells you where it is.“ Warmer, by one degree. „You still miss it. That's the whole art.“
+- *Karten, ihr Deck:* „My deck doesn't have ideas. It borrows yours.“ Mild. „It returns them in slightly worse condition.“
+- *Karten, Rowans Deck:* „Your deck is very fast. Fast decks don't look at the table much.“ A pause. „Somebody should.“
+- *Wenn Rowan ein Geheimnis kennt (Manschettenknopf, `leona_x_light_fingers`):* „You saw that.“ Mild. „Then you saw me give it back. That's the part people usually leave out.“
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Wer sie ist (`leona_secret`):** Agentin, Mitte zwanzig, Deckname, Auftrag „Anlage finden“. Wer es weiß: Professor Helical, den sie führt. Sonst niemand auf der Insel. Herauskommen frühestens in Akt 2 (Bibel e3/e4 nach Tag 27 bzw. 61). In Akt 1 gibt es keinen Hinweis, der über Merkwürdigkeiten hinausgeht, die man auch einer seltsamen Erstsemesterin zutraut (zu gute Beobachtung, Ausgänge zählen, Uhr).
+- **Der Professor (`leona_4`):** Öffentlich gilt „coincidence“. Rowan darf in Akt 1 nur die Behauptung hören, nie eine Erklärung. Fragt er, schließt sie mit Zustimmung: „It's a common enough name.“ / „It is a coincidence. He says so too.“
+- **M.V. (`leona_12`):** Ihre echten Initialen. Sie schreibt sie in die Credit-Ecke von Skizzen und radiert sie weg. Laut Bibel e6 ist das Stoff für Tag 61–75. In Akt 1 höchstens als Bild ohne Erklärung: Rowan sieht eine radierte Ecke. Die Buchstaben selbst darf er in Akt 1 nicht lesen.
+- **Die Uhr (`leona_8`, `leona_x_watch_inherited`):** Fünf Minuten vor, zu groß, geerbt. Warum sie vorgeht, erzählt sie laut Bibel e3 erst nach dem ersten Zusammenbruch. In Akt 1 bekommt Rowan nur die offizielle Antwort („so that she is always in the room first“).
+- **Der Vater (`leona_9`):** „Haven't spoken to my father in three years“, immer derselbe Wortlaut. Entscheidung hier: In Akt 1 höchstens ab Friend und spät (Woche 3/4), als einzelner, gleich formulierter Satz, ohne Nachfrage-Option. Der Satz ist Teil der Legende; die Wiederholung desselben Wortlauts ist das Signal, nicht der Inhalt.
+- **Der Koffer (`leona_3`):** abgeschlossen, unter dem Fensterbett in Bungalow 4. Erzählbar ab Friendly, wenn Rowan Bungalow 4 betritt (Maisie- oder Fiona-Szene). Leona kommentiert ihn nicht; Fiona oder Maisie dürfen sich darüber wundern.
+- **Lange Finger (`leona_x_light_fingers`):** Durch tod (Manschettenknopf von Ashton, Tobias hat es gesehen) kann Rowan es wissen. Für sie ist das kein Geheimnis, sondern eine Fertigkeit, über die man nicht redet.
 
 ## Wünsche und Ängste
-TODO
+- **Will (`leona_want`, tief):** die Anlage finden, einen sauberen Bericht abgeben und einmal die Detektivin sein, die den Fall löst, nicht die Akte, die ihn ablegt. In Akt 1 klingt das nur übersetzt an: die Mystery Society neu gründen, alte Unterlagen lesen, die Insel „as an account“ verstehen.
+- **Will auch (an der Oberfläche, darf ausgesprochen werden):** erinnert werden (`leona_like_1`). Gemeint ist ein Name, ein Detail, der Ort, an dem sie sagte, dass sie sein würde. Das widerspricht ihrem Beruf, und das weiß sie.
+- **Fürchtet (`leona_fear`, tief):** einen Fall, dessen Lösung die Regeln des fairen Krimis bricht. In Akt 1 darf das nur als Abneigung gegen schummelnde Romane erscheinen (`leona_dislike_8`), nie als Angst vor dem Übernatürlichen. Die Insel ist für sie noch ein Rätsel mit Regeln.
+- **Fürchtet (leiser):** fotografiert zu werden (`leona_x_avoids_photos`) und dass jemand ihr Gesicht doch behält.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:**
+  - Beobachtung: wer wo saß, wer wem zusah, wessen Hand in die Tasche ging (`leona_x_observant`, `leona_x_notices_details`).
+  - Geduld und Ordnung: Templating auf den Millimeter (`leona_10`).
+  - Diskretion; lange Finger.
+  - Sie kann zustimmen, ohne sich etwas zu vergeben.
+  - Sie weiß, wie Gebäude und Büros funktionieren (`leona_like_4`).
+- **Schwächen:**
+  - Sie ist eine mittelmäßige Spielerin und sagt es (`leona_6`). Ihr Deck stiehlt, weil sie Ideen anderer braucht.
+  - Sie kann kein echtes Ereignis ertragen, das sich nicht als Bericht schreiben lässt (`leona_x_accounts`). Gefühle behandelt sie wie Beweisstücke: sicherstellen, nicht anfassen.
+  - Sie hält Abstand und wird dafür vergessen, was sie selbst gewählt hat und trotzdem merkt.
+  - Sie misstraut Tobias, Tariq und Santángel aus Berufsgewohnheit, nicht aus Gründen, die sie nennen könnte.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Höflich, kurz, sie fragt mehr, als sie erzählt. Sie testet, ob er sich ihren Namen merkt (Bibel e1). Sie bietet Sachauskunft (Wege, Öffnungszeiten, wo die Bibliothek leer ist), sonst nichts. Optionen für Rowan: sie beim Namen grüßen, etwas wiederholen, das sie gesagt hat; Krimi-Frage. Die Frage nach ihrer Aufnahme kostet etwas (`leona_dislike_1`).
+- **Friendly (26–50):** Sie gibt kleine „idle“ Besorgungen aus (ein Band aus der Bibliothek, Schmiere stehen im Lesesaal des Kartenarchivs, Bibel e2) und erklärt sie nicht. Sie öffnet Themen wie Mystery Society, Knox-Debatten, das Leuchtturm-Logbuch und alte Drucke (`leona_7` ab hier erzählbar: Werkssiedlung und Copyright-Zeilen, wenn Rowan ihr eine alte Karte zeigt). Optionen: Besorgung ohne Frage erledigen (+), nachfragen (−1, „Idle interest.“). Ein Duell, in dem sie mit seiner Karte gewinnt, und er lacht (+, `leona_like_8`).
+- **Friend (51–75, in Akt 1 höchstens bis ~66):** Sie hält ihm einen Platz frei. Sie lässt ihn ihre Sketche sehen, mit radierter Ecke. Sie erzählt einmal den Satz über den Vater (`leona_9`, Wortlaut fest, s. Wissenstore). Sie fragt ihn, was er denkt, und hört die Antwort ganz an. Optionen: nicht nach der radierten Ecke fragen (+), die Uhr erwähnen (sie antwortet nur offiziell), etwas für sich behalten, das er an ihr gesehen hat (+).
+- **Trusted (76–100):** In Akt 1 nicht erreichbar (Höchstwert im Code ~66). Für Akt 2 vorgesehen: Sie hakt sich auf dem Rückweg unter (e3), erzählt, warum die Uhr vorgeht, und lässt ihn in den Plan. Keine Akt-1-Zeile darf auf diese Stufe bauen.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `leona_13` / `leona_like_2` (Krimis, Knox; durch supper sicher bekannt) → **weiß er:** Sie setzt Knox-Kürzel voraus („Rule three again“) und fragt nach seinem Urteil über einen Roman. **Weiß er nicht:** kann es kaum geben; falls ein Zweig es zulässt, nennt sie die Regel ganz und mit Nummer, einmal.
+- `leona_x_light_fingers` (tod, Manschettenknopf) → **weiß er:** Sie spricht es einmal an, nüchtern, betont das Zurückgeben und erwähnt es dann nie wieder. Neue Option „I won't tell Ashton“ → +1, „Ashton never asked.“ **Weiß er nicht:** Ihr Deck „borrows“; die Pointe bleibt im Kartenspiel, keine Anspielung auf Diebstahl.
+- `leona_4` (Namensgleichheit mit dem Professor) → **weiß er:** „Coincidence“, und das Thema ist zu Ende. Fragt er ein zweites Mal, Tic: „Do you know how many Helicals there are in the phone book?“ – „No.“ – „Neither do I. Several, I expect.“ **Weiß er nicht:** Sie erwähnt den Professor nie von selbst.
+- `leona_x_mystery_society` → **weiß er:** Ab Woche 2 fragt sie, ob er „the second member“ sein will (Vorschlag `leona_x_second_member`, s. freetime). **Weiß er nicht:** Sie erwähnt die aufgelöste Gesellschaft als Akte: „dissolved last year, no reason recorded“.
+- `leona_x_viktor_cases` / `leona_x_noticed_viktor_lie` (inquest) → **weiß er:** Sie fragt ihn sachlich, ob ihm auch aufgefallen sei, dass Viktor Harrowdale falsch erzählt hat, und schließt mit Zustimmung, egal was er sagt. **Weiß er nicht:** Viktor ist für sie „the only person who tells a case in the right order“.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Nicht wiederholen:**
+  - „It isn't a talent. It's a face.“ (meet_leona, row_b4)
+  - „There was a form.“: Bibel-Zeile; nur als Antwort auf die Aufnahmefrage, höchstens einmal je Szene.
+  - Die Vorstellung (met_leona sicher seit supper_call)
+  - Elf Ausgänge, laut Plan neun (or_tour_stations)
+  - „Average player“ (Freetime, mehrere Zweige)
+  - Abend am Bonfire ausgelassen (Freetime bonfire)
+  - Die Zahl 41/32 Gerstenzucker (Freetime day2@gym, falls gesehen; nicht neu zählen lassen)
+- **Feste Details:**
+  - Bungalow 4 mit Maisie und Fiona, Fensterbett.
+  - Uhr aus Stahl, zu groß, fünf Minuten vor, wird abends aufgezogen.
+  - Satteltasche mit kaputter Schnalle, darin ein Taschenbuch.
+  - Goldjacke, Kragen zugeknöpft.
+  - Platz an der Tür; samstags ab neun am Fenstertisch im Café Cantrip.
+  - Nachmittags das Logbuch im Leuchtturm auf Mulligan Point („all quiet“, „dolphins, nine“; sie liest der Reihe nach, steht bei 1962).
+  - Abends die Ecke für Lokalgeschichte in der Bibliothek.
+  - Placements: schlug Dmitri, verlor gegen Sunny. Woche 1 zwei Plätze runter („consistent“).
+  - Deck: Borrowed Brilliance (Enigma und Lilly).
+- **Entscheidungs-Flags, die gelesen werden sollten (bisher ungelesen):**
+  - `leona_book` / `wager_isle_leona_won`: Rowan gewann die Wette auf dem Schiff, sie empfahl „The Murder of Roger Ackroyd“. Anknüpfung: Hat er es gelesen? (Woche 2.)
+  - `leona_book_owed` / `wager_isle_leona_lost`: Rowan schuldet ihr einen Bericht, wo er falsch geraten hat. Anknüpfung: Sie fragt einmal sachlich nach, ab Friendly.
+  - `leona_asked_form`: Rowan fragte nach dem Formular. Anknüpfung: Sie erinnert sich, gibt nichts zu.
+  - `leona_rule_asked` (Freetime): Rowan fragte nach einer Regel; spätere Szene kann die nächste Regel nachliefern.
+  - `chal_leona_no`: Er lehnte ihr Duell ab; später bietet sie es nicht noch einmal an, er muss fragen.
+- **Gelesene Flags, die stimmen müssen:** `leona_said_face`, `leona_said_novels`, `leona_said_knox`, `leona_told_b4`, `tod_asked_leona` / `tod_pried_leona` / `tod_dared_leona`, `umb_inquest_public` / `_private` / `_other`.
+- **Toter Zweig:** `supper_leona_viktor` wird bedingungslos gesetzt; der `!supper_leona_viktor`-Zweig in `talk_leona_evening1` ist unerreichbar.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Maisie:** Leona hört sich alles über den Projektor an und mag sie mehr als geplant. Maisie fragt sie offen nach dem Professor (`leona_4`), Leona stimmt zu und ist fertig.
+- **Fiona:** Truth or Dare war Fionas Abend; Leona war dort und hat alles gesehen. Vorschlag: Fiona hält sie für schüchtern, und Leona lässt es dabei.
+- **Viktor:** „Fellow sleuths“. Er erzählt echte Fälle, sie sagt, welche Knox-Regel der Roman daraus gebrochen hätte. Seine Harrowdale-Lüge hat sie bemerkt und nicht verraten.
+- **Tobias:** Er hat den Manschettenknopf gesehen. Sie misstraut ihm, weil er ebenfalls zusieht.
+- **Tomi:** kauft Informationen über sie ab Tag 8 und bekommt keine. Bei Tomi stellt sie die meisten Sachfragen.
+- **Felix:** „perfectly clear and impossible to remember“; sie hat sich bedankt (`leona_11`, offen).
+- **Professor Helical:** Sie führt ihn (geheim); öffentlich gibt es keine Verbindung. Nie Szenen, in denen beide zusammen gezeigt werden und etwas Privates durchsickert.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

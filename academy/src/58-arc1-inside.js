@@ -31,8 +31,8 @@
 //        Tavita am Morgen einen Satz (umb_gw_tavita).
 //   S27 umb_storm          Tag 23 (Di) 18:45–21:00 in den Commons (Kalender storm_1): Böe, Mama, Baylee am Laden; mit
 //        viktor_journal_seen (und ohne viktor_cut_off) das Tagebuch im Hinterzimmer der Küche.
-//   Müdigkeit (K15): BACK setzt vars.umb_tired_day wie 57-arc1-rope.js; dessen Szene umb_tired sagt am Morgen die eine Zeile.
-//   umb_tired_am springt nur ein, wenn es umb_tired nicht gibt.
+//   Müdigkeit (K15): BACK setzt vars.umb_tired_day wie 57-arc1-rope.js; dessen Szene umb_tired sagt am Morgen die eine Zeile
+//   (nach dem Seil die Seil-Fassung, nach diesen Nächten die allgemeine).
 // Nacht nach 00:30: BACK(h, m) setzt die Rückkehrzeit (und den Kalendertag, falls die Szene noch vor Mitternacht steht),
 //   danach goto commons_room und scene sleep (sleep zählt nach Mitternacht keinen Tag weiter, 45-days.js).
 // Gelesene Flags anderer Szenen (nur Flags): viktor_trust, viktor_journal_seen, viktor_cut_off, umb_rope_held,
@@ -76,17 +76,6 @@ const W_ = (when, st) => Object.assign({}, st, { when });
 const BACK = (h, m) => ({ run: (s) => { if (s.minutes >= 720) s.day += 1; s.minutes = HM(h, m); s.vars.umb_tired_day = s.day; } });
 // Warten bis h:m (nur am Abend; nie über Mitternacht zurück)
 const UNTIL = (h, m) => ({ run: (s) => { if (s.minutes >= 720 && s.minutes < HM(h, m)) s.minutes = HM(h, m); } });
-
-// ══ Müdigkeit am Morgen danach (K15: eine Zeile) ══
-scene("umb_tired_am", {
-  background: "commons_room",
-  steps: [
-    { run: (s) => { s.vars.umb_tired_day = 0; } },
-    { when: (s) => s.day % 2 === 0, say: "nathan", text: `"You look like a sock." Nathan, from the top of a heap of blanket. "A sock somebody WORE."` },
-    { when: (s) => s.day % 2 === 1, text: "Baylee puts a mug of coffee on your trunk without a word. Then, after some thought, a second one beside it." },
-    { think: "An hour and a bit of sleep. It feels like less, and it is going to feel like less all day." }
-  ]
-});
 
 // ══════════════════════════════════════════════════════════════════════════════════════════════
 // S20 · Die Ruinen bei Nacht, mit Viktors Traum (Tag 15, Fallback Tag 17)
@@ -977,11 +966,8 @@ scene("umb_storm", {
 });
 
 // ── Ereignisse ──
-// Die Müdigkeitszeile hat 57-arc1-rope.js schon (Szene umb_tired, Var umb_tired_day); diese hier springt nur ein, wenn es sie nicht gibt
-const MORNING_T = (s) => !(STORY.scenes && STORY.scenes.umb_tired) && (V(s, "umb_tired_day") || 0) === s.day && s.minutes < HM(10) && AT_C(s);
 const B_ON = F("umb_gw_b");
 W.events.push(
-  { id: "umb_tired_am", scene: "umb_tired_am", once: false, when: MORNING_T },
   // S20
   { id: "umb_ruins_ask", scene: "umb_ruins_ask", from: "17:30", to: "21:30",
     when: (s) => (s.day === 15 || s.day === 17) && AT_C(s) && RUINS_OK(s) && !s.flags.umb_ruins_asked },

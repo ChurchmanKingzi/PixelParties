@@ -8,34 +8,88 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.gideon` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Gideon ist neunzehn, trägt weiße Handschuhe und den Namen einer Firma, die es nur noch auf dem Papier gibt. Pryce & Hallam ist hohl und hängt an einem Schuldschein von Lucian Marrows Fonds. Seit er mit sechzehn neben seinem weinenden Vater im Auto saß, gilt für ihn ein Satz: Sei der, der die Akte hält. Er beobachtet, fragt beiläufig, was nie beiläufig ist, notiert alles zweimal, einmal wahr und einmal so, wie er es weitergibt. Der Hochmut ist Tarnung, aufgetragen mit der Kelle, von einem Jungen, der Angst hat, dass jemand merkt, dass das Geld weg ist. Antrieb: nie wieder so dazusitzen wie sein Vater.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Leise, knapp, höflich bis zur Beleidigung.** Er senkt die Stimme, wo andere laut werden. Kurze, fertige Sätze, oft mit einer Ein-Wort-Pointe: „There are no casual questions. Only questions asked casually.“
+- **Fragen statt Aussagen.** Er beantwortet eine Frage gern mit einer genaueren Frage und merkt sich die Antwort. Beleg: „Where did you say he goes at night? I only ask because I take an interest.“ (Bibel)
+- **Komplimente, die Spuren hinterlassen.** Lob ist bei ihm immer eine Bewertung: „You've beaten somebody worth beating. That makes you eligible.“
+- **Tick sparsam:** „How resourceful.“ höchstens einmal je Szene, meist gar nicht. Wenn er es ernst meint, sagt er es nicht.
+- **Körpersprache statt Gefühl:** Handschuhe Finger für Finger zurechtzupfen (`gideon_x_gloves_nervous`), Deck auf dem Filz ausrichten, um ein Thema zu schließen (`gideon_x_squares_deck`).
+- **Anrede für Rowan:** „Vance.“ (Bibel, `meet_gideon`, STYLE). Die Talks schreiben „Mr. Vance“. Vorschlag: „Mr. Vance“ nur, wenn er auf Abstand geht (kalt, förmlich); sonst „Vance“. „Rowan“ nie in Akt 1.
+- **NIE:** laut werden; schwören oder fluchen; „sorry“ (das ist Georgies Wort und er hasst es); über den Zustand der Firma reden („How is the business?“ ist die eine Frage, die er nicht beantwortet); Gefühle beim Namen nennen; über Fiona reden, außer spöttisch.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- *Begrüßung Stranger:* "Vance. You're standing where the light's best for reading my cards. Move a foot to the left, would you. Thank you."
+- *Begrüßung Friendly:* "Vance." He closes the notebook before you can see the page. "You're late for nothing. That's a good habit. Most people are early for nothing."
+- *Begrüßung Friend:* "Sit. No, the other chair; this one sees the door." A pause. "I'd prefer you saw it."
+- *Begrüßung Trusted (Akt 2+):* "I wrote one copy of today. Just the one. I thought you should know that."
+- *Ärger:* "You've told someone something about me. I can see it on them. Don't do it again; I'm a very poor enemy to have and a worse one to be."
+- *Verlegenheit:* He adjusts the left glove, then the right, then the left again. "The weather. It's very humid in the Tower."
+- *Freude, verborgen:* "You beat me." He squares the deck twice. "Properly. I'll want to go over turn six. Not now. Later. Tonight."
+- *Über sein Deck:* "Guardians don't attack. They wait for somebody to be impolite. It's astonishing how quickly that happens."
+- *Über Rowans Spiel:* "You never look at the board when you've decided. You look at me. It's the only thing you give away, and I'm keeping it."
+- *Über Georgie:* "She said sorry. After beating me. I'd have preferred she gloated; I'd know what to do with that."
+- *Wenn Rowan von der Firma weiß (`gideon_secret`, nur ab Friend und nur über `gideon_e2`):* "So. You know. I'd like to know what you'd like for it. No? Then I don't understand you at all, and I'll need some time."
+- *Wenn Rowan von den Handschuhen weiß (`gideon_x_sweats`, Vorschlag):* "Manners. I've always said manners. You'll keep saying it too."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Die Firma und Marrow** (`gideon_secret`): Pryce & Hallam ist hohl, verschuldet bei Marrows Fonds. Weiß in Akt 1 niemand. Darf in Akt 1 nur als Schatten erscheinen: das Kleingedruckte auf den Hüllen (town), „He is well.“ über den Vater (beach), die Geldbündel vom Festland, die hinter dem Bogen nichts wert sind. Aufdeckung erst über `gideon_e2` (Akt 2, ~Tag 62) oder später.
+- **Spitzel** (`gideon_secret`): Prepaid-Telefon, „sir“, Ziele: Viktors Karten, Inyas Donnerstage, Chucks Seekiste, das Archiv, Santángels Labor. Am Tag 14 meldet er Marrow Inyas Identität und deutet sie ihr gegenüber an. In Akt 1 höchstens Anni's Beobachtung „hours not in any timetable“ und die zwei Abschriften (`gideon_8`, ohne Erklärung). Kein Telefon auf der Bühne vor Akt 2.
+- **Die Handschuhe:** Seine Hände schwitzen. Er sagt „manners“ (`gideon_x_gloves_reason`). Neu (Vorschlag) `gideon_x_sweats`: erfahrbar ab Friend, nur durch Beobachtung (er zieht sie zum Mischen aus und wischt die Handflächen an der Hose ab, wenn er glaubt, keiner schaut).
+- **Die Geige** (`gideon_9`): ungeöffnet im schmalsten der vier Koffer. Hintergrund offen; Vorschlag: Sein Vater hat sie bezahlt, als noch Geld da war. Ab Friend als Frage erlaubt, Antwort erst Trusted.
+- **Fiona:** verborgener Schwarm (nur `05-helpers.js`, nicht in der Bibel). Er zeigt sich nur darin, dass er sie nie ansieht und ihre Bewunderer verhöhnt (Sammy, „the cove's witch“). Nie aussprechen; höchstens Rowan bemerkt es (bonfire: `gideon_x_edge_of_light`; tod: „to the far wall“).
+- **Grenze:** Act 1 kein Wort zum Visitor (Kanon v2: Gideon wird in Akt 2 später möglicherweise selbst Wirt).
 
 ## Wünsche und Ängste
-TODO
+- **Will:** die Akte halten, damit niemand ihm antun kann, was seinem Vater angetan wurde; einen garantierten Profivertrag (Marrows Köder); die Wahl zum First-Year Rep (verliert sie um elf Stimmen, `gideon_3`).
+- **Will, ohne es zu wissen:** dass jemand anständig zu ihm ist, ohne etwas zu wollen (Ashton, `gideon_like_5`).
+- **Fürchtet:** als Schuldnersohn und Spitzel entlarvt zu werden; bemitleidet zu werden; Orte, in die er nicht hineinsehen kann (die Cove).
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** Beobachtung (liest am Weggang, was jemand spielt), Gedächtnis, Selbstbeherrschung, Geduld am Tisch; zahlt Schulden pünktlich und persönlich, auch in der Cove; gratuliert makellos, wenn er verliert.
+- **Schwächen:** Er kann Freundlichkeit nicht lesen und hält sie für Taktik. Er verachtet die Commons-Leute dafür, dass sie so prekär sind wie er. Er genießt das Rechthaben zu sehr. Das Spielen ohne Einsatz oder Publikum fällt ihm schwer (`gideon_x_never_for_nothing`).
+- **Im Spiel:** Guardians of the Treasure Cave (Guardian Beasts). Er greift nie zuerst an, bestraft jeden, der es tut, und lebt für den Moment, kurz bevor der andere versteht.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Rowan ist ein Name, den das Büro von Hand eingetragen hat. Gideon liest seine Ergebnisse vor den eigenen. Er fragt, notiert, bietet nichts an. Optionen: auf seine Frage mit einer Gegenfrage antworten (`gideon_e1`, +1).
+- **Friendly (≤50):** Rowan ist eine interessante Akte. Angebote: Einschätzungen anderer Spieler („He plays as he eats“), Tisch auf der Terrasse. Themen: Ladder, die Wahl, die Häuser. Optionen: ihm etwas freiwillig erzählen (`gideon_like_2`, +1); ihn nach seinem Vater fragen (−1, `gideon_dislike_1`, wenn es um die Firma geht).
+- **Friend (≤75):** Rowan ist die Person, über die er nichts aufschreibt, und das beunruhigt ihn. Angebote: ein ehrliches Urteil über Rowans Spiel; eine Warnung über jemanden, ohne Quelle. Themen: Geige, Handschuhe, Ashton, warum er niemanden kennt. Optionen: ihn nicht bemitleiden, wenn er verliert; nicht über seine Schulter lesen.
+- **Trusted (≤100, Akt 2/3):** `gideon_e2`/`gideon_e3`. In Akt 1 nicht erreichbar.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `gideon_x_knows_nobody` (sieht den Campus, kennt niemanden): **weiß er es** → Gideon zeigt ihm von der Terrasse aus, wo er „seine“ Leute zählt, und zählt Rowan mit. **Nicht** → „I have an excellent view. It's wasted on most people.“
+- `gideon_x_georgie_egg` (Georgies Ei, nicht spielbar): **weiß er es** → er gibt zu, das Ei einmal fast gespielt zu haben, und es nicht getan zu haben. **Nicht** → er erwähnt Georgie nur als „Miss Santa“ und schließt das Thema mit dem Deck.
+- `gideon_x_runs_for_rep` / `gideon_3` (Wahl, elf Stimmen): **weiß er es** → nach der Wahl ein einziger ehrlicher Satz („Eleven. I'd counted on nine.“). **Nicht** → makellose Gratulation an Teobalt, sonst nichts.
+- `gideon_7` (Vater, steifer Stolz): **weiß er es** → „He is well.“ wird zu „He writes back on Tuesdays. Briefly.“ **Nicht** → nur „He is well.“
+- `gideon_secret`: **weiß er es** (Akt 2) → er versucht, Rowan zu kaufen, und versteht nicht, warum es nicht geht (`gideon_e2`). **Nicht** → Akt 1 immer.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Schon erzählt, nicht wiederholen:**
+  - `meet_gideon` / Fähre: der Tisch mit dem Messingrand, Inya abgewiesen; „There are no casual questions…“; nie Händeschütteln vor einer Partie; Tischregel; die Cove; Handschuhe = Manieren; aus einem Buch gelernt, dann vom Verlieren; „the moment just before“; Einladung in die Cove („People do not invite me to things.“); Geldbündel vom Festland.
+  - `isle_gideon`: liest Rowans Zeile vor der eigenen; „nobody in it whom I know“.
+  - `talk_gideon_post_placement`: 2–1 (Livvie Thana, Georgie Santa, Mikoto Yamaguchi); das Ei in eigener Hülle, „I find that I can't“.
+  - `talk_gideon_day2`: Rang 115; weiße matte Hüllen „every mark shows“; „Each house plays exactly as it eats“.
+  - `talk_gideon_classes`: Sammy „hearse“.
+  - `talk_gideon_club_fair`: Rep-Nominierung, „boy from Rare Hall with a clipboard“.
+  - `talk_gideon_bonfire` / `bf_*`: Inya auf der Planke geschlagen; Rand des Lichts bei Fionas Geistergeschichte.
+  - `talk_gideon_town`: Sanctioned, Pryce & Hallam im Kleingedruckten.
+  - `talk_gideon_beach`: schreibt sonntags dem Vater, „He is well.“
+  - `talk_gideon_week2`: drei Kopien des Zettels; „the person who holds the file is never the one in it“.
+  - `sf_defend` (Tag 12): verhöhnt „the cove's witch“.
+- **Feste Details:** Spectral Tower, Suite 5; vier Koffer, der schmalste mit der Geige; Rang 115 (Tag 2); Deck Ma/Hou/Hu Guardians; weiße Baumwollhandschuhe; schwarzes Notizbuch in der Innentasche; Wahl: 38 Stimmen, verloren um elf an Teobalt (Rare Hall).
+- **Flags, auf die künftiger Text reagieren MUSS:** `ferry_table_won`/`_lost`/`inya_won`/`inya_lost`/`settled` (Fährentisch); `gideon_invited` (Rowan lud ihn in die Cove ein, +3; bisher nur in isle gelesen, sollte in Woche 2 nachklingen).
+- **Flags ohne Leser (Haken):**
+  - `gideon_owed_answer` (Rowan gewann eine ehrliche Antwort): die stärkste offene Schuld. Gideon zahlt Schulden persönlich und sollte sie in Woche 2/3 von sich aus einlösen.
+  - `gideon_scouts_rowan`, `gideon_rule_stated`, `bf_watched_gideon`, `chal_gideon_no`, `rl_tm_gideon`, `wager_isle_gideon_*`.
+- **Offen im Code:** `gideon_3` (Wahlniederlage um elf Stimmen) wird nirgends erzählt. Die Wahl liegt laut Pool in Woche 2, Ergebnis fehlt.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Ashton:** Der Einzige, der nett zu ihm ist, ohne etwas zu wollen. Gideon kann das nicht einordnen und lässt ihn darum in Ruhe gewinnen, nie verlieren.
+- **Georgie:** Ihr „sorry“ nach dem Sieg hat ihn mehr getroffen als der Sieg. Er bewahrt ihr Ei auf und spielt es nicht.
+- **Magnus:** Nachbarsuite. Zwei Zahlenmenschen, die einander nicht trauen. Gideon hält Magnus' Modell für „a file without names in it“.
+- **Inya:** Er hat sie auf der Fähre abgewiesen und am Bonfire geschlagen. Er weiß, wer sie ist (ab Tag 14 gemeldet), und kann es nicht lassen, es anzudeuten.
+- **Anni:** Sie führt Buch über seine Stunden; er weiß es und findet es „the only competent surveillance on this island“.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

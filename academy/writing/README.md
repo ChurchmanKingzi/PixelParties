@@ -89,6 +89,20 @@ Wer eine Figur **nicht** schreibt, muss ihre Akte nicht lesen. Wer **keine** Fre
 6. **Akt-Grenzen.** `mustNotHint` des Akts (im Briefing) ist hart. Was dort steht, wird nicht angedeutet.
 7. **Figuren klingen wie in ihrer Akte.** Stimme und Dialogproben in `profile.md`, Grundlage `voice`/`lines` der Bibel. Wer eine Zeile schreibt, die so in keiner Probe klingen könnte, prüft sie noch einmal.
 
+8. **Namensmarken.** `[[id|Beschreibung]]` zeigt den Namen, sobald Rowan die Figur kennt (`met_<id>`), sonst die Beschreibung. Die Beschreibung muss zur Bibel passen (`look`) und darf nicht so tun, als wäre die Figur fremd, wenn Rowan sie sicher kennt.
+9. **Dates und Verabredungen** sind die heikelsten Stellen: Vor dem Schreiben mit `node academy/tools/writing/state.js <figur> --day N` alles prüfen, was Rowan bis dahin über die Partnerin weiß (Fähre, Truth or Dare, Freetime), und nichts davon als neu erzählen oder erfragen.
+
+## Feste Fakten des Spielgestalters
+
+Diese Angaben sind entschieden (Spielgestalter 8.12.2026) und gelten vor jedem anderen Text:
+
+- **Commons:** Die Bungalowreihe hat **acht** Dächer (Bungalow 1–8; 8 ist die Waschküche, ein Bungalow 9 existiert nicht). In den Commons wohnen **18** Studierende. Gäste (z. B. Freddie aus dem Spectral Tower) können beim Essen dazukommen; dann stimmt in diesem Moment eine andere Kopfzahl.
+- **Placements:** zwei Domes mit je **zehn** Tischen, **zwei** Stühle je Tisch (20 Tische, 40 Stühle; neben Rowans Tisch spielen 19 andere).
+- **Fähre:** nur **mittwochs und samstags** (die Anreise am Montag, Tag 1, ist die Sonderfahrt der Akademie). Der **Arzt** kommt **donnerstags** mit seinem eigenen Boot; die übrige Woche ist Camille auf der Krankenstation allein.
+- **Pippa** hat **nur** ihre analoge Filmkamera (kein Display, kein Handy-Foto) und fotografiert **sich selbst nie**. Das ist eine ihrer wichtigsten Eigenschaften.
+- **Rowans Bett** ist ab dem Auspacken (`room_unpack`) fest: `ROWAN_BED(s)` in `src/05-helpers.js` gibt `"window"` (Fensterbett rechts, teal, Meerblick) oder `"wall"` (Wandbett links neben Baylee, unter dem Poster, brick-red). Jeder Text über Rowans Bett, den Platz an seinem Bett oder den Blick von dort prüft das. Nathan hat jeweils das andere, Baylee das mittlere.
+- **Viktor** ist Prof. Aleksander Hales einziger Sohn (Commons, Bungalow 5), nicht der Bruder eines Verschwundenen.
+
 ## Nach dem Schreiben (Pflicht)
 
 1. **Szenenkarte schreiben/ergänzen.** Neue Szene: Karte anlegen (oder `sync.js` legt sie mit TODOs an) und **alle** Handabschnitte füllen. Bei Änderungen „Festgelegt“ nachziehen.

@@ -8,34 +8,116 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.nathan` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf der Insel und der erste, der Rowans Armut als bloße Tatsache behandelt („he's also broke, it's fine“). Er sagt die taktlose Wahrheit, lacht zuerst über sich selbst und ist ehrlich verblüfft, wenn es wehtut. Unter dem Lärm steckt ein Junge, dem man jahrelang „dumm“ gesagt hat (Legasthenie, erst mit vierzehn erkannt) und der beschlossen hat, wenigstens im Ehrlichsein der Beste zu sein. Er kam auf die Insel, um ein anderes Wort zu werden als „Nathan, SHUT UP“. Der Spieler soll ihn erst anstrengend finden und dann, gegen den eigenen Willen, gern haben.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Laut, schnell, Brinehaven.** Großbuchstaben für Betonung, viele Ausrufe, keine Pause zwischen Denken und Mund. Beleg: „I'm going to be in so many clubs. I'm going to be a club.“
+- **Lacht zuerst.** Die Pointe kommt bei ihm, bevor jemand anders lachen kann; wenn keiner lacht, hängt er eine zweite an.
+- **Die stille Kehrseite:** Ein- bis zweimal je Szene höchstens wird er leise, und der Text sagt es ausdrücklich („Quieter than you've ever heard him.“, „at about half his usual volume“). Das ist sein stärkstes Mittel und darf nicht abgenutzt werden. Beleg: „He can't help being big. Don't. He hears it all the time.“
+- **Tic, selten:** „No offense“, immer NACH der Beleidigung, nie davor, höchstens einmal je Szene. Beleg: „And that one's Gideon. I put him under the bed. No offense to Gideon.“
+- **Wörtlich und ohne Ironie.** Sarkasmus versteht er nicht und fragt nach („Is that — was that sarcasm?“). Flüstern macht ihn nervös. Er selbst ist nie sarkastisch.
+- **Anrede:** im Code „Rowan!“ (oft mit Ausrufezeichen) und gelegentlich „Wildcard“. Die Bibel nennt „Laundry“ als Spitznamen; der Code benutzt ihn nie (s. Kontinuität). Empfehlung: „Laundry“ erst einführen, wenn eine Szene ihn ausdrücklich erfindet, sonst nicht.
+- **Lieblingsfiguren der Sprache:** Familien- und Essenvergleiche („It's basically Thanksgiving.“), „Unit.“, „EVIDENCE.“, Mama zitieren.
+- **Was er NIE sagt:** etwas hinter jemandes Rücken, das er nicht auch ins Gesicht sagen würde; eine Lüge (auch keine Notlüge, er kann es schlicht nicht); „I'm stupid“ als Witz über sich selbst (das Wort fasst er nicht an); jemanden wegen Geld klein machen.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- *Begrüßung, Stranger:* „ROWAN! Bungalow seven! Me! Nathan! You knew that. I'm saying it anyway, it's good to say.“
+- *Begrüßung, Friendly:* „There he is! My roommate! Top ten! Broke! It's FINE!“ A beat. „No offense. It's a compliment. Both halves.“
+- *Begrüßung, Friend:* „Saved you the end of the bench. I sat on it with my whole leg so nobody else could. It took effort.“
+- *Begrüßung, Trusted:* „You're back.“ Not loud, for once. „Good. I don't like it when the bunk's empty. Rule seven. I just made it up.“
+- *Ärger (Ungerechtigkeit gegen Kleinere):* „He took a card off a first-year who's like THIS tall. In front of everyone. So I said it in front of everyone. That's how it works.“
+- *Ärger (jemand nennt ihn dumm):* „Say it again.“ Very quiet, which is worse. „No. Don't. I heard it the first time. I always hear it the first time.“
+- *Verlegenheit (bei Nettigkeit erwischt):* „It was a SPARE. I had spares. I didn't buy them for you, I bought them for — the spares. Take them. Shut up. No offense.“
+- *Freude (Sieg):* „I WON! I won a ranked game with six old guys who hate each other! War Room, baby! Thanksgiving!“
+- *Freude (still):* „Best month I've ever had“ ist in fd_walk vergeben; Alternative: „Nobody here's said shut up to me in three weeks. I counted. I'm good at counting things I like.“
+- *Karten/Deck:* „My deck's six old guys arguing. Your deck's a guy who already won and is waiting for everybody to notice. That's the difference, Rowan.“
+- *Wenn Rowan ein Geheimnis kennt (`freya_nathan_secret`):* „You know I know. And I know you know. And I haven't told ANYONE.“ He looks almost frightened of himself. „I bought a book about MOTHS for this.“
+- *Wenn Rowan `nathan_8` kennt (Trusted, spät):* „You didn't make a face. When I told you. Everybody makes the face.“ A pause. „Thanks for not having a face.“
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **„Dumm“ (`nathan_8`, `nathan_want`, `nathan_fear`):** Legasthenie, erst mit vierzehn erkannt; Lehrer und zwei Brüder nannten ihn „thick“. Wer es weiß: seine Familie. Auf der Insel niemand. Bibel: „Only if you are a real Friend before the end of September.“ In Akt 1 also nur ab Friend, frühestens Woche 3, als einziger leiser Satz ohne Pointe. Rowan darf es nicht aus dem Notizbuch erraten (die Rechtschreibung im Notizbuch bleibt unkommentiert).
+- **Das Freya-Geheimnis (`freya_nathan_secret` / `_told`):** Sein erstes echtes Geheimnis. Er hält es, mit Mottenbuch als Tarnung. Darf in Freetime nur über Andeutung aufgegriffen werden, nie ausgesprochen, solange `freya_open` nicht gelaufen ist.
+- **Brant Kessler (Bibel, Woche 2):** Er hat Brant öffentlich wegen erpresster Karten von Tomis Kundschaft gestellt und dafür seine eigenen Rares verloren; er will es „handle“. Im Code noch nicht erzählt. Freetime darf es ab Woche 2 einführen; Bibel e2 („back him up once against Brant“) ist das Ereignis dazu.
+- **Gast-Bezug:** Nathan kann ab Tag 27 der Wirt `{H}` sein. In Akt 1 gibt es dazu nichts, kein Vorzeichen, kein Abschied, keine Sonderbehandlung (RULES 9). Seine Akt-1-Szenen sind so geschrieben, dass sie später nachhallen können, aber jetzt nur das sind, was sie sind.
 
 ## Wünsche und Ängste
-TODO
+- **Will:** beweisen, dass er nicht der Dumme ist; ein anderes Wort werden als „SHUT UP“ (`nathan_x_shut_up`); ins Battle Team (er will „very, VERY visible“ sein); dass jemand das Notizbuch bis zum Ende anhört (`nathan_like_4`).
+- **Will auch:** dass Rowan sein Wort hält (`nathan_like_5`). Wenn Rowan etwas verspricht und es hält, merkt Nathan sich das laut.
+- **Fürchtet:** ausgelacht zu werden für etwas, wofür er nichts kann (`nathan_fear`). Er sagt selbst, er habe ständig Angst und mache es nur lauter (`nathan_x_always_scared`, sicher bekannt). Er fürchtet Flüstern, weil dann etwas nicht stimmt.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:**
+  - Ehrlichkeit ohne Rest. Loyalität, die laut ist (`nathan_5`).
+  - Er liest alles, was an einer Wand hängt.
+  - Er merkt, wenn ein Bett leer ist (`nathan_x_checked_bunk`), und lässt das Verandalicht an.
+  - Er stellt sich vor Kleinere (`nathan_dislike_3`).
+  - Er kann sich entschuldigen, sobald man es ihm langsam erklärt.
+- **Schwächen:**
+  - Kann keine Neuigkeit halten (`nathan_x_tells_everyone`), außer der einen von Freya.
+  - Taktlos.
+  - Wettet auf sich selbst und schuldet Tomi Geld (`nathan_4`).
+  - Verliert Socken, Handtücher, Zeit.
+  - Hält Laut für Mut.
+  - Will Dinge „handle“, allein.
+  - Kann nicht schwimmen und ist trotzdem im Schwimmteam.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Er findet Rowan sofort großartig, Stufe hin oder her. Bei niedriger Zuneigung ist er derselbe laute Nathan, nur hört er nicht zu. Er erzählt, statt zu fragen. Optionen: seine taktlose Frage gerade beantworten (Bibel e1, +), ihn anschnauzen (−, er wird lauter).
+- **Friendly (26–50):** Er sucht Rowan aktiv, schickt ihn zur Ladder-Tafel (`nathan_x_cant_look`), liest ihm aus dem Notizbuch vor. Er bietet Essen an. Themen: Brüder, Mama, Lilia Mann, Umbra-Theorien. Optionen: dem Notizbuch zuhören, ohne zu lachen (+, `nathan_like_4`); ihn „stupid“ nennen (−3, `nathan_dislike_1`).
+- **Friend (51–75):** Er wird an Rowans Seite leiser. Er schenkt die Ersatzhüllen und sagt etwas ungeschickt Liebes (Bibel e2: „could beat you with a phone“). Er lässt sich von Rowan sagen, dass er etwas nicht allein „handle“ soll. Themen: Brant, Sonntagsanruf (`nathan_7`), spät `nathan_8`. Optionen: ihn gegen Brant unterstützen (+), versprechen und halten (+).
+- **Trusted (76–100, ab Tag 7 theoretisch erreichbar):** Er erzählt den Satz über die Schule. Er macht Raumregeln, die eigentlich für Rowan sind. Er fragt, statt zu erzählen. Optionen: ihm sagen, dass er nicht dumm ist (+), ohne Pathos. Kein Abschiedston, keine Vorahnung (RULES 9).
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `nathan_x_shut_up` (Zuhause ist er „Nathan, SHUT UP“) → **weiß er:** Wenn Rowan ihn mitten im Redeschwall nicht unterbricht, bemerkt Nathan es: „You let me finish. Nobody lets me finish.“ **Weiß er nicht:** Nathan erwähnt den Satz von zuhause beiläufig als Witz, nie als Wunde.
+- `freya_nathan_secret` → **weiß er:** Codewort „moths“, ein Blick, nichts weiter. **Weiß er nicht:** Nathan redet über Motten, als wären sie sein Hobby, und Rowan wundert sich zu Recht.
+- `nathan_x_checked_bunk` (zweimal nachts nach Rowan gesehen) → **weiß er:** Rowan kann sich bedanken; Nathan streitet es lautstark ab („I was checking for MOTHS“). **Weiß er nicht:** Das Verandalicht bleibt kommentarlos an.
+- `nathan_6` / Notizbuch → **weiß er:** Nathan liest neue Seiten vor (Seite 12 „Rowan says real“, Seite 14 Haizahn). **Weiß er nicht:** Er stellt das Notizbuch erst vor, ohne Seitenzahl.
+- `nathan_x_bet_no_wildcard` → **weiß er:** „I bet you weren't on the boat. I lost four coins. Best four coins I ever lost.“ **Weiß er nicht:** nicht erwähnen (Nathan schämt sich nicht, aber er vergisst es).
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Nicht wiederholen:**
+  - „friendly chainsaw“ (supper_call, first_night)
+  - Die Angst-Beichte der ersten Nacht (first_night: „always scared“, „far from home“)
+  - Lilia Mann am Quad (or_season)
+  - Haizahn für drei SC (Freetime town)
+  - Kanonenkugel auf die Rare-Hall-Matte (Freetime beach)
+  - Drei Siege, fünf Niederlagen (Freetime week2)
+  - Muschel-Kanugeschichte (bf_ghost / Freetime bonfire)
+  - „Tell the spoon“ (Freetime evening1)
+  - „Best month I've ever had“ (fd_walk, Tag 26)
+  - Krabbe in den Notizen
+- **Feste Details:**
+  - Brüder Dom (ältester), Nicky, Nathan, Paulie (11). Eltern Sal (Klempner) und Angie (Zahnarztempfang) laut Bibel; im Code noch nicht genannt.
+  - Duffel „OPEN ME AND DIE“ / „please don't“.
+  - Grau ist die beste Farbe.
+  - Notizbuch: grün, viertes Fach; Bibel-Titel „STUFF THEY DON'T WANT ME TO KNOW (ME SPECIFICALLY)“.
+  - Clubs: Astronomie (klare Mittwoche), Schwimmteam aus Versehen.
+  - Raumregeln B7 (Regel 4: Nichtsagen ist erlaubt).
+  - Schuldet Tomi sechs.
+  - Deck War Room (War Counselors).
+  - Kühe aus Baylees Schlafreden: Marigold, Big Ruth, Professor.
+- **Running Gags:** Baylee repariert Dinge, die nicht kaputt sind; Ladder nicht ansehen können; „It's FINE“; Bex' Sendung hören, ohne ihr Gesicht zu kennen (Bibel, im Code offen).
+- **Ungelesene Flags als Anknüpfung:**
+  - `nathan_gave_booster`: Rowan nahm einen von Mamas drei Boostern; Mama bekam eine SMS. Später: „Mom asks if the booster worked. I said YES. Did it?“
+  - `nathan_gift_refused`: Nathan bietet nie wieder einen Booster an, aber Essen.
+  - `nathan_gave_tour`
+  - `nathan_bet_test`
+  - `chal_nathan_no`: Nathan fordert trotzdem jede Woche heraus, laut.
+  - `pl_nathan_rana`
+  - `rel_nathan_baylee`
+  - `t8_leo_nathan`, `t8_luz_nathan`
+  - `told_row_laundromat`, `row_knows_handle` (gelesen in evening1; weiter nutzen: Nathan erzählt jedem vom Top-Ten-Platz, aber nicht vom Handle, wenn Rowan es nicht will)
+- **Widerspruch Bibel/Code:** „Laundry“ und „Big Guy“ (Bibel-Bonds, Gast-Hinweis) erscheinen im Code nie.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Baylee:** „Nathan talks; Baylee listens.“ Nathan übersetzt Baylee für alle anderen und liegt dabei oft falsch („I THINK that's Baylee for 'I love you'“). Bei der Kalbgeschichte hat Nathan geweint; er erzählt das selbst, laut.
+- **Ed:** der einzige, der dem Notizbuch jedes Wort glaubt. Zusammen sind sie gefährlich für Zäune.
+- **Tomi:** Gläubiger und Märchenverkäufer (Umbra-Klasse). Nathan zahlt nicht und wettet weiter.
+- **Freya:** Ihr Geheimnis ist sein erstes. Er ist stolz darauf, wie auf eine Medaille.
+- **Fiona:** „The spooky one!“ Sie hat ihn zu Truth or Dare nicht eingeladen, und er gibt ihr recht.
+- **Brant Kessler:** Gegner ab Woche 2 (Bibel), im Code offen.
+- **Mama Odalys:** die einzige, die ihn zum Schweigen bringt, meist mit Essen.
+- **Sammy:** hält ihm die Tür auf, auch wenn er gar nicht an der Tür ist.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

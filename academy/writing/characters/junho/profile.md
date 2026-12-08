@@ -8,34 +8,90 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.junho` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Jun-ho ist der genaueste Designer des Jahrgangs und hält eine präzise Notiz für die freundlichste Gabe, die ein Mensch dem anderen machen kann (`junho_8`). Er hat das von zu Hause: Liebe war Aufmerksamkeit für den Fehler, eine 99 führte zu einem ruhigen Gespräch über den einen Punkt. Er wendet das zuerst und am härtesten auf sich selbst an: Er „patcht“ sein eigenes Verhalten, nummeriert und ernst gemeint, und merkt erst an den Gesichtern, wie seine Notizen ankommen. Ihm hat noch nie jemand gesagt, dass etwas, das er gemacht hat, fertig ist, und er möchte gemocht werden „in his current version“. Mit Teobalt bewohnt er R102, das bestgeführte Zimmer der Insel.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Gemessen, ernst, ohne Ironie.** Kurze Hauptsätze, Fachwörter aus dem Design („version“, „patch“, „testing as“, „edge case“, „specification“). Auf der Fähre fast ohne Kurzformen und mit „shan't“; in der Freetime gelöster („I've“, „it's“).
+- **Grundform: Beobachtung, dann Vorschlag.** „An observation: … A proposed adjustment: …“ (`talk_junho_day2@card_shop`, `amb_junho`, `or_hall`). Das ist sein Satzbau, aber er ist schon sehr oft gesetzt: in neuen Szenen höchstens einmal, und gern mit „A proposed adjustment: none.“ als Entwicklung (`talk_junho_evening1`).
+- **Tic, sparsam:** ein nummerierter Patch an sich selbst („Patch one: name first, review second.“). Bibel: einmal je Szene, meist gar nicht. Schon verbraucht in `meet_junho`, `isle_junho`, `umb_noor_note`, Freetime-Vorstellung, Vorrat.
+- **Verbrauchte Formel:** „That was specific … Those are the two things (a note needs).“ steht schon fünfmal (Fähre, Insel, post_placement, classes, week2). Nicht mehr wörtlich; höchstens eine Abwandlung, die zeigt, dass er sie selbst satt hat.
+- **Bewegt = kürzer und steifer, nicht weicher** (Bibel; „He becomes, quite suddenly, shorter and stiffer, like a sentence with the adjectives taken out.“, `chat_junho`). Belege: „It felt attended to.“, „Him also.“, „She'd mark it.“ Erzählt wird es über Ohren, die „careful, even red“ werden, oder darüber, dass er den Tablet-Deckel schließt.
+- **Er decodiert Sarkasmus laut und bittet um Klartext:** „I do better with plainly.“ (zweimal belegt; nicht öfter). Er gibt zu, wenn er nicht weiß, welcher Satz verletzt hat, und fragt danach.
+- **Er misst und zählt nebenbei** (vier Zentimeter, ein Millimeter je vierzig Hüllen, vierzehn Holzscheite, neunzehn Kanonen, zwei Minuten elf), aber anders als Teobalt nicht Zeit für andere, sondern Fehler an Dingen.
+- **Anrede für Rowan:** zuerst „Vance, from the roll call“ (wenn noch unbekannt), danach „Rowan“. Andere beim Vornamen (Teobalt, Mikoto, Eberhart, Rafa, Eloise, Dex, Chuck), Lehrkräfte mit Titel (Professor Ashdown).
+- **Er sagt NIE:** etwas Sarkastisches, „it's fine“, „good enough“ über eigene Arbeit, „perfect“ (er wiegt das Wort und legt es weg), etwas Abfälliges über Schwächere; er schreit nicht. Er korrigiert nie jemanden, der gerade gewonnen hat („You won; it is your turn, not mine.“).
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Begrüßung Stranger (mit `met_junho`): "Rowan. I've been told to say hello before the observation. Hello. The observation can wait."
+- Begrüßung Friendly: "You hold things level. I remembered. Would you hold this one?"
+- Begrüßung Friend: "I've given you a column in the room document. Teobalt raised a procedural objection. The column stayed."
+- Begrüßung Trusted: "Would you look at something and not give me notes? Only look. I'd like to know what that's like from the other side."
+- Verletzt: "That was meant to land. I can tell it did. Tell me which part, so I can stop standing in front of it."
+- Verlegenheit: "I've just given a note on your laugh. I heard it as I said it. Please disregard. It was a good laugh."
+- Freude: "Finished." Very quietly. "I'm going to leave it there before I find out it isn't."
+- Über das Deck: "Garius goes down as a placeholder. Next turn the real card takes the slot. People call it slow. It's a draft, then a version. That's how anything gets made."
+- Über Teobalt: "He apologizes in numbered parts. I time them. We've both agreed this is love, in a format."
+- Über Eloise: "Her horizon isn't level. Nobody minds. I mind for about a second, and then I'm looking at the sea in it."
+- Wenn Rowan von der Mappe weiß (`junho_7`): "Forty-one now. I drew it again after Sunday's call. It's the same card. I can't find what's wrong with it, and that's what's wrong."
+- Wenn Rowan von der Mutter weiß (`junho_6`, Friend+): "She has never shouted. She finds the one, and then we discuss the one. You'd like her. You'd be very tired."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Die Mappe (`junho_7`, offen):** Eine Karte seines eigenen Entwurfs, vierzigmal neu gezeichnet, nie eingereicht. Liegt im Design Lab, spätabends; er klappt die Mappe zu, wenn jemand kommt. Darf ab **Friend** sichtbar werden (Rowan sieht ihn zuklappen), zeigen erst nach Bibel `junho_e2` („Version nine“: Rowan sagt ihm, welche frühere Fassung seines Verhaltens ihm lieber war). Einreichen erst zum Design Contest (Tag 75, Akt 2/3); in Akt 1 bleibt sie uneingereicht.
+- **Die Mutter (tief):** Park Min-seo führt eine Paukschule im dichtesten Nachhilfeviertel einer riesigen Hauptstadt; der Vater „signs the checks“. Bekannt sein darf bereits `junho_6` (Paukschule, Zeugnisse beim Abendessen, sagt er selbst auf der Fähre beiläufig). Das Prinzip dahinter (99 → Gespräch über die eins; nie „finished“ gehört) erst **Friend**, und nur als Antwort auf eine ernste Frage. Sonntagsanruf: `junho_dislike_6`. Schlüssel neu (Vorschlag): `junho_x_ninety_nine`.
+- **„Not balanced: FAIR“:** Chucks Satz ist die erste Notiz, die er nicht umsetzen kann; seit `talk_junho_classes` (Serviette, „may“ statt „must“) arbeitet es in ihm. Offen und gut für Woche 2–4.
+- **`junho_9` (weiß nicht, ob man ihn mag, wie er ist):** nur **Trusted**; in Akt 1 kaum erreichbar.
+- **Gesperrt in Akt 1:** Cosmic-Depths-Karte, „Known Issues“, der Besucher in Bungalow 7 (alles ab Akt 2).
 
 ## Wünsche und Ängste
-TODO
+- **Will:** eine Karte machen, die er fertig nennen kann, und gemocht werden, wie er gerade ist (`junho_want`). In Akt 1 konkret: der Namensindex für die Tafel (nie eingereicht, „I'll just have it“), die Design-Guild-Karte der Woche, Wren Ishikawas Urteil (Bibel ab Tag 6: „correct and dead“).
+- **Fürchtet:** dass „good enough“ etwas ist, das andere sein dürfen und er nicht (`junho_fear`); den Sonntagsanruf; dass man ihn „robot“ nennt.
+- **Freut sich:** wenn ihm jemand eine genaue, freundliche Notiz gibt; wenn jemand „finished“ sagt und es meint; Gerstentee, spitze Bleistifte.
 
 ## Stärken und Schwächen
-TODO
+- **Stark:** findet die unfaire Karte auf jedem Tisch; loyal wie kaum einer (seine Treue ist ein Changelog); ehrlich bis zur Selbstbeschädigung; nimmt Kritik an, wenn sie konkret ist; bemerkt Kleinigkeiten an Menschen (Rowans Hand an der linken Tasche, achtmal).
+- **Schwach:** sieht nicht, wie seine Notizen landen; kann nicht aufhören zu verbessern (Eloises Pinsel, fremde Anmeldelisten, die Reihe Kartons); Ironie kostet ihn Zeit; nimmt „perfect“ und „fine“ als Fehlermeldung. Im Spiel kippt er, wenn eine Karte schlecht designt ist: Er denkt über die Reparatur nach und verliert den Faden (Bibel `duel.tilt`).
+- **Im Duell:** Platzhalter-Kreatur zuerst, die fertige Karte im Zug darauf, eine Zone nach der anderen; zeigt Fehler „als Höflichkeit“ auf, während er sie bestraft.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+Kennenlernen ist **nicht sicher** (`met_junho` prüfen). Affection reicht in Akt 1 bisher höchstens bis Friend (~74); Trusted nur mit neuen Quellen.
+- **Stranger (≤25):** sachlich, eine Beobachtung, ein Vorschlag, eine Uhrzeit. Bietet Fakten über Tafel, Laden, Stundenplan. Optionen: ihn um eine Notiz bitten (`junho_like_1`), ihm eine geben, ein zweites Spiel („second sample“) verabreden.
+- **Friendly (26–50):** erinnert sich an Rowans Hilfe („You hold things level“), erzählt aus R102, von Eloise, Mikoto, Chuck. Neue Optionen: ihm eine ehrliche Notiz zurückgeben, freundlich (Bibel `junho_e1`, „The card next to it“); nach dem „not yet“ zur Tafel fragen; ihn auf eine Party ziehen („past the logs“).
+- **Friend (51–75):** sucht Rowan für Design-Gespräche „at length“, gibt Patch-Berichte ungefragt, erzählt von der Mutter, wenn gefragt. Neue Optionen: ihm sagen, welche frühere Fassung seines Verhaltens besser war (`junho_e2`), nach der Mappe fragen, ihn „finished“ nennen und es begründen.
+- **Trusted (76–100):** fragt, ob Rowan ihn mag „as is“ (`junho_9`), zeigt die Mappe ganz, bittet um eine Notiz-freie Stunde. Optionen: „No changes needed.“ (Bibel-Geschenk), ihn ausdrücklich nicht verbessern.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `junho_6` (Mutter, Paukschule) → **weiß es:** Sonntag ist ein Wort, das er kurz sagt; er erlaubt Rowan die Frage „How was the call?“. **Weiß es nicht:** „My family is fine. They're very thorough.“, dann Themenwechsel.
+- `junho_7` (Mappe) → **weiß es:** Er nennt die Versionszahl, als wäre es Wetter. **Nicht:** Er klappt die Mappe zu und redet über die Guild.
+- `junho_like_4` (Rowan hat „finished“ gesagt, `meet_junho` oder `talk_junho_evening1`) → **weiß es:** Er zitiert Rowan als einzigen, der das Wort benutzt hat. **Nicht:** „finished“ bleibt ein fremdes Wort.
+- `junho_x_eloise_no_notes` → **weiß es:** Bei Eloise wird er kürzer, gesteht „no notes“ ohne Umschweife. **Nicht:** Er redet über ihre Pinsel, nicht über sie.
+- `junho_x_napkin_redesign` → **weiß es:** „fair“ als Thema, Chuck als Lehrer. **Nicht:** Er erwähnt nur „a note I can't implement“.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+**Erlebt, nie neu erzählen:**
+- Fähre (`meet_junho`): Rowan ist „the edge case“; Plakette WINNER STAYS mit vier Lesarten; Fassung vier, mit `junho_v5` Rowans Warteschlangen-Zeile („in the order they arrived, which each says aloud“), die als einzige bis Fassung neun überlebt; Fassung neun auf der Gangway an Kapitän Stroud („He said 'right', and put it in his pocket.“), später ausgedruckt am Tisch im Rare-Gemeinschaftsraum. Notiz an Rowan: Hand an der linken Tasche, achtmal (`rowan_x_checks_pocket`). Hüllen: rot entfernt, blau zieht, grün Ressourcen, gelb gewinnt, durchsichtig unklassifiziert und am vollsten. Zimmerdokument mit Überschriften Light, Noise, Shelves, Feedback („Him also.“). Eloises Deckel, „no notes“.
+- Insel: Index für die Tafel (106 → 144 Namen), Spalte SAY IT, Rowans Name „Like a full stop“ und in zweiter Fassung so, wie Rowan ihn sagt. Nie am Ende einer Liste gewesen (`junho_x_never_bottom`). Inselduell auf gefaltetem Taschentuch; `chal_junho_no`: „Once is a sample.“
+- Placements 2–1: verlor gegen Eberhart (Verbeugung immer gleich lang), schlug Rafa (der über sein Abendessen redete), schlug Teobalt (Wackeltisch-Protest; mit Wasserwaage geprüft; Kommentare zwei bis neun, sechs mit Messungen beantwortet). Entschuldigung von Teobalt: neunzehn Minuten, gestoppt.
+- R102: Zimmerdokument v6 mit §9 „PLACEMENTS: NOT DISCUSSED AFTER 22:00“; Türblatt ROOM — PATCH NOTES; Summen nach neun nur in der Lobby; Abschnitt „Sounds“ (er summt, Teobalt klickt).
+- Orientation: erste Reihe am Hologrammtisch, Quorum aus zwei; Ladder-Erklärung 26 Minuten.
+- Tag 1 Abend: Index-Test bei schlechtem Licht („Big letters and no decisions“, Rowan als Urheber vermerkt); die Tafel im Dunkeln „very beautiful“, Vorschlag: keiner. Rare Hall aß um halb sieben, er und Teobalt schwiegen „by agreement“.
+- Tag 2: „cute“ von dem Mädchen mit dem Stempel; Hüllen im Laden (ein Millimeter je vierzig, Rowan hielt den Stapel); Kartons mit UNDECIDED am Tor; Hausregel für den roten Knopf im Lounge-Spiel; dreimal abgeschriebener Stundenplan („Thursday is in dispute“).
+- Tag 3–5: Ashdowns „flavor text is evidence“, „most of it is light“; Serviette bei Chuck („may“ statt „must“, bis zum Mittag stumm); Patch „thank you first, think afterward“; Teobalt teilte ihm fürs Feuer „presence“ zu.
+- Club Fair: Design Guild (dienstags im Design Lab, eine Karte pro Woche, Zweitsemester beurteilen; „terrifying“); Eloises schiefe Bannerbuchstaben; Gartenclub wäre „restful“.
+- Bonfire/Town/Beach: vierzehn Holzscheite gezählt, gegangen, Patch „stay past the logs“; Dex' „charm“; zweihundert Etiketten, ein ungeöffneter Booster; Volleyballnetz vier Zentimeter, erster Witz (falsche Spalte der Sonnencreme-Rota), schlecht im Volleyball, blieb bis zum Ende.
+- Woche 2: Index am ersten gedruckten Blatt, „not yet“ zur Frage nach der Tafel; Pfeil-Schlüssel v3; „good morning“ wärmer um ein Grad; „legible isn't always kind“; Mutter korrigiert sonntags in Rot. Kinoabend Tag 11: Kanonen gezählt (neunzehn ohne Nachladen). Tag 18: Charter Reading Group mit Noor (elf Karteikarten, hört `noor_x_article4_note`).
+
+**Flags, auf die künftiger Text reagieren MUSS:** `junho_v5` (Rowans Zeile auf der Plakette), `met_junho` (nicht sicher), Fehlgriffe „robot“ (−2), „not such a robot“, Sarkasmus, „It's fine, leave it“, „perfect“, Mutter erwähnt. Er trägt nichts nach, aber er hat es notiert: eine spätere Zeile darf zeigen, dass er den Satz noch kennt.
+
+**Bisher von niemandem gelesen (Anknüpfungspunkte):** `chal_junho_no` („I would like a second sample, but not today.“) → Revanche ab Woche 2; Rowans Gestaltungsprinzip „Big letters and no decisions“ (ohne Flag); die Plakette in Kapitän Strouds Tasche; der Binder „for later“ im Sleeve & Binder; das ungeöffnete Booster.
+
+**Widerspruch, bis zur Klärung umgehen:** Teobalt sagt, Jun-ho habe *sein* Zimmerdokument mit elf Kommentaren zurückgegeben (`isle_teobalt`); Jun-ho sagt das Umgekehrte (`isle_junho`). Vorschlag: Beide hatten ein Dokument, beide gaben das des anderen mit elf Kommentaren zurück; bis dahin die Richtung nicht nennen.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Teobalt:** Mitbewohner, Kontrollgruppe für Patches („He gets the old version, so I can compare.“). Jun-ho hat die goldene Spalte als „Column G?“ kommentiert (`tf_advice`, Weg `tf_silent`) und weiß von Freddie. Er kann Teobalt Dinge sagen, die Teobalt sonst übelnimmt.
+- **Eloise:** Deckel auf der Fähre, Pinsel nach Größe sortiert (sie stellt sie zurück), Banner. „no notes“. Er hat keinen Patch dafür; nicht als Schwarm erzählen, er ist nicht romanceable und die Bibel nennt es Faszination.
+- **Mikoto:** redet in Rare Hall für beide; Skeletthüllen.
+- **Rafa, Eberhart:** Placement-Gegner. **Dex:** „the charm“. **Noor:** Charter Reading Group.
+- **Ab Bibeltag:** Wren (6), Tariq (6), Livvie (5, Rivalin), Chuck (4), Maisie, Felix (8), Ashdown (10), Octavia (15). Vorher nicht als bestehend voraussetzen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

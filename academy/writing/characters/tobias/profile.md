@@ -8,34 +8,76 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.tobias` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ein Boxer mit Manieren. Er ist in Saltgate im Heim aufgewachsen, von seiner Schwester Keeley getrennt, und schickt ihr jeden Monat Geld. Die Akademie hält er für einen „club for fat cats“, und er ist gekommen, um sie auszurauben: Von denen, die es nicht merken, für die, die nichts haben. Gegenüber Armen, Kleinen und Gehänselten ist er tadellos anständig; gegenüber Reichtum, der sich für ein Recht hält, still frech. Sein erster Monat ist der Anfang eines Risses in seiner Theorie über die Reichen (Jessica, ab Tag 14), noch nicht der Bruch (Brant, Akt 2).
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Kurz, ruhig, eben.** Er hebt nie die Stimme; die Ruhe ist die Warnung. Beleg: "Learned prices." Perfectly level, and the level is the warning. "That's the answer, Vance. You get it once." (`talk_tobias_town`).
+- **Ökonomie als Moral.** Er redet über Nehmen wie über Preise. Beleg: "Watch in the window. Forty. Worth ninety." A pause. "Somebody needed the forty." (`talk_tobias_town`).
+- **Tic:** ein Gegenstand wird laut geschätzt, höchstens einmal je Szene, oft gar nicht. Zahlen ohne Währung („Forty.“) oder in Spielwährung (SC); im neuen Text nie „quid“.
+- **Trockener Humor ohne Lächeln**, selten ein „crooked half-smile“: "Sitting." Absolutely deadpan. "It's a full-time job, round Freya." (`talk_tobias_tod`).
+- **Anrede:** „Vance.“, immer, auch als Freund; „ma'am“ nur zu Mama Odalys (Bibel). Er sagt nie „Rowan“ in Akt 1 (neu (Vorschlag): das erste „Rowan“ als Zeichen für Akt 2).
+- **Amerikanisch schreiben.** Der Code hat ihn stark britisch-nordenglisch gefärbt (siehe Bericht). Für neue Zeilen: „thanks“ statt „Ta“, „kid“/„guy“ statt „lad“, „nine-thirty“ statt „half nine“, „broke“ statt „skint“, „cops“ statt „coppers“, „nothing“ statt „nowt“, „I haven't got“ statt „I've not got“. Der Saltgate-Ton bleibt in Satzbau und Kürze: Subjekt weglassen („Took it off a Spectral kid.“), „Fair.“ als ganze Antwort.
+- **Er sagt NIE:** „sorry“ für etwas, das er nicht falsch fand; „steal“ über etwas, das er getan hat (er „takes“ oder „works“); den Namen seiner Schwester vor Friend; ein Wort über die Liste, das Brecheisen oder das Brett; „thank you“ für Mitleid.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Stranger, Begrüßung: "Vance." A nod, hands in pockets. "Board's that way. You knew that."
+- Friendly, Begrüßung: "Vance." He shifts over on the step without being asked. "Tea's on. Three sugars, or you can do without."
+- Friend, Begrüßung: "Vance." He's already looking at your shoes. "Lace is going on the left one. Fix it before it fixes you."
+- Ärger (jemand verspottet Sammy): "Say it again." Quiet. Nobody does.
+- Ärger (Rowan schlägt Personal vor): "Staff write it down. Then everybody knows who told."
+- Verlegenheit (bei Klassik ertappt): "Radio was on in the home. One station with no ads." A pause. "Don't."
+- Freude (beim Boxsack, Rowan hält ihn): "Good. Again. Don't flinch, it's a bag." A crooked half-smile. "Bags don't hit back. That's their whole problem."
+- Karten/Deck: "Andras hits it till it stops. Sid takes what's worth taking while you watch Andras." A level look. "Honest work."
+- Karten/Deck, nach einem Sieg gegen einen Reichen, der höflich verliert: "He shook my hand." Disgusted. "Played worse after that. Couldn't help it."
+- Tic: "That pen. Eighty, if it's the real nib." A pause. "It's the real nib. He'll leave it on a bench by Friday."
+- Geheimnis bekannt (Rowan hat das Foto gesehen, `tobias_x_kid_photo`): "You saw the photo." Not a question. "Then you know what I'm saving for. That's as far as it goes."
+- Geheimnis bekannt (Rowan hat Brants Karten zurückgehen sehen, `tobias_6`, ab Tag 9): "Pillows are a good place for things." Level. "People look at their pillow. They don't look at who put it there."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Keeley und das Heim** (`tobias_7`, `tobias_8`, `tobias_x_sister_sixteen`, `tobias_x_kid_photo`): Rowan kann früh hören, dass es eine Schwester gibt und ein Foto (`row_b6`, `tod_night`). Den Namen und das Geld frühestens ab Friend, unter vier Augen; die Trennung durch das System erst Akt 2.
+- **Was er hier vorhat** (`tobias_5` Brett, `tobias_9` Brecheisen und Liste): Bibel-Stoff für `tobias_e3` nach Brants Zusammenbruch, also nicht Akt 1. In Akt 1 darf Rowan höchstens merken, dass ein Brett neben seinem Bett nicht flach liegt (`tobias_5`), nie, was darunter ist. Kein Freetime-Text nennt Brecheisen, Dietriche, Liste oder Archiv.
+- **Brants Karten** (`tobias_6`, ab Tag 9): Erpresste Karten tauchen auf den Kopfkissen ihrer Besitzer auf. Rowan kann es ab Woche 2 sehen und schweigen (`tobias_e2`); Tobias bestätigt es nie mit einem Ja.
+- **Jessica** (ab Tag 14, Bibel-Bindung, nicht öffentlich): Er sah sie mit Pfandschein aus der Pfandleihe kommen, hat sie von der Liste gestrichen und sagt es niemandem. In Akt 1 nur als Wirkung: Er redet über Jessica plötzlich nicht mehr spöttisch.
+- **Was er weiß und nicht sagt:** wer Fiona die Blumen bringt (`tobias_x_knows_flowers`, offen in der Bibel), dass Leona geht wie jemand, der Türen zählt (ab Tag 12), wer bei Livvie die vierzig SC gelassen hat (er selbst, ab Tag 10).
+- **Jugendhaft und zweiter Nasenbruch** („Second one wasn't in a ring.“): Bibel-Geheimnis, in Akt 1 nicht erzählen („Ask me at Christmas.“).
 
 ## Wünsche und Ängste
-TODO
+- **Wunsch** (`tobias_want`): genug, um Keeley rauszuholen und aufzustellen, genommen von Leuten, die es nicht merken. Kleiner: ein Boxsack, der ihm gehört, und Tee mit drei Zucker.
+- **Angst** (`tobias_fear`, offen): ein Dieb zu werden, der von jemandem nimmt, der nichts hat; und dass Keeley erfährt, was er tut. Darum die Regel, darum die Wut auf Brant.
+- Unausgesprochen: dass die Reichen nicht alle so sind, wie seine Rechnung sie braucht (Jessica, Livvie, die Höflichen beim Duell).
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** Beobachtung (Ausgänge zuerst, dann was es wert ist; `tobias_x_counts_exits`); schnelle Hände (`tobias_x_fast_hands`); Treue zu den Kleinen (Sammy, Commons); Geduld („I'm patient.“); Fairness als einzige Eitelkeit; im Duell direkt und klüger, als es aussieht (Skill 4).
+- **Schwächen:** Er vertraut keinem Amt und keinem Dank; er hält jede Frage nach Herkunft für eine Anklage (`tobias_dislike_6`); er würde für einen Coup alles setzen (Bibel); er spielt schlechter gegen Reiche, die nett verlieren (Bibel `duel.tilt`).
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Er schätzt Rowan ab: was er bei sich hat, ob er Personal holt, ob er mitleidig ist. Wenige Sätze, Hinweise auf Zeiten und Orte. Optionen: gerade antworten, nicht bemitleiden, mitschweigen.
+- **Friendly (26–50):** Rowan ist „one of ours“. Tobias teilt Tee, den Platz bei den Taschen, Gym-Zeiten; er erzählt vom Boxen und von Saltgate als Ort. Optionen: etwas teilen (`tobias_like_2`), ihm etwas Wertvolles anvertrauen (`tobias_like_6`), den Boxsack halten.
+- **Friend (51–75, ab Tag 2):** Er lässt Rowan sehen, was er tut (Wäsche, Taschen, später Kopfkissen) und verlässt sich darauf, dass Rowan schweigt. Er nennt Keeley beim Namen, einmal. Optionen: schweigen, wenn es zählt (`tobias_e2`), gegen einen Bully einstehen (`tobias_like_4`), am Inspektionstag auf dem Brett stehen.
+- **Trusted:** in Akt 1 nicht erreichbar (Höchstwert 65). Brett, Liste und Keeleys Geschichte gehören zu `tobias_e3` in Akt 2.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- **`tobias_x_kid_photo` / `tobias_x_sister_sixteen`:** Mit: Rowan darf „How's your sister?“ fragen, ohne Namen; Tobias antwortet mit einer Tatsache („Sharper than me. Writes every other Sunday.“; neu (Vorschlag) `tobias_x_keeley_letters`). Ohne: kein Wort über Familie.
+- **`tobias_x_thief_rule`:** Mit: Tobias redet offen über „never from anyone who'd miss it“ und darf Rowan prüfen („Would they miss it, Vance?“). Ohne: er schätzt Dinge nur laut.
+- **`tobias_6` (Kopfkissen):** Mit: ein Blick, nie ein Ja. Rowan, der es weitererzählt, fällt tief (−2, `tobias_dislike_4`). Ohne: Tobias erwähnt Brant nur als „the white-tower kid with the hands“.
+- **`tobias_10` (Klassik):** Mit: Rowan kann ein Stück summen; Tobias nennt es, bevor er sich bremsen kann. Ohne: er tut, als höre er nichts.
+- **`tobias_x_protects_sammy`:** Mit: Rowan kann ihn bitten, nicht zu viel zu beschützen; ohne: Tobias sagt nur „Nobody's to bother him.“
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Tag 1:** silberne Deckbox auf der Fähre (`tobias_ferry_met`), „Plate, that. Not solid.“; „No jacket. So you're not one of his lot“; Nase zweimal gebrochen (Fähre: „Dean“; Freetime: „Dougie“, Widerspruch, siehe Bericht); Saltgate (Fähre: Mühlenstadt; Freetime: Docks, „Grayer“); ein Holdall („Two zips. One of them works.“); Sammy „the bravest thing on this deck“; Wette auf der Insel (`wager_isle_tobias_won`/`_lost`, `tobias_owes_favor`/`rowan_owes_tobias`, alle ungelesen); Placements 2–1, schlug Ed.
+- **Woche 1:** drei Zucker; „Nobody's to bother him. I've said.“; Mamas vierte Portion ohne Rede; „Club for fat cats“ zum Mann im Rollkragen („noted“); Boxsack in der Gym-Ecke 11–14 Uhr; keine Clubs; Lagerfeuer mit dem Rücken zur Düne, Marshmallow verbrannt; Bach bei Jessica („Radio. In the home.“, `tobias_x_names_bach`); Pfandleihen-Uhr (vierzig, wert neunzig); Taschen am Strand; Truth or Dare: Regel, Holdall-Preise, Foto, „working“ bei Freya, Speck vor Hedda.
+- **Woche 2 (Code):** sechs Plätze hoch gegen einen Spectral; faltet Bungalow 5s Wäsche.
+- **Ungelesene Flags als Anknüpfung:** `tobias_owes_favor` (er schuldet Rowan einen Gefallen, „Don't spend it on something stupid“), `rowan_owes_tobias` (Rowan schuldet ihm einen: „Something you'd do anyway, for a friend“), `tobias_knows_laundromat`, `rel_freya_tobias`, `rel_sammy_tobias`, `rel_tobias_dmitri`, `chal_tobias_no`, `t8_mar_tobias`.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Sammy:** schützt ihn, ohne dass Sammy es merken soll; sieht auf, wenn Sammy reinkommt (`tobias_x_watches_for_sammy`). Sammys Mantel ist für ihn Mut, kein Witz.
+- **Dmitri:** der Mitbewohner, der sieht, wann und durch welches Fenster Tobias heimkommt, und nichts sagt. Gegenseitiger Respekt ohne Worte.
+- **Freya:** „working“, rote Ohren; er hat sie einmal heimgetragen und ihre Tür von außen abgeschlossen (Bibel). Rowan, der darüber Witze macht, verliert.
+- **Gideon, Ashton, Brant:** Gideon steht oben auf der Liste (ab Tag 6), Ashtons Manschettenknöpfe liegen auf der Terrassenmauer (ab 3), Brant ist das Niedrigste, was lebt (ab 9). Freetime zeigt das als Blick und Preis, nie als Plan.
+- **Tomi** (ab 4): Tobias bringt ihm nichts Heißes, Tomi wiegt ehrlich.
+- **Livvie** (ab 10): vierzig SC in ihrer Strickjacke, zurückgegeben mit einem Blick, den er nicht vergisst.
+- **Odalys:** „ma'am“. Aus ihrer Küche fehlt nie etwas.
+- **Silas** (ab Tag 20): „not that one, lad“ am Vorhängeschloss des versiegelten Hauses (Bibel). Das berührt Umbra House; in Akt 1 nur als Satz, den Tobias Rowan nicht erklärt, und nie verbunden mit Viktors Suche.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

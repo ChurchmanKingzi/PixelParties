@@ -1094,10 +1094,10 @@ scene("or_s_gym", { steps: [
   T("tavita", `"Pool. Lane swimming in the mornings, open swim from midday to evening, a lifeguard on whenever it's open. Closed at night. Gray rope's ours."`),
   ADD([["rox", ["campus_sw", 59, 15]]]),
   WALK((c, s) => Promise.all([GROUP(c, s, [51, 15], [50, 18]), c.walk([{ id: "rox", to: [53, 17] }], { speed: 3 })])),
-  T("rox", `[[rox|A tall woman with a whistle and a stopwatch]] comes out of the gym doors at a jog. "Commons! Line! Plank! Twenty seconds! Go!"`),
+  T("rox", `[[rox|Coach Delgado]] comes out of the gym doors at a jog, stopwatch already running. "Commons! Line! Plank! Twenty seconds! Go!"`),
   ARRIVED(), BACK(),
   N("Eighteen gray collars hit the warm concrete. So does Tavita, without being asked. [[tobias|The black-haired boy]] and [[ed|Ed]] are flat and steady; [[nathan|Nathan]] is talking."),
-  T("rox", `"Delgado. Coach. Physical Conditioning, Tuesday mornings, from next week. And the Battle Team." She clicks the stopwatch. "Gym's open seven till ten. Open training. Up!"`), MET("rox", "Coach Delgado"),
+  T("rox", `"Tuesday mornings, from next week, you're mine." She clicks the stopwatch. "Gym's open seven till ten. Open training. Up!"`), MET("rox", "Coach Delgado"),
   T("tavita", `Getting up, not even breathing hard: "Gym: weights, bags, ropes, a climbing wall, and a ring of duel tables in the corner for people who like to play with their pulse up."`),
   N("[[inya|The girl with the bunny clip]] stays well back from the pool gate, arms folded. [[baylee|Baylee]] doesn't go near it at all."),
   { choice: [

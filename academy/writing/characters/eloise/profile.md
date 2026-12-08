@@ -8,34 +8,94 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.eloise` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Eloise lebt so vollständig im Malen, dass für alles andere wenig Platz bleibt: Mahlzeiten, Wäsche, Uhrzeiten und die Namen von gestern rutschen ab, Farben nie. Sie ist die vergesslichste Person der Insel und ihre genaueste Beobachterin; frag sie nach dem Wochentag, und sie weiß es nicht, frag sie nach der Farbe des Schattens unter deinem Kinn, und sie hat recht. Ein Teil des Nebels ist Temperament, ein Teil Chemie (jahrelang Terpentin in geschlossenen Räumen), und sie hält ihn halb für ihr Wesen, seit ein Lehrer ihr sagte, sie habe „a great eye and nothing behind it“. Sie ist hier, um klein zu malen: Eine Karte ist „a very small door“, und sie will malen, was dahinter ist. Was sie gewinnt, ist jemand, der ihr die Zeit sagt „like weather“, ohne sie zu verwalten.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Langsam und abschweifend.** Weiche Sätze, die etwas ansehen gehen und manchmal zurückkommen: „"My room has a window that opens all the way, and a roommate who is orange."“ (`talk_eloise_post_placement`). Viele kurze Hauptsätze, wenig Nebensätze, kein Fachjargon außer beim Malen.
+- **Farbe und Licht statt Tatsachen.** Menschen sind Farben („Rowan. That's a brown-red, like the berry.“, `ferry_eloise`), Tage auch („Blue, with a bit of mud in it. Thursday's better.“). Sie sagt, was etwas *tut*, nicht wie es aussieht („It's counting.“).
+- **Beim Malen exakt und streng.** Dann verschwindet das Treiben aus der Stimme: „"It's supposed to be what it is." Soft, and for once not drifting at all.“ Kurz, bestimmt, nie laut.
+- **Motiv Zeit:** Erinnerungen sollen „like weather“ kommen, nicht „like a bell“; „in the same voice“ ist ihr Ausdruck für das Verwalten, das sie verletzt. Termine stehen in Farbe auf ihren Händen (R 201, DOMES — 1:30, FOUNTAIN — 11, PIPPA — PHOTO?).
+- **Südlicher Tonfall:** „honey“ (sparsam, auch zu Fremden: „nobody's looking at *you*, honey“), „Mama“, „I believe“ als Unsicherheitsmarke („Rare Hall, I believe.“). Rechtschreibung amerikanisch.
+- **Anrede für Rowan:** „Rowan“, oft mit der Farbe („Oh — the berry. Rowan.“); später nur „Rowan“, ohne nachzusehen. Nie Nachname.
+- **Tic:** mitten im Satz innehalten und eine Farbe benennen („Viridian. … It was viridian.“), höchstens einmal je Szene, meist gar nicht.
+- **Was sie NIE sagt:** „What's it supposed to be?“ oder „hurry“; ein Wort gegen jemanden, der langsam ist; „headache“ als Krankheit (es ist immer „the light“); etwas über die Bilder, die sie zur Wand dreht, außer dass sie sie nicht mag; den Wochentag mit Sicherheit. Sie flirtet nicht (Romanze erst später, Bibel `romanceLater`), auch wenn ihr Hinsehen so wirken kann.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Stranger, Begrüßung: "Oh. Hello. Stand there a moment — no, go on. I've got the shape of you."
+- Friendly, Begrüßung: "Rowan. I had you on my hand this morning, and then I didn't need it."
+- Friend, Begrüßung: "There you are. I was saving the chair. I forgot I was saving it, but it stayed saved."
+- Trusted, Begrüßung: "I knew it was Thursday. Because you were coming, I think." She seems surprised by it.
+- Ärger (selten, über Arbeit): "Put it back where it was. Not straight. Where it *was*."
+- Ärger über Ton: "You've got the voice. Everybody has the same one for it. I can hear it coming."
+- Verlegenheit: "Oh. You were watching me. I thought I was the one doing that."
+- Freude: "Cobalt. *Real* cobalt." She holds the tube up to the window. "That's the sky for about four minutes in March."
+- Karten: "My Heroes are real. Everything around them I painted. The judges looked for a long time, and then they let me."
+- Deck, nach einer Niederlage: "You had a beautiful card. I stopped to look at it. Apparently it was still my turn."
+- Wenn Rowan von den Kopfschmerzen weiß (`eloise_6`): "It's the light." A pause. "All right. Open the window. You said it like weather, so I'll let you."
+- Über die Bilder an der Wand (nur Trusted): "Those aren't for looking at. I don't know why I made them. I don't like them looking at me."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Gesundheit (tief, Bibel `secret`).** Tägliche Kopfschmerzen am Nachmittag (`eloise_6`, offen), Nebel im Kurzzeitgedächtnis, ein Zittern der linken Hand, das sie verbirgt, indem sie dort immer etwas hält (auf der Fähre den Deckel eines Glases). Ursache: Lösungsmittel in geschlossenen Räumen; behebbar mit geruchlosem Lösungsmittel und offenem Fenster, wenn jemand dranbleibt. Wer es ahnt: Jun-ho (Deckel, „evaporation“), Livvie („breathing things she shouldn't“), Tariq (nahm ihr zweimal den Terpentinlappen ab), ab Tag 20 Schwester Camille (nicht öffentlich). **Freigabe:** Schläfenreiben und „it's the light“ ab Friendly sichtbar; Luft und Lösungsmittel als Rowans Option ab Friend; das Zittern nur Trusted, nie von ihr benannt. Akt 1 erlaubt **keine** Krankenstation-Szene (Bibel `mustNotHint`): Camille nur als Erwähnung nach Tag 20 („The nurse says it's the turpentine.“).
+- **Die Wunde.** Der Satz des Lehrers („a great eye and nothing behind it“) und die Angst, der Nebel sei sie selbst (`eloise_fear`, offen). Ab Trusted, einmal, ohne Drama.
+- **Die Bilder zur Wand.** Seit der ersten Woche malt sie ungewollt Wiederkehrendes und stellt es mit der Bildseite zur Wand (Bibel `eloise_9`: „the same room“; `secret`: aus Chucks Geschichten ein Land, das keine Karte zeigt, Straße, Turm, falsch gefärbter Himmel; Chuck korrigierte eine Schulter und wollte eins kaufen). In Akt 1 höchstens: der Stapel hinter dem Bett existiert, sie mag ihn nicht, sie weiß nicht warum. Kein Inhalt, keine Deutung, kein Bezug zu Chuck als Tatsache (Portal nie als Fakt). Rest gehört `eloise_e4` (nach Tag 27).
+- **Das Porträt ohne Gesicht** (`{H}`) gibt es erst nach Tag 27. In Akt 1 nichts davon, auch keine Andeutung.
+- **Das Bild für Felix** („like a room with the lamp still on“, `eloise_x_painting_for_felix`): ihr kleines Geheimnis; sie spricht nur darüber, wenn Rowan fragt, und hört auf, „or it goes“.
 
 ## Wünsche und Ängste
-TODO
+- Will das malen, was hinter der Karte ist, „and have it look back“ (`eloise_want`); konkret: herausfinden, was „three“ in Farbe kostet (Chuck), eine Karte *fertig* machen (Wren bringt ihr das Fertigmachen bei).
+- Mag gefunden werden, wenn sie sich verlaufen hat, Zeitansagen ohne Tadel, frische Luft, an die sie nicht denken musste, echte Pigmente, ehrliche Antworten darauf, was ein Bild *tut*.
+- Angst vor dem Nebel als Wesenskern; vor dem Ton, in dem man sie erinnert; vor Eile und Neonröhren (sie summen, „everything under them looks as if it's waiting to be told off“); Abneigung gegen flackernde Hologramme („always a little bit gone“).
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** sieht, was andere übersehen (Gideon „is the wall“, die Krabbe im Tümpel, „Unmixed“ statt „wrong“); geduldig, nie gehetzt, nie gemein; großzügig mit Material (leiht Livvie echtes Papier); macht anderen Mut, ohne es zu merken.
+- **Schwächen:** vergisst Termine, Essen, Kälte („Yes. I'll notice in a minute.“), die Flut; verspricht Camille alles und vergisst es; zieht sich bei Tadel sofort zurück („the color … goes out of her face like a lamp“); verliert im Spiel, weil sie die schöne Karte des Gegners ansieht (Bibel `duel.tilt`).
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Er ist Licht, Form, eine Farbe. Freundlich, abwesend, „honey“.
+  - Bietet: ihn malen, ein Bild zeigen, eine Farbe für ihn.
+  - Sinnvolle Optionen: stillstehen, fragen, was ein Bild *tut*, ihr die Zeit sagen „like weather“, sie in Ruhe lassen („Let her paint.“).
+- **Friendly (26–50):** Behält seinen Namen als Farbe, fragt ihn nach der Uhrzeit statt auf die Hand zu sehen, zeigt Skizzen ungefragt.
+  - Themen: Marit, Victoria, Felix, Chucks Card Design, Ashdowns leere Karte.
+  - Neue Optionen: für sie sitzen und hinterher sagen, was das Bild auslöst (`eloise_e1`), ihr Tee bringen, ihr einen Termin auf die Hand schreiben.
+- **Friend (51–75):** Erinnert sich gelegentlich selbst an Verabredungen mit ihm; erzählt von Mama, Großmutter, dem Karneval; Kopfschmerzen werden sichtbar.
+  - Neue Optionen: sie aus dem Lab an die Luft holen (`eloise_e2`), geruchloses Lösungsmittel schenken (Bibel `gifts`), einen vergessenen Termin ohne Vorwurf nachholen, nach dem Bild für Felix fragen.
+- **Trusted (76–100):** Sieht ihn als Person, nicht als Motiv, und sagt es überrascht. Lässt ihn das Zittern bemerken, ohne es zu erklären; erwähnt den Stapel an der Wand.
+  - Neue Optionen: „Will you show me the ones facing the wall?“ (Akt 1: sie sagt nein, freundlich, und dass sie nicht weiß warum), nach dem Satz des Lehrers fragen, versprechen, ihr eine Woche lang die Zeit zu sagen.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `eloise_like_5` / Flags `eloise_time_promise`, `eloise_time_kept` → **hat er die Zeit gehalten:** sie fragt ihn statt ihre Hand („What does the weather say?“), vertraut seinen Ansagen. **Nicht:** sie sieht auf die Hand und entschuldigt sich für sie.
+- `eloise_6` (offen; neu einzuführen ab Friendly) → **weiß er es:** sie lässt ihn das Fenster öffnen und nennt es weiter „the light“, ohne zu widersprechen. **Nicht:** sie reibt die Schläfen und redet über Lichtqualität.
+- `eloise_x_painting_for_felix` → **weiß er es:** in Woche 3/4 darf er fragen, ob es fertig ist („It's nearly the right lamp.“). **Nicht:** sie erwähnt Felix nur über seine Zeichnung.
+- `eloise_9` (offen; nur Trusted) → **weiß er es:** sie dreht in seiner Gegenwart nichts mehr um, zeigt aber auch nichts. **Nicht:** die Leinwände stehen einfach an der Wand, unkommentiert.
+- `eloise_5` (Herkunft) → **weiß er es:** Bezüge auf Mamas Wagen und Großmutters Schilder ohne Erklärung. **Nicht:** sie kann es als Neuigkeit über ihre großen Formate erzählen.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Schon erzählt, nie wiederholen** (Tag 1, `meet_eloise`):
+  - Fähre (`ferry_eloise`): Salon als Farbstreifen; Rowan als graugrüner Fleck mit rosa-goldenem Ohr („Unmixed“); Gideon im Weiß der Wand; Name als „brown-red, like the berry“; R 201 in Blau auf der Hand; Jun-ho schraubte alle Deckel zu bis auf einen (`eloise_said_lids`).
+  - `chat_eloise`: „Viridian“, „first place my mama didn't paint first“, Großmutter Ladenschilder, Mama Karnevalswagen, Karneval zweimal im Jahr; „Small is what I came for“; Neonröhren summen; „Don't say it like a bell“; Marit als „an orange sort of word“.
+  - Zeitversprechen auf der Fähre (`eloise_time_promise`) und eingelöst bei der Ankunft (`eloise_time_kept`, +2).
+  - `isle_eloise`: Uhrturm mit blauem Dach, Menschen kippen nach hinten („It's counting“), leeres Zifferblatt, „DOMES — 1:30“ in Grün.
+- **Freetime Woche 1–2:**
+  - Placements 1–2: Sieg gegen Mikoto, Niederlage gegen Baylee („yup to every color“) und Victoria („very kind faces“); danach zu den Tide Pools gegangen, bis die Flut kam.
+  - Sonnenuntergang auf dem Commons-Strand, das gelbe Fenster der Commons beim Abendessen; Rowans rote Jacke als Streifen im Bild (wenn er sie ihr gab).
+  - Ladder-Tafel „like birds“; Victoria fand ihre Zeile quer über den Quad; „FOUNTAIN — 11“.
+  - Ashdowns Karte ohne Bild („the never“); Chuck: „make it cost three“; Jun-ho sortierte ihre Pinsel, sie legte sie zurück.
+  - Theater-Banner mit schiefen Buchstaben („running toward the stage“, Jun-ho: „three degrees“); „PIPPA — PHOTO?“ auf der Hand.
+  - Mixer: elf Fingerbilder, das Meer wurde orange, Hände orange „till Tuesday“; Porträt in vier Strichen, „a warm gray“.
+  - Night Market: rotes Käferpigment vergessen; gelbe Café-Wand um drei; Teobalt schrieb ihr die Wagenzeit auf beide Hände, vier Minuten Reserve.
+  - Strand: Wasser als Fenster, Pippa fragte vor dem Foto, „all the grays“.
+  - Woche 2: Mitte des Sheets („a view both ways“), Felix' Serviettenzeichnung, ihr Gegenbild „like a room with the lamp still on“, leere Kartenrahmen mit Wetter darin, Chucks offene Tür montags („Good brown“).
+- **Feste Details:** Rare Hall 201 mit Marit, Fenster immer offen; Game Design (goldene Jacke, blauer Kragen); weinroter Barett; großes Skizzenbuch; Termine in Farbe auf den Händen; morgens Design Lab, am Wochenende morgens Dachgarten.
+- **Flags, auf die Text reagieren MUSS:** `met_eloise` (kein sicheres Kennenlernen!), `eloise_time_promise`/`eloise_time_kept`, `eloise_said_lids` (Jun-ho).
+- **Gesetzt, aber nirgends gelesen:** `chal_eloise_no`, `rel_eloise_marit` (Rowan erzählte ihr, Marit sei laut; sie könnte ihm später sagen, dass sie recht hatte, „nearly always a warm color“).
+- Keine Szene für `tod` (sie war nicht am Feuer); keine Story-Szene nach Tag 1.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Marit** (201): bringt Suppe, die Eloise malt und kalt isst; „louder on Tuesdays and Fridays“ (Studio); Eloise hat sie neunmal gemalt. Am Sturmtag (23) wäre sie diejenige, die das Fenster offen lassen will.
+- **Victoria:** erinnert sich an jedes Blau; sie sitzen zusammen und schweigen, was beide ideal finden. **Felix:** seine Serviettenzeichnung war „right“; sie malt ihm etwas zurück. **Jun-ho:** schraubt Deckel zu, sortiert Pinsel; sie hat ihn einmal „very straight“ gemalt.
+- **Viktor** (Bibel ab Tag 4, offen im Spiel): am Wochenende morgens zeichnen sie nebeneinander, sie die Menschen, er den Boden darunter; sein Name ist einer, den sie nie verliert. Nichts aus Viktors Strang durch sie verraten.
+- **Chuck** (nicht öffentlich): erzählt ihr beim Malen Geschichten; „that's how he held his shoulders“. In Akt 1 nur als Zuneigung und gute braune Werkstatt sichtbar.
+- **Wren** (ab Tag 9) bringt ihr das Fertigmachen bei; **Livvie** schreibt ihr Abgabetermine auf die Hand; **Tariq** zeigt ihr Originalentwürfe; **Ilse** lehrt sie Grautöne (Versprechen, die Klippe nicht zu malen, zweimal gebrochen); **Pippa** fragt vor jedem Foto; **Teobalt** schreibt Zeiten auf Hände.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

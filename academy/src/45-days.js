@@ -68,13 +68,14 @@ W.events.push(
     when: (s)=>s.location === "quad" && !!s.flags["met_sammy"] && !!s.flags["met_fiona"] && !(s.vars["sf_stage"]||0) }
 );
 
-// „Go to bed“ in Bungalow 7 (Rowans Bett unter dem Fenster), abends und nachts ab Tag 2
+// „Go to bed“ in Bungalow 7 an Rowans Bett (ROWAN_BED in 05-helpers.js: Fensterbett oder Wandbett), abends und nachts ab Tag 2
 if (typeof window !== "undefined") {
   window.ppSpotProviders = window.ppSpotProviders || [];
   window.ppSpotProviders.push(() => {
     const st = (typeof S !== "undefined") ? S : null;
     if (!st || st.day < 2 || !(st.minutes >= 1260 || st.minutes < 330)) return [];
-    return [{ id: "commons_room:bed", label: "Go to bed", map: "commons__6", tx: 10, ty: 5, lid: "commons_room", action: { id: "bed", scene: "go_to_bed" } }];
+    const p = ROWAN_BED_SPOT(st);
+    return [{ id: "commons_room:bed", label: "Go to bed", map: "commons__6", tx: p[0], ty: p[1], lid: "commons_room", action: { id: "bed", scene: "go_to_bed" } }];
   });
 }
 
@@ -152,7 +153,7 @@ scene("commons_supper", {
     // Mama sagt den nächsten Tag an (Zeiten aus dem Bibel-Kalender: classes_begin, club_fair, bonfire_mixer, beach_day_1)
     { when: (s)=>s.day === 2, say: "odalys", text: "\"Tomorrow, classes! The bell goes at twenty to nine, and your timetables are on the Quad. In the afternoon the club fair, round the fountain from half past two, and every one of you joins one thing. One. I don't care what.\"" },
     { when: (s)=>s.day === 4, say: "odalys", text: "\"Tomorrow is Friday, so tomorrow is the bonfire, down at our cove. Wood at six, the fire at quarter to seven, and the other dorms come to us. Our cove, our fire. Everybody carries one log.\"" },
-    { when: (s)=>s.day === 6, say: "odalys", text: "\"Tomorrow, the beach, at two. The swimmers and the Commons ask the whole school, and the lifeguard is there till five. Hats! I am not nursing nineteen lobsters.\"" },
+    { when: (s)=>s.day === 6, say: "odalys", text: "\"Tomorrow, the beach, at two. The swimmers and the Commons ask the whole school, and the lifeguard is there till five. Hats! I am not nursing eighteen lobsters.\"" },
     { when: (s)=>s.day >= 4, scene: "freya_open" },
     { when: (s)=>s.day >= 3 && !(s.flags["freya_open_secret"] && !(s.vars["supper_mark"] & 1)), scene: "freya_public" },
     { when: (s)=>((s.flags["freya_open_secret"] ? 1 : 0) + (s.flags["freya_public_done"] ? 2 : 0)) === s.vars["supper_mark"], jump: "plain" },

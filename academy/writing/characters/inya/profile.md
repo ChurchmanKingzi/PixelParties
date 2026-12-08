@@ -8,34 +8,104 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.inya` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Inya ist die Kleinste im Jahrgang und die, die am schnellsten zählt: Siege, Niederlagen, Plätze auf der Tafel, Schulden in beide Richtungen. Sie will einen Profi-Platz „in my own name“ und traut keinem Sieg, der nach Gefälligkeit riecht, weil sie mit elf gehört hat, wie ein Schiedsrichter ihr eine Entscheidung schenkte („it's his granddaughter“). Hasen, Notizbuch, Hoodie und der Nachname ihrer Mutter sind Panzer und zugleich einfach wahr; darunter ist sie ein Mädchen aus Hotelzimmern, das das laute Bungalow 3 für das beste Zimmer ihres Lebens hält. Wer sie fragt statt sie zu „handeln“, sie ernsthaft schlägt oder ernsthaft verliert, und sich ihre Hasen merkt, hat sie. Wer sie schont, hat sie verloren.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Kurze Sätze, die sich zu einem Argument stapeln.** „Not today. The ladder counts from tomorrow.“ / „Tomorrow I'll take it, and it'll mean something. Don't back out.“ (`talk_inya_post_placement`). Selten mehr als drei Sätze am Stück, gern Ein-Wort-Antworten: „Twice.“ (`talk_inya_day2`), „Obviously.“ (`talk_inya_tod`).
+- **Hasenfakten im Steuerrecht-Ton**, gerne unaufgefordert und mit Nachsatz, dass es nicht relevant ist: „A rabbit's teeth never stop growing. … That isn't relevant. I just thought you should know.“ (Vorrat). Erzählt wird das als „tax-law voice“ oder „flat“; diese Etiketten nicht in jeder Szene wiederholen.
+- **Regeln und Policen.** Sie formuliert ihr Leben als Regelwerk: „Challenge up, never down.“, „you stop when you've won. Going on after that's just showing off.“, „I don't keep a third.“ (`talk_inya_week2`).
+- **Schulden, Wetten, Einträge.** „I don't forget debts. Mine or yours.“ (`tod_night`); „I wrote it down.“ Das Notizbuch ist ihr Gedächtnis: hinten Niederlagen (eine Zeile, was sie hätte tun sollen), vorne Dinge, die zählen (das Datum von „tomorrow“, „least want in a final“).
+- **Schmollen, dann Lachen.** Vier Sekunden Trotz, das Lachen kommt vor dem Ende („Four seconds of sulk, exactly. Then she laughs before it is finished.“, `talk_inya_classes`). Die „vier Sekunden“ sind im Code schon mehrfach erzählt; neu lieber zeigen als zählen.
+- **Verlegenheit wird zu Sachlichkeit.** Rote Ohren, Kinn oben, Geschäftston: „It counted. I checked. I'm not taking questions.“ (`talk_inya_tod`). Wenn es eng wird: Kapuze hoch, Ärmel über die Knöchel, Deckbox mit beiden Händen an die Brust.
+- **Anrede:** „Vance“ (fest, `tod_night`); den Vornamen nur in einem echten, seltenen Moment ab Trusted (Vorschlag), nie als Kosewort.
+- **Tic (selten):** „Rude.“ als Urteil über einen Punkt, den sie gerade zugibt; höchstens einmal je Szene, in den meisten gar nicht. „Accurate, but rude“ ist schon in `talk_inya_post_placement` verbraucht, nicht als Formel wiederholen.
+- **Sagt NIE:** „Kaboom“, „my grandfather“, „my grandpa“ von sich aus (vor der Enthüllung gar nicht; danach höchstens „he“); „cute“ über sich; „it's only a game“; „let me“ im Sinn von „lass mich gewinnen“; „thank you“ glatt und ohne Abzug („Thanks.“ nur grollend). Sie bittet nie darum, dass jemand für sie spricht.
+- **Die Heldenkarte:** Wird „Card Game Player Inya“ erwähnt, kommt immer dieselbe Abwehr („Yeah, yeah, I know. … I don't play it. Don't care.“) und sofort ein neues Thema. Nicht variieren, nicht erklären lassen; wer nachbohrt, verliert sie für den Tag (−1 bis −2).
+- **Vergleiche** kaum; ihre Bilder sind Spielbegriffe („like a new card“) und Tafelplätze.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+Alle neu, englisch, für Freetime ab Woche 2:
+1. Begrüßung Stranger: "You're in my light. The sheet's this side." She doesn't look up from the pencil.
+2. Begrüßung Friendly: "Vance. You're eleven places off. Come and be within twenty, I'm bored."
+3. Begrüßung Friend: "Sit. No, the other step. That one's Rana's, she'll know." A carrot appears from a sleeve. "Half."
+4. Begrüßung Trusted: "There you are." As if you were late for something she never mentioned. "I kept the radio on. Don't make it a thing."
+5. Ärger: "You held back on turn four. I saw your hand stop. Do it again and we're done for the week."
+6. Verlegenheit: "That was a compliment about my *play*. Say it again slower so I can write it down. Not the other part."
+7. Freude: "Up nine. Nine! Somebody tell Colonel." A beat. "That's not possible. I'm telling him anyway."
+8. Über ihr Deck: "Every bunny in there is a reason to waste your removal. The one you don't kill is the one that wins."
+9. Über Rowans Deck: "Your storms take four turns to arrive. I can do a lot of damage in four turns. Just so you know where you stand."
+10. Wenn Rowan von der tiefen See weiß (`inya_5`): "Shallows only. You already know why, so don't ask, and don't stand between me and the deep end like a fence."
+11. Nach der Enthüllung, wenn Rowan nichts ändert (Vorschlag): "You said 'Vance, move.' To me. Like Tuesday." She looks at you for a long time. "Do that every day."
+12. Über den Ladder-Plan: "Twenty up, every day. If I lose, I come back tomorrow and take the same twenty. They hate it."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Kern (tief, `inya_secret`):** Enkelin von Chuck Kaboom; Mutter Margit Bell-Kowalczyk; eingeschrieben als „Inya Bell“. Rowan weiß es in Akt 1 **nicht**. Herauskommen darf es laut Bibel erst mit der Freshman-Cup-Meldeliste (Tag 19, Klarnamen an der Arena-Tür, `calendar`/`93-talk-g3.js`). Die Enthüllung selbst ist noch nicht geschrieben; bis sie im Code steht, setzt keine Freetime-Zeile den Namen voraus. Vorschlag: Flag `inya_name_out` (Tag 19, gesetzt von der Cup-Szene), Wissensschlüssel `inya_secret`.
+- **Die Heldenkarte (`inya_8`, offen):** Chuck zeichnete „Card Game Player Inya“ nach ihr mit vierzehn (blond, weiße Schleifen, Matrosenkragen). Vor der Enthüllung bemerkt **niemand** eine Ähnlichkeit, auch der Erzähler nicht. Erlaubt sind nur ihre eigenen Tells: Bringt Rowan die Karte an den Tisch, bleibt ihr Blick daran, der Daumen geht an eine Zopfspitze, der Hero geht zuerst („Nothing personal.“, `inya_x_hero_first`, offen); schenkt er sie ihr, steckt sie sie verkehrt herum hinten in die Box.
+- **Die Haarfarbe (`inya_10`):** Mint ist Farbe, ihr eigenes Haar ist blond. Nur nach der Enthüllung und nur von ihr selbst ab Friend. Vorher: kein Ansatz, kein Färbegeruch, keine Bemerkung.
+- **Inselkindheit:** Sie kennt Caldera Key aus Kindersommern (Silas, Leuchtturmfelsen, Werkstatt). Einzige erzählte Spur: „The door used to be green. … In the brochure.“ (`or_tour_stations`, `inya_x_green_door`). Weitere Spuren dieser Art sparsam (sie weiß, wo es Wind gibt, kennt einen Felsen beim Leuchtturm), immer abstreitbar, nie ein Name.
+- **Tiefe Angst vor tiefem Wasser (`inya_5`):** Rowan kann es wissen aus `tod_night` (Seemutprobe, `tod_inya_sea`) oder aus dem Kino (`mn_inya_overboard`). Warum, bleibt offen; nicht erfinden.
+- **Hotelkindheit (`inya_7`):** Sie weicht zweimal aus und antwortet beim dritten Mal (Bibel). Wer in `tod_night` über die dritte Antwort hinausbohrte (`tod_pried_inya`), hat die Regel schon verletzt; dann nicht ein zweites Mal anbieten.
+- **Admiral Buttons (`inya_6`, offen):** ihr erstes Kaninchen; die Spange kam in der Woche, in der er starb. Ab Friend, ruhiger Abend am Commons-Strand. Achtung Widerspruch: `date_inya` nennt ein lebendes „Admiral Fluff“ (siehe Kontinuität); Vorschlag zur Versöhnung: Admiral Fluff ist nach Admiral Buttons benannt (`inya_x_admiral_line`, neu).
+- **Wer es weiß:** Wren und Silas (immer, ohne es als Geheimnis zu behandeln); Gideon findet es in Woche 2 heraus und spielt darauf an (Bibel `gideon>inya`, ab Tag 14); Chuck. Mama Odalys kennt den Geburtstag (Tag 18), nicht den Namen (keine Festlegung, nicht erfinden).
 
 ## Wünsche und Ängste
-TODO
+- **Will:** einen Profi-Platz unter einem Namen, der keine Türen öffnet; jeden im Jahrgang schlagen, „in order“ (Gideon zuerst, Rowan steht auf der Liste); dass ein Sieg über Rowan etwas bedeutet, also dass er besser wird (`inya_x_beat_rowan_meaning`). Klein: gefragt werden, Revanchen, Knackiges aus der Papiertüte, ein Ort, an dem man das ganze Ufer vom Bett aus hört.
+- **Fürchtet:** nie wirklich gewonnen zu haben, und dass alle außer ihr es immer wussten; nur im Spiel zu sein, weil ihr Großvater sie hineingezeichnet hat. Konkret in Akt 1: geschont zu werden („If you let me win, I'll know“), Stille („Quiet means everybody's gone.“), tiefes Wasser, dass jemand die Heldenkarte neben ihr Gesicht hält.
+- **Wie es sich zeigt:** Angst wird bei ihr zu Tempo. Sie redet schneller, wechselt das Thema „so quickly it leaves a draft“, sagt Termine und Uhrzeiten auf.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** Sequenzierung weit über Erstsemester-Niveau, Mut vor Publikum (nimmt jede öffentliche Herausforderung an, `inya_x_never_backs_down`), Loyalität zur Reihe (steht für Commons-Kinder ein), zahlt jede Schuld, nimmt Niederlagen als Arbeitsmaterial (Notizbuch), ehrlich bis zur Unhöflichkeit, großzügig mit Revanchen und Karotten.
+- **Schwächen:** wittert hinter jeder Freundlichkeit Berechnung (`inya_x_suspects_niceness`), lässt sich nicht helfen (Scouting, Fürsprache, „handeln“ – alles Minus), überzieht, wenn sie glaubt, geschont zu werden oder ihren Namen aus der Menge hört (Bibel `duel.tilt`), schwach in langen Zermürbungsspielen. Kann nicht aufhören, wenn eine Herausforderung öffentlich ist; das ist in Akt 1 Komik (Planke, Tanzwettkampf mit Sunny, Seemutprobe), ab Akt 2 Gefahr (Bibel; in Akt 1 nicht andeuten).
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Er ist ein Name auf ihrer Liste und ein Platz auf der Tafel. Kurz angebunden, Lage und Uhrzeiten, „Don't get comfortable.“ Sie fordert ihn heraus, erzählt nichts Persönliches außer Hasenfakten. Optionen: nach Tafel/Termin fragen, ihr ein Spiel anbieten, nach dem Deck fragen; Fehlgriffe: schonen anbieten, „must be used to winning“, Hasen als Essen.
+- **Friendly (26–50):** Er ist ein Rivale mit Gesicht. Sie hält ihm einen Platz auf den Stufen frei („not saving it“), schimpft über seine Züge, teilt Radieschen, erzählt Placement- und Ladder-Geschichten und von Livvie und Rana (nur Alltägliches: Radio, Laken). Neue Optionen: ein Insider (Notizbuch, Planke, Zimtschnecken), ein kleiner Gefallen auf Gegenseitigkeit („Bet you can't …“), Kakao einlösen.
+- **Friend (51–75):** Sie sucht ihn, neckt mit Zinsen, verlangt Deck-Tuning auf den Stufen von Bungalow 3 nach dem Abendessen (`inya_like_5`). Persönliches tröpfelt: Colonel, die Nachbarin mit der Liste, Konventions-Hotels nach dem dritten Fragen (`inya_7`), ab Woche 3 Admiral Buttons. Optionen: nach Zuhause fragen (zweimal abgewiesen, beim dritten Mal Antwort), ehrliche Meinung über ihr Spiel, ihr eine Niederlage ohne Trost lassen.
+- **Trusted (76–100):** Der Schutz fällt, aber nicht der Ton. Sie ist plötzlich direkt („a little bossy about it“, Bibel flirt), sagt, wann sie Gesellschaft will, und lässt ihn eine Zeile in das Notizbuch schreiben (Vorschlag). Tiefes nur nach der Enthüllung: warum Commons (Bibel `inya_e4`, später), die Haarfarbe (`inya_10`). Vor der Enthüllung höchstens: „There's a thing about me you'll hear. When you hear it, be exactly this.“ (Vorschlag, ab Tag 15, ohne Inhalt).
+- **Romanze:** läuft nur über `romance_route` = inya (`date_inya`, Folgeszenen), nicht über beiläufige Freetime. Mit `date_kiss_inya` darf sie in Freetime einen Satz dazu sagen, sachlich und rot, nie mehr.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- **`inya_5` (tiefes Wasser; Herkunft `tod_inya_sea` oder `mn_inya_overboard`):** Weiß er es: Strand-, Boots- und Badezeilen bekommen eine stille Absprache („Rule one.“ / „It stays in there.“); sie stellt sich in seine Nähe, wenn andere schwimmen. Weiß er es nicht: dieselben Szenen zeigen nur das Ausweichen („This is where the ball lands.“, `inya_x_dodges_swimming`), ohne Erklärung. Hat er sie im Kino ausgelacht (`mn_inya_teased`): sie meidet das Thema ganz und ist eine Woche lang (Tag 11–17) eine Stufe kühler.
+- **`inya_3` (Notizbuch):** Weiß er es: Insider („Three new lines. All fixed.“), sie zeigt ihm ab Friend einzelne Zeilen über ihn. Weiß er es nicht: das Notizbuch ist nur ein Gegenstand, in den sie schreibt.
+- **`inya_x_hero_card` (Abwehr der Heldenkarte):** Weiß er es: er bekommt nie eine Option, die die Karte erwähnt, außer als Kartenhandel/Geschenk mit ihren Tells. Weiß er es nicht: eine einzige Option darf es anstoßen, mit der festen Abwehr. Hat er nachgebohrt (Aff „Pushed past 'don't care'“): keine weitere Chance in Akt 1.
+- **`inya_x_green_door` (sicher, Tag 2):** Sie hat die Ausrede schon benutzt (`inya_deflected_door`, „Brochures lie.“). Kein drittes Nachfragen; nach der Enthüllung (Vorschlag `inya_name_out`) darf sie es selbst auflösen: „It was green. I was seven. Don't tell Tavita I lied about a brochure.“
+- **`inya_secret` (ab `inya_name_out`, Vorschlag):** Weiß er es: alles hängt an der Bibel-Regel „treat her exactly as before“ (`inya_e2`); jede Option, die ehrfürchtig klingt, nach dem Großvater fragt oder einen Gefallen will, kostet −2 und schließt Woche 4 für sie. Weiß er es (noch) nicht: keine Andeutung.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+**Nie wiederholen (schon erzählt):**
+- Vorstellung „Inya. Bell. Bungalow three.“ (alle Stufen, `met_inya`); „Bunnies. Don't say anything about the bunnies, you'd be the fifth.“ (`meet_inya`).
+- Neun Kaninchen, Colonel (15 Pfund, Flemish Giant, sitzt auf ihren Füßen/der Deckbox), die laminierte Zwei-Seiten-Liste der Nachbarin (`meet_inya`, `talk_inya_evening1`, `talk_inya_tod`).
+- Placements 3–0: Anni, Rana, dann der Dritte (`talk_inya_post_placement`); Wunsch nach Commons statt Rare Hall („Carpets are quiet.“, `inya_1`, `inya_x_likes_loud`).
+- Radio-Verhandlung mit Livvie (`inya_4`), Wetterberichte „for places I'll never go“.
+- Delgados „showing off“-Schnitt (`inya_x_showy_cut`), der eine Gemeine im ältesten Set.
+- Planke: sechs Siege, dann Gideon „just leaving“, Notizbuchzeile „never ask the dark if it dares“ (`bf_duels`, `talk_inya_bonfire`).
+- Ringwurf-Hase „I'm not keeping it“ (`nm_band`, `talk_inya_town`); Volleyball 15:11 und der Tower-Junge im Seidenhemd (`talk_inya_beach`); erster Wochenzettel: elf Plätze hoch, Pfeil selbst gezogen (`talk_inya_week2`).
+- 31 von 52 Rassen auf dem Baumstamm (`tod_night`); Kakaoschuld; „least want in a final“ vorne im Notizbuch.
+- Kino: „One whole film“ (Livvies Verbot für Donnerstags-Ranked), „The sword fights were a disgrace.“ (`mn_inya`).
+
+**Feste Details:** Bungalow 3, Bett an der Tür, Hasen-Wimpelkette über der Tür, Hoodies „in an order“, vier Notizbücher, kleines Radio, Karottentüte; Mitbewohnerinnen Livvie (Bett mit Krankenhausecken, Tabelle in der Schranktür) und Rana (Laken). Deck „Hop & Pop“: Bubbles als Kern, Cute Bunny, Cheering Rabbit, Town Guard, Haressassins, Alice, Bunny Bombs, Deepsea Idol, Thicket. Lieblings-Hero laut Wissenskatalog Bubbles, the Bouncy Bunny (`inya_x_bubbles_best`, offen). Geburtstag Tag 18 (Kuchen 19:00 in Mamas Küche; sie sucht, wer es verraten hat). Rallye-Team Gulls (mit Eberhart und Anni). Ranked: Donnerstagsabend auf den Terraces; Duel Society.
+
+**Widerspruch zu beachten:** `date_inya` lässt sie „Biscuit, Mortimer and Admiral Fluff“ als ihre Kaninchen nennen (Notiz: „three rabbits“), `meet_inya` sagt neun mit Colonel. Bis zur Klärung gilt: neun, darunter Colonel; die drei Namen sind drei der neun. Nie „three rabbits“ schreiben.
+
+**Entscheidungs-Flags, auf die künftiger Text reagieren MUSS:**
+- `ferry_inya_won` / `ferry_inya_lost` / `ferry_table_won` / `ferry_table_lost` (wer wessen Koffer trug); `rowan_beat_inya` / `rowan_lost_to_inya`; `inya_shut_out` ohne `inya_forgave` (kühl bis zur Entschuldigung); `inya_yielded` (Rowan schuldet ihr ein echtes Spiel, falls er an ihrer Stelle verlor).
+- `inya_rematch_promised` (das versprochene Ladder-Spiel; in Woche 2 schon einmal verschoben → „I don't keep a third“: ein zweites Verschieben in Woche 3 kostet −2 und beendet das Thema).
+- `inya_cocoa_owed`, `tod_inya_draw`, `tod_inya_tomorrow`, `tod_kissed_inya`, `tod_named_inya`, `tod_inya_final`, `tod_inya_sea`, `tod_pried_inya`, `tod_inya_threw`.
+- `romance_inya` / `mixer_date_inya`, `date_kiss_inya`; `romance_declined_inya` (dann will sie ihn auf der Planke schlagen und ist sachlich, nicht beleidigt).
+- `mn_inya_overboard` (Versprechen „It stays in there.“) bzw. `mn_inya_teased`.
+- `beach_vb_won` / `beach_vb_lost`, `vb_played` (hat er für die Commons gespielt oder nur zugesehen: „Then watch us win.“).
+
+**Gesetzt, aber von niemandem gelesen (Anknüpfungspunkte):** `date_kiss_inya`, `bf_danced_inya`, `bf_bet_inya`, `nm_bet_inya` (er hat auf sie gesetzt: sie weiß es von Tomi), `told_inya_nerves` (er hat ihr seine zitternden Hände gestanden), `inya_qualified`, `inya_rematch_offered` (Revanche an der Reling), `chal_inya_no` (er lehnte ihre Herausforderung an Land ab), `tod_inya_chicken`, `tod_inya_kiss2`, `rl_tm_inya`, `rel_inya_livvie`/`rel_inya_rana`.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Livvie:** teilt Karotten und hat nicht bemerkt, dass Livvie nie eigenes Essen hat; findet heraus, dass Livvie ihr den Donnerstag verboten hat, und gehorcht, weil Livvie „does the sums“. Inya merkt es als Letzte im Bungalow; wenn sie es merkt (frühestens Woche 3, Vorschlag), wird sie wütend auf sich selbst.
+- **Rana:** redet durch das Laken, bittet absichtlich um Deck-Rat; hält Rana für besser als ihren Kragen und sagt es ihr nie. Ab Woche 2 bemerkt sie die schwarz-schwarz gesleevten Cybugs (Vorrat).
+- **Gideon:** Feind Nummer eins auf der Liste, aber sie hält ihn für „scared“ (`inya_x_gideon_scared`). Ab Tag 14 fühlt sich seine Höflichkeit an „like being measured“; er hat ihren Namen herausgefunden. Sie spricht davon nie mit Rowan; zeigen nur als Gereiztheit, wenn Gideon in der Nähe ist.
+- **Ed:** ab Tag 5 Freund; sie hat beschlossen, dass jemand für ihn mitzählen muss. Gute Quelle für Woche-2/3-Zeilen über seine Umbra-Pläne (sie hält ihn auf, nicht aus Wissen, sondern weil es „stupid“ ist; nichts über ihre Kindheit dort).
+- **Georgie:** verlor gegen Georgie bei einem nationalen Jugendturnier vor zwei Jahren und will die Revanche; behandelt sie als Gleiche (kein Einsatz um Münzen, Georgie ist 14).
+- **Sunny:** Tanzduell am Mixer verloren, Revanche „on dry land“ gebucht (`inya_x_dance_off_sunny`), noch offen.
+- **Marit:** nahm ihre Mutprobe „at full volume“; Inya mag sie, weil Marit nichts leise macht.
+- **Silas, Wren, Chuck:** in Akt 1 vor Rowan nie Gesprächsstoff von ihr aus.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

@@ -8,34 +8,85 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.georgie` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Georgie ist vierzehn, weit weg von zu Hause und wird als Kind geschrieben: klug auf eine einzige, blendende Weise und in allem anderen gewöhnlich. Am Kartentisch ist sie die stärkste Spielerin des Jahrgangs und spricht knapp und exakt; daneben ist sie scheu, leise und entschuldigt sich für fast alles. Sie glaubt, sie verdiene sich die Anrufe ihres Vaters durch Siege (das hat ihr nie jemand gesagt, sie hat es sich falsch zusammengereimt), und fürchtet, die Leute seien nur wegen der Ergebnisse nett zu ihr. Ihr Bogen ist klein und wichtig: lernen, dass man sie behalten würde, auch wenn sie nie wieder gewinnt.
+
+**Schutzregel (bindend):** kein Flirt, keine Sexualisierung, keine freizügige Kleidung, keine Einsätze (Satzung: unter sechzehn kein Pfand, `georgie_x_no_stakes`). Rowan ist für sie ein älterer Mitschüler, bestenfalls ein großer Bruder auf Zeit; Szenen mit ihr bleiben hell und kindgerecht.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Zwei Register.** Weg vom Tisch: sehr leise, zögernd, Sätze, die abbrechen („Is this seat — I can sit somewhere else. It's fine.“). Am Tisch und sobald es um Regeln geht: das Zögern verschwindet, kurze exakte Spielsprache ohne ein einziges „um“ („Whether you may respond to a response. You may. It resolves last in, first out.“, `talk_georgie_classes`). Den Wechsel immer sichtbar machen, oft mitten in einer Antwort.
+- **Zusammenziehungen erlaubt** (Kindersprache, anders als Victoria): „it's“, „I'd“, „doesn't“. Keine Kraftwörter, kein Slang, kein Sarkasmus.
+- **„Not cross; only exact.“** Wenn sie widerspricht, dann sachlich wie eine Regelauskunft („I'm fourteen. Small fry is for fish.“, „It isn't lonely. It's quiet.“). Der Erzähltext darf die Formel benutzen, aber nicht in jeder Szene.
+- **Sie denkt laut über Wörter nach** (Verben, „halfway“, „good game“) und probiert sie leise aus, „the way she tries verbs“.
+- **Ember spricht nicht selbst**, aber sie spricht für ihn und über ihn: „He's a fire type.“, „He's only polite to people he knows.“ Ember ist „he“. Privater Witz (Bibel, ab Friend): sie bewertet Puddings mit Embers Stimme auf einer Zehnerskala.
+- **Tic (RARE, höchstens einmal je Szene, meist gar nicht):** „Sorry.“ nach einem Sieg, oft an den Rücken des Gegners.
+- **Anrede:** „Rowan“ (beim ersten Mal „Rowan Vance“, aus dem Vorlesen auf dem Quad). Andere: „Jessica“, „Pippa“, „Branden“, „Thandi“/„Miss Thandi“, „Ms. Kirishima“, „Coach Delgado“, „Professor Ashdown“; die Kapitänin nur „the captain“.
+- **Sie sagt nie:** etwas Prahlerisches ohne sofortige Einschränkung („That wasn't boasting.“), „I'm the best“, Schimpfwörter, etwas Gemeines über Gegner; sie fragt nie zuerst nach Hilfe, eher um Erlaubnis.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Stranger, Begrüßung: "Oh. Hello. It isn't my bench. Ember's only keeping it warm."
+- Friendly, Begrüßung: "Hello, Rowan." She moves Ember along by exactly one Ember. "There's room now."
+- Friend, Begrüßung: "You came! I mean — hello. I saved the chair. The librarian says it's allowed if it's for a person."
+- Trusted, Begrüßung: "I was hoping it'd be you. Can I tell you something that isn't about cards? It's only a little bit about cards."
+- Ärger: "I'm not little. I'm fourteen. Those are different things, and one of them is a number."
+- Verlegenheit: "Sorry. That came out too loud. Ember doesn't mind loud. I mind it for both of us."
+- Freude: "Somebody asked me how, today. Not how old. How." She says it like a prize.
+- Am Tisch: "Your turn three was wrong. Not bad. Wrong. Do you want to know why, or do you want it to stay a secret?"
+- Über ihr Deck: "The eggs aren't slow. They're waiting. That's different. Ask any dragon."
+- Wenn Rowan `georgie_8` kennt: "It's in the box with the others. That means it's safe. It doesn't mean I don't like it."
+- Wenn Rowan `georgie_6` kennt (Donnerstag): "It's Thursday. If the ship's near a mast he'll ring at seven. I'm not waiting. I'm just near the phone."
+- Wenn Rowan `georgie_5` kennt (nur Trusted): "If I stopped winning, would you still sit here? You don't have to say. I'd know anyway, from the chair."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Mutter starb, als Georgie sieben war** (Bibel). Weiß auf der Insel vermutlich nur die Verwaltung; Pippa ahnt es. Nur Trusted, nur von ihr selbst, nie als Druckmittel oder Szene der Rührung; ein Satz, dann zurück zu etwas Kleinem.
+- **Der Vater am Funk** (`georgie_6`): Fernfähren-Ingenieur im Norden, ruft donnerstags an, wenn das Schiff nahe einem Mast ist (week2, AFFV 5). Er brachte ihr das Spiel über die Funkverbindung bei; es ist ihre gemeinsame Sprache. Dazu `georgie_x_anime` (eine Folge je Anruf, Drachen zählen doppelt; bisher nur über Bex gelernt) und `georgie_x_dad_says`.
+- **Siege = Anrufe** (`georgie_5`, offen). Das tiefste Geheimnis, das sie selbst nicht als solches erkennt. Erst Trusted und dann nur als Frage, die sie stellt, nicht als Erklärung. Niemand „löst“ es in Akt 1.
+- **Die Kiste mit geschenkten Karten** (`georgie_8`, offen). Sie spielt sie nie, damit sie nicht verloren gehen. Rowans Dragonegg-Fall (unten, Kontinuität) macht das brisant.
+- **Noch nie eine Geburtstagsfeier mit Gleichaltrigen** (`georgie_7`, offen). Pippa und Jessica wissen es; Georgie selbst sagt es nicht. Ab Tag 25 sichtbar (Kalender `bday_georgie`, Tag 32).
+- **Akt-2-Stoff (nicht in Akt 1):** ihre Beobachtung über „{H}“ (ab Tag 35), Albträume, der Besucher, Battle-Team-Reserve (Tryouts Tag 33/34). Kein Vorzeichen vor Tag 27.
 
 ## Wünsche und Ängste
-TODO
+- **Wunsch (Bibel):** so gut sein, dass ihr Vater stolz ist, und, ohne es zu wissen, Freunde haben, denen das egal ist. Belegte Kleinformen: „You didn't ask me anything about being good.“ (`talk_georgie_town`, +2), „Nobody asks how. They only ask how old I am.“
+- **Neu (Vorschlag) `georgie_x_one_comet`:** einmal einen Kometen sehen (Astronomy Club, „There's a comet in the spring … I'll be fifteen.“); passt als stilles Langziel neben dem Vater.
+- **Angst (Bibel):** verlieren und herausfinden, dass Verlieren genügte, damit die Leute aufhören, nett zu sein (`georgie_fear`; week2: „I think about that. I didn't know other people thought about it too.“).
+- **Kleinere Ängste:** das Hineingehen, nicht das Duell; angestarrt werden; nach Dunkelheit allein zurückgehen; Erwachsene, die streiten; als Maskottchen hochgehalten werden.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** liest Decks an den ersten Zügen ab; erklärt Spielzüge glasklar, wenn man fragt; höflich, ehrlich, genau; nimmt Zusagen ernst (Uhrzeiten, „twenty past“); beobachtet scharf.
+- **Schwächen:** kann nicht um das Salz bitten; meldet sich nicht im Unterricht („It's very high, up there, a hand.“); im Fernunterricht drei Einheiten zurück, vor allem Sprachen (Vergangenheitsformen); nimmt Höflichkeiten wörtlich und Witze manchmal ernst.
+- **Am Tisch (Kanon):** Placements 3–0 gegen Magnus, Gideon, Branden (Rang 107); Woche 2 Rang 64; Gauntlet der Rallye gegen Ashton gewonnen (`rl_finale`). Deck „Hatchery“ (Icy/Flaming/Shimmering Dragonegg, Asriel, Occultism, Green Dragoneer, Rubin, Black-Thorn Dragon, Summoning Magic, Luna Pele). Freshman Cup: Standardausgang Georgie siegt (Kalender), aber **ungeschrieben**; nichts als erzählt voraussetzen.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** höflich, leise, fragt um Erlaubnis; redet über Lage und Uhrzeiten (Board, Clubs, wer wo ist). Gute Optionen: still dabeisitzen, nach einem Spielzug fragen, ihr eine Alternative zum „sorry“ geben. Fehlgriffe: Alter/Größe necken (−1), Maskottchen/Ruhm (−1), Ember ohne Fragen anfassen (−1), „genius“ (−1).
+- **Friendly (26–50):** sie hält ihm einen Platz frei, erzählt vom Vater (Donnerstag), fragt ihn Verben ab. Neue Optionen: sich von ihr ein verlorenes Spiel erklären lassen (Ereignis `georgie_e2`), sie nach Dunkelheit zum Spectral-Eingang begleiten (zählt zu `georgie_e2`), ihr bei Sprachen helfen ohne vorzusagen.
+- **Friend (51–75):** Ember bewertet seine Züge (Bibel `georgie_e2`), die Pudding-Skala, kleine eigene Witze. Sie fragt ihn um Rat, was man zu Pippas Geburtstag schenkt (Tag 28) und ob ihre Karte „babyish“ ist. Option: ihr ein Ernstspiel als Geschenk anbieten (Kalender Tag 32).
+- **Trusted (76–100):** sie sagt Dinge zuerst, auch Unangenehme; fragt, ob er bliebe, wenn sie verlöre. Rowan ist für sie „one of the people“ (Akt 2: `georgie_e3`). Keine Vertraulichkeit, die ein Erwachsener nicht auch sehen dürfte.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `georgie_6` → weiß er es: Donnerstage bedeuten etwas; er fragt danach, ob das Schiff nahe einem Mast war (Option „Did the ship find a mast?“). Weiß er es nicht: „Thursday“ ist nur ein Tag.
+- `georgie_8` → weiß er es: er versteht, warum sie sein Geschenk nie spielt, und verlangt es nicht. Weiß er es nicht: sie sagt nur „It's somewhere safe.“
+- `georgie_7` → weiß er es (über Pippa/Jessica): er kann Pippa ab Tag 25 bei der Planung helfen. Weiß er es nicht: der Kalender sagt es ab Tag 25 ohnehin, aber ohne das Gewicht.
+- `georgie_x_tell_me` → weiß er es: er sagt ihr ehrlich, was sie verpasst hat, auch das Schöne. Weiß er es nicht: „You didn't miss much“ bleibt ein Fehlgriff.
+- `georgie_x_minds_walking_in` / `georgie_x_counts_steps` → weiß er es: vor dem Cup (Tag 19) Option „Want me to count with you? Fourteen, wasn't it?“ Weiß er es nicht: sie zählt allein.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Sicher erzählt:** Ember (`ferry_arrival`); Schritte zählen, bisher nur Hotels, Spectral (`ferry_docks`); das Board klappert ihren Namen zuerst, der ganze Quad dreht sich um, sie tritt hinter Jessica (`or_board`, Tag 2).
+- **Möglich (Fähre, `ferry_pippa_georgie`, `meet_georgie`, `georgie_game`):** Taurolle, acht Riffles („seven is for fifty-two cards“), zwei U16-Titel, Feder von den Stufen ihres ersten großen Finales (Vater konnte nicht kommen), „Luck is variance. I don't wear variance.“, Turm-Suite mit fünf Türen, Fernunterricht, Pudding, Käsesandwiches, Branden („after the crossing“), Inya und der Saft, „the walking in“.
+- **Feste Details:** Rang 107 (provisorisch, Tag 2), 64 auf dem ersten gedruckten Blatt (Tag 8); Bettzeit acht Uhr im Turm, Thandis grünes Buch (Einträge in Bleistift, „Café, with J. Montclair“); Mittag in der Bibliothek, Ember hat dort einen eigenen Stuhl; grüne Drachen-Hüllen vom Sleeve & Binder (eine Packung für Ember); Strohhut von Jessica (Tag 6), Strand mit Pippa (Tag 7); Astronomy Club mittwochs, Thandi kommt mit; Fionas Wachssiegel-Brief (ToD-Ausladung) aufbewahrt.
+- **Akt-1-Termine:** Tag 9 Top Deck „ones to watch“; Tag 19/20 Freshman Cup (ungeschrieben); Tag 22 Study Groups (in der Probability-Gruppe mit Noor und Teobalt korrigiert sie den Antwortschlüssel); Tag 24 Sternwarte (`umb_star_fig`: zählt Sterne, „Four hundred and six“, grüner Satellit, Noor korrigiert; Pippa bringt sie den Turmweg hinunter); Tag 28 Pippas Geburtstag (handgemachte Karte, Angst, sie sei kindisch); Tag 32 ihr Geburtstag.
+- **Entscheidungs-Flags, auf die Text reagieren MUSS:**
+  - `beat_georgie` / Niederlage auf der Fähre (Revanche „Turn five is the good one“, `georgie_game_later`).
+  - `georgie_gave_egg` und vor allem `gideon_has_georgie_egg`: Rowan hat ihre Lieblingskarte, die erste, die sie je verschenkt hat, bei Gideon als Einsatz verloren. Georgie reagiert bisher nirgends; sie erfährt es nur, wenn Gideon oder Rowan es sagt. Dann: kein Vorwurf, nur Stille und „It's all right. Cards get lost. That's why I have the box.“ (AFF −2, Grund „Lost my egg“). Ehrlich sagen vor dem Herausfinden: −1 statt −2.
+  - `georgie_bench_promise` mit `pl_georgie_bench` (gehalten, +2 je Runde) bzw. `rowan_x_missed_georgie_bench` (nicht da gewesen; von ihr nie wieder erwähnt).
+  - `georgie_rope_message` (Botschaft an Inya „the rope is free“), `chat_georgie_cold_1` (Rowans Verkaufsvorschlag im Feder-Gespräch kränkte sie).
+- **Ungelesene Flags (Anknüpfung):** `chal_georgie_no`, `deck_remark_georgie`, `deck_skipped_georgie`, `georgie_game_asked`, `georgie_rope_message`, `pippa_georgie_sister`, `rel_branden_georgie`, `rel_georgie_inya`, `rel_pippa_georgie`, `rl_tm_georgie`.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Pippa:** selbsternannte große Schwester seit der Taurolle (Brötchen, Sonnencreme, „allowed to win at the beach“); plant Georgies Geburtstag seit Wochen. Georgie macht Pippa die Karte zum 28. und hält sie für zu kindisch.
+- **Jessica:** Suite nebenan; bürstet ihr morgens die Haare, steckt die Feder gerade, prüft Hausaufgaben, sagt ihr immer, wo sie ist („In case.“). „A lady is never in a hurry“ hat Georgie übernommen, ohne es zu verstehen.
+- **Branden:** sie glaubt, er möge ihre Drachen; sie freut sich ehrlich über seinen Aufstieg (89). Dass er sie „Nemesis“ nennt, versteht sie als Kompliment an die Drachen.
+- **Gideon:** höflich, „it feels like being laughed at“; „climbing like damp“ nimmt sie als Kompliment. Hat er ihr Ei, wird das Verhältnis kompliziert (s. Kontinuität).
+- **Thandi, Anni:** Aufsicht im Turm (grünes Buch, Tür um zehn). **Noor:** korrigiert sie beim Sternezählen, sie mag das. **Victoria:** Stille beim Essen; Georgie findet sie „restful“.
+- **Ashton:** brachte ihr die Krawatte bei, ist albern und höflich zu Ember; Rallye-Gauntlet gegen sie verloren.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

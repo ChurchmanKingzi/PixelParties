@@ -16485,6 +16485,171 @@
     ],
     "animeNote": "She only watches sports anime, and only to shout at the technique."
    },
+   "freddie": {
+    "id": "freddie",
+    "name": "Winifred \"Freddie\" Camara",
+    "firstName": "Freddie",
+    "age": 19,
+    "sex": "f",
+    "group": "student",
+    "major": "GD",
+    "year": 1,
+    "dorm": "spectral",
+    "room": "S7",
+    "romance": false,
+    "romanceLater": false,
+    "deck": "Aquatic (Silent Water Mizune)",
+    "look": "Wet red hair with weed in it more often than not, freckles, goggles pushed up on her forehead and a fat pencil stuck through the hair behind them. Her gold Game Design jacket with the white, gold-edged Spectral collar hangs open over a swimsuit; below it she wears the bottom half of a wetsuit with the empty arms knotted round her middle. A towel is tied to whatever rail is nearest so that the wind cannot have it, and a small notebook with a rubber cover lives in the jacket pocket. She drips on every floor she crosses and does not notice.",
+    "voice": "Loud, quick and delighted, exclamations tumbling into one another, a cheerful corrector of her own claims ('It's quicker.' A pause. 'It isn't quicker. I'm going anyway.'). She says everything she thinks at once and keeps nothing back, so there is nothing left to dare. Volume is written in capitals and stress in italics, one loud word in a box at most. She goes quiet only twice: when somebody waits for her, and when somebody is hurt. RARE habit (once in a scene at most; most scenes go without it): announcing a sea fact as evidence, often with 'FACT:' in front of it.",
+    "lines": [
+     "Come on — come ON — that's a ray. That's a *ray*. Hey! Jacketless! Is that a ray?",
+     "Five brothers. If I'd waited for permission I'd still be stuck in the hallway at home.",
+     "Nobody asks an octopus where it thinks it's going. It just goes.",
+     "Mizune won it. I just held the cards, like a proud aunt.",
+     "FACT: I'm giving it an hour. Not one minute more."
+    ],
+    "intro": "A Game Design first-year from the Spectral Tower who would rather swim than walk: loud, fearless and drawing every creature in the sea as a card.",
+    "traits": [
+     {
+      "id": "freddie_1",
+      "text": "She teaches people to lose: whoever loses says 'well swum' first and argues after breakfast.",
+      "how": "Lose to her at anything, or watch her race Teobalt."
+     }
+    ],
+    "secret": "Freddie has no secrets in the ordinary sense; she tells everybody everything, which is why nobody bothers to dare her. She grew up in a crowded house by a gray harbor, the only daughter among five brothers, seven under one roof with one bathroom and no rota, only a scrum. Her mother is the loudest person she knows and had one rule for every fight: give it an hour. In that house nothing was ever hers alone except the sea. The boys could not swim far, so nobody followed her out, and nobody waited on the beach when she came back. Her brothers counted her long swims out loud and cheated, skipping the sevens, so she has never known how far she can really go. That is why she means to swim round the island in her first week, and then round the other way.\nShe came to the Academy for Game Design because she wants to decide what a creature does instead of writing down what it did. She plays Aquatic because it is beautiful: Silent Water Mizune wins her games while she 'just holds the cards', and she keeps Aquatic Spells none of her Heroes can cast because they look gorgeous in her hand. She cannot balance a card and is not ashamed of it.\nContradiction: the loudest girl on the island spends her best hours underwater, where nobody can hear her, humming. She thinks she wants the sea to herself; what she wants is somebody on the shore. Teobalt, who times her swims properly and writes her facts down in gold ink, is the first person who has done both, and she is teaching him in return how to lose: loudly, at once, and then breakfast.",
+    "wants": "To draw every creature in the sea as a card and decide what each one does — and, though she would laugh if you said it, somebody waiting on the beach when she comes out.",
+    "fears": "Quiet rooms, sums, and the sea staying hers alone for good.",
+    "crush": null,
+    "crushNote": null,
+    "crushPace": null,
+    "likes": [
+     "Being timed properly, with every length counted",
+     "Having her sea facts written down",
+     "Noise: the Commons at supper, Mama's table, a full bench",
+     "Anyone who gets in the water, however badly",
+     "Octopuses, eels and anything that leaves its tank",
+     "Being asked what a creature would do as a card",
+     "Losing well and breakfast afterwards",
+     "Shells lined up from largest to smallest"
+    ],
+    "dislikes": [
+     "Being called Winifred",
+     "Quiet rooms and men who pour your water for you",
+     "Water with corners",
+     "Sums",
+     "People who laugh at beginners in the shallows",
+     "Being told to ask permission first"
+    ],
+    "gifts": [
+     "Card: Kit, the Shark Researcher",
+     "A waterproof pencil",
+     "Card: Populated Island Turtle",
+     "A shell she has not got yet, largest of its kind",
+     "Card: Greatmaw Shark",
+     "Hot chips from the harbor, eaten wet"
+    ],
+    "flirt": null,
+    "intimacy": null,
+    "events": [
+     {
+      "id": "freddie_e1",
+      "stage": 1,
+      "title": "Standing invitation",
+      "condition": "Take up her invitation to the tide_pools or the morning swim at beach_cove in the first week and stay until she has named something; ask what it would do as a card.",
+      "hint": [
+       "She invites everybody to the water. Few people come twice.",
+       "Join her at the tide pools or for a morning swim and ask about her creatures."
+      ]
+     },
+     {
+      "id": "freddie_e2",
+      "stage": 2,
+      "title": "Don't skip the sevens",
+      "condition": "Time one of her swims honestly, or put a real cost on one of her cards and let her argue with it; agree to the swim round the island and keep the date.",
+      "hint": [
+       "Her brothers counted her swims and cheated. Nobody has done her sums.",
+       "Count one of her swims honestly, help with a card's cost, and say yes to the island swim."
+      ]
+     },
+     {
+      "id": "freddie_e3",
+      "stage": 3,
+      "title": "Somebody on the shore",
+      "condition": "During the island swim (week three) or any long swim after it, be waiting where she comes out of the water, more than once, and say nothing about it.",
+      "hint": [
+       "The sea was hers because nobody followed. She has never had anybody on the beach.",
+       "Wait for her on the shore when she comes out of the sea, and do not make a fuss of it."
+      ]
+     }
+    ],
+    "bonds": {
+     "teobalt": {
+      "label": "friends",
+      "text": "The first person delighted to write her facts down and time her properly; she teaches him to swim in rope lanes at 06:40 and to lose. With Rowan's help, more than friends.",
+      "public": true,
+      "from": 5
+     },
+     "sunny": {
+      "label": "rivals",
+      "text": "Counts Freddie's dives since the ferry; Freddie stays under a little longer each time to keep her interested. Swim squad, races at dawn, no hard feelings either way.",
+      "public": true,
+      "from": 1
+     },
+     "eberhart": {
+      "label": "rivals",
+      "text": "Beat her in the second placement round. She hummed across the table; he found it 'not unpleasant'. She has drawn him as a lobster and means to show him.",
+      "public": true,
+      "from": 1
+     },
+     "tomi": {
+      "label": "rivals",
+      "text": "She beat him in the first placement round, and says everywhere that he is right about sleeves.",
+      "public": true,
+      "from": 1
+     },
+     "baylee": {
+      "label": "friends",
+      "text": "Helps Sunny get him used to the shallows; to Freddie he is a very large, very polite seal.",
+      "public": true,
+      "from": 8
+     },
+     "odalys": {
+      "label": "friends",
+      "text": "Two helpings and nobody pours anything: the reason she comes down from the Tower for supper.",
+      "public": true,
+      "from": 1
+     }
+    },
+    "schedule": {
+     "weekday": {
+      "Morning": "beach_cove",
+      "Midday": "design_lab",
+      "Afternoon": "tide_pools",
+      "Evening": "campus_store",
+      "Night": "spectral_suite"
+     },
+     "weekend": {
+      "Morning": "beach_cove",
+      "Midday": "fish_market",
+      "Afternoon": "tide_pools",
+      "Evening": "commons_shore",
+      "Night": "spectral_terrace"
+     }
+    },
+    "duel": {
+     "skill": 3,
+     "style": "Aquatic Creatures behind Silent Water Mizune, who does the winning; she plays fast, on instinct, and keeps uncastable Aquatic Spells in the deck because they are beautiful.",
+     "tilt": "Long, silent games in dry rooms. Between rounds she has to put something in water or she 'goes strange', and starts making big plays to end it."
+    },
+    "range": "The sea is her opener, not her whole conversation: placements, her brothers, card design she cannot cost, the Tower being too quiet, Teobalt's lanes, the island swim. One 'FACT:' in a scene at most; the quiet lines about waiting are rare.",
+    "guest": null,
+    "anime": [
+     "ponyo",
+     "one_piece",
+     "dungeon_meshi"
+    ],
+    "animeNote": "She watches anything with the sea in it and shouts corrections at the fish."
+   },
    "tomi": {
     "id": "tomi",
     "name": "Tomás \"Tomi\" Reyes",

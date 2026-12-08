@@ -8,34 +8,95 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.hedda` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und ist der lauteste Mensch auf Caldera Key. Sie behandelt die Welt wie eine Versammlung, die noch nicht abgestimmt hat: Petitionen, Flugblätter, Zählungen, ein Megafon an einem Fahrradschlauch. Sie unterstellt jedem zuerst schlechten Willen und rechnet es ihm hoch an, wenn er ehrlich widerspricht, statt sie zu beschwichtigen. Unter dem Lärm steht ein dreizehnjähriges Mädchen an einem roten Strand. Seitdem führt sie Krieg, zuerst gegen die eigene Küche, und hat Angst, dass außer dem Zorn nichts von ihr übrig ist. Was sie wirklich will: dass nichts verletzt werden muss. Und dass jemand ihre Zahlen ernst nimmt, ohne sie dabei „süß“ zu finden.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Kundgebungssätze:** kurz, behauptend, mit Zahlen. Rhetorische Fragen, die sie selbst beantwortet. „Full of WHAT? Nobody on this boat can tell me.“ (`meet_hedda`), „Forty-one gulls on the beach behind the row this morning.“ (`talk_hedda_day2`).
+- **GROSSBUCHSTABEN für das betonte Wort,** nie für ganze Sätze (außer am Megafon: „ATTENTION, EVERYBODY.“, `tod_night`). Höchstens zwei Wörter je Zeile.
+- **Verfahrenswitze:** Sie spricht wie ein Protokoll und merkt es. „That's a net of one, which is a trend.“ (`talk_hedda_week2`), „I'm allowed. It's in the rules. I checked.“ (`talk_hedda_tod`), „I've drafted a motion. It's a sock motion.“ Ein solcher Witz je Gespräch reicht.
+- **Der Lautstärkesturz:** Bei Tieren, Zuhause und echtem Lob „the volume drops away“. Dann wird sie leise, kurz, ohne Großbuchstaben: „Things get stepped on. That's all.“ (`talk_hedda_beach`). Dieser Wechsel ist ihr wichtigstes Mittel. Er braucht einen Erzählsatz davor und darf nur einmal je Szene kommen.
+- **Volle Namen, wenn sie empört ist:** „Nathan Whisper“, „Ashton Beaumont-Lyle“, „Maud Pengelly“. Bei Freunden Vornamen, bei Mama Odalys „Mama“, widerwillig.
+- **Anrede für Rowan:** „Vance“ (Kampagnenton, auch freundlich). „Rowan“ nur, wenn es ernst wird oder sie ihn wegschickt („Go home, Rowan.“, `ff_late`). Ab Trusted auch „Rowan“ in leisen Momenten, aber nie zärtlich verkleinert.
+- **Lob kommt bei ihr wütend heraus:** „That's exactly right. I hate that it's right.“ (`werft_hedda_bird`). Ein Dank geht ihr nur mit Vorbehalt über die Lippen („…But thank you. I think.“).
+- **Tic (selten):** Sie greift zum Megafon, obwohl man sie längst hört. Höchstens einmal je Szene, in Freetime-Grundszenen meist gar nicht. Ersatz ohne Megafon: Eine Möwe fliegt auf, weil sie zu laut ist.
+- **Sagt NIE:** „it's just how things are“ oder „only a …“ (ihre Reizwörter, sie schlägt sie anderen um die Ohren); „sweet“, „cute“, „adorable“ über irgendetwas, das ihr wichtig ist; einen Witz über Veganismus; eine Lüge ins Gesicht (`hedda_x_never_lies`). Sie weicht dann aus („Next question.“, „Rule TWO.“). Sie schreit nie Trixie an und nie ein Tier.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Stranger, Begrüßung: "Vance. You're standing on my chalk line. That's where the stall WAS. Before Pilar."
+- Friendly, Begrüßung: "There you are. I saved you a leaflet. Not the good one. You have to earn the good one."
+- Friend, Begrüßung (Morgen, leise): "Shh. Don't come round that side, you'll lift them. Sit. Count the left half. Out loud is fine, quietly."
+- Trusted, Begrüßung: "You. Good. I need somebody to tell me I'm wrong, and you're the only one who does it properly."
+- Ärger: "No. NO. You don't get to call it a phase. Phases are for the moon, and I checked the moon."
+- Verlegenheit: "I wasn't crying. I was counting with my face. It's a technique."
+- Freude: "A TERN. On the drain pipe. The drain pipe they said nothing would ever stand on. I'm putting it in the minutes."
+- Über ihr Deck: "Every card in my forest is there to keep something standing. If a card only works by killing, it isn't in the box. It's in the bin."
+- Über Rowans Deck: "Your deck hits things until they stop. I'm not saying it's wrong. I'm saying I've written it down."
+- Nach einer Niederlage: "You won. Fairly. I hate fairly. It's the only kind I'll accept."
+- Wenn Rowan von der Flan weiß (`hedda_9`), ab Trusted, allein: "If you say the word 'flan' in daylight, I will picket you. In capitals."
+- Wenn Rowan weiß, dass der Vater schreibt (`hedda_x_dad_writes`), ab Trusted: "Another one came. It's on the windowsill with the others. I haven't decided anything. Don't ask me what I've decided."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Der rote Strand (tief, `hedda_secret`).** Treibjagd auf Wale, als sie dreizehn war, das Meer bis zu den Knien rot. **Nicht in Akt 1 erzählen.** Rowan hört in Akt 1 höchstens die Oberfläche: Fischerfamilie, vier Boote, seit zwei Jahren nicht zu Hause (`hedda_7`, `talk_hedda_town`/`tod_night`), der Vater schreibt (`hedda_x_dad_writes`, `tod_night`). Den Strand selbst erzählt sie frühestens beim Bibel-Ereignis `hedda_e4`/`hedda_e5`, nüchtern und ohne Publikum. Wer es weiß: niemand auf der Insel. Freya ahnt „home“ als wunden Punkt (Arm um die Schultern, `tod_night`).
+- **Die Flan (`hedda_9`).** Durch `tod_night` (Wahrheitsfrage) ist sie halböffentlich: Der ganze Kreis hat es gehört, Freya hat gejohlt. Das Geheimnis ist also nicht *dass*, sondern *wie oft* und *warum*. Mama Odalys weiß es sicher (sie stellt die Form hin), sagt aber nichts. Freetime darf die Flan nur über `KNOWS(s, "hedda_9")` und nie vor Dritten erwähnen.
+- **Die Briefe (Vorschlag: `hedda_x_letters_count`, neu).** Sie hat jeden Brief des Vaters geöffnet und keinen beantwortet. Sie stehen auf dem Fensterbrett neben dem Lavendel. Ab Trusted, wenn `hedda_x_dad_writes` bekannt ist und `!tod_pried_hedda` gilt, frühestens Woche 3.
+- **Der Trockenfisch (Vorschlag: `hedda_x_dried_fish`, neu, tief).** Das Paket der Mutter liegt ungeöffnet unter dem Bett, Trixie hat es einmal für Torf gehalten. Erst ab Trusted, Woche 4, nur wenn die Briefe schon erzählt sind. In Akt 1 ist das die tiefste Stufe; den Strand gibt es erst später.
+- **Maud (Vorschlag: `hedda_x_maud_notes`, neu).** Sie und Maud Pengelly legen sich Zettel ins Vogelversteck am Spit und sind sich nie begegnet. Hedda würde nie sagen, dass Maud ihr Vorbild ist. Ab Friend; `werft_hedda_bird` zeigt schon, wie empfindlich sie da ist.
 
 ## Wünsche und Ängste
-TODO
+- **Will (Akt 1, greifbar):** dass eine Petition einmal durchgeht. Dass der Rat ihre Möwenzahlen liest. Dass jemand morgens freiwillig mitzählt. Ein Spiel, in dem nichts sterben muss, um zu gewinnen (Bibel `hedda_e5`; in Woche 3 über Wren als Designaufgabe, Vorschlag `hedda_x_no_kill_game`).
+- **Will (tief):** nach Hause gehen können, ohne zu verraten, was sie am Strand gesehen hat (`hedda_want`). In Akt 1 nur als Ausweichen sichtbar.
+- **Fürchtet:** grausam zu sein, nur noch Zorn zu sein (`hedda_fear`). Darum trifft sie „You should relax more, it suits you better than the shouting“ (`talk_hedda_tod`) so. Außerdem fürchtet sie, belächelt zu werden („humored“, „sweet“), und dass etwas verschwindet, ohne dass es jemand gezählt hat.
+- **Fürchtet nicht:** Autoritäten, Lautstärke, Streit, Nachtwachen.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** zählt genau und gibt nie auf (41/38/212, Schwimmer zweimal gezählt in `ff_pit`). Kennt Vögel und Pflanzen beim Namen. Kocht Gemüse gut. Gesteht einen Punkt ein, wenn er gut ist (Änderung „in capitals“, `meet_hedda`). Ist eine verlässliche Mitbewohnerin: Wasser für Freya, die Tür in `ff_late`. Kann eine Pinne führen (Bibel Saoirse, von den Booten der Kindheit; neu als Detail `hedda_x_tiller`, ab Friend).
+- **Schwächen:** unterstellt schlechten Willen. Kippt im Duell, sobald eine Karte grausam aussieht (Bibel `duel.tilt`), dann streitet sie mit dem Spieler statt mit dem Brett. Unfähig, einen Tag freizunehmen. Moralisch absolut gegenüber Fremden und nachsichtig gegenüber Freya, was sie selbst nicht erklären kann. Isst heimlich Flan und hält das für Charakterschwäche. Duell-Skill 3: solide, langsam, stur.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Rowan ist eine Unterschrift oder keine. Sie spricht ihn im Kampagnenton an, gibt Flugblätter, nennt Zahlen. Themen: Petition der Woche, Möwen als Statistik, Rangliste, Clubs. Optionen für Rowan: unterschreiben, lesen, ehrlich widersprechen; Fallen sind „sweet“, „only a …“ und Beschwichtigen.
+- **Friendly (26–50):** Sie sucht ihn auf, um mit ihm zu streiten, und hebt ihm ein Flugblatt auf (Bibel `flirt`). Sie bietet unspektakuläre Arbeit an: Transparent malen, den Zettel aufhängen, das Lineal halten. Themen: die Zahlen hinter den Zahlen (warum 38), Mama Odalys' Extratopf, Rafa „provisionally“. Neue Optionen: ihr einen Punkt abringen, freiwillig mitarbeiten.
+- **Friend (51–75):** Sie lädt ihn zur Morgenzählung ein (Bibel `hedda_e2`), leise, halb sieben. Sie spricht über Maud (Zettel), über Hattie und die Krähen, über ihr Deck und die Karten, die sie aussortiert hat (`hedda_6`). Den Lautstärkesturz gibt es öfter und ohne Tier als Anlass. Optionen: zählen, ohne zu reden; ein Tier retten, ohne es ihr zu sagen (sie erfährt es selbst); sie bei einer Niederlage auf dem Brett nicht trösten.
+- **Trusted (76–100):** Sie sagt Rowan, dass sie ihm vertraut, und zwar wütend. Ab Woche 3 erzählt sie von den Briefen (`hedda_x_letters_count`), in Woche 4 vom Trockenfisch (`hedda_x_dried_fish`). Sie fragt ihn um seine ehrliche Meinung über sich selbst („Am I cruel?“, nur einmal, nur nüchtern, nur allein). Rowan bekommt Optionen, die nichts versprechen und nicht trösten: „You're angry. That's not the same thing.“ Kein Romantik-Gate: Sie ist `romance: false` (`romanceLater: true`); in Akt 1 keine Annäherung.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- **`hedda_9` (Flan):** *Weiß Rowan es,* darf sie es allein und ab Friend trocken andeuten („Don't look at the fridge.“). Bei `ff`/Partys nie. Hat er sich in `tod_night` darüber lustig gemacht (AFF −2 „Made fun of the cause“), bleibt sie bis Friend eisig bei Essensthemen. *Weiß er es nicht,* kommt die Flan nicht vor. Die Nacht in der Küche (Bibel `hedda_e4`) bleibt für später.
+- **`hedda_7` und `hedda_x_dad_writes` (Zuhause):** *Weiß Rowan beides* und gilt `!tod_pried_hedda`, darf sie ab Trusted, frühestens Woche 3, die Briefe nennen. *Gilt `tod_pried_hedda`* (er hat nachgebohrt), lehnt sie jedes Heimat-Thema bis Friend kurz ab („Rule two still stands.“). Ab Friend kann Rowan sich entschuldigen (Vorschlag: Option, AFF +2, setzt `hedda_x_rule_two_kept`). *Weiß er nur `hedda_7`,* bleibt es bei Booten und Möwen; die Briefe tauchen nicht auf.
+- **`hedda_5` (Zählungen):** *Weiß er es,* fragt sie ihn ab Friendly nach seiner Zahl, wenn er morgens am Strand war, und lädt ihn ab Friend ein. *Weiß er es nicht,* erklärt sie die Zählung von vorn. Die Zahl nennt sie immer, das Notizbuch zeigt sie erst ab Friendly.
+- **`hedda_signed` / `hedda_leaflet_read` (Ernst genommen):** *Hat er unterschrieben und gelesen,* zitiert sie „line twenty-seven“ bzw. seine Einwände als Präzedenzfall. *Hat er nie unterschrieben,* bleibt „the line's still open“ ihr Running Gag bis Friendly. Danach nicht mehr: Ein Nein, das hält, respektiert sie.
+- **`ff_door_fail` (die Tür, Tag 12):** *Gesetzt:* Von Tag 13 bis 15 ist sie zu Rowan nur höflich-kalt („Vance.“ und eine Zahl). Ab Tag 16 spricht sie es genau einmal an („You carried her, so you knew.“), dann ist es erledigt, wenn er es nicht wegerklärt. *Nicht gesetzt, aber `bf_embers`-Heimbringen:* Sie verbündet sich mit ihm in Sachen Freya („You're on water duty. Unofficially.“).
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Tag 1, `meet_hedda` (Fähre, Seitendeck):** Petition ASK WHAT'S IN THE POT; Hedda ist Zeile eins, Rowan Zeile 27 (nur wenn `hedda_signed`). Mögliche Änderung „in capitals“ statt „legibly“. „Full board. Full of WHAT?“ Möwen über Rowans Schulter; der Lavendeltopf. Toast ist „innocent“, Butter „we'll get to butter“. Nathan hat zweimal unterschrieben, eine Zeile ist durchgestrichen.
+- **Tag 1, `row_b2`:** Veranda von Bungalow 2 mit Transparenten, Megafon, Lavendel und einer Wasserschale für Möwen. Die Wurst-Frage (vier Seiten Flugblatt). `hedda_sausage_joke` (−2) setzt den Ton. Trixies Biene: „I did NOT. It was the paint.“
+- **Tag 1, `pl_r1_opponents`/`pl_r2_opponents`, `talk_hedda_post_placement`:** ABOLISH ROUND THREE am Laternenpfahl; „Pre-Winners' Final“/„Not-Winners' Final“; Thanas „reasonable voice“ (eine Akte dazu). Aufteilung der Veranda: Freya Flaschen, Trixie Bienen, Hedda das Geländer.
+- **Tag 1, `talk_hedda_evening1`:** Transparent COMMONS LANE, NOT THE DRAIN. „The rice was good. I'm on record.“ Rowan malt die Buchstaben, sie den Rand mit wütenden Möwen. Zählung um halb sieben hinter der Reihe.
+- **Tag 2 (`talk_hedda_day2`, `or_lunch_tables`):** 41 Möwen. Notizbuch mit Spalten GULLS, TERNS, THE BROWN ONE. Lilia Mann ist Nummer eins; Hedda protestiert gegen die Schrift auf dem Brett, nicht gegen die Arithmetik. Möwen bleiben jahrelang beim selben Partner.
+- **Tag 3, `talk_hedda_classes`/`club_fair`:** Ashdown auf der Liste vernünftiger Erwachsener, die Krankenschwester „provisionally“, Mama unter Protest. Stand ohne Genehmigung, zweimal von Pilar verschoben, Kreidelinien. Gärtnerclub (sie, Trixie, ein Mann mit Ölkanne), Judge Circle montags 19:00, Seminar Room 2B.
+- **Tag 3, `tod_night`:** entweder Flan („I had two.“, `hedda_9`, `hedda_x_never_lies`) oder „Two years. My dad writes. I don't.“ (`hedda_x_dad_writes`; „Rule TWO“ bei Nachbohren = `tod_pried_hedda`) oder Megafon-Dare „Look up.“ bzw. Kuss für Tobias (Bacon). Maisie hat ihr quietschendes Megafon repariert. Wasser für Freya seit neun Uhr bereit (`hedda_x_minds_freya`). Am Tag danach: Ashton isst Kippers, Streit bis eins (`talk_hedda_tod`).
+- **Tag 5 (Bonfire):** die saubere Grillstelle (Mais, Paprika, Zucchini), drei Stunden bewacht. Rafas Tablett („what I eat FIRST“, `hedda_x_rafa_tray`). Muschelrunde: „That is NOT TRUE“ gegen Rowans Lügengeschichte (`bf_shell_lie`). Heimbringen von Freya (`bf_embers`): Hedda zählt die Gläser.
+- **Tag 6–7:** 38 Möwen (Rauch), 212 am Kai von Port Mulligan, „Four boats“ off the Gannet Isles (`talk_hedda_town`); nie zum Spaß angeln. Krabbe am Beach Day, die Nathan fast zertreten hätte; „Everything's only something.“
+- **Woche 2:** Wochenblatt +4/−3, „net of one“. Möwen −9 seit dem Bonfire, Formular des Rats mit Rückseite. Petition gegen die Boardwalk-Lampen wegen der Motten (Trixie). „I share a WALL with Freya“ (bei `freya_open_secret`). Die Moth-Lampe auf der Veranda (`freya_evening`): 40 Motten.
+- **Tag 12 (First Friday):** Sie zählt die Schwimmer hinaus und zurück, Becher (19 und ein Marmeladenglas), geht um halb elf ins Bett, Trixie hat dann die Aufsicht. „Thank you for being one fewer.“ In `ff_late` sagt sie an der Tür „No.“ und „Go home, Rowan.“ (−3, `ff_door_fail`).
+- **Ohne Tag, `werft_hedda_bird`:** Spoon-billed Sandpiper (Chukotka). „The first bird in this book I didn't see myself.“ Mauds Geheimnis darf man ihr nicht weitererzählen.
+- **Running Gags:** die offene Zeile; „I checked“; Motionen über Kleinkram (Socken, Schrift); Möwen, die bei ihrer Lautstärke auffliegen; die „list of reasonable adults“, die sehr langsam wächst.
+- **Feste Zahlen:** 41 (Tag 2), 38 (Tag 6), 212 (Kai), −9 (nach dem Bonfire), Zeile 27, vier Boote, zwei Jahre.
+- **Flags, auf die Text reagieren MUSS:** `hedda_signed`, `hedda_leaflet_read`, `hedda_sausage_joke`, `tod_asked_hedda`/`tod_dared_hedda`/`tod_pried_hedda`, `ff_door_fail`, `ws_hedda_spoonbill`, `freya_open_secret`.
+- **Ungelesene Flags (für spätere Szenen):** `chal_hedda_no` (Rowan hat ihr Duell abgelehnt), `hedda_bet_lost`, `pl_hedda_signed`, `rel_freya_hedda`, `rel_hedda_trixie`, `t8_bram_hedda`, `t8_hob_hedda`, `rc_ask_hedda`, `ff_counted` (sein Angebot mitzuzählen), `bf_shell_lie` (in ihrer Freetime).
+- **Akt-1-Grenzen:** Möwenzahlen schwanken aus natürlichen Gründen (Rauch, Wetter, Sturmwarnung). Kein „None today“, kein Verschwinden der Vögel vor Tag 27 (Bibel `hedda_e3`), keine Andeutung von Besucher oder Komet.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Freya:** Mitbewohnerin. Hedda liest ihr die Zutaten jeder Flasche vor, hält Wasser bereit und zählt die Gläser. Sie ist die Einzige, die ihr gegenüber nachsichtig ist, und nennt das „a good roommate“, nicht Freundschaft (`ff_talks`). Wer Freya betrunken ausnutzt, ist für sie erledigt, bis er es versteht.
+- **Trixie:** Die Einzige, die Hedda nie angeschrieen hat (wegen des Bienenhotels). Gärtnerclub zu zweit. Hedda nimmt Trixies Wissen als Quelle („Trixie says so, and Trixie would know“). Sie verteidigt Trixie, als wäre sie die Ältere.
+- **Mama Odalys:** Hedda hat ihre Küche am zweiten Tag öffentlich angeprangert. Mama hat seitdem einen eigenen Topf für sie und streitet nie zurück. Das macht Hedda rasend und hält sie auf der Liste („under protest“).
+- **Rafa:** Rivale ab Tag 6. „Acceptable“ ist das höchste Lob, das er bekommt; er kommt trotzdem wieder.
+- **Ashton:** Streitpartner mit Respekt (Kippers). „He argues properly. I hate that.“
+- **Nathan:** zweimal unterschrieben, laut beim Feiern, beinahe auf die Krabbe getreten. Hedda hat Haltung −; er merkt es nicht.
+- **Maisie:** hat das Megafon repariert (+1). Hedda ist ihr etwas schuldig und weiß nicht, wie man das bezahlt.
+- **Tobias:** Speck jeden Morgen, ins Gesicht gesagt. Sie hat ihn auf beiden Listen.
+- **Pilar, Sebastian, Octavia (ab Tag 14), Vicar:** Autoritäten, die sie zählt („moved on from three pitches“). Octavia lehnt ihre Petitionen wegen Formfehlern ab, Teobalt (ab Tag 10) macht sie lesbar.
+- **Baylee (ab Tag 12):** Sie wollte einen Milchbauern anschreien und fand einen Mann, der Möwen Namen gibt. Ab Woche 2 zählen sie manchmal zusammen. Wren ist ab Tag 15 ihre Mentorin für das Spiel ohne Töten. Keoni hat ihr einen Pappkegel gebaut, der das Megafon aufs Meer richtet.
+- **Maud, Hattie:** Vorbilder bzw. Verbündete außerhalb der Akademie (Zettel im Versteck, Krähen auf Tuttles Hof). Abel landet Fisch; zweimal hat sie am Fähranleger protestiert.
+- **Eberhart (Akt-1-Plan „Hook-Up Haunting“, nur Bibel):** Nach dem rosa Licht in der Nacht von Tag 2 auf 3 ist er hoffnungslos in sie verliebt; sie ist nicht amüsiert und reagiert mit Verfahren („I've asked him to put it in writing. He did. It rhymes.“). Im Code fehlt das bisher. Freetime greift es erst auf, wenn eine Spine-Szene es eingeführt hat, und bleibt dabei Komödie ohne Erklärung.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

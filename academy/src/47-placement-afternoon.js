@@ -257,7 +257,7 @@ scene("pl_fetch2", {
     PL_OUT,
     { show: "zeynep" },
     { text: "Zeynep appears at your elbow, the ledger strapped shut under her arm." },
-    { say: "zeynep", text: "\"Sixty seconds was some time ago, Mr. Vance. Eighteen tables are playing. Yours is waiting. So is Ms. Kirishima, and she is writing it down.\"" },
+    { say: "zeynep", text: "\"Sixty seconds was some time ago, Mr. Vance. Nineteen tables are playing. Yours is waiting. So is Ms. Kirishima, and she is writing it down.\"" },
     LEARN("hana_dislike_7"),
     WITNESS(["zeynep", "hana"], "rowan_x_late_placement"),
     { scene: "placement_r2" }
@@ -542,7 +542,7 @@ scene("pl_hana", {
     { say: "hana", text: "\"The cleaning staff do this at six. I prefer it done.\"" },
     { choice: [
       { text: "Help her stack them.", when: (s)=>!s.flags["pl_hana_chairs"], steps: [
-        { text: "You take the other end of the row. Neither of you says anything. Twenty chairs, one for every table. She counts them under her breath in a language that is not English, and then again in English, as if to be sure." },
+        { text: "You take the other end of the row. Neither of you says anything. Twenty chairs, two for every table. She counts them under her breath in a language that is not English, and then again in English, as if to be sure." },
         LEARN("hana_x_counts_other_language"),
         { say: "hana", text: "\"…You stayed to stack the chairs.\"" },
         { text: "She looks at you as if you were a ruling she had not expected to have to make." },

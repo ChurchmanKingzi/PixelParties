@@ -8,34 +8,170 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.fiona` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Fiona Blackwood ist die Tochter eines Bestattungshauses aus Hollowcliff, die aus einem Witz gegen die Touristen eine Rüstung gemacht hat: schwarze Spitze, Gruftstimme, gesetzte Pausen. Die Rolle hält die Leute auf höflichem Abstand, und genau das will sie. Darunter ist sie warm, praktisch, trocken witzig, eine ausgezeichnete Strickerin und seit der Fähre heimwehkrank (`tod_night`). Sie spielt ihr Deck ohne Gnade und lässt alle in dem Glauben, sie sei schwächer, als sie ist. Was sie antreibt, ist eine einzige Frage: Mag irgendwer das Mädchen unter der Spitze, und bleibt er dann (`fiona_want`)? Ihre Angst ist, dass die Rolle alles ist, was man von ihr will, und eines Tages alles, was übrig ist (`fiona_fear`).
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Gruftstimme ohne Zusammenziehungen.** Sie sagt „I do not“, „It is“, „I shall“; eine Kurzform ist schon ein kleiner Ausrutscher. Beleg: „The sea does not care for atmosphere.“ (`ferry_fiona`). Auch die Erzählung des Spiels behandelt eine Kurzform als Riss (Ausnahme mit Bruch: `amb_fiona`, siehe Kontinuität).
+- **„One“ statt „you“, Regeln statt Gefühle.** Beleg: „One plans ahead, or one burns.“ (`ferry_fiona`); „One does not light a candle to be seen lighting it.“ (`talk_fiona_evening1`). Gefühle kleidet sie in Hausordnung, Protokoll oder Familienbrauch („That is what rule one is for.“).
+- **Tod als Handwerk, nicht als Grusel.** Sarg, Grabstelle, Grabstein, Trauerfeier, Formulare – wie ein Bäcker vom Brot. Beleg: „Death is a casserole on the doorstep and a great many forms.“ (`chat_fiona_ferry`).
+- **Komplimente als Drohung verpackt.** Sie lobt nur auf Umwegen. Beleg: „It will make a lovely skull, eventually. That was a compliment.“ (`row_b4`).
+- **Anrede:** Rowan immer mit vollem Namen, „Rowan Vance“, wie von einem Grabstein abgelesen. Wenn sie verstimmt ist, sagt sie kalt „Mr. Vance“ (`bf_ghost`). Alle anderen heißen „Mr. …“ oder „Miss …“ mit Nachnamen (`fiona_x_surnames`; in neuen Texten US-üblich „Mr.“ mit Punkt). Ausnahmen haben sich ihren Vornamen verdient: ihre Mitbewohnerinnen Maisie und Leona, und Sammy ab dem Moment in `sf_lesson`, in dem sie ihn zum ersten Mal so nennt.
+- **Echte Stimme:** hell, schnell, nördlich, eine Oktave höher. Sie sagt „flip“ statt eines Fluchs und „Mom“ statt „my mother“ (`ferry_fiona`, `tod_night`). Diese Stimme kommt nur ungewollt (Lachen, Schreck) oder, sehr spät, als Geschenk. Danach räuspert sie sich und legt die Stimme „zurück, wo sie sie aufbewahrt“.
+- **Tick (selten, laut Bibel höchstens einmal je Szene, meist gar nicht):** eine ruhige Bemerkung über die Sterblichkeit als Smalltalk.
+- **Sagt NIE:** „creepy“ oder „spooky“ über sich selbst (das sind die Wörter der anderen; Rowans „Spooked“ zerlegt sie in `talk_fiona_tod`), „witch“ (`fiona_dislike_6`), „I'm fine“, etwas Bitteres über ihre Mutter oder ein Wort über ihr eigenes Aussehen. Sie bittet nie um Mitleid. Sie flucht nie in der Gruftstimme.
+- **Erzählerregel:** Die Formeln „placed like a candle“ und „a candle on every syllable“ sind verbraucht (über ein Dutzend Mal im Code). Die Pause nicht mehr benennen, sondern zeigen: was in ihr geschieht (die Flamme, Sammy, die See).
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Begrüßung, Stranger: „Rowan Vance. You are standing in my shade. You may keep it. I have more.“
+- Begrüßung, Friendly: „Rowan Vance. Sit. The step is warm, which is the only thing wrong with it.“
+- Begrüßung, Friend: „There you are.“ A beat; the low voice comes back a little late. „That came out wrong. It came out glad.“
+- Begrüßung, Trusted (echte Stimme, kurz): „Hi.“ She hears it, and lets it stand. „…Good evening, Rowan Vance. Both of those were meant.“
+- Ärger: „Mr. Vance. Rule two protects people who refuse. It has never protected people who mock. For those I keep no rules at all.“
+- Verlegenheit, nach dem Lachen: „That was the wind.“ A pause. „It was not the wind. Say nothing, and I will knit you something.“
+- Freude: „Fog. Real fog, off the water, by nine.“ The voice nearly goes. „I could kiss the weather.“
+- Über ihr Deck: „They call it Cycling Demons. I call it the wheel. Nothing on it stays down for long.“ (`fiona_x_wheel_dead`, bisher offen)
+- Übers Spielen: „I discard the Creature because it will come back larger. Everybody thinks it is a sacrifice. It is a holiday.“
+- Bitte um ein hartes Spiel: „Play me properly, Rowan Vance. If you go easy, I will know, and I will be very polite to you for the rest of the year.“
+- Wenn Rowan von der Kerze weiß (`tod_fiona_secret`): „My mother wrote. Three pages on the weather and one line on the candle. She changed it at six.“
+- Wenn Rowan nach dem Handwerk fragt (`fiona_x_did_flowers` bekannt): „Lilies for the old, freesias for the young, and nothing that drops pollen on a good suit. I was nine. I was very strict.“
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Die Rolle ist gespielt** (`fiona_x_real_voice`, `fiona_x_lace_costume`). Das wird schon in Akt 1 halb öffentlich: Der Rutscher in der Stimme kommt in `tod_night` (Pflicht), das Lachen bei vielen Gelegenheiten. Wer es weiß, ist nicht der Punkt. Der Punkt ist, ob man sie damit aufzieht (−) oder es übergeht (+).
+- **Heimweh** (`fiona_x_homesick`, tief): In `tod_night` vor dem ganzen Kreis gesagt, unter Regel eins. Danach erwähnt sie es nur gegenüber Leuten, die dabei waren, nie vor anderen, und nie mit dem Wort „homesick“. Sie redet dann über die Kerze oder einen Brief ihrer Mutter.
+- **Sie ist viel stärker, als ihr Rang sagt** (`fiona_4`): Das merkt man nur am Tisch. Ab Woche 2 darf ein Ranked-Spiel es zeigen (Bibel `fiona_e1`).
+- **Die Blumen:** Sie ahnt seit `tod_night`, dass Tobias davon weiß (sie sieht zum Felsen). Sie wartet, dass er es selbst sagt. Sie stellt ihn nicht bloß.
+- **Princess oder Vessel** (Flag `fiona_blackport_vessel`, `chat_fiona_ferry`): „Ask me again at the end of term.“ Das bleibt offen. In Akt 1 darf sie nur in Richtung der Prinzessin antworten. Bilder vom Geleert- und Gefülltwerden („filled with somebody else“) bleiben in Akt 1 tabu, weil die Figur ein möglicher Wirt des Besuchers ist (Bibel `guest`, Akt 1 `mustNotHint`, „nobody may be singled out“).
+- **Akt 2 und später, in Akt 1 nicht andeuten:** alles ab Tag 27 (`fiona_e4`), der Krankensaal und Camille (ab Tag 41), das Ungeschminkt-Sein (`fiona_e5`).
 
 ## Wünsche und Ängste
-TODO
+- Wunsch, groß: gesehen werden und dass einer bleibt. Wunsch, klein: einer, der „good morning“ sagt und nichts damit meint. Den hat sie bekommen: Sammy (`sf_friends`).
+- Wunsch, alltäglich: Nebel, Regen, ein trüber Tag. Sie zählt die Sonnentage hier wie Verluste. Dazu die mundlose Maske bei Maison Topdeck (80 SC), ein Brief von zu Hause, ein harter Gegner.
+- Angst, groß: dass die Spitze alles ist, was man will (`fiona_fear`). „Nobody has ever once asked after the princess.“
+- Angst, klein: Sonnenbrand, vor Leuten laut zu lachen, Teil einer „Sammlung“ zu werden (Bibel `flirt`). Und dass das Heimweh zu sehen ist.
+- Was sie nicht fürchtet: Tote, Trauer, Dunkelheit, Stille. Darum kommen die anderen zu ihr, wenn etwas wirklich schiefgeht (`fiona_8`, bisher offen).
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:**
+  - Sie bleibt ruhig, wo andere zerfallen.
+  - Sie ist eine geborene Gastgeberin mit klaren Regeln (Regel zwei: Ablehnungen werden geachtet).
+  - Sie ist freundlich mit Grenzen: Branden bekommt ein Nein mit Würde, Georgie einen sehr guten Brief.
+  - Sie hört scharf, lehrt geduldig (Sammy) und spielt das Deck ohne Gnade.
+  - Ihr Witz ist knapp und genau getroffen.
+- **Schwächen:**
+  - Stolz auf die Rolle.
+  - Sie will das Tempo immer selbst bestimmen.
+  - Bewunderer weist sie kalt ab („They do not speak. They orbit.“).
+  - Hilfe nimmt sie schlecht an; „Nobody has ever defended me from somebody else“ (`sf_defend`) trifft sie mehr, als sie zeigt.
+  - Bei Leonas verschlossenem Koffer redet sie sich auf „none of my business“ hinaus.
+  - Am Tisch kippt sie, wenn man sie zum Lachen bringt (Bibel `duel.tilt`).
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Sie prüft ihn: eine düstere Bemerkung, dann ein Blick, ob er glotzt, schmeichelt oder flieht. Sie bietet Schatten an, einen Satz über die Sterblichkeit, eine Einladung auf schwarz gerändertem Papier.
+  - Gute Optionen: trocken antworten, nach dem Handwerk ohne Scheu fragen, sie nicht anstarren.
+  - Fehlgriffe (je −1/−2): lächeln lassen wollen, Hexenwitze, ihre Stimme nachmachen, das Kostüm loben.
+- **Friendly (26–50):** Sie zieht ihn in ihre Rituale, als „the public“ oder „the control“. Sie sagt ihm, wo man sie findet: die Bibliothek nach sechs, Astronomie an klaren Mittwochen. Er darf Dinge halten: Wolle, Streichhölzer, den Schirm.
+  - Themen: Hollowcliff, die Mutter, das Handwerk ganz praktisch, ihr Deck.
+  - Neue Optionen: ein ernstes Ranked-Spiel ohne Schonung (Bibel `fiona_e1`, `fiona_like_2`), nach dem Brief von zu Hause fragen.
+- **Friend (51–75):** Die Stimme rutscht in Bruchstücken, ihr Lachen darf bleiben. Sie strickt neben ihm, fragt nach Tante Dee und erzählt vom Heimweh, ohne das Wort zu sagen. Sie redet über Sammys Fortschritte und die Blumen.
+  - Bibel `fiona_e2`: nachts auf der Veranda von Bungalow 4, nach der Familie fragen, sie einmal richtig zum Lachen bringen, die Stimme nicht erwähnen.
+  - Neue Optionen: ihr bei einem echten Problem im Bungalow praktisch helfen (`fiona_like_7`), über den Tod reden, ohne zu zucken (`fiona_like_5`).
+- **Trusted (76–100):** Sie spricht ganze Sätze in der eigenen Stimme, bewusst. Sie beantwortet die Frage „Princess oder Vessel“ (nur Richtung Prinzessin, siehe oben) und schenkt ihm etwas Gestricktes, schwarz.
+  - **Mit Route** (`romance_fiona` aus `42b-romance-route.js`): Bibel `fiona_e3` – an einem Tag ohne Rolle (Stricken) fragt sie leise und eben, was er genau will. Gute Antwort: gerade, und er umwirbt niemanden sonst.
+  - **Ohne Route:** dieselbe Nähe als Freundschaft. Sie flirtet nicht weiter, wird nie eifersüchtig, hält sich an „rule two“.
+  - Die Bibel-Stufen nach Tag 26 bleiben gesperrt.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- **`fiona_x_lace_costume` / `fiona_x_did_flowers` (nur `chat_fiona_ferry`):**
+  - Weiß er es: Sie redet Fachsprache mit ihm (Blumen, Formulare, Aufbahrung) und testet nicht mehr.
+  - Weiß er es nicht: Sie hält ihn für einen, der die Spitze für echt hält, und lenkt mit „Is it creepy? That is what people ask.“ ab. Er bekommt nur allgemeine Optionen.
+- **Flag `fiona_blackport_vessel` (Frage „Which one is closer to you?“):**
+  - Gesetzt: Ab Trusted (frühestens Woche 3) beantwortet sie die Frage ungefragt: „It is not the end of term. I find I know anyway. The princess. She, at least, gets to keep her own voice.“ Danach greift die Sperre für das Vessel-Motiv aus „Geheimnisse“.
+  - Nicht gesetzt: Das Thema kommt nur über Ashtons Frage in `tod_night`, und sie schweigt dazu „for a while“ (`talk_fiona_tod`).
+- **`fiona_x_teaches_sammy` / `fiona_x_never_defended` (`sf_lesson` / `sf_defend`):**
+  - Weiß er es: Sie berichtet nüchtern von Sammys Fortschritten wie eine Lehrerin, mit verborgenem Stolz.
+  - Weiß er es nicht: „Mr. Counts is a project. Projects are not discussed until they are finished.“
+- **`tobias_x_knows_flowers` (`tod_night`, gezeugt für Rowan und Fiona):**
+  - Weiß er es (Normalfall): „Mr. Crowe passed. A pass is an answer with its coat on.“ Sie wartet, dass Tobias es selbst sagt; neu (Vorschlag) `fiona_x_waits_for_flowers`.
+  - Weiß er es nicht (Altstand): Sie sucht noch „somebody who owns secateurs“.
+- **Umgekehrt `fiona_knows_laundromat` (sie weiß von Tante Dee):**
+  - Gesetzt: Sie ruft das gemeinsame Bild „children of clean linen“ auf und fragt nach Tante Dees Licht.
+  - Nicht gesetzt: „And your people, Rowan Vance? What do they do?“ – einmal, danach ist es bekannt.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Nicht wiederholen (schon gesagt):**
+  - „lovely skull“ (`row_b4`, Altfassung in `14-14-day1-commons.js`).
+  - „Things that are thrown away come back“ (`talk_fiona_post_placement`).
+  - „One does not light a candle to be seen lighting it …“ ist schon ZWEIMAL wörtlich gesagt: `talk_fiona_evening1` und `sf_lesson`.
+  - „It was a cough“ (`sf_lesson`, `date_dance_fiona`).
+  - Die Postkarte „Arrived. Sunny. Regrettable.“ (`row_b4` und ungeprüft `talk_fiona_post_placement`).
+  - „Endings are a family matter“ (`bf_ghost`, `talk_fiona_bonfire`).
+  - „Literature lied to me“ (`tod_night`, `talk_fiona_tod`).
+  - „children of clean linen“ (`chat_fiona_ferry`, `tod_night`, `sf_friends`).
+  - „You did not hear that“ (`ferry_fiona`, `talk_fiona_beach`, `tod_night`): als Running Gag höchstens noch einmal, und dann gebrochen.
+  - „Somebody should thank the beans“: gegated, erledigt.
+- **Running Gags:**
+  - Maisie setzt ihre Vorhänge in Brand.
+  - Sammy zehn Schritte hinter ihr, später „Beside“.
+  - Schirm gegen die Sonne.
+  - Brief statt Absage („I shall write you a very good letter“).
+  - Regel eins und Regel zwei als Lebensregeln.
+- **Feste Details:**
+  - Herkunft und Familie:
+    - Sie ist 19.
+    - Blackwood & Daughters, Funeral Directors, Hollowcliff; die dritte Generation Frauen.
+    - Die Großmutter „laid out half the town“.
+    - Seit sie neun ist, macht sie die Blumen im Bestattungshaus.
+    - Familiengeschichten: der Leichenwagen, der nur für die Tante ansprang; Tänze nach Begräbnissen.
+    - Die Mutter trägt graue Wolle und vernünftige Schuhe.
+    - Von der Mutter: die Silbersarg-Nadel am grauen Kragen.
+    - Im Fenster zu Hause brennt eine Kerze, gewechselt um sechs und zur Schlafenszeit.
+  - Wohnen und Alltag:
+    - Bungalow 4 mit Maisie und Leona, drei Türen von 7 entfernt.
+    - Spitze vor dem Fenster, Kerze im Marmeladenglas.
+    - Sie trägt eine silberne Taschenuhr und hat die Reden von Chancellor und Ratsvorsitz gestoppt: je neun Minuten.
+    - Astronomie-Club an klaren Mittwochen im alten Observatorium (Tage 3, 10, 17, 24).
+    - Der Strickkreis hat sie abgelehnt.
+  - Karten und Spiele:
+    - Deck: The Wheel (Cycling Demons).
+    - Placement 2–1: Sieg gegen Sammy, Niederlage gegen Branden.
+    - Woche 1: vierzehn Plätze aufgestiegen.
+    - Grabkarte: Harpyformer Choir.
+  - Bonfire und Date:
+    - Geistergeschichte am Tag 5 um 21:40, mit Glocke.
+    - Das Date am Tag 5 führt über den Klippenpfad zum Mulligan Point Light.
+- **Entscheidungs-Flags, die spätere Texte lesen sollten:**
+  - Romanze:
+    - `romance_fiona`, `mixer_date_fiona`, `romance_declined_fiona` (nirgends gelesen; Fiona versprach beim Nein „a very good letter“).
+    - `date_kiss_fiona`, `date_fiona_laugh` (nur im Date gelesen).
+    - `tod_named_fiona` (ungelesen), `tod_kissed_fiona` (nur in `talk_fiona_tod`).
+  - Abend und Feuer:
+    - `bf_danced_fiona` (ungelesen).
+    - `bf_spoiled` (Rowan wollte das Ende verraten).
+  - Fähre und Wette:
+    - `fiona_blackport_vessel` (ungelesen).
+    - `wager_isle_fiona_won` / `fiona_burial_card` (ungelesen; Rowans Grabkarte fehlt noch, „Then think. Slowly.“).
+    - `chal_fiona_no`.
+  - Sammy-Strang:
+    - `sf_lesson_kind`.
+    - `sf_defend_rowan` / `sf_defend_room` / `sf_defend_hushed`.
+- **Ungelesene Flags laut GEN-Block:**
+  - `bf_danced_fiona`, `chal_fiona_no`, `date_kiss_fiona`, `fiona_blackport_vessel`, `fiona_burial_card`, `wager_isle_fiona_won`, `tod_named_fiona`.
+  - `rel_fiona_leona`, `rel_maisie_fiona`, `rel_sammy_fiona`.
+- **Brüche im Bestand:**
+  - `amb_fiona` (`91-ambient.js`) lässt sie „Rowan.“ sagen und mit Kurzformen sprechen („You've“, „I'm“).
+  - Der Code mischt „Mr Counts“ (Szenen) und „Mr. Counts“ (Freetime).
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Maisie:** Lärm, Funken, Güte. Fiona strickt ihr feuerfeste Ärmel und droht, sie „noch zu Lebzeiten“ heimzusuchen. Wenn Maisie etwas kaputtgeht, kommt sie zu Fiona.
+- **Leona:** Fiona sieht die unbewohnte Ecke und den immer verschlossenen Koffer und hat beschlossen, dass es sie nichts angeht. Sie verteidigt das notfalls auch gegen Rowan (−1 „Pried at my roommate“ in `tod_night`). Nie deuten oder verraten.
+- **Sammy:** Vom Mond zum Schüler zum Freund (Strang `sf_*`). Sie nennt ihn ab `sf_lesson` „Sammy“ und strickt ihm einen Schal. Sein „good morning“ ist ihr erfüllter Wunsch. Keine Romanze von ihrer Seite.
+- **Dmitri (ab Tag 9):** Echt nachtaktiv, echt hohläugig, und er spielt nichts. Um ein Uhr nachts strickt sie auf der Veranda, damit er Gesellschaft hat. Das ist ruhige Freundschaft, keine Konkurrenz zu Rowan.
+- **Tobias (ab Tag 6):** Blumen ohne Worte. Sie mag ihn, würde ihn mehr mögen, wenn er redete, und respektiert seinen Pass.
+- **Gideon (ab Tag 10, verdeckt):** Er ist unhöflich zu allen in ihrer Nähe und hat nie direkt mit ihr gesprochen. „They are usually wearing white.“ (`talk_fiona_day2`).
+- **Marit (ab Tag 5):** Rivalinnen im Auftreten. Fiona hält sie für „all footlights“ und geht trotzdem zu jeder Probe.
+- **Nathan:** Er hat sie am ersten Tag gefragt, ob sie krank sei oder „doing it on purpose“. Er findet sie urkomisch, sie traut ihm nicht – lacht aber über seinen Bauchklatscher (`talk_fiona_beach`).
+- **Später, mit Bibel-Startdatum:** Pippa ab Tag 8, Selene ab Tag 12, Oru ab Tag 13. Camille erst ab Tag 41, in Akt 1 nicht.
+- **Kleine Bindungen:** Branden und Baylee (Brief und Babysitting, `tod_invite`), Georgie (der Absagebrief), Trixie (der perfekte Schrei).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

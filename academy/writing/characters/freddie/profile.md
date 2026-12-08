@@ -8,34 +8,94 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.freddie` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und einen Rochen bestimmen will, bevor jemand sie bittet, herunterzukommen. Das Meer war zu Hause ihr einziger eigener Ort: ein Haus mit fünf Brüdern, ein Bad, kein Plan, nur Gedränge. Im Wasser war sie die, die schwimmen konnte, und niemand kam hinterher. Auf der Insel zeichnet sie jedes Meerestier als Karte, schwimmt lieber, als dass sie geht, und erzählt allen alles, sodass es nichts mehr zu wagen gibt. Antrieb: entscheiden, was ein Tier *tut*, statt aufzuschreiben, was es getan hat. Darunter, leise: dass einmal jemand am Strand auf sie wartet.
+
+> **Bibel fehlt.** `cast.CAST.freddie` existiert nicht. Ein vollständiger Entwurf in Bibelform liegt außerhalb des Repos (Scratchpad `chars/freddie_cast.json`). Bis er übernommen ist, gelten diese Datei, die `freddie_x_*`-Fakten und der Spieltext.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Laut, schnell, mit Ausrufen.** Lautstärke schreibt der Code in GROSSBUCHSTABEN („THREE.“, „NOBODY times me!“, „I can draw UNDERWATER now“), Betonung kursiv („a *ray*“, „a *scrum*“). Höchstens ein Großwort je Box, sonst schreit der Text nur noch.
+- **Sie korrigiert sich selbst, fröhlich und sofort.** „I'm going to swim round. It's quicker.“ A pause. „It isn't quicker. I'm going anyway.“ Das Muster ist dreimal verwendet (post_placement, bonfire, Woche 2: „I swam here! Partly!“). Nicht noch einmal wörtlich.
+- **Meeresfakten als Beweismittel.** Seestern ohne Gehirn, Knallkrebs, Oktopus mit drei Herzen. Im Teobalt-Strang wird daraus „FACT:“. **Tic (Vorschlag für die Bibel: höchstens einmal je Szene):** ein Meeresfakt mit „FACT:“ davor. Der Oktopus ist verbraucht (Fähre, evening1, bonfire, town); neue Tiere nehmen (Sepia, Seegurke, Krake mit Kokosnuss, Fangschreckenkrebs, Lippfisch).
+- **Leute werden zu Meerestieren**, als Kompliment: Rowan ist ein Oktopus, die R3-Gegnerin ein Aal. Neue Zuordnungen sind willkommen, aber nie gemein gemeint.
+- **„Five brothers.“** ist ihre Allzweck-Erklärung für Schamlosigkeit und Lautstärke (Fähre zweimal). Sparsam, höchstens einmal je Woche.
+- **Anrede für Rowan:** „Jacket man“, wenn er ihre Jacke gehalten hat (`freddie_held_jacket`, `FR_NAME`), sonst „Jacketless!“ (nur Fähre und Insel) und danach „Rowan“. „Wildcard! Vance!“ war einmalig (post_placement). Ab Friend darf „Octopus“ als Kosename kommen.
+- **Sie sagt NIE:** „Winifred“ über sich (außer zur Vorstellung, um es zu verbieten); „I'm scared“; etwas Abfälliges über die Commons oder über jemanden, der nicht schwimmen kann; „sorry“ ohne Grund (sie entschuldigt sich selten und dann richtig). Sie erzählt keine fremden Geheimnisse, nur eigene.
+- **Leise wird sie nur zweimal:** wenn jemand sie stoppt oder wartet („Nobody ever waited on the beach for me“, `tf_beach`) und wenn jemand gekränkt ist („Not loud, for once“, `tf_race`). Das ist der Kern und darf selten vorkommen.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Begrüßung Stranger: "Hi! Hello! Don't move, there's a goby on your shoe. Gone. You can move."
+- Begrüßung Friendly: "Jacket man! I've been underwater since lunch and I've got news. Some of it's about fish."
+- Begrüßung Friend: "There you are! I saved you the good rock. It's the flat one. I had to sit on it for an hour, and a crab tried to take it twice."
+- Begrüßung Trusted (Akt 1 möglich ab Woche 2): "I looked for you at the water's edge this morning. Not to swim. Just to look. That's new, so don't make a fuss of it."
+- Ärger (jemand macht sich über Baylee im Flachwasser lustig): "Oi. He's in the sea and you're on the sand. That makes him braver than you by about four meters."
+- Verlegenheit (Teobalt, `tf_together`): "He wrote 'well swum' in his notebook and underlined it twice. I didn't know you could blush underwater. You can. I checked."
+- Freude: "FACT: a cuttlefish can change color in under a second. I just changed color, too. Look at me. Moray has a COST."
+- Über ihr Deck: "Mizune does the winning. I do the Aquatic Spells, which none of my Heroes can cast, but look at them. LOOK at them. They're gorgeous in my hand."
+- Über Karten: "I can draw a crab in six lines. I can't make it cost anything. Teobalt says a crab is a one, plus something you were going to throw away. He's right. It's horrible."
+- Wenn Rowan weiß, dass niemand am Strand wartete (`freddie_x_nobody_waited`): "You're standing exactly where nobody used to. It's fine. It's better than fine. I'm going to go in now, and you're going to still be there."
+- Wenn Rowan nach der Familie fragt (Friend): "Mom's the loudest. Then me. Then the boys, in order of height. The sea was the only room in the house with a lock, and the lock was that they couldn't swim."
+- Bei einem Notfall im Wasser (Akt 1, harmlos, Krampf von Baylee): "Hold on. Breathe out. I've got your arm. Don't help. Helping is how people drown."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Keine echten Geheimnisse** (`freddie_x_no_secrets`). Sie erzählt alles, auch Peinliches. Was sie **nicht** erzählt, weil sie es selbst kaum weiß:
+- **Niemand wartete am Strand (tief, `freddie_x_nobody_waited`, `freddie_x_sea_her_own`):** Das Meer war ihr Raum, weil niemand mitkam. Dass sie gern hätte, dass jemand wartet, sagt sie in Akt 1 nur Teobalt (`tf_beach`). Rowan erfährt es als Zeuge dort oder ab **Friend** in eigener Szene, nie vorher.
+- **Familie:** fünf Brüder, „seven and one bathroom“ (`freddie_x_seven_one_bathroom`), die Mutter mit „give it an hour“ (`tf_race`). Neu (Vorschlag) `freddie_x_only_girl`: *Sie ist die einzige Tochter; im Haus waren sieben: ihre Mutter, fünf Brüder und sie.* Ab **Friendly** offen, ohne Tragik.
+- **Neu (Vorschlag) `freddie_x_nobody_finished`:** Ihre Brüder haben ihre langen Strecken nie bis zum Ende gezählt; sie weiß bis heute nicht, wie weit sie schwimmen kann. Deshalb will sie die Insel umrunden. Ab **Friend**, wenn Rowan die Umrundung zugesagt hat (`talk_freddie_swim_deal`).
+- **Sprung von der Fähre:** nur wahr, wenn `freddie_jumped`. Ohne das Flag hat sie es nur erwogen (`freddie_x_eyes_the_drop`). Text darf die beiden Fassungen nicht vermischen.
 
 ## Wünsche und Ängste
-TODO
+- **Will (Akt 1):** jede Kreatur der Bucht zeichnen und als Karte bauen; die Insel umrunden (zwei Tage, Sandwiches), dann andersherum; Moray eine Kostenzeile geben; gezeitet werden, richtig (`freddie_x_loves_being_timed`). Tiefer: jemand am Strand, wenn sie herauskommt.
+- **Fürchtet:** Stille. Der Turm ist ihr zu leise, ein Mann gießt ihr Wasser ein (`freddie_x_prefers_commons`). Dass das Meer auch hier „nur ihrs“ bleibt, also allein. Dass jemand wegen ihr ins Wasser springt und sich wehtut (Sunny auf der Fähre, nur bei `freddie_jumped`). Und Zahlen.
+- **Neu (Vorschlag) `freddie_x_hates_quiet_rooms`:** Sie schläft im Turm mit offenem Fenster, damit sie die Brandung hört; der Concierge schließt es jeden Abend.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** furchtlos im Wasser und im Gespräch; zeichnet schnell und genau (sechs Striche); verliert gut („well swum“ zuerst, `freddie_x_well_swum`) und lehrt das; ansteckend begeistert; nimmt Beginner ernst; im Notfall im Wasser plötzlich ruhig (Vorschlag, passt zu ihr als Schwimmerin, nicht als Rettungsschwimmerin wie Sunny).
+- **Schwächen:** fragt nie vorher („Best not to ask until afterwards“, `freddie_x_asks_afterwards`); unterschätzt Gefahr; kann keine Kosten setzen, Mathe ist ihr Feind (`freddie_x_bad_at_sums`); spielt Spells, die ihr Deck nicht wirken kann, weil sie hübsch sind; muss zwischen den Runden etwas ins Wasser halten, sonst „wird sie seltsam“ (`freddie_x_needs_water`). Sie füllt Stille mit Lärm, auch wenn Stille besser wäre.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** sofort laut und freundlich, als würde sie ihn kennen. Zeigt Tiere, zeichnet ihn als Oktopus. Themen: Bucht, Tower, Placements, Fakten. Optionen: Tiere bestimmen, die Kreatur als Karte fragen („What does the ray do?“).
+- **Friendly (26–50):** stehende Einladung zu den Tide Pools (`freddie_x_tide_pools`), Schwimmen am Morgen, Kartenentwürfe zeigen. Erzählt von den Brüdern. Neue Optionen: sie stoppen (Uhr, echtes Zählen); Kosten für eine Karte vorschlagen; die Insel-Umrundung zusagen (`talk_freddie_swim_deal`).
+- **Friend (51–75):** „Octopus“ als Kosename; hält ihm einen Stein frei; fragt nach seiner Meinung zu Karten und nimmt sie an. Erzählt, warum das Meer ihr Ort war. Neue Optionen: am Strand warten, während sie zur Boje schwimmt; Moray zu Ende kosten; mit Teobalt vermitteln.
+- **Trusted (76–100, ab Woche 2 möglich):** sagt den Satz über das Warten selbst; zeigt das achte Skizzenbuch (neu, nur Leute, keine Tiere). Bittet um etwas: dass Rowan die Umrundung ganz mitzählt, ohne die Sieben auszulassen. Optionen: die ganze Strecke im Boot/am Ufer begleiten; eine Kreatur für Rowan zeichnen und ihm den Namen überlassen.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `freddie_x_jumped_ferry` / Flag `freddie_jumped` → **ja:** Reg. 401, Captain Abel, Sunny hinterher; sie ist ein bisschen stolz und ein bisschen schuldbewusst wegen Sunny. **nein:** Sie hat nur auf den Absprung geschielt; „Next time I'm asking afterwards“.
+- `freddie_x_breath_claim` (8½ gegen 7½ Minuten) → nur nach dem Sprung wahr. **Weiß es:** Streit mit Sunny als Running Gag. **Nicht:** niemals erwähnen; stattdessen `freddie_x_long_breath` (etwa sechs Minuten).
+- `freddie_x_nobody_waited` → **weiß es:** Rowan darf am Ufer warten, sie bemerkt es, sagt nichts oder höchstens einen Satz. **Nicht:** keine Andeutung; sie macht Lärm.
+- `teobalt_x_fond_of_freddie` / Flag `tf_together` → **zusammen:** „Teobalt“ ohne Umschweife, Bahnen um 06:40, „well swum“; sie redet offen und gern über ihn. **Nicht zusammen:** „the man with the clipboard who counts my lengths properly“; freundlich, kein Spott.
+- `freddie_x_winifred` / Flag `fullname_freddie` → **weiß es:** Rowan darf sie einmal „Winifred“ nennen, um sie zu ärgern; sie spritzt ihn nass. **Nicht:** Sie stellt sich als Freddie vor und lässt den Rest weg.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Fähre (`ferry_freddie`, 87 Zeilen):**
+  - kopfüber an der Heckreling, Rochen, „Jacketless!“. Jacke halten → `freddie_held_jacket` (Anrede „Jacket man“).
+  - Neoprenhälfte, Handtuch an die Reling geknotet; sie zieht sich ohne Umstände an der Reling um („Five brothers, Rowan“).
+  - Moray, the Eel With Opinions (nicht Burned, weil nass; nicht Frozen, weil Aal).
+  - Oktopus: drei Herzen, Gläser, verlässt jedes Becken. „I want to decide what it does. That's a much better job.“
+  - Fährduell: Bei Rowans Sieg schenkt sie ihm Aquatic Arrows (`freddie_gave_arrows`) oder er lehnt ab (`freddie_gift_refused`).
+  - Am Heck: Rowan kann ihr den Sprung ausreden (`freddie_talked_down`) oder sie springt (`freddie_jumped`).
+- **Ankunft (`ferry_arrival`):** Sprung vom Heck nur mit `freddie_jumped`; Sunny springt nach; Reg. 401 (`freddie_x_reg_401`).
+- **Insel (`isle_freddie`, `chal_freddie`):** Einsiedlerkrebs unter Bungalow 4; Flachwasser hinter der Reihe.
+- **Placements:** R1 Sieg gegen Tomi (Mizune „like a proud aunt“), R2 Niederlage gegen Eberhart (sie summte; er fand es „not unpleasant“), R3 Niederlage gegen ein Mädchen, das sie als Aal gezeichnet hat.
+- **Freetime Woche 1:** Seestern Gerald; Mamas zwei Portionen; Krabbenkarte („a squatter“, Kosten „a shell“); Swim Squad („a liability with good lungs“); Outdoor-Club „technically“; vom Turm zum Feuer per Meer; Oktopus auf dem Fischmarkt verkauft; sieben wasserdichte Skizzenbücher; vier Mal zum Felsen; Insel-Umrundung angeboten.
+- **Teobalt-Strang (`tf_*`):** goldene Spalte, Morgenstrand 06:40, Handtuch im Mantel, „Nobody writes down my facts“, Brüder zählten falsch (sie ließen die Sieben aus), Seilbahnen, „I WILL DO YOU LANES — F.“, „well swum“ zuerst, „FACT: I'm giving it an hour.“
+- **Feste Details:**
+  - goldene GD-Jacke mit weißem, goldgesäumtem Kragen über Badeanzug; untere Hälfte eines Neoprenanzugs.
+  - Taucherbrille auf der Stirn, nasses rotes Haar, oft mit Algen; ein dicker Bleistift steckt im Haar.
+  - Notizbuch mit Gummideckel; Zeichnungen in etwa sechs Strichen, jede beschriftet (RAY (DEFINITE)).
+  - Suite S7 im Spectral Tower, ihr erstes eigenes Zimmer; die Badewanne „like a rowing boat“.
+  - Kasse im Campus Store ab fünf (Vorrat); Tide Pools bis fünf.
+- **Flags, auf die künftiger Text reagieren MUSS:** `freddie_held_jacket` (Anrede), `freddie_jumped` (Sprung, Atemstreit), `freddie_swim_in` und `talk_freddie_swim_deal` (Umrundung zugesagt: in Woche 2–4 einlösen oder ausdrücklich verschieben), `tf_together` / `tf_stage`.
+- **Ungelesene Flags als Anknüpfung:** `freddie_gave_arrows` (nach Rowans Sieg im Fährduell schenkte sie ihm Aquatic Arrows: „Promise me you'll mostly just look at it.“ → in einer späteren Partie spielt er sie, und sie ist empört und entzückt), `freddie_gift_refused`, `freddie_talked_down` (Rowan hat ihr den Sprung am Heck ausgeredet: „I'm leaving you with a very strong opinion of me.“ → sie zieht ihn damit auf, z. B. am Felsen: „You're not going to talk me down off this one, are you?“), `fullname_freddie`, `deck_remark_freddie`, `deck_skipped_freddie`, `chal_freddie_no`, `rel_sunny_freddie`, `rel_teobalt_freddie`, `tf_freddie_knows_towel`.
+- **Widersprüche, nicht weiterführen:** Vorrat „Morning swim … half past seven till nine“ gegen 06:40 / „twenty to seven“ (`freddie_x_morning_swim`, `tf_*`). Neue Texte: 06:40 zur Boje, danach länger. „color of a bruise“ (town) nicht wieder aufgreifen.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Teobalt:** der Erste, der ihre Fakten aufschreibt. Sie bringt ihm das Verlieren bei und das Meer. Ab `tf_together` öffentlich und unkompliziert, von ihrer Seite.
+- **Sunny:** zählt ihre Tauchzeiten seit der Fähre; Freddie bleibt jedes Mal länger unten, „to keep her interested“. Rivalinnen im Wasser, ohne Groll. Sunny ist die Rettungsschwimmerin, Freddie die, die gerettet werden müsste und nie will.
+- **Eberhart:** hat sie in R2 geschlagen und ihr Summen „not unpleasant“ gefunden. Sie zeichnet ihn als Hummer (Vorschlag) und will ihm das zeigen.
+- **Tomi:** R1 geschlagen. Tomi hat recht mit Hüllen, sagt sie überall.
+- **Baylee:** bringt ihm mit Sunny das Wasser nahe; für Freddie ist er „a very large, very polite seal“ (Vorschlag).
+- **Mama (Commons):** zwei Portionen, kein Eingießen; der Grund, warum Freddie zum Abendessen herunterkommt.
+- **Fiona:** hat sie nicht zu Truth or Dare eingeladen. Freddie nimmt es nicht übel.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

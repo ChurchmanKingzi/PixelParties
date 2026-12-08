@@ -469,6 +469,13 @@ const AFFV = (id, n) => (s) => ((s.vars && s.vars["aff_" + id]) || 0) >= n;
 // Für Freetime-Zeilen je Stufe (academy/writing/FREETIME.md): { when: BONDV("nathan", 2), t: "…" } oder text: (s) => BOND(s, "nathan") >= 2 ? … : ….
 const BOND = (s, id) => { const A = (typeof DATA !== "undefined" && DATA && DATA.startAff) || {}; const v = (A[id] != null ? A[id] : A["default"] != null ? A["default"] : 8) + ((s && s.vars || {})["aff_" + id] || 0); return v <= 25 ? 0 : v <= 50 ? 1 : v <= 75 ? 2 : 3; };
 const BONDV = (id, n) => (s) => BOND(s, id) >= n;
+// Rowans Bett in Bungalow 7, gewählt beim Auspacken (room_unpack, 13-13-ferry-docks.js) und danach FEST: "window" = das Bett unter dem
+// Fenster an der rechten Wand (teal, Meerblick, Schreibtisch daneben), "wall" = das Bett an der linken Wand neben Baylees, unter dem
+// Poster mit dem goldenen Pokal (brick-red). Nathan hat jeweils das andere, Baylee das mittlere. Texte über Rowans Bett, „Go to bed“
+// und Gegenstände an seinem Bett richten sich danach: { when: (s) => ROWAN_BED(s) === "window", … }. Alte Spielstände: "left" = Fenster.
+const ROWAN_BED = (s) => { const v = ((s && s.vars) || {}).bed_rowan; return v === "window" || v === "left" ? "window" : "wall"; };
+// Feld neben Rowans Bett auf der Zimmerkarte commons__6 (beide Felder sind in tools/mapgen/data/room_cells.json frei gehalten)
+const ROWAN_BED_SPOT = (s) => ROWAN_BED(s) === "window" ? [10, 5] : [3, 4];
 const WAGER_OK = (w) => (s) => { const k = w && w.stake; if (!k) return true;
   if (k.coins && (s.coins || 0) < k.coins) return false;
   if (k.card && !OWNS(s, k.card, k.rarity)) return false;

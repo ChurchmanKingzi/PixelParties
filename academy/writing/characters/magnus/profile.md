@@ -8,34 +8,90 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.magnus` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Magnus ist neunzehn, online Prospero_GG, zwei Jahre lang Nummer sechs direkt unter Rowans Best_Tarleinn. Er ist der einzige Sohn von Aurelio „The Great“ Prospero und stand bis vierzehn als Assistent im Paillettengilet auf der Bühne. Sein Vater hat ihm jeden Abend beigebracht, dass das Publikum sich an einen Namen erinnert und der andere Mensch auf der Bühne Möbel ist. Seitdem klettert er eine Leiter, auf der die Position eine Zahl ist, die einem niemand mit einer Geste wegnehmen kann. Er hat die Arbeitsmoral seines Vaters und nichts von dessen Freude. Antrieb: einmal über Rowan stehen, vor allen. Das Gefühl dahinter heißt „seht mich an“, und er nennt es nie.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Schnell, abgehackt, vergleichend.** Jeder Wortwechsel wird zum Vergleich, den er gewinnt: „Six… You're five.“ Zahlen auf eine Nachkommastelle, ausgeschrieben („fifty-nine point four“).
+- **Redet ans Tablet, nicht an Menschen.** Sätze werden mitten im Wort zum Wischen unterbrochen: „He says it to the tablet.“ Wenn er Rowan direkt ansieht, ist das ein Ereignis.
+- **Nach Niederlagen: knappe, sorgfältige Höflichkeit**, die mehr verrät als Ärger („Within the model.“ / „Congratulations. No, really.“).
+- **Tick sparsam:** Er grüßt mit beiden Ranglistenplätzen („Hundred and nine and hundred and twelve.“), höchstens einmal je Szene, meist gar nicht. Nie, wenn er gerade verloren hat.
+- **Anrede für Rowan:** „Vance“, oft als eigener Satz. Nie „Rowan“, nie „Tarleinn“ in Akt 1 (der Handle ist für ihn ein Fall, keine Anrede; nur in Zitaten aus seiner Datei).
+- **Lieblingsfiguren der Rede:** Modell, Rate, Stichprobe, Rauschen („Luck is a rate.“; „That was the noise.“).
+- **NIE:** „gg“ (hat er nie getippt; als Wort im Mund ist es ein großer Moment für spätere Akte); „I love this deck“; „it's only a ladder“; Kartentricks; über seinen Vater mit Wärme reden; zugeben, nervös zu sein (er sagt „calibrating“).
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- *Begrüßung Stranger:* "Vance." A swipe. "You're up a place since breakfast. I've adjusted. You can carry on."
+- *Begrüßung Friendly:* "Sit, if you like. I'm running a sim. You can watch it lose to you, it's very lifelike."
+- *Begrüßung Friend:* He turns the tablet face down on the table. You've never seen him do that before. "Go on, then."
+- *Begrüßung Trusted (Akt 2+):* "I didn't check the board this morning. First time in two years. I'm telling you because I need a witness."
+- *Ärger:* "You played around it. You didn't know it was there and you played around it anyway. That's not luck, that's rude."
+- *Verlegenheit:* "I'm calibrating. It's a technical term. It means don't look at me for a minute."
+- *Freude:* "Clattered. Did you hear it? Two rows. That was mine." He doesn't smile; he writes it down twice.
+- *Über sein Deck (Wochenwechsel):* "New list. Monday. Fifty-eight point eight on the old meta. Don't get attached, I'm not."
+- *Über Rowans Deck:* "One deck, two years, never changed a slot. Statistically you should've been punished for that. I've been waiting."
+- *Über seinen Vater (nur ab Friend):* "He'd have made a bow out of that game. I'd rather have the number. Numbers don't need lighting."
+- *Wenn Rowan Spiel 38 kennt (`magnus_told_hand`):* "You know about the two seconds now. I've been practicing thinking slowly. It's harder than thinking fast."
+- *Wenn Rowan sich an ein Online-Spiel erinnert (`magnus_recalled`):* "Nightfall Open, game three. You remembered. I've decided that counts as one win. Don't tell the model."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Der Vater** (`magnus_6`, `magnus_secret`): Aurelio „The Great“ Prospero, Zauberer auf Tournee; Magnus war bis vierzehn sein Assistent. Schon offen erzählt in `talk_magnus_town` (nach dem Sanctioned-Finale). Was nicht offen ist: das Credo („the other person on the stage is furniture“). Das sagt er erst ab Friend, und nur, wenn Rowan nach dem alten Act fragt (`magnus_like_7`).
+- **„Seht mich an“:** Er hat kein eigenes Deck, weil ein Liebling ein Risiko ist (`magnus_x_no_loved_deck`). Darunter: Er hat nie zugelassen, etwas zu lieben, das ihn öffentlich verlieren lassen kann. Das kommt in Akt 1 nicht heraus. Nur Rowan kann es ab Friend ahnen, wenn er fragt, was Magnus ohne Rangliste spielen würde (`magnus_e2`; die Antwort bleibt in Akt 1 aus).
+- **Gather That Storm:** geplanter Moment (05-helpers): eine Woche auf Rowans Deck, „It plays like you. I didn't like it.“ Frühestens Woche 3/4, nie früher.
+- **Kartenkunst:** Er kann einen makellosen Fächer und lehnt Kartentricks ab (`magnus_dislike_5`). Die Bibel-Gabe (normale Spielkarten) löst den Fächer aus. Nicht vor Friend.
+- **Grenze:** Ab Tag 30 der Visitor-Aufstieg (Akt 2), in Akt 1 nicht andeuten. Seine Grafik zeigt bis Tag 26 nur normale Ausreißer.
 
 ## Wünsche und Ängste
-TODO
+- **Will:** einmal über Rowan, mit Publikum, auf dem Brett, das klappert (`magnus_want`, `magnus_x_make_noise`); als Gegner erinnert werden (`magnus_like_1`); Dominic Achterbergs Tabelle sehen (Dom, Vizekapitän, ab Tag 15).
+- **Fürchtet:** der Assistent zu sein, Möbel neben jemandem, an den sich alle erinnern (`magnus_fear`); Gleichgültigkeit (`magnus_dislike_1`); gegen etwas zu verlieren, das er nicht grafisch darstellen kann (`magnus_dislike_6`): gegen das alte Netzflicker-Deck in town, Georgie, Ophelia (ab Tag 20).
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** Vorbereitung, Fleiß, ehrlich mit Ergebnissen; schüttelt Hände; still fair zu Schwächeren; liest die Bedingungen jedes Preises; erinnert sich an jeden Zug.
+- **Schwächen:** redet an Menschen vorbei; versteht Liebe zu einem Deck als Aberglauben (`magnus_dislike_3`); leicht durch Gleichgültigkeit zu verletzen; der Tell mit den zwei Sekunden (`magnus_x_hand_tell`).
+- **Im Spiel:** Deck der Woche, unverändert Starter/Structure, das sonst niemand spielt (`09-magnus-decks.js`, `MG_DECK(s)`): Woche 1 One-Two-Punch, danach montags (Tag 8, 15, 22) ein anderes, dazu am Tag nach jeder Niederlage gegen Rowan. Texte über sein Deck immer über `MG_DECK(s).name/.wr/.why`, nie fest verdrahtet.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Rowan ist ein roter Kreis. Magnus redet über Rang, Rate, die 41 und darüber, dass Rowan ihn nicht kennt. Angebote: Ranglistenspiele, sonst nichts. Optionen: Herausforderung sofort annehmen (`magnus_like_3`, +1); „It's only a ladder“ (−1).
+- **Friendly (≤50):** Rowan ist ein Gegner mit Gesicht. Magnus zeigt ihm die Grafik, die WHY-Spalte, seine Stichproben. Angebote: Replay-Analyse, Wochen-Meta. Themen: Sneakers, Astronomy Club, Bex' falsch ausgesprochener Handle. Optionen: sich an ein bestimmtes Online-Spiel erinnern (`magnus_e1`), ihn nach dem alten Act fragen (+1).
+- **Friend (≤75):** Rowan ist der Mensch, vor dem er das Tablet umdreht. Angebote: ein Spiel ohne Log; die Antwort, welcher Zug welche Niederlage war (`magnus_x_lost_turn`). Themen: der Vater, die Möbel, was er ohne Rang spielen würde (`magnus_e2`). Optionen: drei Ranglistenspiele in verschiedenen Wochen, jedes gegen ein anderes Deck.
+- **Trusted (≤100, Akt 2):** `magnus_e3`, nach Tag 36. In Akt 1 nicht erreichbar.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `magnus_8` / `magnus_x_rival_file` (41 Niederlagen, Datei): **weiß er es** → Magnus zitiert Spielnummern ohne Erklärung („That was thirty-one all over again.“). **Nicht** → „You don't even remember the series.“
+- `magnus_x_hand_tell` (zwei Sekunden): **weiß er es** → Magnus spielt gegen Rowan absichtlich langsam und ärgert sich darüber. **Nicht** → nichts; er spielt schnell, wenn er die Antwort hat. Rowan kann es erst im Duell bemerken.
+- `magnus_6` (Vater Zauberer): **weiß er es** → er lässt Rowan nach dem Act fragen, antwortet technisch, nie sentimental. **Nicht** → „My father's in entertainment.“, sofort Themenwechsel.
+- `magnus_7` (keine Lieblingskarte): **weiß er es** → in Woche 3/4 die Frage noch einmal stellen lassen; diesmal zögert er. **Nicht** → leerer Blick.
+- `magnus_x_first_ranked` (erstes Ranglistenspiel, Ausgang über `or_magnus_ranked` + `or_swap`): **gewonnen/verloren** → jede spätere Ranglistenzeile zitiert die Bilanz. **Nicht gespielt** (`or_magnus_later` / `_no`) → „This week, you said. The week's nearly over, Vance.“
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Schon erzählt, nicht wiederholen:**
+  - `meet_magnus` / Fähre: „Six… You're five.“; „Two years, Vance.“; 41 Niederlagen; Nightfall Open Spiel drei (`magnus_recalled`); Spiel 38, Zug 7, Jump in the River (`magnus_told_hand`); WHY-Spalte, 412 Fragezeichen; „Luck is a rate … fifty point three“; „not married to cardboard“; „superstition with sleeves on“; „love has a win rate, and it is poor“; Sneakers, elf Kartons, erstes Paar Saison eins, Platz 64; nie „gg“; „Sixth is the one underneath the one people have heard of“.
+  - `isle_magnus`: will das Brett klappern lassen; „calibrating“; keine Kartentricks; nicht off the record.
+  - `or_magnus` (Tag 2): erstes Ranglistenspiel unter Zeyneps Stempel.
+  - `talk_magnus_post_placement`: 2–1 (Georgie Santa Zug sechs; Beaumont-Lyle, „four hundred and twelve words, eleven about his jacket“; Dmitri); vorläufig 121; „Maggie“ −2.
+  - `talk_magnus_evening1`: „Then let's both be loud.“
+  - `talk_magnus_day2`: 7:45:11; 0,4 Plätze; Eds Kakteen-Karte; EV-Log.
+  - `talk_magnus_classes`: Praktikum 61,5 %; Lieblingskarte leer.
+  - `talk_magnus_club_fair`: Battle Team hat keinen Tisch, „It's a hat“; Astronomy Club.
+  - `talk_magnus_bonfire`: Friday Night Draft 2–1.
+  - `talk_magnus_town`: Sanctioned-Finale gegen den alten Netzflicker, Karte „from before“; Zauberer-Vater.
+  - `talk_magnus_beach`: Top Deck, Santa-Revanche.
+  - `talk_magnus_week2`: 144-Linien-Grafik, Rowans Linie rot; sieben Ranglistensiege, „boring, being right“; Deck der Woche.
+- **Feste Details:** Spectral Tower, Suite 6 (neben Gideon); Grafik quer über das Fenster, ein Handle rot umkreist; ein neues Paar Sneakers zu jedem Event; Online-Handles Prospero_GG (6) / Best_Tarleinn (5).
+- **Widerspruch Aussehen:** Bibel-look „broad-shouldered“, `or_magnus` „A broad blond boy“, Intro „wiry“. Vorschlag: breit, aber dünn in den Armen, damit beides stimmt; sonst eins streichen.
+- **Flags, auf die künftiger Text reagieren MUSS:** `or_magnus_ranked` + `s.vars.or_swap` (Ausgang erstes Ranglistenspiel); `magnus_ranked_owed` (Rowan schuldet ein Ranglistenspiel; Freetime liest es); `or_magnus_later` (Versprechen „this week“; bisher ungelesen!).
+- **Flags ohne Leser (Haken):**
+  - `magnus_recalled`: Rowan erinnerte sich an Nightfall Spiel drei (+3). Sollte in Woche 2 nachklingen.
+  - `magnus_told_hand`: Rowan kennt den Zwei-Sekunden-Tell.
+  - `magnus_saw_print`, `or_magnus_now`, `chal_magnus_no`, `deck_remark_magnus`, `rl_tm_magnus`, `wager_ferry_magnus_*`.
+- **Unbedingt:** `amb_magnus` „Still ranked below me“ gilt immer, auch wenn Rowan über ihm steht; braucht eine Bedingung.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Gideon:** Nachbarsuite, Freunde im Sinne von „someone else who thinks the Commons qualifier was a mistake“. Magnus hält Gideons Notizbuch für ein Modell ohne Zahlen.
+- **Georgie:** Hat ihn in Woche 1 auseinandergenommen und sich entschuldigt. „Not in the forty-one, and it should be.“ Er nennt sie nie „the kid“.
+- **Ashton:** sein Publikum für Rangtratsch; er hat ihn im Placement geschlagen und das Wortprotokoll geführt.
+- **Bex:** spricht seinen Handle absichtlich falsch auf Sendung; er reicht jedes Mal eine Korrektur ein. Ab Tag 6.
+- **Mikoto:** nennt ihn öffentlich „Maggie“, obwohl er sie gebeten hat, es zu lassen. Sagt Rowan es, kostet das −2 (post_placement).
+- **Ophelia** (ab Tag 20): hat ihn mit einem abgeschriebenen Deck geschlagen und nicht einmal froh ausgesehen. Er hat das öfter nachgespielt als jedes Ladder-Spiel.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

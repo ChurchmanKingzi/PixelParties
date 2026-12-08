@@ -320,6 +320,10 @@ scene("ferry_prologue", {
     {
       text: "The two of them peel away along the rail. The island does not look any nearer, but it does look more real."
     },
+    { exit: "nathan" },
+    { exit: "baylee" },
+    { unflag: "follow_nathan" },
+    { unflag: "follow_baylee" },
     { time: 10 },
     { jump: "stay" },
     { jump: "choiceend_9" },
@@ -372,7 +376,7 @@ scene("deck_rail", {
       text: "You can make out the shape of the bay now, the pier, a line of low roofs. A white building on the hill catches the sun like a dropped coin."
     },
     { label: "end_1" },
-    { think: "In two weeks I will be on a real table in front of real people. I will be fine. I will be fine." },
+    { think: "Today I will be on a real table, in front of real people. I will be fine. I will be fine." },
     { when: (s)=>!(!!!s.flags["follow_nathan"]), jump: "next_6" },
     { show: "nathan" },
     { text: "Somewhere behind you Nathan is telling somebody about the plate." },

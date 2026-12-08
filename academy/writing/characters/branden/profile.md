@@ -8,34 +8,78 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.branden` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Branden ist zehn und drei Viertel, zweimal nationaler Champion der Zehn-und-jünger, und der Jüngste auf der Insel. Er wird als Kind geschrieben: weit weg von zu Hause, laut auf eine brillante Art und in allem anderen ganz normal. Unter dem Lärm steckt ein schneller, scharfer Kartenverstand. Darunter wiederum liegt das Wort, das er am häufigsten gehört hat: „too much“. Zuerst angeschaut zu werden ist seine Art zu prüfen, ob er noch im Raum sein darf. Antrieb: Georgie einmal in einem Spiel schlagen, das zählt, vor allen. Und jemanden finden, der bleibt und mit ihm Sachen herausfindet.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Laut, schnell, begeistert von sich selbst.** Großbuchstaben und Kursiv, Prahlen meterweise: „National champion. Ten and under. Two years running. You can write it down, but I won't wait.“ Der Satz ist sein Gruß, also sparsam neu verwenden.
+- **„technically“ als Rechtsverteidigung** („Technically eleven in spirit.“), **„ancient“** für alle über zwölf, Rowan eingeschlossen.
+- **Klein und schnell, wenn es wehtut.** „Don't write that down.“ Danach sofort ein Themenwechsel, gern laut in den Himmel. Das ist der wichtigste Moment jeder Branden-Szene: höchstens einmal je Szene, und nie auflösen.
+- **Tick sparsam:** „That's a rule. It's *my* rule.“ höchstens einmal je Szene, viele Szenen ohne. Variante: Er zitiert die Regel eines anderen und erklärt sie zu seiner („It's HER rule.“, Thandi).
+- **Zählt und misst alles:** Kieselsteine, Schritte, Marshmallows, Plätze („I measured it on the board with my hand. It's one hand.“). Eine Stoppuhr ist sein liebstes Geschenk.
+- **Anrede für Rowan:** „Rowan“ (nennt ihn beim Namen, wenn er ernst ist), sonst „Jacketless“, „Timekeeper“ (wenn `branden_prank_buddy`), „ancient one“. Nie „Mr.“.
+- **NIE:** Flirt, Romantik, Erwachsenenthemen, Alkohol, Wetteinsätze in Münzen oder Karten (Akt-1-Regel); keine Kinderklischees wie Babysprache. Nie sagt er „I lost“ ohne Zusatz („Friendlies don't count.“).
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- *Begrüßung Stranger:* "Ancient one! You're on the Quad! Everybody's on the Quad. You're not special. …You're a *bit* special."
+- *Begrüßung Friendly:* "TIMEKEEPER! Good. I need a witness. Don't ask for what. You'll see. Or you won't, which is also a result."
+- *Begrüßung Friend:* "Rowan." Not loud, for once. "I saved you the bench. I sat on it for ages. Sitting's hard."
+- *Ärger:* "That's NOT fair. That's — " A breath. "That's a grown-up rule. I don't have to like grown-up rules. I only have to do them."
+- *Verlegenheit:* "I wasn't watching her match. I was watching the *clouds*. Over her match. Technically."
+- *Freude:* "TWO POINT ONE SECONDS! Down the WHOLE corridor! Thandi was in the way and I went round her! Write it DOWN!"
+- *Über sein Deck:* "Burning Inferno. Out of the box. You don't change a thing that's already on fire."
+- *Über Rowans Deck:* "Your storm thing is *slow*. Good slow. Like a volcano. It's asleep and then it isn't."
+- *Wenn Rowan von „too much“ weiß (`branden_3`):* "You don't think I'm too much." He checks your face. "Don't say it. I can tell. I'm good at telling."
+- *Wenn Rowan von den neun Friendlies weiß (`branden_4`):* "Ten now. Don't count it. I've already counted it. Twice. It's still ten."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Kein dunkles Geheimnis** (Bibel, ausdrücklich). Was nicht laut gesagt wird: „too much“ (`branden_3`, schon im Fähren-Chat offen) und die Angst vor nächstem Jahr in der U16 (`branden_5`, `branden_fear`). Beides darf Rowan wissen. Es wird nie „gelöst“, nur einmal ernst genommen.
+- **Georgie:** Die Rivalität ist ganz einseitig. Georgie hat sie nicht bemerkt und glaubt, er mag ihre Drachen (stimmt auch, `branden_x_likes_georgies_dragons`). Kein Schwarm, keine Romantik, nie. Den Strang `h_branden_rival` (Tag 12–60) vorher mit dem Autor abstimmen.
+- **Heimweh** (neu, Vorschlag `branden_x_homesick`): Er schreibt nicht nach Hause und sagt, er habe keine Zeit. Seine Mutter glaubt, die Schuhe seien aus dem Fenster geflogen. Nur über Nebenzeichen, ab Friend, nie als Weinszene.
 
 ## Wünsche und Ängste
-TODO
+- **Will:** Georgie in einem gezählten Spiel schlagen, vor allen; zuerst angeschaut werden, ohne vorher einen Rettungsring zu brauchen; wissen, ob man auf dem Vulkan einen Marshmallow rösten kann; ins Battle Team (fragte den Chancellor nach einer Altersgrenze, `branden_x_asked_chancellor`).
+- **Fürchtet:** nächstes Jahr die U16, wo jedes Spiel gegen Georgie zählt (`branden_fear`); „annoying“, „not now“, „luck“; ausgeschlossen zu werden, weil er klein ist (ToD, `branden_dislike_5`).
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** schneller Kartenverstand; Gedächtnis „best thing after my deck“; ehrlich großzügig (Saft für den Verlierer, Booster aus dem Ärmel, `branden_6`); er steht nach jeder Niederlage wieder auf.
+- **Schwächen:** kann nicht stillsitzen; ein Brett-Wipe trifft ihn hart („Then I lose *really fast*. That's also a record.“); er nennt Niederlagen „practice“. Er provoziert Erwachsene, um zu sehen, ob sie bleiben.
+- **Im Spiel:** Hot Stuff, Burning Inferno unverändert. Steht beim Spielen, zählt Züge laut mit. Plan B ist „a *very* good Goff“.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Rowan ist ein Zuschauer. Branden fordert ihn zum Zeitnehmen auf, prahlt und rennt weg. Optionen: mitspielen (+1, `branden_like_3`); ihn rügen (`branden_scolded`).
+- **Friendly (≤50):** Rowan ist der Zeitnehmer. Branden holt ihn für Rekorde, zeigt Spielzüge, will Revanchen. Themen: Georgie, Rangliste, Outdoor Club, Thandis Regeln. Optionen: „Show me“ (+1/+2), bleiben, wenn andere gehen (`branden_like_6`).
+- **Friend (≤75):** Rowan ist ein Verbündeter. Branden gibt ihm den Champion-Marshmallow, erzählt von zu Hause, sagt „Rowan“ in ruhigem Ton. Themen: U16, „too much“, die Drachenhülle. Optionen: in der ersten Reihe sitzen, wenn er Georgie herausfordert; ihn zur Vulkanwanderung des Outdoor Clubs begleiten.
+- **Trusted (≤100):** in Akt 1 nicht vorgesehen; Grund: Er ist zehn, Nähe zeigt sich bei ihm über Beständigkeit, nicht über Geheimnisse. Eine Trusted-Fassung wäre die gleiche Friend-Haltung über längere Zeit.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `branden_3` („too much“): **weiß er es** → Branden testet Rowan nicht mehr mit Lärm und kommt leiser an. **Nicht** → er übertreibt beim ersten Satz jeder Stufe.
+- `branden_4` (neun Friendlies): **weiß er es** → Branden zählt neue Niederlagen gegen Georgie laut weiter („Ten.“). **Nicht** → „Friendlies don't count.“, ohne Zahl.
+- `branden_5` (U16 nächstes Jahr): **weiß er es** → Rowan darf „one good month“-Sätze anbieten; Branden nimmt sie als Regel an. **Nicht** → nur Andeutung „next year it counts“.
+- `branden_x_dragon_sleeve`: **weiß er es** → Branden zeigt die Hülle und steckt sie schnell zurück. **Nicht** → „I've got a sleeve that isn't mine. That's all I'm saying.“
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Schon erzählt, nicht wiederholen:**
+  - `meet_branden` (Fähre/chat): Rettungsring, elf Sekunden; Vorstellung „National champion…“; „ancient“; Meeting mit Tisch, an der Tür gelauscht; Eimer ist Kunst; Deck Luna Pele, Heat Wave, Heart of the Mountain, Goff mit Gon; Pokal-Briefe in der Schublade; Saft für den weinenden Jungen; Schuhe auf dem Schuldach, Lehrerin gärtnert jetzt; Vulkan und Marshmallow (`branden_marshmallow_pact`); Georgie als Nemesis, neun Friendlies.
+  - `isle_branden`: zweiundvierzig Schritte am Bordstein; „Just the one with the fire.“; nervöser Bauch.
+  - `talk_branden_evening1`: Kiesel auf der Turmtreppe; 2–1 (Maisie „LOVE“, Fiona „a small furious sun“ oder Jessica „Master Sunflower“, Georgie „SORRY“).
+  - `talk_branden_day2`: 111, Georgie 107; Uhr zwei Minuten vor (Magnus); vierzehn Marshmallows.
+  - `talk_branden_classes`: Ashdown einundvierzig Minuten, Nachsitzen; Drittjahr „like a grandad“.
+  - `talk_branden_club_fair`: dreimal im Outdoor Club eingetragen.
+  - `talk_branden_bonfire`: Mama Odalys „three“, Thandi um halb neun.
+  - `talk_branden_town`: Flammenhüllen, Muschel vom Fischer, „I'm ENTHUSIASTIC“.
+  - `talk_branden_beach`: Sandvulkan, „The sea ate the volcano.“
+  - `talk_branden_week2`: 89, Georgie 64, Drachenhülle.
+  - `talk_branden_tod`: Baylee hat ihn den Hügel hinaufgebracht.
+- **Feste Details:** Spectral Tower, Suite 8; Thandi: „indoors after seven“; Lights-out wie alle; Ranglisten 111 (Tag 2) → 89 (Woche 2); Georgie 107 → 64; Nachname Sunflower (Jessica: „Master Sunflower“).
+- **Flags, auf die künftiger Text reagieren MUSS:** `branden_marshmallow_pact` (Rowan versprach die Marshmallows), `branden_prank_buddy` (Zeitnehmer), `branden_scolded` (Rowan rügte ihn), `beat_branden` (Revanche „tomorrow“ versprochen), `branden_nemesis`, `branden_said_u16`, `branden_asked_georgie`, `georgie_said_after`.
+- **Haken ohne Leser:** `beat_branden` → „I'm ready. For tomorrow.“ wird nach isle nicht mehr eingelöst. Eine Revanche in Woche 1/2 fehlt.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Georgie:** Nemesis, nach seiner Rechnung. Er lässt sie nie schlechtreden („Only I'm allowed to say she's annoying.“).
+- **Thandi:** Juniorwärterin. Ihre Regeln erklärt er murrend zu seinen eigenen.
+- **Baylee:** passt bei ToD auf ihn auf und lässt ihn einmal gewinnen. Branden merkt es und verzeiht es nicht ganz.
+- **Magnus:** Quelle für Uhrzeiten und Zahlen. Branden hält ihn für einen Verbündeten gegen falsche Uhren.
+- **Anni:** (neu, Vorschlag) prüft seine Tür wie die von Georgie. Er hat sie dabei gesehen und so getan, als schliefe er.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

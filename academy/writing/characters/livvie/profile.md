@@ -8,34 +8,102 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.livvie` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten kann, etwas nicht zu wissen: Zimtschnecken, Schichten, Plätze auf der Tafel, die eigenen Münzen. Sie ist mit einem Ein-Jahres-Stipendium aus Kilnworth gekommen und muss das nächste Jahr selbst verdienen; jede Schicht, jede Schiedsrichtermünze und jeder Handel geht in die Spalte. Unter dem Klemmbrett ist sie eine echte Designerin (Kassenbon-Karten wie „Spare Change“), deren Witz so trocken ist, dass sie nachsieht, ob er gelandet ist. Ihr Widerspruch: Ihr Deck verschenkt Karten, sie selbst nimmt nichts an, was nicht als Tausch durchgeht. Sie isst zu wenig und sagt, sie habe gegessen.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Weich, schnell, praktisch; entschuldigend in der Form, stur in der Sache.** „Sorry. That's not a price, that's just what they are.“ (`chat_livvie`), danach bleibt der Preis.
+- **Persönliches wird Preis oder Plan.** „Next year. … The other three I buy.“ (`talk_livvie_post_placement`); „Two hundred and eleven, at island rates.“ Gefühl erscheint als Kalkulation: „I've written it down as kind.“ (`meet_livvie`).
+- **Trockener Witz mit Kontrollblick.** Pointe flach, Blick nach unten, dann „a small sideways look“ (im Code oft; als Begleitsatz sparsam verwenden, sonst wird es zum Etikett). „Fourteen percent. … That was a joke. Ten.“ (`talk_livvie_day2`).
+- **Kilnworth im Satzbau, nicht in der Schreibung:** „I'd not put a coin on his line“, „What d'you want for the half?“, „Ta“, „a lad in a green scarf“; amerikanische Rechtschreibung bleibt.
+- **Kleine Lebensregeln mit Geldwert:** „Rest's a shift nobody pays.“, „Free is when somebody else does the counting.“, „Tips are wages that turned up late.“ Neue Regeln sparsam, höchstens eine je Gespräch.
+- **Anrede:** „Rowan“ (`isle_livvie`, Rückkehr-Zeilen); vor dem Kennenlernen „Vance. Bungalow seven.“ aus ihrer Liste. Kein Spitzname.
+- **Essen:** „I've eaten.“ (zwei Wörter) und sofort ein anderes Thema, meist Arbeit. Sie macht **nie** einen Witz über das Nicht-Essen (Autor, 8.12.2026); dünn und blass sind Dinge, die **andere** sagen (Mama: „skinny as a fork“), sie antwortet mit Schweigen oder einer Frage nach etwas anderem.
+- **Tic (selten):** „Quick thing —“ vor einer bezahlten Bitte; höchstens einmal je Szene. Im Code schon sehr häufig, in neuen Zeilen eher weglassen.
+- **Sagt NIE:** „I'm hungry“, „I'm tired“, „I'm poor“, „charity“ über sich ohne Zorn, „keep the change“, „it's free“ über etwas, das sie bezahlt; nie Mitleid mit sich selbst. Sie bedankt sich, aber immer mit Preis („That was worth about six SC. I'll owe you in kind.“).
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+1. Begrüßung Stranger: "Rowan. If you're after a slip, the good ones went at five past eight. I'm only telling you because it's free."
+2. Begrüßung Friendly: "There you are. Your column's very short. I'm saying that as a fact, not a hint."
+3. Begrüßung Friend: "Sit, if you're sitting. I'll talk while I add. I can do both. I can't do three."
+4. Begrüßung Trusted (Woche 4, falls erreichbar): "I saved you the step. Don't say anything about it. It's a step."
+5. Ärger: "You paid him over the odds in front of me. Now he thinks that's the price. Now it *is* the price."
+6. Verlegenheit: "That's — no. That's a compliment. Put it somewhere I don't have to look at it."
+7. Freude: "Nineteen for a card he priced at twelve. I didn't even raise my voice." Eyes down. "I'm going to remember this when I'm old."
+8. Über ihr Deck: "Every card I hand you is one I've chosen for you. That's the part people find rude."
+9. Über eine Designfrage: "Your Spell costs nothing and does nothing on its own. That's not a bad card. That's a card waiting for its friend."
+10. Abwehr beim Essen: "I've eaten." The pencil moves on. "Card shop wants two on Saturday. Are you one?"
+11. Wenn Rowan von der Spalte für nächstes Jahr weiß (`livvie_2`): "It moved. Not a lot. It moved the right way, which it doesn't always."
+12. Über Danny: "He's started charging Mum for drawings of *her*. I told him that's his best market."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Das Stipendium (`livvie_2`, möglich ab Tag 1):** Ein Jahr, nicht verlängerbar; „the Founder's Bursary“ (Bibel) wird in Akt 1 nicht beim Namen genannt, es sei denn ab Friend. Rowan darf die Zahl **9.000 SC bis Ende Term 2** nur von ihr erfahren, ab Friend und als Option; sie nennt sie wie ein Wetterbericht. Die Bibelzeile „Nine thousand by June …“ ist dafür die Vorlage.
+- **Das Hungern (`livvie_7` sicher, tief: `livvie_secret`):** Sie tauscht Essensgutscheine gegen Münzen und lebt von Brötchen, Instantnudeln, Toast. Rowan kann es **sehen** (Mama sagt es laut, Rana legt Cracker hin, Baylee lässt Frühstück auf dem Fensterbrett), aber sie gibt es nie zu. Die Zöliakie ist undiagnostiziert und darf in Akt 1 **nicht** benannt werden (keine Diagnose, kein Brot-als-Ursache-Hinweis).
+- **Ohnmacht Tag 23 (Bibel) vs. Akt-1-Grenze:** Die Bibel setzt die erste Ohnmacht auf Tag 23 an ihrer Werkbank im Design Lab; `plot.ACTS` Akt 1 `mustNotHint` verbietet aber „infirmary scenes beyond sunburn and a sprained wrist“ und jeden Hinweis, dass jemand zu Schaden kommt. Bis der Spielgestalter entscheidet: in Akt 1 nur Müdigkeit, die sie bestreitet, und Mamas Fütterungskampagne; keine Ohnmacht, kein Krankenzimmer.
+- **Die Spalte „miracles“ (Bibel, offen):** Stand null. Nur Trusted und nicht vor Term 2 (Bibel `livvie_e4`); in Akt 1 höchstens, dass es auf der Tabelle eine Spalte gibt, die sie zudeckt.
+- **Die fröhlichen Briefe nach Hause (`livvie_9`, offen):** Sie hat ihrer Mutter nicht gesagt, wie schwer es ist. Ab Friend, ein ruhiger Abend, sie schreibt einen Brief und liest Rowan eine Zeile vor, die nicht stimmt.
+- **Arztkosten (`livvie_10`, offen):** Teilweise schon erzählt: `talk_livvie_day2@gym` streicht „DOCTOR — HOW MUCH“, weil das Krankenzimmer in den Gebühren ist. Was bleibt (Bibel): teureres Spezialessen, Fehlzeiten, Bescheinigungen. Nicht vor Akt 2 ausbauen.
+- **Wer es weiß:** Rana (Tabelle im Schrank, sagt nichts), Mama (das Essen), Tomi (der Spielstand ihrer Geschäfte), Imara (wie oft sie an der Kasse steht), Baylee ab Tag 10 (Fensterbrett, unbemerkt von ihr). Inya bemerkt es zuletzt.
 
 ## Wünsche und Ängste
-TODO
+- **Will:** bleiben und das nächste Jahr mit eigenen Händen verdienen, niemandem etwas schulden; ein Level-1-Ticket als Schiedsrichterin („One day the ticket.“); den Design Contest gegen Junho um genau einen Platz gewinnen (Bibel, Akt 3). Klein: Ruhe, ein fairer Handel mit gezeigter Rechnung, jemand, der sie nach einer späten Schicht nach Hause bringt.
+- **Fürchtet:** als Beweis heimgeschickt zu werden, dass Leute wie sie nichts behalten dürfen; eine Kostenstelle zu sein; Mitleid. Kleiner: unpünktliche Handelspartner, verschwendete Dinge, angefasste Tabellen.
+- **Wie es sich zeigt:** Angst wird bei ihr zur Rechnung. Je enger es wird, desto genauer die Zahlen und desto kürzer die Sätze.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** rechnet schneller als jeder auf der Insel (sagte die erste Tafel „to the place“ voraus), Designtalent, neutrale Schlichterin, verlässlich (immer zehn Minuten vor der Zeit), flickt Kleidung, ehrliche Händlerin; ihr Deck ist billig und klug (Crystal Gifts, „a gift economy. With teeth.“).
+- **Schwächen:** isst nicht, schläft zu wenig und nennt Müdigkeit Faulheit; lehnt jede Hilfe ab, die nicht als Tausch verkleidet ist; wird scharf, wenn jemand in ihre Spalten sieht; im Duell bricht ihr Spiel nach dem Mittelspiel ein, wenn sie hungrig ist (Bibel `duel.tilt`, in Akt 1 nur als Beobachtung Dritter); wer ihre „Geschenke“ wütend ablehnt, bringt sie aus dem Takt.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Er ist eine Zeile in ihrer Liste. Höflich, knapp, nach unten sprechend; Lage, Jobs, Preise, Uhrzeiten. Optionen: nach Arbeit fragen, nach dem Board, einen Handel anbieten; Fehlgriffe: Geld anbieten, „You should rest“, über die Schulter lesen.
+- **Friendly (26–50):** Er ist ein Geschäftspartner mit Namen. Sie bietet ihm Schichten zum Teilen an, erzählt von Tomi, Lucas, Mama, schimpft über Kartenpreise und spricht über Entwürfe, wenn er fragt. Neue Optionen: eine Schicht mit ihr teilen und sauber halbieren (Bibel `livvie_e1`), ihr einen Entwurf zeigen lassen, einen Streit von ihr schlichten lassen (eine Münze), ihre Spalte „nächstes Jahr“ erfragen (nur mit `livvie_2`).
+- **Friend (51–75):** Sie macht Zeit, die sie nicht hat: ein freigehaltener Platz, ein Handel, der um eine Münze in seine Richtung kippt und den sie abstreitet, ein geflickter Ärmel (Bibel flirt). Persönliches tröpfelt: Danny und seine Zeichnungen, Kilnworth, der Kartenladen, der in Karten zahlte, der Brief an die Mutter. Optionen: „I made too much“ (Essen teilen, das sie annehmen kann, Bibel `livvie_e2`), sie nach einer späten Schicht nach Hause bringen, ihre Designs ehrlich kritisieren.
+- **Trusted (76–100):** In Akt 1 nach heutigem Code nicht erreichbar (`state.js`: Spanne bis Tag 21 höchstens 70). Wenn neue Quellen es öffnen: sie zeigt ihm eine Seite der Tabelle (nicht alle; alle erst Bibel `livvie_e4`), sagt die 9.000 laut, lässt sich einmal etwas schenken, das kein Geld ist.
+- **Romanze:** `romanceLater`; in Akt 1 keine Flirtzeilen. Nähe nur als Logistik.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- **`livvie_2` (Stipendium, ein Jahr):** Weiß er es: „How's next year coming?“ öffnet Fortschrittszeilen (Zahlen grob, nie die ganze Tabelle). Weiß er es nicht: sie spricht nur von „the column“, ohne zu sagen wofür.
+- **`livvie_4` (Kassenbon-Designs):** Weiß er es: sie zeigt neue Entwürfe, bittet ab Friend um ehrliche Kritik („Tell me what's wrong. Right's no use to me.“). Weiß er es nicht: man sieht sie auf Kassenbons zeichnen; ambient „Designing. Don't look.“
+- **`livvie_6` (Danny):** Weiß er es: Zeilen über Post, Postgeld, die Zeichnungen über dem Bett. Weiß er es nicht: keine Erwähnung des Bruders, außer am Feuer (`bf_round`).
+- **`livvie_x_spreadsheet` (Papiertabelle im Schrank):** Weiß er es: sie deckt sie zu, wenn er vorbeikommt; ab Friend ein Witz darüber. Weiß er es nicht: nicht erwähnen. Hat er über die Schulter gelesen (Aff „Read over her shoulder“): Woche 2 eine kühle Zeile, danach vergeben, aber nie wieder gezeigt in Akt 1.
+- **`livvie_secret` (tief):** nie in Akt 1; nur Symptome, die andere benennen.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+**Nie wiederholen (schon erzählt):**
+- Vorstellung „Livvie. Thana. Bungalow three. Sorry. Hello.“ / „Olivia Thana. Livvie. Three. … I'm quick and I'm cheap.“ (`supper_call`); Mamas „skinny as a fork“.
+- Zimtschnecken auf der Fähre: 34, dann 44, drei Münzen das Stück, Blech „never cost her more than twelve“ (`meet_livvie`); Rückzahlung „in information. Which is a currency.“ (Kartenladen-Sortierschicht am Samstag als Bezahlung).
+- „It's the nicest thing I own.“ über ihr Deck; Cooldin, Crystal Well; „If I've handed it to you, I know exactly where it is.“
+- „Spare Change“ ist von ihr; Danny kopiert ihre Karten („His dragons are better“); Kartenladen zahlte in einem Regal Karten.
+- Wochenbudget 90 → 70 SC, seit die Commons-Mahlzeiten frei sind (`isle_livvie`); Bett am Fenster „written it down as nice“.
+- Placements 1–2: Gideon („thank you … as if I'd brought him a coffee“), dann Hedda oder Trixie, dann Fiona oder Tobias.
+- Tellertrocknen bei Mama, zwei pro Minute, Lohn in Resten (`talk_livvie_evening1`).
+- Fünf Clubs: Theater-Crew, Event-Crew, Läufer für The Top Deck, Schach (Tee), Gartenclub (Hedda fragte nett).
+- Der verkaufte Rare: 16 oder 17 (mit Rowans „good face“, `livvie_town_rare`) im Sleeve and Binder; Night-Market-Spieße „six an hour and all the burnt ones“.
+- Strand: Kühlbox, eine Münze die Dose, eine Dose von zehn für sie; geteilte Dose als „split“.
+- Krankenzimmer in den Gebühren, „DOCTOR — HOW MUCH“ durchgestrichen (`talk_livvie_day2@gym`).
+- Erster Wochenzettel: gleicher Platz, „doesn't cost anything“.
+
+**Feste Details:** Bungalow 3 (Bett am Fenster, Krankenhausecken, Tabelle in der Schranktür, Dannys Zeichnungen über dem Bett); Mitbewohnerinnen Inya (Radio) und Rana (Laken). Goldene Game-Design-Jacke, an beiden Ellbogen geflickt, graue Strickjacke, zwei cyanfarbene Spangen. Deck Crystal Gifts (Cooldin, Crystal Well, Letter of Misinformations, Mary, Slow, Magic Amber, Spreading Rumor, Laser Volley). Unranked-Schiedsrichterin auf den Terraces ab Tag 3 (Mo–Fr 15–18, Sa/So 13–17), bezahlt aus Lucas Brennans Floor-Kasse, zwei Münzen die Stunde; kein Level-1-Ticket. Rallye-Team Eels (mit Gideon und Noor). Tomi: Partnerpreis „is the same as the price“, sie prüft seine Bücher für eine Münze die Seite.
+
+**Widersprüche im Code:** Währung schwankt in ihren Zeilen zwischen „SC“, „coins“ und „credits“ (`talk_livvie_town`, `talk_livvie_beach`); neu einheitlich „SC“/„coins“, nicht „credits“. Die Fährzeile „I've eaten. I had a big breakfast.“ (`19-19-ferry-arrival.js:633`) geht über die Zwei-Wort-Regel hinaus; nicht nachahmen.
+
+**Entscheidungs-Flags, auf die künftiger Text reagieren MUSS:**
+- `livvie_fed` (Rowan kaufte ihr an Bord eine halbe oder ganze Schnecke; Schuld „in information“ ist mit der Samstagsschicht beglichen, aber sie hat es als „kind“ notiert).
+- `flag_livvie_played`, `wager_isle_livvie_won` / `wager_isle_livvie_lost` (Ergebnis des Spiels an Bord bzw. an Land).
+- `livvie_owes_sleeves` (sie schuldet ihm ein gratis gehülltes Deck; **niemand löst es ein** – sie würde es nie vergessen).
+- `livvie_town_rare` (er hat ihr den Preis hochgedrückt; sonst kostete sein „regret“ sie eine Münze: beide Fassungen sind erzählt).
+- `supper_with_inya` (sie gab ihm ihre Kochbanane: „It was surplus.“).
+- `lw_q_pay`, `lw_q_ranked`, `lw_tip_aff`, `lw_aff_help` (Terrassen-Gespräche, Trinkgeld, Hilfe bei einer Schicht).
+
+**Gesetzt, aber von niemandem gelesen (Anknüpfungspunkte):** `livvie_owes_sleeves`, `livvie_saw_print` (sie hat sein Commons-Deck gesehen und den Druck erkannt), `livvie_tip_odalys` (sie gab ihm einen Tipp über Mama), `wager_isle_livvie_*`, `chal_livvie_no`, `deck_remark_livvie`, `fullname_livvie` (er kennt „Olivia“), `rel_livvie_inya`, `rel_livvie_rana`.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Inya:** das Radio stört sie weniger, als sie sagt; sie hat Inya das Donnerstags-Ranked verboten, bis sie einen ganzen Film gesehen hat (`mn_inya`) – sie bemuttert, als Regel verkleidet. Inya teilt Karotten und merkt nichts.
+- **Rana:** legt ihr „aus Versehen“ Cracker aufs Bett und sagt nichts über die Tabelle; Livvie respektiert das, weil Rana nichts daraus macht. Zwischen ihnen kein Wort darüber, nie.
+- **Tomi:** Partner und öffentlicher Sparringspartner; sie prüft seine Quoten, er schickt ihr Arbeit; Streit über Preise als Sport („We're not speaking till Thursday.“).
+- **Mama Odalys:** füttert sie heimlich und laut; Livvie weiß nicht, wie sie ablehnen soll, und trocknet stattdessen Teller.
+- **Lucas Brennan:** ihr Arbeitgeber auf den Terraces; sie gab ihm die erste Rechnung seines Lebens, er zahlte sie zweimal, sie gab eine zurück.
+- **Rafa (ab Tag 7), Baylee und Tobias (ab Tag 10):** Rafa „kocht zu viel“, sie zahlt in Flickarbeit; Tobias darf ihre Kisten tragen, nicht ihr Geld geben; Baylees Fensterbrett-Frühstück hält sie für Zufall.
+- **Teobalt, Eloise, Junho, Wren (Design):** Teobalt hat sie ohne ihr Wissen auf einen Plan gesetzt; Eloise schreibt sie Abgabetermine auf die Hand; Junho korrigiert ihre Kosten und hat meist recht; Wren (ab Tag 8) sagte über einen Kassenbon „this one is real“.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

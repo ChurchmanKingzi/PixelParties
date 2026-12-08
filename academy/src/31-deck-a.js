@@ -16,7 +16,8 @@ scene("ferry_nathan", {
 
     { label: "list" },
     { flag: "nathan_list_beat" },
-    { say: "nathan", text: "\"Rowan! Okay. You know the passenger list? By the wheelhouse door? You don't. Nobody reads it. I read it, I read everything that's on a wall.\"" },
+    { when: (s)=>!s.flags["read_passenger_list"], say: "nathan", text: "\"Rowan! Okay. You know the passenger list? By the wheelhouse door? You don't. Nobody reads it. I read it, I read everything that's on a wall.\"" },
+    { when: (s)=>!!s.flags["read_passenger_list"], say: "nathan", text: "\"Rowan! Okay. The passenger list, by the wheelhouse door. You read it too, right? Nobody else reads it. I read it, I read everything that's on a wall.\"" },
     LEARN("nathan_x_reads_walls"),
     { say: "nathan", text: "\"Thirty-seven names, typed. And then ONE at the bottom in INK, like somebody added it with a fountain pen at the last minute. 'Vance, R. — Wildcard.' Nobody knows who it is! There's a whole betting pool going on the lounge benches!\"" },
     { think: "Vance, R. He is looking straight at a Rowan, and it has not crossed his mind for a second." },
@@ -1063,7 +1064,7 @@ scene("chat_ed", {
         ] },
         { when: (s)=>!s.flags["ed_hat_grab"], ...AFF("ed", 2, "Respected the hat") },
         { flag: "chat_ed_3" },
-        NOTE("ed", "The hat was his grandfather's. Nobody touches it. He would go after it anywhere."),
+        NOTE("ed", "The hat was his brother's. Nobody touches it. He would go after it anywhere."),
         { time: 3 }
       ] },
       { text: "Ask about the bandage on his left hand.", when: (s)=>!s.flags["chat_ed_x"], steps: [

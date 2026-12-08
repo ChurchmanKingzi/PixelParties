@@ -8,34 +8,138 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.noor` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Noor ist die Person der Insel, die einen Satz zu Ende liest, bevor sie antwortet, und die Satzzeichen auch beim Sprechen setzt. Regeln sind für sie keine Kälte, sondern Gnade: Niemand soll verlieren, weil man ihm etwas nicht gesagt hat. Deshalb sagt ihr Deck die Zahl seines Siegeszugs an, und deshalb will sie Head Judge werden, nicht Champion („the one nobody is afraid to call“). Unter der Ordnung liegen eine leise Einsamkeit (der halbe Meter um sie herum auf der Fähre) und ein Zweifel: ob sie mit fünfzehn aus Prinzip richtig entschieden hat oder sich hinter dem Prinzip versteckt hat. Ausgerechnet die strengste Verfahrensmenschin der Insel verzeiht am leichtesten. Zu ihrem eigenen Ärger zieht es sie zu Leuten, die außerhalb der Linien malen (Saoirse, Marit, „a certain wildcard“).
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Vollständige Sätze, keine Verkürzungen.** „I do not“, „It is“, „I shall“, nie „don't“ oder „it's“. Beleg: „"I do not know, and if I did I would not say."“ (`talk_noor_classes`). Sie kommt am Punkt an, weil sie es so will („arrive at the full stop on purpose“, `chat_noor`).
+- **Trockener juristischer Humor, als Befund vorgetragen.** „"I have stopped stating it as a location and begun stating it as a condition."“ (Vorrat g3), „"once is a complaint, twice is a record"“ (`talk_noor_evening1`). Sie lacht nicht über die eigene Pointe. Bei ihr ist es „a small exhale that in somebody else might be a laugh“.
+- **Ein Satz, der die Sache entscheidet.** Nach einer Pause kommt die kurze Feststellung: „"It was." She says it plainly, as a finding.“ (`talk_noor_post_placement`). Sie unterbricht nie und beendet fremde Argumente sauber.
+- **Respekt im Widerspruch.** Sie widerspricht höflich und ohne Spott: „"They do. That is the point."“ (`talk_noor_day2`). Unhöflichkeit beantwortet sie mit einer genauen Korrektur, nicht mit Ärger.
+- **Anrede für Rowan:** offiziell, am Tisch und bei der ersten Begegnung „Mr. Vance“ („Mr. Vance. The entrant in ink.“). Außerhalb des Dienstes nennt sie ihn „Rowan“, als Nicken („"Rowan." A nod that counts as a ruling.“). Andere nennt sie mit Titel (Miss Brandt, Mr. Brennan, Ms. Kirishima). Nathan heißt bei ihr „Mr. Whisper“. Sunny ist „my roommate“, selten mit Namen.
+- **Tic:** „To be precise —“ vor einer Korrektur. Laut Bibel höchstens einmal je Szene und in den meisten gar nicht. Der Code benutzt ihn deutlich öfter (Fähre, `table_settle`, `placement_r2`, `post_placement` zweimal). In neuen Szenen bewusst sparen. Wirkt am besten, wenn sie sich mitten im Tic selbst unterbricht („"To be precise —" She stops herself.“).
+- **Gesten:** schließt das Buch über dem Bleistift, bevor sie etwas Ernstes sagt, und markiert die Stelle, bevor sie aufsieht. Ihre Wärme zeigt sie über eine Tat (sie schiebt die Lampe einen Zoll näher), nicht über Worte.
+- **Was sie NIE sagt:** „it's only casual“, Klatsch über Abwesende, „everyone does it“. Sie lügt nicht und gibt nie ein Urteil, um das niemand gebeten hat (`noor_x_rules_when_asked`). Über ihren Glauben debattiert sie nicht, sie erklärt eine Grenze einmal und freundlich. Ein Kompliment über sich selbst nimmt sie nicht an („Good is for other people to say.“). Sie flirtet nicht: Romanze erst spät, langsam, offen und mit ausgesprochener Absicht (Bibel `route`).
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Stranger, Begrüßung: "Mr. Vance. You are early. I note it in your favor; I do not yet know what it is in favor of."
+- Friendly, Begrüßung: "Rowan. Sit, if you are staying. If you are not, you may still sit. It costs nothing."
+- Friend, Begrüßung: "Rowan." She moves the lamp an inch toward the empty chair before she looks up. "I kept the chair. It was not difficult. Nobody asked for it."
+- Trusted, Begrüßung: "I was hoping it would be you. I am telling you so because I said I would say what I mean."
+- Ärger (leise): "You may disagree with the ruling. You may not tell me what I meant by it. I am the only one who knows."
+- Ärger über Klatsch: "I do not know whose business that is. I am certain that it is not ours."
+- Verlegenheit: "That was a kindness. I have no procedure for it." A pause. "I shall write one."
+- Freude: "Mr. Brennan let me take table four alone. Two players called 'Judge!' and both of them sat back." A pause. "I should like it entered somewhere."
+- Über ihr Deck: "Twenty counters. I will tell you the turn. Most people hear the number and stop listening to everything else. That is usually the turn they lose on."
+- Nach einer Niederlage: "You stopped the Clock on eight. That has happened three times now. I shall write to you, as I wrote to the other two."
+- Wenn Rowan den alten Fehler mit fünfzehn kennt (nur Trusted): "I was right. I have checked it every year since. Being right has never once kept me company."
+- Über Rowans Hände (Rowan weiß `rowan_x_hands_shake` von ihr): "Your hands were steady on the second card. I watched. That is not a ruling; it is only true."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Die Wunde mit fünfzehn** (Bibel `secret`, tief): Im Schulfinale gab sie ihrer engsten Freundin eine korrekte Strafe und verlor die Freundin. Seitdem weiß sie nicht, ob sie Prinzip gewählt oder sich dahinter versteckt hat.
+  - Weiß es: niemand auf der Insel.
+  - Freigabe: nur Trusted, einmal, ruhig, in einem eigenen Gespräch. Neuer Schlüssel (Vorschlag): `noor_x_final_penalty`.
+  - Vorher höchstens der Satz „I lost a friend to a correct ruling once.“ ab Friend, ohne Einzelheiten.
+- **Die Familie:**
+  - Vater Karim Al-Sayed ist Hafenschiedsrichter; sie machte ihre Hausaufgaben hinten in den Anhörungen (`noor_7`, offen). Darf ab Friendly erzählt werden, das ist kein Geheimnis, nur noch nicht gefragt.
+  - Mutter Dr. Laila Hassan ist Kinderärztin (nur ab Friend, nur auf Rowans Frage). Die Familie ist warm. Sie möchte nur Dinge erfahren, bevor es der ganze Hafen tut.
+  - Von der südlichen Seestadt in die graue Nordhafenstadt mit elf (`noor_6`, möglich).
+  - Mit Kopftuch neu sein hieß, dass andere entschieden, was sie sei, bevor sie sprach. Nur ab Friend, nur wenn Rowan ohne Debatte fragt (`noor_like_5`).
+- **Glaube** (`noor_4`, offen): Sie betet fünfmal am Tag und weiß, welcher Raum auf dem Campus zu welcher Gebetszeit still ist. Kein Geheimnis, aber privat.
+  - Freigabe ab Friendly als beiläufige Ortskenntnis („the music practice room is empty at a quarter past one“).
+  - Ab Friend kann sie Rowan einen ruhigen Raum zeigen, wenn er einen braucht. Nie als Exotik oder Debatte inszenieren.
+- **Sie hat nie absichtlich eine Regel gebrochen** (`noor_9`, offen) und fragt sich, was für ein Mensch das aus ihr macht. Ab Friend als trockene Selbstauskunft. Sunnys Medaillentabelle (drei Einträge, alle angefochten) ist die öffentliche Seite davon.
+- **Advisory opinions** (Bibel `secret`, privater Witz): nummerierte Ratschläge zum Liebesleben ihrer Freundinnen; Marit bekommt sie (relBase). Rowan erfährt davon ab Friend über Marit oder Sunny. Eine Opinion für ihn selbst gibt es erst Trusted, und dann nur „advisory, and not binding“. Neuer Schlüssel (Vorschlag): `noor_x_advisory_opinions`.
+- **Charter und Plot:** In Akt 1 ist die Charter Tradition (Bibel `mustNotHint`). Noor darf den Wortlaut zitieren, Widersprüche finden (Artikel 4 Anmerkung 2, Artikel 7) und „I dislike not knowing“ sagen.
+  - Sie deutet nichts als bindend, magisch oder älter als die Schule.
+  - Den Entwurf des Gründers im Archiv, „copied his homework“, den Proxy von Artikel 5 als Waffe und alles zum Visitor gibt es erst ab Akt 2 (`noor_e4`).
 
 ## Wünsche und Ängste
-TODO
+- **Will:** eine Welt, in der die Regeln die Person schützen, die sie am wenigsten kennt, und die Lanyard eines Head Judge (`noor_want`, offen).
+  - Kurzfristig: den Judge Circle tragen, Lucas' Übungstische in den Trial Domes richten (`noor_10`, offen), die einunddreißig Briefe an das Komitee schreiben („a list of letters I owe“), die jüngste zertifizierte Floor Judge der Insel werden (Mock Exam Tag 57, Akt 2).
+  - Jemanden, der mit ihr über ihre ungerechten Regeln streitet und nachgibt, wenn sie recht hat (`noor_e2`).
+- **Mag:** gefragt werden und den Spruch respektiert sehen; „Judge!“ an einem Tisch; Pünktlichkeit; erklärte Absichten; ehrliche Fehler; Tee, lange Spaziergänge, Bibliotheken; das Meer („no exceptions“); einen ehrlichen Kompass (`noor_x_honest_compass`, offen; Geschenkidee).
+- **Angst:** dass sie Korrektheit benutzt, um nicht wählen zu müssen, und dass eine Regel, die sie hochgehalten hat, eines Tages jemandem unheilbar schadet (`noor_fear`, offen, nur Trusted). In Akt 1 schimmert das nur durch: „Being allowed is the beginning of a decision. Not the end of one.“ (`talk_noor_beach`).
+- **Mag nicht:** „only casual“, Angle-Shooting, Klatsch, Verachtung für Judges, als „walking rulebook“ oder exotisch behandelt werden, Druck zu körperlicher Nähe, Unklarheit darüber, was eine Beziehung ist, eine von mehreren sein.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:**
+  - Liest alles zweimal und zu Ende. Findet Widersprüche (Hausregeln 7/11, Artikel 7, die undatierte Linie).
+  - Fair bis in die Ansage ihres eigenen Siegeszugs. Gibt Fehler zu und entschuldigt sich auch bei jemandem, der es vergessen hat (`noor_x_ferry_ruling`).
+  - Kann ruhig vor einem ganzen Saal entscheiden (`table_settle`). Weiß, wann sie nicht entscheiden soll („Knowing when not to rule is also judging.“).
+- **Schwächen:**
+  - Steif und formell, wirkt auf Fremde kühl.
+  - Hält Abstand, auch körperlich, und merkt erst spät, dass sie einsam ist.
+  - Meldet Mängel zweimal und wird damit zur Lästigen (Registrar, Vizepräsident Sebastian).
+  - Hält sich an „allowed“ fest, wo sie wählen müsste. Kann eine Freundschaft einer korrekten Entscheidung opfern.
+  - Im Spiel verliert sie gegen schnelle Decks, die ihre Warriors vor dem ersten Zähler räumen („The clock does not care about reads.“).
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** „Mr. Vance“, der Wildcard-Eintrag in Tinte. Höflich, genau, distanziert. Sie gibt Auskunft, wenn er fragt, und sonst Termine und Regeln.
+  - Sinnvolle Optionen: um ein Urteil bitten, eine Frage nach dem Zweck einer Regel stellen, einen Fehler zugeben.
+  - Fehlgriffe: Klatsch, „only casual“, „walking rulebook“, Judges verachten, zu nah sitzen.
+- **Friendly (26–50):** „Rowan“. Bietet die Bibliothek am Samstag an („You may not turn pages loudly.“) und den Judge Circle. Erzählt kleine Befunde aus dem Alltag (Registrar, Sunnys Berufungen, Hausregeln).
+  - Neue Optionen: mit ihr den Judge Circle besuchen, ihr eine eigene falsche Entscheidung bringen, nach dem Vater fragen (`noor_7`), sie als Judge an den eigenen Tisch rufen (`noor_e1`, `noor_e6`).
+- **Friend (51–75):** Hält ihm den Stuhl frei, schiebt die Lampe. Öffnet die Liste der einunddreißig ungerechten Regeln, ihren Weg vom Süden in den Norden, die Gebetsräume und Sunnys Medaillentabelle aus ihrer Sicht.
+  - Neue Optionen: eine ihrer „unjust but correct“-Regeln ernsthaft mit ihr streiten und nachgeben, wenn sie recht hat (`noor_e2`). Sie zu Lucas' Übungstischen begleiten. Fragen, ob sie je eine Regel gebrochen hat (`noor_9`).
+- **Trusted (76–100):** Sagt, was sie meint, auch über ihn. Erzählt die Sache mit fünfzehn und die Angst dahinter. Eine erste „advisory opinion“, nummeriert und ausdrücklich nicht bindend.
+  - Neue Optionen: zuhören, ohne sie freizusprechen; ihr sagen, dass ein korrekter Spruch und ein kalter nicht dasselbe sind.
+  - Romanze bleibt in Akt 1 außen vor (`noor_e3` erst nach Tag 54, nicht in der 42b-Liste). Keine Option darf Nähe oder Geheimhaltung andeuten.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `noor_article_seven_homework` / `talk_noor_seven`: **hat Rowan es versprochen**, fragt sie am nächsten Tag ab, was dasteht („Exactly what it says“). Liest er es nicht, notiert sie das wortlos und erinnert nie daran. **Kein Versprechen:** sie erwähnt Artikel sieben nicht mehr.
+  - Heute liest den Flag niemand (siehe Kontinuität).
+- `noor_x_house_rules`: **weiß er es**, fragt er nach Brief Nummer eins an den Hausrat; sie hat ihn geschrieben, zweimal. **Nicht:** sie stellt es als Befund vor.
+  - Doppelung: `isle_noor` und `post_placement` erzählen es beide als neu.
+- `noor_x_ferry_ruling` / `talk_noor_circle`: **eingetragen und den Fehler gehört:** im Judge Circle ist Rowan „the one who brought the discard pile back“, sie lässt ihn als Zweiten vortragen. **Nicht eingetragen:** sie lädt einmal ein und wiederholt die Einladung nicht.
+- `noor_x_undated_line` (Tag 2, `or_tour_stations`): **weiß er es**, darf `umb_noor_note` die Linie nicht als Neuigkeit präsentieren („You saw the line at the fountain. Here is what is under it.“). **Nicht:** Grundfassung.
+- `sunny_x_medal_table`: **weiß er es**, darf er nach dem Stand fragen; sie gibt die Zahl korrekt an und ficht jeden Eintrag an. **Nicht:** Sunny erzählt es, nicht Noor.
+- `noor_x_final_penalty` (neu, Vorschlag, Trusted): **weiß er es**, bittet sie ihn manchmal um ein zweites Urteil („You are not on the track. That is why I am asking you.“). **Nicht:** nur der eine Satz über die verlorene Freundin.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Schon erzählt, nie wiederholen** (Tag 1):
+  - Fähre: halber Meter, „the girl who quotes notices“; Artikel sieben zum dritten Mal; Plakette „A private preference. Binding on whoever accepts it.“ (`noor_ruled`); zweiter Tisch (`table_settle`).
+  - Spiel ohne Einsatz, alles angesagt (`flag_noor_played`); Doom Clock, zwanzig Zähler; zweimal gestoppt, beiden Glückwünsche geschrieben.
+  - „There is no rule about hands. I looked it up some time ago, for a different person.“
+  - Head Judge statt Champion; die Mutter fragte, warum übers Meer; Großmutter: „a promise is only as good as the person who can say what it meant“.
+  - Einunddreißig Bleistiftreiter = ungerechte, aber korrekte Regeln (Beispiel Handbook Abschnitt vier, Zuspätkommen).
+  - An Land: die Kanzlerin „no exceptions“ gegen Artikel sieben mit zwei Ausnahmen. Zwölf Hausregeln, zwei widersprechen sich. Die Zimmergenossin packt durch Werfen aus.
+- **Placements:** 2–1. Runde 1 schlug sie Marit („ruled on my opening while beating me with it“). Runde 2 gegen Rowan (wenn gepaart) oder Teobalt, Runde 3 Pippa oder Freya.
+- **Freetime Woche 1:**
+  - Fragt Kirishima ab („She reads to the end of the sentence.“), am Brunnen bei Nacht.
+  - Die Commons beim Abendessen; die lose dritte Stufe an der Bibliotheksseite.
+  - Drei Rulings für Leute, die nicht gegeneinander spielten; „twenty is inside twenty“.
+  - Sunnys Berufung an „whoever“; Judge-Circle-Stand mit vier Namen (Teobalt unterschrieb beim Nachdenken).
+  - Fehlentscheidung Ablagestapel; Feuer: sieben Rulings, zwei abgelehnt, zwei Stunden statt einer, Gold zu Silber.
+  - Grüne Tinte; elf Pfiffe am Strand; „People usually talk. You walked.“
+- **Woche 2:** sechs Plätze hoch, zwei Tippfehler gemeldet; erster Judge Circle (zwölf Leute, ein Trigger, 1 h 40); „may“ ist optional.
+- **Story:**
+  - `umb_field` (Tag 13): mit Pippa, Foto `umb_field_wall`.
+  - `umb_noor_note` (Tag 18, Do): Charter Reading Group mit Jun-ho, Artikel 4 Anmerkung 2, „We're the twelfth intake“, „I dislike not knowing“.
+  - `umb_star_fig` (Tag 24): „a very good planet“, „It is not in the Charter. I checked.“
+  - `bf_dance`: „Point of order“, ein Mixer schließt Tanzen ein.
+- **Feste Details:** R202 mit Sunny (Rare Hall). Blauer Hijab mit goldener Hammerbrosche. Schwarze Auxiliary-Jacke mit blauem Kragen, korrekt getragen.
+  - Charter in abgegriffenem Blau, im März beim Registrar bestellt.
+  - Judge Circle montags 19:00, Seminar Room 2B. Charter Reading Group donnerstags abends in der Bibliothek. Samstags Bibliothek bis sechs.
+  - Bibel-Tagesplan am Wochenende morgens Kartenladen: ab Woche 2 als Floor Judge mit Mika, vorher (Tag 6) bewusst nicht in der Stadt.
+- **Flags, auf die Text reagieren MUSS:** `noor_ruled`, `flag_noor_played`, `noor_article_seven_homework`, `talk_noor_circle`, `NOOR_VS` (Placement-Paarung), `ferry_table_settled`.
+- **Gesetzt, aber nirgends gelesen:**
+  - `talk_noor_seven` (das Versprechen, Artikel sieben zu lesen, wird nie eingelöst).
+  - `chal_noor_no`, `fd_rev_noor`, `rc_ask_noor`, `rel_anni_noor`.
+  - `umb_noor_read`, `umb_noor_year`, `umb_star_eye_noor`.
+- **Stimmbrüche im Code:** `umb_noor_note` und `umb_star_fig` lassen sie verkürzen („There's“, „That line doesn't“, „It's a very good planet“), ebenso `or_tour_stations` („That line doesn't“). Neue Texte ohne Verkürzungen.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Sunny** (R202): anderer Takt, andere Lautstärke, „absurdly well“. Sunny legt Berufung bei „whoever“ ein, führt die Medaillentabelle der Regelbiegungen (drei Einträge, angefochten) und pfeift sie am Strand an.
+  - Noor zählt die Pfiffe. Sie entscheidet für den Stundenplan, gegen Sunny, immer freundlich.
+- **Marit:** schlug sie in Runde 1. Marit hat sie zur „stern confidante“ ernannt. Noor gibt ihr nummerierte advisory opinions und lacht öfter über sie, als sie zugibt.
+- **Teobalt:** verlässlicher Verbündeter in jedem Dienstplan- und Regelstreit; trug sich beim Nachdenken in den Judge Circle ein. Sie hat nicht gemerkt, dass sie Freunde sind.
+- **Saoirse** (ab Tag 14): zweimal wegen bloßer Füße an einem sanktionierten Tisch aufgeschrieben. Noor mag sie mehr, als schicklich ist; Saoirse bricht vor ihr absichtlich kleine Regeln.
+- **Hana** (Mentorin, „the teacher she means to become“) und **Lucas** (überwacht ihre Floor-Schichten, „checks her calls without ever making her feel checked“). **Ms. Kirishima** ist ihr Maßstab.
+- **Anni:** Rivalin auf demselben Track. Anni fragt, wo es steht, Noor wofür es steht; eine laufende Strichliste.
+- **Mika:** Co-Judge im Kartenladen ab Tag 13. **Eberhart:** schweigender Bibliothekstisch, verbeugt sich vor einem Duell. **Mikoto:** fragt zweimal, dankt zweimal.
+- **Rat:** Imara (Summen, die stimmen), Zeynep (Ladder-Ledger montags), Tavita („the council's conscience“), Pilar (korrigiert den zweiten Teil), Sebastian (bat um ein zurückdatiertes Dokument; sie lehnte schriftlich ab).
+- **Gideon:** −1 seit dem Spruch vor der ganzen Lounge. **Inya:** +1, weil Noors Spruch ihr das Spiel verschaffte.
+- **Jun-ho:** zweites Mitglied der Charter Reading Group, mit Karteikarten.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

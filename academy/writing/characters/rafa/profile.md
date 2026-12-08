@@ -8,34 +8,85 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.rafa` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Rafa ist ein Koch, der zufällig gut genug Karten spielt, um auf die Akademie zu kommen. Er sieht Menschen an „the way a cook looks into a pot“ und weiß, wer nicht gegessen hat, bevor es derjenige selbst weiß; Hunger sieht für ihn meistens aus wie „fine“. Er hat seinen Eltern ein Jahr versprochen, „someone“ im Spiel zu werden, hat den Event-Staff-Zweig gewählt, weil nur der eine Küche hat, und noch nie laut gesagt, was er selbst will: eine eigene Küche. Er füttert die Sorgen aller anderen und vergisst dabei zu essen. In der Commons-Küche bei Mama Odalys ist er glücklicher als irgendwo sonst, und er hat keine Ahnung, warum sie ihn mit einer solchen Wucht unterrichtet.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Warm, langsam, ohne Eile.** Kurze Sätze, oft Imperative ohne Härte („Sit.“, „Drink.“, „Take two.“), dazu ein ruhiges „Okay.“ oder „Mm.“ als Pause. Er antwortet auf Gefühle statt auf Wörter („That face is a clean plate.“, `isle_rafa`).
+- **Essen ist die eigentliche Nachricht:** Zeit erkennt man daran, was brät; ein Spiel geht kaputt wie ein Eintopf („Too much pepper and you can't taste the pot.“); Fische, die „been to a party“ waren (zweimal gesetzt: `amb_rafa`, `talk_rafa_town`, nicht wieder).
+- **Fest und knapp nur, wenn jemand nicht isst** oder Essen verschwendet: „Don't skip. And next time, taste.“ (`talk_rafa_evening1`), „Next time give it back.“ (`talk_rafa_club_fair`). Erzählt als „Firm and brief“; sparsam, sonst verliert es Gewicht.
+- **Tic (Bibel: höchstens einmal am Tag, meist gar nicht):** „You eaten?“ als Gruß. Schon verbraucht in Fähre, Insel, Feuer, Rezepten, Vorrat; Rowan stellt die Frage zweimal zurück (`talk_rafa_evening1`, `talk_rafa_day2`). Neue Szenen: höchstens eine Abwandlung, die zeigt, dass Rafa sie bei Rowan nicht mehr braucht.
+- **Verbrauchte Formeln:** „Fire doesn't hurry.“ (dreimal: `bf_fig_rafa`, `talk_rafa_bonfire`, `bf_dance`), „That's an instruction.“ (zweimal), „Nobody asks me that.“ (zweimal), „looks at it, and is satisfied“ (Erzähler, dreimal), „I'm not going to make a thing of it.“ (Bibel und Woche 2). Nicht mehr wörtlich.
+- **Anrede für Rowan:** auf der Fähre und an der Insel „Rowan“; in der Freetime meist „Vance“ (neckend: „You're a bad influence, Vance.“); „Cupboard man“, wenn `rafa_knows_table`. Mama heißt „Mama“, nie „Odalys“. Cas heißt „Cas“, Hedda erst „the petition girl“, dann „Hedda“.
+- **Er sagt NIE:** etwas Abfälliges über Essen anderer Leute („it's bad“; er sagt „it needed salt“); „engineer“ über sich selbst ohne Zögern; laut, was er will (bis Friend); ein hartes Wort zu jemandem, der gerade isst. Er hebt nie die Stimme.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Begrüßung Stranger: "Vance. Mama's on the phone with the fish man, so it's just me and the beans. Sit."
+- Begrüßung Friendly: He hands you a spoon before he says hello. "Taste. Don't be polite. Polite I can't cook with."
+- Begrüßung Friend: "I put a bowl by for you at six. You didn't come. I ate it at eight. Don't do that to me twice."
+- Begrüßung Trusted: "Sit. Not for food." He sits too. "For me. Five minutes."
+- Ärger (selten, knapp): "Somebody left a tray with half a plate on it. Half. Mama saw. Now I'm the one getting the look."
+- Verlegenheit: "Mama called my onions 'not bad'. I said thank you twice. Then I said it to the onions."
+- Freude: "Willas lost the rice on Sunday. He brought a spoon to the judging. He knew. He came anyway. That's a man."
+- Über sein Deck: "The Spice deck's patient. You season one Creature a little every turn, and then one turn it's too hot to touch. Same as a stew. Same as most people."
+- Über Cas: "He described my eggs this morning. Four sentences. I put a sprig on top so he'd have a fifth."
+- Über Hedda: "She wrote 'adequate' this time. Adequate is up from acceptable. I've checked."
+- Über den Vater (Friend+, mit `rafa_x_cardamom_father`): "He asked what I'm learning. I said 'smoke'. He said 'and the cards?' I said 'smoke is a kind of patience'. He hung up thinking about it."
+- Wenn Rowan weiß, was er will (`rafa_want`, Friend+): "A kitchen. Twelve covers. My name over the door in small letters, so nobody comes for the name."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Die Abmachung mit dem Vater (`rafa_7`, offen):** ein Jahr, um „someone“ im Spiel zu werden, sonst Ingenieursstudium; dem Vater hat er „tournament operations“ gesagt. Bibel: ab **Friend**, über Bibel-Event `rafa_e2` („The big spoon“: mehrere Küchenschichten, die Frage, was er kochen würde, wenn niemand benotet). Vorher nur der wöchentliche Anruf (`rafa_dislike_5`, schon in `talk_rafa_town` und `talk_rafa_beach`), ohne Grund.
+- **Was er will (`rafa_want`, tief):** eine eigene Küche und den Mut, es dem Vater zu sagen. Laut erst Friend, und dann als ein einziger, kurzer Satz.
+- **Mamas Sohn (tief, Rafa weiß es NICHT):** Mama Odalys hatte einen Sohn Rafael, „Rafa“, Spice-Deck, mit neunzehn auf der Heimfahrt von einem Turnier gestorben. Willas und Baylee wissen es und schweigen. Rowan erfährt `rafa_8` nur über Willas oder Baylee, nie über Mama und nie über Rafa. In Akt 1 nur Spuren, die Rafa harmlos erzählt: Sie ruft ihn „you, m'ijo, the tall one“, nicht beim Namen; sie unterrichtet ihn härter als alle anderen; er hält das für normal. Das Foto am Herd und das Deck, das sie zweimal im Jahr spielt, gehören zur Auflösung nach Tag 27 (Bibel `rafa_e3`): in Akt 1 weder zeigen noch erwähnen. Die Bibel will es „slowly“.
+- **Das Notizbuch (`rafa_9`, offen):** was jeder auf der Reihe tatsächlich isst, Livvie mit eigener Seite. Bibel: **Trusted**. Nicht verwechseln mit dem Rezeptbuch aus `rc_rafa` (öffentlich, Rowan bringt Rezepte): zwei Bücher, das zweite zeigt er nicht.
+- **Gesperrt in Akt 1:** H. und die elf Empanadas („I understand them now“), alles nach Tag 27.
 
 ## Wünsche und Ängste
-TODO
+- **Will:** eine eigene Küche; bis dahin jedes Turnier der Insel verpflegen (Menü nach Runden, `rafa_11`); ein besseres Wort als „acceptable“ von Hedda (`rafa_x_hedda_word`); der große Löffel bei Mama.
+- **Fürchtet:** als Ingenieur nach Hause zu gehen; „It's just cooking“; ohne zu wissen warum, seinen Platz an Mamas Herd zu verlieren (`rafa_fear`; in Akt 1 nur als Unruhe, wenn Mama ihn wegschickt).
+- **Freut sich:** über einen sauberen Teller, eine ehrliche Notiz zum Essen („'Lovely' teaches me nothing.“), Hilfe beim Schnippeln, die ordentlich ist, die Frage, was ER essen möchte (sehr reife Kochbananen aus fremder Pfanne).
 
 ## Stärken und Schwächen
-TODO
+- **Stark:** liest Menschen über Hände, Schultern, Teller; ruhig unter Druck; großzügig ohne Herablassung (glutenfrei für Livvie „as testing a recipe“); handelt nicht, er verhandelt um Beziehungen (die Limetten, das Gurkenglas zu Weihnachten); bringt Leute an einen Tisch.
+- **Schwach:** vergisst zu essen; denkt im Spiel ans Abendessen (alle drei Placements „about rice“); gibt ein Spiel auf, um eine Soße zu retten (Bibel `duel.tilt`); sagt nie, was er will; nimmt Mamas Härte für selbstverständlich.
+- **Im Duell:** würzt das eigene Brett Prise für Prise, bis eine Kreatur zu heiß wird; redet dabei über das Abendessen; Placements 1–2 (gegen Sunny und Jun-ho verloren, gegen Marit gewonnen).
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+Kennenlernen ist **nicht sicher** (`met_rafa` prüfen). Affection bis Tag 26 höchstens 74: Trusted in Akt 1 nicht erreichbar.
+- **Stranger (≤25):** Rowan ist jemand, der gefüttert werden muss. Rafa bietet Essen, Zeiten (Mama sechs bis halb acht, Hintertür), Märkte. Optionen: ehrliche Notiz zum Essen geben, beim Schnippeln helfen, fragen, wo er herkommt.
+- **Friendly (26–50):** Rowan wird zum Helfer: Fisch prüfen, Kiste halten, Töpfe trocknen. Rafa erzählt von Mama, Cas, Hedda, dem Lime-Mann. Neue Optionen: ihn zuerst essen lassen (Zange übernehmen), nach seinem Turniermenü fragen, Bibel-Event `rafa_e1` („Sit“: an einem schlechten Tag essen und ehrlich sagen, was los ist; danach eine Stunde Vorbereitung neben ihm).
+- **Friend (51–75):** Rafa stellt Rowan einen Teller hin, bevor er fragt, und lässt sich selbst einen hinstellen. Er erzählt vom Anruf, von der Abmachung, schließlich von der Küche. Neue Optionen: „What would you cook if nobody were grading you?“ (`rafa_e2`), als Crew bei einem Event helfen und danach einen wahren Satz an den Vater mitformulieren (`rafa_e4`, Friday Night Draft Tag 26).
+- **Trusted (76–100):** zeigt das Notizbuch (`rafa_9`), kocht Rowan das Gericht seiner Tante. Die Mama-Geschichte erst Akt 2 (`rafa_e3`).
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `rafa_x_forgets_to_eat` → **weiß es:** Er isst vor Rowan zuerst, demonstrativ („You're a bad influence, Vance.“, `talk_rafa_day2`). **Nicht:** Er stellt Rowan einen Teller hin und bleibt stehen.
+- `rafa_x_kitchen_holiday` → **weiß es:** „You know what this is for me. You promised not to tell.“ (`talk_rafa_post_placement`), Küche darf ein Glück sein. **Nicht:** Er nennt es „a job“.
+- `rafa_x_cardamom_father` / `rafa_dislike_5` → **weiß es:** Sonntag ist Anrufstag; er sagt, wie es lief, in einem Satz. **Nicht:** „Sunday. Family call. Then the back burner.“
+- `rafa_7` (Abmachung) → **weiß es:** Er nennt das Jahr eine Frist, die Placements eine Zahl, die der Vater lesen wird. **Nicht:** Er redet über Ranglisten, als wären sie Wetter.
+- `rafa_8` (über Willas/Baylee) → **weiß es:** Rowan bekommt in Rafas Szenen KEINE neuen Zeilen dazu; nur seine eigenen Wahlmöglichkeiten werden vorsichtiger (keine Option, die Rafa mit Mama neckt). **Nicht:** nichts.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+**Erlebt, nie neu erzählen:**
+- Fähre (`meet_rafa`): Kombüsentür neben dem Gepäckkäfig, mit einer Kiste Zwiebeln aufgekeilt; größter Kessel, Ingwer, Zitrone, Honig, Pfeffer („so you remember it“); er gibt nur denen, die es brauchen; Rowan „Cupboard man“ (der Kühlraum als Schrank); Hände mit kleinen alten Brandnarben; Zitronengras, Gewürznelke, Fenchel; „Missing home. Nothing grows for that.“; Tante mit Restaurant, über dem er aufwuchs; Event Staff, Spice-Deck; drei Küchen auf dem Plan vor der Arena („Don't put that in a letter.“); Kochbananen aus fremder Pfanne (`rafa_wants_plantain`); bei der Ankunft fehlen zwei Becher.
+- Insel (`isle_rafa`): Bungalow eins, Zwiebelberg, Mama ohne sich umzudrehen („I want to read the newspaper through them!“), „Rare Hall has a dining room… nobody will tell you who made it“, „It is a kitchen. Don't tell anyone it feels like a holiday.“; Inselduell um ein Glas rote Soße („Takes the paint off a boat.“).
+- Placements 1–2 („I was thinking about rice.“), Jun-hos Notizen „very kindly“, Marit „died very well“.
+- Tag 1: Paprika geschwärzt, Mamas Schweigen als Bestnote; achtzehn Teller sauber, Heddas „Fine. FINE. The rice is good.“ (sein Reis, geröstet im Fett, dann in Ruhe lassen); Cas beschrieb die Rare-Suppe vier Minuten („needed salt“). Rowans Tante und der Waschsalon (`rowan_1`), falls er Töpfe trocknete.
+- Tag 2: Fischmarkt um sechs (Daumen in die Seite: „like a good cushion“); Limetten vom Mittagsboot, der Mann mit dem Knie, keine Feilscherei (Gurkenglas zu Weihnachten); Brötchen für den Nachtpförtner, Notbrötchen für sich; „Now we know which one was weak.“; Mama: nichts lehren, bevor sie eine Woche beim Spülen zugesehen hat; „Thursday… maybe a peeler.“
+- Tag 3–7: vierzig Stühle, Bananenbrot aus Mamas Dose (Beichte „on Monday with a slice“); Kochclub mit Maisbrot und einem Blatt „what you want to eat“ (`talk_rafa_club`); Pilar und die Satzung; Grill am Feuer unter Heddas Aufsicht, laut angesagt; Bankett auf drei Bungalowtüren mit Baylee; vierzig Spieße, einer für Mikotos Möwe; geräucherter schwarzer Kardamom für den Anruf des Vaters; Birne „off the list“; Strand: Reisbällchen, Mango, Guave mit Salz für Sunny; schwimmt nicht.
+- Woche 2: zwei Plätze gefallen; der eigene Schäler „RAFA“ in Mamas Großbuchstaben (am Donnerstag, Tag 4); Heddas Flugblatt über Fisch mit „acceptable“; Markttag Samstag (13), zwei Körbe.
+
+**Flags, auf die künftiger Text reagieren MUSS:** `met_rafa` (nicht sicher); `rafa_knows_table` (Cupboard man); `rafa_fed_rowan`; `rafa_chopped_together`; `rafa_wants_plantain`; Fehlgriffe „just cooking“ (−2), Essen weggeworfen, „engineer“, gefeilscht, gehetzt. Er verzeiht schnell, aber er erinnert sich an jeden, der „just“ gesagt hat, und kocht für ihn mit besonderer Mühe.
+
+**Bisher von niemandem gelesen (Anknüpfungspunkte):** `talk_rafa_club` (Rowan auf dem Kochclub-Blatt: was er essen will, steht dort); `chal_rafa_no` („One game, then the board.“: Revanche nach der Vorbereitung); `wager_isle_rafa_won` (Rowan hat ein Glas rote Soße); `rel_rafa_cas`; das Finale-Gericht im Turniermenü („for when I do it“); die Beichte mit dem Bananenbrot; die Kochbananen im Korb an der Tür.
+
+**Widersprüche, bis zur Klärung umgehen:** Bibel lässt Rafa erst an Tag 4 in Mamas Küche kommen (Bindung `odalys` ab 4), der Code schon an Tag 1 (`isle_rafa`, `talk_rafa_post_placement`, `talk_cas_evening1`). Der Code gilt für das Erlebte; den Schäler an Tag 4 als das, was die Bibel meint, lesen. Der Fakt `rafa_x_peeler` sagt „second week“, die Zeile „last Thursday“ (Tag 4). Dass Mama den Namen in den Griff ritzt, aber zwei Wochen nicht ausspricht, passt nur, wenn man es als Spur liest: schreiben ja, sagen nein. So weiterschreiben.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Cas:** Zimmer 103; beschreibt, was Rafa kocht, Rafa richtet für den Kommentar an. Rafa bringt ihm Brötchen an den Leuchtturm („the sea doesn't feed you“). Er merkt Cas' Hängenbleiben nicht oder lässt es gelten; beides hilft.
+- **Mama Odalys (ab 4, im Code ab 1):** Lehrmeisterin; „Mama does plates“. Rafa hält ihre Wucht für normal. Nie über ihn neckend auf Mama zeigen.
+- **Hedda (ab 6):** lauteste Kritikerin; er liest ihre Flugblätter zweimal und will ein besseres Wort. Der H-Topf auf dem hinteren Ring (seit Tag 3, Rafa verbessert ihn täglich) wird am Tag 22 aufgedeckt: vorher höchstens „a pot I'm not allowed to talk about“.
+- **Baylee (ab 5), Nathan (ab 5):** Baylee trägt, Rafa schnippelt, niemand redet (halb fünf); Nathan isst alles auf und sagt, was fehlte („More honey.“).
+- **Jun-ho:** Placement-Sieger mit Notizen; Rafa will ihn füttern, „till he stops noticing“.
+- **Ab Bibeltag:** Pilar (6), Livvie (7), Willas (12, Reis jeden Sonntag), Wren (20, Schale im Design Lab), Camille (24, Töpfe ins Krankenrevier; „cooks for the ward even when none of them eats“ klingt nach Akt 2: in Akt 1 nur Krankenrevier, keine Station voller Patienten).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

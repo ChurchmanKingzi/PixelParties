@@ -8,34 +8,86 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.trixie` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am Rand eines Hochmoors, und genau so sonnig, wie sie aussieht. Sie ist das Kind, das nicht stillsitzen konnte, und hat eine einzige vollkommene Stille: vor einem offenen Stock. Von den Bienen hat sie ihre Disziplin, langsam, ruhig, zuhören. Darum fragt sie Menschen geradeheraus, wie es ihnen geht, und wartet auf die Antwort. Man hat ihr ein Leben lang gesagt, sie sei „a lot“; sie hat beschlossen, denen zu glauben, die das mögen. Sie will mehr Insekten in der Welt, nicht weniger, angefangen mit einem Hof für die einsame Motte.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Schnell, sonnig, sprunghaft und mit Freude an jedem Sprung:** Sätze reihen sich mit „And“ und „Oh!“, ein Gedanke unterbricht den nächsten und kommt dann zurück. „Bee hotel! For the solitary ones. Not everybody wants a hive.“ (`talk_trixie_evening1`).
+- **Leichte Moor-Färbung ohne Dialektschreibung:** „ever so“, „a bit“, „Dad“, „Grandad“, „Mama“, „mind“ („Slowly, mind.“), „lovely“. Schreibweise ist amerikanisch („color“); kein „me“ statt „my“ (das ist Maisie). Höchstens eine Färbung je Zeile.
+- **Gleicher Ton für Menschen und Insekten:** „There you are, my lovely.“ (zu Belinda, `meet_trixie`). „My lovely“ sagt sie zu Insekten, nur selten zu Menschen und dann gedankenlos, nie flirtend.
+- **Direkte, freundliche Fragen nach Gefühlen:** „Are you sad, or just thinking? Your face does the same thing for both.“, „Are you all right, though? Properly?“ (`talk_trixie_post_placement`). Sie wartet die Antwort ab und merkt, wenn jemand durch die Zähne „fine“ sagt („Through your teeth a bit, though.“).
+- **Der Stille-Modus:** Wenn ihr etwas Angst macht oder ein Tier in Gefahr ist, wird sie „very quiet, very practical, the way she talks near a hive“ (`talk_trixie_bonfire`). Kurze Sätze, kein „Oh!“, kein Hüpfen. Das ist das stärkste Signal der Figur und kommt selten.
+- **Kleine Wahrheiten über Bienen als Lebensregel:** „They only get cross if you do.“, „When there's three of him they all get a bit braver. That's true of beetles. It's true of most things.“ Höchstens eine je Gespräch.
+- **Anrede für Rowan:** „Rowan“, von Anfang an und immer; in der Freude „Rowan!“ mit Ausrufezeichen. Keine Kosenamen für ihn.
+- **Tic (selten):** Sie unterbricht sich, um ein vorbeikommendes Insekt zu grüßen („Hello, you.“). Höchstens einmal je Szene, meist gar nicht.
+- **Sagt NIE:** „shh“ oder „calm down“ zu anderen (sie hasst es selbst); „just a bug“, „only an insect“; „I'm fine“, wenn es nicht stimmt (sie sagt dann „I'm a bit frightened“, wörtlich). Sie sagt nichts Gemeines über jemanden, auch nicht über Brant. Sie fragt nie verschämt. Fachjargon kommt von ihr mit Begeisterung, nie belehrend.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Stranger, Begrüßung: "Rowan! Hello! Hang on — " A beetle is escorted off her sleeve onto a leaf. "Sorry. He was going the wrong way. Hello!"
+- Friendly, Begrüßung: "Ooh, good, it's you. I need a slow person. Are you being slow today? You look slow. That's a compliment."
+- Friend, Begrüßung (Gewächshaus): "Come in. Shoes off the mat, please, they don't like the squeak. Stand there. No, there. Now just listen."
+- Trusted, Begrüßung: "You've got a Monday face. Sit. Tell me the whole thing, all the way to the end. I'll know if you skip."
+- Ärger (selten, sanft und fest): "No. He LIVES here. You don't take somebody out of their house so people can look at them."
+- Verlegenheit: "I've been talking for ages, haven't I? Have I? You can say. I'd rather know than wonder."
+- Freude: "She's laying! The new queen! Eggs like tiny grains of rice standing up! Rowan, they're STANDING UP!"
+- Angst (ganz leise, praktisch): "Don't move. Don't move your hand. She's frightened, not cross. Breathe out slowly. Good. Good."
+- Über ihr Deck: "Every card does one tiny job. None of them are much on their own. All together, they go buzz, buzz, BANG. Sorry, bees."
+- Über Rowans Deck: "Yours is all weather. My bees hate weather. We're going to be ever such good enemies."
+- Wenn Rowan den Hof kennt (`trixie_x_moth_court`): "Seven cards in the moth court now. The lantern works. The dust is still being a bit too polite."
+- Wenn Rowan von Zuhause weiß (`trixie_5`), ab Friend: "Grandad wrote. The bees are back to normal. He drew one in the corner. It looks like a potato with ambitions."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Trixie hat kaum Geheimnisse; sie hat Stellen, die sie nicht laut macht.** Was die Bibel „secret“ nennt, ist zum größten Teil Lebenslauf und darf früh kommen: Hollis Honey, das Moor, vier Generationen (`trixie_5`, schon in `row_b2`/`talk_trixie_town`), der Vater Ned und die Bienen als Erziehung (in `meet_trixie` angedeutet: „Dad said, put a bee on her.“).
+- **„A lot“ (Wunde, `trixie_like_9`, `trixie_dislike_7`).** Schule und Lehrer: „scatterbrain“. Sie hat in `meet_trixie` gefragt: „Am I a lot?“ Die volle Geschichte (das Kind, über das die Lehrer seufzten; dass sie ohne Ned abgeschrieben worden wäre) erst ab Friend, nüchtern erzählt, nie als Klage.
+- **Das zweimalige Erschrecken (`trixie_9`, offen).** Die Bibel nennt kein erstes Mal (siehe Bericht). Vorschlag: `trixie_x_first_fright` (neu, tief): mit elf ein Stock zu Hause, der im Frühjahr stumm war (Wintertod). Das erklärt ihre Angst „a silent hive“ (`trixie_fear`). Nur ab Trusted, frühestens Woche 4, ruhig erzählt, ohne Bezug zum Gewächshausstock. In Akt 1 darf nichts nahelegen, dass der Inselstock je verstummen könnte (Akt 2, Tag 27).
+- **Baylee (Bibel: Werbung, die er nicht versteht).** Sie erzählt ihm von Königinnen, während er das Bienenhotel repariert. Wer es sieht: Rowan (Mitbewohner Baylees), Freya (würde es merken und schweigen). Trixie selbst nennt es nie so. Freetime darf es zeigen, nicht benennen; Vorschlag `trixie_x_baylee_queens` (ab Friendly, ab Tag 4).
+- **Brant (ab Tag 20, Bibel).** Er „leiht“ sich ihre Karten. Sie hat sie ihm gegeben, weil sie nicht wusste, was sonst. Die Zeugenschaft für seinen Streit mit Wetteinsatz gehört dem Plot (Bibel `secret`, Tag spielabhängig) und wird in der Freetime NICHT vorweggenommen. Freetime darf nur zeigen, dass Karten fehlen („I lent them. I think I lent them.“), ab Friend, Woche 4, ohne Namen, wenn keine Spine-Szene ihn eingeführt hat.
 
 ## Wünsche und Ängste
-TODO
+- **Will (Akt 1):** einen vollen Motharch-Hof aus zwanzig Karten bis zum Design Contest (`trixie_x_moth_court`). Dass der Gewächshausstock gut überwintert (Swarm-Quest `werft_trixie_swarm`, Lenora). Freunde, die mögen, wie viel sie ist. Dass sich jemand an ihren Geburtstag erinnert (Tag 10).
+- **Will (tief):** einen eigenen Stock, einen gedruckten Insektensatz mit „Hollis“ im Abspann (Bibel), die Bienen „flying south again“ (Akt 2, nicht anspielen).
+- **Fürchtet:** einen stummen Stock (`trixie_fear`). In Akt 1 nur als echte Imkerei-Sorge sichtbar: eine Kolonie ohne Königin „gets quieter. Every day a bit quieter.“ (`werft_trixie_swarm`). Außerdem fürchtet sie lange Stille in Räumen, zum Schweigen gebracht zu werden und Insektenspray.
+- **Fürchtet nicht:** Stiche, Höhe, Dunkelheit, Fremde.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** liest Stimmungen bei Bienen und Menschen; kann eine Stunde vollkommen still stehen (`trixie_x_still_for_bees`); hört bis zum Satzende zu. Sie ist ein Instinkt-Designerin (Schwärme wie Bienen bauen, `trixie_12`) und eine verlässliche Mitbewohnerin (Wasser am Bett, Zettel mit Biene, Honig-Rota). Sie klettert und läuft schnell (Outdoor Club, morgens mit Sunny).
+- **Schwächen:** verliert die Aufmerksamkeit, sobald ein Gegner langsam ist (Bibel `duel.tilt`). Sie kann nicht Nein sagen, wenn jemand sie einschüchtert (Brant), nimmt Dinge wörtlich und hört Ironie nicht immer. Sie schneidet ungern Ideen weg (Wren muss ihr beibringen, 39 von 41 zu streichen). Am Pult ist sie unbrauchbar (Platz am Gang).
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Sie ist zu allen gleich freundlich. Rowan bekommt Neuigkeiten aus Stock, Bienenhotel und Tafel und eine ehrliche Frage, wie es ihm geht. Optionen: ehrlich antworten (`trixie_like_3`), langsam sein, ein Insekt ernst nehmen; Fallen sind Schlagen, Spray, „scatterbrained“, „Shh“.
+- **Friendly (26–50):** Sie zeigt ihm das Notizbuch (41 Familien) und erzählt eine Tangente bis zum Ende. Sie teilt ihr Essen, setzt sich zu dicht hin und legt ihm einen Käfer in die Hand, um zu sehen, was er tut (Bibel `flirt`, hier rein freundschaftlich). Neue Optionen: eine Familie mitbenennen, das Bienenhotel halten, mit ihr den Morgenlauf.
+- **Friend (51–75):** Sie nimmt ihn mit an den Stock und erklärt genau, was er tun soll (Bibel `trixie_e2`). Er darf beim Mottenhof testen. Sie erzählt von Zuhause (Brüder, Ned, Grandad) und von „a lot“. Optionen: den Anweisungen exakt folgen (AFF), einer ganzen Tangente zuhören, beim Swarm-Quest helfen.
+- **Trusted (76–100, frühestens ab Tag 12):** Sie fragt ihn geradeheraus, ob er sie mag (Bibel `trixie_e3`, um den Freshman Cup). In Akt 1 ist `romance: false`; Rowan antwortet ehrlich als Freund, und sie nimmt das genau so wörtlich, wie es gesagt wird („Good. Then I know where I'm standing. I like knowing where I'm standing.“). Sie erzählt vom ersten Erschrecken (Vorschlag) und bittet ihn vor dem Cup, nach seinen Händen sehen zu dürfen.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- **`trixie_5` (Moor, Familie):** *Weiß Rowan es,* fragt sie ab Friendly nach seinem Zuhause zurück (Aunt Dee, nur wenn `rowan_x_aunt_dee` bekannt). Ab Friend berichtet sie, was Grandad schreibt. *Weiß er es nicht,* erzählt sie es auf Nachfrage zum ersten Mal (besteht in `talk_trixie_town`).
+- **`trixie_x_moth_court` / `trixie_11`:** *Weiß er es,* bekommt er wöchentlich den Stand (Kartenzahl, Vorschlag: W2 drei, W3 sieben, W4 zwölf) und ab Friend ein Testspiel. Eine eigene Spielszene ist eine Lücke. *Weiß er es nicht,* erklärt sie die einsame Motte von vorn; nie zweimal in derselben Woche.
+- **`trixie_like_9` („You're a lot. I didn't say stop.“):** *Gesetzt (über `meet_trixie`):* Ab Trusted zitiert sie es ihm einmal zurück, wenn er selbst zu viel ist. *Nicht gesetzt:* Sie fragt ihn ab Friend noch einmal: „Am I a lot?“ (Rowans Wochen-Versprechen aus `meet_trixie` hat kein Flag, siehe Lücken).
+- **`rowan_x_hands_shake` / `rowan_x_stage_fright`:** *Weiß sie es,* erkundigt sie sich vor dem Cup (Tag 19–20) und der Cup Practice (Tag 16) danach („Are your hands doing the thing? Put a bee on them. Well. Think about a bee.“). *Weiß sie es nicht,* fragt sie nach seinem „Cup face“.
+- **`ws_trixie_swarm` / `ws_queen_lent` / `ws_queen_back`:** *Läuft die Quest,* fragt sie bei jeder Begegnung nach Lenora bzw. nach Honey Hollow. *Ist sie abgeschlossen,* zählt Rowan als „somebody who walks round hives“ (ihr höchstes Lob). *Nie begonnen,* sagt sie nach Tag 8 höchstens: „The hive's a bit quiet. It's all right. It's being thought about.“
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Tag 1, `meet_trixie`:** Belinda, die Biene, kam auf Heddas Haar an Bord. „Who, not what“. „Are you sad, or just thinking?“ „Am I a lot?“ mit Rowans Antworten (`trixie_like_9`, „a week“, Belinda als Zeugin). Deck „Buzz, buzz, bang“; sie entschuldigt sich bei jeder Biene. „Hold your finger out. Flat. Like a twig, not like a question.“ Rowans Deck „weather“, „ever such good enemies“.
+- **Tag 1, `row_b2`, `talk_trixie_post_placement`/`evening1`:** Belinda in einer Streichholzschachtel mit Klee, dann ins Bienenhotel. Der Stock unter dem Laken im Gewächshaus („moved house and can't find the kettle“). Bienenhotel mit gemalter Tür, Honig auf Toast für jeden, der übernachtet. Käfer in einer Streichholzschachtel mit Salat. „Night, bees.“
+- **Tag 2:** Ecke im Gewächshaus. Die Königin heißt Silas, obwohl Silas Grieve das verboten hat (`trixie_x_queen_silas`). Sie sitzt auf den Händen, Hedda soll sie anstoßen. „Slow face“.
+- **Tag 3–5:** Platz am Gang in Lore. Käfer, Kosten eins, „very small sword“. Gärtnerclub (sie, Hedda, Silas, ein Sack Kompost), Outdoor Club zum Klettern mit Freya, Astronomy will sie. Florence, die Motte am Bonfire, Tanz „slow for Florence“ (`bf_dance`, `bf_danced_trixie`). Sie kreischt bei Fionas Geistergeschichte, und Sammy fällt vom Baumstamm (`trixie_x_shrieked`). Mit Hedda und Rowan bringt sie Freya heim und stellt Wasser mit einem Zettel samt Biene ans Bett (`bf_embers`).
+- **Tag 6–7:** Wabenhonig in der Main Street, ein Glas für Mama. „Grandad says the bees go quiet for a day“ (Montag). Motten unter den Laternen des Night Market. Gezeitentümpel statt Volleyball, Einsiedlerkrebse, blauer Seestern („He LIVES here.“).
+- **Woche 2:** drei Plätze rauf (`trixie_x_week1_rise`). Geburtstag Tag 10 mit Kuchen um 19:00 bei Mama, Rowans kleiner Finger als Versprechen, Wunsch: ein grüner Käfer. Kuchen mit Mandelbiene (Tag > 10). Mottennacht mit Laken (`freya_evening`), „She's been watching the path since supper“, „Are you nervous, or just walking?“. Sie redet im Schlaf mit den Bienen, einmal über Miete. „Is Rowan living with us now? … for the honey rota.“ Swarm-Quest ab Tag 8 (Lenora, Mrs. Vossberg/Edda in Honey Hollow).
+- **Tag 12 (First Friday):** „staff“ für Licht und Wasser, Laternen, Glas. „Nobody asks the staff.“ Das Meeresleuchten nennt sie „the sea's moths“. Sie tanzt, Rowan klatscht mit. Motte im Glas und der Mottenhof (`trixie_11`). Wasser um elf und um zwölf, von Hedda auf die Hand geschrieben. In `ff_late` −2 (Haltung) bei `ff_door_fail`.
+- **Running Gags:** „You can say. I'd rather know.“; Hedda, die Petitionen über Petitionen pinnt („a dialogue“); Insekten, die „agree“; Mama, der man nichts Lebendiges bringen darf.
+- **Feste Details:** gelb-schwarz gestreiftes Shirt, Zahnlücke, Emaille-Biene am Kragen (sie fasst daran, wenn es um Zuhause geht); 41 Familien; Dad, Grandad, zwei ältere Brüder (Namen offen).
+- **Flags, auf die Text reagieren MUSS:** `trixie_ferry_belinda`, `trixie_held_belinda`, `ws_trixie_swarm`/`ws_queen_lent`/`ws_queen_back`, `ff_door_fail` (sie ist danach nicht kalt, aber direkt: „Hedda says you tried to go in. Why?“, einmal).
+- **Ungelesene Flags:** `bf_danced_trixie`, `chal_trixie_no`, `wager_isle_trixie_won`, `trixie_moth_court`, `fullname_trixie`, `rel_freya_trixie`, `rel_hedda_trixie`; das Geburtstagsversprechen hat kein Flag und keine Szene.
+- **Akt-1-Grenzen:** Der Stock darf nicht seltsam klingen, kein Schwänzeltanz ins Nichts, keine Richtung „north-north-west“. Das alles ist Akt 2 (Tag 27).
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Freya:** Mitbewohnerin. „Funny and sad and smells of aniseed“; Trixie fragt sie geradeheraus, welches von beidem heute gilt. Wasser am Bett bei jeder Party, Honig für jeden Übernachtungsgast. Sie spricht über Freya und Rowan arglos laut („He's gone pink!“).
+- **Hedda:** Mitbewohnerin. Trixie findet sie „lovely“ und ist die Einzige, die Hedda nie angeschrien hat. Gärtnerclub zu zweit; sie liefert Hedda das Mottenwissen für die Lampen-Petition.
+- **Baylee (ab Tag 4):** groß, langsam, sanft mit Tieren, „the nearest thing on the island to home“. Er repariert das Bienenhotel, sie erzählt von Königinnen. Er hat sie in Runde 1 der Platzierung geschlagen (Dinosaurier „sat on my bees“).
+- **Mikoto (ab Tag 5):** „Miko“; ängstlich und kommt trotzdem. Er benennt ihre Käferfamilien, sie zeichnet seine Skelette. Gemeinheit gegen ihn ist eine ihrer wenigen Reizlinien.
+- **Mama Odalys:** bekommt das erste Glas und jeden Morgen den Stimmungsbericht der Reihe.
+- **Silas Grieve:** Die Gewächshauskönigin heißt nach ihm (gegen seinen Willen). Ab Tag 10 Freund, kennt die wilden Stöcke. Edda Vossberg (Honey Hollow) ist ihre Mentorin, Finnian (Eddas Neffe) zeichnet Bienen und meidet Stöcke; Trixie hat es bemerkt und sagt nichts.
+- **Vicar (ab Tag 12):** hört sonntags dem Stock zu; sie verstehen sich unerwartet gut. Mit Georgie (ab Tag 9) sind Drache und Bienen „formally introduced“; Sunny (ab Tag 6) läuft morgens mit ihr und sagt nie „slow down“.
+- **Brant (ab Tag 20):** Feind laut Bibel, für sie selbst „somebody I lent cards to“. Siehe Geheimnisse.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

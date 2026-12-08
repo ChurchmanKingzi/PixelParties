@@ -877,7 +877,7 @@ scene("bungalow_seven_first", {
       mood: "laughing"
     },
     {
-      set: { bed_rowan: "right" }
+      set: { bed_rowan: "wall" }
     },
     {
       add: { aff_nathan: 1 }
@@ -918,7 +918,7 @@ scene("bungalow_seven_first", {
           mood: "happy"
         },
         {
-          set: { bed_rowan: "left" }
+          set: { bed_rowan: "window" }
         },
         {
           add: { aff_nathan: 2 }
@@ -950,7 +950,7 @@ scene("bungalow_seven_first", {
           mood: "laughing"
         },
         {
-          set: { bed_rowan: "right" }
+          set: { bed_rowan: "wall" }
         },
         {
           add: { aff_nathan: 1 }
@@ -968,11 +968,11 @@ scene("bungalow_seven_first", {
     { say: "nathan", text: "\"THE SEA! Baylee, I got the sea!\"", mood: "happy" },
     { say: "baylee", text: "\"You did.\"" },
     {
-      set: { bed_rowan: "right" }
+      set: { bed_rowan: "wall" }
     },
     { jump: "choiceend_1" },
     { label: "choiceend_1" },
-    { when: (s)=>!((s.vars["bed_rowan"]==="left")), jump: "next_6" },
+    { when: (s)=>ROWAN_BED(s) !== "window", jump: "next_6" },
     {
       text: "You drop your duffel on the teal blanket. The mattress gives a small, sullen creak. The sea hushes at the window above the headboard, and the desk is right there beneath it."
     },

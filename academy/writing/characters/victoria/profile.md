@@ -8,34 +8,86 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.victoria` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Victoria ist genau, was sie sagt: eine Dame, die sich aus den Romanen ihrer verstorbenen Mutter und einem Koffer geerbter Kleider einen vollständigen Verhaltenskodex gebaut hat und ihn mit völligem Ernst befolgt. Sie braucht Zeiten, Karten, Wiederholung; Lärm, Flackern und unerwartete Berührung tun ihr weh, und sie geht dann einfach. Ihr Starren ist keine Leere: Sie hat ein genaues Bildgedächtnis und betrachtet auf ihrer Bank Kartenbilder, Pinselstrich für Pinselstrich. Sie liebt das Spiel seiner Bilder wegen und hält die Regeln für einen exzentrischen Rahmen darum; sie ist die schwächste Spielerin der Insel und daran nicht interessiert. Was sie antreibt: einmal selbst etwas wählen und erleben, dass es steht („I chose to come today. I should like it written down that it stood.“, `rl_finale`).
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Vollständige Sätze, keine Zusammenziehungen.** „I do not“, „It is“, „I shall“, „I should like“; nie „I'm“, „don't“, „okay“. Beleg: „I did not hear you, because I was looking at the wake. I have finished now.“ (`meet_victoria`). Wer für sie schreibt, prüft jede Zeile auf Apostrophe (Genitiv-s ist erlaubt).
+- **Eine Sache nach der anderen.** Sie beantwortet Fragen in der Reihenfolge ihres Eintreffens und bittet bei Doppelfragen um Wiederholung: „I answer one thing at a time.“ (`meet_victoria`). Pausen sind Denken, nicht Abwesenheit; danach macht sie genau dort weiter, wo sie aufgehört hat. Erzählung: „A very long silence, in which she is plainly thinking and not ignoring you.“
+- **Wörtlich und ohne Polster.** Sie sagt, was sie beobachtet, und merkt nicht, dass es Polster bräuchte: „It was perfectly accurate.“ (über Rowans Urteil zu ihrem Deck). Freundlichkeiten, die nicht stimmen, weist sie zurück: „I can do nothing with a kindness. I cannot plan by it.“
+- **Bilder, Farben, Zahlen.** Sie beschreibt Menschen und Dinge über Farbe und Malweise: „the blue of a vein at the wrist“, „wet slate“, „the inside of a mussel shell“, „two colors that have agreed to take turns“. Sie zählt (einundvierzig Palmen, einundvierzig Markisen, „One. That is the interesting number.“).
+- **Witze übt sie** und kündigt sie an: „That is a joke. I am told that I do not make them. I was practicing.“ Fremde Witze prüft sie: „Is this a joke? … If it is a joke I will consider it afterwards.“ Sparsam, höchstens einmal je Szene.
+- **Tic (RARE, höchstens einmal je Szene, meist gar nicht):** „A lady …“ als Regel, die sie nachschlägt, nicht als Prahlerei: „A lady does not run.“ / „A lady remembers an offer.“
+- **Anrede:** Rowan heißt „Rowan.“ (ruhig, oft als ganze erste Zeile). Alle anderen mit Titel und Nachnamen: „Mr. Abernathy“, „Miss Lafayette“, „Miss Montclair“, „Mr. Beaumont-Lyle“, „Miss Aldane“, „Mr. Düsterwald“; Ausnahmen nur „Pippa“ und „Ophelia“/„my sister“.
+- **Sie sagt nie:** „I'm fine“, Notlügen, Übertreibungen („the best ever“), Slang, Ausrufe (die laute Tanzzeile in `date_dance_pippa` ist ein Ausreißer, s. Bericht); nichts über Gewinnchancen oder wer führt. Sie spricht nicht über Gefühle anderer, die sie nicht gesagt bekommen hat.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Stranger, Begrüßung: "Rowan. You may stand there. It is not in my light, and it is not in the fountain's."
+- Friendly, Begrüßung: "Rowan. It is a quarter past. I did not write you down for it. I find that I had expected you all the same."
+- Friend, Begrüßung: "Good afternoon. The left side of the bench is yours, if you would like it. I have stopped putting the parasol there."
+- Trusted, Begrüßung: "Rowan. I have something to tell you, and I have decided to tell it before the fountain changes its mind."
+- Ärger (Plan geändert): "No. It was written. You have unwritten it without asking me, and now I do not know where to stand."
+- Ärger (über sie geredet): "I am on this bench. I can be addressed. A lady is not furniture, even when she sits very still."
+- Verlegenheit: "I said that more loudly than I meant to. Please consider it said at the correct size."
+- Freude: "Madame asked me which buttons the coat is to have. I chose. Nobody corrected it."
+- Über Karten: "Your Hero's cloak is red on the card and orange on the table. The table is wrong. I have told the table."
+- Über ihr Deck: "I have won twice. Both times I was surprised, and both times I was polite about it. I should like to be surprised a third time."
+- Wenn Rowan ihren Wunsch kennt (`victoria_x_fountain_four`): "It is four. You are not here, and that is correct. At a quarter past, you may be."
+- Wenn Rowan von Ophelias Wache weiß (`victoria_x_lets_ophelia_believe`): "She is behind the third pillar. Please do not wave. It is her pillar."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Wie ihr Kopf arbeitet** (Bibel: Autismus, mit sechs festgestellt). Wird im Text nie als Etikett von außen benutzt (kein Erzähler, keine Figur stellt eine Diagnose). Sichtbar ist alles Übrige: Karte, Routine, Lärm, wörtliches Verstehen, höchstens zwei Gesprächspartner. Nur wenn Rowan Trusted ist und sie direkt und ruhig fragt, darf sie es selbst sagen, in eigenen Worten und ohne Scham (Vorschlag `victoria_x_own_words`); sie lügt nicht, wenn man fragt, aber man fischt nicht danach.
+- **Der Kodex aus den Romanen der Mutter** (Rosalind, starb, als Victoria zehn war). Offen. Ab Friend als Antwort auf „Who taught you what a lady does?“; die Trauer bleibt knapp und sachlich.
+- **Vater Edmund**, Antiquar in Wellbourne (alte Kurstadt), liebt seine Töchter und kann keinen Haushalt führen. Offen. Ab Friendly harmlos („My father sells old books. He cannot find his spectacles, but he can find any book.“), das Haushaltsdetail erst Friend.
+- **Das Bildgedächtnis** (`victoria_7` möglich): Auf der Bank „sieht“ sie Karten. Offen ist, dass die Bank genau dafür da ist. Ab Friendly: „I am not looking at nothing. I am looking at the Moonlight Butterfly. It is in my head, and it is in better light there.“
+- **Chuck ließ sie bei der Aufnahmeprüfung ein** (Bibel, nicht öffentlich): Sie beschrieb ein ganzes Match aus dem Gedächtnis; er fragte, welche Farbe der Umhang eines Heroes „wirklich“ hatte. Sie weiß nicht, warum ihn das überzeugte, und fragt nicht. Nur Friend/Trusted; keine Deutung (Chucks andere Welt ist Akt-3-Stoff).
+- **Neun Tage ohne Mittagessen**, bis sie mitdurfte (`victoria_x_refused_lunch`, möglich). Ihr Stolz darauf ist „quiet“.
+- **Romanze später** (`romanceLater`): jetzt nicht romanceable. Nähe beginnt, wenn überhaupt, nur von ihr, in Worten, nach Regeln, die sie ausspricht. In Akt 1 keinerlei Flirt an sie heran; Neckereien, die sie nicht parsen kann, sind ein Fehlgriff.
+- **Akt-2-Hinweise der Bibel** (Umbra Rare „painted with something that is not paint“, der späte Schatten ab Tag 27): in Akt 1 nicht. Erlaubt ist nur das Harmlose: „Holograms have no brushwork.“
 
 ## Wünsche und Ängste
-TODO
+- **Wunsch (Bibel):** etwas für sich wählen und erleben, dass es steht. Belegte Stufen: Bank im Schatten (`meet_victoria`), „the end of a row“ (Tag 2), „enjoyed: beach“ (Tag 7), „Fountain, four o'clock“ (Woche 2), der Mantel, der elf Wochen dauern soll. Jede neue Wahl ist ein kleines Ereignis und wird ernst genommen, nicht gefeiert.
+- **Tiefer Wunsch:** „the one who is somewhere near“ sein, wie Ophelia für sie (`victoria_x_followed_ophelia`). Ein Gegenstand dafür wäre: Sie passt einmal auf Georgie oder Pippa auf.
+- **Angst (Bibel):** ein Tag ohne Karte an der Tür („a room with no walls“, `victoria_fear`); irgendwo gelassen werden, ohne zu wissen, was kommt.
+- **Kleinere Ängste:** der falsche Bänderfarbton (Montag grün, Dienstag blau, Mittwoch gelb, Donnerstag lila, Freitag rosa, Samstag weiß, Sonntag grau; `POOL.victoria`), „the Thursday“, über den sie nicht spricht; gefragt werden, was sie *braucht*, statt was sie *will*.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** exaktes Bildgedächtnis; vollkommene Ehrlichkeit; Geduld (eine Stunde still sitzen, die schweigende Minute auf der Bühne war „the most restful minute of the day“); Höflichkeit als Haltung; ihr Kommentar ist „a different program“ (Ms. Laurent), und Menschen beginnen mitzuschreiben.
+- **Schwächen:** kann Gesichter nicht lesen und Gespräche mit mehr als zwei Leuten nicht folgen; braucht andere für Essen, Wäsche, Geld, Wege (Pippa, Ophelia); geänderte Pläne bringen sie aus der Fassung; im Spiel ohne jede Strategie (spielt die schönste Karte zuerst, greift nur mit Creatures an, die „ready“ aussehen).
+- **Am Tisch (Bibel, Skill 1):** zwei Siege bisher, beide belegt: Placement gegen Eloise, Gauntlet der Rallye gegen Sunny („I won. … I should like Pippa to write that on a card.“). Bei Flackern legt sie die Karten hin, faltet die Hände und wartet; sie erlebt das nicht als Verlieren.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** höflich, exakt, abwartend. Sie sagt ihm, was auf der Karte steht und wann. Gute Optionen: um Erlaubnis bitten (sitzen, lesen), still sitzen, nach einem Kartenbild fragen. Fehlgriffe: berühren ohne Fragen (−2), über sie mit Pippa reden (−2), drängen (−1), Notlüge (−1), Planänderung (−1).
+- **Friendly (26–50):** sie rechnet mit ihm („a quarter past“), erzählt von Farben, Mantel, Unterricht, Ophelia; sie fragt ihn Dinge, einzeln. Neue Optionen: ihr eine schriftliche Einladung mit Uhrzeit anbieten (Bibel-Gift), ihr eine Karte zeigen und wieder wegnehmen (`victoria_7`), ehrlich sagen, wenn ihm ein Bild nicht gefällt.
+- **Friend (51–75):** er darf auf der Bank sitzen, ohne zu fragen (sie sagt es ihm); sein Name kann auf die Karte (Ereignis `victoria_e2`, nur über Pippas oder Ophelias Vertrauen). Themen: Vater, Mutter, der Kodex, das Vorsprechen bei Chuck. Optionen: an einem schlechten Tag (falsches Band) praktisch helfen statt trösten; sie fragen, was *sie* morgen will.
+- **Trusted (76–100):** in Akt 1 kaum erreichbar (Spanne bis Tag 21 höchstens 81). Sie sagt Dinge zuerst, nennt Regeln für Nähe, sagt vielleicht „I find that I look for you“ (Bibel `victoria_e3`, eigentlich nach dem Freshman-Cup-Spott; nicht vorziehen). Rowan antwortet ebenso schlicht.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `victoria_x_fountain_four` → weiß er es: „a quarter past“ wird ihr gemeinsamer Satz; er darf um Viertel nach am Brunnen auftauchen (sie hat es auf die Karte geschrieben, Woche 2). Weiß er es nicht: der Brunnen um vier bleibt ihr Ort, er wird nicht eingeladen.
+- `victoria_x_lets_ophelia_believe` → weiß er es: er darf Ophelias Wache bemerken, ohne sie zu verraten; Victoria rechnet ihm Verschwiegenheit an. Weiß er es nicht: Ophelia bleibt „somewhere near“, mehr nicht.
+- `victoria_x_refused_lunch` → weiß er es: Essen ist bei ihr kein Scherzthema; er bietet nie ungefragt sein Essen an („Want half my toast?“ ist −1). Weiß er es nicht: keine Andeutung.
+- `victoria_fear` (Karte als Wände) → weiß er es: er kündigt Pläne an, mit Uhrzeit, auch kleine; neue Option „Tell her tomorrow's plan, with times.“ Weiß er es nicht: sie bittet selbst darum („With times, please.“).
+- `victoria_7` / `victoria_like_3` → weiß er es: ernsthafte Kunstgespräche als Hauptweg zu ihr (Ereignis `victoria_e1`). Weiß er es nicht: sie beschreibt trotzdem, aber er bekommt die Gegenfrage nicht.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Kennt Rowan sicher** ab `ferry_arrival`; sicher weiß er nur `victoria_x_dorm` und `victoria_x_counts`. Alles von der Fähre stammt aus `meet_victoria` (optional) und ist nur mit `KNOWS` vorauszusetzen: Bank unter der Markise, Kielwasser „a decision, not a line“, die Zitrone im Meer (elf Minuten), Bänder „Monday's“, Brief mit Uhrzeiten, einundvierzig Palmen. Erste Fragen, die sie mochte: „Does a number help?“, der zweite Stock („a new thing to want“).
+- **Herrings (Tag 2, Pflicht):** Rowan, Victoria, Ashton bilden ein Rallye-Team. Sie hielt das Blatt, wollte „the plan, please. With times.“, sagte „A lady walks with purpose“, zählte einundvierzig Markisen, schlug im Gauntlet Sunny („the parasol“) und dankte Rowan: „It changed a great deal, and you told me every time.“ Platzierung je nach Spiel (`s.rally.rank`): „First … it stood.“ / „middle of the top“ / „I won my game.“ Das Blatt mit den gemalten Murmeln behält sie.
+- **Placements 1–2** (`pl_r*_watch`, optional gesehen): verlor gegen Pippa (die sich entschuldigte) und Mr. Abernathy (der erzählte; Boot mit Frosch), schlug Miss Lafayette. In den Domes schloss sie bei fremden Zügen die Augen („I was being efficient.“).
+- **Rare Hall 203** mit Pippa; Ophelia stand beim Einzug an der Tür, damit niemand helfen konnte. Pippa schreibt jeden Abend die Karte („P. writes tomorrow's tonight“); Victoria hat inzwischen eigene Zeilen darauf („enjoyed: beach“, „Fountain, four o'clock“).
+- **Woche 1:** Orientation am Ende einer Reihe (drei Stunden, bewegte sich nicht; zählte Pippas Bewegungen mit, „Thirty-two.“); Charter: „A beautiful thing with two flaws is the best kind.“; Voice and Stage Presence (die Minute), Casting One mit Cas; Club Fair von der Bank; Bonfire eine Stunde fünfzig („as long as I liked“, Pippa schrieb es auf); Maison Topdeck: Mantel „pigeon's neck“, elf Wochen; Tee mit Miss Montclair sonntags um vier; Strand mit Schuhen, „Sand is for people who enjoy sand“.
+- **Woche 2:** Ladderblatt („down two places and up five“; widerspricht Bibel 144/144, s. Bericht); kommentierte ein Übungsspiel, „wet slate“, jemand schrieb mit; Ms. Laurent bot ihr die zweite Desk beim Freshman Cup an, sie sagte zu (Kalender `victoria_first_cast`, Tag 19).
+- **Running Gags:** „the Thursday“ (nie erklären); einundvierzig; „Is this a joke?“; Herring silver.
+- **Flags, auf die Text reagieren muss:** `victoria_plain` / `victoria_sat` (er saß still bzw. fragte schlicht: „the left side of the bench“), `victoria_hurried` (auf der Fähre laut und schnell; bisher ungelesen), `chat_victoria_cold_1` (falsches „it just decided“), `chat_victoria_cold_2` („you won't have to manage“), `victoria_game_after_docks` (Spielversprechen; `post_placement` erinnert daran), `talk_victoria_card` (er las ihre Karte vor, mit Erlaubnis), `mn_pippa_victoria` (Rowan fragte Pippa, ob Victoria jemanden sieht; Pippa versprach, zu fragen).
+- **Flags, die niemand liest (Anknüpfung):** `victoria_hurried`, `chal_victoria_no`, `deck_skipped_victoria`, `mn_pippa_victoria` (für Victoria), `t8_tinka_victoria`.
+- **Deck:** Pretty Things: Moonlight Butterfly, Golden Apple („a very good gold“), Rainbow's Arrow, Angelfeather Arrow, Cute Bird (ohne Phoenix), Gems, Heal, Healing Melody, Magic Ruby. Rowan las es ihr laut als „No engine. No finisher.“ vor; sie: „It was perfectly accurate.“
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Pippa:** schreibt die Karte, fragt, bevor sie fotografiert, steht selbst jeden Tag ganz oben darauf. Victoria nennt sie als Einzige außer Ophelia beim Vornamen. Ihr Verhältnis ist das Vorbild für „helfen statt verwalten“.
+- **Ophelia:** „always somewhere near, and never fussing“; Victoria lässt sie seit elf Jahren glauben, sie bemerke die Wache nicht. Wer Victoria kränkt, bekommt es mit Ophelia zu tun; Ophelia beobachtet Rowan, ohne es zu sagen.
+- **Jessica:** Tee sonntags um vier; die einzige, die nie herablassend ist. Victoria ist für Jessica die Einzige, vor der sie nicht spielen muss.
+- **Cas:** Partner am Mikrofon („He says what is happening so that she may say what it looks like.“).
+- **Eloise, Eberhart, Lucas, Georgie, Camille:** stille Gesellschaft; Eberhart trägt Dinge und redet nicht, Lucas beugt sich zum Sprechen herunter, schreibt Anfangszeiten auf eine Karte und darf das ferne Bankende haben; Georgie isst auch, wo es leise ist.
+- **Marit:** laut, „but she announces it beforehand, which is considerate“.
+- **Chuck:** „the old gentleman on the panel“; nicht öffentlich.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

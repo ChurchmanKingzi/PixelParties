@@ -101,7 +101,7 @@ if (typeof window !== "undefined") {
     if (st.day >= 9 && st.day <= 12 && !st.flags.ff_card)
       out.push({ id: "commons_room:ff_card", label: "A card on the floor", map: "commons__6", tx: 7, ty: 8, lid: "commons_room", action: { id: "ff_card", scene: "ff_card" } });
     if (st.day === 12 && st.minutes >= 1020 && st.minutes < 1290 && !st.flags.ff_cup && !st.flags.ff_arrived)
-      out.push({ id: "commons_room:ff_cup", label: "Take your tin cup", map: "commons__6", tx: 3, ty: 4, lid: "commons_room", action: { id: "ff_cup", scene: "ff_cup" } });
+      out.push({ id: "commons_room:ff_cup", label: "Take your tin cup", map: "commons__6", tx: ROWAN_BED(st) === "window" ? 12 : 3, ty: ROWAN_BED(st) === "window" ? 5 : 4, lid: "commons_room", action: { id: "ff_cup", scene: "ff_cup" } });
     if (st.day === 12 && st.minutes >= 1225 && st.minutes < 1390 && !st.flags.ff_arrived)
       out.push({ id: "beach_cove:ff_fire", label: "Walk up to the driftwood fire", map: "tide", tx: 50, ty: 36, lid: "beach_cove", action: { id: "ff_fire", scene: "ff_arrive" } });
     return out;
@@ -132,7 +132,7 @@ scene("ff_card", {
 });
 scene("ff_cup", {
   steps: [
-    { text: "Your tin cup from the ferry is on the shelf above your bed: dented, blue enamel, chipped at the rim where a deck box once landed on it." },
+    { text: (s) => "Your tin cup from the ferry is " + (ROWAN_BED(s) === "window" ? "on the windowsill above your bed" : "on the shelf above your bed, under the poster") + ": dented, blue enamel, chipped at the rim where a deck box once landed on it." },
     { flag: "ff_cup" },
     { think: "Bring a cup, she said. Here's a cup." },
     { time: 1 }

@@ -544,6 +544,8 @@ scene("rl_tm_magnus", { steps: [
   X(FIRST("magnus"), N((s) => Who(s, "magnus") + " is reading a tablet as he walks and steps round a lamppost without looking up. Behind him " + who(s, "baylee") + " ducks under an awning that would have missed anyone else by a foot, and " + who(s, "sunny") + " jogs backward in front of them both.")),
   X((s) => FIRST("magnus")(s) && !MT(s, "magnus"), MG("\"Magnus Prospero. You're Vance.\" He doesn't look up. \"I've modeled the rally. Expected finish: Marlins third, Herrings sixth. Error bars: wide. Don't take it personally. Take it statistically.\"")),
   X((s) => FIRST("magnus")(s) && !MT(s, "magnus"), MET("magnus", "Magnus Prospero")),
+  X((s) => FIRST("magnus")(s) && MT(s, "magnus") && (s.duels || {})["or_magnus_ranked"] === "won", MG("\"Vance. You're on my sheet twice today: once in ink, once in the model.\"")),
+  X((s) => FIRST("magnus")(s) && MT(s, "magnus") && (s.duels || {})["or_magnus_ranked"] === "lost", MG("\"Vance. This morning stays stamped. This afternoon doesn't count. Relax.\"")),
   X((s) => FIRST("magnus")(s) && MT(s, "magnus"), MG("\"Vance.\" He doesn't look up. \"I've modeled the rally. Expected finish: Marlins third, Herrings sixth. Error bars: wide. Don't take it personally. Take it statistically.\"")),
   X((s) => FIRST("magnus")(s) && MT(s, "baylee"), BY("\"Rowan.\" A nod, the same one he gives you across the bungalow every morning. He considers the town. \"Long walk. Nice one.\"")),
   X((s) => FIRST("magnus")(s) && !MT(s, "baylee"), BY("\"Long walk.\" He considers the town. \"Nice one.\"")),

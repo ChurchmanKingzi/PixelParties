@@ -8,34 +8,86 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.maisie` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Maisie ist neunzehn, Table Tech auf dem Auxiliary-Track und die Tochter von Derek Voltage, Schrotthändler und Transportermechaniker am Kanalende einer alten Stahlstadt im Norden. Sie denkt mit den Händen und kann nichts Kaputtes kaputt lassen, auch nicht, was gar nicht kaputt war. An die Akademie kam sie wegen der einzigen funktionierenden Holo-Tische, an die sie herankam. Die flachen, flackernden Hologramme der Insel nimmt sie persönlich. Ihr Traum ist Licht, dem man die Hand geben kann. Unter der Fröhlichkeit sitzt eine Neunjährige, die zugesehen hat, wie ihr Vater zwei Finger an eine Presse verlor. Deshalb fragt sie bei jeder Maschine zuerst nach der Schutzvorrichtung, nie aber, ob man das Ding überhaupt bauen sollte. Diesen Bogen lernt sie erst in Akt 2.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Breit, nördlich, britisch, als einzige Figur der Kampagne:** Spieltext in britischer Schreibweise („colour“, „harbour“, „labelled“, „realise“). Mundart mit Maß, höchstens zwei Merkmale je Zeile: „love“ (zu allen, bedeutet nichts), „ta“, „owt/nowt/summat“, „me dad“, „me mum“, „were“ für „was“ („when I were nine“), „aye“, „champion“, „sound“, „an' all“, „mind“. Beleg: „Sound.“ (`tod_night`), „Ta. There. Fixed.“
+- **Laut denken in Halbsätzen, während die Hände etwas anderes tun:** „Contact's furred up. Salt gets in, see, goes green, and then the poor thing can't decide if it's on or off.“ (`meet_maisie`). Erzählsätze zeigen ihre Hände (Schraubenzieher, Lötkolben, Haarklammer).
+- **Maschinen als leicht unzuverlässige Freunde, Menschen ebenso:** „It's not broken. It's confused. There's a difference, and nobody ever checks.“, „It's just got sand in its feelings.“ (`talk_maisie_beach`). Höchstens ein solches Bild je Gespräch.
+- **Fröhliches Fluchen auf Gegenstände,** nie auf Menschen; im Spieltext ohne Kraftausdrücke („you absolute article“, „get in, you beauty“).
+- **Der Ernstfall:** Bei Schutzvorrichtungen und Händen in Maschinen wird sie scharf und schnell („Hands OFF the board, love —“, `talk_maisie_club_fair`; „Never, love. Not a quarter inch.“, `talk_maisie_evening1`). Dann entschuldigt sie sich kurz fürs Schreien, nicht für die Sache.
+- **Der langsame Modus:** Kommt eine Idee, wird sie langsam und leise („the way she talks when an idea is arriving“, `tod_night`). Sie driftet ab und bittet, nach einer Minute auf die Bank zu klopfen (`maisie_x_drifts_off`).
+- **Anrede für Rowan:** „love“ wie alle; „Rowan“, wenn sie ernst wird oder ihn lobt („You've got steady hands, you. Don't waste them.“). „lamp lad“ als Spitzname nur mit `maisie_ferry_met` (`tod_night`).
+- **Tic (selten):** „Hold that a sec“, mit dem Reichen dessen, was sie gerade trägt. Höchstens einmal je Szene, viele Szenen ohne.
+- **Sagt NIE:** „you can't do that“ zu jemand anderem; „it's sealed, leave it“; etwas Herablassendes über Werkzeug oder Leute, die etwas kaputt gemacht und es zugegeben haben; ein Wort über das Wesen der Hologramme oder „Medium“, das sie nicht kennt (CANON). Sie flirtet in Akt 1 nicht mit Rowan (`romance: false`). „love“ bleibt bedeutungslos.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Stranger, Begrüßung: "Ey up. Mind the cable, love, it's live. Well. It's lively."
+- Friendly, Begrüßung: "Rowan! Grand. Hold that a sec. No, the other end. Ta. Now stand there and be useful."
+- Friend, Begrüßung (Abend, Bank): "Kettle's on the camping stove. Sugar's in the tin marked FUSES. Don't ask, it's a system."
+- Trusted (in Akt 1 nicht erreichbar; für später): "Sit with me while I solder this. You don't have to say owt. It goes steadier with somebody there."
+- Ärger (selten, nur bei Sicherheit): "No. Guard stays on. I don't care whose it is or how late we are. Guard. Stays. On."
+- Verlegenheit: "I've gone and fixed your torch. You didn't ask. Sorry. I'll unfix it if you like. I won't, mind."
+- Freude: "It came on! First time! Every Hero on Table Four, on the beat, like a choir! I could kiss that relay. I won't. It's hot."
+- Über ihr Deck: "Robots on tick. They build summat brilliant on money they've not got, and you've to win before the bailiffs turn up."
+- Über Rowans Deck: "Yours runs hot and fast. Lovely engine. I'd want a look at your cooling, mind."
+- Wenn Rowan vom Vater weiß (`maisie_7`): "Me dad rang. Well, he sent a postcard of a ferry. He's drawn a thumbs-up on it. With the one that's left on that side."
+- Wenn Rowan von seiner Trockner-Reparatur erzählt hat (`rowan_x_fixed_dryer`): "You did the belt yourself, on a dryer? Go on, then. Which way round did you put it?"
+- Über die Insel-Hologramme (`maisie_x_holo_flat`): "Lantern slides with ambitions, every one. I'm not knocking ambition. I'm knocking the lantern."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Maisie hat kein Geheimnis, das sie selbst kennt.** Der Kern der Bibel („What she does not know“) betrifft das Medium aus der anderen Welt, die Umbra Rares und Lucian Marrow, der an Tag 61 kommt. Das ist Akt 2 und **in Akt 1 tabu**. Keine Andeutung, dass „solid light“ möglich ist, kein Staub aus den Mosaiken, kein „additive“. Helical wechselt das Thema (Bibel-Bond), und das darf als Running Gag ohne Auflösung bleiben. Das Brummen der Anlage (`maisie_x_plant_hum`) ist eine bestehende Formulierung; neue Szenen verstärken sie nicht.
+- **Der Vater an der Presse (`maisie_7`, `maisie_fear`).** Durch `tod_night` ist es halböffentlich (zwölf Zeugen), aber ruhig erzählt („Don't make it sad. He waves with the other one.“). Mehr gibt es in Akt 1 nicht: kein Unfallhergang, keine Schuldfrage. Ab Friend darf sie die Schutzvorrichtung an ihrer Bank antippen (Bibel `maisie_7` „how“).
+- **Die Blechdose (`maisie_8`, offen).** Eine Dose mit jedem Bauteil, das ihr je versagt hat, beschriftet mit dem, was es sie gelehrt hat. Ab Friend als Vertrauensbeweis, frühestens Woche 3 (Vorschlag: Szene „The tin“, Schlüssel `maisie_8`).
+- **Ob statt wie (`maisie_9`, offen):** Sie hat nie gefragt, ob etwas gebaut werden sollte. Das ist Material für Akt 2 (`maisie_e3`, Tag 60). In Akt 1 darf Rowan höchstens beiläufig fragen; sie hat darauf noch keine Antwort und merkt es nicht.
 
 ## Wünsche und Ängste
-TODO
+- **Will (Akt 1):** in die Anlage unter den Domes (bekommt sie über `maisie_6`). Ein brauchbarer Taucherhelm aus dem Pfandhaus („sixty; I've got eleven and a winch“). Der verspätete Holo-Tisch soll repariert werden, bevor deshalb jemand ein Spiel verliert. Rowan soll zeigen, wo der Lüfter an seinem Tisch sitzt (Versprechen aus `meet_maisie`). Und genug Bänke auf der Reihe, die legal sind.
+- **Will (tief):** einem selbstgebauten Hologramm die Hand geben (`maisie_want`).
+- **Fürchtet:** diejenige zu sein, die die Schutzvorrichtung abnimmt (`maisie_fear`). In Akt 1 als Reflex sichtbar (Waschmaschine, Lötstelle, Grate). Außerdem fürchtet sie versiegelte Geräte, Geheimniskram über Funktionsweisen und ein „stop“ ohne Begründung.
+- **Fürchtet nicht:** Feuer (zu wenig), Lärm, Strom, Höhe (Palmen).
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** repariert alles. Hat ruhige Hände und versteht, dass Rowans Hände unter Beobachtung zittern (`maisie_x_dad_lathe`). Ehrlich, großzügig, fragt nach dem Wie, gibt zu, wenn sie etwas angezündet hat. Eine gute Mitbewohnerin (lässt Leona schlafen, spielt Fiona nicht nach). Hat sich den Zugang zur Anlage in einer Woche verdient.
+- **Schwächen:** repariert ungefragt (sie arbeitet daran: `maisie_x_asks_first`). Zündet gelegentlich Dinge an (Fionas Vorhang zweimal, Auntie Brendas Vorzelt). Fragt nie, ob, nur wie. Kippt im Duell bei einem flackernden Holo-Tisch, weil sie dann die Seitenwand abschraubt, statt zu spielen (Bibel `duel.tilt`). Driftet ab. „Allowed's a big word.“
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Rowan ist ein Paar Hände. Sie reicht ihm Dinge, erklärt, was kaputt ist, und fragt, was er spielt. Optionen: halten, was man gereicht bekommt; fragen, wie es funktioniert (`maisie_like_4`); Fallen sind herablassende Werkzeugsprüche, „you can't build that“, ungefragtes Anfassen der Bank, eine Hand in der Maschine.
+- **Friendly (26–50):** „Bench is open after supper.“ Er darf löten (unter Aufsicht) und bekommt Tee. Sie erzählt von Dad, vom Schrottplatz, von Auntie Brenda. Sie fragt nach seinem Tisch und seinen Händen. Neue Optionen: ihr etwas Kaputtes bringen (Bibel `maisie_e2`), beim Prototypentest dabeibleiben, auch wenn es brennt.
+- **Friend (51–75, Akt-1-Obergrenze 67):** Sie baut ihm etwas (Bibel `flirt`, hier rein freundschaftlich): eine Bunklampe, eine Deckbox mit Scharnier. Sie zeigt die Schutzvorrichtung und die Blechdose. Er darf mit in die Anlage, wenn Helical es erlaubt. Optionen: ehrlich sagen, wenn ihm eine Idee gefährlich vorkommt, mit Begründung (`maisie_like_7`), und bleiben, um sie sicherer zu machen.
+- **Trusted (76–100):** in Akt 1 nach heutigem Code nicht erreichbar. Gehört zu `maisie_e3` (um Tag 60). Keine Akt-1-Zeile darf Trusted voraussetzen.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- **`maisie_7` / `maisie_fear` (Vater, Schutzvorrichtung):** *Weiß Rowan es,* darf sie ab Friendly die Bank-Schutzvorrichtung antippen und ab Friend sagen, dass sie jede Maschine so baut, „as if me dad's going to use it“. *Weiß er es nicht,* kommt die Presse nicht vor; die Sicherheitsreflexe bleiben unkommentiert.
+- **`maisie_3` / `maisie_want` (Hologramm zum Anfassen):** *Weiß er es,* fragt sie ab Friendly, ob er beim ersten Test dabei sein will („You'll get the second look. Leona gets the first.“). *Weiß er es nicht,* bleibt es bei „Projector lamps“.
+- **`maisie_6` / `maisie_x_plant_grate` (Anlage):** *Sicher bekannt ist der Gitterrost.* Mit `maisie_6` berichtet sie ab Woche 2 von kleinen Reparaturen unten (Relais, Lüfter, Linsen). Was die Anlage „eigentlich“ tut, bleibt offen; Helical wechselt das Thema.
+- **`rowan_x_hands_shake` / `rowan_x_first_table` / `maisie_x_dad_lathe` (Rowans Hände):** *Weiß sie es,* zeigt sie ihm ab Friendly den Lüfter seines Tisches (Erfüllung von `meet_maisie`) und vor der Cup Practice (Tag 16) einen Trick („Look at the fan, love. Not at them.“). *Weiß sie es nicht,* bleibt es bei Technik.
+- **`maisie_ferry_met` („lamp lad“):** *Gesetzt:* Ab Friendly gilt der Spitzname; die Schottlampe der Fähre wird zum Running Gag („Still behaving, last I heard.“). *Nicht gesetzt:* kein Spitzname.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Tag 1, `meet_maisie` (Fähre):** Schottlampe auf dem Backbord-Laufgang, „tick, tick, tick like it wants a word“, Kontakt mit Grünspan. „Taking apart's when there's bits left over.“ Voltage steht auf der Geburtsurkunde: „Me dad says it's destiny. Me mum says it's why she nearly didn't marry him.“ Die Schweißbrille hat sie seit elf, vom Schuppenhaken genommen und später geschenkt bekommen. Versprechen: „I'll show you where the fan is on yours.“ (nicht eingelöst). Robots on credit, „same as me dad's van“.
+- **Tag 1, `row_b4`/`talk_maisie_post_placement`:** Werkbank aus Tür und zwei Kisten, Verlängerungskabel; „lantern slide with ambitions“; Abdriften. Die Domes haben drei Projektorlampen weggeworfen. Der Anschlusskasten an Dome 2 brummt falsch (`maisie_x_humming_box`; ein Mann mit Schlüsselband hat es sich auf die Hand geschrieben und abgewaschen). Platzierung: Niederlage gegen Branden, Sieg in Runde 2.
+- **Tag 1, `talk_maisie_evening1`:** Waschmaschine, die Socken frisst (elf Einzelsocken), Pfeffermühle mit einem Teil übrig. Fiona hat beim Essen ein tiefes Tischgebet gesprochen. „Never move a machine when somebody's hand's in it.“
+- **Tag 2–5:** Gitterrost zur Anlage, Helical „looked at me like I'd licked it“. Mitte der Tafel, „Middle's grand.“ Erstes Table Tech: Relais an Tisch 4 repariert (`maisie_6`). Sie hat Helical gefragt, ob er Leonas Vater sei (−1 bei Leona). Club Fair: Projektor von The Top Deck repariert, Crew-Abzeichen, AV-Crew und Bühnenlicht („dimmer board older than me mam“). Lichterketten in den Palmen am Bonfire, eine Birne geplatzt („ninety-five percent“).
+- **Tag 3, `tod_night`:** „lamp lad“. Wahrheit: Fionas Vorhang (zweimal), Auntie Brendas Vorzelt und die Prototypen, die nach ihr heißen; oder „Taking the guard off summat“ und der Vater mit acht Fingern. Pflicht: Sie repariert mit einer Haarklammer das quietschende Megafon von Hedda (`tod_maisie_fix` bei der Mutprobe; Haltung hedda→maisie +1). Fionas Stimme spielt sie nicht nach. Sie schläft eine Stunde an Leonas Schulter.
+- **Tag 6–7:** Messing-Taucherhelm im Fenster von Second Draw Pawn and Loan, „sixty; eleven and a winch“; Dad „twenty and a story“. Night Market: „a hundred lanterns and not one of 'em wired“. Funkgerät des Rettungsschwimmers mit Salz in den Kontakten. Fiona unter dem schwarzen Schirm, „I'm dead proud of her.“
+- **Woche 2:** Tafel +2/−2, „holding steady“. Die Bank ist legal (Mama hat ein Formular unterschrieben, das Maisie geschrieben hat).
+- **Feste Details:** Bungalow 4 mit Fiona und Leona; Overall, schwarze Jacke offen, Ärmel hoch, Sommersprossen; Mama Odalys' ältester Herd ist aus Pfandhausteilen neu gebaut (Bibel ab Tag 3, im Code noch nicht erzählt). „me mum“ (Fähre) und „me mam“ (Club Fair) stehen beide im Code; künftig „me mum“.
+- **Flags, auf die Text reagieren MUSS:** `maisie_ferry_met`, `maisie_ferry_holo`, `maisie_bench_held`, `tod_asked_maisie`/`tod_dared_maisie`, `tod_fiona_secret`.
+- **Ungelesene Flags:** `chal_maisie_no`, `rel_maisie_fiona`, `rel_maisie_leona`, `maisie_holo_island` (nur in `row_b4`).
+- **Akt-1-Grenzen:** keine Andeutung von Medium, Mosaikstaub, Umbra Rares, Marrow (ab Tag 61) oder Santángels „additive“ (ab Tag 62). Kein Flirt mit Rowan.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Fiona:** Mitbewohnerin. Den Spitzenvorhang hat Maisie zweimal angezündet, als Entschuldigung die Kerzenhalterung neu verdrahtet. Fionas Stimme spielt sie nie nach. Sie ist stolz, wenn Fiona in die Sonne geht.
+- **Leona:** Mitbewohnerin. „The easiest roommate imaginable“: stellt gute Fragen zum Projektor und ist dann irgendwie nicht mehr im Raum. Maisie hat sie mit der Helical-Frage verletzt und weiß es. Leona darf beim Hologramm als Erste schauen, „she doesn't jump when things go bang“.
+- **Helical (ab Tag 4):** der beste Lehrer, den sie je hatte. Er wechselt das Thema, wenn sie fragt, warum Hologramme nicht fest sein können. Das bleibt so.
+- **Baylee (ab Tag 4):** Sie reparieren die Reihe zu zweit, er das Holz, sie die Drähte.
+- **Hedda:** hat ihr das Megafon repariert und ungefragt eine Haarklammer geopfert. Hedda ist ihr etwas schuldig und weiß nicht, wie man das bezahlt; Maisie hat es vergessen.
+- **Mama Odalys (ab Tag 3):** Herd aus Pfandhausteilen, seitdem isst sie umsonst; „Don't tell Mama“ bei jeder Stromabzweigung.
+- **Tomi (ab Tag 5), Dex (ab Tag 6), Junho (ab Tag 8):** Teilequellen und Werkstattfreunde (Teile halbe-halbe; tote Vitrinen aus Dex' Laden; Stifthalter für Junho, ungebeten). Keoni (ab Tag 5) hat ihr eine richtige Zuleitung gelegt und die Sicherung beschriftet, statt sie zu melden. Gani (ab Tag 6) gab ihr ein Headset und eine Regel: nicht Projektor vier.
+- **Wren (ab Tag 10):** Tinte und Hardware; Wren sagt, wie sich eine Karte anfühlen soll, und Maisie lässt den Tisch das tun.
+- **Branden:** hat sie in neun Zügen geschlagen und um eine Revanche gebeten; sie hat „ta, love“ gesagt (Haltung +1 beidseitig).
+- **Santángel (ab Tag 62), Marrow (ab Tag 63):** Akt 2; in Akt 1 nicht erwähnen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

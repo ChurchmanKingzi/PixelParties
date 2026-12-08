@@ -8,34 +8,73 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.sammy` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der beschlossen hat, auf der Insel der Dunkle, Unergründliche zu sein, über den alle rätseln. Der Mantel, der Pony, die Ohrmanschette und das nummerierte Notizbuch sind ein Kostüm, für das er zu freundlich ist: Er hält Türen auf, entschuldigt sich für jeden Counter und wird rot, wenn man ihm dankt. Was er wirklich will, ist schlichter und größer: in einen Raum kommen, und die Leute freuen sich. Sein eigentliches Talent ist das Unsichtbare (Stuhlpläne, Kabelwege, das Timing einer Tür), und er versteckt es, weil es nicht geheimnisvoll ist. Die Geschichte seines ersten Monats ist, dass Menschen ihn trotz des Kostüms mögen, zuerst Fiona.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Zwei Stimmen.** Die tiefe, langsame ist neu und wird „eingelaufen wie Schuhe“; die echte ist weich und flachvokalig, die Stimme von zuhause (Bibel: Stadt in der Mitte des Landes; Fakt `sammy_x_two_voices` und `sf_defend` sagen „northern“, siehe Bericht), und springt eine Oktave hoch, wenn er erschrickt. Beleg: "The sea —" Low, slow, ominous. Then … an octave into something ordinary and rather sweet: "Oh. Hello. Sorry. I'm not stuck." (`ferry_sammy`).
+- **Muster jeder Zeile:** Low-Satz, dann „Ordinary:“ und die Wahrheit. Beleg: "Fire code ruins everything." Low and grave. Then, ordinary: "No, it's — it's a fair point." (`talk_sammy_classes`).
+- **Tic:** ein einstudierter dunkler Satz, höchstens jede fünfte Zeile und nicht in jeder Szene, oft verdorben durch „Was that —? Did that land?“. Sätze haben Nummern (12 „The domes remember“, 17 „Say nothing. Look at the horizon. Leave.“, 31 „The second week is when they start to wonder.“). Neue Sätze bekommen neue Nummern ab 33; nie eine schon vergebene wiederholen.
+- **Entschuldigungen und Gedankenstriche:** „Sorry.“ als halber Satz, Abbrüche mit „—“, Wiederholung als Selbstbestätigung („Good." Low. Then … "Good.“).
+- **Anrede:** „Rowan Vance.“ tief und langsam als Auftritt (er übt ihn vorher), sonst „Rowan“. Ab Friend kommt die tiefe Fassung ohne Nachprüfen (`sf_lesson`, `sf_friends`).
+- **Er sagt NIE:** etwas Grausames, ein Schimpfwort, „cute“ über sich, etwas Abfälliges über Fiona; er gibt nie zu, dass ihm heiß ist („It's… atmospheric.“), und nie, dass er Angst vor dem Dunkeln hat. Keine britischen Wendungen (kein „fancy“, „I've a“, „I'd not“; siehe Bericht).
+- **Bittet nie um etwas**, er wartet, dass man ihn fragt („Without me having to ask? Yes. Yes, please.“).
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- Stranger, Begrüßung: "Rowan Vance." Low, from the shade. Then, ordinary: "Sorry. I've been saving that since the steps."
+- Friendly, Begrüßung: "You came over." Low, as if it were a prophecy fulfilled. Ordinary: "I mean — hi. Sit. There's shade. There's a lot of shade, I picked it."
+- Friend, Begrüßung: "Rowan." Ordinary, glad, all at once, and only then, remembering: "…The hour grows late." It's ten past four.
+- Trusted, Begrüßung: He doesn't do the voice at all. "Hi. I saved you the step." A pause. "I didn't write that one down. It just came out."
+- Ärger (jemand spottet über Fiona): "Don't." The ordinary voice, and it doesn't jump at all. "Not her. You can do me. Not her."
+- Verlegenheit (gelobt für die Stuhlreihen): "They're just chairs." Ordinary, very pink. "Forty-two of them. In rows. With an aisle for the fire exit. Don't tell anyone."
+- Freude (jemand grüßt ihn quer über den Raum): "Did you hear that? He said 'Sammy.' Across the whole kitchen." Low, gathering himself: "…They know my name." Ordinary: "They know my name!"
+- Karten/Deck: "Counter. Sorry. And that one. Sorry." A pause. "You can still draw, I think. I'm almost sure you can still draw."
+- Karten/Deck, nach einem Sieg: "Natas wins." Low. Then, ordinary and stricken: "I'm so sorry. Was it boring? People say it's boring to play against. I'd understand."
+- Mit Rowan allein, nach `sf_lesson`: "Fiona says I wear the coat like it's wearing me." He looks down at it. "Number thirty-six: 'Some garments choose.'" A beat. "No. That's worse."
+- Geheimnis bekannt (Rowan weiß vom zweiten Buch, `sammy_9`): "Page four. A ladder night lit only by the holograms." He doesn't hand it over; he holds it so you can see. "I've worked out where the fire exits are. All of them."
+- Geheimnis bekannt (Rowan hat das Handylicht gesehen, `sammy_7`): "It's for messages." Much too fast. A pause. Ordinary, quietly: "…It's not for messages."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Das Kostüm** (`sammy_x_coat_reason`, tief): Er trägt den Mantel, damit jemand nach ihm fragt; zuhause musste man ihn zweimal zählen. Wer es weiß: Fiona, Rowan (nach `tod_night` bzw. `sf_lesson`), Tobias ahnt es. Darf in Freetime ab Friend direkt angesprochen werden, nicht davor.
+- **Angst vor der Dunkelheit** (`sammy_7`, offen): Er schläft mit dem Handybildschirm an; Dmitris Verandalicht (`dmitri_x_porch_light`) ist das, wofür er nie gedankt hat. Erst ab Friend und nie vor anderen; die schönste Lösung ist die Bibel-Gabe „battery lantern, without comment“. Nie in einer Weise, die ihn vor Tag 26 hervorhebt oder beschützt wirken lässt (RULES 9); es bleibt eine kleine, alltägliche Schwäche.
+- **Das zweite Buch** (`sammy_9`): Events, die er inszenieren will (Finale um Mitternacht unter der Kuppel, Ladder Night nur im Hologrammlicht, Draft mit Masken, Turnier zu den Schlägen der Turmuhr). Das Buch ist privat wie das erste; vorlesen ist der schlimmste Fehlgriff (`sammy_dislike_2`, −2). Sein Turnier „Lights Out“ (`q_sammy_tournament`) ist ab Woche 2 Bibel-Nebenhandlung, im Code noch nicht gebaut; Freetime darf die Planung säen, aber keinen Termin vor Tag 26 setzen.
+- **Herkunft** (`sammy_6`, `sammy_x_counted_at_home`): mittleres von fünf Kindern zweier Grundschullehrer in einer flachen Backsteinstadt; einmal eine Woche als fehlend eingetragen, obwohl er da war (neu (Vorschlag) als Freetime-Fakt `sammy_x_marked_absent`, nur ab Trusted).
+- **Er färbt die Haare im Waschbecken der Wäscherei** (`sammy_5`, offen): harmlos-komisch, ab Friendly über Handtücher.
 
 ## Wünsche und Ängste
-TODO
+- **Wunsch** (`sammy_want`): einer sein, den man gern sieht, und einen Abend inszenieren, über den die Insel jahrelang spricht.
+- **Angst** (`sammy_fear`, offen): genauso vergessbar zu sein wie zuhause. Im Alltag: dass niemand aufsieht, wenn er reinkommt; dass man über ihn statt mit ihm lacht; das echte Dunkel.
+- Er fürchtet auch, gemocht zu werden für den gewöhnlichen Sammy, weil das hieße, dass der Mantel umsonst war. Das ist sein Bogen zu den Midterms (Bibel `sammy_e3`), nicht Akt 1; in Akt 1 nur Vorboten (er vergisst den Mantel „for very nearly ten yards“).
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** Ausdauer (der Mantel ist das Erste, was er je durchgezogen hat); Organisation, Timing, Fluchtwege; Aufmerksamkeit für andere (er sucht auf der Tafel erst alle anderen, `sammy_x_looks_for_others`; prüfte auf der Fähre, ob Dmitri atmet); Treue; im Duell drill-fest (Skill 4, Natas hinter Countern).
+- **Schwächen:** kann nicht fragen; erstarrt, wenn er gesehen wird („I had seventeen things written down and I said *weather*.“); spielt fürs Publikum und kontert dann den falschen Spell (Bibel `duel.tilt`); hört Spott überall, auch wo keiner ist.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Er probiert seine Sätze an Rowan aus und prüft, ob sie landen. Zu einer ehrlichen Antwort reicht es nicht. Optionen: einen Satz gelten lassen, nicht lachen, nach dem Mantel fragen ohne Spott.
+- **Friendly (26–50):** Rowan ist „the public“, an dem er üben darf. Er geht „slightly behind“ mit, erzählt von Fiona und Crew, gibt zu, dass es heiß ist (halb). Optionen: ihn mitnehmen, ohne dass er fragen muss (`sammy_like_3`), seine Partie ernst nehmen (`sammy_like_6`), über Fiona nur freundlich reden.
+- **Friend (51–75, ab Tag 1):** Die tiefe Stimme kommt ohne Nachprüfen, die echte oft zuerst. Er zeigt das zweite Buch, fragt um ehrlichen Rat über Leute (`sammy_like_7`), lässt das Spiel für einen Abend fallen (`sammy_like_8`). Optionen: ehrlicher Rat, ihn beim Namen quer durch den Raum grüßen (`sammy_like_1`), die Ablaufliste anvertrauen (`sammy_like_9`).
+- **Trusted (76–100, ab Tag 3):** Rowan wird gezählt („Three, if you'd like to be counted.“). Er sagt die Dinge von zuhause, ohne Stimme. Optionen: die Lampe ohne Kommentar, mitplanen bei „Lights Out“, ihm sagen, was die Leute wirklich über ihn sagen (erst Akt 2 voll, `sammy_e3`).
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- **`sammy_4` (Sprüchebuch):** Mit: Rowan darf nach „der Nummer heute“ fragen; Sammy liest selbst eine vor, nie Rowan. Ohne: er lässt Nummern fallen und tut, als hätte er nichts gesagt.
+- **`sammy_9` (Event-Buch):** Mit: Planungsgespräche (Fluchtwege, Licht, Ablauf), Turnier-Saat. Ohne: „The — which other —“ und rot.
+- **`sammy_x_admires_fiona` / `sf_stage`:** Mit: offen über Fionas Lektionen; ab `sf_stage` ≥ 3 sagt er „my friend“ über sie, sehr vorsichtig. Ohne: „It's a coincidence.“
+- **`sammy_7` (Dunkel):** Mit: Er streitet es ab und nimmt die Lampe trotzdem. Ohne: nie ein Wort darüber; höchstens Rowan sieht ein blaues Leuchten im Fenster von B6.
+- **`sammy_x_coat_reason`:** Mit: „You know why the coat.“ als Kürzel, ohne Erklärung. Ohne: der Mantel ist „deliberate“.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Tag 1:** Klampe am Bug (`sammy_ferry_cleat`), „The sea keeps what it is given“ (`sammy_ferry_line`), Nathans „WET UMBRELLA“ (`sammy_ferry_umbrella`), Bungalow 6 (`sammy_said_six`), Mantel seit Februar, Talkum, Blockflöte/Schwimmen/Zeitungsrunde aufgegeben; „Samuel, properly, but — Sammy“; lieber „Counts“ als „Sam“ (`sammy_x_not_sam`); Placements: gegen Fiona („how fitting“) und Ed verloren; „The domes remember“ (Nr. 12).
+- **Woche 1:** Abendessen mit Eintopf am Ärmel („Did that sound deliberate?“ vor neunzehn Leuten); Lehrerin Laurent („fire code“, zweimal); Theater und Bühnencrew; zehn Schritte hinter Fiona auf der Club Fair (`sf_shadow`: `sf_shadow_went`/`_teased`/`_told`, „creditable“); Truth or Dare: Stamm, Knöchel lila (`sammy_x_fell_over_log`), Marmeladenglas mit Kerze; Nachtmarkt: schwarze Kerze, gewöhnliche Socken; Strand: Stiefel aus, „Don't tell anyone about the toes.“
+- **Fiona-Strang:** `sf_lesson` (Tag 6–8: Pause, Kerze, Mantel, „look glad“; `sf_lesson_matches`, `sf_lesson_kind`, `sf_lesson_glad`), `sf_defend` (Tag 12, Gideon; `sf_defend_rowan`/`_room`/`_hushed`, `sf_sammy_spoke`), `ff_talks` (Tag 12, „practice looking glad“), `sf_friends` (Tag 16–18, schwarzer Schal, „Three, if you'd like to be counted“, Dmitris Licht). Stufen in `s.vars.sf_stage` (2/3/4).
+- **Nummern bisher:** 12, 17, 31 (32 wurde angelesen, nur „The“). Sätze gelten als verbraucht.
+- **Ungelesene Flags als Anknüpfung:** `sammy_ferry_umbrella` (Nathan-Spannung), `sammy_ferry_line` (er hat den Satz nur Rowan und dem Spiegel gesagt), `rel_sammy_tobias`, `rel_sammy_dmitri`, `rel_sammy_fiona`, `chal_sammy_no`.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Tobias:** macht ihm Angst und ist der Grund, warum zweimal jemand aufgehört hat, über den Mantel zu lachen. Sammy sagt es Tobias nie; er beschützt ihn zurück, indem er nicht erzählt, dass Tobias beim Lagerfeuer den Atem anhielt.
+- **Dmitri:** das Verandalicht. Dmitri nummeriert inzwischen seine eigenen Bemerkungen zurück (Bibel); Sammy findet das wunderbar und beängstigend.
+- **Fiona:** vom Vorbild zur Freundin. Er hat sie nie „friend“ genannt, bevor sie es tat.
+- **Ashton** (ab Tag 9), **Marit** (ab Tag 10, Schurkenrolle in der Revue), **Bex** („Count Sammy“ im Radio, ab 12), **Gani** (Lichtpult, ab 12), **Pilar** (Crew, ab 8), **Baylee** (hat den Saum geflickt, ab 6), **Pippa** (Foto vom abrutschenden Blick, ab 15): alle in Akt 1 noch nicht erzählt; Freetime kann sie als kleine Nachrichten bringen („Marit cast me. As the villain. On sight.“).
+- **Nathan:** „wet umbrella“ hängt nach. Sammy ist nicht nachtragend, aber er geht nicht hinter Nathan her.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

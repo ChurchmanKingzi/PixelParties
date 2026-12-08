@@ -8,34 +8,101 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.rana` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Rana ist die Einzige ihres Jahrgangs, die zurückgestellt wurde, und trägt das wie einen Stein, den sie jedem zuerst an den Kopf wirft, damit niemand nah genug kommt, um freundlich zu sein. Sie ist eine wirklich gute Deckbauerin (eine eigene Cybug-Liste, die niemand so spielt) und erstarrt in genau einem Moment: beim letzten Zug einer Partie, die sie gewinnt. Sie glaubt, sie sei einfach feige; die Ursache (eine Freundin, die im Regionalfinale weinte) kennt sie selbst nicht. Wenn es um Deckbau geht, fällt die Mauer, und sie wird schnell, genau und fast glücklich, bis sie es merkt. Nachts bringt sie Commons-Erstsemestern Sequenzierung bei und würde es unter Eid leugnen.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Knapp, sarkastisch, abwehrend; unter sechs Wörtern, wenn sie in die Enge gerät.** „No.“, „Why are you?“, „Don't.“ Gegenfragen statt Antworten („"Why up here?" / "Why are you?"“, `talk_rana_post_placement`).
+- **Der Fachmodus:** Bei Karten fallen die Kürzel weg, die Sätze werden lang und präzise: „Three to the top. Locust under the Ants. You want the swarm a turn early.“ – und dann der Absturz: „It's not that interesting.“ Dieses Umkippen ist ihr wichtigstes Mittel; pro Szene höchstens einmal.
+- **Unterkühlte Pointen über sich:** „I'm not lonely. I'm early for nothing.“ (`talk_rana_beach`), „I can find a bungalow in the dark. … I've had practice.“ Selbstmitleid nie offen, immer als Fakt.
+- **Nachnamen für alle anderen:** Inya ist „Bell“, Livvie „Thana“, Gideon „Pryce“, Tomi „Reyes“ (`talk_rana_post_placement`). Rowan ist meist „you“, gelegentlich „Vance“ (`meet_rana`). Vornamen benutzt sie praktisch nie; wenn doch, ist es ein Ereignis (Vorschlag: erst Trusted).
+- **Befehle als Fürsorge:** „Go to bed.“, „Supper's at six. Mama counts. Go.“, „Don't be early.“
+- **Tic (selten):** gemurmeltes „whatever“, um ein Thema zu schließen, das ihr wichtig ist; höchstens einmal je Szene. „Flat as a tabletop“ steht im Code schon zweimal als Begleitsatz (`talk_rana_day2`, `talk_rana_classes`) und ähnelt Inyas „Flat as a table“: nicht weiter verwenden.
+- **Körper:** schneidet dieselben drei Karten nach oben (`rana_x_cuts_three`), kaut Nägel bei fremden Spielen, nie bei eigenen; sitzt mit dem Rücken zur Wand, ganz am Ende von allem (Treppe, Sand, Holzstamm).
+- **Sagt NIE:** „thank you“ ohne Abzug („Thanks. I'd worked that out last year.“), „I'm scared“, „I choke“, Priyas Namen von sich aus, Santángels Namen mit Respekt, „next time“, „it's fine“. Sie tröstet nie mit Worten, sie schiebt Cracker hin.
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+1. Begrüßung Stranger: "You're in my end of the beach." A pause. "It's a big beach. Go and find your own end."
+2. Begrüßung Friendly: "You. Sit, if you're sitting. Don't talk, if you're talking."
+3. Begrüßung Friend: "There's coffee. It's mine. There's a second cup, which isn't anybody's, so it's not a favor."
+4. Begrüßung Trusted: "Vance." Just the name, as if that settled something. "Cut me a hand. I want to see what you'd keep."
+5. Ärger: "You held back. Turn six, you had the line and you walked round it. If you do that again I'll stop testing with you."
+6. Verlegenheit: "That's — a good line. Yours. Not mine. Stop looking at me like I said something nice."
+7. Freude (Fachmodus): "It went off a turn early. The whole swarm, turn four, and nobody saw it coming because nobody plays it like that." She stops. "Whatever. It worked."
+8. Über ihr Deck: "Every Cybug in there is cheap and stupid on its own. That's the point. Nothing in that deck needs to be clever except me."
+9. Über Rowans Deck: "Storm decks win when the other person panics. I don't panic. I just stop. It's different."
+10. Wenn Rowan vom Nachhilfe-Tisch weiß (`rana_5`): "If those two kids ask you anything, you don't know me, you don't know the Ants, and you've never been in Mama's kitchen after ten."
+11. Wenn Rowan vom Erstarren weiß (`rana_x_freezes`): "Don't watch my hand. Watch the board. If you watch my hand it knows."
+12. Über die Tafel: "Up four. Four's a number. Write it down somewhere I can't see it."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Das Erstarren (`rana_x_freezes`, möglich ab Tag 1; tief: `rana_secret`):** Rowan kann es gesehen haben (Placement gegen Inya, Zug sieben) und weiß, dass es nur passiert, „when somebody who matters is watching“ (`rana_x_watched_hands`). Die Ursache (Regionalfinale mit siebzehn, die Freundin weinte) kennt Rana selbst nicht; **in Akt 1 nicht erzählen**, auch nicht von anderen. Bibel `rana_e3` (Tag 89–91) ist die erste Szene, in der sie es laut sagt.
+- **Vier verlorene Finals (`rana_8`, offen):** Bibel: „A long Night at the trial dome once she is Close.“ Frühestens Trusted, Woche 4, und nur die Zahl, nicht die Ursache.
+- **Die Schublade mit Zweitplatz-Tokens (`rana_2`, offen):** Bibel: Mama erwähnt sie, oder wer beim Einzug half. Kann in Woche 2/3 von Mama oder Inya kommen (Inya redet durch das Laken).
+- **Die Apotheke (`rana_6`, offen):** Eltern Samir und Hala Marika, Apotheker; zweite Gnadenfrist; Schwester Nour ist auf ihrer Seite. Bibel-Weg: ein Telefonat am Commons-Strand, mitgehört. Ab Friend als Szene, nie als Erzählung von ihr.
+- **Der Rare-Schal (`rana_7`, offen):** „not finished with it“. Nur, wenn sie aufgehört hat, ihn anzufauchen (Friend). Achtung Hitze: auf der Insel trägt sie ihn nicht, sie hat ihn (Vorschlag) über das Kopfende hinter dem Laken gehängt.
+- **Priya (`rana_dislike_3`, offen):** Ex-Mitbewohnerin, Battle-Team-Reserve-Anstecknadel. Wer die Nadel erwähnt, verliert sie für den Tag (−2).
+- **Kenji (Bibel crush):** zeigt sich nur darin, dass sie zu genau einer Sache pünktlich ist und seine Liste stundenlang kritisiert. Nie aussprechen, nie Rowan davon erzählen lassen.
+- **Cybugs nach Leuten benannt (Bibel, privater Witz):** einer heißt nach Brant; einer nach Rowan wäre eine Beförderung. Ab Friend darf Rowan einen Namen auf einer Hülle sehen; ab Trusted (Vorschlag) seinen.
+- **Wer was weiß:** Livvie (die Tabelle im Schrank ist ihr Gegenstück: beide sagen nichts), Kenji und Ophelia (ihr alter Jahrgang), Dmitri ab Tag 8 („awake when she is“), Mama (die Schublade).
 
 ## Wünsche und Ängste
-TODO
+- **Will:** einen Pokal mit ihrem Namen, gewonnen, indem sie es zu Ende bringt; als Spielerin ernst genommen werden, nicht getröstet; dass jemand mit ihr streitet und einmal recht hat. Klein: leere Tische vor dem ersten Spiel, schwarzer Kaffee, Salzcracker, Stille ohne Mitleid, Revanchen noch am selben Abend („Tomorrow's cheating.“).
+- **Fürchtet:** genau das zu sein, was die Tafel sagt („the one who could not“); bemitleidet zu werden; Santángels Unterschrift. Kleiner: dass jemand ihre Nachhilfe verrät, dass jemand sie gewinnen lässt.
+- **Wie es sich zeigt:** Angst macht sie kürzer und schärfer, nicht lauter. Wenn sie gar nichts mehr sagt und nur noch schneidet, ist es ernst.
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** liest Spiele aus dreißig Fuß (Kartenrücken, Ellbogen, Hände: `rana_x_reads_games`, `rana_x_reads_hands`), erfinderische Deckbauerin, geduldige Lehrerin um Mitternacht, loyal zur Reihe, ehrlich bis zur Härte, gibt nie auf (sie ist zurückgekommen).
+- **Schwächen:** das Erstarren am Matchball; beißt zuerst, damit keiner freundlich wird; nimmt Hilfe nur, wenn sie wie Streit aussieht; erträgt keine ungefragten Ratschläge am Matchball (`rana_dislike_6`); verwechselt Rückzug mit Stärke.
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Er ist der „Wildcard“, gegen den ihre Placement-Bilanz kippte. Sie schickt ihn weg, lässt ihn aber sitzen, wenn er still ist. Lage nur als Befehl („Board goes at quarter to eight.“). Optionen: still dazusetzen, nach dem Deck fragen, nach dem Cut; Fehlgriffe: „only the placements“, Mitleid, „cute when grumpy“, Coach-Vorschlag.
+- **Friendly (26–50):** Er darf auf ihrer Stufe sitzen; sie kritisiert seine Züge ungebeten und genau („Your turn-four line is greedy.“), lässt sich auf Testspiele „not ranked“ ein, schiebt Cracker hin. Neue Optionen: eine Karte für sie testen, ihr widersprechen und einmal recht haben, Nachhilfe-Geheimnis wahren.
+- **Friend (51–75):** Sie wartet auf ihn, ohne es zuzugeben (ein zweiter Becher, „which isn't anybody's“). Fachgespräche werden lang; Persönliches nur in Splittern: das Telefonat nach Hause, Nour, der Schal, der Name auf einer Hülle. Optionen: sie nach dem Erstarren fragen, **ohne** Lösung anzubieten (Bibel `rana_e3`-Muster), mit ihr nach einem Verlust bleiben, ihre Testpartie ehrlich gewinnen (Bibel `rana_e2`).
+- **Trusted (76–100):** bis Tag 21 knapp erreichbar (`state.js`: Spanne bis 88). Sie nennt ihn „Vance“ wie ein Urteil, lässt ihn ihre Liste mitbauen und sagt einen Satz über die vier Finals (nur die Zahl). Kein Trost, kein Kuss in Akt 1 (`romanceLater`, Bibel-Route langsam, Kuss erst `rana_e3`).
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- **`rana_5` (Nachhilfe in Mamas Küche; Flag `rana_tutor_known`):** Weiß er es und hat nichts gesagt: Woche 2/3 eine Zeile Anerkennung („You didn't say anything. I noticed. Don't make it a thing.“), ab Friend darf er zuhören. Weiß er es nicht: sie ist abends „nicht da“; Nachhilfe-Kinder als Kulisse in der Küche.
+- **`rana_x_freezes` / `rana_x_watched_hands`:** Weiß er es: Testspiel-Zeilen, in denen sie ihn bittet, nicht auf ihre Hand zu sehen; Fehlgriff „Your hands are fine in practice, so —“ (−2). Weiß er es nicht: nur der Erzähler sieht die Hand stocken, keine Erklärung.
+- **`rana_4` (eigene Cybug-Liste):** Weiß er es: Fachmodus jederzeit abrufbar, Testkarten auf der Hülle mit ihrer Handschrift. Weiß er es nicht: sie nennt nur „Debug Mode“ und schweigt.
+- **`rana_x_blames_santangel` (`pl_rana_santangel`):** Weiß er es: jede Santángel-Erwähnung kostet; er bekommt nie die respektvolle Fehlgriff-Option ohne Folge. Weiß er es nicht: die bestehende Fehlgriff-Option in `talk_rana_town` bleibt die Art, es zu lernen.
+- **`rana_6` / `rana_secret` (tief):** nur ab Friend über das mitgehörte Telefonat; die Ursache des Erstarrens nie in Akt 1.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+**Nie wiederholen (schon erzählt):**
+- „Rana. Bungalow three. That's all you get.“; „No. Why are you sitting here.“; „I've been a word on a list.“ (`meet_rana`); Abels Witz Nr. 4 („Only the once“).
+- Nieten: „Four millimeters apart. An awl, and the back of a spoon“; „Nobody said it had to be *plain*.“
+- Laken ums Bett („It's not a wall. It's a sheet.“); Inya redete zehn Minuten über Kaninchen mit ihrem Laken.
+- „Repeating year“ von Ms. Kirishima vorgelesen; Santángel stand vier Minuten in der Tür; Formular unterschrieben.
+- Placement: gegen Rowan (Runde 1, Locust), Inya (Hand erstarrte Zug sieben), Reyes; „At least yours does it before. Mine waits till it matters.“ (`pl_rana_hands`).
+- Leere Terraces am ersten Tag, Flasche Kaffee, Salzcracker; „Coffee's mine. Crackers aren't.“
+- „Coaching is for people who've stopped. … I haven't stopped.“ (`talk_rana_evening1`); Clubs haben „biscuits, not trophies“.
+- Muschel am Feuer weitergegeben, „Nothing true.“; Planke „Cold. Correct.“ über Gideon.
+- Schwarze Hüllen im Sleeve and Binder, halbe Einkaufsliste für „Bell“; Beach Day allein auf der leeren Reihe, Stelzen knarren.
+- Erster Wochenzettel: neun hoch; letztes Jahr zwanzig hoch in Woche zwei, dann Stillstand. Testspiel „Thursday. Terraces. Not my idea.“
+
+**Feste Details:** Bungalow 3 (Bett hinter einem Laken; Mitbewohnerinnen Inya und Livvie), sitzt am Westende der Bucht auf dem letzten flachen schwarzen Felsen, abends am dunklen Ende des Sandes, nachts an Mamas langer Tafel (Nachhilfe). Deck „Debug Mode“: Cybug LOCUST (Hülle an einer Ecke weiß gescheuert), ANTS; Sequenzierung „Ants first“. Kaffee schwarz aus Stahlflasche. Kennt Rowans Storm-Deck vom Online-Ladder (sicher, `supper_call`).
+
+**Entscheidungs-Flags, auf die künftiger Text reagieren MUSS:**
+- `placement_rana_won` (Rowan schlug sie in Runde 1; sie fragt nach dem Locust-Halten) bzw. Niederlage; bisher **von niemandem gelesen** außer in Tag-1-Zeilen über `s.duels`.
+- `rana_pressed` ohne `rana_apologised` (er hat sie an Bord gedrängt; kühl, bis er sich knapp entschuldigt), `rana_left_first`.
+- `pl_rana_santangel`, `pl_rana_hands` (er zeigte ihr seine zitternde Hand), `pl_rana_build`, `pl_locust_back` (er gab ihr den Locust zurück).
+- `rana_tutor_known` (er hat die Nachhilfe gesehen).
+- `supper_with_rana` („Nineteen. You actually counted.“).
+- Aff-Fehlgriffe „Asked about last year anyway“ (Woche 2) und „Gave me advice I didn't ask for“: danach in Woche 2 kein zweites Angebot zum Testen.
+
+**Gesetzt, aber von niemandem gelesen (Anknüpfungspunkte):** `placement_rana_won`, `rana_apologised`, `pl_rana_hands`, `pl_rana_build`, `pl_rana_santangel`, `pl_nathan_rana` (Rowan brachte Nathan bei, ihren Namen zu sagen), `rana_deck_talk`, `chal_rana_no`, `deck_skipped_rana`, `fd_rev_rana`, `rel_inya_rana`, `rel_livvie_rana`.
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Inya („Bell“):** redet durch das Laken; Rana antwortet ab etwa Woche 3 (Bibel). Rana kauft ihr die halbe Einkaufsliste, damit Inya sich beschweren kann, und zieht Inyas Pfeil auf dem Wochenzettel absichtlich schief zurück. Sie mag Inya, weil Inya nicht absichtlich verlieren kann.
+- **Livvie („Thana“):** legt Cracker „aus Versehen“ aufs Bett, sagt nie etwas über die Tabelle; respektiert, dass Livvie später arbeitet, als Rana schmollt.
+- **Nathan:** las ihre Schande laut von der Tafel; nicht vergeben, obwohl sie weiß, dass er nichts meinte. Hat Rowan ihm „Her name's Rana“ beigebracht (`pl_nathan_rana`), sagt Nathan es seitdem richtig (Anknüpfung).
+- **Kenji, Ophelia (alter Jahrgang):** Kenji spielt nachts mit ihr wie mit einer Gleichen (Crush, nie aussprechen); Ophelia macht keine Witze, das ist erholsam.
+- **Priya:** bekam die Teamnadel, Rana den grauen Kragen; kein Gespräch, kein Stuhl im selben Raum.
+- **Santángel:** unterschrieb das Formular; „Don't say his name in here.“
+- **Brant:** nennt sie „Oh-for-a-year“; ein Cybug heißt nach ihm.
+- **Dmitri (ab Tag 8):** der einzige, der wach ist, wenn sie es ist, und nicht nach letztem Jahr fragt.
+- **Georgie:** respektiert sie dafür, „sorry“ zu sagen und trotzdem weiterzuspielen (`rana_x_respects_georgie`).
+- **Baylee:** +1 seit Tag 1, weil er Nathan bremste.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

@@ -457,7 +457,7 @@ scene("lounge_galley", {
     { label: "opt_2" },
     { coins: -2 },
     {
-      text: "The coffee is dreadful, scalding and the best thing that has happened to you since breakfast. You wrap both hands round the cup."
+      text: "The coffee is dreadful, scalding and the best thing that has happened to you since last night's cocoa. You wrap both hands round the cup."
     },
     { flag: "had_coffee" },
     { jump: "choiceend_1" },

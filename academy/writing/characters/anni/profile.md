@@ -8,34 +8,94 @@ kind: profile
 > Grundlage: Bibel `cast.CAST.anni` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
 
 ## Kern
-TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+Anni ist neunzehn, Auxiliary auf dem Richterweg und hat sich selbst zur Aufsicht des Spectral-Erstjahresflurs ernannt. Sie ist nicht kleinlich aus Lust am Strafen. Sie glaubt, dass Regeln die Leute schützen, die keinen Charme haben, vor denen, die welchen haben. So hat sie es am Küchentisch eines Zollbeamten gelernt, und so hat sie es in der Schule als „die Polizistentochter“ zu spüren bekommen. Antrieb: eine Richterin werden, die niemand um den Finger wickeln kann. In einem sauber getrennten zweiten Fach will sie genau das Gegenteil, und das weiß niemand.
 
 ## Stimme
-TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+- **Regel → Verstoß → Abhilfe.** Ganze Sätze, keine Verkürzungen, ein Hauch zu förmlich: „You are out of uniform.“ / „Lights-out on the first-year floor is half past ten.“
+- **Präzise Zahlen statt Gefühle.** Uhrzeiten, Anzahlen, Seitenzahlen („Eleven signed out. Nine came back.“). Gefühl zeigt sie über die Zahl, die sie weglässt oder kleiner schreibt („I wrote it smaller than usual.“).
+- **Unterscheidungen als Zärtlichkeit.** „I am not noting it. I am telling you.“ / „I am not writing that down. I am remembering it. It is a different shelf.“ Das Muster trägt die Figur, darf aber höchstens einmal je Szene vorkommen.
+- **Verlegen = schneller und genauer**, nie stammelnd. Dazu kommt die Röte aus dem Kragen (`anni_x_blushes`), die sie auf die Treppe schiebt.
+- **Tick sparsam:** Paragraphennummern („section nine, paragraph two“) höchstens einmal je Szene, in den meisten Szenen gar nicht. Ein Running Gag sind Ausgaben: „paragraph four-two, formerly four-three“.
+- **Anrede:** „Mr. Vance“ (mit Punkt, wie in den Talks). „Rowan“ erst ab Trusted und dann als Ereignis, das sie selbst bemerkt. Andere nennt sie „Mr. Beaumont-Lyle“, „Miss Bell“ und „Ms. Kirishima“; Georgie heißt bei ihr „Miss Santa“ oder „the fourteen-year-old“.
+- **NIE:** Flüche, Slang, „like“ als Füllwort, Kosenamen, Ausrufezeichen; keine Witze über Essen; nie „I'm hungry“; nie „snitch“ über sich selbst; nie ein direktes Kompliment an Rowan (höchstens eine Feststellung: „That was correctly done.“).
 
 ## Dialogproben
-TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+- *Begrüßung Stranger:* "Mr. Vance. Your left cuff is undone. I am telling you before Mr. Tomi does, because he will put odds on it."
+- *Begrüßung Friendly:* "Mr. Vance." The pen goes behind her ear, which is new. "You are not here about an infraction. I checked."
+- *Begrüßung Friend:* "You are four minutes early. I have decided not to mind."
+- *Begrüßung Trusted (Akt 2):* "Rowan." A pause, while she listens to herself having said it. "That is not in any booklet. Sit down."
+- *Ärger:* "No. A rule that bends for the people you like is not a rule. It is a guest list."
+- *Ärger, leise:* "You may call it pedantry. Mr. Beaumont-Lyle calls it that, too. It is the one thing you have in common, and I would not cultivate it."
+- *Verlegenheit:* "It is the stairs. I took them quickly, which is permitted."
+- *Freude:* "Ms. Kirishima said 'correct' about my ruling. One word." She is very still. "I am going to have tea."
+- *Über ihr Deck:* "The Shepherd does not win games. The Shepherd makes sure nobody else is lost while they are being won."
+- *Über Rowans Spiel:* "You played that turn exactly as written. Nobody does that. They play it as they would like it to be written."
+- *Wenn Rowan vom Regal weiß (ab Friend, `anni_8`):* "If you intend to mention the shelf to anyone, I would like to know now, so that I can move to another island."
+- *Wenn Rowan vom Nicht-Essen weiß (`anni_10`, nur Trusted, nie als Witz):* "I know what you are going to ask. Please do not ask it today. Ask me on a day when I have eaten something, and I will tell you the truth."
 
 ## Geheimnisse
-TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+- **Herkunft** (`anni_7`, `anni_secret`): Vater Zollbeamter an einem Hafen, Mutter Notariatsgehilfin; Stipendiatin mit Stipendienkragen. Die Zollgeschichten sind schon offen erzählt (Schildkröten im Cellokasten, `meet_anni`). Dass sie in der Schule „die Polizistentochter“ hieß, sagt sie frühestens ab Friend und nur, wenn Rowan sie nicht „snitch“ genannt hat (Flag-Spur bonfire, AFF −2).
+- **Das Regal** (`anni_8`): ein Regal in Suite 3, Rücken zur Wand, achtzig Liebesromane in einer Kiste „REFERENCE“. Weiß niemand. Darf ab Friend gesehen werden (Event `anni_e3`, Ort `spectral_suite`), nie vor Woche 3. Richtige Antwort: schweigen und später einen Roman im Packpapier mitbringen.
+- **Das Manuskript** (`anni_9`): vierhundert Seiten als „Liese von Silberau“, Zollinspektorin × Schmuggler. Weiß niemand, auch Noor nicht. In Akt 1 höchstens als Andeutung („something under another name“), Inhalt erst Akt 2 (`anni_e4`, nach Tag 27: Kapitel eins).
+- **Das Essen** (`anni_10`): Sie isst kaum. Nie als Witz, keine Zahlen (Gewicht, Kalorien), keine Szene, die es „löst“. Rowan darf es bemerken; ansprechen erst ab Trusted, und dann so, dass sie es abwehren darf. Wer es weiß: niemand ausdrücklich; Noor und Mika haben es vielleicht gesehen.
+- **Die Schwärmerei für Rowan** (`crushNote`): seit der ersten Woche. Sie zeigt sich darin, dass sie ihm Verstöße ins Gesicht sagt, statt sie einzutragen. Kein Geständnis in Akt 1 (`romance: false`, `romanceLater: true`). Frühestens in `anni_e3` fragt sie förmlich, ob er „paying his addresses“ sei.
+- **Grenzen der Bibel:** keine Zahlen zum Körper; das Manuskript wird nie vor Publikum vorgelesen, ohne dass Rowan eingreift (`anni_e5`).
 
 ## Wünsche und Ängste
-TODO
+- **Will:** eine Richterin sein, die niemand umgarnen kann; Ms. Kirishimas Schweigen als Zustimmung verdienen; dass ihre Regeln jemanden schützen, den sie kennt (Georgie, die Erstjahre auf ihrem Flur).
+- **Will, im anderen Fach:** dass jemand sie umwirft, ausgerechnet nach den Regeln ihrer Romane: ein Mann, der korrekt spielt und trotzdem gefährlich ist.
+- **Fürchtet:** ausgelacht zu werden, vor allem das Manuskript laut in der Mensa; „snitch“ oder „robot“ genannt zu werden; eine Fehlentscheidung, die jemandem schadet, der sich nicht wehren kann.
+- **Fürchtet leiser:** dass Regeln am Ende nur ihre Art sind, nicht eingeladen zu werden („There are thirty-eight of us, and I know nobody.“).
 
 ## Stärken und Schwächen
-TODO
+- **Stärken:** lückenloses Regelwissen über alle Ausgaben hinweg; Ausdauer (bleibt auf Partys bis zum Schluss, `anni_3`); echte Fürsorge in Verwaltungsform (zählt Leute nach Hause, prüft Georgies Tür); sie gibt ihre eigenen Fehler zu („Bring a ruling you got wrong.“).
+- **Schwächen:** kann Regel und Mensch schlecht trennen, wenn ihr der Mensch nicht gefällt (sechs Einträge gegen Ashton, 41 gegen Saoirse); verwechselt Kontrolle mit Ruhe („It is restful, to know where everyone is.“); kein Humor über sich selbst; sie vernachlässigt sich selbst und nennt es Disziplin.
+- **Im Spiel:** Loyals spielt sie konservativ und schützend. Sie verliert lieber langsam als unordentlich und spielt nicht in der Nähe gerichteter Tische (`anni_no`).
 
 ## Haltung zu Rowan nach Stufe
-TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+- **Stranger (≤25):** Er ist ein Fall. Sie korrigiert ihn (Kragen, Ärmel) und sagt dazu, dass sie es nicht einträgt. Themen: Uniform, Zeiten, Rangliste. Optionen: mit Humor danken (`anni_e1`), eine Regelfrage stellen.
+- **Friendly (≤50):** Er ist ein Grund. Sie sucht Verstöße an ihm, um zu reden. Sie bietet an: Regelauskunft, Prompter beim Little Theater, die Judge Circle. Themen: Noor, Ms. Kirishima, Georgies Zimmertür, der Druckfehler in der Charter. Optionen: „Walk the corridor round with you?“ (`anni_e2`, +1), sie nach einer eigenen Fehlentscheidung fragen (+1), ihr Deck gegen ihn spielen lassen.
+- **Friend (≤75):** Er ist eine Ausnahme. Sie lässt ihn ihr Verstoßbuch sehen, aber nicht alles. Sie bietet an: Lesestoff („a set text“), die Wahrheit über Ashton und Gideon, wie sie sie notiert hat. Themen: die Schule, „die Polizistentochter“, was ein Richter darf. Optionen: das Regal sehen und nichts sagen (`anni_e3`), sie zum Tee statt zum Essen einladen (+1; nie zum Essen drängen, sonst −1).
+- **Trusted (≤100, praktisch Akt 2):** Er ist mitgezählt. Ein Name in ihrem Buch, der keinen Verstoß trägt. Sie nennt ihn „Rowan“ und bleibt nach halb elf. Themen: die 02:10-Einträge (`anni_e4`), das Manuskript, das Essen. Optionen: Kapitel eins lesen; ihr den Namen ausreden, bis es einen Plan gibt.
 
 ## Wissenstore
-TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+- `anni_8` (Regal): **weiß er es** → sie prüft bei jedem Besuch kurz, ob er zum Regal schaut; Sätze über „set texts“ bekommen Doppelboden. **Weiß er es nicht** → Bücher sind für sie nur Regelbände; sie wechselt das Thema, wenn jemand Romane erwähnt.
+- `anni_9` (Manuskript): **weiß er es** → sie fragt ihn einmal, sehr sachlich, ob ein Schmuggler im Kapitel drei „too charming to be credible“ sei. **Nicht** → „I write things down. That is all anyone needs to know.“
+- `anni_10` (Essen): **weiß er es** → kein Witz, kein Druck; sie registriert dankbar, dass er Tee bestellt statt Essen. **Nicht** → der Standardsatz „I ate earlier“ bleibt unkommentiert stehen.
+- `anni_7` (Zollvater): **weiß er es** → sie erzählt die nächste Zollgeschichte ohne Einleitung („Last Easter, a man declared a goose as luggage.“). **Nicht** → nur „my father would say“ ohne Erklärung.
+- `anni_x_wary_of_gideon`: **weiß er es** → sie zeigt ihm die Stundenlücken in Gideons Tag, ohne sie zu deuten. **Nicht** → „Mr. Pryce is very courteous“ und ein Strich im Buch.
 
 ## Kontinuität
-TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+- **Schon erzählt, nicht wiederholen:**
+  - `meet_anni` (ferry/chat/isle): Schildkröten im Cellokasten; „Rules are how people who are not charming …“; zwei Ausgaben, „shall not“ → „should not“; „thirty-eight of us, and I know nobody“; elf Verstöße seit dem Hafen, Tomi section nine paragraph two; vierzig Minuten Ms. Kirishima beobachtet; „There were no other candidates… I did look.“
+  - `talk_anni_post_placement`: Zögern beim Fizzle gegen Miss Bell, „A penalty is information“.
+  - `talk_anni_evening1`: Lights-out angeklebt; „Supper was at seven. I had eaten earlier.“ Das ist schon einmal verbraucht, also nicht wörtlich wiederholen.
+  - `talk_anni_day2`: Rang 129; Druckfehler Seite neun „shall“/„may“; „Once is a reminder. Twice is nagging.“; eine Drehung des Zwanzig-Minuten-Glases im Spa.
+  - `talk_anni_classes`: „A colleague… It is possible to have both.“ (Noor).
+  - `talk_anni_club_fair`: Judge Circle; Prompter-Angebot; Kragen um eins verzählt.
+  - `talk_anni_bonfire`: Zählung 11/9, zwei Namen nicht gemeldet.
+  - `talk_anni_town`: „elsewhere, town“; Laternen aus Papier; Spieß abgelehnt.
+  - `talk_anni_beach`: „restful“; „I have noted that I could.“
+  - `talk_anni_week2`: erste Judge Circle Tag 8, Kirishima 1¾ Stunden still; „A judge who has never been wrong …“.
+  - `talk_anni_tod`: Ashton und Miss Montclair 00:40, „smaller than usual“.
+- **Feste Details:** Suite 3, Spectral Tower; Lights-out 22:30, Rundgang um zehn; Judge Circle montags 19 Uhr, Seminar Room 2B; Rang 129 vorläufig (Tag 2), danach vier Plätze hoch; Ferry-Liste 19 Einträge (lag unter einem Becher); Deck Man's Best Friends (Loyals): Terrier, ein Rottweiler, ein Shepherd.
+- **Neu (Vorschlag) `anni_x_dog_names`:** Die Hunde heißen nach Juristen: der Terrier „Blackstone“, der Rottweiler „Savigny“, der Shepherd „Mansfield“.
+- **Flags, auf die künftiger Text reagieren MUSS:** `pl2_anni` (Placement-Runde 2 gegen Anni); `tomi_anni_odds` (Tomi setzt Quoten auf ihre Verstöße); `anni_list_asked` (Rowan fragte nach ihrer Liste).
+- **Flags ohne Leser (Haken):**
+  - `chal_anni_no`: Sie hat abgelehnt, nahe gerichteter Tische zu spielen. Später ein Angebot an einem ungerichteten Tisch, „a friendly, no ledger“.
+  - `rel_anni_noor`: Rowan kennt die Rivalität mit Noor. Ein Wiedersehen nach Noors Entscheid.
+  - Die Bonfire-Option „snitch“ (−2): sollte später einmal kühl nachklingen („You used a word at the bonfire. I have not forgotten it. I have filed it.“).
 
 ## Beziehungen
-TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+- **Noor:** Sie prüfen gegenseitig ihre Entscheidungen. Respekt ohne Wärme. Anni gönnt Noor den Vorsitz nicht, sagt aber, er sei „correctly chaired“.
+- **Georgie:** Sie prüft jede Nacht die Tür von Suite 1 und spricht es nie an. Ihre einzige echte Weichheit in Woche 1.
+- **Ashton:** sechs Einträge, Rosen im Lift. Sie liest ihn als „the cad from chapter three“. Gerade deshalb ist er für sie gefährlich.
+- **Gideon:** Seine Höflichkeit ist ihr kälter als Charme; sie führt die Stunden, die in keinem Stundenplan stehen. Sie hat recht, ohne es zu wissen.
+- **Saoirse:** 41 Einträge, barfuß. Ein Krieg, den beide genießen und keine zugibt.
+- **Ms. Kirishima (Hana):** Anni ist ihr Schützling (ab Tag 4). Kirishima ist, was eine Richterin sein soll; ihr „a penalty is information“ zitiert Anni, ohne die Quelle zu nennen.
+- **Mika:** Teamkollegin ab Tag 13, spielt dieselben Hunde, nie pünktlich, nie im Unrecht. Das ist für Anni schwer auszuhalten.
+- **Tomi:** setzt Quoten auf ihre Einträge (`tomi_anni_odds`). Sie hält das für eine Ordnungswidrigkeit, liest aber die Quoten.
+- **Branden** (neu, Vorschlag): Er hält ihre Regeln für Konkurrenz zu seinen eigenen. Sie notiert seine nicht, korrigiert aber den Wortlaut.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
