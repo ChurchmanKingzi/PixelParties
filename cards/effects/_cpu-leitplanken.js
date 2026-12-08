@@ -46,6 +46,12 @@
 //                                       z. B. eine erzwungene Wahl eigener Ziele (Gathering Storm).
 //    bewertung(engine, pi) → Zahl       Zuschlag auf die Stellung von `pi` im Evaluator (`evaluateState`;
 //                                       der Zuschlag des Gegners zählt gegen uns). Nur kleine, weiche Anreize.
+//    mulligan(engine, pi, hand) → 'mulligan' | 'keep' | undefined
+//                                       Starthand-Entscheidung (`shouldMulliganStartingHand`), vor dem
+//                                       Helden-Rat (`cpuMulliganAdvice`) und dem Profil-Score.
+//    gerryAntwort(engine, pi, promptData)
+//                                       Antwort auf einen per Gerrymander umgeleiteten Prompt (wir wählen
+//                                       FÜR den Gegner), vor dem `cpuGerrymanderResponse` der Karte.
 //
 //  `aktion` = { art, cardName, heroIdx?, inst? } mit `art`:
 //    'karte'          Spell/Attack/Creature aus der Hand (Action Phase und
@@ -55,6 +61,7 @@
 //    'heldEffekt'     Helden-Effekt (`heroIdx`)
 //    'trank'          Trank aus der Hand (Main Phase)
 //    'faehigkeit'     frei aktivierbare Fähigkeit (`heroIdx`, Main Phase)
+//    'faehigkeitAnlegen'  Ability aus der Hand an Held `heroIdx` anlegen (Main Phase)
 //
 //  Vetos und Vorränge wirken im echten Zug UND in den MCTS-Rollouts, damit
 //  die Simulation dieselbe Reihenfolge spielt wie der echte Zug. Prompt-
@@ -69,6 +76,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-kristalle'),
   require('./_leitplanke-cute-phoenix'),
   require('./_leitplanke-elven-leader'),
+  require('./_leitplanke-cosmic-observer'),
 ];
 
 let _abschalter = null;
@@ -203,4 +211,28 @@ function bewertung(engine, pi) {
   return summe;
 }
 
-module.exports = { aktive, antwort, beansprucht, veto, vorrang, handwert, ziel, abwurfWert, zielAnpassen, bewertung, LEITPLANKEN };
+/** Starthand: 'mulligan' | 'keep' der ersten Leitplanke mit Meinung, sonst `undefined`. */
+function mulligan(engine, pi, hand) {
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.mulligan !== 'function') continue;
+    try {
+      const m = lp.mulligan(engine, pi, hand);
+      if (m === 'mulligan' || m === 'keep') return m;
+    } catch (err) { console.error(`[leitplanke ${lp.name}] mulligan:`, err.message); }
+  }
+  return undefined;
+}
+
+/** Antwort auf einen Gerrymander-umgeleiteten Prompt (wir wählen für den Gegner), sonst `undefined`. */
+function gerryAntwort(engine, pi, promptData) {
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.gerryAntwort !== 'function') continue;
+    try {
+      const a = lp.gerryAntwort(engine, pi, promptData);
+      if (a !== undefined) return a;
+    } catch (err) { console.error(`[leitplanke ${lp.name}] gerryAntwort:`, err.message); }
+  }
+  return undefined;
+}
+
+module.exports = { aktive, antwort, mulligan, gerryAntwort, beansprucht, veto, vorrang, handwert, ziel, abwurfWert, zielAnpassen, bewertung, LEITPLANKEN };

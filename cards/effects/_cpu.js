@@ -300,6 +300,10 @@ async function _runWithCardHardcap(engine, label, fn) {
   // aktionsdichten Inferno-Zugs, überschritt gelegentlich 30s →
   // Komplett-Abbruch des Plays + Timeout-Ties.)
   engine._cpuCardDeadline = Date.now() + Math.floor(CARD_HANDLING_HARDCAP_MS * 0.6);
+  // Zu welchem Zug gehört diese Frist? `runCpuTurn` verwirft eine Frist aus einem FRÜHEREN Zug (siehe dort).
+  const fristVon = { turn: engine.gs?.turn, active: engine.gs?.activePlayer, verlassen: false };
+  const prevFristVon = engine._cpuCardDeadlineVon;
+  engine._cpuCardDeadlineVon = fristVon;
   let timerId;
   let abandoned = false;
   // Zustands-Snapshot für den Timer-Guard: Zug-beendende Effekte
@@ -390,8 +394,10 @@ async function _runWithCardHardcap(engine, label, fn) {
     // direkt nach einem 30s-Hänger — akzeptabel).
     if (abandoned) {
       engine._cpuCardDeadline = Date.now() - 1;
+      fristVon.verlassen = true;
     } else {
       engine._cpuCardDeadline = prevCardDeadline;
+      engine._cpuCardDeadlineVon = prevFristVon;
     }
   }
 }
@@ -556,6 +562,18 @@ async function runCpuTurn(engine, helpers) {
   // cost cap inside rollouts.
   if (!engine._inMctsSim) {
     engine._cpuTurnDeadline = turnStartT + MAX_CPU_TURN_MS;
+    // ── KARTENFRIST EINES FRÜHEREN ZUGES VERWERFEN (8.12.2026) ──────────
+    // Zug-beendende Effekte (Cooldins Area-Play, Gigantisaur …) treiben den Folgezug im selben await-Strang wie
+    // `_runWithCardHardcap` — dessen `finally` (Frist zurücksetzen) läuft erst, wenn die Partie dort zu Ende ist. In
+    // CPU-gegen-CPU-Partien lief damit der ganze Rest der Partie unter der Kartenfrist des Cooldin-Zuges: 18 s später
+    // meldete `cpuPastDeadline` für BEIDE Seiten dauerhaft „abgelaufen", jede Main Phase brach sofort ab (gemessen:
+    // Zug 10 bis 50+ ohne eine einzige Aktion). Der Timer des Wrappers ist in diesem Fall längst entschärft („Spiel ist
+    // weitergezogen"), die Frist also bedeutungslos. Eine VERLASSENE Frist (echter Hänger, Zombie) bleibt stehen.
+    const fristVon = engine._cpuCardDeadlineVon;
+    if (typeof engine._cpuCardDeadline === 'number' && fristVon && !fristVon.verlassen
+      && (fristVon.turn !== gs.turn || fristVon.active !== gs.activePlayer)) {
+      engine._cpuCardDeadline = null;
+    }
     // ── Standing-Stempel (Comeback-Kanal) ────────────────────────────
     // Einmal pro LIVE-Zug: eigene Lage per evaluateState-Differenz
     // bucketen (behind/even/ahead, Schwelle aus dem Profil — dieselbe
@@ -5700,6 +5718,8 @@ async function attachAbilities(engine, helpers) {
         // School abilities — she's already at effective level 9 in every
         // school, so the copy is always better placed elsewhere).
         if (heroRejectsAbility(engine, cpuIdx, hi, cardName, cd)) continue;
+        // Deck-Leitplanke: „diese Ability nicht an diesen Helden" (z. B. Summoning Magic nie Stufe 3).
+        if (Leitplanken.veto(engine, cpuIdx, { art: 'faehigkeitAnlegen', cardName, heroIdx: hi })) continue;
 
         // ── Anlegeschaden (`cpuMeta.attachDamage`, Performance: 50 an den Träger) ──
         // Tödlich (HP <= Schaden) ist nie erlaubt: die CPU legte Performance an einen eigenen Helden mit 50 HP an und verlor ihn.
@@ -8090,6 +8110,9 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
   // the option that's worst for opp; if missing, fall back to safe
   // defaults below.
   if (promptData._gerryRewritten) {
+    // Deck-Leitplanke (z. B. Invader Token: erst Abwürfe, wenn der Schaden danach nicht kleiner wird) vor der Karte.
+    const lpG = Leitplanken.gerryAntwort(engine, cpuIdx, promptData);
+    if (lpG !== undefined) return lpG;
     const origTitle = promptData._gerryOriginalTitle || '';
     const script = origTitle ? loadCardEffect(origTitle) : null;
     if (script?.cpuGerrymanderResponse) {
@@ -14746,8 +14769,10 @@ function shouldMulliganStartingHand(engine, pi) {
   // Schulen-Diversität), 'keep' schlägt den generischen Mulligan
   // (plan-taugliche Hände nicht wegen der Spielbarkeits-Zählung
   // wegwerfen), null → generische Regel.
-  let advice = null;
-  for (let hi = 0; hi < (ps.heroes?.length || 0); hi++) {
+  // Deck-Leitplanke (harte Starthand-Regel des Decks) vor dem Helden-Rat.
+  const lpMull = Leitplanken.mulligan(engine, pi, ps.hand);
+  let advice = lpMull || null;
+  for (let hi = 0; hi < (ps.heroes?.length || 0) && !lpMull; hi++) {
     const heroName = ps.heroes[hi]?.baseName || ps.heroes[hi]?.name;
     if (!heroName) continue;
     let script = null;
