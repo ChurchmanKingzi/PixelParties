@@ -72732,7 +72732,7 @@ const P = [
   ["w_smokehouse", "fishers_row", "The Smokehouse", "harbor", "town", "town", "factory", "A tarred shed at the end of the row; the whole quarter smells of it on a still day."],
   ["w_toll_bridge", "toll_bridge", "The Toll Bridge", "main_street", "town", "town", "bridge", "A stone bridge over the mill stream at the edge of town, with a toll hut that has not taken a coin in years."],
   ["w_windmill", "fields", "The Windmill", "orchard", "festival", "wild", "house", "A whitewashed tower mill on the rise behind the town, its sails tied off, flour dust still in the cracks of its door."],
-  ["w_gate_hill", "harbor_road", "Gate Hill", "campus_south_walk", "plaza", "wild", "sign", "The harbor road tops a low hill here; from the milestone you can see the campus roofs behind you and the town ahead."],
+  ["w_gate_hill", "harbor_road", "Gate Hill", "night_path", "plaza", "wild", "sign", "The harbor road tops a low hill here; from the milestone you can see the campus roofs behind you and the town ahead."],
   ["w_bay_chapel", "ferry_bay", "The Sailors' Chapel", "harbor", "beach", "wild", "shrine", "A chapel no bigger than a boat shed where the coast road meets the sand, one candle always lit in its window."],
   ["w_bird_hide", "saltings", "The Bird Hide", "harbor", "beach", "wild", "hut", "A plank hut on stilts at the end of a boardwalk through the reeds, where the mill stream runs out into the bay."],
   ["w_point_wreck", "point_road", "The Wreck on the Point", "headland", "beach", "wild", "boat", "A trawler's hull lies where a winter left it, hard against the causeway to the light."],
@@ -85873,6 +85873,31 @@ function roomBg(){
 // einer anderen Karte, zeigt das Gespräch das gemalte Bild des Außengebiets, in dem Rowan steht — nie ein Innenraum unter freiem Himmel.
 // talkView: diese Außenkulisse gilt das ganze Gespräch über auch für „@view“ (Begleitgespräche setzen ihr Ortsbild selbst).
 let talkConv = false, talkView = null;
+// talkAt: Ort (W.locations) der angesprochenen Person. hereView: Kulisse des Standorts beim Gesprächsbeginn, wenn sie NICHT das Bild des
+// Ortes der Geschichte ist (Rowan steht in einem Raum, der Ort der Geschichte liegt davor – oder umgekehrt); gilt für „@view“, solange der
+// Ort der Geschichte derselbe bleibt (hereLoc). Ohne sie fiele „@view“ in einem Wohnhaus auf das Straßenbild des Ortes davor zurück.
+let talkAt = null, hereView = null, hereLoc = null;
+function viewBg(){ return talkView || (hereView && S && S.location === hereLoc ? hereView : null) || (W.locations[S.location] || {}).background || curBg; }
+// Gespräch mit einer Person IN EINEM RAUM: Liegt ihr Ort selbst im Raum (z. B. das Kartenarchiv in der Bibliothek), gilt dessen Bild; sonst
+// das Bild des Raums (data/bg-areas.json) – auch wenn der Ort der Geschichte ein anderer Ort desselben Raums ist. Wer in der Bibliothek
+// jemanden am Lesetisch anspricht, sieht die Bibliothek, nicht den Tresorraum des Archivs.
+function indoorTalkBg(){
+  const A = CMAP && CMAP.A;
+  if (!A || !A.inside || view !== 'map' || !S) return null;
+  const b = talkAt && (W.locations[talkAt] || {}).background;
+  if (b && BG_PNG.has(b) && (A.places || []).some(p => p.id === talkAt)) return b === (W.locations[S.location] || {}).background ? null : b;
+  const r = roomBg(); if (r) return r;
+  const k = '@' + A.id; return bgPainted(k) && bgPainted(k) !== (W.locations[S.location] || {}).background ? k : null;
+}
+// Gespräch OHNE angesprochene Person (Ereignis, Aktion) auf einer AUSSENKARTE, während der Ort der Geschichte noch auf einer ANDEREN Karte
+// liegt (Rowan ist aus der Tür getreten und der Ort ist noch der im Raum, oder er ist über den Rand in ein Gebiet ohne Ort im Freien
+// gegangen): das Bild des Außengebiets, in dem er steht – nie ein Inneres unter freiem Himmel oder das Bild des Nachbargebiets. Nur wenn die Karte zum Ort passt (lastMapLoc) – setzt eine Szene den Ort selbst um, gilt dessen Bild.
+function outdoorStaleBg(){
+  const A = CMAP && CMAP.A;
+  if (!A || A.inside || view !== 'map' || !S || lastMapLoc !== S.location) return null;
+  const pm = CMAP.placeOf(S.location); if (!pm || pm === A.id) return null;   // Orte ohne Kartenplatz (Fest, Dachgarten …) behalten ihr Bild
+  const k = '@' + A.id; return bgPainted(k) ? k : null;
+}
 function outdoorTalkBg(){
   const A = CMAP && CMAP.A;
   if (!A || A.inside || view !== 'map' || !S) return null;
@@ -85892,6 +85917,15 @@ function bgMapId(name){
   if (name[0] !== '@') return CMAP.placeOf(W.locations[name] ? name : S.location) || CMAP.placeOf(S.location);
   return name === '@map' ? CMAP.placeOf(S.location) : name.slice(1);
 }
+// Bild eines Kartengebiets (data/bg-areas.json): der Eintrag der Karte; für einen INNENRAUM ohne eigenen Eintrag das Bild seiner Raumart
+// („room__<Raumname>“, z. B. „room__A House“; „room__*“ = jeder andere Raum; das „__“ weist den Eintrag überall als Innenraum aus) – nie das Außenbild der Karte vor der Tür (sonst stünde man im Wohnzimmer
+// vor der Straße). Ohne Treffer bleibt der Raum ohne gemaltes Bild und zeigt sein Kartenbild (bgUrl).
+function bgAreaPic(id){
+  const a = PA_BG_.area; if (a[id]) return a[id];
+  const m = CMAP && CMAP.D && CMAP.D.maps && CMAP.D.maps[id];
+  if (m && m.inside) return a['room__' + m.name] || a['room__*'] || null;
+  return a[String(id).replace(/__\d+$/, '')] || null;
+}
 // Das gemalte Bild zu einer Kulisse: der Name selbst, sonst das Bild des Kartengebiets (PA_BG.area; Räume „id__N“ auch über „id“).
 // „@map“ bleibt immer das Kartenbild.
 function bgPainted(name){
@@ -85899,7 +85933,7 @@ function bgPainted(name){
   if (name[0] !== '@' && BG_PNG.has(name)) return name;
   if (name === '@map') return null;
   const id = name[0] === '@' ? name.slice(1) : bgMapId(name);
-  const p = id && (PA_BG_.area[id] || PA_BG_.area[String(id).replace(/__\d+$/, '')]);
+  const p = id && bgAreaPic(id);
   return p && BG_PNG.has(p) ? p : null;
 }
 const bgHasTime = (p, t) => (PA_BG_.time[p] || []).includes(t);
@@ -86097,8 +86131,8 @@ function bgDissolve(){
   };
   setTimeout(step, 33);
 }
-function sceneBg(name){ if (name === '@view') name = talkView || (W.locations[S.location] || {}).background || curBg; if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
-function setBg(name){ if (name === '@view') name = talkView || (W.locations[S.location] || {}).background || curBg;   // „@view“ (Szenen im Freien) = das gemalte Bild des Ortes
+function sceneBg(name){ if (name === '@view') name = viewBg(); if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
+function setBg(name){ if (name === '@view') name = viewBg();   // „@view“ (Szenen im Freien) = das gemalte Bild des Ortes
   curBg = name || null; bgWant = ''; $('conv').style.backgroundImage = bgShown = bgUrl(name); $('bglabel').textContent = name && name[0] !== '@' && BG_PNG.has(name) ? pretty(name) : ''; try { convTint(); } catch (e) {}
   const p = bgPainted(curBg); if (p) bgPreNext(p); }
 // Tageszeit-Fassungen: Das Bild folgt der Uhr. Wechselt die Tageszeit mitten im Gespräch (bgClock, von renderTop aus), wird die
@@ -86338,7 +86372,7 @@ async function playScene(id, nested){
   if (!cmpCond(S, sc.when)) return null;
   // Hintergrund der Szene: steht noch keine Zeile dieses Gesprächs da, nur das Bild tauschen – die Figuren, mit denen das
   // Gespräch begonnen hat (z. B. die angesprochene Person), bleiben stehen; später im Gespräch ist es ein Ortswechsel.
-  if (sc.background !== undefined) { if (hist.length === convStartHist) setBg(sc.background === '@view' ? talkView || (W.locations[S.location] || {}).background || curBg : sc.background); else sceneBg(sc.background); }
+  if (sc.background !== undefined) { if (hist.length === convStartHist) setBg(sc.background === '@view' ? viewBg() : sc.background); else sceneBg(sc.background); }
   if (sc.music !== undefined) io.music(sc.music);
   let res = null;
   const lines = countSays(sc.steps || []); sceneLines.push(lines);
@@ -86393,10 +86427,10 @@ async function conversation(fn, preset, keepLoc, instantBg, replay){
   if (busy) return; markPos(); cutPoint(replay); busy = true; save(); updateBar(); convStartHist = hist.length;
   const pos = CMAP && view === 'map' ? { map: CMAP.A.id, x: CMAP.P.x, y: CMAP.P.y } : null;
   convKeep = new Set(preset || []);
-  const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; setBg(instantBg || talkView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; };
+  const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; hereLoc = S.location; hereView = talkView ? null : talkConv ? indoorTalkBg() : (roomBg() || outdoorStaleBg()); setBg(instantBg || talkView || hereView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; };
   if (instantBg) await enterConv(); else await fade(enterConv);   // instantBg: Szene beim Betreten einer Karte – gleich ihr Bild, keine Abblende
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
-  convWith = null; talkConv = false; talkView = null;
+  convWith = null; talkConv = false; talkView = null; talkAt = null; hereView = null; hereLoc = null;
   const toMap = () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive', 'overfade'); setView('map'); syncMap(pos, keepLoc); };
   if (CMAP && CMAP.cutActive && view === 'cut') await cutLeave(toMap);   // Zwischenszene auf der Karte: die Leute gehen auseinander, dann Raster-Übergang
   else { if (CMAP && CMAP.cutActive) CUT.end(); await fade(toMap); }   // eine Zwischenszene endet spätestens mit dem Gespräch
@@ -86417,7 +86451,7 @@ async function talkTo(o){
   const hier = !!(o.at && o.at !== S.location && !o.free && o.spot && CMAP && CMAP.A && o.spot[0] === CMAP.A.id && !nah(o.at, S.location));
   if (hier) mutate(s => { s.location = o.at; if (s.known.indexOf(o.at) < 0) s.known.push(o.at); });
   const walk = !!(o.at && o.at !== S.location && !o.free && !nah(o.at, S.location));
-  convWith = sprite || null; talkConv = !walk;
+  convWith = sprite || null; talkConv = !walk; talkAt = walk ? null : (o.at || null);
   await conversation(async () => {
     let alone = false;
     if (walk) {
