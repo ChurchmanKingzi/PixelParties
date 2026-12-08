@@ -314,7 +314,7 @@ function wirksamerSchaden(engine, cpu, t, r, d) {
     const z = tokenZiel(ziele.filter(x => x.hp > 0), dmg);
     if (!z) break;
     summe += Math.min(dmg, z.hp);
-    z.hp -= dmg;
+    z.hp -= dmg; // engine-direkt-ok: lokale Kopie für die Schadensrechnung, nicht der Spielzustand
   }
   return summe;
 }
