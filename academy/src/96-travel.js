@@ -6,9 +6,9 @@
 //
 // 1. INSELPASS (Petra Nyqvist, Stadtschreiberin im Rathaus, market__19, Mo–Fr 9–17, Sa 9–12; wohnt market__30):
 //    Thema „Island Pass“ stellt ihn aus (Flag pass_got, S.pass = { st: { ort: tag }, paid: { region: true }, day, cover }).
-//    Danach stempelt Rowan an JEDEM Ort der Insel selbst: dort steht ein Stempel-Häuschen (BOOTH unten; davor stehen und Aktion →
-//    kurzer Ablauf mit Ton, Meldung mit Stempelbild). Kein Stempeln mehr beim Betreten. Stempelorte: STAMPS unten, je Seite (Region aus
-//    95-places.js); erzeugt aus world.json (Orte auf Außenkarten mit Eintrag in STORY.world.locations, ohne Fähre/Innenräume).
+//    Danach stempelt Rowan selbst an den Stempel-Häuschen (BOOTH unten; davor stehen und Aktion → kurzer Ablauf mit Ton, Meldung mit
+//    Stempelbild). Kein Stempeln mehr beim Betreten. Stempelorte: STAMPS unten, je Seite (Region aus 95-places.js); HÖCHSTENS EIN
+//    Häuschen je Außenkarte (8.12.2026, vorher 105 an jedem Ort, viel zu dicht), zusammen 56; abgebaute zählen über MERGED weiter.
 //    Volle Seite → bei Petra „Show her your Island Pass“: 20 SC + eine Area-Karte der Region (QUEST); volles Heft: BIG-Belohnung
 //    (Tarleinn the Traveler / Tarleinn's Floating Island, 150 SC, Flag pass_full). Passansicht: STORY.travel.openPass() (Knopf
 //    auf der Inselkarte) und Reiter „Pass“ in den Pockets (window.PPPocketsExtra, trinkets-ui.js).
@@ -20,7 +20,7 @@
 //    Gegenstände: „Wilf's Wheels Card“ (Pfand für Dunstan), „Elm Cart Wheel“, „Tin of Axle Grease“, „Hob's Sealed Move“ (Hobs Zug
 //    in der Fernpartie mit Wilf). Hob/Dunstan: Themen werden in ihre Gesprächsszenen talk_hob_day2 / talk_dunstan_day2 eingehängt
 //    (injectTopic; Dunstan baut Agent „Werft“ – fehlt seine Szene, gibt es eine Stelle in seiner Werkstatt shipyard__5).
-//    Fahrten (STORY.travel.ride): von jedem Ort DRAUSSEN zu jedem gestempelten Ort mit mindestens zwei Kartenwechseln Abstand,
+//    Fahrten (STORY.travel.ride): von jedem Ort DRAUSSEN zu jedem gestempelten Häuschen-Ort (einer je Karte) mit mindestens zwei Kartenwechseln Abstand,
 //    max(5, 2,5 × Kartenwechsel) Minuten (zu Fuß ≈ 3,5 je Wechsel plus der Weg). Kostenlos: Wilf zahlt die Reparatur mit
 //    freier Fahrt zurück; Smug Coins sind knapp (Spielgestalter: mehr Einnahmen, nicht mehr Ausgaben) – Grenze sind Fahrplan,
 //    Wetter und Sperren. Karren 07–21 Uhr, nicht bei Gewitter, nicht während der Lieferfahrten (1–2 am Tag, runsOf).
@@ -66,17 +66,34 @@ if (DP.scene) for (const id of ["petra", "wilf"]) DP.scene(id);                 
 if (STORY.homes) { STORY.homes.add("petra", "market__30", "Petra's house on the Market Square"); STORY.homes.add("wilf", "harbor_road__0", "Wilf's farmhouse below Gate Hill"); }
 
 // ═══════════ Stempelorte (je Seite des Passes) ═══════════
-// Aus world.json: Orte auf Außenkarten mit Eintrag in STORY.world.locations, nach Region (95-places.js). Neue Orte hier nachtragen.
+// HÖCHSTENS EIN Häuschen je Außenkarte (Spielgestalter 8.12.2026: „viel zu dicht gestreut“ – zwei Häuschen auf einem Bildschirm;
+// die Häuschen sind Schnellreisepunkte, sie sollen über die ganze Insel verstreut sein, nicht gehäuft). Vorher 105 Stempel auf 56
+// Karten (campus_core allein neun), jetzt 56: je Karte der zentralste bzw. wichtigste Ort. Neue Außenkarte → ihren Ort hier und in
+// BOOTH eintragen; eine Karte, die schon ein Häuschen hat, bekommt KEIN zweites.
 const STAMPS = {
-  academy: "spectral_lobby cliff_path spectral_terrace great_arena trial_dome duel_terraces library lecture_hall classroom clock_tower quad faculty_wing chancellor_office council_room cafeteria design_lab broadcast_studio chuck_workshop greenhouse " + "theatre" + " student_lounge infirmary pool spa gym commons_beach commons_kitchen bonfire_pit commons_shore main_gate rare_lobby campus_store job_board boathouse ferry_dock w_bandstand w_cliff_lookout w_headland_light w_breakwater_end",
-  town: "cafe boutique card_shop pawn_shop main_street fish_market bar arcade inn harbor night_market w_toll_bridge w_well_court w_graveyard w_church w_terrace_view w_market w_townhall w_slip w_customs w_net_green w_smokehouse",
-  coast: "tide_pools beach_cove lighthouse w_cove_boatshed w_spit_wreck w_gate_hill w_bay_chapel w_bird_hide w_windmill w_point_wreck",
-  heights: "umbra_house old_observatory jungle_trail rope_bridge w_shepherd_shelter w_pine_chapel w_ranger_lodge",
-  falls: "waterfall hot_springs orchard campsite w_stone_bridge w_beekeeper w_planter_house",
-  ridge: "radio_tower ruin_gate ruins_field sea_cave w_stacks_view w_pines_lodge w_signal_tower w_survey_camp",
-  caldera: "volcano_rim lava_tubes summit_shrine old_print_works w_refuge w_works_gatehouse w_flow_edge w_quarry_pit",
+  academy: "spectral_lobby great_arena quad theatre pool commons_beach main_gate w_bandstand w_cliff_lookout w_headland_light w_breakwater_end",
+  town: "main_street harbor w_toll_bridge w_well_court w_church w_terrace_view w_market w_slip w_net_green",
+  coast: "beach_cove lighthouse w_cove_boatshed w_spit_wreck w_gate_hill w_bay_chapel w_bird_hide w_windmill w_point_wreck",
+  heights: "umbra_house jungle_trail w_shepherd_shelter w_pine_chapel w_ranger_lodge",
+  falls: "waterfall orchard w_stone_bridge w_beekeeper w_planter_house",
+  ridge: "radio_tower ruins_field sea_cave w_stacks_view w_pines_lodge w_signal_tower w_survey_camp",
+  caldera: "volcano_rim old_print_works w_refuge w_works_gatehouse w_flow_edge w_quarry_pit",
   north: "north_shore crater w_sulfur_pools w_stair_rest",
 };
+// Abgebaute Häuschen (8.12.2026) → das verbliebene Häuschen derselben Karte. Alte Spielstände: ein Stempel eines abgebauten Häuschens
+// zählt für das verbliebene (isStamped/stampDay lesen beide; S.pass.st selbst bleibt unverändert). So bleibt jede Karte, auf der
+// Rowan schon gestempelt hat, Ziel des Karrens, und keine Seite verliert Stempel.
+const MERGED = {
+  spectral_lobby: "cliff_path spectral_terrace", great_arena: "trial_dome duel_terraces",
+  quad: "library lecture_hall classroom clock_tower faculty_wing chancellor_office council_room cafeteria",
+  theatre: "design_lab broadcast_studio chuck_workshop greenhouse student_lounge", pool: "infirmary spa gym",
+  commons_beach: "commons_kitchen bonfire_pit commons_shore", main_gate: "rare_lobby campus_store job_board boathouse ferry_dock",
+  main_street: "cafe boutique card_shop pawn_shop", harbor: "fish_market bar arcade inn night_market",
+  w_church: "w_graveyard", w_market: "w_townhall", w_slip: "w_customs", w_net_green: "w_smokehouse", beach_cove: "tide_pools",
+  umbra_house: "old_observatory", jungle_trail: "rope_bridge", waterfall: "hot_springs", orchard: "campsite", ruins_field: "ruin_gate",
+  volcano_rim: "lava_tubes summit_shrine",
+};
+const ALIAS = {}; for (const [k, list] of Object.entries(MERGED)) ALIAS[k] = list.split(" ");
 const REG = {}, BYREG = {}, ALL = [];
 for (const [r, list] of Object.entries(STAMPS)) { BYREG[r] = []; for (const id of list.split(" ")) if (STORY.world.locations[id] && !REG[id]) { REG[id] = r; BYREG[r].push(id); ALL.push(id); } }
 const RIDS = Object.keys(STAMPS);
@@ -85,7 +102,10 @@ const regShort = (r) => { const x = PL && PL.region ? PL.region(r) : null; retur
 const placeName = (id) => ((STORY.world.locations[id] || {}).name) || id;
 const passOf = (s) => (s && s.pass && s.pass.st ? s.pass : null);
 const initPass = (s) => { if (!s.pass || !s.pass.st) s.pass = { st: {}, paid: {}, day: s.day }; s.pass.paid = s.pass.paid || {}; return s.pass; };
-const isStamped = (s, id) => { const p = passOf(s); return !!p && p.st[id] != null; };
+// Tag des Stempels (auch über ein abgebautes Häuschen derselben Karte, MERGED) oder null
+const stampDay = (s, id) => { const p = passOf(s); if (!p) return null; if (p.st[id] != null) return p.st[id];
+  let d = null; for (const o of ALIAS[id] || []) if (p.st[o] != null && (d == null || p.st[o] < d)) d = p.st[o]; return d; };
+const isStamped = (s, id) => stampDay(s, id) != null;
 const countIn = (s, r) => BYREG[r].filter(id => isStamped(s, id)).length;
 const countAll = (s) => ALL.filter(id => isStamped(s, id)).length;
 const pageDone = (s, r) => BYREG[r].length > 0 && countIn(s, r) >= BYREG[r].length;
@@ -128,8 +148,8 @@ const PAGE_CARDS = {
   north: ["The Golden Gate", "Bottomless Sand Hole", "Slippery Ice"],
 };
 const PAGE_LINE = {
-  academy: "\"The Academy page. Thirty-nine stamps, and the chancellor's door among them. I am told nobody has ever stamped that one on purpose.\"",
-  town: "\"Port Mulligan, complete. Every lane, the fish market and the smokehouse. You will smell of it for a week. That is how I know it is genuine.\"",
+  academy: "\"The Academy page. From the Spectral Tower to the end of the breakwater. Most students never get further than the gate.\"",
+  town: "\"Port Mulligan, complete. The lanes, the harbor and the net green. You will smell of fish for a week. That is how I know it is genuine.\"",
   coast: "\"The coast page. The road, the point, the cove and the windmill. I have the windmill from a description. Yours is better.\"",
   heights: "\"Umbra Heights and the jungle. The shepherd's shelter is register number four hundred and twelve. Most people miss it.\"",
   falls: "\"The falls and the orchard. The beekeeper writes to me once a year to correct the spelling of her hollow. I never correct it.\"",
@@ -162,7 +182,7 @@ TALK("petra", {
       P("\"You can. It is free, it is official, and it is the only document on Caldera Key that anyone actually enjoys carrying.\""),
       N("She takes a slim booklet from a drawer. The cover is plain card; the pages are printed on the back of a misprinted card sheet, rows of Treasure Chest cut clean through the middle."),
       P("\"The Old Print Works ruined a whole run of these sheets. I have been folding them into passes for twenty years. Waste not.\""),
-      P("\"Every place on the island has a stamp. I cut them myself. Each one sits in a card frame, because on this island everything ends up in a card frame sooner or later.\""),
+      P("\"Every corner of the island has a stamp: one to each quarter of the town and each stretch of road. I cut them myself. Each one sits in a card frame, because on this island everything ends up in a card frame sooner or later.\""),
       P("\"Name and house, please. In ink.\""),
       N("You give her both. She writes them without asking you to spell anything, and then turns the pen around."),
       P("\"The cover gets a Hero. Every pass has one. Which Hero goes on yours?\""),
@@ -171,10 +191,10 @@ TALK("petra", {
         coverPick(COVER[0], "\"Nicolas, the alchemist. A Hero who turns one thing into another. Like a form into a person.\""),
         coverPick(COVER[2], "\"The treasure huntress. Good. A pass is a treasure map, if you fill it in properly.\""),
         O("\"Leave it plain.\"", [{ run: (s) => { initPass(s).cover = ""; } }, P("\"Plain. A man who wants the stamps to speak for him. I approve.\"")])] },
-      { run: (s) => { const p = initPass(s); p.day = s.day; p.st.w_townhall = p.st.w_townhall || s.day; } },
+      { run: (s) => { const p = initPass(s); p.day = s.day; p.st.w_market = p.st.w_market || s.day; } },   // erster Stempel: das Häuschen des Platzes (die Karte hat nur eins)
       { flag: "pass_got" },
-      N("She opens the pass to the Port Mulligan page, inks the stamp from her lanyard and brings it down. THUNK. The first frame fills with violet: the Town Hall."),
-      P("\"There. You exist. Every place in the register has a stamp booth of its own: a little roof, a violet pad, and the stamp on a chain so nobody walks off with it. Find the booth, stamp the frame yourself, and do not smudge it.\""),
+      N("She opens the pass to the Port Mulligan page, inks the stamp from her lanyard and brings it down. THUNK. The first frame fills with violet: the Market Square, right outside her window."),
+      P("\"There. You exist. The other stamps are out there in booths, one to each corner of the island: a little roof, a violet pad, and the stamp on a chain so nobody walks off with it. Find the booth, stamp the frame yourself, and do not smudge it.\""),
       P("\"Fill a page and bring it to me: the council pays for full pages, a card for every one.\""),
       P("\"Fill the whole pass and the council pays considerably more. It has happened once in twenty years. He was a postman.\""),
       P("\"For the far pages you will want Wilf Kettering's cart. When it has four wheels. Last I heard it had three.\""),
@@ -185,7 +205,7 @@ TALK("petra", {
       N("Petra takes the pass in both hands and turns the pages slowly, checking each stamp against something only she can see."),
       ...RIDS.flatMap(payPage),
       P("\"And that is the last page.\" She closes the pass and holds it for a moment longer than she needs to.", { when: fullDue }),
-      P("\"One hundred and five places. The postman took eleven years. Twenty years ago the council set this aside for whoever came next.\"", { when: fullDue }),
+      { when: fullDue, say: "petra", text: () => "\"" + WORDS(ALL.length).charAt(0).toUpperCase() + WORDS(ALL.length).slice(1) + " booths. The postman took eleven years. Twenty years ago the council set this aside for whoever came next.\"" },
       Object.assign(RW.cards([[["Tarleinn the Traveler"], "BIG"], [["Tarleinn's Floating Island"], "BIG"]], { from: "petra" }), { when: fullDue }),
       { when: fullDue, coins: 150 },
       Object.assign(AFF("petra", 3, "Filled the whole Island Pass"), { when: fullDue }),
@@ -224,7 +244,7 @@ TALK("petra", {
       LEARN("petra_like_1", "petra_dislike_1")]),
     TOPIC("petra_secret", "\"Petra, have you been to all these places?\"", [
       N("Petra takes off her half-moon glasses and lets them hang on their cord. For a while there is only the clock in the bell turret, a little late."),
-      P("\"I have stamped a hundred and five places in other people's passes. I have seen eleven of them.\""),
+      { say: "petra", text: () => "\"I have stamped " + WORDS(ALL.length) + " booths in other people's passes. I have seen eleven of them.\"" },
       P("\"I have never been further than Gate Hill. I walk up there, I look at the road going on, and I walk back. Roads without an end in sight do something to my stomach.\""),
       P("\"The Glass Crater is register number one. The first entry. I would like to see it once, and stamp my own pass there.\" She puts the glasses back on. \"Next year.\""),
       LEARN("petra_secret", "petra_fear", "petra_want"), AFF("petra", 2, "Asked the real question"),
@@ -549,35 +569,20 @@ const stampCanvas = (r) => { const [c, g] = canvasOf(16, 16); px(g, 2, 1, 12, 14
 // auf/vor Türen, nicht auf Stellen oder Figurenplätzen anderer Dateien, Zelle davor frei und erreichbar, zerschneidet keinen Weg.
 // Neuer Stempelort → hier eine Zelle eintragen (ohne Eintrag gibt es kein Häuschen und damit keinen Stempel).
 const BOOTH = {
-  spectral_lobby: ["spectral", 35, 30], cliff_path: ["spectral", 20, 10], spectral_terrace: ["spectral", 21, 36],
-  great_arena: ["campus_west", 37, 40], trial_dome: ["campus_west", 5, 46], duel_terraces: ["campus_west", 51, 40],
-  library: ["campus_core", 37, 11], lecture_hall: ["campus_core", 17, 12], classroom: ["campus_core", 59, 16],
-  clock_tower: ["campus_core", 22, 25], quad: ["campus_core", 30, 29], faculty_wing: ["campus_core", 15, 30],
-  chancellor_office: ["campus_core", 63, 31], council_room: ["campus_core", 14, 42], cafeteria: ["campus_core", 47, 43],
-  design_lab: ["campus_east", 17, 11], broadcast_studio: ["campus_east", 35, 14], chuck_workshop: ["campus_east", 54, 13],
-  greenhouse: ["campus_east", 49, 33], theatre: ["campus_east", 33, 36], student_lounge: ["campus_east", 8, 31],
-  infirmary: ["campus_sw", 12, 11], pool: ["campus_sw", 41, 11], spa: ["campus_sw", 61, 34], gym: ["campus_sw", 61, 15],
-  commons_beach: ["commons", 51, 26], commons_kitchen: ["commons", 7, 21], bonfire_pit: ["commons", 46, 39], commons_shore: ["commons", 27, 34],
-  main_gate: ["gate", 37, 14], rare_lobby: ["gate", 18, 17], campus_store: ["gate", 55, 16], job_board: ["gate", 59, 28],
-  boathouse: ["gate", 15, 34], ferry_dock: ["gate", 40, 37], w_bandstand: ["south_walk", 28, 20], w_cliff_lookout: ["cliff_walk", 20, 8],
-  w_headland_light: ["headland", 31, 18], w_breakwater_end: ["breakwater", 37, 27],
-  cafe: ["town_north", 20, 11], boutique: ["town_north", 48, 14], card_shop: ["town_north", 21, 30], pawn_shop: ["town_north", 42, 28],
-  main_street: ["town_north", 34, 26], fish_market: ["harbour", 15, 21], bar: ["harbour", 53, 14], arcade: ["harbour", 61, 25],
-  inn: ["harbour", 51, 30], harbor: ["harbour", 40, 33], night_market: ["harbour", 35, 19], w_toll_bridge: ["toll_bridge", 44, 19],
-  w_well_court: ["old_lanes", 24, 35], w_graveyard: ["church_hill", 19, 17], w_church: ["church_hill", 41, 22], w_terrace_view: ["terraces", 60, 16],
-  w_market: ["market", 36, 25], w_townhall: ["market", 26, 20], w_slip: ["shipyard", 15, 39], w_customs: ["shipyard", 54, 12],
-  w_net_green: ["fishers_row", 25, 35], w_smokehouse: ["fishers_row", 47, 21],
-  tide_pools: ["tide", 27, 25], beach_cove: ["tide", 45, 29], lighthouse: ["lighthouse", 40, 23], w_cove_boatshed: ["cove_path", 18, 37],
+  spectral_lobby: ["spectral", 35, 30], great_arena: ["campus_west", 37, 40], quad: ["campus_core", 30, 29], theatre: ["campus_east", 33, 36],
+  pool: ["campus_sw", 41, 11], commons_beach: ["commons", 51, 26], main_gate: ["gate", 37, 14], w_bandstand: ["south_walk", 28, 20],
+  w_cliff_lookout: ["cliff_walk", 20, 8], w_headland_light: ["headland", 31, 18], w_breakwater_end: ["breakwater", 37, 27],
+  main_street: ["town_north", 34, 26], harbor: ["harbour", 40, 33], w_toll_bridge: ["toll_bridge", 44, 19], w_well_court: ["old_lanes", 24, 35],
+  w_church: ["church_hill", 41, 22], w_terrace_view: ["terraces", 60, 16], w_market: ["market", 36, 25], w_slip: ["shipyard", 15, 39],
+  w_net_green: ["fishers_row", 25, 35], beach_cove: ["tide", 45, 29], lighthouse: ["lighthouse", 40, 23], w_cove_boatshed: ["cove_path", 18, 37],
   w_spit_wreck: ["spit", 25, 33], w_gate_hill: ["harbor_road", 31, 23], w_bay_chapel: ["ferry_bay", 24, 22], w_bird_hide: ["saltings", 52, 37],
-  w_windmill: ["fields", 52, 20], w_point_wreck: ["point_road", 24, 23],
-  umbra_house: ["umbra", 18, 21], old_observatory: ["umbra", 45, 19], jungle_trail: ["jungle", 18, 35], rope_bridge: ["jungle", 39, 24],
+  w_windmill: ["fields", 52, 20], w_point_wreck: ["point_road", 24, 23], umbra_house: ["umbra", 18, 21], jungle_trail: ["jungle", 18, 35],
   w_shepherd_shelter: ["high_meadow", 21, 22], w_pine_chapel: ["pine_stair", 26, 26], w_ranger_lodge: ["foothills", 16, 18],
-  waterfall: ["falls", 32, 22], hot_springs: ["falls", 47, 33], orchard: ["orchard", 9, 12], campsite: ["orchard", 50, 49],
-  w_stone_bridge: ["river_run", 23, 20], w_beekeeper: ["honey_hollow", 24, 21], w_planter_house: ["plantation", 26, 39],
-  radio_tower: ["radio", 37, 23], ruin_gate: ["ruins", 38, 10], ruins_field: ["ruins", 36, 40], sea_cave: ["sea_cave", 27, 22],
-  w_stacks_view: ["gull_stacks", 22, 23], w_pines_lodge: ["pine_cliffs", 24, 33], w_signal_tower: ["signal_ridge", 27, 32], w_survey_camp: ["far_gorge", 14, 20],
-  volcano_rim: ["caldera", 38, 35], lava_tubes: ["caldera", 15, 16], summit_shrine: ["caldera", 53, 16], old_print_works: ["print_works", 37, 20],
-  w_refuge: ["ash_fields", 28, 21], w_works_gatehouse: ["works_road", 48, 25], w_flow_edge: ["black_flow", 28, 23], w_quarry_pit: ["quarry", 37, 26],
+  waterfall: ["falls", 32, 22], orchard: ["orchard", 9, 12], w_stone_bridge: ["river_run", 23, 20], w_beekeeper: ["honey_hollow", 24, 21],
+  w_planter_house: ["plantation", 26, 39], radio_tower: ["radio", 37, 23], ruins_field: ["ruins", 36, 40], sea_cave: ["sea_cave", 27, 22],
+  w_stacks_view: ["gull_stacks", 22, 23], w_pines_lodge: ["pine_cliffs", 24, 33], w_signal_tower: ["signal_ridge", 27, 32],
+  w_survey_camp: ["far_gorge", 14, 20], volcano_rim: ["caldera", 38, 35], old_print_works: ["print_works", 37, 20], w_refuge: ["ash_fields", 28, 21],
+  w_works_gatehouse: ["works_road", 48, 25], w_flow_edge: ["black_flow", 28, 23], w_quarry_pit: ["quarry", 37, 26],
   north_shore: ["north_shore", 37, 23], crater: ["crater", 37, 33], w_sulfur_pools: ["fumaroles", 21, 24], w_stair_rest: ["storm_stair", 28, 21],
 };
 // Häuschen 16 × 35 Kartenpixel (eine Zelle breit, ragt 19 px in die Zelle dahinter; Wimpel links, damit Dach und Wimpel auch über
@@ -871,8 +876,8 @@ const passHtml = () => {
   const p = passOf(s); if (!passTab || !BYREG[passTab]) passTab = (REG[s.location] || "town");
   let h = "<p class=\"pp-sub\">" + countAll(s) + " / " + ALL.length + " stamps · issued on day " + (p.day || 1) + " by P. Nyqvist, Town Hall" + (p.cover ? " · cover: " + e_(p.cover) : "") + "</p>";
   h += "<div class=\"pp-tabs\">" + RIDS.map(r => "<button data-pptab=\"" + r + "\" class=\"" + (r === passTab ? "on" : "") + "\">" + e_(regShort(r)) + "<small>" + countIn(s, r) + "/" + BYREG[r].length + (paid(s, r) ? " ✓" : "") + "</small></button>").join("") + "</div>";
-  h += "<div class=\"pp-grid\">" + BYREG[passTab].map(id => { const on = isStamped(s, id), known = on || (s.known || []).indexOf(id) >= 0;
-    return "<div class=\"pp-cell" + (on ? "" : " no") + "\"><canvas data-ppst=\"" + (on ? 1 : 0) + "\"></canvas><span>" + (known ? e_(placeName(id)) : "· · ·") + "</span>" + (on ? "<span class=\"d\">Day " + p.st[id] + "</span>" : "") + "</div>"; }).join("") + "</div>";
+  h += "<div class=\"pp-grid\">" + BYREG[passTab].map(id => { const on = isStamped(s, id), known = on || [id].concat(ALIAS[id] || []).some(x => (s.known || []).indexOf(x) >= 0);
+    return "<div class=\"pp-cell" + (on ? "" : " no") + "\"><canvas data-ppst=\"" + (on ? 1 : 0) + "\"></canvas><span>" + (known ? e_(placeName(id)) : "· · ·") + "</span>" + (on ? "<span class=\"d\">Day " + stampDay(s, id) + "</span>" : "") + "</div>"; }).join("") + "</div>";
   const r = passTab, miss = BYREG[r].length - countIn(s, r);
   h += "<p class=\"pp-foot\">" + e_(regName(r)) + ": " + (paid(s, r) ? "page reward collected." : miss ? WORDS(miss) + " more to fill this page." : "page full. Show it to Petra at the Town Hall.") + "</p>";
   return h;
