@@ -38601,7 +38601,10 @@ const STAGES = [[IX.fountain, IX.arcade], [IX.arena, IX.domes, IX.terraces, LUNC
   [IX.greenhouse, IX.theater, IX.rare, IX.gate, IX.end]];
 const STAGE = (k) => STAGES.findIndex(a => a.indexOf(k) >= 0);
 const FIRST = (n) => (STAGES[n] || STAGES[1])[0], LAST = (n) => { const a = STAGES[n] || STAGES[0]; return a[a.length - 1]; };
-const LATE_ = [0, 15, 15, 10], LATE = (n) => LATE_[n] || 0;                                     // so lange wartet Tavita nach der vollen Zeit
+// so lange wartet Tavita nach der vollen Zeit. Spielgestalter 8.12.2026: „ein Duell mit anschließendem Hurry Over soll zu ‚gerade noch
+// pünktlich‘ führen“ — eine Herausforderung kostet 32 Minuten (Fragen 2 + Duell 30, 49-card-gifts.js) plus das Gespräch davor; die
+// Pausen sind 30–35 Minuten lang. Wer innerhalb dieses Fensters auf den Ruf hin hinläuft (or_call), gilt als gerade noch pünktlich.
+const LATE_ = [0, 20, 20, 20], LATE = (n) => LATE_[n] || 0;
 // Gebiet des Treffpunkts: wer dort steht, wird von der Gruppe abgeholt
 const MEET_AREA = [null, ["great_arena", "trial_dome", "trial_dome_2", "trial_domes_plaza", "duel_terraces"],
   ["design_lab", "broadcast_studio", "chuck_workshop", "greenhouse", "theatre", "student_lounge", "workshops_green"],
@@ -38958,10 +38961,11 @@ scene("or_call", { steps: [
   WHEN(P_IS(2), TH("Twenty to two. The gray collars are meeting at the Design Lab door, and Tavita counts once.")),
   WHEN(P_IS(3), TH("Twenty to three. The gray collars are meeting at the greenhouse, and Tavita counts once.")),
   { choice: [
-    { text: "Hurry over.", steps: [{ run: (s) => { s.minutes += 5; } }, { scene: "or_meet" }] } ] },
+    { text: "Hurry over.", steps: [{ run: (s) => { s.minutes += 5; s.vars.ort_just = 1; } }, { scene: "or_meet" }] } ] },
   { end: true },
   { label: "near" },
   N("Across the way Tavita lifts his list over his head like a flag, and somebody yells your name twice. That settles it."),
+  { run: (s) => { s.vars.ort_just = 1; } },
   { scene: "or_meet" },
   { end: true },
   { label: "gone" },
@@ -38983,9 +38987,13 @@ scene("or_meet", { steps: [
   WHEN((s) => V(s, "ort_fresh") === 1, N("The foot of the Great Arena steps, five past twelve. The gray collars drift in from every side: from the Terraces, from the shade, from the one vending machine on this side of the island.")),
   WHEN((s) => V(s, "ort_fresh") === 2, N("The Design Lab door, twenty to two. The gray collars come across the Quad in ones and twos, slower than they went to lunch.")),
   WHEN((s) => V(s, "ort_fresh") === 3, N("The greenhouse, twenty to three. The glass is fogged on the inside, and the gray collars come up the path out of the sun.")),
-  WHEN((s) => V(s, "ort_late") > 3, T("tavita", `"Vance." He doesn't sound cross. He sounds like somebody writing a number in a margin. "Late's late. You're here. Count it."`)),
-  WHEN((s) => V(s, "ort_late") > 3, AFF("tavita", -1, "Late back from the break")),
-  T("tavita", (s) => F(s, "ort_viktor") ? `He counts, finger and lips. "...sixteen, seventeen, eighteen. Good. On."` : `He counts, finger and lips. "...fifteen, sixteen, seventeen. Good. On."`),
+  // auf den Ruf hin hingelaufen (or_call): gerade noch pünktlich, Tavita zählt ihn als Letzten mit; nur wer geholt werden musste, war zu spät
+  WHEN((s) => V(s, "ort_late") > 3 && !V(s, "ort_just"), T("tavita", `"Vance." He doesn't sound cross. He sounds like somebody writing a number in a margin. "Late's late. You're here. Count it."`)),
+  WHEN((s) => V(s, "ort_late") > 3 && !V(s, "ort_just"), AFF("tavita", -1, "Late back from the break")),
+  WHEN((s) => V(s, "ort_late") > 3 && !!V(s, "ort_just"), N("You come round the last corner at a run just as Tavita's finger reaches the end of the gray collars. It stops, considers you, and moves one place further.")),
+  T("tavita", (s) => V(s, "ort_late") > 3 && V(s, "ort_just") ? (F(s, "ort_viktor") ? `"...seventeen. And eighteen." A look, not unkind. "Just. On."` : `"...sixteen. And seventeen." A look, not unkind. "Just. On."`)
+    : F(s, "ort_viktor") ? `He counts, finger and lips. "...sixteen, seventeen, eighteen. Good. On."` : `He counts, finger and lips. "...fifteen, sixteen, seventeen. Good. On."`),
+  { run: (s) => { delete s.vars.ort_just; } },
   { scene: "or_tour" }
 ] });
 
