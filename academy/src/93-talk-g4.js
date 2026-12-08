@@ -53,7 +53,7 @@ const GE = L("georgie"), JE = L("jessica"), AN = L("anni"), AS = L("ashton"), GI
   ZE = L("zeynep"), WI = L("willas"), BE = L("bex");
 const ME = (t) => ({ say: "rowan", text: t });
 // Erzählzeilen nennen die Figur erst beim Namen, wenn Rowan sie kennt (sonst eine Beschreibung)
-const DESC = { georgie: "a small girl with a violet feather in her hair", jessica: "a girl with golden curls and a small gold coronet",
+const DESC = { georgie: "a small girl with a dark-purple feather in her hair", jessica: "a girl with golden curls and a small gold coronet",
   anni: "a girl with a tight auburn bun and a red pen", ashton: "a tall boy with a rose in his lapel", gideon: "a boy in white gloves",
   magnus: "a broad blond boy with a tablet", branden: "a flame-haired kid", zeynep: "a girl with a ledger and a brass stamp",
   willas: "a red-haired fourth-year with rolled sleeves", bex: "a girl in a cat-eared headset" };
@@ -1741,7 +1741,11 @@ SMALL.magnus = [
   SM(D2_, MA((s) => `"You're ` + RANK(s) + `. I check every morning at seven forty-five." A beat. "Not only yours. Mostly yours."`)),
   SM(D2_, MA(`"Friday Night Draft at the Sleeve & Binder, and a Sanctioned on Saturdays." He frowns. "Neither counts for the ladder. I go anyway. It's data."`)),
   SM((s) => s.day >= 3, MA(`"I watched Battle Team practice once. Kenji played eleven games in three hours, and lost two." He sounds shaken. "I'm still processing it."`)),
-  SM(AT_("georgie"), MA((s) => `"Santa's ` + WHERE(s, "georgie") + `. I know because I want a rematch, and she keeps being somewhere else."`))
+  SM(AT_("georgie"), MA((s) => `"Santa's ` + WHERE(s, "georgie") + `. I know because I want a rematch, and she keeps being somewhere else."`)),
+  // Wochendeck (09-magnus-decks.js): er wechselt wirklich, und er sagt es jedem, ungefragt
+  SM(D2_, MA((s) => { const d = MG_DECK(s); return `"This week: ` + d.name + `. ` + (d.starter ? `A Starter Deck, ` : `A Structure Deck, `) + `straight out of the box." He turns the tablet: ` + d.heroes.length + ` Heroes, a win rate. "` + d.wr + ` percent across the public ladders. ` + d.why + `"`; }), LEARN("magnus_2")),
+  SM((s) => MG_FRESH(s) && s.day >= 2, MA((s) => `"New deck since this morning. ` + MG_DECK(s).name + `." Flat, already bored of the question nobody has asked. "No, I didn't get attached to the last one. Nobody should get attached to a list."`), LEARN("magnus_2", "magnus_7")),
+  SM((s) => ((s.vars || {}).mg_drop || 0) > 0 && s.day >= 2, MA(`"You beat my last deck, so I dropped it." Precisely. "That isn't sulking. It's the protocol. A list that loses to you once has a hole in it, and I don't play lists with holes."`), LEARN("magnus_2"))
 ];
 TALK("magnus", "post_placement", {
   main: [
@@ -1856,7 +1860,8 @@ TALK("magnus", "day2@duel_terraces", {
     N("On the Duel Terraces, Magnus has a table on the middle tier, a finished game in front of him and a stopwatch running beside the tablet, which he stops as you come up."),
     MA(`"Vance. Four minutes and ten seconds." He writes it down. "From this table to the scorer's table in the Arena, at a walk. In the afternoon results get stamped there. Every game I win costs me four minutes ten."`),
     IF(BTON, MA(`"The Battle Team's practicing in there, so I get to watch them for eleven seconds each way." A pause. "That's the good part."`)),
-    MA(`"Three games since lunch. Two wins." Flatly. "The loss was a first-year from the Commons who played a Creature I'd never seen. I've looked it up. It isn't even good. It was just new to me."`),
+    MA(`"Three games since lunch. Two wins." Flatly. "The loss was a first-year from the Commons. The older one, with the compass round his neck. He had a cactus face-down, and when I froze his Hero it came up, took the Freeze and handed it to one of his own mummies, which wasn't doing anything anyway."`),
+    MA(`"I've looked it up. It isn't even good. It was just new to me."`),
     { choice: [
       OPT(`"You lost to a card that isn't even good? Ouch."`, [
         MA(`"Yes." The tight, careful politeness. "That's the part I was trying not to say to myself. Now I don't have to. You've said it."`),
@@ -2017,7 +2022,15 @@ TALK("magnus", "week2", {
         AFF("magnus", 1, "Asked about the red line")]),
       OPT(`"Show me yours."`, [
         N("He hesitates, then taps: a line that climbs in small, precise steps, and never once goes down."),
-        MA(`"Seven ranked wins this week, all within the model." He does not sound happy. "It's very boring, being right."`), LEARN("magnus_x_week1")])
+        MA(`"Seven ranked wins this week, all within the model." He does not sound happy. "It's very boring, being right."`), LEARN("magnus_x_week1")]),
+      OPT(`"What are you playing this week?"`, [
+        MA((s) => `"` + MG_DECK(s).name + `." No hesitation. "` + MG_DECK(s).why + `"`),
+        MA(`"Every week or two, a different box. Only decks nobody else on campus plays, so nobody has seen them across a table." A swipe. "Players tune their decks. I tune the matchups."`),
+        { choice: [
+          OPT(`"Don't you ever keep one?"`, [MA(`"Keeping a deck is how you start having a favorite card." A beat, and the blank look again. "I don't have one of those."`), LEARN("magnus_7")]),
+          OPT(`"So if I beat this one?"`, [MA(`"Then it goes back in the box the next morning, and you get a new problem." Almost a smile. "That's not a threat, Vance. It's a schedule."`), AFF("magnus", 1, "Wanted to know the rules of his rotation")])
+        ] },
+        LEARN("magnus_2")])
     ] }
   ],
   again: [MA(`"The red line moved, Vance. I saw it at seven forty-five."`)]
@@ -2628,7 +2641,8 @@ TALK("willas", "evening1", {
       OPT(`"What's the captain like?"`, [
         WI(`"Lilia?" He says the name the way other people say a hymn. "You'll see it forty times a day. Her face, maybe twice a term."`),
         WI(`"Don't go looking for her. Everybody does, the first week. She's not hiding. She's just always somewhere else, doing something harder than you."`),
-        NOTE("lilia", "Captain of the Battle Team. 'You'll see her name forty times a day. Her face, maybe twice a term.'")], { when: (s) => KNOWS(s, "lilia_x_captain") })
+        WI(`"When you do see her, she'll smile at you. Everybody gets the smile." He turns the mug a quarter. "It's a very good smile. Don't take it personally either way."`),
+        NOTE("lilia", "Captain of the Battle Team. 'You'll see her name forty times a day. Her face, maybe twice a term.' Willas: everybody gets the smile; don't take it personally either way."), LEARN("lilia_10")], { when: (s) => KNOWS(s, "lilia_x_captain") })
     ] },
     WI(`"Right. Bed. Board's at a quarter to eight, and the Quad fills up before breakfast." He lifts the mug at you. "Go on. That's not an insult. It's advice."`)
   ],
@@ -2888,6 +2902,9 @@ SMALL.bex = [
   SM(EVN_, BE((s) => { const e = EVNEXT(s); return `"BREAKING: ` + e.txt + `, ` + e.when + `. ` + CAP(e.det) + `." Off-mic: "That one's free, Storm."`; })),
   SM(AT_("ashton"), BE((s) => `"Beaumont-Lyle sighting: ` + WHERE(s, "ashton") + `." She taps a cat ear. "Chat tracks him like a weather system."`)),
   SM(D2_, BE(`"Chat's favorite question: where's the captain? Answer: not here." A grin. "If you want the team, they're in the Arena on weekdays at three. If you want her, so does everybody."`)),
+  SM(D2_, BE(`"Fun fact. Lilia Mann has done two hundred and six post-match interviews, and she has smiled the same smile in every one. I checked. Frame by frame." She pops her gum. "Name, thanks, team, a compliment for the other girl, a word for the fans. Never a result. Never a bad day. Perfect, every time."`),
+    BE(`A beat, and something in her face goes off-air. "I've got stills of her eyes from a few of those. I don't run them." The grin comes back on. "Nothing's off the record, babe. Except, apparently, that."`),
+    NOTE("lilia", "Bex: two hundred and six post-match interviews, the same smile in every one. She has stills of Lilia's eyes from some of them and has never aired them."), LEARN("lilia_10", "lilia_13")),
   SM(null, BE(`"I've got eleven rumors and two facts this morning. The facts are boring. I'm running the rumors past Pilar for legal."`)),
   SM(D2_, BE(`"Chat's got a poll running about you, Storm." She holds up a hand. "Don't ask what it's about. …Fine. It's about your hair."`)),
   SM(D2_, BE(`"Ms. Laurent asked who my broadcasting influences are. I said the Medicine Seller from Mononoke: turns up, says almost nothing, and everybody tells him everything." A shrug. "Not the Ghibli one. Nobody ever knows the other one. I got a reading list."`), LEARN("bex_x_anime_refs")),

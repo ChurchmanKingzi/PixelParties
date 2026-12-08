@@ -61,7 +61,7 @@ const ME = (t) => ({ say: "rowan", text: t });
 const N = (t) => ({ text: t });
 const TH = (t) => ({ think: t });
 const TO = (m) => ({ run: (s) => { if (s.minutes < m) s.minutes = m; } });
-const AL = { vicar: "Woman with a black notebook", chuck: "Old man with a sailor's tan", josie: "Woman with red hair", tariq: "Young man in cotton gloves",
+const AL = { vicar: "Woman with a black notebook", chuck: "Old man with a sailor's tan", josie: "Woman with red hair", tariq: "Young man with cotton gloves",
   shirin: "Girl at the tutor desk", teobalt: "Boy with a clipboard", ed: "Boy in a battered hat", viktor: "Boy with a compass", leona: "Girl with a satchel",
   ashdown: "Woman in a field vest", baylee: "Very tall boy in a straw hat", nathan: "Spiky-haired boy", tomi: "Boy in a yellow bandana", junho: "Boy with a neat fringe",
   freddie: "Girl with goggles on her head", trixie: "Girl with cupped hands", livvie: "Girl with a clipboard", dmitri: "Boy under a blanket", hedda: "Girl with a scrubbing brush",
@@ -529,7 +529,7 @@ scene("umb_design_class", {
     TO(HM("09:00")),
     WH(NF("umb_design_late"), N("The Design Lab: long drafting tables under a glass roof, a light-box at every seat, a sleeping bag in the corner that nobody mentions. Thirty-eight first-years and no teacher. At five past nine, still no teacher.")),
     WH(F("umb_design_late"), N("You slip into the Design Lab expecting to be the last, and find you're not. There is no teacher yet either.")),
-    N("At ten past, the door bangs, and [[chuck|an old man with a sailor's tan and a cardigan buttoned wrong]] comes in backwards, carrying a box of blank card frames, a mug, and nothing else."),
+    N("At ten past, the door bangs, and [[chuck|an old man with a sailor's tan and a field jacket buttoned wrong]] comes in backwards, carrying a box of blank card frames, a mug, and nothing else."),
     SAY("chuck", "\"I had notes.\" He looks at the box, as if the notes might be in it. \"Lovely notes. I've left them on a boat, or a bench, or a beautiful woman I won't name. Never mind.\" He takes a paper napkin out of his cardigan pocket. \"We'll use this.\""),
     N("He teaches the entire lesson from the napkin. It is, everybody agrees afterward, the best class of the week."),
     SAY("chuck", "\"A card isn't a picture of a thing. It's a promise somebody made about a thing. Design is deciding which promises you can keep.\" He holds up a blank frame. \"Twenty minutes. Make me a promise.\""),

@@ -1271,7 +1271,7 @@ scene("ferry_tomi", {
   steps: [
     { when: (s)=>!(!!!s.flags["met_tomi"]), jump: "next_2" },
     {
-      text: "He is small and quick, a yellow bandana knotted over spiky black hair, a canvas bag of binders at his hip. He has the cheerful, unhurried eyes of someone who is already counting what you have in your pockets."
+      text: "He is small and quick, a yellow bandana knotted over spiky blue-black hair, a canvas bag of binders at his hip. He has the cheerful, unhurried eyes of someone who is already counting what you have in your pockets."
     },
     {
       text: "He is sitting on the back of a bench rather than the seat, so that he can see the whole saloon at once. A pencil is tucked behind one ear. Another is in his hand. A third, you suspect, is somewhere about his person."
@@ -2641,6 +2641,11 @@ scene("table_settle", {
     LEARN("gideon_habit"),
     { text: "He crosses the saloon, takes off his gloves, and sits at the worst table on the ship." },
     LEARN("gideon_1"),
+    { text: "The new table is at the galley end, and the galley end already has somebody in it: a thin girl with a clipboard, who turns to a clean page before anybody has drawn a card." },
+    { when: (s)=>!!s.flags["met_livvie"], say: "livvie", text: "\"Quick thing. You'll want somebody keeping score who doesn't care who wins. That's me. A coin each.\"" },
+    { when: (s)=>!s.flags["met_livvie"], say: "livvie", alias: "Girl with a clipboard", text: "\"Quick thing. You'll want somebody keeping score who doesn't care who wins. That's me. A coin each.\"" },
+    { text: "Gideon puts down two coins without looking at her, one for himself and one for Inya. Inya takes hers back off the felt and puts down her own. The girl writes both names at the top of the page, alphabetically." },
+    LEARN("livvie_12"),
     {
       text: "The game takes twenty minutes, and it is, by all accounts, quite good. Inya waits him out for six turns, and he finally attacks first, and she loses by the width of a single rabbit. She shakes his hand afterwards and says \"Rematch\" and he says \"I should be delighted.\""
     },

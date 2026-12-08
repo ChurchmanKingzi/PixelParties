@@ -2690,7 +2690,10 @@ const P_LIVVIE = [
   { when: MET_("tomi"), t: "\"Tomi's binder pays a coin a dozen for commons. That's under.\" Flat. \"Don't tell him I told you. Do tell him.\"" },
   { when: (s) => s.minutes >= 1200 && s.minutes < 1290, t: "\"I'm on Mama's sink from eight. She pays in leftovers.\" The sideways look. \"Best rate on the island.\"" },
   { when: (s) => !!s.flags["met_inya"] && s.minutes >= 840 && s.minutes < 1080, t: "\"Inya's usually at the arcade in town in the afternoons. If you need her, follow the swearing at the cabinet.\"" },
-  "\"Somebody sold a prismatic on the Terraces today for less than a sleeve costs.\" Very quietly. \"I nearly cried. Professionally.\""
+  "\"Somebody sold a prismatic on the Terraces today for less than a sleeve costs.\" Very quietly. \"I nearly cried. Professionally.\"",
+  "\"Quick thing — anything want carrying, sorting, mending, counting? No? Ask me again tomorrow. The answer's the same and I'm cheaper in the mornings.\"",
+  { when: (s) => s.day >= 3, t: "\"Ed and Viktor had a row on the steps about whose turn it was in the hammock. I settled it. A coin each.\" A small sideways look. \"Ed paid in buttons. I've accepted the buttons.\"" },
+  { when: (s) => s.day >= 4 && !!s.flags["met_tomi"], t: "\"Tomi wants me on his Friday book as referee. Neutral party, a coin a dispute.\" Flat. \"I said a coin and a half. He said that was robbery. I said that was the half.\"" }
 ];
 scene("talk_livvie_post_placement", {
   steps: [
@@ -2755,7 +2758,9 @@ scene("talk_livvie_evening1", {
     { text: "Livvie sits on the step of Mama's kitchen with a tea towel over her shoulder and a stack of dry plates beside her." },
     T("livvie", "\"Mama let me dry. Two plates a minute. She pays in leftovers, which is the best rate on the island.\""),
     LEARN("livvie_x_dries_for_mama"),
-    T("livvie", "\"I had three helpings.\" A pause. \"She gave me a fourth. I didn't ask.\" Quietly: \"Don't make it a thing.\""),
+    { text: "Through the door Mama's voice carries, not quietly: \"Four plates, and still a coat hanger with a clipboard. Next week I want to see cheeks on that one.\"" },
+    { text: "Livvie dries a plate. Then she dries the same plate again." },
+    T("livvie", "\"Don't make it a thing.\""),
     LEARN("livvie_dislike_1"),
     { when: (s) => !!s.flags["supper_with_inya"], say: "livvie", text: "\"And you got my plantain. Don't read anything into it. It was surplus.\" It was not surplus. \"It was a transaction.\"" },
     { choice: [
@@ -2798,7 +2803,7 @@ scene("talk_livvie_day2", {
     { choice: [
       { text: "\"Did you eat?\"", steps: [
         ME("\"Did you eat?\""),
-        T("livvie", "\"I've eaten. Big breakfast.\" A beat. \"Today's counts as well.\""), LEARN("livvie_7") ] },
+        T("livvie", "\"I've eaten.\" Two words; the pencil does not stop. \"Quick thing — Mama's short of hands at five. Want half of it?\""), LEARN("livvie_7", "livvie_11") ] },
       { text: "\"Save me a slip?\"", steps: [
         ME("\"Save me a slip?\""),
         T("livvie", "\"Fourteen percent.\" A pause just long enough. \"That was a joke. Ten.\""),
@@ -2856,7 +2861,8 @@ scene("talk_livvie_day2@cafeteria", {
       "At the bungalow end of the Mess Livvie has her clipboard propped against the water jug and is noting down what the table ate, item by item, in very small figures.",
       "At the gray end of the Mess a thin, pale girl has her clipboard propped against the water jug and is noting down what the table ate, item by item, in very small figures."),
     T("livvie", "\"Fish, rice, pudding. Somebody took three puddings.\" Eyes down. \"It wasn't me. I took two. Two is reasonable. Three is a statement.\""),
-    T("livvie", "\"Tomorrow it's four a tray again, and Mama's is nothing.\" A small sideways look. \"So today I'm eating for tomorrow as well. It's an investment.\""),
+    T("livvie", "\"The two at the end are arguing about whose the third pudding was. I've offered to settle it. A coin each.\" Eyes down. \"Nobody's paid yet. They're still enjoying the argument.\""),
+    LEARN("livvie_12"),
     { choice: [
       { text: "\"Who took three puddings?\"", steps: [
         ME("\"Who took three puddings?\""),
@@ -3098,8 +3104,13 @@ scene("talk_livvie_town", {
     { jump: "end" },
     { label: "market" },
     { text: "At a skewer stall in the Night Market, Livvie works the grill in an apron two sizes too big." },
-    T("livvie", "\"Six an hour and all the burnt ones.\" A beat. \"I've eaten. I had a burnt one.\" Another beat. \"Half of one.\""),
-    LEARN("livvie_x_market_shift", "livvie_7"),
+    T("livvie", "\"Six an hour and all the burnt ones.\""),
+    { text: "The woman at the next stall leans over with a skewer that is not burnt at all. \"Eat that, love. You're thinner than the stick.\" Livvie wraps it in a napkin, puts it in her apron pocket for later, and asks the woman whether she needs anybody on Sundays." },
+    LEARN("livvie_x_market_shift", "livvie_11"),
+    { text: "Tomi drifts up with his ledger under his arm, orders one skewer, and spends four minutes trying to get it for a coin less, purely for the pleasure of it. She does not move a coin. He pays the full price and looks delighted." },
+    { say: "tomi", text: "\"Best price on the street. She won't budge for anybody.\" He bites the skewer. \"I'm writing that down as a compliment.\"" },
+    T("livvie", "\"Write it down as six an hour.\" To the grill. \"And go and stand somewhere else, you're blocking my paying customers.\""),
+    LEARN("livvie_x_tomi_partner"),
     T("livvie", "\"Last cart's half past nine. I finish at nine. That's thirty minutes to walk four streets.\" Flat. \"I've timed it.\""),
     { label: "end" },
     ...OUT("livvie", "town"),
@@ -3112,7 +3123,7 @@ scene("talk_livvie_beach", {
     ...IN("livvie", "beach"),
     { when: (s) => s.day === 7 && s.minutes < 840, jump: "pre" },
     { when: AT_COVE, text: "Livvie sits on Mama's cool box in the shade of the lifeguard chair, selling cold drinks at a coin a can." },
-    T("livvie", "\"Mama gets the credits. I get one can in ten.\" A beat. \"I've had none. I'm saving them.\""),
+    T("livvie", "\"Mama gets the credits. I get one can in ten.\" A beat. \"I sell those as well.\""),
     LEARN("livvie_x_beach_drinks"),
     { choice: [
       { text: "Buy two. Hand her one.", when: (s) => AT_COVE(s) && (s.coins || 0) >= 2, steps: [

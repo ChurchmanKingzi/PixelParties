@@ -330,7 +330,7 @@ const PL_OPP = {
     win: ["\"How lovely.\" She means, very clearly, the other thing. Then, warmer: \"No. Truly. That was well played. I shall say so where it will be repeated.\"", LEARN("jessica_habit")],
     lose: ["\"Thank you, Mr. Vance.\" She squares her cards without hurry. \"You were quicker than I was. You are not, I think, quicker than you will be.\""] },
   noor: { full: "Noor Al-Sayed",
-    look: "A quiet girl in a blue hijab sits down opposite and lays a rulebook beside her deck, tabs outward. A small silver gavel is pinned at her temple.",
+    look: "A quiet girl in a blue hijab sits down opposite and lays a rulebook beside her deck, tabs outward. A small gold gavel is pinned at her temple.",
     lookMet: "Noor sits down opposite and lays her rulebook beside her deck, tabs outward, where both of you can reach it.",
     pre: ["\"Noor.\" She inclines her head. \"If you are unsure of a ruling, ask the judge, not me. I would answer, and that would not be fair to either of us.\"", LEARN("noor_deck")],
     win: ["\"Correct.\" A pause, entirely sincere. \"Your sequencing on the fourth turn was correct. I wanted to say so before the result made it sound like comfort.\""],
@@ -427,7 +427,7 @@ scene("placement_duel", {
       text: "Upper years fill the benches along the sides. Forty strangers, and every one of them looks at the feature table first. They are, in their way, the first people who have ever looked at your hands."
     },
     { enter: "hana" },
-    { text: "A young woman in a pencil skirt, with a sleek black bob, red-framed glasses and a slim black brace on her right wrist stands at the judge's chair." },
+    { text: "A young woman in a pencil skirt, with a sleek indigo-black bob, red-framed glasses and a slim black brace on her right wrist stands at the judge's chair." },
     LEARN("hana_3"),
     { show: "zeynep" },
     { text: "A slim, straight-backed girl with short black hair and one silver-white lock at the front stands behind a table at the side with a stamp the size of her fist and the expression of someone who has never once misfiled anything." },
@@ -721,7 +721,7 @@ scene("welcome_supper", {
       text: "Mama Odalys is carrying a pot that ought to need two people. She sets it down in the center of the table, in a cloud of steam, with a clang like the end of a bell."
     },
     { say: "odalys", text: "\"Sit! Sit! Eighteen of you, one bench each, no corners!\"" },
-    { text: "Everyone sits. It takes four minutes, three arguments and one mild fire at the end of the table." },
+    { text: "Everyone sits. It takes four minutes, three arguments and one mild fire at the end of the table. A thin girl with a clipboard settles two of the arguments for a coin each. The third one is the fire." },
     {
       say: "odalys",
       text: "\"Names! I want every one of you to say your bungalow, your name and one true thing. Left of me. Go!\""
@@ -745,9 +745,11 @@ scene("welcome_supper", {
     WITNESS(["rowan", "odalys", "freya", "hedda", "trixie", "livvie", "rana", "maisie", "freddie", "fiona", "leona", "ed", "tomi", "sammy", "tobias", "dmitri", "nathan", "baylee"], "inya_x_dorm", "inya_2"),
     {
       say: "livvie",
-      text: "\"Olivia Thana. Livvie. Three. I've eaten. I had a big breakfast.\" Everyone looks at her. \"Yesterday counts.\""
+      text: "\"Olivia Thana. Livvie. Three. If anybody needs anything carried, sorted, mended or counted, I'm quick and I'm cheap.\""
     },
-    WITNESS(["rowan", "odalys", "freya", "hedda", "trixie", "inya", "rana", "maisie", "freddie", "fiona", "leona", "ed", "tomi", "sammy", "tobias", "dmitri", "nathan", "baylee"], "livvie_x_dorm", "livvie_7"),
+    { say: "odalys", text: "\"And skinny as a fork.\" Mama Odalys points the ladle at her like a verdict. \"You sit nearer the pot, child. Nearer. There.\"" },
+    { text: "Livvie moves one place nearer the pot and says nothing at all. Across the table Tomi catches her eye, taps his binder, and mouths: *later*." },
+    WITNESS(["rowan", "odalys", "freya", "hedda", "trixie", "inya", "rana", "maisie", "freddie", "fiona", "leona", "ed", "tomi", "sammy", "tobias", "dmitri", "nathan", "baylee"], "livvie_x_dorm", "livvie_11", "livvie_x_pale_thin"),
     { say: "rana", text: "\"Rana. Three.\" Silence. \"That's all you get.\"" },
     WITNESS(["rowan", "odalys", "freya", "hedda", "trixie", "inya", "livvie", "maisie", "freddie", "fiona", "leona", "ed", "tomi", "sammy", "tobias", "dmitri", "nathan", "baylee"], "rana_x_dorm"),
     { say: "maisie", text: "\"Maisie Voltage! Four! It's meant to hum like that, I swear.\"" },
@@ -968,7 +970,7 @@ scene("welcome_supper", {
     { label: "opt_7" },
     { show: "inya" },
     {
-      text: "A small girl with long mint-green hair in two tails is sitting cross-legged on a bench, an oversized hoodie round her like a tent. She sees you coming. Her eyes narrow."
+      text: "A small girl with long mint-green hair in two tails is sitting cross-legged on a bench, an oversized hoodie bunched up under her red jacket. She sees you coming. Her eyes narrow."
     },
     { say: "inya", text: "\"Don't sit here to be nice.\"" },
     LEARN("inya_x_suspects_niceness"),

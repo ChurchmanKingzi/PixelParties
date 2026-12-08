@@ -95,11 +95,15 @@ AREAS = [
         ('spectral', 34, 26, 'spectral_lobby'), ('sign', 20, 10, 'cliff_path'), ('sign', 22, 36, 'spectral_terrace'), ('parasol_yellow', 16, 34), ('parasol_blue', 28, 34), ('deckchair', 18, 35), ('deckchair', 26, 35),
         ('statue', 28, 28), ('statue', 40, 28), ('planter_white', 30, 27), ('planter_white', 38, 27), ('bench', 46, 30), ('lamp', 26, 30), ('lamp', 42, 30), ('fountain', 34, 34)],
         extras=[('pool', 18, 37, 9, 3), ('patch', 'plaza', 22, 38, 9, 5), ('patch', 'plaza', 34, 30, 10, 5), ('hedge', 22, 28, 5), ('hedge', 42, 28, 5), ('scatter', 'flowers_white', 46, 36, 8, 10), ('scatter', 'rock_big', 18, 8, 8, 4)]),
-    dict(id='campus_west', name='Campus West: The Great Arena', grid=(1, 3), theme='campus', items=[
+    dict(id='campus_west', name='Campus West: The Great Arena', grid=(1, 3), theme='campus', ndoors=3, items=[
         ('arena', 32, 32, 'great_arena'), ('trial_dome', 8, 42, 'trial_dome'), ('trial_dome', 14, 44), ('sign', 50, 40, 'duel_terraces'),
         ('duel_table', 50, 43), ('duel_table', 55, 43), ('duel_table', 50, 46), ('duel_table', 55, 46), ('parasol_red', 53, 43), ('parasol_teal', 58, 46),
         ('statue', 26, 37), ('statue', 38, 37), ('lamp', 24, 36), ('lamp', 40, 36), ('lamp', 20, 42), ('lamp', 44, 42), ('bench', 22, 40), ('bench', 42, 40), ('notice', 36, 40), ('bin', 28, 40),
-        ('bike_rack', 44, 38), ('planter_pink', 29, 36), ('planter_pink', 35, 36)],
+        ('bike_rack', 44, 38), ('planter_pink', 29, 36), ('planter_pink', 35, 36),
+        # Dome 3 und Dome 4 hinter der Arena, im Nordwesten (Kanon: vier Trial Domes, „two you can see from here, the others are
+        # round the back“; Spielgestalter 8.12.2026). Am Ende der Liste, damit die Zufallsfolge der Dinge davor gleich bleibt;
+        # ihre Innenräume sind campus_west__3 und __4 (ndoors: eigener Seed, kein anderer Raum verschiebt sich).
+        ('trial_dome', 12, 8), ('trial_dome', 21, 8)],
         extras=[('patch', 'plaza', 32, 36, 16, 4), ('patch', 'plaza', 53, 44, 7, 3), ('patch', 'plaza', 11, 44, 6, 2)]),
     dict(id='campus_core', name='Campus: The Quad', grid=(2, 3), theme='campus', items=[
         ('b_library', 32, 9, 'library'), ('b_lecture', 12, 14, 'lecture_hall'), ('b_class', 52, 14, 'classroom'), ('clock_tower', 22, 22, 'clock_tower'), ('fountain', 32, 26, 'quad'),

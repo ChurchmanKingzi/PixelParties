@@ -83,6 +83,12 @@ button:disabled{opacity:.4;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){#more{animation:none}}
 #choices{display:flex;flex-direction:column;gap:6px}#choices>button{flex:0 0 auto;font-size:max(25px,min(3.3vh,1.85vw))}
 #choices small{color:var(--dim);font-family:var(--title);font-size:14px;margin-left:8px}
+/* Kartenwahl (choose() mit o.card): Bilder nebeneinander, harte Rahmen, ganzzahlig ohne Glättung; Box höher */
+#box.cardpick{height:52%}
+#choices.cardpick{flex-direction:row;justify-content:center;align-items:stretch;gap:16px}
+#choices.cardpick>button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;flex:0 1 auto;max-width:32%;font-size:max(18px,min(2.4vh,1.35vw));text-align:center}
+#choices.cardpick>button small{margin-left:0}
+#choices.cardpick .cardpic{height:calc(min(52vh,29.25vw) - 140px)!important;width:auto!important;max-width:100%;object-fit:contain;flex:0 0 auto;border:3px solid var(--edge);image-rendering:pixelated}
 #prompt{color:var(--cyan)}
 #bBack,#bPresent{position:absolute;bottom:8px;font-family:var(--title);font-size:15px;padding:2px 10px}
 #bBack{left:10px}
@@ -408,11 +414,25 @@ function cmpMakeRunner(io) {
       const ts = timeAhead.get(step);
       if (ts) { timeDone.add(ts); io.addTime(ts.time); }
       if (step.goal) io.lastDuel = null;
-      let won = await io.duel(step);
+      // Figuren mit wechselndem Deck (09-magnus-decks.js, STORY.deckRota): ohne eigenes Gegnerdeck im Schritt spielt die Figur ihr Deck
+      // der Woche. Object.create statt Kopie, damit Getter des Schritts (opponentDeckOverride …) erst beim Senden gelesen werden.
+      const rotaOpp = typeof step.opponent === 'string' ? step.opponent : null;
+      let duelStep = step, rota = false;
+      try {
+        const rid = rotaOpp && STORY.deckRota && !('deckId' in step) && !('deckOverride' in step) && !('opponentDeckOverride' in step) && !step.swap
+          ? STORY.deckRota.deckId(rotaOpp, io.state()) : null;
+        if (rid) rota = true;
+        if (rid && rid !== rotaOpp) duelStep = Object.create(step, { deckId: { value: rid, enumerable: true } });
+      } catch (e) {}
+      let won = await io.duel(duelStep);
       // Duellziel (game-bridge.js, Town Rally): mit step.goal zählt „Ziel erreicht“ (io.lastDuel.goalMet) statt des Siegs — für s.duels,
       // onWin/onLose, gotoWin/gotoLose, reward und mustWin
       if (step.goal) won = !!(io.lastDuel && io.lastDuel.duel === step.duel && io.lastDuel.goalMet);
       io.mutate(s => { s.duels[step.duel] = won ? 'won' : 'lost'; });
+      // Geheime Spielstärke (Ladder-Modul, 50l-ladder.js): wer mit Rowan spielt, wird langsam stärker
+      if (typeof step.opponent === 'string' && typeof STORY !== 'undefined' && STORY.ladder && STORY.ladder.grow) io.mutate(s => { STORY.ladder.grow(s, step.opponent, 'duel'); });
+      // Deck der Woche: Rowan hat gewonnen → die Figur wechselt morgen (Magnus, STORY.deckRota.after); nur, wenn sie ihr Rotationsdeck spielte
+      if (rota) io.mutate(s => { try { STORY.deckRota.after(rotaOpp, s, won); } catch (e) {} });
       // Wer gegen jemanden gespielt hat, kennt danach dessen Deck (wie DECK(id) in 05-helpers.js: Flag, Wissens-Katalog, Einblendung)
       const opp = typeof step.opponent === 'string' ? step.opponent : null;
       const pp = opp && typeof DATA !== 'undefined' && DATA.people && DATA.people[opp];

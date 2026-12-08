@@ -4,6 +4,7 @@
 // io.popup({ type: 'aff' | 'met' | 'deck', … }) ist optional (ohne es entfallen nur die Einblendungen).
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
+const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
 // TOWN RALLY: STATION „auction“ — DIE FISCHAUKTION (Spielgestalter 6./7.12.2026). Kern: 97-rally.js (STORY.rally = RL).
 //   · Festes Ereignis um 18:00 (rl_auction_call im Kern, nach der dritten Murmel): Rowan wird zur Fischhalle gerufen, wo auch er gerade ist.
 //     EINE Chance. Tomasz „Ox“ Wierzbicki versteigert zwei Lose gegen Rally Tokens: (1) eine Kiste mit Karten für die Rallye-Box,
@@ -114,7 +115,7 @@ RL.fx("rl:bid", async () => { snd("gold_gain", .3); panel(); });
 const TELL_A = {
   1: ["\"Magnus has a number, and the number's in that tablet. Five, I'd wager. But he only trusts the model while the room behaves. Jump the price once, and he'll decide the model's broken and fold. Watch.\"",
     "\"Freya shouts one number and goes home. It's charming. Let her.\""],
-  2: ["\"Look at Inya, Vance. She hasn't moved. She isn't bidding for the marble, she's bidding against you. The moment you're on top, she's there. If you jump, she'll go all the way out of spite. Don't give her a reason.\"",
+  2: ["\"Look at Inya, Vance. She isn't bidding for the marble, she's bidding against you. The moment you're on top, she's there, but only up to three. Jump, and it's personal: she'll go all the way out of spite.\"",
     "\"The clipboard girl, Livvie, priced it at four. She'll never start the bidding. Somebody else always has to start it for her.\""],
 };
 const TELL_V = {
@@ -161,9 +162,14 @@ scene("rl_auction", { steps: [
   { fx: "fadeout", ms: 400 },
   { goto: "fish_market", travel: 0 },
   { fx: "fadein", ms: 400 },
-  OX("\"RALLY! Gather in, gather in, mind the drain!\" A man the size of a door, in a rubber apron, beats a wooden mallet on the block. \"Tomasz Wierzbicki. Ox. Every year the council gives me the rally lots, and every year I sell them like fish: fast, loud, and no crying.\"", { alias: "Huge man in a rubber apron" }),
+  // Ox stellt sich nur vor, wenn Rowan ihn noch nicht kennt (Spielstand; Spielgestalter 8.12.2026)
+  OX("\"RALLY! Gather in, gather in, mind the drain!\" A man the size of a door, in a rubber apron, beats a wooden mallet on the block. \"Tomasz Wierzbicki. Ox. Every year the council gives me the rally lots, and every year I sell them like fish: fast, loud, and no crying.\"", { alias: "Huge man in a rubber apron", when: (s) => !met(s, "tomasz") }),
+  Object.assign({ when: (s) => !met(s, "tomasz") }, MET("tomasz", "Tomasz \"Ox\" Wierzbicki")),
+  OX("\"RALLY! Gather in, gather in, mind the drain!\" Ox beats a wooden mallet on the block, rubber apron and all. \"Every year the council gives me the rally lots, and every year I sell them like fish: fast, loud, and no crying.\"", { when: (s) => met(s, "tomasz") }),
   OX("\"Two lots. Rally Tokens only, no money, no favors, no grandmothers. Bid with your hand, nice and high. When I say SOLD, it's sold.\""),
+  { show: ["inya", "magnus", "livvie"], for: 1 },
   N((s) => "The hall is full: the Gulls by the ice chest, " + who(s, "inya") + " perfectly still; the Marlins at the front, " + who(s, "magnus") + " on his tablet; the Eels by the door, " + who(s, "livvie") + " with her clipboard up."),
+  { show: "jessica", for: 1 },
   N((s) => "The Crabs, the Oysters, a dozen others. " + Who(s, "jessica") + " stands by a pillar with her parasol furled, as if the auction were a concert."),
   A("\"I've been to Sotheby's, Vance. This is louder. I love it.\" He leans in. \"Ask me about anybody. I've been watching people since I was four.\""),
   V("", { text: (s) => "\"I shall count the tokens.\" She counts them twice. \"We have " + WORD(RL.tokens(s)) + ". You may ask me what I notice. I notice a great deal.\"" }),
@@ -188,6 +194,7 @@ scene("rl_auction", { steps: [
   { fx: "rl:call" },
   { when: (s) => !!AU(s).won, say: "tomasz", text: (s) => "\"SOLD! The marble, to the Herrings, for " + WORD(AU(s).p) + "!\" BANG. The dish jumps, the marble rolls, and Ox catches it between two fingers the size of sausages." },
   { when: (s) => !!AU(s).won, run: (s) => { RL.st(s).tok = Math.max(0, RL.tokens(s) - AU(s).paid); } },
+  { when: (s) => !!AU(s).won, show: "victoria", for: 1 },
   { when: (s) => !!AU(s).won, text: "He drops it into Victoria's hand, since she's the one holding it out." },
   { when: (s) => !!AU(s).won, ...RL.MARBLE("auction") },
   { when: (s) => !!AU(s).won, say: "victoria", text: "\"Red.\" She closes her hand around it. \"I do not like auctions. I liked this one.\"" },

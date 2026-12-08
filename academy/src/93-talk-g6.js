@@ -176,7 +176,7 @@ const INTRO = {
     LEARN("felix_1"),
   ],
   gani: [
-    { text: "A slight second-year in a black jacket zipped to the throat stands half turned away, a single-ear headset pushed up onto his temple and two rolls of gaffer tape, one black and one glow-yellow, hanging from a belt loop." },
+    { text: "A slight second-year in a black jacket zipped to the throat has one gloved hand raised as if calling a cue, a single-ear headset pushed up onto his temple and two rolls of gaffer tape, one black and one glow-yellow, hanging from a belt loop." },
     { say: "gani", alias: ALIAS("gani"), text: "\"Eyep!\" He has jumped about an inch. \"Sorry. You came up on my blind side. Gani. Stage manager. If anything lights up on this island, it's my fault.\"" },
     MET("gani", "Gani Villaluz"),
     NOTE("gani", "Second-year Auxiliary, hologram-tech track, Rare Hall. Stage manager and projection chief: the Great Arena's rig, the Little Theater, every festival stage."),
@@ -190,7 +190,7 @@ const INTRO = {
     LEARN("lucas_1", "lucas_2", "lucas_5"),
   ],
   tariq: [
-    { text: "A lean second-year in a gold jacket with the cuffs rolled leans on the nearest shelf as if he owned it. White cotton gloves stick out of one pocket and a fountain pen out of the other. One eyebrow is already up." },
+    { text: "A lean second-year in a gold jacket with the cuffs rolled stands by the nearest shelf as if he owned it, one hand on his hip and a pair of white cotton gloves dangling from the other. He is grinning, and one eyebrow is already up." },
     { say: "tariq", alias: ALIAS("tariq"), text: "\"New face. You're after a book, a binder, or proof that the archive is haunted.\" He tosses you a pair of gloves. \"Tariq. Gloves on, pencils only. Which one was it?\"" },
     MET("tariq", "Tariq Aziz"),
     NOTE("tariq", "Second-year Game Design, Rare Hall. Work-study archivist in the card archive; knows its shelves better than the staff and makes everyone wear gloves."),
@@ -219,7 +219,7 @@ const INTRO = {
     LEARN("brant_2"),
   ],
   chuck: [
-    { text: "A wiry old man with wild white hair, a huge white mustache and round orange-tinted glasses is talking to nobody in particular, a mug of coffee in one quick, scarred sailor's hand." },
+    { text: "A wiry old man, bald and sun-browned, with bushy white eyebrows and a huge white mustache running into a short beard, is talking to nobody in particular, a mug of coffee in one quick, scarred sailor's hand and the other up in the air mid-story." },
     { say: "chuck", alias: ALIAS("chuck"), text: "\"—and that's why you never trust a bowline tied by a dragon. Oh! Hello. You're new. Everybody's new this week; it's wonderful.\" He beams. \"Chuck. I made the game, mostly by accident.\"" },
     MET("chuck", "Chuck Kaboom"),
     { choice: [
@@ -1678,7 +1678,7 @@ TALK("brant", "week2", [
 
 // ══ CHUCK ══ (kein Duell vor Tag 15)
 TALK("chuck", "day2", [
-  TXT("Outside the bolted half-door of the boat shed behind the Design Lab, Chuck sits on a lobster pot in his sandals, sorting a shoebox of old sketches into three piles that follow no rule anybody else could name."),
+  TXT("Outside the bolted half-door of the boat shed behind the Design Lab, Chuck sits on a lobster pot in his old field jacket, sorting a shoebox of old sketches into three piles that follow no rule anybody else could name."),
   SAY("chuck", "\"Orientation! Did they tell you about me? Founder, honorary lecturer, gloriously unreliable.\" He points the mug at you. \"The last one is the only true bit.\""),
   SAY("chuck", "\"A card isn't a picture of a thing. It's a promise somebody made about a thing. Write that down. No, don't. You'll lose it. Remember it. Better.\""),
   LEARN("chuck_x_card_is_promise"),
@@ -1705,7 +1705,7 @@ TALK("chuck", "club_fair", [
 ], ["\"The canteen, obviously. You can't drink a deck. We tried.\""]);
 
 TALK("chuck", "bonfire", [
-  TXT("The Quad is gray and empty except for Chuck, walking the gravel paths in a long rumpled tweed coat, talking quietly to nobody in particular. He stops when he sees you."),
+  TXT("The Quad is gray and empty except for Chuck, walking the gravel paths in a rumpled olive field jacket, talking quietly to nobody in particular. He stops when he sees you."),
   SAY("chuck", "\"Early bird. Or a late one. I heard the Commons singing last night all the way up at the workshop. Terrible. Wonderful. Somebody had a voice like a foghorn.\""),
   SAY("chuck", "\"I don't sleep much. Old men and lighthouses.\" The voice drops, short, and comes straight back up. \"Go and get breakfast before the Tower eats it all.\""),
   { choice: [

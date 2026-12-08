@@ -25,7 +25,7 @@
 //   roomLit    (mapId, phase) => bool   in the evening and at night: is the light on in this room? false shows the
 //              room dark (own sheets); default: always lit. Call api.relight() when the answer may have changed.
 // api
-//   setPeople(list)   list of { id, name, sprite (canvas 18x22), place (place id) | near: [map, tx, ty] (a free cell at or close to that cell) | map + x + y (pixels) | map alone (a free spot in that room) }
+//   setPeople(list)   list of { id, name, sprite (canvas 18x22, or a charset like setHero's: turns to the player when spoken to), place (place id) | near: [map, tx, ty] (a free cell at or close to that cell) | map + x + y (pixels) | map alone (a free spot in that room) }
 //   goPlace(id), goTo(map, tx, ty), where() -> { map, x, y, place, inside }, say(title, text), pause(bool),
 //   shrink(image, sx, sy, sw, sh) -> canvas 18x22 (a small outlined figure from a portrait), destroy(), D, P, area(id)
 //   hasPlace(id), placeOf(id) -> map id, setHero(canvas; Charset: canvas.ppDirs Ansichten à canvas.ppFW px nebeneinander, Reihenfolge S SE E NE N NW W SW; canvas.ppRows = 3: Zeilen Stand, linker Fuß vor, rechter Fuß vor), setGerman(bool) (switch the interface language later),
@@ -315,11 +315,37 @@
     const placeOf = {};                                    // place id -> [map id, place]
     for (const id of Object.keys(D.maps)) for (const p of D.maps[id].places) if (!placeOf[p.id]) placeOf[p.id] = [id, p];
     const ready = {};
+    // Runde Bauten (Trommeln) auf elliptischem Grund: die Great Arena (tools/mapgen/big.py arena(): Rand-Ellipse rx 316, ry 188 px,
+    // ihr Mittelpunkt 196 px unter der Oberkante des Sprites, Mauer 64 px hoch; Anker = Mitte). Ihre Vorderkante ist eine Ellipse,
+    // keine Gerade: wer seitlich vor der Mauer steht, steht vor ihr, auch wenn ihr tiefster Punkt (Mitte unten) weiter unten liegt.
+    // Die Kachelsperre ist dort zu grob (eine Kachel zählt, wenn ihre Mitte im Grund liegt), darum sperrt der Grund pixelgenau mit
+    // (Befund 8.12.2026: man lief seitlich halb unter die Arena, und sie wurde über den Spieler gezeichnet).
+    const DRUM = {}; D.names.forEach((n, i) => { if (/^arena(_live|_crowd)?$/.test(n)) DRUM[i] = [196, 316, 188, 64]; });
+    // im Grund der Trommel: zwischen hinterem Rand oben und vorderem Rand am Boden der Mauer
+    const inDrum = (d, x, y) => { const u = (x - d.cx) / d.rx; if (u <= -1 || u >= 1) return false; const s = d.ry * Math.sqrt(1 - u * u); return y > d.top - s && y < d.top + d.wall + s; };
     function area(id) {
       if (ready[id]) return ready[id];
       const m = D.maps[id], raw = v => (typeof v === 'string' ? bytes(v) : v), a = { id, name: m.name, w: m.w, h: m.h, terr: raw(m.terr), block: raw(m.block), deco: typeof m.deco === 'string' ? new Uint16Array(bytes(m.deco).buffer) : m.deco, exits: m.exits, places: m.places, grid: m.grid, doors: m.doors || [], inside: !!m.inside, out: m.out, spawn: m.spawn, objs: m.objs, rects: m.rects || [], signs: m.signs, cold: m.cold };
       a.rows = Array.from({ length: a.h + 1 }, () => []);
-      for (const o of m.objs) a.rows[Math.min(a.h, Math.max(0, Math.floor((o[2] - 1) / T)))].push(o);
+      // Kleines Ding vor einer schrägen Hauswand oder der Arena-Trommel (z. B. ein Stempelhäuschen davor): Es steht unten tiefer als die
+      // Wand an seiner Stelle, aber in einer früheren Zeile als die Grundzeile des Baus — dann gehört es in dessen Zeile, nach ihm gemalt,
+      // sonst deckt die Wand es zu (Spielgestalter 8.12.2026).
+      const rowOf = o => Math.min(a.h, Math.max(0, Math.floor((o[2] - 1) / T)));
+      const wallY = (b, px) => { const mb = D.ometa[b[0]], d = DRUM[b[0]]; if (d) { const u = (px - b[1]) / d[1]; return Math.abs(u) >= 1 ? 1e9 : b[2] - mb[3] + d[0] + d[3] + d[2] * Math.sqrt(1 - u * u); }
+        return b[2] - Math.min(mb[10], Math.abs(px - (b[1] + mb[9]))); };
+      const walls = m.objs.filter(b => DRUM[b[0]] || D.ometa[b[0]][9] != null);
+      const late = new Map();
+      if (walls.length) for (const o of m.objs) {
+        const mo = D.ometa[o[0]]; if (DRUM[o[0]] || mo[9] != null) continue;
+        let r = rowOf(o);
+        for (const b of walls) { const mb = D.ometa[b[0]], bx = b[1] - mb[8];
+          if (rowOf(b) <= r || o[1] - mo[8] >= bx + mb[2] || o[1] - mo[8] + mo[2] <= bx || o[2] <= b[2] - mb[3]) continue;
+          if (o[2] > wallY(b, o[1])) r = rowOf(b); }
+        if (r !== rowOf(o)) late.set(o, r);
+      }
+      for (const o of m.objs) if (!late.has(o)) a.rows[rowOf(o)].push(o);
+      for (const [o, r] of late) a.rows[r].push(o);
+      a.drums = []; for (const o of m.objs) { const d = DRUM[o[0]]; if (d) a.drums.push({ cx: o[1], top: o[2] - D.ometa[o[0]][3] + d[0], rx: d[1], ry: d[2], wall: d[3] }); }
       return (ready[id] = a);
     }
     let A = null, people = [], here, alive = true, paused = false, followers = [], trail = [], spots = [];   // spots: anklickbare Stellen (Aktionen des Ortes)
@@ -328,7 +354,8 @@
     // rects: pixelgenaue Sperrflächen [x, y, w, h] in Kartenpixeln, wo eine Grafik nicht an der Kachelgrenze endet (sonst stünde
     // man eine halbe Kachel vor ihr still). Geprüft wird derselbe Fußkasten wie bei den Kacheln (x ± 3, y − 4 … y).
     const rectHit = (a, x, y) => { const R = a.rects; if (!R || !R.length) return false; for (const r of R) if (x + 3 >= r[0] && x - 3 < r[0] + r[2] && y >= r[1] && y - 4 < r[1] + r[3]) return true; return false; };
-    const hitIn = (a, x, y) => rectHit(a, x, y) || solidIn(a, Math.floor((x - 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x - 3) / T), Math.floor(y / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor(y / T));
+    const drumHit = (a, x, y) => { const R = a.drums; if (!R || !R.length) return false; for (const d of R) if (inDrum(d, x - 3, y) || inDrum(d, x + 3, y) || inDrum(d, x - 3, y - 4) || inDrum(d, x + 3, y - 4)) return true; return false; };
+    const hitIn = (a, x, y) => rectHit(a, x, y) || drumHit(a, x, y) || solidIn(a, Math.floor((x - 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x - 3) / T), Math.floor(y / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor(y / T));
     const hitPerson = (x, y) => people.some(p => p.map === A.id && Math.abs(p.x - x) < 9 && Math.abs(p.y - y) < 7);
     const hit = (x, y) => hitIn(A, x, y) || hitPerson(x, y);
 
@@ -434,7 +461,10 @@
     // Placements are remembered per person and request, so a list that only changes in looks (an alert blinking) moves nobody.
     const placeMemo = new Map();
     function setPeople(list) {
+      // Blickrichtung (Charset) bleibt, solange die Figur an ihrem Platz steht: wer angesprochen wurde, schaut weiter zum Spieler
+      const was = new Map(people.map(p => [p.id, p]));
       people = placeList(list);
+      for (const p of people) { const o = was.get(p.id); p.dir = o && o.map === p.map && o.x === p.x && o.y === p.y ? o.dir || 0 : 0; }
       // never stand on the player
       for (const p of people) if (A && p.map === A.id && Math.abs(p.x - P.x) < 9 && Math.abs(p.y - P.y) < 7) { for (const [dx, dy] of [[0, 16], [16, 0], [-16, 0], [0, -16], [16, 16], [-16, 16]]) if (!hitIn(A, P.x + dx, P.y + dy)) { P.x += dx; P.y += dy; break; } }
     }
@@ -584,6 +614,17 @@
       }
       return best;
     }
+    // Nächste Tür im Umkreis von gut drei Kacheln (Mitte der Tür; d[5]/d[6] Pixel, sonst die Zelle) mit dem Namen des Raums dahinter;
+    // Zusätze wie „— Lobby“ entfallen (das Gebäude heißt Rare Hall). Schild etwas über dem Türsturz.
+    function doorTip() {
+      let best = null, bd = 52;
+      for (const d of A.doors || []) {
+        const m = D.maps[d[2]]; if (!m || !m.name) continue;
+        const x = d[5] != null ? d[5] : d[0] * T + 8, y = d[6] != null ? d[6] : d[1] * T + 8, dd = Math.hypot(x - P.x, y - (P.y - 6));
+        if (dd < bd) { bd = dd; best = { name: String(m.name).replace(/\s+[—–-]\s+.*$/, ''), x, y: y - 18 }; }
+      }
+      return best;
+    }
     function facing() {
       let best = null, bs = -1e9;
       for (const t of targets()) {
@@ -614,7 +655,7 @@
     function act(t) {
       t = t || facing(); if (!t) return false;
       keys.clear(); pointer = null;
-      if (t.npc) { turnTo(t.npc.x, t.npc.y - 8); t.npc.face = t.npc.x < P.x ? 1 : -1; if (opt.onTalk) opt.onTalk(t.npc); return true; }
+      if (t.npc) { turnTo(t.npc.x, t.npc.y - 8); t.npc.face = t.npc.x < P.x ? 1 : -1; t.npc.dir = dirOf(P.x - t.npc.x, P.y - t.npc.y); if (opt.onTalk) opt.onTalk(t.npc); return true; }
       if (t.spot) { turnTo(t.spot.x, t.spot.y - 8); if (opt.onSpot) opt.onSpot(t.spot); return true; }
       if (t.x != null && t.y != null) turnTo(t.x, t.y);
       let info = lookText(t.obj);
@@ -690,10 +731,13 @@
     function cutCamPoint() {
       const t = cut.camAt; if (Array.isArray(t)) return t;
       const id = t || cut.anchor || 'rowan', o = cutObj(id) || cut.me, base = [o.x, o.y];
-      const sp = cut.speaker && cut.speaker !== id ? cutObj(cut.speaker) : null;
+      // nur, wenn sie dem Anker folgt (nicht, wenn eine Szene sie auf eine bestimmte Figur gesetzt hat), und nicht zu jemandem, der
+      // gerade aus dem Bild geht (Befund 8.12.2026: der abziehende Sebastian zog die Kamera beim Beschleunigen weit weg)
+      const sp = cut.speaker && cut.speaker !== id && id === (cut.anchor || 'rowan') ? cutObj(cut.speaker) : null;
       if (sp && objMap(sp) === A.id && !(sp === cut.me && cut.hideMe)) {
-        const w = cutCamWant(base), vh = cutVH();
-        if (sp.x < w.x + 12 || sp.x > w.x + VW - 12 || sp.y - 30 < w.y || sp.y + 4 > w.y + vh) return [sp.x, sp.y];
+        const w = cutCamWant(base), vh = cutVH(), out = (x, y) => x < w.x + 12 || x > w.x + VW - 12 || y - 30 < w.y || y + 4 > w.y + vh;
+        const dst = sp.path && sp.path.length ? sp.path[sp.path.length - 1] : null;
+        if (out(sp.x, sp.y) && !(dst && out(dst[0], dst[1]))) return [sp.x, sp.y];
       }
       return base;
     }
@@ -784,6 +828,9 @@
     // eine Gruppe an einen Ort: der Erste (lead) genau auf `to`, die anderen auf freie Zellen um `around` (Standard: zwei Zellen darunter)
     function cutFormation(ids, to, o) {
       o = o || {}; const a = area(o.map || A.id), lead = o.lead === false ? null : ids[0], rest = lead ? ids.slice(1) : ids.slice();
+      // Ziel der Leitung in einem Gebäude (gesperrte Zelle): die nächste freie Zelle. Sonst stünde sie dort fest und käme nie mehr
+      // heraus (Befund 8.12.2026: Sebastian blieb im Trial Dome stecken, und die Kamera fuhr zu ihm, als er sprach).
+      if (lead && !cellFree(a, to[0], to[1])) { ring: for (let r = 1; r < 10; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (cellFree(a, to[0] + dx, to[1] + dy)) { to = [to[0] + dx, to[1] + dy]; break ring; } }
       const around = o.around || [to[0], to[1] + 2], taken = lead ? [to[0] + ',' + to[1]] : [];
       const cells = cutSpread(a, around, rest.length, taken), moves = [];
       if (lead) moves.push({ id: lead, to });
@@ -894,6 +941,20 @@
       // Ankerpunkt der Kamera (Figur, der sie folgt, wenn nichts anderes gezeigt wird); folgt sie gerade einer Figur, wechselt sie mit
       cutAnchor(id) { if (!cut) return; cut.anchor = id || 'rowan'; if (!Array.isArray(cut.camAt)) { cut.camAt = cut.anchor; cut.camRun = 0; cut.camStill = false; } },
       cutFace(id, f) { const o = cutObj(id); if (o) { setFace(o, f); if (o === cut.me) { P.face = o.face; P.dir = o.dir || 0; } } },
+      // Hinsehen (Spielgestalter 8.12.2026: „Wird ein Gebäude oder Ort eingeführt, sollen die NPCs ihn auch ansehen“): alle
+      // stehenden Figuren der Szene auf dieser Karte drehen sich zu t = [tx, ty] (Zelle) oder zu einer Figur (Id); t leer = zur
+      // Kamera-Ankerfigur (in der Tour Tavita), die selbst zur Mitte der Gruppe sieht. Helden-Charsets nehmen genau die Ansicht
+      // (acht Richtungen), einfache Sprites spiegeln nur nach rechts/links. Gehende behalten ihre Laufrichtung.
+      cutGaze(t) {
+        if (!cut) return; const here = A.id, all = [cut.me, ...cut.actors.values()].filter(o => objMap(o) === here && !(o.path && o.path.length) && !o.delay);
+        let tx, ty, src = null;
+        if (Array.isArray(t)) { tx = t[0] * T + 8; ty = t[1] * T + 8; }
+        else { src = cutObj(t || cut.anchor || 'rowan'); if (!src || objMap(src) !== here) return; tx = src.x; ty = src.y - 8; }
+        for (const o of all) { if (o === src) continue; const d = dirOf(tx - o.x, ty - (o.y - 8)); o.dir = d; o.face = dirFace(d, o.face); }
+        if (src && !t) { const rest = all.filter(o => o !== src); if (rest.length) { const cx = rest.reduce((a, o) => a + o.x, 0) / rest.length, cy = rest.reduce((a, o) => a + o.y, 0) / rest.length; src.dir = dirOf(cx - src.x, cy - src.y); src.face = dirFace(src.dir, src.face); } }
+        if (cut.actors && cutObj('rowan')) { P.dir = cut.me.dir || 0; P.face = cut.me.face; }
+      },
+      cutDir(id) { const o = cutObj(id); return o ? o.dir || 0 : null; },   // Blickrichtung 0–7 (S SE E NE N NW W SW)
       cutWhere(id) { const o = cutObj(id); return o ? [objMap(o), Math.round((o.x - 8) / T), Math.round((o.y - 12) / T)] : null; },
       // Leertaste während einer Fahrt: alles läuft viermal so schnell (nicht die Blenden)
       cutHurry() { if (cut && (cutMovers() || !cut.camStill)) cut.hurry = true; },
@@ -995,7 +1056,8 @@
         g.drawImage(gCur, (k % COLS) * T, Math.floor(k / COLS) * T, T, T, x * T - cam.x, y * T - cam.y, T, T);
       }
     }
-    const frontY = (o, px) => { const m = OMf(o[0]); return m[9] == null ? o[2] : o[2] - Math.min(m[10], Math.abs(px - (o[1] + m[9]))); };
+    const frontY = (o, px) => { const d = DRUM[o[0]]; if (d) { const u = (px - o[1]) / d[1]; return Math.abs(u) >= 1 ? -1e9 : o[2] - OMf(o[0])[3] + d[0] + d[3] + d[2] * Math.sqrt(1 - u * u); }   // Trommel: vordere Ellipse
+      const m = OMf(o[0]); return m[9] == null ? o[2] : o[2] - Math.min(m[10], Math.abs(px - (o[1] + m[9]))); };
     // Farbton der Animationen: 0 Tag oder heller Raum, 1 Dämmerung, 2 Nacht oder dunkler Raum; Wind nur im Freien und an Deck
     const animTone = () => litRoom() ? (roomDark ? 2 : 0) : shownPhase >= 4 ? 2 : shownPhase === 3 ? 1 : 0;
     const animWindy = () => !A.inside || !litRoom();
@@ -1045,10 +1107,11 @@
       // Follower stehen eine feste Wegstrecke hinter dem Spieler auf seiner Spur (zwischen den Spurpunkten genau eingepasst):
       // so laufen sie so gleichmäßig wie er. Früher sprangen sie von Spurpunkt zu Spurpunkt und zitterten gegen den pixelfesten Spieler.
       const along = (dist) => { let px = P.x, py = P.y, left = dist; for (const t of trail) { const d = Math.hypot(t[0] - px, t[1] - py); if (d >= left && d > 0) { const k = left / d; return [px + (t[0] - px) * k, py + (t[1] - py) * k]; } left -= d; px = t[0]; py = t[1]; } return trail.length ? [px, py] : null; };
-      if (!cut) followers.forEach((f, i) => { const t = along(20 * (i + 1)) || [P.x, P.y - 1]; f.x = t[0]; f.y = t[1]; f.face = t[0] < P.x - 1 ? 1 : t[0] > P.x + 1 ? -1 : P.face; figs.push({ y: f.y - 0.01, x: f.x, p: f, walk: true, sheet: f.sprite }); });
+      if (!cut) followers.forEach((f, i) => { const t = along(20 * (i + 1)) || [P.x, P.y - 1]; { const dx = t[0] - f.x, dy = t[1] - f.y; if (f.dir == null) f.dir = P.dir || 0; else if (Math.abs(dx) + Math.abs(dy) > 0.2) f.dir = dirOf(dx, dy, f.dir); }   // Charset: schaut, wohin er geht
+        f.x = t[0]; f.y = t[1]; f.face = t[0] < P.x - 1 ? 1 : t[0] > P.x + 1 ? -1 : P.face; figs.push({ y: f.y - 0.01, x: f.x, p: f, walk: true, sheet: f.sprite }); });
       if (noFigs) figs.length = 0;
       figs.sort((a, b) => a.y - b.y);
-      const drawFig = f => f.cut ? drawFigure(f.sheet, walkFrame(f.sheet, f.p.moving, f.p.step), f.p.x, f.p.y, f.p.face, f.p.dir) : f.me ? drawFigure(hero, walkFrame(hero, P.moving, P.step), P.x, P.y, P.face, P.dir) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
+      const drawFig = f => f.cut ? drawFigure(f.sheet, walkFrame(f.sheet, f.p.moving, f.p.step), f.p.x, f.p.y, f.p.face, f.p.dir) : f.me ? drawFigure(hero, walkFrame(hero, P.moving, P.step), P.x, P.y, P.face, P.dir) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face, f.p.dir);
       const list = [];
       for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (!OMf(o[0])[6] && o[1] > xa && o[1] < xb) list.push(o);
       let floor = 0;
@@ -1086,7 +1149,12 @@
       }
       if (cut) { cutDrawSpeaker(time); cutDrawFade(); }
       const t = paused || !elSay.hidden || pending || (opt.canAct && !opt.canAct()) ? null : facing();
-      if (t) { elTip.hidden = false; elTip.textContent = t.npc ? t.npc.name : t.spot ? t.spot.label : (de ? 'ansehen' : 'look'); elTip.style.left = (t.x - cam.x) * scale + 'px'; elTip.style.top = ((t.npc ? t.npc.y - 24 : t.top) - cam.y) * scale - 2 + 'px'; } else elTip.hidden = true;
+      // Kein Ziel vor der Nase, aber eine Tür in der Nähe: der Name des Gebäudes als Schild über der Tür (Spielgestalter 8.12.2026:
+      // „Nähert man sich einem Gebäude, soll, wie bei den Stamp Booths, dessen Name als Pop-up erscheinen“)
+      const dt = t || cut || paused || !elSay.hidden || pending || A.inside || (opt.canAct && !opt.canAct()) ? null : doorTip();
+      if (t) { elTip.hidden = false; elTip.textContent = t.npc ? t.npc.name : t.spot ? t.spot.label : (de ? 'ansehen' : 'look'); elTip.style.left = (t.x - cam.x) * scale + 'px'; elTip.style.top = ((t.npc ? t.npc.y - 24 : t.top) - cam.y) * scale - 2 + 'px'; }
+      else if (dt) { elTip.hidden = false; elTip.textContent = dt.name; elTip.style.left = (dt.x - cam.x) * scale + 'px'; elTip.style.top = (dt.y - cam.y) * scale - 2 + 'px'; }
+      else elTip.hidden = true;
       let v = pending ? (fade <= 1 ? fade : 2 - fade) : 0;
       if (timeFx) {                                        // das Licht wechselt: vier harte Stufen ab, tauschen, vier auf
         timeFx.t += 0.04;
@@ -1217,6 +1285,7 @@
       D, P, area, hitIn, goTo, goPlace, setPeople, say, shrink, root, picture, pictureReady, sheetsReady, sheetsLoad,
       // Prüfhilfe: welche Objektblätter gerade im Speicher liegen ([{ file, px }]) und ob das Bild auf Blätter wartet
       sheetsNow: () => [...shStore.values()].filter(e => e.img).map(e => ({ file: e.f, px: e.px })), get veiled() { return veil; },
+      get camNow() { return { x: cam.x, y: cam.y, at: cut && cut.camAt, sp: cut && cut.speaker, hurry: !!(cut && cut.hurry) }; },   // Prüfhilfe: Kamera
       get A() { return A; }, get people() { return people; },
       setHero(c) { hero = c; }, inner, route, setTime, get phase() { return phase; }, relight: () => applySheets(),
       // people who walk behind the player ({ id, name, sprite }); they follow his trail and block nothing

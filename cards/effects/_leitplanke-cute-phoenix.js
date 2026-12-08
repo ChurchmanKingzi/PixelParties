@@ -30,8 +30,10 @@
 //                            wenn der Treffer ihn tötet und sich lohnt — außer der Treffer
 //                            würde stattdessen einen gegnerischen Helden besiegen (dann
 //                            entscheiden die gelernten Werte)
-//    zielAnpassen / antwort  erzwungene Wahl eigener Ziele (Gathering Storm, Bottled Lightning):
-//                            Bird hinein, solange kein Phoenix draußen ist; Phoenix heraus
+//    zielAnpassen / antwort  erzwungene Wahl eigener Ziele: nur noch, wo die allgemeine Rangfolge (`_cpu-eigenschaden.js`,
+//                            Spielgestalter 8.12.2026: Tod nützt → immun → Tod abwendbar → kleinster Wert) nicht greift
+//                            (Prompt ohne Schadensangabe); sie kennt Bird (`todNuetzt`) und Phoenix (`todAbwendbar`) selbst.
+//                            Sonst: Bird hinein, solange kein Phoenix draußen ist; Phoenix heraus
 //    abwurfWert              Abwurf-Reihenfolge: Skull Necklace tötet den Bird (sofort bzw. als
 //                            Zusatz-Kosten von Mini) oder wird wie Gravedigger Slap für ihn aufgehoben; Karten mit
 //                            Abwurf-Effekt (Glass of Marbles, Cute Cat, Cute Dog) und Kreaturen
@@ -69,6 +71,8 @@
 // ═══════════════════════════════════════════
 
 'use strict';
+
+const EigenSchaden = require('./_cpu-eigenschaden');
 
 const BIRD = 'Cute Bird';
 const PHOENIX = 'Cute Phoenix';
@@ -389,6 +393,7 @@ function zielAnpassen(engine, pi, { validTargets, config } = {}, picked) {
   if (!Array.isArray(picked) || picked.length === 0 || !Array.isArray(validTargets)) return undefined;
   if (config?.isHealing || config?.cancellable) return undefined;
   if (!validTargets.every(t => t && t.owner === pi)) return undefined;   // nur Wahlen unter eigenen Zielen
+  if (EigenSchaden.gilt(engine, pi, validTargets, config)) return undefined;   // die allgemeine Rangfolge hat entschieden
   const schaden = schadenDerWahl(engine, pi, config);
   if (schaden <= 0) return undefined;
   const titel = config?.title || config?.source;
@@ -433,6 +438,7 @@ function kettenWahl(engine, pi, pd) {
   const ziele = pd.targets || [];
   const schaeden = pd.damages || [];
   if (ziele.length === 0 || schaeden.length === 0 || !ziele.every(t => t && t.owner === pi)) return undefined;
+  if (schaeden.some(d => d > 0)) return undefined;   // allgemeine Rangfolge (`_cpu-eigenschaden.js`, `kettenWahl`)
   const n = Math.min(schaeden.length, ziele.length);
   const vogel = phoenixDraussen(engine, pi) ? null
     : eigene(engine, pi, BIRD).filter(b => !(b.counters?.negated || b.counters?.nulled)).map(b => zielVon(ziele, b)).find(Boolean);

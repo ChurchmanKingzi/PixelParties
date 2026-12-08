@@ -938,6 +938,33 @@ scene("chat_inya", {
         NOTE("inya", "Does her best thinking with a rabbit sitting on her deck box."),
         { time: 2 },
       ] },
+      { text: "\"Inya. Like Card Game Player Inya?\"", when: (s)=>!s.flags["chat_inya_hero"], steps: [
+        { say: "rowan", text: "\"Inya. Like Card Game Player Inya?\"" },
+        { say: "inya", text: "\"Yeah, yeah, I know.\" Before you have finished the name, fast and bored, as if she has said it a thousand times. \"Same name. I don't play it. Don't care.\"" },
+        { text: "Her sleeves have come down over her knuckles." },
+        LEARN("inya_x_hero_card"),
+        { choice: [
+          { text: "\"Fair enough. Next question, then.\"", steps: [
+            { say: "rowan", text: "\"Fair enough. Next question, then.\"" },
+            { text: "She looks at you for a second as if she is waiting for the rest of it. There isn't any. Her shoulders come down half an inch." },
+            { say: "inya", text: "\"…Okay. Next question.\"" },
+            AFF("inya", 1, "Let the card go")
+          ] },
+          { text: "\"Shame. Spells into Buddy Tokens, no damage while she has one. She'd be good in a bunny deck.\"", steps: [
+            { say: "rowan", text: "\"Shame. Spells into Buddy Tokens, no damage while she has one. She'd be good in a bunny deck.\"" },
+            { say: "inya", text: "\"Then *you* play her.\" Flat. \"I've got Bubbles. Bubbles is better.\"" },
+            { text: "That is the end of the subject; she makes very sure of it." }
+          ] },
+          { text: "\"Come on. Nobody says 'don't care' that fast about something they don't care about.\"", steps: [
+            { say: "rowan", text: "\"Come on. Nobody says 'don't care' that fast about something they don't care about.\"" },
+            { text: "The hood of the mint-green hoodie comes up, both hands, all the way." },
+            { say: "inya", text: "\"I say it fast because I've said it a thousand times.\" From inside the hood. \"Lots of people are called Inya. Next question or go away.\"" },
+            AFF("inya", -1, "Pushed past 'don't care'")
+          ] },
+        ] },
+        { flag: "chat_inya_hero" },
+        { time: 1 },
+      ] },
       { text: "Steer the talk to cards.", when: (s)=>!s.flags["deck_known_inya"], steps: [
         { scene: "deck_inya" },
       ] },
@@ -1036,7 +1063,7 @@ scene("post_inya", {
 scene("ferry_tomi", {
   steps: [
     { when: (s)=>!!s.flags["met_tomi"], jump: "again" },
-    { text: "He is small and quick, a yellow bandana knotted over spiky black hair, a canvas bag of binders at his hip. He has the cheerful, unhurried eyes of someone who is already counting what you have in your pockets." },
+    { text: "He is small and quick, a yellow bandana knotted over spiky blue-black hair, a canvas bag of binders at his hip. He has the cheerful, unhurried eyes of someone who is already counting what you have in your pockets." },
     { text: "He is sitting on the back of a bench rather than the seat, so that he can see the whole saloon at once. A pencil is tucked behind one ear. Another is in his hand. A third, you suspect, is somewhere about his person." },
     { text: "On his knee lies a binder, open to a page of tight columns of names and figures. People keep leaning in, whispering, and leaning out again, having parted with something." },
     LEARN("tomi_1"),
@@ -1086,6 +1113,15 @@ scene("ferry_tomi", {
     { say: "tomi", text: "\"Noted's fine! Noted's free!\" He waves the pencil at a very straight-backed girl in a black jacket, who does not wave back. \"She's been noting me since the harbor. I've got four to one on which paragraph I am. She won't take it.\"" },
     LEARN("anni_habit"),
     { flag: "tomi_anni_odds" },
+    { text: "A thin girl with a clipboard has stopped at Tomi's elbow on her way to the galley. She reads his open page upside down, faster than he can turn it." },
+    { when: (s)=>!!s.flags["met_livvie"], say: "livvie", text: "\"Quick thing — your 'sits down' and your 'doesn't' come to a hundred and six.\"" },
+    { when: (s)=>!s.flags["met_livvie"], say: "livvie", alias: "Girl with a clipboard", text: "\"Quick thing — your 'sits down' and your 'doesn't' come to a hundred and six.\"" },
+    { say: "tomi", text: "\"That's the house's six.\"" },
+    { when: (s)=>!!s.flags["met_livvie"], say: "livvie", text: "\"Then write 'house, six' at the bottom. People can read. They just don't.\" She is already walking on. \"I check sums. A coin a page.\"" },
+    { when: (s)=>!s.flags["met_livvie"], say: "livvie", alias: "Girl with a clipboard", text: "\"Then write 'house, six' at the bottom. People can read. They just don't.\" She is already walking on. \"I check sums. A coin a page.\"" },
+    { text: "For one second the patter stops completely. Then Tomi writes HOUSE, 6 at the foot of the page, very neatly, and looks after her with enormous respect." },
+    { say: "tomi", text: "\"A coin a page. On my own book. On my own boat.\" He sounds delighted. \"Find out her name for me, Wildcard. I'll owe you one.\"" },
+    LEARN("livvie_x_checks_tomi"),
     { say: "tomi", text: "\"Now. Professional question. One duffel, a rain jacket, and a starter pouch same as everybody's. What do you do with a pouch, Wildcard?\"" },
     { choice: [
       { text: "\"Keep it shut, mostly.\"", steps: [
@@ -2883,7 +2919,7 @@ scene("isle_anni", {
     { when: (s)=>!!s.flags["met_anni"], say: "anni", text: "\"The ferry came to nineteen. I handed the list in at the porter's lodge.\" Her mouth goes thin. \"He said 'thank you, miss,' and put it under a mug.\"" },
     MET("anni", "Anneliese Brandt"),
     { show: "hana" },
-    { text: "Through the open door you can see a round table under a ring of lights, and beside it a young woman with a sleek black bob and red-framed glasses, standing by a high-backed chair." },
+    { text: "Through the open door you can see a round table under a ring of lights, and beside it a young woman with a sleek indigo-black bob and red-framed glasses, standing by a high-backed chair." },
     { say: "anni", text: "\"That is Ms Kirishima. Rules and Judging. I have been watching her for forty minutes, and I have not written anything down for ten.\"" },
     { say: "anni", text: "\"She told a boy not to narrate his emotions. He was crying at the time. He stopped. I should very much like to know how that is done.\"" },
     LEARN("hana_1", "anni_x_admires_hana"),

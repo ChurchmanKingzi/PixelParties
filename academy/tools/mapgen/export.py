@@ -177,6 +177,8 @@ PL = {k: v for A in WIDE for k, v in A.get('pl', {}).items()}
 PL.update(w5_salon.PL)
 for A in areas.AREAS + WIDE:
     M = built(A)
+    if A.get('ndoors') is not None and 'ndoors' not in M:  # an area whose further doors were added later (campus_west: Domes 3 and 4)
+        M['ndoors'] = A['ndoors']
     doors = []
     for k, (name, pid, x, y, ddx, ddy, dpx, dpy) in enumerate(M['doors']):
         name = m3.EXTRA.get(name, {}).get('base', name)

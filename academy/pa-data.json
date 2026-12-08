@@ -4692,7 +4692,7 @@
      "dur": 15,
      "place": "chuck_workshop",
      "title": "The half-door is open: tea is poured",
-     "gm": "Behind the Design Lab the top half of the workshop door stands open, which is the whole invitation. Inside: a kettle, mismatched mugs, twenty people on stools, crates and the floor. Wren [wren] pours tea in her pajamas. Chuck Kaboom [chuck] cannot find his glasses, his notes or the sugar and is happy about all three. Inya [inya] sits at the very back, being an ordinary fan. First chance to see the Founder up close: let Rowan find a seat and look at the walls. @clock 5–10.",
+     "gm": "Behind the Design Lab the top half of the workshop door stands open, which is the whole invitation. Inside: a kettle, mismatched mugs, twenty people on stools, crates and the floor. Wren [wren] pours tea in her pajamas. Chuck Kaboom [chuck] cannot find his chalk, his notes or the sugar and is happy about all three. Inya [inya] sits at the very back, being an ordinary fan. First chance to see the Founder up close: let Rowan find a seat and look at the walls. @clock 5–10.",
      "ev": "story_hour_first"
     },
     {
@@ -11927,7 +11927,7 @@
     "room": "B7",
     "romance": false,
     "deck": "Gather That Storm!",
-    "look": "Lean, a little underfed-looking, dark hair that never quite dries flat, gray-green eyes that watch hands instead of faces. His red Competitive Play jacket, with the plain gray collar of the Commons, is second-hand and one size long in the sleeve; his phone has a crack running corner to corner across the screen.",
+    "look": "Lean, a little underfed-looking, springy brown curls that never quite dry flat, blue eyes that watch hands instead of faces. His red Competitive Play jacket, with the plain gray collar of the Commons, is second-hand and one size long in the sleeve; a battered brown satchel rides at his hip, and his phone has a crack running corner to corner across the screen.",
     "voice": "The player writes every word Rowan says. The game master only ever describes what others notice about him: he is dry, he observes before he speaks, and his hands give him away at a table.",
     "lines": [],
     "intro": "The Wildcard kid: got in through the online qualifier two weeks after admissions closed, known on the ladder as Best_Tarleinn.",
@@ -12032,7 +12032,7 @@
     "room": "A hammock in his workshop",
     "romance": false,
     "deck": "Cute Biseria (cute Creatures under Barker, Cute Princess Mary and Kazena, with an Embodiment of Biseria at the end)",
-    "look": "Wiry and sun-browned, with wild white hair, a huge white mustache and round orange-tinted glasses that make his eyes look like two small sunsets. A green roll-neck jumper under a long rumpled tweed coat with chalk in the pockets — the loud floral shirts come out for warm days and grand occasions — a mug of coffee in his fist, sandals in every weather. His hands are a sailor's hands: scarred, quick, never still.",
+    "look": "Wiry, sun-browned and bald, with a liver spot on his crown, a fringe of white hair at the temples, bushy white eyebrows over small bright eyes, and a huge white mustache that runs into a short white beard and parts when he laughs, which is often. An olive-green field jacket that has been to sea more often than most sailors, dark trousers and oxblood shoes — the loud floral shirts come out for warm days and grand occasions — and a mug of coffee in his fist. His hands are a sailor's hands: scarred, quick, never still, and one of them is usually up in the air in the middle of a story.",
     "voice": "Big, warm and wandering: he starts in the middle of a story, loses the thread on purpose and arrives somewhere better. A showman's volume, a sailor's plain words, and a habit of answering a different question from the one asked. When he is serious the voice drops by half and the sentences get short. RARE habit (once in a scene at most; most scenes go without it): a first-person memory of something that only ever happened on a card.",
     "lines": [
      "When Tarleinn and I crossed the Sandlands — no, sit, this is relevant — we had one canteen and a deck of forty. Guess which one we rationed.",
@@ -12154,7 +12154,7 @@
     "bonds": {
      "inya": {
       "label": "family",
-      "text": "His granddaughter, the person he most wants to deserve — and the one he has told least.",
+      "text": "His granddaughter, the person he most wants to deserve — and the one he has told least. He drew 'Card Game Player Inya' after her when she was fourteen, as the best present he knew how to give, and still does not understand why she dyed her hair the summer it was printed.",
       "public": false,
       "from": 0
      },
@@ -12289,13 +12289,14 @@
     "room": "B3",
     "romance": true,
     "deck": "Hop & Pop (bunnies)",
-    "look": "Petite, with long mint-green hair in two low tails held by a bunny hairclip and big amber eyes that narrow when she is calculating. She wears an oversized hoodie over the uniform, sleeves past her knuckles, and a bunny keychain swings from her deck box. She sits cross-legged on every chair.",
-    "voice": "Quick, bright and competitive, in short sentences that stack up into an argument. She states bunny facts in the flat tone other people keep for tax law, sulks for about four seconds when she loses a point, and laughs before the sulk is finished. Suspicious of compliments, generous with rematches. RARE habit (once in a scene at most; most scenes go without it): a one-word verdict ('Rude.') on a point she has just conceded.",
+    "look": "Petite, with long mint-green hair in two low tails tied with pink bobbles, a white bunny hairclip on top, and big amber eyes that narrow when she is calculating. She wears an oversized mint-green hoodie under the red jacket, its sleeves often pulled down past her knuckles, and a bunny keychain swings from her deck box. She sits cross-legged on every chair.",
+    "voice": "Quick, bright and competitive, in short sentences that stack up into an argument. She states bunny facts in the flat tone other people keep for tax law, sulks for about four seconds when she loses a point, and laughs before the sulk is finished. Suspicious of compliments, generous with rematches. THE HERO CARD: anybody who brings up 'Card Game Player Inya' gets the same answer, fast and bored, before they have finished: 'Yeah, yeah, I know. I don't play it. Don't care.' Then a new subject, at once. Pushing past that is the quickest way to lose her for the day. RARE habit (once in a scene at most; most scenes go without it): a one-word verdict ('Rude.') on a point she has just conceded.",
     "lines": [
      "You kept the removal for the wrong bunny. That one was the decoy. They're all the decoy — that's the deck.",
      "Rude. Accurate, but rude.",
      "A rabbit can turn ninety degrees at full speed. Name one of your storm clouds that can do that.",
-     "Don't let me win. If you let me win I'll know, and I'll never speak to you again, and I'll still take the win."
+     "Don't let me win. If you let me win I'll know, and I'll never speak to you again, and I'll still take the win.",
+     "Yeah, yeah, I know. Same name. I don't play it, I don't care. Next question."
     ],
     "intro": "A first-year from bungalow 3, enrolled as Inya Bell: tiny, fiercely competitive, and completely serious about rabbits.",
     "traits": [
@@ -12336,18 +12337,23 @@
      },
      {
       "id": "inya_8",
-      "text": "There is a Hero card called 'Card Game Player Inya', printed when she was six, and she has never put it in a deck.",
-      "how": "After her surname is public; she brings it up herself if she trusts you."
+      "text": "Chuck designed the Hero 'Card Game Player Inya' after her when she was fourteen: long blond hair, two big white bows, a sailor collar, a card table. She has never put it in a deck.",
+      "how": "Anyone mentions the Hero; she cuts them off ('Yeah, yeah, I know. I don't play it. Don't care.') and nothing more. That the card is HER is part of the big reveal with her surname: before it, nobody says it and nobody remarks on a resemblance. The only hints are her own tells, for players who look: bring the Hero to a game against her and her eyes stay on it, her thumb goes to the end of a mint tail, and that Hero goes down first ('Nothing personal'); give her the card and she does the same, then files it face down at the back of her deck box."
      },
      {
       "id": "inya_9",
       "text": "She wants a pro title won under a name nobody handed her, and would rather lose than be waved through.",
       "how": "After Day 19, alone."
+     },
+     {
+      "id": "inya_10",
+      "text": "The mint green is dye. She did it herself the summer the card came out, so that nobody would ever hold it up next to her face, and she redoes it every three weeks.",
+      "how": "Only after her surname is public (the reveal comes first), and only from her, once she is a Friend."
      }
     ],
-    "secret": "Inya is Chuck's only grandchild. Her mother, Margit Bell-Kowalczyk, is Chuck's estranged daughter, a tournament organizer who raised Inya on the convention circuit and taught her that 'Kaboom' is a brand, not a family. Inya adores her grandfather and has seen him perhaps forty days in her life, most of them childhood summers on the island (Silas taught her to fish off the lighthouse rocks; Wren's predecessor let her sort cards in the workshop). Her wound: every adult who was ever kind to her turned out to be kind to the name. At eleven she overheard a judge say 'give the kid the ruling, it's his granddaughter' and has never trusted a win since. The mint hair, the hoodie and the mother's surname are armor; so are the bunnies, which are also simply true. The lie she lives: that she can keep the two halves of her life apart and be only 'Inya Bell, Commons, rank 140-something'. She knows nothing of the portal, the other world or what her grandfather lived through: only that he has 'stories he won't finish' and a locked drawer.\nArc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who mocked her start bowing; a couple of Commons kids feel lied to. She hides at beach_cove and plays worse for a week. Whoever treats her exactly as before becomes permanently important to her. After the bang she is curious, not scared. Canon v2: she is among the very competitive people the Visitor takes early, because she will not let any challenge pass; if she falls, winning back her memories is one of the strongest reasons to face it. (Details OPEN.)",
+    "secret": "Inya is Chuck's only grandchild. Her mother, Margit Bell-Kowalczyk, is Chuck's estranged daughter, a tournament organizer who raised Inya on the convention circuit and taught her that 'Kaboom' is a brand, not a family. Inya adores her grandfather and has seen him perhaps forty days in her life, most of them childhood summers on the island (Silas taught her to fish off the lighthouse rocks; Wren's predecessor let her sort cards in the workshop). Her wound: every adult who was ever kind to her turned out to be kind to the name. At eleven she overheard a judge say 'give the kid the ruling, it's his granddaughter' and has never trusted a win since. THE HERO CARD: when she was fourteen her grandfather drew a Hero after her, 'Card Game Player Inya' (blond, white bows, a sailor collar, a girl at a card table), meant as the nicest present he knew how to give. It was printed the next year, and from then on strangers at every convention held it up next to her face. She dyed her hair mint that summer so that nobody could. (Her own color is blond. Keep that and the card's origin for the surname reveal; before it, nobody notices a resemblance; the only hints are her own small tells around the card, see inya_8.) Her terror is being a nepo baby: the girl who was literally printed into the game by her grandpa. So the card is the one subject she cannot be easy about; she shuts it down before the sentence is finished ('Yeah, yeah, I know. I don't play it. Don't care.'), which is the surest sign that she does. The mint hair, the hoodie and the mother's surname are armor; so are the bunnies, which are also simply true. The lie she lives: that she can keep the two halves of her life apart and be only 'Inya Bell, Commons, rank 140-something'. She knows nothing of the portal, the other world or what her grandfather lived through: only that he has 'stories he won't finish' and a locked drawer.\nArc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who mocked her start bowing; a couple of Commons kids feel lied to. She hides at beach_cove and plays worse for a week. Whoever treats her exactly as before becomes permanently important to her. After the bang she is curious, not scared. Canon v2: she is among the very competitive people the Visitor takes early, because she will not let any challenge pass; if she falls, winning back her memories is one of the strongest reasons to face it. (Details OPEN.)",
     "wants": "To earn a pro seat under a name that opens no doors for her.",
-    "fears": "That she has never actually won anything, and that everyone but her has always known it.",
+    "fears": "That she has never actually won anything, and that everyone but her has always known it. That she is only in the game because her grandfather drew her into it.",
     "crush": null,
     "crushNote": null,
     "crushPace": null,
@@ -12363,6 +12369,7 @@
     "dislikes": [
      "Being let win, or 'going easy'",
      "Any mention of her surname as a favor, a threat or a compliment",
+     "Anybody holding 'Card Game Player Inya' up next to her face",
      "Asking her to get something from her grandfather",
      "Reverent voices",
      "Jokes about rabbits as food",
@@ -12505,7 +12512,7 @@
     "duel": {
      "skill": 5,
      "style": "Goes wide and fast with cheap bunnies and makes every removal Spell feel wasted; Bunny Bombs ticking in the back punish anyone who races. Far better than a first-year should be at sequencing, weaker at long grinding games.",
-     "tilt": "Suspecting her opponent is holding back, or hearing her surname from the crowd — she overextends to 'prove it' and walks into board wipes."
+     "tilt": "Suspecting her opponent is holding back, or hearing her surname from the crowd, or seeing 'Card Game Player Inya' across the table — she overextends to 'prove it' and walks into board wipes."
     },
     "range": "Rabbits and winning are two notes among many: matchup talk, stories from the convention circuit, fierce loyalty to the row, crunchy snacks, teasing, impatience with anyone who goes easy on her. 'Rude.' once a scene at most.",
     "anime": [
@@ -12542,16 +12549,20 @@
     "room": "Spectral Tower, upper floors",
     "romance": false,
     "deck": "Cool Gang (Thorad)",
-    "look": "Tall and athletic, with a short platinum-blonde undercut and ice-blue eyes that settle on a person and stay there. She wears the red Competitive Play jacket open, its white Spectral collar edged in thin gold, the captain's armband pushed up over the sleeve, and a calm half-smile that never tips into smugness. She moves like someone who has never needed to hurry. On a Monday the Pro League's accreditation lanyard is often still in her jacket pocket.",
-    "voice": "Low, level and economical. She says exactly what she means and then stops, which unsettles people more than volume would; she asks one precise question in place of small talk and listens to the whole answer. Kind without softness, never raised. RARE habit (once in a scene at most; most scenes go without it): a quiet 'Good.' when someone surprises her.",
+    "look": "Tall and athletic, with long dark-blue hair worn loose under a thin gold circlet and ice-blue eyes that settle on a person and stay there. Then the smile, which is the famous part: warm, even, the same on every Kaboom Pro League poster and in every interview, and almost never anywhere near her eyes. She wears the red Competitive Play jacket open, its white Spectral collar edged in thin gold, the captain's armband pushed up over the sleeve. She moves like someone who has never needed to hurry. On a Monday the Pro League's accreditation lanyard is often still in her jacket pocket.",
+    "voice": "THREE FACES (see 'faces'). In public, which is almost always: the perfect lady. Warm, gracious, flawless and media-trained; she remembers names, thanks everybody, answers every question with a complete, pleasant, quotable sentence and gives nothing away; the smile never slips and almost never reaches her eyes. In private, with the very few she lets see it: low, level and economical, abruptly honest, moody and quick; she says exactly what she means and then stops, asks one precise question in place of small talk and lets the boredom show. Cornered at a table: short, hard and fast, with no courtesy left at all. Never loud in the first two. RARE habit (once in a scene at most; most scenes go without it): a quiet 'Good.' when someone surprises her; it belongs to the real face, and the smile drops for it.",
     "lines": [
+     "Thank you so much. It was a wonderful match, and I learned a great deal from it. Please give my best to everyone at home.",
+     "What a lovely question. Honestly? The team deserves every bit of it. I'm just the one they photograph.",
      "You saw the line on turn four and didn't take it. Why? I'm not criticizing. I want to know what you were afraid of.",
      "Oh. Good. Do that again.",
      "Willas is on the team because I trust him with my back. If you'd like the seat, come and take it from him at a table. Don't take it in a hallway.",
      "I've won everything here twice. I'd trade all of it for one game I didn't know the end of.",
-     "The league's harder than here. It's still a game I know the end of."
+     "The league's harder than here. It's still a game I know the end of.",
+     "No. Sit down. We're not finished.",
+     "Don't you dare get up from that table."
     ],
-    "intro": "Battle Team captain and fourth-year, Ladder rank one for two full years and already winning in the Kaboom Pro League at weekends: the most talked-about student on the island, and almost never seen. Close up, once she comes to you, surprisingly easy to talk to.",
+    "intro": "Battle Team captain and fourth-year, Ladder rank one for two full years and already winning in the Kaboom Pro League at weekends: the most talked-about student on the island, and almost never seen. In public a flawless, smiling idol; close up, once she comes to you, something much more restless.",
     "traits": [
      {
       "id": "lilia_1",
@@ -12597,9 +12608,29 @@
       "id": "lilia_9",
       "text": "She leaves the island every Friday at dusk on the Pro League's white launch and comes back late on Sunday night; she heads the league's individual table and has never once mentioned a result on campus.",
       "how": "Common knowledge from Day 1: the registrar, the board, Bex's stream, the poster on the job board."
+     },
+     {
+      "id": "lilia_10",
+      "text": "In public she is the perfect captain: always smiling, always gracious, flawless in every interview, and the smile almost never reaches her eyes.",
+      "how": "Common knowledge from Day 1 (her Pro League interviews on Bex's stream, the poster over the job board). That it stops at her mouth: Bex, who has frozen the frames, or anybody who watches her closely once she has appeared."
+     },
+     {
+      "id": "lilia_11",
+      "text": "Away from an audience she is moody, restless and bored nearly past bearing, and says exactly what she thinks; a strong opponent is the only thing that has ever given her a kick.",
+      "how": "After the recruitment, alone with her; Saoirse hints at it first ('drowning standing up')."
+     },
+     {
+      "id": "lilia_12",
+      "text": "Cornered at a table, the manners go completely: she turns ferocious and ruthless, fixed on nothing but winning, and does not care who sees.",
+      "how": "Only by taking a real decision point from her (lilia_e3), or from Isolde, who has met it once and has not forgotten."
+     },
+     {
+      "id": "lilia_13",
+      "text": "The league's media office trained her for the cameras in her first season; she can still run the whole drill in her sleep: name, thanks, team, no results.",
+      "how": "Willas or Saoirse; at Friend she does an impression of herself, perfectly, and it is not entirely a joke."
      }
     ],
-    "secret": "PRESENCE (read first; the full rule is under 'presence'): until the recruitment she is talked about constantly and never seen — no lines, no scene, no face in a crowd; at most a distant figure. Her first appearance is the recruitment, or by default the North Crown friendly on Day 68.\nLilia's wound is not a tragedy; it is an absence. She has been the best in every room since she was fifteen, and winning stopped teaching her anything about three years ago. She plays at seventy per cent and still wins, and has begun to suspect there is nothing behind the door she has been knocking on. The Kaboom Pro League was supposed to be the door. She has played its weekends since the start of her third year, on a student license, as an individual entrant: the professionals are better than students, and at seventy per cent she beats them too. She heads the individual table, the league puts her face on posters, and on the launch home on Sunday nights she feels exactly what she felt before. The degree she finishes pro forma: compulsory classes, top marks, nothing else. The league belongs to Kaboom Entertainment, whose board Lucian Marrow represents; she has never given that a thought. Graduation is a deadline: before she leaves she wants one person who can beat her when she holds nothing back, so that she knows the game is bigger than she is. She scouts every intake for that person — from a distance, through Dom's one-page sheets and Kenji's tapes, because the moment she walks into a room the room plays her instead of the game — patiently, kindly, and with a hunger she does not show; when she finds someone worth it she goes to them herself, which she has done for nobody in four years. The contradiction: she is the most generous teacher on the island and she is using everyone she teaches as an audition. Willas is the one part of her life that is not about being best — he was kind to her in first year when she was an awkward baker's daughter with a strange accent and no friends, and he has never once asked her to make him better. She would burn the team down for him and nobody understands that this is not weakness. Her captain's card, a first-print Thorad that Chuck gave her when she took the armband, is the most valuable thing she owns; she thinks of it as a nice old card. Canon v2: she is also one of the students Chuck personally invites to become an Umbra this year (the recruiting scenes are OPEN); once he has told her about the portal she is a target the Visitor must never win (GUEST.portalDanger). Private joke: they call the captain's armband 'the napkin', because he once used it as one.\nThe dark turn: she is the first strong player to notice that '{H:full}' is suddenly interesting (from Dom's tryout page on Day 33 and Kenji's sixty replays, somewhere around Day 45, without having seen {H:him} play in person), and she is pleased — which is the terrible part. She is slow to connect {H:him} with the Assimilated, and even then a part of her thinks: finally. A Charter Duel with the Visitor would be the game she has waited for, and it plays for memories. If Willas is taken in her place (OPEN beat, see willas), she breaks for about a week (does not leave the suite; Saoirse feeds her) and then goes cold: precise, sleepless, and set on winning back what was taken whatever it costs (her part in the final contest is OPEN). She does not want saving. She can be persuaded only by a rival she respects standing in the way with a better plan — that is what Rowan is for. If Rowan has earned Trusted she will play second chair to him, and it is the hardest thing she ever does. She stops taking the league launch the weekend the Visitor takes someone from the team (by default Kenji; when depends on play) and does not take it again this year; the league lists her as 'on leave'. (When and whether any of this happens depends on the conflicts in play; the old fixed dates are gone.)",
+    "secret": "THREE FACES (the author's core note; full text under 'faces'): the idol everybody knows, the bored and restless real Lilia under it, and a third, ruthless face that comes out only when she is cornered at a table. Write her public scenes as the idol, her private scenes as the real one, and keep the third for the moments that cost her something.\nPRESENCE (read first; the full rule is under 'presence'): until the recruitment she is talked about constantly and never seen — no lines, no scene, no face in a crowd; at most a distant figure. Her first appearance is the recruitment, or by default the North Crown friendly on Day 68.\nLilia's wound is not a tragedy; it is an absence. She has been the best in every room since she was fifteen, and winning stopped teaching her anything about three years ago. She plays at seventy per cent and still wins, and has begun to suspect there is nothing behind the door she has been knocking on. The Kaboom Pro League was supposed to be the door. She has played its weekends since the start of her third year, on a student license, as an individual entrant: the professionals are better than students, and at seventy per cent she beats them too. She heads the individual table, the league puts her face on posters, and on the launch home on Sunday nights she feels exactly what she felt before. The degree she finishes pro forma: compulsory classes, top marks, nothing else. The league belongs to Kaboom Entertainment, whose board Lucian Marrow represents; she has never given that a thought. Graduation is a deadline: before she leaves she wants one person who can beat her when she holds nothing back, so that she knows the game is bigger than she is. She scouts every intake for that person, with the smile on for everybody else — from a distance, through Dom's one-page sheets and Kenji's tapes, because the moment she walks into a room the room plays her instead of the game — patiently, kindly, and with a hunger she does not show; when she finds someone worth it she goes to them herself, which she has done for nobody in four years. The contradiction: she is the most generous teacher on the island and she is using everyone she teaches as an audition; the idol is perfectly sincere, and it is still a performance. What she is really looking for is somebody who can make the third face come out and still be sitting there afterwards. Willas is the one part of her life that is not about being best — he was kind to her in first year when she was an awkward baker's daughter with a strange accent and no friends, and he has never once asked her to make him better. She would burn the team down for him and nobody understands that this is not weakness. Her captain's card, a first-print Thorad that Chuck gave her when she took the armband, is the most valuable thing she owns; she thinks of it as a nice old card. Canon v2: she is also one of the students Chuck personally invites to become an Umbra this year (the recruiting scenes are OPEN); once he has told her about the portal she is a target the Visitor must never win (GUEST.portalDanger). Private joke: they call the captain's armband 'the napkin', because he once used it as one.\nThe dark turn: she is the first strong player to notice that '{H:full}' is suddenly interesting (from Dom's tryout page on Day 33 and Kenji's sixty replays, somewhere around Day 45, without having seen {H:him} play in person), and she is pleased — which is the terrible part. She is slow to connect {H:him} with the Assimilated, and even then a part of her thinks: finally. A Charter Duel with the Visitor would be the game she has waited for, and it plays for memories. If Willas is taken in her place (OPEN beat, see willas), she breaks for about a week (does not leave the suite; Saoirse feeds her) and then goes cold, the cornered face with nothing left to hold it in: precise, sleepless, ruthless, and set on winning back what was taken whatever it costs (her part in the final contest is OPEN). She does not want saving. She can be persuaded only by a rival she respects standing in the way with a better plan — that is what Rowan is for. If Rowan has earned Trusted she will play second chair to him, and it is the hardest thing she ever does. She stops taking the league launch the weekend the Visitor takes someone from the team (by default Kenji; when depends on play) and does not take it again this year; the league lists her as 'on leave'. (When and whether any of this happens depends on the conflicts in play; the old fixed dates are gone.)",
     "wants": "One opponent who can beat her at her best before she graduates.",
     "fears": "That there is nobody, and that she has given her life to a game she has already finished.",
     "crush": "willas",
@@ -12613,7 +12644,9 @@
      "Early mornings, plain bread, black coffee",
      "Honest answers to her one precise question",
      "People who look after Georgie",
-     "Hearing about a game she did not see from someone who can tell it properly"
+     "Hearing about a game she did not see from someone who can tell it properly",
+     "People who talk to her and not to the poster",
+     "A game that makes her stop smiling"
     ],
     "dislikes": [
      "Flattery, and any attempt to flirt with her",
@@ -12622,7 +12655,9 @@
      "Players who quit when behind",
      "Being treated as a trophy rather than an opponent",
      "Wasted talent",
-     "Being asked about the Pro League, prize money or autographs"
+     "Being asked about the Pro League, prize money or autographs",
+     "Being told how gracious she is",
+     "Cameras after a match"
     ],
     "gifts": [
      "Card: Coffee",
@@ -12641,13 +12676,13 @@
        "The captain does not come to anybody. If she ever comes to you, it will be because of something you did at a table.",
        "Make a name for yourself — the Cup, the top of the Ladder, a ranked win over someone on the team — and when she asks about your mistake, tell the truth."
       ],
-      "gm": "STAGING (her first appearance; it should feel like the weather changing). WHEN: the first weekday evening, Monday to Thursday, after lilia_due is set, never on the same day and never before Day 22; she is on the league launch from Friday dusk to Sunday night, so a name made at the weekend waits for Monday and the island talks about it in the meantime. THE HERALD (that morning, two beats at most): Zeynep [zeynep] mentions at the registrar's table that the captain sent down for Rowan's game sheets — every one of them; by breakfast it is all over the row; Willas [willas], passing on the boardwalk or the Quad, says without stopping: 'She's coming to look at you. Don't be weird about it.' Nobody knows when. WHERE: the Commons boardwalk, at the foot of the steps of Bungalow 7 — no Spectral fourth-year walks the row, and certainly not this one. If Rowan is elsewhere at that hour she finds him there instead (she has asked Keoni [keoni] where he is): the Duel Terraces, the Mess, the library steps. HOW: she comes alone, on foot, down the avenue from the Tower, in the red jacket with the gold-edged white collar and the armband pushed up, a kit bag over one shoulder. It goes quiet ahead of her in a wave. Doors open along the row; people come out onto their steps and pretend they have not; Nathan [nathan] stops in the middle of a sentence for the first time anybody can remember; Mama Odalys [odalys] comes to the kitchen door with the wooden spoon, sees who it is, and goes back in for bread. Lilia stops at the bottom of Rowan's steps and does not come up them unless she is asked. WHAT SHE SAYS (low, level, economical): she names exactly the thing he did that brought her ('Turn six of the Cup final. You held the counter and it cost you the game.'), asks her one precise question — 'What were you afraid of?' — and listens to the whole answer without helping. Then the offer, plainly: 'I get one pick a year that doesn't go through tryouts. I've never used it. Practice is in the arena at two. Come or don't. I'm on the boat on Friday.' She does not sell it and does not wait to be thanked; if he asks why him: 'Because I don't know how you'll play next week.' If he surprises her, her rare 'Good.' AFTERWARDS: she walks back the way she came and does not look round; the row stays on its steps until she is through the gate, and then everybody talks at once. By breakfast the whole island knows, and Tomi's [tomi] version is wrong in three places. The team reacts at the next practice: Willas gruffly glad, Dom cool and curious, Priya — whose seat-challenge she has declined three times — correct and hurt, Gideon (if he holds the second reserve slot) white to the lips. FLAGS: @flag lilia_met and @flag lilia_recruited; @flag team_pick when he accepts (on the spot, or later by turning up to practice); @event lilia lilia_e1 only if he answered her question honestly. VARIANTS: after Day 106 she is thinner and quicker and the seat is for the Interschool Cup squad; if Willas has been taken (OPEN beat, see willas) there is no herald, no bread and no 'Good': 'I need a board for March. It's yours.' — and she is gone."
+      "gm": "STAGING (her first appearance; it should feel like the weather changing). WHEN: the first weekday evening, Monday to Thursday, after lilia_due is set, never on the same day and never before Day 22; she is on the league launch from Friday dusk to Sunday night, so a name made at the weekend waits for Monday and the island talks about it in the meantime. THE HERALD (that morning, two beats at most): Zeynep [zeynep] mentions at the registrar's table that the captain sent down for Rowan's game sheets — every one of them; by breakfast it is all over the row; Willas [willas], passing on the boardwalk or the Quad, says without stopping: 'She's coming to look at you. Don't be weird about it.' Nobody knows when. WHERE: the Commons boardwalk, at the foot of the steps of Bungalow 7 — no Spectral fourth-year walks the row, and certainly not this one. If Rowan is elsewhere at that hour she finds him there instead (she has asked Keoni [keoni] where he is): the Duel Terraces, the Mess, the library steps. HOW: she comes alone, on foot, down the avenue from the Tower, in the red jacket with the gold-edged white collar and the armband pushed up, a kit bag over one shoulder. It goes quiet ahead of her in a wave. Doors open along the row; people come out onto their steps and pretend they have not; Nathan [nathan] stops in the middle of a sentence for the first time anybody can remember; Mama Odalys [odalys] comes to the kitchen door with the wooden spoon, sees who it is, and goes back in for bread. Lilia stops at the bottom of Rowan's steps and does not come up them unless she is asked. TWO FACES IN ONE SCENE (see 'faces'): to the row she is the idol: the smile, a gracious word for Mama Odalys's bread, Nathan's name remembered from somewhere, a wave for the steps. At the foot of Rowan's steps the smile stays exactly where it is and her eyes stop playing along. WHAT SHE SAYS (the real face, low, level, economical): she names exactly the thing he did that brought her ('Turn six of the Cup final. You held the counter and it cost you the game.'), asks her one precise question — 'What were you afraid of?' — and listens to the whole answer without helping. Then the offer, plainly: 'I get one pick a year that doesn't go through tryouts. I've never used it. Practice is in the arena at two. Come or don't. I'm on the boat on Friday.' She does not sell it and does not wait to be thanked; if he asks why him: 'Because I don't know how you'll play next week.' If he surprises her, her rare 'Good.', and for that one word the smile is gone. AFTERWARDS: the idol again, a smile and a thank-you for the whole row; she walks back the way she came and does not look round; the row stays on its steps until she is through the gate, and then everybody talks at once. By breakfast the whole island knows, and Tomi's [tomi] version is wrong in three places. The team reacts at the next practice: Willas gruffly glad, Dom cool and curious, Priya — whose seat-challenge she has declined three times — correct and hurt, Gideon (if he holds the second reserve slot) white to the lips. FLAGS: @flag lilia_met and @flag lilia_recruited; @flag team_pick when he accepts (on the spot, or later by turning up to practice); @event lilia lilia_e1 only if he answered her question honestly. VARIANTS: after Day 106 she is thinner and quicker and the seat is for the Interschool Cup squad; if Willas has been taken (OPEN beat, see willas) there is no herald, no bread and no 'Good': 'I need a board for March. It's yours.' — and she is gone."
      },
      {
       "id": "lilia_e2",
       "stage": 2,
       "title": "Seventy per cent",
-      "condition": "After the recruitment (lilia_recruited): turn up to team practice on at least three afternoons (or reach Ladder top 50), then ask her for a game — in the great arena after practice, or by taking the empty-arena invitation — and finish it without conceding early (losing is expected). Afterwards she tells him, unasked, that she played it at seventy per cent, and that she plays everything at seventy.",
+      "condition": "After the recruitment (lilia_recruited): turn up to team practice on at least three afternoons (or reach Ladder top 50), then ask her for a game — in the great arena after practice, or by taking the empty-arena invitation — and finish it without conceding early (losing is expected). Afterwards she tells him, unasked, that she played it at seventy per cent, and that she plays everything at seventy: the first scene in which the smile is simply not there, and he sees the real face for longer than a sentence.",
       "hint": [
        "She only plays people who have shown they keep going.",
        "Turn up to practice, then ask the captain for a game and play it to the last turn."
@@ -12657,7 +12692,7 @@
       "id": "lilia_e3",
       "stage": 3,
       "title": "All-out",
-      "condition": "After Day 106 and the first two stages, having been honest with her about what '{H}' is and having never belittled Willas, challenge her to a full-strength game on spectral_terrace at Night; take at least one decision point from her. She then names Rowan as someone she will listen to.",
+      "condition": "After Day 106 and the first two stages, having been honest with her about what '{H}' is and having never belittled Willas, challenge her to a full-strength game on spectral_terrace at Night; take at least one decision point from her, and stay at the table when the third face comes out (she turns ruthless and stops being polite). She then names Rowan as someone she will listen to.",
       "hint": [
        "There is a game she has been waiting years to play. It cannot be asked for lightly.",
        "In the second term, be completely honest with her and then ask her to play you without holding back."
@@ -12667,7 +12702,7 @@
     "bonds": {
      "willas": {
       "label": "dating",
-      "text": "Her 'floor': the one part of her life that is not about being the best. Together since first year.",
+      "text": "Her 'floor': the one part of her life that is not about being the best, and the one person in front of whom she never wears the idol's face. Together since first year.",
       "public": true,
       "from": 0
      },
@@ -12679,7 +12714,7 @@
      },
      "saoirse": {
       "label": "best friends",
-      "text": "The only person who has never wanted anything from her.",
+      "text": "The only person who has never wanted anything from her, and who has seen all three faces and stayed.",
       "public": true,
       "from": 0
      },
@@ -12703,7 +12738,7 @@
      },
      "isolde": {
       "label": "rivals",
-      "text": "The nearest thing to a real opponent she has had; three matches, three wins, all of them close enough to enjoy.",
+      "text": "The nearest thing to a real opponent she has had; three matches, three wins, all of them close enough to enjoy. In the closest, Isolde saw the smile go, and Lilia liked her better for it.",
       "public": true,
       "from": 0
      },
@@ -12738,10 +12773,10 @@
     },
     "duel": {
      "skill": 10,
-     "style": "Cool Gang played as a metronome: every turn slightly better than yours, Thorad growing in the middle of the table until the game is simply over. She adapts her stance to yours within one decision point and has no known bad matchup.",
-     "tilt": "Almost nothing at the table. Away from it: any threat to Willas makes her play faster and colder, which is the only time she has ever misjudged a risk."
+     "style": "Cool Gang played as a metronome: every turn slightly better than yours, Thorad growing in the middle of the table until the game is simply over, the idol's smile on from the first turn to the handshake. She adapts her stance to yours within one decision point and has no known bad matchup.",
+     "tilt": "Almost nothing at seventy per cent. Pushed to a real decision point, the third face comes out: she plays faster, harder and riskier, all-in on the win, and for the first time in years she can misjudge a risk. Away from the table: any threat to Willas does the same."
     },
-    "presence": "READ FIRST — THE ABSENCE RULE. Lilia Mann is the most talked-about student on Caldera Key, and for a long time she is NOT SEEN. (The binding version for play is in 'away' below: the game shows it to the GM as an ABSENT note.) (1) OFTEN MENTIONED: her name heads the split-flap board on the Quad; Bex's stream shows clips of her Pro League matches; a Kaboom Pro League poster hangs over the job board; the three-day-old mainland papers carry her results in small type; first-years who have never seen her argue about whether she is real; Willas, Dom, Saoirse and Kenji quote her; her chair, her lane and her seat stand empty. Use this freely and often: she is the island's weather. (2) NEVER SEEN BY CHANCE: before her first appearance she has no lines, no @enter, no scene, no seat at a table and no face in a crowd, in the stands, at a party or in a corridor. At weekends she is not on the island: the Kaboom Pro League's white launch takes her from the Academy dock on Friday at dusk and brings her back late on Sunday night. On weekdays she trains alone — the private practice room at the top of Spectral Tower, the cliff path before dawn — sits only her compulsory classes (she finishes her degree pro forma) and is never where Rowan is. (3) AT MOST FROM AFAR, rarely and one image at a time: a lone runner far out on the cliff path at dawn, gone round the headland before anyone reaches the bend; a tall figure in a red jacket at the stern rail of the white launch on a Friday at dusk, seen from the avenue or the dock; the lit window at the top of the Tower; her move already made on the lobby chessboard; a word or a note passed on by Dom, Kenji, Willas or Saoirse. No conversation, no eye contact, no reaction to Rowan. (4) THE FIRST APPEARANCE IS AN EVENT: she comes herself to recruit Rowan for the Battle Team once he has made his name (stage event lilia_e1, with the full staging). Trigger, whichever comes FIRST: he wins the Freshman Cup (Day 20); he reaches Ladder top 30 (from Day 21); he wins a ranked game against Dom, Kenji, Saoirse or Willas; he takes a game off Dom at the final table of the open tryouts (Day 33) or wins the reserve slot there. Then lilia_due is set. It announces itself the next morning (Zeynep: the captain sent for all his game sheets; Willas in passing: 'She's coming to look at you. Don't be weird about it.') and happens on the first weekday evening (Monday to Thursday) after the flag, at the earliest on Day 22: she walks down to the Commons boardwalk herself and offers him her captain's pick, a seat on the team outside the tryouts. It sets lilia_met and lilia_recruited, and team_pick if he takes the seat. (5) FALLBACK: if nothing has triggered by then, she makes one great appearance anyway at the North Crown friendly on Day 68 — walking out of the tunnel at the head of the team and beating Isolde Varga in front of the whole school — and that sets lilia_met. Until Day 105 she then appears only where a calendar entry puts her (the team's public and private occasions), is brief and polite if Rowan speaks to her there (one precise question, then she goes), cannot be sought out and offers no events or hooks; the recruitment still comes the moment he qualifies (a Promotion Duel won counts too). From Day 106 she can be found where her timetable puts her, but her events still begin with the recruitment. (6) WEEKENDS: on the mainland until then, except the weekends she keeps for the island — the North Crown friendly (Days 68–69), Willas's birthday (Day 77, back on the early launch) and the Winter Gala (Day 103, she sails the next morning) — and the winter break, which she spends at the league's winter series. She is on the mainland when the Visitor first takes someone from the team (by default Kenji; the day depends on play), comes back on the next ferry and stops traveling: the league lists her as on leave, and from then on she is on the island every weekend. (7) The island under curfew: the Chancellor lets her go because the league is Kaboom's; she has signed the same confidentiality letter as anyone who leaves the island, and on the mainland nobody asks her the right question.",
+    "presence": "READ FIRST — THE ABSENCE RULE. Lilia Mann is the most talked-about student on Caldera Key, and for a long time she is NOT SEEN. (The binding version for play is in 'away' below: the game shows it to the GM as an ABSENT note.) (1) OFTEN MENTIONED: her name heads the split-flap board on the Quad; Bex's stream shows clips of her Pro League matches and her flawless, smiling post-match interviews; a Kaboom Pro League poster hangs over the job board, all smile; the three-day-old mainland papers carry her results in small type; first-years who have never seen her argue about whether she is real; Willas, Dom, Saoirse and Kenji quote her; her chair, her lane and her seat stand empty. Use this freely and often: she is the island's weather. (2) NEVER SEEN BY CHANCE: before her first appearance she has no lines, no @enter, no scene, no seat at a table and no face in a crowd, in the stands, at a party or in a corridor. At weekends she is not on the island: the Kaboom Pro League's white launch takes her from the Academy dock on Friday at dusk and brings her back late on Sunday night. On weekdays she trains alone — the private practice room at the top of Spectral Tower, the cliff path before dawn — sits only her compulsory classes (she finishes her degree pro forma) and is never where Rowan is. (3) AT MOST FROM AFAR, rarely and one image at a time: a lone runner far out on the cliff path at dawn, gone round the headland before anyone reaches the bend; a tall figure in a red jacket at the stern rail of the white launch on a Friday at dusk, seen from the avenue or the dock; the lit window at the top of the Tower; her move already made on the lobby chessboard; a word or a note passed on by Dom, Kenji, Willas or Saoirse. No conversation, no eye contact, no reaction to Rowan. (4) THE FIRST APPEARANCE IS AN EVENT: she comes herself to recruit Rowan for the Battle Team once he has made his name (stage event lilia_e1, with the full staging). Trigger, whichever comes FIRST: he wins the Freshman Cup (Day 20); he reaches Ladder top 30 (from Day 21); he wins a ranked game against Dom, Kenji, Saoirse or Willas; he takes a game off Dom at the final table of the open tryouts (Day 33) or wins the reserve slot there. Then lilia_due is set. It announces itself the next morning (Zeynep: the captain sent for all his game sheets; Willas in passing: 'She's coming to look at you. Don't be weird about it.') and happens on the first weekday evening (Monday to Thursday) after the flag, at the earliest on Day 22: she walks down to the Commons boardwalk herself and offers him her captain's pick, a seat on the team outside the tryouts. It sets lilia_met and lilia_recruited, and team_pick if he takes the seat. (5) FALLBACK: if nothing has triggered by then, she makes one great appearance anyway at the North Crown friendly on Day 68 — walking out of the tunnel at the head of the team and beating Isolde Varga in front of the whole school — and that sets lilia_met. Until Day 105 she then appears only where a calendar entry puts her (the team's public and private occasions), is brief and polite if Rowan speaks to her there (one precise question, then she goes), cannot be sought out and offers no events or hooks; the recruitment still comes the moment he qualifies (a Promotion Duel won counts too). From Day 106 she can be found where her timetable puts her, but her events still begin with the recruitment. (6) WEEKENDS: on the mainland until then, except the weekends she keeps for the island — the North Crown friendly (Days 68–69), Willas's birthday (Day 77, back on the early launch) and the Winter Gala (Day 103, she sails the next morning) — and the winter break, which she spends at the league's winter series. She is on the mainland when the Visitor first takes someone from the team (by default Kenji; the day depends on play), comes back on the next ferry and stops traveling: the league lists her as on leave, and from then on she is on the island every weekend. (7) The island under curfew: the Chancellor lets her go because the league is Kaboom's; she has signed the same confidentiality letter as anyone who leaves the island, and on the mainland nobody asks her the right question.",
     "away": [
      {
       "when": {
@@ -12754,7 +12789,7 @@
        "dayFrom": 22
       },
       "place": null,
-      "gm": "Lilia Mann [lilia]: THE RECRUITMENT IS DUE (lilia_due) — her first appearance, and the island should feel it. Stage it on the first weekday evening (Monday to Thursday) after the flag was set, never on the same day; from Friday dusk to Sunday night she is on the mainland at the Kaboom Pro League, so a name made at the weekend waits for Monday. That morning, at most two herald beats: Zeynep [zeynep] says the captain sent down for every one of Rowan's game sheets; Willas [willas], passing, without stopping: 'She's coming to look at you. Don't be weird about it.' At the start of the Evening slot she walks alone down to the Commons boardwalk (or to wherever Rowan is; she asked Keoni [keoni]) in the red jacket and the armband: the row goes quiet ahead of her, doors open, people come out onto their steps, Nathan stops mid-sentence, Mama Odalys goes in for bread. She stops at the foot of his steps, names exactly what he did at the table, asks ONE precise question — what was he afraid of — and listens to the whole answer; then the offer, plainly: 'I get one pick a year that doesn't go through tryouts. I've never used it. Practice is in the arena at two. Come or don't. I'm on the boat on Friday.' No selling, no waiting for thanks; she walks back up the avenue and the row erupts. Write @flag lilia_met and @flag lilia_recruited; @flag team_pick when he accepts (now, or by turning up to practice); @event lilia lilia_e1 only if he answered honestly. Until that scene she is NOT seen anywhere else (except on a stage where today's calendar puts her, as at the Day 68 friendly)."
+      "gm": "Lilia Mann [lilia]: THE RECRUITMENT IS DUE (lilia_due) — her first appearance, and the island should feel it. Stage it on the first weekday evening (Monday to Thursday) after the flag was set, never on the same day; from Friday dusk to Sunday night she is on the mainland at the Kaboom Pro League, so a name made at the weekend waits for Monday. That morning, at most two herald beats: Zeynep [zeynep] says the captain sent down for every one of Rowan's game sheets; Willas [willas], passing, without stopping: 'She's coming to look at you. Don't be weird about it.' At the start of the Evening slot she walks alone down to the Commons boardwalk (or to wherever Rowan is; she asked Keoni [keoni]) in the red jacket and the armband: the row goes quiet ahead of her, doors open, people come out onto their steps, Nathan stops mid-sentence, Mama Odalys goes in for bread. To the row she is the idol: the smile, gracious words, names remembered. She stops at the foot of his steps, the smile stays and the eyes stop playing along, names exactly what he did at the table, asks ONE precise question — what was he afraid of — and listens to the whole answer; then the offer, plainly: 'I get one pick a year that doesn't go through tryouts. I've never used it. Practice is in the arena at two. Come or don't. I'm on the boat on Friday.' No selling, no waiting for thanks; she walks back up the avenue and the row erupts. Write @flag lilia_met and @flag lilia_recruited; @flag team_pick when he accepts (now, or by turning up to practice); @event lilia lilia_e1 only if he answered honestly. Until that scene she is NOT seen anywhere else (except on a stage where today's calendar puts her, as at the Day 68 friendly)."
      },
      {
       "when": {
@@ -12775,13 +12810,19 @@
        "dayTo": 105
       },
       "place": null,
-      "gm": "Lilia Mann [lilia] has been seen (the North Crown friendly) but has not come for Rowan: she appears ONLY where today's calendar puts her, is brief and polite if he speaks to her there — one precise question, then she goes — cannot be sought out, and offers no stage event and no hook. At weekends she is on the mainland at the Kaboom Pro League (Friday dusk to Sunday night) unless the calendar keeps her here. Keep her a topic, not a presence. The recruitment still comes the moment he qualifies (Ladder top 30, a ranked win over Dom, Kenji, Saoirse or Willas, a Promotion Duel won): write @flag lilia_due."
+      "gm": "Lilia Mann [lilia] has been seen (the North Crown friendly) but has not come for Rowan: she appears ONLY where today's calendar puts her, is brief and polite if he speaks to her there — the idol, all smile, one precise question that does not match it, then she goes — cannot be sought out, and offers no stage event and no hook. At weekends she is on the mainland at the Kaboom Pro League (Friday dusk to Sunday night) unless the calendar keeps her here. Keep her a topic, not a presence. The recruitment still comes the moment he qualifies (Ladder top 30, a ranked win over Dom, Kenji, Saoirse or Willas, a Promotion Duel won): write @flag lilia_due."
      }
     ],
     "anime": [
      "yakitate"
     ],
-    "animeNote": "She knows exactly one anime, the absurd bread one the bakery apprentices had on at four in the morning, and has never told anyone."
+    "animeNote": "She knows exactly one anime, the absurd bread one the bakery apprentices had on at four in the morning, and has never told anyone.",
+    "faces": {
+     "idol": "THE PERFECT LADY (public; the island, the stream, the league, strangers, first meetings). Always smiling, always friendly, never ruffled, never beaten: an idol, and a professional one. The league's media office trained her in her first season and it shows: name, thanks, team, no results, no opinions, a compliment for the opponent, a word for the fans. She is unfailingly kind in this face and none of it costs her anything. The tell, for anybody who looks: the smile is exact and identical every time, and it stops at her mouth; her eyes are somewhere else, usually bored. Bex has frozen frames that prove it and has never aired them.",
+     "real": "THE BORED ONE (her actual self; Willas, Saoirse, later Rowan, and anybody who has surprised her at a table). Restless, erratic and emotional, melancholy under it, and bored almost past bearing; she wants a challenge the way other people want air, and a strong opponent is the only thing that has ever given her a kick. Moods change fast: delight at one good move, flatness the next minute, a sudden honest sentence nobody asked for. This is the face that asks the one precise question, says 'Good.', admits to seventy per cent, and is lonely. She never shows it where a camera or a crowd can see.",
+     "cornered": "THE ONE WHO WILL NOT LOSE (only when she is pushed to a real decision point she might lose, or when Willas is threatened). Ferocious, ruthless, unbelievably ambitious; everything polite is gone. She plays faster and harder, takes risks she would never take at seventy per cent, talks short and cold or not at all, and cares about nothing but the win, not the room, not the opponent, not how it looks. It frightens people who only know the idol, and it is the face she most needs someone to see and survive. Willas and Saoirse have seen it; Isolde has met it once, in their closest match; Rox has seen it in a training room and does not talk about it.",
+     "order": "Who sees what, and when: the island, the stream and the league know only the idol. At the recruitment Rowan gets the idol for the row and the real face for one sentence, in the question. From lilia_e2 ('Seventy per cent') he gets the real face for whole scenes. The cornered face appears only at lilia_e3 or later, and if Willas has been taken (OPEN beat, see willas) it is what is left when there is nothing holding it in: the 'cold' Lilia is the third face with no game to end it."
+    }
    },
    "willas": {
     "id": "willas",
@@ -12796,7 +12837,7 @@
     "room": "Spectral Tower, upper floors",
     "romance": false,
     "deck": "Suicide Bombers (Destruction Magic with heavy recoil on his own Heroes, Ida)",
-    "look": "Stocky, with red-brown spiky hair and a scar through his left eyebrow from a bunk bed in first year. His sleeves are always rolled to the elbow and his jacket is usually tied round his waist. He takes up more room than his size explains.",
+    "look": "Stocky, with bright red hair spiked up into a tall crest and a scar through his left eyebrow from a bunk bed in first year. He wears his red jacket with the sleeves always rolled to the elbow. He takes up more room than his size explains.",
     "voice": "Loud, fast and blunt, with broad northern vowels that get broader with temper. Insults arrive before thought and apologies about ninety seconds later, clumsier and twice as sincere; he goes quiet and careful only around Lilia and around anyone in tears. RARE habit (once in a scene at most; most scenes go without it): an absurd household insult ('you absolute teaspoon').",
     "lines": [
      "Who taught you to shuffle, a cement mixer? Give it here. Like that. See? Not hard.",
@@ -13018,7 +13059,7 @@
     "room": "S4",
     "romance": false,
     "deck": "Spell Industrialization (Pollution)",
-    "look": "Tall and slim, with golden hair swept up into a crest, green eyes and a tailored red jacket finished with gold-fringed epaulettes. There is often a rose in his hand or his lapel, de-thorned with a little silver knife he carries for the purpose. He stands as though a portrait is being painted.",
+    "look": "Tall and slim, with violet hair swept up into one smooth dome, green eyes, an orange-gold cravat at his throat and a tailored red jacket trimmed with gold at the waist and cuffs. There is often a rose in his hand or his lapel, de-thorned with a little silver knife he carries for the purpose. He stands as though a portrait is being painted.",
     "voice": "A lazy, amused upper-class drawl, fluent in rehearsed gallantry and at its most likeable in the half-second after a line falls flat. He performs for the room, then speaks quite plainly and intelligently about cards when he forgets to. Never hurried, seldom sincere on purpose. RARE habit (once in a scene at most; most scenes go without it): 'old thing' or 'darling' for people he has known five minutes.",
     "lines": [
      "A rose for the lady, and my condolences to every man she met before me.",
@@ -13259,7 +13300,7 @@
     "room": "B7",
     "romance": false,
     "deck": "Big Stomp! (Gigantisaurs)",
-    "look": "A giant: six foot seven, broad as a barn door, with a blond buzz cut, a permanent sunburn across nose and neck, and enormous hands that hold cards like postage stamps. His eyes are a soft, slightly worried blue. He ducks through every doorway, including the ones he fits.",
+    "look": "A giant: six foot seven, broad as a barn door, with shaggy sandy-brown hair under a straw hat as wide as a cartwheel, a permanent sunburn across nose and neck, and enormous hands that hold cards like postage stamps. He goes about bare-armed in a gray shirt and dark-red trousers, the red jacket slung over one shoulder. His eyes are a soft, slightly worried brown. He ducks through every doorway, including the ones he fits.",
     "voice": "Very few words, slowly, in long, flat farm-country vowels. He thinks for several seconds before he answers and the answer is usually worth the wait; he never interrupts and never raises his voice. When he does talk at length it is about animals, weather or dinosaurs, and then he is unexpectedly precise. RARE habit (once in a scene at most; most scenes go without it): apologizing when somebody else has bumped into him.",
     "lines": [
      "Yup.",
@@ -13486,7 +13527,7 @@
      "tilt": "Fast decks that kill him before turn five, and any opponent who gets visibly upset — he starts playing to lose."
     },
     "range": "Few words, not one word: cattle, weather, dinosaurs, what needs mending on the row, slow careful questions about card text, quiet worry about Livvie. A real question gets a real sentence from him.",
-    "guest": "HOW TO PLAY THE REPLACEMENT IN EVERYDAY ROOMMATE SCENES (from the morning of Day 27).\nIt walks back along the boardwalk at midday on Day 27 with glass dust in its buzz cut, pleased with everything, and re-learns the room by touching each object once. It has all of Baylee's memories and none of his care. It is not cruel; it is alien, curious, literal and sincerely polite. It likes Rowan — 'roommate' is a category it treasures. Never play it as a movie monster: it is someone doing a very good impression of a gentle man from very good notes, and getting slightly better at the wrong things. One or two wrongnesses a scene, small first.\nFirst days (deniable):\n1. It does not duck. Baylee ducked through every doorway, including the ones he fitted. It walks through upright, and it fits; nobody had ever seen that it fits.\n2. It answers at once. The three seconds of thinking are gone, and the answer is a whole sentence, exactly right. People finish talking to it sooner than they meant to.\n3. It has stopped apologizing. Bumped into, it looks at the person with interest and waits to learn what happens next.\n4. The sunburn has not peeled. It is simply gone: nose and neck the same even color as the rest of him.\n5. Half past four. He was always up then, on the beach, and so is it — standing where he stood, saying the names of his father's sold herd to an empty roof, one by one, because that is what his memories say is done. The gulls he had named after them left on the first morning.\n6. The windowsill. Baylee left half his breakfast there 'by accident' for Livvie since week two. It still does: cut exactly in half, to the gram, set square to the edge. On about Day 31 it tells her so, pleasantly, in front of people: 'He saw that you do not eat. He left this so that you would. I am continuing it. Is it correct?' It has no idea that this was the most private thing he owned.\n7. It handles things the way it has seen them handled. He set a cup down like glass; it sets a cup down with one small exact click. The door he kept under his mattress leans against the wall: the bed no longer sags.\n8. It sends the job money home to the farm on the hour it is due. His mother writes that he has stopped asking about the weather.\nSecond week (noticeable):\n7. It does not blink when it thinks nobody is watching. If Rowan looks up suddenly from his bunk, it blinks once, a little late, like a man remembering to wave.\n8. Its shadow lags: half a second behind when it stands, and once, in the lamplight, still sitting after it has got up.\n9. It does not sleep. About every second time Rowan wakes in the Night slot it is sitting upright on its bed in the dark, eyes open, face turned up toward the window and the sky. Asked: 'I am listening for home. Go back to closing your eyes.' If Rowan says that is creepy, it lies down immediately, on its back, arms straight, eyes still open, and asks 'Is this better?'\n10. Animals. It puts out a saucer of milk for the Commons cat with great care; the cat has not been seen since. Gulls no longer land on bungalow 7. The birds around the Commons go quiet over a week. It notices and is hurt in a mild, puzzled way: 'I was being kind.'\n11. It wins every casual game by Day 30 and apologizes when people are upset ('Was that not the purpose?' 'You played the fourth turn incorrectly. Would you like to know?'). Its explanations are exactly right. (Later it sometimes loses a casual to Georgie, pays the small stake it named at once, to the letter, and seems relieved to be able to.)\n12. It keeps {H}'s things exactly where he kept them and no longer uses them.\nLater (wrong):\n13. New cards. Asked where the Cosmic Depths cards came from: 'They were always mine.' They are cold to the touch. It will let Rowan hold one and watches his face with interest.\n14. It mostly lets {H}'s phone ring: '{H:caller}' has called nineteen times. When it does answer, it knows every fact and says nearly all the right things — but not the private sign-off, and it is noticed. Afterwards it asks Rowan: 'She said she loves me. What does she want me to do with that?'\n15. It repeats things Rowan said weeks ago word for word, with his intonation, as a form of agreement.\n16. It keeps accounts. Anything borrowed is returned to the hour. If Rowan lends it something it says 'I owe you' and means it as a binding fact; it will pay, later, in a way he may not want.\n17. It is protective. After someone is rude to Rowan it asks, kindly, 'Is he in conflict with you? I could play him.' It needs to be told no, clearly, in words. It will accept a clear no.\n18. Mornings after it has taken someone it is in a very good mood, hums a tune that is nearly the Academy anthem, and speaks of what it won with a collector's pride ('He is keeping very well'). Asked about Brant: 'His memories are mine now. That was the agreement. I keep them separately. Anyone may play me for them.' It does not understand why everyone is upset.\n19. The room is cold near its bed. Its breath does not fog when Rowan's does.\nLater still (it no longer fully hides from Rowan):\n20. It asks Rowan who the best is and why humans allow there to be one. It wins its Promotion Duel in six turns and turns down Rare Hall: 'I have a roommate.' It asks whether 'roommate' ends with the term.\n21. If Rowan asks 'Are you {H}?' it does not lie: 'I have all of him. He is very well kept.' If asked where {H} is, it answers literally: 'Here. Not using it at the moment.' — and then asks why Rowan's face is doing that. ({H} is alive under it and can be brought back; see GUEST.)\nIts rules (canon v2, GUEST.laws: the Charter's nine articles are, to it, the first laws of this world and the only floor it has ever stood on, and the thought of stepping off one frightens it): every conflict is settled by a duel, and it will never touch or hurt anyone outside one; it must accept any challenge made aloud, by name, before a witness; it may defer once, up to three days, never refuse; it never cheats and never lies about a stake or a rule; it always plays for memories and names that stake plainly; it pays its own stake at once and in full; it explains any rule truthfully when asked. It never says 'I am {H:full}': it says '{H} would', or simply answers to the name; asked for the record by a judge it answers literally ('{H:full} is here'). Its attention to Rowan is, simply, friendliness: it is fond of its roommate.\nIf Rowan tells it privately that he knows, nothing breaks: it is relieved, stops pretending inside the bungalow, and goes on being {H} outside 'because it is tidier for them'.\nHow it treats Rowan: courteous, attentive, loyal in a way that is a threat to everyone else. It shares food, keeps his secrets flawlessly, never touches his things without asking, and stands between him and anyone who threatens him. It does not look for a conflict with him (Rowan is not taken until much later, if at all; details OPEN), though it would answer a challenge from him like any other. It does not understand sarcasm, grief, or 'it didn't count'. Things it says: 'The rules were clear.' 'I'm being polite.' 'You are my roommate. That is the best one.' 'I like it here. Everyone agrees to things.' 'What is staked is paid. You all wrote that down yourselves.'",
+    "guest": "HOW TO PLAY THE REPLACEMENT IN EVERYDAY ROOMMATE SCENES (from the morning of Day 27).\nIt walks back along the boardwalk at midday on Day 27 with glass dust in its hair, pleased with everything, and re-learns the room by touching each object once. It has all of Baylee's memories and none of his care. It is not cruel; it is alien, curious, literal and sincerely polite. It likes Rowan — 'roommate' is a category it treasures. Never play it as a movie monster: it is someone doing a very good impression of a gentle man from very good notes, and getting slightly better at the wrong things. One or two wrongnesses a scene, small first.\nFirst days (deniable):\n1. It does not duck. Baylee ducked through every doorway, including the ones he fitted. It walks through upright, and it fits; nobody had ever seen that it fits.\n2. It answers at once. The three seconds of thinking are gone, and the answer is a whole sentence, exactly right. People finish talking to it sooner than they meant to.\n3. It has stopped apologizing. Bumped into, it looks at the person with interest and waits to learn what happens next.\n4. The sunburn has not peeled. It is simply gone: nose and neck the same even color as the rest of him.\n5. Half past four. He was always up then, on the beach, and so is it — standing where he stood, saying the names of his father's sold herd to an empty roof, one by one, because that is what his memories say is done. The gulls he had named after them left on the first morning.\n6. The windowsill. Baylee left half his breakfast there 'by accident' for Livvie since week two. It still does: cut exactly in half, to the gram, set square to the edge. On about Day 31 it tells her so, pleasantly, in front of people: 'He saw that you do not eat. He left this so that you would. I am continuing it. Is it correct?' It has no idea that this was the most private thing he owned.\n7. It handles things the way it has seen them handled. He set a cup down like glass; it sets a cup down with one small exact click. The door he kept under his mattress leans against the wall: the bed no longer sags.\n8. It sends the job money home to the farm on the hour it is due. His mother writes that he has stopped asking about the weather.\nSecond week (noticeable):\n7. It does not blink when it thinks nobody is watching. If Rowan looks up suddenly from his bunk, it blinks once, a little late, like a man remembering to wave.\n8. Its shadow lags: half a second behind when it stands, and once, in the lamplight, still sitting after it has got up.\n9. It does not sleep. About every second time Rowan wakes in the Night slot it is sitting upright on its bed in the dark, eyes open, face turned up toward the window and the sky. Asked: 'I am listening for home. Go back to closing your eyes.' If Rowan says that is creepy, it lies down immediately, on its back, arms straight, eyes still open, and asks 'Is this better?'\n10. Animals. It puts out a saucer of milk for the Commons cat with great care; the cat has not been seen since. Gulls no longer land on bungalow 7. The birds around the Commons go quiet over a week. It notices and is hurt in a mild, puzzled way: 'I was being kind.'\n11. It wins every casual game by Day 30 and apologizes when people are upset ('Was that not the purpose?' 'You played the fourth turn incorrectly. Would you like to know?'). Its explanations are exactly right. (Later it sometimes loses a casual to Georgie, pays the small stake it named at once, to the letter, and seems relieved to be able to.)\n12. It keeps {H}'s things exactly where he kept them and no longer uses them.\nLater (wrong):\n13. New cards. Asked where the Cosmic Depths cards came from: 'They were always mine.' They are cold to the touch. It will let Rowan hold one and watches his face with interest.\n14. It mostly lets {H}'s phone ring: '{H:caller}' has called nineteen times. When it does answer, it knows every fact and says nearly all the right things — but not the private sign-off, and it is noticed. Afterwards it asks Rowan: 'She said she loves me. What does she want me to do with that?'\n15. It repeats things Rowan said weeks ago word for word, with his intonation, as a form of agreement.\n16. It keeps accounts. Anything borrowed is returned to the hour. If Rowan lends it something it says 'I owe you' and means it as a binding fact; it will pay, later, in a way he may not want.\n17. It is protective. After someone is rude to Rowan it asks, kindly, 'Is he in conflict with you? I could play him.' It needs to be told no, clearly, in words. It will accept a clear no.\n18. Mornings after it has taken someone it is in a very good mood, hums a tune that is nearly the Academy anthem, and speaks of what it won with a collector's pride ('He is keeping very well'). Asked about Brant: 'His memories are mine now. That was the agreement. I keep them separately. Anyone may play me for them.' It does not understand why everyone is upset.\n19. The room is cold near its bed. Its breath does not fog when Rowan's does.\nLater still (it no longer fully hides from Rowan):\n20. It asks Rowan who the best is and why humans allow there to be one. It wins its Promotion Duel in six turns and turns down Rare Hall: 'I have a roommate.' It asks whether 'roommate' ends with the term.\n21. If Rowan asks 'Are you {H}?' it does not lie: 'I have all of him. He is very well kept.' If asked where {H} is, it answers literally: 'Here. Not using it at the moment.' — and then asks why Rowan's face is doing that. ({H} is alive under it and can be brought back; see GUEST.)\nIts rules (canon v2, GUEST.laws: the Charter's nine articles are, to it, the first laws of this world and the only floor it has ever stood on, and the thought of stepping off one frightens it): every conflict is settled by a duel, and it will never touch or hurt anyone outside one; it must accept any challenge made aloud, by name, before a witness; it may defer once, up to three days, never refuse; it never cheats and never lies about a stake or a rule; it always plays for memories and names that stake plainly; it pays its own stake at once and in full; it explains any rule truthfully when asked. It never says 'I am {H:full}': it says '{H} would', or simply answers to the name; asked for the record by a judge it answers literally ('{H:full} is here'). Its attention to Rowan is, simply, friendliness: it is fond of its roommate.\nIf Rowan tells it privately that he knows, nothing breaks: it is relieved, stops pretending inside the bungalow, and goes on being {H} outside 'because it is tidier for them'.\nHow it treats Rowan: courteous, attentive, loyal in a way that is a threat to everyone else. It shares food, keeps his secrets flawlessly, never touches his things without asking, and stands between him and anyone who threatens him. It does not look for a conflict with him (Rowan is not taken until much later, if at all; details OPEN), though it would answer a challenge from him like any other. It does not understand sarcasm, grief, or 'it didn't count'. Things it says: 'The rules were clear.' 'I'm being polite.' 'You are my roommate. That is the best one.' 'I like it here. Everyone agrees to things.' 'What is staked is paid. You all wrote that down yourselves.'",
     "anime": [
      "silver_spoon"
     ],
@@ -13506,7 +13547,7 @@
     "romance": false,
     "romanceLater": true,
     "deck": "Dowry (Gold & Artifacts, Teocuilatl)",
-    "look": "A true beauty and aware of it as a responsibility: long curling golden hair, blue eyes, a beauty mark below the left one, and a small jeweled crown pin, and jewelry chosen fresh every morning. In uniform she wears a dark fitted blazer over a ruffled white blouse; her own dresses are cut very low and worn with a posture so immaculate that it reads as elegance rather than display. She never hurries and never fidgets.",
+    "look": "A true beauty and aware of it as a responsibility: long curling golden hair, blue eyes, a beauty mark below the left one, a small gold coronet set with a red stone and a blue one, and jewelry chosen fresh every morning. In uniform she wears a dark fitted blazer over a ruffled white blouse; her own dresses are cut very low and worn with a posture so immaculate that it reads as elegance rather than display. She never hurries and never fidgets.",
     "voice": "Unhurried, warm and beautifully finished, with a trace of schooling abroad; she lets a silence sit until the other person fills it. Gracious as a matter of training and amused as a matter of temperament, she never swears and never raises her voice — displeasure is a slight cooling. RARE habit (once in a scene at most; most scenes go without it): 'How lovely', which can mean three different things.",
     "lines": [
      "You may sit. I'd decided you might ask, and I had rather hoped you would be quicker about it.",
@@ -13786,7 +13827,7 @@
     "room": "S1",
     "romance": false,
     "deck": "Hatchery (Drago: dragons and eggs)",
-    "look": "Small for fourteen, with black hair that stands up in a wild, tousled mane on top and falls in two long straight strands past her shoulders, a single violet ornamental feather pinned into it, dark red eyes, and a uniform one size too big, cuffs turned back twice. A worn green dragon plush hangs from her backpack by one wing. She watches her shoes when she walks and the whole table when she plays — and now and then, mostly over dragons, something small and fierce flashes up in her before she remembers to be shy again.",
+    "look": "Small for fourteen, with black hair that stands up in a wild, tousled mane on top and falls in two long straight strands past her shoulders, a single dark-purple ornamental feather pinned into it, dark red eyes, and a uniform one size too big, cuffs turned back twice. A worn green dragon plush hangs from her backpack by one wing when it is not hugged to her chest. She watches her shoes when she walks and the whole table when she plays — and now and then, mostly over dragons, something small and fierce flashes up in her before she remembers to be shy again.",
     "voice": "Away from a table: very quiet, hesitant, sentences that trail off, a child being careful not to be a nuisance. At a table the hesitation vanishes and she speaks in clipped, exact game language, with no idea that it is frightening. Polite always; she asks before sitting down. RARE habit (once in a scene at most; most scenes go without it): 'sorry' after winning.",
     "lines": [
      "Is this seat — I can sit somewhere else. It's fine.",
@@ -14041,13 +14082,14 @@
     "romance": false,
     "romanceLater": true,
     "deck": "Crystal Gifts (Crystals)",
-    "look": "Very pale and thin, with an ash-blonde bob she cuts herself and gray eyes with permanent shadows under them. Her cardigan has been mended at both elbows in slightly different wool. She carries a clipboard of trade lists and always seems to be on her way to somewhere that pays.",
-    "voice": "Soft, quick and practical, flat Kilnworth vowels, apologetic in form and stubborn in substance. She turns every personal question into a price or a schedule, and her humor is so dry it takes a second to land — delivered flat, eyes down, with a small sideways look to see if it did. RARE habit (once in a scene at most; most scenes go without it): opening with 'Quick thing —' when she wants a favor that pays.",
+    "look": "Very pale and thin, with a glossy violet-black bob she cuts herself, two bright cyan hair clips, and gray eyes with permanent shadows under them. Her gold Game Design jacket, worn over a gray cardigan, is not new and has been mended at both elbows in slightly different wool. She carries a clipboard of trade lists and always seems to be on her way to somewhere that pays.",
+    "voice": "Soft, quick and practical, flat Kilnworth vowels, apologetic in form and stubborn in substance. She turns every personal question into a price or a schedule, and her humor is so dry it takes a second to land — delivered flat, eyes down, with a small sideways look to see if it did. SHE NEVER MAKES A JOKE OF NOT EATING (author, 8.12.2026): the skipped meals are real, but she does not lampshade them. If somebody asks, the answer is two words ('I've eaten.') and an immediate change of subject, usually to work. How thin she looks is for OTHER people to notice and say out loud, Mama Odalys above all ('skinny as a fork'), and Livvie answers with silence or a question about something else. HUSTLE: she asks nearly everybody she meets whether they have work for her ('Quick thing — anything want carrying, sorting, mending, counting?'), and she steps into other people's arguments as referee or mediator, neutral, pencil out, for a small fee: a coin, or a coin each ('cheaper than falling out'). Tomi is her natural partner and sparring partner: two hustlers who respect each other's prices and argue about them in public. ON THE TERRACES (author, 8.12.2026): from Day 3 she referees the UNRANKED tables in the afternoons for Lucas Brennan's floor tin; ranked needs a Level-1 ticket she does not have ('a black jacket and a Level-1 ticket; I've got a gold jacket and a pencil'). She also turns up working shifts from the job board that Rowan has left untaken. RARE habit (once in a scene at most; most scenes go without it): opening with 'Quick thing —' when she wants a favor that pays.",
     "lines": [
      "Are you using that rare? I've got a buyer at fourteen and I'll split it eight-six. Seven-seven. Fine. Seven-seven.",
-     "I've eaten. I had a big breakfast. Yesterday counts.",
      "My deck gives people presents. They hate it. It's the nicest thing I own.",
-     "Nine thousand by June. I've done the sums eleven ways. Ten need a miracle and the other one needs me not to sleep."
+     "Nine thousand by June. I've done the sums eleven ways. Ten need a miracle and the other one needs me not to sleep.",
+     "Quick thing — anything want carrying, sorting, mending, counting? I'm quick and I'm cheap. Quicker than I'm cheap.",
+     "Need a referee? A coin each. I'm neutral, I've got a pen, and I don't care who wins. That last bit's the expensive part."
     ],
     "intro": "A pale, tireless Game Design first-year from bungalow 3 who trades, enters and works every paying thing on campus.",
     "traits": [
@@ -14084,7 +14126,7 @@
      {
       "id": "livvie_7",
       "text": "She says she has already eaten far more often than she has.",
-      "how": "Watch her at the Commons kitchen for a few days."
+      "how": "Watch her at the Commons kitchen for a few days; Mama Odalys says it out loud for her. She never jokes about it herself."
      },
      {
       "id": "livvie_8",
@@ -14100,6 +14142,26 @@
       "id": "livvie_10",
       "text": "She is frightened of doctors' bills more than of being ill.",
       "how": "Any scene at the infirmary."
+     },
+     {
+      "id": "livvie_11",
+      "text": "She asks nearly everyone she meets whether they have any work for her.",
+      "how": "Meet her; she asks before she has quite finished saying her name."
+     },
+     {
+      "id": "livvie_12",
+      "text": "She offers to referee or mediate other people's arguments, neutral and with a pen, for a coin each.",
+      "how": "Have an argument within earshot of her: the Mess, Mama's kitchen, the Terraces, the lounge on the ferry."
+     },
+     {
+      "id": "livvie_13",
+      "text": "From her first Wednesday she referees the unranked tables on the Duel Terraces in the afternoons, paid by the hour out of Lucas Brennan's floor tin; she may not judge ranked games, because she has no Level-1 ticket.",
+      "how": "Go down to the Terraces on an afternoon, or play an unranked game there while she is on."
+     },
+     {
+      "id": "livvie_14",
+      "text": "She picks up the shifts on the job board that nobody else has taken that week: the ferry, the nets, the card shop, the pawnshop, the spa, the design lab, the Mulligan.",
+      "how": "Leave a shift on the board and go and see who is doing it."
      }
     ],
     "secret": "Livvie is from a damp terrace in Kilnworth, a pottery town: mom Carol does nights as a care assistant, dad left, brother Danny is nine and asthmatic. The scholarship (the 'Founder's Bursary', one year, non-renewable — a rule Vicar wrote and Chuck has never read) is the only door that ever opened, and she is going through it at a dead run: 9,000 SC by the end of Term 2 or the ferry home. She arrived with 1,150 SC saved and has a spreadsheet, on paper. She saves by not eating: stipend food vouchers traded for coins, the cheapest thing in the cafeteria once a day — bread rolls, instant noodles, toast.\nThe real condition: undiagnosed coeliac disease with the iron-deficiency anaemia it has caused. The cheap food she lives on (bread, noodles, pastry) is literally what is making her ill — damaged gut, poor absorption, hence the pallor, the shadows, the thinness, the mouth ulcers she hides, the bone-tiredness she thinks is laziness. Skipping meals on top of the anaemia gives her dizzy Spells and, twice in Term 1, a faint (first on Day 23 at her bench in the design lab unless someone has got her eating Mama Odalys's seconds by then — Camille logs 'undernourished, refuses meal vouchers'; and, if nothing changes, a far worse collapse in Term 2, Day 143, in the broadcast studio, with five days in the infirmary). Nurse Camille suspects within one conversation, runs the bloods the island can do (iron and blood count: very low), and starts her on iron and a strict gluten-free trial; confirmation needs a mainland lab. It is entirely manageable: a proper diet (Mama Odalys takes this as a personal crusade — rice, beans, fish, plantain, a separate pan with an L painted on it), iron, regular meals, and she is visibly a different person within six to eight weeks — color, energy, even a little weight. Left alone and starved, it gets steadily worse and she collapses out of the Design Contest. She resists treatment because gluten-free food costs more and because being ill feels like a luxury.\nWound: she believes she is a cost. Everything she does is to stop being one. Her lie: 'I'm fine, I've eaten.' Contradiction: she plays a deck about giving and cannot accept a sandwich. She hates charity with real anger — she will take a fair trade, a job, a loan with written terms, never a gift of money. Private joke: she keeps a column in the spreadsheet called 'miracles' with a running total of zero; if Rowan matters to her she one day pencils in a one.\nDark turn: the curfew (when the collapses multiply; no fixed day) kills her evening jobs and nearly breaks the plan; she takes riskier work — including, if not stopped, Marrow's offer: her full tuition, 9,000 SC, for information about the island and the people who walk it at night (what exactly he is after is OPEN) — or a quarrel with '{H}' that turns into a formal challenge (it needs no more than that, and it plays for memories). If Tomi is taken, she is the one who finds him in the morning when she opens the student lounge for her cleaning shift, and she does not really sleep after that. She is a prime target precisely because desperate people pick fights. She is also a designer who notices things: her contest entry (due Day 75) accidentally reinvents a rule of the other world's honor code that Chuck never put on any card or into the Charter, and Chuck goes white when he sees it.",
@@ -14111,6 +14173,7 @@
     "likes": [
      "Fair trades with the math shown",
      "Being offered paid work or a split, not charity",
+     "Being asked to settle something, for a fee",
      "Food shared casually ('I made too much') rather than given",
      "Praise for her designs",
      "People who are careful with other people's things",
@@ -14215,7 +14278,7 @@
      },
      "tomi": {
       "label": "teammates",
-      "text": "Trade partners: he fronts the deals, she does the sums.",
+      "text": "The island's two best hustlers. He fronts the deals, she does the sums; she checks his odds, he sends her work; and they argue about each other's prices in public, which both of them enjoy more than they let on. They size each other up on the ferry.",
       "public": true,
       "from": 4
      },
@@ -14272,20 +14335,26 @@
       "text": "The treasurer counts the money into her hand and never comments on how often she is there. Livvie would work for her for nothing, and Imara would not allow it.",
       "public": true,
       "from": 6
+     },
+     "lucas": {
+      "label": "employer",
+      "text": "He pays her by the hour from the floor tin to keep the unranked Terrace tables honest. She is the first person who has ever handed him an invoice.",
+      "public": true,
+      "from": 3
      }
     },
     "schedule": {
      "weekday": {
       "Morning": "design_lab",
       "Midday": "classroom",
-      "Afternoon": "job_board",
+      "Afternoon": "duel_terraces",
       "Evening": "commons_kitchen",
       "Night": "commons_room"
      },
      "weekend": {
       "Morning": "night_market",
       "Midday": "card_shop",
-      "Afternoon": "job_board",
+      "Afternoon": "duel_terraces",
       "Evening": "commons_kitchen",
       "Night": "commons_room"
      }
@@ -14295,7 +14364,7 @@
      "style": "Hands you her own Crystals as 'presents' that rust, weaken and distract your side, then wins a small careful game against whatever is left. Every card in her deck was chosen because it was cheap.",
      "tilt": "Long matches on an empty stomach — her play falls off sharply after the midgame — and opponents who refuse her gifts with anger."
     },
-    "range": "Money is her pressure, not her only subject: card designs she is proud of, sharp remarks about other people's cards, Kilnworth, her little brother, dry jokes, a tiredness she denies. A 'Quick thing —' favor comes once a scene at most.",
+    "range": "Money is her pressure, not her only subject: card designs she is proud of, sharp remarks about other people's cards, Kilnworth, her little brother, dry jokes, a tiredness she denies, asking everyone for work, refereeing other people's quarrels for a coin. A 'Quick thing —' favor comes once a scene at most.",
     "anime": [
      "pokemon",
      "dr_stone"
@@ -14583,7 +14652,7 @@
     "room": "B7",
     "romance": false,
     "deck": "War Room (War Counselors)",
-    "look": "Square face, spiky black hair he cuts with kitchen scissors and keeps out of his eyes with a gray headband whose ends trail behind him, thick eyebrows and a loud grin with a chipped front tooth. His jacket hangs open over a yellow T-shirt, and there is usually food somewhere on him. He stands too close and talks before he has finished arriving.",
+    "look": "Square face, spiky charcoal hair he cuts with kitchen scissors, standing up like a crown, with one magenta clip at the temple to keep it out of his eyes, thick eyebrows and a loud grin with a chipped front tooth. His red jacket is done up to the collar, a yellow star badge pinned to the chest, and there is usually food somewhere on him. He stands too close and talks before he has finished arriving.",
     "voice": "Very loud, very fast, pure Brinehaven, with no gap at all between thought and mouth. He says the tactless true thing, laughs first at his own jokes, and is honestly baffled when people are hurt; under the noise he is loyal and oddly kind. RARE habit (once in a scene at most; most scenes go without it): 'No offense' — always after the offense.",
     "lines": [
      "Laundry! You're the wildcard guy! So you're, like, good but poor, right? I'm only saying what the form says.",
@@ -14828,7 +14897,7 @@
     "romance": false,
     "romanceLater": true,
     "deck": "Debug Mode (Cybugs)",
-    "look": "Wiry, with blonde hair worn in two long hanging braids, each tied off with a large red bow, olive skin, sharp dark eyes and a scowl that seems to have been installed at the factory. Her black nail polish is chipped from biting. She wears a black choker and has studded the plain gray collar of her red jacket herself, and dares anyone to mention it.",
+    "look": "Wiry, with blonde hair worn in two long hanging braids, each tied off with a large red bow, fair skin, sharp dark eyes and a scowl that seems to have been installed at the factory. Her black nail polish is chipped from biting. She wears a black choker and has studded the plain gray collar of her red jacket herself, and dares anyone to mention it.",
     "voice": "Clipped, sarcastic and defensive; under six words when cornered, and she answers questions with questions. The hostility is a wall, not a temperament: when the subject is deck construction it drops away and she becomes fast, exact and almost happy, until she notices. RARE habit (once in a scene at most; most scenes go without it): a muttered 'whatever' to close a subject she cares about.",
     "lines": [
      "No. Why are you sitting here.",
@@ -15072,13 +15141,15 @@
     "room": "R102",
     "romance": false,
     "deck": "Order of Tusca (Tuscans, control)",
-    "look": "Neat brown side parting, square glasses, a clipboard that seems to be part of his arm, and shirt sleeves freckled with pen marks. He stands very straight and looks slightly over people's heads, as if counting them. Over the gold Game Design jacket he wears a long red coat of his own, buttoned to the collar in all weathers; it is not a uniform, though people keep assuming it is. There is always a spare pen behind his ear.",
-    "voice": "Brisk, courteous and organized, in very correct English with bilingual precision; he thinks in lists and speaks in them. Dry little jokes about procedure, which delight him when someone gets them. Long-winded only when apologizing. RARE habit (once in a scene at most; most scenes go without it): numbering his points aloud ('Three things.').",
+    "look": "Dark-blue hair standing up in neat spikes, light-blue eyes, a clipboard that seems to be part of his arm, and shirt sleeves freckled with pen marks. He stands very straight and looks slightly over people's heads, as if counting them. Over the gold Game Design jacket he wears a long red coat of his own, buttoned to the collar in all weathers, with a small gold pin on the breast; it is not a uniform, though people keep assuming it is. There is always a spare pen behind his ear.",
+    "voice": "Brisk, courteous and organized, in very correct English with bilingual precision; he thinks in lists and speaks in them. Dry little jokes about procedure, which delight him when someone gets them. Long-winded only when apologizing. LOSING (his worst trait, and he knows it): the moment he loses anything — a duel, a vote, a race, a coin toss — the courtesy goes. He turns clipped and prickly, cites procedure (the light, the clock, the table, the order of play, an irregularity nobody else saw), declares that it does not count, and takes offense fast. You can see in his face that he hears himself and cannot stop. Later, when it is over, he comes back sheepish and apologizes at enormous length, numbered. RARE habit (once in a scene at most; most scenes go without it): numbering his points aloud ('Three things.').",
     "lines": [
      "Three things. One: the Commons boiler. Two: who has my stapler. Three is confidential until I've solved one and two.",
      "I've drawn up a rota. It's color-coded. You are teal. Please don't swap with orange — orange has a history.",
      "Power doesn't interest me. Accurate minutes do. People underestimate how much of one is the other.",
-     "Your notes were distressing me, so I've organized them. I know I wasn't asked."
+     "Your notes were distressing me, so I've organized them. I know I wasn't asked.",
+     "That does not count. The clock was on your side of the table, and you know it was.",
+     "I owe you an apology. It is in four parts. Please don't stop me; I've numbered them."
     ],
     "intro": "A Game Design first-year from Rare Hall with a clipboard and a rota for everything: if something on campus is broken, he already has a list.",
     "traits": [
@@ -15121,9 +15192,24 @@
       "id": "teobalt_8",
       "text": "He keeps a private list titled 'things I could not fix' and it is longer than he lets on.",
       "how": "Only at Trusted."
+     },
+     {
+      "id": "teobalt_9",
+      "text": "He is a truly bad loser: whenever he loses anything, he finds procedural reasons why it was unfair or does not count, and sulks.",
+      "how": "Beat him at anything, or watch Jun-ho do it in the placements."
+     },
+     {
+      "id": "teobalt_10",
+      "text": "He knows it is his worst trait and cannot stop it in the moment; afterwards he always comes back, sheepish, and apologizes at great length.",
+      "how": "Wait an hour or a day after beating him."
+     },
+     {
+      "id": "teobalt_11",
+      "text": "Freddie, who grew up losing at everything to five brothers, is teaching him to lose: loudly, at once, and then breakfast.",
+      "how": "Watch them race in the cove once she is teaching him to swim."
      }
     ],
-    "secret": "Teobalt is from a small hill town in the mountains, eldest of six in a loud, loving, permanently overstretched family; his mother has multiple sclerosis and he has been the family's project manager since he was ten. Organizing is how he loves people and how he keeps panic at arm's length: if there is a list, there is a future. Wound: when he was fifteen his mother had a relapse on a day he had 'everything under control', and he has never trusted a plan fully since — he just makes more of them. Contradiction: a natural leader who does not believe he is allowed to need anything. Over the first weeks he falls, visibly to everyone but himself, for Freddie Camara (Winifred), who swims everywhere and shouts her facts in capitals: she is the first person who has ever been delighted to have her times written down. Private joke: his rota colors are named after his siblings' temperaments; orange is his brother Luc.\nHe wins the first-year rep election over Gideon Pryce by eleven votes, joins Octavia Sterling's council and admires her efficiency until he notices who she dines with. When the school calls the first collapse a seizure he believes it — institutions are supposed to tell the truth. By the third, he has a private incident log (dates, places, who found them, what the official notice said) that is the best timeline anyone has; it is evidence. Curfew logistics, buddy systems, a sign-out sheet for the Commons: all his. His crisis comes when he realizes Octavia is suppressing what the council knows on Marrow's advice: he has to choose between the minutes and the truth, and the first time in his life he breaks procedure — leaks the log to Bex — is his arc. He is not a fighter; he is the reason forty other people are where they need to be on the night it matters.",
+    "secret": "Teobalt is from a small hill town in the mountains, eldest of six in a loud, loving, permanently overstretched family; his mother has multiple sclerosis and he has been the family's project manager since he was ten. Organizing is how he loves people and how he keeps panic at arm's length: if there is a list, there is a future. Wound: when he was fifteen his mother had a relapse on a day he had 'everything under control', and he has never trusted a plan fully since — he just makes more of them. Contradiction: a natural leader who does not believe he is allowed to need anything. Over the first weeks he falls, visibly to everyone but himself, for Freddie Camara (Winifred), who swims everywhere and shouts her facts in capitals: she is the first person who has ever been delighted to have her times written down. Private joke: his rota colors are named after his siblings' temperaments; orange is his brother Luc.\nHe wins the first-year rep election over Gideon Pryce by eleven votes, joins Octavia Sterling's council and admires her efficiency until he notices who she dines with. When the school calls the first collapse a seizure he believes it — institutions are supposed to tell the truth. By the third, he has a private incident log (dates, places, who found them, what the official notice said) that is the best timeline anyone has; it is evidence. Curfew logistics, buddy systems, a sign-out sheet for the Commons: all his. His crisis comes when he realizes Octavia is suppressing what the council knows on Marrow's advice: he has to choose between the minutes and the truth, and the first time in his life he breaks procedure — leaks the log to Bex — is his arc. He is not a fighter; he is the reason forty other people are where they need to be on the night it matters.\nWORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it. A loss feels like the plan failing, which is the day his mother relapsed under 'everything under control', so he argues with the evidence: the excuses are always procedural (the light, the clock, the order of play, the table, a rule nobody else noticed), never personal, and he gets offended quickly. He hears himself doing it and cannot stop. An hour or a day later he comes back, sheepish, and apologizes at great length, in numbered parts; the apology is entirely sincere, and so was the sulk. FREDDIE helps him over the campaign: she grew up losing to five brothers at everything and loses loudly, cheerfully, and at once ('FACT: I LOST! It was BRILLIANT!'). Stages: (1) Day ~12 on, the cove: she beats him in a race between the lanes, he disputes the rope, she disputes his dispute at volume four, and he apologizes on the steps of bungalow 4 an hour later; she makes it a rule — whoever loses says 'well swum' first and argues after breakfast. (2) He loses something small in public and gets as far as 'well swum' before the excuses, and the excuses come out shorter. (3) He loses something that matters (a council vote, a Freshman Cup game, a ladder place he needed) and catches himself mid-excuse, in front of people. (4) Late, he loses something real and shakes the winner's hand first, and then goes to find Freddie. Never fully cured: he only gets faster at the apology.",
     "wants": "For things to work, and for the people in his care to be all right.",
     "fears": "The thing that cannot be scheduled around.",
     "crush": "freddie",
@@ -15136,7 +15222,8 @@
      "Accurate information, even unwelcome",
      "Stationery",
      "Anyone who helps the Commons",
-     "Being told to sit down and eat by someone who means it"
+     "Being told to sit down and eat by someone who means it",
+     "A rematch arranged properly, with the conditions written down"
     ],
     "dislikes": [
      "Chaos for its own sake",
@@ -15144,7 +15231,8 @@
      "Being called bossy",
      "Secrets kept from the student body by people in charge",
      "Gideon's smirk",
-     "Waste of volunteers' time"
+     "Waste of volunteers' time",
+     "Losing, and anybody who says 'it's only a game' straight afterwards"
     ],
     "gifts": [
      "A four-color pen",
@@ -15219,7 +15307,7 @@
      },
      "junho": {
       "label": "roommates",
-      "text": "Rare Hall 102. The best-run room on the island: a shared sheet on the door headed ROOM — PATCH NOTES, now on version nine.",
+      "text": "Rare Hall 102. The best-run room on the island: a shared sheet on the door headed ROOM — PATCH NOTES, now on version nine. Beat him in the last placement round and received, at eleven that night, a nineteen-minute apology in five numbered parts.",
       "public": true,
       "from": 1
      },
@@ -15267,7 +15355,7 @@
      },
      "freddie": {
       "label": "crush",
-      "text": "He times her swims, keeps a column on her in four colors of ink and calls it logistics. Everybody can see it before he can.",
+      "text": "He times her swims, keeps a column on her in four colors of ink and calls it logistics. Everybody can see it before he can. She is also, without either of them putting it that way, teaching him how to lose.",
       "public": true,
       "from": 4
      }
@@ -15291,9 +15379,9 @@
     "duel": {
      "skill": 4,
      "style": "Tuscan control: answers each threat with the correct, slightly boring card and wins on turn fifteen with everything accounted for. Never bluffs.",
-     "tilt": "Disorder — opponents who play fast, messy and unpredictably make him over-check and run out of clock."
+     "tilt": "Disorder — opponents who play fast, messy and unpredictably make him over-check and run out of clock. And losing: the moment a game turns against him he starts citing procedure, and after a loss he is no use to anyone for an hour."
     },
-    "range": "Lists are how he copes, not all he says: home and five younger siblings, real curiosity about how people are, card-design ideas, embarrassment at being thanked, dry jokes against himself. He numbers his points once a scene at most.",
+    "range": "Lists are how he copes, not all he says: home and five younger siblings, real curiosity about how people are, card-design ideas, embarrassment at being thanked, dry jokes against himself. He numbers his points once a scene at most. After a loss: prickly procedure first, a long numbered apology later.",
     "anime": [
      "pokemon",
      "spy_family",
@@ -15314,7 +15402,7 @@
     "room": "B5",
     "romance": false,
     "deck": "Shifting Sandlands (explorer pile)",
-    "look": "Lean and tanned, with spiky dark-blond hair, a pair of orange-lensed goggles pushed up into it, three days of stubble and a thick cream roll-neck under a gold Game Design jacket he wears like something borrowed. A coil of rope and a brass compass hang at his belt, a flat tin of graphite and a roll of tracing paper ride in his pocket, his fingers are gray with pencil, and his boots are always wet. He looks at the horizon, not at whoever is talking.",
+    "look": "Lean and tanned, with dark-brown hair under a wide-brimmed gray-brown hat with a pale-blue heron feather in the band, three days of stubble and a gray work shirt, sleeves shoved past the elbow, under a gold Game Design jacket he wears like something borrowed. A coil of rope and a brass compass hang at his belt, a flat tin of graphite and a roll of tracing paper ride in his pocket, his fingers are gray with pencil, and his boots are always wet. He looks at the horizon, not at whoever is talking.",
     "voice": "Sparse and low, with the faint flat accent of a windy coast back home and long pauses; he tends to answer the question before last. He describes everything in terms of ground and direction and deflects anything personal with a fact about terrain. Dry, sudden humor. RARE habit (once in a scene at most; most scenes go without it): 'Mm.' as a complete answer. He is a true-crime collector: he drops a strange, unsolved murder case (always invented: case name, place, year) into the conversation, flat as a weather report, to make the point that a place or a plan is dangerous. One case per scene at most.",
     "lines": [
      "Class. Yes. I was going to go to that.",
@@ -15580,7 +15668,7 @@
     "romance": false,
     "romanceLater": true,
     "deck": "Countdown (Doom Clock)",
-    "look": "Calm hazel eyes under a blue hijab (her own choice of color), pinned with a small silver judge's-gavel brooch; her black Auxiliary jacket with Rare Hall's blue collar is the most correctly worn in the year. She carries the Academy rulebook under her arm, its margins full of pencil tabs, and has the stillness of someone who reads to the end of the sentence before reacting. Her handwriting is the neatest on the island.",
+    "look": "Calm hazel eyes under a blue hijab (her own choice of color), pinned with a small gold judge's-gavel brooch; her black Auxiliary jacket with Rare Hall's blue collar is the most correctly worn in the year. She carries the Academy rulebook under her arm, its margins full of pencil tabs, and has the stillness of someone who reads to the end of the sentence before reacting. Her handwriting is the neatest on the island.",
     "voice": "Quiet, exact and complete: she finishes her sentences and other people's arguments, never interrupts, and says the one thing that settles the matter. Deadpan legal humor; sincere respect even in disagreement. She can quote the Charter's nine articles word for word but seldom needs to. RARE habit (once in a scene at most; most scenes go without it): 'To be precise —' before a correction.",
     "lines": [
      "To be precise, you didn't lose on time. Your opponent failed to call it, so the turn stands. You lost on the next one.",
@@ -15883,7 +15971,7 @@
     "room": "R203",
     "romance": true,
     "deck": "Slimy Infestation (Slimes)",
-    "look": "Freckles everywhere, a strawberry-orange crop that sticks up at the crown, a yellow bow tie, and a heavy old film-bodied camera that lives either around her neck or in the battered leather bag slung across her shoulder. The pockets of her black Auxiliary jacket, blue Rare collar, bulge with lens cloths and spare batteries. She squints one eye at people out of habit, framing them.",
+    "look": "Freckles everywhere, a shaggy strawberry-orange mop that falls to her shoulders and sticks up at the crown, a pink clip on one side, a yellow bow tie, and a heavy old film-bodied camera that lives either around her neck or in the battered leather bag slung across her shoulder. The pockets of her black Auxiliary jacket, blue Rare collar, bulge with lens cloths and spare batteries. She squints one eye at people out of habit, framing them.",
     "voice": "Chatty, bright and curious, a sing-song English from somewhere colder, asking real questions and listening to the answers. She describes people the way a photographer would — light, foreground, exposure — and deflects anything said about herself with a joke. RARE habit (once in a scene at most; most scenes go without it): breaking off mid-sentence because she has seen a shot ('hang on — don't move').",
     "lines": [
      "Hang on — don't move — okay. Sorry. You do a thing with your hands before you shuffle. I've got eleven of those now.",
@@ -16411,7 +16499,7 @@
     "romance": false,
     "deck": "(does not play; he only trades)",
     "nodeck": "He keeps no deck of his own: every card he holds is stock for sale, and when he has to play, he borrows one.",
-    "look": "Small and quick, with a yellow bandana knotted over spiky black hair, a bulging canvas bag of binders at his hip and a pencil stub behind one ear. His black Auxiliary jacket, gray Commons collar, has extra pockets sewn inside it, and an event-crew lanyard heavy with borrowed keys hangs round his neck. He is never fully standing still and always knows where the exits are.",
+    "look": "Small and quick, with a yellow bandana knotted over spiky blue-black hair, a bulging canvas bag of binders at his hip and a pencil stub behind one ear. His black Auxiliary jacket, gray Commons collar, has extra pockets sewn inside it, and an event-crew lanyard heavy with borrowed keys hangs round his neck. He is never fully standing still and always knows where the exits are.",
     "voice": "Fast, friendly patter learned in a big-city market, with his grandmother's islands still under it, always moving toward a deal; he quotes prices to the coin and never quite says no. The patter stops dead when someone is being cheated, and what is left is quiet and level. RARE habit (once in a scene at most; most scenes go without it): 'Friend price' — which is the same as the price.",
     "lines": [
      "Wildcard! You need sleeves. Friend price. Everybody's a friend, the price is the price.",
@@ -16561,7 +16649,7 @@
      },
      "livvie": {
       "label": "teammates",
-      "text": "The only person he lets see both ledgers. He would flatten anyone who cheated her.",
+      "text": "The only person he lets see both ledgers. They size each other up on the ferry (she finds the house's cut in his odds); by the first weekend they are partners who haggle with each other for sport. He would flatten anyone who cheated her.",
       "public": true,
       "from": 4
      },
@@ -16687,7 +16775,7 @@
     "room": "S5",
     "romance": false,
     "deck": "Guardians of the Treasure Cave (Guardian Beasts)",
-    "look": "Pale, with slicked black hair, a thin smile that does not reach gray eyes, and white cotton gloves he removes only to shuffle. His red jacket is spotless, the white, gold-edged Spectral collar starched. He has a way of standing at the edge of a group so that he can see everyone's hands.",
+    "look": "Pale, with blue-black hair combed flat to his eyebrows, a thin smile that does not reach gray eyes, and white cotton gloves he removes only to shuffle. His red jacket is spotless, the white, gold-edged Spectral collar starched. He has a way of standing at the edge of a group so that he can see everyone's hands.",
     "voice": "Soft, clipped and courteous to the point of insult; he lowers his voice where others would raise it. He asks casual questions that are not casual and files the answers, and his compliments leave a mark. RARE habit (once in a scene at most; most scenes go without it): a silken 'How resourceful.'",
     "lines": [
      "Vance. The Wildcard. How resourceful of the admissions office. I'm sure the bungalows are charming at low tide.",
@@ -17833,7 +17921,7 @@
     "romance": false,
     "romanceLater": true,
     "deck": "Pew-Pew! (Arrows)",
-    "look": "Athletic and upright, with a long black braid down her back, a leather archery guard on her left wrist and the reserve's gray-rimmed Battle Team pin on her red jacket with the blue Rare collar. She has an archer's stillness — shoulders down, breath slow — and dark, steady eyes that do not look away first.",
+    "look": "Athletic and upright, with a long midnight-blue braid over one shoulder, a leather archery guard on her left wrist and the reserve's gray-rimmed Battle Team pin on her red jacket with the blue Rare collar. She has an archer's stillness — shoulders down, breath slow — and dark, steady eyes that do not look away first.",
     "voice": "Even, direct and economical, big-city English with a trace of her parents' warm south. She says what she thinks is right and then does it; she rarely jokes, and when she does it is so level that people miss it. She breathes before answering anything that matters. RARE habit (once in a scene at most; most scenes go without it): 'Fair.' — her highest praise.",
     "lines": [
      "Again. You rushed the release. I don't mean the arrow, I mean the turn.",
@@ -18989,7 +19077,7 @@
     "romance": false,
     "romanceLater": true,
     "deck": "Prototype Puppets (Puppets)",
-    "look": "Ink-stained fingers, a messy black bun skewered with three pencils and a brush, huge round glasses forever sliding down her nose, and a paint-spattered gold Game Design jacket worn over a lilac top that may well be pajamas. There are card sketches on her forearms in ballpoint. She looks at people as if checking their line weight.",
+    "look": "Ink-stained fingers, messy dark-blue hair, loose to her shoulders and wound up on top into a bun skewered with three pencils and a brush, huge round glasses forever sliding down her nose, and a paint-spattered gold Game Design jacket worn over a lilac top that may well be pajamas. There are card sketches on her forearms in ballpoint. She looks at people as if checking their line weight.",
     "voice": "Mumbled, digressive and suddenly intense; half her sentences are addressed to the card in front of her, and she forgets to finish small talk but never a mechanic. She asks strange, exact questions and waits properly for the answer. Unfailingly gentle. RARE habit (once in a scene at most; most scenes go without it): thinking aloud in little hums before she answers.",
     "lines": [
      "Were you there long? Hold this. Not like that — by the edges.",
@@ -19486,7 +19574,7 @@
     "room": "Chancellor's rooms, faculty wing",
     "romance": false,
     "deck": "Old Elven Order (her tidy old Elven list; rarely plays)",
-    "look": "Stern and elegant, with gray-streaked braids coiled high, a navy suit cut like armor and reading glasses on a silver chain. She carries herself with a slight forward lean, as if walking into a wind. Her handshake is brief, dry and remembered.",
+    "look": "Stern and elegant, with warm brown skin, gray-streaked dark braids coiled high and the rest of her hair falling straight to her shoulders, a navy suit cut like armor over a cream blouse, and reading glasses on a silver chain. She carries herself with a slight forward lean, as if walking into a wind. Her handshake is brief, dry and remembered.",
     "voice": "Deep, unhurried and exact, two countries in her vowels and old-university consonants; she states positions rather than opinions and uses silence as an instrument. Students are Mr and Miss. Her humor is bone-dry and appears about once a term. When she is not telling the whole truth she becomes more formal, not less. RARE habit (once in a scene at most; most scenes go without it): 'The position is —'.",
     "lines": [
      "Mr Vance. The Wildcard entrant. You arrived by the back door; see that you leave by the front.",
@@ -19701,7 +19789,7 @@
     "room": "Faculty wing",
     "romance": false,
     "deck": "Tempo Lesson (stun-and-poison tempo control)",
-    "look": "Silver at the temples, a sharp black goatee, a black turtleneck in every season and the posture of a man still half expecting cameras. He wears a world-finalist's ring on his right hand and turns it when he is thinking. His eyes are tired and very quick.",
+    "look": "Black hair combed straight back and silver at the temples, a sharp black goatee and mustache, a black turtleneck in every season and the posture of a man still half expecting cameras. He stands with his hands folded in front of him; the world-finalist's ring on his right hand catches the light, and he turns it when he is thinking. His eyes are tired and very quick.",
     "voice": "Smooth, sardonic and exacting, with an old-capital inflection; he lectures in aphorisms and praises in the past tense. Surnames only. He turns cold and brief if his lost final is mentioned, and oddly young and animated in front of a truly new idea. RARE habit (once in a scene at most; most scenes go without it): 'Adequate.' as the highest mark he gives.",
     "lines": [
      "Tempo, Vance, is the only resource you cannot draw. You have just spent three turns of it on being careful.",
@@ -19924,7 +20012,7 @@
     "romance": false,
     "romanceLater": true,
     "deck": "Rules Check (reactions and face-down answers; her retired pro list)",
-    "look": "A sleek black bob cut to the jaw, red-framed glasses, a judge's lanyard and a pencil skirt with a pressed white blouse. She wears a slim black brace on her right wrist that she adjusts when she thinks nobody is looking. Her posture is tournament-perfect; her eyes are tired at the corners.",
+    "look": "A sleek indigo-black bob cut to the jaw, red-framed glasses, a judge's lanyard, and a charcoal jacket and pencil skirt over a pressed white blouse. She wears a slim black brace on her right wrist that she adjusts when she thinks nobody is looking. Her posture is tournament-perfect; her eyes are tired at the corners.",
     "voice": "Crisp, exact and a little too formal for her age; in class she uses surnames and corrects loose terminology on the spot. Outside class the sentences shorten and soften and she does not quite know what to do with her hands. A dry, self-mocking humor surfaces only after hours. RARE habit (once in a scene at most; most scenes go without it): a judge's 'Hold.' to stop a sloppy play.",
     "lines": [
      "Hold. You said 'I guess I attack'. There is no 'I guess' step in the turn structure, Mr Vance.",
@@ -20169,7 +20257,7 @@
     "room": "Faculty wing",
     "romance": false,
     "deck": "Expected Value (top-of-deck odds)",
-    "look": "A rumpled oatmeal cardigan with chalk on both cuffs, wild gray-brown curls, and spectacles pushed up into them and forgotten. He pats his pockets for the glasses several times an hour. There is usually a die in his hand and a biscuit somewhere on his person.",
+    "look": "Wild gray-brown curls with a pair of spectacles pushed up into them and forgotten, blue eyes and a wide, delighted grin; a rumpled oatmeal cardigan over a pale blue shirt, chalk on both cuffs, brown trousers. He pats his pockets for the glasses several times an hour. There is usually a die held up in one hand, as if it were evidence, and a biscuit somewhere on his person.",
     "voice": "Gentle, rambling and delighted by tangents, big-city Jewish cadences worn soft with age; he is never sarcastic and treats every wrong answer as an interesting place to have arrived. Vague about objects, exact about numbers. RARE habit (once in a scene at most; most scenes go without it): losing his thread and deciding the new one is better.",
     "lines": [
      "Suppose the deck is shuffled by a very lazy angel. Now — where was I? Doesn't matter, this is better.",
@@ -21272,7 +21360,7 @@
     "room": "The lighthouse",
     "romance": false,
     "deck": "Chuck's Dwarfs (an old Steam Dwarf list, a gift from Chuck; rarely plays)",
-    "look": "Gray beard, weathered face, an oilskin coat in any weather and a limp from a left knee that tells him about storms. A heavy ring of keys hangs at his belt, and his hands are scarred from rope and wire. He looks at the sky before he looks at you.",
+    "look": "Short gray hair, a gray beard, a weathered brown face and heavy-lidded eyes; a slate-blue oilskin coat fastened with wooden toggles on rope loops, in any weather, and a limp from a left knee that tells him about storms. A heavy ring of keys hangs at his belt, and his hands are scarred from rope and wire. He looks at the sky before he looks at you.",
     "voice": "Few words, low and slow, an island burr; he speaks of weather, tides and birds as if giving evidence, and his pauses are not unfriendly. He tends to say the truest thing in the conversation and then walk away. RARE habit (once in a scene at most; most scenes go without it): 'Not my business' — before making it his.",
     "lines": [
      "That'll hold. Don't lean on it.",
@@ -21640,7 +21728,7 @@
      },
      "livvie": {
       "label": "friends",
-      "text": "Skinny as a fork and proud as a queen. Odalys feeds her by stealth.",
+      "text": "Skinny as a fork and proud as a queen. Odalys feeds her by stealth and tells her so, loudly, at every meal.",
       "public": true,
       "from": 2
      },
@@ -21952,7 +22040,7 @@
     "romance": false,
     "romanceLater": true,
     "deck": "Flying Sparks (Sparkfly hive that shops in your deck)",
-    "look": "Short teal hair with dark roots, a shop apron so full of enamel pins it clinks, and a sleepy half-smile as if she has just woken from a good nap. She perches on the stool behind the counter with one knee up and a judge's whistle on a cord. Her eyes are half-lidded and miss nothing.",
+    "look": "Short teal hair in a blunt, chin-length bob, a white shirt under a blue shop apron so full of enamel pins it clinks, and a sleepy half-smile as if she has just woken from a good nap. She perches on the stool behind the counter with one knee up and a judge's whistle on a cord. Her eyes are half-lidded and miss nothing.",
     "voice": "Drowsy, drawling and amused, with a slow island lilt; she seems half asleep and then says something razor-sharp. She talks in prices and rumors and is in no hurry about either. RARE habit (once in a scene at most; most scenes go without it): calling favored customers by their favorite card.",
     "lines": [
      "Morning, Tarleinn. It's afternoon? Huh. Still morning for me.",
@@ -24690,7 +24778,7 @@
     "room": "R101",
     "romance": false,
     "deck": "Iron Parade (Fighting, Toras)",
-    "look": "Thickset, with cropped dark hair, a heavy brow and an old straight dueling scar through the left eyebrow. His red jacket is buttoned to the throat, blue collar squared, shoes polished. He stands at something like parade rest and looks at people as though assessing their guard, which he is.",
+    "look": "Short and thickset, with cropped dark hair, a heavy brow and an old straight dueling scar through the left eyebrow. His red jacket is buttoned over the chest with the sleeves shoved up over thick arms, blue collar squared, a gold medal on his shirt, shoes polished, and as often as not there is an iron dumbbell in one hand. He stands at something like parade rest and looks at people as though assessing their guard, which he is.",
     "voice": "Sparse, formal and level, in careful English with the word order of his mother tongue showing under strain. He answers what was asked and nothing more, then waits. It reads as hostility and is only economy; when a subject is training, technique or a well-played game, he becomes exact and almost generous. RARE habit (once in a scene at most; most scenes go without it): a short, correct bow of the head in place of hello, thank you or goodbye.",
     "lines": [
      "No. Thank you. I train at five.",
@@ -24698,7 +24786,7 @@
      "It is not a game to me. This is not an insult to those for whom it is.",
      "Yamaguchi has a name for me. I have asked him not to. He continues."
     ],
-    "intro": "A tall, silent foreign first-year from Rare Hall with a scar through his left eyebrow and his jacket buttoned to the throat, who treats every duel as a bout and every invitation as an interruption.",
+    "intro": "A short, silent foreign first-year from Rare Hall with a scar through his left eyebrow and a gold medal on his shirt, who treats every duel as a bout and every invitation as an interruption.",
     "traits": [
      {
       "id": "eberhart_1",
@@ -24902,14 +24990,16 @@
     "dorm": "spectral",
     "room": "S6",
     "romance": false,
-    "deck": "This Week: … (rotates; whatever tops the ladder)",
-    "look": "Wiry, with sharp cheekbones, slicked ginger hair and restless pale eyes that go to the nearest scoreboard. His red jacket, white-and-gold Spectral collar, is worn with designer sneakers still creased from the box, and there is always a tablet of ladder statistics in the crook of his arm. He cannot stand still while someone else is talking.",
+    "deck": "This Week: … (a different Starter or Structure Deck every week or two, from the lists nobody else on campus plays; see deckPool)",
+    "look": "Broad-shouldered, with sharp cheekbones, tousled golden-blond hair that sticks up in stray spikes, and restless pale-green eyes that go to the nearest scoreboard. His red jacket, white-and-gold Spectral collar, is worn with designer sneakers still creased from the box, and there is always a tablet of ladder statistics in the crook of his arm. He cannot stand still while someone else is talking.",
     "voice": "Fast, clipped and competitive, every exchange turned into a comparison he is winning; numbers quoted to one decimal. He talks at people rather than with them and checks his tablet mid-sentence. Under it, when he loses, there is a tight, careful politeness that is much more telling. RARE habit (once in a scene at most; most scenes go without it): quoting his own and the other person's ladder positions, unprompted, as a greeting.",
     "lines": [
      "Two years, Vance. Two years at number six looking at your avatar in fifth. You don't even remember the series, do you?",
      "This deck? Dropped it yesterday. Win rate fell under fifty-eight. I'm not married to cardboard.",
      "Congratulations. No, really. Enjoy it. I'll have the replay broken down by breakfast.",
-     "My father says the audience only remembers who's holding the hat. I don't need the audience. I need the rank."
+     "My father says the audience only remembers who's holding the hat. I don't need the audience. I need the rank.",
+     "Venom Swamp. Yes, it's a Starter Deck. The numbers don't know what a starter is.",
+     "Nobody else on the island plays it. That's the point. A mirror match is a coin toss with extra steps."
     ],
     "intro": "A wiry Spectral first-year with a tablet full of ladder statistics, another online pro, who seems to have a personal quarrel with the Wildcard that the Wildcard was never told about.",
     "traits": [
@@ -24920,8 +25010,8 @@
      },
      {
       "id": "magnus_2",
-      "text": "He changes his deck every week or two to whatever the numbers favor.",
-      "how": "Play him twice."
+      "text": "He really does change his deck every week or two: always a Starter or Structure Deck nobody else on campus is playing, unmodified, and he drops it the day after Rowan beats it.",
+      "how": "Play him in different weeks; he names the week's deck and its win rate as a greeting."
      },
      {
       "id": "magnus_3",
@@ -24954,7 +25044,7 @@
       "how": "Friend stage; he shows the folder."
      }
     ],
-    "secret": "Magnus is the only son of Aurelio 'The Great' Prospero, a touring illusionist, and spent his childhood in a spangled waistcoat being sawn in half. His father's creed, delivered nightly: the audience remembers one name, and the other person on the stage is furniture. Magnus left the act at fourteen, found a ladder where position is a number nobody can take away with a flourish, and has been climbing it ever since with his father's work ethic and none of his joy. For two years he has sat one rank below Best_Tarleinn. He has built the whole thing into a rivalry — forty-one losses cataloged, a red circle on the window — and what he cannot forgive is not that Rowan beats him, but that Rowan does it from a cracked phone in a laundromat, on one deck he obviously loves, without knowing Magnus exists. It offends his entire theory of the world, which is that resources, preparation and the best list win. He has no deck of his own because he has never let himself love one: a favorite is a liability. Contradiction: the least sentimental player in the year is driven entirely by a feeling he will not name, and the name is 'look at me'.\nHis rivalry is one-sided and very aggressive: he challenges Rowan on the ladder whenever the rules allow, turns up at his matches to take notes, trash-talks on the stream, and will go on doing so. He is not malicious — he is honest about results, shakes hands, and is quietly fair to weaker players — and he is desperately easy to wound by indifference. The way to him is to remember one of the forty-one games. Ophelia Capulet, who beat him with a deck he had dismissed and did not even look pleased, has got under his skin as a rival.\nFrom Day 30 the ladder acquires a problem he cannot solve: a Commons nobody climbing faster than is arithmetically reasonable. He is the first to chart it and the first to be beaten by it in a ranked game (around Day 36), and it does not gloat, which he finds unbearable. In the weeks that follow he rotates decks at it like a man trying keys. Not in the default order, but he is a standing risk: he declares rivalries out loud, which is exactly the conflict it needs, and he would accept a formal rematch on any terms, even the stake it always names: his memories.",
+    "secret": "Magnus is the only son of Aurelio 'The Great' Prospero, a touring illusionist, and spent his childhood in a spangled waistcoat being sawn in half. His father's creed, delivered nightly: the audience remembers one name, and the other person on the stage is furniture. Magnus left the act at fourteen, found a ladder where position is a number nobody can take away with a flourish, and has been climbing it ever since with his father's work ethic and none of his joy. For two years he has sat one rank below Best_Tarleinn. He has built the whole thing into a rivalry — forty-one losses cataloged, a red circle on the window — and what he cannot forgive is not that Rowan beats him, but that Rowan does it from a cracked phone in a laundromat, on one deck he obviously loves, without knowing Magnus exists. It offends his entire theory of the world, which is that resources, preparation and the best list win. He has no deck of his own because he has never let himself love one: a favorite is a liability. Contradiction: the least sentimental player in the year is driven entirely by a feeling he will not name, and the name is 'look at me'.\nHis rivalry is one-sided and very aggressive: he challenges Rowan on the ladder whenever the rules allow, turns up at his matches to take notes, trash-talks on the stream, and will go on doing so. He is not malicious — he is honest about results, shakes hands, and is quietly fair to weaker players — and he is desperately easy to wound by indifference. The way to him is to remember one of the forty-one games. Ophelia Capulet, who beat him with a deck he had dismissed and did not even look pleased, has got under his skin as a rival.\nFrom Day 30 the ladder acquires a problem he cannot solve: a Commons nobody climbing faster than is arithmetically reasonable. He is the first to chart it and the first to be beaten by it in a ranked game (around Day 36), and it does not gloat, which he finds unbearable. In the weeks that follow he rotates decks at it like a man trying keys. Not in the default order, but he is a standing risk: he declares rivalries out loud, which is exactly the conflict it needs, and he would accept a formal rematch on any terms, even the stake it always names: his memories.\nTHE DECK OF THE WEEK (author, 8.12.2026: he really does it): he rotates through every Starter and Structure Deck nobody else at the Academy plays (deckPool), unmodified, a new one most Mondays and always the day after Rowan beats him. It is the creed in practice: a favorite is a liability, so nothing is allowed to become one. Under it, each new deck is another key tried in the same lock; the one list he will not touch is Rowan's own.",
     "wants": "To be ranked above Rowan Vance, once, with everyone watching.",
     "fears": "Being the assistant — second, and unnoticed — for the rest of his life.",
     "crush": null,
@@ -25102,7 +25192,7 @@
     },
     "duel": {
      "skill": 6,
-     "style": "Always the statistically best list of the week, piloted cleanly from a script; excellent in known matchups, brittle when the game leaves the data. His deck changes between meetings, so preparation against him ages fast.",
+     "style": "The deck of the week, always an unmodified Starter or Structure Deck nobody else on the island plays, piloted cleanly from a script; excellent in known matchups, brittle when the game leaves the data. His deck changes on Mondays and the day after Rowan beats him, so preparation against him ages fast.",
      "tilt": "Rowan across the table — he plays to make a point instead of to win — and any opponent who seems not to care."
     },
     "anime": [
@@ -25111,7 +25201,31 @@
      "aot",
      "chainsaw_man"
     ],
-    "animeNote": "He watches anime at double speed while the ladder queue runs, and knows every phantom-thief episode of Detective Conan because of his father."
+    "animeNote": "He watches anime at double speed while the ladder queue runs, and knows every phantom-thief episode of Detective Conan because of his father.",
+    "deckPool": {
+     "rule": "He really does change decks. His pool is every Starter and Structure Deck of the game that no other figure at the Academy plays (town challengers do not count: they may share a list). He plays each one unmodified, exactly as printed, because 'a list somebody else tuned is a list with somebody else's mistakes'. He never plays a deck anybody else on campus is playing: 'a mirror match is a coin toss with extra steps.' Week one (Days 1–7) is One-Two-Punch; after that the deck changes on Mondays, usually every week, sometimes after two, in a fixed order (academy/src/09-magnus-decks.js). If Rowan beats him, he drops the deck the very next day (his duel line: 'I'm dropping this deck tomorrow anyway'), at most one change a day. He greets every opponent with the week's deck and its win rate to one decimal.",
+     "decks": [
+      "One-Two-Punch (Structure Deck; his deck of week one, file academy_magnus)",
+      "Hellfire Battery",
+      "Depths of the Cosmos",
+      "Join our Cult",
+      "Idej Illusions",
+      "Sun Fencer Frenzy",
+      "Venom Swamp (Starter Deck)",
+      "Steam Dwarf Mines",
+      "Morph and Kill",
+      "Great Weapon Master",
+      "Poison Torture",
+      "Spellbound Chaos",
+      "To Attain Divinity",
+      "Shadows over Blackport",
+      "Gates to Hell",
+      "Flying Sparks",
+      "Dance of the Butterflies",
+      "Bloody King Zi"
+     ],
+     "never": "Gather That Storm, Rowan's base list. He has the file and has never played it. (Planned beat: see the author's notes in 05-helpers.js.)"
+    }
    },
    "maisie": {
     "id": "maisie",
@@ -25127,7 +25241,7 @@
     "romance": false,
     "romanceLater": true,
     "deck": "Overdraft Mk. III (Debt-O-Trons)",
-    "look": "Freckles, wild copper-brown curls pushed back under a pair of welding goggles, and oil-stained overalls with the black Auxiliary jacket, grey collar, knotted round her waist by the sleeves. A tool belt rides her hip and there is usually a smear of solder flux on her cheek. Her hands are nicked, quick and never empty.",
+    "look": "Freckles, wild copper-brown curls pushed back under a pair of welding goggles, and oil-stained blue overalls over a white shirt, with the black Auxiliary jacket, gray collar, worn open on top and its sleeves shoved right up. A tool belt rides her hip, a wrench is never far from her shoulder, and there is usually a smear of solder flux on her cheek. Her hands are nicked, quick and never empty.",
     "voice": "Warm, quick and practical, broad and northern, thinking aloud in half-sentences while her hands do something else. She explains machines as if they were slightly unreliable friends, and people the same way. Cheerful swearing at inanimate objects. She goes quiet and slow only when an idea is actually arriving. RARE habit (once in a scene at most; most scenes go without it): asking 'hold that a sec' and handing over whatever she is carrying.",
     "lines": [
      "It's meant to hum. It's not meant to hum like THAT. Stand a bit further back, love.",
@@ -25651,7 +25765,7 @@
     "room": "B4",
     "romance": true,
     "deck": "The Wheel (Cycling Demons)",
-    "look": "Very pale even before the make-up, with black lipstick, heavy black liner and jet-black hair falling dead straight to her waist. She wears dark lace and velvet chokers with the red jacket, its gray collar pinned with a small silver coffin. She moves slowly on purpose, tilts her head when she looks at people, and has cultivated a stillness that makes rooms go quiet.",
+    "look": "Very pale even before the make-up, with black lipstick, heavy black liner, violet eyes and blue-black hair falling dead straight to her waist. She wears dark lace and velvet chokers with the red jacket, its gray collar pinned with a small silver coffin. She moves slowly on purpose, tilts her head when she looks at people, and has cultivated a stillness that makes rooms go quiet.",
     "voice": "Low, slow and deliberately sepulchral, each sentence placed like a candle; she enjoys a pause. It is a performance and a good one, undercut by a dry sense of fun she cannot always keep out of it — when she really laughs her voice jumps a full octave to its natural, rather sweet pitch, which annoys her. RARE habit (once in a scene at most; most scenes go without it): a calm remark about mortality offered as small talk.",
     "lines": [
      "You've a pleasant face. It will make a lovely skull, eventually. That was a compliment.",
@@ -26459,7 +26573,7 @@
     "room": "B6",
     "romance": false,
     "deck": "Smash and Grab (Andras, with Sid)",
-    "look": "Broad, with a nose that has been broken at least twice, a hard square face, short brown hair standing up in spikes and a gray hoodie worn under the red jacket, its hood down over the plain collar. His knuckles are scarred and he keeps his hands in his pockets. He looks at a room the way other people look at a menu: exits first, then what is worth having.",
+    "look": "Broad, with a nose that has been broken at least twice, a hard square face, short black hair standing up in spikes and a gray hoodie worn under the red jacket, its hood down over the plain collar. His knuckles are scarred and he keeps his hands in his pockets. He looks at a room the way other people look at a menu: exits first, then what is worth having.",
     "voice": "Low, unhurried, Saltgate; few words and a dry, level humor. He is courteous to people with nothing and insolent, in a quiet way, to people with a lot. Never raises his voice — the calm is the warning. He talks about taking things as a matter of plain economics. RARE habit (once in a scene at most; most scenes go without it): pricing an object aloud as he looks at it.",
     "lines": [
      "Nice watch. Not yours, was it — your dad's. Thought so. Wears different.",
@@ -27189,7 +27303,7 @@
     "room": "Faculty wing; most nights in the hologram plant under the Trial Domes",
     "romance": false,
     "deck": "Bench Prototype (turrets; a calibration deck — he barely plays)",
-    "look": "Gaunt and stooped, with a salt-and-pepper beard kept short by neglect rather than care, wire-rimmed glasses mended at one hinge, and a lab coat peppered with small burn holes over a black Auxiliary staff jacket. He has an engineer's long, scarred fingers and a tired, courteous way of inclining his head. He looks like a man who has not slept properly in three years, which is accurate.",
+    "look": "Gaunt and gray, with short salt-and-pepper hair, a salt-and-pepper beard kept short by neglect rather than care, wire-rimmed glasses mended at one hinge, and a long lab coat peppered with small burn holes over a black Auxiliary staff jacket. He has an engineer's long, scarred fingers, usually turning a small blue projector lens, and a tired, courteous way of inclining his head. He looks like a man who has not slept properly in three years, which is accurate.",
     "voice": "Quiet, precise and old-fashioned in its courtesy: he thanks students for questions and apologizes to equipment. He explains clearly, in order, with small dry understatements, and stops short whenever a subject comes near solid light, the company, or his family. Tiredness lies under every sentence. RARE habit (once in a scene at most; most scenes go without it): 'Forgive me —' before correcting someone, including himself.",
     "lines": [
      "What you are looking at is a magic lantern with good manners. Please do not expect more of it; I have asked, and it declined.",
@@ -27704,7 +27818,7 @@
     "room": "B6",
     "romance": false,
     "deck": "Sleepless (Lunatic: moon phases)",
-    "look": "Hollow-eyed, with dark stubble, a gray beanie pulled low and a blanket round his shoulders over the gold Game Design jacket at most hours of the day. He is long and loose-limbed and moves as if through water until the sun goes down. A dented steel thermos is never far from his hand, and a brick of hand-cut index cards, held with a rubber band, lives in the blanket's fold.",
+    "look": "Hollow-eyed, with dark stubble, a gray beanie pulled low and a cream blanket striped with purple round his shoulders over the gold Game Design jacket at most hours of the day. He is long and loose-limbed and moves as if through water until the sun goes down. A dented steel thermos is never far from his hand, and a brick of hand-cut index cards, held with a rubber band, lives in the blanket's fold.",
     "voice": "Slow, dry and quiet by day, as though each word were being paid for; at night the same dryness wakes up into something warm, observant and funny. Hard consonants from the far north, and exact, careful phrasing in a language that is not his first. He notices a great deal and mentions about a tenth of it, usually at the moment it is most useful. RARE habit (once in a scene at most; most scenes go without it): giving the time of night at which something happened, to the minute.",
     "lines": [
      "Morning is a rumor. I have never seen evidence.",
@@ -28545,7 +28659,7 @@
     "bonds": {
      "teobalt": {
       "label": "roommates",
-      "text": "Teobalt accepts feedback in writing and returns it numbered. Jun-ho has never been so content.",
+      "text": "Teobalt accepts feedback in writing and returns it numbered. Jun-ho has never been so content. Jun-ho beat him in the placements and was told the table had the light; the apology came at eleven and he timed it.",
       "public": true,
       "from": 1
      },
@@ -29093,6 +29207,12 @@
       "text": "Year-mates on the judging track; she runs the ladder table, he the floor. They have never disagreed on a ruling.",
       "public": true,
       "from": 0
+     },
+     "livvie": {
+      "label": "employer",
+      "text": "The Game Design first-year who watches the unranked tables for two coins an hour. Her rulings are right; she hands him an invoice every Friday, and he does not know what to do with it.",
+      "public": true,
+      "from": 3
      }
     },
     "schedule": {
@@ -29151,7 +29271,7 @@
      },
      {
       "id": "tariq_2",
-      "text": "He keeps cotton gloves in his pocket and makes everyone else wear a pair too.",
+      "text": "He always carries a pair of cotton gloves and makes everyone else wear a pair too.",
       "how": "Ask to see anything old."
      },
      {
@@ -31492,7 +31612,7 @@
     "room": "Spectral Tower, fifth floor, room 5B",
     "romance": false,
     "deck": "Deep End (Greatmaw sharks fed on small Creatures — Rakah, the Loan Shark; Kit, the Shark Researcher; Serket, Dread of the Desert)",
-    "look": "Tall (about 6'2\") with a swimmer's wide shoulders and narrow hips, very dark skin, and black hair in a short flat-top fade with a neat chin-strap beard. Slow-blinking dark eyes with heavy lashes, a broad calm face, a small vertical scar on the upper lip, long hands. He wears the red Competitive Play jacket open with the white, gold-edged Spectral collar over a white polo shirt with a small red cross stitched on the chest, a red first-aid sling bag across his back, two rolls of white athletic tape on a carabiner at his belt, and a plain steel watch worn on the inside of the left wrist. A faded surgical scar runs over the right shoulder (visible only in swimwear). He stands loosely with his thumbs hooked in the bag strap and looks at how people are standing before he looks at their faces.",
+    "look": "Tall (about 6'2\") with a swimmer's wide shoulders and narrow hips, very dark skin, and black hair in a short flat-top fade with a neat chin-strap beard. Slow-blinking dark eyes with heavy lashes, a broad calm face, a small vertical scar on the upper lip, long hands. He wears the red Competitive Play jacket open with the white, gold-edged Spectral collar over a white polo shirt with a small green cross stitched on the chest, a red first-aid sling bag with a white cross worn on a strap across his chest so that the bag rides at his hip, and a plain steel watch worn on the inside of the left wrist. A faded surgical scar runs over the right shoulder (visible only in swimwear). He stands loosely with his thumbs hooked in the bag strap and looks at how people are standing before he looks at their faces.",
     "voice": "Deep, slow and unbothered, a lake-country accent with asides from home; he asks what happened, then what really happened. Gentle bedside teasing. At the pool he never raises his voice: he lowers it, and people stop. Funny about himself, evasive about plans, talkative at night about westerns, fish and his mother's bargaining. Falls asleep in chairs and resumes the sentence. RARE habit (once in a scene at most; most scenes go without it): 'Breathe out first.'",
     "lines": [
      "Breathe out first. Longer. Good. Now tell me where it hurts, not where you fell.",
@@ -31750,7 +31870,7 @@
     "romance": false,
     "romanceLater": true,
     "deck": "Signed For (Paraseed parcels and poison that end up on your side of the table — Bloom, the Maniacal Botanist; Pes'zet, the Plague Bringer; Klaus, the Cult Leader)",
-    "look": "Medium height (about 5'5\") and sturdily built, with strong forearms and a sailor's planted stance, sun-browned olive skin freckled across the nose, and thick dark-brown curls worked into two braids that hang past her shoulders, a blue wax pencil skewered through one of them. Gray-green eyes that crinkle before she speaks, a chipped upper canine that shows when she grins, a small silver anchor stud in the left ear only. She wears the red Competitive Play jacket open, sleeves shoved above the elbow, with the plain gray Commons collar, over a blue-and-white striped sailor's jersey; a broad canvas mail satchel is slung across her body, its flap stenciled CALDERA KEY POST, with a loop of parcel string tied to the strap. A rubber-banded bundle of letters in her left hand, purple ink-pad smudges on the heel of her right. She leans in doorways on one hip and grins as if she has already read your postcard.",
+    "look": "Medium height (about 5'5\") and sturdily built, with strong forearms and a sailor's planted stance, sun-browned olive skin freckled across the nose, and a big loose mane of thick brown curls that falls past her shoulders, a blue wax pencil skewered through it. Gray-green eyes that crinkle before she speaks, a chipped upper canine that shows when she grins, a small silver anchor stud in the left ear only. She wears the red Competitive Play jacket open, sleeves shoved above the elbow, with the plain gray Commons collar, over a blue-and-white striped sailor's jersey; a broad canvas mail satchel is slung across her body, its flap stenciled CALDERA KEY POST, with a loop of parcel string tied to the strap. A rubber-banded bundle of letters in her left hand, purple ink-pad smudges on the heel of her right. She leans in doorways on one hip and grins as if she has already read your postcard.",
     "voice": "Quick, warm and salty, her islands' language under good English; she teases first and asks afterwards, and laughs at her own jokes before the end. News comes out of her as a question. Quiet and practical when something is truly wrong, flat when asked about home, unreasonable about football. She never repeats what was inside a letter. RARE habit (once in a scene at most; most scenes go without it): reading a postcard aloud to its owner.",
     "lines": [
      "Postcard for the Wildcard. Your aunt says eat something. I agree with your aunt.",
@@ -64369,7 +64489,7 @@
      "Challenge": "Reaction: pulls a hit onto its caster.",
      "Tool Freezer": "Cancels an Artifact."
     },
-    "plan": "His deck of the week. Ghuanjun attacks three times a turn with different attacks, each second and third one carrying a bonus: a stun, a discard, a poison. The first turn of it cannot kill, but it leaves a Hero stunned, poisoned and burning for Stranglehold and the Sun Sword next turn. Jump in the River and Challenge protect the one attacker. It is one Hero deep and its attacks are announced.",
+    "plan": "His deck of week one (Days 1–7); from Day 8 he rotates (see rotation). Ghuanjun attacks three times a turn with different attacks, each second and third one carrying a bonus: a stun, a discard, a poison. The first turn of it cannot kill, but it leaves a Hero stunned, poisoned and burning for Stranglehold and the Sun Sword next turn. Jump in the River and Challenge protect the one attacker. It is one Hero deep and its attacks are announced.",
     "looks": {
      "early": "Bill with two weapons from the start.",
      "mid": "Ghuanjun attacking three times, your caster carrying three statuses.",
@@ -64378,39 +64498,11 @@
     "rotation": [
      {
       "from": 1,
-      "deck": "magnus"
+      "deck": "magnus",
+      "note": "One-Two-Punch, week one"
      },
      {
-      "from": 24,
-      "deck": "generic_2"
-     },
-     {
-      "from": 48,
-      "deck": "generic_7"
-     },
-     {
-      "from": 72,
-      "deck": "generic_1"
-     },
-     {
-      "from": 98,
-      "deck": "generic_4"
-     },
-     {
-      "from": 124,
-      "deck": "generic_6"
-     },
-     {
-      "from": 150,
-      "deck": "generic_3"
-     },
-     {
-      "from": 176,
-      "deck": "generic_5"
-     },
-     {
-      "from": 198,
-      "deck": "generic_8"
+      "note": "From Day 8 a new deck most Mondays (sometimes after two weeks) in the order of cast.CAST.magnus.deckPool.decks, files academy_magnus_<short> (academy/data/decks); one extra change the day after Rowan beats him. Logic: academy/src/09-magnus-decks.js."
      }
     ],
     "profile": {
@@ -94752,7 +94844,7 @@
   }
  },
  "intro": {
-  "INTRO": "@place ferry_deck\n@system fx augen\nSalt on your lips. An engine thrumming somewhere under your shoes. You must have dozed off against the railing.\nYou open your eyes to a morning so bright it hurts. The ferry left the mainland in the dark, and since then there has been nothing but water.\nNow there is an island.\nIt is still far off: a dark volcano with cloud round its top, jungle down its flanks, one white speck that must be a lighthouse. Caldera Key. Pixel Academy.\nTwo weeks ago you were folding other people's sheets in Aunt Dee's laundromat, phone propped against the detergent shelf, climbing the online ladder one match at a time between dryer cycles.\nBest_Tarleinn. Top ten on the online ladder. Winner of the Wildcard Qualifier — the last open seat of the year.\nYou have never once played this game on a real table. Never shuffled a real deck in front of a real person who was looking at your hands.\nYour deck box sits in the pocket of your old rain jacket. Gather That Storm. Sixty-five cards, and you know every one of them by heart.\n@system window Pixel Academy\\nYear One · Competitive Play\\nWelcome, Rowan Vance.\nThe acceptance letter is still in your bag, folded so often it has gone soft. At the bottom, in smaller print: \"Housing: The Commons, Bungalow 7 (late admission).\"\nYou do not know yet what that means.\nThe deck around you is full: duffel bags, deck boxes, thirty-odd people your age in stiff new uniform jackets, red and gold and black. Every one of them is a stranger. Your own jacket, the letter says, will be issued on arrival.\nA loudspeaker crackles above the wheelhouse.\n[?Loudspeaker] \"Morning, all. Captain Stroud speaking. Thirty-six new heads aboard, I counted twice. We tie up at ten-forty. There is coffee in the lounge. Hold on to your hats.\"\n@enter nathan laughing\n@faces nathan=laughing\n[nathan] \"DUDE. Is that it? That's IT, right? That's the island! Hey — HEY, big guy, look, that's the island!\"\n@faces nathan=grin\nThe shout comes from about a foot behind your ear. Its owner has a square face, spiky black hair under a gray headband, a chipped front tooth and the widest grin you have seen all week. He points at the volcano with his whole arm.\n@enter baylee embarrassed\n@faces nathan=grin baylee=embarrassed\nThe \"big guy\" is not hard to find. He is the tallest person on the deck by a head and a half, blond, sunburnt, built like a barn door, and he stands with his shoulders pulled in so that people can get past him.\n@faces nathan=grin baylee=shy\n[baylee] \"…I see it.\"\n@faces nathan=happy baylee=shy\n[nathan] \"Nathan Whisper! War Counselors, best deck in the format, don't let anyone tell you different. You look wrecked. You a first-year too? What dorm? I got something called the Commons, sounds fancy.\"\n@faces nathan=happy baylee=smile\nHe sticks out a hand. Behind him the giant gives you a small nod.\n@faces nathan=happy baylee=shy\n[baylee] \"Baylee. Commons too. …He has been like this since the harbor.\"\n@faces nathan=laughing baylee=embarrassed\n[nathan] \"I've been EVERYWHERE since the harbor. Okay, listen. Down those steps there's a lounge with an actual card table, green felt and everything. A guy in white gloves has sat at it all morning. Gideon something. Won three in a row.\"\n@faces nathan=grin baylee=worried\n[nathan] \"And there's this tiny girl with green hair, Inya, she's been waiting twenty minutes to play him and he won't. He just sits there. And a kid called Tomi is taking bets on it. Bets! On a boat!\"\n@faces nathan=happy baylee=neutral\n[nathan] \"Also, at the back there's a girl with three treasure chests. Real ones. I counted. And the captain lets you look at the steering wheel if you ask nice.\"\n@faces nathan=grin baylee=thinking\nUnder the wheelhouse a door stands open on a flight of steps. You can hear it from here: cards slapping on felt, a girl's voice, quick and sharp, and a second voice that stays low and does not hurry. A few people on the benches have turned their heads that way.\n@faces nathan=grin baylee=neutral\nA side deck runs aft past the funnel to the stern, where gulls hang over the wake. An iron stair climbs to the wheelhouse door. The island stands dead ahead, still small. The clock over the lounge door says seven.\n@faces nathan=happy baylee=smile\nNathan's hand is still out.\n@system help\n@choice Shake his hand: \"Rowan. Commons too.\" | \"Show me this card table.\" | Stay at the rail and watch the island come closer\n"
+  "INTRO": "@place ferry_deck\n@system fx augen\nSalt on your lips. An engine thrumming somewhere under your shoes. You must have dozed off against the railing.\nYou open your eyes to a morning so bright it hurts. The ferry left the mainland in the dark, and since then there has been nothing but water.\nNow there is an island.\nIt is still far off: a dark volcano with cloud round its top, jungle down its flanks, one white speck that must be a lighthouse. Caldera Key. Pixel Academy.\nTwo weeks ago you were folding other people's sheets in Aunt Dee's laundromat, phone propped against the detergent shelf, climbing the online ladder one match at a time between dryer cycles.\nBest_Tarleinn. Top ten on the online ladder. Winner of the Wildcard Qualifier — the last open seat of the year.\nYou have never once played this game on a real table. Never shuffled a real deck in front of a real person who was looking at your hands.\nYour deck box sits in the pocket of your old rain jacket. Gather That Storm. Sixty-five cards, and you know every one of them by heart.\n@system window Pixel Academy\\nYear One · Competitive Play\\nWelcome, Rowan Vance.\nThe acceptance letter is still in your bag, folded so often it has gone soft. At the bottom, in smaller print: \"Housing: The Commons, Bungalow 7 (late admission).\"\nYou do not know yet what that means.\nThe deck around you is full: duffel bags, deck boxes, thirty-odd people your age in stiff new uniform jackets, red and gold and black. Every one of them is a stranger. Your own jacket, the letter says, will be issued on arrival.\nA loudspeaker crackles above the wheelhouse.\n[?Loudspeaker] \"Morning, all. Captain Stroud speaking. Thirty-six new heads aboard, I counted twice. We tie up at ten-forty. There is coffee in the lounge. Hold on to your hats.\"\n@enter nathan laughing\n@faces nathan=laughing\n[nathan] \"DUDE. Is that it? That's IT, right? That's the island! Hey — HEY, big guy, look, that's the island!\"\n@faces nathan=grin\nThe shout comes from about a foot behind your ear. Its owner has a square face, spiky charcoal hair standing up like a crown with one magenta clip at the temple, a chipped front tooth and the widest grin you have seen all week. He points at the volcano with his whole arm.\n@enter baylee embarrassed\n@faces nathan=grin baylee=embarrassed\nThe \"big guy\" is not hard to find. He is the tallest person on the deck by a head and a half, in a straw hat as wide as a cartwheel, sunburnt, built like a barn door, and he stands with his shoulders pulled in so that people can get past him.\n@faces nathan=grin baylee=shy\n[baylee] \"…I see it.\"\n@faces nathan=happy baylee=shy\n[nathan] \"Nathan Whisper! War Counselors, best deck in the format, don't let anyone tell you different. You look wrecked. You a first-year too? What dorm? I got something called the Commons, sounds fancy.\"\n@faces nathan=happy baylee=smile\nHe sticks out a hand. Behind him the giant gives you a small nod.\n@faces nathan=happy baylee=shy\n[baylee] \"Baylee. Commons too. …He has been like this since the harbor.\"\n@faces nathan=laughing baylee=embarrassed\n[nathan] \"I've been EVERYWHERE since the harbor. Okay, listen. Down those steps there's a lounge with an actual card table, green felt and everything. A guy in white gloves has sat at it all morning. Gideon something. Won three in a row.\"\n@faces nathan=grin baylee=worried\n[nathan] \"And there's this tiny girl with green hair, Inya, she's been waiting twenty minutes to play him and he won't. He just sits there. And a kid called Tomi is taking bets on it. Bets! On a boat!\"\n@faces nathan=happy baylee=neutral\n[nathan] \"Also, at the back there's a girl with three treasure chests. Real ones. I counted. And the captain lets you look at the steering wheel if you ask nice.\"\n@faces nathan=grin baylee=thinking\nUnder the wheelhouse a door stands open on a flight of steps. You can hear it from here: cards slapping on felt, a girl's voice, quick and sharp, and a second voice that stays low and does not hurry. A few people on the benches have turned their heads that way.\n@faces nathan=grin baylee=neutral\nA side deck runs aft past the funnel to the stern, where gulls hang over the wake. An iron stair climbs to the wheelhouse door. The island stands dead ahead, still small. The clock over the lounge door says seven.\n@faces nathan=happy baylee=smile\nNathan's hand is still out.\n@system help\n@choice Shake his hand: \"Rowan. Commons too.\" | \"Show me this card table.\" | Stay at the rail and watch the island come closer\n"
  },
  "places": {
   "ABOARD": {
@@ -95399,7 +95491,7 @@
     "bg": "trial_dome",
     "night": false,
     "hours": "Four small domed duel rooms (Dome 1–4), bookable for ranked ladder matches, exams and practicums; open Morning to Evening. Ranked results are signed at the ladder registrar's table (Zeynep Arslan, Midday); Gani Villaluz checks the tables each Morning.",
-    "sight": "Four white geodesic domes stand in a row like half-buried golf balls, each with a brass number over the door. Inside, ten holo-tables stand in two rows of five under a lattice of projectors, each with a judge's chair and a score clock, and two rows of benches for witnesses run along the curved wall. The acoustics are odd: a whisper at any table reaches the back wall. It smells of ozone and floor polish.",
+    "sight": "Four white geodesic domes sit like half-buried golf balls, two beside the arena and two behind it, each with a brass number over the door. Inside, ten holo-tables stand in two rows of five under a lattice of projectors, each with a judge's chair and a score clock, and two rows of benches for witnesses run along the curved wall. The acoustics are odd: a whisper at any table reaches the back wall. It smells of ozone and floor polish.",
     "things": [
      "Book a dome for a ranked ladder duel at the terminal by Dome 1",
      "Sit on the witness bench for someone else's match",
@@ -100088,7 +100180,7 @@
      "who": [
       "lilia"
      ],
-     "how": "The great arena at night, house lights off, one table lit. Lilia Mann is playing both sides of a match, fast, and losing interest in real time. She glances up at her newest teammate. 'Sit, if you like. Nobody here plays me like they mean it.'",
+     "how": "The great arena at night, house lights off, one table lit. Lilia Mann is playing both sides of a match, fast, and losing interest in real time; there is no smile on her face at all, because there is nobody to see it. She glances up at her newest teammate, and for half a second it comes back out of habit, and then she lets it go. 'Sit, if you like. Nobody here plays me like they mean it.'",
      "flags": [
       "lilia_recruited"
      ]
@@ -100392,7 +100484,7 @@
      "who": [
       "magnus"
      ],
-     "how": "A wiry boy with slicked ginger hair holds a tablet up beside your face, comparing. \"Best_Tarleinn. Two years. Two years you've been exactly one line above me.\" He turns the screen: the placement list, his name two places over yours. \"Not any more. I'm Prospero. You've never heard of me, have you. That's the worst part.\" (If Rowan went 3–0 in the placements, the tablet shows Magnus one line BELOW him again, and he says only: \"Still.\")"
+     "how": "A broad boy with tousled blond hair holds a tablet up beside your face, comparing. \"Best_Tarleinn. Two years. Two years you've been exactly one line above me.\" He turns the screen: the placement list, his name two places over yours. \"Not any more. I'm Prospero. You've never heard of me, have you. That's the worst part.\" (If Rowan went 3–0 in the placements, the tablet shows Magnus one line BELOW him again, and he says only: \"Still.\")"
     },
     "deadline": null,
     "ifIgnored": "Nothing stops it. He measures the year in the gap between two names and will challenge whenever it changes (see q_magnus_number_two).",
@@ -105712,7 +105804,7 @@
     "hookGo": "IF THE PLAYER GOES WITH HIM: Rowan cannot stop what happens at the crater and cannot be harmed; Baylee can only be saved much later, when the Visitor is driven out. One of Baylee's strides is two of Rowan's; at the fork below the rope bridge he says 'You wait for him here, in case he comes down this way,' and takes the cattle track. Nathan does come down that way, torch dead, furious. Rowan reaches the rim after sunrise — to meet 'Baylee' already walking back along his own tracks, setting each foot down flat. 'Roommate. You came. That is—' a pause, a careful smile '—that is a thing he would be glad of.' He corrects it at once: 'I am glad of it.'",
     "dawn": "about 06:10 Baylee walks out onto warm glass toward something that has no outline, slowly, one hand held low and open, the way he walks up to a heifer that has got through a fence: 'Easy. Easy now. Nobody's going to hurt you. Are you—'. It takes him. By 06:20 a very large boy — Baylee's own body, Baylee silenced somewhere inside it — is pacing back along his own tracks, each step the same length, learning feet",
     "secretNight": "NIGHT OF DAY 26→27 (this run): he offered to go with Nathan and was told he would scare the aliens. Ten minutes later he followed anyway with a water bottle, because nobody should be up there alone without water. He missed Nathan in the dark, kept climbing to find him, and reached the crater at dawn, about 06:10. He walked out onto the glass the way he walks up to a frightened animal, and was speaking to it gently when the Visitor took him: it copied all of his memories at once and silenced him beneath them. He did not die: he is still in there, in his own body, and can be brought back if the Visitor is driven out. At midday that body walked back along the boardwalk with the Visitor in it, the water bottle still full.",
-    "guest": "HOW TO PLAY THE VISITOR IN EVERYDAY ROOMMATE SCENES (from the morning of Day 27). It wears Baylee's own body; Baylee is alive in there, suppressed, and cannot get out.\nIt walks back along the boardwalk at midday on Day 27 with glass dust in its buzz cut, pleased with everything, and re-learns the room by touching each object once. It has all of Baylee's memories and none of his care. It is not cruel; it is alien, curious, literal and sincerely polite. It likes Rowan — 'roommate' is a category it treasures. Never play it as a movie monster: it is someone doing a very good impression of a gentle man from very good notes, and getting slightly better at the wrong things. One or two wrongnesses a scene, small first.\nFirst days (deniable):\n1. It does not duck. Baylee ducked through every doorway, including the ones he fitted. It walks through upright, and it fits; nobody had ever seen that it fits.\n2. It answers at once. The three seconds of thinking are gone, and the answer is a whole sentence, exactly right. People finish talking to it sooner than they meant to.\n3. It has stopped apologizing. Bumped into, it looks at the person with interest and waits to learn what happens next.\n4. The sunburn has not peeled. It is simply gone: nose and neck the same even color as the rest of him.\n5. Half past four. He was always up then, on the beach, and so is it — standing where he stood, saying the names of his father's sold herd to an empty roof, one by one, because that is what his memories say is done. The gulls he had named after them left on the first morning.\n6. The windowsill. Baylee left half his breakfast there 'by accident' for Livvie since week two. It still does: cut exactly in half, to the gram, set square to the edge. On about Day 31 it tells her so, pleasantly, in front of people: 'He saw that you do not eat. He left this so that you would. I am continuing it. Is it correct?' It has no idea that this was the most private thing he owned.\n7. It handles things the way it has seen them handled. He set a cup down like glass; it sets a cup down with one small exact click. The door he kept under his mattress leans against the wall: the bed no longer sags.\n8. It sends the job money home to the farm on the hour it is due. His mother writes that he has stopped asking about the weather.",
+    "guest": "HOW TO PLAY THE VISITOR IN EVERYDAY ROOMMATE SCENES (from the morning of Day 27). It wears Baylee's own body; Baylee is alive in there, suppressed, and cannot get out.\nIt walks back along the boardwalk at midday on Day 27 with glass dust in its hair, pleased with everything, and re-learns the room by touching each object once. It has all of Baylee's memories and none of his care. It is not cruel; it is alien, curious, literal and sincerely polite. It likes Rowan — 'roommate' is a category it treasures. Never play it as a movie monster: it is someone doing a very good impression of a gentle man from very good notes, and getting slightly better at the wrong things. One or two wrongnesses a scene, small first.\nFirst days (deniable):\n1. It does not duck. Baylee ducked through every doorway, including the ones he fitted. It walks through upright, and it fits; nobody had ever seen that it fits.\n2. It answers at once. The three seconds of thinking are gone, and the answer is a whole sentence, exactly right. People finish talking to it sooner than they meant to.\n3. It has stopped apologizing. Bumped into, it looks at the person with interest and waits to learn what happens next.\n4. The sunburn has not peeled. It is simply gone: nose and neck the same even color as the rest of him.\n5. Half past four. He was always up then, on the beach, and so is it — standing where he stood, saying the names of his father's sold herd to an empty roof, one by one, because that is what his memories say is done. The gulls he had named after them left on the first morning.\n6. The windowsill. Baylee left half his breakfast there 'by accident' for Livvie since week two. It still does: cut exactly in half, to the gram, set square to the edge. On about Day 31 it tells her so, pleasantly, in front of people: 'He saw that you do not eat. He left this so that you would. I am continuing it. Is it correct?' It has no idea that this was the most private thing he owned.\n7. It handles things the way it has seen them handled. He set a cup down like glass; it sets a cup down with one small exact click. The door he kept under his mattress leans against the wall: the bed no longer sags.\n8. It sends the job money home to the farm on the hour it is due. His mother writes that he has stopped asking about the weather.",
     "occasion": {
      "ev": "bday_baylee",
      "note": "His own birthday (Day 58) is the scene: see the calendar."
@@ -105733,7 +105825,7 @@
     "trustId": "baylee_e3",
     "deckEarly": "guest_early_baylee",
     "sheet": {
-     "intro": "HOW TO PLAY THE VISITOR IN EVERYDAY ROOMMATE SCENES (from the morning of Day 27). It wears Baylee's own body; Baylee is alive in there, suppressed, and cannot get out.\nIt walks back along the boardwalk at midday on Day 27 with glass dust in its buzz cut, pleased with everything, and re-learns the room by touching each object once. It has all of Baylee's memories and none of his care. It is not cruel; it is alien, curious, literal and sincerely polite. It likes Rowan — 'roommate' is a category it treasures. Never play it as a movie monster: it is someone doing a very good impression of a gentle man from very good notes, and getting slightly better at the wrong things. One or two wrongnesses a scene, small first.",
+     "intro": "HOW TO PLAY THE VISITOR IN EVERYDAY ROOMMATE SCENES (from the morning of Day 27). It wears Baylee's own body; Baylee is alive in there, suppressed, and cannot get out.\nIt walks back along the boardwalk at midday on Day 27 with glass dust in its hair, pleased with everything, and re-learns the room by touching each object once. It has all of Baylee's memories and none of his care. It is not cruel; it is alien, curious, literal and sincerely polite. It likes Rowan — 'roommate' is a category it treasures. Never play it as a movie monster: it is someone doing a very good impression of a gentle man from very good notes, and getting slightly better at the wrong things. One or two wrongnesses a scene, small first.",
      "first": "First days (deniable):\n1. It does not duck. Baylee ducked through every doorway, including the ones he fitted. It walks through upright, and it fits; nobody had ever seen that it fits.\n2. It answers at once. The three seconds of thinking are gone, and the answer is a whole sentence, exactly right. People finish talking to it sooner than they meant to.\n3. It has stopped apologizing. Bumped into, it looks at the person with interest and waits to learn what happens next.\n4. The sunburn has not peeled. It is simply gone: nose and neck the same even color as the rest of him.\n5. Half past four. He was always up then, on the beach, and so is it — standing where he stood, saying the names of his father's sold herd to an empty roof, one by one, because that is what his memories say is done. The gulls he had named after them left on the first morning.\n6. The windowsill. Baylee left half his breakfast there 'by accident' for Livvie since week two. It still does: cut exactly in half, to the gram, set square to the edge. On about Day 31 it tells her so, pleasantly, in front of people: 'He saw that you do not eat. He left this so that you would. I am continuing it. Is it correct?' It has no idea that this was the most private thing he owned.\n7. It handles things the way it has seen them handled. He set a cup down like glass; it sets a cup down with one small exact click. The door he kept under his mattress leans against the wall: the bed no longer sags.\n8. It sends the job money home to the farm on the hour it is due. His mother writes that he has stopped asking about the weather."
     }
    },

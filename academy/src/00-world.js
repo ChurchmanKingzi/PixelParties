@@ -128,6 +128,16 @@ world({
     wren: { name: "Wren", portrait: "wren", sprite: "wren", color: "#c98b5a" },
     zeynep: { name: "Zeynep", portrait: "zeynep", sprite: "zeynep", color: "#b08b3a" },
     // Stadtfiguren (94-town-0.js)
+    // Inselfiguren mit Ersatz-Sprite (tools/town-sprites-insel.js), noch ohne eigene Gespräche
+    senna: { name: "Senna", portrait: "senna", sprite: "senna", color: "#8fe3d6" },
+    morwenna: { name: "Morwenna", portrait: "morwenna", sprite: "morwenna", color: "#b08b3a" },
+    ilse: { name: "Ilse", portrait: "ilse", sprite: "ilse", color: "#f2a65a" },
+    halvard: { name: "Halvard", portrait: "halvard", sprite: "halvard", color: "#a9b4ff" },
+    greer: { name: "Greer", portrait: "greer", sprite: "greer", color: "#c58bff" },
+    runa: { name: "Dr. Albrecht", portrait: "runa", sprite: "runa", color: "#f2a65a" },
+    cormac: { name: "Cormac", portrait: "cormac", sprite: "cormac", color: "#a9b4ff" },
+    linnea: { name: "Linnea", portrait: "linnea", sprite: "linnea", color: "#8fe3d6" },
+    barnaby: { name: "Barnaby", portrait: "barnaby", sprite: "barnaby", color: "#b08b3a" },
     ines: { name: "Inês", portrait: "ines", sprite: "ines", color: "#f2a65a" },
     ravi: { name: "Ravi", portrait: "ravi", sprite: "ravi", color: "#c58bff" },
     aurele: { name: "Aurèle", portrait: "aurele", sprite: "aurele", color: "#a9b4ff" },
@@ -529,7 +539,7 @@ world({
         { id: "seasick", label: "Be seasick", scene: "deck_seasick", when: (s)=>((s.day===1)&&(s.minutes<640)) }
       ]
     },
-    ferry_dock: { name: "Academy Ferry Dock", background: "ferry_dock", music: "plaza" },
+    ferry_dock: { name: "Academy Ferry Dock", background: "ferry_dock", music: "market" },
     ferry_lounge: {
       name: "Passenger Lounge",
       background: "ferry_lounge",
@@ -863,7 +873,7 @@ world({
     lecture_hall: { music: "class", name: "Kowalczyk Lecture Hall", background: "lecture_hall" },
     library: { music: "library", name: "The Library", background: "library" },
     lighthouse: { music: "emotional", name: "Mulligan Point Light", background: "lighthouse" },
-    main_gate: { name: "Main Gate", background: "main_gate", music: "plaza" },
+    main_gate: { name: "Main Gate", background: "main_gate", music: "market" },
     main_street: { name: "Main Street", background: "main_street", music: "town" },
     maintenance_tunnels: { music: "umbra", name: "The Maintenance Tunnels", background: "maintenance_tunnels" },
     mosaic_vault: { music: "ruins", name: "The Mosaic Vault", background: "mosaic_vault" },
@@ -893,7 +903,7 @@ world({
     theatre: { music: "theater", name: "The Little Theater", background: "theatre" },
     music_room: { music: "theater", name: "The Music Room", background: "theatre" },   // Übungsraum hinter der rechten Bühnengasse des Little Theater (eigenes Bild fehlt noch)
     tide_pools: { name: "The Tide Pools", background: "tide_pools", music: "beach" },
-    trial_dome: { name: "The Trial Domes", background: "trial_domes_plaza", music: "duel" },   // draußen der Vorplatz; drinnen (campus_west__1/2) zeigt roomBg das Dome-Innere
+    trial_dome: { name: "The Trial Domes", background: "trial_domes_plaza", music: "duel" },   // draußen der Vorplatz; drinnen (campus_west__1–4) zeigt roomBg das Dome-Innere
     umbra_house: { music: "umbra", name: "Umbra House", background: "umbra_house" },
     umbra_room9: { music: "umbra", name: "Umbra House — Room 9", background: "umbra_room9" },
     vault_antechamber: { music: "ruins", name: "The Antechamber", background: "vault_antechamber" },
