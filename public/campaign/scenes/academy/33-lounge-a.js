@@ -955,11 +955,11 @@ scene("chat_inya", {
             { say: "inya", text: "\"Then *you* play her.\" Flat. \"I've got Bubbles. Bubbles is better.\"" },
             { text: "That is the end of the subject; she makes very sure of it." }
           ] },
-          { text: "\"Without the mint you'd look a bit like her, you know.\"", steps: [
-            { say: "rowan", text: "\"Without the mint you'd look a bit like her, you know.\"" },
-            { text: "Something goes very still in her face. Then the hood of the mint-green hoodie comes up, both hands, all the way." },
-            { say: "inya", text: "\"I don't.\" From inside the hood. \"Lots of people are called Inya. Next question or go away.\"" },
-            AFF("inya", -1, "Held the card up to her face")
+          { text: "\"Come on. Nobody says 'don't care' that fast about something they don't care about.\"", steps: [
+            { say: "rowan", text: "\"Come on. Nobody says 'don't care' that fast about something they don't care about.\"" },
+            { text: "The hood of the mint-green hoodie comes up, both hands, all the way." },
+            { say: "inya", text: "\"I say it fast because I've said it a thousand times.\" From inside the hood. \"Lots of people are called Inya. Next question or go away.\"" },
+            AFF("inya", -1, "Pushed past 'don't care'")
           ] },
         ] },
         { flag: "chat_inya_hero" },
