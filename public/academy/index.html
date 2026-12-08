@@ -88162,10 +88162,12 @@ TV.sightings = (s) => {
 //     Stationen in der Stadt. Ein POOL von zehn Stationen, FÜNF beliebige reichen. Wer an einer Station nie weiterkommt, nimmt eine andere.
 //   · ZEIT: Während der Rallye steht die Spieluhr (window.ppTimeFrozen, _tail.html addTime). Sie springt NUR in festen Schritten: jede
 //     Murmel +RL.STEP Minuten ab 16:00 (RL.advance). Laufen, Reden, Duelle, Niederlagen, Wiederholungen kosten keine Spielzeit.
-//   · WERTUNG: Intern läuft ein ECHTER Timer (s.rally.ms): er zählt nur, solange Rowan wirklich handelt (Karte frei begehbar, Duell/
-//     Puzzle/Skill Test läuft, oder eine Minispiel-Szene hat RL.CLOCK(true) gesetzt), nie bei verstecktem Fenster. Daraus wird ohne
-//     Erklärung die „Rallye-Zeit“ (RL.score: Sekunden × RL.FACTOR, plus Aufschläge aus dem Finale) — verglichen mit den festen Zeiten
-//     der anderen Teams (RL.TEAMS). Siegerteam: mehrere Booster pro Person.
+//   · WERTUNG (Spielgestalter 8.12.2026: „Es zählen NUR Versuche“; vorher ein versteckter Echtzeit-Timer, der Laufen und Reden mitzählte
+//     und Rowan trotz fast fehlerfreier Rallye weit hinten einsortierte): Rallye-Zeit = Stadtuhr beim Einlaufen mit fünf Murmeln (die Uhr
+//     rückt NUR je Murmel um RL.STEP vor: immer 19:20, also 200 Minuten) + RL.MISS_PEN je Fehlversuch an einer Station (RL.MISS, RL.FAIL;
+//     Meldung „+15 min“ sofort, Stand im HUD und auf dem Laufzettel) + RL.LOSS_PEN je verlorenem Brett im Gauntlet. Laufen, Reden,
+//     Nachdenken kosten nichts. Die anderen Teams (RL.TEAMS) haben dieselbe Rechnung mit festen Werten (arr, miss, fin), passend zur Tafel
+//     (sie laufen später ein als Rowan). Siegerteam: mehrere Booster pro Person.
 //   · RALLYE-DECK: Jedes Team spielt dasselbe schwache, generische Creature-Deck (RL.BASE, nur Commons). Gewonnene Karten landen in der
 //     Rallye-Sammlung (s.rally.owned); der Spieler baut sie SELBST ein (RL.EDIT: Deck-Builder des Spiels mit eigener Sammlung). Nichts
 //     wird automatisch getauscht. Nach der Rallye behält er Deck und Karten (zweites Deck in S.decks, Karten in S.owned als common).
@@ -88184,26 +88186,30 @@ const HM = (h, m) => h * 60 + (m || 0);
 
 // ═══════════ Konstanten ═══════════
 RL.DAY = 2; RL.START = HM(16); RL.STEP = 40; RL.AUCTION = HM(18); RL.NEED = 5; RL.FACTOR = 3.5; RL.END = HM(20, 30);
-RL.LOSS_PEN = 15;                       // Rallye-Minuten Aufschlag je verlorener Finalpartie Rowans
+RL.LOSS_PEN = 15;                       // Rallye-Minuten Aufschlag je verlorener Finalpartie
+RL.MISS_PEN = 15;                       // Rallye-Minuten Aufschlag je Fehlversuch an einer Station
 RL.TEAM = ["victoria", "ashton"];       // Rowans Team (gelost): Rowan (Commons, grau), Victoria (Rare, blau), Ashton (Spectral, weiß-gold)
 RL.TOKEN = "Rally Token";               // Name der Münze im Text (Mehrzahl: Rally Tokens)
 
 // Teams (gelost, ausdrücklich gemischt). Rivalen mit Szenen: inya, gideon, magnus, georgie, jessica. Die übrigen stehen nur auf der Tafel.
-// rally: feste Rallye-Zeit in Minuten nach den Stationen (vor dem Finale); fin: Ergebnis der drei Finalrunden (Teamsiege 0–3);
-// m: wie viele Murmeln das Team zu welcher Uhrzeit hat (Tafel, ab 16:00 in RL.STEP-Schritten).
+// arr: Einlauf mit fünf Murmeln (Minuten ab 16:00, passend zu m); miss: Fehlversuche an Stationen; fin: Ergebnis der drei Finalrunden
+// (Teamsiege 0–3); m: wie viele Murmeln das Team zu welcher Uhrzeit hat (Tafel, ab 16:00 in RL.STEP-Schritten).
+// Endzeiten (arr + 15 × miss + 15 × verlorene Bretter): Gideon 4:26, Georgie 4:37, Inya 4:42, Magnus 4:45, Rana 4:58, Jessica 5:05,
+// Tobias 5:21, Fiona 5:28, Maisie 5:34, Branden 5:43, Sammy 6:15. Rowan: 3:20 + 0:15 (Ashton verliert fest) + 0:15 je Fehlversuch
+// + 0:15, wenn er gegen Gideon verliert → fehlerfrei Platz 1; bis drei Fehlversuche (mit Sieg im Gauntlet) noch vorn, danach rutscht er ab.
 RL.TEAMS = {
   rowan:   { members: ["rowan", "victoria", "ashton"] },
-  inya:    { members: ["inya", "eberhart", "anni"], rally: 158, fin: 2, m: [0, 1, 2, 2, 3, 4, 5, 5] },
-  gideon:  { members: ["gideon", "livvie", "noor"], rally: 171, fin: 2, m: [0, 1, 1, 2, 3, 4, 4, 5] },
-  magnus:  { members: ["magnus", "baylee", "sunny"], rally: 149, fin: 1, m: [0, 1, 2, 3, 3, 4, 5, 5] },
-  georgie: { members: ["georgie", "freya", "marit"], rally: 184, fin: 3, m: [0, 0, 1, 2, 3, 3, 4, 5] },
-  jessica: { members: ["jessica", "nathan", "pippa"], rally: 197, fin: 1, m: [0, 1, 1, 2, 2, 3, 4, 5] },
-  branden: { members: ["branden", "trixie", "cas"], rally: 205, fin: 1, m: [0, 0, 1, 1, 2, 3, 4, 5] },
-  fiona:   { members: ["fiona", "ed", "teobalt"], rally: 189, fin: 2, m: [0, 1, 1, 2, 3, 3, 4, 5] },
-  tobias:  { members: ["tobias", "hedda", "rafa"], rally: 176, fin: 1, m: [0, 1, 2, 2, 3, 4, 4, 5] },
-  sammy:   { members: ["sammy", "leona", "eloise"], rally: 212, fin: 0, m: [0, 0, 1, 1, 2, 2, 3, 5] },
-  maisie:  { members: ["maisie", "dmitri", "junho"], rally: 194, fin: 1, m: [0, 1, 1, 2, 2, 3, 4, 5] },
-  rana:    { members: ["rana", "viktor", "mikoto"], rally: 181, fin: 2, m: [0, 1, 2, 2, 3, 3, 4, 5] },
+  inya:    { members: ["inya", "eberhart", "anni"], arr: 237, miss: 2, fin: 2, m: [0, 1, 2, 2, 3, 4, 5, 5] },
+  gideon:  { members: ["gideon", "livvie", "noor"], arr: 251, miss: 0, fin: 2, m: [0, 1, 1, 2, 3, 4, 4, 5] },
+  magnus:  { members: ["magnus", "baylee", "sunny"], arr: 240, miss: 1, fin: 1, m: [0, 1, 2, 3, 3, 4, 5, 5] },
+  georgie: { members: ["georgie", "freya", "marit"], arr: 262, miss: 1, fin: 3, m: [0, 0, 1, 2, 3, 3, 4, 5] },
+  jessica: { members: ["jessica", "nathan", "pippa"], arr: 260, miss: 1, fin: 1, m: [0, 1, 1, 2, 2, 3, 4, 5] },
+  branden: { members: ["branden", "trixie", "cas"], arr: 268, miss: 3, fin: 1, m: [0, 0, 1, 1, 2, 3, 4, 5] },
+  fiona:   { members: ["fiona", "ed", "teobalt"], arr: 253, miss: 4, fin: 2, m: [0, 1, 1, 2, 3, 3, 4, 5] },
+  tobias:  { members: ["tobias", "hedda", "rafa"], arr: 246, miss: 3, fin: 1, m: [0, 1, 2, 2, 3, 4, 4, 5] },
+  sammy:   { members: ["sammy", "leona", "eloise"], arr: 270, miss: 4, fin: 0, m: [0, 0, 1, 1, 2, 2, 3, 5] },
+  maisie:  { members: ["maisie", "dmitri", "junho"], arr: 259, miss: 3, fin: 1, m: [0, 1, 1, 2, 2, 3, 4, 5] },
+  rana:    { members: ["rana", "viktor", "mikoto"], arr: 253, miss: 2, fin: 2, m: [0, 1, 2, 2, 3, 3, 4, 5] },
 };
 RL.RIVALS = ["inya", "gideon", "magnus", "georgie", "jessica"];
 // Teamnamen auf der Tafel: Fischname und die Vornamen aller drei (RL.teamLabel in 97t); ohne 97t „Team <Vorname des Kapitäns>“
@@ -88254,21 +88260,20 @@ window.ppTimeFrozen = (s) => RL.live(s);
 RL.clockAt = (n) => RL.START + n * RL.STEP;
 RL.advance = (s, n) => { s.minutes = Math.max(s.minutes, RL.START) + (n == null ? RL.STEP : n); };
 
-// ═══════════ Timer (echte Zeit) ═══════════
+// ═══════════ Wertung: nur Versuche ═══════════
+// Früher ein Echtzeit-Timer (s.rally.ms); RL.CLOCK bleibt als Schritt in den Stationsszenen stehen, zählt aber nichts mehr.
 let clockOn = false;
-RL.CLOCK = (on) => ({ run: () => { clockOn = !!on; } });              // Minispiel-Szene: echte Zeit zählt (Rätsel, Auktion …)
-RL.counting = () => {
-  if (typeof S === "undefined" || !S || !RL.on(S)) return false;
-  if (typeof document !== "undefined" && document.visibilityState === "hidden") return false;
-  if (window.ppDuelOn || clockOn) return true;
-  try { return view === "map" && !busy; } catch (e) { return false; }
+RL.CLOCK = (on) => ({ run: () => { clockOn = !!on; } });
+// Fehlversuch an einer Station: +RL.MISS_PEN Rallye-Minuten, sofort als Meldung. s.rally.miss = Zahl, s.rally.missLog = [Station …]
+RL.miss = (s, id) => {
+  const r = st(s); r.miss = (r.miss || 0) + 1; (r.missLog = r.missLog || []).push(id);
+  try { const d = RL.STATIONS[id] || {}; setTimeout(() => { try { toast("", "+" + RL.MISS_PEN + " min · failed attempt", (d.name ? d.name + ". " : "") + "Petra's register: " + RL.fmt(RL.score(S)) + " so far."); sfx("ui_cancel", .35); } catch (e) {} }, 400); } catch (e) {}
 };
-if (typeof window !== "undefined" && window.setInterval) setInterval(() => { try { if (RL.counting()) S.rally.ms = (S.rally.ms || 0) + 1000; } catch (e) {} }, 1000);
-// Der Timer zählt nur im Speicher; gespeichert wird er mit der nächsten Änderung. Beim Neuladen/Verlassen der Seite während der Rallye
-// darum sofort sichern, sonst ginge die Zeit seit dem letzten Speichern verloren (z. B. ein ganzes Duell; Draft-Neustart in 97a: die Zeit ist der Preis)
-if (typeof window !== "undefined" && window.addEventListener) window.addEventListener("pagehide", () => { try { if (typeof S !== "undefined" && S && RL.live(S)) save(); } catch (e) {} });
-RL.minutes = (s) => Math.round(((s && s.rally && s.rally.ms) || 0) / 1000 * RL.FACTOR / 60);   // Rallye-Minuten aus den Stationen
-RL.score = (s) => RL.minutes(s) + ((s && s.rally && s.rally.pen) || 0);
+RL.MISS = (id) => ({ run: (s) => RL.miss(s, id) });
+RL.misses = (s) => (s && s.rally && s.rally.miss) || 0;
+// Rallye-Minuten bis jetzt: Stadtuhr seit 16:00 (rückt nur je Murmel vor) + Fehlversuche; dazu im Finale s.rally.pen (verlorene Bretter)
+RL.minutes = (s) => Math.max(0, ((s && s.minutes) || RL.START) - RL.START);
+RL.score = (s) => Math.min(RL.NEED, RL.marbles(s)) * RL.STEP + RL.misses(s) * RL.MISS_PEN + ((s && s.rally && s.rally.pen) || 0);
 RL.fmt = (min) => { min = Math.max(0, Math.round(min)); const h = Math.floor(min / 60), m = min % 60; return (h ? h + " h " : "") + m + " min"; };
 
 // ═══════════ Murmeln ═══════════
@@ -88307,7 +88312,7 @@ RL.MARBLE = (id) => ({ run: (s) => {
   } catch (e) {}
 } });
 // Station endgültig verloren (Draft, Auktion): kein weiterer Versuch
-RL.FAIL = (id) => ({ run: (s) => { RL.sst(s, id).failed = s.day * 1440 + s.minutes; } });
+RL.FAIL = (id) => ({ run: (s) => { RL.sst(s, id).failed = s.day * 1440 + s.minutes; RL.miss(s, id); } });   // Station verloren = Fehlversuch
 
 // ═══════════ Münzen ═══════════
 RL.TOKENS = (n, why) => ({ run: (s) => { const r = st(s); r.tok = Math.max(0, (r.tok || 0) + n);
@@ -88424,14 +88429,16 @@ const CSS = ".rlSheet{max-width:720px}.rlSheet h2{margin:0 0 4px}.rlSheet .sub{c
   ".rlSheet li canvas{width:24px;height:24px;image-rendering:pixelated;flex:none}.rlSheet li b{font-weight:400}.rlSheet li small{display:block;color:#59606e}" +
   ".rlSheet li.done{color:#29663f}.rlSheet li.gone{color:#886c44;text-decoration:line-through}.rlSheet .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}" +
   "#rlHud{position:absolute;left:8px;top:34px;z-index:6;display:none;gap:4px;align-items:center;padding:4px 6px;background:#12101f;box-shadow:0 0 0 2px #a89370,0 0 0 4px #12101f;font-size:16px}" +
-  "#rlHud canvas{width:24px;height:24px;image-rendering:pixelated}#rlHud .tok{color:var(--gold);margin:0 4px 0 6px}#rlHud button{padding:0 6px;font-size:15px;box-shadow:none}";
+  "#rlHud canvas{width:24px;height:24px;image-rendering:pixelated}#rlHud .tok{color:var(--gold);margin:0 4px 0 6px}#rlHud .tm{color:#ebdcc1;margin:0 4px}#rlHud button{padding:0 6px;font-size:15px;box-shadow:none}";
 let cssDone = false;
 const ensureCss = () => { if (cssDone || typeof document === "undefined") return; cssDone = true; const e = document.createElement("style"); e.textContent = CSS; document.head.appendChild(e); };
 RL.sheet = () => {
   if (typeof S === "undefined" || !S) return; ensureCss();
   const o = document.getElementById("overlay"); if (!o) return;
   const r = st(S), n = RL.marbles(S);
-  let h = "<div class=\"rlSheet\"><h2>Town Rally · Team sheet</h2><p class=\"sub\">Any five marbles. " + n + " / " + RL.NEED + " so far · " + (r.tok || 0) + " " + RL.TOKEN + "s · Fish auction at six sharp, one chance only.</p><ol>";
+  const mi = RL.misses(S);
+  let h = "<div class=\"rlSheet\"><h2>Town Rally · Team sheet</h2><p class=\"sub\">Any five marbles. " + n + " / " + RL.NEED + " so far · " + (r.tok || 0) + " " + RL.TOKEN + "s · Fish auction at six sharp, one chance only.<br>" +
+    "Rally time so far: <b>" + RL.fmt(RL.score(S)) + "</b> (" + n + " × " + RL.STEP + " min for marbles" + (mi ? ", " + mi + " failed attempt" + (mi === 1 ? "" : "s") + " × " + RL.MISS_PEN + " min" : ", no failed attempts") + "). Only attempts count: walking and talking are free.</p><ol>";
   RL.ORDER.forEach((id, i) => { const d = RL.STATIONS[id], got = RL.has(S, id), gone = RL.failed(S, id);
     // d.progress(s) (optional): kurzer Zwischenstand der Station hinter der Notiz, z. B. „Cleared so far: 1 of 3.“ (97c)
     let pr = ""; if (!got && !gone && typeof d.progress === "function") { try { pr = String(d.progress(S) || ""); } catch (e) { pr = ""; } }
@@ -88470,12 +88477,14 @@ const hud = () => {
   if (!show) { if (el) el.style.display = "none"; return; }
   ensureCss();
   if (!el) { const host = document.getElementById("mapRoot") || document.body; el = document.createElement("div"); el.id = "rlHud"; host.appendChild(el); }
-  const ids = Object.keys(st(S).m).sort((a, b) => st(S).m[a] - st(S).m[b]), key = ids.join(",") + "|" + RL.tokens(S);
+  const ids = Object.keys(st(S).m).sort((a, b) => st(S).m[a] - st(S).m[b]), key = ids.join(",") + "|" + RL.tokens(S) + "|" + RL.misses(S);
   el.style.display = "flex";
   if (key === hudKey && el.childNodes.length) return; hudKey = key;
   el.innerHTML = "";
   for (let i = 0; i < RL.NEED; i++) { const id = ids[i]; el.appendChild(RL.marbleCanvas(id ? (RL.STATIONS[id] || {}).color : "obsidian", !id)); }
   const t = document.createElement("span"); t.className = "tok"; t.textContent = RL.tokens(S) + " tokens"; el.appendChild(t);
+  // Rallye-Zeit bis jetzt (nur Murmeln und Fehlversuche zählen)
+  const tm = document.createElement("span"); tm.className = "tm"; tm.textContent = RL.fmt(RL.score(S)) + (RL.misses(S) ? " (" + RL.misses(S) + " miss" + (RL.misses(S) === 1 ? "" : "es") + ")" : ""); el.appendChild(tm);
   const b = document.createElement("button"); b.textContent = "Sheet"; b.onclick = (e) => { e.stopPropagation(); RL.sheet(); }; el.appendChild(b);
   const b2 = document.createElement("button"); b2.textContent = "Deck"; b2.onclick = (e) => { e.stopPropagation(); RL.edit(); }; el.appendChild(b2);
 };
@@ -88526,7 +88535,8 @@ if (!STORY.scenes.rl_ta) scene("rl_ta", { steps: [{ say: "ashton", text: "\"Lead
 //     NEULADEN (Spielgestalter 7.12.2026: „cheesy, aber Draft kostet sowieso Zeit“): Wer während Draft, Deckbau oder Duell neu lädt (oder
 //     das Spiel verlässt), steht wieder VOR dem Draft: Station offen, kein RL.FAIL, keine Karten, der angefangene Draft samt Würfelsamen
 //     verworfen (Dex mischt neu, Szene „redeal“). Erkannt an der Kennung der Seitenladung (SID): ein laufender Zustand aus einer anderen
-//     Ladung ist verwaist. Der echte Timer s.rally.ms läuft weiter (97-rally.js sichert ihn beim Verlassen der Seite) — die Zeit ist der Preis.
+//     Ladung ist verwaist. Wer so aus dem laufenden Duell gegen Mika aussteigt, bekommt einen Fehlversuch (RL.miss, +15 min im Register);
+//     Neuladen während Draft oder Deckbau kostet nichts (Spielgestalter 8.12.2026: es zählen nur Versuche).
 //     Zustand RL.sst(s, "draft"): { seen, seed, sid, stage: ""|"draft"|"build"|"ready"|"duel"|"won"|"lost", cur (laufender Draft:
 //     key, cube, round, pick, packs, pools, rar, talk; nach dem Draft pool, box, deck, mika), kept, redeal (Zahl), told }.
 //   · SWAP (orange, wiederholbar): Josie. Tag 2 ist ein Dienstag, und dienstags hat die Mulligan zu (94-town-0.js OPEN_MUL; Josie:
@@ -88570,7 +88580,7 @@ const dst = (s) => RL.sst(s, "draft");
 // beim Szenenstart ebenso (ein Duell, auf das keine Szene mehr wartet). Dann: alles zurück auf VOR den Draft (redeal), Timer bleibt.
 const SID = Math.random().toString(36).slice(2, 10), LIVE = ["draft", "build", "ready", "duel"];
 DR.stale = (s) => { const d = (s && s.rally && s.rally.st && s.rally.st.draft) || null; return !!d && LIVE.indexOf(d.stage || "") >= 0 && (d.stage === "duel" || d.sid !== SID); };
-DR.redeal = (s) => { const d = dst(s); delete d.cur; delete d.seed; delete d.sid; d.stage = ""; d.redeal = (d.redeal || 0) + 1; d.told = 0; };
+DR.redeal = (s) => { const d = dst(s); if (d.stage === "duel") RL.miss(s, "draft"); delete d.cur; delete d.seed; delete d.sid; d.stage = ""; d.redeal = (d.redeal || 0) + 1; d.told = 0; };
 // Gleich nach dem Laden aufräumen und speichern (auch am Account), damit Laufzettel und Zustand überall stimmen
 if (typeof window !== "undefined" && window.setInterval) { const iv = setInterval(() => { try { if (typeof S === "undefined" || !S) return; clearInterval(iv); if (DR.stale(S)) { DR.redeal(S); save(); } } catch (e) {} }, 300); }
 // NUR KARTEN OHNE ARCHETYP (Spielgestalter 8.12.2026: „viele Karten, die einfach nichts bewirken, weil sie Archetype-abhängig sind“):
@@ -88972,6 +88982,7 @@ scene("rl_swap", { background: "harbor", steps: [
   ], [
     WH(() => !!dErr(), { say: "josie", text: "\"That never got started. Doesn't count. Crate's still here.\"" }),
     WH(() => !!dErr(), { end: true }),
+    RL.MISS("swap"),
     { say: "josie", text: "\"Your deck beat my deck. Congratulations, sort of.\" She squares both stacks. \"Look at what it did to you. Then sit back down.\"" },
     { show: "ashton" },
     { say: "ashton", text: "\"Beaten by your own cards, old thing. There's a sermon in that somewhere. I shan't give it.\" He gives it." },
@@ -89121,6 +89132,7 @@ scene("rl_arcade", { steps: [
   // ── Verloren: nur diese Stufe noch einmal ──
   { label: "lost" },
   RL.CLOCK(false),
+  RL.MISS(ID),
   { when: (s) => (A(s).failAt || 0) === 0, text: "A low, sad bloop. The screen shows one word, GAME, and then, after a cruel pause, OVER." },
   { when: (s) => (A(s).failAt || 0) > 0, text: (s) => "STAGE " + ((A(s).failAt || 0) + 1) + " FAILED. The cabinet thinks about it, rattles, and lights the same stage up again. Everything before it stays lit." },
   { when: (s) => (A(s).failAt || 0) === 0, say: "gus", text: ROT(["\"Stage one ate you. It happens. It happens less, usually.\"", "\"Don't kick her. She remembers.\"", "\"Close. Probably. I wasn't watching. I was watching.\""], "fails") },
@@ -89305,6 +89317,7 @@ scene("rl_kids", { steps: [
   // ── Verloren ──
   { label: "lost" },
   RL.CLOCK(false),
+  RL.MISS(ID),
   KS((s) => ["\"WINNER STAYS ON!\" Arms in the air, all the way up. \"I'm the winner. That's me. I'm staying on.\"", "\"Again! I won AGAIN!\" A victory lap around the crate, which is a very small lap.", "\"Good game. GOOD GAME.\" Said exactly the way a grown-up says it, which is somehow worse."][((K(s).losses || 1) - 1) % 3]),
   { text: (s) => NM(OTHER(s)) + (OTHER(s) === "leo" ? " is furious on your behalf. \"You had her! You had her in the third round! Why'd you feed the Recycler the good one?\"" : " leans over the crate. \"You fed the Recycler your best card. I saw. Everybody on the harbor saw.\"") },
   { when: (s) => (K(s).losses || 0) % 2 === 1, say: "ashton", text: "\"Beaten by a child. I shan't tell a soul, Vance.\" He considers. \"I shall tell everyone. Kindly.\"" },
@@ -89434,7 +89447,7 @@ const raceDuel = () => RL.DUEL({ duel: "rl_race", opponent: "abel", deckId: "rl_
     ...RL.PICK({ prompt: "Captain Stroud fans three cards out like a winning hand of cribbage." }),
     RL.TOKENS(2, "Captain Stroud's race purse"),
     { say: "abel", text: "\"Off you go. And mind the step!\"" }],
-  onLose: [LAST("race"),
+  onLose: [LAST("race"), { when: (s) => !last(s, "race").err, ...RL.MISS("race") },
     { when: (s) => last(s, "race").won, text: (s) => "You win. Captain Stroud looks at the stopwatch, then at you, then at the stopwatch. Your " + ord(last(s, "race").turns || RACE_X + 1) + " turn." },
     { when: (s) => last(s, "race").won, say: "abel", text: "\"Won, yes. Won late. A race boat that gets there tomorrow is a fishing boat.\"" },
     { when: (s) => last(s, "race").won, say: "ashton", text: "\"Victorious and tardy. Charming, Vance, but the sheet doesn't take charm.\"" },
@@ -89510,7 +89523,7 @@ const holdDuel = () => RL.DUEL({ duel: "rl_hold", opponent: "dunstan", opponentN
     ...RL.PICK({ prompt: "Dunstan lays three cards on the trestle, squared up like planks." }),
     RL.TOKENS(3, "Dunstan's launch money, in a tin that smells of linseed"),
     { say: "dunstan", text: "\"Go on. She's got twelve years of waiting in her. She can wait for you as well.\"" }],
-  onLose: [LAST("hold"),
+  onLose: [LAST("hold"), { when: (s) => !last(s, "hold").err, ...RL.MISS("hold") },
     { when: (s) => !last(s, "hold").err, text: (s) => "Your last Hero goes under on your " + ord(Math.max(1, last(s, "hold").turns || 1)) + " turn. Dunstan does not gloat. He sweeps the cards together and taps them square on the trestle." },
     { say: "dunstan", text: (s) => (last(s, "hold").turns || 0) >= HOLD_N - 1 ? "\"Close. Wet in the heart still. Come back when you're dry.\"" : "\"Sank like a sandwich pretending to be a tree.\" He doesn't explain that. \"Again, when you're ready.\"" },
     { when: (s) => (sst(s, "hold").tries || 0) === 1, say: "ashton", text: "\"Defending was never your strength, Vance. Or was it? I wasn't watching closely. I was watching me in the window.\"" },
@@ -89745,6 +89758,7 @@ scene("rl_customs", { steps: [
   RL.CLOCK(true),
   { fx: "rl:customs" },
   RL.CLOCK(false),
+  { when: Z(z => z.res === "no"), ...RL.MISS(ID) },
   // richtig
   { when: Z(z => z.res === "ok"), say: "kerensa", text: "\"Correct.\" She stamps the ticket once, firmly, like a judge." },
   { when: Z(z => z.res === "ok" && !!z.why), say: "kerensa", text: (s) => SS(s).why },
@@ -90142,7 +90156,7 @@ HIDE.forEach((h, i) => scene("rl_nell_look_" + i, { steps: [
   { when: (s) => SS(s).spot === i, text: h.look.split(".")[0] + ". And two eyes look back at you, and a gap where a front tooth should be." },
   { when: (s) => SS(s).spot === i, jump: "found" },
   // falsch: Nell zieht um
-  { run: (s) => { const z = SS(s); z.moves = (z.moves || 0) + 1; z.looks = (z.looks || 0) + 1; NEW_SPOT(s, i); }, sfx: "ui_cancel" },
+  { run: (s) => { const z = SS(s); z.moves = (z.moves || 0) + 1; z.looks = (z.looks || 0) + 1; NEW_SPOT(s, i); RL.miss(s, ID); }, sfx: "ui_cancel" },
   { text: "Behind you, somewhere else in the Lanes, a giggle and the slap of bare feet on cobbles. Then quiet. She's moved." },
   { when: (s) => (SS(s).moves || 0) === 1, say: "victoria", text: "\"The neighbors will have seen her go. What they told us before is about the old hiding place.\"" },
   { when: (s) => (SS(s).moves || 0) === 3, say: "ashton", text: "\"I'm beginning to think she's not hiding from us so much as performing for us. I respect that enormously.\"" },
@@ -90514,7 +90528,7 @@ scene("rl_auction", { steps: [
 //     (Register), Mayor Pelletier stehen am Platz. Alle anderen Plätze der First-Years ruhen während der Rallye (HIDE unten).
 //   · rl_finale (Ereignis nach der 5. Murmel): Team-Gauntlet am Market Square. Fest: Ashton verliert gegen Georgie, Victoria gewinnt gegen
 //     Sunny; Rowan spielt ECHT gegen Gideon (RL.DUEL, Deck rally_gideon). Jede verlorene Partie: s.rally.pen += RL.LOSS_PEN (auch Ashtons,
-//     wie bei den anderen Teams: deren Gesamtzeit = TEAMS[k].rally + (3 − fin) × LOSS_PEN). Danach Tafel (fx rl:final), Siegerehrung
+//     wie bei den anderen Teams: deren Gesamtzeit = TEAMS[k].arr + miss × MISS_PEN + (3 − fin) × LOSS_PEN; Rowan: RL.score, 97-rally.js). Danach Tafel (fx rl:final), Siegerehrung
 //     (Preise nach Platz, PRIZE), Petra stellt den Island Pass aus und Rowan setzt den ersten Stempel am Häuschen des Platzes (TR.stampAnim),
 //     Rest-Münzen am Preistisch, RL.keep, town_shops_open, Begleiter weg, Phase „done“, Uhr 20:30.
 //   · TAGESPLAN: Während RL.live wartet jedes andere Ereignis (W.events, Hülle unten); das Gebiet ist auf die Stadt begrenzt
@@ -90687,8 +90701,11 @@ const waitOverlay = () => new Promise((res) => { const o = document.getElementBy
 RL.fx("rl:sheet", async () => { if (typeof document === "undefined") return; RL.sheet(); await waitOverlay(); });
 RL.fx("rl:board", async () => { if (typeof document === "undefined") return; RL.board(); await waitOverlay(); });
 RL.fx("rl:stamp", async () => { const T = TR(); try { if (T.stampAnim && typeof S !== "undefined" && S && S.pass && S.pass.st && !Object.keys(S.pass.st).length) await T.stampAnim("w_market"); } catch (e) { console.warn("[Rallye] Stempel", e); } });
-// Gesamtzeit je Team: feste Stationszeit + LOSS_PEN je verlorener Finalpartie; Rowan: RL.score (echte Zeit × FACTOR + Aufschläge)
-RL.totalOf = (s, k) => k === "rowan" ? RL.score(s) : (RL.TEAMS[k].rally || 0) + (3 - (RL.TEAMS[k].fin || 0)) * RL.LOSS_PEN;
+// Gesamtzeit je Team: Einlauf (Minuten ab 16:00) + MISS_PEN je Fehlversuch + LOSS_PEN je verlorener Finalpartie; Rowan: RL.score
+RL.partsOf = (s, k) => {
+  if (k === "rowan") return { arr: Math.min(RL.NEED, RL.marbles(s)) * RL.STEP, miss: RL.misses(s), lost: Math.round(((s.rally && s.rally.pen) || 0) / RL.LOSS_PEN) };
+  const t = RL.TEAMS[k]; return { arr: t.arr || 0, miss: t.miss || 0, lost: 3 - (t.fin || 0) }; };
+RL.totalOf = (s, k) => { if (k === "rowan") return RL.score(s); const p = RL.partsOf(s, k); return p.arr + p.miss * RL.MISS_PEN + p.lost * RL.LOSS_PEN; };
 RL.standings = (s) => Object.keys(RL.TEAMS).map(k => ({ k, t: RL.totalOf(s, k) })).sort((a, b) => a.t - b.t || (a.k === "rowan" ? -1 : b.k === "rowan" ? 1 : 0));
 RL.rank = (s) => RL.standings(s).findIndex(r => r.k === "rowan") + 1;
 const esc_ = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]);
@@ -90696,9 +90713,12 @@ RL.fx("rl:final", async () => {
   if (typeof document === "undefined" || typeof S === "undefined" || !S) return;
   const o = document.getElementById("overlay"); if (!o) return;
   RL.sheet(); o.hidden = true;   // Stil der Laufzettel (97-rally.js) laden
-  let h = "<div class=\"rlSheet\"><h2>Town Rally · Final times</h2><p class=\"sub\">Petra Nyqvist's register, copied onto the board by Tomi. Each lost board in the Gauntlet adds a quarter of an hour.</p><ol>";
-  RL.standings(S).forEach((r, i) => {
-    h += "<li class=\"" + (r.k === "rowan" ? "done" : "") + "\" style=\"padding:2px 0;justify-content:space-between\"><b>" + (i + 1) + ". " + esc_(RL.teamName(r.k)) + "</b><b>" + esc_(RL.fmt(r.t)) + "</b></li>"; });
+  let h = "<div class=\"rlSheet\"><h2>Town Rally · Final times</h2><p class=\"sub\">Petra Nyqvist's register, copied onto the board by Tomi: the town clock when a team ran in with five marbles (counted from four o'clock), plus a quarter of an hour for every failed attempt at a station and for every lost board in the Gauntlet.</p><ol>";
+  const at = (m) => { const t = RL.START + m, hh = Math.floor(t / 60) % 12 || 12; return hh + ":" + String(t % 60).padStart(2, "0"); };
+  const pl = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  RL.standings(S).forEach((r, i) => { const p = RL.partsOf(S, r.k);
+    h += "<li class=\"" + (r.k === "rowan" ? "done" : "") + "\" style=\"padding:2px 0;justify-content:space-between\"><div><b>" + (i + 1) + ". " + esc_(RL.teamName(r.k)) + "</b>" +
+      "<small>In at " + at(p.arr) + " · " + pl(p.miss, "failed attempt") + " · " + pl(p.lost, "lost board") + "</small></div><b>" + esc_(RL.fmt(r.t)) + "</b></li>"; });
   h += "</ol><div class=\"row\"><button id=\"ovok\">Close</button></div></div>";
   o.hidden = false; o.innerHTML = h;
   document.getElementById("ovok").onclick = () => { o.hidden = true; o.innerHTML = ""; };
@@ -90828,6 +90848,8 @@ scene("rl_start", { steps: [
   SHOW("petra", 1),
   N((s) => (met(s, "petra") ? "Petra" : "The clerk with the braid crown") + " goes down the line of teams handing out sheets. She gives yours to Victoria without being asked, as if she had decided at a glance who in your team keeps paper."),
   PETRA("\"Your team sheet. Ten stations, written as riddles, because the council thinks it is charming. Your marbles go in the circles. The times go in my register.\""),
+  PETRA("\"How the register works, once. Your time is the town clock when you run in with five marbles. Every attempt at a station that fails adds a quarter of an hour. So does every board you lose in the Gauntlet. Walking is free. Talking is free. Failing is not.\""),
+  N("(Rally time: the clock moves forty minutes with each marble you win and stands still otherwise. Each failed attempt at a station and each lost Gauntlet board adds fifteen minutes. Your sheet shows the running total.)"),
   // Tomi (kennt Rowan seit dem Willkommensessen in den Commons)
   SHOW("tomi", 1),
   N((s) => (met(s, "tomi") ? "Tomi turns up at your elbow and pushes" : "A boy in a yellow bandana pushes") + " three canvas deck boxes into your arms, one each, the town crest stamped on the lid."),
