@@ -529,7 +529,7 @@ world({
         { id: "seasick", label: "Be seasick", scene: "deck_seasick", when: (s)=>((s.day===1)&&(s.minutes<640)) }
       ]
     },
-    ferry_dock: { name: "Academy Ferry Dock", background: "ferry_dock", music: "plaza" },
+    ferry_dock: { name: "Academy Ferry Dock", background: "ferry_dock", music: "market" },
     ferry_lounge: {
       name: "Passenger Lounge",
       background: "ferry_lounge",
@@ -863,7 +863,7 @@ world({
     lecture_hall: { music: "class", name: "Kowalczyk Lecture Hall", background: "lecture_hall" },
     library: { music: "library", name: "The Library", background: "library" },
     lighthouse: { music: "emotional", name: "Mulligan Point Light", background: "lighthouse" },
-    main_gate: { name: "Main Gate", background: "main_gate", music: "plaza" },
+    main_gate: { name: "Main Gate", background: "main_gate", music: "market" },
     main_street: { name: "Main Street", background: "main_street", music: "town" },
     maintenance_tunnels: { music: "umbra", name: "The Maintenance Tunnels", background: "maintenance_tunnels" },
     mosaic_vault: { music: "ruins", name: "The Mosaic Vault", background: "mosaic_vault" },

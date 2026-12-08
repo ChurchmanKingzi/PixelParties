@@ -27,7 +27,11 @@ const mutate = (fn) => { const b = { c: S.coins, it: Object.assign({}, S.items),
 function foundToasts(b){
   try {
     let snd = null;
-    if (S.coins !== b.c) { const d = S.coins - b.c; const coin = window.ppSvg ? '<span class="ppcoin">' + window.ppSvg('coin') + '</span>' : ' SC'; if (d > 0) { toast('coin', '+' + d + coin, ''); snd = snd || 'gold_gain'; } else if (d < 0 && b.c !== undefined) toast('down coin', '−' + (-d) + coin, ''); }
+    if (S.coins !== b.c) { const d = S.coins - b.c; const coin = window.ppSvg ? '<span class="ppcoin">' + window.ppSvg('coin') + '</span>' : ' SC'; if (d > 0) { toast('coin', '+' + d + coin, ''); snd = snd || 'gold_gain'; } else if (d < 0 && b.c !== undefined) { toast('down coin', '−' + (-d) + coin, '');
+      // Ausgeben klingt auch (Spielgestalter 8.12.2026: Wette bei der Tour ohne Klang); Läden spielen ihren Kauf-Klang selbst,
+      // dann keinen zweiten (vor oder kurz nach dieser Änderung gespielt)
+      const t0 = performance.now(), last = () => window.ppLastSfx ? window.ppLastSfx() : 0;
+      if (last() < t0 - 250) setTimeout(() => { if (last() < t0 - 250) sfx('shop_purchase', .4); }, 80); } }
     for (const k of Object.keys(S.items)) if ((S.items[k] || 0) > (b.it[k] || 0)) { toast('deck', 'Item found', esc(k)); snd = 'shop_purchase'; }
     for (const k of Object.keys(b.it)) if ((S.items[k] || 0) < b.it[k]) toast('', 'Item handed over', esc(k));
     let cards = 0;
@@ -1080,6 +1084,7 @@ const CUT = {
   anchor(id){ if (this.on) CMAP.cutAnchor(id); },
   place(list){ if (this.on) CMAP.cutPlace(list); },
   face(id, f){ if (this.on) CMAP.cutFace(id, f); },
+  gaze(t){ if (this.on && view === 'cut' && CMAP.cutGaze) CMAP.cutGaze(t); },
   where(id){ return this.on ? CMAP.cutWhere(id) : null; },
   async area(map, o){
     if (!this.on) return; o = Object.assign({}, o);

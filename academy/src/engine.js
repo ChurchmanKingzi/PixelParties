@@ -585,6 +585,17 @@
       }
       return best;
     }
+    // Nächste Tür im Umkreis von gut drei Kacheln (Mitte der Tür; d[5]/d[6] Pixel, sonst die Zelle) mit dem Namen des Raums dahinter;
+    // Zusätze wie „— Lobby“ entfallen (das Gebäude heißt Rare Hall). Schild etwas über dem Türsturz.
+    function doorTip() {
+      let best = null, bd = 52;
+      for (const d of A.doors || []) {
+        const m = D.maps[d[2]]; if (!m || !m.name) continue;
+        const x = d[5] != null ? d[5] : d[0] * T + 8, y = d[6] != null ? d[6] : d[1] * T + 8, dd = Math.hypot(x - P.x, y - (P.y - 6));
+        if (dd < bd) { bd = dd; best = { name: String(m.name).replace(/\s+[—–-]\s+.*$/, ''), x, y: y - 18 }; }
+      }
+      return best;
+    }
     function facing() {
       let best = null, bs = -1e9;
       for (const t of targets()) {
@@ -895,6 +906,20 @@
       // Ankerpunkt der Kamera (Figur, der sie folgt, wenn nichts anderes gezeigt wird); folgt sie gerade einer Figur, wechselt sie mit
       cutAnchor(id) { if (!cut) return; cut.anchor = id || 'rowan'; if (!Array.isArray(cut.camAt)) { cut.camAt = cut.anchor; cut.camRun = 0; cut.camStill = false; } },
       cutFace(id, f) { const o = cutObj(id); if (o) { setFace(o, f); if (o === cut.me) { P.face = o.face; P.dir = o.dir || 0; } } },
+      // Hinsehen (Spielgestalter 8.12.2026: „Wird ein Gebäude oder Ort eingeführt, sollen die NPCs ihn auch ansehen“): alle
+      // stehenden Figuren der Szene auf dieser Karte drehen sich zu t = [tx, ty] (Zelle) oder zu einer Figur (Id); t leer = zur
+      // Kamera-Ankerfigur (in der Tour Tavita), die selbst zur Mitte der Gruppe sieht. Helden-Charsets nehmen genau die Ansicht
+      // (acht Richtungen), einfache Sprites spiegeln nur nach rechts/links. Gehende behalten ihre Laufrichtung.
+      cutGaze(t) {
+        if (!cut) return; const here = A.id, all = [cut.me, ...cut.actors.values()].filter(o => objMap(o) === here && !(o.path && o.path.length) && !o.delay);
+        let tx, ty, src = null;
+        if (Array.isArray(t)) { tx = t[0] * T + 8; ty = t[1] * T + 8; }
+        else { src = cutObj(t || cut.anchor || 'rowan'); if (!src || objMap(src) !== here) return; tx = src.x; ty = src.y - 8; }
+        for (const o of all) { if (o === src) continue; const d = dirOf(tx - o.x, ty - (o.y - 8)); o.dir = d; o.face = dirFace(d, o.face); }
+        if (src && !t) { const rest = all.filter(o => o !== src); if (rest.length) { const cx = rest.reduce((a, o) => a + o.x, 0) / rest.length, cy = rest.reduce((a, o) => a + o.y, 0) / rest.length; src.dir = dirOf(cx - src.x, cy - src.y); src.face = dirFace(src.dir, src.face); } }
+        if (cut.actors && cutObj('rowan')) { P.dir = cut.me.dir || 0; P.face = cut.me.face; }
+      },
+      cutDir(id) { const o = cutObj(id); return o ? o.dir || 0 : null; },   // Blickrichtung 0–7 (S SE E NE N NW W SW)
       cutWhere(id) { const o = cutObj(id); return o ? [objMap(o), Math.round((o.x - 8) / T), Math.round((o.y - 12) / T)] : null; },
       // Leertaste während einer Fahrt: alles läuft viermal so schnell (nicht die Blenden)
       cutHurry() { if (cut && (cutMovers() || !cut.camStill)) cut.hurry = true; },
@@ -1088,7 +1113,12 @@
       }
       if (cut) { cutDrawSpeaker(time); cutDrawFade(); }
       const t = paused || !elSay.hidden || pending || (opt.canAct && !opt.canAct()) ? null : facing();
-      if (t) { elTip.hidden = false; elTip.textContent = t.npc ? t.npc.name : t.spot ? t.spot.label : (de ? 'ansehen' : 'look'); elTip.style.left = (t.x - cam.x) * scale + 'px'; elTip.style.top = ((t.npc ? t.npc.y - 24 : t.top) - cam.y) * scale - 2 + 'px'; } else elTip.hidden = true;
+      // Kein Ziel vor der Nase, aber eine Tür in der Nähe: der Name des Gebäudes als Schild über der Tür (Spielgestalter 8.12.2026:
+      // „Nähert man sich einem Gebäude, soll, wie bei den Stamp Booths, dessen Name als Pop-up erscheinen“)
+      const dt = t || cut || paused || !elSay.hidden || pending || A.inside || (opt.canAct && !opt.canAct()) ? null : doorTip();
+      if (t) { elTip.hidden = false; elTip.textContent = t.npc ? t.npc.name : t.spot ? t.spot.label : (de ? 'ansehen' : 'look'); elTip.style.left = (t.x - cam.x) * scale + 'px'; elTip.style.top = ((t.npc ? t.npc.y - 24 : t.top) - cam.y) * scale - 2 + 'px'; }
+      else if (dt) { elTip.hidden = false; elTip.textContent = dt.name; elTip.style.left = (dt.x - cam.x) * scale + 'px'; elTip.style.top = (dt.y - cam.y) * scale - 2 + 'px'; }
+      else elTip.hidden = true;
       let v = pending ? (fade <= 1 ? fade : 2 - fade) : 0;
       if (timeFx) {                                        // das Licht wechselt: vier harte Stufen ab, tauschen, vier auf
         timeFx.t += 0.04;
