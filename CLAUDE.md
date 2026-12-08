@@ -42,6 +42,8 @@ Alle Kampagnentexte stehen in amerikanischer Schreibweise (color, apologize, cen
 
 Die Ladder-Simulation (geheime Stärke, NPC-Ranked, Herausforderungen an Rowan) ist ein geschlossenes Modul: `academy/src/50l-ladder.js`, `50l-ladder-lines.js` (Figurenzeilen), `99z-ladder-event.js`. Story-Dateien müssen es nicht lesen; sie nutzen nur `STORY.ladder.rank/line/my/board/booked`.
 
+Abgänge: Wer in einer Szene geht, verschwindet von der Bühne (Porträt weg) — die Engine erkennt das selbst am Erzähltext („Trixie skips off round the side“, „The door bangs behind Hedda“, „the porch empties of roommates: …“; `cmpDepartures` in `academy/src/_head.html`). Geht jemand mit Rowan mit („sets off for the Terraces“), kein Abgang; wird trotzdem einer erkannt: `stay: true` an die Zeile. Nicht erkannter Abgang: `{ exit: "id" }` danach. Prüfen: `node academy/tools/exits.js`.
+
 Kartentypen werden in Kampagnentexten immer großgeschrieben, wenn die Spielkarten gemeint sind: Hero/Heroes, Creature(s), Spell(s), Artifact(s), Ability/Abilities, Potion(s), Attack(s) (als Kartentyp; das Verb „attack“ bleibt klein). Nicht gemeint sind z. B. der Held eines Films oder eine „sea creature“.
 
 ## Grafik-Regel: Jede Animation und jedes Highlight ist Pixelart

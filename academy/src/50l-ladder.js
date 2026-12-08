@@ -285,7 +285,7 @@ function rankedScene(id) {
     { run: (s) => { V(s).lr_v = VERDICT(s, id); } },
     ...codes.map(k => ({ when: (s) => V(s).lr_v === k, jump: k })),
     { run: (s) => { delete V(s).lr_v; } },
-    { say: id, text: own(id, "yes") || ((s) => YES_GEN[DICE(s, "yes" + id) % YES_GEN.length]) },
+    { say: id, stay: true, text: own(id, "yes") || ((s) => YES_GEN[DICE(s, "yes" + id) % YES_GEN.length]) },   // „sets off for the Terraces“: geht mit Rowan, kein Abgang
     { scene: play },
     { end: true }
   ];

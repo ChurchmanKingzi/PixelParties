@@ -282,6 +282,25 @@ function spoke(id){ for (let i = sceneLines.length - 1; i >= 0; i--) { const m =
 const stayUntil = {};
 // Gesprächspartner (die angesprochene Figur) bleibt für das ganze Gespräch stehen – Gesprächsmenüs laufen in Schleifen.
 let convKeep = new Set();
+// Abgänge (cmpDepartures in _head.html): wer in der Zeile geht, verschwindet mit der nächsten Textbox (oder Auswahl).
+const goneNext = new Set();
+const spriteOf = (id) => (W.cast[id] && W.cast[id].sprite) || id;
+function stageNames(){ const out = {};
+  for (const id of Object.keys(W.cast)) { const sp = spriteOf(id); if (!actors.includes(sp) && !actors.includes(id)) continue;
+    const L = new Set(); const add = (x) => { x = String(x || '').replace(/\s*\(.*?\)/g, '').trim(); if (x.length > 1) L.add(x); };
+    const nm = String(castName(id) || ''); const nick = /"([^"]+)"/.exec(nm); if (nick) add(nick[1]);
+    const plain = nm.replace(/\s*"[^"]*"/g, '').replace(/\s+/g, ' ').trim(); add(plain); const parts = plain.split(' ');
+    if (/^(Mr|Ms|Mrs|Dr|Mama|Coach|Professor|Prof)\.?$/.test(parts[0]) && parts[1]) { add(parts[0] + ' ' + parts[parts.length - 1]); add(parts[0] + '. ' + parts[parts.length - 1]); } else add(parts[0]);
+    const p = DATA.people[id]; if (p && p.first) add(p.first); if (S.names && S.names[id]) add(S.names[id]);
+    out[id] = [...L]; }
+  return out; }
+function noteDepartures(l){ try {
+  if (l.stay === true || typeof cmpDepartures !== 'function') return;
+  const ids = cmpDepartures(sub(l.text || ''), l.speaker && l.speaker !== 'rowan' ? l.speaker : null, stageNames());
+  for (const id of ids) if (id !== l.stay) goneNext.add(spriteOf(id));
+} catch (e) { console.error('[Kampagne] Abgang:', e); } }
+function applyDepartures(keep){ if (!goneNext.size) return; actors = actors.filter(a => a === keep || !goneNext.has(a));
+  for (const a of goneNext) { if (a === keep) continue; delete stayUntil[a]; convKeep.delete(a); } goneNext.clear(); }
 function expireActors(cur){ const n = actors.length; actors = actors.filter(a => a === cur || convKeep.has(a) || (stayUntil[a] || -1) >= hist.length || ((hist.length - (lastSpoke[a] || 0)) <= 8 && !(sceneLines.length && linesLeft(a) === 0))); return actors.length !== n; }
 function renderConv(){
   const box = $('cactors'); box.innerHTML = '';
@@ -486,9 +505,11 @@ function say(l){
     if (l.speaker && l.speaker !== 'rowan' && !l.name && !l.alias && !met(l.speaker)) { S.named = S.named || {}; S.named[l.speaker] = 1; }
     speakerId = l.speaker && l.speaker !== 'rowan' ? l.speaker : ((l.speaker === 'rowan' || l.think) ? '__rowan' : null);
     if (view === 'cut' && CMAP && CMAP.cutActive) CMAP.cutSpeaker(l.speaker === 'rowan' || l.think ? 'rowan' : (l.speaker || null));
+    applyDepartures(speakerId && speakerId !== '__rowan' ? spriteOf(speakerId) : null);
     if (speakerId && speakerId !== '__rowan') { addActor(speakerId); markSeen(speakerId); spoke(speakerId); }
     expireActors(speakerId);
     renderConv();
+    if (!l.think) noteDepartures(l);
     hist.push({ name, text: sub(l.text), think: !!l.think, shake: !!l.shake, who: l.speaker === 'rowan' || l.think ? 'rowan' : (l.speaker || null) }); if (hist.length > 300) hist.shift();
     review = null;
     waiter = () => { $('more').hidden = true; res(); };
@@ -501,6 +522,7 @@ function markSeen(id){ if (!DATA.people[id]) return; if (!S.seen) S.seen = {}; i
 async function choose(c){
   if (c.prompt) await say({ text: c.prompt });   // der Prompt ist eine eigene Textbox; danach kommt nur die Liste
   return new Promise(res => {
+    applyDepartures(null);
     const box = $('choices'); box.innerHTML = ''; review = null; speakerId = null; renderConv(); affNow = {};
     clearTimeout(typeTimer); typingDone = true;
     c.options.forEach((o, i) => { const b = document.createElement('button'); const who = (o.who || []).filter(met).map(w => callName(w)); b.innerHTML = renderSegs(parseInline(sub(o.text)), 9999) + ((o.hint || who.length) ? '<small>' + esc((who.length ? 'with ' + who.join(', ') : '') + (who.length && o.hint ? ' · ' : '') + (o.hint || '')) + '</small>' : ''); b.onclick = (e) => { e.stopPropagation(); unlockAudio(); sfx('ui_click', .4); box.innerHTML = ''; res(i); }; box.appendChild(b); });
@@ -558,7 +580,7 @@ const io = {
   enter(id){ const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = hist.length + 3; addActor(sp); markSeen(sp); },
   skipped(step){ skipSays(step); },
   show(ids, n){ for (const id of [].concat(ids)) { const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = Math.max(stayUntil[sp] || -1, hist.length + Math.max(1, n || 2) - 1); addActor(sp); markSeen(sp); } },
-  exit(id){ actors = actors.filter(a => a !== id); renderConv(); },
+  exit(ids){ const sp = [].concat(ids).map(spriteOf); actors = actors.filter(a => !sp.includes(a)); for (const a of sp) { delete stayUntil[a]; convKeep.delete(a); goneNext.delete(a); } renderConv(); },
   move(){}, face(){}, dim(){}, music(n){ if (MUSIC[n]) { musicOverride = true; setMusic(n); } },
   // fx als Funktion: Zwischenszene auf der Karte, (CUT, S) => Promise (siehe CUT unten)
   fx: async (name, ms) => { if (typeof name === 'function') { try { await name(CUT, S); } catch (e) { console.error('[Kampagne] fx warf:', e); } return; } const f = $('fade'); if (name === 'fadeout') { f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); $('box').classList.add('overfade'); } else if (name === 'fadein') { $('box').classList.remove('overfade'); f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'daybreak') { try { await daybreak(); } catch (e) { console.error('[Kampagne] daybreak:', e); $('box').classList.remove('overfade'); f.classList.remove('on'); } } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
