@@ -388,7 +388,7 @@ function cmpMakeRunner(io) {
       await io.say({
         speaker: step.say, text: (typeof step.text === 'function' ? step.text(io.state()) : step.text) || step.think || '',
         think: !!step.think, side: step.side, speed: step.speed,
-        portrait: step.portrait, color: step.color, name: step.name, alias: step.alias,
+        portrait: step.portrait, color: step.color, name: step.name, alias: step.alias, stay: step.stay,
       });
     }
     if (step.wait) await io.sleep(step.wait);
@@ -471,6 +471,57 @@ function cmpTravelCost(world, state, targetId) {
   return 10;
 }
 function cmpSfx(k){ var m = { coins: 'shop_purchase', item: 'reveal', itemLoss: 'debuff', spend: 'ui_click', learn: 'ping' }; if (m[k] && window.playSFX) window.playSFX(m[k]); }
+// ABGÄNGE (Regel des Spielgestalters 8.12.2026, gilt für jede Szene): Wer im Erzähltext die Szene verlässt, verschwindet von der
+// Bühne. Erkannt werden Abgänge im Erzähltext einer Zeile (wörtliche Rede in "…" zählt nicht): „Trixie skips off round the side“,
+// „The door bangs behind Hedda“, „off they go“, „Hedda heads home“, „she is gone“ … Subjekt ist ein genannter Name einer Figur auf der
+// Bühne; „she/he/they“ ohne Namen ist in einer Sprecherzeile die Sprecherin selbst (they: dazu die in der Zeile Genannten), im reinen
+// Erzähltext die einzige darin genannte Figur. Die Figur bleibt während ihrer Abgangszeile stehen und verschwindet mit der nächsten
+// Textbox; spricht sie später wieder, steht sie wieder da. Ausnahme je Zeile: stay: true (oder stay: "id"); ausdrücklich: { exit: "id" }.
+//   names: { id: [Namen, unter denen die Figur im Text vorkommen kann] } für die Figuren auf der Bühne. Liefert die Ids der Gehenden.
+function cmpDepartures(text, speaker, names) {
+  if (!text || !names) return [];
+  // Sätze, in denen die Figur gleich wieder da ist („stomps off three steps, then comes back“), zählen nicht
+  const narr = String(text).replace(/\*/g, '').replace(/[“”]/g, '"').replace(/"[^"]*"?/g, ' | ');
+  if (/\b(?:comes?|came|is|are|wanders?|trots?|bounces?|hurries|runs?) (?:back|out again|straight back)\b|\b(?:returns?|reappears?|comes? out with)\b/i.test(narr)) return [];
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const ids = Object.keys(names); if (!ids.length) return [];
+  const byName = {}; const alts = [];
+  for (const id of ids) for (const n of names[id] || []) { if (!n || n.length < 2) continue; byName[n.toLowerCase()] = id; alts.push(esc(n)); }
+  alts.sort((a, b) => b.length - a.length);
+  const NAME = alts.length ? '(' + alts.join('|') + ')' : '(?!)';
+  const ADV = '(?:\\s+(?:\\w+ly|then|just|finally|already|simply|promptly|at last|at once))?';
+  const MOVE = '(?:withdraws|scurries|withdraw|retreats|shuffles|thunders|clatters|traipses|saunters|scuttles|bustles|thunder|traipse|strides|trudges|wanders|saunter|hurries|clatter|shuffle|scuttle|retreat|marches|bounces|drifts|scurry|storms|tramps|sweeps|cycles|wander|clumps|sidles|trudge|ambles|stomps|bustle|wheels|dashes|stumps|troops|stalks|bounce|stride|skips|melts|amble|clump|peels|plods|cycle|march|stump|walks|storm|hurry|heads|tramp|flees|wheel|sweep|swims|slips|troop|drift|trots|stalk|limps|stomp|sidle|sails|zooms|lopes|bolts|rows|dash|melt|slip|peel|jogs|plod|pads|zoom|sail|goes|bolt|lope|walk|limp|flee|trot|swim|runs|head|skip|jog|run|row|pad|go)';
+  const DIR = '(?:off(?! (?:the |his |her |their |a ))|away(?! from (?:the )?(?:table|screen|board))|out(?=[\\s.,;!|]+(?:of (?:the|sight|earshot|the door)|into|[.,;!|]|$))|inside|indoors|in(?=\\s*[.,;!|]|\\s*$)|home|to bed|round the (?:side|back|corner)|around the (?:side|back|corner)|out of sight|into the (?:house|bungalow|dark|darkness|night|crowd|building|trees|rain|fog|dusk|evening|kitchen|shop|hall|water|sea|dunes|stacks|back))';
+  const GONE = '(?:disappears|vanishes)(?=\\s*[.,;!|]|\\s*$|\\s+(?:into the (?:night|dark|darkness|crowd|house|bungalow|building|trees|dunes|stacks|back|fog|rain)|inside|indoors|round the|around the|through the door|out of sight))|(?:is|are) going (?:home|to bed|inside|indoors)\\b|(?:is|are|has|have)(?: already| long| just)? gone(?=\\s*[.;!|]|\\s*$|\\s+(?:before|by the time|to (?:bed|fetch|find|get|lie|sleep)|inside|in\\b|home))|(?:is|are) off(?=\\s+(?:along|down|up|across|toward|towards|into|after|round|around|at a)\\b)|leaves(?=\\s*[.,;!|]|\\s*$|\\s+without\\b|\\s+for (?:bed|the night)|\\s+you (?:to it|alone|with))|takes (?:her|his|their) leave|excuses (?:herself|himself|themselves)|go(?:es)?(?=\\s*[.;!|]|\\s*$)';
+  const VERB = '(?:' + MOVE + ADV + '\\s+' + DIR + '|' + GONE + ')';
+  const out = new Set();
+  const add = (w) => { if (!w) return; const id = byName[w.toLowerCase()]; if (id) out.add(id); };
+  const named = () => { const s = new Set(); if (!alts.length) return s; const re = new RegExp('\\b' + NAME + '\\b', 'g'); let m; while ((m = re.exec(narr))) { const id = byName[m[1].toLowerCase()]; if (id) s.add(id); } return s; };
+  const pron = (p) => { p = p.toLowerCase(); const nm = named();
+    if (speaker && names[speaker]) { out.add(speaker); if (p === 'they') nm.forEach(i => out.add(i)); return; }
+    if (p === 'they') { nm.forEach(i => out.add(i)); return; } if (nm.size === 1) nm.forEach(i => out.add(i)); };
+  let m;
+  // Name (und Name) + Verb
+  const reN = new RegExp('\\b' + NAME + '(?:\\s+and\\s+' + NAME + ')?(?:,[^,.;!?|]{1,30},)?' + ADV + '\\s+' + VERB, 'g');
+  while ((m = reN.exec(narr))) { add(m[1]); add(m[2]); }
+  // „Freya says goodnight and goes“: Name, dann im selben Satzteil „and“ + Abgang
+  const reA = new RegExp('\\b' + NAME + '\\b[^.;!?|"]{1,60}?\\band\\s+(?:then\\s+)?' + VERB, 'g');
+  while ((m = reA.exec(narr))) add(m[1]);
+  // Pronomen + Verb (Satzanfang oder nach Komma/„and“)
+  const reP = new RegExp('(?:^|[.!?;|]\\s*|,\\s*|\\band\\s+|\\bthen\\s+)(she|he|they)' + ADV + '\\s+' + VERB, 'gi');
+  while ((m = reP.exec(narr))) pron(m[1]);
+  // „off she goes“, „off go Hedda and Trixie“, „off they go“
+  const reO = new RegExp('\\b(?:and\\s+)?off (she|he|they) go(?:es)?\\b', 'gi'); while ((m = reO.exec(narr))) pron(m[1]);
+  const reO2 = new RegExp('\\boff go(?:es)? ' + NAME + '(?:\\s+and\\s+' + NAME + ')?', 'g'); while ((m = reO2.exec(narr))) { add(m[1]); add(m[2]); }
+  // „the porch empties of roommates: Hedda …, Trixie …“, „… leaving you alone“: alle in diesem Satz Genannten gehen
+  for (const sen of narr.split(/(?<=[.!?|])\s*/)) if (/\b(?:empties|empty|clears) of\b|\bleaving (?:you|the two of you|you two)(?: \w+)? alone\b|\bleave(?:s)? (?:you|the two of you|you two) alone\b/i.test(sen) && alts.length) {
+    const re = new RegExp('\\b' + NAME + '\\b', 'g'); let k; while ((k = re.exec(sen))) add(k[1]);
+    if (/\b(?:she|he|they)\s+leaves? you\b/i.test(sen) && speaker && names[speaker]) out.add(speaker); }
+  // Tür/Tor schließt sich hinter jemandem
+  const reD = new RegExp('\\b(?:door|gate|screen door|hatch)s? (?:bangs|slams|clicks|swings|closes|shuts|thuds|clatters|bumps)(?: shut| to)? behind ' + '(?:' + NAME + '|(her|him|them))', 'gi');
+  while ((m = reD.exec(narr))) { if (m[1]) add(m[1]); else pron(m[2] === 'him' ? 'he' : m[2] === 'her' ? 'she' : 'they'); }
+  return [...out];
+}
 </script>
 <script src="map-anim.js"></script>
 <script src="engine.js"></script>
