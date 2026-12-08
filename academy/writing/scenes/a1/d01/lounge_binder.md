@@ -39,8 +39,8 @@ Neugierig-heimlich, mit trockenem Humor über die ständig korrigierten Preise; 
 - Platz `ferry_lounge` → `lounge_binder`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
 
 **Entscheidungen des Spielers:**
 - keine
@@ -53,5 +53,5 @@ Neugierig-heimlich, mit trockenem Humor über die ständig korrigierten Preise; 
 **Figuren (Anzahl Redezeilen):** baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `saw_counter` → `lounge_watch` (Tag 1), `meet_inya` (Tag 1), `meet_tomi` (Tag 1), `table_challenge_gideon` (Tag 1), `table_inya_vs_gideon` (Tag 1), Logik in 00-world.js
+- `saw_counter` → `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“), Logik in 00-world.js
 <!-- GEN:END -->

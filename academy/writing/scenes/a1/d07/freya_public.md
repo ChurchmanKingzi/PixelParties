@@ -35,11 +35,11 @@ Tischkomödie, laut und schnell; Freya souverän, Rowan rot, Hedda empört, Nath
 - `freya_public` — 41-freya-evenings.js:1012 · ~280 Wörter
 
 **Auslöser:**
-- aufgerufen von `commons_supper` in `commons_supper` (Tag 2)
+- aufgerufen von `commons_supper` in `commons_supper` (täglich, „Abendessen in den Commons“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `freya_nathan_secret` ← `freya_night` (Tag 4) [Option „"That's the right order. Thanks, Nathan."“]; `freya_night` (Tag 4) [Option „"You'll last until lunch."“]
-- `freya_open_secret` ← `freya_open` (Tag 4)
+- `freya_nathan_secret` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"That's the right order. Thanks, Nathan."“]; `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"You'll last until lunch."“]
+- `freya_open_secret` ← `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -55,7 +55,7 @@ Tischkomödie, laut und schnell; Freya souverän, Rowan rot, Hedda empört, Nath
 **Figuren (Anzahl Redezeilen):** freya (4), hedda (3), nathan (2), odalys (1), trixie (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `freya_public_done` → `commons_supper` (Tag 2)
-- `freya_open_pub` → `freya_open` (Tag 4)
+- `freya_public_done` → `commons_supper` (täglich, „Abendessen in den Commons“)
+- `freya_open_pub` → `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
 - `freya_porch_only` → Logik in 41-freya-evenings.js
 <!-- GEN:END -->

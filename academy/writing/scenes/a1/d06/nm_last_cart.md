@@ -35,7 +35,7 @@ Müde, zärtlich, gemeinschaftlich (die schläfrige Karrenladung, die Kapelle be
 
 **Auslöser:**
 - Ereignis `nm_last_cart` → `nm_last_cart`, Tag 6 21:10–21:31
-- aufgerufen von `nm_cart_back` in `nm_cart_back` (Tag 6)
+- aufgerufen von `nm_cart_back` in `nm_cart_back` (Tag 6, „Mit dem Karren zurück zur Akademie“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts
@@ -51,6 +51,6 @@ Müde, zärtlich, gemeinschaftlich (die schläfrige Karrenladung, die Kapelle be
 **Figuren (Anzahl Redezeilen):** teobalt (2), livvie (1), tomi (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `nm_cart_home` → `nm_missed` (Tag 6), `nm_soup` (Tag 6), `nm_figures` (Tag 6)
+- `nm_cart_home` → `nm_missed` (Tag 6, „Zu Fuß heim, Tavita am Pförtchen“), `nm_soup` (Tag 6, „Mamas Suppe nach dem Karren“), `nm_figures` (Tag 6, „Teobalt und Tavita am Tor“)
 - `nm_last_cart_done` → Logik in 53-night-market.js
 <!-- GEN:END -->

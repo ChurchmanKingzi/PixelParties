@@ -41,7 +41,7 @@ Spielerischer Wettkampf mit Volksfest-Lärm; Gideons Auftritt bringt Kälte in d
 - Ereignis `bf_duels` → `bf_duels`, Tag 5 20:15–21:00
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `bf_attended` ← `bf_wall` (Tag 5) [Option „Go down after all.“]
+- `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
 
 **Entscheidungen des Spielers:**
 - Auswahl [Option „Take plank two against the girl still steaming from the sea.“]

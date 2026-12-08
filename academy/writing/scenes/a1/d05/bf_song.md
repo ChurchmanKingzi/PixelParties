@@ -38,7 +38,7 @@ Laut, schief, herzlich. Freya ist die Bühne, alle anderen sind Chor; Sammys Mom
 - Ereignis `bf_song` → `bf_song`, Tag 5 19:50–20:15
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `bf_attended` ← `bf_wall` (Tag 5) [Option „Go down after all.“]
+- `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
 
 **Entscheidungen des Spielers:**
 - Auswahl

@@ -70,11 +70,11 @@ Still, langsam, genau; Komik entsteht aus Victorias wörtlicher Logik und den la
 - aufgerufen von `talkw_eve_victoria_week2` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_victoria` ← `ferry_arrival` (Tag 1); Freetime victoria; `rl_start` (Tag 2) [wenn KN(s, id) === n]
-- `placement_done` ← `pl_final` (Tag 1)
-- `placement_won` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) >= 2]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_victoria` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); Freetime victoria; `rl_start` (Tag 2, „Auslosung der Rallye-Teams auf dem Market Square“) [wenn KN(s, id) === n]
+- `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
+- `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
 - `ferry_victoria` Auswahl [Option „"Hey, you, in the lace! What's the story with the parasol? Does it come with the …]
@@ -192,7 +192,7 @@ Still, langsam, genau; Komik entsteht aus Victorias wörtlicher Logik und den la
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `victoria_8` („Her older sister is a second-year here and is never far away, though …“) → Freetime victoria
 - `victoria_said_sister` → Freetime victoria
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `victoria_game_after_docks` → Freetime victoria
 - weiß `victoria_x_ophelia_protects` („Her sister Ophelia has told her to say her name if anybody is unkind.“) → Freetime victoria
 <!-- GEN:END -->

@@ -69,26 +69,26 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
 - aufgerufen von `talkw_eve_georgie_town` in Freetime eve
 - aufgerufen von `talkw_eve_georgie_beach` in Freetime eve
 - aufgerufen von `talkw_eve_georgie_week2` in Freetime eve
-- aufgerufen von `georgie_game` in `georgie_game` (Tag 1)
+- aufgerufen von `georgie_game` in `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `beat_georgie` ← `georgie_game` (Tag 1) [Option „Play her.“ › Sieg]
-- `flag_georgie_played` ← `georgie_game` (Tag 1) [Option „Play her.“]
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `georgie_egg_slip` ← `ferry_pippa_georgie` (Tag 1) [Option „"I wasn't looking at the rope. You're holding that deck box a…]
-- `georgie_game_later` ← `georgie_game` (Tag 1) [Option „Tell her you would rather wait.“]
-- `georgie_knows_online` ← `ferry_pippa_georgie` (Tag 1) [Option „"I've never shuffled for a real game in my life. Online, the …]
-- `georgie_said_titles` ← `ferry_pippa_georgie` (Tag 1) [Option „"Fourteen, and on this ship. You must be very good."“]
-- `georgie_wants_game_now` ← `meet_pippa` (Tag 1) [Option „"Is Georgie up for that game yet?"“ › wenn !flag_georgie_play…]; `ferry_pippa_georgie` (Tag 1) [Option „"Would you like a game, Georgie? Nothing riding on it, just f…]
-- `met_branden` ← `meet_branden` (Tag 1); `ferry_arrival` (Tag 1); `tod_invite` (Tag 3); `pl_r1_opponents` (Tag 1); +2
-- `met_georgie` ← `ferry_arrival` (Tag 1); `ferry_pippa_georgie` (Tag 1); `pl_r3_opponents` (Tag 1); Freetime georgie; +1
-- `pg_from_pippa` ← `meet_pippa` (Tag 1) [wenn !pg_met]
-- `pg_met` ← `ferry_pippa_georgie` (Tag 1)
-- `branden_nemesis` ← `meet_branden` (Tag 1) [Option „"Have you met Georgie? The girl with the green plush dragon?"…]
-- `met_inya` ← `lounge_first` (Tag 1); `meet_gideon` (Tag 1) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; +16
+- `beat_georgie` ← `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“ › Sieg]
+- `flag_georgie_played` ← `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `georgie_egg_slip` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"I wasn't looking at the rope. You're holding that deck box a…]
+- `georgie_game_later` ← `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Tell her you would rather wait.“]
+- `georgie_knows_online` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"I've never shuffled for a real game in my life. Online, the …]
+- `georgie_said_titles` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Fourteen, and on this ship. You must be very good."“]
+- `georgie_wants_game_now` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [Option „"Is Georgie up for that game yet?"“ › wenn !flag_georgie_play…]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Would you like a game, Georgie? Nothing riding on it, just f…]
+- `met_branden` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +2
+- `met_georgie` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“); `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); Freetime georgie; +1
+- `pg_from_pippa` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn !pg_met]
+- `pg_met` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“)
+- `branden_nemesis` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [Option „"Have you met Georgie? The girl with the green plush dragon?"…]
+- `met_inya` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; +16
 - weiß `georgie_4` („She does her ordinary school lessons by correspondence in the evening…“) ← Freetime georgie
-- `placement_done` ← `pl_final` (Tag 1)
+- `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 - weiß `georgie_x_tower_suite` („She has a suite in the Tower with five doors, one of them a cupboard.“) ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
@@ -195,13 +195,13 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
 **Figuren (Anzahl Redezeilen):** georgie (122), pippa (7)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `georgie_said_after` → `meet_branden` (Tag 1)
-- `georgie_wants_game_now` → `meet_pippa` (Tag 1), `georgie_game` (Tag 1)
-- `georgie_gave_egg` → `meet_gideon` (Tag 1)
-- `chat_georgie_1` → `meet_viktor` (Tag 1)
+- `georgie_said_after` → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)
+- `georgie_wants_game_now` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
+- `georgie_gave_egg` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)
+- `chat_georgie_1` → `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“)
 - weiß `georgie_4` („She does her ordinary school lessons by correspondence in the evening…“) → Freetime georgie
-- `georgie_thinks_dragons` → `meet_branden` (Tag 1)
-- `chat_georgie_4` → `meet_branden` (Tag 1)
-- weiß `georgie_x_minds_walking_in` („Before a duel she minds the walking in, not the game.“) → `pl_r3_opponents` (Tag 1)
-- `georgie_bench_promise` → `pl_r1_watch` (Tag 1), `pl_r2_watch` (Tag 1), `pl_r3_watch` (Tag 1), `pl_r3_opponents` (Tag 1), Logik in 47-placement-afternoon.js
+- `georgie_thinks_dragons` → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)
+- `chat_georgie_4` → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)
+- weiß `georgie_x_minds_walking_in` („Before a duel she minds the walking in, not the game.“) → `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“)
+- `georgie_bench_promise` → `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“), `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“), `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“), `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Logik in 47-placement-afternoon.js
 <!-- GEN:END -->

@@ -36,9 +36,9 @@ Ruhige Vogelperspektive, Figuren als Punkte; trockene Komik am Schluss.
 - Platz `ferry_bridge` → `bridge_overlook`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Niederlage]; `table_inya_vs_gideon` (Tag 1); +2
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); +2
 
 **Entscheidungen des Spielers:**
 - keine

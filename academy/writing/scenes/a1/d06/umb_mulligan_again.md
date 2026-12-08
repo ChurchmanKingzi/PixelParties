@@ -37,8 +37,8 @@ Ein Augenblick stiller Gesellschaft.
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_josie_barred` ← `umb_mulligan` (Tag 6) [Option „Look at the jacket behind the bottles.“ › Option „"Did you kn…]
-- `umb_mulligan_done` ← `umb_mulligan` (Tag 6)
+- `umb_josie_barred` ← `umb_mulligan` (Tag 6–20, „Viktor in der Mulligan“) [Option „Look at the jacket behind the bottles.“ › Option „"Did you kn…]
+- `umb_mulligan_done` ← `umb_mulligan` (Tag 6–20, „Viktor in der Mulligan“)
 
 **Entscheidungen des Spielers:**
 - keine

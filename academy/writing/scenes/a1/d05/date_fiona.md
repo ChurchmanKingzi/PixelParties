@@ -41,11 +41,11 @@ Gotische Romantik mit trockenem Witz; langsam, feierlich, nachtschwarz. Fionas e
 
 **Auslöser:**
 - Ereignis `date_fiona` → `date_fiona`, Tag 5 18:50–19:45
-- aufgerufen von `bf_dance` in `bf_dance` (Tag 5)
-- aufgerufen von `date_after` in `date_after` (Tag 5)
+- aufgerufen von `bf_dance` in `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
+- aufgerufen von `date_after` in `date_after` (Tag 5, „Nach dem Feuer mit dem Date (Verteiler)“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `bf_attended` ← `bf_wall` (Tag 5) [Option „Go down after all.“]
+- `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
 
 **Entscheidungen des Spielers:**
 - `date_fiona` Auswahl

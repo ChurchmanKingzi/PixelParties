@@ -41,7 +41,7 @@ Komödie über Stolz, laut und nass, dann versöhnlich. Freddie trägt das Renne
 - Platz `commons_beach` (teobalt) → `tf_race`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `tf_coda_done` ← `tf_coda` (Tag 12)
+- `tf_coda_done` ← `tf_coda` (Tag 10–26, „Bahnen in der Bucht“)
 
 **Entscheidungen des Spielers:**
 - Auswahl

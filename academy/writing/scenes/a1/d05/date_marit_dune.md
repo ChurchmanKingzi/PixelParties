@@ -38,9 +38,9 @@ Kurz, aufgeregt, feierlich; ein kleiner echter Moment unter dem Theaterdonner.
 - Ereignis `date_marit_dune` → `date_marit_dune`, Tag 5 19:10–19:40
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `bf_attended` ← `bf_wall` (Tag 5) [Option „Go down after all.“]
+- `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
 - `date_marit_entrance` ← (Motor/Hülle oder nie gesetzt)
-- `date_marit_met` ← `date_marit` (Tag 5)
+- `date_marit_met` ← `date_marit` (Tag 5, „Das Date mit Marit“)
 
 **Entscheidungen des Spielers:**
 - keine

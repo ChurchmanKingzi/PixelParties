@@ -40,13 +40,13 @@ Leise Diplomatie mit kleiner Triumphpointe; Noor trocken-genau mit einem Hauch F
 - `table_settle` — 11-11-ferry-lounge.js:2593 · ~455 Wörter
 
 **Auslöser:**
-- aufgerufen von `ferry_gideon` in `meet_gideon` (Tag 1)
-- aufgerufen von `ferry_noor` in `meet_noor` (Tag 1)
+- aufgerufen von `ferry_gideon` in `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)
+- aufgerufen von `ferry_noor` in `meet_noor` (Tag 1, „Noor und Artikel sieben“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_livvie` ← `meet_livvie` (Tag 1); `supper_call` (Tag 1); `ferry_arrival` (Tag 1); `pl_r2_opponents` (Tag 1); +3
-- `noor_ruled` ← `meet_noor` (Tag 1) [Option „"What does 'winner stays' on that plate actually mean? Does h…]
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Niederlage]; `table_inya_vs_gideon` (Tag 1); +1
+- `met_livvie` ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); +3
+- `noor_ruled` ← `meet_noor` (Tag 1, „Noor und Artikel sieben“) [Option „"What does 'winner stays' on that plate actually mean? Does h…]
+- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); +1
 
 **Entscheidungen des Spielers:**
 - keine
@@ -73,6 +73,6 @@ Leise Diplomatie mit kleiner Triumphpointe; Noor trocken-genau mit einem Hauch F
 **Figuren (Anzahl Redezeilen):** noor (4), gideon (3), livvie (2), inya (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `ferry_table_settled` → `meet_gideon` (Tag 1), `meet_inya` (Tag 1), `meet_tomi` (Tag 1), `table_payout` (Tag 1), `meet_ashton` (Tag 1), `ferry_docks` (Tag 1), +2
-- `table_resolved` → `lounge_first` (Tag 1), `lounge_watch` (Tag 1), `meet_gideon` (Tag 1), `meet_inya` (Tag 1), `meet_tomi` (Tag 1), `meet_magnus` (Tag 1), +11
+- `ferry_table_settled` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), +2
+- `table_resolved` → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), +11
 <!-- GEN:END -->

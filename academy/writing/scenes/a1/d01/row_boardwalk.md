@@ -58,5 +58,5 @@ Ruhige Beobachtung, Detail für Detail wie an einer Küste; leiser Humor in den 
 **Figuren (Anzahl Redezeilen):** —
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- weiß `maisie_1` („She has a workbench of projector parts on her bungalow porch, running…“) → `meet_teobalt` (Tag 1)
+- weiß `maisie_1` („She has a workbench of projector parts on her bungalow porch, running…“) → `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
 <!-- GEN:END -->

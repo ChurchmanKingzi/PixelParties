@@ -61,12 +61,12 @@ Warm und komisch an den Commons-Tischen, höflich-reserviert am Tower. Jede Tisc
 - `or_lt_tower` — 51-orientation-tours.js:1003 · ~189 Wörter
 
 **Auslöser:**
-- aufgerufen von `or_lunch` in `or_lunch` (Tag 2)
+- aufgerufen von `or_lunch` in `or_lunch` (Tag 2, „Orientierungsmittag in der Mess“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_marit` ← `meet_marit` (Tag 1); `ferry_arrival` (Tag 1); `tod_night` (Tag 3); `mn_marit` (Tag 11); +3
-- `met_pippa` ← `ferry_arrival` (Tag 1); `meet_pippa` (Tag 1); `ferry_pippa_georgie` (Tag 1); `tod_night` (Tag 3); +5
-- `or_charter_signed` ← `or_hall` (Tag 2)
+- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `mn_marit` (Tag 11, „Neben Marit im Kino“); +3
+- `met_pippa` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“); `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +5
+- `or_charter_signed` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“)
 
 **Entscheidungen des Spielers:**
 - `or_lt_nathan` Auswahl

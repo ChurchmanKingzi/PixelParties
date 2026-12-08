@@ -39,7 +39,7 @@ Ed in Hochform, laut und herzlich; Viktors Bitte als leiser Kontrapunkt.
 - Ereignis `umb_ed_two_ask` → `umb_ed_two_ask` 07:00–09:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `viktor_cut_off` ← `umb_star_fig` (Tag 24) [Option „"Tell Tavita."“ › Option „Go down and tell Tavita.“]; `umb_hearing` (Tag 9) [Option „"Viktor Hale."“ › wenn { const w = (s.vars || {}).umb_caught_…]
+- `viktor_cut_off` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [Option „"Tell Tavita."“ › Option „Go down and tell Tavita.“]; `umb_hearing` (Tag 9–26, „Anhörung bei der Kanzlerin“) [Option „"Viktor Hale."“ › wenn { const w = (s.vars || {}).umb_caught_…]
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -56,5 +56,5 @@ Ed in Hochform, laut und herzlich; Viktors Bitte als leiser Kontrapunkt.
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_ed_two_asked` → Logik in 58-arc1-inside.js
 - `umb_ed_two_yes` → Logik in 58-arc1-inside.js
-- `umb_viktor_asked_ed` → `umb_ed_two` (Tag 16)
+- `umb_viktor_asked_ed` → `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“)
 <!-- GEN:END -->

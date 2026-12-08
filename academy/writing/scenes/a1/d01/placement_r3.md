@@ -36,14 +36,14 @@ Ruhiger, erschöpfter; das Gewicht jedes Spiels ist allen bewusst.
 - `placement_r3` — 14-14-day1-commons.js:933 · ~1268 Wörter
 
 **Auslöser:**
-- aufgerufen von `pl_call3` in `pl_call3` (Tag 1)
-- aufgerufen von `pl_fetch3` in `pl_fetch3` (Tag 1)
-- aufgerufen von `pl_sit` in `pl_sit` (Tag 1)
-- aufgerufen von `pl_zeynep` in `pl_zeynep` (Tag 1)
+- aufgerufen von `pl_call3` in `pl_call3` (Tag 1, „Aufruf zu Runde 3“)
+- aufgerufen von `pl_fetch3` in `pl_fetch3` (Tag 1, „Zeynep holt Rowan zu Runde 3“)
+- aufgerufen von `pl_sit` in `pl_sit` (Tag 1, „Sich selbst an den Feature-Tisch setzen“)
+- aufgerufen von `pl_zeynep` in `pl_zeynep` (Tag 1, „Bei Zeynep an der Konsole“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `pl_r2_late` ← `pl_fetch2` (Tag 1)
-- `pl_r3_late` ← `pl_fetch3` (Tag 1)
+- `pl_r2_late` ← `pl_fetch2` (Tag 1, „Zeynep holt Rowan zu Runde 2“)
+- `pl_r3_late` ← `pl_fetch3` (Tag 1, „Zeynep holt Rowan zu Runde 3“)
 - $pl_end3 ← (Motor/Hülle oder nie gesetzt)
 - $pl_phase ← (Motor/Hülle oder nie gesetzt)
 - $placement_r3 ← (Motor/Hülle oder nie gesetzt)
@@ -118,6 +118,6 @@ Ruhiger, erschöpfter; das Gewicht jedes Spiels ist allen bewusst.
 **Figuren (Anzahl Redezeilen):** hana (38), zeynep (5), baylee (3), dmitri (3), hedda (3), leona (3), maisie (3), nathan (3), sammy (3), trixie (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `placement_won` → `meet_ed` (Tag 1), `meet_eberhart` (Tag 1), `meet_branden` (Tag 1), `meet_gideon` (Tag 1), `meet_inya` (Tag 1), `meet_tomi` (Tag 1), +10
-- `placement_lost` → `meet_eberhart` (Tag 1), `meet_branden` (Tag 1), `meet_gideon` (Tag 1), `meet_inya` (Tag 1), `meet_tomi` (Tag 1), `meet_sunny` (Tag 1), +3
+- `placement_won` → `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“), `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“), `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), +10
+- `placement_lost` → `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“), `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), +3
 <!-- GEN:END -->

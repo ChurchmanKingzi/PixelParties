@@ -40,13 +40,13 @@ Die laute Marit wird im Dunkeln leise; zärtlich, zurückhaltend, mit kurzen Mom
 
 **Auslöser:**
 - Platz `student_lounge` (marit) → `mn_p_marit`
-- aufgerufen von `mn_film` in `mn_film` (Tag 11)
+- aufgerufen von `mn_film` in `mn_film` (Tag 11, „Der Piratenfilm“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `tod_kissed_marit` ← `tod_night` (Tag 3) [Option „"Dare."“ › Option „Ask Marit, across the fire, if she'll let …]
-- `tod_named_marit` ← `tod_night` (Tag 3) [Option „"Truth."“ › Option „"Marit."“ › wenn TOD_AFF(s, id) >= 20]
+- `tod_kissed_marit` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Ask Marit, across the fire, if she'll let …]
+- `tod_named_marit` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"Marit."“ › wenn TOD_AFF(s, id) >= 20]
 - weiß `marit_x_shared_quiet` („She can bear quiet if somebody shares it without filling it: "Quiet's…“) ← Freetime marit [Option „Lie down on the next towel and say nothing for a while.“]; Freetime marit [Option „"Are you all right? It got quiet at the end."“]
-- `marit_cast_rowan` ← `meet_marit` (Tag 1) [Option „"This drama society you founded this morning. Who's in it?"“ …]
+- `marit_cast_rowan` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [Option „"This drama society you founded this morning. Who's in it?"“ …]
 
 **Entscheidungen des Spielers:**
 - `mn_p_marit` Auswahl [Option „Sit at the front with Marit.“ › wenn !SEAT(s)]

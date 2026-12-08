@@ -34,7 +34,7 @@ Gemütlich und anekdotisch; Odalys' Zuneigung zeigt sich im Kommandieren.
 - `row_mama` — 14-14-day1-commons.js:105 · ~176 Wörter
 
 **Auslöser:**
-- aufgerufen von `isle_odalys` in `meet_odalys` (Tag 1)
+- aufgerufen von `isle_odalys` in `meet_odalys` (Tag 1, „Mama Odalys in ihrer Küche (Tag 1)“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts

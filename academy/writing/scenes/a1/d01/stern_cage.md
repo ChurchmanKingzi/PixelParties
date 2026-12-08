@@ -38,8 +38,8 @@ Leise Komik über die Anhänger, dann ein kurzer warmer, etwas wehmütiger Momen
 - Platz `ferry_stern` → `stern_cage`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
 
 **Entscheidungen des Spielers:**
 - keine
@@ -51,5 +51,5 @@ Leise Komik über die Anhänger, dann ein kurzer warmer, etwas wehmütiger Momen
 **Figuren (Anzahl Redezeilen):** baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `found_duffel` → `meet_jessica` (Tag 1)
+- `found_duffel` → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
 <!-- GEN:END -->

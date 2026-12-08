@@ -37,8 +37,8 @@ Staunend-genau, mit Rowans leiser Selbstironie über den Nachrücker-Platz.
 - Platz `ferry_bridge` → `bridge_binoculars`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
 
 **Entscheidungen des Spielers:**
 - keine

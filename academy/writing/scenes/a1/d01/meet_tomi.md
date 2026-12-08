@@ -80,25 +80,25 @@ Schnelle Händler-Patter, warm und komisch, mit kurzen Momenten, in denen das Gr
 - … und 1 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1)
-- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1)
-- `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_default` (Tag 1)
-- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1) [Niederlage]
-- `ferry_table_settled` ← `table_settle` (Tag 1)
-- `ferry_table_won` ← `table_challenge_gideon` (Tag 1) [Sieg]
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_livvie` ← `meet_livvie` (Tag 1); `supper_call` (Tag 1); `ferry_arrival` (Tag 1); `pl_r2_opponents` (Tag 1); +3
-- `met_tomi` ← `supper_call` (Tag 1); `ferry_arrival` (Tag 1); `pl_r1_opponents` (Tag 1); `mn_tomi` (Tag 11); +3
-- `rowan_beat_inya` ← `table_rowan_vs_inya` (Tag 1) [Sieg]
-- `rowan_commons_seen` ← `meet_magnus` (Tag 1) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; `placement_call` (Tag 1); `meet_livvie` (Tag 1) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Op…]; `meet_ashton` (Tag 1) [Option „"All right. I'm asking nicely. Game four of the Qualifier."“ …]; +2
-- `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1) [Niederlage]
-- `rowan_singled_out` ← `lounge_first` (Tag 1)
-- `saw_counter` ← `lounge_watch` (Tag 1); `lounge_binder` (Tag 1); `meet_ashton` (Tag 1) [Option „"You said you lost at the lounge table. What happened down th…]
-- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1); `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1)
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Niederlage]; `table_inya_vs_gideon` (Tag 1); +2
-- `placement_lost` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) < 2]
-- `placement_won` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) >= 2]
+- `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
+- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
+- `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_default` (Tag 1, „Gideon schließt den Tisch“)
+- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]
+- `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“)
+- `ferry_table_won` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_livvie` ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); +3
+- `met_tomi` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); `mn_tomi` (Tag 11, „Neben Tomi im Kino“); +3
+- `rowan_beat_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]
+- `rowan_commons_seen` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Op…]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"All right. I'm asking nicely. Game four of the Qualifier."“ …]; +2
+- `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Niederlage]
+- `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `saw_counter` ← `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“); `lounge_binder` (Tag 1, „Tomis Tauschordner und das Notizbuch“); `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"You said you lost at the lounge table. What happened down th…]
+- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); +2
+- `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
+- `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
 - `ferry_tomi` Auswahl
@@ -210,12 +210,12 @@ Schnelle Händler-Patter, warm und komisch, mit kurzen Momenten, in denen das Gr
 **Figuren (Anzahl Redezeilen):** tomi (123), livvie (4), anni (1), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `tomi_anni_odds` → `meet_anni` (Tag 1)
+- `tomi_anni_odds` → `meet_anni` (Tag 1, „Anni und das rote Register“)
 - weiß `livvie_x_checks_tomi` („She read Tomi's betting book upside down on the ferry, found the hous…“) → System 96-livvie-work.js
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
-- `bet_gideon` → `table_payout` (Tag 1)
-- `bet_inya` → `table_payout` (Tag 1)
-- `saw_counter` → `lounge_watch` (Tag 1), `meet_inya` (Tag 1), `table_challenge_gideon` (Tag 1), `table_inya_vs_gideon` (Tag 1), Logik in 00-world.js
-- `rowan_commons_seen` → `meet_magnus` (Tag 1), `meet_livvie` (Tag 1), `meet_ashton` (Tag 1), `ferry_freddie` (Tag 1), `georgie_game` (Tag 1)
-- weiß `tomi_x_ground_floor` („He is working toward a ground-floor flat for somebody who has climbed…“) → `mn_tomi` (Tag 11)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `bet_gideon` → `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“)
+- `bet_inya` → `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“)
+- `saw_counter` → `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“), Logik in 00-world.js
+- `rowan_commons_seen` → `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
+- weiß `tomi_x_ground_floor` („He is working toward a ground-floor flat for somebody who has climbed…“) → `mn_tomi` (Tag 11, „Neben Tomi im Kino“)
 <!-- GEN:END -->

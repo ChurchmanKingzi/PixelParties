@@ -41,12 +41,12 @@ Kurze, spitze Konfrontation unter vielen Zuschauern, dann ein stiller, warmer Na
 - `sf_defend` — 43-sammy-fiona.js:367 · ~912 Wörter
 
 **Auslöser:**
-- aufgerufen von `sf_defend_hook` in `sf_defend_hook` (täglich)
+- aufgerufen von `sf_defend_hook` in `sf_defend_hook` (Tag 12, „Fiona verteidigen (Auslöser)“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_gideon` ← `lounge_first` (Tag 1); `meet_gideon` (Tag 1); `table_rowan_vs_inya` (Tag 1); `table_challenge_gideon` (Tag 1); +4
-- `met_marit` ← `meet_marit` (Tag 1); `ferry_arrival` (Tag 1); `tod_night` (Tag 3); `or_lunch_tables` (Tag 2); +4
-- $sf_stage ← `sf_shadow` (Tag 3); `sf_lesson` (Tag 6); `sf_friends` (Tag 16)
+- `met_gideon` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“); `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“); `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“); +4
+- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); +4
+- $sf_stage ← `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“); `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“); `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -94,8 +94,8 @@ Kurze, spitze Konfrontation unter vielen Zuschauern, dann ein stiller, warmer Na
 **Figuren (Anzahl Redezeilen):** sammy (14), fiona (7), gideon (7), marit (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `sf_defend_hushed` → `sf_friends` (Tag 16)
-- `sf_sammy_spoke` → `sf_friends` (Tag 16)
+- `sf_defend_hushed` → `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
+- `sf_sammy_spoke` → `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
 - weiß `sammy_4` („He keeps a small notebook of mysterious things to say, numbered.“) → Freetime sammy
-- $sf_stage → `tod_night` (Tag 3), `sf_shadow` (Tag 3), `sf_lesson` (Tag 6), `sf_friends` (Tag 16)
+- $sf_stage → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“), `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
 <!-- GEN:END -->

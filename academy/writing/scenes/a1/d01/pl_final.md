@@ -70,6 +70,6 @@ Erleichterung und Ernüchterung zugleich („Congratulations, you exist. On pape
 - weiß `georgie_x_placement` („She went 3–0 in the placements.“) → Freetime pippa
 - weiß `lilia_x_number_one` („She has been number one on the Academy ladder two years running.“) → Freetime saoirse
 - weiß `lilia_x_captain` („She captains the Battle Team.“) → Freetime willas
-- `placement_done` → `placement_call` (Tag 1), `meet_ed` (Tag 1), `meet_viktor` (Tag 1), `meet_georgie` (Tag 1), `meet_mikoto` (Tag 1), `meet_eberhart` (Tag 1), +16
+- `placement_done` → `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“), `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“), `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“), `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“), +16
 - weiß `rana_x_placement` („In the placements she lost to Inya and beat Tomi; her record turned o…“) → Freetime rana
 <!-- GEN:END -->

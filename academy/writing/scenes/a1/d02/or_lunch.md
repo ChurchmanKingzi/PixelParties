@@ -39,7 +39,7 @@ Lärm, Tabletts und Erleichterung, ein Ensemble-Moment.
 
 **Auslöser:**
 - Ereignis `or_lunch_in` → `or_lunch`, Tag 2 12:26–13:15
-- aufgerufen von `or_s_lunch` in `or_tour_stations` (Tag 2)
+- aufgerufen von `or_s_lunch` in `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts

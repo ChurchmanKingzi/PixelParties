@@ -34,7 +34,7 @@ Kühl, sachlich, ohne Drama; Freya urteilt wie über ein Brett vor der ersten Ka
 - `ff_porch_cold` — 55-first-friday.js:989 · ~164 Wörter
 
 **Auslöser:**
-- aufgerufen von `freya_evening` in `freya_evening` (Tag 2)
+- aufgerufen von `freya_evening` in `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts
@@ -53,5 +53,5 @@ Kühl, sachlich, ohne Drama; Freya urteilt wie über ein Brett vor der ersten Ka
 **Figuren (Anzahl Redezeilen):** freya (5)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `ff_mended` → `freya_evening` (Tag 2)
+- `ff_mended` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
 <!-- GEN:END -->

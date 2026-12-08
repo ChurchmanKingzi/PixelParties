@@ -43,14 +43,14 @@ Sanfte Slapstick-Komödie auf einem vollen Platz: Sammys zwei Stimmen, Marits Ko
 - Platz `quad` (sammy) → `sf_shadow`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `chat_sammy_orbit` ← `meet_sammy` (Tag 1) [Option „"You keep walking past [[fiona|the girl in black]]."“ › wenn …]
-- `fiona_ferry_met` ← `meet_fiona` (Tag 1)
-- `fiona_slip` ← `row_b4` (Tag 1); `meet_fiona` (Tag 1)
-- `met_fiona` ← `row_b4` (Tag 1); `placement_r2` (Tag 1); `supper_call` (Tag 1); `meet_fiona` (Tag 1); +5
-- `met_marit` ← `meet_marit` (Tag 1); `ferry_arrival` (Tag 1); `tod_night` (Tag 3); `or_lunch_tables` (Tag 2); +4
-- `met_sammy` ← `row_b6` (Tag 1); `placement_r2` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); +6
-- `row_b4_seen` ← `row_b4` (Tag 1)
-- $sf_stage ← `sf_lesson` (Tag 6); `sf_defend` (Tag 12); `sf_friends` (Tag 16)
+- `chat_sammy_orbit` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [Option „"You keep walking past [[fiona|the girl in black]]."“ › wenn …]
+- `fiona_ferry_met` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“)
+- `fiona_slip` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“)
+- `met_fiona` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `placement_r2` (Tag 1, „Placement Runde 2“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“); +5
+- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); +4
+- `met_sammy` ← `row_b6` (Tag 1, „Die Veranda von Bungalow 6“); `placement_r2` (Tag 1, „Placement Runde 2“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +6
+- `row_b4_seen` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
+- $sf_stage ← `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“); `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“); `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -92,5 +92,5 @@ Sanfte Slapstick-Komödie auf einem vollen Platz: Sammys zwei Stimmen, Marits Ko
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `sammy_4` („He keeps a small notebook of mysterious things to say, numbered.“) → Freetime sammy
-- $sf_stage → `tod_night` (Tag 3), `sf_lesson` (Tag 6), `sf_defend` (Tag 12), `sf_friends` (Tag 16)
+- $sf_stage → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“), `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
 <!-- GEN:END -->

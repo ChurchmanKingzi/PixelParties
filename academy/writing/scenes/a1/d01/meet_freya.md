@@ -43,12 +43,12 @@ Kühl, trocken, langsam; Freya spricht in knappen, präzisen Sätzen und versche
 
 **Auslöser:**
 - Platz `ferry_stern` (freya) → `ferry_freya`
-- aufgerufen von `chat_row_b2` in `row_b2` (Tag 1)
+- aufgerufen von `chat_row_b2` in `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_freya` ← `row_b2` (Tag 1) [wenn !b2_knew_freya && !supper_done]; `row_b2` (Tag 1); `placement_r2` (Tag 1); `supper_call` (Tag 1); +5
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_freya` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !b2_knew_freya && !supper_done]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“); `placement_r2` (Tag 1, „Placement Runde 2“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +5
 
 **Entscheidungen des Spielers:**
 - `ferry_freya` Auswahl
@@ -105,8 +105,8 @@ Kühl, trocken, langsam; Freya spricht in knappen, präzisen Sätzen und versche
 **Figuren (Anzahl Redezeilen):** freya (52), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `freya_book_told` → `row_b2` (Tag 1)
-- `freya_said_wicked` → `row_b2` (Tag 1), `freya_evening` (Tag 2)
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- `freya_book_told` → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)
+- `freya_said_wicked` → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `freya_5` („She grew up in Frostmark, a mining town on an island in the far north…“) → Freetime freya
 <!-- GEN:END -->

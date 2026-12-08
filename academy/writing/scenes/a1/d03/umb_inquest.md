@@ -42,12 +42,12 @@ Ruhige Tischkomödie zweier Exzentriker; Leonas milde Präzision gegen Viktors W
 - Platz `commons_kitchen` (viktor) → `umb_inquest`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_fence_seen` ← `umb_fence` (Tag 4)
-- `umb_rope_held` ← `umb_gorge` (Tag 8)
-- `umb_yearbook_seen` ← `umb_yearbook` (Tag 4)
+- `umb_fence_seen` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“)
+- `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
+- `umb_yearbook_seen` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
 - `viktor_trust` ← (Motor/Hülle oder nie gesetzt)
-- weiß `baylee_x_roof_straight` („He looked at Umbra House from the Quad and said the roof was straight…“) ← `or_tour_stations` (Tag 2)
-- weiß `leona_x_fire_exits` („On the orientation tour she counted eleven fire exits in the Lecture …“) ← `or_tour_stations` (Tag 2)
+- weiß `baylee_x_roof_straight` („He looked at Umbra House from the Quad and said the roof was straight…“) ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
+- weiß `leona_x_fire_exits` („On the orientation tour she counted eleven fire exits in the Lecture …“) ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
 
 **Entscheidungen des Spielers:**
 - Auswahl

@@ -66,13 +66,13 @@ Ruhig, warm, unaufgeregt; Rafa trägt die Szene mit kurzen, bestimmten Sätzen u
 - aufgerufen von `talkw_eve_rafa_week2` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_rafa` ← `bf_figures` (Tag 5); Freetime rafa
-- `met_cas` ← `meet_cas` (Tag 1); `ff_talks` (Tag 12); Freetime cas
-- `placement_done` ← `pl_final` (Tag 1)
-- `placement_lost` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) < 2]
-- `placement_won` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) >= 2]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_rafa` ← `bf_figures` (Tag 5, „Kurze Worte am Feuer“); Freetime rafa
+- `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“); `ff_talks` (Tag 12, „Gespräche an der Cove“); Freetime cas
+- `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
+- `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
+- `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
 - `ferry_rafa` Auswahl
@@ -165,8 +165,8 @@ Ruhig, warm, unaufgeregt; Rafa trägt die Szene mit kurzen, bestimmten Sätzen u
 **Figuren (Anzahl Redezeilen):** rafa (80), odalys (3), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `rafa_fed_rowan` → `ferry_arrival` (Tag 1), Freetime rafa
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- `rafa_fed_rowan` → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime rafa
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `rafa_chopped_together` → Freetime rafa
 - weiß `rafa_x_kitchen_holiday` („Working in a kitchen feels like a holiday to him.“) → Freetime rafa
 <!-- GEN:END -->

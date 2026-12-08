@@ -40,12 +40,12 @@ Wortkarg, trocken, aufmerksam; Tobias' Würde und Stolz tragen die Szene, die le
 
 **Auslöser:**
 - Platz `ferry_deck` (tobias) → `ferry_tobias`
-- aufgerufen von `chat_row_b6` in `row_b6` (Tag 1)
+- aufgerufen von `chat_row_b6` in `row_b6` (Tag 1, „Die Veranda von Bungalow 6“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_tobias` ← `row_b6` (Tag 1); `placement_r2` (Tag 1); `supper_call` (Tag 1); `tod_night` (Tag 3); +3
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_tobias` ← `row_b6` (Tag 1, „Die Veranda von Bungalow 6“); `placement_r2` (Tag 1, „Placement Runde 2“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +3
 - `wager_isle_tobias` ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
@@ -118,7 +118,7 @@ Wortkarg, trocken, aufmerksam; Tobias' Würde und Stolz tragen die Szene, die le
 **Figuren (Anzahl Redezeilen):** tobias (58), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `tobias_ferry_met` → `row_b6` (Tag 1)
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
-- `tobias_said_saltgate` → `row_b6` (Tag 1), Freetime tobias, Logik in 42-truth-or-dare.js, Logik in 93-talk-g2.js
+- `tobias_ferry_met` → `row_b6` (Tag 1, „Die Veranda von Bungalow 6“)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `tobias_said_saltgate` → `row_b6` (Tag 1, „Die Veranda von Bungalow 6“), Freetime tobias, Logik in 42-truth-or-dare.js, Logik in 93-talk-g2.js
 <!-- GEN:END -->

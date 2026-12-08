@@ -46,15 +46,15 @@ Gothic-Deadpan mit Sprüngen: Fiona inszeniert Würde und Düsternis, Rowan brin
 
 **Auslöser:**
 - Platz `ferry_deck` (fiona) → `ferry_fiona`
-- aufgerufen von `chat_row_b4` in `row_b4` (Tag 1)
+- aufgerufen von `chat_row_b4` in `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_fiona` ← `row_b4` (Tag 1); `placement_r2` (Tag 1); `supper_call` (Tag 1); `tod_invite` (Tag 3); +4
-- `leona_told_b4` ← `meet_leona` (Tag 1) [Option „"The girl in the overalls, with the lamp. Do you know her?"“ …]; `meet_leona` (Tag 1) [Option „"The girl with the lamp is Maisie, by the way. Do you know he…]
-- `met_maisie` ← `row_b4` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `meet_maisie` (Tag 1); +5
-- `met_sammy` ← `row_b6` (Tag 1); `placement_r2` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); +6
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_fiona` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `placement_r2` (Tag 1, „Placement Runde 2“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); +4
+- `leona_told_b4` ← `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"The girl in the overalls, with the lamp. Do you know her?"“ …]; `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"The girl with the lamp is Maisie, by the way. Do you know he…]
+- `met_maisie` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“); +5
+- `met_sammy` ← `row_b6` (Tag 1, „Die Veranda von Bungalow 6“); `placement_r2` (Tag 1, „Placement Runde 2“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +6
 
 **Entscheidungen des Spielers:**
 - `ferry_fiona` Auswahl
@@ -126,15 +126,15 @@ Gothic-Deadpan mit Sprüngen: Fiona inszeniert Würde und Düsternis, Rowan brin
 **Figuren (Anzahl Redezeilen):** fiona (66), baylee (2), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `fiona_ferry_candle` → `row_b4` (Tag 1), `meet_maisie` (Tag 1), `tod_night` (Tag 3), `sf_lesson` (Tag 6), Freetime fiona
-- `fiona_slip` → `tod_night` (Tag 3), `sf_shadow` (Tag 3)
-- `fiona_ferry_met` → `row_b4` (Tag 1), `sf_shadow` (Tag 3)
+- `fiona_ferry_candle` → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), Freetime fiona
+- `fiona_slip` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“)
+- `fiona_ferry_met` → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“)
 - weiß `fiona_6` („When she laughs properly her voice goes up an octave, and she clears …“) → Freetime fiona
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
-- `fiona_funeral_home` → `row_b4` (Tag 1), `tod_invite` (Tag 3), `tod_night` (Tag 3)
-- `fiona_knows_laundromat` → `row_b4` (Tag 1), `tod_night` (Tag 3), `sf_friends` (Tag 16)
-- `sammy_orbit_seen` → `meet_sammy` (Tag 1)
-- `chat_fiona_ferry_2` → `meet_sammy` (Tag 1)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `fiona_funeral_home` → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- `fiona_knows_laundromat` → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
+- `sammy_orbit_seen` → `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“)
+- `chat_fiona_ferry_2` → `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“)
 - weiß `fiona_x_shortbread` („She brought shortbread, earplugs and a spare candle to share with roo…“) → Freetime fiona
-- `fiona_blackport` → `tod_night` (Tag 3), `sf_lesson` (Tag 6)
+- `fiona_blackport` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
 <!-- GEN:END -->

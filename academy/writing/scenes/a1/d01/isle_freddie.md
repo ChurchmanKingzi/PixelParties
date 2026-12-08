@@ -43,11 +43,11 @@ Hell, nass, verspielt; Freddie trägt die Szene, Rowan ist Zuschauer und Krebs-H
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `freddie_held_jacket` ← `ferry_freddie` (Tag 1) [Option „"I'm Rowan. I can hold your jacket, if you want to lean out a…]
-- `freddie_jumped` ← `ferry_arrival` (Tag 1)
-- `freddie_swim_in` ← `ferry_freddie` (Tag 1) [Option „"I'm in. Slowly."“]
-- `met_freddie` ← `supper_call` (Tag 1); `ferry_freddie` (Tag 1); `ferry_arrival` (Tag 1); `tf_notice` (Tag 2); +4
-- `met_sunny` ← `meet_sunny` (Tag 1); `ferry_arrival` (Tag 1); `ff_talks` (Tag 12); Freetime sunny; +1
+- `freddie_held_jacket` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [Option „"I'm Rowan. I can hold your jacket, if you want to lean out a…]
+- `freddie_jumped` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `freddie_swim_in` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [Option „"I'm in. Slowly."“]
+- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); +4
+- `met_sunny` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `ff_talks` (Tag 12, „Gespräche an der Cove“); Freetime sunny; +1
 
 **Entscheidungen des Spielers:**
 - Auswahl

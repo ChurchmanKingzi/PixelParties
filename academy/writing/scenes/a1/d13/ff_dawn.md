@@ -41,10 +41,10 @@ Klar, kühl, leise; Freya nüchtern und sparsam, ein stiller Sonnenaufgang als L
 - Platz `commons_shore` (freya) → `ff_dawn`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ff_door_fail` ← `ff_late` (Tag 12)
-- `ff_kept_rule` ← `ff_late` (Tag 12) [Option „"Not tonight. You've got a rule."“ › wenn KNOWS(s, "freya_x_t…]
-- `ff_lectured` ← `ff_lecture` (Tag 12)
-- `ff_walked` ← `ff_late` (Tag 12)
+- `ff_door_fail` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
+- `ff_kept_rule` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [Option „"Not tonight. You've got a rule."“ › wenn KNOWS(s, "freya_x_t…]
+- `ff_lectured` ← `ff_lecture` (Tag 12, „Freya eine Predigt halten“)
+- `ff_walked` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
 
 **Entscheidungen des Spielers:**
 - Auswahl [Option „Tell her. "You talked about your father. The chair."“]
@@ -62,5 +62,5 @@ Klar, kühl, leise; Freya nüchtern und sparsam, ein stiller Sonnenaufgang als L
 **Figuren (Anzahl Redezeilen):** freya (8)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12)
+- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
 <!-- GEN:END -->

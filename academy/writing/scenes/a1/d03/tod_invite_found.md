@@ -37,11 +37,11 @@ Kurz und trocken: Fiona als gekränkte Gastgeberin, die trotzdem niemanden ausl�
 
 **Auslöser:**
 - Ereignis `pp_tod_invite_late` → `tod_invite_found`, Tag 3 18:00–21:44
-- aufgerufen von `sleep` in `sleep` (Tag 1)
-- aufgerufen von `tod_night_hook` in `tod_night_hook` (täglich)
+- aufgerufen von `sleep` in `sleep` (täglich, „Schlafen und Aufwachen“)
+- aufgerufen von `tod_night_hook` in `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_fiona` ← `row_b4` (Tag 1); `placement_r2` (Tag 1); `supper_call` (Tag 1); `meet_fiona` (Tag 1); +4
+- `met_fiona` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `placement_r2` (Tag 1, „Placement Runde 2“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“); +4
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -57,5 +57,5 @@ Kurz und trocken: Fiona als gekränkte Gastgeberin, die trotzdem niemanden ausl�
 **Figuren (Anzahl Redezeilen):** fiona (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `tod_invited` → `sleep` (Tag 1), `tod_invite_hook` (Tag 3), `tod_night_hook` (täglich), Logik in 45-days.js, Logik in 93-talk-g4.js
+- `tod_invited` → `sleep` (täglich, „Schlafen und Aufwachen“), `tod_invite_hook` (Tag 3, „Einladung zu Truth or Dare (Auslöser)“), `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“), Logik in 45-days.js, Logik in 93-talk-g4.js
 <!-- GEN:END -->

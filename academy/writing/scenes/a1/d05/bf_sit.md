@@ -37,7 +37,7 @@ Ruhepunkt zwischen den Beats, ein Atemzug Stimmung.
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `bf_attended` ← `bf_wall` (Tag 5) [Option „Go down after all.“]
+- `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
 
 **Entscheidungen des Spielers:**
 - keine

@@ -74,46 +74,46 @@ Großer, warmer Ensemble-Moment mit Kamerafahrt über das Deck: jede Gruppe ein 
 - Ereignis `ferry_arrival` → `ferry_arrival`, Tag 1 10:25
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_freya` ← `row_b2` (Tag 1) [wenn !b2_knew_freya && !supper_done]; `row_b2` (Tag 1); `placement_r2` (Tag 1); `supper_call` (Tag 1); +6
-- `met_hedda` ← `row_b2` (Tag 1); `placement_r2` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); +6
-- `met_junho` ← `meet_junho` (Tag 1); `or_hall` (Tag 2) [wenn s.vars.or_seat === k]; `mn_background` (Tag 11); Freetime junho
-- `met_maisie` ← `row_b4` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `meet_maisie` (Tag 1); +5
-- `met_viktor` ← `supper_call` (Tag 1); `meet_viktor` (Tag 1); `umb_rope` (Tag 7–20); `umb_inquest` (Tag 3); +2
-- `eloise_time_promise` ← `meet_eloise` (Tag 1) [Option „"Your room's written on your hand. Is that so it can't get lo…]
-- `lounge_seen` ← `lounge_first` (Tag 1) [wenn table_resolved]; `lounge_first` (Tag 1)
+- `met_freya` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !b2_knew_freya && !supper_done]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“); `placement_r2` (Tag 1, „Placement Runde 2“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +6
+- `met_hedda` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“); `placement_r2` (Tag 1, „Placement Runde 2“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +6
+- `met_junho` ← `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“); `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn s.vars.or_seat === k]; `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“); Freetime junho
+- `met_maisie` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“); +5
+- `met_viktor` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“); `umb_rope` (Tag 7–8, „Wer hält ein Seil?“); `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“); +2
+- `eloise_time_promise` ← `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"Your room's written on your hand. Is that so it can't get lo…]
+- `lounge_seen` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn table_resolved]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
 - $arrival_visits ← (Motor/Hülle oder nie gesetzt)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_dmitri` ← `row_b6` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `meet_dmitri` (Tag 1); +3
-- `met_eberhart` ← `meet_eberhart` (Tag 1); Freetime eberhart; `rl_teammates` (Tag 2) [wenn FIRST("inya")(s) && !MT(s, "eberhart")]
-- `met_ed` ← `meet_ed` (Tag 1); `supper_call` (Tag 1); `pl_r1_opponents` (Tag 1); Freetime ed
-- `met_mikoto` ← `meet_mikoto` (Tag 1); `mn_background` (Tag 11); Freetime mikoto
-- `met_sammy` ← `row_b6` (Tag 1); `placement_r2` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); +6
-- `met_tobias` ← `row_b6` (Tag 1); `placement_r2` (Tag 1); `supper_call` (Tag 1); `meet_tobias` (Tag 1); +4
-- `viktor_notch` ← `meet_viktor` (Tag 1) [Option „Look where the third line points. "What is that notch?"“ › we…]
-- $aff_baylee ← `meet_baylee` (Tag 1) [Option „"He's found a new audience. Is he always like this?"“]; `meet_baylee` (Tag 1) [Option „"You're holding that rail as if it might leave without you."“]; `meet_baylee` (Tag 1) [Option „"How does a cow tell you she's upset?"“]; `meet_baylee` (Tag 1) [Option „"People are harder. I'm a bit nervous about today, to be hone…]; +61
-- $aff_ed ← `meet_ed` (Tag 1) [Option „"I can see it. Would you mind coming back over the rail first…]; `meet_ed` (Tag 1) [Option „"That's a very long drop. Does that hand ever get tired?"“]; `meet_ed` (Tag 1) [Option „"A hole you can walk down into. Are they going to let you?"“]; `meet_ed` (Tag 1) [Option „"Rowan. And I'd rather you didn't fall in the sea. I've only …]; +57
-- $aff_nathan ← `ferry_prologue` (Tag 1); `meet_nathan` (Tag 1) [Option „"Nathan. What do you think the R stands for?"“]; `meet_nathan` (Tag 1) [Option „"That's me, Nathan. Vance, R. Please don't announce it yet."“]; `meet_nathan` (Tag 1) [Option „"What did the eleven say?"“]; +69
-- `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1)
-- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1)
-- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1) [Niederlage]
-- `ferry_table_settled` ← `table_settle` (Tag 1)
-- `ferry_table_won` ← `table_challenge_gideon` (Tag 1) [Sieg]
-- `junho_v5` ← `meet_junho` (Tag 1) [Option „"'Whoever has waited longest.' Who decides that? Nobody queue…]
-- `livvie_fed` ← `meet_livvie` (Tag 1) [Option „"I'm getting one, and I can't manage a whole one this early. …]; `meet_livvie` (Tag 1) [Option „"Let me buy you one. It's three coins."“ › wenn (s.coins||0)>…]
-- `met_anni` ← `placement_r2` (Tag 1); `meet_anni` (Tag 1); `pl_r1_opponents` (Tag 1) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; `pl_r1_opponents` (Tag 1); +2
-- `met_eloise` ← `meet_eloise` (Tag 1); Freetime eloise
-- `met_gideon` ← `lounge_first` (Tag 1); `meet_gideon` (Tag 1); `table_rowan_vs_inya` (Tag 1); `table_challenge_gideon` (Tag 1); +5
-- `met_inya` ← `lounge_first` (Tag 1); `meet_gideon` (Tag 1) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; +15
-- `met_livvie` ← `meet_livvie` (Tag 1); `supper_call` (Tag 1); `pl_r2_opponents` (Tag 1); Freetime livvie; +2
-- `met_noor` ← `meet_noor` (Tag 1); `placement_r2` (Tag 1); `pl_r1_watch` (Tag 1) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; `umb_field` (Tag 13) [Option „Sit with Pippa and Noor on the wall.“]; +3
-- `met_tomi` ← `meet_tomi` (Tag 1); `supper_call` (Tag 1); `pl_r1_opponents` (Tag 1); `mn_tomi` (Tag 11); +3
-- `met_ashton` ← `meet_ashton` (Tag 1); `tod_night` (Tag 3); `pl_r1_opponents` (Tag 1); `pl_r3_opponents` (Tag 1); +2
-- `met_cas` ← `meet_cas` (Tag 1); `ff_talks` (Tag 12); Freetime cas
-- `met_freddie` ← `supper_call` (Tag 1); `ferry_freddie` (Tag 1); `isle_freddie` (Tag 1); `tf_notice` (Tag 2); +4
-- `met_jessica` ← `meet_jessica` (Tag 1); `placement_r2` (Tag 1); `tod_night` (Tag 3); `pl_r1_opponents` (Tag 1) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +3
-- `met_marit` ← `meet_marit` (Tag 1); `tod_night` (Tag 3); `or_lunch_tables` (Tag 2); `mn_marit` (Tag 11); +3
-- `met_rafa` ← `meet_rafa` (Tag 1); `bf_figures` (Tag 5); Freetime rafa
-- `met_sunny` ← `meet_sunny` (Tag 1); `ff_talks` (Tag 12); Freetime sunny; `rl_teammates` (Tag 2) [wenn FIRST("magnus")(s) && !MT(s, "sunny")]
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_dmitri` ← `row_b6` (Tag 1, „Die Veranda von Bungalow 6“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“); +3
+- `met_eberhart` ← `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“); Freetime eberhart; `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“) [wenn FIRST("inya")(s) && !MT(s, "eberhart")]
+- `met_ed` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); Freetime ed
+- `met_mikoto` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“); `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“); Freetime mikoto
+- `met_sammy` ← `row_b6` (Tag 1, „Die Veranda von Bungalow 6“); `placement_r2` (Tag 1, „Placement Runde 2“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +6
+- `met_tobias` ← `row_b6` (Tag 1, „Die Veranda von Bungalow 6“); `placement_r2` (Tag 1, „Placement Runde 2“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“); +4
+- `viktor_notch` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „Look where the third line points. "What is that notch?"“ › we…]
+- $aff_baylee ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"He's found a new audience. Is he always like this?"“]; `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"You're holding that rail as if it might leave without you."“]; `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"How does a cow tell you she's upset?"“]; `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"People are harder. I'm a bit nervous about today, to be hone…]; +61
+- $aff_ed ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"I can see it. Would you mind coming back over the rail first…]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"That's a very long drop. Does that hand ever get tired?"“]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"A hole you can walk down into. Are they going to let you?"“]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Rowan. And I'd rather you didn't fall in the sea. I've only …]; +57
+- $aff_nathan ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"Nathan. What do you think the R stands for?"“]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"That's me, Nathan. Vance, R. Please don't announce it yet."“]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"What did the eleven say?"“]; +69
+- `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
+- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
+- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]
+- `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“)
+- `ferry_table_won` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]
+- `junho_v5` ← `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"'Whoever has waited longest.' Who decides that? Nobody queue…]
+- `livvie_fed` ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"I'm getting one, and I can't manage a whole one this early. …]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"Let me buy you one. It's three coins."“ › wenn (s.coins||0)>…]
+- `met_anni` ← `placement_r2` (Tag 1, „Placement Runde 2“); `meet_anni` (Tag 1, „Anni und das rote Register“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +2
+- `met_eloise` ← `meet_eloise` (Tag 1, „Eloise malt den Salon“); Freetime eloise
+- `met_gideon` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“); `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“); `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“); +5
+- `met_inya` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; +15
+- `met_livvie` ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); Freetime livvie; +2
+- `met_noor` ← `meet_noor` (Tag 1, „Noor und Artikel sieben“); `placement_r2` (Tag 1, „Placement Runde 2“); `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“) [Option „Sit with Pippa and Noor on the wall.“]; +3
+- `met_tomi` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); `mn_tomi` (Tag 11, „Neben Tomi im Kino“); +3
+- `met_ashton` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +2
+- `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“); `ff_talks` (Tag 12, „Gespräche an der Cove“); Freetime cas
+- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“); `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“); `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); +4
+- `met_jessica` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“); `placement_r2` (Tag 1, „Placement Runde 2“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +3
+- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); `mn_marit` (Tag 11, „Neben Marit im Kino“); +3
+- `met_rafa` ← `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“); `bf_figures` (Tag 5, „Kurze Worte am Feuer“); Freetime rafa
+- `met_sunny` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“); `ff_talks` (Tag 12, „Gespräche an der Cove“); Freetime sunny; `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“) [wenn FIRST("magnus")(s) && !MT(s, "sunny")]
 - … und 18 weitere
 
 **Entscheidungen des Spielers:**
@@ -198,25 +198,25 @@ Großer, warmer Ensemble-Moment mit Kamerafahrt über das Deck: jede Gruppe ein 
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `hedda_4` („She starts a new petition roughly every week and actually collects th…“) → Freetime teobalt
-- `met_ed` → `meet_ed` (Tag 1), `ferry_docks` (Tag 1), `supper_call` (Tag 1), `meet_viktor` (Tag 1), `umb_fence` (Tag 4), Logik in 00-world.js, +2
+- `met_ed` → `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“), `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“), Logik in 00-world.js, +2
 - weiß `viktor_2` („He is drawing his own map of the island and it is better than the off…“) → Freetime viktor
-- `met_mikoto` → `meet_mikoto` (Tag 1), Logik in 00-world.js
-- `met_inya` → `lounge_first` (Tag 1), `meet_gideon` (Tag 1), `meet_inya` (Tag 1), `inya_finds_rowan` (Tag 1), `table_challenge_gideon` (Tag 1), `inya_rematch` (Tag 1), +8
-- `met_tomi` → `meet_inya` (Tag 1), `meet_tomi` (Tag 1), `table_challenge_gideon` (Tag 1), `ferry_docks` (Tag 1), `placement_call` (Tag 1), `supper_call` (Tag 1), +4
-- `met_noor` → `meet_noor` (Tag 1), `umb_noor_note` (Tag 18), Logik in 00-world.js
-- `met_livvie` → `meet_tomi` (Tag 1), `meet_livvie` (Tag 1), `table_settle` (Tag 1), `ferry_docks` (Tag 1), `supper_call` (Tag 1), Logik in 00-world.js, +2
-- `eloise_time_kept` → `meet_eloise` (Tag 1)
-- `met_marit` → `meet_marit` (Tag 1), `ferry_docks` (Tag 1), `meet_eloise` (Tag 1), `tod_night` (Tag 3), `sf_shadow` (Tag 3), `sf_defend` (Tag 12), +5
-- `met_sunny` → `meet_sunny` (Tag 1), `ferry_docks` (Tag 1), `ferry_freddie` (Tag 1), `isle_freddie` (Tag 1), `tf_beach` (Tag 5), Logik in 00-world.js
-- `met_freddie` → `ferry_docks` (Tag 1), `row_b4` (Tag 1), `supper_call` (Tag 1), `meet_sunny` (Tag 1), `ferry_freddie` (Tag 1), `isle_freddie` (Tag 1), +3
-- `freddie_jumped` → `ferry_docks` (Tag 1), `meet_sunny` (Tag 1), `isle_freddie` (Tag 1), `tf_notice` (Tag 2)
-- `met_jessica` → `meet_jessica` (Tag 1), `ferry_docks` (Tag 1), `meet_cas` (Tag 1), `meet_ashton` (Tag 1), `tod_night` (Tag 3), Logik in 00-world.js
-- `met_ashton` → `meet_jessica` (Tag 1), `meet_ashton` (Tag 1), `meet_sunny` (Tag 1), `meet_cas` (Tag 1), `pl_r1_opponents` (Tag 1), Logik in 00-world.js
-- `met_victoria` → `meet_victoria` (Tag 1), Logik in 00-world.js
-- `met_pippa` → `meet_pippa` (Tag 1), `tod_night` (Tag 3), `or_lunch_tables` (Tag 2), Logik in 00-world.js, Logik in 94-town-c.js, Logik in 96-church.js
-- `met_georgie` → `meet_georgie` (Tag 1), `ferry_docks` (Tag 1), `meet_pippa` (Tag 1), `meet_branden` (Tag 1), `tod_invite` (Tag 3), Logik in 00-world.js, +1
-- `met_branden` → `meet_georgie` (Tag 1), `ferry_docks` (Tag 1), `meet_branden` (Tag 1), `tod_invite` (Tag 3), `pl_r1_opponents` (Tag 1), Logik in 00-world.js
-- `met_rana` → `meet_rana` (Tag 1), `placement_call` (Tag 1), `supper_call` (Tag 1), `ferry_abel` (Tag 1), Logik in 00-world.js, Logik in 93-talk-g1.js
-- `met_teobalt` → `ferry_abel` (Tag 1), `meet_teobalt` (Tag 1), `meet_junho` (Tag 1), `tf_notice` (Tag 2), `tf_coda` (Tag 12), `bf_wood` (Tag 5), +8
-- `pippa_photographed` → `meet_pippa` (Tag 1)
+- `met_mikoto` → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), Logik in 00-world.js
+- `met_inya` → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `inya_finds_rowan` (Tag 1, „Inya holt sich ihren Gegner“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“), +8
+- `met_tomi` → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), +4
+- `met_noor` → `meet_noor` (Tag 1, „Noor und Artikel sieben“), `umb_noor_note` (Tag 18, „Charter Reading Group: Artikel 4, Anmerkung 2“), Logik in 00-world.js
+- `met_livvie` → `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), Logik in 00-world.js, +2
+- `eloise_time_kept` → `meet_eloise` (Tag 1, „Eloise malt den Salon“)
+- `met_marit` → `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_eloise` (Tag 1, „Eloise malt den Salon“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“), `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“), +5
+- `met_sunny` → `meet_sunny` (Tag 1, „Sunny auf der Reling“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“), Logik in 00-world.js
+- `met_freddie` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), +3
+- `freddie_jumped` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“)
+- `met_jessica` → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Logik in 00-world.js
+- `met_ashton` → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Logik in 00-world.js
+- `met_victoria` → `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“), Logik in 00-world.js
+- `met_pippa` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“), Logik in 00-world.js, Logik in 94-town-c.js, Logik in 96-church.js
+- `met_georgie` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“), `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“), Logik in 00-world.js, +1
+- `met_branden` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“), `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Logik in 00-world.js
+- `met_rana` → `meet_rana` (Tag 1, „Rana auf der Eisentreppe“), `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“), Logik in 00-world.js, Logik in 93-talk-g1.js
+- `met_teobalt` → `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“), `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“), `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“), `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“), `bf_wood` (Tag 5, „Holz für das Feuer“), +8
+- `pippa_photographed` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
 <!-- GEN:END -->

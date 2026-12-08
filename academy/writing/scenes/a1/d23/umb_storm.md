@@ -45,7 +45,7 @@ Gemeinschaftliches Chaos voller Wärme, dann ein stilles Kammerspiel zwischen Zw
 - Ereignis `umb_storm` → `umb_storm`, Tag 23 18:45–21:00
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_owes_secret` ← `umb_journal` (Tag 11) [Option „"I don't have one worth trading."“]
+- `umb_owes_secret` ← `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) [Option „"I don't have one worth trading."“]
 - hat gehört `viktor:rowan_1` ← (Motor/Hülle oder nie gesetzt)
 - hat gehört `viktor:rowan_x_hands_shake` ← (Motor/Hülle oder nie gesetzt)
 - hat gehört `viktor:rowan_x_online_handle` ← (Motor/Hülle oder nie gesetzt)

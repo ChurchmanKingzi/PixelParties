@@ -58,12 +58,12 @@ Langsam aufgebaute Spannung, die in Menschlichkeit statt Schrecken auflöst; Sil
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `umb_door_done` ← (Motor/Hülle oder nie gesetzt)
 - `umb_door_night` ← (Motor/Hülle oder nie gesetzt)
-- `umb_door_pact` ← `umb_star_fig` (Tag 24) [Option „"Tomorrow night. I'm coming."“ › wenn !!(s.flags || {})[k]]
-- `umb_ghost_was_us` ← `umb_ghost_inside` (Tag 22)
-- `umb_reached_ring` ← `umb_locks` (Tag 9) [Option „Reach for the ring.“]
-- `umb_said_leave` ← `umb_star_fig` (Tag 24) [Option „"Leave it, Viktor."“]
-- `umb_suggested_silas` ← `umb_star_fig` (Tag 24) [Option „"Ask Mr. Grieve. In daylight."“]
-- `umb_took` ← `umb_scullery` (Tag 18) [Option „The coat hooks in the hall.“ › wenn !(s.flags || {})[k] › Opt…]
+- `umb_door_pact` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [Option „"Tomorrow night. I'm coming."“ › wenn !!(s.flags || {})[k]]
+- `umb_ghost_was_us` ← `umb_ghost_inside` (Tag 22, „Wache unter dem Baum, während der Quad zusieht“)
+- `umb_reached_ring` ← `umb_locks` (Tag 9–26, „Die Schlösser auf dem Kamm“) [Option „Reach for the ring.“]
+- `umb_said_leave` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [Option „"Leave it, Viktor."“]
+- `umb_suggested_silas` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [Option „"Ask Mr. Grieve. In daylight."“]
+- `umb_took` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „The coat hooks in the hall.“ › wenn !(s.flags || {})[k] › Opt…]
 
 **Entscheidungen des Spielers:**
 - Auswahl

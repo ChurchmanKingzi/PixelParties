@@ -145,12 +145,12 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 - `or_s_end` — 51-orientation-tours.js:1246 · ~458 Wörter
 
 **Auslöser:**
-- aufgerufen von `or_tour` in `or_tour` (Tag 2)
+- aufgerufen von `or_tour` in `or_tour` (Tag 2, „Tour-Steuerung und Pause bis zur Arena“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_tavita` ← `or_hall` (Tag 2); System 50l-ladder.js [wenn !(s.flags || {})["met_" + r]]; `nm_missed` (Tag 6); Freetime tavita
-- `or_charter_signed` ← `or_hall` (Tag 2)
-- `or_fetched` ← `or_fetch` (Tag 2)
+- `met_tavita` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“); System 50l-ladder.js [wenn !(s.flags || {})["met_" + r]]; `nm_missed` (Tag 6, „Zu Fuß heim, Tavita am Pförtchen“); Freetime tavita
+- `or_charter_signed` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“)
+- `or_fetched` ← `or_fetch` (Tag 2, „Nathan oder der Wagen holt Rowan zur Tour“)
 - `or_tour_started` ← (Motor/Hülle oder nie gesetzt)
 - `ort_free_used` ← (Motor/Hülle oder nie gesetzt)
 - `ort_viktor` ← (Motor/Hülle oder nie gesetzt)
@@ -288,12 +288,12 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 **Figuren (Anzahl Redezeilen):** tavita (108), ed (15), nathan (12), tomi (12), viktor (10), inya (9), camille (6), pilar (5), maisie (5), rox (5), baylee (4), hedda (3), sebastian (3), dmitri (3), fiona (3), shirin (3), gideon (3), helical (3), leona (2), livvie (2), teobalt (2), tobias (2), freya (2), zeynep (2), wren (2), sammy (2), noor (1), cati (1), imara (1), branden (1), rana (1), trixie (1), bex (0)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- weiß `leona_x_fire_exits` („On the orientation tour she counted eleven fire exits in the Lecture …“) → `umb_inquest` (Tag 3)
-- `or_umbra_seen` → `umb_yearbook` (Tag 4), `umb_ed_two` (Tag 16), `umb_star_fig` (Tag 24), Freetime teobalt, Logik in 56-arc1-closed.js, Logik in 58-arc1-inside.js
-- weiß `tavita_x_umbra` („On the orientation tour he pointed out Umbra House on the north ridge…“) → `umb_vicar_walk` (Tag 2–14)
-- weiß `teobalt_x_rarity_houses` („He noticed that the houses are named up the rarity table, Commons, Ra…“) → `umb_teobalt_roof` (Tag 4)
-- weiß `silas_dislike_6` („Anyone rattling the Umbra padlock“) → `umb_fence` (Tag 4)
-- weiß `baylee_x_roof_straight` („He looked at Umbra House from the Quad and said the roof was straight…“) → `umb_fence` (Tag 4), `umb_inquest` (Tag 3)
+- weiß `leona_x_fire_exits` („On the orientation tour she counted eleven fire exits in the Lecture …“) → `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“)
+- `or_umbra_seen` → `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“), `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), Freetime teobalt, Logik in 56-arc1-closed.js, Logik in 58-arc1-inside.js
+- weiß `tavita_x_umbra` („On the orientation tour he pointed out Umbra House on the north ridge…“) → `umb_vicar_walk` (Tag 3–26, „Der Morgenrundgang der Kanzlerin“)
+- weiß `teobalt_x_rarity_houses` („He noticed that the houses are named up the rarity table, Commons, Ra…“) → `umb_teobalt_roof` (Tag 4–7, „Level, level, level“)
+- weiß `silas_dislike_6` („Anyone rattling the Umbra padlock“) → `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“)
+- weiß `baylee_x_roof_straight` („He looked at Umbra House from the Quad and said the roof was straight…“) → `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“), `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“)
 - `or_inya_green_door` → Freetime inya
 - weiß `ed_x_arena_ledge` („On the orientation tour he climbed onto the ledge under the Great Are…“) → Freetime ed
 - weiß `camille_x_barley_sugar` („She keeps a jar of barley sugar on the infirmary desk and offers it t…“) → Freetime leona

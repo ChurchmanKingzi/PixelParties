@@ -79,7 +79,7 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
 - … und 2 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_baylee` ← `ferry_prologue` (Tag 1); `placement_r3` (Tag 1); `tod_invite` (Tag 3)
+- `met_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `placement_r3` (Tag 1, „Placement Runde 3“); `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“)
 
 **Entscheidungen des Spielers:**
 - `ferry_baylee` Auswahl [Option „"He's found a new audience. Is he always like this?"“]

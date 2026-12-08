@@ -41,7 +41,7 @@ Warm, gewöhnlich, leiser werdend; Nathan trägt den Weg, der Satz über den bes
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `fd_railed` ← `fd_rail` (Tag 26)
+- `fd_railed` ← `fd_rail` (Tag 26, „Vom Geländer aus zusehen“)
 
 **Entscheidungen des Spielers:**
 - Auswahl

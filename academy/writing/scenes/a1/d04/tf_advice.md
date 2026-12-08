@@ -43,12 +43,12 @@ Trocken und rührend: Teobalts Ordnungsliebe stößt auf etwas Unmessbares. Klei
 - Platz `quad` (teobalt) → `tf_advice`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_junho` ← `meet_junho` (Tag 1); `or_hall` (Tag 2) [wenn s.vars.or_seat === k]; `mn_background` (Tag 11); Freetime junho
-- `met_marit` ← `meet_marit` (Tag 1); `ferry_arrival` (Tag 1); `tod_night` (Tag 3); `or_lunch_tables` (Tag 2); +4
-- `rel_junho_teobalt` ← `meet_junho` (Tag 1) [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › we…]; `meet_junho` (Tag 1); `meet_teobalt` (Tag 1)
-- `tf_pointed` ← `tf_notice` (Tag 2) [Option „"That's a lot of column for one swimmer."“]
-- `tf_silent` ← `tf_notice` (Tag 2) [Option „Say nothing, and hand the clipboard back.“]
-- `tf_teased` ← `tf_notice` (Tag 2) [Option „"Volume four out of four. Is that a lot?"“]
+- `met_junho` ← `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“); `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn s.vars.or_seat === k]; `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“); Freetime junho
+- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); +4
+- `rel_junho_teobalt` ← `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › we…]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“); `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
+- `tf_pointed` ← `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [Option „"That's a lot of column for one swimmer."“]
+- `tf_silent` ← `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [Option „Say nothing, and hand the clipboard back.“]
+- `tf_teased` ← `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [Option „"Volume four out of four. Is that a lot?"“]
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -81,6 +81,6 @@ Trocken und rührend: Teobalts Ordnungsliebe stößt auf etwas Unmessbares. Klei
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `rel_junho_teobalt` → Freetime teobalt
-- `tf_helped` → `tf_beach` (Tag 5)
-- `tf_talk` → `tf_beach` (Tag 5)
+- `tf_helped` → `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“)
+- `tf_talk` → `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“)
 <!-- GEN:END -->

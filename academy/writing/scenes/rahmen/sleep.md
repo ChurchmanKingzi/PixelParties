@@ -37,26 +37,26 @@ Ruhig, wiederkehrend, gemütlich; ein Ritual mit kleinen Variationen.
 **Auslöser:**
 - Ereignis `pp_day1_bed` → `sleep`, Tag 1
 - Ereignis `pp_late_sleep` → `sleep`, wiederholbar
-- aufgerufen von `go_to_bed` in `go_to_bed` (täglich)
-- aufgerufen von `tod_night_hook` in `tod_night_hook` (täglich)
-- aufgerufen von `date_after_fiona` in `date_fiona` (Tag 5)
-- aufgerufen von `ff_late` in `ff_late` (Tag 12)
-- aufgerufen von `ff_walk` in `ff_late` (Tag 12)
-- aufgerufen von `ff_door_fail` in `ff_late` (Tag 12)
-- aufgerufen von `umb_gorge` in `umb_gorge` (Tag 8)
-- aufgerufen von `umb_second_walk` in `umb_second_walk` (Tag 9)
-- aufgerufen von `umb_ruins_night` in `umb_ruins_night` (Tag 15)
-- aufgerufen von `umb_scullery` in `umb_scullery` (Tag 18)
-- aufgerufen von `umb_ghost_inside` in `umb_ghost_inside` (Tag 22)
-- aufgerufen von `umb_door` in `umb_door` (Tag 25)
+- aufgerufen von `go_to_bed` in `go_to_bed` (täglich, „Ins Bett gehen“)
+- aufgerufen von `tod_night_hook` in `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“)
+- aufgerufen von `date_after_fiona` in `date_fiona` (Tag 5, „Das Date mit Fiona“)
+- aufgerufen von `ff_late` in `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
+- aufgerufen von `ff_walk` in `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
+- aufgerufen von `ff_door_fail` in `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
+- aufgerufen von `umb_gorge` in `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
+- aufgerufen von `umb_second_walk` in `umb_second_walk` (Tag 9–14, „Riffgang unter dem Cliff Path“)
+- aufgerufen von `umb_ruins_night` in `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“)
+- aufgerufen von `umb_scullery` in `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“)
+- aufgerufen von `umb_ghost_inside` in `umb_ghost_inside` (Tag 22, „Wache unter dem Baum, während der Quad zusieht“)
+- aufgerufen von `umb_door` in `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `day1_complete` ← `first_night` (Tag 1)
-- `pp_day2_note` ← `day2_morning` (Tag 2)
-- `tod_attended` ← `tod_night` (Tag 3)
-- `tod_invited` ← `tod_invite` (Tag 3); `tod_invite_found` (Tag 3)
-- `umb_rope_held` ← `umb_gorge` (Tag 8)
-- `umb_viktor_wrist` ← `umb_wrist` (Tag 9)
+- `day1_complete` ← `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“)
+- `pp_day2_note` ← `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“)
+- `tod_attended` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- `tod_invited` ← `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `tod_invite_found` (Tag 3, „Fiona findet Rowan doch noch“)
+- `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
+- `umb_viktor_wrist` ← `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“)
 
 **Entscheidungen des Spielers:**
 - keine

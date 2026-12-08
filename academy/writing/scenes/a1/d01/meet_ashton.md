@@ -72,23 +72,23 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 - aufgerufen von `talkw_eve_ashton_tod` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1)
-- `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_default` (Tag 1)
-- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1) [Niederlage]
-- `ferry_table_settled` ← `table_settle` (Tag 1)
-- `ferry_table_won` ← `table_challenge_gideon` (Tag 1) [Sieg]
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `jessica_ex_known` ← `meet_jessica` (Tag 1)
-- `met_ashton` ← `ferry_arrival` (Tag 1); `tod_night` (Tag 3); `pl_r1_opponents` (Tag 1); `pl_r3_opponents` (Tag 1); +2
-- `met_cas` ← `meet_cas` (Tag 1); `ff_talks` (Tag 12); Freetime cas
-- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1); `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1)
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Niederlage]; `table_inya_vs_gideon` (Tag 1); +2
-- `told_wildcard` ← `ferry_prologue` (Tag 1); `meet_nathan` (Tag 1) [Option „"Nathan. What do you think the R stands for?"“]; `meet_nathan` (Tag 1) [Option „"That's me, Nathan. Vance, R. Please don't announce it yet."“]; `lounge_first` (Tag 1); +1
-- `rowan_commons_seen` ← `meet_tomi` (Tag 1) [Option „"Could I look through one of those binders?"“ › Option „"Wher…]; `meet_magnus` (Tag 1) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; `placement_call` (Tag 1); `meet_livvie` (Tag 1) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Op…]; +2
-- `met_jessica` ← `meet_jessica` (Tag 1); `placement_r2` (Tag 1); `ferry_arrival` (Tag 1); `tod_night` (Tag 3); +4
-- `placement_done` ← `pl_final` (Tag 1)
-- `placement_won` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) >= 2]
+- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
+- `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_default` (Tag 1, „Gideon schließt den Tisch“)
+- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]
+- `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“)
+- `ferry_table_won` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `jessica_ex_known` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- `met_ashton` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +2
+- `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“); `ff_talks` (Tag 12, „Gespräche an der Cove“); Freetime cas
+- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); +2
+- `told_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"Nathan. What do you think the R stands for?"“]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"That's me, Nathan. Vance, R. Please don't announce it yet."“]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); +1
+- `rowan_commons_seen` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"Could I look through one of those binders?"“ › Option „"Wher…]; `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Op…]; +2
+- `met_jessica` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“); `placement_r2` (Tag 1, „Placement Runde 2“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +4
+- `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
+- `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
 - `ferry_ashton` Auswahl
@@ -221,13 +221,13 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 **Figuren (Anzahl Redezeilen):** ashton (133), baylee (1), cas (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `cas_heard` → `meet_jessica` (Tag 1)
-- `told_wildcard` → `meet_pippa` (Tag 1), `lounge_first` (Tag 1), `meet_sunny` (Tag 1), `meet_livvie` (Tag 1), `meet_cas` (Tag 1)
-- `ashton_says_ended` → `meet_jessica` (Tag 1), `meet_cas` (Tag 1), `tod_night` (Tag 3)
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
-- `saw_counter` → `lounge_watch` (Tag 1), `meet_inya` (Tag 1), `meet_tomi` (Tag 1), `table_challenge_gideon` (Tag 1), `table_inya_vs_gideon` (Tag 1), Logik in 00-world.js
-- `beat_ashton` → `table_vouch` (Tag 1)
-- `ashton_sent_hello` → `meet_jessica` (Tag 1)
-- `rowan_commons_seen` → `meet_tomi` (Tag 1), `meet_magnus` (Tag 1), `meet_livvie` (Tag 1), `ferry_freddie` (Tag 1), `georgie_game` (Tag 1)
-- `ashton_advised` → `meet_cas` (Tag 1), `tod_night` (Tag 3), Logik in 42-truth-or-dare.js
+- `cas_heard` → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- `told_wildcard` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“)
+- `ashton_says_ended` → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `saw_counter` → `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“), Logik in 00-world.js
+- `beat_ashton` → `table_vouch` (Tag 1, „Rowan bürgt für Inya“)
+- `ashton_sent_hello` → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- `rowan_commons_seen` → `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
+- `ashton_advised` → `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Logik in 42-truth-or-dare.js
 <!-- GEN:END -->

@@ -76,27 +76,27 @@ Gideon trägt alles: gedrechselte, kühle Höflichkeit, jede Frage ein Verhör, 
 - aufgerufen von `talkw_eve_gideon_week2` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1)
-- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1)
-- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1) [Niederlage]
-- `ferry_table_settled` ← `table_settle` (Tag 1)
-- `ferry_table_won` ← `table_challenge_gideon` (Tag 1) [Sieg]
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `gideon_curious_aloud` ← `lounge_first` (Tag 1)
-- `inya_accepted_rowan` ← `lounge_first` (Tag 1); `meet_inya` (Tag 1) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; `meet_inya` (Tag 1) [Option „"Honestly, I'd walk away. He's baiting you, and it isn't even…]; +3
-- `inya_forgave` ← `meet_inya` (Tag 1) [Option „"I was out of line. You didn't ask me to speak for you, and I…]
-- `inya_shut_out` ← `lounge_first` (Tag 1); `meet_inya` (Tag 1) [Option „"Step aside. I'll handle him."“]
-- `lounge_seen` ← `lounge_first` (Tag 1) [wenn table_resolved]; `lounge_first` (Tag 1)
-- `met_gideon` ← `lounge_first` (Tag 1); `table_rowan_vs_inya` (Tag 1); `table_challenge_gideon` (Tag 1); `sf_defend` (Tag 12) [Option „"Nobody asked you."“ › wenn !met_gideon]; +4
-- `met_inya` ← `lounge_first` (Tag 1); `meet_inya` (Tag 1) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; `meet_inya` (Tag 1) [Option „"Let me talk to him. Maybe I can make him listen to a reasona…]; +15
-- `noor_ruled` ← `meet_noor` (Tag 1) [Option „"What does 'winner stays' on that plate actually mean? Does h…]
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Niederlage]; `table_inya_vs_gideon` (Tag 1); +2
-- `saw_beasts` ← `lounge_watch` (Tag 1)
-- `placement_done` ← `pl_final` (Tag 1)
-- `placement_lost` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) < 2]
-- `placement_won` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) >= 2]
-- `georgie_gave_egg` ← `meet_georgie` (Tag 1) [Option „"Georgie, that's your favorite. You can't just give that away…]; `meet_georgie` (Tag 1) [Option „"Thank you. I'll look after it."“]
+- `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
+- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
+- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]
+- `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“)
+- `ferry_table_won` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `gideon_curious_aloud` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `inya_accepted_rowan` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"Honestly, I'd walk away. He's baiting you, and it isn't even…]; +3
+- `inya_forgave` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"I was out of line. You didn't ask me to speak for you, and I…]
+- `inya_shut_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"Step aside. I'll handle him."“]
+- `lounge_seen` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn table_resolved]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `met_gideon` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“); `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“); `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) [Option „"Nobody asked you."“ › wenn !met_gideon]; +4
+- `met_inya` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"Let me talk to him. Maybe I can make him listen to a reasona…]; +15
+- `noor_ruled` ← `meet_noor` (Tag 1, „Noor und Artikel sieben“) [Option „"What does 'winner stays' on that plate actually mean? Does h…]
+- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); +2
+- `saw_beasts` ← `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“)
+- `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
+- `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
+- `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
+- `georgie_gave_egg` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „"Georgie, that's your favorite. You can't just give that away…]; `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „"Thank you. I'll look after it."“]
 
 **Entscheidungen des Spielers:**
 - `ferry_gideon` Auswahl
@@ -240,9 +240,9 @@ Gideon trägt alles: gedrechselte, kühle Höflichkeit, jede Frage ein Verhör, 
 **Figuren (Anzahl Redezeilen):** gideon (154), inya (3), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
-- `gideon_challenge_said` → `table_challenge_gideon` (Tag 1)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `gideon_challenge_said` → `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“)
 - `inya_engaged` → Logik in 00-world.js
-- `deck_known_gideon` → `table_challenge_gideon` (Tag 1), `table_inya_vs_gideon` (Tag 1)
+- `deck_known_gideon` → `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
 - `gideon_has_georgie_egg` → Freetime gideon
 <!-- GEN:END -->

@@ -54,5 +54,5 @@ Komische Dringlichkeit; Tomi als atemloser Bote, Zeynep als Uhr.
 **Figuren (Anzahl Redezeilen):** tomi (2), zeynep (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `pl_r2_called` → `pl_fetch2` (Tag 1)
+- `pl_r2_called` → `pl_fetch2` (Tag 1, „Zeynep holt Rowan zu Runde 2“)
 <!-- GEN:END -->

@@ -37,7 +37,7 @@ Ein Lacher am Morgen, Nathan herzlich-laut.
 - Ereignis `umb_tired` → `umb_tired` 07:00–10:00, wiederholbar
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_tired` ← `umb_after_door` (Tag 26)
+- `umb_tired` ← `umb_after_door` (Tag 26, „Der Morgen nach der Tür“)
 
 **Entscheidungen des Spielers:**
 - keine

@@ -40,7 +40,7 @@ Keine eigene Erzählung (reiner Verteiler).
 - Platz `commons_beach` (branden) → `tod_invite_hook`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `tod_invited` ← `tod_invite` (Tag 3); `tod_invite_found` (Tag 3)
+- `tod_invited` ← `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `tod_invite_found` (Tag 3, „Fiona findet Rowan doch noch“)
 - $tod_day ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**

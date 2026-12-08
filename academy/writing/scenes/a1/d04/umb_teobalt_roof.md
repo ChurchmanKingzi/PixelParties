@@ -34,11 +34,11 @@ Klein, präzise, komisch durch Ernst; die Rarity-Theorie ist Teobalts Schultersc
 - `umb_teobalt_roof` — 56-arc1-closed.js:366 · ~150 Wörter
 
 **Auslöser:**
-- aufgerufen von `umb_fence` in `umb_fence` (Tag 4)
-- aufgerufen von `umb_fence_teobalt` in `umb_fence_teobalt` (Tag 2–14)
+- aufgerufen von `umb_fence` in `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“)
+- aufgerufen von `umb_fence_teobalt` in `umb_fence_teobalt` (Tag 4–7, „Teobalt am Tor von Umbra House“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- weiß `teobalt_x_rarity_houses` („He noticed that the houses are named up the rarity table, Commons, Ra…“) ← `or_tour_stations` (Tag 2) [wenn !!V(s, "ort_rh_wait")]
+- weiß `teobalt_x_rarity_houses` („He noticed that the houses are named up the rarity table, Commons, Ra…“) ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) [wenn !!V(s, "ort_rh_wait")]
 
 **Entscheidungen des Spielers:**
 - keine
@@ -52,5 +52,5 @@ Klein, präzise, komisch durch Ernst; die Rarity-Theorie ist Teobalts Schultersc
 **Figuren (Anzahl Redezeilen):** teobalt (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- weiß `teobalt_x_measured_umbra` („He measured Umbra House's roofline with a pencil at arm's length, thr…“) → `umb_fence_teobalt` (Tag 2–14)
+- weiß `teobalt_x_measured_umbra` („He measured Umbra House's roofline with a pencil at arm's length, thr…“) → `umb_fence_teobalt` (Tag 4–7, „Teobalt am Tor von Umbra House“)
 <!-- GEN:END -->

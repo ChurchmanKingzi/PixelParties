@@ -39,10 +39,10 @@ Feierlich-mütterlich mit Augenzwinkern; Odalys trägt den Moment, Teobalt ist g
 - Ereignis `bf_light` → `bf_light`, Tag 5 18:45–19:20
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `bf_attended` ← `bf_wall` (Tag 5) [Option „Go down after all.“]
-- `bf_log` ← `bf_wood` (Tag 5) [Option „Carry a log down from the stack by the boardwalk.“]; `bf_wood` (Tag 5) [Option „Take two logs, then go back up with Baylee for a crate.“]
-- `bf_no_log` ← `bf_wood` (Tag 5) [Option „Sit on the woodpile and watch the others carry.“]
-- `met_teobalt` ← `meet_teobalt` (Tag 1); `ferry_arrival` (Tag 1); `tf_notice` (Tag 2); `tf_coda` (Tag 12); +3
+- `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
+- `bf_log` ← `bf_wood` (Tag 5, „Holz für das Feuer“) [Option „Carry a log down from the stack by the boardwalk.“]; `bf_wood` (Tag 5, „Holz für das Feuer“) [Option „Take two logs, then go back up with Baylee for a crate.“]
+- `bf_no_log` ← `bf_wood` (Tag 5, „Holz für das Feuer“) [Option „Sit on the woodpile and watch the others carry.“]
+- `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); `tf_coda` (Tag 10–26, „Bahnen in der Bucht“); +3
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -59,5 +59,5 @@ Feierlich-mütterlich mit Augenzwinkern; Odalys trägt den Moment, Teobalt ist g
 **Figuren (Anzahl Redezeilen):** odalys (6), teobalt (2), baylee (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- weiß `odalys_x_house_rules` („Her Commons rules: nobody eats alone, nobody skips breakfast, quiet f…“) → `meet_viktor` (Tag 1)
+- weiß `odalys_x_house_rules` („Her Commons rules: nobody eats alone, nobody skips breakfast, quiet f…“) → `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“)
 <!-- GEN:END -->

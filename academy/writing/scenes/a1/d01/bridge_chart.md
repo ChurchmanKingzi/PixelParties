@@ -37,8 +37,8 @@ Kurze, verschmitzte Entdeckungsszene; die Warnung „DO NOT“ wird beiläufig, 
 - Platz `ferry_bridge` → `bridge_chart`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
 
 **Entscheidungen des Spielers:**
 - keine

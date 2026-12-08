@@ -37,11 +37,11 @@ Gruselig im besten Lagerfeuer-Sinn, dann ein Lacher als Ventil. Fiona trägt die
 
 **Auslöser:**
 - Ereignis `bf_ghost` → `bf_ghost`, Tag 5 21:40–21:55
-- aufgerufen von `bf_shell` in `bf_shell` (Tag 5)
+- aufgerufen von `bf_shell` in `bf_shell` (Tag 5, „Die Muschel“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `bf_attended` ← `bf_wall` (Tag 5) [Option „Go down after all.“]
-- `bf_nathan_heard` ← `bf_shell` (Tag 5) [Option „Stay and hear the whole thing.“]
+- `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
+- `bf_nathan_heard` ← `bf_shell` (Tag 5, „Die Muschel“) [Option „Stay and hear the whole thing.“]
 
 **Entscheidungen des Spielers:**
 - Auswahl

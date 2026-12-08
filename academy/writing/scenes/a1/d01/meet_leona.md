@@ -44,14 +44,14 @@ Leise, mild, trocken – Leonas Witz ist so unbewegt, dass Rowan erst eine Sekun
 
 **Auslöser:**
 - Platz `ferry_deck` (leona) → `ferry_leona`
-- aufgerufen von `chat_row_b4` in `row_b4` (Tag 1)
+- aufgerufen von `chat_row_b4` in `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_leona` ← `row_b4` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `tod_night` (Tag 3); +4
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_leona` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +4
 - `leona_said_novels` ← Freetime leona [Option „"Which detective novels?"“ › wenn !LE_NOVELS(s)]
-- `met_maisie` ← `row_b4` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `meet_maisie` (Tag 1); +5
+- `met_maisie` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“); +5
 
 **Entscheidungen des Spielers:**
 - `ferry_leona` Auswahl
@@ -141,12 +141,12 @@ Leise, mild, trocken – Leonas Witz ist so unbewegt, dass Rowan erst eine Sekun
 **Figuren (Anzahl Redezeilen):** leona (80), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `leona_said_face` → `row_b4` (Tag 1)
+- `leona_said_face` → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
 - `leona_said_novels` → Freetime leona, Logik in 93-talk-g1.js
-- `leona_ferry_met` → `row_b4` (Tag 1)
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- `leona_ferry_met` → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `maisie_x_talks_to_machines` („She talks to machines like animals: pats a mended lamp and says good …“) → Freetime teobalt
-- `leona_told_b4` → `row_b4` (Tag 1), `meet_fiona` (Tag 1)
+- `leona_told_b4` → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“)
 - weiß `leona_13` („She is devoted to classic detective novels (Agatha Christie, S. S. va…“) → Freetime leona
-- `leona_said_knox` → `row_b4` (Tag 1), Freetime leona
+- `leona_said_knox` → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), Freetime leona
 <!-- GEN:END -->

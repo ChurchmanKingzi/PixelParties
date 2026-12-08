@@ -44,28 +44,28 @@ TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
 
 ### Auftritte in erzählten Szenen (87)
 
-- Tag 1 08:00 · `ferry_prologue` (spine/optional, 11 Zeilen)
-- Tag 1 08:00 · `meet_nathan` (character/optional, 14 Zeilen)
-- Tag 1 08:00 · `meet_baylee` (character/optional, 105 Zeilen)
-- Tag 1 08:30 · `lounge_first` (spine/optional, 3 Zeilen)
-- Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 13 Zeilen)
-- Tag 1 10:40 · `ferry_docks` (spine/optional, 11 Zeilen)
-- Tag 1 14:40 · `pl_r2_opponents` (spine/mandatory, 5 Zeilen)
-- Tag 1 15:10 · `placement_r3` (spine/optional, 3 Zeilen)
-- Tag 1 18:00 · `supper_call` (spine/mandatory, 3 Zeilen)
-- Tag 1 · `first_night` (spine/mandatory, 6 Zeilen)
-- Tag 2 11:00 · `or_tour_stations` (spine/optional, 4 Zeilen)
-- Tag 2 · `rl_teammates` (spine/optional, 4 Zeilen)
-- Tag 3 07:00 · `tod_invite` (side/optional, 6 Zeilen)
-- Tag 3 21:45 · `tod_night` (side/optional, 3 Zeilen)
-- Tag 4 22:00 · `freya_night` (side/optional, 11 Zeilen)
-- Tag 5 18:00 · `bf_wood` (spine/mandatory, 3 Zeilen)
-- Kurzauftritte (1–2 Zeilen): `deck_collars`, `meet_ed`, `meet_mikoto`, `lounge_watch`, `lounge_galley`, `lounge_benches`, `lounge_binder`, `meet_magnus`, `meet_noor`, `meet_livvie`, `stern_wake`, `stern_cage`, `meet_jessica`, `meet_ashton`, `meet_victoria`, `meet_sunny`, `meet_marit`, `ferry_abel`, `meet_rana`, `meet_teobalt`, `meet_branden`, `ferry_freddie`, `meet_viktor`, `meet_eberhart`, `ferry_pippa_georgie`, `meet_junho`, `meet_eloise`, `meet_cas`, `meet_rafa`, `meet_hedda`, `meet_freya`, `meet_trixie`, `meet_maisie`, `meet_fiona`, `meet_leona`, `meet_sammy`, `meet_tobias`, `meet_dmitri`, `meet_gideon`, `meet_tomi`, `inya_rematch`, `inya_rolls`, `meet_anni`, `table_challenge_gideon`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_opponents`, `deck_rail`, `deck_lighthouse`, `deck_seasick`, `lounge_plate`, `bridge_overlook`, `bridge_chart`, `bridge_binoculars`, `bridge_list`, `sleep`, `day2_morning`, `or_hall`, `or_lunch_tables`, `tf_notice`, `day2_walk`, `or_tour_commons_talks`, `umb_rollcall`, `freya_open`, `bf_light`, `bf_dance`, `bf_shell`, `bf_round`, `bf_figures`, `tf_choice`, `umb_storm`
+- Tag 1 08:00 · `ferry_prologue` (spine/mandatory, 11 Zeilen) — Rowan wacht um acht Uhr an der Bugreling der Fähre auf, sieht Caldera Key auftauchen und erinnert sich an Laundromat, Online-Ladder, Wildcard-Sieg, Preisdeck u…
+- Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 13 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
+- Tag 1 10:40 · `ferry_docks` (spine/mandatory, 11 Zeilen) — Kapitän Stroud zählt alle von Bord, Rowan betritt den Steg und lernt Cati von der Post kennen. Auf dem Quad begrüßt Kanzlerin Vicar den Jahrgang, Octavia Sterl…
+- Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 5 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
+- Tag 1 15:13 · `placement_r3` (spine/mandatory, 3 Zeilen) — Die letzte Runde: elf Schritte von der Tür zum Stuhl. Rowans Gegnerin oder Gegner kommt aus der Commons-Reihe oder deren Umfeld (Nathan, Baylee, Leona, Dmitri,…
+- Tag 1 18:00 · `supper_call` (spine/mandatory, 3 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
+- Tag 1 · `meet_nathan` (character/optional, 14 Zeilen) — An Bord spricht Rowan Nathan erneut an: Kennt Nathan das Geheimnis noch nicht, erzählt er von der Tintenzeile „Vance, R. — Wildcard“ und Rowan kann es ihn erra…
+- Tag 1 · `meet_baylee` (character/optional, 105 Zeilen) — Rowan stellt sich zu Baylee an die Reling: lange, gemütliche Pausen, Fragen nach Nathan, nach dem Meer oder den Kühen, Baylees Dinosaurier-Deck, auf Wunsch ein…
+- Tag 1 · `lounge_first` (spine/optional, 3 Zeilen) — Rowan steigt zum ersten Mal in die Lounge hinab und gerät mitten in den Streit am einzigen echten Kartentisch: Gideon verweigert der grauen Kragenträgerin Inya…
+- Tag 1 · `first_night` (spine/mandatory, 6 Zeilen) — Zurück in Bungalow 7 fragt Nathan im Dunkeln, ob Rowan heute Angst hatte. Je nach Antwort gesteht Nathan, dass er immer Angst hat, oder erzählt von seinen drei…
+- Tag 2 11:00 · `or_tour_stations` (spine/mandatory, 4 Zeilen) — Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, der jeden Namen aufruft („Seventeen of eighteen“, Hale fehlt). Die Quad-Runde en…
+- Tag 2 · `rl_teammates` (spine/optional, 4 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
+- Tag 3 07:00 · `tod_invite` (side/branch, 6 Zeilen) — Fiona verteilt unter dem schwarzen Schirm schwarz geränderte Einladungen auf der Bungalow-Reihe und bringt Rowan seine an die Stufen von Bungalow 7, wo Baylee …
+- Tag 3 21:45 · `tod_night` (side/mandatory, 3 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 5 18:00 · `bf_wood` (spine/skippable, 3 Zeilen) — Um sechs ist das Ostende der Bucht eine Baustelle: Der Holzstoß wächst, Baylee schleppt Kisten, Teobalt verteilt Holz nach seiner FIRE ROTA, Hedda schrubbt ihr…
+- Tag 5–26 22:00 · `freya_night` (side/optional, 11 Zeilen) — Freya führt Rowan zur Tür von Bungalow 2 und verlangt dort ein lautes Ja; er kann noch abbrechen. Sagt er Ja, folgen Abblende und Morgen danach mit Kaffee aus …
+- Kurzauftritte (1–2 Zeilen): `meet_jessica`, `meet_ashton`, `meet_victoria`, `meet_sunny`, `meet_marit`, `ferry_abel`, `meet_rana`, `meet_teobalt`, `ferry_freddie`, `meet_cas`, `meet_rafa`, `meet_hedda`, `meet_freya`, `meet_trixie`, `meet_maisie`, `meet_fiona`, `meet_leona`, `meet_sammy`, `meet_tobias`, `meet_dmitri`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_opponents`, `deck_rail`, `deck_collars`, `deck_lighthouse`, `deck_seasick`, `meet_ed`, `meet_mikoto`, `lounge_plate`, `lounge_watch`, `lounge_galley`, `lounge_benches`, `lounge_binder`, `meet_gideon`, `meet_tomi`, `meet_magnus`, `meet_noor`, `meet_livvie`, `table_challenge_gideon`, `inya_rematch`, `inya_rolls`, `stern_wake`, `stern_cage`, `bridge_overlook`, `bridge_chart`, `bridge_binoculars`, `bridge_list`, `meet_branden`, `meet_viktor`, `meet_eberhart`, `meet_anni`, `ferry_pippa_georgie`, `meet_junho`, `meet_eloise`, `day2_morning`, `day2_walk`, `or_hall`, `or_lunch_tables`, `tf_notice`, `or_tour_commons_talks`, `umb_rollcall`, `bf_figures`, `bf_light`, `bf_dance`, `bf_shell`, `bf_round`, `tf_choice`, `freya_open`, `umb_storm`, `sleep`
 
 ### Kennenlernen (`met_baylee`)
 
-- Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_baylee` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
-- Möglich auch in: `ferry_prologue` (Tag 1), `placement_r3` (Tag 1), `tod_invite` (Tag 3)
+- **Sicher** kennengelernt in: `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“), `placement_r3` (Tag 1, „Placement Runde 3“). Ab dann stellt sich Baylee Halvorsen **nie wieder vor**.
+- Möglich auch in: `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“)
 
 ### Was Rowan über Baylee Halvorsen erfahren kann (61 Fakten)
 
@@ -74,57 +74,57 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `baylee_habit` [habit] apologizing when somebody else has bumped into him — **offen**
 - `baylee_x_anime` [hobby] He has seen one anime, the farm-school one on the feed store's TV, and thinks it got the cows right. — **offen**
 - `baylee_x_clubs` [hobby] He signed up for the gardening club (Thursdays, at the greenhouse); the lifeguard put him on the swim list though he can't swim. — *möglich*: Freetime baylee [wenn f.every(g => g(s))]; Freetime baylee [wenn !f(s)]; Freetime odalys
-- `baylee_x_cow_daisy` [family] One of the cows he talks to in his sleep is called Daisy. — *möglich*: `tod_night` (Tag 3)
-- `baylee_x_cows` [family] He has cows back home, a lot of them. — **sicher**: `first_night` (Tag 1)
-- `baylee_x_dairy_farm` [family] He comes from a dairy farm with some corn, 'north of everything'. — *möglich*: `meet_baylee` (Tag 1); Freetime baylee [Option „"Tired?"“]
-- `baylee_x_dorm` [history] He lives in Bungalow 7 in the Commons, with Nathan and Rowan. — **sicher**: `supper_call` (Tag 1); *möglich*: `ferry_prologue` (Tag 1); `ferry_docks` (Tag 1)
-- `baylee_x_farm_money` [family] His father put farm money by for the Academy, to go on something that mattered. — *möglich*: `meet_baylee` (Tag 1) [Option „"It's a long way from a dairy farm to a card academy. What brought you?…]
-- `baylee_x_farm_sayings` [habit] He has a farm saying for everything, and it is usually right ('like a cat that visits'). — *möglich*: `freya_night` (Tag 4) [Option „"Out."“ › Option „"I'm not going to confirm that."“]; `freya_night` (Tag 4) [wenn freya_nathan_told › Option „"It's not like that. It's casual. We both like…]
-- `baylee_x_four_things` [history] He unpacked only four things: a folded blanket, a framed photograph, a tin of liniment and a coiled lasso. — *möglich*: `ferry_docks` (Tag 1)
+- `baylee_x_cow_daisy` [family] One of the cows he talks to in his sleep is called Daisy. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- `baylee_x_cows` [family] He has cows back home, a lot of them. — **sicher**: `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“)
+- `baylee_x_dairy_farm` [family] He comes from a dairy farm with some corn, 'north of everything'. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“); Freetime baylee [Option „"Tired?"“]
+- `baylee_x_dorm` [history] He lives in Bungalow 7 in the Commons, with Nathan and Rowan. — **sicher**: `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
+- `baylee_x_farm_money` [family] His father put farm money by for the Academy, to go on something that mattered. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"It's a long way from a dairy farm to a card academy. What brought you?…]
+- `baylee_x_farm_sayings` [habit] He has a farm saying for everything, and it is usually right ('like a cat that visits'). — *möglich*: `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Out."“ › Option „"I'm not going to confirm that."“]; `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [wenn freya_nathan_told › Option „"It's not like that. It's casual. We both like…]
+- `baylee_x_four_things` [history] He unpacked only four things: a folded blanket, a framed photograph, a tin of liniment and a coiled lasso. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
 - `baylee_x_greenhouse` [hobby] He spends his mornings in the greenhouse, pricking out seedlings. — *möglich*: Freetime baylee [wenn at("baylee", s) === "green"]
-- `baylee_x_holds_small` [body] He is the tallest first-year by a head and a half and holds his shoulders in so that people can get past. — *möglich*: `ferry_prologue` (Tag 1); `meet_baylee` (Tag 1) [Option „"You stand with your shoulders pulled in. I noticed it first thing this…]
-- `baylee_x_leaves_coffee` [habit] Some mornings he leaves a mug of coffee on Rowan's trunk, never by accident. — *möglich*: `sleep` (Tag 1) [wenn !tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 1]; `day2_morning` (Tag 2)
-- `baylee_x_met_nathan_bus` [relation] He met Nathan at the harbor; Nathan sat next to him on the bus and told him his whole family before the first stop. — *möglich*: `meet_baylee` (Tag 1) [Option „"He's found a new audience. Is he always like this?"“]
-- `baylee_x_slow_player` [skill] He plays cards slowly and says so himself: 'Slow.' — *möglich*: `meet_baylee` (Tag 1); `tod_invite` (Tag 3); `meet_baylee` (Tag 1) [Sieg]; `meet_baylee` (Tag 1) [Niederlage]
-- `baylee_x_still_listening` [tic] When he goes completely still, he is listening. — **sicher**: `first_night` (Tag 1)
-- `baylee_x_very_strong` [body] He picks up a heavy leather case one-handed, like a loaf of bread. — *möglich*: `ferry_docks` (Tag 1)
-- `baylee_x_yup` [tic] He answers most things with a single 'yup'. — **sicher**: `pl_r2_opponents` (Tag 1), `pl_r3_opponents` (Tag 1); *möglich*: `pl_r1_watch` (Tag 1); `pl_r2_watch` (Tag 1); `pl_r3_opponents` (Tag 1) [wenn Y3(s) === "baylee"]; Freetime nathan [wenn s.minutes >= 600 && ODD(s)]; +1
-- `baylee_1` [trait] He gets up at half past four every morning because he never learned how not to. — *möglich*: `sleep` (Tag 1) [wenn !tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 0]; `meet_baylee` (Tag 1) [Option „"What's a morning like, on the farm?"“ › wenn !chat_baylee_x]; `tod_invite` (Tag 3); `day2_morning` (Tag 2); Freetime baylee [Option „"Tired?"“]; +1
-- `baylee_2` [trait] He fixes things around the Commons without being asked and gets embarrassed if thanked. — *möglich*: `sleep` (Tag 1) [wenn s.day === TOD_DAY && !tod_invited]; `meet_pippa` (Tag 1) [Option „Ask what she's hoping is on the roll.“ › wenn !chat_pippa_1 › Option „"…]; `tod_invite` (Tag 3); Freetime baylee; Freetime baylee [Option „"Thanks for fixing the step."“]
-- `baylee_3` [trait] He found the game at nineteen, from a starter deck left on a feed-store counter. — *möglich*: `meet_baylee` (Tag 1) [Option „"How long have you been playing, Baylee?"“ › wenn !chat_baylee_1]; Freetime baylee [Option „"Where did you learn to play?"“ › wenn !f(s)]
-- `baylee_4` [trait] He knows the real dinosaur behind every Gigantisaur card and what the card gets wrong. — *möglich*: `meet_baylee` (Tag 1) [Option „"How long have you been playing, Baylee?"“ › wenn !chat_baylee_1]; Freetime baylee [Option „"How did the dinosaurs do?"“]
-- `baylee_5` [trait] He cannot swim and has never seen the ocean before the ferry. — *möglich*: `meet_baylee` (Tag 1) [Option „"You're holding that rail as if it might leave without you."“]; Freetime baylee [Option „"First time seeing the ocean?"“ › wenn f.every(g => g(s))]; Freetime baylee [Option „"You can't swim?"“ › wenn !f(s)]; Freetime baylee [wenn f.every(g => g(s))]; Freetime sunny
+- `baylee_x_holds_small` [body] He is the tallest first-year by a head and a half and holds his shoulders in so that people can get past. — **sicher**: `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"You stand with your shoulders pulled in. I noticed it first thing this…]
+- `baylee_x_leaves_coffee` [habit] Some mornings he leaves a mug of coffee on Rowan's trunk, never by accident. — **sicher**: `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“); *möglich*: `sleep` (täglich, „Schlafen und Aufwachen“) [wenn !tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 1]
+- `baylee_x_met_nathan_bus` [relation] He met Nathan at the harbor; Nathan sat next to him on the bus and told him his whole family before the first stop. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"He's found a new audience. Is he always like this?"“]
+- `baylee_x_slow_player` [skill] He plays cards slowly and says so himself: 'Slow.' — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“); `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Sieg]; `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Niederlage]
+- `baylee_x_still_listening` [tic] When he goes completely still, he is listening. — **sicher**: `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“)
+- `baylee_x_very_strong` [body] He picks up a heavy leather case one-handed, like a loaf of bread. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `baylee_x_yup` [tic] He answers most things with a single 'yup'. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "baylee"]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +2
+- `baylee_1` [trait] He gets up at half past four every morning because he never learned how not to. — **sicher**: `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“); *möglich*: `sleep` (täglich, „Schlafen und Aufwachen“) [wenn !tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 0]; `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"What's a morning like, on the farm?"“ › wenn !chat_baylee_x]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); Freetime baylee [Option „"Tired?"“]; +1
+- `baylee_2` [trait] He fixes things around the Commons without being asked and gets embarrassed if thanked. — *möglich*: `sleep` (täglich, „Schlafen und Aufwachen“) [wenn s.day === TOD_DAY && !tod_invited]; `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [Option „Ask what she's hoping is on the roll.“ › wenn !chat_pippa_1 › Option „"…]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); Freetime baylee; Freetime baylee [Option „"Thanks for fixing the step."“]
+- `baylee_3` [trait] He found the game at nineteen, from a starter deck left on a feed-store counter. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"How long have you been playing, Baylee?"“ › wenn !chat_baylee_1]; Freetime baylee [Option „"Where did you learn to play?"“ › wenn !f(s)]
+- `baylee_4` [trait] He knows the real dinosaur behind every Gigantisaur card and what the card gets wrong. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"How long have you been playing, Baylee?"“ › wenn !chat_baylee_1]; Freetime baylee [Option „"How did the dinosaurs do?"“]
+- `baylee_5` [trait] He cannot swim and has never seen the ocean before the ferry. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"You're holding that rail as if it might leave without you."“]; Freetime baylee [Option „"First time seeing the ocean?"“ › wenn f.every(g => g(s))]; Freetime baylee [Option „"You can't swim?"“ › wenn !f(s)]; Freetime baylee [wenn f.every(g => g(s))]; Freetime sunny
 - `baylee_6` [trait] He sends his job money home for the harvest and writes the amount on his hand so he will not spend it. — *möglich*: Freetime baylee [Option „"What's the number on your hand?"“]
 - `baylee_7` [trait] The family sold the dairy herd last spring to keep the land; his place at the Academy was paid for with his share of the cows. — **offen**
-- `baylee_8` [trait] He talks in his sleep, in full, clear sentences, mostly to cows. — *möglich*: `tod_night` (Tag 3); Freetime nathan; Freetime baylee [Option „"Cows, apparently."“]
+- `baylee_8` [trait] He talks in his sleep, in full, clear sentences, mostly to cows. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: Freetime nathan; Freetime baylee [Option „"Cows, apparently."“]
 - `baylee_9` [trait] He is afraid of his own strength and has not been in a fight since he was twelve. — **offen**
-- `baylee_x_folks_wait` [trait] Most people wait to see whether he is friendly before they speak to him; Nathan didn't wait. — *möglich*: `meet_baylee` (Tag 1) [Option „"He's found a new audience. Is he always like this?"“ › Option „"He did…]
-- `baylee_x_looks_calm` [trait] He gets nervous too, but learned to look calm, because a big fellow on a small ship gets stared at. — *möglich*: `meet_baylee` (Tag 1) [Option „"People are harder. I'm a bit nervous about today, to be honest. First …]
-- `baylee_x_no_clock` [trait] He does not own a clock. — *möglich*: `freya_night` (Tag 4) [Option „"You'll last until lunch."“]
-- `baylee_x_placement` [event] He beat Trixie and Eloise in the placements and finished 2–1 or 3–0, depending on his last game. — *möglich*: `pl_board` (Tag 1) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1) [wenn Y3(s) === "baylee"]; Freetime baylee [wenn f.every(g => g(s))]; Freetime baylee [wenn !f(s)]
-- `baylee_x_placement_r1` [event] He beat Trixie in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1)
-- `baylee_x_placement_r2` [event] He beat Eloise in his second placement game. — **sicher**: `pl_r2_opponents` (Tag 1)
-- `baylee_x_roof_straight` [event] He looked at Umbra House from the Quad and said the roof was straight: "Damage sags." — *möglich*: `or_tour_stations` (Tag 2)
-- `baylee_x_seedlings` [event] In the greenhouse on the orientation tour he said more about seedlings than he had said all day: 'Too many in one tray. They fight.' — *möglich*: `or_tour_stations` (Tag 2) [Option „Stand by Baylee and ask about the seedlings.“]
-- `baylee_x_shell_story` [event] At the Bonfire Mixer he told the shell about a calf born backwards in a snowstorm, which he and his dad turned round. Nathan cried. — **sicher**: `bf_shell` (Tag 5); *möglich*: Freetime baylee [wenn f.every(g => g(s))]; Freetime baylee [wenn !f(s)]
+- `baylee_x_folks_wait` [trait] Most people wait to see whether he is friendly before they speak to him; Nathan didn't wait. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"He's found a new audience. Is he always like this?"“ › Option „"He did…]
+- `baylee_x_looks_calm` [trait] He gets nervous too, but learned to look calm, because a big fellow on a small ship gets stared at. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"People are harder. I'm a bit nervous about today, to be honest. First …]
+- `baylee_x_no_clock` [trait] He does not own a clock. — *möglich*: `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"You'll last until lunch."“]
+- `baylee_x_placement` [event] He beat Trixie and Eloise in the placements and finished 2–1 or 3–0, depending on his last game. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "baylee"]; Freetime baylee [wenn f.every(g => g(s))]; Freetime baylee [wenn !f(s)]
+- `baylee_x_placement_r1` [event] He beat Trixie in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“)
+- `baylee_x_placement_r2` [event] He beat Eloise in his second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
+- `baylee_x_roof_straight` [event] He looked at Umbra House from the Quad and said the roof was straight: "Damage sags." — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
+- `baylee_x_seedlings` [event] In the greenhouse on the orientation tour he said more about seedlings than he had said all day: 'Too many in one tray. They fight.' — *möglich*: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) [Option „Stand by Baylee and ask about the seedlings.“]
+- `baylee_x_shell_story` [event] At the Bonfire Mixer he told the shell about a calf born backwards in a snowstorm, which he and his dad turned round. Nathan cried. — *möglich*: `bf_shell` (Tag 5, „Die Muschel“); Freetime baylee [wenn f.every(g => g(s))]; Freetime baylee [wenn !f(s)]
 - `baylee_x_sunburn` [event] On Beach Day he sat in the sun shirtless and burned the color of a fire truck; he insists he 'doesn't burn, goes pink and then he's done'. Mama got the aloe. — *möglich*: Freetime nathan [wenn f.every(g => g(s))]; Freetime nathan [wenn !f(s)]; Freetime baylee [wenn !f(s)]; Freetime baylee [Option „"That's quite a sunburn, Baylee."“]; Freetime tomi; +2
-- `baylee_x_tucked_bag` [event] At dawn on the ferry he tucked the sleeping Rowan's sliding bag back under his arm without waking him. — *möglich*: `meet_baylee` (Tag 1) [Option „"What's a morning like, on the farm?"“ › wenn !chat_baylee_x › Option „…]
+- `baylee_x_tucked_bag` [event] At dawn on the ferry he tucked the sleeping Rowan's sliding bag back under his arm without waking him. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"What's a morning like, on the farm?"“ › wenn !chat_baylee_x › Option „…]
 - `baylee_x_walked_branden` [event] On the night of Fiona's Truth or Dare he walked Branden up to the Tower and played him cards till nine; Branden beat him twice, fairly. — *möglich*: Freetime nathan; Freetime baylee; Freetime branden
 - `baylee_x_week1_rise` [event] On the first weekly sheet he moved up four places. — *möglich*: Freetime baylee
-- `baylee_x_cows_easier` [opinion] He finds cows easier to talk to than people: they tell you when they are upset. — *möglich*: `meet_baylee` (Tag 1)
-- `baylee_x_nathan_heifer` [opinion] He compares Nathan to a loud heifer he once had that walked into the same fence every morning: 'Good animal, though.' — *möglich*: `meet_baylee` (Tag 1) [Option „"And Nathan? Where does he come, next to a cow?"“]
-- `baylee_x_on_nathan` [opinion] He thinks Nathan is a good one who just does not know where the volume knob is: 'He talks. I listen. It evens out.' — *möglich*: `meet_baylee` (Tag 1) [Option „"Is it all right, sharing with Nathan? He's a lot."“ › wenn !baylee_roo…]
-- `baylee_want` [want, tief] To make the farm money mean something. — *möglich*: `meet_baylee` (Tag 1) [Option „"It's a long way from a dairy farm to a card academy. What brought you?…]; System 96-lanes.js
+- `baylee_x_cows_easier` [opinion] He finds cows easier to talk to than people: they tell you when they are upset. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
+- `baylee_x_nathan_heifer` [opinion] He compares Nathan to a loud heifer he once had that walked into the same fence every morning: 'Good animal, though.' — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"And Nathan? Where does he come, next to a cow?"“]
+- `baylee_x_on_nathan` [opinion] He thinks Nathan is a good one who just does not know where the volume knob is: 'He talks. I listen. It evens out.' — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"Is it all right, sharing with Nathan? He's a lot."“ › wenn !baylee_roo…]
+- `baylee_want` [want, tief] To make the farm money mean something. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"It's a long way from a dairy farm to a card academy. What brought you?…]; System 96-lanes.js
 - `baylee_fear` [fear, tief] Hurting someone by accident, and having wasted the last thing his father could give him. — **offen**
-- `baylee_like_1` [like] Quiet company with no need to talk — **sicher**: `ferry_arrival` (Tag 1); *möglich*: `pl_r2_opponents` (Tag 1) [Option „Sit down next to him.“]; Freetime baylee [wenn at("baylee", s) === "green" && EVEN(s)]; Freetime baylee [Option „Lean on the rail beside him.“]
-- `baylee_like_2` [like] Help with reading card text carefully (he is slow, not dim) — *möglich*: `meet_baylee` (Tag 1) [Option „"How long have you been playing, Baylee?"“ › wenn !chat_baylee_1]; Freetime baylee [Option „"Want to read through the Practicum sheet together?"“]
+- `baylee_like_1` [like] Quiet company with no need to talk — **sicher**: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [Option „Sit down next to him.“]; Freetime baylee [wenn at("baylee", s) === "green" && EVEN(s)]; Freetime baylee [Option „Lean on the rail beside him.“]
+- `baylee_like_2` [like] Help with reading card text carefully (he is slow, not dim) — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"How long have you been playing, Baylee?"“ › wenn !chat_baylee_1]; Freetime baylee [Option „"Want to read through the Practicum sheet together?"“]
 - `baylee_like_3` [like] Anyone kind to animals — **offen**
-- `baylee_like_4` [like] Early breakfasts — *möglich*: `meet_baylee` (Tag 1) [Option „"What's a morning like, on the farm?"“ › wenn !chat_baylee_x]
-- `baylee_like_5` [like] Being asked about dinosaurs or weather — *möglich*: `meet_baylee` (Tag 1) [Option „"How long have you been playing, Baylee?"“ › wenn !chat_baylee_1]
+- `baylee_like_4` [like] Early breakfasts — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"What's a morning like, on the farm?"“ › wenn !chat_baylee_x]
+- `baylee_like_5` [like] Being asked about dinosaurs or weather — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"How long have you been playing, Baylee?"“ › wenn !chat_baylee_1]
 - `baylee_like_6` [like] People who notice Livvie has not eaten — **offen**
 - `baylee_like_7` [like] Honest work shared — **offen**
-- `baylee_x_likes_sky` [like] He is too tall for low ceilings and would rather be outside, under more sky. — *möglich*: `meet_baylee` (Tag 1)
-- `baylee_dislike_1` [dislike] Being made the center of attention — *möglich*: `pl_r2_opponents` (Tag 1) [wenn PL_POSTED(s, 3) && Y3(s) === "nathan"]; Freetime baylee [Option „Call along the row: "Everybody! Baylee fixed the step!"“ › wenn STORY.t…]; Freetime baylee [Option „"Sunny will teach you."“ › Option „"I'll come and cheer you on. Get the…]; Freetime baylee [Option „Shout down the beach: "Nathan! Come and look at Baylee!"“ › wenn f.ever…]
+- `baylee_x_likes_sky` [like] He is too tall for low ceilings and would rather be outside, under more sky. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
+- `baylee_dislike_1` [dislike] Being made the center of attention — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn PL_POSTED(s, 3) && Y3(s) === "nathan"]; Freetime baylee [Option „Call along the row: "Everybody! Baylee fixed the step!"“ › wenn STORY.t…]; Freetime baylee [Option „"Sunny will teach you."“ › Option „"I'll come and cheer you on. Get the…]; Freetime baylee [Option „Shout down the beach: "Nathan! Come and look at Baylee!"“ › wenn f.ever…]
 - `baylee_dislike_2` [dislike] Jokes about his size — *möglich*: Freetime baylee [Option „"A man your size? You'd float like a barn door."“]
 - `baylee_dislike_3` [dislike] Waste — of food especially — *möglich*: Freetime baylee; Freetime baylee [Option „"Need a hand with the wood?"“ › wenn f.every(g => g(s)) › Option „"Ther…]
 - `baylee_dislike_4` [dislike] Cruelty to animals or to smaller people — **offen**
@@ -132,43 +132,43 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `baylee_dislike_6` [dislike] Loud arguments in the bungalow — **offen**
 - `baylee_secret` [secret, tief] Baylee is the middle of five on a dairy farm north of everything that nearly went under after three bad years. They sold the herd to keep the land, and his father split the cattle money five ways and told the kids to 'go be something that isn't this'. Baylee, who had never wanted to be anything else, put his share into the one new thing he had ever been good at, and sends his job money home every week toward the harvest. He carries enormous shame about that — spending cow money on a card game — and enormous quiet determination. He has calmed a great many frightened cattle and knows, without knowing he knows it, exactly how a person should stand so that their hands stop shaking. At twelve he broke another boy's jaw in a schoolyard for hurting a dog; he has handled the world like glass ever since. The contradiction: the most physically imposing person on campus is the most afraid of taking up space. Private joke with himself: he names the dormitory seagulls after his old herd. He noticed that Livvie Thana does not eat before anyone else did, and has been leaving half his breakfast 'by accident' on the kitchen windowsill since week two. He will never say anything about it; if Rowan looks after Livvie he will simply be glad of it.
 {H?{H=nathan?He was awake when Nathan left on Day 27 (he is always awake at half past four). He offered to go along; Nathan, already pulling on his boots with Tomi's borrowed torch in his teeth, told him he would 'scare the aliens' and to stay. Baylee stayed. This will eat him alive once he understands. He is the first person to know something is wrong with 'Nathan' — animals told him: the gulls left the bungalow roof — and the last to say so, because he does not accuse people. From Day 27 he sleeps facing the other bed. Once the first student falls he quietly moves his cot six inches closer to Rowan's. If asked directly by Rowan, he will say, slowly: 'That's not him. I don't know what to do about it.'|{H=baylee?|He was awake when {H} left on the night of Day 26 (he is always awake at half past four) and thought nothing of it. This will eat him alive once he understands. He is the first person to know something is wrong with '{H}' — animals told him: the gulls left the bungalow roof — and the last to say so, because he does not accuse people. From Day 28 he sleeps facing the cot. Once the first student falls he quietly moves his own bed six inches closer to Rowan's. If asked directly by Rowan, he will say, slowly: 'That's not him. I don't know what to do about it.'}}|} Arc: from a man who makes himself small to one who stands in a doorway, once, and does not move. — **offen**
-- `baylee_deck` [deck] Plays Big Stomp! (Gigantisaurs). — *möglich*: `meet_baylee` (Tag 1); `placement_r3` (Tag 1); `meet_baylee` (Tag 1) [Option „"What do you run, Baylee? Only if you feel like saying."“ › wenn !bayle…]
+- `baylee_deck` [deck] Plays Big Stomp! (Gigantisaurs). — **sicher**: `placement_r3` (Tag 1, „Placement Runde 3“); *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“); `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"What do you run, Baylee? Only if you feel like saying."“ › wenn !bayle…]
 
 ### Was Baylee Halvorsen über Rowan erfahren kann
 
-- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — `ferry_prologue` (Tag 1); `ferry_docks` (Tag 1); **sicher** `supper_call` (Tag 1)
-- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ferry_prologue` (Tag 1); **sicher** `ship_figures_it_out` (Tag 1); `meet_nathan` (Tag 1) [Option „"Nathan. What do you think the R stands for?"“]; `meet_nathan` (Tag 1) [Option „"That's me, Nathan. Vance, R. Please don't announce it yet."“]; +3
-- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — **sicher** `ship_figures_it_out` (Tag 1)
-- `rowan_x_slept_on_deck` He spent the night of the crossing out on deck, asleep against the rail and on the bench under the lifeboat. — `meet_baylee` (Tag 1) [Option „"You're holding that rail as if it might leave without you."“…]; `meet_baylee` (Tag 1) [Option „"What's a morning like, on the farm?"“ › wenn !chat_baylee_x …]
-- `rowan_x_hometown` He comes from a rainy northern port town. — `meet_baylee` (Tag 1)
-- `rowan_x_first_table` He had never played on a physical table in front of people before the placements. — `meet_baylee` (Tag 1) [Option „"People are harder. I'm a bit nervous about today, to be hone…]
-- `rowan_x_ferry_table` How his game at the ferry lounge table went (against Inya or Gideon, won or lost). — `table_challenge_gideon` (Tag 1) [Niederlage]
-- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1)
-- `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — `ferry_docks` (Tag 1)
-- `rowan_deck` Plays Gather That Storm!. — `ferry_docks` (Tag 1); `placement_r3` (Tag 1); **sicher** `supper_call` (Tag 1); `meet_baylee` (Tag 1)
-- `rowan_x_fast_deck` His deck is very fast; he finishes games long before most tables. — `placement_r3` (Tag 1)
-- `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — `placement_r3` (Tag 1)
-- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — **sicher** `supper_call` (Tag 1)
-- `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — **sicher** `supper_call` (Tag 1)
-- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — **sicher** `first_night` (Tag 1); `meet_baylee` (Tag 1)
-- `rowan_x_reads_decks` Given a deck's name, he recites its whole plan and its weak point under his breath, as if reading it off a bo… — `meet_nathan` (Tag 1); `meet_nathan` (Tag 1) [Option „"I read decklists the way other people count sheep."“]; `meet_baylee` (Tag 1)
-- `rowan_x_plays_online` He knows most decks from playing against them online, never from across a real table. — `meet_nathan` (Tag 1) [Option „"I've played against it. Online, a lot."“]; `meet_baylee` (Tag 1)
-- `rowan_x_only_child` He has no brothers or sisters: it is just him and an aunt. — `meet_nathan` (Tag 1) [Option „"Baylee says you've been like this since the harbor. What wer…]
-- `rowan_x_skims` He skims card text, and has lost games to a word he skipped ('may'). — `meet_baylee` (Tag 1) [Option „"How long have you been playing, Baylee?"“ › wenn !chat_bayle…]
-- `rowan_x_aunt_postcards` His aunt is expecting postcards from the island. — `meet_baylee` (Tag 1) [Option „"It's a long way from a dairy farm to a card academy. What br…]
-- `maisie_2` She fixes anything that is put down near her, including things that were not broken. — `meet_maisie` (Tag 1) [wenn follow_baylee]
-- `fiona_1` She dresses in black lace, speaks in a deliberately deep voice and does her best to be eerie. — `meet_fiona` (Tag 1) [wenn follow_baylee]
-- `sammy_1` He wears a long black coat over his uniform in all weathers and has never been seen to take it off outdoors. — `meet_sammy` (Tag 1) [wenn follow_baylee]
-- `rowan_x_slept_with_freya` He sometimes spends the night with Freya in Bungalow 2; both say it is casual. — `freya_night` (Tag 4) [Option „"Out."“ › Option „"Yes. Freya."“]; `freya_night` (Tag 4) [Option „"Out."“ › Option „"I'm not going to confirm that."“]; `freya_night` (Tag 4) [Option „"With Freya."“]; `freya_night` (Tag 4) [Option „"I'd rather not say, Nathan."“]; +1
-- `teobalt_x_fond_of_freddie` He has fallen for Freddie, visibly to everyone before himself. — `tf_notice` (Tag 2)
-- `rowan_x_firelight_duel` He played a firelight duel on plank two at the Bonfire Mixer. — `bf_duels` (Tag 5) [wenn !!(s.duels || {}).bf_nathan || !!(s.duels || {}).bf_sunny]
-- `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5) [Option „Tell them about the light in the laundromat.“]
-- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5) [Option „Tell them about the light in the laundromat.“]
-- `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5) [Option „Tell them you learned the game on a cracked phone.“]
-- `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5) [Option „Tell them you learned the game on a cracked phone.“]
-- `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5) [Option „Tell them a tall story, and swear it's true.“]
-- `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — **sicher** `bf_round` (Tag 5)
-- `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — **sicher** `ff_late` (Tag 12)
+- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
+- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — **sicher** `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"Nathan. What do you think the R stands for?"“]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"That's me, Nathan. Vance, R. Please don't announce it yet."“]; +3
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“)
+- `rowan_x_slept_on_deck` He spent the night of the crossing out on deck, asleep against the rail and on the bench under the lifeboat. — `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"You're holding that rail as if it might leave without you."“…]; `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"What's a morning like, on the farm?"“ › wenn !chat_baylee_x …]
+- `rowan_x_hometown` He comes from a rainy northern port town. — `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
+- `rowan_x_first_table` He had never played on a physical table in front of people before the placements. — `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"People are harder. I'm a bit nervous about today, to be hone…]
+- `rowan_x_ferry_table` How his game at the ferry lounge table went (against Inya or Gideon, won or lost). — `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]
+- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `rowan_deck` Plays Gather That Storm!. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); **sicher** `placement_r3` (Tag 1, „Placement Runde 3“); **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
+- `rowan_x_fast_deck` His deck is very fast; he finishes games long before most tables. — **sicher** `placement_r3` (Tag 1, „Placement Runde 3“)
+- `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — **sicher** `placement_r3` (Tag 1, „Placement Runde 3“)
+- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
+- `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
+- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — **sicher** `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“); `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
+- `rowan_x_reads_decks` Given a deck's name, he recites its whole plan and its weak point under his breath, as if reading it off a bo… — `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“); `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"I read decklists the way other people count sheep."“]; `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
+- `rowan_x_plays_online` He knows most decks from playing against them online, never from across a real table. — `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"I've played against it. Online, a lot."“]; `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
+- `rowan_x_only_child` He has no brothers or sisters: it is just him and an aunt. — `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"Baylee says you've been like this since the harbor. What wer…]
+- `rowan_x_skims` He skims card text, and has lost games to a word he skipped ('may'). — `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"How long have you been playing, Baylee?"“ › wenn !chat_bayle…]
+- `rowan_x_aunt_postcards` His aunt is expecting postcards from the island. — `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"It's a long way from a dairy farm to a card academy. What br…]
+- `maisie_2` She fixes anything that is put down near her, including things that were not broken. — `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) [wenn follow_baylee]
+- `fiona_1` She dresses in black lace, speaks in a deliberately deep voice and does her best to be eerie. — `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn follow_baylee]
+- `sammy_1` He wears a long black coat over his uniform in all weathers and has never been seen to take it off outdoors. — `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [wenn follow_baylee]
+- `rowan_x_slept_with_freya` He sometimes spends the night with Freya in Bungalow 2; both say it is casual. — `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Out."“ › Option „"Yes. Freya."“]; `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Out."“ › Option „"I'm not going to confirm that."“]; `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"With Freya."“]; `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"I'd rather not say, Nathan."“]; +1
+- `teobalt_x_fond_of_freddie` He has fallen for Freddie, visibly to everyone before himself. — `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“)
+- `rowan_x_firelight_duel` He played a firelight duel on plank two at the Bonfire Mixer. — `bf_duels` (Tag 5, „Duelle im Feuerschein“) [wenn !!(s.duels || {}).bf_nathan || !!(s.duels || {}).bf_sunny]
+- `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
+- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
+- `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
+- `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
+- `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [Option „"I'm in."“ › wenn !!beach_vb_won]; Freetime inya [Option „"I'm in."“ › wenn !VB_WON(s)]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime baylee
 - `rowan_x_at_truth_or_dare` He was at Fiona's Truth or Dare by the fire at the east end of the cove. — Freetime baylee
@@ -178,37 +178,37 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - Start: **12** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("baylee", n)` prüft den Zuwachs ab Start (n = Zielwert − 12).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 12.
 - Quellen (67):
-  - +1 `meet_baylee` (Tag 1) „Asked about Nathan“ [Option „"He's found a new audience. Is he always like this?"“]
-  - +2 `meet_baylee` (Tag 1) „Noticed the rail“ [Option „"You're holding that rail as if it might leave without you."“]
-  - +2 `meet_baylee` (Tag 1) „Asked about the cows“ [Option „"How does a cow tell you she's upset?"“]
-  - +3 `meet_baylee` (Tag 1) „Shared a worry“ [Option „"People are harder. I'm a bit nervous about today, to be honest. First …]
-  - +1 `meet_baylee` (Tag 1) „Let him say it his way“ [Option „"And Nathan? Where does he come, next to a cow?"“]
-  - +2 `meet_baylee` (Tag 1) „Good game“ [Option „"Do you fancy that game now?"“ › wenn baylee_game_offered&&!flag_baylee…]
-  - +2 `meet_baylee` (Tag 1) „Won kindly“ [Option „"Do you fancy that game now?"“ › wenn baylee_game_offered&&!flag_baylee…]
-  - +1 `placement_r3` (Tag 1) „A proper game“ [Sieg]
-  - +1 `placement_r3` (Tag 1) „A proper game“ [Niederlage]
-  - +1 `meet_baylee` (Tag 1) „Stood up for his deck“ [Option „"Big Stomp. You said it's not good. I don't think that's true."“ › wenn…]
-  - +1 `meet_baylee` (Tag 1) „Knew the deck“
-  - +1 `meet_baylee` (Tag 1) „Talked it through“
-  - +2 `meet_baylee` (Tag 1) „Respected how he reads“ [Option „"How long have you been playing, Baylee?"“ › wenn !chat_baylee_1 › Opti…]
-  - +1 `meet_baylee` (Tag 1) „Owned up to skimming“ [Option „"How long have you been playing, Baylee?"“ › wenn !chat_baylee_1 › Opti…]
-  - +1 `meet_baylee` (Tag 1) „Wished him well“ [Option „"It's a long way from a dairy farm to a card academy. What brought you?…]
-  - +2 `meet_baylee` (Tag 1) „Understood the weight“ [Option „"It's a long way from a dairy farm to a card academy. What brought you?…]
-  - +2 `meet_baylee` (Tag 1) „Noticed how he stands“ [Option „"You stand with your shoulders pulled in. I noticed it first thing this…]
-  - +1 `meet_baylee` (Tag 1) „Asked about the mornings“ [Option „"What's a morning like, on the farm?"“ › wenn !chat_baylee_x › Option „…]
-  - +2 `meet_baylee` (Tag 1) „Said thank you“ [Option „"What's a morning like, on the farm?"“ › wenn !chat_baylee_x › Option „…]
-  - +1 `meet_baylee` (Tag 1) „Quick one, casual“ [Sieg]
-  - +1 `meet_baylee` (Tag 1) „Took it easy“ [Niederlage]
-  - +1 `pl_r2_opponents` (Tag 1) „Sat a while“ [Option „Sit down next to him.“]
-  - +1 `day2_morning` (Tag 2) „Shared a quiet coffee“ [Option „Say nothing. Drink the coffee.“]
-  - +1 `or_hall` (Tag 2) „Kept Nathan quiet in the hall“ [wenn s.vars.or_seat === k › Option „"Shh."“]
-  - +1 `or_hall` (Tag 2) „Stood up for his legs“ [wenn s.vars.or_seat === k › Option „"Yours are trees, Baylee."“]
-  - +1 `or_lunch_tables` (Tag 2) „Shared his lunch“ [Option „Push the rest of your fish across.“]
-  - +1 `or_tour_stations` (Tag 2) „Asked about the seedlings“ [Option „Stand by Baylee and ask about the seedlings.“]
-  - +1 `freya_night` (Tag 4) „Cold coffee, no questions“
-  - +2 `bf_wood` (Tag 5) „Carried a crate with him“ [Option „Take two logs, then go back up with Baylee for a crate.“]
-  - -1 `bf_round` (Tag 5) „Told Nathan's thing instead of his own“ [Option „Tell them about Nathan's socks instead.“]
-  - +1 `umb_storm` (Tag 23) „Found the hammer“ [Option „Find the hammer.“]
+  - +1 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Asked about Nathan“ [Option „"He's found a new audience. Is he always like this?"“]
+  - +2 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Noticed the rail“ [Option „"You're holding that rail as if it might leave without you."“]
+  - +2 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Asked about the cows“ [Option „"How does a cow tell you she's upset?"“]
+  - +3 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Shared a worry“ [Option „"People are harder. I'm a bit nervous about today, to be honest. First …]
+  - +1 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Let him say it his way“ [Option „"And Nathan? Where does he come, next to a cow?"“]
+  - +2 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Good game“ [Option „"Do you fancy that game now?"“ › wenn baylee_game_offered&&!flag_baylee…]
+  - +2 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Won kindly“ [Option „"Do you fancy that game now?"“ › wenn baylee_game_offered&&!flag_baylee…]
+  - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [Sieg]
+  - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [Niederlage]
+  - +1 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Stood up for his deck“ [Option „"Big Stomp. You said it's not good. I don't think that's true."“ › wenn…]
+  - +1 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Knew the deck“
+  - +1 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Talked it through“
+  - +2 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Respected how he reads“ [Option „"How long have you been playing, Baylee?"“ › wenn !chat_baylee_1 › Opti…]
+  - +1 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Owned up to skimming“ [Option „"How long have you been playing, Baylee?"“ › wenn !chat_baylee_1 › Opti…]
+  - +1 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Wished him well“ [Option „"It's a long way from a dairy farm to a card academy. What brought you?…]
+  - +2 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Understood the weight“ [Option „"It's a long way from a dairy farm to a card academy. What brought you?…]
+  - +2 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Noticed how he stands“ [Option „"You stand with your shoulders pulled in. I noticed it first thing this…]
+  - +1 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Asked about the mornings“ [Option „"What's a morning like, on the farm?"“ › wenn !chat_baylee_x › Option „…]
+  - +2 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Said thank you“ [Option „"What's a morning like, on the farm?"“ › wenn !chat_baylee_x › Option „…]
+  - +1 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Quick one, casual“ [Sieg]
+  - +1 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Took it easy“ [Niederlage]
+  - +1 `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) „Sat a while“ [Option „Sit down next to him.“]
+  - +1 `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“) „Shared a quiet coffee“ [Option „Say nothing. Drink the coffee.“]
+  - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Kept Nathan quiet in the hall“ [wenn s.vars.or_seat === k › Option „"Shh."“]
+  - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Stood up for his legs“ [wenn s.vars.or_seat === k › Option „"Yours are trees, Baylee."“]
+  - +1 `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“) „Shared his lunch“ [Option „Push the rest of your fish across.“]
+  - +1 `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) „Asked about the seedlings“ [Option „Stand by Baylee and ask about the seedlings.“]
+  - +1 `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) „Cold coffee, no questions“
+  - +2 `bf_wood` (Tag 5, „Holz für das Feuer“) „Carried a crate with him“ [Option „Take two logs, then go back up with Baylee for a crate.“]
+  - -1 `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) „Told Nathan's thing instead of his own“ [Option „Tell them about Nathan's socks instead.“]
+  - +1 `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) „Found the hammer“ [Option „Find the hammer.“]
   - +1 Freetime baylee „Remembered how he started“ [Option „"Still glad somebody left that starter deck?"“ › wenn KNOWS(s, k)]
   - +1 Freetime baylee „Asked how he started“ [Option „"Where did you learn to play?"“ › wenn !f(s)]
   - -1 Freetime baylee „Pushed me to talk“ [Option „"Come on, say more than three words. What's your story?"“]
@@ -279,49 +279,49 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - morwenna>baylee +2 ab Tag 0 „friends“: The big quiet farm boy from the Academy knows how to hold a lamb. She got his name right the first time and has never forgotten it.
 
 Änderungen in Szenen:
-- Haltung mikoto→baylee +1 (Said he would have apologized to the gull too) — `meet_mikoto` (Tag 1) [wenn follow_nathan && follow_baylee]
-- Haltung abel→baylee +1 (Traded a hat-brim greeting) — `ferry_abel` (Tag 1) [wenn follow_baylee]
-- Haltung baylee→abel +1 (Traded a hat-brim greeting) — `ferry_abel` (Tag 1) [wenn follow_baylee]
-- Haltung rana→baylee +1 (Told Nathan to leave her be) — `meet_rana` (Tag 1) [wenn follow_nathan && follow_baylee]
-- Haltung gideon→baylee -1 (Baylee faced him down over the carrying terms.) — `ferry_docks` (Tag 1)
-- Haltung baylee→nathan +1 (Nathan admitted in the dark that he is scared all the time) — `first_night` (Tag 1)
-- Haltung nathan→baylee +1 (Baylee called him friendly, not annoying) — `meet_nathan` (Tag 1) [Option „"And what did four boys and one bathroom say when y…]
-- Haltung freddie→baylee +1 (Said the seaweed suits her) — `ferry_freddie` (Tag 1) [wenn follow_nathan && follow_baylee]
-- Haltung viktor→baylee +1 (Baylee knew a good knot when he saw one) — `meet_viktor` (Tag 1) [wenn follow_nathan&&follow_baylee]
-- Haltung eberhart→baylee +1 (Baylee noticed his knot) — `meet_eberhart` (Tag 1) [wenn follow_nathan && follow_baylee]
-- Haltung baylee→eberhart +1 (Admired his knot and got a nod) — `meet_eberhart` (Tag 1) [wenn follow_nathan && follow_baylee]
-- Haltung trixie→baylee +1 (Said good morning to Belinda) — `meet_trixie` (Tag 1) [wenn follow_baylee]
-- Haltung sammy→baylee +1 (Said it was a good coat) — `meet_sammy` (Tag 1) [wenn follow_baylee]
-- Haltung tobias→baylee +1 (Apologized for Nathan) — `meet_tobias` (Tag 1) [wenn follow_baylee]
-- Haltung dmitri→baylee +1 (Hushed the noise for him) — `meet_dmitri` (Tag 1) [wenn follow_baylee]
-- Haltung fiona→baylee +1 (Agreed to mind Branden for her evening) — `tod_invite` (Tag 3)
-- Haltung branden→baylee +1 (Spent the evening at cards with him) — `tod_night` (Tag 3)
-- Haltung eloise→baylee +1 (He agreed with every color she named) — `pl_r2_opponents` (Tag 1)
+- Haltung mikoto→baylee +1 (Said he would have apologized to the gull too) — `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn follow_nathan && follow_baylee]
+- Haltung abel→baylee +1 (Traded a hat-brim greeting) — `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [wenn follow_baylee]
+- Haltung baylee→abel +1 (Traded a hat-brim greeting) — `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [wenn follow_baylee]
+- Haltung rana→baylee +1 (Told Nathan to leave her be) — `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [wenn follow_nathan && follow_baylee]
+- Haltung gideon→baylee -1 (Baylee faced him down over the carrying terms.) — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- Haltung baylee→nathan +1 (Nathan admitted in the dark that he is scared all the time) — `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“)
+- Haltung nathan→baylee +1 (Baylee called him friendly, not annoying) — `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"And what did four boys and one bathroom say when y…]
+- Haltung freddie→baylee +1 (Said the seaweed suits her) — `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [wenn follow_nathan && follow_baylee]
+- Haltung viktor→baylee +1 (Baylee knew a good knot when he saw one) — `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn follow_nathan&&follow_baylee]
+- Haltung eberhart→baylee +1 (Baylee noticed his knot) — `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) [wenn follow_nathan && follow_baylee]
+- Haltung baylee→eberhart +1 (Admired his knot and got a nod) — `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) [wenn follow_nathan && follow_baylee]
+- Haltung trixie→baylee +1 (Said good morning to Belinda) — `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [wenn follow_baylee]
+- Haltung sammy→baylee +1 (Said it was a good coat) — `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [wenn follow_baylee]
+- Haltung tobias→baylee +1 (Apologized for Nathan) — `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [wenn follow_baylee]
+- Haltung dmitri→baylee +1 (Hushed the noise for him) — `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [wenn follow_baylee]
+- Haltung fiona→baylee +1 (Agreed to mind Branden for her evening) — `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“)
+- Haltung branden→baylee +1 (Spent the evening at cards with him) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- Haltung eloise→baylee +1 (He agreed with every color she named) — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
 - Haltung baylee→sunny +1 (Offered to teach him to swim and didn't laugh) — Freetime baylee [Option „"Sunny will teach you."“]
 - Haltung baylee→branden +1 (Spent the evening playing cards with him) — Freetime baylee
 
 ### Flags rund um Baylee Halvorsen (gesetzt → gelesen)
 
-- `baylee_barn_door` ← `meet_baylee` (Tag 1) → `meet_baylee` (Tag 1)
-- `baylee_cant_swim` ← `meet_baylee` (Tag 1) → `meet_baylee` (Tag 1), Freetime baylee, Freetime sunny
-- `baylee_carried` ← `ferry_docks` (Tag 1) → `ferry_docks` (Tag 1)
-- `baylee_from_farm` ← `meet_baylee` (Tag 1) → `meet_baylee` (Tag 1)
-- `baylee_game_offered` ← `meet_baylee` (Tag 1) → `meet_baylee` (Tag 1)
-- `baylee_gave_chimera` ← `meet_baylee` (Tag 1) → nirgends gelesen
-- `baylee_gift_refused` ← `meet_baylee` (Tag 1) → nirgends gelesen
-- `baylee_room_feel` ← `meet_baylee` (Tag 1) → `meet_baylee` (Tag 1)
-- `baylee_room_talked` ← `meet_baylee` (Tag 1) → `meet_baylee` (Tag 1)
-- `baylee_said_deck` ← `meet_baylee` (Tag 1) → `meet_baylee` (Tag 1)
+- `baylee_barn_door` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
+- `baylee_cant_swim` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“), Freetime baylee, Freetime sunny
+- `baylee_carried` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `baylee_from_farm` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
+- `baylee_game_offered` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
+- `baylee_gave_chimera` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → nirgends gelesen
+- `baylee_gift_refused` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → nirgends gelesen
+- `baylee_room_feel` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
+- `baylee_room_talked` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
+- `baylee_said_deck` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
 - `bond_baylee` ← System 96-lanes.js → nirgends gelesen
-- `chal_baylee_no` ← `meet_baylee` (Tag 1) → nirgends gelesen
+- `chal_baylee_no` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → nirgends gelesen
 - `cr_wish_baylee` ← System 96-lanes.js → nirgends gelesen
-- `deck_skipped_baylee` ← `meet_baylee` (Tag 1) → nirgends gelesen
-- `flag_baylee_chat` ← `meet_baylee` (Tag 1) → `meet_baylee` (Tag 1)
-- `flag_baylee_game` ← `meet_baylee` (Tag 1) → `meet_baylee` (Tag 1)
-- `follow_baylee` ← `ferry_prologue` (Tag 1) → `deck_rail` (Tag 1), `deck_collars` (Tag 1), `deck_lighthouse` (Tag 1), `deck_seasick` (Tag 1), +53
+- `deck_skipped_baylee` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → nirgends gelesen
+- `flag_baylee_chat` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
+- `flag_baylee_game` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) → `deck_rail` (Tag 1, „An der Bugreling“), `deck_collars` (Tag 1, „Kragen zählen auf dem Vordeck“), `deck_lighthouse` (Tag 1, „Der Leuchtturm am Südkliff“), `deck_seasick` (Tag 1, „Seekrankheit spielen“), +53
 - `rc_ask_baylee` ← System 95-recipes.js → nirgends gelesen
-- `rel_nathan_baylee` ← `ferry_docks` (Tag 1) → nirgends gelesen
-- `told_baylee_nerves` ← `meet_baylee` (Tag 1) → nirgends gelesen
+- `rel_nathan_baylee` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) → nirgends gelesen
+- `told_baylee_nerves` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → nirgends gelesen
 
 Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
 <!-- GEN:END -->

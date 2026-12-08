@@ -44,85 +44,85 @@ TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
 
 ### Auftritte in erzählten Szenen (17)
 
-- Tag 1 08:00 · `meet_jessica` (character/optional, 118 Zeilen)
-- Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 5 Zeilen)
-- Tag 1 10:40 · `ferry_docks` (spine/optional, 3 Zeilen)
-- Tag 1 13:56 · `pl_r1_opponents` (spine/mandatory, 8 Zeilen)
-- Tag 1 14:30 · `placement_r2` (spine/optional, 3 Zeilen)
-- Tag 1 14:40 · `pl_r2_opponents` (spine/mandatory, 6 Zeilen)
-- Tag 1 15:24 · `pl_r3_opponents` (spine/mandatory, 4 Zeilen)
-- Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen)
-- Tag 3 21:45 · `tod_night` (side/optional, 21 Zeilen)
-- Tag 5 20:05 · `bf_dance` (side/mandatory, 3 Zeilen)
-- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `or_tour_rare_tower_talks`, `rl_auction`, `date_fiona`, `bf_crowd`, `bf_round`
+- Tag 1 08:00 · `meet_jessica` (character/optional, 118 Zeilen) — Am Heck sitzt Jessica Montclair kerzengerade im Liegestuhl neben drei Lederschatullen und wartet ab, wie Rowan sie anspricht; als Ashton von der Reling aus Zei…
+- Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 5 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
+- Tag 1 10:40 · `ferry_docks` (spine/mandatory, 3 Zeilen) — Kapitän Stroud zählt alle von Bord, Rowan betritt den Steg und lernt Cati von der Post kennen. Auf dem Quad begrüßt Kanzlerin Vicar den Jahrgang, Octavia Sterl…
+- Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 8 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
+- Tag 1 14:29 · `placement_r2` (spine/mandatory, 3 Zeilen) — Zweite Runde am selben Feature-Tisch. Je nach Ergebnis gegen Rana spielt Rowan gegen eine von neun festgelegten Gegnerinnen bzw. Gegnern; danach ist er mit 0, …
+- Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 6 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
+- Tag 1 15:24 · `pl_r3_opponents` (spine/optional, 4 Zeilen) — Nach Runde 3 warten alle auf die Karten. Rowans letzter Gegner kommentiert das Spiel, Rana und Nathan nennen ihre Bilanzen, Inya kommt auf ihn zu. Nach den Ran…
+- Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
+- Tag 3 21:45 · `tod_night` (side/mandatory, 21 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 5 20:05 · `bf_dance` (spine/skippable, 3 Zeilen) — Nach dem Singen tragen Rafa und Baylee ein Bankett auf ausgehängten Bungalowtüren heran, Ed spielt seine drei Akkorde, Jessica holt ihre Geige, Tobias erkennt …
+- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `rl_auction`, `or_tour_rare_tower_talks`, `date_fiona`, `bf_crowd`, `bf_round`
 
 ### Kennenlernen (`met_jessica`)
 
-- **Sicher** kennengelernt in: `ferry_arrival` (Tag 1), `pl_r1_opponents` (Tag 1), `pl_r3_opponents` (Tag 1). Ab dann stellt sich Jessica Montclair **nie wieder vor**.
-- Möglich auch in: `meet_jessica` (Tag 1), `placement_r2` (Tag 1), `tod_night` (Tag 3), `pl_r1_opponents` (Tag 1), Freetime jessica
+- **Sicher** kennengelernt in: `placement_r2` (Tag 1, „Placement Runde 2“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Jessica Montclair **nie wieder vor**.
+- Möglich auch in: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Freetime jessica
 
 ### Was Rowan über Jessica Montclair erfahren kann (64 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
-- `jessica_habit` [habit] 'How lovely', which can mean three different things — *möglich*: `placement_r2` (Tag 1) [Sieg]; `meet_jessica` (Tag 1) [Option „"Three caskets of jewelry. Is the deck the same idea — everything you o…]; `pl_r2_watch` (Tag 1); Freetime jessica [Option „"You made a good wall."“]
+- `jessica_habit` [habit] 'How lovely', which can mean three different things — *möglich*: `placement_r2` (Tag 1, „Placement Runde 2“) [Sieg]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"Three caskets of jewelry. Is the deck the same idea — everything you o…]; `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“); Freetime jessica [Option „"You made a good wall."“]
 - `jessica_x_anime` [hobby] She saw the Ghibli films with a governess and Spy x Family on a long flight, and calls them 'animated features', kindly. — *möglich*: Freetime bex [wenn !!s.vars && s.vars.bxr_who === id && s.vars.bxr_k === key]
-- `jessica_x_ashton` [relation] She is not as indifferent to Ashton Beaumont-Lyle as she says, and would not tell him so. — **sicher**: `pl_r1_opponents` (Tag 1), `pl_r3_opponents` (Tag 1)
-- `jessica_x_commentary_track` [history] She is on the Auxiliary track, studying commentary. — *möglich*: `meet_jessica` (Tag 1) [Option „"Why a card academy? You don't look like someone who was short of place…]; `meet_jessica` (Tag 1) [wenn !met_jessica]
-- `jessica_x_dated_ashton` [relation] She and Ashton Beaumont-Lyle were together for one season in the city, last spring. — *möglich*: `meet_jessica` (Tag 1); `meet_ashton` (Tag 1) [Option „"Why her? She's barely looked at you."“ › wenn !chat_ashton_3]; `tod_night` (Tag 3) [Option „Towards Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › Option…]
+- `jessica_x_ashton` [relation] She is not as indifferent to Ashton Beaumont-Lyle as she says, and would not tell him so. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“)
+- `jessica_x_commentary_track` [history] She is on the Auxiliary track, studying commentary. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"Why a card academy? You don't look like someone who was short of place…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn !met_jessica]
+- `jessica_x_dated_ashton` [relation] She and Ashton Beaumont-Lyle were together for one season in the city, last spring. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“); `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"Why her? She's barely looked at you."“ › wenn !chat_ashton_3]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › Option…]
 - `jessica_x_desk_with_marit` [relation] In Casting and Media she shares the commentary desk with Marit Solberg, who made her laugh in public for the first time since she was eleven. — *möglich*: Freetime jessica
-- `jessica_x_dorm` [history] She lives in the Spectral Tower. — *möglich*: `ferry_docks` (Tag 1)
-- `jessica_x_ended_by_letter` [relation] She says she ended it with Ashton, by letter. — *möglich*: `meet_jessica` (Tag 1)
-- `jessica_x_guards_caskets` [habit] She will not let her three caskets out of her hand, let alone into the luggage cage. — *möglich*: `meet_jessica` (Tag 1) [Option „Ask about the caskets.“ › wenn !chat_jessica_2 && (FMET("jessica")(s) |…]
-- `jessica_x_let_ashton_version` [relation] In front of everyone she let Ashton keep his version of their break-up: that he ended it. — *möglich*: `tod_night` (Tag 3) [Option „Towards Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › Option…]
-- `jessica_x_off_the_list` [plan] She came to the Academy to do something that was not on her family's list. — *möglich*: `meet_jessica` (Tag 1) [Option „"Why a card academy? You don't look like someone who was short of place…]
-- `jessica_x_practices_jokes` [habit] She is practicing making small jokes. — *möglich*: `meet_jessica` (Tag 1) [Option „Ask about the caskets.“ › wenn !chat_jessica_2 && (FMET("jessica")(s) |…]
-- `jessica_x_rarely_invited` [history] She plans outings for other people but is hardly ever invited on one. — *möglich*: `meet_jessica` (Tag 1) [Option „"You said you planned this crossing down to the chair. Do you plan ever…]
-- `jessica_x_respectable` [history] She says she was sent to the Academy to be respectable. — **sicher**: `pl_r3_opponents` (Tag 1); *möglich*: Freetime jessica; Freetime jessica [Option „"Why tell nobody?"“]
-- `jessica_x_spectral` [history] She lives in Spectral Tower, on the Auxiliary track. — *möglich*: `pl_r1_opponents` (Tag 1) [wenn !s.flags["met_" + id]]
-- `jessica_x_spectral_tower` [history] She lives in the Spectral Tower, second floor, with a view of the volcano. — *möglich*: `meet_jessica` (Tag 1); `meet_jessica` (Tag 1) [wenn !met_jessica]
-- `jessica_x_swallow_charm` [family] Her swallow charm was her grandmother's: swallows come back. — *möglich*: `meet_jessica` (Tag 1) [Option „"That swallow on your chain. Was it chosen for today?"“ › wenn !chat_je…]
-- `jessica_x_third_casket` [history, tief] Her third casket holds something of her grandmother's that is not jewelry; she will not say what. — *möglich*: `tod_night` (Tag 3) [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › Opt…]
+- `jessica_x_dorm` [history] She lives in the Spectral Tower. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `jessica_x_ended_by_letter` [relation] She says she ended it with Ashton, by letter. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- `jessica_x_guards_caskets` [habit] She will not let her three caskets out of her hand, let alone into the luggage cage. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „Ask about the caskets.“ › wenn !chat_jessica_2 && (FMET("jessica")(s) |…]
+- `jessica_x_let_ashton_version` [relation] In front of everyone she let Ashton keep his version of their break-up: that he ended it. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › Option…]
+- `jessica_x_off_the_list` [plan] She came to the Academy to do something that was not on her family's list. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"Why a card academy? You don't look like someone who was short of place…]
+- `jessica_x_practices_jokes` [habit] She is practicing making small jokes. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „Ask about the caskets.“ › wenn !chat_jessica_2 && (FMET("jessica")(s) |…]
+- `jessica_x_rarely_invited` [history] She plans outings for other people but is hardly ever invited on one. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"You said you planned this crossing down to the chair. Do you plan ever…]
+- `jessica_x_respectable` [history] She says she was sent to the Academy to be respectable. — *möglich*: `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); Freetime jessica; Freetime jessica [Option „"Why tell nobody?"“]
+- `jessica_x_spectral` [history] She lives in Spectral Tower, on the Auxiliary track. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn !s.flags["met_" + id]]
+- `jessica_x_spectral_tower` [history] She lives in the Spectral Tower, second floor, with a view of the volcano. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“); `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn !met_jessica]
+- `jessica_x_swallow_charm` [family] Her swallow charm was her grandmother's: swallows come back. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"That swallow on your chain. Was it chosen for today?"“ › wenn !chat_je…]
+- `jessica_x_third_casket` [history, tief] Her third casket holds something of her grandmother's that is not jewelry; she will not say what. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › Opt…]
 - `jessica_x_town_with_georgie` [relation] On the town Saturday she took Georgie on the cart, left her in Café Cantrip for an hour and forty minutes while she tried on eleven hats, and bought one, for Georgie. — *möglich*: Freetime georgie; Freetime jessica
-- `jessica_1` [trait] She brought three caskets to the island and wears a different piece of jewelry every day. — **sicher**: `ferry_arrival` (Tag 1), `pl_r1_opponents` (Tag 1); *möglich*: `ferry_prologue` (Tag 1); `meet_jessica` (Tag 1); `ferry_docks` (Tag 1); `meet_jessica` (Tag 1) [Option „"That swallow on your chain. Was it chosen for today?"“ › wenn !chat_je…]; +3
-- `jessica_2` [trait] She plans outings — picnics, harbor walks, dinners — with the care other students give to deck lists. — *möglich*: `meet_jessica` (Tag 1) [Option „"You said you planned this crossing down to the chair. Do you plan ever…]; Freetime jessica
+- `jessica_1` [trait] She brought three caskets to the island and wears a different piece of jewelry every day. — **sicher**: `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“); `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"That swallow on your chain. Was it chosen for today?"“ › wenn !chat_je…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn !met_jessica]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [wenn tod_jessica_known]; +2
+- `jessica_2` [trait] She plans outings — picnics, harbor walks, dinners — with the care other students give to deck lists. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"You said you planned this crossing down to the chair. Do you plan ever…]; Freetime jessica
 - `jessica_3` [trait] She brushes the wild hair of the fourteen-year-old in the next suite every morning, pins her feather straight and checks her homework. — *möglich*: Freetime jessica
-- `jessica_4` [trait] She speaks four languages and reads the financial pages before breakfast. — *möglich*: `tod_night` (Tag 3) [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › Opt…]
-- `jessica_5` [trait] She loses duels gracefully and far less often than her rank suggests she should win. — *möglich*: `meet_jessica` (Tag 1); Freetime jessica
-- `jessica_6` [trait] Every piece of jewelry has a name and a story, and she tells them like introductions. — *möglich*: `tod_night` (Tag 3); Freetime jessica [Option „"That's a lovely brooch."“]
+- `jessica_4` [trait] She speaks four languages and reads the financial pages before breakfast. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › Opt…]
+- `jessica_5` [trait] She loses duels gracefully and far less often than her rank suggests she should win. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“); Freetime jessica
+- `jessica_6` [trait] Every piece of jewelry has a name and a story, and she tells them like introductions. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: Freetime jessica [Option „"That's a lovely brooch."“]
 - `jessica_7` [trait] She has never cooked a meal, and is secretly taking lessons from Mama Odalys on Thursdays. — **offen**
 - `jessica_8` [trait] Her late grandmother Eugénie, who once sat at a commentary desk herself, taught her that a lady is never in a hurry and never in debt; she repeats only the first half. — *möglich*: Freetime georgie
-- `jessica_9` [trait] She would like, once, to be surprised by someone, and has almost stopped expecting it. — *möglich*: `tod_night` (Tag 3) [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › wen…]
+- `jessica_9` [trait] She would like, once, to be surprised by someone, and has almost stopped expecting it. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › wen…]
 - `jessica_10` [trait] There is a piece missing from the second casket that she will not talk about. — **offen**
-- `jessica_11` [trait] She plays the violin to concert standard and brought it to the island in the third of her trunks, in a case with a blue ribbon. — **sicher**: `bf_dance` (Tag 5)
-- `jessica_x_held_shell` [event] At the Bonfire Mixer she held the talking shell for nearly a minute and said that she likes being asked. Nobody laughed. — **sicher**: `bf_round` (Tag 5); *möglich*: Freetime jessica
+- `jessica_11` [trait] She plays the violin to concert standard and brought it to the island in the third of her trunks, in a case with a blue ribbon. — *möglich*: `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
+- `jessica_x_held_shell` [event] At the Bonfire Mixer she held the talking shell for nearly a minute and said that she likes being asked. Nobody laughed. — *möglich*: `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“); Freetime jessica
 - `jessica_x_late_from_tod` [event] She and Ashton came back up to the Tower at twenty to one after Fiona's Truth or Dare, shoes full of sand; Anni wrote it in her book, smaller than usual. — *möglich*: Freetime jessica; Freetime anni; Freetime ashton
-- `jessica_x_other_half` [event] She came down to the Commons bonfire 'to see how the other half lives', meaning to stay for one song, and stayed much longer. — **sicher**: `bf_crowd` (Tag 5)
-- `jessica_x_placement` [event] She went 2–1 in the placements. — **sicher**: `pl_r3_opponents` (Tag 1); *möglich*: `pl_board` (Tag 1) [wenn PL_PH(s) === p]; Freetime jessica
-- `jessica_x_placement_r1` [event] She beat Ashton in her first placement game. — **sicher**: `pl_r1_opponents` (Tag 1); *möglich*: `pl_r2_opponents` (Tag 1) [wenn X2(s) === "jessica"]
-- `jessica_x_placement_r2` [event] She lost to Branden in her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1) [wenn X2(s) !== "jessica"]
+- `jessica_x_other_half` [event] She came down to the Commons bonfire 'to see how the other half lives', meaning to stay for one song, and stayed much longer. — *möglich*: `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“)
+- `jessica_x_placement` [event] She went 2–1 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); Freetime jessica
+- `jessica_x_placement_r1` [event] She beat Ashton in her first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) === "jessica"]
+- `jessica_x_placement_r2` [event] She lost to Branden in her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) !== "jessica"]
 - `jessica_x_week1_rise` [event] On the first printed sheet she moved up nine places and told nobody but Rowan. — *möglich*: Freetime jessica
-- `jessica_x_ashton_rehearsed` [opinion] She thinks Ashton is not a bad man, only a rehearsed one. — *möglich*: `meet_jessica` (Tag 1)
-- `jessica_x_commentary_view` [opinion] Her idea of commentary: say the thing that happened, then be quiet. — *möglich*: `meet_jessica` (Tag 1) [Option „"What would you have said instead?"“]
+- `jessica_x_ashton_rehearsed` [opinion] She thinks Ashton is not a bad man, only a rehearsed one. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- `jessica_x_commentary_view` [opinion] Her idea of commentary: say the thing that happened, then be quiet. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"What would you have said instead?"“]
 - `jessica_x_composure` [opinion] Ms. Laurent's line stayed with her: composure on camera is a profession, not a temperament. She had always been told it was a duty. — *möglich*: Freetime jessica [Option „"Anything from orientation worth keeping?"“ › wenn s.day > 2 || s.minut…]
-- `jessica_x_fond_of_ashton` [opinion] She is fond of Ashton the way one is fond of a mistake that taught her something. — *möglich*: `meet_jessica` (Tag 1) [Option „"Ashton tells it the other way round. He says he ended it."“ › wenn !ch…]
-- `jessica_x_rates_cas` [opinion] She thinks Cas is a good, kind commentator, but a sentence behind the play. — *möglich*: `meet_jessica` (Tag 1) [Option „"Why a card academy? You don't look like someone who was short of place…]
-- `jessica_want` [want, tief] To be chosen for herself by someone who had to cross the room to do it — and never again to depend on a man's money. — *möglich*: `meet_jessica` (Tag 1) [Option „"May I keep you company for a while? I'm not much of a talker, but I'd …]
+- `jessica_x_fond_of_ashton` [opinion] She is fond of Ashton the way one is fond of a mistake that taught her something. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"Ashton tells it the other way round. He says he ended it."“ › wenn !ch…]
+- `jessica_x_rates_cas` [opinion] She thinks Cas is a good, kind commentator, but a sentence behind the play. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"Why a card academy? You don't look like someone who was short of place…]
+- `jessica_want` [want, tief] To be chosen for herself by someone who had to cross the room to do it — and never again to depend on a man's money. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"May I keep you company for a while? I'm not much of a talker, but I'd …]
 - `jessica_x_be_listened_to` [want, tief] She would like to be the one people notice they had been listening to. — *möglich*: Freetime jessica [Option „"I'd watch the two of you."“]
 - `jessica_fear` [fear, tief] Ending up exactly what her mother planned: an ornament sold to cover a debt. — **offen**
-- `jessica_like_1` [like] Being formally invited: a time, a place, a plan — *möglich*: `meet_jessica` (Tag 1) [Option „"You said you planned this crossing down to the chair. Do you plan ever…]; `meet_jessica` (Tag 1) [Option „"We've docked. You told me to ask you again about a game."“ › wenn jess…]; `tod_night` (Tag 3); `tod_night` (Tag 3) [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › Opt…]; `meet_jessica` (Tag 1) [wenn !jessica_game_promised]; +3
+- `jessica_like_1` [like] Being formally invited: a time, a place, a plan — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"You said you planned this crossing down to the chair. Do you plan ever…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"We've docked. You told me to ask you again about a game."“ › wenn jess…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › Opt…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn !jessica_game_promised]; +3
 - `jessica_like_2` [like] Handmade or thought-out gestures over bought ones — **offen**
-- `jessica_like_3` [like] Compliments on a specific choice (a piece, a phrase, a play) — *möglich*: `meet_jessica` (Tag 1) [Option „"That swallow on your chain. Was it chosen for today?"“ › wenn !chat_je…]
+- `jessica_like_3` [like] Compliments on a specific choice (a piece, a phrase, a play) — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"That swallow on your chain. Was it chosen for today?"“ › wenn !chat_je…]
 - `jessica_like_4` [like] Being asked her opinion on something serious — *möglich*: Freetime jessica [Option „"What does a commentator actually need?"“]
 - `jessica_like_5` [like] Good manners toward staff and toward Georgie — **offen**
 - `jessica_like_6` [like] Patience — letting her set the pace of the evening — **offen**
 - `jessica_like_7` [like] Being admired openly and without apology — **offen**
-- `jessica_like_8` [like] Punctuality — *möglich*: `meet_jessica` (Tag 1) [Option „"You said you planned this crossing down to the chair. Do you plan ever…]; `meet_jessica` (Tag 1) [Option „"We've docked. You told me to ask you again about a game."“ › wenn jess…]
-- `jessica_x_brooch_agathe` [like] Her jet brooch is called Agathe and 'has been to four funerals and enjoyed every one of them'. — *möglich*: `tod_night` (Tag 3)
+- `jessica_like_8` [like] Punctuality — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"You said you planned this crossing down to the chair. Do you plan ever…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"We've docked. You told me to ask you again about a game."“ › wenn jess…]
+- `jessica_x_brooch_agathe` [like] Her jet brooch is called Agathe and 'has been to four funerals and enjoyed every one of them'. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - `jessica_x_watches_craft` [like] She finds it restful to watch somebody be very good at a small thing. — *möglich*: Freetime jessica
-- `jessica_dislike_1` [dislike] Being grabbed at, rushed or presumed upon — *möglich*: `meet_jessica` (Tag 1) [Option „Ask about the caskets.“ › wenn !chat_jessica_2 && (FMET("jessica")(s) |…]; Freetime jessica [Option „Take the stick out of her hand and do it for her.“ › wenn s.day === 5]
+- `jessica_dislike_1` [dislike] Being grabbed at, rushed or presumed upon — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „Ask about the caskets.“ › wenn !chat_jessica_2 && (FMET("jessica")(s) |…]; Freetime jessica [Option „Take the stick out of her hand and do it for her.“ › wenn s.day === 5]
 - `jessica_dislike_2` [dislike] Vulgar remarks about her figure — **offen**
-- `jessica_dislike_3` [dislike] Being treated as stupid, or as a purse — *möglich*: `meet_jessica` (Tag 1) [Option „"Why a card academy? You don't look like someone who was short of place…]; Freetime jessica [Option „"Seven o'clock and a man who pours your water. Must be nice."“]; Freetime jessica [Option „"That's a lovely brooch."“ › Option „"It must have cost a fortune."“]
+- `jessica_dislike_3` [dislike] Being treated as stupid, or as a purse — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"Why a card academy? You don't look like someone who was short of place…]; Freetime jessica [Option „"Seven o'clock and a man who pours your water. Must be nice."“]; Freetime jessica [Option „"That's a lovely brooch."“ › Option „"It must have cost a fortune."“]
 - `jessica_dislike_4` [dislike] Pity — *möglich*: Freetime jessica [Option „"Must be hard, being watched all the time up there."“]
 - `jessica_dislike_5` [dislike] Lateness without a message — **offen**
 - `jessica_dislike_6` [dislike] Men who talk over her at the commentary desk — **offen**
@@ -130,48 +130,48 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `jessica_secret` [secret, tief] The Montclair fortune is gone. Her father, Armand, mortgaged the house, the vineyard and finally the name into a private-credit scheme that collapsed eighteen months ago; it is not public yet because the creditors are also old friends and nobody wants the scene. Her mother has retreated to a lakeside city abroad and the conviction that Jessica will marry it all better. The caskets are not vanity: two hold grandmother Eugénie's jewels, left to Jessica personally, the only assets no creditor can touch — and her entire tuition, allowance and escape fund. The third holds no jewelry at all but Eugénie's old tournament deck and scorebooks: her grandmother was the commentator at the very first Kaboom Alpha exhibition and was laughed off the desk for being 'decorative'. Jessica reads a board better than half the CP year and hides it; putting a Montclair back on the microphone, taken seriously this time, is the real ambition under the dating plans. She pawns one piece at a time, discreetly, at the Port Mulligan pawn shop (first on Day 13), choosing the ones with the weakest stories and grieving each anyway. She chose the Auxiliary major, commentary track, because a beautiful, composed woman who understands money can earn her own living in front of a camera, and she intends to. So: the 'lady who invests more in dating plans than in dueling' is partly a role she was bred for, partly real pleasure — she does love attention, loves being looked at, sees nothing shameful in the low necklines or in enjoying desire — and partly a survival strategy she despises: her family expects a rich husband, and Ashton Beaumont-Lyle was the audition she walked out of by letter. Her contradiction is that the most 'kept'-looking woman on the island is quietly the most financially literate and the most alone with it. She is smarter than she lets on because letting on has never been safe. Private joke: she grades men's approaches out of ten in a tiny notebook, in a foreign language; Rowan's first entry is a question mark.
 Why she is the deepest route: she must be COURTED — invited, planned for, surprised — by a boy who has no money, and must discover that courtship is attention, not expenditure; and he must discover that she is not a prize but a person doing arithmetic in the dark. The turn in her route is the pawn ticket. If Rowan finds out and treats her as fallen, or as a damsel to rescue with coins, the route dies. If he treats her as she is — proud, frightened, competent — she stops performing.
 Dark turn: she is not brave about monsters and does not pretend to be. Once the collapses begin she sleeps with the lamp on and the caskets under the bed, and looks after Georgie with fierce practical tenderness. Marrow notices her (name, face, need of money) around Day 70 and offers her a 'presenter contract' with strings; whether she takes it depends on whether anyone has shown her she has another option. Late in the year she is the one who can talk to boards, lawyers and cameras as an equal, and that turns out to be a weapon. — **offen**
-- `jessica_deck` [deck] Plays Dowry (Gold & Artifacts, Teocuilatl). — *möglich*: `placement_r2` (Tag 1)
+- `jessica_deck` [deck] Plays Dowry (Gold & Artifacts, Teocuilatl). — **sicher**: `placement_r2` (Tag 1, „Placement Runde 2“)
 
 ### Was Jessica Montclair über Rowan erfahren kann
 
-- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — **sicher** `ship_figures_it_out` (Tag 1); `ferry_docks` (Tag 1)
-- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — **sicher** `ship_figures_it_out` (Tag 1); `meet_jessica` (Tag 1)
-- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — `meet_jessica` (Tag 1); `ferry_docks` (Tag 1)
-- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `meet_jessica` (Tag 1) [Option „"My aunt. She runs a laundromat. Two weeks ago I was still fo…]; `tod_night` (Tag 3) [Option „"Truth."“ › Option „"A dryer. At my aunt's laundromat. Then I…]; `tod_night` (Tag 3) [Option „"My aunt leaves the laundromat light on when I'm out. Same th…]; `tod_night` (Tag 3) [Option „Towards Inya.“ › wenn !tod_asked_inya && !tod_dared_inya › Op…]; +1
-- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — `meet_jessica` (Tag 1) [Option „"My aunt. She runs a laundromat. Two weeks ago I was still fo…]
-- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1)
-- `rowan_deck` Plays Gather That Storm!. — `placement_r2` (Tag 1)
-- `rowan_x_fast_deck` His deck is very fast; he finishes games long before most tables. — `placement_r2` (Tag 1); `pl_r2_opponents` (Tag 1) [wenn X2(s) === "jessica" && !R2W(s)]
-- `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — `placement_r2` (Tag 1)
-- `cas_1` He commentates whatever is in front of him, in a caster's voice, whether or not anyone is listening. — `meet_jessica` (Tag 1) [Option „"Why a card academy? You don't look like someone who was shor…]
-- `ashton_x_says_he_ended` He claims that he was the one who ended it with Jessica. — `meet_jessica` (Tag 1) [Option „"Ashton tells it the other way round. He says he ended it."“ …]
-- `rowan_x_freddie_jump` He held Freddie's jacket and told her to go when she dived off the ferry. — **sicher** `ferry_arrival` (Tag 1)
-- `rowan_x_slept_with_freya` He sometimes spends the night with Freya in Bungalow 2; both say it is casual. — `tod_night` (Tag 3) [wenn TOD_FS(s) && freya_open_secret]
-- `rowan_x_freya_porch` He spends evenings on Freya's porch. — `tod_night` (Tag 3) [wenn !TOD_FS(s) && !TOD_FN(s) && freya_kissed]
-- `rowan_x_declined_freya` He turned Freya down, kindly, and they stayed friends. — `tod_night` (Tag 3) [wenn !TOD_FS(s) && (freya_declined || freya_friends)]
-- `rowan_x_fiona_candle` On the ferry he kept Fiona's candle alight for her in a high wind. — `tod_night` (Tag 3) [wenn fiona_ferry_candle]
-- `rowan_x_tod_thought_freya` At Fiona's Truth or Dare he said Freya was the one he had thought about kissing. — `tod_night` (Tag 3) [Option „"Truth."“ › Option „"You."“ › wenn TOD_AFF(s, id) >= 20]
-- `rowan_x_tod_thought_pippa` At Fiona's Truth or Dare he said Pippa was the one he had thought about kissing. — `tod_night` (Tag 3) [Option „"Truth."“ › Option „"Pippa."“ › wenn TOD_AFF(s, id) >= 20]
-- `rowan_x_tod_thought_fiona` At Fiona's Truth or Dare he said Fiona was the one he had thought about kissing. — `tod_night` (Tag 3) [Option „"Truth."“ › Option „"Fiona."“ › wenn TOD_AFF(s, id) >= 20]
-- `rowan_x_tod_thought_ashton` At Fiona's Truth or Dare he named Ashton, dryly, as the one he had thought about kissing. — `tod_night` (Tag 3) [Option „"Truth."“ › Option „"Ashton. Somebody ought to."“ › wenn TOD_…]
-- `rowan_x_tod_thought_marit` At Fiona's Truth or Dare he said Marit was the one he had thought about kissing. — `tod_night` (Tag 3) [Option „"Truth."“ › Option „"Marit."“ › wenn TOD_AFF(s, id) >= 20]
-- `rowan_x_tod_thought_inya` At Fiona's Truth or Dare he said Inya was the one he had thought about kissing. — `tod_night` (Tag 3) [Option „"Truth."“ › Option „"Inya."“ › wenn TOD_AFF(s, id) >= 20]
-- `rowan_x_tod_kiss_freya` On a dare at Fiona's bonfire he kissed Freya. — `tod_night` (Tag 3) [Option „"Dare."“ › Option „"You, then."“ › wenn TOD_AFF(s, id) >= 20]
-- `rowan_x_kissed_freya` He has kissed Freya. — `tod_night` (Tag 3) [Option „"Dare."“ › Option „"You, then."“ › wenn TOD_AFF(s, id) >= 20 …]
-- `rowan_x_tod_kiss_pippa` On a dare at Fiona's bonfire he kissed Pippa on the cheek. — `tod_night` (Tag 3) [Option „"Dare."“ › Option „Kiss Pippa on the cheek.“ › wenn TOD_AFF(s…]
-- `rowan_x_tod_kiss_marit` On a dare at Fiona's bonfire he kissed Marit on the cheek. — `tod_night` (Tag 3) [Option „"Dare."“ › Option „Ask Marit, across the fire, if she'll let …]
-- `rowan_x_tod_kiss_inya` At Fiona's Truth or Dare he asked Inya, on Freya's dare, and she kissed him: 'Now it's not a dare, it's a dec… — `tod_night` (Tag 3) [Option „"Dare."“ › Option „Ask Inya, across the fire, if she wants to…]; `tod_night` (Tag 3) [Option „"Dare."“ › wenn !tod_inya_over && (tod_kissed_inya || tod_nam…]
-- `rowan_x_tod_kiss_fiona_hand` On a dare at Fiona's bonfire he kissed the back of Fiona's hand. — `tod_night` (Tag 3) [Option „"Dare."“ › Option „Cross the circle and kiss the back of Fion…]
-- `rowan_x_tod_kiss_bottle` Dared to kiss somebody at Fiona's bonfire, he kissed the bottle instead. — `tod_night` (Tag 3) [Option „"Dare."“ › Option „Pick up the bottle and kiss that.“]
-- `rowan_x_tod_worst_loss` On Inya's dare at Fiona's fire he told the whole circle his worst ranked loss, move by move. — `tod_night` (Tag 3) [Option „"Dare."“ › wenn !tod_inya_over && !tod_kissed_inya && !tod_na…]
-- `rowan_x_fixed_dryer` He once broke a dryer at his aunt's laundromat, then fixed it himself (the belt). — `tod_night` (Tag 3) [Option „"Truth."“ › Option „"A dryer. At my aunt's laundromat. Then I…]
-- `rowan_x_threw_mouse` He once threw a computer mouse at a wall after a bad ranked game. — `tod_night` (Tag 3) [Option „"Truth."“ › Option „"A mouse. I threw it at a wall after a ba…]
-- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `tod_night` (Tag 3) [Option „"Dare."“ › Option „Try it.“]; `tod_night` (Tag 3) [Option „"Dare."“ › Option „"No. Not with everyone watching."“]
-- `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `tod_night` (Tag 3) [Option „"My aunt leaves the laundromat light on when I'm out. Same th…]; `bf_round` (Tag 5) [Option „Tell them about the light in the laundromat.“]
-- `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5) [Option „Tell them you learned the game on a cracked phone.“]
-- `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5) [Option „Tell them you learned the game on a cracked phone.“]
-- `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5) [Option „Tell them a tall story, and swear it's true.“]
-- `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — **sicher** `bf_round` (Tag 5)
+- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"My aunt. She runs a laundromat. Two weeks ago I was still fo…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"A dryer. At my aunt's laundromat. Then I…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"My aunt leaves the laundromat light on when I'm out. Same th…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Inya.“ › wenn !tod_asked_inya && !tod_dared_inya › Op…]; +1
+- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"My aunt. She runs a laundromat. Two weeks ago I was still fo…]
+- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `rowan_deck` Plays Gather That Storm!. — **sicher** `placement_r2` (Tag 1, „Placement Runde 2“)
+- `rowan_x_fast_deck` His deck is very fast; he finishes games long before most tables. — **sicher** `placement_r2` (Tag 1, „Placement Runde 2“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) === "jessica" && !R2W(s)]
+- `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — **sicher** `placement_r2` (Tag 1, „Placement Runde 2“)
+- `cas_1` He commentates whatever is in front of him, in a caster's voice, whether or not anyone is listening. — `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"Why a card academy? You don't look like someone who was shor…]
+- `ashton_x_says_he_ended` He claims that he was the one who ended it with Jessica. — `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"Ashton tells it the other way round. He says he ended it."“ …]
+- `rowan_x_freddie_jump` He held Freddie's jacket and told her to go when she dived off the ferry. — **sicher** `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `rowan_x_slept_with_freya` He sometimes spends the night with Freya in Bungalow 2; both say it is casual. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [wenn TOD_FS(s) && freya_open_secret]
+- `rowan_x_freya_porch` He spends evenings on Freya's porch. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [wenn !TOD_FS(s) && !TOD_FN(s) && freya_kissed]
+- `rowan_x_declined_freya` He turned Freya down, kindly, and they stayed friends. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [wenn !TOD_FS(s) && (freya_declined || freya_friends)]
+- `rowan_x_fiona_candle` On the ferry he kept Fiona's candle alight for her in a high wind. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [wenn fiona_ferry_candle]
+- `rowan_x_tod_thought_freya` At Fiona's Truth or Dare he said Freya was the one he had thought about kissing. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"You."“ › wenn TOD_AFF(s, id) >= 20]
+- `rowan_x_tod_thought_pippa` At Fiona's Truth or Dare he said Pippa was the one he had thought about kissing. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"Pippa."“ › wenn TOD_AFF(s, id) >= 20]
+- `rowan_x_tod_thought_fiona` At Fiona's Truth or Dare he said Fiona was the one he had thought about kissing. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"Fiona."“ › wenn TOD_AFF(s, id) >= 20]
+- `rowan_x_tod_thought_ashton` At Fiona's Truth or Dare he named Ashton, dryly, as the one he had thought about kissing. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"Ashton. Somebody ought to."“ › wenn TOD_…]
+- `rowan_x_tod_thought_marit` At Fiona's Truth or Dare he said Marit was the one he had thought about kissing. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"Marit."“ › wenn TOD_AFF(s, id) >= 20]
+- `rowan_x_tod_thought_inya` At Fiona's Truth or Dare he said Inya was the one he had thought about kissing. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"Inya."“ › wenn TOD_AFF(s, id) >= 20]
+- `rowan_x_tod_kiss_freya` On a dare at Fiona's bonfire he kissed Freya. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „"You, then."“ › wenn TOD_AFF(s, id) >= 20]
+- `rowan_x_kissed_freya` He has kissed Freya. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „"You, then."“ › wenn TOD_AFF(s, id) >= 20 …]
+- `rowan_x_tod_kiss_pippa` On a dare at Fiona's bonfire he kissed Pippa on the cheek. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Kiss Pippa on the cheek.“ › wenn TOD_AFF(s…]
+- `rowan_x_tod_kiss_marit` On a dare at Fiona's bonfire he kissed Marit on the cheek. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Ask Marit, across the fire, if she'll let …]
+- `rowan_x_tod_kiss_inya` At Fiona's Truth or Dare he asked Inya, on Freya's dare, and she kissed him: 'Now it's not a dare, it's a dec… — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Ask Inya, across the fire, if she wants to…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && (tod_kissed_inya || tod_nam…]
+- `rowan_x_tod_kiss_fiona_hand` On a dare at Fiona's bonfire he kissed the back of Fiona's hand. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Cross the circle and kiss the back of Fion…]
+- `rowan_x_tod_kiss_bottle` Dared to kiss somebody at Fiona's bonfire, he kissed the bottle instead. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Pick up the bottle and kiss that.“]
+- `rowan_x_tod_worst_loss` On Inya's dare at Fiona's fire he told the whole circle his worst ranked loss, move by move. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && !tod_kissed_inya && !tod_na…]
+- `rowan_x_fixed_dryer` He once broke a dryer at his aunt's laundromat, then fixed it himself (the belt). — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"A dryer. At my aunt's laundromat. Then I…]
+- `rowan_x_threw_mouse` He once threw a computer mouse at a wall after a bad ranked game. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"A mouse. I threw it at a wall after a ba…]
+- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Try it.“]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „"No. Not with everyone watching."“]
+- `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"My aunt leaves the laundromat light on when I'm out. Same th…]; `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
+- `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
+- `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
 - `georgie_x_beach_with_pippa` On Beach Day she went to the cove with Pippa, who put sun cream on her nose and told her it is allowed to win… — Freetime jessica [Option „"Georgie's winning down there."“]
 
 ### Affection zu Rowan
@@ -179,39 +179,39 @@ Dark turn: she is not brave about monsters and does not pretend to be. Once the 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("jessica", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
 - Quellen (61):
-  - +2 `meet_jessica` (Tag 1) „Crossed the deck plainly“ [Option „"Hello. I'm Rowan. I only came over to say that."“]
-  - +1 `meet_jessica` (Tag 1) „Made a joke“ [Option „"Those caskets look like they hold either jewels or a very elegant corp…]
-  - -2 `meet_jessica` (Tag 1) „Used a line“ [Option „"Forgive me, but the sea has never looked less beautiful than it does n…]
-  - +1 `meet_jessica` (Tag 1) „Asked what she thought“ [Option „"Do you?"“]
-  - +1 `meet_jessica` (Tag 1) „Did not envy her“ [Option „"I'd take it. My letter says I start at the foot of the ladder. It was …]
-  - +1 `meet_jessica` (Tag 1) „Offered, did not presume“ [Option „"Would it help if I stood in the way?"“]
-  - +2 `meet_jessica` (Tag 1) „Let the silence sit“ [Option „Say nothing, and look at the sea with her.“]
-  - +1 `meet_jessica` (Tag 1) „Asked how she felt“ [Option „"Does it bother you? Him, over there, doing that?"“]
-  - +2 `meet_jessica` (Tag 1) „Answered honestly“ [Option „"My aunt. She runs a laundromat. Two weeks ago I was still folding shee…]
-  - +1 `meet_jessica` (Tag 1) „Told her something true“ [Option „"Someone who wrote CALL HER WHEN YOU LAND on my luggage label."“ › wenn…]
-  - +2 `meet_jessica` (Tag 1) „Stayed to talk“ [Option „"May I keep you company for a while? I'm not much of a talker, but I'd …]
-  - +1 `meet_jessica` (Tag 1) „Carried the message straight“ [Option „"I've a message from the rail. He says hello. Or that he said nothing. …]
-  - +1 `placement_r2` (Tag 1) „A proper game“ [Sieg]
-  - +1 `placement_r2` (Tag 1) „A proper game“ [Niederlage]
-  - +3 `meet_jessica` (Tag 1) „Read her deck“ [Option „"Three caskets of jewelry. Is the deck the same idea — everything you o…]
-  - +2 `meet_jessica` (Tag 1) „Noticed it was chosen“ [Option „"That swallow on your chain. Was it chosen for today?"“ › wenn !chat_je…]
-  - -1 `meet_jessica` (Tag 1) „Brought up my grandmother“ [Option „"That swallow on your chain. Was it chosen for today?"“ › wenn !chat_je…]
-  - +1 `meet_jessica` (Tag 1) „Asked the better question“ [Option „"That swallow on your chain. Was it chosen for today?"“ › wenn !chat_je…]
-  - +1 `meet_jessica` (Tag 1) „Made her smile“ [Option „Ask about the caskets.“ › wenn !chat_jessica_2 && (FMET("jessica")(s) |…]
-  - +2 `meet_jessica` (Tag 1) „Offered to guard, not carry“ [Option „Ask about the caskets.“ › wenn !chat_jessica_2 && (FMET("jessica")(s) |…]
-  - +1 `meet_jessica` (Tag 1) „Asked to be invited“ [Option „"You said you planned this crossing down to the chair. Do you plan ever…]
-  - +2 `meet_jessica` (Tag 1) „Asked what she loves“ [Option „"You said you planned this crossing down to the chair. Do you plan ever…]
-  - +1 `meet_jessica` (Tag 1) „Did not take sides“ [Option „"Ashton tells it the other way round. He says he ended it."“ › wenn !ch…]
-  - +2 `meet_jessica` (Tag 1) „Asked for her call“ [Option „"What would you have said instead?"“]
-  - +1 `meet_jessica` (Tag 1) „Was fair to the caller“ [Option „"He's enjoying himself. That counts for something."“]
-  - +2 `meet_jessica` (Tag 1) „Remembered to ask“ [Option „"We've docked. You told me to ask you again about a game."“ › wenn jess…]
-  - -1 `tod_night` (Tag 3) „Made a scene of him“ [Option „Towards Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › Option…]
-  - +2 `tod_night` (Tag 3) „Asked the right thing“ [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › Opt…]
-  - +1 `tod_night` (Tag 3) „Stopped there“ [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › Opt…]
-  - -2 `tod_night` (Tag 3) „Pressed about the casket“ [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › Opt…]
-  - +2 `tod_night` (Tag 3) „Surprised me“ [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › Opt…]
-  - +1 `tod_night` (Tag 3) „A wicked dare, well chosen“ [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › Opt…]
-  - +1 `bf_crowd` (Tag 5) „Asked how she found us“ [Option „Ask Jessica how the other half is looking so far.“]
+  - +2 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Crossed the deck plainly“ [Option „"Hello. I'm Rowan. I only came over to say that."“]
+  - +1 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Made a joke“ [Option „"Those caskets look like they hold either jewels or a very elegant corp…]
+  - -2 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Used a line“ [Option „"Forgive me, but the sea has never looked less beautiful than it does n…]
+  - +1 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Asked what she thought“ [Option „"Do you?"“]
+  - +1 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Did not envy her“ [Option „"I'd take it. My letter says I start at the foot of the ladder. It was …]
+  - +1 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Offered, did not presume“ [Option „"Would it help if I stood in the way?"“]
+  - +2 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Let the silence sit“ [Option „Say nothing, and look at the sea with her.“]
+  - +1 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Asked how she felt“ [Option „"Does it bother you? Him, over there, doing that?"“]
+  - +2 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Answered honestly“ [Option „"My aunt. She runs a laundromat. Two weeks ago I was still folding shee…]
+  - +1 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Told her something true“ [Option „"Someone who wrote CALL HER WHEN YOU LAND on my luggage label."“ › wenn…]
+  - +2 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Stayed to talk“ [Option „"May I keep you company for a while? I'm not much of a talker, but I'd …]
+  - +1 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Carried the message straight“ [Option „"I've a message from the rail. He says hello. Or that he said nothing. …]
+  - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [Sieg]
+  - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [Niederlage]
+  - +3 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Read her deck“ [Option „"Three caskets of jewelry. Is the deck the same idea — everything you o…]
+  - +2 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Noticed it was chosen“ [Option „"That swallow on your chain. Was it chosen for today?"“ › wenn !chat_je…]
+  - -1 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Brought up my grandmother“ [Option „"That swallow on your chain. Was it chosen for today?"“ › wenn !chat_je…]
+  - +1 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Asked the better question“ [Option „"That swallow on your chain. Was it chosen for today?"“ › wenn !chat_je…]
+  - +1 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Made her smile“ [Option „Ask about the caskets.“ › wenn !chat_jessica_2 && (FMET("jessica")(s) |…]
+  - +2 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Offered to guard, not carry“ [Option „Ask about the caskets.“ › wenn !chat_jessica_2 && (FMET("jessica")(s) |…]
+  - +1 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Asked to be invited“ [Option „"You said you planned this crossing down to the chair. Do you plan ever…]
+  - +2 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Asked what she loves“ [Option „"You said you planned this crossing down to the chair. Do you plan ever…]
+  - +1 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Did not take sides“ [Option „"Ashton tells it the other way round. He says he ended it."“ › wenn !ch…]
+  - +2 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Asked for her call“ [Option „"What would you have said instead?"“]
+  - +1 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Was fair to the caller“ [Option „"He's enjoying himself. That counts for something."“]
+  - +2 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Remembered to ask“ [Option „"We've docked. You told me to ask you again about a game."“ › wenn jess…]
+  - -1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Made a scene of him“ [Option „Towards Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › Option…]
+  - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Asked the right thing“ [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › Opt…]
+  - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Stopped there“ [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › Opt…]
+  - -2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Pressed about the casket“ [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › Opt…]
+  - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Surprised me“ [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › Opt…]
+  - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „A wicked dare, well chosen“ [Option „Towards Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › Opt…]
+  - +1 `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“) „Asked how she found us“ [Option „Ask Jessica how the other half is looking so far.“]
   - -1 Freetime jessica „Said 'must be nice'“ [Option „"Seven o'clock and a man who pours your water. Must be nice."“]
   - +1 Freetime jessica „Very nearly invited me properly“ [Option „"Come down one evening and see for yourself."“]
   - +1 Freetime jessica „Noticed Clémence“ [Option „"That's a lovely brooch."“]
@@ -272,8 +272,8 @@ Dark turn: she is not brave about monsters and does not pretend to be. Once the 
 - thandi>jessica +2 ab Tag 3 „friends“: Next door to Georgie; brushes the child's hair flat every morning. Thandi has stopped pretending not to approve.
 
 Änderungen in Szenen:
-- Haltung jessica→ashton -1 (Kept declaiming at her from the rail) — `meet_jessica` (Tag 1)
-- Haltung ashton→jessica +1 (Let him keep his version in front of everyone) — `tod_night` (Tag 3) [Option „Towards Ashton.“ › wenn !tod_asked_ashton && !tod_d…]
+- Haltung jessica→ashton -1 (Kept declaiming at her from the rail) — `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- Haltung ashton→jessica +1 (Let him keep his version in front of everyone) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Ashton.“ › wenn !tod_asked_ashton && !tod_d…]
 - Haltung jessica→marit +1 (Made her laugh in public at the commentary desk) — Freetime jessica
 - Haltung ashton→jessica +1 (She told him 'well played') — Freetime ashton [Option „"Did Jessica notice?"“]
 - Haltung bex→jessica +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
@@ -286,24 +286,24 @@ Dark turn: she is not brave about monsters and does not pretend to be. Once the 
 
 ### Flags rund um Jessica Montclair (gesetzt → gelesen)
 
-- `chal_jessica_no` ← `meet_jessica` (Tag 1) → nirgends gelesen
-- `deck_skipped_jessica` ← `meet_jessica` (Tag 1) → nirgends gelesen
-- `jessica_cheesy` ← `meet_jessica` (Tag 1) → `meet_jessica` (Tag 1)
-- `jessica_ex_known` ← `meet_jessica` (Tag 1) → `meet_jessica` (Tag 1), `meet_ashton` (Tag 1), `meet_cas` (Tag 1), `tod_night` (Tag 3)
-- `jessica_game_after_docks` ← `meet_jessica` (Tag 1) → `meet_jessica` (Tag 1)
-- `jessica_game_promised` ← `meet_jessica` (Tag 1) → `meet_jessica` (Tag 1)
-- `jessica_got_hello` ← `meet_jessica` (Tag 1) → `meet_jessica` (Tag 1)
-- `jessica_plain` ← `meet_jessica` (Tag 1) → `meet_jessica` (Tag 1)
-- `jessica_said_planned` ← `meet_jessica` (Tag 1) → `meet_jessica` (Tag 1)
-- `jessica_sat` ← `meet_jessica` (Tag 1) → `meet_jessica` (Tag 1), Logik in 42-truth-or-dare.js
-- `pl2_jessica` ← `pl_r2_opponents` (Tag 1) → Logik in 47-placement-afternoon.js
-- `rel_ashton_jessica` ← `meet_jessica` (Tag 1), `meet_ashton` (Tag 1), `tod_night` (Tag 3), +1 → nirgends gelesen
-- `rl_tm_jessica` ← `rl_teammates` (Tag 2) → nirgends gelesen
-- `tod_asked_jessica` ← `tod_night` (Tag 3) → `tod_night` (Tag 3), Freetime jessica
-- `tod_dared_jessica` ← `tod_night` (Tag 3) → `tod_night` (Tag 3)
-- `tod_jessica_known` ← `tod_night` (Tag 3) → `tod_night` (Tag 3)
-- `tod_jessica_sand` ← `tod_night` (Tag 3) → `tod_night` (Tag 3), Freetime jessica
-- `tod_pried_jessica` ← `tod_night` (Tag 3) → Freetime jessica
+- `chal_jessica_no` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → nirgends gelesen
+- `deck_skipped_jessica` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → nirgends gelesen
+- `jessica_cheesy` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- `jessica_ex_known` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- `jessica_game_after_docks` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- `jessica_game_promised` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- `jessica_got_hello` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- `jessica_plain` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- `jessica_said_planned` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- `jessica_sat` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), Logik in 42-truth-or-dare.js
+- `pl2_jessica` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → Logik in 47-placement-afternoon.js
+- `rel_ashton_jessica` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), +1 → nirgends gelesen
+- `rl_tm_jessica` ← `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“) → nirgends gelesen
+- `tod_asked_jessica` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime jessica
+- `tod_dared_jessica` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- `tod_jessica_known` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- `tod_jessica_sand` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime jessica
+- `tod_pried_jessica` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → Freetime jessica
 
 Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
 <!-- GEN:END -->

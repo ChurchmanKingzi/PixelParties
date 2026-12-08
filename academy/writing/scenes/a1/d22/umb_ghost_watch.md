@@ -42,11 +42,11 @@ Gemütliche Gruselkomödie unter Freunden, Nathan als Zeremonienmeister, Tavita 
 
 **Auslöser:**
 - Ereignis `umb_gw_quad` → `umb_ghost_watch`, Tag 22 22:00–22:45
-- aufgerufen von `umb_gw_fetch` in `umb_gw_fetch` (Tag 22)
+- aufgerufen von `umb_gw_fetch` in `umb_gw_fetch` (Tag 22, „Nathan holt Rowan ab“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_lookout` ← `umb_scullery` (Tag 18) [Option „"I'll keep watch."“]
-- `umbra_entered` ← `umb_scullery` (Tag 18)
+- `umb_lookout` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'll keep watch."“]
+- `umbra_entered` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“)
 
 **Entscheidungen des Spielers:**
 - Auswahl [Option „Join the theories.“]
@@ -68,5 +68,5 @@ Gemütliche Gruselkomödie unter Freunden, Nathan als Zeremonienmeister, Tavita 
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_gw_done` → Logik in 58-arc1-inside.js
-- `umb_ghost_seen` → `umb_star_fig` (Tag 24), Logik in 58-arc1-inside.js, Logik in 93-talk-g2.js
+- `umb_ghost_seen` → `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), Logik in 58-arc1-inside.js, Logik in 93-talk-g2.js
 <!-- GEN:END -->

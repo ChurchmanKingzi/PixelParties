@@ -46,7 +46,7 @@ Nüchterne Info-Szene im Listenrhythmus.
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- weiß `santangel_x_season_rules` („He opened Season 1 from the clock-tower steps: ranked challenges with…“) ← `or_season` (Tag 2); `or_hall` (Tag 2)
+- weiß `santangel_x_season_rules` („He opened Season 1 from the clock-tower steps: ranked challenges with…“) ← `or_season` (Tag 2, „Santángel eröffnet Season 1“); `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“)
 
 **Entscheidungen des Spielers:**
 - keine

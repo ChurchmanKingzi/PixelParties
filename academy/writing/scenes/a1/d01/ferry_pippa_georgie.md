@@ -43,16 +43,16 @@ Zart und leise komisch; Pippa quirlig, plappernd und plötzlich ernst, Georgie f
 - `ferry_pippa_georgie` — 33a-pippa-georgie.js:8 · ~1787 Wörter
 
 **Auslöser:**
-- aufgerufen von `ferry_georgie` in `meet_georgie` (Tag 1)
-- aufgerufen von `ferry_pippa` in `meet_pippa` (Tag 1)
+- aufgerufen von `ferry_georgie` in `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
+- aufgerufen von `ferry_pippa` in `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `found_lenscap` ← `stern_wake` (Tag 1)
-- `lenscap_returned` ← `pippa_lenscap` (Tag 1) [Option „Give Pippa the lens cap you found.“]
-- `pg_from_pippa` ← `meet_pippa` (Tag 1) [wenn !pg_met]
-- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1); `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `found_lenscap` ← `stern_wake` (Tag 1, „Am Kielwasser – Pippas Objektivdeckel“)
+- `lenscap_returned` ← `pippa_lenscap` (Tag 1, „Pippa bekommt ihren Objektivdeckel zurück“) [Option „Give Pippa the lens cap you found.“]
+- `pg_from_pippa` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn !pg_met]
+- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -113,14 +113,14 @@ Zart und leise komisch; Pippa quirlig, plappernd und plötzlich ernst, Georgie f
 **Figuren (Anzahl Redezeilen):** pippa (36), georgie (30), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `georgie_egg_slip` → `meet_georgie` (Tag 1)
-- `pg_met` → `meet_georgie` (Tag 1), `meet_pippa` (Tag 1), `tod_night` (Tag 3)
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
-- `georgie_said_titles` → `meet_georgie` (Tag 1)
-- weiß `pippa_2` („She has appointed herself Georgie Santa's big sister and checks she h…“) → `meet_pippa` (Tag 1)
-- `georgie_knows_online` → `meet_georgie` (Tag 1)
-- `pg_two_people` → `meet_pippa` (Tag 1)
-- `pippa_film` → `meet_pippa` (Tag 1)
-- `told_wildcard` → `meet_pippa` (Tag 1), `lounge_first` (Tag 1), `meet_ashton` (Tag 1), `meet_sunny` (Tag 1), `meet_livvie` (Tag 1), `meet_cas` (Tag 1)
-- `georgie_wants_game_now` → `meet_georgie` (Tag 1), `meet_pippa` (Tag 1), `georgie_game` (Tag 1)
+- `georgie_egg_slip` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
+- `pg_met` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `georgie_said_titles` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
+- weiß `pippa_2` („She has appointed herself Georgie Santa's big sister and checks she h…“) → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
+- `georgie_knows_online` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
+- `pg_two_people` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
+- `pippa_film` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
+- `told_wildcard` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“)
+- `georgie_wants_game_now` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
 <!-- GEN:END -->

@@ -39,8 +39,8 @@ Zwei kurze Torwächter-Zeilen, pedantisch (Teobalt) und ruhig-fürsorglich (Tavi
 - Platz `main_gate` (tavita) → `nm_fig_tavita`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `nm_cart_home` ← `nm_last_cart` (Tag 6) [Option „Get on the last cart.“]
-- `nm_missed_done` ← `nm_missed` (Tag 6)
+- `nm_cart_home` ← `nm_last_cart` (Tag 6, „Der letzte Karren um halb zehn“) [Option „Get on the last cart.“]
+- `nm_missed_done` ← `nm_missed` (Tag 6, „Zu Fuß heim, Tavita am Pförtchen“)
 
 **Entscheidungen des Spielers:**
 - keine

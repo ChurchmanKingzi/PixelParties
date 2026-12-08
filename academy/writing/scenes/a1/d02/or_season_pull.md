@@ -38,7 +38,7 @@ Kurz, gehetzt, komisch.
 - Ereignis `or_season_pull` → `or_season_pull`, Tag 2 08:05–08:20
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_nathan` ← `ferry_prologue` (Tag 1); `placement_r3` (Tag 1)
+- `met_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `placement_r3` (Tag 1, „Placement Runde 3“)
 - `or_season_late` ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**

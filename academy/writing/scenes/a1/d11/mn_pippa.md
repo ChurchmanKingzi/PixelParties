@@ -42,12 +42,12 @@ Schüchtern, warm, leise komisch (Pippa verheddert sich in ihren Sätzen); der V
 
 **Auslöser:**
 - Platz `student_lounge` (pippa) → `mn_p_pippa`
-- aufgerufen von `mn_film` in `mn_film` (Tag 11)
+- aufgerufen von `mn_film` in `mn_film` (Tag 11, „Der Piratenfilm“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `tod_kissed_pippa` ← `tod_night` (Tag 3) [Option „"Dare."“ › Option „Kiss Pippa on the cheek.“ › wenn TOD_AFF(s…]
-- `tod_named_pippa` ← `tod_night` (Tag 3) [Option „"Truth."“ › Option „"Pippa."“ › wenn TOD_AFF(s, id) >= 20]
-- `tod_pippa_photo` ← `tod_night` (Tag 3) [Option „Towards Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa ›…]
+- `tod_kissed_pippa` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Kiss Pippa on the cheek.“ › wenn TOD_AFF(s…]
+- `tod_named_pippa` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"Pippa."“ › wenn TOD_AFF(s, id) >= 20]
+- `tod_pippa_photo` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa ›…]
 - weiß `pippa_x_golden_hour_date` („Rowan said yes to golden hour with her, at six; she has cleaned the l…“) ← Freetime pippa [wenn !!(s.flags || {})[k]]
 
 **Entscheidungen des Spielers:**

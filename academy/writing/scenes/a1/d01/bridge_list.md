@@ -37,8 +37,8 @@ Kurz, leicht beklemmend: Rowan sieht seinen Namen als Fremdkörper auf der Liste
 - Platz `ferry_bridge` → `bridge_list`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
 
 **Entscheidungen des Spielers:**
 - keine
@@ -49,5 +49,5 @@ Kurz, leicht beklemmend: Rowan sieht seinen Namen als Fremdkörper auf der Liste
 **Figuren (Anzahl Redezeilen):** baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `read_passenger_list` → `ferry_abel` (Tag 1)
+- `read_passenger_list` → `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“)
 <!-- GEN:END -->

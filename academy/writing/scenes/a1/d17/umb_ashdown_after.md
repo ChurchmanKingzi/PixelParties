@@ -44,8 +44,8 @@ Leise, kontrollierte Trauer hinter Strenge; Ashdown trägt, sieht Rowan kaum an.
 - Ereignis `umb_ashdown_after_office` → `umb_ashdown_after` 14:00–17:00
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_ashdown_hale` ← `umb_field` (Tag 13) [Option „"Professor — did you know a Professor Hale?"“ › wenn !!(umb_y…]
-- `umb_tariq_told` ← `umb_conservation` (Tag 4)
+- `umb_ashdown_hale` ← `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“) [Option „"Professor — did you know a Professor Hale?"“ › wenn !!(umb_y…]
+- `umb_tariq_told` ← `umb_conservation` (Tag 4–26, „Im Katalog steht HALE, A.“)
 
 **Entscheidungen des Spielers:**
 - Auswahl

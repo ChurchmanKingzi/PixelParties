@@ -44,9 +44,9 @@ Schulkomödie mit kleinem moralischem Gewicht; Ed trägt den Lacher, Ashdown die
 - Ereignis `umb_lore10_bell` → `umb_lore10_bell`, Tag 10 08:40–09:05
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_ashdown` ← `or_hall` (Tag 2); `umb_field` (Tag 13); Freetime ashdown
-- `umb_rope_held` ← `umb_gorge` (Tag 8)
-- `umb_viktor_wrist` ← `umb_wrist` (Tag 9)
+- `met_ashdown` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“); `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“); Freetime ashdown
+- `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
+- `umb_viktor_wrist` ← `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“)
 - `viktor_trust` ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
@@ -72,5 +72,5 @@ Schulkomödie mit kleinem moralischem Gewicht; Ed trägt den Lacher, Ashdown die
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `ashdown_first_name` → Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js
-- `umb_covered_viktor` → `umb_invite` (Tag 7–20), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js
+- `umb_covered_viktor` → `umb_invite` (Tag 10–26, „Thursday. Dusk. The falls.“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js
 <!-- GEN:END -->

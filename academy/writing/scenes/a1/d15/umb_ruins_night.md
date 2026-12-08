@@ -51,8 +51,8 @@ Lange, ruhige Nacht mit Handwerk (Licht, Papier) und einer kleinen Mutprobe der 
 - Ereignis `umb_ruins_go` → `umb_ruins_night` 21:30–23:25
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_rope_held` ← `umb_gorge` (Tag 8)
-- `viktor_journal_seen` ← `umb_journal` (Tag 11)
+- `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
+- `viktor_journal_seen` ← `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
 - `viktor_trust` ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
@@ -86,5 +86,5 @@ Lange, ruhige Nacht mit Handwerk (Licht, Papier) und einer kleinen Mutprobe der 
 **Figuren (Anzahl Redezeilen):** viktor (22)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_ruins_night` → `umb_invite` (Tag 7–20), `umb_journal` (Tag 11), `umb_hearing` (Tag 9), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, Logik in 59-arc1-door.js
+- `umb_ruins_night` → `umb_invite` (Tag 10–26, „Thursday. Dusk. The falls.“), `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“), `umb_hearing` (Tag 9–26, „Anhörung bei der Kanzlerin“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, Logik in 59-arc1-door.js
 <!-- GEN:END -->

@@ -67,14 +67,14 @@ Träumerisch und zart, mit leiser Komik aus Eloises Abschweifungen und Farbvergl
 - aufgerufen von `talkw_eve_eloise_week2` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
 - `met_eloise` ← Freetime eloise
-- `met_gideon` ← `lounge_first` (Tag 1); `meet_gideon` (Tag 1); `table_rowan_vs_inya` (Tag 1); `table_challenge_gideon` (Tag 1); +5
-- `met_junho` ← `meet_junho` (Tag 1); `or_hall` (Tag 2) [wenn s.vars.or_seat === k]; `mn_background` (Tag 11); Freetime junho
-- `rowan_singled_out` ← `lounge_first` (Tag 1)
-- `met_marit` ← `meet_marit` (Tag 1); `ferry_arrival` (Tag 1); `tod_night` (Tag 3); `or_lunch_tables` (Tag 2); +4
-- `eloise_time_kept` ← `ferry_arrival` (Tag 1)
+- `met_gideon` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“); `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“); `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“); +5
+- `met_junho` ← `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“); `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn s.vars.or_seat === k]; `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“); Freetime junho
+- `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); +4
+- `eloise_time_kept` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `eloise_x_roommate_marit` („Her roommate is Marit Solberg.“) ← Freetime eloise
 
 **Entscheidungen des Spielers:**
@@ -164,9 +164,9 @@ Träumerisch und zart, mit leiser Komik aus Eloises Abschweifungen und Farbvergl
 **Figuren (Anzahl Redezeilen):** eloise (93), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
-- `eloise_said_lids` → `meet_junho` (Tag 1), Freetime eloise
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `eloise_said_lids` → `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“), Freetime eloise
 - weiß `eloise_x_roommate_marit` („Her roommate is Marit Solberg.“) → Freetime eloise
 - weiß `eloise_like_5` („Someone keeping track of the time for her without scolding“) → Freetime eloise
-- `eloise_time_promise` → `ferry_arrival` (Tag 1), Freetime eloise
+- `eloise_time_promise` → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime eloise
 <!-- GEN:END -->

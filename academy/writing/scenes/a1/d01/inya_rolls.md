@@ -41,16 +41,16 @@ Kleine, warme Pause nach dem Lärm des Morgens; Inyas trockene Regeln und Fachvo
 - `inya_rolls` — 33-lounge-a.js:2726 · ~446 Wörter
 
 **Auslöser:**
-- aufgerufen von `inya_rematch` in `inya_rematch` (Tag 1)
+- aufgerufen von `inya_rematch` in `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1) [Niederlage]
-- `ferry_table_won` ← `table_challenge_gideon` (Tag 1) [Sieg]
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `inya_paid_rolls` ← `inya_rematch` (Tag 1) [Sieg]
-- `lounge_seen` ← `lounge_first` (Tag 1) [wenn table_resolved]; `lounge_first` (Tag 1)
-- `rowan_singled_out` ← `lounge_first` (Tag 1)
+- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]
+- `ferry_table_won` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `inya_paid_rolls` ← `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“) [Sieg]
+- `lounge_seen` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn table_resolved]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
 
 **Entscheidungen des Spielers:**
 - Auswahl

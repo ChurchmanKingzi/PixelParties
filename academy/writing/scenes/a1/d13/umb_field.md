@@ -54,12 +54,12 @@ Sonniger Ausflug mit Schulkomik (Felix und die Farbe, Pippas Kamera), unter dem 
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `talk_ashdown_field` ← Freetime ashdown [Option „"Put me down for it."“ › wenn !s.flags[k]]
-- `umb_rope_held` ← `umb_gorge` (Tag 8)
-- `umb_viktor_wrist` ← `umb_wrist` (Tag 9)
-- `umb_yearbook_seen` ← `umb_yearbook` (Tag 4)
-- `viktor_journal_seen` ← `umb_journal` (Tag 11)
+- `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
+- `umb_viktor_wrist` ← `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“)
+- `umb_yearbook_seen` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
+- `viktor_journal_seen` ← `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
 - `viktor_trust` ← (Motor/Hülle oder nie gesetzt)
-- weiß `viktor_x_imogen_line` („The last line of his father's journal names 'Imogen', Professor Ashdo…“) ← `umb_journal` (Tag 11) [Option „"Imogen. That's Professor Ashdown's first name."“ › wenn { if…]
+- weiß `viktor_x_imogen_line` („The last line of his father's journal names 'Imogen', Professor Ashdo…“) ← `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) [Option „"Imogen. That's Professor Ashdown's first name."“ › wenn { if…]
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -99,5 +99,5 @@ Sonniger Ausflug mit Schulkomik (Felix und die Farbe, Pippas Kamera), unter dem 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_field_done` → Logik in 57-arc1-rope.js
 - `ashdown_first_name` → Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js
-- `umb_ashdown_hale` → `umb_ashdown_after` (Tag 17), Logik in 58-arc1-inside.js
+- `umb_ashdown_hale` → `umb_ashdown_after` (Tag 17–19, „Was in Konservierung liegt“), Logik in 58-arc1-inside.js
 <!-- GEN:END -->

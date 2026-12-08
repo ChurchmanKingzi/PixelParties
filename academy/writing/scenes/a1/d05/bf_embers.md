@@ -40,12 +40,12 @@ Ausklang, leise und müde, „loud with other people's quiet“. Kleine Gesten s
 
 **Auslöser:**
 - Ereignis `bf_embers` → `bf_embers`, Tag 5 22:10–22:45
-- aufgerufen von `bf_round` in `bf_round` (Tag 5)
+- aufgerufen von `bf_round` in `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `bf_attended` ← `bf_wall` (Tag 5) [Option „Go down after all.“]
-- `bf_freya_invite` ← `bf_dance` (Tag 5) [Option „"Yes. After the embers."“]; `bf_dance` (Tag 5) [Option „"After the embers, then."“]
-- `date_after_done` ← `date_after` (Tag 5)
+- `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
+- `bf_freya_invite` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"Yes. After the embers."“]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"After the embers, then."“]
+- `date_after_done` ← `date_after` (Tag 5, „Nach dem Feuer mit dem Date (Verteiler)“)
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -61,5 +61,5 @@ Ausklang, leise und müde, „loud with other people's quiet“. Kleine Gesten s
 **Figuren (Anzahl Redezeilen):** dmitri (1), freya (1), odalys (1), tobias (1), trixie (0)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `bf_walked_freya` → `ff_late` (Tag 12)
+- `bf_walked_freya` → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
 <!-- GEN:END -->

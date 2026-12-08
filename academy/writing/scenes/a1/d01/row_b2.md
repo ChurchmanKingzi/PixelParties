@@ -44,17 +44,17 @@ Turbulent und herzlich: drei sehr verschiedene Mitbewohnerinnen, die sich gegens
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `hedda_signed` ← `meet_hedda` (Tag 1) [Option „Take the pen and sign it.“]; `meet_hedda` (Tag 1) [Option „"'Legibly.' Who decides what counts as legible?"“ › Option „"…]; `meet_hedda` (Tag 1) [Option „"Give me the pen. I've thought about it."“ › wenn !hedda_sign…]; `meet_hedda` (Tag 1) [Niederlage]
-- `met_freya` ← `placement_r2` (Tag 1); `supper_call` (Tag 1); `meet_freya` (Tag 1); `tod_night` (Tag 3); +4
-- `met_hedda` ← `placement_r2` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `meet_hedda` (Tag 1); +5
-- `met_trixie` ← `placement_r2` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `meet_trixie` (Tag 1); +3
-- `supper_done` ← `supper_call` (Tag 1)
-- `trixie_ferry_belinda` ← `meet_trixie` (Tag 1)
-- `trixie_held_belinda` ← `meet_trixie` (Tag 1) [Option „"Would she walk onto a stranger?"“ › wenn !chat_trixie_ferry_3]
+- `hedda_signed` ← `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [Option „Take the pen and sign it.“]; `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [Option „"'Legibly.' Who decides what counts as legible?"“ › Option „"…]; `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [Option „"Give me the pen. I've thought about it."“ › wenn !hedda_sign…]; `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [Niederlage]
+- `met_freya` ← `placement_r2` (Tag 1, „Placement Runde 2“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +4
+- `met_hedda` ← `placement_r2` (Tag 1, „Placement Runde 2“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“); +5
+- `met_trixie` ← `placement_r2` (Tag 1, „Placement Runde 2“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“); +3
+- `supper_done` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
+- `trixie_ferry_belinda` ← `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“)
+- `trixie_held_belinda` ← `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [Option „"Would she walk onto a stranger?"“ › wenn !chat_trixie_ferry_3]
 - Szene `ferry_hedda` gesehen ← (Motor/Hülle oder nie gesetzt)
-- `freya_book_told` ← `meet_freya` (Tag 1) [Option „"Neither. I was wondering what the book is."“]
-- `freya_said_wicked` ← `meet_freya` (Tag 1)
-- `hedda_signed_bet` ← `meet_hedda` (Tag 1) [Niederlage]
+- `freya_book_told` ← `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) [Option „"Neither. I was wondering what the book is."“]
+- `freya_said_wicked` ← `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“)
+- `hedda_signed_bet` ← `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [Niederlage]
 
 **Entscheidungen des Spielers:**
 - `row_b2` Auswahl
@@ -136,13 +136,13 @@ Turbulent und herzlich: drei sehr verschiedene Mitbewohnerinnen, die sich gegens
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `b2_saw_petition` → Logik in 46-isle-challenge.js
-- `freya_said_wicked` → `freya_evening` (Tag 2)
-- `hedda_sausage_joke` → `meet_hedda` (Tag 1)
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- `freya_said_wicked` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
+- `hedda_sausage_joke` → `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `hedda_4` („She starts a new petition roughly every week and actually collects th…“) → Freetime teobalt
-- `hedda_signed` → `ferry_arrival` (Tag 1), `meet_hedda` (Tag 1), `tod_night` (Tag 3), Freetime hedda, Logik in 37-bridge.js, Logik in 42-truth-or-dare.js, +1
+- `hedda_signed` → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime hedda, Logik in 37-bridge.js, Logik in 42-truth-or-dare.js, +1
 - `chat_hedda_1` → Logik in 46-isle-challenge.js
-- `chat_freya_2` → `freya_evening` (Tag 2)
+- `chat_freya_2` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
 - weiß `trixie_5` („Her family have kept bees on the edge of a high moor back home for fo…“) → Freetime trixie
 - `chat_row_b2_done` → Logik in 00-world.js
 <!-- GEN:END -->

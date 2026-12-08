@@ -59,5 +59,5 @@ Ruhige Archivkomik (Schubladen, Handschuhe), die in Tariqs einem ernsten Satz ki
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_catalog_seen` → Logik in 56-arc1-closed.js
-- `umb_tariq_told` → `umb_ashdown_after` (Tag 17), Logik in 56-arc1-closed.js, Logik in 58-arc1-inside.js
+- `umb_tariq_told` → `umb_ashdown_after` (Tag 17–19, „Was in Konservierung liegt“), Logik in 56-arc1-closed.js, Logik in 58-arc1-inside.js
 <!-- GEN:END -->

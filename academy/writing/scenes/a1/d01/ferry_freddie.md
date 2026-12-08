@@ -71,12 +71,12 @@ Sonnig, sprudelnd, körperlich und ganz ohne Scham; Freddie trägt die Szene mit
 - aufgerufen von `talkw_eve_freddie_tod` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_freddie` ← `supper_call` (Tag 1); `ferry_arrival` (Tag 1); `isle_freddie` (Tag 1); `tf_notice` (Tag 2); +4
-- `rowan_commons_seen` ← `meet_tomi` (Tag 1) [Option „"Could I look through one of those binders?"“ › Option „"Wher…]; `meet_magnus` (Tag 1) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; `placement_call` (Tag 1); `meet_livvie` (Tag 1) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Op…]; +2
-- `freddie_said_brothers` ← `tf_beach` (Tag 5)
-- `met_sunny` ← `meet_sunny` (Tag 1); `ferry_arrival` (Tag 1); `ff_talks` (Tag 12); Freetime sunny; +1
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“); `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); +4
+- `rowan_commons_seen` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"Could I look through one of those binders?"“ › Option „"Wher…]; `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Op…]; +2
+- `freddie_said_brothers` ← `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“)
+- `met_sunny` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `ff_talks` (Tag 12, „Gespräche an der Cove“); Freetime sunny; +1
 
 **Entscheidungen des Spielers:**
 - `ferry_freddie` Auswahl
@@ -174,12 +174,12 @@ Sonnig, sprudelnd, körperlich und ganz ohne Scham; Freddie trägt die Szene mit
 **Figuren (Anzahl Redezeilen):** freddie (87), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `freddie_held_jacket` → `isle_freddie` (Tag 1), Logik in 93-talk-g2.js
-- `freddie_swim_in` → `isle_freddie` (Tag 1)
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
-- `flag_freddie_game` → `chal_freddie` (Tag 1)
-- `rowan_commons_seen` → `meet_tomi` (Tag 1), `meet_magnus` (Tag 1), `meet_livvie` (Tag 1), `meet_ashton` (Tag 1), `georgie_game` (Tag 1)
+- `freddie_held_jacket` → `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), Logik in 93-talk-g2.js
+- `freddie_swim_in` → `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `flag_freddie_game` → `chal_freddie` (Tag 1, „Duell mit Freddie im Flachwasser“)
+- `rowan_commons_seen` → `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
 - `chat_freddie_2` → Freetime freddie
-- `chat_freddie_1` → `isle_freddie` (Tag 1), `tf_beach` (Tag 5)
-- `chat_freddie_4` → `meet_sunny` (Tag 1)
+- `chat_freddie_1` → `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“)
+- `chat_freddie_4` → `meet_sunny` (Tag 1, „Sunny auf der Reling“)
 <!-- GEN:END -->

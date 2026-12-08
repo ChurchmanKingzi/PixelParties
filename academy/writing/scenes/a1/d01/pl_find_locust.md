@@ -51,5 +51,5 @@ Still, ein kleiner Gegenstand mit Gewicht.
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `rana_4` („Her Cybug list is entirely her own build and nobody on the ladder run…“) → Freetime rana
-- `pl_has_locust` → `placement_r2` (Tag 1), `pl_r1_opponents` (Tag 1)
+- `pl_has_locust` → `placement_r2` (Tag 1, „Placement Runde 2“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
 <!-- GEN:END -->

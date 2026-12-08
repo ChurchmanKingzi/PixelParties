@@ -47,5 +47,5 @@ Ein Satz Requisite, ein trockener Gedanke („Bring a cup, she said. Here's a cu
 **Figuren (Anzahl Redezeilen):** —
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `ff_cup` → `ff_pit` (Tag 12), `ff_arrive` (Tag 12), Logik in 55-first-friday.js
+- `ff_cup` → `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), Logik in 55-first-friday.js
 <!-- GEN:END -->

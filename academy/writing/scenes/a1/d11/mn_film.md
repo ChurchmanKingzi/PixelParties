@@ -42,18 +42,18 @@ Gemütliches, lautes Gemeinschaftskino mit vielen kleinen Pointen; Marit und Bex
 
 **Auslöser:**
 - Ereignis `mn_lights` → `mn_film`, Tag 11 19:58–21:30
-- aufgerufen von `mn_p_marit` in `mn_marit` (Tag 11)
-- aufgerufen von `mn_p_inya` in `mn_inya` (Tag 11)
-- aufgerufen von `mn_p_pippa` in `mn_pippa` (Tag 11)
-- aufgerufen von `mn_p_tomi` in `mn_tomi` (Tag 11)
-- aufgerufen von `mn_p_bex` in `mn_bex` (Tag 11)
+- aufgerufen von `mn_p_marit` in `mn_marit` (Tag 11, „Neben Marit im Kino“)
+- aufgerufen von `mn_p_inya` in `mn_inya` (Tag 11, „Neben Inya im Kino“)
+- aufgerufen von `mn_p_pippa` in `mn_pippa` (Tag 11, „Neben Pippa im Kino“)
+- aufgerufen von `mn_p_tomi` in `mn_tomi` (Tag 11, „Neben Tomi im Kino“)
+- aufgerufen von `mn_p_bex` in `mn_bex` (Tag 11, „Neben Bex am Projektor“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `mn_arrived` ← `mn_arrive` (Tag 11)
+- `mn_arrived` ← `mn_arrive` (Tag 11, „Ankunft in der Lounge“)
 - `mn_attended` ← (Motor/Hülle oder nie gesetzt)
 - `mn_bet_void` ← (Motor/Hülle oder nie gesetzt)
-- `mn_film_done` ← `mn_arrive` (Tag 11)
-- `mn_late` ← `mn_arrive` (Tag 11)
+- `mn_film_done` ← `mn_arrive` (Tag 11, „Ankunft in der Lounge“)
+- `mn_late` ← `mn_arrive` (Tag 11, „Ankunft in der Lounge“)
 
 **Entscheidungen des Spielers:**
 - `mn_film` „Quick. Where?“

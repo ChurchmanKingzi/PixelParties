@@ -48,6 +48,6 @@ Sanfte Nachtmensch-Komik.
 **Figuren (Anzahl Redezeilen):** dmitri (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_star_heard` → `umb_star_fig` (Tag 24)
+- `umb_star_heard` → `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“)
 - weiß `dmitri_x_night_person` („He only comes alive after dark.“) → Freetime dmitri
 <!-- GEN:END -->

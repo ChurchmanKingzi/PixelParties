@@ -38,8 +38,8 @@ Stiller Nachklang; Loyalität oder Kälte ohne Worte.
 - Ereignis `umb_hearing_after` → `umb_hearing_after` 17:30–22:00, wiederholbar
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_hearing_named` ← `umb_hearing` (Tag 9) [Option „"Viktor Hale."“ › wenn { const w = (s.vars || {}).umb_caught_…]
-- `umb_hearing_nobody` ← `umb_hearing` (Tag 9) [Option „"Nobody."“ › wenn { const w = (s.vars || {}).umb_caught_with;…]
+- `umb_hearing_named` ← `umb_hearing` (Tag 9–26, „Anhörung bei der Kanzlerin“) [Option „"Viktor Hale."“ › wenn { const w = (s.vars || {}).umb_caught_…]
+- `umb_hearing_nobody` ← `umb_hearing` (Tag 9–26, „Anhörung bei der Kanzlerin“) [Option „"Nobody."“ › wenn { const w = (s.vars || {}).umb_caught_with;…]
 
 **Entscheidungen des Spielers:**
 - keine

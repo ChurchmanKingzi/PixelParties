@@ -42,10 +42,10 @@ Kühle Autorität, sehr kontrolliert; die Spannung liegt im unausgesprochenen Na
 - Ereignis `umb_hearing` → `umb_hearing` 08:30–12:00, wiederholbar
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_lookout` ← `umb_scullery` (Tag 18) [Option „"I'll keep watch."“]
-- `umb_rope_held` ← `umb_gorge` (Tag 8)
-- `umb_ruins_night` ← `umb_ruins_night` (Tag 15)
-- `umbra_entered` ← `umb_scullery` (Tag 18)
+- `umb_lookout` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'll keep watch."“]
+- `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
+- `umb_ruins_night` ← `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“)
+- `umbra_entered` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“)
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -65,7 +65,7 @@ Kühle Autorität, sehr kontrolliert; die Spannung liegt im unausgesprochenen Na
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_hearing_done` → Logik in 59-arc1-door.js
-- `umb_hearing_nobody` → `umb_hearing_after` (Tag 24–26), Logik in 59-arc1-door.js
-- `viktor_cut_off` → `umb_ed_two_ask` (Tag 15–23), `umb_star_fig` (Tag 24), `umb_boat` (Tag 15), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, Logik in 59-arc1-door.js
-- `umb_hearing_named` → `umb_hearing_after` (Tag 24–26), Logik in 59-arc1-door.js
+- `umb_hearing_nobody` → `umb_hearing_after` (Tag 9–26, „Abend nach der Anhörung“), Logik in 59-arc1-door.js
+- `viktor_cut_off` → `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, Logik in 59-arc1-door.js
+- `umb_hearing_named` → `umb_hearing_after` (Tag 9–26, „Abend nach der Anhörung“), Logik in 59-arc1-door.js
 <!-- GEN:END -->

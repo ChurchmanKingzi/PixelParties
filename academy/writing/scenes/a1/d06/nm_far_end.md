@@ -41,7 +41,7 @@ Stiller werdend am Rand des Lärms, dann sofort wieder Jahrmarkt; Ed und Marit t
 - Ereignis `nm_far_end` → `nm_far_end`, Tag 6 20:00–21:10
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `nm_lanterns_done` ← `nm_lanterns` (Tag 6)
+- `nm_lanterns_done` ← `nm_lanterns` (Tag 6, „Laternen auf dem alten Zollhof“)
 - `oru_read_d6` ← Freetime oru [Option „Lay three of your cards on the squares. (5 Smug Coins)“ › wen…]
 
 **Entscheidungen des Spielers:**

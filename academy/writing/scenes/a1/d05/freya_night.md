@@ -41,15 +41,15 @@ An der Tür und morgens zart, diskret und kühl-gelassen, Freya ganz unaufgeregt
 - `freya_nathan` — 41-freya-evenings.js:663 · ~818 Wörter
 
 **Auslöser:**
-- aufgerufen von `freya_visit3` in `freya_evening` (Tag 2)
-- aufgerufen von `freya_again` in `freya_evening` (Tag 2)
-- aufgerufen von `bf_freya_door` in `bf_freya_door` (Tag 5)
+- aufgerufen von `freya_visit3` in `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
+- aufgerufen von `freya_again` in `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
+- aufgerufen von `bf_freya_door` in `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - $freya_reask_last ← (Motor/Hülle oder nie gesetzt)
-- $freya_visits ← `freya_evening` (Tag 2)
-- `nathan_read_list` ← `ferry_prologue` (Tag 1)
-- `nathan_tell_beat` ← `meet_nathan` (Tag 1)
+- $freya_visits ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
+- `nathan_read_list` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `nathan_tell_beat` ← `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“)
 
 **Entscheidungen des Spielers:**
 - `freya_night` Auswahl
@@ -103,10 +103,10 @@ An der Tür und morgens zart, diskret und kühl-gelassen, Freya ganz unaufgeregt
 **Figuren (Anzahl Redezeilen):** nathan (25), freya (17), baylee (11), hedda (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `freya_slept` → `freya_evening` (Tag 2), `tod_night` (Tag 3), `freya_step_back` (Tag 3–5), `bf_dance` (Tag 5), `ff_pit` (Tag 12), `ff_late` (Tag 12), +3
+- `freya_slept` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `freya_step_back` (Tag 4–26, „Freya tritt zurück“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), +3
 - $freya_nights → Freetime freya
-- `freya_not_yet` → `freya_evening` (Tag 2), Logik in 41-freya-evenings.js
+- `freya_not_yet` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), Logik in 41-freya-evenings.js
 - weiß `hedda_5` („She counts the birds on the island every morning and keeps the figure…“) → Freetime hedda
-- `freya_nathan_done` → `freya_evening` (Tag 2)
-- `freya_nathan_secret` → `freya_evening` (Tag 2), `freya_public` (Tag 3), `freya_open` (Tag 4)
+- `freya_nathan_done` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
+- `freya_nathan_secret` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `freya_public` (Tag 7–26, „Freya flirtet beim Abendessen vor allen“), `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
 <!-- GEN:END -->

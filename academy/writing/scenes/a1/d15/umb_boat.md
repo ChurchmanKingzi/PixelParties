@@ -47,10 +47,10 @@ Sonnig, salzig, der sicherste Ort der Karte; der Fund an der Wand wird leise und
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `viktor_cut_off` ← `umb_star_fig` (Tag 24) [Option „"Tell Tavita."“ › Option „Go down and tell Tavita.“]; `umb_hearing` (Tag 9) [Option „"Viktor Hale."“ › wenn { const w = (s.vars || {}).umb_caught_…]
+- `viktor_cut_off` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [Option „"Tell Tavita."“ › Option „Go down and tell Tavita.“]; `umb_hearing` (Tag 9–26, „Anhörung bei der Kanzlerin“) [Option „"Viktor Hale."“ › wenn { const w = (s.vars || {}).umb_caught_…]
 - `viktor_trust` ← (Motor/Hülle oder nie gesetzt)
 - `islet_seen` ← (Motor/Hülle oder nie gesetzt)
-- `umb_yearbook_seen` ← `umb_yearbook` (Tag 4)
+- `umb_yearbook_seen` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
 
 **Entscheidungen des Spielers:**
 - `umb_boat` Auswahl

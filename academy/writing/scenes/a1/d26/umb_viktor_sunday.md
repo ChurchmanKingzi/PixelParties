@@ -39,7 +39,7 @@ Knapp, Viktor als Berichterstatter, der mehr verschweigt als sagt; im Bruch-Fall
 - Ereignis `umb_viktor_sunday` → `umb_viktor_sunday`, Tag 26 07:00–12:00
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_told_tavita` ← `umb_star_fig` (Tag 24) [Option „"Tell Tavita."“ › Option „Go down and tell Tavita.“]
+- `umb_told_tavita` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [Option „"Tell Tavita."“ › Option „Go down and tell Tavita.“]
 
 **Entscheidungen des Spielers:**
 - keine

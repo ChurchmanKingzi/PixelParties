@@ -55,25 +55,25 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - Platz `commons_beach` (freya) → `freya_evening`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ff_door_fail` ← `ff_late` (Tag 12)
-- `ff_mended` ← `ff_porch_cold` (Tag 12) [Option „"I'm sorry. No excuses. It was wrong."“]; `ff_porch_cold` (Tag 12) [Option „"I'm sorry. No excuses this time."“]
-- `freya_invited` ← `bf_dance` (Tag 5) [Option „"Yes. After the embers."“]; `bf_dance` (Tag 5) [Option „"Not tonight. But I'm glad you asked."“]; `bf_dance` (Tag 5) [Option „"I don't think I want that. But I liked the dance."“]
-- `freya_said_wicked` ← `row_b2` (Tag 1); `meet_freya` (Tag 1)
-- `freya_stepped_back` ← `freya_step_back` (Tag 3–5)
-- `freya_v2` ← `bf_dance` (Tag 5) [Option „"Not tonight. But I'm glad you asked."“]; `bf_dance` (Tag 5) [Option „"I don't think I want that. But I liked the dance."“]
-- `met_freya` ← `row_b2` (Tag 1) [wenn !b2_knew_freya && !supper_done]; `row_b2` (Tag 1); `placement_r2` (Tag 1); `supper_call` (Tag 1); +6
+- `ff_door_fail` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
+- `ff_mended` ← `ff_porch_cold` (Tag 13–105, „Kalte Veranda nach der Tür“) [Option „"I'm sorry. No excuses. It was wrong."“]; `ff_porch_cold` (Tag 13–105, „Kalte Veranda nach der Tür“) [Option „"I'm sorry. No excuses this time."“]
+- `freya_invited` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"Yes. After the embers."“]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"Not tonight. But I'm glad you asked."“]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"I don't think I want that. But I liked the dance."“]
+- `freya_said_wicked` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“); `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“)
+- `freya_stepped_back` ← `freya_step_back` (Tag 4–26, „Freya tritt zurück“)
+- `freya_v2` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"Not tonight. But I'm glad you asked."“]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"I don't think I want that. But I liked the dance."“]
+- `met_freya` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !b2_knew_freya && !supper_done]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“); `placement_r2` (Tag 1, „Placement Runde 2“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +6
 - $ff_cold_day ← (Motor/Hülle oder nie gesetzt)
 - $freya_day ← (Motor/Hülle oder nie gesetzt)
 - Szene `ferry_freya` gesehen ← (Motor/Hülle oder nie gesetzt)
-- `freya_slept` ← `freya_night` (Tag 4) [Option „"Yes."“]
-- `freya_declined` ← `bf_dance` (Tag 5) [Option „"I don't think I want that. But I liked the dance."“]
-- `freya_not_yet` ← `freya_night` (Tag 4) [Option „"…Actually — not tonight. Sorry."“]; `bf_dance` (Tag 5) [Option „"Not tonight. But I'm glad you asked."“]
+- `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]
+- `freya_declined` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"I don't think I want that. But I liked the dance."“]
+- `freya_not_yet` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"…Actually — not tonight. Sorry."“]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"Not tonight. But I'm glad you asked."“]
 - $freya_cap ← (Motor/Hülle oder nie gesetzt)
 - $freya_reask_last ← (Motor/Hülle oder nie gesetzt)
 - $freya_visits ← (Motor/Hülle oder nie gesetzt)
-- `freya_nathan_done` ← `freya_night` (Tag 4)
-- `freya_nathan_secret` ← `freya_night` (Tag 4) [Option „"That's the right order. Thanks, Nathan."“]; `freya_night` (Tag 4) [Option „"You'll last until lunch."“]
-- `freya_open_secret` ← `freya_open` (Tag 4)
+- `freya_nathan_done` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“)
+- `freya_nathan_secret` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"That's the right order. Thanks, Nathan."“]; `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"You'll last until lunch."“]
+- `freya_open_secret` ← `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
 
 **Entscheidungen des Spielers:**
 - `freya_visit1` Auswahl
@@ -201,16 +201,16 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `hedda_5` („She counts the birds on the island every morning and keeps the figure…“) → Freetime hedda
-- `freya_water` → `tod_night` (Tag 3)
-- `freya_v1` → `bf_freya_door` (Tag 5)
-- $freya_visits → `freya_night` (Tag 4), `tod_night` (Tag 3)
-- `freya_kissed` → `tod_night` (Tag 3), `ff_pit` (Tag 12), `ff_arrive` (Tag 12), `ff_late` (Tag 12), Logik in 42-truth-or-dare.js, Logik in 55-first-friday.js
-- `freya_no_kiss` → `bf_dance` (Tag 5)
-- `freya_v2` → `bf_freya_door` (Tag 5)
-- `freya_invited` → `bf_freya_door` (Tag 5)
+- `freya_water` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- `freya_v1` → `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
+- $freya_visits → `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- `freya_kissed` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Logik in 42-truth-or-dare.js, Logik in 55-first-friday.js
+- `freya_no_kiss` → `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
+- `freya_v2` → `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
+- `freya_invited` → `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
 - `freya_not_yet` → Logik in 41-freya-evenings.js
-- `freya_declined` → `tod_night` (Tag 3), `bf_dance` (Tag 5), `ff_pit` (Tag 12), `ff_arrive` (Tag 12), `ff_late` (Tag 12), Logik in 41-freya-evenings.js, +2
-- `freya_friends` → `tod_night` (Tag 3), `bf_dance` (Tag 5), `ff_pit` (Tag 12), `ff_arrive` (Tag 12), `ff_late` (Tag 12), Logik in 41-freya-evenings.js, +2
+- `freya_declined` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Logik in 41-freya-evenings.js, +2
+- `freya_friends` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Logik in 41-freya-evenings.js, +2
 - weiß `hedda_4` („She starts a new petition roughly every week and actually collects th…“) → Freetime teobalt
 - `freya_reask_final` → Logik in 41-freya-evenings.js
 - $freya_nights → Freetime freya

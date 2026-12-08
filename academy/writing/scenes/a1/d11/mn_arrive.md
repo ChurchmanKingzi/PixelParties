@@ -61,7 +61,7 @@ Gemütlich-chaotisch, leise komisch (Leinwand, die schmollt); Bex trägt den fr�
 **Figuren (Anzahl Redezeilen):** bex (6)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `mn_arrived` → `mn_film` (Tag 11)
-- `mn_late` → `mn_film` (Tag 11)
-- `mn_film_done` → `mn_tomi` (Tag 11), `mn_film` (Tag 11), Logik in 54-movie-night.js
+- `mn_arrived` → `mn_film` (Tag 11, „Der Piratenfilm“)
+- `mn_late` → `mn_film` (Tag 11, „Der Piratenfilm“)
+- `mn_film_done` → `mn_tomi` (Tag 11, „Neben Tomi im Kino“), `mn_film` (Tag 11, „Der Piratenfilm“), Logik in 54-movie-night.js
 <!-- GEN:END -->

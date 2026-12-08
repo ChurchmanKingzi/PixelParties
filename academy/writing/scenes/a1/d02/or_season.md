@@ -54,10 +54,10 @@ Konzentriert und trocken: Autorität ohne Lautstärke. Santángel trägt die Sze
 
 **Auslöser:**
 - Ereignis `or_season` → `or_season`, Tag 2 08:05–08:20
-- aufgerufen von `or_season_pull` in `or_season_pull` (Tag 2)
+- aufgerufen von `or_season_pull` in `or_season_pull` (Tag 2, „Nathan holt Rowan zur Saisoneröffnung“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_nathan` ← `ferry_prologue` (Tag 1); `placement_r3` (Tag 1)
+- `met_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `placement_r3` (Tag 1, „Placement Runde 3“)
 - `or_season_late` ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
@@ -77,7 +77,7 @@ Konzentriert und trocken: Autorität ohne Lautstärke. Santángel trägt die Sze
 **Figuren (Anzahl Redezeilen):** santangel (9), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `or_season_seen` → `or_board_read` (Tag 2), `or_hall` (Tag 2), Logik in 46-day2-breakfast.js, Logik in 50-orientation.js
-- `or_board_seen` → `or_board` (Tag 2)
-- weiß `santangel_x_season_rules` („He opened Season 1 from the clock-tower steps: ranked challenges with…“) → `or_board_read` (Tag 2)
+- `or_season_seen` → `or_board_read` (Tag 2, „Die Ladder-Tafel in Ruhe lesen“), `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“), Logik in 46-day2-breakfast.js, Logik in 50-orientation.js
+- `or_board_seen` → `or_board` (Tag 2, „Die Ladder-Tafel klappert zum ersten Mal“)
+- weiß `santangel_x_season_rules` („He opened Season 1 from the clock-tower steps: ranked challenges with…“) → `or_board_read` (Tag 2, „Die Ladder-Tafel in Ruhe lesen“)
 <!-- GEN:END -->

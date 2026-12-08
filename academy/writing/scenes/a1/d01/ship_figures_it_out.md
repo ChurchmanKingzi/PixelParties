@@ -50,5 +50,5 @@ Kurzer, trockener Pointen-Moment: Massenblick, dann Rowans lakonisches „Well. 
 **Figuren (Anzahl Redezeilen):** —
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `ship_knows_wildcard` → `meet_nathan` (Tag 1), `meet_pippa` (Tag 1), `meet_mikoto` (Tag 1), `lounge_first` (Tag 1), `meet_tomi` (Tag 1), `meet_noor` (Tag 1), +7
+- `ship_knows_wildcard` → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_noor` (Tag 1, „Noor und Artikel sieben“), +7
 <!-- GEN:END -->

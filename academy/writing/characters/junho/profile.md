@@ -44,72 +44,72 @@ TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
 
 ### Auftritte in erzählten Szenen (10)
 
-- Tag 1 08:00 · `meet_junho` (character/optional, 94 Zeilen)
-- Tag 1 13:56 · `pl_r1_watch` (spine/optional, 3 Zeilen)
-- Tag 2 08:30 · `or_hall` (spine/mandatory, 7 Zeilen)
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `mn_film`, `mn_background`, `umb_noor_note`
+- Tag 1 13:56 · `pl_r1_watch` (spine/optional, 3 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
+- Tag 1 · `meet_junho` (character/optional, 94 Zeilen) — Am Fenster der Lounge nennt Jun-ho Rowan „the edge case“: die Plakette „WINNER STAYS“ sei an diesem Morgen auf vier Arten gelesen worden, und er schreibt sie u…
+- Tag 2 09:00 · `or_hall` (spine/mandatory, 7 Zeilen) — Rowan wählt einen Platz (bei den Commons, vorn an der Grube, am Gang bei Fiona oder hinten) und erlebt die Orientation in fünf Teilen:
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `mn_background`, `mn_film`, `umb_noor_note`
 
 ### Kennenlernen (`met_junho`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_junho` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
-- Möglich auch in: `meet_junho` (Tag 1), `or_hall` (Tag 2), `mn_background` (Tag 11), Freetime junho
+- Möglich auch in: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“), `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“), `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“), Freetime junho
 
 ### Was Rowan über Park Jun-ho erfahren kann (55 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
-- `junho_habit` [habit] announcing a small change in his own behavior as a numbered 'patch' — *möglich*: `meet_junho` (Tag 1); Freetime junho
+- `junho_habit` [habit] announcing a small change in his own behavior as a numbered 'patch' — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“); Freetime junho
 - `junho_x_anime` [hobby] He watches the anime about making anime and keeps a list of small improvements for each episode. — *möglich*: Freetime bex [wenn !!s.vars && s.vars.bxr_who === id && s.vars.bxr_k === key]
 - `junho_x_bad_volleyball` [skill] He is terrible at volleyball, and stayed to the end anyway. — *möglich*: Freetime junho [Option „"Want to play? Four centimeters and all."“]
 - `junho_x_board_ambition` [plan] Asked whether he worked for the ladder board, he said 'not yet', and does not know why. — *möglich*: Freetime junho [wenn s.day === d]
-- `junho_x_board_index` [plan] He is drafting a surname index for the ladder board. — *möglich*: `meet_junho` (Tag 1); Freetime junho [Option „"How's the index?"“]; Freetime junho; Freetime junho [Option „"Can I see the index?"“]; Freetime junho [wenn s.day === d]
-- `junho_x_dorm` [history] He lives in Rare Hall. — *möglich*: `ferry_docks` (Tag 1)
+- `junho_x_board_index` [plan] He is drafting a surname index for the ladder board. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“); Freetime junho [Option „"How's the index?"“]; Freetime junho; Freetime junho [Option „"Can I see the index?"“]; Freetime junho [wenn s.day === d]
+- `junho_x_dorm` [history] He lives in Rare Hall. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
 - `junho_x_eloise_banner` [relation] He watched Eloise paint the theater banner and admits that her crooked letters work. — *möglich*: Freetime junho [Option „"You like the way she paints."“]
-- `junho_x_eloise_no_notes` [relation, tief] He looked at Eloise's painting for a long time and, for once, had no notes. — *möglich*: `meet_junho` (Tag 1) [Option „"A painter down the bench says a boy put the lids back on all her jars.…]; `meet_junho` (Tag 1) [Option „"Eloise says a boy on the ferry put the lids back on all her jars."“ › …]
-- `junho_x_five_versions` [habit] He keeps five boxed versions of his deck: the current one, and four old ones to see how far it has come. — *möglich*: `meet_junho` (Tag 1)
-- `junho_x_game_design` [history] He studies Game Design. — *möglich*: `meet_junho` (Tag 1); Freetime junho
-- `junho_x_never_bottom` [history] He has never been at the bottom of a list, and thinks it sounds restful. — *möglich*: `meet_junho` (Tag 1) [Option „"I'll be easy to find. Start at the bottom."“]
-- `junho_x_notes_games` [habit] He notes every turn of a game on his tablet and goes over it afterward. — *möglich*: `pl_r1_watch` (Tag 1); `pl_r2_watch` (Tag 1); `pl_r3_watch` (Tag 1); `or_hall` (Tag 2) [wenn s.vars.or_seat === k › Option „"Do you note everything?"“]
-- `junho_x_rare_hall` [history] He lives in Rare Hall, room 102. — *möglich*: `meet_junho` (Tag 1)
-- `junho_x_roommate_teobalt` [relation] His roommate is Teobalt Fullington. — *möglich*: `meet_junho` (Tag 1) [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › wenn !chat_j…]; `meet_junho` (Tag 1)
-- `junho_x_rooms_with_teobalt` [relation] He shares a room in Rare Hall with Teobalt Fullington. — **sicher**: `pl_r3_opponents` (Tag 1); *möglich*: `pl_r3_watch` (Tag 1); Freetime teobalt; Freetime teobalt [Option „"How's the room document?"“ › wenn !!(s.flags || {})[k]]; Freetime junho [Option „"You beat your own roommate. How's the room?"“]
+- `junho_x_eloise_no_notes` [relation, tief] He looked at Eloise's painting for a long time and, for once, had no notes. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"A painter down the bench says a boy put the lids back on all her jars.…]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"Eloise says a boy on the ferry put the lids back on all her jars."“ › …]
+- `junho_x_five_versions` [habit] He keeps five boxed versions of his deck: the current one, and four old ones to see how far it has come. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“)
+- `junho_x_game_design` [history] He studies Game Design. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“); Freetime junho
+- `junho_x_never_bottom` [history] He has never been at the bottom of a list, and thinks it sounds restful. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"I'll be easy to find. Start at the bottom."“]
+- `junho_x_notes_games` [habit] He notes every turn of a game on his tablet and goes over it afterward. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“); `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“); `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn s.vars.or_seat === k › Option „"Do you note everything?"“]
+- `junho_x_rare_hall` [history] He lives in Rare Hall, room 102. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“)
+- `junho_x_roommate_teobalt` [relation] His roommate is Teobalt Fullington. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › wenn !chat_j…]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“)
+- `junho_x_rooms_with_teobalt` [relation] He shares a room in Rare Hall with Teobalt Fullington. — *möglich*: `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“); `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); Freetime teobalt; Freetime teobalt [Option „"How's the room document?"“ › wenn !!(s.flags || {})[k]]; Freetime junho [Option „"You beat your own roommate. How's the room?"“]
 - `junho_x_tidied_brushes` [relation] He tidied Eloise's brushes by size in Card Design without asking; she put them back. — *möglich*: Freetime eloise [wenn s.day === d]
 - `junho_x_unopened_booster` [habit] He bought two hundred labels and one booster in town, and will not open the booster until he knows what he is testing. — *möglich*: Freetime junho [Option „"Did you buy anything?"“]
 - `junho_1` [trait] He rebalances the common-room cube every week and posts the changes. — **offen**
-- `junho_2` [trait] His sleeves are color-coded by what the card does, and he will explain the system. — *möglich*: `meet_junho` (Tag 1) [Option „"Five identical boxes. How do you tell them apart?"“ › wenn !chat_junho…]
-- `junho_3` [trait] He and his roommate keep a shared sheet on the door headed ROOM — PATCH NOTES. — *möglich*: `pl_r3_watch` (Tag 1); Freetime teobalt [Option „"How's the room document?"“ › wenn !!(s.flags || {})[k]]; Freetime junho [Option „"You beat your own roommate. How's the room?"“]
-- `junho_4` [trait] He announces changes to his own behavior as numbered patches, sincerely. — *möglich*: `ferry_arrival` (Tag 1) [wenn junho_v5]; Freetime junho; Freetime junho [Option „"Next time, stay past the logs."“]
-- `junho_5` [trait] He cannot leave a thing that is ninety-nine per cent right alone. — **sicher**: `ferry_arrival` (Tag 1); *möglich*: `meet_junho` (Tag 1) [Option „"I've been called worse today. What are you doing to it?"“]; `meet_junho` (Tag 1); Freetime junho; Freetime felix
-- `junho_6` [trait] He is from a huge capital city, where his mother runs a cram school and his report cards were read aloud at dinner. — *möglich*: `meet_junho` (Tag 1) [Option „Ask about his notes.“ › wenn !chat_junho_2 && (FMET("junho")(s) || isle…]
+- `junho_2` [trait] His sleeves are color-coded by what the card does, and he will explain the system. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"Five identical boxes. How do you tell them apart?"“ › wenn !chat_junho…]
+- `junho_3` [trait] He and his roommate keep a shared sheet on the door headed ROOM — PATCH NOTES. — *möglich*: `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“); Freetime teobalt [Option „"How's the room document?"“ › wenn !!(s.flags || {})[k]]; Freetime junho [Option „"You beat your own roommate. How's the room?"“]
+- `junho_4` [trait] He announces changes to his own behavior as numbered patches, sincerely. — *möglich*: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn junho_v5]; Freetime junho; Freetime junho [Option „"Next time, stay past the logs."“]
+- `junho_5` [trait] He cannot leave a thing that is ninety-nine per cent right alone. — **sicher**: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"I've been called worse today. What are you doing to it?"“]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“); Freetime junho; Freetime felix
+- `junho_6` [trait] He is from a huge capital city, where his mother runs a cram school and his report cards were read aloud at dinner. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „Ask about his notes.“ › wenn !chat_junho_2 && (FMET("junho")(s) || isle…]
 - `junho_7` [trait] He has redrawn the same card of his own forty times and has never submitted it. — **offen**
-- `junho_8` [trait] He gives people feedback because he believes it is the kindest thing one person can do for another. — *möglich*: `meet_junho` (Tag 1) [Option „Ask about his notes.“ › wenn !chat_junho_2 && (FMET("junho")(s) || isle…]; `meet_junho` (Tag 1) [Sieg]; `pl_r2_watch` (Tag 1); Freetime teobalt; Freetime junho; +2
-- `junho_9` [trait] He does not know how to tell whether someone likes him as he is, and would like to. — *möglich*: `meet_junho` (Tag 1) [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › wenn !chat_j…]
+- `junho_8` [trait] He gives people feedback because he believes it is the kindest thing one person can do for another. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „Ask about his notes.“ › wenn !chat_junho_2 && (FMET("junho")(s) || isle…]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Sieg]; `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“); Freetime teobalt; Freetime junho; +2
+- `junho_9` [trait] He does not know how to tell whether someone likes him as he is, and would like to. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › wenn !chat_j…]
 - `junho_x_rota_joke` [trait] He signed Teobalt's sun-cream rota in the wrong column on purpose, as a joke: his first, he says. — *möglich*: Freetime junho
-- `junho_x_capped_jars` [event] On the ferry he quietly put the lids back on all of Eloise's paint jars. — *möglich*: `meet_junho` (Tag 1) [Option „"A painter down the bench says a boy put the lids back on all her jars.…]; `meet_junho` (Tag 1) [Option „"Eloise says a boy on the ferry put the lids back on all her jars."“ › …]; `meet_eloise` (Tag 1) [wenn met_junho]; Freetime eloise [wenn !!(s.flags || {})[k]]
+- `junho_x_capped_jars` [event] On the ferry he quietly put the lids back on all of Eloise's paint jars. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"A painter down the bench says a boy put the lids back on all her jars.…]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"Eloise says a boy on the ferry put the lids back on all her jars."“ › …]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn met_junho]; Freetime eloise [wenn !!(s.flags || {})[k]]
 - `junho_x_counted_logs` [event] He went to the Bonfire Mixer, counted the logs (fourteen) and left; he has a patch scheduled: 'stay past the logs'. — *möglich*: Freetime junho; Freetime junho [Option „"Next time, stay past the logs."“]
 - `junho_x_design_guild` [event] He joined the Design Guild at the Club Fair and redid their sign-up sheet. — *möglich*: Freetime junho
-- `junho_x_ladder_minutes` [event] He timed the Ladder explanations on Orientation morning: twenty-six minutes in three pieces. The board explains it in one look, if you already understand it. — *möglich*: `or_hall` (Tag 2) [wenn s.vars.or_seat === k › Option „"If you already understand it."“]; `or_hall` (Tag 2) [wenn s.vars.or_seat === k › Option „"You counted the dark?"“]
+- `junho_x_ladder_minutes` [event] He timed the Ladder explanations on Orientation morning: twenty-six minutes in three pieces. The board explains it in one look, if you already understand it. — *möglich*: `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn s.vars.or_seat === k › Option „"If you already understand it."“]; `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn s.vars.or_seat === k › Option „"You counted the dark?"“]
 - `junho_x_napkin_redesign` [event] In Card Design, Chuck redesigned Jun-ho's first card on a napkin in front of everybody; he said 'thank you, that's correct' and did not speak until lunch. — *möglich*: Freetime mikoto [wenn s.day === d]; Freetime junho [wenn s.day === d]; Freetime junho [Option „"What did the napkin change?"“ › wenn s.day === d]
-- `junho_x_placement` [event] He went 2–1 in the placements. — *möglich*: `pl_board` (Tag 1) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1); Freetime teobalt; Freetime junho; Freetime rafa
-- `junho_x_placement_r1` [event] He lost to Eberhart in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1); Freetime junho
-- `junho_x_placement_r2` [event] He beat Rafa in his second placement game. — *möglich*: `pl_r2_watch` (Tag 1); Freetime junho
-- `junho_x_rewrote_plate` [event] On the ferry he rewrote the card table's "winner stays" plate, unasked. — *möglich*: `meet_junho` (Tag 1)
-- `junho_x_room_doc` [event] Before meeting his roommate he drafted a shared document for their room, headings only. — *möglich*: `meet_junho` (Tag 1) [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › wenn !chat_j…]; `meet_junho` (Tag 1)
+- `junho_x_placement` [event] He went 2–1 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“); Freetime teobalt; Freetime junho; Freetime rafa
+- `junho_x_placement_r1` [event] He lost to Eberhart in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); Freetime junho
+- `junho_x_placement_r2` [event] He beat Rafa in his second placement game. — *möglich*: `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“); Freetime junho
+- `junho_x_rewrote_plate` [event] On the ferry he rewrote the card table's "winner stays" plate, unasked. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“)
+- `junho_x_room_doc` [event] Before meeting his roommate he drafted a shared document for their room, headings only. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › wenn !chat_j…]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“)
 - `junho_x_legible_unkind` [opinion] He is beginning to think a perfectly legible ladder board might be an unkind one. — *möglich*: Freetime junho [Option „"You'd be good at running the board."“]
 - `junho_want` [want, tief] To make one card he can call finished — and to be liked in his current version. — **offen**
 - `junho_fear` [fear, tief] That 'good enough' is something other people are allowed to be and he is not. — **offen**
 - `junho_like_1` [like] Being asked for feedback — **offen**
-- `junho_like_2` [like] Being given feedback, specific and kind — *möglich*: `meet_junho` (Tag 1) [Option „"'Whoever has waited longest.' Who decides that? Nobody queues at a car…]; Freetime junho [Option „"You watch everybody. What did you think of my games?"“]
+- `junho_like_2` [like] Being given feedback, specific and kind — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"'Whoever has waited longest.' Who decides that? Nobody queues at a car…]; Freetime junho [Option „"You watch everybody. What did you think of my games?"“]
 - `junho_like_3` [like] Clean systems, labeled boxes — *möglich*: Freetime junho [Option „"Did you buy anything?"“]
-- `junho_like_4` [like] Someone saying 'this is finished' and meaning it — *möglich*: `meet_junho` (Tag 1) [Option „"It's good. I'd call that finished."“]; Freetime junho [Option „"Then leave it there."“]
+- `junho_like_4` [like] Someone saying 'this is finished' and meaning it — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"It's good. I'd call that finished."“]; Freetime junho [Option „"Then leave it there."“]
 - `junho_like_5` [like] Design talk at length — **offen**
-- `junho_like_6` [like] Being told plainly when he has hurt someone — *möglich*: `meet_junho` (Tag 1) [Option „Ask about his notes.“ › wenn !chat_junho_2 && (FMET("junho")(s) || isle…]
+- `junho_like_6` [like] Being told plainly when he has hurt someone — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „Ask about his notes.“ › wenn !chat_junho_2 && (FMET("junho")(s) || isle…]
 - `junho_like_7` [like] Barley tea, sharp pencils — **offen**
-- `junho_dislike_1` [dislike] Sloppy templating — *möglich*: `meet_junho` (Tag 1) [Option „"Want a hand? I'll label the rest for you."“]
-- `junho_dislike_2` [dislike] 'It's fine, leave it' — *möglich*: `meet_junho` (Tag 1) [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › wenn !chat_j…]; Freetime junho [Option „"It's fine, leave it. Nobody needs an index."“]
-- `junho_dislike_3` [dislike] Sarcasm he has to decode — *möglich*: `meet_junho` (Tag 1) [Option „Ask about his notes.“ › wenn !chat_junho_2 && (FMET("junho")(s) || isle…]; Freetime junho [Option „"Oh, great. A board review in the dark. Just what I needed."“]; Freetime junho [Option „"You'd be good at running the board."“ › Option „"You sound like my aun…]
+- `junho_dislike_1` [dislike] Sloppy templating — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"Want a hand? I'll label the rest for you."“]
+- `junho_dislike_2` [dislike] 'It's fine, leave it' — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › wenn !chat_j…]; Freetime junho [Option „"It's fine, leave it. Nobody needs an index."“]
+- `junho_dislike_3` [dislike] Sarcasm he has to decode — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „Ask about his notes.“ › wenn !chat_junho_2 && (FMET("junho")(s) || isle…]; Freetime junho [Option „"Oh, great. A board review in the dark. Just what I needed."“]; Freetime junho [Option „"You'd be good at running the board."“ › Option „"You sound like my aun…]
 - `junho_dislike_4` [dislike] Being called a robot — *möglich*: Freetime junho [Option „"Do you ever switch off? You're like a robot."“]; Freetime junho [Option „"You made a joke."“ › Option „"See? You're not such a robot after all."“]
-- `junho_dislike_5` [dislike] Unlabeled things — *möglich*: `meet_junho` (Tag 1) [Option „"Five identical boxes. How do you tell them apart?"“ › wenn !chat_junho…]
+- `junho_dislike_5` [dislike] Unlabeled things — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"Five identical boxes. How do you tell them apart?"“ › wenn !chat_junho…]
 - `junho_dislike_6` [dislike] His mother's Sunday call — *möglich*: Freetime junho [Option „"Who's climbing, by the sheet?"“ › Option „"Send your mom the sheet. Sh…]
 - `junho_secret` [secret, tief] Park Jun-ho is the only son of Park Min-seo, who owns and runs a cram school in the busiest tutoring district of a huge capital city, and of a father who signs the checks. He was raised on the principle that love is attention to error: a score of ninety-nine produced a calm, thorough conversation about the one. He has taken the lesson to heart with total sincerity. He believes that telling someone how they might be better is the highest form of regard, applies it first and most mercilessly to himself, and is honestly puzzled when a friend to whom he has given three thoughtful notes on their laugh stops sitting with him. The 'patch notes' are not a joke. They are how he tries: 'v1.4 — will ask before giving feedback. v1.5 — will wait for the answer.' Wound: he has never been told that something he made was finished. Contradiction: a boy who would rebalance a friendship has the steadiest loyalty in the year — he simply expresses it as a changelog. He is a seriously good designer, the most rigorous in the first year, with an instinct for where a card is unfair that even Chuck respects, and a private folder containing forty versions of one card of his own that he cannot bring himself to hand in. Chuck's maxim — 'not balanced: FAIR' — is the first thing anyone has said to him that he cannot patch, and it has been bothering him since week one.
 He rooms with Teobalt Fullington in what is either the best-run room on the island or a small bureaucracy. He idolizes Wren Ishikawa, studies Octavia Sterling's Hell Circles as scripture, and cannot stop looking at Eloise Lafayette's canvases, which break every rule he owns and are obviously right. Maisie Voltage brings him broken things to be precise about.
@@ -118,14 +118,14 @@ Plot use: he reads rules text the way Noor reads the Charter. Shown one of the u
 
 ### Was Park Jun-ho über Rowan erfahren kann
 
-- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — **sicher** `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1); `ferry_docks` (Tag 1)
-- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — **sicher** `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1); `meet_junho` (Tag 1)
-- `rowan_x_ferry_table` How his game at the ferry lounge table went (against Inya or Gideon, won or lost). — `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_rowan_vs_inya` (Tag 1) [Niederlage]; `table_challenge_gideon` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Niederlage]
-- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1)
-- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — `ferry_docks` (Tag 1)
-- `rowan_x_checks_pocket` He keeps touching the deck in his pocket, as if checking it is still there. — `meet_junho` (Tag 1) [Option „"Go on."“]
-- `teobalt_x_clipboard` He carries a clipboard. — `meet_junho` (Tag 1) [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › we…]
-- `teobalt_x_gold_column` He keeps a column in gold ink about Freddie's swims, her times and her facts; he says it is for safety. — `tf_advice` (Tag 4) [wenn tf_silent]
+- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“)
+- `rowan_x_ferry_table` How his game at the ferry lounge table went (against Inya or Gideon, won or lost). — `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Niederlage]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]
+- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `rowan_x_checks_pocket` He keeps touching the deck in his pocket, as if checking it is still there. — `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"Go on."“]
+- `teobalt_x_clipboard` He carries a clipboard. — `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › we…]
+- `teobalt_x_gold_column` He keeps a column in gold ink about Freddie's swims, her times and her facts; he says it is for safety. — `tf_advice` (Tag 4–5, „Plan für einen Zufall“) [wenn tf_silent]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime junho
 - `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — Freetime junho [Option „"You watch everybody. What did you think of my games?"“]
 - `eloise_x_theater_banner` She painted the theater club's banner at the Club Fair instead of joining anything; her letters are not level. — Freetime junho
@@ -137,28 +137,28 @@ Plot use: he reads rules text the way Noor reads the Charter. Shown one of the u
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("junho", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
 - Quellen (58):
-  - +1 `meet_junho` (Tag 1) „Counted with him“ [Option „"Four ways? I only counted two."“ › wenn rowan_singled_out]
-  - +3 `meet_junho` (Tag 1) „Gave a specific note“ [Option „"'Whoever has waited longest.' Who decides that? Nobody queues at a car…]
-  - +1 `meet_junho` (Tag 1) „Read it properly“ [Option „"It's clear. I'd have known where I stood."“]
-  - +2 `meet_junho` (Tag 1) „Said 'finished'“ [Option „"It's good. I'd call that finished."“]
-  - +2 `meet_junho` (Tag 1) „Took the note“ [Option „"Go on."“ › Option „"It was useful. I just thought nobody had noticed."“]
-  - +2 `meet_junho` (Tag 1) „Told him which line“ [Option „"Go on."“ › Option „"The part where you counted. Eight."“]
-  - +1 `meet_junho` (Tag 1) „Was told plainly“ [Option „"Not today. I've had enough notes for one morning."“]
-  - +3 `meet_junho` (Tag 1) „Found the fault“ [Option „"Five identical boxes. How do you tell them apart?"“ › wenn !chat_junho…]
-  - +1 `meet_junho` (Tag 1) „Liked the system“ [Option „"Five identical boxes. How do you tell them apart?"“ › wenn !chat_junho…]
-  - +2 `meet_junho` (Tag 1) „Asked the real question“ [Option „Ask about his notes.“ › wenn !chat_junho_2 && (FMET("junho")(s) || isle…]
-  - +3 `meet_junho` (Tag 1) „Gave him a note“ [Option „Ask about his notes.“ › wenn !chat_junho_2 && (FMET("junho")(s) || isle…]
-  - +1 `meet_junho` (Tag 1) „Promised to say“ [Option „Ask about his notes.“ › wenn !chat_junho_2 && (FMET("junho")(s) || isle…]
-  - +2 `meet_junho` (Tag 1) „Asked for the headings“ [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › wenn !chat_j…]
-  - +2 `meet_junho` (Tag 1) „Brought good news“ [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › wenn !chat_j…]
-  - +1 `meet_junho` (Tag 1) „Thought of version zero“ [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › wenn !chat_j…]
-  - +2 `meet_junho` (Tag 1) „Argued with the design“ [Option „"Maybe making you look is the point."“]
-  - +2 `meet_junho` (Tag 1) „Let him see under the joke“ [Option „"I'll be easy to find. Start at the bottom."“]
-  - +1 `meet_junho` (Tag 1) „Saved the boxes“ [Option „"Your boxes are six inches from a fountain."“]
-  - +1 `meet_junho` (Tag 1) „Beat the current version“ [Sieg]
-  - +1 `meet_junho` (Tag 1) „Took a note well“ [Niederlage]
-  - +1 `or_hall` (Tag 2) „Noticed the same thing he did“ [wenn s.vars.or_seat === k › Option „"So did I."“]
-  - +1 `or_hall` (Tag 2) „Finished his thought better than he had“ [wenn s.vars.or_seat === k › Option „"If you already understand it."“]
+  - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Counted with him“ [Option „"Four ways? I only counted two."“ › wenn rowan_singled_out]
+  - +3 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Gave a specific note“ [Option „"'Whoever has waited longest.' Who decides that? Nobody queues at a car…]
+  - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Read it properly“ [Option „"It's clear. I'd have known where I stood."“]
+  - +2 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Said 'finished'“ [Option „"It's good. I'd call that finished."“]
+  - +2 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Took the note“ [Option „"Go on."“ › Option „"It was useful. I just thought nobody had noticed."“]
+  - +2 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Told him which line“ [Option „"Go on."“ › Option „"The part where you counted. Eight."“]
+  - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Was told plainly“ [Option „"Not today. I've had enough notes for one morning."“]
+  - +3 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Found the fault“ [Option „"Five identical boxes. How do you tell them apart?"“ › wenn !chat_junho…]
+  - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Liked the system“ [Option „"Five identical boxes. How do you tell them apart?"“ › wenn !chat_junho…]
+  - +2 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Asked the real question“ [Option „Ask about his notes.“ › wenn !chat_junho_2 && (FMET("junho")(s) || isle…]
+  - +3 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Gave him a note“ [Option „Ask about his notes.“ › wenn !chat_junho_2 && (FMET("junho")(s) || isle…]
+  - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Promised to say“ [Option „Ask about his notes.“ › wenn !chat_junho_2 && (FMET("junho")(s) || isle…]
+  - +2 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Asked for the headings“ [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › wenn !chat_j…]
+  - +2 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Brought good news“ [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › wenn !chat_j…]
+  - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Thought of version zero“ [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › wenn !chat_j…]
+  - +2 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Argued with the design“ [Option „"Maybe making you look is the point."“]
+  - +2 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Let him see under the joke“ [Option „"I'll be easy to find. Start at the bottom."“]
+  - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Saved the boxes“ [Option „"Your boxes are six inches from a fountain."“]
+  - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Beat the current version“ [Sieg]
+  - +1 `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) „Took a note well“ [Niederlage]
+  - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Noticed the same thing he did“ [wenn s.vars.or_seat === k › Option „"So did I."“]
+  - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Finished his thought better than he had“ [wenn s.vars.or_seat === k › Option „"If you already understand it."“]
   - -2 Freetime junho „Called him a robot“ [Option „"Do you ever switch off? You're like a robot."“]
   - +1 Freetime junho „Asked after the index“ [Option „"How's the index?"“]
   - +2 Freetime junho „Asked him for feedback“ [Option „"You watch everybody. What did you think of my games?"“]
@@ -220,9 +220,9 @@ Plot use: he reads rules text the way Noor reads the Charter. Shown one of the u
 - tariq>junho +2 ab Tag 6 „mentor“: A first-year who reads the errata files for pleasure. Tariq sets him puzzles from the rejected-design boxes.
 
 Änderungen in Szenen:
-- Haltung junho→teobalt +1 (Heard his roommate works on paper) — `meet_junho` (Tag 1) [Option „"Room one-oh-two. Do you know who you're sharing wi…]
-- Haltung junho→teobalt +2 (Answered his room document with eleven numbered comments) — `meet_junho` (Tag 1)
-- Haltung teobalt→junho +1 (Corrected his room document, mostly rightly) — `meet_teobalt` (Tag 1)
+- Haltung junho→teobalt +1 (Heard his roommate works on paper) — `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"Room one-oh-two. Do you know who you're sharing wi…]
+- Haltung junho→teobalt +2 (Answered his room document with eleven numbered comments) — `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“)
+- Haltung teobalt→junho +1 (Corrected his room document, mostly rightly) — `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
 - Haltung bex→junho +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
 - Haltung bex→junho +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
 - Haltung bex→junho +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
@@ -233,9 +233,9 @@ Plot use: he reads rules text the way Noor reads the Charter. Shown one of the u
 
 ### Flags rund um Park Jun-ho (gesetzt → gelesen)
 
-- `chal_junho_no` ← `meet_junho` (Tag 1) → nirgends gelesen
-- `junho_v5` ← `meet_junho` (Tag 1) → `ferry_arrival` (Tag 1), `meet_junho` (Tag 1), Freetime junho
-- `rel_junho_teobalt` ← `meet_junho` (Tag 1), `meet_teobalt` (Tag 1), `tf_advice` (Tag 4) → `tf_advice` (Tag 4), Freetime teobalt
+- `chal_junho_no` ← `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) → nirgends gelesen
+- `junho_v5` ← `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“), Freetime junho
+- `rel_junho_teobalt` ← `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“), `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“), `tf_advice` (Tag 4–5, „Plan für einen Zufall“) → `tf_advice` (Tag 4–5, „Plan für einen Zufall“), Freetime teobalt
 
 Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
 <!-- GEN:END -->

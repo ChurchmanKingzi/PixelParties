@@ -43,11 +43,11 @@ Vorabend-Wuseln, freundlich und geschäftig; Freya noch souverän-nüchtern, Hed
 - Platz `bonfire_pit` (trixie) → `ff_pit_trixie`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ff_cup` ← `ff_cup` (Tag 12)
-- `freya_declined` ← `freya_evening` (Tag 2) [Option „"I don't think I want that. But I like this. The step. The ta…]; `bf_dance` (Tag 5) [Option „"I don't think I want that. But I liked the dance."“]
-- `freya_friends` ← `freya_evening` (Tag 2)
-- `freya_kissed` ← `freya_evening` (Tag 2) [Option „"Yes."“]
-- `freya_slept` ← `freya_night` (Tag 4) [Option „"Yes."“]
+- `ff_cup` ← `ff_cup` (Tag 12, „Der Blechbecher“)
+- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"I don't think I want that. But I like this. The step. The ta…]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"I don't think I want that. But I liked the dance."“]
+- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
+- `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"Yes."“]
+- `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]
 - weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [Option „"Any rules for week two?"“]
 
 **Entscheidungen des Spielers:**
@@ -75,6 +75,6 @@ Vorabend-Wuseln, freundlich und geschäftig; Freya noch souverän-nüchtern, Hed
 **Figuren (Anzahl Redezeilen):** freya (10), hedda (4), trixie (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12)
+- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
 - weiß `hedda_5` („She counts the birds on the island every morning and keeps the figure…“) → Freetime hedda
 <!-- GEN:END -->

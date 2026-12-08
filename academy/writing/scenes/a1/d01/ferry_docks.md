@@ -63,35 +63,35 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
 - `bungalow_seven_first` — 13-13-ferry-docks.js:832 · ~856 Wörter
 
 **Auslöser:**
-- aufgerufen von `ferry_arrival` in `ferry_arrival` (Tag 1)
+- aufgerufen von `ferry_arrival` in `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1)
-- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `freddie_jumped` ← `ferry_arrival` (Tag 1)
-- `has_snapper` ← `ferry_abel` (Tag 1) [Option „"That crate under the tarpaulin, Captain. Is it going ashore?…]; `ferry_abel` (Tag 1) [Option „"About that snapper, Captain. I'll carry it up to the Commons…]
+- `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
+- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `freddie_jumped` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `has_snapper` ← `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [Option „"That crate under the tarpaulin, Captain. Is it going ashore?…]; `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [Option „"About that snapper, Captain. I'll carry it up to the Commons…]
 - `met_cati` ← Freetime cati
-- `met_ed` ← `meet_ed` (Tag 1); `supper_call` (Tag 1); `ferry_arrival` (Tag 1); `pl_r1_opponents` (Tag 1); +1
-- `met_georgie` ← `ferry_arrival` (Tag 1); `meet_georgie` (Tag 1); `ferry_pippa_georgie` (Tag 1); `pl_r3_opponents` (Tag 1); +2
-- `met_gideon` ← `lounge_first` (Tag 1); `meet_gideon` (Tag 1); `table_rowan_vs_inya` (Tag 1); `table_challenge_gideon` (Tag 1); +5
-- `met_inya` ← `lounge_first` (Tag 1); `meet_gideon` (Tag 1) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; +16
-- `met_jessica` ← `meet_jessica` (Tag 1); `placement_r2` (Tag 1); `ferry_arrival` (Tag 1); `tod_night` (Tag 3); +4
-- `met_marit` ← `meet_marit` (Tag 1); `ferry_arrival` (Tag 1); `tod_night` (Tag 3); `or_lunch_tables` (Tag 2); +4
-- `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_default` (Tag 1)
-- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1) [Niederlage]
-- `ferry_table_settled` ← `table_settle` (Tag 1)
-- `ferry_table_won` ← `table_challenge_gideon` (Tag 1) [Sieg]
-- `lounge_seen` ← `lounge_first` (Tag 1) [wenn table_resolved]; `lounge_first` (Tag 1)
-- `told_inya_patience` ← `table_inya_vs_gideon` (Tag 1)
-- `flag_prologue_done` ← `ferry_prologue` (Tag 1)
-- `met_branden` ← `meet_branden` (Tag 1); `ferry_arrival` (Tag 1); `tod_invite` (Tag 3); `pl_r1_opponents` (Tag 1); +2
-- `met_freddie` ← `supper_call` (Tag 1); `ferry_freddie` (Tag 1); `ferry_arrival` (Tag 1); `isle_freddie` (Tag 1); +5
-- `met_livvie` ← `meet_livvie` (Tag 1); `supper_call` (Tag 1); `ferry_arrival` (Tag 1); `pl_r2_opponents` (Tag 1); +3
-- `met_sunny` ← `meet_sunny` (Tag 1); `ferry_arrival` (Tag 1); `ff_talks` (Tag 12); Freetime sunny; +1
-- `met_tomi` ← `meet_tomi` (Tag 1); `supper_call` (Tag 1); `ferry_arrival` (Tag 1); `pl_r1_opponents` (Tag 1); +4
-- `met_odalys` ← `supper_call` (Tag 1); Freetime odalys
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
+- `met_ed` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +1
+- `met_georgie` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“); `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“); `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +2
+- `met_gideon` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“); `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“); `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“); +5
+- `met_inya` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; +16
+- `met_jessica` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“); `placement_r2` (Tag 1, „Placement Runde 2“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +4
+- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); +4
+- `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_default` (Tag 1, „Gideon schließt den Tisch“)
+- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]
+- `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“)
+- `ferry_table_won` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]
+- `lounge_seen` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn table_resolved]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `told_inya_patience` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
+- `flag_prologue_done` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_branden` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +2
+- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“); +5
+- `met_livvie` ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); +3
+- `met_sunny` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `ff_talks` (Tag 12, „Gespräche an der Cove“); Freetime sunny; +1
+- `met_tomi` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +4
+- `met_odalys` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); Freetime odalys
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
 - $bed_rowan ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
@@ -182,9 +182,9 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `met_cati` → Logik in 96-mail.js
-- $aff_nathan → `ferry_arrival` (Tag 1)
-- $aff_baylee → `ferry_arrival` (Tag 1)
-- `met_vicar` → `umb_vicar_walk` (Tag 2–14)
-- `met_odalys` → `supper_call` (Tag 1), Logik in 96-mail.js
+- $aff_nathan → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- $aff_baylee → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `met_vicar` → `umb_vicar_walk` (Tag 3–26, „Der Morgenrundgang der Kanzlerin“)
+- `met_odalys` → `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), Logik in 96-mail.js
 - `unpacked_started` → Logik in 90-people.js
 <!-- GEN:END -->

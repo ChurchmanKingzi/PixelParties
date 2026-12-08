@@ -57,5 +57,5 @@ Komplizenhafte Spannung mit Pointe (die Pfanne); Viktor fast amüsiert.
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_gw_done` → Logik in 58-arc1-inside.js
-- `umb_ghost_was_us` → `umb_star_fig` (Tag 24), `umb_door` (Tag 25), Logik in 58-arc1-inside.js, Logik in 93-talk-g2.js
+- `umb_ghost_was_us` → `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), `umb_door` (Tag 25, „Die Tür von Zimmer 9“), Logik in 58-arc1-inside.js, Logik in 93-talk-g2.js
 <!-- GEN:END -->

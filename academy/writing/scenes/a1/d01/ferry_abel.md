@@ -47,14 +47,14 @@ Polternd-herzlich, Seemannswitz mit Pointe und Pause; Abel trägt die Szene mit 
 - Platz `ferry_bridge` (abel) → `ferry_abel`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_abel` ← `rl_race` (Tag 2) [wenn !FL(s).met_abel]
-- `met_teobalt` ← `meet_teobalt` (Tag 1); `ferry_arrival` (Tag 1); `tf_notice` (Tag 2); `tf_coda` (Tag 12); +3
-- `read_passenger_list` ← `bridge_list` (Tag 1)
-- weiß `teobalt_x_unloading_order` („He asked the captain three times about the unloading order, the third…“) ← `meet_teobalt` (Tag 1)
-- `met_rana` ← `meet_rana` (Tag 1) [Option „"I'm Rowan. I don't mean to bother you. What's your name?"“]; `meet_rana` (Tag 1) [Option „"Why are you sitting all the way out here by yourself?"“ › Op…]; `meet_rana` (Tag 1); `placement_call` (Tag 1); +3
-- `rana_knew_joke` ← `meet_rana` (Tag 1)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_abel` ← `rl_race` (Tag 2, „Rallye-Station Harbor Race bei Kapitän Abel“) [wenn !FL(s).met_abel]
+- `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); `tf_coda` (Tag 10–26, „Bahnen in der Bucht“); +3
+- `read_passenger_list` ← `bridge_list` (Tag 1, „Die Passagierliste am Ruderhaus“)
+- weiß `teobalt_x_unloading_order` („He asked the captain three times about the unloading order, the third…“) ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
+- `met_rana` ← `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [Option „"I'm Rowan. I don't mean to bother you. What's your name?"“]; `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [Option „"Why are you sitting all the way out here by yourself?"“ › Op…]; `meet_rana` (Tag 1, „Rana auf der Eisentreppe“); `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); +3
+- `rana_knew_joke` ← `meet_rana` (Tag 1, „Rana auf der Eisentreppe“)
 
 **Entscheidungen des Spielers:**
 - `ferry_abel` Auswahl
@@ -123,7 +123,7 @@ Polternd-herzlich, Seemannswitz mit Pointe und Pause; Abel trägt die Szene mit 
 **Figuren (Anzahl Redezeilen):** abel (84), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
-- weiß `teobalt_x_unloading_order` („He asked the captain three times about the unloading order, the third…“) → `meet_teobalt` (Tag 1)
-- `has_snapper` → `ferry_docks` (Tag 1)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- weiß `teobalt_x_unloading_order` („He asked the captain three times about the unloading order, the third…“) → `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
+- `has_snapper` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
 <!-- GEN:END -->

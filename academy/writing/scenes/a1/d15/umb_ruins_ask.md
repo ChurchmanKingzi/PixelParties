@@ -38,7 +38,7 @@ Knapp, sachlich, Viktors Wetterbericht-Ton.
 - Ereignis `umb_ruins_ask` → `umb_ruins_ask` 17:30–21:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_rope_held` ← `umb_gorge` (Tag 8)
+- `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
 
 **Entscheidungen des Spielers:**
 - Auswahl

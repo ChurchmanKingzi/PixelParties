@@ -72,12 +72,12 @@ Stachelig, karg, mit sehr trockener Komik in Ranas Einwortsätzen; die Szene leb
 - aufgerufen von `talkw_eve_rana_week2` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `deck_known_rana` ← `answer_rana` (Tag 1)
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_rana` ← `placement_call` (Tag 1); `supper_call` (Tag 1); `ferry_arrival` (Tag 1); Freetime rana
-- `placement_done` ← `pl_final` (Tag 1)
-- `rana_said_repeating` ← `pl_r1_opponents` (Tag 1) [Option „Sit down on the curb, a few feet away, and say nothing.“]
+- `deck_known_rana` ← `answer_rana` (Tag 1, „Rana nennt ihr Deck“)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_rana` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); Freetime rana
+- `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
+- `rana_said_repeating` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „Sit down on the curb, a few feet away, and say nothing.“]
 
 **Entscheidungen des Spielers:**
 - `ferry_rana` Auswahl [Option „Sit down on the stair, two steps below her, and say nothing.“]
@@ -184,8 +184,8 @@ Stachelig, karg, mit sehr trockener Komik in Ranas Einwortsätzen; die Szene leb
 **Figuren (Anzahl Redezeilen):** rana (109), abel (2), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `rana_knew_joke` → `ferry_abel` (Tag 1)
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- `rana_knew_joke` → `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `rana_x_hung_sheet` („She has hung a sheet round her bed in Bungalow 3 to shut her roommate…“) → Freetime rana
-- `rana_said_repeating` → `pl_r1_opponents` (Tag 1)
+- `rana_said_repeating` → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
 <!-- GEN:END -->

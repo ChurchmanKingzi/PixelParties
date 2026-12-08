@@ -42,15 +42,15 @@ Liebevoll-komisch, mit einem Schuss Melancholie: Sammy will geheimnisvoll sein u
 
 **Auslöser:**
 - Platz `ferry_deck` (sammy) → `ferry_sammy`
-- aufgerufen von `chat_row_b6` in `row_b6` (Tag 1)
+- aufgerufen von `chat_row_b6` in `row_b6` (Tag 1, „Die Veranda von Bungalow 6“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_sammy` ← `row_b6` (Tag 1); `placement_r2` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); +5
-- `met_dmitri` ← `row_b6` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `meet_dmitri` (Tag 1); +3
-- `met_tobias` ← `row_b6` (Tag 1); `placement_r2` (Tag 1); `supper_call` (Tag 1); `meet_tobias` (Tag 1); +4
-- `sammy_orbit_seen` ← `meet_fiona` (Tag 1) [Option „"Somebody keeps walking past us."“ › wenn !chat_fiona_ferry_2]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_sammy` ← `row_b6` (Tag 1, „Die Veranda von Bungalow 6“); `placement_r2` (Tag 1, „Placement Runde 2“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +5
+- `met_dmitri` ← `row_b6` (Tag 1, „Die Veranda von Bungalow 6“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“); +3
+- `met_tobias` ← `row_b6` (Tag 1, „Die Veranda von Bungalow 6“); `placement_r2` (Tag 1, „Placement Runde 2“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“); +4
+- `sammy_orbit_seen` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [Option „"Somebody keeps walking past us."“ › wenn !chat_fiona_ferry_2]
 
 **Entscheidungen des Spielers:**
 - `ferry_sammy` Auswahl
@@ -121,13 +121,13 @@ Liebevoll-komisch, mit einem Schuss Melancholie: Sammy will geheimnisvoll sein u
 **Figuren (Anzahl Redezeilen):** sammy (60), baylee (1), nathan (1), dmitri (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `sammy_ferry_met` → `row_b6` (Tag 1)
+- `sammy_ferry_met` → `row_b6` (Tag 1, „Die Veranda von Bungalow 6“)
 - weiß `sammy_x_coat_planned` („He chose the long black coat back in February and spent four months o…“) → Freetime sammy
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
-- `chat_sammy_ferry_1` → `sf_lesson` (Tag 6)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `chat_sammy_ferry_1` → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
 - weiß `sammy_x_talc` („He brought talc so he can keep the coat on in the island heat.“) → Freetime sammy
-- `chat_sammy_ferry_2` → `row_b6` (Tag 1)
-- `chat_sammy_ferry_3` → `row_b6` (Tag 1), `meet_tobias` (Tag 1)
+- `chat_sammy_ferry_2` → `row_b6` (Tag 1, „Die Veranda von Bungalow 6“)
+- `chat_sammy_ferry_3` → `row_b6` (Tag 1, „Die Veranda von Bungalow 6“), `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“)
 - weiß `sammy_4` („He keeps a small notebook of mysterious things to say, numbered.“) → Freetime sammy
-- `chat_sammy_orbit` → `sf_shadow` (Tag 3)
+- `chat_sammy_orbit` → `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“)
 <!-- GEN:END -->

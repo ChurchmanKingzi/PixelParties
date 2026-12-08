@@ -79,10 +79,10 @@ Laut, überdreht, in Großbuchstaben, aber mit plötzlichen leisen Stellen (der 
 - … und 2 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `nathan_lounge_learned` ← `lounge_first` (Tag 1)
-- `nathan_read_list` ← `ferry_prologue` (Tag 1)
-- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1); `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1)
-- $ferry_talked ← `meet_ed` (Tag 1); `meet_mikoto` (Tag 1); `meet_gideon` (Tag 1); `meet_inya` (Tag 1); +35
+- `nathan_lounge_learned` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `nathan_read_list` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- $ferry_talked ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“); `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“); `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“); +35
 
 **Entscheidungen des Spielers:**
 - `ferry_nathan` Auswahl
@@ -157,8 +157,8 @@ Laut, überdreht, in Großbuchstaben, aber mit plötzlichen leisen Stellen (der 
 **Figuren (Anzahl Redezeilen):** nathan (92), baylee (14)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `told_wildcard` → `meet_pippa` (Tag 1), `lounge_first` (Tag 1), `meet_ashton` (Tag 1), `meet_sunny` (Tag 1), `meet_livvie` (Tag 1), `meet_cas` (Tag 1)
-- `nathan_tell_beat` → `freya_night` (Tag 4)
+- `told_wildcard` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“)
+- `nathan_tell_beat` → `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“)
 - weiß `nathan_3` („He is one of four brothers from Brinehaven, a harbor town, and grew u…“) → Freetime nathan
 - weiß `nathan_6` („He believes in aliens, bigfoot and a secret fourth major, and has a n…“) → Freetime nathan
 <!-- GEN:END -->

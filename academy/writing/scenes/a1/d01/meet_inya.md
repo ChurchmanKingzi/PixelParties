@@ -85,31 +85,31 @@ Inya trägt: kurze, scharfe Sätze, Stolz als Panzer, darunter blitzartig Jünge
 - … und 2 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1)
-- `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_default` (Tag 1)
-- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1) [Niederlage]
-- `ferry_table_settled` ← `table_settle` (Tag 1)
-- `ferry_table_won` ← `table_challenge_gideon` (Tag 1) [Sieg]
-- `flag_inya_played` ← `inya_rematch` (Tag 1)
-- `inya_accepted_rowan` ← `lounge_first` (Tag 1); `inya_finds_rowan` (Tag 1)
-- `inya_has_tip` ← `table_inya_vs_gideon` (Tag 1)
-- `inya_shut_out` ← `lounge_first` (Tag 1)
-- `inya_waits_nerves` ← `inya_finds_rowan` (Tag 1)
-- `inya_yielded` ← `lounge_first` (Tag 1)
-- `lounge_seen` ← `lounge_first` (Tag 1) [wenn table_resolved]; `lounge_first` (Tag 1)
-- `met_inya` ← `lounge_first` (Tag 1); `meet_gideon` (Tag 1) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `inya_finds_rowan` (Tag 1); `supper_call` (Tag 1); +8
-- `met_tomi` ← `meet_tomi` (Tag 1); `supper_call` (Tag 1); `ferry_arrival` (Tag 1); `pl_r1_opponents` (Tag 1); +4
-- `rowan_singled_out` ← `lounge_first` (Tag 1)
-- `saw_counter` ← `lounge_watch` (Tag 1); `lounge_binder` (Tag 1); `meet_tomi` (Tag 1) [Option „"You write down every game at that table. What have you got o…]; `meet_ashton` (Tag 1) [Option „"You said you lost at the lounge table. What happened down th…]
-- `stepped_past_inya` ← `lounge_first` (Tag 1)
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Niederlage]; `table_inya_vs_gideon` (Tag 1); +2
-- `vouch_tried` ← `table_vouch` (Tag 1)
-- `deck_known_inya` ← `bf_duels` (Tag 5) [Option „Just watch the big plank.“]
-- `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1)
-- `rowan_beat_inya` ← `table_rowan_vs_inya` (Tag 1) [Sieg]
-- `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1) [Niederlage]
-- `placement_lost` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) < 2]
-- `placement_won` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) >= 2]
+- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
+- `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_default` (Tag 1, „Gideon schließt den Tisch“)
+- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]
+- `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“)
+- `ferry_table_won` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]
+- `flag_inya_played` ← `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“)
+- `inya_accepted_rowan` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `inya_finds_rowan` (Tag 1, „Inya holt sich ihren Gegner“)
+- `inya_has_tip` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
+- `inya_shut_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `inya_waits_nerves` ← `inya_finds_rowan` (Tag 1, „Inya holt sich ihren Gegner“)
+- `inya_yielded` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `lounge_seen` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn table_resolved]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `met_inya` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `inya_finds_rowan` (Tag 1, „Inya holt sich ihren Gegner“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +8
+- `met_tomi` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +4
+- `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `saw_counter` ← `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“); `lounge_binder` (Tag 1, „Tomis Tauschordner und das Notizbuch“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"You write down every game at that table. What have you got o…]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"You said you lost at the lounge table. What happened down th…]
+- `stepped_past_inya` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); +2
+- `vouch_tried` ← `table_vouch` (Tag 1, „Rowan bürgt für Inya“)
+- `deck_known_inya` ← `bf_duels` (Tag 5, „Duelle im Feuerschein“) [Option „Just watch the big plank.“]
+- `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
+- `rowan_beat_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]
+- `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Niederlage]
+- `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
+- `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
 - `ferry_inya` Auswahl [Option „"Honestly, I'd walk away. He's baiting you, and it isn't even about you."“]
@@ -238,13 +238,13 @@ Inya trägt: kurze, scharfe Sätze, Stolz als Panzer, darunter blitzartig Jünge
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `inya_engaged` → Logik in 00-world.js
-- `inya_accepted_rowan` → `meet_gideon` (Tag 1)
-- `stepped_past_inya` → `lounge_first` (Tag 1), `table_challenge_gideon` (Tag 1)
-- `inya_shut_out` → `meet_gideon` (Tag 1), `table_challenge_gideon` (Tag 1), Logik in 00-world.js
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
-- `inya_forgave` → `meet_gideon` (Tag 1), `table_challenge_gideon` (Tag 1)
-- `inya_has_tip` → `table_inya_vs_gideon` (Tag 1)
-- weiß `inya_3` („She keeps a tally of every loss in the back of a notebook, with one l…“) → `pl_r3_opponents` (Tag 1), Freetime inya
+- `inya_accepted_rowan` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)
+- `stepped_past_inya` → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“)
+- `inya_shut_out` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), Logik in 00-world.js
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `inya_forgave` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“)
+- `inya_has_tip` → `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
+- weiß `inya_3` („She keeps a tally of every loss in the back of a notebook, with one l…“) → `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Freetime inya
 - weiß `inya_x_colonel` („She keeps nine rabbits at home; the biggest is Colonel, a fifteen-pou…“) → Freetime inya
 - weiß `inya_x_rabbit_neighbor` („While she is away a neighbor looks after her rabbits from a laminated…“) → Freetime inya
 - weiß `inya_x_likes_loud` („She likes loud: hearing the whole row from her bed is part of why the…“) → Freetime inya

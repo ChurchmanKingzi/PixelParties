@@ -43,9 +43,9 @@ Abendliches Kammerspiel, liebevoll und trocken; Fiona führt als strenge Lehreri
 - Platz `commons_beach` (sammy) → `sf_lesson`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `fiona_blackport` ← `meet_fiona` (Tag 1) [Option „"Fiona. Like the Princess of Blackport?"“ › wenn met_fiona &&…]
-- `fiona_ferry_candle` ← `meet_fiona` (Tag 1) [Option „Crouch and cup your hands round the lantern.“]
-- $sf_stage ← `sf_shadow` (Tag 3); `sf_defend` (Tag 12); `sf_friends` (Tag 16)
+- `fiona_blackport` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [Option „"Fiona. Like the Princess of Blackport?"“ › wenn met_fiona &&…]
+- `fiona_ferry_candle` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [Option „Crouch and cup your hands round the lantern.“]
+- $sf_stage ← `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“); `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“); `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -97,7 +97,7 @@ Abendliches Kammerspiel, liebevoll und trocken; Fiona führt als strenge Lehreri
 **Figuren (Anzahl Redezeilen):** fiona (32), sammy (18), maisie (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- weiß `maisie_1` („She has a workbench of projector parts on her bungalow porch, running…“) → `meet_teobalt` (Tag 1)
-- `sf_lesson_glad` → `ff_talks` (Tag 12)
-- $sf_stage → `tod_night` (Tag 3), `sf_shadow` (Tag 3), `sf_defend` (Tag 12), `sf_friends` (Tag 16)
+- weiß `maisie_1` („She has a workbench of projector parts on her bungalow porch, running…“) → `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
+- `sf_lesson_glad` → `ff_talks` (Tag 12, „Gespräche an der Cove“)
+- $sf_stage → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“), `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“), `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
 <!-- GEN:END -->

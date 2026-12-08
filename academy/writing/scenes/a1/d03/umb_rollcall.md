@@ -46,11 +46,11 @@ Trocken-komische Unterrichtsszene, die Ashdown trägt (knapp, klug, warm wider W
 - `umb_rollcall` — 56-arc1-closed.js:120 · ~1078 Wörter
 
 **Auslöser:**
-- aufgerufen von `umb_lore_bell` in `umb_lore_bell` (Tag 3)
-- aufgerufen von `umb_lore_late` in `umb_lore_late` (Tag 3)
+- aufgerufen von `umb_lore_bell` in `umb_lore_bell` (Tag 3, „Glocke zur ersten Lore-Stunde“)
+- aufgerufen von `umb_lore_late` in `umb_lore_late` (Tag 3, „Zu spät zur ersten Lore-Stunde“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_viktor` ← `supper_call` (Tag 1); `meet_viktor` (Tag 1); `umb_rope` (Tag 7–20); `umb_inquest` (Tag 3); +2
+- `met_viktor` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“); `umb_rope` (Tag 7–8, „Wer hält ein Seil?“); `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“); +2
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -73,6 +73,6 @@ Trocken-komische Unterrichtsszene, die Ashdown trägt (knapp, klug, warm wider W
 **Figuren (Anzahl Redezeilen):** ashdown (6), viktor (2), baylee (1), ed (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_lore_late` → `umb_lore_late` (Tag 3), Logik in 56-arc1-closed.js
-- `umb_rollcall_done` → `umb_yearbook` (Tag 4)
+- `umb_lore_late` → `umb_lore_late` (Tag 3, „Zu spät zur ersten Lore-Stunde“), Logik in 56-arc1-closed.js
+- `umb_rollcall_done` → `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
 <!-- GEN:END -->

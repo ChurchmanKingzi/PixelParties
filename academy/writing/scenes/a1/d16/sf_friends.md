@@ -42,11 +42,11 @@ Warm, still, späte Stunde; trockener Galgenhumor als Zärtlichkeit („Like a h
 - Platz `commons_beach` (sammy) → `sf_friends`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `fiona_knows_laundromat` ← `meet_fiona` (Tag 1) [Option „"That pin on your collar. Is it a coffin?"“ › wenn !chat_fion…]
-- `met_dmitri` ← `row_b6` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `meet_dmitri` (Tag 1); +3
-- `sf_defend_hushed` ← `sf_defend` (Tag 12) [Option „"Leave it, Sammy. He wants a reaction."“]
-- `sf_sammy_spoke` ← `sf_defend` (Tag 12)
-- $sf_stage ← `sf_shadow` (Tag 3); `sf_lesson` (Tag 6); `sf_defend` (Tag 12)
+- `fiona_knows_laundromat` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [Option „"That pin on your collar. Is it a coffin?"“ › wenn !chat_fion…]
+- `met_dmitri` ← `row_b6` (Tag 1, „Die Veranda von Bungalow 6“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“); +3
+- `sf_defend_hushed` ← `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) [Option „"Leave it, Sammy. He wants a reaction."“]
+- `sf_sammy_spoke` ← `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“)
+- $sf_stage ← `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“); `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“); `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“)
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -77,5 +77,5 @@ Warm, still, späte Stunde; trockener Galgenhumor als Zärtlichkeit („Like a h
 **Figuren (Anzahl Redezeilen):** fiona (22), sammy (17), maisie (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- $sf_stage → `tod_night` (Tag 3), `sf_shadow` (Tag 3), `sf_lesson` (Tag 6), `sf_defend` (Tag 12)
+- $sf_stage → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“), `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“)
 <!-- GEN:END -->

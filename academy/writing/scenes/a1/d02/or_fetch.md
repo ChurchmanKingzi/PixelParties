@@ -49,5 +49,5 @@ Komisch-gehetzt.
 **Figuren (Anzahl Redezeilen):** nathan (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `or_fetched` → `or_tour_stations` (Tag 2)
+- `or_fetched` → `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
 <!-- GEN:END -->

@@ -68,19 +68,19 @@ Sanfte Sportreporter-Komik in voller Baritonlage, im Wechsel mit kurzen, langsam
 - aufgerufen von `talkw_eve_cas_week2` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ashton_advised` ← `meet_ashton` (Tag 1) [Option „"Why her? She's barely looked at you."“ › wenn !chat_ashton_3…]
-- `ashton_says_ended` ← `meet_ashton` (Tag 1) [Option „"She told me about the season in the city. And the letter."“ …]; `meet_ashton` (Tag 1) [Option „"Why her? She's barely looked at you."“ › wenn !chat_ashton_3]
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `jessica_ex_known` ← `meet_jessica` (Tag 1)
-- `met_ashton` ← `meet_ashton` (Tag 1); `ferry_arrival` (Tag 1); `tod_night` (Tag 3); `pl_r1_opponents` (Tag 1); +3
-- `met_cas` ← `ff_talks` (Tag 12); Freetime cas
-- `met_jessica` ← `meet_jessica` (Tag 1); `placement_r2` (Tag 1); `ferry_arrival` (Tag 1); `tod_night` (Tag 3); +4
-- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1); `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1)
-- `told_wildcard` ← `ferry_prologue` (Tag 1); `meet_nathan` (Tag 1) [Option „"Nathan. What do you think the R stands for?"“]; `meet_nathan` (Tag 1) [Option „"That's me, Nathan. Vance, R. Please don't announce it yet."“]; `lounge_first` (Tag 1); +2
-- `met_rafa` ← `meet_rafa` (Tag 1); `bf_figures` (Tag 5); Freetime rafa
-- `placement_done` ← `pl_final` (Tag 1)
-- `placement_won` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) >= 2]
+- `ashton_advised` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"Why her? She's barely looked at you."“ › wenn !chat_ashton_3…]
+- `ashton_says_ended` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"She told me about the season in the city. And the letter."“ …]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"Why her? She's barely looked at you."“ › wenn !chat_ashton_3]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `jessica_ex_known` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- `met_ashton` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +3
+- `met_cas` ← `ff_talks` (Tag 12, „Gespräche an der Cove“); Freetime cas
+- `met_jessica` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“); `placement_r2` (Tag 1, „Placement Runde 2“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +4
+- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `told_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"Nathan. What do you think the R stands for?"“]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"That's me, Nathan. Vance, R. Please don't announce it yet."“]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); +2
+- `met_rafa` ← `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“); `bf_figures` (Tag 5, „Kurze Worte am Feuer“); Freetime rafa
+- `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
+- `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
 - `ferry_cas` Auswahl
@@ -164,8 +164,8 @@ Sanfte Sportreporter-Komik in voller Baritonlage, im Wechsel mit kurzen, langsam
 **Figuren (Anzahl Redezeilen):** cas (82), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `cas_heard` → `meet_jessica` (Tag 1)
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- `cas_heard` → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `cas_x_dreads_quiet_duel` („He had to play his placement duel without the microphone and dreaded …“) → Freetime cas
 - `isle_cas_booked` → Freetime cas
 <!-- GEN:END -->

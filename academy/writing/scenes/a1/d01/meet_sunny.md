@@ -71,17 +71,17 @@ Laut, schnell, sonnig und völlig unverstellt; Sunny trägt die Szene mit Tempo 
 - aufgerufen von `talkw_eve_sunny_week2` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_sunny` ← `ferry_arrival` (Tag 1); `ff_talks` (Tag 12); Freetime sunny; `rl_teammates` (Tag 2) [wenn FIRST("magnus")(s) && !MT(s, "sunny")]
-- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1); `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1)
-- `told_wildcard` ← `ferry_prologue` (Tag 1); `meet_nathan` (Tag 1) [Option „"Nathan. What do you think the R stands for?"“]; `meet_nathan` (Tag 1) [Option „"That's me, Nathan. Vance, R. Please don't announce it yet."“]; `lounge_first` (Tag 1); +2
-- `met_ashton` ← `meet_ashton` (Tag 1); `ferry_arrival` (Tag 1); `tod_night` (Tag 3); `pl_r1_opponents` (Tag 1); +3
-- `met_freddie` ← `supper_call` (Tag 1); `ferry_freddie` (Tag 1); `ferry_arrival` (Tag 1); `isle_freddie` (Tag 1); +5
-- `freddie_jumped` ← `ferry_arrival` (Tag 1)
-- `placement_done` ← `pl_final` (Tag 1)
-- `placement_lost` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) < 2]
-- `placement_won` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) >= 2]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_sunny` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `ff_talks` (Tag 12, „Gespräche an der Cove“); Freetime sunny; `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“) [wenn FIRST("magnus")(s) && !MT(s, "sunny")]
+- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `told_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"Nathan. What do you think the R stands for?"“]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"That's me, Nathan. Vance, R. Please don't announce it yet."“]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); +2
+- `met_ashton` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +3
+- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“); +5
+- `freddie_jumped` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
+- `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
+- `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
 - `ferry_sunny` Auswahl
@@ -205,9 +205,9 @@ Laut, schnell, sonnig und völlig unverstellt; Sunny trägt die Szene mit Tempo 
 **Figuren (Anzahl Redezeilen):** sunny (120), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `flag_sunny_game` → Freetime sunny
 - `sunny_invited_swim` → Freetime sunny
-- `chat_sunny_4` → `ferry_freddie` (Tag 1)
+- `chat_sunny_4` → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
 - weiß `sunny_x_prefers_sea` („She would rather swim in the sea than in Rare Hall's fifty-meter pool…“) → Freetime sunny
 <!-- GEN:END -->

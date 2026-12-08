@@ -47,7 +47,7 @@ Hafenbar-Atmosphäre mit Shanties; Josie trägt mit trockener Härte, Viktor mit
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_yearbook_seen` ← `umb_yearbook` (Tag 4)
+- `umb_yearbook_seen` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
 
 **Entscheidungen des Spielers:**
 - Auswahl [Option „Look at the jacket behind the bottles.“]
@@ -68,7 +68,7 @@ Hafenbar-Atmosphäre mit Shanties; Josie trägt mit trockener Härte, Viktor mit
 **Figuren (Anzahl Redezeilen):** josie (11), viktor (6)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_mulligan_done` → `umb_mulligan_again` (Tag 2–14)
-- `umb_mulligan_sign` → `umb_scullery` (Tag 18)
-- `umb_josie_barred` → `umb_mulligan_again` (Tag 2–14), Logik in 56-arc1-closed.js
+- `umb_mulligan_done` → `umb_mulligan_again` (Tag 6–20, „Wieder an Viktors Tresenende“)
+- `umb_mulligan_sign` → `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“)
+- `umb_josie_barred` → `umb_mulligan_again` (Tag 6–20, „Wieder an Viktors Tresenende“), Logik in 56-arc1-closed.js
 <!-- GEN:END -->

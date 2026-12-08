@@ -54,5 +54,5 @@ Wie `pl_call2`, eine Spur müder.
 **Figuren (Anzahl Redezeilen):** tomi (2), zeynep (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `pl_r3_called` → `pl_fetch3` (Tag 1)
+- `pl_r3_called` → `pl_fetch3` (Tag 1, „Zeynep holt Rowan zu Runde 3“)
 <!-- GEN:END -->

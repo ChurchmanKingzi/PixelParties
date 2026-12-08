@@ -44,12 +44,12 @@ Atemlos, warm und herzlich-komisch; Trixie trägt die Szene mit ununterbrochener
 
 **Auslöser:**
 - Platz `ferry_stern` (trixie) → `ferry_trixie`
-- aufgerufen von `chat_row_b2` in `row_b2` (Tag 1)
+- aufgerufen von `chat_row_b2` in `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_trixie` ← `row_b2` (Tag 1); `placement_r2` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); +3
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_trixie` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“); `placement_r2` (Tag 1, „Placement Runde 2“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +3
 
 **Entscheidungen des Spielers:**
 - `ferry_trixie` Auswahl
@@ -112,7 +112,7 @@ Atemlos, warm und herzlich-komisch; Trixie trägt die Szene mit ununterbrochener
 **Figuren (Anzahl Redezeilen):** trixie (54), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `trixie_ferry_belinda` → `row_b2` (Tag 1), Freetime trixie
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
-- `trixie_held_belinda` → `row_b2` (Tag 1)
+- `trixie_ferry_belinda` → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), Freetime trixie
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `trixie_held_belinda` → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)
 <!-- GEN:END -->

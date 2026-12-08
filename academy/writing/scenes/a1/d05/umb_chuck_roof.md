@@ -36,11 +36,11 @@ Ein Riss im Komödianten, eine Sekunde lang; dann sofort wieder Chucks warme Lau
 - `umb_chuck_roof` — 56-arc1-closed.js:565 · ~360 Wörter
 
 **Auslöser:**
-- aufgerufen von `umb_design_class` in `umb_design_class` (Tag 5)
-- aufgerufen von `umb_chuck_roof_sh` in `umb_chuck_roof_sh` (Tag 2–14)
+- aufgerufen von `umb_design_class` in `umb_design_class` (Tag 5, „Card Design mit Mr. Kaboom“)
+- aufgerufen von `umb_chuck_roof_sh` in `umb_chuck_roof_sh` (Tag 15–22, „Nach der Story Hour bei Chuck“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_design_attended` ← `umb_design_class` (Tag 5)
+- `umb_design_attended` ← `umb_design_class` (Tag 5, „Card Design mit Mr. Kaboom“)
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -55,5 +55,5 @@ Ein Riss im Komödianten, eine Sekunde lang; dann sofort wieder Chucks warme Lau
 **Figuren (Anzahl Redezeilen):** chuck (6)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_chuck_asked` → `umb_design_class` (Tag 5), Logik in 56-arc1-closed.js
+- `umb_chuck_asked` → `umb_design_class` (Tag 5, „Card Design mit Mr. Kaboom“), Logik in 56-arc1-closed.js
 <!-- GEN:END -->

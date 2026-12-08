@@ -41,14 +41,14 @@ Fröhlich, handfest, mit nordenglischem Witz; Maisie trägt die Szene mit Schrau
 
 **Auslöser:**
 - Platz `ferry_deck` (maisie) → `ferry_maisie`
-- aufgerufen von `chat_row_b4` in `row_b4` (Tag 1)
+- aufgerufen von `chat_row_b4` in `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_maisie` ← `row_b4` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `tod_night` (Tag 3); +4
-- `fiona_ferry_candle` ← `meet_fiona` (Tag 1) [Option „Crouch and cup your hands round the lantern.“]
-- `met_fiona` ← `row_b4` (Tag 1); `placement_r2` (Tag 1); `supper_call` (Tag 1); `meet_fiona` (Tag 1); +5
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_maisie` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +4
+- `fiona_ferry_candle` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [Option „Crouch and cup your hands round the lantern.“]
+- `met_fiona` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `placement_r2` (Tag 1, „Placement Runde 2“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“); +5
 
 **Entscheidungen des Spielers:**
 - `ferry_maisie` Auswahl
@@ -117,10 +117,10 @@ Fröhlich, handfest, mit nordenglischem Witz; Maisie trägt die Szene mit Schrau
 **Figuren (Anzahl Redezeilen):** maisie (61), baylee (2), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `maisie_ferry_met` → `row_b4` (Tag 1), `tod_night` (Tag 3), Logik in 42-truth-or-dare.js
+- `maisie_ferry_met` → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Logik in 42-truth-or-dare.js
 - weiß `maisie_x_talks_to_machines` („She talks to machines like animals: pats a mended lamp and says good …“) → Freetime teobalt
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `maisie_3` („She wants to make a hologram solid enough to touch, and talks about i…“) → Freetime maisie
-- `maisie_ferry_holo` → `row_b4` (Tag 1), Freetime maisie
-- weiß `maisie_1` („She has a workbench of projector parts on her bungalow porch, running…“) → `meet_teobalt` (Tag 1)
+- `maisie_ferry_holo` → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), Freetime maisie
+- weiß `maisie_1` („She has a workbench of projector parts on her bungalow porch, running…“) → `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
 <!-- GEN:END -->

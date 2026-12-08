@@ -73,12 +73,12 @@ Karg und trocken; Viktor spricht in kurzen, sachlichen Sätzen ohne Gesichtsregu
 - aufgerufen von `talkw_eve_viktor_tod` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_ed` ← `meet_ed` (Tag 1); `supper_call` (Tag 1); `ferry_arrival` (Tag 1); `pl_r1_opponents` (Tag 1); +1
-- `met_viktor` ← `supper_call` (Tag 1); `umb_rope` (Tag 7–20); `umb_inquest` (Tag 3); `umb_field` (Tag 13); +1
-- `placement_done` ← `pl_final` (Tag 1)
-- weiß `odalys_x_house_rules` („Her Commons rules: nobody eats alone, nobody skips breakfast, quiet f…“) ← `ferry_docks` (Tag 1); `row_lunch` (Tag 1); `supper_call` (Tag 1); `day2_morning` (Tag 2); +1
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_ed` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +1
+- `met_viktor` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `umb_rope` (Tag 7–8, „Wer hält ein Seil?“); `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“); `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“); +1
+- `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
+- weiß `odalys_x_house_rules` („Her Commons rules: nobody eats alone, nobody skips breakfast, quiet f…“) ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `row_lunch` (Tag 1, „Mittagessen bei Mama Odalys“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“); +1
 
 **Entscheidungen des Spielers:**
 - `ferry_viktor` Auswahl
@@ -168,7 +168,7 @@ Karg und trocken; Viktor spricht in kurzen, sachlichen Sätzen ohne Gesichtsregu
 **Figuren (Anzahl Redezeilen):** viktor (100), baylee (2), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `viktor_notch` → `ferry_arrival` (Tag 1)
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- `viktor_notch` → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `viktor_2` („He is drawing his own map of the island and it is better than the off…“) → Freetime viktor
 <!-- GEN:END -->

@@ -70,15 +70,15 @@ Knapp, förmlich, deutsch geprägte Satzstellung, ohne Smalltalk; trockene Komik
 - aufgerufen von `talkw_eve_eberhart_week2` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `chat_mikoto_offered` ← `meet_mikoto` (Tag 1)
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_eberhart` ← Freetime eberhart; `rl_teammates` (Tag 2) [wenn FIRST("inya")(s) && !MT(s, "eberhart")]
-- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1); `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1)
-- `mikoto_said_ebi` ← `meet_mikoto` (Tag 1) [Option „"The tall one who walked off with your trunk. Did you ever ge…]
-- `placement_done` ← `pl_final` (Tag 1)
-- `placement_lost` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) < 2]
-- `placement_won` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) >= 2]
+- `chat_mikoto_offered` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_eberhart` ← Freetime eberhart; `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“) [wenn FIRST("inya")(s) && !MT(s, "eberhart")]
+- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `mikoto_said_ebi` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"The tall one who walked off with your trunk. Did you ever ge…]
+- `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
+- `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
+- `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
 - `ferry_eberhart` Auswahl
@@ -171,7 +171,7 @@ Knapp, förmlich, deutsch geprägte Satzstellung, ohne Smalltalk; trockene Komik
 **Figuren (Anzahl Redezeilen):** eberhart (88), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `eberhart_shuffle_owed` → Freetime eberhart
 - weiß `eberhart_x_chairs_low` („He thinks the chairs in the domes are too low, and told the floor jud…“) → Freetime eberhart
 - `isle_eberhart_done` → Freetime eberhart

@@ -37,11 +37,11 @@ Keine eigene Erzählung außer der Überleitungszeile; leise Erwartung.
 **Auslöser:**
 - Ereignis `pp_tod_night` → `tod_night_hook` 21:45–23:59
 - Platz `bonfire_pit` (fiona) → `tod_night_hook`
-- aufgerufen von `sleep` in `sleep` (Tag 1)
+- aufgerufen von `sleep` in `sleep` (täglich, „Schlafen und Aufwachen“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `tod_attended` ← `tod_night` (Tag 3)
-- `tod_invited` ← `tod_invite` (Tag 3); `tod_invite_found` (Tag 3)
+- `tod_attended` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- `tod_invited` ← `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `tod_invite_found` (Tag 3, „Fiona findet Rowan doch noch“)
 
 **Entscheidungen des Spielers:**
 - keine

@@ -41,7 +41,7 @@ Schnell, frech, popkulturell; Bex trägt die Szene mit Schlagzeilen-Witz, hinter
 
 **Auslöser:**
 - Platz `student_lounge` (bex) → `mn_p_bex`
-- aufgerufen von `mn_film` in `mn_film` (Tag 11)
+- aufgerufen von `mn_film` in `mn_film` (Tag 11, „Der Piratenfilm“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - weiß `bex_like_10` („Fate/Zero, her favorite anime of all time (she will defend Kiritsugu …“) ← Freetime bex

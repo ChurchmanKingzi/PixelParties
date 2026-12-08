@@ -38,12 +38,12 @@ Schnell, kampflustig, Inya trägt die Szene mit knappen, trotzigen Sätzen; Ehrg
 - `inya_rematch` — 11-11-ferry-lounge.js:2711 · ~128 Wörter
 
 **Auslöser:**
-- aufgerufen von `ferry_inya` in `meet_inya` (Tag 1)
+- aufgerufen von `ferry_inya` in `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_inya` ← `lounge_first` (Tag 1); `meet_gideon` (Tag 1) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; +16
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_inya` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; +16
 
 **Entscheidungen des Spielers:**
 - keine
@@ -64,6 +64,6 @@ Schnell, kampflustig, Inya trägt die Szene mit knappen, trotzigen Sätzen; Ehrg
 **Figuren (Anzahl Redezeilen):** inya (8), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `inya_paid_rolls` → `inya_rolls` (Tag 1)
-- `flag_inya_played` → `meet_inya` (Tag 1)
+- `inya_paid_rolls` → `inya_rolls` (Tag 1, „Zimtschnecken mit Inya“)
+- `flag_inya_played` → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 <!-- GEN:END -->

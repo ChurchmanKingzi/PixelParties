@@ -35,10 +35,10 @@ Sonnig und albern: Freddie ist nass, begeistert und schnell, das Spiel ist ein V
 - `chal_freddie` — 46-isle-challenge.js:352 · ~176 Wörter
 
 **Auslöser:**
-- aufgerufen von `isle_freddie` in `isle_freddie` (Tag 1)
+- aufgerufen von `isle_freddie` in `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `flag_freddie_game` ← `ferry_freddie` (Tag 1)
+- `flag_freddie_game` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
 
 **Entscheidungen des Spielers:**
 - keine

@@ -42,9 +42,9 @@ Ausgelassener Gruppenausflug, Ed als Motor, Tomi als Buchmacher; kurz gefährlic
 - Ereignis `umb_ed_two_go` → `umb_ed_two` 14:30–16:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_rope_held` ← `umb_gorge` (Tag 8)
-- `umb_viktor_asked_ed` ← `umb_ed_two_ask` (Tag 15–23) [wenn f.every(g => g(s))]
-- `umbra_entered` ← `umb_scullery` (Tag 18)
+- `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
+- `umb_viktor_asked_ed` ← `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) [wenn f.every(g => g(s))]
+- `umbra_entered` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“)
 
 **Entscheidungen des Spielers:**
 - Auswahl [Option „"Let's see where it goes."“]

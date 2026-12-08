@@ -52,12 +52,12 @@ Atemlose, aber ruhige Einbruchsszene; das Haus als angehaltene Zeit, nicht als G
 
 **Auslöser:**
 - Ereignis `umb_sc_go` → `umb_scullery` 22:00–23:20, wiederholbar
-- aufgerufen von `umb_sc_leave` in `umb_sc_leave` (Tag 15–23)
+- aufgerufen von `umb_sc_leave` in `umb_sc_leave` (Tag 18–21, „Zehn Uhr: losgehen oder bleiben“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_courier_index` ← `umb_yearbook` (Tag 4)
-- `umb_fence_cut_seen` ← `umb_fence` (Tag 4) [Option „Walk the fence line.“ › wenn !(s.flags || {})[k]]
-- `umb_mulligan_sign` ← `umb_mulligan` (Tag 6)
+- `umb_courier_index` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
+- `umb_fence_cut_seen` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) [Option „Walk the fence line.“ › wenn !(s.flags || {})[k]]
+- `umb_mulligan_sign` ← `umb_mulligan` (Tag 6–20, „Viktor in der Mulligan“)
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -97,9 +97,9 @@ Atemlose, aber ruhige Einbruchsszene; das Haus als angehaltene Zeit, nicht als G
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_sc_done` → Logik in 58-arc1-inside.js
-- `umb_lookout` → `umb_ghost_watch` (Tag 22), `umb_star_fig` (Tag 24), `umb_hearing` (Tag 9), Logik in 58-arc1-inside.js, Logik in 59-arc1-door.js
-- `umbra_entered` → `umb_ed_two` (Tag 16), `umb_ghost_watch` (Tag 22), `umb_star_fig` (Tag 24), `umb_hearing` (Tag 9), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, +1
-- `umb_took` → `umb_door` (Tag 25)
-- `umb_saw_room9_door` → `umb_star_fig` (Tag 24)
-- `umb_hinges_oiled` → `umb_star_fig` (Tag 24)
+- `umb_lookout` → `umb_ghost_watch` (Tag 22, „Geisterwache auf dem Quad“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), `umb_hearing` (Tag 9–26, „Anhörung bei der Kanzlerin“), Logik in 58-arc1-inside.js, Logik in 59-arc1-door.js
+- `umbra_entered` → `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“), `umb_ghost_watch` (Tag 22, „Geisterwache auf dem Quad“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), `umb_hearing` (Tag 9–26, „Anhörung bei der Kanzlerin“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, +1
+- `umb_took` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
+- `umb_saw_room9_door` → `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“)
+- `umb_hinges_oiled` → `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“)
 <!-- GEN:END -->

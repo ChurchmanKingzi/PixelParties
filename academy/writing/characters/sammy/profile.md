@@ -44,135 +44,135 @@ TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
 
 ### Auftritte in erzählten Szenen (26)
 
-- Tag 1 08:00 · `meet_sammy` (character/optional, 60 Zeilen)
-- Tag 1 11:20 · `row_b6` (spine/optional, 24 Zeilen)
-- Tag 1 13:56 · `pl_r1_opponents` (spine/mandatory, 6 Zeilen)
-- Tag 1 14:30 · `placement_r2` (spine/optional, 3 Zeilen)
-- Tag 1 14:40 · `pl_r2_opponents` (spine/mandatory, 6 Zeilen)
-- Tag 1 15:10 · `placement_r3` (spine/optional, 3 Zeilen)
-- Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen)
-- Tag 3 14:30 · `sf_shadow` (side/mandatory, 26 Zeilen)
-- Tag 3 21:45 · `tod_night` (side/optional, 21 Zeilen)
-- Tag 6 19:30 · `sf_lesson` (side/optional, 18 Zeilen)
-- Tag 12 07:45 · `sf_defend` (side/optional, 14 Zeilen)
-- Tag 12 20:25 · `ff_talks` (spine/optional, 5 Zeilen)
-- Tag 16 21:00 · `sf_friends` (side/optional, 17 Zeilen)
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `or_hall`, `or_tour_stations`, `day2_walk`, `or_tour_commons_talks`, `bf_song`, `bf_ghost`, `mn_background`, `umb_ghost_watch`
+- Tag 1 08:00 · `meet_sammy` (character/optional, 60 Zeilen) — Am Vordeck brütet ein schmächtiger Junge im langen schwarzen Mantel düster auf den Horizont – nur hat sich ein Mantelzipfel an einer Klampe verfangen. Rowan ha…
+- Tag 1 11:20 · `row_b6` (character/optional, 24 Zeilen) — Auf der Veranda von Bungalow 6, gleich neben Rowans eigenem, halten drei Jungen sorgfältig Abstand voneinander: Sammy brütet im schwarzen Mantel am Rand des Sc…
+- Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 6 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
+- Tag 1 14:29 · `placement_r2` (spine/mandatory, 3 Zeilen) — Zweite Runde am selben Feature-Tisch. Je nach Ergebnis gegen Rana spielt Rowan gegen eine von neun festgelegten Gegnerinnen bzw. Gegnern; danach ist er mit 0, …
+- Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 6 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
+- Tag 1 15:13 · `placement_r3` (spine/mandatory, 3 Zeilen) — Die letzte Runde: elf Schritte von der Tür zum Stuhl. Rowans Gegnerin oder Gegner kommt aus der Commons-Reihe oder deren Umfeld (Nathan, Baylee, Leona, Dmitri,…
+- Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
+- Tag 3 14:30 · `sf_shadow` (side/skippable, 26 Zeilen) — Auf der Club Fair schreitet Fiona durch die Stände, und Sammy folgt ihr zehn Schritte dahinter und ahmt jede Pause nach. Er versteckt sich neben Rowan hinter d…
+- Tag 3 21:45 · `tod_night` (side/mandatory, 21 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 6–8 19:30 · `sf_lesson` (side/optional, 18 Zeilen) — Auf der Veranda von Bungalow 4 gibt Fiona Sammy Unterricht im Unheimlichsein, und Rowan wird als „member of the public“ dazugeholt. Pause, Kerze, Mantel, und z…
+- Tag 12 07:45 · `sf_defend` (side/optional, 14 Zeilen) — Vor dem Ladder Board auf dem Quad spottet Gideon Pryce über „the cove's witch“ und ihren „apprentice“. Je nachdem, ob Rowan einschreitet, Sammy Raum lässt oder…
+- Tag 12 20:25 · `ff_talks` (character/optional, 5 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
+- Tag 16–18 21:00 · `sf_friends` (side/optional, 17 Zeilen) — Spätabends auf den Stufen von Bungalow 4 strickt Fiona bei Kerzenlicht einen langen schwarzen Schal, und Sammy hält die Wolle. Die beiden vollenden einander di…
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_tour_commons_talks`, `bf_song`, `bf_ghost`, `mn_background`, `umb_ghost_watch`
 
 ### Kennenlernen (`met_sammy`)
 
-- **Sicher** kennengelernt in: `supper_call` (Tag 1), `pl_r1_opponents` (Tag 1), `pl_r2_opponents` (Tag 1). Ab dann stellt sich Sammy Counts **nie wieder vor**.
-- Möglich auch in: `row_b6` (Tag 1), `placement_r2` (Tag 1), `placement_r3` (Tag 1), `meet_sammy` (Tag 1), `tod_night` (Tag 3), `pl_r1_opponents` (Tag 1), Freetime sammy
+- **Sicher** kennengelernt in: `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Sammy Counts **nie wieder vor**.
+- Möglich auch in: `row_b6` (Tag 1, „Die Veranda von Bungalow 6“), `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime sammy
 
 ### Was Rowan über Sammy Counts erfahren kann (61 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
-- `sammy_habit` [habit] a rehearsed dark pronouncement, perhaps one line in five, which he often spoils by checking whether it landed — **sicher**: `supper_call` (Tag 1), `ferry_arrival` (Tag 1); *möglich*: `placement_r2` (Tag 1); `placement_r3` (Tag 1); `meet_sammy` (Tag 1) [Option „"What about the sea?"“]; `meet_sammy` (Tag 1); +6
-- `sammy_x_admires_fiona` [relation] He admires Fiona's whole way of being and wants to know how she does it; he insists it is not a crush. — **sicher**: `sf_shadow` (Tag 3), `pl_r1_opponents` (Tag 1), `pl_r2_opponents` (Tag 1); *möglich*: `meet_sammy` (Tag 1) [Option „"You keep walking past [[fiona|the girl in black]]."“ › wenn sammy_orbi…]; `tod_night` (Tag 3); `tod_night` (Tag 3) [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]; `sf_shadow` (Tag 3) [Option „"Sammy. Have you got a crush on her?"“]; +5
+- `sammy_habit` [habit] a rehearsed dark pronouncement, perhaps one line in five, which he often spoils by checking whether it landed — **sicher**: `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); *möglich*: `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [Option „"What about the sea?"“]; `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“); `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“); `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [Sieg]; +4
+- `sammy_x_admires_fiona` [relation] He admires Fiona's whole way of being and wants to know how she does it; he insists it is not a crush. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [Option „"You keep walking past [[fiona|the girl in black]]."“ › wenn sammy_orbi…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]; `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"Sammy. Have you got a crush on her?"“]; `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"Why her?"“]; +7
 - `sammy_x_anime` [hobby] He learned to stand in doorways from Lelouch and Light, and to make an entrance from Bleach, and will not admit which. — **offen**
-- `sammy_x_checks_temperature` [habit] He checks the temperature every day now, and tells Fiona. — *möglich*: `sf_friends` (Tag 16) [Option „"It's twenty-eight degrees, Fiona."“]
-- `sammy_x_close_fiona` [relation] He and Fiona have become close friends; they finish each other's gloomy sentences. — *möglich*: `sf_friends` (Tag 16)
+- `sammy_x_checks_temperature` [habit] He checks the temperature every day now, and tells Fiona. — *möglich*: `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“) [Option „"It's twenty-eight degrees, Fiona."“]
+- `sammy_x_close_fiona` [relation] He and Fiona have become close friends; they finish each other's gloomy sentences. — *möglich*: `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
 - `sammy_x_clubs` [hobby] He joined the theater club and the stage crew: one is mysterious, the other is where they need people. — *möglich*: Freetime sammy
-- `sammy_x_coat_planned` [history] He chose the long black coat back in February and spent four months on it. — *möglich*: `meet_sammy` (Tag 1) [Option „"No. They just haven't found me one."“]; `meet_sammy` (Tag 1) [Option „"Is the coat on purpose?"“]; Freetime sammy [Option „"Number twelve?"“]
-- `sammy_x_coat_reason` [history, tief] He wears the coat so that somebody will ask about him; at home you had to count him twice to find him. — *möglich*: `tod_night` (Tag 3) [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
-- `sammy_x_counted_at_home` [history, tief] At home he once counted how many people looked up when he came into a room; mostly it was none. — *möglich*: `sf_friends` (Tag 16)
-- `sammy_x_dorm` [history] He lives in Bungalow 6 in the Commons, with Tobias and Dmitri. — **sicher**: `supper_call` (Tag 1); *möglich*: `ferry_docks` (Tag 1); `row_b6` (Tag 1); `meet_sammy` (Tag 1) [Option „"Do you know the two on the benches behind us?"“ › wenn !chat_sammy_fer…]; `sf_shadow` (Tag 3) [Option „"Stay here. I'll have a word with her."“]; +2
-- `sammy_x_fiona_jar` [relation] After the Night Market he bought a jar and a black candle for it, like the one on Fiona's sill. He says it's a coincidence. — *möglich*: `tod_night` (Tag 3); Freetime sammy [wenn f.every(g => g(s))]
+- `sammy_x_coat_planned` [history] He chose the long black coat back in February and spent four months on it. — *möglich*: `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [Option „"No. They just haven't found me one."“]; `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [Option „"Is the coat on purpose?"“]; Freetime sammy [Option „"Number twelve?"“]
+- `sammy_x_coat_reason` [history, tief] He wears the coat so that somebody will ask about him; at home you had to count him twice to find him. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
+- `sammy_x_counted_at_home` [history, tief] At home he once counted how many people looked up when he came into a room; mostly it was none. — *möglich*: `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
+- `sammy_x_dorm` [history] He lives in Bungalow 6 in the Commons, with Tobias and Dmitri. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `row_b6` (Tag 1, „Die Veranda von Bungalow 6“); `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [Option „"Do you know the two on the benches behind us?"“ › wenn !chat_sammy_fer…]; `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"Stay here. I'll have a word with her."“]; Freetime sammy; +1
+- `sammy_x_fiona_jar` [relation] After the Night Market he bought a jar and a black candle for it, like the one on Fiona's sill. He says it's a coincidence. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: Freetime sammy [wenn f.every(g => g(s))]
 - `sammy_x_follows_fiona` [relation] He joins every club Fiona joins, about a minute after her, and believes she hasn't noticed. — *möglich*: Freetime fiona [wenn met_sammy]; Freetime sammy [wenn SFS(s) >= 1]
-- `sammy_x_fresh_start` [plan] He came with a new voice and a new coat so that here, for once, he starts as the one at the front of the picture. — *möglich*: `meet_sammy` (Tag 1) [Option „"You've got two voices. Which one's yours?"“ › wenn !chat_sammy_ferry_1]
-- `sammy_x_gave_up` [history] The coat is the only thing he has ever seen through: he gave up the recorder, swimming and a paper round. — *möglich*: `meet_sammy` (Tag 1) [Option „"It's going to be hot on that island. What happens to the coat?"“ › wen…]
-- `sammy_x_imitates_fiona` [habit] He copies Fiona's walk, her pauses and her manner, and takes notes on them. — **sicher**: `sf_shadow` (Tag 3); *möglich*: `sf_lesson` (Tag 6); `or_hall` (Tag 2) [wenn s.vars.or_seat === k]
-- `sammy_x_looks_for_others` [habit] On the ladder board he looks for everyone he knows before he looks for himself. — *möglich*: `sf_defend` (Tag 12)
-- `sammy_x_not_sam` [tic] He would rather be called Counts than Sam, but apologizes for saying so. — **sicher**: `supper_call` (Tag 1)
-- `sammy_x_orbits_fiona` [relation] On the ferry he kept walking past Fiona, looking, and never managed a word. — *möglich*: `meet_fiona` (Tag 1) [Option „"Somebody keeps walking past us."“ › wenn !chat_fiona_ferry_2]; `meet_leona` (Tag 1) [Option „"You've been standing here a while. What have you seen?"“ › wenn !chat_…]; `meet_sammy` (Tag 1) [Option „"You keep walking past [[fiona|the girl in black]]."“ › wenn sammy_orbi…]
-- `sammy_x_practiced_walk` [habit] He practiced his walk on the quay three times before he let anybody see it. — *möglich*: `meet_dmitri` (Tag 1) [Option „"You saw everybody come aboard. What did you see?"“ › wenn !chat_dmitri…]
-- `sammy_x_practices_ominous` [habit] He practices looking and sounding ominous, and it rarely fits. — **sicher**: `pl_r1_opponents` (Tag 1), `pl_r2_opponents` (Tag 1); *möglich*: `pl_r1_opponents` (Tag 1) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; Freetime sammy
-- `sammy_x_two_voices` [tic] He puts on a low, ominous voice; his real one is ordinary, sweet and northern, and jumps out an octave higher when he is startled. — **sicher**: `sf_shadow` (Tag 3); *möglich*: `row_b6` (Tag 1); `placement_r2` (Tag 1); `placement_r2` (Tag 1) [Sieg]; `placement_r2` (Tag 1) [Niederlage]; +6
-- `sammy_x_voice_act` [tic] His low, slow voice is put on; his own is soft and flat-voweled. — **sicher**: `pl_r2_opponents` (Tag 1); *möglich*: `pl_r1_opponents` (Tag 1) [wenn !s.flags["met_" + id]]; `pl_r1_opponents` (Tag 1) [wenn met_sammy]; `pl_r3_opponents` (Tag 1) [wenn Y3(s) === "sammy"]; Freetime sammy
-- `sammy_1` [trait] He wears a long black coat over his uniform in all weathers and has never been seen to take it off outdoors. — **sicher**: `supper_call` (Tag 1); *möglich*: `row_boardwalk` (Tag 1); `row_b6` (Tag 1); `placement_r2` (Tag 1); `placement_r3` (Tag 1); +8
+- `sammy_x_fresh_start` [plan] He came with a new voice and a new coat so that here, for once, he starts as the one at the front of the picture. — *möglich*: `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [Option „"You've got two voices. Which one's yours?"“ › wenn !chat_sammy_ferry_1]
+- `sammy_x_gave_up` [history] The coat is the only thing he has ever seen through: he gave up the recorder, swimming and a paper round. — *möglich*: `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [Option „"It's going to be hot on that island. What happens to the coat?"“ › wen…]
+- `sammy_x_imitates_fiona` [habit] He copies Fiona's walk, her pauses and her manner, and takes notes on them. — *möglich*: `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“); `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“); `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn s.vars.or_seat === k]
+- `sammy_x_looks_for_others` [habit] On the ladder board he looks for everyone he knows before he looks for himself. — *möglich*: `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“)
+- `sammy_x_not_sam` [tic] He would rather be called Counts than Sam, but apologizes for saying so. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
+- `sammy_x_orbits_fiona` [relation] On the ferry he kept walking past Fiona, looking, and never managed a word. — *möglich*: `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [Option „"Somebody keeps walking past us."“ › wenn !chat_fiona_ferry_2]; `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"You've been standing here a while. What have you seen?"“ › wenn !chat_…]; `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [Option „"You keep walking past [[fiona|the girl in black]]."“ › wenn sammy_orbi…]
+- `sammy_x_practiced_walk` [habit] He practiced his walk on the quay three times before he let anybody see it. — *möglich*: `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [Option „"You saw everybody come aboard. What did you see?"“ › wenn !chat_dmitri…]
+- `sammy_x_practices_ominous` [habit] He practices looking and sounding ominous, and it rarely fits. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); Freetime sammy
+- `sammy_x_two_voices` [tic] He puts on a low, ominous voice; his real one is ordinary, sweet and northern, and jumps out an octave higher when he is startled. — **sicher**: `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: `row_b6` (Tag 1, „Die Veranda von Bungalow 6“); `placement_r2` (Tag 1, „Placement Runde 2“) [Sieg]; `placement_r2` (Tag 1, „Placement Runde 2“) [Niederlage]; `placement_r3` (Tag 1, „Placement Runde 3“) [Sieg]; +4
+- `sammy_x_voice_act` [tic] His low, slow voice is put on; his own is soft and flat-voweled. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn !s.flags["met_" + id]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn met_sammy]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "sammy"]; Freetime sammy
+- `sammy_1` [trait] He wears a long black coat over his uniform in all weathers and has never been seen to take it off outdoors. — **sicher**: `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: `row_boardwalk` (Tag 1, „Spaziergang über die Bungalow-Reihe“); `row_b6` (Tag 1, „Die Veranda von Bungalow 6“); `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“); `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [Option „"It's going to be hot on that island. What happens to the coat?"“ › wen…]; +5
 - `sammy_2` [trait] His deck does almost nothing except stop the other player from doing things. — **offen**
 - `sammy_3` [trait] He has covered the mirror in his bungalow with a black cloth, and lifts it to practice an expression. — *möglich*: Freetime dmitri
-- `sammy_4` [trait] He keeps a small notebook of mysterious things to say, numbered. — **sicher**: `sf_shadow` (Tag 3); *möglich*: `meet_sammy` (Tag 1) [Option „"You keep walking past [[fiona|the girl in black]]."“ › wenn sammy_orbi…]; `sf_shadow` (Tag 3) [Option „"Go over and say hello. In the other voice."“]; `sf_defend` (Tag 12); Freetime sammy [Option „"Use it on me."“]; +2
+- `sammy_4` [trait] He keeps a small notebook of mysterious things to say, numbered. — *möglich*: `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [Option „"You keep walking past [[fiona|the girl in black]]."“ › wenn sammy_orbi…]; `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“); `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"Go over and say hello. In the other voice."“]; `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“); Freetime sammy [Option „"Use it on me."“]; +2
 - `sammy_5` [trait] He dyes his hair himself in the laundry sink, and the towels prove it. — **offen**
-- `sammy_6` [trait] He was the quiet middle child of five in a flat red-brick city in the middle of the country, and nobody at his old school could have told you his surname. — *möglich*: `meet_sammy` (Tag 1) [Option „"You've got two voices. Which one's yours?"“ › wenn !chat_sammy_ferry_1]; `tod_night` (Tag 3) [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
+- `sammy_6` [trait] He was the quiet middle child of five in a flat red-brick city in the middle of the country, and nobody at his old school could have told you his surname. — *möglich*: `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [Option „"You've got two voices. Which one's yours?"“ › wenn !chat_sammy_ferry_1]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
 - `sammy_7` [trait] He is frightened of the dark and sleeps with his phone screen on. — **offen**
-- `sammy_8` [trait] He wants, more than anything, to walk into a room and have people be glad. — *möglich*: `sf_lesson` (Tag 6); Freetime sammy
-- `sammy_9` [trait] He keeps a second notebook of events he wants to stage — a final at midnight under the observatory dome, a ladder night lit only by the holograms — each one epic, dark and very carefully timed. — *möglich*: `or_tour_stations` (Tag 2); Freetime sammy [Option „"What's in the other notebook?"“ › wenn KNOWS(s, k)]
+- `sammy_8` [trait] He wants, more than anything, to walk into a room and have people be glad. — *möglich*: `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“); Freetime sammy
+- `sammy_9` [trait] He keeps a second notebook of events he wants to stage — a final at midnight under the observatory dome, a ladder night lit only by the holograms — each one epic, dark and very carefully timed. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“); *möglich*: Freetime sammy [Option „"What's in the other notebook?"“ › wenn KNOWS(s, k)]
 - `sammy_10` [trait] He is excellent at the unglamorous part of a crew — chair plans, cable runs, the timing of a door — and hides it, because it is not mysterious. — *möglich*: Freetime sammy [wenn !f(s)]; Freetime sammy [Option „"You're good at that, I bet."“ › wenn !f(s)]; Freetime sammy [Option „"You'd be good on the crew, too."“]
-- `sammy_x_talc` [trait] He brought talc so he can keep the coat on in the island heat. — *möglich*: `meet_sammy` (Tag 1) [Option „"It's going to be hot on that island. What happens to the coat?"“ › wen…]; Freetime sammy [Option „"Isn't it hot in that coat?"“]
+- `sammy_x_talc` [trait] He brought talc so he can keep the coat on in the island heat. — *möglich*: `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [Option „"It's going to be hot on that island. What happens to the coat?"“ › wen…]; Freetime sammy [Option „"Isn't it hot in that coat?"“]
 - `sammy_x_fell_over_log` [event] At Fiona's Truth or Dare he fell over a log; he says it was planned. It wasn't, and his ankle is purple. — *möglich*: Freetime sammy
-- `sammy_x_placement` [event] He won at most one of his three placement games. — *möglich*: `pl_board` (Tag 1) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1) [wenn Y3(s) === "sammy"]; Freetime fiona [wenn !WON(id)(s) && !LOST(id)(s)]; Freetime sammy [wenn f.every(g => g(s))]
-- `sammy_x_placement_r1` [event] He lost to Fiona in his first placement game. — **sicher**: `pl_r1_opponents` (Tag 1); *möglich*: `pl_r1_opponents` (Tag 1) [wenn !s.flags["met_" + id]]; `pl_r1_opponents` (Tag 1) [wenn met_sammy]
-- `sammy_x_placement_r2` [event] He lost to Ed in his second placement game. — *möglich*: `pl_r2_opponents` (Tag 1) [wenn X2(s) !== "sammy"]
-- `sammy_x_practice_glad` [event] Fiona sent him to Freya's beach party to practice looking glad. — *möglich*: `ff_talks` (Tag 12)
-- `sammy_x_watched_dmitri` [event] On the ferry he kept checking, from a polite distance, that the boy asleep under the blanket (Dmitri) was still breathing. — *möglich*: `meet_sammy` (Tag 1) [Option „"Do you know the two on the benches behind us?"“ › wenn !chat_sammy_fer…]
+- `sammy_x_placement` [event] He won at most one of his three placement games. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "sammy"]; Freetime fiona [wenn !WON(id)(s) && !LOST(id)(s)]; Freetime sammy [wenn f.every(g => g(s))]
+- `sammy_x_placement_r1` [event] He lost to Fiona in his first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn !s.flags["met_" + id]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn met_sammy]
+- `sammy_x_placement_r2` [event] He lost to Ed in his second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) !== "sammy"]
+- `sammy_x_practice_glad` [event] Fiona sent him to Freya's beach party to practice looking glad. — *möglich*: `ff_talks` (Tag 12, „Gespräche an der Cove“)
+- `sammy_x_watched_dmitri` [event] On the ferry he kept checking, from a polite distance, that the boy asleep under the blanket (Dmitri) was still breathing. — *möglich*: `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [Option „"Do you know the two on the benches behind us?"“ › wenn !chat_sammy_fer…]
 - `sammy_x_week1_down` [event] On the first weekly sheet he went down two places; nobody noticed, which he says is what he wanted. — *möglich*: Freetime sammy [wenn SFS(s) < 2]
-- `sammy_want` [want, tief] To be someone people are glad to see — and to stage one night so good that the island talks about it for years. — *möglich*: `row_b6` (Tag 1) [Option „Stay by Sammy at the edge of the shade.“ › wenn !chat_sammy_done › Opti…]
+- `sammy_want` [want, tief] To be someone people are glad to see — and to stage one night so good that the island talks about it for years. — *möglich*: `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [Option „Stay by Sammy at the edge of the shade.“ › wenn !chat_sammy_done › Opti…]
 - `sammy_fear` [fear, tief] Being exactly as forgettable here as he was at home. — **offen**
 - `sammy_like_1` [like] Being greeted by name across a room — **offen**
-- `sammy_like_2` [like] Someone remembering something he said — *möglich*: `row_b6` (Tag 1) [Option „"Twenty-nine in the shade, Sammy. How's the talc holding out?"“ › wenn …]
+- `sammy_like_2` [like] Someone remembering something he said — *möglich*: `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [Option „"Twenty-nine in the shade, Sammy. How's the talc holding out?"“ › wenn …]
 - `sammy_like_3` [like] Being asked to join without having to ask — *möglich*: Freetime sammy [Option „"Walk up to the board with us tomorrow? Quarter to eight."“]
-- `sammy_like_4` [like] Compliments on the coat — *möglich*: `tod_night` (Tag 3) [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]; Freetime sammy [Option „"It's a good coat, Sammy."“]
+- `sammy_like_4` [like] Compliments on the coat — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]; Freetime sammy [Option „"It's a good coat, Sammy."“]
 - `sammy_like_5` [like] Candles, blackout curtains, a well-timed door — **offen**
 - `sammy_like_6` [like] A duel taken seriously — **offen**
 - `sammy_like_7` [like] Honest advice about people — **offen**
 - `sammy_like_8` [like] Being let off the act for an evening — **offen**
 - `sammy_like_9` [like] Being trusted with the running order — **offen**
-- `sammy_x_fiona_binder` [like] He keeps the Fiona cards, the Princess of Blackport and the Empty Vessel, in his binder, just to look at. — *möglich*: `sf_lesson` (Tag 6)
+- `sammy_x_fiona_binder` [like] He keeps the Fiona cards, the Princess of Blackport and the Empty Vessel, in his binder, just to look at. — *möglich*: `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
 - `sammy_dislike_1` [dislike] Being laughed at rather than with — *möglich*: Freetime sammy [Option „Laugh. "'The domes remember'? Seriously?"“]; Freetime sammy [Option „"Walk up to the board with us tomorrow? Quarter to eight."“ › Option „"…]
 - `sammy_dislike_2` [dislike] Having the notebook read aloud — *möglich*: Freetime sammy [Option „"Fire code is a fair point."“ › wenn d.indexOf(s.day) >= 0 › Option „"R…]; Freetime sammy [Option „Pull the line book out of his coat pocket and read number thirty-two al…]
 - `sammy_dislike_3` [dislike] Being talked over — *möglich*: Freetime sammy [Option „"Who are you going to challenge?"“ › Option „"Oh, Ed's perfect — no, wa…]
-- `sammy_dislike_4` [dislike] Heat, admitted to — *möglich*: `row_b6` (Tag 1) [Option „Stay by Sammy at the edge of the shade.“ › wenn !chat_sammy_done]; `row_b6` (Tag 1) [Option „"Sammy. Drink some water."“]; `tod_night` (Tag 3) [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]; Freetime sammy [Option „"You're sweating through it, Sammy. Just admit it's hot."“]
+- `sammy_dislike_4` [dislike] Heat, admitted to — *möglich*: `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [Option „Stay by Sammy at the edge of the shade.“ › wenn !chat_sammy_done]; `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [Option „"Sammy. Drink some water."“]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]; Freetime sammy [Option „"You're sweating through it, Sammy. Just admit it's hot."“]
 - `sammy_dislike_5` [dislike] Anyone mocking Fiona — *möglich*: Freetime sammy [Option „"You'd make a good villain."“ › Option „"Fiona's the real villain round…]
 - `sammy_dislike_6` [dislike] Being called 'cute' while brooding — *möglich*: Freetime sammy [Option „"You're quite cute when you brood, you know."“]
-- `sammy_x_hates_samuel` [dislike] He flinches at his full name, Samuel. — *möglich*: `ferry_docks` (Tag 1)
+- `sammy_x_hates_samuel` [dislike] He flinches at his full name, Samuel. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
 - `sammy_secret` [secret, tief] Samuel Counts is the third of five children of two primary-school teachers in a flat red-brick city, a boy so easy to overlook that a teacher once marked him absent for a week he had attended. He is shy to the point of pain and has decided, with the logic of an eighteen-year-old who has read a lot of comics, that the way to become popular is to be the dark, unknowable one whom everybody wonders about. He chose the Academy as a clean start: nobody here knew the old Sammy. The coat, the fringe, the ear cuff and the numbered notebook ('17. Say nothing. Look at the horizon. Leave.') are a costume he is slightly too kind to wear properly — he holds doors, apologizes to his opponents for countering their Spells, and blushes when thanked. His deck is the truest thing about him: he has spent his life being told no, and Natas with a hand full of counters is the only way he has ever found of saying it back. Contradiction: the boy performing darkness is afraid of the actual dark. He worships Fiona Blackwood from a distance — he believes she is the real thing he is imitating — and takes social instruction from Ashton, who is amused and unexpectedly generous about it. Private joke: Dmitri, awake all night on the porch, has started numbering his own remarks back at him.
 His arc is being liked for the ordinary Sammy, which happens to him by accident around midterms and frightens him badly. After Day 27 the thing {H=@near?on the steps of|in} bungalow 7 takes a mild interest: 'You pretend to be dark so that people will come nearer. I am dark, and they do not. Explain the difference.' Sammy has no answer and begins, quietly, to drop the act. The danger: a boy who wants so much to be noticed is exactly the kind who would offer the strongest player on the ladder a challenge, just to be seen offering it. Not in the default order; but if he is laughed at badly and has nobody, the GM may let him try — and what it would take from him is what it always takes, and names plainly: his memories.
 Why the Auxiliary. He did not want to play for a living and could not imagine designing a card; what he wants is to make the ROOM. He went to exactly one big tournament, at fifteen, alone, and spent the final watching not the table but how the lights went down before it. The event-staff track — staging, crews, running orders, prize tables, four hundred people arriving at once — is where he learns that atmosphere is a job. His second notebook (the first is the numbered sayings) is a book of events nobody has let him run: a final at midnight under the observatory dome; a ladder night lit only by the holograms; a masked draft where nobody gives a name; a tournament played to the strokes of the clock tower. They are epic, dark and theatrical, costumes for a room as the coat is a costume for him — except that at these he is genuinely good. He is excellent at the dull parts and hides it. Pilar Estévez puts him on her crews and stops noticing him at once; Gani lets him sit in the lighting box and bring the lights down once a night; Marit has told him he is a born stage manager, which he took as an insult for a week. The arc of being liked for the ordinary Sammy runs straight through this: the night he finally stages works because of the careful boy who checked every fire exit, not because of the coat.
 SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans one big event with SPECIAL RULES and SPECIAL PRIZES — working title 'Lights Out': blackout rounds in which the holograms cut for a turn and both players play by voice, entrants seated under masked aliases, a final at midnight on a single lit table. He cannot do it alone and will not ask. Rowan can help in many ways and recruit people: Teobalt to turn nine pages of atmosphere into one page of rules a tired judge can rule (Noor or Anni to check them), Tomi for the prizes, Rafa for the catering, Gani for the lights, Pilar for the booking, and enough interested players to fill a bracket. Who Rowan recruits, and how, shapes the night. The prizes are prizes, never antes; after Day 27 Teobalt and Noor insist on it in writing, and the GM should let that matter.{H=sammy? If Sammy is the one replaced, the plan stops at Day 26 and the notebook stays on his bed; the thing in his coat reads it and asks Rowan, politely, whether it should hold the tournament for him, 'since he wanted it very much'.|} — **offen**
-- `sammy_deck` [deck] Plays Denied (counter control, Natas). — *möglich*: `placement_r2` (Tag 1); `placement_r3` (Tag 1)
+- `sammy_deck` [deck] Plays Denied (counter control, Natas). — **sicher**: `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“)
 
 ### Was Sammy Counts über Rowan erfahren kann
 
-- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — **sicher** `ship_figures_it_out` (Tag 1); `ferry_docks` (Tag 1); **sicher** `supper_call` (Tag 1)
-- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — **sicher** `ship_figures_it_out` (Tag 1); `meet_sammy` (Tag 1)
-- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1)
-- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — `ferry_docks` (Tag 1); `row_b6` (Tag 1) [wenn row_b6_names]; **sicher** `supper_call` (Tag 1)
-- `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — `ferry_docks` (Tag 1)
-- `rowan_deck` Plays Gather That Storm!. — `placement_r2` (Tag 1); `placement_r3` (Tag 1); **sicher** `supper_call` (Tag 1)
-- `rowan_x_fast_deck` His deck is very fast; he finishes games long before most tables. — `placement_r2` (Tag 1); `placement_r3` (Tag 1)
-- `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — `placement_r2` (Tag 1); `placement_r3` (Tag 1)
-- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — **sicher** `supper_call` (Tag 1)
-- `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — **sicher** `supper_call` (Tag 1)
-- `rowan_x_slept_with_freya` He sometimes spends the night with Freya in Bungalow 2; both say it is casual. — `tod_night` (Tag 3) [wenn TOD_FS(s) && freya_open_secret]
-- `rowan_x_freya_porch` He spends evenings on Freya's porch. — `tod_night` (Tag 3) [wenn !TOD_FS(s) && !TOD_FN(s) && freya_kissed]
-- `rowan_x_declined_freya` He turned Freya down, kindly, and they stayed friends. — `tod_night` (Tag 3) [wenn !TOD_FS(s) && (freya_declined || freya_friends)]
-- `rowan_x_fiona_candle` On the ferry he kept Fiona's candle alight for her in a high wind. — `tod_night` (Tag 3) [wenn fiona_ferry_candle]; `sf_lesson` (Tag 6) [wenn fiona_ferry_candle]
-- `rowan_x_tod_thought_freya` At Fiona's Truth or Dare he said Freya was the one he had thought about kissing. — `tod_night` (Tag 3) [Option „"Truth."“ › Option „"You."“ › wenn TOD_AFF(s, id) >= 20]
-- `rowan_x_tod_thought_pippa` At Fiona's Truth or Dare he said Pippa was the one he had thought about kissing. — `tod_night` (Tag 3) [Option „"Truth."“ › Option „"Pippa."“ › wenn TOD_AFF(s, id) >= 20]
-- `rowan_x_tod_thought_fiona` At Fiona's Truth or Dare he said Fiona was the one he had thought about kissing. — `tod_night` (Tag 3) [Option „"Truth."“ › Option „"Fiona."“ › wenn TOD_AFF(s, id) >= 20]
-- `rowan_x_tod_thought_ashton` At Fiona's Truth or Dare he named Ashton, dryly, as the one he had thought about kissing. — `tod_night` (Tag 3) [Option „"Truth."“ › Option „"Ashton. Somebody ought to."“ › wenn TOD_…]
-- `rowan_x_tod_thought_marit` At Fiona's Truth or Dare he said Marit was the one he had thought about kissing. — `tod_night` (Tag 3) [Option „"Truth."“ › Option „"Marit."“ › wenn TOD_AFF(s, id) >= 20]
-- `rowan_x_tod_thought_inya` At Fiona's Truth or Dare he said Inya was the one he had thought about kissing. — `tod_night` (Tag 3) [Option „"Truth."“ › Option „"Inya."“ › wenn TOD_AFF(s, id) >= 20]
-- `rowan_x_tod_kiss_freya` On a dare at Fiona's bonfire he kissed Freya. — `tod_night` (Tag 3) [Option „"Dare."“ › Option „"You, then."“ › wenn TOD_AFF(s, id) >= 20]
-- `rowan_x_kissed_freya` He has kissed Freya. — `tod_night` (Tag 3) [Option „"Dare."“ › Option „"You, then."“ › wenn TOD_AFF(s, id) >= 20 …]
-- `rowan_x_tod_kiss_pippa` On a dare at Fiona's bonfire he kissed Pippa on the cheek. — `tod_night` (Tag 3) [Option „"Dare."“ › Option „Kiss Pippa on the cheek.“ › wenn TOD_AFF(s…]
-- `rowan_x_tod_kiss_marit` On a dare at Fiona's bonfire he kissed Marit on the cheek. — `tod_night` (Tag 3) [Option „"Dare."“ › Option „Ask Marit, across the fire, if she'll let …]
-- `rowan_x_tod_kiss_inya` At Fiona's Truth or Dare he asked Inya, on Freya's dare, and she kissed him: 'Now it's not a dare, it's a dec… — `tod_night` (Tag 3) [Option „"Dare."“ › Option „Ask Inya, across the fire, if she wants to…]; `tod_night` (Tag 3) [Option „"Dare."“ › wenn !tod_inya_over && (tod_kissed_inya || tod_nam…]
-- `rowan_x_tod_kiss_fiona_hand` On a dare at Fiona's bonfire he kissed the back of Fiona's hand. — `tod_night` (Tag 3) [Option „"Dare."“ › Option „Cross the circle and kiss the back of Fion…]
-- `rowan_x_tod_kiss_bottle` Dared to kiss somebody at Fiona's bonfire, he kissed the bottle instead. — `tod_night` (Tag 3) [Option „"Dare."“ › Option „Pick up the bottle and kiss that.“]
-- `rowan_x_tod_worst_loss` On Inya's dare at Fiona's fire he told the whole circle his worst ranked loss, move by move. — `tod_night` (Tag 3) [Option „"Dare."“ › wenn !tod_inya_over && !tod_kissed_inya && !tod_na…]
-- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `tod_night` (Tag 3) [Option „"Truth."“ › Option „"A dryer. At my aunt's laundromat. Then I…]; `tod_night` (Tag 3) [Option „"My aunt leaves the laundromat light on when I'm out. Same th…]; `tod_night` (Tag 3) [Option „Towards Inya.“ › wenn !tod_asked_inya && !tod_dared_inya › Op…]; `bf_round` (Tag 5) [Option „Tell them about the light in the laundromat.“]
-- `rowan_x_fixed_dryer` He once broke a dryer at his aunt's laundromat, then fixed it himself (the belt). — `tod_night` (Tag 3) [Option „"Truth."“ › Option „"A dryer. At my aunt's laundromat. Then I…]
-- `rowan_x_threw_mouse` He once threw a computer mouse at a wall after a bad ranked game. — `tod_night` (Tag 3) [Option „"Truth."“ › Option „"A mouse. I threw it at a wall after a ba…]
-- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `tod_night` (Tag 3) [Option „"Dare."“ › Option „Try it.“]; `tod_night` (Tag 3) [Option „"Dare."“ › Option „"No. Not with everyone watching."“]
-- `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `tod_night` (Tag 3) [Option „"My aunt leaves the laundromat light on when I'm out. Same th…]; `bf_round` (Tag 5) [Option „Tell them about the light in the laundromat.“]
-- `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5) [Option „Tell them you learned the game on a cracked phone.“]
-- `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5) [Option „Tell them you learned the game on a cracked phone.“]
-- `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5) [Option „Tell them a tall story, and swear it's true.“]
-- `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — **sicher** `bf_round` (Tag 5)
-- `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — **sicher** `ff_late` (Tag 12)
+- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“)
+- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn row_b6_names]; **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
+- `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `rowan_deck` Plays Gather That Storm!. — **sicher** `placement_r2` (Tag 1, „Placement Runde 2“); **sicher** `placement_r3` (Tag 1, „Placement Runde 3“); **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
+- `rowan_x_fast_deck` His deck is very fast; he finishes games long before most tables. — **sicher** `placement_r2` (Tag 1, „Placement Runde 2“); **sicher** `placement_r3` (Tag 1, „Placement Runde 3“)
+- `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — **sicher** `placement_r2` (Tag 1, „Placement Runde 2“); **sicher** `placement_r3` (Tag 1, „Placement Runde 3“)
+- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
+- `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
+- `rowan_x_slept_with_freya` He sometimes spends the night with Freya in Bungalow 2; both say it is casual. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [wenn TOD_FS(s) && freya_open_secret]
+- `rowan_x_freya_porch` He spends evenings on Freya's porch. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [wenn !TOD_FS(s) && !TOD_FN(s) && freya_kissed]
+- `rowan_x_declined_freya` He turned Freya down, kindly, and they stayed friends. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [wenn !TOD_FS(s) && (freya_declined || freya_friends)]
+- `rowan_x_fiona_candle` On the ferry he kept Fiona's candle alight for her in a high wind. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [wenn fiona_ferry_candle]; `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“) [wenn fiona_ferry_candle]
+- `rowan_x_tod_thought_freya` At Fiona's Truth or Dare he said Freya was the one he had thought about kissing. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"You."“ › wenn TOD_AFF(s, id) >= 20]
+- `rowan_x_tod_thought_pippa` At Fiona's Truth or Dare he said Pippa was the one he had thought about kissing. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"Pippa."“ › wenn TOD_AFF(s, id) >= 20]
+- `rowan_x_tod_thought_fiona` At Fiona's Truth or Dare he said Fiona was the one he had thought about kissing. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"Fiona."“ › wenn TOD_AFF(s, id) >= 20]
+- `rowan_x_tod_thought_ashton` At Fiona's Truth or Dare he named Ashton, dryly, as the one he had thought about kissing. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"Ashton. Somebody ought to."“ › wenn TOD_…]
+- `rowan_x_tod_thought_marit` At Fiona's Truth or Dare he said Marit was the one he had thought about kissing. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"Marit."“ › wenn TOD_AFF(s, id) >= 20]
+- `rowan_x_tod_thought_inya` At Fiona's Truth or Dare he said Inya was the one he had thought about kissing. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"Inya."“ › wenn TOD_AFF(s, id) >= 20]
+- `rowan_x_tod_kiss_freya` On a dare at Fiona's bonfire he kissed Freya. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „"You, then."“ › wenn TOD_AFF(s, id) >= 20]
+- `rowan_x_kissed_freya` He has kissed Freya. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „"You, then."“ › wenn TOD_AFF(s, id) >= 20 …]
+- `rowan_x_tod_kiss_pippa` On a dare at Fiona's bonfire he kissed Pippa on the cheek. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Kiss Pippa on the cheek.“ › wenn TOD_AFF(s…]
+- `rowan_x_tod_kiss_marit` On a dare at Fiona's bonfire he kissed Marit on the cheek. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Ask Marit, across the fire, if she'll let …]
+- `rowan_x_tod_kiss_inya` At Fiona's Truth or Dare he asked Inya, on Freya's dare, and she kissed him: 'Now it's not a dare, it's a dec… — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Ask Inya, across the fire, if she wants to…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && (tod_kissed_inya || tod_nam…]
+- `rowan_x_tod_kiss_fiona_hand` On a dare at Fiona's bonfire he kissed the back of Fiona's hand. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Cross the circle and kiss the back of Fion…]
+- `rowan_x_tod_kiss_bottle` Dared to kiss somebody at Fiona's bonfire, he kissed the bottle instead. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Pick up the bottle and kiss that.“]
+- `rowan_x_tod_worst_loss` On Inya's dare at Fiona's fire he told the whole circle his worst ranked loss, move by move. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && !tod_kissed_inya && !tod_na…]
+- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"A dryer. At my aunt's laundromat. Then I…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"My aunt leaves the laundromat light on when I'm out. Same th…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Inya.“ › wenn !tod_asked_inya && !tod_dared_inya › Op…]; `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
+- `rowan_x_fixed_dryer` He once broke a dryer at his aunt's laundromat, then fixed it himself (the belt). — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"A dryer. At my aunt's laundromat. Then I…]
+- `rowan_x_threw_mouse` He once threw a computer mouse at a wall after a bad ranked game. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"A mouse. I threw it at a wall after a ba…]
+- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Try it.“]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „"No. Not with everyone watching."“]
+- `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"My aunt leaves the laundromat light on when I'm out. Same th…]; `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
+- `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
+- `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
+- `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [Option „"I'm in."“ › wenn !!beach_vb_won]; Freetime inya [Option „"I'm in."“ › wenn !VB_WON(s)]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime sammy
 
@@ -181,58 +181,58 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("sammy", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
 - Quellen (88):
-  - +3 `row_b6` (Tag 1) „Asked about the coat“ [Option „"That is quite a coat, Sammy. Isn't it hot in that?"“ › wenn !chat_samm…]
-  - +3 `row_b6` (Tag 1) „Remembered the talc“ [Option „"Twenty-nine in the shade, Sammy. How's the talc holding out?"“ › wenn …]
-  - +1 `placement_r2` (Tag 1) „A proper game“ [Sieg]
-  - +1 `placement_r2` (Tag 1) „A proper game“ [Niederlage]
-  - +1 `placement_r3` (Tag 1) „A proper game“ [Sieg]
-  - +1 `placement_r3` (Tag 1) „A proper game“ [Niederlage]
-  - +3 `row_b6` (Tag 1) „Looked at him“ [Option „Stay by Sammy at the edge of the shade.“ › wenn !chat_sammy_done › Opti…]
-  - +3 `meet_sammy` (Tag 1) „Freed him and said nothing“ [Option „Unhook the coat without a word.“]
-  - +2 `meet_sammy` (Tag 1) „Helped when he asked“ [Option „"You look a bit stuck."“]
-  - +2 `meet_sammy` (Tag 1) „Asked to hear the line“ [Option „"What about the sea?"“]
-  - +1 `meet_sammy` (Tag 1) „Didn't pretend“ [Option „"No. They just haven't found me one."“]
-  - +2 `meet_sammy` (Tag 1) „Asked about the coat“ [Option „"Is the coat on purpose?"“]
-  - +2 `meet_sammy` (Tag 1) „Told him how it's done“ [Option „"They look at me because I look lost."“]
-  - +2 `meet_sammy` (Tag 1) „Said it worked“ [Option „"From a distance, very."“]
-  - +2 `meet_sammy` (Tag 1) „Saw him, kindly“ [Option „"You looked like somebody who wanted company."“]
-  - -1 `meet_sammy` (Tag 1) „Asked for the voice as a party piece“ [Option „"You've got two voices. Which one's yours?"“ › wenn !chat_sammy_ferry_1…]
-  - +2 `meet_sammy` (Tag 1) „Understood the coat“ [Option „"You've got two voices. Which one's yours?"“ › wenn !chat_sammy_ferry_1…]
-  - +2 `meet_sammy` (Tag 1) „Asked the real one“ [Option „"You've got two voices. Which one's yours?"“ › wenn !chat_sammy_ferry_1…]
-  - +2 `meet_sammy` (Tag 1) „Respected the coat“ [Option „"It's going to be hot on that island. What happens to the coat?"“ › wen…]
-  - +1 `meet_sammy` (Tag 1) „Tried to help“ [Option „"It's going to be hot on that island. What happens to the coat?"“ › wen…]
-  - -1 `meet_sammy` (Tag 1) „Called the coat cute“ [Option „"It's going to be hot on that island. What happens to the coat?"“ › wen…]
-  - +1 `meet_sammy` (Tag 1) „Told me she'd noticed“ [Option „"You keep walking past [[fiona|the girl in black]]."“ › wenn sammy_orbi…]
-  - +1 `meet_sammy` (Tag 1) „Didn't laugh at me“ [Option „"You keep walking past [[fiona|the girl in black]]."“ › wenn sammy_orbi…]
-  - +2 `meet_sammy` (Tag 1) „Kept it quiet“ [Option „"You keep walking past [[fiona|the girl in black]]."“ › wenn sammy_orbi…]
-  - +2 `row_b6` (Tag 1) „Asked about the coat“
-  - +2 `meet_sammy` (Tag 1) „Came over to play“ [Sieg]
-  - +2 `meet_sammy` (Tag 1) „Came over to play“ [Niederlage]
-  - +1 `or_hall` (Tag 2) „Took his question seriously“ [wenn s.vars.or_seat === k › Option „"Practice, I expect."“]
-  - -1 `or_hall` (Tag 2) „Told him to just ask Fiona“ [wenn s.vars.or_seat === k › Option „"Ask her."“]
-  - +1 `or_tour_stations` (Tag 2) „Stood with him“ [Option „Stand at the back with Sammy and watch the bulb.“]
-  - +2 `tod_night` (Tag 3) „Gave me the question“ [Option „"Sammy's had his hand up all night. Let him ask."“]
-  - +2 `tod_night` (Tag 3) „Asked, and noticed“ [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
-  - +1 `tod_night` (Tag 3) „Liked the coat“ [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
-  - +1 `tod_night` (Tag 3) „Waited for me“ [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
-  - -2 `tod_night` (Tag 3) „Said it for me“ [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
-  - +2 `tod_night` (Tag 3) „Dared the real me“ [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
-  - +1 `tod_night` (Tag 3) „Let me keep the coat“ [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
-  - -2 `tod_night` (Tag 3) „Pushed about the coat“ [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
-  - +1 `sf_shadow` (Tag 3) „Asked me straight“ [Option „"Sammy. Have you got a crush on her?"“]
-  - +2 `sf_shadow` (Tag 3) „Sent me anyway“ [Option „"Go over and say hello. In the other voice."“ › Option „"She looked at …]
-  - +1 `sf_shadow` (Tag 3) „Let me be right“ [Option „"Go over and say hello. In the other voice."“ › Option „"It is quite om…]
-  - +1 `sf_shadow` (Tag 3) „Brought back 'creditable'“ [Option „"Stay here. I'll have a word with her."“]
-  - +1 `bf_song` (Tag 5) „Stood with me at the edge“ [Option „Go over and stand with the boy at the edge of the light.“]
-  - -1 `bf_ghost` (Tag 5) „Nearly spoiled the ending“ [Option „Lean over and whisper the ending to Sammy before she gets there.“]
-  - +1 `sf_lesson` (Tag 6) „Held the match“ [Option „Cup your hands round his next match.“]
-  - +1 `sf_lesson` (Tag 6) „Gave me the credit“ [Option „"Sammy. You made her laugh."“]
-  - +2 `sf_defend` (Tag 12) „Gave me the room“ [wenn sf_defend_room]
-  - +1 `sf_defend` (Tag 12) „Went first for me“ [wenn sf_defend_rowan]
-  - +1 `sf_defend` (Tag 12) „Owned it“ [Option „"That's on me, Sammy. I told you to leave it."“]
-  - +1 `ff_talks` (Tag 12) „Got him into the light“ [Option „"Stop trying. Come and stand by the fire. It happens on its own."“]
-  - +2 `sf_friends` (Tag 16) „Asked to be counted“ [Option „"Count me."“]
-  - +2 `sf_friends` (Tag 16) „Found me another one“ [Option „"Count Dmitri as well. He's awake for every one of them."“ › wenn met_d…]
+  - +3 `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) „Asked about the coat“ [Option „"That is quite a coat, Sammy. Isn't it hot in that?"“ › wenn !chat_samm…]
+  - +3 `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) „Remembered the talc“ [Option „"Twenty-nine in the shade, Sammy. How's the talc holding out?"“ › wenn …]
+  - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [Sieg]
+  - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [Niederlage]
+  - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [Sieg]
+  - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [Niederlage]
+  - +3 `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) „Looked at him“ [Option „Stay by Sammy at the edge of the shade.“ › wenn !chat_sammy_done › Opti…]
+  - +3 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Freed him and said nothing“ [Option „Unhook the coat without a word.“]
+  - +2 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Helped when he asked“ [Option „"You look a bit stuck."“]
+  - +2 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Asked to hear the line“ [Option „"What about the sea?"“]
+  - +1 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Didn't pretend“ [Option „"No. They just haven't found me one."“]
+  - +2 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Asked about the coat“ [Option „"Is the coat on purpose?"“]
+  - +2 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Told him how it's done“ [Option „"They look at me because I look lost."“]
+  - +2 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Said it worked“ [Option „"From a distance, very."“]
+  - +2 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Saw him, kindly“ [Option „"You looked like somebody who wanted company."“]
+  - -1 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Asked for the voice as a party piece“ [Option „"You've got two voices. Which one's yours?"“ › wenn !chat_sammy_ferry_1…]
+  - +2 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Understood the coat“ [Option „"You've got two voices. Which one's yours?"“ › wenn !chat_sammy_ferry_1…]
+  - +2 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Asked the real one“ [Option „"You've got two voices. Which one's yours?"“ › wenn !chat_sammy_ferry_1…]
+  - +2 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Respected the coat“ [Option „"It's going to be hot on that island. What happens to the coat?"“ › wen…]
+  - +1 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Tried to help“ [Option „"It's going to be hot on that island. What happens to the coat?"“ › wen…]
+  - -1 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Called the coat cute“ [Option „"It's going to be hot on that island. What happens to the coat?"“ › wen…]
+  - +1 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Told me she'd noticed“ [Option „"You keep walking past [[fiona|the girl in black]]."“ › wenn sammy_orbi…]
+  - +1 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Didn't laugh at me“ [Option „"You keep walking past [[fiona|the girl in black]]."“ › wenn sammy_orbi…]
+  - +2 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Kept it quiet“ [Option „"You keep walking past [[fiona|the girl in black]]."“ › wenn sammy_orbi…]
+  - +2 `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) „Asked about the coat“
+  - +2 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Came over to play“ [Sieg]
+  - +2 `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) „Came over to play“ [Niederlage]
+  - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Took his question seriously“ [wenn s.vars.or_seat === k › Option „"Practice, I expect."“]
+  - -1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Told him to just ask Fiona“ [wenn s.vars.or_seat === k › Option „"Ask her."“]
+  - +1 `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) „Stood with him“ [Option „Stand at the back with Sammy and watch the bulb.“]
+  - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Gave me the question“ [Option „"Sammy's had his hand up all night. Let him ask."“]
+  - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Asked, and noticed“ [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
+  - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Liked the coat“ [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
+  - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Waited for me“ [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
+  - -2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Said it for me“ [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
+  - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Dared the real me“ [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
+  - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Let me keep the coat“ [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
+  - -2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Pushed about the coat“ [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"…]
+  - +1 `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) „Asked me straight“ [Option „"Sammy. Have you got a crush on her?"“]
+  - +2 `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) „Sent me anyway“ [Option „"Go over and say hello. In the other voice."“ › Option „"She looked at …]
+  - +1 `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) „Let me be right“ [Option „"Go over and say hello. In the other voice."“ › Option „"It is quite om…]
+  - +1 `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) „Brought back 'creditable'“ [Option „"Stay here. I'll have a word with her."“]
+  - +1 `bf_song` (Tag 5, „Singen am Feuer“) „Stood with me at the edge“ [Option „Go over and stand with the boy at the edge of the light.“]
+  - -1 `bf_ghost` (Tag 5, „Fionas Geistergeschichte“) „Nearly spoiled the ending“ [Option „Lean over and whisper the ending to Sammy before she gets there.“]
+  - +1 `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“) „Held the match“ [Option „Cup your hands round his next match.“]
+  - +1 `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“) „Gave me the credit“ [Option „"Sammy. You made her laugh."“]
+  - +2 `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) „Gave me the room“ [wenn sf_defend_room]
+  - +1 `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) „Went first for me“ [wenn sf_defend_rowan]
+  - +1 `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) „Owned it“ [Option „"That's on me, Sammy. I told you to leave it."“]
+  - +1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Got him into the light“ [Option „"Stop trying. Come and stand by the fire. It happens on its own."“]
+  - +2 `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“) „Asked to be counted“ [Option „"Count me."“]
+  - +2 `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“) „Found me another one“ [Option „"Count Dmitri as well. He's awake for every one of them."“ › wenn met_d…]
   - +2 Freetime sammy „Let me use the line“ [Option „"Use it on me."“]
   - -2 Freetime sammy „Laughed at my line“ [Option „Laugh. "'The domes remember'? Seriously?"“]
   - +1 Freetime sammy „Didn't laugh at the coat“ [Option „"Isn't it hot in that coat?"“]
@@ -277,54 +277,54 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 - dmitri>sammy +1 ab Tag 1 „roommates“: Sammy sleeps with his phone lit. Dmitri has started numbering his own remarks back at him, kindly.
 
 Änderungen in Szenen:
-- Haltung tobias→sammy +1 (Offered him a mint) — `row_b6` (Tag 1) [wenn chat_sammy_ferry_3]
-- Haltung sammy→nathan -1 (Called his coat a wet umbrella) — `meet_sammy` (Tag 1) [wenn follow_nathan]
-- Haltung sammy→baylee +1 (Said it was a good coat) — `meet_sammy` (Tag 1) [wenn follow_baylee]
-- Haltung sammy→tobias +1 (Looked at the coat and didn't laugh) — `meet_sammy` (Tag 1) [Option „"Do you know the two on the benches behind us?"“ › …]
-- Haltung dmitri→sammy +1 (Kept checking he was breathing) — `meet_sammy` (Tag 1) [Option „"Do you know the two on the benches behind us?"“ › …]
-- Haltung tobias→sammy +1 (Spent all he had on turning up as somebody) — `meet_tobias` (Tag 1) [Option „"The boy in the black coat says you looked at him a…]
-- Haltung sammy→tobias +1 (Put out a jug of water for him) — `row_b6` (Tag 1) [Option „"Sammy. Drink some water."“]
-- Haltung sammy→freya +1 (Kissed his forehead like a blessing) — `tod_night` (Tag 3)
-- Haltung sammy→tobias +1 (Caught him when he tripped) — `tod_night` (Tag 3)
-- Haltung fiona→sammy +1 (Asked her the right question) — `tod_night` (Tag 3) [Option „"Sammy's had his hand up all night. Let him ask."“]
-- Haltung sammy→fiona +1 (Heard her secret and liked her the more for it) — `tod_night` (Tag 3)
-- Haltung fiona→sammy +1 (Stayed behind to help with the candles) — `tod_night` (Tag 3)
-- Haltung fiona→sammy +1 (Said he admires her, kindly meant) — `tod_night` (Tag 3) [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dar…]
-- Haltung fiona→sammy +1 (Spoke to the circle in his own voice) — `tod_night` (Tag 3) [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dar…]
-- Haltung sammy→tobias +1 (Stood up for him about the coat) — `tod_night` (Tag 3) [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dar…]
-- Haltung sammy→inya +1 (Let him have the only win he'll ever get off her) — `tod_night` (Tag 3) [Option „Towards Inya.“ › wenn !tod_asked_inya && !tod_dared…]
-- Haltung sammy→marit -1 (Narrated his shadowing to the whole Quad) — `sf_shadow` (Tag 3)
-- Haltung fiona→sammy +1 (Wants to learn her manner, not have her drop it) — `sf_shadow` (Tag 3) [Option „"Stay here. I'll have a word with her."“]
-- Haltung sammy→fiona +1 (Called his pause creditable) — `sf_shadow` (Tag 3) [Option „"Stay here. I'll have a word with her."“]
-- Haltung fiona→sammy +1 (Prefers her own voice to the card) — `sf_lesson` (Tag 6)
-- Haltung sammy→fiona +1 (Called him Sammy for the first time) — `sf_lesson` (Tag 6)
-- Haltung sammy→gideon -2 (Mocked Fiona as the cove witch) — `sf_defend` (Tag 12)
-- Haltung sammy→fiona +1 (Defended his coat before the whole Quad) — `sf_defend` (Tag 12)
-- Haltung sammy→marit +1 (Wanted him as her Dark Stranger) — `sf_defend` (Tag 12) [wenn sf_sammy_spoke]
-- Haltung fiona→sammy +2 (Defended her to Gideon in his own voice) — `sf_defend` (Tag 12)
-- Haltung fiona→sammy +1 (Stood beside her when Gideon started) — `sf_defend` (Tag 12)
-- Haltung sammy→dmitri +1 (Noticed Dmitri keeps the porch light on all night) — `sf_friends` (Tag 16) [Option „"Count Dmitri as well. He's awake for every one of …]
-- Haltung fiona→sammy +1 (He thanked her for beating him, and she rather liked it) — `pl_r1_opponents` (Tag 1)
-- Haltung sammy→fiona +1 (She told him he stands too straight to be ominous) — `pl_r2_opponents` (Tag 1) [wenn !(s.relLog || []).some(r => r[0] === "sammy" && r[1] =…]
+- Haltung tobias→sammy +1 (Offered him a mint) — `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn chat_sammy_ferry_3]
+- Haltung sammy→nathan -1 (Called his coat a wet umbrella) — `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [wenn follow_nathan]
+- Haltung sammy→baylee +1 (Said it was a good coat) — `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [wenn follow_baylee]
+- Haltung sammy→tobias +1 (Looked at the coat and didn't laugh) — `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [Option „"Do you know the two on the benches behind us?"“ › …]
+- Haltung dmitri→sammy +1 (Kept checking he was breathing) — `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [Option „"Do you know the two on the benches behind us?"“ › …]
+- Haltung tobias→sammy +1 (Spent all he had on turning up as somebody) — `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [Option „"The boy in the black coat says you looked at him a…]
+- Haltung sammy→tobias +1 (Put out a jug of water for him) — `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [Option „"Sammy. Drink some water."“]
+- Haltung sammy→freya +1 (Kissed his forehead like a blessing) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- Haltung sammy→tobias +1 (Caught him when he tripped) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- Haltung fiona→sammy +1 (Asked her the right question) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Sammy's had his hand up all night. Let him ask."“]
+- Haltung sammy→fiona +1 (Heard her secret and liked her the more for it) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- Haltung fiona→sammy +1 (Stayed behind to help with the candles) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- Haltung fiona→sammy +1 (Said he admires her, kindly meant) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dar…]
+- Haltung fiona→sammy +1 (Spoke to the circle in his own voice) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dar…]
+- Haltung sammy→tobias +1 (Stood up for him about the coat) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dar…]
+- Haltung sammy→inya +1 (Let him have the only win he'll ever get off her) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Inya.“ › wenn !tod_asked_inya && !tod_dared…]
+- Haltung sammy→marit -1 (Narrated his shadowing to the whole Quad) — `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“)
+- Haltung fiona→sammy +1 (Wants to learn her manner, not have her drop it) — `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"Stay here. I'll have a word with her."“]
+- Haltung sammy→fiona +1 (Called his pause creditable) — `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"Stay here. I'll have a word with her."“]
+- Haltung fiona→sammy +1 (Prefers her own voice to the card) — `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
+- Haltung sammy→fiona +1 (Called him Sammy for the first time) — `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
+- Haltung sammy→gideon -2 (Mocked Fiona as the cove witch) — `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“)
+- Haltung sammy→fiona +1 (Defended his coat before the whole Quad) — `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“)
+- Haltung sammy→marit +1 (Wanted him as her Dark Stranger) — `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) [wenn sf_sammy_spoke]
+- Haltung fiona→sammy +2 (Defended her to Gideon in his own voice) — `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“)
+- Haltung fiona→sammy +1 (Stood beside her when Gideon started) — `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“)
+- Haltung sammy→dmitri +1 (Noticed Dmitri keeps the porch light on all night) — `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“) [Option „"Count Dmitri as well. He's awake for every one of …]
+- Haltung fiona→sammy +1 (He thanked her for beating him, and she rather liked it) — `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
+- Haltung sammy→fiona +1 (She told him he stands too straight to be ominous) — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn !(s.relLog || []).some(r => r[0] === "sammy" && r[1] =…]
 
 ### Flags rund um Sammy Counts (gesetzt → gelesen)
 
-- `chal_sammy_no` ← `meet_sammy` (Tag 1) → nirgends gelesen
-- `ff_sammy_coached` ← `ff_talks` (Tag 12) → `ff_talks` (Tag 12)
-- `ff_t_sammy` ← `ff_talks` (Tag 12) → `ff_talks` (Tag 12), Logik in 55-first-friday.js
-- `rel_sammy_dmitri` ← `supper_call` (Tag 1) → nirgends gelesen
-- `rel_sammy_fiona` ← `meet_sammy` (Tag 1), `tod_night` (Tag 3), `sf_shadow` (Tag 3), +1 → nirgends gelesen
-- `rel_sammy_tobias` ← `supper_call` (Tag 1), `tod_night` (Tag 3) → nirgends gelesen
-- `sammy_ferry_cleat` ← `meet_sammy` (Tag 1) → nirgends gelesen
-- `sammy_ferry_line` ← `meet_sammy` (Tag 1) → nirgends gelesen
-- `sammy_ferry_met` ← `meet_sammy` (Tag 1) → `row_b6` (Tag 1)
-- `sammy_ferry_umbrella` ← `meet_sammy` (Tag 1) → nirgends gelesen
-- `sammy_said_six` ← `meet_sammy` (Tag 1) → nirgends gelesen
-- `sf_sammy_spoke` ← `sf_defend` (Tag 12) → `sf_defend` (Tag 12), `sf_friends` (Tag 16)
-- `tod_asked_sammy` ← `tod_night` (Tag 3) → `tod_night` (Tag 3), Freetime sammy
-- `tod_dared_sammy` ← `tod_night` (Tag 3) → `tod_night` (Tag 3), Freetime sammy
-- `tod_pried_sammy` ← `tod_night` (Tag 3) → Freetime sammy
-- `tod_sammy_asked_fiona` ← `tod_night` (Tag 3) → `tod_night` (Tag 3), Freetime sammy
+- `chal_sammy_no` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) → nirgends gelesen
+- `ff_sammy_coached` ← `ff_talks` (Tag 12, „Gespräche an der Cove“) → `ff_talks` (Tag 12, „Gespräche an der Cove“)
+- `ff_t_sammy` ← `ff_talks` (Tag 12, „Gespräche an der Cove“) → `ff_talks` (Tag 12, „Gespräche an der Cove“), Logik in 55-first-friday.js
+- `rel_sammy_dmitri` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
+- `rel_sammy_fiona` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“), +1 → nirgends gelesen
+- `rel_sammy_tobias` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen
+- `sammy_ferry_cleat` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) → nirgends gelesen
+- `sammy_ferry_line` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) → nirgends gelesen
+- `sammy_ferry_met` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) → `row_b6` (Tag 1, „Die Veranda von Bungalow 6“)
+- `sammy_ferry_umbrella` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) → nirgends gelesen
+- `sammy_said_six` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) → nirgends gelesen
+- `sf_sammy_spoke` ← `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) → `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“), `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
+- `tod_asked_sammy` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime sammy
+- `tod_dared_sammy` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime sammy
+- `tod_pried_sammy` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → Freetime sammy
+- `tod_sammy_asked_fiona` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime sammy
 
 Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
 <!-- GEN:END -->

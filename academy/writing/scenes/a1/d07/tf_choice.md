@@ -44,9 +44,9 @@ Warmer Feuerabend, leise Spannung, dann eine öffentliche, unbeholfene, sehr sü
 - Platz `bonfire_pit` (teobalt) → `tf_choice`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_marit` ← `meet_marit` (Tag 1); `ferry_arrival` (Tag 1); `tod_night` (Tag 3); `or_lunch_tables` (Tag 2); +4
-- `tf_left_towel` ← `tf_beach` (Tag 5) [Option „Let him go.“]
-- `tf_sums` ← `tf_beach` (Tag 5)
+- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); +4
+- `tf_left_towel` ← `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [Option „Let him go.“]
+- `tf_sums` ← `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“)
 
 **Entscheidungen des Spielers:**
 - Auswahl [Option „"Ask her to teach you. Lanes and all. You time her, she times you."“]
@@ -73,5 +73,5 @@ Warmer Feuerabend, leise Spannung, dann eine öffentliche, unbeholfene, sehr sü
 **Figuren (Anzahl Redezeilen):** teobalt (15), freddie (9), baylee (1), marit (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `tf_together` → `tf_coda` (Tag 12)
+- `tf_together` → `tf_coda` (Tag 10–26, „Bahnen in der Bucht“)
 <!-- GEN:END -->

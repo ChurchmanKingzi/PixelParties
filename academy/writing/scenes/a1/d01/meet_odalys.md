@@ -39,7 +39,7 @@ Mütterlich, resolut, liebevoll-befehlend; Küchengeräusche, Boleros im Radio. 
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `had_lunch` ← `row_lunch` (Tag 1)
+- `had_lunch` ← `row_lunch` (Tag 1, „Mittagessen bei Mama Odalys“)
 
 **Entscheidungen des Spielers:**
 - `isle_odalys` Auswahl

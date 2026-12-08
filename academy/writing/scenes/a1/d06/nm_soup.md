@@ -37,8 +37,8 @@ Warm, mütterlich, trocken; Odalys trägt die Szene mit ihrem Imperativ-Englisch
 - Ereignis `nm_soup` → `nm_soup`, Tag 6 21:45–22:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `nm_cart_home` ← `nm_last_cart` (Tag 6) [Option „Get on the last cart.“]
-- `nm_printing` ← `nm_lanterns` (Tag 6) [Option „Buy a Fire Bomb printed in the knitting script. (6 Smug Coins…]
+- `nm_cart_home` ← `nm_last_cart` (Tag 6, „Der letzte Karren um halb zehn“) [Option „Get on the last cart.“]
+- `nm_printing` ← `nm_lanterns` (Tag 6, „Laternen auf dem alten Zollhof“) [Option „Buy a Fire Bomb printed in the knitting script. (6 Smug Coins…]
 
 **Entscheidungen des Spielers:**
 - keine

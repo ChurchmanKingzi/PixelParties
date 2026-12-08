@@ -37,13 +37,13 @@ Tischkomödie mit Pointe: neunzehn Leute hören auf zu kauen, Freya völlig unbe
 - `freya_open` — 41-freya-evenings.js:1062 · ~342 Wörter
 
 **Auslöser:**
-- aufgerufen von `freya_public` in `freya_public` (Tag 3)
-- aufgerufen von `commons_supper` in `commons_supper` (Tag 2)
+- aufgerufen von `freya_public` in `freya_public` (Tag 7–26, „Freya flirtet beim Abendessen vor allen“)
+- aufgerufen von `commons_supper` in `commons_supper` (täglich, „Abendessen in den Commons“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `freya_nathan_secret` ← `freya_night` (Tag 4) [Option „"That's the right order. Thanks, Nathan."“]; `freya_night` (Tag 4) [Option „"You'll last until lunch."“]
-- `freya_open_pub` ← `freya_public` (Tag 3) [Option „"They're only wrists. You should see me pass the salt."“ › we…]
-- `met_tomi` ← `meet_tomi` (Tag 1); `supper_call` (Tag 1); `ferry_arrival` (Tag 1); `pl_r1_opponents` (Tag 1); +4
+- `freya_nathan_secret` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"That's the right order. Thanks, Nathan."“]; `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"You'll last until lunch."“]
+- `freya_open_pub` ← `freya_public` (Tag 7–26, „Freya flirtet beim Abendessen vor allen“) [Option „"They're only wrists. You should see me pass the salt."“ › we…]
+- `met_tomi` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +4
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -69,5 +69,5 @@ Tischkomödie mit Pointe: neunzehn Leute hören auf zu kauen, Freya völlig unbe
 **Figuren (Anzahl Redezeilen):** freya (4), nathan (2), baylee (1), hedda (1), tomi (1), trixie (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `freya_open_secret` → `freya_evening` (Tag 2), `freya_public` (Tag 3), `tod_night` (Tag 3), `commons_supper` (Tag 2), `ff_arrive` (Tag 12), Freetime hedda, +3
+- `freya_open_secret` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `freya_public` (Tag 7–26, „Freya flirtet beim Abendessen vor allen“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `commons_supper` (täglich, „Abendessen in den Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), Freetime hedda, +3
 <!-- GEN:END -->

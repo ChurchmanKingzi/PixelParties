@@ -44,8 +44,8 @@ Kurz und drängend: Inya als kleine, wütende Naturgewalt, der die Ideen ausgega
 - Ereignis `inya_finds_rowan` → `inya_finds_rowan`, Tag 1 09:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `lounge_seen` ← `lounge_first` (Tag 1) [wenn table_resolved]; `lounge_first` (Tag 1)
-- `met_inya` ← `lounge_first` (Tag 1); `meet_gideon` (Tag 1) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; +15
+- `lounge_seen` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn table_resolved]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `met_inya` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; +15
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -73,9 +73,9 @@ Kurz und drängend: Inya als kleine, wütende Naturgewalt, der die Ideen ausgega
 **Figuren (Anzahl Redezeilen):** inya (13)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `met_inya` → `lounge_first` (Tag 1), `meet_gideon` (Tag 1), `meet_inya` (Tag 1), `table_challenge_gideon` (Tag 1), `inya_rematch` (Tag 1), `ferry_docks` (Tag 1), +8
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- `met_inya` → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), +8
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `inya_engaged` → Logik in 00-world.js
-- `inya_accepted_rowan` → `meet_gideon` (Tag 1), `meet_inya` (Tag 1)
-- `inya_waits_nerves` → `lounge_first` (Tag 1), `meet_inya` (Tag 1)
+- `inya_accepted_rowan` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
+- `inya_waits_nerves` → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 <!-- GEN:END -->

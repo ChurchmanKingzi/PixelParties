@@ -40,8 +40,8 @@ Theatralisch laut mit einem leisen, verletzlichen Kern; das Date kreist um Marit
 
 **Auslöser:**
 - Ereignis `date_marit` → `date_marit`, Tag 5 14:30–17:30
-- aufgerufen von `bf_dance` in `bf_dance` (Tag 5)
-- aufgerufen von `date_after` in `date_after` (Tag 5)
+- aufgerufen von `bf_dance` in `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
+- aufgerufen von `date_after` in `date_after` (Tag 5, „Nach dem Feuer mit dem Date (Verteiler)“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts
@@ -72,5 +72,5 @@ Theatralisch laut mit einem leisen, verletzlichen Kern; das Date kreist um Marit
 **Figuren (Anzahl Redezeilen):** marit (20), cas (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `date_marit_met` → `date_marit_dune` (Tag 5)
+- `date_marit_met` → `date_marit_dune` (Tag 5, „Der Auftritt auf der Düne“)
 <!-- GEN:END -->

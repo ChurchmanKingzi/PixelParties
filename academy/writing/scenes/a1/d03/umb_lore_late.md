@@ -37,7 +37,7 @@ Ein Gedanke, eine Entscheidung; leicht schuldbewusst, nicht dramatisch.
 - Ereignis `umb_lore_late` → `umb_lore_late`, Tag 3 09:00–10:00
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_lore_late` ← `umb_rollcall` (Tag 3)
+- `umb_lore_late` ← `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“)
 
 **Entscheidungen des Spielers:**
 - Auswahl

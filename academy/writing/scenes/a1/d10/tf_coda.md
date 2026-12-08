@@ -38,10 +38,10 @@ Ruhiger Morgen, kleines Glück. Lautstärke von Freddie, Würde von Teobalt; Row
 - Platz `commons_beach` (teobalt) → `tf_coda`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_freddie` ← `supper_call` (Tag 1); `ferry_freddie` (Tag 1); `ferry_arrival` (Tag 1); `isle_freddie` (Tag 1); +4
-- `met_marit` ← `meet_marit` (Tag 1); `ferry_arrival` (Tag 1); `tod_night` (Tag 3); `or_lunch_tables` (Tag 2); +4
-- `met_teobalt` ← `meet_teobalt` (Tag 1); `ferry_arrival` (Tag 1); `tf_notice` (Tag 2); `bf_figures` (Tag 5); +2
-- `tf_together` ← `tf_choice` (Tag 7) [Option „"Ask her to teach you. Lanes and all. You time her, she times…]; `tf_choice` (Tag 7) [Option „"Wait here." Go round the fire to Freddie.“]
+- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“); +4
+- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); +4
+- `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); `bf_figures` (Tag 5, „Kurze Worte am Feuer“); +2
+- `tf_together` ← `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) [Option „"Ask her to teach you. Lanes and all. You time her, she times…]; `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) [Option „"Wait here." Go round the fire to Freddie.“]
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -84,5 +84,5 @@ Ruhiger Morgen, kleines Glück. Lautstärke von Freddie, Würde von Teobalt; Row
 **Figuren (Anzahl Redezeilen):** teobalt (11), freddie (5), marit (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `tf_coda_done` → `tf_race` (Tag 14)
+- `tf_coda_done` → `tf_race` (Tag 12–26, „Teobalt verliert ein Rennen“)
 <!-- GEN:END -->

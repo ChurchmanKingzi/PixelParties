@@ -54,12 +54,12 @@ Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Üb
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `ff_rowan_drunk` ← (Motor/Hülle oder nie gesetzt)
-- `bf_walked_freya` ← `bf_embers` (Tag 5) [Option „Help Hedda and Trixie get Freya home.“ › wenn !(s.flags || {}…]
-- `freya_declined` ← `freya_evening` (Tag 2) [Option „"I don't think I want that. But I like this. The step. The ta…]; `bf_dance` (Tag 5) [Option „"I don't think I want that. But I liked the dance."“]
-- `freya_friends` ← `freya_evening` (Tag 2)
-- `freya_kissed` ← `freya_evening` (Tag 2) [Option „"Yes."“]
-- `freya_slept` ← `freya_night` (Tag 4) [Option „"Yes."“]
-- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) ← `ff_pit` (Tag 12) [Option „"You said to ask about your rule. Before a party."“ › wenn KN…]; `ff_arrive` (Tag 12) [wenn SOBER(s) && KNOWS(s, "freya_7") && !RULE(s) › Option „"You said …]; `ff_talks` (Tag 12) [Option „"You said to ask about your rule. Before a party."“ › wenn KN…]; `ff_dawn` (Tag 13)
+- `bf_walked_freya` ← `bf_embers` (Tag 5, „Glut“) [Option „Help Hedda and Trixie get Freya home.“ › wenn !(s.flags || {}…]
+- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"I don't think I want that. But I like this. The step. The ta…]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"I don't think I want that. But I liked the dance."“]
+- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
+- `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"Yes."“]
+- `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]
+- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) ← `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) [Option „"You said to ask about your rule. Before a party."“ › wenn KN…]; `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“) [wenn SOBER(s) && KNOWS(s, "freya_7") && !RULE(s) › Option „"You said …]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [Option „"You said to ask about your rule. Before a party."“ › wenn KN…]; `ff_dawn` (Tag 13, „Freya im Morgenwasser“)
 
 **Entscheidungen des Spielers:**
 - `ff_late` Auswahl
@@ -132,8 +132,8 @@ Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Üb
 **Figuren (Anzahl Redezeilen):** freya (15), sunny (4), hedda (2), saoirse (1), trixie (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `ff_walked` → `ff_dawn` (Tag 13), Logik in 55-first-friday.js
-- `ff_kept_rule` → `ff_dawn` (Tag 13)
+- `ff_walked` → `ff_dawn` (Tag 13, „Freya im Morgenwasser“), Logik in 55-first-friday.js
+- `ff_kept_rule` → `ff_dawn` (Tag 13, „Freya im Morgenwasser“)
 - `ff_freya_home` → Logik in 55-first-friday.js
-- `ff_door_fail` → `freya_evening` (Tag 2), `ff_wake` (Tag 13), `ff_dawn` (Tag 13)
+- `ff_door_fail` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `ff_wake` (Tag 13, „Morgen danach in Bungalow 7“), `ff_dawn` (Tag 13, „Freya im Morgenwasser“)
 <!-- GEN:END -->

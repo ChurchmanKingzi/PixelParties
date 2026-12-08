@@ -35,11 +35,11 @@ Kurzer Freudenmoment, überschwänglich und komisch.
 - `pippa_lenscap` — 33a-pippa-georgie.js:261 · ~96 Wörter
 
 **Auslöser:**
-- aufgerufen von `ferry_pippa` in `meet_pippa` (Tag 1)
-- aufgerufen von `ferry_pippa_georgie` in `ferry_pippa_georgie` (Tag 1)
+- aufgerufen von `ferry_pippa` in `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
+- aufgerufen von `ferry_pippa_georgie` in `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `found_lenscap` ← `stern_wake` (Tag 1)
+- `found_lenscap` ← `stern_wake` (Tag 1, „Am Kielwasser – Pippas Objektivdeckel“)
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -52,6 +52,6 @@ Kurzer Freudenmoment, überschwänglich und komisch.
 **Figuren (Anzahl Redezeilen):** pippa (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `lenscap_returned` → `meet_pippa` (Tag 1), `ferry_pippa_georgie` (Tag 1)
-- `pippa_photo_promised` → `meet_pippa` (Tag 1), `ferry_arrival` (Tag 1)
+- `lenscap_returned` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“)
+- `pippa_photo_promised` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 <!-- GEN:END -->

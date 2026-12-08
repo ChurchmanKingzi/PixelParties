@@ -92,8 +92,8 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 - … und 47 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `rowan_beat_inya` ← `table_rowan_vs_inya` (Tag 1) [Sieg]
-- `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1) [Niederlage]
+- `rowan_beat_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]
+- `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Niederlage]
 
 **Entscheidungen des Spielers:**
 - keine

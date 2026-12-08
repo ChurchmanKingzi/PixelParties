@@ -35,11 +35,11 @@ Klein, gerührt-pedantisch; Teobalt ringt kurz um Worte und rettet sich in Notiz
 - `teobalt_stapler` — 37-bridge.js:1015 · ~305 Wörter
 
 **Auslöser:**
-- aufgerufen von `ferry_teobalt` in `meet_teobalt` (Tag 1)
-- aufgerufen von `teobalt_list` in `meet_teobalt` (Tag 1)
+- aufgerufen von `ferry_teobalt` in `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
+- aufgerufen von `teobalt_list` in `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `teobalt_list_told` ← `meet_teobalt` (Tag 1)
+- `teobalt_list_told` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -58,6 +58,6 @@ Klein, gerührt-pedantisch; Teobalt ringt kurz um Worte und rettet sich in Notiz
 **Figuren (Anzahl Redezeilen):** teobalt (11)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `stapler_returned` → `meet_teobalt` (Tag 1), Freetime teobalt
-- `teobalt_tuba_quest` → `meet_teobalt` (Tag 1), Freetime teobalt
+- `stapler_returned` → `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“), Freetime teobalt
+- `teobalt_tuba_quest` → `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“), Freetime teobalt
 <!-- GEN:END -->

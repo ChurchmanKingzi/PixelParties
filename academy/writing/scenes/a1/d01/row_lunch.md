@@ -35,7 +35,7 @@ Warm, laut, fürsorglich-herrisch; Komik aus Odalys' Unbedingtheit („That was 
 - `row_lunch` — 14-14-day1-commons.js:68 · ~218 Wörter
 
 **Auslöser:**
-- aufgerufen von `isle_odalys` in `meet_odalys` (Tag 1)
+- aufgerufen von `isle_odalys` in `meet_odalys` (Tag 1, „Mama Odalys in ihrer Küche (Tag 1)“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts
@@ -53,6 +53,6 @@ Warm, laut, fürsorglich-herrisch; Komik aus Odalys' Unbedingtheit („That was 
 **Figuren (Anzahl Redezeilen):** odalys (6)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- weiß `odalys_x_house_rules` („Her Commons rules: nobody eats alone, nobody skips breakfast, quiet f…“) → `meet_viktor` (Tag 1)
-- `had_lunch` → `meet_odalys` (Tag 1), Freetime camille, Logik in 00-world.js
+- weiß `odalys_x_house_rules` („Her Commons rules: nobody eats alone, nobody skips breakfast, quiet f…“) → `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“)
+- `had_lunch` → `meet_odalys` (Tag 1, „Mama Odalys in ihrer Küche (Tag 1)“), Freetime camille, Logik in 00-world.js
 <!-- GEN:END -->

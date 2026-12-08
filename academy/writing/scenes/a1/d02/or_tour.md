@@ -40,10 +40,10 @@ Gemächlich und gemeinschaftlich, ganz in Tavitas Rhythmus: eine Liste, eine Zä
 **Auslöser:**
 - Ereignis `or_start` → `or_tour`, Tag 2 11:00–11:11
 - Ereignis `or_resume` → `or_tour`, Tag 2 11:00–15:30, wiederholbar
-- aufgerufen von `or_hall` in `or_hall` (Tag 2)
-- aufgerufen von `or_tavita` in `or_tavita` (Tag 2)
-- aufgerufen von `or_fetch` in `or_fetch` (Tag 2)
-- aufgerufen von `or_meet` in `or_meet` (Tag 2)
+- aufgerufen von `or_hall` in `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“)
+- aufgerufen von `or_tavita` in `or_tavita` (Tag 2, „Tavita am Brunnen vor elf“)
+- aufgerufen von `or_fetch` in `or_fetch` (Tag 2, „Nathan oder der Wagen holt Rowan zur Tour“)
+- aufgerufen von `or_meet` in `or_meet` (Tag 2, „Tavita zählt an den Arena-Stufen“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts

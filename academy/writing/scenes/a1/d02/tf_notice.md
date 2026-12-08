@@ -42,11 +42,11 @@ Leise Komödie über einen Mann, der Gefühle als Sicherheitsdaten führt. Teoba
 - Platz `commons_beach` (teobalt) → `tf_notice`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `chat_teobalt_x` ← `meet_teobalt` (Tag 1) [Option „"Your pages are ruled in four colors. Is that a system, or do…]
-- `freddie_jumped` ← `ferry_arrival` (Tag 1)
-- `isle_teobalt_done` ← `meet_teobalt` (Tag 1)
-- `met_freddie` ← `supper_call` (Tag 1); `ferry_freddie` (Tag 1); `ferry_arrival` (Tag 1); `isle_freddie` (Tag 1); +4
-- `met_teobalt` ← `meet_teobalt` (Tag 1); `ferry_arrival` (Tag 1); `tf_coda` (Tag 12); `bf_figures` (Tag 5); +2
+- `chat_teobalt_x` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [Option „"Your pages are ruled in four colors. Is that a system, or do…]
+- `freddie_jumped` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `isle_teobalt_done` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
+- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“); +4
+- `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tf_coda` (Tag 10–26, „Bahnen in der Bucht“); `bf_figures` (Tag 5, „Kurze Worte am Feuer“); +2
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -87,7 +87,7 @@ Leise Komödie über einen Mann, der Gefühle als Sicherheitsdaten führt. Teoba
 **Figuren (Anzahl Redezeilen):** teobalt (23), freddie (4), baylee (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `tf_pointed` → `tf_advice` (Tag 4)
-- `tf_teased` → `tf_advice` (Tag 4)
-- `tf_silent` → `tf_advice` (Tag 4)
+- `tf_pointed` → `tf_advice` (Tag 4–5, „Plan für einen Zufall“)
+- `tf_teased` → `tf_advice` (Tag 4–5, „Plan für einen Zufall“)
+- `tf_silent` → `tf_advice` (Tag 4–5, „Plan für einen Zufall“)
 <!-- GEN:END -->

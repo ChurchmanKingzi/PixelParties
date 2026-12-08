@@ -37,16 +37,16 @@ Routinierter als Runde 1; die Hände zittern „more politely“. Die Gegner sin
 - `placement_r2` — 14-14-day1-commons.js:893 · ~1577 Wörter
 
 **Auslöser:**
-- aufgerufen von `pl_call2` in `pl_call2` (Tag 1)
-- aufgerufen von `pl_fetch2` in `pl_fetch2` (Tag 1)
-- aufgerufen von `pl_sit` in `pl_sit` (Tag 1)
-- aufgerufen von `pl_zeynep` in `pl_zeynep` (Tag 1)
+- aufgerufen von `pl_call2` in `pl_call2` (Tag 1, „Aufruf zu Runde 2“)
+- aufgerufen von `pl_fetch2` in `pl_fetch2` (Tag 1, „Zeynep holt Rowan zu Runde 2“)
+- aufgerufen von `pl_sit` in `pl_sit` (Tag 1, „Sich selbst an den Feature-Tisch setzen“)
+- aufgerufen von `pl_zeynep` in `pl_zeynep` (Tag 1, „Bei Zeynep an der Konsole“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `pl2_fiona` ← `pl_r2_opponents` (Tag 1)
-- `pl_has_locust` ← `pl_find_locust` (Tag 1)
-- `pl_locust_back` ← `pl_r1_opponents` (Tag 1) [Option „Give her the Locust from the carpet.“ › wenn pl_has_locust &&…]; `pl_r2_opponents` (Tag 1) [wenn pl_locust_zeynep]
-- `pl_r2_late` ← `pl_fetch2` (Tag 1)
+- `pl2_fiona` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
+- `pl_has_locust` ← `pl_find_locust` (Tag 1, „Ranas Locust auf dem Teppich“)
+- `pl_locust_back` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „Give her the Locust from the carpet.“ › wenn pl_has_locust &&…]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn pl_locust_zeynep]
+- `pl_r2_late` ← `pl_fetch2` (Tag 1, „Zeynep holt Rowan zu Runde 2“)
 - $pl_end2 ← (Motor/Hülle oder nie gesetzt)
 - $pl_phase ← (Motor/Hülle oder nie gesetzt)
 - $placement_r2 ← (Motor/Hülle oder nie gesetzt)
@@ -121,6 +121,6 @@ Routinierter als Runde 1; die Hände zittern „more politely“. Die Gegner sin
 **Figuren (Anzahl Redezeilen):** hana (43), anni (3), fiona (3), freya (3), hedda (3), jessica (3), noor (3), sammy (3), tobias (3), trixie (3), zeynep (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `pl_locust_zeynep` → `pl_r2_opponents` (Tag 1)
-- weiß `fiona_4` („Her deck throws its own demons away and brings them back, and it is f…“) → `supper_call` (Tag 1)
+- `pl_locust_zeynep` → `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
+- weiß `fiona_4` („Her deck throws its own demons away and brings them back, and it is f…“) → `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
 <!-- GEN:END -->

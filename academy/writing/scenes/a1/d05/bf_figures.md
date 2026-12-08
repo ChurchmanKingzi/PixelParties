@@ -55,10 +55,10 @@ Einzeiler, Charakterpinselstriche; Humor für die Zwischenzeiten, nur Gideon mit
 - Platz `bonfire_pit` (gideon) → `bf_fig_gideon`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_rafa` ← `meet_rafa` (Tag 1); Freetime rafa
-- `met_teobalt` ← `meet_teobalt` (Tag 1); `ferry_arrival` (Tag 1); `tf_notice` (Tag 2); `tf_coda` (Tag 12); +2
+- `met_rafa` ← `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“); Freetime rafa
+- `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); `tf_coda` (Tag 10–26, „Bahnen in der Bucht“); +2
 - `talk_eberhart_nine` ← Freetime eberhart [wenn s.day === d › Option „"Come down for ten minutes. You can stand …]
-- `met_gideon` ← `lounge_first` (Tag 1); `meet_gideon` (Tag 1); `table_rowan_vs_inya` (Tag 1); `table_challenge_gideon` (Tag 1); +5
+- `met_gideon` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“); `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“); `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“); +5
 
 **Entscheidungen des Spielers:**
 - keine

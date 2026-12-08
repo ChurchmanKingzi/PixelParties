@@ -44,14 +44,14 @@ Drei stille Jungen, drei Arten von Stolz: komisch durch Sammys Mantel, ernst dur
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `dmitri_ferry_met` ← `meet_dmitri` (Tag 1)
-- `dmitri_ferry_tea` ← `meet_dmitri` (Tag 1) [Option „"What's in the thermos?"“ › wenn !chat_dmitri_ferry_1 › Optio…]
-- `met_dmitri` ← `placement_r3` (Tag 1); `supper_call` (Tag 1); `meet_dmitri` (Tag 1); `pl_r2_opponents` (Tag 1) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +2
-- `met_sammy` ← `placement_r2` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `meet_sammy` (Tag 1); +5
-- `met_tobias` ← `placement_r2` (Tag 1); `supper_call` (Tag 1); `meet_tobias` (Tag 1); `tod_night` (Tag 3); +3
-- `sammy_ferry_met` ← `meet_sammy` (Tag 1)
-- `tobias_ferry_met` ← `meet_tobias` (Tag 1)
-- `tobias_said_saltgate` ← `meet_tobias` (Tag 1) [Option „"Where's the accent from? I can't place it."“ › wenn !chat_to…]; Freetime tobias [Option „"Where are you from, Tobias?"“ › wenn !s.flags[k]]
+- `dmitri_ferry_met` ← `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“)
+- `dmitri_ferry_tea` ← `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [Option „"What's in the thermos?"“ › wenn !chat_dmitri_ferry_1 › Optio…]
+- `met_dmitri` ← `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +2
+- `met_sammy` ← `placement_r2` (Tag 1, „Placement Runde 2“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“); +5
+- `met_tobias` ← `placement_r2` (Tag 1, „Placement Runde 2“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +3
+- `sammy_ferry_met` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“)
+- `tobias_ferry_met` ← `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“)
+- `tobias_said_saltgate` ← `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [Option „"Where's the accent from? I can't place it."“ › wenn !chat_to…]; Freetime tobias [Option „"Where are you from, Tobias?"“ › wenn !s.flags[k]]
 
 **Entscheidungen des Spielers:**
 - `row_b6` Auswahl
@@ -133,7 +133,7 @@ Drei stille Jungen, drei Arten von Stolz: komisch durch Sammys Mantel, ernst dur
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `tobias_said_saltgate` → Freetime tobias, Logik in 42-truth-or-dare.js, Logik in 93-talk-g2.js
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `chat_row_b6_done` → Logik in 00-world.js
 - weiß `dmitri_3` („He knows who came home when, with whom, and in what state, and repeat…“) → Freetime dmitri
 <!-- GEN:END -->

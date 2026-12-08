@@ -57,7 +57,7 @@ Großes Spektakel, liebevoll und mit Witz. Jedes Teammitglied bekommt einen klar
 
 **Auslöser:**
 - Ereignis `bt_enter` → `bt_practice`, Tag 2 14:55–15:20
-- aufgerufen von `bt_fetch` in `bt_fetch` (Tag 2)
+- aufgerufen von `bt_fetch` in `bt_fetch` (Tag 2, „Abholung zum ersten Battle-Team-Training“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts

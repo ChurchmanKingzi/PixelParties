@@ -40,8 +40,8 @@ Frühstückskomödie (Ed, Tomi), darunter ein stiller Vorwurf, wenn Rowan ihn ve
 - Ereignis `umb_wrist` → `umb_wrist` 07:00–11:00
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_rope_stood_up` ← `umb_gorge` (Tag 8) [Option „Let it go.“]
-- `umb_rope_yes` ← `umb_rope` (Tag 7–20) [Option „Nod, once.“]; `umb_rope` (Tag 7–20) [Option „"I don't ask questions."“]; `umb_rope` (Tag 7–20) [Option „Say nothing. Wait.“]; `umb_rope` (Tag 7–20) [Option „"No questions. I'm in."“]
+- `umb_rope_stood_up` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“) [Option „Let it go.“]
+- `umb_rope_yes` ← `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) [Option „Nod, once.“]; `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) [Option „"I don't ask questions."“]; `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) [Option „Say nothing. Wait.“]; `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) [Option „"No questions. I'm in."“]
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -63,5 +63,5 @@ Frühstückskomödie (Ed, Tomi), darunter ein stiller Vorwurf, wenn Rowan ihn ve
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_wrist_seen` → Logik in 57-arc1-rope.js
-- `umb_viktor_wrist` → `sleep` (Tag 1), `umb_lore_hint` (Tag 10), `umb_lore10_bell` (Tag 10), `umb_invite` (Tag 7–20), `umb_field` (Tag 13), Logik in 57-arc1-rope.js
+- `umb_viktor_wrist` → `sleep` (täglich, „Schlafen und Aufwachen“), `umb_lore_hint` (Tag 10, „Viktors Bett ist wieder leer“), `umb_lore10_bell` (Tag 10, „Lore, zweite Woche: Rowan deckt Viktor“), `umb_invite` (Tag 10–26, „Thursday. Dusk. The falls.“), `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“), Logik in 57-arc1-rope.js
 <!-- GEN:END -->

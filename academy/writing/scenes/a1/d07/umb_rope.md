@@ -42,7 +42,7 @@ Lakonisch, Dämmerung, Pointen über Viktors Einsilbigkeit ("A gull on the rail 
 - Platz `commons_beach` (viktor) → `umb_rope`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_viktor` ← `supper_call` (Tag 1); `meet_viktor` (Tag 1); `umb_inquest` (Tag 3); `umb_field` (Tag 13); +1
+- `met_viktor` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“); `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“); `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“); +1
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -70,6 +70,6 @@ Lakonisch, Dämmerung, Pointen über Viktors Einsilbigkeit ("A gull on the rail 
 **Figuren (Anzahl Redezeilen):** viktor (26)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_rope_yes` → `umb_wrist` (Tag 9), Logik in 57-arc1-rope.js
+- `umb_rope_yes` → `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“), Logik in 57-arc1-rope.js
 - `umb_rope_closed` → Logik in 57-arc1-rope.js
 <!-- GEN:END -->

@@ -42,7 +42,7 @@ Langsame, ehrliche Arbeitsszene; Silas wortkarg und genau, prüft durch Nicht-Pr
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_silas` ← `or_hall` (Tag 2); Freetime silas; System 96-jobs.js
+- `met_silas` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“); Freetime silas; System 96-jobs.js
 
 **Entscheidungen des Spielers:**
 - Auswahl

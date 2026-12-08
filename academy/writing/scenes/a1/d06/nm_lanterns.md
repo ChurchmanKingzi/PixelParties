@@ -43,7 +43,7 @@ Sinnlich, warm, leicht verschmitzt; das Gewimmel trägt die Szene, Mika und Livv
 - Ereignis `nm_lanterns` → `nm_lanterns`, Tag 6 18:00–21:10
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_mika` ← Freetime mika; `rl_draft` (Tag 2) [wenn !f(s)]
+- `met_mika` ← Freetime mika; `rl_draft` (Tag 2, „Rallye-Station Draft im Sleeve & Binder“) [wenn !f(s)]
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -61,6 +61,6 @@ Sinnlich, warm, leicht verschmitzt; das Gewimmel trägt die Szene, Mika und Livv
 **Figuren (Anzahl Redezeilen):** mika (2), livvie (1), tomi (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `nm_lanterns_done` → `nm_band` (Tag 6), `nm_far_end` (Tag 6)
-- `nm_printing` → `nm_soup` (Tag 6)
+- `nm_lanterns_done` → `nm_band` (Tag 6, „Blaskapelle und Ringwerfen“), `nm_far_end` (Tag 6, „Madame Orus violettes Zelt“)
+- `nm_printing` → `nm_soup` (Tag 6, „Mamas Suppe nach dem Karren“)
 <!-- GEN:END -->

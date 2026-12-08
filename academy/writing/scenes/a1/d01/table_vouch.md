@@ -41,15 +41,15 @@ Höfliches Duell der Worte; Gideon seidig-abweisend, Rowan ehrlich oder forsch. 
 - `table_vouch` — 11-11-ferry-lounge.js:2468 · ~224 Wörter
 
 **Auslöser:**
-- aufgerufen von `ferry_gideon` in `meet_gideon` (Tag 1)
-- aufgerufen von `ferry_inya` in `meet_inya` (Tag 1)
-- aufgerufen von `inya_finds_rowan` in `inya_finds_rowan` (Tag 1)
+- aufgerufen von `ferry_gideon` in `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)
+- aufgerufen von `ferry_inya` in `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
+- aufgerufen von `inya_finds_rowan` in `inya_finds_rowan` (Tag 1, „Inya holt sich ihren Gegner“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `beat_ashton` ← `meet_ashton` (Tag 1) [Option „"Would you fancy a casual game, Ashton? No stake, just someth…]
-- `beat_georgie` ← `georgie_game` (Tag 1) [Option „Play her.“ › Sieg]
-- `beat_magnus` ← `meet_magnus` (Tag 1) [Option „"All right. Let's play."“ › wenn !flag_magnus_played › Sieg]
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Niederlage]; `table_inya_vs_gideon` (Tag 1); +2
+- `beat_ashton` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"Would you fancy a casual game, Ashton? No stake, just someth…]
+- `beat_georgie` ← `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“ › Sieg]
+- `beat_magnus` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played › Sieg]
+- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); +2
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -73,5 +73,5 @@ Höfliches Duell der Worte; Gideon seidig-abweisend, Rowan ehrlich oder forsch. 
 **Figuren (Anzahl Redezeilen):** gideon (7)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `vouch_tried` → `meet_inya` (Tag 1)
+- `vouch_tried` → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 <!-- GEN:END -->

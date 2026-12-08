@@ -42,11 +42,11 @@ Weich, goldenes Licht, verlegen; Pippa redet über Licht wie über Freunde. Der 
 
 **Auslöser:**
 - Ereignis `date_pippa` → `date_pippa`, Tag 5 16:15–17:45
-- aufgerufen von `bf_dance` in `bf_dance` (Tag 5)
-- aufgerufen von `date_after` in `date_after` (Tag 5)
+- aufgerufen von `bf_dance` in `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
+- aufgerufen von `date_after` in `date_after` (Tag 5, „Nach dem Feuer mit dem Date (Verteiler)“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `bf_attended` ← `bf_wall` (Tag 5) [Option „Go down after all.“]
+- `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
 
 **Entscheidungen des Spielers:**
 - `date_pippa` Auswahl
@@ -72,5 +72,5 @@ Weich, goldenes Licht, verlegen; Pippa redet über Licht wie über Freunde. Der 
 **Figuren (Anzahl Redezeilen):** pippa (15), nathan (1), victoria (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `date_pippa_met` → `bf_crowd` (Tag 5)
+- `date_pippa_met` → `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“)
 <!-- GEN:END -->

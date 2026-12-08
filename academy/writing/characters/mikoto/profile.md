@@ -44,70 +44,70 @@ TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
 
 ### Auftritte in erzählten Szenen (8)
 
-- Tag 1 08:00 · `meet_mikoto` (character/optional, 140 Zeilen)
-- Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 7 Zeilen)
-- Tag 1 13:56 · `pl_r1_watch` (spine/optional, 3 Zeilen)
+- Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 7 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
+- Tag 1 13:56 · `pl_r1_watch` (spine/optional, 3 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
+- Tag 1 · `meet_mikoto` (character/optional, 140 Zeilen) — Auf dem Vordeck entschuldigt sich ein dünner Junge mit runder Brille bei einer Möwe, die sein Sandwich frisst: Mikoto Yamaguchi, der lacht, wenn er Angst hat, …
 - Kurzauftritte (1–2 Zeilen): `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `mn_bex`, `mn_background`
 
 ### Kennenlernen (`met_mikoto`)
 
-- **Sicher** kennengelernt in: `ferry_arrival` (Tag 1). Ab dann stellt sich Mikoto Yamaguchi **nie wieder vor**.
-- Möglich auch in: `meet_mikoto` (Tag 1), `mn_background` (Tag 11), Freetime mikoto
+- **Sicher** kennengelernt in: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“). Ab dann stellt sich Mikoto Yamaguchi **nie wieder vor**.
+- Möglich auch in: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“), Freetime mikoto
 
 ### Was Rowan über Mikoto Yamaguchi erfahren kann (53 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
-- `mikoto_habit` [habit] a cutesy nickname for whoever he is talking to, coined on the spot and never abandoned — **sicher**: `ferry_arrival` (Tag 1); *möglich*: `meet_mikoto` (Tag 1) [wenn ship_knows_wildcard]; `meet_mikoto` (Tag 1) [wenn !ship_knows_wildcard]; Freetime mikoto [Option „"So. Have you thought of a name for me yet?"“ › wenn f.every(g => g(s))…]; Freetime mikoto [wenn !!(s.flags || {})[k]]
-- `mikoto_x_anime` [hobby] He is a real anime fan, far too shy to say so; he giggles when a reference lands and then apologizes for knowing it. — *möglich*: `mn_bex` (Tag 11) [Option „Trade lines about the film, fast.“ › wenn !!s.vars && s.vars.bxr_who ==…]; Freetime bex [wenn !!s.vars && s.vars.bxr_who === id && s.vars.bxr_k === key]
-- `mikoto_x_apologizes` [habit] He apologizes constantly: to people, to a gull, to his own stomach. — *möglich*: `meet_mikoto` (Tag 1); `pl_r1_watch` (Tag 1); `pl_r2_watch` (Tag 1); `pl_r3_watch` (Tag 1)
+- `mikoto_habit` [habit] a cutesy nickname for whoever he is talking to, coined on the spot and never abandoned — **sicher**: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn ship_knows_wildcard]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn !ship_knows_wildcard]; Freetime mikoto [Option „"So. Have you thought of a name for me yet?"“ › wenn f.every(g => g(s))…]; Freetime mikoto [wenn !!(s.flags || {})[k]]
+- `mikoto_x_anime` [hobby] He is a real anime fan, far too shy to say so; he giggles when a reference lands and then apologizes for knowing it. — *möglich*: `mn_bex` (Tag 11, „Neben Bex am Projektor“) [Option „Trade lines about the film, fast.“ › wenn !!s.vars && s.vars.bxr_who ==…]; Freetime bex [wenn !!s.vars && s.vars.bxr_who === id && s.vars.bxr_k === key]
+- `mikoto_x_apologizes` [habit] He apologizes constantly: to people, to a gull, to his own stomach. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“); `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“); `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“)
 - `mikoto_x_chalk_line` [habit] He drew a chalk line down the middle of Rare Hall 101; Eberhart steps over it with care and lets him think he has not noticed. — *möglich*: Freetime eberhart
 - `mikoto_x_coin_cup` [habit] He puts a coin in Eberhart's cup every time he calls him 'Ebi'. — *möglich*: Freetime mikoto; Freetime mikoto [Option „"Ebi, though?"“ › wenn KNOWS(s, k)]
-- `mikoto_x_dorm` [history] He lives in Rare Hall. — *möglich*: `ferry_docks` (Tag 1); `meet_mikoto` (Tag 1) [Option „"The tall one who walked off with your trunk. Did you ever get to thank…]; `meet_mikoto` (Tag 1)
+- `mikoto_x_dorm` [history] He lives in Rare Hall. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"The tall one who walked off with your trunk. Did you ever get to thank…]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
 - `mikoto_x_gull` [habit] A large gull follows him about; people call him 'the gull boy'. — *möglich*: Freetime mikoto
-- `mikoto_x_gull_pemberton` [history] A gull took his sandwich on the ferry and has followed him ever since; he calls her Mrs. Pemberton. — *möglich*: `meet_mikoto` (Tag 1); Freetime mikoto [Option „"Whose gull is that?"“]; Freetime mikoto [Option „"Did the gull come to town with you?"“]; Freetime rafa [wenn s.day === d]
-- `mikoto_x_mother_rules` [family] His mother chose the Academy for him, thinking a place with a lot of rules would suit him; the handbook was only eleven pages. — *möglich*: `meet_mikoto` (Tag 1) [Option „"You checked where we're allowed to stand. Do you check everything?"“ ›…]
-- `mikoto_x_nice_list` [habit] He keeps a 'nice list' of things that went well, in ink. — *möglich*: `meet_mikoto` (Tag 1) [Option „"All those lines are for what goes wrong. Do you keep a list of anythin…]; `meet_mikoto` (Tag 1) [Option „"He carried your trunk before you could ask. I'd say the room's going t…]; `meet_mikoto` (Tag 1) [Sieg]; `meet_mikoto` (Tag 1) [Niederlage]; Freetime mikoto [wenn PLACEMENT(s).wins >= 2]; +2
-- `mikoto_x_private_line` [habit] He has decided there is a line down the middle of Rare Hall 101, for Eberhart's sake; Eberhart doesn't know about it. — *möglich*: `meet_mikoto` (Tag 1); Freetime mikoto
+- `mikoto_x_gull_pemberton` [history] A gull took his sandwich on the ferry and has followed him ever since; he calls her Mrs. Pemberton. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“); Freetime mikoto [Option „"Whose gull is that?"“]; Freetime mikoto [Option „"Did the gull come to town with you?"“]; Freetime rafa [wenn s.day === d]
+- `mikoto_x_mother_rules` [family] His mother chose the Academy for him, thinking a place with a lot of rules would suit him; the handbook was only eleven pages. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"You checked where we're allowed to stand. Do you check everything?"“ ›…]
+- `mikoto_x_nice_list` [habit] He keeps a 'nice list' of things that went well, in ink. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"All those lines are for what goes wrong. Do you keep a list of anythin…]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"He carried your trunk before you could ask. I'd say the room's going t…]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Sieg]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Niederlage]; Freetime mikoto [wenn PLACEMENT(s).wins >= 2]; +2
+- `mikoto_x_private_line` [habit] He has decided there is a line down the middle of Rare Hall 101, for Eberhart's sake; Eberhart doesn't know about it. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“); Freetime mikoto
 - `mikoto_x_waits_lights_out` [habit] He sits on the steps until half past nine, so that Eberhart, in bed at nine, will not see him awake. — *möglich*: Freetime eberhart [Option „"Doesn't the line bother you?"“]; Freetime mikoto
-- `mikoto_1` [trait] He gives everyone a cutesy nickname and cannot be talked out of any of them. — *möglich*: `meet_mikoto` (Tag 1) [wenn ship_knows_wildcard]; `meet_mikoto` (Tag 1) [wenn !ship_knows_wildcard]; `meet_mikoto` (Tag 1) [Option „"Does everybody get a nickname, or only me and the gull?"“ › wenn !chat…]; Freetime mikoto [Option „"So. Have you thought of a name for me yet?"“ › wenn f.every(g => g(s))…]; Freetime mikoto
-- `mikoto_2` [trait] He laughs when he is nervous, which is nearly always, and it is never at the right time. — **sicher**: `ferry_arrival` (Tag 1); *möglich*: `meet_mikoto` (Tag 1); `meet_mikoto` (Tag 1) [wenn !met_mikoto]; `meet_mikoto` (Tag 1) [Sieg]; `meet_mikoto` (Tag 1) [Niederlage]; +4
-- `mikoto_3` [trait] He keeps lists of everything that might go wrong today, and ticks off the ones that did not. — **sicher**: `ferry_arrival` (Tag 1); *möglich*: `meet_mikoto` (Tag 1); `meet_mikoto` (Tag 1) [wenn !met_mikoto]; Freetime mikoto [Option „"A worthy foe. Marit's right."“]; Freetime mikoto; +1
+- `mikoto_1` [trait] He gives everyone a cutesy nickname and cannot be talked out of any of them. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn ship_knows_wildcard]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn !ship_knows_wildcard]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"Does everybody get a nickname, or only me and the gull?"“ › wenn !chat…]; Freetime mikoto [Option „"So. Have you thought of a name for me yet?"“ › wenn f.every(g => g(s))…]; Freetime mikoto
+- `mikoto_2` [trait] He laughs when he is nervous, which is nearly always, and it is never at the right time. — **sicher**: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“); `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn !met_mikoto]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Sieg]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Niederlage]; +4
+- `mikoto_3` [trait] He keeps lists of everything that might go wrong today, and ticks off the ones that did not. — **sicher**: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“); `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn !met_mikoto]; Freetime mikoto [Option „"A worthy foe. Marit's right."“]; Freetime mikoto; +1
 - `mikoto_4` [trait] A row of little painted skeleton figures stands along his windowsill, each with a name. — **offen**
 - `mikoto_5` [trait] He has learned not to cross the middle of the room before six in the morning. — **offen**
 - `mikoto_6` [trait] He recognizes people by their voices and the way they walk far better than by their faces. — **offen**
 - `mikoto_7` [trait] He was brought up in a cold northern city by a grandmother who expected a disaster every day and was occasionally right. — **offen**
-- `mikoto_8` [trait] He is cleverer at the game than anyone who has heard him giggle would guess. — *möglich*: `meet_mikoto` (Tag 1) [Sieg]; `meet_mikoto` (Tag 1) [Niederlage]
-- `mikoto_9` [trait] He would like, very much, to be someone other people are not embarrassed to sit with. — *möglich*: `meet_mikoto` (Tag 1) [Option „Ask what's at the top of his list now.“ › wenn !chat_mikoto_3 && (FMET(…]
+- `mikoto_8` [trait] He is cleverer at the game than anyone who has heard him giggle would guess. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Sieg]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Niederlage]
+- `mikoto_9` [trait] He would like, very much, to be someone other people are not embarrassed to sit with. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „Ask what's at the top of his list now.“ › wenn !chat_mikoto_3 && (FMET(…]
 - `mikoto_10` [trait] He names cards the way he names people — on the spot, sweetly and somehow right; half the working titles on the first-year pinboards are his. — *möglich*: Freetime mikoto [Option „"Can I see them?"“]; Freetime mikoto [Option „"Gardening? You?"“]
 - `mikoto_11` [trait] His notebook on its pencil string has three columns: people, cards, and 'names nobody has used yet'. — **offen**
 - `mikoto_12` [trait] In Templating & Rules Text he is the one who asks 'but what if the judge is tired?', and Ms Kirishima has started answering him first. — **offen**
-- `mikoto_x_calm_at_table` [trait] He does not laugh while he plays: a card table is the one place where he knows where all the edges are. — *möglich*: `meet_mikoto` (Tag 1) [Option „"You didn't laugh once while you were playing. Did you notice?"“]; Freetime mikoto
-- `mikoto_x_placement` [event] He went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1); Freetime mikoto; Freetime marit; Freetime eloise
-- `mikoto_x_placement_r1` [event] He lost to Eloise in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1); Freetime mikoto
-- `mikoto_x_placement_r2` [event] He beat Marit in his second placement game. — *möglich*: `pl_r2_watch` (Tag 1); Freetime mikoto
+- `mikoto_x_calm_at_table` [trait] He does not laugh while he plays: a card table is the one place where he knows where all the edges are. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"You didn't laugh once while you were playing. Did you notice?"“]; Freetime mikoto
+- `mikoto_x_placement` [event] He went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“); Freetime mikoto; Freetime marit; Freetime eloise
+- `mikoto_x_placement_r1` [event] He lost to Eloise in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); Freetime mikoto
+- `mikoto_x_placement_r2` [event] He beat Marit in his second placement game. — *möglich*: `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“); Freetime mikoto
 - `mikoto_x_skeleton_sleeves` [event] He bought sleeves with skeletons on them in town and asked three times whether they were tournament-legal. — *möglich*: Freetime junho
 - `mikoto_x_two_clubs` [event] He signed six sheets at the Club Fair and kept two: the Design Guild and, unexpectedly, the gardening club. — *möglich*: Freetime eberhart; Freetime mikoto; Freetime mikoto [Option „"Gardening? You?"“]
-- `mikoto_x_why_nicknames` [opinion] He gives nicknames because a name he made himself is one he cannot get wrong. — *möglich*: `meet_mikoto` (Tag 1) [Option „"Does everybody get a nickname, or only me and the gull?"“ › wenn !chat…]
-- `mikoto_x_why_skeletons` [opinion] He plays skeletons because they are the only ones on the table who look after each other. — *möglich*: `meet_mikoto` (Tag 1) [Option „"Why skeletons? You don't seem the type."“]
+- `mikoto_x_why_nicknames` [opinion] He gives nicknames because a name he made himself is one he cannot get wrong. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"Does everybody get a nickname, or only me and the gull?"“ › wenn !chat…]
+- `mikoto_x_why_skeletons` [opinion] He plays skeletons because they are the only ones on the table who look after each other. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"Why skeletons? You don't seem the type."“]
 - `mikoto_want` [want, tief] One table where people are glad he sat down — and, one day, to be the person who names a whole set. — **offen**
 - `mikoto_x_likes_it_here` [want, tief] The true thing he did not say at the bonfire: he likes it here, which he has never been able to say about anywhere. — *möglich*: Freetime mikoto [wenn s.day === d › Option „"What was the truer thing? The one you weren't going…]
-- `mikoto_fear` [fear, tief] Everything, in order of likelihood; and above all being the reason someone leaves. — *möglich*: `meet_mikoto` (Tag 1) [Option „"The tall one who walked off with your trunk. Did you ever get to thank…]
-- `mikoto_x_fears_real_table` [fear] Top of his list of what could go wrong: his first duel on a real table, with people round it. — *möglich*: `meet_mikoto` (Tag 1) [Option „Ask what's at the top of his list now.“ › wenn !chat_mikoto_3 && (FMET(…]; `meet_mikoto` (Tag 1)
-- `mikoto_like_1` [like] Being told clearly what the rules of a situation are — *möglich*: `meet_mikoto` (Tag 1); `meet_mikoto` (Tag 1) [Option „"You checked where we're allowed to stand. Do you check everything?"“ ›…]
-- `mikoto_like_2` [like] Nicknames given back — *möglich*: `meet_mikoto` (Tag 1) [Option „"Does everybody get a nickname, or only me and the gull?"“ › wenn !chat…]
+- `mikoto_fear` [fear, tief] Everything, in order of likelihood; and above all being the reason someone leaves. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"The tall one who walked off with your trunk. Did you ever get to thank…]
+- `mikoto_x_fears_real_table` [fear] Top of his list of what could go wrong: his first duel on a real table, with people round it. — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „Ask what's at the top of his list now.“ › wenn !chat_mikoto_3 && (FMET(…]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
+- `mikoto_like_1` [like] Being told clearly what the rules of a situation are — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“); `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"You checked where we're allowed to stand. Do you check everything?"“ ›…]
+- `mikoto_like_2` [like] Nicknames given back — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"Does everybody get a nickname, or only me and the gull?"“ › wenn !chat…]
 - `mikoto_like_3` [like] Being handed a card that has no name yet — **offen**
 - `mikoto_like_4` [like] People who keep sitting there after the laugh — **offen**
 - `mikoto_like_5` [like] Patience while he checks — **offen**
-- `mikoto_like_6` [like] Sweet things, hot milk tea — *möglich*: `meet_mikoto` (Tag 1) [Option „"All those lines are for what goes wrong. Do you keep a list of anythin…]; Freetime mikoto
+- `mikoto_like_6` [like] Sweet things, hot milk tea — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"All those lines are for what goes wrong. Do you keep a list of anythin…]; Freetime mikoto
 - `mikoto_like_7` [like] Being asked to help with something he is good at — **offen**
 - `mikoto_like_8` [like] Eberhart's unchanging timetable — *möglich*: Freetime mikoto
 - `mikoto_x_bone_die` [like] He keeps a bone die in the corner of his pencil case; a skeleton deck, he says, deserves one. — **offen**
 - `mikoto_dislike_1` [dislike] Being told to calm down — *möglich*: Freetime mikoto [Option „"Calm down, Mikoto. Breathe."“]
 - `mikoto_dislike_2` [dislike] Sudden shouting — *möglich*: Freetime mikoto [wenn s.day === d › Option „Lean in behind him and shout "BOO!"“]
 - `mikoto_dislike_3` [dislike] Being imitated — *möglich*: Freetime mikoto [Option „Do his giggle back at him.“]; Freetime mikoto [Option „"Did you find me on it too?"“ › Option „Do his little wave back at the …]
-- `mikoto_dislike_4` [dislike] Having his lists read out — *möglich*: `meet_mikoto` (Tag 1) [Option „"Does everybody get a nickname, or only me and the gull?"“ › wenn !chat…]; Freetime mikoto [Option „Read the top of his worry list out loud.“]
-- `mikoto_dislike_5` [dislike] Changes of plan without warning — *möglich*: `meet_mikoto` (Tag 1) [Option „"You checked where we're allowed to stand. Do you check everything?"“ ›…]; Freetime mikoto [Option „"Who's winning?"“ › Option „"You should play the next game. I'll keep s…]
+- `mikoto_dislike_4` [dislike] Having his lists read out — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"Does everybody get a nickname, or only me and the gull?"“ › wenn !chat…]; Freetime mikoto [Option „Read the top of his worry list out loud.“]
+- `mikoto_dislike_5` [dislike] Changes of plan without warning — *möglich*: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"You checked where we're allowed to stand. Do you check everything?"“ ›…]; Freetime mikoto [Option „"Who's winning?"“ › Option „"You should play the next game. I'll keep s…]
 - `mikoto_dislike_6` [dislike] Being left behind in a corridor — *möglich*: Freetime mikoto [Option „"Actually, I'll go on ahead. You'll only make us late."“ › wenn s.minut…]
 - `mikoto_secret` [secret, tief] Mikoto was raised in a cold northern city by his grandmother Yamaguchi Setsuko after his parents' divorce: a loving woman convinced that the gas would leak, the roof would fall and the boy would catch something, who taught him to rehearse every possible calamity before breakfast. He arrived at school already braced, and other children did the rest. The laugh is not amusement; it is what his body does with fear, and it has cost him every friendship he nearly had. The nicknames have a reason he has never told anyone: he is mildly face-blind. He knows people by voice, by walk, by the sound of their shoes, and a silly name is the peg he hangs all that on. He is not stupid and not weak — a sharp, patient Skeleton player whose minions keep getting up, which is the only philosophy that has ever comforted him — and he is entirely without malice, which is why being disliked bewilders him afresh each time. Contradiction: the most frightened boy in the year shares a room with the most forbidding one and is not in the least afraid of him; he worked out in two days that 'Ebi' is safe, and trails him like a small boat behind a ship. His best friend on the row is Trixie Hollis, the one person who laughs WITH him and gives nicknames back.
 The face-blindness makes him a witness. From Day 27 he says, in passing and to general irritation, {H=nathan?'Nate-kun walks wrong now. He used to stamp. Now every step is the same size.'|'{H} walks wrong now. Every step is the same size.'} He hears it before anyone sees it. After the first collapse his lists get very long and, for once, everyone else's are just as long; frightened people turn out to like having someone around who has always been frightened and gets up every morning anyway. He is at risk only by accident — he might laugh at the wrong moment in front of the wrong person — and the thing in question, puzzled, would ask him what was funny and accept 'nothing, I'm scared' as a complete answer.
@@ -116,21 +116,21 @@ Why the makers' major. He is not there for mechanics; he is there because the na
 
 ### Was Mikoto Yamaguchi über Rowan erfahren kann
 
-- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — **sicher** `ship_figures_it_out` (Tag 1); `meet_mikoto` (Tag 1) [wenn ship_knows_wildcard]; `ferry_docks` (Tag 1); `meet_mikoto` (Tag 1) [wenn !met_mikoto]
-- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — **sicher** `ship_figures_it_out` (Tag 1)
-- `eberhart_5` He carries other people's heavy things without being asked and leaves before he can be thanked. — `meet_mikoto` (Tag 1)
-- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1)
-- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — `ferry_docks` (Tag 1)
-- `rowan_x_reads_decks` Given a deck's name, he recites its whole plan and its weak point under his breath, as if reading it off a bo… — `meet_mikoto` (Tag 1)
-- `rowan_deck` Plays Gather That Storm!. — `meet_mikoto` (Tag 1)
-- `rowan_x_first_table` He had never played on a physical table in front of people before the placements. — `meet_mikoto` (Tag 1) [Option „Ask what's at the top of his list now.“ › wenn !chat_mikoto_3…]
-- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `meet_mikoto` (Tag 1) [Option „Ask what's at the top of his list now.“ › wenn !chat_mikoto_3…]
-- `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5) [Option „Tell them about the light in the laundromat.“]
-- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5) [Option „Tell them about the light in the laundromat.“]
-- `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5) [Option „Tell them you learned the game on a cracked phone.“]
-- `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5) [Option „Tell them you learned the game on a cracked phone.“]
-- `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5) [Option „Tell them a tall story, and swear it's true.“]
-- `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — **sicher** `bf_round` (Tag 5)
+- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn ship_knows_wildcard]; **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn !met_mikoto]
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“)
+- `eberhart_5` He carries other people's heavy things without being asked and leaves before he can be thanked. — `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
+- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `rowan_x_reads_decks` Given a deck's name, he recites its whole plan and its weak point under his breath, as if reading it off a bo… — `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
+- `rowan_deck` Plays Gather That Storm!. — `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
+- `rowan_x_first_table` He had never played on a physical table in front of people before the placements. — `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „Ask what's at the top of his list now.“ › wenn !chat_mikoto_3…]
+- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „Ask what's at the top of his list now.“ › wenn !chat_mikoto_3…]
+- `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
+- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
+- `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
+- `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime mikoto
 - `marit_x_deck_reading` She had her deck read at the Night Market and was delighted that it was 'tragically vague'. — Freetime mikoto [wenn f.some(g => g(s))]
 
@@ -139,36 +139,36 @@ Why the makers' major. He is not there for mechanics; he is there because the na
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("mikoto", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
 - Quellen (74):
-  - +1 `meet_mikoto` (Tag 1) „Laughed with him“ [Option „"It's a little bit funny. I'm Rowan. And the gull won that one fair and…]
-  - +1 `meet_mikoto` (Tag 1) „Asked if he was all right“ [Option „"Don't apologize to the gull. I'm Rowan. Are you all right?"“]
-  - +1 `meet_mikoto` (Tag 1) „Stayed after the laugh“ [Option „"Am I on it?"“]
-  - +3 `meet_mikoto` (Tag 1) „Allowed the nickname“ [Option „"Sure. Row-Row is fine."“]
-  - +2 `meet_mikoto` (Tag 1) „Let him say it“ [Option „"What happens if I say no?"“]
-  - +1 `meet_mikoto` (Tag 1) „Said it kindly“ [Option „"I'd rather keep it as Rowan, for now. Try me again once we know each o…]
-  - +3 `meet_mikoto` (Tag 1) „Bought him lunch“ [Option „Go below and find him another lunch. (3 Smug Coins)“ › wenn ((s.coins||…]
-  - +2 `meet_mikoto` (Tag 1) „Enjoyed the game“ [Option „"Sure, let's play. I'd like that."“ › wenn !flag_mikoto_game › Sieg]
-  - +2 `meet_mikoto` (Tag 1) „Played with him“ [Option „"Sure, let's play. I'd like that."“ › wenn !flag_mikoto_game › Niederla…]
-  - +2 `meet_mikoto` (Tag 1) „Asked gently“ [Option „"Would you mind telling me what you play, Mikoto? I'll understand if yo…]
-  - +3 `meet_mikoto` (Tag 1) „Knew his deck“
-  - +1 `meet_mikoto` (Tag 1) „Talked it through“
-  - +2 `meet_mikoto` (Tag 1) „Said Ebi wasn't angry“ [Option „"The tall one who walked off with your trunk. Did you ever get to thank…]
-  - +1 `meet_mikoto` (Tag 1) „Worked it out with him“ [Option „"The tall one who walked off with your trunk. Did you ever get to thank…]
-  - +2 `meet_mikoto` (Tag 1) „Heard about the roommate“ [Option „"The tall one who walked off with your trunk. Did you ever get to thank…]
-  - +1 `meet_mikoto` (Tag 1) „Took it seriously“ [Option „"You checked where we're allowed to stand. Do you check everything?"“ ›…]
-  - +1 `meet_mikoto` (Tag 1) „Asked what he'd want“ [Option „"You checked where we're allowed to stand. Do you check everything?"“ ›…]
-  - +2 `meet_mikoto` (Tag 1) „Asked how he manages“ [Option „"You checked where we're allowed to stand. Do you check everything?"“ ›…]
-  - +2 `meet_mikoto` (Tag 1) „Promised him a nickname“ [Option „"Does everybody get a nickname, or only me and the gull?"“ › wenn !chat…]
-  - +1 `meet_mikoto` (Tag 1) „Liked his real name“ [Option „"Does everybody get a nickname, or only me and the gull?"“ › wenn !chat…]
-  - -1 `meet_mikoto` (Tag 1) „Asked to read his notebook“ [Option „"Does everybody get a nickname, or only me and the gull?"“ › wenn !chat…]
-  - +1 `meet_mikoto` (Tag 1) „Played along“ [Option „"Does everybody get a nickname, or only me and the gull?"“ › wenn !chat…]
-  - +3 `meet_mikoto` (Tag 1) „Admitted he was nervous too“ [Option „Ask what's at the top of his list now.“ › wenn !chat_mikoto_3 && (FMET(…]
-  - +2 `meet_mikoto` (Tag 1) „Still standing there“ [Option „Ask what's at the top of his list now.“ › wenn !chat_mikoto_3 && (FMET(…]
-  - -1 `meet_mikoto` (Tag 1) „Said hot milk was for little kids“ [Option „"All those lines are for what goes wrong. Do you keep a list of anythin…]
-  - +3 `meet_mikoto` (Tag 1) „Asked about the second list“ [Option „"All those lines are for what goes wrong. Do you keep a list of anythin…]
-  - +1 `meet_mikoto` (Tag 1) „Thought it through with him“ [Option „"A line he doesn't know about isn't much of a rule."“]
-  - +2 `meet_mikoto` (Tag 1) „Made the room sound safe“ [Option „"He carried your trunk before you could ask. I'd say the room's going t…]
-  - +2 `meet_mikoto` (Tag 1) „Practiced with him“ [Sieg]
-  - +2 `meet_mikoto` (Tag 1) „Practiced with him“ [Niederlage]
+  - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Laughed with him“ [Option „"It's a little bit funny. I'm Rowan. And the gull won that one fair and…]
+  - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Asked if he was all right“ [Option „"Don't apologize to the gull. I'm Rowan. Are you all right?"“]
+  - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Stayed after the laugh“ [Option „"Am I on it?"“]
+  - +3 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Allowed the nickname“ [Option „"Sure. Row-Row is fine."“]
+  - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Let him say it“ [Option „"What happens if I say no?"“]
+  - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Said it kindly“ [Option „"I'd rather keep it as Rowan, for now. Try me again once we know each o…]
+  - +3 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Bought him lunch“ [Option „Go below and find him another lunch. (3 Smug Coins)“ › wenn ((s.coins||…]
+  - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Enjoyed the game“ [Option „"Sure, let's play. I'd like that."“ › wenn !flag_mikoto_game › Sieg]
+  - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Played with him“ [Option „"Sure, let's play. I'd like that."“ › wenn !flag_mikoto_game › Niederla…]
+  - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Asked gently“ [Option „"Would you mind telling me what you play, Mikoto? I'll understand if yo…]
+  - +3 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Knew his deck“
+  - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Talked it through“
+  - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Said Ebi wasn't angry“ [Option „"The tall one who walked off with your trunk. Did you ever get to thank…]
+  - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Worked it out with him“ [Option „"The tall one who walked off with your trunk. Did you ever get to thank…]
+  - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Heard about the roommate“ [Option „"The tall one who walked off with your trunk. Did you ever get to thank…]
+  - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Took it seriously“ [Option „"You checked where we're allowed to stand. Do you check everything?"“ ›…]
+  - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Asked what he'd want“ [Option „"You checked where we're allowed to stand. Do you check everything?"“ ›…]
+  - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Asked how he manages“ [Option „"You checked where we're allowed to stand. Do you check everything?"“ ›…]
+  - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Promised him a nickname“ [Option „"Does everybody get a nickname, or only me and the gull?"“ › wenn !chat…]
+  - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Liked his real name“ [Option „"Does everybody get a nickname, or only me and the gull?"“ › wenn !chat…]
+  - -1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Asked to read his notebook“ [Option „"Does everybody get a nickname, or only me and the gull?"“ › wenn !chat…]
+  - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Played along“ [Option „"Does everybody get a nickname, or only me and the gull?"“ › wenn !chat…]
+  - +3 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Admitted he was nervous too“ [Option „Ask what's at the top of his list now.“ › wenn !chat_mikoto_3 && (FMET(…]
+  - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Still standing there“ [Option „Ask what's at the top of his list now.“ › wenn !chat_mikoto_3 && (FMET(…]
+  - -1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Said hot milk was for little kids“ [Option „"All those lines are for what goes wrong. Do you keep a list of anythin…]
+  - +3 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Asked about the second list“ [Option „"All those lines are for what goes wrong. Do you keep a list of anythin…]
+  - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Thought it through with him“ [Option „"A line he doesn't know about isn't much of a rule."“]
+  - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Made the room sound safe“ [Option „"He carried your trunk before you could ask. I'd say the room's going t…]
+  - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Practiced with him“ [Sieg]
+  - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Practiced with him“ [Niederlage]
   - -1 Freetime mikoto „Told him to calm down“ [Option „"Calm down, Mikoto. Breathe."“]
   - +1 Freetime mikoto „Asked about the gull“ [Option „"Whose gull is that?"“]
   - +2 Freetime mikoto „Called him a worthy foe“ [Option „"A worthy foe. Marit's right."“]
@@ -234,15 +234,15 @@ Why the makers' major. He is not there for mechanics; he is there because the na
 - shirin>mikoto +2 ab Tag 8 „mentor“: Laughs when he is frightened, so he laughs through every worked example. She has stopped taking it personally.
 
 Änderungen in Szenen:
-- Haltung mikoto→baylee +1 (Said he would have apologized to the gull too) — `meet_mikoto` (Tag 1) [wenn follow_nathan && follow_baylee]
-- Haltung mikoto→eberhart +1 (Carried his trunk up the gangway and set it straight) — `meet_mikoto` (Tag 1)
-- Haltung mikoto→eberhart +1 (Rowan convinced him Eberhart was not angry) — `meet_mikoto` (Tag 1) [Option „"The tall one who walked off with your trunk. Did y…]
-- Haltung mikoto→eberhart +1 (Rowan pointed out that Eberhart had bowed) — `meet_mikoto` (Tag 1) [Option „"The tall one who walked off with your trunk. Did y…]
-- Haltung mikoto→eberhart +1 (Eberhart carried his trunk a second time) — `meet_mikoto` (Tag 1) [Option „"He carried your trunk before you could ask. I'd sa…]
-- Haltung mikoto→eloise +1 (She was kind about his slow, apologetic play) — `pl_r1_watch` (Tag 1)
-- Haltung mikoto→marit +1 (She threw an arm round him after he beat her, and called it…) — `pl_r2_watch` (Tag 1)
-- Haltung marit→mikoto +1 (He apologized her to death and she found him lovely) — `pl_r2_watch` (Tag 1)
-- Haltung bex→mikoto +1 (Caught one of her references) — `mn_bex` (Tag 11) [Option „Trade lines about the film, fast.“ › wenn me(s) && …]
+- Haltung mikoto→baylee +1 (Said he would have apologized to the gull too) — `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn follow_nathan && follow_baylee]
+- Haltung mikoto→eberhart +1 (Carried his trunk up the gangway and set it straight) — `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
+- Haltung mikoto→eberhart +1 (Rowan convinced him Eberhart was not angry) — `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"The tall one who walked off with your trunk. Did y…]
+- Haltung mikoto→eberhart +1 (Rowan pointed out that Eberhart had bowed) — `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"The tall one who walked off with your trunk. Did y…]
+- Haltung mikoto→eberhart +1 (Eberhart carried his trunk a second time) — `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [Option „"He carried your trunk before you could ask. I'd sa…]
+- Haltung mikoto→eloise +1 (She was kind about his slow, apologetic play) — `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“)
+- Haltung mikoto→marit +1 (She threw an arm round him after he beat her, and called it…) — `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“)
+- Haltung marit→mikoto +1 (He apologized her to death and she found him lovely) — `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“)
+- Haltung bex→mikoto +1 (Caught one of her references) — `mn_bex` (Tag 11, „Neben Bex am Projektor“) [Option „Trade lines about the film, fast.“ › wenn me(s) && …]
 - Haltung mikoto→marit +1 (She called him a worthy foe after he beat her) — Freetime mikoto
 - Haltung mikoto→eberhart +1 (Eberhart quietly put back the eleven coins) — Freetime mikoto [Option „"Does he know about the cup?"“]
 - Haltung mikoto→eberhart +1 (Eberhart made him his own timetable) — Freetime mikoto
@@ -268,20 +268,20 @@ Why the makers' major. He is not there for mechanics; he is there because the na
 
 ### Flags rund um Mikoto Yamaguchi (gesetzt → gelesen)
 
-- `chal_mikoto_no` ← `meet_mikoto` (Tag 1) → nirgends gelesen
-- `deck_skipped_mikoto` ← `meet_mikoto` (Tag 1) → `meet_mikoto` (Tag 1)
-- `flag_mikoto_game` ← `meet_mikoto` (Tag 1) → `meet_mikoto` (Tag 1)
-- `mikoto_asked_no` ← `meet_mikoto` (Tag 1) → `meet_mikoto` (Tag 1)
-- `mikoto_gave_dog` ← `meet_mikoto` (Tag 1) → nirgends gelesen
-- `mikoto_gift_refused` ← `meet_mikoto` (Tag 1) → nirgends gelesen
-- `mikoto_nice_list_snub` ← `meet_mikoto` (Tag 1) → `meet_mikoto` (Tag 1)
-- `mikoto_no_nickname` ← `meet_mikoto` (Tag 1) → `meet_mikoto` (Tag 1)
-- `mikoto_owed_nickname` ← `meet_mikoto` (Tag 1) → Freetime mikoto
-- `mikoto_rowrow` ← `meet_mikoto` (Tag 1), Freetime mikoto → `meet_mikoto` (Tag 1), Freetime mikoto, Logik in 93-talk-g3.js
-- `mikoto_rules_snub` ← `meet_mikoto` (Tag 1) → `meet_mikoto` (Tag 1)
-- `mikoto_said_ebi` ← `meet_mikoto` (Tag 1) → `meet_eberhart` (Tag 1), `meet_mikoto` (Tag 1)
-- `mikoto_sandwich` ← `meet_mikoto` (Tag 1) → `meet_mikoto` (Tag 1), Freetime mikoto
-- `rel_mikoto_eberhart` ← `meet_mikoto` (Tag 1), `meet_eberhart` (Tag 1) → nirgends gelesen
+- `chal_mikoto_no` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → nirgends gelesen
+- `deck_skipped_mikoto` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
+- `flag_mikoto_game` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
+- `mikoto_asked_no` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
+- `mikoto_gave_dog` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → nirgends gelesen
+- `mikoto_gift_refused` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → nirgends gelesen
+- `mikoto_nice_list_snub` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
+- `mikoto_no_nickname` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
+- `mikoto_owed_nickname` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → Freetime mikoto
+- `mikoto_rowrow` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), Freetime mikoto → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), Freetime mikoto, Logik in 93-talk-g3.js
+- `mikoto_rules_snub` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
+- `mikoto_said_ebi` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“), `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
+- `mikoto_sandwich` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) → `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), Freetime mikoto
+- `rel_mikoto_eberhart` ← `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) → nirgends gelesen
 
 Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
 <!-- GEN:END -->

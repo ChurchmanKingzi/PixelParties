@@ -73,13 +73,13 @@ Zart, komisch und rührend; Mikoto in Gedankenstrichen, Entschuldigungen und unt
 - aufgerufen von `talkw_eve_mikoto_week2` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_mikoto` ← `ferry_arrival` (Tag 1); `mn_background` (Tag 11); Freetime mikoto
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_mikoto` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“); Freetime mikoto
 - `mikoto_rowrow` ← Freetime mikoto [Option „"So. Have you thought of a name for me yet?"“ › wenn f.every(…]
-- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1); `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1)
-- `met_eberhart` ← `meet_eberhart` (Tag 1); Freetime eberhart; `rl_teammates` (Tag 2) [wenn FIRST("inya")(s) && !MT(s, "eberhart")]
-- `placement_done` ← `pl_final` (Tag 1)
+- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `met_eberhart` ← `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“); Freetime eberhart; `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“) [wenn FIRST("inya")(s) && !MT(s, "eberhart")]
+- `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 
 **Entscheidungen des Spielers:**
 - `ferry_mikoto` Auswahl
@@ -210,12 +210,12 @@ Zart, komisch und rührend; Mikoto in Gedankenstrichen, Entschuldigungen und unt
 **Figuren (Anzahl Redezeilen):** mikoto (140), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `mikoto_x_gull_pemberton` („A gull took his sandwich on the ferry and has followed him ever since…“) → Freetime mikoto
 - `mikoto_rowrow` → Freetime mikoto, Logik in 93-talk-g3.js
 - `mikoto_sandwich` → Freetime mikoto
-- `chat_mikoto_offered` → `meet_eberhart` (Tag 1)
-- `mikoto_said_ebi` → `meet_eberhart` (Tag 1)
+- `chat_mikoto_offered` → `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“)
+- `mikoto_said_ebi` → `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“)
 - `mikoto_owed_nickname` → Freetime mikoto
 - weiß `mikoto_x_fears_real_table` („Top of his list of what could go wrong: his first duel on a real tabl…“) → Freetime mikoto
 - weiß `mikoto_x_nice_list` („He keeps a 'nice list' of things that went well, in ink.“) → Freetime mikoto

@@ -41,14 +41,14 @@ Angespannte Schaukampf-Stimmung, der Salon als Menge um einen Straßenkampf; Iny
 - `table_rowan_vs_inya` — 33-lounge-a.js:1780 · ~499 Wörter
 
 **Auslöser:**
-- aufgerufen von `lounge_first` in `lounge_first` (Tag 1)
-- aufgerufen von `ferry_gideon` in `meet_gideon` (Tag 1)
-- aufgerufen von `ferry_inya` in `meet_inya` (Tag 1)
-- aufgerufen von `inya_finds_rowan` in `inya_finds_rowan` (Tag 1)
+- aufgerufen von `lounge_first` in `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- aufgerufen von `ferry_gideon` in `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)
+- aufgerufen von `ferry_inya` in `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
+- aufgerufen von `inya_finds_rowan` in `inya_finds_rowan` (Tag 1, „Inya holt sich ihren Gegner“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_gideon` ← `lounge_first` (Tag 1); `meet_gideon` (Tag 1); `table_challenge_gideon` (Tag 1); `sf_defend` (Tag 12) [Option „"Nobody asked you."“ › wenn !met_gideon]; +4
-- `table_resolved` ← `table_challenge_gideon` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Niederlage]; `table_inya_vs_gideon` (Tag 1); `table_settle` (Tag 1); +1
+- `met_gideon` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“); `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“); `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) [Option „"Nobody asked you."“ › wenn !met_gideon]; +4
+- `table_resolved` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“); +1
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -90,9 +90,9 @@ Angespannte Schaukampf-Stimmung, der Salon als Menge um einen Straßenkampf; Iny
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `inya_engaged` → Logik in 00-world.js
-- `rowan_beat_inya` → `meet_tomi` (Tag 1), `meet_inya` (Tag 1), `tod_night` (Tag 3), `rl_teammates` (Tag 2)
-- `gideon_challenge_said` → `table_challenge_gideon` (Tag 1)
-- `ferry_table_denied` → `meet_inya` (Tag 1), `meet_tomi` (Tag 1), `table_payout` (Tag 1), `meet_ashton` (Tag 1), `ferry_docks` (Tag 1)
-- `table_resolved` → `lounge_first` (Tag 1), `lounge_watch` (Tag 1), `meet_gideon` (Tag 1), `meet_inya` (Tag 1), `meet_tomi` (Tag 1), `meet_magnus` (Tag 1), +11
-- `rowan_lost_to_inya` → `meet_tomi` (Tag 1), `table_inya_vs_gideon` (Tag 1), `meet_inya` (Tag 1), `rl_teammates` (Tag 2)
+- `rowan_beat_inya` → `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
+- `gideon_challenge_said` → `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“)
+- `ferry_table_denied` → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `table_resolved` → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), +11
+- `rowan_lost_to_inya` → `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 <!-- GEN:END -->

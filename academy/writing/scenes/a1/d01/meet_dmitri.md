@@ -40,12 +40,12 @@ Langsam, trocken, nachtmüde; Dmitri trägt die Szene mit minimaler Bewegung und
 
 **Auslöser:**
 - Platz `ferry_deck` (dmitri) → `ferry_dmitri`
-- aufgerufen von `chat_row_b6` in `row_b6` (Tag 1)
+- aufgerufen von `chat_row_b6` in `row_b6` (Tag 1, „Die Veranda von Bungalow 6“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_dmitri` ← `row_b6` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `pl_r2_opponents` (Tag 1) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +2
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_dmitri` ← `row_b6` (Tag 1, „Die Veranda von Bungalow 6“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +2
 
 **Entscheidungen des Spielers:**
 - `ferry_dmitri` Auswahl
@@ -95,10 +95,10 @@ Langsam, trocken, nachtmüde; Dmitri trägt die Szene mit minimaler Bewegung und
 **Figuren (Anzahl Redezeilen):** dmitri (50), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `dmitri_ferry_met` → `row_b6` (Tag 1)
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
-- `dmitri_ferry_tea` → `row_b6` (Tag 1), Freetime dmitri
-- `chat_dmitri_ferry_1` → `row_b6` (Tag 1)
+- `dmitri_ferry_met` → `row_b6` (Tag 1, „Die Veranda von Bungalow 6“)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `dmitri_ferry_tea` → `row_b6` (Tag 1, „Die Veranda von Bungalow 6“), Freetime dmitri
+- `chat_dmitri_ferry_1` → `row_b6` (Tag 1, „Die Veranda von Bungalow 6“)
 - weiß `dmitri_7` („He is from a port city far in the north, where in summer the sun does…“) → Freetime dmitri
 - weiß `dmitri_3` („He knows who came home when, with whom, and in what state, and repeat…“) → Freetime dmitri
 <!-- GEN:END -->

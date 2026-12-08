@@ -61,14 +61,14 @@ Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unte
 - aufgerufen von `talkw_branden_tod` in Freetime branden
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `georgie_said_after` ← `meet_georgie` (Tag 1) [wenn met_branden && !chat_georgie_4 && !georgie_said_after]
-- `georgie_thinks_dragons` ← `meet_georgie` (Tag 1) [Option „"Have you met Branden? Flame-orange hair, about ten?"“ › wenn…]
-- `met_branden` ← `ferry_arrival` (Tag 1); `tod_invite` (Tag 3); `pl_r1_opponents` (Tag 1); `pl_r3_opponents` (Tag 1); +1
-- `met_georgie` ← `ferry_arrival` (Tag 1); `meet_georgie` (Tag 1); `ferry_pippa_georgie` (Tag 1); `pl_r3_opponents` (Tag 1); +2
-- `placement_lost` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) < 2]
-- `placement_won` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) >= 2]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `georgie_said_after` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn met_branden && !chat_georgie_4 && !georgie_said_after]
+- `georgie_thinks_dragons` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „"Have you met Branden? Flame-orange hair, about ten?"“ › wenn…]
+- `met_branden` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +1
+- `met_georgie` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“); `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“); `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +2
+- `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
+- `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
 - `ferry_branden` Auswahl
@@ -190,9 +190,9 @@ Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unte
 **Figuren (Anzahl Redezeilen):** branden (134), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `branden_prank_buddy` → `ferry_arrival` (Tag 1)
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
-- weiß `branden_4` („He has asked Georgie for a game at every nationals since he was eight…“) → `pl_r1_opponents` (Tag 1), Freetime branden
+- `branden_prank_buddy` → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- weiß `branden_4` („He has asked Georgie for a game at every nationals since he was eight…“) → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Freetime branden
 - `branden_marshmallow_pact` → Freetime branden
-- `branden_nemesis` → `meet_georgie` (Tag 1), Freetime branden
+- `branden_nemesis` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), Freetime branden
 <!-- GEN:END -->

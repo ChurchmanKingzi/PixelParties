@@ -44,20 +44,20 @@ Gemütlich-chaotische Werkstatt-Atmosphäre: Maisies Werkeln und Fluchen, Fionas
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `fiona_ferry_candle` ← `meet_fiona` (Tag 1) [Option „Crouch and cup your hands round the lantern.“]
-- `fiona_ferry_met` ← `meet_fiona` (Tag 1)
-- `fiona_funeral_home` ← `meet_fiona` (Tag 1) [Option „"That pin on your collar. Is it a coffin?"“ › wenn !chat_fion…]
-- `leona_ferry_met` ← `meet_leona` (Tag 1)
-- `leona_said_face` ← `meet_leona` (Tag 1) [Option „"Sorry. I didn't see you there."“]
-- `leona_told_b4` ← `meet_leona` (Tag 1) [Option „"The girl in the overalls, with the lamp. Do you know her?"“ …]; `meet_leona` (Tag 1) [Option „"The girl with the lamp is Maisie, by the way. Do you know he…]
-- `maisie_ferry_holo` ← `meet_maisie` (Tag 1) [Option „"Table tech. What do you actually want to do with it?"“ › wen…]
-- `maisie_ferry_met` ← `meet_maisie` (Tag 1)
-- `met_fiona` ← `placement_r2` (Tag 1); `supper_call` (Tag 1); `meet_fiona` (Tag 1); `tod_invite` (Tag 3); +4
-- `met_freddie` ← `supper_call` (Tag 1); `ferry_freddie` (Tag 1); `ferry_arrival` (Tag 1); `isle_freddie` (Tag 1); +5
-- `met_leona` ← `placement_r3` (Tag 1); `supper_call` (Tag 1); `meet_leona` (Tag 1); `tod_night` (Tag 3); +4
-- `met_maisie` ← `placement_r3` (Tag 1); `supper_call` (Tag 1); `meet_maisie` (Tag 1); `tod_night` (Tag 3); +4
-- `fiona_knows_laundromat` ← `meet_fiona` (Tag 1) [Option „"That pin on your collar. Is it a coffin?"“ › wenn !chat_fion…]
-- `leona_said_knox` ← `meet_leona` (Tag 1) [Option „"Fair? To whom?"“]; Freetime leona [Option „"What are you looking for in the maps?"“]
+- `fiona_ferry_candle` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [Option „Crouch and cup your hands round the lantern.“]
+- `fiona_ferry_met` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“)
+- `fiona_funeral_home` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [Option „"That pin on your collar. Is it a coffin?"“ › wenn !chat_fion…]
+- `leona_ferry_met` ← `meet_leona` (Tag 1, „Leona am Musterplan“)
+- `leona_said_face` ← `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"Sorry. I didn't see you there."“]
+- `leona_told_b4` ← `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"The girl in the overalls, with the lamp. Do you know her?"“ …]; `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"The girl with the lamp is Maisie, by the way. Do you know he…]
+- `maisie_ferry_holo` ← `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) [Option „"Table tech. What do you actually want to do with it?"“ › wen…]
+- `maisie_ferry_met` ← `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“)
+- `met_fiona` ← `placement_r2` (Tag 1, „Placement Runde 2“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“); `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); +4
+- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“); +5
+- `met_leona` ← `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_leona` (Tag 1, „Leona am Musterplan“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +4
+- `met_maisie` ← `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +4
+- `fiona_knows_laundromat` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [Option „"That pin on your collar. Is it a coffin?"“ › wenn !chat_fion…]
+- `leona_said_knox` ← `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"Fair? To whom?"“]; Freetime leona [Option „"What are you looking for in the maps?"“]
 
 **Entscheidungen des Spielers:**
 - `row_b4` Auswahl
@@ -141,11 +141,11 @@ Gemütlich-chaotische Werkstatt-Atmosphäre: Maisies Werkeln und Fluchen, Fionas
 **Figuren (Anzahl Redezeilen):** maisie (32), leona (26), fiona (25)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `row_b4_seen` → `tod_night` (Tag 3), `sf_shadow` (Tag 3)
-- weiß `maisie_1` („She has a workbench of projector parts on her bungalow porch, running…“) → `meet_teobalt` (Tag 1)
-- `fiona_slip` → `tod_night` (Tag 3), `sf_shadow` (Tag 3)
-- `fiona_funeral_home` → `tod_invite` (Tag 3), `tod_night` (Tag 3)
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- `row_b4_seen` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“)
+- weiß `maisie_1` („She has a workbench of projector parts on her bungalow porch, running…“) → `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
+- `fiona_slip` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“)
+- `fiona_funeral_home` → `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `chat_row_b4_done` → Logik in 00-world.js
 - weiß `maisie_3` („She wants to make a hologram solid enough to touch, and talks about i…“) → Freetime maisie
 - weiß `leona_13` („She is devoted to classic detective novels (Agatha Christie, S. S. va…“) → Freetime leona

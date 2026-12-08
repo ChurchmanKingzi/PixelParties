@@ -71,13 +71,13 @@ Trocken, gemessen, juristisch präzise; feine Ironie („Otherwise the gulls wou
 - aufgerufen von `talkw_eve_noor_week2` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_noor` ← `placement_r2` (Tag 1); `ferry_arrival` (Tag 1); `pl_r1_watch` (Tag 1) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; `umb_field` (Tag 13) [Option „Sit with Pippa and Noor on the wall.“]; +3
-- `rowan_singled_out` ← `lounge_first` (Tag 1)
-- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1); `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1)
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Niederlage]; `table_inya_vs_gideon` (Tag 1); +2
-- `ferry_table_settled` ← `table_settle` (Tag 1)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_noor` ← `placement_r2` (Tag 1, „Placement Runde 2“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“) [Option „Sit with Pippa and Noor on the wall.“]; +3
+- `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); +2
+- `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“)
 
 **Entscheidungen des Spielers:**
 - `ferry_noor` Auswahl
@@ -193,8 +193,8 @@ Trocken, gemessen, juristisch präzise; feine Ironie („Otherwise the gulls wou
 **Figuren (Anzahl Redezeilen):** noor (124), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
-- `noor_ruled` → `meet_gideon` (Tag 1), `table_settle` (Tag 1)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `noor_ruled` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“)
 - `flag_noor_played` → Freetime noor
 - weiß `noor_2` („She plays a great deal — 'one cannot judge a game one has never prope…“) → Freetime noor
 - `noor_article_seven_homework` → Freetime noor

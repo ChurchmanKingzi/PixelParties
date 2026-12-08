@@ -41,7 +41,7 @@ Beiläufig, fast freundschaftlich; der Ernst steckt in der Uhrzeit.
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `umb_sc_asked` ← (Motor/Hülle oder nie gesetzt)
 - `umb_sc_asked2` ← (Motor/Hülle oder nie gesetzt)
-- `umb_sc_missed` ← `umb_sc_leave` (Tag 15–23) [Option „Stay on the row tonight.“]
+- `umb_sc_missed` ← `umb_sc_leave` (Tag 18–21, „Zehn Uhr: losgehen oder bleiben“) [Option „Stay on the row tonight.“]
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -55,5 +55,5 @@ Beiläufig, fast freundschaftlich; der Ernst steckt in der Uhrzeit.
 **Figuren (Anzahl Redezeilen):** viktor (5)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_sc_yes` → `umb_sc_leave` (Tag 15–23), Logik in 58-arc1-inside.js
+- `umb_sc_yes` → `umb_sc_leave` (Tag 18–21, „Zehn Uhr: losgehen oder bleiben“), Logik in 58-arc1-inside.js
 <!-- GEN:END -->

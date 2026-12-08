@@ -41,10 +41,10 @@ Gespannte Beobachtungsszene, kühl und präzise erzählt; Gideon seidig-überleg
 - Platz `ferry_lounge` → `lounge_watch`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `saw_counter` ← `lounge_binder` (Tag 1); `meet_tomi` (Tag 1) [Option „"You write down every game at that table. What have you got o…]; `meet_ashton` (Tag 1) [Option „"You said you lost at the lounge table. What happened down th…]
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Niederlage]; `table_inya_vs_gideon` (Tag 1); +2
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `saw_counter` ← `lounge_binder` (Tag 1, „Tomis Tauschordner und das Notizbuch“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"You write down every game at that table. What have you got o…]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"You said you lost at the lounge table. What happened down th…]
+- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); +2
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -62,6 +62,6 @@ Gespannte Beobachtungsszene, kühl und präzise erzählt; Gideon seidig-überleg
 **Figuren (Anzahl Redezeilen):** gideon (3), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `saw_beasts` → `meet_gideon` (Tag 1)
-- `saw_counter` → `meet_inya` (Tag 1), `meet_tomi` (Tag 1), `table_challenge_gideon` (Tag 1), `table_inya_vs_gideon` (Tag 1), Logik in 00-world.js
+- `saw_beasts` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)
+- `saw_counter` → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“), Logik in 00-world.js
 <!-- GEN:END -->

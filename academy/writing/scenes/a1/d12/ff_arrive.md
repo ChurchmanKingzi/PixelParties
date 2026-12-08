@@ -40,23 +40,23 @@ Feierlich-übermütig, Freya als Gastgeberin mit Pomp; viel Licht, Lärm und Cha
 
 **Auslöser:**
 - Ereignis `ff_enter` → `ff_arrive`, Tag 12 20:25–23:10
-- aufgerufen von `ff_procession` in `ff_procession` (Tag 12)
-- aufgerufen von `ff_t_freya` in `ff_talks` (Tag 12)
-- aufgerufen von `ff_t_trixie` in `ff_talks` (Tag 12)
-- aufgerufen von `ff_t_hedda` in `ff_talks` (Tag 12)
-- aufgerufen von `ff_t_sunny` in `ff_talks` (Tag 12)
-- aufgerufen von `ff_t_saoirse` in `ff_talks` (Tag 12)
-- aufgerufen von `ff_t_cas` in `ff_talks` (Tag 12)
-- aufgerufen von `ff_t_sammy` in `ff_talks` (Tag 12)
+- aufgerufen von `ff_procession` in `ff_procession` (Tag 12, „Über die Landzunge“)
+- aufgerufen von `ff_t_freya` in `ff_talks` (Tag 12, „Gespräche an der Cove“)
+- aufgerufen von `ff_t_trixie` in `ff_talks` (Tag 12, „Gespräche an der Cove“)
+- aufgerufen von `ff_t_hedda` in `ff_talks` (Tag 12, „Gespräche an der Cove“)
+- aufgerufen von `ff_t_sunny` in `ff_talks` (Tag 12, „Gespräche an der Cove“)
+- aufgerufen von `ff_t_saoirse` in `ff_talks` (Tag 12, „Gespräche an der Cove“)
+- aufgerufen von `ff_t_cas` in `ff_talks` (Tag 12, „Gespräche an der Cove“)
+- aufgerufen von `ff_t_sammy` in `ff_talks` (Tag 12, „Gespräche an der Cove“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `ff_arrived` ← (Motor/Hülle oder nie gesetzt)
 - `ff_attended` ← (Motor/Hülle oder nie gesetzt)
-- `ff_cup` ← `ff_cup` (Tag 12)
-- `freya_declined` ← `freya_evening` (Tag 2) [Option „"I don't think I want that. But I like this. The step. The ta…]; `bf_dance` (Tag 5) [Option „"I don't think I want that. But I liked the dance."“]
-- `freya_friends` ← `freya_evening` (Tag 2)
-- `freya_kissed` ← `freya_evening` (Tag 2) [Option „"Yes."“]
-- `freya_open_secret` ← `freya_open` (Tag 4)
+- `ff_cup` ← `ff_cup` (Tag 12, „Der Blechbecher“)
+- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"I don't think I want that. But I like this. The step. The ta…]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"I don't think I want that. But I liked the dance."“]
+- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
+- `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"Yes."“]
+- `freya_open_secret` ← `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
 - weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [Option „"Any rules for week two?"“]
 
 **Entscheidungen des Spielers:**
@@ -76,6 +76,6 @@ Feierlich-übermütig, Freya als Gastgeberin mit Pomp; viel Licht, Lärm und Cha
 **Figuren (Anzahl Redezeilen):** freya (13)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `ff_water` → `ff_toasts` (Tag 12), Logik in 55-first-friday.js
-- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12)
+- `ff_water` → `ff_toasts` (Tag 12, „Freyas Toasts“), Logik in 55-first-friday.js
+- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
 <!-- GEN:END -->

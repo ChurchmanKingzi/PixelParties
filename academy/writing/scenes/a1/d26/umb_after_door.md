@@ -48,5 +48,5 @@ Ein stiller Morgen, Baylees wortlose Fürsorge.
 **Figuren (Anzahl Redezeilen):** nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_tired` → `umb_tired` (Tag 7–20), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js
+- `umb_tired` → `umb_tired` (Tag 9–22, „Wie eine gebrauchte Socke“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js
 <!-- GEN:END -->

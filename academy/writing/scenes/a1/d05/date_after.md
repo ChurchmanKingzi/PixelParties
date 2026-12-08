@@ -1,28 +1,30 @@
 ---
 id: date_after
-title: TODO
+title: Nach dem Feuer mit dem Date (Verteiler)
 day: 5
-time: 
-block: 
+time: "22:10"
+block: Bonfire Mixer
 strand: side
-duty: optional
+duty: branch
+thread: romance
 covers: [date_after]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Nach dem Feuer mit dem Date (Verteiler)
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Reiner Verteiler ohne eigenen Text: Aus `bf_embers` heraus spielt er das „Danach“ der Partnerin, mit der Rowan beim Mixer ist.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Wird von `bf_embers` aufgerufen, wenn eine Route besteht, `bf_dance` gelaufen ist und `date_after_done` fehlt. Setzt `date_after_done`.
+- Ruft je nach `romance_route` `date_after_inya`, `date_after_pippa`, `date_after_marit` oder `date_after_fiona` auf; deren Inhalt steht auf den Karten `date_inya`, `date_pippa`, `date_marit` und `date_fiona`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kein eigener Text.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
@@ -31,7 +33,7 @@ TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
 - `date_after` — 52b-mixer-dance.js:366 · ~0 Wörter
 
 **Auslöser:**
-- aufgerufen von `bf_embers` in `bf_embers` (Tag 5)
+- aufgerufen von `bf_embers` in `bf_embers` (Tag 5, „Glut“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts
@@ -45,5 +47,5 @@ TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
 **Figuren (Anzahl Redezeilen):** —
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `date_after_done` → `bf_embers` (Tag 5)
+- `date_after_done` → `bf_embers` (Tag 5, „Glut“)
 <!-- GEN:END -->

@@ -37,7 +37,7 @@ Ein, zwei Zeilen, still und klar; Morgenluft nach der lauten Nacht.
 - Ereignis `ff_wake` → `ff_wake`, Tag 13 06:00–07:45
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ff_door_fail` ← `ff_late` (Tag 12)
+- `ff_door_fail` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
 
 **Entscheidungen des Spielers:**
 - keine

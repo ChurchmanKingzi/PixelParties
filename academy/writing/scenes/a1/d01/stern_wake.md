@@ -38,8 +38,8 @@ Still, fast meditativ, mit einem leisen Fundmoment; die Begleiter brechen die Ru
 - Platz `ferry_stern` → `stern_wake`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
 
 **Entscheidungen des Spielers:**
 - keine
@@ -51,5 +51,5 @@ Still, fast meditativ, mit einem leisen Fundmoment; die Begleiter brechen die Ru
 **Figuren (Anzahl Redezeilen):** baylee (2), nathan (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `found_lenscap` → `meet_pippa` (Tag 1), `ferry_pippa_georgie` (Tag 1), `pippa_lenscap` (Tag 1)
+- `found_lenscap` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“), `pippa_lenscap` (Tag 1, „Pippa bekommt ihren Objektivdeckel zurück“)
 <!-- GEN:END -->

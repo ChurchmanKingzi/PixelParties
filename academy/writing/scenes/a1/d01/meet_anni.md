@@ -72,13 +72,13 @@ Trockene, präzise Komik aus Annis Ernst; kurze Sätze wie Protokolleinträge, d
 - aufgerufen von `talkw_eve_anni_week2` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_anni` ← `placement_r2` (Tag 1); `pl_r1_opponents` (Tag 1) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; `pl_r1_opponents` (Tag 1); Freetime anni; +1
-- `rowan_singled_out` ← `lounge_first` (Tag 1)
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Niederlage]; `table_inya_vs_gideon` (Tag 1); +2
-- `tomi_anni_odds` ← `meet_tomi` (Tag 1)
-- `nerve_admitted` ← `placement_call` (Tag 1)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_anni` ← `placement_r2` (Tag 1, „Placement Runde 2“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); Freetime anni; +1
+- `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); +2
+- `tomi_anni_odds` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“)
+- `nerve_admitted` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“)
 
 **Entscheidungen des Spielers:**
 - `ferry_anni` Auswahl
@@ -160,5 +160,5 @@ Trockene, präzise Komik aus Annis Ernst; kurze Sätze wie Protokolleinträge, d
 **Figuren (Anzahl Redezeilen):** anni (99), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 <!-- GEN:END -->

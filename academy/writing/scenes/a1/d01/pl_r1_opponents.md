@@ -72,16 +72,16 @@ Gewusel, Erleichterung und Nervosität gemischt; viele kurze Charaktermomente.
 - Platz `trial_dome` (maisie) → `pl1_maisie`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `pl_rox_asked` ← `pl_r2_opponents` (Tag 1) [Option „"And mine?"“]
-- `pl_has_locust` ← `pl_find_locust` (Tag 1)
-- `pl_locust_back` ← `pl_r2_opponents` (Tag 1) [wenn pl_locust_zeynep]
-- `rana_said_repeating` ← `meet_rana` (Tag 1)
+- `pl_rox_asked` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [Option „"And mine?"“]
+- `pl_has_locust` ← `pl_find_locust` (Tag 1, „Ranas Locust auf dem Teppich“)
+- `pl_locust_back` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn pl_locust_zeynep]
+- `rana_said_repeating` ← `meet_rana` (Tag 1, „Rana auf der Eisentreppe“)
 - $pl_enc ← (Motor/Hülle oder nie gesetzt)
-- `met_branden` ← `meet_branden` (Tag 1); `ferry_arrival` (Tag 1); `tod_invite` (Tag 3); `pl_r3_opponents` (Tag 1); +1
-- weiß `branden_4` („He has asked Georgie for a game at every nationals since he was eight…“) ← `meet_branden` (Tag 1) [wenn met_georgie && !branden_asked_georgie && !chat_georgie_4 && geor…]; `meet_branden` (Tag 1) [Option „"Have you met Georgie? The girl with the green plush dragon?"…]; `pl_r2_opponents` (Tag 1); `pl_r3_watch` (Tag 1); +2
-- `met_ashton` ← `meet_ashton` (Tag 1); `ferry_arrival` (Tag 1); `tod_night` (Tag 3); `pl_r3_opponents` (Tag 1); +2
-- `met_sammy` ← `row_b6` (Tag 1); `placement_r2` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); +4
-- `met_maisie` ← `row_b4` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `meet_maisie` (Tag 1); +4
+- `met_branden` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +1
+- weiß `branden_4` („He has asked Georgie for a game at every nationals since he was eight…“) ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn met_georgie && !branden_asked_georgie && !chat_georgie_4 && geor…]; `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [Option „"Have you met Georgie? The girl with the green plush dragon?"…]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“); +2
+- `met_ashton` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +2
+- `met_sammy` ← `row_b6` (Tag 1, „Die Veranda von Bungalow 6“); `placement_r2` (Tag 1, „Placement Runde 2“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +4
+- `met_maisie` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“); +4
 
 **Entscheidungen des Spielers:**
 - `pl1_rox` Auswahl
@@ -201,16 +201,16 @@ Gewusel, Erleichterung und Nervosität gemischt; viele kurze Charaktermomente.
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `rana_4` („Her Cybug list is entirely her own build and nobody on the ladder run…“) → Freetime rana
-- `pl_locust_back` → `placement_r2` (Tag 1), `pl_r2_opponents` (Tag 1)
-- `rana_said_repeating` → `meet_rana` (Tag 1)
-- `pl1_rana_done` → `pl_r3_opponents` (Tag 1)
-- `pl_branden_after` → `pl_r3_opponents` (Tag 1)
+- `pl_locust_back` → `placement_r2` (Tag 1, „Placement Runde 2“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
+- `rana_said_repeating` → `meet_rana` (Tag 1, „Rana auf der Eisentreppe“)
+- `pl1_rana_done` → `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“)
+- `pl_branden_after` → `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“)
 - weiß `branden_4` („He has asked Georgie for a game at every nationals since he was eight…“) → Freetime branden
 - weiß `hedda_4` („She starts a new petition roughly every week and actually collects th…“) → Freetime teobalt
-- `pl1_tomi_seen` → `pl_r2_opponents` (Tag 1)
+- `pl1_tomi_seen` → `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
 - weiß `inya_x_rates_rana` („She thinks Rana is better than her gray collar.“) → Freetime inya
 - weiß `rana_x_hung_sheet` („She has hung a sheet round her bed in Bungalow 3 to shut her roommate…“) → Freetime rana
-- `pl1_ed_seen` → `pl_r3_watch` (Tag 1), Logik in 47-placement-afternoon.js
-- `pl1_tobias_seen` → `pl_r2_opponents` (Tag 1), Logik in 47-placement-afternoon.js
+- `pl1_ed_seen` → `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“), Logik in 47-placement-afternoon.js
+- `pl1_tobias_seen` → `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Logik in 47-placement-afternoon.js
 - weiß `maisie_x_humming_box` („She warned the staff that the junction box at Dome 2 hums flat, and n…“) → Freetime maisie
 <!-- GEN:END -->

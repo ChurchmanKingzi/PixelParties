@@ -43,11 +43,11 @@ Geschäftsmäßig trocken mit einem warmen Kern; Tomi trägt die Szene mit Buchh
 
 **Auslöser:**
 - Platz `student_lounge` (tomi) → `mn_p_tomi`
-- aufgerufen von `mn_film` in `mn_film` (Tag 11)
+- aufgerufen von `mn_film` in `mn_film` (Tag 11, „Der Piratenfilm“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `mn_film_done` ← `mn_arrive` (Tag 11)
-- weiß `tomi_x_ground_floor` („He is working toward a ground-floor flat for somebody who has climbed…“) ← `meet_tomi` (Tag 1) [Option „"From a flea-market stall to a bag of binders. What was the b…]
+- `mn_film_done` ← `mn_arrive` (Tag 11, „Ankunft in der Lounge“)
+- weiß `tomi_x_ground_floor` („He is working toward a ground-floor flat for somebody who has climbed…“) ← `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"From a flea-market stall to a bag of binders. What was the b…]
 
 **Entscheidungen des Spielers:**
 - `mn_p_tomi` Auswahl [Option „"What are you running a book on tonight?"“ › wenn s.vars.mn_bet == null && !mn_fi…]
@@ -80,5 +80,5 @@ Geschäftsmäßig trocken mit einem warmen Kern; Tomi trägt die Szene mit Buchh
 **Figuren (Anzahl Redezeilen):** tomi (18)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `mn_popcorn` → `mn_inya` (Tag 11)
+- `mn_popcorn` → `mn_inya` (Tag 11, „Neben Inya im Kino“)
 <!-- GEN:END -->

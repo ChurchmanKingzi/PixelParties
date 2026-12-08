@@ -46,10 +46,10 @@ Angespannt, hell, akustisch überdeutlich (jedes Flüstern trägt). Hanas Präzi
 - Ereignis `placement_call` → `placement_call`, Tag 1 13:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_tomi` ← `meet_tomi` (Tag 1); `supper_call` (Tag 1); `ferry_arrival` (Tag 1); `pl_r1_opponents` (Tag 1); +4
-- `placement_done` ← `pl_final` (Tag 1)
+- `met_tomi` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +4
+- `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 - $pl_phase ← (Motor/Hülle oder nie gesetzt)
-- `met_rana` ← `meet_rana` (Tag 1) [Option „"I'm Rowan. I don't mean to bother you. What's your name?"“]; `meet_rana` (Tag 1) [Option „"Why are you sitting all the way out here by yourself?"“ › Op…]; `meet_rana` (Tag 1); `supper_call` (Tag 1); +2
+- `met_rana` ← `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [Option „"I'm Rowan. I don't mean to bother you. What's your name?"“]; `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [Option „"Why are you sitting all the way out here by yourself?"“ › Op…]; `meet_rana` (Tag 1, „Rana auf der Eisentreppe“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +2
 - $pl_end1 ← (Motor/Hülle oder nie gesetzt)
 - $placement_r2 ← (Motor/Hülle oder nie gesetzt)
 
@@ -97,6 +97,6 @@ Angespannt, hell, akustisch überdeutlich (jedes Flüstern trägt). Hanas Präzi
 **Figuren (Anzahl Redezeilen):** hana (37), rana (7), tomi (6), zeynep (5), rox (0)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `nerve_admitted` → `meet_anni` (Tag 1)
-- `rowan_commons_seen` → `meet_tomi` (Tag 1), `meet_magnus` (Tag 1), `meet_livvie` (Tag 1), `meet_ashton` (Tag 1), `ferry_freddie` (Tag 1), `georgie_game` (Tag 1)
+- `nerve_admitted` → `meet_anni` (Tag 1, „Anni und das rote Register“)
+- `rowan_commons_seen` → `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
 <!-- GEN:END -->

@@ -48,13 +48,13 @@ Der warme Höhepunkt des Abends: viel Ensemble, viel Komik, ein überraschend st
 - Ereignis `bf_dance` → `bf_dance`, Tag 5 20:05–20:45
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `bf_attended` ← `bf_wall` (Tag 5) [Option „Go down after all.“]
+- `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
 - `bf_dance_done` ← (Motor/Hülle oder nie gesetzt)
-- `freya_declined` ← `freya_evening` (Tag 2) [Option „"I don't think I want that. But I like this. The step. The ta…]
-- `freya_friends` ← `freya_evening` (Tag 2)
-- `freya_no_kiss` ← `freya_evening` (Tag 2) [Option „"No. I don't think I want that."“]
-- `freya_slept` ← `freya_night` (Tag 4) [Option „"Yes."“]
-- `met_freya` ← `row_b2` (Tag 1) [wenn !b2_knew_freya && !supper_done]; `row_b2` (Tag 1); `placement_r2` (Tag 1); `supper_call` (Tag 1); +5
+- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"I don't think I want that. But I like this. The step. The ta…]
+- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
+- `freya_no_kiss` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"No. I don't think I want that."“]
+- `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]
+- `met_freya` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !b2_knew_freya && !supper_done]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“); `placement_r2` (Tag 1, „Placement Runde 2“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +5
 
 **Entscheidungen des Spielers:**
 - `bf_dance` Auswahl
@@ -97,9 +97,9 @@ Der warme Höhepunkt des Abends: viel Ensemble, viel Komik, ein überraschend st
 **Figuren (Anzahl Redezeilen):** freya (14), freddie (3), inya (3), jessica (3), odalys (3), sunny (3), tobias (3), baylee (2), fiona (2), rafa (2), teobalt (2), cas (1), dmitri (1), ed (1), marit (1), nathan (1), noor (1), pippa (1), tomi (1), trixie (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `bf_freya_invite` → `bf_embers` (Tag 5)
-- `freya_invited` → `freya_evening` (Tag 2), `bf_freya_door` (Tag 5)
-- `freya_v2` → `freya_evening` (Tag 2), `bf_freya_door` (Tag 5)
-- `freya_not_yet` → `freya_evening` (Tag 2), Logik in 41-freya-evenings.js
-- `freya_declined` → `freya_evening` (Tag 2), `tod_night` (Tag 3), `ff_pit` (Tag 12), `ff_arrive` (Tag 12), `ff_late` (Tag 12), Logik in 41-freya-evenings.js, +2
+- `bf_freya_invite` → `bf_embers` (Tag 5, „Glut“)
+- `freya_invited` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
+- `freya_v2` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
+- `freya_not_yet` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), Logik in 41-freya-evenings.js
+- `freya_declined` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Logik in 41-freya-evenings.js, +2
 <!-- GEN:END -->

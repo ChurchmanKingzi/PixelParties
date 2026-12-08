@@ -41,10 +41,10 @@ Leise, intim, mit kleinen Stichen unter Lachern. Die Muschel als Prüfung, was R
 
 **Auslöser:**
 - Ereignis `bf_round` → `bf_round`, Tag 5 21:55–22:10
-- aufgerufen von `bf_ghost` in `bf_ghost` (Tag 5)
+- aufgerufen von `bf_ghost` in `bf_ghost` (Tag 5, „Fionas Geistergeschichte“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `bf_attended` ← `bf_wall` (Tag 5) [Option „Go down after all.“]
+- `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
 - `bf_embers_done` ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**

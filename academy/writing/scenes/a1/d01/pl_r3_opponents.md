@@ -62,15 +62,15 @@ Erschöpfte Bilanz, leicht feierlich; die Danach-Szenen schon gelöst.
 - Platz `trial_dome` (jessica) → `pl3_jessica`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `pl1_rana_done` ← `pl_r1_opponents` (Tag 1)
-- weiß `inya_3` („She keeps a tally of every loss in the back of a notebook, with one l…“) ← `meet_inya` (Tag 1); `meet_inya` (Tag 1) [Option „"You hate losing more than anyone I've met today. What do you…]; `meet_inya` (Tag 1) [wenn ferry_inya_lost]; `tod_night` (Tag 3) [Option „"Dare."“ › wenn !tod_inya_over && !tod_kissed_inya && !tod_na…]; +3
+- `pl1_rana_done` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
+- weiß `inya_3` („She keeps a tally of every loss in the back of a notebook, with one l…“) ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“); `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"You hate losing more than anyone I've met today. What do you…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn ferry_inya_lost]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && !tod_kissed_inya && !tod_na…]; +3
 - $pl_enc ← (Motor/Hülle oder nie gesetzt)
-- `georgie_bench_promise` ← `meet_georgie` (Tag 1) [Option „"Would it help to have a friendly face on the benches?"“]
-- `pl_georgie_bench` ← `pl_r1_watch` (Tag 1) [wenn georgie_bench_promise]; `pl_r2_watch` (Tag 1) [wenn georgie_bench_promise]; `pl_r3_watch` (Tag 1) [wenn georgie_bench_promise]
-- weiß `georgie_x_minds_walking_in` („Before a duel she minds the walking in, not the game.“) ← `meet_georgie` (Tag 1)
-- `pl_branden_after` ← `pl_r1_opponents` (Tag 1) [Option „"After the placements. If there's time."“]
-- `placement_lost` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) < 2]
-- `placement_won` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) >= 2]
+- `georgie_bench_promise` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „"Would it help to have a friendly face on the benches?"“]
+- `pl_georgie_bench` ← `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn georgie_bench_promise]; `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn georgie_bench_promise]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn georgie_bench_promise]
+- weiß `georgie_x_minds_walking_in` („Before a duel she minds the walking in, not the game.“) ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
+- `pl_branden_after` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „"After the placements. If there's time."“]
+- `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
+- `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
 - `pl3_inya` Auswahl
@@ -129,5 +129,5 @@ Erschöpfte Bilanz, leicht feierlich; die Danach-Szenen schon gelöst.
 - weiß `inya_x_placement` („She went 3–0 in the placements.“) → Freetime inya
 - weiß `inya_3` („She keeps a tally of every loss in the back of a notebook, with one l…“) → Freetime inya
 - weiß `georgie_x_placement` („She went 3–0 in the placements.“) → Freetime pippa
-- weiß `branden_4` („He has asked Georgie for a game at every nationals since he was eight…“) → `pl_r1_opponents` (Tag 1), Freetime branden
+- weiß `branden_4` („He has asked Georgie for a game at every nationals since he was eight…“) → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Freetime branden
 <!-- GEN:END -->

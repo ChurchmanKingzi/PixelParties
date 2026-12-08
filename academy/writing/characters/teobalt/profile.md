@@ -44,94 +44,94 @@ TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
 
 ### Auftritte in erzählten Szenen (27)
 
-- Tag 1 08:00 · `meet_teobalt` (character/optional, 114 Zeilen)
-- Tag 1 08:00 · `teobalt_stapler` (spine/optional, 11 Zeilen)
-- Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 15 Zeilen)
-- Tag 1 15:24 · `pl_r3_watch` (spine/optional, 4 Zeilen)
-- Tag 2 19:00 · `tf_notice` (side/optional, 23 Zeilen)
-- Tag 4 12:00 · `tf_advice` (side/optional, 23 Zeilen)
-- Tag 4 14:00 · `umb_teobalt_roof` (main/optional, 3 Zeilen)
-- Tag 5 06:30 · `tf_beach` (side/optional, 19 Zeilen)
-- Tag 5 18:00 · `bf_wood` (spine/mandatory, 3 Zeilen)
-- Tag 7 20:30 · `tf_choice` (side/optional, 15 Zeilen)
-- Tag 12 06:30 · `tf_coda` (side/optional, 11 Zeilen)
-- Tag 12 12:00 · `umb_teobalt_list` (main/optional, 13 Zeilen)
-- Tag 14 06:30 · `tf_race` (side/optional, 7 Zeilen)
-- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `or_tour_stations`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `umb_fence_teobalt`, `rl_teammates`, `bf_light`, `bf_crowd`, `bf_dance`, `bf_duels`, `bf_figures`, `nm_cart_out`, `nm_last_cart`, `nm_figures`
+- Tag 1 08:00 · `meet_teobalt` (character/optional, 114 Zeilen) — Vor der Steuerhaustür fragt ein Junge mit Klemmbrett Rowan, in welcher Reihenfolge das Gepäck von Bord geht; er stellt sich als Teobalt Fullington vor, hat ein…
+- Tag 1 08:00 · `teobalt_stapler` (character/optional, 11 Zeilen) — Unterszene von `meet_teobalt`: Rowan gibt Teobalt den schweren türkisfarbenen Tacker zurück, den er in der Lounge hinter einem Seesack gefunden hat. Teobalt, d…
+- Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 15 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
+- Tag 1 15:24 · `pl_r3_watch` (spine/optional, 4 Zeilen) — Zuschau- und Danach-Szenen für alle Tische der Runde 3 (viele alternative Paarungen je nach Ast).
+- Tag 2–3 19:00 · `tf_notice` (side/optional, 23 Zeilen) — Nach dem Abendessen kniet Teobalt an den Stelzen von Bungalow 4 und listet, was auf der Bungalow-Reihe nicht ganz regelkonform ist. Am rechten Rand seiner List…
+- Tag 4–5 12:00 · `tf_advice` (side/optional, 23 Zeilen) — Mittags auf dem Quad bittet Teobalt Rowan um vier Minuten für ein „logistisches Problem“: Er hat gemerkt, dass er Freddie mag, und einen Plan für ein zufällige…
+- Tag 4–7 14:00 · `umb_teobalt_roof` (main/optional, 3 Zeilen) — Teobalt peilt den Dachfirst von Umbra House mit dem Bleistift auf Armlänge, dreimal, und findet ihn waagerecht. Kennt Rowan seine Theorie noch nicht, erklärt e…
+- Tag 5–7 06:30 · `tf_beach` (side/optional, 19 Zeilen) — Um zwanzig vor sieben sitzt Teobalt mit Ausrüstung an der Wasserkante, während Freddie zur Boje und zurück schwimmt. Je nach Rowans Rat bleibt er und stoppt ih…
+- Tag 5 18:00 · `bf_wood` (spine/skippable, 3 Zeilen) — Um sechs ist das Ostende der Bucht eine Baustelle: Der Holzstoß wächst, Baylee schleppt Kisten, Teobalt verteilt Holz nach seiner FIRE ROTA, Hedda schrubbt ihr…
+- Tag 7–9 20:30 · `tf_choice` (side/optional, 15 Zeilen) — An der Bonfire Pit sitzt Teobalt am Rand des Lichts und sieht über das Feuer zu Freddie. Er hat erkannt, dass sein Gold die Farbe ihrer Jacke ist, und nennt zw…
+- Tag 10–26 06:30 · `tf_coda` (side/optional, 11 Zeilen) — Ein Morgen in der Bucht, nachdem Teobalt und Freddie zusammengefunden haben: Entweder schwimmt Teobalt schon in Freddies Seilbahnen und sie stoppen sich gegens…
+- Tag 12–26 06:30 · `tf_race` (side/optional, 7 Zeilen) — Rowan ist Schiedsrichter bei einem Wettschwimmen über eine Bahn. Freddie gewinnt haushoch, Teobalt bestreitet das Ergebnis und stapft im nassen Mantel davon. E…
+- Tag 12–23 12:00 · `umb_teobalt_list` (main/optional, 13 Zeilen) — Teobalt ist neuerdings Delegierter und hat eine Box mit Akten bekommen. Im Council Chamber oder am Brunnen erzählt er Rowan drei Dinge: der Boiler der Commons …
+- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `or_tour_stations`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `rl_teammates`, `umb_fence_teobalt`, `bf_figures`, `bf_light`, `bf_crowd`, `bf_dance`, `bf_duels`, `nm_cart_out`, `nm_last_cart`, `nm_figures`
 
 ### Kennenlernen (`met_teobalt`)
 
-- **Sicher** kennengelernt in: `ferry_arrival` (Tag 1). Ab dann stellt sich Teobalt Fullington **nie wieder vor**.
-- Möglich auch in: `meet_teobalt` (Tag 1), `tf_notice` (Tag 2), `tf_coda` (Tag 12), `bf_figures` (Tag 5), `umb_fence_teobalt` (Tag 2–14), Freetime teobalt
+- **Sicher** kennengelernt in: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“). Ab dann stellt sich Teobalt Fullington **nie wieder vor**.
+- Möglich auch in: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“), `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“), `bf_figures` (Tag 5, „Kurze Worte am Feuer“), `umb_fence_teobalt` (Tag 4–7, „Teobalt am Tor von Umbra House“), Freetime teobalt
 
 ### Was Rowan über Teobalt Fullington erfahren kann (76 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
-- `teobalt_habit` [habit] numbering his points aloud ('Three things.') — *möglich*: `meet_teobalt` (Tag 1); `tf_choice` (Tag 7); Freetime teobalt [wenn at("teobalt", s) === "lib"]; Freetime teobalt [Option „"Any rota for today?"“]; Freetime teobalt; +1
+- `teobalt_habit` [habit] numbering his points aloud ('Three things.') — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“); `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“); Freetime teobalt [wenn at("teobalt", s) === "lib"]; Freetime teobalt [Option „"Any rota for today?"“]; Freetime teobalt; +1
 - `teobalt_x_anime` [hobby] He knows the episode order of whatever anime his five younger siblings were watching, and nothing he ever picked himself. — *möglich*: Freetime bex [wenn !!s.vars && s.vars.bxr_who === id && s.vars.bxr_k === key]
-- `teobalt_x_bungalow_list` [plan] He means to list the Commons bungalows: everything that goes on down there, and how much of it the rules know about. — *möglich*: `meet_teobalt` (Tag 1) [Option „"I've hardly unpacked. Ask me in a week."“]; `meet_teobalt` (Tag 1) [Option „"A workbench on an extension cord, for a start."“ › wenn KNOWS(s, "mais…]; `meet_teobalt` (Tag 1) [Option „"Why would Rare Hall want to know what goes on in the Commons?"“]; `tf_notice` (Tag 2); Freetime teobalt
+- `teobalt_x_bungalow_list` [plan] He means to list the Commons bungalows: everything that goes on down there, and how much of it the rules know about. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [Option „"I've hardly unpacked. Ask me in a week."“]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [Option „"A workbench on an extension cord, for a start."“ › wenn KNOWS(s, "mais…]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [Option „"Why would Rare Hall want to know what goes on in the Commons?"“]; `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); Freetime teobalt
 - `teobalt_x_bungalow_roofs` [plan] He wants to list the Commons bungalows' roofs, because a thing nobody has listed is a thing nobody will mend. — **offen**
-- `teobalt_x_clipboard` [habit] He carries a clipboard. — *möglich*: `tf_notice` (Tag 2); `tf_coda` (Tag 12) [wenn TF(s) === 0 && !met_teobalt]; `meet_teobalt` (Tag 1)
-- `teobalt_x_coincidence_plan` [plan] He drew up a written plan for an 'accidental' meeting with Freddie; its Appendix B, what to do if she speaks first, was blank. — *möglich*: `tf_advice` (Tag 4)
-- `teobalt_x_color_code` [habit] He color-codes his lists: teal for worries, orange for ordinary, violet for solved, gray for undecided. — *möglich*: `meet_teobalt` (Tag 1) [Option „"Your pages are ruled in four colors. Is that a system, or do you just …]; `meet_teobalt` (Tag 1); `tf_notice` (Tag 2); Freetime teobalt [Option „"Need a hand with the list?"“]
-- `teobalt_x_dorm` [history] He lives in Rare Hall. — *möglich*: `ferry_docks` (Tag 1); `tf_notice` (Tag 2); `tf_coda` (Tag 12) [wenn !met_teobalt]
-- `teobalt_x_fond_of_freddie` [relation] He has fallen for Freddie, visibly to everyone before himself. — *möglich*: `tf_notice` (Tag 2); `tf_advice` (Tag 4); `tf_choice` (Tag 7); `tf_coda` (Tag 12)
-- `teobalt_x_game_thursday` [plan] He has promised Rowan a game on Thursday. — *möglich*: `meet_teobalt` (Tag 1) [Option „"Would you play me a game, some time?"“ › wenn !teobalt_thursday]
-- `teobalt_x_gold_column` [relation] He keeps a column in gold ink about Freddie's swims, her times and her facts; he says it is for safety. — *möglich*: `tf_notice` (Tag 2); `tf_coda` (Tag 12)
+- `teobalt_x_clipboard` [habit] He carries a clipboard. — *möglich*: `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) [wenn TF(s) === 0 && !met_teobalt]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
+- `teobalt_x_coincidence_plan` [plan] He drew up a written plan for an 'accidental' meeting with Freddie; its Appendix B, what to do if she speaks first, was blank. — *möglich*: `tf_advice` (Tag 4–5, „Plan für einen Zufall“)
+- `teobalt_x_color_code` [habit] He color-codes his lists: teal for worries, orange for ordinary, violet for solved, gray for undecided. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [Option „"Your pages are ruled in four colors. Is that a system, or do you just …]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“); `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); Freetime teobalt [Option „"Need a hand with the list?"“]
+- `teobalt_x_dorm` [history] He lives in Rare Hall. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); *möglich*: `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) [wenn !met_teobalt]
+- `teobalt_x_fond_of_freddie` [relation] He has fallen for Freddie, visibly to everyone before himself. — *möglich*: `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); `tf_advice` (Tag 4–5, „Plan für einen Zufall“); `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“); `tf_coda` (Tag 10–26, „Bahnen in der Bucht“)
+- `teobalt_x_game_thursday` [plan] He has promised Rowan a game on Thursday. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [Option „"Would you play me a game, some time?"“ › wenn !teobalt_thursday]
+- `teobalt_x_gold_column` [relation] He keeps a column in gold ink about Freddie's swims, her times and her facts; he says it is for safety. — *möglich*: `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); `tf_coda` (Tag 10–26, „Bahnen in der Bucht“)
 - `teobalt_x_inspection_panel` [plan] He sits on the room-inspection panel for the Commons on the fourteenth: corners, and under the beds. — *möglich*: Freetime teobalt [wenn s.day <= 14]
 - `teobalt_x_judge_circle_minutes` [plan] He is thinking of joining the Judge Circle, 'for the minutes'. — *möglich*: Freetime teobalt [Option „"Join the Judge Circle. Noor would find you a use."“ › wenn !!(s.flags …]; Freetime noor
 - `teobalt_x_looks_after_commons` [plan] He means to look after the Commons row although it is not his dorm; he checked twice that this was no reason not to. — *möglich*: Freetime teobalt [Option „"You're going to look after the Commons, aren't you?"“]
-- `teobalt_x_measures` [habit] He counts, paces and times things: the Quad is a hundred and ninety paces corner to corner, and Orientation ran nine minutes over. — **sicher**: `or_hall` (Tag 2); *möglich*: Freetime teobalt; Freetime teobalt [wenn s.minutes >= h * 60]
-- `teobalt_x_paces` [habit] He paces out distances and writes them down: Rare Hall to the middle of the Quad is 212 paces. — *möglich*: `meet_teobalt` (Tag 1)
+- `teobalt_x_measures` [habit] He counts, paces and times things: the Quad is a hundred and ninety paces corner to corner, and Orientation ran nine minutes over. — **sicher**: `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“); *möglich*: Freetime teobalt; Freetime teobalt [wenn s.minutes >= h * 60]
+- `teobalt_x_paces` [habit] He paces out distances and writes them down: Rare Hall to the middle of the Quad is 212 paces. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
 - `teobalt_x_pen_click` [tic] He clicks his pen and stows it behind his ear; Jun-ho has listed the clicking under "Sounds". — *möglich*: Freetime teobalt; Freetime teobalt [Option „"How's the room document?"“ › wenn !!(s.flags || {})[k]]
-- `teobalt_x_pocket_watch` [habit] He plays with a pocket watch open on the felt and plays the clock. — *möglich*: `pl_r1_watch` (Tag 1); `pl_r1_opponents` (Tag 1) [Option „"What's the book saying?"“]; `pl_r3_watch` (Tag 1); Freetime cas
-- `teobalt_x_pool_lanes` [skill] He swims adequately in a pool with lanes, but not in the sea: it has no lanes. — *möglich*: `tf_choice` (Tag 7); `tf_coda` (Tag 12)
-- `teobalt_x_roommate_junho` [relation] He shares a room in Rare Hall with Park Jun-ho, who returned his room rules with eleven numbered comments, nine of them right. — *möglich*: `meet_teobalt` (Tag 1); `tf_advice` (Tag 4) [wenn tf_silent && !rel_junho_teobalt]
-- `teobalt_x_rotas` [habit] He draws up rotas for everything: lunch for people who forget it, the bonfire firewood, the sun cream on the beach. — **sicher**: `bf_wood` (Tag 5); *möglich*: `or_lunch_tables` (Tag 2); Freetime teobalt [Option „"Any rota for today?"“]; Freetime teobalt [wenn s.day === d]; Freetime teobalt; +1
-- `teobalt_x_says_miss_camara` [tic] He finds it hard to call Freddie by her first name out loud, and says 'Miss Camara'. — *möglich*: `tf_advice` (Tag 4) [Option „"Who?"“]
-- `teobalt_x_sign_out_book` [habit] On town Saturdays he keeps the sign-out book at the gate with the porter and writes the last-cart and gate times on first-years' hands. — *möglich*: `nm_cart_out` (Tag 6) [wenn s.minutes < HM(12, 1)]; `nm_last_cart` (Tag 6) [Option „Get on the last cart.“]; Freetime teobalt [wenn f.every(g => g(s))]; Freetime teobalt [wenn s.day === d]; Freetime eloise [Option „"Did you make the last cart?"“ › wenn s.day === d]
-- `teobalt_x_spares` [habit] He brings a spare of everything that can fail, down to a second stopwatch. — *möglich*: `tf_advice` (Tag 4) [Option „"Give me a pen. Let's write Appendix B."“]; `tf_beach` (Tag 5) [wenn tf_helped]
+- `teobalt_x_pocket_watch` [habit] He plays with a pocket watch open on the felt and plays the clock. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „"What's the book saying?"“]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“); Freetime cas
+- `teobalt_x_pool_lanes` [skill] He swims adequately in a pool with lanes, but not in the sea: it has no lanes. — *möglich*: `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“); `tf_coda` (Tag 10–26, „Bahnen in der Bucht“)
+- `teobalt_x_roommate_junho` [relation] He shares a room in Rare Hall with Park Jun-ho, who returned his room rules with eleven numbered comments, nine of them right. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“); `tf_advice` (Tag 4–5, „Plan für einen Zufall“) [wenn tf_silent && !rel_junho_teobalt]
+- `teobalt_x_rotas` [habit] He draws up rotas for everything: lunch for people who forget it, the bonfire firewood, the sun cream on the beach. — *möglich*: `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); `bf_wood` (Tag 5, „Holz für das Feuer“); Freetime teobalt [Option „"Any rota for today?"“]; Freetime teobalt [wenn s.day === d]; Freetime teobalt; +1
+- `teobalt_x_says_miss_camara` [tic] He finds it hard to call Freddie by her first name out loud, and says 'Miss Camara'. — *möglich*: `tf_advice` (Tag 4–5, „Plan für einen Zufall“) [Option „"Who?"“]
+- `teobalt_x_sign_out_book` [habit] On town Saturdays he keeps the sign-out book at the gate with the porter and writes the last-cart and gate times on first-years' hands. — *möglich*: `nm_cart_out` (Tag 6, „Der Karren nach Port Mulligan“) [wenn s.minutes < HM(12, 1)]; `nm_last_cart` (Tag 6, „Der letzte Karren um halb zehn“) [Option „Get on the last cart.“]; Freetime teobalt [wenn f.every(g => g(s))]; Freetime teobalt [wenn s.day === d]; Freetime eloise [Option „"Did you make the last cart?"“ › wenn s.day === d]
+- `teobalt_x_spares` [habit] He brings a spare of everything that can fail, down to a second stopwatch. — *möglich*: `tf_advice` (Tag 4–5, „Plan für einen Zufall“) [Option „"Give me a pen. Let's write Appendix B."“]; `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [wenn tf_helped]
 - `teobalt_x_teal` [habit] He color-codes the people on his lists, and Rowan is teal. — *möglich*: Freetime teobalt [Option „"Need a hand with the list?"“]; Freetime teobalt [Option „Hold out your hand for the times.“ › wenn s.day === d]
-- `teobalt_x_unexplained_list` [habit] He keeps a list of everything nobody at the Academy has explained yet; at the top, that no noticeboard says what changed. — *möglich*: `umb_teobalt_roof` (Tag 4); `umb_teobalt_list` (Tag 12); Freetime teobalt [wenn f.every(g => g(s))]; Freetime teobalt; Freetime teobalt [Option „"What's at the top?"“]
-- `teobalt_x_warm_towel` [relation] He keeps a towel warm inside his buttoned coat for Freddie. — *möglich*: `tf_beach` (Tag 5) [Option „Let him go.“]; `tf_beach` (Tag 5) [Option „"Did you bring her a towel as well, Teobalt?"“]
+- `teobalt_x_unexplained_list` [habit] He keeps a list of everything nobody at the Academy has explained yet; at the top, that no noticeboard says what changed. — *möglich*: `umb_teobalt_roof` (Tag 4–7, „Level, level, level“); `umb_teobalt_list` (Tag 12–23, „Keine Akte für Umbra House“); Freetime teobalt [wenn f.every(g => g(s))]; Freetime teobalt; Freetime teobalt [Option „"What's at the top?"“]
+- `teobalt_x_warm_towel` [relation] He keeps a towel warm inside his buttoned coat for Freddie. — *möglich*: `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [Option „Let him go.“]; `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [Option „"Did you bring her a towel as well, Teobalt?"“]
 - `teobalt_1` [trait] He has a color-coded rota for the Rare common room and it works. — *möglich*: Freetime teobalt
 - `teobalt_2` [trait] He ran for first-year representative in week two and campaigned with a repair list. — **offen**
 - `teobalt_3` [trait] He organizes volunteer repair days for the Commons bungalows, which are not even his dorm. — **offen**
 - `teobalt_4` [trait] He designs board states on graph paper and plays a deck that wins by patiently running things properly. — **offen**
-- `teobalt_5` [trait] He is the eldest of six and ran the household calendar from the age of ten. — *möglich*: `meet_teobalt` (Tag 1) [Option „"Why lists? Most people just worry."“ › wenn !chat_teobalt_2 › Option „…]; `tf_beach` (Tag 5) [Option „"Teobalt, tell her about the bathroom rota."“ › wenn chat_teobalt_2 && …]
+- `teobalt_5` [trait] He is the eldest of six and ran the household calendar from the age of ten. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [Option „"Why lists? Most people just worry."“ › wenn !chat_teobalt_2 › Option „…]; `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [Option „"Teobalt, tell her about the bathroom rota."“ › wenn chat_teobalt_2 && …]
 - `teobalt_6` [trait] He cannot leave a crooked picture alone and has been thrown out of the faculty wing for it. — **offen**
 - `teobalt_7` [trait] He has never asked anyone for help with anything of his own. — **offen**
 - `teobalt_8` [trait] He keeps a private list titled 'things I could not fix' and it is longer than he lets on. — **offen**
-- `teobalt_9` [trait] He is a truly bad loser: whenever he loses anything, he finds procedural reasons why it was unfair or does not count, and sulks. — *möglich*: `tf_race` (Tag 14); Freetime teobalt [Option „"How's the board treating you?"“]
-- `teobalt_10` [trait] He knows it is his worst trait and cannot stop it in the moment; afterwards he always comes back, sheepish, and apologizes at great length. — *möglich*: `tf_race` (Tag 14)
-- `teobalt_11` [trait] Freddie, who grew up losing at everything to five brothers, is teaching him to lose: loudly, at once, and then breakfast. — *möglich*: `tf_race` (Tag 14)
+- `teobalt_9` [trait] He is a truly bad loser: whenever he loses anything, he finds procedural reasons why it was unfair or does not count, and sulks. — *möglich*: `tf_race` (Tag 12–26, „Teobalt verliert ein Rennen“); Freetime teobalt [Option „"How's the board treating you?"“]
+- `teobalt_10` [trait] He knows it is his worst trait and cannot stop it in the moment; afterwards he always comes back, sheepish, and apologizes at great length. — *möglich*: `tf_race` (Tag 12–26, „Teobalt verliert ein Rennen“)
+- `teobalt_11` [trait] Freddie, who grew up losing at everything to five brothers, is teaching him to lose: loudly, at once, and then breakfast. — *möglich*: `tf_race` (Tag 12–26, „Teobalt verliert ein Rennen“)
 - `teobalt_x_avoids_crowded_water` [trait] He puts off going into the sea until the beach is less crowded, glancing toward the tide pools. — *möglich*: Freetime teobalt [Option „"Are you going in the water?"“]
 - `teobalt_x_lost_stapler` [trait] He is still looking for his stapler; his town list says 'A STAPLER (MINE, IF FOUND)'. — *möglich*: Freetime teobalt [Option „"Are you going into town yourself?"“ › wenn !(s.flags || {})[k]]
-- `teobalt_x_mended_shutter` [trait] He mended Marit's shutter without being asked. — *möglich*: `tf_advice` (Tag 4)
-- `teobalt_x_no_color_hope` [trait] He has no ink color for hope; he has never needed one. — *möglich*: `tf_advice` (Tag 4) [Option „"Give me a pen. Let's write Appendix B."“]
+- `teobalt_x_mended_shutter` [trait] He mended Marit's shutter without being asked. — *möglich*: `tf_advice` (Tag 4–5, „Plan für einen Zufall“)
+- `teobalt_x_no_color_hope` [trait] He has no ink color for hope; he has never needed one. — *möglich*: `tf_advice` (Tag 4–5, „Plan für einen Zufall“) [Option „"Give me a pen. Let's write Appendix B."“]
 - `teobalt_x_birthday` [event] His birthday is on day 9, a Tuesday; the council made him a cake shaped like a clipboard. — *möglich*: Freetime teobalt [wenn s.day >= 10 || (s.day === 9 && s.minutes >= 990)]; Freetime teobalt [Option „"Isn't tomorrow your birthday?"“ › wenn f.every(g => g(s))]; Freetime teobalt [Option „"Happy birthday, Teobalt. Late."“ › wenn f.every(g => g(s))]; Freetime teobalt [Option „"Happy birthday, Teobalt."“ › wenn f.every(g => g(s))]; Freetime cati [wenn s.day <= 9 && met_teobalt]; +2
-- `teobalt_x_bungalow_irregulars` [event] His list of the Commons row is mostly things the rules do not know about: Hedda's posters with no council stamp, Maisie's workbench on an unapproved extension cord, a card binder doing business on a step, a bedsheet hung from the rafters of bungalow three. He reports none of it; he writes it down so that the first list of the Commons is made by somebody who likes the place. — *möglich*: `tf_notice` (Tag 2); Freetime teobalt
-- `teobalt_x_danced_freddie` [event] At the Bonfire Mixer Freddie asked him to dance. He wrote it on the rota first, danced like a man folding a map, and by the third chorus had stopped counting out loud. — **sicher**: `bf_dance` (Tag 5)
-- `teobalt_x_measured_umbra` [event] He measured Umbra House's roofline with a pencil at arm's length, three ways: level. — *möglich*: `umb_teobalt_roof` (Tag 4)
-- `teobalt_x_no_umbra_file` [event] As a council delegate he found that the council keeps a file on every building except Umbra House, while the grounds budget pays every year for 'ridge property: locks and paint', and this year's restoration works are to be met by the Founder personally. — *möglich*: `umb_teobalt_list` (Tag 12)
-- `teobalt_x_placement` [event] He went 2–1 in the placements. — *möglich*: `pl_board` (Tag 1) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1); Freetime teobalt; Freetime junho
-- `teobalt_x_placement_r1` [event] He beat Cas in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1); Freetime teobalt
+- `teobalt_x_bungalow_irregulars` [event] His list of the Commons row is mostly things the rules do not know about: Hedda's posters with no council stamp, Maisie's workbench on an unapproved extension cord, a card binder doing business on a step, a bedsheet hung from the rafters of bungalow three. He reports none of it; he writes it down so that the first list of the Commons is made by somebody who likes the place. — *möglich*: `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); Freetime teobalt
+- `teobalt_x_danced_freddie` [event] At the Bonfire Mixer Freddie asked him to dance. He wrote it on the rota first, danced like a man folding a map, and by the third chorus had stopped counting out loud. — *möglich*: `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
+- `teobalt_x_measured_umbra` [event] He measured Umbra House's roofline with a pencil at arm's length, three ways: level. — *möglich*: `umb_teobalt_roof` (Tag 4–7, „Level, level, level“)
+- `teobalt_x_no_umbra_file` [event] As a council delegate he found that the council keeps a file on every building except Umbra House, while the grounds budget pays every year for 'ridge property: locks and paint', and this year's restoration works are to be met by the Founder personally. — *möglich*: `umb_teobalt_list` (Tag 12–23, „Keine Akte für Umbra House“)
+- `teobalt_x_placement` [event] He went 2–1 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“); Freetime teobalt; Freetime junho
+- `teobalt_x_placement_r1` [event] He beat Cas in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); Freetime teobalt
 - `teobalt_x_ran_club_fair` [event] Pilar handed him the council events clipboard for 'one minute' at the Club Fair; he ran the fair until five and confiscated a megaphone, with a receipt. — *möglich*: Freetime teobalt; Freetime pilar [wenn f.every(g => g(s))]
-- `teobalt_x_signed_hedda` [event] He signed Hedda's petition only after telling her that her margins were uneven and ruling her new ones. — *möglich*: `meet_hedda` (Tag 1) [Option „"Who's been the hardest to get onto that list?"“ › wenn !chat_hedda_fer…]
-- `teobalt_x_stapler` [event] He lost a stapler stenciled with his name on the ferry and drew up a list of suspects. — *möglich*: `meet_teobalt` (Tag 1); `teobalt_stapler` (Tag 1)
-- `teobalt_x_tuba` [event] An unclaimed tuba in the ferry's luggage cage worried him; he meant to carry it up himself. — *möglich*: `meet_teobalt` (Tag 1) [Option „"Have you settled it yet? The unloading order?"“ › wenn !chat_teobalt_1…]; `teobalt_stapler` (Tag 1) [wenn !chat_teobalt_1 && teobalt_list_told]; `teobalt_stapler` (Tag 1) [wenn !chat_teobalt_1 && !teobalt_list_told]
-- `teobalt_x_unloading_order` [event] He asked the captain three times about the unloading order, the third time with a diagram. — *möglich*: `ferry_abel` (Tag 1) [Option „"Captain, when do we dock? I'd like to know how long I've got to find m…]; `meet_teobalt` (Tag 1)
-- `teobalt_x_bonfire_on_time` [opinion] He was moved that the Commons bonfire ran to schedule within four minutes without a rota. — *möglich*: `bf_light` (Tag 5) [wenn s.minutes <= HM(18, 50)]; Freetime teobalt [wenn s.day === d]; Freetime junho [wenn s.day === d]
-- `teobalt_x_rarity_houses` [opinion] He noticed that the houses are named up the rarity table, Commons, Rare, Spectral, Umbra, that the top one was closed, and that nobody has said for whom it is being reopened. — *möglich*: `or_tour_stations` (Tag 2) [wenn !!V(s, "ort_rh_wait")]; `umb_teobalt_roof` (Tag 4) [wenn !f(s)]
-- `teobalt_x_why_lists` [opinion] He makes lists because things go wrong in an order, and if you know the order you can stand in front of it. — *möglich*: `meet_teobalt` (Tag 1) [Option „"Why lists? Most people just worry."“ › wenn !chat_teobalt_2]
-- `teobalt_want` [want, tief] For things to work, and for the people in his care to be all right. — *möglich*: `meet_teobalt` (Tag 1) [Option „"You plan everything. Have you planned the year as well?"“ › wenn !chat…]; `tf_coda` (Tag 12) [Option „"You look happy, Teobalt."“]
-- `teobalt_fear` [fear, tief] The thing that cannot be scheduled around. — *möglich*: `tf_advice` (Tag 4) [Option „"I'd leave it, Teobalt. It might not go the way the plan says."“]
+- `teobalt_x_signed_hedda` [event] He signed Hedda's petition only after telling her that her margins were uneven and ruling her new ones. — *möglich*: `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [Option „"Who's been the hardest to get onto that list?"“ › wenn !chat_hedda_fer…]
+- `teobalt_x_stapler` [event] He lost a stapler stenciled with his name on the ferry and drew up a list of suspects. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“); `teobalt_stapler` (Tag 1, „Teobalts Tacker kommt zurück“)
+- `teobalt_x_tuba` [event] An unclaimed tuba in the ferry's luggage cage worried him; he meant to carry it up himself. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [Option „"Have you settled it yet? The unloading order?"“ › wenn !chat_teobalt_1…]; `teobalt_stapler` (Tag 1, „Teobalts Tacker kommt zurück“) [wenn !chat_teobalt_1 && teobalt_list_told]; `teobalt_stapler` (Tag 1, „Teobalts Tacker kommt zurück“) [wenn !chat_teobalt_1 && !teobalt_list_told]
+- `teobalt_x_unloading_order` [event] He asked the captain three times about the unloading order, the third time with a diagram. — *möglich*: `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [Option „"Captain, when do we dock? I'd like to know how long I've got to find m…]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
+- `teobalt_x_bonfire_on_time` [opinion] He was moved that the Commons bonfire ran to schedule within four minutes without a rota. — *möglich*: `bf_light` (Tag 5, „Mama Odalys zündet das Feuer an“) [wenn s.minutes <= HM(18, 50)]; Freetime teobalt [wenn s.day === d]; Freetime junho [wenn s.day === d]
+- `teobalt_x_rarity_houses` [opinion] He noticed that the houses are named up the rarity table, Commons, Rare, Spectral, Umbra, that the top one was closed, and that nobody has said for whom it is being reopened. — *möglich*: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) [wenn !!V(s, "ort_rh_wait")]; `umb_teobalt_roof` (Tag 4–7, „Level, level, level“) [wenn !f(s)]
+- `teobalt_x_why_lists` [opinion] He makes lists because things go wrong in an order, and if you know the order you can stand in front of it. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [Option „"Why lists? Most people just worry."“ › wenn !chat_teobalt_2]
+- `teobalt_want` [want, tief] For things to work, and for the people in his care to be all right. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [Option „"You plan everything. Have you planned the year as well?"“ › wenn !chat…]; `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) [Option „"You look happy, Teobalt."“]
+- `teobalt_fear` [fear, tief] The thing that cannot be scheduled around. — *möglich*: `tf_advice` (Tag 4–5, „Plan für einen Zufall“) [Option „"I'd leave it, Teobalt. It might not go the way the plan says."“]
 - `teobalt_like_1` [like] Punctuality and people who do what they signed up for — **offen**
 - `teobalt_like_2` [like] Being asked to organize something difficult — **offen**
 - `teobalt_like_3` [like] Volunteers — **offen**
 - `teobalt_like_4` [like] Accurate information, even unwelcome — **offen**
-- `teobalt_like_5` [like] Stationery — *möglich*: `lounge_benches` (Tag 1); Freetime teobalt [Option „"Are you going into town yourself?"“ › wenn !(s.flags || {})[k]]; Freetime teobalt [Option „"Are you going into town yourself?"“ › wenn !!(s.flags || {})[k]]
+- `teobalt_like_5` [like] Stationery — *möglich*: `lounge_benches` (Tag 1, „Unter den Lounge-Bänken – Teobalts Hefter“); Freetime teobalt [Option „"Are you going into town yourself?"“ › wenn !(s.flags || {})[k]]; Freetime teobalt [Option „"Are you going into town yourself?"“ › wenn !!(s.flags || {})[k]]
 - `teobalt_like_6` [like] Anyone who helps the Commons — **offen**
 - `teobalt_like_7` [like] Being told to sit down and eat by someone who means it — *möglich*: Freetime teobalt [Option „"Get some sleep, Teobalt."“]; Freetime teobalt [wenn s.day === d › Option „"Sit down. Somebody else can do the wood."“]
 - `teobalt_like_8` [like] A rematch arranged properly, with the conditions written down — **offen**
@@ -149,26 +149,26 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
 
 ### Was Teobalt Fullington über Rowan erfahren kann
 
-- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — **sicher** `ship_figures_it_out` (Tag 1); `ferry_docks` (Tag 1); `meet_teobalt` (Tag 1) [wenn !met_teobalt]; Freetime teobalt
-- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — **sicher** `ship_figures_it_out` (Tag 1); `meet_teobalt` (Tag 1)
-- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1)
-- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — `ferry_docks` (Tag 1); `meet_teobalt` (Tag 1); `tf_notice` (Tag 2) [wenn !isle_teobalt_done]; `tf_notice` (Tag 2); +3
-- `rowan_x_reads_decks` Given a deck's name, he recites its whole plan and its weak point under his breath, as if reading it off a bo… — `meet_teobalt` (Tag 1)
-- `rowan_x_plays_online` He knows most decks from playing against them online, never from across a real table. — `meet_teobalt` (Tag 1) [Option „"I've sat across from it. On a screen, a good many times."“]
-- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — `meet_teobalt` (Tag 1) [Option „"You plan everything. Have you planned the year as well?"“ › …]
-- `rowan_x_first_table` He had never played on a physical table in front of people before the placements. — `meet_teobalt` (Tag 1) [Option „"You plan everything. Have you planned the year as well?"“ › …]
-- `rowan_x_stage_fright` He dreads playing, or even walking, with a lot of people watching him. — `meet_teobalt` (Tag 1) [Option „"You plan everything. Have you planned the year as well?"“ › …]
-- `rowan_x_covered_branden` He backed up Branden's lifebuoy 'exercise' in front of the captain: eleven seconds, he said. — **sicher** `ferry_arrival` (Tag 1)
-- `rowan_x_photographed_pippa` He took Pippa's own photograph with her camera as the island arrived. — **sicher** `ferry_arrival` (Tag 1)
-- `junho_x_room_doc` Before meeting his roommate he drafted a shared document for their room, headings only. — `meet_junho` (Tag 1)
-- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — `meet_teobalt` (Tag 1) [wenn placement_won]; `meet_teobalt` (Tag 1) [wenn placement_done && !placement_won]; Freetime teobalt
-- `maisie_1` She has a workbench of projector parts on her bungalow porch, running off an extension cord nobody approved. — `meet_teobalt` (Tag 1) [Option „"A workbench on an extension cord, for a start."“ › wenn KNOW…]
-- `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5) [Option „Tell them about the light in the laundromat.“]
-- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5) [Option „Tell them about the light in the laundromat.“]
-- `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5) [Option „Tell them you learned the game on a cracked phone.“]
-- `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5) [Option „Tell them you learned the game on a cracked phone.“]
-- `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5) [Option „Tell them a tall story, and swear it's true.“]
-- `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — **sicher** `bf_round` (Tag 5)
+- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn !met_teobalt]; Freetime teobalt
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
+- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“); `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [wenn !isle_teobalt_done]; `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); +3
+- `rowan_x_reads_decks` Given a deck's name, he recites its whole plan and its weak point under his breath, as if reading it off a bo… — `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
+- `rowan_x_plays_online` He knows most decks from playing against them online, never from across a real table. — `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [Option „"I've sat across from it. On a screen, a good many times."“]
+- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [Option „"You plan everything. Have you planned the year as well?"“ › …]
+- `rowan_x_first_table` He had never played on a physical table in front of people before the placements. — `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [Option „"You plan everything. Have you planned the year as well?"“ › …]
+- `rowan_x_stage_fright` He dreads playing, or even walking, with a lot of people watching him. — `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [Option „"You plan everything. Have you planned the year as well?"“ › …]
+- `rowan_x_covered_branden` He backed up Branden's lifebuoy 'exercise' in front of the captain: eleven seconds, he said. — **sicher** `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `rowan_x_photographed_pippa` He took Pippa's own photograph with her camera as the island arrived. — **sicher** `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `junho_x_room_doc` Before meeting his roommate he drafted a shared document for their room, headings only. — `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“)
+- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn placement_won]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn placement_done && !placement_won]; Freetime teobalt
+- `maisie_1` She has a workbench of projector parts on her bungalow porch, running off an extension cord nobody approved. — `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [Option „"A workbench on an extension cord, for a start."“ › wenn KNOW…]
+- `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
+- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
+- `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
+- `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
 - `eloise_x_writes_on_hand` She writes what she must not forget on her hands, in paint. — Freetime teobalt [wenn s.day === d]
 - `junho_x_rota_joke` He signed Teobalt's sun-cream rota in the wrong column on purpose, as a joke: his first, he says. — Freetime junho
 
@@ -177,41 +177,41 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("teobalt", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
 - Quellen (63):
-  - +1 `meet_teobalt` (Tag 1) „Apologized for not knowing“ [Option „"No, I'm sorry. I came aboard late, and I don't know anything about the…]
-  - +1 `meet_teobalt` (Tag 1) „Saw the difficulty“ [Option „"Does it come off in an order?"“]
-  - +1 `meet_teobalt` (Tag 1) „Asked why it matters“ [Option „"Why does it matter which bag comes off first?"“]
-  - +1 `meet_teobalt` (Tag 1) „Asked to be listed in full“ [Option „"One duffel, and whatever nerves weigh."“]
-  - +2 `meet_teobalt` (Tag 1) „Noticed the teal“
-  - +2 `meet_teobalt` (Tag 1) „Read his deck“ [Option „"A clipboard, four colors of ink, a list for everything. You'd play som…]
-  - +1 `meet_teobalt` (Tag 1) „Asked about his deck“ [Option „"What do you play, Teobalt? I'd guess it involves procedure."“]
-  - +1 `meet_teobalt` (Tag 1) „Knew his deck“
-  - +2 `meet_teobalt` (Tag 1) „Took the list seriously“ [Option „"Have you settled it yet? The unloading order?"“ › wenn !chat_teobalt_1…]
-  - +1 `meet_teobalt` (Tag 1) „Asked why“ [Option „"Why lists? Most people just worry."“ › wenn !chat_teobalt_2]
-  - +2 `meet_teobalt` (Tag 1) „Took his aim seriously“ [Option „"You plan everything. Have you planned the year as well?"“ › wenn !chat…]
-  - +3 `meet_teobalt` (Tag 1) „Understood cycles“ [Option „"You plan everything. Have you planned the year as well?"“ › wenn !chat…]
-  - +3 `meet_teobalt` (Tag 1) „Gave him a method“ [Option „"Your pages are ruled in four colors. Is that a system, or do you just …]
-  - +2 `meet_teobalt` (Tag 1) „Asked his own color“ [Option „"Your pages are ruled in four colors. Is that a system, or do you just …]
-  - +1 `meet_teobalt` (Tag 1) „Asked for a game“ [Option „"Would you play me a game, some time?"“ › wenn !teobalt_thursday]
-  - +3 `meet_teobalt` (Tag 1) „Wanted the list“
-  - +4 `teobalt_stapler` (Tag 1) „Returned his stapler“
-  - +1 `meet_teobalt` (Tag 1) „Asked about the comments“ [Option „"Eleven. Is that a declaration of war?"“]
-  - +2 `meet_teobalt` (Tag 1) „Asked for the number“ [Option „"How many of the eleven were right?"“]
-  - +2 `meet_teobalt` (Tag 1) „Saw the resemblance“ [Option „"It sounds as if they've given you a roommate exactly like you."“]
-  - +1 `meet_teobalt` (Tag 1) „Gave him a first entry“ [Option „"A workbench on an extension cord, for a start."“ › wenn KNOWS(s, "mais…]
-  - +1 `meet_teobalt` (Tag 1) „Played to time“ [Sieg]
-  - +1 `meet_teobalt` (Tag 1) „Played to time“ [Niederlage]
-  - +1 `or_lunch_tables` (Tag 2) „Sat at his table“
-  - +2 `tf_advice` (Tag 4) „Wrote Appendix B“ [Option „"Give me a pen. Let's write Appendix B."“]
-  - +1 `tf_advice` (Tag 4) „Told me plainly“ [Option „"Throw the plan away. Just talk to her."“]
-  - +1 `tf_advice` (Tag 4) „Did not flatter me“ [Option „"I'd leave it, Teobalt. It might not go the way the plan says."“]
-  - +1 `tf_beach` (Tag 5) „Asked me to stay“ [Option „"Stay. She's nearly in."“]
-  - +1 `tf_beach` (Tag 5) „Mentioned the rota“ [Option „"Teobalt, tell her about the bathroom rota."“ › wenn chat_teobalt_2 && …]
-  - +1 `bf_wood` (Tag 5) „Carried his log without being asked“ [Option „Carry a log down from the stack by the boardwalk.“]
-  - -1 `bf_wood` (Tag 5) „Sat on the woodpile“ [Option „Sit on the woodpile and watch the others carry.“]
-  - +2 `tf_choice` (Tag 7) „Gave me a design“ [Option „"Ask her to teach you. Lanes and all. You time her, she times you."“]
-  - +1 `tf_choice` (Tag 7) „Spoke for me“ [Option „"Wait here." Go round the fire to Freddie.“]
-  - +1 `tf_choice` (Tag 7) „Left it to me“ [Option „"That's yours to decide, Teobalt. Not mine."“]
-  - +1 `umb_teobalt_list` (Tag 12) „Asked the useful question“ [Option „"Who signs that line?"“]
+  - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Apologized for not knowing“ [Option „"No, I'm sorry. I came aboard late, and I don't know anything about the…]
+  - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Saw the difficulty“ [Option „"Does it come off in an order?"“]
+  - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Asked why it matters“ [Option „"Why does it matter which bag comes off first?"“]
+  - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Asked to be listed in full“ [Option „"One duffel, and whatever nerves weigh."“]
+  - +2 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Noticed the teal“
+  - +2 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Read his deck“ [Option „"A clipboard, four colors of ink, a list for everything. You'd play som…]
+  - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Asked about his deck“ [Option „"What do you play, Teobalt? I'd guess it involves procedure."“]
+  - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Knew his deck“
+  - +2 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Took the list seriously“ [Option „"Have you settled it yet? The unloading order?"“ › wenn !chat_teobalt_1…]
+  - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Asked why“ [Option „"Why lists? Most people just worry."“ › wenn !chat_teobalt_2]
+  - +2 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Took his aim seriously“ [Option „"You plan everything. Have you planned the year as well?"“ › wenn !chat…]
+  - +3 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Understood cycles“ [Option „"You plan everything. Have you planned the year as well?"“ › wenn !chat…]
+  - +3 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Gave him a method“ [Option „"Your pages are ruled in four colors. Is that a system, or do you just …]
+  - +2 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Asked his own color“ [Option „"Your pages are ruled in four colors. Is that a system, or do you just …]
+  - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Asked for a game“ [Option „"Would you play me a game, some time?"“ › wenn !teobalt_thursday]
+  - +3 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Wanted the list“
+  - +4 `teobalt_stapler` (Tag 1, „Teobalts Tacker kommt zurück“) „Returned his stapler“
+  - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Asked about the comments“ [Option „"Eleven. Is that a declaration of war?"“]
+  - +2 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Asked for the number“ [Option „"How many of the eleven were right?"“]
+  - +2 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Saw the resemblance“ [Option „"It sounds as if they've given you a roommate exactly like you."“]
+  - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Gave him a first entry“ [Option „"A workbench on an extension cord, for a start."“ › wenn KNOWS(s, "mais…]
+  - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Played to time“ [Sieg]
+  - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Played to time“ [Niederlage]
+  - +1 `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“) „Sat at his table“
+  - +2 `tf_advice` (Tag 4–5, „Plan für einen Zufall“) „Wrote Appendix B“ [Option „"Give me a pen. Let's write Appendix B."“]
+  - +1 `tf_advice` (Tag 4–5, „Plan für einen Zufall“) „Told me plainly“ [Option „"Throw the plan away. Just talk to her."“]
+  - +1 `tf_advice` (Tag 4–5, „Plan für einen Zufall“) „Did not flatter me“ [Option „"I'd leave it, Teobalt. It might not go the way the plan says."“]
+  - +1 `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) „Asked me to stay“ [Option „"Stay. She's nearly in."“]
+  - +1 `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) „Mentioned the rota“ [Option „"Teobalt, tell her about the bathroom rota."“ › wenn chat_teobalt_2 && …]
+  - +1 `bf_wood` (Tag 5, „Holz für das Feuer“) „Carried his log without being asked“ [Option „Carry a log down from the stack by the boardwalk.“]
+  - -1 `bf_wood` (Tag 5, „Holz für das Feuer“) „Sat on the woodpile“ [Option „Sit on the woodpile and watch the others carry.“]
+  - +2 `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) „Gave me a design“ [Option „"Ask her to teach you. Lanes and all. You time her, she times you."“]
+  - +1 `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) „Spoke for me“ [Option „"Wait here." Go round the fire to Freddie.“]
+  - +1 `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) „Left it to me“ [Option „"That's yours to decide, Teobalt. Not mine."“]
+  - +1 `umb_teobalt_list` (Tag 12–23, „Keine Akte für Umbra House“) „Asked the useful question“ [Option „"Who signs that line?"“]
   - -2 Freetime teobalt „Called him bossy“ [Option „"A list of everybody's porches? Bit bossy, isn't it?"“]
   - +1 Freetime teobalt „Asked why he would not report it“ [Option „"Why aren't you reporting it?"“]
   - +1 Freetime teobalt „Stood up for Maisie's bench“ [Option „"Maisie's bench is perfectly safe, you know. She'd tell you so herself.…]
@@ -274,21 +274,21 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
 - keoni>teobalt +2 ab Tag 6 „friends“: Has a rota for the row's fuse checks. Keoni signs it without reading it.
 
 Änderungen in Szenen:
-- Haltung junho→teobalt +1 (Heard his roommate works on paper) — `meet_junho` (Tag 1) [Option „"Room one-oh-two. Do you know who you're sharing wi…]
-- Haltung junho→teobalt +2 (Answered his room document with eleven numbered comments) — `meet_junho` (Tag 1)
-- Haltung teobalt→junho +1 (Corrected his room document, mostly rightly) — `meet_teobalt` (Tag 1)
-- Haltung freddie→teobalt +1 (Times her swims properly) — `tf_beach` (Tag 5)
-- Haltung freddie→teobalt +1 (Wrote her sea facts down) — `tf_beach` (Tag 5)
-- Haltung freddie→teobalt +1 (Kept a towel warm for her in his coat) — `tf_beach` (Tag 5) [Option „"Did you bring her a towel as well, Teobalt?"“]
-- Haltung freddie→teobalt +1 (Left her a warm towel with her times) — `tf_beach` (Tag 5) [Option „"Teobalt. He was here."“]
-- Haltung freddie→teobalt +2 (Asked her to teach him to swim, every day) — `tf_choice` (Tag 7) [Option „"Ask her to teach you. Lanes and all. You time her,…]
-- Haltung teobalt→freddie +2 (Said yes to lanes and no end date) — `tf_choice` (Tag 7) [Option „"Ask her to teach you. Lanes and all. You time her,…]
-- Haltung freddie→teobalt +2 (Learned he keeps a gold column about her) — `tf_choice` (Tag 7) [Option „"Wait here." Go round the fire to Freddie.“]
-- Haltung teobalt→freddie +2 (She wrote in his format: lanes, tomorrow) — `tf_choice` (Tag 7) [Option „"Wait here." Go round the fire to Freddie.“]
-- Haltung teobalt→freddie +2 (She counted his mornings and told him to get in) — `tf_coda` (Tag 12)
-- Haltung freddie→teobalt +2 (He sat on the beach nine mornings timing her) — `tf_coda` (Tag 12)
-- Haltung freddie→teobalt +1 (He came back and apologized in four numbered items) — `tf_race` (Tag 14)
-- Haltung cas→teobalt +1 (Teobalt praised his commentary after beating him) — `pl_r1_watch` (Tag 1)
+- Haltung junho→teobalt +1 (Heard his roommate works on paper) — `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"Room one-oh-two. Do you know who you're sharing wi…]
+- Haltung junho→teobalt +2 (Answered his room document with eleven numbered comments) — `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“)
+- Haltung teobalt→junho +1 (Corrected his room document, mostly rightly) — `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
+- Haltung freddie→teobalt +1 (Times her swims properly) — `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“)
+- Haltung freddie→teobalt +1 (Wrote her sea facts down) — `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“)
+- Haltung freddie→teobalt +1 (Kept a towel warm for her in his coat) — `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [Option „"Did you bring her a towel as well, Teobalt?"“]
+- Haltung freddie→teobalt +1 (Left her a warm towel with her times) — `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [Option „"Teobalt. He was here."“]
+- Haltung freddie→teobalt +2 (Asked her to teach him to swim, every day) — `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) [Option „"Ask her to teach you. Lanes and all. You time her,…]
+- Haltung teobalt→freddie +2 (Said yes to lanes and no end date) — `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) [Option „"Ask her to teach you. Lanes and all. You time her,…]
+- Haltung freddie→teobalt +2 (Learned he keeps a gold column about her) — `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) [Option „"Wait here." Go round the fire to Freddie.“]
+- Haltung teobalt→freddie +2 (She wrote in his format: lanes, tomorrow) — `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) [Option „"Wait here." Go round the fire to Freddie.“]
+- Haltung teobalt→freddie +2 (She counted his mornings and told him to get in) — `tf_coda` (Tag 10–26, „Bahnen in der Bucht“)
+- Haltung freddie→teobalt +2 (He sat on the beach nine mornings timing her) — `tf_coda` (Tag 10–26, „Bahnen in der Bucht“)
+- Haltung freddie→teobalt +1 (He came back and apologized in four numbered items) — `tf_race` (Tag 12–26, „Teobalt verliert ein Rennen“)
+- Haltung cas→teobalt +1 (Teobalt praised his commentary after beating him) — `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“)
 - Haltung bex→teobalt +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
 - Haltung bex→teobalt +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
 - Haltung bex→teobalt +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
@@ -306,17 +306,17 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
 
 ### Flags rund um Teobalt Fullington (gesetzt → gelesen)
 
-- `chal_teobalt_no` ← `meet_teobalt` (Tag 1) → nirgends gelesen
-- `deck_skipped_teobalt` ← `meet_teobalt` (Tag 1) → nirgends gelesen
-- `rel_junho_teobalt` ← `meet_junho` (Tag 1), `meet_teobalt` (Tag 1), `tf_advice` (Tag 4) → `tf_advice` (Tag 4), Freetime teobalt
-- `rel_teobalt_freddie` ← `tf_notice` (Tag 2), `tf_coda` (Tag 12) → nirgends gelesen
+- `chal_teobalt_no` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) → nirgends gelesen
+- `deck_skipped_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) → nirgends gelesen
+- `rel_junho_teobalt` ← `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“), `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“), `tf_advice` (Tag 4–5, „Plan für einen Zufall“) → `tf_advice` (Tag 4–5, „Plan für einen Zufall“), Freetime teobalt
+- `rel_teobalt_freddie` ← `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) → nirgends gelesen
 - `t8_hesper_teobalt` ← System 94-town-a.js → nirgends gelesen
-- `teobalt_list_told` ← `meet_teobalt` (Tag 1) → `teobalt_stapler` (Tag 1)
+- `teobalt_list_told` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) → `teobalt_stapler` (Tag 1, „Teobalts Tacker kommt zurück“)
 - `teobalt_said_organizing` ← Freetime teobalt → Freetime teobalt
-- `teobalt_teal_noticed` ← `meet_teobalt` (Tag 1) → `meet_teobalt` (Tag 1), Logik in 93-talk-g3.js
-- `teobalt_thursday` ← `meet_teobalt` (Tag 1) → `meet_teobalt` (Tag 1), Freetime teobalt
-- `teobalt_tuba_quest` ← `teobalt_stapler` (Tag 1) → `meet_teobalt` (Tag 1), Freetime teobalt
-- `umb_teobalt_list` ← `umb_teobalt_list` (Tag 12) → Logik in 58-arc1-inside.js
+- `teobalt_teal_noticed` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) → `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“), Logik in 93-talk-g3.js
+- `teobalt_thursday` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) → `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“), Freetime teobalt
+- `teobalt_tuba_quest` ← `teobalt_stapler` (Tag 1, „Teobalts Tacker kommt zurück“) → `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“), Freetime teobalt
+- `umb_teobalt_list` ← `umb_teobalt_list` (Tag 12–23, „Keine Akte für Umbra House“) → Logik in 58-arc1-inside.js
 
 Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
 <!-- GEN:END -->

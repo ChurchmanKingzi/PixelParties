@@ -36,10 +36,10 @@ Ruhig, warm, kurz; Freya nüchtern und freundlich, ohne Kränkung, mit einer let
 - `freya_step_back` — 42b-romance-route.js:150 · ~239 Wörter
 
 **Auslöser:**
-- aufgerufen von `freya_evening` in `freya_evening` (Tag 2)
+- aufgerufen von `freya_evening` in `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `freya_slept` ← `freya_night` (Tag 4) [Option „"Yes."“]
+- `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -53,5 +53,5 @@ Ruhig, warm, kurz; Freya nüchtern und freundlich, ohne Kränkung, mit einer let
 **Figuren (Anzahl Redezeilen):** freya (9)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `freya_stepped_back` → `freya_evening` (Tag 2)
+- `freya_stepped_back` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
 <!-- GEN:END -->

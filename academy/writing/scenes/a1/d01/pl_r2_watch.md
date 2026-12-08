@@ -90,11 +90,11 @@ Wie Pause 1.
 - … und 34 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `pla1_pippa-victoria` ← `pl_r1_watch` (Tag 1)
-- `plw1_pippa-victoria` ← `pl_r1_watch` (Tag 1)
-- `georgie_bench_promise` ← `meet_georgie` (Tag 1) [Option „"Would it help to have a friendly face on the benches?"“]
-- `pl_georgie_bench` ← `pl_r1_watch` (Tag 1) [wenn georgie_bench_promise]; `pl_r3_watch` (Tag 1) [wenn georgie_bench_promise]
-- `plw1_georgie-magnus` ← `pl_r1_watch` (Tag 1)
+- `pla1_pippa-victoria` ← `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“)
+- `plw1_pippa-victoria` ← `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“)
+- `georgie_bench_promise` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „"Would it help to have a friendly face on the benches?"“]
+- `pl_georgie_bench` ← `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn georgie_bench_promise]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn georgie_bench_promise]
+- `plw1_georgie-magnus` ← `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“)
 
 **Entscheidungen des Spielers:**
 - keine
@@ -156,6 +156,6 @@ Wie Pause 1.
 **Figuren (Anzahl Redezeilen):** cas (4), marit (3), victoria (2), branden (2), rafa (2), mikoto (2), nathan (1), pippa (1), baylee (1), eloise (1), dmitri (1), tomi (1), leona (1), sunny (1), freddie (1), ashton (1), magnus (1), jessica (1), fiona (1), junho (1), inya (0), georgie (0)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `plw2_cas-victoria` → `pl_r3_watch` (Tag 1)
-- `pl_georgie_bench` → `pl_r1_watch` (Tag 1), `pl_r3_watch` (Tag 1), `pl_r3_opponents` (Tag 1), Logik in 47-placement-afternoon.js
+- `plw2_cas-victoria` → `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“)
+- `pl_georgie_bench` → `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“), `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“), `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Logik in 47-placement-afternoon.js
 <!-- GEN:END -->

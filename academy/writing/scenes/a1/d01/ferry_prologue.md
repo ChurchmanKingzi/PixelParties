@@ -50,8 +50,8 @@ Ruhiger, sinnlicher Einstieg in zweiter Person mit leiser Selbstironie, dann bri
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_baylee` ← `placement_r3` (Tag 1); `tod_invite` (Tag 3)
-- `met_nathan` ← `placement_r3` (Tag 1)
+- `met_baylee` ← `placement_r3` (Tag 1, „Placement Runde 3“); `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“)
+- `met_nathan` ← `placement_r3` (Tag 1, „Placement Runde 3“)
 
 **Entscheidungen des Spielers:**
 - „How do you introduce yourself?“
@@ -94,13 +94,13 @@ Ruhiger, sinnlicher Einstieg in zweiter Person mit leiser Selbstironie, dann bri
 **Figuren (Anzahl Redezeilen):** nathan (22), baylee (11)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `met_nathan` → `or_season_pull` (Tag 2), `or_season` (Tag 2), Freetime lucas, Freetime keoni, Logik in 58-arc1-inside.js, Logik in 94-town-b.js
-- `met_baylee` → `meet_baylee` (Tag 1)
-- `flag_prologue_done` → `ferry_docks` (Tag 1), Logik in 00-world.js
-- $aff_nathan → `ferry_arrival` (Tag 1)
-- `follow_nathan` → `deck_rail` (Tag 1), `deck_collars` (Tag 1), `deck_lighthouse` (Tag 1), `deck_seasick` (Tag 1), `meet_ed` (Tag 1), `meet_georgie` (Tag 1), +52
-- `follow_baylee` → `deck_rail` (Tag 1), `deck_collars` (Tag 1), `deck_lighthouse` (Tag 1), `deck_seasick` (Tag 1), `meet_ed` (Tag 1), `meet_georgie` (Tag 1), +51
-- `nathan_read_list` → `meet_nathan` (Tag 1), `freya_night` (Tag 4)
-- `told_wildcard` → `meet_pippa` (Tag 1), `lounge_first` (Tag 1), `meet_ashton` (Tag 1), `meet_sunny` (Tag 1), `meet_livvie` (Tag 1), `meet_cas` (Tag 1)
-- `ship_knows_wildcard` → `meet_nathan` (Tag 1), `meet_pippa` (Tag 1), `meet_mikoto` (Tag 1), `lounge_first` (Tag 1), `meet_tomi` (Tag 1), `meet_noor` (Tag 1), +7
+- `met_nathan` → `or_season_pull` (Tag 2, „Nathan holt Rowan zur Saisoneröffnung“), `or_season` (Tag 2, „Santángel eröffnet Season 1“), Freetime lucas, Freetime keoni, Logik in 58-arc1-inside.js, Logik in 94-town-b.js
+- `met_baylee` → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
+- `flag_prologue_done` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), Logik in 00-world.js
+- $aff_nathan → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `follow_nathan` → `deck_rail` (Tag 1, „An der Bugreling“), `deck_collars` (Tag 1, „Kragen zählen auf dem Vordeck“), `deck_lighthouse` (Tag 1, „Der Leuchtturm am Südkliff“), `deck_seasick` (Tag 1, „Seekrankheit spielen“), `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“), `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), +52
+- `follow_baylee` → `deck_rail` (Tag 1, „An der Bugreling“), `deck_collars` (Tag 1, „Kragen zählen auf dem Vordeck“), `deck_lighthouse` (Tag 1, „Der Leuchtturm am Südkliff“), `deck_seasick` (Tag 1, „Seekrankheit spielen“), `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“), `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), +51
+- `nathan_read_list` → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“)
+- `told_wildcard` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“)
+- `ship_knows_wildcard` → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_noor` (Tag 1, „Noor und Artikel sieben“), +7
 <!-- GEN:END -->

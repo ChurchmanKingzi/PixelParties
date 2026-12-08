@@ -42,9 +42,9 @@ Hell, früh, verlegen-komisch. Freddie trägt die Lautstärke („volume four“
 - Platz `commons_beach` (teobalt) → `tf_beach`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_sunny` ← `meet_sunny` (Tag 1); `ferry_arrival` (Tag 1); `ff_talks` (Tag 12); Freetime sunny; +1
-- `tf_helped` ← `tf_advice` (Tag 4) [Option „"Give me a pen. Let's write Appendix B."“]
-- `tf_talk` ← `tf_advice` (Tag 4) [Option „"Throw the plan away. Just talk to her."“]
+- `met_sunny` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `ff_talks` (Tag 12, „Gespräche an der Cove“); Freetime sunny; +1
+- `tf_helped` ← `tf_advice` (Tag 4–5, „Plan für einen Zufall“) [Option „"Give me a pen. Let's write Appendix B."“]
+- `tf_talk` ← `tf_advice` (Tag 4–5, „Plan für einen Zufall“) [Option „"Throw the plan away. Just talk to her."“]
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -86,7 +86,7 @@ Hell, früh, verlegen-komisch. Freddie trägt die Lautstärke („volume four“
 **Figuren (Anzahl Redezeilen):** freddie (21), teobalt (19)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `tf_left_towel` → `tf_choice` (Tag 7)
-- `freddie_said_brothers` → `ferry_freddie` (Tag 1)
-- `tf_sums` → `tf_choice` (Tag 7)
+- `tf_left_towel` → `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“)
+- `freddie_said_brothers` → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
+- `tf_sums` → `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“)
 <!-- GEN:END -->

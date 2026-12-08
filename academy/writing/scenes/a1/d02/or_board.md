@@ -54,7 +54,7 @@ Ein gespannter, lauter Morgen, und das Klappern ist das Ereignis: kurz und fast 
 
 **Auslöser:**
 - Ereignis `or_board` → `or_board`, Tag 2 07:30–08:05
-- aufgerufen von `day2_breakfast` in `day2_morning` (Tag 2)
+- aufgerufen von `day2_breakfast` in `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts
@@ -77,5 +77,5 @@ Ein gespannter, lauter Morgen, und das Klappern ist das Ereignis: kurz und fast 
 **Figuren (Anzahl Redezeilen):** magnus (5), nathan (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `or_board_seen` → `or_season` (Tag 2)
+- `or_board_seen` → `or_season` (Tag 2, „Santángel eröffnet Season 1“)
 <!-- GEN:END -->

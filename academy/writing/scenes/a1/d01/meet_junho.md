@@ -70,12 +70,12 @@ Präzise, freundlich-sachliche Komik aus Jun-hos technischer Sprache für Gefüh
 - aufgerufen von `talkw_eve_junho_week2` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_junho` ← `or_hall` (Tag 2) [wenn s.vars.or_seat === k]; `mn_background` (Tag 11); Freetime junho
-- `rowan_singled_out` ← `lounge_first` (Tag 1)
-- `eloise_said_lids` ← `meet_eloise` (Tag 1)
-- `met_teobalt` ← `meet_teobalt` (Tag 1); `ferry_arrival` (Tag 1); `tf_notice` (Tag 2); `tf_coda` (Tag 12); +3
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_junho` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn s.vars.or_seat === k]; `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“); Freetime junho
+- `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `eloise_said_lids` ← `meet_eloise` (Tag 1, „Eloise malt den Salon“)
+- `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); `tf_coda` (Tag 10–26, „Bahnen in der Bucht“); +3
 - weiß `junho_habit` („announcing a small change in his own behavior as a numbered 'patch'“) ← Freetime junho
 - weiß `junho_x_room_doc` („Before meeting his roommate he drafted a shared document for their ro…“) ← (Motor/Hülle oder nie gesetzt)
 
@@ -164,7 +164,7 @@ Präzise, freundlich-sachliche Komik aus Jun-hos technischer Sprache für Gefüh
 **Figuren (Anzahl Redezeilen):** junho (94), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `junho_v5` → `ferry_arrival` (Tag 1), Freetime junho
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
-- `rel_junho_teobalt` → `tf_advice` (Tag 4), Freetime teobalt
+- `junho_v5` → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime junho
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `rel_junho_teobalt` → `tf_advice` (Tag 4–5, „Plan für einen Zufall“), Freetime teobalt
 <!-- GEN:END -->

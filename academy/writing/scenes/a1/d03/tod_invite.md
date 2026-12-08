@@ -40,13 +40,13 @@ Gotisch-förmlich und trocken komisch: Fiona setzt jede Silbe wie eine Kerze, Br
 - `tod_invite` — 42-truth-or-dare.js:150 · ~1066 Wörter
 
 **Auslöser:**
-- aufgerufen von `tod_invite_hook` in `tod_invite_hook` (Tag 3)
+- aufgerufen von `tod_invite_hook` in `tod_invite_hook` (Tag 3, „Einladung zu Truth or Dare (Auslöser)“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `fiona_funeral_home` ← `row_b4` (Tag 1) [Option „"That is a very good pin, Fiona. Where did it come from?"“ › …]; `meet_fiona` (Tag 1) [Option „"That pin on your collar. Is it a coffin?"“ › wenn !chat_fion…]
-- `met_branden` ← `meet_branden` (Tag 1); `ferry_arrival` (Tag 1); `pl_r1_opponents` (Tag 1); `pl_r3_opponents` (Tag 1); +1
-- `met_fiona` ← `row_b4` (Tag 1); `placement_r2` (Tag 1); `supper_call` (Tag 1); `meet_fiona` (Tag 1); +4
-- `met_georgie` ← `ferry_arrival` (Tag 1); `meet_georgie` (Tag 1); `ferry_pippa_georgie` (Tag 1); `pl_r3_opponents` (Tag 1); +2
+- `fiona_funeral_home` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [Option „"That is a very good pin, Fiona. Where did it come from?"“ › …]; `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [Option „"That pin on your collar. Is it a coffin?"“ › wenn !chat_fion…]
+- `met_branden` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +1
+- `met_fiona` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `placement_r2` (Tag 1, „Placement Runde 2“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“); +4
+- `met_georgie` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“); `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“); `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +2
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -80,5 +80,5 @@ Gotisch-förmlich und trocken komisch: Fiona setzt jede Silbe wie eine Kerze, Br
 **Figuren (Anzahl Redezeilen):** fiona (22), branden (9), baylee (6)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `tod_invited` → `sleep` (Tag 1), `tod_invite_hook` (Tag 3), `tod_night_hook` (täglich), Logik in 45-days.js, Logik in 93-talk-g4.js
+- `tod_invited` → `sleep` (täglich, „Schlafen und Aufwachen“), `tod_invite_hook` (Tag 3, „Einladung zu Truth or Dare (Auslöser)“), `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“), Logik in 45-days.js, Logik in 93-talk-g4.js
 <!-- GEN:END -->

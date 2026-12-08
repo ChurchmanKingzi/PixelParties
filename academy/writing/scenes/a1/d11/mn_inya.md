@@ -40,10 +40,10 @@ Spröde, knapp, sehr leise Verletzlichkeit; Inya trägt die Szene mit Ein-Wort-S
 
 **Auslöser:**
 - Platz `student_lounge` (inya) → `mn_p_inya`
-- aufgerufen von `mn_film` in `mn_film` (Tag 11)
+- aufgerufen von `mn_film` in `mn_film` (Tag 11, „Der Piratenfilm“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `mn_popcorn` ← `mn_tomi` (Tag 11) [Option „Buy a bag of popcorn. (2 coins)“ › wenn !mn_popcorn && (s.coi…]
+- `mn_popcorn` ← `mn_tomi` (Tag 11, „Neben Tomi im Kino“) [Option „Buy a bag of popcorn. (2 coins)“ › wenn !mn_popcorn && (s.coi…]
 
 **Entscheidungen des Spielers:**
 - `mn_p_inya` Auswahl [Option „Sit on the green sofa with Inya.“ › wenn !SEAT(s)]

@@ -44,78 +44,78 @@ TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
 
 ### Auftritte in erzählten Szenen (23)
 
-- Tag 1 08:00 · `meet_ed` (character/optional, 124 Zeilen)
-- Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 8 Zeilen)
-- Tag 1 13:56 · `pl_r1_opponents` (spine/mandatory, 8 Zeilen)
-- Tag 1 15:24 · `pl_r3_watch` (spine/optional, 3 Zeilen)
-- Tag 2 11:00 · `or_tour_stations` (spine/optional, 15 Zeilen)
-- Tag 2 12:30 · `or_lunch_tables` (spine/optional, 4 Zeilen)
-- Tag 4 08:00 · `umb_fence` (main/optional, 9 Zeilen)
-- Tag 15–23 · `umb_ed_two_ask` (main/optional, 5 Zeilen)
-- Tag 16 14:30 · `umb_ed_two` (main/optional, 9 Zeilen)
+- Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 8 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
+- Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 8 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
+- Tag 1 15:24 · `pl_r3_watch` (spine/optional, 3 Zeilen) — Zuschau- und Danach-Szenen für alle Tische der Runde 3 (viele alternative Paarungen je nach Ast).
+- Tag 1 · `meet_ed` (character/optional, 124 Zeilen) — Am Bug hängt ein Junge mit Cowboyhut an einer Hand über dem Meer und will in den Krater hinuntersteigen: Rowan lernt Ed Venture kennen, Ranchkind, furchtlos, m…
+- Tag 2 11:00 · `or_tour_stations` (spine/mandatory, 15 Zeilen) — Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, der jeden Namen aufruft („Seventeen of eighteen“, Hale fehlt). Die Quad-Runde en…
+- Tag 2 12:30 · `or_lunch_tables` (spine/branch, 4 Zeilen) — Je nach Tischwahl erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan geht es um Tavita und Eds Umbra-Plan. Bei den Bungalows legt Hedda eine Petition gegen…
+- Tag 4–26 08:00 · `umb_fence` (main/optional, 9 Zeilen) — Rowan steigt den Kammweg hinauf zum Bauzaun um Umbra House: Gerüst an der Südfront, Bautrupp, vernagelte Fenster, ein zurückgebundener Vorhang, ein frisch geöl…
+- Tag 16–18 07:00 · `umb_ed_two_ask` (main/skippable, 5 Zeilen) — Ed stürmt morgens die Stufen von Bungalow 7 hinauf: Expedition Nummer zwei geht nach Umbra House, bei Tageslicht, um drei hinter der Sternwarte, „We just LOOK“…
+- Tag 16–18 14:30 · `umb_ed_two` (main/skippable, 9 Zeilen) — Ed (mit geborgtem Seil), Tomi (neutral, aber mit Wettbuch) und Trixie (mit Einmachglas) ziehen mit Rowan bei Tag zu Umbra House. Ed findet die mit Gartendraht …
 - Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_commons_talks`, `umb_rollcall`, `bf_dance`, `nm_far_end`, `umb_wrist`, `umb_lore_hint`, `umb_lore10_bell`, `umb_ghost_watch`, `umb_last_evening`
 
 ### Kennenlernen (`met_ed`)
 
-- **Sicher** kennengelernt in: `supper_call` (Tag 1), `ferry_arrival` (Tag 1), `pl_r1_opponents` (Tag 1). Ab dann stellt sich Ed Venture **nie wieder vor**.
-- Möglich auch in: `meet_ed` (Tag 1), Freetime ed
+- **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“). Ab dann stellt sich Ed Venture **nie wieder vor**.
+- Möglich auch in: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Freetime ed
 
 ### Was Rowan über Ed Venture erfahren kann (63 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
-- `ed_habit` [habit] asking, with real hope, whether something is dangerous — **sicher**: `supper_call` (Tag 1), `ferry_arrival` (Tag 1); *möglich*: `meet_ed` (Tag 1) [Option „"I can see it. Would you mind coming back over the rail first? I'd rath…]; `ferry_docks` (Tag 1); Freetime ed
+- `ed_habit` [habit] asking, with real hope, whether something is dangerous — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"I can see it. Would you mind coming back over the rail first? I'd rath…]; Freetime ed
 - `ed_x_ahead_of_viktor` [relation] Viktor told him to stop following him, so now Ed goes ahead of him; Viktor has started carrying a second water bottle. — *möglich*: Freetime ed [Option „"Does Viktor mind you following him?"“]; Freetime viktor [Option „"Ed says you're best friends now."“]
 - `ed_x_anime` [hobby] He loves any anime with a map, a cliff and a gunslinger, and thinks Vash the Stampede is a role model. — *möglich*: Freetime bex [wenn !!s.vars && s.vars.bxr_who === id && s.vars.bxr_k === key]
-- `ed_x_bandaged` [body] He came aboard with a fresh bandage on his left hand, from a gull at the harbor ('I started it'). — *möglich*: `meet_ed` (Tag 1); `meet_ed` (Tag 1) [Option „Ask about the bandage on his left hand.“ › wenn !chat_ed_x]
+- `ed_x_bandaged` [body] He came aboard with a fresh bandage on his left hand, from a gull at the harbor ('I started it'). — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“); `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask about the bandage on his left hand.“ › wenn !chat_ed_x]
 - `ed_x_blowhole_expedition` [plan] His Expedition Number One goes to the blowhole past the tide pools on the second Wednesday at three, at low water, with Viktor, Tomi and Trixie. — *möglich*: Freetime ed [wenn !f(s)]; Freetime ed [wenn s.day > 10 || (s.day === 10 && s.minutes >= 1005)]; Freetime tomi [wenn !f(s)]; Freetime viktor [wenn !f(s)]
-- `ed_x_bucked_off` [history] He has been bucked off four horses, a bull, a barn roof and a goat, but never by Pickles, his own horse. — *möglich*: `meet_ed` (Tag 1) [Option „"Lazy V Ranch. What's it like up there?"“ › wenn !chat_ed_1]
-- `ed_x_climbs_everything` [habit] He climbs or hangs off anything high (ship rails, ventilators, palm trees), entirely at ease. — *möglich*: `meet_ed` (Tag 1)
-- `ed_x_clinic_nurse` [history] The nurse at the clinic back home knows him by his first name and always gives him a lollipop. — *möglich*: `meet_ed` (Tag 1) [Option „Ask about the bandage on his left hand.“ › wenn !chat_ed_x]
+- `ed_x_bucked_off` [history] He has been bucked off four horses, a bull, a barn roof and a goat, but never by Pickles, his own horse. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Lazy V Ranch. What's it like up there?"“ › wenn !chat_ed_1]
+- `ed_x_climbs_everything` [habit] He climbs or hangs off anything high (ship rails, ventilators, palm trees), entirely at ease. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“)
+- `ed_x_clinic_nurse` [history] The nurse at the clinic back home knows him by his first name and always gives him a lollipop. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask about the bandage on his left hand.“ › wenn !chat_ed_x]
 - `ed_x_clubs` [hobby] He joined the outdoor club, signing during the safety talk, so he didn't hear the safety talk. — *möglich*: Freetime ed [wenn f.every(g => g(s))]; Freetime ed [wenn !f(s)]; Freetime tomi [Option „"So who joined what?"“]
-- `ed_x_crater_plan` [plan] He means to walk down into the volcano's crater, and is taking names of who will come. — *möglich*: `meet_ed` (Tag 1); `meet_ed` (Tag 1) [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2]; `meet_ed` (Tag 1) [Option „"Is the palm tree on your map of forbidden places?"“ › wenn ed_map_offe…]
-- `ed_x_dorm` [history] He lives in Bungalow 5 in the Commons, with Tomi and Viktor. — **sicher**: `supper_call` (Tag 1); *möglich*: `meet_ed` (Tag 1); `ferry_docks` (Tag 1); `meet_ed` (Tag 1) [wenn !met_ed]; `pl_r1_opponents` (Tag 1) [wenn !s.flags["met_" + id]]; +2
-- `ed_x_first_sea` [history] Before the ferry he had never seen water he could not walk across; the biggest water at home is the stock tank. — *möglich*: `meet_ed` (Tag 1)
+- `ed_x_crater_plan` [plan] He means to walk down into the volcano's crater, and is taking names of who will come. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“); `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Is the palm tree on your map of forbidden places?"“ › wenn ed_map_offe…]
+- `ed_x_dorm` [history] He lives in Bungalow 5 in the Commons, with Tomi and Viktor. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“); `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn !met_ed]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn !s.flags["met_" + id]]; Freetime ed; +1
+- `ed_x_first_sea` [history] Before the ferry he had never seen water he could not walk across; the biggest water at home is the stock tank. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“)
 - `ed_x_forbidden_list` [plan] He keeps his own list of the island's forbidden places to work through; it had eleven things on it on the first night. — *möglich*: Freetime ed; Freetime ed [wenn s.minutes < 540]
-- `ed_x_forbidden_map` [habit] He has taped a map of the island to the bungalow railing with every forbidden place circled in red. — *möglich*: `meet_ed` (Tag 1) [Option „"So what happens first, when we land?"“]; `row_boardwalk` (Tag 1); `meet_ed` (Tag 1) [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2]
-- `ed_x_lazy_v_ranch` [family] He comes from the Lazy V Ranch up on the high plains: three thousand acres and one road. — **sicher**: `ferry_arrival` (Tag 1); *möglich*: `meet_ed` (Tag 1); `meet_ed` (Tag 1) [Option „"Lazy V Ranch. What's it like up there?"“ › wenn !chat_ed_1]; `meet_ed` (Tag 1) [wenn !met_ed]
-- `ed_x_learned_cards_mom` [family] His mom taught him cards and his dad taught him knots during the snowed-in winters on the ranch. — *möglich*: `meet_ed` (Tag 1) [Option „"Your secret's safe. What is a ranch hand doing at a card academy?"“]
-- `ed_x_loses_jacket` [habit] He lost his jacket twice before the ferry had even left the harbor. — *möglich*: `meet_ed` (Tag 1)
-- `ed_x_lucky_card` [history] He kept a folded Smug Coin card in his hat band as a lucky charm from the day he left home. — *möglich*: `meet_ed` (Tag 1) [wenn s.duels["ferry_ed"]==="won"]
-- `ed_x_never_away` [history] Before the island he had never spent a night out of earshot of a cow. — *möglich*: `meet_ed` (Tag 1)
+- `ed_x_forbidden_map` [habit] He has taped a map of the island to the bungalow railing with every forbidden place circled in red. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"So what happens first, when we land?"“]; `row_boardwalk` (Tag 1, „Spaziergang über die Bungalow-Reihe“); `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2]
+- `ed_x_lazy_v_ranch` [family] He comes from the Lazy V Ranch up on the high plains: three thousand acres and one road. — **sicher**: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“); `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Lazy V Ranch. What's it like up there?"“ › wenn !chat_ed_1]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn !met_ed]
+- `ed_x_learned_cards_mom` [family] His mom taught him cards and his dad taught him knots during the snowed-in winters on the ranch. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Your secret's safe. What is a ranch hand doing at a card academy?"“]
+- `ed_x_loses_jacket` [habit] He lost his jacket twice before the ferry had even left the harbor. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“)
+- `ed_x_lucky_card` [history] He kept a folded Smug Coin card in his hat band as a lucky charm from the day he left home. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn s.duels["ferry_ed"]==="won"]
+- `ed_x_never_away` [history] Before the island he had never spent a night out of earshot of a cow. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“)
 - `ed_x_roof_homework` [habit] He does his homework on the roof: he thinks better higher up. — *möglich*: Freetime ed [Option „"Do your own homework, Ed."“]
-- `ed_x_wall_of_fame` [history] He has broken a collarbone twice, a wrist, an ankle, a rib and three toes; his mom keeps the casts on a shelf, the 'wall of fame'. — *möglich*: `meet_ed` (Tag 1) [Option „Ask about the bandage on his left hand.“ › wenn !chat_ed_x]
-- `ed_1` [trait] He never takes off his cowboy hat, including to sleep and, reportedly, to shower. — *möglich*: `meet_ed` (Tag 1) [Option „"Does the hat ever come off?"“ › wenn !chat_ed_3]; `meet_ed` (Tag 1) [Sieg]; `meet_ed` (Tag 1) [Niederlage]; Freetime ed [Option „"Go on, then. I'll hold your hat."“]; Freetime ed [wenn !f(s)]
-- `ed_2` [trait] There is a hand-drawn map over his bunk with red crosses on everything marked DANGER, and ticks on some of them. — *möglich*: `meet_tomi` (Tag 1); Freetime ed [Option „"Or there's no list and she just doesn't want you dead."“]
+- `ed_x_wall_of_fame` [history] He has broken a collarbone twice, a wrist, an ankle, a rib and three toes; his mom keeps the casts on a shelf, the 'wall of fame'. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask about the bandage on his left hand.“ › wenn !chat_ed_x]
+- `ed_1` [trait] He never takes off his cowboy hat, including to sleep and, reportedly, to shower. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Does the hat ever come off?"“ › wenn !chat_ed_3]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Sieg]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Niederlage]; Freetime ed [Option „"Go on, then. I'll hold your hat."“]; Freetime ed [wenn !f(s)]
+- `ed_2` [trait] There is a hand-drawn map over his bunk with red crosses on everything marked DANGER, and ticks on some of them. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“); Freetime ed [Option „"Or there's no list and she just doesn't want you dead."“]
 - `ed_3` [trait] He has been to the infirmary more often than anyone else in the year, and knows the nurse's biscuit tin by heart. — **offen**
-- `ed_4` [trait] He cannot hear a warning without wanting to go and look. — **sicher**: `supper_call` (Tag 1), `ferry_arrival` (Tag 1); *möglich*: `meet_viktor` (Tag 1) [wenn met_ed]; `or_tour_stations` (Tag 2); Freetime ed; Freetime ed [Option „"Don't."“]; +1
-- `ed_5` [trait] He grew up on a ranch up on the high plains, and broke his first bone falling off a horse at four. — **sicher**: `supper_call` (Tag 1); *möglich*: Freetime ed [Option „Test the rope first.“]
+- `ed_4` [trait] He cannot hear a warning without wanting to go and look. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“); *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn met_ed]; Freetime ed; Freetime ed [Option „"Don't."“]; Freetime ed [wenn s.minutes >= 600]
+- `ed_5` [trait] He grew up on a ranch up on the high plains, and broke his first bone falling off a horse at four. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: Freetime ed [Option „Test the rope first.“]
 - `ed_6` [trait] He slept straight through the bang on the night the sky lit up, and has never forgiven himself for missing it. — **offen**
-- `ed_7` [trait] He believes, sincerely, that nothing really bad will ever happen to him. — *möglich*: `meet_ed` (Tag 1)
-- `ed_8` [trait] The hat was his older brother's. — *möglich*: `meet_ed` (Tag 1) [Option „"Does the hat ever come off?"“ › wenn !chat_ed_3]
-- `ed_9` [trait] He signed Guitar No. 6 out of the music room for the Bonfire Mixer and knows three chords, all of them cheerful, which he plays to everything. — **sicher**: `bf_dance` (Tag 5)
+- `ed_7` [trait] He believes, sincerely, that nothing really bad will ever happen to him. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“)
+- `ed_8` [trait] The hat was his older brother's. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Does the hat ever come off?"“ › wenn !chat_ed_3]
+- `ed_9` [trait] He signed Guitar No. 6 out of the music room for the Bonfire Mixer and knows three chords, all of them cheerful, which he plays to everything. — *möglich*: `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
 - `ed_x_hears_actually` [trait] He listens, for once, when somebody tells him plainly that something is actually dangerous. — *möglich*: Freetime ed [Option „"Yes, Ed. That bit is actually dangerous."“]
-- `ed_x_scared_christmas` [trait] He says the scared feeling in his stomach just feels like Christmas to him. — *möglich*: `meet_ed` (Tag 1) [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2 ›…]
-- `ed_x_would_chase_hat` [trait, tief] If the wind took the hat he would go after it, into the sea or anywhere; it is the one thing he says without a grin. — *möglich*: `meet_ed` (Tag 1) [Option „"Does the hat ever come off?"“ › wenn !chat_ed_3 › Option „Ask what hap…]
-- `ed_x_arena_ledge` [event] On the orientation tour he climbed onto the ledge under the Great Arena banners to see the sea; Tavita lifted him down by the belt. — *möglich*: `or_tour_stations` (Tag 2)
+- `ed_x_scared_christmas` [trait] He says the scared feeling in his stomach just feels like Christmas to him. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2 ›…]
+- `ed_x_would_chase_hat` [trait, tief] If the wind took the hat he would go after it, into the sea or anywhere; it is the one thing he says without a grin. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Does the hat ever come off?"“ › wenn !chat_ed_3 › Option „Ask what hap…]
+- `ed_x_arena_ledge` [event] On the orientation tour he climbed onto the ledge under the Great Arena banners to see the sea; Tavita lifted him down by the belt. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
 - `ed_x_beach_day` [event] On Beach Day he did the rope swing 'nineteen times' (Sunny counts six) and was whistled off the rocks twice. — *möglich*: Freetime ed [wenn f.every(g => g(s))]; Freetime ed [wenn !f(s)]
-- `ed_x_dome_bird` [event] He spent the placements watching for a small brown bird in the roof of the domes. — **sicher**: `pl_r1_opponents` (Tag 1); *möglich*: `pl_r1_watch` (Tag 1); `pl_r1_opponents` (Tag 1) [Option „"How did your first go?"“]; `pl_r2_opponents` (Tag 1) [wenn X2(s) !== "sammy"]; `pl_r3_watch` (Tag 1); +1
-- `ed_x_expedition_two` [event] His Expedition Number Two was Umbra House by daylight; he found the mended gap in the north fence: 'Somebody's been IN.' — *möglich*: `umb_ed_two` (Tag 16)
-- `ed_x_fortune` [event] At the Night Market a fortune-teller read his deck: 'You'll go further than you should.' He calls it the best fortune ever. — **sicher**: `nm_far_end` (Tag 6); *möglich*: Freetime ed [wenn f.some(g => g(s))]
-- `ed_x_placement` [event] He went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1); Freetime ed
-- `ed_x_placement_r1` [event] He lost to Tobias in his first placement game. — *möglich*: `pl_r1_opponents` (Tag 1) [Option „"How did your game go?"“]; `pl_r1_opponents` (Tag 1) [Option „"How did your first go?"“]
-- `ed_x_placement_r2` [event] He won his second placement game. — *möglich*: `pl_r2_opponents` (Tag 1) [wenn X2(s) !== "sammy"]
+- `ed_x_dome_bird` [event] He spent the placements watching for a small brown bird in the roof of the domes. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „"How did your first go?"“]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) !== "sammy"]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“); +1
+- `ed_x_expedition_two` [event] His Expedition Number Two was Umbra House by daylight; he found the mended gap in the north fence: 'Somebody's been IN.' — *möglich*: `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“)
+- `ed_x_fortune` [event] At the Night Market a fortune-teller read his deck: 'You'll go further than you should.' He calls it the best fortune ever. — *möglich*: `nm_far_end` (Tag 6, „Madame Orus violettes Zelt“); Freetime ed [wenn f.some(g => g(s))]
+- `ed_x_placement` [event] He went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“); Freetime ed
+- `ed_x_placement_r1` [event] He lost to Tobias in his first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „"How did your game go?"“]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „"How did your first go?"“]
+- `ed_x_placement_r2` [event] He won his second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) !== "sammy"]
 - `ed_x_slept_through_tod` [event] He slept through Fiona's Truth or Dare night, asleep at nine, and is wounded that nobody woke him. — *möglich*: Freetime ed
-- `ed_x_came_for_volcano` [opinion] He says he would have come to Caldera Key for the word alone, because caldera means volcano. — *möglich*: `meet_ed` (Tag 1) [Option „"Your secret's safe. What is a ranch hand doing at a card academy?"“]
-- `ed_x_fence_means` [opinion] To him a fence means there is something on the other side worth having. — *möglich*: `meet_ed` (Tag 1) [Option „"A hole you can walk down into. Are they going to let you?"“]
-- `ed_x_rules_maps` [opinion] To him a rule is just a map somebody else drew: it shows him where to go. — *möglich*: `meet_ed` (Tag 1) [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2 ›…]
-- `ed_want` [want, tief] To see everything, especially the parts with a fence round them. — *möglich*: `meet_ed` (Tag 1) [Option „"Ed. You're on the rail again."“]; Freetime ed [wenn d.indexOf(s.day) >= 0]
-- `ed_x_wants_to_know_everyone` [want] He has never seen so many people his own age in one place and wants to know every one of them. — *möglich*: `meet_ed` (Tag 1) [Option „"Lazy V Ranch. What's it like up there?"“ › wenn !chat_ed_1]
+- `ed_x_came_for_volcano` [opinion] He says he would have come to Caldera Key for the word alone, because caldera means volcano. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Your secret's safe. What is a ranch hand doing at a card academy?"“]
+- `ed_x_fence_means` [opinion] To him a fence means there is something on the other side worth having. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"A hole you can walk down into. Are they going to let you?"“]
+- `ed_x_rules_maps` [opinion] To him a rule is just a map somebody else drew: it shows him where to go. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2 ›…]
+- `ed_want` [want, tief] To see everything, especially the parts with a fence round them. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Ed. You're on the rail again."“]; Freetime ed [wenn d.indexOf(s.day) >= 0]
+- `ed_x_wants_to_know_everyone` [want] He has never seen so many people his own age in one place and wants to know every one of them. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Lazy V Ranch. What's it like up there?"“ › wenn !chat_ed_1]
 - `ed_fear` [fear, tief] Nothing he will admit to. Underneath: a phone ringing with bad news, and being the one left behind. — **offen**
 - `ed_like_1` [like] Being invited along — *möglich*: Freetime ed [wenn s.day % 2 === 1]
 - `ed_like_2` [like] A dare — **offen**
 - `ed_like_3` [like] Stories about the island's dangerous places — *möglich*: Freetime ed [wenn s.day % 2 === 1]
-- `ed_like_4` [like] Rope, knots, a good pocket knife — *möglich*: `meet_viktor` (Tag 1) [Option „"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fea…]; Freetime ed
+- `ed_like_4` [like] Rope, knots, a good pocket knife — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fea…]; Freetime ed
 - `ed_like_5` [like] Being patched up without a lecture — **offen**
 - `ed_like_6` [like] People who say plainly that he is an idiot and come anyway — **offen**
 - `ed_like_7` [like] Jerky, trail mix, anything portable — *möglich*: Freetime ed [Option „"Hungry still?"“]
@@ -123,7 +123,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `ed_dislike_2` [dislike] Fences, cordons and locked gates — *möglich*: Freetime ed [Option „"Don't."“ › Option „"Next time we ask Mama to put a fence round it. The…]
 - `ed_dislike_3` [dislike] Long lectures indoors — *möglich*: Freetime ed [Option „"What do you even need rope for?"“ › Option „"They rent climbing gear a…]
 - `ed_dislike_4` [dislike] Being told to be careful as a goodbye — *möglich*: Freetime ed [Option „"Promise me you'll be careful out there, Ed."“]
-- `ed_dislike_5` [dislike] Anyone touching the hat — *möglich*: `meet_ed` (Tag 1) [Option „"Does the hat ever come off?"“ › wenn !chat_ed_3]; Freetime ed [Option „"Go on, then. I'll hold your hat."“]; Freetime ed [Option „Reach up and take his hat, so it doesn't get wet.“]
+- `ed_dislike_5` [dislike] Anyone touching the hat — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Does the hat ever come off?"“ › wenn !chat_ed_3]; Freetime ed [Option „"Go on, then. I'll hold your hat."“]; Freetime ed [Option „Reach up and take his hat, so it doesn't get wet.“]
 - `ed_dislike_6` [dislike] Sitting still — *möglich*: Freetime ed [Option „"Teach me the knot."“ › Option „"Let's sit here and practice till we've…]
 - `ed_secret` [secret, tief] Ed Venture (the name is real; his parents are Dale and Marlene Venture of the Lazy V Ranch, up on the high plains) grew up half-wild on a ranch at seven thousand feet with an older brother, Cody, who was the daring one: rodeo rider, cliff-jumper, the boy every story was about. Cody died at nineteen when a bull fell on him at a county fair; Ed was thirteen. He put on his brother's hat that week and has not taken it off, and somewhere in the same week he quietly stopped believing that anything could happen to HIM — because the alternative, that it can happen to anyone at any moment, was too big. So he is boundlessly, sincerely cheerful, wants to see every dangerous place there is, and has no sense of self-preservation whatever. It is not bravery; a brave person feels the fear. Contradiction: the sunniest boy on the island is running, at a dead sprint, away from the one afternoon of his life he has never talked about. He came to the Academy because it is on a volcano.
 He rooms with Viktor Hale, who is the real thing, and trails him into the jungle like a happy dog; Viktor's attempts to shake him have only taught him to scout ahead. He is the first-year most likely to be found in the lava tubes, on the rope bridge in a gale, inside the crater cordon or halfway up the radio tower, and he finds things by falling into them. His favorite person to race is Inya Bell, the only person he has met who moves faster than he does and tells him he is an idiot to his face.
@@ -132,29 +132,29 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
 
 ### Was Ed Venture über Rowan erfahren kann
 
-- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — **sicher** `ship_figures_it_out` (Tag 1); `ferry_docks` (Tag 1); **sicher** `supper_call` (Tag 1); `meet_ed` (Tag 1) [wenn !met_ed]
-- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — **sicher** `ship_figures_it_out` (Tag 1); `meet_ed` (Tag 1)
-- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — `meet_ed` (Tag 1) [Option „"Rowan Vance. Commons too, bungalow seven. Two doors down fro…]; `ferry_docks` (Tag 1); **sicher** `supper_call` (Tag 1); `meet_ed` (Tag 1) [Option „"Ask me tomorrow. I'll tell you how I slept."“]
-- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1)
-- `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — `ferry_docks` (Tag 1)
-- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — **sicher** `supper_call` (Tag 1)
-- `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — **sicher** `supper_call` (Tag 1)
-- `rowan_deck` Plays Gather That Storm!. — **sicher** `supper_call` (Tag 1); `meet_ed` (Tag 1)
-- `rowan_x_reads_decks` Given a deck's name, he recites its whole plan and its weak point under his breath, as if reading it off a bo… — `meet_ed` (Tag 1)
-- `viktor_x_rope_on_belt` He carries a coil of real climbing rope at his belt. — `meet_ed` (Tag 1) [Option „Ask whether the crater is where he's headed first.“ › wenn !c…]
-- `rowan_x_cracked_phone` The only thing he has ever broken is a phone screen, and the cracked screen is still on the phone. — `meet_ed` (Tag 1) [Option „Ask about the bandage on his left hand.“ › wenn !chat_ed_x]
-- `viktor_2` He is drawing his own map of the island and it is better than the official one. — **sicher** `ferry_arrival` (Tag 1)
-- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — `meet_ed` (Tag 1) [wenn placement_won]; `meet_ed` (Tag 1) [wenn placement_done&&!placement_won]; Freetime ed
-- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — **sicher** `pl_r1_opponents` (Tag 1)
-- `rowan_x_fast_deck` His deck is very fast; he finishes games long before most tables. — **sicher** `pl_r1_opponents` (Tag 1)
-- `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5) [Option „Tell them about the light in the laundromat.“]
-- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5) [Option „Tell them about the light in the laundromat.“]
-- `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5) [Option „Tell them you learned the game on a cracked phone.“]
-- `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5) [Option „Tell them you learned the game on a cracked phone.“]
-- `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5) [Option „Tell them a tall story, and swear it's true.“]
-- `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — **sicher** `bf_round` (Tag 5)
-- `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — **sicher** `ff_late` (Tag 12)
-- `rowan_x_covered_viktor` He covered for Viktor at the Lore roll call. — **sicher** `umb_lore10_bell` (Tag 10)
+- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn !met_ed]
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“)
+- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Rowan Vance. Commons too, bungalow seven. Two doors down fro…]; **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Ask me tomorrow. I'll tell you how I slept."“]
+- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
+- `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
+- `rowan_deck` Plays Gather That Storm!. — **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“)
+- `rowan_x_reads_decks` Given a deck's name, he recites its whole plan and its weak point under his breath, as if reading it off a bo… — `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“)
+- `viktor_x_rope_on_belt` He carries a coil of real climbing rope at his belt. — `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask whether the crater is where he's headed first.“ › wenn !c…]
+- `rowan_x_cracked_phone` The only thing he has ever broken is a phone screen, and the cracked screen is still on the phone. — `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask about the bandage on his left hand.“ › wenn !chat_ed_x]
+- `viktor_2` He is drawing his own map of the island and it is better than the official one. — **sicher** `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn placement_won]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn placement_done&&!placement_won]; Freetime ed
+- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
+- `rowan_x_fast_deck` His deck is very fast; he finishes games long before most tables. — `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
+- `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
+- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
+- `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
+- `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
+- `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
+- `rowan_x_covered_viktor` He covered for Viktor at the Lore roll call. — `umb_lore10_bell` (Tag 10, „Lore, zweite Woche: Rowan deckt Viktor“)
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [Option „"I'm in."“ › wenn !!beach_vb_won]; Freetime inya [Option „"I'm in."“ › wenn !VB_WON(s)]
 - `rowan_x_at_truth_or_dare` He was at Fiona's Truth or Dare by the fire at the east end of the cove. — Freetime ed
 
@@ -163,33 +163,33 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("ed", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
 - Quellen (63):
-  - +1 `meet_ed` (Tag 1) „Worried about him“ [Option „"I can see it. Would you mind coming back over the rail first? I'd rath…]
-  - +1 `meet_ed` (Tag 1) „Asked a practical question“ [Option „"That's a very long drop. Does that hand ever get tired?"“]
-  - +1 `meet_ed` (Tag 1) „Argued about fences“ [Option „"A hole you can walk down into. Are they going to let you?"“]
-  - +1 `meet_ed` (Tag 1) „Wanted him dry“ [Option „"Rowan. And I'd rather you didn't fall in the sea. I've only just met y…]
-  - +1 `meet_ed` (Tag 1) „Asked why he came“ [Option „"Your secret's safe. What is a ranch hand doing at a card academy?"“]
-  - +1 `meet_ed` (Tag 1) „Didn't pull him down“ [Option „"Ed. You're on the rail again."“]
-  - +3 `meet_ed` (Tag 1) „Shared his enthusiasm“ [Option „"So what happens first, when we land?"“]
-  - +2 `meet_ed` (Tag 1) „Loved the loss“ [Option „"Sure, let's play. On a bench, with both feet on the deck."“ › wenn !fl…]
-  - +2 `meet_ed` (Tag 1) „Won happily“ [Option „"Sure, let's play. On a bench, with both feet on the deck."“ › wenn !fl…]
-  - +1 `meet_ed` (Tag 1) „Guessed wrong, cheerfully“ [Option „"Cowboy hat, boots, never both feet on the ground. Horses, I'd say. War…]
-  - +1 `meet_ed` (Tag 1) „Talked it through“
-  - +2 `meet_ed` (Tag 1) „Didn't tell him off“ [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2 ›…]
-  - +1 `meet_ed` (Tag 1) „Called it terrible, kindly“ [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2 ›…]
-  - -1 `meet_ed` (Tag 1) „Wanted a strap on the hat“ [Option „"Does the hat ever come off?"“ › wenn !chat_ed_3 › Option „"You should …]
-  - +2 `meet_ed` (Tag 1) „Respected the hat“ [Option „"Does the hat ever come off?"“ › wenn !chat_ed_3 › wenn !ed_hat_grab]
-  - +1 `meet_ed` (Tag 1) „Admired the wall of fame“ [Option „Ask about the bandage on his left hand.“ › wenn !chat_ed_x]
-  - +1 `meet_ed` (Tag 1) „Thought about the way down“ [Option „"How exactly are you planning to get down?"“]
-  - +1 `meet_ed` (Tag 1) „Guessed he'd asked“ [Option „"A path that doesn't come out. And you've asked somebody about it alrea…]
-  - +2 `meet_ed` (Tag 1) „Remembered the map“ [Option „"Is the palm tree on your map of forbidden places?"“ › wenn ed_map_offe…]
-  - +1 `meet_ed` (Tag 1) „Invited him to knock“ [Option „"Ask me tomorrow. I'll tell you how I slept."“]
-  - +1 `meet_ed` (Tag 1) „Played in the sand“ [Sieg]
-  - +1 `meet_ed` (Tag 1) „Played in the sand“ [Niederlage]
-  - +2 `pl_r1_opponents` (Tag 1) „Looked for the bird“ [Option „Lie down on the bench and look for the bird.“]
-  - +1 `or_tour_stations` (Tag 2) „Backed him up“ [Option „"We could just look from the fence." (Back Ed up.)“]
-  - -1 `umb_fence` (Tag 4) „Wouldn't let me through the fence“ [Option „Walk the fence line.“ › wenn !(s.flags || {})[k] › wenn (s.vars || {}).…]
-  - +1 `umb_ed_two_ask` (Tag 15–23) „Signed up for Expedition Number Two“ [Option „"I'm in."“]
-  - +1 `umb_ed_two` (Tag 16) „Found him a better expedition“ [Option „"Forget the fence. I know a ledge over a waterfall."“ › wenn !!(s.flags…]
+  - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Worried about him“ [Option „"I can see it. Would you mind coming back over the rail first? I'd rath…]
+  - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Asked a practical question“ [Option „"That's a very long drop. Does that hand ever get tired?"“]
+  - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Argued about fences“ [Option „"A hole you can walk down into. Are they going to let you?"“]
+  - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Wanted him dry“ [Option „"Rowan. And I'd rather you didn't fall in the sea. I've only just met y…]
+  - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Asked why he came“ [Option „"Your secret's safe. What is a ranch hand doing at a card academy?"“]
+  - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Didn't pull him down“ [Option „"Ed. You're on the rail again."“]
+  - +3 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Shared his enthusiasm“ [Option „"So what happens first, when we land?"“]
+  - +2 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Loved the loss“ [Option „"Sure, let's play. On a bench, with both feet on the deck."“ › wenn !fl…]
+  - +2 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Won happily“ [Option „"Sure, let's play. On a bench, with both feet on the deck."“ › wenn !fl…]
+  - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Guessed wrong, cheerfully“ [Option „"Cowboy hat, boots, never both feet on the ground. Horses, I'd say. War…]
+  - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Talked it through“
+  - +2 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Didn't tell him off“ [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2 ›…]
+  - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Called it terrible, kindly“ [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2 ›…]
+  - -1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Wanted a strap on the hat“ [Option „"Does the hat ever come off?"“ › wenn !chat_ed_3 › Option „"You should …]
+  - +2 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Respected the hat“ [Option „"Does the hat ever come off?"“ › wenn !chat_ed_3 › wenn !ed_hat_grab]
+  - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Admired the wall of fame“ [Option „Ask about the bandage on his left hand.“ › wenn !chat_ed_x]
+  - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Thought about the way down“ [Option „"How exactly are you planning to get down?"“]
+  - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Guessed he'd asked“ [Option „"A path that doesn't come out. And you've asked somebody about it alrea…]
+  - +2 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Remembered the map“ [Option „"Is the palm tree on your map of forbidden places?"“ › wenn ed_map_offe…]
+  - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Invited him to knock“ [Option „"Ask me tomorrow. I'll tell you how I slept."“]
+  - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Played in the sand“ [Sieg]
+  - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Played in the sand“ [Niederlage]
+  - +2 `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) „Looked for the bird“ [Option „Lie down on the bench and look for the bird.“]
+  - +1 `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) „Backed him up“ [Option „"We could just look from the fence." (Back Ed up.)“]
+  - -1 `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) „Wouldn't let me through the fence“ [Option „Walk the fence line.“ › wenn !(s.flags || {})[k] › wenn (s.vars || {}).…]
+  - +1 `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) „Signed up for Expedition Number Two“ [Option „"I'm in."“]
+  - +1 `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) „Found him a better expedition“ [Option „"Forget the fence. I know a ledge over a waterfall."“ › wenn !!(s.flags…]
   - -1 Freetime ed „Wanted to fence off the swing“ [Option „"Don't."“ › Option „"Next time we ask Mama to put a fence round it. The…]
   - +1 Freetime ed „Egged me on“ [Option „"Go on, then. I'll hold your hat."“]
   - -2 Freetime ed „Touched the hat“ [Option „Reach up and take his hat, so it doesn't get wet.“]
@@ -251,7 +251,7 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
 - cormac>ed +2 ab Tag 0 „friends“: Ed has signed the hut book four times in one week, each time for somewhere more dangerous. Cormac has started writing 'and back' after it i…
 
 Änderungen in Szenen:
-- Haltung ed→viktor +1 (Knew where the waterfall comes from) — `ferry_arrival` (Tag 1)
+- Haltung ed→viktor +1 (Knew where the waterfall comes from) — `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - Haltung viktor→ed +1 (Carries a second water bottle for him) — Freetime ed [Option „"Does Viktor mind you following him?"“]
 - Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
 - Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
@@ -263,28 +263,28 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
 
 ### Flags rund um Ed Venture (gesetzt → gelesen)
 
-- `chal_ed_no` ← `meet_ed` (Tag 1) → nirgends gelesen
-- `deck_skipped_ed` ← `meet_ed` (Tag 1) → nirgends gelesen
-- `ed_gave_smug_coin` ← `meet_ed` (Tag 1) → nirgends gelesen
-- `ed_gift_refused` ← `meet_ed` (Tag 1) → nirgends gelesen
-- `ed_hat_grab` ← `meet_ed` (Tag 1) → `meet_ed` (Tag 1)
-- `ed_map_offered` ← `meet_ed` (Tag 1) → `meet_ed` (Tag 1)
-- `ed_said_rope_man` ← `meet_ed` (Tag 1) → nirgends gelesen
-- `flag_ed_game` ← `meet_ed` (Tag 1) → `meet_ed` (Tag 1)
-- `pl_ed_bird` ← `pl_r1_opponents` (Tag 1) → nirgends gelesen
-- `rel_ed_viktor` ← `meet_viktor` (Tag 1) → nirgends gelesen
+- `chal_ed_no` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → nirgends gelesen
+- `deck_skipped_ed` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → nirgends gelesen
+- `ed_gave_smug_coin` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → nirgends gelesen
+- `ed_gift_refused` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → nirgends gelesen
+- `ed_hat_grab` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“)
+- `ed_map_offered` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“)
+- `ed_said_rope_man` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → nirgends gelesen
+- `flag_ed_game` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“)
+- `pl_ed_bird` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) → nirgends gelesen
+- `rel_ed_viktor` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) → nirgends gelesen
 - `t8_gus_ed` ← System 94-town-d.js → nirgends gelesen
-- `umb_ed_belt` ← `umb_ed_two` (Tag 16) → nirgends gelesen
-- `umb_ed_kept_out` ← `umb_fence` (Tag 4) → nirgends gelesen
-- `umb_ed_ledge` ← `umb_ed_two` (Tag 16) → nirgends gelesen
-- `umb_ed_silas` ← `umb_ed_two` (Tag 16) → nirgends gelesen
-- `umb_ed_steered` ← `umb_ed_two` (Tag 16) → nirgends gelesen
-- `umb_ed_two_asked` ← `umb_ed_two_ask` (Tag 15–23) → Logik in 58-arc1-inside.js
-- `umb_ed_two_no` ← `umb_ed_two_ask` (Tag 15–23) → nirgends gelesen
-- `umb_ed_two_q` ← `umb_ed_two_ask` (Tag 15–23) → nirgends gelesen
-- `umb_ed_two_yes` ← `umb_ed_two_ask` (Tag 15–23) → Logik in 58-arc1-inside.js
-- `umb_viktor_asked_ed` ← `umb_ed_two_ask` (Tag 15–23) → `umb_ed_two` (Tag 16)
-- `wager_isle_ed_won` ← `meet_ed` (Tag 1) → nirgends gelesen
+- `umb_ed_belt` ← `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) → nirgends gelesen
+- `umb_ed_kept_out` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) → nirgends gelesen
+- `umb_ed_ledge` ← `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) → nirgends gelesen
+- `umb_ed_silas` ← `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) → nirgends gelesen
+- `umb_ed_steered` ← `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) → nirgends gelesen
+- `umb_ed_two_asked` ← `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) → Logik in 58-arc1-inside.js
+- `umb_ed_two_no` ← `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) → nirgends gelesen
+- `umb_ed_two_q` ← `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) → nirgends gelesen
+- `umb_ed_two_yes` ← `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) → Logik in 58-arc1-inside.js
+- `umb_viktor_asked_ed` ← `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) → `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“)
+- `wager_isle_ed_won` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → nirgends gelesen
 
 Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
 <!-- GEN:END -->

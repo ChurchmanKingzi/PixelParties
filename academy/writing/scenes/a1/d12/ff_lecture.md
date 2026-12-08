@@ -34,9 +34,9 @@ Freya bleibt großzügig und lacht; die Abfuhr ist liebevoll und endgültig.
 - `ff_lecture` — 55-first-friday.js:352 · ~56 Wörter
 
 **Auslöser:**
-- aufgerufen von `ff_t_freya` in `ff_talks` (Tag 12)
-- aufgerufen von `ff_toasts` in `ff_toasts` (Tag 12)
-- aufgerufen von `ff_dawn` in `ff_dawn` (Tag 13)
+- aufgerufen von `ff_t_freya` in `ff_talks` (Tag 12, „Gespräche an der Cove“)
+- aufgerufen von `ff_toasts` in `ff_toasts` (Tag 12, „Freyas Toasts“)
+- aufgerufen von `ff_dawn` in `ff_dawn` (Tag 13, „Freya im Morgenwasser“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts
@@ -55,5 +55,5 @@ Freya bleibt großzügig und lacht; die Abfuhr ist liebevoll und endgültig.
 **Figuren (Anzahl Redezeilen):** freya (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `ff_lectured` → `ff_talks` (Tag 12), `ff_toasts` (Tag 12), `ff_dawn` (Tag 13)
+- `ff_lectured` → `ff_talks` (Tag 12, „Gespräche an der Cove“), `ff_toasts` (Tag 12, „Freyas Toasts“), `ff_dawn` (Tag 13, „Freya im Morgenwasser“)
 <!-- GEN:END -->

@@ -56,9 +56,9 @@ Episodisch, je Figur ein kurzes, eigenes Klangbild; warm und lustig, mit kleinen
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `ff_arrived` ← (Motor/Hülle oder nie gesetzt)
-- `ff_lectured` ← `ff_lecture` (Tag 12)
+- `ff_lectured` ← `ff_lecture` (Tag 12, „Freya eine Predigt halten“)
 - weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [Option „"Any rules for week two?"“]
-- `sf_lesson_glad` ← `sf_lesson` (Tag 6)
+- `sf_lesson_glad` ← `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
 
 **Entscheidungen des Spielers:**
 - `ff_t_freya` Auswahl
@@ -115,7 +115,7 @@ Episodisch, je Figur ein kurzes, eigenes Klangbild; warm und lustig, mit kleinen
 **Figuren (Anzahl Redezeilen):** saoirse (8), freya (7), hedda (6), sunny (6), cas (6), trixie (5), sammy (5)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12)
+- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
 - `ff_t_trixie` → Logik in 55-first-friday.js
 - `ff_t_hedda` → Logik in 55-first-friday.js
 - `ff_t_sunny` → Logik in 55-first-friday.js

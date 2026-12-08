@@ -37,8 +37,8 @@ Behaglich, wiederkehrend; Odalys als feste Größe.
 - Platz `commons_kitchen` (odalys) → `commons_supper`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `freya_open_secret` ← `freya_open` (Tag 4)
-- `freya_public_done` ← `freya_public` (Tag 3)
+- `freya_open_secret` ← `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
+- `freya_public_done` ← `freya_public` (Tag 7–26, „Freya flirtet beim Abendessen vor allen“)
 - $supper_day ← (Motor/Hülle oder nie gesetzt)
 - $supper_mark ← (Motor/Hülle oder nie gesetzt)
 

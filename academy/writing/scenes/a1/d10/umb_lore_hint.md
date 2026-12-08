@@ -37,8 +37,8 @@ Ed-Komik am Morgen, kurz.
 - Ereignis `umb_lore_hint` → `umb_lore_hint`, Tag 10 07:00–08:40
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_rope_held` ← `umb_gorge` (Tag 8)
-- `umb_viktor_wrist` ← `umb_wrist` (Tag 9)
+- `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
+- `umb_viktor_wrist` ← `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“)
 
 **Entscheidungen des Spielers:**
 - keine

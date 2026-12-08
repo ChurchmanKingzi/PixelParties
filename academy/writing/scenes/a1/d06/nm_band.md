@@ -42,7 +42,7 @@ Jahrmarktsleicht und komisch (Ringe „like a sheep“, der Hase „like a priso
 - Ereignis `nm_band` → `nm_band`, Tag 6 19:15–20:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `nm_lanterns_done` ← `nm_lanterns` (Tag 6)
+- `nm_lanterns_done` ← `nm_lanterns` (Tag 6, „Laternen auf dem alten Zollhof“)
 
 **Entscheidungen des Spielers:**
 - Auswahl

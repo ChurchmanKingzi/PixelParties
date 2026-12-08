@@ -48,16 +48,16 @@ Neugieriger Erkundungsgang bei Tageslicht, Komik durch Ed oder Leona; das Haus s
 - `umb_fence` — 56-arc1-closed.js:267 · ~1444 Wörter
 
 **Auslöser:**
-- aufgerufen von `umb_fence_ed` in `umb_fence_ed` (Tag 2–14)
-- aufgerufen von `umb_fence_teobalt` in `umb_fence_teobalt` (Tag 2–14)
+- aufgerufen von `umb_fence_ed` in `umb_fence_ed` (Tag 4–7, „Ed wartet am Zaun“)
+- aufgerufen von `umb_fence_teobalt` in `umb_fence_teobalt` (Tag 4–7, „Teobalt am Tor von Umbra House“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_ed` ← `meet_ed` (Tag 1); `supper_call` (Tag 1); `ferry_arrival` (Tag 1); `pl_r1_opponents` (Tag 1); +1
-- `met_leona` ← `row_b4` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `meet_leona` (Tag 1); +5
+- `met_ed` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +1
+- `met_leona` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_leona` (Tag 1, „Leona am Musterplan“); +5
 - `talk_ed_buddy` ← Freetime ed [Option „"I'll be your buddy. Daylight only."“ › wenn s.minutes >= 600]
 - `umb_ed_waiting` ← (Motor/Hülle oder nie gesetzt)
-- weiß `baylee_x_roof_straight` („He looked at Umbra House from the Quad and said the roof was straight…“) ← `or_tour_stations` (Tag 2)
-- weiß `silas_dislike_6` („Anyone rattling the Umbra padlock“) ← `or_tour_stations` (Tag 2)
+- weiß `baylee_x_roof_straight` („He looked at Umbra House from the Quad and said the roof was straight…“) ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
+- weiß `silas_dislike_6` („Anyone rattling the Umbra padlock“) ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
 
 **Entscheidungen des Spielers:**
 - Auswahl [Option „Walk the fence line.“ › wenn !(s.flags || {})[k] › wenn (s.vars || {}).umb_with =…]
@@ -80,9 +80,9 @@ Neugieriger Erkundungsgang bei Tageslicht, Komik durch Ed oder Leona; das Haus s
 **Figuren (Anzahl Redezeilen):** ed (9), leona (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_fence_seen` → `umb_fence_teobalt` (Tag 2–14), `umb_locks` (Tag 9), `umb_inquest` (Tag 3), `umb_star_fig` (Tag 24), Logik in 56-arc1-closed.js, Logik in 57-arc1-rope.js, +1
+- `umb_fence_seen` → `umb_fence_teobalt` (Tag 4–7, „Teobalt am Tor von Umbra House“), `umb_locks` (Tag 9–26, „Die Schlösser auf dem Kamm“), `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), Logik in 56-arc1-closed.js, Logik in 57-arc1-rope.js, +1
 - `umb_fence_walked` → Logik in 56-arc1-closed.js
-- `umb_fence_cut_seen` → `umb_scullery` (Tag 18)
-- `umb_rattled` → `umb_locks` (Tag 9), Logik in 56-arc1-closed.js
-- `umb_fence_roof` → `umb_fence_teobalt` (Tag 2–14), Logik in 56-arc1-closed.js
+- `umb_fence_cut_seen` → `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“)
+- `umb_rattled` → `umb_locks` (Tag 9–26, „Die Schlösser auf dem Kamm“), Logik in 56-arc1-closed.js
+- `umb_fence_roof` → `umb_fence_teobalt` (Tag 4–7, „Teobalt am Tor von Umbra House“), Logik in 56-arc1-closed.js
 <!-- GEN:END -->

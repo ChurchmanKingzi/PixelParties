@@ -70,22 +70,22 @@ Lebhaft, warm, voller Fotografen-Sprache und Selbstironie; kleine Pausen, die si
 - aufgerufen von `talkw_eve_pippa_tod` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `flag_georgie_played` ← `georgie_game` (Tag 1) [Option „Play her.“]
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `found_lenscap` ← `stern_wake` (Tag 1)
-- `georgie_wants_game_now` ← `meet_georgie` (Tag 1) [Option „"I'd like that game now, if you would. Nothing riding on it."…]; `ferry_pippa_georgie` (Tag 1) [Option „"Would you like a game, Georgie? Nothing riding on it, just f…]
-- `lenscap_returned` ← `pippa_lenscap` (Tag 1) [Option „Give Pippa the lens cap you found.“]
-- `met_pippa` ← `ferry_arrival` (Tag 1); `ferry_pippa_georgie` (Tag 1); `tod_night` (Tag 3); `pl_r2_opponents` (Tag 1); +4
-- `pg_met` ← `ferry_pippa_georgie` (Tag 1)
-- `pippa_film` ← `ferry_pippa_georgie` (Tag 1)
-- `pippa_photo_promised` ← `pippa_lenscap` (Tag 1) [Option „Give Pippa the lens cap you found.“]
-- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1); `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1)
-- `told_wildcard` ← `ferry_prologue` (Tag 1); `meet_nathan` (Tag 1) [Option „"Nathan. What do you think the R stands for?"“]; `meet_nathan` (Tag 1) [Option „"That's me, Nathan. Vance, R. Please don't announce it yet."“]; `lounge_first` (Tag 1); +2
-- `met_georgie` ← `ferry_arrival` (Tag 1); `meet_georgie` (Tag 1); `ferry_pippa_georgie` (Tag 1); `pl_r3_opponents` (Tag 1); +2
-- `pg_two_people` ← `ferry_pippa_georgie` (Tag 1) [Option „"Did you get that?" Ask Pippa, not her.“]
-- weiß `pippa_2` („She has appointed herself Georgie Santa's big sister and checks she h…“) ← `ferry_pippa_georgie` (Tag 1) [Option „"Does she always tell people how old you are?"“]; Freetime pippa; Freetime pippa [Option „"How did Georgie do?"“ › wenn !f(s)]; Freetime pippa [Option „"Georgie won all three, didn't she?"“ › wenn KNOWS(s, k)]
-- `pippa_photographed` ← `ferry_arrival` (Tag 1); Freetime pippa [Option „"Here. Give me the camera. You're in the light now."“ › wenn …]
+- `flag_georgie_played` ← `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `found_lenscap` ← `stern_wake` (Tag 1, „Am Kielwasser – Pippas Objektivdeckel“)
+- `georgie_wants_game_now` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „"I'd like that game now, if you would. Nothing riding on it."…]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Would you like a game, Georgie? Nothing riding on it, just f…]
+- `lenscap_returned` ← `pippa_lenscap` (Tag 1, „Pippa bekommt ihren Objektivdeckel zurück“) [Option „Give Pippa the lens cap you found.“]
+- `met_pippa` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); +4
+- `pg_met` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“)
+- `pippa_film` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“)
+- `pippa_photo_promised` ← `pippa_lenscap` (Tag 1, „Pippa bekommt ihren Objektivdeckel zurück“) [Option „Give Pippa the lens cap you found.“]
+- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `told_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"Nathan. What do you think the R stands for?"“]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"That's me, Nathan. Vance, R. Please don't announce it yet."“]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); +2
+- `met_georgie` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“); `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“); `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +2
+- `pg_two_people` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Did you get that?" Ask Pippa, not her.“]
+- weiß `pippa_2` („She has appointed herself Georgie Santa's big sister and checks she h…“) ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Does she always tell people how old you are?"“]; Freetime pippa; Freetime pippa [Option „"How did Georgie do?"“ › wenn !f(s)]; Freetime pippa [Option „"Georgie won all three, didn't she?"“ › wenn KNOWS(s, k)]
+- `pippa_photographed` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); Freetime pippa [Option „"Here. Give me the camera. You're in the light now."“ › wenn …]
 
 **Entscheidungen des Spielers:**
 - `ferry_pippa` Auswahl
@@ -184,10 +184,10 @@ Lebhaft, warm, voller Fotografen-Sprache und Selbstironie; kleine Pausen, die si
 **Figuren (Anzahl Redezeilen):** pippa (90), georgie (5)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `pg_from_pippa` → `meet_georgie` (Tag 1), `ferry_pippa_georgie` (Tag 1)
-- `georgie_wants_game_now` → `meet_georgie` (Tag 1), `georgie_game` (Tag 1)
+- `pg_from_pippa` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“)
+- `georgie_wants_game_now` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
 - weiß `pippa_x_true_photo` („In every roll she hopes for one picture where somebody looks just lik…“) → Freetime pippa
-- `pippa_owes_portrait` → `tod_night` (Tag 3), Freetime pippa
+- `pippa_owes_portrait` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime pippa
 - weiß `pippa_x_north_window` („She has a north-facing window in Rare Hall, the kindest thing anyone …“) → Freetime pippa
-- `isle_pippa_done` → `tod_night` (Tag 3)
+- `isle_pippa_done` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 <!-- GEN:END -->

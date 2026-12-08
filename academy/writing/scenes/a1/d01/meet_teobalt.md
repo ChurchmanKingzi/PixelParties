@@ -70,16 +70,16 @@ Höflich-pedantische Komik mit großer Wärme: Teobalt redet in nummerierten Pun
 - aufgerufen von `talkw_eve_teobalt_week2` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `found_stapler` ← `lounge_benches` (Tag 1)
-- `met_teobalt` ← `ferry_arrival` (Tag 1); `tf_notice` (Tag 2); `tf_coda` (Tag 12); `bf_figures` (Tag 5); +2
-- `stapler_returned` ← `teobalt_stapler` (Tag 1)
-- `teobalt_tuba_quest` ← `teobalt_stapler` (Tag 1)
-- weiß `teobalt_x_unloading_order` („He asked the captain three times about the unloading order, the third…“) ← `ferry_abel` (Tag 1) [Option „"Captain, when do we dock? I'd like to know how long I've got…]
-- `placement_done` ← `pl_final` (Tag 1)
-- `placement_won` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) >= 2]
-- weiß `maisie_1` („She has a workbench of projector parts on her bungalow porch, running…“) ← `row_boardwalk` (Tag 1); `row_b4` (Tag 1); `sf_lesson` (Tag 6); `meet_maisie` (Tag 1) [Sieg]; +3
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `found_stapler` ← `lounge_benches` (Tag 1, „Unter den Lounge-Bänken – Teobalts Hefter“)
+- `met_teobalt` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); `tf_coda` (Tag 10–26, „Bahnen in der Bucht“); `bf_figures` (Tag 5, „Kurze Worte am Feuer“); +2
+- `stapler_returned` ← `teobalt_stapler` (Tag 1, „Teobalts Tacker kommt zurück“)
+- `teobalt_tuba_quest` ← `teobalt_stapler` (Tag 1, „Teobalts Tacker kommt zurück“)
+- weiß `teobalt_x_unloading_order` („He asked the captain three times about the unloading order, the third…“) ← `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [Option „"Captain, when do we dock? I'd like to know how long I've got…]
+- `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
+- `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
+- weiß `maisie_1` („She has a workbench of projector parts on her bungalow porch, running…“) ← `row_boardwalk` (Tag 1, „Spaziergang über die Bungalow-Reihe“); `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“); `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) [Sieg]; +3
 
 **Entscheidungen des Spielers:**
 - `ferry_teobalt` Auswahl
@@ -204,15 +204,15 @@ Höflich-pedantische Komik mit großer Wärme: Teobalt redet in nummerierten Pun
 **Figuren (Anzahl Redezeilen):** teobalt (114), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- weiß `teobalt_x_unloading_order` („He asked the captain three times about the unloading order, the third…“) → `ferry_abel` (Tag 1)
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- weiß `teobalt_x_unloading_order` („He asked the captain three times about the unloading order, the third…“) → `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `teobalt_teal_noticed` → Logik in 93-talk-g3.js
-- `chat_teobalt_1` → `teobalt_stapler` (Tag 1)
-- `chat_teobalt_2` → `tf_beach` (Tag 5)
-- `chat_teobalt_x` → `tf_notice` (Tag 2)
+- `chat_teobalt_1` → `teobalt_stapler` (Tag 1, „Teobalts Tacker kommt zurück“)
+- `chat_teobalt_2` → `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“)
+- `chat_teobalt_x` → `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“)
 - `teobalt_thursday` → Freetime teobalt
-- `teobalt_list_told` → `teobalt_stapler` (Tag 1)
-- `has_unloading_list` → `ferry_arrival` (Tag 1)
-- `rel_junho_teobalt` → `tf_advice` (Tag 4), Freetime teobalt
-- `isle_teobalt_done` → `tf_notice` (Tag 2)
+- `teobalt_list_told` → `teobalt_stapler` (Tag 1, „Teobalts Tacker kommt zurück“)
+- `has_unloading_list` → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `rel_junho_teobalt` → `tf_advice` (Tag 4–5, „Plan für einen Zufall“), Freetime teobalt
+- `isle_teobalt_done` → `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“)
 <!-- GEN:END -->

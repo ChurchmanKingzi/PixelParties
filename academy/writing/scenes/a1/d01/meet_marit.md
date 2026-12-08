@@ -73,12 +73,12 @@ Laut, theatralisch, in Großbuchstaben – und darunter kurze, ehrliche Sätze i
 - aufgerufen von `talkw_eve_marit_tod` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `met_marit` ← `ferry_arrival` (Tag 1); `tod_night` (Tag 3); `or_lunch_tables` (Tag 2); `mn_marit` (Tag 11); +3
-- `placement_done` ← `pl_final` (Tag 1)
-- `placement_lost` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) < 2]
-- `placement_won` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) >= 2]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `met_marit` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); `mn_marit` (Tag 11, „Neben Marit im Kino“); +3
+- `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
+- `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
+- `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
 - `ferry_marit` Auswahl
@@ -200,9 +200,9 @@ Laut, theatralisch, in Großbuchstaben – und darunter kurze, ehrliche Sätze i
 **Figuren (Anzahl Redezeilen):** marit (116), nathan (2), baylee (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `marit_knows_stagefright` → `tod_night` (Tag 3), Freetime marit
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
-- `flag_marit_game` → `tod_night` (Tag 3)
+- `marit_knows_stagefright` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime marit
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `flag_marit_game` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - weiß `marit_6` („She keeps a notebook of other people's best lines and credits them wh…“) → Freetime marit
-- `marit_cast_rowan` → `tod_night` (Tag 3), `mn_marit` (Tag 11), Freetime marit, Logik in 93-talk-g3.js
+- `marit_cast_rowan` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `mn_marit` (Tag 11, „Neben Marit im Kino“), Freetime marit, Logik in 93-talk-g3.js
 <!-- GEN:END -->

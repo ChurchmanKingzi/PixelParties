@@ -53,12 +53,12 @@ Ernst und still, getragen von Viktor; Rauschen des Wassers statt Pathos. Rowan b
 - Platz `waterfall` (viktor) → `umb_journal`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_courier_index` ← `umb_yearbook` (Tag 4)
-- `umb_ferry_stub` ← `umb_pawn` (Tag 6) [Option „"Whose was it?"“ › wenn !(s.flags || {})[k] › Option „"They?"“]
-- `umb_rope_held` ← `umb_gorge` (Tag 8)
-- `umb_ruins_night` ← `umb_ruins_night` (Tag 15)
-- `umb_yearbook_copied` ← `umb_yearbook` (Tag 4) [Option „Copy the scrap of caption into your notebook.“]
-- `umb_yearbook_exact` ← `umb_yearbook` (Tag 4) [Option „Put it back exactly: a finger's width out of line.“]
+- `umb_courier_index` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
+- `umb_ferry_stub` ← `umb_pawn` (Tag 6–26, „Das Pfandhaus und der Fährschein“) [Option „"Whose was it?"“ › wenn !(s.flags || {})[k] › Option „"They?"“]
+- `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
+- `umb_ruins_night` ← `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“)
+- `umb_yearbook_copied` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“) [Option „Copy the scrap of caption into your notebook.“]
+- `umb_yearbook_exact` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“) [Option „Put it back exactly: a finger's width out of line.“]
 - hat gehört `viktor:rowan_fear` ← (Motor/Hülle oder nie gesetzt)
 - hat gehört `viktor:rowan_x_hands_shake` ← (Motor/Hülle oder nie gesetzt)
 - hat gehört `viktor:rowan_x_online_handle` ← (Motor/Hülle oder nie gesetzt)
@@ -99,10 +99,10 @@ Ernst und still, getragen von Viktor; Rauschen des Wassers statt Pathos. Rowan b
 **Figuren (Anzahl Redezeilen):** viktor (28)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `viktor_journal_seen` → `umb_pawn` (Tag 6), `umb_field` (Tag 13), `umb_ruins_night` (Tag 15), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js
-- weiß `viktor_x_imogen_line` („The last line of his father's journal names 'Imogen', Professor Ashdo…“) → `umb_field` (Tag 13)
+- `viktor_journal_seen` → `umb_pawn` (Tag 6–26, „Das Pfandhaus und der Fährschein“), `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“), `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js
+- weiß `viktor_x_imogen_line` („The last line of his father's journal names 'Imogen', Professor Ashdo…“) → `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“)
 - `umb_viktor_has_courier` → Logik in 57-arc1-rope.js
 - `umb_viktor_has_stub` → Logik in 57-arc1-rope.js
 - `umb_viktor_has_yearbook` → Logik in 57-arc1-rope.js
-- `umb_owes_secret` → `umb_storm` (Tag 23)
+- `umb_owes_secret` → `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“)
 <!-- GEN:END -->

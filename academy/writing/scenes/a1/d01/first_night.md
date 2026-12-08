@@ -42,7 +42,7 @@ Leise, zärtlich, komisch; die erste echte Nähe unter den Mitbewohnern. Musik �
 - Ereignis `pp_first_night_late` → `first_night`, Tag 1 23:00
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `supper_done` ← `supper_call` (Tag 1)
+- `supper_done` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
 - $placement_r3 ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
@@ -69,7 +69,7 @@ Leise, zärtlich, komisch; die erste echte Nähe unter den Mitbewohnern. Musik �
 **Figuren (Anzahl Redezeilen):** nathan (13), baylee (6)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- $aff_nathan → `ferry_arrival` (Tag 1)
-- $aff_baylee → `ferry_arrival` (Tag 1)
-- `day1_complete` → `sleep` (Tag 1)
+- $aff_nathan → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- $aff_baylee → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `day1_complete` → `sleep` (täglich, „Schlafen und Aufwachen“)
 <!-- GEN:END -->

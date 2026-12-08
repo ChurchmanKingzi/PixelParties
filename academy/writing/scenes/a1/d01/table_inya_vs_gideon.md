@@ -40,15 +40,15 @@ Rowan als Zuschauer mit Herzklopfen; langsame, zählende Prosa (Zug drei, vier, 
 - `table_inya_vs_gideon` — 33-lounge-a.js:2070 · ~419 Wörter
 
 **Auslöser:**
-- aufgerufen von `table_rowan_vs_inya` in `table_rowan_vs_inya` (Tag 1)
-- aufgerufen von `table_vouch` in `table_vouch` (Tag 1)
+- aufgerufen von `table_rowan_vs_inya` in `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“)
+- aufgerufen von `table_vouch` in `table_vouch` (Tag 1, „Rowan bürgt für Inya“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `deck_known_gideon` ← `meet_gideon` (Tag 1)
-- `inya_has_tip` ← `meet_inya` (Tag 1) [Option „"He never attacks first. If you ever get your game, make him …]
-- `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1) [Niederlage]
-- `saw_counter` ← `lounge_watch` (Tag 1); `lounge_binder` (Tag 1); `meet_tomi` (Tag 1) [Option „"You write down every game at that table. What have you got o…]; `meet_ashton` (Tag 1) [Option „"You said you lost at the lounge table. What happened down th…]
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Niederlage]; `table_settle` (Tag 1); +1
+- `deck_known_gideon` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)
+- `inya_has_tip` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"He never attacks first. If you ever get your game, make him …]
+- `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Niederlage]
+- `saw_counter` ← `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“); `lounge_binder` (Tag 1, „Tomis Tauschordner und das Notizbuch“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"You write down every game at that table. What have you got o…]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"You said you lost at the lounge table. What happened down th…]
+- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“); +1
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -77,9 +77,9 @@ Rowan als Zuschauer mit Herzklopfen; langsame, zählende Prosa (Zug drei, vier, 
 **Figuren (Anzahl Redezeilen):** inya (6), gideon (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `inya_has_tip` → `meet_inya` (Tag 1)
-- `told_inya_patience` → `ferry_docks` (Tag 1)
-- `ferry_inya_won` → `meet_gideon` (Tag 1), `meet_inya` (Tag 1), `meet_tomi` (Tag 1), `table_payout` (Tag 1), `meet_ashton` (Tag 1), `ferry_docks` (Tag 1), +3
-- `ferry_inya_lost` → `meet_gideon` (Tag 1), `meet_tomi` (Tag 1), `table_default` (Tag 1), `table_payout` (Tag 1), `ferry_docks` (Tag 1), `meet_inya` (Tag 1), +3
-- `table_resolved` → `lounge_first` (Tag 1), `lounge_watch` (Tag 1), `meet_gideon` (Tag 1), `meet_inya` (Tag 1), `meet_tomi` (Tag 1), `meet_magnus` (Tag 1), +11
+- `inya_has_tip` → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
+- `told_inya_patience` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `ferry_inya_won` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), +3
+- `ferry_inya_lost` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_default` (Tag 1, „Gideon schließt den Tisch“), `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), +3
+- `table_resolved` → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), +11
 <!-- GEN:END -->

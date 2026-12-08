@@ -74,16 +74,16 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 - aufgerufen von `talkw_eve_jessica_tod` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ashton_says_ended` ← `meet_ashton` (Tag 1) [Option „"She told me about the season in the city. And the letter."“ …]; `meet_ashton` (Tag 1) [Option „"Why her? She's barely looked at you."“ › wenn !chat_ashton_3]
-- `ashton_sent_hello` ← `meet_ashton` (Tag 1) [Option „"I'm going to walk over that way. Any message?"“ › wenn !asht…]
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `found_duffel` ← `stern_cage` (Tag 1)
-- `met_ashton` ← `meet_ashton` (Tag 1); `ferry_arrival` (Tag 1); `tod_night` (Tag 3); `pl_r1_opponents` (Tag 1); +3
-- `met_jessica` ← `placement_r2` (Tag 1); `ferry_arrival` (Tag 1); `tod_night` (Tag 3); `pl_r1_opponents` (Tag 1) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +3
-- `cas_heard` ← `meet_ashton` (Tag 1); `meet_cas` (Tag 1)
-- `met_cas` ← `meet_cas` (Tag 1); `ff_talks` (Tag 12); Freetime cas
-- `placement_done` ← `pl_final` (Tag 1)
+- `ashton_says_ended` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"She told me about the season in the city. And the letter."“ …]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"Why her? She's barely looked at you."“ › wenn !chat_ashton_3]
+- `ashton_sent_hello` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"I'm going to walk over that way. Any message?"“ › wenn !asht…]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `found_duffel` ← `stern_cage` (Tag 1, „Der Gepäckkäfig am Heck“)
+- `met_ashton` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +3
+- `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +3
+- `cas_heard` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“); `meet_cas` (Tag 1, „Cas kommentiert das Heck“)
+- `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“); `ff_talks` (Tag 12, „Gespräche an der Cove“); Freetime cas
+- `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 
 **Entscheidungen des Spielers:**
 - `ferry_jessica` Auswahl
@@ -199,8 +199,8 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 **Figuren (Anzahl Redezeilen):** jessica (118), nathan (2), ashton (1), baylee (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `jessica_ex_known` → `meet_ashton` (Tag 1), `meet_cas` (Tag 1), `tod_night` (Tag 3)
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- `jessica_ex_known` → `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `jessica_sat` → Logik in 42-truth-or-dare.js
 - weiß `jessica_like_1` („Being formally invited: a time, a place, a plan“) → Freetime jessica
 <!-- GEN:END -->

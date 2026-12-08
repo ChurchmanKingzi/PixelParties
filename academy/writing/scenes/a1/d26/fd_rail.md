@@ -50,5 +50,5 @@ Zuschauerperspektive, komisch und warm; Nathans Begeisterung trägt alles.
 **Figuren (Anzahl Redezeilen):** nathan (2), dex (1), mika (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `fd_railed` → `fd_walk` (Tag 26)
+- `fd_railed` → `fd_walk` (Tag 26, „Heimweg mit Nathan“)
 <!-- GEN:END -->

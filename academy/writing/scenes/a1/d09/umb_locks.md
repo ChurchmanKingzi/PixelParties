@@ -46,9 +46,9 @@ Wortkarge Vertrauensprobe unter freiem Himmel; Silas spricht in Wetter und Handg
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_fence_seen` ← `umb_fence` (Tag 4)
-- `umb_rattled` ← `umb_fence` (Tag 4) [Option „Rattle the padlock.“ › wenn !(s.flags || {})[k]]
-- `umb_rope_held` ← `umb_gorge` (Tag 8)
+- `umb_fence_seen` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“)
+- `umb_rattled` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) [Option „Rattle the padlock.“ › wenn !(s.flags || {})[k]]
+- `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -79,7 +79,7 @@ Wortkarge Vertrauensprobe unter freiem Himmel; Silas spricht in Wetter und Handg
 **Figuren (Anzahl Redezeilen):** silas (15)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_reached_ring` → `umb_door` (Tag 25), Logik in 59-arc1-door.js
+- `umb_reached_ring` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“), Logik in 59-arc1-door.js
 - `umb_lied_silas` → Logik in 59-arc1-door.js
 - `umb_locks_done` → Logik in 57-arc1-rope.js
 <!-- GEN:END -->

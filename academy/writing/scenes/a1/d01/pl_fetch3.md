@@ -37,7 +37,7 @@ Knapp, mit leiser Komik.
 - Ereignis `pl_fetch3` → `pl_fetch3`, Tag 1
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `pl_r3_called` ← `pl_call3` (Tag 1) [Option „"Tell them I'm on my way."“]; `pl_call3` (Tag 1) [Option „"One more minute."“]
+- `pl_r3_called` ← `pl_call3` (Tag 1, „Aufruf zu Runde 3“) [Option „"Tell them I'm on my way."“]; `pl_call3` (Tag 1, „Aufruf zu Runde 3“) [Option „"One more minute."“]
 
 **Entscheidungen des Spielers:**
 - keine
@@ -49,5 +49,5 @@ Knapp, mit leiser Komik.
 **Figuren (Anzahl Redezeilen):** zeynep (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `pl_r3_late` → `placement_r3` (Tag 1)
+- `pl_r3_late` → `placement_r3` (Tag 1, „Placement Runde 3“)
 <!-- GEN:END -->

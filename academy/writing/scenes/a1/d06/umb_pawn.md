@@ -42,8 +42,8 @@ Staubige Ladenatmosphäre, wortkarg; der Pfandleiher ist ein Spieler ohne Eile. 
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_yearbook_seen` ← `umb_yearbook` (Tag 4)
-- `viktor_journal_seen` ← `umb_journal` (Tag 11)
+- `umb_yearbook_seen` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
+- `viktor_journal_seen` ← `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
 
 **Entscheidungen des Spielers:**
 - Auswahl [Option „"Whose was it?"“ › wenn !(s.flags || {})[k]]
@@ -60,5 +60,5 @@ Staubige Ladenatmosphäre, wortkarg; der Pfandleiher ist ein Spieler ohne Eile. 
 **Figuren (Anzahl Redezeilen):** tomi (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_ferry_stub` → `umb_journal` (Tag 11), Logik in 57-arc1-rope.js
+- `umb_ferry_stub` → `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“), Logik in 57-arc1-rope.js
 <!-- GEN:END -->

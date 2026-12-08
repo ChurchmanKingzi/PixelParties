@@ -34,8 +34,8 @@ Trocken-freundlich.
 - `or_meet` — 51-orientation-tours.js:484 · ~125 Wörter
 
 **Auslöser:**
-- aufgerufen von `or_tav_brk` in `or_tav_brk` (Tag 2)
-- aufgerufen von `or_call` in `or_call` (Tag 2)
+- aufgerufen von `or_tav_brk` in `or_tav_brk` (Tag 2, „Tavita wartet am Arena-Treffpunkt“)
+- aufgerufen von `or_call` in `or_call` (Tag 2, „Ruf zum Treffpunkt nach der Pause“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts

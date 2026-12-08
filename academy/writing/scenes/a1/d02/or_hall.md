@@ -249,9 +249,9 @@ Eine lange, gut getaktete Ensembleszene. Die Redner sind trocken-komisch, jede m
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `or_hall_partial` → Logik in 50-orientation.js, Logik in 51-orientation-tours.js
-- weiß `vicar_x_umbra_closed` („She told the first-years that Umbra House on the north ridge is close…“) → `umb_vicar_walk` (Tag 2–14)
-- `or_charter_signed` → `or_tour_stations` (Tag 2), `or_lunch_tables` (Tag 2), `umb_yearbook` (Tag 4)
-- weiß `santangel_x_season_rules` („He opened Season 1 from the clock-tower steps: ranked challenges with…“) → `or_board_read` (Tag 2)
+- weiß `vicar_x_umbra_closed` („She told the first-years that Umbra House on the north ridge is close…“) → `umb_vicar_walk` (Tag 3–26, „Der Morgenrundgang der Kanzlerin“)
+- `or_charter_signed` → `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“), `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“), `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
+- weiß `santangel_x_season_rules` („He opened Season 1 from the clock-tower steps: ranked challenges with…“) → `or_board_read` (Tag 2, „Die Ladder-Tafel in Ruhe lesen“)
 - weiß `octavia_x_council_hours` („The student council takes petitions at noon on weekdays and sits on M…“) → Freetime octavia
 - `or_hall_done` → Logik in 50-orientation.js, Logik in 51-orientation-tours.js
 <!-- GEN:END -->

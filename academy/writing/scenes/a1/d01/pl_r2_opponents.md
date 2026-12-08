@@ -91,11 +91,11 @@ Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 - … und 6 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `pl_locust_back` ← `pl_r1_opponents` (Tag 1) [Option „Give her the Locust from the carpet.“ › wenn pl_has_locust &&…]
-- `pl_locust_zeynep` ← `placement_r2` (Tag 1) [wenn pl_has_locust && !pl_locust_back]
-- `pl1_tomi_seen` ← `pl_r1_opponents` (Tag 1)
-- `pla1_freya-viktor` ← `pl_r1_watch` (Tag 1)
-- `pl1_tobias_seen` ← `pl_r1_opponents` (Tag 1)
+- `pl_locust_back` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „Give her the Locust from the carpet.“ › wenn pl_has_locust &&…]
+- `pl_locust_zeynep` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn pl_has_locust && !pl_locust_back]
+- `pl1_tomi_seen` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
+- `pla1_freya-viktor` ← `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“)
+- `pl1_tobias_seen` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
 - $pl_enc ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
@@ -203,25 +203,25 @@ Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 **Figuren (Anzahl Redezeilen):** nathan (12), pippa (12), freddie (12), rana (9), tomi (9), livvie (7), hedda (7), leona (7), gideon (7), sammy (6), trixie (6), maisie (6), jessica (6), baylee (5), inya (4), eberhart (4), sunny (4), fiona (4), rox (3), dmitri (3), freya (3), tobias (3), noor (3), anni (3), eloise (2), branden (2), georgie (2), magnus (2), ashton (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `pl_rox_asked` → `pl_r1_opponents` (Tag 1)
-- `pl_locust_back` → `placement_r2` (Tag 1), `pl_r1_opponents` (Tag 1)
+- `pl_rox_asked` → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
+- `pl_locust_back` → `placement_r2` (Tag 1, „Placement Runde 2“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
 - weiß `rana_x_hung_sheet` („She has hung a sheet round her bed in Bungalow 3 to shut her roommate…“) → Freetime rana
-- weiß `livvie_2` („She is here on a one-year scholarship and has to find next year's tui…“) → `meet_livvie` (Tag 1), Freetime livvie
+- weiß `livvie_2` („She is here on a one-year scholarship and has to find next year's tui…“) → `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), Freetime livvie
 - weiß `hedda_4` („She starts a new petition roughly every week and actually collects th…“) → Freetime teobalt
 - weiß `hedda_x_keeps_petitions` („She keeps every petition; somebody has to.“) → Freetime hedda
 - weiß `maisie_x_humming_box` („She warned the staff that the junction box at Dome 2 hums flat, and n…“) → Freetime maisie
 - weiß `leona_13` („She is devoted to classic detective novels (Agatha Christie, S. S. va…“) → Freetime leona
 - `pl2_eloise` → Logik in 47-placement-afternoon.js
 - `pl2_eberhart` → Freetime eberhart, Logik in 47-placement-afternoon.js
-- weiß `branden_4` („He has asked Georgie for a game at every nationals since he was eight…“) → `pl_r1_opponents` (Tag 1), Freetime branden
+- weiß `branden_4` („He has asked Georgie for a game at every nationals since he was eight…“) → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Freetime branden
 - `pl2_branden` → Logik in 47-placement-afternoon.js
 - `pl2_sunny` → Logik in 47-placement-afternoon.js
 - `pl2_georgie` → Logik in 47-placement-afternoon.js
 - `pl2_magnus` → Logik in 47-placement-afternoon.js
 - `pl2_ashton` → Logik in 47-placement-afternoon.js
 - `pl2_jessica` → Logik in 47-placement-afternoon.js
-- weiß `fiona_4` („Her deck throws its own demons away and brings them back, and it is f…“) → `supper_call` (Tag 1)
-- `pl2_fiona` → `placement_r2` (Tag 1), Logik in 47-placement-afternoon.js
+- weiß `fiona_4` („Her deck throws its own demons away and brings them back, and it is f…“) → `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
+- `pl2_fiona` → `placement_r2` (Tag 1, „Placement Runde 2“), Logik in 47-placement-afternoon.js
 - `pl2_freya` → Freetime freya, Logik in 47-placement-afternoon.js
 - `pl2_tobias` → Freetime tobias, Logik in 47-placement-afternoon.js
 - `pl2_noor` → Logik in 47-placement-afternoon.js

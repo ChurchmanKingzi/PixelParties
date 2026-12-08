@@ -43,14 +43,14 @@ Laut, schnell, kompromisslos und dabei komisch; Hedda trägt die Szene mit Feuer
 
 **Auslöser:**
 - Platz `ferry_stern` (hedda) → `ferry_hedda`
-- aufgerufen von `chat_row_b2` in `row_b2` (Tag 1)
+- aufgerufen von `chat_row_b2` in `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1)
-- `follow_nathan` ← `ferry_prologue` (Tag 1)
-- `hedda_signed` ← `row_b2` (Tag 1) [Option „Stay with Hedda and her banner.“ › wenn !chat_hedda_done › Op…]
-- `met_hedda` ← `row_b2` (Tag 1); `placement_r2` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); +5
-- `hedda_sausage_joke` ← `row_b2` (Tag 1) [Option „"Is the sausage a witness, or a defendant?"“]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `hedda_signed` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [Option „Stay with Hedda and her banner.“ › wenn !chat_hedda_done › Op…]
+- `met_hedda` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“); `placement_r2` (Tag 1, „Placement Runde 2“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +5
+- `hedda_sausage_joke` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [Option „"Is the sausage a witness, or a defendant?"“]
 
 **Entscheidungen des Spielers:**
 - `ferry_hedda` Auswahl
@@ -125,8 +125,8 @@ Laut, schnell, kompromisslos und dabei komisch; Hedda trägt die Szene mit Feuer
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `hedda_4` („She starts a new petition roughly every week and actually collects th…“) → Freetime teobalt
-- `hedda_signed` → `row_b2` (Tag 1), `ferry_arrival` (Tag 1), `tod_night` (Tag 3), Freetime hedda, Logik in 37-bridge.js, Logik in 42-truth-or-dare.js, +1
-- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- `hedda_signed` → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime hedda, Logik in 37-bridge.js, Logik in 42-truth-or-dare.js, +1
+- $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `hedda_5` („She counts the birds on the island every morning and keeps the figure…“) → Freetime hedda
-- `hedda_signed_bet` → `row_b2` (Tag 1), Logik in 37-bridge.js
+- `hedda_signed_bet` → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), Logik in 37-bridge.js
 <!-- GEN:END -->

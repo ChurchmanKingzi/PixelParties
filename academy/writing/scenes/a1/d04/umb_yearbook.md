@@ -49,8 +49,8 @@ Leise Bibliotheksszene, langsames Tempo, Fund durch genaues Hinsehen; kein Gruse
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `or_charter_signed` ← `or_hall` (Tag 2)
-- `umb_rollcall_done` ← `umb_rollcall` (Tag 3)
+- `or_charter_signed` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“)
+- `umb_rollcall_done` ← `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“)
 
 **Entscheidungen des Spielers:**
 - `umb_yearbook` Auswahl
@@ -73,8 +73,8 @@ Leise Bibliotheksszene, langsames Tempo, Fund durch genaues Hinsehen; kein Gruse
 **Figuren (Anzahl Redezeilen):** shirin (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_yearbook_seen` → `umb_mulligan` (Tag 6), `umb_pawn` (Tag 6), `umb_inquest` (Tag 3), `umb_field` (Tag 13), `umb_boat` (Tag 15), Logik in 56-arc1-closed.js, +2
-- `umb_yearbook_copied` → `umb_journal` (Tag 11), Logik in 57-arc1-rope.js
-- `umb_yearbook_exact` → `umb_journal` (Tag 11)
-- `umb_courier_index` → `umb_journal` (Tag 11), `umb_scullery` (Tag 18), Logik in 56-arc1-closed.js, Logik in 57-arc1-rope.js
+- `umb_yearbook_seen` → `umb_mulligan` (Tag 6–20, „Viktor in der Mulligan“), `umb_pawn` (Tag 6–26, „Das Pfandhaus und der Fährschein“), `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“), `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“), `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“), Logik in 56-arc1-closed.js, +2
+- `umb_yearbook_copied` → `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“), Logik in 57-arc1-rope.js
+- `umb_yearbook_exact` → `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
+- `umb_courier_index` → `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“), `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“), Logik in 56-arc1-closed.js, Logik in 57-arc1-rope.js
 <!-- GEN:END -->

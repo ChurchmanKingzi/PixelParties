@@ -37,9 +37,9 @@ Kurz, karg, fast lautlos; die Wärme liegt im Moment, in dem Ranas Abwehr beim K
 - `answer_rana` — 37-bridge.js:781 · ~255 Wörter
 
 **Auslöser:**
-- aufgerufen von `ferry_rana` in `meet_rana` (Tag 1)
-- aufgerufen von `deck_rana` in `meet_rana` (Tag 1)
-- aufgerufen von `chat_rana` in `meet_rana` (Tag 1)
+- aufgerufen von `ferry_rana` in `meet_rana` (Tag 1, „Rana auf der Eisentreppe“)
+- aufgerufen von `deck_rana` in `meet_rana` (Tag 1, „Rana auf der Eisentreppe“)
+- aufgerufen von `chat_rana` in `meet_rana` (Tag 1, „Rana auf der Eisentreppe“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts

@@ -39,9 +39,9 @@ Stiller Morgen, präzise Komik der Pedanterie; die Kanzlerin trägt die Szene mi
 - Ereignis `umb_vicar_walk` → `umb_vicar_walk` 07:00–07:40
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_vicar` ← `ferry_docks` (Tag 1)
-- weiß `tavita_x_umbra` („On the orientation tour he pointed out Umbra House on the north ridge…“) ← `or_tour_stations` (Tag 2)
-- weiß `vicar_x_umbra_closed` („She told the first-years that Umbra House on the north ridge is close…“) ← `or_hall` (Tag 2)
+- `met_vicar` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- weiß `tavita_x_umbra` („On the orientation tour he pointed out Umbra House on the north ridge…“) ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
+- weiß `vicar_x_umbra_closed` („She told the first-years that Umbra House on the north ridge is close…“) ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“)
 
 **Entscheidungen des Spielers:**
 - Auswahl

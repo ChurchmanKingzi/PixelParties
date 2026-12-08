@@ -90,8 +90,8 @@ Panorama des Jahrgangs, kurze, pointierte Tischszenen.
 - … und 34 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `georgie_bench_promise` ← `meet_georgie` (Tag 1) [Option „"Would it help to have a friendly face on the benches?"“]
-- `pl_georgie_bench` ← `pl_r2_watch` (Tag 1) [wenn georgie_bench_promise]; `pl_r3_watch` (Tag 1) [wenn georgie_bench_promise]
+- `georgie_bench_promise` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „"Would it help to have a friendly face on the benches?"“]
+- `pl_georgie_bench` ← `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn georgie_bench_promise]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn georgie_bench_promise]
 
 **Entscheidungen des Spielers:**
 - `pla1_freya-viktor` Auswahl
@@ -164,10 +164,10 @@ Panorama des Jahrgangs, kurze, pointierte Tischszenen.
 **Figuren (Anzahl Redezeilen):** trixie (6), dmitri (4), livvie (4), cas (4), freya (4), junho (3), marit (3), noor (3), mikoto (3), sunny (3), pippa (3), ed (2), leona (2), viktor (2), eberhart (2), eloise (2), anni (2), gideon (2), rafa (2), victoria (2), teobalt (2), baylee (2), magnus (2), hedda (1), nathan (1), tobias (1), fiona (1), sammy (1), branden (1), maisie (1), freddie (1), tomi (1), inya (1), ashton (1), jessica (1), georgie (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `plw1_pippa-victoria` → `pl_r2_watch` (Tag 1)
-- `plw1_teobalt-cas` → `pl_r3_watch` (Tag 1)
-- `pl_georgie_bench` → `pl_r2_watch` (Tag 1), `pl_r3_watch` (Tag 1), `pl_r3_opponents` (Tag 1), Logik in 47-placement-afternoon.js
-- `plw1_georgie-magnus` → `pl_r2_watch` (Tag 1)
-- `pla1_pippa-victoria` → `pl_r2_watch` (Tag 1)
-- `pla1_freya-viktor` → `pl_r2_opponents` (Tag 1)
+- `plw1_pippa-victoria` → `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“)
+- `plw1_teobalt-cas` → `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“)
+- `pl_georgie_bench` → `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“), `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“), `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Logik in 47-placement-afternoon.js
+- `plw1_georgie-magnus` → `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“)
+- `pla1_pippa-victoria` → `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“)
+- `pla1_freya-viktor` → `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
 <!-- GEN:END -->

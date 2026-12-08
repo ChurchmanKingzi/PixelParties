@@ -37,7 +37,7 @@ Trocken, unerbittlich höflich; Zeynep ist nicht außer Atem, „which is someho
 - Ereignis `pl_fetch2` → `pl_fetch2`, Tag 1
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `pl_r2_called` ← `pl_call2` (Tag 1) [Option „"Tell them I'm on my way."“]; `pl_call2` (Tag 1) [Option „"One more minute."“]
+- `pl_r2_called` ← `pl_call2` (Tag 1, „Aufruf zu Runde 2“) [Option „"Tell them I'm on my way."“]; `pl_call2` (Tag 1, „Aufruf zu Runde 2“) [Option „"One more minute."“]
 
 **Entscheidungen des Spielers:**
 - keine
@@ -50,5 +50,5 @@ Trocken, unerbittlich höflich; Zeynep ist nicht außer Atem, „which is someho
 **Figuren (Anzahl Redezeilen):** zeynep (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `pl_r2_late` → `placement_r2` (Tag 1), `placement_r3` (Tag 1)
+- `pl_r2_late` → `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“)
 <!-- GEN:END -->

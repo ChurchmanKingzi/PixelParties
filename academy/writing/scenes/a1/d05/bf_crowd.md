@@ -40,8 +40,8 @@ Großes Ensemble im Vorbeigehen, jede Figur mit einem Auftrittsbild. Leicht, fes
 - Ereignis `bf_crowd` → `bf_crowd`, Tag 5 19:20–20:15
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `bf_attended` ← `bf_wall` (Tag 5) [Option „Go down after all.“]
-- `date_pippa_met` ← `date_pippa` (Tag 5)
+- `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
+- `date_pippa_met` ← `date_pippa` (Tag 5, „Das Date mit Pippa“)
 
 **Entscheidungen des Spielers:**
 - Auswahl

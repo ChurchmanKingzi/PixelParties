@@ -102,11 +102,11 @@ Wie Pause 1 und 2, letzte Spannung.
 - … und 82 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `plw1_teobalt-cas` ← `pl_r1_watch` (Tag 1)
-- `plw2_cas-victoria` ← `pl_r2_watch` (Tag 1)
-- `georgie_bench_promise` ← `meet_georgie` (Tag 1) [Option „"Would it help to have a friendly face on the benches?"“]
-- `pl_georgie_bench` ← `pl_r1_watch` (Tag 1) [wenn georgie_bench_promise]; `pl_r2_watch` (Tag 1) [wenn georgie_bench_promise]
-- `pl1_ed_seen` ← `pl_r1_opponents` (Tag 1)
+- `plw1_teobalt-cas` ← `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“)
+- `plw2_cas-victoria` ← `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“)
+- `georgie_bench_promise` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „"Would it help to have a friendly face on the benches?"“]
+- `pl_georgie_bench` ← `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn georgie_bench_promise]; `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn georgie_bench_promise]
+- `pl1_ed_seen` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
 
 **Entscheidungen des Spielers:**
 - keine
@@ -177,7 +177,7 @@ Wie Pause 1 und 2, letzte Spannung.
 **Figuren (Anzahl Redezeilen):** teobalt (4), branden (4), pippa (3), ed (3), eloise (3), ashton (3), noor (2), cas (2), victoria (2), viktor (2), junho (2), georgie (2), marit (2), mikoto (2), eberhart (2), sunny (2), rana (1), tomi (1), inya (1), nathan (1), hana (1), rafa (1), gideon (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `pl_georgie_bench` → `pl_r1_watch` (Tag 1), `pl_r2_watch` (Tag 1), `pl_r3_opponents` (Tag 1), Logik in 47-placement-afternoon.js
+- `pl_georgie_bench` → `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“), `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“), `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Logik in 47-placement-afternoon.js
 - weiß `georgie_x_placement` („She went 3–0 in the placements.“) → Freetime pippa
-- weiß `branden_4` („He has asked Georgie for a game at every nationals since he was eight…“) → `pl_r1_opponents` (Tag 1), Freetime branden
+- weiß `branden_4` („He has asked Georgie for a game at every nationals since he was eight…“) → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Freetime branden
 <!-- GEN:END -->

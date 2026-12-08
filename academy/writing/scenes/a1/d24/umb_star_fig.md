@@ -62,18 +62,18 @@ Schöne, stille Nacht mit leiser Komik (Georgie, Noor, Pippa), in die ein einzig
 - Platz `old_observatory` (viktor) → `umb_star_fig`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_fence_seen` ← `umb_fence` (Tag 4)
-- `umb_ghost_seen` ← `umb_ghost_watch` (Tag 22)
-- `umb_ghost_was_us` ← `umb_ghost_inside` (Tag 22)
-- `umb_hinges_oiled` ← `umb_scullery` (Tag 18) [Option „"Lift it off its hinges."“ › wenn !(s.flags || {})[k]]
+- `umb_fence_seen` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“)
+- `umb_ghost_seen` ← `umb_ghost_watch` (Tag 22, „Geisterwache auf dem Quad“)
+- `umb_ghost_was_us` ← `umb_ghost_inside` (Tag 22, „Wache unter dem Baum, während der Quad zusieht“)
+- `umb_hinges_oiled` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"Lift it off its hinges."“ › wenn !(s.flags || {})[k]]
 - `umb_lamp_seen` ← (Motor/Hülle oder nie gesetzt)
-- `umb_lookout` ← `umb_scullery` (Tag 18) [Option „"I'll keep watch."“]
-- `umb_saw_room9_door` ← `umb_scullery` (Tag 18)
+- `umb_lookout` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'll keep watch."“]
+- `umb_saw_room9_door` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“)
 - `umb_star_done` ← (Motor/Hülle oder nie gesetzt)
-- `umb_star_heard` ← `umb_star_tip` (Tag 24)
+- `umb_star_heard` ← `umb_star_tip` (Tag 24, „Dmitris Tipp: klare Nacht“)
 - `umb_star_late` ← (Motor/Hülle oder nie gesetzt)
-- `umbra_entered` ← `umb_scullery` (Tag 18)
-- `viktor_cut_off` ← `umb_hearing` (Tag 9) [Option „"Viktor Hale."“ › wenn { const w = (s.vars || {}).umb_caught_…]
+- `umbra_entered` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“)
+- `viktor_cut_off` ← `umb_hearing` (Tag 9–26, „Anhörung bei der Kanzlerin“) [Option „"Viktor Hale."“ › wenn { const w = (s.vars || {}).umb_caught_…]
 - `viktor_trust` ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
@@ -106,10 +106,10 @@ Schöne, stille Nacht mit leiser Komik (Georgie, Noor, Pippa), in die ein einzig
 **Figuren (Anzahl Redezeilen):** viktor (14), pippa (6), dmitri (3), georgie (2), noor (2), tavita (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_door_pact` → `umb_door` (Tag 25)
+- `umb_door_pact` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
 - `umb_door_declined` → Logik in 59-arc1-door.js
-- `umb_suggested_silas` → `umb_door` (Tag 25)
-- `umb_told_tavita` → `umb_viktor_sunday` (Tag 26), Logik in 59-arc1-door.js
-- `viktor_cut_off` → `umb_ed_two_ask` (Tag 15–23), `umb_boat` (Tag 15), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, Logik in 59-arc1-door.js
-- `umb_said_leave` → `umb_door` (Tag 25)
+- `umb_suggested_silas` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
+- `umb_told_tavita` → `umb_viktor_sunday` (Tag 26, „The keeper was in there“), Logik in 59-arc1-door.js
+- `viktor_cut_off` → `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“), `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, Logik in 59-arc1-door.js
+- `umb_said_leave` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
 <!-- GEN:END -->
