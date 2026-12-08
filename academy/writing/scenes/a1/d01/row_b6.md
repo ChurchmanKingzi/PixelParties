@@ -1,28 +1,35 @@
 ---
 id: row_b6
-title: TODO
+title: Die Veranda von Bungalow 6
 day: 1
 time: "11:20"
-block: 
-strand: spine
+block: Insel (Commons)
+strand: character
 duty: optional
 covers: [row_b6, chat_row_b6, row_b6_coat, row_b6_tea]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die Veranda von Bungalow 6
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf der Veranda von Bungalow 6, gleich neben Rowans eigenem, halten drei Jungen sorgfältig Abstand voneinander: Sammy brütet im schwarzen Mantel am Rand des Schattens, Tobias sitzt auf der Stufe, Dmitri liegt in der Hängematte. Rowan kann Sammy nach dem Mantel fragen, Tobias nach Saltgate, Dmitri nach der Hängematte oder nur grüßen; danach bleibt er bei einem von ihnen oder fordert einen heraus.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Sammy, Tobias und Dmitri wohnen in Bungalow 6 (`sammy_x_dorm`, `tobias_x_dorm`, `dmitri_x_dorm`), direkt neben Bungalow 7; wer noch fremd ist, stellt sich hier vor (`met_sammy`, `met_tobias`, `met_dmitri`). Kannte Rowan nicht alle, nennt er Bungalow 7 (`row_b6_names`): „We know. We can hear seven.“
+- Rowan trägt inzwischen seinen neuen Blazer; Tobias erkennt ihn als neu an den Knitterfalten.
+- Hat Sammy auf der Fähre über die beiden Banknachbarn gesprochen (`chat_sammy_ferry_3`), sind genau sie jetzt seine Mitbewohner; Sammy hat Tobias eine Pfefferminz angeboten, Dmitri wurde zweimal am Tag gefragt, ob er atmet.
+- Einstieg: Sammys Mantel (die Talkumdose war schon am Hafen leer, `sammy_like_2`), Tobias' Saltgate (`tobias_x_from_saltgate`, `tobias_said_saltgate`: „Same sort of people … a compliment to the row“), Dmitris Hängematte statt Bett mit Einladung in die Nacht (`dmitri_like_1`; nach `dmitri_ferry_tea` „the tea is on me“).
+- Gespräch (`chat_row_b6`, `row_b6_coat`, `row_b6_tea`): Sammy schwitzt im Mantel (`sammy_dislike_4`); drei Leute haben ihn gefragt, ob ihm unwohl ist. Tobias hat ihm einen Wasserkrug hingestellt (`tobias_2`). Sammy will „looked at, not looked past“ werden (`sammy_want`). Tobias richtet Rowans Kragen mit vernarbten Knöcheln (`tobias_x_scarred_knuckles`); er will seine sechzehnjährige Schwester aus Saltgate holen (`tobias_4`, `tobias_want`, `tobias_x_sister_sixteen`) und rät, niemandem die eigenen Gründe zu verraten (`tobias_x_keeps_reasons`). Dmitri schläft morgens, wacht nachts und sieht, wer wann heimkommt, ohne es weiterzusagen (`dmitri_1`, `dmitri_3`, `dmitri_habit`); er lädt nach Mitternacht zu Tee ein.
+- Von hier starten die Herausforderungen an Sammy und Tobias; Dmitri lehnt tagsüber ab.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Drei stille Jungen, drei Arten von Stolz: komisch durch Sammys Mantel, ernst durch Tobias' Schwester, schläfrig-trocken durch Dmitri. Langsames Tempo im Schatten, viel Ungesagtes.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Dmitris Mitternachtstee (und eine Partie nach Mitternacht).
+- Tobias' Schwester in Saltgate – er will nicht mehr darüber reden.
+- Sammys nächste Stufe: „who is that“.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

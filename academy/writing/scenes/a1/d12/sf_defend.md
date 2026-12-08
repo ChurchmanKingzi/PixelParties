@@ -1,28 +1,38 @@
 ---
 id: sf_defend
-title: TODO
+title: Sammy verteidigt Fiona am Ladder Board
 day: 12
 time: "07:45"
-block: 
+block: Morgen
 strand: side
 duty: optional
+thread: sammy-fiona
 covers: [sf_defend]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Sammy verteidigt Fiona am Ladder Board
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Vor dem Ladder Board auf dem Quad spottet Gideon Pryce über „the cove's witch“ und ihren „apprentice“. Je nachdem, ob Rowan einschreitet, Sammy Raum lässt oder ihn bremst, verteidigt Sammy Fiona in seiner gewöhnlichen Stimme – oder schweigt. Fiona verteidigt jedenfalls den Mantel.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Tag 12, morgens auf dem Quad (Figuren 07:00–08:30, `sf_defend_hook` setzt die Uhr auf frühestens 07:45, weil das Board um 07:45 seinen Morgenlauf hat; Nathan weist beim Aufwachen darauf hin). Bedingung `sf_stage` 2.
+- Sammy steht jetzt *neben* Fiona („Beside“), nicht dahinter; er sucht auf dem Board erst alle Bekannten, sich selbst zuletzt.
+- Gideon (ohne `met_gideon` „Boy in white gloves“; weiße Handschuhe, gestärkter weiß-goldener Kragen, steht so, dass er alle Hände sieht) spricht Fiona nie direkt an: „I'd heard the cove kept a witch. I hadn't heard she'd taken an apprentice.“ / „Does she let you carry the broom?“
+- `sf_defend_rowan` („Nobody asked you, Pryce“; ggf. stellt Gideon sich vor) oder `sf_defend_room` (Rowan tritt einen Schritt zurück): Sammy tritt vor und verteidigt Fiona leise, nördlich, zitternd („She's not a costume. She's the best person on the row.“; mit Raum zusätzlich Shortbread und die Kerzenabende), dann rutscht ihm „…Or else.“ heraus – „I haven't got that far.“ → `sf_sammy_spoke`. Fiona: Niemand habe sie je vor jemand anderem verteidigt, „I find I have no lesson for it.“
+- `sf_defend_hushed` („Leave it, Sammy“): Sammy schweigt; er hatte Satz Nummer 31 bereit. Fiona: „You stood next to me … that is the part that counts.“
+- Auf jedem Pfad: Gideon nennt den Mantel „a penance“; Fiona schließt den Schirm: „the bravest garment on this Quad … And we are all going to the same place in the end, Mr Pryce. Some of us are simply dressed for it.“ Gideon: „How resourceful.“ Dann hält sie den Schirm über beide.
+- Marit auf einer Bank: mit `sf_sammy_spoke` will sie Sammy als „DARK STRANGER“ für eine Inszenierung; sonst feiert sie den Raben.
+- Setzt REL sammy–fiona (Freunde), `sf_stage` = 3.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurze, spitze Konfrontation unter vielen Zuschauern, dann ein stiller, warmer Nachklang unter dem Schirm. Sammys Mut ist klein und echt; Fiona hat die letzte Zeile.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Marits Dark-Stranger-Angebot an Sammy.
+- Der Kopfkommentar im Code nennt Gideon „nie in der Bucht gewesen“, am Bonfire Mixer (Tag 5) ist er aber in den Commons.
+- Marits Alias „Girl with orange bows“ gegen „little enamel flames“ im selben Text.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

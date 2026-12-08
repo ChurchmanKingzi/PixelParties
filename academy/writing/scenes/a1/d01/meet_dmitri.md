@@ -1,28 +1,34 @@
 ---
 id: meet_dmitri
-title: TODO
+title: Dmitri unter der gestreiften Decke
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Deck)
 strand: character
 duty: optional
 covers: [ferry_dmitri, chat_dmitri_ferry, chal_dmitri]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Dmitri unter der gestreiften Decke
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf der vordersten Bank liegt ein langer Junge unter einer gestreiften Decke, die Augen offen, und rührt sich nicht. Rowan grüßt, fragt, ob alles in Ordnung ist, oder geht leise um die Thermoskanne herum; Dmitri Volkov hat ihn um 6:19 Uhr auf dem Kai zögern sehen und weiß es noch. Im Gespräch geht es um uralten Tee, seine schlaflosen Nächte im hohen Norden und das, was er beim Einsteigen beobachtet hat; eine Partie lehnt er tagsüber ab.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Dmitri Volkov (`met_dmitri`, `dmitri_ferry_met`): lang, schlaksig, Mütze bis zu den Brauen, Bartschatten, cremefarbene Decke mit lila Streifen, verbeulte Stahl-Thermoskanne; spricht langsam und trocken, „each word paid for separately“. Er schläft „in small coins“ (`dmitri_8`), die Augen schlafen offen (`dmitri_2`).
+- Er sah Rowan um 6:19 Uhr am Fuß der Gangway zögern (`rowan_x_paused_gangway`, `dmitri_habit`) und weiß, dass Rowan keinen Blazer hat; um vier Uhr sah er einen Fuchs (`dmitri_x_quay_all_night`).
+- Gespräch (`chat_dmitri_ferry`): Der Tee ist von gestern Nacht, „a geological layer“ (`dmitri_5`); trinkt Rowan ihn (`dmitri_ferry_tea`), schuldet Dmitri ihm einen frischen. Er lädt Rowan nachts auf der Insel ein (`dmitri_like_1`). Er saß seit dem Nachtzug auf einem Poller (`dmitri_1`), kommt aus einem Hafen „at the top of the map“ mit Mitternachtssonne und Polarnacht (`dmitri_7`). „Go to bed earlier“ kränkt ihn (`dmitri_dislike_6`).
+- Er hat beobachtet (`dmitri_ferry_saw`, `dmitri_3`): Sammy übte seinen Gang dreimal auf dem Kai (`sammy_x_practiced_walk`); Tobias trug einer alten Frau die Tasche und nahm keine Münze (`tobias_2`); ein Mädchen zählte die Rettungsboote (Leona, `leona_like_4`). „I see; I do not sell.“
+- Er hat Sammys Atemkontrollen gehört (aus `meet_sammy`). Nathan brüllt ihn an (Dmitri mag Nathan weniger), Baylee mahnt zur Ruhe.
+- Herausforderung (`chal_dmitri`): Er lehnt tagsüber immer ab – erst nach Mitternacht sei er es wert, besiegt zu werden (`dmitri_x_plays_after_midnight`, `chal_dmitri_no`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Langsam, trocken, nachtmüde; Dmitri trägt die Szene mit minimaler Bewegung und maximaler Beobachtung. Unter dem Phlegma: Einsamkeit und eine verdeckte Freundlichkeit für Menschen, die er „vom Poller aus“ mag.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Frischer Tee um Mitternacht auf der Insel; eine Partie erst nach Mitternacht.
+- „If you come home late one night“ – Dmitri sieht, wer wann heimkommt, und schweigt.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
