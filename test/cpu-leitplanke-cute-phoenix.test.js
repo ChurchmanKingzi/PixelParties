@@ -338,3 +338,45 @@ test('Freiwillige Zusatz-Abwürfe hören auf, wenn nur noch geschützte Karten �
   assert.ok(Leitplanken.abwurfWert(e, 0, PHOENIX, { eligibleIndices: [0, 1, 2, 3] }) < 300, 'erste Kopie darf gehen');
   assert.ok(Leitplanken.abwurfWert(e, 0, PHOENIX, { eligibleIndices: [1, 2, 3] }) >= 300, 'die letzte nicht');
 });
+
+test('Phoenix schon in der Ablage: die letzte Kopie der Hand bleibt als Reserve', () => {
+  // Spielgestalter 8.12.2026: ein zweiter Phoenix in der Ablage füttert nichts mehr.
+  const e = attrappe({ hand: [PHOENIX, 'Frolake'], ablage: [PHOENIX], phoenixStufe: true });
+  kreatur(e, 0, PHOENIX);   // einer liegt auf dem Brett
+  assert.ok(Leitplanken.abwurfWert(e, 0, PHOENIX, {}) >= 60, 'Reserve behalten');
+  assert.ok(Leitplanken.abwurfWert(e, 0, PHOENIX, {}) > Leitplanken.abwurfWert(e, 0, 'Frolake', {}));
+  e.gs.players[0].hand = [PHOENIX, PHOENIX, 'Frolake'];
+  assert.ok(Leitplanken.abwurfWert(e, 0, PHOENIX, { eligibleIndices: [0, 1, 2] }) < 60, 'die zweite Kopie ist totes Gewicht');
+  assert.ok(Leitplanken.abwurfWert(e, 0, PHOENIX, { eligibleIndices: [1, 2] }) >= 60, 'die letzte nicht');
+  // Ohne Phoenix in der Ablage füttert der Abwurf (neue Kreatur) — wie bisher.
+  const f = attrappe({ hand: [PHOENIX, 'Frolake'], phoenixStufe: true });
+  kreatur(f, 0, PHOENIX);
+  assert.ok(Leitplanken.abwurfWert(f, 0, PHOENIX, {}) < 0);
+});
+
+test('Phoenix-Reserve: Aktionen warten, Heinz lässt eine Kopie übrig, Monia zahlt nicht mit ihr', () => {
+  const voll = [PHOENIX, BIRD, ...Array(30).fill('Frolake')];
+  const e = attrappe({ hand: [PHOENIX], deck: voll, ablage: [PHOENIX] });
+  kreatur(e, 0, PHOENIX);
+  assert.ok(Leitplanken.veto(e, 0, { art: 'faehigkeit', cardName: 'Inventing', heroIdx: 0 }), 'nur die Reserve zum Bezahlen');
+  assert.ok(Leitplanken.abwurfWert(e, 0, PHOENIX, {}) >= 150, 'auch freiwillige Abwürfe (Frolake) hören vor ihr auf');
+  // Heinz: zwei Kopien → nur eine geht
+  e.gs.players[0].hand = [PHOENIX, PHOENIX, 'Frolake'];
+  const heinz = { type: 'handPick', title: 'Visionary Genius Heinz', nameLockOnFirstSelect: true, eligibleIndices: [0, 1, 2], minSelect: 1, maxSelect: 4 };
+  const r = Leitplanken.antwort(e, 0, heinz);
+  const phoenixe = (r?.selectedCards || []).filter(c => c.cardName === PHOENIX).length;
+  assert.ok(phoenixe <= 1, `höchstens eine Kopie (${JSON.stringify(r)})`);
+  // Monia: nur Reserve + eine andere Karte → nicht für ein fremdes Ziel
+  e.gs.players[0].hand = [PHOENIX, 'Frolake'];
+  const pd = { type: 'optionPicker', options: [{ id: 'save-all' }], _moniaInfo: { pi: 0, quelleOwner: 1, posten: [{ name: BIRD, eigen: true, gewinn: 30 }] } };
+  assert.equal(Leitplanken.antwort(e, 0, pd), null);
+});
+
+test('Heinz antwortet selbst, sobald eine geschützte Karte auf der Hand liegt', () => {
+  const e = attrappe({ hand: ['Field Cannon', PHOENIX], deck: [PHOENIX, BIRD, ...Array(30).fill('Frolake')], ablage: [PHOENIX] });
+  kreatur(e, 0, PHOENIX);
+  const heinz = { type: 'handPick', title: 'Visionary Genius Heinz', nameLockOnFirstSelect: true, eligibleIndices: [0, 1], minSelect: 1, maxSelect: 4 };
+  assert.deepEqual(Leitplanken.antwort(e, 0, heinz), { selectedCards: [{ handIndex: 0, cardName: 'Field Cannon' }] });
+  e.gs.players[0].hand = [PHOENIX];
+  assert.deepEqual(Leitplanken.antwort(e, 0, { ...heinz, eligibleIndices: [0] }), { selectedCards: [] }, 'nur die Reserve: nichts abwerfen');
+});

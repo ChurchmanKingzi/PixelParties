@@ -55,6 +55,8 @@
 //                            und kein Bird-Vorrang, Mini ruht, solange sie nur mit dem Phoenix bezahlen könnte, ihre
 //                            Sofort-Beschwörung des Birds unterbleibt in dem Fall, und der Phoenix ist als Abwurf tabu
 //                            (ABWURF_PHOENIX_HAND), außer es liegt eine zweite Kopie auf der Hand
+//    Phoenix-Reserve         Liegt schon ein Phoenix in der Ablage, zählt ein weiterer dort nicht mehr: die letzte
+//                            Kopie der Hand bleibt als Reserve (ABWURF_PHOENIX_RESERVE), falls der auf dem Brett fällt
 //    handwert                Elixir of Quickness bei dünnem Deck: ruht ohnehin (veto) — dann nur noch Futter (8)
 //    Schutz der Hand         (Messung 8.12.2026, Abwürfe nach Quelle) GESCHÜTZT sind der einzige beschwörbare Phoenix
 //                            der Hand und Elixir of Quickness, solange er getrunken werden darf (Deck > 25). Eigene
@@ -99,6 +101,7 @@ const ABWURF_AUFHEBEN = 45;       // Skull Necklace / Bird / beschwörbarer Phoe
 const ABWURF_EFFEKT = -15;        // Karte mit eigenem Abwurf-Effekt
 const ABWURF_NEUE_KREATUR = -10;  // Kreatur ohne Kopie in der Ablage (Phoenix-/Gravedigger-Schaden)
 const ABWURF_ZONE_BESETZT = 80;
+const ABWURF_PHOENIX_RESERVE = 160;  // Phoenix schon in der Ablage: die letzte Kopie der Hand als Reserve behalten (≥ 150: auch freiwillige Abwürfe wie Frolake hören vor ihr auf)
 const ABWURF_PHOENIX_HAND = 300;   // der einzige beschwörbare Phoenix auf der Hand: nie als Kosten, solange es andere Karten gibt
 const ZIEH_TRANK_DUENN_WERT = 8;   // Elixir of Quickness, wenn er wegen dünnen Decks ruht   // Cute Dog als Kosten des Birds: er nähme dem Phoenix die Zone
 
@@ -210,10 +213,13 @@ function phoenixAufHand(engine, pi) {
   const hand = engine.gs.players[pi]?.hand || [];
   return hand.includes(PHOENIX) && !phoenixDraussen(engine, pi) && phoenixStufeErreichbar(engine, pi);
 }
+/** Liegt schon ein Phoenix in der Ablage? Dann füttert ein weiterer nichts mehr — eine Kopie der Hand bleibt als Reserve. */
+function reserveNoetig(engine, pi) { return (engine.gs.players[pi]?.discardPile || []).includes(PHOENIX); }
+
 // ── Schutz der Hand ───────────────────────────────────────────────
 /** Soll diese Handkarte nicht als Kosten gehen? Der einzige beschwörbare Phoenix; Quickness, solange er getrunken werden darf. */
 function geschuetzt(engine, pi, name, { nurPhoenix = false } = {}) {
-  if (name === PHOENIX) return phoenixAufHand(engine, pi) && anzahl(engine.gs.players[pi]?.hand, PHOENIX) === 1;
+  if (name === PHOENIX) return anzahl(engine.gs.players[pi]?.hand, PHOENIX) === 1 && (phoenixAufHand(engine, pi) || reserveNoetig(engine, pi));
   if (!nurPhoenix && ZIEH_TRAENKE.has(name)) return !deckDuenn(engine, pi);
   return false;
 }
@@ -479,6 +485,9 @@ function abwurfWert(engine, pi, name, pd) {
     // Kopien unter den WÄHLBAREN zählen: Monia wählt ihre 2 Kosten nacheinander, die erste Kopie liegt dann noch auf der Hand.
     const waehlbar = Array.isArray(pd?.eligibleIndices) ? pd.eligibleIndices.map(i => ps.hand[i]) : ps.hand;
     if (phoenixAufHand(engine, pi) && anzahl(waehlbar, PHOENIX) <= 1) return ABWURF_PHOENIX_HAND;
+    // Spielgestalter 8.12.2026: liegt schon ein Phoenix in der Ablage, füttert ein weiterer dort nichts mehr (Phoenix zählt NAMEN) —
+    // die letzte Kopie bleibt als Reserve auf der Hand, falls der auf dem Brett verloren geht. Weitere Kopien sind totes Gewicht.
+    if (reserveNoetig(engine, pi) && anzahl(waehlbar, PHOENIX) <= 1) return ABWURF_PHOENIX_RESERVE;
     return phoenixStufeErreichbar(engine, pi) && !phoenixDraussen(engine, pi) ? ABWURF_AUFHEBEN : neueKreatur;
   }
   if (name === DOG) {
@@ -557,6 +566,18 @@ function heinzWahl(engine, pi, pd) {
   if (proName.size === 0) return undefined;
   const maxN = pd.maxSelect || 4;
   let kandidaten = [...proName.entries()].map(([name, idx]) => ({ name, idx, wert: abwurfWert(engine, pi, name, pd) }));
+  // Geschützte Karten (einziger beschwörbarer Phoenix, Phoenix-Reserve, trinkbarer Quickness) nie anbieten — und dann immer SELBST
+  // antworten: die allgemeine Wahl der CPU kennt den Schutz nicht und nahm sonst den Phoenix.
+  const schutz = kandidaten.some(k => geschuetzt(engine, pi, k.name));
+  kandidaten = kandidaten.filter(k => !geschuetzt(engine, pi, k.name));
+  if (kandidaten.length === 0) return { selectedCards: [] };
+  // Heinz wirft ALLE gewählten Kopien ab: liegt schon ein Phoenix in der Ablage, bleibt eine Kopie als Reserve auf der Hand.
+  let reserveGekuerzt = schutz;
+  if (reserveNoetig(engine, pi)) {
+    kandidaten = kandidaten.map(k => (k.name === PHOENIX && k.idx.length > 0 ? (reserveGekuerzt = true, { ...k, idx: k.idx.slice(0, -1), wert: 0 }) : k))
+      .filter(k => k.idx.length > 0);
+    if (kandidaten.length === 0) return { selectedCards: [] };
+  }
   if (deckDuenn(engine, pi)) {
     // Nur Phoenix-Futter: Karten mit Abwurf-Effekt (alle Kopien), neue Kreaturen (eine Kopie — die zweite zählt nicht mehr).
     kandidaten = kandidaten.filter(k => abwurfLohnt(engine, pi, k.name) && k.wert < ABWURF_AUFHEBEN)
@@ -574,7 +595,8 @@ function heinzWahl(engine, pi, pd) {
   else if (standard.wert >= ABWURF_AUFHEBEN) {
     wahl = kandidaten.filter(k => k.wert < ABWURF_AUFHEBEN).sort((a, b) => (b.idx.length - a.idx.length) || (a.wert - b.wert))[0] || null;
     if (!wahl) return { selectedCards: [] };
-  } else return undefined;
+  } else if (reserveGekuerzt) wahl = standard;   // selbst antworten (der Standard der Engine nähme ggf. den Phoenix / alle Kopien)
+  else return undefined;
   const idx = wahl.idx.slice(0, maxN);
   return { selectedCards: idx.map(i => ({ handIndex: i, cardName: ps.hand[i] })) };
 }
@@ -633,11 +655,11 @@ function wiederbelebung(engine, pi) {
 function platzReserviert(engine, pi) { const p = engine._phoenixPlatz; return !!p && p.pi === pi; }
 function istZonenDieb(pd) { return pd?.type === 'confirm' && (pd.title === DOG || pd.title === BUNNY); }
 
-/** Monia (fremdes Ziel): nicht, wenn die 2 Kosten-Karten nur mit dem einzigen beschwörbaren Phoenix zusammenkämen. */
+/** Monia (fremdes Ziel): nicht, wenn die 2 Kosten-Karten nur mit dem einzigen beschwörbaren Phoenix bzw. der Phoenix-Reserve zusammenkämen. */
 function moniaVerzicht(engine, pi, pd) {
   const info = pd?._moniaInfo;
   if (pd?.type !== 'optionPicker' || !info || info.pi !== pi) return false;
-  if (!phoenixAufHand(engine, pi)) return false;
+  if (!phoenixAufHand(engine, pi) && !reserveNoetig(engine, pi)) return false;
   let plaetze = [];
   try { plaetze = require('./_monia-shared').kostenPlaetze(engine, pi) || []; } catch { return false; }
   const hand = engine.gs.players[pi]?.hand || [];
