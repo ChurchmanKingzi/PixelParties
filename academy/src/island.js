@@ -136,35 +136,19 @@
   // Die Fähre: Die Metalltreppe und das Dach des Deckshauses (die Brückennock) werden begehbar, hinter der Tür liegt das Steuerhaus.
   // Damit Figuren auf Treppe und Dach nicht vom Deckshaus verdeckt werden, wird es zerlegt: Dach, Treppe und der Treppenschacht der
   // Front werden in die (flachen) Bodenbilder des Schiffs gebacken; stehend bleiben nur die Frontwand links und rechts der Treppe
-  // und die beiden Rettungsboote (unter denen man auf den Seitengängen hindurchgeht). Alles pixelgenau aus objects.png, ohne Skalierung.
+  // und die beiden Rettungsboote (unter denen man auf den Seitengängen hindurchgeht). Alles pixelgenau aus dem Objektblatt des Schiffs, ohne Skalierung.
   // Diagonal gedrehte Gebäude (Name endet auf _ne/_nw/_se/_sw/_e/_w, mindestens 3 Zellen breit) hatten nur ihr rechteckiges
   // Sperrfeld: neben der schrägen Wand blieben Zellen frei, und wer dort ging, verschwand hinter dem Bild in der Wand. Jetzt wird
   // jede Zelle gesperrt, deren Mitte das Bild deckt (Alpha), außer rund um die Türen (Türpunkt bzw. Türzelle, 1 Zelle Rand).
   // Ausgenommen die Pfahlbungalows der Commons (bungalow*): hinter ihnen liegt der Strand, auf dem Figuren stehen.
-  function maskDiagonals(D, img) {
+  // Welche Zellen das sind, misst der Kartengenerator am Bild (tools/mapgen/sheets.py, diagonals): world.json › maps[…].diag =
+  // [Zellennummern y·w + x]. Früher las diese Datei dafür beim Start das ganze Objektblatt; seit die Sprites auf mehrere Blätter
+  // verteilt sind und nur bei Bedarf geladen werden, kommt das Ergebnis mit den Weltdaten.
+  function maskDiagonals(D) {
     if (window.__ppNoMask) return;
-    const T = 16, DIAG = /_(ne|nw|se|sw|e|w)$/;
-    const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
-    for (const [id, m] of Object.entries(D.maps)) {
-      if (m.inside || !m.objs) continue;
-      const B = bytes(m.block).slice(); let changed = 0;
-      const doorPts = (m.doors || []).map(d => d[5] != null ? [d[5], d[6]] : [d[0] * T + 8, d[1] * T + 8]);
-      for (const o of m.objs) {
-        const n = D.names[o[0]], md = D.ometa[o[0]];
-        if (!n || !DIAG.test(n) || /^bungalow/.test(n) || !md || md[2] < 48) continue;
-        const src = md[11] || img, sx = md[0], sy = md[1], w = md[2], h = md[3], left = o[1] - md[8], top = o[2] - h;
-        cv.width = w; cv.height = h; g.clearRect(0, 0, w, h); g.drawImage(src, sx, sy, w, h, 0, 0, w, h);
-        const px = g.getImageData(0, 0, w, h).data;
-        const op = (x, y) => x >= 0 && y >= 0 && x < w && y < h && px[(y * w + x) * 4 + 3] > 0;
-        for (let cy = Math.floor(top / T); cy <= Math.floor((o[2] - 1) / T); cy++) for (let cx = Math.floor(left / T); cx <= Math.floor((left + w - 1) / T); cx++) {
-          if (cx < 0 || cy < 0 || cx >= m.w || cy >= m.h) continue;
-          const lx = cx * T + 8 - left, ly = cy * T + 10 - top;
-          if (!(op(lx, ly) && op(lx - 4, ly) && op(lx + 4, ly))) continue;
-          if (doorPts.some(([dx, dy]) => Math.abs(dx - (cx * T + 8)) < 24 && Math.abs(dy - (cy * T + 8)) < 24)) continue;
-          if (B[cy * m.w + cx] !== 1) { B[cy * m.w + cx] = 1; changed++; }
-        }
-      }
-      if (changed) m.block = B;
+    for (const m of Object.values(D.maps)) {
+      if (m.inside || !m.diag || !m.diag.length) continue;
+      const B = bytes(m.block).slice(); for (const k of m.diag) B[k] = 1; m.block = B;
     }
   }
   // Regel (Autor): Ein Weg, der an den Kartenrand stößt, muss dort hinüberführen oder sichtbar enden. Randzellen aus Weg-Terrain,
@@ -259,24 +243,29 @@
     const idx = (n) => D.names.indexOf(n), iDH = idx('ship_deckhouse'), iST = idx('ship_stair');
     const dhO = F.objs.find(o => o[0] === iDH), stO = F.objs.find(o => o[0] === iST);
     if (!dhO || !stO) return D;
-    let img; try { img = await loadImg(base + 'objects.png'); } catch (e) { return D; }
-    try { maskDiagonals(D, img); } catch (e) { console.warn('maskDiagonals', e); }
+    // das Blatt des Schiffs in der Nachmittagsfassung (world.json › sheets; ometa[…][11] = Nummer des Blatts)
+    const sheetOf = (m) => D.sheets && typeof m[11] === 'number' && D.sheets[m[11]] ? 'obj_' + D.sheets[m[11]].id + '.png' : null;
+    const imgs = {}; try { for (const n of ['ship_deckhouse', 'ship_stair', 'ship_base_0', 'ship_base_1']) { const m = D.ometa[idx(n)], f = m && sheetOf(m); if (f && !imgs[f]) imgs[f] = await loadImg(base + f); } } catch (e) { return D; }
+    const imgOf = (m) => m[11] && typeof m[11] === 'object' ? m[11] : imgs[sheetOf(m)];
+    try { maskDiagonals(D); } catch (e) { console.warn('maskDiagonals', e); }
     try { fixEdges(D); } catch (e) { console.warn('fixEdges', e); }
     try { removeObjs(D); } catch (e) { console.warn('removeObjs', e); }
     try { blockObjs(D); } catch (e) { console.warn('blockObjs', e); }
-    const md = D.ometa[iDH], ms = D.ometa[iST], dl = dhO[1] - md[8], dt = dhO[2] - md[3], sl = stO[1] - ms[8], st = stO[2] - ms[3];
+    const md = D.ometa[iDH], ms = D.ometa[iST], img = imgOf(md), imgS = imgOf(ms); if (!img || !imgS) return D;
+    const dl = dhO[1] - md[8], dt = dhO[2] - md[3], sl = stO[1] - ms[8], st = stO[2] - ms[3];
     const RAIL = 213, G0 = 43, G1 = 65;            // Zeile der Dachreling (Bildzeile), Spalten des Treppenschachts in der Front
     for (const n of ['ship_base_0', 'ship_base_1']) {
       const ib = idx(n), bo = F.objs.find(o => o[0] === ib); if (!bo) continue;
       const mb = D.ometa[ib], bl = bo[1] - mb[8], bt = bo[2] - mb[3];
       const c = document.createElement('canvas'); c.width = mb[2]; c.height = mb[3]; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-      g.drawImage(mb[11] || img, mb[0], mb[1], mb[2], mb[3], 0, 0, mb[2], mb[3]);
+      const imgB = imgOf(mb); if (!imgB) continue;
+      g.drawImage(imgB, mb[0], mb[1], mb[2], mb[3], 0, 0, mb[2], mb[3]);
       g.drawImage(img, md[0], md[1], md[2], RAIL, dl - bl, dt - bt, md[2], RAIL);
       g.drawImage(img, md[0] + G0, md[1] + RAIL, G1 - G0, md[3] - RAIL, dl + G0 - bl, dt + RAIL - bt, G1 - G0, md[3] - RAIL);
-      g.drawImage(img, ms[0], ms[1], ms[2], ms[3], sl - bl, st - bt, ms[2], ms[3]);
+      g.drawImage(imgS, ms[0], ms[1], ms[2], ms[3], sl - bl, st - bt, ms[2], ms[3]);
       D.names.push(n + '_roof'); D.ometa.push([0, 0, mb[2], mb[3], mb[4], mb[5], 1, mb[7], mb[8], mb[9], mb[10], c]); bo[0] = D.names.length - 1;
     }
-    const piece = (n, sx, sy, w, h) => { D.names.push(n); D.ometa.push([md[0] + sx, md[1] + sy, w, h, 0, 0, 0, 0, 0, null, null]); return D.names.length - 1; };
+    const piece = (n, sx, sy, w, h) => { D.names.push(n); D.ometa.push([md[0] + sx, md[1] + sy, w, h, 0, 0, 0, 0, 0, null, null, md[11]]); return D.names.length - 1; };
     const fl = piece('ship_front_l', 0, RAIL, G0, md[3] - RAIL), fr = piece('ship_front_r', G1, RAIL, md[2] - G1, md[3] - RAIL);
     const bl = piece('ship_lifeboat_l', 8, 56, 21, 70), br = piece('ship_lifeboat_r', 175, 56, 22, 70);
     F.objs = F.objs.filter(o => o !== dhO && o !== stO).concat([[fl, dl, dhO[2]], [fr, dl + G1, dhO[2]], [bl, dl + 8, dt + 126], [br, dl + 175, dt + 126]]);

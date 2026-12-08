@@ -20,7 +20,7 @@
 // Musik und Wetter überlagern). Die Uhr tickt nicht hörbar: der einzige passende Klang in public/sounds (doom_tick) ist ein
 // 0,6 s langer, tonaler Schlag — im Sekundentakt neben jeder Wanduhr würde er stören.
 // Anker: [dx, up] relativ zum Fußpunkt des Objekts (o[1], o[2]) — der ist in allen Tageszeit-Blättern derselbe, auch wenn der
-// Schatten das Sprite verbreitert. Gemessen an objects.png.
+// Schatten das Sprite verbreitert. Gemessen am Nachmittagsblatt.
 (function () {
   'use strict';
   const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -74,9 +74,9 @@
     i_fire: [['hearth', 0, 16]], i_fire_se: [['hearth', 1, 25, 5]], i_fire_sw: [['hearth', -2, 25, 5]],
     i_tub: [['bath', -1, 18, 22, 4]], i_tub_n: [['bath', -1, 18, 20, 4]], i_tub_e: [['bath', 0, 27, 5, 20]], i_tub_w: [['bath', -1, 28, 5, 22]],
     i_tub_ne: [['bath', 0, 27, 14, 12]], i_tub_nw: [['bath', 0, 27, 14, 12]], i_tub_se: [['bath', 0, 27, 14, 12]], i_tub_sw: [['bath', -1, 27, 14, 12]],
-    // Öfen und Räucherschrank der Inselerweiterung (Rohrmündung oben, gemessen an objects.png)
+    // Öfen und Räucherschrank der Inselerweiterung (Rohrmündung oben, gemessen am Nachmittagsblatt)
     i_stovex_red: [['pipe', -1, 30]], i_stovex_slate: [['pipe', -1, 30]], i_stovex_white: [['pipe', -1, 30]], i_xpotbelly: [['pipe', 0, 30]], i_xsmoker: [['pipe', 0, 11, 14]],
-    // Möbel in Figurengröße (w6_home): Ofenrohr und Wannendampf, gemessen an objects.png
+    // Möbel in Figurengröße (w6_home): Ofenrohr und Wannendampf, gemessen am Nachmittagsblatt
     i_ystove2: [['pipe', 6, 55]], i_ypotbelly: [['pipe', -1, 57]], i_ytub: [['bath', 0, 22, 32, 4]], i_ytub2: [['bath', 0, 22, 32, 4]], i_ytub2_n: [['bath', 0, 22, 32, 4]]
   };
   // Schornsteine: Mitte der Kaminöffnung (automatisch gesucht: dunkles Feld in der grauen Kaminkappe), alle acht Richtungen
@@ -502,7 +502,8 @@
   // ───────── Anbindung an die Engine ─────────
   // create({ D, T, minutes }) → { enter(A), obj(g, o, m, img, cam, time, tone, windy), flat(…), over(…) }
   function create(o) {
-    const D = o.D, T = o.T || 16, DAY = o.day || null, minutes = o.minutes || (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); });
+    // day: (Sprite-Nummer) => das Nachmittagsblatt dieses Sprites oder null, solange es noch lädt (oder ein Bild für alle)
+    const D = o.D, T = o.T || 16, DAY = o.day || null, dayOf = typeof DAY === 'function' ? DAY : () => DAY, minutes = o.minutes || (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); });
     // Warmes Becken: die drei Kacheln spring0…2 sind drei Fassungen desselben Schimmers; die Karten legen nur die erste.
     // Als Bildfolge der Engine (wie der Wasserfall) eingetragen, steht die Wasserfläche unter dem Dampf nicht mehr still.
     { const q = D.decoIdx || {}, a = q.spring0; if (a != null && q.spring1 === a + 1 && q.spring2 === a + 2 && D.anim && !D.anim[a]) D.anim[a] = 3; }
@@ -558,7 +559,8 @@
     const masks = [], tonesOf = new WeakMap();
     function drawPx(g, fx, m, img, bx, by, time, seed, tone, windy) {
       let M = masks[fx.i];
-      if (M === undefined) { try { M = pxMask(D, DAY, fx.i, fx.pk); } catch (e) { M = null; } masks[fx.i] = M; }
+      if (M === undefined) { const day = dayOf(fx.i); if (!day) return;   // das Tagblatt lädt noch: so lange steht das Ding still
+        try { M = pxMask(D, day, fx.i, fx.pk); } catch (e) { M = null; } masks[fx.i] = M; }
       if (!M) return;
       if (fx.pk === 'water') {
         let per = tonesOf.get(img); if (!per) tonesOf.set(img, (per = new Map()));
@@ -579,7 +581,7 @@
         if (fx.fount) drawFountain(g, bx, by, time, tone, (ob[1] * 7 + ob[2]) % 40);
         if (fx.clock) drawClock(g, fx.clock, img, m[0] + m[8], m[1] + m[3], bx, by, minutes(), time);
         if (fx.pole) drawPole(g, fx.pole, m, img, bx, by, time);
-        if (fx.pk && !m[11]) drawPx(g, fx, m, img, bx, by, time, ob[1] * 31 + ob[2] * 17 + 3, tone, windy);
+        if (fx.pk && (m[11] == null || typeof m[11] === 'number')) drawPx(g, fx, m, img, bx, by, time, ob[1] * 31 + ob[2] * 17 + 3, tone, windy);
         for (const q of fx.own) emit(g, bx + q[1], by - q[2], q, ob[1] * 31 + ob[2] * 17 + 3, time, tone, windy);
       },
       // nach den flachen Dingen, vor den Figuren: Kielwasser

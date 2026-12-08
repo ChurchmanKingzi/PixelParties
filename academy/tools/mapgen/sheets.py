@@ -21,6 +21,7 @@ Which group a sprite belongs to follows from the maps alone (objs and states), s
 is to join a district (DISTRICT); other new maps fall to insel_w / insel_o (by column) or stadt_h (zone 1).
 
 world.json afterwards:
+  maps[…].diag   see diagonals() below (measured on the sprites here, because the game no longer loads them all at its start)
   sheets   [{id, n, size: {version: [w, h]}}]; file of a sheet: obj_<id>.png (afternoon), obj_<id>_<version>.png
            (versions p0, p1, p3, p4, in_dusk, in_night)
   ometa    every row gets the number of its sheet at [11]: [x, y, w, h, footW, footD, flat, door, anchorX, vx, vd, sheet]
@@ -95,6 +96,64 @@ def pack(sizes):
     return pos, y + rowh + 1
 
 
+def diagonals(W, big):
+    """Per outdoor map the cells a building turned by 45 degrees covers beside its rectangular footprint (maps[…].diag,
+    cell numbers y*w + x). island.js blocks them, so that nobody walks into the picture of a slanted wall. A cell counts when
+    the sprite is opaque at its middle and 4 px left and right of it; the cells around a door stay free; the stilt bungalows
+    are left out (figures stand on the beach behind them). big: the afternoon atlas the rows of ometa point into."""
+    import re, base64
+    T, diag = 16, re.compile(r'_(ne|nw|se|sw|e|w)$')
+    alpha = {}
+    for M in W['maps'].values():
+        M.pop('diag', None)
+        if M.get('inside') or not M.get('objs'):
+            continue
+        B = bytearray(base64.b64decode(M['block']))
+        doors = [(d[5], d[6]) if len(d) > 5 and d[5] is not None else (d[0] * T + 8, d[1] * T + 8) for d in M.get('doors') or []]
+        out = []
+        for o in M['objs']:
+            n, md = W['names'][o[0]], W['ometa'][o[0]]
+            if not diag.search(n) or n.startswith('bungalow') or md[2] < 48:
+                continue
+            w, h = md[2], md[3]
+            left, top = o[1] - md[8], o[2] - h
+            if o[0] not in alpha:
+                alpha[o[0]] = big.crop((md[0], md[1], md[0] + w, md[1] + h)).getchannel('A').load()
+            a = alpha[o[0]]
+            op = lambda x, y: 0 <= x < w and 0 <= y < h and a[x, y] > 0
+            for cy in range(top // T, (o[2] - 1) // T + 1):
+                for cx in range(left // T, (left + w - 1) // T + 1):
+                    if cx < 0 or cy < 0 or cx >= M['w'] or cy >= M['h']:
+                        continue
+                    lx, ly = cx * T + 8 - left, cy * T + 10 - top
+                    if not (op(lx, ly) and op(lx - 4, ly) and op(lx + 4, ly)):
+                        continue
+                    if any(abs(dx - (cx * T + 8)) < 24 and abs(dy - (cy * T + 8)) < 24 for dx, dy in doors):
+                        continue
+                    if B[cy * M['w'] + cx] != 1:
+                        B[cy * M['w'] + cx] = 1
+                        out.append(cy * M['w'] + cx)
+        if out:
+            M['diag'] = sorted(out)
+
+
+def _cut(job):
+    """One version of the atlas cut into its sheets (a process of its own per version). -> {sheet id: ({sprite: (x, y)}, height)}"""
+    d, v, src, mine = job
+    big = Image.open(os.path.join(d, BIG[v])).convert('RGBA')
+    res = {}
+    for s, idx in mine.items():
+        pos, h = pack([(i, src[i][2], src[i][3]) for i in idx])
+        assert h <= HARD, (s, v, h)
+        im = Image.new('RGBA', (WIDTH, h))
+        for i in idx:
+            m = src[i]
+            im.paste(big.crop((m[0], m[1], m[0] + m[2], m[1] + m[3])), pos[i])
+        im.save(os.path.join(d, file_of(s, v)))
+        res[s] = (pos, h)
+    return res
+
+
 def split(d):
     W = json.load(open(os.path.join(d, 'world.json'), encoding='utf-8'))
     names, om, omP = W['names'], W['ometa'], W['ometaP']
@@ -118,25 +177,24 @@ def split(d):
     sheets = [{'id': s, 'n': sum(1 for i in g if g[i] == s), 'size': {}} for s in ids]
     new_om = [list(m) + [num[g[i]]] for i, m in enumerate(om)]
     new_omP = [[list(m) + [num[g[i]]] for i, m in enumerate(P)] for P in omP]
-    for v in VERSIONS:
-        big = Image.open(os.path.join(d, BIG[v])).convert('RGBA')
-        src = omP[PHASE_V.index(v)] if v in PHASE_V else om          # where the sprites lie on the big sheet
+    mine = {s: [i for i in range(len(names)) if g[i] == s] for s in ids}
+    jobs = [(d, v, omP[PHASE_V.index(v)] if v in PHASE_V else om, mine) for v in VERSIONS]   # per version: where the sprites lie on its atlas
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(max_workers=min(len(jobs), os.cpu_count() or 1)) as ex:
+        done = list(ex.map(_cut, jobs))
+    for v, res in zip(VERSIONS, done):
         rows = [new_omP[PHASE_V.index(v)]] if v in PHASE_V else []     # rows to rewrite (dark rooms: the afternoon layout)
         if v == '':
             rows.append(new_om)
         for s in ids:
-            mine = [i for i in range(len(names)) if g[i] == s]
-            pos, h = pack([(i, src[i][2], src[i][3]) for i in mine])
-            assert h <= HARD, (s, v, h)
-            im = Image.new('RGBA', (WIDTH, h))
-            for i in mine:
-                m = src[i]
-                im.paste(big.crop((m[0], m[1], m[0] + m[2], m[1] + m[3])), pos[i])
-                for R in rows:
-                    R[i][0], R[i][1] = pos[i]
-            im.save(os.path.join(d, file_of(s, v)), optimize=False)
+            pos, h = res[s]
             sheets[num[s]]['size'][v] = [WIDTH, h]
-        big.close()
+            for R in rows:
+                for i in mine[s]:
+                    R[i][0], R[i][1] = pos[i]
+    big = Image.open(os.path.join(d, BIG['']))
+    diagonals(W, big.convert('RGBA'))
+    big.close()
     for v in VERSIONS:
         os.remove(os.path.join(d, BIG[v]))
     W['ometa'], W['ometaP'], W['sheets'] = new_om, new_omP, sheets

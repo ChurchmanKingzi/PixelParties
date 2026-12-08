@@ -10,7 +10,7 @@ osheet, ometa = objects.atlas()
 import rooms as _rooms_sheet; _rooms_sheet.set_sheet(osheet)   # side profiles for Room.apart()
 PP = json.loads(open(sys.argv[1], encoding='utf-8').read().split('\n')[0])
 sheet.im.save(os.path.join(out, 'ground.png'))
-osheet.im.save(os.path.join(out, 'objects.png'))
+osheet.im.save(os.path.join(out, 'objects.png'), compress_level=1)   # the whole atlas: an intermediate, sheets.py cuts it into the game's sheets
 if len(sys.argv) > 3:                                      # optional: the walking figure from a portrait
     # hero: a small version of the portrait (neutral frame), two bob frames, outlined like every other sprite
     big = Image.open(sys.argv[3]).convert('RGBA').crop((0, 0, 128, 160))

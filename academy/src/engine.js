@@ -20,7 +20,7 @@
 //   canAct     () => bool                       false while the host wants the map frozen (dialogue, menus)
 //   canEnter   (toMapId, fromMapId) => bool     false keeps a door (or the way out of a room) shut
 //   phase      0..4 time of day to start with (morning, midday, afternoon, evening, night); api.setTime(p) changes it:
-//              each phase has its own object sheet (shadows) and palette (day, dusk, night) — see the block above enter()
+//              each phase has its own version of the object sheets (shadows) and palette (day, dusk, night) — see the block above enter()
 //   minutes    () => number   minutes of the day in the game; the clocks on the map show it (map-anim.js). Default: the real time.
 //   roomLit    (mapId, phase) => bool   in the evening and at night: is the light on in this room? false shows the
 //              room dark (own sheets); default: always lit. Call api.relight() when the answer may have changed.
@@ -33,7 +33,8 @@
 //   floor cell below a wall opens a door in that wall; the room behind it names its way back in `out`),
 //   setFollowers(list of { id, name, sprite }) figures that trail the player; route(map, tx, ty) -> { dist, step, maps } the walking
 //   distance in cells to a spot anywhere in the world and a cell to point at,
-//   picture(mapId) -> canvas with the whole room drawn (no figures);
+//   picture(mapId) -> canvas with the whole room drawn (no figures); it needs the room's object sheets in memory and throws until
+//   pictureReady(mapId) (a Promise) has resolved; sheetsReady(mapId) / sheetsLoad(mapId): the sheets a map needs right now;
 //   inner(placeId) -> map id of the room behind the door at that place or null; a person with `indoors: true` stands in that
 //   room instead of at the door, and goPlace(id, true) puts the player into it; people -> the placed list ({ id, name, map, x, y })
 // cutscene (Zwischenszene: der Spieler steuert nichts; Takt 30 Hz, ganze Pixel; Zellen [tx, ty]; Figur 'rowan' = der Held):
@@ -277,7 +278,8 @@
     //    eines Sprites (Zahl) — oder ist die eigene Leinwand eines Sprites, das der Wirt zur Laufzeit ergänzt hat.
     //    Geladen wird nur, was eine Karte zeigt (shNeed), in der Fassung, die gerade gilt; der Rest bei Bedarf. Im Speicher
     //    bleiben höchstens opt.sheetBudget Pixel; was am längsten nicht gebraucht wurde, wird freigegeben (LRU).
-    const SH = D.sheets || [], PHV = ['p0', 'p1', '', 'p3', 'p4'], NBASE = D.ometaP && D.ometaP[2] ? D.ometaP[2].length : D.ometa.length;
+    if (!D.sheets) throw new Error('world.json has no object sheets (sheets) — build the map again: academy/tools/mapgen/build.py');
+    const SH = D.sheets, PHV = ['p0', 'p1', '', 'p3', 'p4'], NBASE = D.ometaP && D.ometaP[2] ? D.ometaP[2].length : D.ometa.length;
     const shFile = (s, v) => 'obj_' + SH[s].id + (v ? '_' + v : '') + '.png';
     const shStore = new Map(), shBy = {};                 // Datei -> { s, v, img, p (Promise), t, px, bad };  shBy[Fassung][Blatt] = Bild
     const SH_BUDGET = opt.sheetBudget || 12e6; let shClock = 0, shPinned = [];
@@ -356,10 +358,10 @@
     // ── Tageszeit: je Phase ein eigenes Objektblatt (0 Morgen, 1 Mittag, 2 Nachmittag, 3 Abend/Dämmerung, 4 Nacht — die
     //    Schatten sind je Phase neu gerechnet und wandern) und je Palette ein Bodenblatt (day, dusk, night). Dämmerung und
     //    Nacht sind die Tagblätter Farbe für Farbe umgefärbt; Lichter behalten ihre Farbe, Fensterglas wird zu erleuchteten
-    //    Fenstern. Räume sind beleuchtet: drinnen immer die Nachmittagsblätter. objects.png / ground.png = Nachmittag / Tag.
+    //    Fenstern. Räume sind beleuchtet: drinnen immer die Nachmittagsblätter. obj_<Blatt>.png / ground.png = Nachmittag / Tag.
     //    Sprites, die der Wirt zur Laufzeit ergänzt (eigene Bilder, m[11]), stehen nur in D.ometa und bleiben, wie sie sind.
     let OMp = null, gCur = ground, oVar = '', oCur = [], oDay = [], phase = opt.phase == null ? 2 : opt.phase, shownPhase = 2, timeFx = null;
-    let veil = false, shownMap = null, preT = 0;         // veil: die Karte ist betreten, ihre Blätter sind noch nicht da — das Bild bleibt zu
+    let veil = false, shownMap = null, preT = 0, aheadKey = '';         // veil: die Karte ist betreten, ihre Blätter sind noch nicht da — das Bild bleibt zu
     const OMf = i => (OMp && OMp[i]) || D.ometa[i];
     const sheets = { 'ground.png': ground }, glowIdx = D.names.indexOf('lamp_glow');
     const gndFile = pal => pal === 'day' ? 'ground.png' : 'ground_' + pal + '.png';
@@ -391,7 +393,7 @@
     }
     // Im Leerlauf: die Blätter der Nachbarkarten und der Räume hinter den Türen holen, damit der Wechsel dorthin nicht wartet
     function shAhead() {
-      if (!alive || !A || veil) return;
+      if (!alive || !A || veil || aheadKey === A.id + '|' + phase) return; aheadKey = A.id + '|' + phase;
       const ids = Object.values(A.exits || {}).concat((A.doors || []).map(d => d[2]), A.out ? [A.out[0]] : []);
       for (const id of ids) if (id && D.maps[id]) shWant(id, lookOf(id, phase));
     }
@@ -405,7 +407,7 @@
       }
       oVar = L.v; oCur = shBy[L.v] || (shBy[L.v] = []); oDay = shBy[''] || (shBy[''] = []); OMp = D.ometaP ? D.ometaP[L.p] : null; shownPhase = L.p; roomDark = L.dark; gCur = w.g || gCur;
       veil = false; shownMap = A.id; shPinned = w.es; shTrim();
-      clearTimeout(preT); preT = setTimeout(shAhead, 250);
+      if (aheadKey !== A.id + '|' + phase) { clearTimeout(preT); preT = setTimeout(shAhead, 250); }
     }
     /** Tageszeit setzen (0…4). Draußen in harten Stufen abdunkeln, Blätter tauschen, aufhellen; instant = ohne Übergang. */
     function setTime(p, instant) {
@@ -1081,7 +1083,7 @@
     // the whole of a room as one picture (a backdrop for the host's dialogue view); outdoor maps give their things on plain ground
     // Die Nachmittagsblätter der Karte müssen geladen sein (pictureReady(id) → Promise); sonst wirft picture().
     const picWant = id => { const [a, d] = shNeed(id), es = a.concat(d).map(s => shGet(s, '')); for (const e of es) e.t = ++shClock; return es; };
-    function pictureReady(id) { const es = picWant(id); return Promise.all(es.map(e => e.p)).then(() => { es.forEach(e => { if (e.img && shStore.get(e.f) !== e) { shStore.set(e.f, e); } }); }); }
+    const pictureReady = id => Promise.all(picWant(id).map(e => e.p)).then(() => {});
     function picture(id) {
       if (!picWant(id).every(e => e.img || e.bad)) throw new Error('map sheets of ' + id + ' not loaded yet');
       const srcOf = m => typeof m[11] === 'number' ? (shBy[''] || [])[m[11]] : m[11];
