@@ -1403,7 +1403,7 @@ scene("welcome_supper", {
     },
     {
       say: "odalys",
-      text: "\"Eleven, the campus tours from the fountain, one for each dorm, and you go with the Commons. Lunch at the Mess at half past twelve, and you are done by three. Tomorrow you are all early. Understood?\""
+      text: "\"Eleven, the campus tours from the fountain, one for each dorm, and you go with the Commons. Lunch at the Mess at half past twelve, and you are done by two. Tomorrow you are all early. Understood?\""
     },
     { text: "A ragged, well-fed chorus: \"Yes, Mama.\"" },
     { flag: "heard_day2_plan" },

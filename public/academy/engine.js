@@ -45,6 +45,7 @@
 //   verteilen sich um `around`) -> Promise bei Ankunft; cutCam([tx, ty] | id, { snap, max }) fährt die Kamera (Id = ihr folgen) -> Promise;
 //   cutArea(map, { ids, from: 'N'|'S'|'W'|'E', toward, at, cam, dark }) Gebietswechsel mit Bayer-Blende, die Gruppe steht am Eingang;
 //   cutLook(map, from, to) zeigt ein anderes Gebiet ohne Helden (Kamerafahrt from -> to), cutLookBack() kehrt zurück; cutFade(bool);
+//   cutAnchor(id) Figur, der die Kamera standardmäßig folgt (sonst Rowan; spricht jemand außerhalb des Bildes, fährt sie zu ihm);
 //   cutSpeaker(id) Pfeil über der sprechenden Figur; cutFace(id, ±1); cutWhere(id) -> [map, tx, ty]; cutHurry() vierfaches Tempo;
 //   cutFinish() alles sofort ans Ziel; cutActive, cutBusy.
 (function () {
@@ -54,9 +55,9 @@
 .cm-root canvas.cm-view{image-rendering:pixelated;display:block;position:absolute;left:0;top:0}
 .cm-fade{position:absolute;inset:0;background:#0d0b14;pointer-events:none}
 .cm-area{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-family:"Pixelify Sans","Courier New",monospace;font-size:24px;color:#e8c170;background:#08060d;border:2px solid #e8c170;box-shadow:4px 4px 0 #000;padding:4px 18px;white-space:nowrap;pointer-events:none;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
-.cm-say{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(640px,calc(100% - 24px));background:#1a1626;border:3px solid #e8c170;box-shadow:0 0 0 3px #000,6px 6px 0 3px #000;padding:8px 14px 10px;font-family:"VT323","Courier New",monospace;font-size:22px;line-height:1.15;color:#ece6f5;cursor:pointer}
-.cm-say b{display:block;font-family:"Pixelify Sans","Courier New",monospace;font-size:15px;color:#e8c170;font-weight:600;margin-bottom:2px}
-.cm-say i{display:block;font-style:normal;color:#a79fc0;font-size:16px;text-align:right;margin-top:2px}
+.cm-say{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));background:#1a1626;border:3px solid #e8c170;box-shadow:0 0 0 3px #000,6px 6px 0 3px #000;padding:8px 14px 10px;font-family:"VT323","Courier New",monospace;font-size:27px;line-height:1.15;color:#ece6f5;cursor:pointer}
+.cm-say b{display:block;font-family:"Pixelify Sans","Courier New",monospace;font-size:18px;color:#e8c170;font-weight:600;margin-bottom:2px}
+.cm-say i{display:block;font-style:normal;color:#a79fc0;font-size:19px;text-align:right;margin-top:2px}
 .cm-tip{position:absolute;font-family:"Pixelify Sans","Courier New",monospace;font-size:13px;color:#141020;background:#e8c170;border:2px solid #141020;padding:0 6px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-100%)}
 .cm-mapbtn{position:absolute;right:12px;top:12px;font-family:"Pixelify Sans","Courier New",monospace;font-size:14px;color:#ece6f5;background:#262038;border:2px solid #4a3f6b;padding:4px 10px;cursor:pointer;box-shadow:0 3px 0 #000}
 .cm-map{position:absolute;inset:0;background:#000c;display:grid;place-items:center;padding:16px}
@@ -675,12 +676,25 @@
       }
       return out;
     }
+    const cutVH = () => Math.max(40, Math.round(VH * (1 - (cut.inset || 0))));
     function cutCamWant(pt) {
-      const mw = A.w * T, mh = A.h * T, vh = Math.max(40, Math.round(VH * (1 - (cut.inset || 0))));
+      const mw = A.w * T, mh = A.h * T, vh = cutVH();
       return { x: mw <= VW ? Math.round((mw - VW) / 2) : Math.max(0, Math.min(mw - VW, Math.round(pt[0]) - (VW >> 1))),
         y: mh <= vh ? Math.round((mh - vh) / 2) : Math.max(0, Math.min(mh - vh, Math.round(pt[1]) - 12 - (vh >> 1))) };
     }
-    function cutCamPoint() { const t = cut.camAt; if (Array.isArray(t)) return t; const o = cutObj(t || 'rowan') || cut.me; return [o.x, o.y]; }
+    // Kamera folgt einer Figur (camAt = Id, sonst dem Ankerpunkt cut.anchor, Standard Rowan; in der Campus-Tour Tavita). Spricht jemand,
+    // der vom Anker aus nicht im Bild wäre, fährt sie zu ihm (Spielgestalter 8.12.2026: „die Kamera sollte zu Imara pannen, wenn sie
+    // spricht“) und danach von selbst zurück. Ein fester Punkt (CAM auf eine Zelle) bleibt stehen, auch wenn jemand spricht.
+    function cutCamPoint() {
+      const t = cut.camAt; if (Array.isArray(t)) return t;
+      const id = t || cut.anchor || 'rowan', o = cutObj(id) || cut.me, base = [o.x, o.y];
+      const sp = cut.speaker && cut.speaker !== id ? cutObj(cut.speaker) : null;
+      if (sp && objMap(sp) === A.id && !(sp === cut.me && cut.hideMe)) {
+        const w = cutCamWant(base), vh = cutVH();
+        if (sp.x < w.x + 12 || sp.x > w.x + VW - 12 || sp.y - 30 < w.y || sp.y + 4 > w.y + vh) return [sp.x, sp.y];
+      }
+      return base;
+    }
     function cutStepObj(o) {
       if (o.delay > 0) { o.delay--; o.moving = false; return; }
       if (!o.path || !o.path.length) { o.moving = false; return; }
@@ -814,7 +828,7 @@
       // Beginn: { actors: [{ id, name, sprite (Canvas oder Funktion), at: [tx, ty] | [map, tx, ty], face }], inset: Anteil unten, den die Textbox verdeckt }
       cutscene(o) {
         if (!o) { if (!cut) return; const home = cut.home; cut.waits.forEach(w => w.res()); cut = null; if (home) { enter(home.map, false); P.x = home.x; P.y = home.y; } P.moving = false; return; }
-        cut = { actors: new Map(), me: { id: 'rowan', x: Math.round(P.x), y: Math.round(P.y), face: P.face, dir: P.dir, path: [], delay: 0, step: 0 }, camAt: 'rowan', camSnap: !o.keepCam, inset: o.inset || 0, fade: 0, fadeDir: 0, waits: [], speaker: null, hideMe: false, home: null };
+        cut = { actors: new Map(), me: { id: 'rowan', x: Math.round(P.x), y: Math.round(P.y), face: P.face, dir: P.dir, path: [], delay: 0, step: 0 }, anchor: o.anchor || 'rowan', camAt: o.anchor || 'rowan', camSnap: !o.keepCam, inset: o.inset || 0, fade: 0, fadeDir: 0, waits: [], speaker: null, hideMe: false, home: null };
         keys.clear(); pointer = null; elSay.hidden = true;
         for (const a of o.actors || []) cut.actors.set(a.id, cutMake(a));
       },
@@ -839,7 +853,7 @@
       // Kamera: Ziel [tx, ty] (Zelle) oder Figuren-Id ('rowan' = folgt dem Helden); o.snap: sofort; o.max: Pixel je Takt (Standard 5)
       cutCam(t, o) {
         if (!cut) return Promise.resolve(); o = o || {};
-        cut.camAt = Array.isArray(t) ? [t[0] * T + 8, t[1] * T + 12] : (t || 'rowan'); cut.camMax = o.max || 5; cut.camRun = 0; cut.camStill = false; if (o.snap) cut.camSnap = true;
+        cut.camAt = Array.isArray(t) ? [t[0] * T + 8, t[1] * T + 12] : (t || cut.anchor || 'rowan'); cut.camMax = o.max || 5; cut.camRun = 0; cut.camStill = false; if (o.snap) cut.camSnap = true;
         return cutWait(() => cut.camStill);
       },
       cutFade(v) { return cutFadeTo(v ? 16 : 0); },
@@ -858,7 +872,7 @@
         at = at || [a.w >> 1, a.h >> 1];
         const cells = cutSpread(a, at, ids.length);
         ids.forEach((id, i) => { const ob = cutObj(id); if (!ob) return; const c = cells[i] || at; if (ob !== cut.me) ob.map = map; ob.x = c[0] * T + 8; ob.y = c[1] * T + 12; ob.path = []; ob.delay = 0; });
-        P.x = cut.me.x; P.y = cut.me.y; cut.camAt = o.cam ? [o.cam[0] * T + 8, o.cam[1] * T + 12] : 'rowan'; cut.camSnap = true;
+        P.x = cut.me.x; P.y = cut.me.y; cut.camAt = o.cam ? [o.cam[0] * T + 8, o.cam[1] * T + 12] : (cut.anchor || 'rowan'); cut.camSnap = true;
         await new Promise(r => setTimeout(r, 60)); await cutFadeTo(0);
       },
       // nur hinschauen: anderes Gebiet zeigen (ohne Helden), Kamera von `from` nach `to`; cutLookBack kehrt zurück
@@ -871,10 +885,12 @@
       },
       async cutLookBack() {
         if (!cut || !cut.home) return; await cutFadeTo(16); const h = cut.home; cut.home = null; cut.hideMe = false;
-        enter(h.map, false); cut.me.x = h.x; cut.me.y = h.y; P.x = h.x; P.y = h.y; cut.camAt = 'rowan'; cut.camSnap = true;
+        enter(h.map, false); cut.me.x = h.x; cut.me.y = h.y; P.x = h.x; P.y = h.y; cut.camAt = cut.anchor || 'rowan'; cut.camSnap = true;
         await new Promise(r => setTimeout(r, 60)); await cutFadeTo(0);
       },
       cutSpeaker(id) { if (cut) cut.speaker = id && cutObj(id) ? id : null; },
+      // Ankerpunkt der Kamera (Figur, der sie folgt, wenn nichts anderes gezeigt wird); folgt sie gerade einer Figur, wechselt sie mit
+      cutAnchor(id) { if (!cut) return; cut.anchor = id || 'rowan'; if (!Array.isArray(cut.camAt)) { cut.camAt = cut.anchor; cut.camRun = 0; cut.camStill = false; } },
       cutFace(id, f) { const o = cutObj(id); if (o) { setFace(o, f); if (o === cut.me) { P.face = o.face; P.dir = o.dir || 0; } } },
       cutWhere(id) { const o = cutObj(id); return o ? [objMap(o), Math.round((o.x - 8) / T), Math.round((o.y - 12) / T)] : null; },
       // Leertaste während einer Fahrt: alles läuft viermal so schnell (nicht die Blenden)

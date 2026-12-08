@@ -766,7 +766,6 @@ scene("talk_rox_post_placement", {
 scene("talk_rox_day2", {
   steps: [
     ...HEAD("rox", "talk_rox_day2", MEET.rox),
-    { when: ON(/^campus_west__0$/), jump: "arena" },
     { text: "The gymnasium at its morning best: ropes swinging, the bouldering wall busy, and Coach Delgado in the middle of it with a whistle and a clipboard she never looks at." },
     { when: F("talk_rox_promise"), say: "rox", text: "\"Rookie! You came. I'd have bet against it. Glad I didn't.\"" },
     { when: AND(F("talk_rox_promise"), NF("talk_rox_came")), ...AFF("rox", 1, "Kept his word and came to the gym") },
@@ -774,13 +773,29 @@ scene("talk_rox_day2", {
     { when: NF("talk_rox_promise"), say: "rox", text: "\"Rookie. First day of ranked, and you're in my gym instead of at the board. Good instinct.\"" },
     { say: "rox", text: (s) => s.minutes < 540 ? "\"Orientation's at nine. Dr. Vicar will talk forty minutes and I'll talk forty seconds, and you'll remember mine. Go stretch.\"" : "\"Shouldn't you be at Orientation? It runs till about three. Not my whistle, not my problem. Stretch while you're here.\"" },
     { say: "rox", text: "\"Practicum's mine, from tomorrow: half past eleven, Trial Domes. Table manners. You'll shuffle in front of me until I can't hear it.\"" },
-    { jump: "done" },
-    { label: "arena" },
+    ...ENDR("rox", "talk_rox_day2", ["\"Rookie. Legs.\""])
+  ]
+});
+
+// Ortsfassung (99-talk-route.js): die Grundfassung oben spielt in der Turnhalle; nachmittags beim Training in der Great Arena
+STORY.talkHome.rox_day2 = ["gym"];
+scene("talk_rox_day2@great_arena", {
+  steps: [
+    ...HEAD("rox", "talk_rox_day2@great_arena", MEET.rox),
     { text: "The Great Arena is nearly empty: a handful of Battle Team players on the stage and Coach Delgado at its edge with a stopwatch." },
     { say: "rox", text: "\"Stands are open, rookie, stage isn't. First day of ranked and half your year challenged the person right above them. Smart. The other half challenged somebody they don't like. Less smart. More fun.\"" },
     { say: "rox", text: "\"Tomorrow, half past eleven, Trial Domes. Practicum. Don't be late, and don't be early either. Early people stand around.\"" },
-    { label: "done" },
-    ...ENDR("rox", "talk_rox_day2", ["\"Rookie. Legs.\""])
+    { choice: [
+      { text: "\"Can I come up on the stage for a closer look?\"", steps: [ME("\"Can I come up on the stage for a closer look?\""),
+        { say: "rox", text: "\"Stands, rookie.\" She points with the stopwatch, not unkindly. \"The stage is for people who've been invited onto it. Climb, and one day you will be.\"" },
+        AFF("rox", -1, "Tried to get onto the stage")] },
+      { text: "Take a seat in the stands, where she can see you.", steps: [
+        { text: "You climb to the third row and sit where the coach's eye line crosses the stands. She clocks you, and clicks the stopwatch once, as if she'd timed it." },
+        { say: "rox", text: "\"Good. Being seen is half of it, rookie. Turning up again tomorrow is the other half.\"" },
+        AFF("rox", 2, "Came to watch practice and sat where I could see him")] },
+      { text: "\"What are you timing?\"", steps: [ME("\"What are you timing?\""),
+        { say: "rox", text: "\"Turns. Watanabe's take four seconds. Flynn's take forty. Both of them win.\" Click. \"Nobody said the stopwatch was fair, rookie. It's just honest.\"" }] }] },
+    ...ENDR("rox", "talk_rox_day2@great_arena", ["\"Stands, rookie. Not the stage.\""])
   ]
 });
 
@@ -1254,13 +1269,20 @@ scene("talk_santangel_post_placement", {
 scene("talk_santangel_day2", {
   steps: [
     ...HEAD("santangel", "talk_santangel_day2", MEET.santangel),
-    { when: ON(/^campus_core__4$/), jump: "office" },
-    { when: ON(/^campus_west$/), jump: "terraces" },
     { text: "The Quad is full before breakfast is over. Prof. Santángel stands by the main steps with no notes, watching the board finish its clatter." },
     { say: "santangel", text: (s) => s.minutes < 485 ? "\"In a few minutes I shall tell a hundred and forty-four people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" : "\"I have just told a hundred and forty-four people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" },
     { say: "santangel", text: "\"Orientation is at nine, in the Lecture Hall. The ladder will still be here at three.\"" },
-    { jump: "done" },
-    { label: "office" },
+    TIPSTEP("santangel", "c", TPL.santangel, ["board", "orient"]),
+    ...ENDR("santangel", "talk_santangel_day2", ["\"The ledger, Vance.\""])
+  ]
+});
+
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt morgens vor dem Board auf dem Quad; nachmittags im Büro (Faculty Wing),
+// abends auf den Duel Terraces
+STORY.talkHome.santangel_day2 = ["quad"];
+scene("talk_santangel_day2@faculty_wing", {
+  steps: [
+    ...HEAD("santangel", "talk_santangel_day2@faculty_wing", MEET.santangel),
     { text: "Prof. Santángel's office: a chessboard with no pieces, a single espresso cup, and a whiteboard on which someone has written TEMPO and then, much smaller, nothing else." },
     LEARN("santangel_like_6"),
     { when: (s) => !KNOWS(s, "santangel_x_ledger"), say: "santangel", text: "\"Tempo and Resource is Thursday. Begin a ledger today: every game, every turn, what you spent and what you got. You will hate it. Then you will be better.\"" },
@@ -1278,16 +1300,24 @@ scene("talk_santangel_day2", {
         { say: "santangel", text: "\"Safe.\" He tries the word and finds it wanting. \"Caution dressed as wisdom is still caution, Mr. Vance. It merely owns a better coat.\"" },
         LEARN("santangel_dislike_2"), AFF("santangel", -1, "Dressed caution up as wisdom")] },
       { text: "Leave." }] },
-    { jump: "done" },
-    { label: "terraces" },
+    TIPSTEP("santangel", "c", TPL.santangel, ["board", "orient"]),
+    ...ENDR("santangel", "talk_santangel_day2@faculty_wing", ["\"Thursday, Vance. In pencil.\""])
+  ]
+});
+scene("talk_santangel_day2@duel_terraces", {
+  steps: [
+    ...HEAD("santangel", "talk_santangel_day2@duel_terraces", MEET.santangel),
     { text: "On the Duel Terraces the first ranked games of the season are being played under striped awnings. Prof. Santángel walks the steps slowly, stopping at no table for longer than a turn." },
     { say: "santangel", text: "\"Everyone challenged upward today. Admirable, and predictable. Tomorrow someone will challenge downward to protect a rank. They will be correct, and nobody will admire it.\"" },
     { choice: [
-      { text: "\"Would you admire it?\"", steps: [ME("\"Would you admire it?\""), { say: "santangel", text: "\"I would write it down.\" A pause. \"From me, that is admiration.\"" }] },
-      { text: "\"Challenging downward sounds a bit cowardly, though.\"", steps: [ME("\"Challenging downward sounds a bit cowardly, though.\""), { say: "santangel", text: "\"Does it.\" He stops at the next table, not looking at you. \"Correct things often do, Vance. That is why so few people do them.\"" }, AFF("santangel", -1, "Called a correct play cowardly")] }] },
-    { label: "done" },
+      { text: "\"Challenging downward sounds a bit cowardly, though.\"", steps: [ME("\"Challenging downward sounds a bit cowardly, though.\""), { say: "santangel", text: "\"Does it.\" He stops at the next table, not looking at you. \"Correct things often do, Vance. That is why so few people do them.\"" }, AFF("santangel", -1, "Called a correct play cowardly")] },
+      { text: "Stop beside him at the next table and watch a full turn without a word.", steps: [
+        { text: "You stop where he stops. A first-year at the table spends a long turn on one card and then plays a different one. Neither of you says anything until it is over." },
+        { say: "santangel", text: "\"He saw it.\" Quietly. \"And then he looked away from it. You know the feeling, I think.\" He walks on. \"Good. Most people would have pointed.\"" },
+        AFF("santangel", 1, "Watched a turn with me in silence")] },
+      { text: "\"Would you admire it?\"", steps: [ME("\"Would you admire it?\""), { say: "santangel", text: "\"I would write it down.\" A pause. \"From me, that is admiration.\"" }] }] },
     TIPSTEP("santangel", "c", TPL.santangel, ["board", "orient"]),
-    ...ENDR("santangel", "talk_santangel_day2", ["\"The ledger, Vance.\""])
+    ...ENDR("santangel", "talk_santangel_day2@duel_terraces", ["\"Watch the turn, Vance. Not the player.\""])
   ]
 });
 
@@ -1361,13 +1391,7 @@ scene("talk_santangel_week2", {
 scene("talk_blum_day2", {
   steps: [
     ...HEAD("blum", "talk_blum_day2", MEET.blum),
-    { when: ON(/^campus_core__7$/), jump: "mess" },
-    { text: "Dr. Blum's office door is propped open with a backgammon board. Inside, chalk dust lies on everything like a light snow." },
-    LEARN("blum_like_3"),
-    { jump: "talk" },
-    { label: "mess" },
     { text: "At the end of a long table in the Mess, Dr. Blum eats soup with great concentration beside an open notebook covered in little trees of fractions." },
-    { label: "talk" },
     { say: "blum", text: "\"Orientation! Very efficient. I lost my notes after the second slide and gave a much better talk. Where was I? Doesn't matter. Next Tuesday is mine: Probability and Game Theory.\"" },
     LEARN("blum_habit"),
     { choice: [
@@ -1387,6 +1411,30 @@ scene("talk_blum_day2", {
       { text: "Leave him to it." }] },
     TIPSTEP("blum", "c", TPL.blum, ["orient"]),
     ...ENDR("blum", "talk_blum_day2", [])
+  ]
+});
+
+// Ortsfassung (99-talk-route.js): die Grundfassung oben spielt mittags in der Mess; nachmittags in seiner Sprechstunde im Faculty Wing
+STORY.talkHome.blum_day2 = ["cafeteria"];
+scene("talk_blum_day2@faculty_wing", {
+  steps: [
+    ...HEAD("blum", "talk_blum_day2@faculty_wing", MEET.blum),
+    { text: "Dr. Blum's office door is propped open with a backgammon board. Inside, chalk dust lies on everything like a light snow." },
+    LEARN("blum_like_3"),
+    { say: "blum", text: "\"Office hours! Nobody comes on the first day. I put the probability of a visitor at about one in nine, and here you are.\" He beams. \"I'll have to revise upward. I love revising upward.\"" },
+    { say: "blum", text: "\"I lost my Orientation notes this morning, somewhere after the second slide. I've been looking for them ever since, in a pleasantly unsystematic way.\"" },
+    { choice: [
+      { text: "Help him look for the notes.", steps: [
+        { text: "You try the obvious places, then the unobvious ones. The notes are in the lid of the backgammon board holding the door open, folded around the doubling cube." },
+        { say: "blum", text: "\"Ah! Of course. I was keeping the cube's place.\" He unfolds them with enormous affection. \"Thank you. You have a very systematic way of being unsystematic. That's rarer than you'd think.\"" },
+        AFF("blum", 2, "Found my Orientation notes"), { time: 10 }] },
+      { text: "\"What's on the blackboard?\"", steps: [ME("\"What's on the blackboard?\""),
+        { say: "blum", text: "\"Tomorrow's lunch queue, as a tree of fractions. The likelihood of the soup lasting until the last tour group arrives.\" He squints at it. \"Low. I'd go early.\"" }] },
+      { text: "\"You should get a filing cabinet. Then nothing would go missing.\"", steps: [ME("\"You should get a filing cabinet. Then nothing would go missing.\""),
+        { say: "blum", text: "\"I have three.\" He gestures at the corner, gently. \"Well. I had three. I'm fairly sure of the first one.\"" },
+        AFF("blum", -1, "Recommended a filing cabinet")] }] },
+    TIPSTEP("blum", "c", TPL.blum, ["orient"]),
+    ...ENDR("blum", "talk_blum_day2@faculty_wing", ["\"Office hours, two till five. The door is always open. It's held open by a board, so it has to be.\""])
   ]
 });
 
@@ -1740,26 +1788,42 @@ scene("talk_silas_post_placement", {
 scene("talk_silas_day2", {
   steps: [
     ...HEAD("silas", "talk_silas_day2", MEET.silas),
-    { when: ON(/^lighthouse$/), jump: "light" },
     { text: "Mr. Grieve is cutting back a hibiscus at the edge of the Quad with shears older than most of the faculty." },
     { say: "silas", text: "\"Board was clattering at a quarter to eight. Gulls didn't care for it. Nor did I.\"" },
     { when: (s) => s.minutes < 540, say: "silas", text: "\"Lecture Hall's that way. Nine o'clock. Doors are open.\"" },
-    { jump: "done" },
-    { label: "light" },
+    ...ENDR("silas", "talk_silas_day2", ["\"Mm.\""])
+  ]
+});
+
+// Ortsfassung (99-talk-route.js): die Grundfassung oben spielt morgens bei der Gartenarbeit auf dem Quad; nachmittags und abends am Leuchtturm
+STORY.talkHome.silas_day2 = ["quad"];
+scene("talk_silas_day2@lighthouse", {
+  steps: [
+    ...HEAD("silas", "talk_silas_day2@lighthouse", MEET.silas),
     { text: "Mr. Grieve sits on the step of the keeper's cottage, splicing a rope." },
     { say: "silas", text: "\"First day of your game, then. Hm.\" He pulls the splice tight. \"That'll hold. Don't lean on it.\"" },
+    { say: "silas", text: "\"Mooring line. Old one chafed through on the rocks at the point.\" He turns the rope over in his hands. \"Rope goes where it's rubbed. So do most things.\"" },
+    { choice: [
+      { text: "\"I could pick you up a new rope in town. Save you the work.\"", steps: [ME("\"I could pick you up a new rope in town. Save you the work.\""),
+        { say: "silas", text: "\"New rope's stiff.\" He doesn't look up. \"This one knows the knot.\"" },
+        AFF("silas", -1, "Offered to buy me a new rope")] },
+      { text: "\"How long does a splice like that last?\"", steps: [ME("\"How long does a splice like that last?\""),
+        { say: "silas", text: "\"Longer than the rope.\" A pause. \"That's the point of a good one.\"" }] },
+      { text: "Hold the standing end for him while he works.", steps: [
+        { text: "He hands you the end without a word. You hold it; he works the strands in, one over, one under, and says \"Tighter\" exactly once." },
+        { say: "silas", text: "\"Mm. Steady.\" A pause, not unfriendly. \"Steadier than you think you are.\"" },
+        AFF("silas", 2, "Held the rope while I spliced it"), { time: 10 }] }] },
     TIPSTEP("silas", "c", TPL.silas, ["board", "orient"]),
-    { label: "done" },
-    ...ENDR("silas", "talk_silas_day2", ["\"Mm.\""])
+    ...ENDR("silas", "talk_silas_day2@lighthouse", ["\"Mm. Don't lean on it.\""])
   ]
 });
 
 scene("talk_silas_classes", {
   steps: [
     ...HEAD("silas", "talk_silas_classes", MEET.silas),
-    { say: "silas", text: (s) => s.day === 3 ? "\"Bell rang for your first class at twenty to nine. Half of you ran. The other half should have. I set that bell. It's two seconds fast. Always has been.\"" : "\"Bell's two seconds fast. Has been for thirty years. You'll stop hearing it by the end of term.\"" },
+    { say: "silas", text: (s) => s.day === 3 ? "\"Bell rang for your first class at twenty to nine. Half of you ran. The other half should have. I set that bell. It's two minutes fast. Always has been.\"" : "\"Bell's two minutes fast. Has been for thirty years. You'll stop hearing it by the end of term.\"" },
     { say: "silas", text: "\"Nobody's asked me to fix it. So it's not broken.\"" },
-    NOTE("silas", "Sets the campus bell. Says it runs two seconds fast, and has for thirty years."),
+    NOTE("silas", "Sets the campus bell. Says it runs two minutes fast, and has for thirty years."),
     LEARN("silas_x_bell_fast"),
     TIPSTEP("silas", "c", TPL.silas, ["classes"]),
     ...ENDR("silas", "talk_silas_classes", ["\"Twenty to nine.\""])

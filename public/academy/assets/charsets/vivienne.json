@@ -1,0 +1,31 @@
+{
+ "name": "vivienne",
+ "sheet": "vivienne.png",
+ "frameWidth": 26,
+ "frameHeight": 34,
+ "frames": 8,
+ "layout": "horizontal",
+ "axisX": 13.0,
+ "directions": [
+  "S",
+  "SE",
+  "E",
+  "NE",
+  "N",
+  "NW",
+  "W",
+  "SW"
+ ],
+ "directionNames": {
+  "S": "vorne",
+  "SE": "vorne-rechts",
+  "E": "rechts",
+  "NE": "hinten-rechts",
+  "N": "hinten",
+  "NW": "hinten-links",
+  "W": "links",
+  "SW": "vorne-links"
+ },
+ "degreesPerFrame": 45,
+ "note": "Richtung = wohin sie schaut; S = zur Kamera (Original-Frame vivienne.png, 22x34, linksbündig auf 26x34). Reihenfolge = Drehung im Kreis. Overworld-Sprite, Drehachse x=13."
+}
