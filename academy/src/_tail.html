@@ -186,7 +186,12 @@ function loadFig(id){
   rec.p = figChain = figChain.then(() => new Promise(done => {
     const im = new Image();
     im.onload = () => {
-      if (isPx) { try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0); c.ppNative = true; rec.px = c; rec.small = c; rec.ok = true; } catch (e) { console.warn('sprite', id, e); } im.src = ''; done(rec); return; }
+      if (isPx) { try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0); c.ppNative = true; rec.px = c; rec.small = c; rec.ok = true; } catch (e) { console.warn('sprite', id, e); } im.onerror = null; im.src = '';   // (das Leeren löst sonst onerror aus und meldete fertig, bevor das Charset da ist)
+        // 8-Wege-Charset (assets/charsets/<id>.png: 8 Ansichten nebeneinander, S SE E NE N NW W SW) für die Karte; ohne bleibt der Sprite
+        if (rec.ok && (DATA.cs || []).indexOf(id) >= 0) { const cs = new Image();
+          cs.onload = () => { try { const c = document.createElement('canvas'); c.width = cs.width; c.height = cs.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(cs, 0, 0); c.ppNative = true; c.ppDirs = 8; c.ppFW = cs.width / 8; if (c.ppFW === Math.floor(c.ppFW)) rec.cs = c; } catch (e) { console.warn('charset', id, e); } cs.src = ''; done(rec); };
+          cs.onerror = () => done(rec); cs.src = 'assets/charsets/' + id + '.png'; return; }
+        done(rec); return; }
       try { const c = document.createElement('canvas'); c.width = 256; c.height = 320; c.getContext('2d').drawImage(im, 0, 0, 256, 320, 0, 0, 256, 320); rec.big = c; rec.ok = true;
         if (window.CalderaMap) { try { rec.small = window.CalderaMap.shrink(im, 0, 0, 256, 320); } catch (e) {} } } catch (e) { console.warn('figure', id, e); }
       im.src = ''; done(rec);
@@ -855,8 +860,13 @@ async function oneHour(){ if (busy) return; addTime(60); if (hasPending()) await
 // ───────── Karte (CalderaMap aus dem alten Artefakt) ─────────
 let mapPeopleKey = '', alertFrame = 0, followKey = '';
 function blankSprite(col){ const c = document.createElement('canvas'); c.width = 18; c.height = 22; const g = c.getContext('2d'); g.fillStyle = '#141020'; g.fillRect(5, 1, 8, 8); g.fillRect(3, 9, 12, 12); g.fillStyle = col; g.fillRect(6, 2, 6, 6); g.fillRect(4, 10, 10, 10); return c; }
-function bangSprite(base, up){ const w = Math.max(18, base.width), h = Math.max(22, base.height); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (base.ppNative) { c.ppNative = true; g.drawImage(base, Math.round((w - base.width) / 2), (h - base.height) + (up ? -1 : 0)); } else g.drawImage(base, 0, up ? -1 : 0); g.fillStyle = '#000'; g.fillRect(w - 6, 0, 5, 9); g.fillStyle = '#e8c170'; g.fillRect(w - 5, 1, 3, 5); g.fillRect(w - 5, 7, 3, 1); return c; }
-function smallOf(id){ const r = figs.get(id) || (loadFig(id), figs.get(id)); return (r && r.small) || blankSprite('#a79fc0'); }
+function bangSprite(base, up){
+  if (base.ppDirs) {   // Charset: das Ausrufezeichen in jede der Ansichten
+    const n = base.ppDirs, fw = base.ppFW, w = Math.max(18, fw), h = Math.max(22, base.height), c = document.createElement('canvas'); c.width = w * n; c.height = h; const g = c.getContext('2d');
+    for (let k = 0; k < n; k++) { const x = k * w; g.drawImage(base, k * fw, 0, fw, base.height, x + Math.round((w - fw) / 2), (h - base.height) + (up ? -1 : 0), fw, base.height); g.fillStyle = '#000'; g.fillRect(x + w - 6, 0, 5, 9); g.fillStyle = '#e8c170'; g.fillRect(x + w - 5, 1, 3, 5); g.fillRect(x + w - 5, 7, 3, 1); }
+    c.ppNative = true; c.ppDirs = n; c.ppFW = w; return c; }
+  const w = Math.max(18, base.width), h = Math.max(22, base.height); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (base.ppNative) { c.ppNative = true; g.drawImage(base, Math.round((w - base.width) / 2), (h - base.height) + (up ? -1 : 0)); } else g.drawImage(base, 0, up ? -1 : 0); g.fillStyle = '#000'; g.fillRect(w - 6, 0, 5, 9); g.fillStyle = '#e8c170'; g.fillRect(w - 5, 1, 3, 5); g.fillRect(w - 5, 7, 3, 1); return c; }
+function smallOf(id){ const r = figs.get(id) || (loadFig(id), figs.get(id)); return (r && (r.cs || r.small)) || blankSprite('#a79fc0'); }   // Kartenfigur: Charset, wenn es eines gibt
 function mapPeople(){
   const list = [];
   for (const [lid, loc] of Object.entries(W.locations)) for (const o of (loc.objects || [])) {
@@ -936,7 +946,7 @@ async function initMap(){
 // Tagesplatz (cutHide). Wechsel Gespräch <-> Karte: 4×4-Bayer-Abdeckung in der Pixelgröße der Karte (keine Alpha-Blende).
 const cutHide = new Set(), cutHideFix = new Set();   // Mitspieler (Figuren der Szene) und weitere, die solange nicht an ihren Tagesplätzen stehen
 let cutBlank = null;
-const cutSprite = (id) => () => { const r = figs.get(id); return (r && r.small) || cutBlank || (cutBlank = blankSprite('#a79fc0')); };
+const cutSprite = (id) => () => { const r = figs.get(id); return (r && (r.cs || r.small)) || cutBlank || (cutBlank = blankSprite('#a79fc0')); };
 function cutInsetNow(){ try { const st = $('stage').getBoundingClientRect(), bx = $('box').getBoundingClientRect(); if (!st.height || !bx.height) return 0.36; return Math.max(0, Math.min(0.6, (st.bottom - bx.top) / st.height)); } catch (e) { return 0.36; } }
 function ditherCover(cover){
   return new Promise(res => {
