@@ -11,7 +11,7 @@
 //     gesprungen ist: Sprung auf 2, Freya 3, Rowan 4 → zugeschlagen für 4. Los 2 — Inya bietet NUR, wenn Rowan vorn liegt (bis 3; ist Rowan
 //     gesprungen, bis 11), Livvie eröffnet nie und bietet sonst +1 bis 4, Jessica bietet einmal beim ersten „going twice“ den Preis +2:
 //     warten, warten (Jessica 2), warten (Livvie 3), Rowan 4 → zugeschlagen für 4. Naiv (immer sofort +1) kostet es 8; Springen verliert.
-//   · Münzen in der Stadt (andere Dateien) reichen für etwa 12–18 bis zum Abend; um 18:00 hat man meist 6–10.
+//   · Münzen in der Stadt (andere Dateien, 24 Funde + 4 Leute) reichen für etwa 15–25 bis zum Abend; um 18:00 hat man meist 6–10.
 (function (world, scene) {
 const W = STORY.world, L = W.locations, RL = STORY.rally;
 if (!RL || !RL.station) return;
