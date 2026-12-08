@@ -51,7 +51,7 @@ FONT = {'0': ('###', '# #', '# #', '# #', '###'), '1': (' # ', '## ', ' # ', ' #
         '9': ('###', '# #', '###', '  #', '###')}
 
 
-def bowl(im, cx, cy, rx, ry):
+def bowl(im, cx, cy, rx, ry, live=False):
     w, h = im.w, im.h
     sx, sy = int(cx) - SW // 2, int(cy) - 40              # the stage: the game's board, wider than high, in the middle of the floor
     masts = [(sx - 8 + (i % 2) * (SW + 13), sy - 1 + (i // 2) * (SH + 7)) for i in range(4)]   # foot of each mast
@@ -189,7 +189,7 @@ def bowl(im, cx, cy, rx, ry):
             cone = 0.0
             for mx, my in masts:                          # pools of light under the lamps
                 q = ((x - mx) / 34.0) ** 2 + ((y - my - 4) / 17.0) ** 2
-                if q < 1:
+                if q < 1 and live:
                     cone = max(cone, (1 - q) * 0.9)
             t += cone
             if r > R_FLOOR - 0.035 and lit < 0.1:         # the barrier's shadow on the floor
@@ -256,7 +256,7 @@ def bowl(im, cx, cy, rx, ry):
     rect(bx + 77, by + 1, 1, 25, 'slate', 0.0)
     rect(bx + 2, by + 2, 74, 22, 'dark', 0.0)
     rect(bx + 38, by + 2, 2, 22, 'slate', 2.0)
-    for sgn, col, hp in SIDES:
+    for sgn, col, hp in (SIDES if live else ()):          # switched off while nobody plays: a black board
         rect(bx + (2 if sgn < 0 else 40), by + 1, 36, 1, col, 3.0)        # the side's colour along the top
         for g in range(3):
             yy = by + 4 + g * 7
@@ -304,6 +304,8 @@ def bowl(im, cx, cy, rx, ry):
                 b = p_ in (0, ZW - 1) or q in (0, ZH - 1)
                 corner = p_ in (0, ZW - 1) and q in (0, ZH - 1)
                 im.p(x0 + p_, y0 + q, RAMP[ramp][1] if corner else RAMP[ramp][3] if b else RAMP[ramp][fill])
+        if not live:                                      # nobody plays: the fields are marked, nothing lies in them
+            return
         if card == 'up':                                  # a card face up: pale frame, its picture at the upper end, text at the lower
             rect(x0 + 1, y0 + 1, 6, 4, 'white', 3.0)
             ax = x0 + 3 if top > 0 else x0 + 1
@@ -347,9 +349,9 @@ def bowl(im, cx, cy, rx, ry):
             # (turned like the cards: clockwise on the left, counter-clockwise on the right - the digits' tops face the centre line)
             px0, py0 = X(48, 9), slot_y(g * 3) + 2
             rect(px0, py0, 9, 15, 'slate', 1.0)
-            rect(px0 + (8 if sgn < 0 else 0), py0, 1, 15, col, 3.0)       # the display's upper edge, in the side's colour
+            rect(px0 + (8 if sgn < 0 else 0), py0, 1, 15, col, 3.0 if live else 1.0)   # the display's upper edge, in the side's colour
             rect(px0 + 1, py0 + 1, 7, 13, 'dark', 0.0)
-            for i, ch in enumerate('%03d' % hp[g]):
+            for i, ch in enumerate('%03d' % hp[g] if live else ''):
                 for j, row in enumerate(FONT[ch]):
                     for q in range(3):
                         if row[q] == '#':
@@ -360,7 +362,7 @@ def bowl(im, cx, cy, rx, ry):
         # piles at the two ends of the outer column: Discard and Deleted, Deck and Potion deck
         for s, ramp, tp in ((0, 'slate', 'up'), (1, 'wood', None), (7, 'wood', 'down'), (8, 'teal', 'down')):
             zone(X(37), slot_y(s), ramp, tp, 'white' if s == 0 else None, top)
-            if tp == 'down':                              # a stack: its lower cards show under the top one
+            if tp == 'down' and live:                     # a stack: its lower cards show under the top one
                 rect(X(37) + 1, slot_y(s) + 5, 6, 1, 'white', 1.0)
     for yy in range(5, SH - 5):                           # centre line, the two Area Zones on it
         if yy % 4 < 3:
@@ -374,13 +376,14 @@ def bowl(im, cx, cy, rx, ry):
     rect(ox, sy - 11, 22, 3, 'wood', 3.0)                 # desk top
     rect(ox, sy - 8, 22, 6, 'wood', 1.4)
     rect(ox, sy - 7, 22, 1, 'wood', 0.4)
-    rect(ox + 3, sy - 11, 5, 2, 'white', 3.0)             # papers, the bell
-    rect(ox + 15, sy - 12, 3, 2, 'gold', 3.0)
-    im.p(ox + 16, sy - 13, RAMP['gold'][3])
+    if live:
+        rect(ox + 3, sy - 11, 5, 2, 'white', 3.0)         # papers, the bell
+        rect(ox + 15, sy - 12, 3, 2, 'gold', 3.0)
+        im.p(ox + 16, sy - 13, RAMP['gold'][3])
 
     # ───────────── masts with lamps and speakers ─────────────
     for i, (mx, my) in enumerate(masts):
-        for q in range(-9, 10):                           # glow round the lamp head, dithered
+        for q in (range(-9, 10) if live else ()):         # glow round the lamp head, dithered (the floodlights are off while nobody plays)
             for p in range(-13, 14):
                 dd = (p / 13.0) ** 2 + (q / 9.0) ** 2
                 if dd < 1 and B4[(my - 36 + q) & 3][(mx + p) & 3] < (1 - dd) * 9:
@@ -395,5 +398,49 @@ def bowl(im, cx, cy, rx, ry):
         rect(mx - 6, my - 39, 15, 6, 'slate', 1.0)        # lamp head: a bar of four lamps
         rect(mx - 6, my - 39, 15, 1, 'slate', 3.0)
         for k in range(4):
-            rect(mx - 5 + k * 4 - (1 if k > 1 else 0) + (1 if k > 1 else 0), my - 37, 2, 3, 'yellow', 3.0)
-            im.p(mx - 5 + k * 4, my - 37, RAMP['white'][3])
+            rect(mx - 5 + k * 4, my - 37, 2, 3, 'yellow' if live else 'white', 3.0 if live else 0.0)
+            im.p(mx - 5 + k * 4, my - 37, RAMP['white'][3 if live else 1])
+
+
+# ───────────── the arena while a duel is on: a patch over the idle one ─────────────
+# big.arena() paints the stadium as it stands when nobody plays (bowl(live=False)): the scoreboard and the six HP displays dark,
+# every field of the board marked in its colour but empty, the floodlights off. The sprite LIVE holds exactly the pixels that
+# differ while a duel is on (cards, piles, HP values, lamps, pools of light) and is laid over the arena by a map state:
+#   world.json  maps.<arena's map>.states = { FLAG: { add: [[LIVE, x, y]], drop: [], free: [], shut: [] } }   (academy/src/map-states.js)
+# Default (flag not set) = the empty arena. With S.flags[FLAG] set the duel is shown; nothing else changes (cells, door, spots).
+# Which point of the story sets the flag is decided elsewhere - by hand: ppMapStates.set('arena_live', true / false).
+FLAG = 'arena_live'
+LIVE = 'arena_live'
+NAMES = {LIVE}
+SIZE, CENTRE = (640, 452), (320.0, 196, 316.0, 188.0)      # big.arena(): w, h and cx, cy, rx, ry
+
+
+def _patch():
+    """(patch image, x0, y0): the pixels of the live bowl that differ from the idle one; the patch reaches down to the
+    sprite's lower edge, so that it shares the arena's base line and is drawn after it."""
+    from pal import Img
+    a, b = Img(*SIZE), Img(*SIZE)
+    bowl(a, *CENTRE)
+    bowl(b, *CENTRE, live=True)
+    diff = [(x, y) for y in range(SIZE[1]) for x in range(SIZE[0]) if a.px[x, y] != b.px[x, y]]
+    x0, x1, y0 = min(p[0] for p in diff), max(p[0] for p in diff), min(p[1] for p in diff)
+    out = Img(x1 - x0 + 1, SIZE[1] - y0)
+    for x, y in diff:
+        out.px[x - x0, y - y0] = b.px[x, y]
+    return out, x0, y0
+
+
+def register(reg):
+    reg(LIVE, _patch()[0], (0, 0))
+
+
+def states(M, ometa):
+    """The map state of the arena's map (export.py): the patch at the arena's own base line, appended after it."""
+    ar = [o for o in M['objs'] if o[0] == 'arena']
+    if not ar or LIVE not in ometa:
+        return None
+    _, x0, y0 = _patch()
+    n, ax, ay = ar[0][0], ar[0][1], ar[0][2]
+    ma, mp = ometa['arena'], ometa[LIVE]
+    assert ma[3] == SIZE[1] and mp[3] == SIZE[1] - y0, (ma[3], mp[3])      # same lower edge: same place in the drawing order
+    return {FLAG: {'drop': [], 'add': [(LIVE, ax - ma[8] + x0 + mp[8], ay)], 'free': [], 'shut': []}}

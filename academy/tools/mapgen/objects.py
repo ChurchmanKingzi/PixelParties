@@ -1367,13 +1367,14 @@ def build_all():
     import interior
     interior.build_furniture(reg)
     import importlib, os
-    for mod in ('props_a', 'props_b', 'f3_a', 'f3_b', 'f3_c', 'b3_buildings', 'b3_landmarks', 'veg2', 'hedge3', 'ship3', 'ship_art', 'glow3', 'w2_sprites', 'w3_interior', 'w3_town', 'w4_edges', 'w7_aussen'):
+    for mod in ('props_a', 'props_b', 'f3_a', 'f3_b', 'f3_c', 'b3_buildings', 'b3_landmarks', 'veg2', 'hedge3', 'ship3', 'ship_art', 'glow3', 'w2_sprites', 'w3_interior', 'w3_town', 'w4_edges', 'w7_aussen', 'w7_arena'):
         if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), mod + '.py')):
             importlib.import_module(mod).register(reg)
     return SPRITES
 
 
 NO_CAST = ('i_', 'tree', 'jtree', 'dtree', 'palm', 'pine', 'fruit', 'bigtree', 'bush', 'hedge', 'ferry', 'bridge', 'chainfence', 'fence', 'volley', 'clothesline', 'gate')
+NO_CAST += ('arena_live',)                                # a patch over the arena (w7_arena): no shadow of its own
 
 
 def cast(im, base_off=0):

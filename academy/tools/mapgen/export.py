@@ -37,10 +37,11 @@ if len(sys.argv) > 3:                                      # optional: the walki
 import w2_sprites, w3_interior, w4_atlas, w4_edges, w5_salon, w6_seating, w6_home
 _new = w2_sprites.NAMES | w3_interior.NAMES | w4_atlas.NAMES | w4_edges.NAMES | w5_salon.NAMES | w6_seating.NAMES | w6_home.NAMES
 import w7_aussen as _w7                                 # fences seen from the side, the building site, houses built less deep: numbered last
-_new = _new | _w7.NAMES
+_new = _new | _w7.NAMES | {'arena_live'}
 names = sorted(n for n in ometa if n != 'lamp_glow' and n not in _new) + ['lamp_glow'] + sorted(n for n in ometa if n in w2_sprites.NAMES) + sorted(n for n in ometa if n in w3_interior.NAMES) + sorted(n for n in ometa if n in w4_atlas.NAMES) + sorted(n for n in ometa if n in w4_edges.NAMES and n not in w4_atlas.NAMES) + sorted(n for n in ometa if n in w5_salon.NAMES)
 names += sorted(n for n in ometa if n in w6_seating.NAMES) + sorted(n for n in ometa if n in w6_home.NAMES)   # the furniture sized to the figure: appended, so no older number moves
 names += sorted(n for n in ometa if n in _w7.NAMES)
+import w7_arena as _w7a; names += sorted(n for n in ometa if n in _w7a.NAMES)   # the arena while a duel is on (a patch): numbered last
 ni = {n: i for i, n in enumerate(names)}
 b64 = lambda rows: base64.b64encode(bytes(v for r in rows for v in r)).decode()
 osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]))      # pools of light last, as in the first export
@@ -113,6 +114,8 @@ for A in areas.AREAS + WIDE:                               # fences that run up 
     w7_aussen.fences(M, ometa)
     if M['id'] == w7_aussen.UMBRA_MAP:
         STATES[M['id']] = w7_aussen.umbra(M, ometa, reach, set((s_['x'], s_['y']) for s_ in SPOTS0.get(M['id'], [])) | set((p_['x'], p_['y']) for p_ in M['places']) | set((d_[2], d_[3]) for d_ in M['doors']))
+    if any(o[0] == 'arena' for o in M['objs']):            # the Great Arena: empty by default, the duel as a map state (w7_arena.FLAG)
+        STATES[M['id']] = dict(STATES.get(M['id']) or {}, **(_w7a.states(M, ometa) or {}))
 _flat = sorted(set(o[0] for A in areas.AREAS + WIDE for o in built(A)['objs'] if _m3.EXTRA.get(o[0], {}).get('flat_left')))
 if _flat:                                                # a deepened house stands in a direction whose deep view is not rendered
     raise SystemExit('deep view missing: add to b3_buildings.DEEP_USED and build again: ' + ' '.join(_flat))
