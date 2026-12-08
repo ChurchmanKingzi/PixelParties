@@ -1580,14 +1580,14 @@ TALK("gideon", "day2@card_shop", {
 TALK("gideon", "day2@spectral_terrace", {
   main: [
     N("At the end of the marble bar on the Spectral terrace, Gideon sits with a glass of water he has not touched, writing in his black notebook in a small, upright hand and covering each line with his glove as he finishes it."),
-    GI(`"Mr. Vance. The first ranked day, entered." He closes the notebook. "Forty-odd results, two disputes, one tear. The tear was in Rare Hall. I shan't say whose."`),
+    GI(`"Mr. Vance. The first ranked day, entered." He closes the notebook. "Nearly forty results, two disputes, one tear. The tear was in Rare Hall. I shan't say whose."`),
     GI(`"The Tower climbed, on the whole. Rare Hall held. The cove gave away a little and made a great deal of noise about it." A thin smile. "Each house plays exactly as it eats."`),
     { choice: [
       OPT(`"And you? How did your day go?"`, [
         GI(`"I had hoped you would not ask that." Mildly. "It suggests the day was about me. I had gone to some trouble to arrange that it was not."`),
         AFF("gideon", -1, "Asked about my day")]),
       OPT(`"What did you see today that nobody else did?"`, [
-        GI(`"…That is a good question." He seems faintly annoyed that it is. "Miss Santa won twice and then sat out here all afternoon with her shoes off. Nobody came up the stairs to ask her anything. I didn't either." A pause. "I wrote it down."`),
+        GI(`"…That is a good question." He seems faintly annoyed that it is. "Miss Santa won twice this morning and spent the rest of the day on this terrace with her shoes off. Nobody came up the stairs to ask her how she was. I did not either." A pause. "I wrote it down."`),
         AFF("gideon", 1, "Asked what I had seen")]),
       OPT(`"How does the Commons eat?"`, [
         GI(`"Together, loudly, and with their elbows." He turns the glass a quarter turn. "It is not a criticism, Mr. Vance. It is a forecast."`)])
