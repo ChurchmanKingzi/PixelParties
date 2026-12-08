@@ -289,7 +289,7 @@ function cgiftScene(id) {
       s.vars.cardgifts_given = (s.vars.cardgifts_given || 0) + 1; s.flags["cardgift_" + id + "_" + slug] = true;
       if (s.vars.cg_kind !== "card") s.flags["cardgift_" + id + "_key"] = true;
       (s.cardGiftLog = s.cardGiftLog || []).push([n, r, id, s.day, s.vars.cg_aff]); if (s.cardGiftLog.length > 60) s.cardGiftLog.shift();
-      if (STORY.ladderLife) STORY.ladderLife.grow(s, id, "gift");
+      if (STORY.ladder) STORY.ladder.grow(s, id, "gift");
       CG_UP_ADD(s, id, n, r);   // die Figur spielt die Kopie ab jetzt (AUFWERTUNG IM DECK DER FIGUR)
     } },
     { text: (s) => CG_HAND[CG_TIER[s.vars.cg_rar] || "low"](s.vars.cg_card, s.vars.cg_rar) },

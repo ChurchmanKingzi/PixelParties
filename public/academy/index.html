@@ -423,8 +423,8 @@ function cmpMakeRunner(io) {
       // onWin/onLose, gotoWin/gotoLose, reward und mustWin
       if (step.goal) won = !!(io.lastDuel && io.lastDuel.duel === step.duel && io.lastDuel.goalMet);
       io.mutate(s => { s.duels[step.duel] = won ? 'won' : 'lost'; });
-      // Geheime Spielstärke (50c-ladder-life.js): wer mit Rowan spielt, wird langsam stärker
-      if (typeof step.opponent === 'string' && typeof STORY !== 'undefined' && STORY.ladderLife && STORY.ladderLife.grow) io.mutate(s => { STORY.ladderLife.grow(s, step.opponent, 'duel'); });
+      // Geheime Spielstärke (Ladder-Modul, 50l-ladder.js): wer mit Rowan spielt, wird langsam stärker
+      if (typeof step.opponent === 'string' && typeof STORY !== 'undefined' && STORY.ladder && STORY.ladder.grow) io.mutate(s => { STORY.ladder.grow(s, step.opponent, 'duel'); });
       // Deck der Woche: Rowan hat gewonnen → die Figur wechselt morgen (Magnus, STORY.deckRota.after); nur, wenn sie ihr Rotationsdeck spielte
       if (rota) io.mutate(s => { try { STORY.deckRota.after(rotaOpp, s, won); } catch (e) {} });
       // Wer gegen jemanden gespielt hat, kennt danach dessen Deck (wie DECK(id) in 05-helpers.js: Flag, Wissens-Katalog, Einblendung)
@@ -35401,7 +35401,7 @@ function cgiftScene(id) {
       s.vars.cardgifts_given = (s.vars.cardgifts_given || 0) + 1; s.flags["cardgift_" + id + "_" + slug] = true;
       if (s.vars.cg_kind !== "card") s.flags["cardgift_" + id + "_key"] = true;
       (s.cardGiftLog = s.cardGiftLog || []).push([n, r, id, s.day, s.vars.cg_aff]); if (s.cardGiftLog.length > 60) s.cardGiftLog.shift();
-      if (STORY.ladderLife) STORY.ladderLife.grow(s, id, "gift");
+      if (STORY.ladder) STORY.ladder.grow(s, id, "gift");
       CG_UP_ADD(s, id, n, r);   // die Figur spielt die Kopie ab jetzt (AUFWERTUNG IM DECK DER FIGUR)
     } },
     { text: (s) => CG_HAND[CG_TIER[s.vars.cg_rar] || "low"](s.vars.cg_card, s.vars.cg_rar) },
@@ -37946,52 +37946,31 @@ function boardBase(s) {
     rest.filter(id => Wn[id] === w).forEach((id, i) => { slot[free[i]] = id; }); }
   return { slot, Wn };
 }
-// Die benannten Oberstufen-Schüler auf den Zeilen 1–106 (Spielgestalter 8.12.2026: Ranked-Duelle selbst starten; die übrigen Zeilen
-// gehören Schülern ohne Namen in der Geschichte). Zeile 1 Lilia, 2 Saoirse (die „Nummer zwei“ aus 51c), das Battle Team oben, dann nach
-// Spielstärke (Bibel duel.skill) mit Lücken, damit von 107 aus immer jemand Benanntes in Reichweite steht (±20).
-const UPPER = { lilia: 1, saoirse: 2, dom: 3, kenji: 4, priya: 5, sebastian: 6, octavia: 7, willas: 8, baraka: 10, ophelia: 13, zeynep: 16,
-  tariq: 20, wren: 24, lucas: 28, imara: 33, shirin: 38, tavita: 43, thandi: 48, keoni: 54, brant: 60, cati: 66, bex: 72, gani: 78,
-  pilar: 84, felix: 92 };
-const SUR_UP = { lilia: "Mann", saoirse: "Flynn", dom: "Achterberg", kenji: "Watanabe", priya: "Raman", sebastian: "Thorne", octavia: "Sterling",
-  willas: "Tann", baraka: "Otieno", ophelia: "Capulet", zeynep: "Arslan", tariq: "Aziz", wren: "Ishikawa", lucas: "Brennan", imara: "Adeyemi",
-  shirin: "Daneshvar", tavita: "Leota", thandi: "Mokoena", keoni: "Kahale", brant: "Kessler", cati: "Fagundes", bex: "Calloway", gani: "Villaluz",
-  pilar: "Estévez", felix: "Okoro" };
-// Platztausche aus Ranked-Duellen (50b-ladder-ranked.js): vars.lad_sw = [[Zeile, Zeile], …] in Spielreihenfolge, nach or_swap
-const SWAPS = (s, slot) => { for (const p of ((s.vars || {}).lad_sw || [])) { const a = slot[p[0]], b = slot[p[1]];
-  if (b) slot[p[0]] = b; else delete slot[p[0]]; if (a) slot[p[1]] = a; else delete slot[p[1]]; } };
+// Die Startordnung der First-Years (107–144) samt dem Tausch mit Magnus (or_swap). Die ganze Tafel (Oberstufe, alle späteren Platztausche,
+// Ranked-Regeln) gehört dem Ladder-Modul (50l-ladder*.js, STORY.ladder); Story-Dateien fragen nur STORY.ladder bzw. STORY.orBoard.
 function boardOrder(s) {
   const b = boardBase(s); if (!b) return null;
-  for (const [id, r] of Object.entries(UPPER)) if (!b.slot[r]) b.slot[r] = id;
   const sw = (s.vars || {}).or_swap;                       // Ranked-Duell mit Magnus: [neuer Rang Rowan, neuer Rang Magnus]
   if (Array.isArray(sw)) { b.slot[sw[0]] = "rowan"; b.slot[sw[1]] = "magnus"; }
-  SWAPS(s, b.slot);
   return b;
 }
-// Ohne vollständige Placement-Tafel (alte Spielstände, Prüfläufe): nur die Oberstufe und Rowan auf seiner Zeile
-function boardAll(s) {
-  const b = boardOrder(s); if (b) return b;
-  const slot = {}; for (const [id, r] of Object.entries(UPPER)) slot[r] = id;
-  const v = s.vars || {}, start = Array.isArray(v.or_swap) ? v.or_swap[0] : null;
-  if ((v.lad_sw || []).length) { const L0 = v.lad_l0 || start || 143; slot[L0] = "rowan"; SWAPS(s, slot); }
-  else slot[v.ladder || 143] = "rowan";
-  return { slot, Wn: {} };
-}
-const rankOf = (s, id) => { const b = boardAll(s);
-  for (const [r, x] of Object.entries(b.slot)) if (x === id) return +r; return id === "rowan" ? ((s.vars || {}).ladder || null) : null; };
+const FULL = (s) => (STORY.ladder && STORY.ladder.board) ? STORY.ladder.board(s) : boardOrder(s);
+const rankOf = (s, id) => { const b = FULL(s); if (b) for (const [r, x] of Object.entries(b.slot)) if (x === id) return +r;
+  return id === "rowan" ? ((s.vars || {}).ladder || null) : null; };
 const lineOf = (s, id) => {
   if (id === "rowan") { const v = s.vars || {}; return String(v.pl || "Vance").toUpperCase() + ", " + String(v.pn || "Rowan").charAt(0).toUpperCase() + "."; }
-  return (SUR[id] || SUR_UP[id] || id).toUpperCase() + ", " + (INI[id] || id.charAt(0).toUpperCase()) + ".";
+  return (SUR[id] || (STORY.ladder && STORY.ladder.surname(id)) || id).toUpperCase() + ", " + (INI[id] || id.charAt(0).toUpperCase()) + ".";
 };
 const REC = (b, id) => b.Wn[id] == null ? "" : b.Wn[id] + "–" + (3 - b.Wn[id]);
-STORY.orBoard = { order: (s) => { const b = boardOrder(s); return b ? b.slot : null; }, all: (s) => boardAll(s).slot, rank: rankOf, line: lineOf, upper: UPPER };
+STORY.orBoard = { base: boardOrder, order: (s) => { const b = FULL(s); return b ? b.slot : null; }, rank: rankOf, line: lineOf };
 // Ausschnitt der Tafel als Text: Zeilen von a bis e
-const ROWS = (s, a, e) => { const b = boardOrder(s); if (!b) return "";
+const ROWS = (s, a, e) => { const b = FULL(s); if (!b) return "";
   const out = []; for (let r = a; r <= e; r++) { const id = b.slot[r]; if (id) out.push((r + " " + lineOf(s, id) + " " + REC(b, id)).trim()); } return out.join(" · "); };
 const MYRANK = (s) => rankOf(s, "rowan") || (s.vars || {}).ladder || 143;
 const NATHAN_RANK = (s) => rankOf(s, "nathan") || 120;
 const MAG_RANK = (s) => rankOf(s, "magnus") || 121;
 const RW = (n) => n >= 100 ? "a hundred and " + WORDS(n - 100) : WORDS(n);
-const NEIGH = (s) => { const r = MYRANK(s), b = boardOrder(s); if (!b) return "";
+const NEIGH = (s) => { const r = MYRANK(s), b = FULL(s); if (!b) return "";
   const up = b.slot[r - 1], dn = b.slot[r + 1];
   return (up && r - 1 >= 107 ? "Above you: " + (r - 1) + " " + lineOf(s, up) + " " : "") + (dn ? "Below you: " + (r + 1) + " " + lineOf(s, dn) : "Below you: nothing. The board ends with you."); };
 // Von irgendwo zur Lecture Hall: ein fester Weg von acht Minuten (or_late bis 10:40, Ankunft spätestens 10:48)
@@ -38269,9 +38248,7 @@ scene("or_season", {
 const SWAP = (won) => ({ run: (s) => {
   const r = MYRANK(s), m = MAG_RANK(s);
   if ((won && r > m) || (!won && r < m)) { s.vars.or_swap = [m, r]; s.vars.ladder = m; }
-  // zählt für die Ranked-Schranken (50b-ladder-ranked.js): heutiges Ranked-Duell, Gegner der Woche, Aufstieg der Woche, Siege im Ledger
-  s.vars.lad_day = s.day; s.vars["lad_vs_magnus"] = s.day; s.vars.lad_n = (s.vars.lad_n || 0) + 1;
-  if (won) s.vars.lad_w = (s.vars.lad_w || 0) + 1; if (won && r > m) s.vars.lad_up = s.day;
+  if (STORY.ladder) STORY.ladder.booked(s, "magnus", won, won && r > m);   // zählt für die Ranked-Schranken des Ladder-Moduls
   s.vars["duelw_day_magnus"] = s.day; s.vars["duelw_n_magnus"] = (s.vars["duelw_n_magnus"] || 0) + 1; if (won) s.vars["duelw_w_magnus"] = (s.vars["duelw_w_magnus"] || 0) + 1;
 } });
 scene("or_magnus", {
@@ -38828,255 +38805,165 @@ scene("or_hall", {
 })(defineWorld, defineScene);
 </script>
 
-<script>/* 50b-ladder-ranked.js */
-// RANKED-DUELLE SELBST STARTEN (Spielgestalter 8.12.2026: „Gibt es aktuell bereits einen Weg, selbst Ranked-Duelle zu initiieren? Falls
-// nicht, braucht es den noch! … Und in jedem Fall braucht das gewisse Schranken, sonst ist der Spieler nach einer Woche Top-Ten auf der
-// Ladder, weil die CPUs leider nicht gut genug spielen …“).
-//
-// OPTION „Challenge <Name> to a ranked game.“ (STORY.talkExtra → jede Gesprächshülle talkw_* aus 99-talk-route.js), sichtbar ab Tag 2
-//   nach Santángels Eröffnung (08:05), für jede benannte Figur mit Duelldeck, die Rowan kennt und die auf der Tafel innerhalb von zwanzig
-//   Zeilen steht (Kanon: ±20, „by name and aloud, to the person's face“). Tafel: 50-orientation.js (STORY.orBoard, Oberstufe UPPER,
-//   Platztausche vars.lad_sw). Gespielt wird auf den Terraces, Zeynep stempelt; Tischpreis wie bei allen gewerteten Duellen (DP_ASK).
-//
-// SCHRANKEN (Santángels Regeln plus „Registrar's notes“ von Zeynep, am Aushang unter der Tafel und beim ersten Ranked-Duell erklärt):
-//   hours   gestempelt wird nur 15:00–22:00 (Zeyneps Tisch: Arena bis 18 Uhr, danach Terraces; 91-ambient.js)
-//   today   ein gestempeltes Ranked-Duell je Spieler und Tag (vars.lad_day; das Duell mit Magnus an Tag 2 zählt mit)
-//   same    dieselben zwei Spieler höchstens einmal in sieben Tagen (vars.lad_vs_<id>)
-//   week    ein Aufstieg je Ladder-Woche: eine genommene Zeile gilt erst, wenn das Montagsblatt sie druckt; bis dahin darf Rowan sie
-//           verteidigen, aber nicht von ihr aus nach oben fordern (vars.lad_up = Tag des Aufstiegs; Wochen ab Montag, Tag 1, 8, 15 …)
-//   ledger  Zeilen 1–20 dürfen Herausforderer ohne drei gestempelte Siege ablehnen, Zeilen 1–8 ohne fünf (vars.lad_w)
-//   stamp   Zeynep selbst spielt nicht ranked, solange sie den Stempel hält
-//   cup     nicht während des Freshman Cups (Tag 19/20, 08:30–17:30)
-// Rechnung: höchstens zwanzig Zeilen je Woche, und nur gegen benannte Gegner in Reichweite; vor dem ersten Stichtag (Tag 31) sind die
-// Top Acht damit praktisch außer Reichweite, und für die Spitze braucht es eine Seite voller Siege.
-//
-// VARS: lad_day, lad_n (gestempelte Spiele), lad_w (Siege), lad_up, lad_vs_<id>, lad_sw, lad_l0 (Rowans Zeile vor dem ersten Tausch),
-//   ladder (Rowans Zeile). FLAGS: lad_rules (Zeyneps Regeln gehört/gelesen), lad_played_<id>.
-// Die Tafel nach Tag 2: Stelle „The ladder board“ am Uhrturm (Szene lad_board; an Tag 2 or_board_read mit Reichweite angehängt).
-(function (world, scene) {
-const B = () => STORY.orBoard || {};
-const HM = (t) => { const p = t.split(":"); return (+p[0]) * 60 + (+p[1]); };
-const N = (text, o) => Object.assign({ text }, o || {});
-const ME = (text) => ({ say: "rowan", text });
-const V = (s) => s.vars || (s.vars = {});
-const WEEK = (d) => Math.floor((d - 1) / 7);               // Tag 1 ist ein Montag
-const DOW = (s) => (s.day - 1) % 7;
-const LINE = (s, id) => { try { return B().rank(s, id) || null; } catch (e) { return null; } };
-const MY = (s) => LINE(s, "rowan") || V(s).ladder || 143;
-const RW = (n) => n >= 100 ? "a hundred and " + WORDS(n - 100) : WORDS(n);
-const CAP = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-const OPEN = (s) => s.day > 2 || (s.day === 2 && s.minutes >= HM("08:05"));
-const HAS = (id) => { const D = STORY.duelTalk || {}; return D.hasDeck ? D.hasDeck(id) : false; };
-const SPOKEN = { inya: "Inya Bell", junho: "Park Jun-ho" };
-const FORMAL = (id) => SPOKEN[id] || String(((STORY.world.cast || {})[id] || {}).name || id).replace(/\s*\(.*?\)/g, "").replace(/\s*"[^"]*"/g, "").replace(/\s+/g, " ").trim();
-const NEED = (line) => line <= 8 ? 5 : line <= 20 ? 3 : 0;
-
-// Wer ist in Reichweite? (sichtbar nur für Bekannte mit Deck und eigener Zeile)
-function CAN(s, id) {
-  if (!s || id === "rowan" || !OPEN(s) || !HAS(id)) return false;
-  const f = s.flags || {}; if (!f["met_" + id] || f["follow_" + id]) return false;
-  const o = LINE(s, id); if (!o) return false;
-  return Math.abs(o - MY(s)) <= 20;
-}
-function VERDICT(s, id) {
-  const v = V(s), m = s.minutes, o = LINE(s, id), me = MY(s);
-  if (id === "zeynep") return "stamp";
-  if ((s.day === 19 || s.day === 20) && m >= 510 && m < 1050) return "cup";
-  if (m < HM("15:00")) return "early";
-  if (m >= HM("22:00") || m < HM("07:00")) return "late";
-  if (v.lad_day === s.day) return "today";
-  if (v["lad_vs_" + id] != null && s.day - v["lad_vs_" + id] < 7) return "same";
-  if (o < me && v.lad_up != null && WEEK(v.lad_up) === WEEK(s.day)) return "week";
-  if (o < me && (v.lad_w || 0) < NEED(o)) return "ledger";
-  return "yes";
-}
-
-// ── Zeilen der Figuren (einige eigene, sonst allgemein; Rowan sagt den Namen laut, wie es die Regel verlangt) ──
-const YES = {
-  dom: "\"In range.\" He checks it on the tablet anyway, then once more on the board in his head. \"Objectively, accepted. I'll bring my notes. You won't have any.\"",
-  saoirse: "\"Ranked? Ah, go on, so.\" She stretches like a cat in a sunny window. \"Terraces. I'll have to find my shoes. I won't, but I'll look.\"",
-  kenji: "\"Ranked. Sure.\" He's already walking, headphones round his neck. \"GG in advance.\"",
-  priya: "She takes three slow breaths before she answers. Always three. \"Fair. Terraces.\"",
-  willas: "\"Ranked, is it? Good lad.\" He claps you on the shoulder hard enough to count as a challenge of its own. \"Hurts us first, eh? Come on.\"",
-  magnus: "\"Finally.\" The tablet is already out. \"The model says fifty-four percent. The model's never seen you on a table, Vance. Neither have I, properly.\"",
-  georgie: "Georgie looks at you, then up the hill toward the board, then at her shoes. \"…Okay. Ranked.\" Very small. \"I'm sorry in advance.\"",
-  nathan: "\"RANKED? Me? Against YOU?\" He's bouncing before you've finished. \"YES. Terraces! I'm going to lose SO hard, Rowan, it's going to be AMAZING!\"",
-  gideon: "\"In range, Vance.\" He smiles without his eyes. \"I was hoping you'd count. Terraces.\"",
-  sebastian: "\"Said aloud and in range. The rules are rather clear on what happens next.\" He offers you the path with one hand. \"After you.\"",
-  octavia: "\"A ranked challenge.\" She makes a note in a leather book before she looks up. \"Accepted, formally. The Council likes things done formally.\"",
-  rana: "Rana doesn't say yes. She picks up her deck box and starts walking toward the Terraces, and that's yes."
+<script>/* 50l-ladder-lines.js */
+// Teil des Ladder-Moduls (50l-ladder.js): die eigenen Zeilen jeder Figur für Ranked-Spiele. Story-Autoren brauchen diese Datei nicht.
+//   call      die Figur fordert Rowan heraus (Ereignis lad_call)      yes    sie nimmt Rowans Herausforderung an
+//   declined  Rowan sagt „Not today.“                                won    sie hat Rowan gerade geschlagen
+//   lost      Rowan hat sie gerade geschlagen                          ledger (Oberstufe) Absage: zu wenige gestempelte Siege
+//   stamp     nur Zeynep: spielt nicht ranked                          rules  eigene Fassungen der Regel-Absagen (today, same, week …)
+// Fehlt eine Zeile, nimmt das Modul eine allgemeine.
+STORY.ladderLines = {
+  "lilia": {"call": "Lilia stops in front of you as if she'd always meant to, and everyone nearby goes quiet. \"Rowan Vance, isn't it? Lilia Mann. I'd like to challenge you, ranked, if you'll have me.\" The smile is perfect. It doesn't reach her eyes.", "yes": "\"How lovely. Thank you, Rowan.\" She inclines her head to the people who have stopped to watch, then turns toward the Terraces. \"Shall we?\"", "declined": "\"Of course. Another time.\" The smile doesn't move at all. Something behind it goes back to being bored.", "won": "She shakes your hand for everyone watching, smiling. \"Thank you, Rowan, that was a wonderful match, and I learned a great deal from it.\"", "lost": "The smile drops clean off her face, and she says it very quietly, in a voice you haven't heard her use: \"Good.\"", "ledger": "\"I'd love to, truly.\" Not a flicker in the smile. \"But the ledger asks for more stamped wins than you have yet, and I'd be a poor captain if I ignored it. Bring them to me. I'll be here.\""},
+  "saoirse": {"call": "Saoirse doesn't get up off the wall she's sitting on. \"Saoirse Flynn challenges Rowan Vance, so. Ranked.\" A slow grin. \"There. All out loud and everything, and I didn't even hurry it.\"", "yes": "\"Ranked? Ah, go on, so.\" She stretches like a cat in a sunny window and pads off barefoot toward the Terraces. \"Come on, pet. Don't keep the tide waiting.\"", "declined": "\"Not today? Ah, that's fair enough.\" She leans back on her elbows. \"The sea tells me that half the week. I always come back, and so does it.\"", "won": "Her voice stays flat and exact for one more breath, then the lilt drifts back in. \"That's only the tide going out on you, nothing personal at all.\"", "lost": "She looks at the table a long while, then laughs, slow and delighted. \"Well, now, and where did you come in from?\"", "ledger": "\"Ah, you're grand, but the ledger's awful thin on you yet.\" She doesn't open her eyes. \"Get a few more wins stamped and come back to me. I'll still be here. I'm nearly always here.\""},
+  "dom": {"call": "Dom adjusts his glasses before he speaks, as if the sentence needs aligning first. \"Dominic Achterberg challenges Rowan Vance. Ranked.\" A pause. \"I have prepared. I assume you have not.\"", "yes": "\"In range.\" He confirms it anyway, against his own sheet, then once more in his head. \"Objectively, accepted. The Terraces. I'll bring my notes. You won't have any.\"", "declined": "\"Understood.\" He makes one small mark on his sheet. \"Declining is not a statistic. Hesitating is. I have recorded the hesitation.\"", "won": "He adjusts his glasses. \"The result is consistent with the evidence, which I say without any pleasure.\"", "lost": "He says nothing at all for a moment, then adjusts his glasses. \"I will have to revise your page, and I dislike revising.\"", "ledger": "\"Objectively, no.\" He doesn't need to check. \"Your stamped wins are insufficient for a challenge this high. I didn't write the threshold. I would have set it higher.\""},
+  "kenji": {"call": "Kenji pulls one side of his headphones off. \"Kenji Watanabe challenges Rowan Vance. Ranked.\" His eyes are already drifting back to a game only he can see. \"Now-ish? Queue's dead anyway.\"", "yes": "\"Ranked. Sure.\" He's already walking toward the Terraces, headphones around his neck, counting something under his breath. \"Ninety seconds to shuffle. Go.\"", "declined": "\"Okay. Zero games, then.\" He frowns at that like it's a bad number. \"Worst stat there is. Queue's always open, though.\"", "won": "He's already shuffling for the next one. \"GG, and your turn three was about sixty percent good, which is high, actually.\"", "lost": "He stares at the board, already replaying it. \"Wait, that line works? Nobody's tried that, show me that again.\"", "ledger": "\"Can't. Not enough stamps on your page, it's a ledger thing.\" He's half-turned away already. \"Win a few more first. Then yes. Probably yes.\""},
+  "priya": {"call": "Priya plants her feet square in front of you, the way she stands at the range. One breath. \"Priya Raman challenges Rowan Vance. Ranked. To your face, as it should be.\"", "yes": "She takes one slow breath before she answers, the way she does at the line. \"Accepted.\" She's already moving toward the Terraces, back straight. \"No excuses afterward. From either of us.\"", "declined": "A breath, then a nod. \"Your call. I'd rather you said no than played me half-ready.\"", "won": "She lowers her cards like a bow after the release. \"You rushed the last turn, and if you fix that, this goes differently.\"", "lost": "She breathes out once, long and slow, then offers you her hand. \"Fair.\"", "ledger": "\"No.\" A breath. \"Not because of who you are. Your page in the ledger is too thin for a challenge this high, and I'd want the rule kept if it were me asking.\""},
+  "sebastian": {"call": "Sebastian falls into step beside you as if you'd arranged to meet. \"Let's do this properly, shall we? Sebastian Thorne challenges Rowan Vance. Ranked.\" His smile is warm and perfectly even. \"Aloud, with witnesses. I do like things in order.\"", "yes": "\"Said aloud and in range. The rules are rather clear on what happens next.\" He offers you the way toward the Terraces with one open hand. \"After you.\"", "declined": "\"Of course, of course.\" Not a ripple in the smile. \"'Not today' is a perfectly good answer. I use something very like it myself.\"", "won": "He gathers his cards without the slightest hurry. \"You played well, Rowan; your Creatures simply had a better offer.\"", "lost": "The smile stays exactly where it is, and something behind it goes very still. \"Well played, so let's keep this calm and get it stamped.\"", "ledger": "\"You've every right to ask, and I'd enjoy it.\" Then, without a ripple: \"But the rule is clear about stamped wins, and yours aren't in the ledger yet. Not this term, I'm afraid. Or at least not until they are.\""},
+  "octavia": {"call": "Octavia stops in front of you with a leather notebook already open. \"Octavia Sterling challenges Rowan Vance. Ranked. Formally.\" She writes it down as she says it.", "yes": "\"A ranked challenge.\" She makes a note in the leather book before she looks up. \"Accepted, formally. The Terraces, Rowan. I've moved a meeting for this.\"", "declined": "\"Noted.\" She closes the notebook. \"It won't be held against you, Rowan. It will merely be remembered.\"", "won": "She closes her notebook on the result. \"A clear outcome, Rowan; it will be entered, and you may tell people it was close.\"", "lost": "She looks at the board, then at you, as if revising an estimate. \"Well played, Rowan; consider the assessment revised upward.\"", "ledger": "\"Declined.\" She doesn't open the notebook for this. \"A challenge at this height requires a record, and yours hasn't been built yet. It isn't personal, Rowan. It's procedure, which is better.\""},
+  "willas": {"call": "\"Oi! Vance!\" Willas comes over at a jog, jacket tied around his waist. \"Willas Tann challenges you, ranked, out loud and all that. Come on. Hurts me first.\"", "yes": "\"Ranked, is it? Good on you.\" He claps you on the shoulder hard enough to count as a challenge of its own. \"Hurts me first, mind. Come on, Terraces.\"", "declined": "\"Not today? NOT TODAY? You absolute teaspoon, I jogged over here—\" He stops. Breathes. \"…Sorry. Fair enough. Tomorrow, yeah?\"", "won": "He grins at his own battered Heroes. \"That's how it goes, Vance, you blow yourself up proper and hope there's enough of you left to win.\"", "lost": "He kicks the table leg, rights it at once and sticks out his hand. \"Sorry, sorry, well played, you absolute menace.\"", "ledger": "\"Can't, mate. Not allowed.\" He looks honestly sorry about it. \"Your page in the ledger's too thin for this high up. Rules, not me. Go win a few where they count and I'll take you on, promise.\""},
+  "baraka": {"call": "Baraka lowers himself into the chair across from you as if he means to stay a while. \"Baraka Otieno challenges Rowan Vance. Ranked.\" A slow smile. \"Breathe out first. Then tell me yes.\"", "yes": "\"Ranked. All right.\" He unfolds from the chair one long piece at a time. \"The Terraces, then. Walk. Nobody runs near me.\"", "declined": "\"Not today. That's what happened.\" He settles back, eyes half-closed. \"Some evening you can tell me what really happened.\"", "won": "He gathers his sharks back into the deck, unhurried. \"Sharks keep moving, Rowan; you stopped for one turn, and that's all they need.\"", "lost": "He laughs, low and long, and rolls his bad shoulder. \"There goes a line, and my mother would say I paid far too much for it.\"", "ledger": "\"No, no.\" He doesn't even sit up. \"Your page in the ledger is still very thin, and I'm not the one who gets to fatten it. Win where you are first. Then come and find me. Slowly.\""},
+  "ophelia": {"call": "Ophelia stops directly in front of you. \"Ophelia Capulet. Challenging Rowan Vance. Ranked.\" She waits. \"That's the whole sentence. Yes or no.\"", "yes": "\"Fine.\" She's already walking toward the Terraces. \"Nothing happens for a while. Don't get comfortable.\"", "declined": "\"Not today.\" She frowns at you. \"Meaning what? Tomorrow? Then say tomorrow.\"", "won": "She's already packing up. \"That's what the deck does, so I don't know why you look surprised.\"", "lost": "Her jaw sets hard for a second, then she just holds out her hand. \"Good game, and I mean that, so don't laugh.\"", "ledger": "\"No. Not enough stamped wins.\" She doesn't soften it. \"It's the rule. I didn't make it and I'm not arguing about it. Come back when the ledger says so.\""},
+  "zeynep": {"stamp": "\"For the record: no.\" Zeynep doesn't look up from the ledger. \"I hold the stamp. A registrar who plays for lines would be stamping her own result.\" A pause. \"Practice games, any time. Those I don't write down.\""},
+  "tariq": {"call": "Tariq turns up at your elbow, peeling off a pair of cotton gloves one finger at a time. \"Tariq Aziz challenges Rowan Vance. Ranked.\" He looks pleased with himself. \"Out loud, you see. I do read the rules.\"", "yes": "\"You said my name out loud. Do you know what happens now, Rowan, or shall I let you work it out?\" He's already strolling toward the Terraces. \"Hint: it's this.\"", "declined": "\"Not today.\" He tilts his head, delighted. \"Interesting. Is that 'not today' or 'not you'? Don't tell me. I'll work it out.\"", "won": "He tucks his deck away, very pleased. \"I'd file that one under lessons, Rowan, bottom shelf, easy reach.\"", "lost": "The banter stops; he looks at the board, quiet and exact. \"I did not see where you put that, and I always see where things are put.\"", "ledger": "\"Ah, no. Sorry.\" He doesn't sound sorry; he sounds entertained. \"Your page in the ledger is very nearly blank, and a challenge this high needs it filled in. You know where the ledger's kept. Go and fill it.\""},
+  "wren": {"call": "Wren looks up from a card she's been squinting at, as if surprised to find you there. \"Hm. Oh. Wren Ishikawa challenges Rowan Vance. Ranked.\" She tells the card, then you: \"I want to see how losing feels. Yours or mine, either's useful.\"", "yes": "\"Hmm. Hmm-hm.\" She pockets the card she was talking to. \"Ranked. Yes. The Terraces. Remind me to come back for my pencil.\"", "declined": "\"Oh. All right.\" She's already looking back down at the card. \"I'll ask again. I won't remember I asked, so you might have to tell me.\"", "won": "She doesn't look triumphant, only curious. \"How did that feel to lose to, honestly, because it matters and I'm writing it down?\"", "lost": "She looks at your last card for a long time, very gently. \"Oh, that's lovely, that turn, can I draw it later?\"", "ledger": "\"Hmm.\" A little hum, then a sorry look. \"Not yet. Your page in the ledger is still mostly white space. Come back when there's more ink on it. I'd like to read it.\""},
+  "lucas": {"call": "Lucas bends a long way down so that he isn't looming. \"Lucas Brennan challenges Rowan Vance. Ranked.\" A small, apologetic smile. \"It's meant to be said loudly. I'm doing my best.\"", "yes": "\"Oh. Yes, of course. Ranked.\" He straightens up, all of him, and gestures toward the Terraces. \"No rush. We'll get there when we get there.\"", "declined": "\"That's completely fine.\" He means it; he always means it. \"Nobody has to play. Ask whenever you like, or don't.\"", "won": "He looks almost guilty about it. \"Well played, really; you only missed one thing, and I'll show you which if you'd like.\"", "lost": "He smiles, slow and genuine, and offers a hand with a plaster on every other finger. \"That was well done, and I'm glad it was you.\"", "ledger": "He crouches to talk to you, as if this were a ruling at the practice tables, and in a way it is. \"I'm sorry. You'd need more stamped wins in the ledger before a challenge this high counts. It isn't a penalty. It only means you're early.\""},
+  "imara": {"call": "Imara tucks her ledger under one arm. \"Imara Adeyemi challenges Rowan Vance. Ranked.\" She checks it as she says it, like a sum. \"Both names, aloud, in person. That's everything it needs.\"", "yes": "\"Ranked, said aloud. That's in order.\" She writes the time in the margin of her own ledger. \"Then let's go up to the Terraces and give Zeynep something to stamp.\"", "declined": "\"All right.\" She doesn't write it down, which is somehow kinder. \"An offer declined costs nothing. I've checked.\"", "won": "She tallies it under her breath, once, then twice. \"That adds up, Rowan, and I'm sorry it adds up the way it does for you.\"", "lost": "She runs it back in her head from the top, then smiles. \"It checks out three times, so it's yours, every last point of it.\"", "ledger": "\"Show me the receipt.\" She says it kindly. \"For a challenge this high, the receipts are stamped wins in Zeynep's ledger, and you haven't got enough yet. I can't pay out on wins that never happened.\""},
+  "shirin": {"call": "Shirin cuts across your path, index cards clacking on the ring at her belt. \"Rowan Vance! Sorry, hi. Shirin Daneshvar challenges Rowan Vance. Ranked.\" She checks her own volume. \"Was that loud enough? It was loud enough. Don't look at me like that, azizam, it's the rule.\"", "yes": "\"Did you just say my name at a volume? You did. Ranked? Ranked. Are you ready? Nobody's ready, azizam, that's what the Spells are for.\" She's already moving, talking over her shoulder. \"Terraces. Keep up.\"", "declined": "\"Not today? Fine. Is it the deck, is it nerves, is it... sorry, not my business.\" She taps the card ring at her belt. \"It's a little bit my business. Tomorrow, joonam.\"", "won": "\"What did we learn? That you hesitate when a Spell asks you a question, and that's fixable, azizam, so don't you dare make that face.\"", "lost": "\"Oh, that's annoying... no, sorry, that was good, that was very good, who taught you that, don't answer, I'm making you a card.\"", "ledger": "\"Ranked? With me? How many stamps have you got in the ledger? Not enough, joonam, that's how many.\" Brisk, and somehow still kind. \"Up here we're allowed to say no, and I'm saying it nicely.\""},
+  "tavita": {"call": "Tavi stops in front of you, unhurried as a tide coming in. \"Rowan Vance.\" He lets the name land. \"Tavita Leota challenges you. Ranked.\" The same patient tone he'd use for a noise complaint. \"That's it said out loud, so nobody can tell me later they didn't hear.\"", "yes": "\"You said my name nice and clear. Good.\" One slow nod. \"Ranked, then. Have you eaten?\" He reads the answer off your face. \"Eat after. Terraces, bro.\"", "declined": "\"Not today.\" He weighs that the way he weighs everything, slowly and fairly. \"That's allowed. Saying no is in the rules too.\" A beat. \"Go and eat something, Rowan.\"", "won": "\"You can hit a wall all night, bro, and in the morning it's still standing there with the kettle on.\"", "lost": "He holds out a hand the size of a dinner plate. \"Fair game, Rowan, and I've got nothing to write up, and I checked.\"", "ledger": "\"Not yet, bro.\" Gentle, and not moving an inch. \"The rule says up here I can turn down anybody who's short on stamps in the ledger. I'm using the rule. Same rule for everybody. Nothing personal.\""},
+  "thandi": {"call": "\"Rowan Vance.\" Thandi checks a brass pocket watch, then you. \"Thandiwe Mokoena challenges Rowan Vance. Ranked.\" The watch clicks shut. \"I've noted the minute. Write it down. One of us should have it in two places.\"", "yes": "\"Said aloud and in range. Accepted.\" She checks the pocket watch and notes the minute in the margin of something. \"Terraces, Rowan. The clock starts when we sit down, not when you finish shuffling.\"", "declined": "\"Not today.\" She writes that down anyway. \"Thank you for being clear. Most people aren't.\" A pause, and then, late and deadpan: \"I've put you down as pending. It's a very comfortable column.\"", "won": "\"Five tests passed, nobody hurt, and the stamp still says I won, Rowan, which my professors would call a lack of tension.\"", "lost": "\"Congratulations, Rowan, truly, it was beautifully played, and I would be very grateful if you stopped smiling at me now.\"", "ledger": "\"No.\" Even and exact. \"Up here we may decline anyone with too few stamped wins in the ledger, and I'm declining. Politely. Come back when the book says otherwise.\""},
+  "keoni": {"call": "Keoni ambles over, eight keys jingling on the cord around his neck. \"Nice deck box. Yours? Thought so.\" He grins. \"Keoni Kahale challenges Rowan Vance. Ranked.\" A shrug. \"That's me sayin' it loud, ya? So it counts.\"", "yes": "\"Ranked, ya?\" He looks at your deck box before he looks at you. \"Hinge is loose on that. Can fix, after.\" He tips his chin toward the Terraces. \"Come on, brah.\"", "declined": "\"Not today. Okay, okay.\" Both hands up, easy. \"Nobody's makin' you, brah. I'll come knock again later. Three times, like always.\"", "won": "\"That's the trick, brah: nothing in my deck's ever really lost, it's just in the crate for a bit, and then it comes back.\"", "lost": "He laughs, slow and broad. \"You took the whole thing apart, ya, nice work, now I gotta go put it back together.\"", "ledger": "\"Ah, brah, I'd love to.\" He rubs the back of his neck; he hates this part. \"But the ledger's still thin for you, and up here we're allowed to say no. So. Not yet. Sorry, ya?\""},
+  "brant": {"call": "Brant leans into your path, gold chain catching the light. \"Rowan Vance.\" He laughs a beat early, waiting for somebody to join in. \"Brant Kessler challenges Rowan Vance. Ranked. Loud enough for your little friends?\"", "yes": "\"You said my name. Out loud. Brave.\" The grin is flat and heavy. \"Ranked, then, Wildcard. Terraces. Don't make me wait.\"", "declined": "\"Not today?\" He laughs first, a beat too early. \"Sure. Not today. I'll be around tomorrow. And the day after.\" A heavy pat on your shoulder. \"Relax, it's a joke.\"", "won": "\"Told you, Vance, I don't lose to gray collars... relax, it's a joke, mostly.\"", "lost": "The grin goes out of him all at once. \"Lucky draw,\" he says, and doesn't look at you again.", "ledger": "\"Ranked? You?\" He laughs early and looks around for somebody to laugh with. \"Get some stamps in the ledger first, Wildcard. Up here I don't have to play nobodies, and I don't.\""},
+  "cati": {"call": "\"Rowan Vance? Delivery!\" Cati swings her satchel around and grins. \"Cati Fagundes challenges Rowan Vance. Ranked. Signed for, no returns.\" She's laughing before she gets to the end of it.", "yes": "\"Ranked? Me? Did you hear I'm playing you?\" She laughs at her own joke. \"A rank's only an address, Rowan. Let's go see if mine changes. Terraces.\"", "declined": "\"Not today? Return to sender, then.\" She hitches the satchel higher. \"I'll try redelivery tomorrow. I always try redelivery.\"", "won": "\"Everything in my deck ends up on your side of the table, signed for, and sorry, Rowan, there are no refunds at this window!\"", "lost": "\"Did you just beat me, and did everyone see it, and can I please never hear about it again, Rowan?\"", "ledger": "\"Ranked? Have you seen what's in the ledger under your name? Not much, is it?\" She tuts, cheerful about it. \"Up here I get to say no, so it's no. Come back with more stamps and I'll sign for you.\""},
+  "bex": {"call": "Bex steps in front of you with an invisible mic. \"BREAKING: Bex Calloway challenges Rowan Vance. Ranked. Live.\" She waits. \"That was where you look dramatically into the wind, babe. Chat would've gotten that.\"", "yes": "\"Oh, the rival arc! You said my name like it was the episode title.\" She grins. \"Ranked, babe. Terraces. And walk slow, I want the shot.\"", "declined": "\"'Not today.'\" She repeats it in a trailer voice. \"Cliffhanger. Chat loves a cliffhanger. See you in season two, babe.\"", "won": "\"And that's the episode, babe: tune in next week, when the Wildcard trains in the mountains and comes back with a new hairstyle.\"", "lost": "\"Headline: Calloway gets snowballed, live, and honestly, babe, it was a really good episode.\"", "ledger": "\"Oof. Babe. No.\" She mimes cutting the feed. \"Up here we're allowed to skip filler, and your ledger's still in the filler. Come back after the training arc.\""},
+  "gani": {"call": "Gani comes at you from the side, as if he'd rather be a voice on a headset. \"Rowan Vance.\" Quiet, then louder, because it has to be. \"Isagani Villaluz challenges Rowan Vance. Ranked.\" Under his breath: \"...two, three. Okay. Said it.\"", "yes": "\"Ranked. Copy.\" He counts something under his breath, the people watching, maybe. \"Okay. Standing by.\" The pocket notebook goes away. \"Terraces.\"", "declined": "\"Copy. Not today.\" He looks almost relieved, then annoyed at himself for it. \"Holding. I'll call the cue again later.\"", "won": "\"Good show, Rowan, but that was the deck, I just called the cues.\"", "lost": "\"That's on me, not the deck: I called the finale a beat late.\"", "ledger": "\"Can't.\" Clipped, like a call on the headset. \"Not enough stamps in the ledger yet, and up here I'm allowed to hold the cue. So I'm holding it. Sorry.\""},
+  "pilar": {"call": "Pilar arrives with her clipboard raised like a stage cue. \"Rowan Vance! Perfect. Pilar Estévez challenges Rowan Vance. Ranked.\" She beams. \"Big crowd, small table, one enormous finale. Trust me, it will be beautiful.\"", "yes": "\"Yes! Of course yes!\" She ticks something off on the clipboard. \"Ranked, you and me. I'll make it feel like it was arranged just for you, because now it is. Terraces, vamos!\"", "declined": "\"Not today.\" The sparkle switches off like a lamp, for exactly one second. Then it's back. \"Wonderful! Postponed, not off the bill. I'm penciling you in.\"", "won": "\"That's another sticker for the clipboard, Rowan: no disasters, thirty little acts, one finale, and you were wonderful in it.\"", "lost": "The cheerfulness switches off, and what's underneath is tired and honest. \"Okay, that was good, Rowan, that was really good, and I hate it.\"", "ledger": "\"Ah, no, no, no.\" Brisk now, clipboard up. \"Up here we can say no to anybody with a thin ledger, and yours is very thin. Come back with stamps and I'll give you the best slot on the bill.\""},
+  "felix": {"call": "Felix drifts over, paint on his knuckles, and looks at you a beat longer than usual. \"Rowan Vance.\" A long, comfortable pause. \"Felix Okoro challenges Rowan Vance. Ranked.\" A slow smile. \"I want to see what color you go when you're cornered.\"", "yes": "\"Ranked.\" He tries the word out like a new brush. \"You said my name like a dream you'd already had.\" He wipes his hands on his shirt, which helps neither. \"Terraces, then.\"", "declined": "\"Not today.\" He lets that sit, unbothered. \"That's fine. I'll paint you as a maybe. Maybes are a nice soft blue.\"", "won": "\"You went a very particular shade of green on that last turn, Rowan, and I'd like to paint it before it fades.\"", "lost": "He laughs, slow and delighted. \"You swapped my strange world back for the ordinary one, and I didn't think anyone could.\"", "ledger": "\"Not yet.\" Gently, like a sketch he isn't ready to show. \"Up here we can wait for a ledger with more in it. Yours is still mostly white paper.\" A pause. \"Fill a few pages, Rowan.\""},
+  "georgie": {"call": "Georgie stops in front of you, holding her deck box in both hands. \"Um. Rowan Vance?\" A breath. \"Georgie Santa challenges Rowan Vance. Ranked.\" Then, much smaller: \"...Is that okay? I had to say it loud. It's the rule.\"", "yes": "Georgie looks at you, then toward the Board, then at her shoes. \"...Okay. Ranked.\" Very small. \"I'm sorry in advance.\" She tucks Ember under her arm and turns for the Terraces.", "declined": "\"Oh. Okay. That's fine. It's...\" She hugs the deck box a little tighter. \"It's fine. Sorry for asking.\"", "won": "\"That's game; your last Hero is gone.\" Then the table-voice is gone too, and very quietly: \"...Sorry.\"", "lost": "Georgie stares at the table for a long moment, then lifts Ember off its edge. \"...You attacked on turn three. That was correct. Good game.\""},
+  "branden": {"call": "\"ROWAN VANCE!\" Branden plants himself in your way, hands on hips. \"Branden Sunflower, national champion, ten and under, two years running, challenges Rowan Vance. *Ranked.*\" He thinks. \"You can write that down.\"", "yes": "\"You said my name! Out loud! *Technically* that means you're scared.\" He's already off toward the Terraces. \"That's a rule. It's *my* rule. COME ON, you're so *slow*!\"", "declined": "\"Not today?\" For half a second he goes small and quick. \"Fine. Don't write that down.\" Then loud again: \"You're *scared*. Technically.\"", "won": "\"National champion, Rowan, ten and under, two years running, and now *also* you, so technically that's a whole extra title!\"", "lost": "He goes very small, very fast. \"That one counts, I know it counts, don't write that down.\""},
+  "magnus": {"call": "\"Vance.\" Magnus stops a careful arm's length away, tablet first. \"Prospero challenges Vance. Ranked.\" He says it like a result that hasn't happened yet. \"The model says I'm due.\"", "yes": "\"Finally.\" The tablet is already out. \"The model says fifty-four percent. The model's never seen you on a table, Vance. Neither have I, properly.\" He's walking before he looks up. \"Terraces.\"", "declined": "\"Noted.\" A swipe. \"In the model that's a draw. You'd hate the model.\"", "won": "\"Fifty-four percent was conservative, Vance; I'll have the replay broken down by breakfast and sent to you, unprompted.\"", "lost": "A tight, careful smile. \"Congratulations, Vance, no, really, well played, I'll be deleting this deck by breakfast.\"", "rules": {"same": "\"Seven days. I've got the date in the model.\" A pause. \"I've got the time as well. Don't be late.\""}},
+  "fiona": {"call": "Fiona drifts into your path in black lace and lets a pause settle like dust. \"Rowan Vance.\" Another pause. \"Fiona Blackwood challenges Rowan Vance. Ranked.\" A slow smile. \"Everyone gets laid out eventually. Today it's only on a table.\"", "yes": "\"You said my name aloud.\" She inclines her head, slow as a procession. \"How very final. Ranked, then.\" She turns toward the Terraces without hurrying. \"Come along. Tables wait. So does everything else.\"", "declined": "\"Not today.\" She considers you, candle-still. \"That's what everyone says. It's usually true, right up until it isn't.\"", "won": "\"Don't look so stricken, Rowan; you'll be laid out properly one day, and this was only a rehearsal.\"", "lost": "She laughs, and it jumps a full octave, high and sweet, before she clears her throat and drops it again. \"...Well played. That didn't happen.\""},
+  "gideon": {"call": "Gideon falls into step beside you, smiling with his mouth. \"Gideon Pryce challenges Rowan Vance. Ranked.\" A glance around. \"There. Witnesses and everything.\"", "yes": "\"In range, Vance.\" He smiles without his eyes and tugs one white glove straight. \"I was hoping you'd count. Terraces.\"", "declined": "\"Not today. Of course.\" He smiles, untroubled, and takes a small black notebook from his inside pocket. \"How resourceful.\" He writes something down and does not say what.", "won": "\"One really shouldn't attack first, Vance, though I do so admire the confidence.\"", "lost": "\"Congratulations, Vance,\" he says, flawlessly, \"and do believe that I shall remember every turn of it.\""},
+  "inya": {"call": "\"Rowan Vance!\" Inya plants herself in front of you, hands on hips, all five foot nothing of her. \"Inya Bell challenges you. Ranked. Out loud, see? Rules.\"", "yes": "\"Yes. Obviously yes.\" Inya is already up on her toes. \"A wild rabbit does thirty miles an hour flat out. That's a fact, not a threat. Mostly.\" She points at the hill. \"Terraces. Keep up.\"", "declined": "\"Coward.\" She's grinning. \"Tomorrow, then. I'm writing it on my hand.\"", "won": "Inya flips her notebook to the back page out of habit, uncaps the pen, and stops. \"Oh. Right. I won. Nothing goes on this page.\" She laughs. \"Rematch whenever. And don't you dare let me win it.\"", "lost": "Four full seconds of sulk. Then Inya laughs, flips her notebook to the back and writes a line right in front of you. \"Kept the wrong bunny back.\" The pen taps once. \"Rude. Rematch. Soon.\""},
+  "rana": {"call": "Rana stops in front of you. \"Marika. Challenging Vance. Ranked.\" That's all of it.", "yes": "Rana doesn't say yes. She picks up her deck box and starts walking toward the Terraces, and that's yes.", "declined": "\"Not today. Right.\" Her jaw sets. \"Scared of a few bugs, Vance?\" She turns away before you can answer that.", "won": "Rana boxes her Cybugs fast, without looking up. \"You had the out on your fourth turn and sat on it. Chain first, then swing. It's not complicated.\" She hears herself helping. \"Don't thank me.\"", "lost": "Rana sweeps her Cybugs into the box. \"Fine. Good. You won.\" She doesn't look up. \"What, you want a medal? Ask Zeynep. She's got a stamp, hasn't she?\""},
+  "eberhart": {"call": "Eberhart gives you a small bow, exactly as deep as a formality requires. \"Eberhart von Düsterwald challenges Rowan Vance. Ranked. As is customary.\"", "yes": "A short, correct bow of the head. \"Accepted. Correctly asked.\" He turns toward the Terraces without checking whether you follow. You follow.", "declined": "He considers the answer as if it were a guard position. \"Understood. A refusal is also a decision.\" A short nod. \"I will ask again.\"", "won": "Eberhart squares his cards before he speaks. \"Your third turn was honest. After it, you were waiting for me to make a mistake.\" He stands. \"I do not make them for you.\"", "lost": "He looks at the board a long moment, then bows his head, exactly as deep as before. \"Good. You did not hesitate. I did.\" A pause. \"Tomorrow I train this.\""},
+  "junho": {"call": "Jun-ho stops in front of you and takes the stylus from behind his ear. \"Park Jun-ho challenges Rowan Vance. Ranked.\" He checks the phrasing against something in his head. \"I believe that's the correct format. Please flag it if not.\"", "yes": "\"Accepted.\" Jun-ho tucks the stylus back behind his ear. \"One small note: you said my name slightly too quietly for the rule. It still counts. I just thought you'd want to know.\" He gestures toward the Terraces. \"Shall we?\"", "declined": "\"Understood.\" He makes a small note. \"Patch one: I'll ask at a better moment. The previous timing was clearly testing poorly.\"", "won": "\"Good game.\" Jun-ho realigns his color-coded sleeves. \"Your deck is fine. It's the order you played it in that made it unfair to you.\" He means it kindly. \"Would you like the specific turn?\"", "lost": "Jun-ho looks at the board for a long time, very straight in his chair. \"That was correct. All of it.\" A short, stiff nod. \"I'll need to adjust several things. Thank you.\""},
+  "noor": {"call": "Noor waits until you are actually looking at her. \"Noor Al-Sayed challenges Rowan Vance. Ranked: by name, aloud, to your face.\" A small pause. \"I believe that satisfies every requirement.\"", "yes": "\"Accepted. Named aloud, and properly.\" Noor picks up her deck. \"My deck will tell you the turn it means to win on. You'll have the number when we sit down at the Terraces. It seems only fair to give notice.\"", "declined": "\"Noted.\" Noor inclines her head. \"Declining isn't forbidden. To be precise, it isn't even discouraged.\" The faintest smile. \"I'll ask again.\"", "won": "\"Thank you for the game.\" Noor sets her last card down exactly where she said it would land. \"You weren't late, Rowan. You were one turn short. That's a different thing, and much easier to fix.\"", "lost": "Noor looks at the countdown she announced, still unfinished, then at you, and nods with real respect. \"You won before my number came up. That is the only way to beat this deck. Well played.\""},
+  "ashton": {"call": "Ashton strolls into your path with a rose tucked behind one ear. \"Ashton Beaumont-Lyle challenges Rowan Vance. Ranked.\" He waits for applause that doesn't come. \"Yes, well. It plays better to a bigger room.\"", "yes": "\"Oh, splendid. You even got the hyphen in.\" Ashton offers an arm you don't take. \"Pity.\" He sets off toward the Terraces, unhurried. \"Come along, old thing. Do try to keep up the suspense.\"", "declined": "\"Not today?\" Ashton presses a hand to his chest. \"Wounded. Mortally.\" The hand drops. \"Fair enough, honestly. I'd have poisoned your whole board by turn four.\"", "won": "Ashton brushes his Pollution off the board like crumbs. \"You opened exactly the way you did in your replays. I've watched them, you know. Twice.\" A shrug. \"Don't look so cross. It's flattering.\"", "lost": "\"Well.\" Ashton looks at the wreck of his board, then at you, and for a moment forgets to perform. \"That was a very good line. I didn't see it at all.\" Then the drawl comes back. \"Naturally, I let you.\""},
+  "dmitri": {"call": "Dmitri shuffles up in his blanket, eyes half shut. \"Dmitri Volkov challenges Rowan Vance. Ranked.\" He yawns through the last word. \"I said it before I fell asleep. This counts.\"", "yes": "\"Accepted.\" Dmitri pulls the blanket closer. \"My deck waits for the full moon. I wait with it. It is the one thing I am good at.\" He starts toward the Terraces, slowly, as if each step were being paid for.", "declined": "\"Not today.\" Dmitri nods, as if a forecast has been confirmed. \"Good. Today I am mostly asleep.\" He sinks back into the blanket. \"Tonight I would have beaten you.\"", "won": "Dmitri gathers his cards at the speed of a tide. \"You looked at my moon three times before you played around it. The fourth time was late.\" A dry glance. \"There is tea, if you want. Still hot.\"", "lost": "Dmitri looks at the board for a long while. \"So. The moon came up, and you were already gone.\" Something close to a smile. \"Very good. Very rude to an insomniac.\""},
+  "freya": {"call": "Freya is leaning on the nearest wall as if she has been there since the last ice age. \"Freya Nordlicht challenges Rowan Vance.\" A long, comfortable silence. \"Ranked. I'm told it has to be loud. That was loud, for me.\"", "yes": "\"Good.\" Freya pushes off the wall, unhurried. \"My deck is a snowball fight, and I have never lost a snowball fight in my life.\" A faint, cool smile. \"Terraces. Bring gloves.\"", "declined": "\"No?\" Freya shrugs, eyes amused. \"Then later. I like a person who makes me wait.\" She holds your gaze a beat longer than she needs to. \"Remember I asked you sober.\"", "won": "Freya taps your frozen board like ice on a window. \"Everything you had, stuck in the snow.\" A slow grin spreads. \"To Zeynep's stamp! Somebody find me a glass. No? Tonight, then.\"", "lost": "Freya looks at the thawed wreck of her board, then laughs, low and real. \"You melted it. Nobody melts it.\" She shakes your hand and holds on a second. \"I like you more now. Very annoying.\""},
+  "tobias": {"call": "Tobias steps into your way without hurry, hands in his hoodie pocket. \"Tobias Crowe. Challenging Rowan Vance. Ranked.\" A level look. \"Said to your face, like the rule wants. Your move.\"", "yes": "\"Yeah. Go on, then.\" Tobias looks at your deck box the way he looks at everything, like he's pricing it. \"Box is worth nothing. What's in it, more.\" He nods toward the Terraces. \"Let's see how much.\"", "declined": "Tobias doesn't move for a second. \"Fair enough.\" No heat in it at all. \"Not today's not never.\" He steps out of your way.", "won": "Tobias squares his cards, slow. \"Andras kept you busy. Sid had your best card off you while you were watching Andras.\" He taps the deck once. \"Honest work. Nothing personal, Vance.\"", "lost": "Tobias looks at the board, then at you, and nods once. \"Fair. You earned that, no help from anyone.\" He pushes his chair back. \"Don't see that much of it around here.\""},
+  "livvie": {"call": "Livvie turns up beside you, a sign-up sheet from some other job still in her hand. \"Sorry. Livvie Thana challenges Rowan Vance. Ranked.\" She ticks a box. \"I've got a shift after, so ideally it's a short one.\"", "yes": "\"Yes. Sorry, yes.\" Livvie folds a receipt into her pocket. \"A stamped win's worth more to me than the hour, so on the numbers it's a yes.\" A small sideways look. \"That was a joke. Mostly. Terraces.\"", "declined": "\"No, that's fine.\" Livvie is already writing on the back of a receipt. \"Saves me an hour. I'll put it toward something that pays.\" Eyes down, then a quick sideways look. \"Also fine.\"", "won": "Livvie collects the Crystals she gave you off your side of the board. \"Sorry. I did warn you, sort of. They're presents. Nobody ever reads the label.\" A flat little pause. \"Good game, though.\"", "lost": "\"Okay. That's fair.\" Livvie straightens her cards, eyes down. \"I gave you every Crystal and you actually used them. Nobody uses them.\" A sideways look to see if it landed. \"Good game.\""},
+  "teobalt": {"call": "Teobalt stops in front of you and lowers his clipboard. \"Three things. One: Teobalt Fullington. Two: challenges Rowan Vance. Three: ranked.\" He ticks each off. \"Done properly, I think. Zeynep does like it done properly.\"", "yes": "\"Accepted, and correctly asked.\" Teobalt makes a small, satisfied tick. \"I'll note the time for the minutes. Somebody ought to keep minutes.\" He gestures toward the Terraces. \"After you. No, after me. I have the clipboard.\"", "declined": "\"Not today.\" Teobalt writes it down. \"Declined, verbally, no reason given. Which is permitted.\" He underlines it twice anyway. \"I'll find you a slot.\"", "won": "\"Good game.\" Teobalt files the result on his clipboard, almost glowing. \"Turn order, clock, table: no irregularities whatsoever. Everything ran properly.\" He beams. \"That's my favorite kind of game.\"", "lost": "\"That does not count.\" The courtesy is gone at once. \"The clock was on your side of the table, the light was in my eyes, and I intend to file a —\" He hears himself. His jaw tightens. \"Excuse me. Later.\""},
+  "mikoto": {"call": "Mikoto hurries up, glasses slipping down his nose. \"Mikoto Yamaguchi challenges Rowan Vance! Ranked!\" A bright, helpless giggle. \"Sorry. Sorry, I'm not laughing at you. Was it loud enough? I think it has to be loud.\"", "yes": "\"Oh! Yes! I mean, accepted. Ranked. Yes.\" Mikoto giggles and claps a hand over his mouth. \"Sorry. My skeletons get up again, you see, so it's never properly over.\" He points. \"Terraces? Terraces. After you, Stormcloud.\"", "declined": "\"Oh. Oh, that's fine! Completely fine!\" He laughs at exactly the wrong moment. \"I'm not laughing, I promise, I was frightened you'd say yes. Is that rude? I'll ask again. I'll write it down.\"", "won": "Mikoto stares at the board as if it might take the win back. \"I won? Did I? Oh no, I'm giggling.\" He wipes his glasses. \"Mine got up again and yours didn't. Sorry. It's just how they are.\"", "lost": "\"Oh, well played! Very well played.\" Mikoto laughs, a little too high, and blinks hard. \"I'm fine. It isn't funny. They'll get up again, they always do.\" He gathers them up carefully. \"Next time, Stormcloud.\""},
+  "sammy": {"call": "Sammy steps out from the edge of the crowd, coat trailing. \"Sammy Counts challenges Rowan Vance.\" Then, slowly, ominously: \"Ranked.\" He checks your face. \"Was that ominous? It felt ominous from inside.\"", "yes": "\"Then it begins.\" Sammy lets it hang, slightly too long. \"That's, um. I've been saving that one.\" He hitches up the coat. \"Sorry. Terraces. I'll walk a little bit ahead. It looks better.\"", "declined": "\"Not today,\" Sammy repeats, slowly, like a prophecy. Then, at normal speed: \"Oh, that's fine, honestly, no bother at all.\" He winces. \"I mean. Very well. Another night.\"", "won": "\"Counter. And that's, sorry, that's game.\" Sammy looks almost apologetic. Then, low: \"Nothing you do is allowed to happen.\" He checks whether it landed. \"Too much? I've been working on it.\"", "lost": "Sammy stares at the board. \"You got through.\" Then, ordinary and sweet: \"Oh, that was really good, actually. Well done.\" He winces and tries again, lower. \"This isn't over.\" A pause. \"It is a bit over.\""},
+  "viktor": {"call": "Viktor comes up from a direction with no path in it, a twig on his gold jacket. \"Viktor Hale. Challenging Rowan Vance.\" A long pause, eyes on the ridgeline. \"Ranked. That's the word.\"", "yes": "\"Mm.\" Viktor checks his compass, then turns toward the Terraces as if they were a bearing. \"Every card in this deck came out of the ground somewhere on this island. Let's see where they take you.\"", "declined": "Viktor answers the question before last. \"Ranked. Yes.\" Then the rest reaches him. \"Not today. Mm. Fine.\" He looks off at the hills. \"Ground'll still be there.\"", "won": "Viktor gathers his found cards one at a time, as if putting them back where they grew. \"You stood in the open too long.\" Flat as a weather report. \"Everybody does, the first time.\"", "lost": "\"Mm.\" Viktor studies the board the way he reads a map. \"You found a way through I didn't see.\" A short, sudden laugh. \"Good ground. I'll draw it later.\""},
+  "jessica": {"call": "Jessica waits until you have noticed her, which doesn't take long. \"Jessica Montclair challenges Rowan Vance. Ranked.\" A gracious little pause. \"I had rather hoped you would ask first. Never mind. Now we both know.\"", "yes": "\"How lovely.\" Jessica lets the silence sit long enough for you to wonder which kind. \"You said my name properly, too. Most people rush it.\" She rises without hurry. \"The Terraces, then. Do walk with me.\"", "declined": "\"Not today.\" Jessica considers you, a shade cooler. \"How lovely.\" It is plainly the third kind. \"I'll be here, Rowan. I'm never in a hurry.\"", "won": "Jessica turns her last Artifact face up, unhurried, gold catching the light. \"You played beautifully, Rowan, right up until you decided I didn't know what I was doing.\" A small smile. \"People nearly always do.\"", "lost": "Jessica sets her cards down as gracefully as if she had planned it. \"Well played, Rowan. Truly.\" A pause she lets you fill. \"You came at me on purpose, every turn. I do notice that.\""},
+  "hedda": {"call": "\"Hedda Njord challenges Rowan Vance! Ranked!\" She is already perfectly audible. She lifts the megaphone anyway. \"Out loud, in public, the way every decision on this island should be made. Objections? None. Noted.\"", "yes": "\"Ranked? Accepted. Elves don't conquer, Rowan. They defend. Today they're defending against you.\" She tucks a sprig back into her hair and is already heading for the Terraces.", "declined": "\"Not today. Fine. Noted.\" She writes something down, hard. \"I keep a list of everyone who says that to me, Rowan Vance. It's a short list. You're on it.\"", "won": "\"Zero Creatures lost to anything cruel, one forest still standing, one ranked win stamped. Those are the figures, Vance. Write them down.\"", "lost": "The volume drops right out of her. \"That was... a good game. Honestly.\" Then, a little louder: \"And I didn't put a single cruel card in. I'd still rather lose like that.\""},
+  "pippa": {"call": "\"Pippa Lund challenges Rowan Vance, ranked! Was that loud enough? Hang on — don't move —\" Click. \"Sorry. The light was doing a thing on your face. Ranked, yes?\"", "yes": "\"Ranked? Oh, go on then.\" She winds the film on with her thumb. \"You'll be the one in the frame, mind. I don't do frames.\" She sets off for the Terraces, still grinning.", "declined": "\"Fair enough. Light's all wrong right now anyway.\" She grins. \"That's a joke. Mostly. Ask me again when it goes golden, Rowan.\"", "won": "\"Got you!\" She lowers the camera. \"The shot, I mean. And the game. Both, actually. Slimes split, Rowan. Never stops being funny.\"", "lost": "\"Oof. Fair.\" She laughs it off. \"You do a thing with your jaw when you've found lethal, did you know? I'll get it on film next time. Not now. I'm sulking.\""},
+  "sunny": {"call": "\"Oi! Rowan Vance!\" Sunny jogs over, laughing already. \"Sunny Aldane challenges you, ranked, loud and proper. Come on. I'm warmed up, two k before breakfast does that.\"", "yes": "\"Ranked? Love it. You've got guts, Rowan, I like that about you, there, said it.\" She's laughing before she's done. \"Terraces. Race you. I'm joking. I'm not joking.\"", "declined": "\"No dramas.\" She waves it off. \"Rest day, yeah? Everyone needs one. Not me. But everyone.\"", "won": "\"Good game! Proper good. You hung in right to the last lap, Vance, that's more than most do.\"", "lost": "She laughs mid-groan. \"Oh, you sneak! That was a clean finish. I'm gutted and I like you more. Both true.\""},
+  "leona": {"call": "She is suddenly in front of you, though you didn't see her arrive. \"Leona Helical challenges Rowan Vance. Ranked.\" A mild pause. \"I'm told it has to be said aloud. I've said it aloud.\"", "yes": "\"Ranked. All right.\" She agrees as if it had been settled some time ago. \"Bring a deck you like, Rowan. I'll be borrowing from it.\" She turns toward the Terraces.", "declined": "\"Not today. That's reasonable.\" She agrees with it pleasantly, and the subject ends there. \"Is there a time you prefer? Idle interest.\"", "won": "\"Those were your cards, mostly. I only played them a little better than you would have.\" She says it like a fact, because it is one.", "lost": "\"Well played. Knox's first rule: the culprit must be mentioned early in the story.\" The mildness warms by a single degree. \"You were. I simply didn't take you seriously.\""},
+  "maisie": {"call": "\"Rowan Vance! Hold that a sec.\" She hands you a spanner, still warm. \"Right. Maisie Voltage challenges Rowan Vance, ranked. Said it proper. Now give us that back, love.\"", "yes": "\"Ranked? Go on then, love.\" She wipes her hands on her overalls, which makes both worse. \"Fair warning: my lot borrow against the future. Terraces, before the bill comes in.\"", "declined": "\"Not today? Fair dos.\" She's already fiddling with something again. \"Daft bit of kit's been sulking all morning anyway. Not you. The kit.\"", "won": "\"Paid it off just in time! Brilliant, that. Honestly, love, the whole debt were due next turn.\"", "lost": "\"Ah, you bloody thing.\" She glares at her own deck as if it had let her down personally. \"Came due a turn early. That's going in the tin, that is.\""},
+  "trixie": {"call": "\"Rowan Vance! It's me, Trixie Hollis, and I'm challenging you, ranked!\" A beat. \"Oh, hello, lovely —\" this to a beetle trundling past. \"Sorry. Ranked! That's the word!\"", "yes": "\"Ranked? Ooh, yes!\" She's bouncing already. \"The bees are ever so ready. They'll say sorry before they go bang, but they will go bang.\" Off she goes toward the Terraces.", "declined": "\"Oh! That's all right.\" She tilts her head at you. \"Are you tired, or just busy? You can say tired, Rowan. I won't mind.\"", "won": "\"Buzz, buzz, bang! Sorry, bees. Sorry, Rowan.\" She beams. \"Good game, though. Was it a good game for you too? Honestly?\"", "lost": "\"They were brave, every one of them.\" She gathers her bees up gently. \"You played lovely, Rowan. How do you feel? You look pleased. Good. I'm glad.\""},
+  "rafa": {"call": "\"Rowan Vance. You eaten?\" He doesn't wait for an answer. \"Rafa Okonjo challenges Rowan Vance, ranked. There, said it loud. Now we play. After, you eat.\"", "yes": "\"Ranked, huh?\" He chews, considers, swallows. \"Okay. A good game and a good stew fail the same ways, Rowan. Let's see whose burns.\" He heads for the Terraces, unhurried.", "declined": "\"Not today. Okay.\" He looks at you a moment longer than you'd like. \"That face isn't about cards, though. That's a hungry face. We'll talk.\"", "won": "\"Too much pepper, Rowan. You threw everything in the pot at once.\" A gentle pat on the shoulder. \"Good game. Now sit down a minute.\"", "lost": "\"Hoo. You cooked me.\" He laughs low, not bothered in the slightest. \"Good game, Rowan. Next time we both eat first.\""},
+  "cas": {"call": "\"And here's Abernathy, stepping up to Rowan Vance, and — yes! Caspian Abernathy challenges Rowan Vance! Ranked! And the crowd — that's me — the crowd goes absolutely wild.\"", "yes": "\"Vance accepts — no, sorry, I accept, it's me accepting. Abernathy accepts!\" He straightens his scarf. \"And they're off to the Terraces.\"", "declined": "\"Not today, says Vance, and Abernathy takes it on the chin, beautifully, no visible damage.\" The broadcast voice drops away. \"That's... that's fine. Really.\"", "won": "\"And it's over! Abernathy takes it at the line, nothing destroyed, somebody wins a little cup —\" He catches himself. \"G-good game, Rowan. Genuinely.\"", "lost": "\"And Vance takes it, and Abernathy is left holding the oars, which is not, folks, where you want the oars.\" Then, quietly, carefully: \"Well raced.\""},
+  "nathan": {"call": "\"ROWAN!\" Nathan skids to a halt in front of you. \"Nathan Whisper challenges Rowan Vance! RANKED! Did I say it right? I practiced on Baylee!\"", "yes": "\"RANKED? Against ME? YES!\" He's bouncing before you've finished. \"Terraces! You're going down, Rowan. Not because you're bad. Okay, a little because you're bad. No offense!\"", "declined": "\"Oh! Okay! That's fine! That's TOTALLY fine!\" It is visibly not fine for about four seconds. \"Tomorrow!\"", "won": "\"I WON! RANKED! STAMPED!\" He punches the air. \"You were okay, Rowan, honestly. Like a solid six. Seven if I'm being nice, and I'm not.\"", "lost": "\"WHAT.\" He stares at the board. \"No, that was good. That was really good, I'm so mad about it. Six old guys arguing and NOBODY saw that coming!\"", "rules": {"today": "\"You've already HAD one today! One a DAY, Rowan, Zeynep said! Tomorrow, though! TOMORROW!\""}},
+  "ed": {"call": "Ed tips the hat without taking it off. \"Rowan Vance! Ed Venture, challenging you ranked, out loud like the rule says.\" A huge grin. \"Is losing a line dangerous? Tell me it's dangerous.\"", "yes": "\"Ranked? Heck yes!\" He's already got his deck out and is off toward the Terraces. \"Monkees just go for it, Rowan. We'll figure out the rest on the way down.\"", "declined": "\"Aw. Okay!\" He isn't even slightly put out. \"I'll ask again later. I'll keep asking till you say yes. That's just how I'm built.\"", "won": "\"Ha! Grabbed the shiny thing and it worked!\" He pumps your hand. \"Thanks for the game, Rowan, really. That was a heck of a ride.\"", "lost": "\"Whoo! Fell right off that one!\" He's grinning like it was the best part. \"Thank you, Rowan, honest. That was great. Again sometime? Soon?\""},
+  "anni": {"call": "\"Rowan Vance.\" She stops at a correct distance, booklet in hand. \"Anneliese Brandt challenges Rowan Vance. Ranked. Stated aloud, in person and by name, as the rule requires.\"", "yes": "\"Accepted. The challenge was in range, stated aloud, by name.\" She caps the red pen. \"Everything is in order, which is rarer than you would think. Terraces.\"", "declined": "\"Declined. That is your right; nothing obliges you.\" She makes a small, precise note. \"I am not writing you up. I am writing down that I asked.\"", "won": "\"A clean game. No infractions on either side, which I note to your credit.\" She squares her deck exactly. \"Good dogs. Good game.\"", "lost": "She speaks a little faster than usual. \"Stamped and correct. You won it properly, Rowan Vance, and I will say so to anyone who asks.\""},
+  "baylee": {"call": "Baylee takes a while getting to you. Then: \"Baylee Halvorsen. Challenges Rowan Vance.\" A long pause. \"Ranked. That's how they said to say it.\"", "yes": "He thinks about it for a good long while. \"Yup.\" He picks up his deck box and heads for the Terraces, slow and steady as weather.", "declined": "\"Okay.\" He nods, slowly. \"Big ones can wait. They're good at waiting.\"", "won": "A long pause. \"Big ones take a while to come down.\" Another. \"Good game, Rowan.\"", "lost": "He looks at the board a long time. \"Huh.\" Then, carefully: \"That was good. You knew where to stand.\""},
+  "eloise": {"call": "\"Rowan Vance, I'm Eloise Lafayette, and I challenge you to —\" She stops, eyes on your sleeve. \"That's a very particular gray.\" She finds the thread again. \"Ranked. That was the word.\"", "yes": "\"Ranked? Oh, yes. All right.\" She drifts after the word a moment, then finds a better one. \"I want to see what your deck is doing, Rowan. Not what it looks like. Terraces, then.\"", "declined": "\"Oh.\" She doesn't seem to mind; she seems to have half forgotten she asked. \"That's all right. I was mostly looking at the light on you anyway.\"", "won": "\"There. Did you see it? That last Spell was doing exactly what I painted.\" She smiles somewhere past your shoulder. \"Good game, Rowan. It was mostly blue.\"", "lost": "\"You won.\" She says it softly, like a color she has only just noticed. \"That's all right. I think I'd like to paint that last turn. Big.\""},
+  "marit": {"call": "\"Behold!\" Marit flings out an arm. \"Marit Solberg challenges Rowan Vance — RANKED!\" (Then, quietly: \"Too much? It's a small house. I'll bring it down a notch.\")", "yes": "\"She ACCEPTS!\" Marit throws it to the back row. \"To the Terraces, where legends burn and rise again!\" (Lower: \"Mostly mine. The burning, I mean.\")", "declined": "\"Alas, the stranger declines!\" A hand to her brow, then a quick, ordinary shrug. \"Fair. Not every night's a premiere. Ask me tomorrow.\"", "won": "\"From the ashes she RISES and takes the game!\" A bow to nobody in particular. (Aside: \"You were a wonderful scene partner, Rowan. Truly.\")", "lost": "\"Struck down! Mid-encore!\" She sags magnificently, then sits up. \"Good finish, Rowan. I'm stealing that last line of yours for my notebook. Credited, obviously.\""},
+  "victoria": {"call": "Victoria stands in front of you, hands folded. \"Victoria Capulet challenges Rowan Vance. Ranked.\" She says it at an ordinary volume, which seems to be her idea of aloud. \"I should like to see your cards.\"", "yes": "\"Yes.\" A long silence; then she resumes exactly where she stopped. \"A lady keeps an appointment she has accepted. I shall walk to the Terraces now. Not quickly.\"", "declined": "\"Very well.\" She considers it for some time. \"Then I shall look at something else instead. There is always something.\"", "won": "\"Your last Creature had a very fine border. The gold was laid on by someone patient.\" A pause. \"I believe I won. Zeynep will say.\"", "lost": "\"You won, I think.\" She does not seem troubled. \"Your final Spell had a lovely sky. The clouds were painted by someone who had looked at clouds.\""}
 };
-const YES_GEN = [
-  "\"In range, said aloud. That's that, then.\" A nod at the hill. \"Terraces.\"",
-  "\"Ranked?\" A look at you, a longer one at the board. \"Fine. Bring the good deck.\"",
-  "\"Nobody loses a line for saying yes.\" A shrug. \"Let's go and get it stamped.\""
-];
-const NO = {
-  stamp: "\"I hold the stamp, Vance. Somebody holding the stamp doesn't play for lines.\" Zeynep doesn't look up from the ledger. \"Practice games, any time. Not that.\"",
-  cup: "\"Not during the Cup. Nobody stamps anything till it's over.\"",
-  early: "\"Zeynep stamps from three. Find me after three and we'll play it.\"",
-  late: "\"The registrar's shut. Ask me tomorrow, after three.\"",
-  today: "\"You've had your stamped game today. One a day, Zeynep won't take a second. Tomorrow.\"",
-  same: (s, id) => "\"We played for lines on day " + V(s)["lad_vs_" + id] + ". A week between the same two names: it's in Zeynep's notes. Day " + (V(s)["lad_vs_" + id] + 7) + ", then.\"",
-  week: "\"You took a line this week already. It isn't yours to climb from till Monday's sheet prints it.\" A shrug. \"Defend it till then. Ask me after Monday.\"",
-  ledger: (s, id) => "\"Up here we can turn down anybody without a page in the ledger. I'm turning you down.\" Not unkindly. \"Come back with " + WORDS(NEED(LINE(s, id))) + " stamped wins. You've got " + WORDS(V(s).lad_w || 0) + ".\""
-};
-const NO_OWN = {
-  dom: { ledger: (s) => "\"Objectively, no. You have " + WORDS(V(s).lad_w || 0) + " stamped wins. The notes say five, for anyone this high. I didn't write the notes. I'd have said six.\"" },
-  saoirse: { ledger: "\"Ah, you're grand. Come back when you've a few wins stamped, though, or Dom'll make a face at me for a week.\"" },
-  magnus: { same: "\"Seven days. I've got the date in the model.\" A pause. \"I've got the time as well. Don't be late.\"" },
-  nathan: { today: "\"You've already HAD one today! One a DAY, Rowan, Zeynep said! Tomorrow, though! TOMORROW!\"" }
-};
-
-function rankedScene(id) {
-  if (!HAS(id) || !(STORY.world.cast || {})[id]) return null;
-  const name = "ladr_" + id; if (STORY.scenes[name]) return name;
-  const K = "lr_" + id, codes = ["stamp", "cup", "early", "late", "today", "same", "week", "ledger"];
-  const said = (k) => { const own = (NO_OWN[id] || {})[k], t = own || NO[k]; return { say: id, text: typeof t === "function" ? (s) => t(s, id) : t }; };
-  const swap = (won) => ({ run: (s) => {
-    const v = V(s), me = MY(s), o = LINE(s, id);
-    v.lad_day = s.day; v["lad_vs_" + id] = s.day; v.lad_n = (v.lad_n || 0) + 1; if (won) v.lad_w = (v.lad_w || 0) + 1;
-    v["duelw_day_" + id] = s.day; v["duelw_n_" + id] = (v["duelw_n_" + id] || 0) + 1; if (won) v["duelw_w_" + id] = (v["duelw_w_" + id] || 0) + 1;
-    s.flags["lad_played_" + id] = true; v.lr_moved = 0;
-    if (o && ((won && me > o) || (!won && me < o))) {
-      if (!(v.lad_sw || []).length) v.lad_l0 = me;
-      v.lad_sw = (v.lad_sw || []).concat([[me, o, s.day, won ? "rowan" : id, won ? id : "rowan"]]); v.ladder = o; v.lr_moved = won ? 1 : -1;
-      if (won) v.lad_up = s.day;
-    }
-  } });
-  const result = [
-    { when: (s) => V(s).lr_moved === 1, text: (s) => "Zeynep stamps it. Far up the hill, faint, the board clatters: two rows only. You are line " + RW(MY(s)) + " now." },
-    { when: (s) => V(s).lr_moved === -1, text: (s) => "The stamp comes down, and far up the hill the board clatters, two rows only: theirs and yours. You are line " + RW(MY(s)) + " now." },
-    { when: (s) => !V(s).lr_moved && V(s).lr_won === 1, text: "Zeynep stamps it. Nothing moves on the board: you were above them, and you still are. A line defended." },
-    { when: (s) => !V(s).lr_moved && V(s).lr_won !== 1, text: "Zeynep stamps it. Nothing moves on the board: they were above you already, and they've defended it." },
-    { run: (s) => { delete V(s).lr_moved; delete V(s).lr_won; } }
-  ];
-  // Das Spiel selbst (auch für Herausforderungen AN Rowan, 50c-ladder-life.js): Terraces, Zeynep, Tischpreis, Duell, Tausch
-  const play = "ladr_play_" + id;
-  if (!STORY.scenes[play]) {
-    const ps = [
-      // auf die Terraces (vom Dome-Gelände drei Minuten, sonst zehn)
-      { when: (s) => s.location !== "duel_terraces", run: (s) => { s.minutes += PL_HERE(s) ? 3 : 10; } },
-      { when: (s) => s.location !== "duel_terraces", goto: "duel_terraces" },
-      { when: (s) => DOW(s) < 5 && s.minutes < HM("18:00"), text: "The Duel Terraces step down the hillside under the striped awnings. Somebody runs to the Arena for the registrar, and Zeynep comes back up the steps with the ledger under her arm and the stamp in her pocket." },
-      { when: (s) => !(DOW(s) < 5 && s.minutes < HM("18:00")), text: "The Duel Terraces step down the hillside under the striped awnings. At the top of the steps Zeynep has her card table, the ledger and a thermos." },
-      { say: "zeynep", text: (s) => "\"Ranked. " + B().line(s, "rowan") + " against " + B().line(s, id) + "\" She writes both lines before either of you sits down. \"Lines " + MY(s) + " and " + LINE(s, id) + ". Winner signs first.\"" },
-      // Zeyneps Regeln beim ersten Mal (wer sie am Aushang gelesen hat, hört nur die Kurzfassung)
-      { when: (s) => !s.flags.lad_rules, say: "zeynep", text: "\"Three things the Professor didn't say on the steps, because they're mine. One stamped game a day per player. The same two names once a week, no more. And a line you take is yours to defend at once, but not to climb from till Monday's sheet prints it.\"" },
-      { when: (s) => !s.flags.lad_rules, say: "zeynep", text: "\"And the top of the board may turn down anybody without a page in my ledger: three stamped wins for the top twenty, five for the top eight. They're entitled. They earned the lines.\"" },
-      { when: (s) => !!s.flags.lad_rules, say: "zeynep", text: "\"One a day, once a week per pair, one climb a sheet. You know the notes.\"" },
-      { flag: "lad_rules" },
-      ...DP_ASK(id, K, [], {}),
-      { when: (s) => V(s).dp_back === 1, jump: "back" },
-      { duel: K, opponent: id, opponentName: FORMAL(id), mustWin: false,
-        onWin: [N("The last card goes down. Your opponent looks at the board state for a moment longer than they need to, then signs second, under your name."),
-          { run: (s) => { V(s).lr_won = 1; } }, swap(true), ...result, ...DP_PAY(id, true), NOTE(id, "Lost a stamped ranked game to you on the Terraces.")],
-        onLose: [N("You sign second, under their name. Zeynep blots the ink before she reaches for the stamp."),
-          { run: (s) => { V(s).lr_won = 0; } }, swap(false), ...result, ...DP_PAY(id, false), NOTE(id, "Beat you in a stamped ranked game on the Terraces.")] },
-      { time: 30 },
-      { end: true },
-      { label: "back" }, { run: (s) => { delete V(s).dp_back; } },
-      N("Zeynep draws one neat line through both names. \"Withdrawn. That's a thing that happens too.\""), { time: 2 }, { end: true }
-    ];
-    const dstep = ps.find(x => x && x.duel);
-    Object.defineProperty(dstep, "duel", { configurable: true, enumerable: true, get() { const st = (typeof S !== "undefined" && S) || null; return K + "_" + ((st && st.day) || 0); } });
-    scene(play, { steps: ps });
-  }
-  const steps = [
-    ME(() => "\"" + FORMAL(id) + ".\" You say it aloud, the way the rules want it. \"I'm challenging you. Ranked.\""),
-    { run: (s) => { V(s).lr_v = VERDICT(s, id); } },
-    ...codes.map(k => ({ when: (s) => V(s).lr_v === k, jump: k })),
-    { run: (s) => { delete V(s).lr_v; } },
-    { say: id, text: YES[id] || ((s) => YES_GEN[(s.day + id.length) % YES_GEN.length]) },
-    { scene: play },
-    { end: true }
-  ];
-  for (const k of codes) steps.push({ label: k }, { run: (s) => { delete V(s).lr_v; } }, said(k), { time: 2 }, { end: true });
-  scene(name, { steps });
-  return name;
-}
-
-STORY.talkExtra = STORY.talkExtra || [];
-STORY.talkExtra.push((id) => { const sc = rankedScene(id); return sc ? [{ text: "Challenge [[" + id + "|them]] to a ranked game.", hint: "Ranked", when: (s) => CAN(s, id), steps: [{ scene: sc }] }] : []; });
-STORY.ladderRanked = { can: CAN, verdict: VERDICT, scene: rankedScene, need: NEED, formal: FORMAL, line: LINE, my: MY, week: WEEK };
-
-// ── Die Tafel lesen: Reichweite, Ledger, Zeyneps Notizen ──
-const INRANGE = (s) => { const b = B().all ? B().all(s) : {}, me = MY(s), out = [];
-  for (const [r, id] of Object.entries(b)) { const n = +r; if (id === "rowan" || Math.abs(n - me) > 20) continue; out.push([n, id]); }
-  return out.sort((a, c) => a[0] - c[0]); };
-const RANGE_STEPS = [
-  N((s) => { const L = INRANGE(s).filter(([, id]) => !!(s.flags || {})["met_" + id]);
-    return L.length ? "Names you know within twenty lines: " + L.map(([n, id]) => n + " " + B().line(s, id)).join(" · ")
-      : "Within twenty lines of yours there's nobody you could put a face to yet."; }),
-  N((s) => { const v = V(s), n = v.lad_n || 0, w = v.lad_w || 0;
-    const parts = [n ? "Stamped ranked games: " + n + ", " + w + " won." : "No stamped ranked games yet."];
-    if (v.lad_day === s.day) parts.push("You've had today's.");
-    if (v.lad_up != null && WEEK(v.lad_up) === WEEK(s.day)) parts.push("You climbed this week; the next climb waits for Monday's sheet.");
-    return parts.join(" "); }),
-  { when: (s) => !s.flags.lad_rules, text: "Pinned under the notice, a second sheet in a square, careful hand: REGISTRAR'S NOTES. Results stamped from three to ten. One stamped game per player per day. The same two names once in seven days. A line taken may be defended at once, but not climbed from until the Monday sheet prints it." },
-  { when: (s) => !s.flags.lad_rules, text: "Lines one to twenty may decline a challenger with fewer than three stamped wins; lines one to eight, fewer than five. Z. ARSLAN, REGISTRAR." },
-  { flag: "lad_rules" }
-];
-scene("lad_range", { steps: RANGE_STEPS });
-scene("lad_board", {
-  background: "quad",
-  steps: [
-    N("The ladder board: a hundred and forty-four rows of black flaps in a white frame. Line one, MANN, L., and under it the gap, one row deep."),
-    N((s) => { const me = MY(s); return "Yours: " + me + " " + B().line(s, "rowan") + " Within twenty lines: " + Math.max(1, me - 20) + " to " + Math.min(144, me + 20) + "."; }),
-    ...RANGE_STEPS,
-    { time: 2 }
-  ]
-});
-if (STORY.scenes.or_board_read) {
-  const st = STORY.scenes.or_board_read.steps, i = st.findIndex(x => x && x.time != null && Object.keys(x).length === 1);
-  st.splice(i < 0 ? st.length : i, 0, { scene: "lad_range" });
-}
-// Stelle am Uhrturm ab Tag 3 (an Tag 2 or_board_read aus 50-orientation.js, an derselben Stelle)
-if (typeof window !== "undefined") {
-  window.ppSpotProviders = window.ppSpotProviders || [];
-  window.ppSpotProviders.push(() => {
-    const st = (typeof S !== "undefined") ? S : null;
-    if (!st || st.day < 3) return [];
-    return [{ id: "quad:lad_board", label: "The ladder board", map: "campus_core", tx: 27, ty: 25, lid: "quad", action: { id: "lad_board", scene: "lad_board" } }];
-  });
-}
-})(defineWorld, defineScene);
 </script>
 
-<script>/* 50c-ladder-life.js */
-// DIE LADDER LEBT (Spielgestalter 8.12.2026): „Wann immer es Freetime gibt, soll eine gewisse Chance bestehen, dass ein eligible Charakter
-// Rowan herausfordert, insbesondere ein kompetitiver … Die Charaktere untereinander sollen auch auf den Terrassen und in den Domes ranked
-// spielen können, wodurch das Board sich täglich ändern kann … eine interne Tabelle mit der kanonischen Stärke der Charaktere … Höherer
-// Wert garantiert keinen Sieg, erhöht aber die Wahrscheinlichkeit. Mit einem Charakter zu duellieren und zu tauschen soll diesen geheimen
-// Wert langsam aber sicher erhöhen, sodass der ‚Protege‘ eines Spielers allmählich immer stärker wird. Dieser Wert soll NICHT gezeigt werden.“
+<script>/* 50l-ladder.js */
+// ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// LADDER-MODUL (geschlossen). Story-Autoren müssen diese Datei NICHT lesen. Schnittstelle für Story-Dateien:
+//   STORY.ladder.rank(s, id)  Zeile einer Figur (oder "rowan")      STORY.ladder.my(s)          Rowans Zeile
+//   STORY.ladder.line(s, id)  Tafelname „SURNAME, I.“                STORY.ladder.booked(s, id, won, climbed)  ein in der Geschichte
+//   STORY.ladder.board(s)     { slot: {Zeile: id}, Wn }                 gespieltes Ranked-Duell für die Schranken verbuchen (ohne Tausch)
+// Dateien: 50l-ladder-lines.js (eigene Zeilen jeder Figur), 50l-ladder.js (alles andere), 99z-ladder-event.js (das Ereignis, ganz
+// hinten in der Liste). Eingehängt außerdem: _head.html (Duell → grow), _tail.html (STORY.afterMutate), 96-trade.js und 49-card-gifts.js
+// (grow), 50-orientation.js (Startordnung der First-Years über STORY.orBoard.base, Magnus' Tausch an Tag 2 über booked).
+// ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //
-// KANONISCHE STÄRKE (STR, geheim, nirgends angezeigt): wie stark eine Figur sein SOLL. Gewinnchance A gegen B = A³ / (A³ + B³) (bei doppelter Stärke 89 %).
-//   Wachstum (vars.lsx_<id>, Faktor, Start 1): jedes Duell gegen Rowan ×1.04 (Hook in _head.html, jedes Duell mit opponent), jeder
-//   Kartentausch (96-trade.js) und jede geschenkte Karte (49-card-gifts.js) ×1.02.
-//   Namenlose Zeilen der Oberstufe: Stärke aus den benannten Nachbarn auf ihren Startzeilen (ANON), damit die Tafel ohne Rowan ruhig bleibt.
+// TAFEL: 144 Zeilen. 107–144 die First-Years in Placement-Ordnung (50-orientation.js), die benannten Oberstufen-Schüler auf festen
+//   Startzeilen (UPPER), die übrigen Zeilen gehören Schülern ohne Namen. Danach alle Platztausche (vars.lad_sw, in Spielreihenfolge,
+//   je [Zeile, Zeile, Tag, Sieger, Verlierer]; Namenlose als "").
 //
-// NPC-RANKED (SIM): Jeden Morgen beim Lauf der Tafel (07:45, Kanon) zählen die gestempelten Spiele des Vortags. Je benannter Figur am Tag
-//   eine Chance von 5 % + 20 % × Ehrgeiz (COMP), jemanden innerhalb von zwanzig Zeilen zu fordern (meist nach oben, meist nah), dazu 4 %, dass sie
-//   von einer namenlosen Zeile darunter gefordert wird. Gewinnt die untere Zeile, tauschen beide (vars.lad_sw, [Zeile, Zeile, Tag,
-//   Sieger, Verlierer], Namenlose als ""). Jede Figur höchstens ein Spiel am Tag; nie Rowan, Lilia (Zeile eins) oder Zeynep (Stempel);
-//   nicht an den Cup-Tagen 19/20. Fester Würfel je Tag (gleiches Ergebnis nach Neuladen). Ausgewertet in STORY.afterMutate (_tail.html),
-//   vars.lad_sim = letzter ausgewerteter Tag. Die Tafel (lad_board) zeigt die Bewegungen der Nacht unter Bekannten.
+// RANKED SELBST FORDERN (Spielgestalter 8.12.2026): Option „Challenge <Name> to a ranked game.“ in jeder Gesprächshülle (STORY.talkExtra),
+//   ab Tag 2 nach Santángels Eröffnung, für Bekannte mit Deck innerhalb von ±20 Zeilen. Gespielt auf den Terraces, Zeynep stempelt,
+//   mit Tischpreis (DP_ASK). Gewinnt die untere Zeile, tauschen beide.
+// SCHRANKEN („Registrar's notes“, am Aushang und beim ersten Ranked-Spiel erklärt), damit niemand in einer Woche in die Top Ten stürmt:
+//   gestempelt nur 15–22 Uhr · ein Ranked-Spiel je Tag · dieselben zwei Namen einmal in 7 Tagen · ein Aufstieg je Ladder-Woche (die
+//   genommene Zeile gilt bis zum Montagsblatt nur zum Verteidigen) · Zeilen 1–20 dürfen ohne 3 gestempelte Siege ablehnen, 1–8 ohne 5 ·
+//   Zeynep spielt nicht ranked · nicht während des Cups (Tag 19/20).
 //
-// HERAUSFORDERUNGEN AN ROWAN (Ereignis lad_call aus 99z-ladder-call.js, ans Ende der Ereignisliste, damit Geschichte vorgeht):
-//   ab Tag 3 in der freien Zeit 15:10–21:00 (Zeyneps Stempelzeiten), auf dem Campus, wenn Rowan heute noch kein Ranked-Spiel hatte und in
-//   den nächsten 75 Minuten kein anderes Ereignis ansteht. Wer: bekannte Figuren mit Deck in Reichweite, ohne Spiel gegen Rowan in den
-//   letzten sieben Tagen; vor allem Figuren UNTER Rowan (Gewicht 0,2 + COMP), sehr ehrgeizige (COMP ≥ 0,6) selten auch von oben (wenn
-//   Rowan diese Woche noch nicht aufgestiegen ist). Tageschance min(35 %, 10 % × Summe der Gewichte), Uhrzeit fest je Tag.
-//   Rowan nimmt an (ladr_play_<id> aus 50b, Terraces, Zeynep, Tischpreis) oder lehnt ab (ehrgeizige Figuren −1 Zuneigung; nur für heute).
-// VARS: lsx_<id>, lad_sim, lad_call (Tag der Herausforderung), lad_c (Herausforderer), lad_cd_<id> (abgelehnt am Tag).
+// GEHEIME STÄRKE (STR, nirgends angezeigt): wie stark eine Figur sein SOLL; Gewinnchance A³ / (A³ + B³). Wächst mit Rowan: jedes Duell
+//   gegen ihn ×1,04, jeder Kartentausch und jede geschenkte Karte ×1,02 (vars.lsx_<id>). Namenlose Zeilen: aus den Nachbarn (ANON).
+// NPC-RANKED: Beim Morgenlauf der Tafel (07:45) zählen die Spiele des Vortags. Je Figur und Tag 5 % + 20 % × Ehrgeiz (COMP), jemanden in
+//   Reichweite zu fordern (meist nach oben, meist nah), dazu 4 %, von einer namenlosen Zeile darunter gefordert zu werden. Nie Rowan,
+//   Lilia, Zeynep; nicht an Cup-Tagen. Ausgewertet in STORY.afterMutate (vars.lad_sim). Die Tafel zeigt die Bewegungen der Nacht.
+// HERAUSFORDERUNGEN AN ROWAN (Ereignis lad_call): ab Tag 3 in der freien Zeit (15:10–21:00) auf dem Campus, wenn Rowan heute noch nicht
+//   ranked gespielt hat und in den nächsten 75 Minuten kein anderes Ereignis ansteht. Vor allem ehrgeizige Figuren UNTER Rowan, sehr
+//   ehrgeizige selten auch von oben. Tageschance bis 35 %.
+// ZUFALL: Jeder Spielstand würfelt einmal einen eigenen Startwert (vars.lad_seed). Daraus folgen je Tag Uhrzeit, Ob und Wer der
+//   Herausforderung sowie die NPC-Spiele: in jedem Spiel anders und ohne Wochenmuster, aber fest je Tag (Neuladen würfelt nicht neu).
+//
+// VARS: ladder (Rowans Zeile), lad_sw, lad_l0, lad_day, lad_n, lad_w, lad_up, lad_vs_<id>, lad_sim, lad_seed, lad_call, lad_c,
+//   lad_cd_<id>, lsx_<id>. FLAGS: lad_rules, lad_played_<id>.
 (function (world, scene) {
-const LR = () => STORY.ladderRanked || {}, B = () => STORY.orBoard || {};
+const OB = () => STORY.orBoard || {};
+const LL = (id) => (STORY.ladderLines || {})[id] || {};
 const V = (s) => s.vars || (s.vars = {});
 const HM = (t) => { const p = t.split(":"); return (+p[0]) * 60 + (+p[1]); };
 const N = (text, o) => Object.assign({ text }, o || {});
 const ME = (text) => ({ say: "rowan", text });
+const WEEK = (d) => Math.floor((d - 1) / 7);               // Tag 1 ist ein Montag
+const DOW = (s) => (s.day - 1) % 7;
+const RW = (n) => n >= 100 ? "a hundred and " + WORDS(n - 100) : WORDS(n);
 
-// ── Kanonische Stärke (geheim) ──
+// ═════════════════════ DIE TAFEL ═════════════════════
+// Startzeilen der benannten Oberstufe (Zeile 1 Lilia, 2 Saoirse, das Battle Team oben, dann nach Spielstärke mit Lücken)
+const UPPER = { lilia: 1, saoirse: 2, dom: 3, kenji: 4, priya: 5, sebastian: 6, octavia: 7, willas: 8, baraka: 10, ophelia: 13, zeynep: 16,
+  tariq: 20, wren: 24, lucas: 28, imara: 33, shirin: 38, tavita: 43, thandi: 48, keoni: 54, brant: 60, cati: 66, bex: 72, gani: 78,
+  pilar: 84, felix: 92 };
+const SUR_UP = { lilia: "Mann", saoirse: "Flynn", dom: "Achterberg", kenji: "Watanabe", priya: "Raman", sebastian: "Thorne", octavia: "Sterling",
+  willas: "Tann", baraka: "Otieno", ophelia: "Capulet", zeynep: "Arslan", tariq: "Aziz", wren: "Ishikawa", lucas: "Brennan", imara: "Adeyemi",
+  shirin: "Daneshvar", tavita: "Leota", thandi: "Mokoena", keoni: "Kahale", brant: "Kessler", cati: "Fagundes", bex: "Calloway", gani: "Villaluz",
+  pilar: "Estévez", felix: "Okoro" };
+const SWAPS = (s, slot) => { for (const p of ((s.vars || {}).lad_sw || [])) { const a = slot[p[0]], b = slot[p[1]];
+  if (b) slot[p[0]] = b; else delete slot[p[0]]; if (a) slot[p[1]] = a; else delete slot[p[1]]; } };
+let CACHE = null;
+function board(s) {
+  const v = (s && s.vars) || {}, d = (s && s.duels) || {};
+  const key = [(v.lad_sw || []).length, String(v.or_swap), v.ladder, v.lad_l0, d.placement_rana, d.placement_r2, d.placement_r3, v.placement_r2, v.placement_r3].join("|");
+  if (!CACHE || CACHE.s !== s || CACHE.key !== key) {
+    const base = OB().base ? OB().base(s) : null, slot = base ? base.slot : {};
+    for (const [id, r] of Object.entries(UPPER)) if (!slot[r]) slot[r] = id;
+    if (!base) { const start = Array.isArray(v.or_swap) ? v.or_swap[0] : null; slot[(v.lad_sw || []).length ? (v.lad_l0 || start || v.ladder || 143) : (v.ladder || 143)] = "rowan"; }
+    SWAPS(s, slot);
+    CACHE = { s, key, slot, Wn: base ? base.Wn : {} };
+  }
+  return { slot: Object.assign({}, CACHE.slot), Wn: CACHE.Wn };
+}
+const rank = (s, id) => { const b = board(s).slot; for (const r in b) if (b[r] === id) return +r; return id === "rowan" ? (V(s).ladder || null) : null; };
+const LINE = (s, id) => { try { return rank(s, id) || null; } catch (e) { return null; } };
+const MY = (s) => LINE(s, "rowan") || V(s).ladder || 143;
+const lineName = (s, id) => OB().line ? OB().line(s, id) : id;
+// Ein Ranked-Ergebnis verbuchen (Schranken, Ledger); der Tausch selbst steht in lad_sw bzw. für Tag 2 in or_swap
+function booked(s, id, won, climbed) {
+  const v = V(s); v.lad_day = s.day; v["lad_vs_" + id] = s.day; v.lad_n = (v.lad_n || 0) + 1;
+  if (won) v.lad_w = (v.lad_w || 0) + 1; if (climbed) v.lad_up = s.day; (s.flags || (s.flags = {}))["lad_played_" + id] = true;
+}
+
+// ═════════════════════ ZUFALL JE SPIELSTAND ═════════════════════
+const HASH = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const RNG = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const SEED = (s) => { const v = V(s); if (!v.lad_seed) v.lad_seed = 1 + Math.floor(Math.random() * 2147483646); return v.lad_seed; };
+const DICE = (s, tag) => HASH(SEED(s) + "|" + tag + "|" + s.day);
+
+// ═════════════════════ GEHEIME STÄRKE ═════════════════════
 const STR = {
   lilia: 1000000, saoirse: 800, dom: 520, kenji: 480, priya: 400, sebastian: 380, octavia: 360, willas: 330, baraka: 320, ophelia: 300,
   zeynep: 290, tariq: 260, wren: 240, lucas: 225, imara: 210, shirin: 195, tavita: 180, thandi: 170, keoni: 155, brant: 145, cati: 135,
@@ -39097,25 +38984,22 @@ function grow(s, id, kind) {
   if (!s || !STR[id] || !GROW[kind]) return;
   const v = V(s); v["lsx_" + id] = Math.round((v["lsx_" + id] || 1) * GROW[kind] * 10000) / 10000;
 }
-// Namenlose Zeilen: geometrisch zwischen den benannten Nachbarn auf ihren Startzeilen; unter 106 (abgerutscht) 70
 let ANCH = null;
 function ANON(line) {
-  if (!ANCH) { const U = B().upper || {}; ANCH = Object.keys(U).filter(id => id !== "lilia" && STR[id]).map(id => [U[id], STR[id]]).sort((a, b) => a[0] - b[0]); ANCH.push([106, 75]); }
+  if (!ANCH) { ANCH = Object.keys(UPPER).filter(id => id !== "lilia" && STR[id]).map(id => [UPPER[id], STR[id]]).sort((a, b) => a[0] - b[0]); ANCH.push([106, 75]); }
   if (line > 106) return 70;
   if (line <= ANCH[0][0]) return ANCH[0][1];
   for (let i = 1; i < ANCH.length; i++) { const [l1, v1] = ANCH[i - 1], [l2, v2] = ANCH[i];
     if (line <= l2) return Math.round(v1 * Math.pow(v2 / v1, (line - l1) / (l2 - l1))); }
   return 70;
 }
-const WINP = (a, b) => Math.pow(a, 3) / (Math.pow(a, 3) + Math.pow(b, 3));   // Gewinnchance a gegen b
-const HASH = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-const RNG = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const WINP = (a, b) => Math.pow(a, 3) / (Math.pow(a, 3) + Math.pow(b, 3));
 
-// ── Ein Tag NPC-Ranked auf den Terraces und in den Domes ──
+// ═════════════════════ NPC-RANKED (Morgenlauf) ═════════════════════
 const NO_SIM = new Set(["rowan", "lilia", "zeynep"]);
 function simDay(s, d, slot) {
   if (d === 19 || d === 20) return [];
-  const rnd = RNG(HASH("lad|" + d)), out = [], played = new Set();
+  const rnd = RNG(HASH(SEED(s) + "|sim|" + d)), out = [], played = new Set();
   const lineOf = {}; for (const [r, id] of Object.entries(slot)) lineOf[id] = +r;
   const ids = Object.keys(STR).filter(id => !NO_SIM.has(id) && lineOf[id]).sort();
   const play = (hi, lo) => {
@@ -39138,45 +39022,159 @@ function simDay(s, d, slot) {
         if (T < 2 || T > 144 || NO_SIM.has(o) || (o && played.has(o))) continue;
         play(Math.min(L, T), Math.max(L, T)); break;
       }
-    } else if (r > .96) {                                   // eine namenlose Zeile darunter fordert
+    } else if (r > .96) {
       for (let k = 0; k < 4; k++) { const T = L + 1 + Math.floor(Math.pow(rnd(), 1.6) * 20); if (T > 144 || slot[T]) continue; play(L, T); break; }
     }
   }
   return out;
 }
-// Auswerten bis gestern (der Morgenlauf); höchstens 60 Tage auf einmal
 function ensure(s) {
   if (!s || !s.vars || s.day < 3) return;
   const v = s.vars, last = v.lad_sim || 1; if (last >= s.day - 1) return;
   if (!v.ladder && !(s.flags || {}).placement_done) return;
-  if (!B().all) return;
   for (let d = Math.max(2, last + 1, s.day - 60); d <= s.day - 1; d++) {
-    const out = simDay(s, d, B().all(s));
-    if (out.length) { if (!(v.lad_sw || []).length) v.lad_l0 = LR().my ? LR().my(s) : v.ladder; v.lad_sw = (v.lad_sw || []).concat(out); }
+    const out = simDay(s, d, board(s).slot);
+    if (out.length) { if (!(v.lad_sw || []).length) v.lad_l0 = MY(s); v.lad_sw = (v.lad_sw || []).concat(out); }
     v.lad_sim = d;
   }
 }
 STORY.afterMutate = STORY.afterMutate || [];
 STORY.afterMutate.push(ensure);
-
-// Bewegungen der letzten Nacht unter Bekannten (für die Tafel)
 function moves(s) {
-  const f = s.flags || {}, known = (id) => !!id && !!f["met_" + id], ln = (id) => B().line(s, id);
+  const f = s.flags || {}, known = (id) => !!id && !!f["met_" + id], ln = (id) => lineName(s, id);
   const L = ((s.vars || {}).lad_sw || []).filter(p => p[2] === s.day - 1 && p.length >= 5 && (known(p[3]) || known(p[4])));
   return L.slice(0, 6).map(([lo, hi, , w, l]) => w && l ? (known(w) ? ln(w) : "A name you don't know") + " took line " + hi + " from " + (known(l) ? ln(l) : "somebody you don't know")
     : w ? ln(w) + " climbed to line " + hi : ln(l) + " dropped to line " + lo);
 }
 
-// ── Herausforderungen an Rowan ──
+// ═════════════════════ RANKED: REGELN ═════════════════════
+const OPEN = (s) => s.day > 2 || (s.day === 2 && s.minutes >= HM("08:05"));
+const HAS = (id) => { const D = STORY.duelTalk || {}; return D.hasDeck ? D.hasDeck(id) : false; };
+const SPOKEN = { inya: "Inya Bell", junho: "Park Jun-ho" };
+const FORMAL = (id) => SPOKEN[id] || String(((STORY.world.cast || {})[id] || {}).name || id).replace(/\s*\(.*?\)/g, "").replace(/\s*"[^"]*"/g, "").replace(/\s+/g, " ").trim();
+const NEED = (line) => line <= 8 ? 5 : line <= 20 ? 3 : 0;
+function CAN(s, id) {
+  if (!s || id === "rowan" || !OPEN(s) || !HAS(id)) return false;
+  const f = s.flags || {}; if (!f["met_" + id] || f["follow_" + id]) return false;
+  const o = LINE(s, id); if (!o) return false;
+  return Math.abs(o - MY(s)) <= 20;
+}
+function VERDICT(s, id) {
+  const v = V(s), m = s.minutes, o = LINE(s, id), me = MY(s);
+  if (id === "zeynep") return "stamp";
+  if ((s.day === 19 || s.day === 20) && m >= 510 && m < 1050) return "cup";
+  if (m < HM("15:00")) return "early";
+  if (m >= HM("22:00") || m < HM("07:00")) return "late";
+  if (v.lad_day === s.day) return "today";
+  if (v["lad_vs_" + id] != null && s.day - v["lad_vs_" + id] < 7) return "same";
+  if (o < me && v.lad_up != null && WEEK(v.lad_up) === WEEK(s.day)) return "week";
+  if (o < me && (v.lad_w || 0) < NEED(o)) return "ledger";
+  return "yes";
+}
+// Regel-Absagen (für alle gleich; die Figur sagt sie, eigene Fassungen in 50l-ladder-lines.js unter rules)
+const RULE = {
+  stamp: "\"I hold the stamp, Vance. Somebody holding the stamp doesn't play for lines.\" Zeynep doesn't look up from the ledger. \"Practice games, any time. Not that.\"",
+  cup: "\"Not during the Cup. Nobody stamps anything till it's over.\"",
+  early: "\"Zeynep stamps from three. Find me after three and we'll play it.\"",
+  late: "\"The registrar's shut. Ask me tomorrow, after three.\"",
+  today: "\"You've had your stamped game today. One a day, Zeynep won't take a second. Tomorrow.\"",
+  same: (s, id) => "\"We played for lines on day " + V(s)["lad_vs_" + id] + ". A week between the same two names: it's in Zeynep's notes. Day " + (V(s)["lad_vs_" + id] + 7) + ", then.\"",
+  week: "\"You took a line this week already. It isn't yours to climb from till Monday's sheet prints it.\" A shrug. \"Defend it till then. Ask me after Monday.\"",
+  ledger: "\"Up here we can turn down anybody without a page in the ledger. I'm turning you down.\" Not unkindly. \"Come back with more stamped wins.\""
+};
+const YES_GEN = [
+  "\"In range, said aloud. That's that, then.\" A nod at the hill. \"Terraces.\"",
+  "\"Ranked?\" A look at you, a longer one at the board. \"Fine. Bring the good deck.\"",
+  "\"Nobody loses a line for saying yes.\" A shrug. \"Let's go and get it stamped.\""
+];
+const own = (id, k) => { const L = LL(id); return k === "stamp" ? (L.stamp || null) : (L[k] || (L.rules || {})[k] || null); };
+
+// ═════════════════════ RANKED: SZENEN ═════════════════════
+function playScene(id) {
+  const play = "ladr_play_" + id; if (STORY.scenes[play]) return play;
+  const K = "lr_" + id;
+  const swap = (won) => ({ run: (s) => {
+    const v = V(s), me = MY(s), o = LINE(s, id);
+    v["duelw_day_" + id] = s.day; v["duelw_n_" + id] = (v["duelw_n_" + id] || 0) + 1; if (won) v["duelw_w_" + id] = (v["duelw_w_" + id] || 0) + 1;
+    v.lr_moved = 0;
+    const moved = !!o && ((won && me > o) || (!won && me < o));
+    if (moved) {
+      if (!(v.lad_sw || []).length) v.lad_l0 = me;
+      v.lad_sw = (v.lad_sw || []).concat([[me, o, s.day, won ? "rowan" : id, won ? id : "rowan"]]); v.ladder = o; v.lr_moved = won ? 1 : -1;
+    }
+    booked(s, id, won, moved && won);
+  } });
+  const result = [
+    { when: (s) => V(s).lr_moved === 1, text: (s) => "Zeynep stamps it. Far up the hill, faint, the board clatters: two rows only. You are line " + RW(MY(s)) + " now." },
+    { when: (s) => V(s).lr_moved === -1, text: (s) => "The stamp comes down, and far up the hill the board clatters, two rows only: theirs and yours. You are line " + RW(MY(s)) + " now." },
+    { when: (s) => !V(s).lr_moved && V(s).lr_won === 1, text: "Zeynep stamps it. Nothing moves on the board: you were above them, and you still are. A line defended." },
+    { when: (s) => !V(s).lr_moved && V(s).lr_won !== 1, text: "Zeynep stamps it. Nothing moves on the board: they were above you already, and they've defended it." },
+    { run: (s) => { delete V(s).lr_moved; delete V(s).lr_won; } }
+  ];
+  const after = (k) => own(id, k) ? [{ say: id, text: own(id, k) }] : [];
+  const ps = [
+    // auf die Terraces (vom Dome-Gelände drei Minuten, sonst zehn)
+    { when: (s) => s.location !== "duel_terraces", run: (s) => { s.minutes += PL_HERE(s) ? 3 : 10; } },
+    { when: (s) => s.location !== "duel_terraces", goto: "duel_terraces" },
+    { when: (s) => DOW(s) < 5 && s.minutes < HM("18:00"), text: "The Duel Terraces step down the hillside under the striped awnings. Somebody runs to the Arena for the registrar, and Zeynep comes back up the steps with the ledger under her arm and the stamp in her pocket." },
+    { when: (s) => !(DOW(s) < 5 && s.minutes < HM("18:00")), text: "The Duel Terraces step down the hillside under the striped awnings. At the top of the steps Zeynep has her card table, the ledger and a thermos." },
+    { say: "zeynep", text: (s) => "\"Ranked. " + lineName(s, "rowan") + " against " + lineName(s, id) + "\" She writes both lines before either of you sits down. \"Lines " + MY(s) + " and " + LINE(s, id) + ". Winner signs first.\"" },
+    { when: (s) => !s.flags.lad_rules, say: "zeynep", text: "\"Three things the Professor didn't say on the steps, because they're mine. One stamped game a day per player. The same two names once a week, no more. And a line you take is yours to defend at once, but not to climb from till Monday's sheet prints it.\"" },
+    { when: (s) => !s.flags.lad_rules, say: "zeynep", text: "\"And the top of the board may turn down anybody without a page in my ledger: three stamped wins for the top twenty, five for the top eight. They're entitled. They earned the lines.\"" },
+    { when: (s) => !!s.flags.lad_rules, say: "zeynep", text: "\"One a day, once a week per pair, one climb a sheet. You know the notes.\"" },
+    { flag: "lad_rules" },
+    ...DP_ASK(id, K, [], {}),
+    { when: (s) => V(s).dp_back === 1, jump: "back" },
+    { duel: K, opponent: id, opponentName: FORMAL(id), mustWin: false,
+      onWin: [N("The last card goes down. Your opponent looks at the board state for a moment longer than they need to, then signs second, under your name."),
+        { run: (s) => { V(s).lr_won = 1; } }, swap(true), ...result, ...after("lost"), ...DP_PAY(id, true), NOTE(id, "Lost a stamped ranked game to you on the Terraces.")],
+      onLose: [N("You sign second, under their name. Zeynep blots the ink before she reaches for the stamp."),
+        { run: (s) => { V(s).lr_won = 0; } }, swap(false), ...result, ...after("won"), ...DP_PAY(id, false), NOTE(id, "Beat you in a stamped ranked game on the Terraces.")] },
+    { time: 30 },
+    { end: true },
+    { label: "back" }, { run: (s) => { delete V(s).dp_back; } },
+    N("Zeynep draws one neat line through both names. \"Withdrawn. That's a thing that happens too.\""), { time: 2 }, { end: true }
+  ];
+  const dstep = ps.find(x => x && x.duel);
+  Object.defineProperty(dstep, "duel", { configurable: true, enumerable: true, get() { const st = (typeof S !== "undefined" && S) || null; return K + "_" + ((st && st.day) || 0); } });
+  scene(play, { steps: ps });
+  return play;
+}
+// Rowan fordert (ladr_<id>)
+function rankedScene(id) {
+  if (!HAS(id) || !(STORY.world.cast || {})[id]) return null;
+  const name = "ladr_" + id; if (STORY.scenes[name]) return name;
+  const codes = ["stamp", "cup", "early", "late", "today", "same", "week", "ledger"], play = playScene(id);
+  const steps = [
+    ME(() => "\"" + FORMAL(id) + ".\" You say it aloud, the way the rules want it. \"I'm challenging you. Ranked.\""),
+    { run: (s) => { V(s).lr_v = VERDICT(s, id); } },
+    ...codes.map(k => ({ when: (s) => V(s).lr_v === k, jump: k })),
+    { run: (s) => { delete V(s).lr_v; } },
+    { say: id, text: own(id, "yes") || ((s) => YES_GEN[DICE(s, "yes" + id) % YES_GEN.length]) },
+    { scene: play },
+    { end: true }
+  ];
+  for (const k of codes) {
+    const t = own(id, k) || RULE[k];
+    steps.push({ label: k }, { run: (s) => { delete V(s).lr_v; } }, { say: id, text: typeof t === "function" ? (s) => t(s, id) : t });
+    if (k === "ledger") steps.push(N((s) => "You have " + WORDS(V(s).lad_w || 0) + " stamped " + ((V(s).lad_w || 0) === 1 ? "win" : "wins") + ". Line " + LINE(s, id) + " can ask for " + WORDS(NEED(LINE(s, id))) + "."));
+    steps.push({ time: 2 }, { end: true });
+  }
+  scene(name, { steps });
+  return name;
+}
+STORY.talkExtra = STORY.talkExtra || [];
+STORY.talkExtra.push((id) => { const sc = rankedScene(id); return sc ? [{ text: "Challenge [[" + id + "|them]] to a ranked game.", hint: "Ranked", when: (s) => CAN(s, id), steps: [{ scene: sc }] }] : []; });
+
+// ═════════════════════ HERAUSFORDERUNGEN AN ROWAN ═════════════════════
 const ON_CAMPUS = (s) => { try { const P = STORY.places; let m = P.mapOf(s.location);
   if (!m && typeof CMAP !== "undefined" && CMAP && CMAP.placeOf) m = CMAP.placeOf(s.location); return !m || P.regionOfMap(m) === "academy"; } catch (e) { return true; } };
-const HAS = (id) => { const D = STORY.duelTalk || {}; return D.hasDeck ? D.hasDeck(id) : false; };
 function callers(s) {
-  const v = V(s), f = s.flags || {}, me = LR().my(s), out = [];
-  const climbed = v.lad_up != null && LR().week(v.lad_up) === LR().week(s.day);
+  const v = V(s), f = s.flags || {}, me = MY(s), out = [];
+  const climbed = v.lad_up != null && WEEK(v.lad_up) === WEEK(s.day);
   for (const id of Object.keys(STR)) {
     if (NO_SIM.has(id) || !f["met_" + id] || f["follow_" + id] || !HAS(id)) continue;
-    const o = LR().line(s, id); if (!o || Math.abs(o - me) > 20) continue;
+    const o = LINE(s, id); if (!o || Math.abs(o - me) > 20) continue;
     if (v["lad_vs_" + id] != null && s.day - v["lad_vs_" + id] < 7) continue;
     if (v["lad_cd_" + id] === s.day) continue;
     const c = COMP_OF(id), w = o > me ? .2 + c : (c >= .6 && !climbed ? .25 * c : 0);
@@ -39184,8 +39182,7 @@ function callers(s) {
   }
   return out;
 }
-// steht in den nächsten 75 Minuten ein anderes Ereignis an? (dann wartet die Herausforderung, die Geschichte geht vor)
-function soon(s) {
+function soon(s) {                                          // steht in den nächsten 75 Minuten ein anderes Ereignis an?
   for (const ev of (STORY.world.events || [])) {
     if (!ev || ev.id === "lad_call" || ev.at || ev.from == null) continue;
     if (ev.once !== false && s.eventsDone && s.eventsDone[ev.id || ev.scene]) continue;
@@ -39197,47 +39194,30 @@ function soon(s) {
 function due(s) {
   const v = V(s);
   if (!s || s.day < 3 || s.day === 19 || s.day === 20 || v.lad_call === s.day || v.lad_day === s.day) return false;
-  const h = HASH("call|" + s.day), at = HM("15:10") + (h % 330);
+  const at = HM("15:10") + (DICE(s, "at") % 331);
   if (s.minutes < at || s.minutes >= HM("21:00") || !ON_CAMPUS(s)) return false;
   const C = callers(s); if (!C.length) return false;
   const sum = C.reduce((a, c) => a + c[1], 0), chance = Math.min(.35, .1 * sum);
-  if ((HASH("roll|" + s.day) % 1000) / 1000 >= chance) return false;
+  if ((DICE(s, "roll") % 1000) / 1000 >= chance) return false;
   return !soon(s);
 }
 function pick(s) {
   const C = callers(s); if (!C.length) return null;
-  const sum = C.reduce((a, c) => a + c[1], 0); let x = (HASH("pick|" + s.day) % 10000) / 10000 * sum;
+  const sum = C.reduce((a, c) => a + c[1], 0); let x = (DICE(s, "pick") % 10000) / 10000 * sum;
   for (const [id, w] of C) { if ((x -= w) < 0) return id; } return C[C.length - 1][0];
 }
-STORY.ladderLife = { grow, ensure, moves, due, pick, callers, sim: simDay, anon: ANON, _str: (s, id) => STRENGTH(s, id) };
-
-// Die Ansprache (eigene Zeilen für einige, sonst allgemein; der Name laut, wie es die Regel will)
-const CALL = {
-  magnus: "\"Vance.\" Magnus stops a careful arm's length away, tablet first. \"Prospero challenges Vance. Ranked.\" He says it like a result that hasn't happened yet. \"The model says I'm due.\"",
-  inya: "\"Rowan Vance!\" Inya plants herself in front of you, hands on hips, all five foot nothing of her. \"Inya Bell challenges you. Ranked. Out loud, see? Rules.\"",
-  gideon: "Gideon falls into step beside you, smiling with his mouth. \"Gideon Pryce challenges Rowan Vance. Ranked.\" A glance around. \"There. Witnesses and everything.\"",
-  nathan: "\"ROWAN!\" Nathan skids to a halt in front of you. \"Nathan Whisper challenges Rowan Vance! RANKED! Did I say it right? I practiced on Baylee!\"",
-  rana: "Rana stops in front of you. \"Marika. Challenging Vance. Ranked.\" That's all of it.",
-  priya: "Priya takes three slow breaths before she speaks. Always three. \"Raman challenges Vance. Ranked. Fair?\"",
-  eberhart: "Eberhart gives you a small bow, exactly as deep as a formality requires. \"Eberhart von Düsterwald challenges Rowan Vance. Ranked. As is customary.\"",
-  willas: "\"Oi! Vance!\" Willas comes over at a jog, jacket tied round his waist. \"Willas Tann challenges you, ranked, out loud and all that. Come on. Hurts us first.\"",
-  octavia: "Octavia stops in front of you with a leather notebook already open. \"Octavia Sterling challenges Rowan Vance. Ranked. Formally.\" She writes it down as she says it."
-};
-const NO_REPLY = { magnus: "\"Noted.\" A swipe. \"In the model that's a draw. You'd hate the model.\"", inya: "\"Coward.\" She's grinning. \"Tomorrow, then. I'm writing it on my hand.\"",
-  nathan: "\"Oh! Okay! That's fine! That's TOTALLY fine!\" It is visibly not fine for about four seconds. \"Tomorrow!\"" };
-
 const CALL_IDS = Object.keys(STR).filter(id => !NO_SIM.has(id));
 for (const id of CALL_IDS) {
-  const play = LR().scene ? (LR().scene(id), "ladr_play_" + id) : null;
-  if (!play || !STORY.scenes[play]) continue;
+  if (!rankedScene(id)) continue;
+  const play = playScene(id), L = LL(id);
   scene("ladc_" + id, { steps: [
-    { say: id, text: CALL[id] || ((s) => "\"" + LR().formal(id) + " challenges Rowan Vance. Ranked.\" Said aloud, by name, to your face, the way the rules want it.") },
-    N((s) => { const me = LR().my(s), o = LR().line(s, id); return "Line " + o + " challenging line " + me + ": " + (o > me ? WORDS(o - me) + " below you" : WORDS(me - o) + " above you") + ", inside twenty. Zeynep stamps till ten."; }),
+    { say: id, text: L.call || ((s) => "\"" + FORMAL(id) + " challenges Rowan Vance. Ranked.\" Said aloud, by name, to your face, the way the rules want it.") },
+    N((s) => { const me = MY(s), o = LINE(s, id); return "Line " + o + " challenging line " + me + ": " + (o > me ? WORDS(o - me) + " below you" : WORDS(me - o) + " above you") + ", inside twenty. Zeynep stamps till ten."; }),
     { choice: [
       { text: "\"Accepted. Terraces.\"", hint: "Ranked", steps: [ME("\"Accepted. Terraces.\""), { scene: play }] },
       { text: "\"Not today.\"", steps: [ME("\"Not today.\""),
         { run: (s) => { V(s)["lad_cd_" + id] = s.day; } },
-        { say: id, text: NO_REPLY[id] || (COMP_OF(id) >= .6 ? "\"Your call. It'll keep. I won't, for long.\"" : "\"Another day, then.\"") },
+        { say: id, text: L.declined || (COMP_OF(id) >= .6 ? "\"Your call. It'll keep. I won't, for long.\"" : "\"Another day, then.\"") },
         ...(COMP_OF(id) >= .6 ? [AFF(id, -1, "Turned down their ranked challenge")] : []),
         { time: 2 }] }
     ] }
@@ -39249,11 +39229,50 @@ scene("lad_call", { steps: [
   { run: (s) => { delete V(s).lad_c; } }
 ] });
 
-// Bewegungen der Nacht auf der Tafel (lad_board aus 50b, vor Rowans Reichweite)
-if (STORY.scenes.lad_board) {
-  const st = STORY.scenes.lad_board.steps;
-  st.splice(2, 0, { when: (s) => moves(s).length > 0, text: (s) => "Since yesterday's run: " + moves(s).join(" · ") + "." });
+// ═════════════════════ DIE TAFEL LESEN ═════════════════════
+const INRANGE = (s) => { const b = board(s).slot, me = MY(s), out = [];
+  for (const [r, id] of Object.entries(b)) { const n = +r; if (id === "rowan" || Math.abs(n - me) > 20) continue; out.push([n, id]); }
+  return out.sort((a, c) => a[0] - c[0]); };
+const RANGE_STEPS = [
+  N((s) => { const L = INRANGE(s).filter(([, id]) => !!(s.flags || {})["met_" + id]);
+    return L.length ? "Names you know within twenty lines: " + L.map(([n, id]) => n + " " + lineName(s, id)).join(" · ")
+      : "Within twenty lines of yours there's nobody you could put a face to yet."; }),
+  N((s) => { const v = V(s), n = v.lad_n || 0, w = v.lad_w || 0;
+    const parts = [n ? "Stamped ranked games: " + n + ", " + w + " won." : "No stamped ranked games yet."];
+    if (v.lad_day === s.day) parts.push("You've had today's.");
+    if (v.lad_up != null && WEEK(v.lad_up) === WEEK(s.day)) parts.push("You climbed this week; the next climb waits for Monday's sheet.");
+    return parts.join(" "); }),
+  { when: (s) => !s.flags.lad_rules, text: "Pinned under the notice, a second sheet in a square, careful hand: REGISTRAR'S NOTES. Results stamped from three to ten. One stamped game per player per day. The same two names once in seven days. A line taken may be defended at once, but not climbed from until the Monday sheet prints it." },
+  { when: (s) => !s.flags.lad_rules, text: "Lines one to twenty may decline a challenger with fewer than three stamped wins; lines one to eight, fewer than five. Z. ARSLAN, REGISTRAR." },
+  { flag: "lad_rules" }
+];
+scene("lad_range", { steps: RANGE_STEPS });
+scene("lad_board", {
+  background: "quad",
+  steps: [
+    N("The ladder board: a hundred and forty-four rows of black flaps in a white frame. Line one, MANN, L., and under it the gap, one row deep."),
+    N((s) => { const me = MY(s); return "Yours: " + me + " " + lineName(s, "rowan") + " Within twenty lines: " + Math.max(1, me - 20) + " to " + Math.min(144, me + 20) + "."; }),
+    { when: (s) => moves(s).length > 0, text: (s) => "Since yesterday's run: " + moves(s).join(" · ") + "." },
+    ...RANGE_STEPS,
+    { time: 2 }
+  ]
+});
+if (STORY.scenes.or_board_read) {                           // die Tafel an Tag 2 (50-orientation.js) zeigt am Ende die Reichweite
+  const st = STORY.scenes.or_board_read.steps, i = st.findIndex(x => x && x.time != null && Object.keys(x).length === 1);
+  st.splice(i < 0 ? st.length : i, 0, { scene: "lad_range" });
 }
+if (typeof window !== "undefined") {                       // Stelle am Uhrturm ab Tag 3 (an Tag 2 or_board_read)
+  window.ppSpotProviders = window.ppSpotProviders || [];
+  window.ppSpotProviders.push(() => {
+    const st = (typeof S !== "undefined") ? S : null;
+    if (!st || st.day < 3) return [];
+    return [{ id: "quad:lad_board", label: "The ladder board", map: "campus_core", tx: 27, ty: 25, lid: "quad", action: { id: "lad_board", scene: "lad_board" } }];
+  });
+}
+
+STORY.ladder = { board, rank, line: lineName, my: MY, booked, grow, surname: (id) => SUR_UP[id] || null,
+  // intern (Tests): Regeln, Zufall, Simulation
+  can: CAN, verdict: VERDICT, need: NEED, ensure, moves, due, pick, callers, sim: simDay, anon: ANON, upper: UPPER, _str: STRENGTH };
 })(defineWorld, defineScene);
 </script>
 
@@ -86222,7 +86241,7 @@ scene("trade_do", { steps: [
   { when: (s) => curO(s).place === "post", ...LEARN("cati_7") },
   { when: (s) => curO(s).place !== "post", text: (s) => curO(s).place === "cls" ? "You swap cards across the table, both of you checking the rarity twice." : curO(s).npc ? "You swap cards on the spot, both of you checking the rarity twice. The note on the board can come down." : "The trade is done in the time it takes to tear off a tab: their card in a sleeve, pinned to the board with your name on it by the afternoon." },
   { when: (s) => curO(s).place !== "post", cards: (s) => [[curO(s).give, 1, s.vars.tr_rar]] },
-  { when: (s) => !!curO(s).npc, run: (s, io) => { const id = curO(s).npc, t = TR(s), first = !t.met[id]; t.met[id] = (t.met[id] || 0) + 1; const n = first ? 2 : 1; if (STORY.ladderLife) STORY.ladderLife.grow(s, id, "trade");
+  { when: (s) => !!curO(s).npc, run: (s, io) => { const id = curO(s).npc, t = TR(s), first = !t.met[id]; t.met[id] = (t.met[id] || 0) + 1; const n = first ? 2 : 1; if (STORY.ladder) STORY.ladder.grow(s, id, "trade");
     s.vars["aff_" + id] = (s.vars["aff_" + id] || 0) + n; if (io && io.popup) io.popup({ type: "aff", id, n, why: first ? "Your first card trade" : "A fair trade" }); } },
   { time: 5 }
 ] });
@@ -90980,12 +90999,12 @@ scene("rl_finale", { steps: [
 })();
 </script>
 
-<script>/* 99z-ladder-call.js */
-// Herausforderung an Rowan in der freien Zeit (Logik und Szenen: 50c-ladder-life.js). Steht als LETZTES Ereignis in der Liste, damit
-// jedes Ereignis der Geschichte, das zur selben Zeit fällig ist, vorgeht.
+<script>/* 99z-ladder-event.js */
+// Teil des Ladder-Moduls (50l-ladder.js): die Herausforderung an Rowan in der freien Zeit. Steht als LETZTES Ereignis in der Liste, damit
+// jedes Ereignis der Geschichte, das zur selben Zeit fällig ist, vorgeht. Story-Autoren brauchen diese Datei nicht.
 (function (world, scene) {
 STORY.world.events.push({ id: "lad_call", scene: "lad_call", once: false, from: "15:10", to: "21:00",
-  when: (s) => !!(STORY.ladderLife && STORY.ladderLife.due(s)) });
+  when: (s) => !!(STORY.ladder && STORY.ladder.due(s)) });
 })(defineWorld, defineScene);
 </script>
 
