@@ -14083,7 +14083,7 @@
     "romanceLater": true,
     "deck": "Crystal Gifts (Crystals)",
     "look": "Very pale and thin, with a glossy violet-black bob she cuts herself, two bright cyan hair clips, and gray eyes with permanent shadows under them. Her gold Game Design jacket, worn over a gray cardigan, is not new and has been mended at both elbows in slightly different wool. She carries a clipboard of trade lists and always seems to be on her way to somewhere that pays.",
-    "voice": "Soft, quick and practical, flat Kilnworth vowels, apologetic in form and stubborn in substance. She turns every personal question into a price or a schedule, and her humor is so dry it takes a second to land — delivered flat, eyes down, with a small sideways look to see if it did. SHE NEVER MAKES A JOKE OF NOT EATING (author, 8.12.2026): the skipped meals are real, but she does not lampshade them. If somebody asks, the answer is two words ('I've eaten.') and an immediate change of subject, usually to work. How thin she looks is for OTHER people to notice and say out loud, Mama Odalys above all ('skinny as a fork'), and Livvie answers with silence or a question about something else. HUSTLE: she asks nearly everybody she meets whether they have work for her ('Quick thing — anything want carrying, sorting, mending, counting?'), and she steps into other people's arguments as referee or mediator, neutral, pencil out, for a small fee: a coin, or a coin each ('cheaper than falling out'). Tomi is her natural partner and sparring partner: two hustlers who respect each other's prices and argue about them in public. RARE habit (once in a scene at most; most scenes go without it): opening with 'Quick thing —' when she wants a favor that pays.",
+    "voice": "Soft, quick and practical, flat Kilnworth vowels, apologetic in form and stubborn in substance. She turns every personal question into a price or a schedule, and her humor is so dry it takes a second to land — delivered flat, eyes down, with a small sideways look to see if it did. SHE NEVER MAKES A JOKE OF NOT EATING (author, 8.12.2026): the skipped meals are real, but she does not lampshade them. If somebody asks, the answer is two words ('I've eaten.') and an immediate change of subject, usually to work. How thin she looks is for OTHER people to notice and say out loud, Mama Odalys above all ('skinny as a fork'), and Livvie answers with silence or a question about something else. HUSTLE: she asks nearly everybody she meets whether they have work for her ('Quick thing — anything want carrying, sorting, mending, counting?'), and she steps into other people's arguments as referee or mediator, neutral, pencil out, for a small fee: a coin, or a coin each ('cheaper than falling out'). Tomi is her natural partner and sparring partner: two hustlers who respect each other's prices and argue about them in public. ON THE TERRACES (author, 8.12.2026): from Day 3 she referees the UNRANKED tables in the afternoons for Lucas Brennan's floor tin; ranked needs a Level-1 ticket she does not have ('a black jacket and a Level-1 ticket; I've got a gold jacket and a pencil'). She also turns up working shifts from the job board that Rowan has left untaken. RARE habit (once in a scene at most; most scenes go without it): opening with 'Quick thing —' when she wants a favor that pays.",
     "lines": [
      "Are you using that rare? I've got a buyer at fourteen and I'll split it eight-six. Seven-seven. Fine. Seven-seven.",
      "My deck gives people presents. They hate it. It's the nicest thing I own.",
@@ -14152,6 +14152,16 @@
       "id": "livvie_12",
       "text": "She offers to referee or mediate other people's arguments, neutral and with a pen, for a coin each.",
       "how": "Have an argument within earshot of her: the Mess, Mama's kitchen, the Terraces, the lounge on the ferry."
+     },
+     {
+      "id": "livvie_13",
+      "text": "From her first Wednesday she referees the unranked tables on the Duel Terraces in the afternoons, paid by the hour out of Lucas Brennan's floor tin; she may not judge ranked games, because she has no Level-1 ticket.",
+      "how": "Go down to the Terraces on an afternoon, or play an unranked game there while she is on."
+     },
+     {
+      "id": "livvie_14",
+      "text": "She picks up the shifts on the job board that nobody else has taken that week: the ferry, the nets, the card shop, the pawnshop, the spa, the design lab, the Mulligan.",
+      "how": "Leave a shift on the board and go and see who is doing it."
      }
     ],
     "secret": "Livvie is from a damp terrace in Kilnworth, a pottery town: mom Carol does nights as a care assistant, dad left, brother Danny is nine and asthmatic. The scholarship (the 'Founder's Bursary', one year, non-renewable — a rule Vicar wrote and Chuck has never read) is the only door that ever opened, and she is going through it at a dead run: 9,000 SC by the end of Term 2 or the ferry home. She arrived with 1,150 SC saved and has a spreadsheet, on paper. She saves by not eating: stipend food vouchers traded for coins, the cheapest thing in the cafeteria once a day — bread rolls, instant noodles, toast.\nThe real condition: undiagnosed coeliac disease with the iron-deficiency anaemia it has caused. The cheap food she lives on (bread, noodles, pastry) is literally what is making her ill — damaged gut, poor absorption, hence the pallor, the shadows, the thinness, the mouth ulcers she hides, the bone-tiredness she thinks is laziness. Skipping meals on top of the anaemia gives her dizzy Spells and, twice in Term 1, a faint (first on Day 23 at her bench in the design lab unless someone has got her eating Mama Odalys's seconds by then — Camille logs 'undernourished, refuses meal vouchers'; and, if nothing changes, a far worse collapse in Term 2, Day 143, in the broadcast studio, with five days in the infirmary). Nurse Camille suspects within one conversation, runs the bloods the island can do (iron and blood count: very low), and starts her on iron and a strict gluten-free trial; confirmation needs a mainland lab. It is entirely manageable: a proper diet (Mama Odalys takes this as a personal crusade — rice, beans, fish, plantain, a separate pan with an L painted on it), iron, regular meals, and she is visibly a different person within six to eight weeks — color, energy, even a little weight. Left alone and starved, it gets steadily worse and she collapses out of the Design Contest. She resists treatment because gluten-free food costs more and because being ill feels like a luxury.\nWound: she believes she is a cost. Everything she does is to stop being one. Her lie: 'I'm fine, I've eaten.' Contradiction: she plays a deck about giving and cannot accept a sandwich. She hates charity with real anger — she will take a fair trade, a job, a loan with written terms, never a gift of money. Private joke: she keeps a column in the spreadsheet called 'miracles' with a running total of zero; if Rowan matters to her she one day pencils in a one.\nDark turn: the curfew (when the collapses multiply; no fixed day) kills her evening jobs and nearly breaks the plan; she takes riskier work — including, if not stopped, Marrow's offer: her full tuition, 9,000 SC, for information about the island and the people who walk it at night (what exactly he is after is OPEN) — or a quarrel with '{H}' that turns into a formal challenge (it needs no more than that, and it plays for memories). If Tomi is taken, she is the one who finds him in the morning when she opens the student lounge for her cleaning shift, and she does not really sleep after that. She is a prime target precisely because desperate people pick fights. She is also a designer who notices things: her contest entry (due Day 75) accidentally reinvents a rule of the other world's honor code that Chuck never put on any card or into the Charter, and Chuck goes white when he sees it.",
@@ -14325,20 +14335,26 @@
       "text": "The treasurer counts the money into her hand and never comments on how often she is there. Livvie would work for her for nothing, and Imara would not allow it.",
       "public": true,
       "from": 6
+     },
+     "lucas": {
+      "label": "employer",
+      "text": "He pays her by the hour from the floor tin to keep the unranked Terrace tables honest. She is the first person who has ever handed him an invoice.",
+      "public": true,
+      "from": 3
      }
     },
     "schedule": {
      "weekday": {
       "Morning": "design_lab",
       "Midday": "classroom",
-      "Afternoon": "job_board",
+      "Afternoon": "duel_terraces",
       "Evening": "commons_kitchen",
       "Night": "commons_room"
      },
      "weekend": {
       "Morning": "night_market",
       "Midday": "card_shop",
-      "Afternoon": "job_board",
+      "Afternoon": "duel_terraces",
       "Evening": "commons_kitchen",
       "Night": "commons_room"
      }
@@ -29191,6 +29207,12 @@
       "text": "Year-mates on the judging track; she runs the ladder table, he the floor. They have never disagreed on a ruling.",
       "public": true,
       "from": 0
+     },
+     "livvie": {
+      "label": "employer",
+      "text": "The Game Design first-year who watches the unranked tables for two coins an hour. Her rulings are right; she hands him an invoice every Friday, and he does not know what to do with it.",
+      "public": true,
+      "from": 3
      }
     },
     "schedule": {

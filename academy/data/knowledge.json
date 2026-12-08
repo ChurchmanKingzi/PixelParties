@@ -5839,6 +5839,17 @@
      "note": "Puddingstreit"
     },
     {
+     "scene": "lw_terr",
+     "file": "96-livvie-work.js",
+     "day": 3,
+     "from": "15:00",
+     "to": "18:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Erstes Treffen auf den Terrassen",
+     "note": "Duel Terraces"
+    },
+    {
      "scene": "talk_tomi_bonfire",
      "file": "93-talk-g2.js",
      "day": 5,
@@ -5848,6 +5859,57 @@
      "learner": "rowan",
      "cond": "Am Bonfire",
      "note": "Livvie richtet die Wetten am Brett"
+    }
+   ]
+  },
+  "livvie_13": {
+   "who": "livvie",
+   "cat": "trait",
+   "text": "From her first Wednesday she referees the unranked tables on the Duel Terraces in the afternoons, paid by the hour out of Lucas Brennan's floor tin; she may not judge ranked games, because she has no Level-1 ticket.",
+   "deep": false,
+   "how": "Go down to the Terraces on an afternoon, or play an unranked game there while she is on.",
+   "sources": [
+    {
+     "scene": "lw_terr",
+     "file": "96-livvie-work.js",
+     "day": 3,
+     "from": "15:00",
+     "to": "18:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Livvie pfeift nachmittags die unranked Tische auf den Duel Terraces (werktags 15–18, Wochenende 13–17)",
+     "note": "Duel Terraces"
+    },
+    {
+     "scene": "duelw_*",
+     "file": "96-livvie-work.js",
+     "day": 3,
+     "from": "15:00",
+     "to": "18:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Rowan fordert jemanden auf den Terrassen heraus, während Livvie dort steht",
+     "note": "Duel Terraces, Herausforderung"
+    }
+   ]
+  },
+  "livvie_14": {
+   "who": "livvie",
+   "cat": "trait",
+   "text": "She picks up the shifts on the job board that nobody else has taken that week: the ferry, the nets, the card shop, the pawnshop, the spa, the design lab, the Mulligan.",
+   "deep": false,
+   "how": "Leave a shift on the board and go and see who is doing it.",
+   "sources": [
+    {
+     "scene": "lw_shift_<job>",
+     "file": "96-livvie-work.js",
+     "day": 4,
+     "from": "07:00",
+     "to": "20:00",
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "An manchen Tagen arbeitet Livvie eine Schicht vom Brett, die Rowan diese Woche nicht angenommen hat",
+     "note": "Einsatzort der Schicht"
     }
    ]
   },
@@ -111556,6 +111618,13 @@
    "text": "The treasurer counts the money into her hand and never comments on how often she is there. Livvie would work for her for nothing, and Imara would not allow it.",
    "public": true
   },
+  "livvie>lucas": {
+   "v": 0,
+   "from": 3,
+   "label": "employer",
+   "text": "He pays her by the hour from the floor tin to keep the unranked Terrace tables honest. She is the first person who has ever handed him an invoice.",
+   "public": true
+  },
   "marit>ashton": {
    "v": -1,
    "from": 7,
@@ -116118,6 +116187,13 @@
    "from": 0,
    "label": "colleagues",
    "text": "Year-mates on the judging track; she runs the ladder table, he the floor. They have never disagreed on a ruling.",
+   "public": true
+  },
+  "lucas>livvie": {
+   "v": 0,
+   "from": 3,
+   "label": "employer",
+   "text": "The Game Design first-year who watches the unranked tables for two coins an hour. Her rulings are right; she hands him an invoice every Friday, and he does not know what to do with it.",
    "public": true
   },
   "tariq>leona": {
