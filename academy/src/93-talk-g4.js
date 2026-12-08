@@ -1856,7 +1856,8 @@ TALK("magnus", "day2@duel_terraces", {
     N("On the Duel Terraces, Magnus has a table on the middle tier, a finished game in front of him and a stopwatch running beside the tablet, which he stops as you come up."),
     MA(`"Vance. Four minutes and ten seconds." He writes it down. "From this table to the scorer's table in the Arena, at a walk. In the afternoon results get stamped there. Every game I win costs me four minutes ten."`),
     IF(BTON, MA(`"The Battle Team's practicing in there, so I get to watch them for eleven seconds each way." A pause. "That's the good part."`)),
-    MA(`"Three games since lunch. Two wins." Flatly. "The loss was a first-year from the Commons who played a Creature I'd never seen. I've looked it up. It isn't even good. It was just new to me."`),
+    MA(`"Three games since lunch. Two wins." Flatly. "The loss was a first-year from the Commons. The older one, with the compass round his neck. He had a cactus face-down, and when I froze his Hero it came up, took the Freeze and handed it to one of his own mummies, which wasn't doing anything anyway."`),
+    MA(`"I've looked it up. It isn't even good. It was just new to me."`),
     { choice: [
       OPT(`"You lost to a card that isn't even good? Ouch."`, [
         MA(`"Yes." The tight, careful politeness. "That's the part I was trying not to say to myself. Now I don't have to. You've said it."`),
