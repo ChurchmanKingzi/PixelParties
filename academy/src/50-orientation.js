@@ -284,7 +284,7 @@ scene("or_board", {
     LEARN("nathan_x_cant_look"),
     AT(HM("07:45")),
     N("The clock tower strikes the three-quarter. Two seconds later the board answers it, as if somebody had kicked it into life: a dry roar of little flaps, a hundred and forty-four rows of them, turning all at once."),
-    { when: MT("magnus"), say: "magnus", text: "\"The bell's two seconds fast.\" Very quietly. \"It's always two seconds fast. Somebody should tell the man with the keys.\"" },
+    { when: MT("magnus"), say: "magnus", text: "\"The bell's two minutes fast.\" Very quietly. \"It's always two minutes fast. Somebody should tell the man with the keys.\"" },
     IF(MT("magnus"), LEARN("silas_x_bell_fast")),
     N("Line one settles first. MANN, L. Then nothing, for the length of a breath: under her name the board leaves a row empty, a gap exactly one name high, before line two clatters down after it like rain on a tin roof."),
     LEARN("lilia_x_board_gap"),
@@ -535,7 +535,7 @@ scene("or_bell", {
     { mapTo: ["campus_core__1", 12, 15] },
     { end: true },
     { label: "here" },
-    N("The clock tower rings ten to nine, two seconds early, and the Quad empties toward the Lecture Hall. Not by order: the first-years simply start walking, the Commons in a loose gray clump, Rare Hall in a neat blue file, the Tower in ones and twos."),
+    N("The clock tower rings ten to nine, two minutes early, and the Quad empties toward the Lecture Hall. Not by order: the first-years simply start walking, the Commons in a loose gray clump, Rare Hall in a neat blue file, the Tower in ones and twos."),
     { when: MT("nathan"), say: "nathan", text: "\"Come ON, Rowan! Mama said we walk up together! Nobody gets lost in a row!\"" },
     { when: MT("baylee"), text: "Baylee falls in on your other side without a word, the straw hat pushed back, and adjusts his stride to yours." },
     { choice: [

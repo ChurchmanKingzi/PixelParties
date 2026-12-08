@@ -7,13 +7,19 @@
   const W = STORY.world, L = W.locations, SC = STORY.scenes, EP = STORY.epochs, epoch = STORY.epoch;
   const AMBIENT = /^(isle_|amb_|row_b|chat_row|bungalow_)/;            // Orts-/Inselszenen, die eine Stufen-Szene ersetzen darf
   const PRE = /^(isle_|row_b|chat_row)/;                                // Plätze von vor den Placements
-  function talkScene(id, s) {
+  // ORTSGEBUNDENE GESPRÄCHE (Autor: „NPCs sollen immer, wenn sie an neuen Orten/in neuen Szenen sind, neue Dialoge haben“):
+  // talk_<id>_<stufe>@<lid> ist die Fassung derselben Stufe für einen weiteren Ort (lid = Ort der Geschichte, an dem die Figur steht).
+  // Sie hat Vorrang vor talk_<id>_<stufe>; die Grundfassung gehört an ihren Heimatort (STORY.talkHome, sonst der erste Platz der Stufe).
+  // Aufbau wie die Grundfassung (OPEN(id, "<stufe>@<lid>") … CLOSE(id, "<stufe>@<lid>"), eigenes _seen-Flag, Kennenlernen inklusive).
+  // Prüfen, wo eine Figur an einem fremden Ort noch die Grundfassung spricht: node tools/talkplaces.js [tag…]
+  function talkScene(id, s, lid) {
+    const pick = (e) => (lid && SC['talk_' + id + '_' + e + '@' + lid]) ? 'talk_' + id + '_' + e + '@' + lid : (SC['talk_' + id + '_' + e] ? 'talk_' + id + '_' + e : null);
     let e = epoch(s); if (e === 'arrival') return null;
-    if (SC['talk_' + id + '_' + e]) return 'talk_' + id + '_' + e;
+    let k = pick(e); if (k) return k;
     if (e === 'tod') e = STORY.baseEpoch(s);                           // ohne eigene tod-Szene: die Stufe dieses Tages
     if (e === 'arrival') return null;
     // zurückgreifen auf die jüngste frühere Stufe (tod zählt nicht als „früher“)
-    for (let i = EP.indexOf(e); i > 0; i--) { const k = 'talk_' + id + '_' + EP[i]; if (EP[i] !== 'tod' && SC[k]) return k; }
+    for (let i = EP.indexOf(e); i > 0; i--) { if (EP[i] !== 'tod' && (k = pick(EP[i]))) return k; }
     return null;
   }
   // Stufen-Szenen ersetzen die Orts-/Inselszenen samt deren Menü. Damit Fragerunde (chat_<id>) und Deckgespräch (deck_<id>/shop_<id>)
@@ -60,16 +66,17 @@
   // Hüllen gleich beim Laden anlegen (damit check.js sie mitprüft): talk_<id>_<stufe>, Stufe aus der festen Liste
   for (const k of Object.keys(SC)) {
     if (k.indexOf('talk_') !== 0) continue;
-    const ep = EP.find(e => k.endsWith('_' + e)); if (!ep) continue;
-    const id = k.slice(5, k.length - ep.length - 1); if (id) wrapOf(id, k);
+    const at = k.indexOf('@'), kk = at < 0 ? k : k.slice(0, at);     // Ortsfassung talk_<id>_<stufe>@<lid>
+    const ep = EP.find(e => kk.endsWith('_' + e)); if (!ep) continue;
+    const id = kk.slice(5, kk.length - ep.length - 1); if (id) wrapOf(id, k);
   }
   STORY.talkScene = talkScene;
   const cur = () => (typeof S !== 'undefined' && S) || null;
   // 1. Szenenwahl: Getter auf scene für alle Kartenfiguren mit Orts-/Inselszene
-  for (const loc of Object.values(L)) for (const o of loc.objects || []) {
+  for (const [lid, loc] of Object.entries(L)) for (const o of loc.objects || []) {
     if (!o.sprite || typeof o.scene !== 'string' || !AMBIENT.test(o.scene)) continue;
     const base = o.scene, pre = PRE.test(base);
-    Object.defineProperty(o, 'scene', { configurable: true, enumerable: true, get() { const s = cur(); const t = s && talkScene(o.sprite, s); return t ? wrapOf(o.sprite, t) : base; } });
+    Object.defineProperty(o, 'scene', { configurable: true, enumerable: true, get() { const s = cur(); const t = s && talkScene(o.sprite, s, lid); return t ? wrapOf(o.sprite, t) : base; } });
     // 2. Plätze von vor den Placements gelten nur bis dahin
     if (pre) { const w = o.when; o.when = (s) => (typeof w === 'function' ? w(s) : true) && epoch(s) === 'arrival'; }
   }
@@ -96,7 +103,7 @@
     const id = t.id, name = (W.cast[id] && W.cast[id].name) || id, alias = (DATA.alias && DATA.alias[id]) || 'Somebody';
     const objs = (L[t.lid].objects = L[t.lid].objects || []), key = 'talk_' + id + '@' + t.lid + (t.tag ? '#' + t.tag : '#' + objs.length);
     const base = { sprite: id, spot: t.spot, free: t.free !== false };
-    const sceneOf = { configurable: true, enumerable: true, get() { const s = cur(); const k = s && !t.own && talkScene(id, s); return k ? wrapOf(id, k) : (t.scene || ('amb_' + id)); } };
+    const sceneOf = { configurable: true, enumerable: true, get() { const s = cur(); const k = s && !t.own && talkScene(id, s, t.lid); return k ? wrapOf(id, k) : (t.scene || ('amb_' + id)); } };
     const a = Object.assign({}, base, { id: key, label: alias, when: (s) => !!t.when(s) && !(s.flags || {})['met_' + id] });
     const b = Object.assign({}, base, { id: key + '_m', label: name, when: (s) => !!t.when(s) && !!(s.flags || {})['met_' + id] });
     Object.defineProperty(a, 'scene', sceneOf); Object.defineProperty(b, 'scene', sceneOf);

@@ -1017,6 +1017,7 @@ const CUT = {
   async walk(moves, o){ if (!this.on) return; await this.map(); return CMAP.cutWalk(moves, o); },
   async group(ids, to, o){ if (!this.on) return; if (!(o && o.instant)) await this.map(); return CMAP.cutGroup(ids, to, o); },
   async cam(t, o){ if (!this.on) return; await this.map(); return CMAP.cutCam(t, o); },
+  anchor(id){ if (this.on) CMAP.cutAnchor(id); },
   place(list){ if (this.on) CMAP.cutPlace(list); },
   face(id, f){ if (this.on) CMAP.cutFace(id, f); },
   where(id){ return this.on ? CMAP.cutWhere(id) : null; },
