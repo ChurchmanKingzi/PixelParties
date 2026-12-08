@@ -53,7 +53,7 @@ function whereText(){
   return A.name || name;
 }
 // Hintergrund eines Gesprächs: steht Rowan in einem Raum ohne eigenes Bild, dient das passende Zimmerbild bzw. der Raum selbst als Kulisse.
-const mapPics = {};
+const mapPics = {}, mapPicWait = {};
 // (Autor: Gespräche im Freien zeigen wieder das gemalte Bild des Ortes, auch wenn es ein Innenraum ist – kein Kartenausschnitt.)
 function roomBg(){
   const A = CMAP && CMAP.A;
@@ -70,6 +70,31 @@ function roomBg(){
 // einer anderen Karte, zeigt das Gespräch das gemalte Bild des Außengebiets, in dem Rowan steht — nie ein Innenraum unter freiem Himmel.
 // talkView: diese Außenkulisse gilt das ganze Gespräch über auch für „@view“ (Begleitgespräche setzen ihr Ortsbild selbst).
 let talkConv = false, talkView = null;
+// talkAt: Ort (W.locations) der angesprochenen Person. hereView: Kulisse des Standorts beim Gesprächsbeginn, wenn sie NICHT das Bild des
+// Ortes der Geschichte ist (Rowan steht in einem Raum, der Ort der Geschichte liegt davor – oder umgekehrt); gilt für „@view“, solange der
+// Ort der Geschichte derselbe bleibt (hereLoc). Ohne sie fiele „@view“ in einem Wohnhaus auf das Straßenbild des Ortes davor zurück.
+let talkAt = null, hereView = null, hereLoc = null;
+function viewBg(){ return talkView || (hereView && S && S.location === hereLoc ? hereView : null) || (W.locations[S.location] || {}).background || curBg; }
+// Gespräch mit einer Person IN EINEM RAUM: Liegt ihr Ort selbst im Raum (z. B. das Kartenarchiv in der Bibliothek), gilt dessen Bild; sonst
+// das Bild des Raums (data/bg-areas.json) – auch wenn der Ort der Geschichte ein anderer Ort desselben Raums ist. Wer in der Bibliothek
+// jemanden am Lesetisch anspricht, sieht die Bibliothek, nicht den Tresorraum des Archivs.
+function indoorTalkBg(){
+  const A = CMAP && CMAP.A;
+  if (!A || !A.inside || view !== 'map' || !S) return null;
+  const b = talkAt && (W.locations[talkAt] || {}).background;
+  if (b && BG_PNG.has(b) && (A.places || []).some(p => p.id === talkAt)) return b === (W.locations[S.location] || {}).background ? null : b;
+  const r = roomBg(); if (r) return r;
+  const k = '@' + A.id; return bgPainted(k) && bgPainted(k) !== (W.locations[S.location] || {}).background ? k : null;
+}
+// Gespräch OHNE angesprochene Person (Ereignis, Aktion) auf einer AUSSENKARTE, während der Ort der Geschichte noch auf einer ANDEREN Karte
+// liegt (Rowan ist aus der Tür getreten und der Ort ist noch der im Raum, oder er ist über den Rand in ein Gebiet ohne Ort im Freien
+// gegangen): das Bild des Außengebiets, in dem er steht – nie ein Inneres unter freiem Himmel oder das Bild des Nachbargebiets. Nur wenn die Karte zum Ort passt (lastMapLoc) – setzt eine Szene den Ort selbst um, gilt dessen Bild.
+function outdoorStaleBg(){
+  const A = CMAP && CMAP.A;
+  if (!A || A.inside || view !== 'map' || !S || lastMapLoc !== S.location) return null;
+  const pm = CMAP.placeOf(S.location); if (!pm || pm === A.id) return null;   // Orte ohne Kartenplatz (Fest, Dachgarten …) behalten ihr Bild
+  const k = '@' + A.id; return bgPainted(k) ? k : null;
+}
 function outdoorTalkBg(){
   const A = CMAP && CMAP.A;
   if (!A || A.inside || view !== 'map' || !S) return null;
@@ -89,6 +114,15 @@ function bgMapId(name){
   if (name[0] !== '@') return CMAP.placeOf(W.locations[name] ? name : S.location) || CMAP.placeOf(S.location);
   return name === '@map' ? CMAP.placeOf(S.location) : name.slice(1);
 }
+// Bild eines Kartengebiets (data/bg-areas.json): der Eintrag der Karte; für einen INNENRAUM ohne eigenen Eintrag das Bild seiner Raumart
+// („room__<Raumname>“, z. B. „room__A House“; „room__*“ = jeder andere Raum; das „__“ weist den Eintrag überall als Innenraum aus) – nie das Außenbild der Karte vor der Tür (sonst stünde man im Wohnzimmer
+// vor der Straße). Ohne Treffer bleibt der Raum ohne gemaltes Bild und zeigt sein Kartenbild (bgUrl).
+function bgAreaPic(id){
+  const a = PA_BG_.area; if (a[id]) return a[id];
+  const m = CMAP && CMAP.D && CMAP.D.maps && CMAP.D.maps[id];
+  if (m && m.inside) return a['room__' + m.name] || a['room__*'] || null;
+  return a[String(id).replace(/__\d+$/, '')] || null;
+}
 // Das gemalte Bild zu einer Kulisse: der Name selbst, sonst das Bild des Kartengebiets (PA_BG.area; Räume „id__N“ auch über „id“).
 // „@map“ bleibt immer das Kartenbild.
 function bgPainted(name){
@@ -96,7 +130,7 @@ function bgPainted(name){
   if (name[0] !== '@' && BG_PNG.has(name)) return name;
   if (name === '@map') return null;
   const id = name[0] === '@' ? name.slice(1) : bgMapId(name);
-  const p = id && (PA_BG_.area[id] || PA_BG_.area[String(id).replace(/__\d+$/, '')]);
+  const p = id && bgAreaPic(id);
   return p && BG_PNG.has(p) ? p : null;
 }
 const bgHasTime = (p, t) => (PA_BG_.time[p] || []).includes(t);
@@ -109,7 +143,12 @@ function bgUrl(name){
   const p = bgPainted(name); if (p) return 'url("assets/bg/' + bgFile(p) + '.png")';
   const id = name[0] !== '@' ? (CMAP && (CMAP.placeOf(W.locations[name] ? name : S.location) || CMAP.placeOf(S.location)))
     : name === '@map' ? (CMAP && CMAP.placeOf(S.location)) : name.slice(1); if (!id || !CMAP) return 'none';
-  try { if (!mapPics[id]) mapPics[id] = CMAP.picture(id).toDataURL(); return 'url("' + mapPics[id] + '")'; } catch (e) { return 'none'; }
+  try { if (!mapPics[id]) mapPics[id] = CMAP.picture(id).toDataURL(); return 'url("' + mapPics[id] + '")'; } catch (e) {
+    // Die Objektblätter dieser Karte sind noch nicht im Speicher (engine.js lädt sie nur bei Bedarf): holen, dann das Bild einsetzen
+    if (CMAP.pictureReady && !mapPicWait[id]) { mapPicWait[id] = true; CMAP.pictureReady(id).then(() => {
+      try { mapPics[id] = CMAP.picture(id).toDataURL(); } catch (e2) { return; } finally { mapPicWait[id] = false; }
+      if (curBg === name && bgShown === 'none') { $('conv').style.backgroundImage = bgShown = 'url("' + mapPics[id] + '")'; try { convTint(); } catch (e3) {} } }); }
+    return 'none'; }
 }
 const PN = () => (S && S.vars && S.vars.pn) || 'Rowan';
 const LN = () => (S && S.vars && S.vars.pl) || 'Vance';
@@ -300,8 +339,8 @@ function bgDissolve(){
   };
   setTimeout(step, 33);
 }
-function sceneBg(name){ if (name === '@view') name = talkView || (W.locations[S.location] || {}).background || curBg; if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
-function setBg(name){ if (name === '@view') name = talkView || (W.locations[S.location] || {}).background || curBg;   // „@view“ (Szenen im Freien) = das gemalte Bild des Ortes
+function sceneBg(name){ if (name === '@view') name = viewBg(); if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
+function setBg(name){ if (name === '@view') name = viewBg();   // „@view“ (Szenen im Freien) = das gemalte Bild des Ortes
   curBg = name || null; bgWant = ''; $('conv').style.backgroundImage = bgShown = bgUrl(name); $('bglabel').textContent = name && name[0] !== '@' && BG_PNG.has(name) ? pretty(name) : ''; try { convTint(); } catch (e) {}
   const p = bgPainted(curBg); if (p) bgPreNext(p); }
 // Tageszeit-Fassungen: Das Bild folgt der Uhr. Wechselt die Tageszeit mitten im Gespräch (bgClock, von renderTop aus), wird die
@@ -541,7 +580,7 @@ async function playScene(id, nested){
   if (!cmpCond(S, sc.when)) return null;
   // Hintergrund der Szene: steht noch keine Zeile dieses Gesprächs da, nur das Bild tauschen – die Figuren, mit denen das
   // Gespräch begonnen hat (z. B. die angesprochene Person), bleiben stehen; später im Gespräch ist es ein Ortswechsel.
-  if (sc.background !== undefined) { if (hist.length === convStartHist) setBg(sc.background === '@view' ? talkView || (W.locations[S.location] || {}).background || curBg : sc.background); else sceneBg(sc.background); }
+  if (sc.background !== undefined) { if (hist.length === convStartHist) setBg(sc.background === '@view' ? viewBg() : sc.background); else sceneBg(sc.background); }
   if (sc.music !== undefined) io.music(sc.music);
   let res = null;
   const lines = countSays(sc.steps || []); sceneLines.push(lines);
@@ -596,10 +635,10 @@ async function conversation(fn, preset, keepLoc, instantBg, replay){
   if (busy) return; markPos(); cutPoint(replay); busy = true; save(); updateBar(); convStartHist = hist.length;
   const pos = CMAP && view === 'map' ? { map: CMAP.A.id, x: CMAP.P.x, y: CMAP.P.y } : null;
   convKeep = new Set(preset || []);
-  const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; setBg(instantBg || talkView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; };
+  const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; hereLoc = S.location; hereView = talkView ? null : talkConv ? indoorTalkBg() : (roomBg() || outdoorStaleBg()); setBg(instantBg || talkView || hereView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; };
   if (instantBg) await enterConv(); else await fade(enterConv);   // instantBg: Szene beim Betreten einer Karte – gleich ihr Bild, keine Abblende
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
-  convWith = null; talkConv = false; talkView = null;
+  convWith = null; talkConv = false; talkView = null; talkAt = null; hereView = null; hereLoc = null;
   const toMap = () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive', 'overfade'); setView('map'); syncMap(pos, keepLoc); };
   if (CMAP && CMAP.cutActive && view === 'cut') await cutLeave(toMap);   // Zwischenszene auf der Karte: die Leute gehen auseinander, dann Raster-Übergang
   else { if (CMAP && CMAP.cutActive) CUT.end(); await fade(toMap); }   // eine Zwischenszene endet spätestens mit dem Gespräch
@@ -620,7 +659,7 @@ async function talkTo(o){
   const hier = !!(o.at && o.at !== S.location && !o.free && o.spot && CMAP && CMAP.A && o.spot[0] === CMAP.A.id && !nah(o.at, S.location));
   if (hier) mutate(s => { s.location = o.at; if (s.known.indexOf(o.at) < 0) s.known.push(o.at); });
   const walk = !!(o.at && o.at !== S.location && !o.free && !nah(o.at, S.location));
-  convWith = sprite || null; talkConv = !walk;
+  convWith = sprite || null; talkConv = !walk; talkAt = walk ? null : (o.at || null);
   await conversation(async () => {
     let alone = false;
     if (walk) {
@@ -932,6 +971,7 @@ async function initMap(){
       roomLit: (id, ph) => { const v = STORY.ambient && STORY.ambient.lit ? STORY.ambient.lit(id, ph) : undefined; if (v !== undefined) return !!v; return !!(CMAP && (CMAP.people.some(p => p.map === id) || (CMAP.followers && CMAP.followers.length))); },
       overlay: (...a) => { if (window.ppWeatherOverlay) window.ppWeatherOverlay(...a); },
       minutes: () => (S ? S.minutes : 0),   // Spielzeit für die Uhren der Karte (map-anim.js)
+      phase: S ? mapPhase(S.minutes) : 2,   // gleich in der Tageszeit des Spielstands beginnen: sonst lüde die Karte erst die Nachmittagsblätter und dann die richtigen
       canEnter: (to, from) => !zoneBlocked(to, from) && !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)),
       onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
@@ -1363,6 +1403,7 @@ function askName(){
 <script src="sleeves-data.js"></script>
 <script src="drinks.js"></script>
 <script src="snacks.js"></script>
+<script src="house-finds.js"></script>
 <script src="arcade-data.js"></script>
 <script src="arcade.js"></script>
 <script src="fnd-data.js"></script>

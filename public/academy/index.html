@@ -458,6 +458,8 @@ function cmpSfx(k){ var m = { coins: 'shop_purchase', item: 'reveal', itemLoss: 
 <script src="island.js"></script>
 <script src="map-geo.js"></script>
 <script src="map-panel.js"></script>
+<script src="map-states.js"></script>
+<script src="arena-board.js"></script>
 <script src="bg-index.js"></script>
 <script src="bg-anim.js"></script>
 <script>/* 00-world.js */
@@ -76475,7 +76477,7 @@ const P = [
   ["w_smokehouse", "fishers_row", "The Smokehouse", "harbor", "town", "town", "factory", "A tarred shed at the end of the row; the whole quarter smells of it on a still day."],
   ["w_toll_bridge", "toll_bridge", "The Toll Bridge", "main_street", "town", "town", "bridge", "A stone bridge over the mill stream at the edge of town, with a toll hut that has not taken a coin in years."],
   ["w_windmill", "fields", "The Windmill", "orchard", "festival", "wild", "house", "A whitewashed tower mill on the rise behind the town, its sails tied off, flour dust still in the cracks of its door."],
-  ["w_gate_hill", "harbor_road", "Gate Hill", "campus_south_walk", "plaza", "wild", "sign", "The harbor road tops a low hill here; from the milestone you can see the campus roofs behind you and the town ahead."],
+  ["w_gate_hill", "harbor_road", "Gate Hill", "night_path", "plaza", "wild", "sign", "The harbor road tops a low hill here; from the milestone you can see the campus roofs behind you and the town ahead."],
   ["w_bay_chapel", "ferry_bay", "The Sailors' Chapel", "harbor", "beach", "wild", "shrine", "A chapel no bigger than a boat shed where the coast road meets the sand, one candle always lit in its window."],
   ["w_bird_hide", "saltings", "The Bird Hide", "harbor", "beach", "wild", "hut", "A plank hut on stilts at the end of a boardwalk through the reeds, where the mill stream runs out into the bay."],
   ["w_point_wreck", "point_road", "The Wreck on the Point", "headland", "beach", "wild", "boat", "A trawler's hull lies where a winter left it, hard against the causeway to the light."],
@@ -85759,40 +85761,40 @@ const stampCanvas = (r) => { const [c, g] = canvasOf(16, 16); px(g, 2, 1, 12, 14
 // ometaP[4]) und je Ort ein Objekt samt gesperrter Fußzelle in die Weltdaten ein – so bleibt das Häuschen auch in Karten, die andere
 // Dateien zur Laufzeit neu setzen (Werft: leere Helling). Die Stelle davor liefert window.ppSpotProviders; ihr Karo (über dem Dach)
 // blinkt von weitem nur, solange der Ort mit Pass noch ungestempelt ist, sonst erst aus der Nähe.
-// BOOTH: Ort → [Karte, Zelle x, Zelle y] der Fußzelle. Orte mit eigenem Raum (Tür am Ortspunkt) haben ihr Häuschen innen, Orte im
-// Freien außen (Commons Beach: außen am Strand, die Tür dort führt in Rowans Bungalow). Jede Zelle per Skript geprüft: begehbar, nicht
+// BOOTH: Ort → [Karte, Zelle x, Zelle y] der Fußzelle. Häuschen stehen NUR auf Außenkarten (Vorgabe des Spielgestalters, nie in
+// Innenräumen): Orte mit eigenem Raum haben ihres draußen neben der Haustür, Orte im Freien am Ortspunkt. Jede Zelle per Skript geprüft: begehbar, nicht
 // auf/vor Türen, nicht auf Stellen oder Figurenplätzen anderer Dateien, Zelle davor frei und erreichbar, zerschneidet keinen Weg.
 // Neuer Stempelort → hier eine Zelle eintragen (ohne Eintrag gibt es kein Häuschen und damit keinen Stempel).
 const BOOTH = {
-  spectral_lobby: ["spectral__0", 9, 12], cliff_path: ["spectral", 20, 10], spectral_terrace: ["spectral", 21, 36],
-  great_arena: ["campus_west__0", 15, 18], trial_dome: ["campus_west__1", 16, 16], duel_terraces: ["campus_west", 53, 42],
-  library: ["campus_core__0", 10, 14], lecture_hall: ["campus_core__1", 9, 14], classroom: ["campus_core__2", 6, 4],
-  clock_tower: ["campus_core__3", 4, 9], quad: ["campus_core", 30, 29], faculty_wing: ["campus_core__4", 11, 10],
-  chancellor_office: ["campus_core__5", 12, 6], council_room: ["campus_core__6", 16, 8], cafeteria: ["campus_core__7", 17, 9],
-  design_lab: ["campus_east__0", 12, 5], broadcast_studio: ["campus_east__1", 12, 9], chuck_workshop: ["campus_east__2", 6, 5],
-  greenhouse: ["campus_east__3", 5, 10], theatre: ["campus_east__4", 20, 13], student_lounge: ["campus_east__5", 8, 12],
-  infirmary: ["campus_sw__0", 15, 12], pool: ["campus_sw__1", 2, 3], spa: ["campus_sw__2", 15, 8], gym: ["campus_sw__3", 6, 11],
-  commons_beach: ["commons", 51, 26], commons_kitchen: ["commons__0", 10, 13], bonfire_pit: ["commons", 46, 39], commons_shore: ["commons", 27, 34],
-  main_gate: ["gate", 37, 14], rare_lobby: ["gate__0", 12, 11], campus_store: ["gate__1", 8, 8], job_board: ["gate__2", 4, 7],
-  boathouse: ["gate__3", 6, 7], ferry_dock: ["gate", 40, 37], w_bandstand: ["south_walk", 28, 20], w_cliff_lookout: ["cliff_walk", 20, 8],
+  spectral_lobby: ["spectral", 35, 30], cliff_path: ["spectral", 20, 10], spectral_terrace: ["spectral", 21, 36],
+  great_arena: ["campus_west", 37, 40], trial_dome: ["campus_west", 5, 46], duel_terraces: ["campus_west", 53, 42],
+  library: ["campus_core", 37, 11], lecture_hall: ["campus_core", 17, 12], classroom: ["campus_core", 59, 16],
+  clock_tower: ["campus_core", 22, 25], quad: ["campus_core", 30, 29], faculty_wing: ["campus_core", 15, 30],
+  chancellor_office: ["campus_core", 63, 31], council_room: ["campus_core", 14, 42], cafeteria: ["campus_core", 47, 43],
+  design_lab: ["campus_east", 17, 11], broadcast_studio: ["campus_east", 35, 14], chuck_workshop: ["campus_east", 54, 13],
+  greenhouse: ["campus_east", 49, 33], theatre: ["campus_east", 33, 36], student_lounge: ["campus_east", 8, 31],
+  infirmary: ["campus_sw", 12, 11], pool: ["campus_sw", 41, 11], spa: ["campus_sw", 61, 34], gym: ["campus_sw", 61, 15],
+  commons_beach: ["commons", 51, 26], commons_kitchen: ["commons", 7, 21], bonfire_pit: ["commons", 46, 39], commons_shore: ["commons", 27, 34],
+  main_gate: ["gate", 37, 14], rare_lobby: ["gate", 18, 17], campus_store: ["gate", 55, 16], job_board: ["gate", 59, 28],
+  boathouse: ["gate", 15, 34], ferry_dock: ["gate", 40, 37], w_bandstand: ["south_walk", 28, 20], w_cliff_lookout: ["cliff_walk", 20, 8],
   w_headland_light: ["headland", 31, 18], w_breakwater_end: ["breakwater", 37, 27],
-  cafe: ["town_north__0", 17, 6], boutique: ["town_north__1", 6, 8], card_shop: ["town_north__2", 9, 15], pawn_shop: ["town_north__3", 6, 10],
-  main_street: ["town_north", 34, 26], fish_market: ["harbour__0", 6, 8], bar: ["harbour__1", 7, 9], arcade: ["harbour__2", 18, 10],
-  inn: ["harbour__3", 13, 12], harbor: ["harbour", 40, 33], night_market: ["harbour", 35, 19], w_toll_bridge: ["toll_bridge__0", 3, 5],
-  w_well_court: ["old_lanes", 24, 35], w_graveyard: ["church_hill", 19, 17], w_church: ["church_hill__8", 15, 12], w_terrace_view: ["terraces", 60, 16],
-  w_market: ["market", 36, 25], w_townhall: ["market__19", 5, 13], w_slip: ["shipyard", 15, 39], w_customs: ["shipyard__6", 4, 12],
-  w_net_green: ["fishers_row", 25, 35], w_smokehouse: ["fishers_row__4", 7, 9],
-  tide_pools: ["tide", 27, 25], beach_cove: ["tide", 45, 29], lighthouse: ["lighthouse__0", 3, 10], w_cove_boatshed: ["cove_path__0", 5, 8],
-  w_spit_wreck: ["spit", 25, 33], w_gate_hill: ["harbor_road", 31, 23], w_bay_chapel: ["ferry_bay__0", 7, 5], w_bird_hide: ["saltings__0", 12, 10],
-  w_windmill: ["fields__0", 8, 8], w_point_wreck: ["point_road", 24, 23],
-  umbra_house: ["umbra__0", 15, 4], old_observatory: ["umbra__1", 6, 11], jungle_trail: ["jungle", 18, 35], rope_bridge: ["jungle", 39, 24],
-  w_shepherd_shelter: ["high_meadow", 21, 22], w_pine_chapel: ["pine_stair__0", 2, 8], w_ranger_lodge: ["foothills__0", 8, 7],
-  waterfall: ["falls", 32, 22], hot_springs: ["falls", 47, 33], orchard: ["orchard__0", 6, 8], campsite: ["orchard", 50, 49],
-  w_stone_bridge: ["river_run", 23, 20], w_beekeeper: ["honey_hollow__0", 14, 8], w_planter_house: ["plantation__0", 15, 4],
-  radio_tower: ["radio__0", 6, 8], ruin_gate: ["ruins__0", 5, 8], ruins_field: ["ruins", 36, 40], sea_cave: ["sea_cave__0", 11, 10],
-  w_stacks_view: ["gull_stacks", 22, 23], w_pines_lodge: ["pine_cliffs__0", 9, 7], w_signal_tower: ["signal_ridge", 27, 32], w_survey_camp: ["far_gorge", 14, 20],
-  volcano_rim: ["caldera", 38, 35], lava_tubes: ["caldera__0", 7, 10], summit_shrine: ["caldera", 53, 16], old_print_works: ["print_works__0", 9, 11],
-  w_refuge: ["ash_fields__0", 12, 6], w_works_gatehouse: ["works_road__0", 6, 8], w_flow_edge: ["black_flow", 28, 23], w_quarry_pit: ["quarry", 37, 26],
+  cafe: ["town_north", 20, 11], boutique: ["town_north", 48, 14], card_shop: ["town_north", 21, 30], pawn_shop: ["town_north", 42, 28],
+  main_street: ["town_north", 34, 26], fish_market: ["harbour", 15, 21], bar: ["harbour", 53, 14], arcade: ["harbour", 61, 25],
+  inn: ["harbour", 51, 30], harbor: ["harbour", 40, 33], night_market: ["harbour", 35, 19], w_toll_bridge: ["toll_bridge", 44, 19],
+  w_well_court: ["old_lanes", 24, 35], w_graveyard: ["church_hill", 19, 17], w_church: ["church_hill", 41, 22], w_terrace_view: ["terraces", 60, 16],
+  w_market: ["market", 36, 25], w_townhall: ["market", 26, 20], w_slip: ["shipyard", 15, 39], w_customs: ["shipyard", 54, 12],
+  w_net_green: ["fishers_row", 25, 35], w_smokehouse: ["fishers_row", 47, 21],
+  tide_pools: ["tide", 27, 25], beach_cove: ["tide", 45, 29], lighthouse: ["lighthouse", 40, 23], w_cove_boatshed: ["cove_path", 18, 37],
+  w_spit_wreck: ["spit", 25, 33], w_gate_hill: ["harbor_road", 31, 23], w_bay_chapel: ["ferry_bay", 24, 22], w_bird_hide: ["saltings", 52, 37],
+  w_windmill: ["fields", 52, 20], w_point_wreck: ["point_road", 24, 23],
+  umbra_house: ["umbra", 18, 21], old_observatory: ["umbra", 45, 19], jungle_trail: ["jungle", 18, 35], rope_bridge: ["jungle", 39, 24],
+  w_shepherd_shelter: ["high_meadow", 21, 22], w_pine_chapel: ["pine_stair", 26, 26], w_ranger_lodge: ["foothills", 16, 18],
+  waterfall: ["falls", 32, 22], hot_springs: ["falls", 47, 33], orchard: ["orchard", 9, 12], campsite: ["orchard", 50, 49],
+  w_stone_bridge: ["river_run", 23, 20], w_beekeeper: ["honey_hollow", 24, 21], w_planter_house: ["plantation", 26, 39],
+  radio_tower: ["radio", 37, 23], ruin_gate: ["ruins", 38, 10], ruins_field: ["ruins", 36, 40], sea_cave: ["sea_cave", 27, 22],
+  w_stacks_view: ["gull_stacks", 22, 23], w_pines_lodge: ["pine_cliffs", 24, 33], w_signal_tower: ["signal_ridge", 27, 32], w_survey_camp: ["far_gorge", 14, 20],
+  volcano_rim: ["caldera", 38, 35], lava_tubes: ["caldera", 15, 16], summit_shrine: ["caldera", 53, 16], old_print_works: ["print_works", 37, 20],
+  w_refuge: ["ash_fields", 28, 21], w_works_gatehouse: ["works_road", 48, 25], w_flow_edge: ["black_flow", 28, 23], w_quarry_pit: ["quarry", 37, 26],
   north_shore: ["north_shore", 37, 23], crater: ["crater", 37, 33], w_sulfur_pools: ["fumaroles", 21, 24], w_stair_rest: ["storm_stair", 28, 21],
 };
 // Häuschen 16 × 35 Kartenpixel (eine Zelle breit, ragt 19 px in die Zelle dahinter; Wimpel links, damit Dach und Wimpel auch über
@@ -89679,7 +89681,7 @@ function whereText(){
   return A.name || name;
 }
 // Hintergrund eines Gesprächs: steht Rowan in einem Raum ohne eigenes Bild, dient das passende Zimmerbild bzw. der Raum selbst als Kulisse.
-const mapPics = {};
+const mapPics = {}, mapPicWait = {};
 // (Autor: Gespräche im Freien zeigen wieder das gemalte Bild des Ortes, auch wenn es ein Innenraum ist – kein Kartenausschnitt.)
 function roomBg(){
   const A = CMAP && CMAP.A;
@@ -89696,6 +89698,31 @@ function roomBg(){
 // einer anderen Karte, zeigt das Gespräch das gemalte Bild des Außengebiets, in dem Rowan steht — nie ein Innenraum unter freiem Himmel.
 // talkView: diese Außenkulisse gilt das ganze Gespräch über auch für „@view“ (Begleitgespräche setzen ihr Ortsbild selbst).
 let talkConv = false, talkView = null;
+// talkAt: Ort (W.locations) der angesprochenen Person. hereView: Kulisse des Standorts beim Gesprächsbeginn, wenn sie NICHT das Bild des
+// Ortes der Geschichte ist (Rowan steht in einem Raum, der Ort der Geschichte liegt davor – oder umgekehrt); gilt für „@view“, solange der
+// Ort der Geschichte derselbe bleibt (hereLoc). Ohne sie fiele „@view“ in einem Wohnhaus auf das Straßenbild des Ortes davor zurück.
+let talkAt = null, hereView = null, hereLoc = null;
+function viewBg(){ return talkView || (hereView && S && S.location === hereLoc ? hereView : null) || (W.locations[S.location] || {}).background || curBg; }
+// Gespräch mit einer Person IN EINEM RAUM: Liegt ihr Ort selbst im Raum (z. B. das Kartenarchiv in der Bibliothek), gilt dessen Bild; sonst
+// das Bild des Raums (data/bg-areas.json) – auch wenn der Ort der Geschichte ein anderer Ort desselben Raums ist. Wer in der Bibliothek
+// jemanden am Lesetisch anspricht, sieht die Bibliothek, nicht den Tresorraum des Archivs.
+function indoorTalkBg(){
+  const A = CMAP && CMAP.A;
+  if (!A || !A.inside || view !== 'map' || !S) return null;
+  const b = talkAt && (W.locations[talkAt] || {}).background;
+  if (b && BG_PNG.has(b) && (A.places || []).some(p => p.id === talkAt)) return b === (W.locations[S.location] || {}).background ? null : b;
+  const r = roomBg(); if (r) return r;
+  const k = '@' + A.id; return bgPainted(k) && bgPainted(k) !== (W.locations[S.location] || {}).background ? k : null;
+}
+// Gespräch OHNE angesprochene Person (Ereignis, Aktion) auf einer AUSSENKARTE, während der Ort der Geschichte noch auf einer ANDEREN Karte
+// liegt (Rowan ist aus der Tür getreten und der Ort ist noch der im Raum, oder er ist über den Rand in ein Gebiet ohne Ort im Freien
+// gegangen): das Bild des Außengebiets, in dem er steht – nie ein Inneres unter freiem Himmel oder das Bild des Nachbargebiets. Nur wenn die Karte zum Ort passt (lastMapLoc) – setzt eine Szene den Ort selbst um, gilt dessen Bild.
+function outdoorStaleBg(){
+  const A = CMAP && CMAP.A;
+  if (!A || A.inside || view !== 'map' || !S || lastMapLoc !== S.location) return null;
+  const pm = CMAP.placeOf(S.location); if (!pm || pm === A.id) return null;   // Orte ohne Kartenplatz (Fest, Dachgarten …) behalten ihr Bild
+  const k = '@' + A.id; return bgPainted(k) ? k : null;
+}
 function outdoorTalkBg(){
   const A = CMAP && CMAP.A;
   if (!A || A.inside || view !== 'map' || !S) return null;
@@ -89715,6 +89742,15 @@ function bgMapId(name){
   if (name[0] !== '@') return CMAP.placeOf(W.locations[name] ? name : S.location) || CMAP.placeOf(S.location);
   return name === '@map' ? CMAP.placeOf(S.location) : name.slice(1);
 }
+// Bild eines Kartengebiets (data/bg-areas.json): der Eintrag der Karte; für einen INNENRAUM ohne eigenen Eintrag das Bild seiner Raumart
+// („room__<Raumname>“, z. B. „room__A House“; „room__*“ = jeder andere Raum; das „__“ weist den Eintrag überall als Innenraum aus) – nie das Außenbild der Karte vor der Tür (sonst stünde man im Wohnzimmer
+// vor der Straße). Ohne Treffer bleibt der Raum ohne gemaltes Bild und zeigt sein Kartenbild (bgUrl).
+function bgAreaPic(id){
+  const a = PA_BG_.area; if (a[id]) return a[id];
+  const m = CMAP && CMAP.D && CMAP.D.maps && CMAP.D.maps[id];
+  if (m && m.inside) return a['room__' + m.name] || a['room__*'] || null;
+  return a[String(id).replace(/__\d+$/, '')] || null;
+}
 // Das gemalte Bild zu einer Kulisse: der Name selbst, sonst das Bild des Kartengebiets (PA_BG.area; Räume „id__N“ auch über „id“).
 // „@map“ bleibt immer das Kartenbild.
 function bgPainted(name){
@@ -89722,7 +89758,7 @@ function bgPainted(name){
   if (name[0] !== '@' && BG_PNG.has(name)) return name;
   if (name === '@map') return null;
   const id = name[0] === '@' ? name.slice(1) : bgMapId(name);
-  const p = id && (PA_BG_.area[id] || PA_BG_.area[String(id).replace(/__\d+$/, '')]);
+  const p = id && bgAreaPic(id);
   return p && BG_PNG.has(p) ? p : null;
 }
 const bgHasTime = (p, t) => (PA_BG_.time[p] || []).includes(t);
@@ -89735,7 +89771,12 @@ function bgUrl(name){
   const p = bgPainted(name); if (p) return 'url("assets/bg/' + bgFile(p) + '.png")';
   const id = name[0] !== '@' ? (CMAP && (CMAP.placeOf(W.locations[name] ? name : S.location) || CMAP.placeOf(S.location)))
     : name === '@map' ? (CMAP && CMAP.placeOf(S.location)) : name.slice(1); if (!id || !CMAP) return 'none';
-  try { if (!mapPics[id]) mapPics[id] = CMAP.picture(id).toDataURL(); return 'url("' + mapPics[id] + '")'; } catch (e) { return 'none'; }
+  try { if (!mapPics[id]) mapPics[id] = CMAP.picture(id).toDataURL(); return 'url("' + mapPics[id] + '")'; } catch (e) {
+    // Die Objektblätter dieser Karte sind noch nicht im Speicher (engine.js lädt sie nur bei Bedarf): holen, dann das Bild einsetzen
+    if (CMAP.pictureReady && !mapPicWait[id]) { mapPicWait[id] = true; CMAP.pictureReady(id).then(() => {
+      try { mapPics[id] = CMAP.picture(id).toDataURL(); } catch (e2) { return; } finally { mapPicWait[id] = false; }
+      if (curBg === name && bgShown === 'none') { $('conv').style.backgroundImage = bgShown = 'url("' + mapPics[id] + '")'; try { convTint(); } catch (e3) {} } }); }
+    return 'none'; }
 }
 const PN = () => (S && S.vars && S.vars.pn) || 'Rowan';
 const LN = () => (S && S.vars && S.vars.pl) || 'Vance';
@@ -89926,8 +89967,8 @@ function bgDissolve(){
   };
   setTimeout(step, 33);
 }
-function sceneBg(name){ if (name === '@view') name = talkView || (W.locations[S.location] || {}).background || curBg; if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
-function setBg(name){ if (name === '@view') name = talkView || (W.locations[S.location] || {}).background || curBg;   // „@view“ (Szenen im Freien) = das gemalte Bild des Ortes
+function sceneBg(name){ if (name === '@view') name = viewBg(); if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
+function setBg(name){ if (name === '@view') name = viewBg();   // „@view“ (Szenen im Freien) = das gemalte Bild des Ortes
   curBg = name || null; bgWant = ''; $('conv').style.backgroundImage = bgShown = bgUrl(name); $('bglabel').textContent = name && name[0] !== '@' && BG_PNG.has(name) ? pretty(name) : ''; try { convTint(); } catch (e) {}
   const p = bgPainted(curBg); if (p) bgPreNext(p); }
 // Tageszeit-Fassungen: Das Bild folgt der Uhr. Wechselt die Tageszeit mitten im Gespräch (bgClock, von renderTop aus), wird die
@@ -90167,7 +90208,7 @@ async function playScene(id, nested){
   if (!cmpCond(S, sc.when)) return null;
   // Hintergrund der Szene: steht noch keine Zeile dieses Gesprächs da, nur das Bild tauschen – die Figuren, mit denen das
   // Gespräch begonnen hat (z. B. die angesprochene Person), bleiben stehen; später im Gespräch ist es ein Ortswechsel.
-  if (sc.background !== undefined) { if (hist.length === convStartHist) setBg(sc.background === '@view' ? talkView || (W.locations[S.location] || {}).background || curBg : sc.background); else sceneBg(sc.background); }
+  if (sc.background !== undefined) { if (hist.length === convStartHist) setBg(sc.background === '@view' ? viewBg() : sc.background); else sceneBg(sc.background); }
   if (sc.music !== undefined) io.music(sc.music);
   let res = null;
   const lines = countSays(sc.steps || []); sceneLines.push(lines);
@@ -90222,10 +90263,10 @@ async function conversation(fn, preset, keepLoc, instantBg, replay){
   if (busy) return; markPos(); cutPoint(replay); busy = true; save(); updateBar(); convStartHist = hist.length;
   const pos = CMAP && view === 'map' ? { map: CMAP.A.id, x: CMAP.P.x, y: CMAP.P.y } : null;
   convKeep = new Set(preset || []);
-  const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; setBg(instantBg || talkView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; };
+  const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; hereLoc = S.location; hereView = talkView ? null : talkConv ? indoorTalkBg() : (roomBg() || outdoorStaleBg()); setBg(instantBg || talkView || hereView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; };
   if (instantBg) await enterConv(); else await fade(enterConv);   // instantBg: Szene beim Betreten einer Karte – gleich ihr Bild, keine Abblende
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
-  convWith = null; talkConv = false; talkView = null;
+  convWith = null; talkConv = false; talkView = null; talkAt = null; hereView = null; hereLoc = null;
   const toMap = () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive', 'overfade'); setView('map'); syncMap(pos, keepLoc); };
   if (CMAP && CMAP.cutActive && view === 'cut') await cutLeave(toMap);   // Zwischenszene auf der Karte: die Leute gehen auseinander, dann Raster-Übergang
   else { if (CMAP && CMAP.cutActive) CUT.end(); await fade(toMap); }   // eine Zwischenszene endet spätestens mit dem Gespräch
@@ -90246,7 +90287,7 @@ async function talkTo(o){
   const hier = !!(o.at && o.at !== S.location && !o.free && o.spot && CMAP && CMAP.A && o.spot[0] === CMAP.A.id && !nah(o.at, S.location));
   if (hier) mutate(s => { s.location = o.at; if (s.known.indexOf(o.at) < 0) s.known.push(o.at); });
   const walk = !!(o.at && o.at !== S.location && !o.free && !nah(o.at, S.location));
-  convWith = sprite || null; talkConv = !walk;
+  convWith = sprite || null; talkConv = !walk; talkAt = walk ? null : (o.at || null);
   await conversation(async () => {
     let alone = false;
     if (walk) {
@@ -90558,6 +90599,7 @@ async function initMap(){
       roomLit: (id, ph) => { const v = STORY.ambient && STORY.ambient.lit ? STORY.ambient.lit(id, ph) : undefined; if (v !== undefined) return !!v; return !!(CMAP && (CMAP.people.some(p => p.map === id) || (CMAP.followers && CMAP.followers.length))); },
       overlay: (...a) => { if (window.ppWeatherOverlay) window.ppWeatherOverlay(...a); },
       minutes: () => (S ? S.minutes : 0),   // Spielzeit für die Uhren der Karte (map-anim.js)
+      phase: S ? mapPhase(S.minutes) : 2,   // gleich in der Tageszeit des Spielstands beginnen: sonst lüde die Karte erst die Nachmittagsblätter und dann die richtigen
       canEnter: (to, from) => !zoneBlocked(to, from) && !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)),
       onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
@@ -90990,6 +91032,7 @@ function askName(){
 <script src="sleeves-data.js"></script>
 <script src="drinks.js"></script>
 <script src="snacks.js"></script>
+<script src="house-finds.js"></script>
 <script src="arcade-data.js"></script>
 <script src="arcade.js"></script>
 <script src="fnd-data.js"></script>

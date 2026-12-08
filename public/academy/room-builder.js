@@ -19,7 +19,7 @@
 (function () {
   'use strict';
   const VOID = 15;
-  const HANG = ['i_painting', 'i_board', 'i_poster', 'i_banner', 'i_clock', 'i_dart', 'i_window_curtain', 'i_map', 'i_starchart', 'i_notice', 'i_hoop', 'i_scoreboard', 'i_toolwall', 'i_oars', 'i_net', 'i_mural', 'i_gatebars', 'i_torch_in', 'i_curtain'];
+  const HANG = ['i_painting', 'i_board', 'i_poster', 'i_banner', 'i_clock', 'i_dart', 'i_window_curtain', 'i_map', 'i_starchart', 'i_notice', 'i_hoop', 'i_scoreboard', 'i_toolwall', 'i_oars', 'i_net', 'i_mural', 'i_gatebars', 'i_torch_in', 'i_curtain', 'i_win_'];
   const FLAT = ['i_rug', 'i_mat'];
   const PLANS = ['box', 'L', 'alcove', 'bays', 'split', 'corners', 'cave'];
   const WALLS = ['plaster', 'white', 'wood', 'stone', 'brick', 'rockw'];
@@ -28,6 +28,7 @@
   const DIRS = /_(sw|w|nw|n|ne|e|se)$/;
   const isHang = n => HANG.some(h => n.startsWith(h));
   const K = (x, y) => y * 64 + x;                    // cell key (rooms are far smaller than 64 wide)
+  const WORLD = { replace: {}, winLift: {}, side: {} };          // from world.json (CalderaRooms.world): older piece -> successor, lift of the new windows
   const hashStr = s => { let n = 2166136261; for (let i = 0; i < s.length; i++) n = Math.imul(n ^ s.charCodeAt(i), 16777619); return n >>> 0; };
 
   function vnoise(seed) {
@@ -40,8 +41,8 @@
   class Room {
     constructor(w, h, mat, floor, SM, D, seed, windows) {
       Object.assign(this, { w, h, mat, floor, SM, D, windows: windows !== false, ex: null });
-      this.F = new Set(); this.fl = new Map(); this.B = new Set(); this.used = new Set(); this.keep = new Set(); this.hung = new Set();
-      this.objs = []; this.Z = {};
+      this.F = new Set(); this.fl = new Map(); this.B = new Set(); this.used = new Set(); this.keep = new Set(); this.hung = new Set(); this.O = new Set(); this.clear = new Set(); this._lk = null; this._tk = null; this.ex = null;
+      this.objs = []; this.Z = {}; this.stood = [];   // stood: [Eintrag in objs, Zellen, fest] je mit put() gestelltem Stück
       this.rnd = rng(seed * 7919 + 13); [this.hh, this.sm] = vnoise(200 + seed);
     }
     f(x, y) { return x >= 0 && y >= 0 && x < this.w && y < this.h && this.F.has(K(x, y)); }
@@ -95,39 +96,145 @@
       return seen;
     }
     // ── furniture ──
-    v(name, d) { return name && this.SM[name + '_' + d] ? name + '_' + d : name; }
+    // nm: the piece that is really placed — the figure-sized successor of an older piece, where world.json names one (D.replace,
+    // set through CalderaRooms.world(D)); a room programme may go on naming the old piece
+    nm(name) { const r = name && WORLD.replace[name]; return r && this.SM[r] ? r : name; }
+    v(name, d) { name = this.nm(name); return name && this.SM[name + '_' + d] ? name + '_' + d : name; }
     cells(name, tx, ty) {
-      const m = this.SM[name], fw = Math.max(1, m[4]), fd = Math.max(1, m[5]), out = [], xl = tx - ((fw - 1) >> 1);
+      const m = this.SM[this.nm(name)], fw = Math.max(1, m[4]), fd = Math.max(1, m[5]), out = [], xl = tx - ((fw - 1) >> 1);
       for (let y = ty - fd + 1; y <= ty; y++) for (let x = xl; x < xl + fw; x++) out.push(K(x, y));
       return out;
     }
     put(name, tx, ty, solid, loose) {
-      solid = solid !== false;
+      solid = solid !== false; name = this.nm(name);
       if (!name || !this.SM[name]) return false;
       const m = this.SM[name], cs = this.cells(name, tx, ty);
       if (cs.some(c => !this.F.has(c) || this.used.has(c) || (this.keep.has(c) && solid))) return false;
-      if (solid && !loose) { const free = this.F.size - this.B.size - cs.length; if (this._reach(new Set(cs)).size !== free) return false; }
       const fw = Math.max(1, m[4]);
-      this.objs.push([name, tx * 16 + (fw % 2 ? 8 : 16), ty * 16 + 16]);
-      for (const c of cs) { this.used.add(c); if (solid) this.B.add(c); }
+      const o = [name, tx * 16 + (fw % 2 ? 8 : 16), ty * 16 + 16];
+      if (!m[6] && this.ex != null) {                        // Laufwege: nichts in Durchgänge, Gänge und das Vorfeld der Tür (lanes), auch kein Stuhl
+        const cl = this.lanes();
+        if (cs.some(c => cl.has(c) || this.keep.has(c)) || this._reaches(m, o[1], o[2], cl)) return false;
+      }
+      if (solid && !loose) { const free = this.F.size - this.B.size - cs.length; if (this._reach(new Set(cs)).size !== free) return false; }
+      if (!m[6] && this.ex != null && !this._laneOk(cs)) return false;
+      this.objs.push(o); this.stood.push([o, cs, solid]);
+      for (const c of cs) { this.used.add(c); if (!m[6]) this.O.add(c); if (solid) this.B.add(c); }
+      this._tk = null;
       return true;
     }
-    putl(name, xl, ty, solid) { return !!this.SM[name] && this.put(name, xl + ((Math.max(1, this.SM[name][4]) - 1) >> 1), ty, solid); }
-    rug(name, tx, ty) { if (this.SM[name] && this.f(tx, ty)) this.objs.push([name, tx * 16 + 8, ty * 16 + 16]); }
+    /** Zellen, auf denen nichts stehen und in die nichts hineinragen darf (wie tools/mapgen/rooms.py, Room.lanes): jeder Durchgang einer
+     *  Zwischenwand und jeder Gang (Boden höchstens zwei Zellen breit oder tief, der zwei Raumteile verbindet) samt der Zelle davor und
+     *  dahinter, dazu die zwei Reihen hinter der Außentür. Aus dem Grundriss berechnet. */
+    lanes() {
+      const key = this.F.size + ':' + this.ex;
+      if (this._lk === key) return this.clear;
+      this._lk = key; this._tk = null;
+      const F = this.F, N = [1, -1, 64, -64], clear = new Set();
+      const run = (k, d) => { let n = 1; for (const sg of [d, -d]) { let c = k + sg; while (F.has(c)) { n++; c += sg; } } return n; };
+      const comps = (S) => { const left = new Set(S), out = []; for (const k0 of S) { if (!left.has(k0)) continue; left.delete(k0); const c = new Set([k0]), st = [k0];
+        while (st.length) { const k = st.pop(); for (const d of N) if (left.has(k + d)) { left.delete(k + d); c.add(k + d); st.push(k + d); } } out.push(c); } return out; };
+      const nar = [...F].filter(k => run(k, 1) <= 2 || run(k, 64) <= 2);
+      for (const comp of comps(nar)) {
+        const rest = [...F].filter(k => !comp.has(k)), restSet = new Set(rest), nb = new Set();
+        for (const k of comp) for (const d of N) if (restSet.has(k + d)) nb.add(k + d);
+        if (nb.size < 2) continue;
+        if (comps(rest).filter(c => [...nb].some(k => c.has(k))).length >= 2) { for (const k of comp) clear.add(k); for (const k of nb) clear.add(k); }
+      }
+      if (this.ex != null) for (const x of [this.ex - 1, this.ex]) for (const y of [this.h - 2, this.h - 3]) if (F.has(K(x, y))) clear.add(K(x, y));
+      return (this.clear = clear);
+    }
+    /** Ragt das Bild des Stücks (x = Mitte, yb = Grundlinie) mehr als 2 px in eine der freizuhaltenden Zellen? */
+    _reaches(m, x, yb, clear) {
+      const X0 = x - m[8], X1 = X0 + m[2] - 1, Y0 = yb - m[3], Y1 = yb - 1;
+      for (let cy = Y0 >> 4; cy <= Y1 >> 4; cy++) for (let cx = X0 >> 4; cx <= X1 >> 4; cx++)
+        if (clear.has(K(cx, cy)) && Math.min(X1, cx * 16 + 15) - Math.max(X0, cx * 16) + 1 > 2 && Math.min(Y1, cy * 16 + 15) - Math.max(Y0, cy * 16) + 1 > 2) return true;
+      return false;
+    }
+    /** Bleibt mit den Zellen cs jeder Durchgang erreichbar, wenn auch Stühle und alle anderen Stücke als Hindernis zählen? */
+    _laneOk(cs) {
+      const T = [...this.lanes()].filter(k => !this.O.has(k) && !this.B.has(k));
+      if (!this._tk) { const r = this._reach(this.O); this._tk = T.filter(k => r.has(k)); }
+      const ex = new Set(this.O); for (const c of cs) ex.add(c);
+      const r = this._reach(ex);
+      return this._tk.every(k => r.has(k));
+    }
+    /** Stellt n gleiche Stücke bündig nebeneinander (Nachbarn teilen genau eine Pixelspalte Kontur), ab der linken Zelle xl; gesperrt
+     *  werden alle Zellen, die die Reihe deckt. Für Reihen aus Möbeln, deren Bild breiter ist als ihre Stellfläche (Tischreihe, Bänke,
+     *  Waschmaschinen): im Zellenraster griffen sie ineinander. */
+    rowpx(name, n, xl, ty, solid, off) {
+      solid = solid !== false; name = this.nm(name); const m = this.SM[name]; if (!m) return false;
+      const W = n * (m[2] - 1) + 1, span = Math.ceil(W / 16), cs = [];
+      for (let i = 0; i < span; i++) cs.push(K(xl + i, ty));
+      if (cs.some(c => !this.F.has(c) || this.used.has(c) || (this.keep.has(c) && solid))) return false;
+      if (!m[6] && this.ex != null && (cs.some(c => this.lanes().has(c) || this.keep.has(c)) || !this._laneOk(cs))) return false;
+      const left = xl * 16 + ((span * 16 - W) >> 1) + (off || 0);   // off: Versatz in Pixeln (Reihen verschiedener Breite mittig übereinander)
+      for (let i = 0; i < n; i++) this.objs.push([name, left + i * (m[2] - 1) + m[8], ty * 16 + 16]);
+      for (const c of cs) { this.used.add(c); if (!m[6]) this.O.add(c); if (solid) this.B.add(c); }
+      this._tk = null;
+      return true;
+    }
+    /** Nachbarn auf einer Grundlinie dürfen nicht ineinandergreifen (wie Room.apart in rooms.py; die Seitenprofile der Bilder
+     *  stehen in world.json, Schlüssel side): Sie rücken um ganze Pixel auseinander (je höchstens 8, nicht in die Wand), bis sie höchstens
+     *  eine Spalte teilen; was dann noch überlappt, verliert das geringere Stück (Sitz vor Möbel). Sitz am Tisch ist ausgenommen. */
+    apart() {
+      const SM = this.SM, NUDGE = 8, SEAT = /chair|stool|ybench|bench_in|ypew|ywing|yclub|armchair|ybean|xbean/,
+        TABLE = /table|round|ylong|ycloth|desk|duel|teacher|counter|piano|organ|ykcount|kitchen|workbench|sewing|loom|bar/;
+      const exc = (a, b) => (SEAT.test(a) && TABLE.test(b)) || (SEAT.test(b) && TABLE.test(a));
+      const P = [];
+      for (const [o, cs, solid] of this.stood) {
+        const m = SM[o[0]]; if (!m || m[6]) continue;
+        const xs = cs.map(c => c % 64), cy = Math.max(...cs.map(c => Math.floor(c / 64))), cx0 = Math.min(...xs), cx1 = Math.max(...xs), left = o[1] - m[8];
+        const lo = this.f(cx0 - 1, cy) ? -NUDGE : Math.min(0, cx0 * 16 - 3 - left), hi = this.f(cx1 + 1, cy) ? NUDGE : Math.max(0, (cx1 + 1) * 16 + 3 - (left + m[2]));
+        let lo2 = lo, hi2 = hi;
+        if (this.ex != null) {                               // nie in einen Durchgang oder Gang hineinrücken (wie rooms.py, Room.apart)
+          const cl = this.lanes();
+          for (let r = cy - ((m[3] - 1) >> 4); r <= cy; r++) { if (cl.has(K(cx0 - 1, r))) lo2 = 0; if (cl.has(K(cx1 + 1, r))) hi2 = 0; }
+        }
+        P.push({ o, cs, solid, x0: o[1], lo: Math.max(-NUDGE, lo2), hi: Math.min(NUDGE, hi2), dead: false });
+      }
+      // Überlappung in Pixelspalten: nach den Seitenprofilen aus world.json (side: je Höhenband linke/rechte deckende Spalte), sonst Bildrechteck
+      const band = n => WORLD.side[n] || Array(6).fill([0, SM[n][2] - 1]).flat();
+      const ov = (a, b) => {
+        const la = a.o[1] - SM[a.o[0]][8], lb = b.o[1] - SM[b.o[0]][8], A = band(a.o[0]), B = band(b.o[0]); let x0 = null, x1 = null;
+        for (let i = 0; i < 12; i += 2) { if (A[i] < 0 || B[i] < 0) continue; const l = Math.max(la + A[i], lb + B[i]), r = Math.min(la + A[i + 1], lb + B[i + 1]); if (r >= l) { x0 = x0 == null ? l : Math.min(x0, l); x1 = x1 == null ? r : Math.max(x1, r); } }
+        return x0 == null ? 0 : x1 - x0 + 1;
+      };
+      const shift = (q, d) => { const nx = Math.min(q.x0 + q.hi, Math.max(q.x0 + q.lo, q.o[1] + d)), mv = nx - q.o[1]; q.o[1] = nx; return mv; };
+      const rows = new Map(); for (const q of P) { if (!rows.has(q.o[2])) rows.set(q.o[2], []); rows.get(q.o[2]).push(q); }
+      for (const g of rows.values()) {
+        if (g.length < 2) continue;
+        const pairs = () => { const l = g.filter(q => !q.dead).sort((a, b) => a.o[1] - b.o[1]), out = []; for (let i = 0; i < l.length; i++) for (let j = i + 1; j < Math.min(l.length, i + 4); j++) if (!exc(l[i].o[0], l[j].o[0])) out.push([l[i], l[j]]); return out; };
+        for (let pass = 0; pass < 40; pass++) {
+          let moved = false;
+          for (const [a, b] of pairs()) { const need = ov(a, b) - 1; if (need <= 0) continue; const da = need >> 1; let got = da ? -shift(a, -da) : 0; got += shift(b, need - got); if (got !== need) got += -shift(a, -(need - got)); if (got) moved = true; }
+          if (!moved) break;
+        }
+        for (;;) {
+          const bad = pairs().find(([a, b]) => ov(a, b) > 1); if (!bad) break;
+          const rank = q => (q.solid ? 1000 : 0) + q.cs.length; (rank(bad[0]) < rank(bad[1]) ? bad[0] : bad[1]).dead = true;
+        }
+      }
+      for (const q of P) if (q.dead) { for (const c of q.cs) { this.used.delete(c); if (q.solid) this.B.delete(c); } this.objs.splice(this.objs.indexOf(q.o), 1); }
+      this.stood = [];
+    }
+    putl(name, xl, ty, solid) { name = this.nm(name); return !!this.SM[name] && this.put(name, xl + ((Math.max(1, this.SM[name][4]) - 1) >> 1), ty, solid); }
+    rug(name, tx, ty) { name = this.nm(name); if (this.SM[name] && this.f(tx, ty)) this.objs.push([name, tx * 16 + 8, ty * 16 + 16]); }
     hang(name, x, y) {
+      name = this.nm(name);
       if (!this.SM[name] || this.f(x, y) || !this.f(x, y + 1)) return false;
       const wd = (this.SM[name][2] + 15) >> 4, x0 = x - ((wd - 1) >> 1);
       for (let c = x0; c < x0 + wd; c++) if (this.hung.has(K(c, y)) || this.f(c, y) || !this.f(c, y + 1)) return false;
       for (let c = x0; c < x0 + wd; c++) this.hung.add(K(c, y));
-      this.objs.push([name, x * 16 + (wd % 2 ? 8 : 16), y * 16 + 16]);
+      this.objs.push([name, x * 16 + (wd % 2 ? 8 : 16), y * 16 + 16 - (WORLD.winLift[name] || 0)]);   // new windows hang clear of the floor line
       return true;
     }
-    width(name) { const m = this.SM[name]; return isHang(name) ? (m[2] + 15) >> 4 : Math.max(1, m[4]); }
+    width(name) { name = this.nm(name); const m = this.SM[name]; return isHang(name) ? (m[2] + 15) >> 4 : Math.max(1, m[4]); }
     zone(z) { return Array.isArray(z) ? z : this.Z[z] || this.Z.main; }
     back(zone, names, y) {
       const [x0, y0, x1] = this.zone(zone); y = y == null ? y0 : y;
       const xs = []; for (let x = x0; x <= x1; x++) if (this.f(x, y) && !this.f(x, y - 1)) xs.push(x);
-      names = names.filter(n => n && this.SM[n]);
+      names = names.map(n => this.nm(n)).filter(n => n && this.SM[n]);
       if (!xs.length || !names.length) return 0;
       const span = xs[xs.length - 1] - xs[0] + 1, sum = () => names.reduce((a, n) => a + this.width(n), 0);
       while (names.length && sum() > span) names.pop();
@@ -141,7 +248,7 @@
     }
     side(zone, lr, names, ya, yb) {
       const [x0, y0, x1, y1] = this.zone(zone); ya = ya == null ? y0 + 1 : ya; yb = yb == null ? y1 : yb;
-      names = names.filter(n => n && this.SM[n] && !isHang(n)).map(n => this.v(n, lr === 'L' ? 'e' : 'w'));
+      names = names.map(n => this.nm(n)).filter(n => n && this.SM[n] && !isHang(n)).map(n => this.v(n, lr === 'L' ? 'e' : 'w'));
       if (!names.length) return 0;
       const tot = names.reduce((a, n) => a + Math.max(1, this.SM[n][5]), 0), gap = Math.max(0, (yb - ya + 1 - tot) / (names.length + 1)); let pos = ya + gap, done = 0;
       for (const n of names) {
@@ -152,7 +259,7 @@
       return done;
     }
     grid(zone, name, sx, sy, chair, mx, my, nx, ny, max) {
-      const [x0, y0, x1, y1] = this.zone(zone);
+      const [x0, y0, x1, y1] = this.zone(zone); name = this.nm(name);
       if (!this.SM[name]) return 0;
       const fw = Math.max(1, this.SM[name][4]), fd = Math.max(1, this.SM[name][5]), cd = chair ? 1 : 0;
       chair = chair ? this.v(chair, 'n') : null;              // chairs in front of a table are seen from behind
@@ -174,7 +281,7 @@
     shuffle(c) { for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(this.rnd() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; }
     sorted() { return [...this.F].sort((a, b) => a - b).map(k => [k % 64, k >> 6]); }
     scatter(names, n) {
-      names = names.filter(k => this.SM[k]); if (!names.length) return 0;
+      names = names.map(k => this.nm(k)).filter(k => this.SM[k]); if (!names.length) return 0;
       const c = this.shuffle(this.sorted().filter(([x, y]) => !this.used.has(K(x, y)) && !this.keep.has(K(x, y)) && (!this.f(x - 1, y) || !this.f(x + 1, y) || !this.f(x, y - 1))));
       let k = 0;
       for (const [x, y] of c) {
@@ -187,7 +294,7 @@
       return k;
     }
     walls(names, n) {
-      names = names.filter(k => this.SM[k]);
+      names = names.map(k => this.nm(k)).filter(k => this.SM[k]);
       const c = this.shuffle(this.sorted().filter(([x, y]) => !this.f(x, y - 1) && !this.hung.has(K(x, y - 1))).map(([x, y]) => [x, y - 1]));
       let k = 0;
       for (const [x, y] of c) {
@@ -200,6 +307,7 @@
     }
     // ── result ──
     done() {
+      this.apart();
       const { w, h, D } = this, deco = new Uint16Array(w * h), block = new Uint8Array(w * h).fill(1), terr = new Uint8Array(w * h).fill(VOID), face = new Map();
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (this.f(x, y)) continue; if (this.f(x, y + 1)) face.set(K(x, y), 'base'); else if (this.f(x, y + 2)) face.set(K(x, y), 'top'); }
       const tile = (f, x, y) => (D[f] != null ? f : f + Math.min(1, Math.floor(this.hh(x, y) * 2)));
@@ -225,6 +333,8 @@
 
   const clampInt = (v, a, b, d) => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
   const baseNames = D => { const s = new Set(); for (const n of D.names) if (n.startsWith('i_')) s.add(n.replace(DIRS, '')); return s; };
+  /** Hands the builder the tables of world.json it places by (called by build(); island.js calls it for its hand-made rooms). */
+  function world(D) { WORLD.replace = (D && D.replace) || {}; WORLD.winLift = (D && D.winLift) || {}; WORLD.side = (D && D.side) || {}; }
   /** Makes any answer a valid recipe (unknown pieces and values are dropped); null when nothing usable is left. */
   function normalize(r, D) {
     if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
@@ -247,6 +357,7 @@
 
   /** The room of a recipe. Never throws for a normalized recipe; a furniture-less room is the last resort. */
   function build(recipe, D, seed) {
+    world(D);
     const SM = {}; D.names.forEach((n, i) => { SM[n] = D.ometa[i]; });
     const make = items => {
       const r = recipe, R = new Room(r.w, r.h, r.wall, r.floor, SM, D.decoIdx, seed >>> 0, r.windows), w = r.w, h = r.h, v = (seed >>> 3) % 2;
@@ -312,5 +423,5 @@
     return { standing: std.join(' '), wall: hang.join(' '), rugs: rugs.join(' ') };
   }
 
-  window.CalderaRooms = { build, normalize, fallback, catalogue, hashStr, PLANS, WALLS, FLOORS, ATS, Room };
+  window.CalderaRooms = { build, world, normalize, fallback, catalogue, hashStr, PLANS, WALLS, FLOORS, ATS, Room };
 })();

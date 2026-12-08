@@ -45,6 +45,12 @@ class Model:
     def __init__(self):
         self.prims = []
         self.foot = None            # (x0, y0, x1, y1) on the ground; default: everything
+        self.veils = set()          # indices of see-through solids (nets, ladders): drawn after the others, texture None = a hole
+
+    def veil(self, on=True):
+        """Every solid added while this is on is see-through: where its texture returns None, whatever lies behind it shows
+        (a safety net in dither, the rungs of a ladder). Such solids throw no shadow."""
+        self._veil = on
 
     # ── solids ──
     def poly(self, planes, bbox):
@@ -53,6 +59,8 @@ class Model:
         for nx, ny, nz, d, tex in planes:
             L = math.sqrt(nx * nx + ny * ny + nz * nz)
             P.append((nx / L, ny / L, nz / L, d / L, tex))
+        if getattr(self, '_veil', False):
+            self.veils.add(len(self.prims))
         self.prims.append(('poly', P, bbox))
 
     def box(self, x, y, z, w, d, h, tex=None, top=None, front=None, back=None, left=None, right=None, side=None):
@@ -137,7 +145,10 @@ class Model:
         best = np.full((H, W), np.inf)
         pid = np.full((H, W), -1, dtype=np.int32)
         fid = np.zeros((H, W), dtype=np.int32)
+        veils = getattr(self, 'veils', ())
         for i, (kind, P, bb) in enumerate(self.prims):
+            if i in veils:
+                continue
             if kind == 'poly':
                 tmin = np.full((H, W), -np.inf)
                 tmax = np.full((H, W), np.inf)
@@ -256,6 +267,43 @@ class Model:
                     if j > 0 and pid[j - 1, i] == p and fid[j - 1, i] != fa and nz < 0.5:
                         t -= 0.4                              # the edge under a top face
                 im.p(i, j, tone(ramp, t, i, j))
+        vbest = np.full((H, W), np.inf)                      # see-through solids, nearest first; a hole shows what was drawn before
+        for i in sorted(veils):
+            kind, P, bb = self.prims[i]
+            tmin = np.full((H, W), -np.inf)
+            tmax = np.full((H, W), np.inf)
+            fa = np.zeros((H, W), dtype=np.int32)
+            ok = np.ones((H, W), dtype=bool)
+            for j, (nx, ny, nz, d, tex) in enumerate(P):
+                den = nx * dm[0] + ny * dm[1] + nz * dm[2]
+                num = d - (nx * ox + ny * oy + nz * oz)
+                if abs(den) < 1e-9:
+                    ok &= num >= 0
+                elif den < 0:
+                    t = num / den
+                    m = t > tmin
+                    tmin = np.where(m, t, tmin)
+                    fa = np.where(m, j, fa)
+                else:
+                    tmax = np.minimum(tmax, num / den)
+            hit = ok & (tmin < tmax - 1e-6) & (tmin < best) & (tmin < vbest)
+            for j, i_ in zip(*np.nonzero(hit)):
+                s = float(tmin[j, i_])
+                mx, my, mz = float(ox[j, i_]) + s * dm[0], float(oy[j, i_]) + s * dm[1], float(oz[j, i_]) + s * dm[2]
+                nx, ny, nz, d, tex = P[int(fa[j, i_])]
+                hyp = math.sqrt(nx * nx + ny * ny)
+                if hyp < 1e-3:
+                    u, v = mx - bb[0], my - bb[1]
+                else:
+                    ux, uy = ny / hyp, -nx / hyp
+                    u = mx * ux + my * uy - min(x * ux + y * uy for x in (bb[0], bb[3]) for y in (bb[1], bb[4]))
+                    v = (bb[5] - mz) / hyp
+                r_ = tex(u, v) if tex else None
+                if r_ is None:
+                    continue
+                wx = c * nx - sn * ny
+                im.p(int(i_), int(j), tone(r_[0], r_[1] + nz * 0.6 - (1 - nz) * 0.6 - 0.5 * wx * (1 - 0.5 * nz), int(i_), int(j)))
+                vbest[j, i_] = s
         if outline:
             im.outline()
         # the shadow on the ground, cast by the solids themselves (so a turned piece throws a turned shadow): light
@@ -263,7 +311,9 @@ class Model:
         gx, gy = c * X + sn * SY, -sn * X + c * SY
         ldx, ldy = c * -LIGHT[0] + sn * -LIGHT[1], -sn * -LIGHT[0] + c * -LIGHT[1]
         sh = np.zeros((H, W), dtype=bool)
-        for kind, P, bb in self.prims:
+        for i_, (kind, P, bb) in enumerate(self.prims):
+            if i_ in veils:
+                continue
             if kind == 'poly':
                 tmin = np.full((H, W), 0.02)
                 tmax = np.full((H, W), np.inf)
@@ -340,12 +390,77 @@ def anchor(model, k, x, y, z):
     return [int(round(xw - cxw)), int(round(bottom - (yw - z)))]
 
 
+def extent(model, k):
+    """(sprite width, sprite height, (foot_w, foot_d) in tiles) of direction k without rendering: what render() would return."""
+    th = k * math.pi / 4
+    c, sn = math.cos(th), math.sin(th)
+    if k % 2 == 0:
+        c, sn = float(round(c)), float(round(sn))
+    B = model.bounds()
+    rot = lambda x, y: (c * x - sn * y, sn * x + c * y)
+    xs, sys_ = [], []
+    for p in model.prims:
+        b = p[2]
+        for x in (b[0], b[3]):
+            for y in (b[1], b[4]):
+                xw, yw = rot(x, y)
+                xs.append(xw)
+                sys_ += [yw - b[2], yw - b[5]]
+    f = model.foot or (B[0], B[1], B[3], B[4])
+    fc = [rot(x, y) for x in (f[0], f[2]) for y in (f[1], f[3])]
+    fx0, fx1 = min(p[0] for p in fc), max(p[0] for p in fc)
+    fy0, fy1 = min(p[1] for p in fc), max(p[1] for p in fc)
+    cxw = (fx0 + fx1) / 2.0
+    half = int(math.ceil(max(cxw - min(xs), max(xs) - cxw) - 1e-6)) + 1 + int(math.ceil(abs(LIGHT[0]) * B[5]))
+    bottom = int(math.ceil(max(fy1, max(sys_)) - 1e-6)) + 1
+    top = int(math.floor(min(sys_) + 1e-6)) - 1
+    fw, fd = fx1 - fx0, fy1 - fy0
+    if k % 2:
+        fw, fd = fw * 0.72, fd * 0.72
+    return 2 * half, bottom - top, (max(1, int(round((fw - 3) / 16.0 + 0.45))), max(1, int(round((fd - 3) / 16.0 + 0.45))))
+
+
+def plan_of(model, thin, k, front, front0):
+    """A house made deeper keeps its place on the map: `thin` is the model as the maps were planned with (its old, shallow
+    body), `front`/`front0` the middle of the front edge on the ground in the new and in the old model. Returns what the map
+    builder plans with (areas.py: cells, door, turning): the old footprint polygon and tile size, the old sprite height, and
+    `shift`, the pixels the new sprite is moved by so that its front stands exactly where the old one stood."""
+    a1, a0 = anchor(model, k, front[0], front[1], 0), anchor(thin, k, front0[0], front0[1], 0)
+    w0, h0, foot0 = extent(thin, k)
+    return {'poly': foot_poly(thin, k), 'foot': foot0, 'h': h0, 'shift': (a0[0] - a1[0], a1[1] - a0[1]),
+            'deep': (int(round((model.foot[3] - model.foot[1] + 4) / 16.0)), int(round((thin.foot[3] - thin.foot[1] + 4) / 16.0)))}
+
+
+DEEP_ONLY = None         # the sprites (names) that are rendered deepened; None: every view of every deepened house
+
+
+def deep_views(model, *names):
+    """Limits a deepened house (model.plan) to the views some map shows (DEEP_ONLY): in every other direction it is rendered as
+    shallow as it first was. The sheet holds all eight views of every house, hardly one in ten of them is ever placed, and
+    the deeper views of all of them would push the sheet over the 16384 px some browsers stop at. Such a view keeps the
+    geometry of the deepened house (EXTRA: 'poly', 'plan'), so the maps are planned alike whichever views are listed, and
+    is marked EXTRA[name]['flat_left']; export.py stops the build when one of them stands on a map."""
+    if DEEP_ONLY is not None and getattr(model, 'plan', None):
+        model.deep_dirs = set(k for k in range(8) for n in names if (n if k == 0 else '%s_%s' % (n, DIRS[k])) in DEEP_ONLY)
+
+
+def view_model(model, k):
+    """The model that shows `model` from direction k: itself, or its first shallow form (see deep_views)."""
+    dd = getattr(model, 'deep_dirs', None)
+    return model.plan[0] if dd is not None and k not in dd else model
+
+
 def register8(reg, name, model, door=False, dirs=range(8), flat=False):
     """Registers a model in all eight directions: `name` faces south, `name_sw`, `name_w` ... the others."""
     for k in dirs:
         im, foot = model.render(k)
         nm = name if k == 0 else '%s_%s' % (name, DIRS[k])
         reg(nm, im, foot, flat=flat, door=door)
+        mdl = view_model(model, k)
         EXTRA[nm] = {'poly': foot_poly(model, k), 'dir': k, 'base': name}
-        if getattr(model, 'chim', None):
-            CHIM[nm] = anchor(model, k, *model.chim)
+        if mdl is not model:
+            EXTRA[nm]['flat_left'] = True
+        if getattr(model, 'plan', None):                     # a deepened house: the footprint the maps are planned with
+            EXTRA[nm]['plan'] = plan_of(model, model.plan[0], k, model.plan[1], model.plan[2])
+        if getattr(mdl, 'chim', None):
+            CHIM[nm] = anchor(mdl, k, *mdl.chim)

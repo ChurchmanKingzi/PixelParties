@@ -3,13 +3,33 @@
 
 Each area is a 64x48 tile map with its own landmarks and dressing. Areas sit on a grid; neighbouring areas are joined
 by a road that leaves through the shared edge. An edge without a neighbour is open sea."""
-import math, random, heapq
+import math, random, heapq, os, json
 import m3
 from pal import vnoise
 from tiles import TI
 
 SC = 1.1
 W, H = 70, 53
+def _parts(cells):
+    """Number of 4-connected groups among the cells."""
+    left, n = set(cells), 0
+    while left:
+        n += 1
+        q = [left.pop()]
+        while q:
+            x, y = q.pop()
+            for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if c in left:
+                    left.remove(c)
+                    q.append(c)
+    return n
+
+
+DEEP = []        # (map, house, tx, ty, full depth, first depth, [(depth tried, [what was in the way])]) for every deepened house (build_area, step 9)
+DEEP_LOOSE = ('stump', 'log', 'bench', 'towel', 'pot', 'barrel', 'crate', 'bin')   # these give way too, unless a first map's named spot was taken from them
+# what gives way to the back of a deepened house: plants and loose stones (nothing one walks to, reads or enters)
+DEEP_SOFT = ('tree', 'jtree', 'dtree', 'bigtree', 'palm', 'pine', 'fruit', 'bush', 'fern', 'flowers_', 'tallgrass', 'junglegrass', 'rock', 'lava_rock', 'mushrooms', 'tuft',
+             'reeds', 'shard', 'boulder', 'basalt', 'vent', 'crop_', 'veg_', 'weed', 'grass')
 
 # theme: base ground, road ground, trees for the border and the scatter, scatter density
 THEMES = {
@@ -59,7 +79,7 @@ AREAS = [
     dict(id='umbra', name='Umbra Heights', grid=(1, 2), theme='grove', ridges=[10], items=[
         ('b_umbra', 20, 22, 'umbra_house'), ('observatory', 46, 18, 'old_observatory'), ('well', 30, 26), ('statue', 12, 30), ('bench', 42, 22), ('bench', 50, 22), ('stump', 36, 34), ('stump', 26, 36),
         ('lamp', 40, 20), ('notice', 52, 26)],
-        extras=[('fence', 'chainfence', 11, 14, 29, 25, 20), ('patch', 'plaza', 46, 20, 6, 2), ('scatter', 'tallgrass', 20, 20, 9, 26), ('scatter', 'mushrooms', 30, 34, 14, 8), ('scatter', 'pine', 20, 34, 12, 6), ('scatter', 'flowers_purple', 46, 30, 8, 8)]),
+        extras=[('fence', 'chainfence', 11, 13, 29, 25, 20), ('patch', 'plaza', 46, 20, 6, 2), ('scatter', 'tallgrass', 20, 20, 9, 26), ('scatter', 'mushrooms', 30, 34, 14, 8), ('scatter', 'pine', 20, 34, 12, 6), ('scatter', 'flowers_purple', 46, 30, 8, 8)]),
     dict(id='jungle', name='The Jungle Trail', grid=(2, 2), theme='jungle', items=[
         ('sign', 14, 32, 'jungle_trail'), ('sign', 38, 22, 'rope_bridge'), ('log', 20, 20), ('stump', 12, 26), ('stump', 48, 30), ('tent_teal', 50, 14), ('bonfire', 50, 18), ('log', 46, 19)],
         extras=[('gorge', 30, 24), ('patch', 'grass', 50, 16, 6, 4), ('scatter', 'mushrooms', 18, 28, 12, 8), ('scatter', 'fern', 32, 24, 28, 60), ('scatter', 'flowers_pink', 46, 34, 8, 8)]),
@@ -129,6 +149,18 @@ AREAS = [
 ]
 BY_GRID = {a['grid']: a for a in AREAS}
 DIRS = {'N': (0, -1), 'S': (0, 1), 'W': (-1, 0), 'E': (1, 0)}
+# houses kept less deep on one map because the taller roof would stand in front of a neighbour's door (the sprite's box is too loose to tell)
+DEEP_HOLD = {('harbour', 'b_inn_w'): 3}
+_KEEP = []
+
+
+def _keep_cells():
+    """data/keep_cells.json: {map: [[x, y], ...]}, every cell the game's scripts set a figure on (the "map", x, y triples of
+    academy/src, coordinates only). No house grows over one."""
+    if not _KEEP:
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'keep_cells.json')
+        _KEEP.append(json.load(open(f, encoding='utf-8')) if os.path.exists(f) else {})
+    return _KEEP[0]
 
 
 def exit_pos(grid, d):
@@ -222,10 +254,24 @@ def build_area(A0, SM, D, places_pub):
     def water(x, y):
         return terr[y][x] < 2
 
+    def plan_of(name):
+        """A house that was made deeper after the maps were laid out (b3_buildings.depth_of): everything here is still PLANNED
+        with its first, shallow footprint (cells, door, turning, lanes), so every door stays on its cell; the house itself then
+        stands with its front where it always stood and its new depth behind it (put). None for every other piece."""
+        e = m3.EXTRA.get(name)
+        return e.get('plan') if e else None
+
+    def height_of(name):
+        pl = plan_of(name)
+        return pl['h'] if pl else SM[name][3]
+
     def cells_of(name, tx, ty):
         """Ground cells a piece stands on; pieces turned 45 degrees cover the cells inside their slanted footprint."""
         m = SM[name]
         e = m3.EXTRA.get(name)
+        pl = e.get('plan') if e else None
+        if pl:
+            e, m = dict(e, poly=pl['poly']), m[:4] + [pl['foot'][0], pl['foot'][1]] + m[6:]
         if e and e['dir'] % 2:
             ax, ay = tx * 16 + 8, ty * 16 + 16
             P = [(ax + px, ay + py) for px, py in e['poly']]
@@ -243,10 +289,52 @@ def build_area(A0, SM, D, places_pub):
         fw, fd = max(1, m[4]), max(1, m[5])
         return [(xx, yy) for yy in range(ty - fd + 1, ty + 1) for xx in range(tx - (fw - 1) // 2, tx - (fw - 1) // 2 + fw)]
 
+    def cells_deep(name, tx, ty):
+        """The cells a deepened house covers BEHIND its planned footprint (see plan_of), nearest row first."""
+        e = m3.EXTRA[name]
+        pl, k = e['plan'], e['dir']
+        old = cells_of(name, tx, ty)
+        seen = set(old)
+        if k % 2 == 0:                                     # straight: whole rows of cells behind the old back wall
+            n = SM[name][5 if k in (0, 4) else 4] - pl['foot'][1 if k in (0, 4) else 0]
+            xs, ys = [c[0] for c in old], [c[1] for c in old]
+            out = []
+            for i in range(1, n + 1):
+                if k == 0:
+                    out += [(x, min(ys) - i) for x in range(min(xs), max(xs) + 1)]
+                elif k == 4:
+                    out += [(x, max(ys) + i) for x in range(min(xs), max(xs) + 1)]
+                elif k == 2:
+                    out += [(max(xs) + i, y) for y in range(min(ys), max(ys) + 1)]
+                else:
+                    out += [(min(xs) - i, y) for y in range(min(ys), max(ys) + 1)]
+            return out
+        ax, ay = tx * 16 + 8 + pl['shift'][0], ty * 16 + 16 + pl['shift'][1]
+        P = [(ax + px, ay + py) for px, py in e['poly']]
+        P0 = [(tx * 16 + 8 + px, ty * 16 + 16 + py) for px, py in pl['poly']]
+        bm, fm = ((P0[0][0] + P0[1][0]) / 2.0, (P0[0][1] + P0[1][1]) / 2.0), ((P0[2][0] + P0[3][0]) / 2.0, (P0[2][1] + P0[3][1]) / 2.0)
+        bl = math.hypot(bm[0] - fm[0], bm[1] - fm[1]) or 1.0
+        bn = ((bm[0] - fm[0]) / bl, (bm[1] - fm[1]) / bl)   # the way the house grows: out of its old back wall
+        out = []
+        for yy in range(int(min(p[1] for p in P)) // 16 - 1, int(max(p[1] for p in P)) // 16 + 2):
+            for xx in range(int(min(p[0] for p in P)) // 16 - 1, int(max(p[0] for p in P)) // 16 + 2):
+                cx_, cy_ = xx * 16 + 8, yy * 16 + 8
+                ds = []
+                for i in range(4):
+                    ex_, ey_ = P[(i + 1) % 4][0] - P[i][0], P[(i + 1) % 4][1] - P[i][1]
+                    ds.append((ex_ * (cy_ - P[i][1]) - ey_ * (cx_ - P[i][0])) / (math.hypot(ex_, ey_) or 1))
+                if (all(v >= -3 for v in ds) or all(v <= 3 for v in ds)) and (xx, yy) not in seen and (cx_ - bm[0]) * bn[0] + (cy_ - bm[1]) * bn[1] > -8:
+                    out.append((xx, yy))               # ... and only cells behind the old back wall, never beside the front
+        dc = door_of(name, tx, ty)                         # never the door's own cell nor the one before it
+        return [c for c in out if c not in ((dc[0], dc[1]), (dc[0] - dc[2], dc[1] - dc[3]))]
+
     def door_of(name, tx, ty):
         """(cell to stand on, direction to walk) for the door in the middle of a piece's front."""
         m = SM[name]
         e = m3.EXTRA.get(name)
+        pl = e.get('plan') if e else None
+        if pl:
+            e, m = dict(e, poly=pl['poly']), m[:4] + [pl['foot'][0], pl['foot'][1]] + m[6:]
         k = e['dir'] if e else 0
         fw, fd = max(1, m[4]), max(1, m[5])
         x0 = tx - (fw - 1) // 2
@@ -267,6 +355,7 @@ def build_area(A0, SM, D, places_pub):
         return (int((mx_ + nx_ * 14) // 16), int((my_ + ny_ * 14) // 16), -1 if nx_ > 0 else 1, -1 if ny_ > 0 else 1, int(round(mx_)), int(round(my_)))
 
     benches = []
+    deep_houses = []
 
     def put(name, tx, ty, blockit=True):
         if name == 'bench':                               # benches keep their distance and face the path beside them
@@ -290,12 +379,15 @@ def build_area(A0, SM, D, places_pub):
         m = SM[name]
         if name == 'lamp' and 'lamp_glow' in SM:             # its pool of light (shown in the evening and at night)
             objs.append(('lamp_glow', tx * 16 + 8, ty * 16 + 36))
-        objs.append((name, tx * 16 + 8, ty * 16 + 16))
+        pl = plan_of(name)
+        objs.append((name, tx * 16 + 8 + (pl['shift'][0] if pl else 0), ty * 16 + 16 + (pl['shift'][1] if pl else 0)))
         for xx, yy in cells_of(name, tx, ty):
             if inb(xx, yy):
                 keep[yy][xx] = True
                 if blockit and m[4]:
                     block[yy][xx] = True
+        if pl and blockit and m[4]:                        # its new depth takes its cells when the map is finished (deepen)
+            deep_houses.append((name, tx, ty))
 
     def fits(name, tx, ty, margin=0):
         for cx_, cy_ in cells_of(name, tx, ty):
@@ -695,7 +787,7 @@ def build_area(A0, SM, D, places_pub):
                 if (x, y) in mtop and (x, y + 1) in mtop and (x - 1, y) in mtop and (x + 1, y) in mtop:
                     objs.append((mg.choice(('basalt', 'rock2', 'shard_big', 'rock3', 'basalt')), x * 16 + 8, y * 16 + 16))
     # ── 4. landmarks and props
-    A['items'] = [(it[0], it[1], max(it[2], min(H - 6, (SM[it[0]][3] + 15) // 16 - 1)) if SM[it[0]][4] >= 3 else (H - 14 if it[0] == 'arena' else it[2])) + tuple(it[3:]) for it in A['items']]
+    A['items'] = [(it[0], it[1], max(it[2], min(H - 6, (height_of(it[0]) + 15) // 16 - 1)) if SM[it[0]][4] >= 3 else (H - 14 if it[0] == 'arena' else it[2])) + tuple(it[3:]) for it in A['items']]
     # buildings do not all face south: where there is room, some are turned to another of the eight directions
     ro = random.Random(idx * 977 + 5)
     special = ('crater_glass', 'arena', 'gate', 'cave')
@@ -724,7 +816,7 @@ def build_area(A0, SM, D, places_pub):
                 dc = door_of(nm, x, y)
                 need.add((dc[0], dc[1]))
                 need.add((dc[0] - dc[2], dc[1] - dc[3]))
-                if y * 16 + 16 - SM[nm][3] < 0:
+                if y * 16 + 16 - height_of(nm) < 0:
                     continue
                 if all(3 <= cx_ < W - 3 and 3 <= cy_ < H - 3 and not block[cy_][cx_] and not keep[cy_][cx_] and not water(cx_, cy_) and not deco[cy_][cx_] and (cx_, cy_) not in others for cx_, cy_ in need):
                     it = (nm,) + tuple(it[1:])
@@ -1446,8 +1538,151 @@ def build_area(A0, SM, D, places_pub):
                     if old:                                # big.arena: Rand-Ellipse rx 316, ry 188 px, 196 px unter der Oberkante, Mauer 64 px, Sprite 452 px hoch
                         px_, py_ = (xx - x) * 16, yy * 16 + 8 - (y * 16 + 16 - 452)
                         block[yy][xx] = (px_ / 316) ** 2 + ((py_ - 196) / 188) ** 2 <= 1 or (px_ / 316) ** 2 + ((py_ - 260) / 188) ** 2 <= 1
+    # ── 9. the houses' new depth. The whole map above was laid out with the houses' first, shallow footprints (plan_of), so it is
+    # cell for cell the map it always was. Only now does each deepened house take the cells behind it: plants and loose stones
+    # there go (DEEP_SOFT). If anything else is in the way (a lane, water, rock, another piece, a door, a named spot, the map's
+    # rim, or a walk that would be cut off), the house is built less deep there: `<house>_d<N>` is the same house N tiles deep
+    # (w7_aussen.SHALLOW lists the ones that exist); what was tried is noted in DEEP.
+    def deepen(protect=()):
+        """protect: (name, x, y) of things that must stay (the pieces a first map's named spots were taken from) and (x, y) cells."""
+        if not deep_houses:
+            return
+        all_doors = [door_of(nm_, x, y) for nm_, x, y in auto_doors] + [door_of(it[0], it[1], it[2]) for it in A['items'] if it[0] not in special and SM[it[0]][7]]
+        fixed = set((d_[0], d_[1]) for d_ in all_doors) | set((d_[0] - d_[2], d_[1] - d_[3]) for d_ in all_doors)
+        fixed |= set((p_['x'], p_['y']) for p_ in places) | set((p_['x'], p_['y']) for p_ in spots_out) | set((sg[0], sg[1]) for sg in signs_out)
+        fixed |= set((sg[0], sg[1] + 1) for sg in signs_out) | set(c for c in protect if len(c) == 2)
+        fixed |= set(tuple(c) for c in _keep_cells().get(A['id'], ()))      # cells the story sets figures on
+        held = set(c for c in protect if len(c) == 3)
+        if A.get('_jetty'):
+            fixed.add(tuple(A['_jetty'][:2]))
+
+        def cells_obj(o):
+            n_, x, y = o
+            m = SM[n_]
+            if n_ == 'lamp_glow' or m[6] or not (m[4] or m[5]):
+                return [(x // 16, (y - 1) // 16)]
+            return cells_of(n_, (x - 8) // 16, (y - 16) // 16)
+
+        def reach_():
+            ok = lambda x, y: inb(x, y) and not block[y][x] and terr[y][x] >= 2
+            q = [c for c in [(x, y) for x in range(W) for y in (0, H - 1)] + [(x, y) for y in range(H) for x in (0, W - 1)] if ok(*c)]
+            seen = set(q)
+            while q:
+                x, y = q.pop()
+                for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if c not in seen and ok(*c):
+                        seen.add(c)
+                        q.append(c)
+            return seen
+        own = {}                                           # cell -> objects standing on it
+        for o in objs:
+            if not plan_of(o[0]) and o[0] != 'lamp_glow':
+                for c in cells_obj(o):
+                    own.setdefault(c, []).append(o)
+        soft = lambda o: o[0].startswith(DEEP_SOFT) or (o[0].startswith(DEEP_LOOSE) and tuple(o) not in held)
+        planned = set()
+        for name, tx, ty in deep_houses:
+            planned |= set(cells_of(name, tx, ty))
+        for name, tx, ty in deep_houses:
+            e = m3.EXTRA[name]
+            suf = '' if e['dir'] == 0 else '_' + m3.DIRS[e['dir']]
+            full, first = e['plan']['deep']
+            tried = []
+            for n_ in range(full, first - 1, -1):
+                nm = name if n_ == full else '%s_d%d%s' % (e['base'], n_, suf)
+                if nm not in SM:
+                    tried.append((n_, ['no sprite']))
+                    continue
+                cs = [c for c in cells_deep(nm, tx, ty) if c not in planned]
+                why = []
+                for x, y in cs:
+                    if not (1 <= x < W - 1 and 1 <= y < H - 1):
+                        why.append('rim')
+                    elif water(x, y):
+                        why.append('water')
+                    elif deco[y][x]:
+                        why.append('deco')
+                    elif (x, y) in fixed:
+                        why.append('spot')
+                    elif any(not soft(o) for o in own.get((x, y), ())):
+                        why.append('obj:' + next(o[0] for o in own[(x, y)] if not soft(o)))
+                    elif block[y][x] and not own.get((x, y)):
+                        why.append('rock')
+                if not why:
+                    before = reach_()
+                    was = [(x, y) for x, y in cs if not block[y][x]]
+                    for x, y in was:
+                        block[y][x] = True
+                    lost = (before - reach_()) - set(cs)   # a small pocket of bare ground shut in behind the house is no loss (it is closed)
+                    if lost and (len(lost) > 14 or any(c in fixed or path[c[1]][c[0]] for c in lost)):
+                        why.append('cut')
+                        lost = set()
+                    for x, y in was:
+                        block[y][x] = False
+                    pocket = lost
+                if not why and any(path[y][x] for x, y in cs):
+                    # paving under the new back wall: only the fringe of a square or of a broad road may go. Every paved cell
+                    # that stays must keep a paved way to the rest (no lane is cut, none ends at a wall), and the cells that
+                    # go must have been fringe: each of them had paving beside it that stays.
+                    gone_ = set(c for c in cs if path[c[1]][c[0]])
+                    rest = [(x, y) for y in range(H) for x in range(W) if path[y][x] and (x, y) not in gone_]
+                    comp = lambda skip: _parts([(x, y) for y in range(H) for x in range(W) if path[y][x] and (x, y) not in skip])
+                    # (Since the second round houses may take more room: the paving behind one may go as long as the
+                    # paved network stays in one piece and everything is still reached; DEEP_STRICT=1 brings the old rule back.)
+                    strict = bool(os.environ.get('DEEP_STRICT'))
+                    if comp(set()) != comp(gone_) or (strict and any(sum(1 for dx in (-1, 0, 1) for dy in (-1, 0, 1) if inb(x + dx, y + dy) and path[y + dy][x + dx]) < 6 for x, y in gone_)):
+                        why.append('path')
+                    elif strict and any(sum(1 for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if c in gone_ or (inb(*c) and block[c[1]][c[0]])) >= 3 for x, y in rest
+                                        if any(abs(x - gx) + abs(y - gy) == 1 for gx, gy in gone_)):
+                        why.append('path')
+                if n_ > DEEP_HOLD.get((A['id'], name), 99):
+                    tried.append((n_, ['held']))
+                    continue
+                lower = [n2 for n2 in range(n_ - 1, first - 1, -1) if '%s_d%d%s' % (e['base'], n2, suf) in SM]
+                if not why and lower:
+                    # the taller roof must not stand in front of another house's door or the cell before it
+                    # (only where a less deep sprite exists to fall back on; what that one covers anyway does not count)
+                    def rect_(nm2):
+                        p2 = plan_of(nm2)
+                        cx2, by2 = tx * 16 + 8 + p2['shift'][0], ty * 16 + 16 + p2['shift'][1]
+                        return cx2 - SM[nm2][2] / 2 + 2, by2 - SM[nm2][3] + 2, cx2 + SM[nm2][2] / 2 - 2, by2 - 16
+                    inr = lambda r, px, py: r[0] < px < r[2] and r[1] < py < r[3]
+                    rn, ro = rect_(nm), rect_('%s_d%d%s' % (e['base'], lower[-1], suf))
+                    mine = set(cells_of(name, tx, ty)) | set(cs)
+                    for d_ in all_doors:
+                        if (d_[0] - d_[2], d_[1] - d_[3]) in mine or (d_[0], d_[1]) in mine:
+                            continue
+                        for px_, py_ in ((d_[0] * 16 + 8, d_[1] * 16 + 8), ((d_[0] - d_[2]) * 16 + 8, (d_[1] - d_[3]) * 16 + 4), (d_[4], d_[5] - 10), (d_[4], d_[5] - 22)):
+                            if inr(rn, px_, py_) and not inr(ro, px_, py_):
+                                why.append('cover')
+                tried.append((n_, sorted(set(why))))
+                if why:
+                    continue
+                for x, y in pocket:
+                    block[y][x] = True
+                gone = set(id(o) for c in cs for o in own.get(c, ()))
+                for c in cs:
+                    for o in own.get(c, ()):
+                        for c2 in cells_obj(o):            # a wider stone: its other cells are free again
+                            if c2 not in cs and all(id(o2) in gone for o2 in own.get(c2, ())):
+                                block[c2[1]][c2[0]] = False
+                    own[c] = []
+                    keep[c[1]][c[0]] = True
+                    block[c[1]][c[0]] = True
+                for c2, L_ in own.items():
+                    own[c2] = [o for o in L_ if id(o) not in gone]
+                pl, pn = plan_of(name), plan_of(nm)
+                was_ = (name, tx * 16 + 8 + pl['shift'][0], ty * 16 + 16 + pl['shift'][1])
+                now_ = (nm, tx * 16 + 8 + pn['shift'][0], ty * 16 + 16 + pn['shift'][1])
+                objs[:] = [(now_ if o == was_ else o) for o in objs if id(o) not in gone]
+                break
+            DEEP.append((A['id'], name, tx, ty, full, first, tried))
     M_ = {'id': A['id'], 'name': A['name'], 'grid': A['grid'], 'w': W, 'h': H, 'terr': terr, 'deco': deco, 'block': block, 'objs': objs, 'places': places, 'exits': exits,
             'spots': spots_out, 'signs': signs_out, 'jetty': A.get('_jetty'), 'doors': [(nm_, None) + door_of(nm_, x, y) for nm_, x, y in auto_doors] + [(it[0], it[3] if len(it) > 3 else None) + (door_of(it[0], it[1], it[2]) if it[0] not in special else (it[1], it[2] + 1, 0, -1, it[1] * 16 + 8, it[2] * 16 + 16)) for it in A['items'] if SM[it[0]][7]]}
+    if wide:
+        deepen()
+    else:
+        M_['deepen'] = deepen                              # a first map: export.py calls it once the map's named spots are taken
     if wide and not A0.get('_raw'):                        # what the town puts out into the country around it (w4_districts.LAND)
         import w4_districts
         if A['id'] in w4_districts.LAND:

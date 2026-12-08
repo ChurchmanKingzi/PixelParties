@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Chipsets by time of day. Five object sheets (the shadows are rendered per phase: morning, midday, afternoon, evening,
+"""Chipsets by time of day. Five object atlases (cut into the game's sheets by sheets.py afterwards; the shadows are rendered per phase: morning, midday, afternoon, evening,
 night) and three palettes (day, dusk, night) for objects and ground. The dusk and night sheets are the day sheets
 recoloured colour by colour, so every tile and sprite keeps its exact pixels; lights (lava, flames, lamp heads) keep
 their colour, and window glass turns to lit windows.
@@ -15,6 +15,9 @@ PAL = ['day', 'day', 'day', 'dusk', 'night']
 EMIT = set(tuple(c) for k in ('lava', 'yellow') for c in RAMP[k]) | set(tuple(c) for c in RAMP['gold'][2:]) | {tuple(RAMP['orange'][3])}
 GLASS = [tuple(c) for c in RAMP['glass']]
 LIT = {'night': [(122, 90, 28), (220, 176, 64), (246, 220, 120), (255, 242, 176)], 'dusk': [None, None, (246, 200, 110), (255, 236, 170)]}
+import w7_arena as _w7a
+FLOOD = _w7a.flood_colours()                              # marked colours of what the arena's floodlights reach: they keep the day's colour
+assert not (set(FLOOD) & set(tuple(c) for k in RAMP for c in RAMP[k]))
 
 
 def shade(c, pal):
@@ -23,6 +26,8 @@ def shade(c, pal):
         return c
     if c in GLASS and LIT[pal][GLASS.index(c)]:
         return LIT[pal][GLASS.index(c)]
+    if c in FLOOD:
+        return FLOOD[c]
     if c in EMIT:
         return c
     if pal == 'dusk':
@@ -52,14 +57,15 @@ metas = []
 for p in range(5):
     env = dict(os.environ, CALDERA_PHASE=str(p))
     tmp = os.path.join(out, '_p%d' % p)
-    code = ("import objects, json; sh, m = objects.atlas(); sh.im.save(%r + '.png'); json.dump(m, open(%r + '.json', 'w'))" % (tmp, tmp))
+    code = ("import objects, json; sh, m = objects.atlas(); sh.im.save(%r + '.png', compress_level=1); json.dump(m, open(%r + '.json', 'w'))" % (tmp, tmp))
     subprocess.run([sys.executable, '-c', code], cwd=here, env=env, check=True)
     m = json.load(open(tmp + '.json'))
     assert set(names) <= set(m), 'sprites missing in phase %d' % p
     metas.append([m[n] for n in names])
-    recolour(Image.open(tmp + '.png'), PAL[p]).save(os.path.join(out, 'objects_p%d.png' % p))
+    if p != 2:                                         # phase 2 is export.py's objects.png; sheets.py cuts these atlases up, so they are saved fast, not small
+        recolour(Image.open(tmp + '.png'), PAL[p]).save(os.path.join(out, 'objects_p%d.png' % p), compress_level=1)
     os.remove(tmp + '.png'); os.remove(tmp + '.json')
-    print('phase', p, PAL[p], os.path.getsize(os.path.join(out, 'objects_p%d.png' % p)) // 1024, 'KB')
+    print('phase', p, PAL[p])
 g = Image.open(os.path.join(out, 'ground.png'))
 for pal in ('day', 'dusk', 'night'):
     recolour(g, pal).save(os.path.join(out, 'ground_%s.png' % pal))

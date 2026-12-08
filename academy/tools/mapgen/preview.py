@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Pictures of the built world, drawn from world.json and the sheets exactly as the game reads them.
 
-    python3 preview.py <dir with world.json, ground.png, objects*.png> <out dir> [map ids ... | --new | --all] [--phase N] [--marks]
+    python3 preview.py <dir with world.json, ground*.png, obj_*.png> <out dir> [map ids ... | --new | --all] [--phase N] [--marks]
     python3 preview.py <dir> <out dir> --world [scale]       the whole island: every map in its grid cell
 
 --marks draws exits (yellow), doors (red), spots (cyan) and blocked cells (dark dots) over the map.
@@ -11,11 +11,26 @@ from PIL import Image, ImageDraw
 T = 16
 
 
+class Sheets:
+    """The object sheets of one time of day (world.json › sheets, see sheets.py): sprite(i) -> (ometa row, picture)."""
+    def __init__(self, d, W, phase=None):
+        p = 2 if phase is None else phase
+        self.d, self.W, self.im = d, W, {}
+        self.v = ['p0', 'p1', '', 'p3', 'p4'][p]
+        self.om = W['ometaP'][p] if 'ometaP' in W else W['ometa']
+
+    def sprite(self, i):
+        m = self.om[i]
+        if m[11] not in self.im:
+            self.im[m[11]] = Image.open(os.path.join(self.d, 'obj_%s%s.png' % (self.W['sheets'][m[11]]['id'], '_' + self.v if self.v else ''))).convert('RGBA')
+        return m, self.im[m[11]].crop((m[0], m[1], m[0] + m[2], m[1] + m[3]))
+
+
 def load(d, phase=None):
     W = json.load(open(os.path.join(d, 'world.json'), encoding='utf-8'))
-    g = Image.open(os.path.join(d, 'ground%s.png' % ('' if phase in (None, 2) else '_p%d' % phase))).convert('RGBA')
-    o = Image.open(os.path.join(d, 'objects%s.png' % ('' if phase in (None, 2) else '_p%d' % phase))).convert('RGBA')
-    return W, g, o
+    pal = W['palOf'][phase] if phase is not None and 'palOf' in W else 'day'
+    g = Image.open(os.path.join(d, 'ground%s.png' % ('' if pal == 'day' else '_' + pal))).convert('RGBA')
+    return W, g, Sheets(d, W, phase)
 
 
 def grid(M, f):
@@ -51,8 +66,7 @@ def draw(W, g, o, mid, marks=False):
     om = W['ometa']
     objs = M['objs']
     for n, x, y in [q for q in objs if om[q[0]][6]] + sorted([q for q in objs if not om[q[0]][6]], key=lambda q: q[2]):
-        m = om[n]
-        sp = o.crop((m[0], m[1], m[0] + m[2], m[1] + m[3]))
+        m, sp = o.sprite(n)
         im.paste(sp, (x - m[8], y - m[3]), sp)
     if marks:
         dr = ImageDraw.Draw(im)

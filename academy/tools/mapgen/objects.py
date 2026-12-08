@@ -916,28 +916,63 @@ def duel_table():
 
 
 def parasol(col='red'):
-    im = Img(26, 30)
-    for y in range(10, 28):
-        im.p(13, y, RAMP['white'][2])
-    box(im, 8, 22, 11, 3, 'plank', 2.4)
-    for x in (9, 17):
-        box(im, x, 25, 1, 3, 'wood', 1.5)
-    for y in range(2, 11):
-        hw = 2 + int((y - 2) * 1.25)
-        for x in range(13 - hw, 13 + hw + 1):
-            seg = (x - 13 + 12) // 4
-            im.p(x, y, tone(col if seg % 2 == 0 else 'white', 2.9 - (x - 13) / 12.0 - (y - 2) * 0.08, x, y))
+    """A big beach umbrella (it shades two loungers; the figure is 17 x 31): eight gores in colour and white seen from above
+    and in front, a scalloped edge, the dark underside showing, a pole in a stone foot."""
+    import math
+    im = Img(46, 50)
+    cx = 22.5
+    for y in range(22, 47):                                   # the pole
+        im.p(22, y, RAMP['white'][3]); im.p(23, y, RAMP['white'][1])
+    for y in range(44, 49):                                   # its foot
+        for x in range(18, 28):
+            im.p(x, y, tone('cobble', 2.6 - (y - 44) * 0.4 - (0.6 if x > 24 else 0), x, y))
+    for y in range(2, 24):                                    # the canopy: a flattened dome
+        t = (y - 2) / 21.0
+        hw = 21.5 * math.sin(math.acos(max(-1.0, min(1.0, 1 - t * 1.35)))) if t < 0.74 else 21.5
+        hw = min(21.5, hw)
+        for x in range(46):
+            dx = x - cx
+            if abs(dx) > hw:
+                continue
+            if y >= 19:                                       # the scallops and the underside
+                sc = int(abs(dx) + 2) % 6
+                if y - 19 > (2 if sc in (1, 2, 3) else 1) + (1 if abs(dx) < 14 else 0):
+                    continue
+            a = dx / max(1.0, hw)                             # -1 .. 1 across the dome: the gores bunch towards the rim
+            seg = int((math.asin(max(-1.0, min(1.0, a))) / math.pi + 0.5) * 8 - 1e-6)
+            v = 3.1 - (a + 1) * 0.55 - t * 0.7 - (0.9 if y >= 19 else 0)
+            im.p(x, y, tone(col if seg % 2 == 0 else 'white', v + (0.25 if seg % 2 else 0), x, y))
+    for y in range(22, 26):                                   # the shade under the rim
+        for x in range(10, 36):
+            if im.get(x, y)[3] == 0 and (x + y) % 2 == 0 and abs(x - cx) < 13 - (y - 22) * 2:
+                im.p(x, y, RAMP['dark'][3])
+    im.p(22, 1, RAMP['gold'][3]); im.p(23, 1, RAMP['gold'][1]); im.p(22, 0, RAMP['gold'][3])
     im.outline()
     return im
 
 
 def deckchair(col='blue'):
-    im = Img(14, 14)
-    for i in range(10):
-        for k in range(3):
-            im.p(2 + i, 10 - i + k, RAMP[col if (i // 2) % 2 else 'white'][2 if k == 0 else 1])
-    line(im, 2, 12, 12, 12, RAMP['wood'][2])
-    line(im, 11, 2, 11, 12, RAMP['wood'][1])
+    """A sun lounger, head to the north: white frame, a striped mattress, the head rest propped up, shade under it."""
+    im = Img(20, 34)
+    for y in range(12, 31):                                   # the mattress on its frame
+        for x in range(3, 17):
+            stripe = (y // 3) % 2 == 0
+            edge = x in (3, 16)
+            im.p(x, y, RAMP['white'][3 if x == 3 else 1] if edge else tone(col if stripe else 'white', 2.8 - (x - 3) * 0.06 - (0.4 if not stripe else 0), x, y))
+    for y in range(3, 13):                                    # the head rest, tilted towards us: shorter, lit
+        for x in range(3, 17):
+            stripe = (y // 2) % 2 == 0
+            edge = x in (3, 16) or y == 3
+            im.p(x, y, RAMP['white'][3] if edge else tone(col if stripe else 'white', 3.2 - (x - 3) * 0.05, x, y))
+    for x in range(3, 17):
+        im.p(x, 12, RAMP['white'][0]); im.p(x, 31, RAMP['white'][2])
+    for x in (4, 15):                                         # legs
+        im.p(x, 32, RAMP['white'][1]); im.p(x, 13, RAMP['white'][1])
+    for y in range(14, 33):                                   # its shade on the ground
+        if y % 2:
+            im.p(17, y, RAMP['dark'][3]); im.p(18, y - 1, RAMP['dark'][3])
+    for x in range(8, 13):                                    # a folded towel at the foot
+        im.p(x, 27, RAMP['yellow'][3]); im.p(x, 28, RAMP['yellow'][2]); im.p(x, 29, RAMP['yellow'][0])
     im.outline()
     return im
 
@@ -1223,10 +1258,20 @@ def volley():
 
 
 def towel(col='red'):
-    im = Img(16, 10)
-    for y in range(1, 9):
-        for x in range(1, 15):
-            im.p(x, y, tone(col if (x // 3) % 2 else 'white', 2.4 - y * 0.05, x, y))
+    """A beach towel laid out (as long as the figure): broad stripes, a pale band and fringe at both ends, folds in dither."""
+    im = Img(18, 30)
+    for y in range(2, 28):
+        for x in range(2, 16):
+            band = y in (4, 5, 24, 25)
+            stripe = (x - 2) // 3 % 2 == 0
+            v = 2.7 - (x - 2) * 0.05 - (0.5 if y in (12, 13, 19) and (x + y) % 2 else 0) + (0.3 if y in (11, 18) else 0)
+            im.p(x, y, tone('white' if band else col if stripe else 'white', v - (0.3 if not stripe and not band else 0), x, y))
+    for x in range(2, 16):
+        if x % 2:
+            im.p(x, 1, RAMP['white'][2]); im.p(x, 28, RAMP['white'][1])
+    for y in range(3, 29):
+        if y % 2:
+            im.p(16, y, RAMP['dark'][3])
     return im
 
 SPRITES = {}
@@ -1367,7 +1412,7 @@ def build_all():
     import interior
     interior.build_furniture(reg)
     import importlib, os
-    for mod in ('props_a', 'props_b', 'f3_a', 'f3_b', 'f3_c', 'b3_buildings', 'b3_landmarks', 'veg2', 'hedge3', 'ship3', 'ship_art', 'glow3', 'w2_sprites', 'w3_interior', 'w3_town', 'w4_edges'):
+    for mod in ('props_a', 'props_b', 'f3_a', 'f3_b', 'f3_c', 'b3_buildings', 'b3_landmarks', 'veg2', 'hedge3', 'ship3', 'ship_art', 'glow3', 'w2_sprites', 'w3_interior', 'w3_town', 'w4_edges', 'w7_aussen', 'w7_arena', 'w8_campus'):
         if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), mod + '.py')):
             importlib.import_module(mod).register(reg)
     return SPRITES
@@ -1404,8 +1449,9 @@ def cast(im, base_off=0):
 def atlas():
     """The sheet of all sprites: the three older groups (_atlas0) and below them the buildings and props of the
     port's districts (w4_atlas, with its own cache), so that work on those never re-renders the older sprites."""
-    import w4_atlas, w5_salon
-    return w5_salon.extend(*w4_atlas.extend(*_atlas0()))       # ... and the barbershop's (w5_salon), after those
+    import w4_atlas, w5_salon, w6_seating, w6_home
+    sheet, meta = w5_salon.extend(*w4_atlas.extend(*_atlas0()))   # ... and the barbershop's (w5_salon), after those
+    return w6_home.extend(*w6_seating.extend(sheet, meta))       # ... and the furniture sized to the figure (w6_seating, w6_home), last
 
 
 def _atlas0():
@@ -1418,8 +1464,8 @@ def _atlas0():
     # the cache lives outside the repository (MAPGEN_CACHE, default: the system's temp folder) and is keyed by the
     # CONTENT of the sprite sources, so a fresh checkout or a touched file never serves stale sprites
     import tempfile
-    skip = ('areas.py', 'rooms.py', 'export.py', 'tiles.py', 'preview2.py', 'build.py', 'phases.py', 'indoor.py', 'verify_rooms.py', 'verify_world.py', 'world_plan.py', 'spots.py', 'overview.py',
-            'w4_kit.py', 'w4_buildings.py', 'w4_props.py', 'w4_tiles.py', 'w4_districts.py', 'w4_atlas.py', 'w4_water.py', 'w5_salon.py')
+    skip = ('areas.py', 'rooms.py', 'rooms2.py', 'rooms3.py', 'export.py', 'tiles.py', 'preview2.py', 'build.py', 'phases.py', 'indoor.py', 'sheets.py', 'preview.py', 'verify_rooms.py', 'verify_world.py', 'world_plan.py', 'spots.py', 'overview.py',
+            'w4_kit.py', 'w4_buildings.py', 'w4_props.py', 'w4_tiles.py', 'w4_districts.py', 'w4_atlas.py', 'w4_water.py', 'w5_salon.py', 'w6_seating.py', 'w6_home.py', 'w8_plan.py')
     hk = hashlib.md5()
     for f in sorted(glob.glob(os.path.join(here, '*.py'))):
         if os.path.basename(f) not in skip:
