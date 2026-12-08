@@ -512,10 +512,10 @@ scene("umb_lamp", {
     N("He counts the money out onto the table, coin by coin, and signs your slip with a pencil stub: S. GRIEVE, in the same square capitals."),
     { coins: 12 },
     SAY("silas", "\"Twelve. Counted.\" He pushes it across. \"Take the slip to the lady at the table if she wants her paperwork. The money's done.\""),
-    SAY("silas", "\"There's locks up on the ridge want oiling. A shut thing should still be looked after. Come an afternoon, early. Before five.\" A pause. \"Not after.\""),
+    SAY("silas", "\"There's locks up on the ridge want oiling. The men on the scaffold knock off at three; I go up after, and see what they've left open.\" A pause. \"Come an afternoon. Before five. Not after.\""),
     { flag: "umb_lamp_done" },
     { run: (s) => { s.vars.umb_lamp_day = s.day; } },
-    NOTE("silas", "Paid twelve coins for polishing the lighthouse lens, same day, counted out. Wants help oiling locks on the ridge, early on an afternoon, before five."),
+    NOTE("silas", "Paid twelve coins for polishing the lighthouse lens, same day, counted out. Goes up the ridge after the building crew knocks off at three; wants help oiling the locks there, before five."),
     { time: 30 }
   ]
 });
@@ -529,7 +529,7 @@ scene("umb_locks", {
     N("Inside the lighthouse door, on its own hook, hangs a big iron ring: a dozen keys, old and dull, and two that are not."),
     N("One is brass, polished bright by handling, with a paper tag: 9. The other is not metal at all: a short black key of stone, square in section, that looks as if it would fit nothing made in the last thousand years."),
     N("Silas sees you looking and moves, without hurry, to stand between you and the ring."),
-    SAY("silas", "\"Them's for a building that's shut.\" He lifts the ring off its hook. \"I oil the locks. A shut thing should still be looked after.\""),
+    SAY("silas", "\"Them's for the house on the ridge.\" He lifts the ring off its hook. \"The crew's got the outside. The inside's locked, and the locks are mine.\""),
     LEARN("silas_x_key_nine"),
     { choice: [
       OPT("\"What's the nine for?\"", [SAY("silas", "\"A room.\" Which is true, and all of it.")]),
@@ -546,10 +546,11 @@ scene("umb_locks", {
     { bg: "umbra_house" },
     { time: 50 },
     N("Up past the observatory, where the path says keep-off on a little enamel sign he walks past as if it were a tree, and on along the ridge through pine and then jungle."),
-    { when: NF("umb_fence_seen"), text: "Umbra House from close to: boarded windows, a chain on the door, a faded notice. The roofline is dead straight. The walls are plumb. There is not one crack in the stucco." },
-    { when: NF("umb_fence_seen"), text: "The boards over the windows are nailed from the outside in neat rows, by someone who took his time. In an upstairs gap between two boards hangs a curtain. It is still tied back." },
-    { when: F("umb_fence_seen"), text: "Umbra House again, from close to: the straight roof, the plumb walls, the boards nailed in their neat rows, the curtain upstairs still tied back. It looks no more damaged with a groundskeeper beside you than it did without." },
-    N("At the gate in the fence he goes down on his good knee, a little stiffly, and works oil into the old black padlock and every link of the chain, slowly, the way you'd see to a horse."),
+    { when: NF("umb_fence_seen"), text: "Umbra House from close to. Scaffolding up the whole south front, empty now: the crew's van has gone down the back track, and a cement mixer sits under a tarp. A builder's board: RIDGE PROPERTY · RESTORATION WORKS." },
+    { when: NF("umb_fence_seen"), text: "On the old gate, the old notice: STRUCTURAL DAMAGE. But the roofline is dead straight. The walls are plumb. There is not one crack in the stucco, and the men have been sanding it, not mending it." },
+    { when: NF("umb_fence_seen"), text: "Round the side without scaffolding the windows are still boarded from outside, in neat rows. In an upstairs gap between two boards hangs a curtain. It is still tied back." },
+    { when: F("umb_fence_seen"), text: "Umbra House again, from close to: the empty scaffold, the mixer under its tarp, the straight roof, the plumb walls, the curtain upstairs still tied back. It looks no more damaged with a groundskeeper beside you than it did without." },
+    N("He tries the crew's new gate first, the steel one: shut, chained, fine. Then he walks past it to the old gate in the old fence, goes down on his good knee, a little stiffly, and works oil into the old black padlock and every link of the chain, slowly, the way you'd see to a horse."),
     N("He never once looks up at the house. He looks at his hands."),
     LEARN("silas_x_oils_umbra_locks"),
     { when: F("umb_rattled"), say: "silas", text: "\"Somebody had their hands on this gate a while back.\" Oil, wipe. \"Rattled it. Not my business.\"" },
@@ -799,13 +800,13 @@ scene("umb_journal", {
     N("He reaches into the jacket and takes out something wrapped in oilcloth. He unwraps it the way you'd unwrap a bandage."),
     N("A field journal, A. HALE embossed on the cover, crammed with sketches of tile patterns and a small exact handwriting. He opens it at the back. The binding thread hangs loose."),
     N("Twelve leaves have been taken out along the gutter: not ripped; removed, carefully, by someone who then closed the book and left the stubs."),
-    N("The last line that's left reads: Tomorrow, with the Key. Imogen will hold the line. If I am right, they are not pictures."),
+    N("The last line that's left reads: Tomorrow, the crossing. Imogen will keep the time and hold the line. If I am right, they are not pictures."),
     LEARN("viktor_7", "viktor_x_journal_twelve_pages"),
     { choice: [
       OPT("\"Imogen. That's Professor Ashdown's first name.\"", { when: IMOGEN, steps: [
         SAY("viktor", "\"Yes.\""),
         N("A long pause. The falls fill it."),
-        SAY("viktor", "\"His graduate student. She held the line.\" Flat. \"Whatever that means.\""),
+        SAY("viktor", "\"His graduate student. She kept the time. She held the line.\" Flat. \"Whatever either of those means.\""),
         AFF("viktor", 1, "Knew whose name it was"),
         LEARN("viktor_x_imogen_line")] }),
       OPT("\"What does 'not pictures' mean?\"", [
@@ -817,8 +818,8 @@ scene("umb_journal", {
         N("He takes it, the way you take a cup somebody holds out. He doesn't put it down again straight away."),
         AFF("viktor", 1, "Said sorry and meant it")])
     ] },
-    SAY("viktor", "\"Aleksander Hale. Professor of archaeology.\" The first time he has said the name all the way through, you think, in a long time. \"Housemaster of a house on this island that's closed for structural damage.\""),
-    SAY("viktor", "\"The letter said cave collapse. Authorized survey. Thursday, the thirteenth of October, nine years ago.\" A pause. \"I was twelve. There was no body. My mother signed something.\""),
+    SAY("viktor", "\"Aleksander Hale. Professor of archaeology.\" The first time he has said the name all the way through, you think, in a long time. \"Housemaster of a house on this island. The one they shut for structural damage, and are now putting scaffolding up.\""),
+    SAY("viktor", "\"The letter said cave collapse. Authorized survey in the lava tubes. Him and eight of his students. Thursday, the thirteenth of October, nine years ago.\" A pause. \"I was twelve. No bodies. My mother signed something.\""),
     LEARN("viktor_x_father_aleksander", "viktor_x_cave_collapse_letter", "viktor_8"),
     { think: "Hale. Viktor Hale. He came to this island under the one name nobody here wants to say out loud." },
     SAY("viktor", "\"I came under my own name. To see who'd flinch.\" He holds up three fingers, one at a time. \"The Chancellor, reading it off a list. Your professor of lore. The keeper.\""),
@@ -830,11 +831,11 @@ scene("umb_journal", {
     { think: "I've got something he hasn't." },
     { label: "find_more" },
     { choice: [
-      OPT("\"The Courier calls it an expedition. Not a survey.\"", { when: AND(F("umb_courier_index"), NF("umb_viktor_has_courier")), steps: [
-        N("You tell him: the bound Courier in the library, four issues cut out at the fold, and the index that still lists their headlines. Umbra expedition delayed by weather."),
+      OPT("\"The school paper had the survey. It never had a collapse.\"", { when: AND(F("umb_courier_index"), NF("umb_viktor_has_courier")), steps: [
+        N("You tell him: the bound Courier in the library, four issues cut out at the fold, and the index that still lists their headlines. Umbra survey party delayed by weather. And for the rest of that autumn, a play, a lost cat, a new boiler. No accident. Not a line."),
         N("Viktor goes very still. Not the stillness of not caring: the other kind."),
-        SAY("viktor", "\"Expedition.\""),
-        N("He takes the pencil from behind his ear and writes the word on the inside of the cover, in small exact capitals, under his father's name. His hand is quite steady. It takes him a long time."),
+        SAY("viktor", "\"Nine people under a mountain, and the school paper ran a lost cat.\""),
+        N("He takes the pencil from behind his ear and writes two words on the inside of the cover, in small exact capitals, under his father's name: NO COLLAPSE. His hand is quite steady. It takes him a long time."),
         AFF("viktor", 3, "Brought me a word I didn't have"),
         { flag: "umb_viktor_has_courier" }], goto: "find_more" }),
       OPT("\"There's a ferry ticket in the pawnshop. Saturday the fifteenth of October. Nine years back.\"", { when: AND(F("umb_ferry_stub"), NF("umb_viktor_has_stub")), steps: [
@@ -878,7 +879,7 @@ scene("umb_journal", {
         { flag: "umb_journal_promise" }])
     ] },
     N("You drink the rest of the coffee as the light goes. Neither of you says anything else, and it isn't awkward. Down below, the pool turns from green to black."),
-    NOTE("viktor", "His father was Professor Aleksander Hale, housemaster of Umbra House; the Academy wrote it was a cave collapse. Carries his father's journal, twelve pages taken out. Asked Rowan to tell no one."),
+    NOTE("viktor", "His father was Professor Aleksander Hale, housemaster of Umbra House; the Academy wrote it was a cave collapse, him and eight students. Carries his father's journal, twelve pages taken out. Asked Rowan to tell no one."),
     { time: 75 }
   ]
 });
@@ -922,12 +923,12 @@ scene("umb_inquest", {
     { label: "choose" },
     { choice: [
       { text: "Put the Umbra House case on the table.", when: AND(UMBRA_SEEN, NF("umb_inquest_public")), steps: [
-        ME("\"I've got one. A house on the north ridge, shut nine years for structural damage.\""),
-        { when: F("umb_fence_seen"), say: "rowan", text: "\"Except the roof's straight as a rule, the walls are plumb, and the boards are nailed on from the outside, neatly.\"" },
+        ME("\"I've got one. A house on the north ridge, shut nine years for structural damage. This term there's scaffolding on it.\""),
+        { when: F("umb_fence_seen"), say: "rowan", text: "\"Except the roof's straight as a rule, the walls are plumb, and the men up the scaffold are sanding and painting. Nobody's mending anything.\"" },
         { when: AND(NF("umb_fence_seen"), (s) => KNOWS(s, "baylee_x_roof_straight")), say: "rowan", text: "\"Except Baylee looked at it from the Quad and said the roof's straight. His words: damage sags.\"" },
         { when: F("umb_yearbook_seen"), say: "rowan", text: "\"And in the library somebody's cut its students out of the yearbook with a blade.\"" },
         N("Leona's mildness goes flat and exact, like a form being filled in."),
-        SAY("leona", "\"A building closed for damage that shows none.\" She almost smiles. \"Knox would call that a clue the reader was meant to see.\""),
+        SAY("leona", "\"A building closed for damage that shows none, and opened again with a paintbrush.\" She almost smiles. \"Knox would call that a clue the reader was meant to see.\""),
         N("Viktor puts his cup down. When he speaks, it is very quickly, for him."),
         SAY("viktor", "\"The Harrowdale schoolhouse. Seventy-one. Shut after a tremor, everybody out. Six weeks later the roof came in on a Sunday, with nobody under it. Damage is damage. Sometimes it waits.\""),
         N("There is a pause, the length of a salt cellar."),
@@ -945,7 +946,7 @@ scene("umb_inquest", {
       { text: "Bring another case.", goto: "other" },
       { text: "Keep the Umbra House thing for Viktor. Later, on his porch.", when: AND(UMBRA_SEEN, F("umb_rope_held"), NF("umb_inquest_private"), NF("umb_inquest_public")), steps: [
         N("You let the case go round the table without you. Later, when the inquest breaks up, you catch Viktor on the steps of bungalow five and tell him there, low, what you've noticed about the house on the ridge."),
-        { when: F("umb_fence_seen"), text: "The straight roof, the plumb walls, the boards nailed on from outside, neatly." },
+        { when: F("umb_fence_seen"), text: "The straight roof, the plumb walls, the scaffolding where nothing needs mending, only painting." },
         { when: AND(NF("umb_fence_seen"), (s) => KNOWS(s, "baylee_x_roof_straight")), text: "Baylee's roof, straight as wire. Damage sags." },
         { when: F("umb_yearbook_seen"), text: "And the yearbook, with its faces cut out." },
         SAY("viktor", "\"Mm.\" He listens to all of it without looking at you. \"I've seen it.\""),
@@ -1009,7 +1010,7 @@ scene("umb_field", {
     N("The rope bridge, by daylight: sixty meters of plank and cable over the Split, the river a white thread far below. ONE AT A TIME, says the tin sign."),
     { when: F("umb_rope_held"), text: "In the middle, where the bridge sags lowest, there is a new plank, paler than the rest, lashed in with fresh rope. The knots are bowlines. Viktor walks past it without looking down." },
     N("Professor Ashdown stands at the near anchor and sends everyone across one by one, counting, and doesn't set foot on the bridge herself until the last of you is over."),
-    { when: (s) => KNOWS(s, "viktor_x_imogen_line"), think: "She waits at this end and holds it until everyone's across. Imogen will hold the line. Viktor is watching her do it, from the far side, with no expression at all." },
+    { when: (s) => KNOWS(s, "viktor_x_imogen_line"), think: "She waits at this end and holds it until everyone's across. Imogen will keep the time and hold the line. Viktor is watching her do it, from the far side, with no expression at all." },
     { choice: [
       { text: "Cross steadily, eyes on the far post.", steps: [
         N("You fix your eyes on the far post and walk. The bridge sings under you. You arrive, and only then notice you've been holding your breath since the middle."),
@@ -1026,7 +1027,7 @@ scene("umb_field", {
     N("String grids mark the trenches. One trench, at the end, stays under a green tarpaulin weighted with stones."),
     SAY("ashdown", "\"A pre-contact culture. We don't know what they called themselves; I call them the tile-makers, because I have to call them something.\" Crisp. \"Rubbings count toward your grade. Charcoal and paper. Nothing else touches the tiles.\""),
     N("She leads you to the first mosaic: half swallowed by roots, the size of a tabletop. A traveler in a wide hat, with a staff, walking a road of squares."),
-    { think: "That's the hero at the front of my deck. Near enough that I check my pocket without meaning to." },
+    { think: "That's the Hero at the front of my deck. Near enough that I check my pocket without meaning to." },
     SAY("ashdown", "\"Before anyone asks.\" She has clearly been asked. \"The Founder borrowed from the island's art. Everybody here does.\""),
     LEARN("ashdown_1"),
     SAY("pippa", "\"Hang on — don't move —\" The camera comes up. \"Okay. Sorry. The light's doing a thing on the tiles.\""),

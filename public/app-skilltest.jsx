@@ -27,6 +27,11 @@ const ST_UNKNOWN_GLYPH = [
   '....XX....',
   '....XX....',
 ];
+// Pixel Academy: Sitzbild der Figur (gebackene Pixelart, ganzzahlig per CSS-Box, nie geglättet); ohne Bild die bisherige Kachel.
+function StSeatAva({ p, fallback }) {
+  if (p && p.avatar) return <img className="st-seat-ava-img" src={p.avatar} alt="" draggable={false} data-pp-px="aus" />;
+  return fallback;
+}
 function StUnknownTile() {
   const rects = [];
   ST_UNKNOWN_GLYPH.forEach((row, y) => [...row].forEach((c, x) => { if (c === 'X') rects.push([x, y]); }));
@@ -687,7 +692,7 @@ function SkillTestPrepScreen({ lobby, user, leaveRoom, notify }) {
         <div className="st-chips" style={{ margin: 'auto', flexWrap: 'wrap', justifyContent: 'center', maxWidth: 700 }}>
           {view.players.map(p => (
             <span key={p.idx} className={'st-chip' + (p.ready ? ' is-ready' : '')}>
-              {p.isBot ? <StUnknownTile /> : <b>♟</b>}
+              <StSeatAva p={p} fallback={p.isBot ? <StUnknownTile /> : <b>♟</b>} />
               <span>{p.username}</span><i>{p.ready ? '✓' : '…'}</i>
             </span>
           ))}
@@ -879,7 +884,7 @@ function SkillTestPrepScreen({ lobby, user, leaveRoom, notify }) {
           <div className="st-players-title orbit-font">PLAYERS · {readyCount}/{view.players.length}</div>
           {view.players.map(p => (
             <div key={p.idx} className={'st-player' + (p.ready ? ' is-ready' : '') + (p.idx === view.you ? ' is-me' : '')} title={p.ready ? 'Ready' : 'Preparing…'}>
-              <span className="st-player-ava">{p.isBot ? <StUnknownTile /> : <b>{(p.username || '?').slice(0, 1).toUpperCase()}</b>}</span>
+              <span className="st-player-ava"><StSeatAva p={p} fallback={p.isBot ? <StUnknownTile /> : <b>{(p.username || '?').slice(0, 1).toUpperCase()}</b>} /></span>
               <span className="st-player-name">{p.username}</span>
               <i className="st-player-state">{p.ready ? '✓' : '…'}</i>
             </div>

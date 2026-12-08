@@ -1,0 +1,37 @@
+=== PIXEL PARTIES DECK ===
+Name: Bench Prototype
+Cover: Future Tech Organnon
+
+== HEROES ==
+Future Tech Gunslinger Riffel
+Visionary Genius Heinz
+Don Quisto, the Gold Seeker
+
+== MAIN DECK ==
+2x Blueprints
+2x Future Tech Battery
+2x Future Tech Copy Device
+3x Future Tech Database
+3x Future Tech Drone
+2x Future Tech Fists
+2x Future Tech Gun
+2x Future Tech Jetpack
+3x Future Tech Lamp
+2x Future Tech Mech
+4x Future Tech Organnon
+2x Future Tech Prototypes
+2x Golden Ankh
+6x Inventing
+3x Iterative Testing
+2x Leadership
+4x Magic Arts
+2x Misfire
+3x Mysterious Core
+1x Pocket Catapult
+3x Summoning Magic
+2x The Core's Awakening
+3x Treasure Chest
+
+== POTION DECK ==
+
+== SIDE DECK ==

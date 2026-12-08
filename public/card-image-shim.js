@@ -7,7 +7,7 @@
 //  Statt dafür 1.200 fertige Karten-PNGs auszuliefern, fängt diese Datei
 //  solche Quellen ab und lässt die Karte von `card-render.js` zusammensetzen:
 //  Rahmen + Icons + Schrift (zusammen ~40 KB) und die Kunst der Karte aus
-//  EINEM Atlas (`cardgen/art.png`). Der Rest des Spiels bleibt unverändert —
+//  einem kleinen Teil-Atlas (`cardgen/chunks/`, nur der Chunk der Karte wird geladen). Der Rest des Spiels bleibt unverändert —
 //  `img.src` liefert weiterhin die Karten-URL zurück.
 //
 //  Ablauf je Bild: Quelle -> Karte bestimmen (cards.json / skins.json) ->
@@ -107,23 +107,25 @@
     // `&stempel=1`: die Basiskarte behaelt ihren gedruckten Rarity-Stempel (nur fuer Bilder OHNE Rarity-Ebene, z. B. der Kartenwurf). Mit `?rar=` allein
     // fehlt der Stempel auf der Karte — die Rarity-Ebene (rarity-fx.js) malt ihn selbst; zwei Zeichen uebereinander gaebe Geisterbilder.
     const stempel = !!rar && /(?:^|&)stempel=1(?:&|$)/.test(query);
+    // `&scroll=1`: der Spell als grauer „<Spell> Scroll Token" (Tushu): Kunst des Spells auf dem Token-Rahmen, ohne Werte (siehe CardRender.renderCard, `o.scroll`)
+    const scroll = /(?:^|&)scroll=1(?:&|$)/.test(query);
     path = path.split(/[?#]/)[0];
     if (!path.startsWith('/cards/') || path.startsWith('/cards/effects/')) return null;
     let rel;
     try { rel = decodeURIComponent(path.slice(7)); } catch (e) { return null; }
     if (!/\.(png|webp|jpe?g)$/i.test(rel)) return null;
     const stem = rel.replace(/\.[a-z]+$/i, '');
-    const sfx = variantKey({ ohne, lv, lvh, kost, stufe, rahmen, rar, stempel });
+    const sfx = variantKey({ ohne, lv, lvh, kost, stufe, rahmen, rar, stempel, scroll });
     if (stem.startsWith('skins/')) {
       const file = stem.replace(/^skins\/(?:unlockable\/)?/, '');
-      return { kind: 'skin', stem: file, ohne, lv, lvh, kost, stufe, rahmen, rar, stempel, id: 'skin:' + file + sfx };
+      return { kind: 'skin', stem: file, ohne, lv, lvh, kost, stufe, rahmen, rar, stempel, scroll, id: 'skin:' + file + sfx };
     }
     if (stem.includes('/')) return null;
-    return { kind: 'card', stem, ohne, lv, lvh, kost, stufe, rahmen, rar, stempel, id: 'card:' + stem + sfx };
+    return { kind: 'card', stem, ohne, lv, lvh, kost, stufe, rahmen, rar, stempel, scroll, id: 'card:' + stem + sfx };
   }
   /** Die Variante als Anhang der Karten-ID: `|o=hp,atk|l=2|k=3` (leer ohne Variante). */
   function variantKey(v) {
-    return (v.ohne ? '|o=' + v.ohne : '') + (v.lv != null ? '|l=' + v.lv : '') + (v.lvh ? '|u=1' : '') + (v.kost != null ? '|k=' + v.kost : '') + (v.stufe != null ? '|s=' + v.stufe : '') + (v.rahmen != null ? '|r=' + v.rahmen : '') + (v.rar ? '|q=' + v.rar : '') + (v.stempel ? '|t=1' : '');
+    return (v.ohne ? '|o=' + v.ohne : '') + (v.lv != null ? '|l=' + v.lv : '') + (v.lvh ? '|u=1' : '') + (v.kost != null ? '|k=' + v.kost : '') + (v.stufe != null ? '|s=' + v.stufe : '') + (v.rahmen != null ? '|r=' + v.rahmen : '') + (v.rar ? '|q=' + v.rar : '') + (v.stempel ? '|t=1' : '') + (v.scroll ? '|c=1' : '');
   }
   /** Karten-ID (`card:Stem` / `skin:Stem`, optional mit Variante) -> wie `parse`; fuer das Vorwaermen aus der gemerkten Liste. */
   function fromId(id) {
@@ -138,6 +140,7 @@
       else if (t.startsWith('r=')) m.rahmen = parseInt(t.slice(2), 10);
       else if (t.startsWith('q=')) m.rar = t.slice(2);
       else if (t === 't=1') m.stempel = true;
+      else if (t === 'c=1') m.scroll = true;
     }
     return m;
   }
@@ -186,6 +189,7 @@
       if (m.kost != null) opts.kost = m.kost;
       if (m.stufe != null) opts.stufe = m.stufe;
       if (m.rar) { opts.rarity = m.rar; if (!m.stempel) opts.noStamp = true; }
+      if (m.scroll) opts.scroll = true;
       let cv = await CardRender.renderCard(r.card, Object.keys(opts).length ? opts : null);
       if (!cv) return null;
       // Rang-Rahmen (Duplikate): fest in die Karte einbacken (public/rank-frames.js); ohne den Generator bleibt die Karte rahmenlos
@@ -338,6 +342,30 @@
     if (String(name).toLowerCase() === 'src') { this.__cardOrig = null; this.__cardTok = (this.__cardTok || 0) + 1; }
     return nativeRemoveAttr.call(this, name);
   };
+
+  // `el.innerHTML = '<img src="/cards/…">'` (Kartenflüge in app-board.jsx, Puzzle-Geister …): Der HTML-Parser startet die Anfrage
+  // sofort, noch bevor der MutationObserver unten das Bild übernimmt — die Datei gibt es nicht, also 404 in der Konsole (Befund
+  // 7.12.2026, je Kartenflug eine). Darum wird solches HTML zuerst in einem <template> geparst (träges Dokument, lädt nichts),
+  // die Kartenquellen werden dort herausgenommen und nach dem Einhängen über den Setter oben gesetzt. Anderes HTML bleibt unberührt.
+  const ihDesc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  if (ihDesc && ihDesc.set && typeof document.createElement('template').content !== 'undefined') {
+    Object.defineProperty(Element.prototype, 'innerHTML', {
+      configurable: true, enumerable: ihDesc.enumerable,
+      get() { return ihDesc.get.call(this); },
+      set(v) {
+        if (typeof v !== 'string' || v.indexOf('/cards/') < 0 || v.indexOf('<img') < 0 || this.namespaceURI !== 'http://www.w3.org/1999/xhtml'
+          || this.nodeName === 'TEMPLATE' || typeof this.replaceChildren !== 'function') return ihDesc.set.call(this, v);
+        const t = document.createElement('template'); ihDesc.set.call(t, v);
+        const later = [];
+        for (const img of t.content.querySelectorAll('img')) {
+          const s = nativeGetAttr.call(img, 'src');
+          if (s && parse(s)) { nativeRemoveAttr.call(img, 'src'); later.push([img, s]); }
+        }
+        this.replaceChildren(t.content);
+        for (const [img, s] of later) img.src = s;
+      },
+    });
+  }
 
   // ── Sprachwechsel ohne Neuladen ──
   // Kartendaten in der neuen Sprache holen, Dauer-Cache (je Sprache eine Datenbank) umstellen, alle Blob-Bilder verwerfen und jedes

@@ -1,0 +1,38 @@
+{
+ "name": "rowan_walk",
+ "sheets": [
+  "rowan_walk.png",
+  "rowan_jacket_walk.png",
+  "rowan_bald_walk.png",
+  "rowan_jacket_bald_walk.png",
+  "rowan_nobag_walk.png",
+  "rowan_jacket_nobag_walk.png",
+  "rowan_bald_nobag_walk.png"
+ ],
+ "frameWidth": 18,
+ "frameHeight": 31,
+ "columns": 8,
+ "rows": 3,
+ "directions": [
+  "S",
+  "SE",
+  "E",
+  "NE",
+  "N",
+  "NW",
+  "W",
+  "SW"
+ ],
+ "phases": [
+  "stand",
+  "left foot forward",
+  "right foot forward"
+ ],
+ "cycle": [
+  1,
+  0,
+  2,
+  0
+ ],
+ "note": "Erzeugt von academy/tools/rowan_walk.py aus rowan.png / rowan_jacket.png (nicht von Hand ändern). Spalte = Richtung, Zeile = Phase; in Schritt-Frames sitzt der Oberkörper 1 px tiefer."
+}

@@ -1007,22 +1007,35 @@
   }
 
   // ═════════════ Kunst ═════════════
-  // art.json: { atlas, a: { Schluessel: [x,y,w,h] }, b: { Schluessel: 'id.webp' } }
-  //   a = natives Pixelraster im Atlas (EINE Datei), b = Vollaufloesung als Einzeldatei (nur bei Bedarf geladen)
-  let artIndex = null, atlasImg = null, artBase = '/cardgen/';
-  const fullCache = new Map();
-  async function loadArtIndex() {
-    if (artIndex) return artIndex;
-    const idx = await fetch(artBase + 'art.json').then(r => r.json());
-    atlasImg = await loadImage(artBase + idx.atlas);
-    artIndex = idx;
-    return idx;
+  // art-chunks.json: { chunks: ['<hash>.png', …], a: { Schluessel: [Chunk, x, y, w, h] }, b: { Schluessel: 'id.webp' } }
+  //   a = natives Pixelraster in einem kleinen Teil-Atlas (cardgen/chunks/, ~16 Bilder nach Archetyp, gebaut von
+  //   scripts/build-card-art.py) — geladen wird nur der Chunk der Karte, die gerade gezeichnet wird, nicht mehr der ganze
+  //   13-MB-Atlas vor der ersten Karte; b = Vollaufloesung als Einzeldatei (nur bei Bedarf geladen).
+  //   Fehlt art-chunks.json (alter Stand), gilt art.json: { atlas, a: { Schluessel: [x,y,w,h] }, b } mit EINEM Atlas.
+  let artIndex = null, artIndexP = null, artBase = '/cardgen/';
+  const fullCache = new Map(), chunkCache = new Map();
+  function loadArtIndex() {
+    if (artIndex) return Promise.resolve(artIndex);
+    if (!artIndexP) artIndexP = (async () => {
+      let idx = null;
+      try { const r = await fetch(artBase + 'art-chunks.json'); if (r.ok) idx = await r.json(); } catch (e) { /* alter Stand */ }
+      if (!idx || !Array.isArray(idx.chunks)) { idx = await fetch(artBase + 'art.json').then(r => r.json()); idx.chunks = null; }
+      artIndex = idx;
+      return idx;
+    })().catch(e => { artIndexP = null; throw e; });
+    return artIndexP;
+  }
+  // ein Teil-Atlas (bzw. der alte Gesamt-Atlas), je Datei nur einmal geladen; ein Fehlschlag wird beim naechsten Mal neu versucht
+  function chunkImage(k) {
+    const f = artIndex.chunks ? 'chunks/' + artIndex.chunks[k] : artIndex.atlas;
+    if (!chunkCache.has(f)) { const p = loadImage(artBase + f); chunkCache.set(f, p); p.catch(() => chunkCache.delete(f)); }
+    return chunkCache.get(f);
   }
   /** Kunst zu einem Schluessel (Kartenname oder Skin-Name) — null, wenn es keine gibt. */
   async function getArt(key) {
     const idx = await loadArtIndex();
     const r = idx.a[key];
-    if (r) return { src: atlasImg, sx: r[0], sy: r[1], sw: r[2], sh: r[3] };
+    if (r) return idx.chunks ? { src: await chunkImage(r[0]), sx: r[1], sy: r[2], sw: r[3], sh: r[4] } : { src: await chunkImage(), sx: r[0], sy: r[1], sw: r[2], sh: r[3] };
     const f = idx.b[key];
     if (f) {
       if (!fullCache.has(f)) fullCache.set(f, loadImage(artBase + 'art/' + f));
@@ -1059,6 +1072,17 @@
     }
   }
 
+  /** Tushus „<Spell> Scroll Token": dieselbe Karte als Token (grauer Rahmen, keine HP/ATK/Stufe/Kosten); Name und Text im Token-Stil, der Spell-Text bleibt lesbar. */
+  function scrollTokenKarte(c) {
+    const de = !!(window.PP_I18N && window.PP_I18N.get && window.PP_I18N.get() === 'de');
+    const anzeige = c.displayName || c.name;
+    return Object.assign({}, c, {
+      name: anzeige + (de ? ' Schriftrollen-Token' : ' Scroll Token'), displayName: anzeige + (de ? ' Schriftrollen-Token' : ' Scroll Token'),
+      cardType: 'Token', subtype: 'Normal', hp: null, atk: null, level: null, cost: null, costLabel: null,
+      effect: (de ? 'Schriftrollen-Token, zählt nicht als Kreatur. Tushu darf ihn löschen, um diesen Zauber zu verwenden:\n' : 'Scroll Token, does not count as a Creature. Tushu may delete it to use this Spell:\n') + (c.effect || ''),
+    });
+  }
+
   /**
    * Komplette Karte als Canvas.
    * @param {object} card  Karte aus cards.json
@@ -1075,13 +1099,15 @@
     const key = o.skin ? 'skin/' + o.skin : card.name;
     const art = await getArt(key);
     if (!art) return null;
+    // `o.scroll` (Tushu): der Spell als grauer „<Spell> Scroll Token" — Kunst und Meta der Spell-Karte, aber Token-Rahmen ohne Werte, eigener Name und Text.
+    const druckKarte = o.scroll ? scrollTokenKarte(card) : card;
     // Ein Skin zeigt die Karte seines Helden mit eigener Kunst und eigenem Namen; weicht seine Seltenheit oder
     // sein Rahmen von der Basiskarte ab (r / f im Skin-Eintrag), gilt der des Skins.
     const skin = o.skin ? (meta.skins[o.skin] || {}) : null;
     const m = Object.assign({}, meta.cards[card.name]);
     if (skin) { if (skin.r) m.r = skin.r; if (skin.f) m.f = skin.f; }
-    const spec = specFromCard(card, m, Object.assign({ rarity: o.rarity, noStamp: o.noStamp }, skin ? { name: skin.name || o.skin } : null));
-    applyOverrides(spec, card, o);
+    const spec = specFromCard(druckKarte, o.scroll ? {} : m, Object.assign({ rarity: o.rarity, noStamp: o.noStamp }, skin ? { name: skin.name || o.skin } : null));
+    applyOverrides(spec, druckKarte, o);
     // Skins teilen die Foils ihrer Base-Karte: kein eigenes Skin-Holo und kein goldener Name mehr — Namensfarbe, Stempel und Effekt richten sich allein
     // nach der Rarity der Karteninstanz (Common = schlichter Name), siehe CardFoil in app-shared.jsx.
     const cv = draw(spec, art);
@@ -1607,5 +1633,5 @@
   }
   function rimCached(rk) { return (rk && rimDone.get(rk.kind)) || null; }
 
-  root.CardRender = { OPT, last: {}, statsLayer, meta_card: (n, r) => { meta.cards[n] = Object.assign(meta.cards[n] || {}, { r: r === 'common' ? undefined : r }); }, meta_set: (k, name) => { meta.skins[k] = Object.assign(meta.skins[k] || {}, { name }); }, init, draw, specFromCard, renderCard, holoLayers, holoFor, holoCached, textLayer, geometryOf, artGrid, textMasks, rarityBase, stampSprite, isFullart, hatchFor, hatchCached, hatchEligible, rimKind, rimFor, rimCached, openCache, cacheGet, cachePut, cacheDel, cacheStats, toBlob, HOLO, getArt, hasArt, loadMeta, loadArtIndex, W, H, _adv: adv, _unitsOf: unitsOf, _paragraphs: paragraphs, STATUS_TERMS, statusMatches, _statusDarstellung: statusDarstellung, _kontrast: kontrast, STATUS_OUTLINES: { dark: OUT_DARK, light: OUT_LIGHT } };
+  root.CardRender = { OPT, last: {}, statsLayer, scrollTokenKarte, meta_card: (n, r) => { meta.cards[n] = Object.assign(meta.cards[n] || {}, { r: r === 'common' ? undefined : r }); }, meta_set: (k, name) => { meta.skins[k] = Object.assign(meta.skins[k] || {}, { name }); }, init, draw, specFromCard, renderCard, holoLayers, holoFor, holoCached, textLayer, geometryOf, artGrid, textMasks, rarityBase, stampSprite, isFullart, hatchFor, hatchCached, hatchEligible, rimKind, rimFor, rimCached, openCache, cacheGet, cachePut, cacheDel, cacheStats, toBlob, HOLO, getArt, hasArt, loadMeta, loadArtIndex, W, H, _adv: adv, _unitsOf: unitsOf, _paragraphs: paragraphs, STATUS_TERMS, statusMatches, _statusDarstellung: statusDarstellung, _kontrast: kontrast, STATUS_OUTLINES: { dark: OUT_DARK, light: OUT_LIGHT } };
 })(typeof window !== 'undefined' ? window : globalThis);

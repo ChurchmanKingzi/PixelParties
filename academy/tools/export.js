@@ -18,8 +18,8 @@ parsed.forEach((p, i) => {
   if (p.f === '05-helpers.js') body = body.replace(/^const (AFF|MET|DECK|NOTE|REL|PHOTO|DECKCOUNT|WORDS|ALPHA|LEARN|TELL|WITNESS|FEEL|KNOWS|HEARD|OPINION) = /gm, 'helpers.$1 = ').replace(/^const (CHAL\w*) = /gm, 'const $1 = helpers.$1 = ').replace(/^(const CHAL\w* = helpers\.CHAL\w* = .*)$/m, 'const { AFF, NOTE } = helpers;\n$1');
   else if (/\b(AFF|MET|DECK|NOTE|REL|PHOTO|DECKCOUNT|WORDS|ALPHA|CHAL\w*|LEARN|TELL|WITNESS|FEEL|KNOWS|HEARD|OPINION)\(/.test(body)) body = 'const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;\n' + body;
   if (/\bSTORY\b|\bDATA\b/.test(body)) body = 'const STORY = helpers.story, DATA = helpers.data;\n' + body;
-  // 48-finds.js, 49-card-gifts*.js und 49c/49d (kleine Geschenke) legen keine Szenen-Blöcke an, gehören aber dazu
-  if (p.f !== '00-world.js' && p.f !== '05-helpers.js' && p.f !== '90-people.js' && p.f !== '48-finds.js' && !/^49[a-z]?-(card-gifts|small-gift)/.test(p.f) && !count) return;   // nichts mehr übrig (alle Szenen ersetzt)
+  // 48-finds.js, 49-card-gifts*.js und 49c/49d (kleine Geschenke) legen keine Szenen-Blöcke an, gehören aber dazu; ebenso 08-anime.js (STORY.bexRef, von 54 aufgerufen)
+  if (p.f !== '00-world.js' && p.f !== '05-helpers.js' && p.f !== '90-people.js' && p.f !== '48-finds.js' && p.f !== '08-anime.js' && !/^49[a-z]?-(card-gifts|small-gift)/.test(p.f) && !count) return;   // nichts mehr übrig (alle Szenen ersetzt)
   const name = NAMES[p.f] || p.f; fs.writeFileSync(path.join(dst, name), HEAD + body.trim() + '\n', 'utf8'); n++; total += count;
 });
 // Daten des People-Fensters, des Briefs und von Rowans Deck

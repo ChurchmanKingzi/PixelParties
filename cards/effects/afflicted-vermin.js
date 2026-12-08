@@ -16,6 +16,22 @@
 // ═══════════════════════════════════════════
 
 
+/** Wählbare Creatures: alle auf dem Brett außer der beschworenen (`summonedId`), dieser Karte selbst (`selbstId`), unbeweglichen und verdeckten (Bakhm-Sets). */
+function _zielKandidaten(engine, summonedId, selbstId) {
+  const out = [];
+  for (let pIdx = 0; pIdx < engine.playerCount(); pIdx++) {
+    for (const t of engine.getCreatureTargets(pIdx)) {
+      const inst = t.cardInstance;
+      if (inst && summonedId && inst.id === summonedId) continue;
+      if (inst && selbstId && inst.id === selbstId) continue;
+      if (inst?.counters?.immovable) continue;
+      if (inst?.faceDown) continue;
+      out.push(t);
+    }
+  }
+  return out;
+}
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -32,15 +48,9 @@ module.exports = {
    * creatures are already on the board.
    */
   surpriseTrigger: (gs, ownerIdx, heroIdx, summonInfo, engine) => {
-    let otherCreatureCount = 0;
-    const summonedId = summonInfo?.cardInstance?.id;
-    for (let pi = 0; pi < gs.players.length; pi++) {
-      for (const t of engine.getCreatureTargets(pi)) {
-        if (summonedId && t.cardInstance?.id === summonedId) continue;
-        otherCreatureCount++;
-      }
-    }
-    return otherCreatureCount >= 1;
+    // ★ Al, 5.12.2026: nur Creatures zählen, die die Aktivierung auch WÄHLEN kann (dieselben Filter wie die Zielliste unten). Vorher zählte eine
+    // verdeckte Bakhm-Surprise (z. B. die zweite Afflicted Vermin) als „andere Creature" — die Karte wurde ohne wählbares Ziel aktiviert.
+    return _zielKandidaten(engine, summonInfo?.cardInstance?.id, null).length >= 1;
   },
 
   /**
@@ -58,16 +68,8 @@ module.exports = {
     // Zone regardless of host-Hero state (creatures are independent of
     // their Hero) and filters to actual Creatures including Artifact-
     // Creature hybrids. Vermin-specific filters layer on top.
-    const targets = [];
-    for (let pIdx = 0; pIdx < engine.playerCount(); pIdx++) {
-      for (const t of engine.getCreatureTargets(pIdx)) {
-        const inst = t.cardInstance;
-        if (inst && summonedInstId && inst.id === summonedInstId) continue;
-        if (inst?.counters?.immovable) continue;
-        if (inst?.faceDown) continue;
-        targets.push(t);
-      }
-    }
+    // „Choose a DIFFERENT Creature": nie die beschworene und nie diese Karte selbst (bei Bakhm wird sie an ihrem Platz aufgedeckt und stand sonst in der eigenen Liste).
+    const targets = _zielKandidaten(engine, summonedInstId, ctx.card?.id);
 
     if (targets.length === 0) return null;
 

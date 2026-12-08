@@ -1,0 +1,37 @@
+=== PIXEL PARTIES DECK ===
+Name: Long Haul
+Cover: Tarleinn the Traveler
+
+== HEROES ==
+Tarleinn the Traveler
+Legendary Explorer Dajan
+Codumbus, the Clueless Voyager
+
+== MAIN DECK ==
+2x Adventurousness
+3x Attack
+3x Cavalry
+2x Cottage at the Forest's Edge
+3x Expedition
+4x Fighting
+2x Golden Ankh
+4x Hammer Horse
+3x Heal
+2x Juice
+3x Mountain Boars
+2x Navigation
+2x Quick Attack
+4x Summoning Magic
+4x Support Magic
+2x Swellpnir, Mount of Coolness
+2x Tarleinn's Floating Island
+2x Traveler from the Future
+4x Treasure Chest
+3x Warhorse
+4x Wheels
+
+== POTION DECK ==
+2x Elixir of Quickness
+1x Healing Potion
+
+== SIDE DECK ==

@@ -82,9 +82,10 @@ scene("row_lunch", {
     },
     {
       say: "odalys",
-      text: "\"My rules. One, nobody eats alone. Two, nobody skips breakfast. Three, lights out means quiet. Four, if you are sad — \""
+      text: "\"My rules. One, nobody eats alone. Two, nobody skips breakfast. Three, quiet from ten. Four, if you are sad — \""
     },
     LEARN("odalys_x_house_rules", "odalys_dislike_1"),
+    { say: "odalys", text: "\"Three is not a curfew. You are grown, you go where you like at night. But after ten you come home like a cat, not like a goat.\"" },
     { say: "rowan", text: "\"You said. On the quad.\"" },
     { say: "odalys", text: "\"Good. You were listening. That is already more than your roommate.\"" },
     {
@@ -184,7 +185,7 @@ scene("room_unpack", {
 scene("room_goldfish", {
   steps: [
     {
-      text: (s) => { const d = DECKCOUNT(s), m = (s.deck && s.deck.main) || null; const storm = !m || (m["Gathering Storm"] || 0) > 0; return "You lay " + (d.name || "your deck") + " out on the bed, card by card, in the old pattern: heroes at the top, abilities down the left, " + (storm ? "the Storm itself centered and facing you." : "the gap where the Storm used to go centered and facing you."); }
+      text: (s) => { const d = DECKCOUNT(s), m = (s.deck && s.deck.main) || null; const storm = !m || (m["Gathering Storm"] || 0) > 0; return "You lay " + (d.name || "your deck") + " out on the bed, card by card, in the old pattern: Heroes at the top, Abilities down the left, " + (storm ? "the Storm itself centered and facing you." : "the gap where the Storm used to go centered and facing you."); }
     },
     {
       text: (s) => "\"Goldfishing,\" the forums call it: playing a deck against nobody, to see if it works. You shuffle " + WORDS(DECKCOUNT(s).main) + " cards, deal a seven, and play the hand out against an invisible opponent, turn by turn, all by yourself."
@@ -811,7 +812,7 @@ scene("placement_duel", {
       return t + (d.allCommon ? " \"Common throughout, still. The edges are, for the most part, unmarked.\"" : " \"Common, with exceptions. I will not ask where the exceptions came from. I will note that they came from somewhere.\"");
     } },
     WITNESS(["hana", "zeynep", "rana", "santangel", "rox"], "rowan_x_prize_deck", "rowan_deck"),
-    { say: "hana", text: "\"The list as it lies on this table is your ladder registration for Season one. Changes go through the council desk, afternoons only, and count from the next morning.\"" },
+    { say: "hana", text: "\"Whatever deck you bring to a table is the deck you play. Change it whenever you like. The register only keeps your name.\"" },
     { say: "hana", text: "\"Unsleeved, they will not stay unmarked, and a marked card is a matter for this office. Sleeves by Friday, Mr. Vance. That is not a penalty. It is a forecast.\"" },
     { when: (s)=>Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length === 1, think: "She's the second person today to remark on what these are printed on. The first one who can write it down." },
     { when: (s)=>Object.keys(s.flags).filter((k)=>k.indexOf("deck_remark_")===0 && s.flags[k]).length === 2, think: "That makes three people today with a remark about these cards. She's the first one who can write it down." },
@@ -1334,7 +1335,7 @@ scene("welcome_supper", {
     { text: "The spoon hits a pan. The whole table goes silent." },
     {
       say: "odalys",
-      text: "\"Nobody eats alone! Nobody skips breakfast! Lights out means quiet! And if you are sad, you tell somebody!\""
+      text: "\"Nobody eats alone! Nobody skips breakfast! Quiet from ten! And if you are sad, you tell somebody!\""
     },
     LEARN("odalys_x_house_rules"),
     { say: "odalys", text: "\"If you cannot tell somebody, tell me! If you cannot tell me — \"" },
@@ -1406,6 +1407,12 @@ scene("welcome_supper", {
     },
     { text: "A ragged, well-fed chorus: \"Yes, Mama.\"" },
     { flag: "heard_day2_plan" },
+    // Gebietsstufen (zoneSteps in _tail.html): bis nach Orientation nur der Campus, danach die Stadt, der Rest nach und nach
+    { say: "odalys", text: "\"And until Orientation is done, you stay on campus! The Arena, the Quad, the Workshops, the pool, the Commons, the gate and the Rare Hall, the Spectral Tower. No further. Not the town, not the hills, not the jungle.\"" },
+    { say: "odalys", text: "\"After the tours you may go into town. The rest of the island you get a piece at a time, when you can find your way home in the dark.\"" },
+    { say: "ed", text: "\"And the forbidden part?\"" },
+    { say: "odalys", text: "\"Is still not being answered.\" She points the spoon at him until he puts the notebook away." },
+    { flag: "heard_zone_rule" },
     {
       text: "By the time the last plate is dry the stars have come out over the cove and the radio has gone to a slow song that Mama hums, quietly, over the sink."
     },

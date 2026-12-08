@@ -15,6 +15,10 @@ class Kit:
     def __init__(self, song, chord_table, seed=1, tonic_pc=0):
         self.song, self.tones, self.tonic_pc = song, make_tones(chord_table), tonic_pc
         self.rng, self.hv = make_hv(seed)
+        self.chordmap, self.shifts = {}, {}
+
+    def _log(self, bar0, chords, shift=0):
+        for k, c in enumerate(chords): self.chordmap.setdefault(bar0 + k, c); self.shifts.setdefault(bar0 + k, shift)
 
     # ── Melodie ───────────────────────────────────────────────────────────────────────────────
     def mel(self, inst, bar0, bars, shift=0, vel=88, octave=0, legato=.92, harm=None, delay=0.0, stretch=1.0, interval=0, min_dur=0.1):
@@ -47,6 +51,7 @@ class Kit:
         return r
 
     def bass(self, bar0, chords, shift=0, vel=92, style='pump', inst='bass'):
+        self._log(bar0, chords, shift)
         """pump (4/4: Grundton, Quinte auf 2&, Grundton, Anschleichton) · walk (4/4: Viertelgang) · half (halbe Noten) · oompah (3/4/2/4: Grundton auf 1) · pedal (ganze Note) · bossa · jig (6/8)."""
         song, hv = self.song, self.hv
         for k, ch in enumerate(chords):
@@ -84,6 +89,7 @@ class Kit:
         return base[:n]
 
     def strum(self, bar0, chords, shift=0, vel=70, style='folk', inst='guitar', oct_=3):
+        self._log(bar0, chords, shift)
         """Gitarren-Begleitmuster. folk (4/4 Wechselschlag) · light (nur Ab auf 1 und 3) · waltz (3/4) · bossa · calypso · jig (6/8) · polka (2/4) · offbeat (Auftakt-Achtel)."""
         song, hv = self.song, self.hv
         pats = {
@@ -105,6 +111,7 @@ class Kit:
                     song.add(inst, t + beat + j * 0.012, dur + 0.1, m, hv(int(vel * f)))
 
     def arp(self, bar0, chords, shift=0, vel=52, inst='cleangtr', oct_=4, steps=8, step=0.5, pattern=(0, 2, 4, 3, 4, 2, 0, 2)):
+        self._log(bar0, chords, shift)
         """Arpeggio: Index in (Grundton, Terz, Quinte, Oktave, Terz+12, Quinte+12)."""
         song, hv = self.song, self.hv
         for k, ch in enumerate(chords):
@@ -115,6 +122,7 @@ class Kit:
                 song.add(inst, t + i * step, step * .9, ext[pattern[i % len(pattern)] % 6], hv(vel + (8 if i % 2 == 0 else 0)))
 
     def pad(self, bar0, chords, shift=0, vel=44, inst='strings', oct_=3, notes=3):
+        self._log(bar0, chords, shift)
         song = self.song
         for k, ch in enumerate(chords):
             T = self.tones(ch, oct_, shift)
@@ -122,6 +130,7 @@ class Kit:
             for m in ext[:notes]: song.add(inst, song.bar(bar0 + k), song.bpb - 0.05, m, vel)
 
     def piano(self, bar0, chords, shift=0, vel=60, style='offbeat', inst='piano', oct_=4):
+        self._log(bar0, chords, shift)
         """offbeat (Achtel-Auftakte 4/4) · block (Akkord auf 1 und 3) · ballad (Bass + Akkord-Arpeggio in Achteln)."""
         song, hv = self.song, self.hv
         for k, ch in enumerate(chords):
@@ -235,3 +244,100 @@ class Kit:
             self.song.ev.append((int(round((beat + dur * f) * TPB)), 0,
                                  mido.Message('pitchwheel', channel=ch, pitch=int(max(-8192, min(8191, (lo + (hi - lo) * f) / 12.0 * 8192))))))
         self.song.ev.append((int(round((beat + dur + 0.25) * TPB)), 0, mido.Message('pitchwheel', channel=ch, pitch=0)))
+
+    # ── Leitmotiv „Freunde“ ───────────────────────────────────────────────────────────────────
+    def leit(self, inst, bar, tonic, vel=84, stretch=1.0, legato=.92, beat_off=0.0, minor=False):
+        """Das Leitmotiv „Freunde“ (Do–Re–Mi–Sol–La–Sol) ab Takt `bar` auf dem Grundton `tonic` (z. B. 'F5'); minor=True senkt Terz und Sexte."""
+        from score_common import LEITMOTIVE
+        t = self.song.bar(bar) + beat_off
+        for off, d in LEITMOTIVE['freunde']:
+            o = off - 1 if (minor and off in (4, 9)) else off
+            self.song.add(inst, t, d * stretch * legato, pn(tonic) + o, self.hv(vel)); t += d * stretch
+
+    # ── Füllstimmen: Gegenmelodie, Puls, Läufe, Schweller, Percussion ─────────────────────────
+    def enrich(self, counter, pulse=None, fill=None, swell=None, counter2=None, perc=None, lo=58, hi=76, vel=50, intro=4, outro=4, sec=8, seed=0, density=1.0):
+        """Reichert einen fertigen Track um Stimmen an (nach der Melodie aufrufen, benutzt das Akkord-Protokoll von bass/pad/arp/strum/piano).
+        Aufbau je Abschnitt (`sec` Takte nach dem Vorspann): Stufe 1 = Gegenmelodie; 2 = + Puls, Schweller, Hi-Hat; 3 = + Terzstimme, Läufe, Wirbel/Crash. Vorspann: nur leiser Puls; Nachspann bleibt unberührt.
+        Die Gegenmelodie ist ein 2-Takte-Motiv (Rhythmus + Kontur), das sich über die Akkorde wiederholt – eine zweite Hook, die gegen den Hauptgesang spielt."""
+        import random as _r
+        song, hv, bpb = self.song, self.hv, self.song.bpb
+        cm = self.chordmap
+        pcs = set()
+        for b_, c in cm.items():
+            for m in self.tones(c, 3, self.shifts.get(b_, 0)): pcs.add(m % 12)
+        pool = [m for m in range(lo - 14, hi + 15) if m % 12 in pcs]
+        def near(x): return min(range(len(pool)), key=lambda i: abs(pool[i] - x))
+        def stepn(m, d): return pool[max(0, min(len(pool) - 1, near(m) + d))]
+        def ctones(c, shift, centre):
+            T = self.tones(c, 3, shift); out = []
+            for m in T[:3]:
+                while m < centre - 6: m += 12
+                while m > centre + 6: m -= 12
+                out.append(m)
+            return out
+        P4 = [[(0, 1.5), (1.5, .5), (2, 2)], [(.5, .5), (1, 1), (2, 1), (3, 1)], [(0, 1), (1, .5), (1.5, .5), (2, 2)], [(1, 1.5), (2.5, .5), (3, 1)],
+              [(0, .5), (.5, .5), (1, .5), (1.5, .5), (2, 2)], [(2, .5), (2.5, .5), (3, 1)], [(0, 2), (2, 1), (3, .5), (3.5, .5)], [(1, 1), (2, 1), (3, 1)]]
+        P3 = [[(0, 1.5), (1.5, .5), (2, 1)], [(1, 1), (2, 1)], [(0, 1), (1, .5), (1.5, .5), (2, 1)], [(.5, .5), (1, 1), (2, 1)]]
+        PATS = P4 if bpb == 4 else P3
+        bars_total = song.bars
+        s0 = intro
+        nsec = (bars_total - intro - outro) // sec
+        for s in range(nsec):
+            rng = _r.Random(seed * 100 + s * 7 + 3)
+            lvl = min(3, 1 + s)
+            b0 = s0 + s * sec
+            centre = (lo + hi) / 2 + rng.choice((-2, 0, 0, 2))
+            pa, pb_, pc = rng.sample(PATS, 3)
+            shapes = []
+            for pat in (pa, pb_):
+                sh = []
+                for beat, d in pat:
+                    strong = beat in (0, 2) or d >= 1.5
+                    sh.append((rng.randint(0, 2), 0 if strong else rng.choice((-1, 1, 1, -2))))
+                shapes.append(sh)
+            for k in range(sec):
+                bar = b0 + k; c = cm.get(bar)
+                if c is None: continue
+                shift = self.shifts.get(bar, 0); t = song.bar(bar)
+                CT = ctones(c, shift, centre)
+                pat, sh = (pa, shapes[0]) if k % 2 == 0 else (pb_, shapes[1])
+                if k % 4 == 3: pat, sh = pc, [(0, 0) if d >= 1 else (1, 1) for _, d in pc]
+                if rng.random() > density and k % 4 != 3: continue
+                v = vel * (0.82 + 0.06 * lvl)
+                prev = None
+                for (beat, d), (anc, dl) in zip(pat, sh):
+                    m = stepn(CT[anc % 3], dl)
+                    song.add(counter, t + beat, min(d, bpb - beat) * .92, m, hv(int(v)))
+                    if lvl >= 3 and counter2: song.add(counter2, t + beat, min(d, bpb - beat) * .92, stepn(m, 2), hv(int(v * .72)))
+                # Puls
+                if pulse and lvl >= 2:
+                    base = ctones(c, shift, centre + 4)
+                    stp = 0.5 if lvl == 3 else 1.0
+                    for i in range(int(bpb / stp)):
+                        song.add(pulse, t + i * stp, stp * .8, base[(0, 1, 2, 1)[i % 4]] , hv(int(vel * (.62 if i % 2 == 0 else .5))))
+                # Schweller
+                if swell and lvl >= 2 and k % 2 == 0:
+                    for m in ctones(c, shift, centre - 6): song.add(swell, t, bpb * 2 - .1, m, hv(int(vel * .52)))
+                # Läufe
+                if fill and lvl >= 1 and (k % 4 == 3):
+                    nxt = cm.get(bar + 1, c); ns = self.shifts.get(bar + 1, 0)
+                    tgt = ctones(nxt, ns, centre + 6)[0]
+                    n_ = 8 if k == sec - 1 else 4
+                    stp = 0.25
+                    st = bpb - n_ * stp
+                    cur = tgt
+                    seq = []
+                    for i in range(n_): seq.append(cur); cur = stepn(cur, -1 if k % 8 < 4 else 1)
+                    for i, m in enumerate(reversed(seq)): song.add(fill, t + st + i * stp, stp * .95, m, hv(int(vel * (.9 + .03 * i))))
+                # Percussion
+                if perc and lvl >= 2:
+                    for i in range(int(bpb * 2)): song.dr(t + i * .5, HAT, int(34 + (14 if i % 2 == 0 else 0)), .1)
+                    if k % 4 == 3 and lvl == 3: self.roll(bar, bpb - 1, bpb, 36, 92)
+                if perc and k == 0 and s >= 1: song.dr(t, CRASH, 78, 1.5)
+        # Vorspann: leiser Puls
+        if pulse:
+            for bar in range(0, intro):
+                c = cm.get(bar)
+                if c is None or bar == 0: continue
+                shift = self.shifts.get(bar, 0); base = ctones(c, shift, (lo + hi) / 2 + 4); t = song.bar(bar)
+                for i in range(int(bpb)): song.add(pulse, t + i, .8, base[(0, 1, 2, 1)[i % 4]], hv(int(vel * .45)))

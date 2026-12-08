@@ -163,8 +163,14 @@ class Song:
         if verbose:
             print(f'OK {os.path.basename(out)} {len(body)/sr:.1f}s  RMS {np.sqrt((body**2).mean()):.3f}  Peak(dec) {np.abs(dec).max():.2f}  Naht {jump:.4f}<={step:.4f}')
 
+DEFAULT_SF2 = os.path.join(os.path.dirname(os.path.abspath(__file__)), '16-Bit_Game_Station.sf2')   # die Haus-SoundFont, im Repo gesichert
+
 def cli_paths(default_name):
-    """(sf2, out) aus argv; Ausgabe standardmäßig public/music/<default_name>."""
-    if len(sys.argv) < 2: raise SystemExit('Aufruf: python3 <track>.py <soundfont.sf2> [ausgabe.ogg]')
-    out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'music', default_name)
-    return sys.argv[1], out
+    """(sf2, out) aus argv. Aufruf: python3 <track>.py [soundfont.sf2] [ausgabe.ogg] — ohne SoundFont gilt die Haus-SoundFont
+    scripts/music/16-Bit_Game_Station.sf2; Ausgabe standardmäßig public/music/<default_name>."""
+    args = sys.argv[1:]
+    sf2 = DEFAULT_SF2
+    if args and args[0].lower().endswith(('.sf2', '.sf3')): sf2, args = args[0], args[1:]
+    if not os.path.exists(sf2): raise SystemExit('SoundFont nicht gefunden: ' + sf2)
+    out = args[0] if args else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'public', 'music', default_name)
+    return sf2, out

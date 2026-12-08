@@ -1,0 +1,31 @@
+{
+ "name": "cas",
+ "sheet": "cas.png",
+ "frameWidth": 26,
+ "frameHeight": 34,
+ "frames": 8,
+ "layout": "horizontal",
+ "axisX": 13.0,
+ "directions": [
+  "S",
+  "SE",
+  "E",
+  "NE",
+  "N",
+  "NW",
+  "W",
+  "SW"
+ ],
+ "directionNames": {
+  "S": "vorne",
+  "SE": "vorne-rechts",
+  "E": "rechts",
+  "NE": "hinten-rechts",
+  "N": "hinten",
+  "NW": "hinten-links",
+  "W": "links",
+  "SW": "vorne-links"
+ },
+ "degreesPerFrame": 45,
+ "note": "Richtung = wohin er schaut; S = zur Kamera (Original-Frame cas.png, 23x34, links 3 px Rand). Reihenfolge = Drehung im Kreis. Overworld-Sprite, Drehachse x=13."
+}

@@ -5826,5 +5826,77 @@
 "Jack, the Crooked Killer": {
 "id": "Jack_the_Crooked_Killer",
 "kind": "a"
+},
+"Loot the Princess": {
+"id": "Loot_the_Princess",
+"kind": "a"
+},
+"Off with His Head!": {
+"id": "Off_with_His_Head",
+"kind": "a"
+},
+"Party Crasher": {
+"id": "Party_Crasher",
+"kind": "a"
+},
+"Soul Absorption": {
+"id": "Soul_Absorption",
+"kind": "a"
+},
+"Unguarded Gate": {
+"id": "Unguarded_Gate",
+"kind": "a"
+},
+"You! Help!": {
+"id": "You_Help",
+"kind": "a"
+},
+"Disease Fairy Leprochaun": {
+"id": "Disease_Fairy_Leprochaun",
+"kind": "a"
+},
+"Leprochaun Token": {
+"id": "Leprochaun_Token",
+"kind": "a"
+},
+"Possessed Blade of Sinister Vengeance": {
+"id": "Possessed_Blade_of_Sinister_Vengeance",
+"kind": "a"
+},
+"Blessing of the Sun": {
+"id": "Blessing_of_the_Sun",
+"kind": "a"
+},
+"Bottomless Sand Hole": {
+"id": "Bottomless_Sand_Hole",
+"kind": "a"
+},
+"Metamorphosis of Serket": {
+"id": "Metamorphosis_of_Serket",
+"kind": "a"
+},
+"Hook-Up Haunting": {
+"id": "Hook_Up_Haunting",
+"kind": "a"
+},
+"Pyramid of Schemers": {
+"id": "Pyramid_of_Schemers",
+"kind": "a"
+},
+"Taunting Elephant": {
+"id": "Taunting_Elephant",
+"kind": "a"
+},
+"Reverse Prism": {
+"id": "Reverse_Prism",
+"kind": "a"
+},
+"Firework Cannon": {
+"id": "Firework_Cannon",
+"kind": "a"
+},
+"Tushu, the Knowledge Keeper": {
+"id": "Tushu_the_Knowledge_Keeper",
+"kind": "a"
 }
 }

@@ -214,8 +214,8 @@ const OTHERS = {};
 const othersOf = (sp) => { if (!OTHERS[sp]) { OTHERS[sp] = []; for (const l of Object.values(W.locations)) for (const o of (l.objects || [])) if (!o._amb && o.sprite === sp) OTHERS[sp].push(o); } return OTHERS[sp]; };
 const shown = (o, s) => { try { return typeof o.when === "function" ? !!o.when(s) : (typeof cmpCond === "function" ? cmpCond(s, o.when) : o.when == null); } catch (e) { return false; } };
 const busyElsewhere = (sp, s) => othersOf(sp).some(o => shown(o, s));
-// An Tag 5 läuft vorher der Bonfire Mixer an derselben Feuerstelle (52-bonfire.js): dort erst ab 22:10, sonst stünde sie leer
-const todLate = (s) => !!DAYS.todTonight(s) && (s.minutes >= (s.day === 5 ? 1330 : 1290) || s.minutes < 330);
+// Truth-or-Dare-Abend (Tag 3, 42-truth-or-dare.js): ab 21:30 sind Fionas Gäste an der Bonfire Pit
+const todLate = (s) => !!DAYS.todTonight(s) && (s.minutes >= 1290 || s.minutes < 330);
 // ── ABENDREGEL (Wunsch des Autors: „Abends, so ab acht, sollten die NPCs beginnen, sich in ihre Räume/Bungalows zu begeben …
 //    Man sollte spüren, dass Zeit vergeht“). Gilt für alle Plätze dieser Datei (active), für STORY.talkAt (99-talk-route.js
 //    wickelt jedes when ein) und setzt die Figuren dort ab, wo sie wohnen (Heim-Figuren, ebenfalls in 99-talk-route.js).
@@ -254,8 +254,8 @@ const EVE = (function () {
     willas: [17, 40], octavia: [34, 39], dom: [35, 40], sebastian: [32, 40], baraka: [18, 39], branden: null, thandi: null };
   const AWAY = new Set(["cati", "keoni", "tavita"]);                          // Commons ohne Bungalow (Steward, Proctor, Botin): nur Wohnbereich
   const OWN = { wren: ["design_lab"], saoirse: ["boathouse", "beach_cove"] };   // wohnen, wo sie arbeiten (Bibel schedule Night)
-  const STAFF = new Set(["camille", "odalys", "rox", "hana", "ashdown", "vivienne", "santangel", "helical", "blum", "okonkwo", "chuck", "silas",
-    "dex", "mika", "josie", "selene", "oru", "abel", "marrow", "isolde", "rex", "vicar"]);
+  const STAFF = new Set(["camille", "odalys", "rox", "hana", "ashdown", "vivienne", "santangel", "helical", "blum", "vicar", "chuck", "silas",
+    "dex", "mika", "josie", "selene", "oru", "abel", "marrow", "isolde", "rex"]);
   const NIGHT = { camille: 1440, josie: 1440, tavita: 1410 };                    // Nachtdienst: Krankenstation, Tresen, Laternenrunde
   const KIDS = { branden: [1140, 1140], georgie: [1200, 1230] };               // Branden (10) und Georgie (14) gehen früh hinein
   const COMMONS = ["commons_beach", "commons_room", "commons_kitchen", "commons_laundry", "commons_shore", "bonfire_pit"];
@@ -323,7 +323,7 @@ if (typeof DATA !== "undefined") {
     shirin: P("Shirin Daneshvar", "Shirin", "Pop Quiz", ["Great Detective Doq", "Timeless King Zi", "Friedhelm, the Misled Avenger"]),
     saoirse: P("Saoirse Flynn", "Saoirse", "Deepsea Terror", ["Teppes, the Deepsea Vampire", "Siphem, the Deepsea Demon", "Barker, the Monster Tamer"]),
     priya: P("Priya Raman", "Priya", "Pew-Pew!", ["Kazena, the Storming Rebel", "Bow Sniper Darge", "Treasure Huntress Semi"]),
-    willas: P("Willas Tann", "Willas", "Hot-Blood Overdrive", ["Tazune, the Angry Hot-Blood", "Bomb Berserker Bartas", "Luna, the Flame Fairy"]),
+    willas: P("Willas Tann", "Willas", "Suicide Bombers", ["Ida, the Adept of Destruction", "Bomb Berserker Bartas", "Treasure Huntress Semi"]),
     imara: P("Imara Adeyemi", "Imara", "Double Entry", ["Krates, the Smartass", "Koperniko, the Stargazer", "Kassaran, Seer of Everything"]),
     pilar: P("Pilar Estévez", "Pilar", "Full House", ["Pinta, the Singing Ship", "Tempeste Moana, the Rain Singer", "Alice, the Transfer Student"]),
     ophelia: P("Ophelia Capulet", "Ophelia", "Last Day", ["Kazena, the Storming Rebel", "Damus, the Prophet of Apocalypse", "Pseudonia, the Skill Devourer"]),
@@ -396,7 +396,7 @@ const LOCKS = {
     ? "The lighthouse door is locked. VISITORS CLIMB BY THE KEEPER'S LEAVE. The keeper is right there, and he has not offered."
     : "The lighthouse door is locked. VISITORS CLIMB BY THE KEEPER'S LEAVE. No keeper in sight."],
   spectral__0: [NEVER, "Spectral Tower. BY INVITATION, the sign says, and the concierge behind the glass looks as if he means it."],
-  umbra__0: [NEVER, "Umbra House is boarded up and chained. A notice in a plastic sleeve: STRUCTURAL DAMAGE · NO ENTRY · BY ORDER. No date, no signature."],
+  umbra__0: [NEVER, "Umbra House is a building site behind a steel fence: RESTORATION WORKS · NO UNAUTHORIZED ENTRY. On the old gate, the old notice: STRUCTURAL DAMAGE · NO ENTRY · BY ORDER."],
   umbra__1: [NEVER, "The Old Observatory is padlocked. ASTRONOMY CLUB · CLEAR WEDNESDAYS."],
   radio__0: [NEVER, "A relay hut with a padlock and a warning sign. Nothing in there for me."],
   radio__1: [NEVER, "A store room, padlocked. Nothing in there for me."],
@@ -841,7 +841,8 @@ scene("amb_bex", {
     { jump: "out" },
     { label: "studio" },
     { when: (s)=>s.minutes >= 1080, text: "The ON AIR lamp is lit. Bex sits at the desk with a cup of something and a mouthful of gum, and talks to a camera as if it owed her money." },
-    { when: (s)=>s.minutes >= 1080, say: "bex", text: "\"Welcome back to the Top Deck. Tonight: who moved on the ladder, who didn't, and who is pretending they didn't care.\"" },
+    { when: (s)=>s.minutes >= 1080, say: "bex", text: "\"Present day. Present time.\" A beat, as if for a laugh only she can hear. \"Welcome back to the Top Deck. Tonight: who moved on the ladder, who didn't, and who is pretending they didn't care.\"" },
+    Object.assign(LEARN("bex_x_present_day"), { when: (s)=>s.minutes >= 1080 }),
     { when: (s)=>s.minutes < 1080, say: "bex", text: "\"Class. Ms. Laurent is making me say 'slams' with feeling. I said it with so much feeling she sent me out for water.\"" },
     { jump: "out" },
     { label: "bar" },
@@ -1383,7 +1384,7 @@ scene("amb_rana", {
     { label: "terraces" },
     { when: (s)=>s.minutes < 720, text: "Rana has the top terrace to herself, a deck spread out in six piles on the stone. She does not look up." },
     { when: (s)=>s.minutes >= 720, text: "The terraces are empty but for Rana, cross-legged under the one lamp that works, shuffling with her back to everybody." },
-    { when: ODD, say: "rana", text: "\"What? Busy.\" Then, before you can go: \"Twenty-two or twenty-three potions. Which. Don't say 'it depends'.\"" },
+    { when: ODD, say: "rana", text: "\"What? Busy.\" Then, before you can go: \"Twenty-two or twenty-three Potions. Which. Don't say 'it depends'.\"" },
     Object.assign(LEARN("rana_4"), { when: ODD }),
     { when: EVEN, say: "rana", text: "\"If you're here to stare, the view's better from the bottom step.\" A card flips. \"If you're here to test a deck, sit.\"" },
     Object.assign(LEARN("rana_like_3"), { when: EVEN }),
@@ -1761,7 +1762,7 @@ scene("amb_cas", {
     LEARN("cas_x_boats", "cas_1"),
     { jump: "out" },
     { label: "quad" },
-    { when: ODD, say: "cas", text: "\"And on the lawn, a second-year has played a potion into nothing at all, and the crowd, the crowd is... eating lunch. Tough room. Tough room.\"" },
+    { when: ODD, say: "cas", text: "\"And on the lawn, a second-year has played a Potion into nothing at all, and the crowd, the crowd is... eating lunch. Tough room. Tough room.\"" },
     { when: (s)=>EVEN(s) && !KNOWS(s, "cas_x_dream_final"), say: "cas", text: "\"One day I'll call a final in the Great Arena with Lilia Mann on the table and four thousand people breathing in at once. Today, it's a frisbee.\"" },
     { when: (s)=>EVEN(s) && KNOWS(s, "cas_x_dream_final"), say: "cas", text: "\"Still practicing for that final in the Great Arena, folks. Today, it's a frisbee.\"" },
     Object.assign(LEARN("cas_x_dream_final"), { when: EVEN }),

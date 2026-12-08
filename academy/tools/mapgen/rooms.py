@@ -1,0 +1,1322 @@
+# -*- coding: utf-8 -*-
+"""Rooms with real floor plans: a room is a set of floor cells (boxes, L and T shapes, bays, niches, cut corners,
+caves) plus inner walls with doorways. Walls are derived from the floor: a wall cell right above floor shows its
+lower face, the one above that its upper face, everything else that touches the room is wall top.
+
+Furniture is placed through put(), which refuses anything that would stand on a walkway or cut a part of the room
+off, so every layout stays walkable whatever the shape."""
+import random
+from pal import vnoise
+
+VOID = 15
+HANG = ('i_painting', 'i_board', 'i_poster', 'i_banner', 'i_clock', 'i_dart', 'i_window_curtain', 'i_map', 'i_starchart', 'i_notice', 'i_hoop',
+        'i_scoreboard', 'i_toolwall', 'i_oars', 'i_net', 'i_mural', 'i_gatebars', 'i_torch_in', 'i_curtain', 'i_hang_', 'i_mapx', 'i_win_')
+HANG2 = ('i_hang_', 'i_mapx')                               # second generation: drawn without the empty rows underneath, so they are hung higher
+FLOORRUG = ('i_rug', 'i_mat', 'towel')
+
+
+class Room:
+    def __init__(s, w, h, mat, floor, SM, D, seed, windows=True):
+        s.w, s.h, s.mat, s.floor, s.SM, s.D = w, h, mat, floor, SM, D
+        s.F, s.fl, s.B, s.used, s.keep, s.hung = set(), {}, set(), set(), set(), set()
+        s.objs, s.Z = [], {}
+        s.rnd = random.Random(seed * 7919 + 13)
+        s.hh, s.sm = vnoise(200 + seed)
+        s.windows = windows
+        s.ex = None
+        s.wallof = {}                                        # floor cell -> wall material of the wall above it (rooms of one house may differ)
+        s.winstyle, s.winstep, s.winoff = None, 4, 2         # window sprites (w3_interior) instead of the one window tile
+
+    def wallz(s, zone, mat):
+        x0, y0, x1, y1 = s.Z[zone] if isinstance(zone, str) else zone
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                s.wallof[(x, y)] = mat
+
+    # ── floor plan ──
+    def carve(s, x0, y0, x1, y1, zone=None, floor=None):
+        x0, y0, x1, y1 = max(1, x0), max(3, y0), min(s.w - 2, x1), min(s.h - 2, y1)
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                s.F.add((x, y))
+                if floor:
+                    s.fl[(x, y)] = floor
+        if zone:
+            s.Z[zone] = (x0, y0, x1, y1)
+        return (x0, y0, x1, y1)
+
+    def fill(s, x0, y0, x1, y1):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                s.F.discard((x, y))
+
+    def box(s):
+        return s.carve(1, 3, s.w - 2, s.h - 2, 'main')
+
+    def L(s, cw, ch, corner='tr'):
+        s.carve(1, 3, s.w - 2, s.h - 2)
+        if corner == 'tr':
+            s.fill(s.w - 1 - cw, 3, s.w - 2, 2 + ch)
+            s.Z['wing'] = (1, 3, s.w - 2 - cw, 2 + ch)
+        else:
+            s.fill(1, 3, cw, 2 + ch)
+            s.Z['wing'] = (1 + cw, 3, s.w - 2, 2 + ch)
+        s.Z['main'] = (1, 3 + ch, s.w - 2, s.h - 2)
+
+    def alcove(s, aw, ad, ax=None):
+        ax = (s.w - aw) // 2 if ax is None else ax
+        s.carve(1, 3 + ad, s.w - 2, s.h - 2, 'main')
+        s.carve(ax, 3, ax + aw - 1, 2 + ad, 'alc')
+
+    def bays(s, n, depth=3, pier=1):
+        s.carve(1, 3 + depth, s.w - 2, s.h - 2, 'main')
+        W = s.w - 2
+        bw = (W - (n - 1) * pier) // n
+        x = 1 + (W - (n * bw + (n - 1) * pier)) // 2
+        for i in range(n):
+            s.carve(x, 3, x + bw - 1, 2 + depth, 'bay%d' % i)
+            x += bw + pier
+
+    def splitv(s, xs, dy, dh=2, floor_b=None):
+        s.carve(1, 3, s.w - 2, s.h - 2)
+        s.fill(xs, 3, xs, s.h - 2)
+        for y in range(dy, dy + dh):
+            s.F.add((xs, y))
+            s.keep.update({(xs, y), (xs - 1, y), (xs + 1, y)})
+        s.Z['a'] = (1, 3, xs - 1, s.h - 2)
+        s.Z['b'] = (xs + 1, 3, s.w - 2, s.h - 2)
+        if floor_b:
+            for y in range(3, s.h - 1):
+                for x in range(xs + 1, s.w - 1):
+                    s.fl[(x, y)] = floor_b
+
+    def splith(s, ys, dx, dw=2, floor_back=None):
+        s.carve(1, 3, s.w - 2, s.h - 2)
+        s.fill(1, ys, s.w - 2, ys + 2)
+        for x in range(dx, dx + dw):
+            for y in range(ys - 1, ys + 4):
+                if ys <= y <= ys + 2:
+                    s.F.add((x, y))
+                s.keep.add((x, y))
+        s.Z['back'] = (1, 3, s.w - 2, ys - 1)
+        s.Z['front'] = (1, ys + 3, s.w - 2, s.h - 2)
+        if floor_back:
+            for y in range(3, ys):
+                for x in range(1, s.w - 1):
+                    s.fl[(x, y)] = floor_back
+
+    def octagon(s, c):
+        for y in range(3, s.h - 1):
+            i = max(0, c - (y - 3), c - ((s.h - 2) - y))
+            s.carve(1 + i, y, s.w - 2 - i, y)
+        s.Z['main'] = (1, 3, s.w - 2, s.h - 2)
+        s.Z['mid'] = (1 + c, 3, s.w - 2 - c, s.h - 2)
+
+    def cross(s, cw, ct, cb):
+        s.carve(1 + cw, 3, s.w - 2 - cw, s.h - 2, 'main')
+        s.carve(1, 3 + ct, cw, s.h - 2 - cb, 'left')
+        s.carve(s.w - 1 - cw, 3 + ct, s.w - 2, s.h - 2 - cb, 'right')
+
+    def niches(s, nd, spans):
+        """A box whose side walls open into niches nd deep over the given row spans."""
+        s.carve(1 + nd, 3, s.w - 2 - nd, s.h - 2, 'main')
+        for k, (ya, yb) in enumerate(spans):
+            s.carve(1, ya, nd, yb, 'nl%d' % k)
+            s.carve(s.w - 1 - nd, ya, s.w - 2, yb, 'nr%d' % k)
+
+    def cave(s):
+        cx, cy, rx, ry = s.w / 2, (s.h + 2) / 2, (s.w - 2) / 2, (s.h - 4) / 2
+        for y in range(3, s.h - 1):
+            for x in range(1, s.w - 1):
+                dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+                if dx * dx + dy * dy < 0.62 + 0.55 * s.sm(x * 0.31, y * 0.31):
+                    s.F.add((x, y))
+        s.carve(s.w // 2 - 2, s.h - 5, s.w // 2 + 1, s.h - 2)
+        s.Z['main'] = (1, 3, s.w - 2, s.h - 2)
+
+    def wallh(s, y, x0, x1, doors=()):
+        """An inner wall across rows y..y+2 from x0 to x1; every door is two cells wide starting at the given x."""
+        s.fill(x0, y, x1, y + 2)
+        for dx in doors:
+            for x in (dx, dx + 1):
+                for yy in range(y - 1, y + 4):
+                    if y <= yy <= y + 2:
+                        s.F.add((x, yy))
+                    s.keep.add((x, yy))
+
+    def wallv(s, x, y0, y1, doors=()):
+        """An inner wall down column x; every door is two cells high starting at the given y."""
+        s.fill(x, y0, x, y1)
+        for dy in doors:
+            for y in (dy, dy + 1):
+                s.F.add((x, y))
+                s.keep.update({(x, y), (x - 1, y), (x + 1, y)})
+
+    def refloor(s, zone, floor):
+        x0, y0, x1, y1 = zone
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                s.fl[(x, y)] = floor
+
+    def over(s, name, tx, ty):
+        """Stands a small piece on top of something already placed (a lamp on a stage)."""
+        if name in s.SM:
+            s.objs.append((name, tx * 16 + 8, ty * 16 + 16))
+
+    def seat(s, name, cells, d=None):
+        for x, y in cells:
+            s.put(s.v(name, d) if d else name, x, y, solid=False)
+
+    def exit(s, want=None):
+        want = s.w // 2 if want is None else want
+        c = [x for x in range(2, s.w - 1) if (x, s.h - 2) in s.F and (x - 1, s.h - 2) in s.F]
+        s.ex = min(c, key=lambda x: abs(x - want))
+        for x in (s.ex - 1, s.ex):
+            for y in range(s.h - 4, s.h - 1):
+                s.keep.add((x, y))
+        # keep only what the way out reaches
+        seen = s._reach(set())
+        s.F = seen
+
+    def _reach(s, extra):
+        st = (s.ex, s.h - 2)
+        seen, q = {st}, [st]
+        while q:
+            x, y = q.pop()
+            for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if n in s.F and n not in seen and n not in s.B and n not in extra:
+                    seen.add(n)
+                    q.append(n)
+        return seen
+
+    # ── furniture ──
+    def has(s, name):
+        return name in s.SM
+
+    def v(s, name, d):
+        """The piece turned to face d ('e', 'w', 'n', 'se' ...), if it exists in that direction."""
+        return name + '_' + d if name and name + '_' + d in s.SM else name
+
+    def pick(s, *names):
+        for n in names:
+            if n in s.SM:
+                return n
+        return None
+
+    def cells(s, name, tx, ty):
+        m = s.SM[name]
+        fw, fd = max(1, m[4]), max(1, m[5])
+        return [(x, y) for y in range(ty - fd + 1, ty + 1) for x in range(tx - (fw - 1) // 2, tx - (fw - 1) // 2 + fw)]
+
+    def put(s, name, tx, ty, solid=True, loose=False):
+        """Stands a piece with its footprint's front row on (tx, ty). False if it does not fit there."""
+        if name is None or name not in s.SM:
+            return False
+        m = s.SM[name]
+        cs = s.cells(name, tx, ty)
+        if any(c not in s.F or c in s.used or (c in s.keep and solid) for c in cs):
+            return False
+        if solid and not loose:
+            free = len(s.F) - len(s.B) - len(cs)
+            if len(s._reach(set(cs))) != free:
+                return False
+        fw = max(1, m[4])
+        s.objs.append((name, tx * 16 + (8 if fw % 2 else 16), ty * 16 + 16))
+        s.used.update(cs)
+        if solid:
+            s.B.update(cs)
+        return True
+
+    def putl(s, name, xl, ty, **k):
+        if name not in s.SM:
+            return False
+        return s.put(name, xl + (max(1, s.SM[name][4]) - 1) // 2, ty, **k)
+
+    def rug(s, name, tx, ty):
+        if name in s.SM and (tx, ty) in s.F:
+            s.objs.append((name, tx * 16 + 8, ty * 16 + 16))
+
+    def hang(s, name, x, y):
+        """Hangs a flat piece on the wall face whose lower cell is (x, y)."""
+        if name not in s.SM or (x, y) in s.F or (x, y + 1) not in s.F:
+            return False
+        wd = (s.SM[name][2] + 15) // 16
+        cols = range(x - (wd - 1) // 2, x - (wd - 1) // 2 + wd)
+        if any((c, y) in s.hung or (c, y) in s.F or (c, y + 1) not in s.F for c in cols):
+            return False
+        s.hung.update((c, y) for c in cols)
+        s.objs.append((name, x * 16 + (8 if wd % 2 else 16), y * 16 + (9 if name.startswith(HANG2) else 16)))
+        return True
+
+    def width(s, name):
+        m = s.SM[name]
+        return (m[2] + 15) // 16 if name.startswith(HANG) else max(1, m[4])
+
+    def back(s, zone, names, y=None):
+        """Spreads pieces along the back wall of a zone: wall pieces hang, furniture stands under the wall."""
+        x0, y0, x1, y1 = s.Z[zone] if isinstance(zone, str) else zone
+        y = y0 if y is None else y
+        xs = [x for x in range(x0, x1 + 1) if (x, y) in s.F and (x, y - 1) not in s.F]
+        names = [n for n in names if n and n in s.SM]
+        if not xs or not names:
+            return
+        span = xs[-1] - xs[0] + 1
+        while names and sum(s.width(n) for n in names) > span:
+            names.pop()
+        gap = (span - sum(s.width(n) for n in names)) / (len(names) + 1.0)
+        pos = xs[0] + gap
+        for n in names:
+            xl = int(round(pos))
+            wd = s.width(n)
+            for d in (0, 1, -1):
+                if n.startswith(HANG):
+                    if s.hang(n, xl + d + (wd - 1) // 2, y - 1):
+                        break
+                elif s.putl(n, xl + d, y + max(1, s.SM[n][5]) - 1):
+                    break
+            pos += wd + gap
+
+    def side(s, zone, lr, names, ya=None, yb=None):
+        """Stands pieces along the left or right wall of a zone, top to bottom."""
+        x0, y0, x1, y1 = s.Z[zone] if isinstance(zone, str) else zone
+        ya, yb = (y0 + 1 if ya is None else ya), (y1 if yb is None else yb)
+        names = [s.v(n, 'e' if lr == 'L' else 'w') for n in names if n and n in s.SM and not n.startswith(HANG)]
+        if not names:
+            return
+        tot = sum(max(1, s.SM[n][5]) for n in names)
+        gap = max(0.0, (yb - ya + 1 - tot) / (len(names) + 1.0))
+        pos = ya + gap
+        for n in names:
+            fw, fd = max(1, s.SM[n][4]), max(1, s.SM[n][5])
+            xl = x0 if lr == 'L' else x1 - fw + 1
+            ty = int(round(pos)) + fd - 1
+            for d in (0, 1, -1):
+                if s.putl(n, xl, ty + d):
+                    break
+            pos += fd + gap
+
+    def grid(s, zone, name, sx, sy, chair=None, mx=1, my=1, nx=99, ny=99):
+        x0, y0, x1, y1 = s.Z[zone] if isinstance(zone, str) else zone
+        if name not in s.SM:
+            return 0
+        fw, fd = max(1, s.SM[name][4]), max(1, s.SM[name][5])
+        cd = 1 if chair else 0
+        chair = s.v(chair, 'n')                               # chairs in front of a table are seen from behind
+        nx = min(nx, max(0, (x1 - x0 + 1 - 2 * mx - fw) // sx + 1))
+        ny = min(ny, max(0, (y1 - y0 + 1 - 2 * my - fd - cd) // sy + 1))
+        ox = x0 + mx + ((x1 - x0 + 1 - 2 * mx) - ((nx - 1) * sx + fw)) // 2
+        oy = y0 + my + ((y1 - y0 + 1 - 2 * my) - ((ny - 1) * sy + fd + cd)) // 2
+        n = 0
+        for j in range(ny):
+            for i in range(nx):
+                xl, ty = ox + i * sx, oy + j * sy + fd - 1
+                if s.putl(name, xl, ty):
+                    n += 1
+                    if chair:
+                        for k in range(fw):
+                            if fw < 3 or k != 1:
+                                s.put(chair, xl + k, ty + 1, solid=False)
+        return n
+
+    def corners(s, zone, names):
+        x0, y0, x1, y1 = s.Z[zone] if isinstance(zone, str) else zone
+        for n, (x, y) in zip(names, ((x0, y1), (x1, y1), (x0, y0), (x1, y0))):
+            if n:
+                s.put(n, x, y)
+
+    def scatter(s, names, n):
+        """Fills free spots along the walls with small pieces."""
+        names = [k for k in names if k in s.SM]
+        if not names:
+            return
+        c = [p for p in sorted(s.F) if p not in s.used and p not in s.keep and
+             (((p[0] - 1, p[1]) not in s.F) or ((p[0] + 1, p[1]) not in s.F) or ((p[0], p[1] - 1) not in s.F))]
+        s.rnd.shuffle(c)
+        k = 0
+        for x, y in c:
+            if k >= n:
+                break
+            if any((x + dx, y + dy) in s.B for dx in (-1, 0, 1) for dy in (-1, 0, 1)) and s.rnd.random() < 0.6:
+                continue
+            nm = names[k % len(names)]
+            if max(1, s.SM[nm][4]) == 1 and max(1, s.SM[nm][5]) == 1 and s.put(nm, x, y):
+                k += 1
+
+    def walls(s, names, n):
+        """Hangs pieces on free wall faces."""
+        names = [k for k in names if k in s.SM]
+        c = [(x, y - 1) for (x, y) in sorted(s.F) if (x, y - 1) not in s.F and (x, y - 1) not in s.hung]
+        s.rnd.shuffle(c)
+        k = 0
+        for x, y in c:
+            if k >= n or not names:
+                break
+            if any((x + d, y) in s.hung for d in (-2, -1, 1, 2)):
+                continue
+            # not behind tall furniture
+            if (x, y + 1) in s.B:
+                continue
+            if s.hang(names[k % len(names)], x, y):
+                k += 1
+
+    def water(s, x0, y0, x1, y1, tile='spring0'):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                if (x, y) in s.F and (x, y) not in s.keep:
+                    s.fl[(x, y)] = tile
+                    s.B.add((x, y))
+                    s.used.add((x, y))
+
+    # ── result ──
+    def done(s, flip=False):
+        w, h, D = s.w, s.h, s.D
+        F = s.F
+        deco = [[0] * w for _ in range(h)]
+        block = [[True] * w for _ in range(h)]
+        face = {}
+        for y in range(h):
+            for x in range(w):
+                if (x, y) in F:
+                    continue
+                if (x, y + 1) in F:
+                    face[(x, y)] = 'base'
+                elif (x, y + 2) in F:
+                    face[(x, y)] = 'top'
+        wins, wcell = [], []
+        for y in range(h):
+            for x in range(w):
+                p = (x, y)
+                if p in F:
+                    f = s.fl.get(p)
+                    f = f or s.floor
+                    nm = f if f in D else f + str(int(s.hh(x, y) * 2))
+                    suf = ('s' if (x, y - 1) not in F else '') + ('l' if ((x + 1, y) if flip else (x - 1, y)) not in F else '')
+                    deco[y][x] = D.get(nm + '_' + suf, D[nm]) if suf else D[nm]
+                    block[y][x] = p in s.B
+                elif p in face:
+                    k = face[p]
+                    if s.winstyle:                           # window sprites go where no tall piece stands in front, a few cells apart
+                        wok = (x, y + 2) not in s.B and not any(wy == y and x - wx < s.winstep for wx, wy in wcell)
+                    else:
+                        wok = (x + s.winoff) % s.winstep == 0
+                    win = (s.windows and k == 'top' and (s.winstyle or s.mat in ('plaster', 'white')) and wok and face.get((x - 1, y)) == 'top' and face.get((x + 1, y)) == 'top'
+                           and not any((x + d, y + 1) in s.hung for d in (-1, 0, 1)) and not any((x, yy) in F for yy in range(0, y)))
+                    mat = s.wallof.get((x, y + 1 if k == 'base' else y + 2), s.mat)
+                    if win and s.winstyle:
+                        wn = s.winstyle[len(wins) % len(s.winstyle)]
+                        wide = s.SM[wn][2] > 16
+                        if not wide or (face.get((x + 2, y)) == 'top' and not (x + 2, y + 1) in s.hung):
+                            wins.append((wn, x * 16 + (16 if wide else 8), y * 16 + 24))
+                            wcell.append((x + (1 if wide else 0), y))
+                        win = False
+                    deco[y][x] = D['w_window'] if win else D['w_%s_%s' % (mat, k)]
+                elif any((x + dx, y + dy) in F or (x + dx, y + dy) in face for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+                    deco[y][x] = D['w_cap'] if (x, y + 1) in face or 'w_capm' not in D else D['w_capm']
+        for x in (s.ex - 1, s.ex):
+            deco[h - 1][x] = D['f_mat']
+            block[h - 1][x] = False
+        objs, ex = s.objs + wins, s.ex
+        if flip:
+            deco = [r[::-1] for r in deco]
+            block = [r[::-1] for r in block]
+            objs = [(n, w * 16 - x, y) for n, x, y in objs]
+            ex = w - ex
+        return {'w': w, 'h': h, 'terr': [[VOID] * w for _ in range(h)], 'deco': deco, 'block': block, 'objs': objs, 'spawn': (ex, h - 2)}
+
+
+P4 = ['i_painting0', 'i_painting1', 'i_painting2', 'i_painting3']
+POST = ['i_poster0', 'i_poster1', 'i_poster2', 'i_poster3']
+# kind -> (wall material, floor)
+STYLE = {
+    'library': ('wood', 'f_wood'), 'hall': ('plaster', 'f_wood'), 'class': ('plaster', 'f_wood'), 'lab': ('white', 'f_check'), 'studio': ('stone', 'f_carpet_blue'),
+    'dining': ('plaster', 'f_check'), 'lounge': ('plaster', 'f_wood'), 'council': ('wood', 'f_carpet_blue'), 'offices': ('plaster', 'f_wood'), 'office': ('wood', 'f_carpet_red'),
+    'workshop': ('wood', 'f_wood'), 'clinic': ('white', 'f_check'), 'gym': ('wood', 'f_wood'), 'baths': ('white', 'f_check'), 'shop': ('plaster', 'f_wood'),
+    'theatre': ('brick', 'f_carpet_red'), 'dorm': ('stone', 'f_carpet_blue'), 'manor': ('stone', 'f_wood'), 'kitchen': ('wood', 'f_wood'), 'cafe': ('plaster', 'f_check'),
+    'bar': ('wood', 'f_wood'), 'arcade': ('brick', 'f_carpet_green'), 'storage': ('wood', 'f_stone'), 'inn': ('plaster', 'f_wood'), 'bungalow': ('wood', 'f_wood'),
+    'towerroom': ('stone', 'f_stone'), 'lobby': ('white', 'f_check'), 'arena': ('stone', 'f_stone'), 'duelroom': ('white', 'f_check'), 'observatory': ('stone', 'f_stone'),
+    'greenhouse': ('white', 'f_stone'), 'works': ('brick', 'f_stone'), 'vault': ('stone', 'f_stone'), 'cave': ('rockw', 'f_cave'), 'jobs': ('white', 'f_check'), 'ferrylounge': ('white', 'f_wood'),
+    # the wider island (world_plan.py)
+    'home': ('plaster', 'f_wood'), 'church': ('white', 'f_stone'), 'chapel': ('white', 'f_stone'), 'mill': ('stone', 'f_wood'),
+}
+
+
+def build_room(kind, name, SM, D, seed=0, rid=None):
+    import rooms2
+    rid = rid or '%s#%d' % (name, seed)
+    if kind == 'salon':                                      # Sal's Barbershop: authored by hand (w5_salon.py)
+        import w5_salon
+        return w5_salon.room(name, rid, SM, D, seed)
+    if kind in rooms2.KINDS:                                 # the houses and trades of the wider island: rooms2.py
+        return rooms2.build(kind, name, rid, SM, D, seed)
+    mat, floor = STYLE[kind]
+    v = seed % 4
+    flip = False
+
+    def mk(w, h, windows=True, mat_=None, floor_=None):
+        return Room(w, h, mat_ or mat, floor_ or floor, SM, D, seed, windows)
+
+    if kind == 'library':
+        # reading room with three shelf bays, long tables, the stairs to the galleries; the card archive behind an inner wall
+        R = mk(31, 17)
+        R.carve(1, 6, 22, 15, 'main')
+        for i, x in enumerate((2, 9, 16)):
+            R.carve(x, 3, x + 5, 5, 'bay%d' % i)
+        R.carve(23, 3, 29, 15)
+        R.wallv(23, 3, 15, doors=[6])
+        arch = R.Z['arch'] = (24, 3, 29, 15)
+        R.refloor(arch, 'f_stone')
+        R.exit(12)
+        R.back('bay0', ['i_books'] * 3)
+        R.putl('i_stairs', 9, 4)
+        R.back((11, 3, 14, 5), ['i_books', 'i_goods'])
+        R.back('bay2', ['i_goods'] * 3)                     # the binder shelves
+        R.put('i_lowshelf', 2, 5)
+        R.put('i_globe', 21, 5)
+        m = R.Z['main']
+        R.fill(6, 9, 6, 11)
+        R.fill(17, 9, 17, 11)                               # two free-standing wall blocks between the stacks
+        R.grid((1, 8, 5, m[3]), 'i_books', 3, 3, mx=0, my=1)
+        R.grid((18, 8, 22, m[3]), 'i_goods', 3, 3, mx=0, my=1)
+        for y in (8, 11):                                   # two long reading tables
+            R.putl('i_table', 9, y)
+            R.putl('i_table', 11, y)
+            R.putl('i_table', 13, y)
+            R.seat('i_chair', [(x, y + 1) for x in range(9, 15)], 'n')
+        R.put('i_floorlamp', 8, 8)
+        R.put('i_floorlamp', 15, 11)
+        R.putl('i_desk', R.ex + 2, m[3] - 1)
+        R.put('i_filing', R.ex + 4, m[3] - 1)
+        R.put('i_armchair_red', R.ex - 4, m[3])
+        R.rug('i_rug_red', R.ex, m[3] - 1)
+        R.corners('main', ['i_plant', None])
+        # archive: flat drawers, glass cases, the framed sheet, the dehumidifier
+        R.back(arch, ['i_drawers', 'i_drawers', 'i_painting0', 'i_drawers', 'i_drawers'])
+        R.putl('i_cardcase', 26, 8)
+        R.putl('i_curio', 26, 11)
+        R.putl('i_cardcase', 26, 13)
+        R.side(arch, 'R', ['i_drawers', 'i_cardcase', 'i_drawers'], 6, 13)
+        R.side(arch, 'L', ['i_drawers', 'i_drawers'], 10, 14)
+        R.put('i_cooler', 29, 15)
+        R.walls(['i_map', 'i_clock', 'i_notice'], 3)
+    elif kind == 'hall':
+        # amphitheatre: the pit with the demonstration board at the back, rows of benches widening and rising towards the doors
+        R = mk(24, 17)
+        R.carve(7, 3, 16, 8, 'pit')
+        R.carve(4, 9, 19, 10)
+        R.carve(1, 11, 22, 15)
+        R.Z['main'] = (1, 11, 22, 15)
+        R.exit(12)
+        R.hang('i_board', 9, 2)
+        R.hang('i_board', 13, 2)
+        R.put('i_dais', 11, 6) or R.putl('i_duel', 11, 5)
+        R.put('i_lectern', 16, 5)
+        R.put('i_deskpc', 7, 4)
+        pw = R.v('i_pew', 'n')
+        for y, xs in ((8, (8, 13)), (10, (5, 8, 13, 16)), (12, (2, 5, 8, 13, 16, 19)), (14, (2, 5, 16, 19))):
+            for x in xs:
+                R.putl(pw, x, y)
+        for x, y in ((5, 8), (18, 8), (2, 10), (21, 10)):   # framed final boards on the stepped walls
+            R.hang(P4[(x + y) % 4], x, y)
+        R.hang('i_clock', 3, 10)
+        R.hang('i_banner_blue', 7, 2)
+        R.hang('i_banner_red', 16, 2)
+    elif kind == 'class':
+        R = mk(19, 14)
+        R.L(5, 4, 'tr')
+        R.exit()
+        for x in (2, 6, 10):                                # the wall-length blackboard
+            R.hang('i_board', x, 2)
+        R.put('i_lectern', 3, 4)
+        R.put('i_tripod', 9, 4)                             # the projector
+        R.grid((1, 6, 16, 12), 'i_duel', 4, 2, chair='i_chair', mx=1, my=0)
+        R.putl('i_lowshelf', 16, 7)                         # the shelf of rulebooks
+        R.put('i_plant', 17, 12)
+        R.put('i_plant', 1, 12)
+    elif kind == 'lab':
+        # one long loft: pinboards, drawer wall, printer and cutter along the back, playtest tables along the front
+        R = mk(25, 12)
+        R.box()
+        R.exit(12)
+        for x in (1, 3, 5):
+            R.hang('i_notice', x, 2)
+        for x in range(8, 14):
+            R.put('i_drawers', x, 3)
+        R.putl('i_press', 15, 4)                            # wide-format printer
+        R.putl('i_workbench', 19, 3)                        # cutter bench
+        R.put('i_microscope', 22, 3)
+        R.hang('i_poster2', 23, 2)
+        for x in (2, 6, 15, 19):
+            R.putl('i_table', x, 8)
+            R.seat('i_chair', [(x, 9), (x + 1, 9)], 'n')
+            R.seat('i_chair', [(x, 7), (x + 1, 7)])
+        R.put('i_floorlamp', 1, 10)
+        R.put('i_easel', 1, 5)
+        R.rug('towel_blue', 23, 10)                         # the sleeping bag in the corner
+        R.put('i_paper', 23, 8)
+        R.put('i_paper', 10, 9)
+    elif kind == 'studio':
+        R = mk(20, 13, windows=False)
+        R.splitv(13, 7, 2, floor_b='f_stone')
+        R.exit(10)
+        for x in (2, 5, 8):                                 # wall of monitors
+            R.putl('i_tv', x, 3)
+        R.put('i_spot', 1, 3)
+        R.put('i_spot', 12, 3)
+        R.putl('i_desk', 5, 6)                              # two-seat casters' desk
+        R.seat('i_chair', [(5, 5), (6, 5)])
+        for x in (3, 6, 9):
+            R.put('i_tripod', x, 8)                         # three cameras
+        R.seat('i_chair', [(x, 10) for x in range(2, 7)], 'n')
+        R.seat('i_chair', [(x, 11) for x in range(2, 7)], 'n')
+        R.back('b', ['i_shelf_metal', 'i_shelf_metal'])     # tape wall
+        R.side('b', 'R', ['i_console', 'i_console'], 6, 9)  # mixing desk behind the glass
+        R.seat('i_chair', [(17, 7)], 'e')
+        R.putl('i_deskpc', 14, 11)                          # replay booth
+        R.seat('i_chair', [(15, 10)])
+        R.walls(POST, 2)
+    elif kind == 'dining':
+        R = mk(24, 18)
+        R.splith(6, 17, 2, floor_back='f_stone')
+        R.exit()
+        R.back('back', ['i_fridge', 'i_kitchen', 'i_stove', 'i_sink', 'i_shelf_pots', 'i_cupboard', 'i_sacks'])
+        R.putl('i_counter_long', 2, 10)                     # the serving line
+        R.putl('i_counter', 7, 10)
+        R.hang('i_board', 10, 8)                            # menu board
+        for x, c in ((2, 'red'), (6, 'blue'), (14, 'teal'), (16, 'purple')):
+            R.hang('i_banner_' + c, x, 8)
+        R.putl('i_stairs', 20, 10)                          # up to the mezzanine
+        te = R.v('i_table', 'e')
+        for x in (3, 7, 16, 20):                            # long tables
+            for y in (13, 15):
+                if R.put(te, x, y):
+                    R.seat('i_chair', [(x - 1, y - 1), (x - 1, y)], 'e')
+                    R.seat('i_chair', [(x + 1, y - 1), (x + 1, y)], 'w')
+        R.put('i_vending', 22, 9)
+        R.put('i_cooler', 22, 12)
+        R.put('i_plant', 1, 16)
+        R.put('i_plant', 22, 16)
+    elif kind == 'lounge':
+        R = mk(23, 15)
+        R.niches(3, [(5, 8), (12, 13)])
+        R.exit()
+        R.back('main', ['i_cab_purple', 'i_cab_teal', 'i_backdrop', 'i_notice', 'i_notice', 'i_notice', 'i_vending'])
+        for z, c in (('nl0', 'red'), ('nr0', 'blue')):
+            q = R.Z[z]
+            R.back(z, ['i_window_curtain'])
+            R.putl('i_sofa_' + c, q[0], q[1] + 1)
+            R.putl('i_coffee', q[0], q[1] + 3)
+        R.putl('i_sofa_teal', 10, 7)
+        R.putl('i_coffee', 10, 9)
+        R.put('i_armchair_blue', 8, 9)                      # the beanbags
+        R.put('i_armchair_red', 14, 9)
+        R.put('i_armchair_red', 6, 6)
+        R.put('i_armchair_blue', 16, 6)
+        R.putl('i_duel', 5, 11)
+        R.seat('i_chair', [(5, 12), (6, 12)], 'n')
+        R.putl('i_duel', 16, 11)
+        R.seat('i_chair', [(16, 12), (17, 12)], 'n')
+        R.putl('i_sofa_blue', 1, 13)
+        R.putl('i_lowshelf', 20, 13)
+        R.rug('i_rug_blue', R.ex, 12)
+        R.walls(['i_poster0', 'i_poster1', 'i_clock'], 2)
+    elif kind == 'council':
+        R = mk(19, 14)
+        R.alcove(9, 3)
+        R.exit()
+        R.back('alc', ['i_painting0', 'i_painting1', 'i_banner_blue', 'i_painting2', 'i_painting3'])
+        R.putl('i_books', 1, 6)                             # the binder cabinet
+        R.putl('i_books', 3, 6)
+        R.putl('i_books', 14, 6)
+        R.hang('i_notice', 16, 5)
+        for x in (7, 9, 11):                                # horseshoe table, open towards the public chairs
+            R.putl('i_table', x, 7)
+        R.put(R.v('i_table', 'e'), 7, 9)
+        R.put(R.v('i_table', 'w'), 12, 9)
+        R.seat('i_chair', [(x, 6) for x in range(8, 12)])
+        R.seat('i_chair', [(6, 8), (6, 9)], 'e')
+        R.seat('i_chair', [(13, 8), (13, 9)], 'w')
+        R.seat('i_chair', [(x, 11) for x in (4, 5, 6, 7, 11, 12, 13, 14)], 'n')
+        R.put('i_plant', 1, 12)
+        R.put('i_plant', 17, 12)
+    elif kind == 'offices':
+        R = mk(23, 15)
+        R.bays(3, 4, 1)
+        R.exit()
+        for i in range(3):
+            z = R.Z['bay%d' % i]
+            R.back(z, [('i_books', 'i_filing', 'i_books')[i], ('i_painting1', 'i_map', 'i_notice')[i], ('i_filing', 'i_books', 'i_cupboard')[i]])
+            R.putl(('i_desk', 'i_deskpc', 'i_desk')[i], z[0] + 2, z[1] + 2)
+            R.put(R.v('i_chair', 'n'), z[0] + 3, z[1] + 3, solid=False)
+            R.put(('i_plant', 'i_globe', 'i_vase')[i], z[2], z[3])
+        R.putl('i_bench_in', 2, 10)                         # the waiting bench
+        R.putl('i_bench_in', 4, 10)
+        R.putl('i_coffee', 2, 13)                           # the tray
+        R.putl('i_trophy', 15, 13)                          # the long trophy case
+        R.putl('i_trophy', 17, 13)
+        R.putl('i_trophy', 19, 13)
+        R.side('main', 'R', ['i_cooler'], 8, 10)
+        R.hang('i_notice', 8, 6)
+        R.corners('main', ['i_plant', None])
+    elif kind == 'office':
+        R = mk(17, 13, floor_='f_carpet_blue')
+        R.alcove(7, 3)
+        R.exit()
+        a = R.Z['alc']
+        R.back('alc', ['i_window_curtain', 'i_window_curtain', 'i_window_curtain'])
+        R.put('i_armchair_blue', 8, a[3] - 1)
+        R.put('i_desk', 8, a[3])
+        R.putl('i_books', 1, 6)
+        R.hang('i_painting0', 4, 5)
+        R.hang('i_painting1', 12, 5)
+        R.hang('i_painting2', 14, 5)
+        R.hang('i_clock', 15, 5)
+        R.rug('i_rug_red', 8, 9)
+        R.seat('i_chair', [(8, a[3] + 2), (9, a[3] + 2)], 'n')
+        R.side('main', 'L', ['i_sofa_blue'], 8, 11)
+        R.putl('i_deskpc', 13, 9)                           # the secretary's desk
+        R.seat('i_chair', [(14, 10)], 'n')
+        R.put('i_filing', 15, 7)
+        R.put('i_globe', 15, 11)
+        R.put('i_plant', 1, 11)
+    elif kind == 'workshop':
+        R = mk(17, 12)
+        R.L(5, 3, 'tl')
+        R.exit(9)
+        R.back('wing', ['i_shelf_pots', 'i_stove', 'i_curio', 'i_books', 'i_shelf_pots'])
+        R.back((1, 6, 5, 6), ['i_poster0', 'i_cardtable', 'i_poster2'])
+        R.put('i_easel', 1, 8)
+        R.put('i_easel', 4, 8)
+        R.putl('i_roundtable', 7, 7)
+        R.seat('i_chair', [(7, 8), (8, 8)], 'n')
+        R.putl(R.v('i_bed_teal', 'w'), 14, 10)              # stands in for the hammock
+        R.put('i_armchair_red', 15, 7)
+        R.putl('stack', 11, 8)                              # towers of boxes
+        R.put('crate', 13, 6)
+        R.put('crate', 1, 10)
+        R.put('i_paper', 2, 10)
+        R.put('i_paper', 5, 10)
+        R.walls(P4 + POST, 5)
+    elif kind == 'clinic':
+        # front: the six curtained beds and the dispensary hatch; behind the inner wall: the long ward with its row of beds
+        R = mk(20, 15)
+        R.carve(1, 3, 18, 13)
+        R.wallh(7, 1, 18, doors=[15])
+        R.Z['ward'], R.Z['front'] = (1, 3, 18, 6), (1, 10, 18, 13)
+        R.exit(13)
+        for i in range(6):
+            x = 1 + i * 3
+            R.put('i_hbed', x, 4)
+            R.put('i_nightstand', x + 1, 3)
+            R.put('i_iv', x + 2, 3)
+        for i in range(6):
+            x = 1 + i * 2
+            R.put('i_hbed', x, 11)
+            if i < 5:
+                R.put(R.v('i_screen', 'e'), x + 1, 11)
+        R.hang('i_poster2', 12, 9)                          # the eye chart
+        R.hang('i_notice', 13, 9)
+        R.put(R.v('i_counter', 'w'), 17, 13)                # dispensary hatch with the medicine cabinets behind it
+        for y in (11, 12, 13):
+            R.put(R.v('i_medcab', 'w'), 18, y)
+        R.put('i_sink', 14, 10)
+        R.put('i_cooler', 1, 13)
+    elif kind == 'gym':
+        R = mk(25, 16)
+        R.splitv(18, 9, 2, floor_b='f_check')
+        R.exit(6)
+        R.back('a', ['i_hoop', 'i_scoreboard', 'i_notice', 'i_banner_red', 'i_hoop'])
+        R.side('a', 'L', ['i_bag', 'i_bag', 'i_bag'], 4, 9)
+        R.grid((3, 5, 9, 8), 'i_weights', 3, 2, mx=0, my=0)
+        R.putl('i_benchpress', 10, 5)
+        R.putl('i_horse', 14, 5)
+        for x in (11, 13):                                  # the ring of duel tables on rubber matting
+            for y in (11, 12):
+                R.rug('i_mat', x, y)
+        R.putl('i_duel', 12, 10)
+        R.putl('i_duel', 12, 13)
+        R.put(R.v('i_duel', 'e'), 10, 12)
+        R.put(R.v('i_duel', 'w'), 15, 12)
+        R.rug('i_mat', 2, 12)
+        R.rug('i_mat', 2, 13)
+        R.back('b', ['i_lockers', 'i_lockers'])
+        R.side('b', 'R', ['i_bench_in', 'i_towelrack', 'i_cooler'], 6, 13)
+        R.put('i_towelrack', 19, 13)
+    elif kind == 'baths':
+        if name == 'b_spa':
+            # bath hall with the steaming pool, the cold plunge and a row of tubs; the relaxation room behind an inner wall
+            R = mk(22, 14, mat_='wood')
+            R.carve(1, 3, 20, 12)
+            R.wallv(15, 3, 12, doors=[8])
+            R.Z['a'], R.Z['b'] = (1, 3, 14, 12), (16, 3, 20, 12)
+            R.refloor(R.Z['b'], 'f_wood')
+            R.exit(12)
+            R.water(2, 5, 8, 8)
+            R.water(11, 5, 13, 6)
+            R.back('a', ['i_towelrack', 'i_towelrack', 'i_notice', 'i_plant', 'i_lockers'])
+            for x in (1, 3, 5, 7):
+                R.putl('i_tub', x, 11)
+            R.put(R.v('i_counter', 'w'), 14, 12) or R.putl('i_counter', 10, 9)   # towel counter
+            R.rug('towel_red', 10, 8)
+            R.rug('towel_blue', 1, 4)
+            for x, y in ((17, 5), (19, 5), (17, 8), (19, 8), (17, 11), (19, 11)):
+                R.rug('i_mat', x, y)                        # reed mats
+            R.put('i_floorlamp', 16, 3)
+            R.put('i_floorlamp', 20, 3)
+            R.put('i_floorlamp', 20, 12)
+            R.put('i_plant', 16, 12)
+        else:
+            R = mk(21, 15)
+            R.L(6, 4, 'tr')
+            R.exit(5)
+            R.water(3, 5, 12, 12)
+            R.water(13, 9, 17, 12)
+            R.back('wing', ['i_towelrack', None, None, None, 'i_window_curtain', None, None, 'i_plant'])
+            R.back((15, 7, 19, 7), ['i_lockers', 'i_lockers'])
+            R.side('main', 'R', ['i_bench_in', 'i_towelrack'], 9, 13)
+            R.side('main', 'L', ['i_plant', 'i_bench_in'], 9, 13)
+            R.rug('towel_red', 2, 4)
+            R.rug('towel_blue', 13, 6)
+            R.scatter(['i_plant', 'i_vase', 'i_towelrack'], 3)
+    elif kind == 'shop':
+        R = mk(17, 13)
+        if name == 'b_cardshop':
+            R = mk(13, 19)
+            R.box()
+            R.exit(7)
+            R.back('main', ['i_books', 'i_goods', 'i_curio', 'i_books', 'i_boosters'])   # wall of binders, the case of things not for sale
+            for y in (6, 8, 10, 12):                            # eight tournament tables
+                for x in (2, 8):
+                    R.putl('i_duel', x, y)
+                    R.seat('i_chair', [(x, y + 1), (x + 1, y + 1)], 'n')
+            R.putl('i_counter', 1, 15)                          # glass counters of singles
+            R.putl('i_cardcase', 4, 15)
+            R.putl('i_cardcase', 6, 15)
+            R.put('i_cardrack', 11, 15)
+            R.put('crate', 11, 17)                              # long boxes of bulk
+            R.put('crate', 10, 17)
+            R.put('crate', 1, 17)
+            R.rug('i_rug_teal', R.ex - 1, 17)
+            R.walls(['i_poster2', 'i_poster3'], 1)
+        elif name == 'b_boutique':
+            R.alcove(5, 3, 10)
+            R.exit(6)
+            a = R.Z['alc']
+            R.back('alc', ['i_mirror', 'i_window_curtain', 'i_mannequin'])
+            R.rug('i_rug_red', a[0] + 2, a[3])
+            R.back('main', ['i_clothrack', 'i_clothrack', 'i_goods', None, None, None, None, None, 'i_wardrobe'])
+            R.putl('i_counter', 1, 9)
+            R.put('i_mannequin', 6, 9)
+            R.put('i_mannequin', 8, 10)
+            R.side('main', 'R', ['i_clothrack', 'i_shoes', 'i_drawers'], 7, 11)
+            R.put('i_plant', 1, 11)
+            R.walls(['i_poster1', 'i_clock'], 2)
+        elif name == 'b_pawn':
+            R.L(5, 3, 'tl')
+            R.exit(9)
+            R.back('wing', ['i_curio', 'i_curio', 'i_clock', 'i_trophy', 'i_wardrobe'])
+            R.back((1, 6, 5, 6), ['i_cardcase', 'i_chest'])
+            R.putl('i_counter', 7, 7)
+            R.side('main', 'R', ['i_globe', 'i_vase', 'i_floorlamp', 'i_chest'], 5, 11)
+            R.side('main', 'L', ['i_piano'], 9, 9)
+            R.put('i_drawers', 1, 11)
+            R.put('i_mirror', 3, 11)
+            R.rug('i_rug_red', R.ex, 10)
+            R.walls(['i_painting3', 'i_dart', 'i_painting1'], 2)
+        elif name == 'b_fish':
+            R = mk(17, 13, mat_='wood', floor_='f_stone')
+            R.L(5, 3, 'tr')
+            R.exit(6)
+            R.back('wing', ['i_net', 'i_goods', 'i_oars'])
+            R.putl('i_fishice', 2, 6)
+            R.putl('i_fishice', 6, 6)
+            R.back((11, 6, 15, 6), ['i_fishice', 'i_sink'])
+            R.putl('i_fishice', 2, 8)
+            R.side('main', 'R', ['crate', 'barrel', 'i_coil'], 8, 11)
+            R.side('main', 'L', ['i_anchor', 'barrel'], 9, 11)
+            R.putl('i_counter', 10, 9)                          # the end stall
+            R.put('crate', 4, 11)                               # the crate the cards are played on
+            R.put('i_stool', 3, 11, solid=False)
+            R.put('i_stool', 5, 11, solid=False)
+        else:
+            R.splith(5, 13, 2, floor_back='f_stone') if False else R.niches(2, [(6, 8)])
+            R.exit()
+            R.back('main', ['i_goods', 'i_boosters', 'i_mail', 'i_goods'])       # the mail window at the back
+            R.putl('i_counter', 3, 6)
+            R.putl('i_cardcase', 7, 6)                          # glass counter of dice
+            R.putl('i_display', 10, 6)
+            R.putl('i_display', 7, 9)
+            R.putl('i_display', 10, 9)
+            R.back('nl0', ['i_clothrack'])                      # uniform shirts
+            R.back('nr0', ['i_cardrack', 'i_cooler'])           # postcards
+            R.put('i_lowshelf', 3, 11)
+            R.putl('i_clothrack', 12, 11)
+            R.rug('i_rug_teal', R.ex, 10)
+            R.walls(POST, 2)
+    elif kind == 'theatre':
+        R = mk(24, 18, windows=False)
+        R.alcove(9, 3)
+        R.exit()
+        a = R.Z['alc']
+        R.hang('i_curtain', (a[0] + a[2]) // 2, 2)
+        R.put('i_stage', (a[0] + a[2]) // 2, a[1] + 1)
+        R.over('i_floorlamp', (a[0] + a[2]) // 2, a[1] + 1)   # the ghost light
+        m = R.Z['main']
+        R.back((1, m[1], a[0] - 2, m[1]), ['i_spot', 'i_clothrack', 'i_clothrack'])
+        R.back((a[2] + 2, m[1], 22, m[1]), ['i_clothrack', 'i_mannequin', 'i_spot'])
+        seat = R.pick('i_seats', 'i_pew')
+        R.grid((2, 8, 21, 15), seat, 4, 2, mx=1, my=0)
+        R.corners('main', ['i_plant', 'i_plant'])
+        R.walls(POST + ['i_torch_in', 'i_torch_in'], 4)
+    elif kind == 'dorm':
+        # lobby in front; behind the inner wall the common room and one of the twin rooms
+        R = mk(25, 17)
+        R.carve(1, 3, 23, 15)
+        R.wallh(8, 1, 23, doors=[8])
+        R.wallv(16, 3, 7, doors=[5])
+        R.Z['common'], R.Z['twin'], R.Z['front'] = (1, 3, 15, 7), (17, 3, 23, 7), (1, 11, 23, 15)
+        R.refloor(R.Z['common'], 'f_wood')
+        R.exit(12)
+        R.putl('i_kitchen', 1, 3)                           # kitchenette
+        R.hang('i_board', 6, 2)                             # the league board
+        R.put('i_jukebox', 9, 3)                            # karaoke machine
+        R.putl('i_sofa_blue', 11, 3)
+        R.put(R.v('i_sofa_blue', 'e'), 1, 7)
+        R.putl('i_table', 5, 6)                             # the big draft table, eight chairs
+        R.putl('i_table', 7, 6)
+        R.seat('i_chair', [(x, 5) for x in range(5, 9)])
+        R.seat('i_chair', [(x, 7) for x in range(5, 9)], 'n')
+        R.putl('i_tv', 12, 7)
+        R.put('i_bed_blue', 17, 4)                          # twin room: two beds, two desks, a sink
+        R.putl('i_desk', 18, 3)
+        R.put('i_sink', 20, 3)
+        R.putl('i_desk', 21, 3)
+        R.put('i_bed_teal', 23, 4)
+        R.seat('i_chair', [(18, 4), (22, 4)], 'n')
+        R.rug('i_rug_teal', 20, 7)
+        R.putl('i_mail', 1, 11)                             # wall of mailboxes
+        R.putl('i_mail', 4, 11)
+        R.hang('i_notice', 11, 10)
+        R.hang('i_gatebars', 14, 10)                        # the lift
+        R.putl('i_trophy', 17, 11)
+        R.putl('i_counter', 20, 13)                         # the desk
+        R.put(R.v('i_sofa_blue', 'e'), 1, 15)
+        R.putl('i_coffee', 2, 14)
+        R.put('i_plant', 23, 15)
+        R.put('i_plant', 23, 11)
+        R.rug('i_rug_blue', R.ex, 13)
+    elif kind == 'manor':
+        # front hall with the coat racks and the stair; behind the inner wall the duel room and one of the small rooms
+        R = mk(21, 17, windows=False)
+        R.carve(1, 3, 19, 15)
+        R.wallh(9, 1, 19, doors=[9])
+        R.wallv(14, 3, 8, doors=[7])
+        R.Z['duel'], R.Z['room'], R.Z['front'] = (1, 3, 13, 8), (15, 3, 19, 8), (1, 12, 19, 15)
+        R.exit()
+        R.back('duel', ['i_backdrop', 'i_notice', 'i_books', 'i_backdrop'])     # dust sheets, the calendar
+        R.grid((1, 5, 13, 8), 'i_duel', 4, 2, chair='i_chair', mx=1, my=0)
+        R.back('room', ['i_books', 'i_map', 'i_wardrobe'])
+        R.put('i_bed_teal', 19, 6)
+        R.putl('i_desk', 17, 8)
+        R.seat('i_chair', [(17, 7)])
+        for x in (1, 3, 5, 7, 11):                          # five rows of coat hooks
+            R.putl('i_clothrack', x, 12)
+        R.putl('i_stairs', 14, 13)
+        R.putl('i_backdrop', 17, 12)
+        R.putl('i_bench_in', 1, 15)
+        R.put('i_chest', 19, 15)
+    elif kind == 'kitchen':
+        R = mk(17, 12)
+        R.L(5, 3, 'tr')
+        R.exit(12)
+        R.back('wing', ['i_fridge', 'i_kitchen', 'i_stove', 'i_sink'])
+        R.back((11, 6, 15, 6), ['i_shelf_pots', 'i_radio'])
+        for x in (3, 5, 7):                                 # one long table with a bench on either side
+            R.putl('i_table', x, 8)
+            R.putl('i_bench_in', x, 7)
+            R.putl(R.v('i_bench_in', 'n'), x, 9)
+        R.side('main', 'R', ['i_sacks', 'barrel'], 8, 10)
+        R.put('i_sacks', 1, 10)
+        R.put('i_keg', 1, 6)
+        R.walls(P4 + P4, 5)                                 # the group photographs
+    elif kind == 'cafe':
+        R = mk(19, 13)
+        R.L(6, 3, 'tl')
+        R.exit(11)
+        R.back('wing', ['i_kitchen', 'i_shelf_pots', 'i_fridge'])
+        R.putl('i_counter_long', 8, 5)
+        R.putl('i_display', 14, 5)                          # the pastry case
+        for i in range(4):
+            R.put('i_stool', 9 + i, 6, solid=False)
+        R.hang('i_board', 3, 5)                             # chalkboard menu
+        R.put('i_plant', 6, 6)
+        tb = R.pick('i_roundtable', 'i_table')
+        R.grid((1, 7, 17, 11), tb, 4, 2, chair='i_chair', mx=1, my=0)
+        R.side('main', 'R', ['i_cooler', 'i_plant'], 8, 11)
+        R.walls(['i_poster3', 'i_clock', 'i_painting2'], 3)
+    elif kind == 'bar':
+        R = mk(20, 14, windows=False)
+        R.splitv(14, 9, 2, floor_b='f_stone')
+        R.exit(7)
+        R.back('a', ['i_barshelf', 'i_barshelf', 'i_dart', 'i_jukebox'])
+        R.putl('i_counter_long', 1, 6)
+        for i in range(5):
+            R.put('i_stool', 1 + i, 7, solid=False)
+        tb = R.pick('i_roundtable', 'i_table')
+        R.putl(tb, 1, 10)
+        R.seat('i_chair', [(1, 11), (2, 11)], 'n')
+        R.putl(tb, 9, 7)
+        R.seat('i_chair', [(9, 8), (10, 8)], 'n')
+        R.putl('i_duel', 11, 11)                            # the one felt-topped corner table
+        R.seat('i_chair', [(11, 12), (12, 12)], 'n')
+        R.seat('i_chair', [(11, 10), (12, 10)])
+        R.put('i_candles', 13, 5)
+        R.put('i_candles', 1, 12)
+        R.put('i_anchor', 4, 12)
+        R.back('b', ['i_keg', 'i_keg', 'i_shelf_metal'])
+        R.side('b', 'R', ['barrel', 'crate', 'barrel', 'i_sacks'], 6, 12)
+        R.put('i_keg', 15, 12)
+        R.walls(P4, 3)                                      # the pinned photographs
+    elif kind == 'arcade':
+        R = mk(22, 14, windows=False)
+        R.niches(2, [(6, 8)])
+        R.exit()
+        R.back('main', ['i_cab_purple', 'i_cab_teal', 'i_cab_red', 'i_cab_purple', 'i_cab_teal', 'i_cab_red', 'i_cab_purple', 'i_cab_teal', 'i_cab_red'])
+        R.grid((4, 6, 17, 7), 'i_cab_red', 3, 1, mx=0, my=0)
+        for x in (5, 8, 12, 15):                            # the line of old holo-pods
+            R.putl('i_altar', x, 9)
+        R.back('nl0', ['i_vending'])                        # stands in for the claw machine
+        R.back('nr0', ['i_cardrack', 'i_cooler'])
+        R.putl('i_pooltable', 3, 12)                        # stands in for air hockey
+        R.rug('i_mat', 8, 12)                               # dance pad
+        R.putl('i_counter', 16, 12)                         # ticket counter
+        R.put('i_stool', 15, 12, solid=False)
+        R.walls(POST, 3)
+    elif kind == 'storage':
+        R = mk(18, 12, windows=False)
+        R.L(5, 3, 'tl' if v % 2 else 'tr')
+        R.exit(8)
+        if name == 'b_boathouse':
+            R.back('wing', ['i_oars', 'board_rack', 'i_net', 'i_stairs'])    # boards, the ladder to the loft
+            R.put('boat_blue', 8, 7)
+            R.put('boat_teal', 12, 9)
+            R.side('main', 'L', ['i_anchor', 'i_coil', 'barrel'], 7, 10)
+            R.side('main', 'R', ['crate', 'i_coil', 'barrel', 'stack'], 7, 10)
+            R.walls(['i_net', 'i_oars'], 1)
+        else:
+            R.back('wing', ['i_toolwall', 'i_shelf_metal', 'i_cupboard'])
+            R.grid((3, 6, 14, 9), 'crate', 3, 2, mx=1, my=0)
+            R.side('main', 'L', ['i_sacks', 'barrel', 'i_sacks'], 7, 10)
+            R.side('main', 'R', ['stack', 'i_coil', 'i_anvil'], 7, 10)
+        R.scatter(['crate', 'barrel', 'i_sacks'], 3)
+    elif kind == 'inn':
+        R = mk(23, 15)
+        R.splitv(14, 8, 2, floor_b='f_carpet_red')
+        R.exit(7)
+        R.back('a', ['i_barshelf', 'i_fire', 'i_painting2', 'i_stairs'])
+        R.putl('i_counter', 1, 6)
+        tb = R.pick('i_roundtable', 'i_table')
+        R.grid((1, 8, 12, 12), tb, 4, 2, chair='i_chair', mx=0, my=0)
+        R.put('i_keg', 13, 5)
+        R.put('i_lectern', R.ex + 2, 13)                    # the guest book on the hall table
+        R.back('b', ['i_bed_red', 'i_nightstand', 'i_bed_blue', 'i_wardrobe'])
+        R.side('b', 'R', ['i_drawers', 'i_armchair_red', 'i_floorlamp'], 8, 13)
+        R.rug('i_rug_red', 18, 10)
+        R.put('i_shoes', 15, 13)
+        R.corners('a', ['i_plant', None])
+        R.walls(['i_window_curtain', 'i_clock', 'i_map'], 2)
+    elif kind == 'bungalow':
+        cols = ['blue', 'red', 'teal']
+        R = mk(15, 10)
+        R.box()
+        flip = (seed // 4) % 2 == 1
+        if name == 'bungalow7':                              # number 8 on the row: the laundry
+            R.exit(8)
+            R.back('main', ['i_sink', 'i_tub', 'i_tub', 'i_sink', 'i_cupboard', 'i_towelrack', 'i_lockers'])
+            R.put('clothesline', 4, 6, solid=False)
+            R.put('clothesline', 10, 6, solid=False)
+            R.putl('i_clothrack', 1, 8)
+            R.putl('i_bench_in', 11, 8)
+            R.put('i_sacks', 13, 6)
+            R.put('i_sacks', 4, 8)
+            R.walls(['i_notice', 'i_clock'], 1)
+        else:                                                # one long plank room: three beds, three footlockers, the desk by the window
+            R.exit(7)
+            foot = v % 2 == 1
+            for i in range(3):
+                x = 1 + i * 4
+                R.put('i_bed_' + cols[(seed + i) % 3], x, 4)
+                R.put('i_chest', x, 5) if foot else R.put('i_chest', x + 1, 3)
+                if foot and i < 2:
+                    R.put('i_nightstand', x + 1, 3) if i == v // 2 else None
+            R.hang('i_window_curtain', 13, 2)
+            R.putl('i_desk', 12, 3)
+            R.seat('i_chair', [(12, 4)], 'n')
+            R.hang('i_poster%d' % (seed % 4), 3 if foot else 7, 2)
+            R.hang('i_window_curtain', 7 if foot else 3, 2)
+            R.put(('i_shoes', 'i_plant', 'i_lowshelf', 'i_floorlamp')[v], 13 if v != 2 else 12, 8)
+            R.put(('i_floorlamp', 'i_shoes', 'i_plant', 'i_shoes')[v], 1, 8)
+            R.rug('i_rug_' + cols[(seed + 2) % 3], R.ex + 2, 7)
+    elif kind == 'towerroom':
+        R = mk(13, 13, windows=False)
+        R.octagon(2)
+        R.exit()
+        if name == 'lighthouse':
+            R.put('i_lens', 6, 7)
+            R.back('mid', ['i_map', 'i_stairs'])
+            R.side('main', 'L', ['i_coil', 'barrel'], 6, 9)
+            R.side('main', 'R', ['i_console', 'crate'][1:], 6, 9)
+            R.putl('i_desk', 8, 5)                              # the keeper's log
+        elif name == 'mast':
+            R.back('mid', ['i_radio', 'i_map', 'i_stairs'])
+            R.side('main', 'L', ['i_console', 'i_shelf_metal'][:1], 6, 7)
+            R.putl('i_console', 1, 7)
+            R.putl('i_shelf_metal', 10, 8)
+            R.put(R.v('i_chair', 'n'), 4, 5, solid=False)
+            R.put('crate', 2, 10)
+            R.putl('i_desk', 9, 10)                             # the logbook
+            R.put(R.v('i_chair', 'n'), 8, 10, solid=False)
+        else:
+            R.back('mid', ['i_gears', 'i_stairs'])
+            R.putl('i_gears', 1, 7)
+            R.putl('i_workbench', 8, 8)
+            R.put('crate', 2, 10)
+            R.put('i_coil', 10, 10)
+            R.put('i_anvil', 6, 8)
+        R.walls(['i_torch_in', 'i_torch_in', 'i_clock'], 2)
+    elif kind == 'lobby':
+        # the atrium with the fountain and the lift; behind an inner wall one of the suites (bedroom with duel table, bathroom)
+        R = mk(27, 17)
+        R.carve(1, 3, 25, 15)
+        R.wallv(18, 3, 15, doors=[7])
+        R.wallh(10, 19, 25, doors=[23])
+        R.Z['main'], R.Z['suite'], R.Z['bath'] = (1, 3, 17, 15), (19, 3, 25, 9), (19, 13, 25, 15)
+        R.refloor(R.Z['suite'], 'f_carpet_blue')
+        R.exit(9)
+        R.hang('i_gatebars', 9, 2)                          # the glass lift
+        for i, x in enumerate((2, 4, 6, 12, 14)):           # the captains' portraits
+            R.hang(P4[i % 4], x, 2)
+        R.hang('i_scoreboard', 16, 2)                       # the residents' board
+        R.put('fountain', 9, 10) or R.put('i_vase', 9, 9)
+        R.putl('i_counter', 1, 5)                           # concierge
+        R.put(R.v('i_sofa_blue', 'e'), 1, 11)
+        R.put(R.v('i_sofa_teal', 'w'), 17, 13)
+        R.put('i_plant', 1, 15)
+        R.put('i_plant', 17, 15)
+        R.put('i_vase', 17, 3)
+        R.back('suite', ['i_wardrobe', 'i_window_curtain', 'i_bed_teal', 'i_nightstand', 'i_window_curtain', 'i_lowshelf'])
+        R.putl('i_duel', 20, 8)
+        R.seat('i_chair', [(20, 9), (21, 9)], 'n')
+        R.put('i_armchair_blue', 25, 7)
+        R.putl('i_tub', 19, 13)
+        R.put('i_sink', 21, 13)
+        R.put('i_towelrack', 25, 13)
+        R.put('i_mirror', 22, 13)
+    elif kind == 'arena':
+        R = mk(31, 23, windows=False)
+        R.octagon(6)
+        R.exit()
+        cx = 15
+        tier = R.pick('i_tier', 'i_pew')
+        # ranks all round the floor: back wall, both flanks, and either side of the tunnel
+        for x in (7, 10, 18, 21):
+            R.putl(tier, x, 5)
+        for y in (11, 14):
+            R.putl(R.v(tier, 'e'), 1, y)
+            R.putl(R.v(tier, 'w'), 28, y)
+        for x in (7, 10, 19, 22):
+            R.putl(R.v(tier, 'n'), x, 19)
+        for x, c in ((13, 'red'), (15, 'blue'), (17, 'teal')):
+            R.hang('i_banner_' + c, x, 2)
+        if not R.put('i_dais', cx - 1, 12):                  # the raised duel stage
+            R.put('i_duel', cx, 11)
+        R.walls(['i_torch_in', 'i_gatebars', 'i_torch_in', 'i_scoreboard', 'i_torch_in', 'i_torch_in'], 6)
+        for x in (cx - 3, cx + 2):
+            R.put('i_trophy_big', x, 19) or R.put('statue', x, 19)
+        R.put('i_brazier', 6, 9)
+        R.put('i_brazier', 24, 9)
+        R.put('i_brazier', 6, 15)
+        R.put('i_brazier', 24, 15)
+        R.putl('i_counter', 13, 6)                          # the concourse stand
+    elif kind == 'duelroom':
+        R = mk(16, 13, windows=False)
+        R.octagon(3)
+        R.exit()
+        R.back('mid', ['i_scoreboard', 'i_console'])
+        R.rug('i_rug_blue', 8, 8)                           # the round dais
+        R.putl('i_duel', 7, 7)
+        R.put('i_armchair_blue', 8, 5)                      # the judge's chair
+        R.put(R.v('i_pew', 'e'), 1, 8)                      # two rows of witness benches
+        R.put(R.v('i_pew', 'e'), 3, 8)
+        R.put('i_spot', 4, 4)                               # projectors
+        R.put('i_spot', 12, 5)
+        R.put('i_spot', 13, 8)
+        R.walls(['i_banner_blue', 'i_banner_red'], 2)
+    elif kind == 'observatory':
+        R = mk(18, 14, windows=False)
+        R.octagon(3)
+        R.exit()
+        R.back('mid', ['i_starchart', 'i_board', 'i_stairs', 'i_starchart'])
+        R.put('i_telescope', 9, 8)
+        R.rug('i_rug_blue', 8, 10)
+        R.putl('i_orrery', 3, 7)
+        R.putl('i_desk', 13, 8)                             # the observing log
+        R.put(R.v('i_chair', 'n'), 14, 9, solid=False)
+        R.put('i_gears', 2, 9) or R.put('i_globe', 2, 9)    # the dome's crank
+        R.walls(['i_starchart', 'i_map', 'i_starchart'], 2)
+    elif kind == 'greenhouse':
+        R = mk(23, 13)
+        R.L(6, 3, 'tr')
+        R.exit(8)
+        R.back('wing', ['i_shelf_pots', 'i_sink', 'i_shelf_pots', 'i_cupboard'])
+        pl = ['i_plant', 'planter_pink', 'planter_yellow', 'i_plant', 'planter_white']
+        for j, y in enumerate((6, 8)):
+            for i in range(7):
+                R.put(pl[(i + j * 2) % 5], 2 + i * 2, y)
+        R.back((16, 6, 21, 6), ['i_workbench', 'i_stove'])  # potting bench, the stove
+        R.put('i_armchair_red', 20, 7)                      # the chair by the stove
+        R.side('main', 'R', ['i_sacks', 'barrel'], 9, 11)
+        R.side('main', 'L', ['i_vase', 'i_plant'], 9, 11)
+        for i in range(3):                                  # the rose bench
+            R.put('planter_pink', 12 + i * 2, 11)
+        R.put('i_plant', 18, 11)
+    elif kind == 'works':
+        # press floor with the two presses; the ink room and the manager's office behind inner walls
+        R = mk(26, 16, windows=False)
+        R.carve(1, 3, 24, 14)
+        R.wallv(17, 3, 14, doors=[5, 12])
+        R.wallh(8, 18, 24)
+        R.Z['a'], R.Z['off'], R.Z['ink'] = (1, 3, 16, 14), (18, 3, 24, 7), (18, 11, 24, 14)
+        R.refloor(R.Z['off'], 'f_wood')
+        R.exit(9)
+        R.back('a', ['i_gears', 'i_toolwall', 'i_shelf_metal', 'i_shelf_metal', 'i_shelf_metal'])   # the drying racks
+        R.putl('i_press', 2, 8)
+        R.putl('i_press', 8, 8)
+        R.putl('i_workbench', 12, 11)                       # stands in for the guillotine
+        for x, y in ((6, 8), (1, 10), (2, 10), (5, 11), (6, 12), (13, 7), (14, 7), (1, 14), (2, 14), (3, 14), (15, 14)):
+            R.put('i_paper', x, y)                          # drifts of sheets
+        R.put('stack', 13, 14)
+        R.back('off', ['i_filing', 'i_notice', 'i_books'])  # the wall calendar
+        R.putl('i_desk', 20, 6)
+        R.seat('i_chair', [(21, 7)], 'n')
+        R.put('i_chest', 24, 4)                             # the safe
+        R.back('ink', ['i_shelf_pots', 'i_flasks', 'i_shelf_pots'])
+        R.put('i_keg', 24, 13)
+        R.put('i_keg', 24, 14)
+        R.put('crate', 21, 14)
+        R.walls(['i_notice', 'i_clock', 'i_poster2'], 2)
+    elif kind == 'vault':
+        # a square hall, every wall mosaic; two benches face each other across the table with the inlaid board
+        R = mk(14, 12, windows=False)
+        R.box()
+        R.exit()
+        for x in (1, 3, 9, 11):
+            R.hang('i_mural', x, 2)
+        R.hang('i_gatebars', 6, 2)                          # the inner door
+        R.putl('i_bench_in', 6, 5)
+        R.put('duel_table', 6, 6) or R.putl('i_altar', 6, 6)
+        R.putl(R.v('i_bench_in', 'n'), 6, 7)
+    elif kind == 'jobs':
+        R = mk(13, 10)
+        R.box()
+        R.exit()
+        for x in (4, 6, 8):                                 # the cork wall
+            R.hang('i_notice', x, 2)
+        R.putl('i_cardcase', 1, 3)                          # the glass cases beside it
+        R.putl('i_cardcase', 10, 3)
+        R.putl('i_bench_in', 1, 7)
+        R.put('i_plant', 11, 8)
+        R.putl('i_table', 9, 6)
+        R.seat('i_chair', [(9, 7)], 'n')
+    elif kind == 'home':                                     # a house in town or out in the country: one lived-in room
+        hut = name in ('b_hut', 'b_lodge', 'b_farmhouse')
+        R = mk(15, 11, mat_='wood' if hut else None)
+        R.box()
+        R.exit(7)
+        flip = (seed // 4) % 2 == 1
+        cols = ['blue', 'red', 'teal']
+        if name == 'b_hut':                                  # a fisherman's or a herdsman's hut
+            R.back('main', ['i_stove', 'i_shelf_pots', 'i_net', 'i_cupboard', 'i_oars'][v % 2:][:4])
+            R.put('i_bed_' + cols[seed % 3], 12, 5)
+            R.putl('i_table', 3, 6)
+            R.seat('i_chair', [(3, 7)], 'n')
+            R.side('main', 'L', ['barrel', 'i_coil', 'crate'], 5, 8)
+            R.put('i_sacks', 12, 8)
+        else:
+            R.back('main', (['i_kitchen', 'i_stove', 'i_sink', 'i_cupboard', 'i_wardrobe'], ['i_fire', 'i_lowshelf', 'i_kitchen', 'i_sink', 'i_drawers'],
+                            ['i_wardrobe', 'i_kitchen', 'i_stove', 'i_shelf_pots', 'i_drawers'], ['i_cupboard', 'i_fire', 'i_kitchen', 'i_sink', 'i_lowshelf'])[v])
+            R.put('i_bed_' + cols[seed % 3], 12, 5)
+            R.put('i_nightstand', 11, 3) if v % 2 else R.put('i_chest', 12, 6)
+            tb = R.pick('i_roundtable', 'i_table')
+            R.putl(tb, 3, 6)
+            R.seat('i_chair', [(3, 7), (4, 7)], 'n')
+            R.put(('i_armchair_red', 'i_armchair_blue', 'i_sofa_blue', 'i_armchair_red')[v], 8, 8)
+            R.rug('i_rug_' + cols[(seed + 1) % 3], 8, 6)
+            R.put(('i_plant', 'i_floorlamp', 'i_shoes', 'i_plant')[v], 1, 8)
+            R.put(('i_floorlamp', 'i_plant', 'i_plant', 'i_shoes')[v], 13, 8)
+            R.walls([P4[seed % 4], 'i_clock', 'i_window_curtain'], 2)
+    elif kind in ('church', 'chapel'):
+        big_ = kind == 'church'
+        R = mk(21 if big_ else 11, 17 if big_ else 10)
+        R.box()
+        cx_ = (21 if big_ else 11) // 2
+        R.exit(cx_)
+        R.put('i_altar', cx_, 4) or R.put('i_lectern', cx_, 4)
+        R.put('i_candles', cx_ - 2, 4)
+        R.put('i_candles', cx_ + 2, 4)
+        if big_:
+            R.put('i_lectern', cx_ + 4, 5)
+            R.hang('i_banner_red', 3, 2)
+            R.hang('i_banner_blue', 17, 2)
+            R.grid((2, 7, 8, 13), 'i_pew', 4, 2, mx=0, my=0)
+            R.grid((12, 7, 18, 13), 'i_pew', 4, 2, mx=0, my=0)
+            R.put('i_plant', 1, 14)
+            R.put('i_plant', 19, 14)
+            R.putl('i_bench_in', 1, 4)
+            R.put('i_stairs', 18, 3)                        # up into the tower
+        else:
+            R.putl('i_pew', 1, 6)
+            R.putl('i_pew', 7, 6)
+            R.put('i_plant', 1, 3)
+    elif kind == 'mill':                                     # the round room at the foot of the windmill
+        R = mk(13, 13, windows=False)
+        R.octagon(2)
+        R.exit()
+        R.back('mid', ['i_gears', 'i_stairs'])
+        R.putl('i_gears', 5, 7)
+        R.side('main', 'L', ['i_sacks', 'i_sacks', 'barrel'], 6, 9)
+        R.side('main', 'R', ['i_sacks', 'crate'], 6, 9)
+        R.put('hay', 2, 10)
+        R.put('i_sacks', 10, 10)
+        R.walls(['i_torch_in', 'i_torch_in'], 2)
+    elif kind == 'ferrylounge':                              # low saloon under the wheelhouse
+        R = mk(21, 15, mat_='white', floor_='f_wood')
+        R.box()
+        R.exit()
+        R.back('main', ['i_kitchen', 'i_counter_long', 'i_cupboard', 'i_cooler'])
+        R.rug('i_rug_teal', 10, 9)
+        R.putl('i_duel', 9, 8)
+        R.put(R.v('i_chair', 'n'), 9, 9, solid=False)
+        R.put(R.v('i_chair', 'n'), 10, 9, solid=False)
+        seat = R.pick('i_sofa_blue', 'i_seats', 'i_pew')       # padded blue benches (the lounge text says so)
+        R.grid((1, 6, 7, 12), seat, 4, 2, mx=0, my=0)
+        R.grid((13, 6, 19, 12), seat, 4, 2, mx=0, my=0)
+        R.scatter(['crate', 'stack', 'i_sacks', 'crate'], 5)
+        R.walls(['i_map', 'i_clock', 'i_notice'], 2)
+    else:                                                    # cave
+        R = mk(22, 15, windows=False)
+        R.cave()
+        R.exit()
+        R.scatter(['i_stalag', 'rock', 'i_crystal', 'i_stalag', 'lava_rock', 'i_crystal', 'rock_big', 'i_stalag'], 9)
+        fc = sorted(p for p in R.F if p not in R.used and p not in R.keep)
+        R.rnd.shuffle(fc)
+        k = 0
+        for x, y in fc:
+            if k < 6 and R.put(('i_stalag', 'rock', 'i_crystal', 'shard')[k % 4], x, y):
+                k += 1
+        R.put('i_chest', 5, 6) or R.put('crate', 5, 6)
+        R.walls(['i_torch_in', 'i_torch_in'], 2)
+        if not R.has('i_torch_in'):
+            R.put('torch', 8, 5)
+            R.put('torch', 14, 5)
+    rooms2.dress(R, kind, name, rid)
+    return R.done(flip)

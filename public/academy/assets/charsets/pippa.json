@@ -1,0 +1,31 @@
+{
+ "name": "pippa",
+ "sheet": "pippa.png",
+ "frameWidth": 18,
+ "frameHeight": 28,
+ "frames": 8,
+ "layout": "horizontal",
+ "axisX": 9.0,
+ "directions": [
+  "S",
+  "SE",
+  "E",
+  "NE",
+  "N",
+  "NW",
+  "W",
+  "SW"
+ ],
+ "directionNames": {
+  "S": "vorne",
+  "SE": "vorne-rechts",
+  "E": "rechts",
+  "NE": "hinten-rechts",
+  "N": "hinten",
+  "NW": "hinten-links",
+  "W": "links",
+  "SW": "vorne-links"
+ },
+ "degreesPerFrame": 45,
+ "note": "Richtung = wohin sie schaut; S = zur Kamera (Original-Frame pippa.png, 18x28). Reihenfolge = Drehung im Kreis. Overworld-Sprite, Drehachse x=9."
+}

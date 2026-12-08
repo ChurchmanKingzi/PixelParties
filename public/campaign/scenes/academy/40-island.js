@@ -13,7 +13,7 @@ if (L.commons_shore) Object.assign(L.commons_shore, { music: "beach", travel: 3,
 if (L.bonfire_pit) Object.assign(L.bonfire_pit, { music: "beach", travel: 4, travelFrom: { commons_beach: 3, commons_room: 3, commons_kitchen: 4, commons_shore: 2, commons_laundry: 3 } });
 L.commons_laundry = {
   name: "Bungalow 8 — The Laundry", background: "commons_laundry", music: "dorm", travel: 1, travelFrom: { commons_beach: 1, commons_room: 1, commons_kitchen: 2 },
-  onArrive: [ { scene: "laundry_first", once: true } ],
+  // (kein laundry_first mehr beim ersten Betreten: Spielgestalter 7.12.2026, keine „Establishing Shots“ mit Hintergrund und Beschreibung)
   actions: [ { id: "fold", label: "Fold somebody's washing", scene: "laundry_fold", time: 10, when: (s)=>(s.day===1&&!s.flags["laundry_folded"]) } ]
 };
 

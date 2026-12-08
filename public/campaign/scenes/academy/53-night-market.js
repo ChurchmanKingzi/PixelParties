@@ -8,7 +8,7 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 // NIGHT MARKET IN PORT MULLIGAN, Tag 6 (Samstag), und die Karren des ersten Stadtsamstags (Bibel: calendar.EVENTS night_market_first,
 // first_town_trip; plot.TIMELINE t_town). Ort: night_market auf der Hafenkarte (harbour, alter Zollhof um 33/14; 00-world.js, world.json).
 // Port Mulligan liegt östlich des Haupttors (Karte gate → harbour, zu Fuß eine halbe Stunde); Main Street nördlich des Hafens.
-// GELD: Die Bibel rechnet in „cr“ (credits); im Spiel sind das Smug Coins (s.coins). Madame Oru nimmt 5 (Bibel gm: 5 cr; ihre
+// GELD: Die Bibel rechnet in „cr“ (= SC); im Spiel sind das Smug Coins (s.coins). Madame Oru nimmt 5 (Bibel gm: 5 SC; ihre
 //   Lesung ORU_READ in 93-talk-g7.js kostet 5 Smug Coins). Kleine Käufe 1–5, Wetten um 10 (Maßstab des Autors).
 // KARREN (Bibel): hin ab Haupttor stündlich 09:00–12:00, dazu der Marktkarren um 18:00 (Sunny nimmt „den Sechs-Uhr-Wagen“);
 //   zurück ab Main Street zur halben Stunde, der letzte um 21:30; das Tor schließt um 22:00. Stellen (ppSpotProviders):
@@ -22,7 +22,7 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //                keine Erklärung, keine Wiederholung); danach klingt es wie Jahrmarktsgerede (Tomi: „that's a floor plan“).
 //   nm_last_cart 21:10–21:30 in der Stadt: der letzte Karren ab Main Street. Mitfahren (nm_cart_home) oder bleiben.
 //   nm_missed    ab 21:31 in der Stadt, ohne Karren: Fußweg über die Hafenstraße, Tor zu, Tavita mit der Laterne am
-//                Pförtchen: seine eine freie Warnung (tavita_habit „First one's free“); keine Suppe mehr.
+//                Pförtchen: keine Ausgangssperre (Spielgestalter 6.12.2026), seine eine freie Warnung gilt dem Heimweg allein im Dunkeln (tavita_habit „First one’s free“); keine Suppe mehr.
 //   nm_soup      nach dem Karren, 21:45–22:30 in Mamas Küche: „If you are on it, there is soup“ (talk_odalys_town).
 // Figuren: die Gesprächsdateien setzen den Markt (18:00–21:30). Hier nur: Teobalt mit dem Buch am Tor (21:40–22:10, nach dem
 //   Karren) und Tavita am Tor (nach nm_missed).
@@ -47,7 +47,7 @@ const clk = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60, H = h % 12 
 
 STORY.factText = STORY.factText || {};
 STORY.factText.rowan_x_missed_cart = (s) => (s.flags || {}).nm_shore_path
-  ? "He missed the last cart back from Port Mulligan on the first town Saturday and came home along the shore path in the dark; Tavita let him in at the shut gate with his one free warning."
+  ? "He missed the last cart back from Port Mulligan on the first town Saturday and came home along the shore path in the dark; Tavita let him in at the small door after ten and spent his one free warning on the walk home alone in the dark."
   : null;
 
 // ══ Hinfahrt: der Karren am Haupttor ══
@@ -56,9 +56,9 @@ scene("nm_cart_out", {
     { when: (s) => s.minutes % 60 > 0, text: (s) => "The next cart goes at " + clk(Math.ceil(s.minutes / 60) * 60) + ". You wait by the gate with the others, watching the harbor road for dust." },
     { run: (s) => { if (s.minutes % 60 > 0) s.minutes = Math.ceil(s.minutes / 60) * 60; } },
     { when: (s) => s.minutes < HM(12, 1), text: "The cart is a flatbed with two benches and a canvas roof, pulled by a tractor that has seen things. A porter with a bad knee holds the sign-out book; beside him, holding it with him, is Teobalt." },
-    { when: (s) => s.minutes < HM(12, 1), say: "teobalt", alias: AL.teobalt, text: "\"Hand, please.\" He writes on the back of it before you can ask why: LAST CART 9:30 · GATE 10. \"Main Street, half past nine. The gate shuts at ten. Eleven hands so far. You're the twelfth.\"" },
+    { when: (s) => s.minutes < HM(12, 1), say: "teobalt", alias: AL.teobalt, text: "\"Hand, please.\" He writes on the back of it before you can ask why: LAST CART 9:30. \"Main Street, half past nine. After that it's half an hour on foot. Eleven hands so far. You're the twelfth.\"" },
     { when: (s) => s.minutes < HM(12, 1), ...LEARN("teobalt_x_sign_out_book") },
-    { when: (s) => s.minutes >= HM(12, 1), text: "The six o'clock cart is the market cart: two benches, a canvas roof, a tractor that has seen things, and the porter with the sign-out book, who reads the times aloud to everybody. LAST CART NINE-THIRTY. GATE AT TEN." },
+    { when: (s) => s.minutes >= HM(12, 1), text: "The six o'clock cart is the market cart: two benches, a canvas roof, a tractor that has seen things, and the porter with the sign-out book, who reads the times aloud to everybody. LAST CART NINE-THIRTY." },
     { flag: "nm_town_day6" },
     { text: "The road drops away from the gate in long bends, the town roofs coming up to meet you, pastel and crooked, and the harbor beyond them like a dropped plate." },
     { time: 20 },
@@ -235,12 +235,12 @@ scene("nm_missed", {
     { show: "tavita" },
     { when: NF("met_tavita"), text: "[[tavita|A huge boy with a lantern badge]] lifts the lantern to look at you, unhurried, and unlocks the small door in the big one." },
     { when: MT("tavita"), text: "Tavita lifts the lantern to look at you, unhurried, and unlocks the small door in the big one." },
-    SAY("tavita", "\"Have you eaten?\" He waits for a real answer. Then: \"Last cart is half past nine. Gate is ten. It is past ten.\""),
+    SAY("tavita", "\"Have you eaten?\" He waits for a real answer. Then: \"Last cart is half past nine. You walked it. In the dark. On your own.\""),
     LEARN("tavita_x_have_you_eaten"),
     { when: F("nm_shore_path"), say: "tavita", text: "He looks down at your shoe. \"The shore path. At night. On your own.\" Very gently, which is worse. \"Don't.\"" },
     { when: F("nm_shore_path"), ...LEARN("tavita_like_4") },
-    { when: NF("met_tavita"), say: "tavita", alias: AL.tavita, text: "\"Tavita. Head proctor. I write the slips.\" He does not take out a pad. \"First one's free.\"" },
-    { when: MT("tavita"), say: "tavita", text: "\"First one's free.\" He does not take out a pad. \"I remember who has had theirs.\"" },
+    { when: NF("met_tavita"), say: "tavita", alias: AL.tavita, text: "\"Tavita. Head proctor. Big gate shuts at ten, the small door is mine.\" He does not take out a pad. \"No slip for coming home late. You are grown. But that road alone at night? First one's free.\"" },
+    { when: MT("tavita"), say: "tavita", text: "\"No slip for coming home late. You are grown.\" He does not take out a pad. \"That road alone at night, though. First one's free. I remember who has had theirs.\"" },
     MET("tavita", "Tavita Leota"),
     LEARN("tavita_habit", "tavita_2"),
     TELL("tavita", "rowan_x_missed_cart"),
@@ -254,7 +254,7 @@ scene("nm_missed", {
         LEARN("tavita_dislike_5"), AFF("tavita", -1, "Asked for an exception")] }
     ] },
     { flag: "nm_gate_warned" }, LEARN("rowan_x_missed_cart"),
-    NOTE("tavita", "Let you in at the shut gate after you missed the last cart from the Night Market: your one free warning. He remembers who has had theirs."),
+    NOTE("tavita", "Let you in at the small door after you missed the last cart from the Night Market and walked home alone in the dark: no slip for the hour, but your one free warning for the road. He remembers who has had theirs."),
     { time: 5 }
   ]
 });

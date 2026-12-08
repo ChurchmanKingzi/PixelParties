@@ -205,7 +205,7 @@ const MEET = {
     { text: "A young woman with short teal hair and an apron so full of enamel pins it clinks when she yawns gives you a sleepy half-smile." },
     { say: "mika", alias: "Young woman with teal hair", text: "\"Morning. It isn't morning? Huh. Still morning for me. Mika. Sleeve & Binder. I work there, I judge, and I know what everything costs.\"" },
     LEARN("mika_1", "mika_2", "mika_4"),
-    MET("mika", "Mika")],
+    MET("mika", "Mika Tanabe")],
   josie: [
     { text: "A woman with long dark red hair under a red hairband, arms bare and tattooed with card suits and waves, gives you a level look." },
     { say: "josie", alias: "Woman with red hair", text: "\"Josie. I own the Mulligan. You're an uphill kid, so you get ginger beer, and I'll call it a mule if it helps.\"" },
@@ -243,7 +243,6 @@ const CHAT = {
     TIP("c", (x) => Q(x.t) + " She says it exactly once. " + Q(x.p || "I will not repeat it.")),
     "\"Results are stamped by the duty clerk, or they did not happen. Call your result before you pack up.\"",
     { when: (s) => s.day >= 3, t: "\"Card text beats rule text. 'Cannot' beats 'can'. You may write that down again.\"" },
-    "\"Lists may be changed at the council clerk's desk in the afternoons. The change counts from the next morning, not from the moment you have a better idea.\"",
     { when: (s) => s.day >= 2, t: "\"The Judge Circle meets on Monday evenings, Seminar Room 2B. Bring a ruling you got wrong.\"" },
   ],
   rox: [
@@ -323,7 +322,7 @@ const CHAT = {
     "\"Bulk's at the back. A coin a card. Best deal on the island.\"",
     "\"Shop's open nine till eight, half past nine on Fridays, shut on Mondays.\"",
     "\"Sleeves. Have you got sleeves? Sleeve the thing.\"",
-    { when: (s) => s.day >= 6, t: "\"Old Grieve at the light pulled the Founder off the north shore, fifty years back. Half dead, they say.\" He pushes his glasses up. \"Ask either of them and you'll get two different stories. I've heard both. I sell neither.\"" },
+    { when: (s) => s.day >= 6, t: "\"Old Grieve at the light pulled the Founder off the north shore, forty-odd years back. Half dead, they say.\" He pushes his glasses up. \"Ask either of them and you'll get two different stories. I've heard both. I sell neither.\"" },
     "\"Hot one. Don't leave your deck box on a windowsill. Cards warp.\"",
   ],
   mika: [
@@ -332,7 +331,7 @@ const CHAT = {
     "\"Gossip's currency. I give fair change.\"",
     "\"The Judge Circle's Mondays at seven, up the hill. I come up for it. Say hi.\"",
     "\"Say hello before you ask a price. That's the whole secret.\"",
-    { when: (s) => s.day >= 14, t: "\"Free gossip, since you say hello first: Josie at the Mulligan used to wear a smoke-gray collar. Up the hill, years back.\" A slow look. \"Don't bring it up. That part's free too.\"" },
+    { when: (s) => s.day >= 14, t: "\"Free gossip, since you say hello first: Josie at the Mulligan used to wear a black collar. Up the hill, years back.\" A slow look. \"Don't bring it up. That part's free too.\"" },
     { when: ON(/^town_north__2$/), t: "\"Hot in here. Dex won't open the back door. 'Sea air warps foils.' He's right. I'm still hot.\"" },
   ],
   josie: [
@@ -576,7 +575,7 @@ scene("talk_odalys_tod", {
     ...HEAD("odalys", "talk_odalys_tod", MEET.odalys),
     { when: (s) => s.day !== (s.vars.tod_day || 0), jump: "after" },
     { text: "The kitchen light is still on. Mama Odalys sits at the end of the long table in her slippers, a cup of something in both hands, facing the door." },
-    { say: "odalys", text: "\"Lights out means quiet. I did not say asleep. I said quiet. I could hear that fire from here, and half of what was said at it.\"" },
+    { say: "odalys", text: "\"Quiet from ten means quiet. I did not say asleep. I said quiet. I could hear that fire from here, and half of what was said at it.\"" },
     { jump: "both" },
     { label: "after" },
     { say: "odalys", text: "\"Some of you have red eyes this morning, and not from the smoke. I don't ask. I make eggs.\"" },
@@ -592,9 +591,8 @@ scene("talk_hana_day2", {
   steps: [
     ...HEAD("hana", "talk_hana_day2", MEET.hana),
     { text: "Ms. Kirishima's office: a desk, a kettle, attendance sheets squared to the millimeter, and a printout of this morning's board with one line underlined in red." },
-    { say: "hana", text: "\"Mr. Vance. The board accepted your list at seven forty-five. I registered it yesterday at the table; it is now a matter of record.\"" },
+    { say: "hana", text: "\"Mr. Vance. The board put your name up at seven forty-five. I registered it yesterday at the table; it is now a matter of record.\"" },
     LEARN("hana_1"),
-    { say: "hana", text: "\"If you wish to change it, the council clerk's desk takes changes in the afternoons. They count from the next morning, not from the moment you have a better idea.\"" },
     { say: "hana", text: "\"Classes begin tomorrow. Lore and History at nine, Table Practicum at half past eleven. Rules and Judging is mine, on Thursday at midday. Bring the full Comprehensive Rules.\"" },
     { choice: [
       { text: "\"Could I ask about judging?\"", when: NF("talk_hana_circle"), steps: [ME("\"Could I ask about judging?\""),
@@ -678,7 +676,7 @@ scene("talk_hana_town", {
         LEARN("hana_like_3"),
         AFF("hana", -1, "Asked about her playing days")] },
       { text: "\"Who's winning?\"", steps: [ME("\"Who's winning?\""),
-        { say: "hana", text: "\"The boy at table three, for two more turns. He has not seen the trigger on his opponent's hero.\" A pause. \"Do not tell him. That is also different.\"" },
+        { say: "hana", text: "\"The boy at table three, for two more turns. He has not seen the trigger on his opponent's Hero.\" A pause. \"Do not tell him. That is also different.\"" },
         { choice: [
           { text: "\"Will Mika call it?\"", steps: [ME("\"Will Mika call it?\""), { say: "hana", text: "\"Only once he has missed it. Not before. Nor would I.\"" }] },
           { text: "\"Couldn't you just give him a hint? It's only a Saturday game.\"", steps: [ME("\"Couldn't you just give him a hint? It's only a Saturday game.\""), { say: "hana", text: "\"Only.\" A breath. \"There is no 'only' at a table, Mr. Vance. Not even on Saturdays.\"" }, AFF("hana", -1, "Wanted me to hint to a player")] }] }] },
@@ -697,7 +695,6 @@ scene("talk_hana_week2", {
     { when: ON(/^campus_core__2$/), jump: "circle" },
     { when: ON(/^town_north__2$/), jump: "shop" },
     { say: "hana", text: "\"The first weekly sheet is up. I do not read it for the ranks, Mr. Vance. I read it for the penalties. There were fewer than last year.\"" },
-    { say: "hana", text: (s) => s.day < 10 ? "\"Your list must be countersigned at the council clerk's desk by Wednesday evening, between two and six. Sign it. Ten ranks is a great deal to lose to a pen.\"" : s.day === 10 ? "\"Today is the countersigning deadline. If you have not signed your list, go now: the clerk's desk, until six. Ten ranks is a great deal to lose to a pen.\"" : "\"You signed your list on time, I hope. The ones who did not are now ten ranks wiser.\"" },
     TIPSTEP("hana", "c", TPL.hana, ["sign", "sheet"]),
     { jump: "done" },
     { label: "circle" },
@@ -1260,7 +1257,7 @@ scene("talk_santangel_day2", {
     { when: ON(/^campus_core__4$/), jump: "office" },
     { when: ON(/^campus_west$/), jump: "terraces" },
     { text: "The Quad is full before breakfast is over. Prof. Santángel stands by the main steps with no notes, watching the board finish its clatter." },
-    { say: "santangel", text: (s) => s.minutes < 485 ? "\"In a few minutes I shall tell three hundred people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" : "\"I have just told three hundred people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" },
+    { say: "santangel", text: (s) => s.minutes < 485 ? "\"In a few minutes I shall tell a hundred and forty-four people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" : "\"I have just told a hundred and forty-four people that the ladder does not lie. It does, occasionally. It lies less than they do.\"" },
     { say: "santangel", text: "\"Orientation is at nine, in the Lecture Hall. The ladder will still be here at three.\"" },
     { jump: "done" },
     { label: "office" },
@@ -1703,6 +1700,8 @@ scene("talk_vivienne_week2", {
     { text: "The ON AIR lamp is lit and the studio is packed for the Top Deck's season premiere. Ms. Laurent stands in the dark behind camera two, mouthing every line half a second before Bex says it." },
     { say: "vivienne", text: "\"Shh. She's good, isn't she? Better than I was at her age. Don't you ever tell her I said that, darling, or I'll have to retire again.\" Her eyes don't leave the desk. \"Watch her hands, not the camera. That's where the show is.\"" },
     LEARN("vivienne_x_rates_bex", "bex_1"),
+    { say: "vivienne", text: "\"She opens every show with the same line from some old cartoon. 'Present day. Present time.'\" A sigh. \"I asked her once what it meant, darling. She told me for forty minutes. I've never asked again.\"" },
+    LEARN("bex_x_present_day", "bex_x_anime_refs"),
     { label: "done" },
     TIPSTEP("vivienne", "c", TPL.vivienne, ["topdeck"]),
     ...ENDR("vivienne", "talk_vivienne_week2", [{ t: "\"Darling.\" A finger to her lips, and a wink.", n: true }])
@@ -2116,7 +2115,7 @@ scene("talk_mika_classes", {
   steps: [
     ...HEAD("mika", "talk_mika_classes", MEET.mika),
     { say: "mika", text: "\"Classes started up the hill. You can tell. Kids come in at lunch and ask for cards by what they do, not what they're called. Like somebody just told them it's all a resource.\"" },
-    { say: "mika", text: "\"You hold your deck box like there's a hero in it you're worried about. Don't worry. I won't ask which.\"" },
+    { say: "mika", text: "\"You hold your deck box like there's a Hero in it you're worried about. Don't worry. I won't ask which.\"" },
     { choice: [
       { text: "\"Is it that obvious?\"", steps: [ME("\"Is it that obvious?\""),
         { say: "mika", text: "\"Only from the stool.\" A slow, sleepy smile. \"The stool's the best seat in town.\"" },

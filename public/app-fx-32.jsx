@@ -358,7 +358,7 @@ function ppFx32Ende(Z, abbruch) {
  */
 function ppFx32Tod(platz) {
   try {
-    if (!platz || platz._ppFx32Tot) return false;
+    if (!platz || platz._ppFx32Tot || platz._ppSerket) return false;   // Metamorphosis of Serket (app-fx-91): die Figur ist schon als Creature gesprungen — kein zweiter Tod
     const zone = platz._ppZone, e = platz._ppEintrag, HA = window.HeroIdleAnims;
     if (!zone || !e || !HA || !zone.isConnected) return false;
     const ebene = HA.ebene();

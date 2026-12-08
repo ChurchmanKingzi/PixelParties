@@ -377,8 +377,8 @@ scene("deck_sunny", {
       ] }
     ] },
     { text: "Rowan's mouth moves before his voice does, low and quick." },
-    { say: "rowan", text: "\"…Pengu, Polar, Snobbit, Snowman. Skates for an extra slide. Spikeblock. Whoolmoth once every hero has a creature.\"" },
-    { say: "rowan", text: "\"Every Slippery slides into the neighboring hero each turn, and every slide does something. Ingo gets paid per slide.\"" },
+    { say: "rowan", text: "\"…Pengu, Polar, Snobbit, Snowman. Skates for an extra slide. Spikeblock. Whoolmoth once every Hero has a creature.\"" },
+    { say: "rowan", text: "\"Every Slippery slides into the neighboring Hero each turn, and every slide does something. Ingo gets paid per slide.\"" },
     { say: "rowan", text: "A beat. \"But nothing slides before her next turn, and half of them have the health of a paper cup. Kill them on my turn and the slide never happens. One at a time, mind; a sweep just eats a Deepsea Idol. Right.\"" },
     TELL("sunny", "rowan_x_reads_decks"),
     { say: "sunny", text: "\"…Oh, he's *good*.\"" },
@@ -412,7 +412,7 @@ scene("post_sunny", {
     { when: (s)=>s.duels["ferry_sunny"] !== "won", jump: "lost" },
     { text: "Sunny rolls over onto her back with the towel across her face and goes on talking through it." },
     { say: "sunny", text: "\"Nobody told me you'd go for the Whoolmoth first.\"" },
-    { say: "rowan", text: "\"It was the only card that could slide into three of my heroes. If it landed, I'd have lost.\"" },
+    { say: "rowan", text: "\"It was the only card that could slide into three of my Heroes. If it landed, I'd have lost.\"" },
     { say: "sunny", text: "\"It never landed. Clever.\" She sits up, and the towel falls into her lap. \"I like your storm. It doesn't slide. It just waits.\"" },
     { choice: [
       { text: "\"You're not annoyed?\"", steps: [
@@ -444,7 +444,7 @@ scene("post_sunny", {
     { label: "lost" },
     { text: "You are lying on your back next to a seagull, arms burning. Sunny rolls onto her side and props her head on one hand." },
     { say: "sunny", text: "\"That was a proper game! Everything slides, and you kept the Spikeblock off your Hero for four turns. That's hard.\"" },
-    { say: "rowan", text: "\"I couldn't stop the Snowman, though. That froze me in position for a turn and I couldn't use the spell.\"" },
+    { say: "rowan", text: "\"I couldn't stop the Snowman, though. That froze me in position for a turn and I couldn't use the Spell.\"" },
     { say: "sunny", text: "\"That's the trick.\" Cheerfully. \"You can't stop everything. You can only choose what hurts less.\"" },
     { choice: [
       { text: "\"Is that cards, or swimming?\"", steps: [
@@ -818,7 +818,7 @@ scene("deck_marit", {
       ] }
     ] },
     { text: "Rowan has put one hand over his mouth. Behind it his voice is a steady, level murmur." },
-    { say: "rowan", text: "\"…Cute Bird in front. It dies, she discards two, a Phoenix comes off the deck. Cats mill three. Dog comes back out of the pile. Skull Necklace pays on the way down. Glass of Marbles. Gravedigger Slap for every differently named creature in the pile.\" A breath. \"Right. *Right.*\"" },
+    { say: "rowan", text: "\"…Cute Bird in front. It dies, she discards two, a Phoenix comes off the deck. Cats mill three. Dog comes back out of the pile. Skull Necklace pays on the way down. Glass of Marbles. Gravedigger Slap for every differently named Creature in the pile.\" A breath. \"Right. *Right.*\"" },
     TELL("marit", "rowan_x_reads_decks"),
     { say: "marit", text: "\"Is he — is he doing a *monologue?* He's doing a **monologue!** About *my deck!*\"" },
     { choice: [
@@ -1230,7 +1230,7 @@ scene("deck_freddie", {
     ] },
     { text: "Rowan has stopped listening to her and started on the sea." },
     { say: "rowan", text: "\"…Mizune sends a Surprise to the discard, draws a card. Water Golem for the Surprise. Frolake draws two. Land Sharks, Narwhal, Diver Helmet. Aquatic Shield.\"" },
-    { say: "rowan", text: "\"Aquatic Arrows. Aquatic Spear.\" He stops. \"Aquatic Arrows is Destruction Magic. Mizune hasn't got Destruction Magic. None of your heroes have.\"" },
+    { say: "rowan", text: "\"Aquatic Arrows. Aquatic Spear.\" He stops. \"Aquatic Arrows is Destruction Magic. Mizune hasn't got Destruction Magic. None of your Heroes have.\"" },
     TELL("freddie", "rowan_x_reads_decks"),
     { say: "freddie", text: "\"…\"" },
     { text: "A very long, very serene pause." },
@@ -1268,8 +1268,8 @@ scene("post_freddie", {
     { text: "Freddie is studying the board with the cheerful attention of a naturalist who has found a very interesting dead fish." },
     { say: "freddie", text: "\"I couldn't cast a single Aquatic. Not *one*. Not even Aquatic Shield, and Mizune can cast that.\" She considers. \"That's a design flaw. Do you want to hear my solution?\"" },
     { choice: [
-      { text: "\"Is it 'add a Destruction Magic hero'?\"", steps: [
-        { say: "rowan", text: "\"Is it 'add a Destruction Magic hero'?\"" },
+      { text: "\"Is it 'add a Destruction Magic Hero'?\"", steps: [
+        { say: "rowan", text: "\"Is it 'add a Destruction Magic Hero'?\"" },
         { say: "freddie", text: "\"…Ah. No. It's 'bigger crabs'.\"" }
       ] },
       { text: "\"Go on. I want to hear it.\"", steps: [
@@ -1318,8 +1318,8 @@ scene("post_freddie", {
     { when: (s)=>s.duels["ferry_freddie"] === "won", text: "She fishes a card out of the front of her deck box and lays it face up on the Storm in your hand. It has waves on it. In one corner, very small, there is a fish." },
     { when: (s)=>s.duels["ferry_freddie"] === "won", say: "freddie", text: "\"Aquatic Arrows. I can't cast it anyway, so it isn't a sacrifice, it's a *rescue*. You won. Now you've got one card worth looking at.\"" },
     { when: (s)=>s.duels["ferry_freddie"] === "won", choice: [
-      { text: "\"You know my heroes can cast that one.\"", steps: [
-        { say: "rowan", text: "\"You know my heroes can cast that one.\"" },
+      { text: "\"You know my Heroes can cast that one.\"", steps: [
+        { say: "rowan", text: "\"You know my Heroes can cast that one.\"" },
         { say: "freddie", text: "\"…Oh *no*.\" A long look at the card, and then at you. \"Then don't. Promise me you'll mostly just look at it.\"" },
         { card: "Aquatic Arrows", rarity: "common", from: "freddie", flag: "freddie_gave_arrows" }
       ] },

@@ -3579,6 +3579,30 @@ const ACADEMY_SLOTS = 6;
 const academyPack = (obj) => zlib.deflateRawSync(Buffer.from(JSON.stringify(obj), 'utf8'), { level: 9 }).toString('base64');
 const academyUnpack = (txt) => { try { return txt ? JSON.parse(zlib.inflateRawSync(Buffer.from(txt, 'base64')).toString('utf8')) : null; } catch { return null; } };
 const academyStateOk = (st) => !!st && typeof st === 'object' && !Array.isArray(st) && st.v === 3;
+// Sleeves der Academy (academy/tools/sleeves.py): nur käufliche Shop-Sleeves, keine Gegner-Trophäen. In der Academy gesammelte
+// (state.sleeves = { id: Tag }) schaltet der Server beim Speichern auch im Hauptspiel frei — einmalig, ohne Duplikate (dupes bleibt 0).
+const academySleeveIds = (st) => Object.keys((st && st.sleeves && typeof st.sleeves === 'object' && !Array.isArray(st.sleeves)) ? st.sleeves : {})
+  .filter(id => /^[a-z0-9-]{1,60}$/.test(id) && shopIds('sleeves').has(id) && !cpuSleeves.isCpuSleeve(id)).slice(0, 200);
+async function academyGrantSleeves(userId, st) {
+  for (const id of academySleeveIds(st)) {
+    try { await db.run('INSERT OR IGNORE INTO user_shop_items (id, user_id, item_type, item_id) VALUES (?, ?, ?, ?)', [uuidv4(), userId, 'sleeve', id]); } catch (e) { console.warn('[Academy] Sleeve freischalten:', id, e.message); }
+  }
+}
+// Academy-Getränk „Top Deck“: Wenn die Mulligans entschieden sind, sieht der Spieler bis zum Ende seines ersten Zuges die jeweils
+// oberste Karte seines Decks (sendGameState → campaignPeek, live; der Client zeigt sie einmal, wegklickbar). Übrige Zusatz-Mulligans verfallen.
+function academyMulliganEnde(gs) {
+  if (!gs) return;
+  if (gs.campaignPeek && gs.campaignPeekBis == null) gs.campaignPeekBis = (gs.turn || 1) + (gs.activePlayer === 0 ? 0 : 1);
+  delete gs.mulliganExtra; delete gs.mulliganBusy;
+}
+async function academySleeveUrl(userId, id) {
+  if (!id) return null;
+  try {
+    const row = await db.get('SELECT cur FROM academy_progress WHERE user_id = ?', [userId]);
+    const st = row ? academyUnpack(row.cur) : null;
+    return academySleeveIds(st).includes(id) ? '/data/shop/sleeves/' + id + '.png' : null;
+  } catch { return null; }
+}
 
 app.get('/api/academy/state', authMiddleware, async (req, res) => {
   try {
@@ -3601,6 +3625,7 @@ app.put('/api/academy/state', authMiddleware, async (req, res) => {
     const when = Math.max(0, Math.floor(Number(at) || Date.now()));
     await db.run(`INSERT INTO academy_progress (user_id, cur, cur_at, updated_at) VALUES (?, ?, ?, unixepoch())
       ON CONFLICT(user_id) DO UPDATE SET cur = excluded.cur, cur_at = excluded.cur_at, updated_at = unixepoch()`, [req.user.userId, packed, when]);
+    await academyGrantSleeves(req.user.userId, state);
     res.json({ ok: true, bytes: packed.length });
   } catch (e) {
     console.error('[Academy] Speichern fehlgeschlagen:', e.message);
@@ -4356,6 +4381,67 @@ function academyLinesFor(deckId) {
   } catch { return null; }
   const l = _academyLines[m[1]];
   return l ? { greeting: l.greeting, victory: l.victory, defeat: l.defeat, heroKilled: l.heroKilled, middleHeroKilled: l.heroKilled } : null;
+}
+// Sprüche, die die Academy für ein Duell selbst mitschickt (Friday Night Draft): nur kurze Texte, sonst null.
+function academyLinesFromClient(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out = {};
+  for (const k of ['greeting', 'victory', 'defeat', 'heroKilled']) if (typeof raw[k] === 'string' && raw[k].length <= 240) out[k] = raw[k];
+  return Object.keys(out).length ? out : null;
+}
+// Ziel eines Academy-Duells (academy/src/game-bridge.js `step.goal`; Renn- und Ausdauerduelle, zuerst Town Rally 97e):
+//   { winBy: X }   Rennen: Rowan muss bis zum ENDE SEINES X. EIGENEN ZUGS gewinnen — egal wer anfängt, er hat genau X eigene Züge.
+//                  Beginnt danach irgendein Zug (der des Gegners oder ein Extrazug Rowans), endet die Partie als verfehlt
+//                  (Grund 'goal_missed'). Zugende-Effekte von Rowans X. Zug zählen noch, Zugbeginn-Effekte des nächsten nicht mehr.
+//   { survive: N } Durchhalten: Rowan steht noch, wenn sein N+1. Zug beginnen würde (Partie endet als geschafft, Grund 'goal_survived'
+//                  — kein Sieg: keine Siegesfolgen, academyGoalWrap/endCampaignBattle). Ein echter Sieg zählt natürlich auch.
+//   foe (optional, bei beiden Zielen): Spielregeln zugunsten des Gegners —
+//     extraAction: true  → der Gegner hat in JEDER seiner Action Phases eine Zusatz-Action (gs.extraActionEachPhase, Engine
+//                          `_zusatzActionJePhase`: derselbe zweite Platz wie Torchure, die CPU nutzt ihn wie jede Bonus-Action)
+//     first: true        → der Gegner beginnt die Partie, AUSSER Rowan hat einen Effekt, der ihn anfangen lässt (academyDrink.first)
+// Gezählt werden begonnene eigene Züge (gs._goalTurns, je Seite), nicht gs.turn; übersprungene Züge (Zhu) zählen nicht.
+// Unbekannt/ungültig → null (normales Duell).
+function academyGoalFromClient(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const n = (v) => { const k = Math.floor(Number(v)); return k >= 1 && k <= 40 ? k : null; };
+  const g = n(raw.winBy) ? { winBy: n(raw.winBy) } : n(raw.survive) ? { survive: n(raw.survive) } : null;
+  if (!g) return null;
+  const f = raw.foe;
+  if (f && typeof f === 'object' && !Array.isArray(f)) {
+    const foe = {};
+    if (f.extraAction === true) foe.extraAction = true;
+    if (f.first === true) foe.first = true;
+    if (Object.keys(foe).length) g.foe = foe;
+  }
+  return g;
+}
+// Wer ein Academy-Duell beginnt (0 = Rowan, 1 = Gegner): ein Effekt, der Rowan anfangen lässt (Getränk „First Round“: academyDrink.first),
+// geht vor, dann „Chaser“ (academyDrink.second: Rowan ist Zweiter); sonst beginnt der Gegner, wenn das Ziel es verlangt (goal.foe.first); sonst entscheidet der Zufall.
+function academyFirstPlayer(campaign) {
+  if (campaign && campaign.academy) {
+    if (campaign.academyDrink && campaign.academyDrink.first) return 0;
+    if (campaign.academyDrink && campaign.academyDrink.second) return 1;   // Getränk „Chaser“: Rowan ist Zweiter
+    if (campaign.goal && campaign.goal.foe && campaign.goal.foe.first) return 1;
+  }
+  return Math.random() < 0.5 ? 0 : 1;
+}
+// Zählt die begonnenen Züge je Seite und beendet ein Academy-Duell mit Ziel am Zugbeginn (nach allen Zugende-Effekten des vorigen
+// Zugs, vor allen Zugbeginn-Effekten des neuen). Nur im echten Spiel, nie in einer MCTS-Simulation. Ohne Ziel wird nur gezählt.
+function academyGoalWrap(engine) {
+  if (!engine || engine._academyGoalWrapped || typeof engine.startTurn !== 'function') return;
+  engine._academyGoalWrapped = true;
+  const orig = engine.startTurn;
+  engine.startTurn = async function (...args) {
+    const gs = this.gs;
+    if (gs && !gs.result && !this._inMctsSim && !this._fastMode && !this.isPuzzle) {
+      const t = gs._goalTurns || (gs._goalTurns = [0, 0]), p = gs.activePlayer, g = gs.campaignGoal;
+      if (g && g.survive && p === 0 && t[0] >= g.survive && typeof this.onGameOver === 'function') { this.onGameOver(this.room, 0, 'goal_survived'); return; }
+      // Rennen: nach Rowans X. Zug beginnt kein Zug mehr — weder der des Gegners noch ein Extrazug Rowans
+      if (g && g.winBy && (p === 0 || p === 1) && t[0] >= g.winBy && typeof this.onGameOver === 'function') { this.onGameOver(this.room, 1, 'goal_missed'); return; }
+      if (p === 0 || p === 1) t[p] = (t[p] || 0) + 1;
+    }
+    return orig.apply(this, args);
+  };
 }
 function getCpuMessages(deckId) {
   const m = academyLinesFor(deckId) || CPU_MESSAGES[deckId] || {};
@@ -6256,13 +6342,23 @@ function sendGameState(room, playerIdx, extra) {
         gs._terrorProcessing = true;
         delete gs._terrorForceEndTurn;
         delete gs._terrorForceEndSource;
-        setTimeout(() => {
+        // ★ 5.12.2026: Ein Creature-Effekt (Infected Greatmaw) zaehlt seinen Namen schon beim ersten bestaetigten Ziel — die Marke
+        // stand, bevor sein Schaden fiel, und `midEffect` oben kennt laufende Spielwege (`_laufendeAktionen`) nicht. Das Zugende lief
+        // dann mitten in die Aufloesung: der toedliche Treffer landete erst nach dem Zugwechsel (im Puzzle: `puzzle_failed` mit
+        // Gegner auf 0 HP). Jetzt wartet das Zwangsende, bis der eigene Spielweg des Spielers ruht, und entfaellt, wenn er das
+        // Spiel entschieden hat.
+        const belegt = () => !!(engine._isMidPromptOrEffect?.() || (engine.eingabeBelegtFuer?.(terrorPi, 'advance_phase') != null));
+        let versuche = 0;
+        const feuern = () => {
+          if (gs.result) { gs._terrorProcessing = false; return; }
+          if (belegt() && ++versuche < 6000) { setTimeout(feuern, 100); return; }
           gs._terrorProcessing = false;
           room.engine.runPhase(5).then(() => { // PHASES.END = 5
             for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i);
             sendSpectatorGameState(room);
           }).catch(err => console.error('[Terror] force end error:', err.message));
-        }, 500);
+        };
+        setTimeout(feuern, 500);
       }
     }
   }
@@ -6362,6 +6458,11 @@ function sendGameState(room, playerIdx, extra) {
           const inst = room.engine?.cardInstances.find(c =>
             c.owner === pi && c.zone === 'surprise' && c.heroIdx === hi && c.name === name);
           if (inst?.faceDown && !inst?.knownToOpponent && room.engine?._surpriseKontrolleurRoh?.(pi, hi) !== playerIdx) return null;   // W19b: der Kontrolleur sieht sie
+        }
+        // Stufe-0-Marken der Brettinstanz (Reverse Trap `_rtLevel0`; Sid `_sidLevel0`, solange Sid wirkt) — die Aktivierung braucht dann keine Stufe, also zeigt das Brett 0.
+        {
+          const _si = room.engine?.cardInstances.find(c => c.owner === pi && c.zone === 'surprise' && c.heroIdx === hi && c.name === name);
+          if (_si?.counters?._rtLevel0 || (_si?.counters?._sidLevel0 && room.engine.sidStufeNullGilt(pi, hi))) return 0;
         }
         try { return room.engine.effectiveCardLevel(cd, pi, { surpriseAufBrett: true }); }   // Al 26.10.: verdeckt liegende Surprise AUF DEM BRETT (Spider Hive senkt nur diese)
         catch { return null; }
@@ -6882,8 +6983,8 @@ function sendGameState(room, playerIdx, extra) {
           for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
             if (!ps.heroes[hi]?.name) continue;
             let r = 0;
-            try { r = room.engine.artifactPlayCost(pi, n, i, { heroIdx: hi, heroOwner: pi }).heroEquipReduction || 0; } catch {}
-            if (r > 0) (out[i] = out[i] || {})[hi] = r;
+            try { r = room.engine.artifactPlayCost(pi, n, i, { heroIdx: hi, heroOwner: pi }).heroNetReduction || 0; } catch {}
+            if (r !== 0) (out[i] = out[i] || {})[hi] = r;   // negativ = teurer (Possessed Blade: Preis × Abilities des Helden)
           }
         });
         return out;
@@ -6942,15 +7043,19 @@ function sendGameState(room, playerIdx, extra) {
     turn: gs.turn, activePlayer: gs.activePlayer, currentPhase: gs.currentPhase || 0,
     result: gs.result || null, rematchRequests: gs.rematchRequests || [],
     isPuzzle: gs.isPuzzle || false,
+    academyPuzzle: gs.academyPuzzle || null,
     skillTest: skillTest.publicState(gs, room.engine),   // Skill Test: Round, Reihenfolge, erschöpfte Akteure …
     isTutorial: gs.isTutorial || false,
     // Kampagnen-Duell: das Kampffeld blendet damit Deck-Auswahl und
     // Revanche aus und zeigt stattdessen "Weiter" (der Ausgang gehört
     // der Story, nicht dem Spieler).
     isCampaign: gs.isCampaign || false,
+    campaignAcademy: !!(gs.isCampaign && room._campaign && room._campaign.academy),   // Pixel Academy: nach einem Neuladen baut app-main.jsx das Duell ab (academy_duel_abandon)
     campaignArena: gs.campaignArena || null,   // Kampffeld des Kampagnen-Duells (app-fx-55 `PP_BF_KAMPAGNE`), von der Academy aus dem Szenenbild gewählt
     campaignRetry: gs.campaignRetry !== false,
     campaignAnte: gs.isAnte || false,
+    campaignGoal: gs.campaignGoal || null,   // Academy (Town Rally): { winBy } / { survive } — Anzeige an der Rundenanzeige (app-board.jsx)
+    campaignTurns: gs._goalTurns ? (gs._goalTurns[0] || 0) : null,
     isCpuBattle: room.type === 'singleplayer',
     // Gegnerspezifisches Battle-Theme (Slug ohne 'bgm_'-Präfix und
     // Endung). null → der Client nimmt das generische Kampfthema.
@@ -7099,6 +7204,10 @@ function sendGameState(room, playerIdx, extra) {
     bonusActions: gs.players[playerIdx]?.bonusActions || null,
     bonusMainActions: gs.players[playerIdx]?._bonusMainActions || 0,
     mulliganPending: gs.mulliganPending || false,
+    // Academy-Getränke: zusätzliche Mulligans (Runde, übrig) und die oberste Karte zu Spielbeginn (nur für den Spieler selbst)
+    mulliganRound: gs.mulliganRound?.[playerIdx] || 0,
+    mulliganExtraLeft: gs.mulliganExtra?.[playerIdx] || 0,
+    campaignPeek: (playerIdx === 0 && gs.campaignPeek && gs.campaignPeekBis != null && !gs.mulliganPending && (gs.turn || 1) <= gs.campaignPeekBis) ? (gs.players[0].mainDeck?.[0] || null) : null,
     handReturnToDeck: gs.handReturnToDeck || false,
     handReturnToOppCards: gs.handReturnToOppCards || [],
     potionTargeting: potionTargetingFuer(gs.potionTargeting, playerIdx, room.engine),   // W63d: der Gegner erfaehrt nicht, WELCHE Karte zielt
@@ -7404,6 +7513,7 @@ function sendGameState(room, playerIdx, extra) {
     discardEntries: room.engine ? room.engine.getDiscardEntries(playerIdx) : [],
     activatablePermanents: room.engine ? room.engine.getActivatablePermanents(playerIdx) : [],
     activatableAreas: room.engine ? room.engine.getActivatableAreas(playerIdx) : [],
+    areaBadges: room.engine ? room.engine.getAreaBadges() : [],   // Pyramid of Schemers: gezahlter Preis am Area-Feld (beide Seiten sichtbar)
     // ★ v1050: wie viele Areas jede Seite gleichzeitig halten darf.
     // Grundwert 1, „Spatial Crevice" hebt auf 3. Der Client kennt nur
     // cards.json, nicht die Kartenskripte — ohne diese Zahl koennte er
@@ -7821,15 +7931,19 @@ function sendSpectatorGameState(room) {
     turn: gs.turn, activePlayer: gs.activePlayer, currentPhase: gs.currentPhase || 0,
     result: gs.result || null, rematchRequests: gs.rematchRequests || [],
     isPuzzle: gs.isPuzzle || false,
+    academyPuzzle: gs.academyPuzzle || null,
     skillTest: skillTest.publicState(gs, room.engine),   // Skill Test: Round, Reihenfolge, erschöpfte Akteure …
     isTutorial: gs.isTutorial || false,
     // Kampagnen-Duell: das Kampffeld blendet damit Deck-Auswahl und
     // Revanche aus und zeigt stattdessen "Weiter" (der Ausgang gehört
     // der Story, nicht dem Spieler).
     isCampaign: gs.isCampaign || false,
+    campaignAcademy: !!(gs.isCampaign && room._campaign && room._campaign.academy),   // Pixel Academy: nach einem Neuladen baut app-main.jsx das Duell ab (academy_duel_abandon)
     campaignArena: gs.campaignArena || null,   // Kampffeld des Kampagnen-Duells (app-fx-55 `PP_BF_KAMPAGNE`), von der Academy aus dem Szenenbild gewählt
     campaignRetry: gs.campaignRetry !== false,
     campaignAnte: gs.isAnte || false,
+    campaignGoal: gs.campaignGoal || null,   // Academy (Town Rally): { winBy } / { survive } — Anzeige an der Rundenanzeige (app-board.jsx)
+    campaignTurns: gs._goalTurns ? (gs._goalTurns[0] || 0) : null,
     isCpuBattle: room.type === 'singleplayer',
     // Gegnerspezifisches Battle-Theme (Slug ohne 'bgm_'-Präfix und
     // Endung). null → der Client nimmt das generische Kampfthema.
@@ -7953,6 +8067,7 @@ function sendSpectatorGameState(room) {
     discardEntries: [],
     activatablePermanents: [],
     activatableAreas: [],
+    areaBadges: room.engine ? room.engine.getAreaBadges() : [],
     areaLimits: [1, 1],
     heroPlayableCards: { own: {}, charmed: {} },
     heroStrictLevelCards: {},
@@ -10513,6 +10628,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
         // (bei Teleport ≠ `heroIdx`). Spaltengebundene Kreaturen (Clone: „when the corresponding Hero uses …") vergleichen damit.
         heroIdxWirkzeit: heroIdxPub,
         damageTargets: uniqueTargets, isSecondCast: !!gs._bartasSecondCast,
+        fremdTreffer: room.engine.spellFremdeTreffer({ casterIdx: pi, heroOwner, heroIdx }),   // Firework Cannon: Zahl der ANDEREN getroffenen Ziele
         // The provider instance whose additional-action token was just
         // consumed by THIS spell-play, or null if the spell was cast as
         // a normal action. Friendship's draw rider gates on this so it
@@ -11616,7 +11732,21 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
   if (!inst) return false;
 
   if (script.canFreeActivate) {
-    const checkCtx = room.engine._createContext(inst, { event: 'canFreeActivateCheck' });
+    let checkCtx;
+    if (charmedOwner != null) {
+      // Uebernommener Held (Charme, Love Shot, Paraseed, aber auch Controlled Attack, das nur `controlledBy` setzt): die Pruefung sieht die Instanz
+      // GENAU wie die Aktivierung weiter unten (Besitzer/Kontrolleur = Aktivierender, Brettseite = `charmedOwner`). Vorher galt `controlledBy` hier nicht —
+      // Diplomacy, Leadership, Alchemy … prueften Hand/Gold/Stapel des GEGNERS statt des Kontrolleurs.
+      const _vorher = { controller: inst.controller, owner: inst.owner, heroOwner: inst.heroOwner };
+      inst.controller = pi; inst.owner = pi; inst.heroOwner = charmedOwner;
+      try { checkCtx = room.engine._createContext(inst, { event: 'canFreeActivateCheck' }); }
+      finally {
+        inst.controller = _vorher.controller; inst.owner = _vorher.owner;
+        if (_vorher.heroOwner === undefined) delete inst.heroOwner; else inst.heroOwner = _vorher.heroOwner;
+      }
+    } else {
+      checkCtx = room.engine._createContext(inst, { event: 'canFreeActivateCheck' });
+    }
     if (borrowedFromOwner != null) {
       // Borrow check uses borrower-side ctx so per-hero checks (gold,
       // hand cards, etc.) hit the activator instead of the source side.
@@ -13630,6 +13760,13 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
         const t = (validTargets || []).find(v => v && v.id === ids[0]);
         return (t && t.type === 'hero' && Number.isInteger(t.heroIdx)) ? { owner: t.owner, heroIdx: t.heroIdx } : null;
       })(),
+      // Party Crasher: ALLE gewaehlten Helden (ein Trank/Artefakt kann mehrere waehlen); `chosenHero` bleibt der Einzelfall.
+      chosenHeroes: (() => {
+        if (script.heroChoiceIsCost) return null;
+        const helden = (Array.isArray(selectedIds) ? selectedIds : []).map(id => (validTargets || []).find(v => v && v.id === id))
+          .filter(t => t && t.type === 'hero' && Number.isInteger(t.heroIdx)).map(t => ({ owner: t.owner, heroIdx: t.heroIdx }));
+        return helden.length > 0 ? helden : null;
+      })(),
       resolve: script.resolve ? async () => {
         _effektT0 = Date.now();   // Beginn der sichtbaren Wirkung: die Handkarte bleibt danach mindestens HAND_MIN_MS in der Hand (cards/effects/_potion-hand-flight.js)
         if (broadcastPotionAnim) broadcastPotionAnim();
@@ -13991,12 +14128,15 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
   if ((ps.surpriseZones[heroIdx] || []).length > 0) return false;
 
   if (!ps.surpriseZones[heroIdx]) ps.surpriseZones[heroIdx] = [];
+  // ★ Sid (5.12.2026): gilt Sids Handrabatt dieser Karte für DIESEN Helden, bleibt sie in seiner Zone Stufe 0 (vor dem Splice lesen — der Rabatt hängt am Handplatz).
+  const _sidStufeNull = !fromCreation && room.engine.sidStufeNullBeimSetzen(pi, handIndex, heroIdx);
   ps.surpriseZones[heroIdx] = [cardName];
   (fromCreation ? ps.creationZone : ps.hand).splice(handIndex, 1);
   room.engine.notePlayedFromHand(pi);
 
   const inst = room.engine._trackCard(cardName, pi, 'surprise', heroIdx, 0);
   inst.faceDown = true;
+  if (_sidStufeNull) inst.counters._sidLevel0 = true;
 
   room.engine.log('surprise_set', { player: ps.username, hero: hero.name });
   broadcastHandToBoard(room, pi, { cardName, handIndex, zoneType: 'surprise', heroIdx, slotIdx: 0, faceDown: true });
@@ -16479,7 +16619,7 @@ async function setupGameState(room) {
     const usr = String(p.userId).startsWith('cpu-train-') ? undefined : await db.get('SELECT * FROM users WHERE id = ?', [p.userId]);
     // Win/loss speech-bubble lines: a human uses their own profile messages;
     // a CPU (no user record) draws from the per-opponent CPU_MESSAGES table.
-    const cpuMsgs = usr ? null : getCpuMessages(p.deckId);
+    const cpuMsgs = usr ? null : (p.lines ? { ...getCpuMessages(null), ...p.lines, middleHeroKilled: p.lines.heroKilled || '' } : getCpuMessages(p.deckId));
     const victoryMsg = usr ? (usr.victory_msg || '') : cpuMsgs.victory;
     const defeatMsg = usr ? (usr.defeat_msg || '') : cpuMsgs.defeat;
     // CPU-only mid-game barks: general "a Hero was killed" + a higher-priority
@@ -16829,7 +16969,7 @@ const EREIGNIS_LIMITS = {
   create_room: [20000, 6], join_room: [10000, 20], get_rooms: [10000, 20], spectate_lookup: [10000, 20],
   chat_message: [10000, 10], chat_private: [10000, 10], request_chat_history: [10000, 10],
   start_cpu_battle: [30000, 6], rematch_cpu_battle: [30000, 6], start_tutorial_attempt: [30000, 8], start_puzzle_attempt: [30000, 8],
-  start_puzzle: [30000, 8], start_campaign_duel: [30000, 8], export_puzzle: [30000, 6], get_puzzles: [10000, 10], get_tutorials: [10000, 10],
+  start_puzzle: [30000, 8], start_campaign_duel: [30000, 8], start_campaign_skilltest: [30000, 8], export_puzzle: [30000, 6], get_puzzles: [10000, 10], get_tutorials: [10000, 10],
   ping_card: [5000, 20], refresh_identity: [10000, 10],
 };
 const EREIGNIS_ALLGEMEIN = [2000, 200];   // je Socket 100 Ereignisse/s im Schnitt — weit ueber jedem normalen Spiel
@@ -17584,6 +17724,7 @@ io.on('connection', (socket) => {
     const gs = room.gameState;
     const pi = gs.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi < 0 || gs.mulliganDecisions[pi] !== null) return; // Already decided
+    if (gs.mulliganBusy?.[pi]) return;   // zusätzlicher Mulligan (Academy-Getränk) läuft noch
 
     const shuffle = (arr) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } };
 
@@ -17593,6 +17734,7 @@ io.on('connection', (socket) => {
         console.log(`[SP trace] mulligan both decided — activePlayer=${gs.activePlayer}, calling engine.startGame()`);
         gs.mulliganPending = false;
         delete gs.mulliganDecisions;
+        academyMulliganEnde(gs);
         for (let i = 0; i < 2; i++) sendGameState(room, i); sendSpectatorGameState(room);
         room.engine.startGame()
           .then(() => console.log('[SP trace] engine.startGame() resolved'))
@@ -17600,7 +17742,11 @@ io.on('connection', (socket) => {
       }
     };
 
-    gs.mulliganDecisions[pi] = accept;
+    // Academy-Getränk „The Mulligan“: Solange zusätzliche Mulligans übrig sind, legt ein „Ja“ die Entscheidung noch nicht fest —
+    // nach dem Neuziehen fragt der Client erneut (mulliganRound zählt hoch).
+    const extraMull = !!accept && (gs.mulliganExtra?.[pi] || 0) > 0;
+    if (extraMull) { gs.mulliganBusy = gs.mulliganBusy || [false, false]; gs.mulliganBusy[pi] = true; }
+    else gs.mulliganDecisions[pi] = accept;
 
     if (accept) {
       const ps = gs.players[pi];
@@ -17644,6 +17790,14 @@ io.on('connection', (socket) => {
           ps.hand.push(card);
           for (let p = 0; p < 2; p++) sendGameState(room, p); sendSpectatorGameState(room);
           await new Promise(r => setTimeout(r, 200));
+        }
+        if (extraMull) {
+          gs.mulliganExtra[pi]--;
+          gs.mulliganBusy[pi] = false;
+          gs.mulliganRound = gs.mulliganRound || [0, 0];
+          gs.mulliganRound[pi]++;
+          if (gs.mulliganPending) { sendGameState(room, pi); sendSpectatorGameState(room); }
+          return;
         }
         checkBothReady();
       })();
@@ -19034,7 +19188,7 @@ io.on('connection', (socket) => {
       // verwaiste Editor-Werte werden hier gar nicht erst geladen.
       const pzHasPuppetHero = (pz.heroes || []).some(h => h?.name
         && (h.name === 'Tri Fecta, the Puppet Master' || h.name === 'Tri Ad, the Puppet Mistress'));
-      const heroes = (pz.heroes || []).map(h => {
+      const heroes = (pz.heroes || []).map((h, hi) => {
         if (!h || !h.name) return { name: null, hp: 0, maxHp: 0, atk: 0, baseAtk: 0, statuses: {} };
         const out = {
           name: h.name, hp: h.hp ?? 0, maxHp: h.maxHp ?? h.hp ?? 0,
@@ -19101,6 +19255,11 @@ io.on('connection', (socket) => {
         if (typeof h._preyCounters === 'number' && h._preyCounters > 0) {
           out._preyCounters = h._preyCounters;
         }
+        // Weitere Zaehler am Heldenobjekt (gleiche Bauart, die Skripte lesen den Rohwert): Deepsea Counters (Siphem,
+        // `_deepsea-shared.js`), Time Counters (Carris), Divinity Counters (Pharaoh). Fielen bisher beim Laden weg.
+        for (const k of ['deepseaCounters', '_timeCounters', '_divinityCounters']) {
+          if (typeof h[k] === 'number' && h[k] > 0) out[k] = h[k];
+        }
         // Cecilia „has been defeated at least once this game" — die
         // Aufstiegsbedingung ihrer Ascension, im Puzzle-Editor als
         // `h._ceciliaDefeatedOnce` gesetzt. Ohne diese Zeile faellt der
@@ -19164,6 +19323,12 @@ io.on('connection', (socket) => {
           out.permaControlBy = h.permaControlBy;
           out.permaControlFrom = typeof h.permaControlFrom === 'number' ? h.permaControlFrom : (h.permaControlBy === 0 ? 1 : 0);
           if (typeof h.permaControlHeroIdx === 'number') out.permaControlHeroIdx = h.permaControlHeroIdx;
+          // Die Kontroll-Marken, an denen Client, Server und alle Ziel-/Aktionssammler haengen (`charmedBy` …), setzt im Spiel
+          // `actionTakeHeroPermanently` zusammen mit `permaControlBy` — im Puzzle fehlten sie bis zum ersten Zugende: der Held war
+          // nur dem Stempel nach uebernommen (seine freien Abilities, Zauber und Attacken liessen sich nicht nutzen).
+          out.charmedBy = out.permaControlBy;
+          out.charmedFromOwner = out.permaControlFrom;
+          out.charmedHeroIdx = typeof out.permaControlHeroIdx === 'number' ? out.permaControlHeroIdx : hi;
         }
         return out;
       });
@@ -19216,6 +19381,9 @@ io.on('connection', (socket) => {
       p1.cardback = liveShopRef(usr.cardback, 'sleeves');
     }
 
+    // Pixel Academy (Coin-Op Cove): der Spieler sitzt als seine Figur am Automaten
+    if (opts.academyName) p0.username = opts.academyName;
+    if (opts.academyAvatar) p0.avatar = opts.academyAvatar;
     const gs = {
       players: [p0, p1],
       areaZones: (puzzleData.areaZones || [[], []]).map(az => [...(az || [])]),
@@ -19226,6 +19394,7 @@ io.on('connection', (socket) => {
       isTutorial: opts.isTutorial || false,
       _puzzleAttemptId: opts.puzzleAttemptId || null,
       _puzzleDifficulty: opts.puzzleDifficulty || null,
+      academyPuzzle: opts.academyPuzzle || null,   // Pixel Academy, Coin-Op Cove: Kennung des Automaten (kein SC, kein Retry)
       _puzzleRawData: JSON.parse(JSON.stringify(puzzleData)),
       _gameStartTime: Date.now(),
       _playerIPs: [getSocketIP(socket), 'cpu'],
@@ -19608,6 +19777,15 @@ io.on('connection', (socket) => {
               if (typeof cs.pythiaCounters === 'number' && cs.pythiaCounters > 0) inst.counters.pythiaCounters = cs.pythiaCounters;
               if (cs.pythiaPlan && (cs.pythiaPlan.kind === 'hero' || cs.pythiaPlan.kind === 'creature')) pzPythia.push({ inst, pi, plan: cs.pythiaPlan });
             }
+            // Hook-Up Haunting (Soulmates): die im Editor gesetzte Verbindung (`soulmates: { a: { owner, heroIdx }, b: { owner, heroIdx } }`) — „der Effekt ist schon aufgelöst".
+            // Geschrieben wird genau der Spielzustand `gs.soulmates` (`_soulmates-shared.js`); die Creature selbst bleibt Vanille. Nur beim ersten Eintrag (einmal pro Spiel).
+            if (inst.name === 'Hook-Up Haunting' && cs.soulmates && !gs.soulmates) {
+              const _sa = cs.soulmates.a, _sb = cs.soulmates.b;
+              const _ok = (x) => x && (x.owner === 0 || x.owner === 1) && Number.isInteger(x.heroIdx) && gs.players[x.owner]?.heroes?.[x.heroIdx]?.name;
+              if (_ok(_sa) && _ok(_sb) && _sa.owner !== _sb.owner) {
+                gs.soulmates = { a: { owner: _sa.owner, heroIdx: _sa.heroIdx }, b: { owner: _sb.owner, heroIdx: _sb.heroIdx }, by: pi };   // engine-direkt-ok: Puzzle-Aufbau
+              }
+            }
             if (inst.name === 'Ancient Guardian Statue' && Number.isInteger(cs.statueHandSlot) && cs.statueHandSlot > 0) pzStatue.push({ inst, pi, slot: cs.statueHandSlot });
             if (typeof cs.bunnyBombCounter === 'number' && cs.bunnyBombCounter > 0) {
               inst.counters.bunnyBombCounter = cs.bunnyBombCounter;
@@ -19889,6 +20067,17 @@ io.on('connection', (socket) => {
       DC.syncDisplay(room.engine);
     }
 
+    // Pyramid of Schemers: gezahlter Preis je Seite (`puzzleData.pyramidPaid` = [meiner, gegnerischer]). Ohne Angabe 0 — „Pay Up" kostet dann nichts.
+    if (Array.isArray(puzzleData.pyramidPaid)) {
+      for (let pi = 0; pi < 2; pi++) {
+        const preis = Math.max(0, Math.floor(Number(puzzleData.pyramidPaid[pi]) || 0));
+        const py = room.engine.cardInstances.find(c => c.name === 'Pyramid of Schemers' && c.zone === 'area' && c.owner === pi);
+        if (!py) continue;
+        if (!py.counters) py.counters = {};
+        py.counters._pyramidPaid = preis;
+      }
+    }
+
     // Start the puzzle game — go directly to Main Phase 1
     socket.emit('room_joined', { id: roomId, host: currentUser.username, players: room.players.map(p => ({ username: p.username })), spectators: [], status: 'playing', type: 'puzzle' });
     socket.emit('game_started', { id: roomId, players: room.players.map(p => ({ username: p.username })), status: 'playing', type: 'puzzle' });
@@ -19920,6 +20109,7 @@ io.on('connection', (socket) => {
           }
         }
         room.engine._resetTerrorTracking();
+        room.engine._rebuildPermanentSupportLocks();   // im Puzzle dauerhaft uebernommene Helden (`permaControlBy`): Support-Zonen-Sperre wie nach `actionTakeHeroPermanently`
         await room.engine.runHooks('onGameStart', { _skipReactionCheck: true });
         // ★ „Doomed" aus dem Puzzle-Editor (Buff `doomed` am Helden, 24.10.): die ATK-Sperre des Doomed Pirate, ohne dass eine Pirate auf dem Brett liegt. Sie wird NACH allen ATK-Buchungen
         // des Starts (Fighting, Ausruestung, Polymorph über `onGameStart` …) angelegt, damit der Zwischenspeicher den Gesamtwert hält und die sichtbare ATK 0 ist.
@@ -20066,6 +20256,29 @@ io.on('connection', (socket) => {
     })();
   });
 
+  // Pixel Academy, Coin-Op Cove (academy/src/arcade.js): Rätsel-Automat. Die Puzzles liegen verschlüsselt unter data/academy-puzzles/<id>.json
+  // (s<Set>_<Platz> oder corner); der Versuch kostet in der Academy 1 SC, die Auszahlung macht die Academy selbst — hier gibt es kein SC.
+  // Dazu die Rallye-Reihe rl_<n> (Town Rally, Station „Marble Run“ in academy/src/97c-rally-arcade.js: drei Puzzles hintereinander, ohne SC).
+  socket.on('start_academy_puzzle', ({ puzzleId, playerName, playerAvatar } = {}) => {
+    if (!currentUser) return;
+    if (activeGames.has(currentUser.userId)) { socket.emit('puzzle_error', 'Already in a game'); return; }
+    (async () => {
+      try {
+        if (typeof puzzleId !== 'string' || !/^(s[1-9][0-9]?_[1-9]|rl_[1-9]|corner)$/.test(puzzleId)) { socket.emit('puzzle_error', 'Puzzle not found'); return; }
+        const filePath = path.join(__dirname, 'data', 'academy-puzzles', puzzleId + '.json');
+        if (!fs.existsSync(filePath)) { socket.emit('puzzle_error', 'Puzzle not found'); return; }
+        const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+        const nm = String(playerName || '').replace(/[<>&"]/g, '').trim().slice(0, 30);
+        const pa = String(playerAvatar || '');
+        await createPuzzleGame(decryptPuzzle(raw.data), { academyPuzzle: puzzleId, academyName: nm || null,
+          academyAvatar: /^data:image\/png;base64,[A-Za-z0-9+/=]{16,24000}$/.test(pa) ? pa : null });
+      } catch (err) {
+        console.error('[Puzzle] start_academy_puzzle error:', err.message);
+        socket.emit('puzzle_error', 'Failed to load puzzle: ' + err.message);
+      }
+    })();
+  });
+
   // ── Singleplayer CPU battle ──
   // `campaign` (optional) schaltet auf ein KAMPAGNEN-Duell um:
   //   { duelId, opponent, opponentName, retry, bgm }
@@ -20147,19 +20360,20 @@ io.on('connection', (socket) => {
         return;
       }
       }
-      cpuDeck = loadCampaignDeck(campaign.opponent);
+      cpuDeck = campaign.academy && campaign.academyOpponentDeck ? academyDeckFromClient(campaign.academyOpponentDeck) : loadCampaignDeck(campaign.opponent);
       if (!campaignDeckLegal(cpuDeck)) {
         socket.emit('cpu_battle_error', 'Campaign deck "' + campaign.opponent + '" is missing or incomplete.');
         return;
       }
-      if (campaign.academy && campaign.academyUp) {
+      if (campaign.academy && campaign.academyUp && !campaign.academyOpponentDeck) {
         // Geschenkte seltenere Kopien spielt die Figur mit (siehe academyOpponentRarities).
         const ur = academyOpponentRarities(cpuDeck, campaign.academyUp);
         if (ur) cpuDeck = { ...cpuDeck, rarities: ur };
       }
       playerDeckId = 'campaign-player';
       cpuDeckId = 'campaign-' + campaign.opponent;
-      console.log(`[Campaign] Duell '${campaign.duelId}' gegen '${campaign.opponent}' für ${currentUser.username}`);
+      console.log(`[Campaign] Duell '${campaign.duelId}' gegen '${campaign.opponent}' für ${currentUser.username}` +
+        (campaign.academy ? ` (Spielerdeck '${playerDeck.name}', Gegnerdeck '${cpuDeck.name}'${campaign.academyOpponentDeck ? ' vom Client' : ''})` : ''));
     } else {
       console.log(`[createCpuBattle] playerDeckId='${playerDeckId}' cpuDeckId='${cpuDeckId}' user=${currentUser.username}`);
       playerDeck = await fetchDeck(playerDeckId, { label: 'player' });
@@ -20197,7 +20411,7 @@ io.on('connection', (socket) => {
       playerPw: null, specPw: null,
       players: [
         { username: currentUser.username, userId: currentUser.userId, socketId: socket.id, deckId: playerDeckId },
-        { username: 'CPU', userId: 'cpu-sp-' + roomId, socketId: null, deckId: cpuDeckId },
+        { username: 'CPU', userId: 'cpu-sp-' + roomId, socketId: null, deckId: cpuDeckId, lines: (campaign && campaign.academyLines) || undefined },
       ],
       spectators: [], status: 'waiting', created: Date.now(),
       gameState: null, chatHistory: [], privateChatHistory: {},
@@ -20223,6 +20437,12 @@ io.on('connection', (socket) => {
       room.gameState._campaignDuelId = campaign.duelId || null;
       room.gameState.campaignArena = campaign.arena || null;   // Kampffeld des Duells (Client: app-fx-55)
       room.gameState.isAnte = !!campaign.ante;
+      // Academy: Ziel des Duells (Town Rally: Rennen/Durchhalten, academyGoalWrap) und Zugzähler je Seite (Ergebnis `turns`)
+      if (campaign.academy) {
+        room.gameState.campaignGoal = campaign.goal || null; room.gameState._goalTurns = [0, 0];
+        // Ausdauerduell: der Gegner hat in jeder Action Phase eine Zusatz-Action (Engine `_zusatzActionJePhase`)
+        if (campaign.goal && campaign.goal.foe && campaign.goal.foe.extraAction) room.gameState.extraActionEachPhase = [false, true];
+      }
       // Testschalter (siehe CAMPAIGN_TEST_ENEMY_HP): greift NACH
       // setupGameState und VOR startGameEngine, damit die Engine die
       // gesenkten Werte als Ausgangslage übernimmt.
@@ -20248,19 +20468,28 @@ io.on('connection', (socket) => {
       }
       // Pixel Academy: der Spieler tritt als seine Figur an — eingegebener Name und Rowans Sprite (kleines PNG als data-URL).
       if (campaign.academy && room.gameState.players?.[0]) {
+        // Kartenrückseite: nur die in der Academy gesammelte und gewählte Sleeve (steht im gespeicherten Spielstand), sonst die
+        // Standardrückseite — die Sleeve des Accounts gilt in der Academy nicht (Sammeln geht nur Academy → Hauptspiel).
+        room.gameState.players[0].cardback = (await academySleeveUrl(currentUser.userId, campaign.academySleeve)) || null;
+        // Getränk: zusätzliche Mulligans (mulligan_decision) und der Blick auf die oberste Karte (academyMulliganEnde)
+        if (campaign.academyDrink) {
+          if (campaign.academyDrink.mulligans) room.gameState.mulliganExtra = [campaign.academyDrink.mulligans, 0];
+          if (campaign.academyDrink.peek) room.gameState.campaignPeek = true;
+        }
         const nm = String(campaign.playerName || '').replace(/[<>&"]/g, '').trim().slice(0, 30);
         if (nm) room.gameState.players[0].username = nm;
         const pa = String(campaign.playerAvatar || '');
         if (/^data:image\/png;base64,[A-Za-z0-9+/=]{16,24000}$/.test(pa)) room.gameState.players[0].avatar = pa;
       }
     }
-    const firstPlayer = Math.random() < 0.5 ? 0 : 1;
+    const firstPlayer = campaign ? academyFirstPlayer(campaign) : (Math.random() < 0.5 ? 0 : 1);   // Academy: Ziel/Getränk bestimmen den Beginn
     console.log(`[SP trace] firstPlayer=${firstPlayer} (0=human, 1=CPU)`);
     await startGameEngine(room, roomId, firstPlayer, (engine) => {
       engine.onGameOver = (r, winnerIdx, reason) => (campaign
         ? endCampaignBattle(r, winnerIdx, reason)
         : endCpuBattle(r, winnerIdx, reason));
       engine._cpuPlayerIdx = 1;
+      if (campaign && campaign.academy) academyGoalWrap(engine);
       // Campaign-Gegner: ein eigenes, deck-gebundenes CPU-Profil (`campaign:<slug>`, trainiert mit
       // `node scripts/train-all-decks.js --campaign`) geht vor dem Profil gleicher Helden.
       if (campaign) (engine._profileDeckBySide ||= [])[1] = 'campaign:' + String(campaign.opponent || '').replace(/[^A-Za-z0-9 _-]/g, '');
@@ -20314,6 +20543,7 @@ io.on('connection', (socket) => {
         console.log(`[SP trace] mulligan both decided — activePlayer=${gs.activePlayer}, calling engine.startGame()`);
         gs.mulliganPending = false;
         delete gs.mulliganDecisions;
+        academyMulliganEnde(gs);
         for (let i = 0; i < 2; i++) sendGameState(room, i); sendSpectatorGameState(room);
         room.engine.startGame()
           .then(() => console.log('[SP trace] engine.startGame() resolved'))
@@ -20399,18 +20629,24 @@ io.on('connection', (socket) => {
       campaignDuelId: gs._campaignDuelId || null,
       scAwarded: 0,
     };
+    // Academy: begonnene eigene Züge und Ziel (academyGoalWrap). 'goal_survived' zählt als geschafft, ist aber kein Sieg (s. u.).
+    const goal = gs.campaignGoal || null, turns = gs._goalTurns ? (gs._goalTurns[0] || 0) : null;
+    const goalMet = goal ? (goal.survive ? winnerIdx === 0 : (winnerIdx === 0 && reason !== 'goal_missed' && turns <= goal.winBy)) : null;
+    if (goal) Object.assign(gs.result, { campaignGoal: goal, campaignTurns: turns, goalMet });
     gs.rematchRequests = [];
     // Wie bei endCpuBattle: MCTS-Rollouts teilen sich den echten
     // Zustand — ohne diesen Riegel meldet jede Simulation ein
     // Duellergebnis an den Client.
     if (room.engine?._fastMode) return;
     room.status = 'finished';
-    if (winnerIdx === 0) onHumanWonGame(room.players?.[0]?.userId);   // 31.10.-Skin (Kampagnenduell gewonnen)
+    if (winnerIdx === 0 && reason !== 'goal_survived') onHumanWonGame(room.players?.[0]?.userId);   // 31.10.-Skin (Kampagnenduell gewonnen; Durchhalten ist kein Sieg)
     const sid = room.players?.[0]?.socketId;
     if (sid) io.to(sid).emit('campaign_duel_result', {
       duelId: gs._campaignDuelId || null,
-      won: winnerIdx === 0,
+      won: winnerIdx === 0 && reason !== 'goal_survived',
       reason,
+      turns,                                   // Academy: Rowans begonnene Züge (sonst null)
+      goal, goalMet,                           // Academy mit step.goal: Ziel und ob es erreicht wurde (sonst null)
     });
 
     // ── ANTE ──
@@ -20468,13 +20704,27 @@ io.on('connection', (socket) => {
   // createCpuBattle auch ausgewertet, fiel aber genau hier unter den
   // Tisch. Ergebnis: das Kampffeld fiel weiter auf den Zuschnitt des
   // mittleren Helden zurück.
-  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena } = {}) => {
+  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve, drinkFx, lines, opponentDeck, goal } = {}) => {
     if (!currentUser) return;
     // opponentUp (nur Academy): { Karte: [Seltenheit, …] } — vom Spieler geschenkte seltenere Kopien im Gegnerdeck.
     const campaign = academy
       ? { duelId, opponent: 'academy_' + String(opponent || '').toLowerCase().replace(/[^a-z0-9_]/g, ''), opponentName, opponentAvatar,
           ante: false, retry: false, academy: true, academyDeck: deck, playerName, playerAvatar,
-          academyUp: (opponentUp && typeof opponentUp === 'object' && !Array.isArray(opponentUp)) ? opponentUp : null }
+          academyUp: (opponentUp && typeof opponentUp === 'object' && !Array.isArray(opponentUp)) ? opponentUp : null,
+          academySleeve: (typeof sleeve === 'string' && /^[a-z0-9-]{1,60}$/.test(sleeve)) ? sleeve : null,
+          // Getränk aus dem Café (academy/src/drinks.js): The Mulligan = bis zu zwei zusätzliche Mulligans, Top Deck = oberste Karte sehen;
+          // first = Rowan beginnt die Partie (geht auch vor goal.foe.first, academyFirstPlayer)
+          academyDrink: (drinkFx && typeof drinkFx === 'object') ? { mulligans: Math.max(0, Math.min(2, Math.floor(Number(drinkFx.mulligans) || 0))), peek: drinkFx.peek === true, first: drinkFx.first === true, second: drinkFx.second === true } : null,
+          // Friday Night Draft (academy/src/fnd.js): die Figur spielt ein Deck aus dem Draft-Pool (academy_fnd_*) — ihre Sprüche zum eigenen
+          // Deck passen dann nicht; die Academy schickt eigene ({ greeting, victory, defeat, heroKilled }, nur Text)
+          academyLines: academyLinesFromClient(lines),
+          // Renn-/Ausdauerduell (Town Rally 97e-rally-harbor.js): Ziel { winBy } / { survive }, optional foe { extraAction, first }
+          // (academyGoalFromClient, academyGoalWrap, academyFirstPlayer)
+          goal: academyGoalFromClient(goal),
+          // Swap Night (academy/src/96-lanes.js): die Figur spielt Rowans Deck (gleiche Prüfung wie das Spielerdeck), Rowan spielt ihres.
+          // Town Rally (academy/src/97a-rally-shop.js, step.opponentDeckOverride in game-bridge.js): ausdrücklich übergebenes Gegnerdeck
+          // (Mikas Draft-Deck, Josie mit Rowans Rallye-Deck) — derselbe Weg, dieselbe Prüfung.
+          academyOpponentDeck: (opponentDeck && typeof opponentDeck === 'object' && !Array.isArray(opponentDeck)) ? opponentDeck : null }
       : { duelId, opponent, opponentName, opponentAvatar, ante: !!ante };
     // Kampffeld (app-fx-55 `PP_BF_KAMPAGNE`): nur eine schlichte Kennung; unbekannte Werte nimmt der Client als Duell-Tisch.
     campaign.arena = (typeof arena === 'string' && /^[a-z]{2,24}$/.test(arena)) ? arena : null;
@@ -20483,6 +20733,87 @@ io.on('connection', (socket) => {
         console.error('[Campaign] Duell-Start fehlgeschlagen:', err.message, err.stack);
         socket.emit('cpu_battle_error', 'Could not start duel: ' + (err.message || 'unknown'));
       });
+  });
+
+  // Pixel Academy: Neuladen mitten im Duell. Die Szene, die auf das Ergebnis wartete, lief im iframe und ist mit der Seite weg; die
+  // Academy wertet den Abbruch selbst (Town Rally „draft“: wieder vor dem Draft). app-main.jsx schickt dieses Ereignis statt das verwaiste
+  // Brett zu zeigen: der Raum wird ohne Ergebnis abgebaut (keine Statistik, keine Folgen), damit das nächste Duell starten kann.
+  socket.on('academy_duel_abandon', ({ roomId } = {}) => {
+    if (!currentUser) return;
+    const room = rooms.get(roomId);
+    if (!room || !room._campaign || !room._campaign.academy) return;
+    if (!room.players?.some(p => p.userId === currentUser.userId)) return;
+    console.log(`[Academy] Duell '${room._campaign.duelId}' nach Neuladen verworfen (${currentUser.username}, Raum ${roomId})`);
+    socket.leave('room:' + roomId);
+    cleanupRoom(roomId);
+  });
+
+  // ── PIXEL ACADEMY: SKILL-TEST-RUNDE IM KARTENCLUB (academy/src/96-church.js, io.skillTest in academy/src/game-bridge.js) ──
+  // Rowan spielt eine echte Partie im Modus „Skill Test“ gegen CPU-Sitze mit den Namen der Kinder (public/app-academy.jsx zeigt
+  // Vorbereitung und Brett). Kein Lobby-Umweg: der Raum entsteht mit allen Sitzen und beginnt sofort mit der Vorbereitung. Er steht in
+  // keiner Raumliste (`_academySkillTest`, getRoomList), niemand kann beitreten oder zuschauen (zufällige Passwörter), und die Runde
+  // zählt nicht: keine SC, keine Elo, keine Freischaltungen (skilltest/battle.js `room.skillTest.campaign`). Die Kinder spielen auf
+  // der schwächsten Stufe: ohne Lookahead (`mcts: false`) und mit der schwächsten Persona der Liga (skilltest/prep.js `weakBots`).
+  // Verlassen in der Vorbereitung baut den Raum sofort ab (handleLeaveRoom); im Kampf gilt der normale Weg (leave_game).
+  socket.on('start_campaign_skilltest', async ({ stId, seats, playerName, playerAvatar, sleeve } = {}) => {
+    const fail = (msg) => socket.emit('campaign_skilltest_error', String(msg || 'unknown'));
+    if (!currentUser) return fail('Not authenticated');
+    if (activeGames.has(currentUser.userId)) return fail('Already in a game');
+    if (soloGrenzeErreicht(currentUser.userId)) return fail('The server is very busy right now — please try again in a minute.');
+    const clean = (v, max) => String(v == null ? '' : v).replace(/[<>&"]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
+    const me = clean(playerName, 30) || currentUser.username;
+    const taken = new Set([me.toLowerCase(), String(currentUser.username).toLowerCase()]);
+    // Sitzbild: Sprite (bzw. Portrait) der Figur, nur wenn es die Datei gibt — sonst zeigt die Oberfläche das Heldenbild.
+    const figurBild = (id) => {
+      if (!/^[a-z0-9_-]{1,24}$/.test(id)) return null;
+      for (const d of ['sprites', 'portraits']) if (fs.existsSync(path.join(__dirname, 'public', 'academy', 'assets', d, id + '.png'))) return '/academy/assets/' + d + '/' + id + '.png';
+      return null;
+    };
+    const kids = [];
+    for (const s of (Array.isArray(seats) ? seats : []).slice(0, 7)) {
+      if (!s || typeof s !== 'object') continue;
+      let name = clean(s.name, 20) || 'CPU ' + (kids.length + 1);
+      for (let k = 2; taken.has(name.toLowerCase()); k++) name = (clean(s.name, 17) || 'CPU') + ' ' + k;
+      taken.add(name.toLowerCase());
+      kids.push({ name, avatar: figurBild(String(s.id || '').toLowerCase()) });
+    }
+    if (!kids.length) return fail('No seats');
+    const pa = String(playerAvatar || '');
+    const cfg = skillTest.buildRoomConfig({ prepTimerSec: 0 });   // keine Uhr im Aufbau (Kartenclub); Zug-Timer wie im Modus
+    cfg.phase = 'prep';
+    cfg.mcts = false;
+    cfg.campaign = {
+      id: clean(stId, 40) || 'club', weakBots: true,
+      seats: {
+        0: { name: me, avatar: /^data:image\/png;base64,[A-Za-z0-9+/=]{16,24000}$/.test(pa) ? pa : null,
+          // Kartenrückseite: nur die in der Academy gesammelte und gewählte Sleeve (wie im Duell), sonst die Standardrückseite
+          cardback: (await academySleeveUrl(currentUser.userId, (typeof sleeve === 'string' && /^[a-z0-9-]{1,60}$/.test(sleeve)) ? sleeve : null)) || null },
+        ...Object.fromEntries(kids.map((k, i) => [i + 1, k])),
+      },
+    };
+    if (!currentUser || activeGames.has(currentUser.userId)) return fail('Already in a game');   // während des await gestartet?
+    const roomId = uuidv4().substring(0, 8);
+    const room = {
+      id: roomId, host: currentUser.username, hostId: currentUser.userId,
+      type: 'unranked', format: 1, winsNeeded: 1, setScore: [0, 0],
+      playerPw: uuidv4(), specPw: uuidv4(),
+      maxPlayers: 1 + kids.length,
+      players: [{ username: currentUser.username, userId: currentUser.userId, socketId: socket.id, deckId: null, isBot: false }],
+      spectators: [], status: 'playing', created: Date.now(), gameState: null, chatHistory: [], privateChatHistory: {},
+      cubeDraft: null, skillTest: cfg, _academySkillTest: true,
+    };
+    for (const k of kids) { const seat = skillTest.makeCpuSeat(room); seat.username = k.name; room.players.push(seat); }
+    rooms.set(roomId, room);
+    socket.join('room:' + roomId);
+    socket.emit('room_joined', sanitizeRoom(room, currentUser.username));
+    console.log(`[Academy] Skill-Test-Runde '${cfg.campaign.id}' für ${currentUser.username}: ${kids.map(k => k.name).join(', ')} (Raum ${roomId})`);
+    try {
+      await skillTest.startPrep(room, skillTestHost);
+    } catch (err) {
+      console.error('[Academy] Skill-Test-Start fehlgeschlagen:', err && err.stack || err);
+      cleanupRoom(roomId);
+      fail('Could not start the round: ' + ((err && err.message) || 'unknown'));
+    }
   });
 
   // ── TESTTASTEN IM KAMPAGNEN-DUELL (7.8.) ──
@@ -22093,6 +22424,7 @@ io.on('connection', (socket) => {
     if (!activeRoomId) return;
     const room = rooms.get(activeRoomId);
     if (!room?.gameState || room.type !== 'puzzle') return;
+    if (room.gameState.academyPuzzle) return;   // Academy-Automat: jeder Versuch kostet in der Academy eine Münze
 
     const gs = room.gameState;
     const puzzleData = gs._puzzleRawData;
@@ -22327,6 +22659,14 @@ function handleLeaveRoom(socket, roomId, user) {
 
   socket.leave('room:' + roomId);
 
+  // Pixel Academy (start_campaign_skilltest): Rowan ist der einzige Mensch — wer in der Vorbereitung (oder nach dem Ende) geht oder
+  // die Verbindung verliert, beendet die Runde; der Raum wird sofort abgebaut (statt CPUs allein weiterspielen zu lassen).
+  // Im laufenden Kampf kommt der Trennungs-Handler gar nicht hierher (die CPU übernimmt den Sitz, wie im Modus).
+  if (room._academySkillTest) {
+    if (room.players.some(p => !p.isBot && p.userId === user.userId)) cleanupRoom(roomId);
+    return;
+  }
+
   // ★ Cube Draft NACH der Lobby (Draft, Deckbau, Turnier): ein Sitz wird nie
   // entfernt und der Raum nie zerstoert, wenn ein Mensch geht oder die
   // Verbindung verliert. Bugfix (Cube-Test): der Trennungs-Handler rief am
@@ -22443,6 +22783,7 @@ function stAct(room, pi, kind, params, fn) {
 function getRoomList() {
   return Array.from(rooms.values())
     .filter(r => r.type !== 'puzzle')
+    .filter(r => !r._academySkillTest)   // Pixel Academy: Skill-Test-Runde im Kartenclub (privat, start_campaign_skilltest)
     // Hide cube-tournament child rooms from the public lobby — they're
     // internal to the tournament and joinable only via the parent room
     // (cross-game spectator UI).

@@ -28,13 +28,13 @@
    "who": "rowan",
    "cat": "event",
    "deep": false,
-   "text": "In volume three of the yearbook he found the Umbra House page with four students cut out, and a housemaster cut from the staff page: '—nder Hale, Archaeology, Housemaster'."
+   "text": "In volume three of the yearbook he found the Umbra House page, every collar black, with eight students cut out of the front row, and the housemaster cut from the staff page: '—nder Hale, Archaeology, Housemaster'. Nine in all."
   },
   "rowan_x_courier_index": {
    "who": "rowan",
    "cat": "event",
    "deep": false,
-   "text": "In the bound Caldera Courier from nine years ago four issues are cut out, but the index still lists them, among them 'Umbra expedition delayed by weather'."
+   "text": "In the bound Caldera Courier from nine years ago four issues are cut out, but the index still lists them, among them 'Umbra survey party delayed by weather'. No accident is reported anywhere that autumn."
   },
   "tariq_x_conservation": {
    "who": "tariq",
@@ -46,19 +46,19 @@
    "who": "chuck",
    "cat": "opinion",
    "deep": false,
-   "text": "Asked about Umbra House: \"Good house. Bad roof.\" Then he changed the subject."
+   "text": "Asked about Umbra House: \"Good house. Bad roof. We're seeing to it.\" Who it is being done up for: \"For whoever's ready.\""
   },
   "josie_x_doubles_viktor": {
    "who": "josie",
    "cat": "habit",
    "deep": false,
-   "text": "She pours Viktor Hale's drinks on the house and tears up his tabs."
+   "text": "She pours Viktor Hale's drinks on the house and tears up his tabs, and will not say why."
   },
   "pawnbroker_x_four_on_the_boat": {
    "who": "pawnbroker",
    "cat": "event",
    "deep": false,
-   "text": "Nine years ago four students took the Saturday ferry in a hurry; one pawned an old card for the fare."
+   "text": "Nine years ago, two days after the date in Viktor's letter, the Umbra students who were left took the Saturday ferry in a hurry, four of them; one pawned an old card for the fare."
   }
  },
  "sources": [

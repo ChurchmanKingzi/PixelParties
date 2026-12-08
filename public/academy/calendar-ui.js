@@ -13,7 +13,6 @@
     { day: 3, at: '14:30', title: 'Club Fair: stalls round the fountain', short: 'Club Fair', place: 'quad', known: (s) => s.day >= 2 },
     { day: 2, at: '07:45', short: 'Ladder board', title: 'Ladder Season 1 opens: the first-years go up on the board', place: 'quad', known: (s) => !!s.flags.placement_done || s.day > 1 },
     { day: 8, at: '07:45', short: 'Ladder sheet', title: 'The first weekly ladder sheet is printed', place: 'quad', note: 'A fresh sheet every Monday.', known: (s) => !!s.flags.placement_done || s.day > 1 },
-    { day: 10, at: '14:00', short: 'Ladder register', title: 'Ladder register: countersign your list by the Evening bell', place: 'council_room', note: 'Late: ten ranks.', known: (s) => s.day >= 8 },
     { day: (s) => (s.vars && s.vars.tod_day) || null, at: '21:45', title: "Fiona's Truth or Dare", short: 'Truth or Dare', place: 'bonfire_pit', known: (s) => !!s.flags.tod_invited },
     { day: 2, at: '09:00', title: 'Orientation Day: the Chancellor, the staff, the majors, the ladder and the Charter', short: 'Orientation', place: 'lecture_hall', known: (s) => !!s.flags.heard_day2_plan || s.day > 1 },
     { day: 2, at: '11:00', title: 'Orientation tours by dorm, from the fountain', short: 'Campus tours', place: 'quad', known: (s) => !!s.flags.heard_day2_plan || s.day > 1 },
@@ -28,8 +27,14 @@
     { day: 12, at: '20:30', title: "Beach party at Driftwood Cove after the fire, night swim about a quarter past nine ('Bring a cup.' F. Nordlicht, Bungalow 2)", short: 'First Friday', place: 'beach_cove', known: (s) => !!s.flags.ff_card || !!(s.know && s.know.r && s.know.r.freya_x_cove_party != null) },
     // 59-arc1-door.js: Sternwarte (Bibel stargazing, visibleFrom 17; Dmitri am Morgen) und Mr. Grieves Verabredung (umb_sunday)
     { day: 24, at: '22:00', title: 'Stargazing Night: the astronomy club opens the old observatory (turns at the telescope until about 23:20; bring a jacket)', short: 'Stargazing', place: 'old_observatory', known: (s) => s.day >= 17 || !!s.flags.umb_star_heard },
+    // fnd.js / 55b-friday-draft.js: Friday Night Draft (Plakat in der Sleeve & Binder ab Tag 12, Nathan am Vorabend); danach der jeweils nächste Freitag
+    { day: 26, at: '18:30', title: 'Friday Night Draft at the Sleeve & Binder: entry 150 SC, keep all 48 picks (save your coins for it)', short: 'Friday Night Draft', place: 'card_shop', note: 'Every Friday after that.', known: (s) => !!s.flags.fd_notice || !!s.flags.fd_eve || s.day >= 20 },
+    { day: (s) => { const F = window.PPFnd; if (!F || s.day < 27) return null; for (let d = s.day; d < s.day + 21; d++) if (F.isFnd(d)) return d; return null; },
+      at: (s) => { const F = window.PPFnd; const d = F ? (function () { for (let x = s.day; x < s.day + 21; x++) if (F.isFnd(x)) return x; return s.day; })() : s.day; const m = F ? F.plan(d).sign : 1110; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); },
+      title: 'Friday Night Draft at the Sleeve & Binder (entry 150 SC)', short: 'Friday Night Draft', place: 'card_shop' },
     { day: 28, at: '09:30', title: "Mr. Grieve, at the light, after he has wound the clock ('Ask me then. Ask me straight.')", short: 'Mr. Grieve', place: 'lighthouse', known: (s) => !!s.flags.umb_sunday },
   ];
+  window.ppDates = DATES;   // weather.js: zu jedem Termin bleibt es trocken
   const val = (v, s) => (typeof v === 'function' ? v(s) : v);
   const mins = (t) => { const m = /^(\d+):(\d+)$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : 0; };
 

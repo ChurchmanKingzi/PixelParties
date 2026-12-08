@@ -14,7 +14,11 @@
 //  (Transform-Matrix, Transform-Origin, Offsets der Plane, Perspective/-Origin des Clips) für die vier Ecken der Plane gerechnet. Jeder Leinwandpixel fragt per Rückprojektion
 //  GENAU EINEN Kachelpixel ab (Nearest-Neighbor) — Pixel werden zur Ferne kleiner, Kreise werden zu Ellipsen, Fugen laufen auf den Fluchtpunkt zu, keine Mischfarbe.
 //    • Boden: Kachel `bg.png` (192×100 Kunstpixel, nahtlos in x), 1 Kunstpixel = Plane-Höhe/95 lokale px, mittig an Heldenachse und Mittelzeile.
-//    • Randstücke: `edge_l.png` (30 px breit, rechts gespiegelt) am sichtbaren Brettrand, ebenfalls in der Perspektive; Randabdunklung (Bayer in Kunstpixeln) mit eingebacken.
+//    • Randstücke: `edge_l.png` (30 px breit; rechts gespiegelt oder — wenn `meta.edgeR` — ein eigenes `edge_r.png`, ebenfalls u = 0 außen) liegen AUF der Plane, an einer
+//      festen lokalen x-Position (Linien gleichen lokalen x laufen wie die Dielen auf den Fluchtpunkt zu). Die Außenkante des Streifens ist das Mittel aus dem lokalen x des
+//      Bildschirmrands in der fernsten und in der nächsten Zeile: ohne Neigung (Handy) liegt der Streifen damit genau am Bildrand; mit Neigung kreuzt er den Bildrand auf halber
+//      Höhe — fern bleibt außen ein Keil, den die äußerste Spalte des Randstücks füllt (mehr Meer, mehr Zimmerboden, Wand), nah läuft der Streifen aus dem Bild. (Früher hing der
+//      Streifen am Bildschirmrand jeder Zeile: seine Spalten liefen dann zur Ferne hin nach AUSSEN, gegen die Flucht des Bodens.) Randabdunklung (Bayer in Kunstpixeln) mit eingebacken.
 //    • EINE Leinwand (Boden) in halber Bildschirmauflösung (Kunstpixel sind ≥ 4 px groß; 4× weniger Backen/Hochladen). Optional zwei Puls-Masken (Runen/Adern; per `visibility`).
 //    • Gebacken wird nur bei Änderung der Projektion/Größe (Schlüssel), entprellt; im Takt wird nie Layout gelesen. `board-flat-measure` (Messfenster des Bretts) wird übersprungen.
 //    • Ambient (Flammen auf den Feuerschalen, Funken, Staub, Funkeln, Runenpuls): eine zweite Leinwand, im Bildschirmraum nachprojiziert, 100-ms-Takt (Handy 200 ms), nur bei
@@ -26,10 +30,10 @@
 //
 //  Messung (nur Tests): `window.__ppBfBack` = Backzeiten (ms), `window.__ppBfZeit` = Zeichenzeit je Bildwechsel (ms).
 // ═════════════════════════════════════════════════════════════════
-const PP_BF_FELDER = ['stein', 'sand', 'tempel', 'hof', 'kristall', 'mosaik'];       // Rotation; 'dojo' nur im Tutorial
+const PP_BF_FELDER = ['stein', 'sand', 'tempel', 'hof', 'kristall', 'mosaik'];       // Rotation; 'dojo' nur im Tutorial; gebacken von scripts/kampffelder/neutral.py
 // ★ Kampagnen-Felder (4.12.2026): Kampagnen-Duelle (`isCampaign`) stehen nie auf den neutralen Feldern, sondern auf einem Ort der Geschichte.
 // Die Academy schickt beim Duellstart `arena` (aus dem Szenenbild, academy/src/game-bridge.js `ARENA_FUER_BG`, oder ausdrücklich am Duell-Schritt);
-// der Server reicht es als `campaignArena` durch. Ohne (oder mit unbekanntem) Wert: der Duell-Tisch. Gebacken von scripts/kampffelder/kampagne.py.
+// der Server reicht es als `campaignArena` durch. Ohne (oder mit unbekanntem) Wert: der Duell-Tisch. Gebacken von scripts/kampffelder/kampagne.py (alle 18, auch das Dojo des Tutorials).
 // Orts-Felder (4.12.2026): Duelle können überall stattfinden — jeder Ort der Insel hat ein passendes Feld. Das Dojo (Übungshalle) dient zusätzlich als Turnhalle.
 const PP_BF_KAMPAGNE = ['schiffsdeck', 'dueltisch', 'stranddecke', 'holoarena', 'bettdecke', 'rasen', 'lagerfeuer', 'heissequelle', 'schwimmbad', 'vulkan',
   'gewoelbe', 'schreibtisch', 'klassenzimmer', 'werkstatt', 'pflaster', 'buehne', 'teppich', 'dojo'];
@@ -77,9 +81,9 @@ function ppBfLaden(id) {
   d.p = (async () => {
     const meta = await fetch(base + 'meta.json').then((r) => r.json());
     const puls = (meta.anim || []).find((a) => a.t === 'pulse');
-    const [kachel, rand, hell, halb] = await Promise.all([ppBfPixel(base + 'bg.png'), ppBfPixel(base + 'edge_l.png'),
-      puls ? ppBfPixel(base + puls.src + '-lit.png') : null, puls ? ppBfPixel(base + puls.src + '-half.png') : null]);
-    d.fertig = { meta, kachel, rand: rand && rand.w === PP_BF_EW ? rand : null, hell, halb, puls: puls || null };
+    const [kachel, rand, hell, halb, randR] = await Promise.all([ppBfPixel(base + 'bg.png'), ppBfPixel(base + 'edge_l.png'),
+      puls ? ppBfPixel(base + puls.src + '-lit.png') : null, puls ? ppBfPixel(base + puls.src + '-half.png') : null, meta.edgeR ? ppBfPixel(base + 'edge_r.png') : null]);
+    d.fertig = { meta, kachel, rand: rand && rand.w === PP_BF_EW ? rand : null, randR: randR && randR.w === PP_BF_EW ? randR : null, hell, halb, puls: puls || null };
     return d.fertig;
   })().catch(() => null);
   ppBfDaten[id] = d;
@@ -138,7 +142,11 @@ function ppBfMessen(root, clip, plane, board) {
   const Hm = ppBfLoeseH([[0, 0], [w, 0], [0, h], [w, h]], [proj(0, 0), proj(w, 0), proj(0, h), proj(w, h)]);
   const mid = plane.querySelector(':scope > .board-mid-row');
   const ymid = mid && mid.offsetParent === plane ? mid.offsetTop + mid.offsetHeight / 2 : h * 0.42;
-  return { W, H, Hm, lxc: tx, ymid, w, h, S: h / 95 };
+  // Randstreifen: feste lokale x-Position ihrer Außenkanten (siehe Kopf) = Mittel des lokalen x des Bildschirmrands oben und unten
+  const Mi = ppBfInv3(Hm);
+  const lokX = (sx, sy) => (Mi[0] * sx + Mi[1] * sy + Mi[2]) / (Mi[6] * sx + Mi[7] * sy + Mi[8]);
+  const rL = (lokX(0, 0) + lokX(0, H)) / 2, rR = (lokX(W, 0) + lokX(W, H)) / 2;
+  return { W, H, Hm, lxc: tx, ymid, w, h, S: h / 95, rL, rR };
 }
 
 // ── Flammen von oben (Sprites aus Buchstaben) ──────────────────────────────────────────────────────────────────────
@@ -192,34 +200,38 @@ function ppFx55Start(root, id, opt) {
     const outF = gF.createImageData(Wc, Hc), FB = new Uint32Array(outF.data.buffer);
     let o1 = null, o2 = null, P1 = null, P2 = null;
     if (hatP) { o1 = cvP1.getContext('2d').createImageData(Wc, Hc); P1 = new Uint32Array(o1.data.buffer); o2 = cvP2.getContext('2d').createImageData(Wc, Hc); P2 = new Uint32Array(o2.data.buffer); }
-    const tpx = D.kachel.px, epx = D.rand ? D.rand.px : null, invS = 1 / S, AX0 = 96 - lxc * invS, AY0 = 50 - ymid * invS;
+    const tpx = D.kachel.px, epx = D.rand ? D.rand.px : null, epxR = D.randR ? D.randR.px : epx, rL = g.rL, rR = g.rR, invS = 1 / S, AX0 = 96 - lxc * invS, AY0 = 50 - ymid * invS;
     const TW = PP_BF_TW, TH = PP_BF_TH, EW = PP_BF_EW;
     const dimA = (D.meta.dim && D.meta.dim.rand) || 0.2;
     const rx2 = new Float32Array(Wc); for (let x = 0; x < Wc; x++) { const rx = ((x + 0.5) / Wc - 0.5) / 0.75; rx2[x] = rx * rx; }
     for (let cy = 0; cy < Hc; cy++) {
       const sy = (cy + 0.5) * F, ry = ((cy + 0.5) / Hc - 0.5) / 0.70, ry2 = ry * ry;
       const nx0 = M[1] * sy + M[2], ny0 = M[4] * sy + M[5], d0 = M[7] * sy + M[8];
-      const lxL = nx0 / d0, lxR = (M[0] * W + nx0) / (M[6] * W + d0), row = cy * Wc;
+      const row = cy * Wc;
       for (let cx = 0; cx < Wc; cx++) {
         const sx = (cx + 0.5) * F, inv = 1 / (M[6] * sx + d0);
         const lx = (M[0] * sx + nx0) * inv, ly = (M[3] * sx + ny0) * inv;
         const axf = AX0 + lx * invS, ayf = AY0 + ly * invS, ixr = Math.floor(axf), iyr = Math.floor(ayf);
         let col = 0;
-        if (epx) {                                  // Randstück: Abstand vom sichtbaren Brettrand in Kunstpixeln
-          const uL = (lx - lxL) * invS, uR = (lxR - lx) * invS;
+        if (epx) {                                  // Randstück: Abstand von der festen Außenkante des Streifens in Kunstpixeln (lokales x → läuft mit dem Boden in die Flucht)
+          const uL = (lx - rL) * invS, uR = (rR - lx) * invS;
           if (uL < EW || uR < EW) {
-            const eu = Math.floor(uL < uR ? uL : uR), ev = ((iyr % TH) + TH) % TH;
-            if (eu >= 0 && eu < EW) col = epx[ev * EW + eu];
+            const li = uL < uR, eu = Math.floor(li ? uL : uR), ev = ((iyr % TH) + TH) % TH;
+            col = (li ? epx : epxR)[ev * EW + (eu < 0 ? 0 : eu)];      // außerhalb der Außenkante: äußerste Spalte fortgesetzt
             if (!(col >>> 24)) col = 0;
           }
         }
         let ix = ixr % TW; if (ix < 0) ix += TW; let iy = iyr % TH; if (iy < 0) iy += TH;
         const ti = iy * TW + ix;
-        if (!col) col = tpx[ti];
-        if (P1) { const v = D.hell.px[ti]; if (v >>> 24) P1[row + cx] = v; }
-        if (P2) { const v = D.halb.px[ti]; if (v >>> 24) P2[row + cx] = v; }
+        const frei = !col;                          // Puls-Masken gehören zur Kachel: nicht über Randstücke und nicht über die Randabdunklung legen
+        if (frei) col = tpx[ti];
         const t2 = rx2[cx] + ry2;
-        if (t2 > 0.3025) { const a = dimA * Math.min(1, (Math.sqrt(t2) - 0.55) / 0.45); if (a > ppBfBayer(ixr, iyr)) col = PP_BF_DIM; }
+        let dunkel = false;
+        if (t2 > 0.3025) { const a = dimA * Math.min(1, (Math.sqrt(t2) - 0.55) / 0.45); if (a > ppBfBayer(ixr, iyr)) { col = PP_BF_DIM; dunkel = true; } }
+        if (frei && !dunkel) {
+          if (P1) { const v = D.hell.px[ti]; if (v >>> 24) P1[row + cx] = v; }
+          if (P2) { const v = D.halb.px[ti]; if (v >>> 24) P2[row + cx] = v; }
+        }
         FB[row + cx] = col;
       }
     }
@@ -237,7 +249,7 @@ function ppFx55Start(root, id, opt) {
     return (M[0] * sx + M[1] * sy + M[2]) / d;
   }
   const kunstZuBild = (g, ax, ay) => ppBfProj(g.Hm, g.lxc + (ax - 96) * S, g.ymid + (ay - 50) * S);
-  const randZuBild = (g, seite, u, v) => { const ly = g.ymid + (v - 50) * S, lx0 = randX(g, seite, ly); return ppBfProj(g.Hm, seite === 'l' ? lx0 + u * S : lx0 - u * S, ly); };
+  const randZuBild = (g, seite, u, v) => ppBfProj(g.Hm, seite === 'l' ? g.rL + u * S : g.rR - u * S, g.ymid + (v - 50) * S);      // Randstück-Koordinaten (u, v) liegen auf der Plane
   const pixelGroesse = (g, lx, ly) => { const a = ppBfProj(g.Hm, lx, ly), b = ppBfProj(g.Hm, lx + S, ly), c = ppBfProj(g.Hm, lx, ly + S); return [Math.abs(b[0] - a[0]), Math.abs(c[1] - a[1])]; };
   function ambientAufbauen(g) {
     inst = [];

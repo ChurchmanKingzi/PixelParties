@@ -404,8 +404,8 @@ scene("deck_jessica", {
   steps: [
     { when: (s)=>!!s.flags["deck_known_jessica"], end: true },
     { choice: [
-      { text: "\"Three caskets of jewelry. Is the deck the same idea — everything you own, hung on one hero?\"", hint: "From her caskets", steps: [
-        { say: "rowan", text: "\"Three caskets of jewelry. Is the deck the same idea — everything you own, hung on one hero?\"" },
+      { text: "\"Three caskets of jewelry. Is the deck the same idea — everything you own, hung on one Hero?\"", hint: "From her caskets", steps: [
+        { say: "rowan", text: "\"Three caskets of jewelry. Is the deck the same idea — everything you own, hung on one Hero?\"" },
         { say: "jessica", text: "\"How lovely.\" The most gracious tilt of the head. \"That was a considered guess. Dowry.\"" },
         LEARN("jessica_habit"),
         { say: "jessica", text: "\"I out-spend people, Rowan. Willy takes five cards or a pile of gold, and all of it goes into jewelry for Boris.\"" },
@@ -413,7 +413,7 @@ scene("deck_jessica", {
       ] },
       { text: "\"What do you play, Jessica? I'd like to hear what a person with your taste builds.\"", steps: [
         { say: "rowan", text: "\"What do you play, Jessica? I'd like to hear what a person with your taste builds.\"" },
-        { say: "jessica", text: "\"Dowry. It is, I am told, an acquired taste: gold, artifacts, and a great deal of patience.\"" }
+        { say: "jessica", text: "\"Dowry. It is, I am told, an acquired taste: gold, Artifacts, and a great deal of patience.\"" }
       ] },
       { text: "Let the cards wait for now.", steps: [
         { flag: "deck_skipped_jessica" },
@@ -423,9 +423,9 @@ scene("deck_jessica", {
     { when: ABOARD, text: "Your eyes settle on the nearest casket and stop seeing it. You hear your own voice from a little way off." },
     { when: ASHORE, text: "Your eyes settle on the gold at her throat and stop seeing it. You hear your own voice from a little way off." },
     { say: "rowan", text: "\"…Wealth. Treasure Chest. Mimic. A gold pile nobody else has. Sun Sword, Warhorse, the Vampiric Sword when it comes. All on Boris. Heavy Hit stuns, Quick Attack swings again, heals off the damage.\"" },
-    { say: "rowan", text: "\"Golden Apple borrows a hero of mine.\" A pause. \"Everything she paid for sits on one hero. Freeze him, stun him — the whole dowry sits.\"" },
+    { say: "rowan", text: "\"Golden Apple borrows a Hero of mine.\" A pause. \"Everything she paid for sits on one Hero. Freeze him, stun him — the whole dowry sits.\"" },
     { text: "You come back. You have just said all of that aloud, to a lady, about her own deck." },
-    { say: "jessica", text: "\"You read the hero card.\" She says it quietly. \"Most people read the jewelry.\"" },
+    { say: "jessica", text: "\"You read the Hero card.\" She says it quietly. \"Most people read the jewelry.\"" },
     { choice: [
       { text: "\"Sorry. I do that. It isn't meant as a verdict.\"", steps: [
         { say: "rowan", text: "\"Sorry. I do that. It isn't meant as a verdict.\"" },
@@ -1355,7 +1355,7 @@ scene("deck_victoria", {
     ] },
     { when: ABOARD, text: "Your eyes lose their grip on the wake. For a few seconds the words come out of you with nobody behind them." },
     { when: ASHORE, text: "Your eyes lose their grip on whatever they were holding. For a few seconds the words come out of you with nobody behind them." },
-    { say: "rowan", text: "\"…Moonlight Butterfly. Cute Bird, no Phoenix behind it. Rainbow's Arrow. Angelfeather Arrow, an arrow with no attack. Gems, every color. Heal. Healing Melody. Golden Apple — borrows a hero of mine. Magic Ruby. No engine. No finisher. Wins if I beat myself.\"" },
+    { say: "rowan", text: "\"…Moonlight Butterfly. Cute Bird, no Phoenix behind it. Rainbow's Arrow. Angelfeather Arrow, an arrow with no attack. Gems, every color. Heal. Healing Melody. Golden Apple — borrows a Hero of mine. Magic Ruby. No engine. No finisher. Wins if I beat myself.\"" },
     { when: ABOARD, text: "You blink. The deck comes back, and the bench, and the girl. You have said all of that out loud." },
     { when: ASHORE, text: "You blink. The world comes back, and the girl with the parasol. You have said all of that out loud." },
     { say: "rowan", text: "\"I'm — that was out loud. I'm sorry. That was a rude thing to say about somebody's cards.\"" },
@@ -1364,8 +1364,8 @@ scene("deck_victoria", {
     { say: "victoria", text: "\"People do beat themselves, quite often. I watch them do it. It is rather like the wake.\"" },
     { say: "victoria", text: "\"I should like it very much if you were *kind* about the Golden Apple.\"" },
     { choice: [
-      { text: "\"The Golden Apple is the best card in it. Borrowing a hero is a real play.\"", steps: [
-        { say: "rowan", text: "\"The Golden Apple is the best card in it. Borrowing a hero is a real play.\"" },
+      { text: "\"The Golden Apple is the best card in it. Borrowing a Hero is a real play.\"", steps: [
+        { say: "rowan", text: "\"The Golden Apple is the best card in it. Borrowing a Hero is a real play.\"" },
         { say: "victoria", text: "\"Thank you. It is also a very good gold. I chose it for the gold, but I am glad that it is useful as well.\"" },
         AFF("victoria", 1, "Was kind about the Apple")
       ] },

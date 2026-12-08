@@ -3615,6 +3615,7 @@ function main() {
       poolFeatureRules: advModel.decisionChannels.poolFeatureRules,
       areaRemovalRules: advModel.decisionChannels.areaRemovalRules,
       heroCreatureRules: advModel.decisionChannels.heroCreatureRules,
+      serketRules: advModel.decisionChannels.serketRules,
       abilityWorthRules: advModel.decisionChannels.abilityWorthRules,
     } : {}),
     // Gelernte Tutor-/Such-Präferenzen (Quelle→Karte).

@@ -1,34 +1,35 @@
 === PIXEL PARTIES DECK ===
-Name: Hot-Blood Overdrive
-Cover: Tazune, the Angry Hot-Blood
+Name: Suicide Bombers
+Cover: Ida, the Adept of Destruction
 
 == HEROES ==
-Tazune, the Angry Hot-Blood
+Ida, the Adept of Destruction
 Bomb Berserker Bartas
-Luna, the Flame Fairy
+Treasure Huntress Semi
 
 == MAIN DECK ==
-2x Adventurousness
-4x Angry Cheese
-3x Booby Trap
-4x Burning Finger
-2x Cloud Pillow
-8x Destruction Magic
-2x Explosion
-3x Fireball
-3x Fireshield
-3x Firewall
-3x Golden Ankh
-2x Juice
-2x Last Resort
-3x Magic Hammer
-2x Phoenix Bombardment
+8x Alchemy
+2x Beer
+3x Cloud Pillow
+2x Dark Gear
+10x Destruction Magic
+1x Divine Gift of Fire
+2x Fire Bolts
+2x Flame Avalanche
+4x Golden Ankh
+4x Icebolt
+2x Magic Hammer
+4x Magnetic Glove
 4x Phoenix Tackle
-1x Smug Coin
-3x Treasure Chest
-2x Unreasonable Anger
+2x Pyroblast
+2x Snow Cannon
 4x Victory Phoenix Cannon
+4x Wheels
 
 == POTION DECK ==
+1x Elixir of Immortality
+2x Elixir of Quickness
+2x Magnetic Potion
+1x Resuscitation Potion
 
 == SIDE DECK ==

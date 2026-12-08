@@ -19,6 +19,7 @@
 //     `onActivate` — dieselbe Reihenfolge, die der Helden-Effekt seit
 //     jeher hat. NICHT zu verwechseln mit `surpriseAbilityTrigger`,
 //     das auf das ANLEGEN einer Ability feuert (Noble Mummy Guards).
+//   • Blessing of the Sun (Hand-Reaktion des Ability-Besitzers) hebt die Negation auf — `{ negateEffect: false }`; der Abwurf lief durch dasselbe Tor.
 //   • Negation: `{ negateEffect: true }` an den Aufrufer. Der
 //     behandelt es genau wie eine Negation aus der Kette — Ability
 //     gefeuert und gekontert, HOPT verbraucht, Aktion weg. Ragnarock
@@ -103,7 +104,11 @@ module.exports = {
     const bezahlt = await deleteCybugFuel(engine, pi, FUEL_CARD);
     if (!bezahlt) return null;
 
-    engine.log('cybug_ladybug_negate', {
+    // Blessing of the Sun: die aktivierte Ability gehört dem Gegner und wird von DIESER Karte betroffen — er darf die Wirkung auf seine Abilities negieren.
+    // Gilt dann für den ganzen Effekt: keine Negation der Aktivierung, und auch der Abwurf unten ändert keine Ability des Gegners (Gate in `abilityEntfernungVerhindert`).
+    const gesegnet = await engine.blessingAbilitySchutz(sourceInfo.activatorIdx, { source: CARD_NAME, sourceOwner: pi }, { abilityName: sourceInfo.cardName, owner: sourceInfo.heroOwner ?? sourceInfo.activatorIdx, heroIdx: sourceInfo.heroIdx, zoneSlot: sourceInfo.zoneIdx, zoneType: 'ability' });
+
+    engine.log(gesegnet ? 'cybug_ladybug_blessed' : 'cybug_ladybug_negate', {
       player: ps.username,
       ability: sourceInfo.cardName,
       from: gs.players[sourceInfo.activatorIdx]?.username,
@@ -143,7 +148,7 @@ module.exports = {
     }
 
     engine.sync();
-    return { negateEffect: true };
+    return { negateEffect: !gesegnet };
   },
 
   /**

@@ -103,6 +103,8 @@ const AREA_OVERLAYS = {
   'Tree of Golden Apples':        { tier: 'opaque',      C: () => <TreeOfGoldenApplesOverlay /> },   // W79: goldener Baum voller glitzernder Äpfel, im Wind schwankend
   'Gigalopolis, the Mega-City':   { tier: 'opaque',      C: () => <GigalopolisOverlay /> },   // Welle 6b: antike Riesenstadt aus großer Höhe, winzige Menschen
   'Barrel Home':                  { tier: 'opaque',      C: () => <BarrelHomeOverlay /> },   // Welle 6b: riesiges Fass auf der Seite, Abenddämmerung
+  'Bottomless Sand Hole':         { tier: 'opaque',      C: () => <BottomlessSandHoleOverlay /> },   // 6.12.: Wüste mit riesigem, kreisendem Sandtrichter
+  'Pyramid of Schemers':          { tier: 'opaque',      C: () => <PyramidOfSchemersOverlay /> },   // 6.12.: umgedrehte Ziegelpyramide in der Wüste, Lichtstrahl mit Mumie, Kaktus
 };
 
 /** Faserige Diagonale: Punkte von links oben nach rechts unten, leicht gezackt. */
@@ -6329,6 +6331,89 @@ const BarrelHomeOverlay = React.memo(function BarrelHomeOverlay() {
         .brh-fliege { position: absolute; width: var(--px); height: var(--px); background: #fff196; }
         @keyframes brhFliege { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
         @keyframes brhBlink { 0%, 45% { opacity: 1; } 50%, 70% { opacity: 0; } 75%, 100% { opacity: 1; } }
+      `}</style>
+    </PixelScene>
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════
+//  BOTTOMLESS SAND HOLE — ein riesiger Sandtrichter in der Wüste (6.12.)
+//
+//  Kartenmotiv: ein riesiger Trichter aus Sand (konzentrische Dither-Ringe, nach innen dunkler). Kunsthöhe 100, Töne der Karte (Sandgelb bis Braun), Licht von oben rechts. Der Trichter füllt
+//  den Großteil des Bretts (256 Kunstpixel breit, 121 × 47 Halbachsen). Ebenen (public/areas/bottomless-sand-hole/, Generator scratchpad gen/sand-hole.py, nicht im Projekt): sand.png (Kachel 128,
+//  Dünenrippen), pit.png (Versatzstück 256 breit, 33 Bilder übereinander = 32 + Wiederholung des ersten: die Ringe wandern nach innen, die Spiralarme drehen sich, nahtlos).
+//  Bewegung: der Wirbel läuft mit 16 Bildern/s (steps(32), 2 s je Umlauf); Sandkörner rieseln vom Rand zur Mitte.
+// ═════════════════════════════════════════════════════════════════
+const BSH = '/areas/bottomless-sand-hole/';
+const BSH_W = 256, BSH_BILDER = 32;
+const BottomlessSandHoleOverlay = React.memo(function BottomlessSandHoleOverlay() {
+  const koerner = useMemo(() => ppZufall(ppAreaN(36), (i) => {
+    const w = (i / 36) * Math.PI * 2 + (i % 3) * 0.3, r = 0.78 + ((i * 7) % 5) / 25;   // Startpunkt am Rand des Trichters
+    return { x: Math.round(Math.cos(w) * 118 * r), y: Math.round(52 + Math.sin(w) * 45 * r), dur: [3.2, 4.4, 5.6][i % 3], delay: -((i * 5) % 11) / 3 };
+  }), []);
+  return (
+    <PixelScene artH={100} bg="#5a3c14" className="bottomless-sand-hole-overlay">
+      <PixelBand src={BSH + 'sand.png'} />
+      {/* erstes Bild bleibt stehen (Play Animations: aus), der laufende Wirbel liegt darauf */}
+      <PixelPiece src={BSH + 'pit.png'} w={BSH_W} style={{ backgroundSize: `100% ${(BSH_BILDER + 1) * 100}%`, backgroundPosition: '50% 0%' }} />
+      <PixelPiece src={BSH + 'pit.png'} w={BSH_W} className="pp-area-dyn" style={{ backgroundSize: `100% ${(BSH_BILDER + 1) * 100}%`, animation: `bshWirbel 2s steps(${BSH_BILDER}) infinite` }} />
+      {koerner.map((k, i) => (
+        <i key={i} className="pp-area-dyn bsh-korn" style={{ left: ppArtX(k.x, 0), top: ppArt(k.y), '--dx': ppArt(-k.x * 0.85), '--dy': ppArt((52 - k.y) * 0.85), animation: `bshKorn ${k.dur}s steps(36) ${k.delay}s infinite` }} />
+      ))}
+      <PpRandDim />
+      <style>{`
+        @keyframes bshWirbel { from { background-position: 50% 0%; } to { background-position: 50% 100%; } }
+        .bsh-korn { position: absolute; width: var(--px); height: var(--px); background: #e0c085; }
+        @keyframes bshKorn { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+      `}</style>
+    </PixelScene>
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════
+//  PYRAMID OF SCHEMERS (6.12., Kartenmotiv)
+//
+//  Wüste aus Chevron-Dünen; mittig eine UMGEDREHTE Ziegelpyramide (Spitze nach unten, rechte Fläche im Licht). Über ihrer Oberkante
+//  steht eine Mumie im Lichtstrahl; rechts daneben ein Kaktus mit rosa Blüte. Ruhig: der Strahl flimmert, die Mumie hebt die Arme,
+//  die Blüte blinkt, vereinzelt weht Sand vorbei. Alles Pixelart aus der Palette (Generator im Scratchpad, nicht im Repository).
+//  Kunsthöhe 100: sand.png (Kachel 128), pyramide.png (220 breit), strahl.png (44 × 2 Bilder übereinander),
+//  mumie.png (2 Bilder nebeneinander à 14 × 17), kaktus.png (2 Bilder nebeneinander à 12 × 11).
+// ═════════════════════════════════════════════════════════════════
+const PYR = '/areas/pyramid-of-schemers/';
+const PYR_W = 220, PYR_OBEN = 40;   // Breite der Pyramide / Zeile ihrer Oberkante
+
+/** Zwei-Bilder-Sprite (nebeneinander) an Kunstpixel-Position; ein stehendes erstes Bild liegt darunter (Play Animations: aus). */
+function PyrSprite({ src, w, h, x, y, takt, className }) {
+  const basis = { position: 'absolute', left: ppArtX(x, w), top: ppArt(y), width: ppArt(w), height: ppArt(h), backgroundImage: `url(${src})`, backgroundRepeat: 'no-repeat', backgroundSize: '200% 100%' };
+  return (
+    <>
+      <div className={'pp-pixel-layer ' + (className || '')} style={{ ...basis, backgroundPosition: '0 0' }} />
+      <div className={'pp-pixel-layer pp-area-dyn ' + (className || '')} style={{ ...basis, animation: `ppSprite2 ${takt}s steps(1) infinite` }} />
+    </>
+  );
+}
+
+const PyramidOfSchemersOverlay = React.memo(function PyramidOfSchemersOverlay() {
+  const koerner = useMemo(() => ppZufall(ppAreaN(18), (i) => ({
+    x: -120 + ((i * 53) % 240), y: 6 + ((i * 29) % 88),
+    dur: [5.2, 6.4, 7.6][i % 3], delay: -((i * 7) % 13) / 2.5, dx: 36 + (i % 4) * 10, dy: ((i % 5) - 2) * 3,
+  })), []);
+  return (
+    <PixelScene artH={100} bg="#886c44" className="pyramid-of-schemers-overlay">
+      <PixelBand src={PYR + 'sand.png'} />
+      {/* Lichtstrahl: erstes Bild bleibt stehen, das Flimmern liegt darauf */}
+      <PixelPiece src={PYR + 'strahl.png'} w={44} style={{ backgroundSize: '100% 200%', backgroundPosition: '50% 0%' }} />
+      <PixelPiece src={PYR + 'strahl.png'} w={44} className="pp-area-dyn" style={{ backgroundSize: '100% 200%', animation: 'ppBand2 1.6s steps(1) infinite' }} />
+      <PixelPiece src={PYR + 'pyramide.png'} w={PYR_W} />
+      <PyrSprite src={PYR + 'mumie.png'} w={14} h={17} x={0} y={PYR_OBEN - 17} takt={1.3} />
+      <PyrSprite src={PYR + 'kaktus.png'} w={12} h={11} x={62} y={20} takt={1.9} />
+      {koerner.map((k, i) => (
+        <i key={i} className="pp-area-dyn pyr-korn" style={{ left: ppArtX(k.x, 0), top: ppArt(k.y), '--dx': ppArt(k.dx), '--dy': ppArt(k.dy), animation: `pyrKorn ${k.dur}s steps(24) ${k.delay}s infinite` }} />
+      ))}
+      <PpRandDim />
+      <style>{`
+        .pyr-korn { position: absolute; width: var(--px); height: var(--px); background: #e0c085; }
+        @keyframes pyrKorn { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
       `}</style>
     </PixelScene>
   );

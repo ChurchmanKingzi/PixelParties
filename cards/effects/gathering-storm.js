@@ -282,21 +282,18 @@ module.exports = {
       if (_negR?.effectNegated) return;
 
       // ── Animate + damage each picked target ──
-      // Dedicated `gathering_storm_strike` event so the client can
-      // route the per-target damage cue to a lightning SFX (rather
-      // than the silent `electric_strike` zone-animation default).
-      // The visual still uses the existing electric_strike effect.
+      // Eigene Pixelart-Animation (Al 5.12.2026): rote Sturmblitze aus einer Gewitterwolke; mit The White Eye (doppelter Schaden)
+      // die extreme Fassung (`gathering_storm_bolt_eye`: weißes Auge in der Wolke, sechs Blitze, Hauptblitz). Klänge über ZONE_ANIM_SFX.
+      // Gewartet wird bis kurz nach dem letzten (Haupt-)Einschlag, dann fällt der Schaden.
+      const extrem = dmg !== BASE_DMG;
       for (const t of chosen) {
         engine._broadcastEvent('play_zone_animation', {
-          type: 'electric_strike', owner: t.owner,
+          type: extrem ? 'gathering_storm_bolt_eye' : 'gathering_storm_bolt', owner: t.owner,
           heroIdx: t.heroIdx, zoneSlot: t.type === 'hero' ? -1 : t.slotIdx,
-        });
-        engine._broadcastEvent('gathering_storm_strike', {
-          owner: t.owner, heroIdx: t.heroIdx,
-          zoneSlot: t.type === 'hero' ? -1 : t.slotIdx,
+          duration: extrem ? 1350 : 900,
         });
       }
-      await engine._delay(400);
+      await engine._delay(extrem ? 760 : 480);
 
       // ★ v1061 („Interference", Als Rulings 14.9.): EIN Einsatz, mehrere
       // Ziele — das ist ein Flaechenschlag. Die Klammer nimmt die ECHTE

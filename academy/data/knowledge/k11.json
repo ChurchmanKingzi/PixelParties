@@ -321,7 +321,7 @@
   "junho_x_eloise_banner": {
    "who": "junho",
    "cat": "relation",
-   "text": "He watched Eloise paint the theater banner and cannot explain why her crooked letters don't matter.",
+   "text": "He watched Eloise paint the theater banner and admits that her crooked letters work.",
    "deep": false
   },
   "junho_x_counted_logs": {
@@ -645,7 +645,7 @@
   "junho_x_tidied_brushes": {
    "who": "junho",
    "cat": "relation",
-   "text": "He tidied Eloise's brushes by size in Card Design without asking; she put them back, then wished she hadn't.",
+   "text": "He tidied Eloise's brushes by size in Card Design without asking; she put them back.",
    "deep": false
   },
   "pippa_x_asks_first": {

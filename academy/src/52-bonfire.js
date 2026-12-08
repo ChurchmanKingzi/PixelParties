@@ -2,7 +2,7 @@
 // COMMONS BONFIRE MIXER, Tag 5 (Freitag) an der Bonfire Pit (Bibel: calendar.EVENTS bonfire_mixer, plot.TIMELINE t_bonfire).
 // Geskriptete Beats in Bibel-Reihenfolge; dazwischen läuft Rowan frei herum und redet mit den Leuten am Feuer (Stufe bonfire,
 // talk_*_bonfire in 93-talk-g1…g7; deren Plätze ab 19:00 stehen dort). Uhrzeiten nach Bibel und den Gesprächsszenen:
-//   18:00 bf_wood    Holz und Grill: Willas trägt Holz und Getränkekisten für alle und beschimpft alle, Teobalts FIRE ROTA,
+//   18:00 bf_wood    Holz und Grill: Baylee schleppt Getränkekisten (wortkarg), Teobalts FIRE ROTA bewacht den Holzstoß,
 //                    Hedda inspiziert ihren sauberen Grill, Rafa legt Spieße aus. „Everybody carries one log“ (Mama, Tag 4).
 //   18:45 bf_light   Mama Odalys zündet an (kommt dafür aus der Küche, das Abendessen läuft dort bis 19:30), Teobalt: „vier Minuten“.
 //   19:20 bf_crowd   Die anderen Wohnheime kommen: Marits Auftritt mit Laterne die Düne herunter, Sunny nass aus dem Meer,
@@ -10,6 +10,8 @@
 //                    half lives“, Ashton verteilt Rosen, Freya entdeckt die Getränke.
 //   19:50 bf_song    Singen: Freya dirigiert spätestens ab der zweiten Strophe mit einer Flasche, Cas kommentiert die Marshmallows,
 //                    Rafa füttert alle, Trixie stellt Florence (eine Motte) vor, Sammy steht geheimnisvoll am Rand des Lichts.
+//   20:10 bf_dance   (52b-mixer-dance.js) Rafas Bankett, Musik und Tanz: viele kleine Auftritte, Rowan tanzt mit seinem Date
+//                    oder frei (u. a. mit Freya: Einladung). Die Duelle rücken dadurch auf etwa 20:45.
 //   20:15 bf_duels   Feuerschein-Duelle ohne Hologramme: Inyas Planke („winner stays“, sechs Siege, dann schlägt Gideon sie, der „nur vorbeikam“;
 //                    Tomi spielt nie selbst, er hält nur die Wetten; Fakten inya_x_plank_winner, gideon_x_beat_inya_plank). Rowan spielt an
 //                    der zweiten Planke („plank two“) gegen Nathan oder Sunny um einen kleinen Preis, wettet oder sieht zu.
@@ -25,13 +27,9 @@
 // Muschel, Geistergeschichte und zweite Runde direkt ineinander über. Stelle „Sit by the fire“ (ppSpotProviders): Zeit vergeht am
 // Feuer, fällige Beats folgen.
 //
-// TRUTH OR DARE AM SELBEN ABEND (42-truth-or-dare.js): tod_invite setzt vars.tod_day auf den Tag, an dem Rowan nachmittags an
-//   Bungalow 7 vorbeikommt (Tag 5–7). Ist es Tag 5, gehört das Feuer Fiona erst NACH dem Mixer: Mama beendet ihn um ca. 22:10
-//   (bf_round, Ende), Fionas Gäste bleiben, dann tod_night. Dafür hängt sich diese Datei zur Laufzeit ein, ohne 42/45/90 zu ändern:
-//   · Ereignis pp_tod_night (45-days.js) und Fionas Figur tod2 (90-people.js) gelten an Tag 5 erst ab 22:10 (TOD5_FROM).
-//   · tod_night: an Tag 5 statt „A quarter to ten …“ ein Übergang vom Mixer (Baylee kommt allein vom Tower-Pfad zurück: Branden
-//     hat Thandi um halb neun abgeholt, wie in talk_branden_bonfire), und das Feuer ist die neu angefachte Glut des Mixers.
-//   An diesem Abend gibt es keinen eigenen Glut-Beat (bf_embers): die Nacht gehört tod_night.
+// Dates (52b-mixer-dance.js): Mit Marit-Date ist ihr Auftritt in bf_crowd schon gespielt (date_marit_entrance), mit Pippa-Date
+// kommt Victoria allein; in bf_embers gehört die Glut dem Date (date_after), nach Freyas Einladung geht Rowan mit ihr (bf_freya_door).
+// Truth or Dare (42-truth-or-dare.js) hat seinen eigenen Abend (Tag 3, STORY.days.TOD_DAY); der Mixer bleibt davon unberührt.
 // Flags: bf_attended (bei irgendeinem Beat gewesen), bf_wood_done … bf_embers_done, bf_log / bf_log2 / bf_no_log, bf_rose,
 //   bf_freya_water / bf_freya_encore, bf_duel_nathan / bf_duel_sunny (Ergebnis in s.duels), bf_bet_inya, bf_shell_* (Rowans
 //   Muschel: light, phone, pass, lie, nathan), bf_spoiled, bf_watched_gideon, bf_walked_freya, bf_stayed_away, bf_wall_heard.
@@ -46,12 +44,8 @@ const MT = (id) => (s) => !!(s.flags || {})["met_" + id];
 const AND = (...f) => (s) => f.every(g => g(s));
 const ME = (text) => ({ say: "rowan", text });
 const W_ = (when, st) => Object.assign({}, st, { when });
-const TOD5_FROM = HM(22, 10);
-// Fionas Truth or Dare fällt auf heute (Tag 5) und ist noch offen
-const TOD5 = (s) => s.day === 5 && !!(s.flags || {}).tod_invited && ((s.vars || {}).tod_day || 0) === 5;
-const TODGO = (s) => TOD5(s) && !s.flags.tod_attended && !s.flags.tod_skipped;
 // Bezeichnungen für Unbekannte (am Feuer passend)
-const AL = { willas: "Red-haired boy with rolled sleeves", teobalt: "Boy with a clipboard", hedda: "Girl with a scrubbing brush", rafa: "Boy in a chef's bandana",
+const AL = { baylee: "Big quiet boy with a crate", teobalt: "Boy with a clipboard", hedda: "Girl with a scrubbing brush", rafa: "Boy in a chef's bandana",
   odalys: "Woman with a wooden spoon", marit: "Girl with a lantern", cas: "Boy with a microphone", sunny: "Girl with a towel", jessica: "Girl in a silk dress",
   ashton: "Boy with a bucket of roses", freya: "Ice-blonde girl with a bottle", inya: "Small girl at the plank", tomi: "Boy with a ledger",
   fiona: "Girl in black lace", livvie: "Girl with a paper plate", rana: "Girl on the far log", trixie: "Girl with cupped hands", sammy: "Boy in a long black coat",
@@ -60,7 +54,7 @@ const AL = { willas: "Red-haired boy with rolled sleeves", teobalt: "Boy with a 
 const SAY = (id, text, o) => Object.assign({ say: id, alias: AL[id], text }, o || {});
 // Wer am Feuer ist (für WITNESS); Gideon und Eberhart nur zeitweise, Leona sitzt in der Bibliothek
 const CROWD = ["nathan", "baylee", "inya", "livvie", "rana", "tomi", "hedda", "trixie", "freya", "fiona", "sammy", "tobias", "maisie", "ed", "viktor", "dmitri",
-  "cas", "rafa", "marit", "sunny", "pippa", "victoria", "mikoto", "teobalt", "eloise", "noor", "freddie", "jessica", "ashton", "odalys", "willas", "ophelia", "saoirse"];
+  "cas", "rafa", "marit", "sunny", "pippa", "victoria", "mikoto", "teobalt", "eloise", "noor", "freddie", "jessica", "ashton", "odalys", "ophelia"];
 const ALL = ["rowan"].concat(CROWD);
 const flagAll = (k) => ({ run: (s) => { s.flags[k] = true; s.flags.bf_attended = true; } });
 const due = (k) => AND(D5, NF(k));
@@ -77,7 +71,7 @@ STORY.factText.rowan_x_shell_story = (s) => { const f = s.flags || {};
     : f.bf_shell_lie ? "When the talking shell came to him at the Bonfire Mixer, he told a tall story and called it true; Mama took the shell back."
     : f.bf_shell_nathan ? "When the talking shell came to him at the Bonfire Mixer, he told everybody about Nathan's lost socks instead of anything of his own."
     : null; };
-STORY.factText.rowan_x_bonfire_log = (s) => (s.flags || {}).bf_log2 ? "He carried two logs and a drinks crate down to the Bonfire Mixer; Willas called him a show-off and then thanked him." : null;
+STORY.factText.rowan_x_bonfire_log = (s) => (s.flags || {}).bf_log2 ? "He carried two logs and a drinks crate down to the Bonfire Mixer; Baylee called him a show-off and then thanked him." : null;
 
 // ══ Beat 1: Holz und Grill (18:00) ══
 scene("bf_wood", {
@@ -85,10 +79,9 @@ scene("bf_wood", {
   steps: [
     flagAll("bf_wood_done"),
     { text: "Six o'clock, and the east end of the cove is a building site. The logs of the ring have been dragged out into a wider circle, and on the black stones in the middle a heap of driftwood is going up, already taller than you and still growing." },
-    { show: "willas" },
-    { text: "Down the beach path comes [[willas|a red-haired fourth-year with rolled sleeves]], a drinks crate on each shoulder and a sack of charcoal swinging from one wrist, shouting at everybody he passes." },
-    SAY("willas", "\"Mind your FEET. You — gray collar — you're stood on my charcoal.\" A beat. \"No, you're fine. Sorry. Stand there. Move.\""),
-    LEARN("willas_3"),
+    { show: "baylee" },
+    { text: "Down the beach path comes Baylee, a drinks crate on each shoulder and a sack of charcoal swinging from one wrist, at the pace of a man walking a fence line. By the look of the stack by the fire, it is his third trip." },
+    SAY("baylee", "\"Mind the charcoal.\" He sets the crates down, slowly, one and then the other. \"Wasn't you. Was me. Sorry.\""),
     { when: MT("teobalt"), text: "Teobalt stands at the woodpile with a sheet of paper headed FIRE ROTA, handing out logs like hymn books." },
     { when: NF("met_teobalt"), text: "At the woodpile [[teobalt|a boy in a long red coat]] has a sheet of paper headed FIRE ROTA and is handing out logs like hymn books." },
     SAY("teobalt", "\"Thank you. Thursday.\" To a second-year, without looking up. \"Thank you. Also Thursday.\""),
@@ -97,7 +90,7 @@ scene("bf_wood", {
     { text: "At the far grill [[hedda|a small girl with moss-green hair]] is going over the bars with a scrubbing brush, like an inspector who has already found something." },
     SAY("hedda", "\"This one is CLEAN. It stays clean. Corn, peppers, courgettes. If anybody puts a sausage on it, I will know, and I will know WHO.\""),
     LEARN("hedda_x_clean_grill"),
-    { text: "[[rafa|A boy in a chef's bandana]] lays out skewers on a board in rows so straight you could file them. Baylee goes past underneath a log the size of a canoe, not visibly hurrying." },
+    { text: "[[rafa|A boy in a chef's bandana]] lays out skewers on a board in rows so straight you could file them. Baylee goes back up the path for more, not visibly hurrying." },
     { show: "nathan" },
     SAY("nathan", "\"ROWAN! Mama says one log each! She says she's COUNTING!\" He points up the row with a log of his own. \"From the KITCHEN WINDOW!\""),
     { choice: [
@@ -105,20 +98,17 @@ scene("bf_wood", {
         { text: "You pick one that looks honest and carry it down the sand. Teobalt takes it off you, considers it, and lays it exactly where it was going to go anyway." },
         SAY("teobalt", "\"Vance. One log. On time.\" He ticks something. \"That's rarer than you'd think.\""),
         { flag: "bf_log" }, AFF("teobalt", 1, "Carried his log without being asked"), { time: 15 }] },
-      { text: "Take two logs, then go back for one of Willas's crates.", steps: [
-        { text: "Two logs, one on each shoulder, then the long walk back for a crate of bottles that clink at every step. When you set it down by the fire, Willas looks at the crate, then at you." },
-        SAY("willas", "\"Show-off.\" He wipes his hands on his trousers and goes back up the path. You count to about ninety before he comes down again, with two more crates."),
-        SAY("willas", "\"That was good, that. The crate.\" Gruffly, not quite at you. \"Ta.\""),
-        LEARN("willas_like_1"),
-        { flag: "bf_log" }, { flag: "bf_log2" }, AFF("willas", 2, "Carried a crate for him"), LEARN("rowan_x_bonfire_log"), { time: 25 }] },
+      { text: "Take two logs, then go back up with Baylee for a crate.", steps: [
+        { text: "Two logs, one on each shoulder, then the long walk back for a crate of bottles that clink at every step. When you set it down by the fire, Baylee looks at the crate for a while, then at you." },
+        SAY("baylee", "\"Show-off.\" He goes back up the path. You count to about ninety before he comes down again, with two more crates and nothing to say about it."),
+        SAY("baylee", "\"Good crate, that.\" Not quite at you. \"Ta.\""),
+        { flag: "bf_log" }, { flag: "bf_log2" }, AFF("baylee", 2, "Carried a crate with him"), LEARN("rowan_x_bonfire_log"), { time: 25 }] },
       { text: "Sit on the woodpile and watch the others carry.", steps: [
         { text: "The woodpile makes a good seat. You get nearly a minute out of it." },
-        SAY("willas", "\"Oi. You absolute TEASPOON. Logs don't walk.\""),
-        LEARN("willas_habit"),
-        { text: "A log arrives in your lap from somewhere above. Ninety seconds later a sausage arrives after it, by way of apology." },
-        { flag: "bf_no_log" }, AFF("willas", -1, "Sat on the woodpile"), { time: 10 }] }
-    ] },
-    TELL("willas", "rowan_x_commons")
+        SAY("teobalt", "\"Vance. The woodpile is not a seat.\" He shows you the rota. \"It is down here as a woodpile. In green.\""),
+        { text: "A log arrives in your lap from somewhere above: Baylee, who apologizes for it. Ninety seconds later Rafa arrives with a skewer, because nobody should be told off hungry." },
+        { flag: "bf_no_log" }, AFF("teobalt", -1, "Sat on the woodpile"), { time: 10 }] }
+    ] }
   ]
 });
 
@@ -141,7 +131,7 @@ scene("bf_light", {
     { when: MT("teobalt"), text: "Teobalt checks his watch, then writes on the rota." },
     { when: NF("met_teobalt"), text: "The boy with the rota checks his watch, then writes on it." },
     { when: (s) => s.minutes <= HM(18, 50), ...SAY("teobalt", "\"Six forty-nine. Four minutes.\" He sounds, of all things, moved. \"Nobody wrote it down for them, and they were four minutes out.\"") },
-    { when: (s) => s.minutes <= HM(18, 50), ...WITNESS(["rowan", "willas", "baylee", "hedda", "nathan"], "teobalt_x_bonfire_on_time") },
+    { when: (s) => s.minutes <= HM(18, 50), ...WITNESS(["rowan", "rafa", "baylee", "hedda", "nathan"], "teobalt_x_bonfire_on_time") },
     { when: (s) => s.minutes > HM(18, 50), ...SAY("teobalt", "\"Late.\" He writes the minute down anyway. \"Mama was feeding the stragglers. You can't put a stew on a rota.\" A pause. \"I've tried.\"") },
     SAY("odalys", "\"Now I go back up and feed the ones who are still at my table. Half past seven I am here with the pot.\" The spoon comes out of the apron string and points at the crates. \"Nobody drinks before they eat. Nobody.\""),
     LEARN("odalys_x_house_rules"),
@@ -151,8 +141,8 @@ scene("bf_light", {
         AFF("odalys", 1, "Offered to carry the pot"), LEARN("odalys_like_1")] },
       { text: "Stand close and warm your hands.", steps: [
         { text: "The heat comes off it in a wall. Somebody further round starts telling Baylee how to stack wood, and Baylee lets them." }] },
-      { text: "Ask Willas what's in the crates.", steps: [ME("\"What's in the crates?\""),
-        SAY("willas", "\"Ginger beer, cola, juice for the sensible, and four bottles at the bottom that I didn't put there and I'm not looking at.\" He looks at them. \"Somebody from bungalow two'll find them. They always do.\"")] }
+      { text: "Ask Baylee what's in the crates.", steps: [ME("\"What's in the crates?\""),
+        SAY("baylee", "\"Juice. Cola. Ginger beer.\" He thinks about the rest for a good while. \"Four bottles at the bottom. Not mine. Didn't look.\" He looks. \"Somebody'll find them.\"")] }
     ] },
     { time: 15 }
   ]
@@ -165,24 +155,27 @@ scene("bf_crowd", {
     flagAll("bf_crowd_done"),
     { text: "By half past seven the cove has filled up. The Commons came down in ones and twos; the other dorms arrive in parties, as if they had been invited, which they were." },
     { show: "marit" },
-    { text: "Down the steepest dune, a paper lantern held high over her head like a torch in a play about a revolution, comes [[marit|a girl with flame-orange hair and a black jacket worn like a cape]]." },
-    SAY("marit", "\"**BEHOLD!**\" To the whole beach. \"The COMMONS FIRE! You may all go on!\""),
-    SAY("cas", "\"And she's down, folks, she's down,\" murmurs [[cas|a boy with a scarf and an unplugged microphone]], \"a clean descent, a little wobble on the second dune, and the lantern never once in danger. Remarkable.\""),
-    WITNESS(["rowan", "cas", "nathan", "inya", "willas"], "marit_x_lantern_entrance"),
+    // Mit Marit-Date kam der Auftritt schon (date_marit_dune in 52b-mixer-dance.js)
+    { when: NF("date_marit_entrance"), text: "Down the steepest dune, a paper lantern held high over her head like a torch in a play about a revolution, comes [[marit|a girl with flame-orange hair and a black jacket worn like a cape]]." },
+    W_(NF("date_marit_entrance"), SAY("marit", "\"**BEHOLD!**\" To the whole beach. \"The COMMONS FIRE! You may all go on!\"")),
+    W_(NF("date_marit_entrance"), SAY("cas", "\"And she's down, folks, she's down,\" murmurs [[cas|a boy with a scarf and an unplugged microphone]], \"a clean descent, a little wobble on the second dune, and the lantern never once in danger. Remarkable.\"")),
+    W_(NF("date_marit_entrance"), WITNESS(["rowan", "cas", "nathan", "inya", "baylee"], "marit_x_lantern_entrance")),
+    { when: F("date_marit_entrance"), text: "Marit, still flushed from the dune, takes three curtain calls from a log, and on the third she looks at you instead of the audience." },
     { text: "Out of the dark at the water's edge walks [[sunny|a tall, sun-browned girl]], straight from the sea, towel round her neck, and stands so close to the fire that she steams." },
     { show: "victoria" },
-    { text: "[[victoria|A girl in ruffles]] arrives on Pippa's arm, chooses a log with great care, and opens a lace parasol against the sparks. Two logs behind her, [[ophelia|an older girl with chopped blond hair]] sits down as if by coincidence, and does not once look her way." },
+    { when: (s) => !(s.flags || {}).date_pippa_met, text: "[[victoria|A girl in ruffles]] arrives on Pippa's arm, chooses a log with great care, and opens a lace parasol against the sparks. Two logs behind her, [[ophelia|an older girl with chopped blond hair]] sits down as if by coincidence, and does not once look her way." },
+    { when: F("date_pippa_met"), text: "[[victoria|A girl in ruffles]] arrives alone, Pippa being otherwise engaged, chooses a log with great care, and opens a lace parasol against the sparks. Two logs behind her, [[ophelia|an older girl with chopped blond hair]] sits down as if by coincidence, and does not once look her way." },
     LEARN("victoria_x_parasol", "ophelia_x_two_logs"),
     { show: "jessica" },
     { text: "From the Tower path, in a silk dress that has never met sand and does not intend to start, picks [[jessica|a tall girl with a swallow charm at her throat]]." },
     SAY("jessica", "\"I have come to see how the other half lives.\" She accepts the end of a log, and then a paper plate, with the same small nod. \"I shall stay for one song.\""),
-    WITNESS(["rowan", "willas", "hedda", "nathan", "sunny", "marit"], "jessica_x_other_half"),
+    WITNESS(["rowan", "tobias", "hedda", "nathan", "sunny", "marit"], "jessica_x_other_half"),
     { show: "ashton" },
     { text: "A pace behind her, [[ashton|a boy in cream linen]] walks the ring with a bucket of roses: one to Sunny, who laughs out loud; one to Victoria, who puts it through the handle of her parasol; one to Marit, who bows; one to Jessica, who holds it like a pen." },
     LEARN("ashton_1"),
     { show: "freya" },
     { text: "At the crates, [[freya|a long, ice-blonde girl]] has found the four bottles at the bottom. She does not take one. She takes the crate." },
-    SAY("willas", "\"OI! That's for EVERYBODY!\""),
+    SAY("teobalt", "\"That crate is for EVERYBODY! It says so on the rota!\""),
     SAY("freya", "\"I am everybody.\" She sits down on the crate. \"Look. I'm the most everybody here.\""),
     SAY("hedda", "\"Water, Freya. One glass for every one of those. I am COUNTING.\""),
     LEARN("freya_1", "hedda_x_minds_freya"),
@@ -192,7 +185,7 @@ scene("bf_crowd", {
         { text: "He snaps the stem short and tucks the rose behind your ear with the air of a man finishing a painting." },
         SAY("ashton", "\"There. Best-dressed man in the Commons.\" Brightly: \"Low bar, but you've cleared it.\""),
         { flag: "bf_rose" }, AFF("ashton", 1, "Asked for a rose, and wore it")] },
-      { text: "Tell Marit that was a proper entrance.", steps: [ME("\"That was a proper entrance.\""),
+      { text: "Tell Marit that was a proper entrance.", when: NF("date_marit_entrance"), steps: [ME("\"That was a proper entrance.\""),
         SAY("marit", "\"WASN'T it?\" Then, ordinary, almost shy: \"I practiced on the dune for twenty minutes. Don't tell.\" And, at once, at full volume: \"CAS! The Wildcard says it was PROPER!\""),
         AFF("marit", 1, "Praised the entrance")] },
       { text: "Ask Jessica how the other half is looking so far.", steps: [ME("\"How's the other half looking so far?\""),
@@ -215,7 +208,7 @@ scene("bf_song", {
     SAY("freya", "\"Altos! You are ALL altos! Louder, the altos!\""),
     { text: "On the next log Cas has taken up the marshmallows as a sport." },
     SAY("cas", "\"…and Yamaguchi's marshmallow is golden, folks, even, never once in the flame. That is distance. That is discipline. That is a boy who has read about this.\""),
-    { text: "Rafa goes round the circle with a tray, feeding people in order of how unhappy they look. He gets to you third, which you decide not to think about. Hedda takes her corn first, before anything, and goes pink when he notices." },
+    { text: "Rafa goes round the circle with a tray, feeding people in order of how unhappy they look. He gets to you third, which you decide not to think about. Hedda takes her corn first, before anything, and inspects it before she eats it." },
     WITNESS(["rowan", "hedda", "rafa"], "hedda_x_rafa_tray"),
     { text: "Trixie goes from log to log with her hands cupped round something she is introducing to people. And at the exact edge of the firelight, where the sand goes cold, [[sammy|a boy in a long black coat]] stands with his collar up, being mysterious at nobody." },
     { show: "odalys" },
@@ -259,8 +252,8 @@ scene("bf_duels", {
     { text: "On an upturned crate nearby sits [[tomi|a boy with a pencil behind his ear and a ledger on his knee]], taking bets in skewers, coins and, in one case, a sock." },
     SAY("tomi", "\"Small bets, Wildcard. Nobody loses more than they brought. Nathan has brought one sock and is in for it.\""),
     LEARN("tomi_5"),
-    { text: "Willas drops a second plank across two drinks crates with a bang." },
-    SAY("willas", "\"Plank two! For people who'd like to lose to somebody their own size!\""),
+    { text: "Nathan drags a second plank across two drinks crates and drops it with a bang." },
+    SAY("nathan", "\"PLANK TWO! For people who'd like to lose to somebody their own SIZE!\""),
     { text: "No holograms, no screen, no judge: only cards tilted to the firelight, close enough for the people behind you to breathe on them. Your first games with a crowd near enough to touch." },
     { choice: [
       { text: "Sit down at plank two opposite Nathan.", hint: "Duel", steps: [
@@ -294,7 +287,7 @@ scene("bf_duels", {
         ] },
         { duel: "bf_sunny", arena: "lagerfeuer", opponent: "sunny", opponentName: "Sunny Aldane", mustWin: false,
           onWin: [
-            { text: "Her creatures shove everything on the board out of position, yours and hers, and in the chaos one of yours gets through." },
+            { text: "Her Creatures shove everything on the board out of position, yours and hers, and in the chaos one of yours gets through." },
             SAY("sunny", "\"HA! Good! Brilliant!\" She is already pulling off her boots. \"Count for me, somebody!\""),
             { text: "She does her twenty push-ups in the shallows, in the dark, while half the fire counts out loud." },
             { when: (s) => s.vars.bf_sunny_bet === 1, coins: 10, text: "Then she comes back dripping and counts ten Smug Coins into your hand, wet." },
@@ -325,7 +318,7 @@ scene("bf_duels", {
         WITNESS(ALL, "inya_x_plank_winner", "gideon_x_beat_inya_plank"),
         { flag: "bf_bet_inya" }, AFF("inya", 1, "Backed me on the plank"), AFF("tomi", 1, "Good business"), { time: 30 }] },
       { text: "Just watch the big plank.", steps: [
-        { text: "Inya wins. Then she wins again: Ed, Maisie, a third-year from Rare Hall, Nathan, and Nathan once more, six games, each one faster. Her bunnies come wide and cheap, and every removal spell her opponents spend looks wasted the moment it lands." },
+        { text: "Inya wins. Then she wins again: Ed, Maisie, a third-year from Rare Hall, Nathan, and Nathan once more, six games, each one faster. Her bunnies come wide and cheap, and every removal Spell her opponents spend looks wasted the moment it lands." },
         DECK("inya"),
         { text: "Then Inya calls into the dark beyond the fire whether anybody else dares, and [[gideon|a pale boy in white gloves]] steps out of it, sits down at the far end of the plank with his gloves on, and ends her run in eleven turns." },
         { show: "gideon" },
@@ -337,7 +330,7 @@ scene("bf_duels", {
     { when: (s) => !!s.flags.bf_duel_nathan || !!s.flags.bf_duel_sunny, text: "Across the fire, the big plank goes on without you: Inya has won six in a row by the time you look up." },
     { when: (s) => !!s.flags.bf_duel_nathan || !!s.flags.bf_duel_sunny, text: "Then [[gideon|a pale boy in white gloves]] steps out of the dark, sits down at the far end with his gloves on, ends her run, and goes back to the edge of the light, saying he was just leaving." },
     { when: (s) => !!s.flags.bf_duel_nathan || !!s.flags.bf_duel_sunny, ...WITNESS(ALL, "inya_x_plank_winner", "gideon_x_beat_inya_plank") },
-    { when: (s) => !!(s.duels || {}).bf_nathan || !!(s.duels || {}).bf_sunny, ...WITNESS(["nathan", "sunny", "tomi", "willas", "cas", "inya", "marit"], "rowan_x_firelight_duel") }
+    { when: (s) => !!(s.duels || {}).bf_nathan || !!(s.duels || {}).bf_sunny, ...WITNESS(["nathan", "sunny", "tomi", "baylee", "cas", "inya", "marit"], "rowan_x_firelight_duel") }
   ]
 });
 
@@ -375,9 +368,10 @@ scene("bf_shell", {
         { time: 38 },
         { scene: "bf_ghost" }] },
       { text: "Slip off to the grill while he talks.", steps: [
-        { text: "You ease off your log and go round the back of the circle to the big grill, where Willas is turning sausages with the concentration of a man defusing something." },
-        SAY("willas", "\"Sausage?\" He hands you one before you answer. \"Mama gave me the grill. Nobody else gets the grill. Burned my thumb already.\" He shows you. He is very proud of it."),
-        WITNESS(["rowan"], "willas_x_bonfire_grill"),
+        { text: "You ease off your log and go round the back of the circle to Hedda's clean grill, where Rafa is turning corn under Hedda's supervision with the concentration of a man defusing something." },
+        SAY("rafa", "\"You eaten?\" He hands you an ear of corn before you answer. \"Her grill, her rules. I'm allowed the tongs if I say out loud what I'm doing.\" He turns the corn. \"Turning the corn.\""),
+        SAY("hedda", "\"Thank you, Rafael.\""),
+        WITNESS(["rowan", "hedda"], "rafa_x_bonfire_grill"),
         { text: "From the fire, faintly, the word 'goat'." },
         { time: 20 }] }
     ] }
@@ -425,7 +419,7 @@ scene("bf_round", {
   steps: [
     flagAll("bf_round_done"),
     { text: "After the ghost, the shell goes round again, faster now, from hand to hand in the dark." },
-    SAY("livvie", "\"My brother Danny's nine. He prices his drawings at a credit each.\" [[livvie|The girl with the paper plate]] keeps her eyes on the sand. \"He sold out our whole street.\""),
+    SAY("livvie", "\"My brother Danny's nine. He prices his drawings at a coin each.\" [[livvie|The girl with the paper plate]] keeps her eyes on the sand. \"He sold out our whole street.\""),
     { text: "Everybody laughs. She lets them. It is true, though." },
     WITNESS(ALL, "livvie_x_shell_story", "livvie_6"),
     { text: "[[rana|The girl on the far log]] takes the shell, holds it for one second, and passes it on without a word. Nobody says anything. That, apparently, is how she likes it." },
@@ -477,13 +471,6 @@ scene("bf_round", {
     ] },
     WITNESS(ALL, "rowan_x_shell_story"),
     { time: 15 },
-    // Truth-or-Dare-Abend (Tag 5): Mama beendet den Mixer, das Feuer gehört Fiona; tod_night beginnt (mit dem Übergang unten)
-    { when: TODGO, flag: "bf_embers_done" },
-    { when: TODGO, text: "Just after ten Mama Odalys stands and claps her hands once." },
-    { when: TODGO, say: "odalys", text: "\"Tower, Rare Hall: bed, or the path at least, in threes. Commons: dishes, then bed. Miss Blackwood has asked me for the fire after ten. She asked properly. In writing. With a seal.\"" },
-    { when: TODGO, text: "The mixer comes apart into lanterns going up the path. A handful of people with black-edged envelopes in their pockets look at one another, and do not go anywhere." },
-    { when: TODGO, ...WITNESS(["rowan", "odalys", "fiona"], "rowan_x_shell_story") },
-    { when: TODGO, scene: "tod_night_hook" },
     { when: (s) => !s.flags.bf_embers_done, scene: "bf_embers" }
   ]
 });
@@ -494,9 +481,14 @@ scene("bf_embers", {
   steps: [
     flagAll("bf_embers_done"),
     { text: "By ten past ten the fire has fallen in on itself. Nobody puts more wood on. The embers are the good part now, low and orange and loud with other people's quiet." },
-    { text: "The Tower goes up the path in threes, because somebody up there has a rule about it. Rare Hall goes in one loud knot. Freya is lying on her back in the sand with the bottle on her chest, conducting the stars." },
+    { when: NF("bf_freya_invite"), text: "The Tower goes up the path in threes, because somebody up there has a rule about it. Rare Hall goes in one loud knot. Freya is lying on her back in the sand with the bottle on her chest, conducting the stars." },
+    { when: F("bf_freya_invite"), text: "The Tower goes up the path in threes, because somebody up there has a rule about it. Rare Hall goes in one loud knot. Freya sits on her crate with a glass of water, sober as a lighthouse, watching you over the rim." },
+    // Mit Romance-Route gehört die Glut dem Date (date_after in 52b-mixer-dance.js)
+    { when: (s) => !!(STORY.romance && STORY.romance.route(s)) && !!(s.flags || {}).bf_dance_done && !(s.flags || {}).date_after_done, scene: "date_after" },
+    { when: F("date_after_done"), end: true },
     { choice: [
-      { text: "Help Hedda and Trixie get Freya home.", steps: [
+      { text: "Go up the row with Freya.", when: F("bf_freya_invite"), steps: [ { scene: "bf_freya_door" } ] },
+      { text: "Help Hedda and Trixie get Freya home.", when: NF("bf_freya_invite"), steps: [
         { text: "It takes three of you: Hedda at one elbow, counting the glasses out loud, Trixie at the other, and you at the back, steering. Freya sings the whole way up the row, the fisherman and the goat, all the verses." },
         { goto: "commons_beach", travel: 3 },
         { text: "At the steps of bungalow two she stops, turns, and looks at you as if you were several people, all of them nice." },
@@ -548,7 +540,7 @@ scene("bf_sit", {
   background: "bonfire_pit",
   steps: [
     { run: (s) => { s.flags.bf_attended = true; } },
-    { when: (s) => s.minutes < HM(18, 45), text: "You find a place on a log nobody has claimed yet. Around you the wood goes up, the grills come out, and Willas shouts at somebody for dropping one." },
+    { when: (s) => s.minutes < HM(18, 45), text: "You find a place on a log nobody has claimed yet. Around you the wood goes up, the grills come out, and Hedda shouts at somebody for putting a sausage near hers." },
     { when: (s) => s.minutes >= HM(18, 45) && s.minutes < HM(20, 15), text: "You sit on a log with the heat on your face. Somebody is singing; somebody is burning a marshmallow on purpose; Rafa's tray comes round again." },
     { when: (s) => s.minutes >= HM(20, 15) && s.minutes < HM(21, 0), text: "You sit and watch the planks. Every time a game ends, the people behind the players groan or cheer as if they had money on it, which most of them have." },
     { when: (s) => s.minutes >= HM(21, 0) && s.minutes < HM(22, 10), text: "You sit with the others and listen. The shell goes from hand to hand, and nobody interrupts." },
@@ -567,7 +559,7 @@ W.events.push(
   { id: "bf_shell", scene: "bf_shell", day: 5, at: "bonfire_pit", from: "21:00", to: "21:40", when: due("bf_shell_done") },
   { id: "bf_ghost", scene: "bf_ghost", day: 5, at: "bonfire_pit", from: "21:40", to: "21:55", when: due("bf_ghost_done") },
   { id: "bf_round", scene: "bf_round", day: 5, at: "bonfire_pit", from: "21:55", to: "22:10", when: due("bf_round_done") },
-  { id: "bf_embers", scene: "bf_embers", day: 5, at: "bonfire_pit", from: "22:10", to: "22:45", when: AND(due("bf_embers_done"), (s) => !TODGO(s)) },
+  { id: "bf_embers", scene: "bf_embers", day: 5, at: "bonfire_pit", from: "22:10", to: "22:45", when: due("bf_embers_done") },
   { id: "bf_wall", scene: "bf_wall", day: 5, from: "19:40", to: "22:10",
     when: (s) => !s.flags.bf_attended && !s.flags.bf_wall_heard && ["commons_room", "commons_beach", "commons_kitchen", "commons_laundry", "commons_shore"].indexOf(s.location) >= 0 }
 );
@@ -580,11 +572,6 @@ function put(id, spot, sc, open) {
   objs.push({ id: key + "_m", sprite: id, scene: sc, spot: ["commons", spot[0], spot[1]], free: true, label: name, when: (s) => !!open(s) && !!(s.flags || {})["met_" + id] });
 }
 const WIN = (a, b, extra) => (s) => s.day === 5 && s.minutes >= a && s.minutes < b && (!extra || extra(s));
-scene("bf_fig_willas", { steps: [
-  { when: NF("met_willas"), say: "willas", alias: AL.willas, text: "\"Willas. Fourth year. Mind the crates.\" A beat. \"Sorry. You're fine. Mind them anyway.\"" },
-  MET("willas", "Willas Tann"),
-  { say: "willas", text: "\"Four crates, two sacks, one grill and a Commons that thinks wood grows on the beach.\" He looks at the beach. \"…It does, actually. That's not the point.\"" },
-  LEARN("willas_like_5"), { time: 2 }] });
 scene("bf_fig_baylee", { steps: [
   { say: "baylee", text: "\"Wood.\" He sets down a log the size of a small boat. \"More coming.\"" }, { time: 2 }] });
 scene("bf_fig_nathan", { steps: [
@@ -604,67 +591,28 @@ scene("bf_fig_eberhart", { steps: [
   { say: "eberhart", alias: AL.eberhart, text: "\"Ten minutes, I said.\" He checks his watch. \"It is very bad singing. I am enjoying it.\"" }, { time: 2 }] });
 scene("bf_fig_gideon", { steps: [
   { when: NF("met_gideon"), say: "gideon", alias: AL.gideon, text: "\"I'm leaving.\" He does not move. \"I was just leaving.\"" },
-  { when: MT("gideon"), say: "gideon", text: "\"Mr. Vance. I was passing. I am leaving.\" He does not move. \"I was just leaving.\"" }, { time: 1 }] });
+  { when: MT("gideon"), say: "gideon", text: "\"Mr. Vance. I was passing. I am leaving.\" He does not move. \"I was just leaving.\"" },
+  // Andeutung gideon_9 (Geige im schmalsten Koffer), ohne LEARN
+  { when: F("bf_dance_done"), text: "Jessica is playing again by the fire. His gloved fingers move against the seam of his trousers, small and exact, as if they were stopping strings. When he sees you see it, they stop." },
+  { time: 1 }] });
 if (L.bonfire_pit) {
-  put("willas", [49, 34], "bf_fig_willas", WIN(HM(18), HM(19)));
   put("baylee", [49, 35], "bf_fig_baylee", WIN(HM(18), HM(19)));
   put("nathan", [48, 33], "bf_fig_nathan", WIN(HM(18), HM(19)));
   put("rafa", [37, 33], "bf_fig_rafa", WIN(HM(18), HM(19)));
   put("teobalt", [44, 33], "bf_fig_teobalt", WIN(HM(18), HM(19)));
-  put("odalys", [50, 32], "bf_fig_odalys", WIN(HM(21, 30), HM(22, 30), (s) => !TODGO(s)));
+  put("odalys", [50, 32], "bf_fig_odalys", WIN(HM(21, 30), HM(22, 30)));
   put("eberhart", [57, 31], "bf_fig_eberhart", WIN(HM(21), HM(21, 11), F("talk_eberhart_nine")));
   put("gideon", [55, 32], "bf_fig_gideon", WIN(HM(20, 45), HM(21, 55)));   // nach der Planke am Rand des Lichts, bis die Geistergeschichte vorbei ist
 }
 
-// ── Stelle „Sit by the fire“ an der Bonfire Pit (Tag 5, 18:00–23:00) und spätes Einhängen in Truth or Dare ──
-let todPatched = false;
-const patchTodFigure = () => {   // Fionas Figur tod2 (90-people.js, läuft nach dieser Datei): an Tag 5 erst nach dem Mixer
-  if (todPatched || !L.bonfire_pit) return; todPatched = true;
-  for (const o of L.bonfire_pit.objects || []) if (o.scene === "tod_night_hook" && typeof o.when === "function" && !o._bf) {
-    const w = o.when; o._bf = true; o.when = (s) => !!w(s) && !(s.day === 5 && s.minutes < TOD5_FROM);
-  }
-};
+// ── Stelle „Sit by the fire“ an der Bonfire Pit (Tag 5, 18:00–23:00) ──
 if (typeof window !== "undefined") {
   window.ppSpotProviders = window.ppSpotProviders || [];
   window.ppSpotProviders.push(() => {
-    patchTodFigure();
     const st = (typeof S !== "undefined") ? S : null;
     if (!st || st.day !== 5 || st.minutes < HM(18) || st.minutes >= HM(23)) return [];
     return [{ id: "bonfire_pit:bf_sit", label: "Sit by the fire", map: "commons", tx: 46, ty: 35, lid: "bonfire_pit", action: { id: "bf_sit", scene: "bf_sit" } }];
   });
 }
-// Ereignis pp_tod_night (45-days.js): an Tag 5 erst ab 22:10, wenn der Mixer zu Ende ist
-for (const ev of W.events) if (ev && ev.id === "pp_tod_night" && !ev._bf) {
-  const w = ev.when; ev._bf = true; ev.when = (s) => (typeof w === "function" ? !!w(s) : true) && !(s.day === 5 && s.minutes < TOD5_FROM);
-}
-// tod_night (42-truth-or-dare.js) an Tag 5: Übergang vom Mixer statt „A quarter to ten“; Branden ist seit halb neun im Tower
-(function () {
-  const sc = STORY.scenes && STORY.scenes.tod_night; if (!sc || !Array.isArray(sc.steps) || sc._bf) return; sc._bf = true;
-  const st = sc.steps, at = (pre) => st.findIndex(x => x && typeof x.text === "string" && x.text.indexOf(pre) === 0);
-  const NOT5 = (x) => { if (!x || x._bf5) return; const w = x.when; x._bf5 = true; x.when = (s) => (w == null ? true : (typeof w === "function" ? !!w(s) : cmpCondSafe(s, w))) && s.day !== 5; };
-  const cmpCondSafe = (s, w) => (typeof cmpCond === "function" ? cmpCond(s, w) : true);
-  const i = at("A quarter to ten.");
-  if (i > 0) {
-    // Baylee und Branden auf der Reihe (show, Erzähltext, Brandens Zeilen) gelten an Tag 5 nicht
-    let j = i; while (j < st.length && !(st[j] && st[j].goto === "bonfire_pit")) j++;
-    const branden = [];
-    for (let k = i - 1; k < j; k++) { const x = st[k]; if (!x) continue;
-      if (!(x._h && x._h[0] === "note")) branden.push(x); }   // alles außer den Notizen (Baylee hat ihn ja hinaufgebracht)
-    branden.forEach(NOT5);
-    const D5x = (s) => s.day === 5;
-    st.splice(i, 0,
-      { when: D5x, show: "baylee" },
-      { when: D5x, text: "Just after ten. The mixer has broken up round you: the Tower lanterns have gone up the path in threes, Rare Hall in one loud knot, and the whole row smells of woodsmoke." },
-      { when: D5x, text: "You have been up to bungalow 7 for a jumper; as you come off the porch again, Baylee is coming down the Tower path on his own, hands in his pockets." },
-      { when: D5x, say: "baylee", text: "\"Walked the kid up at half eight. Thandi had the book.\" A pause. \"Won four off me first. Says I'm slow.\"" },
-      { when: D5x, say: "baylee", text: "\"Have a good one.\" He goes up the steps of bungalow 7, and the door bangs, gently, the way only Baylee can bang a door." }
-    );
-  }
-  const OLD = "The fire in the middle is just getting its courage up.";
-  const k = st.findIndex(x => x && typeof x.text === "string" && x.text.indexOf(OLD) >= 0);
-  if (k > 0) { const alt = Object.assign({}, st[k], { _bf5: true, when: (s) => s.day === 5,
-      text: st[k].text.replace(OLD, "What is left of the mixer's fire has been raked back together and fed fresh driftwood, and it is getting its courage up for the second time tonight.") });
-    NOT5(st[k]); st.splice(k + 1, 0, alt); }
-})();
 })(defineWorld, defineScene);
 </script>

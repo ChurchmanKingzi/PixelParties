@@ -791,8 +791,8 @@ scene("answer_rana", {
     { choice: [
       { text: "Say what you know about the deck, quietly.", hint: "You know these cards", steps: [
         { text: "You say nothing for a moment. Then, so low that she may not be meant to hear:" },
-        { say: "rowan", text: "\"…Cybug LOCUST copies whatever you attach to my hero. LADYBUG cancels an Ability. ANTS punishes damage that doesn't kill. Bee, Centipede, Rhinoceros, Scarab. Each one waits for exactly one thing.\"" },
-        { say: "rowan", text: "\"Bakhm hits for every Surprise that fires. Paid for by deleting the matching artifact.\" A breath. \"Troop Annihilation refills them. Nobody plays it like that.\"" },
+        { say: "rowan", text: "\"…Cybug LOCUST copies whatever you attach to my Hero. LADYBUG cancels an Ability. ANTS punishes damage that doesn't kill. Bee, Centipede, Rhinoceros, Scarab. Each one waits for exactly one thing.\"" },
+        { say: "rowan", text: "\"Bakhm hits for every Surprise that fires. Paid for by deleting the matching Artifact.\" A breath. \"Troop Annihilation refills them. Nobody plays it like that.\"" },
         TELL("rana", "rowan_x_reads_decks"),
         LEARN("rana_4"),
         { say: "rana", text: "\"…You read the names.\" Under her breath. \"Nobody reads the names.\"" },
@@ -801,7 +801,7 @@ scene("answer_rana", {
       { text: "\"It sounds interesting to me. Which one do people walk into most?\"", steps: [
         { say: "rowan", text: "\"It sounds interesting to me. Which one do people walk into most?\"" },
         { say: "rana", text: "\"ANTS.\" No pause at all. \"It punishes damage that doesn't kill, and nobody can stand not attacking. Then LADYBUG, because it cancels an Ability and everybody thinks theirs is special.\"" },
-        { say: "rowan", text: "\"And Cybug LOCUST copies whatever you attach to my hero. Bakhm hits for every Surprise that fires. Troop Annihilation refills them.\" A breath. \"Nobody plays it like that.\"" },
+        { say: "rowan", text: "\"And Cybug LOCUST copies whatever you attach to my Hero. Bakhm hits for every Surprise that fires. Troop Annihilation refills them.\" A breath. \"Nobody plays it like that.\"" },
         TELL("rana", "rowan_x_reads_decks"),
         LEARN("rana_4"),
         { say: "rana", text: "\"…You read the names.\" Under her breath. \"Nobody reads the names.\"" },
@@ -1240,7 +1240,7 @@ scene("deck_teobalt", {
       ] },
       { text: "\"What do you play, Teobalt? I'd guess it involves procedure.\"", steps: [
         { say: "rowan", text: "\"What do you play, Teobalt? I'd guess it involves procedure.\"" },
-        { say: "teobalt", text: "\"Order of Tusca. Control. Hatusbal makes it impossible to shuffle, and each creature adds a clause.\" He hears it, and nods. \"Yes, that is how it sounds.\"" },
+        { say: "teobalt", text: "\"Order of Tusca. Control. Hatusbal makes it impossible to shuffle, and each Creature adds a clause.\" He hears it, and nods. \"Yes, that is how it sounds.\"" },
         AFF("teobalt", 1, "Asked about his deck")
       ] },
       { text: "Let the cards wait for now.", steps: [
