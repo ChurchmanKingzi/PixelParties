@@ -1374,7 +1374,6 @@ def build_all():
 
 
 NO_CAST = ('i_', 'tree', 'jtree', 'dtree', 'palm', 'pine', 'fruit', 'bigtree', 'bush', 'hedge', 'ferry', 'bridge', 'chainfence', 'fence', 'volley', 'clothesline', 'gate')
-NO_CAST += ('arena_live',)                                # a patch over the arena (w7_arena): no shadow of its own
 
 
 def cast(im, base_off=0):

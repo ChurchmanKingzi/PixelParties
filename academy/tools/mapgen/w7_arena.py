@@ -52,6 +52,7 @@ FONT = {'0': ('###', '# #', '# #', '# #', '###'), '1': (' # ', '## ', ' # ', ' #
 
 
 def bowl(im, cx, cy, rx, ry, live=False):
+    live = live or DUEL
     w, h = im.w, im.h
     sx, sy = int(cx) - SW // 2, int(cy) - 40              # the stage: the game's board, wider than high, in the middle of the floor
     masts = [(sx - 8 + (i % 2) * (SW + 13), sy - 1 + (i // 2) * (SH + 7)) for i in range(4)]   # foot of each mast
@@ -402,45 +403,34 @@ def bowl(im, cx, cy, rx, ry, live=False):
             im.p(mx - 5 + k * 4, my - 37, RAMP['white'][3 if live else 1])
 
 
-# ───────────── the arena while a duel is on: a patch over the idle one ─────────────
+# ───────────── the arena while a duel is on ─────────────
 # big.arena() paints the stadium as it stands when nobody plays (bowl(live=False)): the scoreboard and the six HP displays dark,
-# every field of the board marked in its colour but empty, the floodlights off. The sprite LIVE holds exactly the pixels that
-# differ while a duel is on (cards, piles, HP values, lamps, pools of light) and is laid over the arena by a map state:
-#   world.json  maps.<arena's map>.states = { FLAG: { add: [[LIVE, x, y]], drop: [], free: [], shut: [] } }   (academy/src/map-states.js)
+# every field of the board marked in its colour but empty, the floodlights off. The sprite LIVE is the same stadium while a
+# duel is on (cards, piles, HP values, lamps and their pools of light) - same size, anchor and shadow in every phase of the day,
+# because it goes through the same steps. A map state swaps the two:
+#   world.json  maps.<arena's map>.states = { FLAG: { drop: [[arena, x, y]], add: [[LIVE, x, y]], free: [], shut: [] } }   (academy/src/map-states.js)
 # Default (flag not set) = the empty arena. With S.flags[FLAG] set the duel is shown; nothing else changes (cells, door, spots).
 # Which point of the story sets the flag is decided elsewhere - by hand: ppMapStates.set('arena_live', true / false).
 FLAG = 'arena_live'
 LIVE = 'arena_live'
 NAMES = {LIVE}
-SIZE, CENTRE = (640, 452), (320.0, 196, 316.0, 188.0)      # big.arena(): w, h and cx, cy, rx, ry
-
-
-def _patch():
-    """(patch image, x0, y0): the pixels of the live bowl that differ from the idle one; the patch reaches down to the
-    sprite's lower edge, so that it shares the arena's base line and is drawn after it."""
-    from pal import Img
-    a, b = Img(*SIZE), Img(*SIZE)
-    bowl(a, *CENTRE)
-    bowl(b, *CENTRE, live=True)
-    diff = [(x, y) for y in range(SIZE[1]) for x in range(SIZE[0]) if a.px[x, y] != b.px[x, y]]
-    x0, x1, y0 = min(p[0] for p in diff), max(p[0] for p in diff), min(p[1] for p in diff)
-    out = Img(x1 - x0 + 1, SIZE[1] - y0)
-    for x, y in diff:
-        out.px[x - x0, y - y0] = b.px[x, y]
-    return out, x0, y0
+DUEL = False                                               # bowl() draws the duel when this is set (only while LIVE is rendered)
 
 
 def register(reg):
-    reg(LIVE, _patch()[0], (0, 0))
+    global DUEL
+    import big
+    DUEL = True
+    try:
+        reg(LIVE, big.arena(), (0, 0), door=True)
+    finally:
+        DUEL = False
 
 
 def states(M, ometa):
-    """The map state of the arena's map (export.py): the patch at the arena's own base line, appended after it."""
+    """The map state of the arena's map (export.py): the arena with a duel on in place of the empty one."""
     ar = [o for o in M['objs'] if o[0] == 'arena']
     if not ar or LIVE not in ometa:
         return None
-    _, x0, y0 = _patch()
-    n, ax, ay = ar[0][0], ar[0][1], ar[0][2]
-    ma, mp = ometa['arena'], ometa[LIVE]
-    assert ma[3] == SIZE[1] and mp[3] == SIZE[1] - y0, (ma[3], mp[3])      # same lower edge: same place in the drawing order
-    return {FLAG: {'drop': [], 'add': [(LIVE, ax - ma[8] + x0 + mp[8], ay)], 'free': [], 'shut': []}}
+    assert ometa['arena'][2:4] == ometa[LIVE][2:4] and ometa['arena'][8] == ometa[LIVE][8], (ometa['arena'], ometa[LIVE])
+    return {FLAG: {'drop': [tuple(ar[0][:3])], 'add': [(LIVE, ar[0][1], ar[0][2])], 'free': [], 'shut': []}}
