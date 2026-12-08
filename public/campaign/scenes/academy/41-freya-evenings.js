@@ -5,6 +5,13 @@
 // Der Runner muss Texte als Funktion erlauben (text: (s) => …, ausgewertet mit dem Spielstand) und beim card-Schritt die Seltenheit (rarity) beachten; s.deck = Rowans aktuelles Deck, s.owned = Sammlung je Seltenheit.
 const STORY = helpers.story, DATA = helpers.data;
 const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLENGE, CHAL_ASK, CHAL_PORCH, CHAL_OPEN, LEARN, TELL, WITNESS, FEEL, KNOWS, HEARD, OPINION } = helpers;
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// GESCHLOSSENES MODUL „Freyas Abende“. Story-Autoren müssen diese Datei NICHT lesen. Schnittstelle (nur lesen):
+//   STORY.freya.visits(s) Besuche · nights(s) Nächte · tier(s) Flirt-Stufe 1–3 · slept(s) mindestens eine Nacht · openSecret(s)
+//   alle wissen es · friendsOnly(s) Rowan hat abgelehnt · tonight(s) heute Abend auf ihrer Veranda gewesen.
+//   Szenen zum Einhängen: freya_evening (Veranda, 90-people.js), freya_public / freya_open (Abendessen, 45-days.js).
+//   Ältere Story-Dateien lesen noch Flags direkt (freya_slept, freya_open_secret, vars.freya_visits …); neue nehmen STORY.freya.
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // FREYAS ABENDE — eingehängt (Testfassung ab Tag 2, siehe 45-days.js und 90-people.js).
 //
 // SO IST ES EINGEHÄNGT:
@@ -109,6 +116,10 @@ const FTIER = (s)=>{
   return cap ? Math.min(t, cap) : t;
 };
 const FT = (n)=>(s)=>FTIER(s) === n, FV = (n)=>(s)=>FVIS(s) % 3 === n;
+// Schnittstelle des Moduls (Kopf der Datei)
+STORY.freya = { visits: FVIS, nights: FNIGHTS, tier: FTIER, slept: (s)=>!!s.flags["freya_slept"], openSecret: (s)=>!!s.flags["freya_open_secret"],
+  friendsOnly: (s)=>!s.flags["freya_slept"] && !!(s.flags["freya_declined"] || s.flags["freya_friends"]),
+  tonight: (s)=>(s.vars["freya_day"]||0) === (s.minutes < 330 ? s.day - 1 : s.day) };
 // Wird es heute zum offenen Geheimnis? (siehe Kopfkommentar)
 const FOPEN = (s)=>!s.flags["freya_open_secret"] && !!s.flags["freya_slept"] && FTIER(s) === 3 && FNIGHTS(s) >= (s.flags["freya_porch_only"] ? 6 : 3);
 // Fragt sie heute (unter Freunden) nach, ob er es sich anders überlegt hat? (siehe Kopfkommentar)
@@ -284,7 +295,19 @@ scene("freya_visit1", {
     { flag: "freya_v1" },
     { add: { freya_visits: 1 } },
     NOTE("freya", "In the evenings she sits on the step of bungalow 2 with a bottle from home and flirts as if it were a sport she has trained for."),
-    { time: 45 }
+    { time: 45 },
+    // Spielgestalter 8.12.2026: nicht hart von hier zu „You sleep“ — heim nach Bungalow 7, Nathan, Rückblick, Licht aus (45b-bedtime.js)
+    { choice: [
+      { text: "Say goodnight and head home to bed.", steps: [
+        { say: "rowan", text: "\"Goodnight, Freya.\"" },
+        { say: "freya", text: "\"Goodnight, Rowan. Sleep badly. Think about the step.\" She raises her glass to the dark, and to you in it." },
+        { scene: "sleep" }
+      ] },
+      { text: "Not ready for bed yet. Walk on a little.", steps: [
+        { say: "freya", text: "\"Walk, then. The night is very large, and I have finished with my half of it.\"" },
+        { think: "Not yet. Half an hour of sea air, and then bed." }
+      ] }
+    ] }
   ]
 });
 
