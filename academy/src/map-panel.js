@@ -493,7 +493,7 @@ var PaMap = (() => {
     const ids = [...new Set([...knownIds, ...(hereAnchor ? [hereAnchor] : [])])].filter((id) => M[id] && C[id]);
     const known = {}; for (const id of ids) known[id] = true;
     // bekannte Personen: jetzt vermutlich dort (Stundenplan; nur wen Rowan gut genug kennt oder dort schon traf) / gerade in der Szene
-    const who = {}, pname = (p) => { try { return String(DEP.CO(st, p)).split(" ")[0]; } catch { return p; } };
+    const who = {}, pname = (p) => { try { const n = String(DEP.CO(st, p)); return /^(Captain|Prof\.|Professor|Dr\.|Ms\.|Mr\.|Mrs\.|Miss|Nurse|Coach|Chancellor|Mama|Madame|Deckhand|Officer|Mate|Constable|Mayor|Old|The)(?=\s)/.test(n) ? n : n.split(" ")[0]; } catch { return p; } };   // Titel wie in STAFF_TITLE (_tail.html): ganzer Name
     try {
       for (const p of Object.keys(st.present || {})) if (st.rel?.[p]?.met) (who[hereAnchor] = who[hereAnchor] || { now: [], prob: [], seen: [] }).now.push(p);
       for (const p of Object.keys(DEP.B())) {
