@@ -1,0 +1,292 @@
+---
+id: gideon
+kind: profile
+---
+
+# Gideon Pryce — Profil
+
+> Grundlage: Bibel `cast.CAST.gideon` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
+
+## Kern
+TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+
+## Stimme
+TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+
+## Dialogproben
+TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+
+## Geheimnisse
+TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+
+## Wünsche und Ängste
+TODO
+
+## Stärken und Schwächen
+TODO
+
+## Haltung zu Rowan nach Stufe
+TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+
+## Wissenstore
+TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+
+## Kontinuität
+TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+
+## Beziehungen
+TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus Bibel und Code
+
+**Stammdaten (Bibel):** 19 J. · m · CP · spectral S5 · Deck „Guardians of the Treasure Cave (Guardian Beasts)“ · nicht romanceable
+
+### Auftritte in erzählten Szenen (24)
+
+- Tag 1 08:00 · `lounge_watch` (spine/optional, 3 Zeilen)
+- Tag 1 08:15 · `table_vouch` (spine/optional, 7 Zeilen)
+- Tag 1 08:15 · `table_settle` (spine/optional, 3 Zeilen)
+- Tag 1 08:30 · `lounge_first` (spine/optional, 18 Zeilen)
+- Tag 1 08:30 · `meet_gideon` (character/optional, 154 Zeilen)
+- Tag 1 09:00 · `table_rowan_vs_inya` (spine/optional, 8 Zeilen)
+- Tag 1 09:00 · `table_challenge_gideon` (spine/optional, 10 Zeilen)
+- Tag 1 09:00 · `table_inya_vs_gideon` (spine/optional, 3 Zeilen)
+- Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 14 Zeilen)
+- Tag 1 10:40 · `ferry_docks` (spine/optional, 8 Zeilen)
+- Tag 1 14:40 · `pl_r2_opponents` (spine/mandatory, 7 Zeilen)
+- Tag 2 11:00 · `or_tour_stations` (spine/optional, 3 Zeilen)
+- Tag 2 14:55 · `bt_practice` (spine/mandatory, 4 Zeilen)
+- Tag 2 · `rl_finale` (spine/mandatory, 4 Zeilen)
+- Tag 2 · `rl_teammates` (spine/optional, 6 Zeilen)
+- Tag 12 07:45 · `sf_defend` (side/optional, 7 Zeilen)
+- Kurzauftritte (1–2 Zeilen): `table_default`, `pl_r1_watch`, `pl_r3_watch`, `or_lunch_tables`, `bt_fetch`, `or_tour_rare_tower_talks`, `bf_duels`, `bf_figures`
+
+### Kennenlernen (`met_gideon`)
+
+- **Sicher** kennengelernt in: `pl_r2_opponents` (Tag 1). Ab dann stellt sich Gideon Pryce **nie wieder vor**.
+- Möglich auch in: `lounge_first` (Tag 1), `meet_gideon` (Tag 1), `table_rowan_vs_inya` (Tag 1), `table_challenge_gideon` (Tag 1), `sf_defend` (Tag 12), Freetime gideon, `rl_finale` (Tag 2), `rl_teammates` (Tag 2)
+
+### Was Rowan über Gideon Pryce erfahren kann (65 Fakten)
+
+Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
+
+- `gideon_habit` [habit] a silken 'How resourceful.' — *möglich*: `lounge_watch` (Tag 1); `table_settle` (Tag 1); `meet_gideon` (Tag 1); `sf_defend` (Tag 12); `meet_gideon` (Tag 1) [Option „"Twenty, then. Since it isn't the money."“ › wenn WAGER_EV(a, s) && WAG…]; +4
+- `gideon_x_anime` [hobby] He has seen the clever anime, where somebody wins by thinking three moves ahead, and would prefer nobody knew. — **offen**
+- `gideon_x_beaten_by_georgie` [relation] Losing to Georgie Santa, who apologized, stung him more than an ordinary loss. — **sicher**: `pl_r2_opponents` (Tag 1)
+- `gideon_x_dorm` [history] He lives in the Spectral Tower. — *möglich*: `ferry_docks` (Tag 1); `pl_r2_opponents` (Tag 1) [wenn !s.flags["met_" + id]]; Freetime gideon
+- `gideon_x_first_aboard` [history] He was first up the ferry gangway, forty minutes early, and held the lounge card table all morning. — *möglich*: `meet_gideon` (Tag 1) [Option „"She has been standing there half the morning. That costs something too…]; `meet_gideon` (Tag 1) [Option „Ask how long he had been at the lounge table.“ › wenn !chat_gideon_1 &&…]
+- `gideon_x_georgie_egg` [relation] He keeps Georgie's egg in a sleeve of its own and finds he cannot play it. — *möglich*: Freetime gideon [wenn !!s.flags[k]]
+- `gideon_x_gloves_nervous` [tic] When he is nervous he adjusts his gloves finger by finger. — *möglich*: `meet_gideon` (Tag 1) [Option „"Are you nervous?"“]
+- `gideon_x_keeps_keys` [habit] He keeps keys whose locks he has never seen, until he knows what they open. — **offen**
+- `gideon_x_knows_nobody` [history, tief] From his suite he can see the whole campus, and nobody in it he knows. — *möglich*: `meet_gideon` (Tag 1) [Option „"And the view from suite five?"“ › wenn gideon_said_cove › wenn !gideon…]
+- `gideon_x_learned_from_book` [history] He learned the game from a book, and then from losing to people who had not read it. — *möglich*: `meet_gideon` (Tag 1) [Option „"You plainly have more questions for me. Go on and ask."“ › wenn !chat_…]
+- `gideon_x_never_invited` [history] People seldom invite him to anything; they inform him of it. — *möglich*: `meet_gideon` (Tag 1) [Option „"You called the Commons 'the cove'. What do you know about it that I do…]
+- `gideon_x_no_handshake` [habit] He never shakes hands before a game. — *möglich*: `meet_gideon` (Tag 1); `meet_gideon` (Tag 1) [wenn !met_gideon]
+- `gideon_x_reads_faces` [habit] He reads faces while he waits and can tell what people play from the way they leave a room. — *möglich*: `meet_gideon` (Tag 1) [Option „Ask whether he ever actually enjoys it.“ › wenn !chat_gideon_4 › Option…]; `meet_gideon` (Tag 1)
+- `gideon_x_reads_results` [habit] He reads everybody's results on the board, and read Rowan's line before his own. — **sicher**: `pl_r2_opponents` (Tag 1)
+- `gideon_x_replays_games` [habit] He goes over every game afterwards, move by move. — *möglich*: `meet_gideon` (Tag 1) [wenn ferry_table_won]
+- `gideon_x_runs_for_rep` [plan] He is standing for first-year representative on the Student Council; the ballot is in the second week, against a Rare Hall boy with a clipboard. — *möglich*: Freetime gideon
+- `gideon_x_squares_deck` [tic] He squares his deck against the felt, once or twice, to close a subject. — *möglich*: `lounge_first` (Tag 1); `meet_gideon` (Tag 1); `meet_inya` (Tag 1) [Option „"Why does it matter this much to you?"“ › wenn !inya_explained › Option…]; `table_challenge_gideon` (Tag 1)
+- `gideon_x_suite_five` [history] He lives in suite five of the Spectral Tower. — *möglich*: `meet_gideon` (Tag 1) [Option „"The Commons. That's what my letter calls it."“]; `meet_gideon` (Tag 1) [Option „"You say 'cove' the way other people say 'drain'."“]; `meet_gideon` (Tag 1) [Option „"And you're for the tower. The starch gives it away."“]
+- `gideon_x_watches_first` [habit] He watches newcomers play each other before he decides whom to challenge. — *möglich*: Freetime gideon
+- `gideon_x_watches_rooms` [habit] He watches who arrives with whom, who carries whose bag and what people do with their hands, and files it. — *möglich*: `meet_gideon` (Tag 1) [Option „Ask how long he had been at the lounge table.“ › wenn !chat_gideon_1 &&…]; `meet_gideon` (Tag 1)
+- `gideon_x_watching_rowan` [relation] He has taken a particular interest in Rowan, the one name the office wrote in by hand, and reads his results before his own. — *möglich*: `lounge_first` (Tag 1); `meet_gideon` (Tag 1) [Option „"So it's me you want a look at. She's the envelope."“ › wenn !gideon_cu…]; `meet_gideon` (Tag 1) [Option „"You told the room you take an interest in everybody. What have you got…]; `meet_gideon` (Tag 1)
+- `gideon_1` [trait] He wears white gloves at all times except when shuffling. — *möglich*: `ferry_prologue` (Tag 1); `lounge_first` (Tag 1); `meet_gideon` (Tag 1); `table_challenge_gideon` (Tag 1) [Sieg]; `table_settle` (Tag 1); +6
+- `gideon_2` [trait] He refers to the Commons as 'the cove' and never sets foot in it of his own accord; a debt of honor is the one thing that will take him there. — *möglich*: `meet_gideon` (Tag 1); `ferry_docks` (Tag 1); `meet_gideon` (Tag 1) [Option „"You called the Commons 'the cove'. What do you know about it that I do…]; Freetime gideon
+- `gideon_3` [trait] He lost the first-year representative election by eleven votes and congratulated the winner flawlessly. — **offen**
+- `gideon_4` [trait] He asks a great many questions about other students and remembers every answer. — *möglich*: `lounge_first` (Tag 1); `meet_gideon` (Tag 1) [Option „"Is that a casual question?"“]; `table_vouch` (Tag 1); `ferry_docks` (Tag 1); `meet_gideon` (Tag 1) [Option „"You plainly have more questions for me. Go on and ask."“ › wenn !chat_…]; +3
+- `gideon_5` [trait] His deck is a row of guardians that punish whoever attacks first; he never attacks first. — **sicher**: `ferry_arrival` (Tag 1); *möglich*: `lounge_watch` (Tag 1); `lounge_binder` (Tag 1); `meet_gideon` (Tag 1) [wenn ferry_inya_lost]; `meet_inya` (Tag 1); +5
+- `gideon_6` [trait] His family's firm makes licensed Pixel Parties sleeves and deck boxes; half the school is using his surname without knowing it. — *möglich*: Freetime gideon; Freetime gideon [Option „"Pryce. Any relation?"“]
+- `gideon_7` [trait] He speaks about his father with a stiff, careful pride, as if describing someone who has been ill. — *möglich*: Freetime gideon [Option „"Who do you write to?"“]
+- `gideon_8` [trait] He keeps a small black notebook in his inside pocket and writes in it after conversations. — *möglich*: `meet_gideon` (Tag 1); `meet_gideon` (Tag 1) [Sieg]; Freetime gideon; Freetime gideon [Option „"Nobody. The door was open."“]
+- `gideon_9` [trait] The narrowest of his four cases holds a violin he has not once opened on the island. — **offen**
+- `gideon_x_enjoys_being_right` [trait] He enjoys being right; it happens often enough to count as a hobby. — *möglich*: Freetime gideon [Option „"Do you ever just enjoy things?"“]
+- `gideon_x_never_for_nothing` [trait] He does not play for nothing; a game needs a stake or an audience. — *möglich*: `table_settle` (Tag 1); `meet_gideon` (Tag 1)
+- `gideon_x_pays_debts` [trait] He pays his wagers in person, even when the creditor lives in the Commons. — *möglich*: `ferry_docks` (Tag 1)
+- `gideon_x_pays_stakes` [trait] He pays his own stakes in person and without fuss. — *möglich*: `meet_gideon` (Tag 1) [wenn ferry_table_won]
+- `gideon_x_beat_inya_plank` [event] At the Bonfire Mixer he stepped out of the dark when Inya asked whether anybody dared, ended her six-game run on the firelight plank with his gloves on, and said he was just leaving. — *möglich*: `bf_duels` (Tag 5) [Option „Put ten Smug Coins on Inya to hold the plank until the shell.“ › wenn (…]; `bf_duels` (Tag 5) [Option „Just watch the big plank.“]; `bf_duels` (Tag 5) [wenn !!bf_duel_nathan || !!bf_duel_sunny]; Freetime inya; Freetime rana [Option „"Who won the plank?"“ › wenn !AT_FIRE(s)]; +1
+- `gideon_x_edge_of_light` [event] During Fiona's ghost story at the Bonfire Mixer he stood at the very edge of the light, pretending to be leaving, and did not leave until it was over. — *möglich*: `bf_ghost` (Tag 5) [Option „Watch the boy at the edge of the light instead.“]
+- `gideon_x_mainland_money` [event] He tried to tip a deckhand with a thick fold of mainland notes and was told they are worthless past the arch. — *möglich*: `ferry_docks` (Tag 1)
+- `gideon_x_placement` [event] He went 2–1 in the placements. — *möglich*: `pl_board` (Tag 1) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1); Freetime gideon
+- `gideon_x_placement_r1` [event] He beat Livvie in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1)
+- `gideon_x_placement_r2` [event] He lost to Georgie in his second placement game. — **sicher**: `pl_r2_opponents` (Tag 1)
+- `gideon_x_refuses_inya` [event] On the ferry he held the lounge table from before dawn, won three in a row and would not play Inya. — *möglich*: `ferry_prologue` (Tag 1)
+- `gideon_x_gloves_reason` [opinion] He says the gloves are manners: clean hands for touching things that belong to other people. — *möglich*: `meet_gideon` (Tag 1) [Option „"Why the white gloves?"“ › wenn !chat_gideon_2]
+- `gideon_x_knows_evaluator` [opinion] In the Tower everybody is being evaluated by somebody; he simply prefers to know by whom. — *möglich*: Freetime gideon [Option „"How do you like the Tower?"“]
+- `gideon_x_mocks_fiona` [opinion] He sneers at Fiona as 'the cove's witch' and at Sammy as her apprentice. — *möglich*: `sf_defend` (Tag 12)
+- `gideon_x_no_clubs` [opinion] He has no use for clubs: 'a list of people who want to be seen wanting the same thing. Useful, as lists go.' — *möglich*: Freetime gideon
+- `gideon_x_table_rule` [opinion] At a table he holds, he only plays people who have beaten somebody worth beating, and he turned Inya away for her gray collar. — *möglich*: `lounge_first` (Tag 1); `meet_gideon` (Tag 1); `inya_finds_rowan` (Tag 1) [wenn !lounge_seen]; `table_rowan_vs_inya` (Tag 1) [Sieg]
+- `gideon_x_tables_positions` [opinion] He thinks a table nobody sits at is furniture, and a table somebody holds is a position. — *möglich*: `meet_gideon` (Tag 1) [Option „Ask how long he had been at the lounge table.“ › wenn !chat_gideon_1 &&…]
+- `gideon_want` [want, tief] To be the one who holds the file, so that nobody can ever do to him what was done to his father. — *möglich*: Freetime gideon [Option „"Why do you want it so badly?"“]
+- `gideon_fear` [fear, tief] Being found out as a debtor's son and a spy — and, worse, as someone nobody would miss. — **offen**
+- `gideon_like_1` [like] Being underestimated and then acknowledged — **offen**
+- `gideon_like_2` [like] Information offered freely — **offen**
+- `gideon_like_3` [like] Good manners, pressed clothes — *möglich*: `meet_gideon` (Tag 1) [Option „"And you're for the tower. The starch gives it away."“]
+- `gideon_like_4` [like] Being beaten by better play (he respects it and hates that he does) — *möglich*: Freetime gideon [Option „"Georgie beat you. Does that sting?"“]
+- `gideon_like_5` [like] Being treated decently when he has given no reason — **offen**
+- `gideon_like_6` [like] Discretion — *möglich*: Freetime gideon [Option „Say nothing about the small print.“]
+- `gideon_x_enjoys_moment` [like] What he enjoys in a game is the moment just before his opponent understands what has already happened. — *möglich*: `meet_gideon` (Tag 1) [Option „Ask whether he ever actually enjoys it.“ › wenn !chat_gideon_4 › Option…]
+- `gideon_dislike_1` [dislike] Being asked how the family business is doing — *möglich*: Freetime gideon [Option „"Who wins it?"“ › Option „"Pryce & Hallam's everywhere in here. Busines…]; Freetime gideon [Option „"So how's the sleeve business doing these days?"“ › wenn KNOWS(s, "gide…]
+- `gideon_dislike_2` [dislike] Sloppiness — *möglich*: Freetime gideon [Option „"Two and one, three and nothing. Who cares? It's day one."“]
+- `gideon_dislike_3` [dislike] Georgie's 'sorry' — *möglich*: Freetime gideon [Option „"Georgie beat you. Does that sting?"“]
+- `gideon_dislike_4` [dislike] Anyone reading over his shoulder — *möglich*: `meet_gideon` (Tag 1) [Option „Lean over for a look at the top card.“ › wenn !saw_beasts]; Freetime gideon [Option „Flip his notebook open, just to see.“]; Freetime gideon [Option „Tell him: half the island.“ › Option „Lean over to see what he's writin…]
+- `gideon_dislike_5` [dislike] Loud loyalty — *möglich*: Freetime gideon [Option „"Leave Sammy alone."“]; Freetime gideon [Option „"Come and see for yourself next Friday."“ › Option „"Come on, everybody…]
+- `gideon_dislike_6` [dislike] Being pitied — *möglich*: Freetime gideon [Option „"That sounds lonely, Gideon."“]; Freetime gideon [Option „"Who's winning the volleyball?"“ › Option „"You look a bit lonely up he…]
+- `gideon_x_blind_spots` [dislike] He dislikes any place he cannot see into, like the Commons, which is hidden from the Tower. — *möglich*: `meet_gideon` (Tag 1) [Option „"You called the Commons 'the cove'. What do you know about it that I do…]
+- `gideon_secret` [secret, tief] Gideon is not what he dresses as. Pryce & Hallam, his family's firm, has made licensed Pixel Parties accessories — sleeves, playmats, deck boxes — for twenty years, and it is hollow: the company is in debt to an investment fund controlled by Lucian Marrow, who holds his father's note and could call it tomorrow. Gideon was sixteen when he sat in a car beside his father, Howard, a proud man, and watched him cry after a meeting with 'the fund'. He learned the lesson whole: loyalty is for people who cannot afford anything else; be the one holding the file. Marrow keeps him, in his own phrase, 'on a leash of debt' and has promised a guaranteed pro contract at the end of it. The job: be eyes and ears. He reports by a prepaid phone, calling Marrow 'sir' — Viktor Hale's maps (kept in the left pannier), Inya's Thursday visits to her grandfather's workshop, Chuck's sea-chest, the count of first prints in the Archive case, and what Professor Santángel's lab is really doing (Marrow does not trust Santángel either). He worked out who 'Inya Bell' is by himself and told Marrow on Day 14, and could not resist hinting at it to her face days before the roster was printed. The elitism is camouflage laid on with a trowel by a boy terrified of anyone learning that the money is gone; the gloves are because his hands sweat. Contradiction: he despises the Commons kids for being exactly as precarious as he is. He likes Ashton more than he intends to — Ashton is kind to him without wanting anything, which Gideon cannot parse — and he is unsettled by Georgie, who beat him in the placements and said 'sorry'. Private habit: he writes his reports twice, once true and once as sent.
+Canon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitment). He is clever enough to notice '{H}' early and afraid of it in a way he cannot explain. If {H}'s shape is publicly exposed, Marrow coaches him to offer the Visitor a game for 'a share of whatever you are'; it names 'a place to stay', he loses, and from then on the Visitor wears Gideon. He is suppressed, not dead, and can be restored. If not, his arc is the choice between Marrow and the first people who were ever decent to him. — **offen**
+- `gideon_deck` [deck] Plays Guardians of the Treasure Cave (Guardian Beasts). — *möglich*: `lounge_watch` (Tag 1)
+
+### Was Gideon Pryce über Rowan erfahren kann
+
+- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — **sicher** `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1); `meet_gideon` (Tag 1) [Option „"They never sent one. The letter says it's waiting on the isl…]; `ferry_docks` (Tag 1)
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — **sicher** `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1); `meet_gideon` (Tag 1) [Option „"They never sent one. The letter says it's waiting on the isl…]
+- `rowan_x_scouted_gideon` He watched Gideon's counter-game closely at the ferry table. — `lounge_watch` (Tag 1)
+- `rowan_x_faces_door` He tends to stop where he can see the door. — `meet_gideon` (Tag 1) [Option „"You told the room you take an interest in everybody. What ha…]
+- `rowan_x_commons` He is housed in the Commons, the gray-collar dorm on the beach. — `meet_gideon` (Tag 1)
+- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `table_rowan_vs_inya` (Tag 1)
+- `rowan_deck` Plays Gather That Storm!. — `table_rowan_vs_inya` (Tag 1); `table_challenge_gideon` (Tag 1)
+- `rowan_x_ferry_table` How his game at the ferry lounge table went (against Inya or Gideon, won or lost). — `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_rowan_vs_inya` (Tag 1) [Niederlage]; `table_challenge_gideon` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Niederlage]
+- `rowan_x_tipped_inya` He told Inya how to beat Gideon at the ferry table: make him attack first. — `table_inya_vs_gideon` (Tag 1)
+- `rowan_x_ferry_wins` He beat at least one ranked Spectral first-year on the ferry before it docked. — `table_vouch` (Tag 1)
+- `rowan_x_built_table` He built a makeshift second table in the ferry lounge so that Gideon would finally play Inya. — `table_settle` (Tag 1)
+- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1)
+- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — `ferry_docks` (Tag 1)
+- `rowan_x_reads_decks` Given a deck's name, he recites its whole plan and its weak point under his breath, as if reading it off a bo… — `meet_gideon` (Tag 1)
+- `rowan_x_first_table` He had never played on a physical table in front of people before the placements. — `meet_gideon` (Tag 1) [Option „"You plainly have more questions for me. Go on and ask."“ › w…]
+- `rowan_2` Learned the game on a cracked phone between folding shifts. — `meet_gideon` (Tag 1) [Option „"You plainly have more questions for me. Go on and ask."“ › w…]
+- `rowan_x_quiet_face` His face is quiet and very hard to read. — `meet_gideon` (Tag 1) [Option „Ask whether he ever actually enjoys it.“ › wenn !chat_gideon_4]
+- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — `meet_gideon` (Tag 1) [wenn placement_won || placement_lost]; Freetime gideon
+- `rowan_x_placement_r1` How his first placement game, against Rana Marika, went. — **sicher** `pl_r2_opponents` (Tag 1)
+- `rowan_x_placement_r2` How his second placement game went. — **sicher** `pl_r2_opponents` (Tag 1)
+- `rowan_x_dozed_orientation` He nodded off at Orientation and stood up last when Coach Delgado had the hall stand, so the whole hall had t… — **sicher** `or_hall` (Tag 2)
+- `rowan_x_reached_notebook` He reached for Gideon's black notebook on the Tower terrace, uninvited. — Freetime gideon [Option „Flip his notebook open, just to see.“]
+- `rowan_x_asked_pryce_business` He asked Gideon how the family sleeve business was doing. — Freetime gideon [Option „"So how's the sleeve business doing these days?"“ › wenn KNOW…]
+
+### Affection zu Rowan
+
+- Start: **3** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("gideon", n)` prüft den Zuwachs ab Start (n = Zielwert − 3).
+- Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 3.
+- Quellen (48):
+  - +1 `meet_gideon` (Tag 1) „Answered plainly“ [Option „"They never sent one. The letter says it's waiting on the island."“]
+  - +2 `meet_gideon` (Tag 1) „Heard the real question“ [Option „"Is that a casual question?"“]
+  - +1 `meet_gideon` (Tag 1) „Saw the arrangement“ [Option „"So it's me you want a look at. She's the envelope."“ › wenn !gideon_cu…]
+  - +1 `meet_gideon` (Tag 1) „Asked what he had filed“ [Option „"You told the room you take an interest in everybody. What have you got…]
+  - +1 `meet_gideon` (Tag 1) „Did not flinch“ [Option „"You say 'cove' the way other people say 'drain'."“]
+  - +1 `meet_gideon` (Tag 1) „Noticed the collar“ [Option „"And you're for the tower. The starch gives it away."“]
+  - +2 `meet_gideon` (Tag 1) „Read his deck“ [Option „"I watched your game with the deckhand. Guardian Beasts, one beside the…]
+  - +1 `meet_gideon` (Tag 1) „Said it without pity“ [Option „Ask how long he had been at the lounge table.“ › wenn !chat_gideon_1 &&…]
+  - +2 `meet_gideon` (Tag 1) „Asked the second question“ [Option „"Why the white gloves?"“ › wenn !chat_gideon_2 › Option „"Which other t…]
+  - +1 `meet_gideon` (Tag 1) „Watched his hands“ [Option „"Why the white gloves?"“ › wenn !chat_gideon_2 › Option „"But they're o…]
+  - +1 `meet_gideon` (Tag 1) „Nearly made him smile“ [Option „"Why the white gloves?"“ › wenn !chat_gideon_2 › Option „"And here I th…]
+  - +2 `meet_gideon` (Tag 1) „Was honest with him“ [Option „"You plainly have more questions for me. Go on and ask."“ › wenn !chat_…]
+  - +1 `meet_gideon` (Tag 1) „Gave him a true answer“ [Option „"You plainly have more questions for me. Go on and ask."“ › wenn !chat_…]
+  - +2 `meet_gideon` (Tag 1) „Did not let it go“ [Option „Ask whether he ever actually enjoys it.“ › wenn !chat_gideon_4 › Option…]
+  - +1 `meet_gideon` (Tag 1) „Kept the screen on“ [Option „Ask whether he ever actually enjoys it.“ › wenn !chat_gideon_4 › Option…]
+  - -1 `meet_gideon` (Tag 1) „Apologized for his feelings“ [Option „Ask whether he ever actually enjoys it.“ › wenn !chat_gideon_4 › Option…]
+  - +1 `meet_gideon` (Tag 1) „Gave him nothing“ [Option „Ask whether he ever actually enjoys it.“ › wenn !chat_gideon_4 › Option…]
+  - +1 `meet_gideon` (Tag 1) „Held his gaze“ [Option „Ask whether he ever actually enjoys it.“ › wenn !chat_gideon_4 › Option…]
+  - +1 `meet_gideon` (Tag 1) „Read him correctly“ [Option „"You called the Commons 'the cove'. What do you know about it that I do…]
+  - +3 `meet_gideon` (Tag 1) „Invited him anyway“ [Option „"You called the Commons 'the cove'. What do you know about it that I do…]
+  - +1 `meet_gideon` (Tag 1) „Asked him straight“ [Option „"You looked for my name before your own?"“]
+  - +2 `meet_gideon` (Tag 1) „Asked, without mocking“ [Option „"Are you nervous?"“]
+  - +1 `meet_gideon` (Tag 1) „Paid his stake“ [Sieg]
+  - +1 `meet_gideon` (Tag 1) „Paid his stake“ [Niederlage]
+  - -1 `or_tour_stations` (Tag 2) „Answered for her“ [Option „"Best view of the stage is from the top. Ask anyone who's paid for a ti…]
+  - -1 `or_lunch_tables` (Tag 2) „Sat at the Tower end“
+  - -1 System 50l-ladder.js „Turned down their ranked challenge“ [Option „"Not today."“]
+  - -1 Freetime gideon „Was careless about it“ [Option „"Two and one, three and nothing. Who cares? It's day one."“]
+  - -2 Freetime gideon „Reached for my notebook“ [Option „Flip his notebook open, just to see.“]
+  - +1 Freetime gideon „Didn't ask about my record“ [Option „"What goes in the notebook tonight?"“]
+  - -1 Freetime gideon „Mocked how I pay attention“ [Option „"Watching who yawns? Get a hobby, Gideon."“]
+  - -1 Freetime gideon „Recommended fun to me“ [Option „"Come down and play someone. It's more fun than watching."“]
+  - +1 Freetime gideon „Watched without commenting“ [Option „Lean on the rail beside him and watch without saying anything.“]
+  - +1 Freetime gideon „Found the true white“ [Option „Hold a packet up to the window beside his, to compare.“]
+  - -1 Freetime gideon „Offered to ask the counter for me“ [Option „"Want me to ask at the counter? They'll know which is which."“]
+  - -1 Freetime gideon „Asked about my day“ [Option „"And you? How did your day go?"“]
+  - +1 Freetime gideon „Asked what I had seen“ [Option „"What did you see today that nobody else did?"“]
+  - -1 Freetime gideon „Loud loyalty“ [Option „"Leave Sammy alone."“]
+  - +1 Freetime gideon „Was honest with me“ [Option „"You might get my vote. Maybe."“]
+  - -2 Freetime gideon „Pitied me“ [Option „"That sounds lonely, Gideon."“]
+  - -1 Freetime gideon „Read over his shoulder“ [Option „Tell him: half the island.“ › Option „Lean over to see what he's writin…]
+  - -1 Freetime gideon „Was loudly glad of him“ [Option „"Come and see for yourself next Friday."“ › Option „"Come on, everybody…]
+  - +1 Freetime gideon „Was discreet“ [Option „Say nothing about the small print.“]
+  - -1 Freetime gideon „Asked how the family business was doing“ [Option „"Who wins it?"“ › Option „"Pryce & Hallam's everywhere in here. Busines…]
+  - +1 Freetime gideon „Asked kindly“ [Option „"Who do you write to?"“]
+  - -1 Freetime gideon „Felt sorry for him“ [Option „"Who's winning the volleyball?"“ › Option „"You look a bit lonely up he…]
+  - -2 Freetime gideon „Asked about the family business“ [Option „"So how's the sleeve business doing these days?"“ › wenn KNOWS(s, "gide…]
+  - +1 Freetime gideon „Wished me luck plainly“ [Option „"Good luck."“]
+
+### Grundhaltungen (Wissenskatalog `relBase`)
+
+- inya>gideon -2 ab Tag 14 „distrusts“: He is polite to her in a way that feels like being measured.
+- ashton>gideon +2 ab Tag 3 „friends“: The nearest thing he has to a male friend in the Tower; assumes they are the same kind of rich.
+- georgie>gideon -2 ab Tag 1 „distrusts“: He is polite and it feels like being laughed at. She beat him in the placements and said sorry.
+- teobalt>gideon -1 ab Tag 10 „rivals“: The one opponent whose courtesy he does not trust.
+- pippa>gideon -2 ab Tag 20 „distrusts“: He never appears relaxed in a single frame — and there is one photo of him she has not shown anyone.
+- gideon>inya -1 ab Tag 14 „rivals“: He worked out who 'Inya Bell' really is by the second week, reported it, and could not resist hinting at it to her face.
+- gideon>ashton +2 ab Tag 3 „friends“: Kind to him without wanting anything, which Gideon cannot work out. Useful cover, and more than that.
+- gideon>georgie -1 ab Tag 1 „rivals“: A child beat him and apologized. He has not got over either half.
+- gideon>teobalt -1 ab Tag 10 „rivals“: Lost the first-year rep election to him by eleven votes and shook his hand flawlessly.
+- gideon>pippa -2 ab Tag 20 „distrusts“: She points that camera at everything. He would like to know what is on it.
+- gideon>marrow +1 ab Tag 0 „owes“: Marrow pays his fees and his tailor. Gideon reports to him weekly.
+- gideon>santangel -2 ab Tag 8 „distrusts“: Watches the professor's lab on Marrow's behalf; Marrow does not trust Santángel either.
+- gideon>brant -2 ab Tag 15 „distrusts“: Holds two of Brant's IOUs and uses him for errands; thinks him a blunt instrument.
+- gideon>magnus +2 ab Tag 2 „friends“: Useful, tireless and incapable of discretion. Gideon lets him talk and takes notes.
+- gideon>tobias -3 ab Tag 6 „enemies“: A thug in a hood who has been seen on the Spectral stairs. Gideon has reported it and been ignored.
+- gideon>anni -2 ab Tag 5 „distrusts“: A floor monitor with a red pen and a notebook of who is in the corridor at night. Inconvenient.
+- gideon>tariq -2 ab Tag 20 „distrusts“: A work-study archivist who writes down who asks for what. An obstacle — and, if needed, a scapegoat with gloves of his own.
+- brant>gideon +1 ab Tag 15 „owes“: Owes Gideon money and a favor, and does not know who Gideon answers to.
+- santangel>gideon +2 ab Tag 8 „protégé“: Thinks Pryce is simply a keen student who asks good questions about old cards.
+- marrow>gideon +2 ab Tag 0 „protégé“: His eyes and ears on campus: a debtor's son who understands who holds the file.
+- magnus>gideon +2 ab Tag 2 „friends“: The suite next door: someone else who thinks the Commons qualifier was a mistake.
+- fiona>gideon -2 ab Tag 10 „distrusts“: The boy in white gloves is rude to everyone near her and has never spoken to her directly. She finds it tiresome.
+- tobias>gideon -3 ab Tag 6 „enemies“: White gloves. Says 'the cove'. Top of the list.
+- anni>gideon -2 ab Tag 5 „distrusts“: The suite two doors down keeps hours that are not in any timetable. It is in the book.
+- tariq>gideon -2 ab Tag 20 „distrusts“: White gloves that are not archive issue, and too many questions about the case count and the admissions register.
+- thandi>gideon -2 ab Tag 6 „distrusts“: Polite, gloved, and far too interested in who signs for whom.
+
+Änderungen in Szenen:
+- Haltung inya→gideon -2 (Refused her a game for her gray collar in front of the salo…) — `lounge_first` (Tag 1)
+- Haltung tomi→gideon -1 (Turned a gray collar away from a public table) — `lounge_first` (Tag 1)
+- Haltung anni→gideon -1 (Declined a challenger on the color of her collar) — `lounge_first` (Tag 1)
+- Haltung gideon→nathan -1 (Called him the glove guy within earshot) — `meet_gideon` (Tag 1) [wenn follow_nathan]
+- Haltung inya→gideon -2 (Kept the table closed to her after her loss, in front of th…) — `table_rowan_vs_inya` (Tag 1) [Sieg]
+- Haltung gideon→inya +1 (Out-waited him at his own table) — `table_inya_vs_gideon` (Tag 1)
+- Haltung inya→gideon -1 (Beat her at his table and sent her up the hill with his cas…) — `table_inya_vs_gideon` (Tag 1)
+- Haltung inya→gideon -1 (He dismissed her three wins as three nobodies.) — `table_vouch` (Tag 1)
+- Haltung gideon→noor -1 (She ruled against him in front of the whole lounge.) — `table_settle` (Tag 1)
+- Haltung inya→gideon +1 (He finally played her and agreed to a rematch.) — `table_settle` (Tag 1)
+- Haltung gideon→inya +1 (She waited him out for six turns at the table.) — `table_settle` (Tag 1)
+- Haltung inya→gideon -1 (Shut the table without ever giving her a game) — `table_default` (Tag 1)
+- Haltung gideon→nathan -1 (Nathan barged in as an uninvited second carrier, shouting.) — `ferry_docks` (Tag 1)
+- Haltung gideon→baylee -1 (Baylee faced him down over the carrying terms.) — `ferry_docks` (Tag 1)
+- Haltung gideon→inya +1 (Carried all four cases herself and refused the porter) — `meet_gideon` (Tag 1) [wenn ferry_inya_lost]
+- Haltung sammy→gideon -2 (Mocked Fiona as the cove witch) — `sf_defend` (Tag 12)
+- Haltung fiona→gideon -1 (Called her a witch and Sammy her apprentice) — `sf_defend` (Tag 12)
+- Haltung gideon→rowan -1 (Saw me at the cove) — `bf_ghost` (Tag 5) [Option „Watch the boy at the edge of the light instead.“]
+
+### Flags rund um Gideon Pryce (gesetzt → gelesen)
+
+- `bet_gideon` ← `meet_tomi` (Tag 1) → `meet_tomi` (Tag 1), `table_payout` (Tag 1)
+- `bf_watched_gideon` ← `bf_ghost` (Tag 5) → nirgends gelesen
+- `chal_gideon_no` ← `meet_gideon` (Tag 1) → nirgends gelesen
+- `deck_skipped_gideon` ← `meet_gideon` (Tag 1) → `meet_gideon` (Tag 1)
+- `gideon_after_said` ← `meet_gideon` (Tag 1) → `meet_gideon` (Tag 1)
+- `gideon_challenge_said` ← `lounge_first` (Tag 1), `meet_gideon` (Tag 1), `table_rowan_vs_inya` (Tag 1) → `table_challenge_gideon` (Tag 1)
+- `gideon_curious_aloud` ← `lounge_first` (Tag 1) → `lounge_first` (Tag 1), `meet_gideon` (Tag 1)
+- `gideon_has_georgie_egg` ← `meet_gideon` (Tag 1) → Freetime gideon
+- `gideon_invited` ← `meet_gideon` (Tag 1) → `meet_gideon` (Tag 1)
+- `gideon_knows_online` ← `meet_gideon` (Tag 1) → `meet_gideon` (Tag 1)
+- `gideon_owed_answer` ← `meet_gideon` (Tag 1) → nirgends gelesen
+- `gideon_rule_stated` ← `lounge_first` (Tag 1) → nirgends gelesen
+- `gideon_said_cove` ← `meet_gideon` (Tag 1) → `meet_gideon` (Tag 1)
+- `gideon_scouts_rowan` ← `table_rowan_vs_inya` (Tag 1), `table_challenge_gideon` (Tag 1) → nirgends gelesen
+- `gideon_talked` ← `meet_gideon` (Tag 1) → `meet_gideon` (Tag 1)
+- `rl_tm_gideon` ← `rl_teammates` (Tag 2) → nirgends gelesen
+- `wager_isle_gideon_lost` ← `meet_gideon` (Tag 1) → nirgends gelesen
+- `wager_isle_gideon_won` ← `meet_gideon` (Tag 1) → nirgends gelesen
+
+Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
+<!-- GEN:END -->

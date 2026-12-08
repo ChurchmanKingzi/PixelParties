@@ -1,0 +1,103 @@
+---
+id: meet_freya
+title: TODO
+day: 1
+time: "08:00"
+block: 
+strand: character
+duty: optional
+covers: [ferry_freya, chat_freya_ferry, chal_freya]
+status: neu
+---
+
+# TODO Titel
+
+## Kurzfassung
+TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+
+## Festgelegt
+- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+
+## Ton
+TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+
+## Offene Fäden
+- TODO (oder „keine“)
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (3, zusammen ~1364 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_freya` — 37-bridge.js:1520 · ~570 Wörter
+- `chat_freya_ferry` — 37-bridge.js:1620 · ~622 Wörter
+- `chal_freya` — 46-isle-challenge.js:50 · ~172 Wörter
+
+**Auslöser:**
+- Platz `ferry_stern` (freya) → `ferry_freya`
+- aufgerufen von `chat_row_b2` in `row_b2` (Tag 1)
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `follow_baylee` ← `ferry_prologue` (Tag 1)
+- `follow_nathan` ← `ferry_prologue` (Tag 1)
+- `met_freya` ← `row_b2` (Tag 1) [wenn !b2_knew_freya && !supper_done]; `row_b2` (Tag 1); `placement_r2` (Tag 1); `supper_call` (Tag 1); +5
+
+**Entscheidungen des Spielers:**
+- `ferry_freya` Auswahl
+  - „"Checking you're alive, mostly."“ → Affection freya +1 (Checked she was alive)
+  - „"The bench. I've been on my feet since the harbor."“ → Affection freya +1 (Asked for what he wanted)
+  - „"Neither. I was wondering what the book is."“ → Rowan erfährt freya_x_book_hide („She lies with a paperback over her face (a murder in her own language) and hears the whol…“); +freya_book_told
+- `ferry_freya` Auswahl
+  - „"Rowan Vance. Do you say that to everybody?"“
+  - „"Rowan. …Thank you. I have no idea what to do with that."“ → Affection freya +2 (Honest about being thrown)
+  - „"Rowan. It's a tired face. You've caught it on a bad day."“
+- `ferry_freya` Auswahl
+  - „"People. It passes when I stop being looked at."“ → freya erfährt von Rowan rowan_x_stage_fright („He dreads playing, or even walking, with a lot of people watching him.“); Rowan erfährt freya_9 („She does not like to be alone in a quiet room, and has arranged her life so that she neve…“); Affection freya +3 (…
+  - „"The boat."“
+- `ferry_freya` Auswahl
+  - „"Mind if I interrupt the book for a minute?"“ (nur wenn !chat_freya_ferry_done)
+  - „"Sleep well."“
+- `chat_freya_ferry` Auswahl [Option „"You've found the only strip of shade on this side. On purpose?"“ › wenn !chat_fr…]
+  - „"Sounds like a hard place to grow up. No wonder you left."“ → +freya_north_doubted; Affection freya -1 (Thought I'd fled home)
+  - „"Then why come somewhere this warm?"“ → Rowan erfährt freya_9 („She does not like to be alone in a quiet room, and has arranged her life so that she neve…“)
+  - „"Have you ever actually needed the rifle?"“
+- `chat_freya_ferry` Auswahl [Option „"You've been under that book a good while. Missed anything?"“ › wenn !chat_freya_…]
+  - „"You signed a petition from under a book?"“
+  - „"And what did you make of me, from under there?"“
+  - „"Must be a dull book, if you've had time for all that."“
+- `chat_freya_ferry` Auswahl [Option „"What's in the flask?"“ › wenn !chat_freya_ferry_3]
+  - „Take it.“ → Rowan erfährt freya_habit („proposing a toast to something absurd“); Affection freya +2 (Drank to the bench)
+  - „"I'm shaky enough without it. But thank you."“ → freya erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“); Rowan erfährt freya_like_2 („People who can keep up, and people who say when they cannot“); Rowan erfährt freya_habit („proposing a toast to s…
+- `chat_freya_ferry` Auswahl
+  - „"You've found the only strip of shade on this side. On purpose?"“ (nur wenn !chat_freya_ferry_1) → Rowan erfährt freya_x_hates_heat („She finds nineteen degrees far too warm.“); Rowan erfährt freya_5 („She grew up in Frostmark, a mining town on an island in the far north, where there is a r…“); +chat_freya_ferry_1; Notiz freya: „From an island in the far n…
+  - „"You've been under that book a good while. Missed anything?"“ (nur wenn !chat_freya_ferry_2) → Rowan erfährt freya_x_book_hide („She lies with a paperback over her face (a murder in her own language) and hears the whol…“); Rowan erfährt freya_x_signed_petition („She signed Hedda's petition from under her book, and likes Hedda for not stopping.“); Rowan…
+  - „"What's in the flask?"“ (nur wenn !chat_freya_ferry_3) → +chat_freya_ferry_3; Notiz freya: „Proposes toasts to absurd things. This morning: the man who bolted her bench to the deck.“
+  - „"I'll leave you to your book."“
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- Rowan erfährt freya_4 („She says what she likes about a person to their face, and what she would like to do about…“) (`ferry_freya`)
+- freya erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) (`ferry_freya`)
+- lernt freya kennen (Freya Nordlicht) (`ferry_freya`)
+- freya erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“) (`ferry_freya`)
+- Rowan erfährt freya_x_night_owl („She is no use to anybody before ten at night, and says she is 'wicked by ten'.“) (`ferry_freya`)
+- +freya_said_wicked (`ferry_freya`)
+- $ferry_talked += 1 (`ferry_freya`)
+- Notiz freya: „Lies under a book until evening, and says what she likes about a person straight out.“ (`ferry_freya`)
+- +chat_freya_ferry_done (`chat_freya_ferry`)
+- Rowan erfährt freya_x_bad_before_ten („She claims she plays badly before ten in the morning, and loses gracefully.“) (`chal_freya`)
+- Rowan erfährt freya_6 („She skis, shoots and can gut a fish in four cuts, and thinks this island is far too warm.“) (`chal_freya`)
+- Rowan erfährt freya_3 („She can out-drink anyone on the island and still frequently ends the night unable to find…“) — Sieg (`chal_freya`)
+- Affection freya +1 (Fetched the water) — Sieg (`chal_freya`)
+- Notiz freya: „Lost a game to you on the island, before the placements.“ — Sieg › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_freya`)
+- Affection freya +1 (Fetched the water) — Niederlage (`chal_freya`)
+- Notiz freya: „Beat you in a game on the island, before the placements.“ — Niederlage › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_freya`)
+- +chal_freya_done (`chal_freya`)
+- +chal_freya_no (`chal_freya`)
+
+**Figuren (Anzahl Redezeilen):** freya (52), baylee (1), nathan (1)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `freya_book_told` → `row_b2` (Tag 1)
+- `freya_said_wicked` → `row_b2` (Tag 1), `freya_evening` (Tag 2)
+- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- weiß `freya_5` („She grew up in Frostmark, a mining town on an island in the far north…“) → Freetime freya
+<!-- GEN:END -->

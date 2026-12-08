@@ -1,0 +1,125 @@
+---
+id: meet_sammy
+title: TODO
+day: 1
+time: "08:00"
+block: 
+strand: character
+duty: optional
+covers: [ferry_sammy, chat_sammy_ferry, chal_sammy]
+status: neu
+---
+
+# TODO Titel
+
+## Kurzfassung
+TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+
+## Festgelegt
+- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+
+## Ton
+TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+
+## Offene Fäden
+- TODO (oder „keine“)
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (3, zusammen ~1645 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_sammy` — 38-rows.js:841 · ~666 Wörter
+- `chat_sammy_ferry` — 38-rows.js:957 · ~840 Wörter
+- `chal_sammy` — 46-isle-challenge.js:164 · ~139 Wörter
+
+**Auslöser:**
+- Platz `ferry_deck` (sammy) → `ferry_sammy`
+- aufgerufen von `chat_row_b6` in `row_b6` (Tag 1)
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `follow_baylee` ← `ferry_prologue` (Tag 1)
+- `follow_nathan` ← `ferry_prologue` (Tag 1)
+- `met_sammy` ← `row_b6` (Tag 1); `placement_r2` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); +5
+- `met_dmitri` ← `row_b6` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `meet_dmitri` (Tag 1); +3
+- `met_tobias` ← `row_b6` (Tag 1); `placement_r2` (Tag 1); `supper_call` (Tag 1); `meet_tobias` (Tag 1); +4
+- `sammy_orbit_seen` ← `meet_fiona` (Tag 1) [Option „"Somebody keeps walking past us."“ › wenn !chat_fiona_ferry_2]
+
+**Entscheidungen des Spielers:**
+- `ferry_sammy` Auswahl
+  - „Unhook the coat without a word.“ → Affection sammy +3 (Freed him and said nothing)
+  - „"You look a bit stuck."“ → Affection sammy +2 (Helped when he asked)
+  - „"What about the sea?"“ → Rowan erfährt sammy_habit („a rehearsed dark pronouncement, perhaps one line in five, which he often spoils by checki…“); +sammy_ferry_line; Affection sammy +2 (Asked to hear the line)
+- `ferry_sammy` Auswahl
+  - „"No. They just haven't found me one."“ → Rowan erfährt sammy_x_coat_planned („He chose the long black coat back in February and spent four months on it.“); Affection sammy +1 (Didn't pretend)
+  - „"Is the coat on purpose?"“ → Rowan erfährt sammy_x_coat_planned („He chose the long black coat back in February and spent four months on it.“); Affection sammy +2 (Asked about the coat)
+  - „"They look at me because I look lost."“ → Affection sammy +2 (Told him how it's done)
+- `ferry_sammy` Auswahl
+  - „"From a distance, very."“ → Affection sammy +2 (Said it worked)
+  - „"You looked like somebody who wanted company."“ → Affection sammy +2 (Saw him, kindly)
+- `ferry_sammy` Auswahl
+  - „Stand at the rail with him.“ (nur wenn !chat_sammy_ferry_done)
+  - „"That was a good one. The name."“ (nur wenn chat_sammy_ferry_done)
+  - „Leave him to the horizon.“
+- `chat_sammy_ferry` Auswahl [Option „"You've got two voices. Which one's yours?"“ › wenn !chat_sammy_ferry_1]
+  - „"The low voice is great. Do it again, the bit about the horizon."“ → Affection sammy -1 (Asked for the voice as a party piece)
+  - „"Why break it in at all?"“
+  - „"I liked the other one. It said hello."“
+- `chat_sammy_ferry` Auswahl [Option „"You've got two voices. Which one's yours?"“ › wenn !chat_sammy_ferry_1]
+  - „"So the coat's so they can find you in the picture."“ → Affection sammy +2 (Understood the coat)
+  - „"I asked the other one something. Just now."“ → Affection sammy +2 (Asked the real one)
+- `chat_sammy_ferry` Auswahl [Option „"It's going to be hot on that island. What happens to the coat?"“ › wenn !chat_sa…]
+  - „"That's commitment."“ → Rowan erfährt sammy_x_gave_up („The coat is the only thing he has ever seen through: he gave up the recorder, swimming an…“); Affection sammy +2 (Respected the coat)
+  - „"You could carry it over one arm. Still counts."“ → Affection sammy +1 (Tried to help)
+  - „"Don't worry. I'm sure everyone will think it's cute."“ → Affection sammy -1 (Called the coat cute)
+- `chat_sammy_ferry` Auswahl [Option „"Do you know the two on the benches behind us?"“ › wenn !chat_sammy_ferry_3]
+  - „"You've been watching over a stranger all morning?"“
+  - „"You could go and ask them where they're sleeping. You might be neighbors."“ → Rowan erfährt sammy_x_dorm („He lives in Bungalow 6 in the Commons, with Tobias and Dmitri.“); dmitri erfährt von Rowan sammy_x_dorm („He lives in Bungalow 6 in the Commons, with Tobias and Dmitri.“); +sammy_said_six
+- `chat_sammy_ferry` Auswahl [Option „"You keep walking past [[fiona|the girl in black]]."“ › wenn sammy_orbit_seen && …]
+  - „"She counted, you know. You're on four."“ (nur wenn chat_fiona_ferry_2) → Affection sammy +1 (Told me she'd noticed)
+  - „"Next time, try saying hello."“ → Rowan erfährt sammy_4 („He keeps a small notebook of mysterious things to say, numbered.“); Affection sammy +1 (Didn't laugh at me)
+  - „"Your secret's safe."“ → Affection sammy +2 (Kept it quiet)
+- `chat_sammy_ferry` Auswahl
+  - „"You've got two voices. Which one's yours?"“ (nur wenn !chat_sammy_ferry_1) → Rowan erfährt sammy_x_two_voices („He puts on a low, ominous voice; his real one is ordinary, sweet and northern, and jumps …“); Rowan erfährt sammy_6 („He was the quiet middle child of five in a flat red-brick city in the middle of the count…“); Rowan erfähr…
+  - „"It's going to be hot on that island. What happens to the coat?"“ (nur wenn !chat_sammy_ferry_2) → Rowan erfährt sammy_1 („He wears a long black coat over his uniform in all weathers and has never been seen to ta…“); Rowan erfährt sammy_x_talc („He brought talc so he can keep the coat on in the island heat.“); Notiz sammy: „Means to keep the coat on outdoo…
+  - „"Do you know the two on the benches behind us?"“ (nur wenn !chat_sammy_ferry_3) → Rowan erfährt tobias_1 („He has a way of looking a room over that makes people check their pockets.“); Haltung sammy→tobias +1 (Looked at the coat and didn't laugh); Rowan erfährt sammy_x_watched_dmitri („On the ferry he kept checking, from a polite distance,…
+  - „"You keep walking past [[fiona|the girl in black]]."“ (nur wenn sammy_orbit_seen && !chat_sammy_orbit) → Rowan erfährt sammy_x_orbits_fiona („On the ferry he kept walking past Fiona, looking, and never managed a word.“); Rowan erfährt sammy_x_admires_fiona („He admires Fiona's whole way of being and wants to know how she does it; he insists it is…“); Notiz sammy…
+  - „"I'll leave you to the horizon."“
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- Rowan erfährt sammy_1 („He wears a long black coat over his uniform in all weathers and has never been seen to ta…“) (`ferry_sammy`)
+- Rowan erfährt sammy_x_two_voices („He puts on a low, ominous voice; his real one is ordinary, sweet and northern, and jumps …“) (`ferry_sammy`)
+- +sammy_ferry_cleat (`ferry_sammy`)
+- Rowan erfährt sammy_habit („a rehearsed dark pronouncement, perhaps one line in five, which he often spoils by checki…“) (`ferry_sammy`)
+- lernt sammy kennen (Sammy Counts) (`ferry_sammy`)
+- +sammy_ferry_met (`ferry_sammy`)
+- sammy erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) (`ferry_sammy`)
+- nathan erfährt von Rowan sammy_1 („He wears a long black coat over his uniform in all weathers and has never been seen to ta…“) — wenn follow_nathan (`ferry_sammy`)
+- Haltung sammy→nathan -1 (Called his coat a wet umbrella) — wenn follow_nathan (`ferry_sammy`)
+- +sammy_ferry_umbrella — wenn follow_nathan (`ferry_sammy`)
+- baylee erfährt von Rowan sammy_1 („He wears a long black coat over his uniform in all weathers and has never been seen to ta…“) — wenn follow_baylee (`ferry_sammy`)
+- Haltung sammy→baylee +1 (Said it was a good coat) — wenn follow_baylee (`ferry_sammy`)
+- $ferry_talked += 1 (`ferry_sammy`)
+- +chat_sammy_ferry_done (`chat_sammy_ferry`)
+- Rowan erfährt sammy_x_two_voices („He puts on a low, ominous voice; his real one is ordinary, sweet and northern, and jumps …“) (`chal_sammy`)
+- Rowan erfährt sammy_habit („a rehearsed dark pronouncement, perhaps one line in five, which he often spoils by checki…“), sammy_1 („He wears a long black coat over his uniform in all weathers and has never been seen to ta…“) — Sieg (`chal_sammy`)
+- Affection sammy +2 (Came over to play) — Sieg (`chal_sammy`)
+- Notiz sammy: „Lost a game to you on the island, before the placements.“ — Sieg › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_sammy`)
+- Rowan erfährt sammy_habit („a rehearsed dark pronouncement, perhaps one line in five, which he often spoils by checki…“), sammy_1 („He wears a long black coat over his uniform in all weathers and has never been seen to ta…“) — Niederlage (`chal_sammy`)
+- Affection sammy +2 (Came over to play) — Niederlage (`chal_sammy`)
+- Notiz sammy: „Beat you in a game on the island, before the placements.“ — Niederlage › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_sammy`)
+- +chal_sammy_done (`chal_sammy`)
+- +chal_sammy_no (`chal_sammy`)
+
+**Figuren (Anzahl Redezeilen):** sammy (60), baylee (1), nathan (1), dmitri (1)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `sammy_ferry_met` → `row_b6` (Tag 1)
+- weiß `sammy_x_coat_planned` („He chose the long black coat back in February and spent four months o…“) → Freetime sammy
+- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- `chat_sammy_ferry_1` → `sf_lesson` (Tag 6)
+- weiß `sammy_x_talc` („He brought talc so he can keep the coat on in the island heat.“) → Freetime sammy
+- `chat_sammy_ferry_2` → `row_b6` (Tag 1)
+- `chat_sammy_ferry_3` → `row_b6` (Tag 1), `meet_tobias` (Tag 1)
+- weiß `sammy_4` („He keeps a small notebook of mysterious things to say, numbered.“) → Freetime sammy
+- `chat_sammy_orbit` → `sf_shadow` (Tag 3)
+<!-- GEN:END -->

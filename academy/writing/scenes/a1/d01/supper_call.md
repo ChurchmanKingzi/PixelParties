@@ -1,0 +1,167 @@
+---
+id: supper_call
+title: TODO
+day: 1
+time: "18:00"
+block: 
+strand: spine
+duty: mandatory
+covers: [supper_call, welcome_supper]
+status: neu
+---
+
+# TODO Titel
+
+## Kurzfassung
+TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+
+## Festgelegt
+- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+
+## Ton
+TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+
+## Offene Fäden
+- TODO (oder „keine“)
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (2, zusammen ~2131 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `supper_call` — 14-14-day1-commons.js:969 · ~74 Wörter
+- `welcome_supper` — 14-14-day1-commons.js:983 · ~2057 Wörter
+
+**Auslöser:**
+- Ereignis `supper_call` → `supper_call`, Tag 1 18:00
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `follow_baylee` ← `ferry_prologue` (Tag 1)
+- `follow_nathan` ← `ferry_prologue` (Tag 1)
+- `met_dmitri` ← `row_b6` (Tag 1); `placement_r3` (Tag 1); `meet_dmitri` (Tag 1); `pl_r2_opponents` (Tag 1) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +2
+- `met_ed` ← `meet_ed` (Tag 1); `ferry_arrival` (Tag 1); `pl_r1_opponents` (Tag 1); Freetime ed
+- `met_fiona` ← `row_b4` (Tag 1); `placement_r2` (Tag 1); `meet_fiona` (Tag 1); `tod_invite` (Tag 3); +4
+- `met_freddie` ← `ferry_freddie` (Tag 1); `ferry_arrival` (Tag 1); `isle_freddie` (Tag 1); `tf_notice` (Tag 2); +4
+- `met_freya` ← `row_b2` (Tag 1) [wenn !b2_knew_freya && !supper_done]; `row_b2` (Tag 1); `placement_r2` (Tag 1); `meet_freya` (Tag 1); +5
+- `met_hedda` ← `row_b2` (Tag 1); `placement_r2` (Tag 1); `placement_r3` (Tag 1); `meet_hedda` (Tag 1); +5
+- `met_inya` ← `lounge_first` (Tag 1); `meet_gideon` (Tag 1) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; +15
+- `met_leona` ← `row_b4` (Tag 1); `placement_r3` (Tag 1); `meet_leona` (Tag 1); `tod_night` (Tag 3); +4
+- `met_livvie` ← `meet_livvie` (Tag 1); `ferry_arrival` (Tag 1); `pl_r2_opponents` (Tag 1); Freetime livvie; +2
+- `met_maisie` ← `row_b4` (Tag 1); `placement_r3` (Tag 1); `meet_maisie` (Tag 1); `tod_night` (Tag 3); +4
+- `met_odalys` ← `ferry_docks` (Tag 1); Freetime odalys
+- `met_rana` ← `meet_rana` (Tag 1) [Option „"I'm Rowan. I don't mean to bother you. What's your name?"“]; `meet_rana` (Tag 1) [Option „"Why are you sitting all the way out here by yourself?"“ › Op…]; `meet_rana` (Tag 1); `placement_call` (Tag 1); +2
+- `met_sammy` ← `row_b6` (Tag 1); `placement_r2` (Tag 1); `placement_r3` (Tag 1); `meet_sammy` (Tag 1); +5
+- `met_tobias` ← `row_b6` (Tag 1); `placement_r2` (Tag 1); `meet_tobias` (Tag 1); `tod_night` (Tag 3); +3
+- `met_tomi` ← `meet_tomi` (Tag 1); `ferry_arrival` (Tag 1); `pl_r1_opponents` (Tag 1); `mn_tomi` (Tag 11); +3
+- `met_trixie` ← `row_b2` (Tag 1); `placement_r2` (Tag 1); `placement_r3` (Tag 1); `meet_trixie` (Tag 1); +3
+- `met_viktor` ← `meet_viktor` (Tag 1); `umb_rope` (Tag 7–20); `umb_inquest` (Tag 3); `umb_field` (Tag 13); +1
+- weiß `fiona_4` („Her deck throws its own demons away and brings them back, and it is f…“) ← `placement_r2` (Tag 1) [Sieg]; `placement_r2` (Tag 1) [Niederlage]; `pl_r2_opponents` (Tag 1) [wenn X2(s) === "fiona" && R2W(s)]; `pl_r2_opponents` (Tag 1) [wenn X2(s) === "fiona" && !R2W(s)]; +2
+
+**Entscheidungen des Spielers:**
+- `welcome_supper` Auswahl
+  - „"Rowan Vance. Seven. I'm — happy to be here."“
+  - „"Rowan. I fold sheets. Aunt Dee's laundromat."“
+  - „"Best_Tarleinn."“
+- `welcome_supper` „Where do you sit?“
+  - „Between Nathan and Baylee.“
+  - „At the end by the mint-green hair.“
+  - „At the far end, by the scowl.“
+  - „At the quiet end.“
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- Rowan und 17 Anwesende bezeugen freya_x_dorm („She lives in Bungalow 2 in the Commons, with Hedda and Trixie.“), freya_x_polar_night („Where she comes from, the sun goes away for three months, and you lea…“) (`welcome_supper`)
+- Rowan und 17 Anwesende bezeugen hedda_x_dorm („She lives in Bungalow 2 in the Commons, with Freya and Trixie.“), hedda_2 („She eats nothing from an animal and regards people who do as morally …“) (`welcome_supper`)
+- Rowan und 17 Anwesende bezeugen trixie_x_dorm („She lives in Bungalow 2 in the Commons, with Freya and Hedda.“) (`welcome_supper`)
+- Rowan und 17 Anwesende bezeugen inya_x_dorm („She lives in Bungalow 3 in the Commons, with Livvie and Rana.“), inya_2 („She has kept rabbits since she was five and can list every breed by e…“) (`welcome_supper`)
+- Rowan und 17 Anwesende bezeugen livvie_x_dorm („She lives in Bungalow 3 in the Commons, with Inya and Rana.“), livvie_11 („She asks nearly everyone she meets whether they have any work for her.“), livvie_x_pale_thin („She is very pale and thin.“) (`welcome_supper`)
+- Rowan und 17 Anwesende bezeugen rana_x_dorm („She lives in Bungalow 3 in the Commons, with Inya and Livvie.“) (`welcome_supper`)
+- Rowan und 17 Anwesende bezeugen maisie_x_dorm („She lives in Bungalow 4 in the Commons, with Fiona and Leona.“) (`welcome_supper`)
+- Rowan und 17 Anwesende bezeugen freddie_x_dorm („She lives in the Spectral Tower.“), freddie_x_came_for_noise („She came down to the Commons supper for the noise.“) (`welcome_supper`)
+- Rowan und 17 Anwesende bezeugen freddie_x_five_brothers („She has five brothers, and says nothing embarrasses her any more.“) (`welcome_supper`)
+- Rowan und 17 Anwesende bezeugen fiona_x_dorm („She lives in Bungalow 4 in the Commons, with Maisie and Leona.“), fiona_1 („She dresses in black lace, speaks in a deliberately deep voice and do…“) (`welcome_supper`)
+- Rowan und 17 Anwesende bezeugen leona_x_dorm („She lives in Bungalow 4 in the Commons, with Maisie and Fiona.“), leona_1 („Nobody remembers seeing her at any qualifier, and she changes the sub…“) (`welcome_supper`)
+- Rowan und 17 Anwesende bezeugen ed_x_dorm („He lives in Bungalow 5 in the Commons, with Tomi and Viktor.“), ed_5 („He grew up on a ranch up on the high plains, and broke his first bone…“), ed_habit („asking, with real hope, whether something is dangerous“) (`welcome_supper`)
+- Rowan und 17 Anwesende bezeugen tomi_x_dorm („He lives in Bungalow 5 in the Commons, with Ed and Viktor.“), tomi_habit („'Friend price' — which is the same as the price“) (`welcome_supper`)
+- Rowan und 17 Anwesende bezeugen sammy_x_dorm („He lives in Bungalow 6 in the Commons, with Tobias and Dmitri.“), sammy_habit („a rehearsed dark pronouncement, perhaps one line in five, which he of…“) (`welcome_supper`)
+- Rowan und 17 Anwesende bezeugen tobias_x_dorm („He lives in Bungalow 6 in the Commons, with Sammy and Dmitri.“), tobias_x_saltgate („He is from Saltgate, and that is all he says about it.“) (`welcome_supper`)
+- Rowan und 17 Anwesende bezeugen dmitri_x_dorm („He lives in Bungalow 6 in the Commons, with Sammy and Tobias.“), dmitri_x_no_mornings („He claims never to have seen a morning: "Morning is a rumor."“) (`welcome_supper`)
+- Rowan und 17 Anwesende bezeugen nathan_x_dorm („He lives in Bungalow 7 in the Commons, with Baylee and Rowan.“), nathan_deck („Plays War Room (War Counselors).“), nathan_x_snores („He snores like a chainsaw, "a friendly chainsaw", as his mom puts it,…“) (`welcome_supper`)
+- Rowan und 17 Anwesende bezeugen baylee_x_dorm („He lives in Bungalow 7 in the Commons, with Nathan and Rowan.“) (`welcome_supper`)
+- +met_freya (`welcome_supper`)
+- +met_hedda (`welcome_supper`)
+- +met_trixie (`welcome_supper`)
+- +met_inya (`welcome_supper`)
+- +met_livvie (`welcome_supper`)
+- +met_rana (`welcome_supper`)
+- +met_maisie (`welcome_supper`)
+- +met_freddie (`welcome_supper`)
+- +met_fiona (`welcome_supper`)
+- +met_leona (`welcome_supper`)
+- +met_ed (`welcome_supper`)
+- +met_tomi (`welcome_supper`)
+- +met_sammy (`welcome_supper`)
+- +met_tobias (`welcome_supper`)
+- +met_dmitri (`welcome_supper`)
+- +fullname_livvie (`welcome_supper`)
+- +fullname_tomi (`welcome_supper`)
+- +fullname_trixie (`welcome_supper`)
+- +fullname_freddie (`welcome_supper`)
+- +rel_freya_hedda (`welcome_supper`)
+- +rel_freya_trixie (`welcome_supper`)
+- +rel_hedda_trixie (`welcome_supper`)
+- +rel_inya_livvie (`welcome_supper`)
+- +rel_inya_rana (`welcome_supper`)
+- +rel_livvie_rana (`welcome_supper`)
+- +rel_maisie_fiona (`welcome_supper`)
+- +rel_maisie_leona (`welcome_supper`)
+- +rel_fiona_leona (`welcome_supper`)
+- +rel_sammy_tobias (`welcome_supper`)
+- +rel_sammy_dmitri (`welcome_supper`)
+- +rel_tobias_dmitri (`welcome_supper`)
+- Rowan erfährt odalys_habit („'mijo' or 'mija' for whoever is in front of her“) (`welcome_supper`)
+- 17 Anwesende bezeugen rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the…“) (`welcome_supper`)
+- 18 Anwesende bezeugen rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) (`welcome_supper`)
+- $aff_nathan += 1 (`welcome_supper`)
+- 18 Anwesende bezeugen rowan_x_laundromat_work („He folds sheets at his Aunt Dee's laundromat.“) (`welcome_supper`)
+- $aff_odalys += 2 (`welcome_supper`)
+- +told_row_laundromat (`welcome_supper`)
+- 18 Anwesende bezeugen rowan_x_online_handle („Online he plays as Best_Tarleinn and sits in the top ten of the ladde…“) (`welcome_supper`)
+- 17 Anwesende bezeugen rowan_deck („Plays Gather That Storm!.“) (`welcome_supper`)
+- Rowan erfährt rana_x_knew_storm_deck („She knew Best_Tarleinn's Storm deck from the online ladder before she knew his face.“) (`welcome_supper`)
+- Rowan erfährt inya_x_watched_replays („She has watched Best_Tarleinn's replays online.“) (`welcome_supper`)
+- … und 46 weitere
+
+**Figuren (Anzahl Redezeilen):** odalys (17), nathan (7), rana (6), inya (5), viktor (5), baylee (3), fiona (3), leona (3), tomi (3), dmitri (2), ed (2), freddie (2), livvie (2), sammy (2), tobias (2), freya (1), hedda (1), maisie (1), trixie (1)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `met_freya` → `row_b2` (Tag 1), `ferry_arrival` (Tag 1), `meet_freya` (Tag 1), `freya_evening` (Tag 2), `tod_night` (Tag 3), `bf_dance` (Tag 5), +1
+- `met_hedda` → `row_b2` (Tag 1), `ferry_arrival` (Tag 1), `meet_hedda` (Tag 1), `tod_night` (Tag 3), System 96-outer.js, Logik in 93-talk-g1.js, +2
+- `met_trixie` → `row_b2` (Tag 1), `ferry_arrival` (Tag 1), `meet_trixie` (Tag 1), Freetime mikoto, System 96-outer.js, Logik in 93-talk-g1.js
+- `met_inya` → `lounge_first` (Tag 1), `meet_gideon` (Tag 1), `meet_inya` (Tag 1), `inya_finds_rowan` (Tag 1), `table_challenge_gideon` (Tag 1), `inya_rematch` (Tag 1), +8
+- `met_livvie` → `meet_tomi` (Tag 1), `meet_livvie` (Tag 1), `table_settle` (Tag 1), `ferry_docks` (Tag 1), `ferry_arrival` (Tag 1), Logik in 00-world.js, +2
+- `met_rana` → `meet_rana` (Tag 1), `placement_call` (Tag 1), `ferry_arrival` (Tag 1), `ferry_abel` (Tag 1), Logik in 00-world.js, Logik in 93-talk-g1.js
+- `met_maisie` → `row_b4` (Tag 1), `ferry_arrival` (Tag 1), `meet_maisie` (Tag 1), `meet_fiona` (Tag 1), `meet_leona` (Tag 1), `pl_r1_opponents` (Tag 1)
+- `met_freddie` → `ferry_docks` (Tag 1), `row_b4` (Tag 1), `meet_sunny` (Tag 1), `ferry_freddie` (Tag 1), `ferry_arrival` (Tag 1), `isle_freddie` (Tag 1), +3
+- `met_fiona` → `row_b4` (Tag 1), `ferry_arrival` (Tag 1), `meet_maisie` (Tag 1), `meet_fiona` (Tag 1), `tod_invite` (Tag 3), `tod_invite_found` (Tag 3), +3
+- `met_leona` → `row_b4` (Tag 1), `ferry_arrival` (Tag 1), `meet_leona` (Tag 1), `tod_night` (Tag 3), `umb_fence` (Tag 4)
+- `met_ed` → `meet_ed` (Tag 1), `ferry_docks` (Tag 1), `ferry_arrival` (Tag 1), `meet_viktor` (Tag 1), `umb_fence` (Tag 4), Logik in 00-world.js, +2
+- `met_tomi` → `meet_inya` (Tag 1), `meet_tomi` (Tag 1), `table_challenge_gideon` (Tag 1), `ferry_docks` (Tag 1), `placement_call` (Tag 1), `ferry_arrival` (Tag 1), +4
+- `met_sammy` → `row_b6` (Tag 1), `ferry_arrival` (Tag 1), `meet_fiona` (Tag 1), `meet_sammy` (Tag 1), `sf_shadow` (Tag 3), `pl_r1_opponents` (Tag 1), +2
+- `met_tobias` → `row_b6` (Tag 1), `ferry_arrival` (Tag 1), `meet_sammy` (Tag 1), `meet_tobias` (Tag 1), Logik in 94-town-c.js
+- `met_dmitri` → `row_b6` (Tag 1), `ferry_arrival` (Tag 1), `meet_sammy` (Tag 1), `meet_dmitri` (Tag 1), `tod_night` (Tag 3), `sf_friends` (Tag 16)
+- $aff_nathan → `ferry_arrival` (Tag 1)
+- `told_row_laundromat` → Freetime freya, Freetime hedda, Freetime trixie, Freetime fiona, Freetime nathan
+- $aff_rana → `ferry_arrival` (Tag 1)
+- `row_knows_handle` → Freetime freya, Freetime hedda, Freetime inya, Freetime rana, Freetime fiona, Freetime nathan, +1
+- `met_odalys` → `ferry_docks` (Tag 1), Logik in 96-mail.js
+- $aff_baylee → `ferry_arrival` (Tag 1)
+- `supper_with_roommates` → Freetime nathan
+- `supper_with_inya` → Freetime inya, Freetime livvie
+- `supper_with_rana` → Freetime rana
+- `supper_quiet_end` → Freetime sammy
+- weiß `fiona_x_says_grace` („She says grace at Mama's table, because somebody has to thank the bea…“) → Freetime fiona
+- weiß `leona_x_seat_by_door` („She always takes the seat by the door, the best one for watching who …“) → Freetime leona
+- weiß `odalys_x_house_rules` („Her Commons rules: nobody eats alone, nobody skips breakfast, quiet f…“) → `meet_viktor` (Tag 1)
+- `met_viktor` → `ferry_arrival` (Tag 1), `meet_viktor` (Tag 1), `umb_rollcall` (Tag 3), `umb_rope` (Tag 7–20), Freetime leona, Logik in 93-talk-g2.js
+- `supper_leona_viktor` → Freetime leona, Freetime viktor
+- `supper_done` → `row_b2` (Tag 1), `first_night` (Tag 1), Freetime inya, Logik in 49-card-gifts.js, Logik in 91-ambient.js, Logik in 93-talk-g1.js, +2
+<!-- GEN:END -->

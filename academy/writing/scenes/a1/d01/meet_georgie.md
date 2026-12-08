@@ -1,0 +1,195 @@
+---
+id: meet_georgie
+title: TODO
+day: 1
+time: "08:00"
+block: 
+strand: character
+duty: optional
+covers: [ferry_georgie, deck_georgie, post_georgie, chat_georgie, isle_georgie, chal_georgie]
+status: neu
+---
+
+# TODO Titel
+
+## Kurzfassung
+TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+
+## Festgelegt
+- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+
+## Ton
+TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+
+## Offene Fäden
+- TODO (oder „keine“)
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (6, zusammen ~3538 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_georgie` — 33a-pippa-georgie.js:321 · ~215 Wörter
+- `deck_georgie` — 31-deck-a.js:1577 · ~245 Wörter
+- `post_georgie` — 31-deck-a.js:1622 · ~421 Wörter
+- `chat_georgie` — 33a-pippa-georgie.js:418 · ~1793 Wörter
+- `isle_georgie` — 31-deck-a.js:2151 · ~678 Wörter
+- `chal_georgie` — 46-isle-challenge.js:700 · ~186 Wörter
+
+**Auslöser:**
+- Platz `ferry_deck` (georgie) → `ferry_georgie`
+- aufgerufen von `talkw_georgie_evening1` in Freetime georgie
+- aufgerufen von `talkw_georgie_day2` in Freetime georgie
+- aufgerufen von `talkw_georgie_day2@spectral_lobby` in Freetime georgie
+- aufgerufen von `talkw_georgie_day2@library` in Freetime georgie
+- aufgerufen von `talkw_georgie_day2@spectral_terrace` in Freetime georgie
+- aufgerufen von `talkw_georgie_classes` in Freetime georgie
+- aufgerufen von `talkw_georgie_club_fair` in Freetime georgie
+- aufgerufen von `talkw_georgie_bonfire` in Freetime georgie
+- aufgerufen von `talkw_georgie_town` in Freetime georgie
+- aufgerufen von `talkw_georgie_beach` in Freetime georgie
+- aufgerufen von `talkw_georgie_week2` in Freetime georgie
+- aufgerufen von `talkw_georgie_tod` in Freetime georgie
+- aufgerufen von `talkw_eve_georgie_evening1` in Freetime eve
+- aufgerufen von `talkw_eve_georgie_day2` in Freetime eve
+- aufgerufen von `talkw_eve_georgie_classes` in Freetime eve
+- aufgerufen von `talkw_eve_georgie_club_fair` in Freetime eve
+- aufgerufen von `talkw_eve_georgie_bonfire` in Freetime eve
+- aufgerufen von `talkw_eve_georgie_town` in Freetime eve
+- aufgerufen von `talkw_eve_georgie_beach` in Freetime eve
+- aufgerufen von `talkw_eve_georgie_week2` in Freetime eve
+- aufgerufen von `georgie_game` in `georgie_game` (Tag 1)
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `beat_georgie` ← `georgie_game` (Tag 1) [Option „Play her.“ › Sieg]
+- `flag_georgie_played` ← `georgie_game` (Tag 1) [Option „Play her.“]
+- `follow_baylee` ← `ferry_prologue` (Tag 1)
+- `follow_nathan` ← `ferry_prologue` (Tag 1)
+- `georgie_egg_slip` ← `ferry_pippa_georgie` (Tag 1) [Option „"I wasn't looking at the rope. You're holding that deck box a…]
+- `georgie_game_later` ← `georgie_game` (Tag 1) [Option „Tell her you would rather wait.“]
+- `georgie_knows_online` ← `ferry_pippa_georgie` (Tag 1) [Option „"I've never shuffled for a real game in my life. Online, the …]
+- `georgie_said_titles` ← `ferry_pippa_georgie` (Tag 1) [Option „"Fourteen, and on this ship. You must be very good."“]
+- `georgie_wants_game_now` ← `meet_pippa` (Tag 1) [Option „"Is Georgie up for that game yet?"“ › wenn !flag_georgie_play…]; `ferry_pippa_georgie` (Tag 1) [Option „"Would you like a game, Georgie? Nothing riding on it, just f…]
+- `met_branden` ← `meet_branden` (Tag 1); `ferry_arrival` (Tag 1); `tod_invite` (Tag 3); `pl_r1_opponents` (Tag 1); +2
+- `met_georgie` ← `ferry_arrival` (Tag 1); `ferry_pippa_georgie` (Tag 1); `pl_r3_opponents` (Tag 1); Freetime georgie; +1
+- `pg_from_pippa` ← `meet_pippa` (Tag 1) [wenn !pg_met]
+- `pg_met` ← `ferry_pippa_georgie` (Tag 1)
+- `branden_nemesis` ← `meet_branden` (Tag 1) [Option „"Have you met Georgie? The girl with the green plush dragon?"…]
+- `met_inya` ← `lounge_first` (Tag 1); `meet_gideon` (Tag 1) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; +16
+- weiß `georgie_4` („She does her ordinary school lessons by correspondence in the evening…“) ← Freetime georgie
+- `placement_done` ← `pl_final` (Tag 1)
+- weiß `georgie_x_tower_suite` („She has a suite in the Tower with five doors, one of them a cupboard.“) ← (Motor/Hülle oder nie gesetzt)
+
+**Entscheidungen des Spielers:**
+- `ferry_georgie` Auswahl
+  - „"I'd like that game now, if you would. Nothing riding on it."“ (nur wenn !flag_georgie_played) → +georgie_game_asked; +georgie_wants_game_now
+  - „"May I sit down? I've got a question or two, if you don't mind."“ (nur wenn !chat_georgie_done)
+  - „"I was only saying hello."“ → +georgie_hello_pippa
+- `deck_georgie` Auswahl
+  - „"That dragon of yours. Is the deck dragons?"“ (nur wenn georgie_ember) → Affection georgie +3 (Noticed Ember)
+  - „"You went very quiet when I said 'eggs'. Was I close?"“ (nur wenn georgie_egg_slip) → Affection georgie +2 (Guessed by accident)
+  - „"Would it be all right if I asked what you play? You can say no."“ → Affection georgie +2 (Asked gently)
+  - „Let the cards wait for now.“ → +deck_skipped_georgie
+- `post_georgie` Auswahl
+  - „"Georgie, that's your favorite. You can't just give that away."“ → Rowan erfährt georgie_x_never_gave_card („Before Rowan she had never given anybody a card.“); +georgie_gave_egg
+  - „"Thank you. I'll look after it."“ → +georgie_gave_egg
+- `chat_georgie` Auswahl [Option „Ask about the feather in her hair.“ › wenn !chat_georgie_1]
+  - „"Hang on to it. A feather from a champion's hair could fetch a fortune one day."“ → +chat_georgie_cold_1
+  - „"Did the final go well?"“
+  - „"So it's a lucky feather."“
+- `chat_georgie` Auswahl [Option „"Your hands went dead still the second you had the cards. Mine don't. How do you …]
+  - „"That's actually very helpful."“
+  - „"Do yours still shake?"“ → Rowan erfährt georgie_x_hands_before („Her hands shake before a game, never during it.“), georgie_x_social_hard („The 'hello bits' are harder for her than any game, and she practices them.“); Notiz georgie: „Her hands shake before a game, never during.“
+- `chat_georgie` Auswahl [Option „"White and gold on your collar. That's the tower, isn't it?"“ › wenn !chat_georgi…]
+  - „"A whole suite! You could have a birthday party in there."“
+  - „"Give the dragon one of them."“ → Rowan erfährt georgie_2 („Her dragon plush is called Ember and sits on the table edge at every match.“); +georgie_ember; Affection georgie +2 (Made her laugh)
+  - „"That sounds like a lot of doors for one person."“ → Affection georgie +1 (Said the true thing)
+- `chat_georgie` Auswahl [Option „Ask about her workbook.“ › wenn !chat_georgie_3]
+  - „"You'll catch up in no time. You're a genius, everybody says so."“ → Affection georgie -1 (Called her a genius)
+  - „"Mine was worse. I took it for one term."“ → Affection georgie +2 (Offered to be bad at verbs with her)
+  - „"And when it isn't cards or verbs?"“ → Rowan erfährt georgie_like_7 („Dragons, facts about dragons, drawings of dragons“), georgie_like_6 („Pudding“); Notiz georgie: „Draws dragons. Likes pudding.“; Affection georgie +2 (Took pudding seriously)
+- `chat_georgie` Auswahl [Option „"You've done all this before. Halls, finals. What's the best part of a tournament…]
+  - „"I'll bring sandwiches."“
+  - „"What kind of sandwiches?"“ → Rowan erfährt georgie_x_cheese_sandwiches („Cheese sandwiches; egg goes warm, and never tuna in a hall.“); Notiz georgie: „Sandwich rulings: cheese, never tuna.“
+- `chat_georgie` Auswahl [Option „"Have you met Branden? Flame-orange hair, about ten?"“ › wenn met_branden&&!chat_…]
+  - „"Has he ever beaten you?"“ → Rowan erfährt georgie_habit („'sorry' after winning“); +georgie_thinks_dragons
+  - „"What were you like at ten?"“ → Rowan erfährt georgie_x_was_youngest („She used to be the youngest everywhere she played.“); Affection georgie +1 (Said the kind thing); Notiz georgie: „Used to be the youngest everywhere, and misses it a little.“
+  - „"Sounds like you've got a little fan."“
+- `chat_georgie` Auswahl [Option „Ask whether she knows Inya.“ › wenn met_inya&&!chat_georgie_5]
+  - „"Go down and say hello. She'd want you to."“ (nur wenn ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0) → Rowan erfährt georgie_dislike_2 („Loud rooms and crowds“); Affection georgie +1 (Thought she'd be welcome)
+  - „"I'll tell her you're up here."“ (nur wenn ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0) → +georgie_rope_message; Affection georgie +2 (Carried her message)
+  - „"I'll ask Inya to keep an eye on you. Then you won't be on your own here."“
+  - „"Go and find her tomorrow. She'd want you to."“ (nur wenn !ABOARD(s)) → Rowan erfährt georgie_dislike_2 („Loud rooms and crowds“); Affection georgie +1 (Thought she'd be welcome)
+  - „"I'll tell her you said hello."“ (nur wenn !ABOARD(s)) → Affection georgie +2 (Carried her message)
+- `chat_georgie` Auswahl
+  - „Ask about the feather in her hair.“ (nur wenn !chat_georgie_1) → Rowan erfährt georgie_x_feather_story („She picked up her dark-purple feather on the steps of the hall where she played her first…“); Rowan erfährt georgie_1 („She won her first national junior title at eleven.“); +chat_georgie_1; Notiz georgie: „The dark-pur…
+  - „"Your hands went dead still the second you had the cards. Mine don't. How do you do that?"“ (nur wenn !chat_georgie_2 && pg_met) → georgie erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“); Affection georgie +3 (Trusted her with it); +chat_georgie_2; Notiz georgie: „Told you to watch the cards, not the hands.“
+  - „"White and gold on your collar. That's the tower, isn't it?"“ (nur wenn !chat_georgie_6) → Rowan erfährt georgie_x_tower_suite („She has a suite in the Tower with five doors, one of them a cupboard.“); georgie erfährt von Rowan rowan_x_commons („He is housed in the Commons, the gray-collar dorm on the beach.“); +chat_georgie_6; Notiz georgie: „Has …
+  - „Ask about her workbook.“ (nur wenn !chat_georgie_3) → Rowan erfährt georgie_4 („She does her ordinary school lessons by correspondence in the evenings and is behind in l…“); +chat_georgie_3; Notiz georgie: „Does ordinary school by post, in the evenings, and is behind in languages.“
+  - „"You've done all this before. Halls, finals. What's the best part of a tournament?"“ (nur wenn !chat_georgie_x&&(georgie_said_titles||chat_georgie_1)) → Rowan erfährt georgie_x_after_handshake („Her favorite part of a tournament is after the last handshake, when everyone shares sandw…“); Affection georgie +2 (Liked the sandwich part too); +chat_georgie_x; Notiz georgie: „Likes the part of a tournament after t…
+  - „"Have you met Branden? Flame-orange hair, about ten?"“ (nur wenn met_branden&&!chat_georgie_4) → Rowan erfährt georgie_9 („Branden Sunflower has asked her for a game at every nationals since he was eight and has …“); +chat_georgie_4; weiß von Beziehung branden–georgie; +rel_branden_georgie; Notiz georgie: „Knows Branden from every nationals. He always as…
+  - „Ask whether she knows Inya.“ (nur wenn met_inya&&!chat_georgie_5) → Rowan erfährt georgie_x_inya_regional („She played Inya at a regional once; Inya did not go easy on her and bought her a juice af…“); +chat_georgie_5; weiß von Beziehung georgie–inya; +rel_georgie_inya; Notiz georgie: „Knows Inya from a regional. Inya did not…
+  - „Steer the talk to cards.“ (nur wenn !deck_known_georgie)
+  - „"I'll leave you in peace, Georgie. Thank you."“ → Rowan erfährt georgie_x_apologizes („She apologizes for almost everything, not only for winning.“)
+- `isle_georgie` Auswahl
+  - „"I've done mine. The walking in is the worst of it. After that it's only cards."“ (nur wenn placement_done) → georgie erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“); Affection georgie +2 (Told her how it went)
+  - „"Mine's still to come. I'm trying not to think about the walking in either."“ (nur wenn !placement_done) → Rowan erfährt georgie_x_counts_steps („She counts her steps under her breath when she is nervous.“); Affection georgie +2 (Admitted it too)
+  - „"Just have fun with it. It's only a placement, it doesn't really count."“ → Affection georgie -1 (Said it didn't count)
+  - „"Would it help to have a friendly face on the benches?"“ → +georgie_bench_promise; Affection georgie +2 (Offered to sit in)
+  - „"Where does the dragon sit, while you play?"“ → Rowan erfährt georgie_2 („Her dragon plush is called Ember and sits on the table edge at every match.“); Affection georgie +1 (Asked after the dragon)
+- `isle_georgie` Auswahl
+  - „"Do you warm up?"“
+  - „"You could go round once. Nobody's stopping you."“ → Rowan erfährt georgie_x_expects_to_win („She expects to win ('it's just what happens') and worries that saying so sounds like boas…“); Affection georgie +1 (Thought she might run)
+- `isle_georgie` Auswahl [wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"]]
+  - „Challenge Georgie to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
+  - „Leave her to the waiting.“
+- `isle_georgie` Auswahl [wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"]]
+  - „Challenge Georgie to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
+  - „Leave her to the waiting.“
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- −pg_from_pippa — wenn !pg_met (`ferry_georgie`)
+- Pippa-Foto „A bollard, taken with great seriousness“ (`ferry_georgie`)
+- Rowan erfährt georgie_9 („Branden Sunflower has asked her for a game at every nationals since he was eight and has …“) — wenn met_branden && !chat_georgie_4 && !georgie_said_after (`ferry_georgie`)
+- +georgie_said_after — wenn met_branden && !chat_georgie_4 && !georgie_said_after (`ferry_georgie`)
+- +georgie_again_played — wenn flag_georgie_played (`ferry_georgie`)
+- georgie erfährt von Rowan rowan_x_reads_decks („Given a deck's name, he recites its whole plan and its weak point under his breath, as if…“), rowan_x_plays_online („He knows most decks from playing against them online, never from across a real table.“) (`deck_georgie`)
+- Rowan erfährt georgie_like_5 („Being asked to explain a line of play“) (`deck_georgie`)
+- Affection georgie +1 (Knew the order of her deck) (`deck_georgie`)
+- kennt Deck von georgie (`deck_georgie`)
+- kennt Deck von georgie (`post_georgie`)
+- georgie erfährt von Rowan rowan_deck („Plays Gather That Storm!.“) (`post_georgie`)
+- Rowan erfährt georgie_x_dad_says („Her dad talks her games through with her; he too says Asriel is why her dragons come so e…“) (`post_georgie`)
+- Rowan erfährt georgie_fear („Losing, and finding out that losing was all it took for people to stop being kind.“) (`post_georgie`)
+- Rowan erfährt georgie_x_gave_egg („After Rowan beat her on the ferry she gave him her favorite card, a Shimmering Dragonegg.“) (`post_georgie`)
+- Affection georgie +1 (Talked it through) (`post_georgie`)
+- +chat_georgie_done — wenn chat_georgie_1&&chat_georgie_2&&chat_georgie_3&&chat_georgie_6&&chat_georgie_x (`chat_georgie`)
+- georgie erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn !met_georgie (`isle_georgie`)
+- lernt georgie kennen (Georgie Santa) (`isle_georgie`)
+- Rowan erfährt georgie_x_dorm („She lives in the Spectral Tower.“), georgie_x_tower_suite („She has a suite in the Tower with five doors, one of them a cupboard.“) (`isle_georgie`)
+- Rowan erfährt georgie_x_minds_walking_in („Before a duel she minds the walking in, not the game.“) (`isle_georgie`)
+- Rowan erfährt branden_x_ten („He is ten years old.“) — wenn !met_branden (`isle_georgie`)
+- Notiz georgie: „Before a duel she minds the walking in, not the game.“ (`isle_georgie`)
+- +isle_georgie_done (`isle_georgie`)
+- Rowan erfährt georgie_x_hates_waiting („She finds waiting before a match the worst part, and counts her steps going in.“) (`chal_georgie`)
+- Rowan erfährt georgie_2 („Her dragon plush is called Ember and sits on the table edge at every match.“) — Sieg (`chal_georgie`)
+- Affection georgie +2 (Played her properly) — Sieg (`chal_georgie`)
+- Notiz georgie: „Lost a game to you on the island, before the placements.“ — Sieg › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_georgie`)
+- Rowan erfährt georgie_habit („'sorry' after winning“), georgie_2 („Her dragon plush is called Ember and sits on the table edge at every match.“) — Niederlage (`chal_georgie`)
+- Affection georgie +2 (Played her before the dome) — Niederlage (`chal_georgie`)
+- Notiz georgie: „Beat you in a game on the island, before the placements.“ — Niederlage › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_georgie`)
+- +chal_georgie_done (`chal_georgie`)
+- +chal_georgie_no (`chal_georgie`)
+
+**Figuren (Anzahl Redezeilen):** georgie (122), pippa (7)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `georgie_said_after` → `meet_branden` (Tag 1)
+- `georgie_wants_game_now` → `meet_pippa` (Tag 1), `georgie_game` (Tag 1)
+- `georgie_gave_egg` → `meet_gideon` (Tag 1)
+- `chat_georgie_1` → `meet_viktor` (Tag 1)
+- weiß `georgie_4` („She does her ordinary school lessons by correspondence in the evening…“) → Freetime georgie
+- `georgie_thinks_dragons` → `meet_branden` (Tag 1)
+- `chat_georgie_4` → `meet_branden` (Tag 1)
+- weiß `georgie_x_minds_walking_in` („Before a duel she minds the walking in, not the game.“) → `pl_r3_opponents` (Tag 1)
+- `georgie_bench_promise` → `pl_r1_watch` (Tag 1), `pl_r2_watch` (Tag 1), `pl_r3_watch` (Tag 1), `pl_r3_opponents` (Tag 1), Logik in 47-placement-afternoon.js
+<!-- GEN:END -->

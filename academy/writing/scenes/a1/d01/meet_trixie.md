@@ -1,0 +1,108 @@
+---
+id: meet_trixie
+title: TODO
+day: 1
+time: "08:00"
+block: 
+strand: character
+duty: optional
+covers: [ferry_trixie, chat_trixie_ferry, chal_trixie]
+status: neu
+---
+
+# TODO Titel
+
+## Kurzfassung
+TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+
+## Festgelegt
+- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+
+## Ton
+TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+
+## Offene Fäden
+- TODO (oder „keine“)
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (3, zusammen ~1501 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_trixie` — 37-bridge.js:1733 · ~776 Wörter
+- `chat_trixie_ferry` — 37-bridge.js:1846 · ~529 Wörter
+- `chal_trixie` — 46-isle-challenge.js:69 · ~196 Wörter
+
+**Auslöser:**
+- Platz `ferry_stern` (trixie) → `ferry_trixie`
+- aufgerufen von `chat_row_b2` in `row_b2` (Tag 1)
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `follow_baylee` ← `ferry_prologue` (Tag 1)
+- `follow_nathan` ← `ferry_prologue` (Tag 1)
+- `met_trixie` ← `row_b2` (Tag 1); `placement_r2` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); +3
+
+**Entscheidungen des Spielers:**
+- `ferry_trixie` Auswahl
+  - „Freeze, with your hand in the air.“ → Rowan erfährt trixie_like_2 („Standing still for an insect“); Affection trixie +3 (Stood still for a bee)
+  - „"Who's by my hand?"“ → Affection trixie +2 (Asked who, not what)
+  - „Step back, fast.“
+- `ferry_trixie` Auswahl
+  - „"What happens to a bee who can't get home?"“ → Affection trixie +2 (Asked the real question)
+  - „"Then she's like everybody else on this boat. Nobody here knows anybody."“ → Affection trixie +2 (Counted the bee in)
+  - „"Are there bees on the island?"“ → Affection trixie +1 (Thought about the bee)
+- `ferry_trixie` Auswahl
+  - „"Tired. That's the third thing it does."“
+  - „"A bit of both, honestly."“ → trixie erfährt von Rowan rowan_x_stage_fright („He dreads playing, or even walking, with a lot of people watching him.“); Affection trixie +3 (Answered her honestly)
+  - „"Just thinking."“ → Rowan erfährt trixie_dislike_4 („People who say they are fine through their teeth“)
+- `ferry_trixie` Auswahl
+  - „"How are the two of you getting on?"“ (nur wenn !chat_trixie_ferry_done)
+  - „"I'll come back when she's presentable."“
+- `chat_trixie_ferry` Auswahl [Option „"Your feet haven't stopped since I got here. That finger hasn't moved once."“ › w…]
+  - „"You're a lot. I didn't say stop."“ → Rowan erfährt trixie_like_9 („Being told she is not too much“); Affection trixie +3 (Didn't say stop)
+  - „"I've known you five minutes. Ask me again in a week."“ → Affection trixie +2 (Offered her a week)
+- `chat_trixie_ferry` Auswahl [Option „"A real bee on your finger and an enamel one on your collar. Is the deck bees as …]
+  - „"Exploding bees. What does Belinda make of that?"“
+  - „"Do you feel bad when they go off?"“ → Rowan erfährt trixie_4 („Her deck is a swarm of bees that explode, and she apologizes to each one.“)
+- `chat_trixie_ferry` Auswahl [Option „"Would she walk onto a stranger?"“ › wenn !chat_trixie_ferry_3]
+  - „Hold perfectly still, and say nothing.“
+  - „Ask Belinda, quietly, where she'd like to live.“
+- `chat_trixie_ferry` Auswahl
+  - „"Your feet haven't stopped since I got here. That finger hasn't moved once."“ (nur wenn !chat_trixie_ferry_1) → Rowan erfährt trixie_3 („She cannot sit still for the length of a lecture and has been moved to the aisle seat.“), trixie_x_still_for_bees („She cannot keep still, except with a bee on her; then she can stay still for an hour.“); +chat_trixie_ferry_1; Notiz t…
+  - „"A real bee on your finger and an enamel one on your collar. Is the deck bees as well?"“ (nur wenn !chat_trixie_ferry_2) → Rowan erfährt trixie_deck („Plays Bzzz-BOOM (Bomblebees).“); trixie erfährt von Rowan rowan_deck („Plays Gather That Storm!.“); Affection trixie +2 (Asked about her bees); +chat_trixie_ferry_2; Notiz trixie: „Plays bees that blow up — "buzz, buzz, bang" — and…
+  - „"Would she walk onto a stranger?"“ (nur wenn !chat_trixie_ferry_3) → trixie erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“); +trixie_held_belinda; Affection trixie +3 (Held Belinda gently); +chat_trixie_ferry_3; Notiz trixie: „Let you hold Belinda. Your hand stopped…
+  - „"I'll let the two of you get on."“
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- Rowan erfährt trixie_dislike_1 („Swatting“) (`ferry_trixie`)
+- Rowan erfährt trixie_1 („She talks to insects, by name, and expects to be answered.“) (`ferry_trixie`)
+- lernt trixie kennen (Trixie Hollis) (`ferry_trixie`)
+- +trixie_ferry_belinda (`ferry_trixie`)
+- trixie erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) (`ferry_trixie`)
+- Rowan erfährt trixie_x_belinda („She adopted Belinda, a stowaway honeybee who rode aboard the ferry on Hedda's hair, and i…“) (`ferry_trixie`)
+- Rowan erfährt trixie_8 („She asks blunt, kind questions about how people are feeling, and waits for the answer.“) (`ferry_trixie`)
+- Haltung trixie→baylee +1 (Said good morning to Belinda) — wenn follow_baylee (`ferry_trixie`)
+- nathan, baylee bezeugen trixie_x_belinda („She adopted Belinda, a stowaway honeybee who rode aboard the ferry on…“) — wenn follow_baylee (`ferry_trixie`)
+- $ferry_talked += 1 (`ferry_trixie`)
+- Notiz trixie: „Looking after a stowaway honeybee called Belinda until there is land.“ (`ferry_trixie`)
+- +chat_trixie_ferry_done (`chat_trixie_ferry`)
+- Rowan erfährt trixie_habit („breaking off to greet a passing bee, moth or beetle“) (`chat_trixie_ferry`)
+- Rowan erfährt trixie_1 („She talks to insects, by name, and expects to be answered.“) (`chal_trixie`)
+- +wager_isle_trixie_won — Sieg › wenn s.vars[V] === i && !s.flags[V + "_done"] (`chal_trixie`)
+- +wager_isle_trixie_done — Sieg › wenn s.vars[V] === i && !s.flags[V + "_done"] (`chal_trixie`)
+- Affection trixie +2 (Played on the step) — Sieg (`chal_trixie`)
+- Notiz trixie: „Lost a game to you on the island, before the placements.“ — Sieg › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_trixie`)
+- Rowan erfährt trixie_4 („Her deck is a swarm of bees that explode, and she apologizes to each one.“) — Niederlage (`chal_trixie`)
+- +wager_isle_trixie_done — Niederlage › wenn s.vars[V] === i && !s.flags[V + "_done"] (`chal_trixie`)
+- Affection trixie +1 (Good sport) — Niederlage (`chal_trixie`)
+- Notiz trixie: „Beat you in a game on the island, before the placements.“ — Niederlage › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_trixie`)
+- +chal_trixie_done (`chal_trixie`)
+- Rowan erfährt trixie_x_helps_hedda_banners („She helps Hedda paint the protest banners.“) (`chal_trixie`)
+- +chal_trixie_no (`chal_trixie`)
+
+**Figuren (Anzahl Redezeilen):** trixie (54), baylee (1), nathan (1)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `trixie_ferry_belinda` → `row_b2` (Tag 1), Freetime trixie
+- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- `trixie_held_belinda` → `row_b2` (Tag 1)
+<!-- GEN:END -->

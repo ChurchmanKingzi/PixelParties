@@ -1,0 +1,164 @@
+---
+id: meet_rafa
+title: TODO
+day: 1
+time: "08:00"
+block: 
+strand: character
+duty: optional
+covers: [ferry_rafa, chat_rafa, isle_rafa, chal_rafa]
+status: neu
+---
+
+# TODO Titel
+
+## Kurzfassung
+TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+
+## Festgelegt
+- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+
+## Ton
+TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+
+## Offene Fäden
+- TODO (oder „keine“)
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (4, zusammen ~2600 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_rafa` — 36-stern-b.js:1339 · ~727 Wörter
+- `chat_rafa` — 36-stern-b.js:1459 · ~823 Wörter
+- `isle_rafa` — 36-stern-b.js:1814 · ~619 Wörter
+- `chal_rafa` — 46-isle-challenge.js:396 · ~431 Wörter
+
+**Auslöser:**
+- Platz `ferry_stern` (rafa) → `ferry_rafa`
+- aufgerufen von `talkw_rafa_post_placement` in Freetime rafa
+- aufgerufen von `talkw_rafa_evening1` in Freetime rafa
+- aufgerufen von `talkw_rafa_day2` in Freetime rafa
+- aufgerufen von `talkw_rafa_day2@fish_market` in Freetime rafa
+- aufgerufen von `talkw_rafa_day2@harbor` in Freetime rafa
+- aufgerufen von `talkw_rafa_day2@rare_lobby` in Freetime rafa
+- aufgerufen von `talkw_rafa_classes` in Freetime rafa
+- aufgerufen von `talkw_rafa_club_fair` in Freetime rafa
+- aufgerufen von `talkw_rafa_bonfire` in Freetime rafa
+- aufgerufen von `talkw_rafa_town` in Freetime rafa
+- aufgerufen von `talkw_rafa_beach` in Freetime rafa
+- aufgerufen von `talkw_rafa_week2` in Freetime rafa
+- aufgerufen von `talkw_eve_rafa_post_placement` in Freetime eve
+- aufgerufen von `talkw_eve_rafa_evening1` in Freetime eve
+- aufgerufen von `talkw_eve_rafa_day2` in Freetime eve
+- aufgerufen von `talkw_eve_rafa_classes` in Freetime eve
+- aufgerufen von `talkw_eve_rafa_club_fair` in Freetime eve
+- aufgerufen von `talkw_eve_rafa_bonfire` in Freetime eve
+- aufgerufen von `talkw_eve_rafa_town` in Freetime eve
+- aufgerufen von `talkw_eve_rafa_beach` in Freetime eve
+- aufgerufen von `talkw_eve_rafa_week2` in Freetime eve
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `follow_baylee` ← `ferry_prologue` (Tag 1)
+- `follow_nathan` ← `ferry_prologue` (Tag 1)
+- `met_rafa` ← `bf_figures` (Tag 5); Freetime rafa
+- `met_cas` ← `meet_cas` (Tag 1); `ff_talks` (Tag 12); Freetime cas
+- `placement_done` ← `pl_final` (Tag 1)
+- `placement_lost` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) < 2]
+- `placement_won` ← `placement_r3` (Tag 1) [wenn PL_W(s, 3) >= 2]
+
+**Entscheidungen des Spielers:**
+- `ferry_rafa` Auswahl
+  - „"A cocoa. Some time before midnight."“ → Affection rafa +2 (Said what was wrong)
+  - „"I'm fine, thanks."“
+  - „"Is this official? You don't look like crew."“ → Affection rafa +1 (Asked, then took the mug)
+- `ferry_rafa` Auswahl [Option „"What do I owe you?"“]
+  - „"A little more. Just a little."“ → Rowan erfährt rafa_like_5 („People who say what is actually wrong“); Affection rafa +3 (Gave an honest review)
+  - „"No. Don't touch it."“ → Affection rafa +2 (Meant the compliment)
+- `ferry_rafa` Auswahl
+  - „"How did you get into the galley?"“ → Rowan erfährt rafa_x_galley („He talked his way into the ferry's galley and handed out hot ginger to whoever needed it.“); Affection rafa +1 (Asked how he did it)
+  - „"What do I owe you?"“
+  - „Drink the rest and say nothing.“ → Affection rafa +2 (Emptied the mug)
+- `ferry_rafa` Auswahl
+  - „"Only the night. I had a bench under a lifeboat."“ → rafa erfährt von Rowan rowan_x_slept_on_deck („He spent the night of the crossing out on deck, asleep against the rail and on the bench …“)
+  - „"The island. Everybody on this ship has played on a real table. I haven't."“ → rafa erfährt von Rowan rowan_x_first_table („He had never played on a physical table in front of people before the placements.“), rowan_x_stage_fright („He dreads playing, or even walking, with a lot of people watching him.“); +rafa_knows_table; Affection raf…
+  - „"Does everyone get questioned with their ginger?"“ → Affection rafa +1 (Teased him back)
+- `ferry_rafa` Auswahl
+  - „Stay by the kettle while the mug lasts.“
+  - „"Thank you, Rafa. I'll bring the mug back."“
+- `ferry_rafa` Auswahl
+  - „Take the mug and stay a while.“ (nur wenn !chat_rafa_done)
+  - „Take the mug, thank him and go.“
+- `chat_rafa` Auswahl [Option „"You let that whistling boy walk straight past. Why did I get a mug?"“ › wenn !ch…]
+  - „"That's kind, but I'm all right. Really."“ → Rowan erfährt rafa_dislike_1 („Skipped meals“)
+  - „"And what do I look like?"“ → rafa erfährt von Rowan rowan_x_short_money („He arrived with almost no money: mainland notes in his sock that are worthless on the isl…“); Affection rafa +2 (Let himself be read)
+  - „"And who feeds you?"“ → Rowan erfährt rafa_x_plantain („His own favorite is very ripe fried plantain with a little salt, out of somebody else's p…“), rafa_like_7 („Being asked what HE would like to eat“); +rafa_wants_plantain; Affection rafa +3 (Asked what he would eat)
+- `chat_rafa` Auswahl [Option „"What is that you're chewing?"“ › wenn !chat_rafa_2]
+  - „"Does any of that work?"“
+  - „"Is there anything you haven't got a plant for?"“ → Rowan erfährt rafa_x_homesick („He misses home; for that, he says, you cook what your aunt cooked and eat it standing up.“)
+- `chat_rafa` Auswahl [Option „"Black jacket. Auxiliary. And you spent the crossing in a galley."“ › wenn !chat_…]
+  - „"What are the other ways?"“ → Affection rafa +2 (Asked for the recipe)
+  - „"Which did you look for first on the campus map? The arena or the kitchens?"“ → Rowan erfährt rafa_x_kitchens_not_arena („He found the three campus kitchens on the map before the arena, and would rather nobody w…“); Affection rafa +2 (Guessed where his head is)
+  - „"Spices. So cooking's a hobby you brought into the game?"“ → Rowan erfährt rafa_dislike_3 („'It's just cooking'“); Affection rafa -1 (Called cooking a hobby)
+- `chat_rafa` Auswahl
+  - „"You let that whistling boy walk straight past. Why did I get a mug?"“ (nur wenn !chat_rafa_1 && ABOARD(s)) → Rowan erfährt rafa_1 („He cooks for anyone who looks sad, and has an unsettling knack for knowing who that is.“); +chat_rafa_1; Notiz rafa: „Says hungry people mostly look 'fine', and can tell who has eaten by how they hold a mug.“
+  - „"What is that you're chewing?"“ (nur wenn !chat_rafa_2) → Rowan erfährt rafa_4 („He is always chewing something, and can tell you what it does for the digestion.“); Rowan erfährt rafa_6 („He was born in one great port city across the ocean and raised over his aunt's restaurant…“); +chat_rafa_2; Notiz rafa: „Born far…
+  - „"Black jacket. Auxiliary. And you spent the crossing in a galley."“ (nur wenn !chat_rafa_3) → Rowan erfährt rafa_x_event_staff („He is on the Auxiliary event-staff track and means to cater tournaments.“), rafa_deck („Plays Secret Recipe (Spices).“); Rowan erfährt rafa_5 („His deck is built on secret spices, and he says a good game and a good stew fail…
+  - „"I'll let you get back to the kettle."“ (nur wenn ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0)
+  - „"I'll let you get back to it."“ (nur wenn !ABOARD(s))
+- `isle_rafa` Auswahl
+  - „"You live in Rare Hall. What are you doing in our kitchen?"“ → Rowan erfährt rafa_2 („He lives in Rare Hall but works shifts in the Commons kitchen by choice.“)
+  - „"Does she know you're not one of hers?"“ → Rowan erfährt rafa_2 („He lives in Rare Hall but works shifts in the Commons kitchen by choice.“), odalys_3 („The wooden spoon is for stirring, pointing and, in theory, discipline.“)
+  - „"Give me a knife. I'll take half the hill."“ → Rowan erfährt rafa_like_4 („Help with prep, done properly“); +rafa_chopped_together; Affection rafa +3 (Helped with the prep)
+- `isle_rafa` Auswahl
+  - „Push the saucer back. "I'm fine, thanks."“
+  - „Eat the bread. All of it.“ → Affection rafa +1 (Left a clean plate)
+  - „"You look happier than anyone I've seen today."“ → Rowan erfährt rafa_x_kitchen_holiday („Working in a kitchen feels like a holiday to him.“); Affection rafa +1 (Saw that he was happy)
+- `isle_rafa` Auswahl [wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"]]
+  - „Challenge Rafa to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
+  - „Leave him to the onions.“
+- `isle_rafa` Auswahl [wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"]]
+  - „Challenge Rafa to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
+  - „Leave him to the peppers.“
+- `chal_rafa` Auswahl
+  - „Take a knife and help with the prep.“ (nur wenn { const k = w && w.stake; if (!k) return true; if (k.coins && (s.coins || 0) < k.coins) return false; if (k.card && !OW…) → +rafa_chopped_together; Affection rafa +1 (Chopped for his game)
+  - „"Make that double!"“ (nur wenn WAGER_EV(a, s) && WAGER_EV(b, s))
+  - „"I'll leave you to the prep."“
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- Rowan erfährt rafa_habit („'You eaten?' as a greeting“) (`ferry_rafa`)
+- lernt rafa kennen (Rafa Okonjo) (`ferry_rafa`)
+- Notiz rafa: „Talked his way into the ship's galley and hands out hot ginger to anyone who looks unhapp…“ (`ferry_rafa`)
+- +rafa_fed_rowan (`ferry_rafa`)
+- Haltung rafa→nathan +1 (Gave him an honest note on the ginger) — wenn follow_nathan (`ferry_rafa`)
+- $ferry_talked += 1 (`ferry_rafa`)
+- +chat_rafa_done (`chat_rafa`)
+- rafa erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn rafa_knows_table && placement_won (`isle_rafa`)
+- rafa erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn rafa_knows_table && placement_lost (`isle_rafa`)
+- Rowan erfährt rafa_habit („'You eaten?' as a greeting“) (`isle_rafa`)
+- rafa erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) (`isle_rafa`)
+- lernt rafa kennen (Rafa Okonjo) (`isle_rafa`)
+- Notiz rafa: „Rare Hall, black jacket, and working an unasked shift in the Commons kitchen on his first…“ (`isle_rafa`)
+- Haltung rafa→odalys +1 (She took his onions seriously) (`isle_rafa`)
+- +isle_rafa_done (`isle_rafa`)
+- Rowan erfährt rafa_like_4 („Help with prep, done properly“) (`chal_rafa`)
+- Rowan erfährt rafa_5 („His deck is built on secret spices, and he says a good game and a good stew fail in the s…“), rafa_x_red_sauce („He makes a fierce red sauce that 'takes the paint off a boat'.“) — Sieg (`chal_rafa`)
+- +wager_isle_rafa_won — Sieg › wenn s.vars[V] === i && !s.flags[V + "_done"] (`chal_rafa`)
+- +wager_isle_rafa_done — Sieg › wenn s.vars[V] === i && !s.flags[V + "_done"] (`chal_rafa`)
+- Affection rafa +1 (Played clean) — Sieg (`chal_rafa`)
+- Notiz rafa: „Lost a game to you on the island, before the placements.“ — Sieg › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_rafa`)
+- Rowan erfährt rafa_x_red_sauce („He makes a fierce red sauce that 'takes the paint off a boat'.“) — Niederlage (`chal_rafa`)
+- +wager_isle_rafa_done — Niederlage › wenn s.vars[V] === i && !s.flags[V + "_done"] (`chal_rafa`)
+- Affection rafa +1 (Ate afterwards) — Niederlage (`chal_rafa`)
+- Notiz rafa: „Beat you in a game on the island, before the placements.“ — Niederlage › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_rafa`)
+- +chal_rafa_done (`chal_rafa`)
+- +chal_rafa_no (`chal_rafa`)
+- Rowan erfährt rafa_dislike_1 („Skipped meals“) (`chal_rafa`)
+
+**Figuren (Anzahl Redezeilen):** rafa (80), odalys (3), baylee (1), nathan (1)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `rafa_fed_rowan` → `ferry_arrival` (Tag 1), Freetime rafa
+- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- `rafa_chopped_together` → Freetime rafa
+- weiß `rafa_x_kitchen_holiday` („Working in a kitchen feels like a holiday to him.“) → Freetime rafa
+<!-- GEN:END -->

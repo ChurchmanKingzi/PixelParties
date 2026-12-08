@@ -1,0 +1,84 @@
+---
+id: tf_beach
+title: TODO
+day: 5
+time: "06:30"
+block: 
+strand: side
+duty: optional
+covers: [tf_beach]
+status: neu
+---
+
+# TODO Titel
+
+## Kurzfassung
+TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+
+## Festgelegt
+- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+
+## Ton
+TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+
+## Offene Fäden
+- TODO (oder „keine“)
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (1, zusammen ~1214 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tf_beach` — 44-teobalt-freddie.js:272 · ~1214 Wörter
+
+**Auslöser:**
+- Platz `commons_beach` (teobalt) → `tf_beach`
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `met_sunny` ← `meet_sunny` (Tag 1); `ferry_arrival` (Tag 1); `ff_talks` (Tag 12); Freetime sunny; +1
+- `tf_helped` ← `tf_advice` (Tag 4) [Option „"Give me a pen. Let's write Appendix B."“]
+- `tf_talk` ← `tf_advice` (Tag 4) [Option „"Throw the plan away. Just talk to her."“]
+
+**Entscheidungen des Spielers:**
+- Auswahl
+  - „"Stay. She's nearly in."“ → Affection teobalt +1 (Asked me to stay); +tf_stayed
+  - „Let him go.“ → Notiz teobalt: „Left Freddie a warm towel and her swim times on a step, then walked off before she landed.“; Rowan erfährt teobalt_x_warm_towel („He keeps a towel warm inside his buttoned coat for Freddie.“); +tf_left_towel
+- Auswahl
+  - „"Did you bring her a towel as well, Teobalt?"“ → Notiz teobalt: „Keeps a towel warm inside his buttoned coat for Freddie.“; rowan, freddie bezeugen teobalt_x_warm_towel („He keeps a towel warm inside his buttoned coat for Freddie.“); Haltung freddie→teobalt +1 (Kept a towel warm for her in his coat); Affect…
+  - „"Teobalt, tell her about the bathroom rota."“ (nur wenn chat_teobalt_2 && chat_freddie_1) → Notiz teobalt: „Eldest of six. Drew up his first rota at ten, in wax crayon.“; Notiz freddie: „Grew up seven to one bathroom, with no rota, only a scrum.“; rowan, freddie bezeugen teobalt_5 („He is the eldest of six and ran the household calendar from the age…
+  - „Say nothing. Let them talk.“ → +tf_quiet_beach
+- Auswahl
+  - „"Teobalt. He was here."“ → +tf_freddie_knows_towel; freddie erfährt von Rowan teobalt_x_warm_towel („He keeps a towel warm inside his buttoned coat for Freddie.“); Haltung freddie→teobalt +1 (Left her a warm towel with her times)
+  - „"No idea."“
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- Rowan erfährt teobalt_x_spares („He brings a spare of everything that can fail, down to a second stopwatch.“) — wenn tf_helped
+- +freddie_said_brothers
+- Notiz freddie: „Her brothers used to count her swims out loud, and cheated.“
+- rowan, teobalt bezeugen freddie_x_brothers_cheated („Her brothers used to count her swims out loud, and cheated: they skip…“), sunny_x_times_freddie („She times Freddie's swims, and, Freddie says, rounds down.“)
+- Notiz sunny: „Times Freddie's swims; Freddie says she rounds down.“ — wenn met_sunny
+- Haltung freddie→teobalt +1 (Times her swims properly)
+- rowan, freddie bezeugen teobalt_x_spares („He brings a spare of everything that can fail, down to a second stopw…“) — wenn tf_helped
+- Notiz freddie: „Collects sea facts: a starfish has no brain and eats by pushing its stomach out.“
+- rowan, teobalt bezeugen freddie_x_sea_facts („She collects sea facts and shouts them: a starfish has no brain, a sh…“)
+- Notiz teobalt: „Writes down Freddie's sea facts, as accurate information.“
+- Notiz freddie: „Loves being timed properly. Says nobody ever writes down her facts.“
+- rowan, teobalt bezeugen freddie_x_loves_being_timed („She loves being timed properly and having her facts written down; mos…“)
+- Haltung freddie→teobalt +1 (Wrote her sea facts down)
+- sunny erfährt von Rowan teobalt_x_fond_of_freddie („He has fallen for Freddie, visibly to everyone before himself.“) — wenn met_sunny
+- Notiz freddie: „Has asked Teobalt to do the numbers for her crab card, 'some time'.“
+- rowan, teobalt bezeugen freddie_x_crab_card („She is drawing a crab card and has asked Teobalt to do its numbers.“)
+- Notiz teobalt: „Says he is very good at sums.“
+- +tf_sums
+- Notiz freddie: „Found a warm towel and her swim times left for her on a step, and kept the note.“
+- Rowan erfährt freddie_x_notebook („She carries a waterproof notebook and draws every creature she meets in about six lines.“)
+- Notiz freddie: „Swims out to the buoy and back before breakfast, at twenty to seven.“
+- Rowan erfährt freddie_x_morning_swim („She swims out to the buoy and back before breakfast, at twenty to seven.“)
+- $tf_stage = 3
+
+**Figuren (Anzahl Redezeilen):** freddie (21), teobalt (19)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `tf_left_towel` → `tf_choice` (Tag 7)
+- `freddie_said_brothers` → `ferry_freddie` (Tag 1)
+- `tf_sums` → `tf_choice` (Tag 7)
+<!-- GEN:END -->

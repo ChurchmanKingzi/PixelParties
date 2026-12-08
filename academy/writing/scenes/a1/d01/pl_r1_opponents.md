@@ -1,0 +1,210 @@
+---
+id: pl_r1_opponents
+title: TODO
+day: 1
+time: "13:56"
+block: 
+strand: spine
+duty: mandatory
+covers: [pl1_rox, pl1_rana, pl1_nathan, pl1_branden, pl1_hedda, pl1_tomi, pl1_freddie, pl1_inya, pl1_anni, pl1_ed, pl1_tobias, pl1_ashton, pl1_jessica, pl1_fiona, pl1_sammy, pl1_maisie]
+status: neu
+---
+
+# TODO Titel
+
+## Kurzfassung
+TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+
+## Festgelegt
+- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+
+## Ton
+TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+
+## Offene Fäden
+- TODO (oder „keine“)
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (16, zusammen ~3296 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `pl1_rox` — 47-placement-afternoon.js:566 · ~133 Wörter
+- `pl1_rana` — 47-placement-afternoon.js:794 · ~441 Wörter
+- `pl1_nathan` — 47-placement-afternoon.js:863 · ~534 Wörter
+- `pl1_branden` — 47-placement-afternoon.js:925 · ~433 Wörter
+- `pl1_hedda` — 47-placement-afternoon.js:981 · ~109 Wörter
+- `pl1_tomi` — 47-placement-afternoon.js:1015 · ~276 Wörter
+- `pl1_freddie` — 47-placement-afternoon.js:1055 · ~93 Wörter
+- `pl1_inya` — 47-placement-afternoon.js:1079 · ~155 Wörter
+- `pl1_anni` — 47-placement-afternoon.js:1112 · ~112 Wörter
+- `pl1_ed` — 47-placement-afternoon.js:1138 · ~219 Wörter
+- `pl1_tobias` — 47-placement-afternoon.js:1176 · ~96 Wörter
+- `pl1_ashton` — 47-placement-afternoon.js:1206 · ~206 Wörter
+- `pl1_jessica` — 47-placement-afternoon.js:1240 · ~163 Wörter
+- `pl1_fiona` — 47-placement-afternoon.js:1274 · ~135 Wörter
+- `pl1_sammy` — 47-placement-afternoon.js:1306 · ~97 Wörter
+- `pl1_maisie` — 47-placement-afternoon.js:1337 · ~94 Wörter
+
+**Auslöser:**
+- Platz `trial_dome` (rox) → `pl1_rox`
+- Platz `trial_dome` (rana) → `pl1_rana`
+- Ereignis `pl_enc_nathan` → `pl1_nathan`, Tag 1
+- Platz `trial_dome` (nathan) → `pl1_nathan`
+- Ereignis `pl_enc_branden` → `pl1_branden`, Tag 1
+- Platz `trial_dome` (branden) → `pl1_branden`
+- Platz `trial_dome` (hedda) → `pl1_hedda`
+- Platz `trial_dome` (tomi) → `pl1_tomi`
+- Platz `trial_dome` (freddie) → `pl1_freddie`
+- Platz `trial_dome` (inya) → `pl1_inya`
+- Platz `trial_dome` (anni) → `pl1_anni`
+- Platz `trial_dome` (ed) → `pl1_ed`
+- Platz `trial_dome` (tobias) → `pl1_tobias`
+- Platz `trial_dome` (ashton) → `pl1_ashton`
+- Platz `trial_dome` (jessica) → `pl1_jessica`
+- Platz `trial_dome` (fiona) → `pl1_fiona`
+- Platz `trial_dome` (sammy) → `pl1_sammy`
+- Platz `trial_dome` (maisie) → `pl1_maisie`
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `pl_rox_asked` ← `pl_r2_opponents` (Tag 1) [Option „"And mine?"“]
+- `pl_has_locust` ← `pl_find_locust` (Tag 1)
+- `pl_locust_back` ← `pl_r2_opponents` (Tag 1) [wenn pl_locust_zeynep]
+- `rana_said_repeating` ← `meet_rana` (Tag 1)
+- $pl_enc ← (Motor/Hülle oder nie gesetzt)
+- `met_branden` ← `meet_branden` (Tag 1); `ferry_arrival` (Tag 1); `tod_invite` (Tag 3); `pl_r3_opponents` (Tag 1); +1
+- weiß `branden_4` („He has asked Georgie for a game at every nationals since he was eight…“) ← `meet_branden` (Tag 1) [wenn met_georgie && !branden_asked_georgie && !chat_georgie_4 && geor…]; `meet_branden` (Tag 1) [Option „"Have you met Georgie? The girl with the green plush dragon?"…]; `pl_r2_opponents` (Tag 1); `pl_r3_watch` (Tag 1); +2
+- `met_ashton` ← `meet_ashton` (Tag 1); `ferry_arrival` (Tag 1); `tod_night` (Tag 3); `pl_r3_opponents` (Tag 1); +2
+- `met_sammy` ← `row_b6` (Tag 1); `placement_r2` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); +4
+- `met_maisie` ← `row_b4` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `meet_maisie` (Tag 1); +4
+
+**Entscheidungen des Spielers:**
+- `pl1_rox` Auswahl
+  - „"Did you see my hands?"“ (nur wenn !pl_rox_asked) → rox erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“); Rowan erfährt rox_x_watches_hands („She watches players' hands rather than their cards.“); +pl_rox_asked; Notiz rox: „Saw your hands shake at th…
+  - „"What are you timing?"“ → Rowan erfährt rox_x_times_walks („She times how long players take to walk to the table and away from it; out is always fast…“); rox erfährt von Rowan rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“)
+  - „Nod, and leave her to it.“
+- `pl1_rana` Auswahl
+  - „"The Locust line was good. You set it up two turns early."“ (nur wenn s.duels["placement_rana"] === "won") → Rowan erfährt rana_4 („Her Cybug list is entirely her own build and nobody on the ladder runs it the same way.“); Rowan erfährt rana_like_2 („Specific, technical praise of a build or a line“); Rowan erfährt rana_habit („a muttered 'whatever' to close a subjec…
+  - „"What should I have done on turn four?"“ (nur wenn !R1W(s)) → Rowan erfährt rana_like_1 („Being argued with as an equal“); Affection rana +2 (Asked her, as an equal); +pl_rana_build
+  - „Give her the Locust from the carpet.“ (nur wenn pl_has_locust && !pl_locust_back) → Affection rana +2 (Brought back her Locust); +pl_locust_back
+  - „"Are you all right?"“ → Rowan erfährt rana_dislike_1 („Pity, pep talks, 'you'll get it next time'“); Affection rana -1 (Asked if she was all right)
+  - „Sit down on the curb, a few feet away, and say nothing.“ → Rowan erfährt santangel_x_watched_rowan („He watched the first four minutes of Rowan's placement game against Rana from the door.“), santangel_4 („He signs off on every hold-back and promotion in Competitive Play personally.“), rana_x_blames_santangel („She r…
+- `pl1_nathan` Auswahl
+  - „"Her name's Rana."“ → Haltung nathan→rana +1 (Rowan made him hear how 'repeating year' sounds); Rowan erfährt rana_x_dorm („She lives in Bungalow 3 in the Commons, with Inya and Livvie.“), inya_x_bungalow3 („She has the bed by the door in Bungalow 3 of the Commons, under bunny bun…
+  - „"Who's still playing?"“ (nur wenn OPEN(s, 1) > 0)
+  - „"Nathan. Indoor voice."“
+- `pl1_branden` Auswahl
+  - „"Not between rounds, Branden."“
+  - „"After the placements. If there's time."“ → branden erfährt von Rowan rowan_x_promised_branden („He told Branden they could play after the placements, if there was time.“); Rowan erfährt branden_x_ancient („He calls anyone older than him 'ancient'.“), branden_x_memory („He says his memory is his best t…
+  - „"Who are you hoping for next?"“ → Rowan erfährt branden_4 („He has asked Georgie for a game at every nationals since he was eight, nine friendlies in…“)
+- `pl1_hedda` Auswahl
+  - „Sign it.“ → hedda erfährt von Rowan rowan_x_signed_hedda_petition („He signed Hedda's petition during the placements.“); Rowan erfährt hedda_like_1 („Signing the petition and meaning it“); Affection hedda +1 (Signed her petition); +pl_hedda_signed
+  - „"He's my roommate."“ → hedda erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“)
+- `pl1_tomi` Auswahl
+  - „"What's the book saying?"“ → Rowan erfährt teobalt_x_pocket_watch („He plays with a pocket watch open on the felt and plays the clock.“)
+  - „"How did yours go?"“ → Rowan erfährt freddie_x_placement_r1 („She beat Tomi in her first placement game.“), tomi_x_placement_r1 („He lost to Freddie in his first placement game.“), freddie_x_swimmer („She swims; she came to the first supper with her hair still wet.“); Rowan erfährt…
+  - „"Anybody betting against Rana?"“ → Rowan erfährt tomi_x_no_bets_on_rana („He won't take bets against Rana: 'You don't make book on a Commons kid having a bad year.'“), tomi_3 („He never cheats a Commons kid and gives first-timers one free bad trade back.“); Affection tomi +1 (Asked the right q…
+  - „Leave him to it.“
+- `pl1_inya` Auswahl
+  - „"You share a bungalow with Rana, don't you?"“ → Rowan erfährt rana_x_hung_sheet („She has hung a sheet round her bed in Bungalow 3 to shut her roommates out.“), inya_x_rabbits („She loves rabbits and brings them into everything.“)
+  - „"Good luck in round two."“ → Rowan erfährt inya_x_beat_rowan_meaning („She wants Rowan to keep winning, so that beating him means something.“)
+- `pl1_ed` Auswahl
+  - „"How did your game go?"“ → Rowan erfährt ed_x_placement_r1 („He lost to Tobias in his first placement game.“), tobias_x_placement_r1 („He beat Ed in his first placement game.“)
+  - „Lie down on the bench and look for the bird.“ → Affection ed +2 (Looked for the bird); +pl_ed_bird
+  - „"Do my hands really look like that?"“
+- `pl1_tobias` Auswahl
+  - „"Watching them for whom?"“
+  - „"How did your first go?"“ → Rowan erfährt tobias_x_placement_r1 („He beat Ed in his first placement game.“), ed_x_placement_r1 („He lost to Tobias in his first placement game.“), ed_x_dome_bird („He spent the placements watching for a small brown bird in the roof of the domes.“)
+- `pl1_ashton` Auswahl
+  - „"The draw has a sense of humor."“
+  - „"Look at the cards, not the faces."“ → Rowan erfährt ashton_x_eyes_jessica („He still watches Jessica Montclair when he thinks nobody notices.“); Affection ashton +1 (Gave him back his own advice)
+  - „Leave him walking his line.“
+- `pl1_jessica` Auswahl
+  - „"How's the loudspeaker?"“
+  - „"Good luck in round two."“
+- `pl1_fiona` Auswahl
+  - „"That's Sammy. He'll follow you around now."“ (nur wenn met_sammy) → fiona erfährt von Rowan sammy_x_admires_fiona („He admires Fiona's whole way of being and wants to know how she does it; he insists it is…“)
+  - „"Is it hot, in all that lace?"“ → Rowan erfährt fiona_x_voice_act („Her low, eerie voice is put on; for a second at a time it slips into an ordinary one.“), fiona_dislike_5 („Sunburn“)
+- `pl1_sammy` Auswahl
+  - „"Congratulations?"“
+  - „"You know she's just a person, right?"“
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- Rowan erfährt rox_x_times_walks („She times how long players take to walk to the table and away from it; out is always fast…“) (`pl1_rox`)
+- Rowan erfährt rana_x_cuts_three („When she is upset she cuts the same three cards to the top of her deck, over and over.“) (`pl1_rana`)
+- +pl1_rana_done (`pl1_rana`)
+- nathan erfährt von Rowan hedda_x_petition_nathan („On placement day she started a petition against shouting in the domes, aimed at Nathan Wh…“) (`pl1_nathan`)
+- Rowan erfährt nathan_x_placement_r1 („He beat Hedda in his first placement game.“), hedda_x_placement_r1 („She lost to Nathan in her first placement game.“), hedda_x_petition_nathan („On placement day she started a petition against shouting in the domes, aimed at Nathan Wh…“), nathan_1 („He says whatever he is thinking, at full volume, and is honestly surprised when it lands …“) (`pl1_nathan`)
+- nathan erfährt von Rowan rowan_x_placement_r1 („How his first placement game, against Rana Marika, went.“), rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“) — wenn s.duels["placement_rana"] === "won" (`pl1_nathan`)
+- nathan erfährt von Rowan rowan_x_placement_r1 („How his first placement game, against Rana Marika, went.“) — wenn !R1W(s) (`pl1_nathan`)
+- +pl_enc_nathan (`pl1_nathan`)
+- lernt branden kennen (Branden Sunflower) (`pl1_branden`)
+- Rowan erfährt branden_x_placement_r1 („He beat Maisie in his first placement game.“), maisie_x_placement_r1 („She lost to Branden in her first placement game.“), maisie_x_ta_love („She calls everybody 'love' and says 'ta' for thanks.“) (`pl1_branden`)
+- branden erfährt von Rowan maisie_x_ta_love („She calls everybody 'love' and says 'ta' for thanks.“) (`pl1_branden`)
+- Haltung branden→maisie +1 (She said 'ta, love' after he beat her) (`pl1_branden`)
+- +pl_enc_branden (`pl1_branden`)
+- lernt hedda kennen (Hedda Njord) — wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)] (`pl1_hedda`)
+- Rowan erfährt hedda_1 („She carries a megaphone and uses it at breakfast.“), hedda_4 („She starts a new petition roughly every week and actually collects the signatures.“) (`pl1_hedda`)
+- lernt hedda kennen (Hedda Njord) (`pl1_hedda`)
+- Haltung hedda→nathan -1 (He celebrated at full volume in a dome while others were st…) (`pl1_hedda`)
+- Rowan erfährt hedda_x_petition_nathan („On placement day she started a petition against shouting in the domes, aimed at Nathan Wh…“), nathan_x_placement_r1 („He beat Hedda in his first placement game.“) (`pl1_hedda`)
+- +pl1_hedda_seen (`pl1_hedda`)
+- Rowan erfährt tomi_x_bungalow5 („He lives in Bungalow 5 of the Commons and trades from its step.“), tomi_1 („He runs the unofficial Commons trade binder and knows every price on the island.“) — wenn !s.flags["met_" + id] (`pl1_tomi`)
+- lernt tomi kennen (Tomás Reyes) (`pl1_tomi`)
+- Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) (`pl1_tomi`)
+- +pl1_tomi_seen (`pl1_tomi`)
+- Rowan erfährt freddie_x_spectral („She lives in Spectral Tower, and doesn't want it held against her.“), freddie_x_swimmer („She swims; she came to the first supper with her hair still wet.“) — wenn !s.flags["met_" + id] (`pl1_freddie`)
+- lernt freddie kennen (Freddie Camara) (`pl1_freddie`)
+- Rowan erfährt freddie_x_placement_r1 („She beat Tomi in her first placement game.“), tomi_x_placement_r1 („He lost to Freddie in his first placement game.“), freddie_x_sea_creatures („She draws everybody she meets as a sea creature; Rowan is an octopus.“), freddie_x_deck („Her deck leans on Silent Water Mizune; she says Mizune does everything.“) (`pl1_freddie`)
+- Haltung freddie→tomi +1 (He was gracious about losing to her) (`pl1_freddie`)
+- +pl1_freddie_seen (`pl1_freddie`)
+- Rowan erfährt freddie_x_sea_creatures („She draws everybody she meets as a sea creature; Rowan is an octopus.“) (`pl1_freddie`)
+- Rowan erfährt inya_x_bungalow3 („She has the bed by the door in Bungalow 3 of the Commons, under bunny bunting, and calls …“), inya_x_placement_r1 („She beat Anni in her first placement game.“) — wenn !s.flags["met_" + id] (`pl1_inya`)
+- lernt inya kennen (Inya Bell) (`pl1_inya`)
+- Rowan erfährt inya_x_placement_r1 („She beat Anni in her first placement game.“), anni_x_placement_r1 („She lost to Inya in her first placement game.“), anni_habit („citing the paragraph number of whatever has just been broken“) (`pl1_inya`)
+- inya erfährt von Rowan rowan_x_placement_r1 („How his first placement game, against Rana Marika, went.“) — wenn s.duels["placement_rana"] === "won" (`pl1_inya`)
+- Rowan erfährt inya_x_rates_rana („She thinks Rana is better than her gray collar.“) — wenn !R1W(s) (`pl1_inya`)
+- inya erfährt von Rowan rowan_x_placement_r1 („How his first placement game, against Rana Marika, went.“) — wenn !R1W(s) (`pl1_inya`)
+- +pl1_inya_seen (`pl1_inya`)
+- lernt anni kennen (Anneliese Brandt) — wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)] (`pl1_anni`)
+- Rowan erfährt anni_2 („She carries a red pen and writes people up, legibly, with the paragraph number — though s…“) (`pl1_anni`)
+- anni erfährt von Rowan rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“) — wenn !s.flags["met_" + id] (`pl1_anni`)
+- Rowan erfährt anni_x_judging_track („She is on the Auxiliary judging track and lives in the Spectral Tower.“) — wenn !s.flags["met_" + id] (`pl1_anni`)
+- lernt anni kennen (Anneliese Brandt) (`pl1_anni`)
+- Rowan erfährt anni_x_placement_r1 („She lost to Inya in her first placement game.“), inya_x_placement_r1 („She beat Anni in her first placement game.“), anni_habit („citing the paragraph number of whatever has just been broken“) (`pl1_anni`)
+- Rowan erfährt anni_x_hesitation („She hates hesitating over a ruling and writes it down whenever she does.“) (`pl1_anni`)
+- +pl1_anni_seen (`pl1_anni`)
+- Rowan erfährt anni_4 („Her rule booklets are filed by edition, and she can tell you what changed in each.“) (`pl1_anni`)
+- Rowan erfährt ed_x_dorm („He lives in Bungalow 5 in the Commons, with Tomi and Viktor.“) — wenn !s.flags["met_" + id] (`pl1_ed`)
+- lernt ed kennen (Ed Venture) (`pl1_ed`)
+- Rowan erfährt ed_x_dome_bird („He spent the placements watching for a small brown bird in the roof of the domes.“) (`pl1_ed`)
+- ed erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“), rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“) (`pl1_ed`)
+- +pl1_ed_seen (`pl1_ed`)
+- lernt tobias kennen (Tobias Crowe) — wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)] (`pl1_tobias`)
+- Rowan erfährt tobias_deck („Plays Smash and Grab (Andras, with Sid).“) — wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)] (`pl1_tobias`)
+- Rowan erfährt tobias_x_back_to_wall („He sits with his hood up and his back to the wall.“) (`pl1_tobias`)
+- Rowan erfährt tobias_x_dorm („He lives in Bungalow 6 in the Commons, with Sammy and Dmitri.“) — wenn !s.flags["met_" + id] (`pl1_tobias`)
+- lernt tobias kennen (Tobias Crowe) (`pl1_tobias`)
+- Rowan erfährt tobias_x_watches_bags („He keeps watch over the bags the rich students leave lying about, for their sake.“), tobias_dislike_1 („Wealth worn as a right“) (`pl1_tobias`)
+- +pl1_tobias_seen (`pl1_tobias`)
+- Rowan erfährt ashton_1 („He buys roses at the town boutique on account and has given one to every woman in the yea…“) (`pl1_ashton`)
+- lernt ashton kennen (Ashton Beaumont-Lyle) (`pl1_ashton`)
+- weiß von Beziehung ashton–jessica (`pl1_ashton`)
+- … und 32 weitere
+
+**Figuren (Anzahl Redezeilen):** nathan (25), branden (20), rana (14), tomi (10), ashton (9), inya (8), ed (8), jessica (8), fiona (8), rox (6), hedda (6), anni (6), tobias (6), sammy (6), maisie (6), freddie (4)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- weiß `rana_4` („Her Cybug list is entirely her own build and nobody on the ladder run…“) → Freetime rana
+- `pl_locust_back` → `placement_r2` (Tag 1), `pl_r2_opponents` (Tag 1)
+- `rana_said_repeating` → `meet_rana` (Tag 1)
+- `pl1_rana_done` → `pl_r3_opponents` (Tag 1)
+- `pl_branden_after` → `pl_r3_opponents` (Tag 1)
+- weiß `branden_4` („He has asked Georgie for a game at every nationals since he was eight…“) → Freetime branden
+- weiß `hedda_4` („She starts a new petition roughly every week and actually collects th…“) → Freetime teobalt
+- `pl1_tomi_seen` → `pl_r2_opponents` (Tag 1)
+- weiß `inya_x_rates_rana` („She thinks Rana is better than her gray collar.“) → Freetime inya
+- weiß `rana_x_hung_sheet` („She has hung a sheet round her bed in Bungalow 3 to shut her roommate…“) → Freetime rana
+- `pl1_ed_seen` → `pl_r3_watch` (Tag 1), Logik in 47-placement-afternoon.js
+- `pl1_tobias_seen` → `pl_r2_opponents` (Tag 1), Logik in 47-placement-afternoon.js
+- weiß `maisie_x_humming_box` („She warned the staff that the junction box at Dome 2 hums flat, and n…“) → Freetime maisie
+<!-- GEN:END -->

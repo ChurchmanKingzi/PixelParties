@@ -1,0 +1,85 @@
+---
+id: tf_notice
+title: TODO
+day: 2
+time: "19:00"
+block: 
+strand: side
+duty: optional
+covers: [tf_notice]
+status: neu
+---
+
+# TODO Titel
+
+## Kurzfassung
+TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+
+## Festgelegt
+- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+
+## Ton
+TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+
+## Offene Fäden
+- TODO (oder „keine“)
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (1, zusammen ~1059 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tf_notice` — 44-teobalt-freddie.js:55 · ~1059 Wörter
+
+**Auslöser:**
+- Platz `commons_beach` (teobalt) → `tf_notice`
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `chat_teobalt_x` ← `meet_teobalt` (Tag 1) [Option „"Your pages are ruled in four colors. Is that a system, or do…]
+- `freddie_jumped` ← `ferry_arrival` (Tag 1)
+- `isle_teobalt_done` ← `meet_teobalt` (Tag 1)
+- `met_freddie` ← `supper_call` (Tag 1); `ferry_freddie` (Tag 1); `ferry_arrival` (Tag 1); `isle_freddie` (Tag 1); +4
+- `met_teobalt` ← `meet_teobalt` (Tag 1); `ferry_arrival` (Tag 1); `tf_coda` (Tag 12); `bf_figures` (Tag 5); +2
+
+**Entscheidungen des Spielers:**
+- Auswahl
+  - „"That's a lot of column for one swimmer."“ → +tf_pointed
+  - „"Volume four out of four. Is that a lot?"“ → +tf_teased
+  - „Say nothing, and hand the clipboard back.“ → +tf_silent
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- Rowan erfährt teobalt_x_clipboard („He carries a clipboard.“)
+- teobalt erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) — wenn !isle_teobalt_done
+- teobalt erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“)
+- lernt teobalt kennen (Teobalt Fullington)
+- Notiz teobalt: „Lives in Rare Hall.“
+- Rowan erfährt teobalt_x_dorm („He lives in Rare Hall.“)
+- Rowan erfährt teobalt_x_color_code („He color-codes his lists: teal for worries, orange for ordinary, violet for solved, gray …“)
+- Rowan erfährt teobalt_x_bungalow_list („He means to list the Commons bungalows: everything that goes on down there, and how much …“), teobalt_x_bungalow_irregulars („His list of the Commons row is mostly things the rules do not know about: Hedda's posters…“)
+- Notiz teobalt: „Is listing everything on the Commons row that the rules do not know about (posters, cords…“
+- Notiz freddie: „Swims in the cove behind the bungalows after supper, about nine minutes at a time.“
+- Rowan erfährt freddie_x_evening_swims („She swims in the cove behind the bungalows after supper, about nine minutes at a time.“)
+- Notiz freddie: „According to Teobalt's notes, she hums underwater and laughs at the top of his scale.“
+- Rowan erfährt freddie_x_hums_underwater („She hums underwater and laughs at the top of anybody's scale.“)
+- Notiz freddie: „Lives in Spectral Tower, but swims from the Commons end of the cove.“ — wenn !met_freddie
+- Rowan erfährt freddie_x_spectral („She lives in Spectral Tower, and doesn't want it held against her.“) — wenn !met_freddie
+- Notiz freddie: „Goes by Freddie; she does not care for Winifred.“ — wenn !met_freddie
+- Rowan erfährt freddie_x_winifred („Her full name is Winifred Camara, and she answers to anything but Winifred.“) — wenn !met_freddie
+- lernt freddie kennen (Freddie Camara)
+- Rowan erfährt sunny_1 („She is on a sports scholarship and lifeguards at the campus pool every afternoon.“) — wenn freddie_jumped
+- Notiz teobalt: „Timed Freddie's swim to the pier on the first morning: eight minutes and four seconds.“ — wenn freddie_jumped
+- baylee erfährt von Rowan teobalt_x_fond_of_freddie („He has fallen for Freddie, visibly to everyone before himself.“)
+- Notiz baylee: „Has noticed Teobalt at bungalow 4 three nights running.“
+- Rowan erfährt teobalt_x_fond_of_freddie („He has fallen for Freddie, visibly to everyone before himself.“)
+- weiß von Beziehung teobalt–freddie
+- +rel_teobalt_freddie
+- Notiz teobalt: „Keeps a column in gold ink about Freddie's evening swims. He says it is for safety.“
+- Rowan erfährt teobalt_x_gold_column („He keeps a column in gold ink about Freddie's swims, her times and her facts; he says it …“)
+- $tf_stage = 1
+
+**Figuren (Anzahl Redezeilen):** teobalt (23), freddie (4), baylee (1)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `tf_pointed` → `tf_advice` (Tag 4)
+- `tf_teased` → `tf_advice` (Tag 4)
+- `tf_silent` → `tf_advice` (Tag 4)
+<!-- GEN:END -->

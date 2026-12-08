@@ -2,7 +2,7 @@
 
 ## Nicht ins Repository: Tests, Audits, Berichte, Dokumentation
 
-Ins Git-Projekt gehört **nur, was zum Spiel selbst gehört** (Server, Client, `cards/`, `data/`, Bau-/Prüfskripte, `test/` für `npm test`, `bot/`, `skilltest/`, `deploy/`, `electron/`). **Niemals** committen: Niche-/Repro-Tests samt Harness (`docs/niche-tests/**`), alles unter `docs/`, Audit-Tabellen, Nacht-/Skilltest-Berichte, Markdown-Dokus/Briefs/Notizen (außer `CLAUDE.md`, `README.md`, `cards/effects/CARD_API.md`), Berichtsdateien (`*.trail.json`, `*_report.csv`). Sie bleiben lokal beim Arbeitenden und sind per `.gitignore` ausgeschlossen — auch Subagenten und Worktrees halten sich daran (Ergebnisse in den Bericht, nicht ins Repo). Was für andere wichtig ist, gehört als Kommentar ins betroffene Kartenskript oder knapp in `cards/effects/CARD_API.md`.
+Ins Git-Projekt gehört **nur, was zum Spiel selbst gehört** (Server, Client, `cards/`, `data/`, Bau-/Prüfskripte, `test/` für `npm test`, `bot/`, `skilltest/`, `deploy/`, `electron/`). **Niemals** committen: Niche-/Repro-Tests samt Harness (`docs/niche-tests/**`), alles unter `docs/`, Audit-Tabellen, Nacht-/Skilltest-Berichte, Markdown-Dokus/Briefs/Notizen (außer `CLAUDE.md`, `README.md`, `cards/effects/CARD_API.md` und dem Schreibsystem der Kampagne `academy/writing/**`), Berichtsdateien (`*.trail.json`, `*_report.csv`). Sie bleiben lokal beim Arbeitenden und sind per `.gitignore` ausgeschlossen — auch Subagenten und Worktrees halten sich daran (Ergebnisse in den Bericht, nicht ins Repo). Was für andere wichtig ist, gehört als Kommentar ins betroffene Kartenskript oder knapp in `cards/effects/CARD_API.md`.
 
 ## Bugfixes: Fehlerbeschreibung für den Discord-Kanal (MoniaBot)
 
@@ -35,6 +35,10 @@ Bugfix-Note: _alice-shared | Summons no longer stay on the board after their own
     Die Zeilen gehören in die Nachricht des Commits, der die Änderung enthält (bei Squash-Merge in die Squash-Nachricht); Skip-Zeilen in der Nachricht eines reinen Merge-Commits wirken nicht, weil er keine eigene Änderung trägt.
   * **Eine zu Unrecht geschriebene `Bugfix-Note` lässt sich nicht mehr durch einen späteren Skip zurücknehmen.** Das Ziel erscheint dann im Bugfix-Kanal (der Bot zeigt eine Karte mit Note auch ohne erkannte Skript-Änderung) — im Zweifel die Meldung dort löschen; vor dem Merge lässt sich der Commit-Text noch korrigieren.
     Einen Skip also nur in dem Commit schreiben, der selbst kein Bugfix ist — nie in dem Commit, der den echten Fehler behebt.
+
+## Kampagne „Pixel Academy“ (`academy/`): Schreibsystem
+
+Wer Story-, Freetime- oder Figurentext der Kampagne schreibt oder ändert, arbeitet mit dem Schreibsystem `academy/writing/` (Einstieg: `academy/writing/README.md`). **Vor dem Schreiben** das Briefing ziehen und ganz lesen: `node academy/tools/writing/brief.js <karten-id>` (bzw. `--new …` / `--freetime <figur>`). **Danach** die Szenenkarte (`writing/scenes/…`) und die betroffenen Figurenakten (`writing/characters/<id>/profile.md`) von Hand nachziehen und `node academy/tools/writing/sync.js` laufen lassen. `npm test` (`test/academy-writing.test.js`) schlägt fehl, solange eine erzählte Szene keine Karte hat, ein erzeugter Block veraltet ist oder ein Handteil noch `TODO` enthält. Das gilt auch für reine Code-Änderungen an Szenen (Flags, Optionen): danach `sync.js`.
 
 ## Kampagne „Pixel Academy“ (`academy/`): amerikanische Schreibweise
 

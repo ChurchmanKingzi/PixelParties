@@ -1,0 +1,246 @@
+---
+id: anni
+kind: profile
+---
+
+# Anneliese "Anni" Brandt — Profil
+
+> Grundlage: Bibel `cast.CAST.anni` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
+
+## Kern
+TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+
+## Stimme
+TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+
+## Dialogproben
+TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+
+## Geheimnisse
+TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+
+## Wünsche und Ängste
+TODO
+
+## Stärken und Schwächen
+TODO
+
+## Haltung zu Rowan nach Stufe
+TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+
+## Wissenstore
+TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+
+## Kontinuität
+TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+
+## Beziehungen
+TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus Bibel und Code
+
+**Stammdaten (Bibel):** 19 J. · f · CM · spectral S3 · Deck „Man's Best Friends (Loyals)“ · nicht romanceable
+
+### Auftritte in erzählten Szenen (9)
+
+- Tag 1 08:30 · `meet_anni` (character/optional, 99 Zeilen)
+- Tag 1 13:56 · `pl_r1_opponents` (spine/mandatory, 6 Zeilen)
+- Tag 1 14:30 · `placement_r2` (spine/optional, 3 Zeilen)
+- Tag 1 14:40 · `pl_r2_opponents` (spine/mandatory, 3 Zeilen)
+- Tag 2 · `rl_teammates` (spine/optional, 3 Zeilen)
+- Kurzauftritte (1–2 Zeilen): `meet_tomi`, `ferry_arrival`, `pl_r1_watch`, `or_tour_rare_tower_talks`
+
+### Kennenlernen (`met_anni`)
+
+- **Sicher** kennengelernt in: `pl_r1_opponents` (Tag 1). Ab dann stellt sich Anneliese "Anni" Brandt **nie wieder vor**.
+- Möglich auch in: `placement_r2` (Tag 1), `meet_anni` (Tag 1), `pl_r1_opponents` (Tag 1), Freetime anni, `rl_teammates` (Tag 2)
+
+### Was Rowan über Anneliese "Anni" Brandt erfahren kann (57 Fakten)
+
+Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
+
+- `anni_habit` [habit] citing the paragraph number of whatever has just been broken — **sicher**: `ferry_arrival` (Tag 1), `pl_r1_opponents` (Tag 1); *möglich*: `meet_tomi` (Tag 1); `placement_r2` (Tag 1) [Sieg]; `meet_anni` (Tag 1); `pl_r1_watch` (Tag 1)
+- `anni_x_anime` [hobby] She watches Detective Conan to note procedural errors, and Spy x Family for the dog. — *möglich*: Freetime bex [wenn !!s.vars && s.vars.bxr_who === id && s.vars.bxr_k === key]
+- `anni_x_blushes` [tic] When she is flustered a flush climbs out of her collar and she speaks faster. — *möglich*: `meet_anni` (Tag 1) [Option „"I know the uniform guide by heart. It says nothing about rain jackets.…]; `meet_anni` (Tag 1) [Option „"He's offering four to one on which paragraph he is. You've just told t…]; `meet_anni` (Tag 1) [Option „"What is that booklet, exactly? You've hardly looked up from it."“ › we…]; `meet_anni` (Tag 1) [Option „"You could ask her how it's done."“]
+- `anni_x_cart_register` [habit] On town Saturdays she keeps the Tower's cart register, and does not accept 'elsewhere' as a destination. — *möglich*: Freetime anni
+- `anni_x_dorm` [history] She lives in the Spectral Tower. — *möglich*: `ferry_docks` (Tag 1)
+- `anni_x_head_judge` [plan] She means to become a head judge whom nobody can charm. — *möglich*: `meet_anni` (Tag 1) [Option „"What is that booklet, exactly? You've hardly looked up from it."“ › we…]
+- `anni_x_hesitation` [tic] She hates hesitating over a ruling and writes it down whenever she does. — **sicher**: `pl_r1_opponents` (Tag 1); *möglich*: `pl_r2_opponents` (Tag 1) [wenn !R2W(s)]
+- `anni_x_judge_circle` [hobby] She signed the Judge Circle first, on the top line (Mondays at seven, Seminar Room 2B: 'bring a ruling you got wrong'). — *möglich*: Freetime anni; Freetime anni [wenn s.day === 8 && s.minutes < 1140]; Freetime anni [wenn !(s.day === 8 && s.minutes < 1140)]; Freetime zeynep [wenn !!s.flags["met_" + id]]
+- `anni_x_judging_track` [history] She is on the Auxiliary judging track and lives in the Spectral Tower. — *möglich*: `meet_anni` (Tag 1); `meet_anni` (Tag 1) [wenn !met_anni]; `pl_r1_opponents` (Tag 1) [wenn !s.flags["met_" + id]]
+- `anni_x_keeps_count` [habit] On nights out she keeps count of the Tower's residents, in case they need collecting, and finds it restful to know where everyone is. — *möglich*: Freetime anni; Freetime anni [Option „"Do you ever take a day off?"“]
+- `anni_x_knows_nobody` [history] She came to the Academy knowing nobody and finds it simpler when she knows what she is for. — *möglich*: `meet_anni` (Tag 1) [Option „"What is that booklet, exactly? You've hardly looked up from it."“ › we…]
+- `anni_x_noor_calls` [relation] She and Noor Al-Sayed, the year's other judge, have agreed to check each other's calls: Noor asks what a rule is for, Anni where it is written. — *möglich*: Freetime anni
+- `anni_x_prompter` [plan] The theater asked her to be its prompter, someone who knows every line and says nothing until it is needed; she is considering it. — *möglich*: Freetime anni [Option „"Joining anything else?"“]
+- `anni_x_suite_three` [history] She has suite three in the Spectral Tower. — *möglich*: `meet_anni` (Tag 1)
+- `anni_x_very_thin` [body] She is extremely thin; her jacket hangs from her shoulders as if from a hanger. — *möglich*: `meet_anni` (Tag 1)
+- `anni_1` [trait] She has appointed herself monitor of the Spectral first-year floor and walks the corridor at ten each night. — *möglich*: `meet_anni` (Tag 1); Freetime jessica; Freetime anni
+- `anni_2` [trait] She carries a red pen and writes people up, legibly, with the paragraph number — though some people she only tells. — **sicher**: `ferry_arrival` (Tag 1), `pl_r1_opponents` (Tag 1); *möglich*: `meet_tomi` (Tag 1); `meet_anni` (Tag 1); `meet_anni` (Tag 1) [Option „"Are you going to report all eleven?"“]; Freetime anni; +2
+- `anni_3` [trait] She attends parties in order to note infractions, and stays to the end. — **offen**
+- `anni_4` [trait] Her rule booklets are filed by edition, and she can tell you what changed in each. — **sicher**: `pl_r1_opponents` (Tag 1); *möglich*: `meet_anni` (Tag 1) [Option „"What is that booklet, exactly? You've hardly looked up from it."“ › we…]; Freetime anni
+- `anni_5` [trait] Her deck is a pack of loyal dogs, each named after a famous jurist. — **offen**
+- `anni_6` [trait] She checks on the fourteen-year-old two doors down every night before lights out. — *möglich*: Freetime anni
+- `anni_7` [trait] Her father is a customs officer at a port, and she grew up hearing who had tried to get what past him. — *möglich*: `meet_anni` (Tag 1) [Option „"Why write it all down? Who is going to read it?"“ › wenn !chat_anni_1]
+- `anni_8` [trait] One shelf of books in her suite is turned spine-inward. — **offen**
+- `anni_9` [trait] She has written four hundred pages of something under another name, and nobody on the island has read a line of it. — **offen**
+- `anni_10` [trait] Nobody has seen her eat a proper meal. At the Mess she takes a tray, cuts something very small, and leaves most of it; asked, she has always 'eaten earlier'. — *möglich*: Freetime anni; Freetime anni [Option „Offer her a skewer from the next stall.“]
+- `anni_x_charter_misprint` [event] She found a misprint on page nine of the Charter ('shall' for 'may') and informed the council in writing. — *möglich*: Freetime anni [wenn s.day > 2 || s.minutes >= 600]
+- `anni_x_collar_count` [event] On the ferry she miscounted the red collars by one: Rowan, without a jacket. She hadn't decided whether he counted. — *möglich*: Freetime anni [Option „"Bring the one from the ferry."“ › wenn !!(s.scenesDone && s.scenesDone…]
+- `anni_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1) [wenn PL_PH(s) === p]; Freetime anni
+- `anni_x_placement_r1` [event] She lost to Inya in her first placement game. — **sicher**: `pl_r1_opponents` (Tag 1); *möglich*: `pl_r1_opponents` (Tag 1) [Option „"What's the book saying?"“ › wenn PL_OVER(s, "inya", 1)]
+- `anni_x_week1_rise` [event] On the first printed sheet she moved four places up. — *möglich*: Freetime anni
+- `anni_x_admires_hana` [opinion] She admires Ms Kirishima's judging and wants to learn how she does it. — *möglich*: `meet_anni` (Tag 1)
+- `anni_x_never_checked` [opinion] 'A judge who has never been wrong is only a judge who has never been checked.' — *möglich*: Freetime anni [Option „"Do you ever get one wrong?"“]
+- `anni_x_no_play_near_tables` [opinion] She will not play within sight of a judged table, though she admits no rule forbids it; she is drafting one. — *möglich*: `meet_anni` (Tag 1)
+- `anni_x_penalty_is_information` [opinion] She asked Ms. Kirishima whether a penalty is a punishment; the answer, 'A penalty is information', has stayed with her. — *möglich*: Freetime anni [Option „"Did you get to ask Ms. Kirishima anything?"“ › wenn !!(s.scenesDone &&…]
+- `anni_x_rules_protect` [opinion] She believes rules are how people who are not charming are protected from people who are. — *möglich*: `meet_anni` (Tag 1) [Option „"Why write it all down? Who is going to read it?"“ › wenn !chat_anni_1]
+- `anni_x_wary_of_gideon` [opinion] She distrusts Gideon's courtesy, which she finds colder than charm, and keeps her own account of what he does. — *möglich*: `meet_anni` (Tag 1); `meet_anni` (Tag 1) [Option „"Why write it all down? Who is going to read it?"“ › wenn !chat_anni_1 …]
+- `anni_want` [want, tief] To be a judge nobody can charm — and, in an entirely separate compartment, to be swept off her feet. — **offen**
+- `anni_fear` [fear, tief] Being laughed at: the manuscript read aloud in the cafeteria. — **offen**
+- `anni_like_1` [like] Rules kept without being asked — **offen**
+- `anni_like_2` [like] Being told she was right, afterwards, by someone who doubted her — **offen**
+- `anni_like_3` [like] Punctuality, tidy uniforms, proper good-nights — **offen**
+- `anni_like_4` [like] Old-fashioned courtesy, especially when she pretends not to notice — **offen**
+- `anni_like_5` [like] Dogs — *möglich*: `meet_anni` (Tag 1) [Option „"Do you play, or only judge?"“ › wenn !chat_anni_3]
+- `anni_like_6` [like] Being asked what she is reading and having her evasion respected — **offen**
+- `anni_like_7` [like] Being walked back to her door — **offen**
+- `anni_like_8` [like] Honesty about an infraction — **offen**
+- `anni_dislike_1` [dislike] Charm used to get out of things — *möglich*: `meet_anni` (Tag 1) [Option „"Why write it all down? Who is going to read it?"“ › wenn !chat_anni_1]; Freetime anni [Option „"If I ever get a penalty, I'll just smile at you."“]
+- `anni_dislike_2` [dislike] Being called a snitch or a robot — *möglich*: `meet_anni` (Tag 1) [Option „"Why write it all down? Who is going to read it?"“ › wenn !chat_anni_1 …]; Freetime anni [Option „"You know every edition by heart? That's a bit robotic."“]; Freetime anni [Option „"How is the Tower's first night going?"“ › Option „"Remind me never to …]; Freetime anni [Option „"Careful. People will start calling you a snitch."“]
+- `anni_dislike_3` [dislike] Mess — *möglich*: Freetime anni [Option „"Does anyone read page nine?"“ › wenn s.day > 2 || s.minutes >= 600 › O…]
+- `anni_dislike_4` [dislike] Anyone touching the spine-inward shelf — **offen**
+- `anni_dislike_5` [dislike] Teasing about blushing — *möglich*: Freetime anni [Option „"Joining anything else?"“ › Option „"Prompter? You should be on stage. …]
+- `anni_dislike_6` [dislike] Favouritism — **offen**
+- `anni_dislike_7` [dislike] Being asked what her parents do, in that tone — **offen**
+- `anni_dislike_8` [dislike] Comments about her plate or her size — **offen**
+- `anni_dislike_9` [dislike] Being watched while she eats — **offen**
+- `anni_secret` [secret, tief] Anneliese Brandt is the daughter of a customs officer at a port and a notary's clerk, raised in a household where the day's dinner conversation was who had tried to smuggle what. She absorbed two convictions: that rules are the only protection ordinary people have against the charming and the rich, and that the charming and the rich will always try it on. She is at the Academy to become a head judge, and she is conscientious to a degree other students find comic: floor monitor by self-appointment, red pen, paragraph numbers. She is not a prig by nature. She is shy, was mocked at school for being 'the policeman's daughter', and discovered that a rule booklet is something to hold on to in a room full of people who all seem to know how to talk to one another. Her spotless Spectral collar is from a judging scholarship, not family money, and she is braced every day for someone to say so.
+And she has a secret life. The shelf turned spine-inward is romance novels — eighty of them, shipped in a crate marked REFERENCE — and under the name 'Liese von Silberau' she has written four hundred pages of one herself: a sweeping, earnest, rather good story about a customs inspector and a smuggler. She would die if it were found. Contradiction: the island's sternest hall monitor is its most hopeless romantic, and half the infractions she writes up are things her own heroines do in chapter three. She disapproves of Ashton Beaumont-Lyle so thoroughly because he is, word for word, a cad from one of her books. She admires Teobalt Fullington — a man with a rota — with what really is professional respect.
+She and Noor Al-Sayed are the first year's two judges-to-be and regard each other with wary esteem: Noor loves what rules are for, Anni loves that they are written down. Hana Kirishima, who sees a younger and more frightened version of her own classroom armor, is gently trying to teach her that a penalty is information, not punishment. She watches over Georgie's door at night with complete seriousness.
+Plot use: she writes everything down. Her infraction book is an accidental log of who was out after hours, where, with whom — including, from Day 27, a first-year {H=@near?who sits outside|from} bungalow 7 noted again and again on the cliff path at 02:10 'standing; no infraction identified'. As a judge on duty she can also do the one formal thing that exposes it: require a player to state his name for the record. She would do it without hesitation, because that is the procedure, and has no idea what would happen. Someone has to like the hall monitor, discover the novelist, and keep both secrets.
+PLAYER-CRUSH (CORE 9.8): Anni has `crush: rowan`, secretly, from the first week: the Wildcard is exactly the kind of Hero she writes. She cites him for small infractions in order to have a reason to talk to him, and none of those citations reaches the book. Her route is deliberately easier and faster to START than most (the first two steps ask little, and her affinity rises readily); the later steps keep their weight. Play it honestly: interest, concealed and flustered — never instant devotion; she denies it if challenged.
+And she barely eats. Anni is extremely thin and lives on almost nothing: black tea, a dry roll, a few bites taken alone in her suite on a schedule she has written down like everything else. Why is left open for now (GM: decide later, or let Rowan never quite learn it). What is fixed: it is not vanity and not a diet; she does not talk about it, does not call it anything, and has a ready, polite lie for every meal ('I ate earlier', 'I am not hungry yet'). It began somewhere around the school canteen where she was 'the policeman's daughter', and food is now the one thing in her life no one else gets to rule on. Handling: never played for laughs, never shown as attractive or admirable, no numbers (weights, portions, calories). Nobody fixes it with one speech. Someone who notices and stays — brings two cups of tea and drinks one, eats with her where no one is watching, does not comment on her plate — earns more trust than anything else she guards. If it gets worse (fainting in a long tournament day is the obvious crisis), it goes to the school nurse and a grown-up, not to a student's private heroics. — **offen**
+- `anni_deck` [deck] Plays Man's Best Friends (Loyals). — *möglich*: `placement_r2` (Tag 1); `meet_anni` (Tag 1) [Option „"Do you play, or only judge?"“ › wenn !chat_anni_3]
+
+### Was Anneliese "Anni" Brandt über Rowan erfahren kann
+
+- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — **sicher** `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1); `ferry_docks` (Tag 1)
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — **sicher** `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1); `meet_anni` (Tag 1); Freetime anni [Option „"Bring the one from the ferry."“ › wenn !!(s.scenesDone && s.…]
+- `tomi_2` He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday. — `meet_tomi` (Tag 1)
+- `rowan_x_ferry_table` How his game at the ferry lounge table went (against Inya or Gideon, won or lost). — `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_rowan_vs_inya` (Tag 1) [Niederlage]; `table_challenge_gideon` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Niederlage]
+- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1)
+- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — `ferry_docks` (Tag 1)
+- `rowan_deck` Plays Gather That Storm!. — `placement_r2` (Tag 1)
+- `rowan_x_fast_deck` His deck is very fast; he finishes games long before most tables. — `placement_r2` (Tag 1); `pl_r1_opponents` (Tag 1) [wenn !s.flags["met_" + id]]
+- `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — `placement_r2` (Tag 1)
+- `rowan_x_quiet_face` His face is quiet and very hard to read. — `meet_anni` (Tag 1) [Option „"Do you play, or only judge?"“ › wenn !chat_anni_3 › Option „…]
+- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `meet_anni` (Tag 1) [Option „"She said 'noted' when I told her my hands shake."“ › wenn ne…]
+
+### Affection zu Rowan
+
+- Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("anni", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
+- Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
+- Quellen (51):
+  - +1 `placement_r2` (Tag 1) „A proper game“ [Sieg]
+  - +1 `placement_r2` (Tag 1) „A proper game“ [Niederlage]
+  - +1 `meet_anni` (Tag 1) „Explained, did not argue“ [Option „"I haven't been issued one. The letter says it's waiting on the island.…]
+  - +2 `meet_anni` (Tag 1) „Knew where it was written“ [Option „"I know the uniform guide by heart. It says nothing about rain jackets.…]
+  - +1 `meet_anni` (Tag 1) „Asked which category“ [Option „"Are you going to report all eleven?"“]
+  - +2 `meet_anni` (Tag 1) „Told her honestly“ [Option „"He's offering four to one on which paragraph he is. You've just told t…]
+  - +2 `meet_anni` (Tag 1) „Minded the blank too“ [Option „"No. But I couldn't tell you which rule it broke."“]
+  - +1 `meet_anni` (Tag 1) „Pointed her the right way“ [Option „"Ask her, not me."“]
+  - +1 `meet_anni` (Tag 1) „Asked before acting“ [Option „"Would it be against anything if I did?"“]
+  - +1 `meet_anni` (Tag 1) „Asked her opinion“ [Option „"What would you do?"“]
+  - +1 `meet_anni` (Tag 1) „Asked after the list“ [Option „"How is the list?"“ › wenn !anni_list_asked]
+  - +2 `meet_anni` (Tag 1) „Asked for the story“ [Option „"Why write it all down? Who is going to read it?"“ › wenn !chat_anni_1 …]
+  - +1 `meet_anni` (Tag 1) „Asked whom she meant“ [Option „"Why write it all down? Who is going to read it?"“ › wenn !chat_anni_1 …]
+  - +1 `meet_anni` (Tag 1) „Asked whom she meant“ [Option „"Why write it all down? Who is going to read it?"“ › wenn !chat_anni_1 …]
+  - +2 `meet_anni` (Tag 1) „Asked the hard one“ [Option „"Why write it all down? Who is going to read it?"“ › wenn !chat_anni_1 …]
+  - +2 `meet_anni` (Tag 1) „Did not laugh“ [Option „"What is that booklet, exactly? You've hardly looked up from it."“ › we…]
+  - +2 `meet_anni` (Tag 1) „Took her seriously“ [Option „"What is that booklet, exactly? You've hardly looked up from it."“ › we…]
+  - -1 `meet_anni` (Tag 1) „Asked whether she writes“ [Option „"What is that booklet, exactly? You've hardly looked up from it."“ › we…]
+  - +2 `meet_anni` (Tag 1) „Did not smile“ [Option „"Do you play, or only judge?"“ › wenn !chat_anni_3 › Option „Keep your …]
+  - -1 `meet_anni` (Tag 1) „Said she didn't seem the type“ [Option „"Do you play, or only judge?"“ › wenn !chat_anni_3 › Option „"Dogs! Tha…]
+  - +1 `meet_anni` (Tag 1) „Asked which dogs“ [Option „"Do you play, or only judge?"“ › wenn !chat_anni_3 › Option „"What sort…]
+  - +2 `meet_anni` (Tag 1) „Said so honestly“ [Option „"Do you play, or only judge?"“ › wenn !chat_anni_3 › Option „"I didn't …]
+  - +2 `meet_anni` (Tag 1) „Told her to ask“ [Option „"You could ask her how it's done."“]
+  - +2 `meet_anni` (Tag 1) „Was honest at the table“ [Option „"She said 'noted' when I told her my hands shake."“ › wenn nerve_admitt…]
+  - +1 Freetime anni „Remembered my question“ [Option „"Did you get to ask Ms. Kirishima anything?"“ › wenn !!(s.scenesDone &&…]
+  - -1 Freetime anni „Called me a robot“ [Option „"You know every edition by heart? That's a bit robotic."“]
+  - +1 Freetime anni „Asked about the ruling, not the score“ [Option „"Which ruling did you hesitate over?"“]
+  - -1 Freetime anni „Commented on my supper“ [Option „"Eaten earlier? You should still have something."“]
+  - +1 Freetime anni „Held the corner“ [Option „"Need a hand with the tape?"“]
+  - -1 Freetime anni „Joked about being on her list“ [Option „"How is the Tower's first night going?"“ › Option „"Remind me never to …]
+  - +1 Freetime anni „Took the misprint seriously“ [Option „"What's the misprint?"“ › wenn s.day > 2 || s.minutes >= 600]
+  - -1 Freetime anni „Waved the misprint away“ [Option „"What's the misprint?"“ › wenn s.day > 2 || s.minutes >= 600 › Option „…]
+  - -1 Freetime anni „Dog-eared her copy of the Charter“ [Option „"Does anyone read page nine?"“ › wenn s.day > 2 || s.minutes >= 600 › O…]
+  - -1 Freetime anni „Told me to knock twice“ [Option „"Just knock twice. Nobody's going to mind."“]
+  - +1 Freetime anni „Offered to walk down with me“ [Option „"Walk down with me afterwards. You can keep the time."“]
+  - +1 Freetime anni „Held the reference copy open“ [Option „Hold the heavy reference copy flat for her.“]
+  - -1 Freetime anni „Suggested I correct the copies myself“ [Option „"Why not just fix the little copies yourself? You've got the pen."“]
+  - +1 Freetime anni „Kept the sign with me“ [Option „Sit at the other end of the bench and say nothing at all.“]
+  - -1 Freetime anni „Teased me about the timer“ [Option „"You're relaxing with a timer? That's very you."“]
+  - +1 Freetime anni „Asked how it went“ [Option „"Which of you won?"“]
+  - -1 Freetime anni „Teased me about blushing“ [Option „"Are you blushing?"“]
+  - -1 Freetime anni „Tried charm on me“ [Option „"If I ever get a penalty, I'll just smile at you."“]
+  - +1 Freetime anni „Remembered the ferry“ [Option „"Bring the one from the ferry."“ › wenn !!(s.scenesDone && s.scenesDone…]
+  - -1 Freetime anni „Teased her about blushing“ [Option „"Joining anything else?"“ › Option „"Prompter? You should be on stage. …]
+  - +1 Freetime anni „Asked why, not who“ [Option „"Why not report them?"“]
+  - -2 Freetime anni „Used the word snitch“ [Option „"Careful. People will start calling you a snitch."“]
+  - -1 Freetime anni „Called me a sheepdog“ [Option „"Seven still here? Go on, round them up."“]
+  - +1 Freetime anni „Stayed and watched the lanterns“ [Option „Just stand with her and watch the lanterns.“]
+  - +1 Freetime anni „Asked about her Sunday“ [Option „"Do you ever take a day off?"“]
+  - +1 Freetime anni „Said well played“ [Option „"Four places. Well played."“]
+  - -1 Freetime anni „Measured me against Miss Santa“ [Option „"Four places? Georgie went up forty-three."“ › wenn !!s.flags["met_" + …]
+
+### Grundhaltungen (Wissenskatalog `relBase`)
+
+- ashton>anni +2 ab Tag 3 „friends“: The dear prefect of the second floor. He has left a rose on her rule booklet twice and been written up for both.
+- georgie>anni +2 ab Tag 2 „friends“: Anni says good night properly and looks under the bed if asked.
+- teobalt>anni +2 ab Tag 10 „friends“: The most reliable volunteer on the list, and the only one who fills in the form correctly.
+- noor>anni -1 ab Tag 4 „rivals“: Miss Brandt is never wrong on the text and sometimes wrong on the purpose. They share the judging track and a running tally of who was righ…
+- gideon>anni -2 ab Tag 5 „distrusts“: A floor monitor with a red pen and a notebook of who is in the corridor at night. Inconvenient.
+- saoirse>anni -3 ab Tag 9 „enemies“: The wee policewoman. Saoirse signs the slips with a flourish and has started collecting them.
+- hana>anni +2 ab Tag 4 „mentor“: She recognizes the armor: it is her own, ten sizes too stiff. She is trying to loosen it gently.
+- mika>anni +1 ab Tag 13 „teammates“: The strict one from the tower names her dogs after judges. Mika thinks she is adorable and has not said so.
+- anni>teobalt +2 ab Tag 10 „friends“: A man with a rota and a clean collar: she attends every volunteer day and regards him with what she has classified, correctly, as professio…
+- anni>noor -1 ab Tag 4 „rivals“: The other judge of the year. Noor asks what a rule is for; Anni asks where it is written. They check each other's calls.
+- anni>hana +2 ab Tag 4 „protégé“: Ms Kirishima is what a judge should be. She has also said, twice, that a penalty is information.
+- anni>mika +1 ab Tag 13 „teammates“: They play the same dogs and floor-judge the shop's Saturdays. Mika has never once been on time and never once been wrong.
+- anni>gideon -2 ab Tag 5 „distrusts“: The suite two doors down keeps hours that are not in any timetable. It is in the book.
+- anni>saoirse -3 ab Tag 9 „enemies“: Bare feet at a sanctioned table: forty-one entries, all ignored.
+- anni>georgie +2 ab Tag 2 „friends“: She checks on the door of suite 1 every night at ten and has never missed one.
+- anni>ashton -2 ab Tag 3 „distrusts“: A cad from chapter three, word for word. Six entries, mostly roses in the lift.
+- anni>lucas +2 ab Tag 4 „protégé“: He countersigns her infraction slips and has quietly withdrawn eleven of them. She finds him maddening and correct.
+- anni>sebastian -2 ab Tag 10 „distrusts“: The vice-president applies the rules unevenly and smiles while he does it. It is in the book, with the dates.
+- anni>tavita +2 ab Tag 14 „protégé“: The head proctor withdraws a slip only after reading it, and has never once laughed at the red pen.
+- anni>thandi +2 ab Tag 4 „protégé“: The junior warden reads her corridor reports all the way through. Nobody else does.
+- lucas>anni +2 ab Tag 4 „mentor“: Miss Brandt knows every paragraph. He is trying, very gently, to slow down the red pen.
+- sebastian>anni +2 ab Tag 10 „friends“: The one first-year who cites him to his face with the paragraph. He countersigns her slips unusually fast.
+- tavita>anni +2 ab Tag 14 „mentor“: Trains the first-year proctors. He has asked Miss Brandt, mildly, to let the first one be free.
+- thandi>anni +2 ab Tag 4 „mentor“: The first-year in S3 walks the corridor at ten and hands in a written report nobody asked for. Thandi reads every line.
+- zeynep>anni +2 ab Tag 12 „mentor“: Brings a red pen to the scorer's table. Zeynep has lent her a black one and explained the difference.
+- barnaby>anni +2 ab Tag 0 „friends“: Anni read his entire regulation book aloud to him and found two errors. He has never been happier.
+
+Änderungen in Szenen:
+- Haltung anni→gideon -1 (Declined a challenger on the color of her collar) — `lounge_first` (Tag 1)
+- Haltung anni→tomi -1 (Offered odds on which paragraph she would cite) — `meet_anni` (Tag 1) [Option „"He's offering four to one on which paragraph he is…]
+- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+
+### Flags rund um Anneliese "Anni" Brandt (gesetzt → gelesen)
+
+- `anni_list_asked` ← `meet_anni` (Tag 1) → `meet_anni` (Tag 1)
+- `chal_anni_no` ← `meet_anni` (Tag 1) → nirgends gelesen
+- `pl2_anni` ← `pl_r2_opponents` (Tag 1) → Logik in 47-placement-afternoon.js
+- `rel_anni_noor` ← Freetime anni → nirgends gelesen
+- `tomi_anni_odds` ← `meet_tomi` (Tag 1) → `meet_anni` (Tag 1)
+
+Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
+<!-- GEN:END -->

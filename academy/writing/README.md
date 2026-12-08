@@ -1,0 +1,151 @@
+# Schreibsystem der Kampagne „Pixel Academy“
+
+Dieses Verzeichnis ist das Gedächtnis der Kampagne für alle, die Story- oder Freetime-Text schreiben (Menschen und Agenten).
+Es soll drei Dinge sichern:
+
+1. **Wissen wird geerbt.** Jede neue Szene kennt, was vorher passiert ist und was der Spieler entschieden hat. Nichts wird wiederholt, nichts widerspricht dem Früheren, niemand stellt sich zweimal vor.
+2. **Der Ton bleibt gleich.** Neue Szenen klingen wie die alten.
+3. **Figuren haben Tiefe.** Jede Klassenkameradin und jeder Klassenkamerad hat eine eigene Akte mit Stimme, Geheimnissen, Wissensständen und Freetime-Plan.
+
+Der Code (`academy/src/*.js`) bleibt die Wahrheit über das, was im Spiel steht. Dieses Verzeichnis beschreibt ihn: Fakten über den Code erzeugt `sync.js`, die Deutung (Kurzfassung, Kanon, Ton) schreiben Menschen und Agenten von Hand.
+
+## Aufbau
+
+```
+academy/writing/
+  README.md        Regeln und Lesepflicht (diese Datei)
+  STYLE.md         Ton und Prosa: Erzählstimme, Rowan, Humor, Rhythmus, Tonanker je Szenenart
+  FREETIME.md      Regeln für Freetime-Gespräche (Phasen, Affection-Stufen, Wissenstore, Zeilenvorrat)
+  MAIN_PLOT.md     Makroplot (von Hand) + Verlauf des Hauptplots (erzeugt aus den main-Karten)
+  STRUCTURE.md     Makrostruktur: Akt → Tag → Block → Szene, mit Kurzfassung und Flags (erzeugt)
+  SYSTEMS.md       Mechanik-Module ohne Erzählstrang (Jobs, Handel, Ladder …; erzeugt)
+  scenes/a<Akt>/d<Tag>/<id>.md     eine Szenenkarte je Erzähleinheit
+  scenes/rahmen/<id>.md            tägliche Rahmenszenen (Schlafen, Abendessen …)
+  characters/<id>/profile.md       Figurenakte (Klassenkameraden): Stimme, Geheimnisse, Haltung, Wissen, Affection
+  characters/<id>/freetime.md      nur für Freetime-Arbeit: Orte, Gesprächsstufen, Zeilenvorrat, Abdeckung
+academy/tools/writing/
+  sync.js    erzeugt/aktualisiert alles Erzeugte; --check prüft (läuft in npm test)
+  brief.js   Briefing: Lesestoff und Zustand für genau eine Szene
+  state.js   Zustand einer Figur an Tag N (Kennenlernen, Affection-Spanne, sicheres/mögliches Wissen)
+```
+
+**Vorrang bei Widersprüchen:** `plot.CANON` der Bibel > übrige Bibel (`academy/pa-data.json`) > Code > Szenenkarten > Figurenakten. Wer einen Widerspruch findet, behebt ihn an der unteren Stelle oder fragt den Spielgestalter.
+
+## Begriffe
+
+**Szenenkarte (Erzähleinheit).** Eine Karte deckt eine oder mehrere Code-Szenen ab (`covers:`), die zusammen *eine* Szene für den Spieler bilden. Das sind zum Beispiel alle Zuschau-Szenen einer Placement-Runde oder alle Tag-1-Gespräche mit einer Figur. Jede erzählte Code-Szene gehört zu genau einer Karte; `sync.js --check` prüft das.
+
+**`strand`: wozu die Szene gehört.**
+
+| Wert | Bedeutung | Beispiel |
+|---|---|---|
+| `main` | Hauptplot: die Mysterien und die Akt-Handlung (Bibel `plot.ACTS`, `MYSTERIES`, `CANON`) | Arc 1 „Keep Off“ (Umbra House, Viktor) |
+| `spine` | Schuljahr: Pflichtereignisse des Kalenders, die alle erleben | Fähre, Placements, Orientation, Bonfire, Night Market |
+| `side` | Nebenplot: eigene Stränge mit Anfang und Ende | Freyas Abende, Sammy & Fiona, Teobalt & Freddie, Romance-Route |
+| `character` | Figurenszene: Kennenlernen, Gespräche, Begegnungen einer Figur | `meet_nathan` |
+| `frame` | Rahmen: wiederkehrende Abläufe | Schlafen, Abendessen |
+
+**`duty`: sieht der Spieler die Szene sicher?**
+
+| Wert | Bedeutung | Wissen daraus |
+|---|---|---|
+| `mandatory` | Pflicht: läuft auf jedem Pfad (fest ausgelöst, nicht ablehnbar) | **sicher**, soweit ohne Bedingung |
+| `branch` | Verzweigung: genau eine von mehreren Fassungen läuft (z. B. das Date mit der gewählten Partnerin) | möglich |
+| `skippable` | wird angeboten, kann aber abgelehnt, verpasst oder übersprungen werden | möglich |
+| `optional` | nur, wenn der Spieler sie aufsucht (Figur ansprechen, Ort besuchen) | möglich |
+
+„Sicheres Wissen“ (Pflichtkarte, Wirkung ohne Bedingung) darf jede spätere Szene voraussetzen. Alles andere muss im Code mit `KNOWS(s, "<fakt>")`, einem Flag oder `BONDV` abgefragt werden.
+
+**`thread`** (freiwillig): Name eines Fadens, der mehrere Karten verbindet, z. B. `umbra`, `freya-nights`, `sammy-fiona`, `teobalt-freddie`, `romance`, `rally`, `placement`, `orientation`. `brief.js` legt bei einem Faden alle früheren Karten desselben Fadens vor.
+
+**`day` / `time` / `block`:** Tag (`5`), Spanne für frei liegende Szenen (`7-20`) oder `rahmen`; Startzeit `HH:MM`; Block innerhalb des Tages (z. B. „Fähre“, „Ankunft“, „Placement-Nachmittag“, „Abend“). Die Datei liegt im Ordner ihres (ersten) Tages; `sync.js` verschiebt sie, wenn sich `day` ändert.
+
+## Lesepflicht: erst das Briefing
+
+Vor jedem Schreiben das Briefing ziehen und **ganz** lesen. Es nennt die Pflichtlektüre in der richtigen Reihenfolge und druckt Vorgeschichte, Akt-Regeln und den Zustand aller beteiligten Figuren:
+
+```bash
+node academy/tools/writing/brief.js <karten-id>                                             # bestehende Szene überarbeiten/erweitern
+node academy/tools/writing/brief.js --new --day 14 --strand side --thread sammy-fiona --cast sammy,fiona   # neue Szene
+node academy/tools/writing/brief.js --freetime nathan --day 10                              # Freetime einer Figur
+```
+
+| Aufgabe | Pflichtlektüre (Briefing stellt sie zusammen) |
+|---|---|
+| Hauptplot-Szene (`main`) | README, STYLE, **ganzes** MAIN_PLOT.md, alle früheren `main`-Karten (im Briefing), Karten ±1 Tag, Akten aller Beteiligten, Code der zwei Szenen davor |
+| Schuljahr-, Neben- oder Figurenszene | README, STYLE, MAIN_PLOT.md bis zum Tag, Karten ±1 Tag, alle früheren Karten desselben `thread`, frühere Szenen mit denselben Figuren, Akten der Beteiligten, Code der zwei Szenen davor |
+| Freetime einer Figur | README, STYLE, FREETIME.md, `profile.md` + `freetime.md` der Figur, ihr Freetime-Code, MAIN_PLOT.md bis zum Tag |
+| Mechanik (Jobs, Handel …) | Kopfkommentar der Datei (SYSTEMS.md), Akte der beteiligten Figur |
+
+Wer eine Figur **nicht** schreibt, muss ihre Akte nicht lesen. Wer **keine** Freetime schreibt, liest keine `freetime.md`.
+
+## Regeln gegen Drift
+
+1. **Kein zweites Kennenlernen.** Steht in der Akte oder im Briefing „kennt Rowan: sicher“, stellt sich die Figur nicht mehr vor und wird nicht neu eingeführt. Bei „vielleicht“ braucht die Szene zwei Fassungen (`met_<id>`).
+2. **Kein Wiedererzählen.** Was Rowan **sicher** weiß, wird nicht erklärt, sondern vorausgesetzt („wie sie neulich sagte …“) oder weitergeführt. Mögliches Wissen nur hinter `KNOWS`.
+3. **Entscheidungen haben Folgen.** Unter „Liest“ in der Karte und unter „Festgelegt“ der früheren Karten steht, was der Spieler entschieden haben kann. Eine Szene, die eine Figur betrifft, prüft die Flags dieser Figur aus früheren Szenen und reagiert darauf: mindestens eine Zeile, besser eine eigene Fassung. Ignorieren ist ein Fehler.
+4. **Nichts Neues erfinden, wo Offenes wartet.** Neue Fakten über eine Figur zuerst aus den „offenen“ Fakten ihrer Akte nehmen (noch nirgends erzählt). Erst wenn nichts passt, neu erfinden und sofort eintragen (Wissenskatalog + Akte).
+5. **Ton übernehmen, nicht beschreiben.** Vor dem Schreiben die Tonvorlage aus dem Briefing (Code der Szenen davor) lesen und Rhythmus, Satzlänge und Humorlage übernehmen; STYLE.md gilt immer.
+6. **Akt-Grenzen.** `mustNotHint` des Akts (im Briefing) ist hart. Was dort steht, wird nicht angedeutet.
+7. **Figuren klingen wie in ihrer Akte.** Stimme und Dialogproben in `profile.md`, Grundlage `voice`/`lines` der Bibel. Wer eine Zeile schreibt, die so in keiner Probe klingen könnte, prüft sie noch einmal.
+
+## Nach dem Schreiben (Pflicht)
+
+1. **Szenenkarte schreiben/ergänzen.** Neue Szene: Karte anlegen (oder `sync.js` legt sie mit TODOs an) und **alle** Handabschnitte füllen. Bei Änderungen „Festgelegt“ nachziehen.
+2. **Wissen eintragen.** Neues Wissen im Code mit `LEARN`/`TELL`/`WITNESS` markieren und im Wissenskatalog eintragen (`academy/data/knowledge/*.json`, dann `python3 academy/tools/knowledge.py`).
+3. **Akten nachziehen.** Neue Fakten, Running Gags, Zusagen, Konflikte in den Abschnitt „Kontinuität“ bzw. „Wissenstore“ der betroffenen `profile.md`.
+4. **Prüfen:** `node academy/tools/writing/sync.js`, dann `npm test` bzw. mindestens `node academy/tools/writing/sync.js --check`, `node academy/tools/check.js <ids>`, `python3 academy/tools/knowledge_check.py`, `node academy/tools/exits.js`, `python3 academy/tools/us_spelling.py --dry`.
+
+`npm test` schlägt fehl, solange eine erzählte Code-Szene keine Karte hat, ein erzeugter Block veraltet ist oder irgendwo noch `TODO` im Handteil steht.
+
+## Format einer Szenenkarte
+
+```markdown
+---
+id: umb_rope
+title: Viktor sucht jemanden, der ein Seil hält
+day: 7-20
+time: "18:30"
+block: Abend
+strand: main
+duty: skippable
+thread: umbra
+covers: [umb_rope]
+status: ok
+---
+
+# Viktor sucht jemanden, der ein Seil hält
+
+## Kurzfassung
+Ein bis drei Sätze, was passiert – aus Rowans Sicht, mit den wichtigsten Abzweigungen.
+
+## Festgelegt
+- Jede Tatsache, die ab hier Kanon ist (Namen, Zahlen, Orte, wer was gesehen hat).
+- Jede Folge einer Entscheidung, in Prosa: „Sagt Rowan zu (umb_rope_yes), gilt er für Viktor als jemand, der keine Fragen stellt.“
+- Wer was jetzt weiß (auch NPC über NPC).
+
+## Ton
+Ein bis zwei Sätze: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+
+## Offene Fäden
+- Was die Szene anstößt und später aufgegriffen werden muss (oder „keine“).
+
+<!-- GEN:BEGIN … -->
+… erzeugt: Code-Szenen mit Fundstelle, Auslöser, gelesene Flags/Wissen samt Herkunft, Entscheidungen mit Folgen,
+Wirkungen, Figuren, und welche späteren Szenen lesen, was hier entsteht.
+<!-- GEN:END -->
+```
+
+Sprache: Kartentext, Titel und Akten auf Deutsch; Zitate aus dem Spiel wörtlich auf Englisch. Spieltext selbst bleibt amerikanisches Englisch (`CLAUDE.md`).
+
+## Werkzeuge im Überblick
+
+| Befehl | Zweck |
+|---|---|
+| `node academy/tools/writing/brief.js …` | Briefing (siehe oben) |
+| `node academy/tools/writing/state.js <figur> --day N` | Zustand einer Figur an Tag N |
+| `node academy/tools/writing/sync.js [--check]` | Karten, Struktur, Akten aktualisieren / prüfen |
+| `node academy/tools/dump.js <szene…>` | Code-Szene als lesbares Drehbuch |
+| `node academy/tools/flags.js <szene…>` | welche Flags eine Szene setzt/liest und wer sie sonst nutzt |
+| `python3 academy/tools/knowledge_report.py --char <id> [--day N] [--open]` | Wissenskatalog einer Figur |
+| `node academy/tools/talkplaces.js <tag> --all` | wo Figuren an einem Tag stehen |

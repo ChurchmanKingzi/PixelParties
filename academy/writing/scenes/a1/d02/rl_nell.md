@@ -1,0 +1,87 @@
+---
+id: rl_nell
+title: TODO
+day: 2
+time: 
+block: 
+strand: spine
+duty: optional
+covers: [rl_nell, rl_nell_vigo, rl_nell_maeve, rl_nell_clem, rl_nell_look_0, rl_nell_look_1, rl_nell_look_2, rl_nell_look_3, rl_nell_look_4, rl_nell_look_5]
+status: neu
+---
+
+# TODO Titel
+
+## Kurzfassung
+TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+
+## Festgelegt
+- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+
+## Ton
+TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+
+## Offene Fäden
+- TODO (oder „keine“)
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (10, zusammen ~2083 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_nell` — 97i-rally-nell.js:69 · ~320 Wörter
+- `rl_nell_vigo` — 97i-rally-nell.js:101 · ~100 Wörter
+- `rl_nell_maeve` — 97i-rally-nell.js:112 · ~103 Wörter
+- `rl_nell_clem` — 97i-rally-nell.js:122 · ~82 Wörter
+- `rl_nell_look_0` — 97i-rally-nell.js · ~252 Wörter
+- `rl_nell_look_1` — 97i-rally-nell.js · ~247 Wörter
+- `rl_nell_look_2` — 97i-rally-nell.js · ~247 Wörter
+- `rl_nell_look_3` — 97i-rally-nell.js · ~238 Wörter
+- `rl_nell_look_4` — 97i-rally-nell.js · ~246 Wörter
+- `rl_nell_look_5` — 97i-rally-nell.js · ~248 Wörter
+
+**Auslöser:**
+- Platz `w_well_court` (nell) → `rl_nell`
+- Platz `w_well_court` (vigo) → `rl_nell_vigo`
+- Platz `w_well_court` (maeve) → `rl_nell_maeve`
+- Platz `w_well_court` (clementine) → `rl_nell_clem`
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- nichts
+
+**Entscheidungen des Spielers:**
+- `rl_nell` Auswahl
+  - „"Ready. Go and hide."“
+  - „"Not yet."“
+- `rl_nell_look_0` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn (st(s).offer || []).length > 0]
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+- `rl_nell_look_1` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn (st(s).offer || []).length > 0]
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+- `rl_nell_look_2` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn (st(s).offer || []).length > 0]
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+- `rl_nell_look_3` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn (st(s).offer || []).length > 0]
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+- `rl_nell_look_4` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn (st(s).offer || []).length > 0]
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+- `rl_nell_look_5` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn (st(s).offer || []).length > 0]
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+  - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- keine
+
+**Figuren (Anzahl Redezeilen):** nell (42), victoria (22), ashton (14), vigo (4), maeve (3), clementine (3)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- nirgends (noch)
+<!-- GEN:END -->

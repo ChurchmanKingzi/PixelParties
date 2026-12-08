@@ -1,0 +1,119 @@
+---
+id: meet_maisie
+title: TODO
+day: 1
+time: "08:00"
+block: 
+strand: character
+duty: optional
+covers: [ferry_maisie, chat_maisie_ferry, chal_maisie]
+status: neu
+---
+
+# TODO Titel
+
+## Kurzfassung
+TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+
+## Festgelegt
+- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+
+## Ton
+TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+
+## Offene Fäden
+- TODO (oder „keine“)
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (3, zusammen ~1786 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_maisie` — 38-rows.js:3 · ~785 Wörter
+- `chat_maisie_ferry` — 38-rows.js:120 · ~793 Wörter
+- `chal_maisie` — 46-isle-challenge.js:91 · ~208 Wörter
+
+**Auslöser:**
+- Platz `ferry_deck` (maisie) → `ferry_maisie`
+- aufgerufen von `chat_row_b4` in `row_b4` (Tag 1)
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `follow_baylee` ← `ferry_prologue` (Tag 1)
+- `follow_nathan` ← `ferry_prologue` (Tag 1)
+- `met_maisie` ← `row_b4` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `tod_night` (Tag 3); +4
+- `fiona_ferry_candle` ← `meet_fiona` (Tag 1) [Option „Crouch and cup your hands round the lantern.“]
+- `met_fiona` ← `row_b4` (Tag 1); `placement_r2` (Tag 1); `supper_call` (Tag 1); `meet_fiona` (Tag 1); +5
+
+**Entscheidungen des Spielers:**
+- `ferry_maisie` Auswahl
+  - „"Are you allowed to take the ship apart?"“ → Affection maisie +1 (Fair question, fairly asked)
+  - „"What's wrong with it?"“ → Rowan erfährt maisie_like_4 („Questions about how it works“); Affection maisie +2 (Asked what was wrong)
+  - „Hold the lamp cage steady for her.“ → Rowan erfährt maisie_like_2 („An extra pair of hands that does what it is told“); Affection maisie +2 (Held the cage)
+- `ferry_maisie` Auswahl
+  - „"Rowan Vance. They're still finding me one."“
+  - „"Voltage? Is that your real name?"“ → Rowan erfährt maisie_x_real_surname („Voltage really is on her birth certificate: her dad says it's destiny, her mother says it…“)
+  - „"Rowan Vance. Table tech — you mend the holo-tables?"“ → Rowan erfährt maisie_dislike_6 („Secrecy about how things work“); Affection maisie +1 (Knew what table tech is)
+- `ferry_maisie` Auswahl
+  - „"Online, mostly. I've never sat at a real table."“ → maisie erfährt von Rowan rowan_x_first_table („He had never played on a physical table in front of people before the placements.“); Affection maisie +2 (Told her straight)
+  - „"Whatever wins. What about you?"“ → Rowan erfährt maisie_4 („Her deck is a row of machines that borrow against the future and has to win before the de…“); Affection maisie +1 (Asked about the bill)
+- `ferry_maisie` Auswahl
+  - „"What have you found now?"“ (nur wenn !chat_maisie_ferry_done)
+  - „"Is the lamp still behaving?"“ (nur wenn chat_maisie_ferry_done) → Rowan erfährt maisie_x_talks_to_machines („She talks to machines like animals: pats a mended lamp and says good morning to it so it …“)
+  - „Leave her to the davit.“
+- `chat_maisie_ferry` Auswahl [Option „"Those are welding goggles. Did you bring them just for the ferry?"“ › wenn !chat…]
+  - „"What does an eleven-year-old weld?"“
+  - „"Where does an eleven-year-old get welding goggles?"“
+- `chat_maisie_ferry` Auswahl [Option „"Those are welding goggles. Did you bring them just for the ferry?"“ › wenn !chat…]
+  - „"Did it work?"“
+  - „"What did your dad say?"“ → Rowan erfährt maisie_x_dad_watched („When she built her first projector, her dad docked her pocket money, then stood watching …“)
+- `chat_maisie_ferry` Auswahl [Option „"Table tech. What do you actually want to do with it?"“ › wenn !chat_maisie_ferry…]
+  - „"Solid light? Is that even possible?"“ → Rowan erfährt maisie_dislike_2 („Being told to stop without being told why“)
+  - „"Why hands?"“
+  - „"The dog. You want to pat the dog off the side of the van."“ (nur wenn chat_maisie_ferry_1) → Affection maisie +1 (Remembered the dog)
+- `chat_maisie_ferry` Auswahl [Option „"Table tech. What do you actually want to do with it?"“ › wenn !chat_maisie_ferry…]
+  - „"It's not daft. The way you say it, it's a when."“
+  - „"It's a bit daft. I'd still queue to see it."“
+- `chat_maisie_ferry` Auswahl [Option „"Do you mend everything you walk past?"“ › wenn !chat_maisie_ferry_3]
+  - „"You could offer."“
+  - „"Maybe she likes striking the matches."“
+- `chat_maisie_ferry` Auswahl
+  - „"Those are welding goggles. Did you bring them just for the ferry?"“ (nur wenn !chat_maisie_ferry_1) → Rowan erfährt maisie_x_goggles („She has had her welding goggles since she was eleven; she took them off a shed hook and w…“); Rowan erfährt maisie_5 („She grew up in a scrapyard up north and built her first projector from a car headlamp at …“); Affection mai…
+  - „"Table tech. What do you actually want to do with it?"“ (nur wenn !chat_maisie_ferry_2) → Rowan erfährt maisie_x_holo_flat („She thinks every hologram she has seen, the island's included, is flat and flickering: 'a…“); Rowan erfährt maisie_want („To shake hands with a hologram she built.“), maisie_3 („She wants to make a hologram solid enough to t…
+  - „"Do you mend everything you walk past?"“ (nur wenn !chat_maisie_ferry_3) → Rowan erfährt maisie_2 („She fixes anything that is put down near her, including things that were not broken.“); Rowan erfährt maisie_x_asks_first („She tries not to mend other people's things unasked, ever since next door's doorbell came…“); Notiz maisie: „M…
+  - „"I'll leave you to it. Mind the bucket."“
+- `chal_maisie` Auswahl
+  - „Hold it still.“ (nur wenn { const k = w && w.stake; if (!k) return true; if (k.coins && (s.coins || 0) < k.coins) return false; if (k.card && !OW…) → Affection maisie +1 (Held the joint); maisie erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“)
+  - „"I'd better not. My hands aren't that steady."“ → maisie erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“)
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- Rowan erfährt maisie_2 („She fixes anything that is put down near her, including things that were not broken.“) (`ferry_maisie`)
+- Rowan erfährt maisie_habit („asking 'hold that a sec' and handing over whatever she is carrying“) (`ferry_maisie`)
+- Rowan erfährt maisie_x_table_tech („She is a table tech on the Auxiliary track and wears the black jacket open over her overa…“) (`ferry_maisie`)
+- maisie erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) (`ferry_maisie`)
+- lernt maisie kennen (Maisie Voltage) (`ferry_maisie`)
+- +maisie_ferry_met (`ferry_maisie`)
+- Rowan erfährt maisie_x_talks_to_machines („She talks to machines like animals: pats a mended lamp and says good morning to it so it …“) (`ferry_maisie`)
+- nathan erfährt von Rowan maisie_2 („She fixes anything that is put down near her, including things that were not broken.“) — wenn follow_nathan (`ferry_maisie`)
+- baylee erfährt von Rowan maisie_2 („She fixes anything that is put down near her, including things that were not broken.“) — wenn follow_baylee (`ferry_maisie`)
+- $ferry_talked += 1 (`ferry_maisie`)
+- +chat_maisie_ferry_done (`chat_maisie_ferry`)
+- Rowan erfährt maisie_habit („asking 'hold that a sec' and handing over whatever she is carrying“) (`chal_maisie`)
+- Rowan erfährt maisie_1 („She has a workbench of projector parts on her bungalow porch, running off an extension co…“) — Sieg (`chal_maisie`)
+- Affection maisie +1 (Knew his own machine) — Sieg (`chal_maisie`)
+- Notiz maisie: „Lost a game to you on the island, before the placements.“ — Sieg › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_maisie`)
+- Rowan erfährt maisie_1 („She has a workbench of projector parts on her bungalow porch, running off an extension co…“) — Niederlage (`chal_maisie`)
+- Affection maisie +1 (Played on the bench) — Niederlage (`chal_maisie`)
+- Notiz maisie: „Beat you in a game on the island, before the placements.“ — Niederlage › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_maisie`)
+- +chal_maisie_done (`chal_maisie`)
+- +chal_maisie_no (`chal_maisie`)
+- Rowan erfährt maisie_x_northern_talk („She talks broad northern: 'love', 'owt', 'summat', 'me dad'.“) (`chal_maisie`)
+
+**Figuren (Anzahl Redezeilen):** maisie (61), baylee (2), nathan (1)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `maisie_ferry_met` → `row_b4` (Tag 1), `tod_night` (Tag 3), Logik in 42-truth-or-dare.js
+- weiß `maisie_x_talks_to_machines` („She talks to machines like animals: pats a mended lamp and says good …“) → Freetime teobalt
+- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- weiß `maisie_3` („She wants to make a hologram solid enough to touch, and talks about i…“) → Freetime maisie
+- `maisie_ferry_holo` → `row_b4` (Tag 1), Freetime maisie
+- weiß `maisie_1` („She has a workbench of projector parts on her bungalow porch, running…“) → `meet_teobalt` (Tag 1)
+<!-- GEN:END -->

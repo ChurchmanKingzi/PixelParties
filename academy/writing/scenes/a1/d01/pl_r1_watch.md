@@ -1,0 +1,170 @@
+---
+id: pl_r1_watch
+title: TODO
+day: 1
+time: "13:56"
+block: 
+strand: spine
+duty: optional
+covers: [plw1_nathan-hedda, plw1_baylee-trixie, plw1_tobias-ed, plw1_fiona-sammy, plw1_leona-dmitri, plw1_freya-viktor, plw1_eberhart-junho, plw1_noor-marit, plw1_eloise-mikoto, plw1_branden-maisie, plw1_freddie-tomi, plw1_inya-anni, plw1_jessica-ashton, plw1_gideon-livvie, plw1_sunny-rafa, plw1_pippa-victoria, plw1_teobalt-cas, plw1_georgie-magnus, pla1_baylee-trixie, pla1_gideon-livvie, pla1_leona-dmitri, pla1_sunny-rafa, pla1_eberhart-junho, pla1_noor-marit, pla1_pippa-victoria, pla1_eloise-mikoto, pla1_georgie-magnus, pla1_teobalt-cas, pla1_freya-viktor]
+status: neu
+---
+
+# TODO Titel
+
+## Kurzfassung
+TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+
+## Festgelegt
+- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+
+## Ton
+TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+
+## Offene Fäden
+- TODO (oder „keine“)
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (29, zusammen ~1008 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `plw1_nathan-hedda` — 47-placement-afternoon.js · ~15 Wörter
+- `plw1_baylee-trixie` — 47-placement-afternoon.js · ~20 Wörter
+- `plw1_tobias-ed` — 47-placement-afternoon.js · ~23 Wörter
+- `plw1_fiona-sammy` — 47-placement-afternoon.js · ~15 Wörter
+- `plw1_leona-dmitri` — 47-placement-afternoon.js · ~17 Wörter
+- `plw1_freya-viktor` — 47-placement-afternoon.js · ~31 Wörter
+- `plw1_eberhart-junho` — 47-placement-afternoon.js · ~15 Wörter
+- `plw1_noor-marit` — 47-placement-afternoon.js · ~14 Wörter
+- `plw1_eloise-mikoto` — 47-placement-afternoon.js · ~12 Wörter
+- `plw1_branden-maisie` — 47-placement-afternoon.js · ~16 Wörter
+- `plw1_freddie-tomi` — 47-placement-afternoon.js · ~18 Wörter
+- `plw1_inya-anni` — 47-placement-afternoon.js · ~14 Wörter
+- `plw1_jessica-ashton` — 47-placement-afternoon.js · ~8 Wörter
+- `plw1_gideon-livvie` — 47-placement-afternoon.js · ~20 Wörter
+- `plw1_sunny-rafa` — 47-placement-afternoon.js · ~12 Wörter
+- `plw1_pippa-victoria` — 47-placement-afternoon.js · ~13 Wörter
+- `plw1_teobalt-cas` — 47-placement-afternoon.js · ~27 Wörter
+- `plw1_georgie-magnus` — 47-placement-afternoon.js:710 · ~131 Wörter
+- `pla1_baylee-trixie` — 47-placement-afternoon.js · ~77 Wörter
+- `pla1_gideon-livvie` — 47-placement-afternoon.js · ~55 Wörter
+- `pla1_leona-dmitri` — 47-placement-afternoon.js · ~55 Wörter
+- `pla1_sunny-rafa` — 47-placement-afternoon.js · ~53 Wörter
+- `pla1_eberhart-junho` — 47-placement-afternoon.js · ~28 Wörter
+- `pla1_noor-marit` — 47-placement-afternoon.js · ~62 Wörter
+- `pla1_pippa-victoria` — 47-placement-afternoon.js · ~41 Wörter
+- `pla1_eloise-mikoto` — 47-placement-afternoon.js · ~31 Wörter
+- `pla1_georgie-magnus` — 47-placement-afternoon.js · ~23 Wörter
+- `pla1_teobalt-cas` — 47-placement-afternoon.js · ~44 Wörter
+- `pla1_freya-viktor` — 47-placement-afternoon.js · ~118 Wörter
+
+**Auslöser:**
+- Platz `trial_dome` (nathan) → `plw1_nathan-hedda`
+- Platz `trial_dome` (hedda) → `plw1_nathan-hedda`
+- Platz `trial_dome` (baylee) → `plw1_baylee-trixie`
+- Platz `trial_dome` (trixie) → `plw1_baylee-trixie`
+- Platz `trial_dome` (tobias) → `plw1_tobias-ed`
+- Platz `trial_dome` (ed) → `plw1_tobias-ed`
+- Platz `trial_dome` (fiona) → `plw1_fiona-sammy`
+- Platz `trial_dome` (sammy) → `plw1_fiona-sammy`
+- Platz `trial_dome` (leona) → `plw1_leona-dmitri`
+- Platz `trial_dome` (dmitri) → `plw1_leona-dmitri`
+- Platz `trial_dome` (freya) → `plw1_freya-viktor`
+- Platz `trial_dome` (viktor) → `plw1_freya-viktor`
+- Platz `trial_dome` (eberhart) → `plw1_eberhart-junho`
+- Platz `trial_dome` (junho) → `plw1_eberhart-junho`
+- Platz `trial_dome` (noor) → `plw1_noor-marit`
+- Platz `trial_dome` (marit) → `plw1_noor-marit`
+- Platz `trial_dome` (eloise) → `plw1_eloise-mikoto`
+- Platz `trial_dome` (mikoto) → `plw1_eloise-mikoto`
+- Platz `trial_dome` (branden) → `plw1_branden-maisie`
+- Platz `trial_dome` (maisie) → `plw1_branden-maisie`
+- Platz `trial_dome` (freddie) → `plw1_freddie-tomi`
+- Platz `trial_dome` (tomi) → `plw1_freddie-tomi`
+- Platz `trial_dome` (inya) → `plw1_inya-anni`
+- Platz `trial_dome` (anni) → `plw1_inya-anni`
+- Platz `trial_dome` (jessica) → `plw1_jessica-ashton`
+- … und 34 weitere
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `georgie_bench_promise` ← `meet_georgie` (Tag 1) [Option „"Would it help to have a friendly face on the benches?"“]
+- `pl_georgie_bench` ← `pl_r2_watch` (Tag 1) [wenn georgie_bench_promise]; `pl_r3_watch` (Tag 1) [wenn georgie_bench_promise]
+
+**Entscheidungen des Spielers:**
+- `pla1_freya-viktor` Auswahl
+  - „"And when they aren't?"“
+  - „"What are you reading?"“
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- Rowan erfährt hedda_deck („Plays Elven Vanguard (Elven).“) (`plw1_nathan-hedda`)
+- +plw1_nathan-hedda (`plw1_nathan-hedda`)
+- Rowan erfährt trixie_deck („Plays Bzzz-BOOM (Bomblebees).“), trixie_4 („Her deck is a swarm of bees that explode, and she apologizes to each one.“) (`plw1_baylee-trixie`)
+- +plw1_baylee-trixie (`plw1_baylee-trixie`)
+- Rowan erfährt tobias_x_back_to_wall („He sits with his hood up and his back to the wall.“), ed_x_dome_bird („He spent the placements watching for a small brown bird in the roof of the domes.“) (`plw1_tobias-ed`)
+- +plw1_tobias-ed (`plw1_tobias-ed`)
+- Rowan erfährt sammy_x_admires_fiona („He admires Fiona's whole way of being and wants to know how she does it; he insists it is…“) (`plw1_fiona-sammy`)
+- +plw1_fiona-sammy (`plw1_fiona-sammy`)
+- Rowan erfährt leona_2 („Her deck wins by taking cards out of the opponent's deck and playing them better than the…“), dmitri_4 („His deck does nothing until its moon is full, and then does everything.“) (`plw1_leona-dmitri`)
+- +plw1_leona-dmitri (`plw1_leona-dmitri`)
+- Rowan erfährt freya_x_announces_deck („She tells her opponent exactly what her deck will do before the first card, and then does…“), freya_deck („Plays Glacier (Mischief Militia: freeze).“), viktor_12 („He collects true crime: strange, unsolved murder cases that he tells flat, like a weather…“) (`plw1_freya-viktor`)
+- +plw1_freya-viktor (`plw1_freya-viktor`)
+- Rowan erfährt junho_x_notes_games („He notes every turn of a game on his tablet and goes over it afterward.“) (`plw1_eberhart-junho`)
+- +plw1_eberhart-junho (`plw1_eberhart-junho`)
+- Rowan erfährt marit_1 („She narrates her own duels aloud, with voices for each Creature.“), marit_habit („a theatrical exclamation ('Behold!', 'Alas!') to launch a turn“), noor_habit („'To be precise —' before a correction“), noor_deck („Plays Countdown (Doom Clock).“) (`plw1_noor-marit`)
+- +plw1_noor-marit (`plw1_noor-marit`)
+- Rowan erfährt eloise_x_paints_hand („She paints the time and little notes on the back of her hands.“), mikoto_x_apologizes („He apologizes constantly: to people, to a gull, to his own stomach.“), eloise_habit („stopping mid-sentence to stare at a color and name it“) (`plw1_eloise-mikoto`)
+- +plw1_eloise-mikoto (`plw1_eloise-mikoto`)
+- Rowan erfährt branden_x_plays_standing („He plays standing up and counts his turns out loud.“), maisie_x_ta_love („She calls everybody 'love' and says 'ta' for thanks.“) (`plw1_branden-maisie`)
+- +plw1_branden-maisie (`plw1_branden-maisie`)
+- Rowan erfährt freddie_x_swimmer („She swims; she came to the first supper with her hair still wet.“), freddie_x_deck („Her deck leans on Silent Water Mizune; she says Mizune does everything.“), tomi_deck („Plays Free Port.“) (`plw1_freddie-tomi`)
+- +plw1_freddie-tomi (`plw1_freddie-tomi`)
+- Rowan erfährt anni_habit („citing the paragraph number of whatever has just been broken“) (`plw1_inya-anni`)
+- +plw1_inya-anni (`plw1_inya-anni`)
+- Rowan erfährt ashton_x_eyes_jessica („He still watches Jessica Montclair when he thinks nobody notices.“) (`plw1_jessica-ashton`)
+- +plw1_jessica-ashton (`plw1_jessica-ashton`)
+- Rowan erfährt gideon_1 („He wears white gloves at all times except when shuffling.“) (`plw1_gideon-livvie`)
+- +plw1_gideon-livvie (`plw1_gideon-livvie`)
+- Rowan erfährt sunny_x_sport („She treats every round like a race and warms up for it.“) (`plw1_sunny-rafa`)
+- +plw1_sunny-rafa (`plw1_sunny-rafa`)
+- Rowan erfährt pippa_x_camera („She carries a camera everywhere and labels its gear with her name.“) (`plw1_pippa-victoria`)
+- +plw1_pippa-victoria (`plw1_pippa-victoria`)
+- Rowan erfährt teobalt_x_pocket_watch („He plays with a pocket watch open on the felt and plays the clock.“), cas_1 („He commentates whatever is in front of him, in a caster's voice, whether or not anyone is…“), cas_2 („He wears a clip-on microphone that is usually not plugged into anything.“), cas_x_the_box („When he commentates he calls himself 'the box'.“) (`plw1_teobalt-cas`)
+- +plw1_teobalt-cas (`plw1_teobalt-cas`)
+- Rowan erfährt georgie_2 („Her dragon plush is called Ember and sits on the table edge at every match.“) (`plw1_georgie-magnus`)
+- Rowan erfährt magnus_x_logs („He logs every game and number on his tablet, and finds it hard not to look at it.“) (`plw1_georgie-magnus`)
+- georgie erfährt von Rowan rowan_x_georgie_bench („He kept his promise and sat at the side of the bench while Georgie played her placements.“) — wenn georgie_bench_promise && !pl_georgie_bench (`plw1_georgie-magnus`)
+- Affection georgie +2 (Kept his word about the bench) — wenn georgie_bench_promise && !pl_georgie_bench (`plw1_georgie-magnus`)
+- +pl_georgie_bench — wenn georgie_bench_promise (`plw1_georgie-magnus`)
+- Rowan erfährt georgie_x_table („At a table her shyness vanishes; she plays in short, exact game language.“), hana_5 („She looks out for the fourteen-year-old prodigy with a fierceness that surprises people.“) (`plw1_georgie-magnus`)
+- +plw1_georgie-magnus (`plw1_georgie-magnus`)
+- lernt trixie kennen (Trixie Hollis) — wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)] (`pla1_baylee-trixie`)
+- Rowan erfährt baylee_x_placement_r1 („He beat Trixie in his first placement game.“), trixie_x_placement_r1 („She lost to Baylee in her first placement game.“), baylee_x_yup („He answers most things with a single 'yup'.“) (`pla1_baylee-trixie`)
+- +pla1_baylee-trixie (`pla1_baylee-trixie`)
+- Rowan erfährt gideon_x_placement_r1 („He beat Livvie in his first placement game.“), livvie_x_placement_r1 („She lost to Gideon in her first placement game.“), livvie_x_tracks_results („She keeps a pencil column of every result in both domes, and works out ranks before they …“) (`pla1_gideon-livvie`)
+- +pla1_gideon-livvie (`pla1_gideon-livvie`)
+- Rowan erfährt leona_x_placement_r1 („She beat Dmitri in her first placement game.“), dmitri_x_placement_r1 („He lost to Leona in his first placement game.“), leona_x_people_forget_her („People forget her face, or are not sure they have met her; she finds it restful.“), leona_2 („Her deck wins by taking cards out of the opponent's deck and playing them better than the…“), dmitri_4 („His deck does nothing until its moon is full, and then does everything.“) (`pla1_leona-dmitri`)
+- +pla1_leona-dmitri (`pla1_leona-dmitri`)
+- Rowan erfährt sunny_x_placement_r1 („She beat Rafa in her first placement game.“), rafa_x_placement_r1 („He lost to Sunny in his first placement game.“), rafa_x_shares_food („He carries food about and offers it to everyone who walks past.“), sunny_x_sport („She treats every round like a race and warms up for it.“) (`pla1_sunny-rafa`)
+- +pla1_sunny-rafa (`pla1_sunny-rafa`)
+- Rowan erfährt eberhart_x_placement_r1 („He beat Jun-ho in his first placement game.“), junho_x_placement_r1 („He lost to Eberhart in his first placement game.“), junho_x_notes_games („He notes every turn of a game on his tablet and goes over it afterward.“), eberhart_habit („a short, correct bow of the head in place of hello, thank you or goodbye“) (`pla1_eberhart-junho`)
+- +pla1_eberhart-junho (`pla1_eberhart-junho`)
+- lernt noor kennen (Noor Al-Sayed) — wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)] (`pla1_noor-marit`)
+- Rowan erfährt noor_x_reads_twice („She reads everything twice, to the end, before she reacts.“) — wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)] (`pla1_noor-marit`)
+- Rowan erfährt noor_x_placement_r1 („She beat Marit in her first placement game.“), marit_x_placement_r1 („She lost to Noor in her first placement game.“), marit_1 („She narrates her own duels aloud, with voices for each Creature.“) (`pla1_noor-marit`)
+- +pla1_noor-marit (`pla1_noor-marit`)
+- Rowan erfährt pippa_x_placement_r1 („She beat Victoria in her first placement game.“), victoria_x_placement_r1 („She lost to Pippa in her first placement game.“), pippa_x_camera („She carries a camera everywhere and labels its gear with her name.“), victoria_x_parasol („She carries a lace parasol for the sun, and in case the sea tries anything.“) (`pla1_pippa-victoria`)
+- +pla1_pippa-victoria (`pla1_pippa-victoria`)
+- Haltung mikoto→eloise +1 (She was kind about his slow, apologetic play) (`pla1_eloise-mikoto`)
+- Rowan erfährt eloise_x_placement_r1 („She beat Mikoto in her first placement game.“), mikoto_x_placement_r1 („He lost to Eloise in his first placement game.“), eloise_x_paints_hand („She paints the time and little notes on the back of her hands.“), mikoto_x_apologizes („He apologizes constantly: to people, to a gull, to his own stomach.“) (`pla1_eloise-mikoto`)
+- … und 13 weitere
+
+**Figuren (Anzahl Redezeilen):** trixie (6), dmitri (4), livvie (4), cas (4), freya (4), junho (3), marit (3), noor (3), mikoto (3), sunny (3), pippa (3), ed (2), leona (2), viktor (2), eberhart (2), eloise (2), anni (2), gideon (2), rafa (2), victoria (2), teobalt (2), baylee (2), magnus (2), hedda (1), nathan (1), tobias (1), fiona (1), sammy (1), branden (1), maisie (1), freddie (1), tomi (1), inya (1), ashton (1), jessica (1), georgie (1)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `plw1_pippa-victoria` → `pl_r2_watch` (Tag 1)
+- `plw1_teobalt-cas` → `pl_r3_watch` (Tag 1)
+- `pl_georgie_bench` → `pl_r2_watch` (Tag 1), `pl_r3_watch` (Tag 1), `pl_r3_opponents` (Tag 1), Logik in 47-placement-afternoon.js
+- `plw1_georgie-magnus` → `pl_r2_watch` (Tag 1)
+- `pla1_pippa-victoria` → `pl_r2_watch` (Tag 1)
+- `pla1_freya-viktor` → `pl_r2_opponents` (Tag 1)
+<!-- GEN:END -->

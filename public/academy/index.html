@@ -1951,6 +1951,10 @@ const CHAL_ME = (t) => (t && t.charAt(0) === "\"") ? [{ say: "rowan", text: t }]
 const COINS = (n) => (s) => (s.coins || 0) >= n;
 const OWNS = (s, card, rar) => { rar = rar || "uncommon"; const o = (s.owned || {})[card] || {}; return (o[rar] || 0) > 0; };
 const AFFV = (id, n) => (s) => ((s.vars && s.vars["aff_" + id]) || 0) >= n;
+// Affection-STUFE einer Figur (wie das People-Fenster, _tail.html stageOf): 0 Stranger (≤25), 1 Friendly (≤50), 2 Friend (≤75), 3 Trusted.
+// Für Freetime-Zeilen je Stufe (academy/writing/FREETIME.md): { when: BONDV("nathan", 2), t: "…" } oder text: (s) => BOND(s, "nathan") >= 2 ? … : ….
+const BOND = (s, id) => { const A = (typeof DATA !== "undefined" && DATA && DATA.startAff) || {}; const v = (A[id] != null ? A[id] : A["default"] != null ? A["default"] : 8) + ((s && s.vars || {})["aff_" + id] || 0); return v <= 25 ? 0 : v <= 50 ? 1 : v <= 75 ? 2 : 3; };
+const BONDV = (id, n) => (s) => BOND(s, id) >= n;
 const WAGER_OK = (w) => (s) => { const k = w && w.stake; if (!k) return true;
   if (k.coins && (s.coins || 0) < k.coins) return false;
   if (k.card && !OWNS(s, k.card, k.rarity)) return false;

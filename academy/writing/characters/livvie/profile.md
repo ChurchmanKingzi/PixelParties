@@ -1,0 +1,293 @@
+---
+id: livvie
+kind: profile
+---
+
+# Olivia "Livvie" Thana — Profil
+
+> Grundlage: Bibel `cast.CAST.livvie` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
+
+## Kern
+TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+
+## Stimme
+TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+
+## Dialogproben
+TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+
+## Geheimnisse
+TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+
+## Wünsche und Ängste
+TODO
+
+## Stärken und Schwächen
+TODO
+
+## Haltung zu Rowan nach Stufe
+TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+
+## Wissenstore
+TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+
+## Kontinuität
+TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+
+## Beziehungen
+TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus Bibel und Code
+
+**Stammdaten (Bibel):** 18 J. · f · GD · commons B3 · Deck „Crystal Gifts (Crystals)“ · nicht romanceable
+
+### Auftritte in erzählten Szenen (16)
+
+- Tag 1 08:00 · `meet_livvie` (character/optional, 129 Zeilen)
+- Tag 1 08:30 · `meet_tomi` (character/optional, 4 Zeilen)
+- Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 10 Zeilen)
+- Tag 1 13:56 · `pl_r1_watch` (spine/optional, 4 Zeilen)
+- Tag 1 14:40 · `pl_r2_opponents` (spine/mandatory, 7 Zeilen)
+- Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen)
+- Kurzauftritte (1–2 Zeilen): `table_settle`, `supper_call`, `or_tour_stations`, `or_lunch_tables`, `day2_walk`, `or_tour_commons_talks`, `rl_auction`, `bf_round`, `nm_lanterns`, `nm_last_cart`
+
+### Kennenlernen (`met_livvie`)
+
+- **Sicher** kennengelernt in: `supper_call` (Tag 1), `ferry_arrival` (Tag 1), `pl_r2_opponents` (Tag 1). Ab dann stellt sich Olivia "Livvie" Thana **nie wieder vor**.
+- Möglich auch in: `meet_livvie` (Tag 1), Freetime livvie, System 96-livvie-work.js, `rl_teammates` (Tag 2)
+
+### Was Rowan über Olivia "Livvie" Thana erfahren kann (66 Fakten)
+
+Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
+
+- `livvie_habit` [habit] opening with 'Quick thing —' when she wants a favor that pays — **sicher**: `supper_call` (Tag 1), `ferry_arrival` (Tag 1); *möglich*: `meet_livvie` (Tag 1); Freetime livvie [Option „"Anything on there for two?"“]; Freetime livvie [Option „"Need a hand with one?"“]
+- `livvie_x_anime` [hobby] She knows the anime her little brother Danny watches, Pokémon, and Dr. Stone, which she secretly liked. — *möglich*: Freetime bex [wenn !!s.vars && s.vars.bxr_who === id && s.vars.bxr_k === key]
+- `livvie_x_budget_week` [habit] She has costed a week on the island to the coin. — *möglich*: `meet_livvie` (Tag 1) [Option „"They gave me a hundred and forty Smug Coins and no idea what a week co…]; `meet_livvie` (Tag 1); `meet_livvie` (Tag 1) [Option „"Twenty a side?"“ › wenn (s.coins || 0) >= n]; `meet_livvie` (Tag 1) [Niederlage]
+- `livvie_x_card_shop_till` [history] Back home she worked the till at a card shop that paid her in cards. — *möglich*: `meet_livvie` (Tag 1) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1]
+- `livvie_x_checks_tomi` [habit] She read Tomi's betting book upside down on the ferry, found the house's cut, and now checks his sums at a coin a page. — *möglich*: `meet_tomi` (Tag 1); Freetime tomi
+- `livvie_x_clubs` [hobby] She signed up for theater crew, event crew and as a runner for The Top Deck (all paid), the chess club (free tea) and the gardening club, because Hedda asked nicely. — *möglich*: Freetime livvie
+- `livvie_x_counts_sales` [hobby] She counts other people's sales and works out their margins. — *möglich*: `meet_livvie` (Tag 1)
+- `livvie_x_dorm` [history] She lives in Bungalow 3 in the Commons, with Inya and Rana. — **sicher**: `supper_call` (Tag 1); *möglich*: `ferry_docks` (Tag 1); `meet_livvie` (Tag 1) [Option „"They gave me a hundred and forty Smug Coins and no idea what a week co…]; `meet_livvie` (Tag 1); `meet_livvie` (Tag 1) [Option „"Is the bungalow all right?"“]; +4
+- `livvie_x_dries_for_mama` [habit] She dries plates in Mama's kitchen, two a minute, paid in leftovers. — *möglich*: Freetime livvie
+- `livvie_x_game_design` [history] She studies Game Design; the trading only pays for the designing. — *möglich*: `meet_livvie` (Tag 1) [Option „"There's a drawing in the margin of that clipboard. That isn't a price.…]
+- `livvie_x_money_column` [habit] She plays only for ten a side, never for money people have not got, and writes every game into her column in pencil before it starts. — *möglich*: `meet_livvie` (Tag 1)
+- `livvie_x_one_small_bag` [history] She came to the island with one small bag, tied twice. — *möglich*: `stern_cage` (Tag 1)
+- `livvie_x_pale_thin` [body] She is very pale and thin. — **sicher**: `supper_call` (Tag 1); *möglich*: `meet_livvie` (Tag 1)
+- `livvie_x_pays_in_info` [habit] She pays every debt back, in information if need be: "which is a currency." — *möglich*: `meet_livvie` (Tag 1) [Option „"I'm getting one, and I can't manage a whole one this early. Take half …]; `meet_livvie` (Tag 1) [Option „"Let me buy you one. It's three coins."“ › wenn (s.coins||0)>=3]
+- `livvie_x_pencil_to_the_end` [habit] She uses a pencil down to the last inch; throwing one away at four inches strikes her as waste. — **offen**
+- `livvie_x_predicted_board` [skill] She predicted the first ladder board in pencil, to the place. — *möglich*: Freetime livvie
+- `livvie_x_sells_sleeves` [skill] She sells card sleeves at cost and a bit, and will sleeve a deck for two coins. — *möglich*: `meet_livvie` (Tag 1) [Option „"Then I'll leave you to your column."“]; `meet_livvie` (Tag 1) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Option „"Wha…]
+- `livvie_x_sleeving` [skill] She sleeves decks for people, as a business: 'not a present, advertising'. — *möglich*: `meet_livvie` (Tag 1) [Option „"Twenty a side?"“ › wenn (s.coins || 0) >= n]
+- `livvie_x_spreadsheet` [habit] She keeps a spreadsheet, on paper, pinned inside her wardrobe. — *möglich*: `row_boardwalk` (Tag 1)
+- `livvie_x_tomi_partner` [relation] She and Tomi work as a pair: he fronts the deals, she checks the sums, and they haggle with each other for sport. 'Partner price is the same as the price.' — *möglich*: Freetime livvie; Freetime tomi [wenn f.every(g => g(s))]; Freetime tomi
+- `livvie_x_tracks_results` [habit] She keeps a pencil column of every result in both domes, and works out ranks before they are posted. — **sicher**: `pl_r2_opponents` (Tag 1); *möglich*: `pl_r1_watch` (Tag 1)
+- `livvie_x_trader` [skill] She trades cards, runs lists and plays for five coins a side. — *möglich*: `meet_livvie` (Tag 1)
+- `livvie_1` [trait] She is on every sign-up sheet on the job board, sometimes twice. — *möglich*: `or_tour_stations` (Tag 2); Freetime livvie
+- `livvie_2` [trait] She is here on a one-year scholarship and has to find next year's tuition herself. — *möglich*: `meet_livvie` (Tag 1) [Option „"They gave me a hundred and forty Smug Coins and no idea what a week co…]; `meet_livvie` (Tag 1) [Option „"What'll you do with the twenty?"“]; `pl_r2_opponents` (Tag 1) [Option „"Why pencil?"“]; Freetime livvie [Option „"What's it all for?"“]
+- `livvie_3` [trait] She knows the trade value of every card in the Commons binder to the coin. — *möglich*: `meet_livvie` (Tag 1) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1]; Freetime livvie [Option „"Do you ever stop?"“]
+- `livvie_4` [trait] She designs cards on the backs of old receipts and they are startlingly good. — *möglich*: `meet_livvie` (Tag 1) [Option „"There's a drawing in the margin of that clipboard. That isn't a price.…]; Freetime livvie; System 96-livvie-work.js
+- `livvie_5` [trait] She mends her own clothes and will mend yours if you leave them near her. — *möglich*: `meet_livvie` (Tag 1); Freetime livvie [Option „"Good night, Livvie."“]
+- `livvie_6` [trait] She has a little brother, Danny, who is nine and sends her drawings of her cards. — **sicher**: `bf_round` (Tag 5); *möglich*: Freetime livvie [Option „"You've got a brother?"“]
+- `livvie_7` [trait] She says she has already eaten far more often than she has. — **sicher**: `supper_call` (Tag 1); *möglich*: `meet_livvie` (Tag 1) [Option „"And the second plate? Did you eat it?"“]; `day2_morning` (Tag 2); Freetime livvie [Option „"Did you eat?"“]
+- `livvie_8` [trait] Her deck works by handing her own cards to the opponent, and she says giving things away is the only strategy she ever trusted. — *möglich*: `meet_livvie` (Tag 1) [Option „"Why build a deck that gives everything away?"“]
+- `livvie_9` [trait] She has never been further from home than this and has not told her mom how hard it is. — **offen**
+- `livvie_10` [trait] She is frightened of doctors' bills more than of being ill. — **offen**
+- `livvie_11` [trait] She asks nearly everyone she meets whether they have any work for her. — **sicher**: `supper_call` (Tag 1), `ferry_arrival` (Tag 1); *möglich*: `meet_livvie` (Tag 1); `meet_livvie` (Tag 1) [Option „"And the second plate? Did you eat it?"“]; Freetime livvie [Option „"Did you eat?"“]; Freetime livvie
+- `livvie_12` [trait] She offers to referee or mediate other people's arguments, neutral and with a pen, for a coin each. — *möglich*: `table_settle` (Tag 1); Freetime livvie; Freetime tomi [wenn f.every(g => g(s))]; System 96-livvie-work.js
+- `livvie_13` [trait] From her first Wednesday she referees the unranked tables on the Duel Terraces in the afternoons, paid by the hour out of Lucas Brennan's floor tin; she may not judge ranked games, because she has no Level-1 ticket. — *möglich*: System 96-livvie-work.js; System 96-livvie-work.js [Option „"Who's paying you for this?"“ › wenn !lw_q_pay]; System 96-livvie-work.js [Option „"Could you judge my ranked games?"“ › wenn !lw_q_ranked]; System 96-livvie-work.js [wenn !lw_q_pay || !lw_q_ranked › Option „"Who's paying you for this?"“ › wenn !…]; System 96-livvie-work.js [wenn !lw_q_pay || !lw_q_ranked › Option „"Could you judge my ranked games?"“ › …]
+- `livvie_14` [trait] She picks up the shifts on the job board that nobody else has taken that week: the ferry, the nets, the card shop, the pawnshop, the spa, the design lab, the Mulligan. — *möglich*: System 96-livvie-work.js
+- `livvie_x_beach_drinks` [event] On Beach Day she sold cold drinks from Mama's cool box at a coin a can, for one can in ten. — *möglich*: Freetime livvie
+- `livvie_x_market_shift` [event] At the Night Market she worked a skewer stall for six an hour and all the burnt ones. — **sicher**: `nm_lanterns` (Tag 6); *möglich*: Freetime livvie
+- `livvie_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1) [wenn PL_PH(s) === p]; Freetime livvie
+- `livvie_x_placement_r1` [event] She lost to Gideon in her first placement game. — **sicher**: `pl_r2_opponents` (Tag 1); *möglich*: `pl_r1_watch` (Tag 1)
+- `livvie_x_placement_r2` [event] She won her second placement game. — **sicher**: `pl_r2_opponents` (Tag 1); *möglich*: `pl_r2_opponents` (Tag 1) [wenn X2(s) !== "hedda"]
+- `livvie_x_sells_rare` [event] She took her one rare to town in a hard case to sell it at the Sleeve and Binder, toward next year. — *möglich*: Freetime inya [wenn !livvie_town_rare && s.day === 6]; Freetime livvie [Option „"Going to town?"“]; Freetime livvie [wenn livvie_town_rare]; Freetime livvie [wenn !livvie_town_rare]; Freetime livvie
+- `livvie_x_shell_story` [event] At the Bonfire Mixer she told the shell story of her little brother pricing his drawings at a coin each and selling out on their street. — **sicher**: `bf_round` (Tag 5); *möglich*: Freetime livvie [wenn !AT_FIRE(s)]
+- `livvie_x_week1_same` [event] On the first weekly sheet she stayed in the same place, which she says doesn't cost anything. — *möglich*: Freetime livvie
+- `livvie_x_hungry_design` [opinion] She believes the best cheap cards are designed by people who have had to count. — *möglich*: `meet_livvie` (Tag 1) [Option „"You could trade anywhere. Why come all this way to design?"“ › wenn !c…]
+- `livvie_want` [want, tief] To stay — to earn next year with her own hands and owe nobody. — **offen**
+- `livvie_fear` [fear, tief] Being sent home as proof that people like her do not get to keep things. — **offen**
+- `livvie_like_1` [like] Fair trades with the math shown — *möglich*: `meet_livvie` (Tag 1) [Option „"They gave me a hundred and forty Smug Coins and no idea what a week co…]
+- `livvie_like_2` [like] Being offered paid work or a split, not charity — *möglich*: Freetime livvie [Option „Buy two. Hand her one.“ › wenn AT_COVE(s) && (s.coins || 0) >= 2]
+- `livvie_like_3` [like] Being asked to settle something, for a fee — *möglich*: `meet_livvie` (Tag 1) [Option „"I'm getting one, and I can't manage a whole one this early. Take half …]; Freetime livvie [Option „"Did you eat anything?"“]
+- `livvie_like_4` [like] Food shared casually ('I made too much') rather than given — *möglich*: Freetime livvie [Option „"That's really good."“]
+- `livvie_like_5` [like] Praise for her designs — **offen**
+- `livvie_like_6` [like] People who are careful with other people's things — **offen**
+- `livvie_like_7` [like] Being walked home after a late shift — *möglich*: Freetime livvie [Option „"Anything on there for two?"“]
+- `livvie_like_8` [like] Honesty about money — *möglich*: Freetime livvie [Option „"How's bungalow three?"“]
+- `livvie_like_9` [like] Quiet — **offen**
+- `livvie_dislike_1` [dislike] Gifts of money or anything that smells of pity — *möglich*: `meet_livvie` (Tag 1) [Option „"I'm getting one, and I can't manage a whole one this early. Take half …]; `meet_livvie` (Tag 1) [Option „"Let me buy you one. It's three coins."“ › wenn (s.coins||0)>=3]; `meet_livvie` (Tag 1) [Option „"They gave me a hundred and forty Smug Coins and no idea what a week co…]; `meet_livvie` (Tag 1) [Option „"Twenty a side?"“ › wenn (s.coins || 0) >= n]; Freetime livvie; +3
+- `livvie_dislike_2` [dislike] Being told to rest — *möglich*: Freetime livvie [Option „"You should rest. It's your first day."“]
+- `livvie_dislike_3` [dislike] Waste and showing off wealth — *möglich*: `meet_livvie` (Tag 1) [Option „"I'm getting one, and I can't manage a whole one this early. Take half …]
+- `livvie_dislike_4` [dislike] Being lied to 'for her own good' — **offen**
+- `livvie_dislike_5` [dislike] Anyone going through her spreadsheet — *möglich*: Freetime livvie [Option „Lean over her shoulder to read the pencil columns.“]
+- `livvie_dislike_6` [dislike] Being called fragile — *möglich*: Freetime livvie [Option „"Five clubs? You'll fall over by Friday."“]
+- `livvie_dislike_7` [dislike] Unpunctual trade partners — **offen**
+- `livvie_secret` [secret, tief] Livvie is from a damp terrace in Kilnworth, a pottery town: mom Carol does nights as a care assistant, dad left, brother Danny is nine and asthmatic. The scholarship (the 'Founder's Bursary', one year, non-renewable — a rule Vicar wrote and Chuck has never read) is the only door that ever opened, and she is going through it at a dead run: 9,000 SC by the end of Term 2 or the ferry home. She arrived with 1,150 SC saved and has a spreadsheet, on paper. She saves by not eating: stipend food vouchers traded for coins, the cheapest thing in the cafeteria once a day — bread rolls, instant noodles, toast.
+The real condition: undiagnosed coeliac disease with the iron-deficiency anaemia it has caused. The cheap food she lives on (bread, noodles, pastry) is literally what is making her ill — damaged gut, poor absorption, hence the pallor, the shadows, the thinness, the mouth ulcers she hides, the bone-tiredness she thinks is laziness. Skipping meals on top of the anaemia gives her dizzy Spells and, twice in Term 1, a faint (first on Day 23 at her bench in the design lab unless someone has got her eating Mama Odalys's seconds by then — Camille logs 'undernourished, refuses meal vouchers'; and, if nothing changes, a far worse collapse in Term 2, Day 143, in the broadcast studio, with five days in the infirmary). Nurse Camille suspects within one conversation, runs the bloods the island can do (iron and blood count: very low), and starts her on iron and a strict gluten-free trial; confirmation needs a mainland lab. It is entirely manageable: a proper diet (Mama Odalys takes this as a personal crusade — rice, beans, fish, plantain, a separate pan with an L painted on it), iron, regular meals, and she is visibly a different person within six to eight weeks — color, energy, even a little weight. Left alone and starved, it gets steadily worse and she collapses out of the Design Contest. She resists treatment because gluten-free food costs more and because being ill feels like a luxury.
+Wound: she believes she is a cost. Everything she does is to stop being one. Her lie: 'I'm fine, I've eaten.' Contradiction: she plays a deck about giving and cannot accept a sandwich. She hates charity with real anger — she will take a fair trade, a job, a loan with written terms, never a gift of money. Private joke: she keeps a column in the spreadsheet called 'miracles' with a running total of zero; if Rowan matters to her she one day pencils in a one.
+Dark turn: the curfew (when the collapses multiply; no fixed day) kills her evening jobs and nearly breaks the plan; she takes riskier work — including, if not stopped, Marrow's offer: her full tuition, 9,000 SC, for information about the island and the people who walk it at night (what exactly he is after is OPEN) — or a quarrel with '{H}' that turns into a formal challenge (it needs no more than that, and it plays for memories). If Tomi is taken, she is the one who finds him in the morning when she opens the student lounge for her cleaning shift, and she does not really sleep after that. She is a prime target precisely because desperate people pick fights. She is also a designer who notices things: her contest entry (due Day 75) accidentally reinvents a rule of the other world's honor code that Chuck never put on any card or into the Charter, and Chuck goes white when he sees it. — **offen**
+- `livvie_deck` [deck] Plays Crystal Gifts (Crystals). — **offen**
+- `livvie_x_unwanted_deck` [deck] Her deck began as the one box of cards nobody would buy. — *möglich*: `meet_livvie` (Tag 1) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Option „"Did…]
+
+### Was Olivia "Livvie" Thana über Rowan erfahren kann
+
+- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — **sicher** `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1); `ferry_docks` (Tag 1); **sicher** `supper_call` (Tag 1)
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — **sicher** `ship_figures_it_out` (Tag 1); `lounge_first` (Tag 1)
+- `rowan_x_checks_pocket` He keeps touching the deck in his pocket, as if checking it is still there. — `meet_livvie` (Tag 1)
+- `rowan_x_ferry_table` How his game at the ferry lounge table went (against Inya or Gideon, won or lost). — `table_rowan_vs_inya` (Tag 1) [Sieg]; `table_rowan_vs_inya` (Tag 1) [Niederlage]; `table_challenge_gideon` (Tag 1) [Sieg]; `table_challenge_gideon` (Tag 1) [Niederlage]
+- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1)
+- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — `ferry_docks` (Tag 1); **sicher** `supper_call` (Tag 1); `meet_livvie` (Tag 1)
+- `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — `ferry_docks` (Tag 1)
+- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — **sicher** `supper_call` (Tag 1)
+- `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — **sicher** `supper_call` (Tag 1)
+- `rowan_deck` Plays Gather That Storm!. — **sicher** `supper_call` (Tag 1)
+- `rowan_x_short_money` He arrived with almost no money: mainland notes in his sock that are worthless on the island. — `meet_livvie` (Tag 1) [Option „"There's a drawing in the margin of that clipboard. That isn'…]
+- `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — `meet_livvie` (Tag 1) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Op…]
+- `inya_x_ferry_gideon` How her game against Gideon at the ferry lounge table went, and who carried the four cases. — `meet_livvie` (Tag 1) [Option „"They gave me a hundred and forty Smug Coins and no idea what…]
+- `rowan_x_placement_r1` How his first placement game, against Rana Marika, went. — `pl_r2_opponents` (Tag 1) [Option „"What does my column say?"“]
+- `rowan_x_placement_r2` How his second placement game went. — `pl_r2_opponents` (Tag 1) [Option „"What does my column say?"“]
+- `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5) [Option „Tell them about the light in the laundromat.“]
+- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5) [Option „Tell them about the light in the laundromat.“]
+- `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5) [Option „Tell them a tall story, and swear it's true.“]
+- `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — **sicher** `bf_round` (Tag 5)
+- `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — **sicher** `ff_late` (Tag 12)
+- `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [Option „"I'm in."“ › wenn !!beach_vb_won]; Freetime inya [Option „"I'm in."“ › wenn !VB_WON(s)]
+- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime livvie
+
+### Affection zu Rowan
+
+- Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("livvie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
+- Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
+- Quellen (61):
+  - +1 `meet_livvie` (Tag 1) „Told her straight“ [Option „"It's my deck. All of it. I keep making sure it hasn't gone anywhere. I…]
+  - +3 `meet_livvie` (Tag 1) „Shared, didn't give“ [Option „"I'm getting one, and I can't manage a whole one this early. Take half …]
+  - +2 `meet_livvie` (Tag 1) „Bought her a roll“ [Option „"Let me buy you one. It's three coins."“ › wenn (s.coins||0)>=3]
+  - +2 `meet_livvie` (Tag 1) „Didn't push“ [Option „"So that's the rolls. What else on this boat have you priced?"“]
+  - +2 `meet_livvie` (Tag 1) „Fair game“ [Option „"Ten a side. Go on."“ › wenn (s.coins||0)>=10 && !flag_livvie_played › …]
+  - +2 `meet_livvie` (Tag 1) „Generous“ [Option „"Ten a side. Go on."“ › wenn (s.coins||0)>=10 && !flag_livvie_played › …]
+  - +2 `meet_livvie` (Tag 1) „Knew her deck“
+  - +1 `meet_livvie` (Tag 1) „Talked it through“
+  - +2 `meet_livvie` (Tag 1) „Praised her design“ [Option „"There's a drawing in the margin of that clipboard. That isn't a price.…]
+  - +3 `meet_livvie` (Tag 1) „Knows about short“ [Option „"There's a drawing in the margin of that clipboard. That isn't a price.…]
+  - +1 `meet_livvie` (Tag 1) „Saw where it was“ [Option „"There's a drawing in the margin of that clipboard. That isn't a price.…]
+  - +1 `meet_livvie` (Tag 1) „Said so“ [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Option „"Tha…]
+  - +2 `meet_livvie` (Tag 1) „Showed her inside“ [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Option „"Wha…]
+  - +2 `meet_livvie` (Tag 1) „Asked her price“ [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Option „"Wha…]
+  - +2 `meet_livvie` (Tag 1) „Asked what she kept“ [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Option „"Did…]
+  - +2 `meet_livvie` (Tag 1) „Asked, no pity“ [Option „"They gave me a hundred and forty Smug Coins and no idea what a week co…]
+  - +3 `meet_livvie` (Tag 1) „Paid for the advice“ [Option „"They gave me a hundred and forty Smug Coins and no idea what a week co…]
+  - +1 `meet_livvie` (Tag 1) „Did the sum with her“ [Option „"They gave me a hundred and forty Smug Coins and no idea what a week co…]
+  - +2 `meet_livvie` (Tag 1) „Heard her say 'good'“ [Option „"You could trade anywhere. Why come all this way to design?"“ › wenn !c…]
+  - +2 `meet_livvie` (Tag 1) „Wants to see her cards“ [Option „"You could trade anywhere. Why come all this way to design?"“ › wenn !c…]
+  - +1 `meet_livvie` (Tag 1) „Asked after her, not her prices“ [Option „"Is the bungalow all right?"“]
+  - +1 `meet_livvie` (Tag 1) „Paid fair“ [Sieg]
+  - +1 `meet_livvie` (Tag 1) „Paid without fuss“ [Niederlage]
+  - +1 `nm_lanterns` (Tag 6) „Bought a skewer at my stall“ [Option „Buy a skewer from Livvie. (2 Smug Coins)“ › wenn (s.coins || 0) >= 2]
+  - +1 Freetime livvie „Asked to share the work“ [Option „"Anything on there for two?"“]
+  - +1 Freetime livvie „Offered, didn't push“ [Option „"What's it all for?"“ › Option „"Can I help?"“]
+  - -1 Freetime livvie „Told her to rest“ [Option „"You should rest. It's your first day."“]
+  - +1 Freetime livvie „Helped dry“ [Option „Pick up a tea towel and help.“]
+  - -1 Freetime livvie „Made a thing of the helpings“ [Option „"Four helpings? Had you not eaten all day?"“]
+  - +1 Freetime livvie „Asked for work“ [Option „"Save me a slip?"“]
+  - -2 Freetime livvie „Read over her shoulder“ [Option „Lean over her shoulder to read the pencil columns.“]
+  - -1 Freetime livvie „Worried she was taking on too much“ [Option „"Do you really need that many jobs? You'll wear yourself out."“]
+  - +2 Freetime livvie „Held the doorway while she copied slips“ [Option „Plant yourself in the doorway so the crowd reads slower.“]
+  - +1 Freetime livvie „Gave her my pudding“ [Option „Slide your untouched pudding across to her.“]
+  - -1 Freetime livvie „Told her to stop counting“ [Option „"You don't have to count everything, you know. It's free today."“]
+  - +2 Freetime livvie „Understood the crossed-out line“ [Option „"Good. One less thing to carry."“]
+  - -1 Freetime livvie „Asked if she'd been worried“ [Option „"Were you really that worried about a doctor?"“]
+  - -1 Freetime livvie „Nearly threw away commons“ [Option „"I've got a stack of commons I was going to throw out. Want them?"“]
+  - +2 Freetime livvie „Sorted her commons with her“ [Option „Sit down and sort the Creature pile for her.“]
+  - +2 Freetime livvie „Dried the plates with her“ [Option „Pick up a towel and start drying.“]
+  - -1 Freetime livvie „Wanted Mama to pay her in money“ [Option „"Shouldn't Mama pay you properly? In money, I mean."“]
+  - +2 Freetime livvie „Praised her design“ [Option „"That's really good."“]
+  - -1 Freetime livvie „Said she'd fall over“ [Option „"Five clubs? You'll fall over by Friday."“]
+  - +1 Freetime livvie „Asked why“ [Option „"Why gardening, then?"“]
+  - -1 Freetime livvie „Offered to pay my postage“ [Option „"You've got a brother?"“ › Option „"Send him something back. I'll chip …]
+  - +2 Freetime livvie „Backed my price“ [Option „Stand next to her and look unimpressed.“]
+  - -2 Freetime livvie „Undercut her price in front of the dealer“ [Option „"Don't sell it. You'll regret it."“]
+  - +1 Freetime livvie „Split a drink“ [Option „Buy two. Hand her one.“ › wenn AT_COVE(s) && (s.coins || 0) >= 2]
+  - -2 Freetime livvie „Offered her money“ [Option „Hold out a credit. "Here. Get yourself one."“ › wenn AT_COVE(s) && (s.c…]
+  - +1 Freetime livvie „Offered to share a shift“ [Option „"Need a hand with one?"“]
+  - -1 Freetime livvie „Tried to give me the split“ [Option „"Need a hand with one?"“ › Option „"Keep my half. I don't really need t…]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
+
+### Grundhaltungen (Wissenskatalog `relBase`)
+
+- inya>livvie +1 ab Tag 1 „roommates“: Bungalow 3. Inya shares her carrots and has not yet noticed that Livvie never brings food of her own.
+- baylee>livvie +2 ab Tag 10 „friends“: Noticed she does not eat before anyone did. Leaves half his breakfast on the windowsill. Will never say a word.
+- livvie>inya +1 ab Tag 1 „roommates“: The radio stays on all night. Livvie minds less than she says; it is company.
+- livvie>rana +1 ab Tag 1 „roommates“: Bungalow 3. Rana pretends not to see the skipped meals and leaves crackers on Livvie's bunk 'by mistake'.
+- livvie>baylee +2 ab Tag 10 „friends“: The kindest person in the Commons. She has not noticed where the windowsill food comes from.
+- livvie>tomi +1 ab Tag 4 „teammates“: The island's two best hustlers. He fronts the deals, she does the sums; she checks his odds, he sends her work; and they argue about each o…
+- livvie>wren +2 ab Tag 8 „protégé“: The third-year who looked at her receipt-back sketches and said 'this one is real'.
+- livvie>teobalt +1 ab Tag 6 „teammates“: Design-class project partners; his schedules keep her afloat.
+- livvie>camille +1 ab Tag 23 „owes“: The nurse keeps asking when she last ate. Livvie avoids the infirmary because of what it might cost.
+- livvie>odalys +1 ab Tag 2 „owes“: Second helpings appear on her plate and she cannot work out how to refuse.
+- livvie>tobias +2 ab Tag 10 „friends“: He means well and she will not take it. He carries her boxes instead, which she allows.
+- livvie>eloise +1 ab Tag 5 „teammates“: Brilliant, vague, and breathing things she shouldn't. Livvie writes the due dates on her hand for her.
+- livvie>rafa +2 ab Tag 7 „friends“: He feeds her without it being charity — he says it is practice. She pays him in mending.
+- livvie>junho -1 ab Tag 5 „rivals“: He corrects her costs and is usually right. She would like to beat him in the Design Contest by exactly one place.
+- livvie>imara +2 ab Tag 6 „protégé“: The treasurer counts the money into her hand and never comments on how often she is there. Livvie would work for her for nothing, and Imara…
+- livvie>lucas 0 ab Tag 3 „employer“: He pays her by the hour from the floor tin to keep the unranked Terrace tables honest. She is the first person who has ever handed him an i…
+- rana>livvie +1 ab Tag 1 „roommates“: The only person in the bungalow who works later than Rana sulks. She respects that, and says nothing about the spreadsheet in the wardrobe.
+- teobalt>livvie +1 ab Tag 6 „teammates“: Reliable, brilliant, and plainly overstretched. He has put her on a rota without telling her.
+- tomi>livvie +1 ab Tag 4 „teammates“: The only person he lets see both ledgers. They size each other up on the ferry (she finds the house's cut in his odds); by the first weeken…
+- wren>livvie +2 ab Tag 8 „mentor“: The most natural designer in the first year, and the hungriest.
+- camille>livvie +2 ab Tag 23 „friends“: A patient she is worried about and determined not to lose track of.
+- odalys>livvie +2 ab Tag 2 „friends“: Skinny as a fork and proud as a queen. Odalys feeds her by stealth and tells her so, loudly, at every meal.
+- tobias>livvie +2 ab Tag 10 „friends“: He left forty SC in her cardigan pocket once. She worked out whose they were and gave them back with a look he has not forgotten.
+- eloise>livvie +1 ab Tag 5 „teammates“: Design-class neighbors: Livvie remembers the deadlines and Eloise lends her real paper.
+- rafa>livvie +2 ab Tag 7 „friends“: He cooks for her in the separate pan and calls it testing a recipe.
+- junho>livvie -1 ab Tag 5 „rivals“: Her receipt-back sketches are unbalanced and better than his finished cards. He has told her both halves of that.
+- lucas>livvie 0 ab Tag 3 „employer“: The Game Design first-year who watches the unranked tables for two coins an hour. Her rulings are right; she hands him an invoice every Fri…
+- imara>livvie +2 ab Tag 6 „mentor“: A first-year who works every posting on the board. Imara pays her the same day and routes the better shifts her way without saying so.
+- baraka>livvie +2 ab Tag 23 „friends“: He carried her to the infirmary once and has been quietly counting her meals since.
+- cati>livvie +1 ab Tag 3 „colleagues“: Livvie takes the till shifts nobody wants at the store; Cati keeps her a chair and half a sandwich.
+
+Änderungen in Szenen:
+- Haltung livvie→inya -1 (Heard her future roommate had hounded Gideon all morning) — `meet_livvie` (Tag 1) [Option „"They gave me a hundred and forty Smug Coins and no…]
+- Haltung livvie→inya +1 (Left her the bunk by the window) — `meet_livvie` (Tag 1) [Option „"Is the bungalow all right?"“]
+- Haltung livvie→rana +1 (Left her the bunk by the window) — `meet_livvie` (Tag 1) [Option „"Is the bungalow all right?"“]
+- Haltung livvie→hedda +1 (Asked her nicely to join, for nothing) — Freetime livvie
+- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+
+### Flags rund um Olivia "Livvie" Thana (gesetzt → gelesen)
+
+- `chal_livvie_no` ← `meet_livvie` (Tag 1) → nirgends gelesen
+- `deck_remark_livvie` ← `meet_livvie` (Tag 1) → nirgends gelesen
+- `flag_livvie_played` ← `meet_livvie` (Tag 1) → `meet_livvie` (Tag 1)
+- `fullname_livvie` ← `ferry_docks` (Tag 1), `supper_call` (Tag 1) → nirgends gelesen
+- `livvie_fed` ← `meet_livvie` (Tag 1) → `meet_livvie` (Tag 1), `ferry_arrival` (Tag 1), Freetime livvie
+- `livvie_owes_sleeves` ← `meet_livvie` (Tag 1) → nirgends gelesen
+- `livvie_said_design` ← `meet_livvie` (Tag 1) → `meet_livvie` (Tag 1)
+- `livvie_saw_print` ← `meet_livvie` (Tag 1) → nirgends gelesen
+- `livvie_tip_odalys` ← `ferry_arrival` (Tag 1) → nirgends gelesen
+- `livvie_town_rare` ← Freetime livvie → Freetime inya, Freetime livvie
+- `rel_inya_livvie` ← `supper_call` (Tag 1) → nirgends gelesen
+- `rel_livvie_inya` ← `meet_livvie` (Tag 1) → nirgends gelesen
+- `rel_livvie_rana` ← `supper_call` (Tag 1) → nirgends gelesen
+- `wager_isle_livvie_lost` ← `meet_livvie` (Tag 1) → nirgends gelesen
+- `wager_isle_livvie_won` ← `meet_livvie` (Tag 1) → nirgends gelesen
+
+Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
+<!-- GEN:END -->

@@ -1,0 +1,98 @@
+---
+id: meet_dmitri
+title: TODO
+day: 1
+time: "08:00"
+block: 
+strand: character
+duty: optional
+covers: [ferry_dmitri, chat_dmitri_ferry, chal_dmitri]
+status: neu
+---
+
+# TODO Titel
+
+## Kurzfassung
+TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+
+## Festgelegt
+- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+
+## Ton
+TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+
+## Offene Fäden
+- TODO (oder „keine“)
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (3, zusammen ~1218 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_dmitri` — 38-rows.js:1347 · ~578 Wörter
+- `chat_dmitri_ferry` — 38-rows.js:1453 · ~561 Wörter
+- `chal_dmitri` — 46-isle-challenge.js:217 · ~79 Wörter
+
+**Auslöser:**
+- Platz `ferry_deck` (dmitri) → `ferry_dmitri`
+- aufgerufen von `chat_row_b6` in `row_b6` (Tag 1)
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `follow_baylee` ← `ferry_prologue` (Tag 1)
+- `follow_nathan` ← `ferry_prologue` (Tag 1)
+- `met_dmitri` ← `row_b6` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `pl_r2_opponents` (Tag 1) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +2
+
+**Entscheidungen des Spielers:**
+- `ferry_dmitri` Auswahl
+  - „"Morning."“
+  - „"Are you all right?"“ → Rowan erfährt dmitri_2 („He sleeps through most morning lectures with his eyes open.“); Affection dmitri +1 (Checked on him)
+  - „Step round him quietly.“ → Affection dmitri +2 (Walked softly)
+- `ferry_dmitri` Auswahl
+  - „"You were watching the quay at six in the morning?"“ → Rowan erfährt dmitri_x_quay_all_night („He came on the night train and sat on a bollard on the quay all night, watching, until th…“), dmitri_like_5 („Being asked what he saw“); Affection dmitri +1 (Asked what he saw)
+  - „"I thought it might. Say no."“ → Affection dmitri +2 (Answered honestly)
+  - „"You were on the quay at six. Don't you sleep?"“ → Rowan erfährt dmitri_8 („He has not slept more than three hours together since he was sixteen.“); Affection dmitri +1 (Didn't call him lazy)
+- `ferry_dmitri` Auswahl
+  - „"Large enough. There's a volcano on it."“ → Rowan erfährt dmitri_dislike_2 („Being called lazy“); Affection dmitri +2 (Looked for him)
+  - „"Sit up and look for yourself."“ → Rowan erfährt dmitri_like_3 („People who do not ask him to be lively before noon“); Affection dmitri +1 (Described it anyway)
+- `ferry_dmitri` Auswahl
+  - „Sit down on the deck by the thermos.“ (nur wenn !chat_dmitri_ferry_done)
+  - „"Still keeping an eye on things?"“ (nur wenn chat_dmitri_ferry_done)
+  - „Let him rest.“
+- `chat_dmitri_ferry` Auswahl [Option „"What's in the thermos?"“ › wenn !chat_dmitri_ferry_1]
+  - „"Go on, then."“ → Rowan erfährt dmitri_like_1 („Company after midnight“); +dmitri_ferry_tea; Affection dmitri +2 (Drank the tea)
+  - „"I'll wait for a fresh one."“ → Rowan erfährt dmitri_like_1 („Company after midnight“); Affection dmitri +1 (Asked about the tea)
+- `chat_dmitri_ferry` Auswahl [Option „"You clocked me at six nineteen. How long had you been on that quay?"“ › wenn !ch…]
+  - „"That sounds lonely."“ → Rowan erfährt dmitri_like_7 („Someone sitting up with HIM for once“); Affection dmitri +2 (Saw the lonely part)
+  - „"Could you try going to bed a bit earlier? Maybe that would help."“ → Rowan erfährt dmitri_dislike_6 („Being told to 'just try going to bed earlier'“); Affection dmitri -1 (Told me to go to bed earlier)
+  - „"So the night is your daytime."“ → Rowan erfährt dmitri_dislike_6 („Being told to 'just try going to bed earlier'“); Affection dmitri +2 (Understood at once)
+- `chat_dmitri_ferry` Auswahl [Option „"You saw everybody come aboard. What did you see?"“ › wenn !chat_dmitri_ferry_3]
+  - „"And the other nine tenths?"“
+  - „"You like them. You picked three kind things."“ → Affection dmitri +2 (Caught him being kind)
+- `chat_dmitri_ferry` Auswahl
+  - „"What's in the thermos?"“ (nur wenn !chat_dmitri_ferry_1) → Rowan erfährt dmitri_5 („He makes tea in a steel thermos strong enough to stand a spoon in, and shares it with any…“); Notiz dmitri: „Carries a dented thermos of ferociously strong tea, and shares it.“; +chat_dmitri_ferry_1
+  - „"You clocked me at six nineteen. How long had you been on that quay?"“ (nur wenn !chat_dmitri_ferry_2) → Rowan erfährt dmitri_x_quay_all_night („He came on the night train and sat on a bollard on the quay all night, watching, until th…“), dmitri_1 („He sits on his bungalow porch every night with a blanket and a thermos, and seems never t…“); Rowan erfährt dmitri…
+  - „"You saw everybody come aboard. What did you see?"“ (nur wenn !chat_dmitri_ferry_3) → Rowan erfährt dmitri_3 („He knows who came home when, with whom, and in what state, and repeats almost none of it.“); Rowan erfährt sammy_x_practiced_walk („He practiced his walk on the quay three times before he let anybody see it.“); dmitri erfährt von Rowa…
+  - „"I'll let you get back to it."“
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- lernt dmitri kennen (Dmitri Volkov) (`ferry_dmitri`)
+- +dmitri_ferry_met (`ferry_dmitri`)
+- Rowan erfährt dmitri_habit („giving the time of night at which something happened, to the minute“) (`ferry_dmitri`)
+- dmitri erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“), rowan_x_paused_gangway („On the morning of the ferry he stopped at the foot of the gangway, as if the boat might s…“) (`ferry_dmitri`)
+- Haltung dmitri→nathan -1 (Shouted at him while he lay resting) — wenn follow_nathan (`ferry_dmitri`)
+- Haltung dmitri→baylee +1 (Hushed the noise for him) — wenn follow_baylee (`ferry_dmitri`)
+- $ferry_talked += 1 (`ferry_dmitri`)
+- +chat_dmitri_ferry_done (`chat_dmitri_ferry`)
+- Rowan erfährt dmitri_x_plays_after_midnight („He will not play cards by day; he says he is only worth beating after midnight.“) (`chal_dmitri`)
+- Notiz dmitri: „Will not play cards by day; says he is only worth beating after midnight.“ (`chal_dmitri`)
+- +chal_dmitri_no (`chal_dmitri`)
+
+**Figuren (Anzahl Redezeilen):** dmitri (50), baylee (1), nathan (1)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `dmitri_ferry_met` → `row_b6` (Tag 1)
+- $ferry_talked → `meet_nathan` (Tag 1), `ferry_arrival` (Tag 1)
+- `dmitri_ferry_tea` → `row_b6` (Tag 1), Freetime dmitri
+- `chat_dmitri_ferry_1` → `row_b6` (Tag 1)
+- weiß `dmitri_7` („He is from a port city far in the north, where in summer the sun does…“) → Freetime dmitri
+- weiß `dmitri_3` („He knows who came home when, with whom, and in what state, and repeat…“) → Freetime dmitri
+<!-- GEN:END -->

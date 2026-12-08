@@ -1,0 +1,74 @@
+---
+id: sf_friends
+title: TODO
+day: 16
+time: "21:00"
+block: 
+strand: side
+duty: optional
+covers: [sf_friends]
+status: neu
+---
+
+# TODO Titel
+
+## Kurzfassung
+TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+
+## Festgelegt
+- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+
+## Ton
+TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+
+## Offene Fäden
+- TODO (oder „keine“)
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus dem Code
+
+**Code-Szenen** (1, zusammen ~677 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `sf_friends` — 43-sammy-fiona.js:494 · ~677 Wörter
+
+**Auslöser:**
+- Platz `commons_beach` (fiona) → `sf_friends`
+- Platz `commons_beach` (sammy) → `sf_friends`
+
+**Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `fiona_knows_laundromat` ← `meet_fiona` (Tag 1) [Option „"That pin on your collar. Is it a coffin?"“ › wenn !chat_fion…]
+- `met_dmitri` ← `row_b6` (Tag 1); `placement_r3` (Tag 1); `supper_call` (Tag 1); `meet_dmitri` (Tag 1); +3
+- `sf_defend_hushed` ← `sf_defend` (Tag 12) [Option „"Leave it, Sammy. He wants a reaction."“]
+- `sf_sammy_spoke` ← `sf_defend` (Tag 12)
+- $sf_stage ← `sf_shadow` (Tag 3); `sf_lesson` (Tag 6); `sf_defend` (Tag 12)
+
+**Entscheidungen des Spielers:**
+- Auswahl
+  - „"What are you knitting?"“
+  - „"It's twenty-eight degrees, Fiona."“ → Notiz sammy: „Checks the temperature every day now, and tells Fiona.“; Rowan erfährt sammy_x_checks_temperature („He checks the temperature every day now, and tells Fiona.“)
+- Auswahl
+  - „"Have you told him that?"“ → Notiz fiona: „Will not tell Sammy what his good mornings mean to her; she is knitting it into the scarf…“
+  - „Say nothing, and hold the wool.“ → Affection fiona +1 (Held the wool, quietly)
+- Auswahl
+  - „"Count me."“ → Affection sammy +2 (Asked to be counted)
+  - „"Count Dmitri as well. He's awake for every one of them."“ (nur wenn met_dmitri) → Notiz dmitri: „Leaves the porch light of bungalow 6 on all night, which Sammy has noticed.“; rowan, fiona bezeugen dmitri_x_porch_light („He leaves bungalow six's porch light on all night.“); Haltung sammy→dmitri +1 (Noticed Dmitri keeps the porch light on al…
+
+**Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- Notiz fiona: „Knits by candlelight on her porch steps, in black wool.“
+- Rowan erfährt fiona_7 („She knits, extremely well, and everything she makes is black.“)
+- Rowan erfährt fiona_x_scarf_for_sammy („She is knitting Sammy a black scarf for a winter the island will never have.“)
+- Rowan erfährt sammy_x_close_fiona („He and Fiona have become close friends; they finish each other's gloomy sentences.“)
+- Rowan erfährt fiona_x_sammy_good_morning („Sammy says good morning to her every day and means nothing by it, which is exactly what s…“)
+- Rowan erfährt fiona_9 („She would like to meet one person who is neither frightened of the act nor in love with i…“)
+- Notiz sammy: „At home he once counted how many people looked up when he came into a room; mostly it was…“
+- rowan, fiona bezeugen sammy_x_counted_at_home („At home he once counted how many people looked up when he came into a…“)
+- Notiz tobias: „Looks up when Sammy comes into a room, though he pretends to be looking at the door.“
+- rowan, fiona bezeugen tobias_x_watches_for_sammy („He looks up when Sammy comes into a room, though he pretends to be lo…“)
+- Notiz sammy: „Is close friends with Fiona now; she is knitting him a black scarf for a winter the islan…“
+- Notiz fiona: „Sammy says good morning to her every day and means nothing by it, which is exactly what s…“
+- $sf_stage = 4
+
+**Figuren (Anzahl Redezeilen):** fiona (22), sammy (17), maisie (1)
+
+**Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- $sf_stage → `tod_night` (Tag 3), `sf_shadow` (Tag 3), `sf_lesson` (Tag 6), `sf_defend` (Tag 12)
+<!-- GEN:END -->

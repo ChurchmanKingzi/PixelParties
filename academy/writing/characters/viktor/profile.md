@@ -1,0 +1,349 @@
+---
+id: viktor
+kind: profile
+---
+
+# Viktor Hale — Profil
+
+> Grundlage: Bibel `cast.CAST.viktor` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
+
+## Kern
+TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+
+## Stimme
+TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+
+## Dialogproben
+TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+
+## Geheimnisse
+TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+
+## Wünsche und Ängste
+TODO
+
+## Stärken und Schwächen
+TODO
+
+## Haltung zu Rowan nach Stufe
+TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+
+## Wissenstore
+TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+
+## Kontinuität
+TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+
+## Beziehungen
+TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus Bibel und Code
+
+**Stammdaten (Bibel):** 21 J. · m · GD · commons B5 · Deck „Shifting Sandlands (explorer pile)“ · nicht romanceable
+
+### Auftritte in erzählten Szenen (38)
+
+- Tag 1 08:00 · `meet_viktor` (character/optional, 100 Zeilen)
+- Tag 1 18:00 · `supper_call` (spine/mandatory, 5 Zeilen)
+- Tag 2 11:00 · `or_tour_stations` (spine/optional, 10 Zeilen)
+- Tag 3 19:30 · `umb_inquest` (main/optional, 8 Zeilen)
+- Tag 6 18:00 · `umb_mulligan` (main/optional, 6 Zeilen)
+- Tag 7–20 · `umb_rope` (main/optional, 26 Zeilen)
+- Tag 7–20 · `umb_invite` (main/optional, 7 Zeilen)
+- Tag 8 20:40 · `umb_gorge` (main/mandatory, 14 Zeilen)
+- Tag 9 07:00 · `umb_wrist` (main/optional, 5 Zeilen)
+- Tag 9 19:30 · `umb_second_walk` (main/optional, 9 Zeilen)
+- Tag 11 17:30 · `umb_journal` (main/optional, 28 Zeilen)
+- Tag 13 10:30 · `umb_field` (main/mandatory, 4 Zeilen)
+- Tag 15 22:00 · `umb_ruins_night` (main/optional, 22 Zeilen)
+- Tag 15–23 · `umb_ruins_ask` (main/optional, 5 Zeilen)
+- Tag 15–23 · `umb_sc_ask` (main/optional, 5 Zeilen)
+- Tag 18 22:30 · `umb_scullery` (main/optional, 17 Zeilen)
+- Tag 22 15:00 · `umb_gw_viktor` (main/mandatory, 5 Zeilen)
+- Tag 22 21:30 · `umb_ghost_inside` (main/mandatory, 5 Zeilen)
+- Tag 23 18:45 · `umb_storm` (main/mandatory, 13 Zeilen)
+- Tag 24 22:40 · `umb_star_fig` (main/optional, 14 Zeilen)
+- Tag 25 23:00 · `umb_door` (main/optional, 15 Zeilen)
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_watch`, `or_tour_commons_talks`, `umb_mulligan_again`, `umb_rollcall`, `umb_journal_nudge`, `umb_lore10_bell`, `umb_boat`, `umb_sc_leave`, `umb_ed_two_ask`, `umb_ed_two`, `umb_ashdown_after`, `umb_ghost_watch`, `umb_hearing_after`, `umb_viktor_sunday`, `umb_last_evening`
+
+### Kennenlernen (`met_viktor`)
+
+- **Sicher** kennengelernt in: `supper_call` (Tag 1), `umb_field` (Tag 13). Ab dann stellt sich Viktor Hale **nie wieder vor**.
+- Möglich auch in: `meet_viktor` (Tag 1), `umb_rope` (Tag 7–20), `umb_inquest` (Tag 3), Freetime viktor
+
+### Was Rowan über Viktor Hale erfahren kann (88 Fakten)
+
+Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
+
+- `viktor_habit` [habit] 'Mm.' as a complete answer. He is a true-crime collector: he drops a strange, unsolved murder case (always invented: case name, place, year) into the conversation, flat as a weather report, to make the point that a place or a plan is dangerous. One case per scene at most — **sicher**: `supper_call` (Tag 1); *möglich*: `meet_viktor` (Tag 1) [Option „"They're issuing it when we land. The letter says I'll be conspicuous u…]; `meet_viktor` (Tag 1) [Option „"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fea…]; `meet_viktor` (Tag 1); Freetime viktor [Option „"Supper's at six."“]
+- `viktor_x_age_21` [history] He is twenty-one, older than the rest of the first-years, and came 'late, in a different way'. — *möglich*: `meet_viktor` (Tag 1) [Option „"Late. You don't look as if you came straight from school either."“]
+- `viktor_x_anime` [hobby] He only watches the anime where somebody dies and nobody is sure why, and can name the episode it happened in. — *möglich*: Freetime bex [wenn !!s.vars && s.vars.bxr_who === id && s.vars.bxr_k === key]
+- `viktor_x_bunk_by_door` [habit] He took the bunk by the door of Bungalow 5, like Ed, for getting out fast, but for different reasons. — *möglich*: `meet_viktor` (Tag 1) [Option „"Have you been inside your bungalow at all?"“]
+- `viktor_x_cave_collapse_letter` [history] The Academy wrote that his father died in a cave collapse on an authorized survey on Thursday, the thirteenth of October, nine years ago; there was no body, and his mother signed something. — *möglich*: `umb_journal` (Tag 11)
+- `viktor_x_compass` [tic] He checks his compass more often than he looks at people. — *möglich*: Freetime viktor
+- `viktor_x_dorm` [history] He lives in Bungalow 5 in the Commons, with Ed and Tomi. — *möglich*: `ferry_docks` (Tag 1); `meet_viktor` (Tag 1); `meet_viktor` (Tag 1) [wenn !met_viktor]; Freetime ed; Freetime tomi
+- `viktor_x_drawing_room9` [history, tief] A crayon drawing he made at nine, a man with a shovel, signed VIKTOR, hangs over the desk in room 9; he sent it to his father in a letter. — *möglich*: `umb_door` (Tag 25)
+- `viktor_x_expects_ed` [relation] He expects his roommate Ed to follow him around the island, and calls him 'a second water bottle'. — *möglich*: `meet_viktor` (Tag 1) [Option „"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fea…]
+- `viktor_x_father_aleksander` [family] His father was Professor Aleksander Hale, archaeologist and housemaster of Umbra House. — *möglich*: `umb_journal` (Tag 11)
+- `viktor_x_father_counted_tiles` [family] His father counted tiles out loud in the field, every one; it drove his mother mad. — *möglich*: `umb_ruins_night` (Tag 15) [wenn !!(s.flags || {})[k] › Option „"What was he counting?"“]
+- `viktor_x_flinch_list` [habit] He enrolled under his own name to see who would flinch at it: the Chancellor, Professor Ashdown, and the keeper, who looked at his walk. — *möglich*: `umb_journal` (Tag 11)
+- `viktor_x_gd_major` [history] He is in Game Design (gold jacket) and wears the jacket like something borrowed. — *möglich*: `meet_viktor` (Tag 1)
+- `viktor_x_goes_first` [plan] Wherever Ed means to climb down, Viktor means to go first and see whether it holds, and to leave somebody at the top. — *möglich*: `meet_viktor` (Tag 1) [Option „"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fea…]
+- `viktor_x_heron_feather` [history] The pale-blue feather in his hatband is a heron's, picked up on the quay because everyone was stepping over it. — *möglich*: `meet_viktor` (Tag 1) [Option „"The feather in your hatband. Is that from somewhere too?"“ › wenn !cha…]
+- `viktor_x_keeper_schedule` [habit] He knows the keeper's day to the hour: on the Quad till ten, at the light from four. — *möglich*: `or_tour_stations` (Tag 2) [Option „"You went when you knew he'd be away."“]
+- `viktor_x_looks_out_for_ed` [relation] He looks out for Ed on the rocks, though he says he is only looking at the rocks. — *möglich*: Freetime viktor [Option „"You're looking out for him."“]
+- `viktor_x_mother_socks` [family] His mother signed the Academy's settlement because she was told to; she sends him socks. Good socks. — *möglich*: `umb_storm` (Tag 23) [Option „"What about your mother?"“]
+- `viktor_x_off_map_paths` [hobby] He goes exploring on paths that are not on the map, and came late and muddy to the first supper from one past the waterfall. — **sicher**: `supper_call` (Tag 1)
+- `viktor_x_outdoor_club` [hobby] He joined the outdoor club, he says only to look at their map; their rope bridge is forty meters out. — *möglich*: Freetime ed; Freetime viktor [wenn f.every(g => g(s))]; Freetime viktor [wenn !f(s)]
+- `viktor_x_parcel` [history] His father's field jacket, compass and journal reached him three years ago in a parcel with no letter and no return address. — *möglich*: `umb_journal` (Tag 11)
+- `viktor_x_picks_up_oddities` [habit] He picks up things that are where they shouldn't be, because it is usually worth asking how they got there. — *möglich*: `meet_viktor` (Tag 1) [Option „"The feather in your hatband. Is that from somewhere too?"“ › wenn !cha…]
+- `viktor_x_plans_climb` [plan] He is reading the winds over the volcano because he means to walk up it. — *möglich*: `meet_viktor` (Tag 1) [Option „"Everybody else on this beach is looking at the sea."“]
+- `viktor_x_reads_aloud` [habit] He reads his father's handwriting aloud, and his accent changes when he does: 'I learned to talk from a book.' — **sicher**: `umb_storm` (Tag 23)
+- `viktor_x_rope_bridge_night` [habit] He crosses the rope bridge at night, alone past the halfway plank if need be, to reach the ruins field. — **sicher**: `umb_gorge` (Tag 8)
+- `viktor_x_rope_on_belt` [body] He carries a coil of real climbing rope at his belt. — *möglich*: `meet_ed` (Tag 1) [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2]; `meet_viktor` (Tag 1)
+- `viktor_x_scullery` [habit] He gets into Umbra House by a loose scullery shutter behind the house, through a gap in the north fence that he wires shut again behind him. — *möglich*: `umb_scullery` (Tag 18)
+- `viktor_x_sketches` [hobby] He sketches all the time, usually the ground under whoever he is with. — *möglich*: `pl_r1_watch` (Tag 1); `pl_r3_watch` (Tag 1)
+- `viktor_x_skips_class` [habit] He skips most classes and counts on Ed to tell him what was said: twice, once in order. — *möglich*: Freetime viktor [wenn s.minutes >= 540]; Freetime viktor [Option „"You'll get in trouble for skipping."“ › wenn s.minutes >= 540]; Freetime viktor [wenn f.every(g => g(s))]
+- `viktor_x_takes_bearings` [habit] He takes compass bearings on the island and corrects the printed map with them. — *möglich*: `meet_viktor` (Tag 1)
+- `viktor_x_walks_at_night` [habit] He walks the island at night: 'Daylight only is a rule for people who can't see in the dark.' — *möglich*: Freetime viktor [wenn !f(s)]; Freetime viktor [Option „"What were you doing on the headland at midnight?"“]
+- `viktor_x_watches_ashdown` [habit] He came to the first Lore class only, sat at the back, and watched the professor, not the slides. — *möglich*: `umb_rollcall` (Tag 3) [Option „Watch the boy at the back.“]; `umb_rollcall` (Tag 3) [Option „Watch the boy in the corner.“]
+- `viktor_1` [trait] He is almost never in bungalow 5; his bed is made and unslept in, with a rope coiled on it. — *möglich*: `meet_viktor` (Tag 1) [Option „"Have you been inside your bungalow at all?"“]; `meet_tomi` (Tag 1); Freetime ed
+- `viktor_2` [trait] He is drawing his own map of the island and it is better than the official one. — **sicher**: `ferry_arrival` (Tag 1); *möglich*: `meet_viktor` (Tag 1); Freetime viktor; Freetime viktor [Option „"How's the map coming?"“ › wenn KNOWS(s, k)]
+- `viktor_3` [trait] He plays a pile of cards he has found, traded or dug up, and remembers where each came from. — *möglich*: `meet_viktor` (Tag 1) [Option „"And the cards? You must have a deck somewhere."“ › wenn !chat_viktor_2]
+- `viktor_4` [trait] He has worked on survey crews on a northern ice sheet and in a southern desert and can sleep anywhere. — *möglich*: `meet_viktor` (Tag 1) [Option „"The rope, the compass, the boots. You didn't learn any of that at a ca…]; Freetime viktor [Option „"Come and swim."“ › wenn f.every(g => g(s))]
+- `viktor_5` [trait] He is failing two courses and does not appear to mind. — **offen**
+- `viktor_6` [trait] The field jacket and the compass belonged to someone else, and he checks the compass when he is thinking. — *möglich*: `umb_journal` (Tag 11)
+- `viktor_7` [trait] He carries an old leather notebook he reads far more often than he writes in. — *möglich*: `umb_journal` (Tag 11)
+- `viktor_8` [trait] He came to the island to find out what happened to someone, and the card game is his cover. — *möglich*: `umb_journal` (Tag 11)
+- `viktor_9` [trait] He is studying to be an illustrator, and the one class he never misses is Felix Okoro's Visual Language studio, where he sits at the back and draws ground. — *möglich*: Freetime viktor [Option „"Is it for a class?"“]; Freetime viktor
+- `viktor_10` [trait] Every landscape he draws for a card background is a real place on the island, accurate to the meter. — *möglich*: Freetime viktor [Option „"Is it for a class?"“]
+- `viktor_11` [trait] He and Eloise Lafayette sketch the island side by side at weekends: she paints whoever is in the view, he maps the ground under them. — **offen**
+- `viktor_12` [trait] He collects true crime: strange, unsolved murder cases that he tells flat, like a weather report, whenever a place or a plan strikes him as dangerous (the Saltwren crossing, the Kettlemoor Crater party, the Pennick Strand footprints, Thornrigg Edge). He remembers every name, place and year. — **sicher**: `supper_call` (Tag 1); *möglich*: `meet_viktor` (Tag 1) [Option „"They're issuing it when we land. The letter says I'll be conspicuous u…]; `meet_viktor` (Tag 1) [Option „"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fea…]; `meet_viktor` (Tag 1); `pl_r1_watch` (Tag 1); +3
+- `viktor_x_journal_twelve_pages` [trait] He carries his father's field journal in oilcloth inside his jacket; its last twelve pages were taken out carefully, and the last line left reads: 'Tomorrow, the crossing. Imogen will keep the time and hold the line. If I am right, they are not pictures.' — *möglich*: `umb_journal` (Tag 11)
+- `viktor_x_knows_better` [trait] He won't tell anyone their map is wrong: he likes knowing something they don't. — *möglich*: Freetime viktor [Option „"Will you tell them their map's wrong?"“]
+- `viktor_x_asked_ridge_path` [event] On the tour he asked where the ridge path goes; past the observatory it is keep-off. — *möglich*: `or_tour_stations` (Tag 2)
+- `viktor_x_counted_initials` [event] On Gull Rock he counted the initials by the bunk without touching them and stopped at A.H.: "Two days' wait. Nine of them. He signed first." — *möglich*: `umb_boat` (Tag 15) [wenn !!(s.flags || {})[k]]
+- `viktor_x_imogen_line` [event] The last line of his father's journal names 'Imogen', Professor Ashdown's first name: 'Imogen will keep the time and hold the line.' He knows she was his father's graduate student. — *möglich*: `umb_journal` (Tag 11) [Option „"Imogen. That's Professor Ashdown's first name."“ › wenn { if ((s.flags…]
+- `viktor_x_not_him` [event] On the observatory catwalk, when a lamp came on in Umbra House, he gripped the rail and said: "That's not me. I'm here." — *möglich*: `umb_star_fig` (Tag 24) [wenn !!viktor_trust && !viktor_cut_off]
+- `viktor_x_notch` [event] He found a notch in the island's outline that the printed map does not show; by ten it had proved to be a valley. — *möglich*: `meet_viktor` (Tag 1) [Option „Look where the third line points. "What is that notch?"“ › wenn s.minut…]; `meet_viktor` (Tag 1); `meet_viktor` (Tag 1) [wenn met_viktor&&viktor_notch_done]; `meet_viktor` (Tag 1) [wenn met_viktor&&viktor_notch&&!viktor_notch_done]
+- `viktor_x_placement` [event] He won at most one of his three placement games. — *möglich*: `pl_board` (Tag 1) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1); Freetime viktor
+- `viktor_x_placement_r1` [event] He lost to Freya in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1)
+- `viktor_x_reef_map` [event] On a night reef walk below the cliff path he showed that the official map has the reef about a hundred meters wrong: 'You can't draw a reef from a boat.' — *möglich*: `umb_second_walk` (Tag 9)
+- `viktor_x_saw_from_light` [event] He had seen Umbra House from the lighthouse before the tour reached it. — *möglich*: `or_tour_stations` (Tag 2)
+- `viktor_x_skipped_hall` [event] He skipped the morning of Orientation and joined the tour at the Great Arena, walking in from the east, the direction of the Quad and the lighthouse beyond it. — *möglich*: `or_tour_stations` (Tag 2)
+- `viktor_x_skipped_tod` [event] Fiona asked him to her Truth or Dare and he stayed away: 'I don't do questions in a circle.' He watched the fire from the headland. — *möglich*: Freetime viktor [Option „"Fiona would have asked you along."“]
+- `viktor_x_sprained_wrist` [event] In the second week he turned up with his left wrist strapped and said he fell out of bed; he lost ten coins to Tomi trying to shuffle one-handed. — *möglich*: `umb_wrist` (Tag 9)
+- `viktor_x_turned_back` [event] At the ruins field one night he found an overgrown path running on north from the end of the avenue, walked ten steps along it and turned back: 'Not without a plan. Not without daylight.' — *möglich*: `umb_ruins_night` (Tag 15)
+- `viktor_x_week1_down` [event] He went down on the first weekly sheet: he didn't play. — *möglich*: Freetime viktor [wenn !f(s)]
+- `viktor_x_avenue` [opinion] On the ruins field he said of the avenue of stumps: 'Rock faces don't have avenues.' — *möglich*: `umb_field` (Tag 13) [Option „Stay with Viktor at the head of the avenue.“]
+- `viktor_x_deck_under_rope` [opinion] He keeps his deck at the bottom of his bag, under the rope: 'The rope gets used more.' — *möglich*: `meet_viktor` (Tag 1) [Option „"You know it's a card academy we're going to?"“]
+- `viktor_x_everyone_knew` [opinion, tief] After room 9: "He knew on the quay. Everyone on this island knew but me." — *möglich*: `umb_door` (Tag 25)
+- `viktor_x_placements_polite` [opinion] He went to his placements only because it seemed polite; the light was better on the beach. — *möglich*: `meet_viktor` (Tag 1) [wenn placement_done]
+- `viktor_x_script_theory` [opinion] He thinks his father believed the mosaics were a script: 'Not pictures. Words.' — *möglich*: `umb_journal` (Tag 11) [Option „"What does 'not pictures' mean?"“]
+- `viktor_want` [want, tief] To know what really happened to his father, and to bring him home if there is anything to bring. — **offen**
+- `viktor_fear` [fear, tief] That the answer is ordinary, and equally that it is not. — **offen**
+- `viktor_like_1` [like] Being asked to show a route rather than explain himself — *möglich*: Freetime viktor [Option „"Show me the path."“]
+- `viktor_like_2` [like] True crime: old unsolved murder cases, the stranger the better, told plainly — **offen**
+- `viktor_like_3` [like] People who can keep quiet on a trail — *möglich*: `meet_viktor` (Tag 1) [Option „Stand at the rail near him and say nothing for a while.“]; `umb_ruins_night` (Tag 15)
+- `viktor_like_4` [like] Practical competence: knots, first aid, reading weather — *möglich*: `meet_viktor` (Tag 1) [wenn follow_nathan&&follow_baylee]; `umb_gorge` (Tag 8) [Option „Let a little slack out, carefully.“]
+- `viktor_like_5` [like] Old maps, old tins, found cards — *möglich*: Freetime viktor [wenn f.every(g => g(s))]
+- `viktor_like_6` [like] Good graphite, tracing paper and a flat dry table — **offen**
+- `viktor_like_7` [like] Straight answers — **offen**
+- `viktor_like_8` [like] Being trusted with a secret, and one in return — **offen**
+- `viktor_like_9` [like] Strong coffee from a camp stove — *möglich*: Freetime viktor [Option „"Can I come up here some time?"“]
+- `viktor_like_10` [like] Drawing beside someone who does not need to talk — *möglich*: `umb_ruins_night` (Tag 15) [Option „Hold the lamp steady and say nothing.“]; `umb_ruins_night` (Tag 15) [Option „"Can I draw a corner?"“]
+- `viktor_like_11` [like] Somebody who knows which detail of a case matters (Leona does) — **sicher**: `supper_call` (Tag 1); *möglich*: Freetime viktor [Option „"Leona seemed to know your case."“ › wenn !!s.flags[k]]
+- `viktor_dislike_1` [dislike] Official explanations — *möglich*: Freetime viktor [Option „"Probably a landslide. They'd have said if it was anything."“]; Freetime viktor [Option „"Show me the path."“ › Option „"You could ask the groundskeeper. They'l…]
+- `viktor_dislike_2` [dislike] Being asked about his grades — *möglich*: Freetime viktor [Option „"Is it for a class?"“ › Option „"How are you doing in the studio? Grade…]; Freetime viktor [Option „"Won't your grades suffer, missing all this?"“]
+- `viktor_dislike_3` [dislike] Questions about his father before he is ready — *möglich*: Freetime viktor [Option „"Come and swim."“ › wenn f.every(g => g(s)) › Option „"Who took you up …]
+- `viktor_dislike_4` [dislike] Staff who change the subject — **offen**
+- `viktor_dislike_5` [dislike] Being followed — *möglich*: Freetime ed [Option „"Does Viktor mind you following him?"“]; Freetime viktor [Option „"Ed says you're best friends now."“]
+- `viktor_dislike_6` [dislike] Waste of daylight — *möglich*: `meet_viktor` (Tag 1); Freetime viktor [Option „"Show me where it's wrong."“ › wenn !f(s) › Option „"Leave it till tomo…]
+- `viktor_dislike_7` [dislike] Cases turned into tidy novels that leave out the inconvenient detail — **offen**
+- `viktor_secret` [secret, tief] What Viktor knows, exactly (canon v2). He is the only child of Professor Aleksander Hale. He was twelve when his father 'died in a cave collapse during an authorized survey' on Caldera Key, with eight students, nine years ago; no bodies. Three years ago an anonymous parcel (from Ashdown) brought him his father's field jacket, compass and journal; twelve leaves are missing from the back. From the journal he knows that his father was housemaster of Umbra House, that he studied 'the tile-makers' and a gate on the volcano, and that the last lines speak of 'the crossing' and of 'keeping the time'. He does not believe the collapse. He enrolled under his own name as a cover to look for the truth, and he is in the wild more than anyone. He does not know about the portal or that his father is alive on the other side. He is the strongest driver of the expedition in Act 3: when he learns that his father may be alive, nothing will keep him from going. (The Act 1 Umbra scenes built around him were adapted to canon v2 on 8.12.2026: house under scaffolding outside, untouched inside; journal ends 'Tomorrow, the crossing. Imogen will keep the time and hold the line.'; no bodies, eight students.) — **offen**
+- `viktor_x_dream_counting` [secret] On the island he dreams every night of his father's voice counting, never anywhere else; once it said he had grown taller, and he woke on the trail with his boots on. — *möglich*: `umb_ruins_night` (Tag 15) [wenn !!(s.flags || {})[k]]
+- `viktor_deck` [deck] Plays Shifting Sandlands (explorer pile). — **offen**
+
+### Was Viktor Hale über Rowan erfahren kann
+
+- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — **sicher** `ship_figures_it_out` (Tag 1); `ferry_docks` (Tag 1); `meet_viktor` (Tag 1) [wenn !met_viktor]; `umb_journal` (Tag 11) [Option „"I'm the Wildcard. Last seat of the year."“ › wenn !HEARD(s, …]
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — **sicher** `ship_figures_it_out` (Tag 1); `meet_viktor` (Tag 1)
+- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1)
+- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — `ferry_docks` (Tag 1)
+- `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — `ferry_docks` (Tag 1)
+- `ed_4` He cannot hear a warning without wanting to go and look. — `meet_viktor` (Tag 1) [wenn met_ed]
+- `georgie_x_feather_story` She picked up her dark-purple feather on the steps of the hall where she played her first big final, because … — `meet_viktor` (Tag 1) [Option „"The feather in your hatband. Is that from somewhere too?"“ ›…]
+- `ed_x_crater_plan` He means to walk down into the volcano's crater, and is taking names of who will come. — `meet_viktor` (Tag 1) [Option „"Bungalow five. You're sharing with Ed, then. The hat, the ra…]
+- `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5) [Option „Tell them about the light in the laundromat.“]
+- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5) [Option „Tell them about the light in the laundromat.“]
+- `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5) [Option „Tell them a tall story, and swear it's true.“]
+- `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — **sicher** `bf_round` (Tag 5)
+- `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — **sicher** `ff_late` (Tag 12)
+- `rowan_x_held_rope` He held the rope for Viktor one night at the rope bridge over the Split and asked no questions. — **sicher** `umb_gorge` (Tag 8)
+- `rowan_x_covered_viktor` He covered for Viktor at the Lore roll call. — **sicher** `umb_lore10_bell` (Tag 10)
+- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `umb_journal` (Tag 11) [Option „"My hands shake at a real table. Every time."“ › wenn !HEARD(…]; `umb_storm` (Tag 23) [wenn f.every(g => g(s)) › Option „"My hands shake at a real table. Ev…]
+- `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — `umb_journal` (Tag 11) [Option „"Online I'm Best_Tarleinn. Top ten."“ › wenn !HEARD(s, "vikto…]; `umb_storm` (Tag 23) [wenn f.every(g => g(s)) › Option „"Online I'm Best_Tarleinn. Top ten.…]
+- `rowan_fear` Being sent home to the laundromat having proved he only ever belonged on a phone. — `umb_journal` (Tag 11) [Option „"I'm scared they'll send me home to the laundromat. That I on…]
+- `rowan_x_inside_umbra` He has been inside Umbra House. — `umb_scullery` (Tag 18)
+- `rowan_1` Raised by his aunt Dee above her laundromat in a rainy northern port town. — `umb_storm` (Tag 23) [wenn f.every(g => g(s)) › Option „"My aunt leaves the light on over h…]
+- `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [Option „"I'm in."“ › wenn !!beach_vb_won]; Freetime inya [Option „"I'm in."“ › wenn !VB_WON(s)]
+- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime viktor
+- `rowan_x_at_truth_or_dare` He was at Fiona's Truth or Dare by the fire at the east end of the cove. — Freetime viktor
+
+### Affection zu Rowan
+
+- Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("viktor", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
+- Sicher erreicht (Pflichtszenen ohne Bedingung): +1 → mindestens 9.
+- Quellen (126):
+  - +2 `meet_viktor` (Tag 1) „Asked about the bearing“ [Option „"What does the compass say?"“]
+  - +2 `meet_viktor` (Tag 1) „Kept quiet first“ [Option „Stand at the rail near him and say nothing for a while.“]
+  - +1 `meet_viktor` (Tag 1) „Wanted quiet too“ [Option „"Is this the quiet end of the ship? I've been looking for one."“]
+  - +1 `meet_viktor` (Tag 1) „Asked the next question“ [Option „"And does it?"“]
+  - +1 `meet_viktor` (Tag 1) „Took the joke“ [Option „"You know it's a card academy we're going to?"“]
+  - +2 `meet_viktor` (Tag 1) „Looked where he pointed“ [Option „Look where the third line points. "What is that notch?"“ › wenn s.minut…]
+  - +1 `meet_viktor` (Tag 1) „Came back at ten“
+  - -1 `meet_viktor` (Tag 1) „Asked about family“ [Option „"The rope, the compass, the boots. You didn't learn any of that at a ca…]
+  - +1 `meet_viktor` (Tag 1) „Let him finish“ [Option „"The rope, the compass, the boots. You didn't learn any of that at a ca…]
+  - +1 `meet_viktor` (Tag 1) „Didn't push“ [Option „"The rope, the compass, the boots. You didn't learn any of that at a ca…]
+  - +2 `meet_viktor` (Tag 1) „Asked where, not what“ [Option „"And the cards? You must have a deck somewhere."“ › wenn !chat_viktor_2…]
+  - +1 `meet_viktor` (Tag 1) „Said it straight“ [Option „"And the cards? You must have a deck somewhere."“ › wenn !chat_viktor_2…]
+  - -1 `meet_viktor` (Tag 1) „Offered to trade them away“ [Option „"And the cards? You must have a deck somewhere."“ › wenn !chat_viktor_2…]
+  - +1 `meet_viktor` (Tag 1) „Worried about the same boy“ [Option „"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fea…]
+  - -1 `meet_viktor` (Tag 1) „Sent him to the office“ [Option „"The Academy office must have a proper survey map. You could just ask t…]
+  - +2 `meet_viktor` (Tag 1) „Looked the same way“ [Option „"Everybody else on this beach is looking at the sea."“]
+  - +1 `meet_viktor` (Tag 1) „Asked a plain question“ [Option „"Have you been inside your bungalow at all?"“]
+  - +2 `meet_viktor` (Tag 1) „Stood where he asked“ [Option „Go and stand by the rock.“]
+  - +1 `meet_viktor` (Tag 1) „Asked, then did it“ [Option „"What am I, if I stand there?"“]
+  - +1 `or_tour_stations` (Tag 2) „Noticed the timing“ [Option „"You went when you knew he'd be away."“]
+  - -1 `umb_inquest` (Tag 3) „Put the house on the table“ [Option „Put the Umbra House case on the table.“ › wenn f.every(g => g(s)) › wen…]
+  - -2 `umb_inquest` (Tag 3) „Put the house on the table“ [Option „Put the Umbra House case on the table.“ › wenn f.every(g => g(s)) › wen…]
+  - +1 `umb_inquest` (Tag 3) „Told me privately, not at the table“ [Option „Keep the Umbra House thing for Viktor. Later, on his porch.“ › wenn f.e…]
+  - +1 `umb_inquest` (Tag 3) „Brought a real one“ [Option „"Eleven fire exits in the Lecture Hall building. The plan by the door s…]
+  - +1 `umb_inquest` (Tag 3) „Brought a real one“ [Option „"The clock tower runs fast all week. Somebody sets it back every Sunday…]
+  - -1 `umb_mulligan` (Tag 6) „Asked Josie about my father“ [Option „Look at the jacket behind the bottles.“ › Option „"Did you know Profess…]
+  - -2 `umb_mulligan` (Tag 6) „Asked Josie about my father“ [Option „Look at the jacket behind the bottles.“ › Option „"Did you know Profess…]
+  - +1 `umb_mulligan` (Tag 6) „Sat with me without talking much“ [Option „Take your drink down the bar and sit by Viktor.“ › wenn !!(s.flags || {…]
+  - +2 `umb_rope` (Tag 7–20) „Didn't make a speech of it“ [Option „Nod, once.“]
+  - +1 `umb_rope` (Tag 7–20) „Took the rope“ [Option „"I don't ask questions."“]
+  - +1 `umb_rope` (Tag 7–20) „Took the rope“ [Option „Say nothing. Wait.“]
+  - +1 `umb_rope` (Tag 7–20) „Came back without a question“ [Option „"No questions. I'm in."“]
+  - -1 `umb_gorge` (Tag 8) „Twelve minutes late“ [wenn !!umb_gorge_late]
+  - +2 `umb_gorge` (Tag 8) „Held the rope“ [Option „Brace and hold.“]
+  - +1 `umb_gorge` (Tag 8) „Held on, loudly“ [Option „Shout his name.“]
+  - +1 `umb_gorge` (Tag 8) „Held on“ [Option „Let a little slack out, carefully.“]
+  - +3 `umb_gorge` (Tag 8) „Knew what to do with a rope“ [Option „Let a little slack out, carefully.“]
+  - +1 `umb_gorge` (Tag 8) „Wanted to come again“ [Option „"Same time next week?"“]
+  - -2 `umb_gorge` (Tag 8) „Tried to follow me“ [Option „Step onto the bridge after him.“]
+  - +1 `umb_wrist` (Tag 9) „Picked up the cards“ [Option „Pick up the cards that went under the bench.“]
+  - -1 `umb_wrist` (Tag 9) „Stood me up at the gorge“ [Option „"I'm sorry. I should have been there."“]
+  - -2 `umb_wrist` (Tag 9) „Stood me up at the gorge“ [Option „Say nothing.“]
+  - +2 `umb_second_walk` (Tag 9) „Walked the reef without talking“ [Option „Walk on beside him. Say nothing.“]
+  - +2 `umb_second_walk` (Tag 9) „Asked to see the route“ [Option „"Show me where your map has it right."“]
+  - -1 `umb_second_walk` (Tag 9) „Asked who I'm looking for“ [Option „"Who are you looking for, Viktor?"“]
+  - -2 `umb_second_walk` (Tag 9) „Followed me“ [Option „Follow him, at a distance.“]
+  - +2 `umb_lore10_bell` (Tag 10) „Covered for me with her“ [wenn !!(s.flags || {})[k]]
+  - +1 `umb_journal` (Tag 11) „Knew whose name it was“ [Option „"Imogen. That's Professor Ashdown's first name."“ › wenn { if ((s.flags…]
+  - +1 `umb_journal` (Tag 11) „Said sorry and meant it“ [Option „"I'm sorry."“]
+  - +3 `umb_journal` (Tag 11) „Brought me a word I didn't have“ [Option „"The school paper had the survey. It never had a collapse."“ › wenn f.e…]
+  - +2 `umb_journal` (Tag 11) „Brought me a date“ [Option „"There's a ferry ticket in the pawnshop. Saturday the fifteenth of Octo…]
+  - +1 `umb_journal` (Tag 11) „Put the yearbook back as it was“ [Option „"I copied the caption from the yearbook. Volume three."“ › wenn f.every…]
+  - +2 `umb_journal` (Tag 11) „Traded a secret“ [Option „"I'm the Wildcard. Last seat of the year."“ › wenn !HEARD(s, "viktor", …]
+  - +2 `umb_journal` (Tag 11) „Traded a secret“ [Option „"My hands shake at a real table. Every time."“ › wenn !HEARD(s, "viktor…]
+  - +2 `umb_journal` (Tag 11) „Traded a secret“ [Option „"Online I'm Best_Tarleinn. Top ten."“ › wenn !HEARD(s, "viktor", "rowan…]
+  - +2 `umb_journal` (Tag 11) „Traded a secret“ [Option „"I'm scared they'll send me home to the laundromat. That I only ever be…]
+  - +1 `umb_field` (Tag 13) „Walked over on my boots“ [Option „Look down. Everybody says not to.“]
+  - +1 `umb_field` (Tag 13) „Stood with me at the avenue“ [Option „Stay with Viktor at the head of the avenue.“]
+  - -2 `umb_field` (Tag 13) „Asked her about Hale in front of everyone“ [Option „"Professor — did you know a Professor Hale?"“ › wenn !!(umb_yearbook_se…]
+  - +1 `umb_ruins_night` (Tag 15) „Held the light without talking“ [Option „Hold the lamp steady and say nothing.“]
+  - +1 `umb_ruins_night` (Tag 15) „Drew beside him“ [Option „"Can I draw a corner?"“]
+  - +1 `umb_ruins_night` (Tag 15) „Turned back without arguing“ [Option „Turn round with him. Don't argue.“]
+  - +1 `umb_ruins_night` (Tag 15) „Didn't push“ [wenn !(s.flags || {})[k] › Option „"Another time, then."“]
+  - +2 `umb_ruins_night` (Tag 15) „Said nothing when it mattered“ [wenn !(s.flags || {})[k] › Option „Pass him the pot. Say nothing.“]
+  - +1 `umb_ruins_night` (Tag 15) „Gave him a good sentence“ [wenn !!(s.flags || {})[k] › Option „"Dreams use the voices we have."“]
+  - +1 `umb_ruins_night` (Tag 15) „Asked about his father kindly“ [wenn !!(s.flags || {})[k] › Option „"What was he counting?"“]
+  - +2 `umb_ruins_night` (Tag 15) „Said nothing when it mattered“ [wenn !!(s.flags || {})[k] › Option „Pass him the coffee. Say nothing.“]
+  - +1 `umb_ruins_night` (Tag 15) „A second night out with him“ [wenn !(s.flags || {})[k]]
+  - -1 `umb_sc_leave` (Tag 15–23) „Didn't come to the observatory“ [Option „Stay on the row tonight.“]
+  - +1 `umb_boat` (Tag 15) „Left him alone with the name“ [Option „Leave Viktor to it.“ › wenn s.minutes >= HM(18) && s.minutes < HM(20) &…]
+  - … und 56 weitere
+
+### Grundhaltungen (Wissenskatalog `relBase`)
+
+- viktor>tomi +1 ab Tag 1 „roommates“: The trader asks no questions and tells the row he is a treasure hunter, which is convenient cover.
+- viktor>saoirse +2 ab Tag 15 „friends“: She has a boat and no curiosity. He trusts her more than anyone on campus.
+- viktor>ashdown -2 ab Tag 1 „distrusts“: She flinched at his surname on the first day and has avoided him since.
+- viktor>silas -2 ab Tag 3 „distrusts“: The old man with the keys knows something and looks away.
+- viktor>josie +2 ab Tag 6 „friends“: The bartender pours him doubles and does not ask what he is looking for.
+- viktor>vicar -2 ab Tag 1 „distrusts“: Her office sent the letter that said 'cave collapse'.
+- viktor>ed +1 ab Tag 1 „roommates“: Bungalow 5. The boy in the hat follows him into the jungle like a happy dog; telling him to stop has only taught him to go ahead. Viktor ha…
+- viktor>leona +2 ab Tag 1 „fellow sleuths“: At the first Commons supper she finished one of his cases for him and named the rule the novel of it broke. He looked at her instead of the…
+- viktor>eloise +2 ab Tag 4 „friends“: Two artists who draw side by side: she paints people as stripes of color, he cannot draw a face and maps the ground under them. They sketch…
+- viktor>felix +2 ab Tag 5 „protégé“: The one class he never misses is Felix's studio. Felix has noticed that his backgrounds are surveys and has not asked.
+- tomi>viktor +1 ab Tag 1 „roommates“: Bungalow 5. His roommate's bed is made and never slept in, with a rope coiled on it; Tomi sells him batteries and makes a point of not aski…
+- saoirse>viktor +2 ab Tag 15 „friends“: Runs him round the coast in her boat and does not ask why.
+- vicar>viktor -2 ab Tag 1 „distrusts“: She admitted him knowing exactly who he was, to keep him where she could see him.
+- ashdown>viktor +1 ab Tag 1 „owes“: Aleksander's son. She sent him the journal; she owes him the rest and cannot make herself say it.
+- silas>viktor +1 ab Tag 3 „owes“: The boy has his father's walk. Silas rowed the others out to Gull Rock and owes him an account of it.
+- josie>viktor +2 ab Tag 6 „friends“: She knew the name Hale the first time he signed a tab, and has not told him why.
+- leona>viktor +2 ab Tag 1 „fellow sleuths“: At the first Commons supper they found out in two sentences that he knows the real murder cases and she knows the novels made of them, and …
+- ed>viktor +1 ab Tag 1 „roommates“: His roommate goes to all the best places and never says a word about them. Ed intends to see every one.
+- eloise>viktor +2 ab Tag 4 „friends“: Two artists who draw side by side: the quiet one with the compass maps the ground and leaves the people to her stripes of color. His is a n…
+- shirin>viktor -2 ab Tag 9 „distrusts“: Books a west carrel under three different names and has never asked for a tutor.
+
+Änderungen in Szenen:
+- Haltung ed→viktor +1 (Knew where the waterfall comes from) — `ferry_arrival` (Tag 1)
+- Haltung viktor→baylee +1 (Baylee knew a good knot when he saw one) — `meet_viktor` (Tag 1) [wenn follow_nathan&&follow_baylee]
+- Haltung viktor→georgie +1 (Heard she picked up a feather everyone else had passed by) — `meet_viktor` (Tag 1) [Option „"The feather in your hatband. Is that from somewher…]
+- Haltung viktor→freya +1 (She told him her deck first and then did exactly that) — `pl_r1_watch` (Tag 1)
+- Haltung tomi→viktor +1 (Paid up without complaint) — `umb_wrist` (Tag 9)
+- Haltung leona→viktor +1 (An hour of agreement over one of his cases) — Freetime leona [wenn met_viktor]
+- Haltung viktor→ed +1 (Carries a second water bottle for him) — Freetime ed [Option „"Does Viktor mind you following him?"“]
+- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+
+### Flags rund um Viktor Hale (gesetzt → gelesen)
+
+- `chal_viktor_no` ← `meet_viktor` (Tag 1) → nirgends gelesen
+- `or_viktor_keeper` ← `or_tour_stations` (Tag 2) → nirgends gelesen
+- `or_viktor_ridgepath` ← `or_tour_stations` (Tag 2) → nirgends gelesen
+- `rel_ed_viktor` ← `meet_viktor` (Tag 1) → nirgends gelesen
+- `rel_leona_viktor` ← `supper_call` (Tag 1) → nirgends gelesen
+- `supper_leona_viktor` ← `supper_call` (Tag 1) → Freetime leona, Freetime viktor
+- `umb_boat_viktor` ← `umb_boat` (Tag 15) → nirgends gelesen
+- `umb_covered_viktor` ← `umb_lore10_bell` (Tag 10) → `umb_invite` (Tag 7–20), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js
+- `umb_islet_viktor` ← `umb_boat` (Tag 15) → nirgends gelesen
+- `umb_named_viktor_ashdown` ← `umb_ashdown_after` (Tag 17) → nirgends gelesen
+- `umb_rc_viktor` ← `umb_rollcall` (Tag 3) → nirgends gelesen
+- `umb_spoke_for_viktor` ← `umb_door` (Tag 25) → nirgends gelesen
+- `umb_star_eye_viktor` ← `umb_star_fig` (Tag 24) → nirgends gelesen
+- `umb_storm_viktor` ← `umb_storm` (Tag 23) → nirgends gelesen
+- `umb_viktor_asked_ed` ← `umb_ed_two_ask` (Tag 15–23) → `umb_ed_two` (Tag 16)
+- `umb_viktor_has_courier` ← `umb_journal` (Tag 11) → `umb_journal` (Tag 11), Logik in 57-arc1-rope.js
+- `umb_viktor_has_stub` ← `umb_journal` (Tag 11) → `umb_journal` (Tag 11), Logik in 57-arc1-rope.js
+- `umb_viktor_has_yearbook` ← `umb_journal` (Tag 11) → `umb_journal` (Tag 11), Logik in 57-arc1-rope.js
+- `umb_viktor_wrist` ← `umb_wrist` (Tag 9) → `sleep` (Tag 1), `umb_lore_hint` (Tag 10), `umb_lore10_bell` (Tag 10), `umb_invite` (Tag 7–20), +2
+- `viktor_baseline` ← `meet_viktor` (Tag 1) → nirgends gelesen
+- `viktor_baseline_stick` ← `meet_viktor` (Tag 1) → `meet_viktor` (Tag 1)
+- `viktor_case_ashbeck` ← Freetime viktor → nirgends gelesen
+- `viktor_case_crater` ← `meet_viktor` (Tag 1) → `meet_viktor` (Tag 1)
+- `viktor_case_ferry` ← `meet_viktor` (Tag 1) → `meet_viktor` (Tag 1)
+- `viktor_case_glasshollow` ← Freetime viktor → nirgends gelesen
+- `viktor_case_marrow` ← Freetime viktor → nirgends gelesen
+- `viktor_case_ommery` ← `umb_ruins_night` (Tag 15) → nirgends gelesen
+- `viktor_case_quillan` ← Freetime viktor → nirgends gelesen
+- `viktor_case_strand` ← `meet_viktor` (Tag 1) → nirgends gelesen
+- `viktor_cut_off` ← `umb_star_fig` (Tag 24), `umb_hearing` (Tag 9) → `umb_ed_two_ask` (Tag 15–23), `umb_star_fig` (Tag 24), `umb_boat` (Tag 15), Logik in 57-arc1-rope.js, +2
+- `viktor_notch` ← `meet_viktor` (Tag 1) → `ferry_arrival` (Tag 1), `meet_viktor` (Tag 1)
+- `viktor_said_deck` ← `meet_viktor` (Tag 1) → `meet_viktor` (Tag 1)
+- `viktor_warned` ← `umb_hearing` (Tag 9) → nirgends gelesen
+
+Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
+<!-- GEN:END -->

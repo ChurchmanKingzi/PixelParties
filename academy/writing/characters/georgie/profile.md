@@ -1,0 +1,315 @@
+---
+id: georgie
+kind: profile
+---
+
+# Georgie Santa — Profil
+
+> Grundlage: Bibel `cast.CAST.georgie` in `academy/pa-data.json` (look, voice, lines, traits, secret, likes/dislikes, gifts, events, bonds). Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`). Ab dem GEN-Block steht, was der Code über die Figur festlegt.
+
+## Kern
+TODO: Wer sie ist, in drei bis fünf Sätzen; was sie antreibt.
+
+## Stimme
+TODO: Sprachregeln (Satzlänge, Wortwahl, Ticks, Anrede für Rowan, was sie NIE sagt), mit je einem kurzen Beleg.
+
+## Dialogproben
+TODO: 8–12 neue Beispielzeilen nach Lage (Begrüßung je Stufe, Ärger, Verlegenheit, Freude, über Karten/ihr Deck, wenn Rowan ein Geheimnis kennt).
+
+## Geheimnisse
+TODO: was, wer es weiß, wie und ab wann es herauskommen darf.
+
+## Wünsche und Ängste
+TODO
+
+## Stärken und Schwächen
+TODO
+
+## Haltung zu Rowan nach Stufe
+TODO: Stranger (≤25) / Friendly (≤50) / Friend (≤75) / Trusted (≤100): wie sie ihn behandelt, was sie anbietet, welche Themen sie öffnet, welche Dialogoptionen Rowan bekommen sollte.
+
+## Wissenstore
+TODO: Schlüsselwissen (Faktenschlüssel) → wie die Figur reagiert, sobald Rowan es weiß, und wie sie reagiert, wenn er es NICHT weiß.
+
+## Kontinuität
+TODO: was bereits gesagt/erlebt ist und nicht wiederholt werden darf; Running Gags; feste Details (Namen, Zahlen, Orte).
+
+## Beziehungen
+TODO: zu den anderen Figuren (kurz; Grundhaltungen stehen unten im GEN-Block).
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus Bibel und Code
+
+**Stammdaten (Bibel):** 14 J. · f · CP · spectral S1 · Deck „Hatchery (Drago: dragons and eggs)“ · nicht romanceable
+
+### Auftritte in erzählten Szenen (16)
+
+- Tag 1 08:00 · `meet_georgie` (character/optional, 122 Zeilen)
+- Tag 1 08:00 · `meet_pippa` (character/optional, 5 Zeilen)
+- Tag 1 08:00 · `ferry_pippa_georgie` (spine/optional, 30 Zeilen)
+- Tag 1 08:00 · `georgie_game` (spine/optional, 10 Zeilen)
+- Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 6 Zeilen)
+- Tag 1 15:24 · `pl_r3_opponents` (spine/mandatory, 8 Zeilen)
+- Tag 2 12:30 · `or_lunch_tables` (spine/optional, 3 Zeilen)
+- Tag 2 · `rl_teammates` (spine/optional, 4 Zeilen)
+- Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `rl_finale`, `umb_star_fig`
+
+### Kennenlernen (`met_georgie`)
+
+- **Sicher** kennengelernt in: `ferry_arrival` (Tag 1), `pl_r3_opponents` (Tag 1). Ab dann stellt sich Georgie Santa **nie wieder vor**.
+- Möglich auch in: `meet_georgie` (Tag 1), `ferry_pippa_georgie` (Tag 1), Freetime georgie, `rl_teammates` (Tag 2)
+
+### Was Rowan über Georgie Santa erfahren kann (70 Fakten)
+
+Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
+
+- `georgie_habit` [habit] 'sorry' after winning — **sicher**: `pl_r2_opponents` (Tag 1), `pl_r3_opponents` (Tag 1); *möglich*: `meet_georgie` (Tag 1) [Option „"Have you met Branden? Flame-orange hair, about ten?"“ › wenn met_brand…]; `meet_branden` (Tag 1) [Option „"National champion, you said. Tell me about that."“ › wenn !chat_brande…]; `georgie_game` (Tag 1) [Option „Play her.“ › Niederlage]; `meet_georgie` (Tag 1) [Niederlage]; +10
+- `georgie_x_anime` [hobby] She watches anime with her father over the phone on his long trips, one episode a call; anything with a dragon in it counts double. — *möglich*: Freetime bex [wenn !!s.vars && s.vars.bxr_who === id && s.vars.bxr_k === key]
+- `georgie_x_apologizes` [tic] She apologizes for almost everything, not only for winning. — *möglich*: `meet_georgie` (Tag 1) [Option „"I'll leave you in peace, Georgie. Thank you."“]; `ferry_pippa_georgie` (Tag 1); `ferry_pippa_georgie` (Tag 1) [Option „"I do three and hope."“]
+- `georgie_x_asks_permission` [habit] She asks permission for the smallest things, even to sit on a coil of rope. — *möglich*: `ferry_pippa_georgie` (Tag 1) [Option „"It's the ship's rope. I think that makes it anybody's. I'm Rowan."“]; `ferry_pippa_georgie` (Tag 1); `or_lunch_tables` (Tag 2)
+- `georgie_x_astronomy` [hobby] She signed up for the Astronomy Club (clear Wednesday nights); Thandi will sign her out for it and come too. She has never seen a comet. — *möglich*: Freetime georgie [Option „"Sign up. Comets don't come by twice."“]
+- `georgie_x_beach_with_pippa` [relation] On Beach Day she went to the cove with Pippa, who put sun cream on her nose and told her it is allowed to win at the beach. — *möglich*: Freetime georgie; Freetime anni
+- `georgie_x_blushes` [tic] She goes red at the smallest thing. — *möglich*: `ferry_pippa_georgie` (Tag 1); `ferry_pippa_georgie` (Tag 1) [Option „"I do three and hope."“]
+- `georgie_x_counts_steps` [tic] She counts her steps under her breath when she is nervous. — *möglich*: `ferry_docks` (Tag 1); `meet_georgie` (Tag 1) [Option „"Mine's still to come. I'm trying not to think about the walking in eit…]; `pl_r3_opponents` (Tag 1) [wenn georgie_bench_promise && !pl_georgie_bench]; `pl_r3_opponents` (Tag 1) [Option „"How was the walking in?"“ › wenn KNOWS(s, "georgie_x_minds_walking_in"…]; `pl_r3_opponents` (Tag 1) [Option „"You look like somebody who's just been let out of somewhere."“ › wenn …]
+- `georgie_x_dad_says` [family] Her dad talks her games through with her; he too says Asriel is why her dragons come so early. — *möglich*: `meet_georgie` (Tag 1)
+- `georgie_x_dorm` [history] She lives in the Spectral Tower. — *möglich*: `ferry_docks` (Tag 1); `meet_georgie` (Tag 1)
+- `georgie_x_eight_riffles` [habit] She always does eight riffles: seven is for fifty-two cards, and her deck has more. — *möglich*: `ferry_pippa_georgie` (Tag 1)
+- `georgie_x_feather_story` [history] She picked up her dark-purple feather on the steps of the hall where she played her first big final, because nobody else wanted it. — *möglich*: `meet_georgie` (Tag 1) [Option „Ask about the feather in her hair.“ › wenn !chat_georgie_1]
+- `georgie_x_fourteen` [body] She is fourteen, the youngest first-year. — *möglich*: `ferry_pippa_georgie` (Tag 1)
+- `georgie_x_goes_still` [tic] When she is noticed she goes very still, like a small animal that has learned that moving gets you seen. — *möglich*: `ferry_pippa_georgie` (Tag 1)
+- `georgie_x_hands_before` [tic] Her hands shake before a game, never during it. — *möglich*: `meet_georgie` (Tag 1) [Option „"Your hands went dead still the second you had the cards. Mine don't. H…]
+- `georgie_x_hides_behind_jessica` [relation] When the board clattered her name first, Georgie stepped behind Jessica; Jessica was honored to be the thing to hide behind. — **sicher**: `or_board` (Tag 2); *möglich*: `or_board` (Tag 2) [wenn !!s.flags["met_" + id]]; Freetime jessica
+- `georgie_x_inya_regional` [relation] She played Inya at a regional once; Inya did not go easy on her and bought her a juice afterwards. — *möglich*: `meet_georgie` (Tag 1) [Option „Ask whether she knows Inya.“ › wenn met_inya&&!chat_georgie_5]
+- `georgie_x_met_pippa` [relation] She met Pippa only at the harbor; Pippa asked to take her picture and simply stayed. — *möglich*: `ferry_pippa_georgie` (Tag 1) [Option „"Does she always tell people how old you are?"“]
+- `georgie_x_never_gave_card` [history] Before Rowan she had never given anybody a card. — *möglich*: `meet_georgie` (Tag 1) [Option „"Georgie, that's your favorite. You can't just give that away."“]
+- `georgie_x_only_hotels` [history] Before the island she had only ever traveled to hotels. — *möglich*: `ferry_docks` (Tag 1)
+- `georgie_x_star_ceiling` [family] At home she had a whole ceiling of glow-in-the-dark stars. — **offen**
+- `georgie_x_table` [skill] At a table her shyness vanishes; she plays in short, exact game language. — *möglich*: `pl_r1_watch` (Tag 1); `pl_r2_watch` (Tag 1); `pl_r3_watch` (Tag 1)
+- `georgie_x_tower_suite` [history] She has a suite in the Tower with five doors, one of them a cupboard. — *möglich*: `meet_georgie` (Tag 1) [Option „"White and gold on your collar. That's the tower, isn't it?"“ › wenn !c…]; `meet_georgie` (Tag 1)
+- `georgie_x_u16_champion` [skill] She has won the under-sixteen national title twice. — *möglich*: `meet_branden` (Tag 1) [Option „"National champion, you said. Tell me about that."“ › wenn !chat_brande…]; `ferry_pippa_georgie` (Tag 1) [Option „"Fourteen, and on this ship. You must be very good."“]
+- `georgie_x_was_youngest` [history] She used to be the youngest everywhere she played. — *möglich*: `meet_georgie` (Tag 1) [Option „"Have you met Branden? Flame-orange hair, about ten?"“ › wenn met_brand…]
+- `georgie_1` [trait] She won her first national junior title at eleven. — *möglich*: `meet_georgie` (Tag 1) [Option „Ask about the feather in her hair.“ › wenn !chat_georgie_1]
+- `georgie_2` [trait] Her dragon plush is called Ember and sits on the table edge at every match. — **sicher**: `ferry_arrival` (Tag 1); *möglich*: `ferry_docks` (Tag 1); `meet_georgie` (Tag 1) [Option „"White and gold on your collar. That's the tower, isn't it?"“ › wenn !c…]; `meet_georgie` (Tag 1) [Option „"Where does the dragon sit, while you play?"“]; `ferry_pippa_georgie` (Tag 1); +5
+- `georgie_3` [trait] She eats lunch in the library because the cafeteria is too loud. — *möglich*: `or_lunch_tables` (Tag 2); Freetime georgie
+- `georgie_4` [trait] She does her ordinary school lessons by correspondence in the evenings and is behind in languages. — *möglich*: `meet_georgie` (Tag 1) [Option „Ask about her workbook.“ › wenn !chat_georgie_3]; Freetime georgie
+- `georgie_5` [trait] She is only merciless at cards because she does not know any other way to be good at something. — **offen**
+- `georgie_6` [trait] Her father is a long-haul ferry engineer on the northern routes; she counts the days between his calls. — *möglich*: Freetime georgie [Option „"Will you send the sheet home?"“ › wenn ((s.vars && s.vars["aff_" + id]…]
+- `georgie_7` [trait] She has never had a birthday party with people her own age. — **offen**
+- `georgie_8` [trait] She keeps every card anyone has ever given her in a separate box and never plays them, so they cannot be lost. — **offen**
+- `georgie_9` [trait] Branden Sunflower has asked her for a game at every nationals since he was eight and has never beaten her; she always says sorry afterwards and has no idea that he minds. — *möglich*: `meet_georgie` (Tag 1) [wenn met_branden && !chat_georgie_4 && !georgie_said_after]; `meet_georgie` (Tag 1) [Option „"Have you met Branden? Flame-orange hair, about ten?"“ › wenn met_brand…]
+- `georgie_x_bedtime` [trait] Her bedtime in Spectral Tower is eight o'clock, and the junior warden enforces it. — *möglich*: Freetime thandi [Option „"What's the book for, exactly?"“]; Freetime thandi
+- `georgie_x_expects_to_win` [trait] She expects to win ('it's just what happens') and worries that saying so sounds like boasting. — *möglich*: `meet_georgie` (Tag 1) [Option „"You could go round once. Nobody's stopping you."“]
+- `georgie_x_hates_waiting` [trait] She finds waiting before a match the worst part, and counts her steps going in. — *möglich*: `meet_georgie` (Tag 1)
+- `georgie_x_no_stakes` [trait] She is not allowed to play for anything. — *möglich*: `ferry_pippa_georgie` (Tag 1) [Option „"Would you like a game, Georgie? Nothing riding on it, just for fun."“]
+- `georgie_x_sharp_with_cards` [trait] With cards in her hands her shyness drops away and she turns clipped, exact and certain. — *möglich*: `ferry_pippa_georgie` (Tag 1); `ferry_pippa_georgie` (Tag 1) [Option „"Did you get that?" Ask Pippa, not her.“]
+- `georgie_x_social_hard` [trait] The 'hello bits' are harder for her than any game, and she practices them. — *möglich*: `meet_georgie` (Tag 1) [Option „"I was only saying hello."“ › wenn !georgie_hello_pippa]; `meet_georgie` (Tag 1) [Option „"Your hands went dead still the second you had the cards. Mine don't. H…]
+- `georgie_x_fiona_letter` [event] Fiona told her by wax-sealed letter, very nicely, that she could not come to Truth or Dare; Georgie has kept the letter. — *möglich*: `tod_invite` (Tag 3); Freetime georgie; Freetime thandi
+- `georgie_x_gave_egg` [event] After Rowan beat her on the ferry she gave him her favorite card, a Shimmering Dragonegg. — *möglich*: `meet_georgie` (Tag 1)
+- `georgie_x_placement` [event] She went 3–0 in the placements. — **sicher**: `pl_r3_opponents` (Tag 1); *möglich*: `pl_board` (Tag 1) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1); `pl_final` (Tag 1) [wenn PW(s) === 3]; Freetime pippa [Option „"How did Georgie do?"“ › wenn !f(s)]; +4
+- `georgie_x_placement_r1` [event] She beat Magnus in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1)
+- `georgie_x_placement_r2` [event] She beat Gideon in her second placement game. — **sicher**: `pl_r2_opponents` (Tag 1)
+- `georgie_x_week1` [event] On the first printed sheet she was sixty-four. — *möglich*: Freetime georgie; Freetime gideon
+- `georgie_x_next_year` [opinion] She says Branden is very good and that she is looking forward to playing him next year. — **offen**
+- `georgie_x_tell_me` [opinion] She would rather be told what she missed than be told she missed nothing. — *möglich*: Freetime georgie [Option „"You didn't miss much."“]
+- `georgie_x_thinks_branden_dragons` [opinion] She thinks Branden keeps asking her for games because he likes her dragons. — **offen**
+- `georgie_want` [want, tief] To be good enough that her father is proud, and — she does not know this yet — to have friends who do not care if she is. — **offen**
+- `georgie_fear` [fear, tief] Losing, and finding out that losing was all it took for people to stop being kind. — *möglich*: `meet_georgie` (Tag 1)
+- `georgie_x_minds_walking_in` [fear] Before a duel she minds the walking in, not the game. — *möglich*: `meet_georgie` (Tag 1)
+- `georgie_like_1` [like] Being talked to normally, not as a celebrity or a baby — *möglich*: `ferry_pippa_georgie` (Tag 1) [Option „"Fourteen, and on this ship. You must be very good."“]; Freetime georgie [Option „"Want some company until she's back?"“]
+- `georgie_like_2` [like] Help with language homework — *möglich*: Freetime georgie [Option „"Want some help with it?"“]
+- `georgie_like_3` [like] Quiet places — **offen**
+- `georgie_like_4` [like] People who are polite to Ember — **offen**
+- `georgie_like_5` [like] Being asked to explain a line of play — *möglich*: `meet_georgie` (Tag 1); Freetime georgie [Option „"Walk me through that last turn."“]
+- `georgie_like_6` [like] Pudding — *möglich*: `meet_georgie` (Tag 1) [Option „Ask about her workbook.“ › wenn !chat_georgie_3 › Option „"And when it …]
+- `georgie_like_7` [like] Dragons, facts about dragons, drawings of dragons — *möglich*: `meet_georgie` (Tag 1) [Option „Ask about her workbook.“ › wenn !chat_georgie_3 › Option „"And when it …]; Freetime georgie [Option „"Have you been to the card shop yet?"“]; Freetime thandi [wenn s.minutes >= a * 60 && s.minutes < b * 60]
+- `georgie_x_after_handshake` [like] Her favorite part of a tournament is after the last handshake, when everyone shares sandwiches. — *möglich*: `meet_georgie` (Tag 1) [Option „"You've done all this before. Halls, finals. What's the best part of a …]; `or_lunch_tables` (Tag 2) [Option „Ask her what she's eating.“]
+- `georgie_x_cheese_sandwiches` [like] Cheese sandwiches; egg goes warm, and never tuna in a hall. — *möglich*: `meet_georgie` (Tag 1) [Option „"You've done all this before. Halls, finals. What's the best part of a …]
+- `georgie_dislike_1` [dislike] Being teased about her age or size — *möglich*: Freetime georgie [Option „"Have you been to the card shop yet?"“ › Option „"Your own money? Look …]; Freetime georgie [Option „"Walk me through that last turn."“]
+- `georgie_dislike_2` [dislike] Loud rooms and crowds — *möglich*: `meet_georgie` (Tag 1) [Option „Ask whether she knows Inya.“ › wenn met_inya&&!chat_georgie_5 › Option …]; Freetime georgie [Option „"You earned the clatter."“ › Option „"Wave at them next time. Give them…]; Freetime georgie
+- `georgie_dislike_3` [dislike] Being used as a mascot — *möglich*: Freetime georgie [Option „"Will you send the sheet home?"“ › Option „"Send one to the island pape…]
+- `georgie_dislike_4` [dislike] Adults arguing — **offen**
+- `georgie_dislike_5` [dislike] Being left to walk back alone after dark — **offen**
+- `georgie_dislike_6` [dislike] Anyone handling Ember without asking — *möglich*: `meet_georgie` (Tag 1) [Option „"White and gold on your collar. That's the tower, isn't it?"“ › wenn !c…]; Freetime georgie [Option „Pick Ember up and quiz him on the verbs.“]
+- `georgie_x_stared_at` [dislike] She hates being stared at; when the board clattered her name first on day 2, the whole Quad turned round to look. — **sicher**: `or_board` (Tag 2); *möglich*: Freetime georgie; Freetime jessica
+- `georgie_secret` [secret, tief] Georgie is a child and is written as one: she is fourteen, far from home, clever in one narrow blinding way and ordinary in every other. She is never flirted with, never sexualized, never put in revealing clothes, and the cast closes ranks around her (Pippa as self-appointed big sister, Jessica from the suite next door, who tries to brush her hair flat every morning and pins her feather straight, Lilia as distant protector, Hana as the teacher who was once this child, Ashton as an unexpectedly decent older-brother figure, Mama Odalys with biscuits). Her mother died when she was seven; her father, loving and mostly at sea, taught her the game over a ship's radio link and it became the language they share. She is merciless at the table because winning is how she earns his calls — nobody ever told her that; she worked it out, wrongly. Her wound is the belief that she is a card-playing machine people are kind to on account of the results. Her contradiction: she will dismantle a twenty-two-year-old without blinking and then cannot ask for the salt. Private joke: she rates the cafeteria puddings out of ten in Ember's voice.
+The dark turn is hard on her. She is observant in the way prodigies are, and by Day 35 she has noticed from a single casual game that '{H:full} is playing like {H:he} can see my hand, but {H:he} isn't cheating — {H:he}'s just already there.' She tells Pippa, who thinks she is being modest. Once the collapses begin she has nightmares and stops going out after dark; the adults and older students arrange, without telling her, that she is never alone. The Visitor finds her interesting ('small, and very clear'), plays her casually, sometimes LOSES to her, pays its small stakes at once and is quietly proud of her. She is never taken: a school by-law bars students under sixteen from any stake, the Visitor knows the by-laws and obeys them as it obeys everything, and it would itself refuse — lawfully — if anyone tried to push her into an ante duel. The cast, and Rowan if he has earned her trust, still make sure she is never alone with it. Around Day 33 she may sign herself up for the Battle Team's reserve slot, with Pippa walking her to the arena. Her arc is small and important: she learns that people would keep her if she never won again, and when it counts she contributes the one thing she really has — she can read the Visitor's lines and call them, for someone else to play. — **offen**
+- `georgie_deck` [deck] Plays Hatchery (Drago: dragons and eggs). — **offen**
+
+### Was Georgie Santa über Rowan erfahren kann
+
+- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — **sicher** `ship_figures_it_out` (Tag 1); `ferry_docks` (Tag 1); `meet_georgie` (Tag 1) [wenn !met_georgie]; `ferry_pippa_georgie` (Tag 1) [Option „"Vance. Rowan Vance."“]; +1
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — **sicher** `ship_figures_it_out` (Tag 1); `ferry_pippa_georgie` (Tag 1) [Option „"Just Rowan will do for a caption."“]
+- `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1)
+- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — `ferry_docks` (Tag 1)
+- `rowan_x_reads_decks` Given a deck's name, he recites its whole plan and its weak point under his breath, as if reading it off a bo… — `meet_georgie` (Tag 1)
+- `rowan_x_plays_online` He knows most decks from playing against them online, never from across a real table. — `meet_georgie` (Tag 1)
+- `rowan_deck` Plays Gather That Storm!. — `meet_georgie` (Tag 1); `georgie_game` (Tag 1) [Option „Play her.“]
+- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `meet_georgie` (Tag 1) [Option „"Your hands went dead still the second you had the cards. Min…]; `meet_georgie` (Tag 1) [Option „"I've done mine. The walking in is the worst of it. After tha…]
+- `rowan_x_first_table` He had never played on a physical table in front of people before the placements. — `meet_georgie` (Tag 1) [Option „"Your hands went dead still the second you had the cards. Min…]; `ferry_pippa_georgie` (Tag 1) [Option „"I've never shuffled for a real game in my life. Online, the …]
+- `rowan_x_commons` He is housed in the Commons, the gray-collar dorm on the beach. — `meet_georgie` (Tag 1) [Option „"White and gold on your collar. That's the tower, isn't it?"“…]
+- `rowan_x_covered_branden` He backed up Branden's lifebuoy 'exercise' in front of the captain: eleven seconds, he said. — **sicher** `ferry_arrival` (Tag 1)
+- `rowan_x_photographed_pippa` He took Pippa's own photograph with her camera as the island arrived. — **sicher** `ferry_arrival` (Tag 1)
+- `rowan_x_slept_on_deck` He spent the night of the crossing out on deck, asleep against the rail and on the bench under the lifeboat. — `ferry_pippa_georgie` (Tag 1) [Option „"Sit wherever you like. I spent the night on a bench, I don't…]
+- `rowan_x_checks_pocket` He keeps touching the deck in his pocket, as if checking it is still there. — `ferry_pippa_georgie` (Tag 1)
+- `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — `georgie_game` (Tag 1) [Option „Play her.“]
+- `rowan_x_georgie_bench` He kept his promise and sat at the side of the bench while Georgie played her placements. — `pl_r1_watch` (Tag 1) [wenn georgie_bench_promise && !pl_georgie_bench]; `pl_r2_watch` (Tag 1) [wenn georgie_bench_promise && !pl_georgie_bench]; `pl_r3_watch` (Tag 1) [wenn georgie_bench_promise && !pl_georgie_bench]; `pl_r3_opponents` (Tag 1) [wenn pl_georgie_bench]
+- `rowan_x_missed_georgie_bench` He promised Georgie to sit at the side of the bench during her placements, and wasn't there. — `pl_r3_opponents` (Tag 1) [wenn georgie_bench_promise && !pl_georgie_bench]
+
+### Affection zu Rowan
+
+- Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("georgie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
+- Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
+- Quellen (75):
+  - +3 `meet_georgie` (Tag 1) „Noticed Ember“ [Option „"That dragon of yours. Is the deck dragons?"“ › wenn georgie_ember]
+  - +2 `meet_georgie` (Tag 1) „Guessed by accident“ [Option „"You went very quiet when I said 'eggs'. Was I close?"“ › wenn georgie_…]
+  - +2 `meet_georgie` (Tag 1) „Asked gently“ [Option „"Would it be all right if I asked what you play? You can say no."“]
+  - +1 `meet_georgie` (Tag 1) „Knew the order of her deck“
+  - +1 `meet_georgie` (Tag 1) „Talked it through“
+  - +2 `meet_georgie` (Tag 1) „Asked about the feather“ [Option „Ask about the feather in her hair.“ › wenn !chat_georgie_1 › wenn !chat…]
+  - +3 `meet_georgie` (Tag 1) „Trusted her with it“ [Option „"Your hands went dead still the second you had the cards. Mine don't. H…]
+  - +2 `meet_georgie` (Tag 1) „Made her laugh“ [Option „"White and gold on your collar. That's the tower, isn't it?"“ › wenn !c…]
+  - +1 `meet_georgie` (Tag 1) „Said the true thing“ [Option „"White and gold on your collar. That's the tower, isn't it?"“ › wenn !c…]
+  - -1 `meet_georgie` (Tag 1) „Called her a genius“ [Option „Ask about her workbook.“ › wenn !chat_georgie_3 › Option „"You'll catch…]
+  - +2 `meet_georgie` (Tag 1) „Offered to be bad at verbs with her“ [Option „Ask about her workbook.“ › wenn !chat_georgie_3 › Option „"Mine was wor…]
+  - +2 `meet_georgie` (Tag 1) „Took pudding seriously“ [Option „Ask about her workbook.“ › wenn !chat_georgie_3 › Option „"And when it …]
+  - +2 `meet_georgie` (Tag 1) „Liked the sandwich part too“ [Option „"You've done all this before. Halls, finals. What's the best part of a …]
+  - +1 `meet_georgie` (Tag 1) „Said the kind thing“ [Option „"Have you met Branden? Flame-orange hair, about ten?"“ › wenn met_brand…]
+  - +1 `meet_georgie` (Tag 1) „Thought she'd be welcome“ [Option „Ask whether she knows Inya.“ › wenn met_inya&&!chat_georgie_5 › Option …]
+  - +2 `meet_georgie` (Tag 1) „Carried her message“ [Option „Ask whether she knows Inya.“ › wenn met_inya&&!chat_georgie_5 › Option …]
+  - +1 `meet_georgie` (Tag 1) „Thought she'd be welcome“ [Option „Ask whether she knows Inya.“ › wenn met_inya&&!chat_georgie_5 › Option …]
+  - +2 `meet_georgie` (Tag 1) „Carried her message“ [Option „Ask whether she knows Inya.“ › wenn met_inya&&!chat_georgie_5 › Option …]
+  - +2 `meet_georgie` (Tag 1) „Told her how it went“ [Option „"I've done mine. The walking in is the worst of it. After that it's onl…]
+  - +2 `meet_georgie` (Tag 1) „Admitted it too“ [Option „"Mine's still to come. I'm trying not to think about the walking in eit…]
+  - -1 `meet_georgie` (Tag 1) „Said it didn't count“ [Option „"Just have fun with it. It's only a placement, it doesn't really count.…]
+  - +2 `meet_georgie` (Tag 1) „Offered to sit in“ [Option „"Would it help to have a friendly face on the benches?"“]
+  - +1 `meet_georgie` (Tag 1) „Asked after the dragon“ [Option „"Where does the dragon sit, while you play?"“]
+  - +1 `meet_georgie` (Tag 1) „Thought she might run“ [Option „"You could go round once. Nobody's stopping you."“]
+  - +1 `ferry_pippa_georgie` (Tag 1) „Said thank you“ [Option „"Sit wherever you like. I spent the night on a bench, I don't own anyth…]
+  - +1 `ferry_pippa_georgie` (Tag 1) „Didn't go strange“ [Option „"Fourteen, and on this ship. You must be very good."“]
+  - +1 `ferry_pippa_georgie` (Tag 1) „Asked me, not her“ [Option „"Does she always tell people how old you are?"“]
+  - +2 `ferry_pippa_georgie` (Tag 1) „Sat down too“ [Option „Sit down on the other end of the rope.“]
+  - +2 `ferry_pippa_georgie` (Tag 1) „Told her something true“ [Option „"I've never shuffled for a real game in my life. Online, the computer d…]
+  - +1 `ferry_pippa_georgie` (Tag 1) „Let her be right“ [Option „"I do three and hope."“]
+  - +2 `ferry_pippa_georgie` (Tag 1) „Asked for a game“ [Option „"Would you like a game, Georgie? Nothing riding on it, just for fun."“]
+  - +4 `georgie_game` (Tag 1) „Beat her fairly“ [Option „Play her.“ › Sieg]
+  - +3 `georgie_game` (Tag 1) „Played well“ [Option „Play her.“ › Niederlage]
+  - +2 `meet_georgie` (Tag 1) „Played her properly“ [Sieg]
+  - +2 `meet_georgie` (Tag 1) „Played her before the dome“ [Niederlage]
+  - +2 `pl_r1_watch` (Tag 1) „Kept his word about the bench“ [wenn georgie_bench_promise && !pl_georgie_bench]
+  - +2 `pl_r1_watch` (Tag 1) „Kept his word about the bench“ [wenn georgie_bench_promise && !pl_georgie_bench]
+  - +2 `pl_r2_watch` (Tag 1) „Kept his word about the bench“ [wenn georgie_bench_promise && !pl_georgie_bench]
+  - +2 `pl_r2_watch` (Tag 1) „Kept his word about the bench“ [wenn georgie_bench_promise && !pl_georgie_bench]
+  - +2 `pl_r3_watch` (Tag 1) „Kept his word about the bench“ [wenn georgie_bench_promise && !pl_georgie_bench]
+  - +2 `pl_r3_watch` (Tag 1) „Kept his word about the bench“ [wenn georgie_bench_promise && !pl_georgie_bench]
+  - +1 `pl_r3_opponents` (Tag 1) „Asked the right question“ [Option „"How was the walking in?"“ › wenn KNOWS(s, "georgie_x_minds_walking_in"…]
+  - +1 `pl_r3_opponents` (Tag 1) „Noticed without making a fuss“ [Option „"You look like somebody who's just been let out of somewhere."“ › wenn …]
+  - +1 `or_lunch_tables` (Tag 2) „Told her she needn't ask“ [Option „"You don't need to ask. Sit wherever you like."“]
+  - +1 `or_lunch_tables` (Tag 2) „Talked sandwiches“ [Option „Ask her what she's eating.“]
+  - +1 `umb_star_fig` (Tag 24) „Watched her satellite all the way across“ [wenn !(s.flags || {})[k] › Option „Take your turn at the eyepiece with Noor and…]
+  - +1 Freetime georgie „Helped with her homework“ [Option „"Want some help with it?"“]
+  - -1 Freetime georgie „Offered to do her homework for her“ [Option „"Want some help with it?"“ › Option „"Here, I'll fill the last few in f…]
+  - -1 Freetime georgie „Picked up Ember without asking“ [Option „Pick Ember up and quiz him on the verbs.“]
+  - +1 Freetime georgie „Offered to stand in front of her“ [Option „"Next time I'll stand in front of you, so nobody looks."“]
+  - -1 Freetime georgie „Called me a mascot“ [Option „"Get used to it. You're the island's mascot now."“]
+  - -1 Freetime georgie „Wanted her to play to the crowd“ [Option „"You earned the clatter."“ › Option „"Wave at them next time. Give them…]
+  - -1 Freetime georgie „Wanted me at the front of the crowd“ [Option „"First of all of them? Brilliant. You should stand right at the front."“]
+  - +1 Freetime georgie „Offered to walk down with me“ [Option „"Walk down with us. Nobody stares at a whole group."“]
+  - +2 Freetime georgie „Read quietly with me“ [Option „Take a book off the shelf and sit down to read, quietly.“]
+  - -1 Freetime georgie „Thought I was lonely“ [Option „"Want to come and find the others? It's a bit lonely in here."“]
+  - -1 Freetime georgie „Talked about a queue of challengers“ [Option „"Two challengers already? You'll have a queue by Friday."“]
+  - +1 Freetime georgie „Gave me something to say instead“ [Option „"Next time, try saying 'good game' instead."“]
+  - -1 Freetime georgie „Told me to just shout it out“ [Option „"Just shout it out next time. Nobody bites."“]
+  - +1 Freetime georgie „Gave her a halfway“ [Option „"Next time, put your hand up halfway. Halfway counts."“]
+  - +1 Freetime georgie „Talked her into the comets“ [Option „"Sign up. Comets don't come by twice."“]
+  - -1 Freetime georgie „Wanted me somewhere loud“ [Option „"Astronomy's a bit quiet, isn't it? Pick something with people in it."“]
+  - +1 Freetime georgie „Brought the bonfire up the hill for her“ [Option „Tell her about the bonfire.“]
+  - -1 Freetime georgie „Didn't think about the way back“ [Option „"You could've just come down. It's not far."“]
+  - -1 Freetime georgie „Made people look“ [Option „"Look at you, the famous one. Sign my napkin?"“ › wenn s.day === 6]
+  - -1 Freetime georgie „Talked to her like a little kid“ [Option „"Have you been to the card shop yet?"“ › Option „"Your own money? Look …]
+  - +2 Freetime georgie „Just sat with her“ [Option „"Want some company until she's back?"“]
+  - -1 Freetime georgie „Talked about being good after all“ [Option „"Want some company until she's back?"“ › Option „"Well, you don't need …]
+  - +2 Freetime georgie „Asked her to explain a line of play“ [Option „"Walk me through that last turn."“]
+  - -1 Freetime georgie „Offered to ask her opponents to go easy“ [Option „"Your nose is going pink."“ › Option „"Want me to ask the next one to g…]
+  - … und 5 weitere
+
+### Grundhaltungen (Wissenskatalog `relBase`)
+
+- inya>georgie -1 ab Tag 0 „rivals“: Lost to her at a national junior event two years ago and has wanted the rematch ever since; likes her anyway.
+- lilia>georgie +2 ab Tag 12 „mentor“: Watches over her from a distance and wonders what she will be in five years.
+- ashton>georgie +2 ab Tag 4 „friends“: Taught her to tie the uniform cravat and scares off anyone who teases her.
+- jessica>georgie +2 ab Tag 2 „friends“: The fourteen-year-old next door, whom she looks after with complete seriousness.
+- georgie>inya +2 ab Tag 0 „friends“: One of the few older students who talks to her like a person and plays her like an equal.
+- georgie>lilia +2 ab Tag 12 „protégé“: The captain says hello to her by name. Georgie writes down the days it happens.
+- georgie>ashton +2 ab Tag 4 „friends“: He is silly, and he is polite to Ember.
+- georgie>jessica +2 ab Tag 2 „friends“: Jessica, in the suite next door, tries to brush her hair flat every morning, pins her feather straight and checks her homework.
+- georgie>pippa +4 ab Tag 6 „best friends“: Her self-appointed big sister, and the first friend she has had who is not an opponent.
+- georgie>gideon -2 ab Tag 1 „distrusts“: He is polite and it feels like being laughed at. She beat him in the placements and said sorry.
+- georgie>hana +2 ab Tag 5 „protégé“: The teacher who understands without being told.
+- georgie>victoria +2 ab Tag 8 „friends“: Victoria never says anything she does not mean. Georgie finds that restful.
+- georgie>magnus +2 ab Tag 3 „friends“: He asked for a rematch nicely and told her exactly where she had been lucky. She was not lucky, but it was nice of him.
+- georgie>mikoto +2 ab Tag 6 „friends“: He is scared all the time and still asks for a rematch. Ember likes him.
+- georgie>trixie +2 ab Tag 9 „friends“: Trixie showed her a queen and said she could hold a drone because they don't sting. She did.
+- georgie>anni +2 ab Tag 2 „friends“: Anni says good night properly and looks under the bed if asked.
+- georgie>thandi +2 ab Tag 1 „protégé“: Miss Thandi keeps the green book. She asks whether Georgie has eaten and then checks. Georgie pretends to mind.
+- georgie>baraka +2 ab Tag 3 „friends“: He showed her how to float and did not say 'for your age' once.
+- georgie>branden +2 ab Tag 0 „friends“: He asks her for a game at every nationals and has never won one. She thinks he likes the dragons, and is looking forward to having him in h…
+- pippa>georgie +4 ab Tag 6 „best friends“: Her adopted little sister; Pippa checks she has eaten.
+- gideon>georgie -1 ab Tag 1 „rivals“: A child beat him and apologized. He has not got over either half.
+- hana>georgie +2 ab Tag 5 „mentor“: She was this child once and intends this one to have a softer landing.
+- victoria>georgie +2 ab Tag 8 „friends“: Georgie also eats where it is quiet, and does not mind silence.
+- magnus>georgie -1 ab Tag 3 „rivals“: A fourteen-year-old took him apart in week one and said sorry. It is not in the forty-one, and it should be.
+- mikoto>georgie +2 ab Tag 6 „friends“: The only person in the school he is not afraid of losing to, because everybody does.
+- trixie>georgie +2 ab Tag 9 „friends“: Georgie's dragon and Trixie's bees have been formally introduced.
+- anni>georgie +2 ab Tag 2 „friends“: She checks on the door of suite 1 every night at ten and has never missed one.
+- thandi>georgie +2 ab Tag 1 „mentor“: Her charge: fourteen, signed for by the hour, and never once talked down to.
+- baraka>georgie +2 ab Tag 3 „friends“: He taught her to float on her back in the shallow end and never once mentioned how old she is.
+- branden>georgie -1 ab Tag 0 „rivals“: His nemesis, he says. He has asked her for a game at every nationals and never won; next year he has to play in her category. She has not n…
+
+Änderungen in Szenen:
+- Haltung georgie→pippa +1 (Apologized to Ember at once) — `meet_georgie` (Tag 1) [Option „"White and gold on your collar. That's the tower, i…]
+- Haltung georgie→pippa +1 (Brought her a bread roll and declared herself her big sister) — `meet_pippa` (Tag 1) [Option „"'She's allowed to sit on the rope. I've told her.'…]
+- Haltung viktor→georgie +1 (Heard she picked up a feather everyone else had passed by) — `meet_viktor` (Tag 1) [Option „"The feather in your hatband. Is that from somewher…]
+- Haltung georgie→fiona +1 (Not-invited her very nicely, by sealed letter) — Freetime georgie
+- Haltung bex→georgie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→georgie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→georgie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→georgie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→georgie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→georgie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→georgie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→georgie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung bex→georgie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+
+### Flags rund um Georgie Santa (gesetzt → gelesen)
+
+- `beat_georgie` ← `georgie_game` (Tag 1) → `meet_georgie` (Tag 1), `table_vouch` (Tag 1)
+- `branden_asked_georgie` ← `meet_branden` (Tag 1) → `meet_branden` (Tag 1)
+- `chal_georgie_no` ← `meet_georgie` (Tag 1) → nirgends gelesen
+- `deck_remark_georgie` ← `georgie_game` (Tag 1) → nirgends gelesen
+- `deck_skipped_georgie` ← `meet_georgie` (Tag 1) → nirgends gelesen
+- `flag_georgie_played` ← `georgie_game` (Tag 1) → `meet_georgie` (Tag 1), `meet_pippa` (Tag 1), `georgie_game` (Tag 1)
+- `georgie_again_played` ← `meet_georgie` (Tag 1) → `meet_georgie` (Tag 1)
+- `georgie_bench_promise` ← `meet_georgie` (Tag 1) → `meet_georgie` (Tag 1), `pl_r1_watch` (Tag 1), `pl_r2_watch` (Tag 1), `pl_r3_watch` (Tag 1), +2
+- `georgie_egg_slip` ← `ferry_pippa_georgie` (Tag 1) → `meet_georgie` (Tag 1)
+- `georgie_ember` ← `meet_georgie` (Tag 1) → `meet_georgie` (Tag 1)
+- `georgie_game_asked` ← `meet_georgie` (Tag 1), `meet_pippa` (Tag 1), `ferry_pippa_georgie` (Tag 1) → nirgends gelesen
+- `georgie_game_later` ← `georgie_game` (Tag 1) → `meet_georgie` (Tag 1)
+- `georgie_gave_egg` ← `meet_georgie` (Tag 1) → `meet_gideon` (Tag 1)
+- `georgie_hello_pippa` ← `meet_georgie` (Tag 1) → `meet_georgie` (Tag 1)
+- `georgie_knows_online` ← `ferry_pippa_georgie` (Tag 1) → `meet_georgie` (Tag 1)
+- `georgie_rope_message` ← `meet_georgie` (Tag 1) → nirgends gelesen
+- `georgie_said_after` ← `meet_georgie` (Tag 1) → `meet_georgie` (Tag 1), `meet_branden` (Tag 1)
+- `georgie_said_titles` ← `ferry_pippa_georgie` (Tag 1) → `meet_georgie` (Tag 1)
+- `georgie_thinks_dragons` ← `meet_georgie` (Tag 1) → `meet_branden` (Tag 1)
+- `georgie_wants_game_now` ← `meet_georgie` (Tag 1), `meet_pippa` (Tag 1), `ferry_pippa_georgie` (Tag 1) → `meet_georgie` (Tag 1), `meet_pippa` (Tag 1), `georgie_game` (Tag 1)
+- `gideon_has_georgie_egg` ← `meet_gideon` (Tag 1) → Freetime gideon
+- `pippa_georgie_sister` ← `meet_pippa` (Tag 1) → nirgends gelesen
+- `pl2_georgie` ← `pl_r2_opponents` (Tag 1) → `pl_r2_opponents` (Tag 1), Logik in 47-placement-afternoon.js
+- `pl_georgie_bench` ← `pl_r1_watch` (Tag 1), `pl_r2_watch` (Tag 1), `pl_r3_watch` (Tag 1) → `pl_r1_watch` (Tag 1), `pl_r2_watch` (Tag 1), `pl_r3_watch` (Tag 1), `pl_r3_opponents` (Tag 1), +1
+- `rel_branden_georgie` ← `meet_georgie` (Tag 1), `meet_branden` (Tag 1), `pl_r3_watch` (Tag 1) → nirgends gelesen
+- `rel_georgie_inya` ← `meet_georgie` (Tag 1) → nirgends gelesen
+- `rel_pippa_georgie` ← `meet_pippa` (Tag 1), `ferry_pippa_georgie` (Tag 1) → nirgends gelesen
+- `rl_tm_georgie` ← `rl_teammates` (Tag 2) → nirgends gelesen
+
+Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
+<!-- GEN:END -->
