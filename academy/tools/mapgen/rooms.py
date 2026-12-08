@@ -42,6 +42,11 @@ class Room:
         s.winstyle, s.winstep, s.winoff = None, 4, 2         # window sprites (w3_interior) instead of the one window tile
         s.top = {}                                           # blocked cell -> top pixel row of the piece standing on it
         s.resv = set()                                       # cells kept clear of every piece (RESERVED)
+        s.O = set()                                          # cells any standing piece is on, seats included (the walkway avoids them)
+        s.clear, s._lk, s._tk = set(), None, None            # doorways, corridors, forefield of the door (lanes()); caches
+        s.fixed = set()                                      # cells whose piece ways() never takes out (a seat the game uses)
+        s.winres, s.winwall = set(), set()                   # floor cells under a window kept for it (window_bay), and its wall cells
+        s.strict = True                                      # put() keeps the walkways free (see lanes())
 
     def reserve(s, rid, flip):
         for x, y in RESERVED.get(rid, ()):
@@ -238,6 +243,29 @@ class Room:
         fw, fd = max(1, m[4]), max(1, m[5])
         return [(x, y) for y in range(ty - fd + 1, ty + 1) for x in range(tx - (fw - 1) // 2, tx - (fw - 1) // 2 + fw)]
 
+    def lanes(s):
+        """The cells nothing may stand on or reach into: every doorway of an inner wall and every corridor (floor at
+        most two cells wide that joins two parts of the room) with the cell before and behind it, and the two rows
+        inside the outer door. Worked out from the floor plan, so it holds for every room however it was drawn."""
+        key = (len(s.F), s.ex)
+        if s._lk != key:
+            s._lk = key
+            s.clear = passages(s.F)
+            if s.ex is not None:
+                s.clear |= {(x, y) for x in (s.ex - 1, s.ex) for y in (s.h - 2, s.h - 3)} & s.F
+            s._tk = None
+        return s.clear
+
+    def _lane_ok(s, cs):
+        """With the cells cs taken as well: is every doorway, corridor and game cell that could be walked to from
+        the door before still walked to, when seats and every other piece count as in the way?"""
+        if s.ex is None:
+            return True
+        T = (s.lanes() | (s.resv & s.F)) - s.O - s.B
+        if s._tk is None:
+            s._tk = s._reach(s.O) & T
+        return s._tk <= s._reach(s.O | set(cs))
+
     def put(s, name, tx, ty, solid=True, loose=False):
         """Stands a piece with its footprint's front row on (tx, ty). False if it does not fit there."""
         name = s.nm(name)
@@ -247,14 +275,26 @@ class Room:
         cs = s.cells(name, tx, ty)
         if any(c not in s.F or c in s.used or c in s.resv or (c in s.keep and solid) for c in cs):
             return False
+        fw = max(1, m[4])
+        x, yb = tx * 16 + (8 if fw % 2 else 16), ty * 16 + 16
+        if solid and m[3] > LOWRISE and s.winres and s.winres & set(cs):
+            return False                                     # the stretch of wall kept for the window (window_bay)
+        if s.strict and not m[6]:
+            clear = s.lanes()
+            if any(c in clear or c in s.keep for c in cs) or (_ALPHA is not None and _reaches(s.SM, name, x, yb, clear)):
+                return False
         if solid and not loose:
             free = len(s.F) - len(s.B) - len(cs)
             if len(s._reach(set(cs))) != free:
                 return False
-        fw = max(1, m[4])
-        s.objs.append((name, tx * 16 + (8 if fw % 2 else 16), ty * 16 + 16))
+        if s.strict and not m[6] and not s._lane_ok(cs):
+            return False
+        s.objs.append((name, x, yb))
         s.stood.append([len(s.objs) - 1, tuple(cs), solid])
         s.used.update(cs)
+        if not m[6]:
+            s.O.update(cs)
+            s._tk = None
         if solid:
             s.B.update(cs)
             for c in cs:
@@ -281,6 +321,8 @@ class Room:
         cols = range(x - (wd - 1) // 2, x - (wd - 1) // 2 + wd)
         if any((c, y) in s.hung or (c, y) in s.F or (c, y + 1) not in s.F for c in cols):
             return False
+        if not name.startswith('i_win') and any((c, y) in s.winwall for c in cols):
+            return False
         s.hung.update((c, y) for c in cols)
         s.objs.append((name, x * 16 + (8 if wd % 2 else 16), y * 16 + (16 - WINLIFT[name] if name in WINLIFT else 9 if name.startswith(HANG2) else 16)))
         return True
@@ -289,6 +331,20 @@ class Room:
         m = s.SM[s.nm(name)]
         return (m[2] + 15) // 16 if name.startswith(HANG) else max(1, m[4])
 
+    def window_bay(s, zone, wd=2):
+        """Keeps a stretch of the back wall of a zone for a window: nothing tall is stood under it, nothing hung on it.
+        The stretch nearest the middle of the wall where a window can be (done() sets the window there)."""
+        x0, y0, x1, y1 = s.Z[zone] if isinstance(zone, str) else zone
+        ok = lambda c: (c, y0) in s.F and (c, y0 - 1) not in s.F and (c, y0 - 2) not in s.F and not any((c, yy) in s.F for yy in range(0, y0 - 2))
+        cand = [x for x in range(x0 + 1, x1 - wd + 1) if all(ok(c) for c in range(x - 1, x + wd + 1))
+                and not any((c, y0) in s.used or (c, y0) in s.winres for c in range(x - 1, x + wd + 1))]
+        if not cand:
+            return False
+        x = min(cand, key=lambda x: (abs(x + wd / 2.0 - (x0 + x1 + 1) / 2.0), x))
+        s.winres.update((c, y0) for c in range(x, x + wd))
+        s.winwall.update((c, y0 - 1) for c in range(x - 1, x + wd + 1))
+        return True
+
     def back(s, zone, names, y=None):
         """Spreads pieces along the back wall of a zone: wall pieces hang, furniture stands under the wall."""
         x0, y0, x1, y1 = s.Z[zone] if isinstance(zone, str) else zone
@@ -296,6 +352,17 @@ class Room:
         xs = [x for x in range(x0, x1 + 1) if (x, y) in s.F and (x, y - 1) not in s.F]
         names = [s.nm(n) for n in names if n and s.nm(n) in s.SM]
         if not xs or not names:
+            return
+        gap = [x for x in xs if (x, y) in s.winres]
+        if gap:                                             # a window in this wall: the pieces go left and right of it, by the room there is
+            la, lb = len([x for x in xs if x < gap[0]]), len([x for x in xs if x > gap[-1]])
+            if la + lb == 0:
+                return
+            na = int(round(len(names) * la / float(la + lb)))
+            if la:
+                s.back((xs[0], y0, gap[0] - 1, y1), names[:na], y)
+            if lb:
+                s.back((gap[-1] + 1, y0, xs[-1], y1), names[na:], y)
             return
         span = xs[-1] - xs[0] + 1
         while names and sum(s.width(n) for n in names) > span:
@@ -430,6 +497,13 @@ class Room:
             cx0, cx1, cy = min(c[0] for c in cs), max(c[0] for c in cs), max(c[1] for c in cs)
             lo = -NUDGE if (cx0 - 1, cy) in s.F else min(0, cx0 * 16 - 3 - (x - m[8]))
             hi = NUDGE if (cx1 + 1, cy) in s.F else max(0, (cx1 + 1) * 16 + 3 - (x - m[8] + m[2]))
+            if s.strict:                                    # never pushed into a doorway or a corridor
+                cl = s.lanes()
+                rows_ = range(cy - (m[3] - 1) // 16, cy + 1)
+                if any((cx0 - 1, r_) in cl for r_ in rows_):
+                    lo = 0
+                if any((cx1 + 1, r_) in cl for r_ in rows_):
+                    hi = 0
             P.append([idx, n, x, y, cs, solid, x, max(-NUDGE, lo), min(NUDGE, hi)])
         # the cells the game stands somebody or something on (s.resv) count as a piece one cell wide that never moves: the
         # neighbours keep out of them, and nothing small stands hidden right behind them
@@ -516,10 +590,156 @@ class Room:
                 s.used.difference_update(q[4])
             elif q[2] != q[6]:
                 s.objs[q[0]] = (q[1], q[2], q[3])
-        if dead:
-            s.objs[:] = [o for i, o in enumerate(s.objs) if i not in dead]
-        s.stood = []
+        s._drop(dead)
         s.parted = (sum(1 for q in P if q[0] not in dead and q[2] != q[6]), len(dead))
+
+    def _drop(s, dead):
+        """Takes the pieces with these indices out of the room (their cells are free again)."""
+        if not dead:
+            return
+        new, k = {}, 0
+        for i in range(len(s.objs)):
+            if i not in dead:
+                new[i] = k; k += 1
+        st = []
+        for idx, cs, solid in s.stood:
+            if idx in dead:
+                if solid:
+                    s.B.difference_update(cs)
+                    for c in cs:
+                        s.top.pop(c, None)
+                s.used.difference_update(cs)
+                s.O.difference_update(cs)
+            else:
+                st.append([new[idx], cs, solid])
+        s.stood = st
+        s.objs[:] = [o for i, o in enumerate(s.objs) if i not in dead]
+        hn = getattr(s, 'handn', None)
+        if hn is not None:
+            s.handn = hn - sum(1 for i in dead if i < hn)
+        s._tk = None
+
+    def ways(s, flip=False):
+        """The walkways, judged on the pixels of the room as it will stand (mirrored or not): whatever reaches into a
+        doorway, a corridor or the forefield of the door is taken out, and so is whatever stands between the door and
+        a doorway, a part of the room or a cell the game uses - seats and plants count as in the way here, and a
+        piece counts on every cell its lower part reaches into, not only on its footprint. Rugs are never in the way."""
+        if _ALPHA is None or s.ex is None or not s.strict:
+            return
+        W = s.w
+        mc = (lambda c: (W - 1 - c[0], c[1])) if flip else (lambda c: c)
+        F = {mc(c) for c in s.F}
+        clear = {mc(c) for c in s.lanes()}
+        start = mc((s.ex - (1 if flip else 0), s.h - 2))
+        T = clear | {mc(c) for c in s.resv & s.F} | {start}
+        gone = set()
+        for _ in range(60):
+            own = {i: (cs, solid) for i, cs, solid in s.stood}
+            objs = [(i, n, (W * 16 - x) if flip else x, y) for i, (n, x, y) in enumerate(s.objs) if i not in gone]
+            pix, obst = _wege(s.SM, F, clear, objs)
+            safe = {i for i, (cs, solid) in own.items() if s.fixed & set(cs)}
+            pix -= safe
+            if pix:
+                gone |= pix
+                continue
+            wall = set()                                    # cells no piece can be blamed for: water, closed pockets
+            pieces = {}
+            for c in s.B:
+                wall.add(mc(c))
+            for i, (cs, solid) in own.items():
+                if i in gone:
+                    wall.difference_update(mc(c) for c in cs)
+                    continue
+                for c in cs:
+                    if solid:
+                        wall.discard(mc(c))
+                    obst.setdefault(mc(c), set()).add(i)
+            # cheapest way from the door to every target: a step onto a cell costs 1, plus 40 for every seat or small
+            # piece standing there, 400 for solid furniture
+            import heapq
+            cost = lambda i: 400 if (own.get(i, ((), False))[1] or len(own.get(i, ((), 0))[0]) > 1) else 40
+            dist, prev, hq = {start: 0}, {}, [(0, start)]
+            while hq:
+                d0, c = heapq.heappop(hq)
+                if d0 > dist.get(c, 1e9):
+                    continue
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    n = (c[0] + dx, c[1] + dy)
+                    if n not in F or n in wall:
+                        continue
+                    d1 = d0 + 1 + sum(cost(i) for i in obst.get(n, ()))
+                    if d1 < dist.get(n, 1e9):
+                        dist[n] = d1; prev[n] = c
+                        heapq.heappush(hq, (d1, n))
+            free = lambda c: c in dist and dist[c] < 40 and not obst.get(c)
+            bad = []
+            for t in T:
+                if t in wall or t not in F:
+                    continue
+                if obst.get(t):                             # a seat on a game cell (set there on purpose): a neighbour is reached
+                    if any(free((t[0] + dx, t[1] + dy)) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                        continue
+                    nb = [(dist[n], n) for n in ((t[0] + 1, t[1]), (t[0] - 1, t[1]), (t[0], t[1] + 1), (t[0], t[1] - 1)) if n in dist]
+                    if nb:
+                        bad.append(min(nb))
+                    continue
+                if t in dist and dist[t] >= 40:
+                    bad.append((dist[t], t))
+            if not bad:
+                break
+            _, c = min(bad)
+            kill = set()
+            while c != start:
+                kill |= obst.get(c, set())
+                c = prev[c]
+            kill -= safe
+            if not kill:
+                break
+            gone |= kill
+        s.wayout = len(gone)
+        WAYS[0] += len(gone)
+        s._drop(gone)
+
+    def hideouts(s):
+        """Where small things lie hidden in a house (s.nfinds of them): pieces one can rummage in - a chest, a drawer,
+        a pile of books, a plant pot, under a bed - each with a free cell beside it that the walkways reach. Different
+        kinds of hiding place and different parts of the house first. -> [(x, y, kind)], the cell of the piece."""
+        n = getattr(s, 'nfinds', 0)
+        if not n or s.ex is None:
+            return []
+        rr = random.Random(getattr(s, 'findseed', 0))
+        over = set(s.O)                                     # with the cells the pieces reach into beside their footprint, either way round
+        if _ALPHA is not None:
+            for mir in (False, True):
+                _, ob = _wege(s.SM, s.F, set(), [(i, n_, -x if mir else x, y) for i, (n_, x, y) in enumerate(s.objs)]) if not mir else \
+                    _wege(s.SM, {(-1 - c[0], c[1]) for c in s.F}, set(), [(i, n_, -x, y) for i, (n_, x, y) in enumerate(s.objs)])
+                over |= {(-1 - c[0], c[1]) if mir else c for c in ob}
+        seen = s._reach(over)
+        cand = []
+        for idx, cs, solid in s.stood:
+            nm = s.objs[idx][0]
+            kind = next((k for k, pat in HIDE if pat.search(nm)), None)
+            if not kind or s.SM[nm][6] or set(cs) & (s.resv | s.fixed):
+                continue
+            y1 = max(c[1] for c in cs)
+            front = sorted(c for c in cs if c[1] == y1)
+            acc = [((c[0], c[1] + 1), c) for c in front] + [((front[0][0] - 1, y1), front[0]), ((front[-1][0] + 1, y1), front[-1])]
+            acc = [(a, c) for a, c in acc if a in seen and a not in over and a not in s.B]
+            if acc:
+                cand.append((kind, acc[0][1], idx))
+        rr.shuffle(cand)
+        zone = lambda c: next((i for i, (z, _) in enumerate(getattr(s, 'plan', [])) if z[0] <= c[0] <= z[2] and z[1] <= c[1] <= z[3]), -1)
+        out, kinds, zones = [], set(), set()
+        for strict in (2, 1, 0):                            # new kind and new room, then new kind, then whatever is left
+            for kind, c, idx in cand:
+                if len(out) >= n or any(c == o[1] for o in out):
+                    continue
+                if (strict >= 1 and kind in kinds) or (strict == 2 and zone(c) in zones):
+                    continue
+                if any(abs(c[0] - o[1][0]) + abs(c[1] - o[1][1]) < 2 for o in out):
+                    continue
+                out.append((kind, c)); kinds.add(kind); zones.add(zone(c))
+        return [(c[0], c[1], kind) for kind, c in out]
 
     def _clear_for_window(s, face):
         """The new windows are two cells wide: where pictures took every stretch of wall, the pictures on the best
@@ -566,6 +786,16 @@ class Room:
                 elif (x, y + 2) in F:
                     face[(x, y)] = 'top'
         s.apart()
+        s.ways(flip)
+        if getattr(s, 'lonely', False):                      # a house: no chair or stool without a table, desk or bench beside it
+            tab = set()
+            for idx, cs, solid in s.stood:
+                if solid and _TABLE.search(s.objs[idx][0]) or _re.search(r'bench|tside|yside|loom|potter|easel|lathe', s.objs[idx][0]):
+                    tab.update(cs)
+            lone = {idx for idx, cs, solid in s.stood if not solid and _re.search(r'chair|stool', s.objs[idx][0])
+                    and not any((c[0] + dx, c[1] + dy) in tab for c in cs for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+            s._drop(lone)
+        finds = s.hideouts()
         s._clear_for_window(face)
         wins, wcell = [], []
         for y in range(h):
@@ -608,7 +838,10 @@ class Room:
             block = [r[::-1] for r in block]
             objs = [(n, w * 16 - x, y) for n, x, y in objs]
             ex = w - ex
-        return {'w': w, 'h': h, 'terr': [[VOID] * w for _ in range(h)], 'deco': deco, 'block': block, 'objs': objs, 'spawn': (ex, h - 2)}
+        out = {'w': w, 'h': h, 'terr': [[VOID] * w for _ in range(h)], 'deco': deco, 'block': block, 'objs': objs, 'spawn': (ex, h - 2)}
+        if finds:
+            out['finds'] = [[w - 1 - x if flip else x, y, k] for x, y, k in finds]
+        return out
 
 
 P4 = ['i_painting0', 'i_painting1', 'i_painting2', 'i_painting3']
@@ -701,6 +934,100 @@ def hidden(SM, f, fx, fy, r, rx, ry):
         if ff:
             hid += max(0, min(lf + ff[1], lr + rr[1]) - max(lf + ff[0], lr + rr[0]) + 1)
     return hid / float(max(1, tot))
+
+
+_re = __import__('re')
+# hiding places in a house: (kind, pieces by name). The kind tells the game what to say and what tends to lie there.
+HIDE = [('chest', _re.compile(r'chest|trunk|suitcase|toolchest')), ('drawer', _re.compile(r'dresser|vanity|yside|tside|filing|apothecary|ynarrow|narrow|desk|typing')),
+        ('bed', _re.compile(r'bed|cot|cradle')), ('books', _re.compile(r'bookpile|books|lowshelf|yshelf')), ('plant', _re.compile(r'plant|flowers|vase')),
+        ('seat', _re.compile(r'sofa|yarm|armchair|ywing|rocker|bean')), ('kitchen', _re.compile(r'cupboard|pantry|kcount|ykcount|fridge|icebox|churn')),
+        ('wardrobe', _re.compile(r'wardrobe|hatstand|laundry|shoes')), ('store', _re.compile(r'barrel|sack|crate|basket|bucket'))]
+WAYS = [0]                                                  # pieces taken out of walkways (all rooms of this run)
+INTR, TOL = 5, 2                                            # px a piece's lower part must reach into a cell to be in the way there; px allowed in a doorway
+
+
+def passages(F):
+    """Doorways and corridors of a floor plan: strips of floor at most two cells wide (or high) that join two parts of
+    the room, each with the floor cells before and behind it."""
+    def run(c, dx, dy):
+        n = 1
+        for sg in (1, -1):
+            x, y = c[0] + sg * dx, c[1] + sg * dy
+            while (x, y) in F:
+                n += 1; x += sg * dx; y += sg * dy
+        return n
+
+    def comps(S):
+        S, out = set(S), []
+        while S:
+            st = [S.pop()]; c = set(st)
+            while st:
+                x, y = st.pop()
+                for n in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if n in S:
+                        S.discard(n); c.add(n); st.append(n)
+            out.append(c)
+        return out
+    nar = {c for c in F if run(c, 1, 0) <= 2 or run(c, 0, 1) <= 2}
+    clear = set()
+    for comp in comps(nar):
+        rest = F - comp
+        nb = {(x + dx, y + dy) for x, y in comp for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))} & rest
+        if len(nb) >= 2 and len([c for c in comps(rest) if c & nb]) >= 2:
+            clear |= comp | nb
+    return clear
+
+
+def _box(SM, name):
+    """(leftmost, rightmost opaque column, height in rows) of a sprite."""
+    pr = _prof(SM, name)
+    rows = [r for r in pr if r]
+    top = max(i for i, r in enumerate(pr) if r) + 1 if rows else 0
+    return (min(r[0] for r in rows), max(r[1] for r in rows), top) if rows else (0, 0, 0)
+
+
+def _reaches(SM, name, x, yb, clear):
+    """Would the sprite standing at (x, yb) reach into one of the clear cells (as placed or mirrored)?"""
+    l, r, top = _box(SM, name)
+    ax = SM[name][8]
+    X0, X1 = min(x - ax + l, x + ax - r), max(x - ax + r, x + ax - l)
+    Y0, Y1 = yb - top, yb - 1
+    for cy in range(Y0 // 16, Y1 // 16 + 1):
+        for cx in range(X0 // 16, X1 // 16 + 1):
+            if (cx, cy) in clear and min(X1, cx * 16 + 15) - max(X0, cx * 16) + 1 > TOL and min(Y1, cy * 16 + 15) - max(Y0, cy * 16) + 1 > TOL:
+                return True
+    return False
+
+
+def _wege(SM, F, clear, objs):
+    """objs: [(index, name, x, yb)]. -> (indices of the pieces with pixels in a clear cell, {cell: indices of the
+    pieces whose lower part reaches INTR px or more into it})."""
+    pix, obst = set(), {}
+    for i, n, x, yb in objs:
+        m = SM[n]
+        if m[6]:
+            continue
+        sx, sy, w, h = m[:4]
+        a = _ALPHA[sy:sy + h, sx:sx + w]
+        xl, yt = x - m[8], yb - h
+        onfloor = (x // 16, (yb - 1) // 16) in F
+        band = yb - 16 * max(1, m[5])
+        for cy in range(yt // 16, (yb - 1) // 16 + 1):
+            for cx in range(xl // 16, (xl + w - 1) // 16 + 1):
+                c = (cx, cy)
+                if c not in F:
+                    continue
+                sub = a[max(0, cy * 16 - yt):max(0, cy * 16 + 16 - yt), max(0, cx * 16 - xl):max(0, cx * 16 + 16 - xl)]
+                if not sub.size or not sub.any():
+                    continue
+                cols = int(sub.any(axis=0).sum())
+                if c in clear and cols > TOL and int(sub.any(axis=1).sum()) > TOL:
+                    pix.add(i)
+                if onfloor:
+                    r0 = max(0, band - max(yt, cy * 16))
+                    if cy * 16 + 16 > band and int(sub[r0:].any(axis=0).sum()) >= INTR:
+                        obst.setdefault(c, set()).add(i)
+    return pix, obst
 
 
 def _excused(a, b):

@@ -41,7 +41,7 @@
   class Room {
     constructor(w, h, mat, floor, SM, D, seed, windows) {
       Object.assign(this, { w, h, mat, floor, SM, D, windows: windows !== false, ex: null });
-      this.F = new Set(); this.fl = new Map(); this.B = new Set(); this.used = new Set(); this.keep = new Set(); this.hung = new Set();
+      this.F = new Set(); this.fl = new Map(); this.B = new Set(); this.used = new Set(); this.keep = new Set(); this.hung = new Set(); this.O = new Set(); this.clear = new Set(); this._lk = null; this._tk = null; this.ex = null;
       this.objs = []; this.Z = {}; this.stood = [];   // stood: [Eintrag in objs, Zellen, fest] je mit put() gestelltem Stück
       this.rnd = rng(seed * 7919 + 13); [this.hh, this.sm] = vnoise(200 + seed);
     }
@@ -110,12 +110,54 @@
       if (!name || !this.SM[name]) return false;
       const m = this.SM[name], cs = this.cells(name, tx, ty);
       if (cs.some(c => !this.F.has(c) || this.used.has(c) || (this.keep.has(c) && solid))) return false;
-      if (solid && !loose) { const free = this.F.size - this.B.size - cs.length; if (this._reach(new Set(cs)).size !== free) return false; }
       const fw = Math.max(1, m[4]);
       const o = [name, tx * 16 + (fw % 2 ? 8 : 16), ty * 16 + 16];
+      if (!m[6] && this.ex != null) {                        // Laufwege: nichts in Durchgänge, Gänge und das Vorfeld der Tür (lanes), auch kein Stuhl
+        const cl = this.lanes();
+        if (cs.some(c => cl.has(c) || this.keep.has(c)) || this._reaches(m, o[1], o[2], cl)) return false;
+      }
+      if (solid && !loose) { const free = this.F.size - this.B.size - cs.length; if (this._reach(new Set(cs)).size !== free) return false; }
+      if (!m[6] && this.ex != null && !this._laneOk(cs)) return false;
       this.objs.push(o); this.stood.push([o, cs, solid]);
-      for (const c of cs) { this.used.add(c); if (solid) this.B.add(c); }
+      for (const c of cs) { this.used.add(c); if (!m[6]) this.O.add(c); if (solid) this.B.add(c); }
+      this._tk = null;
       return true;
+    }
+    /** Zellen, auf denen nichts stehen und in die nichts hineinragen darf (wie tools/mapgen/rooms.py, Room.lanes): jeder Durchgang einer
+     *  Zwischenwand und jeder Gang (Boden höchstens zwei Zellen breit oder tief, der zwei Raumteile verbindet) samt der Zelle davor und
+     *  dahinter, dazu die zwei Reihen hinter der Außentür. Aus dem Grundriss berechnet. */
+    lanes() {
+      const key = this.F.size + ':' + this.ex;
+      if (this._lk === key) return this.clear;
+      this._lk = key; this._tk = null;
+      const F = this.F, N = [1, -1, 64, -64], clear = new Set();
+      const run = (k, d) => { let n = 1; for (const sg of [d, -d]) { let c = k + sg; while (F.has(c)) { n++; c += sg; } } return n; };
+      const comps = (S) => { const left = new Set(S), out = []; for (const k0 of S) { if (!left.has(k0)) continue; left.delete(k0); const c = new Set([k0]), st = [k0];
+        while (st.length) { const k = st.pop(); for (const d of N) if (left.has(k + d)) { left.delete(k + d); c.add(k + d); st.push(k + d); } } out.push(c); } return out; };
+      const nar = [...F].filter(k => run(k, 1) <= 2 || run(k, 64) <= 2);
+      for (const comp of comps(nar)) {
+        const rest = [...F].filter(k => !comp.has(k)), restSet = new Set(rest), nb = new Set();
+        for (const k of comp) for (const d of N) if (restSet.has(k + d)) nb.add(k + d);
+        if (nb.size < 2) continue;
+        if (comps(rest).filter(c => [...nb].some(k => c.has(k))).length >= 2) { for (const k of comp) clear.add(k); for (const k of nb) clear.add(k); }
+      }
+      if (this.ex != null) for (const x of [this.ex - 1, this.ex]) for (const y of [this.h - 2, this.h - 3]) if (F.has(K(x, y))) clear.add(K(x, y));
+      return (this.clear = clear);
+    }
+    /** Ragt das Bild des Stücks (x = Mitte, yb = Grundlinie) mehr als 2 px in eine der freizuhaltenden Zellen? */
+    _reaches(m, x, yb, clear) {
+      const X0 = x - m[8], X1 = X0 + m[2] - 1, Y0 = yb - m[3], Y1 = yb - 1;
+      for (let cy = Y0 >> 4; cy <= Y1 >> 4; cy++) for (let cx = X0 >> 4; cx <= X1 >> 4; cx++)
+        if (clear.has(K(cx, cy)) && Math.min(X1, cx * 16 + 15) - Math.max(X0, cx * 16) + 1 > 2 && Math.min(Y1, cy * 16 + 15) - Math.max(Y0, cy * 16) + 1 > 2) return true;
+      return false;
+    }
+    /** Bleibt mit den Zellen cs jeder Durchgang erreichbar, wenn auch Stühle und alle anderen Stücke als Hindernis zählen? */
+    _laneOk(cs) {
+      const T = [...this.lanes()].filter(k => !this.O.has(k) && !this.B.has(k));
+      if (!this._tk) { const r = this._reach(this.O); this._tk = T.filter(k => r.has(k)); }
+      const ex = new Set(this.O); for (const c of cs) ex.add(c);
+      const r = this._reach(ex);
+      return this._tk.every(k => r.has(k));
     }
     /** Stellt n gleiche Stücke bündig nebeneinander (Nachbarn teilen genau eine Pixelspalte Kontur), ab der linken Zelle xl; gesperrt
      *  werden alle Zellen, die die Reihe deckt. Für Reihen aus Möbeln, deren Bild breiter ist als ihre Stellfläche (Tischreihe, Bänke,
@@ -125,9 +167,11 @@
       const W = n * (m[2] - 1) + 1, span = Math.ceil(W / 16), cs = [];
       for (let i = 0; i < span; i++) cs.push(K(xl + i, ty));
       if (cs.some(c => !this.F.has(c) || this.used.has(c) || (this.keep.has(c) && solid))) return false;
+      if (!m[6] && this.ex != null && (cs.some(c => this.lanes().has(c) || this.keep.has(c)) || !this._laneOk(cs))) return false;
       const left = xl * 16 + ((span * 16 - W) >> 1) + (off || 0);   // off: Versatz in Pixeln (Reihen verschiedener Breite mittig übereinander)
       for (let i = 0; i < n; i++) this.objs.push([name, left + i * (m[2] - 1) + m[8], ty * 16 + 16]);
-      for (const c of cs) { this.used.add(c); if (solid) this.B.add(c); }
+      for (const c of cs) { this.used.add(c); if (!m[6]) this.O.add(c); if (solid) this.B.add(c); }
+      this._tk = null;
       return true;
     }
     /** Nachbarn auf einer Grundlinie dürfen nicht ineinandergreifen (wie Room.apart in rooms.py; die Seitenprofile der Bilder

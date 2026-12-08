@@ -154,6 +154,8 @@ for A in areas.AREAS + WIDE:
         maps[rid] = dict(pack(R, R['objs']), name=title, places=places, exits={}, inside=True, out=[M['id'], x, y], spawn=list(R['spawn']))
         if 'links' in A and kind in ROOM_BG:               # a painted picture that fits such a room (conversations indoors)
             maps[rid]['bg'] = ROOM_BG[kind]
+        if R.get('finds'):                                 # a house: the hiding places of its small finds (house-finds.js)
+            maps[rid]['finds'] = R['finds']
         if kind == 'salon':                                # the barbershop: its own picture and the named cell of the barber chair
             maps[rid].update(bg='hair_salon', spots=R['spots'])
         doors.append([x, y, rid, ddx, ddy, dpx, dpy])

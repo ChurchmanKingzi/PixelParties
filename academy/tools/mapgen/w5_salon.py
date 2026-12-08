@@ -881,6 +881,7 @@ def room(name, rid, SM, D, seed):
     room's map in world.json; the game hangs its hairstyle menu on that cell (academy/src/salon.js reads it there)."""
     import rooms
     Rm = rooms.Room(23, 10, 'wains_cream', 'f_bw', SM, D, seed, windows=False)
+    Rm.strict = False                                        # authored cell by cell and approved as it stands: Room.lanes()/ways() leave it alone
     Rm.box()
     Rm.exit(11)
     bottom = Rm.h - 2

@@ -11,6 +11,9 @@ house is mirrored at the end, as before): p() takes the LEFT cell and the front 
 import rooms
 
 
+LEFT = []                                                   # seats left out of hand-furnished rooms, for the build log
+
+
 class Hand:
     def __init__(s, R, what):
         R.hand = True                                   # furnished by hand: dense() leaves it alone
@@ -18,20 +21,26 @@ class Hand:
 
     def p(s, name, xl, ty, solid=True):
         """A piece with its left cell on xl and its front row on ty."""
-        assert s.R.putl(name, xl, ty, solid=solid, loose=True), (s.what, 'no room for', name, xl, ty)
+        if not s.R.putl(name, xl, ty, solid=solid, loose=True):
+            assert __import__('os').environ.get('PP_HAND_SOFT'), (s.what, 'no room for', name, xl, ty)
+            LEFT.append((s.what, 'P', name, xl, ty))
 
     def opt(s, name, xl, ty, solid=True):
         return s.R.putl(name, xl, ty, solid=solid, loose=True)
 
     def c(s, name, x, y, d=None):
         """A seat at a table: turned to d ('n' = seen from behind, 'e', 'w'), walked through like every chair at a table."""
-        assert s.R.put(s.R.v(name, d) if d else name, x, y, solid=False), (s.what, 'no room for', name, x, y)
+        if not s.R.put(s.R.v(name, d) if d else name, x, y, solid=False):   # a seat that would stand in the walkway is left out (Room.lanes)
+            LEFT.append((s.what, name, x, y))
 
     def seat(s, name, x, y, d=None):
         """A seat on a cell the game stands somebody on (a stool they sit on): placed although the cell is reserved."""
         had = (x, y) in s.R.resv
         s.R.resv.discard((x, y))
+        s.R.strict = False                              # the game seats somebody here: the seat stays wherever that is
         s.c(name, x, y, d)
+        s.R.strict = True
+        s.R.fixed.add((x, y))
         if had:
             s.R.resv.add((x, y))
 
@@ -114,7 +123,7 @@ def cafe(mk):
     H.p(T, 2, 10); H.c(C, 1, 10, 'e'); H.c(C, 4, 10, 'w'); H.c(C, 3, 9)
     H.p(T, 7, 8); H.c(C, 6, 8, 'e'); H.c(C, 9, 8, 'w'); H.c(C, 7, 9, 'n'); H.c(C, 8, 7)
     H.p(T, 12, 10); H.c(C, 14, 10, 'w'); H.c(C, 12, 9); H.c(C, 13, 11, 'n')
-    H.p(T, 15, 8); H.c(C, 14, 8, 'e'); H.c(C, 17, 8, 'w'); H.c(C, 15, 9, 'n'); H.c(C, 16, 7)
+    H.p(T, 15, 8); H.c(C, 14, 8, 'e'); H.c(C, 17, 8, 'w'); H.c(C, 16, 7)
     H.p('i_cooler', 17, 10); H.opt('i_plant', 17, 8); H.p('i_xflowers_pink', 1, 11); H.p('i_xplant_ficus', 7, 11)
     R.walls(['i_poster3', 'i_clock', 'i_painting2'], 3)
     H.close()
@@ -157,7 +166,7 @@ def school(mk, rr, n, v):
     an aisle up the middle; the cloakroom behind the partition."""
     import rooms2
     R = mk(19, 14, ['wains_green', 'paint_yellow'], ['f_planks_light', 'f_wood'], ['i_win_tall0'])
-    R.splitv(14, 9, floor_b='f_flag'); R.exit(7)
+    R.splitv(14, 11, floor_b='f_flag'); R.exit(7)    # the cloakroom door below the last row of desks: its doorway stays clear
     P = rooms2.Pick(R, rr, ['blue', 'leaf'], ['plank'])
     H = Hand(R, 'school')
     H.w('i_board', 4); H.w('i_board', 8); H.w('i_win_ytall0', 11)
@@ -166,12 +175,12 @@ def school(mk, rr, n, v):
     for y in (6, 8, 10):
         for x in (1, 3, 5, 8, 10, 12):
             H.p('i_yschooldesk_n', x, y)
-    H.p('i_xplant_snake', 13, 12); H.p('i_xbookpile_blue', 1, 12)
+    H.p('i_xplant_snake', 11, 12); H.p('i_xbookpile_blue', 1, 12)
     # the cloakroom
     R.wallz('b', 'paint_blue')
     H.p('i_booksx0', 15, 3); H.p('i_xplant_fern', 17, 3)
     H.p('i_ybench_e', 15, 6); H.p('i_xshoes', 17, 6); H.p('i_xstand_slate', 17, 8)
-    H.p('i_xdrum_red', 17, 12); H.p('i_xblocks', 15, 12)
+    H.p('i_xdrum_red', 17, 12); H.p('i_xblocks', 16, 10)
     H.close()
     return R, P, ['i_mapx0', 'hang_hooks', 'hang_poster', 'hang_clock', 'hang_butterflies', 'hang_calendar'], ['i_xbucket', 'i_xbookpile_red']
 
@@ -241,13 +250,13 @@ def guesthouse(mk, rr, n, v):
     H.p('i_xcounter7', 13, 11); H.p('i_xplant_ficus', 16, 10); H.c('i_ystool_wood', 14, 10)
     # the sofa corner
     H.p('i_booksx1', 5, 10); H.p('i_booksx3', 7, 10); H.p('i_xclock_wood', 9, 10)
-    H.rug('i_rug2_persian_red', 4 * 16, 12 * 16 + 8)
-    H.p('i_ysofa0_red', 3, 11); H.p(P('tcoffee'), 4, 13, solid=False); H.p('i_ywing_leaf_e', 1, 12); H.p('i_ywing_leaf_w', 7, 12)
-    H.p('i_xlampf_cream', 1, 14); H.p('i_xsuitcase_red', 8, 14)
+    H.rug('i_rug2_persian_red', 4 * 16, 13 * 16 + 8)
+    H.p('i_ysofa0_red', 3, 13); H.p(P('tcoffee'), 4, 14, solid=False); H.p('i_ywing_leaf_e', 1, 14); H.p('i_ywing_leaf_w', 7, 14)
+    H.p('i_xlampf_cream', 1, 11); H.p('i_xsuitcase_red', 9, 14)
     # breakfast
     H.w('i_hang_landscape2', 20, 9)
-    H.p('i_ycloth_red', 17, 12); H.row('i_ychair', [(17, 11), (18, 11)]); H.row('i_ychair', [(17, 13), (18, 13)], 'n')
-    H.p('i_ywardrobe', 20, 10); H.p('i_xhatstand_red', 21, 14); H.p('i_xsuitcase_leaf', 14, 14); H.p('i_xplant_fern', 19, 14)
+    H.p('i_ycloth_red', 17, 14); H.row('i_ychair', [(17, 13), (18, 13)]); H.c('i_ychair', 16, 14, 'e'); H.c('i_ychair', 19, 14, 'w')
+    H.p('i_ywardrobe', 20, 10); H.p('i_xhatstand_red', 21, 14); H.p('i_xsuitcase_leaf', 14, 14); H.p('i_xplant_fern', 20, 14)
     H.close()
     return R, P, ['hang_landscape', 'hang_mirror', 'hang_painting', 'hang_sconce'], ['i_xvase_red', 'i_xsuitcase_red']
 
@@ -269,12 +278,12 @@ def spa(mk):
     H.p('i_ybench_e', 1, 7); H.p('i_xplant_fern', 1, 9)
     H.p('i_ytub', 1, 11); H.p('i_screen', 4, 11); H.p('i_ytub', 6, 11); H.p('i_xbucket', 9, 11, solid=False)
     R.rug('towel_red', 10, 7); R.rug('towel_blue', 10, 11); R.rug('towel_yellow', 2, 5)
-    H.p('i_counter_w', 14, 12); H.p('i_salon_towels', 14, 5) if False else None; H.opt('i_xplant_snake', 14, 4); H.p('i_xstool_wood', 10, 10)
+    H.p('i_counter_w', 13, 12); H.opt('i_xplant_snake', 14, 4); H.p('i_xstool_wood', 10, 10)
     # the quiet room
     H.w('i_hang_mirror1', 18)
     H.p('i_xplant_palm', 16, 3); H.p('i_xtowels_leaf', 19, 3)
     H.p('i_ybedcot_cream', 16, 6); H.p('i_ybedcot_cream', 20, 6); H.p('i_ybedcot_cream', 20, 10)
-    H.p('i_xlampt_cream', 20, 7); H.p('i_xlampf_cream', 16, 12); H.p('i_xplant_bonsai', 20, 12); H.p('i_screen', 16, 10)
+    H.p('i_xlampt_cream', 20, 7); H.p('i_xlampf_cream', 16, 12); H.p('i_xplant_bonsai', 20, 12)
     for x, y in ((18, 5), (18, 11)):
         R.rug('i_mat', x, y)
     H.close()
@@ -301,7 +310,33 @@ def boathouse(mk, v):
     return R
 
 
-TRADE = {'townhall': townhall, 'school': school, 'tavern': tavern, 'guesthouse': guesthouse}
+def smithy(mk, rr, n, v):
+    """The smithy, in zones: the forge with bellows and quenching barrel on the back wall, the anvil before it with
+    room to swing; coal and iron in the corner beside; the workbench under the tool wall, the grindstone next to it;
+    the counter by the door, finished work standing in a row along the wall. The middle stays free to work in."""
+    import rooms2
+    R = mk(17, 12, ['rubble', 'brick'], ['f_cobble', 'f_clay'], ['i_win_slit0'])
+    R.L(6, 3, 'tl'); R.exit(8)
+    P = rooms2.Pick(R, rr, ['red'], ['thatch'])
+    H = Hand(R, 'smithy')
+    # the forge
+    H.p('i_xbellows', 8, 3); H.p('i_xforge', 9, 3); H.p('i_xwaterbarrel', 11, 3)
+    H.p('i_anvil', 10, 5)
+    # finished work on the wall beside, in a row
+    H.p('i_xgoods6', 13, 3); H.p('i_xarmor', 15, 3)
+    H.w('i_hang_horseshoe0', 12, 2)
+    # the workbench
+    H.w('i_toolwall', 2, 5); H.w('i_toolwall', 4, 5)
+    H.p('i_xbench', 1, 6); H.p('i_xtoolchest', 4, 6); H.p('i_xgrindstone', 6, 6)
+    # the counter by the door; coal and iron in the corner
+    H.p('i_xcounter2', 11, 8)
+    H.p('i_sacks', 15, 9); H.p('i_xbarrel0', 15, 10); H.p('i_xcrate0', 14, 10); H.p('i_xsack2', 13, 10)
+    H.p('i_xarmor', 1, 8); H.p('i_xsaddle', 1, 10); H.p('i_xbucket', 12, 4, solid=False)
+    H.close()
+    return R, P, [], []
+
+
+TRADE = {'townhall': townhall, 'school': school, 'tavern': tavern, 'guesthouse': guesthouse, 'smithy': smithy}
 
 
 # ───────── furnishing the middle of rooms that were only furnished along their walls ─────────
@@ -373,6 +408,7 @@ def dense(R, kind, name, rid):
     def cover():
         return len([c for c in R.F if c in R.B or c in R.used]) / max(1, len(R.F))
 
+    placed = []                                             # (left cell, front row) of the groups that stand
     n = miss = k = ones = 0
     while cover() < share and miss < len(isl) * 2:
         w, h, parts = isl[k % len(isl)]; k += 1
@@ -384,14 +420,32 @@ def dense(R, kind, name, rid):
         if any(R.nm(nm_) not in R.SM for nm_, dx, dy, so in parts):
             miss += 1
             continue
-        spots = [(x, y) for (x, y) in sorted(R.F)
-                 if all(free((x + i, y + j)) for i in range(-1, w + 1) for j in range(-1, h + 1))
-                 and not any((x + i, y + j) in R.resv or (x + i, y + j) in R.keep or (x + i, y + j) in door for i in range(w) for j in range(h))]
+        if w * h == 1:                                      # a single piece (plant, bust) stands against a wall, best in a corner
+            spots = [(x, y) for (x, y) in sorted(R.F) if free((x, y)) and (x, y) not in R.resv and (x, y) not in R.keep and (x, y) not in door
+                     and any(c_ not in R.F for c_ in ((x - 1, y), (x + 1, y), (x, y - 1)))
+                     and not any((x + i, y + j) in R.B for i in (-1, 0, 1) for j in (-1, 0, 1))]
+        else:
+            spots = [(x, y) for (x, y) in sorted(R.F)
+                     if all(free((x + i, y + j)) for i in range(-1, w + 1) for j in range(-1, h + 1))
+                     and not any((x + i, y + j) in R.resv or (x + i, y + j) in R.keep or (x + i, y + j) in door for i in range(w) for j in range(h))]
         if not spots:
             miss += 1
             continue
         miss = 0
-        x, y = rr.choice(spots)
+        # in order, not strewn: the first group in the middle of the open floor, the next ones in line with one that stands
+        # already (same row or same column, the nearest such place); single pieces into the corners first
+        if w * h == 1:
+            walls_ = lambda c_: sum(n_ not in R.F for n_ in ((c_[0] - 1, c_[1]), (c_[0] + 1, c_[1]), (c_[0], c_[1] - 1), (c_[0], c_[1] + 1)))
+            x, y = max(spots, key=lambda c_: (walls_(c_), -abs(c_[0] - R.w // 2), c_))
+        else:
+            line = [(min(abs(x - px) + abs(y + h - 1 - py) for px, py in placed if x == px or y + h - 1 == py), x, y)
+                    for x, y in spots if any(x == px or y + h - 1 == py for px, py in placed)]
+            if line:
+                _, x, y = min(line)
+            else:
+                mx = sum(c_[0] for c_ in spots) / float(len(spots)); my = sum(c_[1] for c_ in spots) / float(len(spots))
+                x, y = min(spots, key=lambda c_: (abs(c_[0] - mx) + abs(c_[1] - my), c_))
+            placed.append((x, y + h - 1))
         for nm_, dx, dy, so in parts:
             R.putl(nm_, x + dx, y + dy, solid=bool(so), loose=True)
             if not so:
