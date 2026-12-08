@@ -501,13 +501,26 @@
   io.cardPic = (n, r) => { ensure(); return cardPic(n, r || 'common', ''); };
   // Läden: die Theke im Laden ist eine anklickbare Stelle auf der Karte (statt eines Knopfes unter der Textbox)
   const SHOP_COUNTER = { campus_store: [5, 7], card_shop: [3, 16] };
+  const COUNTER_PEOPLE = { card_shop: ['mika', 'dex'] };
+  // Person hinter der Theke: ein Figurenobjekt (Ortsobjekte wie in mapPeople, _tail.html), das jetzt gilt und auf der Ladenkarte steht
+  const counterPerson = (id, room) => {
+    const ids = COUNTER_PEOPLE[id]; if (!ids || typeof W === 'undefined' || typeof cmpCond !== 'function') return null;
+    for (const who of ids) for (const [lid, loc] of Object.entries(W.locations)) for (const o of (loc.objects || [])) {
+      if (o.sprite !== who || !Array.isArray(o.spot) || o.spot[0] !== room) continue;
+      try { if (cmpCond(S, o.when)) return Object.assign({}, o, { at: lid }); } catch (e) {}
+    }
+    return null;
+  };
   (window.ppSpotProviders = window.ppSpotProviders || []).push(() => {
     const out = [];
     for (const id of Object.keys(SHOPS)) {
       let room = null; try { room = CMAP && CMAP.inner ? CMAP.inner(id) : null; } catch (e) {}
       const at = SHOP_COUNTER[id]; if (!room || !at) continue;
-      out.push({ id: 'shop:' + id + (shopOpen(id) ? '' : ':closed'), label: shopOpen(id) ? 'Browse ' + SHOPS[id].name : SHOPS[id].name + ' (not selling yet)', map: room, tx: at[0], ty: at[1],
-        act: () => { if (shopOpen(id)) shop(id); else showPanel(SHOPS[id].name, SHUT[id] || '<p>Closed to you for now.</p>'); } });
+      // Verkauft der Laden (noch) nicht, spricht die Theke die Person dahinter an (Spielgestalter 8.12.2026: derselbe Dialog wie bei Mika,
+      // keine Info-Box): wer gerade dort steht (COUNTER_PEOPLE, in dieser Reihenfolge; auch Rallye-Figuren aus RL.npc). Sonst die Info-Box.
+      const who = shopOpen(id) ? null : counterPerson(id, room);
+      out.push({ id: 'shop:' + id + (shopOpen(id) ? '' : who ? ':talk' : ':closed'), label: shopOpen(id) ? 'Browse ' + SHOPS[id].name : who ? (who.label || SHOPS[id].name) : SHOPS[id].name + ' (not selling yet)', map: room, tx: at[0], ty: at[1],
+        act: () => { if (shopOpen(id)) { shop(id); return; } const w = counterPerson(id, room); if (w && typeof talkTo === 'function') { sfx('ui_prompt_open', .4); talkTo(w); return; } showPanel(SHOPS[id].name, SHUT[id] || '<p>Closed to you for now.</p>'); } });
     }
     return out;
   });

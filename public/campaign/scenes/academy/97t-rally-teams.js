@@ -519,7 +519,7 @@ scene("rl_tm_gideon", { steps: [
   X(AT(0), GI("\"I like to know the field before I walk on it.\" He nods at the scoreboard. \"The man at the striped stall wants a card nobody in this town has. So one trades for it. Person to person. The chain is the puzzle.\"")),
   X(AT(1), NO("\"The customs house! Cargo manifests with mistakes in them. You find the contradiction and name it.\" She is glowing. \"It is the best thing I have done all week.\"")),
   X(AT(2), GI("\"The draft at the card shop allows one attempt. I declined. I prefer to choose my risks.\" He writes something. \"You, I think, will not decline.\"")),
-  X((s) => AT(3)(s) && AUCWON(s), LI("\"Four. I said four, and I meant four. You worked that out.\" She almost smiles. \"Annoying.\"")),
+  X((s) => AT(3)(s) && AUCWON(s), LI("\"Eight. I said eight, and I meant eight. You worked that out.\" She almost smiles. \"Annoying.\"")),
   X((s) => AT(3)(s) && AUCLOST(s), LI("\"Never pay more than a thing's worth. You didn't. Neither did I. Somebody else did.\"")),
   X((s) => AT(3)(s) && !AUC(s).done, LI("\"The auction's at six. I've priced the marble.\" She taps the clipboard. \"I'm not telling you the number.\"")),
   X(AT(4), NO("\"The girl in the big jacket. Nell. She hides in plain sight and the whole street knows where. They tell you if you ask nicely. Regulation nothing. Manners.\"")),
