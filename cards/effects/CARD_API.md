@@ -2541,6 +2541,12 @@ as needed; omit entirely if the card has no special CPU semantics.
 
 ```js
 cpuMeta: {
+  // Karten mit KARTENVORTEIL (Elixir of Quickness: 3): so viele Karten zieht das Ausspielen. Handwert
+  // 25 + 20 je Netto-Karte (begrenzt durch das Restdeck; Hand-/Zieh-Sperre 10, Trank-Sperre nur dieses Zuges ×0,75)
+  // statt des Tutor-Deckels (≤ 12), der sonst für jede reine Zieh-Karte (`blockedByHandLock`) gilt — mit ihm war
+  // Quickness die billigste Abwurfkarte der Hand. Der gelernte Wert darf ihn nur heben (`kartenvorteilHandwert`, `_cpu.js`).
+  handValueAsCardDraw: <number>,
+
   // Creatures: value to OWNER when this Creature dies. Used to
   // discount the slot's "alive value" — own copies become attractive
   // sacrifice targets, opp copies become unattractive Attack targets
@@ -2786,7 +2792,10 @@ einen eigenen Phoenix gegen Effekte des Gegners immer. Deck nicht leerziehen: be
 Gigantisaur, Cute Dog und Heinz nur noch neue Kreaturen bzw. Karten mit Abwurf-Effekt ab; Elixir of Quickness (Veto-Art `trank`),
 Populated Island Turtle und Cute Cat ruhen. Bird wird proaktiv nur getötet, wenn danach 2 Handkarten bleiben. `bewertung`: gerade
 Handkartenzahl ≥ 2 als Futter. Phoenix-Wiederbelebung, außer die zwei billigsten Handkarten sind nach gelernten Werten zusammen
-mehr als 150 wert.
+mehr als 150 wert. Liegt ein beschwörbarer Phoenix auf der Hand (Stufe erreichbar, keiner draußen), kommt ER: kein Vorrang für
+Mini und Bird, Mini ruht, solange sie nur mit ihm bezahlen könnte, lehnt die Sofort-Beschwörung des Birds ab, wenn dafür der Phoenix
+gehen müsste, und der einzige Phoenix der Hand ist als Abwurf tabu. Ruht Elixir of Quickness wegen dünnen Decks, ist er nur noch Futter
+(`handwert` 8).
 
 **Elven Leader** (`_leitplanke-elven-leader.js`, jedes Deck mit Elven Leader in Deck, Hand oder auf dem Brett; Vorgabe des
 Spielgestalters: Leader erst einsetzen, wenn so viele Kreaturen wie möglich liegen): Der Leader-Effekt wartet in Main Phase 1,

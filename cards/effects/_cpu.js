@@ -30,6 +30,7 @@ const GC_ERZWINGEN_AB_BYTES = (() => {
 })();
 const deckProfile = require('./_deck-profile');
 const KreaturenBilanz = require('./_kreaturen-bilanz');
+const { drawBlockedFor } = require('./_draw-block-shared');
 // Deck-/Archetyp-Leitplanken (harte Spielplan-Regeln ganzer Decks, z. B. Guardian Beasts) — siehe `_cpu-leitplanken.js`.
 const Leitplanken = require('./_cpu-leitplanken');
 
@@ -11304,6 +11305,32 @@ function estimateHandCardValueFor(engine, pi, cardName, seenCount = 0) {
   }
   return estimateHandCardValueForRoh(engine, pi, cardName, seenCount);
 }
+// ── Kartenvorteil (Spielgestalter 8.12.2026: „Quickness sollte einen hohen Eigenwert haben") ──
+// Karten mit `cpuMeta.handValueAsCardDraw: n` ziehen beim Ausspielen n Karten (Elixir of Quickness: 3). Als reine Zieh-Karten
+// (`blockedByHandLock`) fielen sie unter den Tutor-Deckel (höchstens 12) und waren damit die billigste Abwurfkarte der Hand —
+// die CPU warf Quickness als Kosten ab, statt drei Karten zu ziehen. Wert: eine spielbare Karte (25) plus je Netto-Karte 20,
+// begrenzt durch das Restdeck; unter Hand-/Zieh-Sperre 10. Eine Trank-Sperre NUR für diesen Zug (`potionLocked`) senkt den Wert
+// nur (×0,75): die Karte ist im nächsten Zug wieder voll da.
+const KARTENVORTEIL_SOCKEL = 25;
+const KARTENVORTEIL_JE_KARTE = 20;
+function kartenvorteilHandwert(engine, pi, cardName) {
+  const brutto = loadCardEffect(cardName)?.cpuMeta?.handValueAsCardDraw;
+  if (!(typeof brutto === 'number' && brutto > 1)) return null;
+  const ps = engine.gs.players[pi];
+  if (!ps) return null;
+  if (drawBlockedFor(engine, pi, brutto)) return 10;
+  const cd = engine._getCardDB()[cardName];
+  let faktor = 1;
+  if (cd?.cardType === 'Potion' && engine.arePotionsLockedFor(pi)) {
+    // `potionLocked` ist das Zug-Flag (zu Beginn des eigenen Zuges gelöscht); sonst sperrt ein Blocker auf dem Brett dauerhaft.
+    if (!ps.potionLocked) return 10;
+    faktor = 0.75;
+  }
+  const deck = (ps.mainDeck || []).length;
+  const netto = Math.max(0, Math.min(brutto, deck) - 1);
+  return (KARTENVORTEIL_SOCKEL + KARTENVORTEIL_JE_KARTE * netto) * faktor;
+}
+
 function estimateHandCardValueForRoh(engine, pi, cardName, seenCount = 0) {
   const cardDB = engine._getCardDB();
   const cd = cardDB[cardName];
@@ -11331,7 +11358,10 @@ function estimateHandCardValueForRoh(engine, pi, cardName, seenCount = 0) {
   else if (cost <= gold + 6) base = 20;
   else if (cost <= gold + 12) base = 15;
   else base = 5;
-  if (!typeLocked) {
+  // Kartenvorteil (Elixir of Quickness): eigener Wert, nicht der Tutor-Deckel; ersetzt auch die Typ-Sperre (zugweise Trank-Sperre).
+  const _kartenvorteil = kartenvorteilHandwert(engine, pi, cardName);
+  if (_kartenvorteil != null) base = _kartenvorteil;
+  if (!typeLocked && _kartenvorteil == null) {
     const script = loadCardEffect(cardName);
     if (script?.blockedByHandLock && typeof script.resolve === 'function') {
       base = Math.min(base, 12);
@@ -11418,6 +11448,8 @@ function estimateHandCardValueForRoh(engine, pi, cardName, seenCount = 0) {
     }
     const blended = deckProfile.learnedCardValue(engine, pi, cardName, base, castGate);
     if (blended != null) base = blended;
+    // Kartenvorteil als Untergrenze: gelernte Werte stammen auch aus Partien, in denen die Karte als Kosten verheizt wurde.
+    if (_kartenvorteil != null) base = Math.max(base, _kartenvorteil);
     const handArrForPairs = ps?.hand;
     if (handArrForPairs && handArrForPairs.length > 1) {
       base += deckProfile.heldPairBonus(engine, pi, cardName, handArrForPairs, castGate);
@@ -11460,7 +11492,7 @@ function estimateHandCardValueForRoh(engine, pi, cardName, seenCount = 0) {
     // würden, und die würde sonst doppelt gezählt.
     {
       const tScript = loadCardEffect(cardName);
-      if (tScript?.blockedByHandLock && typeof tScript.resolve === 'function') {
+      if (_kartenvorteil == null && tScript?.blockedByHandLock && typeof tScript.resolve === 'function') {
         base = Math.min(base, 12);
       }
     }
@@ -15098,4 +15130,4 @@ function cpuHeroWert(engine, pi, hi) {
 }
 
 module.exports = { cpuHeroWert, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
-  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility } };
+  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert } };
