@@ -4554,11 +4554,21 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
     // verschluckt beim Verkleinern ganze Pixelzeilen, vgl. v1449). Der
     // tatsächliche Maßstab hängt an `--board-scale`, Projektion und
     // Bildschirmdichte, deshalb gemessen statt gerechnet.
+    // ★ Al 8.12. (Cheering Rabbit „verschwommen, als wäre das Pixelart interpoliert"): Gemessen wurde der Canvas SELBST — samt der
+    // Einklapp-/Auftauch-Animation am `.hero-idle-holo` (startet bei 30 % Größe) und dem Auftritt am Canvas. Lief die Messung in so einem
+    // Moment (Hover über die Karte und wieder weg), stand die Figur danach dauerhaft auf `auto` (weich), denn ein Transform meldet der
+    // ResizeObserver nie wieder. Jetzt zählt der `.hero-idle-steher`: gleiche Breite wie der Canvas, aber außerhalb dieser Animationen
+    // (seine Kippung/Streckung ändert die Breite nicht). Zusätzlich nach dem Ende der Hover-Vergrößerung (`scale`-Übergang am Platz) neu messen.
     const pruefeSchaerfe = () => {
-      const breite = cv.getBoundingClientRect().width * (window.devicePixelRatio || 1);
+      const steher = cv.closest('.hero-idle-steher');
+      const bezug = steher && steher.offsetWidth > 0 && cv.offsetWidth > 0 ? steher : cv;
+      const faktor = bezug === cv ? 1 : cv.offsetWidth / steher.offsetWidth;
+      const breite = bezug.getBoundingClientRect().width * faktor * (window.devicePixelRatio || 1);
       cv.style.imageRendering = breite >= fw * 0.98 ? 'pixelated' : 'auto';
     };
     sicher('Schärfe', pruefeSchaerfe);
+    const scaleFertig = (e) => { if (e.target === platz && e.propertyName === 'scale') sicher('Schärfe', pruefeSchaerfe); };
+    platz.addEventListener('transitionend', scaleFertig);
     let ro = null;
     try {
       ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => sicher('Schärfe', pruefeSchaerfe)) : null;
@@ -4567,6 +4577,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
     return () => {
       abmelden();
       if (zone._ppFigurPlatz === platz) delete zone._ppFigurPlatz;
+      platz.removeEventListener('transitionend', scaleFertig);
       if (ro) ro.disconnect();
       zone.removeEventListener('mouseenter', hoverMelden);
       zone.removeEventListener('mouseleave', hoverMelden);
@@ -40123,6 +40134,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         : 1;
 
       const scale = Math.max(MIN_SCALE, Math.min(1, scaleW, scaleH));
+      // ★ Al 8.12. (Befund beim Cheering Rabbit, Fenster 1600 × 900): Die Spaltenbreiten (`offsetWidth`, ganze Pixel) runden je nach
+      // Maßstab anders — der Maßstab sprang dadurch in JEDEM Bild zwischen 0,9142 und 0,9149 hin und her. Jeder Wechsel baute das Brett neu
+      // auf und startete die CSS-Animationen der Figuren neu (eine Figur tauchte nach dem Hover nie wieder auf). Abweichungen unter
+      // 0,002 sind Rundungsrauschen und bleiben liegen; ein echtes Größerziehen des Fensters überschreitet sie schon nach wenigen Pixeln.
+      if (Math.abs(scale - sJetzt) < 0.002 && wurzel.getPropertyValue('--board-scale').trim() !== '') return;
       document.documentElement.style.setProperty('--board-scale', scale.toFixed(4));
       // Zweite, gleich grosse Variable (v805). Sie existiert nur, damit
       // Teilbereiche des Bretts ihren eigenen Massstab bilden koennen:
