@@ -43,7 +43,7 @@ SECT = ('blue', 'blue', 'red', 'blue', 'blue', 'thatch', 'blue', 'blue')   # mus
 ADS = ('white', 'teal', 'thatch', 'white', 'red', 'pink', 'white', 'blue')
 R_FLOOR, R_BARR, R_LOW, R_CONC, R_TOP = 0.410, 0.447, 0.640, 0.688, 0.8945
 PITCH = 0.0268
-SW, SH = 120, 97                                           # the stage (top surface)
+SW, SH = 136, 79                                           # the stage (top surface)
 HP = ((400, 350, 280), (300, 120, 450))                    # HP of the three Heroes of either side, as the displays show them
 FONT = {'0': ('###', '# #', '# #', '# #', '###'), '1': (' # ', '## ', ' # ', ' # ', '###'), '2': ('###', '  #', '###', '#  ', '###'),
         '3': ('###', '  #', '###', '  #', '###'), '4': ('# #', '# #', '###', '  #', '  #'), '5': ('###', '#  ', '###', '  #', '###'),
@@ -53,7 +53,7 @@ FONT = {'0': ('###', '# #', '# #', '# #', '###'), '1': (' # ', '## ', ' # ', ' #
 
 def bowl(im, cx, cy, rx, ry):
     w, h = im.w, im.h
-    sx, sy = int(cx) - SW // 2, int(cy) - 52              # the stage: the game's board, wider than high, in the middle of the floor
+    sx, sy = int(cx) - SW // 2, int(cy) - 40              # the stage: the game's board, wider than high, in the middle of the floor
     masts = [(sx - 8 + (i % 2) * (SW + 13), sy - 1 + (i // 2) * (SH + 7)) for i in range(4)]   # foot of each mast
 
     def rimshade(x, y):
@@ -209,8 +209,8 @@ def bowl(im, cx, cy, rx, ry):
                 c = RAMP['white'][3]                      # the dashed ring
             if abs(y - cy) < 8 and abs(x - cx) > 62:      # the paved way from the tunnels to the stage
                 c = tn('cobble', 2.4 + cone - (0.8 if (x // 6 + y // 4) % 2 else 0) - (1.0 if abs(y - cy) > 6 else 0), x, y)
-            zx, zy = abs(x - cx), abs(y - (sy + 52))      # the marked duel zone round the stage
-            if (zx == 73 and zy <= 61 or zy == 61 and zx <= 73) and (x + y) % 6 < 4:
+            zx, zy = abs(x - cx), abs(y - (sy + SH // 2))      # the marked duel zone round the stage
+            if (zx == 82 and zy <= 50 or zy == 50 and zx <= 82) and (x + y) % 6 < 4:
                 c = RAMP['white'][3]
             im.p(x, y, c)
 
@@ -226,7 +226,7 @@ def bowl(im, cx, cy, rx, ry):
                     im.p(xx, yy, RAMP['dark'][3])
 
     # benches along the long sides of the floor
-    for bx, by in ((cx - 98, cy + 44), (cx + 74, cy + 44), (cx - 98, cy - 50), (cx + 74, cy - 50)):
+    for bx, by in ((cx - 68, cy + 56), (cx + 44, cy + 56), (cx - 68, cy - 56), (cx + 44, cy - 56)):
         bx, by = int(bx), int(by)
         shadow(bx + 2, by + 5, 24, 2)
         rect(bx, by, 24, 2, 'wood', 3.0)
@@ -292,71 +292,73 @@ def bowl(im, cx, cy, rx, ry):
     for side in (0, 1):
         for k in range(3):
             ox = sx - 3 - k * 3 if side == 0 else sx + SW + k * 3
-            rect(ox, sy + 40 + k, 3, 18 - k * 2, 'white', 2.8 - k * 0.5 - side * 0.6)
-            rect(ox, sy + 58 - k, 3, 2, 'white', 1.0)
+            rect(ox, sy + 31 + k, 3, 18 - k * 2, 'white', 2.8 - k * 0.5 - side * 0.6)
+            rect(ox, sy + 49 - k, 3, 2, 'white', 1.0)
 
-    ZW, ZH = 6, 8                                         # a zone: an upright card field
+    ZW, ZH = 8, 6                                         # a zone: a card field lying on its side - the players sit left and right
 
-    def zone(x0, y0, ramp, card=None, art=None):
+    def zone(x0, y0, ramp, card=None, art=None, top=1, fill=0):
+        """top: +1 the card's upper edge points right (the left player's cards), -1 it points left."""
         for q in range(ZH):
             for p_ in range(ZW):
                 b = p_ in (0, ZW - 1) or q in (0, ZH - 1)
                 corner = p_ in (0, ZW - 1) and q in (0, ZH - 1)
-                im.p(x0 + p_, y0 + q, RAMP[ramp][1] if corner else RAMP[ramp][3] if b else RAMP[ramp][0])
-        if card == 'up':                                  # a card face up: pale frame, its picture, a line of text
-            rect(x0 + 1, y0 + 1, 4, 6, 'white', 3.0)
-            rect(x0 + 1, y0 + 1, 4, 4, art, 2.0)
-            im.p(x0 + 2, y0 + 2, RAMP[art][3]); im.p(x0 + 3, y0 + 3, RAMP[art][0])
-            im.p(x0 + 2, y0 + 6, RAMP['white'][1]); im.p(x0 + 3, y0 + 6, RAMP['white'][1])
+                im.p(x0 + p_, y0 + q, RAMP[ramp][1] if corner else RAMP[ramp][3] if b else RAMP[ramp][fill])
+        if card == 'up':                                  # a card face up: pale frame, its picture at the upper end, text at the lower
+            rect(x0 + 1, y0 + 1, 6, 4, 'white', 3.0)
+            ax = x0 + 3 if top > 0 else x0 + 1
+            rect(ax, y0 + 1, 4, 4, art, 2.0)
+            im.p(ax + (2 if top > 0 else 1), y0 + 2, RAMP[art][3]); im.p(ax + (1 if top > 0 else 2), y0 + 3, RAMP[art][0])
+            tx = x0 + 1 if top > 0 else x0 + 6
+            im.p(tx, y0 + 2, RAMP['white'][1]); im.p(tx, y0 + 3, RAMP['white'][1])
         elif card == 'down':                              # a card back
-            rect(x0 + 1, y0 + 1, 4, 6, 'wood', 1.0)
-            for q in range(1, 7):
-                im.p(x0 + 1, y0 + q, RAMP['wood'][3]); im.p(x0 + 4, y0 + q, RAMP['wood'][3])
-            im.p(x0 + 2, y0 + 3, RAMP['thatch'][3]); im.p(x0 + 3, y0 + 4, RAMP['thatch'][3])
+            rect(x0 + 1, y0 + 1, 6, 4, 'wood', 1.0)
+            for p_ in range(1, 7):
+                im.p(x0 + p_, y0 + 1, RAMP['wood'][3]); im.p(x0 + p_, y0 + 4, RAMP['wood'][3])
+            im.p(x0 + 3, y0 + 2, RAMP['thatch'][3]); im.p(x0 + 4, y0 + 3, RAMP['thatch'][3])
 
     def slot_y(s):
-        return sy + 5 + s * 9 + (s // 3) * 3              # nine fields down a column, in three groups (one a Hero)
+        return sy + 5 + s * 7 + (s // 3) * 3              # nine fields down a column, in three groups (one a Hero)
 
     ARTS = ('red', 'teal', 'orange', 'pink', 'blue', 'thatch', 'grass', 'purple')
     for sgn, col, hp in SIDES:
         k = 0 if sgn < 0 else 1
+        top = -sgn                                        # upper edges towards the centre line, away from the player
 
         def X(off, ww=ZW):                                # off: distance of the field's inner edge from the centre line
             return c0 - off - ww if sgn < 0 else c0 + off
-        hx0 = min(X(4), X(55, 0)) if sgn < 0 else c0 + 4  # the side's colour round its half of the mat
-        for q in range(SH - 8):
-            for p_ in range(52):
-                if p_ in (0, 51) or q in (0, SH - 9):
-                    xx = (c0 - 56 + p_) if sgn < 0 else (c0 + 4 + p_)
+        for q in range(SH - 8):                           # the side's colour round its half of the mat
+            for p_ in range(60):
+                if p_ in (0, 59) or q in (0, SH - 9):
+                    xx = (c0 - 64 + p_) if sgn < 0 else (c0 + 4 + p_)
                     im.p(xx, sy + 4 + q, RAMP[col][2 if (p_ + q) % 2 else 1])
         for g in range(3):                                # per Hero: (spacer,) Hero, Surprise - then its 3 Ability and 3 Support Zones
-            zone(X(6), slot_y(g * 3 + 1), 'purple', 'up', ARTS[(g * 3 + k * 4) % 8])
+            zone(X(6), slot_y(g * 3 + 1), 'purple', 'up', ARTS[(g * 3 + k * 4) % 8], top)
             for q in range(ZH + 2):                       # the Hero's field stands out: a bright purple rim round it
                 for p_ in range(ZW + 2):
                     if (p_ in (0, ZW + 1) or q in (0, ZH + 1)) and not (p_ in (0, ZW + 1) and q in (0, ZH + 1)):
                         im.p(X(6) - 1 + p_, slot_y(g * 3 + 1) - 1 + q, RAMP['purple'][2])
-            zone(X(6), slot_y(g * 3 + 2), 'red', 'down' if hsh(g, k, 41) > 0.4 else None)
+            zone(X(6), slot_y(g * 3 + 2), 'red', 'down' if hsh(g, k, 41) > 0.62 else None, None, top, 2)
             for j in range(3):
                 s = g * 3 + j
-                zone(X(15), slot_y(s), 'blue', 'up' if hsh(s, k, 42) > 0.4 else None, ARTS[(s + k + 3) % 8])
-                zone(X(23), slot_y(s), 'thatch', 'up' if hsh(s, k, 43) > 0.62 else None, ARTS[(s * 3 + k) % 8])
+                zone(X(16), slot_y(s), 'blue', 'up' if hsh(s, k, 42) > 0.4 else None, ARTS[(s + k + 3) % 8], top)
+                zone(X(26), slot_y(s), 'thatch', 'up' if hsh(s, k, 43) > 0.62 else None, ARTS[(s * 3 + k) % 8], top)
             # the Hero's HP on a small display at the outer edge, level with its row
-            px0, py0 = X(39, 15), slot_y(g * 3 + 1) - 1
+            px0, py0 = X(48, 15), slot_y(g * 3 + 1) - 2
             rect(px0, py0, 15, 9, 'slate', 1.0)
             rect(px0, py0, 15, 1, col, 3.0)
             rect(px0 + 1, py0 + 1, 13, 7, 'dark', 0.0)
             digits(px0 + 2, py0 + 2, hp[g], RAMP['gold'][3])
         # piles at the two ends of the outer column: Discard and Deleted, Deck and Potion deck
-        for s, ramp, top in ((0, 'slate', 'up'), (1, 'wood', None), (7, 'wood', 'down'), (8, 'teal', 'down')):
-            zone(X(31), slot_y(s), ramp, top, 'white' if s == 0 else None)
-            if top == 'down':                             # a stack: its lower cards show under the top one
-                rect(X(31) + 1, slot_y(s) + 7, 4, 1, 'white', 1.0)
-                rect(X(31) + 1, slot_y(s) + 8, 4, 1, 'white', 0.0)
+        for s, ramp, tp in ((0, 'slate', 'up'), (1, 'wood', None), (7, 'wood', 'down'), (8, 'teal', 'down')):
+            zone(X(37), slot_y(s), ramp, tp, 'white' if s == 0 else None, top)
+            if tp == 'down':                              # a stack: its lower cards show under the top one
+                rect(X(37) + 1, slot_y(s) + 5, 6, 1, 'white', 1.0)
     for yy in range(5, SH - 5):                           # centre line, the two Area Zones on it
         if yy % 4 < 3:
             im.p(c0 - 1, sy + yy, RAMP['white'][3]); im.p(c0, sy + yy, RAMP['white'][2])
-    zone(c0 - 3, sy + SH // 2 - 10, 'grass', 'up', 'grass')
-    zone(c0 - 3, sy + SH // 2 + 2, 'grass')
+    zone(c0 - 4, sy + SH // 2 - 8, 'grass', 'up', 'grass', 1)
+    zone(c0 - 4, sy + SH // 2 + 2, 'grass')
     # the referee's desk under the scoreboard
     ox = c0 - 11
     rect(ox + 7, sy - 15, 8, 4, 'red', 2.0)               # the referee's chair
