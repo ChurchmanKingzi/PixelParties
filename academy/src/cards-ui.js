@@ -477,23 +477,28 @@
     // Die Kartenbilder des Spiels gibt es nicht als Dateien: der Karten-Shim des HAUPTFENSTERS fängt `/cards/…`-Quellen ab und lässt die
     // Karte zeichnen. Ein <img> dieses iframes sieht den Shim nicht (eigener Prototyp) und bekäme nur einen 404 — darum das Bild mit dem
     // `Image` des Hauptfensters anfordern und das fertige Bild auf eine eigene Leinwand kopieren (der Blob im Shim-Cache kann später verfallen).
+    t.prepend(cardPic(n, r, 'height:128px;width:auto;flex:0 0 auto;border:3px solid var(--edge);image-rendering:pixelated'));
+    setTimeout(() => t.remove(), 7000);
+  } };
+  // Kartenbild als Element: erst das Motiv (artCanvas), dann die fertige Karte aus dem Hauptfenster (siehe oben). css: Stil des fertigen Bilds.
+  // Auch für Kartenwahlen (choose() in _tail.html, Optionen mit `card`).
+  const cardPic = (n, r, css) => {
     let url = null, P = null; try { if (window.parent && window.parent !== window && window.parent.cardImageUrl) { P = window.parent; url = P.cardImageUrl(n); if (url && P.ppRarityUrl) url = P.ppRarityUrl(url, r, true); } } catch (e) {}
-    const fallback = () => artCanvas(n, 2);
+    const ph = artCanvas(n, 2); ph.classList.add('cardpic-ph');   // Motiv in fester, ganzzahliger Größe, bis die Karte da ist
     if (url) {
-      const ph = fallback(); t.prepend(ph);
       const im = new P.Image();
       im.onload = () => {
         if (!im.naturalWidth) return;
-        const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+        const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.className = 'cardpic';
         const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0);
-        cv.style.cssText = 'height:128px;width:auto;flex:0 0 auto;border:3px solid var(--edge);image-rendering:pixelated';
-        ph.replaceWith(cv);
+        if (css) cv.style.cssText = css;
+        if (ph.isConnected) ph.replaceWith(cv); else ph._pp = cv;
       };
       im.src = url;
     }
-    else t.prepend(fallback());
-    setTimeout(() => t.remove(), 7000);
-  } };
+    return ph;
+  };
+  io.cardPic = (n, r) => { ensure(); return cardPic(n, r || 'common', ''); };
   // Läden: die Theke im Laden ist eine anklickbare Stelle auf der Karte (statt eines Knopfes unter der Textbox)
   const SHOP_COUNTER = { campus_store: [5, 7], card_shop: [3, 16] };
   (window.ppSpotProviders = window.ppSpotProviders || []).push(() => {

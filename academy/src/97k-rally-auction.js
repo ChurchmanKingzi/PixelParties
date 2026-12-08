@@ -109,7 +109,7 @@ RL.fx("rl:bid", async () => { snd("gold_gain", .3); panel(); });
 const TELL_A = {
   1: ["\"Magnus has a number, and the number's in that tablet. Five, I'd wager. But he only trusts the model while the room behaves. Jump the price once, and he'll decide the model's broken and fold. Watch.\"",
     "\"Freya shouts one number and goes home. It's charming. Let her.\""],
-  2: ["\"Look at Inya, Vance. She isn't bidding for the marble, she's bidding against you. The moment you're on top, she's there, but only up to three. Jump, and it's personal: she'll go all the way out of spite.\",
+  2: ["\"Look at Inya, Vance. She isn't bidding for the marble, she's bidding against you. The moment you're on top, she's there, but only up to three. Jump, and it's personal: she'll go all the way out of spite.\"",
     "\"The clipboard girl, Livvie, priced it at four. She'll never start the bidding. Somebody else always has to start it for her.\""],
 };
 const TELL_V = {

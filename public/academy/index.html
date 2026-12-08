@@ -83,6 +83,12 @@ button:disabled{opacity:.4;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){#more{animation:none}}
 #choices{display:flex;flex-direction:column;gap:6px}#choices>button{flex:0 0 auto;font-size:max(25px,min(3.3vh,1.85vw))}
 #choices small{color:var(--dim);font-family:var(--title);font-size:14px;margin-left:8px}
+/* Kartenwahl (choose() mit o.card): Bilder nebeneinander, harte Rahmen, ganzzahlig ohne Glättung; Box höher */
+#box.cardpick{height:52%}
+#choices.cardpick{flex-direction:row;justify-content:center;align-items:stretch;gap:16px}
+#choices.cardpick>button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;flex:0 1 auto;max-width:32%;font-size:max(18px,min(2.4vh,1.35vw));text-align:center}
+#choices.cardpick>button small{margin-left:0}
+#choices.cardpick .cardpic{height:calc(min(52vh,29.25vw) - 140px)!important;width:auto!important;max-width:100%;object-fit:contain;flex:0 0 auto;border:3px solid var(--edge);image-rendering:pixelated}
 #prompt{color:var(--cyan)}
 #bBack,#bPresent{position:absolute;bottom:8px;font-family:var(--title);font-size:15px;padding:2px 10px}
 #bBack{left:10px}
@@ -88019,6 +88025,8 @@ RL.PICK = (o) => { o = o || {}; const n = o.n || 3, max = o.max || 2;
   const opt = (i) => { const x = { when: (s) => !!(st(s).offer || [])[i], steps: [{ run: (s) => { const c = st(s).offer[i]; if (c) { addCard(s, c, 1); st(s).offer = []; st(s).log.push(["pick", c]); RL.showCard(c, "Rally box", c); } } }] };
     Object.defineProperty(x, "text", { enumerable: true, get: () => { try { return "Take " + ((S.rally.offer || [])[i] || "a card"); } catch (e) { return "Take a card"; } } });
     Object.defineProperty(x, "hint", { enumerable: true, get: () => { try { const c = (S.rally.offer || [])[i]; return c ? RL.cardLine(c) : ""; } catch (e) { return ""; } } });
+    // Kartenbild in der Auswahl (choose() in _tail.html)
+    Object.defineProperty(x, "card", { enumerable: true, get: () => { try { return (S.rally.offer || [])[i] || ""; } catch (e) { return ""; } } });
     return x; };
   return [
     { run: (s) => { const pool = (typeof o.pool === "function" ? o.pool(s) : o.pool) || RL.UP, own = st(s).owned;
@@ -89999,7 +90007,7 @@ RL.fx("rl:bid", async () => { snd("gold_gain", .3); panel(); });
 const TELL_A = {
   1: ["\"Magnus has a number, and the number's in that tablet. Five, I'd wager. But he only trusts the model while the room behaves. Jump the price once, and he'll decide the model's broken and fold. Watch.\"",
     "\"Freya shouts one number and goes home. It's charming. Let her.\""],
-  2: ["\"Look at Inya, Vance. She isn't bidding for the marble, she's bidding against you. The moment you're on top, she's there, but only up to three. Jump, and it's personal: she'll go all the way out of spite.\",
+  2: ["\"Look at Inya, Vance. She isn't bidding for the marble, she's bidding against you. The moment you're on top, she's there, but only up to three. Jump, and it's personal: she'll go all the way out of spite.\"",
     "\"The clipboard girl, Livvie, priced it at four. She'll never start the bidding. Somebody else always has to start it for her.\""],
 };
 const TELL_V = {
@@ -91544,7 +91552,7 @@ function advance(){
 function say(l){
   return new Promise(res => {
     affNow = {};
-    $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive');
+    $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); $('box').classList.remove('choosing', 'picklive', 'cardpick');
     const name = sub(l.name || (l.speaker ? ((l.alias && !met(l.speaker)) ? l.alias : tagName(l.speaker)) : (l.think ? 'Rowan' : null)));
     if (l.speaker && l.speaker !== 'rowan' && !l.name && !l.alias && !met(l.speaker)) { S.named = S.named || {}; S.named[l.speaker] = 1; }
     speakerId = l.speaker && l.speaker !== 'rowan' ? l.speaker : ((l.speaker === 'rowan' || l.think) ? '__rowan' : null);
@@ -91564,9 +91572,15 @@ function markSeen(id){ if (!DATA.people[id]) return; if (!S.seen) S.seen = {}; i
 async function choose(c){
   if (c.prompt) await say({ text: c.prompt });   // der Prompt ist eine eigene Textbox; danach kommt nur die Liste
   return new Promise(res => {
-    const box = $('choices'); box.innerHTML = ''; review = null; speakerId = null; renderConv(); affNow = {};
+    const box = $('choices'); box.innerHTML = ''; box.classList.remove('cardpick'); review = null; speakerId = null; renderConv(); affNow = {};
     clearTimeout(typeTimer); typingDone = true;
-    c.options.forEach((o, i) => { const b = document.createElement('button'); const who = (o.who || []).filter(met).map(w => callName(w)); b.innerHTML = renderSegs(parseInline(sub(o.text)), 9999) + ((o.hint || who.length) ? '<small>' + esc((who.length ? 'with ' + who.join(', ') : '') + (who.length && o.hint ? ' · ' : '') + (o.hint || '')) + '</small>' : ''); b.onclick = (e) => { e.stopPropagation(); unlockAudio(); sfx('ui_click', .4); box.innerHTML = ''; res(i); }; box.appendChild(b); });
+    c.options.forEach((o, i) => { const b = document.createElement('button'); const who = (o.who || []).filter(met).map(w => callName(w)); b.innerHTML = renderSegs(parseInline(sub(o.text)), 9999) + ((o.hint || who.length) ? '<small>' + esc((who.length ? 'with ' + who.join(', ') : '') + (who.length && o.hint ? ' · ' : '') + (o.hint || '')) + '</small>' : ''); b.onclick = (e) => { e.stopPropagation(); unlockAudio(); sfx('ui_click', .4); box.innerHTML = ''; box.classList.remove('cardpick'); $('box').classList.remove('cardpick'); res(i); }; box.appendChild(b); });
+    // Kartenwahl: haben ALLE Optionen eine Karte (o.card: Name oder (s) => Name), zeigt die Auswahl die Kartenbilder nebeneinander
+    // (Bild wie bei gewonnenen Karten, cards-ui.js io.cardPic), Text darunter. Die Textbox wird dafür höher (#box.cardpick).
+    const cardOf = (o) => { try { const v = typeof o.card === 'function' ? o.card(S) : o.card; return v ? String(v) : ''; } catch (e) { return ''; } };
+    const cards = c.options.map(cardOf), pics = !!(cards.length && cards.every(Boolean) && typeof io !== 'undefined' && io.cardPic);
+    box.classList.toggle('cardpick', pics); $('box').classList.toggle('cardpick', pics);
+    if (pics) [...box.children].forEach((b, k) => { try { b.prepend(io.cardPic(cards[k], c.options[k].rarity)); } catch (e) {} });
     $('more').hidden = true; $('choices').hidden = false; $('choices').scrollTop = 0; $('box').classList.add('choosing', 'picklive'); $('bPresent').hidden = true; $('review').hidden = true; $('bBack').disabled = hist.length < 1;
   });
 }
@@ -91629,7 +91643,7 @@ const io = {
   duel: (step) => new Promise(res => {
     $('spk').hidden = false; $('spk').textContent = 'DUEL'; $('txt').className = '';
     $('txt').innerHTML = 'Duel vs. <strong>' + esc(met(step.opponent) ? (S.names && S.names[step.opponent]) || step.opponentName || step.opponent : aliasName(step.opponent)) + '</strong>' + (step.ante ? ' (ante)' : '') + '. <span class="note">Preview build: the real game plays this out. Pick the result to test the branches.</span>';
-    const box = $('choices'); box.innerHTML = '';
+    const box = $('choices'); box.innerHTML = ''; box.classList.remove('cardpick');
     // Duellziel (step.goal, game-bridge.js): Ausgänge mit Zugzahl, damit sich alle Zweige prüfen lassen (io.lastDuel wie im Spiel)
     const g = step.goal || null, X = g && (g.winBy || g.survive);
     const opts = !g ? [['I win', true, true, 5, 'all_heroes_dead'], ['I lose', false, false, 5, 'all_heroes_dead']]
@@ -91650,7 +91664,7 @@ const runner = cmpMakeRunner(io);
 async function fade(fn){ const f = $('fade'); f.classList.add('on'); await sleep(300); await fn(); await sleep(70); $('box').classList.remove('overfade'); f.classList.remove('on'); }
 function setView(v){ view = v; if (v !== 'cut') cutPort(null); $('app').classList.toggle('mapview', v === 'map'); $('app').classList.toggle('cutview', v === 'cut');
   // Zurück auf der Karte: die Szene davor ist vorbei, also keine offene Textbox mehr (weder die Szenen-Box noch eine Lesebox der Karte)
-  if (v === 'map') { $('txt').innerHTML = ''; $('spk').hidden = true; $('choices').innerHTML = ''; $('more').hidden = true; $('review').hidden = true; if (CMAP && CMAP.hideSay && !CMAP.panning) CMAP.hideSay(); } $('conv').hidden = v !== 'conv'; $('cactors').hidden = v !== 'conv'; $('mapRoot').hidden = v !== 'map' && v !== 'cut'; if (CMAP) CMAP.pause(v !== 'map'); renderTop(); }
+  if (v === 'map') { $('txt').innerHTML = ''; $('spk').hidden = true; $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); $('more').hidden = true; $('review').hidden = true; if (CMAP && CMAP.hideSay && !CMAP.panning) CMAP.hideSay(); } $('conv').hidden = v !== 'conv'; $('cactors').hidden = v !== 'conv'; $('mapRoot').hidden = v !== 'map' && v !== 'cut'; if (CMAP) CMAP.pause(v !== 'map'); renderTop(); }
 async function playScene(id, nested){
   const sc = STORY.scenes[id];
   if (!sc) { console.error('Scene missing', id); return null; }
@@ -91713,11 +91727,11 @@ async function conversation(fn, preset, keepLoc, instantBg, replay){
   if (busy) return; markPos(); cutPoint(replay); busy = true; save(); updateBar(); convStartHist = hist.length;
   const pos = CMAP && view === 'map' ? { map: CMAP.A.id, x: CMAP.P.x, y: CMAP.P.y } : null;
   convKeep = new Set(preset || []);
-  const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; hereLoc = S.location; hereView = talkView ? null : talkConv ? indoorTalkBg() : (roomBg() || outdoorStaleBg()); setBg(instantBg || talkView || hereView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; };
+  const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; hereLoc = S.location; hereView = talkView ? null : talkConv ? indoorTalkBg() : (roomBg() || outdoorStaleBg()); setBg(instantBg || talkView || hereView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); };
   if (instantBg) await enterConv(); else await fade(enterConv);   // instantBg: Szene beim Betreten einer Karte – gleich ihr Bild, keine Abblende
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
   convWith = null; talkConv = false; talkView = null; talkAt = null; hereView = null; hereLoc = null;
-  const toMap = () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive', 'overfade'); setView('map'); syncMap(pos, keepLoc); };
+  const toMap = () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); $('box').classList.remove('choosing', 'picklive', 'cardpick', 'overfade'); setView('map'); syncMap(pos, keepLoc); };
   if (CMAP && CMAP.cutActive && view === 'cut') await cutLeave(toMap);   // Zwischenszene auf der Karte: die Leute gehen auseinander, dann Raster-Übergang
   else { if (CMAP && CMAP.cutActive) CUT.end(); await fade(toMap); }   // eine Zwischenszene endet spätestens mit dem Gespräch
   busy = false; cutSnap = null; save(); locationMusic(); refresh();
@@ -92188,7 +92202,7 @@ async function cutLeave(toMap){
       moves.push({ id, to: [Math.max(0, Math.min(A.w - 1, c[0])), Math.max(0, Math.min(A.h - 1, c[1]))] });
     }
     if (moves.length) {   // Klick oder Taste kürzt ab
-      $('choices').innerHTML = ''; let off = null; const skip = new Promise(r => { off = () => { removeEventListener('pointerdown', off, true); removeEventListener('keydown', off, true); r(); }; addEventListener('pointerdown', off, true); addEventListener('keydown', off, true); });
+      $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); let off = null; const skip = new Promise(r => { off = () => { removeEventListener('pointerdown', off, true); removeEventListener('keydown', off, true); r(); }; addEventListener('pointerdown', off, true); addEventListener('keydown', off, true); });
       await Promise.race([CMAP.cutWalk(moves, { stagger: 1 }), sleep(2200), skip]); off();
     }
   } catch (e) { console.warn('cutLeave', e); }

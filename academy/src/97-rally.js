@@ -169,6 +169,8 @@ RL.PICK = (o) => { o = o || {}; const n = o.n || 3, max = o.max || 2;
   const opt = (i) => { const x = { when: (s) => !!(st(s).offer || [])[i], steps: [{ run: (s) => { const c = st(s).offer[i]; if (c) { addCard(s, c, 1); st(s).offer = []; st(s).log.push(["pick", c]); RL.showCard(c, "Rally box", c); } } }] };
     Object.defineProperty(x, "text", { enumerable: true, get: () => { try { return "Take " + ((S.rally.offer || [])[i] || "a card"); } catch (e) { return "Take a card"; } } });
     Object.defineProperty(x, "hint", { enumerable: true, get: () => { try { const c = (S.rally.offer || [])[i]; return c ? RL.cardLine(c) : ""; } catch (e) { return ""; } } });
+    // Kartenbild in der Auswahl (choose() in _tail.html)
+    Object.defineProperty(x, "card", { enumerable: true, get: () => { try { return (S.rally.offer || [])[i] || ""; } catch (e) { return ""; } } });
     return x; };
   return [
     { run: (s) => { const pool = (typeof o.pool === "function" ? o.pool(s) : o.pool) || RL.UP, own = st(s).owned;
