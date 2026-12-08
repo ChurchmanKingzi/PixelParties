@@ -146,7 +146,7 @@ const WALK = {
   hedda: "\"For the record, the line was not voted on.\" She stays in it anyway.",
   trixie: "\"Bees fly to the flowers in a line! We're bees! Bzzz!\"",
   inya: "\"If you walked faster we'd get there first. Just saying. First is good.\"",
-  livvie: "\"I'm fine. I ate.\" For once, everybody saw her do it.",
+  livvie: "\"Thana's near the end of any list. That's forty minutes I could be working.\" She asks the boy in front whether he wants his bag carried. He does not. She asks the next one.",
   maisie: "\"Mind the puddle, love. No, the other one.\"",
   fiona: "\"Everyone walking toward a long list of names.\" She looks up at the clock tower. \"Like a churchyard, only louder.\"",
   leona: "She is still reading as she walks, one finger in the book, and doesn't miss a step. \"A hundred and forty-four suspects. Knox would have something to say about that.\"",

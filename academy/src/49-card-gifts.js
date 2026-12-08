@@ -1080,7 +1080,7 @@ Object.assign(DWL, {
     win: "\"Fair.\" He nods. \"You saw Sid coming. Most don't.\"", lose: "\"Sid had your best card before turn one.\" Almost apologetic. \"It's what he does.\"" },
   livvie: { yes: "\"Ten a side? I'm not rich, but I'm good.\"",
     bet: DW_BET(10, { take: "\"Ten a side.\"", plain: "\"Just the table stakes.\"", leave: "\"Not today.\"", yes: ["\"Good. Sit.\""], plainYes: ["\"Fine. Cheap lesson.\""], no: ["\"That's all right. Sensible, even.\""] }),
-    no: "\"Can't. Shift in an hour.\" Flat. \"Ask me when I've eaten.\"",
+    no: "\"Can't. Shift in an hour.\" Flat. Then, already half turned away: \"Unless you've got work. Then I can do both.\"",
     win: "\"Hm.\" She writes it down. \"That's one to you. I'll want it back.\"", lose: "\"Presents.\" A small sideways look. \"Nobody ever wants them, and they always take them.\"" },
   hedda: { yes: "\"A game? Yes! Sit. The forest's ready. The forest is always ready.\"", no: "\"Not now, I've got banners drying and a meeting in ten minutes. Tomorrow! Write it down!\"",
     win: "\"Fine. FINE. A forest can lose a fight and still be a forest.\" Fierce. \"Rematch soon.\"", lose: "\"Held! The forest held! Did you see it hold?\"" },

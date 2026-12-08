@@ -14083,12 +14083,13 @@
     "romanceLater": true,
     "deck": "Crystal Gifts (Crystals)",
     "look": "Very pale and thin, with a glossy violet-black bob she cuts herself, two bright cyan hair clips, and gray eyes with permanent shadows under them. Her gold Game Design jacket, worn over a gray cardigan, is not new and has been mended at both elbows in slightly different wool. She carries a clipboard of trade lists and always seems to be on her way to somewhere that pays.",
-    "voice": "Soft, quick and practical, flat Kilnworth vowels, apologetic in form and stubborn in substance. She turns every personal question into a price or a schedule, and her humor is so dry it takes a second to land — delivered flat, eyes down, with a small sideways look to see if it did. RARE habit (once in a scene at most; most scenes go without it): opening with 'Quick thing —' when she wants a favor that pays.",
+    "voice": "Soft, quick and practical, flat Kilnworth vowels, apologetic in form and stubborn in substance. She turns every personal question into a price or a schedule, and her humor is so dry it takes a second to land — delivered flat, eyes down, with a small sideways look to see if it did. SHE NEVER MAKES A JOKE OF NOT EATING (author, 8.12.2026): the skipped meals are real, but she does not lampshade them. If somebody asks, the answer is two words ('I've eaten.') and an immediate change of subject, usually to work. How thin she looks is for OTHER people to notice and say out loud, Mama Odalys above all ('skinny as a fork'), and Livvie answers with silence or a question about something else. HUSTLE: she asks nearly everybody she meets whether they have work for her ('Quick thing — anything want carrying, sorting, mending, counting?'), and she steps into other people's arguments as referee or mediator, neutral, pencil out, for a small fee: a coin, or a coin each ('cheaper than falling out'). Tomi is her natural partner and sparring partner: two hustlers who respect each other's prices and argue about them in public. RARE habit (once in a scene at most; most scenes go without it): opening with 'Quick thing —' when she wants a favor that pays.",
     "lines": [
      "Are you using that rare? I've got a buyer at fourteen and I'll split it eight-six. Seven-seven. Fine. Seven-seven.",
-     "I've eaten. I had a big breakfast. Yesterday counts.",
      "My deck gives people presents. They hate it. It's the nicest thing I own.",
-     "Nine thousand by June. I've done the sums eleven ways. Ten need a miracle and the other one needs me not to sleep."
+     "Nine thousand by June. I've done the sums eleven ways. Ten need a miracle and the other one needs me not to sleep.",
+     "Quick thing — anything want carrying, sorting, mending, counting? I'm quick and I'm cheap. Quicker than I'm cheap.",
+     "Need a referee? A coin each. I'm neutral, I've got a pen, and I don't care who wins. That last bit's the expensive part."
     ],
     "intro": "A pale, tireless Game Design first-year from bungalow 3 who trades, enters and works every paying thing on campus.",
     "traits": [
@@ -14125,7 +14126,7 @@
      {
       "id": "livvie_7",
       "text": "She says she has already eaten far more often than she has.",
-      "how": "Watch her at the Commons kitchen for a few days."
+      "how": "Watch her at the Commons kitchen for a few days; Mama Odalys says it out loud for her. She never jokes about it herself."
      },
      {
       "id": "livvie_8",
@@ -14141,6 +14142,16 @@
       "id": "livvie_10",
       "text": "She is frightened of doctors' bills more than of being ill.",
       "how": "Any scene at the infirmary."
+     },
+     {
+      "id": "livvie_11",
+      "text": "She asks nearly everyone she meets whether they have any work for her.",
+      "how": "Meet her; she asks before she has quite finished saying her name."
+     },
+     {
+      "id": "livvie_12",
+      "text": "She offers to referee or mediate other people's arguments, neutral and with a pen, for a coin each.",
+      "how": "Have an argument within earshot of her: the Mess, Mama's kitchen, the Terraces, the lounge on the ferry."
      }
     ],
     "secret": "Livvie is from a damp terrace in Kilnworth, a pottery town: mom Carol does nights as a care assistant, dad left, brother Danny is nine and asthmatic. The scholarship (the 'Founder's Bursary', one year, non-renewable — a rule Vicar wrote and Chuck has never read) is the only door that ever opened, and she is going through it at a dead run: 9,000 SC by the end of Term 2 or the ferry home. She arrived with 1,150 SC saved and has a spreadsheet, on paper. She saves by not eating: stipend food vouchers traded for coins, the cheapest thing in the cafeteria once a day — bread rolls, instant noodles, toast.\nThe real condition: undiagnosed coeliac disease with the iron-deficiency anaemia it has caused. The cheap food she lives on (bread, noodles, pastry) is literally what is making her ill — damaged gut, poor absorption, hence the pallor, the shadows, the thinness, the mouth ulcers she hides, the bone-tiredness she thinks is laziness. Skipping meals on top of the anaemia gives her dizzy Spells and, twice in Term 1, a faint (first on Day 23 at her bench in the design lab unless someone has got her eating Mama Odalys's seconds by then — Camille logs 'undernourished, refuses meal vouchers'; and, if nothing changes, a far worse collapse in Term 2, Day 143, in the broadcast studio, with five days in the infirmary). Nurse Camille suspects within one conversation, runs the bloods the island can do (iron and blood count: very low), and starts her on iron and a strict gluten-free trial; confirmation needs a mainland lab. It is entirely manageable: a proper diet (Mama Odalys takes this as a personal crusade — rice, beans, fish, plantain, a separate pan with an L painted on it), iron, regular meals, and she is visibly a different person within six to eight weeks — color, energy, even a little weight. Left alone and starved, it gets steadily worse and she collapses out of the Design Contest. She resists treatment because gluten-free food costs more and because being ill feels like a luxury.\nWound: she believes she is a cost. Everything she does is to stop being one. Her lie: 'I'm fine, I've eaten.' Contradiction: she plays a deck about giving and cannot accept a sandwich. She hates charity with real anger — she will take a fair trade, a job, a loan with written terms, never a gift of money. Private joke: she keeps a column in the spreadsheet called 'miracles' with a running total of zero; if Rowan matters to her she one day pencils in a one.\nDark turn: the curfew (when the collapses multiply; no fixed day) kills her evening jobs and nearly breaks the plan; she takes riskier work — including, if not stopped, Marrow's offer: her full tuition, 9,000 SC, for information about the island and the people who walk it at night (what exactly he is after is OPEN) — or a quarrel with '{H}' that turns into a formal challenge (it needs no more than that, and it plays for memories). If Tomi is taken, she is the one who finds him in the morning when she opens the student lounge for her cleaning shift, and she does not really sleep after that. She is a prime target precisely because desperate people pick fights. She is also a designer who notices things: her contest entry (due Day 75) accidentally reinvents a rule of the other world's honor code that Chuck never put on any card or into the Charter, and Chuck goes white when he sees it.",
@@ -14152,6 +14163,7 @@
     "likes": [
      "Fair trades with the math shown",
      "Being offered paid work or a split, not charity",
+     "Being asked to settle something, for a fee",
      "Food shared casually ('I made too much') rather than given",
      "Praise for her designs",
      "People who are careful with other people's things",
@@ -14256,7 +14268,7 @@
      },
      "tomi": {
       "label": "teammates",
-      "text": "Trade partners: he fronts the deals, she does the sums.",
+      "text": "The island's two best hustlers. He fronts the deals, she does the sums; she checks his odds, he sends her work; and they argue about each other's prices in public, which both of them enjoy more than they let on. They size each other up on the ferry.",
       "public": true,
       "from": 4
      },
@@ -14336,7 +14348,7 @@
      "style": "Hands you her own Crystals as 'presents' that rust, weaken and distract your side, then wins a small careful game against whatever is left. Every card in her deck was chosen because it was cheap.",
      "tilt": "Long matches on an empty stomach — her play falls off sharply after the midgame — and opponents who refuse her gifts with anger."
     },
-    "range": "Money is her pressure, not her only subject: card designs she is proud of, sharp remarks about other people's cards, Kilnworth, her little brother, dry jokes, a tiredness she denies. A 'Quick thing —' favor comes once a scene at most.",
+    "range": "Money is her pressure, not her only subject: card designs she is proud of, sharp remarks about other people's cards, Kilnworth, her little brother, dry jokes, a tiredness she denies, asking everyone for work, refereeing other people's quarrels for a coin. A 'Quick thing —' favor comes once a scene at most.",
     "anime": [
      "pokemon",
      "dr_stone"
@@ -16621,7 +16633,7 @@
      },
      "livvie": {
       "label": "teammates",
-      "text": "The only person he lets see both ledgers. He would flatten anyone who cheated her.",
+      "text": "The only person he lets see both ledgers. They size each other up on the ferry (she finds the house's cut in his odds); by the first weekend they are partners who haggle with each other for sport. He would flatten anyone who cheated her.",
       "public": true,
       "from": 4
      },
@@ -21700,7 +21712,7 @@
      },
      "livvie": {
       "label": "friends",
-      "text": "Skinny as a fork and proud as a queen. Odalys feeds her by stealth.",
+      "text": "Skinny as a fork and proud as a queen. Odalys feeds her by stealth and tells her so, loudly, at every meal.",
       "public": true,
       "from": 2
      },
