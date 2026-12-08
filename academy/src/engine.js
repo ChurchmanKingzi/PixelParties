@@ -46,7 +46,7 @@
 //   cutArea(map, { ids, from: 'N'|'S'|'W'|'E', toward, at, cam, dark }) Gebietswechsel mit Bayer-Blende, die Gruppe steht am Eingang;
 //   cutLook(map, from, to) zeigt ein anderes Gebiet ohne Helden (Kamerafahrt from -> to), cutLookBack() kehrt zurück; cutFade(bool);
 //   cutAnchor(id) Figur, der die Kamera standardmäßig folgt (sonst Rowan; spricht jemand außerhalb des Bildes, fährt sie zu ihm);
-//   cutSpeaker(id) Pfeil über der sprechenden Figur; cutFace(id, ±1); cutWhere(id) -> [map, tx, ty]; cutHurry() vierfaches Tempo;
+//   cutSpeaker(id) Pfeil über der sprechenden Figur; cutFace(id, ±1); cutWhere(id) -> [map, tx, ty]; cutSeen(id) -> noch im Bild?; cutHurry() vierfaches Tempo;
 //   cutFinish() alles sofort ans Ziel; cutActive, cutBusy.
 (function () {
   'use strict';
@@ -956,6 +956,8 @@
       },
       cutDir(id) { const o = cutObj(id); return o ? o.dir || 0 : null; },   // Blickrichtung 0–7 (S SE E NE N NW W SW)
       cutWhere(id) { const o = cutObj(id); return o ? [objMap(o), Math.round((o.x - 8) / T), Math.round((o.y - 12) / T)] : null; },
+      // steht die Figur der Zwischenszene noch im Bild? (Abschied bei Zeitschwelle, _tail.html farewellWalk: gehen, bis sie draußen ist)
+      cutSeen(id) { const o = cutObj(id); if (!o || objMap(o) !== A.id) return false; const x = o.x - cam.x, y = o.y - cam.y; return x > -10 && x < VW + 10 && y > -2 && y - 34 < VH; },
       // Leertaste während einer Fahrt: alles läuft viermal so schnell (nicht die Blenden)
       cutHurry() { if (cut && (cutMovers() || !cut.camStill)) cut.hurry = true; },
       // alles sofort ans Ziel (bevor die Karte verborgen wird, sonst warten die Versprechen auf Takte, die nicht kommen)

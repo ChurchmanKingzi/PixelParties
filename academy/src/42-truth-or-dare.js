@@ -1,4 +1,10 @@
 <script>/* 42-truth-or-dare.js */
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// GESCHLOSSENES MODUL „Truth or Dare“ (Fionas Abend, Tag 3). Story-Autoren müssen diese Datei NICHT lesen. Schnittstelle (nur lesen):
+//   STORY.tod.day() fester Abend · invited(s) · attended(s) · skipped(s) · tonight(s) heute ist der Abend und Rowan ist eingeladen ·
+//   route(s) Ergebnis der Routenwahl (vars.tod_route, auch STORY.romance in 42b-romance-route.js).
+//   Einhängung: 45-days.js (Einladung, Pflicht-Nacht, Schlaf an Tag 3). Ältere Dateien lesen tod_*-Flags direkt; neue nehmen STORY.tod.
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // FIONAS TRUTH-OR-DARE-NACHT — fester Abend: Tag 3 (STORY.days.TOD_DAY in 45-days.js), vor dem Bonfire Mixer an Tag 5,
 //   damit Rowan die Love Interests vorher kennenlernt und an Tag 4/5 jemanden als „Date“ zum Mixer fragen kann.
 // PFLICHT und ROUTENWAHL (Spielgestalter): Der Abend ist Pflicht (keine Absage in tod_invite, kein Auslassen in tod_night;
@@ -115,6 +121,10 @@
 // Hinweis für den Sammy-Strang: Sammy sagt hier (wenn Rowan fragt), dass er am liebsten Fiona wäre — Bewunderung, keine
 //   Liebeserklärung; REL("sammy","fiona"). Fionas Geheimnis zerstört die Fassade nicht (nur ein Wort in der echten Stimme).
 (function(world,scene){
+// Schnittstelle des Moduls (Kopf der Datei)
+const TODDAY = ()=>(STORY.days && STORY.days.TOD_DAY) || 3;
+STORY.tod = { day: TODDAY, invited: (s)=>!!s.flags["tod_invited"], attended: (s)=>!!s.flags["tod_attended"], skipped: (s)=>!!s.flags["tod_skipped"],
+  tonight: (s)=>!!s.flags["tod_invited"] && s.day === TODDAY(), route: (s)=>(s.vars || {})["tod_route"] || null };
 // Freyas Strang (41-freya-evenings.js): wie gut kennt Rowan sie? Genau eine der Stufen trifft zu.
 const TOD_FS = (s)=>!!s.flags["freya_slept"];                                   // mindestens eine Nacht
 const TOD_FO = (s)=>TOD_FS(s) && !!s.flags["freya_open_secret"];                  // … und alle wissen es

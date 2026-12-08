@@ -93,6 +93,11 @@ scene("sleep", {
     { scene: "tod_night_hook" },
     { end: true },
     { label: "night" },
+    // Aufwach-Tag festhalten (vars.sleep_wake): vor Mitternacht eingeschlafen → nächster Tag, nach Mitternacht → derselbe Kalendertag.
+    // So zählt nichts doppelt, wenn bedtime (45b) noch Minuten über Mitternacht schiebt oder die Spuknacht (60) die Uhr auf 02:50 stellt.
+    { run: (s)=>{ s.vars["sleep_wake"] = s.minutes >= 720 ? s.day + 1 : s.day; } },
+    // Heimweg, Nathan/Baylee, Rückblick, Licht aus (geschlossenes Modul 45b-bedtime.js); nicht in der ersten Nacht (first_night)
+    { when: (s)=>!!s.flags["pp_day2_note"], scene: "bedtime" },
     { fx: "fadeout", ms: 700 },
     // erste Nacht (auch wenn first_night über Mitternacht läuft und s.day schon 2 ist): pp_day2_note fehlt noch
     { when: (s)=>!s.flags["pp_day2_note"], text: "You sleep. Somewhere on the island a bell rings. Somewhere on the row, a chainsaw, friendly, goes on." },
@@ -101,8 +106,10 @@ scene("sleep", {
     Object.assign(LEARN("nathan_2"), { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 0 }),
     { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 1, text: "You sleep. All night long the surf breathes under the stilts." },
     { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 2, text: "You sleep. Once, somewhere on the row, a door bangs; then there is nothing but the sea." },
-    // vor Mitternacht eingeschlafen: nächster Tag; nach Mitternacht: derselbe Kalendertag. Früh wach, wenn Teobalt am Strand ist.
-    { run: (s)=>{ if (s.minutes >= 720) s.day += 1; s.minutes = tfMorning(s) ? 390 : 420; } },
+    // Die erste Spuknacht (Hook-Up Haunting, Nacht von Tag 2 auf 3): geschlossenes Modul 60-hookup-haunting.js
+    { when: (s)=>!!(STORY.haunting && STORY.haunting.due(s)), scene: "haunt_light" },
+    // Morgen: der festgehaltene Aufwach-Tag. Früh wach, wenn Teobalt am Strand ist.
+    { run: (s)=>{ if (s.vars["sleep_wake"]) s.day = s.vars["sleep_wake"]; delete s.vars["sleep_wake"]; s.minutes = tfMorning(s) ? 390 : 420; if (STORY.bedtime) STORY.bedtime.wake(s); } },
     { goto: "commons_room", travel: 0 },
     // Tageswechsel als eigene Überblendung (_tail.html daybreak): Titelkarte „DAY N · Wochentag“, Nacht → Dämmerung → Morgen im Raster
     { fx: "daybreak" },
@@ -123,6 +130,7 @@ scene("sleep", {
     Object.assign(LEARN("baylee_x_leaves_coffee"), { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 1 }),
     { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 2, show: "nathan" },
     { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 2, text: "Gray light through the teal shutters, then gold. Nathan sleeps flat on his back with both arms out, like a starfish that has won something." },
+    { when: (s)=>!!(STORY.haunting && STORY.haunting.morning(s)), scene: "haunt_morning" },
     // Post von zu Hause (96-mail.js): Pakete würfeln, Dees Briefe einplanen; Zettel unter der Tür, wenn Post bei Cati wartet
     { run: (s)=>{ if (STORY.post && STORY.post.roll) STORY.post.roll(s); } },
     { when: (s)=>!!(s.post && s.post.note), text: (s)=>s.post.note },
@@ -138,7 +146,7 @@ scene("sleep", {
 
 scene("go_to_bed", {
   steps: [
-    { text: "You kick off your shoes and lie down. The bulb goes off; the fan goes on ticking." },
+    // „Schuhe aus, hinlegen“ sagt jetzt bedtime (45b-bedtime.js) am Ende
     { scene: "sleep" }
   ]
 });

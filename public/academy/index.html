@@ -26350,6 +26350,13 @@ scene("isle_odalys", {
 })(defineWorld,defineScene);</script>
 
 <script>/* 41-freya-evenings.js */
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// GESCHLOSSENES MODUL „Freyas Abende“. Story-Autoren müssen diese Datei NICHT lesen. Schnittstelle (nur lesen):
+//   STORY.freya.visits(s) Besuche · nights(s) Nächte · tier(s) Flirt-Stufe 1–3 · slept(s) mindestens eine Nacht · openSecret(s)
+//   alle wissen es · friendsOnly(s) Rowan hat abgelehnt · tonight(s) heute Abend auf ihrer Veranda gewesen.
+//   Szenen zum Einhängen: freya_evening (Veranda, 90-people.js), freya_public / freya_open (Abendessen, 45-days.js).
+//   Ältere Story-Dateien lesen noch Flags direkt (freya_slept, freya_open_secret, vars.freya_visits …); neue nehmen STORY.freya.
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // FREYAS ABENDE — eingehängt (Testfassung ab Tag 2, siehe 45-days.js und 90-people.js).
 //
 // SO IST ES EINGEHÄNGT:
@@ -26455,6 +26462,10 @@ const FTIER = (s)=>{
   return cap ? Math.min(t, cap) : t;
 };
 const FT = (n)=>(s)=>FTIER(s) === n, FV = (n)=>(s)=>FVIS(s) % 3 === n;
+// Schnittstelle des Moduls (Kopf der Datei)
+STORY.freya = { visits: FVIS, nights: FNIGHTS, tier: FTIER, slept: (s)=>!!s.flags["freya_slept"], openSecret: (s)=>!!s.flags["freya_open_secret"],
+  friendsOnly: (s)=>!s.flags["freya_slept"] && !!(s.flags["freya_declined"] || s.flags["freya_friends"]),
+  tonight: (s)=>(s.vars["freya_day"]||0) === (s.minutes < 330 ? s.day - 1 : s.day) };
 // Wird es heute zum offenen Geheimnis? (siehe Kopfkommentar)
 const FOPEN = (s)=>!s.flags["freya_open_secret"] && !!s.flags["freya_slept"] && FTIER(s) === 3 && FNIGHTS(s) >= (s.flags["freya_porch_only"] ? 6 : 3);
 // Fragt sie heute (unter Freunden) nach, ob er es sich anders überlegt hat? (siehe Kopfkommentar)
@@ -26630,7 +26641,19 @@ scene("freya_visit1", {
     { flag: "freya_v1" },
     { add: { freya_visits: 1 } },
     NOTE("freya", "In the evenings she sits on the step of bungalow 2 with a bottle from home and flirts as if it were a sport she has trained for."),
-    { time: 45 }
+    { time: 45 },
+    // Spielgestalter 8.12.2026: nicht hart von hier zu „You sleep“ — heim nach Bungalow 7, Nathan, Rückblick, Licht aus (45b-bedtime.js)
+    { choice: [
+      { text: "Say goodnight and head home to bed.", steps: [
+        { say: "rowan", text: "\"Goodnight, Freya.\"" },
+        { say: "freya", text: "\"Goodnight, Rowan. Sleep badly. Think about the step.\" She raises her glass to the dark, and to you in it." },
+        { scene: "sleep" }
+      ] },
+      { text: "Not ready for bed yet. Walk on a little.", steps: [
+        { say: "freya", text: "\"Walk, then. The night is very large, and I have finished with my half of it.\"" },
+        { think: "Not yet. Half an hour of sea air, and then bed." }
+      ] }
+    ] }
   ]
 });
 
@@ -27461,6 +27484,12 @@ scene("freya_open", {
 })(defineWorld,defineScene);</script>
 
 <script>/* 42-truth-or-dare.js */
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// GESCHLOSSENES MODUL „Truth or Dare“ (Fionas Abend, Tag 3). Story-Autoren müssen diese Datei NICHT lesen. Schnittstelle (nur lesen):
+//   STORY.tod.day() fester Abend · invited(s) · attended(s) · skipped(s) · tonight(s) heute ist der Abend und Rowan ist eingeladen ·
+//   route(s) Ergebnis der Routenwahl (vars.tod_route, auch STORY.romance in 42b-romance-route.js).
+//   Einhängung: 45-days.js (Einladung, Pflicht-Nacht, Schlaf an Tag 3). Ältere Dateien lesen tod_*-Flags direkt; neue nehmen STORY.tod.
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 // FIONAS TRUTH-OR-DARE-NACHT — fester Abend: Tag 3 (STORY.days.TOD_DAY in 45-days.js), vor dem Bonfire Mixer an Tag 5,
 //   damit Rowan die Love Interests vorher kennenlernt und an Tag 4/5 jemanden als „Date“ zum Mixer fragen kann.
 // PFLICHT und ROUTENWAHL (Spielgestalter): Der Abend ist Pflicht (keine Absage in tod_invite, kein Auslassen in tod_night;
@@ -27577,6 +27606,10 @@ scene("freya_open", {
 // Hinweis für den Sammy-Strang: Sammy sagt hier (wenn Rowan fragt), dass er am liebsten Fiona wäre — Bewunderung, keine
 //   Liebeserklärung; REL("sammy","fiona"). Fionas Geheimnis zerstört die Fassade nicht (nur ein Wort in der echten Stimme).
 (function(world,scene){
+// Schnittstelle des Moduls (Kopf der Datei)
+const TODDAY = ()=>(STORY.days && STORY.days.TOD_DAY) || 3;
+STORY.tod = { day: TODDAY, invited: (s)=>!!s.flags["tod_invited"], attended: (s)=>!!s.flags["tod_attended"], skipped: (s)=>!!s.flags["tod_skipped"],
+  tonight: (s)=>!!s.flags["tod_invited"] && s.day === TODDAY(), route: (s)=>(s.vars || {})["tod_route"] || null };
 // Freyas Strang (41-freya-evenings.js): wie gut kennt Rowan sie? Genau eine der Stufen trifft zu.
 const TOD_FS = (s)=>!!s.flags["freya_slept"];                                   // mindestens eine Nacht
 const TOD_FO = (s)=>TOD_FS(s) && !!s.flags["freya_open_secret"];                  // … und alle wissen es
@@ -31301,6 +31334,11 @@ scene("sleep", {
     { scene: "tod_night_hook" },
     { end: true },
     { label: "night" },
+    // Aufwach-Tag festhalten (vars.sleep_wake): vor Mitternacht eingeschlafen → nächster Tag, nach Mitternacht → derselbe Kalendertag.
+    // So zählt nichts doppelt, wenn bedtime (45b) noch Minuten über Mitternacht schiebt oder die Spuknacht (60) die Uhr auf 02:50 stellt.
+    { run: (s)=>{ s.vars["sleep_wake"] = s.minutes >= 720 ? s.day + 1 : s.day; } },
+    // Heimweg, Nathan/Baylee, Rückblick, Licht aus (geschlossenes Modul 45b-bedtime.js); nicht in der ersten Nacht (first_night)
+    { when: (s)=>!!s.flags["pp_day2_note"], scene: "bedtime" },
     { fx: "fadeout", ms: 700 },
     // erste Nacht (auch wenn first_night über Mitternacht läuft und s.day schon 2 ist): pp_day2_note fehlt noch
     { when: (s)=>!s.flags["pp_day2_note"], text: "You sleep. Somewhere on the island a bell rings. Somewhere on the row, a chainsaw, friendly, goes on." },
@@ -31309,8 +31347,10 @@ scene("sleep", {
     Object.assign(LEARN("nathan_2"), { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 0 }),
     { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 1, text: "You sleep. All night long the surf breathes under the stilts." },
     { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 2, text: "You sleep. Once, somewhere on the row, a door bangs; then there is nothing but the sea." },
-    // vor Mitternacht eingeschlafen: nächster Tag; nach Mitternacht: derselbe Kalendertag. Früh wach, wenn Teobalt am Strand ist.
-    { run: (s)=>{ if (s.minutes >= 720) s.day += 1; s.minutes = tfMorning(s) ? 390 : 420; } },
+    // Die erste Spuknacht (Hook-Up Haunting, Nacht von Tag 2 auf 3): geschlossenes Modul 60-hookup-haunting.js
+    { when: (s)=>!!(STORY.haunting && STORY.haunting.due(s)), scene: "haunt_light" },
+    // Morgen: der festgehaltene Aufwach-Tag. Früh wach, wenn Teobalt am Strand ist.
+    { run: (s)=>{ if (s.vars["sleep_wake"]) s.day = s.vars["sleep_wake"]; delete s.vars["sleep_wake"]; s.minutes = tfMorning(s) ? 390 : 420; if (STORY.bedtime) STORY.bedtime.wake(s); } },
     { goto: "commons_room", travel: 0 },
     // Tageswechsel als eigene Überblendung (_tail.html daybreak): Titelkarte „DAY N · Wochentag“, Nacht → Dämmerung → Morgen im Raster
     { fx: "daybreak" },
@@ -31331,6 +31371,7 @@ scene("sleep", {
     Object.assign(LEARN("baylee_x_leaves_coffee"), { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 1 }),
     { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 2, show: "nathan" },
     { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 2, text: "Gray light through the teal shutters, then gold. Nathan sleeps flat on his back with both arms out, like a starfish that has won something." },
+    { when: (s)=>!!(STORY.haunting && STORY.haunting.morning(s)), scene: "haunt_morning" },
     // Post von zu Hause (96-mail.js): Pakete würfeln, Dees Briefe einplanen; Zettel unter der Tür, wenn Post bei Cati wartet
     { run: (s)=>{ if (STORY.post && STORY.post.roll) STORY.post.roll(s); } },
     { when: (s)=>!!(s.post && s.post.note), text: (s)=>s.post.note },
@@ -31346,7 +31387,7 @@ scene("sleep", {
 
 scene("go_to_bed", {
   steps: [
-    { text: "You kick off your shoes and lie down. The bulb goes off; the fan goes on ticking." },
+    // „Schuhe aus, hinlegen“ sagt jetzt bedtime (45b-bedtime.js) am Ende
     { scene: "sleep" }
   ]
 });
@@ -31408,6 +31449,249 @@ scene("sf_defend_hook", {
 });
 
 })(defineWorld,defineScene);</script>
+
+<script>/* 45b-bedtime.js */
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// SCHLAFENSZEIT (geschlossenes Modul). Story-Autoren müssen diese Datei NICHT lesen: Wer einen Abend beendet, ruft wie bisher
+// { scene: "sleep" } (45-days.js); alles zwischen Abendende und „You sleep“ geschieht hier.
+// Spielgestalter 8.12.2026: „Der Übergang vom Ende der ersten Freya-Szene zu ‚You sleep' ist viel zu abrupt. Man sollte zurück in
+//   den eigenen Bungalow kommen, vielleicht noch mit Nathan oder Baylee interagieren (falls die noch wach sind), vielleicht den Tag
+//   Revue passieren lassen, und dann einschlafen. Actually, Baylee ist ab 10 Uhr ‚useless', also eher nur Nathan.“
+//
+// SCHNITTSTELLE
+//   Szene "bedtime"       sleep ruft sie vor der Abblende (ab der zweiten Nacht). Ablauf:
+//                           1. Heimweg, wenn Rowan nicht in Bungalow 7 ist (Wortlaut nach Ort: Freyas Stufen, die Reihe, die übrigen
+//                              Commons, Campus/anderswo; nach Mitternacht dunkler), danach goto commons_room. Die Bühne wird geräumt.
+//                           2. Baylee: ab 22 Uhr „useless“ (liegt schon, höchstens ein Wort bzw. Schlafreden), davor ein kurzes „Night.“
+//                           3. Nathan, wenn er wach ist (zu Hause laut STORY.evening.phase bzw. Tagesplan, vor 23:45, nicht nach Mitternacht): höchstens EIN
+//                              Thema je Nacht, jedes nur einmal (Flags bt_n_<k>): Freyas Veranda (Besuch 1), die Rallye (Tag 2), der erste
+//                              gestempelte Ranked-Sieg bzw. die erste Ranked-Niederlage, sonst an jedem zweiten Abend eine von vier
+//                              Alltagsszenen (Notizbuch, Handtuch, „Best thing today“, seine Mutter). Schläft er, schnarcht er.
+//                           4. Rückblick: ein, zwei Gedanken aus dem Tag (Freya, Rallye, Ranked, neue Bekannte, Münzen; sonst ein ruhiger).
+//                           5. Hinlegen (Licht aus).
+//   STORY.bedtime.wake(s) sleep ruft es nach dem Aufwachen: merkt den Stand des Morgens (Bekannte, Münzen) für den Rückblick (vars.bt_m0,
+//                         vars.bt_c0, vars.bt_d0).
+// Der Abend eines Tages: TODAY(s) (nach Mitternacht der Vortag). Gelesen (nur gelesen): STORY.freya, flag freya_water
+//   (41-freya-evenings.js), STORY.rally.done/rank (97-rally.js), vars.lad_day/lad_w und STORY.ladder.my (50l-ladder.js), STORY.ambient.at.
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+(function(world, scene){
+const W = STORY.world;
+const V = (s) => s.vars || (s.vars = {});
+const F = (k) => (s) => !!(s.flags || {})[k];
+const LATE = (s) => s.minutes < 330;                                      // nach Mitternacht
+const TODAY = (s) => LATE(s) ? s.day - 1 : s.day;                         // der Tag, dessen Abend gerade endet
+const AT = (id, s) => { try { return STORY.ambient && STORY.ambient.at ? STORY.ambient.at(id, s) : null; } catch (e) { return null; } };
+const HOME = (s) => s.location === "commons_room";
+const ROW = (s) => s.location === "commons_beach";
+const COMMONS = (s) => ((STORY.days && STORY.days.COMMONS) || []).indexOf(s.location) >= 0;
+const FREYA_TONIGHT = (s) => !!(STORY.freya && STORY.freya.tonight(s));
+const FVIS = (s) => STORY.freya ? STORY.freya.visits(s) : 0;
+// Wer ist im Zimmer? Abends regelt STORY.evening.phase (91-ambient.js) den Aufenthalt: "porch"/"room" wach, "sleep" schläft;
+// tagsüber der Tagesplan (STORY.ambient.at). Nach Mitternacht schlafen beide dort.
+const PH = (id, s) => { try { return STORY.evening && STORY.evening.phase ? STORY.evening.phase(id, s) : null; } catch (e) { return null; } };
+const HOME_ = (id, s) => { const p = PH(id, s); return p === "porch" || p === "room" || AT(id, s) === "room"; };
+const NATHAN_IN = (s) => LATE(s) || HOME_("nathan", s) || PH("nathan", s) === "sleep";
+const NATHAN_UP = (s) => !LATE(s) && s.minutes < 1425 && HOME_("nathan", s);
+const BAYLEE_IN = (s) => LATE(s) || HOME_("baylee", s) || PH("baylee", s) === "sleep";
+const BAYLEE_UP = (s) => !LATE(s) && s.minutes < 1320 && HOME_("baylee", s);   // ab 22 Uhr „useless“
+// Rallye und Ladder (nur lesen; fehlen die Module, fallen die Zeilen weg)
+const RLY = () => STORY.rally || null;
+const RALLY_DONE = (s) => TODAY(s) === 2 && !!(RLY() && RLY().done && RLY().done(s));
+const RALLY_RANK = (s) => { try { return RLY().rank(s); } catch (e) { return 0; } };
+const RANKED = (s) => (V(s).lad_day || 0) === TODAY(s);
+const RANKED_WON = (s) => RANKED(s) && (V(s).lad_w || 0) > (V(s).bt_w0 || 0);
+const MYROW = (s) => { try { return STORY.ladder && STORY.ladder.my ? STORY.ladder.my(s) : 0; } catch (e) { return 0; } };
+const METS = (s) => Object.keys(s.flags || {}).filter(k => k.indexOf("met_") === 0 && s.flags[k]).length;
+const FRESH = (s) => (V(s).bt_d0 === TODAY(s));                          // Morgenstand dieses Tages ist gemerkt
+const NEW_NAMES = (s) => FRESH(s) ? METS(s) - (V(s).bt_m0 || 0) : 0;
+const COIN_DIFF = (s) => FRESH(s) ? (s.coins || 0) - (V(s).bt_c0 || 0) : 0;
+const NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const WORD = (n) => NUM[n] || String(n);
+
+// ── Nathans Thema des Abends (höchstens eins, jedes einmal) ──
+const TOPIC = (s) => {
+  if (!NATHAN_UP(s)) return null;
+  const f = s.flags || {};
+  if (FREYA_TONIGHT(s) && FVIS(s) === 1 && !f.bt_n_porch) return "porch";
+  if (RALLY_DONE(s) && !f.bt_n_rally) return "rally";
+  if (RANKED(s) && RANKED_WON(s) && !f.bt_n_rkw) return "rkw";
+  if (RANKED(s) && !RANKED_WON(s) && !f.bt_n_rkl) return "rkl";
+  if (FREYA_TONIGHT(s)) return null;                                       // spätere Besuche: Nathan lässt es (noch) gut sein
+  if (TODAY(s) % 2) return null;
+  for (const k of ["notebook", "towel", "best", "mom"]) if (!f["bt_n_" + k]) return k;
+  return null;
+};
+const T = (k) => (s) => TOPIC(s) === k;
+
+// ── Rückblick: Gedanken des Tages (höchstens zwei, nach Gewicht) ──
+const THOUGHTS = (s) => {
+  const out = [];
+  if (FREYA_TONIGHT(s) && FVIS(s) === 1) out.push((s.flags || {}).freya_water
+    ? "Freya. I asked for water, and she looked at me as if I'd done something clever. \"Bring that face.\" I'll have to, it's the only one I've got."
+    : "Freya. Aniseed and bad decisions. \"Bring that face.\" My hands have stopped shaking. Mostly.");
+  else if (FREYA_TONIGHT(s)) out.push("The step of bungalow 2. I'm going to be thinking about it for longer than is strictly sensible.");
+  if (RALLY_DONE(s)) { const r = RALLY_RANK(s);
+    out.push(r === 1 ? "We won the Town Rally. Five marbles, one fish auction, and Ashton is going to write home about it twice."
+      : r > 0 && r <= 3 ? "Five marbles and a place near the top of the rally board. Not first. Not bad, for a town I'd never seen this morning."
+      : "Five marbles, a fish auction and a town full of strangers. The rally board won't remember us. I think I will."); }
+  if (TODAY(s) === 2) out.push("First real day on the island. A tour, a ladder with my name on it somewhere near the bottom, and the whole place still smells of paint.");
+  if (RANKED(s)) out.push(RANKED_WON(s) ? "A ranked game, stamped and won. Row " + MYROW(s) + ", as of tonight. I'm going to check the board in the morning like an idiot."
+    : "A ranked game, lost. The stamp doesn't care how close it was. Neither, I suspect, does the ladder.");
+  const n = NEW_NAMES(s); if (n >= 3) out.push(WORD(n).replace(/^./, c => c.toUpperCase()) + " new names today. I'll have them straight by the weekend. Probably.");
+  const c = COIN_DIFF(s);
+  if (c >= 15) out.push("More coins in my pocket than this morning. Aunt Dee would want to know how, and then she'd want half.");
+  else if (c <= -15) out.push("My pockets are lighter than this morning. Aunt Dee would ask what I've got to show for it. Good question.");
+  if (!out.length) out.push(["Another day on Caldera. Under the floor the sea goes on breathing, as if none of it were anything special.",
+    "I keep expecting to wake up above the laundromat, with the dryers going downstairs. I keep not.",
+    "Somewhere up the hill the ladder board is waiting for its morning clatter. So am I, sort of."][TODAY(s) % 3]);
+  return out.slice(0, 2);
+};
+const TH = (i) => ({ when: (s) => THOUGHTS(s).length > i, think: true, text: (s) => THOUGHTS(s)[i] || "" });
+
+STORY.bedtime = {
+  wake(s) { const v = V(s); v.bt_d0 = s.day; v.bt_m0 = METS(s); v.bt_c0 = s.coins || 0; v.bt_w0 = v.lad_w || 0; },
+  thoughts: THOUGHTS, topic: TOPIC
+};
+
+scene("bedtime", {
+  steps: [
+    // 1. Heimweg
+    { when: (s) => !HOME(s), clear: true },
+    { when: (s) => !HOME(s) && ROW(s) && FREYA_TONIGHT(s), text: "You go down the steps of bungalow 2 into the dark. Behind you a glass is lifted, briefly, in salute. Bungalow 7 is three doors along." },
+    { when: (s) => !HOME(s) && ROW(s) && !FREYA_TONIGHT(s), text: (s) => LATE(s) ? "The row is dark from end to end. You count the doors to bungalow 7 by feel." : "Bungalow 7 is a few doors along the row. One by one, the porch lamps are going out." },
+    { when: (s) => !HOME(s) && !ROW(s) && COMMONS(s), text: "Back across the sand to bungalow 7, shoes in your hand, the sea loud on your left." },
+    { when: (s) => !HOME(s) && !COMMONS(s) && !LATE(s), text: "The day is done with you, even if you are not quite done with it. You walk back down to the Commons the long way, past the lamp posts and the sleeping Quad, and the sea gets louder with every step." },
+    { when: (s) => !HOME(s) && !COMMONS(s) && LATE(s), text: "It is well past midnight by the time you get back down to the Commons. The row is dark from end to end; only the surf is still up." },
+    { when: (s) => !HOME(s), run: (s) => { V(s).bt_walk = 1; } },
+    { when: (s) => !HOME(s), sfx: "footstep" },
+    { when: (s) => !HOME(s), goto: "commons_room", travel: 0 },
+    { bg: "commons_room" },
+    { when: (s) => !!V(s).bt_walk, text: (s) => "Bungalow 7. The door sticks, as always, and then gives. " + (NATHAN_UP(s) ? "The bulb is still on." : NATHAN_IN(s) || BAYLEE_IN(s) ? "The bulb is off." : "The room is empty and smells of sunscreen.") },
+    { when: (s) => !!V(s).bt_walk, run: (s) => { delete V(s).bt_walk; } },
+
+    // 2. Baylee
+    { when: BAYLEE_UP, show: "baylee" },
+    { when: BAYLEE_UP, say: "baylee", text: "\"Night.\" He is already sitting on his bunk with his boots lined up, and he means it as the whole conversation." },
+    { when: (s) => BAYLEE_IN(s) && !BAYLEE_UP(s) && !LATE(s), text: "Baylee is a long shape under a blanket, face to the wall. After ten, Baylee is furniture, and he would be the first to say so, if he were awake to say anything." },
+    { when: (s) => BAYLEE_IN(s) && !BAYLEE_UP(s) && !LATE(s) && TODAY(s) % 3 === 1, text: "He says something into the pillow. It might be \"night\". It might be \"Daisy\"." },
+    Object.assign(LEARN("baylee_8"), { when: (s) => BAYLEE_IN(s) && !BAYLEE_UP(s) && !LATE(s) && TODAY(s) % 3 === 1 }),
+
+    // 3. Nathan
+    { when: (s) => NATHAN_IN(s) && !NATHAN_UP(s) && !LATE(s), text: "Nathan is asleep, flat on his back, snoring like a friendly chainsaw at a great distance." },
+    { when: NATHAN_UP, show: "nathan" },
+    { when: (s) => NATHAN_UP(s) && !TOPIC(s), say: "nathan", text: (s) => ["\"Rowan! You're back! Night! I mean: hello, and then night!\"", "\"Night, Rowan.\" He is already under the sheet, with the notebook on his chest like a cat.", "\"Lights in five,\" Nathan announces, to nobody, with great authority. He has never once turned them off himself."][TODAY(s) % 3] },
+    { when: T("porch"), jump: "porch" },
+    { when: T("rally"), jump: "rally" },
+    { when: T("rkw"), jump: "rkw" },
+    { when: T("rkl"), jump: "rkl" },
+    { when: T("notebook"), jump: "notebook" },
+    { when: T("towel"), jump: "towel" },
+    { when: T("best"), jump: "best" },
+    { when: T("mom"), jump: "mom" },
+    { jump: "review" },
+
+    { label: "porch" },
+    { flag: "bt_n_porch" },
+    { text: "Nathan is kneeling on his bunk with his nose to the shutters, and he turns around so fast he nearly comes off it." },
+    { say: "nathan", text: "\"Rowan. ROWAN. There's been a lamp on at bungalow 2 all evening, and Hedda was standing on a CHAIR with a CLIPBOARD, and then the lamp went off, and there were people on the step in the DARK.\"" },
+    { say: "nathan", text: "\"I've written it down. I didn't see who. I've left a space.\" He holds up the notebook. There is, in fact, a space." },
+    { choice: [
+      { text: "\"That was me. On the step. With Freya.\"", steps: [
+        { say: "rowan", text: "\"That was me. On the step. With Freya.\"" },
+        { say: "nathan", text: "\"With FREYA? The tall one? With the bottle and the —\" He gestures at his own throat, where a loosened tie would be. \"The EYEBROWS?\"" },
+        { say: "nathan", text: "\"What did you talk about? Don't tell me. Tell me. Was it about you?\"" },
+        { say: "rowan", text: "\"Moths, mostly.\"" },
+        { say: "nathan", text: "\"Moths.\" He writes it in the space, slowly, like a man signing for a parcel he did not order. \"Okay. Okay! Moths. I can work with moths.\"" },
+        { flag: "bt_nathan_porch_told" },
+        AFF("nathan", 1, "Told him the truth")
+      ] },
+      { text: "\"Couldn't tell you. I was out walking.\"", steps: [
+        { say: "rowan", text: "\"Couldn't tell you. I was out walking.\"" },
+        { say: "nathan", text: (s) => (s.flags || {}).freya_water ? "\"Walking.\" He sniffs the air like a dog in a film. \"Walking where they have moths. You've got moth dust on your sleeve, Rowan.\"" : "\"Walking.\" He sniffs the air like a dog in a film. \"Walking where they drink aniseed. My grandpa drank aniseed. I'd know it anywhere.\"" },
+        { say: "nathan", text: "\"Fine. FINE. I'll find out. I always find out. It's what the notebook is FOR.\"" }
+      ] }
+    ] },
+    { when: BAYLEE_IN, text: "From under Baylee's blanket, one word, perfectly clear: \"Sleep.\"" },
+    { say: "nathan", text: "\"…Sleeping. I'm sleeping. Night, Rowan. Night, Baylee.\" A pause. \"Night, bungalow 2.\"" },
+    { jump: "review" },
+
+    { label: "rally" },
+    { flag: "bt_n_rally" },
+    { say: "nathan", text: "\"How did your team DO? Mine got lost twice and the second time it was on purpose, because there was a dog.\"" },
+    { when: (s) => RALLY_RANK(s) === 1, say: "rowan", text: "\"We won.\"" },
+    { when: (s) => RALLY_RANK(s) === 1, say: "nathan", text: "\"You WON? You won the RALLY? On the FIRST DAY?\" He lies back flat on his bunk as if shot. \"I'm telling my mom. She's going to put it on the fridge. Not you. The fact.\"" },
+    { when: (s) => RALLY_RANK(s) !== 1, say: "rowan", text: (s) => "\"" + (RALLY_RANK(s) > 0 && RALLY_RANK(s) <= 3 ? "Near the top. Not first." : "Somewhere in the middle. We got all five marbles.") + "\"" },
+    { when: (s) => RALLY_RANK(s) !== 1, say: "nathan", text: "\"All five! We got four and a half. The half was a marble somebody had painted. It counts in my heart.\"" },
+    { jump: "review" },
+
+    { label: "rkw" },
+    { flag: "bt_n_rkw" },
+    { say: "nathan", text: (s) => "\"I heard! Someone in the queue for the showers said a Commons kid got a ranked win STAMPED today, and I said, that's my roommate, and they said, who, and I said ROWAN, and they said, oh.\" A happy sigh. \"Row " + MYROW(s) + ". I checked on the way back.\"" },
+    { choice: [
+      { text: "\"You checked?\"", steps: [ { say: "rowan", text: "\"You checked?\"" }, { say: "nathan", text: "\"Twice. Once for you and once to be sure.\"" }, AFF("nathan", 1, "Let him be proud") ] },
+      { text: "\"It was close. I got lucky.\"", steps: [ { say: "rowan", text: "\"It was close. I got lucky.\"" }, { say: "nathan", text: "\"My mom says luck is just skill that hasn't introduced itself yet. I don't think that's true. I think it's nice, though.\"" } ] }
+    ] },
+    { jump: "review" },
+
+    { label: "rkl" },
+    { flag: "bt_n_rkl" },
+    { say: "nathan", text: "\"You played ranked today.\" Carefully, for Nathan. \"And you've got your losing face on. It's very like your winning face, but with less chin.\"" },
+    { choice: [
+      { text: "\"I'll get them next time.\"", steps: [ { say: "rowan", text: "\"I'll get them next time.\"" }, { say: "nathan", text: "\"YES. That's the spirit. I'm writing that down so you can't take it back.\"" } ] },
+      { text: "\"I don't want to talk about it.\"", steps: [ { say: "rowan", text: "\"I don't want to talk about it.\"" }, { say: "nathan", text: "\"Okay.\" And, astonishingly, he doesn't. He just reaches over and turns your trunk lid down so you don't stub your toe on it in the dark." }, AFF("nathan", 1, "He let it be") ] }
+    ] },
+    { jump: "review" },
+
+    { label: "notebook" },
+    { flag: "bt_n_notebook" },
+    { text: "Nathan is sitting up in bed with a flashlight, writing in the evidence notebook, lips moving." },
+    { say: "nathan", text: "\"Item. The clock on the tower is wrong. Not a bit wrong. Wrong on PURPOSE. Nobody's clock is wrong by the exact same amount every time by accident.\"" },
+    { choice: [
+      { text: "\"Read me the rest.\"", steps: [ { say: "rowan", text: "\"Read me the rest.\"" }, { say: "nathan", text: "He reads you the rest. It takes eleven minutes and includes a diagram of a seagull. He is happier than you have ever seen anyone." }, LEARN("nathan_like_4"), AFF("nathan", 1, "Listened to the notebook"), { time: 11 } ] },
+      { text: "\"Night, Nathan.\"", steps: [ { say: "rowan", text: "\"Night, Nathan.\"" }, { say: "nathan", text: "\"Night.\" The flashlight stays on under the sheet for a long time, like a very small, very determined lighthouse." } ] }
+    ] },
+    { jump: "review" },
+
+    { label: "towel" },
+    { flag: "bt_n_towel" },
+    { text: "There is a wet towel on your bed. It is not yours." },
+    { say: "nathan", text: "\"Oh! That's mine. Sorry. I put it somewhere sensible and then the somewhere sensible turned out to be you.\"" },
+    LEARN("nathan_2"),
+    { choice: [
+      { text: "Throw it back at him.", steps: [ { text: "It lands on his face with a wet slap. Nathan laughs so hard he has to be shushed by the wall." }, AFF("nathan", 1, "Towel fight") ] },
+      { text: "Hang it over the end of his bunk.", steps: [ { say: "nathan", text: "\"You're so ORGANIZED. Is that a city thing? My mom would love you.\"" } ] }
+    ] },
+    { jump: "review" },
+
+    { label: "best" },
+    { flag: "bt_n_best" },
+    { say: "nathan", text: "\"Rowan. Best thing today. Go. No thinking.\"" },
+    { choice: [
+      { text: "\"The food.\"", steps: [ { say: "rowan", text: "\"The food.\"" }, { say: "nathan", text: "\"Mama's food. Correct. That's always a correct answer. Mine was the food too, and then a lizard.\"" } ] },
+      { text: "\"Honestly? Right now.\"", steps: [ { say: "rowan", text: "\"Honestly? Right now.\"" }, { say: "nathan", text: "A pause. \"…That's a really nice answer, and I'm going to be weird about it for a minute.\" He is weird about it for a minute." }, AFF("nathan", 1, "Best thing: right now") ] },
+      { text: "\"Ask me tomorrow.\"", steps: [ { say: "rowan", text: "\"Ask me tomorrow.\"" }, { say: "nathan", text: "\"I WILL. I'm writing it down. 'Ask Rowan tomorrow.'\" He never does, but he writes it down." } ] }
+    ] },
+    { jump: "review" },
+
+    { label: "mom" },
+    { flag: "bt_n_mom" },
+    { say: "nathan", text: "\"My mom says you should never go to sleep angry.\" A pause. \"I'm not angry. I just think about it every night now, because she said it, and I wanted somebody else to have it too.\"" },
+    { choice: [
+      { text: "\"Thanks. I'll keep it.\"", steps: [ { say: "rowan", text: "\"Thanks. I'll keep it.\"" }, { say: "nathan", text: "\"Good. It's a good one. She's got loads; I'll give you one a week so you don't run out.\"" }, AFF("nathan", 1, "Kept his mom's saying") ] },
+      { text: "\"What if you are angry?\"", steps: [ { say: "rowan", text: "\"What if you are angry?\"" }, { say: "nathan", text: "\"Then you stay up and fix it. That's the whole trick. It's why she's always so tired.\"" } ] }
+    ] },
+    { jump: "review" },
+
+    // 4. Rückblick, 5. hinlegen
+    { label: "review" },
+    TH(0),
+    TH(1),
+    { when: NATHAN_UP, text: "Nathan clicks off the bulb. \"Night, Rowan. Night, Baylee. Night, fan.\" The fan, being a fan, says nothing." },
+    { when: (s) => !NATHAN_UP(s), text: "You kick off your shoes and lie down. The fan goes on ticking." }
+  ]
+});
+
+})(defineWorld, defineScene);</script>
 
 <script>/* 46-day2-breakfast.js */
 // TAG 2, DER MORGEN BIS ZUR TAFEL (Spielgestalter 7.12.2026): Frühstück ist Pflicht, eine richtige Szene wie das Abendessen an Tag 1,
@@ -48902,6 +49186,99 @@ if (typeof window !== "undefined") {
 })(defineWorld, defineScene);
 </script>
 
+<script>/* 60-hookup-haunting.js */
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// DER HOOK-UP HAUNTING (geschlossenes Modul; erstes Rätsel, Slow Burn). Story-Autoren müssen diese Datei NICHT lesen.
+// Bibel: plot.ENTITIES.hookup_haunting (start, rules, victims), TIMELINE t_pink_light (Tag 2, Night, commons_room), MYSTERIES
+//   („The light behind the bungalows“). Spielgestalter 8.12.2026: „Sollte nicht in der Nacht von Tag 2 auf 3 die erste
+//   Haunting-Szene spielen? Die kam bei mir nicht.“ — Sie war geplant, aber nie geschrieben; hier ist sie.
+//
+// SCHNITTSTELLE
+//   STORY.haunting.due(s)   Spielt heute Nacht das rosa Licht? (die Nacht von Tag 2 auf 3; schlief Rowan da nicht in Bungalow 7,
+//                           ersatzweise die nächste Nacht dort). sleep (45-days.js) ruft danach die Szene "haunt_light" zwischen
+//                           „You sleep“ und dem Morgen; die Szene setzt die Uhr auf 02:50 des Aufwach-Tags (vars.sleep_wake,
+//                           siehe sleep).
+//   STORY.haunting.morning(s)  Am Morgen danach eine Zeile (Szene "haunt_morning", sleep ruft sie nach dem Tageswechsel).
+// ABLAUF (Bibel, start): Rowan schläft schlecht, wacht von einem fernen Kichern auf (klingt nach einem Mädchen), sieht am Fenster
+//   ein schwaches, zärtliches Rosa hinter einem der anderen Bungalows (nicht in direkter Sicht). Wieder schlafen oder hinaus: Er folgt
+//   dem Licht über den Campus bis zur Rare Hall und verliert es dort (es geht in die Halle hinein). Verwirrt zurück ins Bett.
+//   Slow Burn: nichts, was bei Tag nicht auch eine gewöhnliche Erklärung haben könnte. Opfer dieser Nacht (nur Eberhart, ab Tag 3
+//   verliebt in Hedda) zeigt diese Szene NICHT; das ist der nächste Baustein (noch offen).
+// FLAGS (gesetzt): haunt_light_done, haunt_light_seen, haunt_followed, haunt_morning_done. VARS: haunt_night (Abend-Tag der Nacht).
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+(function(world, scene){
+const V = (s) => s.vars || (s.vars = {});
+const F = (k) => (s) => !!(s.flags || {})[k];
+const NIGHT = (s) => s.minutes < 720 ? s.day - 1 : s.day;                 // der Abend, mit dem diese Nacht begann
+const due = (s) => !(s.flags || {}).haunt_light_done && !!(s.flags || {}).pp_day2_note && (NIGHT(s) === 2 || NIGHT(s) === 3);
+const morning = (s) => !!(s.flags || {}).haunt_light_done && !(s.flags || {}).haunt_morning_done && (V(s).haunt_night || 0) === s.day - 1;
+STORY.haunting = { due, morning };
+
+scene("haunt_light", {
+  background: "commons_room",
+  steps: [
+    { flag: "haunt_light_done" },
+    { flag: "haunt_light_seen" },
+    { run: (s) => { const v = V(s); v.haunt_night = NIGHT(s); s.day = v.sleep_wake || NIGHT(s) + 1; s.minutes = 170; } },
+    { fx: "fadein", ms: 600 },
+    { text: "You wake all at once, the way you do on a ferry when the engine changes its note. The room is black. The fan has stopped, or you have stopped hearing it." },
+    { text: "Across the room Nathan breathes like a slow tide. Baylee, under the window, is a long dark shape that does not move." },
+    { text: "Then, from somewhere outside: a giggle." },
+    { sfx: "pull_sparkle" },
+    { text: "Light, delighted, a girl's, and far enough off that you can't tell from where. It doesn't sound like somebody being funny. It sounds like somebody being pleased." },
+    { text: "You get up on one elbow, then all the way, and go to the shutters." },
+    { text: "The row is dark from end to end. But behind one of the other bungalows, further along, where you can't quite see, the dark has a color in it: a faint, tender pink, like a small lamp being carried with great care." },
+    { think: "Ten to three. Who's up at this hour? And who giggles like that, on their own, at ten to three?" },
+    { choice: [
+      { text: "Go out and see.", steps: [
+        { flag: "haunt_followed" },
+        { text: "You pull on yesterday's shirt and ease the door so it doesn't stick. It sticks anyway, and then gives." },
+        { bg: "commons_beach" },
+        { sfx: "footstep" },
+        { text: "The boards of the row are cold under your bare feet. The pink is further along than you thought, low down, between the last bungalow and the dunes. By the time you reach the corner it has gone around the next one, as if it had only been waiting to see that you were coming." },
+        { text: "Another giggle, ahead of you and higher, up the path toward campus." },
+        { bg: "campus_south_walk" },
+        { sfx: "footstep" },
+        { text: "Up the path in bare feet, past the lamp posts, which are all out. Twice you lose it. Twice it is there again, a soft pink smudge at the next bend, never any nearer and never any further." },
+        { bg: "quad" },
+        { text: "Across the Quad. The fountain is off, and the clock tower is telling a time of its own. The light goes along the far side, unhurried, over the gravel and away up toward Rare Hall." },
+        { bg: "rare_hall_green" },
+        { sfx: "footstep" },
+        { text: "On the Rare Hall green you stop, out of breath, with the grass wet to your ankles." },
+        { sfx: "pull_sparkle" },
+        { text: "The pink drifts up the front of the hall like steam off a cup, pauses at a window on the second floor, and goes in. For a moment the whole pane glows the color of the inside of a shell." },
+        { text: "Then it is an ordinary dark window again." },
+        { text: "Somewhere inside, very faintly, the giggle: satisfied, this time, the way somebody laughs when a thing they have been arranging has finally come off." },
+        { think: "Somebody's lamp. Somebody's radio. Somebody up late, being happy at a window." },
+        { think: "Except that I watched it go in through the glass." },
+        { text: "Nothing else happens. A gull complains from the roof. You are standing on a lawn in the middle of the night without any shoes on, and you feel exactly as foolish as that." },
+        { bg: "commons_room" },
+        { sfx: "footstep" },
+        { text: "The long walk back down. Bungalow 7's door sticks, and then gives." },
+        { text: "From the bunk under the window Baylee says, quite clearly, without waking up: \"Not you, Daisy. Back in the barn.\"" },
+        LEARN("baylee_8", "baylee_x_cow_daisy"),
+        { text: "You lie awake for a long time, watching the dark between the shutters for any color at all. There isn't any." }
+      ] },
+      { text: "Go back to bed.", steps: [
+        { text: "You watch it a while longer. It doesn't come closer and it doesn't go out. It simply stays, warm and patient, somewhere you can't see." },
+        { think: "Somebody's lamp. Somebody's business. Not mine." },
+        { text: "You go back to bed and pull the sheet up to your ears. The giggle doesn't come again. Or if it does, you are asleep." }
+      ] }
+    ] },
+    { fx: "fadeout", ms: 700 }
+  ]
+});
+
+scene("haunt_morning", {
+  steps: [
+    { flag: "haunt_morning_done" },
+    { when: F("haunt_followed"), think: "There's grit from the Quad still stuck to the soles of my feet. So that part happened, at least." },
+    { when: (s) => !(s.flags || {}).haunt_followed, think: "A pink light behind the bungalows, and somebody giggling at ten to three. In daylight it sounds like a dream. It probably was one. Probably." }
+  ]
+});
+
+})(defineWorld, defineScene);</script>
+
 <script>/* 90-people.js */
 // Wer wo steht. Diese Datei läuft als letzte Szenen-Datei: Figuren werden nur gesetzt, wenn es ihre Szene gibt.
 //   Fähre: die sechzehn First-Years, die bisher erst auf der Insel auftauchten (alle 38 sind an Bord).
@@ -50976,6 +51353,235 @@ PLAN.forEach((r, i) => {
   objs.push(Object.assign({}, base, { id: "amb_" + id + "_" + i + "_m", label: name, when: (s) => !!s.flags["met_" + id] && active(r, s) }));
 });
 
+
+})(defineWorld, defineScene);</script>
+
+<script>/* 92-farewell-lines.js */
+// Abschiedszeilen je Figur für das geschlossene Modul 92-farewell.js (Abschied bei Zeitschwelle). Story-Autoren müssen diese Datei NICHT lesen.
+// Format: id: { to: [3 Zeilen mit {to} = Zielwendung samt Präposition: „home“, „to bed“, „to the Library“, „back to my room“ …],
+//   plain: [2 ohne Ziel], duel: [1 nach einem Duell im selben Gespräch] }. Neue Figuren: hier einen Eintrag in ihrer Stimme anlegen.
+STORY.farewellLines = Object.assign(STORY.farewellLines || {}, {
+  chuck: { to: ["\"Now, when Tarleinn and I — no. No, that one's long, and I've got to get {to} before somebody sends a boat out for me.\" He laughs and heaves himself up.","\"There's a clock in my head and it just rang. Old man's got to go {to}. We'll pick the thread up right where I dropped it.\"","\"Short version, because I'm late: I have to head {to}. Long version next time. It's better. It has a whale in it.\" He is already walking."], plain: ["\"Hold that thought. Don't lose it — I will, so one of us has to keep it. I've got somewhere to be, and I'm already late for it.\"","\"Huh. Time went and got away from me again. I have to go, kid. Somebody's waiting, and they've waited on me before.\" He goes with a wave."], duel: ["\"Now that's a game somebody should've written down. Shake on it. Good. I've got to get {to} before they send a search party.\""] },
+  inya: { to: ["\"Okay. Time. I have to get {to}. The rematch is owed, not optional.\" She's already backing away.","\"A rabbit can hear you coming from two miles off. I didn't hear the clock at all. I have to run {to}. Bye.\"","\"That's me out of time. I have to head {to}. Don't go getting better while I'm gone.\" She grabs her bag and goes."], plain: ["\"Nope, I have to go. Seriously. And don't look at me like I'm forfeiting. I'm not forfeiting.\" She is halfway gone already.","\"Late. I'm late. Rude of the clock, honestly.\" She snatches up her bag and hurries off."], duel: ["\"Good game. Annoyingly good. I want a rematch, but I have to get {to}. Don't you dare forget it's owed.\""] },
+  lilia: { to: ["\"Thank you so much for the company. I'm afraid I have to get {to} now — they'll be wondering where I am.\" She smiles, and goes.","\"This was lovely. Truly. Unfortunately I'm expected, and I really must head {to}.\" She inclines her head and turns to leave.","\"Forgive me — I've lost track of the time, which I never do. I have to go {to}.\" The smile stays exactly where it is as she leaves."], plain: ["\"I'm so sorry to cut this short. I have a commitment I can't move. Thank you for the conversation; I enjoyed it.\" She is already moving.","\"Is that the time? Then I'm afraid I have to go. Please take care of yourself.\" Graceful and unhurried, she leaves."], duel: ["\"You made me work for that.\" The smile drops for a moment. \"Good.\" Then it is back. \"I have to go {to}. Thank you for the game.\""] },
+  willas: { to: ["\"Right, I've got to get {to} or I'll get an earful. Not from you. From everybody else.\" He's already off.","\"Is that the time? Oh, for — sorry. I need to go {to}. Don't go anywhere. Well, do. You know what I mean.\"","\"That's me. Got to head {to}, quick. Next time I'm making tea, and you're drinking it.\" He thumps the table once and goes."], plain: ["\"Ah, hell, look at the time. I've got to go. No, I'm not storming off. This is just how I walk.\"","\"I've got to run. Somebody's waiting and I've kept them long enough already.\" He gives a clumsy half-wave and goes."], duel: ["\"Good game. Annoying, but good. I've got to get {to}, or I'd make you play it again right now.\" He stomps off grinning."] },
+  ashton: { to: ["\"Alas, duty calls, or something equally tiresome. I really must drift {to}.\" He goes, without the slightest hurry.","\"Look at that — an hour of being charming and I've forgotten the time entirely. I have to get {to}, old thing.\"","\"Do forgive me. I'm meant to be heading {to}, and I make a point of arriving only slightly late.\" He strolls off."], plain: ["\"Ah. I'm expected somewhere, and I've been expected for a while now. I must go. Do try to bear up.\" He saunters away.","\"That's my cue. I've an appointment I can't decently dodge, more's the pity. I must go.\" A little bow, and he is gone."], duel: ["\"You played that well. Irritatingly well; I'll be thinking about the third turn. But I must get {to}. A pleasure, honestly.\""] },
+  baylee: { to: ["\"Huh. Late.\" A long pause. \"Gotta get {to}.\" He touches the brim of his hat and lumbers off.","\"Clock's moved on.\" He looks at it for a while. \"Ought to head {to}. Nice talkin'.\" He goes.","\"Well.\" He thinks it over. \"I'd best go {to}. Folks'll wonder.\" He nods once and walks away."], plain: ["\"Gotta go.\" He stands up slowly, all six foot seven of him. \"Sorry.\"","\"Promised somebody.\" He nods, as if that settles it. \"Gotta go.\" And he heads off."], duel: ["\"Good game. That last one took a long time to come down.\" He nods. \"Gotta get {to} now.\""] },
+  jessica: { to: ["\"How lovely this was. I'm afraid I must go {to}. I had meant to leave some time ago, and somehow didn't.\" She rises.","\"Oh dear. I've let the time run away entirely, which is very unlike me. I must head {to}.\" She leaves without the least hurry.","\"You'll forgive me. I have to get {to}, and I should hate to become the sort of person who is always late.\""], plain: ["\"I'm expected elsewhere, I'm afraid, and keeping people waiting is the one rudeness I don't allow myself.\" She leaves, unhurried.","\"Is that the hour? Then I must go. Thank you for the conversation. It was a real one, and those are rarer than people think.\""], duel: ["\"That was instructive, and I enjoyed it more than I'd expected to. Now I really must go {to}.\" She gathers her cards with care."] },
+  georgie: { to: ["\"Um. I think I have to go {to} now. Sorry. I didn't notice the time.\" She picks up her bag very carefully.","\"I'm — I'm meant to be heading {to}. I should go. Thank you for talking to me.\" She is already edging away.","\"Oh. It's late. I have to get {to}, or someone will worry.\" She gives a small wave and hurries off."], plain: ["\"I have to go. I said I'd be back, and I — I like to be back when I say.\" She slips away quietly.","\"Sorry, I — I have to go now. Is that okay? It's okay. Bye.\" She is gone before the answer."], duel: ["\"Good game.\" A pause. \"Sorry. I have to get {to} now. Can we play again? Only if you want.\""] },
+  livvie: { to: ["\"That's eleven minutes over. I have to get {to}. If you hear of work going, I'm cheap and I'm on time. Usually.\"","\"Quick thing — no, there isn't time for a quick thing. I have to go {to}.\" She's off before the sentence is finished.","\"I had the day costed to the minute and you've cost me twenty of them. Worth it. I still have to head {to}.\""], plain: ["\"Got to go. Somebody's paying me to be somewhere, and they're paying for the being there, not the being late.\"","\"Sorry, I'm wanted somewhere and I've already run the numbers on missing it. They're bad.\" She pockets her pencil and goes."], duel: ["\"Good game. If I'd been refereeing, that's a coin each. I have to get {to}.\" She leaves at a quick, flat walk."] },
+  marit: { to: ["\"Alas! The hour is upon me, and I must away {to}!\" A beat. \"I really do have to go, though. Bye.\"","\"Exit, pursued by a timetable. I have to get {to}.\" She sweeps off, pops back to wave, then sweeps off again.","\"Our scene must end here, I'm afraid. I have to head {to}. (Genuinely late. Sorry.)\" She gathers her skirts and goes."], plain: ["\"And so our heroine departs, called away by forces beyond her control.\" Quieter: \"I've somewhere to be. I really do have to go.\"","\"I'd stay for the second act, but I'm already late for somebody else's first one. I have to go!\" She dashes off."], duel: ["\"What a finale! The crowd weeps! I have to go {to} now, but I'm telling everyone about that last turn.\""] },
+  nathan: { to: ["\"Oh, man, is that the time? I gotta get {to}! Talking to you's weirdly fun. No offense.\" He's already jogging off.","\"Okay, I gotta go {to}. Like, now. Like, ten minutes ago, honestly.\" He bolts.","\"Wait, wait, I was supposed to be heading {to}! Why didn't you say? Okay, it's not your job. Bye!\""], plain: ["\"I gotta go! Somebody's waiting and I said I'd be on time, which, yeah, I always say that.\" He bolts.","\"Aw, I gotta run. Don't tell anybody I was late. Everybody already knows. Still, don't.\" He takes off at a sprint."], duel: ["\"Good game! I mean, I'd have won if I wasn't me, but good game! I gotta get {to} now!\" He's gone in a flurry."] },
+  rana: { to: ["\"I have to go {to}.\" She stands. \"Don't read anything into it.\"","\"Time. I'm out. Have to get {to}.\" She's already shouldering her bag.","\"What, you thought I'd stay all day? I have to head {to}.\" She goes. \"Whatever.\""], plain: ["\"I have to go. No, it's not you. Why would it be you?\" She leaves without looking back.","\"Somewhere to be. Yes, really. I have to go.\" She's gone."], duel: ["\"Your curve's off by a card. Fix it.\" She stands. \"I have to get {to}. ...It was fine. The game. Whatever.\""] },
+  teobalt: { to: ["\"Three things. One: I've overrun. Two: I have to get {to}. Three: I apologize for one and two.\" He tucks the clipboard under his arm and goes.","\"According to my schedule I should have been heading {to} six minutes ago. I'll amend the schedule. And then I'll go.\"","\"Forgive me, I have to go {to}. I'd stay, but the rota doesn't know you and I were talking.\" He hurries off."], plain: ["\"I have a commitment at the quarter hour, and I don't miss commitments. It's practically my whole personality.\" He hurries off.","\"I'm afraid I must go. I've written down where we left off, so we can resume without loss.\" He shows the note, then leaves."], duel: ["\"Good game. Properly played on both sides — I'm noting that for the record. Now I have to get {to}.\" He hurries away."] },
+  viktor: { to: ["\"Mm.\" He looks at the sky rather than a clock. \"I should go {to}. The path back is longer than it looks.\"","\"Kendle Ridge, forty-eight. Three men left a card game late and only two arrived anywhere.\" A pause. \"I have to get {to}.\"","\"That's the time. I have to head {to}. The quiet way round, I think.\" He sets off, hat low."], plain: ["\"I have to go.\" He settles his hat. \"Somebody's expecting me. That doesn't happen often, so I'd better keep it.\"","\"Mm. Time. I have to go.\" He leaves by a route nobody else would have picked."], duel: ["\"Good game. You came at me from the high ground. I noticed.\" He stands. \"I have to get {to}.\""] },
+  noor: { to: ["\"I'm afraid I have to go {to}. We can resume at the same point; I'll remember exactly where we were.\"","\"To be precise, I was meant to leave a quarter of an hour ago. I have to get {to}.\" She gathers her things.","\"I have to head {to} now. Thank you for the conversation. It was a careful one, and those are rare.\""], plain: ["\"I have to go. I gave someone my word on the time, and I don't give it lightly.\" She leaves without hurry.","\"Forgive me. I have a prior commitment, and prior commitments take precedence. I have to go.\" She collects her things neatly."], duel: ["\"A clean game. No disputes, which I appreciate more than you'd think. I have to get {to} now.\""] },
+  pippa: { to: ["\"Oh no, is that the time? I have to run {to}! Hang on — don't move — okay, got you. Bye!\"","\"I was meant to be heading {to} ages ago. Good light, though. Worth it.\" She waves with the camera and goes.","\"Right, I have to go {to}. You've been lovely company and lovely exposure. Both meanings!\" She skips off."], plain: ["\"I have to go — I promised somebody I'd be there and I'm already a frame late.\" She's off at a skip.","\"Gah, I'm late! Sorry! I have to go! This was nice!\" She hurries off, camera bouncing."], duel: ["\"That was such a good game. I didn't take a single photo of it, which says something. I have to get {to} now!\""] },
+  sunny: { to: ["\"Ah, time's up for me. I've got to get {to}. Don't go dying of boredom without me.\" She laughs and jogs off.","\"Whoops, lost track. I have to head {to}. No dramas.\" She's off at a trot.","\"That's my whistle. Well, not literally. I've gotta go {to}.\" She takes off at a run."], plain: ["\"Gotta go! I'm on soon, and they make you do laps if you're late.\" She's off at a run.","\"Sorry, I've got to run. Somebody's counting on me, and I don't let my team down.\" She jogs away."], duel: ["\"Good game! Real scrap, that. I've gotta get {to}, though.\" She claps a hand on the table and goes."] },
+  tomi: { to: ["\"Look at that. Time is money and I'm losing both. I have to get {to}.\" He hitches up his bag of binders and goes.","\"Okay, I gotta head {to}. You need anything, you know where I am. Friend price.\" He's already moving.","\"I'm running late, and late is bad for business. Gotta go {to}.\" He slings his bag on and hurries off."], plain: ["\"Gotta go, I've got a guy waiting. Not a shady guy. A normal guy. With a normal deal.\" He winks and goes.","\"Deal's on, clock's running, I have to go. We'll talk numbers next time.\" He's already moving."], duel: ["\"Good game. I'd have bet on you, and I don't say that for free. Gotta get {to}, though.\""] },
+  gideon: { to: ["\"How time does go. I'm afraid I have to get {to}.\" He smooths his gloves and leaves.","\"Do excuse me. I'm expected, and I make a point of never being late. I have to go {to}.\" He turns away.","\"A pleasure. I must head {to} now. I shall remember everything you said.\" A thin smile, and he is gone."], plain: ["\"I have an appointment. One does keep them.\" He inclines his head and goes.","\"I must go. Someone is waiting for me, and they are not the waiting sort.\" He leaves without a sound."], duel: ["\"An instructive game. I'll be thinking about it. I have to get {to} now.\" He gathers the cards without leaving a fingerprint."] },
+  brant: { to: ["\"Gotta get {to}. Don't cry about it.\" He grins and shoulders off.","\"Look at the time. I'm out. Got to head {to}.\" He knocks the doorframe with a fist on his way past.","\"Right, I'm going {to}. Try and miss me. Relax, it's a joke.\" He laughs a beat too early and goes."], plain: ["\"Gotta go. Places to be.\" He laughs a beat too early and leaves.","\"Got somebody waiting on me. They don't like waiting.\" He shrugs. \"I gotta go.\""], duel: ["\"Not bad. For a first-year.\" He stands up, heavy. \"Gotta get {to}.\""] },
+  dom: { to: ["\"I have overrun my estimate by eleven minutes. I have to get {to}.\" He adjusts his glasses and goes.","\"I must head {to}. This conversation was objectively worth the delay, which I will note.\" He leaves.","\"The schedule has opinions about my being here. I have to go {to}.\" He walks off at a measured pace."], plain: ["\"I have to go. I have a commitment, and I have a perfect record on commitments. I intend to keep the record.\"","\"Excuse me. I am expected elsewhere, and the expectation is quantified.\" He leaves at an exact pace."], duel: ["\"A good game. I'll enter it in the spreadsheet later.\" He stands. \"I have to get {to}.\""] },
+  saoirse: { to: ["\"Ah, look at that, the tide's gone out on me. I'd better drift {to}, so.\" She stretches, unhurried, and goes.","\"I have to go {to}, pet, before somebody comes looking. They always look in the wrong place, but still.\"","\"Well now. I've to head {to}. Don't do anything I'd do.\" She wanders off barefoot."], plain: ["\"I'd love to stay, so I would, but I've somewhere to be and I'm late for it already. Gone.\" She wanders off barefoot.","\"That's me called away. I have to go. Mind yourself.\" She ambles off with a lazy wave."], duel: ["\"Good game. You've a bit of weather in you, all right.\" She stands. \"Now I've to get {to}, so.\""] },
+  kenji: { to: ["\"Oh — time. The queue's not going to wait. I have to get {to}.\" He's already pulling his headphones up.","\"Sorry, I'm like forty minutes behind. Need to head {to}.\" He's typing as he walks off.","\"I have to go {to}. If you find anything weird with the Drone, message me.\" He drifts away, eyes on his phone."], plain: ["\"Gotta go. Match in nine minutes. Eight and a half.\" He's off, typing.","\"I have to go, I said I'd be somewhere and I'm, uh — late. Ninety percent late.\" He hurries away."], duel: ["\"GG. Actually GG. Your mid-game was weird in a good way. I have to get {to}, though — I want to write that down.\""] },
+  priya: { to: ["\"I have to go {to}.\" She breathes once. \"I said I'd be there. I will be.\"","\"That's my time. I have to get {to}. We'll pick this up.\" She shoulders her bag.","\"I'd stay. I can't. I have to head {to}.\" She shoulders her bag and goes."], plain: ["\"I have to go. Somebody's waiting, and I don't make people wait.\" She leaves.","\"Sorry. I have a commitment, and I keep those. I have to go.\" She walks off, straight-backed."], duel: ["\"Fair.\" From her, that is a great deal. \"I have to get {to}. Again next time.\""] },
+  octavia: { to: ["\"I have to get {to}. This was a productive use of time, and I don't say that lightly.\" She is already walking.","\"I've overrun. That will be corrected. I have to head {to}.\" She leaves.","\"Noted, all of it. Now I have to go {to}.\" She turns and goes."], plain: ["\"I have to go. Someone has been kept waiting, and it should not have been allowed to happen.\" She leaves.","\"Excuse me. My schedule was set before this conversation began, and I keep to it. I have to go.\" She walks away."], duel: ["\"A competent game. Take that as an assessment rather than a compliment; it's worth more. I have to get {to}.\""] },
+  bex: { to: ["\"BREAKING: local streamer late again.\" She grins. \"I've gotta get {to}. More at eleven.\" She's off.","\"Okay, that's the segment. I have to head {to}. Like and subscribe, babe.\" She's gone.","\"Ugh, time skip. I've got to go {to}. Total filler-arc move, I know.\" She waves and leaves."], plain: ["\"I have to go, chat's going to riot if I'm late. They riot anyway. Still.\" She waves and goes.","\"Gotta run. Somewhere to be, somebody to annoy. Catch you next episode.\" She's gone."], duel: ["\"That was a good match. Chat would've loved it. I've got to get {to}, but we're running that back.\""] },
+  wren: { to: ["\"Hm. Hmm. What time — oh. I have to go {to}. I think. Yes.\" She drifts off, still holding a card.","\"I was meant to be heading {to} at some point. That point was earlier, I suspect.\" She wanders away.","\"I have to get {to}. Hold — no, I'll take it back. Thank you. Goodbye.\" She leaves, murmuring to the card."], plain: ["\"I have to go. Someone's waiting. I've forgotten who, but they'll remind me.\" She wanders off.","\"Oh — I'm late. I'm always late. I have to go, sorry.\" She hurries off, hair-sticks rattling."], duel: ["\"Hmm. That last turn — you felt the strings and danced anyway. Good.\" She drifts up. \"I have to get {to}.\""] },
+  felix: { to: ["\"Ah. The light's changed.\" He smiles slowly. \"Means I'm late. I have to head {to}.\" He goes.","\"I have to go {to}. I'll take the color of this conversation with me.\" He walks off, unhurried.","\"Time, it seems, has been painting without me. I have to get {to}.\" He loops his scarf and goes."], plain: ["\"I have to go. Someone's waiting, and I promised I'd be there before the paint dried.\" He goes, unhurried.","\"That's my cue. I have to go. Tell me what color today was, next time.\" He wanders off."], duel: ["\"That was a good game. Blue, mostly, with a red bit at the end.\" He stands. \"I have to get {to}.\""] },
+  vicar: { to: ["\"I am expected elsewhere. I must go {to}.\" She inclines her head and leaves.","\"The position is that I have overstayed. I have to get {to}. Carry on.\" She departs.","\"You will excuse me. I must head {to}.\" She is already moving."], plain: ["\"I have an appointment, and the Chancellor is not permitted to be late. I must go.\" She departs.","\"That will do for now. I have obligations, and they will not wait. I must go.\" She leaves without another word."], duel: ["\"A respectable game. You made me think, which is rarer than you might suppose.\" She rises. \"I must go {to}.\""] },
+  santangel: { to: ["\"I have to go {to}. Think about tempo while I'm gone; you'll need it.\" He leaves.","\"This has been — adequate. I must get {to}.\" He leaves without looking back.","\"Time is the one resource I cannot draw either. I have to head {to}.\" He turns on his heel."], plain: ["\"I have an engagement. I have kept it for twenty years and I intend to keep it today. I must go.\"","\"Enough. I must go. Practice what we discussed.\" He is already walking away."], duel: ["\"You spent your turns better than most. Not well. Better.\" He rises. \"I must go {to}.\""] },
+  hana: { to: ["\"Hold. It's later than I thought. I have to get {to}.\" She checks her watch twice and goes.","\"I'm sorry, I have to go {to}. That was — nice. Talking.\" She doesn't quite know where to put her hands, and leaves.","\"I should have been heading {to} already. Attendance waits for nobody, including me.\" She goes."], plain: ["\"I have to go. There is a sheet somewhere that wants my signature, and it does not accept excuses.\"","\"Excuse me. I'm expected, and I'm never late. I have to go.\" She hurries off."], duel: ["\"Clean play. Correct terminology, mostly. I have to get {to} now.\" She nods, as she would to a player at a table."] },
+  blum: { to: ["\"Oh! Is that the time? I have to get {to}. Or I had to, eleven minutes ago. The probability is I still should.\"","\"I was going to say something about — no, it's gone. Better: I have to go {to}. Where are my glasses?\" They are on his head.","\"I have to head {to}. Think about the lazy angel while I'm gone. It'll make sense eventually.\" He wanders off."], plain: ["\"Now where was I? Leaving, I think. Yes. I have to go.\" He beams, and wanders off.","\"I must go, I'm expected somewhere. I know that much. The rest I'll work out on the way.\""], duel: ["\"What a lovely game. Seven decisions, maybe eight. I have to get {to}, but I'll be counting them all the way.\""] },
+  ashdown: { to: ["\"I have to get {to}. If anyone asks, we discussed the syllabus.\" She tucks the pencil back into her hair and goes.","\"Time, I'm afraid. I have to head {to}. Stay inside the fence.\" She leaves briskly.","\"I should go {to}. This was — it was pleasant. Good.\" She's already walking briskly."], plain: ["\"I have to go. A meeting, probably about a meeting. Don't let me keep you.\" She strides off.","\"That's outside the timetable, and so am I. I have to go.\" She leaves."], duel: ["\"Well played. The tile-makers would have — never mind. I have to get {to}.\" She leaves quickly."] },
+  rox: { to: ["\"Rookie, I gotta get {to}. Stretch before you sit down again.\" A bark of a laugh, and she's gone.","\"Time's up. I've got to head {to}. Don't let me catch you slouching.\" She jogs off.","\"Whistle's blown on me. Gotta go {to}.\" She's off at a run."], plain: ["\"I gotta go. Got a squad waiting, and they get lazy when I'm late.\" She jogs off.","\"That's me. Gotta run. Drink some water, rookie.\" She goes."], duel: ["\"Good game. Again sometime — nobody gets better playing once.\" She stands. \"Gotta get {to}.\""] },
+  vivienne: { to: ["\"Darling, I have to dash {to}. Do keep that face; it's very camera-ready.\" She sweeps off.","\"Oh, look at the time. I have to get {to}, and I'm never late. I'm fashionably delayed.\" She goes.","\"I have to go {to}. Exit stage left, lights down, applause optional.\" She leaves."], plain: ["\"I'm so sorry, darling, I'm needed elsewhere. I have to go. Somebody, somewhere, needs a performance.\"","\"And that's my button. I have to go.\" The smile switches off for half a second, then back on, and she's gone."], duel: ["\"Now that had stakes. I felt them. I have to get {to}, darling, but I'll be telling that one in class.\""] },
+  camille: { to: ["\"I have to get {to}. Before I go: did you eat today? Properly?\" She waits for an answer, then goes.","\"Oh, it's late. I need to head {to}. Drink some water, please.\" She leaves.","\"I have to go {to}. If anything hurts, come and see me. Don't wait until it's interesting.\" She goes."], plain: ["\"I have to go. Someone may need patching up, and they never schedule it.\" She leaves.","\"I'm sorry, I'm wanted back. I have to go. Look after yourself — truly.\" She hurries off."], duel: ["\"Good game. My hands are steadier than I thought. I have to get {to} now — and eat something, both of us.\""] },
+  silas: { to: ["\"Tide's turning.\" He gets up slowly. \"I'd best go {to}.\"","\"That'll do for today. I have to get {to}.\" He nods once and walks off.","\"Got to head {to}. Weather's coming.\" He turns his collar up and goes."], plain: ["\"Work wants doing. I have to go.\" He doesn't look back.","\"Somebody's waiting on me. They've waited long enough. I have to go.\" He goes."], duel: ["\"Good game. You held.\" A pause. \"I have to get {to}.\""] },
+  odalys: { to: ["\"Ay, look at the time! I have to get {to}, the beans won't wait for nobody.\" She's already untying her apron.","\"Mijo, I have to run {to}. You eat something, you hear me?\" She bustles off.","\"I have to go {to}. If I'm late they all stand around like lost chickens.\" She hurries away."], plain: ["\"No, no, I have to go. Somebody is waiting, and somebody is always hungry.\" She bustles off.","\"Enough talking, I have work. I have to go. Come by later and I give you something.\" She goes."], duel: ["\"Good game! You play with your heart. Now I have to get {to}, ay, ay.\" She hurries off."] },
+  sammy: { to: ["\"The hour has come. I must go {to}.\" A pause. \"Did that sound ominous? I hope that sounded ominous.\"","\"I have to get {to}. Into the night.\" He checks whether it landed. \"Or the afternoon. Whichever it is.\" He goes.","\"I have to head {to}. Sorry — that came out at normal speed.\" He winces and leaves."], plain: ["\"I must vanish now.\" He doesn't vanish; he walks. \"Sorry. I just mean I have to go.\"","\"I have to go, I'm meant to be somewhere. It's not dark or mysterious. It's just somewhere.\" He leaves."], duel: ["\"Good game. Sorry about all the counters.\" He stands. \"I have to get {to}. ...Into the shadows.\""] },
+  leona: { to: ["\"I have to get {to}. That's all. Nothing interesting.\" She leaves.","\"It's later than I thought. I should go {to}.\" She nods mildly and goes.","\"I have to head {to}. Fictional detectives never seem to eat on time. I'm trying to be different.\" She leaves."], plain: ["\"I have to go. Someone's expecting me.\" She nods mildly and goes.","\"I've stayed too long. I have to go. Thank you.\" She leaves."], duel: ["\"That was a good game. You kept track of everything.\" Mild smile. \"I have to get {to}.\""] },
+  victoria: { to: ["\"I must go {to}. A lady does not keep people waiting, and I have kept someone waiting for some minutes.\"","\"I have noticed the time. I shall have to walk {to}.\" She rises and does so.","\"I am expected. I have to go {to} now. I enjoyed this; it was a conversation with an end.\" She leaves."], plain: ["\"I must go. The card says a time, and the time has arrived.\" She leaves at an even walk.","\"I have finished, and I am late. I have to go.\" She goes."], duel: ["\"Your play was very orderly. I liked that.\" She rises. \"I must go {to}.\""] },
+  ophelia: { to: ["\"I have to get {to}. Now.\" She's already gone.","\"That's me out of time. Have to head {to}.\" She walks off.","\"I'm going {to}. You've got somewhere to be too, probably.\" She leaves."], plain: ["\"I have to go. Somebody's waiting.\" She doesn't explain further, and goes.","\"Can't stay. I have to go.\" She's gone."], duel: ["\"Good game. You didn't waste turns.\" She stands. \"I have to get {to}.\""] },
+  eberhart: { to: ["\"I have to go {to}.\" He bows his head, briefly, and leaves.","\"It is time. I must get {to}. Thank you for the conversation.\" He leaves.","\"I have stayed longer than I planned. I must head {to}.\" He goes."], plain: ["\"I must go. I have training.\" He leaves.","\"Excuse me. I am expected. I have to go.\" A short bow, and he goes."], duel: ["\"Your third turn was good. The rest, also.\" A short bow. \"I must go {to}.\""] },
+  magnus: { to: ["\"Look at the time. I have to get {to}. I'm already four minutes behind my own schedule.\" He checks his tablet as he goes.","\"I need to head {to}. I'll still be thinking about this. I'll probably still be ahead.\" He leaves.","\"I've got to go {to}. Don't take it personally. I leave everything on time.\" He goes."], plain: ["\"Got to go. Scrim at the half hour. I don't miss scrims.\" He's tapping his tablet as he leaves.","\"Can't stay. I'm busy. I'm always busy; that's how you climb.\" He leaves."], duel: ["\"Good game. I'll have it broken down later.\" Tight, careful politeness. \"I have to get {to}.\""] },
+  maisie: { to: ["\"Oh, flippin' heck, is that the time? I've got to get {to}, love.\" She's off, goggles bouncing.","\"Right, I need to nip {to}. Don't touch anything that's humming.\" She goes.","\"Ah, I'm meant to be heading {to}. Sorry, love — head like a sieve today.\" She hurries off."], plain: ["\"Got to dash, love. Promised someone I'd be there and I've already fibbed about the time once.\" She's off.","\"Sorry, sorry, I've got to go. Hold that a sec — no, I'll take it, I'm going.\" She goes."], duel: ["\"Good game, that! Proper good. I've got to get {to}, love, but you're on for another.\""] },
+  mikoto: { to: ["\"Oh no, oh no, I have to get {to}! I'm late — I'm so late. Sorry. Sorry!\" He hurries off, still apologizing.","\"Is that — that's the time? I was supposed to be heading {to}! I'll just — I'll go now. Okay. Bye!\"","\"I have to go {to}, I think. Is it far? It's not far. I'll check on the way.\" He scurries off."], plain: ["\"I have to go, I promised, and I'm terrible at promises. Not terrible. I keep them. Just late.\" He hurries away.","\"Sorry — I have to go — I'll be in trouble. Not big trouble. Probably.\" He giggles nervously and runs off."], duel: ["\"That was a good game! I didn't panic once. Well, twice. I have to get {to} now, sorry!\""] },
+  fiona: { to: ["\"The hour grows late. I must go {to}.\" A dramatic pause. \"As we all must, eventually.\"","\"I have to get {to}. Time runs out for everyone. Mine simply ran out first.\" She glides away.","\"I must drift {to} now, like a shade at dawn.\" She laughs an octave higher than intended, looks annoyed, and leaves."], plain: ["\"I have to go. All things end. This conversation is merely one of them.\" She glides off.","\"Someone awaits me. Not death. Not yet. I do have to go, though.\" She leaves."], duel: ["\"A fine game. You fought as though you'd live forever.\" She rises. \"I must go {to}.\""] },
+  freya: { to: ["\"Hm. I have to get {to}.\" She smiles faintly. \"Another time.\" She goes.","\"That's the clock. I should go {to}.\" She stands without any hurry and leaves.","\"I have to head {to}. To punctuality! That's a toast, if you have a glass.\" She goes."], plain: ["\"I have to go.\" A long, comfortable pause. \"That's all. I just do.\"","\"Someone's waiting. I promised. I have to go.\" She leaves."], duel: ["\"A good game. Snowballs and all.\" She gets up. \"I have to get {to}.\""] },
+  hedda: { to: ["\"I have to get {to}! Do you know how many minutes I've lost? I do. Twelve.\" She's already marching.","\"Right, I'm going {to}. Read the leaflet. It's four pages; it won't kill you.\" She marches off.","\"I have to head {to}. There's a meeting about the meeting. Don't ask.\" She hurries away."], plain: ["\"I have to go. Somebody's waiting, and people who make others wait are part of the problem.\" She marches off.","\"I'm late! I'm never late! I have to go!\" She's off at a run."], duel: ["\"Good game. Elves don't apologize.\" She stands. \"I have to get {to}.\""] },
+  tobias: { to: ["\"I have to get {to}.\" He stands. \"Time's the one thing nobody gives back.\"","\"Right. I'm off {to}.\" He goes without hurry.","\"Got to head {to}. Somebody'll miss me if I don't. Rare thing. Worth keeping.\" He leaves."], plain: ["\"I've got to go. Somewhere to be.\" He doesn't say where, and leaves.","\"That's me. I've got to go. Mind your pockets.\" He goes."], duel: ["\"Decent game. Worth the time, which is saying something.\" He stands. \"I've got to get {to}.\""] },
+  ed: { to: ["\"Shoot, I gotta get {to}! Is the shortcut dangerous? No? Aw.\" He grins and takes it anyway.","\"I'm supposed to be heading {to}. Time flies when you're having adventures!\" He's off.","\"I gotta go {to}, partner. Thanks for keeping me out of trouble for a bit.\" He tips his hat and goes."], plain: ["\"Gotta go! Somebody's waiting on me and I said I'd be there.\" He's off at a jog.","\"Oh, man, I'm late. I gotta run!\" He's gone."], duel: ["\"That was a great game! I'd lose to you again in a heartbeat. I gotta get {to}, though!\""] },
+  eloise: { to: ["\"Oh. The light's gone a sort of late color. I have to go {to}.\" She drifts off.","\"I was going to say something. Instead I have to get {to}. It was blue, mostly.\" She wanders off.","\"I should head {to}. Look — that's the exact gray of a pigeon's thought.\" She wanders away."], plain: ["\"I have to go. Someone's waiting, I think. Yes. I'm sure.\" She drifts off.","\"Mm. I'm late. I have to go.\" She goes, slowly."], duel: ["\"That was a lovely game. Very orange at the end.\" She drifts up. \"I have to go {to}.\""] },
+  helical: { to: ["\"Forgive me — I have to get {to}. Thank you for the conversation. It was a good one.\" He leaves.","\"I'm afraid I must go {to}. The equipment will sulk if I'm late.\" He leaves.","\"I have to head {to} now. Thank you for your patience with an old man.\" He goes."], plain: ["\"I'm sorry. I have a commitment. I must go.\" He bows slightly and leaves.","\"I must go, I'm afraid. There's a lens that won't adjust itself.\" He goes."], duel: ["\"That was well played. Thank you for the game.\" He stands slowly. \"I have to get {to}.\""] },
+  trixie: { to: ["\"Ooh, is that the time? I have to get {to}! Bye — and bye to you too, little beetle.\" She skips off.","\"I'm meant to be heading {to}. Hang on, there's a moth. Hello, moth! Right, going.\" She goes.","\"I have to go {to}, or I'll be ever so late.\" She's off, humming."], plain: ["\"I have to go! Someone's waiting and the bees say I'm late.\" She skips off.","\"Sorry, sorry, I have to run! It was lovely!\" She's off."], duel: ["\"Buzz, buzz, bang! Good game!\" She jumps up. \"I have to get {to}!\""] },
+  dmitri: { to: ["\"It is... later than I thought. I have to go {to}.\" He pulls the blanket tighter round his shoulders and shuffles off.","\"Seventeen minutes past. I noticed four minutes ago and said nothing, which was selfish. I have to get {to}.\" He stands.","\"I should head {to}. Sleep will not come, but it is polite to be there when it doesn't.\" He goes, unhurried."], plain: ["\"I have to go. Someone is waiting for me. Usually I am the one waiting, so I should not waste it.\" He leaves quietly.","\"Excuse me. I must go. This was a good conversation; I will think about it later, when it is quiet.\" He shuffles off in his blanket."], duel: ["\"A good game. You hesitated before the last card, and then you were right anyway.\" He stands. \"I have to get {to}.\""] },
+  rafa: { to: ["\"Ah, I have to get {to}. You eaten? No — don't answer, just go eat something.\" He's already leaving.","\"I gotta head {to}. A pot doesn't watch itself, and I don't trust anybody else to watch mine.\" He goes with a grin.","\"Okay, I have to go {to}. Don't skip a meal on my account, you hear?\" He taps the table twice and leaves."], plain: ["\"I have to go. Something's simmering somewhere, and it needs me more than you do right now.\" He smiles and goes.","\"Gotta run, somebody's waiting on me. Easy, easy — I'm not mad, I'm just late.\" He goes, unhurried even in a hurry."], duel: ["\"Good game. Nice and spicy at the end, like it should be.\" He gets up. \"I have to get {to}. Eat something after, yeah?\""] },
+  cas: { to: ["\"And Abernathy glances at the clock — oh, that's a bad look for him. He has to get {to}, folks.\" He's already backing away.","\"I have to head {to}. Sorry. Let me say that the ordinary way: I'm late, and I have to go.\" He goes.","\"And that's the final bell for this broadcaster, who must now make his way {to}. Thank you, and good — sorry. Bye.\" He leaves."], plain: ["\"That's all from the booth, I'm afraid. I have to go.\" He gives a wry little salute and goes.","\"Sorry — I have to — I'm l-late.\" He catches on the consonant, laughs at himself, and goes."], duel: ["\"What a match. They'll be replaying that one for weeks, and by 'they' I mean me.\" He stands. \"I have to get {to}.\""] },
+  junho: { to: ["\"I have to go {to}. Small note: I stayed longer than planned. I'm logging that as a feature, not a bug.\" He leaves.","\"It's later than my estimate. I should head {to}. I'll adjust the estimate.\" He nods and goes.","\"Patch note: leaving on time. It's untested, so I'll start now. I have to get {to}.\" He goes."], plain: ["\"I have to go. My schedule has a hard stop here, and I'm trying to respect hard stops.\" He leaves.","\"Excuse me, I'm expected somewhere. I have to go. This was useful. I mean that as a compliment.\" He goes."], duel: ["\"That was balanced. Neither of us had an unfair card, which I find restful.\" He stands. \"I have to get {to}.\""] },
+  anni: { to: ["\"It is four minutes past the time I set myself. I have to go {to}.\" She straightens her glasses and goes.","\"I must get {to}. You may continue without me. Within the rules.\" She leaves.","\"I have to head {to}. Your collar is fine, by the way. I checked.\" She turns smartly and goes."], plain: ["\"I have to go. I have a duty, and it does not wait for me because I happen to be enjoying myself.\" She leaves.","\"Excuse me. I am expected, and lateness is a habit before it is an accident. I have to go.\" She goes."], duel: ["\"That game was conducted correctly from start to finish. Thank you.\" She stands. \"I have to get {to}.\""] },
+  lucas: { to: ["\"I have to get {to}. No rush — I mean, there is a rush, but it's mine, not yours.\" He unfolds himself and goes.","\"It's later than I thought. I'm sorry, I should head {to}. Don't let me hurry you.\" He leaves.","\"I'm sorry, I really have to go {to}. I said I would, and people were counting on it.\" He stoops a little in apology and goes."], plain: ["\"I have to go. Someone's waiting, and I told them I'd be there. I'd hate for them to wonder.\" He leaves.","\"I'm sorry to leave in the middle like this. I have to go. We can walk through the rest another time.\" He goes."], duel: ["\"Good game. Clean all the way through; I wouldn't have had to say a word.\" He stands. \"I have to get {to}.\""] },
+  tariq: { to: ["\"I have to get {to}. You'll find what you're looking for eventually. Most people do, and then they wish they hadn't.\" He goes, grinning.","\"Oh — time. Shelf mark: late. I should head {to}.\" He leaves.","\"I have to go {to}. The archive closes, and so do I.\" He tips an imaginary hat and goes."], plain: ["\"I have to go. Somebody's waiting for me, and I'd like to find out who.\" He leaves.","\"I'm off. Don't move anything while I'm gone. I'll know.\" He goes."], duel: ["\"Good game. You played like someone who'd read the catalog first.\" He stands. \"I have to get {to}.\""] },
+  sebastian: { to: ["\"Let's keep this calm. It's not you, it's the clock. I have to get {to}.\" He smiles and goes.","\"I should head {to}. This was a real pleasure, and I'd like to continue it — just not this term.\" He leaves.","\"I have to go {to}. Thank you; you've been very patient with me.\" He inclines his head and goes."], plain: ["\"I'm afraid I have to go. An appointment I can't move, though believe me, I tried.\" He leaves.","\"Excuse me. I'm expected, and I'd rather not be the one who keeps people waiting. I have to go.\" He leaves."], duel: ["\"A good game. You kept your composure, which is half of it.\" He stands. \"I have to get {to}.\""] },
+  imara: { to: ["\"Let me just check — yes. I'm late. I have to get {to}.\" She closes her ledger and goes.","\"I have to head {to}. Thank you for your time. I'd pay you for it, but there's no receipt.\" She leaves.","\"Twelve minutes over, carry the one. I have to go {to}.\" She tucks her pen away and goes."], plain: ["\"I have to go. A ledger is waiting, and ledgers don't forgive.\" She leaves.","\"That's me out of time, and I don't spend what I haven't got. I have to go.\" She goes."], duel: ["\"Good game. Every line accounted for, on both sides.\" She stands. \"I have to get {to}.\""] },
+  tavita: { to: ["\"I have to get {to}, bro. You eaten? Good. Go and do it again.\" He gets up slowly and goes.","\"Time's up for me. I should head {to}. Somebody'll be needing the kettle on.\" He leaves.","\"I have to go {to}. First one's free — that was me being late. Next time I'm on time.\" He goes."], plain: ["\"I have to go. People to look after.\" He gets up slowly and leaves.","\"Gotta go. The rounds don't walk themselves, and I'm the one with the slips.\" He goes."], duel: ["\"Good game. You hit hard. I'm still standing, mind.\" He stands. \"I have to get {to}.\""] },
+  pilar: { to: ["\"I have to get {to}! Trust me, it will be beautiful. Whatever it is.\" She hurries off.","\"Oh, is that the time? I must head {to}. Thank you — you were perfect.\" She leaves.","\"I have to go {to}. The clipboard is calling, and it doesn't call twice.\" She goes."], plain: ["\"I have to go! Something, somewhere, is about to catch fire.\" She hurries off.","\"Sorry, sorry, I'm wanted somewhere and I'm already late. I have to go.\" She goes."], duel: ["\"What a show! Two players, one table, a proper finale. Bravo!\" She stands. \"I have to get {to}.\""] },
+  thandi: { to: ["\"I have to get {to}. I said I'd be back by a time, and I keep times.\" She goes.","\"I should head {to}. Write it down: I left on time. Roughly.\" She leaves.","\"Back by when? By now, apparently. I have to go {to}.\" She goes."], plain: ["\"I have to go. Someone's counting on me, and I don't let them count wrong.\" She leaves.","\"Excuse me. I'm late, which means I'm about to get very polite with myself. I have to go.\" She goes."], duel: ["\"Good game. Nobody lost badly, which is how I like it.\" She stands. \"I have to get {to}.\""] },
+  keoni: { to: ["\"I have to get {to}, gang. Can fix later.\" He goes.","\"Ah, look at the time. I should head {to}. Walls are plywood, clock's not.\" He leaves.","\"I have to go {to}. Boiler's waiting. It gets lonely.\" He goes."], plain: ["\"I have to go. Something somewhere needs fixing; it always does.\" He leaves.","\"Gotta go. Somebody's waiting, and they're probably holding a busted thing.\" He goes."], duel: ["\"Good game. Solid build on that deck. I'd put it in the water.\" He stands. \"I have to get {to}.\""] },
+  zeynep: { to: ["\"I have to get {to}. For the record, I'm late.\" She goes.","\"Time. I should head {to}. That's not a ruling. It's just true.\" She leaves.","\"I have to go {to}. Coffee waits for nobody, and I wait for coffee.\" She goes."], plain: ["\"I have to go. Results won't sign themselves.\" She leaves.","\"Excuse me. I'm expected, and I said a time. I have to go.\" She goes."], duel: ["\"Good game. It resolves.\" A pause. \"You don't have to like it. I do.\" She stands. \"I have to get {to}.\""] },
+  shirin: { to: ["\"Okay — so what do we know? We know I'm late. I have to get {to}.\" She hurries off.","\"I have to head {to}, sorry, sorry, we'll finish this, I promise.\" She goes.","\"Oh no, look at the time. Why didn't you — no, my fault. I have to go {to}.\" She leaves."], plain: ["\"I have to go! Someone's waiting and I swore I wouldn't be late this time.\" She hurries off.","\"Sorry, sorry, I'm late, I have to go. Don't think about it too hard while I'm gone.\" She goes."], duel: ["\"Good game! See? Nobody's bad at it; you just have to be wrong first.\" She stands. \"I have to get {to}.\""] },
+  baraka: { to: ["\"Breathe out first.\" He does, slowly. \"Okay. I have to get {to}.\" He goes.","\"I should head {to}. Time moves, even if I don't.\" He leaves.","\"I have to go {to}. There's a western with my name on it, and a chair.\" He goes."], plain: ["\"I have to go. Somebody's waiting, and I'd rather they didn't have to.\" He leaves.","\"I'm late. I'm not hurrying. I'm just late, and I have to go.\" He goes, unhurried."], duel: ["\"Good game. You didn't rush it, which most people do.\" He stands. \"I have to get {to}.\""] },
+  cati: { to: ["\"I have to get {to}! Did you hear? No? Me neither, I'm late.\" She hurries off.","\"The postbag won't empty itself. I have to head {to}.\" She goes.","\"I have to go {to}. Eat something, would you? Somebody's aunt would want you to.\" She leaves."], plain: ["\"I have to go. Rounds. They don't run themselves.\" She goes.","\"Late! I have to go! Don't tell anyone; I'll tell them myself.\" She hurries off."], duel: ["\"Good game! Better than the Reds managed all season.\" She stands. \"I have to get {to}.\""] },
+  gani: { to: ["\"Standing by — no, leaving. I have to get {to}.\" He goes.","\"Time. Three, two, one. I should head {to}.\" He leaves.","\"I have to go {to}. Lights won't focus themselves.\" He goes."], plain: ["\"I have to go. My cue's coming, and I don't miss cues.\" He leaves.","\"Late. Gran would say I'm always late. I have to go.\" He goes."], duel: ["\"Good game. Nice timing at the end.\" He stands. \"I have to get {to}.\""] },
+  branden: { to: ["\"I have to get {to}! National champions have SCHEDULES.\" He runs off.","\"Okay, I'm going {to}. That's a rule. It's MY rule.\" He goes.","\"I have to head {to}. Don't be sad. Technically, nobody's sad.\" He leaves."], plain: ["\"I have to go! I'm busy. Champions are always busy.\" He runs off.","\"Gotta go. Somebody's waiting, and they're ancient, so they'll get grumpy.\" He goes."], duel: ["\"Good game! Technically I let you have that one. Technically.\" He stands. \"I have to get {to}!\""] },
+  dex: { to: ["\"Clock says I'm late, and the clock doesn't haggle. I have to get {to}.\" He tucks a pencil behind his ear and goes.","\"That's my time spent, son. Should've been heading {to} ten minutes back.\" A short nod, and he's moving.","\"Hold that thought. Hold it properly, like a card you've looked at. I need to be off {to}.\""], plain: ["\"Counter doesn't mind itself. Good talk.\" He raps the nearest surface twice and walks off.","\"Price of a chat is ten minutes. You've had twenty. I'm going.\" The gruffness doesn't quite reach his eyes."], duel: ["\"Decent hand. Not near mint, but decent.\" He squares the deck and pockets it. \"Now I have to get {to}.\""] },
+  mika: { to: ["\"Mm. I was meant to drift {to} a while ago. Drifting takes planning.\" She stretches, slowly, and goes.","\"Okay. Okay. I'm actually going {to} now. Watch, this is me moving.\"","\"Somebody's expecting me. Probably. I should wander {to} before they notice I haven't.\""], plain: ["\"Is it later already? Huh. Later came early.\" She peels herself off the wall and ambles away.","\"I'd stay, but staying's what I do all day. Gotta go do the other thing.\" A lazy wave over her shoulder."], duel: ["\"You played that like somebody who listens to rumors. Nice.\" A yawn. \"Now I really need to get {to}.\""] },
+  josie: { to: ["\"Last call on this conversation, uphill kid. I have to get {to}.\" She slings her jacket over one shoulder.","\"Funny how time runs when nobody's pouring. I should've headed {to} already.\"","\"Better question than yours: why am I still standing here? I need to get {to}. Keep the change.\""], plain: ["\"Bar won't open itself. Believe me, I've asked.\" She raps the nearest post once and heads off.","\"That's me tapped out for today, kid. Go on, drink some water.\" She's already walking."], duel: ["\"Not bad for someone from the hill. I've seen worse lose sober.\" She stands. \"And I've got to get {to}.\""] },
+  selene: { to: ["\"Mm. The hour has slipped past us both. I must go {to}.\" She rises without hurry, as if water still held her.","\"You keep me talking, and I let you. Now I have to drift {to}.\"","\"The steam will not wait, and neither will they. I should already be on my way {to}.\""], plain: ["\"Unclench those shoulders before I see you again. I must go.\" A low laugh, and she is gone down the path.","\"Time, like water, leaves when it wants. So must I.\" She lets the pause finish the sentence and walks away."], duel: ["\"You play the way you breathe. A little too fast.\" She gathers her cards. \"I must go {to} now.\""] },
+  abel: { to: ["\"Wind's backing and so am I. Got to get myself {to} before I'm missed.\"","\"That's my watch done, lad. I should be steaming {to} by now.\"","\"One head short somewhere, and it's mine! Off I go {to}.\" He tips his cap and rolls away on sea legs."], plain: ["\"Fair winds, lad. Tide's turning and so's my schedule.\" He claps a big hand to his cap and goes.","\"I'd tell you joke number four, but I've no time even for the short ones. Must dash.\""], duel: ["\"Ha! You sail a tidy deck. I'll count that one for my pride either way.\" He stands. \"Now I have to get {to}.\""] },
+  oru: { to: ["\"It is laid that I go {to} now. I am already late for it.\" She folds her shawl and goes.","\"The hour has turned its card. I must walk {to}.\"","\"Talk is free tonight. My time is not. I go {to}.\""], plain: ["\"The rest of this conversation is laid for another evening. I must leave.\"","\"Rain is coming, I think. I would rather be gone before it.\" She is already walking."], duel: ["\"Your cards told me more than you did. Do not worry; I do not keep any.\" She rises. \"I must go {to}.\""] },
+  marrow: { to: ["\"You'll forgive me, Rowan. I have to get {to}. People are relying on me to be punctual.\"","\"I'd love to continue. Unfortunately I'm expected, and I should be heading {to}.\" He buttons his jacket.","\"Time is the one asset nobody restructures. I must go {to}.\""], plain: ["\"This was useful. I do appreciate useful.\" A courteous nod, and he walks away without hurrying.","\"I have another appointment. I always have another appointment.\" He smiles softly and leaves."], duel: ["\"Interesting choices. I'll remember them.\" He hands back the cards, neatly squared. \"If you'll excuse me, I have to get {to}.\""] },
+  isolde: { to: ["\"I gave my word to be elsewhere. I must go {to}.\" She inclines her head, precisely once.","\"Punctuality is courtesy. I am now discourteous. I go {to}.\"","\"We shall continue another time. At present I must make my way {to}.\""], plain: ["\"Our time is spent. I do not waste what is spent.\" She turns and walks away, back straight.","\"Excuse me. I am expected, and I do not keep people waiting.\""], duel: ["\"Acceptable. You may consider that high praise.\" She gathers her cards. \"Now I must go {to}.\""] },
+  rex: { to: ["\"Oh no. Cap's gonna kill me. I gotta get {to}, like, yesterday.\"","\"Lag's on me, I should've been heading {to} already. GG on the chat, though.\"","\"Timer's out. I'm running {to} before somebody reports me for being AFK.\""], plain: ["\"Okay, I'm out. Don't get any better while I'm gone, it's rude.\" He jogs off backward, grinning.","\"Gotta bounce. Cap says things once. There is no twice.\""], duel: ["\"Ez. ...Nah, that was close. Respect.\" He pockets his deck. \"Gotta get {to} though. Run it back later.\""] },
+  ines: { to: ["\"Ai, filho, look at the time! I have to run {to}.\" She pats Rowan's arm twice and hurries off.","\"The milk does not wait and neither do I. I must go {to}.\"","\"Today I need a Haste Spell, filho. I should already be going {to}.\""], plain: ["\"Nothing happens until everything happens, and now everything is happening. I must go!\"","\"Next time you tell me the real list, yes? Now I go.\" She is already untying her apron."], duel: ["\"Good deck, filho. Strong like a double ristretto, bitter at the end.\" She laughs. \"Now I have to get {to}.\""] },
+  ravi: { to: ["\"Don't tell anyone, but I'm late. I have to slip off {to}.\" He's gone before the question forms.","\"Classified: I should've been heading {to} ten minutes ago. You didn't hear it from me.\"","\"Word is someone's waiting on me. I have to vanish {to}.\" He taps his nose."], plain: ["\"I was never here. This conversation never happened.\" He melts into the nearest crowd.","\"Got to go. Where? If I told you, it wouldn't be a secret.\""], duel: ["\"That game? Didn't happen. If anyone asks, you crushed me.\" He winks. \"Now I have to dash {to}.\""] },
+  aurele: { to: ["\"I am late. ... Yes. I must go {to}.\" He adjusts his cuff and leaves without another word.","\"A good scarf knows when to leave. So do I. I go {to}.\"","\"Tinka can finish my sentences without me. I must walk {to}.\""], plain: ["\"Enough. The light is changing, and so must I.\" He leaves, collar perfectly straight.","\"I must go. Straighten your collar when I am gone.\" He does not look back."], duel: ["\"You play the way you dress. Carefully, with one mistake.\" A pause. \"I must go {to}.\""] },
+  tinka: { to: ["\"Oh no, oh no, he'll do the silent face! I have to run {to}!\" She snaps her gum and sprints.","\"Way past time, I should be zooming {to} already. Bye-bye!\"","\"Aurèle says punctual is a color. I'm the wrong one. Gotta get {to}!\""], plain: ["\"I talk too much, everyone says, and they're right. Gotta go!\" She waves with both arms and is gone.","\"Must fly, there's pins in my sleeve and a deadline in my head!\""], duel: ["\"Ha, rough edges! That's how you play, I like it.\" She stuffs her cards away. \"Now I have to get {to}!\""] },
+  proprietor: { to: ["\"Time is the only stock I can't buy back. I must go {to}, young man.\"","\"I should have been heading {to} some while ago. Lateness has a price, too.\"","\"Forgive me. I'm going {to}. The rest of this conversation I'll hold on deposit.\""], plain: ["\"The shop does not keep itself, though it would like to. Good day.\" He leaves without hurrying.","\"Our time is up, young man. It was fairly valued.\" He bows slightly and goes."], duel: ["\"A pleasant game. I'd put a price on it, but it isn't for sale.\" He rises. \"I must go {to}.\""] },
+  hesper: { to: ["\"Oh dear, I'm so sorry, I meant to be heading {to} ages ago. I got carried away.\"","\"I have to hurry {to}. Sorry. Sorry!\" She clutches her parcel of paper and scurries off.","\"Look at me, rambling about grain weights. I really must get {to}.\""], plain: ["\"There's a stack of notices waiting to be proofread, I'm afraid. I must go.\" She ducks her head and hurries off.","\"Sorry, I have to run. The ink's drying, and so is my excuse.\""], duel: ["\"Your cards are in lovely condition, did you know? Good stock.\" She flushes. \"Sorry, I must get {to}.\""] },
+  sal: { to: ["\"Mamma mia, the clock! I have to run {to}!\" He snips the air twice for emphasis and goes.","\"Bello, this talk, but I should be going {to}. A barber who is late is a tragedy!\"","\"Basta! Enough talk, Sal must go {to}. Your hair can wait. Barely.\""], plain: ["\"I go! And you, comb that. It is a confession.\" He waves the scissors like a baton and leaves.","\"The chair is empty, the customers are angry, and I am late. Ciao!\""], duel: ["\"Bravo! Revenge, next time, and I will enjoy it.\" He laughs. \"Now I have to run {to}.\""] },
+  bram: { to: ["\"Later than I thought. I have to get {to}.\" He nods once and walks off.","\"Dough doesn't wait. I should be heading {to}.\"","\"Time. I go {to}. Good talk.\""], plain: ["\"Time to go. Good talk.\" A small, friendly nod, and he is off.","\"Early start tomorrow. I go now.\""], duel: ["\"Good game. Quiet game.\" He nods. \"Now I get {to}.\""] },
+  yusuf: { to: ["\"Precise question: what time is it? Precise answer: late. I must go {to}.\"","\"I should have been walking {to} some time ago. The barometer agrees.\"","\"Doctor's orders, my own: stop chatting and get {to}.\""], plain: ["\"Pressure is dropping. So is my patience with my own lateness. Good day.\"","\"I have deliveries for the infirmary. They will not deliver themselves.\" He raises an eyebrow and leaves."], duel: ["\"Your play was precise. Your second turn, less so.\" He stands. \"Now I must go {to}.\""] },
+  clementine: { to: ["\"Goodness, dear, look at the hour. I must get {to}. Rules are rules.\"","\"I should have been on my way {to} at the quarter. Not your fault, dear. Mostly.\"","\"Off I go {to}, dear. Mind you write your return address properly.\""], plain: ["\"The post doesn't sort itself, dear. I have to go.\" She switches her hearing aid off and leaves.","\"That will do for today, dear. One chat per week, signed for.\" She pats her satchel and goes."], duel: ["\"Well played, dear. Clearly addressed, every card.\" She gathers her bag. \"Now I must get {to}.\""] },
+  dot: { to: ["\"Right. I'm late. That's a form too. I have to get {to}.\"","\"I should've been heading {to} already. Gladys is waiting.\"","\"Conversation's closed. No further action. I need to get {to}.\""], plain: ["\"Duty calls. It doesn't call twice.\" She clips her pant leg and wheels off.","\"That's all. Stay off fences.\" She's already walking."], duel: ["\"Clean game. Nothing to report.\" She pockets her cards. \"Now I've got to get {to}.\""] },
+  nell: { to: ["\"Gran'll skin me. I've got to run {to}!\" She's off like a gull after a sandwich.","\"I was supposed to be heading {to} ages ago. Don't tell anyone. Not that they'd believe you.\"","\"Gotta go {to}. Check your pockets after, by the way.\""], plain: ["\"Gotta go! Things to find.\" She pats a pocket that clinks suspiciously and runs.","\"Bye! I wasn't here. Ask anyone.\" She darts around a corner and is gone."], duel: ["\"I'd have won if I hadn't let you. I let you.\" She grins. \"Now I gotta run {to}!\""] },
+  leo: { to: ["\"Oh no, we have to... I have to run {to}! Luz is gonna... she's gonna be mad!\"","\"Mom said... I was supposed to go {to} already!\" He bolts.","\"Wait, what time... oh no. I gotta get {to}. Bye-bye!\""], plain: ["\"I gotta go! But next time can I... can we...\" He's already running before he finishes.","\"Bye! My monster's still in my deck, don't forget!\" He sprints off."], duel: ["\"That's not fair! ...Again? No, I can't, I gotta get {to}!\""] },
+  luz: { to: ["\"I have to get {to} before Leo does. It's a race. It IS.\" She's off at full speed.","\"Oops. I was supposed to go {to} a long time ago. Time flies when it's shiny.\"","\"Bye! I gotta run {to}. Leo can finish my sentence for me.\""], plain: ["\"I gotta go! Shiny cards wait. Grown-ups don't.\" She waves wildly and runs.","\"Bye-bye! Don't play without me!\" She skips off."], duel: ["\"Shiny wins! ...Or it almost did. That's still science.\" She grabs her cards. \"I gotta go {to}!\""] },
+  augustin: { to: ["\"Friends, duty calls, and I must answer it! I go {to}!\" He raises a finger as if to a crowd.","\"I should have been marching {to} a quarter of an hour ago. Punctuality: the backbone of community!\"","\"A town that waits is a town that wonders. I must hasten {to}!\""], plain: ["\"I must go, young man! Remember: two hands, one deck!\" He strides off, still addressing the air.","\"Duty! Commitment! Lateness! I must be off.\" He gives a little bow to nobody in particular."], duel: ["\"A fine game! For the newsletter: town and Academy, shoulder to shoulder!\" He gathers his papers. \"Now I must get {to}.\""] },
+  ezekiel: { to: ["\"The hours do not wait, child. Not even for the dead. I must walk {to}.\"","\"I should be shuffling {to} by now. The stones would scold me, if they could.\"","\"Time moves on, as the stones well know. I must get {to}.\""], plain: ["\"The bell will want me before long. The dead keep their hours; I keep mine.\" He shuffles off.","\"I must go. Mind how you step on the way out. Everyone's resting.\""], duel: ["\"A good game. Lively. Livelier than my usual company.\" A thin smile. \"I must go {to}.\""] },
+  juno: { to: ["\"Time's called. I have to get {to}. No appeals.\"","\"Rules say I should've been heading {to} ten minutes ago. I follow rules.\"","\"Stopwatch says I'm late. Stopwatch is final. I'm going {to}.\""], plain: ["\"Round's over. Shake hands, sign the slip. I'm gone.\" She clicks a stopwatch and leaves.","\"I've got pairings to post and zero patience left. Bye.\""], duel: ["\"Clean game. No judge calls. I'm almost impressed.\" She stands. \"Now I have to get {to}.\""] },
+  ola: { to: ["\"Oh, the hour's gone and the light's gone low... I have to go {to}.\"","\"Time to pack the case and wander {to}... la la.\" She shoulders her guitar.","\"I should've been drifting {to} already. That's a song, maybe. Later.\""], plain: ["\"Gotta go... the street's waiting, and the street won't sing alone.\" She hums her way off.","\"Song's over. That's the bit where I leave.\" She bows, and goes."], duel: ["\"That game had a nice rhythm. Three-four, mostly.\" She smiles. \"Now I have to go {to}.\""] },
+  tomasz: { to: ["\"LATE! Who says I'm late? I say! I have to get {to}, SOLD!\"","\"The clock is wrong, but I go {to} anyway! Out of my way!\"","\"I should've been stomping {to} already! FIFTEEN-fifteen, SOLD to the door!\""], plain: ["\"Enough! The gulls are bidding without me!\" He stomps off like a man parting a crowd.","\"Talk is cheap. Cod is not. I'm off!\""], duel: ["\"Good game? WRONG! Great game!\" He bellows a laugh. \"Now I have to get {to}!\""] },
+  hob: { to: ["\"Nelson says I'm late, and Nelson's never wrong. I have to get {to}.\" He taps the glass eye fondly.","\"I should've been heading {to} an hour ago. Mind, I was three days late once, and that was a whale's fault.\"","\"Tide's turning. Got to get myself {to} before it turns on me.\""], plain: ["\"Off I go. Remind me to tell you about the octopus with the lantern.\" He winks and ambles away.","\"Shop won't mind itself. Well, it would, but it'd sell everything at the wrong price.\" He goes."], duel: ["\"Good game. Best I've seen since the mermaid. True story. Forty percent true.\" He chuckles. \"Now I have to get {to}.\""] },
+  ada: { to: ["\"Is it half past already? No, quarter to. Either way, I must get {to}.\"","\"I should've gone {to} ages ago. Thursday's no day for dawdling.\" It isn't Thursday.","\"Bess will say I left early. I'm going {to}, and I'm late.\""], plain: ["\"That's me done, dear. The nets won't mend themselves, whatever Constance says.\"","\"I'll go now. It's Tuesday, and Tuesdays I go.\" It isn't Tuesday. She goes anyway."], duel: ["\"A good game. Better than the one in 'seventy-three. Or 'seventy-four.\" She stands. \"Now I must go {to}.\""] },
+  bess: { to: ["\"Oh, look at me chattering! I have to get {to}.\" She laughs at herself all the way down the quay.","\"I should've been toddling {to} ages ago. Ada'll say it's my fault, and she's right!\" She cackles.","\"Hold this. No, give it back, I'm going {to}.\""], plain: ["\"I must go, dear. This story ends with me leaving. Better ending than Ada's.\"","\"Off I go! Knots don't tie themselves.\" Her fingers keep knotting even as she walks away."], duel: ["\"Ha! Good game, dear. You played it the way I tell stories.\" She laughs. \"Now I must get {to}.\""] },
+  constance: { to: ["\"Late.\" She sets down the net. \"I'm going {to}.\"","\"The clock has settled it. I must get {to}.\"","\"Enough talk, child. I should be walking {to}.\""], plain: ["\"Going.\" One word, and she does.","\"That's all, child. I have somewhere to be.\""], duel: ["\"Adequate. You'll improve.\" She stands. \"I must go {to}.\""] },
+  imogen: { to: ["\"Time's up. I'm moving out {to}. Now.\"","\"Should've been marching {to} five minutes ago. Unacceptable. Dismissed.\"","\"Wind from the west, steady. I am heading {to}. That is all.\""], plain: ["\"Conversation over. Weather fair, then less fair. Wear a jacket.\" She turns on her heel.","\"I have to go. Life jackets. Not optional.\" Off she strides."], duel: ["\"Adequate engagement. Visibility good.\" She snaps her deck shut. \"Now I have to get {to}.\""] },
+  fergus: { to: ["\"Ha! Lost track of time again! I have to get {to} before Rosalind finds out.\"","\"I should've been heading {to} half an hour ago. Reminds me of a story, but I've no time to tell it!\"","\"Here's to you, lad! Now I'm off {to}.\" He raises an invisible glass and goes."], plain: ["\"Duty calls, and it's got a loud voice! Must dash.\" He laughs before he's made the joke and goes.","\"The stew'll be sulking. Got to go!\""], duel: ["\"What a game! I'll tell it at supper, with better cards!\" He roars. \"Now I have to get {to}.\""] },
+  rosalind: { to: ["\"I'm late, and I'm never late. I have to get {to}.\"","\"I should be heading {to}. The books don't balance themselves.\"","\"That'll do. I'm going {to}. Don't believe anything Fergus tells you meanwhile.\""], plain: ["\"I have to go. That's the short version.\" She leaves.","\"Time's up. Charged to no one.\" A dry nod, and she's gone."], duel: ["\"Good game. I've noted the result.\" She straightens. \"Now I must get {to}.\""] },
+  gus: { to: ["\"Aw, nuts, is that the time? I gotta get {to}. She'll be fine without me. Probably.\"","\"I should've been heading {to} already, but you got me talking about puzzles.\"","\"Hang on, hang on, the solution to my lateness is: run {to}. Bye!\""], plain: ["\"Gotta go. One of my girls is jammed again, I can feel it.\" He hurries off, patting his pockets.","\"Sorry, I have to run. Don't kick anything while I'm gone.\""], duel: ["\"Oh, nice combo! First generation would've loved that.\" He grins. \"Now I gotta get {to}.\""] },
+  wynn: { to: ["\"My timer has expired. That's not luck, that's math. I have to get {to}.\"","\"Statistically I should have been heading {to} eleven minutes ago.\"","\"Sorry, I need to go {to}. I scheduled this conversation poorly. I'll update the spreadsheet.\""], plain: ["\"I have to go. The claw needs recalibrating. Don't tell her I said that.\"","\"Sorry, out of time. Unlike the machine, I can't add a credit.\" He leaves."], duel: ["\"Interesting game. Your draws were within normal variance.\" He nods. \"Now I have to get {to}.\""] },
+  enzo: { to: ["\"My friend, the time! I have to get {to}. Business doesn't wait.\"","\"I should be heading {to} already. Where from? Doesn't matter. Where to, that matters.\"","\"Ciao, ciao, I must run {to}!\" He lowers his sunglasses for one last look and goes."], plain: ["\"Another appointment, my friend. Always another table somewhere.\" He grins and is gone.","\"I must go. Don't ask where. Just say Enzo was in a hurry.\""], duel: ["\"Nice deck. Seventy-five percent of very nice.\" He winks. \"Now I have to get {to}.\""] },
+  hamish: { to: ["\"Och, look at that. I have to get {to}. And for my next trick, I disappear!\"","\"I should've been heading {to} a while back. Shake, pour, leave. That's the recipe.\"","\"Right, I'm away {to}.\" A little flourish with an imaginary shaker, and he's off."], plain: ["\"Gotta go! Mind your manners, and drink some water.\" He does a quick flourish and leaves.","\"That's me, I'm off. Ta-da!\""], duel: ["\"Good game! A wee bit of patience, a wee bit of luck.\" He grins. \"Now I have to get {to}.\""] },
+  laszlo: { to: ["\"A pity. I must go {to}. Something small is waiting for me.\"","\"I should have been heading {to} long ago. Interesting, how time passes in good company.\"","\"Forgive me, my friend. I have to slip away {to}.\" He riffles the deck one-handed and pockets it."], plain: ["\"I must go. We'll play for something small next time. Something interesting.\" He smiles and leaves.","\"Duty calls, softly. I always answer when it's soft.\""], duel: ["\"An interesting game. Very interesting. Friendly, of course.\" He rises. \"Now I must go {to}.\""] },
+  tamsin: { to: ["\"The Admiral says it's time. I have to get {to}.\"","\"I should've been hobbling {to} long since. The sea won't mind.\"","\"Old bones and a long day. I'm off {to}, child.\""], plain: ["\"Off I go. Don't feed the Admiral, he lies about being hungry.\"","\"That's all the story you're getting today. I must go.\" She rises slowly, using the bench."], duel: ["\"Fair game. The Admiral had money on you.\" She cackles. \"Now I must get {to}.\""] },
+  greta: { to: ["\"I am late. That is not a good picture. I must go {to}.\"","\"Film does not hurry, but I must. I have to get {to}.\"","\"Enough. I am heading {to}.\" She checks the light, sighs, and goes."], plain: ["\"Two days, the film. Two minutes, me. I must go.\"","\"The light is wrong for talking anyway. Goodbye.\" She leaves."], duel: ["\"Not bad. The ending was crooked. Keep it crooked.\" She stands. \"Now I must go {to}.\""] },
+  marisol: { to: ["\"Ay, the pot! I have to get {to}. Eat something, you look thin.\"","\"I should be heading {to} already. Gossip next time, after the bowl.\"","\"Enough chatter, mijo. I'm going {to}.\" She points at Rowan with an imaginary ladle."], plain: ["\"I must go. The broth doesn't stir itself.\" She wags a finger and goes.","\"That's all from me. Go eat a proper meal.\""], duel: ["\"Not bad. You play hungry. I like that.\" She gathers up. \"Now I have to get {to}.\""] },
+  bray: { to: ["\"That's six minutes and then some, which is a sin in my trade. I have to get {to}.\"","\"I should've been heading {to} a few bars ago. Don't follow my example.\"","\"Time for the closing cadence. I'm off {to}.\" He hums the last bar and goes."], plain: ["\"I must go. Nobody was ever saved by an extra verse.\"","\"Pulling out my last stop: the door. Mind yourself.\" He chuckles and goes."], duel: ["\"Lovely game. A proper cadence at the end.\" He smiles. \"Now I have to get {to}.\""] },
+  dorrit: { to: ["\"Right. Time. I have to get {to}. And why? Because I said I would.\"","\"I should've been heading {to} ten minutes ago. Three out of ten for my timekeeping.\"","\"Off I go {to}. Hands where I can see them till I'm around the corner.\""], plain: ["\"I need to go. Lovely talk. Eight out of ten.\"","\"Got to dash. There's a pile of marking with my name on it.\" She counts on her fingers as she goes."], duel: ["\"Seven out of ten. The three is for the hesitation.\" She smiles. \"Now I have to get {to}.\""] },
+  elowen: { to: ["\"That's me late. I must get {to}.\" She smooths her apron and leaves.","\"I should've been heading {to} by now. The hatboxes won't watch themselves.\"","\"Off I go {to}. Don't tell me your name, I'll remember your bag.\""], plain: ["\"Rooms to see to. I must go.\"","\"Duty calls. It carries a battered brown suitcase.\" She leaves."], duel: ["\"Neat play. You pack light, by the look of that deck.\" She rises. \"Now I must get {to}.\""] },
+  merrick: { to: ["\"Going, going, that's me! I have to get {to}, my friend!\"","\"I should've been heading {to} ten minutes back, and not one of us knows why I'm not!\"","\"Sold to the clock, my friend! I'm off {to}.\" A sudden whisper: \"Don't tell the square.\""], plain: ["\"Off I go, my friend! The square won't sell itself!\"","\"Must dash! Twenty-five coins, twenty-five cards, one man late!\""], duel: ["\"Sold to the young gentleman with the sharper deck!\" He laughs. \"Now I have to get {to}.\""] },
+  farida: { to: ["\"Ah, my dear, look at the time. I have to get {to}.\"","\"I should be heading {to} already. Some customers go with patience. Mine do not.\"","\"I am late, my dear. I must go {to}.\" She breathes in the air as if it were a jar, and smiles."], plain: ["\"I must go, my dear. Come by, and I'll tell you what you really want.\"","\"Time to go. Stay warm, like cinnamon.\""], duel: ["\"You play like cardamom: small, but everything changes.\" She stands. \"Now I must get {to}, my dear.\""] },
+  maeve: { to: ["\"Time's up. House rules. I have to get {to}.\"","\"One, two, three. That's how many minutes late I am. I'm heading {to}.\"","\"I should've been going {to} already. Mark it on the slate.\""], plain: ["\"I have to go. Lose with dignity, win with less noise.\"","\"Score's settled. I'm going.\" She taps the table twice and leaves."], duel: ["\"Noted on the slate. A fair game.\" She taps twice. \"Now I have to get {to}.\""] },
+  vigo: { to: ["\"Hm. I am late. I must go {to}.\"","\"I should have been walking {to} a while ago. The forge will forgive me. Barely.\"","\"Hm. Time to strike while the... no. Time to go {to}.\" His face does not move at all."], plain: ["\"Hm. I must go. Good talk, well measured.\"","\"Enough. The iron is waiting.\" He leaves."], duel: ["\"Hm. Good game. Forged with care.\" He nods. \"I must go {to}.\""] },
+  mabon: { to: ["Mabon blinks at Rowan once, slowly, then turns and pads off {to}, tail held high.","Mabon stands, stretches from nose to tail, and trots off {to} without a backward glance.","\"Mrrp.\" Mabon flicks an ear and slinks off {to}, exactly on schedule."], plain: ["Mabon yawns, inspects the horizon, and strolls away. Clearly he has a doorstep to keep.","\"Mrrp.\" A single tail-flick, and Mabon is gone around the corner."], duel: ["Mabon sniffs the cards, sits on one for a moment, then gets up and pads off {to}."] },
+  dunstan: { to: ["\"Late. Like the hull. I have to get {to}.\"","\"I should've been walking {to} a good while back. Wood waits. People don't.\"","\"Right. I'm off {to}.\" He knocks on the nearest plank, listens, and nods to himself."], plain: ["\"Got to go. She needs looking at before the light goes.\"","\"Talked enough for a week. Off I go.\""], duel: ["\"Good game. Built properly.\" A grudging nod. \"Now I have to get {to}.\""] },
+  kerensa: { to: ["\"I declare myself late. I must go {to}.\"","\"I should be heading {to}. This conversation weighed more than I expected.\"","\"Procedure requires me elsewhere. I'm going {to}.\""], plain: ["\"Time to go. Everything leaves eventually; I am simply prompt about it.\"","\"I have to go. Consider yourself weighed and found agreeable.\""], duel: ["\"A well-weighted game. Declared and accepted.\" A faint smile. \"Now I must go {to}.\""] },
+  jory: { to: ["\"Late. I have to get {to}.\" He nods once and goes.","\"Should've been heading {to} a while back. Hob'd tell it longer.\"","\"That's me. I'm going {to}.\""], plain: ["\"Got to go.\" He says nothing else, which is about right.","\"Receipts won't keep themselves. I'm off.\""], duel: ["\"Fair game.\" A long pause. \"I have to get {to}.\""] },
+  maud: { to: ["She whispers: \"I have to slip off {to}. Walk slowly when you go.\"","\"I should have been tiptoeing {to} a while ago,\" she whispers, already easing away.","\"Sorry. Late. I'm creeping off {to},\" she breathes, and does."], plain: ["\"I must go. Quietly, mind,\" she whispers, and slips away.","\"Time to go. Look up now and then,\" she whispers, lifting her binoculars as she leaves."], duel: ["\"A lovely game. Very quiet,\" she whispers. \"Now I must slip off {to}.\""] },
+  edda: { to: ["\"It is late. ... I must go {to}.\"","\"The hives are settling. ... So must I. I go {to}.\"","\"I should have been walking {to}. Slowly. But already.\""], plain: ["\"Enough talk. ... The household needs me.\" She goes, slowly.","\"I must leave now. Walk carefully past the hives.\""], duel: ["\"A patient game. ... Good.\" She rises slowly. \"I must go {to}.\""] },
+  finnian: { to: ["\"Ah, look at the time! I have to get {to}, or Aunt Edda'll sting me herself.\"","\"I should've been legging it {to} ages ago. Grand chat, though!\"","\"Right, I'm off {to}. Don't tell anyone I ran.\" He laughs and bolts."], plain: ["\"Got to dash. There's honey somewhere that needs eating.\" He laughs and goes.","\"I'd stay, honest, but I'm late for something I'm not looking forward to.\" He hurries off, grinning."], duel: ["\"Grand game! You've the patience of a queen.\" He laughs. \"Now I have to get {to}.\""] },
+  odhran: { to: ["\"Ah, the time's gone and got away from me, like the fish. I have to get {to}.\"","\"I should've been wandering {to} a while ago. The fish'll understand. They always do.\"","\"Well now, off I go {to}. Lovely talk. Lovely.\""], plain: ["\"I have to go. The fish will be wondering where I've got to.\"","\"Tea's gone cold, and so's my excuse. I must be off.\" He gathers his rod and ambles away."], duel: ["\"Lovely game, win or lose. I never mind either.\" He beams. \"Now I have to get {to}.\""] },
+  senna: { to: ["\"Minute's up. I have to get {to}.\" She checks her stopwatch and is off at a brisk walk.","\"I should be striding {to} by now. No excuses, not even mine.\"","\"Late! I hate late. I'm going {to}.\""], plain: ["\"I have to go. Two hundred strokes' worth of walking.\"","\"No excuses. I'm going.\" She checks the watch and goes."], duel: ["\"Good game. Quick. I like quick.\" She checks her watch. \"Now I have to get {to}.\""] },
+  morwenna: { to: ["\"Lord, the time! I have to get {to}, Bramble. You're Bramble, aren't you?\"","\"I should've been heading {to} long since. Clover'll be wandering again.\"","\"Off I go {to}, my lovely. Mind the gate.\""], plain: ["\"Got to go, Thistle. No, never mind. Got to go!\"","\"Seventy sheep and one of me. I must be off!\""], duel: ["\"Good game, Buttercup! That's your name, isn't it?\" She laughs. \"Now I have to get {to}.\""] },
+  ilse: { to: ["\"I am late. Again. I must go {to}.\"","\"I should have been walking {to} already. The cliff will not wait. Well, it will. I won't.\"","\"Enough. I'm heading {to}.\" She squints at Rowan as if mixing his color, then leaves."], plain: ["\"I must go. The light is wrong, and I am wronger.\"","\"Time to go. If you see a sketch flying, it's mine.\""], duel: ["\"Not bad. Your play has a difficult green in it.\" She stands. \"Now I must go {to}.\""] },
+  halvard: { to: ["\"Departure overdue. I must get {to}.\"","\"I should be underway {to} by now. Stroke.\" He makes a mark in his book and rises.","\"Halvard, outbound, late. I'm heading {to}.\""], plain: ["\"Departure. Mine. Stroke.\" He marks his tally and leaves.","\"I must go. The ships will pass without me, but someone must count them.\""], duel: ["\"Good game. I have it written down.\" He makes a stroke. \"Now I must go {to}.\""] },
+  greer: { to: ["\"Late. Lima Alpha Tango Echo. I have to get {to}. Over and out.\"","\"I should've been heading {to} already. Signing off. Over.\"","\"Message received: time's up. I'm going {to}. Out.\""], plain: ["\"Got to go. Greer, out.\"","\"Duty calls on another frequency. Over.\""], duel: ["\"Good game, copy that. Over.\" She tucks her cards away. \"Now I've got to get {to}. Out.\""] },
+  runa: { to: ["\"Ach, the time! I must go {to}.\"","\"I should be heading {to} already. The volcano can wait. It always does.\"","\"Enough talk, more walking. I'm going {to}.\""], plain: ["\"I must go. Five samples, unlabeled. I could cry.\"","\"Time's up. Like a volcano: dramatic, then gone.\" She grins and leaves."], duel: ["\"Good game! Denser than I expected.\" She grins. \"Now I must go {to}.\""] },
+  cormac: { to: ["\"Grand. Your name's in the book. Mine says I'm late. I have to get {to}.\"","\"I should've been heading {to} a while back. Writing that down now.\"","\"Destination? Mine, I mean. I'm off {to}.\""], plain: ["\"I have to go. Mind your boots on the way down.\"","\"Time's up. The book needs me.\" He tucks it under his arm and goes."], duel: ["\"Good game. That's going in the book.\" He scribbles. \"Now I have to get {to}.\""] },
+  linnea: { to: ["\"It is late. Like the day he got away. I must go {to}.\"","\"I should have been heading {to} already. He's still out there, you know.\"","\"I'm going {to}. Next time I tell you how long he was.\" She holds her hands apart, then lets them drop."], plain: ["\"I must go. He's waiting. Or not. Nine years.\"","\"Time to go. Bait to choose.\""], duel: ["\"A good game. It almost got away from you.\" She smiles. \"I must go {to}.\""] },
+  barnaby: { to: ["\"I do apologize, but regulations require me to go {to}.\"","\"I should have proceeded {to} a quarter of an hour ago. My apologies.\"","\"Terribly sorry, I need to get {to}.\" He consults his watch, nods to himself, and goes."], plain: ["\"Duty calls, I'm afraid. Do mind the chain.\"","\"I must go. It's only proper.\""], duel: ["\"A most correct game. Every move by the regulations.\" He stands. \"Now I must go {to}.\""] },
+  petra: { to: ["\"I must go {to}. The register does not wait.\"","\"I should already be walking {to}. I will note it on my own form.\"","\"We will finish this later. Now I am going {to}.\" Stamp. She closes her book."], plain: ["\"I must leave. That is complete.\" She stamps a blank page and goes.","\"Time is a field I have filled in. I must go.\""], duel: ["\"A well-played game. Entered and stamped.\" She rises. \"Now I must get {to}.\""] },
+  wilf: { to: ["\"Eh, young'un, Parsnip says I'm late. I have to get {to}.\"","\"I should've been trotting {to} two cups of tea ago.\"","\"Right, I'm off {to}. Parsnip knows the way, even if I don't.\""], plain: ["\"Got to go, young'un. Parsnip's giving me that look.\"","\"Time to go. A pony doesn't wait on chatter.\""], duel: ["\"Grand game, young'un! Parsnip enjoyed it.\" He chuckles. \"Now I have to get {to}.\""] },
+  xavi: { to: ["\"Breaking news: I'm late! I have to get {to}.\"","\"I should've been heading {to} already. This chat was mint with a hint of chili.\"","\"Gotta run {to} before everything melts, including me.\""], plain: ["\"I must go! You taste like a summer storm today, by the way.\"","\"Off I go! Tomorrow's flavor won't invent itself.\""], duel: ["\"That game? Salted caramel. Sweet, then a bite.\" He laughs. \"Now I have to get {to}.\""] },
+  ansel: { to: ["\"Wind's turned. ... So should I. I have to get {to}.\"","\"I should've been walking {to} some time ago. ... Slow as the mill.\"","\"Well. ... I'm going {to}.\" He licks a finger, holds it up, and nods at the result."], plain: ["\"I must go. ... The weather and I have an arrangement.\"","\"Time. ... Mind the sails.\" He turns and goes."], duel: ["\"A ruling is a ruling. ... Good game.\" He rises. \"I must go {to}.\""] },
+  hattie: { to: ["\"Lord, look at the time! I have to get {to}. OI, PECKSNIFF, OFF THAT POST!\" She's off.","\"I should've been stomping {to} ages ago. The crows'll have held a meeting by now.\"","\"Right, I'm off {to}. Mind the crows. They mind you.\""], plain: ["\"Got to go. Corn won't guard itself.\" She strides off, shaking a fist at the sky.","\"Time's up! The crows are plotting and I'm missing it.\""], duel: ["\"Not bad! Smarter than a crow, nearly.\" She laughs. \"Now I have to get {to}.\""] }
+});
+</script>
+
+<script>/* 92-farewell.js */
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+// ABSCHIED BEI ZEITSCHWELLE (geschlossenes Modul). Story-Autoren müssen diese Datei NICHT lesen.
+// Spielgestalter 8.12.2026: „Wenn man mit einem NPC interagiert und durch diese Interaktion (inklusive durch ein Duell) ein
+//   Time-Threshold überschritten wird, nach dem der NPC woanders sein sollte, soll er sich aktiv von einem verabschieden statt einfach
+//   weg zu sein! Eine Nachricht (personalisiert, situationsabhängig, wahlweise mit oder ohne Erwähnung des Zielorts) und ein
+//   physisches Weggehen bis aus dem Sichtfeld des Spielers, ehe die Figur verschwindet.“
+//
+// WIE ES GREIFT (Engine, _tail.html: farewellStart/farewellCheck/farewellWalk in conversation()):
+//   · Beim Ansprechen einer Figur auf der Karte merkt sich die Engine ihren Platz (Objekt, Kachel) und die Uhrzeit.
+//   · Am Ende des Gesprächs (nach allen Szenen und Ereignissen, auch nach einem Duell): Steht sie jetzt NICHT mehr dort, und hätte sie
+//     mit derselben Spiellage zur Startzeit noch dort gestanden (also nur die Uhr ist schuld, kein Flag/keine Szene), verabschiedet
+//     sie sich mit einer Zeile aus diesem Modul und geht auf der Karte sichtbar weg (zur Tür bzw. zum Kartenrand in Richtung ihres
+//     neuen Platzes, sonst weg von Rowan), bis sie aus dem Bild ist; erst dann verschwindet sie. Klick oder Taste kürzt ab.
+//   · Nicht bei einem harten Schnitt (Tagesende, Schwarzblende mit Ortswechsel), nicht bei Begleitern, nicht wenn sie schon in der
+//     Szene gegangen ist (dann nur das Weggehen auf der Karte), nicht wenn Rowan den Ort gewechselt hat (dann nur die Zeile).
+// ZEILEN: 92-farewell-lines.js (STORY.farewellLines[id] = { to: [3 mit {to}], plain: [2], duel: [1] } in der Stimme jeder Figur);
+//   fehlt eine Figur, nimmt line() die allgemeinen Zeilen unten (DEF).
+// SCHNITTSTELLE: STORY.farewell.line(id, s, { lid, duel }) → Text · STORY.farewell.to(s, id, lid) → „to the Library“ / „home“ / null.
+//   Situation: nach einem Duell die duel-Zeile; sonst mit Ziel (2 von 3 Malen, wenn eins bekannt ist) oder ohne; reihum je Figur
+//   (vars.fw_<id>), damit sich nichts sofort wiederholt.
+// ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+(function(world, scene){
+const W = STORY.world;
+const V = (s) => s.vars || (s.vars = {});
+const LATE = (s) => s.minutes >= 1260 || s.minutes < 300;
+// Zielort als Wendung mit Präposition („home“, „to bed“, „to the Library“, „back to my room“); null = nicht nennen
+const ROOMS = /^(commons_room|rare_room|spectral_suite|rare_common_room|spectral_lobby|rare_lobby)$/;
+const SPECIAL = {
+  cafeteria: () => "to the Mess",
+  commons_kitchen: (s) => s.minutes >= 1080 && s.minutes < 1170 ? "to Mama's for supper" : "to Mama's kitchen",
+  commons_beach: (s) => LATE(s) ? "back to the row" : "down to the Commons",
+  bonfire_pit: () => "down to the fire",
+  bar: () => "to the Mulligan",
+  duel_terraces: () => "up to the Terraces",
+  library: () => "to the Library",
+  great_arena: () => "to the Arena"
+};
+function to(s, id, lid){
+  if (!lid) return null;
+  try { if (STORY.homes && STORY.homes.at && STORY.homes.at(id, s)) return LATE(s) ? "to bed" : "home"; } catch (e) {}
+  if (ROOMS.test(lid)) return LATE(s) ? "to bed" : "back to my room";
+  if (SPECIAL[lid]) return SPECIAL[lid](s);
+  const loc = W.locations[lid]; if (!loc || !loc.name) return null;
+  let n = String(loc.name).replace(/\s*\(.*?\)\s*/g, " ").split(" — ")[0].trim();
+  if (!n || /^A /.test(n)) return null;
+  if (/^The /.test(n)) n = "the " + n.slice(4);
+  return "to " + n;
+}
+// Allgemeine Zeilen (Figuren ohne eigenen Eintrag)
+const DEF = {
+  to: ["\"Is that the time? Sorry, I have to get {to}. We'll finish this another day.\"",
+    "\"Oh, no. I was meant to be heading {to} ten minutes ago.\" An apologetic wave, already moving.",
+    "\"I'll have to run {to}, sorry. Good talking, Rowan.\""],
+  plain: ["\"Sorry, I've lost track of the time completely. I have to go.\"",
+    "\"That's me late. Another time, Rowan.\" And off, at a pace just short of running."],
+  duel: ["\"Good game. Really. And now I'm late, so I have to run.\""]
+};
+const LINES = () => STORY.farewellLines || {};
+function line(id, s, ctx){
+  ctx = ctx || {};
+  const L = LINES()[id] || DEF, dest = to(s, id, ctx.lid), v = V(s), k = "fw_" + id, n = v[k] || 0;
+  v[k] = n + 1;
+  const ok = (t) => t && (t.indexOf("{to}") < 0 || !!dest);
+  let pool = [];
+  if (ctx.duel) pool = (L.duel || DEF.duel).filter(ok);
+  if (!pool.length && dest && n % 3 !== 2) pool = (L.to || DEF.to).filter(ok);
+  if (!pool.length) pool = (L.plain || DEF.plain).filter(ok);
+  if (!pool.length) pool = DEF.plain;
+  const t = pool[n % pool.length];
+  return t.replace("{to}", dest || "");
+}
+STORY.farewell = { line, to, DEF };
 
 })(defineWorld, defineScene);</script>
 
@@ -88466,6 +89072,8 @@ TV.sightings = (s) => {
 </script>
 
 <script>/* 97-rally.js */
+// GESCHLOSSENES MODUL „Rallye“ (97-rally.js und 97a…97t). Story-Autoren müssen diese Dateien NICHT lesen. Schnittstelle (nur lesen):
+//   STORY.rally.done(s) · live(s) · rank(s) Platz von Rowans Team · marbles(s) · tokens(s) · DAY, TEAM (Rowans Team). Alles andere ist intern.
 // ERSTSEMESTER-RALLYE („Town Rally“, Tag 2 ab 16:00, Port Mulligan; angekündigt um 14:00, Inya holt Rowan um 15:50 ab) — KERN. Spielgestalter 6.12.2026 (Planung im Gespräch):
 //   · Alte Stadttradition: Die First-Years werden zu Teams GELOST (alle Kragenfarben gemischt) und sammeln Murmeln aus Lavaglas an
 //     Stationen in der Stadt. Ein POOL von zehn Stationen, FÜNF beliebige reichen. Wer an einer Station nie weiterkommt, nimmt eine andere.
@@ -92119,6 +92727,15 @@ function noteDepartures(l){ try {
 } catch (e) { console.error('[Kampagne] Abgang:', e); } }
 function applyDepartures(keep){ if (!goneNext.size) return; actors = actors.filter(a => a === keep || !goneNext.has(a));
   for (const a of goneNext) { if (a === keep) continue; delete stayUntil[a]; convKeep.delete(a); } goneNext.clear(); }
+// Harter Schnitt (Spielgestalter 8.12.2026: „Bei jedem harten Szenenwechsel, etwa einem neuen Tag, sollen alle Figuren on-screen
+// entfernt werden“): Tagesende (afterScene), io.fx('daybreak'), ein Ortswechsel bei Schwarzblende (fadeout … goto) und jeder Zeitsprung
+// von vier Stunden oder mehr zwischen zwei Textboxen (Nacht durchgeschlafen, run-Schritt mit s.day + 1) räumen die Bühne. Wer danach
+// spricht oder per show/enter auftritt, steht wieder da. Mitternacht in einem laufenden Gespräch (addTime) ist kein Schnitt.
+let stageClock = null, blackout = false;
+const stageNow = () => (S ? S.day * 1440 + S.minutes : null);
+let stageCuts = 0;   // zählt harte Schnitte (Abschied bei Zeitschwelle: nach einem Schnitt kein Abschied)
+function clearStage(){ stageCuts++; actors = []; for (const k of Object.keys(stayUntil)) delete stayUntil[k]; convKeep = new Set(); goneNext.clear(); speakerId = null; stageClock = stageNow(); renderConv(); }
+function stageCheck(){ const t = stageNow(); if (t == null) return; if (stageClock != null && Math.abs(t - stageClock) >= 240 && actors.length) clearStage(); stageClock = t; }
 function expireActors(cur){ const n = actors.length; actors = actors.filter(a => a === cur || convKeep.has(a) || (stayUntil[a] || -1) >= hist.length || ((hist.length - (lastSpoke[a] || 0)) <= 8 && !(sceneLines.length && linesLeft(a) === 0))); return actors.length !== n; }
 function renderConv(){
   const box = $('cactors'); box.innerHTML = '';
@@ -92323,7 +92940,7 @@ function say(l){
     if (l.speaker && l.speaker !== 'rowan' && !l.name && !l.alias && !met(l.speaker)) { S.named = S.named || {}; S.named[l.speaker] = 1; }
     speakerId = l.speaker && l.speaker !== 'rowan' ? l.speaker : ((l.speaker === 'rowan' || l.think) ? '__rowan' : null);
     if (view === 'cut' && CMAP && CMAP.cutActive) CMAP.cutSpeaker(l.speaker === 'rowan' || l.think ? 'rowan' : (l.speaker || null));
-    applyDepartures(speakerId && speakerId !== '__rowan' ? spriteOf(speakerId) : null);
+    stageCheck(); applyDepartures(speakerId && speakerId !== '__rowan' ? spriteOf(speakerId) : null);
     if (speakerId && speakerId !== '__rowan') { addActor(speakerId); markSeen(speakerId); spoke(speakerId); }
     expireActors(speakerId);
     renderConv();
@@ -92340,7 +92957,7 @@ function markSeen(id){ if (!DATA.people[id]) return; if (!S.seen) S.seen = {}; i
 async function choose(c){
   if (c.prompt) await say({ text: c.prompt });   // der Prompt ist eine eigene Textbox; danach kommt nur die Liste
   return new Promise(res => {
-    applyDepartures(null);
+    stageCheck(); applyDepartures(null);
     const box = $('choices'); box.innerHTML = ''; box.classList.remove('cardpick'); review = null; speakerId = null; renderConv(); affNow = {};
     clearTimeout(typeTimer); typingDone = true;
     c.options.forEach((o, i) => { const b = document.createElement('button'); const who = (o.who || []).filter(met).map(w => callName(w)); b.innerHTML = renderSegs(parseInline(sub(o.text)), 9999) + ((o.hint || who.length) ? '<small>' + esc((who.length ? 'with ' + who.join(', ') : '') + (who.length && o.hint ? ' · ' : '') + (o.hint || '')) + '</small>' : ''); b.onclick = (e) => { e.stopPropagation(); unlockAudio(); sfx('ui_click', .4); box.innerHTML = ''; box.classList.remove('cardpick'); $('box').classList.remove('cardpick'); res(i); }; box.appendChild(b); });
@@ -92401,13 +93018,13 @@ const io = {
   state: () => S, mutate, sleep, say, choose, addTime, popup,
   setBg(n){ if (hist.length === convStartHist) setBg(n); else sceneBg(n); },   // vor der ersten Zeile: nur das Bild, Figuren bleiben
   clearActors(){ actors = []; renderConv(); },
-  enter(id){ const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = hist.length + 3; addActor(sp); markSeen(sp); },
+  enter(id){ stageCheck(); const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = hist.length + 3; addActor(sp); markSeen(sp); },
   skipped(step){ skipSays(step); },
-  show(ids, n){ for (const id of [].concat(ids)) { const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = Math.max(stayUntil[sp] || -1, hist.length + Math.max(1, n || 2) - 1); addActor(sp); markSeen(sp); } },
+  show(ids, n){ stageCheck(); for (const id of [].concat(ids)) { const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = Math.max(stayUntil[sp] || -1, hist.length + Math.max(1, n || 2) - 1); addActor(sp); markSeen(sp); } },
   exit(ids){ const sp = [].concat(ids).map(spriteOf); actors = actors.filter(a => !sp.includes(a)); for (const a of sp) { delete stayUntil[a]; convKeep.delete(a); goneNext.delete(a); } renderConv(); },
   move(){}, face(){}, dim(){}, music(n){ if (MUSIC[n]) { musicOverride = true; setMusic(n); } },
   // fx als Funktion: Zwischenszene auf der Karte, (CUT, S) => Promise (siehe CUT unten)
-  fx: async (name, ms) => { if (typeof name === 'function') { try { await name(CUT, S); } catch (e) { console.error('[Kampagne] fx warf:', e); } return; } const f = $('fade'); if (name === 'fadeout') { f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); $('box').classList.add('overfade'); } else if (name === 'fadein') { $('box').classList.remove('overfade'); f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'daybreak') { try { await daybreak(); } catch (e) { console.error('[Kampagne] daybreak:', e); $('box').classList.remove('overfade'); f.classList.remove('on'); } } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
+  fx: async (name, ms) => { if (typeof name === 'function') { try { await name(CUT, S); } catch (e) { console.error('[Kampagne] fx warf:', e); } return; } const f = $('fade'); if (name === 'fadeout') { blackout = true; f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); $('box').classList.add('overfade'); } else if (name === 'fadein') { blackout = false; $('box').classList.remove('overfade'); f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'daybreak') { blackout = false; clearStage(); try { await daybreak(); } catch (e) { console.error('[Kampagne] daybreak:', e); $('box').classList.remove('overfade'); f.classList.remove('on'); } } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
   applyReward: async (r) => { mutate(s => { if (r.coins) s.coins = Math.max(0, s.coins + r.coins); for (const f of r.flags || []) s.flags[f] = true; }); },
   duel: (step) => new Promise(res => {
     $('spk').hidden = false; $('spk').textContent = 'DUEL'; $('txt').className = '';
@@ -92424,7 +93041,7 @@ const io = {
   deckEdit: async () => {},
   gameOver: async (t) => { await new Promise(res => showPanel('The end of this build', '<pre>' + esc(t || '') + '</pre>', res)); },
   playScene: (id, nested) => playScene(id, nested),
-  goTo: async (id, cost) => travel(id, cost, true),
+  goTo: async (id, cost) => { if (blackout && id !== S.location) clearStage(); return travel(id, cost, true); },
   mapTo: async (t) => { if (CMAP && t && CMAP.D.maps[t[0]]) pendingMapTo = t.slice(0, 3); },
 };
 const runner = cmpMakeRunner(io);
@@ -92476,7 +93093,7 @@ function arriveScene(){ const loc = W.locations[S.location] || {}, arr = loc.onA
 const hasPending = () => dayEndDue() || !!pickEvent();
 async function afterScene(){
   const de = W.dayEnd;
-  if (dayEndDue()) { cutPoint(); save(); if (de.scene && STORY.scenes[de.scene]) await playScene(de.scene, true); else mutate(s => { s.day++; s.minutes = cmpTime(de.wake, 420); }); if (de.location) mutate(s => { s.location = de.location; }); }
+  if (dayEndDue()) { cutPoint(); save(); clearStage(); if (de.scene && STORY.scenes[de.scene]) await playScene(de.scene, true); else mutate(s => { s.day++; s.minutes = cmpTime(de.wake, 420); }); if (de.location) mutate(s => { s.location = de.location; }); }
   let guard = 0, ev;
   // Automatische Szene (Ansage, Rundenende …): wer noch auf der Bühne steht, geht vorher ab
   // Ausnahme: Spricht man gerade mit jemandem, den die Szene in `keepTalk` nennt, bleibt er stehen (die Szene spielt dann aus dem Gespräch heraus, siehe TALKING).
@@ -92484,7 +93101,7 @@ async function afterScene(){
     cutPoint(); save();   // Speicherpunkt: Neuladen spielt dieses Ereignis von vorn
     mutate(s => { s.eventsDone[ev.id || ev.scene] = true; });
     const sc = STORY.scenes[ev.scene], bleibt = sc && Array.isArray(sc.keepTalk) && convWith && sc.keepTalk.indexOf(convWith) >= 0 && actors.indexOf(convWith) >= 0 ? convWith : null;
-    actors = bleibt ? [bleibt] : []; speakerId = null; convKeep = new Set(bleibt ? [bleibt] : []); renderConv(); await playScene(ev.scene, true);
+    actors = bleibt ? [bleibt] : []; speakerId = null; convKeep = new Set(bleibt ? [bleibt] : []); stageClock = stageNow(); renderConv(); await playScene(ev.scene, true);
   }
 }
 // Mit wem das laufende Gespräch geführt wird (Sprite-ID; null bei Ortswechsel, Warten, Aktionen). Szenen fragen es über TALKING(id) ab (05-helpers).
@@ -92492,16 +93109,82 @@ let convWith = null;
 // Ein Gespräch: Überblendung ins Gespräch, Szene(n) spielen, danach zurück zur Karte.
 // keepLoc: Ort, an dem Rowan nach dem Gespräch weiterläuft; steht er dort noch, kehrt er auf den Pixel zurück (kein Teleport zum Ortsanfang).
 let convStartHist = -1;
+// ───────── Abschied bei Zeitschwelle (92-farewell.js; Spielgestalter 8.12.2026) ─────────
+// Läuft ein Gespräch (oder ein Duell darin) über die Uhrzeit hinaus, zu der die angesprochene Figur woanders sein sollte, sagt sie
+// tschüss (STORY.farewell.line) und geht auf der Karte sichtbar weg, bis sie aus dem Bild ist; erst dann verschwindet sie.
+// Nur, wenn allein die Uhr schuld ist: mit der Spiellage von jetzt, aber der Uhrzeit vom Gesprächsbeginn stünde sie noch dort.
+let convObj = null;   // das angesprochene Kartenobjekt (talkTo)
+const castOf = (sprite) => (W.cast[sprite] ? sprite : (Object.keys(W.cast).find(k => spriteOf(k) === sprite) || sprite));
+function farewellStart(){
+  try {
+    const o = convObj; if (!o || !o.sprite || !o.id || !S) return null;
+    let tile = null; try { const p = CMAP && CMAP.peopleNow ? CMAP.peopleNow().find(q => q.id === o.id) : null; if (p) tile = [p.map, p.tx, p.ty]; } catch (e) {}
+    return { obj: o.id, sprite: o.sprite, id: castOf(o.sprite), day: S.day, min: S.minutes, loc: S.location, cuts: stageCuts, duel: io.lastDuel || null, tile };
+  } catch (e) { return null; }
+}
+function farewellCheck(fw, keepLoc){
+  try {
+    if (!fw || !S || fw.cuts !== stageCuts) return null;
+    if (S.flags['follow_' + fw.sprite]) return null;
+    const here = (list) => list.find(p => p.who === fw.sprite && (p.id === fw.obj || (fw.tile && p.near && p.near[0] === fw.tile[0] && Math.abs(p.near[1] - fw.tile[1]) + Math.abs(p.near[2] - fw.tile[2]) <= 2)));
+    const now = mapPeople().filter(p => p.who === fw.sprite);
+    if (here(now)) return null;
+    const keep = [S.day, S.minutes]; let then = false;
+    try { S.day = fw.day; S.minutes = fw.min; then = !!here(mapPeople()); } finally { S.day = keep[0]; S.minutes = keep[1]; }
+    if (!then) return null;   // weg wegen Spiellage (Flags, Szene), nicht wegen der Uhr
+    let destMap = null; try { const d = CMAP && CMAP.placeDry ? CMAP.placeDry(peopleSpec(now)).find(q => q.who === fw.sprite) : null; if (d) destMap = d.map; } catch (e) {}
+    const stays = S.location === fw.loc && keepLoc != null && S.location === keepLoc;
+    return Object.assign({}, fw, { lid: now[0] ? now[0].place : null, destMap, duelNow: !!io.lastDuel && io.lastDuel !== fw.duel, onStage: actors.includes(fw.sprite), walk: stays && !!fw.tile });
+  } catch (e) { console.warn('[Kampagne] Abschied:', e); return null; }
+}
+async function farewellSay(fg){
+  if (!fg.onStage || !STORY.farewell || !STORY.farewell.line) return;
+  let text = ''; try { text = STORY.farewell.line(fg.id, S, { lid: fg.lid, duel: fg.duelNow }); } catch (e) { console.warn(e); }
+  if (!text) return;
+  await say({ speaker: fg.id, text, alias: met(fg.id) ? undefined : aliasName(fg.id), stay: fg.id });
+}
+// Ziel des Weggehens: die Tür bzw. der Kartenrand zur Karte ihres neuen Platzes; sonst der Rand, der von Rowan weg liegt
+function farewellExit(fg, me){
+  const A = CMAP.A, [_, x, y] = fg.tile, cl = (v, n) => Math.max(1, Math.min(n - 2, v));
+  if (fg.destMap && fg.destMap !== A.id) {
+    const d = (A.doors || []).find(d => d[2] === fg.destMap); if (d) return [d[0], d[1]];
+    for (const [k, v] of Object.entries(A.exits || {})) if (v === fg.destMap) return k === 'W' ? [0, y] : k === 'E' ? [A.w - 1, y] : k === 'N' ? [x, 0] : [x, A.h - 1];
+  }
+  // Innenraum (A.inside): zum Ausgang am unteren Rand (Fußmatte bei spawn[0]) hinaus
+  if (A.inside && A.spawn) return [A.spawn[0], A.h - 1];
+  // sonst ohne Kartenränder nach draußen: durch die nächste Tür hinaus
+  const doors = A.doors || [], inner = !Object.keys(A.exits || {}).length;
+  if (inner && doors.length) { let best = doors[0], bd = Infinity; for (const d of doors) { const k = Math.abs(d[0] - x) + Math.abs(d[1] - y); if (k < bd) { bd = k; best = d; } } return [best[0], best[1]]; }
+  const dx = x - me[0], dy = y - me[1];
+  if (Math.abs(dx) >= Math.abs(dy)) return [dx >= 0 ? cl(x + 26, A.w) : cl(x - 26, A.w), y];
+  return [x, dy >= 0 ? cl(y + 20, A.h) : cl(y - 20, A.h)];
+}
+async function farewellWalk(fg, pos, toMap){
+  try {
+    const me = [Math.floor(pos.x / 16), Math.floor((pos.y - 1) / 16)];
+    await CUT.start({ map: pos.map, at: me, actors: [{ id: fg.sprite, at: [fg.tile[1], fg.tile[2]] }] });
+    const to = farewellExit(fg, me);
+    let off = null; const skip = new Promise(r => { off = () => { removeEventListener('pointerdown', off, true); removeEventListener('keydown', off, true); r(); }; setTimeout(() => { addEventListener('pointerdown', off, true); addEventListener('keydown', off, true); }, 250); });
+    const gone = new Promise(r => { let n = 0; const tick = () => { n++; if (!CMAP.cutActive || (n > 6 && CMAP.cutSeen && !CMAP.cutSeen(fg.sprite))) { r(); return; } setTimeout(tick, 100); }; setTimeout(tick, 100); });
+    await Promise.race([CMAP.cutGroup([fg.sprite], to, { speed: 2 }), gone, sleep(8000), skip]); off();
+    CUT.remove(fg.sprite);
+  } catch (e) { console.warn('[Kampagne] Abschied (Weg):', e); }
+  if (CMAP && CMAP.cutActive) await cutLeave(toMap); else await fade(toMap);
+}
 async function conversation(fn, preset, keepLoc, instantBg, replay){
   if (busy) return; markPos(); cutPoint(replay); busy = true; save(); updateBar(); convStartHist = hist.length;
   const pos = CMAP && view === 'map' ? { map: CMAP.A.id, x: CMAP.P.x, y: CMAP.P.y } : null;
   convKeep = new Set(preset || []);
-  const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; hereLoc = S.location; hereView = talkView ? null : talkConv ? indoorTalkBg() : (roomBg() || outdoorStaleBg()); setBg(instantBg || talkView || hereView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); };
+  const enterConv = async () => { stageClock = stageNow(); blackout = false; actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; hereLoc = S.location; hereView = talkView ? null : talkConv ? indoorTalkBg() : (roomBg() || outdoorStaleBg()); setBg(instantBg || talkView || hereView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); };
   if (instantBg) await enterConv(); else await fade(enterConv);   // instantBg: Szene beim Betreten einer Karte – gleich ihr Bild, keine Abblende
+  const fw = farewellStart();
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
+  const fg = farewellCheck(fw, keepLoc); convObj = null;
+  if (fg) { try { await farewellSay(fg); } catch (e) { console.warn(e); } }
   convWith = null; talkConv = false; talkView = null; talkAt = null; hereView = null; hereLoc = null;
   const toMap = () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); $('box').classList.remove('choosing', 'picklive', 'cardpick', 'overfade'); setView('map'); syncMap(pos, keepLoc); };
-  if (CMAP && CMAP.cutActive && view === 'cut') await cutLeave(toMap);   // Zwischenszene auf der Karte: die Leute gehen auseinander, dann Raster-Übergang
+  if (fg && fg.walk && pos && view === 'conv' && !(CMAP && CMAP.cutActive) && CMAP && CMAP.cutSeen) await farewellWalk(fg, pos, toMap);   // Abschied: sichtbar weggehen
+  else if (CMAP && CMAP.cutActive && view === 'cut') await cutLeave(toMap);   // Zwischenszene auf der Karte: die Leute gehen auseinander, dann Raster-Übergang
   else { if (CMAP && CMAP.cutActive) CUT.end(); await fade(toMap); }   // eine Zwischenszene endet spätestens mit dem Gespräch
   busy = false; cutSnap = null; save(); locationMusic(); refresh();
 }
@@ -92520,7 +93203,7 @@ async function talkTo(o){
   const hier = !!(o.at && o.at !== S.location && !o.free && o.spot && CMAP && CMAP.A && o.spot[0] === CMAP.A.id && !nah(o.at, S.location));
   if (hier) mutate(s => { s.location = o.at; if (s.known.indexOf(o.at) < 0) s.known.push(o.at); });
   const walk = !!(o.at && o.at !== S.location && !o.free && !nah(o.at, S.location));
-  convWith = sprite || null; talkConv = !walk; talkAt = walk ? null : (o.at || null);
+  convWith = sprite || null; talkConv = !walk; talkAt = walk ? null : (o.at || null); convObj = o;
   await conversation(async () => {
     let alone = false;
     if (walk) {

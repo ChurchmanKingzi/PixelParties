@@ -301,6 +301,15 @@ function noteDepartures(l){ try {
 } catch (e) { console.error('[Kampagne] Abgang:', e); } }
 function applyDepartures(keep){ if (!goneNext.size) return; actors = actors.filter(a => a === keep || !goneNext.has(a));
   for (const a of goneNext) { if (a === keep) continue; delete stayUntil[a]; convKeep.delete(a); } goneNext.clear(); }
+// Harter Schnitt (Spielgestalter 8.12.2026: „Bei jedem harten Szenenwechsel, etwa einem neuen Tag, sollen alle Figuren on-screen
+// entfernt werden“): Tagesende (afterScene), io.fx('daybreak'), ein Ortswechsel bei Schwarzblende (fadeout … goto) und jeder Zeitsprung
+// von vier Stunden oder mehr zwischen zwei Textboxen (Nacht durchgeschlafen, run-Schritt mit s.day + 1) räumen die Bühne. Wer danach
+// spricht oder per show/enter auftritt, steht wieder da. Mitternacht in einem laufenden Gespräch (addTime) ist kein Schnitt.
+let stageClock = null, blackout = false;
+const stageNow = () => (S ? S.day * 1440 + S.minutes : null);
+let stageCuts = 0;   // zählt harte Schnitte (Abschied bei Zeitschwelle: nach einem Schnitt kein Abschied)
+function clearStage(){ stageCuts++; actors = []; for (const k of Object.keys(stayUntil)) delete stayUntil[k]; convKeep = new Set(); goneNext.clear(); speakerId = null; stageClock = stageNow(); renderConv(); }
+function stageCheck(){ const t = stageNow(); if (t == null) return; if (stageClock != null && Math.abs(t - stageClock) >= 240 && actors.length) clearStage(); stageClock = t; }
 function expireActors(cur){ const n = actors.length; actors = actors.filter(a => a === cur || convKeep.has(a) || (stayUntil[a] || -1) >= hist.length || ((hist.length - (lastSpoke[a] || 0)) <= 8 && !(sceneLines.length && linesLeft(a) === 0))); return actors.length !== n; }
 function renderConv(){
   const box = $('cactors'); box.innerHTML = '';
@@ -505,7 +514,7 @@ function say(l){
     if (l.speaker && l.speaker !== 'rowan' && !l.name && !l.alias && !met(l.speaker)) { S.named = S.named || {}; S.named[l.speaker] = 1; }
     speakerId = l.speaker && l.speaker !== 'rowan' ? l.speaker : ((l.speaker === 'rowan' || l.think) ? '__rowan' : null);
     if (view === 'cut' && CMAP && CMAP.cutActive) CMAP.cutSpeaker(l.speaker === 'rowan' || l.think ? 'rowan' : (l.speaker || null));
-    applyDepartures(speakerId && speakerId !== '__rowan' ? spriteOf(speakerId) : null);
+    stageCheck(); applyDepartures(speakerId && speakerId !== '__rowan' ? spriteOf(speakerId) : null);
     if (speakerId && speakerId !== '__rowan') { addActor(speakerId); markSeen(speakerId); spoke(speakerId); }
     expireActors(speakerId);
     renderConv();
@@ -522,7 +531,7 @@ function markSeen(id){ if (!DATA.people[id]) return; if (!S.seen) S.seen = {}; i
 async function choose(c){
   if (c.prompt) await say({ text: c.prompt });   // der Prompt ist eine eigene Textbox; danach kommt nur die Liste
   return new Promise(res => {
-    applyDepartures(null);
+    stageCheck(); applyDepartures(null);
     const box = $('choices'); box.innerHTML = ''; box.classList.remove('cardpick'); review = null; speakerId = null; renderConv(); affNow = {};
     clearTimeout(typeTimer); typingDone = true;
     c.options.forEach((o, i) => { const b = document.createElement('button'); const who = (o.who || []).filter(met).map(w => callName(w)); b.innerHTML = renderSegs(parseInline(sub(o.text)), 9999) + ((o.hint || who.length) ? '<small>' + esc((who.length ? 'with ' + who.join(', ') : '') + (who.length && o.hint ? ' · ' : '') + (o.hint || '')) + '</small>' : ''); b.onclick = (e) => { e.stopPropagation(); unlockAudio(); sfx('ui_click', .4); box.innerHTML = ''; box.classList.remove('cardpick'); $('box').classList.remove('cardpick'); res(i); }; box.appendChild(b); });
@@ -583,13 +592,13 @@ const io = {
   state: () => S, mutate, sleep, say, choose, addTime, popup,
   setBg(n){ if (hist.length === convStartHist) setBg(n); else sceneBg(n); },   // vor der ersten Zeile: nur das Bild, Figuren bleiben
   clearActors(){ actors = []; renderConv(); },
-  enter(id){ const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = hist.length + 3; addActor(sp); markSeen(sp); },
+  enter(id){ stageCheck(); const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = hist.length + 3; addActor(sp); markSeen(sp); },
   skipped(step){ skipSays(step); },
-  show(ids, n){ for (const id of [].concat(ids)) { const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = Math.max(stayUntil[sp] || -1, hist.length + Math.max(1, n || 2) - 1); addActor(sp); markSeen(sp); } },
+  show(ids, n){ stageCheck(); for (const id of [].concat(ids)) { const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = Math.max(stayUntil[sp] || -1, hist.length + Math.max(1, n || 2) - 1); addActor(sp); markSeen(sp); } },
   exit(ids){ const sp = [].concat(ids).map(spriteOf); actors = actors.filter(a => !sp.includes(a)); for (const a of sp) { delete stayUntil[a]; convKeep.delete(a); goneNext.delete(a); } renderConv(); },
   move(){}, face(){}, dim(){}, music(n){ if (MUSIC[n]) { musicOverride = true; setMusic(n); } },
   // fx als Funktion: Zwischenszene auf der Karte, (CUT, S) => Promise (siehe CUT unten)
-  fx: async (name, ms) => { if (typeof name === 'function') { try { await name(CUT, S); } catch (e) { console.error('[Kampagne] fx warf:', e); } return; } const f = $('fade'); if (name === 'fadeout') { f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); $('box').classList.add('overfade'); } else if (name === 'fadein') { $('box').classList.remove('overfade'); f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'daybreak') { try { await daybreak(); } catch (e) { console.error('[Kampagne] daybreak:', e); $('box').classList.remove('overfade'); f.classList.remove('on'); } } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
+  fx: async (name, ms) => { if (typeof name === 'function') { try { await name(CUT, S); } catch (e) { console.error('[Kampagne] fx warf:', e); } return; } const f = $('fade'); if (name === 'fadeout') { blackout = true; f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); $('box').classList.add('overfade'); } else if (name === 'fadein') { blackout = false; $('box').classList.remove('overfade'); f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'daybreak') { blackout = false; clearStage(); try { await daybreak(); } catch (e) { console.error('[Kampagne] daybreak:', e); $('box').classList.remove('overfade'); f.classList.remove('on'); } } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
   applyReward: async (r) => { mutate(s => { if (r.coins) s.coins = Math.max(0, s.coins + r.coins); for (const f of r.flags || []) s.flags[f] = true; }); },
   duel: (step) => new Promise(res => {
     $('spk').hidden = false; $('spk').textContent = 'DUEL'; $('txt').className = '';
@@ -606,7 +615,7 @@ const io = {
   deckEdit: async () => {},
   gameOver: async (t) => { await new Promise(res => showPanel('The end of this build', '<pre>' + esc(t || '') + '</pre>', res)); },
   playScene: (id, nested) => playScene(id, nested),
-  goTo: async (id, cost) => travel(id, cost, true),
+  goTo: async (id, cost) => { if (blackout && id !== S.location) clearStage(); return travel(id, cost, true); },
   mapTo: async (t) => { if (CMAP && t && CMAP.D.maps[t[0]]) pendingMapTo = t.slice(0, 3); },
 };
 const runner = cmpMakeRunner(io);
@@ -658,7 +667,7 @@ function arriveScene(){ const loc = W.locations[S.location] || {}, arr = loc.onA
 const hasPending = () => dayEndDue() || !!pickEvent();
 async function afterScene(){
   const de = W.dayEnd;
-  if (dayEndDue()) { cutPoint(); save(); if (de.scene && STORY.scenes[de.scene]) await playScene(de.scene, true); else mutate(s => { s.day++; s.minutes = cmpTime(de.wake, 420); }); if (de.location) mutate(s => { s.location = de.location; }); }
+  if (dayEndDue()) { cutPoint(); save(); clearStage(); if (de.scene && STORY.scenes[de.scene]) await playScene(de.scene, true); else mutate(s => { s.day++; s.minutes = cmpTime(de.wake, 420); }); if (de.location) mutate(s => { s.location = de.location; }); }
   let guard = 0, ev;
   // Automatische Szene (Ansage, Rundenende …): wer noch auf der Bühne steht, geht vorher ab
   // Ausnahme: Spricht man gerade mit jemandem, den die Szene in `keepTalk` nennt, bleibt er stehen (die Szene spielt dann aus dem Gespräch heraus, siehe TALKING).
@@ -666,7 +675,7 @@ async function afterScene(){
     cutPoint(); save();   // Speicherpunkt: Neuladen spielt dieses Ereignis von vorn
     mutate(s => { s.eventsDone[ev.id || ev.scene] = true; });
     const sc = STORY.scenes[ev.scene], bleibt = sc && Array.isArray(sc.keepTalk) && convWith && sc.keepTalk.indexOf(convWith) >= 0 && actors.indexOf(convWith) >= 0 ? convWith : null;
-    actors = bleibt ? [bleibt] : []; speakerId = null; convKeep = new Set(bleibt ? [bleibt] : []); renderConv(); await playScene(ev.scene, true);
+    actors = bleibt ? [bleibt] : []; speakerId = null; convKeep = new Set(bleibt ? [bleibt] : []); stageClock = stageNow(); renderConv(); await playScene(ev.scene, true);
   }
 }
 // Mit wem das laufende Gespräch geführt wird (Sprite-ID; null bei Ortswechsel, Warten, Aktionen). Szenen fragen es über TALKING(id) ab (05-helpers).
@@ -674,16 +683,82 @@ let convWith = null;
 // Ein Gespräch: Überblendung ins Gespräch, Szene(n) spielen, danach zurück zur Karte.
 // keepLoc: Ort, an dem Rowan nach dem Gespräch weiterläuft; steht er dort noch, kehrt er auf den Pixel zurück (kein Teleport zum Ortsanfang).
 let convStartHist = -1;
+// ───────── Abschied bei Zeitschwelle (92-farewell.js; Spielgestalter 8.12.2026) ─────────
+// Läuft ein Gespräch (oder ein Duell darin) über die Uhrzeit hinaus, zu der die angesprochene Figur woanders sein sollte, sagt sie
+// tschüss (STORY.farewell.line) und geht auf der Karte sichtbar weg, bis sie aus dem Bild ist; erst dann verschwindet sie.
+// Nur, wenn allein die Uhr schuld ist: mit der Spiellage von jetzt, aber der Uhrzeit vom Gesprächsbeginn stünde sie noch dort.
+let convObj = null;   // das angesprochene Kartenobjekt (talkTo)
+const castOf = (sprite) => (W.cast[sprite] ? sprite : (Object.keys(W.cast).find(k => spriteOf(k) === sprite) || sprite));
+function farewellStart(){
+  try {
+    const o = convObj; if (!o || !o.sprite || !o.id || !S) return null;
+    let tile = null; try { const p = CMAP && CMAP.peopleNow ? CMAP.peopleNow().find(q => q.id === o.id) : null; if (p) tile = [p.map, p.tx, p.ty]; } catch (e) {}
+    return { obj: o.id, sprite: o.sprite, id: castOf(o.sprite), day: S.day, min: S.minutes, loc: S.location, cuts: stageCuts, duel: io.lastDuel || null, tile };
+  } catch (e) { return null; }
+}
+function farewellCheck(fw, keepLoc){
+  try {
+    if (!fw || !S || fw.cuts !== stageCuts) return null;
+    if (S.flags['follow_' + fw.sprite]) return null;
+    const here = (list) => list.find(p => p.who === fw.sprite && (p.id === fw.obj || (fw.tile && p.near && p.near[0] === fw.tile[0] && Math.abs(p.near[1] - fw.tile[1]) + Math.abs(p.near[2] - fw.tile[2]) <= 2)));
+    const now = mapPeople().filter(p => p.who === fw.sprite);
+    if (here(now)) return null;
+    const keep = [S.day, S.minutes]; let then = false;
+    try { S.day = fw.day; S.minutes = fw.min; then = !!here(mapPeople()); } finally { S.day = keep[0]; S.minutes = keep[1]; }
+    if (!then) return null;   // weg wegen Spiellage (Flags, Szene), nicht wegen der Uhr
+    let destMap = null; try { const d = CMAP && CMAP.placeDry ? CMAP.placeDry(peopleSpec(now)).find(q => q.who === fw.sprite) : null; if (d) destMap = d.map; } catch (e) {}
+    const stays = S.location === fw.loc && keepLoc != null && S.location === keepLoc;
+    return Object.assign({}, fw, { lid: now[0] ? now[0].place : null, destMap, duelNow: !!io.lastDuel && io.lastDuel !== fw.duel, onStage: actors.includes(fw.sprite), walk: stays && !!fw.tile });
+  } catch (e) { console.warn('[Kampagne] Abschied:', e); return null; }
+}
+async function farewellSay(fg){
+  if (!fg.onStage || !STORY.farewell || !STORY.farewell.line) return;
+  let text = ''; try { text = STORY.farewell.line(fg.id, S, { lid: fg.lid, duel: fg.duelNow }); } catch (e) { console.warn(e); }
+  if (!text) return;
+  await say({ speaker: fg.id, text, alias: met(fg.id) ? undefined : aliasName(fg.id), stay: fg.id });
+}
+// Ziel des Weggehens: die Tür bzw. der Kartenrand zur Karte ihres neuen Platzes; sonst der Rand, der von Rowan weg liegt
+function farewellExit(fg, me){
+  const A = CMAP.A, [_, x, y] = fg.tile, cl = (v, n) => Math.max(1, Math.min(n - 2, v));
+  if (fg.destMap && fg.destMap !== A.id) {
+    const d = (A.doors || []).find(d => d[2] === fg.destMap); if (d) return [d[0], d[1]];
+    for (const [k, v] of Object.entries(A.exits || {})) if (v === fg.destMap) return k === 'W' ? [0, y] : k === 'E' ? [A.w - 1, y] : k === 'N' ? [x, 0] : [x, A.h - 1];
+  }
+  // Innenraum (A.inside): zum Ausgang am unteren Rand (Fußmatte bei spawn[0]) hinaus
+  if (A.inside && A.spawn) return [A.spawn[0], A.h - 1];
+  // sonst ohne Kartenränder nach draußen: durch die nächste Tür hinaus
+  const doors = A.doors || [], inner = !Object.keys(A.exits || {}).length;
+  if (inner && doors.length) { let best = doors[0], bd = Infinity; for (const d of doors) { const k = Math.abs(d[0] - x) + Math.abs(d[1] - y); if (k < bd) { bd = k; best = d; } } return [best[0], best[1]]; }
+  const dx = x - me[0], dy = y - me[1];
+  if (Math.abs(dx) >= Math.abs(dy)) return [dx >= 0 ? cl(x + 26, A.w) : cl(x - 26, A.w), y];
+  return [x, dy >= 0 ? cl(y + 20, A.h) : cl(y - 20, A.h)];
+}
+async function farewellWalk(fg, pos, toMap){
+  try {
+    const me = [Math.floor(pos.x / 16), Math.floor((pos.y - 1) / 16)];
+    await CUT.start({ map: pos.map, at: me, actors: [{ id: fg.sprite, at: [fg.tile[1], fg.tile[2]] }] });
+    const to = farewellExit(fg, me);
+    let off = null; const skip = new Promise(r => { off = () => { removeEventListener('pointerdown', off, true); removeEventListener('keydown', off, true); r(); }; setTimeout(() => { addEventListener('pointerdown', off, true); addEventListener('keydown', off, true); }, 250); });
+    const gone = new Promise(r => { let n = 0; const tick = () => { n++; if (!CMAP.cutActive || (n > 6 && CMAP.cutSeen && !CMAP.cutSeen(fg.sprite))) { r(); return; } setTimeout(tick, 100); }; setTimeout(tick, 100); });
+    await Promise.race([CMAP.cutGroup([fg.sprite], to, { speed: 2 }), gone, sleep(8000), skip]); off();
+    CUT.remove(fg.sprite);
+  } catch (e) { console.warn('[Kampagne] Abschied (Weg):', e); }
+  if (CMAP && CMAP.cutActive) await cutLeave(toMap); else await fade(toMap);
+}
 async function conversation(fn, preset, keepLoc, instantBg, replay){
   if (busy) return; markPos(); cutPoint(replay); busy = true; save(); updateBar(); convStartHist = hist.length;
   const pos = CMAP && view === 'map' ? { map: CMAP.A.id, x: CMAP.P.x, y: CMAP.P.y } : null;
   convKeep = new Set(preset || []);
-  const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; hereLoc = S.location; hereView = talkView ? null : talkConv ? indoorTalkBg() : (roomBg() || outdoorStaleBg()); setBg(instantBg || talkView || hereView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); };
+  const enterConv = async () => { stageClock = stageNow(); blackout = false; actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; hereLoc = S.location; hereView = talkView ? null : talkConv ? indoorTalkBg() : (roomBg() || outdoorStaleBg()); setBg(instantBg || talkView || hereView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); };
   if (instantBg) await enterConv(); else await fade(enterConv);   // instantBg: Szene beim Betreten einer Karte – gleich ihr Bild, keine Abblende
+  const fw = farewellStart();
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
+  const fg = farewellCheck(fw, keepLoc); convObj = null;
+  if (fg) { try { await farewellSay(fg); } catch (e) { console.warn(e); } }
   convWith = null; talkConv = false; talkView = null; talkAt = null; hereView = null; hereLoc = null;
   const toMap = () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); $('box').classList.remove('choosing', 'picklive', 'cardpick', 'overfade'); setView('map'); syncMap(pos, keepLoc); };
-  if (CMAP && CMAP.cutActive && view === 'cut') await cutLeave(toMap);   // Zwischenszene auf der Karte: die Leute gehen auseinander, dann Raster-Übergang
+  if (fg && fg.walk && pos && view === 'conv' && !(CMAP && CMAP.cutActive) && CMAP && CMAP.cutSeen) await farewellWalk(fg, pos, toMap);   // Abschied: sichtbar weggehen
+  else if (CMAP && CMAP.cutActive && view === 'cut') await cutLeave(toMap);   // Zwischenszene auf der Karte: die Leute gehen auseinander, dann Raster-Übergang
   else { if (CMAP && CMAP.cutActive) CUT.end(); await fade(toMap); }   // eine Zwischenszene endet spätestens mit dem Gespräch
   busy = false; cutSnap = null; save(); locationMusic(); refresh();
 }
@@ -702,7 +777,7 @@ async function talkTo(o){
   const hier = !!(o.at && o.at !== S.location && !o.free && o.spot && CMAP && CMAP.A && o.spot[0] === CMAP.A.id && !nah(o.at, S.location));
   if (hier) mutate(s => { s.location = o.at; if (s.known.indexOf(o.at) < 0) s.known.push(o.at); });
   const walk = !!(o.at && o.at !== S.location && !o.free && !nah(o.at, S.location));
-  convWith = sprite || null; talkConv = !walk; talkAt = walk ? null : (o.at || null);
+  convWith = sprite || null; talkConv = !walk; talkAt = walk ? null : (o.at || null); convObj = o;
   await conversation(async () => {
     let alone = false;
     if (walk) {

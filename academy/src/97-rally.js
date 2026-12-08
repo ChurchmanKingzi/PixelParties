@@ -1,4 +1,6 @@
 <script>/* 97-rally.js */
+// GESCHLOSSENES MODUL „Rallye“ (97-rally.js und 97a…97t). Story-Autoren müssen diese Dateien NICHT lesen. Schnittstelle (nur lesen):
+//   STORY.rally.done(s) · live(s) · rank(s) Platz von Rowans Team · marbles(s) · tokens(s) · DAY, TEAM (Rowans Team). Alles andere ist intern.
 // ERSTSEMESTER-RALLYE („Town Rally“, Tag 2 ab 16:00, Port Mulligan; angekündigt um 14:00, Inya holt Rowan um 15:50 ab) — KERN. Spielgestalter 6.12.2026 (Planung im Gespräch):
 //   · Alte Stadttradition: Die First-Years werden zu Teams GELOST (alle Kragenfarben gemischt) und sammeln Murmeln aus Lavaglas an
 //     Stationen in der Stadt. Ein POOL von zehn Stationen, FÜNF beliebige reichen. Wer an einer Station nie weiterkommt, nimmt eine andere.
