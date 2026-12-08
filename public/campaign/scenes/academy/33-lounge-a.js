@@ -938,6 +938,33 @@ scene("chat_inya", {
         NOTE("inya", "Does her best thinking with a rabbit sitting on her deck box."),
         { time: 2 },
       ] },
+      { text: "\"Inya. Like Card Game Player Inya?\"", when: (s)=>!s.flags["chat_inya_hero"], steps: [
+        { say: "rowan", text: "\"Inya. Like Card Game Player Inya?\"" },
+        { say: "inya", text: "\"Yeah, yeah, I know.\" Before you have finished the name, fast and bored, as if she has said it a thousand times. \"Same name. I don't play it. Don't care.\"" },
+        { text: "Her sleeves have come down over her knuckles." },
+        LEARN("inya_x_hero_card"),
+        { choice: [
+          { text: "\"Fair enough. Next question, then.\"", steps: [
+            { say: "rowan", text: "\"Fair enough. Next question, then.\"" },
+            { text: "She looks at you for a second as if she is waiting for the rest of it. There isn't any. Her shoulders come down half an inch." },
+            { say: "inya", text: "\"…Okay. Next question.\"" },
+            AFF("inya", 1, "Let the card go")
+          ] },
+          { text: "\"Shame. Spells into Buddy Tokens, no damage while she has one. She'd be good in a bunny deck.\"", steps: [
+            { say: "rowan", text: "\"Shame. Spells into Buddy Tokens, no damage while she has one. She'd be good in a bunny deck.\"" },
+            { say: "inya", text: "\"Then *you* play her.\" Flat. \"I've got Bubbles. Bubbles is better.\"" },
+            { text: "That is the end of the subject; she makes very sure of it." }
+          ] },
+          { text: "\"Come on. Nobody says 'don't care' that fast about something they don't care about.\"", steps: [
+            { say: "rowan", text: "\"Come on. Nobody says 'don't care' that fast about something they don't care about.\"" },
+            { text: "The hood of the mint-green hoodie comes up, both hands, all the way." },
+            { say: "inya", text: "\"I say it fast because I've said it a thousand times.\" From inside the hood. \"Lots of people are called Inya. Next question or go away.\"" },
+            AFF("inya", -1, "Pushed past 'don't care'")
+          ] },
+        ] },
+        { flag: "chat_inya_hero" },
+        { time: 1 },
+      ] },
       { text: "Steer the talk to cards.", when: (s)=>!s.flags["deck_known_inya"], steps: [
         { scene: "deck_inya" },
       ] },

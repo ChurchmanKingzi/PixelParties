@@ -1133,9 +1133,9 @@
   "inya_8": {
    "who": "inya",
    "cat": "trait",
-   "text": "There is a Hero card called 'Card Game Player Inya', printed when she was six, and she has never put it in a deck.",
+   "text": "Chuck designed the Hero 'Card Game Player Inya' after her when she was fourteen: long blond hair, two big white bows, a sailor collar, a card table. She has never put it in a deck.",
    "deep": false,
-   "how": "After her surname is public; she brings it up herself if she trusts you.",
+   "how": "Anyone mentions the Hero; she cuts them off ('Yeah, yeah, I know. I don't play it. Don't care.') and nothing more. That the card is HER is part of the big reveal with her surname: before it, nobody says it and nobody remarks on a resemblance. The only hints are her own tells, for players who look: bring the Hero to a game against her and her eyes stay on it, her thumb goes to the end of a mint tail, and that Hero goes down first ('Nothing personal'); give her the card and she does the same, then files it face down at the back of her deck box.",
    "sources": []
   },
   "inya_9": {
@@ -1156,6 +1156,14 @@
      "note": "Fähre-Lounge oder Insel (über isle_inya); geschätzt"
     }
    ]
+  },
+  "inya_10": {
+   "who": "inya",
+   "cat": "trait",
+   "text": "The mint green is dye. She did it herself the summer the card came out, so that nobody would ever hold it up next to her face, and she redoes it every three weeks.",
+   "deep": false,
+   "how": "Only after her surname is public (the reveal comes first), and only from her, once she is a Friend.",
+   "sources": []
   },
   "inya_like_1": {
    "who": "inya",
@@ -1440,7 +1448,7 @@
   "inya_dislike_3": {
    "who": "inya",
    "cat": "dislike",
-   "text": "Asking her to get something from her grandfather",
+   "text": "Anybody holding 'Card Game Player Inya' up next to her face",
    "deep": false,
    "how": "",
    "sources": []
@@ -1448,7 +1456,7 @@
   "inya_dislike_4": {
    "who": "inya",
    "cat": "dislike",
-   "text": "Reverent voices",
+   "text": "Asking her to get something from her grandfather",
    "deep": false,
    "how": "",
    "sources": []
@@ -1456,7 +1464,7 @@
   "inya_dislike_5": {
    "who": "inya",
    "cat": "dislike",
-   "text": "Jokes about rabbits as food",
+   "text": "Reverent voices",
    "deep": false,
    "how": "",
    "sources": [
@@ -1476,12 +1484,20 @@
   "inya_dislike_6": {
    "who": "inya",
    "cat": "dislike",
-   "text": "Being called cute in the middle of a match",
+   "text": "Jokes about rabbits as food",
    "deep": false,
    "how": "",
    "sources": []
   },
   "inya_dislike_7": {
+   "who": "inya",
+   "cat": "dislike",
+   "text": "Being called cute in the middle of a match",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "inya_dislike_8": {
    "who": "inya",
    "cat": "dislike",
    "text": "Being left out of a plan 'for her safety'",
@@ -1492,7 +1508,7 @@
   "inya_fear": {
    "who": "inya",
    "cat": "fear",
-   "text": "That she has never actually won anything, and that everyone but her has always known it.",
+   "text": "That she has never actually won anything, and that everyone but her has always known it. That she is only in the game because her grandfather drew her into it.",
    "deep": true,
    "how": "",
    "sources": []
@@ -1508,7 +1524,7 @@
   "inya_secret": {
    "who": "inya",
    "cat": "secret",
-   "text": "Inya is Chuck's only grandchild. Her mother, Margit Bell-Kowalczyk, is Chuck's estranged daughter, a tournament organizer who raised Inya on the convention circuit and taught her that 'Kaboom' is a brand, not a family. Inya adores her grandfather and has seen him perhaps forty days in her life, most of them childhood summers on the island (Silas taught her to fish off the lighthouse rocks; Wren's predecessor let her sort cards in the workshop). Her wound: every adult who was ever kind to her turned out to be kind to the name. At eleven she overheard a judge say 'give the kid the ruling, it's his granddaughter' and has never trusted a win since. The mint hair, the hoodie and the mother's surname are armor; so are the bunnies, which are also simply true. The lie she lives: that she can keep the two halves of her life apart and be only 'Inya Bell, Commons, rank 140-something'. She knows nothing of the portal, the other world or what her grandfather lived through: only that he has 'stories he won't finish' and a locked drawer.\nArc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who mocked her start bowing; a couple of Commons kids feel lied to. She hides at beach_cove and plays worse for a week. Whoever treats her exactly as before becomes permanently important to her. After the bang she is curious, not scared. Canon v2: she is among the very competitive people the Visitor takes early, because she will not let any challenge pass; if she falls, winning back her memories is one of the strongest reasons to face it. (Details OPEN.)",
+   "text": "Inya is Chuck's only grandchild. Her mother, Margit Bell-Kowalczyk, is Chuck's estranged daughter, a tournament organizer who raised Inya on the convention circuit and taught her that 'Kaboom' is a brand, not a family. Inya adores her grandfather and has seen him perhaps forty days in her life, most of them childhood summers on the island (Silas taught her to fish off the lighthouse rocks; Wren's predecessor let her sort cards in the workshop). Her wound: every adult who was ever kind to her turned out to be kind to the name. At eleven she overheard a judge say 'give the kid the ruling, it's his granddaughter' and has never trusted a win since. THE HERO CARD: when she was fourteen her grandfather drew a Hero after her, 'Card Game Player Inya' (blond, white bows, a sailor collar, a girl at a card table), meant as the nicest present he knew how to give. It was printed the next year, and from then on strangers at every convention held it up next to her face. She dyed her hair mint that summer so that nobody could. (Her own color is blond. Keep that and the card's origin for the surname reveal; before it, nobody notices a resemblance; the only hints are her own small tells around the card, see inya_8.) Her terror is being a nepo baby: the girl who was literally printed into the game by her grandpa. So the card is the one subject she cannot be easy about; she shuts it down before the sentence is finished ('Yeah, yeah, I know. I don't play it. Don't care.'), which is the surest sign that she does. The mint hair, the hoodie and the mother's surname are armor; so are the bunnies, which are also simply true. The lie she lives: that she can keep the two halves of her life apart and be only 'Inya Bell, Commons, rank 140-something'. She knows nothing of the portal, the other world or what her grandfather lived through: only that he has 'stories he won't finish' and a locked drawer.\nArc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who mocked her start bowing; a couple of Commons kids feel lied to. She hides at beach_cove and plays worse for a week. Whoever treats her exactly as before becomes permanently important to her. After the bang she is curious, not scared. Canon v2: she is among the very competitive people the Visitor takes early, because she will not let any challenge pass; if she falls, winning back her memories is one of the strongest reasons to face it. (Details OPEN.)",
    "deep": true,
    "how": "",
    "sources": []
@@ -109259,6 +109275,59 @@
    ],
    "added_by": "k63-eigenheiten"
   },
+  "inya_x_hero_card": {
+   "who": "inya",
+   "cat": "tic",
+   "text": "Mention the Hero 'Card Game Player Inya' and she cuts you off before you have finished: 'Yeah, yeah, I know. I don't play it. Don't care.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "chat_inya",
+     "file": "33-lounge-a.js",
+     "day": 1,
+     "from": "08:30",
+     "to": "18:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „\"Inya. Like Card Game Player Inya?\"“",
+     "note": "Fähre-Lounge oder Insel (über isle_inya); geschätzt"
+    },
+    {
+     "scene": "cgift_inya",
+     "file": "49-card-gifts.js",
+     "day": 1,
+     "from": "18:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Erste Gabe der Karte Card Game Player Inya (Option „Give … a card.“)",
+     "note": "Kartengeschenk"
+    }
+   ],
+   "added_by": "k63-eigenheiten"
+  },
+  "inya_x_hero_first": {
+   "who": "inya",
+   "cat": "habit",
+   "text": "Bring Card Game Player Inya to a game against her and she goes for that Hero first. 'Nothing personal.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "duelw_inya",
+     "file": "49-card-gifts.js",
+     "day": 2,
+     "from": "08:00",
+     "to": "23:00",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan hat Card Game Player Inya unter seinen Heroes und fordert sie heraus",
+     "note": "Herausfordern nach den Placements"
+    }
+   ],
+   "added_by": "k63-eigenheiten"
+  },
   "ines_x_lisbon_card": {
    "who": "ines",
    "cat": "history",
@@ -110559,7 +110628,7 @@
    "v": 4,
    "from": 0,
    "label": "family",
-   "text": "His granddaughter, the person he most wants to deserve — and the one he has told least.",
+   "text": "His granddaughter, the person he most wants to deserve — and the one he has told least. He drew 'Card Game Player Inya' after her when she was fourteen, as the best present he knew how to give, and still does not understand why she dyed her hair the summer it was printed.",
    "public": false
   },
   "chuck>wren": {

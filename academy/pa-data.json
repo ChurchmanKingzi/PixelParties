@@ -12154,7 +12154,7 @@
     "bonds": {
      "inya": {
       "label": "family",
-      "text": "His granddaughter, the person he most wants to deserve — and the one he has told least.",
+      "text": "His granddaughter, the person he most wants to deserve — and the one he has told least. He drew 'Card Game Player Inya' after her when she was fourteen, as the best present he knew how to give, and still does not understand why she dyed her hair the summer it was printed.",
       "public": false,
       "from": 0
      },
@@ -12290,12 +12290,13 @@
     "romance": true,
     "deck": "Hop & Pop (bunnies)",
     "look": "Petite, with long mint-green hair in two low tails tied with pink bobbles, a white bunny hairclip on top, and big amber eyes that narrow when she is calculating. She wears an oversized mint-green hoodie under the red jacket, its sleeves often pulled down past her knuckles, and a bunny keychain swings from her deck box. She sits cross-legged on every chair.",
-    "voice": "Quick, bright and competitive, in short sentences that stack up into an argument. She states bunny facts in the flat tone other people keep for tax law, sulks for about four seconds when she loses a point, and laughs before the sulk is finished. Suspicious of compliments, generous with rematches. RARE habit (once in a scene at most; most scenes go without it): a one-word verdict ('Rude.') on a point she has just conceded.",
+    "voice": "Quick, bright and competitive, in short sentences that stack up into an argument. She states bunny facts in the flat tone other people keep for tax law, sulks for about four seconds when she loses a point, and laughs before the sulk is finished. Suspicious of compliments, generous with rematches. THE HERO CARD: anybody who brings up 'Card Game Player Inya' gets the same answer, fast and bored, before they have finished: 'Yeah, yeah, I know. I don't play it. Don't care.' Then a new subject, at once. Pushing past that is the quickest way to lose her for the day. RARE habit (once in a scene at most; most scenes go without it): a one-word verdict ('Rude.') on a point she has just conceded.",
     "lines": [
      "You kept the removal for the wrong bunny. That one was the decoy. They're all the decoy — that's the deck.",
      "Rude. Accurate, but rude.",
      "A rabbit can turn ninety degrees at full speed. Name one of your storm clouds that can do that.",
-     "Don't let me win. If you let me win I'll know, and I'll never speak to you again, and I'll still take the win."
+     "Don't let me win. If you let me win I'll know, and I'll never speak to you again, and I'll still take the win.",
+     "Yeah, yeah, I know. Same name. I don't play it, I don't care. Next question."
     ],
     "intro": "A first-year from bungalow 3, enrolled as Inya Bell: tiny, fiercely competitive, and completely serious about rabbits.",
     "traits": [
@@ -12336,18 +12337,23 @@
      },
      {
       "id": "inya_8",
-      "text": "There is a Hero card called 'Card Game Player Inya', printed when she was six, and she has never put it in a deck.",
-      "how": "After her surname is public; she brings it up herself if she trusts you."
+      "text": "Chuck designed the Hero 'Card Game Player Inya' after her when she was fourteen: long blond hair, two big white bows, a sailor collar, a card table. She has never put it in a deck.",
+      "how": "Anyone mentions the Hero; she cuts them off ('Yeah, yeah, I know. I don't play it. Don't care.') and nothing more. That the card is HER is part of the big reveal with her surname: before it, nobody says it and nobody remarks on a resemblance. The only hints are her own tells, for players who look: bring the Hero to a game against her and her eyes stay on it, her thumb goes to the end of a mint tail, and that Hero goes down first ('Nothing personal'); give her the card and she does the same, then files it face down at the back of her deck box."
      },
      {
       "id": "inya_9",
       "text": "She wants a pro title won under a name nobody handed her, and would rather lose than be waved through.",
       "how": "After Day 19, alone."
+     },
+     {
+      "id": "inya_10",
+      "text": "The mint green is dye. She did it herself the summer the card came out, so that nobody would ever hold it up next to her face, and she redoes it every three weeks.",
+      "how": "Only after her surname is public (the reveal comes first), and only from her, once she is a Friend."
      }
     ],
-    "secret": "Inya is Chuck's only grandchild. Her mother, Margit Bell-Kowalczyk, is Chuck's estranged daughter, a tournament organizer who raised Inya on the convention circuit and taught her that 'Kaboom' is a brand, not a family. Inya adores her grandfather and has seen him perhaps forty days in her life, most of them childhood summers on the island (Silas taught her to fish off the lighthouse rocks; Wren's predecessor let her sort cards in the workshop). Her wound: every adult who was ever kind to her turned out to be kind to the name. At eleven she overheard a judge say 'give the kid the ruling, it's his granddaughter' and has never trusted a win since. The mint hair, the hoodie and the mother's surname are armor; so are the bunnies, which are also simply true. The lie she lives: that she can keep the two halves of her life apart and be only 'Inya Bell, Commons, rank 140-something'. She knows nothing of the portal, the other world or what her grandfather lived through: only that he has 'stories he won't finish' and a locked drawer.\nArc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who mocked her start bowing; a couple of Commons kids feel lied to. She hides at beach_cove and plays worse for a week. Whoever treats her exactly as before becomes permanently important to her. After the bang she is curious, not scared. Canon v2: she is among the very competitive people the Visitor takes early, because she will not let any challenge pass; if she falls, winning back her memories is one of the strongest reasons to face it. (Details OPEN.)",
+    "secret": "Inya is Chuck's only grandchild. Her mother, Margit Bell-Kowalczyk, is Chuck's estranged daughter, a tournament organizer who raised Inya on the convention circuit and taught her that 'Kaboom' is a brand, not a family. Inya adores her grandfather and has seen him perhaps forty days in her life, most of them childhood summers on the island (Silas taught her to fish off the lighthouse rocks; Wren's predecessor let her sort cards in the workshop). Her wound: every adult who was ever kind to her turned out to be kind to the name. At eleven she overheard a judge say 'give the kid the ruling, it's his granddaughter' and has never trusted a win since. THE HERO CARD: when she was fourteen her grandfather drew a Hero after her, 'Card Game Player Inya' (blond, white bows, a sailor collar, a girl at a card table), meant as the nicest present he knew how to give. It was printed the next year, and from then on strangers at every convention held it up next to her face. She dyed her hair mint that summer so that nobody could. (Her own color is blond. Keep that and the card's origin for the surname reveal; before it, nobody notices a resemblance; the only hints are her own small tells around the card, see inya_8.) Her terror is being a nepo baby: the girl who was literally printed into the game by her grandpa. So the card is the one subject she cannot be easy about; she shuts it down before the sentence is finished ('Yeah, yeah, I know. I don't play it. Don't care.'), which is the surest sign that she does. The mint hair, the hoodie and the mother's surname are armor; so are the bunnies, which are also simply true. The lie she lives: that she can keep the two halves of her life apart and be only 'Inya Bell, Commons, rank 140-something'. She knows nothing of the portal, the other world or what her grandfather lived through: only that he has 'stories he won't finish' and a locked drawer.\nArc: Day 19 (Freshman Cup roster with legal names) blows the cover. People who mocked her start bowing; a couple of Commons kids feel lied to. She hides at beach_cove and plays worse for a week. Whoever treats her exactly as before becomes permanently important to her. After the bang she is curious, not scared. Canon v2: she is among the very competitive people the Visitor takes early, because she will not let any challenge pass; if she falls, winning back her memories is one of the strongest reasons to face it. (Details OPEN.)",
     "wants": "To earn a pro seat under a name that opens no doors for her.",
-    "fears": "That she has never actually won anything, and that everyone but her has always known it.",
+    "fears": "That she has never actually won anything, and that everyone but her has always known it. That she is only in the game because her grandfather drew her into it.",
     "crush": null,
     "crushNote": null,
     "crushPace": null,
@@ -12363,6 +12369,7 @@
     "dislikes": [
      "Being let win, or 'going easy'",
      "Any mention of her surname as a favor, a threat or a compliment",
+     "Anybody holding 'Card Game Player Inya' up next to her face",
      "Asking her to get something from her grandfather",
      "Reverent voices",
      "Jokes about rabbits as food",
@@ -12505,7 +12512,7 @@
     "duel": {
      "skill": 5,
      "style": "Goes wide and fast with cheap bunnies and makes every removal Spell feel wasted; Bunny Bombs ticking in the back punish anyone who races. Far better than a first-year should be at sequencing, weaker at long grinding games.",
-     "tilt": "Suspecting her opponent is holding back, or hearing her surname from the crowd — she overextends to 'prove it' and walks into board wipes."
+     "tilt": "Suspecting her opponent is holding back, or hearing her surname from the crowd, or seeing 'Card Game Player Inya' across the table — she overextends to 'prove it' and walks into board wipes."
     },
     "range": "Rabbits and winning are two notes among many: matchup talk, stories from the convention circuit, fierce loyalty to the row, crunchy snacks, teasing, impatience with anyone who goes easy on her. 'Rude.' once a scene at most.",
     "anime": [
