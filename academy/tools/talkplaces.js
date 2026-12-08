@@ -31,6 +31,7 @@ for (const d of (days.length ? days : [2])) for (let m = 420; m <= 1380; m += 15
     if (!k) continue;
     let sc = ''; try { sc = String(o.scene || ''); } catch (e) {}
     if (isTalkAt && !/^talkw?_/.test(sc) && sc) continue;                                       // eigene Szene (own)
+    if (/^(talkw_)?eve_/.test(sc)) continue;                                                     // Abendregel: Ortssatz + Wiedersehens-Teil (99-talk-route.js)
     const ep = STORY.epoch(s), key = id + '|' + ep, e = seen[key] = seen[key] || { lids: {} };
     const l = e.lids[lid] = e.lids[lid] || { scene: k, n: 0, from: m, to: m, day: d }; l.n++; l.to = m; l.scene = k;
     if (!e.first) e.first = lid;
@@ -38,8 +39,9 @@ for (const d of (days.length ? days : [2])) for (let m = 420; m <= 1380; m += 15
 }
 let miss = 0, rows = [];
 for (const [key, e] of Object.entries(seen).sort()) {
-  const [id, ep] = key.split('|'), home = HOME[id + '_' + ep] || [e.first];
+  const [id, ep] = key.split('|');
   for (const [lid, l] of Object.entries(e.lids)) {
+    const home = HOME[l.scene.slice(5)] || HOME[id + '_' + ep] || [e.first];       // Heimat der gespielten Grundfassung (auch bei Rückfall auf eine frühere Stufe)
     const own = l.scene.indexOf('@') > 0, atHome = home.indexOf(lid) >= 0, stale = !own && !atHome && !l.scene.endsWith('_' + ep) ? ' (ältere Stufe ' + l.scene + ')' : '';
     const bad = !own && !atHome;
     if (bad) miss++;
