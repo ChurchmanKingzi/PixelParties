@@ -161,10 +161,12 @@ RL.find = (f) => { if (f && f.id && !RL.FINDS.some(x => x.id === f.id)) RL.FINDS
 // ═══════════ Rallye-Sammlung und Kartenwahl ═══════════
 const addCard = (s, n, k) => { const o = st(s).owned; const e = (o[n] = o[n] || {}); e.common = Math.max(0, (e.common || 0) + (k || 1)); };
 RL.addCard = addCard;
+// RL.showCard(Karte, Überschrift, Zeile): neue Karte in der Rallye-Box mit Kartenbild zeigen, wie jede gewonnene Karte (cards-ui.js io.revealCards)
+RL.showCard = (c, head, body) => { try { setTimeout(() => { try { if (typeof io !== "undefined" && io && io.revealCards) io.revealCards([[c, 1, "common", { head: head || "Rally box", body: body || c }]]); else toast("", head || "Rally box", body || c); sfx("draw", .45); } catch (e) {} }, 40); } catch (e) {} };
 // RL.PICK(o): drei Karten aus o.pool (Standard RL.UP), ohne die, von denen schon o.max (2) GEWONNENE Stück (über RL.BASE hinaus) in der Rallye-Sammlung liegen; Abilities immer; Spieler
 // wählt eine. o.n: Anzahl Angebote (3). o.prompt: Text vor der Wahl.
 RL.PICK = (o) => { o = o || {}; const n = o.n || 3, max = o.max || 2;
-  const opt = (i) => { const x = { when: (s) => !!(st(s).offer || [])[i], steps: [{ run: (s) => { const c = st(s).offer[i]; if (c) { addCard(s, c, 1); st(s).offer = []; st(s).log.push(["pick", c]); } } }] };
+  const opt = (i) => { const x = { when: (s) => !!(st(s).offer || [])[i], steps: [{ run: (s) => { const c = st(s).offer[i]; if (c) { addCard(s, c, 1); st(s).offer = []; st(s).log.push(["pick", c]); RL.showCard(c, "Rally box", c); } } }] };
     Object.defineProperty(x, "text", { enumerable: true, get: () => { try { return "Take " + ((S.rally.offer || [])[i] || "a card"); } catch (e) { return "Take a card"; } } });
     Object.defineProperty(x, "hint", { enumerable: true, get: () => { try { const c = (S.rally.offer || [])[i]; return c ? RL.cardLine(c) : ""; } catch (e) { return ""; } } });
     return x; };
