@@ -253,6 +253,7 @@ scene("rl_draft", { background: "card_shop", steps: [
     { text: "Sit down. One sitting, one game.", hint: "No second try", steps: [ME("\"Deal. One sitting.\""), { say: "dex", text: "\"Good. Sit.\"" }] },
     { text: "Not yet.", steps: [ME("\"Not yet.\""), { say: "dex", text: "\"Table'll be here. So will Mika. She's not going anywhere. She has a stool.\"" }, { end: true }] },
   ] },
+  { show: ["dex", "ashton"], for: 1 },
   { text: "Dex slits the shrink wrap on twelve packs with one long pass of a box cutter. Ashton takes the seat to your left before anyone can argue." },
   { run: (s) => { DR.start(s); } },
   { jump: "play" },

@@ -634,8 +634,9 @@ CGL["inya"] = {
     "Haressassin": "\"Haressassin. Bunny with swords. It strikes the turn after it shows up, every turn. Rabbits are terrifying if you look properly.\"",
     "Cheering Rabbit": "\"Cheering Rabbit!\" She almost smiles. \"It just cheers. That's its whole job. I love it a normal amount.\"",
     "Cute Bunny": "\"Cute Bunny.\" She stares at you, daring you. \"Go on. Call it cute. I dare you.\" She keeps the card, though." },
-  hero: { "Maya, the Nature Fairy": "\"Maya. Every Creature I place makes something tougher. Bunnies are small. They need it.\"" },
-  learn: { "Bubbles, the Bouncy Bunny": LEARN("inya_x_bubbles_best"), "Cute Bunny": LEARN("inya_x_rabbit_things") },
+  hero: { "Maya, the Nature Fairy": "\"Maya. Every Creature I place makes something tougher. Bunnies are small. They need it.\"",
+    "Card Game Player Inya": "\"Yeah, yeah, I know.\" She does not look at the picture. \"Same name. I don't play it. Don't care.\" The card goes into the very back of her deck box, face down, behind the spare sleeves. \"...Thanks. I guess.\"" },
+  learn: { "Bubbles, the Bouncy Bunny": LEARN("inya_x_bubbles_best"), "Cute Bunny": LEARN("inya_x_rabbit_things"), "Card Game Player Inya": LEARN("inya_x_hero_card") },
 };
 CGL["rana"] = {
   tiers: { low: ["\"Why?\" She takes it anyway. \"...Fine. It's playable. Thanks.\""],
