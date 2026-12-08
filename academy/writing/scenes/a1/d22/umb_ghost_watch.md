@@ -38,7 +38,7 @@ Gemütliche Gruselkomödie unter Freunden, Nathan als Zeremonienmeister, Tavita 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~579 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_ghost_watch` — 58-arc1-inside.js:750 · ~579 Wörter
+- `umb_ghost_watch` — 58-arc1-inside.js:739 · ~579 Wörter
 
 **Auslöser:**
 - Ereignis `umb_gw_quad` → `umb_ghost_watch`, Tag 22 22:00–22:45
@@ -46,7 +46,7 @@ Gemütliche Gruselkomödie unter Freunden, Nathan als Zeremonienmeister, Tavita 
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `umb_lookout` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'll keep watch."“]
-- `umbra_entered` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“)
+- `umbra_entered` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'm coming in."“]
 
 **Entscheidungen des Spielers:**
 - Auswahl [Option „Join the theories.“]

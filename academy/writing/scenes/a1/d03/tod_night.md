@@ -51,40 +51,40 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - aufgerufen von `tod_night_hook` in `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ashton_advised` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"Why her? She's barely looked at you."“ › wenn !chat_ashton_3…]
-- `fiona_blackport` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [Option „"Fiona. Like the Princess of Blackport?"“ › wenn met_fiona &&…]
-- `fiona_ferry_candle` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [Option „Crouch and cup your hands round the lantern.“]
-- `fiona_funeral_home` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [Option „"That is a very good pin, Fiona. Where did it come from?"“ › …]; `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [Option „"That pin on your collar. Is it a coffin?"“ › wenn !chat_fion…]
-- `fiona_knows_laundromat` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [Option „"That pin on your collar. Is it a coffin?"“ › wenn !chat_fion…]
-- `fiona_slip` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“)
+- `ashton_advised` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_as…]
+- `fiona_blackport` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2 && chat_fiona_ferry_3…]
+- `fiona_ferry_candle` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn nicht met_fiona › Option „Crouch and cup your hands round the la…]
+- `fiona_funeral_home` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2 && chat_fiona_ferry_3…]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen › Option „"That is a very good pin, Fiona. Where di…]
+- `fiona_knows_laundromat` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2 && chat_fiona_ferry_3…]
+- `fiona_slip` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn nicht met_fiona]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen › wenn !met_fiona]
 - `flag_marit_game` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“)
-- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"I don't think I want that. But I like this. The step. The ta…]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"I don't think I want that. But I liked the dance."“]
-- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
+- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [wenn nicht freya_no_kiss › Option „"I don't think I want that. But I …]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wen…]
+- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [wenn freya_no_kiss]
 - `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"Yes."“]
 - `freya_open_secret` ← `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
 - `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]
-- `hedda_signed` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [Option „Stay with Hedda and her banner.“ › wenn !chat_hedda_done › Op…]; `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [Option „Take the pen and sign it.“]; `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [Option „"'Legibly.' Who decides what counts as legible?"“ › Option „"…]; `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [Option „"Give me the pen. I've thought about it."“ › wenn !hedda_sign…]; +1
-- `isle_pippa_done` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
-- `maisie_ferry_met` ← `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“)
-- `marit_cast_rowan` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [Option „"This drama society you founded this morning. Who's in it?"“ …]
-- `marit_knows_stagefright` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [Option „"What kind of arc? I'd like to know what I'm signing up for."…]; `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [Option „"This drama society you founded this morning. Who's in it?"“ …]
-- `met_dmitri` ← `row_b6` (Tag 1, „Die Veranda von Bungalow 6“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“); +3
-- `met_freya` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !b2_knew_freya && !supper_done]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“); `placement_r2` (Tag 1, „Placement Runde 2“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +5
-- `met_hedda` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“); `placement_r2` (Tag 1, „Placement Runde 2“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +5
-- `met_inya` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; +15
-- `met_jessica` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“); `placement_r2` (Tag 1, „Placement Runde 2“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +3
-- `met_leona` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_leona` (Tag 1, „Leona am Musterplan“); +4
-- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); `mn_marit` (Tag 11, „Neben Marit im Kino“); +3
-- `met_pippa` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“); `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); +4
+- `hedda_signed` ← `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [wenn nicht met_hedda › Option „Take the pen and sign it.“]; `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [wenn nicht met_hedda › Option „"'Legibly.' Who decides what counts as…]; `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [wenn met_hedda › Option „"Give me the pen. I've thought about it."“ ›…]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn nicht chat_hedda_done && chat_freya_done && chat_trixie_done && …]; +1
+- `isle_pippa_done` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht isle_pippa_done]
+- `maisie_ferry_met` ← `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) [wenn nicht met_maisie]
+- `marit_cast_rowan` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_ma…]
+- `marit_knows_stagefright` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht met_marit › Option „"What kind of arc? I'd like to know wh…]; `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_ma…]
+- `met_dmitri` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [wenn nicht met_dmitri]; `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn !row_b6_seen › wenn !met_dmitri]; +4
+- `met_freya` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn $placement_r2 === id]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) [wenn nicht met_freya]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn !b2_knew_freya && !supper_done]; +6
+- `met_hedda` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [wenn nicht met_hedda]; +6
+- `met_inya` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › Option „"Then I'll play her, the way you said."“ ›…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn table_resolved]; +13
+- `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_jessica)]; +5
+- `met_leona` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen › wenn !met_leona]; +5
+- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht met_marit]; `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht isle_marit_done › wenn !met_marit]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_marit)]; `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); +5
+- `met_pippa` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht isle_pippa_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_pippa)]; +8
 - `pg_met` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“)
-- `pippa_owes_portrait` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [Option „"All those frames on that roll, and not one of them is you. I…]
-- `row_b4_seen` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
-- `rowan_beat_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]
+- `pippa_owes_portrait` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht chat_pippa_1&&chat_pippa_2&&chat_pippa_3&&chat_pippa_x&&(d…]
+- `row_b4_seen` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen]
+- `rowan_beat_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg]
 - $freya_visits ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
 - $sf_stage ← `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“); `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“); `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“); `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
-- `ashton_says_ended` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"She told me about the season in the city. And the letter."“ …]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"Why her? She's barely looked at you."“ › wenn !chat_ashton_3]
+- `ashton_says_ended` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton › Option „"She told me about the season in the …]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_as…]
 - `freya_water` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"Water for me, if there's any going."“]
-- `jessica_ex_known` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- `jessica_ex_known` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]
 - $tod_pick ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
@@ -159,13 +159,13 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
   - „"Thank you. That was the best one tonight."“ → Affection fiona +2 (Thanked me plainly)
   - „"My aunt leaves the laundromat light on when I'm out. Same thing, I think."“ (nur wenn fiona_knows_laundromat) → 12 Anwesende bezeugen rowan_x_laundromat_light („His aunt leaves the laundromat light on when he is out.“), rowan_x_aunt_dee („He was raised by his Aunt Dee above her laundromat.“); Affection fiona +2 (Kept lit for, too)
   - „"So you do say 'Mom'."“ (nur wenn fiona_slip) → Affection fiona -1 (Teased the voice)
-- `tod_turn` Auswahl [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"Why the co…]
+- `tod_turn` Auswahl [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › wenn nicht $tod_pic…]
   - „"Somebody just asked."“ → Affection sammy +2 (Asked, and noticed)
   - „"It's a good coat."“ → Rowan erfährt sammy_like_4 („Compliments on the coat“); Affection sammy +1 (Liked the coat)
-- `tod_turn` Auswahl [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › Option „"Who in thi…]
+- `tod_turn` Auswahl [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › wenn nicht $tod_pic…]
   - „Wait. Let him get there.“ → Rowan und 11 Anwesende bezeugen sammy_x_admires_fiona („He admires Fiona's whole way of being and wants to know how she does …“); Haltung fiona→sammy +1 (Said he admires her, kindly meant); Affection sammy +1 (Waited for me); weiß von Beziehung sammy–fiona; +…
   - „"You don't have to say it. We can all see who you're not looking at."“ → Rowan und 11 Anwesende bezeugen sammy_x_admires_fiona („He admires Fiona's whole way of being and wants to know how she does …“); Affection sammy -2 (Said it for me); +tod_pried_sammy
-- `tod_turn` Auswahl [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy]
+- `tod_turn` Auswahl [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › wenn nicht $tod_pic…]
   - „"Why the coat? The real reason."“ → Rowan und 11 Anwesende bezeugen sammy_x_coat_reason („He wears the coat so that somebody will ask about him; at home you ha…“); Notiz sammy: „Wears the coat so that somebody will ask about him; at home you had to count him twice to…“
   - „"Who in this circle would you most like to be?"“
 - … und 136 weitere Zeilen
@@ -243,19 +243,21 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - `tod_named_inya` → Freetime inya
 - `tod_kissed_freya` → Freetime freya
 - `tod_kissed_pippa` → `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Freetime pippa, Logik in 42-truth-or-dare.js
-- `tod_kissed_marit` → `mn_marit` (Tag 11, „Neben Marit im Kino“), Freetime marit
-- `tod_kissed_inya` → Freetime inya
-- `tod_kissed_fiona` → Freetime fiona
+- `tod_kissed_marit` → `date_marit` (Tag 5, „Das Date mit Marit“), `mn_marit` (Tag 11, „Neben Marit im Kino“), Freetime marit
+- `tod_kissed_inya` → `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya
+- `tod_kissed_fiona` → `date_fiona` (Tag 5, „Das Date mit Fiona“), Freetime fiona
 - `tod_marit_hushed` → Freetime marit, Logik in 42-truth-or-dare.js
 - `tod_inya_final` → Freetime inya
+- weiß `inya_dislike_1` („Being let win, or 'going easy'“) → `date_inya` (Tag 5, „Das Date mit Inya“)
 - `inya_cocoa_owed` → `mixer_ask` (Tag 4–5, „Einladung zum Bonfire Mixer“), `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya
-- `tod_inya_sea` → Freetime inya
-- `tod_inya_draw` → Freetime inya
-- `tod_inya_tomorrow` → `mixer_ask` (Tag 4–5, „Einladung zum Bonfire Mixer“), Freetime inya
+- weiß `inya_5` („She is afraid of deep water and has never told the pool crowd why she…“) → `date_inya` (Tag 5, „Das Date mit Inya“), `mn_inya` (Tag 11, „Neben Inya im Kino“)
+- `tod_inya_sea` → `mn_inya` (Tag 11, „Neben Inya im Kino“), Freetime inya
+- `tod_inya_draw` → `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya
+- `tod_inya_tomorrow` → `mixer_ask` (Tag 4–5, „Einladung zum Bonfire Mixer“), `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya
 - weiß `inya_3` („She keeps a tally of every loss in the back of a notebook, with one l…“) → `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Freetime inya
-- `tod_sammy_asked_fiona` → Freetime sammy
+- `tod_sammy_asked_fiona` → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), Freetime sammy
 - `tod_asked_blackport` → Freetime fiona
-- `tod_fiona_secret` → Freetime freya, Freetime hedda, Freetime maisie, Freetime fiona, Freetime marit, Freetime pippa
+- `tod_fiona_secret` → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), `date_fiona` (Tag 5, „Das Date mit Fiona“), Freetime freya, Freetime hedda, Freetime maisie, Freetime fiona, +2
 - `tod_asked_sammy` → Freetime sammy
 - `tod_pried_sammy` → Freetime sammy
 - `tod_dared_sammy` → Freetime sammy
@@ -274,7 +276,5 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - `tod_dared_tobias` → Freetime tobias
 - `tod_asked_ashton` → Freetime ashton
 - `tod_dared_ashton` → Freetime ashton
-- `tod_ashton_betrayed` → Freetime jessica, Freetime ashton
-- `tod_asked_jessica` → Freetime jessica
-- … und 6 weitere
+- … und 9 weitere
 <!-- GEN:END -->

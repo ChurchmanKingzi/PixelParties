@@ -123,7 +123,7 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (19, zusammen ~7746 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (19, zusammen ~7736 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `or_s_fountain` — 51-orientation-tours.js:506 · ~1248 Wörter
 - `or_umbra` — 51-orientation-tours.js:620 · ~693 Wörter
 - `or_s_arcade` — 51-orientation-tours.js:682 · ~505 Wörter
@@ -136,7 +136,7 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 - `or_t2_start` — 51-orientation-tours.js:1017 · ~120 Wörter
 - `or_s_lab` — 51-orientation-tours.js:1028 · ~413 Wörter
 - `or_s_studio` — 51-orientation-tours.js:1059 · ~283 Wörter
-- `or_s_gym` — 51-orientation-tours.js:1084 · ~387 Wörter
+- `or_s_gym` — 51-orientation-tours.js:1084 · ~377 Wörter
 - `or_s_infirmary` — 51-orientation-tours.js:1117 · ~323 Wörter
 - `or_s_greenhouse` — 51-orientation-tours.js:1140 · ~273 Wörter
 - `or_s_theater` — 51-orientation-tours.js:1163 · ~231 Wörter
@@ -148,7 +148,7 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 - aufgerufen von `or_tour` in `or_tour` (Tag 2, „Tour-Steuerung und Pause bis zur Arena“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_tavita` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“); System 50l-ladder.js [wenn !(s.flags || {})["met_" + r]]; `nm_missed` (Tag 6, „Zu Fuß heim, Tavita am Pförtchen“); Freetime tavita
+- `met_tavita` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“); System 50l-ladder.js [wenn !(s.flags || {})["met_" + r]]; `nm_missed` (Tag 6, „Zu Fuß heim, Tavita am Pförtchen“); Freetime tavita [wenn !s.flags["met_" + id]]
 - `or_charter_signed` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“)
 - `or_fetched` ← `or_fetch` (Tag 2, „Nathan oder der Wagen holt Rowan zur Tour“)
 - `or_tour_started` ← (Motor/Hülle oder nie gesetzt)
@@ -262,7 +262,8 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 - Rowan erfährt sebastian_x_by_invitation („Showing the Tower's first-years round on Orientation Day, he said 'by invitation' so ofte…“) (`or_s_arena`)
 - Rowan erfährt lilia_x_abroad_orientation („In the first week of term she was abroad, playing a tournament; she missed Orientation an…“) (`or_s_arena`)
 - Rowan erfährt ed_x_arena_ledge („On the orientation tour he climbed onto the ledge under the Great Arena banners to see th…“) (`or_s_arena`)
-- $ort_bet = "paid" (`or_bet_settle`)
+- $ort_bet = "paid" — wenn nicht V(s, "ort_bet") === "none" (`or_bet_settle`)
+- $ort_bet = "paid" — wenn V(s, "ort_bet") === "none" (`or_bet_settle`)
 - Rowan erfährt zeynep_1 („She is the ladder registrar: every ranked result on the island is signed at her table and…“) (`or_s_domes`)
 - Rowan erfährt maisie_x_plant_grate („On the orientation tour Professor Helical caught her looking down the grate into the holo…“) (`or_s_domes`)
 - lernt helical kennen (Prof. Helical) (`or_s_domes`)
@@ -279,10 +280,10 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 - Rowan erfährt viktor_x_asked_ridge_path („On the tour he asked where the ridge path goes; past the observatory it is keep-off.“) (`or_s_gate`)
 - Rowan erfährt tavita_x_never_alone („His rule for the wild island: daylight only, never alone, and tell somebody before you go…“) (`or_s_gate`)
 - $ort_quiz = 0 (`or_s_end`)
-- Affection tavita +1 (Nearly had all three) — wenn Q(s) === 2 (`or_s_end`)
-- +or_quiz_won (`or_s_end`)
-- Affection tavita +1 (All three right) (`or_s_end`)
-- Rowan erfährt rowan_x_tour_quiz („He answered all three of Tavita's questions at the end of the orientation tour and won th…“) (`or_s_end`)
+- Affection tavita +1 (Nearly had all three) — wenn nicht Q(s) === 3 › wenn Q(s) === 2 (`or_s_end`)
+- +or_quiz_won — wenn Q(s) === 3 (`or_s_end`)
+- Affection tavita +1 (All three right) — wenn Q(s) === 3 (`or_s_end`)
+- Rowan erfährt rowan_x_tour_quiz („He answered all three of Tavita's questions at the end of the orientation tour and won th…“) — wenn Q(s) === 3 (`or_s_end`)
 - Rowan erfährt rox_x_arena_practice („Battle Team practice is in the Great Arena on weekdays from three to six; the stands are …“), lilia_x_abroad_orientation („In the first week of term she was abroad, playing a tournament; she missed Orientation an…“) (`or_s_end`)
 
 **Figuren (Anzahl Redezeilen):** tavita (108), ed (15), nathan (12), tomi (12), viktor (10), inya (9), camille (6), pilar (5), maisie (5), rox (5), baylee (4), hedda (3), sebastian (3), dmitri (3), fiona (3), shirin (3), gideon (3), helical (3), leona (2), livvie (2), teobalt (2), tobias (2), freya (2), zeynep (2), wren (2), sammy (2), noor (1), cati (1), imara (1), branden (1), rana (1), trixie (1), bex (0)

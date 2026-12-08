@@ -44,8 +44,8 @@ Kurz und drängend: Inya als kleine, wütende Naturgewalt, der die Ideen ausgega
 - Ereignis `inya_finds_rowan` → `inya_finds_rowan`, Tag 1 09:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `lounge_seen` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn table_resolved]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
-- `met_inya` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; +15
+- `lounge_seen` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn table_resolved]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn inya_waits_nerves]
+- `met_inya` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › Option „"Then I'll play her, the way you said."“ ›…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn table_resolved]; +13
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -56,26 +56,18 @@ Kurz und drängend: Inya als kleine, wütende Naturgewalt, der die Ideen ausgega
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan erfährt inya_x_grips_deckbox („When she is tense she clamps her deck box to her chest in both hands.“)
-- +met_inya
+- +met_inya — wenn nicht !(!met_inya)
 - Rowan erfährt gideon_x_table_rule („At a table he holds, he only plays people who have beaten somebody worth beating, and he …“) — wenn !lounge_seen
 - inya erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“), rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) — wenn !lounge_seen
 - $ferry_talked += 1
 - +inya_engaged
-- +inya_accepted_rowan
-- $aff_inya += 4
-- +rowan_offered_real_game
-- $aff_inya += 1
-- inya erfährt von Rowan rowan_x_first_table („He had never played on a physical table in front of people before the placements.“)
-- $aff_inya += 2
-- +told_inya_nerves
-- +inya_waits_nerves
 
 **Figuren (Anzahl Redezeilen):** inya (13)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `met_inya` → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), +8
+- `met_inya` → `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), +8
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `inya_engaged` → Logik in 00-world.js
 - `inya_accepted_rowan` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
-- `inya_waits_nerves` → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
+- `inya_waits_nerves` → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
 <!-- GEN:END -->

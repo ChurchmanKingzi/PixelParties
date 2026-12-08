@@ -42,19 +42,19 @@ Hell, früh, verlegen-komisch. Freddie trägt die Lautstärke („volume four“
 - Platz `commons_beach` (teobalt) → `tf_beach`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_sunny` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `ff_talks` (Tag 12, „Gespräche an der Cove“); Freetime sunny; +1
+- `met_sunny` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht met_sunny]; `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht isle_sunny_done › wenn !met_sunny]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_sunny)]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_sunny]; +5
 - `tf_helped` ← `tf_advice` (Tag 4–5, „Plan für einen Zufall“) [Option „"Give me a pen. Let's write Appendix B."“]
 - `tf_talk` ← `tf_advice` (Tag 4–5, „Plan für einen Zufall“) [Option „"Throw the plan away. Just talk to her."“]
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn !tf_helped && !tf_talk]
   - „"Stay. She's nearly in."“ → Affection teobalt +1 (Asked me to stay); +tf_stayed
   - „Let him go.“ → Notiz teobalt: „Left Freddie a warm towel and her swim times on a step, then walked off before she landed.“; Rowan erfährt teobalt_x_warm_towel („He keeps a towel warm inside his buttoned coat for Freddie.“); +tf_left_towel
 - Auswahl
   - „"Did you bring her a towel as well, Teobalt?"“ → Notiz teobalt: „Keeps a towel warm inside his buttoned coat for Freddie.“; rowan, freddie bezeugen teobalt_x_warm_towel („He keeps a towel warm inside his buttoned coat for Freddie.“); Haltung freddie→teobalt +1 (Kept a towel warm for her in his coat); Affect…
   - „"Teobalt, tell her about the bathroom rota."“ (nur wenn chat_teobalt_2 && chat_freddie_1) → Notiz teobalt: „Eldest of six. Drew up his first rota at ten, in wax crayon.“; Notiz freddie: „Grew up seven to one bathroom, with no rota, only a scrum.“; rowan, freddie bezeugen teobalt_5 („He is the eldest of six and ran the household calendar from the age…
   - „Say nothing. Let them talk.“ → +tf_quiet_beach
-- Auswahl
+- Auswahl [wenn !tf_helped && !tf_talk › wenn tf_left_towel]
   - „"Teobalt. He was here."“ → +tf_freddie_knows_towel; freddie erfährt von Rowan teobalt_x_warm_towel („He keeps a towel warm inside his buttoned coat for Freddie.“); Haltung freddie→teobalt +1 (Left her a warm towel with her times)
   - „"No idea."“
 
@@ -77,8 +77,8 @@ Hell, früh, verlegen-komisch. Freddie trägt die Lautstärke („volume four“
 - rowan, teobalt bezeugen freddie_x_crab_card („She is drawing a crab card and has asked Teobalt to do its numbers.“)
 - Notiz teobalt: „Says he is very good at sums.“
 - +tf_sums
-- Notiz freddie: „Found a warm towel and her swim times left for her on a step, and kept the note.“
-- Rowan erfährt freddie_x_notebook („She carries a waterproof notebook and draws every creature she meets in about six lines.“)
+- Notiz freddie: „Found a warm towel and her swim times left for her on a step, and kept the note.“ — wenn !tf_helped && !tf_talk › wenn tf_left_towel
+- Rowan erfährt freddie_x_notebook („She carries a waterproof notebook and draws every creature she meets in about six lines.“) — wenn !tf_helped && !tf_talk › wenn tf_left_towel
 - Notiz freddie: „Swims out to the buoy and back before breakfast, at twenty to seven.“
 - Rowan erfährt freddie_x_morning_swim („She swims out to the buoy and back before breakfast, at twenty to seven.“)
 - $tf_stage = 3

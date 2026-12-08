@@ -33,13 +33,13 @@ Ed in Hochform, laut und herzlich; Viktors Bitte als leiser Kontrapunkt.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~146 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_ed_two_ask` — 58-arc1-inside.js:551 · ~146 Wörter
+- `umb_ed_two_ask` — 58-arc1-inside.js:540 · ~146 Wörter
 
 **Auslöser:**
 - Ereignis `umb_ed_two_ask` → `umb_ed_two_ask` 07:00–09:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `viktor_cut_off` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [Option „"Tell Tavita."“ › Option „Go down and tell Tavita.“]; `umb_hearing` (Tag 9–26, „Anhörung bei der Kanzlerin“) [Option „"Viktor Hale."“ › wenn { const w = (s.vars || {}).umb_caught_…]
+- `viktor_cut_off` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [wenn nicht !!(s.flags || {})[k] › wenn nicht !TRUST(s) && !viktor_cut…]
 
 **Entscheidungen des Spielers:**
 - Auswahl

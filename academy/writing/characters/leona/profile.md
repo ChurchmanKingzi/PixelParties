@@ -131,96 +131,96 @@ Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist
 
 ### Kennenlernen (`met_leona`)
 
-- **Sicher** kennengelernt in: `placement_r3` (Tag 1, „Placement Runde 3“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Leona Helical **nie wieder vor**.
-- Möglich auch in: `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `meet_leona` (Tag 1, „Leona am Musterplan“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“), Freetime leona
+- **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Leona Helical **nie wieder vor**.
+- Möglich auch in: `placement_r3` (Tag 1, „Placement Runde 3“), `meet_leona` (Tag 1, „Leona am Musterplan“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“), Freetime leona
 
 ### Was Rowan über Leona Helical erfahren kann (67 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
-- `leona_habit` [habit] answering a personal question with a small factual one of her own. The one subject on which she volunteers anything is detective fiction: there the mildness warms by a single degree, and she quotes Knox's rules or a Christie plot exactly and briefly, like a timetable — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"How did you get in? Which qualifier?"“]
-- `leona_x_always_early` [habit] She keeps her watch fast so that she is always in the room first; nobody remembers who was there first. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"That watch is a size too big for you."“ › wenn !chat_leona_ferry_1 › O…]; `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"The girl in the overalls, with the lamp. Do you know her?"“ › wenn cha…]; `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"The girl with the lamp is Maisie, by the way. Do you know her?"“ › wen…]
-- `leona_x_anime` [hobby] She watches only mystery anime and judges them by Knox's rules; she treats Umineko as the longest argument ever made about them. — *möglich*: Freetime bex [wenn !!s.vars && s.vars.bxr_who === id && s.vars.bxr_k === key]; Freetime bex [Option „"Which stall's the strangest?"“ › wenn !!s.vars && s.vars.bxr_who === i…]
-- `leona_x_cafe_window` [habit] On town Saturdays she takes the window table at Café Cantrip from nine, to watch who gets off the carts. — *möglich*: Freetime leona
-- `leona_x_counts_exits` [habit] She counts the ways out of every place she stays, 'for not needing them'. — *möglich*: `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [Option „Sit with Leona on the step.“ › wenn !chat_leona_done › Option „"You can…]; Freetime leona [wenn s.minutes >= 720]
-- `leona_x_design_major` [history] She studies Game Design and wears the gold jacket, collar buttoned exactly as issued. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“)
-- `leona_x_dorm` [history] She lives in Bungalow 4 in the Commons, with Maisie and Fiona. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"The girl in the overalls, with the lamp. Do you know her?"“ › wenn cha…]; `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"The girl with the lamp is Maisie, by the way. Do you know her?"“ › wen…]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn !s.flags["met_" + id]]; +3
-- `leona_x_light_fingers` [skill] She has light fingers: on a dare she lifted Ashton's cufflink without anybody noticing. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › Option „"…]
-- `leona_x_mystery_society` [plan] She wants to restart the Academy's Mystery Society, dissolved the year before with no recorded reason, under Knox's rules: nine of ten. — *möglich*: Freetime leona
-- `leona_x_notices_details` [skill] She notices small details: the room line on a folded letter, a hand that goes into a pocket. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"The girl in the overalls, with the lamp. Do you know her?"“ › wenn cha…]; `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"The girl with the lamp is Maisie, by the way. Do you know her?"“ › wen…]
-- `leona_x_notices_viktor` [relation] At the first supper Viktor Hale impressed her: he knows the Thornrigg Edge case, not only the rope. She mentioned him twice. — *möglich*: Freetime leona [wenn supper_leona_viktor]
-- `leona_x_observant` [skill] She quietly notices everything in a room: who sat where, who looked at whom, who drank how much. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › Option „"…]
-- `leona_x_seat_by_door` [habit] She always takes the seat by the door, the best one for watching who comes in late. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: Freetime leona
-- `leona_x_viktor_cases` [relation] Viktor tells her real cases; she tells him which of Knox's rules each one breaks, and then they agree in silence for an hour. — *möglich*: `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“); Freetime leona [wenn met_viktor]
-- `leona_x_watch_inherited` [history, tief] Her too-large steel watch belonged to somebody before her, and she will not say whom. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"That watch is a size too big for you."“ › wenn !chat_leona_ferry_1 › O…]
-- `leona_x_window_bed` [history] Her bed in Bungalow 4 is the one by the window, and she is seldom in it. — *möglich*: `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [Option „Sit with Leona on the step.“ › wenn !chat_leona_done › Option „"Have yo…]
-- `leona_1` [trait] Nobody remembers seeing her at any qualifier, and she changes the subject pleasantly when asked how she got in. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"How did you get in? Which qualifier?"“]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › Option „"…]
-- `leona_2` [trait] Her deck wins by taking cards out of the opponent's deck and playing them better than they would. — **sicher**: `placement_r3` (Tag 1, „Placement Runde 3“); *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
+- `leona_habit` [habit] answering a personal question with a small factual one of her own. The one subject on which she volunteers anything is detective fiction: there the mildness warms by a single degree, and she quotes Knox's rules or a Christie plot exactly and briefly, like a timetable — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona › Option „"How did you get in? Which qualifier?"“]
+- `leona_x_always_early` [habit] She keeps her watch fast so that she is always in the room first; nobody remembers who was there first. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]
+- `leona_x_anime` [hobby] She watches only mystery anime and judges them by Knox's rules; she treats Umineko as the longest argument ever made about them. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]; Freetime bex [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Which sta…]
+- `leona_x_cafe_window` [habit] On town Saturdays she takes the window table at Café Cantrip from nine, to watch who gets off the carts. — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)]]
+- `leona_x_counts_exits` [habit] She counts the ways out of every place she stays, 'for not needing them'. — *möglich*: `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !(chat_maisie_done && chat_fiona_done && chat_leona_done) || ["maisie", "f…]; Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465 › wenn s.minutes…]
+- `leona_x_design_major` [history] She studies Game Design and wears the gold jacket, collar buttoned exactly as issued. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona]
+- `leona_x_dorm` [history] She lives in Bungalow 4 in the Commons, with Maisie and Fiona. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn !s.flags["met_" + id]]; Freetime leona [wenn !s.flags["met_" + id]]; +3
+- `leona_x_light_fingers` [skill] She has light fingers: on a dare she lifted Ashton's cufflink without anybody noticing. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn $tod…]
+- `leona_x_mystery_society` [plan] She wants to restart the Academy's Mystery Society, dissolved the year before with no recorded reason, under Knox's rules: nine of ten. — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)]]
+- `leona_x_notices_details` [skill] She notices small details: the room line on a folded letter, a hand that goes into a pocket. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]
+- `leona_x_notices_viktor` [relation] At the first supper Viktor Hale impressed her: he knows the Thornrigg Edge case, not only the rope. She mentioned him twice. — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › wenn supper_leona_v…]
+- `leona_x_observant` [skill] She quietly notices everything in a room: who sat where, who looked at whom, who drank how much. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn nich…]
+- `leona_x_seat_by_door` [habit] She always takes the seat by the door, the best one for watching who comes in late. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)]]; Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn !SUPPED(s)]
+- `leona_x_viktor_cases` [relation] Viktor tells her real cases; she tells him which of Knox's rules each one breaks, and then they agree in silence for an hour. — *möglich*: `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) [wenn nicht V(s, "umb_inq_day") === s.day › wenn nicht V(s, "umb_inq_n") > 1]; Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
+- `leona_x_watch_inherited` [history, tief] Her too-large steel watch belonged to somebody before her, and she will not say whom. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]
+- `leona_x_window_bed` [history] Her bed in Bungalow 4 is the one by the window, and she is seldom in it. — *möglich*: `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !(chat_maisie_done && chat_fiona_done && chat_leona_done) || ["maisie", "f…]
+- `leona_1` [trait] Nobody remembers seeing her at any qualifier, and she changes the subject pleasantly when asked how she got in. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona › Option „"How did you get in? Which qualifier?"“]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen › wenn !met_leona]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn nich…]
+- `leona_2` [trait] Her deck wins by taking cards out of the opponent's deck and playing them better than they would. — *möglich*: `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id]]
 - `leona_3` [trait] Her corner of the bungalow is so tidy it looks unoccupied, apart from a locked suitcase under the bed. — **offen**
-- `leona_4` [trait] She shares a surname with the professor of Hologram Engineering, and both of them say it is a coincidence. — *möglich*: Freetime maisie
-- `leona_5` [trait] She is in the library's local-history corner and the card archive's reading room far more than at her bench in the Design Lab; the design students' reading pass to the archive's proof drawers is the one privilege of her major she uses every day. — *möglich*: Freetime leona
-- `leona_6` [trait] She is an average player and says so without any embarrassment at all. — *möglich*: Freetime leona [wenn { const k = KEY(id, s); return !!k && (s.duels || {})[k] === "won"; }]; Freetime leona [wenn !WON(id)(s) && !LOST(id)(s)]
+- `leona_4` [trait] She shares a surname with the professor of Hologram Engineering, and both of them say it is a coincidence. — *möglich*: Freetime maisie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540]
+- `leona_5` [trait] She is in the library's local-history corner and the card archive's reading room far more than at her bench in the Design Lab; the design students' reading pass to the archive's proof drawers is the one privilege of her major she uses every day. — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)]]
+- `leona_6` [trait] She is an average player and says so without any embarrassment at all. — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn { const k = KEY(id, s); return !!k && …]; Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn !WON(id)(s) && !LOST(id)(s)]
 - `leona_7` [trait] She says she grew up in company housing near a factory town and can identify any Kaboom print run by its copyright line. — **offen**
-- `leona_8` [trait] She wears a plain steel wristwatch a size too large, set five minutes fast, and winds it every evening. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“); `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"That watch is a size too big for you."“ › wenn !chat_leona_ferry_1]
+- `leona_8` [trait] She wears a plain steel wristwatch a size too large, set five minutes fast, and winds it every evening. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona]; `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]
 - `leona_9` [trait] She says she has not spoken to her father in three years, always in exactly the same words. — **offen**
-- `leona_10` [trait] Her card frames and rules text are templated to the millimeter: Ms Kirishima has twice returned her Templating work without a single ambiguity circled, which no first-year can remember happening. — *möglich*: Freetime leona
+- `leona_10` [trait] Her card frames and rules text are templated to the millimeter: Ms. Kirishima has twice returned her Templating work without a single ambiguity circled, which no first-year can remember happening. — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540]
 - `leona_11` [trait] She sees where the eye slides past on a card — the corner, the credit line, the small print — because the eye slides past her. Felix calls her layouts 'perfectly clear and impossible to remember', and she thanked him. — **offen**
 - `leona_12` [trait] She initials her design sketches 'M.V.' in the bottom corner, where a card's credit line goes, and rubs it out before anyone looks. — **offen**
-- `leona_13` [trait] She is devoted to classic detective novels (Agatha Christie, S. S. van Dine, Dorothy L. Sayers), rereads them to see how fair the author is, and can recite Father Ronald Knox's ten rules for a fair detective story, whole or one at a time; she leaves out the fifth, 'a prejudice, not a rule'. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [Option „Sit with Leona on the step.“ › wenn !chat_leona_done › Option „"You can…]; `meet_leona` (Tag 1, „Leona am Musterplan“); `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"Fair? To whom?"“]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); +7
-- `leona_x_accounts` [trait] She prefers accounts to events: you can check an account. — *möglich*: Freetime leona
-- `leona_x_avoids_photos` [trait] She leaves before anybody takes a photograph. — *möglich*: Freetime leona
-- `leona_x_broken_buckle` [trait] She has never replaced the broken buckle on her satchel, and would rather not explain why. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"You've been standing here a while. What have you seen?"“ › wenn !chat_…]
-- `leona_x_deadpan` [trait] She makes jokes without the slightest change of expression. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"The girl in the overalls, with the lamp. Do you know her?"“ › wenn cha…]; `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"The girl with the lamp is Maisie, by the way. Do you know her?"“ › wen…]
+- `leona_13` [trait] She is devoted to classic detective novels (Agatha Christie, S. S. van Dine, Dorothy L. Sayers), rereads them to see how fair the author is, and can recite Father Ronald Knox's ten rules for a fair detective story, whole or one at a time; she leaves out the fifth, 'a prejudice, not a rule'. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“); `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"Fair? To whom?"“]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !(chat_maisie_done && chat_fiona_done && chat_leona_done) || ["maisie", "f…]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); +7
+- `leona_x_accounts` [trait] She prefers accounts to events: you can check an account. — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)]]
+- `leona_x_avoids_photos` [trait] She leaves before anybody takes a photograph. — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840]
+- `leona_x_broken_buckle` [trait] She has never replaced the broken buckle on her satchel, and would rather not explain why. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]
+- `leona_x_deadpan` [trait] She makes jokes without the slightest change of expression. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]
 - `leona_x_first_name` [trait] She goes by her first name and prefers it. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
-- `leona_x_overlooked` [trait] People tend to overlook her, and she says so mildly: they generally have to look for her. — **sicher**: `placement_r3` (Tag 1, „Placement Runde 3“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [wenn met_leona]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona]; `meet_leona` (Tag 1, „Leona am Musterplan“) [Niederlage]
-- `leona_x_people_forget_her` [trait] People forget her face, or are not sure they have met her; she finds it restful. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); Freetime leona [Option „"Don't you mind being in here alone?"“]
-- `leona_x_unnoticed` [trait] People overlook her and forget she is in the room, so they talk and act in front of her; she says it is her face. — **sicher**: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); *möglich*: `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [Option „Sit with Leona.“ › wenn !leona_said_face]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [Option „Sit with Leona on the step.“ › wenn !chat_leona_done › Option „"Have yo…]; `meet_leona` (Tag 1, „Leona am Musterplan“); +2
+- `leona_x_overlooked` [trait] People tend to overlook her, and she says so mildly: they generally have to look for her. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [wenn met_leona]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona]; `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]
+- `leona_x_people_forget_her` [trait] People forget her face, or are not sure they have met her; she finds it restful. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Don't you mind being in here alone…]
+- `leona_x_unnoticed` [trait] People overlook her and forget she is in the room, so they talk and act in front of her; she says it is her face. — **sicher**: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona]; `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona › Option „"Sorry. I didn't see you there."“]; `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen › wenn nicht !met_leona]; +3
 - `leona_x_fire_exits` [event] On the orientation tour she counted eleven fire exits in the Lecture Hall building; the plan says nine. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
-- `leona_x_noticed_viktor_lie` [event] At the inquest table she caught Viktor telling the Harrowdale case wrong, on purpose, the evening Umbra House came up. — *möglich*: `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) [Option „Put the Umbra House case on the table.“ › wenn f.every(g => g(s))]
-- `leona_x_placement` [event] In the placements she beat Dmitri and lost to Sunny; her last game decided between 2–1 and 1–2. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "leona"]; Freetime leona [wenn !WON(id)(s) && !LOST(id)(s)]
-- `leona_x_placement_r1` [event] She beat Dmitri in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
-- `leona_x_placement_r2` [event] She lost to Sunny in her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
-- `leona_x_skipped_bonfire` [event] She skipped the Bonfire Mixer and kept the library company; she heard the singing from the bungalow. — *möglich*: Freetime leona [wenn s.day === 5 && s.minutes >= 1140 && s.minutes < 1320]; Freetime leona [wenn !AT_FIRE(s)]
-- `leona_x_week1_down` [event] On the first weekly sheet she slipped two places, which she calls consistent. — *möglich*: Freetime leona
+- `leona_x_noticed_viktor_lie` [event] At the inquest table she caught Viktor telling the Harrowdale case wrong, on purpose, the evening Umbra House came up. — *möglich*: `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) [wenn nicht V(s, "umb_inq_day") === s.day › Option „Put the Umbra House case on …]
+- `leona_x_placement` [event] In the placements she beat Dmitri and lost to Sunny; her last game decided between 2–1 and 1–2. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "leona"]; Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn !WON(id)(s) && !LOST(id)(s)]
+- `leona_x_placement_r1` [event] She beat Dmitri in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
+- `leona_x_placement_r2` [event] She lost to Sunny in her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id]]
+- `leona_x_skipped_bonfire` [event] She skipped the Bonfire Mixer and kept the library company; she heard the singing from the bungalow. — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 5 && s.minutes >= 1140 && s.…]; Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn !AT_FIRE(s)]
+- `leona_x_week1_down` [event] On the first weekly sheet she slipped two places, which she calls consistent. — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465]
 - `leona_want` [want, tief] To find the facility, file a clean report, and for once to be the detective who solves it. — **offen**
 - `leona_fear` [fear, tief] A case whose answer breaks the rules of a fair mystery. — **offen**
-- `leona_like_1` [like] Being remembered — a name, a detail, where she said she would be — *möglich*: `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [Option „Sit with Leona on the step.“ › wenn !chat_leona_done › Option „"Have yo…]; `meet_leona` (Tag 1, „Leona am Musterplan“)
-- `leona_like_2` [like] Classic detective novels (Agatha Christie, S. S. van Dine) and Knox's ten rules for a fair one — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"You counted the lifeboats?"“]; `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"Detective or first body. You've read a lot of murders."“ › wenn leona_…]; `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"There's a paperback in your satchel. What are you reading?"“ › wenn !l…]; `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"Four times? I'd want a new one by now."“]; +6
+- `leona_like_1` [like] Being remembered — a name, a detail, where she said she would be — *möglich*: `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !(chat_maisie_done && chat_fiona_done && chat_leona_done) || ["maisie", "f…]; `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn !!s.flags[P + "_done"]]
+- `leona_like_2` [like] Classic detective novels (Agatha Christie, S. S. van Dine) and Knox's ten rules for a fair one — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona › Option „"You counted the lifeboats?"“]; `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]; `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"Four times? I'd want a new one by now."“]; `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]; +4
 - `leona_like_3` [like] Practical help with no questions — **offen**
-- `leona_like_4` [like] Knowing how a building or an office works — *möglich*: `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [Option „Sit with Leona on the step.“ › wenn !chat_leona_done › Option „"You can…]; `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"You counted the lifeboats?"“]; `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [Option „"You saw everybody come aboard. What did you see?"“ › wenn !chat_dmitri…]; Freetime leona
+- `leona_like_4` [like] Knowing how a building or an office works — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona › Option „"You counted the lifeboats?"“]; `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [wenn !(chat_dmitri_ferry_1 && chat_dmitri_ferry_2 && chat_dmitri_ferry_3) › Opt…]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !(chat_maisie_done && chat_fiona_done && chat_leona_done) || ["maisie", "f…]; Freetime leona [wenn nicht !!s.flags[SEEN(id, e)]]
 - `leona_like_5` [like] Quiet competence and people who keep things to themselves — **offen**
-- `leona_like_6` [like] Old print, copyright lines, small factual puzzles — *möglich*: Freetime leona
-- `leona_like_7` [like] A clean template, and rules text that needs no second reading — *möglich*: Freetime leona [Option „"Any classes you like?"“]
+- `leona_like_6` [like] Old print, copyright lines, small factual puzzles — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840]
+- `leona_like_7` [like] A clean template, and rules text that needs no second reading — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540 ›…]
 - `leona_like_8` [like] Being beaten by her own stolen card (it makes her laugh) — **offen**
-- `leona_like_9` [like] Tea, plainly made — *möglich*: Freetime leona [Option „"Want a tea? I'm going past the kitchen."“]
-- `leona_like_10` [like] Being asked what she thinks rather than who she is — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"What would you have done if there weren't enough boats?"“]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › Option „"…]; Freetime leona [wenn tod_asked_leona && !tod_pried_leona]
-- `leona_like_11` [like] A real case told plainly, so she can check which rule the novel made of it broke — *möglich*: Freetime leona [wenn met_viktor]
-- `leona_dislike_1` [dislike] Being asked how she got in — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › Option „"…]; Freetime leona [Option „"How did you get in, anyway? Nobody seems to know."“]
+- `leona_like_9` [like] Tea, plainly made — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"Want a tea…]
+- `leona_like_10` [like] Being asked what she thinks rather than who she is — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona › Option „"What would you have done if there weren't enoug…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn nich…]; Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn tod_asked_leona && !tod_pried_leona]
+- `leona_like_11` [like] A real case told plainly, so she can check which rule the novel made of it broke — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
+- `leona_dislike_1` [dislike] Being asked how she got in — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn nich…]; Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › Option „"How did you get in, anyway? Nobody…]
 - `leona_dislike_2` [dislike] Jokes about her surname — **offen**
 - `leona_dislike_3` [dislike] Company slogans — **offen**
 - `leona_dislike_4` [dislike] People who touch her suitcase — **offen**
 - `leona_dislike_5` [dislike] Being pitied as 'out of her depth' — **offen**
 - `leona_dislike_6` [dislike] Kaboom Entertainment merchandize — **offen**
-- `leona_dislike_7` [dislike] Being steered toward Professor Helical 'since you must be related' — *möglich*: Freetime leona [Option „"You should ask Professor Helical for tips. You're related, aren't you?…]
+- `leona_dislike_7` [dislike] Being steered toward Professor Helical 'since you must be related' — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540 ›…]
 - `leona_dislike_8` [dislike] Mysteries that cheat: the twin nobody mentioned, the poison nobody has heard of — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
 - `leona_secret` [secret, tief] What she is, exactly (canon v2). 'Leona Helical' is a cover. She is a government FIELD AGENT in her mid-twenties posing as a nineteen-year-old first-year, enrolled on a faculty dependant's waiver as the daughter of Professor Helical, whom she in fact handles (in public both say the surname is a coincidence, which is part of the cover: it keeps people from treating her as staff's child). Her real name is not known; the initials M.V. that she writes in the credit-line corner of her sketches and rubs out are hers. The agency suspects a private weapons program on the island (plot.CANON.government); her task is to find it: tunnels, locked rooms, archives, the ruins, whoever is buying strange cards. Her love of mysteries and of classic detective novels is the only real thing about her and the reason she chose this work; she quotes Knox's rules because she believes them, rule two above all ('all supernatural agencies are ruled out'). She is an average player and does not care; her deck steals because that is her job. She is excellent at being overlooked. When the supernatural begins she is badly out of her league, and the professional mask and the detective-story fan in her will pull in opposite directions. — **offen**
-- `leona_deck` [deck] Plays Borrowed Brilliance (Enigma and Lilly: plays your cards). — **sicher**: `placement_r3` (Tag 1, „Placement Runde 3“)
+- `leona_deck` [deck] Plays Borrowed Brilliance (Enigma and Lilly: plays your cards). — *möglich*: `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
 
 ### Was Leona Helical über Rowan erfahren kann
 
 - `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
-- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `meet_leona` (Tag 1, „Leona am Musterplan“)
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona]
 - `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
-- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn row_b4_names]; **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
-- `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
-- `rowan_deck` Plays Gather That Storm!. — **sicher** `placement_r3` (Tag 1, „Placement Runde 3“); **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
-- `rowan_x_fast_deck` His deck is very fast; he finishes games long before most tables. — **sicher** `placement_r3` (Tag 1, „Placement Runde 3“)
-- `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — **sicher** `placement_r3` (Tag 1, „Placement Runde 3“)
-- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
-- `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
-- `maisie_2` She fixes anything that is put down near her, including things that were not broken. — `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"You've been standing here a while. What have you seen?"“ › w…]
-- `sammy_x_orbits_fiona` On the ferry he kept walking past Fiona, looking, and never managed a word. — `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"You've been standing here a while. What have you seen?"“ › w…]
-- `rowan_x_hides_hand` He puts his right hand in his pocket when somebody looks at it. — `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"You've been standing here a while. What have you seen?"“ › w…]
+- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Rowan Vance. Seven. I'm — happy to be here."“]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen › wenn row_b4_names]
+- `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(ferry_table_won)]
+- `rowan_deck` Plays Gather That Storm!. — `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]
+- `rowan_x_fast_deck` His deck is very fast; he finishes games long before most tables. — `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]
+- `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]
+- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Rowan. I fold sheets. Aunt Dee's laundromat."“]
+- `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]
+- `maisie_2` She fixes anything that is put down near her, including things that were not broken. — `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3…]
+- `sammy_x_orbits_fiona` On the ferry he kept walking past Fiona, looking, and never managed a word. — `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3…]
+- `rowan_x_hides_hand` He puts his right hand in his pocket when somebody looks at it. — `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3…]
 - `rowan_x_slept_with_freya` He sometimes spends the night with Freya in Bungalow 2; both say it is casual. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [wenn TOD_FS(s) && freya_open_secret]
 - `rowan_x_freya_porch` He spends evenings on Freya's porch. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [wenn !TOD_FS(s) && !TOD_FN(s) && freya_kissed]
 - `rowan_x_declined_freya` He turned Freya down, kindly, and they stayed friends. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [wenn !TOD_FS(s) && (freya_declined || freya_friends)]
@@ -239,81 +239,81 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `rowan_x_tod_kiss_fiona_hand` On a dare at Fiona's bonfire he kissed the back of Fiona's hand. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Cross the circle and kiss the back of Fion…]
 - `rowan_x_tod_kiss_bottle` Dared to kiss somebody at Fiona's bonfire, he kissed the bottle instead. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Pick up the bottle and kiss that.“]
 - `rowan_x_tod_worst_loss` On Inya's dare at Fiona's fire he told the whole circle his worst ranked loss, move by move. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && !tod_kissed_inya && !tod_na…]
-- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"A dryer. At my aunt's laundromat. Then I…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"My aunt leaves the laundromat light on when I'm out. Same th…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Inya.“ › wenn !tod_asked_inya && !tod_dared_inya › Op…]
+- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"A dryer. At my aunt's laundromat. Then I…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"My aunt leaves the laundromat light on when I'm out. Same th…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Inya.“ › wenn !tod_asked_inya && !tod_dared_inya › we…]
 - `rowan_x_fixed_dryer` He once broke a dryer at his aunt's laundromat, then fixed it himself (the belt). — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"A dryer. At my aunt's laundromat. Then I…]
 - `rowan_x_threw_mouse` He once threw a computer mouse at a wall after a bad ranked game. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"A mouse. I threw it at a wall after a ba…]
 - `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Try it.“]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „"No. Not with everyone watching."“]
 - `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"My aunt leaves the laundromat light on when I'm out. Same th…]
 - `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
-- `rowan_x_umbra_fence` He has walked up to the Umbra House fence. — `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) [Option „Put the Umbra House case on the table.“ › wenn f.every(g => g…]
-- `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [Option „"I'm in."“ › wenn !!beach_vb_won]; Freetime inya [Option „"I'm in."“ › wenn !VB_WON(s)]
-- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime leona
+- `rowan_x_umbra_fence` He has walked up to the Umbra House fence. — `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) [wenn nicht V(s, "umb_inq_day") === s.day › Option „Put the Umbra Hous…]
+- `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minut…]
+- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime leona [wenn nicht !!s.flags[SEEN(id, e)]]
 
 ### Affection zu Rowan
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("leona", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
 - Quellen (60):
-  - +3 `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) „Sat with her“ [Option „Sit with Leona.“]
-  - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [Sieg]
-  - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [Niederlage]
-  - +2 `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) „Thanked her for remembering“ [Option „Sit with Leona on the step.“ › wenn !chat_leona_done › Option „"Have yo…]
-  - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked what she was doing“ [Option „"You counted the lifeboats?"“]
-  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Admitted he hadn't checked“ [Option „"Is it enough? I never thought to check."“]
-  - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked what she thinks“ [Option „"What would you have done if there weren't enough boats?"“]
-  - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Put her in his plan“ [Option „"Then if anything happens, I'll stand near you."“]
-  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked a small exact question“ [Option „"That watch is a size too big for you."“ › wenn !chat_leona_ferry_1 › O…]
-  - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked once and stopped“ [Option „"That watch is a size too big for you."“ › wenn !chat_leona_ferry_1 › O…]
-  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Let it go“ [Option „"That watch is a size too big for you."“ › wenn !chat_leona_ferry_1 › O…]
-  - -1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked how I got in“ [Option „"You've been standing here a while. What have you seen?"“ › wenn !chat_…]
-  - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „A fair exchange“ [Option „"You've been standing here a while. What have you seen?"“ › wenn !chat_…]
-  - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Noticed her noticing“ [Option „"You've been standing here a while. What have you seen?"“ › wenn !chat_…]
-  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Caught the joke“ [Option „"The girl in the overalls, with the lamp. Do you know her?"“ › wenn cha…]
-  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Kept it to himself“ [Option „"The girl in the overalls, with the lamp. Do you know her?"“ › wenn cha…]
-  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Caught the joke“ [Option „"The girl with the lamp is Maisie, by the way. Do you know her?"“ › wen…]
-  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Kept it to himself“ [Option „"The girl with the lamp is Maisie, by the way. Do you know her?"“ › wen…]
+  - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
+  - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
+  - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked what she was doing“ [wenn nicht met_leona › Option „"You counted the lifeboats?"“]
+  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Admitted he hadn't checked“ [wenn nicht met_leona › Option „"Is it enough? I never thought to check."“]
+  - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked what she thinks“ [wenn nicht met_leona › Option „"What would you have done if there weren't enoug…]
+  - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Put her in his plan“ [wenn nicht met_leona › Option „"Then if anything happens, I'll stand near you."“]
+  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked a small exact question“ [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]
+  - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked once and stopped“ [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]
+  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Let it go“ [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]
+  - -1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked how I got in“ [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]
+  - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „A fair exchange“ [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]
+  - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Noticed her noticing“ [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]
+  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Caught the joke“ [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]
+  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Kept it to himself“ [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]
+  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Caught the joke“ [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]
+  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Kept it to himself“ [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_l…]
   - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked about the rules“ [Option „"Fair? To whom?"“]
   - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked what she thinks“ [Option „"Four times? I'd want a new one by now."“]
   - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Played along“ [Option „"So which of us on this boat is the murderer?"“]
-  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Noticed the third turn“ [Sieg]
-  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Played her properly“ [Niederlage]
-  - +3 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Asked what I think“ [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › Option „"…]
-  - -3 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Pried about how I got in“ [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › Option „"…]
-  - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „A dare I could win“ [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › Option „"…]
-  - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „A fair dare“ [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › Option „"…]
-  - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Brought a real case“ [Option „Put the Umbra House case on the table.“ › wenn f.every(g => g(s))]
-  - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Listened properly“ [Option „Just listen.“]
-  - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Remembered my eleven exits“ [Option „"Eleven fire exits in the Lecture Hall building. The plan by the door s…]
-  - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Brought a small real puzzle“ [Option „"The clock tower runs fast all week. Somebody sets it back every Sunday…]
-  - +1 Freetime leona „Remembered the novels“ [Option „"Read any good murders lately?"“ › wenn leona_said_novels || KNOWS(s, "…]
-  - -1 Freetime leona „Sent me to Professor Helical“ [Option „"What are you looking for in the maps?"“ › Option „"Found one?"“ › Opti…]
-  - -2 Freetime leona „Asked how she got in“ [Option „"How did you get in, anyway? Nobody seems to know."“]
-  - +1 Freetime leona „Noticed her“ [Option „"Don't you mind being in here alone?"“ › Option „"I didn't forget."“]
-  - +1 Freetime leona „Asked about the rule“ [Option „"The twin in Viktor's case. Is that rule really that common?"“ › wenn s…]
-  - -1 Freetime leona „Called her quiet unnerving“ [Option „"Are you always this quiet? It's a bit unnerving."“]
-  - +1 Freetime leona „Offered tea“ [Option „"Want a tea? I'm going past the kitchen."“]
-  - -1 Freetime leona „Called her habit paranoid“ [Option „"Counting exits? That's a bit paranoid, isn't it?"“ › wenn s.minutes >=…]
-  - +2 Freetime leona „Watched the cart stop with her“ [Option „Sit down and watch the cart stop with her for a minute.“]
-  - -1 Freetime leona „Worried she'd miss orientation“ [Option „"You'll miss orientation if you're not careful."“]
-  - -1 Freetime leona „Tried to move her to the noisy end“ [Option „"Come and sit at the noisy end. You're missing all the fun."“]
-  - +1 Freetime leona „Asked what she'd noticed“ [Option „"Did anybody sit somewhere they shouldn't?"“]
-  - -1 Freetime leona „Wanted to report the barley sugars“ [Option „"You should tell the nurse. She'd want to know who's taking them."“]
-  - +1 Freetime leona „Said she'd make a good detective“ [Option „"You'd make a good detective."“]
-  - -1 Freetime leona „Called the keeper's log dull“ [Option „"Isn't it a bit dull? Just ships going past."“]
-  - +2 Freetime leona „Asked to see the oldest page of the log“ [Option „"Show me the oldest page."“]
-  - +2 Freetime leona „Checked the third almanac for her“ [Option „Pull up a chair and check the third almanac for her.“]
-  - -1 Freetime leona „Asked if the clock tower's date mattered“ [Option „"Does it matter? It's a clock."“]
-  - -2 Freetime leona „Steered her toward Professor Helical“ [Option „"You should ask Professor Helical for tips. You're related, aren't you?…]
-  - +2 Freetime leona „Offered to join her society“ [Option „"I'd join a Mystery Society."“]
-  - -1 Freetime leona „Called her evening sad“ [Option „"A Library on a bonfire night? That's a bit sad, Leona."“]
-  - +1 Freetime leona „An alibi“ [Option „"I didn't go either."“]
-  - -1 Freetime leona „Picked up her book without asking“ [Option „Pick up her paperback to read the back.“]
-  - -1 Freetime leona „Tried to rescue me from my window table“ [Option „"Who else got off the carts?"“ › Option „"You shouldn't sit on your own…]
-  - -1 Freetime leona „Told me to skip to the end“ [Option „"Which night?"“ › Option „"Skip to the end. I won't tell anyone you pee…]
-  - +1 Freetime leona „Asked which rule“ [Option „"Which rule did it break?"“ › wenn met_viktor]
-  - -1 Freetime leona „Teased her about Viktor“ [Option „"An hour with Viktor, then? Something we should know?"“ › wenn met_vikt…]
-  - -1 Freetime leona „Thought I should have woken Maisie“ [Option „"You could've just nudged her off, you know. Nobody would've minded."“]
-  - -1 Freetime leona „Wanted me to tell Marit“ [Option „"Ha! Tell her. She'd love knowing she went over."“]
+  - +3 `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) „Sat with her“ [wenn !row_b4_seen › Option „Sit with Leona.“]
+  - +2 `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) „Thanked her for remembering“ [wenn !(chat_maisie_done && chat_fiona_done && chat_leona_done) || ["maisie", "f…]
+  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Noticed the third turn“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]
+  - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Played her properly“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]
+  - +3 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Asked what I think“ [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn nich…]
+  - -3 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Pried about how I got in“ [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn nich…]
+  - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „A dare I could win“ [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn $tod…]
+  - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „A fair dare“ [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn $tod…]
+  - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Brought a real case“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Put the Umbra House case on …]
+  - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Listened properly“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Just listen.“]
+  - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Remembered my eleven exits“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Bring another case.“ › Optio…]
+  - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Brought a small real puzzle“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Bring another case.“ › Optio…]
+  - +1 Freetime leona „Remembered the novels“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Read any good murders lately?"“ › …]
+  - -1 Freetime leona „Sent me to Professor Helical“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What are you looking for in the ma…]
+  - -2 Freetime leona „Asked how she got in“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"How did you get in, anyway? Nobody…]
+  - +1 Freetime leona „Noticed her“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Don't you mind being in here alone…]
+  - +1 Freetime leona „Asked about the rule“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"The twin i…]
+  - -1 Freetime leona „Called her quiet unnerving“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"Are you al…]
+  - +1 Freetime leona „Offered tea“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"Want a tea…]
+  - -1 Freetime leona „Called her habit paranoid“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465 › Option „"Count…]
+  - +2 Freetime leona „Watched the cart stop with her“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Sit down and watch the cart stop wi…]
+  - -1 Freetime leona „Worried she'd miss orientation“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You'll miss orientation if you're …]
+  - -1 Freetime leona „Tried to move her to the noisy end“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Come and sit at the noisy end. You…]
+  - +1 Freetime leona „Asked what she'd noticed“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Did anybody sit somewhere they sho…]
+  - -1 Freetime leona „Wanted to report the barley sugars“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You should tell the nurse. She'd w…]
+  - +1 Freetime leona „Said she'd make a good detective“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You'd make a good detective."“]
+  - -1 Freetime leona „Called the keeper's log dull“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Isn't it a bit dull? Just ships go…]
+  - +2 Freetime leona „Asked to see the oldest page of the log“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Show me the oldest page."“]
+  - +2 Freetime leona „Checked the third almanac for her“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Pull up a chair and check the third…]
+  - -1 Freetime leona „Asked if the clock tower's date mattered“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Does it matter? It's a clock."“]
+  - -2 Freetime leona „Steered her toward Professor Helical“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540 ›…]
+  - +2 Freetime leona „Offered to join her society“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"I'd join a Mystery Society."“]
+  - -1 Freetime leona „Called her evening sad“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"A Library on a bonfire night? That…]
+  - +1 Freetime leona „An alibi“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"I didn't go either."“]
+  - -1 Freetime leona „Picked up her book without asking“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Pick up her paperback to read the b…]
+  - -1 Freetime leona „Tried to rescue me from my window table“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Who else got off the carts?"“ › Op…]
+  - -1 Freetime leona „Told me to skip to the end“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840 ›…]
+  - +1 Freetime leona „Asked which rule“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
+  - -1 Freetime leona „Teased her about Viktor“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
+  - -1 Freetime leona „Thought I should have woken Maisie“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You could've just nudged her off, …]
+  - -1 Freetime leona „Wanted me to tell Marit“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Ha! Tell her. She'd love knowing s…]
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -342,31 +342,31 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - tariq>leona -2 ab Tag 12 „distrusts“: The only reader as careful as he is, and plainly looking for something on his shelves. He makes sure to be on shift when she comes.
 
 Änderungen in Szenen:
-- Haltung leona→maisie +1 (Watched her talk kindly to a lamp) — `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"The girl in the overalls, with the lamp. Do you kn…]
-- Haltung leona→maisie +1 (Watched her talk kindly to a lamp) — `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"The girl with the lamp is Maisie, by the way. Do y…]
+- Haltung leona→maisie +1 (Watched her talk kindly to a lamp) — `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leo…]
+- Haltung leona→maisie +1 (Watched her talk kindly to a lamp) — `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leo…]
 - Haltung fiona→leona +1 (Moved a candle closer after her secret) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - Haltung tobias→leona +1 (Saw how much she notices) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dar…]
 - Haltung tobias→leona +1 (Watched her lift the cufflink, a fellow professional) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dar…]
 - Haltung leona→tobias +1 (Kept quiet about her sleight of hand) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Leona.“ › wenn !tod_asked_leona && !tod_dar…]
-- Haltung leona→maisie -1 (Asked whether Professor Helical is her father) — Freetime maisie
-- Haltung maisie→leona +1 (Let her sleep on her shoulder at Truth or Dare) — Freetime maisie
-- Haltung leona→viktor +1 (An hour of agreement over one of his cases) — Freetime leona [wenn met_viktor]
-- Haltung leona→maisie +1 (Slept on her shoulder at Truth or Dare; she didn't mind) — Freetime leona
-- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [Option „"Which stall's the strangest?"“ › wenn me(s) && ['c…]
-- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung leona→maisie -1 (Asked whether Professor Helical is her father) — Freetime maisie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 …]
+- Haltung maisie→leona +1 (Let her sleep on her shoulder at Truth or Dare) — Freetime maisie [wenn nicht !!s.flags[SEEN(id, e)]]
+- Haltung leona→viktor +1 (An hour of agreement over one of his cases) — Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 …]
+- Haltung leona→maisie +1 (Slept on her shoulder at Truth or Dare; she didn't mind) — Freetime leona [wenn nicht !!s.flags[SEEN(id, e)]]
+- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] …]
+- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
 
 ### Flags rund um Leona Helical (gesetzt → gelesen)
 
@@ -379,7 +379,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `leona_said_face` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
 - `leona_said_knox` ← `meet_leona` (Tag 1, „Leona am Musterplan“), Freetime leona → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), Freetime leona
 - `leona_said_novels` ← `meet_leona` (Tag 1, „Leona am Musterplan“), Freetime leona → `meet_leona` (Tag 1, „Leona am Musterplan“), Freetime leona, Logik in 93-talk-g1.js
-- `leona_told_b4` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“)
+- `leona_told_b4` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
 - `rel_fiona_leona` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `rel_leona_viktor` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `rel_maisie_leona` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `meet_leona` (Tag 1, „Leona am Musterplan“) → nirgends gelesen

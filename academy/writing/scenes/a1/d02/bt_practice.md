@@ -52,8 +52,8 @@ Großes Spektakel, liebevoll und mit Witz. Jedes Teammitglied bekommt einen klar
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~2743 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bt_practice` — 51c-bt-practice.js:64 · ~2743 Wörter
+**Code-Szenen** (1, zusammen ~2726 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `bt_practice` — 51c-bt-practice.js:67 · ~2726 Wörter
 
 **Auslöser:**
 - Ereignis `bt_enter` → `bt_practice`, Tag 2 14:55–15:20

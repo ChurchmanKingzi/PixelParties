@@ -32,7 +32,7 @@ Knapp, sachlich, Viktors Wetterbericht-Ton.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~210 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_ruins_ask` — 58-arc1-inside.js:95 · ~210 Wörter
+- `umb_ruins_ask` — 58-arc1-inside.js:84 · ~210 Wörter
 
 **Auslöser:**
 - Ereignis `umb_ruins_ask` → `umb_ruins_ask` 17:30–21:30

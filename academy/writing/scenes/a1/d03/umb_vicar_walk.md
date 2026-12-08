@@ -21,13 +21,13 @@ Werktags um sieben auf dem Quad: Die Kanzlerin geht mit schwarzem Notizbuch die 
 - Gruß: "Mr. Vance. You're up. Good."
 - Frage (nur mit `or_umbra_seen` oder Wissen `tavita_x_umbra`/`vicar_x_umbra_closed`): "Works. The works are the Founder's business. The position is: it is closed to students. That is the whole of the position." → `umb_vw_asked`, `vicar_dislike_3`, Zuneigung vicar −1.
 - Setzt immer `umb_vw1` und `vars.umb_vw_day`.
-- Die Formel „That is the (whole of the) position“ ist ihr Refrain (auch in `umb_vicar_walk2`, `umb_hearing`). Die Arbeiten erklärt sie zur Sache des Gründers, nicht zu ihrer.
+- Die Formel „That is the (whole of the) position“ ist ihr Refrain (auch in `umb_vicar_walk2`). Die Arbeiten erklärt sie zur Sache des Gründers, nicht zu ihrer.
 
 ## Ton
 Stiller Morgen, präzise Komik der Pedanterie; die Kanzlerin trägt die Szene mit Haltung und einem einzigen verräterischen Schulterdrehen.
 
 ## Offene Fäden
-- Warum sie Umbra House nicht ansieht (später: sie sagt den Namen Hale nie, `umb_hearing`).
+- Warum sie Umbra House nicht ansieht (sie sagt den Namen Hale nie).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
@@ -41,7 +41,7 @@ Stiller Morgen, präzise Komik der Pedanterie; die Kanzlerin trägt die Szene mi
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `met_vicar` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
 - weiß `tavita_x_umbra` („On the orientation tour he pointed out Umbra House on the north ridge…“) ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
-- weiß `vicar_x_umbra_closed` („She told the first-years that Umbra House on the north ridge is close…“) ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“)
+- weiß `vicar_x_umbra_closed` („She told the first-years that Umbra House on the north ridge is close…“) ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn nicht s.minutes > T_START]
 
 **Entscheidungen des Spielers:**
 - Auswahl

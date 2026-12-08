@@ -18,33 +18,39 @@ Auf der Veranda von Bungalow 4 gibt Fiona Sammy Unterricht im Unheimlichsein, un
 
 ## Festgelegt
 - Tag 6–8, 19:30–21:00 an der Veranda von Bungalow 4 (Figuren Fiona und Sammy, `sf_stage` 1). Kerze auf dem Geländer, Maisies Werkbank mit Projektorteilen summt dahinter.
-- Fiona: Sammy folgt ihr seit der Club Fair; erst hielt sie ihn für eine Motte, „Moths do not take notes.“ Maisie hat die Notizen gelesen („They were LOVELY notes!“). „If I am to be imitated, I will be imitated properly.“
+- Fiona-Route: Fiona schenkt Rowan keinen besonderen Blick, „very nearly a public announcement“.
+- Fiona: Sammy folgt ihr seit der Club Fair; erst hielt sie ihn für eine Motte, „Moths do not take notes.“ Mit `sf_shadow_told` greift sie Rowans Hinweis von der Fair auf („I said I would attend to it myself. This is me, attending.“); mit `sf_shadow_went`: „He opened, at the Fair, with the weather.“ Maisie hat die Notizen gelesen („They were LOVELY notes!“). „If I am to be imitated, I will be imitated properly.“
 - Sammy hat Fionas Karten „Princess of Blackport“ und „Empty Vessel“ im Binder, nur zum Ansehen; er mag Fiona lieber als den Vessel, „Yours is all yours.“ Fiona weiß nun, dass er sie bewundert.
 - Lektion 1, die Pause: eine Pause, dort, wo das Publikum ein Wort erwartet. Lektion 2, die Kerze: Rowan hält die Hände um Sammys viertes Streichholz (`sf_lesson_matches`) oder Sammy schafft es beim siebten, als er aufhört zu spielen; „One lights it because it is going to be dark.“ Mit `fiona_ferry_candle` empfiehlt Fiona Rowans warme Hände (Sammy erfährt von der Laterne auf der Fähre). Lektion 3, der Mantel: Sammy kann ihn draußen nicht ausziehen – das war der Test; er soll ihn tragen, als hätte er ihn vergessen (29 Grad).
-- „Why me, Sammy?“ – der Text nennt es das erste Mal, dass sie „Sammy“ sagt. Sammy: Wenn er einen Raum betritt, geht alles weiter wie vorher. Fiona: Bei ihr wird es still und bleibt still, „and nobody comes over“.
-- Letzte Lektion: „look glad“. Sammys echtes, schiefes Lächeln bringt Fiona zum Lachen, eine Oktave höher. Rowan übergeht es (`sf_lesson_kind`), gibt Sammy den Verdienst („an unfair weapon … confiscating it“) oder neckt sie (Fiona: „a cough“; Maisie: sie lacht etwa einmal pro Woche).
-- „Same time tomorrow, Mr Counts. Bring your own matches.“ Die Lektionen gehen danach weiter. Setzt `sf_lesson_glad` (auf jedem Pfad), `sf_stage` = 2.
+- „Why me, Sammy?“ – das erste Mal, dass sie „Sammy“ sagt, nur ohne `tod_sammy_asked_fiona` und ohne Mixer-Begegnung (`bf_dance_done` ohne Fiona-Route: „Chin up, Sammy“); sonst je ein Rückbezug auf ihr Feuer bzw. den Mixer. Mit `tod_fiona_secret` erinnert sich Rowan, dass nach der Prinzessin nie jemand fragt. Sammy: Wenn er einen Raum betritt, geht alles weiter wie vorher. Fiona: Bei ihr wird es still und bleibt still, „and nobody comes over“.
+- Letzte Lektion: „look glad“. Sammys echtes, schiefes Lächeln bringt Fiona zum Lachen, eine Oktave höher (Rückbezug auf ihr Lachen um Mitternacht am eigenen Feuer; mit `date_fiona_laugh`/`date_kiss_fiona` nimmt sie die Hand vor dem Mund wieder weg und lässt es ausklingen). Rowan übergeht es (`sf_lesson_kind`), gibt Sammy den Verdienst („an unfair weapon … confiscating it“) oder neckt sie (Fiona: „a cough“; Maisie: sie lacht etwa einmal pro Woche).
+- „Same time tomorrow, Mr. Counts. Bring your own matches.“ Die Lektionen gehen danach weiter. Setzt `sf_lesson_glad` (auf jedem Pfad), `sf_stage` = 2.
 
 ## Ton
 Abendliches Kammerspiel, liebevoll und trocken; Fiona führt als strenge Lehrerin, Sammy schwankt zwischen seinen zwei Stimmen. Der Schluss ist leise rührend, ohne Pathos.
 
 ## Offene Fäden
-- Ignoriert Truth or Dare: Dort nennt Fiona ihn bei `tod_sammy_asked_fiona` schon an Tag 3 „Sammy“, und ihre echte hohe Stimme haben auf jedem Pfad alle am Feuer gehört („I miss my mom“, das Lachen um Mitternacht). Hier wird beides als neu inszeniert.
-- `sf_shadow_told` („I shall attend to it myself“) wird nicht als Anlass der Lektionen aufgegriffen.
+- „Mr Counts“ steht außerhalb dieser Szene noch ohne Punkt (amerikanisch „Mr.“).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1252 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sf_lesson` — 43-sammy-fiona.js:212 · ~1252 Wörter
+**Code-Szenen** (1, zusammen ~1444 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `sf_lesson` — 43-sammy-fiona.js:214 · ~1444 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (fiona) → `sf_lesson`
 - Platz `commons_beach` (sammy) → `sf_lesson`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `fiona_blackport` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [Option „"Fiona. Like the Princess of Blackport?"“ › wenn met_fiona &&…]
-- `fiona_ferry_candle` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [Option „Crouch and cup your hands round the lantern.“]
+- `date_fiona_laugh` ← `date_fiona` (Tag 5, „Das Date mit Fiona“) [Option „Say nothing about it.“]
+- `date_kiss_fiona` ← `date_fiona` (Tag 5, „Das Date mit Fiona“) [Option „Kiss her.“]
+- `fiona_blackport` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2 && chat_fiona_ferry_3…]
+- `fiona_ferry_candle` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn nicht met_fiona › Option „Crouch and cup your hands round the la…]
+- `sf_shadow_told` ← `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"Stay here. I'll have a word with her."“]
+- `sf_shadow_went` ← `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"Go over and say hello. In the other voice."“]
+- `tod_fiona_secret` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- `tod_sammy_asked_fiona` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Sammy's had his hand up all night. Let him ask."“]
 - $sf_stage ← `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“); `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“); `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
 
 **Entscheidungen des Spielers:**
@@ -94,10 +100,10 @@ Abendliches Kammerspiel, liebevoll und trocken; Fiona führt als strenge Lehreri
 - Notiz sammy: „Takes lessons from Fiona: the pause, the candle, the coat, and, last of all, looking glad.“
 - $sf_stage = 2
 
-**Figuren (Anzahl Redezeilen):** fiona (32), sammy (18), maisie (2)
+**Figuren (Anzahl Redezeilen):** fiona (35), sammy (18), maisie (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `maisie_1` („She has a workbench of projector parts on her bungalow porch, running…“) → `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
-- `sf_lesson_glad` → `ff_talks` (Tag 12, „Gespräche an der Cove“)
+- `sf_lesson_glad` → `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“), `ff_talks` (Tag 12, „Gespräche an der Cove“)
 - $sf_stage → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“), `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“), `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
 <!-- GEN:END -->

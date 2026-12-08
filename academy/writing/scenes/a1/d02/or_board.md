@@ -60,7 +60,7 @@ Ein gespannter, lauter Morgen, und das Klappern ist das Ereignis: kurz und fast 
 - nichts
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht s.minutes >= HM("07:50")]
   - „Find Nathan's line for him.“ (nur wenn !!s.flags["met_" + id]) → Affection nathan +1 (Read the board for him); Notiz nathan: „Couldn't look at the ladder board himself on the first morning; you read his line for him.“
   - „Look for Magnus's line.“ (nur wenn !!s.flags["met_" + id]) → Rowan erfährt magnus_x_board_clatter („He wants to be the reason the ladder board on the Quad clatters.“)
   - „Look at line one for a while.“
@@ -68,11 +68,12 @@ Ein gespannter, lauter Morgen, und das Klappern ist das Ereignis: kurz und fast 
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +or_board_seen
-- Rowan erfährt nathan_x_cant_look („He cannot bear to look at his own ladder position and sends Rowan to look for him.“)
-- Rowan erfährt silas_x_bell_fast („He sets the campus bell, which has run two minutes fast for thirty years; nobody has aske…“) — wenn !!s.flags["met_" + id]
-- Rowan erfährt lilia_x_board_gap („On the ladder board her name stands alone at number one, with a gap one row deep under it…“)
-- rowan, jessica, magnus, zeynep bezeugen georgie_x_stared_at („She hates being stared at; when the board clattered her name first on…“), georgie_x_hides_behind_jessica („When the board clattered her name first, Georgie stepped behind Jessi…“)
-- Rowan erfährt georgie_x_hides_behind_jessica („When the board clattered her name first, Georgie stepped behind Jessica; Jessica was hono…“) — wenn !!s.flags["met_" + id]
+- Rowan erfährt nathan_x_cant_look („He cannot bear to look at his own ladder position and sends Rowan to look for him.“) — wenn nicht s.minutes >= HM("07:50")
+- Rowan erfährt silas_x_bell_fast („He sets the campus bell, which has run two minutes fast for thirty years; nobody has aske…“) — wenn nicht s.minutes >= HM("07:50") › wenn !!s.flags["met_" + id]
+- Rowan erfährt lilia_x_board_gap („On the ladder board her name stands alone at number one, with a gap one row deep under it…“) — wenn nicht s.minutes >= HM("07:50")
+- rowan, jessica, magnus, zeynep bezeugen georgie_x_stared_at („She hates being stared at; when the board clattered her name first on…“), georgie_x_hides_behind_jessica („When the board clattered her name first, Georgie stepped behind Jessi…“) — wenn nicht s.minutes >= HM("07:50")
+- Rowan erfährt lilia_x_board_gap („On the ladder board her name stands alone at number one, with a gap one row deep under it…“) — wenn s.minutes >= HM("07:50")
+- Rowan erfährt georgie_x_hides_behind_jessica („When the board clattered her name first, Georgie stepped behind Jessica; Jessica was hono…“) — wenn s.minutes >= HM("07:50") › wenn !!s.flags["met_" + id]
 
 **Figuren (Anzahl Redezeilen):** magnus (5), nathan (4)
 

@@ -1986,7 +1986,7 @@ scene("isle_noor", {
     LEARN("noor_x_gavel_brooch"),
     { text: "The lawn below her is all noise and blankets. Nobody has sat within two steps of her." },
     { when: (s)=>!!s.flags["met_noor"], jump: "known" },
-    { say: "noor", alias: "Girl with a rulebook", text: "\"Mr Vance. The entrant in ink.\"" },
+    { say: "noor", alias: "Girl with a rulebook", text: "\"Mr. Vance. The entrant in ink.\"" },
     TELL("noor", "rowan_x_wildcard"),
     { say: "noor", alias: "Girl with a rulebook", text: "\"You are standing in my light. I mention it only so that you will know my expression is not hostility. It is shade.\"" },
     { say: "rowan", text: "\"Sorry. Rowan. You heard the roll call, then.\"" },

@@ -34,7 +34,7 @@ Tischkomödie mit Pointe: neunzehn Leute hören auf zu kauen, Freya völlig unbe
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~342 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `freya_open` — 41-freya-evenings.js:1062 · ~342 Wörter
+- `freya_open` — 41-freya-evenings.js:1063 · ~342 Wörter
 
 **Auslöser:**
 - aufgerufen von `freya_public` in `freya_public` (Tag 7–26, „Freya flirtet beim Abendessen vor allen“)
@@ -43,7 +43,7 @@ Tischkomödie mit Pointe: neunzehn Leute hören auf zu kauen, Freya völlig unbe
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `freya_nathan_secret` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"That's the right order. Thanks, Nathan."“]; `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"You'll last until lunch."“]
 - `freya_open_pub` ← `freya_public` (Tag 7–26, „Freya flirtet beim Abendessen vor allen“) [Option „"They're only wrists. You should see me pass the salt."“ › we…]
-- `met_tomi` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +4
+- `met_tomi` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi]; `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht isle_tomi_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_tomi)]; +6
 
 **Entscheidungen des Spielers:**
 - Auswahl

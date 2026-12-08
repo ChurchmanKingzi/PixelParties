@@ -41,10 +41,10 @@ Komische Dringlichkeit; Tomi als atemloser Bote, Zeynep als Uhr.
 - $pl_called2 ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht PL_HERE(s)]
   - „Run.“ → Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“)
   - „"Tell them I'm on my way."“ → +pl_r2_called
-- Auswahl
+- Auswahl [wenn PL_HERE(s)]
   - „Go in.“
   - „"One more minute."“ → +pl_r2_called
 

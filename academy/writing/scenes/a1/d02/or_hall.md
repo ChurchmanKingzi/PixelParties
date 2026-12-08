@@ -128,21 +128,21 @@ Eine lange, gut getaktete Ensembleszene. Die Redner sind trocken-komisch, jede m
 - nichts
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht s.minutes > T_START]
   - „Sit with the Commons, by Nathan and Baylee.“ → $or_seat = "commons"
   - „Take the front row, by the pit.“ → $or_seat = "front"
   - „Sit on the aisle, by [[fiona|the pale girl in black lace]].“ → $or_seat = "aisle"
   - „Sit at the back of the first-year rows.“ → $or_seat = "back"
-- Auswahl [wenn s.vars.or_seat === k]
+- Auswahl [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k]
   - „"Everybody's scared of her. That's the point."“ → Affection nathan +1 (Said everybody's scared of her)
   - „"Shh."“ → Affection baylee +1 (Kept Nathan quiet in the hall)
-- Auswahl [wenn s.vars.or_seat === k]
+- Auswahl [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k]
   - „"You'd have used the pit."“ → Affection marit +1 (Talked staging with her)
   - „Nod, and keep watching.“
-- Auswahl [wenn s.vars.or_seat === k]
+- Auswahl [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k]
   - „"Who bets on a thing like that?"“ → Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“); Affection fiona +1 (Asked about her bet)
   - „"You timed her?"“
-- Auswahl [wenn s.vars.or_seat === k]
+- Auswahl [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k]
   - „"How long can you keep it up?"“ → Affection victoria +1 (Asked about her stillness without teasing)
   - „Keep still yourself, for the count.“
 - Auswahl [Option „Read the booklet first. All of it.“ › wenn !or_hall_partial]
@@ -183,18 +183,18 @@ Eine lange, gut getaktete Ensembleszene. Die Redner sind trocken-komisch, jede m
   - „Smile, and say nothing.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt silas_1 („He keeps the grounds, the lighthouse, the clock tower's winding and every key on campus.“)
-- lernt junho kennen (Park Jun-ho) — wenn s.vars.or_seat === k
-- Rowan erfährt freya_x_eyes_closed („She listens to long speeches at the back with her eyes closed; where she is from, speeche…“) — wenn s.vars.or_seat === k
-- +or_hall_partial
-- $or_seat = "back"
-- Rowan erfährt sunny_7 („She cannot sit still through a lecture and takes notes standing at the back.“)
-- Rowan erfährt vicar_habit („'The position is —'“)
-- Rowan erfährt vicar_x_umbra_closed („She told the first-years that Umbra House on the north ridge is closed for building works…“)
-- Rowan erfährt vicar_x_read_charter („At Orientation she read all nine articles of the Charter aloud, word for word, before the…“), vicar_x_welcome („Her Orientation welcome took nine minutes: four years, three majors, one Ladder; the Acad…“)
-- Rowan erfährt fiona_x_timed_chancellor („She timed the Chancellor's welcome and the council president's speech with a silver pocke…“) — wenn s.vars.or_seat === k
-- Rowan erfährt branden_x_asked_chancellor („At Orientation he asked the Chancellor in front of everyone whether there is an age limit…“)
-- Rowan erfährt victoria_x_chose_end_of_row („On her first evening she chose something for her own card: 'the end of a row' at Orientat…“) — wenn s.vars.or_seat === k
+- Rowan erfährt silas_1 („He keeps the grounds, the lighthouse, the clock tower's winding and every key on campus.“) — wenn nicht s.minutes > T_START
+- lernt junho kennen (Park Jun-ho) — wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k
+- Rowan erfährt freya_x_eyes_closed („She listens to long speeches at the back with her eyes closed; where she is from, speeche…“) — wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k
+- +or_hall_partial — wenn s.minutes > T_START
+- $or_seat = "back" — wenn s.minutes > T_START
+- Rowan erfährt sunny_7 („She cannot sit still through a lecture and takes notes standing at the back.“) — wenn s.minutes > T_START
+- Rowan erfährt vicar_habit („'The position is —'“) — wenn nicht s.minutes > T_START
+- Rowan erfährt vicar_x_umbra_closed („She told the first-years that Umbra House on the north ridge is closed for building works…“) — wenn nicht s.minutes > T_START
+- Rowan erfährt vicar_x_read_charter („At Orientation she read all nine articles of the Charter aloud, word for word, before the…“), vicar_x_welcome („Her Orientation welcome took nine minutes: four years, three majors, one Ladder; the Acad…“) — wenn nicht s.minutes > T_START
+- Rowan erfährt fiona_x_timed_chancellor („She timed the Chancellor's welcome and the council president's speech with a silver pocke…“) — wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k
+- Rowan erfährt branden_x_asked_chancellor („At Orientation he asked the Chancellor in front of everyone whether there is an age limit…“) — wenn nicht s.minutes > T_START
+- Rowan erfährt victoria_x_chose_end_of_row („On her first evening she chose something for her own card: 'the end of a row' at Orientat…“) — wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k
 - +or_charter_signed
 - Rowan erfährt noor_x_signed_last („At Orientation she read the whole Charter booklet, every page, while the hall waited, and…“), noor_x_reads_charter („She reads the Academy Charter for pleasure, one article at a time, several times over.“)
 - lernt santangel kennen (Prof. Santángel)
@@ -203,14 +203,14 @@ Eine lange, gut getaktete Ensembleszene. Die Redner sind trocken-komisch, jede m
 - Rowan erfährt hana_x_corrected_herself („Introducing herself at Orientation she corrected a term in her own sentence: 'chief judge…“), hana_1 („She is the youngest instructor at the Academy and by far the strictest about procedure.“)
 - lernt blum kennen (Dr. Blum)
 - Rowan erfährt blum_1 („His glasses are always on his head.“)
-- lernt ashdown kennen (Prof. Ashdown)
-- Rowan erfährt ashdown_2 („She says 'that's outside the syllabus' more than any other sentence.“)
-- Rowan erfährt ashdown_x_reading_list_talk („She spent three of her four Orientation minutes reading out a reading list far too fast f…“)
+- lernt ashdown kennen (Prof. Ashdown) — wenn nicht !!s.flags[k]
+- Rowan erfährt ashdown_2 („She says 'that's outside the syllabus' more than any other sentence.“) — wenn nicht !!s.flags[k]
+- Rowan erfährt ashdown_x_reading_list_talk („She spent three of her four Orientation minutes reading out a reading list far too fast f…“) — wenn nicht !!s.flags[k]
 - lernt rox kennen (Coach Delgado)
-- Rowan erfährt rox_x_stand_up („At Orientation she made the whole hall stand up and sit down again, told everyone their l…“)
-- Rowan erfährt rox_x_stand_up („At Orientation she made the whole hall stand up and sit down again, told everyone their l…“), rox_habit („'Again.'“)
-- Affection rox -1 (Stood up last, half asleep)
-- rox, gideon bezeugen rowan_x_dozed_orientation („He nodded off at Orientation and stood up last when Coach Delgado had…“)
+- Rowan erfährt rox_x_stand_up („At Orientation she made the whole hall stand up and sit down again, told everyone their l…“) — wenn nicht !!s.flags[k]
+- Rowan erfährt rox_x_stand_up („At Orientation she made the whole hall stand up and sit down again, told everyone their l…“), rox_habit („'Again.'“) — wenn !!s.flags[k]
+- Affection rox -1 (Stood up last, half asleep) — wenn !!s.flags[k]
+- rox, gideon bezeugen rowan_x_dozed_orientation („He nodded off at Orientation and stood up last when Coach Delgado had…“) — wenn !!s.flags[k]
 - lernt vivienne kennen (Ms. Laurent)
 - Rowan erfährt vivienne_x_welcome_back („At Orientation she said 'Welcome back' in her broadcast voice, and thirty people turned r…“), vivienne_x_composure („She tells first-years that composure on camera is a profession, not a temperament: it can…“), vivienne_x_famous_caster („She was a famous caster; her voice is one people have heard before.“)
 - lernt helical kennen (Prof. Helical)
@@ -228,8 +228,8 @@ Eine lange, gut getaktete Ensembleszene. Die Redner sind trocken-komisch, jede m
 - Rowan erfährt wren_x_stand_in („At Orientation she presented Game Design in place of the absent Founder, ink to the knuck…“), wren_habit („thinking aloud in little hums before she answers“)
 - lernt bex kennen (Bex Calloway)
 - Rowan erfährt bex_habit („'BREAKING:' before a piece of gossip“), bex_1 („She runs the campus stream 'The Top Deck' and half the island watches it nightly.“)
-- Rowan erfährt zeynep_1 („She is the ladder registrar: every ranked result on the island is signed at her table and…“)
-- Rowan erfährt santangel_x_season_rules („He opened Season 1 from the clock-tower steps: ranked challenges within twenty places, th…“), santangel_2 („His highest praise is 'adequate'.“)
+- Rowan erfährt zeynep_1 („She is the ladder registrar: every ranked result on the island is signed at her table and…“) — wenn nicht or_season_seen
+- Rowan erfährt santangel_x_season_rules („He opened Season 1 from the clock-tower steps: ranked challenges within twenty places, th…“), santangel_2 („His highest praise is 'adequate'.“) — wenn nicht or_season_seen
 - Rowan erfährt santangel_x_season_rules („He opened Season 1 from the clock-tower steps: ranked challenges within twenty places, th…“)
 - lernt imara kennen (Imara Adeyemi)
 - Rowan erfährt imara_x_credits_talk („At Orientation she explained the money: Smug Coins are the island's money, the starting p…“), imara_habit („'Show me the receipt.'“)
@@ -237,13 +237,13 @@ Eine lange, gut getaktete Ensembleszene. Die Redner sind trocken-komisch, jede m
 - Rowan erfährt blum_x_grades („Grades: every course is graded A to F each term, forty points for attendance, forty for s…“), blum_x_lost_notes („At Orientation he lost his notes after the second slide, in the dark, and by general agre…“), blum_habit („losing his thread and deciding the new one is better“)
 - lernt camille kennen (Nurse Moreau)
 - Rowan erfährt camille_x_infirmary_word („She missed most of Orientation over a sprained thumb, came in late, stood up, said 'Infir…“)
-- Rowan erfährt imara_x_credits_talk („At Orientation she explained the money: Smug Coins are the island's money, the starting p…“)
-- Rowan erfährt blum_x_grades („Grades: every course is graded A to F each term, forty points for attendance, forty for s…“), blum_x_lost_notes („At Orientation he lost his notes after the second slide, in the dark, and by general agre…“)
-- Rowan erfährt lilia_x_empty_chair („At Orientation the captain's chair stood empty beside Prof. Santángel with a folded card …“)
-- Rowan erfährt hana_x_charter_duels („Charter Duels: a challenge made aloud, by name, before a witness, with a stated ante cann…“)
-- Rowan erfährt hana_x_house_rules („House rules: uniform in class; every door has its hours; guests sign in at Rare Hall; the…“)
-- Haltung vicar→hedda -1 (Asked about Umbra House in front of the hall)
-- … und 17 weitere
+- Rowan erfährt zeynep_1 („She is the ladder registrar: every ranked result on the island is signed at her table and…“) — wenn s.minutes > T_START › wenn nicht s.minutes < T_SIGN › wenn nicht s.minutes < T_B2 › wenn nicht s.minutes…
+- Rowan erfährt santangel_x_season_rules („He opened Season 1 from the clock-tower steps: ranked challenges within twenty places, th…“), santangel_2 („His highest praise is 'adequate'.“) — wenn s.minutes > T_START › wenn nicht s.minutes < T_SIGN › wenn nicht s.minutes < T_B2 › wenn nicht s.minutes…
+- Rowan erfährt santangel_x_season_rules („He opened Season 1 from the clock-tower steps: ranked challenges within twenty places, th…“) — wenn s.minutes > T_START › wenn nicht s.minutes < T_SIGN › wenn nicht s.minutes < T_B2 › wenn nicht s.minutes…
+- Rowan erfährt imara_x_credits_talk („At Orientation she explained the money: Smug Coins are the island's money, the starting p…“) — wenn s.minutes > T_START › wenn nicht s.minutes < T_SIGN › wenn nicht s.minutes < T_B2 › wenn nicht s.minutes…
+- Rowan erfährt blum_x_grades („Grades: every course is graded A to F each term, forty points for attendance, forty for s…“), blum_x_lost_notes („At Orientation he lost his notes after the second slide, in the dark, and by general agre…“) — wenn s.minutes > T_START › wenn nicht s.minutes < T_SIGN › wenn nicht s.minutes < T_B2 › wenn nicht s.minutes…
+- Rowan erfährt lilia_x_empty_chair („At Orientation the captain's chair stood empty beside Prof. Santángel with a folded card …“) — wenn s.minutes > T_START › wenn nicht s.minutes < T_SIGN › wenn nicht s.minutes < T_B2 › wenn nicht s.minutes…
+- … und 22 weitere
 
 **Figuren (Anzahl Redezeilen):** vicar (23), santangel (19), junho (7), fiona (5), hana (5), pippa (5), nathan (4), victoria (4), blum (3), chuck (3), imara (3), marit (3), rox (3), vivienne (3), ashdown (2), pilar (2), sammy (2), tobias (2), baylee (1), bex (1), branden (1), camille (1), dom (1), hedda (1), helical (1), octavia (1), sebastian (1), silas (1), tavita (1), wren (1)
 

@@ -40,10 +40,10 @@ Kühl, sachlich, ohne Drama; Freya urteilt wie über ein Brett vor der ersten Ka
 - nichts
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht !!ff_porch_apology]
   - „"I'm sorry. No excuses. It was wrong."“ → +ff_mended; Affection freya +1 (Apologized properly)
   - „"I'd had a few too. It wasn't —"“ → +ff_porch_apology
-- Auswahl
+- Auswahl [wenn !!ff_porch_apology]
   - „"I'm sorry. No excuses this time."“ → +ff_mended
   - „Leave her be.“
 

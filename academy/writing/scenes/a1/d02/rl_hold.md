@@ -38,21 +38,21 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 - Platz `w_slip` (dunstan) → `rl_hold`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_dunstan` ← System 96-shipyard.js
+- `met_dunstan` ← System 96-shipyard.js [wenn nicht !!(s.flags || {})[k]]
 
 **Entscheidungen des Spielers:**
-- „Dunstan lays three cards on the trestle, squared up like planks.“ [Option „"Launch her."“ › Sieg › wenn (st(s).offer || []).length > 0]
+- „Dunstan lays three cards on the trestle, squared up like planks.“ [wenn nicht RL.has(s, "hold") › wenn nicht !RL.open(s, "hold") › Option „"Launch her."“ › …]
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
-- „The tin box sits open on the trestle.“
+- „The tin box sits open on the trestle.“ [wenn nicht RL.has(s, "hold") › wenn nicht !RL.open(s, "hold")]
   - „"Launch her."“
   - „"What do I have to do again?"“
   - „"Not yet."“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- lernt dunstan kennen (Dunstan Keel) — wenn !FL(s).met_dunstan
-- Rowan erfährt dunstan_1 („He has been building the same hull on the slip for twelve years.“), dunstan_habit („knocking on a plank to hear what it says“) — wenn !FL(s).met_dunstan
+- lernt dunstan kennen (Dunstan Keel) — wenn nicht RL.has(s, "hold") › wenn nicht !RL.open(s, "hold") › wenn nicht sst(s, "hold").seen › wenn !FL(s).…
+- Rowan erfährt dunstan_1 („He has been building the same hull on the slip for twelve years.“), dunstan_habit („knocking on a plank to hear what it says“) — wenn nicht RL.has(s, "hold") › wenn nicht !RL.open(s, "hold") › wenn nicht sst(s, "hold").seen › wenn !FL(s).…
 
 **Figuren (Anzahl Redezeilen):** dunstan (20), ashton (3), victoria (3)
 

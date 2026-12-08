@@ -37,25 +37,25 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 - Platz `arcade` (gus) → `rl_arcade`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_gus` ← System 94-town-d.js
+- `met_gus` ← System 94-town-d.js [wenn nicht !!(s.flags || {})[k]]
 
 **Entscheidungen des Spielers:**
-- „Marble Run: three puzzles, one turn each.“
+- „Marble Run: three puzzles, one turn each.“ [wenn nicht RL.has(s, ID) › wenn nicht !RL.open(s, ID)]
   - „Step up to the cabinet.“
   - „Not yet.“
-- „(The card game isn't connected here.)“ [wenn LAST(s) === "" || LAST(s) === "nobridge"]
+- „(The card game isn't connected here.)“ [wenn nicht RL.has(s, ID) › wenn nicht !RL.open(s, ID) › wenn LAST(s) === "" || LAST(s) ==…]
   - „Count this stage as solved.“
   - „Count it as missed.“
-- Auswahl
+- Auswahl [wenn nicht RL.has(s, ID) › wenn nicht !RL.open(s, ID) › wenn nicht LAST(s) === "err" › we…]
   - „Try that stage again.“
   - „Leave it for now. There are other stations.“
-- „Gus also has a shoebox of first-edition prizes behind the counter. One goes in your rally box.“ [wenn (st(s).offer || []).length > 0]
+- „Gus also has a shoebox of first-edition prizes behind the counter. One goes in your rally box.“ [wenn nicht RL.has(s, ID) › wenn nicht !RL.open(s, ID) › wenn nicht LAST(s) === "err" › we…]
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- lernt gus kennen (Gus Pallino) — wenn !(s.flags || {}).met_gus
+- lernt gus kennen (Gus Pallino) — wenn nicht RL.has(s, ID) › wenn nicht !RL.open(s, ID) › wenn !A(s).met › wenn !(s.flags || {}).met_gus
 
 **Figuren (Anzahl Redezeilen):** gus (21), victoria (4), ashton (3), wynn (3)
 

@@ -34,7 +34,7 @@ Bürokratiekomik mit trockenem Pedanten; Teobalt trägt, Rowan liefert das Stich
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~438 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_teobalt_list` — 58-arc1-inside.js:246 · ~438 Wörter
+- `umb_teobalt_list` — 58-arc1-inside.js:235 · ~438 Wörter
 
 **Auslöser:**
 - Ereignis `umb_teobalt_list` → `umb_teobalt_list` 12:00–17:30

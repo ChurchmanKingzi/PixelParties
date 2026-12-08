@@ -44,14 +44,14 @@ Sonnig und albern: Freddie ist nass, begeistert und schnell, das Spiel ist ein V
 - keine
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt freddie_x_always_in_sea („She is practically never out of the sea.“)
-- Rowan erfährt freddie_x_thinks_underwater („She says she thinks best underwater.“) — wenn flag_freddie_game
-- Affection freddie +1 (Played on the wet sand) — Sieg
-- Notiz freddie: „Lost a game to you on the island, before the placements.“ — Sieg › wenn !L.some((w, i) => w[k] && s.vars[V] === i)
-- Affection freddie +2 (Agreed to hold it) — Niederlage
-- Notiz freddie: „Beat you in a game on the island, before the placements.“ — Niederlage › wenn !L.some((w, i) => w[k] && s.vars[V] === i)
-- +chal_freddie_done
-- +chal_freddie_no
+- Rowan erfährt freddie_x_always_in_sea („She is practically never out of the sea.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780
+- Rowan erfährt freddie_x_thinks_underwater („She says she thinks best underwater.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn flag_freddie_game
+- Affection freddie +1 (Played on the wet sand) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v…
+- Notiz freddie: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v…
+- Affection freddie +2 (Agreed to hold it) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v…
+- Notiz freddie: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v…
+- +chal_freddie_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v…
+- +chal_freddie_no — wenn !!s.flags[P + "_done"]
 
 **Figuren (Anzahl Redezeilen):** freddie (8)
 

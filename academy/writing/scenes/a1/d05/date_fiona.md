@@ -33,10 +33,10 @@ Gotische Romantik mit trockenem Witz; langsam, feierlich, nachtschwarz. Fionas e
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~777 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `date_fiona` — 52b-mixer-dance.js:234 · ~166 Wörter
-- `date_dance_fiona` — 52b-mixer-dance.js:337 · ~232 Wörter
-- `date_after_fiona` — 52b-mixer-dance.js:488 · ~379 Wörter
+**Code-Szenen** (3, zusammen ~891 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `date_fiona` — 52b-mixer-dance.js:270 · ~166 Wörter
+- `date_dance_fiona` — 52b-mixer-dance.js:373 · ~261 Wörter
+- `date_after_fiona` — 52b-mixer-dance.js:530 · ~464 Wörter
 
 **Auslöser:**
 - Ereignis `date_fiona` → `date_fiona`, Tag 5 18:50–19:45
@@ -45,6 +45,9 @@ Gotische Romantik mit trockenem Witz; langsam, feierlich, nachtschwarz. Fionas e
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
+- `tod_kissed_fiona` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Cross the circle and kiss the back of Fion…]
+- `fiona_funeral_home` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2 && chat_fiona_ferry_3…]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen › Option „"That is a very good pin, Fiona. Where di…]
+- `tod_fiona_secret` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 
 **Entscheidungen des Spielers:**
 - `date_fiona` Auswahl
@@ -54,7 +57,7 @@ Gotische Romantik mit trockenem Witz; langsam, feierlich, nachtschwarz. Fionas e
   - „Say nothing about it.“ → +date_fiona_laugh; Rowan erfährt fiona_like_6 („Being caught laughing and not teased for it“); Affection fiona +3 (Caught my laugh and kept it)
   - „"Do that again."“ → Affection fiona +2 (Made me laugh twice)
 - `date_after_fiona` Auswahl
-  - „"Tell me about the family business."“ → Notiz fiona: „Her family are funeral directors in Hollowcliff, three generations of women; nobody asks …“; Affection fiona +2 (Asked about the trade)
+  - „"Tell me about the family business. Properly."“ → Notiz fiona: „The family business is three generations of women in Hollowcliff; her grandmother laid ou…“; Affection fiona +2 (Asked about the trade, properly)
   - „"Was the ghost story true?"“ → Affection fiona +1 (Asked about the story)
 - `date_after_fiona` Auswahl
   - „Kiss her.“ → +date_kiss_fiona; Notiz fiona: „Kissed Rowan under Mulligan Point Light after the bell, and let her real laugh stay after…“; Affection fiona +2 (Under the light)
@@ -67,8 +70,9 @@ Gotische Romantik mit trockenem Witz; langsam, feierlich, nachtschwarz. Fionas e
 - Notiz fiona: „Waltzed with Rowan at the mixer, the way they dance after funerals at Hollowcliff; laughe…“ (`date_dance_fiona`)
 - Notiz fiona: „Kept Rowan out until long past one on mixer night: the cliff path, the lighthouse, 'until…“ (`date_after_fiona`)
 
-**Figuren (Anzahl Redezeilen):** fiona (16), jessica (1), tobias (1)
+**Figuren (Anzahl Redezeilen):** fiona (19), jessica (1), tobias (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- `date_fiona_laugh` → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
+- `date_kiss_fiona` → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
 <!-- GEN:END -->

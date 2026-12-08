@@ -40,7 +40,7 @@ Andächtig-komisch: die Stille um die Muschel, Baylees Kürze gegen Nathans Endl
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
-- `talk_eberhart_nine` ← Freetime eberhart [wenn s.day === d › Option „"Come down for ten minutes. You can stand …]
+- `talk_eberhart_nine` ← Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 
 **Entscheidungen des Spielers:**
 - Auswahl

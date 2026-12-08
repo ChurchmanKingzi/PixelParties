@@ -41,10 +41,10 @@ Wie `pl_call2`, eine Spur müder.
 - $pl_called3 ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht PL_HERE(s)]
   - „Run.“
   - „"Tell them I'm on my way."“ → +pl_r3_called
-- Auswahl
+- Auswahl [wenn PL_HERE(s)]
   - „Go in.“
   - „"One more minute."“ → +pl_r3_called
 

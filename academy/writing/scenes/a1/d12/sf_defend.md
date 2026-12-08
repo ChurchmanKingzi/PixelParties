@@ -38,14 +38,14 @@ Kurze, spitze Konfrontation unter vielen Zuschauern, dann ein stiller, warmer Na
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~912 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sf_defend` — 43-sammy-fiona.js:367 · ~912 Wörter
+- `sf_defend` — 43-sammy-fiona.js:377 · ~912 Wörter
 
 **Auslöser:**
 - aufgerufen von `sf_defend_hook` in `sf_defend_hook` (Tag 12, „Fiona verteidigen (Auslöser)“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_gideon` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“); `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“); `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“); +4
-- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); +4
+- `met_gideon` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › wenn nicht gideon_talked › wenn nicht met_gideon]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved)]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved)]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves › Option „"Hold on. I'm not anybody's hu…]; +9
+- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht met_marit]; `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht isle_marit_done › wenn !met_marit]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_marit)]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +6
 - $sf_stage ← `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“); `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“); `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
 
 **Entscheidungen des Spielers:**
@@ -54,7 +54,7 @@ Kurze, spitze Konfrontation unter vielen Zuschauern, dann ein stiller, warmer Na
   - „"Nobody asked you."“ (nur wenn !met_gideon) → lernt gideon kennen (Gideon Pryce); +sf_defend_rowan
   - „Say nothing. Look at Sammy, and give him the room.“ → +sf_defend_room
   - „"Leave it, Sammy. He wants a reaction."“ → +sf_defend_hushed
-- Auswahl
+- Auswahl [wenn sf_defend_hushed]
   - „"That's on me, Sammy. I told you to leave it."“ → Affection sammy +1 (Owned it)
   - „"He wasn't worth number thirty-one."“
 
@@ -66,9 +66,9 @@ Kurze, spitze Konfrontation unter vielen Zuschauern, dann ein stiller, warmer Na
 - rowan, fiona, sammy, marit bezeugen gideon_x_mocks_fiona („He sneers at Fiona as 'the cove's witch' and at Sammy as her apprenti…“)
 - Haltung sammy→gideon -2 (Mocked Fiona as the cove witch)
 - Haltung fiona→gideon -1 (Called her a witch and Sammy her apprentice)
-- rowan, gideon, marit bezeugen fiona_x_shortbread („She brought shortbread, earplugs and a spare candle to share with roo…“) — wenn sf_defend_room
-- +sf_sammy_spoke
-- rowan, fiona, gideon, marit bezeugen sammy_x_admires_fiona („He admires Fiona's whole way of being and wants to know how she does …“)
+- rowan, gideon, marit bezeugen fiona_x_shortbread („She brought shortbread, earplugs and a spare candle to share with roo…“) — wenn nicht sf_defend_hushed › wenn sf_defend_room
+- +sf_sammy_spoke — wenn nicht sf_defend_hushed
+- rowan, fiona, gideon, marit bezeugen sammy_x_admires_fiona („He admires Fiona's whole way of being and wants to know how she does …“) — wenn nicht sf_defend_hushed
 - Haltung sammy→fiona +1 (Defended his coat before the whole Quad)
 - rowan, sammy, gideon, marit bezeugen fiona_habit („a calm remark about mortality offered as small talk“)
 - Rowan erfährt gideon_habit („a silken 'How resourceful.'“)
@@ -76,16 +76,16 @@ Kurze, spitze Konfrontation unter vielen Zuschauern, dann ein stiller, warmer Na
 - Notiz marit: „Wants Sammy, coat and all, as the Dark Stranger in one of her productions.“ — wenn sf_sammy_spoke
 - rowan, sammy, fiona bezeugen marit_2 („She has already founded a drama society and cast people who did not a…“) — wenn sf_sammy_spoke
 - Haltung sammy→marit +1 (Wanted him as her Dark Stranger) — wenn sf_sammy_spoke
-- Notiz fiona: „Says people defend her from herself, but nobody had ever defended her from somebody else …“
-- rowan, sammy bezeugen fiona_x_never_defended („People defend her from herself, but nobody had ever defended her from…“)
-- Haltung fiona→sammy +2 (Defended her to Gideon in his own voice)
-- Affection sammy +2 (Gave me the room) — wenn sf_defend_room
-- Affection sammy +1 (Went first for me) — wenn sf_defend_rowan
-- Affection fiona +1 (Spoke up) — wenn sf_defend_rowan
-- Notiz sammy: „Stood up to Gideon Pryce for Fiona's sake at the ladder board, in his ordinary voice.“
-- Notiz sammy: „Had line thirty-one from his notebook ready for Gideon, and did not say it.“
-- Rowan erfährt sammy_4 („He keeps a small notebook of mysterious things to say, numbered.“)
-- Haltung fiona→sammy +1 (Stood beside her when Gideon started)
+- Notiz fiona: „Says people defend her from herself, but nobody had ever defended her from somebody else …“ — wenn nicht sf_defend_hushed
+- rowan, sammy bezeugen fiona_x_never_defended („People defend her from herself, but nobody had ever defended her from…“) — wenn nicht sf_defend_hushed
+- Haltung fiona→sammy +2 (Defended her to Gideon in his own voice) — wenn nicht sf_defend_hushed
+- Affection sammy +2 (Gave me the room) — wenn nicht sf_defend_hushed › wenn sf_defend_room
+- Affection sammy +1 (Went first for me) — wenn nicht sf_defend_hushed › wenn sf_defend_rowan
+- Affection fiona +1 (Spoke up) — wenn nicht sf_defend_hushed › wenn sf_defend_rowan
+- Notiz sammy: „Stood up to Gideon Pryce for Fiona's sake at the ladder board, in his ordinary voice.“ — wenn nicht sf_defend_hushed
+- Notiz sammy: „Had line thirty-one from his notebook ready for Gideon, and did not say it.“ — wenn sf_defend_hushed
+- Rowan erfährt sammy_4 („He keeps a small notebook of mysterious things to say, numbered.“) — wenn sf_defend_hushed
+- Haltung fiona→sammy +1 (Stood beside her when Gideon started) — wenn sf_defend_hushed
 - Notiz fiona: „Told Gideon Pryce that Sammy's coat is the bravest garment on the Quad: 'Some of us are s…“
 - weiß von Beziehung sammy–fiona
 - +rel_sammy_fiona

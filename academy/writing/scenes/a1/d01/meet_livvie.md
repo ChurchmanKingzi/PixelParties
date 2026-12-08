@@ -79,27 +79,27 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
 - … und 11 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `met_livvie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); Freetime livvie; +2
-- `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); +2
-- `met_inya` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; +16
-- `rowan_commons_seen` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"Could I look through one of those binders?"“ › Option „"Wher…]; `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"All right. I'm asking nicely. Game four of the Qualifier."“ …]; +2
-- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
-- `told_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"Nathan. What do you think the R stands for?"“]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"That's me, Nathan. Vance, R. Please don't announce it yet."“]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); +2
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `met_livvie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !((met_livvie&&livvie_fed)) › wenn !(met_livvie)]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); Freetime livvie [wenn !s.flags["met_" + id]]; +4
+- `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
+- `table_resolved` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +3
+- `met_inya` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › Option „"Then I'll play her, the way you said."“ ›…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn table_resolved]; +14
+- `rowan_commons_seen` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"Could I look through one of those binders?"“ › Option „"Wher…]; `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“]; `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; +2
+- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
+- `told_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › Option …]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht ship_knows_wildcard › Option „"Vance. Rowan Vance."“]; +1
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
-- weiß `livvie_2` („She is here on a one-year scholarship and has to find next year's tui…“) ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [Option „"Why pencil?"“]; Freetime livvie [Option „"What's it all for?"“]
+- weiß `livvie_2` („She is here on a one-year scholarship and has to find next year's tui…“) ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [Option „"Why pencil?"“]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What's it all for?"“]
 
 **Entscheidungen des Spielers:**
-- `ferry_livvie` Auswahl
+- `ferry_livvie` Auswahl [wenn nicht met_livvie]
   - „"It's my deck. All of it. I keep making sure it hasn't gone anywhere. I'm Rowan."“ → Affection livvie +1 (Told her straight)
   - „"Are you pricing my pockets? I'm Rowan, by the way."“
   - „"It's nothing you can sell. I'm Rowan."“
-- `ferry_livvie` Auswahl
+- `ferry_livvie` Auswahl [wenn nicht met_livvie]
   - „"What are the ticks for? You make one every time somebody leaves the hatch."“
   - „"What's on the list you're running now?"“
-- `ferry_livvie` Auswahl
+- `ferry_livvie` Auswahl [wenn nicht met_livvie]
   - „"I'm getting one, and I can't manage a whole one this early. Take half off my hands?"“ (nur wenn (s.coins||0)>=3) → Rowan erfährt livvie_dislike_3 („Waste and showing off wealth“); Rowan erfährt livvie_like_3 („Being asked to settle something, for a fee“); Rowan erfährt livvie_dislike_1 („Gifts of money or anything that smells of pity“), livvie_x_pays_in_info („She pays ev…
   - „"Let me buy you one. It's three coins."“ (nur wenn (s.coins||0)>=3) → Rowan erfährt livvie_dislike_1 („Gifts of money or anything that smells of pity“), livvie_x_pays_in_info („She pays every debt back, in information if need be: "which is a currency."“); Affection livvie +2 (Bought her a roll); Notiz livvie: „Will not take cha…
   - „"So that's the rolls. What else on this boat have you priced?"“ → Affection livvie +2 (Didn't push)
@@ -111,30 +111,30 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
 - `post_livvie` Auswahl
   - „"Why build a deck that gives everything away?"“ → Rowan erfährt livvie_8 („Her deck works by handing her own cards to the opponent, and she says giving things away …“)
   - „"Same again some time?"“
-- `chat_livvie` Auswahl [Option „"There's a drawing in the margin of that clipboard. That isn't a price."“ › wenn …]
+- `chat_livvie` Auswahl [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && !chat_livv…]
   - „"That's sweet. Did a kid draw it for you?"“
   - „"That's good. That's really good."“ → Affection livvie +2 (Praised her design)
   - „"Who'd play a card just so that it can die?"“ → livvie erfährt von Rowan rowan_x_short_money („He arrived with almost no money: mainland notes in his sock that are worthless on the isl…“); Affection livvie +3 (Knows about short)
   - „"Why's it in the margin, and not in the middle of the page?"“ → Affection livvie +1 (Saw where it was)
-- `chat_livvie` Auswahl [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Option „"What's my dec…]
+- `chat_livvie` Auswahl [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && !chat_livv…]
   - „Open the box and tilt it towards her.“ → livvie erfährt von Rowan rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and un…“); Rowan erfährt livvie_x_sells_sleeves („She sells card sleeves at cost and a bit, and will sleeve a deck for two coins.“…
   - „"Whatever it's worth, it's not for sale."“ → Rowan erfährt livvie_x_sells_sleeves („She sells card sleeves at cost and a bit, and will sleeve a deck for two coins.“); Affection livvie +2 (Asked her price)
-- `chat_livvie` Auswahl [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1]
+- `chat_livvie` Auswahl [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && !chat_livv…]
   - „"You should treat yourself with the next pay, then. You've earned something nice."“
   - „"That's impressive."“ → Affection livvie +1 (Said so)
   - „"What's my deck worth, then?"“
   - „"Did you ever keep any? Or was it all stock?"“ → Rowan erfährt livvie_x_unwanted_deck („Her deck began as the one box of cards nobody would buy.“); Affection livvie +2 (Asked what she kept)
-- `chat_livvie` Auswahl [Option „"They gave me a hundred and forty Smug Coins and no idea what a week costs. You l…]
+- `chat_livvie` Auswahl [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && !chat_livv…]
   - „"Why do you know it to the coin?"“ → Rowan erfährt livvie_2 („She is here on a one-year scholarship and has to find next year's tuition herself.“); Affection livvie +2 (Asked, no pity); Notiz livvie: „Here on a one-year scholarship. Next year's fees are hers to find.“
   - „"If you're ever short, I can spot you a few coins. Honestly, it's no trouble."“ → Rowan erfährt livvie_dislike_1 („Gifts of money or anything that smells of pity“)
   - „"That's worth something. What do I owe you for it?"“ (nur wenn (s.coins||0)>=1) → Rowan erfährt livvie_like_1 („Fair trades with the math shown“); Affection livvie +3 (Paid for the advice)
   - „"So a hundred and forty doesn't go far."“ → Affection livvie +1 (Did the sum with her)
-- `chat_livvie` Auswahl [Option „"You could trade anywhere. Why come all this way to design?"“ › wenn !chat_livvie…]
+- `chat_livvie` Auswahl [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && !chat_livv…]
   - „"You said 'good'. Not 'might be'."“ → Affection livvie +2 (Heard her say 'good')
   - „"Hungry as in — ?"“
   - „"Hungry? Have you eaten today? I've got a roll in my pocket."“
   - „"Then I'd like to see the next one before it goes on a receipt."“ → Affection livvie +2 (Wants to see her cards)
-- `chat_livvie` Auswahl
+- `chat_livvie` Auswahl [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && !chat_livv…]
   - „"There's a drawing in the margin of that clipboard. That isn't a price."“ (nur wenn !chat_livvie_2) → Rowan erfährt livvie_4 („She designs cards on the backs of old receipts and they are startlingly good.“), livvie_x_game_design („She studies Game Design; the trading only pays for the designing.“); +chat_livvie_2; +livvie_said_design; Notiz livvie: „Studies G…
   - „"You said you trade. Since when?"“ (nur wenn !chat_livvie_1) → Rowan erfährt livvie_x_card_shop_till („Back home she worked the till at a card shop that paid her in cards.“); Rowan erfährt livvie_3 („She knows the trade value of every card in the Commons binder to the coin.“); +chat_livvie_1; Notiz livvie: „Has traded si…
   - „"They gave me a hundred and forty Smug Coins and no idea what a week costs. You look like someone who's worked it out."“ (nur wenn !chat_livvie_3) → Rowan erfährt livvie_x_budget_week („She has costed a week on the island to the coin.“); +chat_livvie_3
@@ -142,76 +142,76 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
   - „"What do you play, for your ten a side?"“ (nur wenn !deck_known_livvie && FMET("livvie")(s))
   - „"What do you play, Livvie?"“ (nur wenn !deck_known_livvie && !FMET("livvie")(s))
   - „"I'll let you get back to your sums."“
-- `isle_livvie` Auswahl
+- `isle_livvie` Auswahl [wenn nicht isle_livvie_done]
   - „"Take a plate back for later. Nobody would mind, honestly."“
   - „"What'll you do with the twenty?"“ → Rowan erfährt livvie_2 („She is here on a one-year scholarship and has to find next year's tuition herself.“); Notiz livvie: „Here on a one-year scholarship. Next year's fees are hers to find.“
   - „"And the second plate? Did you eat it?"“ → Rowan erfährt livvie_7 („She says she has already eaten far more often than she has.“), livvie_11 („She asks nearly everyone she meets whether they have any work for her.“)
   - „"Is the bungalow all right?"“ → Rowan erfährt livvie_x_dorm („She lives in Bungalow 3 in the Commons, with Inya and Rana.“); Haltung livvie→inya +1 (Left her the bunk by the window); Haltung livvie→rana +1 (Left her the bunk by the window); Affection livvie +1 (Asked after her, not her pric…
-- `isle_livvie` Auswahl
+- `isle_livvie` Auswahl [wenn nicht isle_livvie_done]
   - „"Can the clipboard spare you for a question?"“ (nur wenn !(chat_livvie_done))
   - „Challenge Livvie to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „Leave her to the seventy.“
-- `isle_livvie` Auswahl [wenn (!chat_livvie_done) || CHAL_OPEN("livvie")(s)]
+- `isle_livvie` Auswahl [wenn isle_livvie_done › wenn (!chat_livvie_done) || CHAL_OPEN("livvie")(s)]
   - „"Then you've time for a question."“ (nur wenn !chat_livvie_done)
   - „Challenge Livvie to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „"I'll leave you to check it again."“
-- `chal_livvie` Auswahl [Option „"Twenty a side?"“ › wenn (s.coins || 0) >= n]
+- `chal_livvie` Auswahl [wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes…]
   - „"Ten and the sleeves. Deal."“ (nur wenn { const k = w && w.stake; if (!k) return true; if (k.coins && (s.coins || 0) < k.coins) return false; if (k.card && !OW…)
   - „"Just the ten, then."“
-- `chal_livvie` Auswahl [Option „"Twenty a side?"“ › wenn (s.coins || 0) >= n]
+- `chal_livvie` Auswahl [wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes…]
   - „"Ten a side. Go on."“ (nur wenn { const k = w && w.stake; if (!k) return true; if (k.coins && (s.coins || 0) < k.coins) return false; if (k.card && !OW…)
   - „"Not for money. Not today."“
-- `chal_livvie` Auswahl
+- `chal_livvie` Auswahl [wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes…]
   - „"Ten a side. Go on."“ (nur wenn { const k = w && w.stake; if (!k) return true; if (k.coins && (s.coins || 0) < k.coins) return false; if (k.card && !OW…)
   - „"Make that double!"“ (nur wenn WAGER_EV(a, s) && WAGER_EV(b, s))
-  - „"Twenty a side?"“ (nur wenn (s.coins || 0) >= n) → Rowan erfährt livvie_x_budget_week („She has costed a week on the island to the coin.“); Rowan erfährt livvie_x_sleeving („She sleeves decks for people, as a business: 'not a present, advertising'.“), livvie_dislike_1 („Gifts of money or anything that smells …
+  - „"Twenty a side?"“ (nur wenn (s.coins || 0) >= n)
   - „"Not for money. Not today."“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt livvie_x_pale_thin („She is very pale and thin.“) (`ferry_livvie`)
-- Rowan erfährt livvie_5 („She mends her own clothes and will mend yours if you leave them near her.“) (`ferry_livvie`)
-- Rowan erfährt livvie_habit („opening with 'Quick thing —' when she wants a favor that pays“) (`ferry_livvie`)
-- livvie erfährt von Rowan rowan_x_checks_pocket („He keeps touching the deck in his pocket, as if checking it is still there.“) (`ferry_livvie`)
-- Rowan erfährt livvie_x_trader („She trades cards, runs lists and plays for five coins a side.“) (`ferry_livvie`)
-- lernt livvie kennen (Livvie Thana) (`ferry_livvie`)
-- nathan bezeugen livvie_x_trader („She trades cards, runs lists and plays for five coins a side.“) — wenn follow_nathan (`ferry_livvie`)
-- baylee bezeugen livvie_x_trader („She trades cards, runs lists and plays for five coins a side.“) — wenn follow_nathan && follow_baylee (`ferry_livvie`)
-- $ferry_talked += 1 (`ferry_livvie`)
-- Rowan erfährt livvie_x_counts_sales („She counts other people's sales and works out their margins.“) (`ferry_livvie`)
-- Rowan erfährt livvie_11 („She asks nearly everyone she meets whether they have any work for her.“) (`ferry_livvie`)
-- Notiz livvie: „Trades, runs lists, plays for ten a side. Counted every cinnamon roll sold on the ferry a…“ (`ferry_livvie`)
+- Rowan erfährt livvie_x_pale_thin („She is very pale and thin.“) — wenn nicht met_livvie (`ferry_livvie`)
+- Rowan erfährt livvie_5 („She mends her own clothes and will mend yours if you leave them near her.“) — wenn nicht met_livvie (`ferry_livvie`)
+- Rowan erfährt livvie_habit („opening with 'Quick thing —' when she wants a favor that pays“) — wenn nicht met_livvie (`ferry_livvie`)
+- livvie erfährt von Rowan rowan_x_checks_pocket („He keeps touching the deck in his pocket, as if checking it is still there.“) — wenn nicht met_livvie (`ferry_livvie`)
+- Rowan erfährt livvie_x_trader („She trades cards, runs lists and plays for five coins a side.“) — wenn nicht met_livvie (`ferry_livvie`)
+- lernt livvie kennen (Livvie Thana) — wenn nicht met_livvie (`ferry_livvie`)
+- nathan bezeugen livvie_x_trader („She trades cards, runs lists and plays for five coins a side.“) — wenn nicht met_livvie › wenn follow_nathan (`ferry_livvie`)
+- baylee bezeugen livvie_x_trader („She trades cards, runs lists and plays for five coins a side.“) — wenn nicht met_livvie › wenn follow_nathan && follow_baylee (`ferry_livvie`)
+- $ferry_talked += 1 — wenn nicht met_livvie (`ferry_livvie`)
+- Rowan erfährt livvie_x_counts_sales („She counts other people's sales and works out their margins.“) — wenn nicht met_livvie (`ferry_livvie`)
+- Rowan erfährt livvie_11 („She asks nearly everyone she meets whether they have any work for her.“) — wenn nicht met_livvie (`ferry_livvie`)
+- Notiz livvie: „Trades, runs lists, plays for ten a side. Counted every cinnamon roll sold on the ferry a…“ — wenn nicht met_livvie (`ferry_livvie`)
 - Affection livvie +2 (Knew her deck) (`mutter_livvie`)
 - kennt Deck von livvie (`mutter_livvie`)
 - kennt Deck von livvie (`post_livvie`)
 - Affection livvie +1 (Talked it through) (`post_livvie`)
-- +chat_livvie_done (`chat_livvie`)
-- Rowan erfährt livvie_x_dorm („She lives in Bungalow 3 in the Commons, with Inya and Rana.“) (`isle_livvie`)
-- livvie erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) (`isle_livvie`)
-- Rowan erfährt livvie_x_trader („She trades cards, runs lists and plays for five coins a side.“) (`isle_livvie`)
-- lernt livvie kennen (Livvie Thana) (`isle_livvie`)
-- Rowan erfährt livvie_x_budget_week („She has costed a week on the island to the coin.“) (`isle_livvie`)
-- +isle_livvie_done (`isle_livvie`)
-- Notiz livvie: „Found out the Commons meals are free: a week now costs her seventy Smug Coins, not ninety.“ (`isle_livvie`)
-- Rowan erfährt livvie_x_money_column („She plays only for ten a side, never for money people have not got, and writes every game…“) (`chal_livvie`)
-- +wager_isle_livvie_won — Sieg › wenn s.vars[V] === i && !s.flags[V + "_done"] (`chal_livvie`)
-- +wager_isle_livvie_done — Sieg › wenn s.vars[V] === i && !s.flags[V + "_done"] (`chal_livvie`)
-- +livvie_owes_sleeves — Sieg › wenn s.vars[V] === i && !s.flags[V + "_done"] (`chal_livvie`)
-- Notiz livvie: „Lost a game to you on her step: owes you a set of sleeves for your deck, free, as adverti…“ — Sieg › wenn s.vars[V] === i && !s.flags[V + "_done"] (`chal_livvie`)
-- Affection livvie +1 (Paid fair) — Sieg (`chal_livvie`)
-- Notiz livvie: „Played you for ten a side on her step before the placements, and paid up.“ — Sieg › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_livvie`)
-- Rowan erfährt livvie_x_budget_week („She has costed a week on the island to the coin.“) — Niederlage (`chal_livvie`)
-- +wager_isle_livvie_lost — Niederlage › wenn s.vars[V] === i && !s.flags[V + "_done"] (`chal_livvie`)
-- +wager_isle_livvie_done — Niederlage › wenn s.vars[V] === i && !s.flags[V + "_done"] (`chal_livvie`)
-- Affection livvie +1 (Paid without fuss) — Niederlage (`chal_livvie`)
-- Notiz livvie: „Played you for ten a side on her step before the placements, and won.“ — Niederlage › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_livvie`)
-- +chal_livvie_done (`chal_livvie`)
-- +chal_livvie_no (`chal_livvie`)
+- +chat_livvie_done — wenn chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && !chat_livvie_done (`chat_livvie`)
+- Rowan erfährt livvie_x_dorm („She lives in Bungalow 3 in the Commons, with Inya and Rana.“) — wenn nicht isle_livvie_done (`isle_livvie`)
+- livvie erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) — wenn nicht isle_livvie_done › wenn nicht met_livvie (`isle_livvie`)
+- Rowan erfährt livvie_x_trader („She trades cards, runs lists and plays for five coins a side.“) — wenn nicht isle_livvie_done › wenn nicht met_livvie (`isle_livvie`)
+- lernt livvie kennen (Livvie Thana) — wenn nicht isle_livvie_done › wenn nicht met_livvie (`isle_livvie`)
+- Rowan erfährt livvie_x_budget_week („She has costed a week on the island to the coin.“) — wenn nicht isle_livvie_done (`isle_livvie`)
+- +isle_livvie_done — wenn nicht isle_livvie_done (`isle_livvie`)
+- Notiz livvie: „Found out the Commons meals are free: a week now costs her seventy Smug Coins, not ninety.“ — wenn nicht isle_livvie_done (`isle_livvie`)
+- Rowan erfährt livvie_x_money_column („She plays only for ten a side, never for money people have not got, and writes every game…“) — wenn nicht !!s.flags[P + "_done"] › wenn (s.coins || 0) < 10 (`chal_livvie`)
+- Rowan erfährt livvie_x_money_column („She plays only for ten a side, never for money people have not got, and writes every game…“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 (`chal_livvie`)
+- +wager_isle_livvie_won — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
+- +wager_isle_livvie_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
+- +livvie_owes_sleeves — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
+- Notiz livvie: „Lost a game to you on her step: owes you a set of sleeves for your deck, free, as adverti…“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
+- Affection livvie +1 (Paid fair) — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
+- Notiz livvie: „Played you for ten a side on her step before the placements, and paid up.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
+- Rowan erfährt livvie_x_budget_week („She has costed a week on the island to the coin.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
+- +wager_isle_livvie_lost — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
+- Affection livvie +1 (Paid without fuss) — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
+- Notiz livvie: „Played you for ten a side on her step before the placements, and won.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
+- +chal_livvie_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
+- +chal_livvie_no — wenn !!s.flags[P + "_done"] (`chal_livvie`)
 
 **Figuren (Anzahl Redezeilen):** livvie (129), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `livvie_fed` → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime livvie
-- `rowan_commons_seen` → `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
+- `rowan_commons_seen` → `meet_tomi` (Tag 1, „Tomi und sein Buch“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“), `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
 - weiß `livvie_2` („She is here on a one-year scholarship and has to find next year's tui…“) → Freetime livvie
 <!-- GEN:END -->

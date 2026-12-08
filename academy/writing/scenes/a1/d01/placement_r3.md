@@ -33,7 +33,7 @@ Ruhiger, erschöpfter; das Gewicht jedes Spiels ist allen bewusst.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1268 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `placement_r3` — 14-14-day1-commons.js:933 · ~1268 Wörter
+- `placement_r3` — 14-14-day1-commons.js:651 · ~1268 Wörter
 
 **Auslöser:**
 - aufgerufen von `pl_call3` in `pl_call3` (Tag 1, „Aufruf zu Runde 3“)
@@ -56,64 +56,64 @@ Ruhiger, erschöpfter; das Gewicht jedes Spiels ist allen bewusst.
 - Affection hana -1 (Late to the table) — wenn pl_r3_late
 - Rowan erfährt hana_dislike_7 („Lateness“) — wenn pl_r3_late
 - hana, zeynep bezeugen rowan_x_late_placement („He came late to a placement round, and Ms. Kirishima wrote it down.“) — wenn pl_r3_late
-- lernt nathan kennen (Nathan Whisper)
-- Rowan erfährt nathan_deck („Plays War Room (War Counselors).“), nathan_1 („He says whatever he is thinking, at full volume, and is honestly surprised when it lands …“)
-- Affection nathan +1 (A proper game) — Sieg
-- Notiz nathan: „Lost to you in round three of the placements.“ — Sieg
-- Affection nathan +1 (A proper game) — Niederlage
-- Notiz nathan: „Beat you in round three of the placements.“ — Niederlage
-- nathan bezeugen rowan_deck („Plays Gather That Storm!.“), rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“), rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all…“)
-- lernt baylee kennen (Baylee Halvorsen)
-- Rowan erfährt baylee_deck („Plays Big Stomp! (Gigantisaurs).“)
-- Affection baylee +1 (A proper game) — Sieg
-- Notiz baylee: „Lost to you in round three of the placements.“ — Sieg
-- Affection baylee +1 (A proper game) — Niederlage
-- Notiz baylee: „Beat you in round three of the placements.“ — Niederlage
-- baylee bezeugen rowan_deck („Plays Gather That Storm!.“), rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“), rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all…“)
-- lernt leona kennen (Leona Helical)
-- Rowan erfährt leona_x_overlooked („People tend to overlook her, and she says so mildly: they generally have to look for her.“), leona_2 („Her deck wins by taking cards out of the opponent's deck and playing them better than the…“), leona_deck („Plays Borrowed Brilliance (Enigma and Lilly: plays your cards).“)
-- Affection leona +1 (A proper game) — Sieg
-- Notiz leona: „Lost to you in round three of the placements.“ — Sieg
-- Affection leona +1 (A proper game) — Niederlage
-- Notiz leona: „Beat you in round three of the placements.“ — Niederlage
-- leona bezeugen rowan_deck („Plays Gather That Storm!.“), rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“), rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all…“)
-- lernt dmitri kennen (Dmitri Volkov)
-- Rowan erfährt dmitri_4 („His deck does nothing until its moon is full, and then does everything.“), dmitri_deck („Plays Sleepless (Lunatic: moon phases).“)
-- Affection dmitri +1 (A proper game) — Sieg
-- Notiz dmitri: „Lost to you in round three of the placements.“ — Sieg
-- Rowan erfährt dmitri_x_insomnia („He has insomnia, and says waiting is the only thing it teaches.“) — Niederlage
-- Affection dmitri +1 (A proper game) — Niederlage
-- Notiz dmitri: „Beat you in round three of the placements.“ — Niederlage
-- dmitri bezeugen rowan_deck („Plays Gather That Storm!.“), rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“), rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all…“)
-- lernt maisie kennen (Maisie Voltage)
-- Rowan erfährt maisie_2 („She fixes anything that is put down near her, including things that were not broken.“), maisie_x_northern_talk („She talks broad northern: 'love', 'owt', 'summat', 'me dad'.“), maisie_4 („Her deck is a row of machines that borrow against the future and has to win before the de…“), maisie_deck („Plays Overdraft Mk. III (Debt-O-Trons).“)
-- Affection maisie +1 (A proper game) — Sieg
-- Notiz maisie: „Lost to you in round three of the placements.“ — Sieg
-- Affection maisie +1 (A proper game) — Niederlage
-- Notiz maisie: „Beat you in round three of the placements.“ — Niederlage
-- maisie bezeugen rowan_deck („Plays Gather That Storm!.“), rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“), rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all…“)
-- lernt hedda kennen (Hedda Njord)
-- Rowan erfährt hedda_1 („She carries a megaphone and uses it at breakfast.“), hedda_6 („Her deck is a forest that defends itself, and she will not add a card she thinks is cruel.“), hedda_deck („Plays Elven Vanguard (Elven).“)
-- Affection hedda +1 (A proper game) — Sieg
-- Notiz hedda: „Lost to you in round three of the placements.“ — Sieg
-- Affection hedda +1 (A proper game) — Niederlage
-- Notiz hedda: „Beat you in round three of the placements.“ — Niederlage
-- hedda bezeugen rowan_deck („Plays Gather That Storm!.“), rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“), rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all…“)
-- lernt trixie kennen (Trixie Hollis)
-- Rowan erfährt trixie_habit („breaking off to greet a passing bee, moth or beetle“), trixie_4 („Her deck is a swarm of bees that explode, and she apologizes to each one.“), trixie_deck („Plays Bzzz-BOOM (Bomblebees).“)
-- Affection trixie +1 (A proper game) — Sieg
-- Notiz trixie: „Lost to you in round three of the placements.“ — Sieg
-- Affection trixie +1 (A proper game) — Niederlage
-- Notiz trixie: „Beat you in round three of the placements.“ — Niederlage
-- trixie bezeugen rowan_deck („Plays Gather That Storm!.“), rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“), rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all…“)
-- lernt sammy kennen (Sammy Counts)
-- Rowan erfährt sammy_1 („He wears a long black coat over his uniform in all weathers and has never been seen to ta…“), sammy_habit („a rehearsed dark pronouncement, perhaps one line in five, which he often spoils by checki…“), sammy_x_two_voices („He puts on a low, ominous voice; his real one is ordinary, sweet and northern, and jumps …“), sammy_deck („Plays Denied (counter control, Natas).“)
-- Rowan erfährt sammy_x_two_voices („He puts on a low, ominous voice; his real one is ordinary, sweet and northern, and jumps …“) — Sieg
-- Affection sammy +1 (A proper game) — Sieg
-- Notiz sammy: „Lost to you in round three of the placements.“ — Sieg
-- Rowan erfährt sammy_x_two_voices („He puts on a low, ominous voice; his real one is ordinary, sweet and northern, and jumps …“) — Niederlage
-- Affection sammy +1 (A proper game) — Niederlage
-- … und 7 weitere
+- lernt nathan kennen (Nathan Whisper) — wenn $placement_r3 === id
+- Rowan erfährt nathan_deck („Plays War Room (War Counselors).“), nathan_1 („He says whatever he is thinking, at full volume, and is honestly surprised when it lands …“) — wenn $placement_r3 === id
+- Affection nathan +1 (A proper game) — wenn $placement_r3 === id › Sieg
+- Notiz nathan: „Lost to you in round three of the placements.“ — wenn $placement_r3 === id › Sieg
+- Affection nathan +1 (A proper game) — wenn $placement_r3 === id › Niederlage
+- Notiz nathan: „Beat you in round three of the placements.“ — wenn $placement_r3 === id › Niederlage
+- nathan bezeugen rowan_deck („Plays Gather That Storm!.“), rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“), rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all…“) — wenn $placement_r3 === id
+- lernt baylee kennen (Baylee Halvorsen) — wenn nicht $placement_r3 === id › wenn $placement_r3 === id
+- Rowan erfährt baylee_deck („Plays Big Stomp! (Gigantisaurs).“) — wenn nicht $placement_r3 === id › wenn $placement_r3 === id
+- Affection baylee +1 (A proper game) — wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Sieg
+- Notiz baylee: „Lost to you in round three of the placements.“ — wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Sieg
+- Affection baylee +1 (A proper game) — wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Niederlage
+- Notiz baylee: „Beat you in round three of the placements.“ — wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Niederlage
+- baylee bezeugen rowan_deck („Plays Gather That Storm!.“), rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“), rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all…“) — wenn nicht $placement_r3 === id › wenn $placement_r3 === id
+- lernt leona kennen (Leona Helical) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $placement_r3 === id
+- Rowan erfährt leona_x_overlooked („People tend to overlook her, and she says so mildly: they generally have to look for her.“), leona_2 („Her deck wins by taking cards out of the opponent's deck and playing them better than the…“), leona_deck („Plays Borrowed Brilliance (Enigma and Lilly: plays your cards).“) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $placement_r3 === id
+- Affection leona +1 (A proper game) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Sieg
+- Notiz leona: „Lost to you in round three of the placements.“ — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Sieg
+- Affection leona +1 (A proper game) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Niederlage
+- Notiz leona: „Beat you in round three of the placements.“ — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Niederlage
+- leona bezeugen rowan_deck („Plays Gather That Storm!.“), rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“), rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all…“) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $placement_r3 === id
+- lernt dmitri kennen (Dmitri Volkov) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $p…
+- Rowan erfährt dmitri_4 („His deck does nothing until its moon is full, and then does everything.“), dmitri_deck („Plays Sleepless (Lunatic: moon phases).“) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $p…
+- Affection dmitri +1 (A proper game) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $p…
+- Notiz dmitri: „Lost to you in round three of the placements.“ — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $p…
+- Rowan erfährt dmitri_x_insomnia („He has insomnia, and says waiting is the only thing it teaches.“) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $p…
+- Notiz dmitri: „Beat you in round three of the placements.“ — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $p…
+- dmitri bezeugen rowan_deck („Plays Gather That Storm!.“), rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“), rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all…“) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $p…
+- lernt maisie kennen (Maisie Voltage) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- Rowan erfährt maisie_2 („She fixes anything that is put down near her, including things that were not broken.“), maisie_x_northern_talk („She talks broad northern: 'love', 'owt', 'summat', 'me dad'.“), maisie_4 („Her deck is a row of machines that borrow against the future and has to win before the de…“), maisie_deck („Plays Overdraft Mk. III (Debt-O-Trons).“) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- Affection maisie +1 (A proper game) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- Notiz maisie: „Lost to you in round three of the placements.“ — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- Notiz maisie: „Beat you in round three of the placements.“ — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- maisie bezeugen rowan_deck („Plays Gather That Storm!.“), rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“), rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all…“) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- lernt hedda kennen (Hedda Njord) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- Rowan erfährt hedda_1 („She carries a megaphone and uses it at breakfast.“), hedda_6 („Her deck is a forest that defends itself, and she will not add a card she thinks is cruel.“), hedda_deck („Plays Elven Vanguard (Elven).“) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- Affection hedda +1 (A proper game) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- Notiz hedda: „Lost to you in round three of the placements.“ — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- Notiz hedda: „Beat you in round three of the placements.“ — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- hedda bezeugen rowan_deck („Plays Gather That Storm!.“), rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“), rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all…“) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- lernt trixie kennen (Trixie Hollis) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- Rowan erfährt trixie_habit („breaking off to greet a passing bee, moth or beetle“), trixie_4 („Her deck is a swarm of bees that explode, and she apologizes to each one.“), trixie_deck („Plays Bzzz-BOOM (Bomblebees).“) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- Affection trixie +1 (A proper game) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- Notiz trixie: „Lost to you in round three of the placements.“ — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- Notiz trixie: „Beat you in round three of the placements.“ — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- trixie bezeugen rowan_deck („Plays Gather That Storm!.“), rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“), rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all…“) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- lernt sammy kennen (Sammy Counts) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- Rowan erfährt sammy_1 („He wears a long black coat over his uniform in all weathers and has never been seen to ta…“), sammy_habit („a rehearsed dark pronouncement, perhaps one line in five, which he often spoils by checki…“), sammy_x_two_voices („He puts on a low, ominous voice; his real one is ordinary, sweet and northern, and jumps …“), sammy_deck („Plays Denied (counter control, Natas).“) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- Rowan erfährt sammy_x_two_voices („He puts on a low, ominous voice; his real one is ordinary, sweet and northern, and jumps …“) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- Affection sammy +1 (A proper game) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- Notiz sammy: „Lost to you in round three of the placements.“ — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- Notiz sammy: „Beat you in round three of the placements.“ — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- sammy bezeugen rowan_deck („Plays Gather That Storm!.“), rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“), rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all…“) — wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn ni…
+- +placement_won — wenn PL_W(s, 3) >= 2
+- +placement_lost — wenn PL_W(s, 3) < 2
+- +placement_unbeaten — wenn PL_W(s, 3) === 3
+- +placement_winless — wenn PL_W(s, 3) === 0
+- … und 1 weitere
 
 **Figuren (Anzahl Redezeilen):** hana (38), zeynep (5), baylee (3), dmitri (3), hedda (3), leona (3), maisie (3), nathan (3), sammy (3), trixie (3)
 

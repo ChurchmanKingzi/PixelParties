@@ -40,11 +40,11 @@ Frühstückskomödie (Ed, Tomi), darunter ein stiller Vorwurf, wenn Rowan ihn ve
 - Ereignis `umb_wrist` → `umb_wrist` 07:00–11:00
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_rope_stood_up` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“) [Option „Let it go.“]
-- `umb_rope_yes` ← `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) [Option „Nod, once.“]; `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) [Option „"I don't ask questions."“]; `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) [Option „Say nothing. Wait.“]; `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) [Option „"No questions. I'm in."“]
+- `umb_rope_stood_up` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“) [wenn !INC(s) › Option „Let it go.“]
+- `umb_rope_yes` ← `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) [wenn nicht !!(s.flags || {})[k] › wenn nicht V(s, "umb_rope_day") ===…]
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht !!(s.flags || {})[k] › wenn nicht !!(s.flags || {})[k]]
   - „"Fell out of bed. Sure."“
   - „Pick up the cards that went under the bench.“ → Affection viktor +1 (Picked up the cards)
   - „Leave him to it.“

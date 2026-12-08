@@ -40,7 +40,7 @@ Gelassen.
 - nichts
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht s.minutes >= MEET_T(s)]
   - „Wait here with him.“
   - „"I'll be back in time."“
 

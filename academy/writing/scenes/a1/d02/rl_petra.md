@@ -36,7 +36,7 @@ Trocken-pedantisch.
 - Platz `w_market` (petra) → `rl_petra`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `pass_got` ← System 96-travel.js [Option „"I heard you can get an Island Pass here."“ › wenn (o.repeat …]
+- `pass_got` ← System 96-travel.js [wenn nicht !open(s) › Option „"I heard you can get an Island Pass her…]
 
 **Entscheidungen des Spielers:**
 - keine

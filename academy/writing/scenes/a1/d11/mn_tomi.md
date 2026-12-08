@@ -37,17 +37,17 @@ Geschäftsmäßig trocken mit einem warmen Kern; Tomi trägt die Szene mit Buchh
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~644 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mn_p_tomi` — 54-movie-night.js:286 · ~205 Wörter
-- `mn_dark_tomi` — 54-movie-night.js:738 · ~323 Wörter
-- `mn_walk_tomi` — 54-movie-night.js:900 · ~116 Wörter
+- `mn_p_tomi` — 54-movie-night.js:294 · ~205 Wörter
+- `mn_dark_tomi` — 54-movie-night.js:770 · ~323 Wörter
+- `mn_walk_tomi` — 54-movie-night.js:932 · ~116 Wörter
 
 **Auslöser:**
 - Platz `student_lounge` (tomi) → `mn_p_tomi`
 - aufgerufen von `mn_film` in `mn_film` (Tag 11, „Der Piratenfilm“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `mn_film_done` ← `mn_arrive` (Tag 11, „Ankunft in der Lounge“)
-- weiß `tomi_x_ground_floor` („He is working toward a ground-floor flat for somebody who has climbed…“) ← `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"From a flea-market stall to a bag of binders. What was the b…]
+- `mn_film_done` ← `mn_arrive` (Tag 11, „Ankunft in der Lounge“) [wenn s.minutes >= 1290]
+- weiß `tomi_x_ground_floor` („He is working toward a ground-floor flat for somebody who has climbed…“) ← `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn !(chat_tomi_1 && chat_tomi_2 && chat_tomi_3 && chat_tomi_x && (d…]
 
 **Entscheidungen des Spielers:**
 - `mn_p_tomi` Auswahl [Option „"What are you running a book on tonight?"“ › wenn s.vars.mn_bet == null && !mn_fi…]
@@ -69,9 +69,9 @@ Geschäftsmäßig trocken mit einem warmen Kern; Tomi trägt die Szene mit Buchh
   - „"Friend price, crook price. Same thing?"“ → Affection tomi -1 (Called him a crook); Rowan erfährt tomi_dislike_1 („Being called a crook“); tomi erfährt von Rowan rowan_x_called_tomi_crook („He joked at movie night that Tomi's friend price was a crook's price.“); +mn_tomi_crook
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- +mn_tomi_seen (`mn_p_tomi`)
-- lernt tomi kennen (Tomás Reyes) (`mn_p_tomi`)
-- Rowan erfährt tomi_x_movie_popcorn („He sells popcorn at movie night that he did not make, at friend price, and counts the tak…“) (`mn_p_tomi`)
+- +mn_tomi_seen — wenn nicht !!mn_tomi_seen (`mn_p_tomi`)
+- lernt tomi kennen (Tomás Reyes) — wenn nicht !!mn_tomi_seen (`mn_p_tomi`)
+- Rowan erfährt tomi_x_movie_popcorn („He sells popcorn at movie night that he did not make, at friend price, and counts the tak…“) — wenn nicht !!mn_tomi_seen (`mn_p_tomi`)
 - Affection tomi +1 (Held the tin) (`mn_dark_tomi`)
 - tomi erfährt von Rowan rowan_x_held_tomis_tin („He held Tomi's cash tin in the dark at movie night and gave it back untouched.“) (`mn_dark_tomi`)
 - +mn_tomi_tin (`mn_dark_tomi`)

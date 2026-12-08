@@ -31,7 +31,7 @@ Behaglich, wiederkehrend; Odalys als feste Größe.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~224 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `commons_supper` — 45-days.js:147 · ~224 Wörter
+- `commons_supper` — 45-days.js:148 · ~224 Wörter
 
 **Auslöser:**
 - Platz `commons_kitchen` (odalys) → `commons_supper`
@@ -46,10 +46,10 @@ Behaglich, wiederkehrend; Odalys als feste Größe.
 - keine
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt nathan_1 („He says whatever he is thinking, at full volume, and is honestly surprised when it lands …“) — wenn s.day % 3 === 0
-- Rowan erfährt hedda_2 („She eats nothing from an animal and regards people who do as morally lost, at least until…“) — wenn s.day % 3 === 1
-- Rowan erfährt odalys_4 („She sings while she cooks and expects harmony from whoever is peeling.“) — wenn s.day % 3 === 2
-- Rowan erfährt odalys_habit („'mijo' or 'mija' for whoever is in front of her“), odalys_2 („She knows who has not eaten, who has not slept and who has been crying.“), odalys_3 („The wooden spoon is for stirring, pointing and, in theory, discipline.“)
+- Rowan erfährt nathan_1 („He says whatever he is thinking, at full volume, and is honestly surprised when it lands …“) — wenn nicht $supper_day === s.day › wenn ((freya_open_secret ? 1 : 0) + (freya_public_done ? 2 : 0)) === $supp…
+- Rowan erfährt hedda_2 („She eats nothing from an animal and regards people who do as morally lost, at least until…“) — wenn nicht $supper_day === s.day › wenn ((freya_open_secret ? 1 : 0) + (freya_public_done ? 2 : 0)) === $supp…
+- Rowan erfährt odalys_4 („She sings while she cooks and expects harmony from whoever is peeling.“) — wenn nicht $supper_day === s.day › wenn ((freya_open_secret ? 1 : 0) + (freya_public_done ? 2 : 0)) === $supp…
+- Rowan erfährt odalys_habit („'mijo' or 'mija' for whoever is in front of her“), odalys_2 („She knows who has not eaten, who has not slept and who has been crying.“), odalys_3 („The wooden spoon is for stirring, pointing and, in theory, discipline.“) — wenn $supper_day === s.day
 
 **Figuren (Anzahl Redezeilen):** odalys (4)
 

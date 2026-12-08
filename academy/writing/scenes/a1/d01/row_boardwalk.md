@@ -52,7 +52,7 @@ Ruhige Beobachtung, Detail für Detail wie an einer Küste; leiser Humor in den 
 - Rowan erfährt maisie_1 („She has a workbench of projector parts on her bungalow porch, running off an extension co…“)
 - Rowan erfährt tomi_1 („He runs the unofficial Commons trade binder and knows every price on the island.“), ed_x_forbidden_map („He has taped a map of the island to the bungalow railing with every forbidden place circl…“)
 - Rowan erfährt dmitri_1 („He sits on his bungalow porch every night with a blanket and a thermos, and seems never t…“), sammy_1 („He wears a long black coat over his uniform in all weathers and has never been seen to ta…“)
-- +found_path_coins
+- +found_path_coins — wenn nicht !(!found_path_coins)
 - +walked_boardwalk
 
 **Figuren (Anzahl Redezeilen):** —

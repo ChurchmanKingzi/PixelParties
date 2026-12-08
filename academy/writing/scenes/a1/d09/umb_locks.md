@@ -40,13 +40,13 @@ Wortkarge Vertrauensprobe unter freiem Himmel; Silas spricht in Wetter und Handg
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~731 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_locks` — 57-arc1-rope.js:518 · ~731 Wörter
+- `umb_locks` — 57-arc1-rope.js:522 · ~731 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_fence_seen` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“)
+- `umb_fence_seen` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) [wenn nicht !!(s.flags || {})[k]]
 - `umb_rattled` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) [Option „Rattle the padlock.“ › wenn !(s.flags || {})[k]]
 - `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
 

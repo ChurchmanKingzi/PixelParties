@@ -107,14 +107,14 @@ scene("row_mama", {
     { text: "Mama Odalys is stirring a pot that could comfortably contain a person." },
     {
       choice: [
-        { text: "\"How long have you been running this kitchen, Mrs Fuentes?\"", goto: "opt_2" },
+        { text: "\"How long have you been running this kitchen, Mrs. Fuentes?\"", goto: "opt_2" },
         { text: "\"Can I help? I'm no cook, but I can wash anything you hand me.\"", goto: "opt_3" },
         { text: "\"Who is on the row? I'd like to know whose bungalow is whose.\"", goto: "opt_4" }
       ]
     },
     { jump: "choiceend_1" },
     { label: "opt_2" },
-    { say: "rowan", text: "\"How long have you been running this kitchen, Mrs Fuentes?\"" },
+    { say: "rowan", text: "\"How long have you been running this kitchen, Mrs. Fuentes?\"" },
     { say: "odalys", text: "\"Twelve years with this stove. The left burner and I are not on speaking terms.\"" },
     LEARN("odalys_5"),
     { text: "She says it with great affection." },
@@ -290,7 +290,7 @@ const PL_OPP = {
     lookMet: "Nathan comes in through the dome door at a trot and stops dead when he sees who is sitting at the table.",
     pre: ["\"ROWAN! It's ME! Bungalow seven, table one! My six old guys hate you already!\"", { say: "hana", text: "\"Mr. Whisper. Indoor voice.\"" }, LEARN("nathan_deck", "nathan_1")],
     win: ["\"Okay. OKAY. That's fine.\" He shakes your hand far too hard. \"I'm telling everybody my roommate's a monster, though. In a good way.\""],
-    lose: ["\"I BEAT THE —\" Ms Kirishima looks at him. He finishes in a very loud whisper: \"I beat the Wildcard.\""] },
+    lose: ["\"I BEAT THE —\" Ms. Kirishima looks at him. He finishes in a very loud whisper: \"I beat the Wildcard.\""] },
   baylee: { full: "Baylee Halvorsen",
     look: "The dome door opens and fills up entirely. Baylee ducks under the frame, comes to the table and sits. The chair has something to say about it.",
     lookMet: "The dome door opens and fills up entirely. Baylee ducks under the frame, comes to the table and sits. The chair has something to say about it.",

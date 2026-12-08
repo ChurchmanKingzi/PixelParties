@@ -32,7 +32,7 @@ Nathan in voller Lautstärke, herzlich-albern.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~133 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_gw_invite` — 58-arc1-inside.js:697 · ~133 Wörter
+- `umb_gw_invite` — 58-arc1-inside.js:686 · ~133 Wörter
 
 **Auslöser:**
 - Ereignis `umb_gw_invite` → `umb_gw_invite`, Tag 22 13:00–19:30

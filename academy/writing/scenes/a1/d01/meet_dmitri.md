@@ -43,54 +43,55 @@ Langsam, trocken, nachtmüde; Dmitri trägt die Szene mit minimaler Bewegung und
 - aufgerufen von `chat_row_b6` in `row_b6` (Tag 1, „Die Veranda von Bungalow 6“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `met_dmitri` ← `row_b6` (Tag 1, „Die Veranda von Bungalow 6“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +2
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `met_dmitri` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn !row_b6_seen › wenn !met_dmitri]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +3
 
 **Entscheidungen des Spielers:**
-- `ferry_dmitri` Auswahl
+- `ferry_dmitri` Auswahl [wenn nicht met_dmitri]
   - „"Morning."“
   - „"Are you all right?"“ → Rowan erfährt dmitri_2 („He sleeps through most morning lectures with his eyes open.“); Affection dmitri +1 (Checked on him)
   - „Step round him quietly.“ → Affection dmitri +2 (Walked softly)
-- `ferry_dmitri` Auswahl
+- `ferry_dmitri` Auswahl [wenn nicht met_dmitri]
   - „"You were watching the quay at six in the morning?"“ → Rowan erfährt dmitri_x_quay_all_night („He came on the night train and sat on a bollard on the quay all night, watching, until th…“), dmitri_like_5 („Being asked what he saw“); Affection dmitri +1 (Asked what he saw)
   - „"I thought it might. Say no."“ → Affection dmitri +2 (Answered honestly)
   - „"You were on the quay at six. Don't you sleep?"“ → Rowan erfährt dmitri_8 („He has not slept more than three hours together since he was sixteen.“); Affection dmitri +1 (Didn't call him lazy)
-- `ferry_dmitri` Auswahl
+- `ferry_dmitri` Auswahl [wenn nicht met_dmitri]
   - „"Large enough. There's a volcano on it."“ → Rowan erfährt dmitri_dislike_2 („Being called lazy“); Affection dmitri +2 (Looked for him)
   - „"Sit up and look for yourself."“ → Rowan erfährt dmitri_like_3 („People who do not ask him to be lively before noon“); Affection dmitri +1 (Described it anyway)
-- `ferry_dmitri` Auswahl
+- `ferry_dmitri` Auswahl [wenn met_dmitri]
   - „Sit down on the deck by the thermos.“ (nur wenn !chat_dmitri_ferry_done)
   - „"Still keeping an eye on things?"“ (nur wenn chat_dmitri_ferry_done)
   - „Let him rest.“
-- `chat_dmitri_ferry` Auswahl [Option „"What's in the thermos?"“ › wenn !chat_dmitri_ferry_1]
+- `chat_dmitri_ferry` Auswahl [wenn !(chat_dmitri_ferry_1 && chat_dmitri_ferry_2 && chat_dmitri_ferry_3) › Option „"What…]
   - „"Go on, then."“ → Rowan erfährt dmitri_like_1 („Company after midnight“); +dmitri_ferry_tea; Affection dmitri +2 (Drank the tea)
   - „"I'll wait for a fresh one."“ → Rowan erfährt dmitri_like_1 („Company after midnight“); Affection dmitri +1 (Asked about the tea)
-- `chat_dmitri_ferry` Auswahl [Option „"You clocked me at six nineteen. How long had you been on that quay?"“ › wenn !ch…]
+- `chat_dmitri_ferry` Auswahl [wenn !(chat_dmitri_ferry_1 && chat_dmitri_ferry_2 && chat_dmitri_ferry_3) › Option „"You …]
   - „"That sounds lonely."“ → Rowan erfährt dmitri_like_7 („Someone sitting up with HIM for once“); Affection dmitri +2 (Saw the lonely part)
   - „"Could you try going to bed a bit earlier? Maybe that would help."“ → Rowan erfährt dmitri_dislike_6 („Being told to 'just try going to bed earlier'“); Affection dmitri -1 (Told me to go to bed earlier)
   - „"So the night is your daytime."“ → Rowan erfährt dmitri_dislike_6 („Being told to 'just try going to bed earlier'“); Affection dmitri +2 (Understood at once)
-- `chat_dmitri_ferry` Auswahl [Option „"You saw everybody come aboard. What did you see?"“ › wenn !chat_dmitri_ferry_3]
+- `chat_dmitri_ferry` Auswahl [wenn !(chat_dmitri_ferry_1 && chat_dmitri_ferry_2 && chat_dmitri_ferry_3) › Option „"You …]
   - „"And the other nine tenths?"“
   - „"You like them. You picked three kind things."“ → Affection dmitri +2 (Caught him being kind)
-- `chat_dmitri_ferry` Auswahl
+- `chat_dmitri_ferry` Auswahl [wenn !(chat_dmitri_ferry_1 && chat_dmitri_ferry_2 && chat_dmitri_ferry_3)]
   - „"What's in the thermos?"“ (nur wenn !chat_dmitri_ferry_1) → Rowan erfährt dmitri_5 („He makes tea in a steel thermos strong enough to stand a spoon in, and shares it with any…“); Notiz dmitri: „Carries a dented thermos of ferociously strong tea, and shares it.“; +chat_dmitri_ferry_1
   - „"You clocked me at six nineteen. How long had you been on that quay?"“ (nur wenn !chat_dmitri_ferry_2) → Rowan erfährt dmitri_x_quay_all_night („He came on the night train and sat on a bollard on the quay all night, watching, until th…“), dmitri_1 („He sits on his bungalow porch every night with a blanket and a thermos, and seems never t…“); Rowan erfährt dmitri…
   - „"You saw everybody come aboard. What did you see?"“ (nur wenn !chat_dmitri_ferry_3) → Rowan erfährt dmitri_3 („He knows who came home when, with whom, and in what state, and repeats almost none of it.“); Rowan erfährt sammy_x_practiced_walk („He practiced his walk on the quay three times before he let anybody see it.“); dmitri erfährt von Rowa…
   - „"I'll let you get back to it."“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- lernt dmitri kennen (Dmitri Volkov) (`ferry_dmitri`)
-- +dmitri_ferry_met (`ferry_dmitri`)
-- Rowan erfährt dmitri_habit („giving the time of night at which something happened, to the minute“) (`ferry_dmitri`)
-- dmitri erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“), rowan_x_paused_gangway („On the morning of the ferry he stopped at the foot of the gangway, as if the boat might s…“) (`ferry_dmitri`)
-- Haltung dmitri→nathan -1 (Shouted at him while he lay resting) — wenn follow_nathan (`ferry_dmitri`)
-- Haltung dmitri→baylee +1 (Hushed the noise for him) — wenn follow_baylee (`ferry_dmitri`)
-- $ferry_talked += 1 (`ferry_dmitri`)
-- +chat_dmitri_ferry_done (`chat_dmitri_ferry`)
-- Rowan erfährt dmitri_x_plays_after_midnight („He will not play cards by day; he says he is only worth beating after midnight.“) (`chal_dmitri`)
-- Notiz dmitri: „Will not play cards by day; says he is only worth beating after midnight.“ (`chal_dmitri`)
-- +chal_dmitri_no (`chal_dmitri`)
+- lernt dmitri kennen (Dmitri Volkov) — wenn nicht met_dmitri (`ferry_dmitri`)
+- +dmitri_ferry_met — wenn nicht met_dmitri (`ferry_dmitri`)
+- Rowan erfährt dmitri_habit („giving the time of night at which something happened, to the minute“) — wenn nicht met_dmitri (`ferry_dmitri`)
+- dmitri erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“), rowan_x_paused_gangway („On the morning of the ferry he stopped at the foot of the gangway, as if the boat might s…“) — wenn nicht met_dmitri (`ferry_dmitri`)
+- Haltung dmitri→nathan -1 (Shouted at him while he lay resting) — wenn nicht met_dmitri › wenn follow_nathan (`ferry_dmitri`)
+- Haltung dmitri→baylee +1 (Hushed the noise for him) — wenn nicht met_dmitri › wenn follow_baylee (`ferry_dmitri`)
+- $ferry_talked += 1 — wenn nicht met_dmitri (`ferry_dmitri`)
+- +chat_dmitri_ferry_done — wenn nicht !(chat_dmitri_ferry_1 && chat_dmitri_ferry_2 && chat_dmitri_ferry_3) (`chat_dmitri_ferry`)
+- Rowan erfährt dmitri_x_plays_after_midnight („He will not play cards by day; he says he is only worth beating after midnight.“) — wenn nicht !!s.flags[P + "_done"] (`chal_dmitri`)
+- Notiz dmitri: „Will not play cards by day; says he is only worth beating after midnight.“ — wenn nicht !!s.flags[P + "_done"] (`chal_dmitri`)
+- +chal_dmitri_no — wenn nicht !!s.flags[P + "_done"] (`chal_dmitri`)
+- +chal_dmitri_no — wenn !!s.flags[P + "_done"] (`chal_dmitri`)
 
 **Figuren (Anzahl Redezeilen):** dmitri (50), baylee (1), nathan (1)
 

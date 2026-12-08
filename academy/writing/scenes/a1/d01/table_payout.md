@@ -34,30 +34,32 @@ Kurze, trockene Abrechnung; Tomi geschäftsmäßig-charmant.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~100 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `table_payout` — 11-11-ferry-lounge.js:2880 · ~100 Wörter
+- `table_payout` — 11-11-ferry-lounge.js:479 · ~100 Wörter
 
 **Auslöser:**
+- aufgerufen von `table_settle` in `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“)
 - aufgerufen von `table_rowan_vs_inya` in `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“)
 - aufgerufen von `table_challenge_gideon` in `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“)
 - aufgerufen von `table_inya_vs_gideon` in `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
-- aufgerufen von `table_settle` in `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“)
 - aufgerufen von `table_default` in `table_default` (Tag 1, „Gideon schließt den Tisch“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `bet_gideon` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"What's the book on the table?"“ › wenn !table_resolved › Opt…]
 - `bet_inya` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"What's the book on the table?"“ › wenn !table_resolved › Opt…]
-- `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
-- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
-- `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_default` (Tag 1, „Gideon schließt den Tisch“)
-- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]
-- `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“)
-- `ferry_table_won` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]
+- `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn !(inya_has_tip)]
+- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn nicht !(inya_has_tip)]
+- `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_default` (Tag 1, „Gideon schließt den Tisch“) [wenn !(table_resolved)]
+- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Niederlage]
+- `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]
+- `ferry_table_won` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]
 
 **Entscheidungen des Spielers:**
 - keine
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“)
+- Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) — wenn nicht !((bet_gideon&&(ferry_table_lost||ferry_inya_lost)))
+- Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) — wenn !((bet_gideon&&(ferry_table_lost||ferry_inya_lost))) › wenn nicht !((bet_inya&&(ferry_inya_won||ferry_ta…
+- Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) — wenn !((bet_gideon&&(ferry_table_lost||ferry_inya_lost))) › wenn !((bet_inya&&(ferry_inya_won||ferry_table_wo…
 
 **Figuren (Anzahl Redezeilen):** —
 

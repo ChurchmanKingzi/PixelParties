@@ -100,7 +100,7 @@
 //     alle Wohnheime hinweg (jeder kann jeden bekommen). Rowans Deck ist schnell: Er ist jede Runde früh fertig und wartet, bis alle Tische
 //     fertig sind (daher die Pausen). Runde 1 gegen Rana, dann gegen Gegner gleicher Bilanz (Tabelle PL_TABLE unten, Kopf von
 //     47-placement-afternoon.js). Daraus ein VORLÄUFIGER Rang im Block 107–144 auf einer Karte
-//     („PROVISIONAL — RANK n OF 144“, 3–0 oben, 0–3 unten), dazu eine Belohnung je Bilanz. Ms Kirishima registriert dabei das
+//     („PROVISIONAL — RANK n OF 144“, 3–0 oben, 0–3 unten), dazu eine Belohnung je Bilanz. Ms. Kirishima registriert dabei das
 //     gespielte Deck als Ladder-Liste; Änderungen am Council-Schalter (nachmittags), gültig ab dem nächsten Morgen.
 //     AB TAG 2, 07:45: Die First-Years stehen auf der Tafel (144 Namen), Ranked zählt (±20 Plätze, Sieg = Platztausch).
 //     Die Tafel klappert bei jedem gestempelten Ergebnis und morgens um 07:45 einmal ganz durch (neue Listen, Strafen).

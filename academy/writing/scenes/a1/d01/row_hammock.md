@@ -44,7 +44,7 @@ Träge, sonnig, erleichtert; die Anonymität als Geschenk.
 - keine
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- +found_hammock_card
+- +found_hammock_card — wenn nicht !(!found_hammock_card)
 - +rowan_hammock
 
 **Figuren (Anzahl Redezeilen):** —

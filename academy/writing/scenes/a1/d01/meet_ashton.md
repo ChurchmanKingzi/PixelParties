@@ -72,36 +72,36 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 - aufgerufen von `talkw_eve_ashton_tod` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
-- `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_default` (Tag 1, „Gideon schließt den Tisch“)
-- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]
-- `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“)
-- `ferry_table_won` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]
-- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `jessica_ex_known` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
-- `met_ashton` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +2
-- `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“); `ff_talks` (Tag 12, „Gespräche an der Cove“); Freetime cas
-- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); +2
-- `told_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"Nathan. What do you think the R stands for?"“]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"That's me, Nathan. Vance, R. Please don't announce it yet."“]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); +1
-- `rowan_commons_seen` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"Could I look through one of those binders?"“ › Option „"Wher…]; `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Op…]; +2
-- `met_jessica` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“); `placement_r2` (Tag 1, „Placement Runde 2“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +4
+- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn nicht !(inya_has_tip)]
+- `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_default` (Tag 1, „Gideon schließt den Tisch“) [wenn !(table_resolved)]
+- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Niederlage]
+- `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]
+- `ferry_table_won` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `jessica_ex_known` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]
+- `met_ashton` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_ashton)]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_ashton_seen]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +3
+- `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_cas]; Freetime cas [wenn !s.flags["met_" + id]]; +3
+- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
+- `table_resolved` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +3
+- `told_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › Option …]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht ship_knows_wildcard › Option „"Vance. Rowan Vance."“]
+- `rowan_commons_seen` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"Could I look through one of those binders?"“ › Option „"Wher…]; `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“]; `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; +2
+- `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_jessica)]; +6
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 - `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
-- `ferry_ashton` Auswahl
+- `ferry_ashton` Auswahl [wenn nicht met_ashton]
   - „"How many lines is that since the harbor?"“ → Affection ashton +1 (Teased him, with wit)
   - „"She's looking at the sea."“
   - „"It's a good line. It might be a better one indoors, with fewer gulls."“ → Affection ashton +1 (Praised the line)
-- `ferry_ashton` Auswahl
+- `ferry_ashton` Auswahl [wenn nicht met_ashton › wenn nicht told_wildcard || ship_knows_wildcard]
   - „"That's fair. Rowan. Apparently I'm easy to work out."“ → +told_wildcard
   - „"There must be other people on this boat without a collar."“
-- `ferry_ashton` Auswahl
+- `ferry_ashton` Auswahl [wenn nicht met_ashton]
   - „"That's — actually quite nice."“ → Rowan erfährt ashton_habit („'old thing' or 'darling' for people he has known five minutes“); Affection ashton +1 (Saw the courtesy)
   - „"And if the lady doesn't want the rose at all?"“ → Rowan erfährt ashton_7 („He has never once been the one who was left without pretending he arranged it.“); Affection ashton +1 (Asked the real question)
-- `ferry_ashton` Auswahl
+- `ferry_ashton` Auswahl [wenn nicht met_ashton]
   - „"No. She hasn't looked round once."“ → Affection ashton +1 (Told him straight)
   - „"Well, she hasn't thrown one overboard."“ → Affection ashton +1 (Made him laugh)
   - „"She told me about the season in the city. And the letter."“ (nur wenn jessica_ex_known) → Rowan erfährt ashton_x_says_he_ended („He claims that he was the one who ended it with Jessica.“); +ashton_says_ended; weiß von Beziehung ashton–jessica; +rel_ashton_jessica; Notiz ashton: „Says that he was the one who ended it with Jessica Montclair.“
@@ -122,112 +122,111 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 - `deck_ashton` Auswahl
   - „"It's a very beautiful way to lose, if you misjudge the tokens."“
   - „"Why poison your own side of the field?"“
-- `post_ashton` Auswahl
+- `post_ashton` Auswahl [wenn nicht s.duels["ferry_ashton"] === "won"]
   - „"Will you?"“
   - „"Good game. I'd like another one, on dry land."“
-- `post_ashton` Auswahl
+- `post_ashton` Auswahl [wenn s.duels["ferry_ashton"] === "won"]
   - „"Then I'll be patient."“
   - „"Two targets on turn two, and I think you'd have had me."“
-- `post_ashton` Auswahl
+- `post_ashton` Auswahl [wenn s.duels["ferry_ashton"] === "won"]
   - „"Thank you. It's going on sleeves."“ → +ashton_gave_coins
   - „"Keep it. You lost a game, not a bet."“ → +ashton_tip_refused
-- `chat_ashton` Auswahl [Option „"Is that the only rose, or is there a supply somewhere?"“ › wenn !chat_ashton_1]
+- `chat_ashton` Auswahl [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_ashton_x && !chat_asht…]
   - „"Under review?"“
   - „"Doesn't it sting? The two overboard?"“
-- `chat_ashton` Auswahl [Option „"All right. I'm asking nicely. Game four of the Qualifier."“ › wenn !chat_ashton_…]
+- `chat_ashton` Auswahl [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_ashton_x && !chat_asht…]
   - „"You watch everybody's games like that?"“ → Rowan erfährt ashton_4 („He has watched replays of almost everyone in the year and remembers their openers.“)
   - „"It wasn't insolence. I'd miscounted, and holding was all I had left."“ → Affection ashton +1 (Owned the mistake)
-- `chat_ashton` Auswahl [Option „"All right. I'm asking nicely. Game four of the Qualifier."“ › wenn !chat_ashton_…]
+- `chat_ashton` Auswahl [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_ashton_x && !chat_asht…]
   - „"A screen is all you've seen. I've never played across a real table."“ → ashton erfährt von Rowan rowan_x_first_table („He had never played on a physical table in front of people before the placements.“); Affection ashton +2 (Trusted him with it)
   - „"You talk about cards better than you talk about roses. Why hide it?"“ → Affection ashton +1 (Noticed the real interest)
-- `chat_ashton` Auswahl [Option „"All right. I'm asking nicely. Game four of the Qualifier."“ › wenn !chat_ashton_…]
+- `chat_ashton` Auswahl [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_ashton_x && !chat_asht…]
   - „"They play exactly the same."“ → Rowan erfährt ashton_x_dorm („He lives in the Spectral Tower.“)
   - „"You'd have had it reprinted in something shinier by now."“ → Affection ashton +1 (Called his bluff)
-- `chat_ashton` Auswahl [Option „"Why her? She's barely looked at you."“ › wenn !chat_ashton_3]
+- `chat_ashton` Auswahl [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_ashton_x && !chat_asht…]
   - „"It doesn't sound ridiculous."“ → Affection ashton +2 (Took him seriously)
   - „"Then why a line? She's heard the lines. Try a sentence."“ → Affection ashton +2 (Gave him honest advice); +ashton_advised
-- `chat_ashton` Auswahl [Option „"The joke about gulls. From the speech. Let's hear it."“ › wenn !chat_ashton_x &&…]
+- `chat_ashton` Auswahl [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_ashton_x && !chat_asht…]
   - „"It's terrible."“
   - „"Who was the audience, at four in the morning?"“ → Affection ashton +1 (Asked who it was for)
-- `chat_ashton` Auswahl
+- `chat_ashton` Auswahl [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_ashton_x && !chat_asht…]
   - „"Is that the only rose, or is there a supply somewhere?"“ (nur wenn !chat_ashton_1) → Rowan erfährt ashton_5 („He is terrible with money he did not have to earn and tips absurdly.“); Rowan erfährt ashton_1 („He buys roses at the town boutique on account and has given one to every woman in the yea…“); +chat_ashton_1; Notiz ashton: „Has handed o…
   - „"All right. I'm asking nicely. Game four of the Qualifier."“ (nur wenn !chat_ashton_2 && ashton_said_replays) → Rowan erfährt ashton_4 („He has watched replays of almost everyone in the year and remembers their openers.“), ashton_x_hides_card_sense („He is far sharper about cards than he lets on, and hides it behind the roses.“); ashton erfährt von Rowan rowan_x_prize_…
   - „"Why her? She's barely looked at you."“ (nur wenn !chat_ashton_3) → Rowan erfährt jessica_x_dated_ashton („She and Ashton Beaumont-Lyle were together for one season in the city, last spring.“), ashton_x_says_he_ended („He claims that he was the one who ended it with Jessica.“); +ashton_says_ended; weiß von Beziehung ashton–je…
   - „"The joke about gulls. From the speech. Let's hear it."“ (nur wenn !chat_ashton_x && ashton_said_gulls) → Rowan erfährt ashton_like_3 („Good tailoring, good coffee, bad puns“); Rowan erfährt ashton_6 („He writes to his little sister Clemmie every single day, by hand.“); Affection ashton +2 (Heard the gull joke); +chat_ashton_x; Notiz ashton: „Writes terrible puns…
   - „"What's actually in the deck, Ashton?"“ (nur wenn !deck_known_ashton)
   - „"I'll leave you to your campaign."“
-- `isle_ashton` Auswahl
+- `isle_ashton` Auswahl [wenn nicht isle_ashton_done]
   - „"You're nervous."“ → Affection ashton +1 (Said it plainly)
   - „"Play it as if she weren't there."“ → Rowan erfährt ashton_x_lines_at_jessica („He is still courting Jessica, with roses and rehearsed lines delivered at her from the fe…“)
   - „"Don't worry. I'm sure she isn't even watching."“ → Affection ashton -1 (Said she wasn't watching)
   - „"Did you ever finish that sentence? The one with no rose in it."“ (nur wenn ashton_advised) → Rowan erfährt ashton_x_eleven_words („He has written Jessica a sentence of eleven words with no rose in it, and has not yet sai…“); Affection ashton +2 (Remembered the sentence); Notiz ashton: „Has written Jessica a sentence of eleven words with no rose in it…
-- `isle_ashton` Auswahl [wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"]]
+- `isle_ashton` Auswahl [wenn nicht isle_ashton_done › wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["cha…]
   - „Challenge Ashton to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „Leave him to his line.“
-- `isle_ashton` Auswahl [wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"]]
+- `isle_ashton` Auswahl [wenn isle_ashton_done › wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + …]
   - „Challenge Ashton to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „Leave him to his line.“
-- `chal_ashton` Auswahl [Option „"Shall we make it interesting?"“]
+- `chal_ashton` Auswahl [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › Option „"Shall we make i…]
   - „"A pack against a compliment. Done."“ (nur wenn { const k = w && w.stake; if (!k) return true; if (k.coins && (s.coins || 0) < k.coins) return false; if (k.card && !OW…)
   - „"Let's keep it restful."“
-- `chal_ashton` Auswahl
+- `chal_ashton` Auswahl [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780]
 - … und 2 weitere Zeilen
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt ashton_x_lines_at_jessica („He is still courting Jessica, with roses and rehearsed lines delivered at her from the fe…“) (`ferry_ashton`)
-- Rowan erfährt cas_2 („He wears a clip-on microphone that is usually not plugged into anything.“) — wenn !met_cas (`ferry_ashton`)
-- rowan, ashton bezeugen cas_1 („He commentates whatever is in front of him, in a caster's voice, whet…“) (`ferry_ashton`)
-- +cas_heard (`ferry_ashton`)
-- Rowan erfährt ashton_x_family_name („He expects everyone to know his family name.“) (`ferry_ashton`)
-- lernt ashton kennen (Ashton Beaumont-Lyle) (`ferry_ashton`)
-- ashton erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“), rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) (`ferry_ashton`)
-- +ashton_said_replays (`ferry_ashton`)
-- Rowan erfährt ashton_2 („He removes the thorns himself with a small silver knife and is weirdly good at it.“) (`ferry_ashton`)
-- +ashton_lost_table (`ferry_ashton`)
-- +ashton_said_gulls (`ferry_ashton`)
-- nathan bezeugen ashton_2 („He removes the thorns himself with a small silver knife and is weirdl…“) — wenn follow_nathan (`ferry_ashton`)
-- baylee bezeugen ashton_2 („He removes the thorns himself with a small silver knife and is weirdl…“) — wenn follow_nathan && follow_baylee (`ferry_ashton`)
-- $ferry_talked += 1 (`ferry_ashton`)
-- Notiz ashton: „Wealthy. Hands out roses, takes the thorns off himself, and talks like a novel.“ (`ferry_ashton`)
-- +chat_ashton_offered (`ferry_ashton`)
+- Rowan erfährt ashton_x_lines_at_jessica („He is still courting Jessica, with roses and rehearsed lines delivered at her from the fe…“) — wenn nicht met_ashton (`ferry_ashton`)
+- Rowan erfährt cas_2 („He wears a clip-on microphone that is usually not plugged into anything.“) — wenn nicht met_ashton › wenn !met_cas (`ferry_ashton`)
+- rowan, ashton bezeugen cas_1 („He commentates whatever is in front of him, in a caster's voice, whet…“) — wenn nicht met_ashton (`ferry_ashton`)
+- +cas_heard — wenn nicht met_ashton (`ferry_ashton`)
+- Rowan erfährt ashton_x_family_name („He expects everyone to know his family name.“) — wenn nicht met_ashton (`ferry_ashton`)
+- lernt ashton kennen (Ashton Beaumont-Lyle) — wenn nicht met_ashton (`ferry_ashton`)
+- ashton erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“), rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) — wenn nicht met_ashton › wenn nicht told_wildcard || ship_knows_wildcard (`ferry_ashton`)
+- ashton erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“), rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) — wenn nicht met_ashton › wenn told_wildcard || ship_knows_wildcard (`ferry_ashton`)
+- +ashton_said_replays — wenn nicht met_ashton (`ferry_ashton`)
+- Rowan erfährt ashton_2 („He removes the thorns himself with a small silver knife and is weirdly good at it.“) — wenn nicht met_ashton (`ferry_ashton`)
+- +ashton_lost_table — wenn nicht met_ashton (`ferry_ashton`)
+- +ashton_said_gulls — wenn nicht met_ashton (`ferry_ashton`)
+- nathan bezeugen ashton_2 („He removes the thorns himself with a small silver knife and is weirdl…“) — wenn nicht met_ashton › wenn follow_nathan (`ferry_ashton`)
+- baylee bezeugen ashton_2 („He removes the thorns himself with a small silver knife and is weirdl…“) — wenn nicht met_ashton › wenn follow_nathan && follow_baylee (`ferry_ashton`)
+- $ferry_talked += 1 — wenn nicht met_ashton (`ferry_ashton`)
+- Notiz ashton: „Wealthy. Hands out roses, takes the thorns off himself, and talks like a novel.“ — wenn nicht met_ashton (`ferry_ashton`)
+- +chat_ashton_offered — wenn nicht met_ashton (`ferry_ashton`)
 - kennt Deck von ashton (`deck_ashton`)
 - kennt Deck von ashton (`post_ashton`)
-- Rowan erfährt ashton_habit („'old thing' or 'darling' for people he has known five minutes“) (`post_ashton`)
-- Rowan erfährt ashton_5 („He is terrible with money he did not have to earn and tips absurdly.“) (`post_ashton`)
+- Rowan erfährt ashton_habit („'old thing' or 'darling' for people he has known five minutes“) — wenn s.duels["ferry_ashton"] === "won" (`post_ashton`)
+- Rowan erfährt ashton_5 („He is terrible with money he did not have to earn and tips absurdly.“) — wenn s.duels["ferry_ashton"] === "won" (`post_ashton`)
 - Affection ashton +1 (Talked it through) (`post_ashton`)
-- +chat_ashton_done (`chat_ashton`)
-- ashton erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn !met_ashton (`isle_ashton`)
-- Rowan erfährt ashton_x_family_name („He expects everyone to know his family name.“) — wenn !met_ashton (`isle_ashton`)
-- lernt ashton kennen (Ashton Beaumont-Lyle) (`isle_ashton`)
-- Rowan erfährt ashton_x_nervous_jessica („He was nervous before his placement duel because Jessica would be watching.“) (`isle_ashton`)
-- ashton erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn placement_done (`isle_ashton`)
-- +isle_ashton_done (`isle_ashton`)
-- Rowan erfährt ashton_x_eyes_jessica („He still watches Jessica Montclair when he thinks nobody notices.“), ashton_1 („He buys roses at the town boutique on account and has given one to every woman in the yea…“) — Sieg (`chal_ashton`)
-- +wager_isle_ashton_won — Sieg › wenn s.vars[V] === i && !s.flags[V + "_done"] (`chal_ashton`)
-- +wager_isle_ashton_done — Sieg › wenn s.vars[V] === i && !s.flags[V + "_done"] (`chal_ashton`)
-- Affection ashton +1 (Rescued him) — Sieg (`chal_ashton`)
-- Notiz ashton: „Lost a game to you on the lawn, and paid a Booster Pack for it with a bow.“ — Sieg › wenn s.vars[V] === i (`chal_ashton`)
-- Notiz ashton: „Lost a game to you on the island, before the placements.“ — Sieg › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_ashton`)
-- Rowan erfährt ashton_1 („He buys roses at the town boutique on account and has given one to every woman in the yea…“) — Niederlage (`chal_ashton`)
-- +ashton_owed_word — Niederlage › wenn s.vars[V] === i && !s.flags[V + "_done"] (`chal_ashton`)
-- +wager_isle_ashton_lost — Niederlage › wenn s.vars[V] === i && !s.flags[V + "_done"] (`chal_ashton`)
-- +wager_isle_ashton_done — Niederlage › wenn s.vars[V] === i && !s.flags[V + "_done"] (`chal_ashton`)
-- Affection ashton +1 (Rescued him) — Niederlage (`chal_ashton`)
-- Notiz ashton: „Won a promise off you on the lawn: you are to tell the young lady on the chair that he pl…“ — Niederlage › wenn s.vars[V] === i (`chal_ashton`)
-- Notiz ashton: „Beat you in a game on the island, before the placements.“ — Niederlage › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_ashton`)
-- +chal_ashton_done (`chal_ashton`)
-- +chal_ashton_no (`chal_ashton`)
+- +chat_ashton_done — wenn chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_ashton_x && !chat_ashton_done (`chat_ashton`)
+- ashton erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn nicht isle_ashton_done › wenn !met_ashton (`isle_ashton`)
+- Rowan erfährt ashton_x_family_name („He expects everyone to know his family name.“) — wenn nicht isle_ashton_done › wenn !met_ashton (`isle_ashton`)
+- lernt ashton kennen (Ashton Beaumont-Lyle) — wenn nicht isle_ashton_done (`isle_ashton`)
+- Rowan erfährt ashton_x_nervous_jessica („He was nervous before his placement duel because Jessica would be watching.“) — wenn nicht isle_ashton_done (`isle_ashton`)
+- ashton erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_ashton_done › wenn placement_done (`isle_ashton`)
+- +isle_ashton_done — wenn nicht isle_ashton_done (`isle_ashton`)
+- Rowan erfährt ashton_x_eyes_jessica („He still watches Jessica Montclair when he thinks nobody notices.“), ashton_1 („He buys roses at the town boutique on account and has given one to every woman in the yea…“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
+- +wager_isle_ashton_won — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
+- +wager_isle_ashton_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
+- Affection ashton +1 (Rescued him) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
+- Notiz ashton: „Lost a game to you on the lawn, and paid a Booster Pack for it with a bow.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
+- Notiz ashton: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
+- Rowan erfährt ashton_1 („He buys roses at the town boutique on account and has given one to every woman in the yea…“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
+- +ashton_owed_word — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
+- +wager_isle_ashton_lost — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
+- Notiz ashton: „Won a promise off you on the lawn: you are to tell the young lady on the chair that he pl…“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
+- Notiz ashton: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
+- +chal_ashton_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
+- +chal_ashton_no — wenn !!s.flags[P + "_done"] (`chal_ashton`)
 
 **Figuren (Anzahl Redezeilen):** ashton (133), baylee (1), cas (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `cas_heard` → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
-- `told_wildcard` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“)
+- `told_wildcard` → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `meet_sunny` (Tag 1, „Sunny auf der Reling“)
 - `ashton_says_ended` → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `saw_counter` → `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“), Logik in 00-world.js
 - `beat_ashton` → `table_vouch` (Tag 1, „Rowan bürgt für Inya“)
 - `ashton_sent_hello` → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
-- `rowan_commons_seen` → `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
+- `rowan_commons_seen` → `meet_tomi` (Tag 1, „Tomi und sein Buch“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“), `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
 - `ashton_advised` → `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Logik in 42-truth-or-dare.js
 <!-- GEN:END -->

@@ -35,14 +35,15 @@ Kurz und mitreißend, ganz in der Stimme des jeweiligen Begleiters.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~183 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bt_fetch` — 51c-bt-practice.js:50 · ~183 Wörter
+**Code-Szenen** (1, zusammen ~234 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `bt_fetch` — 51c-bt-practice.js:50 · ~234 Wörter
 
 **Auslöser:**
 - Ereignis `bt_fetch` → `bt_fetch`, Tag 2 14:50–15:15
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- `or_magnus_later` ← `or_magnus` (Tag 2, „Magnus fordert das erste Ranked-Duell“) [wenn nicht !f(s) › wenn nicht !INRANGE(s) › Option „"Not before Orien…]
+- `or_magnus_ranked` ← `or_magnus` (Tag 2, „Magnus fordert das erste Ranked-Duell“) [wenn nicht !f(s) › wenn nicht !INRANGE(s) › wenn nicht !s.flags[k] › …]
 
 **Entscheidungen des Spielers:**
 - keine
@@ -50,7 +51,7 @@ Kurz und mitreißend, ganz in der Stimme des jeweiligen Begleiters.
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - keine
 
-**Figuren (Anzahl Redezeilen):** magnus (2), nathan (2), gideon (1), inya (1)
+**Figuren (Anzahl Redezeilen):** magnus (5), nathan (2), gideon (1), inya (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

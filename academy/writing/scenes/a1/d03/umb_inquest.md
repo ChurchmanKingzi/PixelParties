@@ -35,14 +35,14 @@ Ruhige Tischkomödie zweier Exzentriker; Leonas milde Präzision gegen Viktors W
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~728 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_inquest` — 57-arc1-rope.js:895 · ~728 Wörter
+- `umb_inquest` — 57-arc1-rope.js:899 · ~728 Wörter
 
 **Auslöser:**
 - Platz `commons_kitchen` (leona) → `umb_inquest`
 - Platz `commons_kitchen` (viktor) → `umb_inquest`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_fence_seen` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“)
+- `umb_fence_seen` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) [wenn nicht !!(s.flags || {})[k]]
 - `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
 - `umb_yearbook_seen` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
 - `viktor_trust` ← (Motor/Hülle oder nie gesetzt)
@@ -50,20 +50,20 @@ Ruhige Tischkomödie zweier Exzentriker; Leonas milde Präzision gegen Viktors W
 - weiß `leona_x_fire_exits` („On the orientation tour she counted eleven fire exits in the Lecture …“) ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht V(s, "umb_inq_day") === s.day]
   - „Put the Umbra House case on the table.“ (nur wenn f.every(g => g(s))) → Rowan erfährt leona_x_noticed_viktor_lie („At the inquest table she caught Viktor telling the Harrowdale case wrong, on purpose, the…“); Affection leona +1 (Brought a real case); +umb_inquest_public; Notiz leona: „At the inquest table she caught Viktor tellin…
   - „Bring another case.“
   - „Keep the Umbra House thing for Viktor. Later, on his porch.“ (nur wenn f.every(g => g(s))) → Affection viktor +1 (Told me privately, not at the table); +umb_inquest_private; umb_trust
   - „Just listen.“ → Affection leona +1 (Listened properly)
-- Auswahl
+- Auswahl [wenn nicht V(s, "umb_inq_day") === s.day › Option „Bring another case.“]
   - „"Eleven fire exits in the Lecture Hall building. The plan by the door says nine."“ (nur wenn KNOWS(s, "leona_x_fire_exits")) → Affection leona +1 (Remembered my eleven exits); Affection viktor +1 (Brought a real one); +umb_inquest_other
   - „"The clock tower runs fast all week. Somebody sets it back every Sunday morning."“ → Affection leona +1 (Brought a small real puzzle); Affection viktor +1 (Brought a real one); +umb_inquest_other
   - „"Actually, I'll listen this time."“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- lernt leona kennen (Leona)
-- lernt viktor kennen (Viktor Hale)
-- Rowan erfährt leona_x_viktor_cases („Viktor tells her real cases; she tells him which of Knox's rules each one breaks, and the…“)
+- lernt leona kennen (Leona) — wenn nicht V(s, "umb_inq_day") === s.day › wenn nicht V(s, "umb_inq_n") > 1
+- lernt viktor kennen (Viktor Hale) — wenn nicht V(s, "umb_inq_day") === s.day › wenn nicht V(s, "umb_inq_n") > 1
+- Rowan erfährt leona_x_viktor_cases („Viktor tells her real cases; she tells him which of Knox's rules each one breaks, and the…“) — wenn nicht V(s, "umb_inq_day") === s.day › wenn nicht V(s, "umb_inq_n") > 1
 
 **Figuren (Anzahl Redezeilen):** leona (8), viktor (8)
 

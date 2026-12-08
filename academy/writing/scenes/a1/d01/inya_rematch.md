@@ -35,35 +35,36 @@ Schnell, kampflustig, Inya trägt die Szene mit knappen, trotzigen Sätzen; Ehrg
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~128 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `inya_rematch` — 11-11-ferry-lounge.js:2711 · ~128 Wörter
+- `inya_rematch` — 11-11-ferry-lounge.js:414 · ~128 Wörter
 
 **Auslöser:**
 - aufgerufen von `ferry_inya` in `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `met_inya` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; +16
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `met_inya` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › Option „"Then I'll play her, the way you said."“ ›…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn table_resolved]; +14
 
 **Entscheidungen des Spielers:**
 - keine
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt inya_dislike_1 („Being let win, or 'going easy'“)
-- Rowan erfährt inya_habit („a one-word verdict ('Rude.') on a point she has just conceded“) — Sieg
-- Rowan erfährt inya_like_1 („Being beaten honestly, and rematched immediately“) — Sieg
-- Rowan erfährt inya_x_pays_debts („She always pays what she owes, bets included.“) — Sieg
-- $aff_inya += 3 — Sieg
-- +inya_paid_rolls — Sieg
-- $aff_inya += 4 — Niederlage
-- +rowan_paid_rolls — Niederlage
-- Rowan erfährt inya_deck („Plays Hop & Pop (bunnies).“)
-- inya erfährt von Rowan rowan_deck („Plays Gather That Storm!.“)
-- +flag_inya_played
+- Rowan erfährt inya_dislike_1 („Being let win, or 'going easy'“) — wenn !(!met_inya) › wenn !(flag_inya_played)
+- Rowan erfährt inya_habit („a one-word verdict ('Rude.') on a point she has just conceded“) — wenn !(!met_inya) › wenn !(flag_inya_played) › Sieg
+- Rowan erfährt inya_like_1 („Being beaten honestly, and rematched immediately“) — wenn !(!met_inya) › wenn !(flag_inya_played) › Sieg
+- Rowan erfährt inya_x_pays_debts („She always pays what she owes, bets included.“) — wenn !(!met_inya) › wenn !(flag_inya_played) › Sieg
+- $aff_inya += 3 — wenn !(!met_inya) › wenn !(flag_inya_played) › Sieg
+- +inya_paid_rolls — wenn !(!met_inya) › wenn !(flag_inya_played) › Sieg
+- $aff_inya += 4 — wenn !(!met_inya) › wenn !(flag_inya_played) › Niederlage
+- +rowan_paid_rolls — wenn !(!met_inya) › wenn !(flag_inya_played) › Niederlage
+- Rowan erfährt inya_deck („Plays Hop & Pop (bunnies).“) — wenn !(!met_inya) › wenn !(flag_inya_played)
+- inya erfährt von Rowan rowan_deck („Plays Gather That Storm!.“) — wenn !(!met_inya) › wenn !(flag_inya_played)
+- +flag_inya_played — wenn !(!met_inya) › wenn !(flag_inya_played)
 
 **Figuren (Anzahl Redezeilen):** inya (8), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- weiß `inya_dislike_1` („Being let win, or 'going easy'“) → `date_inya` (Tag 5, „Das Date mit Inya“)
 - `inya_paid_rolls` → `inya_rolls` (Tag 1, „Zimtschnecken mit Inya“)
 - `flag_inya_played` → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 <!-- GEN:END -->

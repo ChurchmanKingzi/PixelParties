@@ -30,7 +30,7 @@ Ein Moment am Steg, kein Druck.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~46 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_sc_leave` — 58-arc1-inside.js:372 · ~46 Wörter
+- `umb_sc_leave` — 58-arc1-inside.js:361 · ~46 Wörter
 
 **Auslöser:**
 - Ereignis `umb_sc_leave` → `umb_sc_leave` 22:00–22:30, wiederholbar

@@ -38,46 +38,47 @@ Ruhiger Morgen, kleines Glück. Lautstärke von Freddie, Würde von Teobalt; Row
 - Platz `commons_beach` (teobalt) → `tf_coda`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“); +4
-- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); +4
-- `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); `bf_figures` (Tag 5, „Kurze Worte am Feuer“); +2
+- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [wenn nicht met_freddie]; `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“) [wenn nicht isle_freddie_done › wenn !met_freddie]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_freddie)]; +5
+- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht met_marit]; `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht isle_marit_done › wenn !met_marit]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_marit)]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +6
+- `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht met_teobalt]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_teobalt)]; `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [wenn !met_teobalt]; +6
 - `tf_together` ← `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) [Option „"Ask her to teach you. Lanes and all. You time her, she times…]; `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) [Option „"Wait here." Go round the fire to Freddie.“]
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht tf_together]
   - „"Are you going to get in?"“
   - „"'Lanes'?"“
-- Auswahl
+- Auswahl [wenn tf_together]
   - „"You look happy, Teobalt."“ → Rowan erfährt teobalt_want („For things to work, and for the people in his care to be all right.“)
   - „Sit on the step and watch the buoy with him.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt teobalt_x_clipboard („He carries a clipboard.“) — wenn TF(s) === 0 && !met_teobalt
-- teobalt erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) — wenn !met_teobalt
-- Notiz teobalt: „Lives in Rare Hall.“ — wenn !met_teobalt
-- Rowan erfährt teobalt_x_dorm („He lives in Rare Hall.“) — wenn !met_teobalt
-- lernt teobalt kennen (Teobalt Fullington)
-- Haltung teobalt→freddie +2 (She counted his mornings and told him to get in)
-- Notiz freddie: „Counted the nine mornings Teobalt sat on the beach timing her, and told him to get in.“
-- Rowan erfährt freddie_x_teaching_teobalt („She is teaching Teobalt to swim in the sea, every morning at 06:40, in lanes she makes fr…“)
-- Haltung freddie→teobalt +2 (He sat on the beach nine mornings timing her)
-- Rowan erfährt teobalt_x_pool_lanes („He swims adequately in a pool with lanes, but not in the sea: it has no lanes.“), teobalt_x_gold_column („He keeps a column in gold ink about Freddie's swims, her times and her facts; he says it …“)
-- Notiz freddie: „Goes by Freddie; she does not care for Winifred.“ — wenn !met_freddie
-- Rowan erfährt freddie_x_winifred („Her full name is Winifred Camara, and she answers to anything but Winifred.“) — wenn !met_freddie
-- lernt freddie kennen (Freddie Camara)
-- weiß von Beziehung teobalt–freddie
-- +rel_teobalt_freddie
-- Notiz teobalt: „Freddie has offered to teach him to swim in the sea. He has said yes, in gold.“
-- Rowan erfährt teobalt_x_fond_of_freddie („He has fallen for Freddie, visibly to everyone before himself.“)
-- +tf_slow_way
-- +tf_together
-- Rowan erfährt marit_x_commentates_lessons („She comes down to the Commons cove at dawn to commentate Teobalt's swimming lessons.“)
-- Notiz marit: „Comes down to the Commons cove at dawn to commentate Teobalt's swimming lessons.“ — wenn met_marit
-- Notiz freddie: „Claims that the loudest animal in the sea is herself.“
-- Rowan erfährt freddie_x_loudest_animal („She maintains that the loudest animal in the sea is herself.“)
-- Notiz teobalt: „Keeps a numbered list of Freddie's sea facts under her swim times.“
-- Rowan erfährt teobalt_x_gold_column („He keeps a column in gold ink about Freddie's swims, her times and her facts; he says it …“)
-- Notiz teobalt: „Freddie is teaching him to swim in the sea, every morning at 06:40. He times her swims.“
+- Rowan erfährt teobalt_x_clipboard („He carries a clipboard.“) — wenn nicht tf_together › wenn TF(s) === 0 && !met_teobalt
+- teobalt erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) — wenn nicht tf_together › wenn !met_teobalt
+- Notiz teobalt: „Lives in Rare Hall.“ — wenn nicht tf_together › wenn !met_teobalt
+- Rowan erfährt teobalt_x_dorm („He lives in Rare Hall.“) — wenn nicht tf_together › wenn !met_teobalt
+- lernt teobalt kennen (Teobalt Fullington) — wenn nicht tf_together
+- Haltung teobalt→freddie +2 (She counted his mornings and told him to get in) — wenn nicht tf_together
+- Notiz freddie: „Counted the nine mornings Teobalt sat on the beach timing her, and told him to get in.“ — wenn nicht tf_together
+- Rowan erfährt freddie_x_teaching_teobalt („She is teaching Teobalt to swim in the sea, every morning at 06:40, in lanes she makes fr…“) — wenn nicht tf_together
+- Haltung freddie→teobalt +2 (He sat on the beach nine mornings timing her) — wenn nicht tf_together
+- Rowan erfährt teobalt_x_pool_lanes („He swims adequately in a pool with lanes, but not in the sea: it has no lanes.“), teobalt_x_gold_column („He keeps a column in gold ink about Freddie's swims, her times and her facts; he says it …“) — wenn nicht tf_together
+- Notiz freddie: „Goes by Freddie; she does not care for Winifred.“ — wenn nicht tf_together › wenn !met_freddie
+- Rowan erfährt freddie_x_winifred („Her full name is Winifred Camara, and she answers to anything but Winifred.“) — wenn nicht tf_together › wenn !met_freddie
+- lernt freddie kennen (Freddie Camara) — wenn nicht tf_together
+- weiß von Beziehung teobalt–freddie — wenn nicht tf_together
+- +rel_teobalt_freddie — wenn nicht tf_together
+- Notiz teobalt: „Freddie has offered to teach him to swim in the sea. He has said yes, in gold.“ — wenn nicht tf_together
+- Rowan erfährt teobalt_x_fond_of_freddie („He has fallen for Freddie, visibly to everyone before himself.“) — wenn nicht tf_together
+- +tf_slow_way — wenn nicht tf_together
+- +tf_together — wenn nicht tf_together
+- Rowan erfährt freddie_x_teaching_teobalt („She is teaching Teobalt to swim in the sea, every morning at 06:40, in lanes she makes fr…“) — wenn tf_together
+- Rowan erfährt marit_x_commentates_lessons („She comes down to the Commons cove at dawn to commentate Teobalt's swimming lessons.“) — wenn tf_together
+- Notiz marit: „Comes down to the Commons cove at dawn to commentate Teobalt's swimming lessons.“ — wenn tf_together › wenn met_marit
+- Notiz freddie: „Claims that the loudest animal in the sea is herself.“ — wenn tf_together
+- Rowan erfährt freddie_x_loudest_animal („She maintains that the loudest animal in the sea is herself.“) — wenn tf_together
+- Notiz teobalt: „Keeps a numbered list of Freddie's sea facts under her swim times.“ — wenn tf_together
+- Rowan erfährt teobalt_x_gold_column („He keeps a column in gold ink about Freddie's swims, her times and her facts; he says it …“) — wenn tf_together
+- Notiz teobalt: „Freddie is teaching him to swim in the sea, every morning at 06:40. He times her swims.“ — wenn tf_together
 - $tf_stage = 5
 - +tf_coda_done
 

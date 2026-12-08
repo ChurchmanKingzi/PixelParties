@@ -44,10 +44,10 @@ Kurz und gemeinschaftlich: Nathans Begeisterung, Baylees stilles Mitgehen.
 - nichts
 
 **Entscheidungen des Spielers:**
-- Auswahl [wenn !!s.flags["met_" + id]]
+- Auswahl [wenn nicht ON_QUAD(s) || ON_TERR(s) › wenn !!s.flags["met_" + id]]
   - „Go up with him.“ → +or_walked_up
   - „"Go on ahead. I'll be right behind you."“ → +or_after_nathan
-- Auswahl
+- Auswahl [wenn ON_QUAD(s) || ON_TERR(s)]
   - „Walk up with them.“ → +or_go; +or_walked_up
   - „"Go on. I'll be right behind you."“
 

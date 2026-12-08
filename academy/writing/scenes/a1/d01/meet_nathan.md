@@ -43,11 +43,11 @@ Laut, überdreht, in Großbuchstaben, aber mit plötzlichen leisen Stellen (der 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~2675 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_nathan` — 31-deck-a.js:8 · ~963 Wörter
+**Code-Szenen** (5, zusammen ~2703 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_nathan` — 31-deck-a.js:8 · ~991 Wörter
 - `bungalow_nathan` — 46-isle-challenge.js:746 · ~123 Wörter
-- `shop_nathan` — 31-deck-a.js:313 · ~313 Wörter
-- `chat_nathan` — 31-deck-a.js:156 · ~1093 Wörter
+- `shop_nathan` — 31-deck-a.js:314 · ~313 Wörter
+- `chat_nathan` — 31-deck-a.js:157 · ~1093 Wörter
 - `chal_nathan` — 46-isle-challenge.js:818 · ~183 Wörter
 
 **Auslöser:**
@@ -79,21 +79,22 @@ Laut, überdreht, in Großbuchstaben, aber mit plötzlichen leisen Stellen (der 
 - … und 2 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `nathan_lounge_learned` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
-- `nathan_read_list` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
-- $ferry_talked ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“); `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“); `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“); +35
+- `nathan_lounge_learned` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves › wenn nicht !(follow_nathan) › wenn !sh…]
+- `nathan_read_list` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]
+- `read_passenger_list` ← `bridge_list` (Tag 1, „Die Passagierliste am Ruderhaus“)
+- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
+- $ferry_talked ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto]; `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht met_branden]; +36
 
 **Entscheidungen des Spielers:**
-- `ferry_nathan` Auswahl
+- `ferry_nathan` Auswahl [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat]
   - „"Nathan. What do you think the R stands for?"“ → nathan, baylee bezeugen rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the…“); +told_wildcard; +nathan_inked; Affection nathan +2 (Let him work it out)
   - „"That's me, Nathan. Vance, R. Please don't announce it yet."“ → nathan, baylee bezeugen rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the…“); +told_wildcard; +nathan_inked; Affection nathan +1 (Told him first)
   - „"Who's your money on?"“ → Rowan erfährt nathan_x_bet_no_wildcard („He bet four Smug Coins in the lounge pool that the Wildcard was not on the boat at all.“); +nathan_bet_test
-- `ferry_nathan` Auswahl
+- `ferry_nathan` Auswahl [wenn nicht !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › wenn ship_knows_wildc…]
   - „"What did the eleven say?"“ → victoria erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“); magnus erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh ho…
   - „"It's all right. Just let me say the next bit myself."“ → Affection nathan +2 (Fair deal)
   - „"Eleven is a lot of people, Nathan."“ → Rowan erfährt nathan_1 („He says whatever he is thinking, at full volume, and is honestly surprised when it lands …“); nathan erfährt von Rowan rowan_x_no_fanfare („He would rather his news were not shouted from the rooftops; as Nathan puts it, he is not…“); …
-- `ferry_nathan` Auswahl
+- `ferry_nathan` Auswahl [wenn nicht !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › wenn ship_knows_wildc…]
   - „"That part's yours. Use it."“ → Affection nathan +2 (Let him have that part)
   - „"How did it get out? Do you know?"“ → nathan erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“); Affection nathan +1 (Asked him straight)
   - „"I'd have liked a bit longer before everybody knew."“ → nathan erfährt von Rowan rowan_x_no_fanfare („He would rather his news were not shouted from the rooftops; as Nathan puts it, he is not…“); Rowan erfährt nathan_5 („He is loyal in a blunt way: he will insult you to your face and flatten anyone who does i…“); …
@@ -134,30 +135,30 @@ Laut, überdreht, in Großbuchstaben, aber mit plötzlichen leisen Stellen (der 
   - „"I'd like to look around some more, Nathan. Thanks."“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- +nathan_list_beat (`ferry_nathan`)
-- Rowan erfährt nathan_x_reads_walls („He reads everything posted on a wall, down to the ferry's passenger list that nobody else…“) (`ferry_nathan`)
-- +nathan_tell_beat (`ferry_nathan`)
-- nathan erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) (`ferry_nathan`)
-- Rowan erfährt nathan_x_tells_everyone („He cannot keep news to himself; whatever he hears, the whole boat hears.“) (`ferry_nathan`)
-- nathan erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn !nathan_inked (`ferry_nathan`)
-- +nathan_count_beat (`ferry_nathan`)
-- +nathan_room_talked (`bungalow_nathan`)
+- +nathan_list_beat — wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat (`ferry_nathan`)
+- Rowan erfährt nathan_x_reads_walls („He reads everything posted on a wall, down to the ferry's passenger list that nobody else…“) — wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat (`ferry_nathan`)
+- +nathan_tell_beat — wenn nicht !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › wenn ship_knows_wildcard&&!nathan_tell_be… (`ferry_nathan`)
+- nathan erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn nicht !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › wenn ship_knows_wildcard&&!nathan_tell_be… (`ferry_nathan`)
+- Rowan erfährt nathan_x_tells_everyone („He cannot keep news to himself; whatever he hears, the whole boat hears.“) — wenn nicht !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › wenn ship_knows_wildcard&&!nathan_tell_be… (`ferry_nathan`)
+- +nathan_count_beat — wenn nicht !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › wenn nicht ship_knows_wildcard&&!nathan_t… (`ferry_nathan`)
+- +nathan_room_talked — wenn nicht nathan_room_talked (`bungalow_nathan`)
 - Rowan erfährt nathan_deck („Plays War Room (War Counselors).“) (`shop_nathan`)
 - nathan, baylee bezeugen rowan_x_reads_decks („Given a deck's name, he recites its whole plan and its weak point und…“) (`shop_nathan`)
 - +shop_nathan_done (`shop_nathan`)
 - +chat_nathan_intro (`chat_nathan`)
 - +chat_nathan_done — wenn chat_nathan_1&&chat_nathan_2&&chat_nathan_3&&chat_nathan_x&&shop_nathan_done (`chat_nathan`)
-- Affection nathan +1 (Warmed up with him) — Sieg (`chal_nathan`)
-- Notiz nathan: „Played you in bungalow 7 before the placements, and lost loudly.“ — Sieg › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_nathan`)
-- Affection nathan +2 (Let him have a witness) — Niederlage (`chal_nathan`)
-- Notiz nathan: „Beat you in bungalow 7 before the placements, with Baylee as witness.“ — Niederlage › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_nathan`)
-- +chal_nathan_done (`chal_nathan`)
-- +chal_nathan_no (`chal_nathan`)
+- Affection nathan +1 (Warmed up with him) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_nathan`)
+- Notiz nathan: „Played you in bungalow 7 before the placements, and lost loudly.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_nathan`)
+- Affection nathan +2 (Let him have a witness) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_nathan`)
+- Notiz nathan: „Beat you in bungalow 7 before the placements, with Baylee as witness.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_nathan`)
+- +chal_nathan_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_nathan`)
+- +chal_nathan_no — wenn !!s.flags[P + "_done"] (`chal_nathan`)
 
-**Figuren (Anzahl Redezeilen):** nathan (92), baylee (14)
+**Figuren (Anzahl Redezeilen):** nathan (93), baylee (14)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `told_wildcard` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“)
+- `told_wildcard` → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `meet_sunny` (Tag 1, „Sunny auf der Reling“)
+- `nathan_inked` → `bridge_list` (Tag 1, „Die Passagierliste am Ruderhaus“), `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“)
 - `nathan_tell_beat` → `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“)
 - weiß `nathan_3` („He is one of four brothers from Brinehaven, a harbor town, and grew u…“) → Freetime nathan
 - weiß `nathan_6` („He believes in aliens, bigfoot and a secret fourth major, and has a n…“) → Freetime nathan

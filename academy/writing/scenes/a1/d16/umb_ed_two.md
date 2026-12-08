@@ -35,7 +35,7 @@ Ausgelassener Gruppenausflug, Ed als Motor, Tomi als Buchmacher; kurz gefährlic
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~615 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_ed_two` — 58-arc1-inside.js:581 · ~615 Wörter
+- `umb_ed_two` — 58-arc1-inside.js:570 · ~615 Wörter
 
 **Auslöser:**
 - Ereignis `umb_ed_two_fetch` → `umb_ed_two` 14:30–15:15
@@ -44,7 +44,7 @@ Ausgelassener Gruppenausflug, Ed als Motor, Tomi als Buchmacher; kurz gefährlic
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
 - `umb_viktor_asked_ed` ← `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) [wenn f.every(g => g(s))]
-- `umbra_entered` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“)
+- `umbra_entered` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'm coming in."“]
 
 **Entscheidungen des Spielers:**
 - Auswahl [Option „"Let's see where it goes."“]

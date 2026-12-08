@@ -35,10 +35,10 @@ An der Tür und morgens zart, diskret und kühl-gelassen, Freya ganz unaufgeregt
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1536 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (3, zusammen ~1569 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `freya_night` — 41-freya-evenings.js:546 · ~182 Wörter
 - `freya_morning` — 41-freya-evenings.js:583 · ~536 Wörter
-- `freya_nathan` — 41-freya-evenings.js:663 · ~818 Wörter
+- `freya_nathan` — 41-freya-evenings.js:663 · ~851 Wörter
 
 **Auslöser:**
 - aufgerufen von `freya_visit3` in `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
@@ -48,8 +48,9 @@ An der Tür und morgens zart, diskret und kühl-gelassen, Freya ganz unaufgeregt
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - $freya_reask_last ← (Motor/Hülle oder nie gesetzt)
 - $freya_visits ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
-- `nathan_read_list` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `nathan_tell_beat` ← `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“)
+- `nathan_inked` ← `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › Option …]
+- `nathan_read_list` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]
+- `nathan_tell_beat` ← `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn nicht !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › w…]
 
 **Entscheidungen des Spielers:**
 - `freya_night` Auswahl
@@ -100,13 +101,15 @@ An der Tür und morgens zart, diskret und kühl-gelassen, Freya ganz unaufgeregt
 - Notiz nathan: „Keeps a secret if you ask him first.“ (`freya_nathan`)
 - Affection baylee +1 (Cold coffee, no questions) (`freya_nathan`)
 
-**Figuren (Anzahl Redezeilen):** nathan (25), freya (17), baylee (11), hedda (2)
+**Figuren (Anzahl Redezeilen):** nathan (26), freya (17), baylee (11), hedda (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- weiß `freya_x_asks_first` („She asks before she kisses anyone, wants a yes out loud at the door, …“) → `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
 - `freya_slept` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `freya_step_back` (Tag 4–26, „Freya tritt zurück“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), +3
 - $freya_nights → Freetime freya
 - `freya_not_yet` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), Logik in 41-freya-evenings.js
 - weiß `hedda_5` („She counts the birds on the island every morning and keeps the figure…“) → Freetime hedda
+- weiß `freya_x_no_love_story` („She says plainly she does not want a love story: a good night and cof…“) → `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
 - `freya_nathan_done` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
 - `freya_nathan_secret` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `freya_public` (Tag 7–26, „Freya flirtet beim Abendessen vor allen“), `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
 <!-- GEN:END -->

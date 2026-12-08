@@ -35,7 +35,7 @@ Komplizenhafte Spannung mit Pointe (die Pfanne); Viktor fast amüsiert.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~348 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_ghost_inside` — 58-arc1-inside.js:813 · ~348 Wörter
+- `umb_ghost_inside` — 58-arc1-inside.js:802 · ~348 Wörter
 
 **Auslöser:**
 - Ereignis `umb_gw_b_fetch` → `umb_ghost_inside`, Tag 22 21:30–22:10

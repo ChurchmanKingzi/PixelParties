@@ -30,15 +30,15 @@ Kleine Alltagsszene, warm und komisch; das Essen als Trost nach der Nacht.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~109 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lounge_galley` — 11-11-ferry-lounge.js:444 · ~109 Wörter
+**Code-Szenen** (1, zusammen ~111 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lounge_galley` — 11-11-ferry-lounge.js:101 · ~111 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` → `lounge_galley`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -47,9 +47,7 @@ Kleine Alltagsszene, warm und komisch; das Essen als Trost nach der Nacht.
   - „Leave it.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- +had_coffee
-- +had_roll
-- Rowan erfährt nathan_like_2 („Food, any food, shared“), nathan_x_no_coins („He never seems to have coins on him and offers a button instead.“)
+- Rowan erfährt nathan_like_2 („Food, any food, shared“), nathan_x_no_coins („He never seems to have coins on him and offers a button instead.“) — wenn nicht !(follow_nathan)
 
 **Figuren (Anzahl Redezeilen):** baylee (1), nathan (1)
 

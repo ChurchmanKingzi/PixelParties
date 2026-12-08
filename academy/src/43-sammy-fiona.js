@@ -438,7 +438,7 @@ scene("sf_defend", {
     { text: "Fiona closes her parasol. It takes some time. Several people at the board stop looking for their names." },
     { say: "fiona", text: "\"The coat is worn on purpose, in twenty-nine degrees, by somebody who has decided what he is going to be. It is the bravest garment on this Quad.\"" },
     FEEL("sammy", "fiona", 1, "Defended his coat before the whole Quad"),
-    { say: "fiona", text: "\"And we are all going to the same place in the end, Mr Pryce.\" A pause, placed like a candle. \"Some of us are simply dressed for it.\"" },
+    { say: "fiona", text: "\"And we are all going to the same place in the end, Mr. Pryce.\" A pause, placed like a candle. \"Some of us are simply dressed for it.\"" },
     WITNESS(["rowan", "sammy", "gideon", "marit"], "fiona_habit"),
     { text: "The gloved boy's smile does not move." },
     { say: "gideon", alias: "Boy in white gloves", text: "\"How resourceful.\"" },

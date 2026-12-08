@@ -33,7 +33,7 @@ Ein Satz, so beiläufig wie eine Gezeitenangabe; die Bedeutung liegt im Ritual.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~161 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_invite` — 57-arc1-rope.js:673 · ~161 Wörter
+- `umb_invite` — 57-arc1-rope.js:677 · ~161 Wörter
 
 **Auslöser:**
 - Ereignis `umb_invite` → `umb_invite`, wiederholbar

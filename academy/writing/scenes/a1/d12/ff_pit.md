@@ -44,11 +44,11 @@ Vorabend-Wuseln, freundlich und geschäftig; Freya noch souverän-nüchtern, Hed
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `ff_cup` ← `ff_cup` (Tag 12, „Der Blechbecher“)
-- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"I don't think I want that. But I like this. The step. The ta…]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"I don't think I want that. But I liked the dance."“]
-- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
+- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [wenn nicht freya_no_kiss › Option „"I don't think I want that. But I …]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wen…]
+- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [wenn freya_no_kiss]
 - `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"Yes."“]
 - `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]
-- weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [Option „"Any rules for week two?"“]
+- weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minut…]
 
 **Entscheidungen des Spielers:**
 - `ff_pit_freya` Auswahl
@@ -65,12 +65,12 @@ Vorabend-Wuseln, freundlich und geschäftig; Freya noch souverän-nüchtern, Hed
   - „"See you over there."“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- +ff_pit_seen_freya (`ff_pit_freya`)
-- +ff_pit_seen_hedda (`ff_pit_hedda`)
-- Rowan erfährt hedda_x_counts_twice („She counts everything twice.“), hedda_x_counts_cups („At Freya's First Friday she counted the cups and every swimmer out and back, twice, and w…“) (`ff_pit_hedda`)
-- Rowan erfährt hedda_5 („She counts the birds on the island every morning and keeps the figures in a notebook.“) (`ff_pit_hedda`)
-- +ff_pit_seen_trixie (`ff_pit_trixie`)
-- Rowan erfährt trixie_x_minds_freya („She leaves a glass of water by Freya's bunk.“) (`ff_pit_trixie`)
+- +ff_pit_seen_freya — wenn nicht !!ff_pit_seen_freya (`ff_pit_freya`)
+- +ff_pit_seen_hedda — wenn nicht !!ff_pit_seen_hedda (`ff_pit_hedda`)
+- Rowan erfährt hedda_x_counts_twice („She counts everything twice.“), hedda_x_counts_cups („At Freya's First Friday she counted the cups and every swimmer out and back, twice, and w…“) — wenn nicht !!ff_pit_seen_hedda (`ff_pit_hedda`)
+- Rowan erfährt hedda_5 („She counts the birds on the island every morning and keeps the figures in a notebook.“) — wenn nicht !!ff_pit_seen_hedda (`ff_pit_hedda`)
+- +ff_pit_seen_trixie — wenn nicht !!ff_pit_seen_trixie (`ff_pit_trixie`)
+- Rowan erfährt trixie_x_minds_freya („She leaves a glass of water by Freya's bunk.“) — wenn nicht !!ff_pit_seen_trixie (`ff_pit_trixie`)
 
 **Figuren (Anzahl Redezeilen):** freya (10), hedda (4), trixie (4)
 

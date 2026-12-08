@@ -47,60 +47,60 @@ Polternd-herzlich, Seemannswitz mit Pointe und Pause; Abel trägt die Szene mit 
 - Platz `ferry_bridge` (abel) → `ferry_abel`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `met_abel` ← `rl_race` (Tag 2, „Rallye-Station Harbor Race bei Kapitän Abel“) [wenn !FL(s).met_abel]
-- `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); `tf_coda` (Tag 10–26, „Bahnen in der Bucht“); +3
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `met_abel` ← `rl_race` (Tag 2, „Rallye-Station Harbor Race bei Kapitän Abel“) [wenn nicht RL.has(s, "race") › wenn nicht !RL.open(s, "race") › wenn …]
+- `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht met_teobalt]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_teobalt)]; `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [wenn !met_teobalt]; +7
 - `read_passenger_list` ← `bridge_list` (Tag 1, „Die Passagierliste am Ruderhaus“)
-- weiß `teobalt_x_unloading_order` („He asked the captain three times about the unloading order, the third…“) ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
-- `met_rana` ← `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [Option „"I'm Rowan. I don't mean to bother you. What's your name?"“]; `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [Option „"Why are you sitting all the way out here by yourself?"“ › Op…]; `meet_rana` (Tag 1, „Rana auf der Eisentreppe“); `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); +3
-- `rana_knew_joke` ← `meet_rana` (Tag 1, „Rana auf der Eisentreppe“)
+- weiß `teobalt_x_unloading_order` („He asked the captain three times about the unloading order, the third…“) ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht met_teobalt]
+- `met_rana` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [wenn nicht met_rana › Option „"I'm Rowan. I don't mean to bother you.…]; `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [wenn nicht met_rana › Option „"Why are you sitting all the way out he…]; +6
+- `rana_knew_joke` ← `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [wenn nicht met_rana › wenn nicht rana_pressed || rana_left_first]
 
 **Entscheidungen des Spielers:**
-- `ferry_abel` Auswahl
+- `ferry_abel` Auswahl [wenn nicht met_abel]
   - „"Good morning, Captain."“ → Rowan erfährt abel_like_1 („Students who say good morning“); Rowan erfährt abel_2 („He tells the same six jokes and numbers them.“); +abel_said_six; Affection abel +2 (Said good morning)
   - „"How did you count me? You haven't looked."“ → Rowan erfährt abel_x_counts_by_stair („He counts passengers by the ring of their feet on the iron stair, without turning round.“); Affection abel +1 (Asked how he counts)
   - „"Sorry. I think I'm the one who throws the number off."“
-- `ferry_abel` Auswahl
+- `ferry_abel` Auswahl [wenn nicht met_abel]
   - „"You wrote more than the name."“ (nur wenn read_passenger_list) → Affection abel +1 (Said it straight)
   - „"The slant suits me. I was a late addition everywhere this week."“
   - „"Thank you for making room."“
-- `ferry_abel` Auswahl
+- `ferry_abel` Auswahl [wenn nicht met_abel]
   - „"All this sea looks the same to me. How do you know the compass hasn't drifted?"“ → Rowan erfährt abel_dislike_6 („A compass that will not hold true“); Affection abel -1 (Wondered if the compass drifted)
   - „"A volcano with smoke coming out of it. Is that normal?"“ → Affection abel +1 (Gave a fresh report)
   - „"A pier I've got to walk down in front of thirty-seven people."“ → abel erfährt von Rowan rowan_x_stage_fright („He dreads playing, or even walking, with a lot of people watching him.“); Affection abel +2 (Told him the truth)
   - „"Mostly the back of a very old hat."“ → Affection abel +1 (Noticed the hat)
-- `ferry_abel` Auswahl
+- `ferry_abel` Auswahl [wenn nicht met_abel]
   - „"Trunks without their owners?"“ → Rowan erfährt abel_6 („He remembers every student he carried home early, and why.“); Affection abel +2 (Asked about the trunks)
   - „"A few always go home, though, surely. It can't be the right place for everybody."“ → Affection abel -1 (Said some always go home)
   - „"I'll do my best to be in the June number."“ → Affection abel +1 (Promised to come back)
-- `ferry_abel` Auswahl [Option „"Captain, when do we dock? I'd like to know how long I've got to find my nerve."“…]
+- `ferry_abel` Auswahl [wenn nicht abel_t_dock && abel_t_jokes && abel_game_may && has_snapper && abel_t_count › …]
   - „"Have you ever had to?"“ → Rowan erfährt abel_x_bitten_hat („Once, in fog, he docked eleven minutes late and bit a crescent out of his bowler to keep …“); Affection abel +2 (Asked about the hat)
   - „"And the nerve? Is there a time on the chart for that?"“ → Affection abel +2 (Asked about nerve)
-- `ferry_abel` Auswahl [Option „"Do you play cards yourself, Captain, or do you only carry the people who do?"“ ›…]
+- `ferry_abel` Auswahl [wenn nicht abel_t_dock && abel_t_jokes && abel_game_may && has_snapper && abel_t_count › …]
   - „"Why play a deck that loses?"“
   - „"May. I'll hold you to it."“
-- `ferry_abel` Auswahl [Option „"Do you play cards yourself, Captain, or do you only carry the people who do?"“ ›…]
+- `ferry_abel` Auswahl [wenn nicht abel_t_dock && abel_t_jokes && abel_game_may && has_snapper && abel_t_count › …]
   - „"On a screen, yes. I've never played across a real table. My hands shake."“ → abel erfährt von Rowan rowan_x_plays_online („He knows most decks from playing against them online, never from across a real table.“), rowan_x_first_table („He had never played on a physical table in front of people before the placements.“), rowan_x_hands_sha…
   - „"Good enough for the line in ink. We'll see about the rest."“
   - „"I'd rather not say until I've done it in front of somebody."“ → Affection abel +1 (Didn't boast)
-- `ferry_abel` Auswahl [Option „"That crate under the tarpaulin, Captain. Is it going ashore?"“ › wenn !has_snapp…]
-  - „"Then I'll carry it up, and say exactly that."“ → +has_snapper; Affection abel +3 (Offered to carry the snapper); Notiz abel: „Sends a crate of snapper to Mrs Fuentes at the Commons kitchen. No message.“
+- `ferry_abel` Auswahl [wenn nicht abel_t_dock && abel_t_jokes && abel_game_may && has_snapper && abel_t_count › …]
+  - „"Then I'll carry it up, and say exactly that."“ → +has_snapper; Affection abel +3 (Offered to carry the snapper); Notiz abel: „Sends a crate of snapper to Mrs. Fuentes at the Commons kitchen. No message.“
   - „"I'll leave it where it is, then."“
-- `ferry_abel` Auswahl [Option „"That crate under the tarpaulin, Captain. Is it going ashore?"“ › wenn !has_snapp…]
-  - „"I'm bound for the Commons. I could carry it up for you."“ → +has_snapper; Affection abel +3 (Offered to carry the snapper); Notiz abel: „Sends a crate of snapper to Mrs Fuentes at the Commons kitchen. No message.“
-  - „"Mrs Fuentes. Is that a blush under the beard, Captain?"“ → Rowan erfährt abel_7 („He has been meaning to say something to Mrs Fuentes for six years.“), abel_dislike_5 („Teasing about Mrs Fuentes“); Affection abel -1 (Teased about Mrs Fuentes)
-  - „"Is there a message to go with it?"“ → Rowan erfährt abel_7 („He has been meaning to say something to Mrs Fuentes for six years.“)
-- `ferry_abel` Auswahl [Option „"Why do you count us, Captain? There's a typed list right outside your door."“ › …]
+- `ferry_abel` Auswahl [wenn nicht abel_t_dock && abel_t_jokes && abel_game_may && has_snapper && abel_t_count › …]
+  - „"I'm bound for the Commons. I could carry it up for you."“ → +has_snapper; Affection abel +3 (Offered to carry the snapper); Notiz abel: „Sends a crate of snapper to Mrs. Fuentes at the Commons kitchen. No message.“
+  - „"Mrs. Fuentes. Is that a blush under the beard, Captain?"“ → Rowan erfährt abel_7 („He has been meaning to say something to Mrs. Fuentes for six years.“), abel_dislike_5 („Teasing about Mrs. Fuentes“); Affection abel -1 (Teased about Mrs. Fuentes)
+  - „"Is there a message to go with it?"“ → Rowan erfährt abel_7 („He has been meaning to say something to Mrs. Fuentes for six years.“)
+- `ferry_abel` Auswahl [wenn nicht abel_t_dock && abel_t_jokes && abel_game_may && has_snapper && abel_t_count › …]
   - „"Has the count ever come out wrong?"“ → Rowan erfährt abel_x_cellist („His head count came out over only once: a cellist on the wrong ferry.“); Rowan erfährt abel_fear („A June head count that does not match September's.“); Affection abel +2 (Asked about the count)
   - „"Thirty-eight people you've never met. Why take it so personally?"“ → Rowan erfährt abel_want („To bring back as many as he took out.“); Affection abel +2 (Asked why he counts)
-- `ferry_abel` Auswahl
+- `ferry_abel` Auswahl [wenn nicht abel_t_dock && abel_t_jokes && abel_game_may && has_snapper && abel_t_count]
   - „"Captain, when do we dock? I'd like to know how long I've got to find my nerve."“ (nur wenn !abel_t_dock) → Rowan erfährt abel_x_docks_1040 („He ties up at 10:40 on the nose, and sails slowly on purpose so the crossing can be a res…“); +abel_t_dock; Notiz abel: „Ties up at 10:40 on the nose, and says he sails slowly on purpose.“
   - „"What is the weather going to do today, Captain?"“ (nur wenn !abel_t_jokes && !abel_said_six) → +abel_said_six
   - „"'One of six', you said, about the weather. Six what?"“ (nur wenn !abel_t_jokes && abel_said_six)
   - „"Do you play cards yourself, Captain, or do you only carry the people who do?"“ (nur wenn !abel_game_may) → Rowan erfährt abel_deck („Plays Race Boats (a novelty deck; one game a year).“); +abel_game_may; Affection abel +1 (Asked about cards); Notiz abel: „Plays one game a year, on land, with a novelty deck called Race Boats. Ask him in May.“
   - „"That crate under the tarpaulin, Captain. Is it going ashore?"“ (nur wenn !has_snapper && !abel_told_snapper) → Rowan erfährt abel_3 („He brings the best of the catch to the Commons kitchen and stays for coffee.“), odalys_3 („The wooden spoon is for stirring, pointing and, in theory, discipline.“); +abel_told_snapper
-  - „"About that snapper, Captain. I'll carry it up to the Commons, if you like."“ (nur wenn !has_snapper && abel_told_snapper) → +has_snapper; Affection abel +3 (Offered to carry the snapper); Notiz abel: „Sends a crate of snapper to Mrs Fuentes at the Commons kitchen. No message.“
+  - „"About that snapper, Captain. I'll carry it up to the Commons, if you like."“ (nur wenn !has_snapper && abel_told_snapper) → +has_snapper; Affection abel +3 (Offered to carry the snapper); Notiz abel: „Sends a crate of snapper to Mrs. Fuentes at the Commons kitchen. No message.“
   - „"Why do you count us, Captain? There's a typed list right outside your door."“ (nur wenn !abel_t_count) → Rowan erfährt abel_1 („He has captained the ferry for twenty-two years and counts every student on and off.“); +abel_t_count; Notiz abel: „Between harbor and pier, he says, the passengers are his. He takes the head count persona…“
   - „Thank him and go.“
 - `abel_jokes` Auswahl
@@ -108,14 +108,14 @@ Polternd-herzlich, Seemannswitz mit Pointe und Pause; Abel trägt die Szene mit 
   - „"Which one is the worst?"“ → Rowan erfährt abel_x_joke_six („Joke number six is about a compass; nobody has ever laughed at it, and he still thinks it…“); Affection abel +1 (Asked about number six)
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- lernt abel kennen (Captain Abel Stroud) (`ferry_abel`)
-- abel erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) (`ferry_abel`)
-- Haltung abel→baylee +1 (Traded a hat-brim greeting) — wenn follow_baylee (`ferry_abel`)
-- Haltung baylee→abel +1 (Traded a hat-brim greeting) — wenn follow_baylee (`ferry_abel`)
-- $ferry_talked += 1 (`ferry_abel`)
-- Notiz abel: „The ferry captain. Counts every student on and off.“ (`ferry_abel`)
-- Rowan erfährt abel_1 („He has captained the ferry for twenty-two years and counts every student on and off.“) (`ferry_abel`)
-- Rowan erfährt abel_want („To bring back as many as he took out.“) (`ferry_abel`)
+- lernt abel kennen (Captain Abel Stroud) — wenn nicht met_abel (`ferry_abel`)
+- abel erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn nicht met_abel (`ferry_abel`)
+- Haltung abel→baylee +1 (Traded a hat-brim greeting) — wenn nicht met_abel › wenn follow_baylee (`ferry_abel`)
+- Haltung baylee→abel +1 (Traded a hat-brim greeting) — wenn nicht met_abel › wenn follow_baylee (`ferry_abel`)
+- $ferry_talked += 1 — wenn nicht met_abel (`ferry_abel`)
+- Notiz abel: „The ferry captain. Counts every student on and off.“ — wenn nicht met_abel (`ferry_abel`)
+- Rowan erfährt abel_1 („He has captained the ferry for twenty-two years and counts every student on and off.“) — wenn nicht met_abel (`ferry_abel`)
+- Rowan erfährt abel_want („To bring back as many as he took out.“) — wenn nicht met_abel (`ferry_abel`)
 - Rowan erfährt abel_2 („He tells the same six jokes and numbers them.“) (`abel_jokes`)
 - +abel_t_jokes (`abel_jokes`)
 - Notiz abel: „Has six jokes, numbered, and likes to be asked for one by number.“ (`abel_jokes`)

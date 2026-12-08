@@ -52,9 +52,9 @@ Neugieriger Erkundungsgang bei Tageslicht, Komik durch Ed oder Leona; das Haus s
 - aufgerufen von `umb_fence_teobalt` in `umb_fence_teobalt` (Tag 4–7, „Teobalt am Tor von Umbra House“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_ed` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +1
-- `met_leona` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“); `placement_r3` (Tag 1, „Placement Runde 3“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_leona` (Tag 1, „Leona am Musterplan“); +5
-- `talk_ed_buddy` ← Freetime ed [Option „"I'll be your buddy. Daylight only."“ › wenn s.minutes >= 600]
+- `met_ed` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht isle_ed_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_ed)]; +3
+- `met_leona` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen › wenn !met_leona]; +6
+- `talk_ed_buddy` ← Freetime ed [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"I'…]
 - `umb_ed_waiting` ← (Motor/Hülle oder nie gesetzt)
 - weiß `baylee_x_roof_straight` („He looked at Umbra House from the Quad and said the roof was straight…“) ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
 - weiß `silas_dislike_6` („Anyone rattling the Umbra padlock“) ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
@@ -71,9 +71,9 @@ Neugieriger Erkundungsgang bei Tageslicht, Komik durch Ed oder Leona; das Haus s
   - „Leave it for today.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- +umb_fence_seen
-- Rowan erfährt rowan_x_umbra_fence („He has walked up to the Umbra House fence.“)
-- +umb_fence_rumor
+- +umb_fence_seen — wenn nicht !!(s.flags || {})[k]
+- Rowan erfährt rowan_x_umbra_fence („He has walked up to the Umbra House fence.“) — wenn nicht !!(s.flags || {})[k]
+- +umb_fence_rumor — wenn !!(s.flags || {})[k]
 - $umb_with = ""
 - −umb_ed_waiting
 

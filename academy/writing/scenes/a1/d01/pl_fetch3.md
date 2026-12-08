@@ -37,14 +37,15 @@ Knapp, mit leiser Komik.
 - Ereignis `pl_fetch3` → `pl_fetch3`, Tag 1
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `pl_r3_called` ← `pl_call3` (Tag 1, „Aufruf zu Runde 3“) [Option „"Tell them I'm on my way."“]; `pl_call3` (Tag 1, „Aufruf zu Runde 3“) [Option „"One more minute."“]
+- `pl_r3_called` ← `pl_call3` (Tag 1, „Aufruf zu Runde 3“) [wenn nicht PL_HERE(s) › Option „"Tell them I'm on my way."“]; `pl_call3` (Tag 1, „Aufruf zu Runde 3“) [wenn PL_HERE(s) › Option „"One more minute."“]
 
 **Entscheidungen des Spielers:**
 - keine
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +pl_r3_late
-- zeynep, hana bezeugen rowan_x_late_placement („He came late to a placement round, and Ms. Kirishima wrote it down.“)
+- zeynep, hana bezeugen rowan_x_late_placement („He came late to a placement round, and Ms. Kirishima wrote it down.“) — wenn nicht PL_HERE(s)
+- zeynep, hana bezeugen rowan_x_late_placement („He came late to a placement round, and Ms. Kirishima wrote it down.“) — wenn PL_HERE(s)
 
 **Figuren (Anzahl Redezeilen):** zeynep (1)
 

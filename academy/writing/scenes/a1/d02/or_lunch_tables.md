@@ -64,8 +64,8 @@ Warm und komisch an den Commons-Tischen, höflich-reserviert am Tower. Jede Tisc
 - aufgerufen von `or_lunch` in `or_lunch` (Tag 2, „Orientierungsmittag in der Mess“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `mn_marit` (Tag 11, „Neben Marit im Kino“); +3
-- `met_pippa` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“); `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +5
+- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht met_marit]; `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht isle_marit_done › wenn !met_marit]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_marit)]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +5
+- `met_pippa` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht isle_pippa_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_pippa)]; +9
 - `or_charter_signed` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“)
 
 **Entscheidungen des Spielers:**

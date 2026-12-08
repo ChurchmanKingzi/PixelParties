@@ -50,7 +50,7 @@ Langsam aufgebaute Spannung, die in Menschlichkeit statt Schrecken auflöst; Sil
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1876 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_door` — 59-arc1-door.js:336 · ~1876 Wörter
+- `umb_door` — 59-arc1-door.js:335 · ~1876 Wörter
 
 **Auslöser:**
 - Platz `old_observatory` (viktor) → `umb_door`
@@ -58,12 +58,12 @@ Langsam aufgebaute Spannung, die in Menschlichkeit statt Schrecken auflöst; Sil
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `umb_door_done` ← (Motor/Hülle oder nie gesetzt)
 - `umb_door_night` ← (Motor/Hülle oder nie gesetzt)
-- `umb_door_pact` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [Option „"Tomorrow night. I'm coming."“ › wenn !!(s.flags || {})[k]]
+- `umb_door_pact` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [wenn nicht !!(s.flags || {})[k] › wenn nicht !TRUST(s) && !viktor_cut…]
 - `umb_ghost_was_us` ← `umb_ghost_inside` (Tag 22, „Wache unter dem Baum, während der Quad zusieht“)
 - `umb_reached_ring` ← `umb_locks` (Tag 9–26, „Die Schlösser auf dem Kamm“) [Option „Reach for the ring.“]
-- `umb_said_leave` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [Option „"Leave it, Viktor."“]
-- `umb_suggested_silas` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [Option „"Ask Mr. Grieve. In daylight."“]
-- `umb_took` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „The coat hooks in the hall.“ › wenn !(s.flags || {})[k] › Opt…]
+- `umb_said_leave` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [wenn nicht !!(s.flags || {})[k] › wenn nicht !TRUST(s) && !viktor_cut…]
+- `umb_suggested_silas` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [wenn nicht !!(s.flags || {})[k] › wenn nicht !TRUST(s) && !viktor_cut…]
+- `umb_took` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'm coming in."“ › Option „The coat hooks in the hall.“ › we…]
 
 **Entscheidungen des Spielers:**
 - Auswahl

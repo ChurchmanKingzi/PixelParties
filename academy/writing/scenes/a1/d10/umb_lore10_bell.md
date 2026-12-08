@@ -37,14 +37,14 @@ Schulkomödie mit kleinem moralischem Gewicht; Ed trägt den Lacher, Ashdown die
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~499 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_lore10_bell` — 57-arc1-rope.js:604 · ~49 Wörter
-- `umb_cover` — 57-arc1-rope.js:616 · ~450 Wörter
+- `umb_lore10_bell` — 57-arc1-rope.js:608 · ~49 Wörter
+- `umb_cover` — 57-arc1-rope.js:620 · ~450 Wörter
 
 **Auslöser:**
 - Ereignis `umb_lore10_bell` → `umb_lore10_bell`, Tag 10 08:40–09:05
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_ashdown` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“); `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“); Freetime ashdown
+- `met_ashdown` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn nicht !!s.flags[k]]; `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“); Freetime ashdown [wenn !s.flags["met_" + id]]; Freetime ashdown [wenn nicht !!s.flags[k]]
 - `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
 - `umb_viktor_wrist` ← `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“)
 - `viktor_trust` ← (Motor/Hülle oder nie gesetzt)

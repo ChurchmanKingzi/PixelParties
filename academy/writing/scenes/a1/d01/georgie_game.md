@@ -34,15 +34,15 @@ Konzentriert und still; Georgie wechselt von zaghaft zu klar und bestimmt, Rowan
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~282 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `georgie_game` — 33a-pippa-georgie.js:368 · ~282 Wörter
+- `georgie_game` — 33a-pippa-georgie.js:380 · ~282 Wörter
 
 **Auslöser:**
-- aufgerufen von `ferry_georgie` in `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
 - aufgerufen von `ferry_pippa` in `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
+- aufgerufen von `ferry_georgie` in `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `georgie_wants_game_now` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „"I'd like that game now, if you would. Nothing riding on it."…]; `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [Option „"Is Georgie up for that game yet?"“ › wenn !flag_georgie_play…]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Would you like a game, Georgie? Nothing riding on it, just f…]
-- `rowan_commons_seen` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"Could I look through one of those binders?"“ › Option „"Wher…]; `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Op…]; +2
+- `georgie_wants_game_now` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Would you like a game, Georgie? Nothing riding on it, just f…]; `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht !pg_met › Option „"Is Georgie up for that game yet?"“ › we…]; `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht !pg_met › Option „"I'd like that game now, if you would. N…]
+- `rowan_commons_seen` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"Could I look through one of those binders?"“ › Option „"Wher…]; `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_li…]; +2
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -56,7 +56,7 @@ Konzentriert und still; Georgie wechselt von zaghaft zu klar und bestimmt, Rowan
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `rowan_commons_seen` → `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
-- `beat_georgie` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `table_vouch` (Tag 1, „Rowan bürgt für Inya“)
+- `beat_georgie` → `table_vouch` (Tag 1, „Rowan bürgt für Inya“)
 - `flag_georgie_played` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
 - `georgie_game_later` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
 <!-- GEN:END -->

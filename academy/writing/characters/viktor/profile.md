@@ -88,7 +88,7 @@ Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Na
 
 **Stammdaten (Bibel):** 21 J. · m · GD · commons B5 · Deck „Shifting Sandlands (explorer pile)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (38)
+### Auftritte in erzählten Szenen (37)
 
 - Tag 1 18:00 · `supper_call` (spine/mandatory, 5 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
 - Tag 1 · `meet_viktor` (character/optional, 100 Zeilen) — Ganz vorn am Bug sitzt ein älterer Commons-Student mit Kompass, Seil und Karte und peilt die Insel an; Rowan lernt Viktor Hale kennen, der wenig sagt, die gedr…
@@ -111,7 +111,7 @@ Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Na
 - Tag 23 18:45 · `umb_storm` (main/skippable, 13 Zeilen) — Der angekündigte Squall fegt über die Commons; Mamas Küche wird zum Rettungsboot. Rowan sucht den Hammer für Baylee, schöpft mit Inya oder kommentiert mit Nath…
 - Tag 24 22:00 · `umb_star_fig` (main/optional, 14 Zeilen) — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitr…
 - Tag 25 22:30 · `umb_door` (main/skippable, 15 Zeilen) — Höhepunkt des Arcs. Donnerstagnacht gehen Viktor und Rowan mit Taschenlampe und Brechstange durch Zaun und Spülküche ins Haus und hinauf. Unter Tür 9 liegt ein…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_watch`, `or_tour_commons_talks`, `umb_rollcall`, `umb_mulligan_again`, `umb_hearing_after`, `umb_lore10_bell`, `umb_journal_nudge`, `umb_boat`, `umb_ed_two_ask`, `umb_ed_two`, `umb_ashdown_after`, `umb_sc_leave`, `umb_ghost_watch`, `umb_viktor_sunday`, `umb_last_evening`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_watch`, `or_tour_commons_talks`, `umb_rollcall`, `umb_mulligan_again`, `umb_lore10_bell`, `umb_journal_nudge`, `umb_boat`, `umb_ed_two_ask`, `umb_ed_two`, `umb_ashdown_after`, `umb_sc_leave`, `umb_ghost_watch`, `umb_viktor_sunday`, `umb_last_evening`
 
 ### Kennenlernen (`met_viktor`)
 
@@ -122,90 +122,90 @@ Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Na
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
-- `viktor_habit` [habit] 'Mm.' as a complete answer. He is a true-crime collector: he drops a strange, unsolved murder case (always invented: case name, place, year) into the conversation, flat as a weather report, to make the point that a place or a plan is dangerous. One case per scene at most — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"They're issuing it when we land. The letter says I'll be conspicuous u…]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fea…]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“); Freetime viktor [Option „"Supper's at six."“]
-- `viktor_x_age_21` [history] He is twenty-one, older than the rest of the first-years, and came 'late, in a different way'. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"Late. You don't look as if you came straight from school either."“]
-- `viktor_x_anime` [hobby] He only watches the anime where somebody dies and nobody is sure why, and can name the episode it happened in. — *möglich*: Freetime bex [wenn !!s.vars && s.vars.bxr_who === id && s.vars.bxr_k === key]
-- `viktor_x_bunk_by_door` [habit] He took the bunk by the door of Bungalow 5, like Ed, for getting out fast, but for different reasons. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"Have you been inside your bungalow at all?"“]
+- `viktor_habit` [habit] 'Mm.' as a complete answer. He is a true-crime collector: he drops a strange, unsolved murder case (always invented: case name, place, year) into the conversation, flat as a weather report, to make the point that a place or a plan is dangerous. One case per scene at most — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › Option „"They're issuing it when we land. The letter sa…]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fea…]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht !!s.flags[P + "_done"]]; +1
+- `viktor_x_age_21` [history] He is twenty-one, older than the rest of the first-years, and came 'late, in a different way'. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › Option „"Late. You don't look as if you came straight f…]
+- `viktor_x_anime` [hobby] He only watches the anime where somebody dies and nobody is sure why, and can name the episode it happened in. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- `viktor_x_bunk_by_door` [habit] He took the bunk by the door of Bungalow 5, like Ed, for getting out fast, but for different reasons. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done › Option „"Have you been inside your bungalow at al…]
 - `viktor_x_cave_collapse_letter` [history] The Academy wrote that his father died in a cave collapse on an authorized survey on Thursday, the thirteenth of October, nine years ago; there was no body, and his mother signed something. — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
-- `viktor_x_compass` [tic] He checks his compass more often than he looks at people. — *möglich*: Freetime viktor
-- `viktor_x_dorm` [history] He lives in Bungalow 5 in the Commons, with Ed and Tomi. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“); `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn !met_viktor]; Freetime ed; Freetime tomi
+- `viktor_x_compass` [tic] He checks his compass more often than he looks at people. — *möglich*: Freetime viktor [wenn !s.flags["met_" + id]]
+- `viktor_x_dorm` [history] He lives in Bungalow 5 in the Commons, with Ed and Tomi. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done › wenn !met_viktor]; Freetime ed [wenn nicht !!s.flags[k]]; Freetime tomi [wenn nicht !!s.flags[k]]
 - `viktor_x_drawing_room9` [history, tief] A crayon drawing he made at nine, a man with a shovel, signed VIKTOR, hangs over the desk in room 9; he sent it to his father in a letter. — *möglich*: `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
 - `viktor_x_expects_ed` [relation] He expects his roommate Ed to follow him around the island, and calls him 'a second water bottle'. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fea…]
 - `viktor_x_father_aleksander` [family] His father was Professor Aleksander Hale, archaeologist and housemaster of Umbra House. — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
 - `viktor_x_father_counted_tiles` [family] His father counted tiles out loud in the field, every one; it drove his mother mad. — *möglich*: `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“) [wenn !!(s.flags || {})[k] › Option „"What was he counting?"“]
 - `viktor_x_flinch_list` [habit] He enrolled under his own name to see who would flinch at it: the Chancellor, Professor Ashdown, and the keeper, who looked at his walk. — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
-- `viktor_x_gd_major` [history] He is in Game Design (gold jacket) and wears the jacket like something borrowed. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“)
+- `viktor_x_gd_major` [history] He is in Game Design (gold jacket) and wears the jacket like something borrowed. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor]
 - `viktor_x_goes_first` [plan] Wherever Ed means to climb down, Viktor means to go first and see whether it holds, and to leave somebody at the top. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fea…]
 - `viktor_x_heron_feather` [history] The pale-blue feather in his hatband is a heron's, picked up on the quay because everyone was stepping over it. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"The feather in your hatband. Is that from somewhere too?"“ › wenn !cha…]
 - `viktor_x_keeper_schedule` [habit] He knows the keeper's day to the hour: on the Quad till ten, at the light from four. — *möglich*: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) [Option „"You went when you knew he'd be away."“]
-- `viktor_x_looks_out_for_ed` [relation] He looks out for Ed on the rocks, though he says he is only looking at the rocks. — *möglich*: Freetime viktor [Option „"You're looking out for him."“]
-- `viktor_x_mother_socks` [family] His mother signed the Academy's settlement because she was told to; she sends him socks. Good socks. — *möglich*: `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) [Option „"What about your mother?"“]
+- `viktor_x_looks_out_for_ed` [relation] He looks out for Ed on the rocks, though he says he is only looking at the rocks. — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"You're looking out for him."“]
+- `viktor_x_mother_socks` [family] His mother signed the Academy's settlement because she was told to; she sends him socks. Good socks. — *möglich*: `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) [wenn nicht !STORM_V(s) › Option „"What about your mother?"“]
 - `viktor_x_off_map_paths` [hobby] He goes exploring on paths that are not on the map, and came late and muddy to the first supper from one past the waterfall. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
-- `viktor_x_outdoor_club` [hobby] He joined the outdoor club, he says only to look at their map; their rope bridge is forty meters out. — *möglich*: Freetime ed; Freetime viktor [wenn f.every(g => g(s))]; Freetime viktor [wenn !f(s)]
+- `viktor_x_outdoor_club` [hobby] He joined the outdoor club, he says only to look at their map; their rope bridge is forty meters out. — *möglich*: Freetime ed [wenn nicht !!s.flags[k]]; Freetime viktor [wenn nicht !!s.flags[k] › wenn f.every(g => g(s))]; Freetime viktor [wenn nicht !!s.flags[k] › wenn !f(s)]
 - `viktor_x_parcel` [history] His father's field jacket, compass and journal reached him three years ago in a parcel with no letter and no return address. — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
 - `viktor_x_picks_up_oddities` [habit] He picks up things that are where they shouldn't be, because it is usually worth asking how they got there. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"The feather in your hatband. Is that from somewhere too?"“ › wenn !cha…]
-- `viktor_x_plans_climb` [plan] He is reading the winds over the volcano because he means to walk up it. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"Everybody else on this beach is looking at the sea."“]
-- `viktor_x_reads_aloud` [habit] He reads his father's handwriting aloud, and his accent changes when he does: 'I learned to talk from a book.' — *möglich*: `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“)
+- `viktor_x_plans_climb` [plan] He is reading the winds over the volcano because he means to walk up it. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done › Option „"Everybody else on this beach is looking …]
+- `viktor_x_reads_aloud` [habit] He reads his father's handwriting aloud, and his accent changes when he does: 'I learned to talk from a book.' — *möglich*: `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) [wenn nicht !STORM_V(s)]
 - `viktor_x_rope_bridge_night` [habit] He crosses the rope bridge at night, alone past the halfway plank if need be, to reach the ruins field. — *möglich*: `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
-- `viktor_x_rope_on_belt` [body] He carries a coil of real climbing rope at his belt. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“)
+- `viktor_x_rope_on_belt` [body] He carries a coil of real climbing rope at his belt. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask whether the crater is where he's headed first.“ › wenn !chat_ed_2]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor]
 - `viktor_x_scullery` [habit] He gets into Umbra House by a loose scullery shutter behind the house, through a gap in the north fence that he wires shut again behind him. — *möglich*: `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“)
-- `viktor_x_sketches` [hobby] He sketches all the time, usually the ground under whoever he is with. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“)
-- `viktor_x_skips_class` [habit] He skips most classes and counts on Ed to tell him what was said: twice, once in order. — *möglich*: Freetime viktor [wenn s.minutes >= 540]; Freetime viktor [Option „"You'll get in trouble for skipping."“ › wenn s.minutes >= 540]; Freetime viktor [wenn f.every(g => g(s))]
-- `viktor_x_takes_bearings` [habit] He takes compass bearings on the island and corrects the printed map with them. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“)
-- `viktor_x_walks_at_night` [habit] He walks the island at night: 'Daylight only is a rule for people who can't see in the dark.' — *möglich*: Freetime viktor [wenn !f(s)]; Freetime viktor [Option „"What were you doing on the headland at midnight?"“]
-- `viktor_x_watches_ashdown` [habit] He came to the first Lore class only, sat at the back, and watched the professor, not the slides. — *möglich*: `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) [Option „Watch the boy at the back.“]; `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) [Option „Watch the boy in the corner.“]
-- `viktor_1` [trait] He is almost never in bungalow 5; his bed is made and unslept in, with a rope coiled on it. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"Have you been inside your bungalow at all?"“]; `meet_tomi` (Tag 1, „Tomi und sein Buch“); Freetime ed
-- `viktor_2` [trait] He is drawing his own map of the island and it is better than the official one. — **sicher**: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“); Freetime viktor; Freetime viktor [Option „"How's the map coming?"“ › wenn KNOWS(s, k)]
+- `viktor_x_sketches` [hobby] He sketches all the time, usually the ground under whoever he is with. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
+- `viktor_x_skips_class` [habit] He skips most classes and counts on Ed to tell him what was said: twice, once in order. — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › wenn s.minutes >= 540]; Freetime viktor [wenn nicht !!s.flags[k] › Option „"You'll get in trouble for skipping."“ › wenn…]; Freetime viktor [wenn nicht !!s.flags[k] › wenn f.every(g => g(s))]
+- `viktor_x_takes_bearings` [habit] He takes compass bearings on the island and corrects the printed map with them. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor]
+- `viktor_x_walks_at_night` [habit] He walks the island at night: 'Daylight only is a rule for people who can't see in the dark.' — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › wenn !f(s)]; Freetime viktor [wenn nicht !!s.flags[k] › Option „"What were you doing on the headland at midni…]
+- `viktor_x_watches_ashdown` [habit] He came to the first Lore class only, sat at the back, and watched the professor, not the slides. — *möglich*: `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) [wenn nicht s.minutes > HM("09:03") › Option „Watch the boy at the back.“]; `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) [wenn s.minutes > HM("09:03") › Option „Watch the boy in the corner.“]
+- `viktor_1` [trait] He is almost never in bungalow 5; his bed is made and unslept in, with a rope coiled on it. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done › Option „"Have you been inside your bungalow at al…]; `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht isle_tomi_done]; Freetime ed [wenn nicht !!s.flags[k]]
+- `viktor_2` [trait] He is drawing his own map of the island and it is better than the official one. — **sicher**: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done]; Freetime viktor [wenn nicht !s.flags["met_" + id] › wenn nicht at(id, s) === k › wenn at(id, s) …]; Freetime viktor [wenn nicht !!s.flags[k]]; Freetime viktor [wenn nicht !!s.flags[k] › Option „"How's the map coming?"“ › wenn KNOWS(s, k)]
 - `viktor_3` [trait] He plays a pile of cards he has found, traded or dug up, and remembers where each came from. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"And the cards? You must have a deck somewhere."“ › wenn !chat_viktor_2]
-- `viktor_4` [trait] He has worked on survey crews on a northern ice sheet and in a southern desert and can sleep anywhere. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"The rope, the compass, the boots. You didn't learn any of that at a ca…]; Freetime viktor [Option „"Come and swim."“ › wenn f.every(g => g(s))]
+- `viktor_4` [trait] He has worked on survey crews on a northern ice sheet and in a southern desert and can sleep anywhere. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"The rope, the compass, the boots. You didn't learn any of that at a ca…]; Freetime viktor [wenn nicht !!s.flags[k] › Option „"Come and swim."“ › wenn f.every(g => g(s))]
 - `viktor_5` [trait] He is failing two courses and does not appear to mind. — **offen**
 - `viktor_6` [trait] The field jacket and the compass belonged to someone else, and he checks the compass when he is thinking. — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
 - `viktor_7` [trait] He carries an old leather notebook he reads far more often than he writes in. — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
 - `viktor_8` [trait] He came to the island to find out what happened to someone, and the card game is his cover. — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
-- `viktor_9` [trait] He is studying to be an illustrator, and the one class he never misses is Felix Okoro's Visual Language studio, where he sits at the back and draws ground. — *möglich*: Freetime viktor [Option „"Is it for a class?"“]; Freetime viktor
-- `viktor_10` [trait] Every landscape he draws for a card background is a real place on the island, accurate to the meter. — *möglich*: Freetime viktor [Option „"Is it for a class?"“]
+- `viktor_9` [trait] He is studying to be an illustrator, and the one class he never misses is Felix Okoro's Visual Language studio, where he sits at the back and draws ground. — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"Is it for a class?"“]; Freetime viktor [wenn nicht !!s.flags[k]]
+- `viktor_10` [trait] Every landscape he draws for a card background is a real place on the island, accurate to the meter. — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"Is it for a class?"“]
 - `viktor_11` [trait] He and Eloise Lafayette sketch the island side by side at weekends: she paints whoever is in the view, he maps the ground under them. — **offen**
-- `viktor_12` [trait] He collects true crime: strange, unsolved murder cases that he tells flat, like a weather report, whenever a place or a plan strikes him as dangerous (the Saltwren crossing, the Kettlemoor Crater party, the Pennick Strand footprints, Thornrigg Edge). He remembers every name, place and year. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"They're issuing it when we land. The letter says I'll be conspicuous u…]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fea…]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“); `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); +3
+- `viktor_12` [trait] He collects true crime: strange, unsolved murder cases that he tells flat, like a weather report, whenever a place or a plan strikes him as dangerous (the Saltwren crossing, the Kettlemoor Crater party, the Pennick Strand footprints, Thornrigg Edge). He remembers every name, place and year. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › Option „"They're issuing it when we land. The letter sa…]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fea…]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; +4
 - `viktor_x_journal_twelve_pages` [trait] He carries his father's field journal in oilcloth inside his jacket; its last twelve pages were taken out carefully, and the last line left reads: 'Tomorrow, the crossing. Imogen will keep the time and hold the line. If I am right, they are not pictures.' — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
-- `viktor_x_knows_better` [trait] He won't tell anyone their map is wrong: he likes knowing something they don't. — *möglich*: Freetime viktor [Option „"Will you tell them their map's wrong?"“]
+- `viktor_x_knows_better` [trait] He won't tell anyone their map is wrong: he likes knowing something they don't. — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"Will you tell them their map's wrong?"“]
 - `viktor_x_asked_ridge_path` [event] On the tour he asked where the ridge path goes; past the observatory it is keep-off. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
 - `viktor_x_counted_initials` [event] On Gull Rock he counted the initials by the bunk without touching them and stopped at A.H.: "Two days' wait. Nine of them. He signed first." — *möglich*: `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“) [wenn !!(s.flags || {})[k]]
 - `viktor_x_imogen_line` [event] The last line of his father's journal names 'Imogen', Professor Ashdown's first name: 'Imogen will keep the time and hold the line.' He knows she was his father's graduate student. — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) [Option „"Imogen. That's Professor Ashdown's first name."“ › wenn { if ((s.flags…]
 - `viktor_x_not_him` [event] On the observatory catwalk, when a lamp came on in Umbra House, he gripped the rail and said: "That's not me. I'm here." — *möglich*: `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [wenn !!viktor_trust && !viktor_cut_off]
-- `viktor_x_notch` [event] He found a notch in the island's outline that the printed map does not show; by ten it had proved to be a valley. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „Look where the third line points. "What is that notch?"“ › wenn s.minut…]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“); `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn met_viktor&&viktor_notch_done]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn met_viktor&&viktor_notch&&!viktor_notch_done]
-- `viktor_x_placement` [event] He won at most one of his three placement games. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“); Freetime viktor
-- `viktor_x_placement_r1` [event] He lost to Freya in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“)
+- `viktor_x_notch` [event] He found a notch in the island's outline that the printed map does not show; by ten it had proved to be a valley. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › Option „Look where the third line points. "What is that…]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn met_viktor › wenn viktor_notch&&!viktor_notch_done&&s.minutes>=600]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done › wenn met_viktor&&viktor_notch_done]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done › wenn met_viktor&&viktor_notch&&!viktor_notch_done]
+- `viktor_x_placement` [event] He won at most one of his three placement games. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime viktor [wenn nicht !!s.flags[k]]
+- `viktor_x_placement_r1` [event] He lost to Freya in his first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
 - `viktor_x_reef_map` [event] On a night reef walk below the cliff path he showed that the official map has the reef about a hundred meters wrong: 'You can't draw a reef from a boat.' — *möglich*: `umb_second_walk` (Tag 9–14, „Riffgang unter dem Cliff Path“)
 - `viktor_x_saw_from_light` [event] He had seen Umbra House from the lighthouse before the tour reached it. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
 - `viktor_x_skipped_hall` [event] He skipped the morning of Orientation and joined the tour at the Great Arena, walking in from the east, the direction of the Quad and the lighthouse beyond it. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)
-- `viktor_x_skipped_tod` [event] Fiona asked him to her Truth or Dare and he stayed away: 'I don't do questions in a circle.' He watched the fire from the headland. — *möglich*: Freetime viktor [Option „"Fiona would have asked you along."“]
+- `viktor_x_skipped_tod` [event] Fiona asked him to her Truth or Dare and he stayed away: 'I don't do questions in a circle.' He watched the fire from the headland. — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"Fiona would have asked you along."“]
 - `viktor_x_sprained_wrist` [event] In the second week he turned up with his left wrist strapped and said he fell out of bed; he lost ten coins to Tomi trying to shuffle one-handed. — *möglich*: `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“)
 - `viktor_x_turned_back` [event] At the ruins field one night he found an overgrown path running on north from the end of the avenue, walked ten steps along it and turned back: 'Not without a plan. Not without daylight.' — *möglich*: `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“)
-- `viktor_x_week1_down` [event] He went down on the first weekly sheet: he didn't play. — *möglich*: Freetime viktor [wenn !f(s)]
+- `viktor_x_week1_down` [event] He went down on the first weekly sheet: he didn't play. — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › wenn !f(s)]
 - `viktor_x_avenue` [opinion] On the ruins field he said of the avenue of stumps: 'Rock faces don't have avenues.' — *möglich*: `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“) [Option „Stay with Viktor at the head of the avenue.“]
-- `viktor_x_deck_under_rope` [opinion] He keeps his deck at the bottom of his bag, under the rope: 'The rope gets used more.' — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"You know it's a card academy we're going to?"“]
+- `viktor_x_deck_under_rope` [opinion] He keeps his deck at the bottom of his bag, under the rope: 'The rope gets used more.' — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › Option „"You know it's a card academy we're going to?"“]
 - `viktor_x_everyone_knew` [opinion, tief] After room 9: "He knew on the quay. Everyone on this island knew but me." — *möglich*: `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
-- `viktor_x_placements_polite` [opinion] He went to his placements only because it seemed polite; the light was better on the beach. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn placement_done]
+- `viktor_x_placements_polite` [opinion] He went to his placements only because it seemed polite; the light was better on the beach. — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done › wenn placement_done]
 - `viktor_x_script_theory` [opinion] He thinks his father believed the mosaics were a script: 'Not pictures. Words.' — *möglich*: `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) [Option „"What does 'not pictures' mean?"“]
 - `viktor_want` [want, tief] To know what really happened to his father, and to bring him home if there is anything to bring. — **offen**
 - `viktor_fear` [fear, tief] That the answer is ordinary, and equally that it is not. — **offen**
-- `viktor_like_1` [like] Being asked to show a route rather than explain himself — *möglich*: Freetime viktor [Option „"Show me the path."“]
+- `viktor_like_1` [like] Being asked to show a route rather than explain himself — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"Show me the path."“]
 - `viktor_like_2` [like] True crime: old unsolved murder cases, the stranger the better, told plainly — **offen**
-- `viktor_like_3` [like] People who can keep quiet on a trail — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „Stand at the rail near him and say nothing for a while.“]; `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“)
-- `viktor_like_4` [like] Practical competence: knots, first aid, reading weather — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn follow_nathan&&follow_baylee]; `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“) [Option „Let a little slack out, carefully.“]
-- `viktor_like_5` [like] Old maps, old tins, found cards — *möglich*: Freetime viktor [wenn f.every(g => g(s))]
+- `viktor_like_3` [like] People who can keep quiet on a trail — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › Option „Stand at the rail near him and say nothing for …]; `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“)
+- `viktor_like_4` [like] Practical competence: knots, first aid, reading weather — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › wenn follow_nathan&&follow_baylee]; `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“) [Option „Let a little slack out, carefully.“ › wenn KNOT(s) || V(s, "umb_slack_r…]
+- `viktor_like_5` [like] Old maps, old tins, found cards — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › wenn f.every(g => g(s))]
 - `viktor_like_6` [like] Good graphite, tracing paper and a flat dry table — **offen**
 - `viktor_like_7` [like] Straight answers — **offen**
 - `viktor_like_8` [like] Being trusted with a secret, and one in return — **offen**
-- `viktor_like_9` [like] Strong coffee from a camp stove — *möglich*: Freetime viktor [Option „"Can I come up here some time?"“]
+- `viktor_like_9` [like] Strong coffee from a camp stove — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"Can I come up here some time?"“]
 - `viktor_like_10` [like] Drawing beside someone who does not need to talk — *möglich*: `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“) [Option „Hold the lamp steady and say nothing.“]; `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“) [Option „"Can I draw a corner?"“]
-- `viktor_like_11` [like] Somebody who knows which detail of a case matters (Leona does) — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: Freetime viktor [Option „"Leona seemed to know your case."“ › wenn !!s.flags[k]]
-- `viktor_dislike_1` [dislike] Official explanations — *möglich*: Freetime viktor [Option „"Probably a landslide. They'd have said if it was anything."“]; Freetime viktor [Option „"Show me the path."“ › Option „"You could ask the groundskeeper. They'l…]
-- `viktor_dislike_2` [dislike] Being asked about his grades — *möglich*: Freetime viktor [Option „"Is it for a class?"“ › Option „"How are you doing in the studio? Grade…]; Freetime viktor [Option „"Won't your grades suffer, missing all this?"“]
-- `viktor_dislike_3` [dislike] Questions about his father before he is ready — *möglich*: Freetime viktor [Option „"Come and swim."“ › wenn f.every(g => g(s)) › Option „"Who took you up …]
+- `viktor_like_11` [like] Somebody who knows which detail of a case matters (Leona does) — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"Leona seemed to know your case."“ › wenn !!s…]
+- `viktor_dislike_1` [dislike] Official explanations — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"Probably a landslide. They'd have said if it…]; Freetime viktor [wenn nicht !!s.flags[k] › Option „"Show me the path."“ › Option „"You could ask…]
+- `viktor_dislike_2` [dislike] Being asked about his grades — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"Is it for a class?"“ › Option „"How are you …]; Freetime viktor [wenn nicht !!s.flags[k] › Option „"Won't your grades suffer, missing all this?"“]
+- `viktor_dislike_3` [dislike] Questions about his father before he is ready — *möglich*: Freetime viktor [wenn nicht !!s.flags[k] › Option „"Come and swim."“ › wenn f.every(g => g(s)) ›…]
 - `viktor_dislike_4` [dislike] Staff who change the subject — **offen**
-- `viktor_dislike_5` [dislike] Being followed — *möglich*: Freetime ed [Option „"Does Viktor mind you following him?"“]; Freetime viktor [Option „"Ed says you're best friends now."“]
-- `viktor_dislike_6` [dislike] Waste of daylight — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“); Freetime viktor [Option „"Show me where it's wrong."“ › wenn !f(s) › Option „"Leave it till tomo…]
+- `viktor_dislike_5` [dislike] Being followed — *möglich*: Freetime ed [wenn nicht !!s.flags[k] › Option „"Does Viktor mind you following him?"“]; Freetime viktor [wenn nicht !!s.flags[k] › Option „"Ed says you're best friends now."“]
+- `viktor_dislike_6` [dislike] Waste of daylight — *möglich*: `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht !!s.flags[P + "_done"]]; Freetime viktor [wenn nicht !!s.flags[k] › Option „"Show me where it's wrong."“ › wenn !f(s) › O…]
 - `viktor_dislike_7` [dislike] Cases turned into tidy novels that leave out the inconvenient detail — **offen**
 - `viktor_secret` [secret, tief] What Viktor knows, exactly (canon v2). He is the only child of Professor Aleksander Hale. He was twelve when his father 'died in a cave collapse during an authorized survey' on Caldera Key, with eight students, nine years ago; no bodies. Three years ago an anonymous parcel (from Ashdown) brought him his father's field jacket, compass and journal; twelve leaves are missing from the back. From the journal he knows that his father was housemaster of Umbra House, that he studied 'the tile-makers' and a gate on the volcano, and that the last lines speak of 'the crossing' and of 'keeping the time'. He does not believe the collapse. He enrolled under his own name as a cover to look for the truth, and he is in the wild more than anyone. He does not know about the portal or that his father is alive on the other side. He is the strongest driver of the expedition in Act 3: when he learns that his father may be alive, nothing will keep him from going. (The Act 1 Umbra scenes built around him were adapted to canon v2 on 8.12.2026: house under scaffolding outside, untouched inside; journal ends 'Tomorrow, the crossing. Imogen will keep the time and hold the line.'; no bodies, eight students.) — **offen**
 - `viktor_x_dream_counting` [secret] On the island he dreams every night of his father's voice counting, never anywhere else; once it said he had grown taller, and he woke on the trail with his boots on. — *möglich*: `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“) [wenn !!(s.flags || {})[k]]
@@ -213,12 +213,12 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 ### Was Viktor Hale über Rowan erfahren kann
 
-- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn !met_viktor]; `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) [Option „"I'm the Wildcard. Last seat of the year."“ › wenn !HEARD(s, …]
-- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“)
+- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done › wenn !met_viktor]; `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) [Option „"I'm the Wildcard. Last seat of the year."“ › wenn !HEARD(s, …]
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor]
 - `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
 - `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
-- `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
-- `ed_4` He cannot hear a warning without wanting to go and look. — `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn met_ed]
+- `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(ferry_table_won)]
+- `ed_4` He cannot hear a warning without wanting to go and look. — `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › wenn met_ed]
 - `georgie_x_feather_story` She picked up her dark-purple feather on the steps of the hall where she played her first big final, because … — `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"The feather in your hatband. Is that from somewhere too?"“ ›…]
 - `ed_x_crater_plan` He means to walk down into the volcano's crater, and is taking names of who will come. — `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"Bungalow five. You're sharing with Ed, then. The hat, the ra…]
 - `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
@@ -230,27 +230,27 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
 - `rowan_x_held_rope` He held the rope for Viktor one night at the rope bridge over the Split and asked no questions. — `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
 - `rowan_x_covered_viktor` He covered for Viktor at the Lore roll call. — `umb_lore10_bell` (Tag 10, „Lore, zweite Woche: Rowan deckt Viktor“)
-- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) [Option „"My hands shake at a real table. Every time."“ › wenn !HEARD(…]; `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) [wenn f.every(g => g(s)) › Option „"My hands shake at a real table. Ev…]
-- `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) [Option „"Online I'm Best_Tarleinn. Top ten."“ › wenn !HEARD(s, "vikto…]; `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) [wenn f.every(g => g(s)) › Option „"Online I'm Best_Tarleinn. Top ten.…]
+- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) [Option „"My hands shake at a real table. Every time."“ › wenn !HEARD(…]; `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) [wenn nicht !STORM_V(s) › wenn f.every(g => g(s)) › Option „"My hands …]
+- `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) [Option „"Online I'm Best_Tarleinn. Top ten."“ › wenn !HEARD(s, "vikto…]; `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) [wenn nicht !STORM_V(s) › wenn f.every(g => g(s)) › Option „"Online I'…]
 - `rowan_fear` Being sent home to the laundromat having proved he only ever belonged on a phone. — `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) [Option „"I'm scared they'll send me home to the laundromat. That I on…]
-- `rowan_x_inside_umbra` He has been inside Umbra House. — `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“)
-- `rowan_1` Raised by his aunt Dee above her laundromat in a rainy northern port town. — `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) [wenn f.every(g => g(s)) › Option „"My aunt leaves the light on over h…]
-- `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [Option „"I'm in."“ › wenn !!beach_vb_won]; Freetime inya [Option „"I'm in."“ › wenn !VB_WON(s)]
-- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime viktor
-- `rowan_x_at_truth_or_dare` He was at Fiona's Truth or Dare by the fire at the east end of the cove. — Freetime viktor
+- `rowan_x_inside_umbra` He has been inside Umbra House. — `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'm coming in."“]
+- `rowan_1` Raised by his aunt Dee above her laundromat in a rainy northern port town. — `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) [wenn nicht !STORM_V(s) › wenn f.every(g => g(s)) › Option „"My aunt l…]
+- `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minut…]
+- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime viktor [wenn nicht !!s.flags[k]]
+- `rowan_x_at_truth_or_dare` He was at Fiona's Truth or Dare by the fire at the east end of the cove. — Freetime viktor [wenn nicht !!s.flags[k]]
 
 ### Affection zu Rowan
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("viktor", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (126):
-  - +2 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Asked about the bearing“ [Option „"What does the compass say?"“]
-  - +2 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Kept quiet first“ [Option „Stand at the rail near him and say nothing for a while.“]
-  - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Wanted quiet too“ [Option „"Is this the quiet end of the ship? I've been looking for one."“]
-  - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Asked the next question“ [Option „"And does it?"“]
-  - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Took the joke“ [Option „"You know it's a card academy we're going to?"“]
-  - +2 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Looked where he pointed“ [Option „Look where the third line points. "What is that notch?"“ › wenn s.minut…]
-  - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Came back at ten“
+- Quellen (125):
+  - +2 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Asked about the bearing“ [wenn nicht met_viktor › Option „"What does the compass say?"“]
+  - +2 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Kept quiet first“ [wenn nicht met_viktor › Option „Stand at the rail near him and say nothing for …]
+  - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Wanted quiet too“ [wenn nicht met_viktor › Option „"Is this the quiet end of the ship? I've been l…]
+  - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Asked the next question“ [wenn nicht met_viktor › Option „"And does it?"“]
+  - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Took the joke“ [wenn nicht met_viktor › Option „"You know it's a card academy we're going to?"“]
+  - +2 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Looked where he pointed“ [wenn nicht met_viktor › Option „Look where the third line points. "What is that…]
+  - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Came back at ten“ [wenn met_viktor › wenn viktor_notch&&!viktor_notch_done&&s.minutes>=600]
   - -1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Asked about family“ [Option „"The rope, the compass, the boots. You didn't learn any of that at a ca…]
   - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Let him finish“ [Option „"The rope, the compass, the boots. You didn't learn any of that at a ca…]
   - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Didn't push“ [Option „"The rope, the compass, the boots. You didn't learn any of that at a ca…]
@@ -258,45 +258,44 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Said it straight“ [Option „"And the cards? You must have a deck somewhere."“ › wenn !chat_viktor_2…]
   - -1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Offered to trade them away“ [Option „"And the cards? You must have a deck somewhere."“ › wenn !chat_viktor_2…]
   - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Worried about the same boy“ [Option „"Bungalow five. You're sharing with Ed, then. The hat, the rail, no fea…]
-  - -1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Sent him to the office“ [Option „"The Academy office must have a proper survey map. You could just ask t…]
-  - +2 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Looked the same way“ [Option „"Everybody else on this beach is looking at the sea."“]
-  - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Asked a plain question“ [Option „"Have you been inside your bungalow at all?"“]
-  - +2 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Stood where he asked“ [Option „Go and stand by the rock.“]
-  - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Asked, then did it“ [Option „"What am I, if I stand there?"“]
+  - -1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Sent him to the office“ [wenn nicht isle_viktor_done › Option „"The Academy office must have a proper su…]
+  - +2 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Looked the same way“ [wenn nicht isle_viktor_done › Option „"Everybody else on this beach is looking …]
+  - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Asked a plain question“ [wenn nicht isle_viktor_done › Option „"Have you been inside your bungalow at al…]
+  - +2 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Stood where he asked“ [wenn nicht isle_viktor_done › Option „Go and stand by the rock.“]
+  - +1 `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) „Asked, then did it“ [wenn nicht isle_viktor_done › Option „"What am I, if I stand there?"“]
   - +1 `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) „Noticed the timing“ [Option „"You went when you knew he'd be away."“]
-  - -1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Put the house on the table“ [Option „Put the Umbra House case on the table.“ › wenn f.every(g => g(s)) › wen…]
-  - -2 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Put the house on the table“ [Option „Put the Umbra House case on the table.“ › wenn f.every(g => g(s)) › wen…]
-  - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Told me privately, not at the table“ [Option „Keep the Umbra House thing for Viktor. Later, on his porch.“ › wenn f.e…]
-  - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Brought a real one“ [Option „"Eleven fire exits in the Lecture Hall building. The plan by the door s…]
-  - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Brought a real one“ [Option „"The clock tower runs fast all week. Somebody sets it back every Sunday…]
+  - -1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Put the house on the table“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Put the Umbra House case on …]
+  - -2 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Put the house on the table“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Put the Umbra House case on …]
+  - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Told me privately, not at the table“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Keep the Umbra House thing f…]
+  - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Brought a real one“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Bring another case.“ › Optio…]
+  - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Brought a real one“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Bring another case.“ › Optio…]
   - -1 `umb_mulligan` (Tag 6–20, „Viktor in der Mulligan“) „Asked Josie about my father“ [Option „Look at the jacket behind the bottles.“ › Option „"Did you know Profess…]
   - -2 `umb_mulligan` (Tag 6–20, „Viktor in der Mulligan“) „Asked Josie about my father“ [Option „Look at the jacket behind the bottles.“ › Option „"Did you know Profess…]
   - +1 `umb_mulligan` (Tag 6–20, „Viktor in der Mulligan“) „Sat with me without talking much“ [Option „Take your drink down the bar and sit by Viktor.“ › wenn !!(s.flags || {…]
-  - +2 `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) „Didn't make a speech of it“ [Option „Nod, once.“]
-  - +1 `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) „Took the rope“ [Option „"I don't ask questions."“]
-  - +1 `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) „Took the rope“ [Option „Say nothing. Wait.“]
-  - +1 `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) „Came back without a question“ [Option „"No questions. I'm in."“]
+  - +2 `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) „Didn't make a speech of it“ [wenn nicht !!(s.flags || {})[k] › wenn nicht V(s, "umb_rope_day") === s.day && …]
+  - +1 `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) „Took the rope“ [wenn nicht !!(s.flags || {})[k] › wenn nicht V(s, "umb_rope_day") === s.day && …]
+  - +1 `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) „Took the rope“ [wenn nicht !!(s.flags || {})[k] › wenn nicht V(s, "umb_rope_day") === s.day && …]
+  - +1 `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) „Came back without a question“ [wenn nicht !!(s.flags || {})[k] › wenn nicht V(s, "umb_rope_day") === s.day && …]
   - -1 `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“) „Twelve minutes late“ [wenn !!umb_gorge_late]
   - +2 `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“) „Held the rope“ [Option „Brace and hold.“]
   - +1 `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“) „Held on, loudly“ [Option „Shout his name.“]
-  - +1 `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“) „Held on“ [Option „Let a little slack out, carefully.“]
-  - +3 `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“) „Knew what to do with a rope“ [Option „Let a little slack out, carefully.“]
+  - +1 `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“) „Held on“ [Option „Let a little slack out, carefully.“ › wenn nicht KNOT(s) || V(s, "umb_s…]
+  - +3 `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“) „Knew what to do with a rope“ [Option „Let a little slack out, carefully.“ › wenn KNOT(s) || V(s, "umb_slack_r…]
   - +1 `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“) „Wanted to come again“ [Option „"Same time next week?"“]
   - -2 `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“) „Tried to follow me“ [Option „Step onto the bridge after him.“]
-  - +1 `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“) „Picked up the cards“ [Option „Pick up the cards that went under the bench.“]
+  - +1 `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“) „Picked up the cards“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !!(s.flags || {})[k] › Option „Pic…]
   - -1 `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“) „Stood me up at the gorge“ [Option „"I'm sorry. I should have been there."“]
   - -2 `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“) „Stood me up at the gorge“ [Option „Say nothing.“]
   - +2 `umb_second_walk` (Tag 9–14, „Riffgang unter dem Cliff Path“) „Walked the reef without talking“ [Option „Walk on beside him. Say nothing.“]
   - +2 `umb_second_walk` (Tag 9–14, „Riffgang unter dem Cliff Path“) „Asked to see the route“ [Option „"Show me where your map has it right."“]
   - -1 `umb_second_walk` (Tag 9–14, „Riffgang unter dem Cliff Path“) „Asked who I'm looking for“ [Option „"Who are you looking for, Viktor?"“]
-  - -2 `umb_second_walk` (Tag 9–14, „Riffgang unter dem Cliff Path“) „Followed me“ [Option „Follow him, at a distance.“]
-  - +2 `umb_hearing_after` (Tag 9–26, „Abend nach der Anhörung“) „Didn't give me up“ [wenn !!(s.flags || {})[k]]
+  - -2 `umb_second_walk` (Tag 9–14, „Riffgang unter dem Cliff Path“) „Followed me“ [wenn !!(s.flags || {})[k] › Option „Follow him, at a distance.“]
   - +2 `umb_lore10_bell` (Tag 10, „Lore, zweite Woche: Rowan deckt Viktor“) „Covered for me with her“ [wenn !!(s.flags || {})[k]]
   - +1 `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) „Knew whose name it was“ [Option „"Imogen. That's Professor Ashdown's first name."“ › wenn { if ((s.flags…]
   - +1 `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) „Said sorry and meant it“ [Option „"I'm sorry."“]
-  - +3 `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) „Brought me a word I didn't have“ [Option „"The school paper had the survey. It never had a collapse."“ › wenn f.e…]
-  - +2 `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) „Brought me a date“ [Option „"There's a ferry ticket in the pawnshop. Saturday the fifteenth of Octo…]
-  - +1 `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) „Put the yearbook back as it was“ [Option „"I copied the caption from the yearbook. Volume three."“ › wenn f.every…]
+  - +3 `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) „Brought me a word I didn't have“ [wenn (umb_courier_index && !umb_viktor_has_courier) || (umb_ferry_stub && !umb_…]
+  - +2 `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) „Brought me a date“ [wenn (umb_courier_index && !umb_viktor_has_courier) || (umb_ferry_stub && !umb_…]
+  - +1 `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) „Put the yearbook back as it was“ [wenn (umb_courier_index && !umb_viktor_has_courier) || (umb_ferry_stub && !umb_…]
   - +2 `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) „Traded a secret“ [Option „"I'm the Wildcard. Last seat of the year."“ › wenn !HEARD(s, "viktor", …]
   - +2 `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) „Traded a secret“ [Option „"My hands shake at a real table. Every time."“ › wenn !HEARD(s, "viktor…]
   - +2 `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“) „Traded a secret“ [Option „"Online I'm Best_Tarleinn. Top ten."“ › wenn !HEARD(s, "viktor", "rowan…]
@@ -313,8 +312,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“) „Asked about his father kindly“ [wenn !!(s.flags || {})[k] › Option „"What was he counting?"“]
   - +2 `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“) „Said nothing when it mattered“ [wenn !!(s.flags || {})[k] › Option „Pass him the coffee. Say nothing.“]
   - +1 `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“) „A second night out with him“ [wenn !(s.flags || {})[k]]
-  - +1 `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“) „Left him alone with the name“ [Option „Leave Viktor to it.“ › wenn s.minutes >= HM(18) && s.minutes < HM(20) &…]
-  - … und 56 weitere
+  - +1 `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“) „Left him alone with the name“ [wenn nicht !!(s.flags || {})[k] › Option „Leave Viktor to it.“ › wenn s.minutes…]
+  - +1 `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) „Kept Ed off the fence“ [Option „"Probably Mr. Grieve. He looks after the place."“ › wenn !!(s.flags || …]
+  - … und 55 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -340,20 +340,20 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - shirin>viktor -2 ab Tag 9 „distrusts“: Books a west carrel under three different names and has never asked for a tutor.
 
 Änderungen in Szenen:
-- Haltung ed→viktor +1 (Knew where the waterfall comes from) — `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
-- Haltung viktor→baylee +1 (Baylee knew a good knot when he saw one) — `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn follow_nathan&&follow_baylee]
+- Haltung viktor→baylee +1 (Baylee knew a good knot when he saw one) — `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › wenn follow_nathan&&follow_baylee]
 - Haltung viktor→georgie +1 (Heard she picked up a feather everyone else had passed by) — `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [Option „"The feather in your hatband. Is that from somewher…]
-- Haltung viktor→freya +1 (She told him her deck first and then did exactly that) — `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“)
+- Haltung ed→viktor +1 (Knew where the waterfall comes from) — `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- Haltung viktor→freya +1 (She told him her deck first and then did exactly that) — `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
 - Haltung tomi→viktor +1 (Paid up without complaint) — `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“)
-- Haltung leona→viktor +1 (An hour of agreement over one of his cases) — Freetime leona [wenn met_viktor]
-- Haltung viktor→ed +1 (Carries a second water bottle for him) — Freetime ed [Option „"Does Viktor mind you following him?"“]
-- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung leona→viktor +1 (An hour of agreement over one of his cases) — Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 …]
+- Haltung viktor→ed +1 (Carries a second water bottle for him) — Freetime ed [wenn nicht !!s.flags[k] › Option „"Does Viktor mind you fol…]
+- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→viktor +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
 
 ### Flags rund um Viktor Hale (gesetzt → gelesen)
 
@@ -386,10 +386,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `viktor_case_ommery` ← `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“) → nirgends gelesen
 - `viktor_case_quillan` ← Freetime viktor → nirgends gelesen
 - `viktor_case_strand` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) → nirgends gelesen
-- `viktor_cut_off` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), `umb_hearing` (Tag 9–26, „Anhörung bei der Kanzlerin“) → `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“), Logik in 57-arc1-rope.js, +2
-- `viktor_notch` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“)
+- `viktor_cut_off` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) → `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“), Logik in 57-arc1-rope.js, +2
+- `viktor_notch` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) → `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `viktor_said_deck` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) → `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“)
-- `viktor_warned` ← `umb_hearing` (Tag 9–26, „Anhörung bei der Kanzlerin“) → nirgends gelesen
 
 Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
 <!-- GEN:END -->

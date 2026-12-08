@@ -80,32 +80,32 @@ Schnelle Händler-Patter, warm und komisch, mit kurzen Momenten, in denen das Gr
 - … und 1 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
-- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
-- `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_default` (Tag 1, „Gideon schließt den Tisch“)
-- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]
-- `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“)
-- `ferry_table_won` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]
-- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `met_livvie` ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); +3
-- `met_tomi` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); `mn_tomi` (Tag 11, „Neben Tomi im Kino“); +3
-- `rowan_beat_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]
-- `rowan_commons_seen` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Op…]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"All right. I'm asking nicely. Game four of the Qualifier."“ …]; +2
-- `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Niederlage]
-- `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
-- `saw_counter` ← `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“); `lounge_binder` (Tag 1, „Tomis Tauschordner und das Notizbuch“); `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"You said you lost at the lounge table. What happened down th…]
-- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); +2
+- `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn !(inya_has_tip)]
+- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn nicht !(inya_has_tip)]
+- `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_default` (Tag 1, „Gideon schließt den Tisch“) [wenn !(table_resolved)]
+- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Niederlage]
+- `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]
+- `ferry_table_won` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `met_livvie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done › wenn nicht met_livvie]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !((met_livvie&&livvie_fed)) › wenn !(met_livvie)]; +6
+- `met_tomi` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_tomi)]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); `mn_tomi` (Tag 11, „Neben Tomi im Kino“) [wenn nicht !!mn_tomi_seen]; +4
+- `rowan_beat_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg]
+- `rowan_commons_seen` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“]; `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_li…]; +2
+- `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Niederlage]
+- `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
+- `saw_counter` ← `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“) [wenn !(table_resolved) › wenn !(saw_counter)]; `lounge_binder` (Tag 1, „Tomis Tauschordner und das Notizbuch“); `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"You said you lost at the lounge table. What happened down th…]
+- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
+- `table_resolved` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +3
 - `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
 - `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
-- `ferry_tomi` Auswahl
+- `ferry_tomi` Auswahl [wenn nicht met_tomi]
   - „"You opened a book on me before I'd reached the bottom of the stairs."“ (nur wenn rowan_singled_out) → Rowan erfährt tomi_x_honest_book („He keeps his book honest: written down, both sides, paid at the dock.“); Affection tomi +1 (Asked who keeps it honest); +tomi_honest
   - „"What are the odds I sit down, out of curiosity?"“ (nur wenn !table_resolved) → +tomi_quoted_odds; Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“); Affection tomi +1 (Played along)
   - „"I'm not sure I'm ready to be a market."“ → Rowan erfährt tomi_x_public_only („He only prices what is public; what you tell him yourself is inventory he will not trade …“); Affection tomi +2 (Was straight about it)
-- `ferry_tomi` Auswahl
+- `ferry_tomi` Auswahl [wenn nicht met_tomi]
   - „"Keep it shut, mostly."“
   - „"Depends what you're selling."“ → Affection tomi +1 (Talked business)
   - „"You tell me. What's actually worth buying on a boat?"“ → Rowan erfährt tomi_like_8 („Being asked what something is 'really' worth“); Affection tomi +2 (Asked what it's really worth)
@@ -138,74 +138,75 @@ Schnelle Händler-Patter, warm und komisch, mit kurzen Momenten, in denen das Gr
   - „"A bag of binders on your hip and prices in your head. You count what everyone's holding. Gold? Wealth, Treasure Chests…“ → Affection tomi +1 (Nearly had it)
   - „"Is your deck as much of a business as you are? What do you run?"“ → Affection tomi +1 (Asked about his deck)
   - „Let the cards wait for now.“ → +deck_skipped_tomi
-- `chat_tomi` Auswahl [Option „"'The price is the price.' Who taught you that?"“ › wenn !chat_tomi_1]
+- `chat_tomi` Auswahl [wenn !(chat_tomi_1 && chat_tomi_2 && chat_tomi_3 && chat_tomi_x && (deck_known_tomi || de…]
   - „"So does your uncle still get a share of what you make? Family business and all that."“ → +chat_tomi_cold_1
   - „"Does the third rule work?"“
   - „"Age eight. What does an eight-year-old do on a stall?"“ → Affection tomi +1 (Asked about the kid)
   - „"So the odds you quoted me were true. You just looked as if they weren't."“ (nur wenn tomi_quoted_odds)
-- `chat_tomi` Auswahl [Option „"'Friend price.' Does everybody get that one?"“ › wenn !chat_tomi_2]
+- `chat_tomi` Auswahl [wenn !(chat_tomi_1 && chat_tomi_2 && chat_tomi_3 && chat_tomi_x && (deck_known_tomi || de…]
   - „"That's really decent of you. Like a bit of charity for the Commons."“
   - „"I'm for the Commons myself."“ (nur wenn !isle_tomi_done) → tomi erfährt von Rowan rowan_x_commons („He is housed in the Commons, the gray-collar dorm on the beach.“)
   - „"And the tower?"“ → Rowan erfährt tomi_x_gideon_double („He charges Gideon double for turning a gray collar away from a public table.“); Notiz tomi: „The tower pays tower prices, and the one in the white gloves pays double.“
   - „"Investment in what?"“
-- `chat_tomi` Auswahl [Option „"You've a line on everything. What's your line on the year?"“ › wenn !chat_tomi_3]
+- `chat_tomi` Auswahl [wenn !(chat_tomi_1 && chat_tomi_2 && chat_tomi_3 && chat_tomi_x && (deck_known_tomi || de…]
   - „"And the line on me? Past the first table."“
   - „"Put me down for a coin on the Commons, then. I'll pay you when I've got one."“ → +chat_tomi_cold_3
   - „"You'd bet against your own collar for the first week?"“
-- `chat_tomi` Auswahl [Option „"From a flea-market stall to a bag of binders. What was the best trade on the way…]
+- `chat_tomi` Auswahl [wenn !(chat_tomi_1 && chat_tomi_2 && chat_tomi_3 && chat_tomi_x && (deck_known_tomi || de…]
   - „"A bike for a cereal card? That's a steal!"“ → +chat_tomi_cold_x
   - „"Do you miss the bike?"“
   - „"Where does the chain end?"“ → Rowan erfährt tomi_x_ground_floor („He is working toward a ground-floor flat for somebody who has climbed enough stairs.“); Affection tomi +1 (Asked where it ends)
-- `chat_tomi` Auswahl
+- `chat_tomi` Auswahl [wenn !(chat_tomi_1 && chat_tomi_2 && chat_tomi_3 && chat_tomi_x && (deck_known_tomi || de…]
   - „"'The price is the price.' Who taught you that?"“ (nur wenn !chat_tomi_1) → Rowan erfährt tomi_4 („He learned to deal at his uncle's stall in a big-city flea market from the age of eight.“), tomi_x_three_rules („His uncle's three rules: never lie about the condition, never lie about the price, and lo…“); +chat_tomi_1; Notiz tomi: „Le…
   - „"'Friend price.' Does everybody get that one?"“ (nur wenn !chat_tomi_2) → Rowan erfährt tomi_3 („He never cheats a Commons kid and gives first-timers one free bad trade back.“); +chat_tomi_2; Notiz tomi: „Commons kids get the best price and one bad trade back.“
   - „"You've a line on everything. What's your line on the year?"“ (nur wenn !chat_tomi_3) → Rowan erfährt tomi_x_commons_wins („His long line: Spectral wins the first week, Rare the first month, and the Commons the ye…“); +chat_tomi_3; Notiz tomi: „Thinks the Commons wins the long game.“
   - „"From a flea-market stall to a bag of binders. What was the best trade on the way?"“ (nur wenn !chat_tomi_x && chat_tomi_1) → Rowan erfährt tomi_x_bike_trade („His best trade was a cereal-box promo for a bike; the bike became his first binder.“); +chat_tomi_x; Notiz tomi: „Traded a promo card from a cereal box for a bike, and the bike for his first binder.“
   - „Steer the talk to cards.“ (nur wenn !deck_known_tomi)
   - „"I'll let you get back to business."“
-- `isle_tomi` Auswahl
+- `isle_tomi` Auswahl [wenn nicht isle_tomi_done]
   - „"If you're ruined, I could lend you a few coins till the weekend. No rush paying it back."“
   - „"What's the book on?"“ → Affection tomi +1 (Asked about the book)
   - „"Has the sign brought anybody in?"“
   - „"Ruined by lunch. What do you do now?"“ → Affection tomi +2 (Asked what he'd do)
-- `isle_tomi` Auswahl
+- `isle_tomi` Auswahl [wenn nicht isle_tomi_done]
   - „Sit down on the step and talk a while.“ (nur wenn !chat_tomi_done)
   - „Ask Tomi for a game.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „Leave him to the counter.“ → Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“)
-- `isle_tomi` Auswahl
+- `isle_tomi` Auswahl [wenn isle_tomi_done]
   - „Sit down and talk a while.“ (nur wenn !chat_tomi_done)
   - „Ask Tomi for a game.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „Wave and walk on.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt tomi_1 („He runs the unofficial Commons trade binder and knows every price on the island.“) (`ferry_tomi`)
-- tomi erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“), rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) (`ferry_tomi`)
-- Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) (`ferry_tomi`)
-- lernt tomi kennen (Tomás Reyes) (`ferry_tomi`)
-- Notiz tomi: „Runs the betting book on the ship. Everything has a friend price.“ (`ferry_tomi`)
-- Rowan erfährt anni_2 („She carries a red pen and writes people up, legibly, with the paragraph number — though s…“) (`ferry_tomi`)
-- anni erfährt von Rowan tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) (`ferry_tomi`)
-- Rowan erfährt anni_habit („citing the paragraph number of whatever has just been broken“) (`ferry_tomi`)
-- +tomi_anni_odds (`ferry_tomi`)
-- Rowan erfährt livvie_x_checks_tomi („She read Tomi's betting book upside down on the ferry, found the house's cut, and now che…“) (`ferry_tomi`)
-- Rowan erfährt tomi_habit („'Friend price' — which is the same as the price“) (`ferry_tomi`)
-- $ferry_talked += 1 (`ferry_tomi`)
+- Rowan erfährt tomi_1 („He runs the unofficial Commons trade binder and knows every price on the island.“) — wenn nicht met_tomi (`ferry_tomi`)
+- tomi erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“), rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) — wenn nicht met_tomi (`ferry_tomi`)
+- Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) — wenn nicht met_tomi (`ferry_tomi`)
+- lernt tomi kennen (Tomás Reyes) — wenn nicht met_tomi (`ferry_tomi`)
+- Notiz tomi: „Runs the betting book on the ship. Everything has a friend price.“ — wenn nicht met_tomi (`ferry_tomi`)
+- Rowan erfährt anni_2 („She carries a red pen and writes people up, legibly, with the paragraph number — though s…“) — wenn nicht met_tomi (`ferry_tomi`)
+- anni erfährt von Rowan tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) — wenn nicht met_tomi (`ferry_tomi`)
+- Rowan erfährt anni_habit („citing the paragraph number of whatever has just been broken“) — wenn nicht met_tomi (`ferry_tomi`)
+- +tomi_anni_odds — wenn nicht met_tomi (`ferry_tomi`)
+- Rowan erfährt livvie_x_checks_tomi („She read Tomi's betting book upside down on the ferry, found the house's cut, and now che…“) — wenn nicht met_tomi (`ferry_tomi`)
+- Rowan erfährt tomi_habit („'Friend price' — which is the same as the price“) — wenn nicht met_tomi (`ferry_tomi`)
+- $ferry_talked += 1 — wenn nicht met_tomi (`ferry_tomi`)
 - tomi erfährt von Rowan rowan_x_reads_decks („Given a deck's name, he recites its whole plan and its weak point under his breath, as if…“) (`deck_tomi`)
 - Affection tomi +1 (Understood his plan) (`deck_tomi`)
 - kennt Deck von tomi (`deck_tomi`)
 - +deck_known_tomi (`deck_tomi`)
-- +chat_tomi_done (`chat_tomi`)
-- Rowan erfährt tomi_x_bungalow5 („He lives in Bungalow 5 of the Commons and trades from its step.“), tomi_1 („He runs the unofficial Commons trade binder and knows every price on the island.“) (`isle_tomi`)
-- Rowan erfährt tomi_habit („'Friend price' — which is the same as the price“), tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) — wenn !met_tomi (`isle_tomi`)
-- lernt tomi kennen (Tomás Reyes) (`isle_tomi`)
-- tomi erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn placement_won || placement_lost (`isle_tomi`)
-- Rowan erfährt ed_2 („There is a hand-drawn map over his bunk with red crosses on everything marked DANGER, and…“), viktor_1 („He is almost never in bungalow 5; his bed is made and unslept in, with a rope coiled on i…“), tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) (`isle_tomi`)
-- Notiz tomi: „Trades from the step of bungalow 5, and has opened a book on which limb his roommate brea…“ (`isle_tomi`)
-- +isle_tomi_done (`isle_tomi`)
-- Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“), tomi_deck („Plays Free Port.“) (`chal_tomi`)
-- tomi erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) (`chal_tomi`)
-- Notiz tomi: „Doesn't play cards himself: he holds the book, and says you can't do both.“ (`chal_tomi`)
-- +chal_tomi_no (`chal_tomi`)
+- +chat_tomi_done — wenn nicht !(chat_tomi_1 && chat_tomi_2 && chat_tomi_3 && chat_tomi_x && (deck_known_tomi || deck_skipped_tom… (`chat_tomi`)
+- Rowan erfährt tomi_x_bungalow5 („He lives in Bungalow 5 of the Commons and trades from its step.“), tomi_1 („He runs the unofficial Commons trade binder and knows every price on the island.“) — wenn nicht isle_tomi_done (`isle_tomi`)
+- Rowan erfährt tomi_habit („'Friend price' — which is the same as the price“), tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) — wenn nicht isle_tomi_done › wenn !met_tomi (`isle_tomi`)
+- lernt tomi kennen (Tomás Reyes) — wenn nicht isle_tomi_done (`isle_tomi`)
+- tomi erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_tomi_done › wenn placement_won || placement_lost (`isle_tomi`)
+- Rowan erfährt ed_2 („There is a hand-drawn map over his bunk with red crosses on everything marked DANGER, and…“), viktor_1 („He is almost never in bungalow 5; his bed is made and unslept in, with a rope coiled on i…“), tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) — wenn nicht isle_tomi_done (`isle_tomi`)
+- Notiz tomi: „Trades from the step of bungalow 5, and has opened a book on which limb his roommate brea…“ — wenn nicht isle_tomi_done (`isle_tomi`)
+- +isle_tomi_done — wenn nicht isle_tomi_done (`isle_tomi`)
+- Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“), tomi_deck („Plays Free Port.“) — wenn nicht !!s.flags[P + "_done"] (`chal_tomi`)
+- tomi erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn nicht !!s.flags[P + "_done"] (`chal_tomi`)
+- Notiz tomi: „Doesn't play cards himself: he holds the book, and says you can't do both.“ — wenn nicht !!s.flags[P + "_done"] (`chal_tomi`)
+- +chal_tomi_no — wenn nicht !!s.flags[P + "_done"] (`chal_tomi`)
+- +chal_tomi_no — wenn !!s.flags[P + "_done"] (`chal_tomi`)
 
 **Figuren (Anzahl Redezeilen):** tomi (123), livvie (4), anni (1), baylee (1), nathan (1)
 
@@ -216,6 +217,6 @@ Schnelle Händler-Patter, warm und komisch, mit kurzen Momenten, in denen das Gr
 - `bet_gideon` → `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“)
 - `bet_inya` → `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“)
 - `saw_counter` → `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“), Logik in 00-world.js
-- `rowan_commons_seen` → `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
+- `rowan_commons_seen` → `georgie_game` (Tag 1, „Fährspiel gegen Georgie“), `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
 - weiß `tomi_x_ground_floor` („He is working toward a ground-floor flat for somebody who has climbed…“) → `mn_tomi` (Tag 11, „Neben Tomi im Kino“)
 <!-- GEN:END -->

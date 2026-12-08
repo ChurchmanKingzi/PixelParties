@@ -48,7 +48,7 @@ Atemlose, aber ruhige Einbruchsszene; das Haus als angehaltene Zeit, nicht als G
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1795 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_scullery` — 58-arc1-inside.js:385 · ~1795 Wörter
+- `umb_scullery` — 58-arc1-inside.js:374 · ~1795 Wörter
 
 **Auslöser:**
 - Ereignis `umb_sc_go` → `umb_scullery` 22:00–23:20, wiederholbar
@@ -63,22 +63,22 @@ Atemlose, aber ruhige Einbruchsszene; das Haus als angehaltene Zeit, nicht als G
 - Auswahl
   - „"I'll keep watch."“ → +umb_lookout
   - „"I'm coming in."“
-- Auswahl [Option „The kitchen wall.“ › wenn !(s.flags || {})[k] › wenn !!(s.flags || {})[k]]
+- Auswahl [Option „"I'm coming in."“ › Option „The kitchen wall.“ › wenn !(s.flags || {})[k] › wenn …]
   - „"J. Hart. The sign over the Mulligan says J. Hart."“ → Rowan erfährt josie_x_umbra_first_year („The Umbra House kitchen rota, stopped nine years ago, has one name on it, four days runni…“); +umb_sc_jhart; Affection viktor +1 (Made the connection, quietly)
   - „Keep it to yourself for now.“
-- Auswahl [Option „The coat hooks in the hall.“ › wenn !(s.flags || {})[k]]
+- Auswahl [Option „"I'm coming in."“ › Option „The coat hooks in the hall.“ › wenn !(s.flags || {})[…]
   - „Take one of the jackets down.“ → +umb_took; Affection viktor -2 (Took a jacket off its hook)
   - „Leave them where they are.“
-- Auswahl [Option „The duel room.“ › wenn !(s.flags || {})[k]]
+- Auswahl [Option „"I'm coming in."“ › Option „The duel room.“ › wenn !(s.flags || {})[k]]
   - „Read the board. Who was winning?“
   - „Don't even lean over it.“
-- Auswahl
+- Auswahl [Option „"I'm coming in."“]
   - „The kitchen wall.“ (nur wenn !(s.flags || {})[k]) → +umb_sc_k; +umb_sc_rota_seen
   - „The common room.“ (nur wenn !(s.flags || {})[k]) → +umb_sc_c
   - „The coat hooks in the hall.“ (nur wenn !(s.flags || {})[k]) → +umb_sc_h
   - „The duel room.“ (nur wenn !(s.flags || {})[k]) → +umb_sc_d
   - „Go upstairs.“
-- Auswahl
+- Auswahl [Option „"I'm coming in."“]
   - „"Lift it off its hinges."“ (nur wenn !(s.flags || {})[k]) → +umb_sc_hinge; +umb_hinges_oiled
   - „"Who has the key?"“ (nur wenn !(s.flags || {})[k]) → +umb_sc_key
   - „Put your hand on the pale patch.“ (nur wenn !(s.flags || {})[k]) → +umb_sc_palm
@@ -88,17 +88,13 @@ Atemlose, aber ruhige Einbruchsszene; das Haus als angehaltene Zeit, nicht als G
 - +umb_sc_done
 - Rowan erfährt viktor_x_scullery („He gets into Umbra House by a loose scullery shutter behind the house, through a gap in t…“)
 - Affection viktor +1 (Kept watch)
-- +umbra_entered
-- Rowan erfährt rowan_x_inside_umbra („He has been inside Umbra House.“)
-- viktor erfährt von Rowan rowan_x_inside_umbra („He has been inside Umbra House.“)
-- +umb_saw_room9_door
 
 **Figuren (Anzahl Redezeilen):** viktor (17)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_sc_done` → Logik in 58-arc1-inside.js
-- `umb_lookout` → `umb_ghost_watch` (Tag 22, „Geisterwache auf dem Quad“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), `umb_hearing` (Tag 9–26, „Anhörung bei der Kanzlerin“), Logik in 58-arc1-inside.js, Logik in 59-arc1-door.js
-- `umbra_entered` → `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“), `umb_ghost_watch` (Tag 22, „Geisterwache auf dem Quad“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), `umb_hearing` (Tag 9–26, „Anhörung bei der Kanzlerin“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, +1
+- `umb_lookout` → `umb_ghost_watch` (Tag 22, „Geisterwache auf dem Quad“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), Logik in 58-arc1-inside.js
+- `umbra_entered` → `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“), `umb_ghost_watch` (Tag 22, „Geisterwache auf dem Quad“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, Logik in 59-arc1-door.js
 - `umb_took` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
 - `umb_saw_room9_door` → `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“)
 - `umb_hinges_oiled` → `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“)

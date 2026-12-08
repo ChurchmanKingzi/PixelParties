@@ -30,7 +30,7 @@ Kein eigener Text.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~0 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `date_after` — 52b-mixer-dance.js:366 · ~0 Wörter
+- `date_after` — 52b-mixer-dance.js:403 · ~0 Wörter
 
 **Auslöser:**
 - aufgerufen von `bf_embers` in `bf_embers` (Tag 5, „Glut“)
@@ -47,5 +47,5 @@ Kein eigener Text.
 **Figuren (Anzahl Redezeilen):** —
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `date_after_done` → `bf_embers` (Tag 5, „Glut“)
+- `date_after_done` → `bf_embers` (Tag 5, „Glut“), `mn_pippa` (Tag 11, „Neben Pippa im Kino“)
 <!-- GEN:END -->

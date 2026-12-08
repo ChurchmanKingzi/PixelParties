@@ -52,12 +52,12 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (9, zusammen ~2225 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (9, zusammen ~2249 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `rl_tm_inya` — 97t-rally-teams.js:468 · ~372 Wörter
 - `rl_tm_gideon` — 97t-rally-teams.js:501 · ~537 Wörter
-- `rl_tm_magnus` — 97t-rally-teams.js:541 · ~396 Wörter
-- `rl_tm_georgie` — 97t-rally-teams.js:575 · ~352 Wörter
-- `rl_tm_jessica` — 97t-rally-teams.js:603 · ~304 Wörter
+- `rl_tm_magnus` — 97t-rally-teams.js:541 · ~420 Wörter
+- `rl_tm_georgie` — 97t-rally-teams.js:577 · ~352 Wörter
+- `rl_tm_jessica` — 97t-rally-teams.js:605 · ~304 Wörter
 - `rl_tm_branden` — 97t-rally-teams.js · ~60 Wörter
 - `rl_tm_fiona` — 97t-rally-teams.js · ~69 Wörter
 - `rl_tm_tobias` — 97t-rally-teams.js · ~49 Wörter
@@ -92,8 +92,9 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 - … und 47 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `rowan_beat_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]
-- `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Niederlage]
+- `rowan_beat_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg]
+- `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Niederlage]
+- `or_magnus_ranked` ← `or_magnus` (Tag 2, „Magnus fordert das erste Ranked-Duell“) [wenn nicht !f(s) › wenn nicht !INRANGE(s) › wenn nicht !s.flags[k] › …]
 
 **Entscheidungen des Spielers:**
 - keine
@@ -118,7 +119,7 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 - +rl_tm_georgie (`rl_tm_georgie`)
 - +rl_tm_jessica (`rl_tm_jessica`)
 
-**Figuren (Anzahl Redezeilen):** inya (11), magnus (7), ashton (6), gideon (6), noor (6), livvie (5), freya (5), jessica (5), branden (5), fiona (5), tobias (5), sammy (5), baylee (4), sunny (4), victoria (4), georgie (4), anni (3), marit (3), nathan (3), eberhart (2), pippa (2), trixie (1), teobalt (1), hedda (1), leona (1)
+**Figuren (Anzahl Redezeilen):** inya (11), magnus (9), ashton (6), gideon (6), noor (6), livvie (5), freya (5), jessica (5), branden (5), fiona (5), tobias (5), sammy (5), baylee (4), sunny (4), victoria (4), georgie (4), anni (3), marit (3), nathan (3), eberhart (2), pippa (2), trixie (1), teobalt (1), hedda (1), leona (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

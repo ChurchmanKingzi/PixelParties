@@ -32,7 +32,7 @@ Mütterlich, resolut, liebevoll-befehlend; Küchengeräusche, Boleros im Radio. 
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~154 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `isle_odalys` — 40-island.js:36 · ~88 Wörter
+- `isle_odalys` — 40-island.js:27 · ~88 Wörter
 - `chal_odalys` — 46-isle-challenge.js:384 · ~66 Wörter
 
 **Auslöser:**
@@ -42,18 +42,19 @@ Mütterlich, resolut, liebevoll-befehlend; Küchengeräusche, Boleros im Radio. 
 - `had_lunch` ← `row_lunch` (Tag 1, „Mittagessen bei Mama Odalys“)
 
 **Entscheidungen des Spielers:**
-- `isle_odalys` Auswahl
+- `isle_odalys` Auswahl [wenn nicht !had_lunch && s.minutes < 840 › wenn isle_odalys_asked]
   - „Sit down and peel.“ → Rowan erfährt odalys_4 („She sings while she cooks and expects harmony from whoever is peeling.“); +isle_odalys_peeled
   - „Ask whether she plays cards.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „"Six o'clock. I'll be there."“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- +isle_odalys_asked (`isle_odalys`)
-- Rowan erfährt odalys_3 („The wooden spoon is for stirring, pointing and, in theory, discipline.“) (`isle_odalys`)
-- Rowan erfährt odalys_habit („'mijo' or 'mija' for whoever is in front of her“), odalys_2 („She knows who has not eaten, who has not slept and who has been crying.“) (`isle_odalys`)
-- Rowan erfährt odalys_x_dominoes („She plays dominoes, not cards, and wins, and nobody asks how.“) (`chal_odalys`)
-- Notiz odalys: „Plays dominoes, not cards, and wins.“ (`chal_odalys`)
-- +chal_odalys_no (`chal_odalys`)
+- +isle_odalys_asked — wenn nicht !had_lunch && s.minutes < 840 › wenn nicht isle_odalys_asked (`isle_odalys`)
+- Rowan erfährt odalys_3 („The wooden spoon is for stirring, pointing and, in theory, discipline.“) — wenn nicht !had_lunch && s.minutes < 840 › wenn isle_odalys_asked (`isle_odalys`)
+- Rowan erfährt odalys_habit („'mijo' or 'mija' for whoever is in front of her“), odalys_2 („She knows who has not eaten, who has not slept and who has been crying.“) — wenn nicht !had_lunch && s.minutes < 840 › wenn isle_odalys_asked (`isle_odalys`)
+- Rowan erfährt odalys_x_dominoes („She plays dominoes, not cards, and wins, and nobody asks how.“) — wenn nicht !!s.flags[P + "_done"] (`chal_odalys`)
+- Notiz odalys: „Plays dominoes, not cards, and wins.“ — wenn nicht !!s.flags[P + "_done"] (`chal_odalys`)
+- +chal_odalys_no — wenn nicht !!s.flags[P + "_done"] (`chal_odalys`)
+- +chal_odalys_no — wenn !!s.flags[P + "_done"] (`chal_odalys`)
 
 **Figuren (Anzahl Redezeilen):** odalys (6)
 

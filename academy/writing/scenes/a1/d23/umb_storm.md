@@ -39,7 +39,7 @@ Gemeinschaftliches Chaos voller Wärme, dann ein stilles Kammerspiel zwischen Zw
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1000 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_storm` — 58-arc1-inside.js:880 · ~1000 Wörter
+- `umb_storm` — 58-arc1-inside.js:869 · ~1000 Wörter
 
 **Auslöser:**
 - Ereignis `umb_storm` → `umb_storm`, Tag 23 18:45–21:00
@@ -58,11 +58,11 @@ Gemeinschaftliches Chaos voller Wärme, dann ein stilles Kammerspiel zwischen Zw
   - „Find the hammer.“ → Affection baylee +1 (Found the hammer)
   - „Take a saucepan and bail.“ → Affection inya +1 (Bailed without being asked)
   - „Help Nathan narrate.“ → Affection nathan +1 (Co-commentated the storm)
-- Auswahl
+- Auswahl [wenn nicht !STORM_V(s)]
   - „"You sound different when you read him."“ → Affection viktor +2 (Noticed, and asked gently)
   - „"What about your mother?"“ → Rowan erfährt viktor_x_mother_socks („His mother signed the Academy's settlement because she was told to; she sends him socks. …“); Affection viktor +1 (Asked about his mother)
   - „Make the cocoa. Don't talk.“ → Affection viktor +1 (Brought cocoa and didn't talk)
-- Auswahl [wenn f.every(g => g(s))]
+- Auswahl [wenn nicht !STORM_V(s) › wenn f.every(g => g(s))]
   - „"My hands shake at a real table. Every time, until the first card's down."“ (nur wenn !HEARD(s, "viktor", "rowan_x_hands_shake")) → viktor erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“); +umb_secret_paid; Affection viktor +2 (Traded a secret)
   - „"Online I'm Best_Tarleinn. Top ten."“ (nur wenn !HEARD(s, "viktor", "rowan_x_online_handle")) → viktor erfährt von Rowan rowan_x_online_handle („Online he plays as Best_Tarleinn and sits in the top ten of the ladder.“); +umb_secret_paid; Affection viktor +2 (Traded a secret)
   - „"My aunt leaves the light on over her laundromat until I'm home. She says she forgets."“ (nur wenn !HEARD(s, "viktor", "rowan_1")) → viktor erfährt von Rowan rowan_1 („Raised by his aunt Dee above her laundromat in a rainy northern port town.“); +umb_secret_paid; Affection viktor +2 (Traded a secret)
@@ -70,8 +70,8 @@ Gemeinschaftliches Chaos voller Wärme, dann ein stilles Kammerspiel zwischen Zw
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +umb_storm_done
-- +umb_storm_viktor
-- Rowan erfährt viktor_x_reads_aloud („He reads his father's handwriting aloud, and his accent changes when he does: 'I learned …“)
+- +umb_storm_viktor — wenn nicht !STORM_V(s)
+- Rowan erfährt viktor_x_reads_aloud („He reads his father's handwriting aloud, and his accent changes when he does: 'I learned …“) — wenn nicht !STORM_V(s)
 
 **Figuren (Anzahl Redezeilen):** viktor (13), baylee (2), odalys (2), nathan (1), inya (0)
 

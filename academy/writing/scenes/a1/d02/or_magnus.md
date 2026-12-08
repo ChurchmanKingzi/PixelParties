@@ -56,23 +56,25 @@ Trocken und kompetitiv. Magnus spricht mit dem Tablet statt mit Rowan, Zahlen er
 - $duelw_w_magnus ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht !f(s) › wenn nicht !INRANGE(s)]
   - „"Now. Ranked."“ → +or_magnus_now
   - „"Not before Orientation. This week, though. On the board."“ → +or_magnus_later; Notiz magnus: „Wants a ranked game against you on the official board, 'this week'. No date set.“
   - „"Not today, Magnus."“ → Affection magnus -1 (Turned down his first ranked challenge)
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +or_magnus_asked
-- Rowan erfährt magnus_x_rival_rowan („He means to beat Rowan on the official ladder board, never off the record.“)
-- +or_magnus_ranked — Sieg
-- Notiz magnus: „Lost the first ranked game of the season to you on the Terraces, on the opening morning.“ — Sieg
-- +or_magnus_ranked — Niederlage
-- Notiz magnus: „Beat you in the first ranked game of the season on the opening morning; he listened for t…“ — Niederlage
-- magnus, zeynep bezeugen magnus_x_first_ranked („He challenged Rowan to the first ranked game of Season 1 on the openi…“)
-- Rowan erfährt magnus_x_first_ranked („He challenged Rowan to the first ranked game of Season 1 on the opening morning and playe…“)
+- Rowan erfährt magnus_x_rival_rowan („He means to beat Rowan on the official ladder board, never off the record.“) — wenn nicht !f(s) › wenn nicht !INRANGE(s)
+- +or_magnus_ranked — wenn nicht !f(s) › wenn nicht !INRANGE(s) › wenn nicht !s.flags[k] › wenn nicht s.vars.dp_back === 1 › Sieg
+- Notiz magnus: „Lost the first ranked game of the season to you on the Terraces, on the opening morning.“ — wenn nicht !f(s) › wenn nicht !INRANGE(s) › wenn nicht !s.flags[k] › wenn nicht s.vars.dp_back === 1 › Sieg
+- +or_magnus_ranked — wenn nicht !f(s) › wenn nicht !INRANGE(s) › wenn nicht !s.flags[k] › wenn nicht s.vars.dp_back === 1 › Nieder…
+- Notiz magnus: „Beat you in the first ranked game of the season on the opening morning; he listened for t…“ — wenn nicht !f(s) › wenn nicht !INRANGE(s) › wenn nicht !s.flags[k] › wenn nicht s.vars.dp_back === 1 › Nieder…
+- magnus, zeynep bezeugen magnus_x_first_ranked („He challenged Rowan to the first ranked game of Season 1 on the openi…“) — wenn nicht !f(s) › wenn nicht !INRANGE(s) › wenn nicht !s.flags[k] › wenn nicht s.vars.dp_back === 1
+- Rowan erfährt magnus_x_first_ranked („He challenged Rowan to the first ranked game of Season 1 on the opening morning and playe…“) — wenn nicht !f(s) › wenn nicht !INRANGE(s) › wenn nicht !s.flags[k] › wenn nicht s.vars.dp_back === 1
+- Rowan erfährt magnus_x_rival_rowan („He means to beat Rowan on the official ladder board, never off the record.“) — wenn nicht !f(s) › wenn !INRANGE(s)
 
 **Figuren (Anzahl Redezeilen):** magnus (14), zeynep (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `or_magnus_ranked` → Freetime magnus
+- `or_magnus_later` → `bt_fetch` (Tag 2, „Abholung zum ersten Battle-Team-Training“)
+- `or_magnus_ranked` → `bt_fetch` (Tag 2, „Abholung zum ersten Battle-Team-Training“), Freetime magnus, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 <!-- GEN:END -->

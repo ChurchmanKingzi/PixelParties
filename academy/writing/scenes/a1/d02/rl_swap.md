@@ -40,16 +40,16 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 - nichts
 
 **Entscheidungen des Spielers:**
-- „Josie plays your rally deck, you play hers. You can come back as often as you like.“
+- „Josie plays your rally deck, you play hers. You can come back as often as you like.“ [wenn nicht RL.has(s, "swap") › wenn nicht !RL.open(s, "swap")]
   - „Swap decks and play.“
   - „Later.“
-- „One card from Josie's shoebox goes into your rally box.“ [Sieg › wenn (st(s).offer || []).length > 0]
+- „One card from Josie's shoebox goes into your rally box.“ [wenn nicht RL.has(s, "swap") › wenn nicht !RL.open(s, "swap") › Sieg › wenn (st(s).offer …]
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- lernt josie kennen (Josie) — wenn !f(s)
+- lernt josie kennen (Josie) — wenn nicht RL.has(s, "swap") › wenn nicht !RL.open(s, "swap") › wenn !RL.sst(s, "swap").seen › wenn !f(s)
 
 **Figuren (Anzahl Redezeilen):** josie (16), ashton (4), victoria (3)
 

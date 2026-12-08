@@ -56,7 +56,7 @@ Ein triumphaler, warmer Abend auf dem Marktplatz, der vom Kupfer- ins Blaulicht 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1647 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_finale` — 97t-rally-teams.js:663 · ~1647 Wörter
+- `rl_finale` — 97t-rally-teams.js:665 · ~1647 Wörter
 
 **Auslöser:**
 - Ereignis `rl_finale_call` → `rl_finale`, Tag 2
@@ -64,8 +64,8 @@ Ein triumphaler, warmer Abend auf dem Marktplatz, der vom Kupfer- ins Blaulicht 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `follow_ashton` ← (Motor/Hülle oder nie gesetzt)
 - `follow_victoria` ← (Motor/Hülle oder nie gesetzt)
-- `lw_heard` ← System 96-travel.js [Option „"I heard you can get an Island Pass here."“ › wenn (o.repeat …]; System 96-travel.js [Option „"What happened to the cart?"“ › wenn (o.repeat || !(s.flags |…]
-- `pass_got` ← System 96-travel.js [Option „"I heard you can get an Island Pass here."“ › wenn (o.repeat …]
+- `lw_heard` ← System 96-travel.js [wenn nicht !open(s) › Option „"I heard you can get an Island Pass her…]; System 96-travel.js [wenn nicht !open(s) › Option „"What happened to the cart?"“ › wenn (o…]
+- `pass_got` ← System 96-travel.js [wenn nicht !open(s) › Option „"I heard you can get an Island Pass her…]
 - `rl_done` ← (Motor/Hülle oder nie gesetzt)
 - `town_shops_open` ← (Motor/Hülle oder nie gesetzt)
 

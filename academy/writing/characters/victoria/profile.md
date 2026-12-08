@@ -117,71 +117,71 @@ Victoria ist genau, was sie sagt: eine Dame, die sich aus den Romanen ihrer vers
 
 ### Kennenlernen (`met_victoria`)
 
-- **Sicher** kennengelernt in: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“). Ab dann stellt sich Victoria Capulet **nie wieder vor**.
-- Möglich auch in: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“), Freetime victoria, `rl_start` (Tag 2, „Auslosung der Rallye-Teams auf dem Market Square“)
+- Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_victoria` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
+- Möglich auch in: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime victoria, `rl_start` (Tag 2, „Auslosung der Rallye-Teams auf dem Market Square“)
 
 ### Was Rowan über Victoria Capulet erfahren kann (60 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
-- `victoria_habit` [habit] referring to what 'a lady' does or does not do, as a rule she is consulting rather than a boast — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „Ask about her sister.“ › wenn !chat_victoria_2 && victoria_said_sister …]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“); Freetime victoria [Option „"Why a card?"“]
+- `victoria_habit` [habit] referring to what 'a lady' does or does not do, as a rule she is consulting rather than a boast — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn !!s.flags[P + "_done"]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `victoria_x_anime` [hobby] She knows the old anime with beautiful dresses and watched them for the dresses; she describes the plots as 'eventful'. — **offen**
-- `victoria_x_counts` [habit] She counts what she looks at, such as the forty-one palm trees on the nearest slope, because she wishes to know. — **sicher**: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `victoria_x_counts` [habit] She counts what she looks at, such as the forty-one palm trees on the nearest slope, because she wishes to know. — *möglich*: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_victoria)]
 - `victoria_x_dorm` [history] She lives in Rare Hall. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
-- `victoria_x_followed_ophelia` [family, tief] She followed her sister Ophelia to the Academy, and would like, one day, to be 'the one who is somewhere near'. — *möglich*: Freetime victoria [Option „"Your sister looks out for you."“ › wenn f.some(g => g(s))]
-- `victoria_x_lemon` [history] The best thing she has seen at sea was a lemon floating alone, far from any tree. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"The thing in the water that had no business there. What was it?"“ › we…]
-- `victoria_x_lets_ophelia_believe` [relation, tief] She lets her sister Ophelia believe she has not seen her 'being somewhere near', and has for eleven years: 'It is a gift.' — *möglich*: Freetime victoria [wenn s.day === d › Option „"Your sister's two logs back."“ › wenn KNOWS(s, k)]
-- `victoria_x_one_thing` [habit] She speaks slowly and exactly, and answers one thing at a time. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“); `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn !met_victoria]
-- `victoria_x_ophelia_protects` [relation] Her sister Ophelia has told her to say her name if anybody is unkind. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „Ask about her sister.“ › wenn !chat_victoria_2 && victoria_said_sister]; Freetime victoria [Option „"How's your sister?"“ › wenn !!(s.flags || {})[k]]
-- `victoria_x_parasol` [habit] She carries a lace parasol for the sun, and in case the sea tries anything. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"Is that for the sun, or in case the sea tries anything?"“]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"Hey, you, in the lace! What's the story with the parasol? Does it come…]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"The parasol. Do you ever put it down?"“ › wenn !chat_victoria_4 && !vi…]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"The parasol. You're already under an awning."“ › wenn !chat_victoria_4…]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); +2
-- `victoria_x_practices_jokes` [habit] She practices jokes, because she has been told that she does not make them. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"Excuse me. I'm Rowan. Is it all right if I sit with you for a moment? …]
-- `victoria_x_rare_hall` [history] She lives in Rare Hall, room 203. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“); Freetime victoria
-- `victoria_x_refused_lunch` [history] She was not meant to come to the Academy, and refused luncheon for nine days until she was allowed. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „Ask about her sister.“ › wenn !chat_victoria_2 && victoria_said_sister …]
-- `victoria_x_remembers_colors` [skill] She remembers exactly which blue anything was; she found Eloise's line on the board from across the Quad. — *möglich*: Freetime eloise; Freetime eloise [wenn s.day === d]; Freetime victoria [Option „"Did you enjoy any of it?"“]
-- `victoria_x_roommate_pippa` [relation] Her roommate is Pippa Lund, who writes her day on a card. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“); Freetime victoria
-- `victoria_x_silent_minute` [skill] In Voice and Stage Presence she stood the silent minute on stage as though she had waited all her life to be allowed. — *möglich*: Freetime cas [wenn s.day === d]; Freetime victoria [wenn s.day === d]
-- `victoria_x_tea_jessica` [relation] She takes tea with Jessica Montclair on Sundays at four, who speaks to her as a lady. — *möglich*: Freetime victoria [wenn s.day === d]
-- `victoria_x_watches_wake` [hobby] She watches the place where the wake becomes the sea: "a decision, not a line." — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"What are you looking at, out there? If it's all right to ask."“ › wenn…]
+- `victoria_x_followed_ophelia` [family, tief] She followed her sister Ophelia to the Academy, and would like, one day, to be 'the one who is somewhere near'. — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `victoria_x_lemon` [history] The best thing she has seen at sea was a lemon floating alone, far from any tree. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]
+- `victoria_x_lets_ophelia_believe` [relation, tief] She lets her sister Ophelia believe she has not seen her 'being somewhere near', and has for eleven years: 'It is a gift.' — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `victoria_x_one_thing` [habit] She speaks slowly and exactly, and answers one thing at a time. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht isle_victoria_done › wenn !met_victoria]
+- `victoria_x_ophelia_protects` [relation] Her sister Ophelia has told her to say her name if anybody is unkind. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `victoria_x_parasol` [habit] She carries a lace parasol for the sun, and in case the sea tries anything. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria › Option „"Is that for the sun, or in case the sea trie…]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria › Option „"Hey, you, in the lace! What's the story with…]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“); +1
+- `victoria_x_practices_jokes` [habit] She practices jokes, because she has been told that she does not make them. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria › Option „"Excuse me. I'm Rowan. Is it all right if I s…]
+- `victoria_x_rare_hall` [history] She lives in Rare Hall, room 203. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `victoria_x_refused_lunch` [history] She was not meant to come to the Academy, and refused luncheon for nine days until she was allowed. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]
+- `victoria_x_remembers_colors` [skill] She remembers exactly which blue anything was; she found Eloise's line on the board from across the Quad. — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `victoria_x_roommate_pippa` [relation] Her roommate is Pippa Lund, who writes her day on a card. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht isle_victoria_done]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `victoria_x_silent_minute` [skill] In Voice and Stage Presence she stood the silent minute on stage as though she had waited all her life to be allowed. — *möglich*: Freetime cas [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `victoria_x_tea_jessica` [relation] She takes tea with Jessica Montclair on Sundays at four, who speaks to her as a lady. — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `victoria_x_watches_wake` [hobby] She watches the place where the wake becomes the sea: "a decision, not a line." — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]
 - `victoria_1` [trait] She wears a ruffled dress instead of the uniform and has a signed dispensation for it. — *möglich*: `stern_first` (Tag 1, „Erster Gang zum Achterdeck“)
-- `victoria_2` [trait] She sits on the same bench on the quad at the same hour each day, looking at nothing in particular. — *möglich*: Freetime ophelia [wenn s.day % 2 === 1]; Freetime victoria
-- `victoria_3` [trait] As a commentator she describes the pictures on the cards and has never once said who is winning. — *möglich*: Freetime victoria [wenn s.day === d]; Freetime victoria
+- `victoria_2` [trait] She sits on the same bench on the quad at the same hour each day, looking at nothing in particular. — *möglich*: Freetime ophelia [wenn nicht !s.flags["met_" + id] › wenn at(id, s) === k › wenn s.day % 2 === 1]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `victoria_3` [trait] As a commentator she describes the pictures on the cards and has never once said who is winning. — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `victoria_4` [trait] She is, by a distance, the lowest-ranked player on the ladder and is perfectly content there. — **offen**
-- `victoria_5` [trait] Her roommate writes the day's times on a card by the door, and Victoria follows it to the minute. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“); Freetime victoria; Freetime pippa; Freetime victoria [wenn s.day === d]; Freetime victoria [Option „"Is the card still every night?"“]
-- `victoria_6` [trait] Her ribbons are a different color for each day of the week, and a wrong one upsets her whole day. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"The ribbons. Are they chosen, or do they just match?"“ › wenn !chat_vi…]; Freetime eloise [wenn s.day === d]; Freetime victoria [wenn s.day === d]
-- `victoria_7` [trait] She can describe from memory the artwork of every card she has ever seen, down to the brushwork. — *möglich*: Freetime victoria [Option „"Describe a card for me. Any card."“]
-- `victoria_8` [trait] Her older sister is a second-year here and is never far away, though the two are rarely seen speaking. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“); Freetime ophelia; Freetime victoria; Freetime pippa [wenn s.day === d]; Freetime victoria [Option „"Your sister looks out for you."“ › wenn f.some(g => g(s))]; +1
-- `victoria_9` [trait] Loud rooms, flickering holograms and sudden touch are painful to her, and she will simply leave. — *möglich*: Freetime pippa; Freetime victoria; Freetime pippa [Option „"What's Rare Hall like?"“]
-- `victoria_10` [trait] She has never been asked what she wants, only what she needs. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"The second floor. Then you might get a view of something."“]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"Did you choose the bench, or did she?"“]
-- `victoria_x_looks_beside` [trait] She does not look at you; she looks just next to you, which Pippa thinks is the kindest thing. — *möglich*: Freetime pippa [Option „"What did you look at, up there?"“]; Freetime victoria
-- `victoria_x_as_long_as_liked` [event] At the Bonfire Mixer she found out that 'as long as I like' is one hour and fifty minutes, and had Pippa write it down. — *möglich*: Freetime victoria [wenn s.day === d]
-- `victoria_x_chose_end_of_row` [event] On her first evening she chose something for her own card: 'the end of a row' at Orientation, and sat there three hours without moving. — *möglich*: `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn s.vars.or_seat === k]; Freetime pippa; Freetime pippa [wenn s.minutes >= h * 60]; Freetime victoria; Freetime victoria [wenn s.minutes >= h * 60]
-- `victoria_x_pigeon_coat` [event] She is having a coat made at Maison Topdeck in a cloth the color of a pigeon's neck when it turns, and asked for it to take a long time (eleven weeks). — *möglich*: Freetime victoria [wenn s.day === d]; Freetime victoria [Option „"Pigeon's neck. That's a good color."“ › wenn s.day === d]
-- `victoria_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“); Freetime cas; Freetime eloise; Freetime victoria
-- `victoria_x_placement_r1` [event] She lost to Pippa in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); Freetime victoria
-- `victoria_x_placement_r2` [event] She lost to Cas in her second placement game. — *möglich*: `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“); Freetime victoria
-- `victoria_x_writes_on_card` [event] She has begun writing on Pippa's card in her own hand: 'enjoyed: beach', then 'Fountain, four o'clock'. — *möglich*: Freetime victoria [Option „"Are you enjoying it?"“]; Freetime victoria [Option „"Is the card still every night?"“]
-- `victoria_x_beaches` [opinion] She says beaches are for people who enjoy sand. — *möglich*: Freetime ophelia
-- `victoria_x_how_quaint` [opinion] Told by Nathan that Rowan was the Wildcard, she said 'how quaint', nicely. — *möglich*: `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"What did the eleven say?"“]
-- `victoria_want` [want, tief] To be allowed to choose something for herself and have it stand. — *möglich*: Freetime victoria
-- `victoria_x_fountain_club` [want] She would found 'a club for sitting by the fountain at four', with very few members and no meetings, and be its president. — *möglich*: Freetime victoria [Option „"Is there a club you'd want, if it were quiet?"“]
-- `victoria_x_fountain_four` [want, tief] Given anything for her card, she would choose: 'Fountain. Four o'clock. Alone, but with somebody arriving at a quarter past.' — *möglich*: Freetime victoria [Option „"What would you put on it, if you could have anything?"“]
-- `victoria_fear` [fear, tief] A day with no card by the door — being left somewhere without knowing what comes next. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"What happens when the card runs out?"“]; Freetime victoria [Option „"Why a card?"“]
-- `victoria_like_1` [like] Being told plans in advance, with times — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“)
+- `victoria_5` [trait] Her roommate writes the day's times on a card by the door, and Victoria follows it to the minute. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht isle_victoria_done]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht !!s.flags[P + "_done"] › wenn victoria_game_after_docks › wenn nicht…]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht victoria_game_after_docks]; Freetime victoria [wenn nicht !s.flags["met_" + id] › wenn nicht at(id, s) === k › wenn at(id, s) …]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; +4
+- `victoria_6` [trait] Her ribbons are a different color for each day of the week, and a wrong one upsets her whole day. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `victoria_7` [trait] She can describe from memory the artwork of every card she has ever seen, down to the brushwork. — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `victoria_8` [trait] Her older sister is a second-year here and is never far away, though the two are rarely seen speaking. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria]; Freetime ophelia [wenn !s.flags["met_" + id]]; Freetime victoria [wenn nicht !s.flags["met_" + id] › wenn at(id, s) === k]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; +2
+- `victoria_9` [trait] Loud rooms, flickering holograms and sudden touch are painful to her, and she will simply leave. — *möglich*: Freetime pippa [wenn nicht !s.flags["met_" + id] › wenn nicht at(id, s) === k › wenn nicht at(i…]; Freetime victoria [wenn !s.flags["met_" + id]]; Freetime victoria [wenn nicht !s.flags["met_" + id] › wenn at(id, s) === k]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `victoria_10` [trait] She has never been asked what she wants, only what she needs. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria › Option „"The second floor. Then you might get a view …]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht isle_victoria_done › Option „"Did you choose the bench, or did she?"“]
+- `victoria_x_looks_beside` [trait] She does not look at you; she looks just next to you, which Pippa thinks is the kindest thing. — *möglich*: Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})["met_" + id]]; Freetime victoria [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]; Freetime victoria [wenn !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn !(s.flags …]
+- `victoria_x_as_long_as_liked` [event] At the Bonfire Mixer she found out that 'as long as I like' is one hour and fifty minutes, and had Pippa write it down. — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `victoria_x_chose_end_of_row` [event] On her first evening she chose something for her own card: 'the end of a row' at Orientation, and sat there three hours without moving. — *möglich*: `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `victoria_x_pigeon_coat` [event] She is having a coat made at Maison Topdeck in a cloth the color of a pigeon's neck when it turns, and asked for it to take a long time (eleven weeks). — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `victoria_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime cas [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `victoria_x_placement_r1` [event] She lost to Pippa in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `victoria_x_placement_r2` [event] She lost to Cas in her second placement game. — *möglich*: `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `victoria_x_writes_on_card` [event] She has begun writing on Pippa's card in her own hand: 'enjoyed: beach', then 'Fountain, four o'clock'. — *möglich*: Freetime victoria [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `victoria_x_beaches` [opinion] She says beaches are for people who enjoy sand. — *möglich*: Freetime ophelia [wenn nicht !s.flags["met_" + id] › wenn nicht !!s.flags[seen]]
+- `victoria_x_how_quaint` [opinion] Told by Nathan that Rowan was the Wildcard, she said 'how quaint', nicely. — *möglich*: `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn nicht !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › wenn ship_k…]
+- `victoria_want` [want, tief] To be allowed to choose something for herself and have it stand. — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `victoria_x_fountain_club` [want] She would found 'a club for sitting by the fountain at four', with very few members and no meetings, and be its president. — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `victoria_x_fountain_four` [want, tief] Given anything for her card, she would choose: 'Fountain. Four o'clock. Alone, but with somebody arriving at a quarter past.' — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `victoria_fear` [fear, tief] A day with no card by the door — being left somewhere without knowing what comes next. — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht isle_victoria_done › Option „"What happens when the card runs out?"“]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `victoria_like_1` [like] Being told plans in advance, with times — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria]
 - `victoria_like_2` [like] Being asked what she wants and then getting exactly that — **offen**
-- `victoria_like_3` [like] Beautiful card art, discussed seriously — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“); `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Sieg]; Freetime victoria [Option „"Did you enjoy any of it?"“]
-- `victoria_like_4` [like] Quiet, benches, fountains, soft cloth — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „Sit beside her, watch the wake, and say nothing at all.“ › wenn !victor…]; Freetime victoria [Option „Sit on the left side of the bench and say nothing.“]
-- `victoria_like_5` [like] Good manners: an arm offered, a door held, a hat lifted — *möglich*: Freetime victoria [Option „Offer her your arm. "Walk down to the water? Shoes on."“]
+- `victoria_like_3` [like] Beautiful card art, discussed seriously — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“); `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht !!s.flags[P + "_done"] › wenn victoria_game_after_docks › wenn nicht…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `victoria_like_4` [like] Quiet, benches, fountains, soft cloth — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „Sit beside her, watch the wake, and say nothing at all.“ › wenn !victor…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `victoria_like_5` [like] Good manners: an arm offered, a door held, a hat lifted — *möglich*: Freetime victoria [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
 - `victoria_like_6` [like] Being spoken to directly rather than through her sister — **offen**
 - `victoria_like_7` [like] Honest answers, including unwelcome ones — **offen**
 - `victoria_like_8` [like] Ribbons in the correct color — **offen**
-- `victoria_x_card_art` [like] She cares about the pictures on the cards more than about who is winning. — *möglich*: `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“); Freetime victoria [Option „"Which card did you like best today?"“]
-- `victoria_dislike_1` [dislike] Being touched without being asked — *möglich*: Freetime victoria [Option „Touch her shoulder to say hello.“]
-- `victoria_dislike_2` [dislike] Jokes at her expense, explained or not — *möglich*: Freetime victoria [wenn s.day === d › Option „"Sitting like that, you look like a doll somebody pu…]
-- `victoria_dislike_3` [dislike] Noise, crowds, flickering light — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"Would you play a game with me at some point? I'd like to see how you p…]; Freetime victoria; Freetime victoria [wenn s.day === d › Option „"Is the noise all right?"“]; Freetime victoria [wenn s.day === d]
-- `victoria_dislike_4` [dislike] Changed plans — *möglich*: Freetime victoria [Option „"Did you find your name on the board?"“ › Option „"Let's skip the tour …]; Freetime victoria [Option „"Change of plan. Come to the Night Market with me instead."“ › wenn s.d…]
-- `victoria_dislike_5` [dislike] Being spoken about as if absent — *möglich*: Freetime victoria [Option „Ask Pippa: "Is she always like this?"“]
-- `victoria_dislike_6` [dislike] Being hurried — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"Hey, you, in the lace! What's the story with the parasol? Does it come…]; Freetime victoria [Option „"Come on, the tours go at eleven. Hurry up."“ › wenn s.minutes < h * 60]
-- `victoria_dislike_7` [dislike] Anyone lying to her 'to be kind' — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"It'll all be organized. Don't worry about it."“]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"What are you looking at? If it's all right to ask."“ › wenn !chat_vict…]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"What are you looking at, out there? If it's all right to ask."“ › wenn…]; Freetime victoria [Option „"I'm sure your commentary was the best in the class."“ › wenn s.day ===…]; Freetime victoria [Option „"Are you enjoying it?"“ › Option „"You look like you're having the best…]
+- `victoria_x_card_art` [like] She cares about the pictures on the cards more than about who is winning. — *möglich*: `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `victoria_dislike_1` [dislike] Being touched without being asked — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `victoria_dislike_2` [dislike] Jokes at her expense, explained or not — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `victoria_dislike_3` [dislike] Noise, crowds, flickering light — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"Would you play a game with me at some point? I'd like to see how you p…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `victoria_dislike_4` [dislike] Changed plans — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `victoria_dislike_5` [dislike] Being spoken about as if absent — *möglich*: Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `victoria_dislike_6` [dislike] Being hurried — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria › Option „"Hey, you, in the lace! What's the story with…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `victoria_dislike_7` [dislike] Anyone lying to her 'to be kind' — *möglich*: `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria › Option „"It'll all be organized. Don't worry about it…]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime victoria [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
 - `victoria_secret` [secret, tief] Victoria Capulet is autistic — diagnosed at six, profoundly so in the ways that show: she depends on routine, on written times, on other people to manage food, laundry, money and directions; she does not read faces, does not lie and cannot follow a conversation with more than two people in it. She is also exactly what she says she is, a lady: she has built herself, out of her late mother's novels and a trunk of inherited dresses, a complete code of conduct that tells her what to do in situations nobody ever explained, and she follows it with total seriousness. The staring is not emptiness. She has an exact, involuntary visual memory, and when she sits on the bench she is looking at pictures — card art, mostly, turning it over in detail. She loves the game for its paintings and regards the rules as an eccentric frame around them. The Capulets are a threadbare old family from Wellbourne, an old spa town (father Edmund, an antiquarian bookseller who loves his daughters and cannot manage a household; mother Rosalind died when Victoria was ten). When Ophelia won a place here, Victoria stopped eating until she was allowed to follow; she auditioned for commentary by describing the art of a whole match from memory, and Chuck, who was on the panel, admitted her on the spot. He has never said why. She is the weakest player on the island, rank 144 of 144, and it does not trouble her.
 The cast protects her and the GM must too. Pippa (roommate, timetable, quiet advocate), Ophelia (from the background, fiercely), Jessica (who treats her as a fellow lady and is the only one who never talks down to her), Vivienne (who has realized her aesthetic commentary is oddly popular and guards her from being made a joke), Cas (who 'translates' on the desk), Georgie (they eat in the same quiet places). Nobody is to mock, trick or use her; a scene in which someone tries is a scene in which three people step in. She is not a child and resents being handled as one: the hard part of knowing her is telling help from management.
 What she notices (clues): the one Umbra Rare she has seen, behind glass, 'is painted with something that is not paint. The light sits on it wrongly.' The island's ordinary holograms 'have no brushwork'. And from Day 27, about a certain boy from the bungalows: 'He holds himself too still. There is no hurry in him anywhere. His shadow is late.' She says this aloud, in public, as an observation about lighting, and nobody listens. It finds her restful; she tells it its shadow is unpunctual and it apologizes. It can find no conflict with her — she offers none and wagers nothing — and as long as that holds, it never challenges her.
@@ -190,97 +190,97 @@ Romance (slow, gentle, wholly on her terms; she must never be taken advantage of
 
 ### Was Victoria Capulet über Rowan erfahren kann
 
-- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"What did the eleven say?"“]; **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
-- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“)
-- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn nicht !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › w…]
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria]
 - `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
-- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"What are you looking at? If it's all right to ask."“ › wenn …]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"What are you looking at, out there? If it's all right to ask…]
-- `rowan_x_freddie_jump` He held Freddie's jacket and told her to go when she dived off the ferry. — **sicher** `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht met_victoria]
+- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sist…]
+- `rowan_x_freddie_jump` He held Freddie's jacket and told her to go when she dived off the ferry. — `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [Option „"Go on, then. I'll hold the jacket."“]
 - `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
 - `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
 - `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
 - `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
 - `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
-- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime victoria
-- `cas_x_stage_minute` He cannot yet last Ms. Laurent's silent minute on stage: forty-one seconds, then fifty-three, before he descr… — Freetime victoria [wenn s.day === d]
-- `eloise_x_theater_banner` She painted the theater club's banner at the Club Fair instead of joining anything; her letters are not level. — Freetime victoria
-- `marit_x_theater_recruiter` She recruited for the theater club from a trunk at the Club Fair: eleven of its sixteen new members are hers. — Freetime victoria
+- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
+- `cas_x_stage_minute` He cannot yet last Ms. Laurent's silent minute on stage: forty-one seconds, then fifty-three, before he descr… — Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
+- `eloise_x_theater_banner` She painted the theater club's banner at the Club Fair instead of joining anything; her letters are not level. — Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
+- `marit_x_theater_recruiter` She recruited for the theater club from a trunk at the Club Fair: eleven of its sixteen new members are hers. — Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 
 ### Affection zu Rowan
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("victoria", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +2 → mindestens 10.
 - Quellen (69):
-  - +3 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Asked her plainly“ [Option „"Excuse me. I'm Rowan. Is it all right if I sit with you for a moment? …]
-  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Waited for her answer“ [Option „"Is that for the sun, or in case the sea tries anything?"“]
-  - -1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Hurried her“ [Option „"Hey, you, in the lace! What's the story with the parasol? Does it come…]
-  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Said he did not know“ [Option „"No. Mine doesn't say either."“]
-  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Labeled his guess“ [Option „"I'd guess somebody meets us and tells us where to go. But that's a gue…]
-  - -1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Called a guess a fact“ [Option „"It'll all be organized. Don't worry about it."“]
-  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Gave her something to want“ [Option „"The second floor. Then you might get a view of something."“]
+  - +3 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Asked her plainly“ [wenn nicht met_victoria › Option „"Excuse me. I'm Rowan. Is it all right if I s…]
+  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Waited for her answer“ [wenn nicht met_victoria › Option „"Is that for the sun, or in case the sea trie…]
+  - -1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Hurried her“ [wenn nicht met_victoria › Option „"Hey, you, in the lace! What's the story with…]
+  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Said he did not know“ [wenn nicht met_victoria › Option „"No. Mine doesn't say either."“]
+  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Labeled his guess“ [wenn nicht met_victoria › Option „"I'd guess somebody meets us and tells us whe…]
+  - -1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Called a guess a fact“ [wenn nicht met_victoria › Option „"It'll all be organized. Don't worry about it…]
+  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Gave her something to want“ [wenn nicht met_victoria › Option „"The second floor. Then you might get a view …]
   - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Sat without talking“ [Option „Sit beside her, watch the wake, and say nothing at all.“ › wenn !victor…]
+  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Looked where she looked“ [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]
+  - -1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Said it had decided“ [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]
+  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Asked about her view“ [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]
+  - -1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Said it had decided“ [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]
+  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Looked where she looked“ [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]
+  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Asked about her view“ [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]
+  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Asked whose idea it was“ [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]
+  - -1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Thought I could not manage“ [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]
+  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Asked about her sister“ [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]
+  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Took her system seriously“ [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]
+  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Noticed the ribbons“ [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]
+  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Gave her a second lemon“ [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]
+  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Heard about the lemon“ [wenn nicht chat_victoria_1 && (chat_victoria_2 || !victoria_said_sister) && cha…]
   - +3 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Understood her deck“ [Option „"The ribbons, the lace, the parasol. Is the deck pretty things? Birds a…]
   - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Was kind about the Apple“ [Option „"The Golden Apple is the best card in it. Borrowing a Hero is a real pl…]
   - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Asked about the picture“ [Option „"And the Moonlight Butterfly? I'd have cut it. I suspect that's the wro…]
-  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Looked where she looked“ [Option „"What are you looking at? If it's all right to ask."“ › wenn !chat_vict…]
-  - -1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Said it had decided“ [Option „"What are you looking at? If it's all right to ask."“ › wenn !chat_vict…]
-  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Asked about her view“ [Option „"What are you looking at? If it's all right to ask."“ › wenn !chat_vict…]
-  - -1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Said it had decided“ [Option „"What are you looking at, out there? If it's all right to ask."“ › wenn…]
-  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Looked where she looked“ [Option „"What are you looking at, out there? If it's all right to ask."“ › wenn…]
-  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Asked about her view“ [Option „"What are you looking at, out there? If it's all right to ask."“ › wenn…]
-  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Asked whose idea it was“ [Option „Ask about her sister.“ › wenn !chat_victoria_2 && victoria_said_sister …]
-  - -1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Thought I could not manage“ [Option „Ask about her sister.“ › wenn !chat_victoria_2 && victoria_said_sister …]
-  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Asked about her sister“ [Option „Ask about her sister.“ › wenn !chat_victoria_2 && victoria_said_sister …]
-  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Took her system seriously“ [Option „"The ribbons. Are they chosen, or do they just match?"“ › wenn !chat_vi…]
-  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Noticed the ribbons“ [Option „"The ribbons. Are they chosen, or do they just match?"“ › wenn !chat_vi…]
-  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Gave her a second lemon“ [Option „"The thing in the water that had no business there. What was it?"“ › we…]
-  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Heard about the lemon“ [Option „"The thing in the water that had no business there. What was it?"“ › we…]
-  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Asked what she chose“ [Option „"Did you choose the bench, or did she?"“]
-  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Asked the right worry“ [Option „"What happens when the card runs out?"“]
-  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Remembered her bench“ [Option „"Is it as good as the bench on the ferry?"“ › wenn isle_victoria_knew]
-  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Kept his promise“ [Sieg]
-  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Kept his promise“ [Niederlage]
-  - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Asked about her stillness without teasing“ [wenn s.vars.or_seat === k › Option „"How long can you keep it up?"“]
+  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Asked what she chose“ [wenn nicht isle_victoria_done › Option „"Did you choose the bench, or did she?"“]
+  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Asked the right worry“ [wenn nicht isle_victoria_done › Option „"What happens when the card runs out?"“]
+  - +1 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Remembered her bench“ [wenn nicht isle_victoria_done › Option „"Is it as good as the bench on the ferr…]
+  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Kept his promise“ [wenn nicht !!s.flags[P + "_done"] › wenn victoria_game_after_docks › wenn nicht…]
+  - +2 `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) „Kept his promise“ [wenn nicht !!s.flags[P + "_done"] › wenn victoria_game_after_docks › wenn nicht…]
+  - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Asked about her stillness without teasing“ [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k › Option „"How long …]
   - +1 `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) „Respected the end of her row“ [wenn s.vars.or_seat === k › Option „"I won't be the first."“]
   - **+2** `rl_finale` (Tag 2, „Gauntlet und Siegerehrung der Town Rally“) „Won the Town Rally's Gauntlet board beside you“
-  - +1 Freetime pippa „Asked before reading her card“ [Option „"Can I hear what tomorrow's got?"“]
-  - +1 Freetime victoria „Asked whether she had enjoyed it“ [Option „"Did you enjoy any of it?"“]
-  - -2 Freetime victoria „Touched her without asking“ [Option „Touch her shoulder to say hello.“]
-  - +2 Freetime victoria „Sat with her without talking“ [Option „Sit on the left side of the bench and say nothing.“]
-  - -1 Freetime victoria „Told me to hold it back“ [Option „"Which card did you like best today?"“ › Option „"It's a nice idea, but…]
-  - +1 Freetime victoria „Asked after her sister“ [Option „"How's your sister?"“ › wenn !!(s.flags || {})[k]]
-  - -2 Freetime victoria „Spoke about her as if she weren't there“ [Option „Ask Pippa: "Is she always like this?"“]
-  - +1 Freetime victoria „Approved of her choice“ [Option „"The end of a row is a good choice."“]
-  - +2 Freetime victoria „Asked what she would like“ [Option „"What would you put on it, if you could have anything?"“]
-  - +1 Freetime victoria „Asked about the card gently“ [Option „"Why a card?"“]
-  - +1 Freetime victoria „Asked about her sister“ [Option „"Your sister looks out for you."“ › wenn f.some(g => g(s))]
-  - +1 Freetime victoria „Asked her opinion“ [Option „"What did you think of the Charter?"“ › wenn s.minutes >= h * 60]
-  - -1 Freetime victoria „Wanted to change the plan“ [Option „"Did you find your name on the board?"“ › Option „"Let's skip the tour …]
-  - -1 Freetime victoria „Hurried her“ [Option „"Come on, the tours go at eleven. Hurry up."“ › wenn s.minutes < h * 60]
-  - +2 Freetime victoria „Sat at the other end of my table“ [Option „"Mind if I sit at the other end of the table?"“]
-  - -1 Freetime victoria „Fussed over my breakfast“ [Option „"Want half my toast? You've barely eaten."“]
-  - +1 Freetime victoria „Asked about the card“ [Option „"What does the card say after that?"“]
-  - -1 Freetime victoria „Suggested Monday's color“ [Option „"Why not green? It'd suit you better."“]
-  - +1 Freetime victoria „Asked how I choose“ [Option „"How do you know when it's the right one?"“]
-  - +2 Freetime victoria „Helped me choose in the window light“ [Option „Hold the three up to the window light for her.“]
-  - -1 Freetime victoria „Told her a kind lie“ [Option „"I'm sure your commentary was the best in the class."“ › wenn s.day ===…]
-  - +1 Freetime victoria „Asked her to describe a card“ [Option „"Describe a card for me. Any card."“]
-  - +1 Freetime victoria „Called it a compliment“ [Option „"'A different program' sounds like a compliment."“ › wenn s.day === d]
-  - +1 Freetime victoria „Asked what she would want“ [Option „"Is there a club you'd want, if it were quiet?"“]
-  - +1 Freetime victoria „Asked instead of doing“ [Option „"Can I fetch you a leaflet from anywhere?"“]
-  - +1 Freetime victoria „Asked about the noise“ [wenn s.day === d › Option „"Is the noise all right?"“]
-  - +1 Freetime victoria „Noticed her sister“ [wenn s.day === d › Option „"Your sister's two logs back."“ › wenn KNOWS(s, k)]
-  - -1 Freetime victoria „Made a joke at her expense“ [wenn s.day === d › Option „"Sitting like that, you look like a doll somebody pu…]
-  - +1 Freetime victoria „Liked her number“ [wenn s.day === d › Option „"One hour fifty is a good number."“]
-  - -1 Freetime victoria „Changed her plans“ [Option „"Change of plan. Come to the Night Market with me instead."“ › wenn s.d…]
-  - +1 Freetime victoria „Liked the color“ [Option „"Pigeon's neck. That's a good color."“ › wenn s.day === d]
-  - +1 Freetime victoria „Suggested something she could manage“ [Option „"Ask Pippa to put one lantern on your card. Just one, from far away."“ …]
-  - +2 Freetime victoria „Offered her his arm“ [Option „Offer her your arm. "Walk down to the water? Shoes on."“]
-  - +1 Freetime victoria „Asked whether she was enjoying it“ [Option „"Are you enjoying it?"“]
-  - -1 Freetime victoria „Made it bigger to be kind“ [Option „"Are you enjoying it?"“ › Option „"You look like you're having the best…]
-  - +1 Freetime victoria „Took her words seriously“ [Option „"People should write down what you say."“]
-  - +1 Freetime victoria „Asked about the card“ [Option „"Is the card still every night?"“]
+  - +1 Freetime pippa „Asked before reading her card“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime victoria „Asked whether she had enjoyed it“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -2 Freetime victoria „Touched her without asking“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +2 Freetime victoria „Sat with her without talking“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -1 Freetime victoria „Told me to hold it back“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime victoria „Asked after her sister“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -2 Freetime victoria „Spoke about her as if she weren't there“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime victoria „Approved of her choice“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +2 Freetime victoria „Asked what she would like“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime victoria „Asked about the card gently“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime victoria „Asked about her sister“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime victoria „Asked her opinion“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -1 Freetime victoria „Wanted to change the plan“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -1 Freetime victoria „Hurried her“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +2 Freetime victoria „Sat at the other end of my table“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -1 Freetime victoria „Fussed over my breakfast“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime victoria „Asked about the card“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -1 Freetime victoria „Suggested Monday's color“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime victoria „Asked how I choose“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +2 Freetime victoria „Helped me choose in the window light“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -1 Freetime victoria „Told her a kind lie“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime victoria „Asked her to describe a card“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime victoria „Called it a compliment“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime victoria „Asked what she would want“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime victoria „Asked instead of doing“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime victoria „Asked about the noise“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+  - +1 Freetime victoria „Noticed her sister“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+  - -1 Freetime victoria „Made a joke at her expense“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+  - +1 Freetime victoria „Liked her number“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+  - -1 Freetime victoria „Changed her plans“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime victoria „Liked the color“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime victoria „Suggested something she could manage“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +2 Freetime victoria „Offered her his arm“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
+  - +1 Freetime victoria „Asked whether she was enjoying it“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
+  - -1 Freetime victoria „Made it bigger to be kind“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
+  - +1 Freetime victoria „Took her words seriously“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime victoria „Asked about the card“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -293,7 +293,7 @@ Romance (slow, gentle, wholly on her terms; she must never be taken advantage of
 - camille>victoria +2 ab Tag 10 „friends“: Keeps the side room dark and free for her on loud days, and has told the staff why.
 - victoria>pippa +1 ab Tag 1 „roommates“: Pippa writes the card. Pippa asks before she takes a photograph. Pippa is on the card herself, every day, at the top.
 - victoria>ophelia +4 ab Tag 0 „family“: Her elder sister, who is always somewhere near and never fusses. Victoria followed her here by refusing to eat until she was allowed.
-- victoria>vivienne +2 ab Tag 4 „protégé“: Ms Laurent says her commentary is 'a different program' and has forbidden anyone to laugh at it.
+- victoria>vivienne +2 ab Tag 4 „protégé“: Ms. Laurent says her commentary is 'a different program' and has forbidden anyone to laugh at it.
 - victoria>jessica +2 ab Tag 6 „friends“: Miss Montclair is a lady and speaks to her as one. They take tea on Sundays at four.
 - victoria>georgie +2 ab Tag 8 „friends“: Georgie also eats where it is quiet, and does not mind silence.
 - victoria>camille +2 ab Tag 10 „friends“: The nurse has a quiet room with a couch, and one may sit in it without being asked questions.
@@ -302,7 +302,7 @@ Romance (slow, gentle, wholly on her terms; she must never be taken advantage of
 - victoria>cas +1 ab Tag 4 „teammates“: Her partner on the student desk. He says what is happening so that she may say what it looks like.
 - victoria>eberhart +2 ab Tag 7 „friends“: He carried her parasol stand up two flights and bowed. By her code that makes him a gentleman; she says good afternoon to him at the same h…
 - victoria>eloise +2 ab Tag 10 „friends“: Miss Lafayette paints pictures that are finished. They sit together and do not speak, which is ideal.
-- victoria>lucas +2 ab Tag 6 „friends“: Mr Brennan is very tall and bends down to speak, which is considerate. He writes the start times on a card. She has allowed him the far end…
+- victoria>lucas +2 ab Tag 6 „friends“: Mr. Brennan is very tall and bends down to speak, which is considerate. He writes the start times on a card. She has allowed him the far en…
 - ophelia>victoria +4 ab Tag 0 „family“: Her younger sister, whom she has stood guard over since she was twelve — from the background, because Victoria cannot bear to be managed.
 - eberhart>victoria +2 ab Tag 7 „friends“: The young lady with the parasol requires that heavy things be carried and that nobody talk. He can do both.
 - eloise>victoria +2 ab Tag 10 „friends“: Victoria can tell her which blue it was from memory. Eloise has never met anyone so useful.
@@ -310,8 +310,8 @@ Romance (slow, gentle, wholly on her terms; she must never be taken advantage of
 - lucas>victoria +2 ab Tag 6 „friends“: The only honest commentary on the island. He says good afternoon, asks leave to sit, and writes down what she says about the art.
 
 Änderungen in Szenen:
-- Haltung victoria→pippa +2 (Asked what she would like on her card) — `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [Option „"Did you choose the bench, or did she?"“]
-- Haltung eloise→victoria +1 (She said Eloise's Heroes have very kind faces) — `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“)
+- Haltung victoria→pippa +2 (Asked what she would like on her card) — `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [wenn nicht isle_victoria_done › Option „"Did you choose the…]
+- Haltung eloise→victoria +1 (She said Eloise's Heroes have very kind faces) — `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
 
 ### Flags rund um Victoria Capulet (gesetzt → gelesen)
 

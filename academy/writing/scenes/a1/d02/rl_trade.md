@@ -53,7 +53,7 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 - nichts
 
 **Entscheidungen des Spielers:**
-- `rl_trade` „Merrick fans out three cards from the committee's box. Pick one for your rally box.“ [wenn (st(s).offer || []).length > 0]
+- `rl_trade` „Merrick fans out three cards from the committee's box. Pick one for your rally box.“ [wenn IS(n)(s) && FREE(s, n) › wenn (st(s).offer || []).length > 0]
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])

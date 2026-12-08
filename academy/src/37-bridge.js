@@ -225,25 +225,25 @@ scene("ferry_abel", {
         { say: "rowan", text: "\"That crate under the tarpaulin, Captain. Is it going ashore?\"" },
         { say: "abel", text: "\"Hm.\"" },
         { text: "A very long pause, and a very small cough into his beard." },
-        { say: "abel", text: "\"Snapper. This morning's. It's for Mrs Fuentes — runs the kitchen at the Commons. You can't miss her. She will be the one with the spoon.\"" },
+        { say: "abel", text: "\"Snapper. This morning's. It's for Mrs. Fuentes — runs the kitchen at the Commons. You can't miss her. She will be the one with the spoon.\"" },
         LEARN("abel_3", "odalys_3"),
         { flag: "abel_told_snapper" },
         { choice: [
           { text: "\"I'm bound for the Commons. I could carry it up for you.\"", steps: [
             { say: "rowan", text: "\"I'm bound for the Commons. I could carry it up for you.\"" },
-            { say: "abel", text: "\"Would you.\" He has gone, all at once, rather formal. \"That would be — that would be a kindness, Mr Vance.\"" },
+            { say: "abel", text: "\"Would you.\" He has gone, all at once, rather formal. \"That would be — that would be a kindness, Mr. Vance.\"" },
             { say: "abel", text: "\"No message. Just — it's good snapper.\"" },
             { flag: "has_snapper" },
             AFF("abel", 3, "Offered to carry the snapper"),
-            NOTE("abel", "Sends a crate of snapper to Mrs Fuentes at the Commons kitchen. No message.")
+            NOTE("abel", "Sends a crate of snapper to Mrs. Fuentes at the Commons kitchen. No message.")
           ] },
-          { text: "\"Mrs Fuentes. Is that a blush under the beard, Captain?\"", hint: "Teasing", steps: [
-            { say: "rowan", text: "\"Mrs Fuentes. Is that a blush under the beard, Captain?\"" },
+          { text: "\"Mrs. Fuentes. Is that a blush under the beard, Captain?\"", hint: "Teasing", steps: [
+            { say: "rowan", text: "\"Mrs. Fuentes. Is that a blush under the beard, Captain?\"" },
             { say: "abel", text: "\"It is windburn. I have had it for twenty-two — that is not — a man may send a fish — \"" },
             LEARN("abel_7", "abel_dislike_5"),
             { when: (s)=>!!s.flags["abel_t_jokes"], say: "abel", text: "\"Number two. Do you want number two? It's about a gull. Never mind, you're not ready for it.\"" },
             { when: (s)=>!s.flags["abel_t_jokes"], say: "abel", text: "\"A joke. Do you want a joke? I've one about a gull. Never mind, you're not ready for it.\"" },
-            AFF("abel", -1, "Teased about Mrs Fuentes")
+            AFF("abel", -1, "Teased about Mrs. Fuentes")
           ] },
           { text: "\"Is there a message to go with it?\"", steps: [
             { say: "rowan", text: "\"Is there a message to go with it?\"" },
@@ -252,10 +252,10 @@ scene("ferry_abel", {
             { choice: [
               { text: "\"Then I'll carry it up, and say exactly that.\"", steps: [
                 { say: "rowan", text: "\"Then I'll carry it up, and say exactly that.\"" },
-                { say: "abel", text: "\"Aye.\" A breath let out through the beard. \"Exactly that, and not a word over. Thank you, Mr Vance.\"" },
+                { say: "abel", text: "\"Aye.\" A breath let out through the beard. \"Exactly that, and not a word over. Thank you, Mr. Vance.\"" },
                 { flag: "has_snapper" },
                 AFF("abel", 3, "Offered to carry the snapper"),
-                NOTE("abel", "Sends a crate of snapper to Mrs Fuentes at the Commons kitchen. No message.")
+                NOTE("abel", "Sends a crate of snapper to Mrs. Fuentes at the Commons kitchen. No message.")
               ] },
               { text: "\"I'll leave it where it is, then.\"", steps: [
                 { say: "rowan", text: "\"I'll leave it where it is, then.\"" },
@@ -268,11 +268,11 @@ scene("ferry_abel", {
       ] },
       { text: "\"About that snapper, Captain. I'll carry it up to the Commons, if you like.\"", when: (s)=>!s.flags["has_snapper"] && !!s.flags["abel_told_snapper"], steps: [
         { say: "rowan", text: "\"About that snapper, Captain. I'll carry it up to the Commons, if you like.\"" },
-        { say: "abel", text: "\"Would you.\" Formal, all at once, and a little gruff with it. \"That would be a kindness, Mr Vance. Mind the ice, it drips.\"" },
+        { say: "abel", text: "\"Would you.\" Formal, all at once, and a little gruff with it. \"That would be a kindness, Mr. Vance. Mind the ice, it drips.\"" },
         { say: "abel", text: "\"No message. Just — it's good snapper.\"" },
         { flag: "has_snapper" },
         AFF("abel", 3, "Offered to carry the snapper"),
-        NOTE("abel", "Sends a crate of snapper to Mrs Fuentes at the Commons kitchen. No message."),
+        NOTE("abel", "Sends a crate of snapper to Mrs. Fuentes at the Commons kitchen. No message."),
         { time: 3 }
       ] },
       { text: "\"Why do you count us, Captain? There's a typed list right outside your door.\"", when: (s)=>!s.flags["abel_t_count"], steps: [
@@ -2336,7 +2336,7 @@ scene("isle_teobalt", {
   steps: [
     { when: (s)=>!!s.flags["isle_teobalt_done"], jump: "later" },
     { text: "A boy in a long red coat is crossing the Quad in a dead straight line, counting under his breath, with a clipboard held level in front of him like a tray. Where the paths meet he stops, writes a number, and clicks the pen back behind his ear." },
-    { when: (s)=>!s.flags["met_teobalt"], say: "teobalt", alias: "Boy with a clipboard", text: "\"Mr Vance. The Wildcard: the one name on the passenger list in ink, and I had ticked every other one. Teobalt Fullington, Rare Hall.\"" },
+    { when: (s)=>!s.flags["met_teobalt"], say: "teobalt", alias: "Boy with a clipboard", text: "\"Mr. Vance. The Wildcard: the one name on the passenger list in ink, and I had ticked every other one. Teobalt Fullington, Rare Hall.\"" },
     { when: (s)=>!s.flags["met_teobalt"], ...TELL("teobalt", "rowan_x_wildcard") },
     { when: (s)=>!!s.flags["met_teobalt"] && !!s.flags["has_unloading_list"], say: "teobalt", text: "\"Rowan. The unloading held: duffels, trunks, tuba. I have marked the pier as solved. It is the first thing on this island that I have.\"" },
     { when: (s)=>!!s.flags["met_teobalt"] && !s.flags["has_unloading_list"], say: "teobalt", text: "\"Rowan. Good. You may walk with me, if you keep to the left; I am pacing.\"" },

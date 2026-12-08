@@ -69,7 +69,7 @@ Noch nicht geschrieben: Unterricht und Noten, Freshman Cup (Tag 19–20), die ü
 
 **Bibelgrenzen (mustNotHint Akt 1):** nichts Kosmisches ausgesprochen; niemand verletzt außer dem Handgelenk; Portal nie als Tatsache; Hale nie lebend gezeigt; Charter bleibt Tradition; Chucks Anwerbung bleibt offen; Josies Nacht bleibt aufgespart.
 
-**Bekannte Brüche (siehe Bericht):** `umb_caught` wird nirgends gesetzt (Anhörung tot), `umb_took` vs. Tür-Dialog zur leeren Garderobe, `umb_tired_am` tot, Kinoabend Tag 25 kollidiert mit Kalender.
+**Bekannte Brüche (siehe Bericht):** `umb_took` vs. Tür-Dialog zur leeren Garderobe, Kinoabend Tag 25 kollidiert mit Kalender. (Anhörung `umb_hearing`/`umb_hearing_after` und `umb_tired_am` waren Reste des alten Umbra-Plots und sind entfernt, Spielgestalter 8.12.2026.)
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Verlauf des Hauptplots (aus den Karten, Strang `main`)
@@ -83,7 +83,7 @@ Festgelegt:
 - Gruß: "Mr. Vance. You're up. Good."
 - Frage (nur mit `or_umbra_seen` oder Wissen `tavita_x_umbra`/`vicar_x_umbra_closed`): "Works. The works are the Founder's business. The position is: it is closed to students. That is the whole of the position." → `umb_vw_asked`, `vicar_dislike_3`, Zuneigung vicar −1.
 - Setzt immer `umb_vw1` und `vars.umb_vw_day`.
-- Die Formel „That is the (whole of the) position“ ist ihr Refrain (auch in `umb_vicar_walk2`, `umb_hearing`). Die Arbeiten erklärt sie zur Sache des Gründers, nicht zu ihrer.
+- Die Formel „That is the (whole of the) position“ ist ihr Refrain (auch in `umb_vicar_walk2`). Die Arbeiten erklärt sie zur Sache des Gründers, nicht zu ihrer.
 
 ### Tag 3, 08:40 — Glocke zur ersten Lore-Stunde (`umb_lore_bell`, Verzweigung)
 
@@ -385,25 +385,12 @@ Festgelegt:
 
 ### Tag 9–22, 07:00 — Wie eine gebrauchte Socke (`umb_tired`, überspringbar)
 
-Am Morgen nach einer langen Nacht: Nathan in der Tür findet, Rowan sehe aus wie eine Socke, „A used one. Did you sleep on the BEACH?“ Eine Zeile Müdigkeit.
+Am Morgen nach einer langen Nacht eine Zeile Müdigkeit. Nach der Seilnacht: Nathan in der Tür findet, Rowan sehe aus wie eine Socke, „A used one. Did you sleep on the BEACH?“ Nach den anderen Nächten (Ruinen, Spülküche, Geisterwache) im Wechsel nach Tag: Nathan „A sock somebody WORE“ oder Baylee stellt wortlos zwei Becher Kaffee hin.
 
 Festgelegt:
 - Läuft morgens 07:00–10:00 in den Commons, wenn `vars.umb_tired_day` heute ist; setzt die Variable zurück.
-- Gesetzt wird `umb_tired_day` nach der Brückennacht (`umb_gorge`) und nach den Nächten aus 58-arc1-inside.js (`umb_ruins_night`, `umb_scullery`, über BACK). Die Szene `umb_tired_am` springt nur ein, wenn es diese Szene nicht gibt.
-- Rowans Gedanke ist fest: "My hands still smell of rope. I'll be yawning in everything today." – passt nur nach der Brückennacht (nach Ruinenfeld oder Spülküche hatte Rowan kein Seil in der Hand).
-
-### Tag 9–26, 08:30 — Anhörung bei der Kanzlerin (`umb_hearing`, überspringbar)
-
-Am Morgen nach einer Nacht, in der Rowan auf dem Nordkamm erwischt wurde, holt ihn ein Ratsläufer ins Büro der Kanzlerin. Sie liest aus dem Buch des Proctors vor und fragt, wer dabei war: „Nobody“, „Viktor Hale“ oder „I'd rather not say“. Den Namen Hale spricht sie das ganze Gespräch über nicht aus.
-
-Festgelegt:
-- Auslöser `umb_caught` (erster Morgen danach, 08:30–12:00). ACHTUNG: `umb_caught` wird im gesamten Code nirgends gesetzt – die Szene ist derzeit unerreichbar (ebenso `umb_hearing_after`).
-- Büro: oben im Hauptgebäude, dunkles Holz, marineblaues Leder, Fenster zum Quad; auf dem Schreibtisch nur Löschblatt, Messing-Schiffsuhr und eine Karte in Kunstharz. Ihr Stuhl ist zum Quad gedreht, weg von den Nordfenstern (`vicar_7`). Rowans Stuhl ist niedriger.
-- "Sit down, Mr. Vance. You are in trouble. That is commoner in this room than I would like. … The proctor's book says you were on the north ridge after dark. You told him so yourself, which I note. … Umbra House is under works and closed to students. That is the whole of the position." (`vicar_dislike_3`)
-- „Nobody.“ → formelle Verwarnung `umb_warned`; war Viktor dabei (`vars.umb_caught_with` oder aus den Nachtgängen geschlossen), weiß sie, dass Rowan lügt (`umb_hearing_nobody`, vicar −1).
-- „Viktor Hale.“ (nur wenn er dabei war) → ihr Stift stoppt, "Mr. —" bricht sie ab; "You may go." → `viktor_warned`, `viktor_cut_off`, `umb_hearing_named`.
-- „I'd rather not say.“ → "Honesty about your silence is still honesty" → `umb_warned`.
-- Ohne Namensnennung: "Keep off the ridge. There is scaffolding up; it is unsafe. That is the position." Rowan merkt auf der Treppe: Sie hat den Namen nie gesagt → `vicar_x_wont_say_hale`.
+- Gesetzt wird `umb_tired_day` nach der Brückennacht (`umb_gorge`, TIRED setzt zusätzlich `umb_tired_rope`) und nach den Nächten aus 58-arc1-inside.js (`umb_ruins_night`, `umb_scullery`, über BACK). Die frühere Ersatzszene `umb_tired_am` ist entfallen (Spielgestalter 8.12.2026); ihre beiden Zeilen sind hier die allgemeine Fassung.
+- Rowans Gedanke „My hands still smell of rope.“ steht nur nach der Seilnacht (`umb_tired_rope`); sonst: „An hour and a bit of sleep. It feels like less …“.
 
 ### Tag 9–26, 16:00 — Die Schlösser auf dem Kamm (`umb_locks`, optional)
 
@@ -419,16 +406,6 @@ Festgelegt:
 - Silas weiß also, dass Viktor mit Seil nachts unterwegs ist.
 - Ohne Lüge und ohne Griff zum Ring, an der Sternwarte: "You carry a can without asking what's in it. … I row out to Gull Rock some Sundays, when the sea's flat. Seals. There's room in the boat." → `umb_silas_rows` (wird nirgends gelesen; Gull Rock läuft stattdessen über Saoirse, `umb_boat`).
 - Setzt `umb_locks_done`. Notiz: Silas verwahrt die Umbra-Schlüssel getrennt vom Gürtelring am Haken im Leuchtturm.
-
-### Tag 9–26, 17:30 — Abend nach der Anhörung (`umb_hearing_after`, überspringbar)
-
-Am Abend nach der Anhörung bei Mama: Hat Rowan Viktor nicht verraten, setzt sich Viktor zum ersten Mal ihm gegenüber und stellt ihm einen Becher hin („Didn't give me up.“). Hat Rowan ihn genannt, sitzt Viktor am fernen Ende der Tafel und sieht nur zur Tür.
-
-Festgelegt:
-- Nach `umb_hearing` (17:30–22:00, Mamas Küche), nur bei `umb_hearing_nobody` oder `umb_hearing_named`; einmal (`umb_hearing_after_done`). Derzeit unerreichbar, weil `umb_caught` nie gesetzt wird.
-- Ed hat der ganzen Reihe erzählt, dass Rowan zur Kanzlerin musste, zweimal, beim zweiten Mal der Reihe nach.
-- Nicht verraten: "Didn't give me up." viktor +2.
-- Verraten: Viktor wurde nach Rowan hinaufgerufen; er sitzt weit weg, Blick zur Tür.
 
 ### Tag 9–14, 19:30 — Riffgang unter dem Cliff Path (`umb_second_walk`, überspringbar)
 
@@ -596,14 +573,6 @@ Je nach Wahl:
 - Mit `viktor_journal_seen`: "Every night on this island, the same dream. Never at home. Never on the boat. Only here. … My father's voice. Close. Not loud. Counting. … Last night it stopped. And it said, 'Vitya, you've got taller.' … I was twelve when he left. I woke up on the trail with my boots on." → `viktor_x_dream_counting`, `umb_dream_heard`. Antworten: "Dreams use the voices we have." (+1; Viktor: "It's a good sentence. I'll keep telling it."), "What was he counting?" → er zählte auf dem Feld jede Fliese laut, die Mutter wurde verrückt (`viktor_x_father_counted_tiles`, +1), Schlafwandeln ("I don't do my laces in my sleep at home."), Schweigen (+2). Rowans Schlussgedanke deckelt es: "Everybody dreams in a dead man's voice sometimes."
 
 Grenzen: Der Traum ist ein Traum. Hale erscheint nirgends als lebendig; nichts deutet auf eine andere Welt oder ein Portal.
-
-### Tag 16–22, 07:00 — Müde nach einer Nacht im Norden (`umb_tired_am`, überspringbar)
-
-Ersatzzeile für den Morgen nach einer Nacht aus Bewegung III: Nathan findet, Rowan sehe aus wie „A sock somebody WORE“, oder Baylee stellt ihm wortlos zwei Becher Kaffee hin.
-
-Festgelegt:
-- Springt nur ein, wenn es die Szene `umb_tired` (57-arc1-rope.js) nicht gibt; da es sie gibt, läuft im Spiel stattdessen `umb_tired` (diese Szene ist faktisch tot).
-- Inhalt: gerader Tag Nathan, ungerader Tag Baylee mit zwei Bechern; "An hour and a bit of sleep. It feels like less, and it is going to feel like less all day."
 
 ### Tag 16–18, 07:00 — Expedition Number Two (`umb_ed_two_ask`, überspringbar)
 

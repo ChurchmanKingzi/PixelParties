@@ -31,26 +31,26 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~589 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_customs` — 97g-rally-customs.js:154 · ~589 Wörter
+**Code-Szenen** (1, zusammen ~593 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_customs` — 97g-rally-customs.js:154 · ~593 Wörter
 
 **Auslöser:**
 - Platz `w_customs` (kerensa) → `rl_customs`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_kerensa` ← System 96-shipyard.js
+- `met_kerensa` ← System 96-shipyard.js [wenn nicht !!(s.flags || {})[k]]
 
 **Entscheidungen des Spielers:**
 - Auswahl
   - „Take the papers.“
   - „"We'll come back."“
-- Auswahl [wenn f(SS(s), s)]
+- Auswahl [Option „Take the papers.“ › wenn f(SS(s), s)]
   - „Take the second crate's papers.“
   - „"In a minute."“
-- Auswahl [wenn f(SS(s), s)]
+- Auswahl [Option „Take the papers.“ › wenn f(SS(s), s)]
   - „Take the next crate.“
   - „"We'll come back."“
-- „Three cards in brown paper, each with a weighed tag. Pick one for your rally box.“ [wenn (st(s).offer || []).length > 0]
+- „Three cards in brown paper, each with a weighed tag. Pick one for your rally box.“ [Option „Take the papers.“ › wenn (st(s).offer || []).length > 0]
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])

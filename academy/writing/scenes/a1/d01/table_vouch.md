@@ -38,7 +38,7 @@ Höfliches Duell der Worte; Gideon seidig-abweisend, Rowan ehrlich oder forsch. 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~224 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `table_vouch` — 11-11-ferry-lounge.js:2468 · ~224 Wörter
+- `table_vouch` — 11-11-ferry-lounge.js:201 · ~224 Wörter
 
 **Auslöser:**
 - aufgerufen von `ferry_gideon` in `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)
@@ -49,26 +49,18 @@ Höfliches Duell der Worte; Gideon seidig-abweisend, Rowan ehrlich oder forsch. 
 - `beat_ashton` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"Would you fancy a casual game, Ashton? No stake, just someth…]
 - `beat_georgie` ← `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“ › Sieg]
 - `beat_magnus` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played › Sieg]
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); +2
+- `table_resolved` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +3
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn !(table_resolved) › wenn nicht !(((beat_magnus||beat_georgie)||beat_ashton))]
   - „"I've beaten people of standing aboard this ship this morning, and I'd say she plays at least as well. Take my word for…“
   - „"Never mind my standing. She's waited twenty minutes and she's beaten three people. That should be enough for anyone."“
-- Auswahl
+- Auswahl [wenn !(table_resolved) › wenn !(((beat_magnus||beat_georgie)||beat_ashton))]
   - „"I haven't played anybody yet, if I'm honest. But I'd put my word behind her anyway. She seems to me very good."“
   - „"She's earned a game by standing there. Isn't that enough for a table that says winner stays?"“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- +vouch_tried
-- gideon, inya bezeugen rowan_x_ferry_wins („He beat at least one ranked Spectral first-year on the ferry before i…“)
-- Rowan erfährt gideon_4 („He asks a great many questions about other students and remembers every answer.“)
-- +inya_qualified
-- $aff_gideon += 1
-- $aff_inya += 3
-- Haltung inya→gideon -1 (He dismissed her three wins as three nobodies.)
-- $aff_gideon += 0
-- $aff_inya += 1
+- +vouch_tried — wenn !(table_resolved)
 
 **Figuren (Anzahl Redezeilen):** gideon (7)
 

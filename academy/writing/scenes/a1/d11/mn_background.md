@@ -19,7 +19,7 @@ Vor dem Film kann Rowan die Randfiguren im Publikum ansprechen: Jun-ho auf dem r
 ## Festgelegt
 - Jun-ho (ab 19:30): kennt Rowan ihn nicht, stellt er sich vor („Park Jun-ho. … I've sorted the board games by complexity while we wait. It's a kindness.“, `met_junho`); sonst kündigt er an, die Kanonen zu zählen (zwölf ist das Maximum für ein Schiff dieser Größe).
 - Mikoto (ab 19:35): unbekannt „Mikoto. Yamaguchi. I'm in Rare Hall. Sorry …“ (`met_mikoto`); bekannt: Piraten ließen niemanden über die Planke gehen, „Sorry“.
-- Fiona und Sammy (ab 19:45, nur sf_stage ≥ 2): „Sammy is here to study the villain.“ – „I'm studying the coat.“ Die Zeile über Sammys Verteidigung „at the board this morning“ hängt an sf_stage ≥ 3 und ist an Tag 11 nicht erreichbar (sf_defend liegt auf Tag 12).
+- Fiona und Sammy (ab 19:45, nur sf_stage ≥ 2): „Sammy is here to study the villain.“ – „I'm studying the coat.“ Mit `sf_lesson_glad`: „He has also learned to look glad … It is his best trick.“ (die frühere, an Tag 11 unerreichbare Zeile über `sf_defend` ist entfallen). Fiona-Route: Sie neigt Rowan den Kopf zu, Sammy studiert die leere Leinwand.
 
 ## Ton
 Je eine kurze Charakterzeile, trocken (Jun-ho), zerknirscht (Mikoto), düster-komisch (Fiona und Sammy).
@@ -30,10 +30,10 @@ Je eine kurze Charakterzeile, trocken (Jun-ho), zerknirscht (Mikoto), düster-ko
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~176 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mn_bg_junho` — 54-movie-night.js:346 · ~39 Wörter
-- `mn_bg_mikoto` — 54-movie-night.js:355 · ~42 Wörter
-- `mn_bg_sf` — 54-movie-night.js:364 · ~95 Wörter
+**Code-Szenen** (3, zusammen ~196 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `mn_bg_junho` — 54-movie-night.js:354 · ~39 Wörter
+- `mn_bg_mikoto` — 54-movie-night.js:363 · ~42 Wörter
+- `mn_bg_sf` — 54-movie-night.js:372 · ~115 Wörter
 
 **Auslöser:**
 - Platz `student_lounge` (junho) → `mn_bg_junho`
@@ -42,7 +42,7 @@ Je eine kurze Charakterzeile, trocken (Jun-ho), zerknirscht (Mikoto), düster-ko
 - Platz `student_lounge` (sammy) → `mn_bg_sf`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- `sf_lesson_glad` ← `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
 
 **Entscheidungen des Spielers:**
 - keine

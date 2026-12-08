@@ -35,29 +35,28 @@ Gespannte Beobachtungsszene, kühl und präzise erzählt; Gideon seidig-überleg
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~283 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lounge_watch` — 11-11-ferry-lounge.js:374 · ~283 Wörter
+- `lounge_watch` — 11-11-ferry-lounge.js:31 · ~283 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` → `lounge_watch`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `saw_counter` ← `lounge_binder` (Tag 1, „Tomis Tauschordner und das Notizbuch“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"You write down every game at that table. What have you got o…]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"You said you lost at the lounge table. What happened down th…]
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); +2
+- `table_resolved` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +3
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn !(table_resolved) › wenn !(saw_counter)]
   - „"Very. You build well."“
   - „"Not especially. Nothing happened."“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt gideon_deck („Plays Guardians of the Treasure Cave (Guardian Beasts).“)
-- Rowan erfährt gideon_5 („His deck is a row of guardians that punish whoever attacks first; he never attacks first.“)
-- gideon erfährt von Rowan rowan_x_scouted_gideon („He watched Gideon's counter-game closely at the ferry table.“)
-- +saw_beasts
-- Rowan erfährt gideon_habit („a silken 'How resourceful.'“)
-- +saw_counter
+- Rowan erfährt gideon_deck („Plays Guardians of the Treasure Cave (Guardian Beasts).“) — wenn !(table_resolved) › wenn !(saw_counter)
+- Rowan erfährt gideon_5 („His deck is a row of guardians that punish whoever attacks first; he never attacks first.“) — wenn !(table_resolved) › wenn !(saw_counter)
+- gideon erfährt von Rowan rowan_x_scouted_gideon („He watched Gideon's counter-game closely at the ferry table.“) — wenn !(table_resolved) › wenn !(saw_counter)
+- +saw_beasts — wenn !(table_resolved) › wenn !(saw_counter)
+- +saw_counter — wenn !(table_resolved) › wenn !(saw_counter)
 
 **Figuren (Anzahl Redezeilen):** gideon (3), baylee (1), nathan (1)
 

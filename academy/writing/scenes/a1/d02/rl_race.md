@@ -30,27 +30,27 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~650 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_race` — 97e-rally-harbor.js:93 · ~650 Wörter
+**Code-Szenen** (1, zusammen ~649 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_race` — 97e-rally-harbor.js:93 · ~649 Wörter
 
 **Auslöser:**
 - Platz `harbor` (abel) → `rl_race`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_abel` ← `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“)
+- `met_abel` ← `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [wenn nicht met_abel]
 
 **Entscheidungen des Spielers:**
-- „Captain Stroud fans three cards out like a winning hand of cribbage.“ [Option „"Start the clock."“ › Sieg › wenn (st(s).offer || []).length > 0]
+- „Captain Stroud fans three cards out like a winning hand of cribbage.“ [wenn nicht RL.has(s, "race") › wenn nicht !RL.open(s, "race") › Option „"Start the clock.…]
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
-- „The stopwatch hangs from his finger, swinging.“
+- „The stopwatch hangs from his finger, swinging.“ [wenn nicht RL.has(s, "race") › wenn nicht !RL.open(s, "race")]
   - „"Start the clock."“
   - „"How does the race work again?"“
   - „"Not yet. I'll be back."“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- lernt abel kennen (Captain Abel Stroud) — wenn !FL(s).met_abel
+- lernt abel kennen (Captain Abel Stroud) — wenn nicht RL.has(s, "race") › wenn nicht !RL.open(s, "race") › wenn nicht sst(s, "race").seen › wenn !FL(s).…
 
 **Figuren (Anzahl Redezeilen):** abel (19), victoria (4), ashton (3)
 

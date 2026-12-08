@@ -91,22 +91,22 @@ Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 - … und 6 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `pl_locust_back` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „Give her the Locust from the carpet.“ › wenn pl_has_locust &&…]
+- `pl_locust_back` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_rana_done › Option „Give her the Locust from the carpe…]
 - `pl_locust_zeynep` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn pl_has_locust && !pl_locust_back]
 - `pl1_tomi_seen` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
-- `pla1_freya-viktor` ← `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“)
-- `pl1_tobias_seen` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
+- `pla1_freya-viktor` ← `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
+- `pl1_tobias_seen` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_tobias_seen]
 - $pl_enc ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
 - `pl2_rox` Auswahl
   - „"Which one?"“ → Rowan erfährt rox_x_rates_branden („She thinks Branden's quick hands are something she can work with; the mouth, less so.“)
   - „"And mine?"“ → +pl_rox_asked
-- `pl2_rana` Auswahl
+- `pl2_rana` Auswahl [wenn nicht pl2_rana_done]
   - „Hold up your own hand. It is shaking.“ → rana erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“); Rowan erfährt rana_x_freezes („Her hand sometimes freezes over a winning play, exactly when it matters.“); Affection rana +2 (Showed her his ha…
   - „"What stops it?"“ → Rowan erfährt rana_x_was_rare („Last year she wore the blue collar of Rare Hall.“)
   - „Sit down beside her and watch.“ → Rowan erfährt rana_x_respects_georgie („She respects Georgie Santa for saying sorry and not stopping.“), georgie_habit („'sorry' after winning“); Affection rana +1 (Watched without talking)
-- `pl2_nathan` Auswahl
+- `pl2_nathan` Auswahl [wenn nicht pl2_nathan_done]
   - „"Well played, Nathan. Really."“ → Affection nathan +1 (Meant it)
   - „"Did you sign Hedda's petition?"“ → Rowan erfährt nathan_x_signed_petition („He signed Hedda's petition against his own shouting, twice.“), nathan_1 („He says whatever he is thinking, at full volume, and is honestly surprised when it lands …“)
 - `pl2_baylee` Auswahl
@@ -128,38 +128,38 @@ Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 - `pl2_gideon` Auswahl
   - „"She means it, you know. The sorry."“
   - „"How's the Tower doing?"“
-- `pl2_pippa` Auswahl
+- `pl2_pippa` Auswahl [wenn nicht pl_enc_pippa]
   - „"Go on, then."“ → pippa erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“); Pippa-Foto „Rowan's hands on the rim of the empty feature table between…“; Affection pippa +1 (Let her take the picture); +pl_pippa_photo
   - „"Take the table without me."“ → Pippa-Foto „The empty feature table in Dome 2 between rounds“
   - „"Not today."“
-- `pl2_freddie` Auswahl
+- `pl2_freddie` Auswahl [wenn nicht pl_enc_freddie]
   - „"Nervous shoulders."“ → freddie erfährt von Rowan rowan_x_owns_nerves („He owns up to his nerves when somebody asks.“); Affection freddie +1 (Owned up to the nerves)
   - „"I swim. Badly."“ → freddie erfährt von Rowan rowan_x_swims_badly („He swims badly, 'mostly sideways'.“)
   - „"What am I, in the sketchbook?"“ → Rowan erfährt freddie_x_sea_creatures („She draws everybody she meets as a sea creature; Rowan is an octopus.“); freddie erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“); Notiz freddie: „Draws every…
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan erfährt rox_x_rates_branden („She thinks Branden's quick hands are something she can work with; the mouth, less so.“), branden_x_ten („He is ten years old.“) (`pl2_rox`)
-- Notiz rana: „Bites her nails during other people's games, not her own.“ (`pl2_rana`)
-- Rowan erfährt rana_3 („She bites her nails during other people's matches, not her own.“) (`pl2_rana`)
-- Rowan erfährt rana_x_placement_r2 („She lost to Inya in her second placement game.“), inya_x_placement_r2 („She beat Rana in her second placement game.“), rana_x_hand_froze („In her placement game against Inya her hand froze over a winning line on turn seven.“) (`pl2_rana`)
-- Rowan erfährt rana_x_freezes („Her hand sometimes freezes over a winning play, exactly when it matters.“) (`pl2_rana`)
-- Affection rana +1 (Found her Locust) — wenn pl_locust_zeynep && !pl_locust_back (`pl2_rana`)
-- +pl_locust_back — wenn pl_locust_zeynep (`pl2_rana`)
-- Rowan erfährt santangel_3 („He wears his finalist's ring and turns it when a student makes the mistake he made.“) (`pl2_rana`)
-- Rowan erfährt rana_dislike_4 („Santángel's name said with respect“) (`pl2_rana`)
-- +pl2_rana_done (`pl2_rana`)
-- Rowan erfährt inya_x_bungalow3 („She has the bed by the door in Bungalow 3 of the Commons, under bunny bunting, and calls …“) — wenn !s.flags["met_" + id] (`pl2_inya`)
-- lernt inya kennen (Inya Bell) (`pl2_inya`)
-- inya bezeugen rana_x_hand_froze („In her placement game against Inya her hand froze over a winning line…“) (`pl2_inya`)
-- Rowan erfährt inya_x_placement_r1 („She beat Anni in her first placement game.“), inya_x_placement_r2 („She beat Rana in her second placement game.“), rana_x_placement_r2 („She lost to Inya in her second placement game.“), rana_x_hand_froze („In her placement game against Inya her hand froze over a winning line on turn seven.“) (`pl2_inya`)
-- Rowan erfährt rana_x_hung_sheet („She has hung a sheet round her bed in Bungalow 3 to shut her roommates out.“) (`pl2_inya`)
-- +pl2_inya_seen (`pl2_inya`)
-- Rowan erfährt nathan_x_placement_r2 („He beat Pippa in his second placement game.“), pippa_x_placement_r2 („She lost to Nathan in her second placement game.“), pippa_x_camera („She carries a camera everywhere and labels its gear with her name.“) (`pl2_nathan`)
-- nathan erfährt von Rowan rowan_x_placement_r2 („How his second placement game went.“) — wenn PL_POSTED(s, 3) && Y3(s) === "nathan" (`pl2_nathan`)
-- nathan erfährt von Rowan rowan_x_placement_r2 („How his second placement game went.“) — wenn PL_POSTED(s, 3) && Y3(s) === "baylee" (`pl2_nathan`)
-- nathan erfährt von Rowan rowan_x_placement_r2 („How his second placement game went.“) — wenn W2(s) === 1 (`pl2_nathan`)
-- nathan erfährt von Rowan rowan_x_placement_r2 („How his second placement game went.“) — wenn W2(s) === 0 (`pl2_nathan`)
-- +pl2_nathan_done (`pl2_nathan`)
+- Notiz rana: „Bites her nails during other people's games, not her own.“ — wenn nicht pl2_rana_done (`pl2_rana`)
+- Rowan erfährt rana_3 („She bites her nails during other people's matches, not her own.“) — wenn nicht pl2_rana_done (`pl2_rana`)
+- Rowan erfährt rana_x_placement_r2 („She lost to Inya in her second placement game.“), inya_x_placement_r2 („She beat Rana in her second placement game.“), rana_x_hand_froze („In her placement game against Inya her hand froze over a winning line on turn seven.“) — wenn nicht pl2_rana_done (`pl2_rana`)
+- Rowan erfährt rana_x_freezes („Her hand sometimes freezes over a winning play, exactly when it matters.“) — wenn nicht pl2_rana_done (`pl2_rana`)
+- Affection rana +1 (Found her Locust) — wenn nicht pl2_rana_done › wenn pl_locust_zeynep && !pl_locust_back (`pl2_rana`)
+- +pl_locust_back — wenn nicht pl2_rana_done › wenn pl_locust_zeynep (`pl2_rana`)
+- Rowan erfährt santangel_3 („He wears his finalist's ring and turns it when a student makes the mistake he made.“) — wenn nicht pl2_rana_done (`pl2_rana`)
+- Rowan erfährt rana_dislike_4 („Santángel's name said with respect“) — wenn nicht pl2_rana_done (`pl2_rana`)
+- +pl2_rana_done — wenn nicht pl2_rana_done (`pl2_rana`)
+- Rowan erfährt inya_x_bungalow3 („She has the bed by the door in Bungalow 3 of the Commons, under bunny bunting, and calls …“) — wenn nicht pl2_inya_seen › wenn !s.flags["met_" + id] (`pl2_inya`)
+- lernt inya kennen (Inya Bell) — wenn nicht pl2_inya_seen (`pl2_inya`)
+- inya bezeugen rana_x_hand_froze („In her placement game against Inya her hand froze over a winning line…“) — wenn nicht pl2_inya_seen (`pl2_inya`)
+- Rowan erfährt inya_x_placement_r1 („She beat Anni in her first placement game.“), inya_x_placement_r2 („She beat Rana in her second placement game.“), rana_x_placement_r2 („She lost to Inya in her second placement game.“), rana_x_hand_froze („In her placement game against Inya her hand froze over a winning line on turn seven.“) — wenn nicht pl2_inya_seen (`pl2_inya`)
+- Rowan erfährt rana_x_hung_sheet („She has hung a sheet round her bed in Bungalow 3 to shut her roommates out.“) — wenn nicht pl2_inya_seen (`pl2_inya`)
+- +pl2_inya_seen — wenn nicht pl2_inya_seen (`pl2_inya`)
+- Rowan erfährt nathan_x_placement_r2 („He beat Pippa in his second placement game.“), pippa_x_placement_r2 („She lost to Nathan in her second placement game.“), pippa_x_camera („She carries a camera everywhere and labels its gear with her name.“) — wenn nicht pl2_nathan_done (`pl2_nathan`)
+- nathan erfährt von Rowan rowan_x_placement_r2 („How his second placement game went.“) — wenn nicht pl2_nathan_done › wenn PL_POSTED(s, 3) && Y3(s) === "nathan" (`pl2_nathan`)
+- nathan erfährt von Rowan rowan_x_placement_r2 („How his second placement game went.“) — wenn nicht pl2_nathan_done › wenn PL_POSTED(s, 3) && Y3(s) === "baylee" (`pl2_nathan`)
+- nathan erfährt von Rowan rowan_x_placement_r2 („How his second placement game went.“) — wenn nicht pl2_nathan_done › wenn W2(s) === 1 (`pl2_nathan`)
+- nathan erfährt von Rowan rowan_x_placement_r2 („How his second placement game went.“) — wenn nicht pl2_nathan_done › wenn W2(s) === 0 (`pl2_nathan`)
+- +pl2_nathan_done — wenn nicht pl2_nathan_done (`pl2_nathan`)
 - Rowan erfährt baylee_x_placement_r2 („He beat Eloise in his second placement game.“), eloise_x_placement_r2 („She lost to Baylee in her second placement game.“), eloise_habit („stopping mid-sentence to stare at a color and name it“) (`pl2_baylee`)
 - Rowan erfährt baylee_dislike_1 („Being made the center of attention“) — wenn PL_POSTED(s, 3) && Y3(s) === "nathan" (`pl2_baylee`)
 - tomi erfährt von Rowan rowan_x_placement_r1 („How his first placement game, against Rana Marika, went.“), rowan_x_placement_r2 („How his second placement game went.“) (`pl2_tomi`)

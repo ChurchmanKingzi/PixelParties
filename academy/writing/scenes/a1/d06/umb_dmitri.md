@@ -32,7 +32,7 @@ Ruhige Nachtkomik, Dmitri als freundlicher Chronist; Fakten statt Gerüchte.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~239 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_dmitri` — 59-arc1-door.js:586 · ~239 Wörter
+- `umb_dmitri` — 59-arc1-door.js:585 · ~239 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
@@ -41,14 +41,14 @@ Ruhige Nachtkomik, Dmitri als freundlicher Chronist; Fakten statt Gerüchte.
 - nichts
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht DM_DUE(s).length === 0]
   - „"Who's five?"“
   - „"Do you write me down too?"“
   - „Drink the tea and say nothing.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan erfährt dmitri_9 („He keeps a small notebook of what happens on the row after midnight — only times, no name…“)
-- Rowan erfährt dmitri_x_log_five („His night log shows bungalow five going out with rope and coming back near dawn, more tha…“)
+- Rowan erfährt dmitri_x_log_five („His night log shows bungalow five going out with rope and coming back near dawn, more tha…“) — wenn nicht DM_DUE(s).length === 0
 - Affection dmitri +1 (Took the second cup) — wenn s.vars.umb_dmitri_n <= 3
 
 **Figuren (Anzahl Redezeilen):** dmitri (4)

@@ -97,7 +97,7 @@ scene("ferry_jessica", {
       ] }
     ] },
     { when: (s)=>!s.flags["met_ashton"], say: "jessica", text: "\"That is Ashton Beaumont-Lyle. You will hear this by luncheon from somebody less accurate, so I prefer to be the source: we were one season in the city, last spring. I ended it by letter.\"" },
-    { when: (s)=>!!s.flags["met_ashton"], say: "jessica", text: "\"You have met Mr Beaumont-Lyle; I saw you at the rail. You will hear this by luncheon from somebody less accurate, so I prefer to be the source: we were one season in the city, last spring. I ended it by letter.\"" },
+    { when: (s)=>!!s.flags["met_ashton"], say: "jessica", text: "\"You have met Mr. Beaumont-Lyle; I saw you at the rail. You will hear this by luncheon from somebody less accurate, so I prefer to be the source: we were one season in the city, last spring. I ended it by letter.\"" },
     { say: "jessica", text: "\"It was a very good letter.\" A pause. \"He is not a bad man. He is a rehearsed one. I should like to know what he says when the script runs out, and I am no longer the person to find out.\"" },
     LEARN("jessica_x_dated_ashton", "jessica_x_ended_by_letter", "jessica_x_ashton_rehearsed"),
     { flag: "jessica_ex_known" },
@@ -1651,7 +1651,7 @@ scene("isle_jessica", {
     { text: "One person on it is sitting down. She has found the only folding chair on the island, and the smallest of three leather caskets is on her knee." },
     { when: (s)=>!!s.flags["met_jessica"], say: "jessica", text: "\"Rowan. You have crossed a lawn. I had begun to wonder whether it was only decks.\"" },
     { when: (s)=>!s.flags["met_jessica"], text: "Long golden curls under a small gold coronet, a swallow charm on a fine chain, rings on three fingers. She watches you cross the grass with the mild patience of somebody who has been approached a great deal." },
-    { when: (s)=>!s.flags["met_jessica"], say: "jessica", alias: "Girl with the caskets", text: "\"Mr Vance. You were read out on the Quad, and one does listen. Jessica Montclair. Spectral Tower, Auxiliary track. I am watching the upper years and disapproving of the loudspeaker.\"" },
+    { when: (s)=>!s.flags["met_jessica"], say: "jessica", alias: "Girl with the caskets", text: "\"Mr. Vance. You were read out on the Quad, and one does listen. Jessica Montclair. Spectral Tower, Auxiliary track. I am watching the upper years and disapproving of the loudspeaker.\"" },
     { when: (s)=>!s.flags["met_jessica"], ...LEARN("jessica_1") },
     { when: (s)=>!s.flags["met_jessica"], ...LEARN("jessica_x_spectral_tower", "jessica_x_commentary_track") },
     MET("jessica", "Jessica Montclair"),

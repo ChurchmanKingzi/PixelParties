@@ -30,7 +30,7 @@ Ein Vorbeigehen, trocken und geduldig.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~19 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_journal_nudge` — 57-arc1-rope.js:881 · ~19 Wörter
+- `umb_journal_nudge` — 57-arc1-rope.js:885 · ~19 Wörter
 
 **Auslöser:**
 - Ereignis `umb_journal_nudge` → `umb_journal_nudge` 07:00–11:00

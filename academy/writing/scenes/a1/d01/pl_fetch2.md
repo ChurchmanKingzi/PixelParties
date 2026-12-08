@@ -37,15 +37,17 @@ Trocken, unerbittlich höflich; Zeynep ist nicht außer Atem, „which is someho
 - Ereignis `pl_fetch2` → `pl_fetch2`, Tag 1
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `pl_r2_called` ← `pl_call2` (Tag 1, „Aufruf zu Runde 2“) [Option „"Tell them I'm on my way."“]; `pl_call2` (Tag 1, „Aufruf zu Runde 2“) [Option „"One more minute."“]
+- `pl_r2_called` ← `pl_call2` (Tag 1, „Aufruf zu Runde 2“) [wenn nicht PL_HERE(s) › Option „"Tell them I'm on my way."“]; `pl_call2` (Tag 1, „Aufruf zu Runde 2“) [wenn PL_HERE(s) › Option „"One more minute."“]
 
 **Entscheidungen des Spielers:**
 - keine
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +pl_r2_late
-- Rowan erfährt hana_dislike_7 („Lateness“)
-- zeynep, hana bezeugen rowan_x_late_placement („He came late to a placement round, and Ms. Kirishima wrote it down.“)
+- Rowan erfährt hana_dislike_7 („Lateness“) — wenn nicht PL_HERE(s)
+- zeynep, hana bezeugen rowan_x_late_placement („He came late to a placement round, and Ms. Kirishima wrote it down.“) — wenn nicht PL_HERE(s)
+- Rowan erfährt hana_dislike_7 („Lateness“) — wenn PL_HERE(s)
+- zeynep, hana bezeugen rowan_x_late_placement („He came late to a placement round, and Ms. Kirishima wrote it down.“) — wenn PL_HERE(s)
 
 **Figuren (Anzahl Redezeilen):** zeynep (2)
 

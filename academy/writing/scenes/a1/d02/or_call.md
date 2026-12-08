@@ -41,7 +41,7 @@ Komisch-gehetzt.
 - nichts
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht s.minutes >= MEET_T(s) + LATE(V(s, "ort_pause")) || !ONCAMPUS(s) › wenn nicht …]
   - „Hurry over.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**

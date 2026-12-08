@@ -55,7 +55,7 @@ Staubige Ladenatmosphäre, wortkarg; der Pfandleiher ist ein Spieler ohne Eile. 
   - „Leave.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- +umb_pawn_seen
+- +umb_pawn_seen — wenn nicht !!(s.flags || {})[k]
 
 **Figuren (Anzahl Redezeilen):** tomi (1)
 

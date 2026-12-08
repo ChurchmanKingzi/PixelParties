@@ -38,7 +38,7 @@ Trockene Pedanterie, freundlich; Teobalt trägt.
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `umb_fence_roof` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) [Option „Stand back and study the roof.“ › wenn !(s.flags || {})[k]]
-- `umb_fence_seen` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“)
+- `umb_fence_seen` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) [wenn nicht !!(s.flags || {})[k]]
 - weiß `teobalt_x_measured_umbra` („He measured Umbra House's roofline with a pencil at arm's length, thr…“) ← `umb_teobalt_roof` (Tag 4–7, „Level, level, level“)
 
 **Entscheidungen des Spielers:**

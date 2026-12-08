@@ -43,17 +43,17 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 - nichts
 
 **Entscheidungen des Spielers:**
-- „One attempt only. Lose against Mika and this station is gone for your team.“
+- „One attempt only. Lose against Mika and this station is gone for your team.“ [wenn nicht RL.has(s, "draft") › wenn nicht RL.failed(s, "draft") › wenn nicht !DRAFT_ON(s…]
   - „Sit down. One sitting, one game.“
   - „Not yet.“
-- „Dex fans three cards across the counter. One goes into your rally box.“ [Sieg › wenn (st(s).offer || []).length > 0]
+- „Dex fans three cards across the counter. One goes into your rally box.“ [wenn nicht RL.has(s, "draft") › wenn nicht RL.failed(s, "draft") › wenn nicht !DRAFT_ON(s…]
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- lernt dex kennen (Dex) — wenn !f(s)
-- lernt mika kennen (Mika Tanabe) — wenn !f(s)
+- lernt dex kennen (Dex) — wenn nicht RL.has(s, "draft") › wenn nicht RL.failed(s, "draft") › wenn nicht !DRAFT_ON(s) › wenn nicht ["dra…
+- lernt mika kennen (Mika Tanabe) — wenn nicht RL.has(s, "draft") › wenn nicht RL.failed(s, "draft") › wenn nicht !DRAFT_ON(s) › wenn nicht ["dra…
 
 **Figuren (Anzahl Redezeilen):** dex (21), mika (9), ashton (4), victoria (4)
 

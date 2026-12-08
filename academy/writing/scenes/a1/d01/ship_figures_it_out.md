@@ -32,7 +32,7 @@ Kurzer, trockener Pointen-Moment: Massenblick, dann Rowans lakonisches „Well. 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~90 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ship_figures_it_out` — 10-10-ferry-deck.js:340 · ~90 Wörter
+- `ship_figures_it_out` — 10-10-ferry-deck.js:344 · ~90 Wörter
 
 **Auslöser:**
 - Ereignis `ship_figures_it_out` → `ship_figures_it_out`, Tag 1 09:45
@@ -50,5 +50,5 @@ Kurzer, trockener Pointen-Moment: Massenblick, dann Rowans lakonisches „Well. 
 **Figuren (Anzahl Redezeilen):** —
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `ship_knows_wildcard` → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_noor` (Tag 1, „Noor und Artikel sieben“), +7
+- `ship_knows_wildcard` → `bridge_list` (Tag 1, „Die Passagierliste am Ruderhaus“), `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), +7
 <!-- GEN:END -->

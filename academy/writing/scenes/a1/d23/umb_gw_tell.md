@@ -30,7 +30,7 @@ Nathans Ein-Mann-Show, warm und laut.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~63 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_gw_tell` — 58-arc1-inside.js:854 · ~63 Wörter
+- `umb_gw_tell` — 58-arc1-inside.js:843 · ~63 Wörter
 
 **Auslöser:**
 - Ereignis `umb_gw_tell` → `umb_gw_tell`, Tag 23 07:00–11:00

@@ -1515,7 +1515,7 @@ scene("ferry_anni", {
     LEARN("anni_x_judging_track"),
     MET("anni", "Anneliese Brandt"),
     { text: "The open page is ruled by hand, in red, into three columns. The left one is full." },
-    { say: "anni", text: "\"Since the harbor: eleven. Feet on upholstery, four counts. A bench used as a luggage rack. One betting pool: that is Mr Reyes, in the yellow bandana, organized wagering among students, section nine, paragraph two.\"" },
+    { say: "anni", text: "\"Since the harbor: eleven. Feet on upholstery, four counts. A bench used as a luggage rack. One betting pool: that is Mr. Reyes, in the yellow bandana, organized wagering among students, section nine, paragraph two.\"" },
     LEARN("anni_habit", "tomi_2"),
     { say: "anni", text: "\"And the stake card at the table, which I have entered as *irregular*, because I cannot find what else it is.\"" },
     { when: (s)=>!s.flags["table_resolved"], say: "anni", text: "\"What I cannot enter is the thing itself.\" The pen points, briefly, at the pale boy and at the small girl he is not playing." },
@@ -1602,7 +1602,7 @@ scene("ferry_anni", {
     { end: true },
 
     { label: "again" },
-    { say: "anni", text: "\"Mr Vance.\"" },
+    { say: "anni", text: "\"Mr. Vance.\"" },
     { text: "The left-hand column has grown. She turns the booklet a few degrees so that you cannot read it, and then, after a moment, a few degrees back." },
     { choice: [
       { text: "\"How is the list?\"", when: (s)=>!s.flags["anni_list_asked"], steps: [
@@ -1620,7 +1620,7 @@ scene("ferry_anni", {
       ] },
       { text: "\"I'll leave you to it.\"", steps: [
         { say: "rowan", text: "\"I'll leave you to it.\"" },
-        { say: "anni", text: "\"Good morning, Mr Vance. Mind the brass rim. People keep catching their sleeves on it, and I have nowhere to enter that.\"" }
+        { say: "anni", text: "\"Good morning, Mr. Vance. Mind the brass rim. People keep catching their sleeves on it, and I have nowhere to enter that.\"" }
       ] }
     ] },
     { time: 4 }
@@ -1632,8 +1632,8 @@ scene("chat_anni", {
     { label: "top" },
     { when: (s)=>!(!!s.flags["chat_anni_1"] && !!s.flags["chat_anni_2"] && !!s.flags["chat_anni_3"]), jump: "ask" },
     { flag: "chat_anni_done" },
-    { when: ABOARD, say: "anni", text: "\"That is sufficient for one crossing.\" She squares the booklet against her palm. \"I have enjoyed — it has been orderly. Good morning, Mr Vance.\"" },
-    { when: ASHORE, say: "anni", text: (s) => "\"That is sufficient for one day.\" She squares the booklet against her palm. \"I have enjoyed — it has been orderly. Good " + (s.minutes < 1080 ? "afternoon" : "evening") + ", Mr Vance.\"" },
+    { when: ABOARD, say: "anni", text: "\"That is sufficient for one crossing.\" She squares the booklet against her palm. \"I have enjoyed — it has been orderly. Good morning, Mr. Vance.\"" },
+    { when: ASHORE, say: "anni", text: (s) => "\"That is sufficient for one day.\" She squares the booklet against her palm. \"I have enjoyed — it has been orderly. Good " + (s.minutes < 1080 ? "afternoon" : "evening") + ", Mr. Vance.\"" },
     { end: true },
     { label: "ask" },
     { choice: [
@@ -1718,7 +1718,7 @@ scene("chat_anni", {
           { text: "\"'Should not' instead of 'shall not'. Is that bad?\"", steps: [
             { say: "rowan", text: "\"'Should not' instead of 'shall not'. Is that bad?\"" },
             { say: "anni", text: "\"It is the difference between a wall and the suggestion of a wall.\"" },
-            { say: "anni", text: "\"Somebody asked for that change, Mr Vance. Nobody softens a verb by accident.\"" }
+            { say: "anni", text: "\"Somebody asked for that change, Mr. Vance. Nobody softens a verb by accident.\"" }
           ] },
         ] },
         { when: ABOARD, say: "anni", text: "\"What I do not have is the Charter. First-years were told that it could not be had before Monday.\" Her eyes go, for a moment, to a bench under the windows, where a girl is reading something a good deal thicker. \"She has one. I intend to ask her how. Correctly.\"" },
@@ -1759,7 +1759,7 @@ scene("chat_anni", {
           { text: "\"I didn't expect dogs.\"", steps: [
             { say: "rowan", text: "\"I didn't expect dogs.\"" },
             { say: "anni", text: "\"Nobody does. They expect a deck of small locks and fines.\" She caps the pen, uncaps it, caps it. \"A dog does not care whether you are popular. That is the entire appeal.\"" },
-            { say: "anni", text: "\"I spend the whole day with rules, Mr Vance. In the evening I should like something that is simply glad I have come back.\"" },
+            { say: "anni", text: "\"I spend the whole day with rules, Mr. Vance. In the evening I should like something that is simply glad I have come back.\"" },
             AFF("anni", 2, "Said so honestly")
           ] },
         ] },
@@ -2909,14 +2909,14 @@ scene("isle_anni", {
     { when: (s)=>!!s.flags["isle_anni_done"], jump: "later" },
     { text: "The door of the first dome has been propped open for the heat. Exactly in line with it, on the lawn, heels together, stands a girl in an immaculate black jacket and a red tie, with a small gray booklet open in one hand and a red pen in the other. The pen is not moving." },
     { when: (s)=>!s.flags["met_anni"], say: "anni", alias: "Girl with a red pen", text: "\"You are standing in the sightline. One step to the left, please. Thank you.\"" },
-    { when: (s)=>!s.flags["met_anni"], say: "anni", alias: "Girl with a red pen", text: "\"Mr Vance. I heard the roll.\" A very small, very correct nod. \"Brandt, Anneliese. Auxiliary, judging track, Spectral Tower. Anni, if it must be short.\"" },
+    { when: (s)=>!s.flags["met_anni"], say: "anni", alias: "Girl with a red pen", text: "\"Mr. Vance. I heard the roll.\" A very small, very correct nod. \"Brandt, Anneliese. Auxiliary, judging track, Spectral Tower. Anni, if it must be short.\"" },
     Object.assign(LEARN("anni_x_judging_track"), { when: (s)=>!s.flags["met_anni"] }),
-    { when: (s)=>!!s.flags["met_anni"], say: "anni", text: "\"Mr Vance. One step to the left, please. You are in the sightline. Thank you.\"" },
+    { when: (s)=>!!s.flags["met_anni"], say: "anni", text: "\"Mr. Vance. One step to the left, please. You are in the sightline. Thank you.\"" },
     { when: (s)=>!!s.flags["met_anni"], say: "anni", text: "\"The ferry came to nineteen. I handed the list in at the porter's lodge.\" Her mouth goes thin. \"He said 'thank you, miss,' and put it under a mug.\"" },
     MET("anni", "Anneliese Brandt"),
     { show: "hana" },
     { text: "Through the open door you can see a round table under a ring of lights, and beside it a young woman with a sleek indigo-black bob and red-framed glasses, standing by a high-backed chair." },
-    { say: "anni", text: "\"That is Ms Kirishima. Rules and Judging. I have been watching her for forty minutes, and I have not written anything down for ten.\"" },
+    { say: "anni", text: "\"That is Ms. Kirishima. Rules and Judging. I have been watching her for forty minutes, and I have not written anything down for ten.\"" },
     { say: "anni", text: "\"She told a boy not to narrate his emotions. He was crying at the time. He stopped. I should very much like to know how that is done.\"" },
     LEARN("hana_1", "anni_x_admires_hana"),
     { choice: [
@@ -2950,14 +2950,14 @@ scene("isle_anni", {
     LEARN("anni_x_suite_three", "anni_1"),
     { say: "rowan", text: "\"And that's you.\"" },
     { say: "anni", text: "\"There were no other candidates.\" A beat, and then, more quietly: \"I did look.\"" },
-    NOTE("anni", "Spent the afternoon watching Ms Kirishima judge. Has drafted a lights-out for her corridor in the Spectral Tower."),
+    NOTE("anni", "Spent the afternoon watching Ms. Kirishima judge. Has drafted a lights-out for her corridor in the Spectral Tower."),
     { flag: "isle_anni_done" },
     CHAL_ASK("anni", "Leave her to the sightline."),
     { time: 5 },
     { end: true },
     { label: "later" },
     { text: "She has moved exactly as far as the shade has, and no further. The booklet is closed on one finger." },
-    { say: "anni", text: "\"Mr Vance. Dome one has had a single appeal. It was denied, correctly, in two sentences.\"" },
+    { say: "anni", text: "\"Mr. Vance. Dome one has had a single appeal. It was denied, correctly, in two sentences.\"" },
     { say: "anni", text: (s)=>"\"I counted the sentences. Good " + (s.minutes < 720 ? "morning" : s.minutes < 1080 ? "afternoon" : "evening") + ".\"" },
     CHAL_ASK("anni", "Leave her to the shade."),
     { time: 3 }

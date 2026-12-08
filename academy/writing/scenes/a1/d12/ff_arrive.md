@@ -53,25 +53,25 @@ Feierlich-übermütig, Freya als Gastgeberin mit Pomp; viel Licht, Lärm und Cha
 - `ff_arrived` ← (Motor/Hülle oder nie gesetzt)
 - `ff_attended` ← (Motor/Hülle oder nie gesetzt)
 - `ff_cup` ← `ff_cup` (Tag 12, „Der Blechbecher“)
-- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"I don't think I want that. But I like this. The step. The ta…]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"I don't think I want that. But I liked the dance."“]
-- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
+- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [wenn nicht freya_no_kiss › Option „"I don't think I want that. But I …]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wen…]
+- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [wenn freya_no_kiss]
 - `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"Yes."“]
 - `freya_open_secret` ← `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
-- weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [Option „"Any rules for week two?"“]
+- weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minut…]
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht s.minutes >= 1335 › wenn nicht s.minutes >= 1275 && s.minutes < 1300]
   - „Drink.“ → $ff_drinks += 1; Rowan erfährt freya_x_aniseed_spirit („She drinks a clear aniseed spirit from home that tastes, she says, of licorice and bad de…“)
   - „"Water for me, for now."“ → Rowan erfährt freya_like_2 („People who can keep up, and people who say when they cannot“); +ff_water
-- Auswahl [wenn SOBER(s) && KNOWS(s, "freya_7") && !RULE(s)]
+- Auswahl [wenn nicht s.minutes >= 1335 › wenn nicht s.minutes >= 1275 && s.minutes < 1300 › wenn SO…]
   - „"You said to ask about your rule. Before a party."“ (nur wenn KNOWS(s, "freya_7") && !RULE(s) && SOBER(s)) → Rowan erfährt freya_x_the_rule („Her one rule, never broken: never the first time when she is drunk, and never with anyone…“); freya erfährt von Rowan rowan_x_asked_the_rule („He asked Freya about her rule while she was sober, before her First Friday.“); Affe…
   - „Go and find the fire.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan erfährt freya_x_first_friday („Twelve days into term she threw her First Friday at Driftwood Cove: a driftwood fire, a n…“)
-- Affection freya +1 (Brought a cup) — wenn !!ff_cup
-- +ff_jar — wenn !ff_cup
-- Rowan erfährt freya_x_sings_loud („She sings loudly and without shyness, including a very long song from home about a fisher…“) — wenn !ff_cup
+- Affection freya +1 (Brought a cup) — wenn nicht s.minutes >= 1335 › wenn nicht s.minutes >= 1275 && s.minutes < 1300 › wenn !!ff_cup
+- +ff_jar — wenn nicht s.minutes >= 1335 › wenn nicht s.minutes >= 1275 && s.minutes < 1300 › wenn !ff_cup
+- Rowan erfährt freya_x_sings_loud („She sings loudly and without shyness, including a very long song from home about a fisher…“) — wenn nicht s.minutes >= 1335 › wenn nicht s.minutes >= 1275 && s.minutes < 1300 › wenn !ff_cup
 
 **Figuren (Anzahl Redezeilen):** freya (13)
 

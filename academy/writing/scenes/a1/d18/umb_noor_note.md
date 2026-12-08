@@ -35,13 +35,13 @@ Freundliche Streber-Komik mit Regelfreude; Noor trägt mit Präzision und kleine
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~522 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_noor_note` — 58-arc1-inside.js:652 · ~522 Wörter
+- `umb_noor_note` — 58-arc1-inside.js:641 · ~522 Wörter
 
 **Auslöser:**
 - Ereignis `umb_noor_note` → `umb_noor_note`, Tag 18 19:00–20:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_noor` ← `meet_noor` (Tag 1, „Noor und Artikel sieben“); `placement_r2` (Tag 1, „Placement Runde 2“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +3
+- `met_noor` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_noor` (Tag 1, „Noor und Artikel sieben“) [wenn nicht met_noor]; `meet_noor` (Tag 1, „Noor und Artikel sieben“) [wenn nicht isle_noor_done › wenn nicht met_noor]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_noor)]; +5
 - `umb_noor_metbefore` ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**

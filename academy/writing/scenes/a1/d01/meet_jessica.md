@@ -74,34 +74,34 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 - aufgerufen von `talkw_eve_jessica_tod` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ashton_says_ended` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"She told me about the season in the city. And the letter."“ …]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"Why her? She's barely looked at you."“ › wenn !chat_ashton_3]
+- `ashton_says_ended` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton › Option „"She told me about the season in the …]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_as…]
 - `ashton_sent_hello` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"I'm going to walk over that way. Any message?"“ › wenn !asht…]
-- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `found_duffel` ← `stern_cage` (Tag 1, „Der Gepäckkäfig am Heck“)
-- `met_ashton` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +3
-- `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +3
-- `cas_heard` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“); `meet_cas` (Tag 1, „Cas kommentiert das Heck“)
-- `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“); `ff_talks` (Tag 12, „Gespräche an der Cove“); Freetime cas
+- `met_ashton` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht isle_ashton_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_ashton)]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +5
+- `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_jessica)]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +4
+- `cas_heard` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]
+- `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_cas]; Freetime cas [wenn !s.flags["met_" + id]]; +3
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 
 **Entscheidungen des Spielers:**
-- `ferry_jessica` Auswahl
+- `ferry_jessica` Auswahl [wenn nicht met_jessica]
   - „"Hello. I'm Rowan. I only came over to say that."“ → Affection jessica +2 (Crossed the deck plainly); +jessica_plain
   - „"Those caskets look like they hold either jewels or a very elegant corpse."“ → Affection jessica +1 (Made a joke)
   - „"Forgive me, but the sea has never looked less beautiful than it does next to you."“ → Affection jessica -2 (Used a line); +jessica_cheesy
-- `ferry_jessica` Auswahl
+- `ferry_jessica` Auswahl [wenn nicht met_jessica]
   - „"Do you?"“ → Affection jessica +1 (Asked what she thought)
   - „"I'd take it. My letter says I start at the foot of the ladder. It was quite clear about that."“ → Affection jessica +1 (Did not envy her)
   - „"A volcano is only a pleasant view until it isn't."“
-- `ferry_jessica` Auswahl
+- `ferry_jessica` Auswahl [wenn nicht met_jessica]
   - „"Friend of yours?"“
   - „"Would it help if I stood in the way?"“ → Affection jessica +1 (Offered, did not presume)
   - „Say nothing, and look at the sea with her.“ → Affection jessica +2 (Let the silence sit)
-- `ferry_jessica` Auswahl
+- `ferry_jessica` Auswahl [wenn nicht met_jessica]
   - „"And now you're both on the same boat."“
   - „"Does it bother you? Him, over there, doing that?"“ → Affection jessica +1 (Asked how she felt)
-- `ferry_jessica` Auswahl
+- `ferry_jessica` Auswahl [wenn nicht met_jessica]
   - „"My aunt. She runs a laundromat. Two weeks ago I was still folding sheets in it."“ → jessica erfährt von Rowan rowan_x_aunt_dee („He was raised by his Aunt Dee above her laundromat.“), rowan_x_laundromat_work („He folds sheets at his Aunt Dee's laundromat.“); Affection jessica +2 (Answered honestly)
   - „"Someone who wrote CALL HER WHEN YOU LAND on my luggage label."“ (nur wenn found_duffel) → Affection jessica +1 (Told her something true)
   - „"I'd rather hear about your crossing than talk about mine."“
@@ -121,30 +121,30 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 - `deck_jessica` Auswahl
   - „"Sorry. I do that. It isn't meant as a verdict."“
   - „"Doesn't it worry you? Everything on Boris?"“
-- `chat_jessica` Auswahl [Option „"That swallow on your chain. Was it chosen for today?"“ › wenn !chat_jessica_1]
+- `chat_jessica` Auswahl [wenn nicht chat_jessica_1 && (chat_jessica_2 || !(FMET("jessica")(s) || isle_jessica_done…]
   - „"You should tell her it made the crossing, when you write home. She'd like that."“ → Affection jessica -1 (Brought up my grandmother)
   - „"Do you choose a different piece every day?"“
   - „"Come back where, though? Home, or here?"“ → Affection jessica +1 (Asked the better question)
-- `chat_jessica` Auswahl [Option „"That swallow on your chain. Was it chosen for today?"“ › wenn !chat_jessica_1]
+- `chat_jessica` Auswahl [wenn nicht chat_jessica_1 && (chat_jessica_2 || !(FMET("jessica")(s) || isle_jessica_done…]
   - „"Someone who didn't miss the boat. That used up the whole budget."“
   - „"Nobody yet. I'm waiting to see what the jacket says when they give me one."“ (nur wenn ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0)
   - „"Nobody yet. I'm waiting to see what the jacket says."“ (nur wenn !ABOARD(s))
-- `chat_jessica` Auswahl [Option „Ask about the caskets.“ › wenn !chat_jessica_2 && (FMET("jessica")(s) || isle_jes…]
+- `chat_jessica` Auswahl [wenn nicht chat_jessica_1 && (chat_jessica_2 || !(FMET("jessica")(s) || isle_jessica_done…]
   - „"They look heavy. Let me take one for you."“ → Rowan erfährt jessica_dislike_1 („Being grabbed at, rushed or presumed upon“)
   - „"What's it like, traveling with three of them?"“ → Affection jessica +1 (Made her smile)
   - „"I could watch them for ten minutes, if you wanted to walk to the rail and back."“ (nur wenn ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0) → Affection jessica +2 (Offered to guard, not carry)
-- `chat_jessica` Auswahl [Option „"Why a card academy? You don't look like someone who was short of places to go."“…]
+- `chat_jessica` Auswahl [wenn nicht chat_jessica_1 && (chat_jessica_2 || !(FMET("jessica")(s) || isle_jessica_done…]
   - „"You'd rather talk about the games than win them?"“ → Rowan erfährt jessica_dislike_3 („Being treated as stupid, or as a purse“)
   - „"And is it going well? The thing that wasn't on the list?"“
   - „"Then you've got competition. There's a boy with a microphone doing it already."“ (nur wenn met_cas || cas_heard) → Rowan erfährt jessica_x_rates_cas („She thinks Cas is a good, kind commentator, but a sentence behind the play.“); jessica erfährt von Rowan cas_1 („He commentates whatever is in front of him, in a caster's voice, whether or not anyone is…“)
-- `chat_jessica` Auswahl [Option „"You said you planned this crossing down to the chair. Do you plan everything lik…]
+- `chat_jessica` Auswahl [wenn nicht chat_jessica_1 && (chat_jessica_2 || !(FMET("jessica")(s) || isle_jessica_done…]
   - „"And do you get to go on them yourself?"“ → Rowan erfährt jessica_x_rarely_invited („She plans outings for other people but is hardly ever invited on one.“)
   - „"Then plan one for the island. I'll turn up."“ → Rowan erfährt jessica_x_rarely_invited („She plans outings for other people but is hardly ever invited on one.“), jessica_like_1 („Being formally invited: a time, a place, a plan“), jessica_like_8 („Punctuality“); Affection jessica +1 (Asked to be invited)
-- `chat_jessica` Auswahl [Option „"Ashton tells it the other way round. He says he ended it."“ › wenn !chat_jessica…]
+- `chat_jessica` Auswahl [wenn nicht chat_jessica_1 && (chat_jessica_2 || !(FMET("jessica")(s) || isle_jessica_done…]
   - „"You're kinder about him than he'd expect."“ → Rowan erfährt jessica_x_fond_of_ashton („She is fond of Ashton the way one is fond of a mistake that taught her something.“)
   - „"I won't say a word. To either rail."“ (nur wenn ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0)
   - „"I won't say a word. To either of you."“ (nur wenn !ABOARD(s))
-- `chat_jessica` Auswahl
+- `chat_jessica` Auswahl [wenn nicht chat_jessica_1 && (chat_jessica_2 || !(FMET("jessica")(s) || isle_jessica_done…]
   - „"That swallow on your chain. Was it chosen for today?"“ (nur wenn !chat_jessica_1) → Rowan erfährt jessica_like_3 („Compliments on a specific choice (a piece, a phrase, a play)“); Affection jessica +2 (Noticed it was chosen); Rowan erfährt jessica_x_swallow_charm („Her swallow charm was her grandmother's: swallows come back.“); Rowan erfährt …
   - „Ask about the caskets.“ (nur wenn !chat_jessica_2 && (FMET("jessica")(s) || isle_jessica_done)) → Rowan erfährt jessica_x_guards_caskets („She will not let her three caskets out of her hand, let alone into the luggage cage.“); Rowan erfährt jessica_x_practices_jokes („She is practicing making small jokes.“); +chat_jessica_2; Notiz jessica: „Will not put t…
   - „"Why a card academy? You don't look like someone who was short of places to go."“ (nur wenn !chat_jessica_3) → Rowan erfährt jessica_x_off_the_list („She came to the Academy to do something that was not on her family's list.“), jessica_x_commentary_track („She is on the Auxiliary track, studying commentary.“); +chat_jessica_3; Notiz jessica: „Came here to do something…
@@ -153,48 +153,49 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
   - „"Do you play, yourself? Or only watch?"“ (nur wenn !deck_known_jessica)
   - „"I'll let you enjoy the crossing, Jessica."“ (nur wenn ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0)
   - „"I'll let you enjoy the evening, Jessica."“ (nur wenn !ABOARD(s))
-- `isle_jessica` Auswahl
+- `isle_jessica` Auswahl [wenn nicht isle_jessica_done]
   - „"What would you have said instead?"“ → Rowan erfährt jessica_x_commentary_view („Her idea of commentary: say the thing that happened, then be quiet.“); Affection jessica +2 (Asked for her call); Notiz jessica: „Her idea of commentary: say the thing that happened, then be quiet.“
   - „"He's enjoying himself. That counts for something."“ → Affection jessica +1 (Was fair to the caller)
   - „"We've docked. You told me to ask you again about a game."“ (nur wenn jessica_game_after_docks) → Rowan erfährt jessica_like_1 („Being formally invited: a time, a place, a plan“), jessica_like_8 („Punctuality“); Affection jessica +2 (Remembered to ask); +jessica_game_promised
-- `isle_jessica` Auswahl [wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"]]
+- `isle_jessica` Auswahl [wenn nicht isle_jessica_done › wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["ch…]
   - „Challenge Jessica to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „Leave her to the loudspeaker.“
-- `isle_jessica` Auswahl [wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"]]
+- `isle_jessica` Auswahl [wenn isle_jessica_done › wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" +…]
   - „Challenge Jessica to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „Leave her to the grievance.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt jessica_1 („She brought three caskets to the island and wears a different piece of jewelry every day.“) (`ferry_jessica`)
-- lernt jessica kennen (Jessica Montclair) (`ferry_jessica`)
-- jessica erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) (`ferry_jessica`)
-- jessica erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) (`ferry_jessica`)
-- Rowan erfährt jessica_x_spectral_tower („She lives in the Spectral Tower, second floor, with a view of the volcano.“) (`ferry_jessica`)
-- Notiz jessica: „Staying in the Spectral Tower, second floor, with a view of the volcano.“ (`ferry_jessica`)
-- Rowan erfährt ashton_x_lines_at_jessica („He is still courting Jessica, with roses and rehearsed lines delivered at her from the fe…“) (`ferry_jessica`)
-- Haltung jessica→ashton -1 (Kept declaiming at her from the rail) (`ferry_jessica`)
-- Rowan erfährt jessica_x_dated_ashton („She and Ashton Beaumont-Lyle were together for one season in the city, last spring.“), jessica_x_ended_by_letter („She says she ended it with Ashton, by letter.“), jessica_x_ashton_rehearsed („She thinks Ashton is not a bad man, only a rehearsed one.“) (`ferry_jessica`)
-- +jessica_ex_known (`ferry_jessica`)
-- weiß von Beziehung ashton–jessica (`ferry_jessica`)
-- +rel_ashton_jessica (`ferry_jessica`)
-- Notiz jessica: „She and Ashton Beaumont-Lyle were together for one season in the city. She says she ended…“ (`ferry_jessica`)
-- +jessica_said_planned (`ferry_jessica`)
-- nathan bezeugen jessica_1 („She brought three caskets to the island and wears a different piece o…“) — wenn follow_nathan (`ferry_jessica`)
-- $ferry_talked += 1 (`ferry_jessica`)
-- Notiz jessica: „Gracious and formal. Travels with three caskets of jewelry.“ (`ferry_jessica`)
-- +chat_jessica_offered (`ferry_jessica`)
+- Rowan erfährt jessica_1 („She brought three caskets to the island and wears a different piece of jewelry every day.“) — wenn nicht met_jessica (`ferry_jessica`)
+- lernt jessica kennen (Jessica Montclair) — wenn nicht met_jessica (`ferry_jessica`)
+- jessica erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) — wenn nicht met_jessica (`ferry_jessica`)
+- jessica erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) — wenn nicht met_jessica (`ferry_jessica`)
+- Rowan erfährt jessica_x_spectral_tower („She lives in the Spectral Tower, second floor, with a view of the volcano.“) — wenn nicht met_jessica (`ferry_jessica`)
+- Notiz jessica: „Staying in the Spectral Tower, second floor, with a view of the volcano.“ — wenn nicht met_jessica (`ferry_jessica`)
+- Rowan erfährt ashton_x_lines_at_jessica („He is still courting Jessica, with roses and rehearsed lines delivered at her from the fe…“) — wenn nicht met_jessica (`ferry_jessica`)
+- Haltung jessica→ashton -1 (Kept declaiming at her from the rail) — wenn nicht met_jessica (`ferry_jessica`)
+- Rowan erfährt jessica_x_dated_ashton („She and Ashton Beaumont-Lyle were together for one season in the city, last spring.“), jessica_x_ended_by_letter („She says she ended it with Ashton, by letter.“), jessica_x_ashton_rehearsed („She thinks Ashton is not a bad man, only a rehearsed one.“) — wenn nicht met_jessica (`ferry_jessica`)
+- +jessica_ex_known — wenn nicht met_jessica (`ferry_jessica`)
+- weiß von Beziehung ashton–jessica — wenn nicht met_jessica (`ferry_jessica`)
+- +rel_ashton_jessica — wenn nicht met_jessica (`ferry_jessica`)
+- Notiz jessica: „She and Ashton Beaumont-Lyle were together for one season in the city. She says she ended…“ — wenn nicht met_jessica (`ferry_jessica`)
+- +jessica_said_planned — wenn nicht met_jessica (`ferry_jessica`)
+- nathan bezeugen jessica_1 („She brought three caskets to the island and wears a different piece o…“) — wenn nicht met_jessica › wenn follow_nathan (`ferry_jessica`)
+- $ferry_talked += 1 — wenn nicht met_jessica (`ferry_jessica`)
+- Notiz jessica: „Gracious and formal. Travels with three caskets of jewelry.“ — wenn nicht met_jessica (`ferry_jessica`)
+- +chat_jessica_offered — wenn nicht met_jessica (`ferry_jessica`)
 - Rowan erfährt jessica_5 („She loses duels gracefully and far less often than her rank suggests she should win.“) (`deck_jessica`)
 - kennt Deck von jessica (`deck_jessica`)
-- +chat_jessica_done (`chat_jessica`)
-- Rowan erfährt jessica_1 („She brought three caskets to the island and wears a different piece of jewelry every day.“) — wenn !met_jessica (`isle_jessica`)
-- Rowan erfährt jessica_x_spectral_tower („She lives in the Spectral Tower, second floor, with a view of the volcano.“), jessica_x_commentary_track („She is on the Auxiliary track, studying commentary.“) — wenn !met_jessica (`isle_jessica`)
-- lernt jessica kennen (Jessica Montclair) (`isle_jessica`)
-- Rowan erfährt jessica_x_spectral_tower („She lives in the Spectral Tower, second floor, with a view of the volcano.“) (`isle_jessica`)
-- Rowan erfährt ashton_x_cuffs_nervous („He straightens his cuffs when he is nervous.“) — wenn jessica_ex_known (`isle_jessica`)
-- +isle_jessica_done (`isle_jessica`)
-- Rowan erfährt jessica_like_1 („Being formally invited: a time, a place, a plan“) — wenn !jessica_game_promised (`chal_jessica`)
-- Notiz jessica: „Will play you, she says, at a time and place she sets in writing; not on a lawn.“ (`chal_jessica`)
-- +chal_jessica_no (`chal_jessica`)
+- +chat_jessica_done — wenn chat_jessica_1 && (chat_jessica_2 || !(FMET("jessica")(s) || isle_jessica_done)) && chat_jessica_3 && ch… (`chat_jessica`)
+- Rowan erfährt jessica_1 („She brought three caskets to the island and wears a different piece of jewelry every day.“) — wenn nicht isle_jessica_done › wenn !met_jessica (`isle_jessica`)
+- Rowan erfährt jessica_x_spectral_tower („She lives in the Spectral Tower, second floor, with a view of the volcano.“), jessica_x_commentary_track („She is on the Auxiliary track, studying commentary.“) — wenn nicht isle_jessica_done › wenn !met_jessica (`isle_jessica`)
+- lernt jessica kennen (Jessica Montclair) — wenn nicht isle_jessica_done (`isle_jessica`)
+- Rowan erfährt jessica_x_spectral_tower („She lives in the Spectral Tower, second floor, with a view of the volcano.“) — wenn nicht isle_jessica_done (`isle_jessica`)
+- Rowan erfährt ashton_x_cuffs_nervous („He straightens his cuffs when he is nervous.“) — wenn nicht isle_jessica_done › wenn jessica_ex_known (`isle_jessica`)
+- +isle_jessica_done — wenn nicht isle_jessica_done (`isle_jessica`)
+- Rowan erfährt jessica_like_1 („Being formally invited: a time, a place, a plan“) — wenn nicht !!s.flags[P + "_done"] › wenn !jessica_game_promised (`chal_jessica`)
+- Notiz jessica: „Will play you, she says, at a time and place she sets in writing; not on a lawn.“ — wenn nicht !!s.flags[P + "_done"] (`chal_jessica`)
+- +chal_jessica_no — wenn nicht !!s.flags[P + "_done"] (`chal_jessica`)
+- +chal_jessica_no — wenn !!s.flags[P + "_done"] (`chal_jessica`)
 
 **Figuren (Anzahl Redezeilen):** jessica (118), nathan (2), ashton (1), baylee (1)
 

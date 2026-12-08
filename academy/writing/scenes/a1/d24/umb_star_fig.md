@@ -51,8 +51,8 @@ Schöne, stille Nacht mit leiser Komik (Georgie, Noor, Pippa), in die ein einzig
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~2121 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_stargazing` — 59-arc1-door.js:96 · ~2101 Wörter
-- `umb_star_fig` — 59-arc1-door.js:264 · ~20 Wörter
+- `umb_stargazing` — 59-arc1-door.js:95 · ~2101 Wörter
+- `umb_star_fig` — 59-arc1-door.js:263 · ~20 Wörter
 
 **Auslöser:**
 - Platz `old_observatory` (pippa) → `umb_star_fig`
@@ -62,18 +62,17 @@ Schöne, stille Nacht mit leiser Komik (Georgie, Noor, Pippa), in die ein einzig
 - Platz `old_observatory` (viktor) → `umb_star_fig`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_fence_seen` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“)
+- `umb_fence_seen` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) [wenn nicht !!(s.flags || {})[k]]
 - `umb_ghost_seen` ← `umb_ghost_watch` (Tag 22, „Geisterwache auf dem Quad“)
 - `umb_ghost_was_us` ← `umb_ghost_inside` (Tag 22, „Wache unter dem Baum, während der Quad zusieht“)
-- `umb_hinges_oiled` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"Lift it off its hinges."“ › wenn !(s.flags || {})[k]]
+- `umb_hinges_oiled` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'm coming in."“ › Option „"Lift it off its hinges."“ › wenn…]
 - `umb_lamp_seen` ← (Motor/Hülle oder nie gesetzt)
 - `umb_lookout` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'll keep watch."“]
-- `umb_saw_room9_door` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“)
+- `umb_saw_room9_door` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'm coming in."“]
 - `umb_star_done` ← (Motor/Hülle oder nie gesetzt)
 - `umb_star_heard` ← `umb_star_tip` (Tag 24, „Dmitris Tipp: klare Nacht“)
 - `umb_star_late` ← (Motor/Hülle oder nie gesetzt)
-- `umbra_entered` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“)
-- `viktor_cut_off` ← `umb_hearing` (Tag 9–26, „Anhörung bei der Kanzlerin“) [Option „"Viktor Hale."“ › wenn { const w = (s.vars || {}).umb_caught_…]
+- `umbra_entered` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'm coming in."“]
 - `viktor_trust` ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
@@ -82,16 +81,16 @@ Schöne, stille Nacht mit leiser Komik (Georgie, Noor, Pippa), in die ein einzig
   - „Sit on the step by Dmitri and the observing log.“ → +umb_star_eye_dmitri; Affection dmitri +1 (Sat with him over the log); Rowan erfährt dmitri_9 („He keeps a small notebook of what happens on the row after midnight — only times, no name…“)
   - „Keep Pippa company by the tripod, at a respectful distance.“ → +umb_star_eye_pippa; Affection pippa +1 (Kept still beside her camera)
   - „Go round the catwalk and stand at the rail by Viktor.“ → +umb_star_eye_viktor
-- `umb_stargazing` Auswahl [Option „"Tell Tavita."“]
+- `umb_stargazing` Auswahl [wenn nicht !!(s.flags || {})[k] › wenn nicht !TRUST(s) && !viktor_cut_off › Option „"Tell…]
   - „"Forget I said it."“ → Affection viktor -1 (Said 'tell Tavita')
   - „Go down and tell Tavita.“ → Affection tavita +1 (Told him straight); +umb_told_tavita; +viktor_cut_off; Notiz viktor: „You told Tavita about Umbra House. He hasn't looked at you since.“
-- `umb_stargazing` Auswahl
+- `umb_stargazing` Auswahl [wenn nicht !!(s.flags || {})[k] › wenn nicht !TRUST(s) && !viktor_cut_off]
   - „"Tomorrow night. I'm coming."“
   - „"Ask Mr. Grieve. In daylight."“ → +umb_suggested_silas
   - „"Tell Tavita."“
   - „"Leave it, Viktor."“ → +umb_said_leave
   - „Say nothing. Stand next to him until it goes out.“ → Affection viktor +1 (Stood with him and didn't talk)
-- `umb_stargazing` Auswahl
+- `umb_stargazing` Auswahl [wenn nicht !!(s.flags || {})[k] › wenn !TRUST(s) && !viktor_cut_off]
   - „"You all right?"“
   - „Tell Pippa there's a light in her picture.“ → Rowan erfährt pippa_x_star_plate („Her forty-minute star-trail plate over the north ridge shows a steady light in Umbra Hous…“)
   - „Just watch the window.“

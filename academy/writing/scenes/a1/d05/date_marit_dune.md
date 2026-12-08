@@ -31,8 +31,8 @@ Kurz, aufgeregt, feierlich; ein kleiner echter Moment unter dem Theaterdonner.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~168 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `date_marit_dune` — 52b-mixer-dance.js:170 · ~168 Wörter
+**Code-Szenen** (1, zusammen ~172 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `date_marit_dune` — 52b-mixer-dance.js:191 · ~172 Wörter
 
 **Auslöser:**
 - Ereignis `date_marit_dune` → `date_marit_dune`, Tag 5 19:10–19:40

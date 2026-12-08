@@ -31,7 +31,7 @@ Keine eigene Erzählung (reiner Verteiler).
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~0 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tod_invite_hook` — 45-days.js:179 · ~0 Wörter
+- `tod_invite_hook` — 45-days.js:180 · ~0 Wörter
 
 **Auslöser:**
 - Ereignis `pp_tod_invite` → `tod_invite_hook`, Tag 3 07:00–08:25

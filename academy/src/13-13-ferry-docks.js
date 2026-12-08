@@ -634,7 +634,7 @@ scene("quad_jacket", {
     },
     { flag: "jacket_issued" },
     { text: "A shadow falls across the crate." },
-    { say: "vicar", text: "\"Mr Vance.\"" },
+    { say: "vicar", text: "\"Mr. Vance.\"" },
     { text: "She does not offer a hand. Her glasses swing on their silver chain." },
     { say: "vicar", text: "\"The Wildcard entrant. You arrived by the back door. See that you leave by the front.\"" },
     {
@@ -704,7 +704,7 @@ scene("commons_march", {
     {
       say: "odalys",
       alias: "???",
-      text: "\"I am Mama Odalys! Mrs Fuentes to the staff, Mama to everyone with sense! I run the kitchen, I run the row, and I run you! Rules!\""
+      text: "\"I am Mama Odalys! Mrs. Fuentes to the staff, Mama to everyone with sense! I run the kitchen, I run the row, and I run you! Rules!\""
     },
     WITNESS(["rowan", "freya", "hedda", "trixie", "inya", "livvie", "rana", "maisie", "fiona", "leona", "ed", "tomi", "viktor", "sammy", "tobias", "dmitri", "baylee", "nathan"], "odalys_1"),
     {
@@ -728,7 +728,7 @@ scene("commons_march", {
     {
       choice: [
         {
-          text: "\"Mrs Fuentes? Captain Stroud asked me to bring you this. He said you would know what it is.\"",
+          text: "\"Mrs. Fuentes? Captain Stroud asked me to bring you this. He said you would know what it is.\"",
           goto: "opt_4"
         },
         { text: "Keep quiet about it and carry on.", goto: "opt_5", hint: "Awkward" }
@@ -738,7 +738,7 @@ scene("commons_march", {
     { label: "opt_4" },
     {
       say: "rowan",
-      text: "\"Mrs Fuentes? Captain Stroud asked me to bring you this. He said you would know what it is.\""
+      text: "\"Mrs. Fuentes? Captain Stroud asked me to bring you this. He said you would know what it is.\""
     },
     { text: "She stops walking so abruptly that three people walk into her." },
     { say: "odalys", text: "\"Captain — Abel? He sent—\"" },

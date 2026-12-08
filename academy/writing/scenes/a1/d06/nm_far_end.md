@@ -42,7 +42,7 @@ Stiller werdend am Rand des Lärms, dann sofort wieder Jahrmarkt; Ed und Marit t
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `nm_lanterns_done` ← `nm_lanterns` (Tag 6, „Laternen auf dem alten Zollhof“)
-- `oru_read_d6` ← Freetime oru [Option „Lay three of your cards on the squares. (5 Smug Coins)“ › wen…]
+- `oru_read_d6` ← Freetime oru [wenn nicht !!s.flags[k] › Option „Lay three of your cards on the squa…]
 
 **Entscheidungen des Spielers:**
 - Auswahl

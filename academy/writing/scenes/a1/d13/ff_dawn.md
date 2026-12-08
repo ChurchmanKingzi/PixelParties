@@ -42,22 +42,22 @@ Klar, kühl, leise; Freya nüchtern und sparsam, ein stiller Sonnenaufgang als L
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `ff_door_fail` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
-- `ff_kept_rule` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [Option „"Not tonight. You've got a rule."“ › wenn KNOWS(s, "freya_x_t…]
+- `ff_kept_rule` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [wenn nicht !FF_FS(s) && (!!freya_declined || !!freya_friends) › Optio…]
 - `ff_lectured` ← `ff_lecture` (Tag 12, „Freya eine Predigt halten“)
 - `ff_walked` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
 
 **Entscheidungen des Spielers:**
-- Auswahl [Option „Tell her. "You talked about your father. The chair."“]
+- Auswahl [wenn nicht !!ff_door_fail › Option „Tell her. "You talked about your father. The chair."“]
   - „Don't make it one. Just stay.“ → Rowan erfährt freya_like_7 („Being told the truth about her drinking by someone who then stays“), freya_want („A full room, a full glass, and — unadmitted — somebody still there in the gray morning.“); Affection freya +2 (Told her the truth and stayed); freya…
   - „"You should cut down, Freya."“
-- Auswahl
+- Auswahl [wenn nicht !!ff_door_fail]
   - „Tell her. "You talked about your father. The chair."“ → Rowan erfährt freya_x_make_it_summer („Where she comes from there are four months of dark; she says she drinks 'to make it summe…“)
   - „"You sang. Mostly the goat."“ → Rowan erfährt freya_like_6 („Company in the morning with no talk about last night“); Affection freya +1 (Spared her, and didn't talk about last night); +ff_dawn_spared
   - „"Freya, you can't keep drinking like that."“ (nur wenn !ff_lectured)
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +ff_dawn_done
-- Rowan erfährt freya_x_the_rule („Her one rule, never broken: never the first time when she is drunk, and never with anyone…“)
+- Rowan erfährt freya_x_the_rule („Her one rule, never broken: never the first time when she is drunk, and never with anyone…“) — wenn !!ff_door_fail
 
 **Figuren (Anzahl Redezeilen):** freya (8)
 

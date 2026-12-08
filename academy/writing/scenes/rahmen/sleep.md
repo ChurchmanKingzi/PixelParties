@@ -32,7 +32,7 @@ Ruhig, wiederkehrend, gemütlich; ein Ritual mit kleinen Variationen.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~379 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sleep` — 45-days.js:82 · ~379 Wörter
+- `sleep` — 45-days.js:83 · ~379 Wörter
 
 **Auslöser:**
 - Ereignis `pp_day1_bed` → `sleep`, Tag 1
@@ -62,12 +62,12 @@ Ruhig, wiederkehrend, gemütlich; ein Ritual mit kleinen Variationen.
 - keine
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt nathan_2 („He snores, leaves wet towels on other people's beds and eats in his.“) — wenn pp_day2_note && s.day >= 2 && s.day % 3 === 0
-- umb_night 
-- Rowan erfährt baylee_2 („He fixes things around the Commons without being asked and gets embarrassed if thanked.“) — wenn s.day === TOD_DAY && !tod_invited
-- Rowan erfährt nathan_x_cant_look („He cannot bear to look at his own ladder position and sends Rowan to look for him.“) — wenn s.day === 12
-- Rowan erfährt baylee_1 („He gets up at half past four every morning because he never learned how not to.“) — wenn !tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 0
-- Rowan erfährt baylee_x_leaves_coffee („Some mornings he leaves a mug of coffee on Rowan's trunk, never by accident.“) — wenn !tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 1
+- Rowan erfährt nathan_2 („He snores, leaves wet towels on other people's beds and eats in his.“) — wenn nicht s.day === TOD_DAY && !tod_attended && s.minutes >= 330 && s.minutes < 1305 › wenn pp_day2_note && …
+- umb_night  — wenn nicht s.day === TOD_DAY && !tod_attended && s.minutes >= 330 && s.minutes < 1305
+- Rowan erfährt baylee_2 („He fixes things around the Commons without being asked and gets embarrassed if thanked.“) — wenn nicht s.day === TOD_DAY && !tod_attended && s.minutes >= 330 && s.minutes < 1305 › wenn nicht !pp_day2_n…
+- Rowan erfährt nathan_x_cant_look („He cannot bear to look at his own ladder position and sends Rowan to look for him.“) — wenn nicht s.day === TOD_DAY && !tod_attended && s.minutes >= 330 && s.minutes < 1305 › wenn nicht !pp_day2_n…
+- Rowan erfährt baylee_1 („He gets up at half past four every morning because he never learned how not to.“) — wenn nicht s.day === TOD_DAY && !tod_attended && s.minutes >= 330 && s.minutes < 1305 › wenn nicht !pp_day2_n…
+- Rowan erfährt baylee_x_leaves_coffee („Some mornings he leaves a mug of coffee on Rowan's trunk, never by accident.“) — wenn nicht s.day === TOD_DAY && !tod_attended && s.minutes >= 330 && s.minutes < 1305 › wenn nicht !pp_day2_n…
 
 **Figuren (Anzahl Redezeilen):** nathan (4), baylee (2)
 

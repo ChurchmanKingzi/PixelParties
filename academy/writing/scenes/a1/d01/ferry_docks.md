@@ -66,33 +66,32 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
 - aufgerufen von `ferry_arrival` in `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
-- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
-- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `freddie_jumped` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
-- `has_snapper` ← `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [Option „"That crate under the tarpaulin, Captain. Is it going ashore?…]; `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [Option „"About that snapper, Captain. I'll carry it up to the Commons…]
-- `met_cati` ← Freetime cati
-- `met_ed` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +1
-- `met_georgie` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“); `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“); `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +2
-- `met_gideon` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“); `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“); `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“); +5
-- `met_inya` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; +16
-- `met_jessica` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“); `placement_r2` (Tag 1, „Placement Runde 2“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +4
-- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); +4
-- `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_default` (Tag 1, „Gideon schließt den Tisch“)
-- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]
-- `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“)
-- `ferry_table_won` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]
-- `lounge_seen` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn table_resolved]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
-- `told_inya_patience` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
+- `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn !(inya_has_tip)]
+- `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn nicht !(inya_has_tip)]
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `freddie_jumped` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [Option „"Go on, then. I'll hold the jacket."“]
+- `has_snapper` ← `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [wenn nicht abel_t_dock && abel_t_jokes && abel_game_may && has_snappe…]
+- `met_cati` ← Freetime cati [wenn !s.flags["met_" + id]]
+- `met_ed` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht isle_ed_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_ed)]; +3
+- `met_georgie` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_georgie)]; +4
+- `met_gideon` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › wenn nicht gideon_talked › wenn nicht met_gideon]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved)]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved)]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves › Option „"Hold on. I'm not anybody's hu…]; +10
+- `met_inya` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › Option „"Then I'll play her, the way you said."“ ›…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn table_resolved]; +14
+- `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_jessica)]; +6
+- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht met_marit]; `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht isle_marit_done › wenn !met_marit]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_marit)]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +6
+- `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_default` (Tag 1, „Gideon schließt den Tisch“) [wenn !(table_resolved)]
+- `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Niederlage]
+- `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]
+- `ferry_table_won` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]
+- `lounge_seen` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn table_resolved]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn inya_waits_nerves]
+- `told_inya_patience` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › Option „"Take your time, Inya. Don't hurry h…]
 - `flag_prologue_done` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `met_branden` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +2
-- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“); +5
-- `met_livvie` ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); +3
-- `met_sunny` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `ff_talks` (Tag 12, „Gespräche an der Cove“); Freetime sunny; +1
-- `met_tomi` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); +4
-- `met_odalys` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); Freetime odalys
-- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- $bed_rowan ← (Motor/Hülle oder nie gesetzt)
+- `met_branden` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht met_branden]; `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht isle_branden_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_branden)]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); +4
+- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [wenn nicht met_freddie]; `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“) [wenn nicht isle_freddie_done › wenn !met_freddie]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_freddie)]; +6
+- `met_livvie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done › wenn nicht met_livvie]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !((met_livvie&&livvie_fed)) › wenn !(met_livvie)]; +6
+- `met_sunny` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht met_sunny]; `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht isle_sunny_done › wenn !met_sunny]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_sunny)]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_sunny]; +5
+- `met_tomi` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi]; `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht isle_tomi_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_tomi)]; +6
+- `met_odalys` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); Freetime odalys [wenn nicht !!s.flags[k]]
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 
 **Entscheidungen des Spielers:**
 - `dock_cases_lost` Auswahl
@@ -104,51 +103,42 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
   - „"Yes, ma'am. I'll try to leave by the front, and I'll try not to be late."“
   - „"I'll do my best, Chancellor. I'm not sure it will be enough, but it is what I have."“
   - „Say nothing and nod.“
-- `commons_march` Auswahl
-  - „"Mrs Fuentes? Captain Stroud asked me to bring you this. He said you would know what it is."“
+- `commons_march` Auswahl [wenn nicht !((has_snapper&&!snapper_delivered))]
+  - „"Mrs. Fuentes? Captain Stroud asked me to bring you this. He said you would know what it is."“
   - „Keep quiet about it and carry on.“
 - `bungalow_seven_first` „The sea bed, or the one by Baylee?“
   - „"Take the sea, Nathan. I'll have the one by the poster. A wall at my back suits me."“
   - „"I'd like the sea too. Let's duel for it: the winner gets the window bed, the loser gets the one by Baylee."“
   - „"I don't mind. I'll take whatever is left."“
-- `bungalow_seven_first` Auswahl [Sieg]
+- `bungalow_seven_first` Auswahl [Option „"I'd like the sea too. Let's duel for it: the winner gets the window bed, the los…]
   - „"Thanks, Nathan. Tell her it worked."“ → +nathan_gave_booster
   - „"Keep it. You've already lost a window to me today."“ → +nathan_gift_refused
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan erfährt abel_1 („He has captained the ferry for twenty-two years and counts every student on and off.“) (`ferry_docks`)
 - Pippa-Foto „Captain Stroud at the head of the gangway, counting everyon…“ (`ferry_docks`)
-- Rowan erfährt odalys_x_loose_step („She says she has fixed the loose board on the step at the top of the bungalow row. She ha…“) (`ferry_docks`)
-- $aff_abel += 2 (`ferry_docks`)
-- Rowan erfährt georgie_2 („Her dragon plush is called Ember and sits on the table edge at every match.“), georgie_x_only_hotels („Before the island she had only ever traveled to hotels.“) (`ferry_docks`)
-- Rowan erfährt jessica_1 („She brought three caskets to the island and wears a different piece of jewelry every day.“) (`ferry_docks`)
-- Rowan erfährt marit_x_declaims („She recites and declaims aloud to anything, gulls and ferries included.“) (`ferry_docks`)
-- Rowan erfährt ed_habit („asking, with real hope, whether something is dangerous“) (`ferry_docks`)
-- Rowan erfährt inya_x_beat_gideon_ferry („She beat Gideon at the ferry table, and he had to carry her rucksack ashore.“) (`ferry_docks`)
-- Rowan erfährt inya_x_dorm („She lives in Bungalow 3 in the Commons, with Livvie and Rana.“) (`ferry_docks`)
+- Rowan erfährt odalys_x_loose_step („She says she has fixed the loose board on the step at the top of the bungalow row. She ha…“) — wenn nicht !(has_snapper) (`ferry_docks`)
+- $aff_abel += 2 — wenn nicht !(has_snapper) (`ferry_docks`)
+- Rowan erfährt georgie_2 („Her dragon plush is called Ember and sits on the table edge at every match.“), georgie_x_only_hotels („Before the island she had only ever traveled to hotels.“) — wenn nicht !(met_georgie) (`ferry_docks`)
+- Rowan erfährt jessica_1 („She brought three caskets to the island and wears a different piece of jewelry every day.“) — wenn nicht !(met_jessica) (`ferry_docks`)
+- Rowan erfährt marit_x_declaims („She recites and declaims aloud to anything, gulls and ferries included.“) — wenn nicht !(met_marit) (`ferry_docks`)
+- Rowan erfährt ed_habit („asking, with real hope, whether something is dangerous“) — wenn nicht !(met_ed) (`ferry_docks`)
+- Rowan erfährt inya_x_beat_gideon_ferry („She beat Gideon at the ferry table, and he had to carry her rucksack ashore.“) — wenn nicht !(met_inya) › wenn nicht !(ferry_inya_won) (`ferry_docks`)
+- Rowan erfährt inya_x_dorm („She lives in Bungalow 3 in the Commons, with Livvie and Rana.“) — wenn nicht !(met_inya) › wenn !(ferry_inya_won) › wenn !(ferry_inya_lost) (`ferry_docks`)
 - Rowan erfährt abel_habit („a head count in the middle of a sentence“) (`ferry_docks`)
 - Rowan erfährt cati_3 („She works the ferry's lines and gangway for Captain Stroud and can say who came off the b…“) (`ferry_docks`)
 - Rowan erfährt abel_x_retired_postman („He is, by his own account, a retired postman.“) (`ferry_docks`)
 - Rowan erfährt cati_1 („She runs the mail window at the back of the Campus Store and carries the sack up from eve…“) (`ferry_docks`)
 - +met_cati (`ferry_docks`)
-- Rowan erfährt freddie_x_breath_claim („She claims she stayed under the harbor water for eight and a half minutes; Sunny says it …“) (`ferry_docks`)
+- Rowan erfährt freddie_x_breath_claim („She claims she stayed under the harbor water for eight and a half minutes; Sunny says it …“) — wenn nicht !(freddie_jumped) (`ferry_docks`)
 - Rowan erfährt gideon_x_mainland_money („He tried to tip a deckhand with a thick fold of mainland notes and was told they are wort…“) (`ferry_docks`)
 - +arrived_dock (`ferry_docks`)
-- Rowan erfährt inya_x_beat_gideon_ferry („She beat Gideon at the ferry table, and he had to carry her rucksack ashore.“) (`dock_consequences`)
-- Rowan erfährt inya_x_lost_gideon_ferry („She lost to Gideon at the ferry table and carried his four cases herself, letting nobody …“) (`dock_consequences`)
+- Rowan erfährt inya_x_beat_gideon_ferry („She beat Gideon at the ferry table, and he had to carry her rucksack ashore.“) — wenn !(ferry_table_lost) › wenn nicht !(ferry_inya_won) (`dock_consequences`)
+- Rowan erfährt inya_x_lost_gideon_ferry („She lost to Gideon at the ferry table and carried his four cases herself, letting nobody …“) — wenn !(ferry_table_lost) › wenn !(ferry_inya_won) › wenn !(ferry_table_won) › wenn !(ferry_table_settled) › w… (`dock_consequences`)
 - Rowan erfährt gideon_x_dorm („He lives in the Spectral Tower.“) (`dock_cases_lost`)
 - 37 Anwesende bezeugen rowan_x_carried_gideon_cases („He lost to Gideon at the ferry table and carried his four cases up to…“) (`dock_cases_lost`)
-- +carried_two_trips (`dock_cases_lost`)
-- +carried_all_four (`dock_cases_lost`)
-- Haltung gideon→nathan -1 (Nathan barged in as an uninvited second carrier, shouting.) (`dock_cases_lost`)
-- $aff_nathan += 3 (`dock_cases_lost`)
-- +nathan_carried (`dock_cases_lost`)
-- Rowan erfährt baylee_x_very_strong („He picks up a heavy leather case one-handed, like a loaf of bread.“) (`dock_cases_lost`)
-- Haltung gideon→baylee -1 (Baylee faced him down over the carrying terms.) (`dock_cases_lost`)
-- $aff_baylee += 3 (`dock_cases_lost`)
-- +baylee_carried (`dock_cases_lost`)
-- Rowan erfährt inya_habit („a one-word verdict ('Rude.') on a point she has just conceded“) (`dock_cases_lost`)
-- $aff_inya += 3 (`dock_cases_lost`)
+- Rowan erfährt inya_habit („a one-word verdict ('Rude.') on a point she has just conceded“) — wenn nicht !(!carried_all_four) › wenn nicht !((!nathan_carried&&!baylee_carried)) (`dock_cases_lost`)
+- $aff_inya += 3 — wenn nicht !(!carried_all_four) › wenn nicht !((!nathan_carried&&!baylee_carried)) (`dock_cases_lost`)
 - Rowan erfährt vicar_1 („She has been Chancellor for ten of the Academy's twelve years.“) (`quad_address`)
 - Pippa-Foto „The whole year looking at the Chancellor (a roll of everybo…“ (`quad_address`)
 - Pippa-Foto „Rowan at the Chancellor's address, looking at his shoes“ (`quad_address`)
@@ -159,24 +149,33 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
 - Rowan erfährt branden_x_minds_georgie_first („He grumbles, not quietly enough, that Georgie is always first.“) (`quad_address`)
 - Rowan erfährt georgie_x_counts_steps („She counts her steps under her breath when she is nervous.“) (`quad_address`)
 - Rowan und 37 Anwesende bezeugen eberhart_x_dorm („He lives in Rare Hall.“), mikoto_x_dorm („He lives in Rare Hall.“), junho_x_dorm („He lives in Rare Hall.“), teobalt_x_dorm („He lives in Rare Hall.“), cas_x_dorm („He lives in Rare Hall.“), rafa_x_dorm („He lives in Rare Hall.“), eloise_x_dorm („She lives in Rare Hall.“), marit_x_dorm („She lives in Rare Hall.“), noor_x_dorm („She lives in Rare Hall.“), sunny_x_dorm („She lives in Rare Hall.“), pippa_x_dorm („She lives in Rare Hall.“), victoria_x_dorm („She lives in Rare Hall.“) (`quad_address`)
-- +fullname_sunny (`quad_address`)
+- +fullname_sunny — wenn nicht !(met_sunny) (`quad_address`)
 - Rowan und 37 Anwesende bezeugen freya_x_dorm („She lives in Bungalow 2 in the Commons, with Hedda and Trixie.“), hedda_x_dorm („She lives in Bungalow 2 in the Commons, with Freya and Trixie.“), trixie_x_dorm („She lives in Bungalow 2 in the Commons, with Freya and Hedda.“) (`quad_address`)
 - Rowan und 37 Anwesende bezeugen inya_x_dorm („She lives in Bungalow 3 in the Commons, with Livvie and Rana.“), livvie_x_dorm („She lives in Bungalow 3 in the Commons, with Inya and Rana.“), rana_x_dorm („She lives in Bungalow 3 in the Commons, with Inya and Livvie.“) (`quad_address`)
 - Rowan und 37 Anwesende bezeugen maisie_x_dorm („She lives in Bungalow 4 in the Commons, with Fiona and Leona.“), fiona_x_dorm („She lives in Bungalow 4 in the Commons, with Maisie and Leona.“), leona_x_dorm („She lives in Bungalow 4 in the Commons, with Maisie and Fiona.“) (`quad_address`)
 - Rowan und 37 Anwesende bezeugen ed_x_dorm („He lives in Bungalow 5 in the Commons, with Tomi and Viktor.“), tomi_x_dorm („He lives in Bungalow 5 in the Commons, with Ed and Viktor.“), viktor_x_dorm („He lives in Bungalow 5 in the Commons, with Ed and Tomi.“) (`quad_address`)
 - Rowan und 37 Anwesende bezeugen sammy_x_dorm („He lives in Bungalow 6 in the Commons, with Tobias and Dmitri.“), tobias_x_dorm („He lives in Bungalow 6 in the Commons, with Sammy and Dmitri.“), dmitri_x_dorm („He lives in Bungalow 6 in the Commons, with Sammy and Tobias.“) (`quad_address`)
 - Rowan erfährt sammy_x_hates_samuel („He flinches at his full name, Samuel.“) (`quad_address`)
-- +fullname_livvie (`quad_address`)
-- +fullname_tomi (`quad_address`)
-- +fullname_freddie (`quad_address`)
+- +fullname_livvie — wenn nicht !(met_livvie) (`quad_address`)
+- +fullname_tomi — wenn nicht !(met_tomi) (`quad_address`)
+- +fullname_freddie — wenn nicht !(met_freddie) (`quad_address`)
 - Rowan und 37 Anwesende bezeugen baylee_x_dorm („He lives in Bungalow 7 in the Commons, with Nathan and Rowan.“), nathan_x_dorm („He lives in Bungalow 7 in the Commons, with Baylee and Rowan.“) (`quad_address`)
 - +rel_nathan_baylee (`quad_address`)
 - 37 Anwesende bezeugen rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“), rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the…“) (`quad_address`)
-- 17 Anwesende bezeugen rowan_x_beat_gideon_ferry („He beat Gideon at the ferry table; Gideon carried his duffel down to …“) (`quad_address`)
+- 17 Anwesende bezeugen rowan_x_beat_gideon_ferry („He beat Gideon at the ferry table; Gideon carried his duffel down to …“) — wenn nicht !(ferry_table_won) (`quad_address`)
 - +heard_lists (`quad_address`)
 - +jacket_issued (`quad_jacket`)
-- $aff_vicar += 2 (`quad_jacket`)
-- … und 30 weitere
+- +met_vicar (`quad_jacket`)
+- Rowan und 17 Anwesende bezeugen odalys_3 („The wooden spoon is for stirring, pointing and, in theory, discipline.“) (`commons_march`)
+- Rowan und 17 Anwesende bezeugen odalys_1 („She cooks for the whole Commons on half the budget of the other dorms…“) (`commons_march`)
+- Rowan und 17 Anwesende bezeugen odalys_x_house_rules („Her Commons rules: nobody eats alone, nobody skips breakfast, quiet f…“) (`commons_march`)
+- +met_odalys (`commons_march`)
+- Rowan erfährt nathan_like_2 („Food, any food, shared“) (`commons_march`)
+- 17 Anwesende bezeugen rowan_x_beat_gideon_ferry („He beat Gideon at the ferry table; Gideon carried his duffel down to …“) — wenn nicht !(ferry_table_won) (`commons_arrival`)
+- Rowan und 17 Anwesende bezeugen gideon_x_pays_debts („He pays his wagers in person, even when the creditor lives in the Com…“) — wenn nicht !(ferry_table_won) (`commons_arrival`)
+- Rowan und 16 Anwesende bezeugen gideon_2 („He refers to the Commons as 'the cove' and never sets foot in it of h…“) — wenn nicht !(ferry_table_won) (`commons_arrival`)
+- Rowan erfährt gideon_4 („He asks a great many questions about other students and remembers every answer.“) — wenn nicht !(ferry_table_won) (`commons_arrival`)
+- … und 4 weitere
 
 **Figuren (Anzahl Redezeilen):** nathan (23), vicar (15), abel (11), baylee (11), octavia (11), gideon (8), inya (7), odalys (7), jessica (3), marit (3), cati (2), ed (1), freddie (1), georgie (1), sunny (1), hedda (1)
 

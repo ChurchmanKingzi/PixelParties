@@ -42,12 +42,12 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
 ## Aus dem Code
 
 **Code-Szenen** (7, zusammen ~2299 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_baylee` — 31-deck-a.js:358 · ~881 Wörter
+- `ferry_baylee` — 31-deck-a.js:359 · ~881 Wörter
 - `bungalow_baylee` — 46-isle-challenge.js:781 · ~115 Wörter
-- `deck_baylee` — 31-deck-a.js:684 · ~58 Wörter
-- `mutter_baylee` — 31-deck-a.js:712 · ~105 Wörter
-- `post_baylee` — 31-deck-a.js:729 · ~332 Wörter
-- `chat_baylee` — 31-deck-a.js:524 · ~681 Wörter
+- `deck_baylee` — 31-deck-a.js:685 · ~58 Wörter
+- `mutter_baylee` — 31-deck-a.js:713 · ~105 Wörter
+- `post_baylee` — 31-deck-a.js:730 · ~332 Wörter
+- `chat_baylee` — 31-deck-a.js:525 · ~681 Wörter
 - `chal_baylee` — 46-isle-challenge.js:837 · ~127 Wörter
 
 **Auslöser:**
@@ -79,23 +79,23 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
 - … und 2 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `placement_r3` (Tag 1, „Placement Runde 3“); `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“)
+- nichts
 
 **Entscheidungen des Spielers:**
-- `ferry_baylee` Auswahl [Option „"He's found a new audience. Is he always like this?"“]
+- `ferry_baylee` Auswahl [wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" › Option „"He's foun…]
   - „"He did say hello first. That has to count for something."“ → Rowan erfährt baylee_x_folks_wait („Most people wait to see whether he is friendly before they speak to him; Nathan didn't wa…“)
   - „"I've known him one morning, and I already know there's a plate."“
-- `ferry_baylee` Auswahl [Option „"You're holding that rail as if it might leave without you."“]
+- `ferry_baylee` Auswahl [wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" › Option „"You're ho…]
   - „"Then I'd keep the hand exactly where it is."“
   - „"The rail's sound. I slept against it half the night."“ → baylee erfährt von Rowan rowan_x_slept_on_deck („He spent the night of the crossing out on deck, asleep against the rail and on the bench …“)
-- `ferry_baylee` Auswahl
+- `ferry_baylee` Auswahl [wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge"]
   - „"He's found a new audience. Is he always like this?"“ → Rowan erfährt baylee_x_met_nathan_bus („He met Nathan at the harbor; Nathan sat next to him on the bus and told him his whole fam…“); Affection baylee +1 (Asked about Nathan)
   - „"You're holding that rail as if it might leave without you."“ → Rowan erfährt baylee_5 („He cannot swim and has never seen the ocean before the ferry.“); +baylee_cant_swim; Notiz baylee: „Cannot swim. Had never seen the sea before this crossing.“; Affection baylee +2 (Noticed the rail)
-- `ferry_baylee` Auswahl
+- `ferry_baylee` Auswahl [wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge"]
   - „"How does a cow tell you she's upset?"“ → Affection baylee +2 (Asked about the cows)
   - „"People are harder. I'm a bit nervous about today, to be honest. First real table, first real people."“ → baylee erfährt von Rowan rowan_x_first_table („He had never played on a physical table in front of people before the placements.“); Rowan erfährt baylee_x_looks_calm („He gets nervous too, but learned to look calm, because a big fellow on a small ship gets …“…
   - „"And Nathan? Where does he come, next to a cow?"“ → Rowan erfährt baylee_x_nathan_heifer („He compares Nathan to a loud heifer he once had that walked into the same fence every mor…“); Affection baylee +1 (Let him say it his way)
-- `ferry_baylee` Auswahl
+- `ferry_baylee` Auswahl [wenn flag_baylee_chat]
   - „"How is the crossing treating you?"“
   - „"Mind if I stand here a while? There are things I never asked you."“ (nur wenn !chat_baylee_done)
   - „"Do you fancy that game now?"“ (nur wenn baylee_game_offered&&!flag_baylee_game) → +flag_baylee_game
@@ -140,17 +140,17 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
   - „"I'll leave you in peace, Baylee."“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- baylee erfährt von Rowan rowan_x_hometown („He comes from a rainy northern port town.“) (`ferry_baylee`)
-- Rowan erfährt baylee_x_dairy_farm („He comes from a dairy farm with some corn, 'north of everything'.“) (`ferry_baylee`)
-- Rowan erfährt baylee_x_cows_easier („He finds cows easier to talk to than people: they tell you when they are upset.“) (`ferry_baylee`)
-- Notiz baylee: „From a dairy farm. Says cows are easier to talk to.“ (`ferry_baylee`)
-- +baylee_from_farm (`ferry_baylee`)
-- Rowan erfährt baylee_deck („Plays Big Stomp! (Gigantisaurs).“) (`ferry_baylee`)
-- +baylee_said_deck (`ferry_baylee`)
-- +baylee_game_offered (`ferry_baylee`)
-- +flag_baylee_chat (`ferry_baylee`)
-- Rowan erfährt baylee_x_likes_sky („He is too tall for low ceilings and would rather be outside, under more sky.“) (`ferry_baylee`)
-- +baylee_room_talked (`bungalow_baylee`)
+- baylee erfährt von Rowan rowan_x_hometown („He comes from a rainy northern port town.“) — wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" (`ferry_baylee`)
+- Rowan erfährt baylee_x_dairy_farm („He comes from a dairy farm with some corn, 'north of everything'.“) — wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" (`ferry_baylee`)
+- Rowan erfährt baylee_x_cows_easier („He finds cows easier to talk to than people: they tell you when they are upset.“) — wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" (`ferry_baylee`)
+- Notiz baylee: „From a dairy farm. Says cows are easier to talk to.“ — wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" (`ferry_baylee`)
+- +baylee_from_farm — wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" (`ferry_baylee`)
+- Rowan erfährt baylee_deck („Plays Big Stomp! (Gigantisaurs).“) — wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" (`ferry_baylee`)
+- +baylee_said_deck — wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" (`ferry_baylee`)
+- +baylee_game_offered — wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" (`ferry_baylee`)
+- +flag_baylee_chat — wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" (`ferry_baylee`)
+- Rowan erfährt baylee_x_likes_sky („He is too tall for low ceilings and would rather be outside, under more sky.“) — wenn nicht flag_baylee_chat › wenn s.location==="ferry_lounge" (`ferry_baylee`)
+- +baylee_room_talked — wenn nicht baylee_room_talked (`bungalow_baylee`)
 - baylee erfährt von Rowan rowan_x_reads_decks („Given a deck's name, he recites its whole plan and its weak point under his breath, as if…“) (`mutter_baylee`)
 - baylee erfährt von Rowan rowan_x_plays_online („He knows most decks from playing against them online, never from across a real table.“) (`mutter_baylee`)
 - Rowan erfährt baylee_x_slow_player („He plays cards slowly and says so himself: 'Slow.'“) (`mutter_baylee`)
@@ -160,18 +160,16 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
 - baylee erfährt von Rowan rowan_deck („Plays Gather That Storm!.“) (`post_baylee`)
 - baylee erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“) (`post_baylee`)
 - Affection baylee +1 (Talked it through) (`post_baylee`)
-- Rowan erfährt baylee_x_dairy_farm („He comes from a dairy farm with some corn, 'north of everything'.“) (`chat_baylee`)
-- +baylee_from_farm (`chat_baylee`)
-- Notiz baylee: „From a dairy farm, north of everything.“ (`chat_baylee`)
+- Rowan erfährt baylee_x_dairy_farm („He comes from a dairy farm with some corn, 'north of everything'.“) — wenn nicht baylee_from_farm (`chat_baylee`)
+- +baylee_from_farm — wenn nicht baylee_from_farm (`chat_baylee`)
+- Notiz baylee: „From a dairy farm, north of everything.“ — wenn nicht baylee_from_farm (`chat_baylee`)
 - +chat_baylee_done — wenn chat_baylee_1&&chat_baylee_2&&chat_baylee_3&&chat_baylee_x (`chat_baylee`)
-- Rowan erfährt baylee_x_slow_player („He plays cards slowly and says so himself: 'Slow.'“) — Sieg (`chal_baylee`)
-- Affection baylee +1 (Quick one, casual) — Sieg (`chal_baylee`)
-- Notiz baylee: „Played you a quick, casual game in bungalow 7 before the placements.“ — Sieg › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_baylee`)
-- Rowan erfährt baylee_x_slow_player („He plays cards slowly and says so himself: 'Slow.'“) — Niederlage (`chal_baylee`)
-- Affection baylee +1 (Took it easy) — Niederlage (`chal_baylee`)
-- Notiz baylee: „Played you a quick, casual game in bungalow 7 before the placements.“ — Niederlage › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_baylee`)
-- +chal_baylee_done (`chal_baylee`)
-- +chal_baylee_no (`chal_baylee`)
+- Rowan erfährt baylee_x_slow_player („He plays cards slowly and says so himself: 'Slow.'“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_baylee`)
+- Affection baylee +1 (Quick one, casual) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_baylee`)
+- Notiz baylee: „Played you a quick, casual game in bungalow 7 before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_baylee`)
+- Affection baylee +1 (Took it easy) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_baylee`)
+- +chal_baylee_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_baylee`)
+- +chal_baylee_no — wenn !!s.flags[P + "_done"] (`chal_baylee`)
 
 **Figuren (Anzahl Redezeilen):** baylee (105)
 

@@ -31,7 +31,7 @@ Kurze, bildreiche Ortsbeschreibung, neugierig und ruhig.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~127 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bridge_first` — 12-12-ferry-stern-bridge.js:1090 · ~127 Wörter
+- `bridge_first` — 12-12-ferry-stern-bridge.js:87 · ~127 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

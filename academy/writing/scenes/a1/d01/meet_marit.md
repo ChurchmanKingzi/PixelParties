@@ -73,38 +73,38 @@ Laut, theatralisch, in Großbuchstaben – und darunter kurze, ehrliche Sätze i
 - aufgerufen von `talkw_eve_marit_tod` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `met_marit` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); `mn_marit` (Tag 11, „Neben Marit im Kino“); +3
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `met_marit` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_marit)]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); `mn_marit` (Tag 11, „Neben Marit im Kino“) [wenn nicht !!mn_marit_seen]; +4
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 - `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
 - `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
-- `ferry_marit` Auswahl
+- `ferry_marit` Auswahl [wenn nicht met_marit]
   - „"Too much for whom? The gulls were following it."“ → Affection marit +2 (Stopped to listen)
   - „"A bit. Promises aren't gray."“ → Affection marit +2 (Gave an honest note)
   - „"What happens in that hour? You stopped before the good part."“ → Affection marit +2 (Asked what happens next)
-- `ferry_marit` Auswahl [Option „"What kind of arc? I'd like to know what I'm signing up for."“]
+- `ferry_marit` Auswahl [wenn nicht met_marit › Option „"What kind of arc? I'd like to know what I'm signing up fo…]
   - „"Playing in front of people. My hands shake."“ → marit erfährt von Rowan rowan_x_stage_fright („He dreads playing, or even walking, with a lot of people watching him.“), rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“); +marit_knows_stagefright; Affection marit +3 …
   - „"Gulls."“ → Affection marit +1 (Lied entertainingly)
   - „"Ask me in act three."“ → Affection marit +2 (Knows how a play works)
-- `ferry_marit` Auswahl [Option „"Is all this a hobby, or a calling? You're very good at it."“]
+- `ferry_marit` Auswahl [wenn nicht met_marit › Option „"Is all this a hobby, or a calling? You're very good at it…]
   - „"Who said 'too much'?"“ → Affection marit +3 (Saw behind the act)
   - „"This is a fairly small ship."“ → Affection marit +2 (Let her be loud)
-- `ferry_marit` Auswahl
+- `ferry_marit` Auswahl [wenn nicht met_marit]
   - „"What kind of arc? I'd like to know what I'm signing up for."“
   - „"Is all this a hobby, or a calling? You're very good at it."“ → Rowan erfährt marit_dislike_1 („'Calm down' and 'you're too much'“)
   - „"Do I get a say in it?"“ → Affection marit +1 (Asked a fair question)
-- `ferry_marit` Auswahl
+- `ferry_marit` Auswahl [wenn nicht met_marit]
   - „"It's quieter back here."“
   - „"I heard somebody shouting at seagulls."“
   - „"I'm trying to look at everybody once. You're hard to miss."“ → Affection marit +1 (Called her hard to miss)
-- `ferry_marit` Auswahl
+- `ferry_marit` Auswahl [wenn nicht met_marit]
   - „"All right, Marit. Let's play. And I'd like to hear the narration."“ → +marit_go_game
   - „"Let me ask you something first, and then we play."“
   - „"Maybe later. I'd like to see the rest of the ship first."“
-- `ferry_marit` Auswahl
+- `ferry_marit` Auswahl [wenn met_marit]
   - „"Is that game still on offer? With narration?"“ (nur wenn !flag_marit_game) → +marit_go_game
   - „"Do you have a minute between monologues? I've got questions."“ (nur wenn !chat_marit_done)
   - „Applaud politely and move on.“
@@ -116,56 +116,56 @@ Laut, theatralisch, in Großbuchstaben – und darunter kurze, ehrliche Sätze i
   - „"Sorry. Sorry. The discard pile's the engine, not the bin. That's all."“
   - „"It takes the whole game to arrive. Don't you ever want something faster?"“ → Rowan erfährt marit_5 („Her win condition takes the whole game to arrive and she has never once switched to somet…“)
   - „"It's a lot of dying for one deck. Doesn't it get a bit sad?"“ → Affection marit -1 (Called my deck sad)
-- `post_marit` Auswahl
+- `post_marit` Auswahl [wenn nicht s.duels["ferry_marit"] !== "won"]
   - „"Thank you. I've never been paid by an audience before."“ → +marit_gave_coins
   - „"Give it back to them. Nobody bought a ticket."“ → +marit_collection_returned
 - `post_marit` Auswahl
   - „"Was I shaking? With all of them watching?"“ → marit erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“)
   - „"The narration helped, actually. I didn't expect that."“
-- `chat_marit` Auswahl [Option „Ask where she learned to project like that.“ › wenn !chat_marit_1]
+- `chat_marit` Auswahl [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_marit_x) && !chat_mari…]
   - „"All in one production?"“
   - „"If you were every part, who was left to watch?"“
-- `chat_marit` Auswahl [Option „"Do you narrate everything? Even when it's only gulls?"“ › wenn !chat_marit_2]
+- `chat_marit` Auswahl [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_marit_x) && !chat_mari…]
   - „"You must be glad of a bit of quiet, sometimes. A rest from it all."“ → Affection marit -1 (Wished me some quiet)
   - „"And when you're alone?"“ → Rowan erfährt marit_x_cant_stand_quiet („She narrates everything because she cannot stand the quiet.“); Affection marit +3 (Asked what she's like alone)
   - „"What's wrong with a girl standing on a bollard?"“ → Rowan erfährt marit_8 („Offstage and alone, she is very quiet and a little afraid that nobody would recognize her…“); Rowan erfährt marit_x_cant_stand_quiet („She narrates everything because she cannot stand the quiet.“); Rowan erfährt marit_6 („She keeps a n…
-- `chat_marit` Auswahl [Option „"This drama society you founded this morning. Who's in it?"“ › wenn marit_said_so…]
+- `chat_marit` Auswahl [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_marit_x) && !chat_mari…]
   - „"I've been cast already, haven't I?"“ → Affection marit +2 (Accepted the part)
   - „"I don't act. I can barely hold cards when people are looking."“ → marit erfährt von Rowan rowan_x_stage_fright („He dreads playing, or even walking, with a lot of people watching him.“), rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“); +marit_knows_stagefright; Affection marit +2 …
-- `chat_marit` Auswahl [Option „"Every part in every play. Is there one you'd still do tomorrow?"“ › wenn chat_ma…]
+- `chat_marit` Auswahl [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_marit_x) && !chat_mari…]
   - „"…That's quite a lot about a sandwich."“
   - „"Go on, then. I've got nine minutes."“
-- `chat_marit` Auswahl
+- `chat_marit` Auswahl [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_marit_x) && !chat_mari…]
   - „Ask where she learned to project like that.“ (nur wenn !chat_marit_1) → Rowan erfährt marit_3 („She is from a town of four hundred people at the top of the map and was every part in eve…“); Rowan erfährt marit_7 („Winter darkness back home lasts two months, and she taught herself to be loud to get thro…“); Affection marit +2 (Ask…
   - „"Do you narrate everything? Even when it's only gulls?"“ (nur wenn !chat_marit_2) → Rowan erfährt marit_1 („She narrates her own duels aloud, with voices for each Creature.“); +chat_marit_2; Notiz marit: „Narrates to fill the quiet: she cannot stand silence.“
   - „"This drama society you founded this morning. Who's in it?"“ (nur wenn marit_said_society && !chat_marit_3) → Rowan erfährt marit_2 („She has already founded a drama society and cast people who did not audition.“); +chat_marit_3; +marit_cast_rowan; Notiz marit: „Founded a drama society this morning and cast you as the brooding stranger.“
   - „"Every part in every play. Is there one you'd still do tomorrow?"“ (nur wenn chat_marit_1 && !chat_marit_x) → Rowan erfährt marit_x_sandwich_destiny („Her favorite piece is 'The Sandwich of Destiny', a nine-minute monologue she wrote at ele…“); Rowan erfährt marit_x_brother („She has a brother; the one monologue she wrote with him is her favorite.“); Affection marit …
   - „Steer the talk to cards.“ (nur wenn !deck_known_marit)
   - „"I'll let you get back to the gulls."“
-- `isle_marit` Auswahl
+- `isle_marit` Auswahl [wenn nicht isle_marit_done]
   - „"Is that your trunk you're standing on?"“
   - „"What's the room like?"“ → Rowan erfährt eloise_2 („Her room's window is open in all weathers because of the turpentine.“)
   - „Clap once from the gate, to hear what she hears.“ → Affection marit +2 (Tried the echo)
-- `isle_marit` Auswahl
+- `isle_marit` Auswahl [wenn nicht isle_marit_done]
   - „"Fill it with a show. Seven o'clock, every night."“ → Rowan erfährt marit_6 („She keeps a notebook of other people's best lines and credits them when she reuses them.“); Affection marit +2 (Gave her a season)
   - „Carry the other end of the trunk up the steps.“ → Rowan erfährt marit_6 („She keeps a notebook of other people's best lines and credits them when she reuses them.“); Affection marit +2 (Carried the stage)
   - „Challenge Marit to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „"I'll let you get back to the sound check."“
-- `isle_marit` Auswahl [wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"]]
+- `isle_marit` Auswahl [wenn isle_marit_done › wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + i…]
   - „Challenge Marit to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „Leave her to the soup.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt marit_x_commentary_track („She is on the Commentary track.“) (`ferry_marit`)
-- marit erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) (`ferry_marit`)
-- lernt marit kennen (Marit Solberg) (`ferry_marit`)
-- Notiz marit: „Treats everything as a stage. Narrates, loudly.“ (`ferry_marit`)
-- Haltung marit→nathan +1 (Called her the best person he had ever heard) — wenn follow_nathan (`ferry_marit`)
-- Rowan erfährt marit_2 („She has already founded a drama society and cast people who did not audition.“) (`ferry_marit`)
-- nathan, baylee bezeugen marit_2 („She has already founded a drama society and cast people who did not a…“) — wenn follow_nathan (`ferry_marit`)
-- +marit_said_society (`ferry_marit`)
-- $ferry_talked += 1 (`ferry_marit`)
-- Rowan erfährt marit_1 („She narrates her own duels aloud, with voices for each Creature.“) (`ferry_marit`)
+- Rowan erfährt marit_x_commentary_track („She is on the Commentary track.“) — wenn nicht met_marit (`ferry_marit`)
+- marit erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) — wenn nicht met_marit (`ferry_marit`)
+- lernt marit kennen (Marit Solberg) — wenn nicht met_marit (`ferry_marit`)
+- Notiz marit: „Treats everything as a stage. Narrates, loudly.“ — wenn nicht met_marit (`ferry_marit`)
+- Haltung marit→nathan +1 (Called her the best person he had ever heard) — wenn nicht met_marit › wenn follow_nathan (`ferry_marit`)
+- Rowan erfährt marit_2 („She has already founded a drama society and cast people who did not audition.“) — wenn nicht met_marit (`ferry_marit`)
+- nathan, baylee bezeugen marit_2 („She has already founded a drama society and cast people who did not a…“) — wenn nicht met_marit › wenn follow_nathan (`ferry_marit`)
+- +marit_said_society — wenn nicht met_marit (`ferry_marit`)
+- $ferry_talked += 1 — wenn nicht met_marit (`ferry_marit`)
+- Rowan erfährt marit_1 („She narrates her own duels aloud, with voices for each Creature.“) — wenn nicht met_marit (`ferry_marit`)
 - −marit_go_game (`ferry_marit`)
 - marit erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“) (`ferry_marit`)
 - Rowan erfährt marit_habit („a theatrical exclamation ('Behold!', 'Alas!') to launch a turn“) (`ferry_marit`)
@@ -178,24 +178,22 @@ Laut, theatralisch, in Großbuchstaben – und darunter kurze, ehrliche Sätze i
 - marit erfährt von Rowan rowan_deck („Plays Gather That Storm!.“) (`post_marit`)
 - Rowan erfährt marit_x_commentary_track („She is on the Commentary track.“) (`post_marit`)
 - Affection marit +1 (Talked it through) (`post_marit`)
-- +chat_marit_done (`chat_marit`)
-- marit erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) (`isle_marit`)
-- Rowan erfährt marit_x_commentary_track („She is on the Commentary track.“) (`isle_marit`)
-- lernt marit kennen (Marit Solberg) (`isle_marit`)
-- Notiz marit: „Treats everything as a stage. Narrates, loudly.“ (`isle_marit`)
-- Rowan erfährt marit_x_roommate_eloise („She rooms with Eloise Lafayette in Rare Hall 201, has cast her as the Tragic Artist and b…“), eloise_x_paints_first („She had paint on the wall of her room before she had sheets on her bed, and forgets to ea…“) (`isle_marit`)
-- marit erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn marit_knows_stagefright && placement_won (`isle_marit`)
-- marit erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn marit_knows_stagefright && placement_lost (`isle_marit`)
-- Rowan erfährt marit_x_long_evenings („Darkness at seven all year round unsettles her: she does not know what to do with that mu…“) (`isle_marit`)
-- +isle_marit_done (`isle_marit`)
-- Rowan erfährt marit_habit („a theatrical exclamation ('Behold!', 'Alas!') to launch a turn“), marit_1 („She narrates her own duels aloud, with voices for each Creature.“) — Sieg (`chal_marit`)
-- Affection marit +2 (Played to the echo) — Sieg (`chal_marit`)
-- Notiz marit: „Lost a game to you on the island, before the placements.“ — Sieg › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_marit`)
-- Rowan erfährt marit_habit („a theatrical exclamation ('Behold!', 'Alas!') to launch a turn“), marit_1 („She narrates her own duels aloud, with voices for each Creature.“) — Niederlage (`chal_marit`)
-- Affection marit +2 (Played to the echo) — Niederlage (`chal_marit`)
-- Notiz marit: „Beat you in a game on the island, before the placements.“ — Niederlage › wenn !L.some((w, i) => w[k] && s.vars[V] === i) (`chal_marit`)
-- +chal_marit_done (`chal_marit`)
-- +chal_marit_no (`chal_marit`)
+- +chat_marit_done — wenn !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_marit_x) && !chat_marit_done (`chat_marit`)
+- marit erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn nicht isle_marit_done › wenn !met_marit (`isle_marit`)
+- Rowan erfährt marit_x_commentary_track („She is on the Commentary track.“) — wenn nicht isle_marit_done › wenn !met_marit (`isle_marit`)
+- lernt marit kennen (Marit Solberg) — wenn nicht isle_marit_done › wenn !met_marit (`isle_marit`)
+- Notiz marit: „Treats everything as a stage. Narrates, loudly.“ — wenn nicht isle_marit_done › wenn !met_marit (`isle_marit`)
+- Rowan erfährt marit_x_roommate_eloise („She rooms with Eloise Lafayette in Rare Hall 201, has cast her as the Tragic Artist and b…“), eloise_x_paints_first („She had paint on the wall of her room before she had sheets on her bed, and forgets to ea…“) — wenn nicht isle_marit_done (`isle_marit`)
+- marit erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_marit_done › wenn marit_knows_stagefright && placement_won (`isle_marit`)
+- marit erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_marit_done › wenn marit_knows_stagefright && placement_lost (`isle_marit`)
+- Rowan erfährt marit_x_long_evenings („Darkness at seven all year round unsettles her: she does not know what to do with that mu…“) — wenn nicht isle_marit_done (`isle_marit`)
+- +isle_marit_done — wenn nicht isle_marit_done (`isle_marit`)
+- Rowan erfährt marit_habit („a theatrical exclamation ('Behold!', 'Alas!') to launch a turn“), marit_1 („She narrates her own duels aloud, with voices for each Creature.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_marit`)
+- Affection marit +2 (Played to the echo) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_marit`)
+- Notiz marit: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_marit`)
+- Notiz marit: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_marit`)
+- +chal_marit_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_marit`)
+- +chal_marit_no — wenn !!s.flags[P + "_done"] (`chal_marit`)
 
 **Figuren (Anzahl Redezeilen):** marit (116), nathan (2), baylee (1)
 
@@ -203,6 +201,7 @@ Laut, theatralisch, in Großbuchstaben – und darunter kurze, ehrliche Sätze i
 - `marit_knows_stagefright` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime marit
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `flag_marit_game` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- weiß `marit_8` („Offstage and alone, she is very quiet and a little afraid that nobody…“) → `date_marit` (Tag 5, „Das Date mit Marit“)
 - weiß `marit_6` („She keeps a notebook of other people's best lines and credits them wh…“) → Freetime marit
 - `marit_cast_rowan` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `mn_marit` (Tag 11, „Neben Marit im Kino“), Freetime marit, Logik in 93-talk-g3.js
 <!-- GEN:END -->

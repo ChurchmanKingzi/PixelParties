@@ -30,7 +30,7 @@ Keine eigene Erzählung (reiner Verteiler).
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~0 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sf_defend_hook` — 45-days.js:194 · ~0 Wörter
+- `sf_defend_hook` — 45-days.js:195 · ~0 Wörter
 
 **Auslöser:**
 - Platz `quad` (fiona) → `sf_defend_hook`

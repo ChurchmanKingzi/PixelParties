@@ -30,7 +30,7 @@ Sanfte Nachtmensch-Komik.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~111 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_star_tip` — 59-arc1-door.js:84 · ~111 Wörter
+- `umb_star_tip` — 59-arc1-door.js:83 · ~111 Wörter
 
 **Auslöser:**
 - Ereignis `umb_star_tip` → `umb_star_tip`, Tag 24 07:00–10:00

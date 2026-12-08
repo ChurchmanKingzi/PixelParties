@@ -34,7 +34,7 @@ Stille Nachtwanderung, fast meditativ; das Glück liegt im Nicht-Reden. Viktor t
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~522 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_second_walk` — 57-arc1-rope.js:701 · ~522 Wörter
+- `umb_second_walk` — 57-arc1-rope.js:705 · ~522 Wörter
 
 **Auslöser:**
 - Ereignis `umb_second_walk` → `umb_second_walk` 19:30–21:00, wiederholbar
@@ -50,16 +50,16 @@ Stille Nachtwanderung, fast meditativ; das Glück liegt im Nicht-Reden. Viktor t
   - „Walk on beside him. Say nothing.“ → Affection viktor +2 (Walked the reef without talking); +umb_second_walk
   - „"Show me where your map has it right."“ → Affection viktor +2 (Asked to see the route); +umb_second_walk
   - „"Who are you looking for, Viktor?"“ → Affection viktor -1 (Asked who I'm looking for); umb_misstep ; +umb_walk_early
-- Auswahl
+- Auswahl [wenn !!(s.flags || {})[k]]
   - „Go home.“
   - „Follow him, at a distance.“ → Affection viktor -2 (Followed me)
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan erfährt viktor_x_reef_map („On a night reef walk below the cliff path he showed that the official map has the reef ab…“)
-- umb_trust 
-- +umb_journal_invite
-- Notiz viktor: „Asked Rowan to the ledge over Tarleinn's Falls at dusk, after the reef walk.“
-- umb_return 1420
+- umb_trust  — wenn nicht !!(s.flags || {})[k]
+- +umb_journal_invite — wenn nicht !!(s.flags || {})[k] › wenn !!(s.flags || {})[k]
+- Notiz viktor: „Asked Rowan to the ledge over Tarleinn's Falls at dusk, after the reef walk.“ — wenn nicht !!(s.flags || {})[k] › wenn !!(s.flags || {})[k]
+- umb_return 1420 — wenn nicht !!(s.flags || {})[k]
 
 **Figuren (Anzahl Redezeilen):** viktor (9)
 

@@ -27,15 +27,15 @@ Marit holt Rowan zur Probe ins leere Little Theater: Ihr gemeinsamer Auftritt di
 Theatralisch laut mit einem leisen, verletzlichen Kern; das Date kreist um Marits Angst vor der Stille.
 
 ## Offene Fäden
-- Marits stille Seite (Tee, „a very quiet house“) als späterer Faden.
+- Marits stille Seite (Tee, mit dem sie redet) als späterer Faden.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~798 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `date_marit` — 52b-mixer-dance.js:126 · ~360 Wörter
-- `date_dance_marit` — 52b-mixer-dance.js:309 · ~237 Wörter
-- `date_after_marit` — 52b-mixer-dance.js:460 · ~201 Wörter
+**Code-Szenen** (3, zusammen ~878 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `date_marit` — 52b-mixer-dance.js:140 · ~419 Wörter
+- `date_dance_marit` — 52b-mixer-dance.js:345 · ~233 Wörter
+- `date_after_marit` — 52b-mixer-dance.js:501 · ~226 Wörter
 
 **Auslöser:**
 - Ereignis `date_marit` → `date_marit`, Tag 5 14:30–17:30
@@ -43,7 +43,8 @@ Theatralisch laut mit einem leisen, verletzlichen Kern; das Date kreist um Marit
 - aufgerufen von `date_after` in `date_after` (Tag 5, „Nach dem Feuer mit dem Date (Verteiler)“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- weiß `marit_8` („Offstage and alone, she is very quiet and a little afraid that nobody…“) ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_ma…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"Marit."“ › wenn TOD_AFF(s, id) >= 20]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Ask Marit, across the fire, if she'll let …]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Marit.“ › wenn !tod_asked_marit && !tod_dared_marit ›…]
+- `tod_kissed_marit` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Ask Marit, across the fire, if she'll let …]
 
 **Entscheidungen des Spielers:**
 - `date_marit` Auswahl
@@ -51,7 +52,8 @@ Theatralisch laut mit einem leisen, verletzlichen Kern; das Date kreist um Marit
   - „"We brought marshmallows."“ → $marit_line = 2
   - „Say nothing. Just bow.“ → $marit_line = 3
 - `date_marit` Auswahl
-  - „"What are you like when nobody's watching?"“ → Notiz marit: „Admitted, in her ordinary voice, that when nobody is watching she is quieter, and talks t…“; Affection marit +2 (Asked gently, and waited)
+  - „"What are you like when nobody's watching?"“ (nur wenn !KNOWS(s, "marit_8")) → Notiz marit: „Admitted, in her ordinary voice, that when nobody is watching she is quieter, and talks t…“; Affection marit +2 (Asked gently, and waited)
+  - „"You said you're quiet when nobody's watching. What do you do?"“ (nur wenn KNOWS(s, "marit_8")) → Notiz marit: „When nobody is watching she makes tea and talks to it: 'It doesn't answer, which is restf…“; Affection marit +2 (Remembered, and asked gently)
   - „Help her stack the chairs.“ → Affection marit +1 (Stayed to stack chairs)
   - „"Again. From the top."“ → Affection marit +1 (Played along, fully)
 - `date_dance_marit` Auswahl
@@ -68,7 +70,7 @@ Theatralisch laut mit einem leisen, verletzlichen Kern; das Date kreist um Marit
 - Notiz marit: „Rehearsed her mixer entrance with Rowan in the empty Little Theater: top of the dune, qua…“ (`date_marit`)
 - Notiz marit: „Froze for a second when the music stopped during her first dance at the mixer: the quiet …“ (`date_dance_marit`)
 
-**Figuren (Anzahl Redezeilen):** marit (20), cas (1)
+**Figuren (Anzahl Redezeilen):** marit (23), cas (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `date_marit_met` → `date_marit_dune` (Tag 5, „Der Auftritt auf der Düne“)

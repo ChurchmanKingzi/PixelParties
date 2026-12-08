@@ -35,7 +35,7 @@ Leise, zärtlich, komisch; die erste echte Nähe unter den Mitbewohnern. Musik �
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~461 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `first_night` — 14-14-day1-commons.js:1428 · ~461 Wörter
+- `first_night` — 14-14-day1-commons.js:1146 · ~461 Wörter
 
 **Auslöser:**
 - Ereignis `pp_first_night` → `first_night`, Tag 1
@@ -53,16 +53,6 @@ Leise, zärtlich, komisch; die erste echte Nähe unter den Mitbewohnern. Musik �
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan erfährt baylee_x_still_listening („When he goes completely still, he is listening.“)
-- nathan, baylee bezeugen rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“)
-- rowan, baylee bezeugen nathan_x_always_scared („He says he is scared all the time, of everything, and just does it lo…“)
-- Haltung baylee→nathan +1 (Nathan admitted in the dark that he is scared all the time)
-- $aff_nathan += 3
-- $aff_baylee += 2
-- +told_roommates_nerves
-- $aff_nathan += 1
-- rowan, baylee bezeugen nathan_x_far_from_home („He admits he is a bit scared: nobody here is from anywhere near where…“), nathan_3 („He is one of four brothers from Brinehaven, a harbor town, and grew u…“)
-- rowan, nathan bezeugen baylee_x_cows („He has cows back home, a lot of them.“)
-- $aff_nathan += 2
 - Rowan erfährt nathan_x_snores („He snores like a chainsaw, "a friendly chainsaw", as his mom puts it, and warns everyone …“)
 - +day1_complete
 

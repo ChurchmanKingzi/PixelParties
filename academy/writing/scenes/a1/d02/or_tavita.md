@@ -51,7 +51,7 @@ Tavitas ruhige Gelassenheit in zwei Sätzen.
 - nichts
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht !PRE(s)]
   - „Wait by the fountain till eleven.“
   - „"I'll be here."“
 

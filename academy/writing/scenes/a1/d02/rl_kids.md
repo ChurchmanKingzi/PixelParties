@@ -42,23 +42,23 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 - nichts
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht RL.has(s, ID) › wenn nicht !RL.open(s, ID)]
   - „Sit down at the crate.“
   - „Not yet.“
-- „(The card game isn't connected here.)“ [wenn LAST(s) === "" || LAST(s) === "nobridge"]
+- „(The card game isn't connected here.)“ [wenn nicht RL.has(s, ID) › wenn nicht !RL.open(s, ID) › wenn LAST(s) === "" || LAST(s) ==…]
   - „Count the round as won.“
   - „Count it as lost.“
-- Auswahl
+- Auswahl [wenn nicht RL.has(s, ID) › wenn nicht !RL.open(s, ID) › wenn nicht LAST(s) === "win" › we…]
   - „Again.“
   - „Leave it for now. There are other stations.“
-- „The twins insist on a prize from their binders, too. Nothing shiny, Luz says firmly. Pick one for your rally box.“ [wenn (st(s).offer || []).length > 0]
+- „The twins insist on a prize from their binders, too. Nothing shiny, Luz says firmly. Pick one for your rally box.“ [wenn nicht RL.has(s, ID) › wenn nicht !RL.open(s, ID) › wenn (st(s).offer || []).length >…]
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- lernt leo kennen (Leo Ruiz) — wenn !MET_(s, "leo")
-- lernt luz kennen (Luz Ruiz) — wenn !MET_(s, "luz")
+- lernt leo kennen (Leo Ruiz) — wenn nicht RL.has(s, ID) › wenn nicht !RL.open(s, ID) › wenn !K(s).met › wenn !MET_(s, "leo")
+- lernt luz kennen (Luz Ruiz) — wenn nicht RL.has(s, ID) › wenn nicht !RL.open(s, ID) › wenn !K(s).met › wenn !MET_(s, "luz")
 
 **Figuren (Anzahl Redezeilen):** luz (26), leo (15), ashton (4), victoria (4)
 

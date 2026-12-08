@@ -33,7 +33,7 @@ Beiläufig, fast freundschaftlich; der Ernst steckt in der Uhrzeit.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~116 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_sc_ask` — 58-arc1-inside.js:346 · ~116 Wörter
+- `umb_sc_ask` — 58-arc1-inside.js:335 · ~116 Wörter
 
 **Auslöser:**
 - Ereignis `umb_sc_ask` → `umb_sc_ask` 17:30–21:30, wiederholbar

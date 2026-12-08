@@ -30,7 +30,7 @@ Einzeilige Pointe mit Rowans trockenem Humor; das Motto klingt thematisch an (zw
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~40 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bridge_plate` — 12-12-ferry-stern-bridge.js:1133 · ~40 Wörter
+- `bridge_plate` — 12-12-ferry-stern-bridge.js:130 · ~40 Wörter
 
 **Auslöser:**
 - Platz `ferry_bridge` → `bridge_plate`

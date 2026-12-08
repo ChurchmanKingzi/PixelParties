@@ -40,46 +40,41 @@ Rowan als Zuschauer mit Herzklopfen; langsame, zählende Prosa (Zug drei, vier, 
 - `table_inya_vs_gideon` — 33-lounge-a.js:2070 · ~419 Wörter
 
 **Auslöser:**
-- aufgerufen von `table_rowan_vs_inya` in `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“)
 - aufgerufen von `table_vouch` in `table_vouch` (Tag 1, „Rowan bürgt für Inya“)
+- aufgerufen von `table_rowan_vs_inya` in `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `deck_known_gideon` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)
-- `inya_has_tip` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"He never attacks first. If you ever get your game, make him …]
-- `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Niederlage]
-- `saw_counter` ← `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“); `lounge_binder` (Tag 1, „Tomis Tauschordner und das Notizbuch“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"You write down every game at that table. What have you got o…]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"You said you lost at the lounge table. What happened down th…]
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“); +1
+- `inya_has_tip` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn met_inya › wenn nicht table_resolved › Option…]
+- `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Niederlage]
+- `saw_counter` ← `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“) [wenn !(table_resolved) › wenn !(saw_counter)]; `lounge_binder` (Tag 1, „Tomis Tauschordner und das Notizbuch“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"You write down every game at that table. What have you got o…]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"You said you lost at the lounge table. What happened down th…]
+- `table_resolved` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +2
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn !(table_resolved)]
   - „Tell her how Gideon plays.“ (nur wenn (saw_counter||inya_has_tip))
   - „"Take your time, Inya. Don't hurry him, and don't hurry yourself."“
   - „Wish her luck and step back.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- inya erfährt von Rowan gideon_5 („His deck is a row of guardians that punish whoever attacks first; he never attacks first.“)
-- +inya_has_tip
-- $aff_inya += 3
-- +told_inya_patience
-- $aff_inya += 1
-- gideon erfährt von Rowan rowan_x_tipped_inya („He told Inya how to beat Gideon at the ferry table: make him attack first.“)
-- Rowan erfährt inya_habit („a one-word verdict ('Rude.') on a point she has just conceded“)
-- +ferry_inya_won
-- Rowan und 10 Anwesende bezeugen inya_x_ferry_gideon („How her game against Gideon at the ferry lounge table went, and who c…“)
-- Haltung gideon→inya +1 (Out-waited him at his own table)
-- $aff_inya += 5
-- Rowan erfährt gideon_5 („His deck is a row of guardians that punish whoever attacks first; he never attacks first.“)
-- +ferry_inya_lost
-- Rowan und 9 Anwesende bezeugen inya_x_ferry_gideon („How her game against Gideon at the ferry lounge table went, and who c…“)
-- Haltung inya→gideon -1 (Beat her at his table and sent her up the hill with his cas…)
-- +table_resolved
+- gideon erfährt von Rowan rowan_x_tipped_inya („He told Inya how to beat Gideon at the ferry table: make him attack first.“) — wenn !(table_resolved) › wenn nicht !(inya_has_tip)
+- Rowan erfährt inya_habit („a one-word verdict ('Rude.') on a point she has just conceded“) — wenn !(table_resolved) › wenn nicht !(inya_has_tip)
+- +ferry_inya_won — wenn !(table_resolved) › wenn nicht !(inya_has_tip)
+- Rowan und 10 Anwesende bezeugen inya_x_ferry_gideon („How her game against Gideon at the ferry lounge table went, and who c…“) — wenn !(table_resolved) › wenn nicht !(inya_has_tip)
+- Haltung gideon→inya +1 (Out-waited him at his own table) — wenn !(table_resolved) › wenn nicht !(inya_has_tip)
+- $aff_inya += 5 — wenn !(table_resolved) › wenn nicht !(inya_has_tip)
+- Rowan erfährt gideon_5 („His deck is a row of guardians that punish whoever attacks first; he never attacks first.“) — wenn !(table_resolved) › wenn !(inya_has_tip)
+- +ferry_inya_lost — wenn !(table_resolved) › wenn !(inya_has_tip)
+- Rowan und 9 Anwesende bezeugen inya_x_ferry_gideon („How her game against Gideon at the ferry lounge table went, and who c…“) — wenn !(table_resolved) › wenn !(inya_has_tip)
+- Haltung inya→gideon -1 (Beat her at his table and sent her up the hill with his cas…) — wenn !(table_resolved) › wenn !(inya_has_tip)
+- +table_resolved — wenn !(table_resolved)
 
 **Figuren (Anzahl Redezeilen):** inya (6), gideon (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `inya_has_tip` → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 - `told_inya_patience` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
-- `ferry_inya_won` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), +3
-- `ferry_inya_lost` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_default` (Tag 1, „Gideon schließt den Tisch“), `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), +3
-- `table_resolved` → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), +11
+- `ferry_inya_won` → `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), +3
+- `ferry_inya_lost` → `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_default` (Tag 1, „Gideon schließt den Tisch“), +3
+- `table_resolved` → `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“), `table_vouch` (Tag 1, „Rowan bürgt für Inya“), `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“), `bridge_overlook` (Tag 1, „Von der Brückennock über das Schiff“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), +11
 <!-- GEN:END -->

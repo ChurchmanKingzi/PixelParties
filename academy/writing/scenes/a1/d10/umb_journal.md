@@ -46,7 +46,7 @@ Ernst und still, getragen von Viktor; Rauschen des Wassers statt Pathos. Rowan b
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~978 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_journal` — 57-arc1-rope.js:779 · ~978 Wörter
+- `umb_journal` — 57-arc1-rope.js:783 · ~978 Wörter
 
 **Auslöser:**
 - Ereignis `umb_journal` → `umb_journal` 17:30–20:30
@@ -73,7 +73,7 @@ Ernst und still, getragen von Viktor; Rauschen des Wassers statt Pathos. Rowan b
   - „"Imogen. That's Professor Ashdown's first name."“ (nur wenn { if ((s.flags || {}).ashdown_first_name) return true; const r = (s.know && s.know.r) || {}; return r.ashdown_1 != null…) → Affection viktor +1 (Knew whose name it was); Rowan erfährt viktor_x_imogen_line („The last line of his father's journal names 'Imogen', Professor Ashdown's first name: 'Im…“)
   - „"What does 'not pictures' mean?"“ → Rowan erfährt viktor_x_script_theory („He thinks his father believed the mosaics were a script: 'Not pictures. Words.'“)
   - „"I'm sorry."“ → Affection viktor +1 (Said sorry and meant it)
-- Auswahl
+- Auswahl [wenn (umb_courier_index && !umb_viktor_has_courier) || (umb_ferry_stub && !umb_viktor_has…]
   - „"The school paper had the survey. It never had a collapse."“ (nur wenn f.every(g => g(s))) → Affection viktor +3 (Brought me a word I didn't have); +umb_viktor_has_courier
   - „"There's a ferry ticket in the pawnshop. Saturday the fifteenth of October. Nine years back."“ (nur wenn f.every(g => g(s))) → Affection viktor +2 (Brought me a date); +umb_viktor_has_stub
   - „"I copied the caption from the yearbook. Volume three."“ (nur wenn f.every(g => g(s))) → +umb_viktor_has_yearbook

@@ -29,8 +29,8 @@ Ein Satz Requisite, ein trockener Gedanke („Bring a cup, she said. Here's a cu
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~36 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_cup` — 55-first-friday.js:133 · ~36 Wörter
+**Code-Szenen** (1, zusammen ~47 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ff_cup` — 55-first-friday.js:133 · ~47 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

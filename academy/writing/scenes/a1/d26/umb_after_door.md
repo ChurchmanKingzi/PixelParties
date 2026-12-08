@@ -31,7 +31,7 @@ Ein stiller Morgen, Baylees wortlose Fürsorge.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~58 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_after_door` — 59-arc1-door.js:526 · ~58 Wörter
+- `umb_after_door` — 59-arc1-door.js:525 · ~58 Wörter
 
 **Auslöser:**
 - Ereignis `umb_after_door` → `umb_after_door`, Tag 26 06:30–11:00
@@ -48,5 +48,5 @@ Ein stiller Morgen, Baylees wortlose Fürsorge.
 **Figuren (Anzahl Redezeilen):** nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_tired` → `umb_tired` (Tag 9–22, „Wie eine gebrauchte Socke“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js
+- `umb_tired` → `umb_tired` (Tag 9–22, „Wie eine gebrauchte Socke“), Logik in 57-arc1-rope.js
 <!-- GEN:END -->

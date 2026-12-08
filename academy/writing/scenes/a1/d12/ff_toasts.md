@@ -40,7 +40,7 @@ Ausgelassen, großspurig, laut; Freya trägt alles, Rowan entscheidet leise übe
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `ff_lectured` ← `ff_lecture` (Tag 12, „Freya eine Predigt halten“)
-- `ff_water` ← `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“) [Option „"Water for me, for now."“]
+- `ff_water` ← `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“) [wenn nicht s.minutes >= 1335 › wenn nicht s.minutes >= 1275 && s.minu…]
 
 **Entscheidungen des Spielers:**
 - Auswahl [wenn !ff_water]

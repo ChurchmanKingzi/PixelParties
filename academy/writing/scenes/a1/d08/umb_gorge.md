@@ -56,13 +56,13 @@ Nachtszene mit echter körperlicher Spannung, sparsam erzählt; Viktors Fallgesc
 - `viktor_trust` ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn !INC(s)]
   - „Run for the row.“ → +umb_gorge_late
   - „Let it go.“ → +umb_rope_stood_up
 - Auswahl
   - „Brace and hold.“ → Affection viktor +2 (Held the rope)
   - „Shout his name.“ → Affection viktor +1 (Held on, loudly)
-  - „Let a little slack out, carefully.“ → Affection viktor +1 (Held on); Affection viktor +3 (Knew what to do with a rope); Rowan erfährt viktor_like_4 („Practical competence: knots, first aid, reading weather“); +umb_slack_ok
+  - „Let a little slack out, carefully.“
 - Auswahl
   - „"Why the ruins at night?"“ → +umb_asked_once
   - „"Same time next week?"“ → Affection viktor +1 (Wanted to come again); +umb_wants_more
@@ -71,7 +71,7 @@ Nachtszene mit echter körperlicher Spannung, sparsam erzählt; Viktors Fallgesc
 - Auswahl
   - „Cut across the Quad.“
   - „The long way round.“
-- Auswahl
+- Auswahl [wenn nicht !!(ort_free_used || umb_tavita_free)]
   - „"Walking."“ → +umb_tavita_free
   - „"Couldn't sleep. I went down to look at the sea."“ → +umb_lied_tavita; Affection tavita -2 (Lied to me)
   - „"Up the trail. The rope bridge."“ → +umb_tavita_wrote; Affection tavita +1 (Told me straight)
@@ -83,8 +83,8 @@ Nachtszene mit echter körperlicher Spannung, sparsam erzählt; Viktors Fallgesc
 - Rowan erfährt viktor_x_rope_bridge_night („He crosses the rope bridge at night, alone past the halfway plank if need be, to reach th…“), rowan_x_held_rope („He held the rope for Viktor one night at the rope bridge over the Split and asked no ques…“)
 - viktor erfährt von Rowan rowan_x_held_rope („He held the rope for Viktor one night at the rope bridge over the Split and asked no ques…“)
 - umb_trust 
-- +umb_tavita_tea
-- Affection tavita -1 (Out late again)
+- +umb_tavita_tea — wenn !!(ort_free_used || umb_tavita_free)
+- Affection tavita -1 (Out late again) — wenn !!(ort_free_used || umb_tavita_free)
 - umb_return 40
 - umb_tired 
 
@@ -93,6 +93,6 @@ Nachtszene mit echter körperlicher Spannung, sparsam erzählt; Viktors Fallgesc
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_gorge_done` → Logik in 57-arc1-rope.js
 - `umb_rope_stood_up` → `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“)
-- `umb_rope_held` → `sleep` (täglich, „Schlafen und Aufwachen“), `umb_locks` (Tag 9–26, „Die Schlösser auf dem Kamm“), `umb_lore_hint` (Tag 10, „Viktors Bett ist wieder leer“), `umb_lore10_bell` (Tag 10, „Lore, zweite Woche: Rowan deckt Viktor“), `umb_invite` (Tag 10–26, „Thursday. Dusk. The falls.“), `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“), +9
+- `umb_rope_held` → `sleep` (täglich, „Schlafen und Aufwachen“), `umb_locks` (Tag 9–26, „Die Schlösser auf dem Kamm“), `umb_lore_hint` (Tag 10, „Viktors Bett ist wieder leer“), `umb_lore10_bell` (Tag 10, „Lore, zweite Woche: Rowan deckt Viktor“), `umb_invite` (Tag 10–26, „Thursday. Dusk. The falls.“), `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“), +8
 - `umb_wants_more` → Logik in 57-arc1-rope.js
 <!-- GEN:END -->

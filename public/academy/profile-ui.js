@@ -110,7 +110,7 @@
     ['eberhart_shuffle_owed', null, () => nm('eberhart', 1) + ' will ask you about the shuffle: tomorrow, after supper.'],
     ['jessica_game_promised', null, () => nm('jessica', 1) + ' will send you a time and a place for a game, in writing. Be punctual.'],
     ['gideon_invited', null, () => 'You invited ' + nm('gideon') + ' to the cove. He is considering it.'],
-    ['hana_checked_print', null, () => 'Sleeves by Friday, Ms Kirishima says. It is not a penalty. It is a forecast.'],
+    ['hana_checked_print', null, () => 'Sleeves by Friday, Ms. Kirishima says. It is not a penalty. It is a forecast.'],
   ];
   // ── Was heute noch ansteht (Ereignisse mit Uhrzeit) ──
   const COMING = { ferry_arrival: 'The ferry ties up at the pier (10:40).', placement_call: 'Placement duels for the Commons, three rounds, Trial Domes (13:30).', supper_call: 'Supper with the whole Commons, bungalow 1 (18:00).' };

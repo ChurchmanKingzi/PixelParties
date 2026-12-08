@@ -42,11 +42,11 @@ Leise Komödie über einen Mann, der Gefühle als Sicherheitsdaten führt. Teoba
 - Platz `commons_beach` (teobalt) → `tf_notice`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `chat_teobalt_x` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [Option „"Your pages are ruled in four colors. Is that a system, or do…]
-- `freddie_jumped` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
-- `isle_teobalt_done` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
-- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“); +4
-- `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tf_coda` (Tag 10–26, „Bahnen in der Bucht“); `bf_figures` (Tag 5, „Kurze Worte am Feuer“); +2
+- `chat_teobalt_x` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht (chat_teobalt_1 || ASHORE(s)) && chat_teobalt_2 && chat_te…]
+- `freddie_jumped` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [Option „"Go on, then. I'll hold the jacket."“]
+- `isle_teobalt_done` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]
+- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [wenn nicht met_freddie]; `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“) [wenn nicht isle_freddie_done › wenn !met_freddie]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_freddie)]; +5
+- `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht met_teobalt]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_teobalt)]; `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) [wenn nicht tf_together]; +6
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -56,11 +56,11 @@ Leise Komödie über einen Mann, der Gefühle als Sicherheitsdaten führt. Teoba
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan erfährt teobalt_x_clipboard („He carries a clipboard.“)
-- teobalt erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) — wenn !isle_teobalt_done
-- teobalt erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“)
-- lernt teobalt kennen (Teobalt Fullington)
-- Notiz teobalt: „Lives in Rare Hall.“
-- Rowan erfährt teobalt_x_dorm („He lives in Rare Hall.“)
+- teobalt erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) — wenn nicht !met_teobalt › wenn !isle_teobalt_done
+- teobalt erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) — wenn !met_teobalt
+- lernt teobalt kennen (Teobalt Fullington) — wenn !met_teobalt
+- Notiz teobalt: „Lives in Rare Hall.“ — wenn !met_teobalt
+- Rowan erfährt teobalt_x_dorm („He lives in Rare Hall.“) — wenn !met_teobalt
 - Rowan erfährt teobalt_x_color_code („He color-codes his lists: teal for worries, orange for ordinary, violet for solved, gray …“)
 - Rowan erfährt teobalt_x_bungalow_list („He means to list the Commons bungalows: everything that goes on down there, and how much …“), teobalt_x_bungalow_irregulars („His list of the Commons row is mostly things the rules do not know about: Hedda's posters…“)
 - Notiz teobalt: „Is listing everything on the Commons row that the rules do not know about (posters, cords…“

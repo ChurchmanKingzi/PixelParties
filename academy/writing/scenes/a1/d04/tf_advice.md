@@ -43,9 +43,9 @@ Trocken und rührend: Teobalts Ordnungsliebe stößt auf etwas Unmessbares. Klei
 - Platz `quad` (teobalt) → `tf_advice`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_junho` ← `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“); `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn s.vars.or_seat === k]; `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“); Freetime junho
-- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); +4
-- `rel_junho_teobalt` ← `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [Option „"Room one-oh-two. Do you know who you're sharing with?"“ › we…]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“); `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
+- `met_junho` ← `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht met_junho]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht isle_junho_done › wenn nicht met_junho]; `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k]; `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“); +4
+- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht met_marit]; `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht isle_marit_done › wenn !met_marit]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_marit)]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +6
+- `rel_junho_teobalt` ← `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht (chat_junho_1 || !(FMET("junho")(s) || isle_junho_done)) &…]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht isle_junho_done]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]
 - `tf_pointed` ← `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [Option „"That's a lot of column for one swimmer."“]
 - `tf_silent` ← `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [Option „Say nothing, and hand the clipboard back.“]
 - `tf_teased` ← `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [Option „"Volume four out of four. Is that a lot?"“]

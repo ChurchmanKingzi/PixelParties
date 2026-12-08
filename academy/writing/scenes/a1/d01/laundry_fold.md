@@ -29,8 +29,8 @@ Ein stiller, kleiner Moment der Selbstsicherheit; trockener, zärtlicher Humor �
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~94 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `laundry_fold` — 40-island.js:26 · ~94 Wörter
+**Code-Szenen** (1, zusammen ~130 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `laundry_fold` — 40-island.js:15 · ~130 Wörter
 
 **Auslöser:**
 - Platz `commons_laundry` → `laundry_fold`
@@ -42,6 +42,7 @@ Ein stiller, kleiner Moment der Selbstsicherheit; trockener, zärtlicher Humor �
 - keine
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- Rowan erfährt tomi_x_bungalow5 („He lives in Bungalow 5 of the Commons and trades from its step.“)
 - +laundry_folded
 
 **Figuren (Anzahl Redezeilen):** —

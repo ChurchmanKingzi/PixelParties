@@ -43,7 +43,7 @@ Sinnlich, warm, leicht verschmitzt; das Gewimmel trägt die Szene, Mika und Livv
 - Ereignis `nm_lanterns` → `nm_lanterns`, Tag 6 18:00–21:10
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_mika` ← Freetime mika; `rl_draft` (Tag 2, „Rallye-Station Draft im Sleeve & Binder“) [wenn !f(s)]
+- `met_mika` ← Freetime mika [wenn nicht !!s.flags[k]]; `rl_draft` (Tag 2, „Rallye-Station Draft im Sleeve & Binder“) [wenn nicht RL.has(s, "draft") › wenn nicht RL.failed(s, "draft") › we…]
 
 **Entscheidungen des Spielers:**
 - Auswahl

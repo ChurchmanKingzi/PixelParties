@@ -55,11 +55,11 @@ Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Üb
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `ff_rowan_drunk` ← (Motor/Hülle oder nie gesetzt)
 - `bf_walked_freya` ← `bf_embers` (Tag 5, „Glut“) [Option „Help Hedda and Trixie get Freya home.“ › wenn !(s.flags || {}…]
-- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"I don't think I want that. But I like this. The step. The ta…]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"I don't think I want that. But I liked the dance."“]
-- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
+- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [wenn nicht freya_no_kiss › Option „"I don't think I want that. But I …]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wen…]
+- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [wenn freya_no_kiss]
 - `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"Yes."“]
 - `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]
-- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) ← `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) [Option „"You said to ask about your rule. Before a party."“ › wenn KN…]; `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“) [wenn SOBER(s) && KNOWS(s, "freya_7") && !RULE(s) › Option „"You said …]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [Option „"You said to ask about your rule. Before a party."“ › wenn KN…]; `ff_dawn` (Tag 13, „Freya im Morgenwasser“)
+- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) ← `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) [Option „"You said to ask about your rule. Before a party."“ › wenn KN…]; `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“) [wenn nicht s.minutes >= 1335 › wenn nicht s.minutes >= 1275 && s.minu…]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht s.minutes >= 1320 › Option „"You said to ask about your ru…]; `ff_dawn` (Tag 13, „Freya im Morgenwasser“) [wenn !!ff_door_fail]
 
 **Entscheidungen des Spielers:**
 - `ff_late` Auswahl
@@ -73,13 +73,13 @@ Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Üb
   - „[[saoirse|The girl with the flask]], at the water's edge.“ → Rowan erfährt saoirse_like_8 („Early mornings and late fires“); Affection saoirse +1 (Sat with her and didn't fill it)
   - „Trixie, with her jar.“ → Rowan erfährt trixie_11 („She knows every insect family already in the game — Bomblebees, Sparkfly, Cybug, the Spid…“), trixie_x_moth_court („She is designing a whole court of moths for the game's one lonely Motharch Squire: a quee…“); Affection trixie +1 (Li…
   - „[[sunny|The lifeguard]], who is still watching the water.“ → Rowan erfährt sunny_x_never_leaves_post („On shift she will not leave the lifeguard's chair, not even for five minutes: 'Nobody wat…“); Affection sunny +1 (Kept her company on watch)
-- `ff_late` „Somebody has to walk her home.“
+- `ff_late` „Somebody has to walk her home.“ [wenn nicht DR(s) >= 3]
   - „"I'll take her."“
   - „"Sunny, can you? I'll carry the cups."“ → Affection sunny +1 (Trusted her with it); +ff_sunny_walked
 - `ff_walk` Auswahl
   - „"You won't. Keep walking."“
   - „Say nothing. Keep her walking.“
-- `ff_walk` Auswahl
+- `ff_walk` Auswahl [wenn nicht !FF_FS(s) && (!!freya_declined || !!freya_friends)]
   - „"Not tonight. You've got a rule."“ (nur wenn KNOWS(s, "freya_x_the_rule")) → Affection freya +3 (Kept her rule for her); Rowan erfährt freya_like_4 („Being walked home and not pawed“); freya erfährt von Rowan rowan_x_ff_walked_freya („He walked Freya home over the headland after her First Friday and did not take advantage.“), rowan_x_…
   - „"Water first. Then bed. Yours, on your own."“ → Affection freya +2 (Walked her home and didn't take advantage); Rowan erfährt freya_like_4 („Being walked home and not pawed“); freya erfährt von Rowan rowan_x_ff_walked_freya („He walked Freya home over the headland after her First Friday and did not take ad…
   - „Let her pull you in by the tie.“
@@ -90,9 +90,9 @@ Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Üb
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +ff_late_done (`ff_late`)
 - Rowan erfährt freya_3 („She can out-drink anyone on the island and still frequently ends the night unable to find…“), freya_x_steep_headland („About one in the morning at her own party she sat down in the sand and announced that the…“) (`ff_late`)
-- Affection sunny +1 (Got walked home) (`ff_late`)
-- +ff_sunny_walked (`ff_late`)
-- sunny erfährt von Rowan rowan_x_ff_drunk („He drank too much at Freya's First Friday, and Sunny walked him home.“) (`ff_late`)
+- Affection sunny +1 (Got walked home) — wenn DR(s) >= 3 (`ff_late`)
+- +ff_sunny_walked — wenn DR(s) >= 3 (`ff_late`)
+- sunny erfährt von Rowan rowan_x_ff_drunk („He drank too much at Freya's First Friday, and Sunny walked him home.“) — wenn DR(s) >= 3 (`ff_late`)
 - +ff_walked (`ff_walk`)
 - Rowan erfährt freya_x_flirts_for_fun („She flirts because it is fun and means every word, but nothing she has not said.“) (`ff_walk`)
 - Rowan erfährt freya_fear („A silent room in the dark season, and turning into the man who sat in it.“) (`ff_walk`)

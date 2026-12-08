@@ -35,8 +35,8 @@ Ausklang, leise und müde, „loud with other people's quiet“. Kleine Gesten s
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~399 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_embers` — 52-bonfire.js:479 · ~399 Wörter
+**Code-Szenen** (1, zusammen ~403 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `bf_embers` — 52-bonfire.js:479 · ~403 Wörter
 
 **Auslöser:**
 - Ereignis `bf_embers` → `bf_embers`, Tag 5 22:10–22:45
@@ -44,7 +44,7 @@ Ausklang, leise und müde, „loud with other people's quiet“. Kleine Gesten s
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
-- `bf_freya_invite` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"Yes. After the embers."“]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"After the embers, then."“]
+- `bf_freya_invite` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wen…]
 - `date_after_done` ← `date_after` (Tag 5, „Nach dem Feuer mit dem Date (Verteiler)“)
 
 **Entscheidungen des Spielers:**

@@ -41,22 +41,22 @@ Zeynep exakt, trocken, mit verstecktem Wohlwollen; ihr Lächeln ist nur „on an
 - nichts
 
 **Entscheidungen des Spielers:**
-- Auswahl [Option „"Can I ask a rules question?"“ › wenn !pl_zeynep_q]
+- Auswahl [wenn nicht PL_PH(s) === p › Option „"Can I ask a rules question?"“ › wenn !pl_zeynep_q]
   - „"Why does the winner sign first?"“ → Rowan erfährt zeynep_x_winner_signs („She says the winner signs first so the loser reads what happened; she calls it the only k…“)
   - „"Why can't the next round start while people are still playing?"“
-- Auswahl
-  - „"Is my table ready?"“ (nur wenn !PH("p3")(s)) → Rowan erfährt zeynep_x_measures_fast („She told Rowan that a fast deck only buys a longer wait, since Swiss pairs on all tables …“); zeynep erfährt von Rowan rowan_x_fast_deck („His deck is very fast; he finishes games long before most tables.“)
+- Auswahl [wenn nicht PL_PH(s) === p]
+  - „"Is my table ready?"“ (nur wenn !PH("p3")(s))
   - „"When do we get our cards?"“ (nur wenn PL_PH(s) === p)
   - „"Can I ask a rules question?"“ (nur wenn !pl_zeynep_q) → Affection zeynep +2 (Asked a real rules question); +pl_zeynep_q; Notiz zeynep: „Likes a rules question asked precisely. Told you to ask her another one, "when there is t…“; Rowan erfährt zeynep_like_1 („A question asked precisely“)
   - „"What do you play, yourself?"“ (nur wenn (PH("p2")(s) || PH("p3")(s)) && !pl_zeynep_deck) → Rowan erfährt zeynep_deck („Plays Letter of the Law (Idej: three hundred-health lords behind projections and blades —…“), zeynep_6 („Her deck is three lords with a hundred health apiece; she says a thing should be either c…“); +pl_zeynep_deck
   - „"Loitering."“
-- Auswahl
+- Auswahl [wenn PL_PH(s) === p]
   - „Carry the slip tin for her.“ (nur wenn !pl_zeynep_tin) → Affection zeynep +1 (Carried the slip tin); +pl_zeynep_tin
   - „"Thanks for the card."“
   - „Leave her to it.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt zeynep_like_4 („Tavla, night running, bitter coffee“)
+- Rowan erfährt zeynep_like_4 („Tavla, night running, bitter coffee“) — wenn PL_PH(s) === p
 
 **Figuren (Anzahl Redezeilen):** zeynep (23)
 

@@ -47,13 +47,13 @@ Sonniger Ausflug mit Schulkomik (Felix und die Farbe, Pippas Kamera), unter dem 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1516 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_field` — 57-arc1-rope.js:979 · ~1516 Wörter
+- `umb_field` — 57-arc1-rope.js:983 · ~1516 Wörter
 
 **Auslöser:**
 - Ereignis `umb_field` → `umb_field`, Tag 13 10:30–11:10
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `talk_ashdown_field` ← Freetime ashdown [Option „"Put me down for it."“ › wenn !s.flags[k]]
+- `talk_ashdown_field` ← Freetime ashdown [wenn nicht !!s.flags[k] › wenn nicht () => { try { return typeof CMAP…]
 - `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
 - `umb_viktor_wrist` ← `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“)
 - `umb_yearbook_seen` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)

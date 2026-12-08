@@ -31,15 +31,15 @@ Kurze, ruhige Brücke; Erwartung ohne Worte, Freya gelassen und nüchtern.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~50 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_freya_door` — 52b-mixer-dance.js:748 · ~50 Wörter
+- `bf_freya_door` — 52b-mixer-dance.js:797 · ~50 Wörter
 
 **Auslöser:**
 - aufgerufen von `bf_embers` in `bf_embers` (Tag 5, „Glut“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `freya_invited` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“); `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"Yes. After the embers."“]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"Not tonight. But I'm glad you asked."“]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"I don't think I want that. But I liked the dance."“]
+- `freya_invited` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“); `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wen…]
 - `freya_v1` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
-- `freya_v2` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“); `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"Not tonight. But I'm glad you asked."“]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"I don't think I want that. But I liked the dance."“]
+- `freya_v2` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“); `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wen…]
 
 **Entscheidungen des Spielers:**
 - keine

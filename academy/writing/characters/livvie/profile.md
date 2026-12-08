@@ -122,98 +122,98 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 
 ### Kennenlernen (`met_livvie`)
 
-- **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“). Ab dann stellt sich Olivia "Livvie" Thana **nie wieder vor**.
-- Möglich auch in: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime livvie, System 96-livvie-work.js, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
+- **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Olivia "Livvie" Thana **nie wieder vor**.
+- Möglich auch in: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime livvie, System 96-livvie-work.js, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
 ### Was Rowan über Olivia "Livvie" Thana erfahren kann (66 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
-- `livvie_habit` [habit] opening with 'Quick thing —' when she wants a favor that pays — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“); Freetime livvie [Option „"Anything on there for two?"“]; Freetime livvie [Option „"Need a hand with one?"“]
-- `livvie_x_anime` [hobby] She knows the anime her little brother Danny watches, Pokémon, and Dr. Stone, which she secretly liked. — *möglich*: Freetime bex [wenn !!s.vars && s.vars.bxr_who === id && s.vars.bxr_k === key]
-- `livvie_x_budget_week` [habit] She has costed a week on the island to the coin. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"They gave me a hundred and forty Smug Coins and no idea what a week co…]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“); `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"Twenty a side?"“ › wenn (s.coins || 0) >= n]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Niederlage]
-- `livvie_x_card_shop_till` [history] Back home she worked the till at a card shop that paid her in cards. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1]
-- `livvie_x_checks_tomi` [habit] She read Tomi's betting book upside down on the ferry, found the house's cut, and now checks his sums at a coin a page. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“); Freetime tomi
-- `livvie_x_clubs` [hobby] She signed up for theater crew, event crew and as a runner for The Top Deck (all paid), the chess club (free tea) and the gardening club, because Hedda asked nicely. — *möglich*: Freetime livvie
-- `livvie_x_counts_sales` [hobby] She counts other people's sales and works out their margins. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“)
-- `livvie_x_dorm` [history] She lives in Bungalow 3 in the Commons, with Inya and Rana. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"They gave me a hundred and forty Smug Coins and no idea what a week co…]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“); `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"Is the bungalow all right?"“]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn !s.flags["met_" + id]]; +3
-- `livvie_x_dries_for_mama` [habit] She dries plates in Mama's kitchen, two a minute, paid in leftovers. — *möglich*: Freetime livvie
-- `livvie_x_game_design` [history] She studies Game Design; the trading only pays for the designing. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"There's a drawing in the margin of that clipboard. That isn't a price.…]
-- `livvie_x_money_column` [habit] She plays only for ten a side, never for money people have not got, and writes every game into her column in pencil before it starts. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“)
+- `livvie_habit` [habit] opening with 'Quick thing —' when she wants a favor that pays — **sicher**: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); *möglich*: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „At the end by the mint-green hair.“]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Anything on there for two?"“]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
+- `livvie_x_anime` [hobby] She knows the anime her little brother Danny watches, Pokémon, and Dr. Stone, which she secretly liked. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- `livvie_x_budget_week` [habit] She has costed a week on the island to the coin. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht…]
+- `livvie_x_card_shop_till` [history] Back home she worked the till at a card shop that paid her in cards. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
+- `livvie_x_checks_tomi` [habit] She read Tomi's betting book upside down on the ferry, found the house's cut, and now checks his sums at a coin a page. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi]; Freetime tomi [wenn nicht !!s.flags[k]]
+- `livvie_x_clubs` [hobby] She signed up for theater crew, event crew and as a runner for The Top Deck (all paid), the chess club (free tea) and the gardening club, because Hedda asked nicely. — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)]]
+- `livvie_x_counts_sales` [hobby] She counts other people's sales and works out their margins. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie]
+- `livvie_x_dorm` [history] She lives in Bungalow 3 in the Commons, with Inya and Rana. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done › Option „"Is the bungalow all right?"“]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn !s.flags["met_" + id]]; +4
+- `livvie_x_dries_for_mama` [habit] She dries plates in Mama's kitchen, two a minute, paid in leftovers. — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s)]
+- `livvie_x_game_design` [history] She studies Game Design; the trading only pays for the designing. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
+- `livvie_x_money_column` [habit] She plays only for ten a side, never for money people have not got, and writes every game into her column in pencil before it starts. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht !!s.flags[P + "_done"] › wenn (s.coins || 0) < 10]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht…]
 - `livvie_x_one_small_bag` [history] She came to the island with one small bag, tied twice. — *möglich*: `stern_cage` (Tag 1, „Der Gepäckkäfig am Heck“)
-- `livvie_x_pale_thin` [body] She is very pale and thin. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“)
-- `livvie_x_pays_in_info` [habit] She pays every debt back, in information if need be: "which is a currency." — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"I'm getting one, and I can't manage a whole one this early. Take half …]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"Let me buy you one. It's three coins."“ › wenn (s.coins||0)>=3]
+- `livvie_x_pale_thin` [body] She is very pale and thin. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie]
+- `livvie_x_pays_in_info` [habit] She pays every debt back, in information if need be: "which is a currency." — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"Let me buy you one. It's three coins."“ › wenn…]
 - `livvie_x_pencil_to_the_end` [habit] She uses a pencil down to the last inch; throwing one away at four inches strikes her as waste. — **offen**
-- `livvie_x_predicted_board` [skill] She predicted the first ladder board in pencil, to the place. — *möglich*: Freetime livvie
-- `livvie_x_sells_sleeves` [skill] She sells card sleeves at cost and a bit, and will sleeve a deck for two coins. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"Then I'll leave you to your column."“]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Option „"Wha…]
-- `livvie_x_sleeving` [skill] She sleeves decks for people, as a business: 'not a present, advertising'. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"Twenty a side?"“ › wenn (s.coins || 0) >= n]
+- `livvie_x_predicted_board` [skill] She predicted the first ladder board in pencil, to the place. — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465]
+- `livvie_x_sells_sleeves` [skill] She sells card sleeves at cost and a bit, and will sleeve a deck for two coins. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"Then I'll leave you to your column."“]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
+- `livvie_x_sleeving` [skill] She sleeves decks for people, as a business: 'not a present, advertising'. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht…]
 - `livvie_x_spreadsheet` [habit] She keeps a spreadsheet, on paper, pinned inside her wardrobe. — *möglich*: `row_boardwalk` (Tag 1, „Spaziergang über die Bungalow-Reihe“)
-- `livvie_x_tomi_partner` [relation] She and Tomi work as a pair: he fronts the deals, she checks the sums, and they haggle with each other for sport. 'Partner price is the same as the price.' — *möglich*: Freetime livvie; Freetime tomi [wenn f.every(g => g(s))]; Freetime tomi
-- `livvie_x_tracks_results` [habit] She keeps a pencil column of every result in both domes, and works out ranks before they are posted. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
-- `livvie_x_trader` [skill] She trades cards, runs lists and plays for five coins a side. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“)
-- `livvie_1` [trait] She is on every sign-up sheet on the job board, sometimes twice. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“); *möglich*: Freetime livvie
-- `livvie_2` [trait] She is here on a one-year scholarship and has to find next year's tuition herself. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"They gave me a hundred and forty Smug Coins and no idea what a week co…]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"What'll you do with the twenty?"“]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [Option „"Why pencil?"“]; Freetime livvie [Option „"What's it all for?"“]
-- `livvie_3` [trait] She knows the trade value of every card in the Commons binder to the coin. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1]; Freetime livvie [Option „"Do you ever stop?"“]
-- `livvie_4` [trait] She designs cards on the backs of old receipts and they are startlingly good. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"There's a drawing in the margin of that clipboard. That isn't a price.…]; Freetime livvie; System 96-livvie-work.js
-- `livvie_5` [trait] She mends her own clothes and will mend yours if you leave them near her. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“); Freetime livvie [Option „"Good night, Livvie."“]
-- `livvie_6` [trait] She has a little brother, Danny, who is nine and sends her drawings of her cards. — *möglich*: `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“); Freetime livvie [Option „"You've got a brother?"“]
-- `livvie_7` [trait] She says she has already eaten far more often than she has. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“); *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"And the second plate? Did you eat it?"“]; Freetime livvie [Option „"Did you eat?"“]
+- `livvie_x_tomi_partner` [relation] She and Tomi work as a pair: he fronts the deals, she checks the sums, and they haggle with each other for sport. 'Partner price is the same as the price.' — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 6 && s.minutes >= 1080 && s.…]; Freetime tomi [wenn nicht !!s.flags[k] › wenn f.every(g => g(s))]; Freetime tomi [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s))]
+- `livvie_x_tracks_results` [habit] She keeps a pencil column of every result in both domes, and works out ranks before they are posted. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
+- `livvie_x_trader` [skill] She trades cards, runs lists and plays for five coins a side. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done › wenn nicht met_livvie]
+- `livvie_1` [trait] She is on every sign-up sheet on the job board, sometimes twice. — **sicher**: `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“); *möglich*: Freetime livvie [wenn nicht !s.flags["met_" + id] › wenn at(id, s) === k]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)]]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465]
+- `livvie_2` [trait] She is here on a one-year scholarship and has to find next year's tuition herself. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done › Option „"What'll you do with the twenty?"“]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [Option „"Why pencil?"“]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What's it all for?"“]
+- `livvie_3` [trait] She knows the trade value of every card in the Commons binder to the coin. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Do you ever stop?"“]
+- `livvie_4` [trait] She designs cards on the backs of old receipts and they are startlingly good. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]; Freetime livvie [wenn nicht !s.flags["met_" + id] › wenn nicht at(id, s) === k › wenn at(id, s) …]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540]; System 96-livvie-work.js [wenn nicht V(s)[k] === s.day]
+- `livvie_5` [trait] She mends her own clothes and will mend yours if you leave them near her. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"Good night…]
+- `livvie_6` [trait] She has a little brother, Danny, who is nine and sends her drawings of her cards. — *möglich*: `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“); Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You've got a brother?"“]
+- `livvie_7` [trait] She says she has already eaten far more often than she has. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“); *möglich*: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „At the end by the mint-green hair.“]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done › Option „"And the second plate? Did you eat it?"“]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465 › Option „"Did y…]
 - `livvie_8` [trait] Her deck works by handing her own cards to the opponent, and she says giving things away is the only strategy she ever trusted. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"Why build a deck that gives everything away?"“]
 - `livvie_9` [trait] She has never been further from home than this and has not told her mom how hard it is. — **offen**
 - `livvie_10` [trait] She is frightened of doctors' bills more than of being ill. — **offen**
-- `livvie_11` [trait] She asks nearly everyone she meets whether they have any work for her. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“); `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"And the second plate? Did you eat it?"“]; Freetime livvie [Option „"Did you eat?"“]; Freetime livvie
-- `livvie_12` [trait] She offers to referee or mediate other people's arguments, neutral and with a pen, for a coin each. — *möglich*: `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“); Freetime livvie; Freetime tomi [wenn f.every(g => g(s))]; System 96-livvie-work.js
-- `livvie_13` [trait] From her first Wednesday she referees the unranked tables on the Duel Terraces in the afternoons, paid by the hour out of Lucas Brennan's floor tin; she may not judge ranked games, because she has no Level-1 ticket. — *möglich*: System 96-livvie-work.js; System 96-livvie-work.js [Option „"Who's paying you for this?"“ › wenn !lw_q_pay]; System 96-livvie-work.js [Option „"Could you judge my ranked games?"“ › wenn !lw_q_ranked]; System 96-livvie-work.js [wenn !lw_q_pay || !lw_q_ranked › Option „"Who's paying you for this?"“ › wenn !…]; System 96-livvie-work.js [wenn !lw_q_pay || !lw_q_ranked › Option „"Could you judge my ranked games?"“ › …]
-- `livvie_14` [trait] She picks up the shifts on the job board that nobody else has taken that week: the ferry, the nets, the card shop, the pawnshop, the spa, the design lab, the Mulligan. — *möglich*: System 96-livvie-work.js
-- `livvie_x_beach_drinks` [event] On Beach Day she sold cold drinks from Mama's cool box at a coin a can, for one can in ten. — *möglich*: Freetime livvie
-- `livvie_x_market_shift` [event] At the Night Market she worked a skewer stall for six an hour and all the burnt ones. — *möglich*: `nm_lanterns` (Tag 6, „Laternen auf dem alten Zollhof“); Freetime livvie
-- `livvie_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; Freetime livvie
-- `livvie_x_placement_r1` [event] She lost to Gideon in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
+- `livvie_11` [trait] She asks nearly everyone she meets whether they have any work for her. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done › Option „"And the second plate? Did you eat it?"“]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !((met_livvie&&livvie_fed)) › wenn !(met_livvie)]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465 › Option „"Did y…]; +1
+- `livvie_12` [trait] She offers to referee or mediate other people's arguments, neutral and with a pen, for a coin each. — *möglich*: `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)]]; Freetime tomi [wenn nicht !!s.flags[k] › wenn f.every(g => g(s))]; System 96-livvie-work.js [wenn !lw_terr_seen]
+- `livvie_13` [trait] From her first Wednesday she referees the unranked tables on the Duel Terraces in the afternoons, paid by the hour out of Lucas Brennan's floor tin; she may not judge ranked games, because she has no Level-1 ticket. — *möglich*: System 96-livvie-work.js [wenn !lw_terr_seen]; System 96-livvie-work.js [Option „"Who's paying you for this?"“ › wenn !lw_q_pay]; System 96-livvie-work.js [Option „"Could you judge my ranked games?"“ › wenn !lw_q_ranked]; System 96-livvie-work.js [wenn nicht !lw_terr_seen › wenn V(s).lw_terr_day === s.day › wenn !lw_q_pay || …]
+- `livvie_14` [trait] She picks up the shifts on the job board that nobody else has taken that week: the ferry, the nets, the card shop, the pawnshop, the spa, the design lab, the Mulligan. — *möglich*: System 96-livvie-work.js [wenn nicht V(s)[k] === s.day]
+- `livvie_x_beach_drinks` [event] On Beach Day she sold cold drinks from Mama's cool box at a coin a can, for one can in ten. — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840]
+- `livvie_x_market_shift` [event] At the Night Market she worked a skewer stall for six an hour and all the burnt ones. — *möglich*: `nm_lanterns` (Tag 6, „Laternen auf dem alten Zollhof“); Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 6 && s.minutes >= 1080 && s.…]
+- `livvie_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)]]
+- `livvie_x_placement_r1` [event] She lost to Gideon in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
 - `livvie_x_placement_r2` [event] She won her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) !== "hedda"]
-- `livvie_x_sells_rare` [event] She took her one rare to town in a hard case to sell it at the Sleeve and Binder, toward next year. — *möglich*: Freetime inya [wenn !livvie_town_rare && s.day === 6]; Freetime livvie [Option „"Going to town?"“]; Freetime livvie [wenn livvie_town_rare]; Freetime livvie [wenn !livvie_town_rare]; Freetime livvie
-- `livvie_x_shell_story` [event] At the Bonfire Mixer she told the shell story of her little brother pricing his drawings at a coin each and selling out on their street. — *möglich*: `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“); Freetime livvie [wenn !AT_FIRE(s)]
-- `livvie_x_week1_same` [event] On the first weekly sheet she stayed in the same place, which she says doesn't cost anything. — *möglich*: Freetime livvie
-- `livvie_x_hungry_design` [opinion] She believes the best cheap cards are designed by people who have had to count. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"You could trade anywhere. Why come all this way to design?"“ › wenn !c…]
+- `livvie_x_sells_rare` [event] She took her one rare to town in a hard case to sell it at the Sleeve and Binder, toward next year. — *möglich*: Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 6 && s.minutes >= 1080…]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Going to town?"“]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 6 && s.minutes >= 1080…]
+- `livvie_x_shell_story` [event] At the Bonfire Mixer she told the shell story of her little brother pricing his drawings at a coin each and selling out on their street. — *möglich*: `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“); Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn !AT_FIRE(s)]
+- `livvie_x_week1_same` [event] On the first weekly sheet she stayed in the same place, which she says doesn't cost anything. — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465]
+- `livvie_x_hungry_design` [opinion] She believes the best cheap cards are designed by people who have had to count. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
 - `livvie_want` [want, tief] To stay — to earn next year with her own hands and owe nobody. — **offen**
 - `livvie_fear` [fear, tief] Being sent home as proof that people like her do not get to keep things. — **offen**
-- `livvie_like_1` [like] Fair trades with the math shown — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"They gave me a hundred and forty Smug Coins and no idea what a week co…]
-- `livvie_like_2` [like] Being offered paid work or a split, not charity — *möglich*: Freetime livvie [Option „Buy two. Hand her one.“ › wenn AT_COVE(s) && (s.coins || 0) >= 2]
-- `livvie_like_3` [like] Being asked to settle something, for a fee — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"I'm getting one, and I can't manage a whole one this early. Take half …]; Freetime livvie [Option „"Did you eat anything?"“]
-- `livvie_like_4` [like] Food shared casually ('I made too much') rather than given — *möglich*: Freetime livvie [Option „"That's really good."“]
+- `livvie_like_1` [like] Fair trades with the math shown — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
+- `livvie_like_2` [like] Being offered paid work or a split, not charity — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840 ›…]
+- `livvie_like_3` [like] Being asked to settle something, for a fee — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Did you eat anything?"“]
+- `livvie_like_4` [like] Food shared casually ('I made too much') rather than given — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540 ›…]
 - `livvie_like_5` [like] Praise for her designs — **offen**
 - `livvie_like_6` [like] People who are careful with other people's things — **offen**
-- `livvie_like_7` [like] Being walked home after a late shift — *möglich*: Freetime livvie [Option „"Anything on there for two?"“]
-- `livvie_like_8` [like] Honesty about money — *möglich*: Freetime livvie [Option „"How's bungalow three?"“]
+- `livvie_like_7` [like] Being walked home after a late shift — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Anything on there for two?"“]
+- `livvie_like_8` [like] Honesty about money — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"How's bung…]
 - `livvie_like_9` [like] Quiet — **offen**
-- `livvie_dislike_1` [dislike] Gifts of money or anything that smells of pity — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"I'm getting one, and I can't manage a whole one this early. Take half …]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"Let me buy you one. It's three coins."“ › wenn (s.coins||0)>=3]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"They gave me a hundred and forty Smug Coins and no idea what a week co…]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"Twenty a side?"“ › wenn (s.coins || 0) >= n]; Freetime livvie; +3
-- `livvie_dislike_2` [dislike] Being told to rest — *möglich*: Freetime livvie [Option „"You should rest. It's your first day."“]
-- `livvie_dislike_3` [dislike] Waste and showing off wealth — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"I'm getting one, and I can't manage a whole one this early. Take half …]
+- `livvie_dislike_1` [dislike] Gifts of money or anything that smells of pity — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"Let me buy you one. It's three coins."“ › wenn…]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht…]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s)]; +3
+- `livvie_dislike_2` [dislike] Being told to rest — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You should rest. It's your first d…]
+- `livvie_dislike_3` [dislike] Waste and showing off wealth — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]
 - `livvie_dislike_4` [dislike] Being lied to 'for her own good' — **offen**
-- `livvie_dislike_5` [dislike] Anyone going through her spreadsheet — *möglich*: Freetime livvie [Option „Lean over her shoulder to read the pencil columns.“]
-- `livvie_dislike_6` [dislike] Being called fragile — *möglich*: Freetime livvie [Option „"Five clubs? You'll fall over by Friday."“]
+- `livvie_dislike_5` [dislike] Anyone going through her spreadsheet — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465 › Option „Lean o…]
+- `livvie_dislike_6` [dislike] Being called fragile — *möglich*: Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Five clubs? You'll fall over by Fr…]
 - `livvie_dislike_7` [dislike] Unpunctual trade partners — **offen**
 - `livvie_secret` [secret, tief] Livvie is from a damp terrace in Kilnworth, a pottery town: mom Carol does nights as a care assistant, dad left, brother Danny is nine and asthmatic. The scholarship (the 'Founder's Bursary', one year, non-renewable — a rule Vicar wrote and Chuck has never read) is the only door that ever opened, and she is going through it at a dead run: 9,000 SC by the end of Term 2 or the ferry home. She arrived with 1,150 SC saved and has a spreadsheet, on paper. She saves by not eating: stipend food vouchers traded for coins, the cheapest thing in the cafeteria once a day — bread rolls, instant noodles, toast.
 The real condition: undiagnosed coeliac disease with the iron-deficiency anaemia it has caused. The cheap food she lives on (bread, noodles, pastry) is literally what is making her ill — damaged gut, poor absorption, hence the pallor, the shadows, the thinness, the mouth ulcers she hides, the bone-tiredness she thinks is laziness. Skipping meals on top of the anaemia gives her dizzy Spells and, twice in Term 1, a faint (first on Day 23 at her bench in the design lab unless someone has got her eating Mama Odalys's seconds by then — Camille logs 'undernourished, refuses meal vouchers'; and, if nothing changes, a far worse collapse in Term 2, Day 143, in the broadcast studio, with five days in the infirmary). Nurse Camille suspects within one conversation, runs the bloods the island can do (iron and blood count: very low), and starts her on iron and a strict gluten-free trial; confirmation needs a mainland lab. It is entirely manageable: a proper diet (Mama Odalys takes this as a personal crusade — rice, beans, fish, plantain, a separate pan with an L painted on it), iron, regular meals, and she is visibly a different person within six to eight weeks — color, energy, even a little weight. Left alone and starved, it gets steadily worse and she collapses out of the Design Contest. She resists treatment because gluten-free food costs more and because being ill feels like a luxury.
 Wound: she believes she is a cost. Everything she does is to stop being one. Her lie: 'I'm fine, I've eaten.' Contradiction: she plays a deck about giving and cannot accept a sandwich. She hates charity with real anger — she will take a fair trade, a job, a loan with written terms, never a gift of money. Private joke: she keeps a column in the spreadsheet called 'miracles' with a running total of zero; if Rowan matters to her she one day pencils in a one.
 Dark turn: the curfew (when the collapses multiply; no fixed day) kills her evening jobs and nearly breaks the plan; she takes riskier work — including, if not stopped, Marrow's offer: her full tuition, 9,000 SC, for information about the island and the people who walk it at night (what exactly he is after is OPEN) — or a quarrel with '{H}' that turns into a formal challenge (it needs no more than that, and it plays for memories). If Tomi is taken, she is the one who finds him in the morning when she opens the student lounge for her cleaning shift, and she does not really sleep after that. She is a prime target precisely because desperate people pick fights. She is also a designer who notices things: her contest entry (due Day 75) accidentally reinvents a rule of the other world's honor code that Chuck never put on any card or into the Charter, and Chuck goes white when he sees it. — **offen**
 - `livvie_deck` [deck] Plays Crystal Gifts (Crystals). — **offen**
-- `livvie_x_unwanted_deck` [deck] Her deck began as the one box of cards nobody would buy. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Option „"Did…]
+- `livvie_x_unwanted_deck` [deck] Her deck began as the one box of cards nobody would buy. — *möglich*: `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
 
 ### Was Olivia "Livvie" Thana über Rowan erfahren kann
 
-- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
-- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
-- `rowan_x_checks_pocket` He keeps touching the deck in his pocket, as if checking it is still there. — `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“)
-- `rowan_x_ferry_table` How his game at the ferry lounge table went (against Inya or Gideon, won or lost). — `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Niederlage]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]
+- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
 - `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
-- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“)
-- `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
-- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
-- `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
-- `rowan_deck` Plays Gather That Storm!. — **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
-- `rowan_x_short_money` He arrived with almost no money: mainland notes in his sock that are worthless on the island. — `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"There's a drawing in the margin of that clipboard. That isn'…]
-- `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Op…]
-- `inya_x_ferry_gideon` How her game against Gideon at the ferry lounge table went, and who carried the four cases. — `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"They gave me a hundred and forty Smug Coins and no idea what…]
+- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Rowan Vance. Seven. I'm — happy to be here."“]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done › wenn nicht met_livvie]
+- `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(ferry_table_won)]
+- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Rowan. I fold sheets. Aunt Dee's laundromat."“]
+- `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]
+- `rowan_deck` Plays Gather That Storm!. — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]
+- `rowan_x_ferry_table` How his game at the ferry lounge table went (against Inya or Gideon, won or lost). — `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Niederlage]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Niederlage]
+- `rowan_x_checks_pocket` He keeps touching the deck in his pocket, as if checking it is still there. — `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht met_livvie]
+- `rowan_x_short_money` He arrived with almost no money: mainland notes in his sock that are worthless on the island. — `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_li…]
+- `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_li…]
+- `inya_x_ferry_gideon` How her game against Gideon at the ferry lounge table went, and who carried the four cases. — `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_li…]
 - `rowan_x_placement_r1` How his first placement game, against Rana Marika, went. — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [Option „"What does my column say?"“]
 - `rowan_x_placement_r2` How his second placement game went. — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [Option „"What does my column say?"“]
 - `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
@@ -223,75 +223,75 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
 - `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
 - `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
-- `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [Option „"I'm in."“ › wenn !!beach_vb_won]; Freetime inya [Option „"I'm in."“ › wenn !VB_WON(s)]
-- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime livvie
+- `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minut…]
+- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)]]
 
 ### Affection zu Rowan
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("livvie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
 - Quellen (61):
-  - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Told her straight“ [Option „"It's my deck. All of it. I keep making sure it hasn't gone anywhere. I…]
-  - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Shared, didn't give“ [Option „"I'm getting one, and I can't manage a whole one this early. Take half …]
-  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Bought her a roll“ [Option „"Let me buy you one. It's three coins."“ › wenn (s.coins||0)>=3]
-  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Didn't push“ [Option „"So that's the rolls. What else on this boat have you priced?"“]
+  - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Told her straight“ [wenn nicht met_livvie › Option „"It's my deck. All of it. I keep making sure it…]
+  - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Shared, didn't give“ [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]
+  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Bought her a roll“ [wenn nicht met_livvie › Option „"Let me buy you one. It's three coins."“ › wenn…]
+  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Didn't push“ [wenn nicht met_livvie › Option „"So that's the rolls. What else on this boat ha…]
   - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Fair game“ [Option „"Ten a side. Go on."“ › wenn (s.coins||0)>=10 && !flag_livvie_played › …]
   - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Generous“ [Option „"Ten a side. Go on."“ › wenn (s.coins||0)>=10 && !flag_livvie_played › …]
+  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Praised her design“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
+  - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Knows about short“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
+  - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Saw where it was“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
+  - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Said so“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
+  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Showed her inside“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
+  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Asked her price“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
+  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Asked what she kept“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
+  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Asked, no pity“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
+  - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Paid for the advice“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
+  - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Did the sum with her“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
+  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Heard her say 'good'“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
+  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Wants to see her cards“ [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && …]
   - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Knew her deck“
   - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Talked it through“
-  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Praised her design“ [Option „"There's a drawing in the margin of that clipboard. That isn't a price.…]
-  - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Knows about short“ [Option „"There's a drawing in the margin of that clipboard. That isn't a price.…]
-  - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Saw where it was“ [Option „"There's a drawing in the margin of that clipboard. That isn't a price.…]
-  - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Said so“ [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Option „"Tha…]
-  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Showed her inside“ [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Option „"Wha…]
-  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Asked her price“ [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Option „"Wha…]
-  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Asked what she kept“ [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Option „"Did…]
-  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Asked, no pity“ [Option „"They gave me a hundred and forty Smug Coins and no idea what a week co…]
-  - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Paid for the advice“ [Option „"They gave me a hundred and forty Smug Coins and no idea what a week co…]
-  - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Did the sum with her“ [Option „"They gave me a hundred and forty Smug Coins and no idea what a week co…]
-  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Heard her say 'good'“ [Option „"You could trade anywhere. Why come all this way to design?"“ › wenn !c…]
-  - +2 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Wants to see her cards“ [Option „"You could trade anywhere. Why come all this way to design?"“ › wenn !c…]
-  - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Asked after her, not her prices“ [Option „"Is the bungalow all right?"“]
-  - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Paid fair“ [Sieg]
-  - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Paid without fuss“ [Niederlage]
+  - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Asked after her, not her prices“ [wenn nicht isle_livvie_done › Option „"Is the bungalow all right?"“]
+  - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Paid fair“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht…]
+  - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Paid without fuss“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht…]
   - +1 `nm_lanterns` (Tag 6, „Laternen auf dem alten Zollhof“) „Bought a skewer at my stall“ [Option „Buy a skewer from Livvie. (2 Smug Coins)“ › wenn (s.coins || 0) >= 2]
-  - +1 Freetime livvie „Asked to share the work“ [Option „"Anything on there for two?"“]
-  - +1 Freetime livvie „Offered, didn't push“ [Option „"What's it all for?"“ › Option „"Can I help?"“]
-  - -1 Freetime livvie „Told her to rest“ [Option „"You should rest. It's your first day."“]
-  - +1 Freetime livvie „Helped dry“ [Option „Pick up a tea towel and help.“]
-  - -1 Freetime livvie „Made a thing of the helpings“ [Option „"Four helpings? Had you not eaten all day?"“]
-  - +1 Freetime livvie „Asked for work“ [Option „"Save me a slip?"“]
-  - -2 Freetime livvie „Read over her shoulder“ [Option „Lean over her shoulder to read the pencil columns.“]
-  - -1 Freetime livvie „Worried she was taking on too much“ [Option „"Do you really need that many jobs? You'll wear yourself out."“]
-  - +2 Freetime livvie „Held the doorway while she copied slips“ [Option „Plant yourself in the doorway so the crowd reads slower.“]
-  - +1 Freetime livvie „Gave her my pudding“ [Option „Slide your untouched pudding across to her.“]
-  - -1 Freetime livvie „Told her to stop counting“ [Option „"You don't have to count everything, you know. It's free today."“]
-  - +2 Freetime livvie „Understood the crossed-out line“ [Option „"Good. One less thing to carry."“]
-  - -1 Freetime livvie „Asked if she'd been worried“ [Option „"Were you really that worried about a doctor?"“]
-  - -1 Freetime livvie „Nearly threw away commons“ [Option „"I've got a stack of commons I was going to throw out. Want them?"“]
-  - +2 Freetime livvie „Sorted her commons with her“ [Option „Sit down and sort the Creature pile for her.“]
-  - +2 Freetime livvie „Dried the plates with her“ [Option „Pick up a towel and start drying.“]
-  - -1 Freetime livvie „Wanted Mama to pay her in money“ [Option „"Shouldn't Mama pay you properly? In money, I mean."“]
-  - +2 Freetime livvie „Praised her design“ [Option „"That's really good."“]
-  - -1 Freetime livvie „Said she'd fall over“ [Option „"Five clubs? You'll fall over by Friday."“]
-  - +1 Freetime livvie „Asked why“ [Option „"Why gardening, then?"“]
-  - -1 Freetime livvie „Offered to pay my postage“ [Option „"You've got a brother?"“ › Option „"Send him something back. I'll chip …]
-  - +2 Freetime livvie „Backed my price“ [Option „Stand next to her and look unimpressed.“]
-  - -2 Freetime livvie „Undercut her price in front of the dealer“ [Option „"Don't sell it. You'll regret it."“]
-  - +1 Freetime livvie „Split a drink“ [Option „Buy two. Hand her one.“ › wenn AT_COVE(s) && (s.coins || 0) >= 2]
-  - -2 Freetime livvie „Offered her money“ [Option „Hold out a credit. "Here. Get yourself one."“ › wenn AT_COVE(s) && (s.c…]
-  - +1 Freetime livvie „Offered to share a shift“ [Option „"Need a hand with one?"“]
-  - -1 Freetime livvie „Tried to give me the split“ [Option „"Need a hand with one?"“ › Option „"Keep my half. I don't really need t…]
-  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
-  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
-  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
-  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
-  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
-  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
-  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
-  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
-  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
-  - +1 System 96-livvie-work.js „Offered to help on my shift“ [Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 Freetime livvie „Asked to share the work“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Anything on there for two?"“]
+  - +1 Freetime livvie „Offered, didn't push“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What's it all for?"“ › Option „"Ca…]
+  - -1 Freetime livvie „Told her to rest“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You should rest. It's your first d…]
+  - +1 Freetime livvie „Helped dry“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „Pick up a t…]
+  - -1 Freetime livvie „Made a thing of the helpings“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"Four helpi…]
+  - +1 Freetime livvie „Asked for work“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465 › Option „"Save …]
+  - -2 Freetime livvie „Read over her shoulder“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465 › Option „Lean o…]
+  - -1 Freetime livvie „Worried she was taking on too much“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Do you really need that many jobs?…]
+  - +2 Freetime livvie „Held the doorway while she copied slips“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Plant yourself in the doorway so th…]
+  - +1 Freetime livvie „Gave her my pudding“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Slide your untouched pudding across…]
+  - -1 Freetime livvie „Told her to stop counting“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You don't have to count everything…]
+  - +2 Freetime livvie „Understood the crossed-out line“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Good. One less thing to carry."“]
+  - -1 Freetime livvie „Asked if she'd been worried“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Were you really that worried about…]
+  - -1 Freetime livvie „Nearly threw away commons“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"I've got a stack of commons I was …]
+  - +2 Freetime livvie „Sorted her commons with her“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Sit down and sort the Creature pile…]
+  - +2 Freetime livvie „Dried the plates with her“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Pick up a towel and start drying.“]
+  - -1 Freetime livvie „Wanted Mama to pay her in money“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Shouldn't Mama pay you properly? I…]
+  - +2 Freetime livvie „Praised her design“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540 ›…]
+  - -1 Freetime livvie „Said she'd fall over“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Five clubs? You'll fall over by Fr…]
+  - +1 Freetime livvie „Asked why“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Why gardening, then?"“]
+  - -1 Freetime livvie „Offered to pay my postage“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You've got a brother?"“ › Option „…]
+  - +2 Freetime livvie „Backed my price“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 6 && s.minutes >= 1080…]
+  - -2 Freetime livvie „Undercut her price in front of the dealer“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 6 && s.minutes >= 1080…]
+  - +1 Freetime livvie „Split a drink“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840 ›…]
+  - -2 Freetime livvie „Offered her money“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840 ›…]
+  - +1 Freetime livvie „Offered to share a shift“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
+  - -1 Freetime livvie „Tried to give me the split“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
+  - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -327,17 +327,17 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
 - cati>livvie +1 ab Tag 3 „colleagues“: Livvie takes the till shifts nobody wants at the store; Cati keeps her a chair and half a sandwich.
 
 Änderungen in Szenen:
-- Haltung livvie→inya -1 (Heard her future roommate had hounded Gideon all morning) — `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"They gave me a hundred and forty Smug Coins and no…]
-- Haltung livvie→inya +1 (Left her the bunk by the window) — `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"Is the bungalow all right?"“]
-- Haltung livvie→rana +1 (Left her the bunk by the window) — `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"Is the bungalow all right?"“]
-- Haltung livvie→hedda +1 (Asked her nicely to join, for nothing) — Freetime livvie
-- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
-- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn me(s) && ['catch', 'fan', 'correct'].indexOf((tplOf(id…]
+- Haltung livvie→inya -1 (Heard her future roommate had hounded Gideon all morning) — `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 …]
+- Haltung livvie→inya +1 (Left her the bunk by the window) — `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done › Option „"Is the bungalow all …]
+- Haltung livvie→rana +1 (Left her the bunk by the window) — `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done › Option „"Is the bungalow all …]
+- Haltung livvie→hedda +1 (Asked her nicely to join, for nothing) — Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)]]
+- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→livvie +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
 
 ### Flags rund um Olivia "Livvie" Thana (gesetzt → gelesen)
 

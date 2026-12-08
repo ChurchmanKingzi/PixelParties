@@ -48,26 +48,26 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - `freya_visit2` — 41-freya-evenings.js:287 · ~579 Wörter
 - `freya_blink` — 41-freya-evenings.js:379 · ~436 Wörter
 - `freya_visit3` — 41-freya-evenings.js:451 · ~828 Wörter
-- `freya_again` — 41-freya-evenings.js:797 · ~1214 Wörter
-- `freya_night_again` — 41-freya-evenings.js:947 · ~535 Wörter
+- `freya_again` — 41-freya-evenings.js:798 · ~1214 Wörter
+- `freya_night_again` — 41-freya-evenings.js:948 · ~535 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (freya) → `freya_evening`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `ff_door_fail` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
-- `ff_mended` ← `ff_porch_cold` (Tag 13–105, „Kalte Veranda nach der Tür“) [Option „"I'm sorry. No excuses. It was wrong."“]; `ff_porch_cold` (Tag 13–105, „Kalte Veranda nach der Tür“) [Option „"I'm sorry. No excuses this time."“]
-- `freya_invited` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"Yes. After the embers."“]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"Not tonight. But I'm glad you asked."“]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"I don't think I want that. But I liked the dance."“]
-- `freya_said_wicked` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“); `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“)
+- `ff_mended` ← `ff_porch_cold` (Tag 13–105, „Kalte Veranda nach der Tür“) [wenn nicht !!ff_porch_apology › Option „"I'm sorry. No excuses. It wa…]; `ff_porch_cold` (Tag 13–105, „Kalte Veranda nach der Tür“) [wenn !!ff_porch_apology › Option „"I'm sorry. No excuses this time."“]
+- `freya_invited` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wen…]
+- `freya_said_wicked` ← `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) [wenn nicht met_freya]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen]
 - `freya_stepped_back` ← `freya_step_back` (Tag 4–26, „Freya tritt zurück“)
-- `freya_v2` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"Not tonight. But I'm glad you asked."“]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"I don't think I want that. But I liked the dance."“]
-- `met_freya` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !b2_knew_freya && !supper_done]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“); `placement_r2` (Tag 1, „Placement Runde 2“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +6
+- `freya_v2` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wen…]
+- `met_freya` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn $placement_r2 === id]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) [wenn nicht met_freya]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn !b2_knew_freya && !supper_done]; +7
 - $ff_cold_day ← (Motor/Hülle oder nie gesetzt)
 - $freya_day ← (Motor/Hülle oder nie gesetzt)
 - Szene `ferry_freya` gesehen ← (Motor/Hülle oder nie gesetzt)
 - `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]
-- `freya_declined` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"I don't think I want that. But I liked the dance."“]
-- `freya_not_yet` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"…Actually — not tonight. Sorry."“]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „"Not tonight. But I'm glad you asked."“]
+- `freya_declined` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wen…]
+- `freya_not_yet` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"…Actually — not tonight. Sorry."“]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wen…]
 - $freya_cap ← (Motor/Hülle oder nie gesetzt)
 - $freya_reask_last ← (Motor/Hülle oder nie gesetzt)
 - $freya_visits ← (Motor/Hülle oder nie gesetzt)
@@ -108,12 +108,12 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - `freya_blink` Auswahl [wenn freya_blink_freya]
   - „"You sit in a silence like it's a chair."“ → Notiz freya: „Was caught off guard, for once, when he said she sits in silence as if it were a chair.“; Affection freya +1 (Saw something true)
   - „"Your face. You started it."“ → Notiz freya: „Respects a shallow answer, because it is honest.“
-- `freya_visit3` Auswahl
+- `freya_visit3` Auswahl [wenn nicht freya_no_kiss]
   - „"Yes. I'd like that."“
   - „"I want to. I'm also completely terrified."“ → Affection freya +1 (Told her he was scared)
   - „"Not tonight. But I'd like to keep sitting on this step."“ → Notiz freya: „Says her offer keeps: "It is not milk."“; Affection freya +1 (Said not tonight, kindly); +freya_not_yet; Notiz freya: „Skis, and does impressions of the worst ski instructor she ever had.“; Rowan erfährt freya_x_skis („She skis, and does impress…
   - „"I don't think I want that. But I like this. The step. The talking."“ → Notiz freya: „Takes a plain no as a compliment.“; Rowan erfährt freya_like_1 („Plain speaking about wanting“); Affection freya +2 (Gave her a real answer); +freya_declined; Notiz freya: „Skis, and does impressions of the worst ski instructor she ever had.“; R…
-- `freya_visit3` Auswahl
+- `freya_visit3` Auswahl [wenn freya_no_kiss]
   - „"Thank you. That actually helps."“
   - „"And if I changed my mind?"“ → Notiz freya: „If he ever changes his mind, he has to say so; she does not wait by doors.“; +freya_door_open
 - `freya_again` Auswahl [wenn { if (FHOLD(s)) return false; if (freya_slept || freya_friends || FVIS(s) - FRLAST(s…]
@@ -135,8 +135,8 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
   - „"Actually — just the step tonight."“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt freya_x_book_on_face („She lies on the porch bench with a paperback over her face, sometimes even after dark, in…“) (`freya_evening`)
-- Rowan erfährt freya_x_after_ten („After ten in the evening she turns openly, cheerfully flirtatious: 'wicked by ten'.“) — wenn freya_said_wicked (`freya_evening`)
+- Rowan erfährt freya_x_book_on_face („She lies on the porch bench with a paperback over her face, sometimes even after dark, in…“) — wenn nicht !met_freya › wenn s.minutes < 1080 (`freya_evening`)
+- Rowan erfährt freya_x_after_ten („After ten in the evening she turns openly, cheerfully flirtatious: 'wicked by ten'.“) — wenn nicht !met_freya › wenn s.minutes < 1080 › wenn freya_said_wicked (`freya_evening`)
 - Rowan erfährt freya_x_dorm („She lives in Bungalow 2 in the Commons, with Hedda and Trixie.“), freya_x_after_ten („After ten in the evening she turns openly, cheerfully flirtatious: 'wicked by ten'.“) (`freya_visit1`)
 - Notiz hedda: „Has counted the moths the porch lamp of bungalow 2 kills: forty a night.“ (`freya_visit1`)
 - Rowan erfährt hedda_x_lamp_moths („She has counted the moths the Bungalow 2 porch lamp kills, forty a night, and wants it of…“) (`freya_visit1`)
@@ -176,23 +176,23 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - Notiz freya: „Knows a staring game from the dark winters at home: whoever looks away first pays a forfe…“ (`freya_visit2`)
 - +freya_invited (`freya_visit3`)
 - $freya_visits += 1 (`freya_visit3`)
-- Notiz trixie: „Holds moth nights: a sheet, a lamp behind it, and a census of whatever comes.“ (`freya_visit3`)
-- Rowan erfährt trixie_x_moth_nights („She holds moth nights: a sheet, a lamp behind it, and a census of whatever comes.“) (`freya_visit3`)
-- Notiz hedda: „Goes along on Trixie's moth nights to make sure nobody treads on the moths.“ (`freya_visit3`)
-- Rowan erfährt hedda_x_moth_guard („She goes along on Trixie's moth nights to make sure nobody treads on the moths.“) (`freya_visit3`)
-- Notiz hedda: „Keeps count of how many glasses Freya has had.“ (`freya_visit3`)
-- Rowan erfährt hedda_x_minds_freya („She counts Freya's glasses and makes her drink a glass of water for each one.“) (`freya_visit3`)
-- Notiz trixie: „Leaves a glass of water by Freya's bunk.“ (`freya_visit3`)
-- Rowan erfährt trixie_x_minds_freya („She leaves a glass of water by Freya's bunk.“) (`freya_visit3`)
-- Notiz freya: „Asked him to stay after one glass, on purpose, so that it was her asking and not the bott…“ (`freya_visit3`)
-- Notiz freya: „Says plainly she does not want a love story: a good night and coffee in the morning is th…“ (`freya_visit3`)
-- Rowan erfährt freya_x_no_love_story („She says plainly she does not want a love story: a good night and coffee in the morning i…“) (`freya_visit3`)
-- Rowan erfährt trixie_1 („She talks to insects, by name, and expects to be answered.“) (`freya_visit3`)
-- Notiz freya: „Promised never to ask him for more than friendship again after he said no to a kiss.“ (`freya_visit3`)
-- Notiz freya: „Her deck, as far as he can follow, is a snowball fight with excellent paperwork, and she …“ (`freya_visit3`)
-- Rowan erfährt freya_deck („Plays Glacier (Mischief Militia: freeze).“) (`freya_visit3`)
-- Affection freya +1 (Kept coming anyway) (`freya_visit3`)
-- +freya_friends (`freya_visit3`)
+- Notiz trixie: „Holds moth nights: a sheet, a lamp behind it, and a census of whatever comes.“ — wenn nicht freya_no_kiss (`freya_visit3`)
+- Rowan erfährt trixie_x_moth_nights („She holds moth nights: a sheet, a lamp behind it, and a census of whatever comes.“) — wenn nicht freya_no_kiss (`freya_visit3`)
+- Notiz hedda: „Goes along on Trixie's moth nights to make sure nobody treads on the moths.“ — wenn nicht freya_no_kiss (`freya_visit3`)
+- Rowan erfährt hedda_x_moth_guard („She goes along on Trixie's moth nights to make sure nobody treads on the moths.“) — wenn nicht freya_no_kiss (`freya_visit3`)
+- Notiz hedda: „Keeps count of how many glasses Freya has had.“ — wenn nicht freya_no_kiss (`freya_visit3`)
+- Rowan erfährt hedda_x_minds_freya („She counts Freya's glasses and makes her drink a glass of water for each one.“) — wenn nicht freya_no_kiss (`freya_visit3`)
+- Notiz trixie: „Leaves a glass of water by Freya's bunk.“ — wenn nicht freya_no_kiss (`freya_visit3`)
+- Rowan erfährt trixie_x_minds_freya („She leaves a glass of water by Freya's bunk.“) — wenn nicht freya_no_kiss (`freya_visit3`)
+- Notiz freya: „Asked him to stay after one glass, on purpose, so that it was her asking and not the bott…“ — wenn nicht freya_no_kiss (`freya_visit3`)
+- Notiz freya: „Says plainly she does not want a love story: a good night and coffee in the morning is th…“ — wenn nicht freya_no_kiss (`freya_visit3`)
+- Rowan erfährt freya_x_no_love_story („She says plainly she does not want a love story: a good night and coffee in the morning i…“) — wenn nicht freya_no_kiss (`freya_visit3`)
+- Rowan erfährt trixie_1 („She talks to insects, by name, and expects to be answered.“) — wenn freya_no_kiss (`freya_visit3`)
+- Notiz freya: „Promised never to ask him for more than friendship again after he said no to a kiss.“ — wenn freya_no_kiss (`freya_visit3`)
+- Notiz freya: „Her deck, as far as he can follow, is a snowball fight with excellent paperwork, and she …“ — wenn freya_no_kiss (`freya_visit3`)
+- Rowan erfährt freya_deck („Plays Glacier (Mischief Militia: freeze).“) — wenn freya_no_kiss (`freya_visit3`)
+- Affection freya +1 (Kept coming anyway) — wenn freya_no_kiss (`freya_visit3`)
+- +freya_friends — wenn freya_no_kiss (`freya_visit3`)
 - $freya_visits += 1 (`freya_again`)
 - Notiz hedda: „Paints protest banners and dries them on the porch rail of bungalow 2.“ — wenn FVIS(s) % 3 === n (`freya_again`)
 - … und 35 weitere
@@ -204,10 +204,12 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - `freya_water` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - `freya_v1` → `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
 - $freya_visits → `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- weiß `freya_x_asks_first` („She asks before she kisses anyone, wants a yes out loud at the door, …“) → `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
 - `freya_kissed` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Logik in 42-truth-or-dare.js, Logik in 55-first-friday.js
 - `freya_no_kiss` → `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
 - `freya_v2` → `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
 - `freya_invited` → `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
+- weiß `freya_x_no_love_story` („She says plainly she does not want a love story: a good night and cof…“) → `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
 - `freya_not_yet` → Logik in 41-freya-evenings.js
 - `freya_declined` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Logik in 41-freya-evenings.js, +2
 - `freya_friends` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Logik in 41-freya-evenings.js, +2

@@ -695,7 +695,7 @@ scene("arrival_stairs", {
     { say: "anni", alias: "Girl with a red pen", text: "\"Organized wagering among students. Section nine, paragraph two. I am entering it a second time, because it is happening a second time.\"" },
     LEARN("anni_2", "anni_habit"),
     { text: "Tomi turns the binder a few degrees towards her, so that she can copy the odds down correctly." },
-    { when: (s)=>!!s.flags["met_anni"], say: "anni", alias: "Girl with a red pen", text: "\"Mr Vance.\" The gray eyes come up for exactly one second. \"Your hood is straight. I am not noting that, either.\"" },
+    { when: (s)=>!!s.flags["met_anni"], say: "anni", alias: "Girl with a red pen", text: "\"Mr. Vance.\" The gray eyes come up for exactly one second. \"Your hood is straight. I am not noting that, either.\"" },
     { when: (s)=>!(!!s.flags["met_noor"]), jump: "next_16" },
     { say: "noor", text: "\"Rowan.\"" },
     { text: "She does not look up from the Charter, which she is reading as the ship slides in." },

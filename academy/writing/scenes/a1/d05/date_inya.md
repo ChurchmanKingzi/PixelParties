@@ -35,10 +35,10 @@ Schnell, kompetitiv, verlegen-zärtlich; Inya führt durch jede Minute, Zuneigun
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1054 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `date_inya` — 52b-mixer-dance.js:56 · ~614 Wörter
-- `date_dance_inya` — 52b-mixer-dance.js:261 · ~175 Wörter
-- `date_after_inya` — 52b-mixer-dance.js:374 · ~265 Wörter
+**Code-Szenen** (3, zusammen ~1259 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `date_inya` — 52b-mixer-dance.js:59 · ~755 Wörter
+- `date_dance_inya` — 52b-mixer-dance.js:297 · ~175 Wörter
+- `date_after_inya` — 52b-mixer-dance.js:411 · ~329 Wörter
 
 **Auslöser:**
 - Ereignis `date_inya` → `date_inya`, Tag 5 10:00–15:00
@@ -47,6 +47,12 @@ Schnell, kompetitiv, verlegen-zärtlich; Inya führt durch jede Minute, Zuneigun
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `inya_cocoa_owed` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „"Go and put your hand in the sea. Out past…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „"Pass. You win. I'll buy the cocoa."“]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && (tod_kissed_inya || tod_nam…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && !tod_kissed_inya && !tod_na…]
+- `tod_inya_draw` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && (tod_kissed_inya || tod_nam…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && !tod_kissed_inya && !tod_na…]
+- weiß `inya_5` („She is afraid of deep water and has never told the pool crowd why she…“) ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „"Go and put your hand in the sea. Out past…]; `mn_inya` (Tag 11, „Neben Inya im Kino“) [wenn AF(s, "inya") >= 5 › wenn nicht KNOWS(s, "inya_5")]
+- weiß `inya_dislike_1` („Being let win, or 'going easy'“) ← `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“) [wenn !(!met_inya) › wenn !(flag_inya_played)]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn !inya_after_said › wenn nicht ferry_inya_won …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"Bunnies? I'll have to go easy on them. It feels mean, hittin…]; +7
+- weiß `inya_x_colonel` („She keeps nine rabbits at home; the biggest is Colonel, a fifteen-pou…“) ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn !(chat_inya_1 && chat_inya_2 && chat_inya_3 && chat_inya_x && (d…]; Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Rabbits really turn nine…]; Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Which one's your favorit…]
+- `tod_inya_tomorrow` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && (tod_kissed_inya || tod_nam…]
+- `tod_kissed_inya` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Ask Inya, across the fire, if she wants to…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && (tod_kissed_inya || tod_nam…]
 
 **Entscheidungen des Spielers:**
 - `date_inya` Auswahl
@@ -57,7 +63,8 @@ Schnell, kompetitiv, verlegen-zärtlich; Inya führt durch jede Minute, Zuneigun
   - „Challenge her: one round, head to head.“ → Affection inya +2 (Didn't go easy)
   - „Challenge her, and let her win the last chorus.“ → Notiz inya: „Can tell at once when somebody lets her win, and hates it.“; Rowan erfährt inya_dislike_1 („Being let win, or 'going easy'“); Affection inya -1 (Let me win)
 - `date_inya` Auswahl
-  - „"What are your rabbits called?"“ → Notiz inya: „Has three rabbits at home: Biscuit, Mortimer and Admiral Fluff, who outranks the others.“; Affection inya +2 (Asked their names)
+  - „"What are your rabbits called?"“ (nur wenn !KNOWS(s, "inya_x_colonel")) → Rowan erfährt inya_x_colonel („She keeps nine rabbits at home; the biggest is Colonel, a fifteen-pound Giant who sits on…“); Notiz inya: „Among her nine rabbits: Colonel, the lops Biscuit and Mortimer, and the dwarf Admiral Flu…“; Affection inya +2 (Asked the…
+  - „"Who else is there at home, besides Colonel?"“ (nur wenn KNOWS(s, "inya_x_colonel")) → Notiz inya: „Among her nine rabbits: Colonel, the lops Biscuit and Mortimer, and the dwarf Admiral Flu…“; Affection inya +2 (Remembered Colonel)
   - „"Do you ever not compete?"“
 - `date_dance_inya` Auswahl
   - „Spin her.“ → Rowan erfährt inya_habit („a one-word verdict ('Rude.') on a point she has just conceded“); Affection inya +1 (Spun me)
@@ -80,8 +87,8 @@ Schnell, kompetitiv, verlegen-zärtlich; Inya führt durch jede Minute, Zuneigun
 - Notiz inya: „Turned dancing at the mixer into a game with points: seven, 'a good score'.“ (`date_dance_inya`)
 - Notiz inya: „After the mixer: 'That was a good date. I'm writing that down too.'“ (`date_after_inya`)
 
-**Figuren (Anzahl Redezeilen):** inya (29)
+**Figuren (Anzahl Redezeilen):** inya (35)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- weiß `inya_x_colonel` („She keeps nine rabbits at home; the biggest is Colonel, a fifteen-pou…“) → Freetime inya
 <!-- GEN:END -->

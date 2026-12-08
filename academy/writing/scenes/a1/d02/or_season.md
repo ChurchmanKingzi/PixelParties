@@ -57,7 +57,7 @@ Konzentriert und trocken: Autorität ohne Lautstärke. Santángel trägt die Sze
 - aufgerufen von `or_season_pull` in `or_season_pull` (Tag 2, „Nathan holt Rowan zur Saisoneröffnung“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `placement_r3` (Tag 1, „Placement Runde 3“)
+- `met_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `placement_r3` (Tag 1, „Placement Runde 3“) [wenn $placement_r3 === id]
 - `or_season_late` ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**

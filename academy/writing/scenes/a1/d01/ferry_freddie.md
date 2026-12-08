@@ -71,31 +71,31 @@ Sonnig, sprudelnd, körperlich und ganz ohne Scham; Freddie trägt die Szene mit
 - aufgerufen von `talkw_eve_freddie_tod` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“); `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); +4
-- `rowan_commons_seen` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"Could I look through one of those binders?"“ › Option „"Wher…]; `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [Option „"You said you trade. Since when?"“ › wenn !chat_livvie_1 › Op…]; +2
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“) [wenn nicht isle_freddie_done › wenn !met_freddie]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_freddie)]; `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“); +5
+- `rowan_commons_seen` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"Could I look through one of those binders?"“ › Option „"Wher…]; `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“]; `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; +2
 - `freddie_said_brothers` ← `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“)
-- `met_sunny` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“); `ff_talks` (Tag 12, „Gespräche an der Cove“); Freetime sunny; +1
+- `met_sunny` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht met_sunny]; `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht isle_sunny_done › wenn !met_sunny]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_sunny)]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_sunny]; +5
 
 **Entscheidungen des Spielers:**
-- `ferry_freddie` Auswahl
+- `ferry_freddie` Auswahl [wenn nicht met_freddie]
   - „"I can't see anything. I think that's the shadow of a cloud."“ → Affection freddie +2 (Looked where she pointed)
   - „"Should you be hanging off the stern like that?"“ → Rowan erfährt freddie_x_five_brothers („She has five brothers, and says nothing embarrasses her any more.“); +freddie_said_brothers; Affection freddie +1 (Asked straight)
   - „"I'm Rowan. I can hold your jacket, if you want to lean out a bit further."“ → Rowan erfährt freddie_x_five_brothers („She has five brothers, and says nothing embarrasses her any more.“); +freddie_said_brothers; +freddie_held_jacket; Affection freddie +3 (Helped without making it weird)
-- `ferry_freddie` Auswahl
+- `ferry_freddie` Auswahl [wenn nicht met_freddie]
   - „"Every single thing? There must be thousands."“ → Rowan erfährt freddie_x_nineteen („She is nineteen.“); Affection freddie +1 (Did the sums)
   - „"What does the ray do, as a card?"“ → Affection freddie +3 (Asked what the ray does)
   - „"Why cards? You could just study the sea."“ → Affection freddie +2 (Asked why cards)
-- `ferry_freddie` Auswahl
+- `ferry_freddie` Auswahl [wenn nicht met_freddie]
   - „"I'm in. Slowly."“ → +freddie_swim_in; Affection freddie +2 (Said yes to the swim)
   - „"I'll hold the towel."“ → Affection freddie +1 (Took the towel job)
   - „"Has anybody told you that you're allowed to?"“ → Rowan erfährt freddie_x_asks_afterwards („She never asks permission first: best not to ask until afterwards, and then it's just a s…“)
-- `ferry_freddie` Auswahl
+- `ferry_freddie` Auswahl [wenn nicht met_freddie]
   - „"Do you play as well, or only draw? I'd take a game."“ → +freddie_go_game
   - „Stay at the rail a while. The wake is worth looking at.“
   - „"I'll leave you to the ray."“
-- `ferry_freddie` Auswahl
+- `ferry_freddie` Auswahl [wenn met_freddie]
   - „"Fancy a game, Freddie?"“ (nur wenn !flag_freddie_game) → +freddie_go_game
   - „Lean on the rail next to her for a bit.“ (nur wenn !chat_freddie_done)
   - „Wave and let her look for the shark.“
@@ -107,10 +107,10 @@ Sonnig, sprudelnd, körperlich und ganz ohne Scham; Freddie trägt die Szene mit
   - „"Honestly, they'd look great framed on a wall."“ → Affection freddie -1 (Wanted them on a wall)
   - „"…That's — fair. They do."“
   - „"You're going to lose a lot of games that way."“
-- `post_freddie` Auswahl
+- `post_freddie` Auswahl [wenn nicht s.duels["ferry_freddie"] !== "won"]
   - „"Is it 'add a Destruction Magic Hero'?"“
   - „"Go on. I want to hear it."“
-- `post_freddie` Auswahl
+- `post_freddie` Auswahl [wenn s.duels["ferry_freddie"] !== "won"]
   - „"It isn't. You had a lot of draw and I had nowhere to hide."“
   - „"Don't tell anyone how you did it. They'll want an aquarium too."“
 - `post_freddie` Auswahl
@@ -119,23 +119,23 @@ Sonnig, sprudelnd, körperlich und ganz ohne Scham; Freddie trägt die Szene mit
 - `post_freddie` Auswahl [wenn s.duels["ferry_freddie"] === "won"]
   - „"You know my Heroes can cast that one."“ → +freddie_gave_arrows
   - „"Keep your fish. Your deck needs all the looking at it can get."“ → +freddie_gift_refused
-- `chat_freddie` Auswahl [Option „"Every creature in the sea. Which one do you draw first?"“ › wenn freddie_said_de…]
+- `chat_freddie` Auswahl [wenn nicht !!(chat_freddie_1 && chat_freddie_2 && chat_freddie_3) && !chat_freddie_done ›…]
   - „"Can I see the notebook?"“ → Affection freddie +3 (Looked through the notebook)
   - „"Octopuses. Sure. Anyway."“
   - „"Leave the tank for where?"“ → Affection freddie +2 (Asked about the octopus)
-- `chat_freddie` Auswahl [Option „"Show me one of the cards. A finished one."“ › wenn freddie_said_design && !chat_…]
+- `chat_freddie` Auswahl [wenn nicht !!(chat_freddie_1 && chat_freddie_2 && chat_freddie_3) && !chat_freddie_done ›…]
   - „"That would break the game."“ → Affection freddie +2 (Took the eel seriously)
   - „"You should show her to a proper designer. They could fix her into something printable."“ → Affection freddie -1 (Wanted my eel fixed)
   - „"What are her opinions?"“ → Affection freddie +3 (Admired her card)
-- `chat_freddie` Auswahl [Option „"Five brothers. Where do you come in?"“ › wenn freddie_said_brothers && !chat_fre…]
+- `chat_freddie` Auswahl [wenn nicht !!(chat_freddie_1 && chat_freddie_2 && chat_freddie_3) && !chat_freddie_done ›…]
   - „"That explains the towel."“
   - „"And who held your hand?"“ → Affection freddie +3 (Asked who looked after her)
-- `chat_freddie` Auswahl [Option „Ask whether she has met Sunny.“ › wenn met_sunny && !chat_freddie_4]
+- `chat_freddie` Auswahl [wenn nicht !!(chat_freddie_1 && chat_freddie_2 && chat_freddie_3) && !chat_freddie_done ›…]
   - „"She says she's seen your breaststroke."“ (nur wenn chat_sunny_4)
   - „"Racing where? Nobody's seen the island yet."“ (nur wenn ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0)
   - „"Racing where?"“ (nur wenn !ABOARD(s))
   - „"She looks fast."“
-- `chat_freddie` Auswahl
+- `chat_freddie` Auswahl [wenn nicht !!(chat_freddie_1 && chat_freddie_2 && chat_freddie_3) && !chat_freddie_done]
   - „"Every creature in the sea. Which one do you draw first?"“ (nur wenn freddie_said_design && !chat_freddie_2) → Rowan erfährt freddie_x_octopus („She will explain the anatomy of an octopus to anyone in range.“); Rowan erfährt freddie_x_notebook („She carries a waterproof notebook and draws every creature she meets in about six lines.“), freddie_x_five_brothers („She ha…
   - „"Show me one of the cards. A finished one."“ (nur wenn freddie_said_design && !chat_freddie_3) → Rowan erfährt freddie_x_moray („Her first finished card is Moray, the Eel With Opinions.“); +freddie_said_brothers; Rowan erfährt freddie_x_bad_at_sums („She cannot balance a card, and plans to feed fish to somebody good at sums until they hel…“); +chat_fredd…
   - „"Five brothers. Where do you come in?"“ (nur wenn freddie_said_brothers && !chat_freddie_1) → Rowan erfährt freddie_x_five_brothers („She has five brothers, and says nothing embarrasses her any more.“); Rowan erfährt freddie_x_sea_her_own („At home the sea was the one place that was all hers; she was the one who could swim.“); Rowan erfährt freddie_x_…
@@ -144,18 +144,18 @@ Sonnig, sprudelnd, körperlich und ganz ohne Scham; Freddie trägt die Szene mit
   - „"I'll let you get back to the sea."“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- freddie erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) (`ferry_freddie`)
-- Rowan erfährt freddie_x_winifred („Her full name is Winifred Camara, and she answers to anything but Winifred.“) (`ferry_freddie`)
-- lernt freddie kennen (Freddie Camara) (`ferry_freddie`)
-- nathan, baylee bezeugen freddie_x_winifred („Her full name is Winifred Camara, and she answers to anything but Win…“) — wenn follow_nathan (`ferry_freddie`)
-- Haltung freddie→baylee +1 (Said the seaweed suits her) — wenn follow_nathan && follow_baylee (`ferry_freddie`)
-- Rowan erfährt freddie_x_notebook („She carries a waterproof notebook and draws every creature she meets in about six lines.“) (`ferry_freddie`)
-- Rowan erfährt freddie_x_game_design („She studies Game Design and means to draw every creature in the sea as a card.“) (`ferry_freddie`)
-- nathan, baylee bezeugen freddie_x_game_design („She studies Game Design and means to draw every creature in the sea a…“) — wenn follow_nathan (`ferry_freddie`)
-- +freddie_said_design (`ferry_freddie`)
-- Notiz freddie: „Game Design student. Means to draw every creature in the sea as a card.“ (`ferry_freddie`)
-- Rowan erfährt freddie_x_swim_island („She means to swim round the whole island in her first week, and then round the other way.“) (`ferry_freddie`)
-- $ferry_talked += 1 (`ferry_freddie`)
+- freddie erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) — wenn nicht met_freddie (`ferry_freddie`)
+- Rowan erfährt freddie_x_winifred („Her full name is Winifred Camara, and she answers to anything but Winifred.“) — wenn nicht met_freddie (`ferry_freddie`)
+- lernt freddie kennen (Freddie Camara) — wenn nicht met_freddie (`ferry_freddie`)
+- nathan, baylee bezeugen freddie_x_winifred („Her full name is Winifred Camara, and she answers to anything but Win…“) — wenn nicht met_freddie › wenn follow_nathan (`ferry_freddie`)
+- Haltung freddie→baylee +1 (Said the seaweed suits her) — wenn nicht met_freddie › wenn follow_nathan && follow_baylee (`ferry_freddie`)
+- Rowan erfährt freddie_x_notebook („She carries a waterproof notebook and draws every creature she meets in about six lines.“) — wenn nicht met_freddie (`ferry_freddie`)
+- Rowan erfährt freddie_x_game_design („She studies Game Design and means to draw every creature in the sea as a card.“) — wenn nicht met_freddie (`ferry_freddie`)
+- nathan, baylee bezeugen freddie_x_game_design („She studies Game Design and means to draw every creature in the sea a…“) — wenn nicht met_freddie › wenn follow_nathan (`ferry_freddie`)
+- +freddie_said_design — wenn nicht met_freddie (`ferry_freddie`)
+- Notiz freddie: „Game Design student. Means to draw every creature in the sea as a card.“ — wenn nicht met_freddie (`ferry_freddie`)
+- Rowan erfährt freddie_x_swim_island („She means to swim round the whole island in her first week, and then round the other way.“) — wenn nicht met_freddie (`ferry_freddie`)
+- $ferry_talked += 1 — wenn nicht met_freddie (`ferry_freddie`)
 - −freddie_go_game (`ferry_freddie`)
 - Affection freddie +2 (Good game) — Sieg (`ferry_freddie`)
 - Affection freddie +2 (Played a proper game) — Niederlage (`ferry_freddie`)
@@ -169,7 +169,7 @@ Sonnig, sprudelnd, körperlich und ganz ohne Scham; Freddie trägt die Szene mit
 - +rowan_commons_seen (`post_freddie`)
 - +deck_remark_freddie (`post_freddie`)
 - Affection freddie +1 (Talked it through) (`post_freddie`)
-- +chat_freddie_done (`chat_freddie`)
+- +chat_freddie_done — wenn !!(chat_freddie_1 && chat_freddie_2 && chat_freddie_3) && !chat_freddie_done (`chat_freddie`)
 
 **Figuren (Anzahl Redezeilen):** freddie (87), baylee (1), nathan (1)
 
@@ -178,7 +178,7 @@ Sonnig, sprudelnd, körperlich und ganz ohne Scham; Freddie trägt die Szene mit
 - `freddie_swim_in` → `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `flag_freddie_game` → `chal_freddie` (Tag 1, „Duell mit Freddie im Flachwasser“)
-- `rowan_commons_seen` → `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
+- `rowan_commons_seen` → `meet_tomi` (Tag 1, „Tomi und sein Buch“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“), `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“)
 - `chat_freddie_2` → Freetime freddie
 - `chat_freddie_1` → `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“)
 - `chat_freddie_4` → `meet_sunny` (Tag 1, „Sunny auf der Reling“)

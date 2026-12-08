@@ -50,21 +50,21 @@ Trocken-komische Unterrichtsszene, die Ashdown trägt (knapp, klug, warm wider W
 - aufgerufen von `umb_lore_late` in `umb_lore_late` (Tag 3, „Zu spät zur ersten Lore-Stunde“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_viktor` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“); `umb_rope` (Tag 7–8, „Wer hält ein Seil?“); `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“); +2
+- `met_viktor` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done]; `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) [wenn nicht !!(s.flags || {})[k] › wenn nicht V(s, "umb_rope_day") ===…]; +4
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht s.minutes > HM("09:03")]
   - „Watch Professor Ashdown.“ → +umb_rc_ashdown; Rowan erfährt ashdown_x_hale_pause („At the first Lore roll call she stopped at the name Hale and read the next name too fast.“); Notiz ashdown: „At the first Lore roll call she stopped at the name Hale, didn't look up, and read the ne…“
   - „Watch the boy at the back.“ → +umb_rc_viktor; Rowan erfährt viktor_x_watches_ashdown („He came to the first Lore class only, sat at the back, and watched the professor, not the…“)
   - „Get your pencil out. Take notes.“ → +umb_rc_notes; Rowan erfährt rowan_x_handwritten_notes („He takes lecture notes by hand instead of photographing the slides.“)
-- Auswahl
+- Auswahl [wenn s.minutes > HM("09:03")]
   - „Watch Professor Ashdown.“ → +umb_rc_ashdown; Rowan erfährt ashdown_8 („She avoids one first-year in particular and watches him when he is not looking.“)
   - „Watch the boy in the corner.“ → +umb_rc_viktor; Rowan erfährt viktor_x_watches_ashdown („He came to the first Lore class only, sat at the back, and watched the professor, not the…“)
   - „Get your pencil out. Take notes.“ → +umb_rc_notes; Rowan erfährt rowan_x_handwritten_notes („He takes lecture notes by hand instead of photographing the slides.“)
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +umb_lore_attended
-- +umb_lore_late
+- +umb_lore_late — wenn s.minutes > HM("09:03")
 - ashdown erfährt von Rowan rowan_x_handwritten_notes („He takes lecture notes by hand instead of photographing the slides.“) — wenn !!(s.flags || {})[k]
 - Rowan erfährt ashdown_8 („She avoids one first-year in particular and watches him when he is not looking.“) — wenn !!(s.flags || {})[k]
 - Rowan erfährt ashdown_x_hale_pause („At the first Lore roll call she stopped at the name Hale and read the next name too fast.“) — wenn f.every(g => g(s))

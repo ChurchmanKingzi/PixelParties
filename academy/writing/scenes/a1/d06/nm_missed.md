@@ -40,7 +40,7 @@ Erst einsam und ein wenig unheimlich, dann ruhig-väterlich: Tavita trägt die S
 - Ereignis `nm_missed` → `nm_missed`, Tag 6 21:31
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_tavita` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“); System 50l-ladder.js [wenn !(s.flags || {})["met_" + r]]; `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“); Freetime tavita
+- `met_tavita` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“); System 50l-ladder.js [wenn !(s.flags || {})["met_" + r]]; `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“); Freetime tavita [wenn !s.flags["met_" + id]]
 - `nm_cart_home` ← `nm_last_cart` (Tag 6, „Der letzte Karren um halb zehn“) [Option „Get on the last cart.“]
 
 **Entscheidungen des Spielers:**

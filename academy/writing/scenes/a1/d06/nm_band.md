@@ -57,5 +57,5 @@ Jahrmarktsleicht und komisch (Ringe „like a sheep“, der Hase „like a priso
 **Figuren (Anzahl Redezeilen):** inya (2), tomi (2), pippa (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- `nm_rings` → `mn_film` (Tag 11, „Der Piratenfilm“)
 <!-- GEN:END -->

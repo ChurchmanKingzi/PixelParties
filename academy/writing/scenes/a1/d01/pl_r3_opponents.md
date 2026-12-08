@@ -62,18 +62,18 @@ Erschöpfte Bilanz, leicht feierlich; die Danach-Szenen schon gelöst.
 - Platz `trial_dome` (jessica) → `pl3_jessica`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `pl1_rana_done` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
-- weiß `inya_3` („She keeps a tally of every loss in the back of a notebook, with one l…“) ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“); `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"You hate losing more than anyone I've met today. What do you…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn ferry_inya_lost]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › wenn !tod_inya_over && !tod_kissed_inya && !tod_na…]; +3
+- `pl1_rana_done` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_rana_done]
+- weiß `inya_3` („She keeps a tally of every loss in the back of a notebook, with one l…“) ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn !(chat_inya_1 && chat_inya_2 && chat_inya_3 && chat_inya_x && (d…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn nicht !(s.duels["ferry_inya"]==="won")]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn nicht isle_inya_done › wenn ferry_inya_lost]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn nicht isle_inya_done]; +4
 - $pl_enc ← (Motor/Hülle oder nie gesetzt)
-- `georgie_bench_promise` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „"Would it help to have a friendly face on the benches?"“]
-- `pl_georgie_bench` ← `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn georgie_bench_promise]; `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn georgie_bench_promise]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn georgie_bench_promise]
-- weiß `georgie_x_minds_walking_in` („Before a duel she minds the walking in, not the game.“) ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
-- `pl_branden_after` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „"After the placements. If there's time."“]
+- `georgie_bench_promise` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done › Option „"Would it help to have a frien…]
+- `pl_georgie_bench` ← `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht plw1_georgie-magnus › wenn georgie_bench_promise]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn plw1_georgie-magnus › wenn georgie_bench_promise]; `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht plw2_georgie-gideon › wenn georgie_bench_promise]; `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn plw2_georgie-gideon › wenn georgie_bench_promise]; +2
+- weiß `georgie_x_minds_walking_in` („Before a duel she minds the walking in, not the game.“) ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done]
+- `pl_branden_after` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl_enc_branden › Option „"After the placements. If there's…]
 - `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
 - `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
-- `pl3_inya` Auswahl
+- `pl3_inya` Auswahl [wenn nicht pl_enc_inya]
   - „"Congratulations. Really."“ → Affection inya +1 (Meant it, and kept it short)
   - „"Write something anyway. What you'd do if you'd lost."“ → Affection inya +2 (Gave her something to write); Notiz inya: „Went three and oh in the placements and found it unsettling to have nothing to write in t…“
   - „"Who's next for you? Tomorrow, I mean."“ → Rowan erfährt inya_x_ladder_plan („On the ladder she means to take on whoever is twenty places above her, every day.“)
@@ -98,14 +98,14 @@ Erschöpfte Bilanz, leicht feierlich; die Danach-Szenen schon gelöst.
 - Rowan erfährt rana_x_placement („In the placements she lost to Inya and beat Tomi; her record turned on her first game, ag…“), rana_habit („a muttered 'whatever' to close a subject she cares about“) — wenn !R1W(s) (`pl3_rana`)
 - Rowan erfährt tomi_x_placement („He went 0–3 in the placements.“), tomi_deck („Plays Free Port.“) (`pl3_tomi`)
 - Rowan erfährt junho_x_rooms_with_teobalt („He shares a room in Rare Hall with Teobalt Fullington.“), tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) (`pl3_tomi`)
-- Rowan erfährt nathan_x_placement („He beat Hedda and Pippa in the placements and finished 2–1 or 3–0, depending on his last …“), inya_x_placement („She went 3–0 in the placements.“) (`pl3_nathan`)
-- Rowan erfährt baylee_x_yup („He answers most things with a single 'yup'.“) (`pl3_nathan`)
-- lernt inya kennen (Inya Bell) (`pl3_inya`)
-- Rowan erfährt inya_x_placement („She went 3–0 in the placements.“) (`pl3_inya`)
-- Rowan erfährt inya_3 („She keeps a tally of every loss in the back of a notebook, with one line on what she shou…“) (`pl3_inya`)
-- inya erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) (`pl3_inya`)
-- Rowan erfährt rana_habit („a muttered 'whatever' to close a subject she cares about“) (`pl3_inya`)
-- +pl_enc_inya (`pl3_inya`)
+- Rowan erfährt nathan_x_placement („He beat Hedda and Pippa in the placements and finished 2–1 or 3–0, depending on his last …“), inya_x_placement („She went 3–0 in the placements.“) — wenn nicht Y3(s) === "nathan" (`pl3_nathan`)
+- Rowan erfährt baylee_x_yup („He answers most things with a single 'yup'.“) — wenn nicht Y3(s) === "nathan" (`pl3_nathan`)
+- lernt inya kennen (Inya Bell) — wenn nicht pl_enc_inya (`pl3_inya`)
+- Rowan erfährt inya_x_placement („She went 3–0 in the placements.“) — wenn nicht pl_enc_inya (`pl3_inya`)
+- Rowan erfährt inya_3 („She keeps a tally of every loss in the back of a notebook, with one line on what she shou…“) — wenn nicht pl_enc_inya (`pl3_inya`)
+- inya erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht pl_enc_inya (`pl3_inya`)
+- Rowan erfährt rana_habit („a muttered 'whatever' to close a subject she cares about“) — wenn nicht pl_enc_inya (`pl3_inya`)
+- +pl_enc_inya — wenn nicht pl_enc_inya (`pl3_inya`)
 - lernt georgie kennen (Georgie Santa) (`pl3_georgie`)
 - Rowan erfährt georgie_x_placement („She went 3–0 in the placements.“), georgie_habit („'sorry' after winning“) (`pl3_georgie`)
 - georgie erfährt von Rowan rowan_x_georgie_bench („He kept his promise and sat at the side of the bench while Georgie played her placements.“) — wenn pl_georgie_bench (`pl3_georgie`)

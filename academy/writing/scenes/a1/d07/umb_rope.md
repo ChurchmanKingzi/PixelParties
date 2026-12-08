@@ -42,30 +42,30 @@ Lakonisch, Dämmerung, Pointen über Viktors Einsilbigkeit ("A gull on the rail 
 - Platz `commons_beach` (viktor) → `umb_rope`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_viktor` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“); `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“); `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“); +1
+- `met_viktor` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done]; `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) [wenn nicht V(s, "umb_inq_day") === s.day › wenn nicht V(s, "umb_inq_n…]; +3
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht !!(s.flags || {})[k] › wenn nicht V(s, "umb_rope_day") === s.day && !umb_rope_…]
   - „"I'm not afraid of heights."“
   - „"What for?"“ → +umb_rope_whatfor
   - „"Ed would go."“
   - „Nod, once.“ → Affection viktor +2 (Didn't make a speech of it); +umb_rope_yes
   - „Keep walking.“
-- Auswahl
+- Auswahl [wenn nicht !!(s.flags || {})[k] › wenn nicht V(s, "umb_rope_day") === s.day && !umb_rope_…]
   - „"Don't mind them."“
   - „"I'd rather not."“ → +umb_rope_closed
-- Auswahl
+- Auswahl [wenn nicht !!(s.flags || {})[k] › wenn nicht V(s, "umb_rope_day") === s.day && !umb_rope_…]
   - „"I don't ask questions."“ → Affection viktor +1 (Took the rope); +umb_rope_yes
   - „"What's the other half?"“ → +umb_rope_whatfor
   - „Say nothing. Wait.“ → Affection viktor +1 (Took the rope); +umb_rope_yes
-- Auswahl
+- Auswahl [wenn nicht !!(s.flags || {})[k] › wenn nicht V(s, "umb_rope_day") === s.day && !umb_rope_…]
   - „"No questions. I'm in."“ → Affection viktor +1 (Came back without a question); +umb_rope_yes
   - „"I'd still like to know what for."“ → +umb_rope_closed
   - „Keep walking.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- lernt viktor kennen (Viktor Hale)
-- Notiz viktor: „Asked on his porch who wasn't afraid of heights and bad at asking questions. Meeting behi…“
+- lernt viktor kennen (Viktor Hale) — wenn nicht !!(s.flags || {})[k] › wenn nicht V(s, "umb_rope_day") === s.day && !umb_rope_whatfor › wenn nicht…
+- Notiz viktor: „Asked on his porch who wasn't afraid of heights and bad at asking questions. Meeting behi…“ — wenn nicht !!(s.flags || {})[k] › wenn nicht V(s, "umb_rope_day") === s.day && !umb_rope_whatfor › wenn nicht…
 
 **Figuren (Anzahl Redezeilen):** viktor (26)
 

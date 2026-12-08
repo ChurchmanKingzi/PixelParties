@@ -38,18 +38,18 @@ Still, fast meditativ, mit einem leisen Fundmoment; die Begleiter brechen die Ru
 - Platz `ferry_stern` → `stern_wake`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 
 **Entscheidungen des Spielers:**
 - keine
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt pippa_x_camera („She carries a camera everywhere and labels its gear with her name.“)
-- +found_lenscap
+- Rowan erfährt pippa_x_camera („She carries a camera everywhere and labels its gear with her name.“) — wenn nicht !(!found_lenscap)
+- +found_lenscap — wenn nicht !(!found_lenscap)
 
 **Figuren (Anzahl Redezeilen):** baylee (2), nathan (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `found_lenscap` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“), `pippa_lenscap` (Tag 1, „Pippa bekommt ihren Objektivdeckel zurück“)
+- `found_lenscap` → `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“), `pippa_lenscap` (Tag 1, „Pippa bekommt ihren Objektivdeckel zurück“)
 <!-- GEN:END -->

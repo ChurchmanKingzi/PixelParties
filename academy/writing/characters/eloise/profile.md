@@ -118,57 +118,57 @@ Eloise lebt so vollständig im Malen, dass für alles andere wenig Platz bleibt:
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
-- `eloise_habit` [habit] stopping mid-sentence to stare at a color and name it — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"What's the island doing, now that you're standing on it?"“ › wenn !cha…]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"Everyone else at a window is looking at the island. You've got your ba…]; `meet_eloise` (Tag 1, „Eloise malt den Salon“); `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“); +2
+- `eloise_habit` [habit] stopping mid-sentence to stare at a color and name it — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); +3
 - `eloise_x_anime` [hobby] She watches anime for the color and loses the plot; Ghibli skies are her church. — **offen**
-- `eloise_x_cafe_yellow` [hobby] On the town Saturday she sat all afternoon in the Main Street café watching a yellow wall change temperature at three. — *möglich*: Freetime eloise [wenn f.some(g => g(s))]
-- `eloise_x_came_for_small` [plan] She came to the Academy to learn to paint small: a card is "a very small door." — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"That sketchbook's enormous. Don't they make smaller ones?"“ › wenn !ch…]; Freetime eloise [Option „"Why paint the pools and not the sea?"“]
+- `eloise_x_cafe_yellow` [hobby] On the town Saturday she sat all afternoon in the Main Street café watching a yellow wall change temperature at three. — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `eloise_x_came_for_small` [plan] She came to the Academy to learn to paint small: a card is "a very small door." — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `eloise_x_dorm` [history] She lives in Rare Hall. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
-- `eloise_x_felix_drawing` [relation] Felix, a second-year from upstairs, drew what she looks like inside her head on a napkin in the Mess, and it was right. — *möglich*: Freetime eloise
-- `eloise_x_game_design` [history] She studies Game Design. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“)
-- `eloise_x_names_as_colors` [habit] She remembers people's names as colors. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“)
-- `eloise_x_painting_for_felix` [plan, tief] She is painting something for Felix in return; so far it looks "like a room with the lamp still on". — *möglich*: Freetime eloise; Freetime eloise [Option „"What does it look like, so far?"“]
-- `eloise_x_paints_first` [habit] She had paint on the wall of her room before she had sheets on her bed, and forgets to eat. — *möglich*: `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“); Freetime marit [Option „"Does Eloise know she's been cast?"“]; Freetime eloise
-- `eloise_x_paints_hand` [habit] She paints the time and little notes on the back of her hands. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“); Freetime eloise
-- `eloise_x_photo_club_maybe` [plan] She might join Pippa's photo club; it is written on her hand: PIPPA — PHOTO? — *möglich*: Freetime eloise [Option „"Join the photo club. Pippa will remind you where you're meant to be."“]
-- `eloise_x_rare_hall` [history] She lives in Rare Hall, room 201. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“)
-- `eloise_x_roommate_marit` [relation] Her roommate is Marit Solberg. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"Your room's written on your hand. Is that so it can't get lost?"“ › we…]; `meet_eloise` (Tag 1, „Eloise malt den Salon“); Freetime eloise
-- `eloise_x_writes_on_hand` [habit] She writes what she must not forget on her hands, in paint. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“); Freetime teobalt [wenn s.day === d]; Freetime eloise; Freetime eloise [Option „"Want me to tell you when the tours start?"“ › wenn s.minutes < h * 60]; Freetime eloise [Option „"Join the photo club. Pippa will remind you where you're meant to be."“]; +2
-- `eloise_1` [trait] She paints every card idea as a full-size canvas first, and the canvases are remarkable. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"That sketchbook's enormous. Don't they make smaller ones?"“ › wenn !ch…]
-- `eloise_2` [trait] Her room's window is open in all weathers because of the turpentine. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“); `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [Option „"What's the room like?"“]; Freetime eloise
-- `eloise_3` [trait] She loses the end of most sentences and the beginning of most appointments. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"Your room's written on your hand. Is that so it can't get lost?"“ › we…]; `meet_eloise` (Tag 1, „Eloise malt den Salon“); Freetime eloise
+- `eloise_x_felix_drawing` [relation] Felix, a second-year from upstairs, drew what she looks like inside her head on a napkin in the Mess, and it was right. — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `eloise_x_game_design` [history] She studies Game Design. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht met_eloise]
+- `eloise_x_names_as_colors` [habit] She remembers people's names as colors. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht met_eloise]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht isle_eloise_done › wenn nicht met_eloise]
+- `eloise_x_painting_for_felix` [plan, tief] She is painting something for Felix in return; so far it looks "like a room with the lamp still on". — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `eloise_x_paints_first` [habit] She had paint on the wall of her room before she had sheets on her bed, and forgets to eat. — *möglich*: `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht isle_marit_done]; Freetime marit [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `eloise_x_paints_hand` [habit] She paints the time and little notes on the back of her hands. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id]]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `eloise_x_photo_club_maybe` [plan] She might join Pippa's photo club; it is written on her hand: PIPPA — PHOTO? — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `eloise_x_rare_hall` [history] She lives in Rare Hall, room 201. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht met_eloise]
+- `eloise_x_roommate_marit` [relation] Her roommate is Marit Solberg. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht isle_eloise_done]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `eloise_x_writes_on_hand` [habit] She writes what she must not forget on her hands, in paint. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht met_eloise]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht isle_eloise_done]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})["met_" + id]]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; +3
+- `eloise_1` [trait] She paints every card idea as a full-size canvas first, and the canvases are remarkable. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]
+- `eloise_2` [trait] Her room's window is open in all weathers because of the turpentine. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht met_eloise]; `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht isle_marit_done › Option „"What's the room like?"“]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `eloise_3` [trait] She loses the end of most sentences and the beginning of most appointments. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht !!s.flags[P + "_done"] › wenn s.minutes > 780]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `eloise_4` [trait] She plays with cards she has painted herself, and the judges have given up objecting. — **offen**
-- `eloise_5` [trait] She is from a carnival city in the hot south, where her mother paints carnival floats and her grandmother painted shop signs. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"That sketchbook's enormous. Don't they make smaller ones?"“ › wenn !ch…]
+- `eloise_5` [trait] She is from a carnival city in the hot south, where her mother paints carnival floats and her grandmother painted shop signs. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]
 - `eloise_6` [trait] She gets headaches most afternoons and says it is the light. — **offen**
-- `eloise_7` [trait] She asks people to stand still so she can look at them, and means nothing by it — usually. — *möglich*: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn met_eloise]; `meet_eloise` (Tag 1, „Eloise malt den Salon“); Freetime eloise [wenn s.day === d › Option „"Paint one with me in it."“]
-- `eloise_8` [trait] She says she paints what a card is doing, not what it looks like, and cannot explain further. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"What's the island doing, now that you're standing on it?"“ › wenn !cha…]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"Everyone else at a window is looking at the island. You've got your ba…]; `meet_eloise` (Tag 1, „Eloise malt den Salon“); Freetime eloise [Option „"Why paint the pools and not the sea?"“]; Freetime eloise [Option „"Can I see?"“]; +1
+- `eloise_7` [trait] She asks people to stand still so she can look at them, and means nothing by it — usually. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht met_eloise]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht isle_eloise_done › wenn nicht met_eloise]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !eloise_time_promise › wenn met_eloise]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `eloise_8` [trait] She says she paints what a card is doing, not what it looks like, and cannot explain further. — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht isle_eloise_done]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime felix [wenn nicht !s.flags["met_" + id] › wenn nicht !!s.flags[F] › wenn k.indexOf(WHE…]
 - `eloise_9` [trait] Since arriving she keeps painting the same room without meaning to, and turns those canvases to the wall. — **offen**
 - `eloise_10` [trait] On weekend mornings she sketches the island beside Viktor Hale: she paints whoever is in the view, he maps the ground under them. — **offen**
-- `eloise_x_artless_card` [event] In Lore & History she was shaken by an old card with a frame, a name and no art at all: "I can't stop thinking about the never." — *möglich*: Freetime eloise [wenn s.day === d]; Freetime eloise [Option „"What do you think was meant to be there?"“ › wenn s.day === d]
-- `eloise_x_beetle_red` [event] She bought a red pigment made from a beetle at the Night Market, and forgot she had. — *möglich*: Freetime eloise [Option „"What's in the bag?"“ › wenn s.day === 6 && s.minutes >= 1080]
-- `eloise_x_bonfire_paintings` [event] She painted the Bonfire Mixer eleven times with her fingers, having forgotten her brushes; when Marit took her to wash, the sea went orange. — *möglich*: Freetime eloise [wenn s.day === d]; Freetime victoria [wenn s.day === d]
-- `eloise_x_first_card` [event] She told Chuck her first card 'wants to look back at you'; he said to make it cost three, and she is trying to find out what three costs, in color. — *möglich*: Freetime eloise [wenn s.day === d]; Freetime eloise [Option „"What would three look like?"“ › wenn s.day === d]
-- `eloise_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“); Freetime eloise; Freetime victoria
-- `eloise_x_placement_r1` [event] She beat Mikoto in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“); Freetime eloise
-- `eloise_x_placement_r2` [event] She lost to Baylee in her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); Freetime eloise
-- `eloise_x_theater_banner` [event] She painted the theater club's banner at the Club Fair instead of joining anything; her letters are not level. — *möglich*: Freetime junho; Freetime marit; Freetime eloise; Freetime victoria; Freetime felix [wenn k.indexOf(WHERE(id, s)) >= 0]
-- `eloise_x_tide_pools` [event] After her placements she walked until the island ran out, out to the tide pools, and did not notice the tide coming in round her rock. — *möglich*: Freetime eloise
-- `eloise_want` [want, tief] To paint the thing on the other side of the card and have it look back. — *möglich*: Freetime eloise [wenn s.day === d]
+- `eloise_x_artless_card` [event] In Lore & History she was shaken by an old card with a frame, a name and no art at all: "I can't stop thinking about the never." — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `eloise_x_beetle_red` [event] She bought a red pigment made from a beetle at the Night Market, and forgot she had. — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `eloise_x_bonfire_paintings` [event] She painted the Bonfire Mixer eleven times with her fingers, having forgotten her brushes; when Marit took her to wash, the sea went orange. — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `eloise_x_first_card` [event] She told Chuck her first card 'wants to look back at you'; he said to make it cost three, and she is trying to find out what three costs, in color. — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `eloise_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `eloise_x_placement_r1` [event] She beat Mikoto in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `eloise_x_placement_r2` [event] She lost to Baylee in her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id]]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `eloise_x_theater_banner` [event] She painted the theater club's banner at the Club Fair instead of joining anything; her letters are not level. — *möglich*: Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime marit [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime felix [wenn nicht !s.flags["met_" + id] › wenn nicht !!s.flags[F] › wenn k.indexOf(WHE…]
+- `eloise_x_tide_pools` [event] After her placements she walked until the island ran out, out to the tide pools, and did not notice the tide coming in round her rock. — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `eloise_want` [want, tief] To paint the thing on the other side of the card and have it look back. — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
 - `eloise_fear` [fear, tief] That there is nothing behind the eye; that the fog is all of her. — **offen**
 - `eloise_like_1` [like] Sitting for her, patiently — **offen**
-- `eloise_like_2` [like] Being told what a painting made you feel, not what it is 'of' — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"Everyone else at a window is looking at the island. You've got your ba…]; Freetime eloise [Option „"Can I see?"“]
+- `eloise_like_2` [like] Being told what a painting made you feel, not what it is 'of' — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `eloise_like_3` [like] Color named exactly — **offen**
-- `eloise_like_4` [like] Fresh air she did not have to remember — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“)
-- `eloise_like_5` [like] Someone keeping track of the time for her without scolding — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"Your room's written on your hand. Is that so it can't get lost?"“ › we…]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"Shall I come and find you when it's time?"“ › wenn s.minutes < 810]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"Eloise. It's gone half past one."“ › wenn s.minutes >= 810]; Freetime eloise [Option „"The tide's coming in. Let me walk you back."“]; Freetime eloise [Option „"Want me to tell you when the tours start?"“ › wenn s.minutes < h * 60]; +2
-- `eloise_like_6` [like] Good brushes, real pigments — *möglich*: Freetime eloise [Option „"What's in the bag?"“ › wenn s.day === 6 && s.minutes >= 1080]
-- `eloise_like_7` [like] Being found when she has wandered off — *möglich*: Freetime eloise [Option „"The tide's coming in. Let me walk you back."“]
-- `eloise_like_8` [like] Felix's drawings — *möglich*: Freetime eloise
-- `eloise_dislike_1` [dislike] 'What's it supposed to be?' — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"What's it supposed to be?"“]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"That's lovely. What's it supposed to be?"“]; Freetime eloise [Option „"What's it supposed to be?"“]; Freetime eloise [Option „"Black and white, I think. Pippa shoots film."“ › Option „"What's the p…]
-- `eloise_dislike_2` [dislike] Hurry — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"What's the island doing, now that you're standing on it?"“ › wenn !cha…]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"What's the tower doing to you?"“]; `meet_eloise` (Tag 1, „Eloise malt den Salon“); Freetime eloise [Option „"Come on, Eloise. Hurry up, we'll be late."“]; Freetime eloise [Option „"What's in the bag?"“ › wenn s.day === 6 && s.minutes >= 1080 › Option …]
-- `eloise_dislike_3` [dislike] Being told she is 'away with the fairies' — *möglich*: Freetime eloise [Option „"You're really away with the fairies, aren't you?"“]; Freetime eloise [wenn s.day === d › Option „"Your hands are orange."“ › Option „"Earth to Eloise…]
-- `eloise_dislike_4` [dislike] Strip lighting — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"That sketchbook's enormous. Don't they make smaller ones?"“ › wenn !ch…]; Freetime eloise [wenn s.minutes >= h * 60]; Freetime eloise [Option „"Did you hear any of it?"“ › wenn s.minutes >= h * 60]
-- `eloise_dislike_5` [dislike] People moving her canvases — *möglich*: Freetime eloise [Option „Straighten the banner on the paving for her.“ › wenn s.day === 3 && s.m…]
-- `eloise_dislike_6` [dislike] Being reminded of something in a tone — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"Your room's written on your hand. Is that so it can't get lost?"“ › we…]; Freetime eloise [Option „"Did you make the last cart?"“ › wenn s.day === d › Option „"Good thing…]; Freetime eloise [Option „"Don't forget to actually give it to him this time."“]
-- `eloise_dislike_7` [dislike] Flat, flickering holograms — *möglich*: Freetime eloise [Option „"What else are you painting this week?"“ › Option „"These would look gr…]
+- `eloise_like_4` [like] Fresh air she did not have to remember — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht isle_eloise_done]
+- `eloise_like_5` [like] Someone keeping track of the time for her without scolding — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht isle_eloise_done › Option „"Shall I come and find you when it's time…]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht isle_eloise_done › Option „"Eloise. It's gone half past one."“ › wen…]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `eloise_like_6` [like] Good brushes, real pigments — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `eloise_like_7` [like] Being found when she has wandered off — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `eloise_like_8` [like] Felix's drawings — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `eloise_dislike_1` [dislike] 'What's it supposed to be?' — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht met_eloise › Option „"What's it supposed to be?"“]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht isle_eloise_done › Option „"That's lovely. What's it supposed to be?…]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime eloise [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
+- `eloise_dislike_2` [dislike] Hurry — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht isle_eloise_done › Option „"What's the tower doing to you?"“]; `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `eloise_dislike_3` [dislike] Being told she is 'away with the fairies' — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+- `eloise_dislike_4` [dislike] Strip lighting — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `eloise_dislike_5` [dislike] People moving her canvases — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `eloise_dislike_6` [dislike] Being reminded of something in a tone — *möglich*: `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `eloise_dislike_7` [dislike] Flat, flickering holograms — *möglich*: Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `eloise_secret` [secret, tief] Eloise Lafayette is the daughter and granddaughter of carnival-city painters — floats, signs, saints — and has had a brush in her hand since she could stand. She lives for art with a completeness that leaves little room for anything else: meals, laundry, time and the names of people she met yesterday all slide off her. Some of that is temperament and some is chemistry: she has worked for years in closed rooms with turpentine, cheap thinners and worse, and it has left her with daily headaches, a fog over her short-term memory and a tremor in her left hand that she hides by holding a brush in it. Nurse Camille spots it in one visit and wants her on odorless solvents and open windows; Eloise agrees warmly and forgets. It is manageable and reversible if someone keeps at her. Wound: a teacher once told her that she had a great eye and nothing behind it, and she half believes that the haze is simply who she is. Contradiction: the vaguest person on the island is its most exact observer. Ask her what day it is and she cannot say; ask her the color of the shadow under your jaw and she will tell you, and be right.
 She is at the Academy because a card is 'a very small door' and she wants to paint what is on the other side. Chuck adores her canvases — she paints what a card is DOING — and tells her stories while she works. Since the first week she has several times painted, from those stories, a country no card shows (a road, a tower, a sky of the wrong color), and Chuck has stood in front of them a long time, corrected a shoulder with a certainty she cannot account for, and asked to buy one. She dislikes them for reasons she cannot name and stacks them against the wall. After Day 27 she tries, as she tries with everyone, to paint '{H:full}': the body comes easily, the face will not. However often she starts it, there is nobody behind the eyes. She shows nobody, and paints the face as it comes, empty. Her deck, 'Vernissage', is real Heroes among her own hand-painted non-Hero cards, tolerated in casual play.
 Her route is gentle and odd: she asks him to pose, forgets he is there, and then one day does not forget. It needs someone to bring her back from the haze without making her feel managed. — **offen**
@@ -176,90 +176,90 @@ Her route is gentle and odd: she asks him to pose, forgets he is there, and then
 
 ### Was Eloise Lafayette über Rowan erfahren kann
 
-- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); Freetime eloise
-- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
-- `rowan_x_ferry_table` How his game at the ferry lounge table went (against Inya or Gideon, won or lost). — `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Niederlage]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]
+- `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})["met_" + id]]; +2
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
 - `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
 - `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
-- `marit_x_loud` She is very loud. — `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"Your room's written on your hand. Is that so it can't get lo…]
+- `rowan_x_ferry_table` How his game at the ferry lounge table went (against Inya or Gideon, won or lost). — `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Niederlage]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Niederlage]
+- `marit_x_loud` She is very loud. — `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_e…]
 - `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
 - `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
 - `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
 - `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
 - `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
-- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime eloise
-- `victoria_x_remembers_colors` She remembers exactly which blue anything was; she found Eloise's line on the board from across the Quad. — Freetime eloise
-- `pippa_4` Her camera was her grandfather's and takes only film; she develops the prints herself, so nobody sees a pictu… — Freetime eloise [Option „"Black and white, I think. Pippa shoots film."“]
+- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
+- `victoria_x_remembers_colors` She remembers exactly which blue anything was; she found Eloise's line on the board from across the Quad. — Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
+- `pippa_4` Her camera was her grandfather's and takes only film; she develops the prints herself, so nobody sees a pictu… — Freetime eloise [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) ›…]
 
 ### Affection zu Rowan
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("eloise", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
-- Sicher erreicht (Pflichtszenen ohne Bedingung): +2 → mindestens 10.
+- Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
 - Quellen (63):
-  - **+2** `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) „Came and stood, as promised“
-  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Stood still for her“ [Option „Stand still.“]
-  - +1 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Stayed anyway“ [Option „"How long do you need? I'm not good at being looked at."“]
-  - +3 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Said what it felt like“ [Option „"That's how the stairs felt. Everyone a color, and me the wrong one."“]
-  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Looked properly“ [Option „"You've made [[gideon|the boy in gloves]] the same white as the wall."“…]
-  - +1 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Waited for it with her“ [Option „"What's the island doing, now that you're standing on it?"“ › wenn !cha…]
-  - +3 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Turned the question round“ [Option „"What's the island doing, now that you're standing on it?"“ › wenn !cha…]
-  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Said what it did to him“ [Option „"Everyone else at a window is looking at the island. You've got your ba…]
-  - +3 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Turned the question round“ [Option „"Everyone else at a window is looking at the island. You've got your ba…]
-  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Asked what she came for“ [Option „"That sketchbook's enormous. Don't they make smaller ones?"“ › wenn !ch…]
-  - +1 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Got her talking of home“ [Option „"That sketchbook's enormous. Don't they make smaller ones?"“ › wenn !ch…]
-  - +1 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Got her talking of home“ [Option „"That sketchbook's enormous. Don't they make smaller ones?"“ › wenn !ch…]
-  - +3 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Offered to keep the time“ [Option „"Your room's written on your hand. Is that so it can't get lost?"“ › we…]
-  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Brought her a color“ [Option „"Your room's written on your hand. Is that so it can't get lost?"“ › we…]
-  - +3 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Offered to keep the time“ [Option „"Your room's written on your hand. Is that so it can't get lost?"“ › we…]
-  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Brought her a color“ [Option „"Your room's written on your hand. Is that so it can't get lost?"“ › we…]
-  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Asked for her color“ [Option „"Your room's written on your hand. Is that so it can't get lost?"“ › we…]
-  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Kept the time kindly“ [Option „"Shall I come and find you when it's time?"“ › wenn s.minutes < 810]
-  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Kept the time kindly“ [Option „"Eloise. It's gone half past one."“ › wenn s.minutes >= 810]
-  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Turned it round“ [Option „"What's the tower doing to you?"“]
-  - +1 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Looked properly“ [Option „"You've left the clock face empty."“]
-  - +1 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Didn't hurry her“ [Sieg]
-  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Didn't hurry her“ [Niederlage]
-  - +2 Freetime eloise „Found her when she had wandered off“ [Option „"The tide's coming in. Let me walk you back."“]
-  - +1 Freetime eloise „Asked about the color“ [Option „"What color is it?"“]
-  - +1 Freetime eloise „Asked why the pools“ [Option „"Why paint the pools and not the sea?"“]
-  - -2 Freetime eloise „Asked what it's supposed to be“ [Option „"What's it supposed to be?"“]
-  - +2 Freetime eloise „Said what the painting made him feel“ [Option „"Can I see?"“]
-  - +1 Freetime eloise „Offered to fetch her for the board“ [Option „"I'll come and get you for the board tomorrow."“]
-  - -1 Freetime eloise „Said she's away with the fairies“ [Option „"You're really away with the fairies, aren't you?"“]
-  - +1 Freetime eloise „Lent her a jacket“ [Option „"Aren't you cold?"“]
-  - -1 Freetime eloise „Hurried her“ [Option „"Come on, Eloise. Hurry up, we'll be late."“]
-  - +1 Freetime eloise „Asked what she had kept“ [Option „"Did you hear any of it?"“ › wenn s.minutes >= h * 60]
-  - +1 Freetime eloise „Told her the time like weather“ [Option „"Want me to tell you when the tours start?"“ › wenn s.minutes < h * 60]
-  - -1 Freetime eloise „Offered to turn the lights on“ [Option „"It's a bit dark in here. Want me to ask them to put the big lights on?…]
-  - +2 Freetime eloise „Watched the wall with me“ [Option „Sit and watch the wall with her, quietly.“]
-  - +1 Freetime eloise „Asked about my painting“ [Option „"Which one are you keeping, before or after?"“]
-  - +1 Freetime eloise „Asked about my evenings“ [Option „"Do you come down here every evening now?"“]
-  - -1 Freetime eloise „Said a photo would be quicker“ [Option „"Wouldn't a photo be quicker?"“]
-  - +2 Freetime eloise „Watched me mix the sky“ [Option „"Can I watch you mix it?"“]
-  - +2 Freetime eloise „Wrote tomorrow on my hand“ [Option „Write tomorrow's first bell on her hand for her.“]
-  - +1 Freetime eloise „Asked what was on my hand“ [Option „"What's the last thing on there?"“]
-  - -1 Freetime eloise „Suggested a notebook“ [Option „"You should get a little notebook. Then it wouldn't wash off."“]
-  - +1 Freetime eloise „Asked about the empty card“ [Option „"What do you think was meant to be there?"“ › wenn s.day === d]
-  - -1 Freetime eloise „Called it a blank card“ [Option „"What do you think was meant to be there?"“ › wenn s.day === d › Option…]
-  - +1 Freetime eloise „Asked what three would look like“ [Option „"What would three look like?"“ › wenn s.day === d]
-  - -1 Freetime eloise „Moved her banner“ [Option „Straighten the banner on the paving for her.“ › wenn s.day === 3 && s.m…]
-  - +1 Freetime eloise „Noticed the letters“ [Option „"The letters lean."“]
-  - +2 Freetime eloise „Sat for her“ [wenn s.day === d › Option „"Paint one with me in it."“]
-  - -1 Freetime eloise „Said I was miles away“ [wenn s.day === d › Option „"Your hands are orange."“ › Option „"Earth to Eloise…]
-  - +1 Freetime eloise „Wished he had seen it“ [wenn s.day === d › Option „"I'd have liked to see that."“]
-  - -1 Freetime eloise „Hurried me“ [Option „"What's in the bag?"“ › wenn s.day === 6 && s.minutes >= 1080 › Option …]
-  - +1 Freetime eloise „Asked whether she got home“ [Option „"Did you make the last cart?"“ › wenn s.day === d]
-  - -1 Freetime eloise „Said I'd forget my own head“ [Option „"Did you make the last cart?"“ › wenn s.day === d › Option „"Good thing…]
-  - +1 Freetime eloise „Offered to keep the time“ [Option „"The last cart's at half past nine. I'll tell you when."“ › wenn f.ever…]
-  - +2 Freetime eloise „Took her into the water“ [Option „"Come into the water. Just the window part."“]
-  - -1 Freetime eloise „Broke the window“ [Option „"Come into the water. Just the window part."“ › Option „Splash her, jus…]
-  - +1 Freetime eloise „Answered her question“ [Option „"Black and white, I think. Pippa shoots film."“]
-  - -1 Freetime eloise „Asked what it would be“ [Option „"Black and white, I think. Pippa shoots film."“ › Option „"What's the p…]
-  - -1 Freetime eloise „Reminded her in a tone“ [Option „"Don't forget to actually give it to him this time."“]
-  - +1 Freetime eloise „Asked about the painting“ [Option „"What does it look like, so far?"“]
-  - +1 Freetime eloise „Said it like weather“ [Option „"He'll love it."“]
-  - -1 Freetime eloise „Wanted them as holograms“ [Option „"What else are you painting this week?"“ › Option „"These would look gr…]
+  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Stood still for her“ [wenn nicht met_eloise › Option „Stand still.“]
+  - +1 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Stayed anyway“ [wenn nicht met_eloise › Option „"How long do you need? I'm not good at being lo…]
+  - +3 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Said what it felt like“ [wenn nicht met_eloise › Option „"That's how the stairs felt. Everyone a color, …]
+  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Looked properly“ [wenn nicht met_eloise › Option „"You've made [[gideon|the boy in gloves]] the s…]
+  - +1 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Waited for it with her“ [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]
+  - +3 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Turned the question round“ [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]
+  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Said what it did to him“ [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]
+  - +3 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Turned the question round“ [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]
+  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Asked what she came for“ [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]
+  - +1 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Got her talking of home“ [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]
+  - +1 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Got her talking of home“ [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]
+  - +3 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Offered to keep the time“ [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]
+  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Brought her a color“ [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]
+  - +3 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Offered to keep the time“ [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]
+  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Brought her a color“ [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]
+  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Asked for her color“ [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 && !chat_eloise_done…]
+  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Kept the time kindly“ [wenn nicht isle_eloise_done › Option „"Shall I come and find you when it's time…]
+  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Kept the time kindly“ [wenn nicht isle_eloise_done › Option „"Eloise. It's gone half past one."“ › wen…]
+  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Turned it round“ [wenn nicht isle_eloise_done › Option „"What's the tower doing to you?"“]
+  - +1 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Looked properly“ [wenn nicht isle_eloise_done › Option „"You've left the clock face empty."“]
+  - +2 `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) „Came and stood, as promised“ [wenn nicht !eloise_time_promise]
+  - +1 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Didn't hurry her“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]
+  - +2 `meet_eloise` (Tag 1, „Eloise malt den Salon“) „Didn't hurry her“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]
+  - +2 Freetime eloise „Found her when she had wandered off“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime eloise „Asked about the color“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime eloise „Asked why the pools“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -2 Freetime eloise „Asked what it's supposed to be“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +2 Freetime eloise „Said what the painting made him feel“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime eloise „Offered to fetch her for the board“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -1 Freetime eloise „Said she's away with the fairies“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime eloise „Lent her a jacket“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -1 Freetime eloise „Hurried her“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime eloise „Asked what she had kept“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime eloise „Told her the time like weather“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -1 Freetime eloise „Offered to turn the lights on“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +2 Freetime eloise „Watched the wall with me“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime eloise „Asked about my painting“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime eloise „Asked about my evenings“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -1 Freetime eloise „Said a photo would be quicker“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +2 Freetime eloise „Watched me mix the sky“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +2 Freetime eloise „Wrote tomorrow on my hand“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime eloise „Asked what was on my hand“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -1 Freetime eloise „Suggested a notebook“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime eloise „Asked about the empty card“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -1 Freetime eloise „Called it a blank card“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime eloise „Asked what three would look like“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -1 Freetime eloise „Moved her banner“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime eloise „Noticed the letters“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +2 Freetime eloise „Sat for her“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+  - -1 Freetime eloise „Said I was miles away“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+  - +1 Freetime eloise „Wished he had seen it“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
+  - -1 Freetime eloise „Hurried me“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime eloise „Asked whether she got home“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -1 Freetime eloise „Said I'd forget my own head“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime eloise „Offered to keep the time“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +2 Freetime eloise „Took her into the water“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
+  - -1 Freetime eloise „Broke the window“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
+  - +1 Freetime eloise „Answered her question“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
+  - -1 Freetime eloise „Asked what it would be“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
+  - -1 Freetime eloise „Reminded her in a tone“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime eloise „Asked about the painting“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - +1 Freetime eloise „Said it like weather“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+  - -1 Freetime eloise „Wanted them as holograms“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -286,20 +286,20 @@ Her route is gentle and odd: she asks him to pose, forgets he is there, and then
 - ilse>eloise +2 ab Tag 0 „mentor“: Ilse teaches her grays; Eloise has promised never to paint the cliff and has painted it twice.
 
 Änderungen in Szenen:
-- Haltung eloise→marit +1 (Heard she was loud: "nearly always a warm color") — `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"Your room's written on your hand. Is that so it ca…]
-- Haltung eloise→marit +1 (Heard she was loud: "nearly always a warm color") — `meet_eloise` (Tag 1, „Eloise malt den Salon“) [Option „"Your room's written on your hand. Is that so it ca…]
-- Haltung eloise→marit +1 (Opened the window before she asked) — `meet_eloise` (Tag 1, „Eloise malt den Salon“)
-- Haltung mikoto→eloise +1 (She was kind about his slow, apologetic play) — `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“)
-- Haltung eloise→baylee +1 (He agreed with every color she named) — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
-- Haltung eloise→victoria +1 (She said Eloise's Heroes have very kind faces) — `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“)
-- Haltung eloise→pippa +1 (Pippa asked before photographing her) — Freetime eloise
+- Haltung eloise→marit +1 (Heard she was loud: "nearly always a warm color") — `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 …]
+- Haltung eloise→marit +1 (Heard she was loud: "nearly always a warm color") — `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht chat_eloise_1 && chat_eloise_2 && chat_eloise_3 …]
+- Haltung eloise→marit +1 (Opened the window before she asked) — `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht isle_eloise_done]
+- Haltung mikoto→eloise +1 (She was kind about his slow, apologetic play) — `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
+- Haltung eloise→baylee +1 (He agreed with every color she named) — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id]]
+- Haltung eloise→victoria +1 (She said Eloise's Heroes have very kind faces) — `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
+- Haltung eloise→pippa +1 (Pippa asked before photographing her) — Freetime eloise [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id,…]
 
 ### Flags rund um Eloise Lafayette (gesetzt → gelesen)
 
 - `chal_eloise_no` ← `meet_eloise` (Tag 1, „Eloise malt den Salon“) → nirgends gelesen
 - `eloise_said_lids` ← `meet_eloise` (Tag 1, „Eloise malt den Salon“) → `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“), Freetime eloise
-- `eloise_time_kept` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `meet_eloise` (Tag 1, „Eloise malt den Salon“)
-- `eloise_time_promise` ← `meet_eloise` (Tag 1, „Eloise malt den Salon“) → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `meet_eloise` (Tag 1, „Eloise malt den Salon“), Freetime eloise
+- `eloise_time_kept` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) → `meet_eloise` (Tag 1, „Eloise malt den Salon“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `eloise_time_promise` ← `meet_eloise` (Tag 1, „Eloise malt den Salon“) → `meet_eloise` (Tag 1, „Eloise malt den Salon“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime eloise
 - `pl2_eloise` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Logik in 47-placement-afternoon.js
 - `rel_eloise_marit` ← `meet_eloise` (Tag 1, „Eloise malt den Salon“) → nirgends gelesen
 

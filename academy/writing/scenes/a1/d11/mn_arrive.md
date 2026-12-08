@@ -33,7 +33,7 @@ Gemütlich-chaotisch, leise komisch (Leinwand, die schmollt); Bex trägt den fr�
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~641 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mn_arrive` — 54-movie-night.js:116 · ~641 Wörter
+- `mn_arrive` — 54-movie-night.js:120 · ~641 Wörter
 
 **Auslöser:**
 - Ereignis `mn_enter` → `mn_arrive`, Tag 11 19:00–21:50
@@ -42,21 +42,21 @@ Gemütlich-chaotisch, leise komisch (Leinwand, die schmollt); Bex trägt den fr�
 - nichts
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht s.minutes >= 1290 › wenn nicht s.minutes >= 1200 › wenn s.minutes < 1170]
   - „Hold the chair and take the cord.“ → lernt bex kennen (Bex Calloway); Rowan erfährt bex_1 („She runs the campus stream 'The Top Deck' and half the island watches it nightly.“), bex_x_projector („She runs the old projector at movie night herself and can rethread a jammed reel in the d…“); Affecti…
   - „"Seats from half past, the flyer said?"“ → lernt bex kennen (Bex Calloway); Rowan erfährt bex_x_projector („She runs the old projector at movie night herself and can rethread a jammed reel in the d…“)
-- Auswahl
+- Auswahl [wenn nicht s.minutes >= 1290 › wenn s.minutes >= 1200]
   - „Sit on the edge of the projector table.“ → $mn_seat = "bex"
   - „Sit by the door, next to the popcorn.“ → $mn_seat = "tomi"
   - „Take the floor at the back, on your own.“ → $mn_seat = "alone"
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +mn_arrived
-- +mn_early
-- Rowan erfährt bex_habit („'BREAKING:' before a piece of gossip“)
-- +mn_late
-- +mn_tail
-- +mn_film_done
+- +mn_early — wenn nicht s.minutes >= 1290 › wenn nicht s.minutes >= 1200 › wenn s.minutes < 1170
+- Rowan erfährt bex_habit („'BREAKING:' before a piece of gossip“) — wenn nicht s.minutes >= 1290 › wenn nicht s.minutes >= 1200 › wenn s.minutes < 1170
+- +mn_late — wenn nicht s.minutes >= 1290 › wenn s.minutes >= 1200
+- +mn_tail — wenn s.minutes >= 1290
+- +mn_film_done — wenn s.minutes >= 1290
 
 **Figuren (Anzahl Redezeilen):** bex (6)
 

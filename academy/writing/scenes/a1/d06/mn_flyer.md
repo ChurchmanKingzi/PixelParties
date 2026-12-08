@@ -31,7 +31,7 @@ Zwei, drei Zeilen Pinnwand-Komik, Rowans trockener Gedanke als Schluss.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~115 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mn_flyer` — 54-movie-night.js:102 · ~115 Wörter
+- `mn_flyer` — 54-movie-night.js:106 · ~115 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

@@ -53,31 +53,29 @@ Magisch, kalt, still im Wasser gegen das Johlen am Strand; drei kleine Geständn
 - Auswahl
   - „Go in.“ → +ff_swam
   - „Stay dry by the fire.“
-- Auswahl
+- Auswahl [wenn s.vars.ff_voice === "freya"]
   - „"What do you hear?"“
   - „Say nothing. Float beside her a while.“ → Affection freya +1 (Shared the quiet in the water)
-- Auswahl
+- Auswahl [wenn nicht s.vars.ff_voice === "freya" › wenn s.vars.ff_voice === "saoirse"]
   - „Lie back beside her and let the sea hold you up.“ → Affection saoirse +1 (Came out on the water with her); Rowan erfährt saoirse_like_1 („Coming out on the water with her“)
   - „"Race you to the rocks."“
-- Auswahl
+- Auswahl [wenn nicht s.vars.ff_voice === "freya" › wenn nicht s.vars.ff_voice === "saoirse"]
   - „"I'll stay inside your count."“ → Affection sunny +1 (Stayed where she could see him); Rowan erfährt sunny_like_1 („Directness — say it or do it“)
   - „Swim out past the rocks, toward the point.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +ff_swim_done
-- Affection freya +1 (Knew her voice in the dark) — wenn !!ff_swim_guess_right
-- Rowan erfährt freya_like_3 („Cold water, hot saunas, the hot springs at night“)
-- Affection saoirse +1 (Knew her voice in the dark) — wenn !!ff_swim_guess_right
-- Rowan erfährt saoirse_5 („She grew up in Spindrift Bay, a surf village on a wild western coast, and learned the gam…“)
-- Affection sunny +1 (Knew her voice in the dark) — wenn !!ff_swim_guess_right
-- Rowan erfährt sunny_x_counts_heads („At a night swim she stands in the shallows and counts heads out loud, off duty or not.“), sunny_x_never_looks_away („She will not look away from anybody in the water, not for a game, not for anything.“)
-- +ff_reckless
-- Affection sunny -2 (Swam out past the rocks in the dark)
-- Rowan erfährt sunny_dislike_4 („Recklessness around water“)
-- sunny, saoirse, hedda bezeugen rowan_x_ff_swam_out („At Freya's night swim he swam out past the rocks in the dark, and Sun…“)
-- Haltung hedda→rowan -1 (Swam out past the rocks after drinking)
-- Rowan erfährt hedda_x_counts_twice („She counts everything twice.“)
-- Rowan erfährt cas_x_towel_commentary („At Freya's beach party he commentated the night swim from a towel he never left.“)
+- Affection freya +1 (Knew her voice in the dark) — wenn s.vars.ff_voice === "freya" › wenn !!ff_swim_guess_right
+- Rowan erfährt freya_like_3 („Cold water, hot saunas, the hot springs at night“) — wenn s.vars.ff_voice === "freya"
+- Affection saoirse +1 (Knew her voice in the dark) — wenn nicht s.vars.ff_voice === "freya" › wenn s.vars.ff_voice === "saoirse" › wenn !!ff_swim_guess_right
+- Rowan erfährt saoirse_5 („She grew up in Spindrift Bay, a surf village on a wild western coast, and learned the gam…“) — wenn nicht s.vars.ff_voice === "freya" › wenn s.vars.ff_voice === "saoirse"
+- Affection sunny +1 (Knew her voice in the dark) — wenn nicht s.vars.ff_voice === "freya" › wenn nicht s.vars.ff_voice === "saoirse" › wenn !!ff_swim_guess_right
+- Rowan erfährt sunny_x_counts_heads („At a night swim she stands in the shallows and counts heads out loud, off duty or not.“), sunny_x_never_looks_away („She will not look away from anybody in the water, not for a game, not for anything.“) — wenn nicht s.vars.ff_voice === "freya" › wenn nicht s.vars.ff_voice === "saoirse"
+- +ff_reckless — wenn nicht s.vars.ff_voice === "freya"
+- Affection sunny -2 (Swam out past the rocks in the dark) — wenn nicht s.vars.ff_voice === "freya"
+- Rowan erfährt sunny_dislike_4 („Recklessness around water“) — wenn nicht s.vars.ff_voice === "freya"
+- sunny, saoirse, hedda bezeugen rowan_x_ff_swam_out („At Freya's night swim he swam out past the rocks in the dark, and Sun…“) — wenn nicht s.vars.ff_voice === "freya"
+- Haltung hedda→rowan -1 (Swam out past the rocks after drinking) — wenn nicht s.vars.ff_voice === "freya"
 
 **Figuren (Anzahl Redezeilen):** sunny (5), freya (3), saoirse (3), cas (1), hedda (1)
 

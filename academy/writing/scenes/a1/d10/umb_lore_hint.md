@@ -31,7 +31,7 @@ Ed-Komik am Morgen, kurz.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~64 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_lore_hint` — 57-arc1-rope.js:591 · ~64 Wörter
+- `umb_lore_hint` — 57-arc1-rope.js:595 · ~64 Wörter
 
 **Auslöser:**
 - Ereignis `umb_lore_hint` → `umb_lore_hint`, Tag 10 07:00–08:40

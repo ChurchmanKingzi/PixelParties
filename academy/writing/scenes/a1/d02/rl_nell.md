@@ -60,27 +60,27 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 - `rl_nell` Auswahl
   - „"Ready. Go and hide."“
   - „"Not yet."“
-- `rl_nell_look_0` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn (st(s).offer || []).length > 0]
+- `rl_nell_look_0` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn SS(s).spot === i › wenn (st(s).offer || []).length > 0]
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
-- `rl_nell_look_1` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn (st(s).offer || []).length > 0]
+- `rl_nell_look_1` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn SS(s).spot === i › wenn (st(s).offer || []).length > 0]
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
-- `rl_nell_look_2` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn (st(s).offer || []).length > 0]
+- `rl_nell_look_2` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn SS(s).spot === i › wenn (st(s).offer || []).length > 0]
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
-- `rl_nell_look_3` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn (st(s).offer || []).length > 0]
+- `rl_nell_look_3` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn SS(s).spot === i › wenn (st(s).offer || []).length > 0]
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
-- `rl_nell_look_4` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn (st(s).offer || []).length > 0]
+- `rl_nell_look_4` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn SS(s).spot === i › wenn (st(s).offer || []).length > 0]
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
-- `rl_nell_look_5` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn (st(s).offer || []).length > 0]
+- `rl_nell_look_5` „Nell turns out a pocket: three cards, slightly warm. Pick one for your rally box.“ [wenn SS(s).spot === i › wenn (st(s).offer || []).length > 0]
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])

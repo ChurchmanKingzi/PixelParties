@@ -54,15 +54,15 @@ Laut, nass, komisch: eine echte Fischauktion mit Kinderspielgeld.
   - „Wait.“
   - „Ask Ashton about the room.“
   - „Ask Victoria what she sees.“
-- „First card from the crate.“ [wenn AU(s).lot1 === "rowan" && CC_(s, st.when)]
+- „First card from the crate.“ [wenn nicht !AU(s).sold › wenn AU(s).lot1 === "rowan" && CC_(s, st.when)]
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
-- „Second card from the crate.“ [wenn AU(s).lot1 === "rowan" && CC_(s, st.when)]
+- „Second card from the crate.“ [wenn nicht !AU(s).sold › wenn AU(s).lot1 === "rowan" && CC_(s, st.when)]
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
   - „Take a card“ (nur wenn !!(st(s).offer || [])[i])
-- „The marble“
+- „The marble“ [wenn nicht !AU(s).sold]
   - „Bid one more.“ (nur wenn { const a = AU(s); return a.lead !== "rowan" && RL.tokens(s) >= (a.p || 0) + k; })
   - „Jump: bid two more.“ (nur wenn { const a = AU(s); return a.lead !== "rowan" && RL.tokens(s) >= (a.p || 0) + k; })
   - „Wait.“

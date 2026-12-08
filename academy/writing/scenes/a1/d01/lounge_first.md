@@ -59,20 +59,20 @@ Schnelle Bühnenszene vor Publikum: Gideons gedrechselte Kälte gegen Inyas scha
 - aufgerufen von `ferry_inya` in `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `inya_waits_nerves` ← `inya_finds_rowan` (Tag 1, „Inya holt sich ihren Gegner“)
-- `met_gideon` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“); `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“); `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“); `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) [Option „"Nobody asked you."“ › wenn !met_gideon]; +4
-- `met_inya` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [Option „"Then I'll play her, the way you said."“ › wenn !table_resolv…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"I'm Rowan. I don't want to be anyone's hurdle. But I'd like …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"He says you have to beat me first. Fine. Sit down, I'll play…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"Let me talk to him. Maybe I can make him listen to a reasona…]; +15
-- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“)
-- `stepped_past_inya` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [Option „"Step aside. I'll handle him."“]
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); +2
-- `told_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"Nathan. What do you think the R stands for?"“]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"That's me, Nathan. Vance, R. Please don't announce it yet."“]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"That's fair. Rowan. Apparently I'm easy to work out."“]; +1
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `inya_waits_nerves` ← `inya_finds_rowan` (Tag 1, „Inya holt sich ihren Gegner“) [Option „"I can't. I haven't played anyone on a real table yet, and I'…]
+- `met_gideon` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › wenn nicht gideon_talked › wenn nicht met_gideon]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved)]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved)]; `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn nicht isle_gideon_done]; +6
+- `met_inya` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › Option „"Then I'll play her, the way you said."“ ›…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn table_resolved]; +11
+- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“)
+- `stepped_past_inya` ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › …]
+- `table_resolved` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +3
+- `told_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › Option …]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht ship_knows_wildcard › Option „"Vance. Rowan Vance."“]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton › wenn nicht told_wildcard || ship_knows_wildca…]
 - hat gehört `nathan:rowan_x_wildcard` ← (Motor/Hülle oder nie gesetzt)
 - weiß `rowan_x_wildcard` („He got in as the Wildcard: the last seat of the year, admitted at the…“) ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
-- „What do you do?“
+- „What do you do?“ [wenn nicht inya_waits_nerves]
   - „"Hold on. I'm not anybody's hurdle. If she wants a game with you, she's earned one by standing there for twenty minutes…“ (nur wenn (!defended_inya_publicly&&!stepped_past_inya))
   - „"Was I wrong to say it? I'd rather ask you than guess."“ (nur wenn (defended_inya_publicly&&!inya_asked_back))
   - „"At least tell me your name. I'd like to know who I stood up for."“ (nur wenn (defended_inya_publicly&&!met_inya))
@@ -85,52 +85,36 @@ Schnelle Bühnenszene vor Publikum: Gideons gedrechselte Kälte gegen Inyas scha
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +lounge_seen — wenn table_resolved
-- Rowan erfährt gideon_x_squares_deck („He squares his deck against the felt, once or twice, to close a subject.“), gideon_1 („He wears white gloves at all times except when shuffling.“)
-- Rowan erfährt inya_x_grips_deckbox („When she is tense she clamps her deck box to her chest in both hands.“)
-- Rowan und 8 Anwesende bezeugen gideon_x_table_rule („At a table he holds, he only plays people who have beaten somebody wo…“)
-- Haltung inya→gideon -2 (Refused her a game for her gray collar in front of the salo…)
-- Haltung tomi→gideon -1 (Turned a gray collar away from a public table)
-- Haltung anni→gideon -1 (Declined a challenger on the color of her collar)
-- 9 Anwesende bezeugen rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the…“), rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“)
-- Rowan und 4 Anwesende bezeugen nathan_1 („He says whatever he is thinking, at full volume, and is honestly surp…“)
-- nathan, baylee bezeugen rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the…“)
-- +nathan_lounge_learned
-- Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“)
-- +lounge_seen
-- +gideon_rule_stated
-- +rowan_singled_out
-- +told_wildcard
-- +ship_knows_wildcard
-- +met_gideon
-- Rowan erfährt inya_x_be_asked („She hates being handled or spoken for; being asked first matters to her.“)
-- $aff_gideon += 1
-- +defended_inya_publicly
-- $aff_inya += 2
-- +inya_asked_back
-- +met_inya
-- Rowan erfährt gideon_4 („He asks a great many questions about other students and remembers every answer.“)
-- +inya_engaged
-- +inya_accepted_rowan
-- +gideon_challenge_said
-- +inya_yielded
-- rowan, inya, tomi, anni bezeugen gideon_4 („He asks a great many questions about other students and remembers eve…“), gideon_x_watching_rowan („He has taken a particular interest in Rowan, the one name the office …“)
-- +gideon_curious_aloud
-- Rowan erfährt nathan_1 („He says whatever he is thinking, at full volume, and is honestly surprised when it lands …“)
-- +lounge_silent
-- $aff_inya += -3
-- +stepped_past_inya
-- +inya_shut_out
+- Rowan erfährt gideon_x_squares_deck („He squares his deck against the felt, once or twice, to close a subject.“), gideon_1 („He wears white gloves at all times except when shuffling.“) — wenn nicht inya_waits_nerves
+- Rowan erfährt inya_x_grips_deckbox („When she is tense she clamps her deck box to her chest in both hands.“) — wenn nicht inya_waits_nerves
+- Rowan und 8 Anwesende bezeugen gideon_x_table_rule („At a table he holds, he only plays people who have beaten somebody wo…“) — wenn nicht inya_waits_nerves
+- Haltung inya→gideon -2 (Refused her a game for her gray collar in front of the salo…) — wenn nicht inya_waits_nerves
+- Haltung tomi→gideon -1 (Turned a gray collar away from a public table) — wenn nicht inya_waits_nerves
+- Haltung anni→gideon -1 (Declined a challenger on the color of her collar) — wenn nicht inya_waits_nerves
+- 9 Anwesende bezeugen rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the…“), rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) — wenn nicht inya_waits_nerves
+- Rowan und 4 Anwesende bezeugen nathan_1 („He says whatever he is thinking, at full volume, and is honestly surp…“) — wenn nicht inya_waits_nerves › wenn nicht !(follow_nathan) › wenn nicht !ship_knows_wildcard && !HEARD(s, "na…
+- nathan, baylee bezeugen rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the…“) — wenn nicht inya_waits_nerves › wenn nicht !(follow_nathan) › wenn !ship_knows_wildcard && !HEARD(s, "nathan",…
+- Rowan und 4 Anwesende bezeugen nathan_1 („He says whatever he is thinking, at full volume, and is honestly surp…“) — wenn nicht inya_waits_nerves › wenn nicht !(follow_nathan) › wenn !ship_knows_wildcard && !HEARD(s, "nathan",…
+- +nathan_lounge_learned — wenn nicht inya_waits_nerves › wenn nicht !(follow_nathan) › wenn !ship_knows_wildcard && !HEARD(s, "nathan",…
+- Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) — wenn nicht inya_waits_nerves
+- +lounge_seen — wenn nicht inya_waits_nerves
+- +gideon_rule_stated — wenn nicht inya_waits_nerves
+- +rowan_singled_out — wenn nicht inya_waits_nerves
+- +told_wildcard — wenn nicht inya_waits_nerves
+- +ship_knows_wildcard — wenn nicht inya_waits_nerves
+- +lounge_seen — wenn inya_waits_nerves
+- +gideon_rule_stated — wenn inya_waits_nerves
 
 **Figuren (Anzahl Redezeilen):** gideon (18), inya (15), nathan (6), baylee (3), tomi (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `lounge_seen` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `inya_finds_rowan` (Tag 1, „Inya holt sich ihren Gegner“), `inya_rolls` (Tag 1, „Zimtschnecken mit Inya“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `lounge_seen` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `inya_finds_rowan` (Tag 1, „Inya holt sich ihren Gegner“), `inya_rolls` (Tag 1, „Zimtschnecken mit Inya“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `nathan_lounge_learned` → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“)
-- `rowan_singled_out` → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_noor` (Tag 1, „Noor und Artikel sieben“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `inya_rolls` (Tag 1, „Zimtschnecken mit Inya“), `meet_anni` (Tag 1, „Anni und das rote Register“), +2
-- `told_wildcard` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“)
-- `ship_knows_wildcard` → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_noor` (Tag 1, „Noor und Artikel sieben“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), +6
-- `met_gideon` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `meet_eloise` (Tag 1, „Eloise malt den Salon“), +3
-- `met_inya` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `inya_finds_rowan` (Tag 1, „Inya holt sich ihren Gegner“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), +8
+- `rowan_singled_out` → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_anni` (Tag 1, „Anni und das rote Register“), `inya_rolls` (Tag 1, „Zimtschnecken mit Inya“), `meet_noor` (Tag 1, „Noor und Artikel sieben“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), +2
+- `told_wildcard` → `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `meet_sunny` (Tag 1, „Sunny auf der Reling“)
+- `ship_knows_wildcard` → `bridge_list` (Tag 1, „Die Passagierliste am Ruderhaus“), `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“), +6
+- `met_gideon` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `meet_eloise` (Tag 1, „Eloise malt den Salon“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), +3
+- `met_inya` → `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), +8
 - `inya_engaged` → Logik in 00-world.js
 - `inya_accepted_rowan` → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 - `gideon_challenge_said` → `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“)

@@ -45,7 +45,7 @@ Lange, ruhige Nacht mit Handwerk (Licht, Papier) und einer kleinen Mutprobe der 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1332 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_ruins_night` — 58-arc1-inside.js:125 · ~1332 Wörter
+- `umb_ruins_night` — 58-arc1-inside.js:114 · ~1332 Wörter
 
 **Auslöser:**
 - Ereignis `umb_ruins_go` → `umb_ruins_night` 21:30–23:25
@@ -86,5 +86,5 @@ Lange, ruhige Nacht mit Handwerk (Licht, Papier) und einer kleinen Mutprobe der 
 **Figuren (Anzahl Redezeilen):** viktor (22)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_ruins_night` → `umb_invite` (Tag 10–26, „Thursday. Dusk. The falls.“), `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“), `umb_hearing` (Tag 9–26, „Anhörung bei der Kanzlerin“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, Logik in 59-arc1-door.js
+- `umb_ruins_night` → `umb_invite` (Tag 10–26, „Thursday. Dusk. The falls.“), `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, Logik in 59-arc1-door.js
 <!-- GEN:END -->

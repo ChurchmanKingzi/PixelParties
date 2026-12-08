@@ -72,90 +72,91 @@ Trockene, präzise Komik aus Annis Ernst; kurze Sätze wie Protokolleinträge, d
 - aufgerufen von `talkw_eve_anni_week2` in Freetime eve
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `met_anni` ← `placement_r2` (Tag 1, „Placement Runde 2“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“); Freetime anni; +1
-- `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
-- `table_resolved` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [Niederlage]; `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“); +2
-- `tomi_anni_odds` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“)
-- `nerve_admitted` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `met_anni` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_anni_seen]; Freetime anni [wenn !s.flags["met_" + id]]; +2
+- `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
+- `table_resolved` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +3
+- `tomi_anni_odds` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi]
+- `nerve_admitted` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“) [Option „"My hands shake. It will pass once the first card goes down."“]
 
 **Entscheidungen des Spielers:**
-- `ferry_anni` Auswahl
+- `ferry_anni` Auswahl [wenn nicht met_anni]
   - „"I haven't been issued one. The letter says it's waiting on the island."“ → Affection anni +1 (Explained, did not argue)
   - „"I know the uniform guide by heart. It says nothing about rain jackets."“ → Rowan erfährt anni_x_blushes („When she is flustered a flush climbs out of her collar and she speaks faster.“); Affection anni +2 (Knew where it was written)
   - „"It's been a long morning. Could I be written up tomorrow?"“
-- `ferry_anni` Auswahl
+- `ferry_anni` Auswahl [wenn nicht met_anni]
   - „"Can't you make him play her?"“ (nur wenn !table_resolved)
   - „"Could you have stopped it?"“ (nur wenn table_resolved)
   - „"Are you going to report all eleven?"“ → Rowan erfährt anni_2 („She carries a red pen and writes people up, legibly, with the paragraph number — though s…“); Affection anni +1 (Asked which category)
   - „"He's offering four to one on which paragraph he is. You've just told the whole bench."“ (nur wenn tomi_anni_odds) → Rowan erfährt anni_x_blushes („When she is flustered a flush climbs out of her collar and she speaks faster.“); Haltung anni→tomi -1 (Offered odds on which paragraph she would cite); Affection anni +2 (Told her honestly)
-- `ferry_anni` Auswahl
+- `ferry_anni` Auswahl [wenn nicht met_anni › wenn nicht !table_resolved]
   - „"Fair enough. Nobody broke anything."“
   - „"No. But I couldn't tell you which rule it broke."“ → Affection anni +2 (Minded the blank too)
   - „"Ask her, not me."“ → Affection anni +1 (Pointed her the right way)
-- `ferry_anni` Auswahl
+- `ferry_anni` Auswahl [wenn nicht met_anni › wenn !table_resolved]
   - „"I haven't decided."“
   - „"Would it be against anything if I did?"“ → Affection anni +1 (Asked before acting)
   - „"What would you do?"“ → Affection anni +1 (Asked her opinion)
-- `ferry_anni` Auswahl
+- `ferry_anni` Auswahl [wenn met_anni]
   - „"How is the list?"“ (nur wenn !anni_list_asked) → +anni_list_asked; Affection anni +1 (Asked after the list)
   - „"Could I ask you something?"“ (nur wenn !chat_anni_done)
   - „"I'll leave you to it."“
-- `chat_anni` Auswahl [Option „"Why write it all down? Who is going to read it?"“ › wenn !chat_anni_1]
+- `chat_anni` Auswahl [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"Why write it all down? Who i…]
   - „"He'd have had trouble with me, then. I can talk my way out of nearly anything."“
   - „"What was the best thing anybody tried to get past him?"“ → Affection anni +2 (Asked for the story)
   - „"So who is the charming one on this ship?"“ (nur wenn ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0) → Rowan erfährt anni_x_wary_of_gideon („She distrusts Gideon's courtesy, which she finds colder than charm, and keeps her own acc…“); Rowan erfährt ashton_1 („He buys roses at the town boutique on account and has given one to every woman in the yea…“); Affectio…
   - „"So who is the charming one here?"“ (nur wenn !ABOARD(s)) → Rowan erfährt anni_x_wary_of_gideon („She distrusts Gideon's courtesy, which she finds colder than charm, and keeps her own acc…“); Rowan erfährt ashton_1 („He buys roses at the town boutique on account and has given one to every woman in the yea…“); Affectio…
   - „"And the people who aren't charming. Do they thank you for the booklet?"“ → Rowan erfährt anni_dislike_2 („Being called a snitch or a robot“); Affection anni +2 (Asked the hard one)
-- `chat_anni` Auswahl [Option „"What is that booklet, exactly? You've hardly looked up from it."“ › wenn !chat_a…]
+- `chat_anni` Auswahl [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"What is that booklet, exactl…]
   - „"You read two editions of the rules before the ferry had left."“ → Rowan erfährt anni_x_knows_nobody („She came to the Academy knowing nobody and finds it simpler when she knows what she is fo…“); Affection anni +2 (Did not laugh)
   - „"What do you want to be, at the end of all that reading?"“ → Rowan erfährt anni_x_head_judge („She means to become a head judge whom nobody can charm.“); Rowan erfährt anni_x_blushes („When she is flustered a flush climbs out of her collar and she speaks faster.“); Affection anni +2 (Took her seriously)
   - „"Do you ever write anything yourself? You'd be good at it, you've got the eye."“ → Affection anni -1 (Asked whether she writes)
   - „"'Should not' instead of 'shall not'. Is that bad?"“
-- `chat_anni` Auswahl [Option „"Do you play, or only judge?"“ › wenn !chat_anni_3]
+- `chat_anni` Auswahl [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"Do you play, or only judge?"…]
   - „Keep your face exactly as it is.“ → anni erfährt von Rowan rowan_x_quiet_face („His face is quiet and very hard to read.“); Affection anni +2 (Did not smile)
   - „"Dogs! That's sweet. You don't seem like a dog person."“ → Affection anni -1 (Said she didn't seem the type)
   - „"What sort of dogs?"“ → Affection anni +1 (Asked which dogs)
   - „"I didn't expect dogs."“ → Affection anni +2 (Said so honestly)
-- `chat_anni` Auswahl
+- `chat_anni` Auswahl [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3)]
   - „"Why write it all down? Who is going to read it?"“ (nur wenn !chat_anni_1) → Rowan erfährt anni_7 („Her father is a customs officer at a port, and she grew up hearing who had tried to get w…“), anni_x_rules_protect („She believes rules are how people who are not charming are protected from people who are.“), anni_dislike_1 („Charm use…
   - „"What is that booklet, exactly? You've hardly looked up from it."“ (nur wenn !chat_anni_2) → Rowan erfährt anni_4 („Her rule booklets are filed by edition, and she can tell you what changed in each.“); +chat_anni_2; Notiz anni: „Has read two editions of the conduct booklet and means to be a head judge nobody can char…“
   - „"Do you play, or only judge?"“ (nur wenn !chat_anni_3) → Rowan erfährt anni_deck („Plays Man's Best Friends (Loyals).“), anni_like_5 („Dogs“); +chat_anni_3; Notiz anni: „Plays a deck of loyal dogs: 'a dog does not care whether you are popular.'“
   - „"I'll let you get back to the list."“
-- `isle_anni` Auswahl
+- `isle_anni` Auswahl [wenn nicht isle_anni_done]
   - „"You've gone a bit pink. Is it the heat?"“
   - „"Ten minutes without writing. Is that a good sign?"“
   - „"You could ask her how it's done."“ → Rowan erfährt anni_x_blushes („When she is flustered a flush climbs out of her collar and she speaks faster.“); Affection anni +2 (Told her to ask)
   - „"She said 'noted' when I told her my hands shake."“ (nur wenn nerve_admitted) → anni erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“); Affection anni +2 (Was honest at the table)
-- `isle_anni` Auswahl [wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"]]
+- `isle_anni` Auswahl [wenn nicht isle_anni_done › wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_…]
   - „Challenge Anni to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „Leave her to the sightline.“
-- `isle_anni` Auswahl [wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"]]
+- `isle_anni` Auswahl [wenn isle_anni_done › wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id…]
   - „Challenge Anni to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „Leave her to the shade.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Notiz anni: „Extremely thin; her jacket hangs from her shoulders as if from a hanger.“ (`ferry_anni`)
-- Rowan erfährt anni_x_very_thin („She is extremely thin; her jacket hangs from her shoulders as if from a hanger.“) (`ferry_anni`)
-- Rowan erfährt anni_2 („She carries a red pen and writes people up, legibly, with the paragraph number — though s…“) (`ferry_anni`)
-- anni erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) (`ferry_anni`)
-- Rowan erfährt anni_x_judging_track („She is on the Auxiliary judging track and lives in the Spectral Tower.“) (`ferry_anni`)
-- lernt anni kennen (Anneliese Brandt) (`ferry_anni`)
-- Rowan erfährt anni_habit („citing the paragraph number of whatever has just been broken“), tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) (`ferry_anni`)
-- Rowan erfährt anni_x_wary_of_gideon („She distrusts Gideon's courtesy, which she finds colder than charm, and keeps her own acc…“) (`ferry_anni`)
-- Notiz anni: „Judging student from the Spectral Tower. Keeps a list of every infraction aboard, in red.“ (`ferry_anni`)
-- $ferry_talked += 1 (`ferry_anni`)
-- +chat_anni_done (`chat_anni`)
-- Rowan erfährt anni_x_judging_track („She is on the Auxiliary judging track and lives in the Spectral Tower.“) — wenn !met_anni (`isle_anni`)
-- lernt anni kennen (Anneliese Brandt) (`isle_anni`)
-- Rowan erfährt hana_1 („She is the youngest instructor at the Academy and by far the strictest about procedure.“), anni_x_admires_hana („She admires Ms Kirishima's judging and wants to learn how she does it.“) (`isle_anni`)
-- Rowan erfährt anni_x_suite_three („She has suite three in the Spectral Tower.“), anni_1 („She has appointed herself monitor of the Spectral first-year floor and walks the corridor…“) (`isle_anni`)
-- Notiz anni: „Spent the afternoon watching Ms Kirishima judge. Has drafted a lights-out for her corrido…“ (`isle_anni`)
-- +isle_anni_done (`isle_anni`)
-- Rowan erfährt anni_x_no_play_near_tables („She will not play within sight of a judged table, though she admits no rule forbids it; s…“), anni_habit („citing the paragraph number of whatever has just been broken“) (`chal_anni`)
-- Notiz anni: „Will not play within sight of a judged table, though she admits no rule forbids it.“ (`chal_anni`)
-- +chal_anni_no (`chal_anni`)
+- Notiz anni: „Extremely thin; her jacket hangs from her shoulders as if from a hanger.“ — wenn nicht met_anni (`ferry_anni`)
+- Rowan erfährt anni_x_very_thin („She is extremely thin; her jacket hangs from her shoulders as if from a hanger.“) — wenn nicht met_anni (`ferry_anni`)
+- Rowan erfährt anni_2 („She carries a red pen and writes people up, legibly, with the paragraph number — though s…“) — wenn nicht met_anni (`ferry_anni`)
+- anni erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) — wenn nicht met_anni (`ferry_anni`)
+- Rowan erfährt anni_x_judging_track („She is on the Auxiliary judging track and lives in the Spectral Tower.“) — wenn nicht met_anni (`ferry_anni`)
+- lernt anni kennen (Anneliese Brandt) — wenn nicht met_anni (`ferry_anni`)
+- Rowan erfährt anni_habit („citing the paragraph number of whatever has just been broken“), tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) — wenn nicht met_anni (`ferry_anni`)
+- Rowan erfährt anni_x_wary_of_gideon („She distrusts Gideon's courtesy, which she finds colder than charm, and keeps her own acc…“) — wenn nicht met_anni (`ferry_anni`)
+- Notiz anni: „Judging student from the Spectral Tower. Keeps a list of every infraction aboard, in red.“ — wenn nicht met_anni (`ferry_anni`)
+- $ferry_talked += 1 — wenn nicht met_anni (`ferry_anni`)
+- +chat_anni_done — wenn nicht !(chat_anni_1 && chat_anni_2 && chat_anni_3) (`chat_anni`)
+- Rowan erfährt anni_x_judging_track („She is on the Auxiliary judging track and lives in the Spectral Tower.“) — wenn nicht isle_anni_done › wenn !met_anni (`isle_anni`)
+- lernt anni kennen (Anneliese Brandt) — wenn nicht isle_anni_done (`isle_anni`)
+- Rowan erfährt hana_1 („She is the youngest instructor at the Academy and by far the strictest about procedure.“), anni_x_admires_hana („She admires Ms Kirishima's judging and wants to learn how she does it.“) — wenn nicht isle_anni_done (`isle_anni`)
+- Rowan erfährt anni_x_suite_three („She has suite three in the Spectral Tower.“), anni_1 („She has appointed herself monitor of the Spectral first-year floor and walks the corridor…“) — wenn nicht isle_anni_done (`isle_anni`)
+- Notiz anni: „Spent the afternoon watching Ms. Kirishima judge. Has drafted a lights-out for her corrid…“ — wenn nicht isle_anni_done (`isle_anni`)
+- +isle_anni_done — wenn nicht isle_anni_done (`isle_anni`)
+- Rowan erfährt anni_x_no_play_near_tables („She will not play within sight of a judged table, though she admits no rule forbids it; s…“), anni_habit („citing the paragraph number of whatever has just been broken“) — wenn nicht !!s.flags[P + "_done"] (`chal_anni`)
+- Notiz anni: „Will not play within sight of a judged table, though she admits no rule forbids it.“ — wenn nicht !!s.flags[P + "_done"] (`chal_anni`)
+- +chal_anni_no — wenn nicht !!s.flags[P + "_done"] (`chal_anni`)
+- +chal_anni_no — wenn !!s.flags[P + "_done"] (`chal_anni`)
 
 **Figuren (Anzahl Redezeilen):** anni (99), baylee (1), nathan (1)
 

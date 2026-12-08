@@ -39,27 +39,26 @@ Zart und leise komisch; Pippa quirlig, plappernd und plötzlich ernst, Georgie f
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1787 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_pippa_georgie` — 33a-pippa-georgie.js:8 · ~1787 Wörter
+**Code-Szenen** (1, zusammen ~1825 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_pippa_georgie` — 33a-pippa-georgie.js:8 · ~1825 Wörter
 
 **Auslöser:**
-- aufgerufen von `ferry_georgie` in `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
-- aufgerufen von `ferry_pippa` in `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
+- (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
-- `found_lenscap` ← `stern_wake` (Tag 1, „Am Kielwasser – Pippas Objektivdeckel“)
+- `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `found_lenscap` ← `stern_wake` (Tag 1, „Am Kielwasser – Pippas Objektivdeckel“) [wenn nicht !(!found_lenscap)]
 - `lenscap_returned` ← `pippa_lenscap` (Tag 1, „Pippa bekommt ihren Objektivdeckel zurück“) [Option „Give Pippa the lens cap you found.“]
-- `pg_from_pippa` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn !pg_met]
-- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“)
+- `pg_from_pippa` ← (Motor/Hülle oder nie gesetzt)
+- `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
 
 **Entscheidungen des Spielers:**
-- Auswahl
+- Auswahl [wenn nicht pg_from_pippa]
   - „"It's the ship's rope. I think that makes it anybody's. I'm Rowan."“ → Rowan erfährt georgie_x_asks_permission („She asks permission for the smallest things, even to sit on a coil of rope.“)
   - „"I wasn't looking at the rope. You're holding that deck box as if it were full of eggs. I'm Rowan."“ → +georgie_egg_slip
   - „"Sit wherever you like. I spent the night on a bench, I don't own anything on this ship. I'm Rowan."“ → georgie erfährt von Rowan rowan_x_slept_on_deck („He spent the night of the crossing out on deck, asleep against the rail and on the bench …“); Affection georgie +1 (Said thank you)
-- Auswahl
+- Auswahl [wenn pg_from_pippa]
   - „"What shot? Nobody told me I was being photographed."“
   - „"Do I get to see it, at least?"“ → Rowan erfährt pippa_4 („Her camera was her grandfather's and takes only film; she develops the prints herself, so…“)
   - „Hold the pose a moment longer, in case she needs another.“ → Affection pippa +1 (Held still for her)
@@ -71,7 +70,7 @@ Zart und leise komisch; Pippa quirlig, plappernd und plötzlich ernst, Georgie f
   - „"I've never shuffled for a real game in my life. Online, the computer does it."“ → georgie, pippa bezeugen rowan_x_first_table („He had never played on a physical table in front of people before the…“); +georgie_knows_online; Affection georgie +2 (Told her something true)
   - „"I do three and hope."“ → Rowan erfährt georgie_x_blushes („She goes red at the smallest thing.“); Rowan erfährt georgie_x_apologizes („She apologizes for almost everything, not only for winning.“); Affection georgie +1 (Let her be right)
   - „"Did you get that?" Ask Pippa, not her.“ → Pippa-Foto „Georgie's hands shuffling, eight riffles, Ember at her elbo…“; Rowan erfährt georgie_x_sharp_with_cards („With cards in her hands her shyness drops away and she turns clipped, exact and certain.“); +pg_two_people; Affection pippa +2 (Asked about t…
-- Auswahl
+- Auswahl [wenn nicht ship_knows_wildcard]
   - „"Vance. Rowan Vance."“ → pippa, georgie bezeugen rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the…“); Rowan erfährt pippa_x_discreet („She keeps what she notices to herself: "I take pictures, I don't develop them out loud."“); +told_wildcard; +…
   - „"Just Rowan will do for a caption."“ → pippa, georgie bezeugen rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“)
 - Auswahl
@@ -79,16 +78,21 @@ Zart und leise komisch; Pippa quirlig, plappernd und plötzlich ernst, Georgie f
   - „"It was good to meet you both. I'll leave you to the volcano."“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Pippa-Foto „Georgie on the rope coil, feather to the light, looking at …“
-- Rowan erfährt georgie_x_goes_still („When she is noticed she goes very still, like a small animal that has learned that moving…“)
-- Rowan erfährt georgie_x_blushes („She goes red at the smallest thing.“)
-- Rowan erfährt georgie_x_apologizes („She apologizes for almost everything, not only for winning.“)
-- lernt georgie kennen (Georgie Santa)
-- Rowan erfährt pippa_x_photographer („She has appointed herself the photographer of the year: nobody asked, she just got there …“)
-- lernt pippa kennen (Pippa Lund)
-- Rowan erfährt georgie_x_fourteen („She is fourteen, the youngest first-year.“), georgie_x_asks_permission („She asks permission for the smallest things, even to sit on a coil of rope.“)
-- pippa erfährt von Rowan rowan_x_checks_pocket („He keeps touching the deck in his pocket, as if checking it is still there.“)
-- Pippa-Foto „Rowan looking at the island, hand flat on his pocket“
+- Pippa-Foto „Georgie on the rope coil, feather to the light, looking at …“ — wenn nicht pg_from_pippa
+- Rowan erfährt georgie_x_goes_still („When she is noticed she goes very still, like a small animal that has learned that moving…“) — wenn nicht pg_from_pippa
+- Rowan erfährt georgie_x_blushes („She goes red at the smallest thing.“) — wenn nicht pg_from_pippa
+- Rowan erfährt georgie_x_apologizes („She apologizes for almost everything, not only for winning.“) — wenn nicht pg_from_pippa
+- lernt georgie kennen (Georgie Santa) — wenn nicht pg_from_pippa
+- Rowan erfährt pippa_x_photographer („She has appointed herself the photographer of the year: nobody asked, she just got there …“) — wenn nicht pg_from_pippa
+- lernt pippa kennen (Pippa Lund) — wenn nicht pg_from_pippa
+- Rowan erfährt georgie_x_fourteen („She is fourteen, the youngest first-year.“), georgie_x_asks_permission („She asks permission for the smallest things, even to sit on a coil of rope.“) — wenn nicht pg_from_pippa
+- Pippa-Foto „Georgie on the rope coil, feather to the light, looking at …“ — wenn pg_from_pippa
+- pippa erfährt von Rowan rowan_x_checks_pocket („He keeps touching the deck in his pocket, as if checking it is still there.“) — wenn pg_from_pippa
+- Pippa-Foto „Rowan looking at the island, hand flat on his pocket“ — wenn pg_from_pippa
+- Rowan erfährt pippa_x_photographer („She has appointed herself the photographer of the year: nobody asked, she just got there …“) — wenn pg_from_pippa
+- lernt pippa kennen (Pippa Lund) — wenn pg_from_pippa
+- Rowan erfährt georgie_x_fourteen („She is fourteen, the youngest first-year.“), georgie_x_asks_permission („She asks permission for the smallest things, even to sit on a coil of rope.“) — wenn pg_from_pippa
+- lernt georgie kennen (Georgie Santa) — wenn pg_from_pippa
 - +pg_met
 - −pg_from_pippa
 - $ferry_talked += 2
@@ -104,23 +108,23 @@ Zart und leise komisch; Pippa quirlig, plappernd und plötzlich ernst, Georgie f
 - Pippa-Foto „Frame thirty-four: Rowan, rope, pocket“
 - Rowan erfährt pippa_x_all_faces („She meant to photograph all thirty-eight first-years on film before the ferry docked.“), pippa_4 („Her camera was her grandfather's and takes only film; she develops the prints herself, so…“), pippa_7 („She dates her negatives and never deletes a frame, even the bad ones.“)
 - +pippa_film
-- Notiz pippa: „Shoots on film: one go at every second, no deleting.“
-- +pg_wild
-- pippa, georgie bezeugen rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the…“)
-- Rowan erfährt pippa_8 („She would like to be looked at, for once, the way she looks at other people.“)
+- Notiz pippa: „Shoots on film, on her grandfather's old camera: one go at every second, no deleting.“
+- +pg_wild — wenn ship_knows_wildcard
+- pippa, georgie bezeugen rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the…“) — wenn ship_knows_wildcard
+- Rowan erfährt pippa_8 („She would like to be looked at, for once, the way she looks at other people.“) — wenn ship_knows_wildcard
 - Pippa-Foto „A gull going over the foredeck, low“
 
-**Figuren (Anzahl Redezeilen):** pippa (36), georgie (30), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** pippa (37), georgie (30), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `georgie_egg_slip` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
-- `pg_met` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- weiß `pippa_4` („Her camera was her grandfather's and takes only film; she develops th…“) → `date_pippa` (Tag 5, „Das Date mit Pippa“)
+- `pg_met` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `georgie_said_titles` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
 - weiß `pippa_2` („She has appointed herself Georgie Santa's big sister and checks she h…“) → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
 - `georgie_knows_online` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
 - `pg_two_people` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
-- `pippa_film` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
-- `told_wildcard` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“)
-- `georgie_wants_game_now` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
+- `told_wildcard` → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `meet_sunny` (Tag 1, „Sunny auf der Reling“)
+- `georgie_wants_game_now` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
 <!-- GEN:END -->

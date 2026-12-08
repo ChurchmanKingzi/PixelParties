@@ -30,7 +30,7 @@ Ein Lacher, kurz.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~48 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_gw_fetch` — 58-arc1-inside.js:737 · ~48 Wörter
+- `umb_gw_fetch` — 58-arc1-inside.js:726 · ~48 Wörter
 
 **Auslöser:**
 - Ereignis `umb_gw_fetch` → `umb_gw_fetch`, Tag 22 21:50–22:20

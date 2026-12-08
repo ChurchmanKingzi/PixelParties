@@ -36,23 +36,26 @@ Weich, goldenes Licht, verlegen; Pippa redet über Licht wie über Freunde. Der 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~735 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `date_pippa` — 52b-mixer-dance.js:192 · ~337 Wörter
-- `date_dance_pippa` — 52b-mixer-dance.js:284 · ~169 Wörter
-- `date_after_pippa` — 52b-mixer-dance.js:421 · ~229 Wörter
+**Code-Szenen** (3, zusammen ~1001 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `date_pippa` — 52b-mixer-dance.js:214 · ~556 Wörter
+- `date_dance_pippa` — 52b-mixer-dance.js:320 · ~177 Wörter
+- `date_after_pippa` — 52b-mixer-dance.js:460 · ~268 Wörter
 
 **Auslöser:**
-- Ereignis `date_pippa` → `date_pippa`, Tag 5 16:15–17:45
+- Ereignis `date_pippa` → `date_pippa`, Tag 5 16:15–17:30
 - aufgerufen von `bf_dance` in `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
 - aufgerufen von `date_after` in `date_after` (Tag 5, „Nach dem Feuer mit dem Date (Verteiler)“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
+- `tod_pippa_golden_hour` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa ›…]
+- weiß `pippa_1` („She photographs everything on her grandfather's old film camera; noth…“) ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
+- weiß `pippa_4` („Her camera was her grandfather's and takes only film; she develops th…“) ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht isle_pippa_done › wenn !met_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa › Option „"Do I get to see it, at least?"“]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“); `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht !pg_met]; +4
 
 **Entscheidungen des Spielers:**
 - `date_pippa` Auswahl
-  - „Hold out your hand for the camera. "Your turn."“ → +date_pippa_photo; Notiz pippa: „Let Rowan take her camera at golden hour and photograph her, laughing with her hands over…“; Rowan erfährt pippa_like_2 („Someone taking her camera and photographing her“); Affection pippa +3 (Took the camera and took me)
-  - „"Show me what you've got so far."“ → Rowan erfährt pippa_like_6 („Honest reactions to her photos, even critical“); Affection pippa +1 (Honest about my pictures)
+  - „Hold out your hand for the camera. "Your turn."“ → Pippa-Foto „Pippa laughing with her hands over her face at golden hour,…“; +date_pippa_photo; Rowan erfährt pippa_like_2 („Someone taking her camera and photographing her“); Affection pippa +3 (Took the camera and took me)
+  - „"What are you taking? Show me."“ → Rowan erfährt pippa_like_6 („Honest reactions to her photos, even critical“); Affection pippa +1 (Honest about my pictures)
   - „Stay where you are, and let her work.“
 - `date_dance_pippa` Auswahl
   - „Take the camera off her, hand it to Nathan, and ask her to dance.“ → Rowan erfährt pippa_like_1 („Being asked to be IN the picture“); Affection pippa +2 (Put me in the picture)
@@ -67,11 +70,14 @@ Weich, goldenes Licht, verlegen; Pippa redet über Licht wie über Freunde. Der 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +date_pippa_met (`date_pippa`)
 - Rowan erfährt rowan_x_mixer_date („He went to the Bonfire Mixer with a date who had asked him herself.“) (`date_pippa`)
+- Pippa-Foto „Rowan in the foreground at the tide pools, golden hour, the…“ (`date_pippa`)
 - Notiz pippa: „Took Rowan to the tide pools at golden hour before the mixer, and carried the light aroun…“ (`date_pippa`)
 - Notiz pippa: „Danced in the middle of the mixer for once, instead of photographing it from the edge: 'T…“ (`date_dance_pippa`)
+- Pippa-Foto „Rowan at the door of Rare Hall after the mixer“ (`date_after_pippa`)
 
-**Figuren (Anzahl Redezeilen):** pippa (15), nathan (1), victoria (1)
+**Figuren (Anzahl Redezeilen):** pippa (21), nathan (1), victoria (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `date_pippa_met` → `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“)
+- `date_pippa_photo` → `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Logik in 54-movie-night.js
 <!-- GEN:END -->
