@@ -53,7 +53,7 @@ const ME = (t) => ({ say: "rowan", text: t });
 const N = (t) => ({ text: t });
 const TH = (t) => ({ think: t });
 const TO = (m) => ({ run: (s) => { if (s.minutes < m) s.minutes = m; } });
-const AL = { vicar: "Woman with a black notebook", chuck: "Old man with a sailor's tan", josie: "Woman with red hair", tariq: "Young man in cotton gloves",
+const AL = { vicar: "Woman with a black notebook", chuck: "Old man with a sailor's tan", josie: "Woman with red hair", tariq: "Young man with cotton gloves",
   shirin: "Girl at the tutor desk", teobalt: "Boy with a clipboard", ed: "Boy in a battered hat", viktor: "Boy with a compass", leona: "Girl with a satchel",
   ashdown: "Woman in a field vest", baylee: "Very tall boy in a straw hat", nathan: "Spiky-haired boy", tomi: "Boy in a yellow bandana", junho: "Boy with a neat fringe",
   freddie: "Girl with goggles on her head", trixie: "Girl with cupped hands", livvie: "Girl with a clipboard", dmitri: "Boy under a blanket", hedda: "Girl with a scrubbing brush",

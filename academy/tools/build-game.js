@@ -71,4 +71,4 @@ css += "@font-face{font-family:'VT323';font-display:swap;src:url(" + fv('vt323-l
 css += "@font-face{font-family:'VT323';font-display:swap;src:url(" + fv('vt323-latin.woff2') + ") format('woff2');unicode-range:" + LAT + "}\n";
 fs.writeFileSync(path.join(FD, 'fonts.css'), css, 'utf8');
 let bytes = 0; const walk = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); const st = fs.statSync(p); if (st.isDirectory()) walk(p); else bytes += st.size; } }; walk(dst);
-console.log('public/academy:', (bytes / 1048576).toFixed(1), 'MB; Portraits:', fs.readdirSync(portraitsDir).length, '; Sprites:', fs.readdirSync(path.join(AD, 'sprites')).length);
+console.log('public/academy:', (bytes / 1048576).toFixed(1), 'MB; Portraits:', (fs.existsSync(portraitsDir) ? fs.readdirSync(portraitsDir).length : 0), '; Sprites:', fs.readdirSync(path.join(AD, 'sprites')).length);
