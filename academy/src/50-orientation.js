@@ -290,7 +290,7 @@ scene("or_board", {
     LEARN("lilia_x_board_gap"),
     N("The hundred and six upper years shuffle and stop. Two of them have traded places overnight; one line now ends in a small red flap. A third-year groans. Somebody laughs at him, not unkindly."),
     N("Then the bottom quarter, the rows that were blank all yesterday. They spin, and spin, and the first of them stops: 107 SANTA, G."),
-    N("The whole Quad turns around to look at a small girl with a violet feather in her hair. She takes one step sideways and is entirely behind [[jessica|a girl with golden curls]], who stands a little straighter, as if she had been asked to."),
+    N("The whole Quad turns around to look at a small girl with a dark-purple feather in her hair. She takes one step sideways and is entirely behind [[jessica|a girl with golden curls]], who stands a little straighter, as if she had been asked to."),
     WITNESS(["rowan", "jessica", "magnus", "zeynep"], "georgie_x_stared_at", "georgie_x_hides_behind_jessica"),
     { when: (s) => MYRANK(s) === 108, jump: "second" },
     N((s) => "The three-and-nothings drop in under her, then the rest, row after row, the clatter rolling downhill. You stop breathing when it passes a hundred and ten, and start again when it reaches " + RW(MYRANK(s)) + "."),
@@ -711,7 +711,7 @@ scene("or_hall", {
     ] },
     N("A gray-haired man with chalk on both cuffs comes down patting his pockets."),
     MET("blum", "Dr. Blum"),
-    SAY("blum", "\"Blum. Probability and Game Theory, next Tuesday. Has anybody seen my —\" Thirty people point at the top of his head. He finds the glasses there. \"Ah. Lesson one. What you're looking for is usually already on you.\""),
+    SAY("blum", "\"Blum. Probability and Game Theory, next Tuesday. Has anybody seen my —\" Thirty people point at his nose. He finds the glasses there. \"Ah. Lesson one. What you're looking for is usually already on you.\""),
     LEARN("blum_1"),
     N("The strip lights hum. The hall is warm. Your eyelids have started to weigh about as much as a deck box each."),
     { choice: [

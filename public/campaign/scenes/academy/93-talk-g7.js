@@ -169,7 +169,7 @@ const MEET = {
     TELL("santangel", "rowan_x_wildcard"),
     MET("santangel", "Prof. Santángel")],
   blum: [
-    { text: "A rumpled man with chalk on both sleeves is patting his pockets with growing alarm. A pair of glasses sits on top of his head." },
+    { text: "A rumpled man with chalk on both sleeves is patting his pockets with growing alarm. A pair of gold-rimmed glasses sits on his nose." },
     { say: "blum", alias: "Man with chalk on his sleeves", text: "\"Ah. Hello. Ezra Blum, Probability and Game Theory. You haven't seen my glasses? No. Of course not. Why would you?\"" },
     LEARN("blum_1"),
     MET("blum", "Dr. Blum")],
@@ -1371,8 +1371,8 @@ scene("talk_blum_day2", {
     { say: "blum", text: "\"Orientation! Very efficient. I lost my notes after the second slide and gave a much better talk. Where was I? Doesn't matter. Next Tuesday is mine: Probability and Game Theory.\"" },
     LEARN("blum_habit"),
     { choice: [
-      { text: "\"Your glasses are on your head, Dr. Blum.\"", when: NF("talk_blum_glasses"), steps: [
-        { text: "He reaches up, finds them, and looks at them with enormous affection, as if they had come home on their own." },
+      { text: "\"Your glasses are on your nose, Dr. Blum.\"", when: NF("talk_blum_glasses"), steps: [
+        { text: "He reaches up, finds them, takes them off and looks at them with enormous affection, as if they had come home on their own." },
         { say: "blum", text: "\"So they are. Thank you. You'd be amazed how few people tell me. I think they find it charming. It is not charming. It is Tuesday.\"" },
         LEARN("blum_like_4"),
         AFF("blum", 1, "Kindly pointed out where his glasses were"), { flag: "talk_blum_glasses" },

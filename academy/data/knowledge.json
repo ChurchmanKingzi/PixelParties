@@ -19002,7 +19002,7 @@
   "blum_1": {
    "who": "blum",
    "cat": "trait",
-   "text": "His glasses are always on his head.",
+   "text": "His glasses are always on his nose, usually while he is looking for them.",
    "deep": false,
    "how": "First lecture.",
    "sources": [
@@ -19154,7 +19154,7 @@
      "day": 2,
      "how": "told",
      "learner": "rowan",
-     "cond": "Option „Your glasses are on your head, Dr. Blum.“",
+     "cond": "Option „Your glasses are on your nose, Dr. Blum.“",
      "note": "Runde 10: wiederhergestellt"
     }
    ]
@@ -75030,7 +75030,7 @@
   "maisie_x_table_tech": {
    "who": "maisie",
    "cat": "trait",
-   "text": "She is a table tech on the Auxiliary track and wears the black jacket, often knotted round her waist.",
+   "text": "She is a table tech on the Auxiliary track and wears the black jacket open over her overalls, sleeves shoved up.",
    "deep": false,
    "how": "",
    "sources": [
@@ -89292,7 +89292,7 @@
   "lilia_x_looks": {
    "who": "lilia",
    "cat": "body",
-   "text": "In the team photo she smiles straight into the lens, the same smile as on the Pro League poster, and her eyes are somewhere past the camera: long dark-blue hair under a gold circlet, red jacket, captain's armband.",
+   "text": "In the team photo she smiles straight into the lens, the same smile as on the Pro League poster, and her eyes are somewhere past the camera: long dark-blue hair under a gold circlet, red jacket, pale-blue tie.",
    "deep": false,
    "how": "",
    "sources": [

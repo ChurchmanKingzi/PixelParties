@@ -1036,7 +1036,7 @@ scene("post_inya", {
 scene("ferry_tomi", {
   steps: [
     { when: (s)=>!!s.flags["met_tomi"], jump: "again" },
-    { text: "He is small and quick, a yellow bandana knotted over spiky black hair, a canvas bag of binders at his hip. He has the cheerful, unhurried eyes of someone who is already counting what you have in your pockets." },
+    { text: "He is small and quick, a yellow bandana knotted over spiky blue-black hair, a canvas bag of binders at his hip. He has the cheerful, unhurried eyes of someone who is already counting what you have in your pockets." },
     { text: "He is sitting on the back of a bench rather than the seat, so that he can see the whole saloon at once. A pencil is tucked behind one ear. Another is in his hand. A third, you suspect, is somewhere about his person." },
     { text: "On his knee lies a binder, open to a page of tight columns of names and figures. People keep leaning in, whispering, and leaning out again, having parted with something." },
     LEARN("tomi_1"),
@@ -2883,7 +2883,7 @@ scene("isle_anni", {
     { when: (s)=>!!s.flags["met_anni"], say: "anni", text: "\"The ferry came to nineteen. I handed the list in at the porter's lodge.\" Her mouth goes thin. \"He said 'thank you, miss,' and put it under a mug.\"" },
     MET("anni", "Anneliese Brandt"),
     { show: "hana" },
-    { text: "Through the open door you can see a round table under a ring of lights, and beside it a young woman with a sleek black bob and red-framed glasses, standing by a high-backed chair." },
+    { text: "Through the open door you can see a round table under a ring of lights, and beside it a young woman with a sleek indigo-black bob and red-framed glasses, standing by a high-backed chair." },
     { say: "anni", text: "\"That is Ms Kirishima. Rules and Judging. I have been watching her for forty minutes, and I have not written anything down for ten.\"" },
     { say: "anni", text: "\"She told a boy not to narrate his emotions. He was crying at the time. He stopped. I should very much like to know how that is done.\"" },
     LEARN("hana_1", "anni_x_admires_hana"),

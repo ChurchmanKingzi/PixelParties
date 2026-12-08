@@ -701,7 +701,7 @@ scene("placement_duel", {
       text: "Upper years fill the benches along the sides. Forty strangers, and every one of them looks at the feature table first. They are, in their way, the first people who have ever looked at your hands."
     },
     { enter: "hana" },
-    { text: "A young woman in a pencil skirt, with a sleek black bob, red-framed glasses and a slim black brace on her right wrist stands at the judge's chair." },
+    { text: "A young woman in a pencil skirt, with a sleek indigo-black bob, red-framed glasses and a slim black brace on her right wrist stands at the judge's chair." },
     LEARN("hana_3"),
     { show: "zeynep" },
     { text: "A slim, straight-backed girl with short black hair and one silver-white lock at the front stands behind a table at the side with a stamp the size of her fist and the expression of someone who has never once misfiled anything." },
@@ -1242,7 +1242,7 @@ scene("welcome_supper", {
     { label: "opt_7" },
     { show: "inya" },
     {
-      text: "A small girl with long mint-green hair in two tails is sitting cross-legged on a bench, an oversized hoodie round her like a tent. She sees you coming. Her eyes narrow."
+      text: "A small girl with long mint-green hair in two tails is sitting cross-legged on a bench, an oversized hoodie bunched up under her red jacket. She sees you coming. Her eyes narrow."
     },
     { say: "inya", text: "\"Don't sit here to be nice.\"" },
     LEARN("inya_x_suspects_niceness"),

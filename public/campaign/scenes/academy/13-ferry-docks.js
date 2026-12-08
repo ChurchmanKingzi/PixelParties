@@ -195,7 +195,7 @@ scene("ferry_docks", {
     { enter: "cati" },
     { text: "At the mooring bollard an old man with a face like driftwood is checking the lines with the minute, unhurried care of someone who has done it every day for forty years." },
     { show: "cati" },
-    { text: "A girl with a mail sack, bright-eyed, hair in two thick braids, is catching the bow rope as it sails across from the deck above." },
+    { text: "A girl with a mail sack, bright-eyed, her hair a mane of thick brown curls, is catching the bow rope as it sails across from the deck above." },
     LEARN("cati_3"),
     { say: "cati", alias: "???", text: "\"Got it! Got it, Captain! You've got the aim of a retired postman!\"" },
     { name: "Captain Stroud", text: "\"I AM a retired postman!\"" },

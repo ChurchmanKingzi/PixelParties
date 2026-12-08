@@ -957,7 +957,7 @@ SMALL5.priya = [
     LEARN("lilia_x_tryouts_exception")),
 ];
 MEET.priya = [
-  N("A long black braid, a leather archery guard on the left wrist, a red jacket with a blue collar and a gray-rimmed Battle Team pin."),
+  N("A long midnight-blue braid, a leather archery guard on the left wrist, a red jacket with a blue collar and a gray-rimmed Battle Team pin."),
   { say: "priya", alias: "Girl with an archer's wrist guard", text: "\"Priya Raman. Second year, Rare Hall, Battle Team reserve.\" A breath before the rest. \"You're the Wildcard. I'd assumed the online rank was soft. We'll see.\"" },
   LEARN("priya_1"),
   TELL("priya", "rowan_x_wildcard", "rowan_x_online_handle"),

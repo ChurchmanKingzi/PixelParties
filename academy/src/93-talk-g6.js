@@ -219,7 +219,7 @@ const INTRO = {
     LEARN("brant_2"),
   ],
   chuck: [
-    { text: "A wiry old man with wild white hair, a huge white mustache and round orange-tinted glasses is talking to nobody in particular, a mug of coffee in one quick, scarred sailor's hand." },
+    { text: "A wiry old man with wild white hair, bushy gray eyebrows and a huge white mustache that runs into a white beard is talking to nobody in particular, a mug of coffee in one quick, scarred sailor's hand." },
     { say: "chuck", alias: ALIAS("chuck"), text: "\"—and that's why you never trust a bowline tied by a dragon. Oh! Hello. You're new. Everybody's new this week; it's wonderful.\" He beams. \"Chuck. I made the game, mostly by accident.\"" },
     MET("chuck", "Chuck Kaboom"),
     { choice: [
