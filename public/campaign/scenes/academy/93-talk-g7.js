@@ -322,7 +322,7 @@ const CHAT = {
     "\"Bulk's at the back. A coin a card. Best deal on the island.\"",
     "\"Shop's open nine till eight, half past nine on Fridays, shut on Mondays.\"",
     "\"Sleeves. Have you got sleeves? Sleeve the thing.\"",
-    { when: (s) => s.day >= 6, t: "\"Old Grieve at the light pulled the Founder off the north shore, fifty years back. Half dead, they say.\" He pushes his glasses up. \"Ask either of them and you'll get two different stories. I've heard both. I sell neither.\"" },
+    { when: (s) => s.day >= 6, t: "\"Old Grieve at the light pulled the Founder off the north shore, forty-odd years back. Half dead, they say.\" He pushes his glasses up. \"Ask either of them and you'll get two different stories. I've heard both. I sell neither.\"" },
     "\"Hot one. Don't leave your deck box on a windowsill. Cards warp.\"",
   ],
   mika: [
