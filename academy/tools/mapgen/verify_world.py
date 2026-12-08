@@ -70,9 +70,17 @@ for k, M in MAPS.items():
         if (M['grid'][0] + DV[d][0], M['grid'][1] + DV[d][1]) != tuple(N['grid']):
             bad.append('%s: %s is not the %s neighbour on the grid' % (k, t, d))
         NB = BL[t]
-        opp = {'N': lambda x, y: (x, h - 1), 'S': lambda x, y: (x, 0), 'W': lambda x, y: (w - 1, y), 'E': lambda x, y: (0, y)}[d]
-        both = [c for c in edge[d] if not B[c[1]][c[0]] and not NB[opp(*c)[1]][opp(*c)[0]]]
-        one = [c for c in edge[d] if not B[c[1]][c[0]] and NB[opp(*c)[1]][opp(*c)[0]]]
+        # maps may differ in height (campus_west is longer): the far edge is the NEIGHBOUR's last row or column, and
+        # a west/east edge only pairs the rows both maps have. An open edge cell beyond the neighbour is an error.
+        nw, nh = N['w'], N['h']
+        opp = {'N': lambda x, y: (x, nh - 1), 'S': lambda x, y: (x, 0), 'W': lambda x, y: (nw - 1, y), 'E': lambda x, y: (0, y)}[d]
+        fits = (lambda c: c[0] < nw) if d in 'NS' else (lambda c: c[1] < nh)
+        over = [c for c in edge[d] if not fits(c) and not B[c[1]][c[0]]]
+        if over:
+            bad.append('%s: exit %s to %s is open beyond the neighbour at %s' % (k, d, t, over[:4]))
+        ed = [c for c in edge[d] if fits(c)]
+        both = [c for c in ed if not B[c[1]][c[0]] and not NB[opp(*c)[1]][opp(*c)[0]]]
+        one = [c for c in ed if not B[c[1]][c[0]] and NB[opp(*c)[1]][opp(*c)[0]]]
         if len(both) < 2:
             bad.append('%s: exit %s to %s has %d passable edge cells' % (k, d, t, len(both)))
         # both sides of an edge open the same cells. The first 22 maps are frozen: where one of THEM is open onto
@@ -130,9 +138,10 @@ for (c, r), k in sorted(cells.items()):
         t = cells.get((c + dc, r + dr))
         if not t:
             continue
-        pairs = [((w - 1, i), (0, i)) for i in range(h)] if d == 'E' else [((i, h - 1), (i, 0)) for i in range(w)]
+        tw, th = MAPS[t]['w'], MAPS[t]['h']
+        pairs = [((w - 1, i), (0, i)) for i in range(min(h, th))] if d == 'E' else [((i, h - 1), (i, 0)) for i in range(min(w, tw))]
         wa = [TR[k][p[1] * w + p[0]] < 2 for p, q in pairs]
-        wb = [TR[t][q[1] * w + q[0]] < 2 for p, q in pairs]
+        wb = [TR[t][q[1] * tw + q[0]] < 2 for p, q in pairs]
         # a shore or a bank may shift by up to two cells from one column to the next; a water cell facing no water at all has ended
         diff = [i for i in range(1, len(pairs) - 1) if (wa[i] and not any(wb[max(0, i - 2):i + 3])) or (wb[i] and not any(wa[max(0, i - 2):i + 3]))]
         if diff and k in FROZEN and t in FROZEN:
