@@ -134,8 +134,10 @@ const setLoc = (s, lid) => { s.location = lid; s.visited = s.visited || {}; s.vi
 
 // ── Karten-Schritte (fx) ──
 const FX = (fn) => ({ fx: fn });
-const CAM = (t, o) => FX((c) => c.cam(t, o));                     // Kamera zu einer Zelle (oder Figur)
-const BACK = () => FX((c) => c.cam());                            // Kamera zurück zum Anker (in der Tour: Tavita, er führt)
+// Kamera zu einer Zelle (oder Figur); die Gruppe sieht mit hin (c.gaze, engine.js cutGaze), sobald die Karte zu sehen ist
+const CAM = (t, o) => FX(async (c) => { await c.map(); c.gaze(t); return c.cam(t, o); });
+// Kamera zurück zum Anker (in der Tour: Tavita, er führt); die Gruppe sieht wieder zu ihm, er zu ihr
+const BACK = () => FX(async (c) => { await c.map(); c.gaze(null); return c.cam(); });
 const INSIDE = (bg) => FX((c) => c.conv(bg));                     // Innenraum als Gespräch mit Hintergrund
 const OUTSIDE = () => FX((c) => c.map());                         // zurück auf die Karte
 const LOOK = (map, from, to, max) => FX((c) => c.look(map, from, to, { max: max || 3 }));  // anderes Gebiet zeigen (ohne die Gruppe)
@@ -177,7 +179,7 @@ const WAYS = {
 // PRE_AT[k]: wer an Station k schon steht, bevor die Gruppe kommt (Personal, die anderen Häuser) – wird gesetzt, solange die Gruppe noch
 // im Gebiet davor ist, damit niemand vor ihren Augen auftaucht; beim Neuaufbau (SETUP) gleich mit.
 const PRE_AT = {
-  arcade: (c) => c.add([{ id: "cati", at: ["gate", 51, 18] }, { id: "imara", at: ["gate", 58, 26] }]),
+  arcade: (c) => c.add([{ id: "cati", at: ["gate", 49, 16] }, { id: "imara", at: ["gate", 58, 26] }]),
   lunch: async (c) => { await crowdIn(c, "pilar", RARE, "campus_core", [35, 16]); await crowdIn(c, "sebastian", TOWER, "campus_core", [60, 34]); },
   gym: (c) => crowdIn(c, "pilar", RARE, "campus_sw", [42, 16]),
   rare: (c) => crowdIn(c, "pilar", RARE, "gate", [27, 17]),
@@ -695,11 +697,11 @@ scene("or_s_arcade", { steps: [
   N("[[livvie|The girl with the clipboard]] is already reading the wall in rows, lips moving. She writes her name on three sheets in a row, then on a fourth, smaller."),
   T("tomi", `"She'll be on every sheet by Friday," says [[tomi|the boy in the yellow bandana]], admiringly.`), LEARN("livvie_1"),
   TH("Paid slips. Money for hours. I've got less of one than the other, so that's the kind of wall I need."),
-  T("tomi", `Low, at your elbow: "Book's open. Somebody from our lot goes missing before lunch: evens. Two coins gets you two."`),
+  T("tomi", `Low, at your elbow: "Book's open. Somebody from our lot goes missing before lunch: evens. Ten coins gets you ten."`),
   { choice: [
-    { text: "\"Two on 'somebody'.\"", when: (s) => (s.coins || 0) >= 2, steps: [ME(`"Two on 'somebody'."`), { coins: -2 }, { set: { ort_bet: "some" } },
+    { text: "\"Ten on 'somebody'.\"", when: (s) => (s.coins || 0) >= 10, steps: [ME(`"Ten on 'somebody'."`), { coins: -10 }, { set: { ort_bet: "some" } },
       T("tomi", `"A man of the world." The coins vanish. You never see where.`), LEARN("tomi_x_tour_book")] },
-    { text: "\"Two on 'nobody'.\"", when: (s) => (s.coins || 0) >= 2, steps: [ME(`"Two on 'nobody'."`), { coins: -2 }, { set: { ort_bet: "none" } },
+    { text: "\"Ten on 'nobody'.\"", when: (s) => (s.coins || 0) >= 10, steps: [ME(`"Ten on 'nobody'."`), { coins: -10 }, { set: { ort_bet: "none" } },
       T("tomi", `"An optimist. I love optimists. They pay for my shoes."`), N("His eyes flick, very briefly, toward [[ed|the boy in the battered hat]]."), LEARN("tomi_x_tour_book")] },
     { text: "\"I'm not betting on my own year.\"", steps: [ME(`"I'm not betting on my own year."`), T("tomi", `"Very noble. Very poor." He shrugs. "Book stays open."`)] },
     { text: "Read the yellow slips instead.", steps: [CAM([57, 27]), N("MAIL SORTING · FERRY DAYS · ASK C. AT THE WINDOW. KITCHEN HAND · THE COMMONS · ASK MAMA. STAGE CREW · ASK G. VILLALUZ. Someone has added: CAT SITTER?? in pencil."),
@@ -826,7 +828,7 @@ scene("or_s_arena", { steps: [
 // Tomis Buch: „jemand aus den Commons geht vor dem Mittag verloren“ (Ed ist auf den Sims gestiegen: das zählt für Tomi)
 scene("or_bet_settle", { steps: [
   { when: (s) => V(s, "ort_bet") === "none", jump: "lost" },
-  T("tomi", `"Somebody went missing before lunch. Up a wall counts." Two coins and two more appear in your palm. "Pleasure doing business. Tell your friends."`), { coins: 4 }, { set: { ort_bet: "paid" } }, { end: true },
+  T("tomi", `"Somebody went missing before lunch. Up a wall counts." Ten coins and ten more appear in your palm. "Pleasure doing business. Tell your friends."`), { coins: 20 }, { set: { ort_bet: "paid" } }, { end: true },
   { label: "lost" },
   T("tomi", `"Somebody went missing before lunch. Up a wall counts." He spreads his hands. "Ed. It's always Ed. I'd tell you I'm sorry, but I'd be lying, and I don't lie to customers."`), { set: { ort_bet: "paid" } }
 ] });
