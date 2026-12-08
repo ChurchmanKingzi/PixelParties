@@ -1,28 +1,36 @@
 ---
 id: date_pippa
-title: TODO
+title: Das Date mit Pippa
 day: 5
 time: "16:15"
-block: 
+block: Nachmittag
 strand: side
-duty: mandatory
+duty: branch
+thread: romance
 covers: [date_pippa, date_dance_pippa, date_after_pippa]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Das Date mit Pippa
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Pippa nimmt Rowan zur Golden Hour mit an die Tide Pools, wo die Felsen orange werden; er trägt den Reflektor und kann ihr die Kamera abnehmen, damit sie einmal selbst im Bild ist. Am Feuer holt er sie vom Rand in die Mitte, und auf der Düne legt sie die Kamera mit dem Objektiv nach unten in den Sand, um ohne sie zu reden.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur mit `romance_route` = pippa. Ereignis Tag 5, 16:15–17:45, wo Rowan gerade ist; setzt `date_pippa_met`, endet an der Bonfire Pit (`bf_attended`, „Mama said everybody carries one log“). Tanz (`date_dance_pippa`) aus `bf_dance`, Danach (`date_after_pippa`) aus `bf_embers`.
+- „Golden hour's in forty minutes, and it doesn't wait for anybody.“ Tide Pools am fernen Ende, Felsen „the color of marmalade“. Pippa fotografiert Rowan statt der Anemone: „You're always in the foreground lately.“ – „Nobody needs a picture of the photo girl.“
+- Wahl: Kamera nehmen („Your turn.“) → `date_pippa_photo` (Großvaters Kamera, Fokus links klemmt; Pippa lachend, Hände vorm Gesicht; „Nobody's ever —“; +3); Bilder zeigen lassen (scrollt auf dem „little screen“, Rowan ist „accidentally“ auf elf Bildern; +1); oder sie arbeiten lassen.
+- Mit Pippa-Date kommt Victoria in `bf_crowd` allein.
+- Tanz: Rowan gibt die Kamera Nathan („I'll guard it with my LIFE“, fotografiert seinen Daumen) oder tanzt mit Kamera (am Ende „Selfie. Don't tell anybody I said selfie.“). Pippa tanzt schlecht, Victoria ruft Anweisungen unter dem Schirm. „The middle's nice. Who knew.“
+- Danach auf der Düne: Mit `date_pippa_photo` sieht sie das Bild von sich („I'm in it. I'm never in it.“). Kamera lens-down. Ihre Angst: Den ganzen Tag hat sie gewartet, dass Rowan nach Victoria fragt (`pippa_fear`). Rowan: „I'm here with you. Not with anybody near you.“ (zweimal, „I'm a slow exposure“; +3) oder „Victoria who?“ (+2). Kuss → `date_kiss_pippa`, oder Hand nehmen. Rowan bringt sie zu Rare Hall; ein letztes Bild „for me as well“.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Weich, goldenes Licht, verlegen; Pippa redet über Licht wie über Freunde. Der Kern ist ihr Gefühl, immer nur am Rand zu stehen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Kamera: „little screen“, Scrollen und „Selfie“ passen nicht zur analogen Filmkamera ihres Großvaters (Bibel; in ToD „It's got film in“, Entwicklung dauert eine Woche).
+- Uhrzeit: In ToD sagt Pippa „Golden hour's at six“, hier ist sie bei 16:15 „in forty minutes“.
+- „Nobody's ever —“ / „Nobody had before“ ignoriert, dass Rowan sie mit `tod_pippa_photo` (ToD) oder `pippa_photographed` (Ankunft) schon fotografiert hat; `tod_pippa_golden_hour` (Verabredung „Tomorrow, golden hour“) wird nicht aufgegriffen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

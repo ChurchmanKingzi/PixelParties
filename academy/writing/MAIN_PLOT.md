@@ -48,5 +48,26 @@ Noch nicht geschrieben: Unterricht und Noten, Freshman Cup (Tag 19–20), die ü
 
 ## Arc 1 „Keep Off“
 
-ARC1_OVERVIEW
+**Prämisse.** Umbra House, das geschlossene vierte Haus der Akademie, wird dieses Jahr wiederbelebt und renoviert (Handwerker werktags 07–15 Uhr, nur außen: „Inside's Mr. Kaboom's"). Vor neun Jahren, an einem Donnerstag, dem 13. Oktober, ging Hausvorsteher Hale mit acht Umbra-Schülern los; niemand kam zurück. Offiziell: Höhleneinsturz. Viktor, Umbra-Erstsemester und Bruder eines der Verschwundenen (Dmitri), will hinein. Rowan wird – je nach Vertrauen – sein Begleiter, sein Deckmantel oder sein Verräter. Der Arc endet an der Tür im Keller und mit einem Termin bei Silas in Raum 9 (Sonntag, Tag 28).
+
+**Die vier Bewegungen**
+- **I „Closed" (Tag 3–7, offen bis ~26):** Lore-Stunde (Tag 3) und Design-Stunde (Tag 5) setzen das Thema; Erkundung frei wählbar: Zaun, Jahrbuch (31 Gesichter, 8 ausgeschnitten + Hausvorsteher; Courier-Index „survey party delayed by weather"), Konservierung (Tariq), Pfarrer-Spaziergänge, Ed und Teobalt am Zaun, Chuck auf dem Dach (Tag 5–22), Mulligan (Tag 6–20), Pfandleihe (Stub Sa 15. Okt.: die „four on the Saturday boat" sind die übrigen Umbras).
+- **II „Rope" (Tag 7–14):** Seilnacht mit Viktor (Tag 7/8) bzw. Schlucht (Tag 8); Folge: Müdigkeit oder Handgelenk (`umb_viktor_wrist` als Rückfallpfad). Silas' Lampe, Schlösser, Ausrutscher; zweiter Gang (Tag 9–14). Ab Tag 10 Lore-Hinweis, Rowans Deckung im Unterricht (`umb_cover`), Einladung, Hales Tagebuch („Tomorrow, the crossing. Imogen will keep the time and hold the line. If I am right, they are not pictures." – zwölf Seiten fehlen, Paket kam vor drei Jahren).
+- **III „Inside" (Tag 13–23):** Feld (13), Ruinen-Nacht (15–17), Ashdown danach (= Imogen, Hales Doktorandin, „He was my teacher"), Teobalts Liste, Spülküche (18–21), Eds zweiter Gang, Noors Charter-Notiz (Jahr 3, „twelfth intake"), Geisterwache Tag 22 (draußen oder drinnen) mit Meldung an Tavita oder Schweigen am Tag 23, Sturm.
+- **IV „The Door" (Tag 24–26):** Sternenhinweis und -figur (24), Platte (25 vormittags), die Tür (25, 22:30), Morgen danach / Viktors Sonntag (26), letzter Abend.
+
+**Figuren.** Viktor (Antrieb, Bruder Dmitri), Silas (Schlüssel, ölt Schlösser; Schlüssel 9 und schwarzer Steinschlüssel am Leuchtturm-Ring; sitzt in Raum 9, dort hängt Viktors Kinderzeichnung), Tavita (Aufsicht/Regeln), Ashdown/Imogen (Zeugin, Narbe), Josie (= J. HART, Ex-Umbra), Chuck (Dach, Anwerbung offen), Ed, Teobalt, Noor, Mulligan, der Pfarrer, Tariq.
+
+**Spielerentscheidungen und Flags**
+- Vertrauen `viktor_trust`: zwei Ausflüge (`umb_rope_held` / `umb_second_walk` / `umb_ruins_night`) oder einer + `umb_covered_viktor`, ergänzend `aff_viktor` ≥ 5 + `umb_trust_extra`. `viktor_cut_off` sperrt alles.
+- Lügen gegenüber Silas (`umb_lied_silas`: Linse, Vorhängeschloss, Junge) und Tavita (`umb_lied_tavita`, `umb_tavita_wrote`, `umb_tavita_tea`); Meldung `told_tavita` schließt die Tür.
+- Jacke (`umb_took`) in der Spülküche; `umbra_entered`, `umb_lamp_seen`; Tür-Ablehnung `door_declined`.
+- Torbedingung Tür: Vertrauen + `umbra_entered` + `umb_lamp_seen`, ohne `told_tavita`/`door_declined`.
+
+**Fest am Ende von Akt 1:** Hale + acht Schüler sind fort, die „Höhleneinsturz"-Version ist brüchig; Gull Rock trägt neun Initialensätze (D.O. und A.H. mit zwei Strichen); Imogen hielt das Seil; Hale glaubte an ein „crossing"; Silas weiß mehr und hat den Termin gesetzt.
+**Offen:** was hinter der Tür liegt, ob die Bilder „keine Bilder" sind, die zwölf fehlenden Seiten, wer das Paket schickte, Chucks Anwerbung, Josies Nachtgeschichte (reserviert für `c_m6_josie_night`).
+
+**Bibelgrenzen (mustNotHint Akt 1):** nichts Kosmisches ausgesprochen; niemand verletzt außer dem Handgelenk; Portal nie als Tatsache; Hale nie lebend gezeigt; Charter bleibt Tradition; Chucks Anwerbung bleibt offen; Josies Nacht bleibt aufgespart.
+
+**Bekannte Brüche (siehe Bericht):** `umb_caught` wird nirgends gesetzt (Anhörung tot), `umb_took` vs. Tür-Dialog zur leeren Garderobe, `umb_tired_am` tot, Kinoabend Tag 25 kollidiert mit Kalender.
 
