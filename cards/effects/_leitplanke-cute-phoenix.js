@@ -50,6 +50,12 @@
 //                            (mahlt 3) ruhen
 //    vogelTodLohnt           Bird wird proaktiv nur getötet, wenn danach 2 Handkarten für den Phoenix bleiben
 //    bewertung               gerade Handkartenzahl ≥ 2 (Futter für Phoenix/Bird) ist etwas wert
+//    Phoenix auf der Hand    (Spielgestalter 8.12.2026: Mini warf mit Summoning Magic 3 den beschwörbaren Phoenix ab, um
+//                            Bird zu holen) Liegt ein beschwörbarer Phoenix auf der Hand, hat er Vorrang: kein Mini-
+//                            und kein Bird-Vorrang, Mini ruht, solange sie nur mit dem Phoenix bezahlen könnte, ihre
+//                            Sofort-Beschwörung des Birds unterbleibt in dem Fall, und der Phoenix ist als Abwurf tabu
+//                            (ABWURF_PHOENIX_HAND), außer es liegt eine zweite Kopie auf der Hand
+//    handwert                Elixir of Quickness bei dünnem Deck: ruht ohnehin (veto) — dann nur noch Futter (8)
 //    antwort                 Phoenix-Wiederbelebung fast immer: nur nicht, wenn die zwei billigsten Handkarten
 //                            nach gelernten Werten zusammen mehr als PHOENIX_WIEDERBELEBUNG_WERT wert sind
 // ═══════════════════════════════════════════
@@ -86,7 +92,9 @@ const ABWURF_BIRD_TOETEN = -80;   // Skull Necklace, der jetzt den eigenen Bird 
 const ABWURF_AUFHEBEN = 45;       // Skull Necklace / Bird / beschwörbarer Phoenix für den Plan behalten
 const ABWURF_EFFEKT = -15;        // Karte mit eigenem Abwurf-Effekt
 const ABWURF_NEUE_KREATUR = -10;  // Kreatur ohne Kopie in der Ablage (Phoenix-/Gravedigger-Schaden)
-const ABWURF_ZONE_BESETZT = 80;   // Cute Dog als Kosten des Birds: er nähme dem Phoenix die Zone
+const ABWURF_ZONE_BESETZT = 80;
+const ABWURF_PHOENIX_HAND = 300;   // der einzige beschwörbare Phoenix auf der Hand: nie als Kosten, solange es andere Karten gibt
+const ZIEH_TRANK_DUENN_WERT = 8;   // Elixir of Quickness, wenn er wegen dünnen Decks ruht   // Cute Dog als Kosten des Birds: er nähme dem Phoenix die Zone
 
 // Deck-Ausdünnen (Spielgestalter-Vorgabe): Zieh-/Abwurf-Effekte nur, solange das eigene Deck ÜBER 25 Karten hat — oder
 // wenn die abgeworfenen Karten NEUE Kreaturen für Phoenix' Zählung sind bzw. einen eigenen Abwurf-Effekt haben.
@@ -190,6 +198,15 @@ function phoenixGesucht(engine, pi) {
   if (ps && !engine._inMctsSim) ps._lpPhoenixGesucht = (ps._lpPhoenixGesucht || 0) + 1;
 }
 /** Ein Phoenix auf der Hand, der beschworen werden kann, ist die Siegbedingung — sonst totes Gewicht. */
+/** Liegt ein Phoenix auf der Hand, den ein eigener Held beschwören kann (und noch keiner draußen)? Dann kommt ER, nicht der Bird. */
+function phoenixAufHand(engine, pi) {
+  const hand = engine.gs.players[pi]?.hand || [];
+  return hand.includes(PHOENIX) && !phoenixDraussen(engine, pi) && phoenixStufeErreichbar(engine, pi);
+}
+/** Handkarten außer Phoenix (und außer der gerade aufgelösten Karte) — womit Kosten ohne den Phoenix bezahlt werden können. */
+function handOhnePhoenix(engine, pi) {
+  return handOhneAufloesende(engine, pi) - anzahl(engine.gs.players[pi]?.hand, PHOENIX);
+}
 function phoenixSuchenLohnt(engine, pi) {
   const hand = engine.gs.players[pi]?.hand || [];
   return !phoenixDraussen(engine, pi) && !hand.includes(PHOENIX) && phoenixStufeErreichbar(engine, pi) && phoenixSucheErlaubt(engine, pi);
@@ -224,6 +241,7 @@ function vorrang(engine, pi, aktion) {
   if (aktion?.art === 'heldEffekt') {
     // Mini: 1 Karte für die Suche, 1 für die sofortige Beschwörung — Bird schon im ersten Zug.
     if (name !== MINI || phoenixDraussen(engine, pi) || handOhneAufloesende(engine, pi) < 2) return 0;
+    if (phoenixAufHand(engine, pi)) return 0;   // der Phoenix der Hand kommt selbst — Mini nicht vorziehen
     const ps = engine.gs.players[pi];
     const hi = Number.isInteger(aktion.heroIdx) ? aktion.heroIdx : miniIndex(engine, pi);
     if (phoenixSuchenLohnt(engine, pi) && (ps.mainDeck || []).includes(PHOENIX) && heldKannBeschwoeren(engine, pi, hi, PHOENIX)) return VORRANG_MINI;
@@ -233,7 +251,7 @@ function vorrang(engine, pi, aktion) {
   }
   if (aktion?.art === 'karte') {
     if (name === PHOENIX && !phoenixDraussen(engine, pi)) return VORRANG_PHOENIX;
-    if (name === BIRD && birdWegOffen(engine, pi)
+    if (name === BIRD && birdWegOffen(engine, pi) && !phoenixAufHand(engine, pi)
         && eigene(engine, pi, BIRD).length === 0
         && handOhneAufloesende(engine, pi) - 1 >= BIRD_KOSTEN) return VORRANG_BIRD;   // Bird selbst verlässt die Hand
     if (name === GRAVEDIGGER) {
@@ -248,8 +266,10 @@ function vorrang(engine, pi, aktion) {
 
 // ── Veto: Deck nicht leerziehen ───────────────────────────────────
 function veto(engine, pi, aktion) {
-  if (!deckDuenn(engine, pi)) return false;
   const name = aktion?.cardName;
+  // Mini bezahlt die Suche mit einer Handkarte — nie mit dem beschwörbaren Phoenix.
+  if (aktion?.art === 'heldEffekt' && name === MINI && phoenixAufHand(engine, pi) && handOhnePhoenix(engine, pi) < 1) return true;
+  if (!deckDuenn(engine, pi)) return false;
   const hand = engine.gs.players[pi]?.hand || [];
   if (aktion?.art === 'trank') return ZIEH_TRAENKE.has(name);
   if (aktion?.art === 'karte') return name === CAT;   // Cute Cat mahlt 3 Karten
@@ -263,6 +283,12 @@ function veto(engine, pi, aktion) {
 }
 
 // ── Stellung: gerade Handkartenzahl ≥ 2 ───────────────────────────
+// ── Handwert: ruhender Zieh-Trank ─────────────────────────────────
+function handwert(engine, pi, name) {
+  if (ZIEH_TRAENKE.has(name) && deckDuenn(engine, pi)) return ZIEH_TRANK_DUENN_WERT;
+  return undefined;
+}
+
 function bewertung(engine, pi) {
   const n = (engine.gs.players[pi]?.hand || []).length;
   return n >= 2 && n % 2 === 0 ? HAND_GERADE_BONUS : 0;
@@ -414,7 +440,10 @@ function abwurfWert(engine, pi, name, pd) {
   if (name === BIRD) return offen && eigene(engine, pi, BIRD).length === 0 ? ABWURF_AUFHEBEN : neueKreatur;
   // Gravedigger Slap ist (mit Fighting 2) der schnellste Bird-Killer — nicht als Kosten verheizen, solange der Bird-Weg offen ist.
   if (name === GRAVEDIGGER) return offen && !birdKosten && birdErreichbar(engine, pi) ? ABWURF_AUFHEBEN : 0;
-  if (name === PHOENIX) return phoenixStufeErreichbar(engine, pi) && !phoenixDraussen(engine, pi) ? ABWURF_AUFHEBEN : neueKreatur;
+  if (name === PHOENIX) {
+    if (phoenixAufHand(engine, pi) && anzahl(ps.hand, PHOENIX) === 1) return ABWURF_PHOENIX_HAND;
+    return phoenixStufeErreichbar(engine, pi) && !phoenixDraussen(engine, pi) ? ABWURF_AUFHEBEN : neueKreatur;
+  }
   if (name === DOG) {
     if (birdKosten) return ABWURF_ZONE_BESETZT;
     const genutzt = ps._cuteDogDiscardSummonTurn === engine.gs.turn && ps._cuteDogDiscardSummonUsed;
@@ -580,6 +609,8 @@ function antwort(engine, pi, pd) {
   }
   if (istMiniBeschwoerung(pd)) {
     if (phoenixDraussen(engine, pi)) return undefined;
+    // Bird sofort beschwören kostet eine Karte: nicht, wenn dafür nur noch der beschwörbare Phoenix bliebe (der Bird selbst zählt nicht).
+    if (pd.showCard === BIRD && phoenixAufHand(engine, pi) && handOhnePhoenix(engine, pi) - 1 < 1) return { confirmed: false };
     // Phoenix sofort; Bird ebenso (Gratis-Beschwörung — töten lässt er sich auch später).
     return { confirmed: true };
   }
@@ -613,6 +644,7 @@ module.exports = {
   zielAnpassen,
   abwurfWert,
   veto,
+  handwert,
   bewertung,
   antwort,
   beansprucht,
@@ -621,5 +653,6 @@ module.exports = {
   zuToetenderBird,
   phoenixStufeErreichbar,
   phoenixSucheErlaubt,
+  phoenixAufHand,
   deckDuenn,
 };

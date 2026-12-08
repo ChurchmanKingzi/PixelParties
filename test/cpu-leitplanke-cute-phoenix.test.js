@@ -259,3 +259,37 @@ test('Phoenix-Wiederbelebung fast immer — nur nicht, wenn die zwei billigsten 
   e._cpuEstimateHandValue = (pi, n) => (n === 'Frolake' ? 120 : 90);
   assert.deepEqual(Leitplanken.antwort(e, 0, pd), { confirmed: false });
 });
+
+test('Beschwörbarer Phoenix auf der Hand: kein Mini-/Bird-Vorrang, Mini bezahlt nie mit ihm', () => {
+  // Spielgestalter 8.12.2026: Mini warf mit Summoning Magic 3 den Phoenix der Hand ab, um Bird zu holen.
+  const e = attrappe({ hand: [PHOENIX, 'Frolake'], phoenixStufe: true });
+  const mini = { art: 'heldEffekt', cardName: 'Cute Annoyance Mini', heroIdx: 1 };
+  assert.equal(Leitplanken.vorrang(e, 0, mini), 0, 'Mini nicht vorziehen');
+  assert.equal(Leitplanken.vorrang(e, 0, { art: 'karte', cardName: BIRD }), 0, 'Bird nicht vor dem Phoenix');
+  assert.equal(Leitplanken.vorrang(e, 0, { art: 'karte', cardName: PHOENIX }), 3);
+  assert.ok(!Leitplanken.veto(e, 0, mini), 'Frolake bezahlt die Suche');
+  assert.ok(Leitplanken.abwurfWert(e, 0, PHOENIX, {}) >= 300, 'Phoenix als Kosten tabu');
+  // Sofort-Beschwörung des gesuchten Birds: Frolake ist schon weg, nur noch der Phoenix könnte zahlen → ablehnen.
+  e.gs.players[0].hand = [PHOENIX, BIRD];
+  assert.deepEqual(Leitplanken.antwort(e, 0, { type: 'confirm', title: 'Cute Annoyance Mini', showCard: BIRD }), { confirmed: false });
+  e.gs.players[0].hand = [PHOENIX, BIRD, 'Fighting'];
+  assert.deepEqual(Leitplanken.antwort(e, 0, { type: 'confirm', title: 'Cute Annoyance Mini', showCard: BIRD }), { confirmed: true });
+  // Nur der Phoenix auf der Hand: Mini ruht.
+  e.gs.players[0].hand = [PHOENIX];
+  assert.ok(Leitplanken.veto(e, 0, mini));
+  // Zweite Kopie: eine davon darf gehen.
+  e.gs.players[0].hand = [PHOENIX, PHOENIX, 'Frolake'];
+  assert.ok(Leitplanken.abwurfWert(e, 0, PHOENIX, {}) < 300);
+  // Ohne Stufe 3 ist er (noch) nicht beschwörbar — dann gilt der alte Weg über Bird.
+  const ohne = attrappe({ hand: [PHOENIX, 'Frolake', 'Fighting'] });
+  assert.ok(!Leitplanken.veto(ohne, 0, mini));
+  assert.ok(Leitplanken.abwurfWert(ohne, 0, PHOENIX, {}) < 300);
+});
+
+test('Elixir of Quickness ruht bei dünnem Deck und ist dann nur noch Futter', () => {
+  const e = attrappe({ hand: ['Elixir of Quickness', 'Frolake'], deck: [PHOENIX, BIRD, ...Array(30).fill('Frolake')] });
+  assert.equal(Leitplanken.handwert(e, 0, 'Elixir of Quickness'), undefined, 'volles Deck: der Kartenvorteil zählt');
+  e.gs.players[0].mainDeck = [PHOENIX, BIRD, ...Array(20).fill('Frolake')];
+  assert.ok(Leitplanken.veto(e, 0, { art: 'trank', cardName: 'Elixir of Quickness' }));
+  assert.ok(Leitplanken.handwert(e, 0, 'Elixir of Quickness') < 15);
+});
