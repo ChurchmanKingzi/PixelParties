@@ -517,10 +517,12 @@ const CHAT = {
 // Szene einer Stufe: Kennenlernen (falls nötig) → Text der Stufe → Flag; beim zweiten Mal: Tag 1 die again-Schritte, ab Tag 2 eine
 // Zeile aus again (Pool-Zeilen dieser Stufe) und CHAT[id], reihum
 const DAY1 = ["post_placement", "evening1"];
-function TALK(id, ep, main, again) {
-  const F = "talk_" + id + "_" + ep + "_seen";
+// Ortsfassung (99-talk-route.js): TALK(id, ep, main, again, lid) legt talk_<id>_<ep>@<lid> an, gleiches Gerüst (Kennenlernen über INTRO,
+// eigenes Flag talk_<id>_<ep>@<lid>_seen, Wiedersehen über again + CHAT). Heimatort der Grundfassung: STORY.talkHome.<id>_<ep>.
+function TALK(id, ep, main, again, lid) {
+  const K = "talk_" + id + "_" + ep + (lid ? "@" + lid : ""), F = K + "_seen";
   const rep = DAY1.indexOf(ep) >= 0 ? again : ROT(id, (again || []).concat(CHAT[id] || []));
-  scene("talk_" + id + "_" + ep, { steps: [
+  scene(K, { steps: [
     { when: (s) => !s.flags["met_" + id], jump: "meet" },
     { when: (s) => !!s.flags[F], jump: "again" },
     { label: "main" },
@@ -599,6 +601,31 @@ TALK("baraka", "day2", [
       SAY("baraka", "\"That's what they all say. Then they tell me what really happened.\" A slow, unbothered smile. \"I'll be here.\"") ] } ] },
   TIPSTEP("baraka", "c", (x) => Q(x.t) + " A slow blink. " + Q(x.p || "Eat before you go."), ["board", "orient"]),
 ], ["\"Overhand. I'm watching.\""]);
+
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt am Infirmary-Schalter; an jedem anderen Ort des Tages ein eigenes Gespräch
+STORY.talkHome.baraka_day2 = ["infirmary"];
+TALK("baraka", "day2", [
+  TXT("At the pool Baraka stands at the edge of the deep end with a stopwatch he isn't using, counting a first-year's lengths under his breath. The water is busy with first-years who have found the pool before they have found their classrooms."),
+  SAY("baraka", "\"First free afternoon. They all come to the water. Half of them can swim.\" A slow blink. \"I watch the other half.\""),
+  SAY("baraka", "\"Hours of walking in the sun, then straight into cold water. Then they wonder why their legs cramp.\" He doesn't take his eyes off the lanes. \"Drink first. Swim second.\""),
+  { choice: [
+    { text: "\"Who are you counting?\"", steps: [
+      ME("\"Who are you counting?\""),
+      SAY("baraka", "\"The boy in lane three. Slow, but he hasn't stopped once.\" The ghost of a smile. \"Slow is fine. Keep going. That's the whole rule.\""),
+      LEARN("baraka_like_3") ] },
+    { text: "Jog round the deck to fetch a float for the boy in lane three.", steps: [
+      TXT("You are three steps along the wet tiles before you hear it: not a shout. A lowered voice."),
+      SAY("baraka", "\"Walk.\" Then, quieter, once you have: \"Kind thought. Wrong feet. The deck has put more people in my infirmary than the water has.\""),
+      LEARN("baraka_dislike_1"),
+      AFF("baraka", -1, "Ran on the deck, trying to help.") ] },
+    { text: "Stand beside him and count the lengths too, quietly.", steps: [
+      TXT("You count. He counts. Neither of you says a number out loud until the boy in lane three touches the wall and hangs there, grinning."),
+      SAY("baraka", "\"Twelve.\" A nod, as if you had passed something. \"Good company doesn't talk over the water. You'd do on a night shift.\""),
+      LEARN("baraka_like_7"),
+      NOTE("baraka", "Stands safety at the pool in the afternoons and counts the slow swimmers' lengths under his breath."),
+      AFF("baraka", 2, "Counted the lengths with me, quietly.") ] } ] },
+  TIPSTEP("baraka", "c", (x) => Q(x.t) + " A slow blink. " + Q(x.p || "Eat before you go."), ["board", "orient"]),
+], ["\"Walk on the deck. Swim in the water. Not the other way round.\""], "pool");
 
 TALK("baraka", "classes", [
   SAY("baraka", "\"Wednesday is the worst day for the infirmary. Lore in the morning makes people faint from boredom, and Table Practicum at midday makes them faint from nerves.\"", DAY(3)),
@@ -706,6 +733,29 @@ TALK("sebastian", "day2", [
       NOTE("sebastian", "Agrees with you first and refuses you second; you notice which it was halfway down the corridor."), LEARN("sebastian_x_warm_refusal") ] } ] },
 ], ["\"Noon, the right form, at the permits desk. I'll be delighted.\""]);
 
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt am Permits-Schalter im Council Room; am Board ein eigenes Gespräch
+STORY.talkHome.sebastian_day2 = ["council_room"];
+TALK("sebastian", "day2", [
+  TXT("Sebastian stands at the edge of the Quad watching the ladder board, hands clasped behind him, the council sash catching the afternoon light. He has the composed air of a man who has just walked the Tower's first-years round the campus and lost none of them."),
+  SAY("sebastian", "\"Four hours showing the Tower its own buildings. Every door, by invitation.\" A single dimple. \"Afterward I come back to the board. It's restful. Everything on it is in order.\""),
+  SAY("sebastian", (s) => "\"" + UP(RANKWORDS(s)) + ", in your case.\" He doesn't look at the board to check. \"I read it once this morning. I don't need to read it twice.\"", RANKED),
+  { choice: [
+    { text: "\"How was the Tower's tour?\"", steps: [
+      ME("\"How was the Tower's tour?\""),
+      SAY("sebastian", "\"Orderly. Nobody lost, nobody late. One boy asked where the gray collars eat.\" A pause, exactly long enough. \"I told him: elsewhere.\"") ] },
+    { text: "\"You're the council president, aren't you?\"", steps: [
+      ME("\"You're the council president, aren't you?\""),
+      SAY("sebastian", "\"Vice-president.\" Warmly, at once, as if correcting a typo for you. The smile does not move at all. \"A common mistake. Nobody makes it twice.\""),
+      AFF("sebastian", -1, "Called me president.") ] },
+    { text: "\"If you were me, who would you challenge first?\"", steps: [
+      ME("\"If you were me, who would you challenge first?\""),
+      SAY("sebastian", "He considers you properly, perhaps for the first time. \"Nobody asks before. They ask after, when it's gone wrong and they want it stamped.\""),
+      SAY("sebastian", "He turns to the board. \"Somebody just above you who has never lost in public. The first loss teaches them more than it teaches you, and they remember who was polite about it.\""),
+      LEARN("sebastian_like_2"),
+      NOTE("sebastian", "Likes to be asked for advice before a decision, not after. Advised challenging someone just above you who has never lost in public."),
+      AFF("sebastian", 2, "Asked my advice before deciding.") ] } ] },
+], ["\"The board doesn't change when you look at it twice. I find that a comfort.\""], "quad");
+
 TALK("sebastian", "classes", [
   SAY("sebastian", "\"Your first lectures. I hope Lore and History didn't put you to sleep. It put me to sleep in my first year, and I sat in the front row so that nobody would notice.\"", DAY(3)),
   SAY("sebastian", "\"Friday. Your first week of lectures done, and a bonfire at the Commons tonight. The council permitted it, naturally. I signed it myself.\"", DAY(5)),
@@ -803,6 +853,30 @@ TALK("felix", "day2", [
       SAY("felix", "\"Nobody does, the first week. The island's too loud. Come back when it's gone quiet.\"") ] } ] }
 ], ["\"Still the same green. It'll wear off by Friday.\""]);
 
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt in der Student Lounge; abends am Wandbild ein eigenes Gespräch
+STORY.talkHome.felix_day2 = ["student_lounge"];
+TALK("felix", "day2", [
+  TXT("In the Rare common room Felix is up a stepladder in front of the big mural, touching up a sea serpent's eye by lamplight with a brush no wider than a matchstick."),
+  LEARN("felix_2"),
+  SAY("felix", "\"Don't mind me. The serpent's been looking slightly to the left for a year, and tonight it started to bother me.\""),
+  SAY("felix", "\"First night the room's full. Everybody sits under it and nobody looks up.\" He dabs. \"That's fine. It's looking at them.\""),
+  { choice: [
+    { text: "\"What color is the eye?\"", steps: [
+      ME("\"What color is the eye?\""),
+      SAY("felix", "\"Tonight? Bottle green with a bit of lamp in it.\" He holds the brush up to the light. \"Tomorrow it'll be a different green. The paint doesn't change. The room does.\"") ] },
+    { text: "\"What does the serpent mean?\"", steps: [
+      ME("\"What does the serpent mean?\""),
+      SAY("felix", "\"Mean?\" He thinks about it honestly, brush in the air. \"It means it's green. And hungry. And late for something.\" A small sigh. \"Ask me the color next time. I'm better at colors.\""),
+      LEARN("felix_dislike_2"),
+      AFF("felix", -1, "Asked what the serpent means.") ] },
+    { text: "Sit on the arm of a sofa and watch him work, without talking.", steps: [
+      TXT("You watch. He works. After a while he starts humming, very quietly, which you suspect he doesn't know he does."),
+      SAY("felix", "\"That's nice. People usually talk. You just watched.\" He climbs down a step. \"Look. Now it's looking at you.\" It is."),
+      LEARN("felix_like_2"),
+      NOTE("felix", "Painted the serpent mural in the Rare common room; likes being watched while he works, as long as nobody talks."),
+      AFF("felix", 2, "Watched me paint without talking.") ] } ] },
+], ["\"It's still looking to the left. I give up. No, I don't.\""], "rare_common_room");
+
 TALK("felix", "classes", [
   TXT("In the Design Lab Felix is inking a card frame with a brush the width of an eyelash, while a girl in pajamas sleeps upright at the next desk, over a cutting mat.", AT6("felix", "lab")),
   SAY("felix", "\"Wren. My designer. She hasn't slept since Sunday. I'm the only one she listens to about it, and only after midnight.\" He lowers his voice. \"First week of classes. The Lab smells of ink and panic. It's my favorite smell.\"", AT6("felix", "lab")),
@@ -881,6 +955,50 @@ TALK("gani", "day2", [
       SAY("gani", "\"Ask me that again and I'll love you forever.\" He tilts a lens a hair. \"Flat and flickering is what a hologram is. My job is making you forget it.\""),
       AFF("gani", 1, "You asked how it works."), LEARN("gani_like_7") ] } ] }
 ], [{ t: "\"Standing by. Not for you. Generally.\"", learn: LEARN("gani_habit") }]);
+
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt morgens in den Trial Domes; Arena-Rig und Theater-Kabine je ein eigenes Gespräch
+STORY.talkHome.gani_day2 = ["trial_dome"];
+TALK("gani", "day2", [
+  TXT("Up on the rigging platform at the edge of the Great Arena, Gani has one hand on a lighting desk and the other pressed to his headset. Below him the Battle Team's first practice of the term is underway, and Heroes three stories tall wink in and out over the table."),
+  SAY("gani", "\"Standing by. Go.\" A Hero blooms into light. To you, without looking round: \"First practice of the year. They play, I make it enormous, and nobody in the stands remembers there's a rig.\""),
+  SAY("gani", "\"You're on my platform, by the way. Nobody's allowed up here.\" A beat. \"You're quiet, so I'll allow it. Stay behind the yellow tape.\""),
+  { choice: [
+    { text: "Lean over the rail and call down to the stands that the lights look amazing.", steps: [
+      TXT("Thirty faces in the stands turn up toward the platform. So does a Hero, briefly, because Gani has flinched."),
+      SAY("gani", "\"Thank you,\" he whispers, crouched below the rail. \"Truly. On the headset, next time. Up here nobody's supposed to know there's anybody up here.\""),
+      LEARN("gani_like_3"),
+      AFF("gani", -1, "Thanked me out loud in front of the stands.") ] },
+    { text: "Coil the loose cable at your feet, over and under, the way stage crews do.", steps: [
+      TXT("You coil it: over, under, over, under, no twists. He watches the last three loops out of the corner of his eye."),
+      SAY("gani", "\"Over-under.\" He sounds almost moved. \"Do you know how many people coil a cable round their elbow? It kinks. It remembers. It never forgives.\""),
+      LEARN("gani_like_1"),
+      NOTE("gani", "Notices who coils a cable properly, over and under, and remembers them."),
+      AFF("gani", 2, "Coiled a cable over-under on my platform.") ] },
+    { text: "\"Which one's the captain?\"", steps: [
+      ME("\"Which one's the captain?\""),
+      SAY("gani", "\"The one the light likes.\" He points with his chin, not taking his hand off the desk. \"I don't do names during a cue. Ask me after six.\"") ] } ] },
+  TIPSTEP("gani", "c", (x) => Q(x.t) + " Into the headset: \"Copy.\" To you: " + Q(x.p || "Early is on time."), ["board", "orient"]),
+], ["\"Behind the tape. Thank you. Standing by.\""], "great_arena");
+
+TALK("gani", "day2", [
+  TXT("In the Little Theater's booth Gani sits in the dark with the dimmer board glowing in front of him like a small city. Down on the bare stage a single work light stands on its pole."),
+  SAY("gani", "\"Shh. No, you're fine. Habit.\" He doesn't look up from the faders. \"I'm writing the levels for the first show of term. Every light on that stage, by number. It's the closest thing I have to a diary.\""),
+  SAY("gani", "\"Arena all afternoon, booth all evening. The arena's louder. The booth's mine.\""),
+  { choice: [
+    { text: "\"What's the first show?\"", steps: [
+      ME("\"What's the first show?\""),
+      SAY("gani", "\"Ask the director. I only know what it looks like.\" A small smile in the glow. \"It looks blue in the second half. Very blue. Don't tell anyone.\"") ] },
+    { text: "\"You'll ruin your eyes in here. Shall I find the light switch?\"", steps: [
+      ME("\"You'll ruin your eyes in here. Shall I find the light switch?\""),
+      SAY("gani", "\"No!\" Very fast, very quiet. \"The house lights are a cue. If they come up now, half the rig thinks the show's over.\" He breathes out. \"It's kind. It's very kind. Don't touch anything on the wall.\""),
+      AFF("gani", -1, "Offered to switch the lights on in the booth.") ] },
+    { text: "Sit on the step by the door and keep quiet while he works.", steps: [
+      TXT("You sit. The faders go up and down under his fingers. Down on the stage a light warms from nothing to gold and fades again."),
+      SAY("gani", "\"Early for nothing and quiet about it. That's the two best things in a theater.\" He nudges one fader. \"Watch the back wall. That's cue nine. Nobody's ever going to notice it.\""),
+      LEARN("gani_like_2"),
+      NOTE("gani", "In the evenings he writes the Little Theater's light levels in the booth, by number. Likes people who are early and quiet."),
+      AFF("gani", 2, "Sat quietly in the booth while I worked.") ] } ] },
+], ["\"Cue nine. Watch the back wall.\""], "theatre");
 
 TALK("gani", "classes", [
   TXT("Gani is going down the row of tables in the first Trial Dome with a soft cloth, polishing every lens twice.", AT6("gani", "domes")),
@@ -988,6 +1106,9 @@ TALK("lucas", "day2", [
   SAY("lucas", "\"And when you've finished, call the result to [[zeynep|the duty clerk with the stamp]] before you pack up. If it isn't stamped, it didn't happen.\""),
 ], ["\"Call me if it gets loud. It won't, mostly.\""]);
 
+// Heimatort der Grundfassung (99-talk-route.js): die Practice Tables; abends in der Rare-Hall-Lobby spielt die Abendregel (eve_lucas_day2)
+STORY.talkHome.lucas_day2 = ["duel_terraces"];
+
 TALK("lucas", "classes", [
   TXT("In the lunch queue at the Mess Lucas is holding an empty tray and looking at the hot counter as if it were a ruling he can't make.", AT6("lucas", "mess")),
   SAY("lucas", "\"What are you having?\" Entirely sincere, and slightly desperate. \"I'll have what you're having. Or... no. I'll wait.\"", AT6("lucas", "mess")),
@@ -1053,6 +1174,9 @@ TALK("tariq", "day2", [
     { text: "\"Is there really no list?\"", steps: [
       SAY("tariq", "\"Shelf C-14, binder seven. Look for yourself. Gloves.\" He watches you not move. \"Good instinct, or no curiosity? I'll decide by Friday.\""), LEARN("tariq_habit") ] } ] }
 ], ["\"Gloves. I'm not saying it a third time. I am, though.\""]);
+
+// Heimatort der Grundfassung (99-talk-route.js): das Kartenarchiv; abends in der Rare-Hall-Lobby spielt die Abendregel (eve_tariq_day2)
+STORY.talkHome.tariq_day2 = ["card_archive"];
 
 TALK("tariq", "classes", [
   SAY("tariq", "\"Lectures have started, so now everybody needs a reference. They come in asking for 'that card with the bird'. There are four hundred and twelve cards with birds.\""),
@@ -1197,6 +1321,34 @@ TALK("keoni", "day2", [
   SAY("keoni", "\"Classes tomorrow. First bell's at twenty to nine. Leave by half past eight; the Lecture Hall's farther than it looks.\"", (s) => s.minutes >= 900),
 ], [{ t: "\"Lose something? Crate under B8. Probably.\"", learn: LEARN("keoni_2") }]);
 
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt morgens im Design Lab; auf der Reihe ein eigenes Gespräch
+STORY.talkHome.keoni_day2 = ["design_lab"];
+TALK("keoni", "day2", [
+  TXT("On the boardwalk outside bungalow 8 Keoni has the row's lost-property crate pulled out from under the floor and is sorting it into piles: shoes, cards, chargers, mystery."),
+  SAY("keoni", "\"First full day on the row, and look. Two room keys, a sock with a name tag, and a binder with nobody's name in it.\" He holds the binder up. \"That one breaks my heart.\""),
+  NOTE("keoni", "Keeps the row's lost-property crate under bungalow 8 and remembers everything in it."),
+  LEARN("keoni_2"),
+  SAY("keoni", "\"The tours walk everybody round the whole island. Everybody drops something on the longest walk there is.\"", (s) => s.minutes < 1080),
+  SAY("keoni", "\"Evenings are when people notice. Somebody knocks at nine: have you seen my... Yes. It's in the crate. It's always in the crate.\"", (s) => s.minutes >= 1080),
+  { choice: [
+    { text: "\"My shutter catches. The left one: it sticks halfway, then it bangs.\"", steps: [
+      ME("\"My shutter catches. The left one: it sticks halfway, then it bangs.\""),
+      SAY("keoni", "\"Left one, halfway, sticks then bangs.\" He writes it on a pink slip without looking down. \"Perfect. You know how many people just say 'it's broken'? Can fix.\""),
+      LEARN("keoni_like_1", "keoni_habit"),
+      AFF("keoni", 1, "Told me exactly what broke.") ] },
+    { text: "\"Want a hand throwing out the junk?\"", steps: [
+      ME("\"Want a hand throwing out the junk?\""),
+      SAY("keoni", "\"Junk.\" He says it like a word in a language he doesn't like. \"Nothing in here's junk. It's waiting.\" He puts the binder back on top, very carefully."),
+      LEARN("keoni_dislike_2"),
+      AFF("keoni", -1, "Called the lost property junk.") ] },
+    { text: "Take one end of the crate and help him slide it back under the bungalow.", steps: [
+      TXT("You take one end. He takes the other. Neither of you says anything until it's back in its slot under the floor."),
+      SAY("keoni", "\"Help carrying, no questions.\" He knocks twice on the post. \"That's the good stuff.\""),
+      LEARN("keoni_like_2"),
+      AFF("keoni", 2, "Helped carry the crate, no questions.") ] } ] },
+  TIPSTEP("keoni", "c", (x) => Q(x.t) + " He knocks twice on the nearest post. " + Q(x.p || "Spread it down the row."), ["board", "orient"]),
+], ["\"Crate's back under B8. If it's yours, it's waiting.\""], "commons_beach");
+
 TALK("keoni", "classes", [
   SAY("keoni", "\"Third year, so I'm meant to be finishing cards. I'm making a box for them instead.\" A lopsided grin. \"It's a box. It counts.\"", AT6("keoni", "lab")),
   { when: AT6("keoni", "lab"), ...LEARN("keoni_5", "keoni_9") },
@@ -1328,6 +1480,33 @@ TALK("tavita", "day2", [
   TIPSTEP("tavita", "c", (x) => Q(x.t) + " He says it like a man reading a list out loud, because he is. " + Q(x.p || "Tell your row."), ["board"]),
 ], ["\"Eaten? Good. Quiet from ten.\""]);
 
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt morgens im Gym; abends auf der Laternenrunde ein eigenes Gespräch
+STORY.talkHome.tavita_day2 = ["gym"];
+TALK("tavita", "day2", [
+  TXT("A brass storm lantern comes along the gravel paths of the Quad, swinging low. Tavita is on his rounds, saying good night to every bench, occupied or not."),
+  LEARN("tavita_6"),
+  SAY("tavita", "\"Hello, hello. Long walk today. I counted you at every stop, and I counted you right every time. That's a good day.\"", (s) => !!(s.flags || {}).or_tour_done),
+  SAY("tavita", "\"Board in the morning, tour all day, and now everybody's out here looking at the board again in the dark.\" He lifts the lantern toward it. \"It doesn't change at night. I've checked.\""),
+  SAY("tavita", "\"Have you eaten? Properly? Mama's is open till half past ten.\"", (s) => s.minutes < 1260),
+  SAY("tavita", "\"Quiet from ten on the Row. Mama's rule. Out here the rule is mine: go home before the lantern has to walk you.\"", (s) => s.minutes >= 1260),
+  { choice: [
+    { text: "\"Why the lantern? The Quad has lamps.\"", steps: [
+      ME("\"Why the lantern? The Quad has lamps.\""),
+      SAY("tavita", "\"Lamps stay where they're put.\" He trims the wick with his thumb. \"A lantern goes where somebody's sitting in the dark. And people see it coming. That's half the job.\"") ] },
+    { text: "\"You should take a night off. Nobody would notice.\"", steps: [
+      ME("\"You should take a night off. Nobody would notice.\""),
+      SAY("tavita", "\"Somebody would.\" Not unkindly; slowly, like a door closing. \"That's the trouble with a night off. You only find out who afterward.\""),
+      AFF("tavita", -1, "Told me to take a night off.") ] },
+    { text: "\"Want company for the rest of the round?\"", steps: [
+      ME("\"Want company for the rest of the round?\""),
+      SAY("tavita", "\"The Quad, the Tower steps, and back.\" He holds the lantern lower, so that it lights your feet as well as his. \"Two people's worth of company, and I only brought one lantern. Good.\""),
+      TXT("You walk the long side of the Quad with him. He says good night to four benches and to a first-year asleep on the fifth, whom he wakes very gently and points toward home."),
+      LEARN("tavita_like_4"),
+      NOTE("tavita", "Walks his lantern round the Quad every night and wakes first-years asleep on the benches to send them home."),
+      AFF("tavita", 2, "Walked part of the round with me.") ] } ] },
+  TIPSTEP("tavita", "c", (x) => Q(x.t) + " He says it like a man reading a list out loud, because he is. " + Q(x.p || "Tell your row."), ["board", "orient"]),
+], ["\"Good night. Bed. The lantern's going the other way.\""], "quad");
+
 TALK("tavita", "classes", [
   SAY("tavita", "\"First week of lectures. Yesterday I carried a second-year to the infirmary because he wouldn't wake up. He was just tired.\" A slow smile. \"Nurse Moreau told me to put him down gently. I did. Then she told me to sit down.\" The smile widens. \"She's the only one who tells me to sit down.\""),
   LEARN("tavita_x_moreau_sit"),
@@ -1424,6 +1603,47 @@ TALK("brant", "day2", [
       SAY("brant", "He grins, pleased, and claps your shoulder a little too hard. \"See? You get it. You'll do fine here.\""),
       AFF("brant", 1, "You laughed at his joke.") ] } ] }
 ], [(s) => "\"" + RANKNAME(s) + ". Still here.\""]);
+
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt morgens am Board; Terraces und Rare-Hall-Lobby je ein eigenes Gespräch
+STORY.talkHome.brant_day2 = ["quad"];
+TALK("brant", "day2", [
+  TXT("Under the terrace awnings Brant has a practice table to himself, feet up on the second chair, a deck box turning over and over in his ringed fingers. Below him the terraces fill with first-years killing time between tour stops."),
+  SAY("brant", (s) => "\"" + RANKNAME(s) + ". On tour, are we? They show you the library and the fountain and the chair you'll never sit in.\" He waves at the table. \"This is the only stop that matters.\""),
+  SAY("brant", "\"Gray collars come down here at lunch thinking the terraces are free. The tables are free. The good ones aren't.\" The early laugh. \"Relax. It's a joke.\""),
+  LEARN("brant_habit"),
+  { choice: [
+    { text: "\"Is the other chair free?\"", steps: [
+      ME("\"Is the other chair free?\""),
+      SAY("brant", "\"Everything's free. It's a free country.\" He doesn't move his feet. \"Ask nicely, and I might think about it.\"") ] },
+    { text: "\"Are you on the Battle Team? You look like you would be.\"", steps: [
+      ME("\"Are you on the Battle Team? You look like you would be.\""),
+      TXT("The grin stays exactly where it is. Everything behind it goes somewhere else."),
+      SAY("brant", (s) => "\"Not this year.\" He takes his feet off the chair. \"Go and look at your fountain, " + RANKNAME(s) + ".\""),
+      AFF("brant", -1, "Asked if I was on the Battle Team.") ] },
+    { text: "\"What do you play?\"", steps: [
+      ME("\"What do you play?\""),
+      SAY("brant", "For half a second he looks almost surprised. Then he taps the deck box. \"Things that burn. Nobody asks.\" He sounds nearly pleased about it. \"Ask me again when you've got a deck worth burning.\""),
+      LEARN("brant_like_4"),
+      AFF("brant", 1, "Asked about my deck like I was a real player.") ] } ] },
+], [(s) => "\"" + RANKNAME(s) + ". Shouldn't you be on a tour?\""], "duel_terraces");
+
+TALK("brant", "day2", [
+  TXT("In the Rare Hall lobby Brant leans across the passage that goes up to the common room, one shoulder on each wall, so that anybody going up has to ask."),
+  SAY("brant", (s) => "\"Well. " + RANKNAME(s) + ", in blue country.\" He doesn't move. \"Visitors sign the book. There isn't a book.\" The early laugh. \"Relax. It's a joke.\""),
+  SAY("brant", "\"Up there's the good sofas and the mural, and a draft table nobody from the Row has ever sat at.\" His rings tap the wall. \"I like knowing who goes up.\""),
+  { choice: [
+    { text: "\"Nice chain. Is it a family thing?\"", steps: [
+      ME("\"Nice chain. Is it a family thing?\""),
+      SAY("brant", "His hand closes over it. \"It's a chain.\" The laugh comes, but late this time, and there's nothing in it. \"Go on up, if you're going.\""),
+      AFF("brant", -1, "Asked about the chain.") ] },
+    { text: "\"Excuse me. Can I get past?\"", steps: [
+      ME("\"Excuse me. Can I get past?\""),
+      SAY("brant", "He waits exactly one beat longer than he needs to, then turns sideways. \"See? Manners. You'd be surprised how many gray collars just stand there.\""),
+      AFF("brant", 1, "Asked to get past, politely.") ] },
+    { text: "\"Who are you waiting for?\"", steps: [
+      ME("\"Who are you waiting for?\""),
+      SAY("brant", "\"Nobody. Everybody. The lobby's where you find out who's somebody.\" He looks past you at the stairs. \"You're not, yet. Don't take it hard.\"") ] } ] },
+], [(s) => "\"" + RANKNAME(s) + ". Ask nicely.\""], "rare_lobby");
 
 TALK("brant", "classes", [
   TXT("Brant has his table on the terraces at lunch, shuffling a deck box of cards that look too good for it."),

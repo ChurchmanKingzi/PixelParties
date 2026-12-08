@@ -87,6 +87,27 @@ CARDS("tomasz", {
 DUEL("tomasz", { need: 1, yes: "\"A game! Going once! Going twice! SIT!\"", no: "\"Auction's on! Fish don't sell themselves! Actually they do. With me.\"",
   win: "\"SOLD! To the student! For the whole game!\"", lose: "\"GOING ONCE, GOING TWICE, GONE! Ha!\"" });
 SMALL("tomasz", { card: ["\"Some fisherman paid in cards. Cards I don't need. You need.\""], coins: ["\"Commission! You stood near the good fish. That counts.\""], thing: ["\"Found in a net. Not a fish. Yours.\""] });
+// Ortsfassung (T.placeTalk): die Grundfassung spielt morgens in der Fischauktion; nachmittags in der Räucherei ein eigenes Gespräch
+STORY.talkHome.tomasz_day2 = ["fish_market"];
+T.placeTalk("tomasz", "w_smokehouse", {
+  intro: [N("In the smokehouse on Fishermen's Row the air is thick, golden and warm. Ox is hanging split mackerel on the racks with enormous delicacy for such enormous hands.")],
+  main: [
+    X("\"Afternoon! Auction's done at eleven. Then whatever didn't sell comes here and gets a better price tomorrow.\" He slaps a rack. \"Smoke is patience you can eat.\""),
+    X("\"Oak chips. Not pine. Pine makes a fish taste like a Christmas tree. Who says pine, I throw out.\""),
+    { choice: [
+      O("\"How long does a mackerel take?\"", [X("\"Overnight. In tonight, out in the morning, gold all the way through.\" He holds one up to the light like a jeweler. \"Fast things are for the auction. Slow things are for here.\"")]),
+      O("Toss the gull on the roof a scrap of fish skin. It looks hungry.", [
+        N("The gull takes it before it lands. Ox turns round very slowly."),
+        X("\"You FED it.\" The voice of a man betrayed. \"Now it knows. Now it tells the others. Tomorrow there are forty.\""),
+        LEARN("tomasz_dislike_1"), DOWN("tomasz", "Fed a gull at the smokehouse")]),
+      O("\"Pine's fine, surely? Smoke is smoke.\"", [
+        X("\"SMOKE IS SMOKE?\" He is overjoyed. \"Come here. Smell this. Now smell THIS.\" Two chips under your nose, one after the other. \"Tell me again smoke is smoke.\""),
+        N("You argue. He argues louder. Ten minutes later neither of you has given an inch, and he is grinning like a man who has sold a cod for twice its weight."),
+        LEARN("tomasz_like_3"), AFF("tomasz", 2, "Argued with him about smoke")])] }],
+  hello: [
+    { w: F("t8_ox_secret"), n: "Ox nods at you through the smoke, very small, as if the nod might ring by itself.", t: "\"Hah. You. Shh. Smell that? Oak.\"" },
+    { n: "Ox is turning the racks one by one, like the pages of a book.", t: "\"Back again! Oak, not pine. Remember it.\"" }]
+});
 }
 
 // ═══════════ Hob Penhallow, Tackle & Hardware ═══════════
@@ -331,6 +352,28 @@ CARDS("imogen", { tiers: { low: ["\"Thank you. Logged.\""], mid: ["\"A good card
   hero: { "Tempeste, the Weather Fairy": "\"A weather fairy. If she gives the weather as an order, I'll allow it.\"" } });
 DUEL("imogen", { need: 2, yes: "\"By the clock. Sit. Begin.\"", no: "\"On watch. Later.\"", win: "\"Well played. On time, too.\"", lose: "\"Flags at six. Always.\"" });
 SMALL("imogen", { card: ["\"Washed up by the tower. Dried. Yours.\""], coins: ["\"Mooring fee refund. You didn't moor anything. Bureaucracy.\""], thing: ["\"From the lost-at-sea box. Not lost anymore.\""] });
+// Ortsfassung (T.placeTalk): die Grundfassung spielt früh am Hafenturm (Flaggen um sechs); im Harbormaster's Office ein eigenes Gespräch
+STORY.talkHome.imogen_day2 = ["harbor"];
+T.placeTalk("imogen", "w_customs", {
+  intro: [N("In the Harbormaster's Office by the shipyard Imogen stands at the bay window with her binoculars, the logbook open on the desk behind her. On the wall a chalkboard says HIGH WATER, with a time beside it in very square figures.")],
+  main: [
+    Im("\"Come in. Shut the door. The tide tables blow away.\""),
+    Im("\"Every boat out of this harbor goes in the book, and every boat back. Time out, time in, who was aboard. The sea doesn't keep records. I do.\""),
+    Im("\"Two boats out since dawn. One back, on time. The other is 'nearly back', which is not a time.\""),
+    { choice: [
+      O("Prop the door open. It's stuffy in here.", [
+        N("A breath of sea air comes in, and the wind with it. Three sheets of tide tables lift off the desk and go for a walk round the office."),
+        Im("\"Door.\" One word, quite calm. She gathers the sheets back in order without looking at the numbers. \"Most people manage the first order.\""),
+        DOWN("imogen", "Propped the office door open")]),
+      O("Read the high-water time off the chalkboard and check the wall clock against it.", [
+        N("You read the chalked time, then look from the wall clock to your watch. The clock is a minute slow."),
+        Im("\"A minute slow.\" She looks at the clock, then at you, with something close to respect. \"It's been a minute slow for days. Nobody noticed. Good eyes.\""),
+        N("She sets it right with the end of her pencil."),
+        LEARN("imogen_like_1"), AFF("imogen", 2, "Noticed the office clock was slow")]),
+      O("\"What happens if a boat doesn't come back on time?\"", [Im("\"Half an hour late, I ring the lifeboat crew. An hour, they go.\" She doesn't look away from the window. \"It has happened. It will happen again. That's why the book.\"")])] }],
+  hello: [
+    { n: "Imogen is at the bay window again, binoculars up, the logbook open behind her.", t: "\"Door. Thank you. Visibility good.\"" }]
+});
 }
 
 // ═══════════ Old Tamsin, die Bank am Hafen ═══════════

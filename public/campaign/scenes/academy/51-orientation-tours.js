@@ -37,7 +37,7 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   frei (Karte, Speichern, Gespräche, eine Herausforderung: kostet 30 Minuten). Tavita entlässt die Gruppe mit Treffpunkt und Uhrzeit
 //   (or_break), wartet dort mit „!“ (or_tav_brk: warten oder später) und zählt zur vollen Zeit (or_meet). Die Gruppe verteilt sich
 //   in der Pause (Quad/Terraces, Mess, Gym), ansprechbar über die normale Gesprächshülle ihrer Stufe.
-//     E1 11:00 Brunnen, Arcade, Bibliothek, Lecture Hall  · Pause bis 12:05, Treffpunkt Great Arena
+//     E1 11:00 Quad-Runde (mit Lecture Hall und Bibliothek), Arcade · Pause bis 12:05, Treffpunkt Great Arena
 //     E2 12:05 Arena, Domes, Terraces, Mittag in der Mess   · Pause 13:10–13:40, Treffpunkt Design Lab
 //     E3 13:40 Lab, Studio, Gym, Krankenstation            · Pause bis 14:40, Treffpunkt Gewächshaus
 //     E4 14:40 Gewächshaus, Theater, Rare Hall, Tor, Quad   · Ende 15:00
@@ -97,8 +97,8 @@ const GIDS = (s) => ["tavita", "rowan"].concat(COMMONS.filter(id => id !== "vikt
 // tav, die anderen um around) · bg: Innenraum als Gespräch (oder null) · from: Ereignisfenster (nur Mittag)
 const ST = [
   { k: "fountain", lid: "quad", t: 660, map: "campus_core", tav: [35, 31], around: [35, 34] },
-  { k: "arcade", lid: "job_board", t: 672, map: "gate", tav: [55, 21], around: [55, 24] },
-  { k: "library", lid: "library", t: 684, map: "campus_core", tav: [35, 14], around: [35, 17], bg: "library" },
+  { k: "arcade", lid: "job_board", t: 684, map: "gate", tav: [55, 21], around: [55, 24] },
+  { k: "library", lid: "library", t: 667, map: "campus_core", tav: [35, 14], around: [35, 17], bg: "library" },
   { k: "arena", lid: "great_arena", t: 725, map: "campus_west", tav: [35, 42], around: [36, 45] },
   { k: "domes", lid: "trial_dome", t: 734, map: "campus_west", tav: [9, 48], around: [12, 48], bg: "trial_dome" },
   { k: "terraces", lid: "duel_terraces", t: 743, map: "campus_west", tav: [55, 44], around: [55, 47] },
@@ -116,7 +116,10 @@ const ST = [
 const IX = {}; ST.forEach((x, i) => { IX[x.k] = i; });
 const LUNCH = IX.lunch, END = 900, T2 = 790;
 // Etappen: Stationen je Etappe; Pause n liegt vor Etappe n (Treffpunkt = deren erste Station, Uhrzeit = deren t)
-const STAGES = [[IX.fountain, IX.arcade, IX.library], [IX.arena, IX.domes, IX.terraces, LUNCH], [IX.lab, IX.studio, IX.gym, IX.infirmary],
+// Die Bibliothek ist keine eigene Station mehr: sie liegt in der ersten Quad-Runde (or_s_fountain ruft or_s_library auf;
+// Spielgestalter 8.12.2026: „die zweite Runde über den Quad ist redundant“). Ihr Eintrag in ST bleibt, damit ort_done-Nummern alter
+// Spielstände gültig bleiben.
+const STAGES = [[IX.fountain, IX.arcade], [IX.arena, IX.domes, IX.terraces, LUNCH], [IX.lab, IX.studio, IX.gym, IX.infirmary],
   [IX.greenhouse, IX.theater, IX.rare, IX.gate, IX.end]];
 const STAGE = (k) => STAGES.findIndex(a => a.indexOf(k) >= 0);
 const FIRST = (n) => (STAGES[n] || STAGES[1])[0], LAST = (n) => { const a = STAGES[n] || STAGES[0]; return a[a.length - 1]; };
@@ -130,7 +133,7 @@ const setLoc = (s, lid) => { s.location = lid; s.visited = s.visited || {}; s.vi
 // ── Karten-Schritte (fx) ──
 const FX = (fn) => ({ fx: fn });
 const CAM = (t, o) => FX((c) => c.cam(t, o));                     // Kamera zu einer Zelle (oder Figur)
-const BACK = () => FX((c) => c.cam("rowan"));                     // Kamera zurück zur Gruppe
+const BACK = () => FX((c) => c.cam());                            // Kamera zurück zum Anker (in der Tour: Tavita, er führt)
 const INSIDE = (bg) => FX((c) => c.conv(bg));                     // Innenraum als Gespräch mit Hintergrund
 const OUTSIDE = () => FX((c) => c.map());                         // zurück auf die Karte
 const LOOK = (map, from, to, max) => FX((c) => c.look(map, from, to, { max: max || 3 }));  // anderes Gebiet zeigen (ohne die Gruppe)
@@ -153,7 +156,6 @@ async function SETUP(c, s, k) {
 // Wege zwischen den Stationen (ohne Text): der Gang zu Station k
 const WAYS = {
   arcade: async (c, s) => { await LEAVE(c, s, [38, 51], "gate", "N", IX.arcade); await GROUP(c, s, ST[IX.arcade].tav, ST[IX.arcade].around); },
-  library: async (c, s) => { await LEAVE(c, s, [35, 1], "campus_core", "S", IX.library); await GROUP(c, s, [33, 21], [31, 21]); },
   arena: async (c, s) => { await LEAVE(c, s, [1, 27], "campus_west", "E", IX.arena); await GROUP(c, s, ST[IX.arena].tav, ST[IX.arena].around); },
   domes: async (c, s) => { await GROUP(c, s, ST[IX.domes].tav, ST[IX.domes].around); },
   terraces: async (c, s) => { await GROUP(c, s, ST[IX.terraces].tav, ST[IX.terraces].around); },
@@ -174,13 +176,14 @@ const WAYS = {
 // im Gebiet davor ist, damit niemand vor ihren Augen auftaucht; beim Neuaufbau (SETUP) gleich mit.
 const PRE_AT = {
   arcade: (c) => c.add([{ id: "cati", at: ["gate", 51, 18] }, { id: "imara", at: ["gate", 58, 26] }]),
-  library: async (c) => { c.remove(["cati", "imara"]); await crowdIn(c, "pilar", RARE, "campus_core", [35, 15]); },   // Cati und Imara bleiben an der Arkade, bis die Gruppe fort ist
   lunch: async (c) => { await crowdIn(c, "pilar", RARE, "campus_core", [35, 16]); await crowdIn(c, "sebastian", TOWER, "campus_core", [60, 34]); },
   gym: (c) => crowdIn(c, "pilar", RARE, "campus_sw", [42, 16]),
   rare: (c) => crowdIn(c, "pilar", RARE, "gate", [27, 17]),
 };
+// Kamera-Anker der Tour ist Tavita (Spielgestalter 8.12.2026: „die Kamera sollte Tavita folgen und nicht Rowan, er ist der Ankerpunkt“)
 const GO = (k) => GOING(async (c, s) => { const pre = PRE_AT[ST[k].k];
-  if (!c.on) { await SETUP(c, s, k); if (pre) await pre(c, s); return; }
+  if (!c.on) { await SETUP(c, s, k); c.anchor("tavita"); if (pre) await pre(c, s); return; }
+  c.anchor("tavita");
   if (pre) await pre(c, s); if (WAYS[ST[k].k]) await WAYS[ST[k].k](c, s); });
 // Beginn einer Erklärung: Uhr, Ort, Zustand
 const ARRIVE = (k) => ({ run: (s) => { s.minutes = Math.max(s.minutes, ST[k].t); setLoc(s, ST[k].lid); delete s.vars.ort_fresh;
@@ -279,11 +282,14 @@ for (const id of COMMONS.concat(RARE, TOWER, ["tavita", "pilar", "sebastian"])) 
 
 // ── In den Pausen: Tavita am Treffpunkt, die Gruppe verteilt (ansprechbar über die Gesprächshülle ihrer Stufe, mit Herausfordern) ──
 const IN_PAUSE = (n) => (s) => PAUSE(s) && V(s, "ort_pause") === n && s.minutes < ST[FIRST(n)].t + LATE(n);
-const TALK2 = (id) => STORY.scenes["talkw_" + id + "_day2"] ? "talkw_" + id + "_day2" : STORY.scenes["talk_" + id + "_day2"] ? "talk_" + id + "_day2" : "or_m_" + id;
+// Gesprächsszene am Ort lid: Ortsfassung talk_<id>_day2@<lid>, sonst die Grundfassung (99-talk-route.js), jeweils in ihrer Hülle talkw_
+const TALK2 = (id, lid) => { const SC = STORY.scenes, st = (typeof S !== "undefined" && S) || null;
+  const k = (st && STORY.talkScene && STORY.talkScene(id, st, lid)) || (SC["talk_" + id + "_day2"] ? "talk_" + id + "_day2" : null);
+  return k ? (SC["talkw_" + k.slice(5)] ? "talkw_" + k.slice(5) : k) : "or_m_" + id; };
 function putTalk(lid, id, key, spot, when) {
   if (!L[lid]) return; const objs = (L[lid].objects = L[lid].objects || []);
   const mk = (suffix, label, metCond) => { const o = { id: "ort_" + key + suffix, sprite: id, spot, label, when: (s) => when(s) && metCond(s) };
-    Object.defineProperty(o, "scene", { get: () => TALK2(id), enumerable: true }); return o; };   // Hülle erst beim Ansprechen (99 läuft später)
+    Object.defineProperty(o, "scene", { get: () => TALK2(id, lid), enumerable: true }); return o; };   // Hülle erst beim Ansprechen (99 läuft später)
   objs.push(mk("", AL[id] || "Somebody", (s) => !F(s, "met_" + id)), mk("_m", NAME(id), (s) => F(s, "met_" + id)));
 }
 for (const n of [1, 2, 3]) {
@@ -367,7 +373,7 @@ const OTHER = {
   pilar: `"Rare Hall, keep UP! Oh, Commons! Hello! Lovely! You're on Tavi's tour; he walks like a wardrobe. Keep up with him!"`,
   sebastian: `"The Tower's first-years," with a small, even smile. "By invitation, as it were. You're on Tavi's walk? Admirable. It's long."`,
   eberhart: `"The Rare tour runs four minutes behind schedule. Pilar calls this 'flexible'."`, mikoto: `"Sorry, is this the way to the... no. We're going the other way. Sorry."`,
-  teobalt: `"We pass the library at eleven-twelve. You'll be there at about half past. Approximately. I've allowed for your guide's stride."`,
+  teobalt: `"We pass the library at eleven-twenty. Your lot will have been and gone by then. Approximately. I've allowed for your guide's stride."`,
   junho: `"I'm mapping every power outlet on the campus. Strictly for science."`, cas: `"And the Rare Hall party gathers, folks, in fine form, with a gray-collar crowd in sight!"`,
   rafa: `"I found where the Mess keeps its herbs. Don't tell anybody. Basil. A lot of basil."`, marit: `"THE TOUR!" Then, ordinary: "Sorry. Outdoor voice. It's always outdoors with me."`,
   eloise: `"The light's better on this side of the island." She writes it on the back of her hand.`, noor: `"Pilar estimates one kilometer. I estimate one point four. We shall see."`,
@@ -387,9 +393,10 @@ const HALL_PART = (s) => F(s, "or_hall_partial");
 const DONE_K = (s) => { const d = V(s, "ort_done"); return d == null ? -1 : d; };
 // Eine Etappe am Stück (die, in der die nächste offene Station liegt), dann die Pause davor (or_break)
 scene("or_tour", { steps: [
-  { run: (s) => { s.vars.ort_cur = STAGE(DONE_K(s) + 1); } },
+  // nächste Station, die zu einer Etappe gehört (die Bibliothek steht noch in ST, gehört aber zu keiner Etappe mehr: sie spielt in der Quad-Runde)
+  { run: (s) => { let k = DONE_K(s) + 1; while (k < ST.length && STAGE(k) < 0) k++; s.vars.ort_cur = STAGE(k); } },
   { when: (s) => DONE_K(s) >= 0 && !V(s, "ort_fresh"), text: "Tavita's list, Tavita's walk. You fall back into step with the gray collars, as if you had never been anywhere else." },
-  ...ST.map((x, k) => ({ when: (s) => DONE_K(s) < k && STAGE(k) === V(s, "ort_cur"), scene: "or_s_" + x.k })),
+  ...ST.map((x, k) => ({ when: (s) => DONE_K(s) < k && STAGE(k) >= 0 && STAGE(k) === V(s, "ort_cur"), scene: "or_s_" + x.k })),
   { when: (s) => !F(s, "or_tour_done") && V(s, "ort_cur") < STAGES.length - 1 && DONE_K(s) === LAST(V(s, "ort_cur")), scene: "or_break" }
 ] });
 
@@ -401,23 +408,13 @@ const P_IS = (n) => (s) => V(s, "ort_pause") === n;
 scene("or_break", { steps: [
   { run: (s) => { s.vars.ort_pause = V(s, "ort_cur") + 1; delete s.vars.ort_fresh; } },
   { when: P_IS(2), jump: "p2" }, { when: P_IS(3), jump: "p3" },
-  // Pause 1: aus der Bibliothek hinaus zur Ecke der Lecture Hall (Leonas Notausgänge), dann frei bis 12:05
-  OUTSIDE(), DROP(["pilar"].concat(RARE)),
-  GOING((c, s) => GROUP(c, s, [18, 14], [20, 16])),
-  N("Out into the glare and west past the Lecture Hall. Tavita stops the group at the corner of it without turning round."),
-  ARRIVED(),
-  CAM([15, 11]),
-  T("tavita", `"Lecture Hall. You've met. Nine fire exits."`),
-  T("leona", `"Eleven," says a mild voice. It's [[leona|the girl with the satchel]], counting doors along the side of the building with one finger.`),
-  T("tavita", `"The plan says nine."`), T("leona", `"Then the plan is older than the building."`),
-  N("Tavita looks at the building for a moment, as if it had been caught out. He writes something in the margin of his list."),
-  LEARN("leona_x_fire_exits"),
-  BACK(),
+  // Pause 1: an der Arkade (Job Board), frei bis 12:05 (Leonas Notausgänge kommen schon in der Quad-Runde an der Lecture Hall)
+  OUTSIDE(),
   { time: 2 },
-  T("tavita", `"Right. Break." He holds up his list so everyone can see he isn't putting it away. "Five past twelve, the steps of the Great Arena. West, down that path. Big, pink. You can't miss it."`),
+  T("tavita", `"Right. Break." He holds up his list so everyone can see he isn't putting it away. "Five past twelve, the steps of the Great Arena. Up the avenue, across the Quad and out by the west path. Big, pink. You can't miss it."`),
   T("tavita", `"Get water. Sit down. Play somebody, if you like; the Terraces are right next to it. Five past. I count then."`),
   T("nathan", `"A BREAK. We get a BREAK." [[nathan|The spiky-haired boy]] looks at you as if it were your doing. "Rowan. Terraces? Or the fountain? Or both?"`),
-  T("inya", `[[inya|The girl with the bunny clip]] is already walking west. "Terraces," she says over her shoulder. "Obviously."`),
+  T("inya", `[[inya|The girl with the bunny clip]] is already walking up the avenue. "Terraces," she says over her shoulder. "Obviously."`),
   TH("Half an hour, more or less. Enough for a game, if somebody wants one. Five past twelve at the arena."),
   { end: true },
   // Pause 2: nach dem Mittag (or_t2_start: Tavita steht auf und zählt)
@@ -530,6 +527,7 @@ scene("or_s_fountain", { steps: [
     const ids = GIDS(s);
     await c.start({ map: "campus_core", at: [35, 34], hide: ALL_TOUR, actors: ids.filter(id => id !== "rowan").map(id => ({ id, at: [35, 34] })) });
     await c.group(ids, [35, 31], { around: [35, 34], instant: true });
+    c.anchor("tavita");
     await crowdIn(c, "pilar", RARE, "campus_core", [28, 34]); await crowdIn(c, "sebastian", TOWER, "campus_core", [42, 34]);
   }),
   // wer nicht am Brunnen stand (aber auf dem Quad-Gelände), wird geholt
@@ -581,17 +579,25 @@ scene("or_s_fountain", { steps: [
   ARRIVED(),
   T("tavita", `"Look up." He points at the clock tower.`),
   CAM([24, 21]),
-  N("The clock tower: white, square, four blue faces ringed with the twelve card symbols where the numbers ought to be. A green bell hangs in the open belfry at the top."),
+  N("The clock tower: white, square, four white faces ringed with the twelve card symbols where the numbers ought to be. A green bell hangs in the open belfry at the top."),
   T("tavita", `"That bell runs your day. Morning, Midday, Afternoon, Evening. You'll stop hearing it in a week and still know what time it is."`),
-  T("tavita", `"Mr. Grieve sets it. It runs two seconds fast. Nobody has ever asked him to fix it, so it isn't broken. The stair up is his, too. Ask him nicely and he opens it. Don't ask him at all and he doesn't."`), LEARN("silas_x_bell_fast"),
+  T("tavita", `"Mr. Grieve sets it. It runs two minutes fast. Nobody has ever asked him to fix it, so it isn't broken. The stair up is his, too. Ask him nicely and he opens it. Don't ask him at all and he doesn't."`), LEARN("silas_x_bell_fast"),
   BACK(),
   T("tavita", `"Under it, the board. You've met." The split-flap ladder board stands at the foot of the tower, a hundred and forty-four names, clattering now and then as somebody somewhere wins. "Every ranked result that's stamped ends up there. Unstamped, it didn't happen."`),
   VISIT([16, 14], [18, 16]),
   N("Then north-west over the lawn, to the steps of the Lecture Hall."),
   ARRIVED(),
   T("tavita", `"Lecture Hall. Mornings and middays, Monday to Friday, that's you from tomorrow. Open for self-study in the afternoons. Locked at night."`),
+  CAM([15, 11]),
+  T("tavita", `"Nine fire exits, if anybody asks."`),
+  T("leona", `"Eleven," says a mild voice. It's [[leona|the girl with the satchel]], counting doors along the side of the building with one finger.`),
+  T("tavita", `"The plan says nine."`), T("leona", `"Then the plan is older than the building."`),
+  N("Tavita looks at the building for a moment, as if it had been caught out. He writes something in the margin of his list."),
+  LEARN("leona_x_fire_exits"),
+  BACK(),
+  { scene: "or_s_library" },
   VISIT([56, 18], [54, 20]),
-  N("Across the top of the Quad, past the library steps, to a long low building with its shutters half down."),
+  N("Out of the library and east along the top of the Quad, to a long low building with its shutters half down."),
   ARRIVED(),
   T("tavita", `"Seminar rooms. Small classes. Small rooms. Nowhere to hide."`),
   VISIT([61, 33], [59, 35]),
@@ -708,6 +714,8 @@ scene("or_s_arcade", { steps: [
   T("imara", `[[imara|A girl with a ledger]], round glasses, a council sash, looks up from a slip she is initialing. "And pay is counted out at my table. Bring the slip signed, or bring nothing."`),
   LEARN("imara_1", "imara_x_pay_table"),
   BACK(),
+  // sie liest die Wand: also steht sie davor (Spielgestalter 8.12.2026)
+  GOING((c) => c.walk([{ id: "livvie", to: [48, 32], face: "N" }])), ARRIVED(),
   N("[[livvie|The girl with the clipboard]] is already reading the wall in rows, lips moving. She writes her name on three sheets in a row, then on a fourth, smaller."),
   T("tomi", `"She'll be on every sheet by Friday," says [[tomi|the boy in the yellow bandana]], admiringly.`), LEARN("livvie_1"),
   TH("Paid slips. Money for hours. I've got less of one than the other, so that's the kind of wall I need."),
@@ -720,23 +728,16 @@ scene("or_s_arcade", { steps: [
     { text: "\"I'm not betting on my own year.\"", steps: [ME(`"I'm not betting on my own year."`), T("tomi", `"Very noble. Very poor." He shrugs. "Book stays open."`)] },
     { text: "Read the yellow slips instead.", steps: [CAM([57, 27]), N("MAIL SORTING · FERRY DAYS · ASK C. AT THE WINDOW. KITCHEN HAND · THE COMMONS · ASK MAMA. STAGE CREW · ASK G. VILLALUZ. Someone has added: CAT SITTER?? in pencil."),
       NOTE("cati", "Mail sorting on ferry days is a paid job on the board; ask her at the mail window."), BACK()] } ] },
-  T("tavita", `He counts. His lips move. "...sixteen, seventeen. Good. Library next. Back up the avenue. Mind the bikes."`),
+  T("tavita", `He counts. His lips move. "...sixteen, seventeen. Good. That's the morning."`),
   { time: 4 },
   DONE(IX.arcade)
 ] });
 
 // ── 11:29 Bibliothek (Tutor Desk, Card Archive) ──
+// Teil der ersten Quad-Runde (aus or_s_fountain nach der Lecture Hall aufgerufen), keine eigene Station mehr
 scene("or_s_library", { steps: [
-  GO(IX.library),
-  N("Back up the palm avenue and onto the Quad, and across it to the library steps. Halfway there, a stream of blue collars comes down them the other way, led by a red ribbon."),
-  ARRIVED(),
-  CAM([35, 15]),
-  T("pilar", `"Rare Hall, out, out, OUT, thank you! Commons, it's all yours, it's lovely, don't touch the ladders!"`),
-  T("teobalt", `[[teobalt|A boy in a long red coat]] counts his group past you. "Fifty-two steps up, fifty-two down. Your guide's four minutes behind ours. I've allowed for his stride."`),
-  GOING((c) => CROWD_GO(c, ["pilar"].concat(RARE), [18, 42], [18, 44])),
-  N("The blue collars flow round the gray ones like water round a rock, and away toward the little council chamber in the corner of the Quad."),
-  BACK(),
-  GOING(async (c, s) => { await c.group(GIDS(s), ST[IX.library].tav, { around: ST[IX.library].around }); }),
+  VISIT(ST[IX.library].tav, ST[IX.library].around),
+  N("Then east along the top of the Quad to the library steps. The doors stand open on a cool dark."),
   ARRIVED(),
   ARRIVE(IX.library),
   INSIDE("library"),
@@ -765,7 +766,8 @@ scene("or_s_library", { steps: [
   TH("A whole wall of old tournament reports. Every deck anybody ever won with, written down. I could live in here."),
   T("tavita", `He counts with his finger, without a sound. Then, aloud, but only just: "Out. Quietly."`),
   { time: 4 },
-  DONE(IX.library)
+  { run: (s) => setLoc(s, "quad") },                                 // wieder auf dem Quad (ARRIVE hat den Ort auf die Bibliothek gestellt)
+  OUTSIDE()
 ] });
 
 // ── 12:05 Great Arena von außen (Viktor stößt dazu, die Tower-Gruppe kreuzt) ──
@@ -776,6 +778,9 @@ scene("or_s_arena", { steps: [
   CAM([35, 26]),
   N("The Great Arena fills the sky: a pink bowl of a building, ringed with flags, four thousand seats under a ribbed glass roof. In the middle, a single raised duel stage, like an altar."),
   T("tavita", `"Great Arena. Events, finals, and the Battle Team. When a match is on in there, the Heroes stand up out of the table three stories tall. You'll see it. Everybody sees it the first time with their mouth open."`),
+  BACK(),
+  T("maisie", `[[maisie|The girl in welding goggles]] has stopped dead on the path. "Three STORIES? Off one table?" She looks at the pink bowl the way other people look at cathedrals. "You'd want a proper plant under that, love. Cables thick as your leg. I'd give my left boot to hear it run."`),
+  T("tavita", `"Stands open at three. Keep the boot."`),
   CAM([35, 39]),
   N("Long banners hang down the front. The doors are chained. In the glass case by the doors: BATTLE TEAM PRACTICE · WEEKDAYS 3–6 PM · STANDS OPEN DURING PRACTICE · NO FLASH. Chalked underneath: FIRST PRACTICE OF TERM · TODAY."),
   T("tavita", `"Weekdays, three till six, the Team trains, and the stands are open. Sit quiet, clap after, not during. First practice of term is today. The stage and the lights are Mr. Villaluz's; the scorer's table in the afternoons is Zeynep's. You'll meet her in a minute."`),
@@ -856,11 +861,11 @@ scene("or_s_domes", { steps: [
   N("Along the front of the arena to the white domes, half sunk in the lawn like golf balls, each with a brass number over the door."),
   ARRIVED(), ARRIVE(IX.domes),
   CAM([8, 44]),
-  T("tavita", `"Trial Domes. Four of them; two you can see from here, the others are round the back. Ranked games, exams, practicums. Open from morning to evening. You book a dome at the registrar's table; at midday it's in here."`),
+  T("tavita", `"Trial Domes. Four of them; two you can see from here, the others are round the back. Ranked games, exams, practicums. Open from morning to evening. You book a table with the registrar; at midday she sits in here."`),
   BACK(),
   N("Tavita holds the door of Dome 1 open with one hand. Eighteen first-years duck under his arm."),
   INSIDE("trial_dome"),
-  N("Inside, a single holo-table stands on a round dais under a lattice of projectors, with a judge's chair, a score clock and two rows of benches for witnesses. It smells of ozone and floor polish."),
+  N("Inside, ten holo-tables stand in two rows of five under a lattice of projectors, each with a judge's chair and a score clock, and two rows of benches for witnesses run along the curved wall. It smells of ozone and floor polish."),
   T("zeynep", `[[zeynep|The girl with the stamp]] doesn't look up from her black ledger. "Results are signed here and stamped. Or they did not happen."`), LEARN("zeynep_1"),
   T("tavita", `"Zeynep. Registrar. Your rank lives in her book. The board out on the Quad just copies it."`),
   N("By the back wall [[helical|a gaunt man in a lab coat]] is checking a projector with a small light. [[maisie|The girl in welding goggles]] is already on her knees by a grate in the floor, looking down it."),
@@ -1279,7 +1284,7 @@ scene("or_s_end", { steps: [
   { label: "after" },
   { run: (s) => { s.minutes = Math.max(s.minutes, END); } },
   CAM([24, 21]),
-  N("And then the clock tower bell begins to ring three, two seconds early, and every head on the Quad turns toward it."),
+  N("And then the clock tower bell begins to ring three, two minutes early, and every head on the Quad turns toward it."),
   BACK(),
   T("tavita", `"Three o'clock. Which means," and he points west, past the library, toward the pink curve of the arena roof, "the Battle Team's first practice of term. Great Arena. Now."`),
   T("tavita", `"Stands are open. Sit quiet. Clap after, not during. Coach Delgado sees everything. The captain's away at her tournament, so don't wait for her."`),
@@ -1311,7 +1316,7 @@ const ONCAMPUS = (s) => ["quad", "clock_tower", "library", "lecture_hall", "clas
   "commons_beach", "commons_room", "commons_kitchen", "commons_laundry", "commons_shore", "bonfire_pit"].indexOf(s.location) >= 0;
 scene("or_three", { steps: [
   { run: (s) => { if (!F(s, "or_tour_left")) s.flags.or_tour_missed = true; s.flags.or_tour_done = true; } },
-  { when: ONCAMPUS, text: "The clock tower bell rings three across the campus, two seconds early. Somewhere a guide is saying 'that's the island'. The tours are over." },
+  { when: ONCAMPUS, text: "The clock tower bell rings three across the campus, two minutes early. Somewhere a guide is saying 'that's the island'. The tours are over." },
   { when: (s) => !ONCAMPUS(s), think: "Three o'clock. Back on campus the tours will be finishing about now, without me." },
   { when: ONCAMPUS, text: "From every direction red jackets start drifting west, toward the pink curve of the Great Arena roof. Somebody runs. The Battle Team's first practice of term is starting." },
   { when: (s) => ONCAMPUS(s) && !F(s, "or_tour_left"), think: "Everybody else got walked round the island today. Fine. I'll learn it the long way." },
