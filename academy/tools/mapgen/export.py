@@ -119,8 +119,9 @@ for A in areas.AREAS + WIDE:                               # fences that run up 
     M = built(A)
     w7_aussen.fences(M, ometa)
     if M['id'] == w8_plan.TER_MAP:
+        w8_plan.extend_south(M, ometa)
         w8_plan.arena_lawn(M, ometa, w8_plan.terraces(M, ometa, _keep9(M)))
-    w8_plan.duel_tables(M, ometa, _keep9(M), set((s_['x'], s_['y']) for s_ in (SPOTS0.get(M['id']) or M.get('spots') or []) if str(s_.get('id', '')).startswith('duel_table')))
+    w8_plan.duel_tables(M, ometa, _keep9(M), [s_ for s_ in (SPOTS0.get(M['id']) or M.get('spots') or []) if str(s_.get('id', '')).startswith('duel_table')])
     if M['id'] == w8_plan.POOL_MAP:
         w8_plan.pool(M, ometa, _keep8(M))
     if M['id'] == w7_aussen.UMBRA_MAP:
