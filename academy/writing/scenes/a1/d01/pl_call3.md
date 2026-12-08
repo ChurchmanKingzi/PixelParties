@@ -1,28 +1,32 @@
 ---
 id: pl_call3
-title: TODO
+title: Aufruf zu Runde 3
 day: 1
-time: 
-block: 
+time: "15:13"
+block: Placement-Nachmittag
 strand: spine
-duty: mandatory
+duty: skippable
+thread: placement
 covers: [pl_call3]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Aufruf zu Runde 3
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Der Aufruf zur letzten Runde, wie in Runde 2: Glocke bei den Domes oder Tomi, der „not running back a third time“ will.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Entfällt bei `pl_sit` oder Zeyneps direktem „Sit“.
+- Tomi: „I'm not running back a third time, I'm management!“ Beim Laufen geht er nur sehr schnell und nennt das „supervision“. Bei Aufschub: „I told them that last time! They wrote it down!“
+- Zeynep: „You said that last time, Mr. Vance.“ A pause. „No. You didn't. I am counting anyway.“
+- Aufschub setzt `pl_r3_called`; danach `pl_fetch3`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Wie `pl_call2`, eine Spur müder.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

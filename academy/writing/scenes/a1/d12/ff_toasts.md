@@ -1,28 +1,33 @@
 ---
 id: ff_toasts
-title: TODO
+title: Freyas Toasts
 day: 12
-time: "21:55"
-block: 
+time: "22:00"
+block: First Friday
 strand: spine
-duty: mandatory
+duty: skippable
+thread: first-friday
 covers: [ff_toasts]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Freyas Toasts
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um zehn steigt Freya auf den größten Treibholzstamm und bringt drei Toasts aus, jeder größer als der vorige; Rowan trinkt mit, kippt heimlich in den Sand oder wechselt zu Wasser. Dann das Lied vom Fischer und der Ziege, neunzehn Strophen, und um halb elf geht Hedda ins Bett.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Auf jedem Pfad: Freya ist „magnificent“ (`freya_1`), Mittelpunkt der Cove. Toasts: „To the row! Eight bungalows, all of them leaking, and the best beds in the world!“ – „To the north! Where the sun goes away for months and we make our own!“ (die halbe Cove brüllt „THE NORTH!“) – „To everyone whose name I have now definitely learned!“ (vier falsch, Cas korrigiert). Rowan weiß `freya_habit`. Setzt `ff_toast_done`.
+- Pro Toast (ohne `ff_water`): trinken (`ff_drinks` +1), Becher heben und in den Sand kippen (Hedda nickt kaum merklich) oder „I'm done. Water.“ → `ff_water`, Freya +1, „To the man who knows his number!“ (`freya_like_2`).
+- Danach das Lied vom Fischer und der Ziege, alle neunzehn Strophen; mitsingen → Freya +1; Belehren → `ff_lecture` (nur ohne `ff_lectured`); zuhören.
+- 22:30: Hedda geht ins Bett („the gulls do not care what day it is“); einige gehen paarweise heim. Ab drei Gläsern (`ff_drinks` ≥ 3) bewegt sich für Rowan der Sand.
+- Die Commons-Reihe hat acht Bungalows.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ausgelassen, großspurig, laut; Freya trägt alles, Rowan entscheidet leise über sein Glas.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Das Ziegenlied als Running Gag (taucht im Heimweg wieder auf).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

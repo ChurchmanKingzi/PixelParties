@@ -1,28 +1,31 @@
 ---
 id: ff_card
-title: TODO
-day: 9
-time: "07:00"
-block: 
+title: Eine Karte unter der Tür
+day: 9-12
+time: 
+block: First Friday
 strand: spine
 duty: optional
+thread: first-friday
 covers: [ff_card]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Eine Karte unter der Tür
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Zwischen Tag 9 und 12 liegt in Bungalow 7 eine Einladungskarte auf dem Boden (Stelle „A card on the floor“): Freyas First Friday an der Driftwood Cove, mit Hedda-Nachsatz in Bleistift.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Wortlaut: „FIRST FRIDAY. DRIFTWOOD COVE, AFTER THE FIRE, FROM HALF PAST EIGHT. NIGHT SWIM ABOUT QUARTER PAST NINE. BRING A CUP. — F. NORDLICHT, BUNGALOW 2.“ Darunter in fremdem Bleistift: „Water will be provided. — H.“ Vorderseite: ein Feuer aus drei sicheren Strichen.
+- Setzt `ff_card`; Rowan weiß `freya_x_cove_party`; der Kalender kennt den Termin.
+- Andere Wege zur Einladung (ohne Karte): Freya selbst, Saoirse, Tipps, Terminlisten (siehe Kopf von 55-first-friday.js).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Zwei Zeilen Requisite, Freyas großspurige Handschrift gegen Heddas trockenen Nachsatz.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- „Bring a cup“ → `ff_cup` am Tag 12.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

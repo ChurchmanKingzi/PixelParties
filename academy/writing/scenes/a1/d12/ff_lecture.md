@@ -1,28 +1,31 @@
 ---
 id: ff_lecture
-title: TODO
+title: Freya eine Predigt halten
 day: 12
-time: "20:25"
-block: 
-strand: spine
-duty: optional
+time: 
+block: First Friday
+strand: side
+duty: branch
+thread: first-friday
 covers: [ff_lecture]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Freya eine Predigt halten
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Sagt Rowan Freya, sie habe genug getrunken (an der Cove, bei den Toasts oder am Morgen danach), lacht sie herzlich, küsst ihn fest auf den Scheitel „like a grandmother“ – „Darling. No.“ – und lädt ihn danach nicht mehr ein.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Setzt `ff_lectured` und `freya_no_invites` (Fehlschlag des Strangs: keine Einladungen mehr). Freya −2, Rowan weiß `freya_dislike_1` (Moralisieren); Freya weiß `rowan_x_ff_lectured`, Trixie und Hedda sind Zeugen.
+- Aufrufe: `ff_t_freya` (ab 22:00), `ff_toasts` (nach dem dritten Toast), `ff_dawn` (zwei Stellen). Danach bieten die Toasts kein Belehren mehr an.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Freya bleibt großzügig und lacht; die Abfuhr ist liebevoll und endgültig.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `freya_no_invites`: spätere Freya-Einladungen müssen das abfragen.
+- Wird die Szene am Morgen (`ff_dawn`) aufgerufen, passt der Text („turns to someone else, still laughing“, Zeugen Trixie/Hedda) nicht zur Lage am leeren Strand – siehe Bericht.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

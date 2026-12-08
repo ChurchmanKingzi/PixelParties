@@ -1,28 +1,31 @@
 ---
 id: pl_fetch3
-title: TODO
+title: Zeynep holt Rowan zu Runde 3
 day: 1
 time: 
-block: 
+block: Placement-Nachmittag
 strand: spine
-duty: mandatory
+duty: branch
+thread: placement
 covers: [pl_fetch3]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Zeynep holt Rowan zu Runde 3
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Wie `pl_fetch2`, nach aufgeschobenem Aufruf zu Runde 3: Zeynep kommt, sagt wenig und wartet.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur nach `pl_r3_called`; setzt `pl_r3_late`, Hana und Zeynep wissen von der Verspätung.
+- „The last round, Mr. Vance. It is the only one left, which makes it the most important one by default. Come.“
+- Bei den Domes sagt Zeynep gar nichts: „She simply waits, and it works.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Knapp, mit leiser Komik.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

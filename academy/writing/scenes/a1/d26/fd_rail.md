@@ -1,28 +1,33 @@
 ---
 id: fd_rail
-title: TODO
+title: Vom Geländer aus zusehen
 day: 26
-time: 
-block: 
+time: "19:00"
+block: Friday Night Draft
 strand: spine
-duty: optional
+duty: branch
+thread: friday-draft
 covers: [fd_rail]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Vom Geländer aus zusehen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Spielt Rowan nicht mit, sieht er vom Geländer an der Rückwand kostenlos zu: Nathan draftet laut und schlecht und hat den Spaß seines Lebens, verliert gegen Inya und den Fischer Hob, gewinnt die dritte Runde aus Versehen und steigt auf den Stuhl. Mika entscheidet zweimal, ohne aufzustehen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur am Tag 26, wenn Rowan zusieht statt zu spielen (fnd.js `watch`). Setzt `fd_railed` (liest `fd_walk`).
+- Nathan: „I GOT A FOIL. Is it good? It's purple. … Kenji, is purple good.“ Kenji draftet in völligem Schweigen, Tomi preist jedes Pack laut aus „like an auctioneer at a very small auction“.
+- Runde 1: Nathan gegen Inya, elf Minuten; Inya schüttelt ihm die Hand und sagt etwas, worüber er lacht. Runde 2: gegen Hob („plays like the tide: slowly, and then all at once“), Nathan verliert und bittet um ein Foto. Runde 3: Nathan gewinnt, niemand weiß wie; auf dem Stuhl: „THAT'S A TITLE. … One and two is a TITLE where I come from!“ – Dex: „Get off the chair.“ Nathan geht also 1–2 aus dem Abend.
+- Mika entscheidet zweimal vom Hocker, einmal in unter drei Sekunden: „No. The Potion goes first. ...Yes, I'm sure. I'm always sure. Play on.“
+- Rowans Schlussgedanke: „Next Friday I'm at the table, not the rail.“ Danach läuft automatisch `fd_walk`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Zuschauerperspektive, komisch und warm; Nathans Begeisterung trägt alles.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Nathans „story he will tell until Christmas“ (das Foto mit Hob).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

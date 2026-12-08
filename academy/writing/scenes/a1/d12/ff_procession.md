@@ -1,28 +1,31 @@
 ---
 id: ff_procession
-title: TODO
+title: Über die Landzunge
 day: 12
 time: "20:15"
-block: 
+block: First Friday
 strand: spine
-duty: mandatory
+duty: skippable
+thread: first-friday
 covers: [ff_procession]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Über die Landzunge
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Das Freitagsfeuer ist heruntergebrannt; Freya pfeift von einem Baumstamm alle zusammen und führt die Reihe über die Landzunge zur Driftwood Cove. Rowan geht mit, kommt später nach oder bleibt bewusst weg.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Auslöser: Rowan in den Commons, Tag 12, 20:15–20:45, noch nicht an der Cove. Setzt `ff_proc`.
+- Freya: „Fire's done! Cups up! Over the headland … Trixie has the lanterns. Hedda has the list.“ Der Pfad führt westlich über Fels und Wurzeln zur Cove (heller Sichelstrand, Treibholzfeuer, grün leuchtende Brandung).
+- Mitgehen → 12 Minuten, dann `ff_arrive`. „I'll come on later.“ → keine Folge, die Cove bleibt offen. „Not tonight.“ → `ff_skip`; Rowan verpasst die Party (kein Ersatz), Sunny bringt Freya heim.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurzer Aufbruch, festlich und ein wenig anarchisch; Freya als Anführerin.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

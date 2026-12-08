@@ -1,28 +1,34 @@
 ---
 id: pl_hana
-title: TODO
+title: Bei Ms. Kirishima im Dome
 day: 1
-time: "13:56"
-block: 
+time: 
+block: Placement-Nachmittag
 strand: spine
 duty: optional
+thread: placement
 covers: [pl_hana, pl_watch_georgie]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Bei Ms. Kirishima im Dome
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+In den Pausen richtet Ms. Kirishima in Dome 1, meist an Georgies Tisch. Rowan kann zusehen, auf eine Lücke zwischen den Zügen warten und mit ihr sprechen. Nach den Placements faltet sie in Dome 2 die Richterstühle, und Rowan kann helfen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- „I am judging. If you wish to watch, sit at the side. If you wish to speak, wait.“
+- Zusehen führt über `pl_watch_georgie` zu Georgies Spiel der Runde (gegen Magnus, Gideon, Branden; siehe Zuschau-Karten).
+- Warten (`pl_hana_brace`, +1): Rowan sieht sie die schwarze Schiene am rechten Handgelenk drehen. „The first time is always like this. The tenth time is also like this.“ – „Your hands shake, Mr. Vance. It is not a rule violation. It is only information.“ Über Georgie: „She is fourteen. When she wins, she apologizes. Do not laugh at that, ever.“
+- Danach (`pl_hana_slow`): „A fast deck does not buy a faster tournament. It buys a longer pause. … The better ones use it to watch.“
+- Nach den Placements: Stühle stapeln (`pl_hana_chairs`, Hana +3): sie zählt in einer anderen Sprache als Englisch (`hana_x_counts_other_language`), „Nobody stays to stack the chairs.“ Oder Frage „A measurement, not a verdict“: „You may decide which one you were given.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Hana streng, genau, mit seltenen Rissen in der Fassade; ihre Freundlichkeit kommt als Regelauslegung.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Die Schiene am Handgelenk.
+- Hanas Herkunftssprache.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

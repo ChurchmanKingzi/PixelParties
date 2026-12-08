@@ -1,28 +1,33 @@
 ---
 id: ff_pit
-title: TODO
+title: Am kleinen Feuer der Commons
 day: 12
 time: "19:30"
-block: 
-strand: spine
+block: First Friday
+strand: character
 duty: optional
+thread: first-friday
 covers: [ff_pit_freya, ff_pit_hedda, ff_pit_trixie]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Am kleinen Feuer der Commons
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am gewöhnlichen Freitagsfeuer der Commons-Pit (19:30–20:25) stehen Freyas „Staff“: Freya hakt mit Heddas Klemmbrett Becher ab (und nennt, nüchtern, auf Nachfrage ihre Regel), Hedda zählt Köpfe, Trixie trägt Laternen und ein Glas für Rettungsbedürftiges.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Freya (`ff_pit_freya`): noch nüchtern; Begrüßung je nach Stand (`freya_slept`/`freya_open_secret`, `freya_kissed`, `freya_declined`/`freya_friends`, Verandabesuche) — „This is the small fire. At half past eight I take everybody over the headland to the big one. Have you a cup?“ Mit Becher: „A real cup. From a ferry“; ohne: „Hedda, a mark. … There is a forfeit cup.“
+- Freyas Regel (nur wenn Rowan `freya_7` weiß, noch nüchtern bis ca. 20:45): „Never the first time when I am drunk. And never with anyone who is. … I've kept it since I was fifteen.“ → `freya_x_the_rule`, Freya weiß `rowan_x_asked_the_rule`, +1, `ff_rule_asked`. Diese Frage geht auch an der Cove (`ff_arrive`, `ff_talks`), solange sie nüchtern ist.
+- „Why a cup?“ → ohne Becher sei man kein Gast, „You're weather“, und Hedda verbietet Papier (`freya_x_northern_home`).
+- Hedda (`ff_pit_hedda`): zählt vierzehn am Feuer, zweimal; zählt die Schwimmer hinaus und zurück, „the lifeguard is a guest tonight“; geht um halb elf ins Bett (`hedda_5`, `hedda_x_counts_twice`, `hedda_x_counts_cups`). Mitzählen → Hedda +1, `ff_counted`. „It's a party, Hedda.“ → „a statistic waiting to happen“ (`hedda_dislike_2`).
+- Trixie (`ff_pit_trixie`): „Freya says I'm staff tonight. I'm in charge of light and water.“ Sie stellt vor jeder Party ein Glas Wasser an Freyas Koje (`trixie_x_minds_freya`). Laternen tragen → +1, `trixie_x_moth_nights`; „How are you, Trixie?“ → +1, `trixie_like_3` („Nobody asks the staff“).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Vorabend-Wuseln, freundlich und geschäftig; Freya noch souverän-nüchtern, Hedda pedantisch-besorgt, Trixie hüpfend.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Heddas und Trixies Fürsorge für Freya (Wasserglas, Zählen) zahlt sich im Heimweg aus (`ff_late`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

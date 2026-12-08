@@ -1,28 +1,32 @@
 ---
 id: pl_r2_opponents
-title: TODO
+title: "Pause 2: Gespräche vor den Domes"
 day: 1
 time: "14:40"
-block: 
+block: Placement-Nachmittag
 strand: spine
-duty: mandatory
+duty: optional
+thread: placement
 covers: [pl2_rox, pl2_rana, pl2_inya, pl2_nathan, pl2_baylee, pl2_tomi, pl2_livvie, pl2_hedda, pl2_sammy, pl2_trixie, pl2_maisie, pl2_leona, pl2_dmitri, pl2_gideon, pl2_eloise, pl2_eberhart, pl2_branden, pl2_sunny, pl2_georgie, pl2_magnus, pl2_ashton, pl2_jessica, pl2_fiona, pl2_freya, pl2_tobias, pl2_noor, pl2_anni, pl2_pippa, pl2_freddie]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Pause 2: Gespräche vor den Domes
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere; Pippa und Freddie kommen von selbst auf ihn zu.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Rana (`pl2_rana`): „Bell beat me.“ Ihre Hand stoppt, wenn es darauf ankommt (`rana_x_freezes`); früher trug sie einen blauen Kragen (`rana_x_was_rare`). Rowan zeigt ihr seine zitternde Hand (`pl_rana_hands`, +2: „At least yours does it before. Mine waits till it matters.“). Santángel erscheint kurz in der Tür; „Don't say his name in here.“ Hatte Zeynep den Locust, bedankt Rana sich knapp (`pl_locust_back`).
+- Begegnungen: Pippa (ab +8; Foto `pl_pippa_photo`, `pl_enc_pippa`), Freddie (ab +19; malt alle als Meerestiere, Rowan ist ein Oktopus; `pl_enc_freddie`).
+- Livvie rechnet Rowans Rang aus (in Bleistift). Nathan: Hedda-Petition. Hedda: zweite Unterschrift (`pl_hedda_signed2`). Inya führt ein Notizbuch über verlorene Spiele.
+- Kurze Danach-Zeilen von Gideon, Eloise, Eberhart, Branden, Sunny, Georgie, Magnus, Ashton, Jessica, Fiona, Freya, Tobias, Noor, Anni, Sammy, Trixie, Maisie, Leona, Dmitri, Baylee.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Ranas „freezing hand“ und der verlorene blaue Kragen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

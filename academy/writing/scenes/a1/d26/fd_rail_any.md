@@ -1,28 +1,30 @@
 ---
 id: fd_rail_any
-title: TODO
-day: 26
-time: 
-block: 
+title: Zusehen an späteren Freitagen
+day: 33-207
+time: "19:00"
+block: Friday Night Draft
 strand: spine
 duty: optional
+thread: friday-draft
 covers: [fd_rail_any]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Zusehen an späteren Freitagen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+An jedem späteren Draft-Freitag (ab Tag 33, außer an Sonderabenden) kann Rowan statt mitzuspielen vom Geländer zusehen: Folienrascheln, Tomi preist Packs aus, Mika entscheidet vom Hocker; drei Runden später leert sich der Laden.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Generische Zuschau-Fassung ohne Flags und ohne Nathan-Bezug; „Watching is free. Playing is better.“
+- Drafts laufen jeden Freitag ab Tag 26, außer Tag 54 (Night of Masks), 103 (Winter Gala), 124 (Island Open), 166 (Cup-Eröffnung) (fnd.js).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Zwei Sätze Laden-Atmosphäre, neutral.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

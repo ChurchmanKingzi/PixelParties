@@ -1,28 +1,31 @@
 ---
 id: pl_ledger
-title: TODO
+title: Zeyneps Ledger
 day: 1
-time: "13:56"
-block: 
+time: 
+block: Placement-Nachmittag
 strand: spine
 duty: optional
+thread: placement
 covers: [pl_ledger]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Zeyneps Ledger
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan liest kopfüber in Zeyneps schwarzem Ledger und meint zu sehen, dass seine Zeile größer und langsamer geschrieben ist als alle anderen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aktion in Dome 2 in jeder Pause und nach den Placements (bis 17:45).
+- Beim ersten Mal (`pl_saw_ledger`): lehrt `zeynep_10`; Zeynep: „Reading upside down is still reading, Mr. Vance.“ Sie blättert um und wieder zurück.
+- Rowan hält es für Einbildung („Nobody does calligraphy in a ledger.“).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Leise, ein kaum greifbares Indiz von Zeyneps Interesse.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Warum Rowans Zeile anders aussieht (Zeyneps Zuneigung).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

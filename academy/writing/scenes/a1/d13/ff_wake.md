@@ -1,28 +1,31 @@
 ---
 id: ff_wake
-title: TODO
+title: Morgen danach in Bungalow 7
 day: 13
 time: "06:00"
-block: 
-strand: spine
-duty: mandatory
+block: First Friday
+strand: side
+duty: branch
+thread: first-friday
 covers: [ff_wake]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Morgen danach in Bungalow 7
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Wer Freya heimgebracht hat, wacht am Samstagmorgen auf und sieht durch den Fensterladen Freya hinter der Reihe schwimmen – oder erinnert sich, nach der Tür, an alles, besonders an Heddas Taschenlampe.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur mit `ff_walked` (Tag 13, 06:00–07:45, Bungalow 7). Setzt `ff_wake`.
+- Ohne Fehlschlag: lange langsame Züge, heller Zopf, graues Licht – „Four hours ago she couldn't climb a headland. Of course she's in the sea.“
+- Mit `ff_door_fail`: „I remember Hedda's torch. I remember all of it.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein, zwei Zeilen, still und klar; Morgenluft nach der lauten Nacht.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Freya ist ab 06:30 am Ufer ansprechbar (`ff_dawn`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

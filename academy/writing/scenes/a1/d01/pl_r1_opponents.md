@@ -1,28 +1,34 @@
 ---
 id: pl_r1_opponents
-title: TODO
+title: "Pause 1: Gespräche vor den Domes"
 day: 1
 time: "13:56"
-block: 
+block: Placement-Nachmittag
 strand: spine
-duty: mandatory
+duty: optional
+thread: placement
 covers: [pl1_rox, pl1_rana, pl1_nathan, pl1_branden, pl1_hedda, pl1_tomi, pl1_freddie, pl1_inya, pl1_anni, pl1_ed, pl1_tobias, pl1_ashton, pl1_jessica, pl1_fiona, pl1_sammy, pl1_maisie]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Pause 1: Gespräche vor den Domes
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Nathan und Branden kommen von selbst auf ihn zu.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Die Figuren stehen nur da, wenn ihr Spiel zur Uhrzeit vorbei ist. Begegnungen höchstens eine zugleich, mindestens acht Minuten Abstand: Nathan (ab +4 bis zum Aushang, `pl_enc_nathan`), Branden (ab +14, `pl_enc_branden`).
+- Rox (`pl1_rox`): misst, wie lange man von der Tür zum Stuhl und wieder hinaus braucht; Rowans Spiel war das schnellste in beiden Domes. „Did you see my hands?“ – „I'll say something when I've got something worth saying.“ (`pl_rox_asked`).
+- Rana (`pl1_rana`) sitzt hinter Dome 1 auf dem Bordstein und schneidet immer dieselben drei Karten nach oben. Über ihr Deck reden (`pl_rana_build`, +2), Locust zurückgeben (`pl_locust_back`, +2), „Are you all right?“ (−1) oder still dazusetzen: dann erzählt sie, dass **Santángel ihr Formular für die Wiederholung unterschrieben hat** und vier Minuten zugeschaut hat (`pl_rana_santangel`, `rana_said_repeating`, +2).
+- Nathan: Rowan kann ihm Ranas Namen sagen (`pl_nathan_rana`). Branden will ein Spiel; „After the placements“ setzt `pl_branden_after`. Hedda sammelt Unterschriften (`pl_hedda_signed`). Ed: auf der Bank nach dem Vogel suchen (`pl_ed_bird`).
+- Weitere Kurzszenen: Tomi (nimmt keine Wetten gegen Rana an), Freddie, Inya, Anni, Tobias, Ashton, Jessica, Fiona, Sammy, Maisie.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Gewusel, Erleichterung und Nervosität gemischt; viele kurze Charaktermomente.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Ranas Groll gegen Santángel.
+- Brandens Spiel „after the placements“.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,37 @@
 ---
 id: meet_hedda
-title: TODO
+title: Heddas Petition auf dem Seitendeck
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Heck)
 strand: character
 duty: optional
 covers: [ferry_hedda, chat_hedda_ferry, chal_hedda]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Heddas Petition auf dem Seitendeck
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf dem schmalen Steuerbord-Seitendeck versperrt eine winzige Grünhaarige mit Blumenkranz, Megafon und Lavendeltopf Rowan den Weg und hält ihm ihre Petition hin: Jede Küche auf Caldera Key soll täglich aushängen, was im Topf ist. Rowan kann lesen und unterschreiben, streiten und mit Zusatz unterschreiben oder ablehnen; im Gespräch erzählt Hedda von ihren Möwen, ihrem Lavendel und der Seite für die Neins. Auf der Insel kann er sie vor den Placements auf der Veranda von Bungalow 2 herausfordern, ohne Unterschrift als Wette um seinen Namen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Hedda Njord (`met_hedda`): sehr klein, moosgrüne Mähne, Wildblumenkranz, goldener Blazer (Game Design) mit schlichtem grauem Kragen (Commons) über einer Gartenschürze, Megafon an einem Fahrradschlauch-Riemen, Lavendeltopf, Klemmbrett mit Stift an der Schnur. Sie weiß, dass Rowan keinen Blazer hat.
+- Die Petition „ASK WHAT'S IN THE POT“ (`hedda_x_pot_petition`, `hedda_4`): Zeile eins HEDDA NJORD, darunter rund zwei Dutzend Namen. „The letter said 'full board'. Full of WHAT?“
+- Unterschreibt Rowan, steht er auf Zeile 27 (`hedda_signed`, `rowan_x_signed_pot_petition`). Stellt er „legibly“ in Frage, ändert sie es in „in capitals“ (`hedda_like_2`); danach unterschreibt er (Zeile 27 „and an amendment“) oder will erst sehen, was im Topf ist („The line stays open“). Eine Unterschrift „nur um vorbeizukommen“ lehnt sie ab („A signature you didn't mean is litter“), Zuneigung sinkt. Will er am ersten Morgen nichts unterschreiben: „I'll find you after supper.“ Bei späterem Besuch kann er nachträglich unterschreiben.
+- Was Rowan isst (`hedda_2`): Toast verrät, dass er knapp bei Kasse ist (`rowan_x_eats_cheap`); Fleisch setzt ihn auf ihre „list of people I'm going to change“ (`rowan_x_eats_meat`).
+- Gespräch (`chat_hedda_ferry`): Sie zählt jeden Morgen die Möwen und schreibt die Zahl ins Notizbuch – 14 an der Hafenmauer, drei kehrten an der ersten Boje um, jetzt elf (`hedda_5`); eine Lieblingsmöwe mit lahmem Fuß (`hedda_8`). Der Lavendel hat drei Fensterbretter hinter sich, die Insel ist versprochen die letzte (`hedda_x_lavender`); Rowan erwähnt dabei die Grünlilie im Waschsalon (`rowan_x_laundromat_work`) oder dass er keinen Platz für eine hat (`rowan_x_no_place_own`). „I do *causes*.“
+- Weiß über die anderen: Weiße und goldene Kragen unterschreiben am schwersten; der Junge mit dem Klemmbrett (Teobalt) zog erst Ränder und unterschrieb dann (`teobalt_x_signed_hedda`); Freya unterschrieb unter dem Buch. Neins kommen auf eine eigene Seite, damit sie zurückkommen kann (`hedda_x_no_page`). „NEXT!“ ist ihr Abgang (`hedda_habit`).
+- Nathan (falls dabei) hat zweimal unterschrieben, einmal wurde gestrichen; das kostet ihn bei Hedda.
+- Herausforderung (`chal_hedda`, Veranda Bungalow 2, vor den Placements): Hat Rowan den Wurstwitz gemacht (`hedda_sausage_joke`, aus `row_b2`), verweigert sie. Hat er unterschrieben, ist die Partie ein „perk“. Sonst Wette: verliert Rowan, unterschreibt er (`hedda_signed`, `hedda_signed_bet`); gewinnt er, hört sie bis zum Abendessen auf zu fragen (`hedda_bet_lost`). Lehnt er die Wette ab: „That's the right answer. I hate it.“ Ihr Deck: Elfen und Wald, die „halten“ statt zu erobern (`hedda_6`, `hedda_like_3`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Laut, schnell, kompromisslos und dabei komisch; Hedda trägt die Szene mit Feuer und Buchhaltung zugleich. Unter der Kampagnenwut liegen Zärtlichkeit (Möwen, Lavendel) und echter Respekt vor Leuten, die lesen und widersprechen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Ohne Unterschrift: „I'll find you after supper“ bzw. „until supper“ – Hedda kommt mit der Petition wieder.
+- Die Petition wächst bis zur Insel auf 81 Namen (`row_b2`); ob die Küchen antworten, ist offen.
+- Der Lavendel braucht ein letztes Fensterbrett.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

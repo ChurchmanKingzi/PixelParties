@@ -1,28 +1,32 @@
 ---
 id: pl_screen2
-title: TODO
+title: Der Bildschirm in Dome 2
 day: 1
 time: 
-block: 
+block: Placement-Nachmittag
 strand: spine
 duty: optional
+thread: placement
 covers: [pl_screen2]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Der Bildschirm in Dome 2
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Der Bildschirm an der Rückwand von Dome 2 zeigt in großen Lettern, was in diesem Dome gerade läuft: an Tag 1 den Placement-Stand, an anderen Tagen die Buchungsliste der Ranked Matches.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Immer ansehbar („The screen“), auch an späteren Tagen; dann: „RANKED MATCHES BY BOOKING“.
+- Tag 1 vor dem Aufruf: „PLACEMENTS · ALL FIRST YEARS · HALF PAST ONE · BOTH DOMES“. Während der Runden: nur „IN PROGRESS“. In den Pausen: die noch spielenden Tische dieses Domes, nach dem letzten die ausgehängten Paarungen, nach Runde 3 „CARDS AT THE CONSOLE“. Danach: „RANKED PLAY FROM TOMORROW, 07:45“.
+- Rowans Tisch fehlt auf der Liste, weil er immer zuerst fertig ist.
+- Text identisch mit `pl_screen1` (eine gemeinsame Funktion, nur der Dome wechselt).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Sachlich, Anzeigetafel-Sprache.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

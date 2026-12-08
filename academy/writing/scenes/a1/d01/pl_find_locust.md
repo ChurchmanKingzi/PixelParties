@@ -1,28 +1,31 @@
 ---
 id: pl_find_locust
-title: TODO
+title: Ranas Locust auf dem Teppich
 day: 1
-time: "13:56"
-block: 
+time: 
+block: Placement-Nachmittag
 strand: spine
 duty: optional
+thread: placement
 covers: [pl_find_locust]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Ranas Locust auf dem Teppich
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach Runde 1 liegt neben dem Feature-Tisch eine einzelne gesleevte Karte: Ranas Cybug LOCUST, die Karte, um die sie ihr Deck gebaut hat.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aktion „Something on the carpet“ in Dome 2, nur in Pause 1; setzt `pl_has_locust`.
+- Matt-schwarzes Sleeve, an einer Ecke weiß gescheuert. Rowan weiß, dass Rana sie nie absichtlich liegen ließe.
+- Rückgabe: persönlich in `pl1_rana` (`pl_locust_back`, Rana +2, „…Thanks.“) oder, sonst, zu Beginn von Runde 2 bei Zeynep (`pl_locust_zeynep`); dann erwähnt Rana es in Pause 2 („Don't make it a thing.“).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Still, ein kleiner Gegenstand mit Gewicht.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

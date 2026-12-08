@@ -1,28 +1,33 @@
 ---
 id: placement_r3
-title: TODO
+title: Placement Runde 3
 day: 1
-time: "15:10"
-block: 
+time: "15:13"
+block: Placement-Nachmittag
 strand: spine
-duty: optional
+duty: mandatory
+thread: placement
 covers: [placement_r3]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Placement Runde 3
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Die letzte Runde: elf Schritte von der Tür zum Stuhl. Rowans Gegnerin oder Gegner kommt aus der Commons-Reihe oder deren Umfeld (Nathan, Baylee, Leona, Dmitri, Maisie, Hedda, Trixie oder Sammy). Danach steht seine Bilanz fest, der Rang aber noch nicht.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Läuft auf jedem Pfad.
+- Hana zur Pünktlichkeit: zweimal zu spät („Late twice is a habit, and a habit is a matter for this office.“), nur jetzt zu spät, oder jetzt pünktlich nach Verspätung in Runde 2 (kleines Häkchen auf dem Klemmbrett).
+- Nathan als Gegner: „ROWAN! It's ME! Bungalow seven, table one!“ (Hana: „Mr. Whisper. Indoor voice.“). Baylee: „Sky's yours.“ Leona spielt Rowans Karten. Dmitris Deck „waits for the full moon“. Maisie: „Robots on credit, love.“
+- Setzt `placement_wins` (0–3), `placement_won` (≥2), `placement_lost` (<2), `placement_unbeaten` (3), `placement_winless` (0).
+- Zeynep: „Your rank, when every table is done. Not before.“ Hana: Tiebreaks sind die Ergebnisse der Gegner. Danach Pause 3 (`pl_phase` = p3).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ruhiger, erschöpfter; das Gewicht jedes Spiels ist allen bewusst.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Der Rang kommt erst mit `pl_final`.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

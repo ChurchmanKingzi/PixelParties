@@ -1,28 +1,31 @@
 ---
 id: pl_fetch2
-title: TODO
+title: Zeynep holt Rowan zu Runde 2
 day: 1
 time: 
-block: 
+block: Placement-Nachmittag
 strand: spine
-duty: mandatory
+duty: branch
+thread: placement
 covers: [pl_fetch2]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Zeynep holt Rowan zu Runde 2
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Hat Rowan den Aufruf zu Runde 2 aufgeschoben, steht Zeynep zwölf Minuten später an seiner Seite und führt ihn zurück.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur nach `pl_r2_called`; setzt `pl_r2_late`, Hana erfährt `hana_dislike_7`, Zeynep und Hana wissen von der Verspätung (`rowan_x_late_placement`).
+- „Nineteen tables, and one of them has been waiting twelve minutes. Ms. Kirishima has written down twelve. I would prefer it not to become thirteen.“
+- Hana rügt es zu Beginn von Runde 2 (−1).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Trocken, unerbittlich höflich; Zeynep ist nicht außer Atem, „which is somehow worse“.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Verspätung wirkt bis Runde 3 nach (Hana kommentiert).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

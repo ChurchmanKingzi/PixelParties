@@ -1,28 +1,33 @@
 ---
 id: pl_r3_opponents
-title: TODO
+title: "Pause 3 und danach: Gespräche"
 day: 1
 time: "15:24"
-block: 
+block: Placement-Nachmittag
 strand: spine
-duty: mandatory
+duty: optional
+thread: placement
 covers: [pl3_opp, pl3_rana, pl3_tomi, pl3_nathan, pl3_inya, pl3_georgie, pl3_branden, pl3_ashton, pl3_jessica]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Pause 3 und danach: Gespräche
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach Runde 3 warten alle auf die Karten. Rowans letzter Gegner kommentiert das Spiel, Rana und Nathan nennen ihre Bilanzen, Inya kommt auf ihn zu. Nach den Rangkarten treffen sich auf dem Rasen Georgie, Branden, Ashton und Jessica.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- `pl3_opp`: der Gegner aus Runde 3 (Nathan „It's a family loss!“, Hedda „Pre-Winners' Final“, Sammy „As foretold“ usw.).
+- Rana: „One and two. Reyes in the last.“ (nach Sieg Rowans) bzw. „Two and one. Bell got me in the middle.“ Tomi: „Oh and three! … Retired.“; Jun-ho und Teobalt sind Mitbewohner.
+- Nathan (falls nicht Gegner): „Bell got me! … TWO AND ONE, Rowan!“
+- Inya (Begegnung ab +7, `pl_enc_inya`): drei Siege; ihr Notizbuch über verlorene Spiele (`inya_3`).
+- Nach den Karten: Georgie (3–0; „How was the walking in?“ nur mit `georgie_bench_promise` oder bekanntem `georgie_x_minds_walking_in`), Branden (zehnte Entschuldigung Georgies), Ashton, Jessica.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Erschöpfte Bilanz, leicht feierlich; die Danach-Szenen schon gelöst.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

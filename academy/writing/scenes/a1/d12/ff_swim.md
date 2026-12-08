@@ -1,28 +1,36 @@
 ---
 id: ff_swim
-title: TODO
+title: Nachtschwimmen im Leuchten
 day: 12
 time: "21:15"
-block: 
+block: First Friday
 strand: spine
-duty: mandatory
+duty: skippable
+thread: first-friday
 covers: [ff_swim]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Nachtschwimmen im Leuchten
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um Viertel nach neun rennen alle ins schwarze, grün leuchtende Wasser. Geht Rowan hinein, hört er eine Stimme im Dunkeln (Freya, Saoirse oder Sunny) und rät, wem sie gehört; daraus wird ein kurzes, leises Gespräch im Wasser – oder ein leichtsinniger Schwimmzug zu den Felsen, den Sunny scharf abbricht. Wer trocken bleibt, sitzt bei Hedda, Cas und Trixie.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Auf jedem Pfad: Schuhe auf dem Sand, Becher in einer Reihe „like a congregation“; Sunny steht knietief und zählt laut, Saoirse treibt weit draußen auf dem Rücken, Cas bleibt auf seinem Handtuch. Setzt `ff_swim_done`. Keine Körperbeschreibungen.
+- Hineingehen (`ff_swam`): Nur Umrisse in grünem Feuer; die Stimme `ff_voice` ist Freya, wenn Rowan mit ihr geschlafen/sie geküsst hat oder sie mindestens zweimal abends besucht hat; sonst Saoirse (falls bekannt), sonst Sunny. Richtig geraten → `ff_swim_guess_right` und +1 bei der Person; falsch: „Wrong … But close enough to count.“
+- Freya im Wasser: „In the cold I can hear myself think. … Then I go back to the fire, so I don't have to.“ (`freya_like_3`); „What do you hear?“ – „Snow.“; schweigend neben ihr treiben → +1.
+- Saoirse: lernte auf einem Rettungsstations-Tisch in Spindrift Bay spielen; beim Glockenläuten blieb das Spiel liegen, niemand rührte die Karten an (`saoirse_5`); „Out here's the only place I ever tell anybody that.“ Rücken an Rücken treiben → +1, `saoirse_like_1`.
+- Sunny: „I count. At the pool, in the sea, in the bath.“ (`sunny_x_counts_heads`, `sunny_x_never_looks_away`); „I'll stay inside your count.“ → +1, `sunny_like_1`.
+- Leichtsinn (Wettschwimmen mit Saoirse oder allein Richtung Spitze) → `ff_reckless`: Sunny holt ihn zurück, „Not in the dark. Not after drink. Not near me.“ Sunny −2, `sunny_dislike_4`; Sunny, Saoirse und Hedda sind Zeugen (`rowan_x_ff_swam_out`); Heddas Haltung zu Rowan −1.
+- Trocken bleiben: Hedda „Twenty-one in. … Thank you for being one fewer.“; Cas kommentiert vom Handtuch (`cas_x_towel_commentary`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Magisch, kalt, still im Wasser gegen das Johlen am Strand; drei kleine Geständnisse im Dunkeln, ein scharfer Ernstmoment bei Sunny.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Saoirses Herkunft (Spindrift Bay, Rettungsstation) ist angestoßen.
+- Mit `ff_reckless` ist Sunny Rowan gegenüber misstrauisch am Wasser.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,30 @@
 ---
 id: fd_poster
-title: TODO
-day: 26
+title: Das Plakat am Glastresen
+day: 12-26
 time: 
-block: 
+block: Friday Night Draft
 strand: spine
 duty: optional
+thread: friday-draft
 covers: [fd_poster]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Das Plakat am Glastresen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Das Draft-Plakat am Glastresen der Sleeve & Binder lässt sich von Tag 12 bis 26 beliebig oft lesen; Rowans Gedanke zählt die Tage bis zum Freitag und prüft, ob er die 150 SC beisammen hat.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Plakat- und Mika-Zeile wie in `fd_notice`. Gedankenzeile nach Tag (vor 19 „Not this Friday. The one after.“, 19 „A week from tonight.“, 20–24 „This Friday.“, 25 „Tomorrow night.“, 26 „Tonight.“) und nach Geld (unter 150 „Better stop buying singles.“, sonst „I have it, if I don't spend it.“).
+- Keine Flags.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Reine Info-Stelle, zwei, drei Zeilen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

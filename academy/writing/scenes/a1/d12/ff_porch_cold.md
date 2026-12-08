@@ -1,28 +1,31 @@
 ---
 id: ff_porch_cold
-title: TODO
-day: 12
-time: 
-block: 
-strand: spine
-duty: optional
+title: Kalte Veranda nach der Tür
+day: 13-105
+time: "22:00"
+block: Freyas Veranda
+strand: side
+duty: branch
+thread: freya-nights
 covers: [ff_porch_cold]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Kalte Veranda nach der Tür
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach dem Fehlschlag an der Tür spielt jeder Abendbesuch auf Freyas Veranda zuerst diese Szene: Freya legt das Buch weg und lässt Rowan sagen, was er zu sagen hat. Eine Entschuldigung ohne Ausreden heilt den Bruch, eine mit Ausrede verlängert ihn.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur nach `ff_door_fail` und solange `ff_mended` fehlt, über `freya_evening` (Veranda Bungalow 2, abends). Pro Abend einmal (`ff_cold_day`).
+- „I'm sorry. No excuses. It was wrong.“ → „That's the right shape for it. Then we start again from the step. Not from the door.“ Sie macht Platz auf der Splitter-Ecke der Stufe (die sie für Leute hält, die sie nicht mag). → `ff_mended`, `freya_cap` = 1 (Freyas Abende bleiben auf Stufe 1 gedeckelt, wie bei der Bremse „Ease off a little tonight?“; aufhebbar in `freya_evening`), Freya +1.
+- „I'd had a few too. It wasn't —“ → „Then you broke it twice.“ → `ff_porch_apology`; beim nächsten Besuch Buch über dem Gesicht, „Not tonight.“; eine zweite Entschuldigung ohne Ausrede („This time.“) setzt ebenfalls `ff_mended` und `freya_cap` = 1.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kühl, sachlich, ohne Drama; Freya urteilt wie über ein Brett vor der ersten Karte.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `freya_cap` = 1 deckelt Freyas Abende auf Stufe 1, bis Rowan den Deckel in `freya_evening` wieder aufhebt; spätere Szenen sollten den Neuanfang „from the step“ spiegeln.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

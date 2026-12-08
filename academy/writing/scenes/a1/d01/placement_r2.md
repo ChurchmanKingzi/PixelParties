@@ -1,28 +1,34 @@
 ---
 id: placement_r2
-title: TODO
+title: Placement Runde 2
 day: 1
-time: "14:30"
-block: 
+time: "14:29"
+block: Placement-Nachmittag
 strand: spine
-duty: optional
+duty: mandatory
+thread: placement
 covers: [placement_r2]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Placement Runde 2
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Zweite Runde am selben Feature-Tisch. Je nach Ergebnis gegen Rana spielt Rowan gegen eine von neun festgelegten Gegnerinnen bzw. Gegnern; danach ist er mit 0, 1 oder 2 Siegen wieder als Erster fertig.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Läuft auf jedem Pfad (über `pl_call2`, `pl_sit`, `pl_zeynep` oder `pl_fetch2`).
+- Hatte Rowan Ranas Locust gefunden und nicht zurückgegeben, legt er ihn bei Zeyneps Ledger ab (`pl_locust_zeynep`).
+- Zu spät (`pl_r2_late`): „Round two was called twelve minutes ago. Thirty-six people sat down on time. I have written down twelve.“ (Hana −1).
+- Gegner: nach Sieg gegen Rana einer von Freya, Tobias, Fiona, Jessica, Noor; nach Niederlage einer von Hedda, Trixie, Sammy, Anni (`placement_r2`, über `PL_POOL2`). Jeder Gegner stellt sein Deck mit einem eigenen Satz vor und bekommt eine Sieg- und eine Niederlage-Zeile (je +1, Notiz „Beat you / Lost to you in round two“). Jeder Gegner sieht Rowans Deck (`rowan_x_fast_deck`, `rowan_x_prize_deck`).
+- Zeyneps Zettel: 0–2 („The last round counts the same as the first.“), 1–1 („It is not a bad address.“), 2–0 (auf den Bänken führt jemand Rowans Bilanz mit).
+- Danach Pause 2 (`pl_phase` = p2); Runde-3-Gegner über `PL_POOL3`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Routinierter als Runde 1; die Hände zittern „more politely“. Die Gegner sind kurze, prägnante Charakterskizzen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Die Gegner merken sich das Spiel (Notizen bei jeder Figur).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

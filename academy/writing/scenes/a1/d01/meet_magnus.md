@@ -1,28 +1,41 @@
 ---
 id: meet_magnus
-title: TODO
+title: Magnus, Nummer sechs
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre (Lounge) / Insel vor den Placements
 strand: character
 duty: optional
 covers: [ferry_magnus, deck_magnus, post_magnus, chat_magnus, isle_magnus, chal_magnus]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Magnus, Nummer sechs
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Zwei Bänke hinter dem Kartentisch führt ein blonder Junge auf dem Tablet Buch über die Spiele – und über Rowan: Magnus Prospero, Prospero_GG, seit zwei Jahren Platz sechs der Online-Ladder direkt unter Best_Tarleinn, mit 41 Niederlagen gegen ihn in einer Akte. Er will wissen, warum Rowan in Spiel 38 in Zug sieben passte, spielt ein Spiel, das „nicht zählt“ (wahlweise um ein gewertetes Ladder-Spiel gegen sein Geheimnis), und redet über seine Akte, Decks nach Zahlen und Turnschuhe. Vor den Trial Domes steht er in der Sonne, zählt Türen und lehnt jedes inoffizielle Spiel ab.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Magnus Prospero: breitschultrig, blond, grüne Augen, lümmelt über die Bank „as if he had booked it“, Tablet auf dem Knie, Stylus im Mund; weiße, teure, noch kistenfrische Turnschuhe. Weiß-goldener Kragen (Spectral). Führt unaufgefordert Statistik über den Tisch: Gideon drei Spiele, drei Siege, 11,3 Züge im Schnitt.
+- Kanon Online-Ladder: Best_Tarleinn Platz fünf, Prospero_GG Platz sechs, seit zwei Jahren; die Ladder fror am Tag des Qualifiers ein. Der Qualifier veröffentlichte Rowans Handle mit Namen; Magnus kennt sein Gesicht seit drei Wochen. Magnus weiß nun sicher, dass Rowan Best_Tarleinn ist; Rowan weiß, dass Magnus Prospero_GG ist. `handle_said`, wenn Rowan seinen Handle selbst auf dem Tablet erkennt (+1).
+- Ist Nathan dabei: „he's got you in RED!“, Baylee: „It's a ladder.“ – beide wissen dann von Magnus' Akte.
+- Erinnert sich Rowan? Nightfall Open, Spiel drei, Magnus' Lesart in Zug vier kam zu spät (`magnus_recalled`, +3); oder Rowan spielte immer mit ausgeschalteten Namen und sah nur Decks („So I was a list“, −1); oder „Forty-one. You counted.“ – „I filed.“
+- Spiel 38, Zug sieben: Rowan passte, obwohl er gewinnen konnte. Rowans Antwort: Magnus hielt die Antwort, sein Zug-Tempo verriet es („Two years. And it was my *clock*.“, +2); „Most of it isn't thinking“ (abgelegt unter „weather“); oder Rowan gesteht, noch nie an einem echten Tisch gespielt zu haben (Magnus: „I have played six. Six to nil.“, `magnus_knows_no_table`, +2).
+- Spiel an Bord (einmal, `flag_magnus_played`): Magnus nennt Rowans Liste auswendig (Heroes Nicolas, Tarleinn, Semi; neun Destruction Magic, sechs Leadership, drei Gathering Storm, zwei Yeeting, zwei Cataclysm – die Qualifier-Liste, „as registered“, alles Commons; „Cards are not shoes.“; `magnus_saw_print`, `rowan_commons_seen`). Münzen lehnt er ab („Coins are not data“). Optionaler Einsatz: verliert Rowan, schuldet er Magnus in der ersten Woche ein gewertetes Ladder-Spiel, sofort anzunehmen, wann Magnus will (`magnus_ranked_owed`); gewinnt Rowan, verrät Magnus seine Hand in Spiel 38, Zug sieben: Jump in the River, vier Züge gehalten (`magnus_told_hand`). Sieg Rowans: `beat_magnus` („It did not count.“); Niederlage: „Forty-one and one.“
+- Magnus' Deck dieser Woche: One-Two-Punch (Ghuanjun, Bill, Elana; 59,4 % Siegquote) – drei Attacks pro Zug, Stun, Discard, Poison; Stranglehold, Sun Sword, Jump in the River; „It is not a deck I *love*.“ Er wählt jede Woche nach den drei besten Listen; das letzte Deck ließ er gestern fallen, als die Quote unter 58 fiel.
+- Nachbesprechung: Rowan baute in Zug eins einen Storm auf, um Magnus zum Festlegen zu zwingen; oder Rowan sagt, er habe sich beeilt, weil Magnus seine Hände sah (Magnus loggt es bewusst nicht).
+- Langes Gespräch (`chat_magnus`, auch später in der Freizeit): Akte mit Listen, Zugreihenfolge, Sekunden pro Zug (Rowan 4,2 s schneller); Spalte WHY voller Fragezeichen, 412 Zellen – Rowan kann eine füllen (+3). Rowans Glücksrate 50,3 % („You are *annoying*“). Rowan spielt seit zwei Jahren dasselbe Deck → „superstition“ (`magnus_said_superstition`). Nach einer Lieblingskarte gefragt, ist er leer – „Ask me again at the end of term.“ Neue Turnschuhe für jedes Event („a pair with no losses in it“), danach in datierte Kartons; elf Kartons mitgebracht; erstes Paar mit Ladder-Gewinn, Saison eins, Platz 64. Warum Rowan: die vier darüber reden; Rowan tippte in zwei Jahren nie ein „gg“. „Sixth is the one underneath the one people have heard of.“ Rowan kann die 41 „gg“ nachholen (+3) oder sagen, er hatte den Chat für alle aus.
+- An Land (`isle_magnus`, Trial-Domes-Vorplatz): steht in voller Sonne, loggt jede Tür; Dome drei im Schnitt 14 (später 13) Minuten, Dome eins neun; er ist für Dome drei gelost. Das Ladder-Brett auf dem Quad hat Klappen, 106 Namen, morgen 144; ein Rangwechsel „clatters“. Nervös: kalte Hände bei dreißig Grad. Kannte Rowan ihn noch nicht, stellt er sich hier vor; seine Fähren-Rede hält er nicht „on a lawn“.
+- `chal_magnus`: lehnt ab – „When I put you below me, Vance, it will be on the board, and it will clatter.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Komik der Besessenheit: Magnus spricht in Statistik und Aktenvermerken, höflich-verkrampft, mit seltenen Rissen, in denen Kränkung und Bedürftigkeit sichtbar werden. Rowan ist ruhig, ehrlich, manchmal unabsichtlich verletzend. Magnus trägt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `magnus_ranked_owed`: gewertetes Ladder-Spiel in der ersten Woche, „at the least convenient moment“.
+- Die WHY-Spalte (412 Zellen) – Magnus will mit der Akte wiederkommen.
+- Seine Lieblingskarte, „ranked“, bis Semesterende.
+- Magnus will Rowan auf dem Ladder-Brett überholen; Rivalität (`magnus_x_rival_rowan`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,45 @@
 ---
 id: ff_late
-title: TODO
+title: Die späte Nacht und der Heimweg mit Freya
 day: 12
 time: "22:50"
-block: 
-strand: spine
-duty: mandatory
+block: First Friday
+strand: side
+duty: skippable
+thread: first-friday
 covers: [ff_late, ff_walk, ff_door_fail]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die späte Nacht und der Heimweg mit Freya
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich erlischt. Rowan bringt sie selbst heim, überlässt es Sunny oder wird, wenn zu betrunken, selbst von Sunny heimgebracht. Auf dem Heimweg spricht Freya nüchtern-leise über ihren Vater im Stuhl; an ihrer Tür hält Rowan ihre Regel, bringt sie zu Wasser und Bett – oder lässt sich hineinziehen, und Hedda steht mit der Taschenlampe in der Tür.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Setzt `ff_late_done`. Cas ist zurück nach Rare Hall gegangen; bei sf_stage ≥ 3 ging Sammy mit ihm, mit Trixies Laterne, „unmistakably, glad“. Übrig: Freya, Trixie, Sunny, Saoirse, ein paar Schläfer.
+- Früh gehen (`ff_left_early`): Trixie gibt Rowan eine Laterne mit; er schläft in Bungalow 7; Sunny bringt Freya heim (`ff_sunny_walked`).
+- Gegen Mitternacht tanzt Freya ohne Musik (Saoirse summt, Trixie klatscht): mittanzen → „You CAN'T dance! … Neither can I! Again!“ +1, `freya_like_8`, `ff_danced`; oder mit Trixie klatschen (+1 Trixie) oder zusehen.
+- Beim Ausbrennen sitzen: Saoirse (kalter süßer Tee im Flachmann, „Nothing good ever happened at noon“, +1, `saoirse_like_8`), Trixie (eine Motte im Glas; „There's only one moth in the whole game … A squire“; sie will ihm einen Hofstaat geben; +1, `trixie_11`), oder Sunny („I'll stop when the last one's home“, +1, `sunny_x_never_leaves_post`).
+- Gegen 01:00: „The headland has become steeper. While I wasn't looking. I'd like that noted.“ (`freya_3`, `freya_x_steep_headland`).
+- Zu betrunken (`ff_drinks` ≥ 3): Sunny bringt beide heim, setzt Rowan auf die Stufe von Bungalow 7 mit einem Glas Wasser → `ff_rowan_drunk`, `ff_sunny_walked`, Sunny +1, Sunny weiß `rowan_x_ff_drunk`.
+- „Sunny, can you?“: Sunny trägt Freya „the way you'd bring a swimmer out of the surf“, Rowan und Trixie tragen neunzehn Becher und das Ziegenglas → Sunny +1, `ff_sunny_walked`.
+- „I'll take her.“ → Heimweg (`ff_walk`, setzt `ff_walked`): Trixie leuchtet bis zur Kuppe, dann geht sie zurück für die Becher. Freyas Flirtzeile je nach Stand („very good shoulders … Remind me to tell you sober“ / „My porch boy“ / „You kissed me once on my step“ / „You know the way to my door very well“ / „My friend who says no“), mit `bf_walked_freya` zusätzlich „Hedda says you're the one who didn't try anything after the bonfire.“ (`freya_x_flirts_for_fun`).
+- Auf der Reihe, ohne Publikum: „Don't let me sit down. If I sit down it gets quiet. … My father sits in a chair all winter. Four months. With a bottle and the radio off. … I'm not going to sit in the chair, Vance. That's why there's a party. Every Friday.“ → Rowan weiß `freya_fear` (Notiz). Gilt auf dem gesamten Heimweg-Pfad.
+- Bungalow 2: Verandalampe aus (Hedda), Flaschenreihe auf der Stufe (`freya_2`). Freunde-Stand (`freya_declined`/`freya_friends`): „Good night, friend“ +2. Sonst „Come in. I'll be magnificent.“:
+  - „Not tonight. You've got a rule.“ (nur mit `freya_x_the_rule`) → +3, `ff_kept_rule`, `freya_like_4`, Freya weiß `rowan_x_ff_walked_freya`, `rowan_x_kept_the_rule` („Sober me is going to be unbearable about this.“).
+  - „Water first. Then bed. Yours, on your own.“ → +2, `freya_like_4`, „You're the kind that walks you home and doesn't paw.“
+  - Danach drinnen: Hedda schläft unter dem Kissen, Trixies Wasserglas mit Bienenzettel steht schon da (`trixie_x_water_for_freya`); Stiefel aus, zweites Glas auf die Stufe; `ff_freya_home`. Auf der Stufe bleiben, bis sie schläft → +1, `freya_9`, `ff_sat_step`.
+  - Hineinziehen lassen (`ff_door_fail`): Hedda im Nachthemd mit Taschenlampe: „No. … She's blind drunk. You know she is. You carried her. Go home, Rowan.“ Trixie steht mit den Bechern auf dem Steg. Freya −3, Hedda −3, Trixie −2 (dazu Haltungen Hedda/Trixie → Rowan −3/−2); die halbe Reihe und mehr erfährt `rowan_x_ff_door` (Nathan, Baylee, Inya, Livvie, Rana, Maisie, Fiona, Leona, Tomi, Ed, Viktor, Sammy, Tobias, Dmitri, Odalys). Rowan: „That's on me. All of it.“
+- Endet in jeder Fassung mit Schlaf in Bungalow 7 (nach Mitternacht ohne Tagesverlust).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Überschwang zur einen leisen Wahrheit; der Fehlschlag an der Tür ist knapp, kalt und ohne Häme.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `freya_fear` (der Vater im Stuhl) ist Kern des Strangs q_freya_northern_lights; `ff_dawn` fragt, was sie gesagt hat.
+- Nach `ff_door_fail`: kalte Veranda (`ff_porch_cold`) bis `ff_mended`; die Reihe weiß Bescheid und muss in späteren Szenen reagieren.
+- `ff_kept_rule`: Freya will sich nüchtern bedanken.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

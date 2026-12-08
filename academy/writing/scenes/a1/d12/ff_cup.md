@@ -1,28 +1,30 @@
 ---
 id: ff_cup
-title: TODO
+title: Der Blechbecher
 day: 12
 time: "17:00"
-block: 
+block: First Friday
 strand: spine
 duty: optional
+thread: first-friday
 covers: [ff_cup]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Der Blechbecher
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Freitag ab 17:00 kann Rowan in Bungalow 7 seinen Blechbecher von der Fähre vom Regal nehmen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Rowans Becher: Blech, blaue Emaille, verbeult, am Rand abgeplatzt, wo einmal eine Deckbox draufgefallen ist; er stammt von der Fähre und steht auf dem Regal über seinem Bett.
+- Setzt `ff_cup` (Stelle bis 21:30, solange Rowan noch nicht an der Cove war). Mit Becher: Freya akzeptiert ihn an der Pit und an der Cove; ohne Becher: das Ziegen-Glas (`ff_jar`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein Satz Requisite, ein trockener Gedanke („Bring a cup, she said. Here's a cup.“).
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

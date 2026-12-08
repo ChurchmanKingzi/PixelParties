@@ -1,28 +1,37 @@
 ---
 id: pl_final
-title: TODO
+title: Rangkarten
 day: 1
-time: 
-block: 
+time: "15:52"
+block: Placement-Nachmittag
 strand: spine
 duty: mandatory
+thread: placement
 covers: [pl_final]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Rangkarten
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Als der letzte Tisch fertig ist, teilt Zeynep die Rangkarten aus. Rowan bekommt seinen vorläufigen Ladder-Rang und eine Belohnung nach Bilanz, hört von Lilia Mann und dem Ladder-Start morgen früh, und der Nachmittag endet.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Läuft auf jedem Pfad. Ist Rowan nicht bei den Domes, holt Tomi ihn („You've got a NUMBER!“).
+- Letztes Ergebnis: „Park, one. Fullington, nothing.“ (Jun-ho Park und Teobalt Fullington).
+- Rang aus dem Siegpfad (`PL_RANKS`): Karte „PROVISIONAL — RANK n OF …“ (Rowan landet zwischen 108 und 143; die First-Years bilden den Block 107–144). Setzt `placement_wins`, `ladder`, `placement_done`, `pl_phase` = done. Hana: „Ranking is a measurement, not a verdict.“
+- Belohnung: 3–0 zwei Booster und eine „Gathering Storm“ im Hartplastik („Not prize print.“; vier gingen 3–0, das Mädchen aus dem Tower (Georgie) hat den besten Tiebreak und hat sich bei allen dreien entschuldigt); 2–1 ein Booster; 1–2 15 Smug Coins („lunch money“); 0–3 eine Resuscitation Potion („The joke is the council's. The rare is yours.“; nur ein Name unter Rowans: Marit).
+- Zeynep: „The board takes the first year tomorrow at quarter to eight“, Ranked Games, zwanzig Plätze nach oben und unten, gedruckte Liste jeden Montag. Platz 1: **Lilia Mann**, zwei Jahre in Folge, Battle-Team-Kapitänin, spielt am Wochenende gegen Profis.
+- Rox macht einen kleinen Strich auf ihrem Klemmbrett. Rana hat ihr letztes Spiel gewonnen (1–2 bzw. 2–1). Hana faltet die Richterstühle allein, linkshändig.
+- Abendessen um sechs bei Mama Odalys; bis dahin hat Rowan frei.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Erleichterung und Ernüchterung zugleich („Congratulations, you exist. On paper.“). Das Ende wie nach einer Prüfung: alles auf einmal.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Ladder-Start Tag 2, 07:45.
+- Lilia Mann als fernes Ziel.
+- Rox' Notiz über Rowan.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

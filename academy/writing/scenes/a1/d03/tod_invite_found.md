@@ -1,28 +1,33 @@
 ---
 id: tod_invite_found
-title: TODO
+title: Fiona findet Rowan doch noch
 day: 3
 time: "18:00"
-block: 
+block: Abend
 strand: side
-duty: mandatory
+duty: branch
+thread: truth-or-dare
 covers: [tod_invite_found]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Fiona findet Rowan doch noch
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Wer Fionas Runde an Bungalow 7 verpasst hat, wird von ihr aufgespürt, wo er gerade ist: Sie hält ihm die schwarz geränderte Einladung hin, sichtlich verstimmt, weil sie ihn zweimal nicht angetroffen hat. Rowan sagt zu oder will zusehen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Läuft nur, wenn `tod_invited` an Tag 3 fehlt: als Ereignis `pp_tod_invite_late` (18:00–21:44, überall), sonst vorgeschaltet in `sleep` (Tag 3 vor 21:45) oder in `tod_night_hook`. Damit erreicht jede Spielerin und jeder Spieler Truth or Dare.
+- Fiona: „I have left one of these on every porch on the row, and you were not on yours. Twice.“ Einladungstext wie in `tod_invite`, aber verkürzt (*Candor required. Refusals honored. Adults only. Bring something to sit on.* – ohne den Satz über den Schlüssel).
+- Fiona: „You need not answer. I have counted you in.“ Beide Antworten setzen `tod_invited` und `tod_accepted`; „I'll come and watch“ zusätzlich `tod_maybe`.
+- Kein Branden, kein Baylee, keine Blumen, kein Georgie-Brief: Diese Fakten erfährt Rowan auf diesem Pfad nicht. Dass Baylee Branden hütet, sieht er trotzdem zu Beginn von `tod_night`.
+- Kennt Rowan Fiona noch nicht, heißt sie „Girl in black lace“ (praktisch tot, weil `met_fiona` aus `welcome_supper` kommt).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurz und trocken: Fiona als gekränkte Gastgeberin, die trotzdem niemanden auslässt. Ihr Abgang „like a small black moon“ schließt die Szene.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

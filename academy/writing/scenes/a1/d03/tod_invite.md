@@ -1,28 +1,37 @@
 ---
 id: tod_invite
-title: TODO
+title: Fionas Einladung zu Truth or Dare
 day: 3
 time: "07:00"
-block: 
+block: Morgen
 strand: side
-duty: optional
+duty: branch
+thread: truth-or-dare
 covers: [tod_invite]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Fionas Einladung zu Truth or Dare
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Fiona verteilt unter dem schwarzen Schirm schwarz geränderte Einladungen auf der Bungalow-Reihe und bringt Rowan seine an die Stufen von Bungalow 7, wo Baylee einen Stuhl repariert. Branden will auch eine und wird freundlich, aber fest abgewiesen; Baylee übernimmt ihn für den Abend. Rowan sagt zu oder will „nur zusehen“.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Termin: Tag 3 (`vars.tod_day` = 3, gesetzt von `tod_invite_hook`), morgens 07:00–08:25 vor Bungalow 7 (Ereignis `pp_tod_invite` und Figuren Fiona/Branden/Baylee), sonst nachmittags 16:45–18:00 nur über die Figuren (vorher ist Fiona bei `sf_shadow` auf dem Quad). Morgen- und Nachmittagstext unterscheiden sich nur im Eingangsbild („Early morning“ / „Late afternoon“) und in Baylees Schlusszeilen („One hand. Then breakfast. Then lectures.“ nur morgens). Wer beide Fenster verpasst, bekommt die Ersatzszene `tod_invite_found`.
+- Einladungstext wörtlich: *Miss F. Blackwood requests the pleasure of your company at the Bonfire Pit, ten o'clock tonight, for Truth or Dare, at which the darkest secrets of everyone on this island will be uncovered.* Darunter: *Candor required. Refusals honored. Adults only. Bring something to sit on. Leave at home anything you could not bear to be asked.*
+- Kennt Rowan Fiona noch nicht (`tod_fiona_new`), stellt sie sich als „Fiona Blackwood. Bungalow four.“ vor und charakterisiert Bungalow 7 (Baylee: „Fair.“). Praktisch tot, weil `met_fiona` schon aus dem Pflicht-`welcome_supper` kommt.
+- Mit `fiona_funeral_home`: Das Briefpapier stammt aus dem Bestattungsgeschäft, die Mutter schickt es „by the ream“.
+- Erste Wahl (Geschmack, ohne Flag): Bei „That's ambitious“ erzählt Fiona von unsignierten Blumen aus den Tower-Pflanzkübeln an der Veranda von Bungalow 4 (Erde noch an den Stielen); Rowan, Baylee und Branden wissen davon (`fiona_x_porch_flowers`). Die anderen Antworten erklären die Regel „leave the key at home“ bzw. „played by adults, beside a fire, with a bottle“.
+- Branden (zehn, „Ten and three QUARTERS“) wird abgewiesen: „come back in seven years and one quarter“; Fiona gibt zu, dass man ihr das auch gesagt hat und sie es gehasst hat. Georgie hat schon über eine Freundin gefragt und eine Absage als Brief bekommen („the best letter I have written this week“). Branden kennt danach Baylee als „slow“ Kartenspieler.
+- Baylee (steht um halb fünf auf) spielt den frühen Abend mit Branden Karten und bringt ihn bis neun in den Tower; Fiona „owes him a candle“, Baylee: „Asleep by then.“ Das wird in `tod_night` eingelöst.
+- Flags: `tod_invited`, `tod_accepted` (beide Antworten), bei „I'll come and watch“ zusätzlich `tod_maybe`. Eine Absage gibt es seit der Pflichtregel nicht mehr (`tod_declined`/`tod_skipped` werden nirgends gesetzt).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Gotisch-förmlich und trocken komisch: Fiona setzt jede Silbe wie eine Kerze, Branden sprengt die Würde, Baylee antwortet einsilbig. Unter dem Spaß ein kurzer weicher Moment, als Fiona sich zu Brandens Höhe herunterlässt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Wer die Blumen an Bungalow 4 bringt, bleibt offen (in `tod_night` passt Tobias auffällig).
+- Brandens „secret about a bucket“ wird nicht erzählt.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,31 @@
 ---
 id: pl_r2_watch
-title: TODO
+title: "Pause 2: Zuschauen an den Tischen"
 day: 1
 time: "14:40"
-block: 
+block: Placement-Nachmittag
 strand: spine
 duty: optional
+thread: placement
 covers: [plw2_nathan-pippa, plw2_baylee-eloise, plw2_inya-rana, plw2_cas-victoria, plw2_dmitri-tomi, plw2_junho-rafa, plw2_mikoto-marit, plw2_sunny-leona, plw2_eberhart-freddie, plw2_magnus-ashton, plw2_branden-jessica, plw2_branden-fiona, plw2_georgie-gideon, pla2_junho-rafa, pla2_mikoto-marit, pla2_cas-victoria, plw2_ed-sammy, plw2_livvie-hedda, plw2_teobalt-noor, plw2_maisie-anni, plw2_freya-tobias, plw2_viktor-trixie, plw2_fiona-viktor, plw2_maisie-trixie, plw2_ed-trixie, plw2_fiona-tobias, plw2_freya-fiona, plw2_livvie-trixie, plw2_teobalt-fiona]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Pause 2: Zuschauen an den Tischen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Zuschau- und Danach-Szenen für alle Tische der Runde 2.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Immer gespielt: Georgie>Gideon, Eberhart>Freddie, Sunny>Leona, Nathan>Pippa, Baylee>Eloise, Inya>Rana, Cas>Victoria, Mikoto>Marit, Jun-ho>Rafa, Dmitri>Tomi, Magnus>Ashton. Die übrigen Paarungen hängen davon ab, wer Rowans Gegner ist (alternative Szenen derselben Spieler).
+- Inya gegen Rana: Ranas Hand erstarrt sichtbar (`rana_x_hand_froze`, Inya ist Zeugin).
+- Georgies Spiel ist über `pl_hana` erreichbar; das Bank-Versprechen gilt hier wie in Pause 1.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Wie Pause 1.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

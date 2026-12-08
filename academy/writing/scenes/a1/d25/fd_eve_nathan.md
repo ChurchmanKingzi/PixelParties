@@ -1,28 +1,33 @@
 ---
 id: fd_eve_nathan
-title: TODO
+title: Nathan am Vorabend des Drafts
 day: 25
 time: "19:00"
-block: 
+block: Friday Night Draft
 strand: spine
-duty: mandatory
+duty: skippable
+thread: friday-draft
 covers: [fd_eve_nathan]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Nathan am Vorabend des Drafts
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Donnerstagabend sitzt Nathan in Bungalow 7 mit allen seinen Karten im Fächer auf dem Bett und erinnert Rowan an den Draft morgen. Er fragt, etwas zu spät für beiläufig, ob Rowan die 150 SC hat, und reagiert auf Ja, Vielleicht, Zu-knapp oder „I'll find it somehow“.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Auslöser: Tag 25, 19:00–23:29, in Bungalow 7 (commons_room), einmal (`fd_eve`). Nathan ist Rowans Mitbewohner.
+- Nathan hat seinen Brüdern erzählt, dass Rowan mitkommt, „and they didn't believe me“.
+- Mit ≥ 150 SC: „I've got it.“ → gemeinsamer Weg um 18:30 verabredet („I'll be the loud one, you be the one who knows what the cards do“); „Maybe“ → „Be a monk. A monk with a hundred and fifty coins.“
+- Unter 150 SC: „I'm short.“ → „Then come watch from the rail, it's free.“; „I'll find it somehow.“ → Nieren-Witz, „Sell Tomi something.“
+- Schluss: Nathan erzählt seinen Karten leise von morgen, „the way other people talk to dogs“. Keine Flags außer `fd_eve`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Überschäumend, liebevoll-komisch; Nathan trägt die Szene, Rowan antwortet knapp.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Der Draft am Tag 26 (`fd_sign`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

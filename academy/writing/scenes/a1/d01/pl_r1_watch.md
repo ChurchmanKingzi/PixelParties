@@ -1,28 +1,31 @@
 ---
 id: pl_r1_watch
-title: TODO
+title: "Pause 1: Zuschauen an den Tischen"
 day: 1
 time: "13:56"
-block: 
+block: Placement-Nachmittag
 strand: spine
 duty: optional
+thread: placement
 covers: [plw1_nathan-hedda, plw1_baylee-trixie, plw1_tobias-ed, plw1_fiona-sammy, plw1_leona-dmitri, plw1_freya-viktor, plw1_eberhart-junho, plw1_noor-marit, plw1_eloise-mikoto, plw1_branden-maisie, plw1_freddie-tomi, plw1_inya-anni, plw1_jessica-ashton, plw1_gideon-livvie, plw1_sunny-rafa, plw1_pippa-victoria, plw1_teobalt-cas, plw1_georgie-magnus, pla1_baylee-trixie, pla1_gideon-livvie, pla1_leona-dmitri, pla1_sunny-rafa, pla1_eberhart-junho, pla1_noor-marit, pla1_pippa-victoria, pla1_eloise-mikoto, pla1_georgie-magnus, pla1_teobalt-cas, pla1_freya-viktor]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Pause 1: Zuschauen an den Tischen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei ist, die beiden danach sprechen hören (pla1).
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Paarungen Runde 1 fest (`PL_TABLE`): Eberhart>Jun-ho, Sunny>Rafa, Noor>Marit, Teobalt>Cas, Pippa>Victoria, Eloise>Mikoto (alle Rare Hall), Georgie>Magnus, Jessica>Ashton, Branden>Maisie, Gideon>Livvie, Inya>Anni, Freddie>Tomi, Nathan>Hedda, Fiona>Sammy, Tobias>Ed, Freya>Viktor, Baylee>Trixie, Leona>Dmitri.
+- Zuschau-Szene einmal voll, danach eine kurze Zeile; Danach-Szene nur, wenn das Spiel zur Uhrzeit vorbei ist.
+- Georgie gegen Magnus: am Tisch verschwindet ihr Zögern völlig; Hana schaut sie so weich an wie sonst nie. Hatte Rowan Georgie versprochen, an der Seite zu sitzen (`georgie_bench_promise`), hält er es hier (`pl_georgie_bench`, Georgie +2). Danach: Magnus kennt den Zug, auf dem er verlor; Georgie: „…Sorry.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Panorama des Jahrgangs, kurze, pointierte Tischszenen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

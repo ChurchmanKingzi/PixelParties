@@ -1,28 +1,31 @@
 ---
 id: pl_sit
-title: TODO
+title: Sich selbst an den Feature-Tisch setzen
 day: 1
 time: 
-block: 
+block: Placement-Nachmittag
 strand: spine
 duty: optional
+thread: placement
 covers: [pl_sit]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Sich selbst an den Feature-Tisch setzen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Sind die Paarungen ausgehängt, kann Rowan sich vor dem Aufruf an seinen Platz setzen; Zeynep läutet daraufhin für alle anderen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aktion „Your seat“ in Dome 2, in Pause 1 oder 2, sobald die Runde bereit ist oder Rowan aufgerufen wurde.
+- Pause 1: „Zeynep looks up, looks at the score clock, and rings the bell for everybody else anyway.“ → `placement_r2`. Pause 2: „You sit down in the same chair for the third time.“ → `placement_r3`.
+- Ersetzt `pl_call2/3`; keine Verspätung.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurz, unaufgeregt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,35 @@
 ---
 id: ff_dawn
-title: TODO
+title: Freya im Morgenwasser
 day: 13
-time: "07:00"
-block: 
-strand: spine
+time: "06:30"
+block: First Friday
+strand: side
 duty: optional
+thread: first-friday
 covers: [ff_dawn]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Freya im Morgenwasser
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Freya kommt klar und nüchtern aus dem Meer und fragt Rowan, was sie letzte Nacht gesagt hat. Er sagt die Wahrheit über den Vater und den Stuhl und bleibt, schont sie mit „Mostly the goat“ oder hält ihr einen Vortrag; nach dem Fehlschlag an der Tür erklärt sie ihm kalt ihre Regel und will ihn eine Weile nicht auf ihrem Pfad sehen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur mit `ff_walked`, am Ufer hinter der Reihe (commons_shore), Tag 13, 06:30–08:30. Setzt `ff_dawn_done`.
+- Freya ist am Morgen „like an ice sculpture at breakfast“: „Trixie says you walked me home. Hedda says nothing, which from Hedda is a medal.“ Mit `ff_kept_rule`: „at my door you said the word 'rule'. Thank you. … so you know it isn't the aquavit.“ Ihr Getränk heißt also Aquavit.
+- Wahrheit („The chair. Four months, and the radio off.“) → „Where I come from, you either sit in the chair or you make it summer. I drink to make it summer. … It's not a diagnosis. Don't make it one.“ (`freya_x_make_it_summer`). Dann bleiben → sie sitzen und sehen die Sonne über der Cove aufgehen, „You're still here.“ (`freya_like_7`, `freya_want`, +2, Freya weiß `rowan_x_stayed_morning`, `ff_dawn_truth`) – oder „You should cut down“ → `ff_lecture`.
+- Schonen („You sang. Mostly the goat.“) → „Liar. … A very good kind of liar.“ (`freya_like_6`, +1, `ff_dawn_spared`).
+- Vortrag (ohne `ff_lectured`) → `ff_lecture`, `freya_no_invites`.
+- Nach `ff_door_fail`: „Hedda told me. I don't remember it. That's the point of the rule, Vance. Never with anyone who's had a drink, and never the first time when I have.“ (Rowan weiß jetzt `freya_x_the_rule`) – „Don't come up my path for a while.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Klar, kühl, leise; Freya nüchtern und sparsam, ein stiller Sonnenaufgang als Lohn für Ehrlichkeit.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `ff_dawn_truth` öffnet die nächste Stufe des Freya-Strangs (q_freya_northern_lights).
+- Nach `ff_door_fail` folgt `ff_porch_cold` beim nächsten Verandabesuch.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

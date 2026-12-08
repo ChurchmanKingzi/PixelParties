@@ -1,28 +1,32 @@
 ---
 id: fd_sign
-title: TODO
+title: Anmeldung an den hinteren Tischen
 day: 26
-time: 
-block: 
+time: "18:30"
+block: Friday Night Draft
 strand: spine
-duty: optional
+duty: skippable
+thread: friday-draft
 covers: [fd_sign]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Anmeldung an den hinteren Tischen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Freitagabend sind die hinteren Tische der Sleeve & Binder zu zwei langen Reihen geschoben. Dex lost die Pods aus einem Würfelbeutel aus, Mika sitzt als Judge mit Tasse und Pfeife auf dem Hochstuhl, Nathan hat Rowan „emotionally“ einen Platz frei gehalten. Rowans Pod: Nathan, Inya, Tomi, Kenji und drei Stadtleute.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Auslöser: erster Klick auf den Draft-Tisch an Tag 26 (fnd.js, vor dem Anmeldefenster). Setzt `fd_sign_seen`.
+- Dex: „Pay at the counter, names in the bag. Eight to a pod. … nobody swaps seats to sit next to their girlfriend. That means you, table four.“ Mikas Tasse: WORLD'S OKAYEST JUDGE. Mika: „If it's a dumb question, raise it higher. I'm sleepy and I'll need the help.“
+- Der Pod (Bibel AGENDA 26): Nathan, Inya (Hasen-Schlüsselanhänger, Kinn auf der Faust), Tomi (Preisbinder), Kenji (Kopfhörer um den Hals, schaut nicht auf) und drei Stadtleute: Hob (alter Fischer mit Glasauge), Ola (Straßenmusikerin in geflickter Latzhose), Laszlo (Mann in Weste, Ring an jedem Finger, mischt sehr schnell).
+- Eintritt 150 SC, 48 Karten bleiben; der Abend selbst (Draft, Deckbau, drei Runden, Preise) läuft in fnd.js. Ohne 150 SC: „The rail it is, then.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Belebt, ein wenig verschwitzt-gemütlich (Neonröhren, verschüttete Limo); Dex und Mika als trockene Hausherren, Nathan als Lautsprecher.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Ergebnis der Runden steht in fnd.js (Nathan verliert gegen Inya und Hob, gewinnt höchstens eine).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

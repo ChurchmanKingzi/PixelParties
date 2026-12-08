@@ -1,28 +1,32 @@
 ---
 id: pl_zeynep
-title: TODO
+title: Bei Zeynep an der Konsole
 day: 1
-time: "13:56"
-block: 
+time: 
+block: Placement-Nachmittag
 strand: spine
 duty: optional
+thread: placement
 covers: [pl_zeynep]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Bei Zeynep an der Konsole
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+In den Pausen sitzt Zeynep an der Konsole in Dome 2 und fragt „Result, question, or loitering?“. Rowan kann nach seinem Tisch fragen, eine Regelfrage stellen oder nach ihrem Deck fragen; nach den Placements packt sie zusammen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- „Is my table ready?“: Ist die Runde gepaart, schickt Zeynep ihn direkt an den Tisch (`placement_r2/r3`); sonst: „Swiss pairs on all of them or on none.“ Zeynep weiß, dass Rowans Deck schnell ist.
+- Regelfrage (einmalig, `pl_zeynep_q`, Zeynep +2): warum der Sieger zuerst unterschreibt („People's hands write what they hoped.“) oder warum die Schnellen auf die Langsamen warten („It is the only time in the whole procedure that the slow are in charge.“). „Ask me another one some time. When there is time.“
+- Ab Pause 2 (`pl_zeynep_deck`): „Three lords. A hundred health each, and nothing touches them.“ – „A thing should be either correct or dead.“
+- Nach den Placements: Ergebnisse → Tafel → Rat → Abendessen; „I go running.“ (`zeynep_like_4`). Rowan kann die Zetteldose bis zur Tür tragen (`pl_zeynep_tin`, +1; „Correct line.“).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Zeynep exakt, trocken, mit verstecktem Wohlwollen; ihr Lächeln ist nur „on anybody else“ eines.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Weitere Regelfragen „when there is time“.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

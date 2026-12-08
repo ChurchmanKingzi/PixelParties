@@ -1,28 +1,33 @@
 ---
 id: fd_notice
-title: TODO
-day: 26
+title: Dex zeigt das Draft-Plakat
+day: 12-25
 time: 
-block: 
+block: Friday Night Draft
 strand: spine
-duty: optional
+duty: skippable
+thread: friday-draft
 covers: [fd_notice]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Dex zeigt das Draft-Plakat
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Beim ersten Besuch in der Sleeve & Binder zwischen Tag 12 und 25 klebt Dex gerade das Plakat zum ersten Friday Night Draft des Terms an den Glastresen und rät Rowan, die 150 SC Eintritt zusammenzusparen; Mika erklärt notfalls, was ein Pod ist.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Auslöser: erster Besuch im card_shop an Tag 12–25. Setzt `fd_notice`.
+- Plakattext (wie `fd_poster`): „FRIDAY NIGHT DRAFT. BACK TABLES. SIGN-UP 6:30. ENTRY 150 SC. THREE BOOSTERS, KEEP WHAT YOU PICK. POD WINNER TAKES HOME A STACK.“ Darunter in schläfriger Hand: „Judge on duty. Questions welcome. Stupid questions welcome louder. — M.“ (Mika).
+- Dex: „First one of the term. Eight to a pod, three boosters each“; 150 SC, dafür 48 Karten, die Rowan behält; der Pod-Sieger bekommt einen Stapel Booster obendrauf. „don't blow your coins on singles the week before“; wer zu wenig hat, muss ans Geländer (`fd_rail`). Mika: Dex schickte seinen eigenen Neffen ans Geländer, der Junge weinte, Dex verkaufte ihm Hüllen. „Card sleeves are a comfort.“
+- Wahl ohne Flags: „I'll be there. With the coins.“ („Don't be the one who shows up at seven“), „A hundred and fifty is a lot.“ („Watching from the rail is free.“) oder „What's a pod?“ (Mika: „like dinner with your family, but the plates are worth money“).
+- Der erste Draft ist am Freitag, Tag 26 (Gedankenzeile je nach Tag: „Not this Friday. The one after.“ … „Tonight.“).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ladentheken-Humor, brummig-fair (Dex) und schläfrig-trocken (Mika); eine kleine Geldsorge als Unterton.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Ob Rowan am Tag 26 die 150 SC hat, entscheidet zwischen Mitspielen und Geländer.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

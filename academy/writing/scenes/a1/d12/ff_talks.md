@@ -1,28 +1,37 @@
 ---
 id: ff_talks
-title: TODO
+title: Gespräche an der Cove
 day: 12
 time: "20:25"
-block: 
-strand: spine
+block: First Friday
+strand: character
 duty: optional
+thread: first-friday
 covers: [ff_t_freya, ff_t_trixie, ff_t_hedda, ff_t_sunny, ff_t_saoirse, ff_t_cas, ff_t_sammy]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Gespräche an der Cove
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungsschwimmerin Sunny, Saoirse mit Flachmann und Mutprobe am Seilschwung, Cas mit dem ausgesteckten Mikrofon und, ab sf_stage 3, Sammy, der „glad“ üben soll.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Freya (`ff_t_freya`): vor 22:00 „One is for the fire.“ „Ten [days]. The first two I was learning where the bottles are. … Where I come from it is dark for months. You learn to make the summer yourself“ (+1, `freya_x_dark_winters`); Regel-Frage möglich (nüchtern); nach Dmitri gefragt: „Dmitri doesn't do beaches. He does porches. He'll be on one at one o'clock, I expect, waiting to see which bungalow is mine.“ Ab 22:00 laut: „VANCE. Are you happy? Say yes. It's a rule.“; Belehren führt zu `ff_lecture`.
+- Trixie: das leuchtende Plankton seien „the sea's moths“, sie will sie in ein Deck bringen (`trixie_x_plankton`, `trixie_x_moth_court`); mitschauen → +1, `trixie_like_8`. Später: „Water at eleven, water at twelve. Hedda wrote it on my hand.“
+- Hedda: füllt jeden Becher mit Wasser, zählte „Nineteen, one jam jar“ (Becher), geht um halb elf ins Bett, dann ist Trixie zuständig (`hedda_x_minds_freya`, `hedda_x_counts_cups`). „You're a good friend to her.“ → „I'm a good roommate. … I just count them.“ +1; „Lighten up“ → −1, `hedda_dislike_7`.
+- Sunny Aldane (Rare Hall, Rettungsschwimmerin, heute Gast „No whistle“, zeigt die leeren Hände): unbekannt stellt sie sich vor (`met_sunny`); zählt trotzdem Köpfe (`sunny_x_counts_heads`, `sunny_x_hands_visible`). Mitzählen → +1, `sunny_like_2` („Waiting's the worst thing you can do near water“).
+- Saoirse Flynn (Drittjahr, wohnt im Bootshaus, „my front garden“; schwimmt mit Freya im Morgengrauen; `met_saoirse`, `saoirse_1`, Beziehung Freya–Saoirse): Mutprobe am Seilschwung von der schiefen Palme ins Schwarze. Annehmen → Karte „Deepsea Pirate“, +1, `saoirse_like_4`, `ff_swing`; ablehnen → „The sea likes sensible. It lets them grow old.“
+- Cas Abernathy (Kommentar, Mikrofon an nichts angeschlossen, „emotional support“, `met_cas`, `cas_1`, `cas_2`, `cas_x_the_box`): mitkommentieren → +1, `cas_like_2`, Cas weiß `rowan_x_cas_cocommentary`; „Do you ever switch off?“ → kurze Pause, „The box is always on“, −1, `cas_dislike_5`, `cas_7`. Er bleibt beim Schwimmen trocken.
+- Sammy (nur sf_stage ≥ 3, 21:45–23:00): „Fiona sent me. To practice looking glad. Somewhere loud.“ (`sammy_x_practice_glad`; mit `sf_lesson_glad` erinnert er Rowan, dass er dabei war). „Come and stand by the fire“ → +1, `ff_sammy_coached`, er grinst, ohne es zu wollen.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Episodisch, je Figur ein kurzes, eigenes Klangbild; warm und lustig, mit kleinen Ernstmomenten (Hedda, Cas).
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Saoirses Karte „Deepsea Pirate“ und ihre Mutproben-Gewohnheit.
+- Cas' „The box is always on“ (bei der Frage) als Wunde angestoßen.
+- Freyas Bemerkung über Dmitri, der um eins auf einer Veranda wartet.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,31 @@
 ---
 id: pl_r3_watch
-title: TODO
+title: "Pause 3: Zuschauen an den Tischen"
 day: 1
 time: "15:24"
-block: 
+block: Placement-Nachmittag
 strand: spine
 duty: optional
+thread: placement
 covers: [plw3_noor-pippa, plw3_cas-ed, plw3_victoria-eloise, plw3_rafa-marit, plw3_rana-tomi, plw3_inya-nathan, plw3_ashton-viktor, plw3_eberhart-sunny, plw3_junho-teobalt, plw3_gideon-mikoto, plw3_tobias-livvie, plw3_jessica-freddie, plw3_anni-hedda, plw3_sammy-trixie, plw3_magnus-dmitri, plw3_leona-baylee, plw3_freya-fiona, plw3_freya-baylee, plw3_magnus-maisie, plw3_fiona-maisie, plw3_fiona-freddie, plw3_maisie-fiona, plw3_inya-freya, plw3_leona-freya, plw3_fiona-livvie, plw3_jessica-pippa, plw3_maisie-anni, plw3_anni-sammy, plw3_anni-trixie, plw3_freya-jessica, plw3_freya-maisie, plw3_freya-noor, plw3_freya-tobias, plw3_maisie-hedda, plw3_maisie-sammy, plw3_maisie-trixie, plw3_inya-fiona, plw3_leona-fiona, plw3_maisie-jessica, plw3_maisie-noor, plw3_maisie-tobias, plw3_sammy-hedda, plw3_trixie-hedda, plw3_georgie-branden, pla3_rafa-marit, pla3_cas-ed, pla3_georgie-branden, pla3_gideon-mikoto, pla3_eberhart-sunny, pla3_ashton-viktor, pla3_victoria-eloise, pla3_noor-pippa, pla3_junho-teobalt]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Pause 3: Zuschauen an den Tischen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Zuschau- und Danach-Szenen für alle Tische der Runde 3 (viele alternative Paarungen je nach Ast).
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Feste Kernpaarungen u. a. Rana–Tomi (Rana gewinnt), Inya–Nathan (Inya gewinnt), Georgie–Branden (Georgie gewinnt, „Don't SAY sorry! That's TEN!“), Junho–Teobalt (letzter Tisch: „Park, one. Fullington, nothing.“).
+- Tomi bei Rana: „Market research.“ Rana schneidet wieder drei Karten (`rana_x_cuts_three`).
+- Georgies Spiel über `pl_hana` erreichbar.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Wie Pause 1 und 2, letzte Spannung.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

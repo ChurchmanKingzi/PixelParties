@@ -1,28 +1,36 @@
 ---
 id: ff_arrive
-title: TODO
+title: Ankunft am Treibholzfeuer
 day: 12
 time: "20:25"
-block: 
+block: First Friday
 strand: spine
-duty: mandatory
+duty: skippable
+thread: first-friday
 covers: [ff_arrive]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Ankunft am Treibholzfeuer
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+An der Cove empfängt Freya jeden Gast „like a head of state“ und prüft den Becher; ohne Becher gibt es das Ziegen-Glas. Sie schenkt Aquavit ein, Rowan trinkt oder nimmt Wasser und kann, solange sie nüchtern ist, nach ihrer Regel fragen. Wer später kommt, platzt ins Schwimmen oder in die schon dünner werdende Party.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Setzt `ff_arrived`, `ff_attended`; Rowan weiß `freya_x_first_friday`. Uhr frühestens 20:30. Freyas Verandaplatz ist an diesem Abend ab 20:25 leer.
+- Die Cove: Pyramide aus gebleichten Stämmen, mannshoch; Funken, mehr Sterne als bekannt.
+- Mit `ff_cup`: „Accepted. Enter.“ Freya +1. Ohne: Trixie überreicht ein Marmeladenglas mit schlecht gemalter weißer Ziege; Rowan ist der Erste damit; „There is a very long song about that goat.“ (`ff_jar`, `freya_x_sings_loud`).
+- Begrüßungszeile je nach Freya-Stand (porch regular / Luftkuss / „My Vance!“ bei offenem Geheimnis / warmer Blick, den Hedda lesen kann / „My friend from the porch who says no and means it“). „Twelve days on the island and I am running its calendar.“ „Drink, or don't. Nobody asks twice.“
+- Trinken → `ff_drinks` +1, `freya_x_aniseed_spirit` („licorice and bad decisions“). „Water for me, for now.“ → `ff_water` (gilt für den ganzen Abend), `freya_like_2`; Hedda füllt aus dem Krug.
+- Regel-Frage wie an der Pit (nur mit `freya_7`, nüchtern bis ca. 20:45) → `freya_x_the_rule`, `ff_rule_asked`.
+- Cas kennt alle Namen und korrigiert jeden. Erstes Mal, dass Rowan den Jahrgang ohne Uniform sieht.
+- Spätere Fassungen: 21:15–21:39 „Late! Cup on the sand“ (Freya im Wasser); ab 22:15 „You missed the swimming and all my toasts. I'll do them again later. Louder.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Feierlich-übermütig, Freya als Gastgeberin mit Pomp; viel Licht, Lärm und Charme.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `ff_water` und `ff_drinks` steuern den späteren Abend (Toasts, Heimweg, `ff_rowan_drunk`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

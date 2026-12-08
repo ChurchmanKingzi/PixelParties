@@ -1,28 +1,32 @@
 ---
 id: pl_board
-title: TODO
+title: Die Ergebnistafel am Weg
 day: 1
-time: "13:56"
-block: 
+time: 
+block: Placement-Nachmittag
 strand: spine
 duty: optional
+thread: placement
 covers: [pl_board]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die Ergebnistafel am Weg
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Eine Kreidetafel unter einem kleinen Blechdach zeigt jedes gestempelte Ergebnis des Jahrgangs; Rowan liest ab, welche Tische noch spielen und gegen wen er als Nächstes antritt.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aktion „Results board“ in jeder Pause und nach den Placements bis 18:00.
+- Zeigt nur Runden, die zur Uhrzeit gespielt sind, die offenen Tische und nach dem Aushang „ROUND TWO/THREE, DOME 2, FEATURE TABLE: VANCE v. …“.
+- In Pause 2 oder später: „Bell beat Marika.“ (Inya schlägt Rana in Runde 2; daneben ein weggewischter Kreidestrich). Nach Runde 3 lernt Rowan die Bilanzen aller.
+- Die Tafel führt jemand „with beautiful handwriting“.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Informativ, mit kleinen Beobachtungen am Rand.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Wer die Tafel beschriftet, bleibt offen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

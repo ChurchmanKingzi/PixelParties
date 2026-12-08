@@ -1,28 +1,37 @@
 ---
 id: meet_freya
-title: TODO
+title: Freya unter dem Buch auf der Steuerbordbank
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Heck)
 strand: character
 duty: optional
 covers: [ferry_freya, chat_freya_ferry, chal_freya]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Freya unter dem Buch auf der Steuerbordbank
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf der Steuerbordseite liegt eine große Blonde mit Taschenbuch über dem Gesicht auf einer Bank im Schatten; Rowan setzt sich ans Ende, und Freya Nordlicht taxiert ihn mit einem Auge, Kaffee aus der Stahlflasche und trockenem Witz. Im Gespräch geht es um Hitze, ihre Insel im hohen Norden und die Leute an Deck; auf der Insel kann Rowan sie vor den Placements auf der Veranda von Bungalow 2 zu einer Partie bitten.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Freya Nordlicht (`met_freya`): roter Blazer mit grauem Kragen (Competitive Play, Commons), schmale schwarze Krawatte, eisblonder Zopf; das Buch ist ihr „Dach“ (`freya_x_book_hide`), ein Krimi in ihrer Muttersprache, den Täter kannte sie auf Seite neun (`freya_book_told`, wenn sie es erzählt).
+- „No jacket. A face, though. Good. I like it.“ – sie weiß, dass Rowan keinen Blazer hat; sie bemerkt seine zitternden Hände (`rowan_x_hands_shake`).
+- Antwortet Rowan ehrlich „People“, kennt sie sein Lampenfieber (`rowan_x_stage_fright`) und gibt zurück: „I go wrong when nobody is looking.“ (`freya_9`).
+- „I'm wicked by ten“: Sie ist Nachtmensch (`freya_x_night_owl`, `freya_said_wicked`), wird erst abends gesprächig – die Verabredung für den Abend steht im Raum.
+- Gespräch (`chat_freya_ferry`): 19 Grad sind ihr zu heiß (`freya_x_hates_heat`); sie kommt von einer Insel weit im Norden, wo neben jeder Tür ein Gewehr für Bären hängt (`freya_5`). Sagt Rowan „No wonder you left“, sinkt ihre Zuneigung (`freya_north_doubted`): „It is *empty* I am no good at.“
+- Sie hat Heddas Petition als dritte unterschrieben, unter dem Buch (`freya_x_signed_petition`); Hedda ist elfmal vorbeigekommen. Sie hat das Mädchen mit der Biene (Trixie) gesehen.
+- Ihr Trinkspruch „To whoever bolted this bench to the deck“ (`freya_habit`); lehnt Rowan den Kaffee ab, gefällt ihr das (`freya_like_2`).
+- Herausforderung (`chal_freya`, nur auf der Insel vor den Placements, auf der Veranda von Bungalow 2 im Liegen): „Before ten at night I play badly and lose gracefully“ (`freya_x_bad_before_ten`); Wasser holt sie in jedem Fall (`freya_6`), bei Rowans Sieg `freya_3`.
+- Nathan (falls er Rowan folgt) kommentiert laut „BOOK on her FACE“.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kühl, trocken, langsam; Freya spricht in knappen, präzisen Sätzen und verschenkt Wärme nur in Andeutungen. Die Szene lebt von der Ruhe im Schatten gegen das Gewusel an Deck.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- „Wicked by ten“: die angedeutete Abendbegegnung (Bungalow-2-Veranda ab zehn) muss später eingelöst werden.
+- Ihre Herkunft (Bärengewehr, Leere) ist nur angerissen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

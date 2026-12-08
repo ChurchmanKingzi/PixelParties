@@ -1,28 +1,32 @@
 ---
 id: pl_call2
-title: TODO
+title: Aufruf zu Runde 2
 day: 1
-time: 
-block: 
+time: "14:29"
+block: Placement-Nachmittag
 strand: spine
-duty: mandatory
+duty: skippable
+thread: placement
 covers: [pl_call2]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Aufruf zu Runde 2
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Fünf Minuten nach dem Aushang der Paarungen wird zu Runde 2 gerufen: bei den Domes von Zeynep mit der Handglocke, sonst von Tomi im Laufschritt. Rowan kann sofort gehen oder um Aufschub bitten.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Entfällt, wenn Rowan sich vorher selbst an den Tisch setzt (`pl_sit`) oder Zeynep ihn direkt schickt.
+- Tomi: „WILDCARD! Round two! Last table's done, the pairings are up, and Zeynep's rung the bell with the face on!“ – „On your way is a direction, not a speed!“
+- Zeynep: „A minute is sixty seconds, Mr. Vance. Thirty-seven people are sitting down. I am counting them.“
+- Aufschub setzt `pl_r2_called`; zwölf Minuten später folgt `pl_fetch2`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Komische Dringlichkeit; Tomi als atemloser Bote, Zeynep als Uhr.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
