@@ -830,7 +830,7 @@ def shipyard(c):
     # the quay: rails, the slip with the hull, cranes, timber
     c.pave('pv_ballast', 17, 32, 62, 34); c.pave('pv_rail_h', 17, 33, 62, 33)
     c.pave('pv_slip', 4, 32, 15, 44, sea=True)
-    c.blk(4, 41, 15, 44)
+    # Spielgestalter 8.12.2026: der untere Teil der Helling ist als Planken gezeichnet und begehbar (bis ans Wasser), nicht gesperrt
     c.pave('pv_rail_v', 9, 31, 10, 44)
     c.prop('p4_hull', 5, 38); c.place('w_slip', 10, 39); c.spot('slip', 11, 39)
     c.prop('p4_gantry', 16, 37); c.spot('yard_crane', 17, 38)
