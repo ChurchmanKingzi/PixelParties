@@ -293,8 +293,18 @@
   // ── Skill-Test-Runde (Kartenclub 96-church.js, Rallye 97d-rally-kids.js): echte Partie im Modus „Skill Test“, 1 gegen 1 ──
   // o: { id, seats: [{ id, name }], avatar, simplified, ranked } — ranked ist hier immer aus (die Runde zählt nirgends). Nur der erste
   // Sitz zählt (immer zwei Spieler: Rowan und ein Kind). Der Spielstand wird vorher gesichert (flush), wie vor einem Duell.
+  // Beim ERSTEN Skill Test der Kampagne erklärt ein neutraler Text (ohne Sprecher) das Format, sobald der Setup-Screen offen ist
+  // (app-academy.jsx, Feld explain; das normale Tutorial erklärt Skill Test nicht). Danach S.flags.st_format.
+  const ST_EXPLAIN = [
+    ["No decks", "Each player gets 18 random cards and builds a board from them."],
+    ["Setup", "Place Heroes, Abilities and Creatures wherever you like: no Levels needed, no costs. Every Ability counts as Level 3. Cards you don't place stay in your hand for the fight."],
+    ["Recycler", "Throw in cards you don't want: +4 Gold for each, and every second card brings a random new one. Whoever recycled the most goes first."],
+    ["Ready", "Press Ready when your board is done."],
+    ["The fight", "The game is played in Rounds. On your turn, ONE Hero or Creature does ONE thing, then it's the other player's turn. When nobody can act anymore, the Round ends and everyone is fresh again. The last player with a Hero standing wins."],
+  ];
   io.skillTest = async (o) => {
     o = o || {};
+    let explain = null; try { if (!(S.flags && S.flags.st_format)) { explain = ST_EXPLAIN; S.flags = S.flags || {}; S.flags.st_format = true; } } catch (e) {}
     const seats = (Array.isArray(o.seats) ? o.seats : []).slice(0, 1).map(x => ({ id: String((x && x.id) || ''), name: String((x && x.name) || '') }));
     if (!seats.length) return null;
     $('spk').hidden = false; $('spk').textContent = 'SKILL TEST'; $('txt').className = '';
@@ -306,7 +316,7 @@
       flush();
       let me = null; try { me = window.playerSprite ? window.playerSprite(1).toDataURL('image/png') : null; } catch (e) {}
       const pv = (S.vars && S.vars.pn) || 'Rowan', pl = (S.vars && S.vars.pl) || 'Vance';
-      send({ type: 'skilltest', stId: String(o.id || 'club'), seats, simplified: o.simplified !== false, ranked: false, playerName: pv + ' ' + pl, playerAvatar: me,
+      send({ type: 'skilltest', stId: String(o.id || 'club'), seats, explain, simplified: o.simplified !== false, ranked: false, playerName: pv + ' ' + pl, playerAvatar: me,
         avatar: avatarOf(/^[a-z0-9_]{1,24}$/.test(String(o.avatar || '')) ? o.avatar : (seats[0].id || 'dorrit')), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null });
     });
     duelEndedAt = Date.now(); window.ppDuelOn = false;

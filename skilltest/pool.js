@@ -39,16 +39,27 @@ function bucketOf(card) {
 
 const BUCKETS = ['hero', 'ability', 'creature', 'artifact', 'potion', 'attackSpell'];
 
+/**
+ * Pixel Academy (Kampagne): Cosmic-Depths-Karten spielt allein der Boss von Akt 1 und 2 (der Visitor); in der Kampagne sind sie
+ * gebannt (academy/src/cards-ui.js PPBanned). Eine Skill-Test-Runde der Kampagne (room.skillTest.campaign) lässt sie aus dem Pool.
+ */
+function campaignBanned(card) {
+  return !!card && (card.archetype === 'Cosmic Depths' || /Cosmic Depths/.test(card.name || '') || card.name === 'Argos, the Eye of the Cosmos'
+    || card.name === 'Cosmic Malfunction' || card.name === 'Cosmic Manipulation');
+}
+
 class CardPool {
-  /** @param {Object<string,object>} cardDB  Name → Kartendaten  @param {() => number} [rng] */
-  constructor(cardDB, rng) {
+  /** @param {Object<string,object>} cardDB  Name → Kartendaten  @param {() => number} [rng]
+   *  @param {{ exclude?: (card: object) => boolean }} [opts]  exclude: Karten, die in dieser Partie gar nicht vorkommen (Kampagnen-Bann) */
+  constructor(cardDB, rng, opts) {
+    const exclude = (opts && typeof opts.exclude === 'function') ? opts.exclude : null;
     this.rng = rng || Math.random;
     this.buckets = Object.fromEntries(BUCKETS.map(b => [b, []]));
     const hasImage = imageFilter(cardDB);
     this.names = new Set();                                  // alle Karten, die im Pool vorkommen dürfen (auch wenn schon ausgegeben)
     for (const c of Object.values(cardDB)) {
       const b = bucketOf(c);
-      if (b && hasImage(c.name)) { this.buckets[b].push(c.name); this.names.add(c.name); }
+      if (b && hasImage(c.name) && !(exclude && exclude(c))) { this.buckets[b].push(c.name); this.names.add(c.name); }
     }
     // Partnerkarten von Heroes (hand-rules.js: Luna → Firewall, Mary → Cute Phoenix, Tsu'Ki → Lunatic-Ausrüstungen …) sind reserviert, solange ihr Hero im
     // Pool ist: sie kommen NUR zusammen mit ihrem Hero (`takeNamed`), nie in die Hand eines anderen Spielers und nie aus dem Recycler.
@@ -231,4 +242,4 @@ function dealHand(pool, rng = Math.random, ctx = null) {
   return { hand, shape };
 }
 
-module.exports = { CardPool, bucketOf, imageFilter, sampleHandShape, dealHand, BUCKETS };
+module.exports = { CardPool, bucketOf, imageFilter, sampleHandShape, dealHand, BUCKETS, campaignBanned };
