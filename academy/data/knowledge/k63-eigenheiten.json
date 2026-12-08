@@ -249,6 +249,54 @@
    "learner": "rowan",
    "cond": "Vorstellungsrunde beim Willkommensessen",
    "note": "Mama Odalys: „skinny as a fork“"
+  },
+  {
+   "key": "livvie_13",
+   "scene": "lw_terr",
+   "file": "96-livvie-work.js",
+   "day": 3,
+   "from": "15:00",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Livvie pfeift nachmittags die unranked Tische auf den Duel Terraces (werktags 15–18, Wochenende 13–17)",
+   "note": "Duel Terraces"
+  },
+  {
+   "key": "livvie_13",
+   "scene": "duelw_*",
+   "file": "96-livvie-work.js",
+   "day": 3,
+   "from": "15:00",
+   "to": "18:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Rowan fordert jemanden auf den Terrassen heraus, während Livvie dort steht",
+   "note": "Duel Terraces, Herausforderung"
+  },
+  {
+   "key": "livvie_14",
+   "scene": "lw_shift_<job>",
+   "file": "96-livvie-work.js",
+   "day": 4,
+   "from": "07:00",
+   "to": "20:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "An manchen Tagen arbeitet Livvie eine Schicht vom Brett, die Rowan diese Woche nicht angenommen hat",
+   "note": "Einsatzort der Schicht"
+  },
+  {
+   "key": "livvie_12",
+   "scene": "lw_terr",
+   "file": "96-livvie-work.js",
+   "day": 3,
+   "from": "15:00",
+   "to": "18:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Erstes Treffen auf den Terrassen",
+   "note": "Duel Terraces"
   }
  ]
 }
