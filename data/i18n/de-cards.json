@@ -4882,7 +4882,7 @@
 },
 "Secret Spell Book": {
 "name": "Geheimes Zauberbuch",
-"effect": "Übernimm dauerhaft die Kontrolle über alle Karten auf dem Spielfeld, die ursprünglich dir gehören. Du darfst alle von diesem Effekt betroffenen Kreaturen, Zauber und Artefakte in die Unterstützungszonen beliebiger Helden platzieren, die du kontrollierst. Aktivierst du diese Karte, während dein Gegner keine Karten kontrolliert, die ursprünglich dir gehören, ziehst du stattdessen 1 Karte."
+"effect": "Übernimm dauerhaft die Kontrolle über alle Karten auf dem Spielfeld, die ursprünglich von dir kontrolliert wurden. Du darfst alle von diesem Effekt betroffenen Kreaturen, Zauber und Artefakte in die Unterstützungszonen beliebiger Helden platzieren, die du kontrollierst. Aktivierst du diese Karte, während dein Gegner keine Karten kontrolliert, die ursprünglich von dir kontrolliert wurden, ziehst du stattdessen 1 Karte."
 },
 "See through the Ruse": {
 "name": "Den Trick durchschauen",
