@@ -1,0 +1,122 @@
+{
+ "facts": {
+  "freddie_x_well_swum": {
+   "who": "freddie",
+   "cat": "habit",
+   "deep": false,
+   "text": "She is teaching Teobalt to lose. Her rule: whoever loses says 'well swum' first, and argues after breakfast."
+  },
+  "inya_x_hero_card": {
+   "who": "inya",
+   "cat": "tic",
+   "deep": false,
+   "text": "Mention the Hero 'Card Game Player Inya' and she cuts you off before you have finished: 'Yeah, yeah, I know. I don't play it. Don't care.'"
+  },
+  "inya_x_hero_first": {
+   "who": "inya",
+   "cat": "habit",
+   "deep": false,
+   "text": "Bring Card Game Player Inya to a game against her and she goes for that Hero first. 'Nothing personal.'"
+  }
+ },
+ "sources": [
+  {
+   "key": "freddie_x_well_swum",
+   "scene": "tf_race",
+   "file": "44-teobalt-freddie.js",
+   "day": 14,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "frühestens zwei Tage nach tf_coda, Wasserkante der Bucht"
+  },
+  {
+   "key": "teobalt_9",
+   "scene": "tf_race",
+   "file": "44-teobalt-freddie.js",
+   "day": 14,
+   "from": "06:30",
+   "to": "07:15",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Wettschwimmen gegen Freddie"
+  },
+  {
+   "key": "teobalt_10",
+   "scene": "tf_race",
+   "file": "44-teobalt-freddie.js",
+   "day": 14,
+   "from": "07:30",
+   "to": "07:45",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "Entschuldigung auf der Treppe von Bungalow 4"
+  },
+  {
+   "key": "teobalt_11",
+   "scene": "tf_race",
+   "file": "44-teobalt-freddie.js",
+   "day": 14,
+   "from": "07:30",
+   "to": "07:45",
+   "how": "seen",
+   "learner": "rowan",
+   "note": "„well swum“-Regel"
+  },
+  {
+   "key": "lilia_10",
+   "scene": "talk_bex_small",
+   "file": "93-talk-g4.js",
+   "day": 2,
+   "how": "told",
+   "learner": "rowan",
+   "note": "Bex: zweihundertsechs Interviews, dasselbe Lächeln"
+  },
+  {
+   "key": "lilia_13",
+   "scene": "talk_bex_small",
+   "file": "93-talk-g4.js",
+   "day": 2,
+   "how": "told",
+   "learner": "rowan",
+   "note": "Bex: Medien-Drill der Liga"
+  },
+  {
+   "key": "inya_x_hero_card",
+   "scene": "chat_inya",
+   "file": "33-lounge-a.js",
+   "day": 1,
+   "from": "08:30",
+   "to": "18:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „\"Inya. Like Card Game Player Inya?\"“",
+   "note": "Fähre-Lounge oder Insel (über isle_inya); geschätzt"
+  },
+  {
+   "key": "inya_x_hero_card",
+   "scene": "cgift_inya",
+   "file": "49-card-gifts.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erste Gabe der Karte Card Game Player Inya (Option „Give … a card.“)",
+   "note": "Kartengeschenk"
+  },
+  {
+   "key": "inya_x_hero_first",
+   "scene": "duelw_inya",
+   "file": "49-card-gifts.js",
+   "day": 2,
+   "from": "08:00",
+   "to": "23:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Rowan hat Card Game Player Inya unter seinen Heroes und fordert sie heraus",
+   "note": "Herausfordern nach den Placements"
+  }
+ ]
+}

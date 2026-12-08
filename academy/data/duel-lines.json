@@ -204,10 +204,10 @@
     "heroKilled": "Oh. I didn't think you'd notice that one."
   },
   "lilia": {
-    "greeting": "Play your best. I'd like not to know the ending.",
-    "victory": "I knew the end of that one. Next time, don't let me.",
-    "defeat": "Good. ...Do that again.",
-    "heroKilled": "Good. You saw it."
+    "greeting": "What a pleasure. Thank you for asking me. Please, play your very best — I'd love not to know the ending.",
+    "victory": "Thank you, that was lovely. ...I knew the end of that one. Next time, don't let me.",
+    "defeat": "Again. Now. — No, sit down. We're not finished.",
+    "heroKilled": "There it is. Good. Now I'm going to stop being nice."
   },
   "livvie": {
     "greeting": "Quick thing: I've brought you presents. You'll hate them. They're free. Mostly.",
@@ -362,7 +362,7 @@
   "teobalt": {
     "greeting": "Three things. One: no shuffling back. Two: no Potions. Three: good luck.",
     "victory": "Minutes of the meeting: the Order of Tusca carried the motion. Thank you all.",
-    "defeat": "Three things. One: well played. Two: I'll review this. Three: rematch?",
+    "defeat": "Point of order: that does not count. The light was on your side, the clock was slow, and — I shall find a third.",
     "heroKilled": "Point of order! That Hero was still on the agenda."
   },
   "thandi": {
@@ -442,5 +442,107 @@
     "victory": "Forgive me. The Organnon worked as designed. That is rarer than you would think.",
     "defeat": "Well played, and thank you. The prototype has failed. I shall take notes.",
     "heroKilled": "Forgive me, a design flaw. Mine, not the Hero's."
+  },
+  "magnus_hellfire": {
+    "greeting": "This week's deck: Hellfire Battery. Win rate fifty-seven point nine. Go on, lower it.",
+    "victory": "Fifty-eight, then. The demons thank you for your contribution. I'll have the replay broken down by breakfast.",
+    "defeat": "Logged. A demon deck that loses to you has no business existing. It won't, after tonight.",
+    "heroKilled": "One Hero down. Statistically, that's when Baaliel gets interesting."
+  },
+  "magnus_cosmos": {
+    "greeting": "Depths of the Cosmos, this week. You hold a full hand, Vance. Everybody does. Fifty-eight point two.",
+    "victory": "Your hand did it. I only counted it. Fifty-eight point three.",
+    "defeat": "Congratulations. No, really. Enjoy it. I'm dropping this deck tomorrow anyway.",
+    "heroKilled": "Noted. The cosmos is patient. I'm slightly less patient."
+  },
+  "magnus_cult": {
+    "greeting": "Join our Cult. Fifty-eight point eight percent. The Never-Losing General is in it. Don't read anything into that.",
+    "victory": "The General didn't lose. I'm logging that as a property of the card.",
+    "defeat": "The Never-Losing General lost. I'm filing a complaint with the name. And I'm dropping the deck.",
+    "heroKilled": "Statistically irrelevant. ...The cult disagrees, but the cult is not my analyst."
+  },
+  "magnus_idej": {
+    "greeting": "Idej Illusions. Lizbeth borrows your Abilities, so in a sense you're playing against your own notes. Fifty-nine point one.",
+    "victory": "You were beaten by your own Abilities. That's the most efficient loss in the database.",
+    "defeat": "Logged. You used your Abilities better than she did. I'll have to think about why. I'm dropping this deck tomorrow anyway.",
+    "heroKilled": "That one was yours, technically. I only borrowed it."
+  },
+  "magnus_sunfencer": {
+    "greeting": "Sun Fencer Frenzy. Bill again, with a better sword. Fifty-eight point five. Sit.",
+    "victory": "Fifty-eight point six. Taio thanks you. Bill doesn't say thank you; it's in his card text.",
+    "defeat": "Congratulations. No, really. Enjoy it. I'm dropping this deck tomorrow anyway.",
+    "heroKilled": "Equipment lost. Recalculating. ...Recalculated."
+  },
+  "magnus_venom": {
+    "greeting": "Venom Swamp. Yes, a Starter Deck. The numbers don't know what a starter is. Fifty-seven point six.",
+    "victory": "Beaten by a Starter Deck. Write that down, Vance. I already have.",
+    "defeat": "Congratulations. A Starter Deck was a statement, and you've answered it. I'm dropping it tomorrow.",
+    "heroKilled": "Double poison damage. That one's on Medea, not me."
+  },
+  "magnus_steamdwarf": {
+    "greeting": "Steam Dwarf Mines. An engine, Vance. You can chart an engine. Fifty-eight point three.",
+    "victory": "The engine ran. Within the model. I find that very restful.",
+    "defeat": "The engine stalled. I'll find the part. ...I'm dropping this deck tomorrow anyway.",
+    "heroKilled": "A dwarf down. The mine keeps working. That's the point of mines."
+  },
+  "magnus_morph": {
+    "greeting": "Morph and Kill. It gets stronger every time it wins a fight. Fifty-nine point zero. I identify with the principle.",
+    "victory": "Evolution counter, one. Rowan Vance, nil. Logged.",
+    "defeat": "Congratulations. No, really. Enjoy it. I'm dropping this deck tomorrow anyway.",
+    "heroKilled": "Waflav will remember that. So will I."
+  },
+  "magnus_weapons": {
+    "greeting": "Great Weapon Master. One Hero, every weapon in the box. A spreadsheet with a sword. Fifty-eight point seven.",
+    "victory": "Every weapon accounted for. Fifty-eight point eight.",
+    "defeat": "Congratulations. No, really. Toras is retiring tomorrow. So is the deck.",
+    "heroKilled": "That was a different weapon each time. You noticed. Good."
+  },
+  "magnus_poison": {
+    "greeting": "Poison Torture. Stun, poison, repeat. It isn't pretty. Pretty has no column. Fifty-seven point eight.",
+    "victory": "Logged. It was ugly and it was correct, which is my favorite combination.",
+    "defeat": "Congratulations. No, really. Enjoy it. I'm dropping this deck tomorrow anyway.",
+    "heroKilled": "Your Hero was poisoned before it died. That's in the data, if you were wondering."
+  },
+  "magnus_spellbound": {
+    "greeting": "Spellbound Chaos. It's called Chaos, and it's the most deterministic list I've run. Fifty-eight point one.",
+    "victory": "Chaos, as predicted. Fifty-eight point two.",
+    "defeat": "Chaos lost to something even less predictable. You. I'm dropping this deck tomorrow anyway.",
+    "heroKilled": "Two random cards. Random is a word for not having checked. I checked."
+  },
+  "magnus_divinity": {
+    "greeting": "To Attain Divinity. Slow, then inevitable. Fifty-nine point three. I've decided I can be patient for a week.",
+    "victory": "Inevitable. I said so on turn one. I'll show you the timestamp.",
+    "defeat": "Congratulations. Divinity can wait. The deck can't. It's gone tomorrow.",
+    "heroKilled": "One down. Archibald doesn't hurry. I'm trying not to."
+  },
+  "magnus_blackport": {
+    "greeting": "Shadows over Blackport. Your hand, emptied, one Spell at a time. Fifty-eight point six. Very tidy.",
+    "victory": "Empty hand, full log. Fifty-eight point seven.",
+    "defeat": "Congratulations. No, really. Enjoy it. I'm dropping this deck tomorrow anyway.",
+    "heroKilled": "Discard that. ...You can't. Noted."
+  },
+  "magnus_gates": {
+    "greeting": "Gates to Hell. Potions in the main deck. It looks wrong and it wins, and I only care about the second part. Fifty-seven point seven.",
+    "victory": "It looked wrong. It won. Logged.",
+    "defeat": "It looked wrong, and today it was. I'm dropping this deck tomorrow anyway.",
+    "heroKilled": "That Hero was carrying two Potions. Statistically, that's a waste."
+  },
+  "magnus_sparks": {
+    "greeting": "Flying Sparks. It shops in your deck. I've always wanted to see what other people are carrying. Fifty-eight point four.",
+    "victory": "Two copies of your best card, and you lost to both. That's the most informative game I've played all week.",
+    "defeat": "Logged. Your deck had better cards in it than mine did. I'll stop shopping there. Tomorrow.",
+    "heroKilled": "Stolen, drawn, used. Efficient."
+  },
+  "magnus_butterflies": {
+    "greeting": "Dance of the Butterflies. A gambler's deck, Vance. I've done the math on the gamble. Fifty-seven point five.",
+    "victory": "It's not a gamble if you've done the math. Fifty-seven point six.",
+    "defeat": "Variance. ...I've done the math on variance too. I'm dropping this deck tomorrow anyway.",
+    "heroKilled": "Five cards or thirty Gold. I took the cards. The cards were right."
+  },
+  "magnus_kingzi": {
+    "greeting": "Bloody King Zi. You choose which Spell hits you. People hate it. The win rate doesn't. Fifty-nine point two.",
+    "victory": "You chose. Every time, you chose. Logged.",
+    "defeat": "Congratulations. No, really. Enjoy it. I'm dropping this deck tomorrow anyway.",
+    "heroKilled": "You chose that one too, in a sense. Statistically irrelevant."
   }
 }

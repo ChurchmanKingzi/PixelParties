@@ -833,6 +833,11 @@ TALK("saoirse", "day2", {
         NOTE("saoirse", "Best friends with Lilia Mann, the captain."),
         LEARN("saoirse_x_lilia_best_friend", "lilia_x_captain"),
       ] },
+      { text: "\"Why 'the poor thing'?\"", when: (s) => KNOWS(s, "saoirse_x_lilia_best_friend") && !NOTED("lilia", /^Saoirse on 'the poor thing'/)(s), steps: [
+        "\"Because four hundred people on this island love her, and not one of them has met her.\" She doesn't open her eyes. \"She smiles at every one of them. Same smile. It's a lovely smile. It's also a door.\"",
+        "\"Behind it she's bored stiff. Drowning standing up, and nobody's allowed to know, so I know.\" A lazy shrug. \"Somebody has to.\"",
+        NOTE("lilia", "Saoirse on 'the poor thing': four hundred people love her and not one has met her; the smile is 'a door', and behind it she's 'drowning standing up'."), LEARN("lilia_10"),
+      ] },
       // am Tag 1 schon erzählt, wenn Rowan dort „Who's the best player on the island?“ gefragt hat (Notiz)
       { text: "\"How do you get to number two?\"", when: (s) => !NOTED("saoirse", /^Number two on the ladder, behind the captain/)(s), steps: [
         "\"I don't chase waves. I sit where they're going to be.\" She stretches. \"Works on people, too.\"",
@@ -1056,7 +1061,7 @@ SMALL5.priya = [
     LEARN("lilia_x_tryouts_exception")),
 ];
 MEET.priya = [
-  N("A long black braid, a leather archery guard on the left wrist, a red jacket with a blue collar and a gray-rimmed Battle Team pin."),
+  N("A long midnight-blue braid, a leather archery guard on the left wrist, a red jacket with a blue collar and a gray-rimmed Battle Team pin."),
   { say: "priya", alias: "Girl with an archer's wrist guard", text: "\"Priya Raman. Second year, Rare Hall, Battle Team reserve.\" A breath before the rest. \"You're the Wildcard. I'd assumed the online rank was soft. We'll see.\"" },
   LEARN("priya_1"),
   TELL("priya", "rowan_x_wildcard", "rowan_x_online_handle"),

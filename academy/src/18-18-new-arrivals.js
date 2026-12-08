@@ -425,7 +425,7 @@ scene("ferry_freddie", {
   steps: [
     { when: (s)=>!(!!!s.flags["met_freddie"]), jump: "next_2" },
     {
-      text: "At the stern rail a girl with a mop of wet red hair, a pair of diving goggles pushed up on her forehead and a red jacket worn open over a swimsuit is hanging over the wake by her waist, peering at the water with her bare eyes, with her bare feet hooked round the lowest bar. A frond of green algae is plastered in her hair. She is, with great concentration, talking to the sea."
+      text: "At the stern rail a girl with a mop of wet red hair, a pair of diving goggles pushed up on her forehead and a gold jacket with a white, gold-edged collar worn open over a swimsuit is hanging over the wake by her waist, peering at the water with her bare eyes, with her bare feet hooked round the lowest bar. A frond of green algae is plastered in her hair. She is, with great concentration, talking to the sea."
     },
     {
       say: "freddie",

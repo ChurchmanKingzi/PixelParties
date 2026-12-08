@@ -604,7 +604,7 @@ const PL_OPP = {
     win: ["\"How lovely.\" She means, very clearly, the other thing. Then, warmer: \"No. Truly. That was well played. I shall say so where it will be repeated.\"", LEARN("jessica_habit")],
     lose: ["\"Thank you, Mr. Vance.\" She squares her cards without hurry. \"You were quicker than I was. You are not, I think, quicker than you will be.\""] },
   noor: { full: "Noor Al-Sayed",
-    look: "A quiet girl in a blue hijab sits down opposite and lays a rulebook beside her deck, tabs outward. A small silver gavel is pinned at her temple.",
+    look: "A quiet girl in a blue hijab sits down opposite and lays a rulebook beside her deck, tabs outward. A small gold gavel is pinned at her temple.",
     lookMet: "Noor sits down opposite and lays her rulebook beside her deck, tabs outward, where both of you can reach it.",
     pre: ["\"Noor.\" She inclines her head. \"If you are unsure of a ruling, ask the judge, not me. I would answer, and that would not be fair to either of us.\"", LEARN("noor_deck")],
     win: ["\"Correct.\" A pause, entirely sincere. \"Your sequencing on the fourth turn was correct. I wanted to say so before the result made it sound like comfort.\""],
@@ -701,7 +701,7 @@ scene("placement_duel", {
       text: "Upper years fill the benches along the sides. Forty strangers, and every one of them looks at the feature table first. They are, in their way, the first people who have ever looked at your hands."
     },
     { enter: "hana" },
-    { text: "A young woman in a pencil skirt, with a sleek black bob, red-framed glasses and a slim black brace on her right wrist stands at the judge's chair." },
+    { text: "A young woman in a pencil skirt, with a sleek indigo-black bob, red-framed glasses and a slim black brace on her right wrist stands at the judge's chair." },
     LEARN("hana_3"),
     { show: "zeynep" },
     { text: "A slim, straight-backed girl with short black hair and one silver-white lock at the front stands behind a table at the side with a stamp the size of her fist and the expression of someone who has never once misfiled anything." },
@@ -1242,7 +1242,7 @@ scene("welcome_supper", {
     { label: "opt_7" },
     { show: "inya" },
     {
-      text: "A small girl with long mint-green hair in two tails is sitting cross-legged on a bench, an oversized hoodie round her like a tent. She sees you coming. Her eyes narrow."
+      text: "A small girl with long mint-green hair in two tails is sitting cross-legged on a bench, an oversized hoodie bunched up under her red jacket. She sees you coming. Her eyes narrow."
     },
     { say: "inya", text: "\"Don't sit here to be nice.\"" },
     LEARN("inya_x_suspects_niceness"),

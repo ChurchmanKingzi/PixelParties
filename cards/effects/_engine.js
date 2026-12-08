@@ -13677,6 +13677,9 @@ class GameEngine {
       damages,
       heroesFirst: opts.heroesFirst || false,
       cancellable: false,
+      // Verursacher des Schadens (CPU-Verteilung auf eigene Ziele, `_cpu-eigenschaden.js`: wirkt die Wiederbelebung von Cute Phoenix?)
+      ...(Number.isInteger(opts.sourceOwner) ? { sourceOwner: opts.sourceOwner } : {}),
+      ...(opts.damageType ? { damageType: opts.damageType } : {}),
     });
 
     if (!result) return [];

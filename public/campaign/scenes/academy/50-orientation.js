@@ -323,7 +323,7 @@ scene("or_board", {
     LEARN("lilia_x_board_gap"),
     N("The hundred and six upper years shuffle and stop. Two of them have traded places overnight; one line now ends in a small red flap. A third-year groans. Somebody laughs at him, not unkindly."),
     N("Then the bottom quarter, the rows that were blank all yesterday. They spin, and spin, and the first of them stops: 107 SANTA, G."),
-    N("The whole Quad turns around to look at a small girl with a violet feather in her hair. She takes one step sideways and is entirely behind [[jessica|a girl with golden curls]], who stands a little straighter, as if she had been asked to."),
+    N("The whole Quad turns around to look at a small girl with a dark-purple feather in her hair. She takes one step sideways and is entirely behind [[jessica|a girl with golden curls]], who stands a little straighter, as if she had been asked to."),
     WITNESS(["rowan", "jessica", "magnus", "zeynep"], "georgie_x_stared_at", "georgie_x_hides_behind_jessica"),
     { when: (s) => MYRANK(s) === 108, jump: "second" },
     N((s) => "The three-and-nothings drop in under her, then the rest, row after row, the clatter rolling downhill. You stop breathing when it passes a hundred and ten, and start again when it reaches " + RW(MYRANK(s)) + "."),
@@ -895,7 +895,7 @@ scene("or_hall", {
     ] },
     { when: SEAT("back"), say: "pippa", text: "\"Do you think Lilia Mann minded? That they clapped a chair?\" Pippa is winding on her film. \"I'd mind. I'd want them to clap me.\"" },
     { when: SEAT("back"), choice: [
-      { text: "\"Maybe she wanted the chair to get it.\"", steps: [ME("\"Maybe she wanted the chair to get it.\""), SAY("pippa", "\"Ohh. That's sad and nice at the same time.\" She writes something on the film box."), AFF("pippa", 1, "Wondered about it with her")] },
+      { text: "\"Maybe she wanted the chair to get it.\"", steps: [ME("\"Maybe she wanted the chair to get it.\""), SAY("pippa", "\"Ohh. That's sad and nice at the same time.\" She writes something on the film box."), SAY("pippa", "\"Every picture of her is the same picture, did you notice? Same smile, poster to poster.\" She taps the camera. \"I want the other one. Everybody has another one.\""), AFF("pippa", 1, "Wondered about it with her")] },
       { text: "\"I'd mind too.\"", steps: [ME("\"I'd mind too.\""), SAY("pippa", "\"Right? Clap ME.\" She claps, once, very quietly, for herself.")] }
     ] },
     { jump: "b4" },

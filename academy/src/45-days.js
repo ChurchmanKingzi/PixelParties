@@ -11,7 +11,7 @@
 //     sleep zählt den Tag nur weiter, wenn es vor Mitternacht eingeschlafen wird (s.minutes ≥ 12:00).
 //   · In Bungalow 7 gibt es ab 21:00 bis 05:30 die Stelle „Go to bed“ (Rowans Bett; über window.ppSpotProviders, weil
 //     SPOT_POS in _tail.html steht).
-//   · Frühes Wecken (06:30 statt 07:00), wenn an diesem Morgen tf_beach oder tf_coda fällig ist (STORY.days.tfMorning).
+//   · Frühes Wecken (06:30 statt 07:00), wenn an diesem Morgen tf_beach, tf_coda oder tf_race fällig ist (STORY.days.tfMorning).
 //   · Morgen-Hinweise: Tag 3 Nathan zum Unterrichtsbeginn (Glocke 08:40, Stundenpläne auf dem Quad) und Flugblatt zur Club
 //     Fair, dazu Baylee: er repariert vor der Veranda den Stuhl (gleich danach Fionas Truth-or-Dare-Einladung), Tag 5 Nathan
 //     zum Bonfire (18:00 Holz, 18:45 Feuer), Tag 6 Nathan zum Stadtsamstag (Karren ab Haupttor 9–12 Uhr, letzter zurück 21:30, Night Market 18:00),
@@ -30,6 +30,7 @@ const TFS = (s)=>s.vars["tf_stage"]||0, TFD = (s)=>s.vars["tf_day"]||0;
 const tfMorning = (s)=>{
   if (TFS(s) === 2 && s.day >= 5 && s.day <= 7 && s.day > TFD(s)) return "tf_beach";
   if (!s.flags["tf_coda_done"] && s.day >= 2 && ((TFS(s) === 4 && s.day > TFD(s) + 2) || s.day >= 12)) return "tf_coda";
+  if (s.flags["tf_coda_done"] && !s.flags["tf_race_done"] && s.day > TFD(s) + 1) return "tf_race";   // Teobalt verliert ein Rennen (44-teobalt-freddie.js)
   return null;
 };
 // Fionas Truth or Dare hat einen festen Abend: Tag 3 (Mittwoch), 21:45 bis etwa 00:30 an der Bonfire Pit (Spielgestalter

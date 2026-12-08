@@ -12,6 +12,7 @@
 //     key:  { "Kartenname": "\"…\"" },        // Schlüsselkarten ihres Decks (gist/plan): besondere Reaktion, bei jeder Seltenheit
 //     hero: { "Heldenname": "\"…\"" },        // ihre Helden
 //     rarity: { "rare|Kartenname": "\"…\"" }, // optional: ganz bestimmte Karte + Seltenheit (hat Vorrang vor key/hero)
+//     extra: ["Kartenname"],                  // optional: auch schenkbar, obwohl nicht im Deck (Reaktion über hero/key bzw. rarity)
 //     after: "Erzähltext danach (optional)",
 //     learn: LEARN("…"),                      // optional: erste Gabe einer Schlüssel-/Lieblingskarte oder eines Helden
 //            oder { "Kartenname": LEARN("…") } // bzw. je Karte (erste Gabe genau dieser Karte); Schlüssel müssen im Katalog stehen
@@ -164,7 +165,9 @@ const CG_BASE = { uncommon: 1, rare: 2, prismatic: 3, super: 4, storm: 5, spectr
 const CG_MULT = { key: 1.9, fav: 1.75, hero: 1.6, card: 1 }, CG_REPEAT = [1, 0.5, 0.25];
 const CG_NO = new Set(["rowan", "marrow", "lilia"]);
 const CG_SLUG = (n) => String(n).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-const CG_NAMES = (id) => { const d = CG_DECKS[id]; if (!d) return []; const out = []; for (const k of ["h", "a", "m", "p"]) for (const i of d[k]) { const n = CG_N[i]; if (out.indexOf(n) < 0) out.push(n); } return out; };
+const CG_NAMES_DECK = (id) => { const d = CG_DECKS[id]; if (!d) return []; const out = []; for (const k of ["h", "a", "m", "p"]) for (const i of d[k]) { const n = CG_N[i]; if (out.indexOf(n) < 0) out.push(n); } return out; };
+// Zusätzlich schenkbar: Karten außerhalb ihres Decks mit eigener Reaktion (CGL[id].extra; zählen als „card“, kein Deck-Upgrade)
+const CG_NAMES = (id) => { const out = CG_NAMES_DECK(id); for (const n of ((CG_DATA(id) || {}).extra || [])) if (out.indexOf(n) < 0) out.push(n); return out; };
 const CG_KIND = (id, n) => { const d = CG_DECKS[id]; if (!d) return "card"; const has = (k) => d[k].some(i => CG_N[i] === n);
   return has("k") ? "key" : has("f") ? "fav" : has("h") ? "hero" : "card"; };
 // Rowans Sammlung und Deck wie in cards-ui.js (ensure): vor dem ersten Öffnen des Kartenfensters aus DATA.rowan abgeleitet
@@ -205,7 +208,7 @@ const CG_AFF = (s, id, n, r) => Math.max(1, Math.min(15, Math.round((CG_BASE[r] 
 //   mehr Geschenke als Kopien: die höchsten zählen. Ändert sich das Deck der Figur, gelten die Einträge für die Karten, die noch drin sind.
 const CG_UP_MAX = 8;
 function CG_UP_ADD(s, id, n, r) {
-  if (!s || !CG_BASE[r] || CG_NAMES(id).indexOf(n) < 0) return;
+  if (!s || !CG_BASE[r] || CG_NAMES_DECK(id).indexOf(n) < 0) return;
   const all = (s.npcDeckUp = s.npcDeckUp || {}), mine = (all[id] = all[id] || {}), a = (mine[n] = mine[n] || []);
   a.push(r); a.sort((x, y) => CG_ORDER.indexOf(y) - CG_ORDER.indexOf(x)); if (a.length > CG_UP_MAX) a.length = CG_UP_MAX;
 }
@@ -624,6 +627,8 @@ CGL["ed"] = {
   hero: { "Güldefaber, the King of Dwarfs": "\"The dwarf king! He's got gold for days. Thanks, Rowan!\"",
     "Rool, the Troll Guard": "\"Rool! Big troll, stands in the way. Somebody's got to while I go running in.\"" },
 };
+// Ihr eigener Hero (Bibel: inya_8; Herkunft erst beim Nachnamen-Reveal): nur ein stiller Hinweis, für jede Seltenheit gleich
+const CG_INYA_CARD = "She looks at this card a beat longer than she looks at cards. Her thumb finds the end of one mint tail and stays there. Then, very fast: \"Yeah, yeah, I know. I don't play it.\" The card goes into the very back of her deck box, face down, behind the spare sleeves, and the lid shuts on it. \"...Thanks. Next time bring a bunny.\"";
 CGL["inya"] = {
   tiers: { low: ["\"Hm.\" She checks the corners. \"Good condition. Fine. Thanks. I'm not going easy on you for it.\""],
     mid: ["\"What's this for?\" Suspicious, then not. \"...It's a really nice copy. Thanks. Still beating you.\""],
@@ -635,8 +640,11 @@ CGL["inya"] = {
     "Haressassin": "\"Haressassin. Bunny with swords. It strikes the turn after it shows up, every turn. Rabbits are terrifying if you look properly.\"",
     "Cheering Rabbit": "\"Cheering Rabbit!\" She almost smiles. \"It just cheers. That's its whole job. I love it a normal amount.\"",
     "Cute Bunny": "\"Cute Bunny.\" She stares at you, daring you. \"Go on. Call it cute. I dare you.\" She keeps the card, though." },
-  hero: { "Maya, the Nature Fairy": "\"Maya. Every Creature I place makes something tougher. Bunnies are small. They need it.\"" },
-  learn: { "Bubbles, the Bouncy Bunny": LEARN("inya_x_bubbles_best"), "Cute Bunny": LEARN("inya_x_rabbit_things") },
+  hero: { "Maya, the Nature Fairy": "\"Maya. Every Creature I place makes something tougher. Bunnies are small. They need it.\"",
+    "Card Game Player Inya": CG_INYA_CARD },
+  extra: ["Card Game Player Inya"],
+  rarity: Object.fromEntries(["super", "storm", "spectral", "stained", "umbra"].map(r => [r + "|Card Game Player Inya", CG_INYA_CARD])),
+  learn: { "Bubbles, the Bouncy Bunny": LEARN("inya_x_bubbles_best"), "Cute Bunny": LEARN("inya_x_rabbit_things"), "Card Game Player Inya": LEARN("inya_x_hero_card") },
 };
 CGL["rana"] = {
   tiers: { low: ["\"Why?\" She takes it anyway. \"...Fine. It's playable. Thanks.\""],
@@ -988,7 +996,7 @@ CGL["magnus"] = {
     mid: ["\"This copy's worth about forty percent over list.\" He doesn't look up. \"Why are you giving it to me?\" A pause. \"...Fine. Thank you.\""],
     high: ["\"You know I'll use this against you.\" Clipped. \"Next ranked game. On the record.\" A tight pause. \"Thank you.\""],
     top: ["\"I don't keep cards for love. Love has a terrible win rate.\" He holds it anyway, carefully. \"I'll make an exception. Don't tell anyone.\""] },
-  key: { "Ghuanjun, the Undead Martial Artist": "\"Ghuanjun. Three different Attacks a turn if nobody else acts, and his targets can't drop below one. Sixty-one point four percent this week. Thank you.\"",
+  key: { "Ghuanjun, the Undead Martial Artist": "\"Ghuanjun. Three different Attacks a turn if nobody else acts, and his targets can't drop below one. Fifty-nine point four percent across the ladders. Thank you.\"",
     "Bill, the Angry Auctioneer": "\"Bill. Starts the game with two equipment cards already fetched. Pure tempo. You've done your homework.\"",
     "Elana, the Rocky Rebel": "\"Elana. One more card a turn. The numbers like her. I like the numbers.\"" },
 };
@@ -1031,6 +1039,7 @@ CGL["branden"] = {
 //   „nur um die Ehre“, „no stakes“ o. Ä. versprechen.
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const DWL = STORY.duelTalk.lines;
+const DW_INYA_HERO = (s) => (CG_DECK(s).heroes || []).indexOf("Card Game Player Inya") >= 0;
 const DW_BET = (n, o) => Object.assign({ prize: { coins: n }, stake: { coins: n } }, o);
 Object.assign(DWL, {
   nathan: { yes: "\"A GAME! Yes! Ten on it? I'm betting on myself. I always bet on myself.\"",
@@ -1049,7 +1058,15 @@ Object.assign(DWL, {
     bet: DW_BET(10, { take: "\"Ten. You're buying.\"", plain: "\"Just the table stakes.\"", leave: "\"Another time.\"", yes: ["\"Ha. Shuffle.\""], plainYes: ["\"Coward. Fine. Shuffle.\""], no: ["\"Hm. Your loss.\""],
       prize: { coins: 10, text: "Inya counts ten Smug Coins into your hand, scowling. \"The big rolls. Not the small ones.\"" } }),
     no: "\"Not now. I'm tuning. Tonight on the steps, maybe. Or tomorrow.\"",
-    win: "\"Ugh.\" Four seconds of sulk; she laughs before it's finished. \"Rematch. Tomorrow. Don't you dare say no.\"", lose: "\"Ha!\" One word: \"Rabbits.\"" },
+    win: "\"Ugh.\" Four seconds of sulk; she laughs before it's finished. \"Rematch. Tomorrow. Don't you dare say no.\"", lose: "\"Ha!\" One word: \"Rabbits.\"",
+    // Rowan bringt ihren eigenen Hero mit (Bibel inya_8): stiller Hinweis vor dem Reveal, nie ein Wort über Ähnlichkeit oder Herkunft
+    table: [
+      { when: (s) => DW_INYA_HERO(s) && !s.flags.inya_saw_her_card, text: "You set out your three Heroes. Inya's eyes stop on one of them, Card Game Player Inya, and stay there a beat longer than a glance. Her thumb finds the end of one mint tail." },
+      { when: (s) => DW_INYA_HERO(s) && !s.flags.inya_saw_her_card, say: "inya", text: "\"Yeah, yeah, I know.\" Very fast. \"She goes down first. Nothing personal.\"" },
+      { when: (s) => DW_INYA_HERO(s) && !s.flags.inya_saw_her_card, run: (s) => { s.flags.inya_saw_her_card = true; s.vars.inya_saw_card_day = s.day; } },
+      { when: (s) => DW_INYA_HERO(s) && !!s.flags.inya_saw_her_card && s.vars.inya_saw_card_day !== s.day, say: "inya", text: "\"Her again.\" She doesn't look at that end of the table. \"Still going down first.\"" },
+      { when: (s) => DW_INYA_HERO(s), ...LEARN("inya_x_hero_first") },
+    ] },
   rana: { yes: "\"Why?\" A beat. \"...Fine. Sit. Don't take forever.\"", no: "\"Busy. I'm building. Ask me later.\"",
     win: "\"You got lucky on the—\" She stops and checks the board. \"No. That was right. Annoyingly right.\"",
     lose: "\"Called it from turn two.\" Almost happy. \"Again sometime. You're worth testing against.\"" },
@@ -1088,7 +1105,11 @@ Object.assign(DWL, {
   mikoto: { yes: "\"Oh! A game! Yes, okay, but I check everything out loud, is that all right? It's all right? Okay!\"", no: "\"Ah — not right now, sorry, sorry! I promised to help someone. Tomorrow? Tomorrow!\"",
     win: "\"You got me! I checked everything and you still got me.\" A giggle. \"That's fair! That's so fair.\"", lose: "\"They came back! They always come back.\" He beams. \"Sorry. Good game!\"" },
   teobalt: { yes: "\"Certainly. Three things: we keep time, we call our triggers, and the loser tidies. Agreed?\"", no: "\"Regrettably not. I have a meeting, then a second meeting about the first.\"",
-    win: "\"Well played. I shall note where I went wrong. There is a column for that.\"", lose: "\"Turn fifteen.\" He checks his watch. \"Everything accounted for.\"" },
+    // schlechter Verlierer (Bibel teobalt_9–11): vor Freddies Rennen (tf_race) die volle Ausrede, danach „well swum“ zuerst
+    win: [{ say: "teobalt", text: (s) => s.flags.tf_race_done
+      ? "\"Well swum.\" He says it first, through his teeth, and then you can watch him do the arithmetic. \"The light was — no. After breakfast.\" He breathes out. \"Well played, Rowan.\""
+      : "\"That one doesn't count. You had the light, the clock ran slow, and the order of play —\" He hears himself and stops. \"I shall apologize for this in about an hour. Not yet.\"" }],
+    lose: "\"Turn fifteen.\" He checks his watch. \"Everything accounted for.\"" },
   junho: { yes: "\"Yes. I'll note any misplays as a courtesy.\" A pause. \"That isn't a threat. It's feedback.\"", no: "\"Not now. I'm revising a card. It's nearly finished. It is never finished.\"",
     win: "\"Good game. Observation: your sequencing on turn four was correct. I had not considered it.\"", lose: "\"Good game. Proposed adjustment: hold your removal one turn longer.\" Earnest. \"Only a suggestion.\"" },
   cas: { yes: "\"And the challenge is accepted! The boats are in the water, ladies and gentlemen!\"", no: "\"Abernathy regrets.\" Ordinary voice, catching on a consonant: \"S-sorry. I'm due somewhere. Another day?\"",
@@ -1123,9 +1144,11 @@ Object.assign(DWL, {
     win: "\"Better play.\" He says it as if it costs him. \"I'll remember it.\"", lose: "\"You attacked first.\" Softly. \"People always do.\"" },
   magnus: { yes: "\"Yes. Now. Sit.\" He is already logging it on the tablet.", yesUp: "\"You're ahead of me on the board. Point-something of a placement.\" Clipped. \"Sit. Let's fix that.\"",
     busy: 5, affEach: true, no: "\"Not now. I'm mid-analysis. Tomorrow. I'll hold you to it.\"",
-    win: "\"Noted.\" A tight, careful politeness. \"Good game, Vance.\"", lose: "\"Logged.\" He doesn't look up, but he is smiling at the tablet. \"Good game, Vance.\"" },
+    // Wochendeck (09-magnus-decks.js): ein Sieg Rowans wirft das Deck ab dem nächsten Morgen aus der Rotation
+    win: [{ say: "magnus", text: (s) => "\"Noted.\" A tight, careful politeness. \"Good game, Vance. That was " + MG_DECK(s).name + "'s last game. It goes back in the box tonight.\"" }],
+    lose: [{ say: "magnus", text: (s) => "\"Logged.\" He doesn't look up, but he is smiling at the tablet. \"" + MG_DECK(s).name + " holds at " + MG_DECK(s).wr + ". Good game, Vance.\"" }] },
   freddie: { yes: "\"A GAME! Yes! Hang on, I'm dripping. Okay, I'm still dripping. Let's go!\"", no: "\"Can't! I'm doing my lengths! Twenty more! Then maybe!\"",
-    win: "\"You beat me! That's fine. Mizune was having a day. Even Mizune has days.\"", lose: "\"Mizune did it! I just held the cards!\"" },
+    win: "\"FACT: I LOST! That was BRILLIANT!\" She means every word. \"Well swum, Rowan. Mizune was having a day. Even Mizune has days.\"", lose: "\"Mizune did it! I just held the cards!\"" },
   branden: { yes: "\"A *challenge*? From you? Accepted! Technically I accepted before you finished asking.\"", busy: 5, no: "\"Can't. I'm busy. Very busy. Champion stuff.\"",
     night: "\"I'm not allowed out this late. Technically I'm not out. I'm... going now.\"",
     win: "\"That was LUCK.\" A pause. \"Mostly luck. Rematch. Rematch right now — no, tomorrow. I need to think.\"",

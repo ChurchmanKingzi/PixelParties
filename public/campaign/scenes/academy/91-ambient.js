@@ -723,7 +723,7 @@ scene("amb_priya", {
   steps: [
     ...ROUTE("priya", ["pool", "caf", "gym", "arena"]),
     { label: "meet" },
-    { text: "A long black braid, a leather archery guard on the left wrist, a red jacket with a blue collar and a gray-rimmed Battle Team pin." },
+    { text: "A long midnight-blue braid, a leather archery guard on the left wrist, a red jacket with a blue collar and a gray-rimmed Battle Team pin." },
     { say: "priya", alias: "Girl with an archer's wrist guard", text: "\"Priya Raman. Second year, Rare Hall, Battle Team reserve.\" A breath before the rest. \"You're the Wildcard. I'd assumed the online rank was soft. We'll see.\"" },
     TELL("priya", "rowan_x_online_handle"),
     MET("priya", "Priya Raman"),
@@ -756,12 +756,12 @@ scene("amb_willas", {
   steps: [
     ...ROUTE("willas", ["gate", "caf", "arena", "bar"]),
     { label: "meet" },
-    { when: (s)=>s.day === 1, text: "A stocky upper-year with red-brown spiky hair and a scar through one eyebrow is hauling a steamer trunk up the path towards Rare Hall. It is plastered with concert-hall stickers, and it is very obviously not his." },
+    { when: (s)=>s.day === 1, text: "A stocky upper-year with bright red spiky hair and a scar through one eyebrow is hauling a steamer trunk up the path towards Rare Hall. It is plastered with concert-hall stickers, and it is very obviously not his." },
     { when: (s)=>s.day === 1, say: "willas", alias: "Red-haired boy with rolled sleeves", text: "\"It's the singer's. Tall one, at the arch, clapping to hear the walls answer. This has been sitting on the path since the ferry, and she keeps walking past it to sing.\"" },
     Object.assign(LEARN("willas_x_trunk"), { when: (s)=>s.day === 1 }),
     { when: (s)=>s.day === 1, say: "willas", text: "\"Willas. Battle Team. I carry things, mostly other people's. That sounded rude. It wasn't meant rude. Most things aren't.\"" },
     Object.assign(LEARN("willas_2", "willas_3"), { when: (s)=>s.day === 1 }),
-    { when: (s)=>s.day > 1, text: "Stocky, red-brown spiky hair, a scar through one eyebrow, sleeves rolled to the elbow, and a Battle Team pin on a jacket he is not wearing so much as carrying." },
+    { when: (s)=>s.day > 1, text: "Stocky, bright red spiky hair, a scar through one eyebrow, sleeves rolled to the elbow, and a Battle Team pin on his red jacket." },
     { when: (s)=>s.day > 1, say: "willas", alias: "Red-haired boy with rolled sleeves", text: "\"You're the Wildcard. Willas. Battle Team. Sorry if I stared; I stare. It comes out wrong. Most things do.\"" },
     Object.assign(LEARN("willas_3"), { when: (s)=>s.day > 1 }),
     MET("willas", "Willas Tann"),
@@ -1862,10 +1862,11 @@ scene("amb_arena_banners", {
 scene("amb_arena_cabinet", {
   steps: [
     { text: "A glass cabinet by the stairs: the Interschool Cup, three engraved plates on its base, and a row of medals on faded ribbons." },
-    { text: "Behind the cup, a framed photograph of the team on this stage under full lights. The captain stands in the middle, half turned away, as if something past the camera had just become more interesting: long dark-blue hair under a gold circlet, a red jacket, the armband." },
-    { think: "Everybody else in the picture is looking at the lens. She's looking at the next thing." },
+    { text: "Behind the cup, a framed photograph of the team on this stage under full lights. The captain stands in the middle and smiles straight into the lens: long dark-blue hair under a gold circlet, a red jacket, a pale-blue tie." },
+    { text: "It is a lovely smile, warm and even. It is also exactly the smile on the Pro League poster by the doors, to the tooth, and it stops at her mouth. Her eyes have gone somewhere past the camera." },
+    { think: "Everybody else in the picture is grinning at the lens. She's smiling at it, and looking at the next thing." },
     LEARN("lilia_x_looks"),
-    NOTE("lilia", "In the team photo in the arena's trophy cabinet she is half turned away from the camera: long dark-blue hair under a gold circlet, red jacket, captain's armband."),
+    NOTE("lilia", "In the team photo in the arena's trophy cabinet she smiles straight into the lens, the same smile as on the Pro League poster, with her eyes somewhere past the camera: long dark-blue hair under a gold circlet, red jacket, pale-blue tie."),
     { time: 2 }
   ]
 });
@@ -1894,7 +1895,7 @@ scene("amb_arena_notice", {
     VIEW,
     { text: "A glass notice case by the arena doors. BATTLE TEAM PRACTICE · WEEKDAYS 3–6 PM · STANDS OPEN DURING PRACTICE · NO FLASH. Under it, a typed sheet: LADDER · TOP TEN, the first line already printed in bold." },
     { when: (s)=>s.day === 1, text: "Somebody has chalked on the glass, in capitals: FIRST PRACTICE OF TERM · TUESDAY, 3 PM." },
-    { text: "1. MANN, L. · 4TH YEAR · SPECTRAL. Pinned beside it, a poster for the Saturday stream: KABOOM PRO LEAGUE · LIVE ON THE TOP DECK. Somebody has circled one name on the poster and written OURS." },
+    { text: "1. MANN, L. · 4TH YEAR · SPECTRAL. Pinned beside it, a poster for the Saturday stream: KABOOM PRO LEAGUE · LIVE ON THE TOP DECK. Most of it is one face, smiling the smile they print on everything. Somebody has circled the name under it and written OURS." },
     { think: "Two years at number one. And still in the case, every week, like a fixture." },
     LEARN("lilia_x_number_one", "lilia_x_spectral_fourth", "lilia_x_pro_league"),
     NOTE("lilia", "Listed first on the ladder sheet in the notice case outside the Great Arena: '1. MANN, L. · 4TH YEAR · SPECTRAL'."),
