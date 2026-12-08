@@ -1,6 +1,9 @@
 # Britische → amerikanische Schreibweise in allen Spieltexten (Wunsch des Autors: durchgehend amerikanisch,
 # außer bei Figuren mit ausdrücklich britischem Akzent: BRIT = Figuren, deren Rede britisch bleibt (Maisie: „broad and northern“,
-# „Me dad“, „Me mum“). Erzähltext über sie wird trotzdem umgestellt.
+# „Me dad“, „Me mum“; Tobias: Saltgate, Spielgestalter 8.12.2026, Mundart siehe writing/characters/tobias/profile.md).
+# Erzähltext über sie wird trotzdem umgestellt: In ihren Zeilen bleibt nur die Rede in Anführungszeichen britisch.
+# Als Zeile einer BRIT-Figur gilt: { say: "<id>", … }, SAY("<id>", …) / SAY("<id>")(…), T("<id>", …), ["<id>", …] (Tupel),
+# und Objekte mit Schlüssel <id> ("<id>": { … }, lines["<id>"] = { … }; Ladder- und Geschenkzeilen).
 #   python3 tools/us_spelling.py [--dry]      (läuft im Ordner ap/)
 # Geändert wird NUR Text in String-Literalen (JS) bzw. String-Werten (JSON); Bezeichner, Kommentare, Schlüssel und
 # Zeichenketten, die wie Kennungen aussehen (klein, ohne Leerzeichen: "harbour", "b_kitchen_sw"), bleiben unberührt.
@@ -9,7 +12,7 @@ import re, sys, json, glob, os
 
 DRY = '--dry' in sys.argv
 os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
-BRIT = {'maisie'}
+BRIT = {'maisie', 'tobias'}
 
 def build_map():
     m = {}
@@ -145,8 +148,24 @@ def conv_text(s):
     s2 = WORD.sub(rep, s2)
     return re.sub(r'\x00(\d+)\x00', lambda mo: holes[int(mo.group(1))], s2)
 
+HOOK = None          # tools/dialect.py: HOOK(wer, rede) für jede Rede einer BRIT-Figur
+WHO = [None]
+def conv_brit(s, q='"', who=None):
+    # Rede in Anführungszeichen (\" im "-String, " im `- oder '-String) bleibt, Erzähltext dazwischen wird umgestellt
+    pat = re.compile(r'\\"(.*?)\\"', re.S) if q == '"' else re.compile(r'"(.*?)"', re.S)
+    out = []; k = 0
+    for mo in pat.finditer(s):
+        out.append(conv_text(s[k:mo.start()])); out.append(mo.group(0)); k = mo.end()
+        if HOOK: HOOK(who or WHO[0], mo.group(1))
+    out.append(conv_text(s[k:]))
+    return ''.join(out)
+
+SPEAKER_BEFORE = re.compile(r'(?:\bsay:\s*|\b[A-Z][A-Z0-9_]*\(\s*|\[\s*|lines\[\s*)$')
+KEYED_AFTER = re.compile(r'^\s*(?:\]\s*=|:)\s*\{')
 def conv_js(src):
-    out = []; i = 0; n = len(src); last = ''; depth = 0; skip = None
+    # st: Stapel offener Klammern; skip: Stapeltiefe, ab der Zeilen einer BRIT-Figur gelesen werden (Rede bleibt britisch)
+    out = []; i = 0; n = len(src); last = ''; st = []; skip = None; arm = None
+    def tail(): return ''.join(out[-12:])[-60:]
     while i < n:
         c = src[i]
         if c == '/' and i + 1 < n and src[i + 1] == '/':
@@ -160,14 +179,17 @@ def conv_js(src):
                 if src[j] == '\n': break
                 j += 1
             body = src[i + 1:j]
-            if body in BRIT and re.search(r'say:\s*$', ''.join(out[-6:])) and skip is None: skip = depth
-            out.append(c + (body if skip is not None else conv_text(body)) + (src[j] if j < n else '')); i = j + 1; last = 'x'; continue
+            if body in BRIT and skip is None:
+                if KEYED_AFTER.match(src[j + 1:j + 40]): arm = '{'; WHO[0] = body       # "tobias": { … } / lines["tobias"] = { … }
+                elif SPEAKER_BEFORE.search(tail()): skip = len(st); WHO[0] = body       # say: "tobias" / SAY("tobias", … / ["tobias", …
+            out.append(c + (conv_brit(body, c) if skip is not None else conv_text(body)) + (src[j] if j < n else '')); i = j + 1; last = 'x'; continue
         if c == '`':
             j = i + 1; buf = ''; seg = []
+            cv = (lambda x: conv_brit(x, '`')) if skip is not None else conv_text
             while j < n and src[j] != '`':
                 if src[j] == '\\': buf += src[j:j + 2]; j += 2; continue
                 if src[j] == '$' and j + 1 < n and src[j + 1] == '{':
-                    seg.append(buf if skip is not None else conv_text(buf)); buf = ''; dd = 0; k = j
+                    seg.append(cv(buf)); buf = ''; dd = 0; k = j
                     while k < n:
                         if src[k] == '{': dd += 1
                         elif src[k] == '}':
@@ -176,7 +198,7 @@ def conv_js(src):
                         k += 1
                     seg.append(src[j:k + 1]); j = k + 1; continue
                 buf += src[j]; j += 1
-            seg.append(buf if skip is not None else conv_text(buf)); out.append('`' + ''.join(seg) + '`'); i = j + 1; last = 'x'; continue
+            seg.append(cv(buf)); out.append('`' + ''.join(seg) + '`'); i = j + 1; last = 'x'; continue
         if c == '/' and (last == '' or last in '(,=:[!&|?{};+-*%<>~^'):
             j = i + 1; cls = False
             while j < n:
@@ -190,10 +212,14 @@ def conv_js(src):
             while j < n and src[j].isalpha(): j += 1
             out.append(src[i:j]); i = j; last = 'x'; continue
         out.append(c)
-        if c == '{': depth += 1
-        elif c == '}':
-            depth -= 1
-            if skip is not None and depth < skip: skip = None
+        if c in '{([':
+            st.append(c)
+            if arm and c == arm and skip is None: skip = len(st); arm = None
+        elif c in '})]':
+            if st: st.pop()
+            if skip is not None and len(st) < skip:
+                skip = None
+                if c == ')' and re.match(r'\s*\(', src[i + 1:i + 8]): arm = '('    # SAY("tobias")("…")
         if not c.isspace():
             last = c if not (c.isalnum() or c in '_$') else 'x'
             if c.isalnum() or c in '_$':
@@ -214,8 +240,19 @@ def conv_html(src):
         else: res.append(re.sub(r'>([^<]+)<', lambda mo: '>' + conv_text(mo.group(1)) + '<', p))
     return ''.join(res)
 
+def walk_brit(o, path=(), who=None):
+    # Knoten einer BRIT-Figur: reine Rede (Duellzeilen: path == (), Bibel-"lines") bleibt, sonst nur Erzähltext umstellen
+    if isinstance(o, dict): return {k: walk_brit(v, path + (k,), who) for k, v in o.items()}
+    if isinstance(o, list): return [walk_brit(v, path, who) for v in o]
+    if isinstance(o, str):
+        if not path or path[0] in ('lines', 'greeting', 'victory', 'defeat', 'heroKilled'):
+            if HOOK: HOOK(who, o)
+            return o
+        return conv_brit(o, '"', who)
+    return o
+
 def walk(o, keys=None, path=()):
-    if isinstance(o, dict): return {k: (v if (k in BRIT and path[-1:] in (('CAST',), ()) and keys is None and SKIP_BRIT_NODE) else walk(v, keys, path + (k,)) if (keys is None or k in keys or not isinstance(v, str)) else v) for k, v in o.items()}
+    if isinstance(o, dict): return {k: ((walk_brit(v, (), k) if path[-1:] == ('CAST',) else (walk_brit(v, (), k) and v)) if (k in BRIT and path[-1:] in (('CAST',), ()) and keys is None and SKIP_BRIT_NODE) else walk(v, keys, path + (k,)) if (keys is None or k in keys or not isinstance(v, str)) else v) for k, v in o.items()}
     if isinstance(o, list): return [walk(v, keys, path) for v in o]
     if isinstance(o, str): return conv_text(o)
     return o

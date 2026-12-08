@@ -102,6 +102,7 @@ Diese Angaben sind entschieden (Spielgestalter 8.12.2026) und gelten vor jedem a
 - **Pippa** hat **nur** ihre analoge Filmkamera (kein Display, kein Handy-Foto) und fotografiert **sich selbst nie**. Das ist eine ihrer wichtigsten Eigenschaften.
 - **Rowans Bett** ist ab dem Auspacken (`room_unpack`) fest: `ROWAN_BED(s)` in `src/05-helpers.js` gibt `"window"` (Fensterbett rechts, teal, Meerblick) oder `"wall"` (Wandbett links neben Baylee, unter dem Poster, brick-red). Jeder Text über Rowans Bett, den Platz an seinem Bett oder den Blick von dort prüft das. Nathan hat jeweils das andere, Baylee das mittlere.
 - **Viktor** ist Prof. Aleksander Hales einziger Sohn (Commons, Bungalow 5), nicht der Bruder eines Verschwundenen.
+- **Britisch sprechen nur Maisie und Tobias**, und zwar hörbar verschieden: Maisie warm-ländlich („love“, „aye“, „owt“, „I were“), Tobias hart-städtisch aus Saltgate („you was“, „never“ für „didn't“, „ain't“, „graft“, „skint“, „mither“), in **jedem** ganzen Satz mindestens ein Merkmal. Alle anderen Figuren sprechen amerikanisch (Akzente nur über Wortwahl und Rhythmus). Spezifikation: `characters/tobias/profile.md` (Stimme) und `characters/maisie/profile.md`; Prüfen: `python3 academy/tools/dialect.py tobias`.
 
 ## Nach dem Schreiben (Pflicht)
 

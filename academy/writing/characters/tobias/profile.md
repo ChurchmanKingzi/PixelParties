@@ -13,25 +13,31 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 ## Stimme
 - **Kurz, ruhig, eben.** Er hebt nie die Stimme; die Ruhe ist die Warnung. Beleg: "Learned prices." Perfectly level, and the level is the warning. "That's the answer, Vance. You get it once." (`talk_tobias_town`).
 - **Ökonomie als Moral.** Er redet über Nehmen wie über Preise. Beleg: "Watch in the window. Forty. Worth ninety." A pause. "Somebody needed the forty." (`talk_tobias_town`).
-- **Tic:** ein Gegenstand wird laut geschätzt, höchstens einmal je Szene, oft gar nicht. Zahlen ohne Währung („Forty.“) oder in Spielwährung (SC); im neuen Text nie „quid“.
+- **Tic:** ein Gegenstand wird laut geschätzt, höchstens einmal je Szene, oft gar nicht. Inselpreise als Zahl ohne Währung („Forty.“) oder in SC; „quid“ nur für Geld vom Festland (Saltgate, die Fähre).
 - **Trockener Humor ohne Lächeln**, selten ein „crooked half-smile“: "Sitting." Absolutely deadpan. "It's a full-time job, round Freya." (`talk_tobias_tod`).
 - **Anrede:** „Vance.“, immer, auch als Freund; „ma'am“ nur zu Mama Odalys (Bibel). Er sagt nie „Rowan“ in Akt 1 (neu (Vorschlag): das erste „Rowan“ als Zeichen für Akt 2).
-- **Amerikanisch schreiben.** Der Code hat ihn stark britisch-nordenglisch gefärbt (siehe Bericht). Für neue Zeilen: „thanks“ statt „Ta“, „kid“/„guy“ statt „lad“, „nine-thirty“ statt „half nine“, „broke“ statt „skint“, „cops“ statt „coppers“, „nothing“ statt „nowt“, „I haven't got“ statt „I've not got“. Der Saltgate-Ton bleibt in Satzbau und Kürze: Subjekt weglassen („Took it off a Spectral kid.“), „Fair.“ als ganze Antwort.
+- **Britische Ausnahme, deutlich anders als Maisie** (Spielgestalter 8.12.2026). Tobias ist neben Maisie die zweite Figur, deren Rede britisch bleibt: britische Schreibweise in seiner Rede („colour“, „grey“, „favour“, „harbour“, „realise“, „offence“, „learnt“), Erzähltext über ihn bleibt amerikanisch. Seine Mundart ist **Saltgate**: hart, städtisch, Heim, Straße, Boxhalle. Maisies Mundart ist warm, ländlich und redselig. Die beiden dürfen sich nie ein Merkmal teilen.
+  - **Grammatik (sein Hauptmerkmal, hört man in jeder Szene):** „was“ für „were“ („You was watching Andras.“, „We was kids.“, „Was you there?“); „never“ für „didn't“ („Never touched it.“, „He never saw.“); „ain't“ für isn't/aren't/hasn't/haven't („Ain't mine.“, „Ain't for sale.“); „them“ als Demonstrativ („them cards“, „them lot“); Subjekt weglassen („Took it off a Spectral kid.“). Ganze Wörter, keine Apostroph-Mundart („nothing“, nie „nothin'“; „and“, nie „an'“).
+  - **Wörter:** „graft“/„grafting“ für Arbeit und für sein Nehmen („It's graft.“, nie „steal“); „grass“ für Petze („Nobody likes a grass.“); „skint“; „mug“ für Dummkopf/Opfer („Only a mug pays full.“); „bent“ für unehrlich; „dodgy“; „posh“; „bloke“; „mate“ (nie als Anrede an Rowan); „the law“ für Polizei; „mither“ für belästigen („Nobody mithers him.“); „dead“ als Verstärker („dead easy“, „dead heavy“); „cheers“ statt Danke; „son“ als kalte Anrede an reiche Jungen („Easy, son.“); „our Keeley“ (erst ab Friend, wie der Name); „yeah?“ als leise Herausforderung am Satzende („Board's that way, yeah?“); Uhrzeiten „half nine“; Geld vom Festland „quid“, auf der Insel Zahlen ohne Währung („Forty.“) oder SC.
+  - **Dichte:** Jeder ganze Satz von ihm (ab etwa sechs Wörtern) trägt **mindestens ein** Merkmal, **höchstens zwei**; Einwortantworten („Fair.“, „Vance.“, „Cheers.“) dürfen ohne. Grammatik vor Wortschatz: lieber „You was“ als drei Slangwörter.
+  - **Nie (das ist Maisie):** „love“, „ta“, „aye“, „owt/nowt/summat“, „champion“, „sound“ (als Lob), „an' all“, „mind“ als Anhängsel, „I were“, „me dad/me mum“, „lad/lass“, „eh?“, Mundart-Apostrophe. **Nie (amerikanisch):** „guy(s)“, „cop(s)“, „gonna/wanna/gotta“, „kinda“, „buddy“, „pal“, „dude“, „okay“, „mom“, „candy“, „trash“.
+  - **Prüfen:** `python3 academy/tools/dialect.py tobias` (meldet Maisie-Wörter, amerikanische Schreibung und Sätze ohne Merkmal); `python3 academy/tools/us_spelling.py` lässt seine Rede britisch.
+  - Rowan hört den Akzent und kann ihn nicht einordnen („I can't place the accent.“, `row_b6`).
 - **Er sagt NIE:** „sorry“ für etwas, das er nicht falsch fand; „steal“ über etwas, das er getan hat (er „takes“ oder „works“); den Namen seiner Schwester vor Friend; ein Wort über die Liste, das Brecheisen oder das Brett; „thank you“ für Mitleid.
 
 ## Dialogproben
-- Stranger, Begrüßung: "Vance." A nod, hands in pockets. "Board's that way. You knew that."
-- Friendly, Begrüßung: "Vance." He shifts over on the step without being asked. "Tea's on. Three sugars, or you can do without."
-- Friend, Begrüßung: "Vance." He's already looking at your shoes. "Lace is going on the left one. Fix it before it fixes you."
+- Stranger, Begrüßung: "Vance." A nod, hands in pockets. "Board's that way, yeah? You knew that."
+- Friendly, Begrüßung: "Vance." He shifts over on the step without being asked. "Tea's on. Three sugars, or you can do without. Ain't a café."
+- Friend, Begrüßung: "Vance." He's already looking at your shoes. "Lace is going on the left one. Fix it before it fixes you, yeah?"
 - Ärger (jemand verspottet Sammy): "Say it again." Quiet. Nobody does.
-- Ärger (Rowan schlägt Personal vor): "Staff write it down. Then everybody knows who told."
-- Verlegenheit (bei Klassik ertappt): "Radio was on in the home. One station with no ads." A pause. "Don't."
-- Freude (beim Boxsack, Rowan hält ihn): "Good. Again. Don't flinch, it's a bag." A crooked half-smile. "Bags don't hit back. That's their whole problem."
-- Karten/Deck: "Andras hits it till it stops. Sid takes what's worth taking while you watch Andras." A level look. "Honest work."
-- Karten/Deck, nach einem Sieg gegen einen Reichen, der höflich verliert: "He shook my hand." Disgusted. "Played worse after that. Couldn't help it."
-- Tic: "That pen. Eighty, if it's the real nib." A pause. "It's the real nib. He'll leave it on a bench by Friday."
-- Geheimnis bekannt (Rowan hat das Foto gesehen, `tobias_x_kid_photo`): "You saw the photo." Not a question. "Then you know what I'm saving for. That's as far as it goes."
-- Geheimnis bekannt (Rowan hat Brants Karten zurückgehen sehen, `tobias_6`, ab Tag 9): "Pillows are a good place for things." Level. "People look at their pillow. They don't look at who put it there."
+- Ärger (Rowan schlägt Personal vor): "Staff write it down. Then everybody knows who grassed."
+- Verlegenheit (bei Klassik ertappt): "Radio was on in the home. One station, no adverts. We was all raised on it." A pause. "Don't."
+- Freude (beim Boxsack, Rowan hält ihn): "Good. Again. Don't flinch, it's a bag." A crooked half-smile. "Bags ain't never hit back. That's their whole problem."
+- Karten/Deck: "Andras hits it till it stops. Sid takes what's worth taking while you was watching Andras." A level look. "Honest graft."
+- Karten/Deck, nach einem Sieg gegen einen Reichen, der höflich verliert: "He shook my hand." Disgusted. "Posh, all manners. Never played right after that. Couldn't help it."
+- Tic: "That pen. Eighty, if it's the real nib." A pause. "It's the real nib. Mug'll leave it on a bench by Friday."
+- Geheimnis bekannt (Rowan hat das Foto gesehen, `tobias_x_kid_photo`): "You saw the photo." Not a question. "Then you know what I'm saving for. That's as far as it goes, yeah?"
+- Geheimnis bekannt (Rowan hat Brants Karten zurückgehen sehen, `tobias_6`, ab Tag 9): "Pillows are a good place for things." Level. "People look at their pillow. They never look at who put it there."
 
 ## Geheimnisse
 - **Keeley und das Heim** (`tobias_7`, `tobias_8`, `tobias_x_sister_sixteen`, `tobias_x_kid_photo`): Rowan kann früh hören, dass es eine Schwester gibt und ein Foto (`row_b6`, `tod_night`). Den Namen und das Geld frühestens ab Friend, unter vier Augen; die Trennung durch das System erst Akt 2.
@@ -77,7 +83,7 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 - **Tomi** (ab 4): Tobias bringt ihm nichts Heißes, Tomi wiegt ehrlich.
 - **Livvie** (ab 10): vierzig SC in ihrer Strickjacke, zurückgegeben mit einem Blick, den er nicht vergisst.
 - **Odalys:** „ma'am“. Aus ihrer Küche fehlt nie etwas.
-- **Silas** (ab Tag 20): „not that one, lad“ am Vorhängeschloss des versiegelten Hauses (Bibel). Das berührt Umbra House; in Akt 1 nur als Satz, den Tobias Rowan nicht erklärt, und nie verbunden mit Viktors Suche.
+- **Silas** (ab Tag 20): „not that one, lad“ am Vorhängeschloss (Silas' Zeile, nicht Tobias') des versiegelten Hauses (Bibel). Das berührt Umbra House; in Akt 1 nur als Satz, den Tobias Rowan nicht erklärt, und nie verbunden mit Viktors Suche.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

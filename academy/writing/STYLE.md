@@ -243,9 +243,16 @@ Hinweis; entscheidend ist, ob zwei Stellen auf demselben Weg liegen (`node tools
 
 ## 6. Harte Regeln (gebündelt)
 
-1. **Amerikanische Schreibweise** in allen Kampagnentexten (color, gray, center, apologize, traveling, defense), außer in Maisies Rede
-   („broad and northern“, „Me dad“). Prüfen: `python3 academy/tools/us_spelling.py --dry` (`CLAUDE.md`; `05-helpers.js`, SCHREIBWEISE).
-   Erzähltext über Maisie bleibt amerikanisch. Akzente anderer Figuren (Silas' „island burr“, Freyas und Marits „northern lilt“) zeigen
+1. **Amerikanische Schreibweise** in allen Kampagnentexten (color, gray, center, apologize, traveling, defense), außer in der Rede der
+   **zwei britischen Ausnahmen** Maisie und Tobias. Prüfen: `python3 academy/tools/us_spelling.py --dry` (`CLAUDE.md`; `05-helpers.js`,
+   SCHREIBWEISE). Erzähltext über beide bleibt amerikanisch. Die beiden klingen **nie gleich** und teilen sich kein Merkmal
+   (Spielgestalter 8.12.2026):
+   - **Maisie:** breit, warm, ländlich-nördlich, redselig: „love“, „ta“, „aye“, „owt/nowt/summat“, „I were“, „me dad“, „champion“,
+     „sound“, „an' all“, „mind“; Mundart-Apostrophe erlaubt („an'“).
+   - **Tobias (Saltgate):** hart, städtisch, knapp: „you/we was“, „never“ für „didn't“, „ain't“, „them cards“, Subjekt weglassen;
+     graft, grass, skint, mug, bent, dodgy, posh, mither, „dead easy“, cheers, „yeah?“, „son“ zu reichen Jungen. Jeder ganze Satz
+     trägt mindestens ein, höchstens zwei Merkmale; ganze Wörter, keine Apostroph-Mundart. Einzelheiten: `characters/tobias/profile.md`.
+   - Prüfen: `python3 academy/tools/dialect.py tobias` und `… maisie` (fremde Merkmale, amerikanische Wörter, Sätze ohne Merkmal). Akzente anderer Figuren (Silas' „island burr“, Freyas und Marits „northern lilt“) zeigen
    sich in Wortwahl und Rhythmus, nicht in britischer Rechtschreibung.
 2. **Kartentypen großgeschrieben**, wenn die Spielkarten gemeint sind: Hero/Heroes, Creature(s), Spell(s), Artifact(s),
    Ability/Abilities, Potion(s), Attack(s); das Verb „attack“ klein; „sea creature“ klein (`CLAUDE.md`).

@@ -12,6 +12,7 @@ Maisie ist neunzehn, Table Tech auf dem Auxiliary-Track und die Tochter von Dere
 
 ## Stimme
 - **Breit, nördlich, britisch, als einzige Figur der Kampagne:** Spieltext in britischer Schreibweise („colour“, „harbour“, „labelled“, „realise“). Mundart mit Maß, höchstens zwei Merkmale je Zeile: „love“ (zu allen, bedeutet nichts), „ta“, „owt/nowt/summat“, „me dad“, „me mum“, „were“ für „was“ („when I were nine“), „aye“, „champion“, „sound“, „an' all“, „mind“. Beleg: „Sound.“ (`tod_night`), „Ta. There. Fixed.“
+- **Abgrenzung zu Tobias** (zweite britische Ausnahme, Spielgestalter 8.12.2026): Maisies Merkmale gehören nur ihr, Tobias' nur ihm. Sie sagt nie „ain't“, „you was“, „never“ für „didn't“, „graft“, „grass“, „skint“, „mither“, „dead easy“, „cheers“, „yeah?“ als Anhängsel. Ihre Rede ist warm und läuft; seine ist knapp und kalt. Prüfen: `python3 academy/tools/dialect.py maisie`.
 - **Laut denken in Halbsätzen, während die Hände etwas anderes tun:** „Contact's furred up. Salt gets in, see, goes green, and then the poor thing can't decide if it's on or off.“ (`meet_maisie`). Erzählsätze zeigen ihre Hände (Schraubenzieher, Lötkolben, Haarklammer).
 - **Maschinen als leicht unzuverlässige Freunde, Menschen ebenso:** „It's not broken. It's confused. There's a difference, and nobody ever checks.“, „It's just got sand in its feelings.“ (`talk_maisie_beach`). Höchstens ein solches Bild je Gespräch.
 - **Fröhliches Fluchen auf Gegenstände,** nie auf Menschen; im Spieltext ohne Kraftausdrücke („you absolute article“, „get in, you beauty“).

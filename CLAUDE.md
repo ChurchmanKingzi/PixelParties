@@ -42,7 +42,7 @@ Wer Story-, Freetime- oder Figurentext der Kampagne schreibt oder ändert, arbei
 
 ## Kampagne „Pixel Academy“ (`academy/`): amerikanische Schreibweise
 
-Alle Kampagnentexte stehen in amerikanischer Schreibweise (color, apologize, center, gray …), außer in der Rede von Figuren mit ausdrücklich britischem Akzent (derzeit nur Maisie). Prüfen/nachziehen: `python3 academy/tools/us_spelling.py --dry`.
+Alle Kampagnentexte stehen in amerikanischer Schreibweise (color, apologize, center, gray …), außer in der Rede von Figuren mit ausdrücklich britischem Akzent: Maisie und Tobias. Die beiden sprechen deutlich verschiedene Mundarten (Maisie warm-ländlich: „love“, „aye“, „owt“, „I were“; Tobias hart-städtisch: „you was“, „never“ für „didn't“, „ain't“, „graft“, „skint“) und teilen sich kein Merkmal; jeder ganze Satz von Tobias trägt mindestens eines seiner Merkmale (`academy/writing/characters/tobias/profile.md`). Prüfen/nachziehen: `python3 academy/tools/us_spelling.py --dry` und `python3 academy/tools/dialect.py tobias` / `maisie`.
 
 Die Ladder-Simulation (geheime Stärke, NPC-Ranked, Herausforderungen an Rowan) ist ein geschlossenes Modul: `academy/src/50l-ladder.js`, `50l-ladder-lines.js` (Figurenzeilen), `50l-ladder-refs.js` (Schiedsrichter-Rotation und ihre Zeilen), `99z-ladder-event.js`. Story-Dateien müssen es nicht lesen; sie nutzen nur `STORY.ladder.rank/line/my/board/booked`.
 
