@@ -276,11 +276,14 @@ for (const id of COMMONS.concat(RARE, TOWER, ["tavita", "pilar", "sebastian"])) 
 
 // ── In den Pausen: Tavita am Treffpunkt, die Gruppe verteilt (ansprechbar über die Gesprächshülle ihrer Stufe, mit Herausfordern) ──
 const IN_PAUSE = (n) => (s) => PAUSE(s) && V(s, "ort_pause") === n && s.minutes < ST[FIRST(n)].t + LATE(n);
-const TALK2 = (id) => STORY.scenes["talkw_" + id + "_day2"] ? "talkw_" + id + "_day2" : STORY.scenes["talk_" + id + "_day2"] ? "talk_" + id + "_day2" : "or_m_" + id;
+// Gesprächsszene am Ort lid: Ortsfassung talk_<id>_day2@<lid>, sonst die Grundfassung (99-talk-route.js), jeweils in ihrer Hülle talkw_
+const TALK2 = (id, lid) => { const SC = STORY.scenes, st = (typeof S !== "undefined" && S) || null;
+  const k = (st && STORY.talkScene && STORY.talkScene(id, st, lid)) || (SC["talk_" + id + "_day2"] ? "talk_" + id + "_day2" : null);
+  return k ? (SC["talkw_" + k.slice(5)] ? "talkw_" + k.slice(5) : k) : "or_m_" + id; };
 function putTalk(lid, id, key, spot, when) {
   if (!L[lid]) return; const objs = (L[lid].objects = L[lid].objects || []);
   const mk = (suffix, label, metCond) => { const o = { id: "ort_" + key + suffix, sprite: id, spot, label, when: (s) => when(s) && metCond(s) };
-    Object.defineProperty(o, "scene", { get: () => TALK2(id), enumerable: true }); return o; };   // Hülle erst beim Ansprechen (99 läuft später)
+    Object.defineProperty(o, "scene", { get: () => TALK2(id, lid), enumerable: true }); return o; };   // Hülle erst beim Ansprechen (99 läuft später)
   objs.push(mk("", AL[id] || "Somebody", (s) => !F(s, "met_" + id)), mk("_m", NAME(id), (s) => F(s, "met_" + id)));
 }
 for (const n of [1, 2, 3]) {

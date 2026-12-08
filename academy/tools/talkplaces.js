@@ -32,6 +32,7 @@ for (const d of (days.length ? days : [2])) for (let m = 420; m <= 1380; m += 15
     let sc = ''; try { sc = String(o.scene || ''); } catch (e) {}
     if (isTalkAt && !/^talkw?_/.test(sc) && sc) continue;                                       // eigene Szene (own)
     if (!/^talkw?_/.test(sc) || /^talkw_eve_/.test(sc)) continue;                                // eigene Szene des Platzes (Ereignis, Abendregel: Ortssatz + Wiedersehens-Teil)
+    k = sc.replace(/^talkw_/, 'talk_');                                                          // die Szene, die der Platz wirklich spielt (Hülle abgezogen)
     const ep = STORY.epoch(s), key = id + '|' + ep, e = seen[key] = seen[key] || { lids: {} };
     const l = e.lids[lid] = e.lids[lid] || { scene: k, n: 0, from: m, to: m, day: d }; l.n++; l.to = m; l.scene = k;
     if (!e.first) e.first = lid;

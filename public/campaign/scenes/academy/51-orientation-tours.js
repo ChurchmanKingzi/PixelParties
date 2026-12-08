@@ -282,11 +282,14 @@ for (const id of COMMONS.concat(RARE, TOWER, ["tavita", "pilar", "sebastian"])) 
 
 // ── In den Pausen: Tavita am Treffpunkt, die Gruppe verteilt (ansprechbar über die Gesprächshülle ihrer Stufe, mit Herausfordern) ──
 const IN_PAUSE = (n) => (s) => PAUSE(s) && V(s, "ort_pause") === n && s.minutes < ST[FIRST(n)].t + LATE(n);
-const TALK2 = (id) => STORY.scenes["talkw_" + id + "_day2"] ? "talkw_" + id + "_day2" : STORY.scenes["talk_" + id + "_day2"] ? "talk_" + id + "_day2" : "or_m_" + id;
+// Gesprächsszene am Ort lid: Ortsfassung talk_<id>_day2@<lid>, sonst die Grundfassung (99-talk-route.js), jeweils in ihrer Hülle talkw_
+const TALK2 = (id, lid) => { const SC = STORY.scenes, st = (typeof S !== "undefined" && S) || null;
+  const k = (st && STORY.talkScene && STORY.talkScene(id, st, lid)) || (SC["talk_" + id + "_day2"] ? "talk_" + id + "_day2" : null);
+  return k ? (SC["talkw_" + k.slice(5)] ? "talkw_" + k.slice(5) : k) : "or_m_" + id; };
 function putTalk(lid, id, key, spot, when) {
   if (!L[lid]) return; const objs = (L[lid].objects = L[lid].objects || []);
   const mk = (suffix, label, metCond) => { const o = { id: "ort_" + key + suffix, sprite: id, spot, label, when: (s) => when(s) && metCond(s) };
-    Object.defineProperty(o, "scene", { get: () => TALK2(id), enumerable: true }); return o; };   // Hülle erst beim Ansprechen (99 läuft später)
+    Object.defineProperty(o, "scene", { get: () => TALK2(id, lid), enumerable: true }); return o; };   // Hülle erst beim Ansprechen (99 läuft später)
   objs.push(mk("", AL[id] || "Somebody", (s) => !F(s, "met_" + id)), mk("_m", NAME(id), (s) => F(s, "met_" + id)));
 }
 for (const n of [1, 2, 3]) {
@@ -390,9 +393,10 @@ const HALL_PART = (s) => F(s, "or_hall_partial");
 const DONE_K = (s) => { const d = V(s, "ort_done"); return d == null ? -1 : d; };
 // Eine Etappe am Stück (die, in der die nächste offene Station liegt), dann die Pause davor (or_break)
 scene("or_tour", { steps: [
-  { run: (s) => { s.vars.ort_cur = STAGE(DONE_K(s) + 1); } },
+  // nächste Station, die zu einer Etappe gehört (die Bibliothek steht noch in ST, gehört aber zu keiner Etappe mehr: sie spielt in der Quad-Runde)
+  { run: (s) => { let k = DONE_K(s) + 1; while (k < ST.length && STAGE(k) < 0) k++; s.vars.ort_cur = STAGE(k); } },
   { when: (s) => DONE_K(s) >= 0 && !V(s, "ort_fresh"), text: "Tavita's list, Tavita's walk. You fall back into step with the gray collars, as if you had never been anywhere else." },
-  ...ST.map((x, k) => ({ when: (s) => DONE_K(s) < k && STAGE(k) === V(s, "ort_cur"), scene: "or_s_" + x.k })),
+  ...ST.map((x, k) => ({ when: (s) => DONE_K(s) < k && STAGE(k) >= 0 && STAGE(k) === V(s, "ort_cur"), scene: "or_s_" + x.k })),
   { when: (s) => !F(s, "or_tour_done") && V(s, "ort_cur") < STAGES.length - 1 && DONE_K(s) === LAST(V(s, "ort_cur")), scene: "or_break" }
 ] });
 
@@ -711,7 +715,7 @@ scene("or_s_arcade", { steps: [
   LEARN("imara_1", "imara_x_pay_table"),
   BACK(),
   // sie liest die Wand: also steht sie davor (Spielgestalter 8.12.2026)
-  GOING((c) => c.walk([{ id: "livvie", to: [56, 29], face: "N" }])), ARRIVED(),
+  GOING((c) => c.walk([{ id: "livvie", to: [48, 32], face: "N" }])), ARRIVED(),
   N("[[livvie|The girl with the clipboard]] is already reading the wall in rows, lips moving. She writes her name on three sheets in a row, then on a fourth, smaller."),
   T("tomi", `"She'll be on every sheet by Friday," says [[tomi|the boy in the yellow bandana]], admiringly.`), LEARN("livvie_1"),
   TH("Paid slips. Money for hours. I've got less of one than the other, so that's the kind of wall I need."),
@@ -774,6 +778,9 @@ scene("or_s_arena", { steps: [
   CAM([35, 26]),
   N("The Great Arena fills the sky: a pink bowl of a building, ringed with flags, four thousand seats under a ribbed glass roof. In the middle, a single raised duel stage, like an altar."),
   T("tavita", `"Great Arena. Events, finals, and the Battle Team. When a match is on in there, the Heroes stand up out of the table three stories tall. You'll see it. Everybody sees it the first time with their mouth open."`),
+  BACK(),
+  T("maisie", `[[maisie|The girl in welding goggles]] has stopped dead on the path. "Three STORIES? Off one table?" She looks at the pink bowl the way other people look at cathedrals. "You'd want a proper plant under that, love. Cables thick as your leg. I'd give my left boot to hear it run."`),
+  T("tavita", `"Stands open at three. Keep the boot."`),
   CAM([35, 39]),
   N("Long banners hang down the front. The doors are chained. In the glass case by the doors: BATTLE TEAM PRACTICE · WEEKDAYS 3–6 PM · STANDS OPEN DURING PRACTICE · NO FLASH. Chalked underneath: FIRST PRACTICE OF TERM · TODAY."),
   T("tavita", `"Weekdays, three till six, the Team trains, and the stands are open. Sit quiet, clap after, not during. First practice of term is today. The stage and the lights are Mr. Villaluz's; the scorer's table in the afternoons is Zeynep's. You'll meet her in a minute."`),
@@ -854,11 +861,11 @@ scene("or_s_domes", { steps: [
   N("Along the front of the arena to the white domes, half sunk in the lawn like golf balls, each with a brass number over the door."),
   ARRIVED(), ARRIVE(IX.domes),
   CAM([8, 44]),
-  T("tavita", `"Trial Domes. Four of them; two you can see from here, the others are round the back. Ranked games, exams, practicums. Open from morning to evening. You book a dome at the registrar's table; at midday it's in here."`),
+  T("tavita", `"Trial Domes. Four of them; two you can see from here, the others are round the back. Ranked games, exams, practicums. Open from morning to evening. You book a table with the registrar; at midday she sits in here."`),
   BACK(),
   N("Tavita holds the door of Dome 1 open with one hand. Eighteen first-years duck under his arm."),
   INSIDE("trial_dome"),
-  N("Inside, a single holo-table stands on a round dais under a lattice of projectors, with a judge's chair, a score clock and two rows of benches for witnesses. It smells of ozone and floor polish."),
+  N("Inside, ten holo-tables stand in two rows of five under a lattice of projectors, each with a judge's chair and a score clock, and two rows of benches for witnesses run along the curved wall. It smells of ozone and floor polish."),
   T("zeynep", `[[zeynep|The girl with the stamp]] doesn't look up from her black ledger. "Results are signed here and stamped. Or they did not happen."`), LEARN("zeynep_1"),
   T("tavita", `"Zeynep. Registrar. Your rank lives in her book. The board out on the Quad just copies it."`),
   N("By the back wall [[helical|a gaunt man in a lab coat]] is checking a projector with a small light. [[maisie|The girl in welding goggles]] is already on her knees by a grate in the floor, looking down it."),

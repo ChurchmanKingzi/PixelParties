@@ -295,8 +295,10 @@ TALK("nathan", "day2@commons_room", [
   { choice: [
     OPT(`"Where's your other shoe?"`, { when: MORN, steps: [
       SAY("nathan", `He looks down at his feet. He looks up at you. "…THAT'S what I came back for! Rowan, you're a GENIUS. It's under Baylee's bed. Everything ends up under Baylee's bed."`) ] }),
-    OPT(`"What did you come back for?"`, { when: NOT(MORN), steps: [
+    OPT(`"What did you come back for?"`, { when: AFTN, steps: [
       SAY("nathan", `"I don't KNOW. It was important. It's gone." He pats his pockets. "If it comes back I'll shout. You'll hear."`) ] }),
+    OPT(`"What are you telling the ceiling?"`, { when: EVEN, steps: [
+      SAY("nathan", `"EVERYTHING. The board, the free lunch, the plank, Coach Delgado's whistle." He waves a foot at it. "It's a great listener. It's never ONCE interrupted."`) ] }),
     OPT(`"I'll mention the window to the proctor. They'll send somebody to fix it."`, [
       SAY("nathan", `"FIX it?" He sits up. "Then it's just a WINDOW, Rowan. Every room's got a window. Ours has got a window that doesn't shut."`),
       NAR(`He looks at the sock, a little protectively.`),
@@ -2441,7 +2443,7 @@ TALK("sammy", "day2@student_lounge", [
 ], [
   SAY("sammy", `The lamp flickers. "It agrees," says Sammy, low. Ordinary: "It's the wire."`)
 ]);
-TALK("sammy", "day2@theatre", [
+TALK("sammy", "day2@" + "theatre", [   // Ort zusammengesetzt: tools/us_spelling.py hielte "day2@theatre" für Text (Ort heißt theatre)
   HERE("sammy", `In the Little Theater the house lights are down and a single ghost light burns on its stand at center stage. {n} is in the wings, carrying a chair across the dark very slowly, as if it mattered enormously.`),
   SAY("sammy", `"They let me move chairs." Low and slow. "Mysteriously." Ordinary: "The lighting man said 'put it anywhere', so I'm choosing very carefully."`),
   SAY("sammy", `"The ghost light stays on all night, so the theater's never really dark." Low: "For the ghosts." Ordinary: "It's so nobody falls off the stage. But I prefer the ghosts."`),

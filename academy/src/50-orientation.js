@@ -163,12 +163,15 @@ const OBJ = (lid, id, scene, spot, open, tag) => {
   objs.push(mk("_m", (W.cast[id] && W.cast[id].name) || id, (s) => !!s.flags["met_" + id]));
 };
 // Gesprächshülle der Stufe day2 (99-talk-route.js legt talkw_<id>_day2 an, falls es Menüpunkte gibt)
-const TALKD2 = (id) => () => STORY.scenes["talkw_" + id + "_day2"] ? "talkw_" + id + "_day2" : STORY.scenes["talk_" + id + "_day2"] ? "talk_" + id + "_day2" : "or_watch";
+// Gesprächsszene am Ort lid: Ortsfassung talk_<id>_day2@<lid>, sonst die Grundfassung (99-talk-route.js), jeweils in ihrer Hülle talkw_
+const TALKD2 = (id, lid) => () => { const SC = STORY.scenes, st = (typeof S !== "undefined" && S) || null;
+  const k = (st && STORY.talkScene && STORY.talkScene(id, st, lid)) || (SC["talk_" + id + "_day2"] ? "talk_" + id + "_day2" : null);
+  return k ? (SC["talkw_" + k.slice(5)] ? "talkw_" + k.slice(5) : k) : "or_watch"; };
 const WIN = (a, b) => (s) => s.day === 2 && s.minutes >= a && s.minutes < b;
 // Quad, 07:40–08:51: wer die Tafel sehen will (dazu die Figuren, die der Tagesplan ohnehin auf den Quad stellt)
 const QUAD = [["nathan", 31, 29], ["jessica", 35, 27], ["branden", 37, 27], ["gideon", 26, 28], ["maisie", 28, 28], ["hedda", 30, 25],
   ["ed", 36, 29], ["tomi", 39, 28], ["pippa", 34, 29], ["cas", 32, 29], ["anni", 24, 28]];
-for (const [id, x, y] of QUAD) OBJ("quad", id, TALKD2(id), ["campus_core", x, y], WIN(HM("07:40"), HM("08:52")), "q");
+for (const [id, x, y] of QUAD) OBJ("quad", id, TALKD2(id, "quad"), ["campus_core", x, y], WIN(HM("07:40"), HM("08:52")), "q");
 // Terraces, 08:10–08:49: Dom, Kenji, Priya mit ihren Schlangen
 for (const [id, x, y] of [["dom", 50, 44], ["kenji", 55, 43], ["priya", 60, 44]])
   OBJ("duel_terraces", id, "or_terr_" + id, ["campus_west", x, y], WIN(HM("08:10"), HM("08:50")), "t");

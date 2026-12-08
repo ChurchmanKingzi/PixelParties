@@ -503,58 +503,6 @@ scene("talk_freya_day2@spa", {
     { time: 1 }
   ]
 });
-scene("talk_freya_day2@bonfire_pit", {
-  steps: [
-    ...HERE("freya", "day2@bonfire_pit",
-      "At the fire pit, cold and gray tonight, Freya sits on one of the logs with her boots on the stone ring and a bottle standing in the sand beside her, still corked.",
-      "At the fire pit, cold and gray tonight, a tall girl with an ice-blonde braid sits on one of the logs with her boots on the stone ring and a bottle standing in the sand beside her, still corked."),
-    T("freya", "\"Vance. It isn't ten yet.\" A level look at the bottle. \"So it stays shut, and I stay polite. Sit, if you can bear polite.\""),
-    T("freya", "\"Mama's stew, then here, then the porch. That's my evening.\" A pause. \"I've had it for one day and I already like it.\""),
-    { choice: [
-      { text: "\"Want me to get the fire going?\"", steps: [
-        ME("\"Want me to get the fire going?\""),
-        T("freya", "\"Leave it cold.\" Not sharp; certain. \"A fire on a hot night is for people who need something to look at. I've got the sea.\""),
-        AFF("freya", -1, "Wanted to light the fire she liked cold") ] },
-      { text: "Raise an imaginary glass. \"To twenty seconds of plank.\"", steps: [
-        ME("\"To twenty seconds of plank.\""),
-        { text: "She laughs, low and short, surprised out of her. Then she lifts the corked bottle and touches it to your empty hand." },
-        T("freya", "\"To the plank.\" Faintly amused. \"You're stealing my job, Vance. I'm the one who toasts nonsense.\""),
-        AFF("freya", 2, "Toasted something absurd with her"),
-        NOTE("freya", "Sits at the cold fire pit after supper with a corked bottle she doesn't open before ten.") ] },
-      { text: "\"What's in the bottle?\"", steps: [
-        ME("\"What's in the bottle?\""),
-        T("freya", "\"Something from home that burns going down and is warm after.\" She sets it upright in the sand. \"After ten it has a name. Before ten it's just a bottle.\"") ] }
-    ] },
-    ...OUT("freya", "day2@bonfire_pit"),
-    T("freya", "\"Still not ten, Vance.\" The bottle is still corked. \"Come back when it is. Or don't. Both are fine.\""),
-    { time: 1 }
-  ]
-});
-scene("talk_freya_day2@commons_beach", {
-  steps: [
-    ...HERE("freya", "day2@commons_beach",
-      "On the porch of bungalow two Freya is unbuttoning her red jacket one slow button at a time, on her way to bed and in no hurry about it.",
-      "On the porch of bungalow two a tall girl with an ice-blonde braid is unbuttoning her red jacket one slow button at a time, on her way to bed and in no hurry about it."),
-    T("freya", "\"Vance. It's eleven. Even I go to bed on a Tuesday.\" A level look. \"Especially before the first bell.\""),
-    T("freya", "\"I'll be in the sea at six. I'll look exactly like this, only wetter.\""),
-    { choice: [
-      { text: "\"One more drink before bed?\"", steps: [
-        ME("\"One more drink before bed?\""),
-        T("freya", "\"No.\" Simply. \"It's a school night, and I'm better than my reputation on school nights.\" A pause. \"Ask me on Friday.\""),
-        AFF("freya", -1, "Offered a drink on a school night") ] },
-      { text: "\"Night, Freya. Sleep well.\"", steps: [
-        ME("\"Night, Freya. Sleep well.\""),
-        T("freya", "\"I will.\" She looks at you a moment longer than the words need. \"You too, Vance. Window open. The sea does the rest.\""),
-        AFF("freya", 1, "Wished her good night") ] },
-      { text: "\"What's your first class tomorrow?\"", steps: [
-        ME("\"What's your first class tomorrow?\""),
-        T("freya", "\"Something with 'Fundamentals' in the name.\" Faintly amused. \"They always start with fundamentals. As if we'd come all this way by accident.\"") ] }
-    ] },
-    ...OUT("freya", "day2@commons_beach"),
-    T("freya", "\"Bed, Vance.\" The door is already half shut. \"I mean me. You do what you like.\""),
-    { time: 1 }
-  ]
-});
 
 scene("talk_freya_classes", {
   steps: [
@@ -1182,32 +1130,6 @@ scene("talk_hedda_day2@commons_laundry", {
     ] },
     ...OUT("hedda", "day2@commons_laundry"),
     T("hedda", "\"One sock in, one sock out.\" She has chalked it on the machine. \"It's been warned.\""),
-    { time: 1 }
-  ]
-});
-scene("talk_hedda_day2@commons_beach", {
-  steps: [
-    ...HERE("hedda", "day2@commons_beach",
-      "On the steps of bungalow two Hedda sits under the porch lamp with a stack of paper on her knees, writing out tomorrow's leaflets by hand, one after another, all the same.",
-      "On the steps of bungalow two a tiny girl with green hair sits under the porch lamp with a stack of paper on her knees, writing out leaflets by hand, one after another, all the same."),
-    T("hedda", "\"Forty copies. By hand. The print room wants a form signed by a professor, and I haven't got a professor yet.\""),
-    T("hedda", "\"Classes tomorrow.\" She doesn't look up. \"I'm going to be early. I'm going to sit at the front. I'm going to ask a question before anybody else does.\""),
-    { choice: [
-      { text: "\"Shouldn't you get some sleep? Big day tomorrow.\"", steps: [
-        ME("\"Shouldn't you get some sleep? Big day tomorrow.\""),
-        T("hedda", "\"I'll sleep at forty.\" A pause, and then, quite gently for her: \"You go, though. You've got the sort of face that needs its eight hours.\""),
-        AFF("hedda", -1, "Told her to go to bed") ] },
-      { text: "\"What's the question going to be?\"", steps: [
-        ME("\"What's the question going to be?\""),
-        T("hedda", "\"Depends on the class. I've got one for every subject.\" She taps her temple with the pencil. \"For Physical Conditioning it's: why Tuesdays?\"") ] },
-      { text: "Take a pencil and copy out a few with her.", steps: [
-        { text: "You take a sheet and a pencil. She checks your first copy letter by letter and finds nothing wrong, which seems to surprise her." },
-        T("hedda", "\"Neat. Keep going.\" A pause. \"Thirty-one to go. Between us that's nearly reasonable.\""),
-        AFF("hedda", 2, "Copied out leaflets with her on the porch"),
-        NOTE("hedda", "Writes her leaflets out by hand on the porch at night, because the print room wants a professor's signature.") ] }
-    ] },
-    ...OUT("hedda", "day2@commons_beach"),
-    T("hedda", "\"Thirty-four.\" The pencil doesn't stop. \"Night, Rowan. Don't step on the leaflets.\""),
     { time: 1 }
   ]
 });
@@ -2988,8 +2910,7 @@ scene("talk_livvie_day2@commons_beach", {
       "On the steps of bungalow three Livvie has a shoebox of cards open on her knees and is dealing commons into piles on the step, one pile per price, her lips moving.",
       "On the steps of bungalow three a thin, pale girl in a mended cardigan has a shoebox of cards on her knees and is dealing commons into piles on the step, one pile per price."),
     T("livvie", "\"Commons. A hundred and twelve of them.\" Eyes down. \"Most people throw these away. Most people are wrong by about a coin a dozen.\""),
-    T("livvie", "\"Mama's sink at eight. Until then, piles.\"", { when: (s) => s.minutes < 1275 }),
-    T("livvie", "\"Sink's done. My hands smell of lemon.\" A small sideways look. \"Piles till bed.\"", { when: (s) => s.minutes >= 1275 }),
+    T("livvie", "\"Supper at six, Mama's sink at eight. Until then, piles.\""),
     { choice: [
       { text: "\"I've got a stack of commons I was going to throw out. Want them?\"", steps: [
         ME("\"I've got a stack of commons I was going to throw out. Want them?\""),
@@ -3528,34 +3449,6 @@ scene("talk_rana_day2@gym", {
     ] },
     ...OUT("rana", "day2@gym"),
     T("rana", "\"Greenhouse at twenty to.\" Arms still folded. \"Back left.\""),
-    { time: 1 }
-  ]
-});
-scene("talk_rana_day2@commons_beach", {
-  steps: [
-    ...HERE("rana", "day2@commons_beach",
-      "On the porch of bungalow three a single lamp is burning, and under it Rana sits on the top step with a deck laid out on the boards in one long, exact line, sorting it by something only she can see.",
-      "On the porch of bungalow three a single lamp is burning, and under it a scowling girl with two long blonde braids has a deck laid out on the boards in one long, exact line."),
-    T("rana", "\"Porch is closed.\" She doesn't look up. A long pause. \"…It's open if you don't talk.\""),
-    T("rana", "\"First day of ranked. Three games, three wins.\" Flat. \"Nobody good was playing.\""),
-    { choice: [
-      { text: "\"Want me to fetch you a cup of tea from Mama's?\"", steps: [
-        ME("\"Want me to fetch you a cup of tea from Mama's?\""),
-        T("rana", "\"No.\" Then, because that was too fast: \"Kitchen's shut. Mama's in bed. Don't go banging on her door for me.\""),
-        { text: "She straightens a card that was already straight." },
-        AFF("rana", -1, "Offered to fetch her tea from Mama's") ] },
-      { text: "Sit on the bottom step and don't say anything.", steps: [
-        { text: "You sit. The sea does the talking. After a long while she moves one card from the end of the line into the middle, and says, to the card: \"Better.\"" },
-        { text: "You think that might have been meant for you as well." },
-        AFF("rana", 2, "Sat on her porch without talking"),
-        NOTE("rana", "Sits on the porch of bungalow three late at night under one lamp, sorting her deck; talking is not allowed.") ] },
-      { text: "\"What are you sorting by?\"", steps: [
-        ME("\"What are you sorting by?\""),
-        T("rana", "\"The turn I want to see it.\" The scowl lifts a fraction. \"Not cost. Everybody sorts by cost. Cost is what it says. Turn is what it does.\""),
-        { text: "Then she notices she's explaining, and stops." } ] }
-    ] },
-    ...OUT("rana", "day2@commons_beach"),
-    { text: "Not a word. She moves a card, then another. The lamp hums to itself." },
     { time: 1 }
   ]
 });
@@ -5163,33 +5056,6 @@ scene("talk_leona_day2@library", {
     ] },
     ...OUT("leona", "day2@library"),
     T("leona", "\"Eleven years.\" Mild. \"I'll find out which. I'm in no hurry.\""),
-    { time: 1 }
-  ]
-});
-scene("talk_leona_day2@commons_beach", {
-  steps: [
-    ...HERE("leona", "day2@commons_beach",
-      "On the bottom step of bungalow four Leona sits with a paperback tilted to catch the light from the porch above, where somebody's knitting needles are clicking in the dark.",
-      "On the bottom step of bungalow four a young woman with a canvas satchel sits with a paperback tilted to catch the light from the porch above, where knitting needles are clicking in the dark."),
-    T("leona", "\"Good evening.\" Mild. \"The bottom step is the best seat. The porch light reaches it, and nobody looks down.\""),
-    T("leona", "\"Christie. The one on the train. I know who did it, so I'm watching the others lie.\" A pause. \"They're very good at it.\""),
-    { choice: [
-      { text: "\"Who did it?\"", steps: [
-        ME("\"Who did it?\""),
-        T("leona", "\"I couldn't possibly.\" Pleasantly. \"Somebody on the train. That's all the help you get.\"") ] },
-      { text: "\"Tell me one of Knox's rules.\"", steps: [
-        ME("\"Tell me one of Knox's rules.\""),
-        T("leona", "\"The first.\" Mild, and a single degree warmer. \"The criminal must be mentioned early. You can't bring him in at the end.\" A pause. \"I like that it's a rule. It's a kind of manners.\""),
-        AFF("leona", 1, "Asked her for one of Knox's rules"),
-        NOTE("leona", "Rereads Christie on the bottom step of bungalow four at night, to watch the suspects lie.") ] },
-      { text: "\"You must have read it ten times. Don't you want something new?\"", steps: [
-        ME("\"You must have read it ten times. Don't you want something new?\""),
-        T("leona", "\"Four times.\" Mild. \"New ones are nice. They just don't tell you anything about yourself.\""),
-        { text: "She turns the page, and does not look up again." },
-        AFF("leona", -1, "Suggested she read something new") ] }
-    ] },
-    ...OUT("leona", "day2@commons_beach"),
-    T("leona", "\"Chapter three.\" Mild. \"Two of them have lied so far. I'm keeping count.\""),
     { time: 1 }
   ]
 });
