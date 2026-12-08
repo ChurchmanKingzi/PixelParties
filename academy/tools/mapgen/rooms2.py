@@ -199,7 +199,7 @@ def r_bath(R, P, z, rich=1):
     x0, y0, x1, y1 = zrect(R, z)
     R.refloor((x0, y0, x1, y1), P.rr.choice(['f_tile_blue', 'f_tile_green', 'f_bw', 'f_mosaic', 'f_hex']))
     R.wallz((x0, y0, x1, y1), 'tiled')
-    R.back(z, [P('i_xtub'), P('i_xwashstand'), P('i_xtoilet')][:max(1, (x1 - x0 + 1) // 2)])
+    R.back(z, ['i_xtub', 'i_xtoilet', 'i_xwashstand'] if x1 - x0 >= 5 else ['i_xtub', 'i_xtoilet'] if x1 - x0 >= 3 else ['i_xwashstand', 'i_xtoilet'])   # the tub first: a bathroom has one where it fits
     R.put(P('towels'), x0, y1) or R.put(P('home_laundry|home_bucket'), x1, y1)
     rugat(R, P('rug_mat'), (x0 + x1) // 2, y1)
     return ['hang_mirror', 'hang_hooks']
@@ -424,7 +424,15 @@ def fillup(R, P, plan, rr):
             if zshare(R, z)[0] >= FILL_TO:
                 break
             if k % 2 == 0:
-                atwall(R, P(back), z, prefs[(k // 2) % len(prefs)])
+                b_ = None
+                for _try in range(6):                        # one clock, piano, glass cabinet to a house
+                    c_ = P(back)
+                    m_ = c_ and _re.search(r'clock|piano|vitrine|filing', c_)
+                    if c_ and not (m_ and any(m_.group(0) in o[0] for o in R.objs)):
+                        b_ = c_
+                        break
+                if b_:
+                    atwall(R, b_, z, prefs[(k // 2) % len(prefs)])
             else:
                 n_ = None
                 for _try in range(6):                        # nothing twice, and one easy chair to a room
