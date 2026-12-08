@@ -1,28 +1,30 @@
 ---
 id: or_missed
-title: TODO
+title: Alte Fassung Tour verpasst
 day: 2
 time: 
-block: 
+block: Campus-Tour
 strand: spine
-duty: optional
+duty: branch
+thread: orientation
 covers: [or_missed]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Alte Fassung Tour verpasst
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nur für alte Spielstände: Der Brunnen ist leer, Tavita hat siebzehn gezählt und ist ohne Rowan los.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Setzt `or_tour_missed`. Gedanke: „I'll find things the long way.“
+- Im aktuellen Ablauf holt `or_fetch` Rowan ab, das Verpassen entfällt.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Achselzuckend.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

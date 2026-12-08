@@ -1,28 +1,33 @@
 ---
 id: bf_shell
-title: TODO
+title: Die Muschel
 day: 5
 time: "21:00"
-block: 
+block: Bonfire Mixer
 strand: spine
-duty: mandatory
+duty: skippable
+thread: bonfire
 covers: [bf_shell]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die Muschel
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um neun hebt Mama Odalys die Muschel: Wer sie hält, erzählt eine wahre Sache, und niemand unterbricht. Baylee erzählt in vier Sätzen von einem Kalb im Schneesturm, Nathan in vierzig Minuten von vier Brüdern, einem Kanu und einer Ziege. Rowan hört zu, ruft dazwischen oder schleicht zum Grill.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ereignis an der Bonfire Pit, Tag 5, 21:00–21:40; setzt `bf_shell_done`, `bf_attended`.
+- Regel: „Whoever holds it tells one true thing, and nobody interrupts. Nobody. Not if it is long, not if it is sad, not if it is about a goat.“
+- Baylee: Kalb, falsch herum, Schneesturm, er und sein Vater haben es gedreht; „She's fine. Big now.“ Nathan weint dabei. Mikoto (dünn, runde Brille) erzählt schnell etwas Wahres über die Fähre. Nathans Geschichte: vier Brüder, ein Kanu, ein See, ein Hund, der vielleicht keiner war, ab Minute zwanzig eine Ziege; Cas hält sich den Kiefer zu.
+- Mit `talk_eberhart_nine`: Eberhart (stämmig, Narbe) kommt Punkt neun, steht „at something like parade rest“, singt nicht und geht um 21:11 mit einer Verbeugung (er hatte zehn Minuten gesagt).
+- Wahl: ganz zuhören (`bf_nathan_heard`, Nathan +1; Zeit +38, dann direkt `bf_ghost`), „Get to the GOAT, Nathan!“ (Odalys −1, Nathan −1: „Nobody. Interrupts.“; dann `bf_ghost`), oder zu Heddas Grill schleichen (Rafa darf die Zange nur, wenn er laut sagt, was er tut; „Thank you, Rafael.“).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Andächtig-komisch: die Stille um die Muschel, Baylees Kürze gegen Nathans Endlosigkeit.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

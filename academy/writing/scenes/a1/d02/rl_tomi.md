@@ -1,28 +1,31 @@
 ---
 id: rl_tomi
-title: TODO
+title: Tomi an der Rallye-Tafel
 day: 2
-time: 
-block: 
+time: "16:00"
+block: Rallye
 strand: spine
 duty: optional
+thread: rally
 covers: [rl_tomi]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Tomi an der Rallye-Tafel
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Tomi steht an der Tafel auf dem Market Square, meldet den Stand der Herrings und verrät seine Quoten.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Die Zeile richtet sich nach dem Murmelstand: vorn, gleichauf oder hinten („Rockets come down.“).
+- Quoten: „the Marlins at two to one, the Gulls at three, and you at eleven.“
+- Wahl: Tafel ansehen (`rl:board`), nach seinen Favoriten fragen oder gehen.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Geschäftstüchtig-fröhlich.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

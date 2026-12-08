@@ -1,28 +1,42 @@
 ---
 id: umb_yearbook
-title: TODO
-day: 4
+title: Jahrbuch Band drei und der Courier
+day: 4-26
 time: "08:00"
-block: 
+block: Bewegung I „Closed“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_yearbook, umb_courier]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Jahrbuch Band drei und der Courier
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+In der Bibliothek zieht Rowan Band drei der Jahrbücher heraus: die Umbra-House-Seite mit schwarzen Kragen, acht ausgeschnittenen Gesichtern in der ersten Reihe und dem ausgeschnittenen Hausvater („—nder Hale“). Er kopiert die Zeile, zeigt das Buch Shirin oder schaut nur, stellt es exakt oder bündig zurück und findet zwei Fächer weiter im Courier desselben Jahres vier herausgeschnittene Ausgaben, deren Schlagzeilen der Index noch verrät.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+Auf jedem Pfad (wenn die Szene läuft):
+- Am Westfenster stehen elf Jahrbücher in grünem Leinen, eins für jedes Schuljahr der Akademie, REFERENCE ONLY. Band drei steht einen Finger breit vor und ist dünner.
+- Umbra-House-Seite: 31 Gesichter vor dem dreistöckigen Haus, alle Kragen schwarz ("No house on campus wears black. Nine years ago, one did."). In der ersten Reihe acht saubere, eckige Löcher, Namen geschwärzt. Auf der Kollegiumsseite fehlt der Hausvater; übrig: "—nder Hale, Archaeology, Housemaster". → `umb_yearbook_seen`, `rowan_x_yearbook_cut`. Acht plus eins: neun.
+- Rowans Gedanken knüpfen an, was er kennt: Viktor Hale aus Bungalow 5, „Hale, V.“ beim Namensaufruf, die leere Zeile HALE, V. auf dem Charter-Klemmbrett, „Hale?“ am Brunnen; "Could be a common name. Could be."
+
+Je nach Wahl:
+- Abschreiben → `umb_yearbook_copied` (später Tauschgut bei Viktor).
+- Zu Shirin (nur wenn sie am Pult ist) → `umb_yearbook_shirin`: "It's cut. It's been cut since before I came. It's reference only, and I'm not allowed to mend it. … Those are three different facts."
+- Zurückstellen genau einen Finger vor → `umb_yearbook_exact` (Viktor prüft das: "I checked."); bündig → kein Flag.
+- Courier (sofort oder später über die Stelle „Bound volumes of the Courier“): Im Band jenes Jahres fehlen vier Herbstausgaben, sauber an der Falz geschnitten; der Index listet sie: "PROF. HALE TO ADDRESS ASSEMBLY · HOUSE CUP: UMBRA TAKE THE STONE TABLE · UMBRA SURVEY PARTY DELAYED BY WEATHER · NOTICE FROM THE CHANCELLOR'S OFFICE". Kein Unfall, kein Gedenken, nichts im ganzen Herbst. → `umb_courier_index`, `rowan_x_courier_index`.
+
+Nicht aufgeklärt: wer Jahrbuch und Courier geschnitten hat; was „survey party“ war. Viktor hat das Jahrbuch schon in seiner ersten Nacht gefunden (`umb_journal`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Leise Bibliotheksszene, langsames Tempo, Fund durch genaues Hinsehen; kein Grusel, nur die Kälte der sauberen Schnitte.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Die neun (acht Schüler und Hale): Name Aleksander erst in `umb_journal`; Initialen auf Gull Rock (`umb_boat`).
+- „Survey party delayed by weather“ (Gull Rock, zwei Striche).
+- „Umbra take the stone table“ (Duellraum in `umb_scullery`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,30 @@
 ---
 id: rl_petra
-title: TODO
+title: Petra und das Register
 day: 2
-time: 
-block: 
+time: "16:00"
+block: Rallye
 strand: spine
 duty: optional
+thread: rally
 covers: [rl_petra]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Petra und das Register
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Die Stadtschreiberin bewacht das Register auf dem Market Square und vertröstet Rowan beim Island Pass auf die Zeit nach der Rallye.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- „The register is open. You do not need to look at it. It is looking at you.“
+- Den Island Pass bekommt jedes Team, das ins Ziel kommt („I have them in a box. Finish first.“).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Trocken-pedantisch.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

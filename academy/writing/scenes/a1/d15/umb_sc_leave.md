@@ -1,28 +1,30 @@
 ---
 id: umb_sc_leave
-title: TODO
-day: 15-23
-time: 
-block: 
+title: "Zehn Uhr: losgehen oder bleiben"
+day: 18-21
+time: "22:00"
+block: Bewegung III „Inside“
 strand: main
-duty: optional
+duty: skippable
+thread: umbra
 covers: [umb_sc_leave]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Zehn Uhr: losgehen oder bleiben
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am vereinbarten Abend um zehn in den Commons: Wer um halb elf hinter der Sternwarte sein will, muss jetzt gehen. Rowan geht (`umb_scullery`) oder bleibt.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Läuft 22:00–22:30 in den Commons mit `umb_sc_yes` am Tag `vars.umb_sc_day`.
+- Bleiben → `umb_sc_missed`, `umb_sc_yes` entfällt, viktor −1; Viktor wartet genau so lange wie gesagt und geht allein. Danach ist eine zweite Einladung möglich (`umb_sc_ask`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein Moment am Steg, kein Druck.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

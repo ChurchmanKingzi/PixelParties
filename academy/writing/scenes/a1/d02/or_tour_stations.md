@@ -1,28 +1,124 @@
 ---
 id: or_tour_stations
-title: TODO
+title: Die Commons-Tour mit Tavita von Brunnen bis Tor
 day: 2
 time: "11:00"
-block: 
+block: Campus-Tour
 strand: spine
-duty: optional
+duty: mandatory
+thread: orientation
 covers: [or_s_fountain, or_umbra, or_s_arcade, or_s_library, or_s_arena, or_bet_settle, or_s_domes, or_s_terraces, or_s_lunch, or_t2_start, or_s_lab, or_s_studio, or_s_gym, or_s_infirmary, or_s_greenhouse, or_s_theater, or_s_rare, or_s_gate, or_s_end]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die Commons-Tour mit Tavita von Brunnen bis Tor
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, der jeden Namen aufruft („Seventeen of eighteen“, Hale fehlt). Die Quad-Runde endet mit dem Blick nach Norden auf das eingerüstete Umbra House. Danach folgen Arkade und Jobbrett mit Tomis Wette, Bibliothek, Great Arena (Viktor stößt dazu, Gideon stichelt gegen Inya, Ed klettert die Wand hoch), Trial Domes und Terraces. Nach dem Mittag kommen Design Lab, Broadcast Studio, Gym und Pool, Krankenstation, Rare Hall mit Blick auf den Spectral Tower, das Tor und ein Abschlussquiz am Brunnen. Um 14:00 ist die Gruppe frei; um 15:00 trainiert das Battle Team.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+**Brunnen (`or_s_fountain`):**
+- Pilar führt Rare Hall (Bibliothek, Council Chamber, Workshops, Mittag um halb eins, „We are going to be ON TIME! … Ish!“). Sebastian führt den Tower ohne laute Stimme.
+- Tavita stellt sich vor (`met_tavita`, `tavita_1`): vierter Jahrgang, Old Row, Head Proctor, „which means I count people“. Er ruft die Namen auf; Hale fehlt („He'll turn up. They always turn up.“).
+- Tavitas Regeln (`tavita_x_tour_guide`, `tavita_x_counts_once`): An jeder Station wird gezählt; wer sich verläuft, bleibt stehen; niemand klettert irgendwo hinauf.
+- Je nach Vorgeschichte:
+  - Rowan wurde geholt (`or_fetched`): Tavita −1.
+  - Rowan war nicht im Saal: Tavita bemerkt es. Ohne Unterschrift sagt er „Council desk, noon … Probably me.“
+  - Rowan kam zu spät (`or_hall_partial`): ein kurzer Satz dazu.
+
+**Quad-Runde:**
+- Der Uhrturm hat Kartensymbole statt Ziffern und eine grüne Glocke. Mr. Grieve stellt sie, sie geht zwei Minuten vor (`silas_x_bell_fast`).
+- Lecture Hall: Tavita sagt „Nine fire exits“, Leona zählt elf (`leona_x_fire_exits`).
+- Kanzlerinnenbüro: Ihre Balkonlampe ist nachts das letzte Licht.
+- Council Chamber: Petitionen mittags, Sitzungen Montag und Donnerstag um 14 Uhr. „Nobody comes.“ Hedda will kommen, wegen der Statue.
+- Faculty Wing: Sprechstunden werktags von 2 bis 5. Livvie: „That's free tutoring.“
+
+**Umbra (`or_umbra`, Hauptplot):**
+- Flag `or_umbra_seen`. Ein dreistöckiges Haus mit Schieferdach auf dem Nordgrat, halb eingerüstet; oben blitzt etwas wie ein geöffnetes Fenster.
+- Tavita: „Umbra House. The fourth house. Shut nine years; they've been doing it up since the summer. … Building site. Keep off.“ (`tavita_x_umbra`). Mr. Grieve hat den einzigen Schlüssel zum Tor (`silas_dislike_6`, `ed_4`).
+- Nathan: Umbra wie die Seltenheit, die schwarze Kante. Tomi: „Fifteen in ten thousand.“ Nathan wiederholt Tomis Gerücht vom Frühstück (`nathan_x_haunted_theory`).
+- Baylee: „Roof's straight. … Damage sags.“ (`baylee_x_roof_straight`).
+- Inya: „The door used to be green. … In the brochure.“ (`or_inya_green_door`, `inya_x_green_door`).
+- Tomi nimmt Wetten an, wer zuerst durch den Zaun kommt (`tomi_x_umbra_book`).
+- Nur wenn Rare Hall noch am Becken steht (`ort_rh_wait`, pünktlicher Start):
+  - Teobalt: Die Häuser seien nach der Seltenheitstabelle benannt, die oberste Stufe wurde geschlossen und wird jetzt wieder geöffnet, „nobody has said for whom“ (`teobalt_x_rarity_houses`).
+  - Noor: Auf der Karte im Charter-Heft ist Umbra durchgestrichen, als einzige Änderung ohne Datum (`noor_x_undated_line`).
+- Wahl (`vars.or_umbra_pick`):
+  - `ask`: „Who's it being done up for?“ → Tavita +1.
+  - `fence`: Ed unterstützen → Ed +1, Tavita −1, „First one's free, bro.“ (`ort_free_used`).
+  - `rarity`: nur mit Rare Hall am Becken.
+  - `watch`: Rowan schweigt und beobachtet (`rowan_x_watched_umbra`); Leona schaut genauso.
+
+**Arkade (`or_s_arcade`):**
+- Store: 8 bis 20 Uhr, Montag bis Samstag; keine Einzelkarten, „try town“.
+- Cati an der Postluke: Die Fähre fährt mittwochs und samstags. Was bis heute Abend in ihrem Kasten liegt, geht morgen mit (`cati_x_mail_deadline`).
+- Jobbrett: gelb heißt Campus, grün Stadt, rot „somebody's in trouble“; neue Zettel montags. Imara zahlt nur gegen unterschriebenen Zettel (`imara_x_pay_table`). Livvie trägt sich viermal ein.
+- Tomis Wette, ob bis zum Mittag einer verloren geht (`vars.ort_bet` = some/none, Einsatz 10 SC). Sie wird nach Eds Kletterei abgerechnet (`or_bet_settle`: „some“ gewinnt 20 SC).
+
+**Bibliothek (`or_s_library`):**
+- Shirin Daneshvar am Tutor Desk (`met_shirin`, `shirin_x_library_hours`). Geöffnet 8 bis 22 Uhr. Die Stahltür im dritten Stock führt ins Card Archive, nur mit schriftlicher Erlaubnis.
+- Leona und kurz auch Inya starren auf die Archivtür.
+- Wahl, wenn Nathan losschreit: ihm den Ellbogen geben (Shirin +1), ihn lassen (Nathan +1, Shirin −1) oder Shirin nach dem Archiv fragen (`shirin_x_archive_rule`, Shirin +1).
+
+**Great Arena (`or_s_arena`, ab 12:05):**
+- 4000 Plätze, Heroes drei Stockwerke hoch. Training werktags 15 bis 18 Uhr, heute die erste Einheit (`rox_x_arena_practice`). Bühne und Licht gehören Gani Villaluz.
+- Viktor kommt vom Leuchtturm („Present.“ „Since when?“ „Since now.“): „Eighteen.“ (`viktor_x_skipped_hall`, `viktor_x_saw_from_light`). Der Wärter ist bis zehn auf dem Quad; Rowans Wahl dazu führt zu `or_viktor_keeper` (Viktor +1).
+- Sebastian: „by invitation“ (`sebastian_x_by_invitation`). Gideon: „Gray collars sit in the upper tier“. Wahl:
+  - für Inya sprechen → Inya +1, Gideon −1;
+  - Inya antworten lassen („Come down to the Terraces after two“, `inya_x_never_backs_down`);
+  - zu Tobias sehen → Tobias +1.
+- Lilia ist auf einem Turnier, „Her chair is kept“.
+- Ed klettert auf den Sims, Tavita hebt ihn am Gürtel herunter: „That's one.“ (`ed_x_arena_ledge`).
+
+**Trial Domes (`or_s_domes`):**
+- Zeynep sitzt mittags hier (`zeynep_1`). Maisie hockt am Bodengitter über der Technik (`maisie_x_plant_grate`), Prof. Helical ist dabei (`met_helical`, „Magic lanterns with good manners“).
+- Wahl: Maisie (Maisie +1), Zeynep nach der Buchung fragen (`zeynep_x_booking`) oder Helical fragen (Helical +1).
+
+**Terraces (`or_s_terraces`):**
+- Ranked wird eigentlich hier gespielt; abends sitzt die Registrarin unten an den Stufen.
+- Rana setzt sich allein an einen Tisch. Inya: „Two o'clock … I'm here.“
+- Wahl: schweigend bei Rana sitzen (`rana_x_unplayed_tables`, Rana +1), Inya „after two“ zusagen (Inya +1) oder aufs Meer schauen.
+
+**Mittag (`or_s_lunch`, `or_t2_start`):**
+- Alle drei Touren treffen zugleich an der Mess ein, Pilar hat es so geplant. Danach `or_lunch`.
+- Um 13:05 kommt Tavitas Zweite-Hälfte-Ansage: „back on the Quad by two“. Dmitri schenkt Rowan Kaffee aus der Thermoskanne (`dmitri_5`).
+
+**Zweite Hälfte:**
+- Design Lab (`or_s_lab`):
+  - Wren schneidet einen Rahmen (`wren_x_prototype_lab`). Chucks Werkstatt mit Halbtür; montags nachmittags gibt es Geschichten (`chuck_x_story_hour`). Inya mustert die verriegelte Tür.
+  - Wahl: mit Wren reden (`met_wren`, Wren +1), anklopfen (Tavita −1; „That's two. I remember.“, falls schon `ort_free_used`) oder die Pinnwände ansehen (Motte mit Krone, „COURT?“).
+- Broadcast Studio (`or_s_studio`):
+  - Bex hält Karten hoch („HELLO COMMONS“, „PLUS ULTRA!“; `bex_x_on_air_lamp`).
+  - Tavita: „The Top Deck goes out from here, Tuesdays and Fridays at half six … That's tonight.“ (siehe Offene Fäden).
+  - Zurückwinken → „THE WILDCARD!“ (`bex_x_wildcard_card`, Bex +1).
+- Gym und Pool (`or_s_gym`):
+  - Coach Delgado lässt alle Planke halten (`met_rox`). Die graue Bahnleine liegt außen zum Meer hin. Inya und Baylee meiden das Becken.
+  - Wahl: durchhalten (`rox_habit`, Rox +1), nach dem Team fragen („Three o'clock. Arena.“, Rox +1) oder frech sein (Rox −1).
+- Krankenstation (`or_s_infirmary`): Nurse Moreau (`met_camille`, `camille_1`). Der Arzt kommt donnerstags mit eigenem Boot. Livvie atmet auf: Behandlung ist „in the fees“.
+- Rare Hall (`or_s_rare`):
+  - Gäste melden sich an. Der Spectral Tower steht auf der Westklippe, Zutritt nur auf Einladung (Ort `spectral_lobby`). Freddie lädt bis Freitag „half of you up for tea“ ein.
+  - Wahl: Club Fair (morgen, Tavita +1), Einladungen, winken.
+- Tor (`or_s_gate`):
+  - Pförtnerloge zum Austragen. Port Mulligan liegt eine halbe Stunde zu Fuß entfernt, die Fähre fährt mittwochs und samstags vormittags. Saoirse wohnt auf dem Dachboden des Bootshauses.
+  - Jungle Trail und Cliff Path: nur bei Tag, nie allein (`tavita_x_never_alone`). Hinter dem Observatorium ist der Gratpfad gesperrt; Viktor fragt danach (`or_viktor_ridgepath`, `viktor_x_asked_ridge_path`). Ed: „Is two alone?“
+- Ende (`or_s_end`):
+  - Quiz mit drei Fragen: Arzt donnerstags, Bibliothek bis 22 Uhr, „when the registrar stamps it“. Alle drei richtig → Booster Pack, `or_quiz_won`, Tavita +1; zwei richtig → Tavita +1. Livvie hat ihren Booster schon.
+  - Um 14:00 läutet die Glocke zwei Minuten zu früh. Tavita kündigt das Battle-Team-Training um 15:00 in der Arena an (Captain abwesend).
+  - Nathan fragt, ob Rowan hingeht; Inya wartet am Schattentisch auf den Terraces.
+  - Flags `or_tour_done`, `or_tour2_done`.
+
+**Nur noch in alten Spielständen:** Greenhouse (`or_s_greenhouse`: Grieves Stuhl, Baylees Setzlinge, Trixies Biene) und Theater (`or_s_theater`: Fionas Geisterlicht, Sammys Traum) sind seit 8.12.2026 keine Stationen mehr.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante („First one's free, bro.“, „Mild as milk.“). Jede Station bekommt einen Figurenmoment, und der Umbra-Blick ist der einzige leise unheimliche Ton.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Umbra House: eingerüstet, „for whom“ unbeantwortet, ein gerades Dach, Inyas grüne Tür, Noors undatierte Linie, Grieves Schlüssel, Tomis Wette auf den Zaun.
+- Inya will um zwei auf die Terraces, Rowan hat womöglich zugesagt.
+- Viktor und der Gratpfad hinter dem Observatorium.
+- Das Card Archive (Leona, Inya). Chucks verriegelte Werkstatt (Inya).
+- Leonas elf Notausgänge.
+- Bex' „Wildcard“-Etikett.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

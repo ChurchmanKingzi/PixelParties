@@ -1,28 +1,32 @@
 ---
 id: or_season_pull
-title: TODO
+title: Nathan holt Rowan zur Saisoneröffnung
 day: 2
 time: "08:05"
-block: 
+block: Ladder-Tafel
 strand: spine
-duty: mandatory
+duty: branch
+thread: ladder
 covers: [or_season_pull]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Nathan holt Rowan zur Saisoneröffnung
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Sicherheitsnetz: Steht Rowan um 08:05 nicht auf dem Quad, schlägt die Uhr, und Nathan holt ihn im Laufschritt am Ärmel zur Rede („Mama said nobody gets lost!“). Kennt Rowan Nathan nicht, folgt er einfach der Menge den Hügel hinauf.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ereignis an Tag 2 von 08:05 bis 08:20, nur wenn Rowan nicht auf dem Quad ist und `or_season_seen` fehlt. Die Rede ist Pflicht.
+- Setzt `or_season_late`, löst die alte Follower-Reihe auf, kostet 3 Minuten Weg und führt dann in `or_season`.
+- Im aktuellen Ablauf (Frühstück → Tafel → Rede, alles auf dem Quad) greift die Szene nur nach Abweichungen oder in alten Spielständen.
+- Nathan beruft sich auf Mamas Regel „nobody gets lost“.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurz, gehetzt, komisch.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

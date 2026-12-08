@@ -1,28 +1,31 @@
 ---
 id: or_meet
-title: TODO
+title: Tavita zählt an den Arena-Stufen
 day: 2
-time: 
-block: 
+time: "12:05"
+block: Campus-Tour
 strand: spine
-duty: optional
+duty: mandatory
+thread: orientation
 covers: [or_meet]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Tavita zählt an den Arena-Stufen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um fünf nach zwölf sammeln sich die Commons an den Stufen der Great Arena. Tavita zählt durch, danach beginnt die zweite Etappe.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Pünktlich: „...sixteen, seventeen, eighteen. Good. On.“ (achtzehn, sobald Viktor dabei ist, sonst siebzehn).
+- Mehr als drei Minuten zu spät ohne Ruf: „Late's late. You're here. Count it.“ und Tavita −1. Knapp nach dem Ruf: „Just. On.“
+- Setzt `ort_late`, `ort_fresh`, die Etappe beginnt mit der Arena.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Trocken-freundlich.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

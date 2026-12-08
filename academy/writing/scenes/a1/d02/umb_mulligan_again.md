@@ -1,28 +1,31 @@
 ---
 id: umb_mulligan_again
-title: TODO
-day: 2-14
-time: 
-block: 
+title: Wieder an Viktors Tresenende
+day: 6-20
+time: "18:00"
+block: Bewegung I „Closed“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_mulligan_again]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Wieder an Viktors Tresenende
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Weitere Besuche bei Viktor in der Mulligan nach `umb_mulligan`: Er rückt die Karte eine Handbreit zur Seite und sagt eine Gezeitenzeile – oder, wenn Josie Rowan gesperrt hat, nur einen Blick.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nach `umb_mulligan_done`; dieselben Samstagsfenster.
+- Mit `umb_josie_barred`: Viktor ein Blick über den Kaffee, Josie sehr beschäftigt mit einem Glas.
+- Sonst: "Low water at four tomorrow. … In case." (ungerader Tag) oder "Mm." mit Nicken zum Hocker.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein Augenblick stiller Gesellschaft.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

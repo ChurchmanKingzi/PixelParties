@@ -1,28 +1,33 @@
 ---
 id: umb_chuck_roof
-title: TODO
-day: 5
+title: Good house. Bad roof.
+day: 5-22
 time: "10:30"
-block: 
+block: Bewegung I „Closed“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_chuck_roof]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Good house. Bad roof.
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan fragt Chuck nach Umbra House (nach Card Design an Tag 5 oder nach einer Story Hour ab Tag 15). Für einen Moment fällt Chucks Stimme auf die Hälfte: „Good house. Bad roof. We're seeing to it.“ Dann ist er wieder ganz der Alte und will die Karte mit dem Tippfehler zeigen; Rowan bohrt nach, fragt, für wen das Haus ist, oder lässt sich den Fehldruck zeigen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Chuck auf die Frage: "Good house." (lange Pause) "Bad roof. … We're seeing to it." → `chuck_x_umbra_roof`, `umb_chuck_asked`. Danach klatscht er und ist wieder laut und warm.
+- „The roof looks fine from the ridge.“ → "Then the men are doing a good job." Lachen, das die Augen nicht erreicht; chuck −1, `umb_chuck_pressed`.
+- „Who's it for, when it's done?“ → Chuck sieht Rowan einmal richtig an ("The look a man gives a card he hasn't decided about"): "For whoever's ready. … Not you. Not yet. You can't even spell 'opponent'. Nobody can." → `umb_chuck_forwhom` (fehlt in der Flagliste im Kopf der Datei).
+- „Show me the typo.“ → die Karte mit "each opponet", vierzigtausend Stück gedruckt: "I keep it to stay humble. It hasn't worked." chuck +1, `umb_chuck_typo`.
+- Chuck gibt zu, dass er die Arbeiten bezahlt ("as if he'd remembered he was paying for it"). Wer eingeladen wird, bleibt offen; Rowan ist „not yet“ ready (kein Versprechen).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein Riss im Komödianten, eine Sekunde lang; dann sofort wieder Chucks warme Lautstärke. Keine Drohung, nur Ausweichen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- „For whoever's ready“: Chucks Anwerbung fürs neue Umbra House (Bibel: OPEN, nicht in Akt 1 auflösen).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,31 @@
 ---
 id: umb_lore_hint
-title: TODO
+title: Viktors Bett ist wieder leer
 day: 10
 time: "07:00"
-block: 
+block: Bewegung II „Rope“
 strand: main
-duty: mandatory
+duty: skippable
+thread: umbra
 covers: [umb_lore_hint]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Viktors Bett ist wieder leer
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Morgen von Tag 10: Ed steht vor Bungalow 5, zwei Bleistifte hinter jedem Ohr, und meldet fröhlich, Viktors Bett sei schon wieder leer. Wenn Professor Ashdown in Lore fragt, will er „something GOOD“ sagen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Läuft Tag 10, 07:00–08:40, wenn Rowan in den Commons ist (und `viktor_cut_off` nicht gilt).
+- Im Handgelenk-Fall: "He went to get his wrist looked at. Or that's what his note says. His note just says 'wrist'."
+- Kündigt die Deckungsfrage in `umb_cover` an; Ed wird sich verplappern, wenn Rowan schweigt.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ed-Komik am Morgen, kurz.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `umb_cover` (Karte `umb_lore10_bell`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

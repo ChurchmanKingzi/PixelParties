@@ -1,28 +1,33 @@
 ---
 id: rl_tips
-title: TODO
+title: Vier Stadtleute schenken Rally Tokens
 day: 2
 time: 
-block: 
+block: Rallye
 strand: spine
 duty: optional
+thread: rally
 covers: [rl_tip_sal, rl_tip_yusuf, rl_tip_hesper, rl_tip_imogen]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Vier Stadtleute schenken Rally Tokens
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Vier Einwohner von Port Mulligan geben den Herrings je einen Rally Token, für eine kleine Gefälligkeit oder einfach so.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Sal Benedetti, Barbier: Er gewann die Rallye 1981 und schenkt Rowan seine 45 Jahre alte Münze („A rally is won with the feet and lost with the mouth.“).
+- Dr. Yusuf Aydın, Apotheker: Rowan liest ihm das Barometer vor. Richtig ist „1016, fair and rising“; der Token kommt so oder so.
+- Hesper Quigley, Schreibwaren: Sie hat die Laufzettel gedruckt. Der Token geht an das erste höfliche Team.
+- Imogen Ashby, Hafenmeisterin: Rowan hält die Leine für die Rallye-Flagge, „Wages.“
+- Jedes Treffen gibt einmal 1 Token (`TIPS`), dazu den jeweiligen `met_*`-Eintrag.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kleine, warme Stadtporträts.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

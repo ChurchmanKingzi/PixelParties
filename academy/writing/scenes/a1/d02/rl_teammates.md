@@ -1,28 +1,53 @@
 ---
 id: rl_teammates
-title: TODO
+title: Begegnungen mit den anderen Rallye-Teams
 day: 2
 time: 
-block: 
+block: Rallye
 strand: spine
 duty: optional
+thread: rally
 covers: [rl_tm_inya, rl_tm_gideon, rl_tm_magnus, rl_tm_georgie, rl_tm_jessica, rl_tm_branden, rl_tm_fiona, rl_tm_tobias, rl_tm_sammy]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Begegnungen mit den anderen Rallye-Teams
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Kommentaren zur Auktion: Gulls, Eels, Marlins, Crabs und Oysters. Vier weitere Teams stehen fest und haben je eine kurze Szene.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- **Gulls (`rl_tm_inya`):**
+  - Inya: „Herrings. … Rude.“ Sie bezieht sich auf das Fährduell: `rowan_beat_inya` → „Then we're even for the ferry“, `rowan_lost_to_inya` → „Then it's two“.
+  - Eberhart verbeugt sich, Anni rügt Ashton nach „Section four of the harbor bylaws“.
+- **Eels (`rl_tm_gideon`):**
+  - Gideon: „The Wildcard and his Herrings. How resourceful.“ Zu Ashton: „You play better than you let people see.“
+  - Livvie schätzt das Rallye-Deck auf vier SC beim Pfandleiher.
+  - Noor zitiert „Regulation seven“ und überlässt Rowan einen Token aus dem Rinnstein (`rl_noor_tok`).
+- **Marlins (`rl_tm_magnus`):**
+  - Magnus' Modell sagt „Herrings sixth“ voraus.
+  - Ashton lädt Sunny für Samstag zum Abendessen ein, und sie sagt zu („You're buying“, `ashton_x_asked_sunny`). Victoria: „Mr. Beaumont-Lyle has gone pink.“
+  - Baylee gibt Rowan einen Token (`rl_bay_tok`).
+- **Crabs (`rl_tm_georgie`):** Marit erzählt die Lage laut nach, Freya sagt „Good jaw, Vance. Shame about the deck.“, und Georgie stellt ihren Plüschdrachen Ember vor.
+- **Oysters (`rl_tm_jessica`):**
+  - Jessica und Ashton begegnen sich steif-höflich.
+  - Nathan: „Oysters make PEARLS! What do Herrings make?“
+  - Pippa entschuldigt sich bei Victoria: „Your card said four o'clock … I didn't know about Herrings.“
+- Je nach Stand der Rallye geben die Rivalen Stationstipps; ab der dritten Murmel kommentieren sie die Auktion.
+- **Feste Teams:**
+  - Sprats: Branden sagt, die Kinder an der Hafenmauer seien neun; Trixie: „They're ten.“
+  - Squids: Fiona, Ed und Teobalt.
+  - Groupers: Tobias und Hedda, Rafa hat eine Bäckerei gefunden.
+  - Anchovies: Sammy und Leona. Leona: „Somebody always gets one small thing wrong.“
+- Flags `rl_tm_<team>` für das erste Treffen.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, ernst, „with purpose“) und Ashton (Charme, Selbstironie, „old thing“) kommentieren jede Station als Doppelpack.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Ashtons Abendessen mit Sunny am Samstag.
+- Gideons Notizbuch über Rowan und Ashton.
+- Inyas offene Rechnung vom Fährduell.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

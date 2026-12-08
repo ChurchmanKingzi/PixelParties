@@ -1,28 +1,30 @@
 ---
 id: umb_gw_tell
-title: TODO
+title: Nathan erzählt von der Geisterwache
 day: 23
 time: "07:00"
-block: 
+block: Bewegung III „Inside“
 strand: main
-duty: mandatory
+duty: branch
+thread: umbra
 covers: [umb_gw_tell]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Nathan erzählt von der Geisterwache
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Wer die Geisterwache verpasst hat, bekommt sie am Morgen von Nathan nachgespielt: das Licht, Sammys Satz, Tavitas tiefe Stimme („Ghosts don't need matches.“) und die nie gebrauchte Pfanne.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Tag 23, 07:00–11:00 in den Commons, wenn Rowan weder auf dem Quad noch in Fassung B dabei war.
+- Rowan lernt `nathan_x_ghost_watch` und `tavita_x_ghost_matches` aus zweiter Hand; `umb_gw_told`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Nathans Ein-Mann-Show, warm und laut.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,119 @@
 ---
 id: or_hall
-title: TODO
+title: Orientation in der Kowalczyk Lecture Hall
 day: 2
-time: "08:30"
-block: 
+time: "09:00"
+block: Orientation
 strand: spine
 duty: mandatory
+thread: orientation
 covers: [or_hall]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Orientation in der Kowalczyk Lecture Hall
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan wählt einen Platz (bei den Commons, vorn an der Grube, am Gang bei Fiona oder hinten) und erlebt die Orientation in fünf Teilen:
+1. Begrüßung der Kanzlerin und Unterschrift unter die Charta;
+2. das Personal;
+3. die drei Majors samt Ladder, Smug Coins und Noten;
+4. Charter Duels, Hausregeln und Student Council;
+5. Chuck Kaboom, Stundenpläne und Tourgruppen.
+
+In jedem Teil flüstert er mit anderen Sitznachbarn. Wer zu spät kommt, steht zuerst an der Rückwand und bekommt manches nur zusammengefasst. Am Ende strömt der Jahrgang zum Brunnen, und die Tour beginnt ohne Pause.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+**Der Saal:**
+- 200 Sitze in Rängen, Filzspielmatten auf jedem Pult, in der Grube ein Hologrammtisch „the size of a rowing boat“, grünliches Neonlicht.
+- An der Rückwand stehen Upper-Years in roten Team-Jacken. Mr. Grieve wacht mit einem riesigen Schlüsselring an der Tür (`silas_1`).
+- 38 First-Years, Viktor fehlt. Er schwänzt und unterschreibt nicht; die Zeile HALE, V. bleibt leer. Ed sagt, sein Mitbewohner sei zum Leuchtturm.
+
+**Sitzplatz** (`vars.or_seat`):
+- `commons`: zwischen Nathan und Baylee, davor Ed und Inya.
+- `front`: Marit und Jun-ho, weiter vorn Hedda und Trixie. Kennt Rowan Jun-ho noch nicht, stellt dieser sich vor („A proposed adjustment: hello.“, `met_junho`).
+- `aisle`: Fiona am Gang („One should always sit where one can leave.“), auf der anderen Seite Sammy, der sie imitiert.
+- `back`: Tobias, Dmitri (schläft mit offenen Augen), Freya mit geschlossenen Augen (`freya_x_eyes_closed`), Pippa und Victoria am Reihenende.
+- Georgie sitzt neben Jessica genau in der Mitte des Saals.
+
+**Teil 1, 09:00: die Kanzlerin.**
+- Kanzlerin Vicar: „You are the twelfth intake of this Academy. Four years. Three majors. One Ladder.“ Sie erwartet zwei Dinge: Anwesenheit und Ehrlichkeit am Tisch.
+- Das wilde Inselinnere nur bei Tag und nie allein. „Umbra House, on the north ridge, is closed for building works. Keep off.“ (`vicar_x_umbra_closed`).
+- Sie liest alle neun Artikel der Charta vor; der Wortlaut steht im Code (`vicar_x_read_charter`).
+- Branden fragt nach einer Altersgrenze fürs Battle Team: „No. There is a standard. Sit down, Mr. Sunflower.“ (`branden_x_asked_chancellor`).
+- Am Gang stoppt Fiona neun Minuten ohne das Wort „Death“. Tomi bot 3:1, Fiona setzte dagegen (`tomi_2`).
+
+**Die Charta-Unterschrift:**
+- Ein Klemmbrett geht herum, dazu das Heft „THE ACADEMY CHARTER, WITH NOTES FOR STUDENTS“.
+- Liest Rowan erst, bekommt er `or_read_page9`: Seite neun nennt den Tutor Desk (Bibliothek, Erdgeschoss, werktags ab elf; `shirin_1`). Liest er noch einmal genau, findet er den Druckfehler „shall“ statt „may“ in Artikel drei (`or_saw_misprint`; nicht für Zuspätkommer).
+- `or_charter_signed` gilt, wenn Rowan vor dem Klemmbrett im Saal war.
+- Noor liest das ganze Heft und unterschreibt als Letzte (`noor_x_signed_last`). Anni unterstreicht Seite neun rot.
+
+**Teil 2: das Personal.** Jede und jeder bekommt eine Zeile, Rowan lernt alle kennen (`met_*`):
+- Santángel: Tempo and Resource, Donnerstag 9 Uhr, in diesem Saal.
+- Ms. Kirishima: Rules and Judging, „Chief judge“ statt „head judge“; sie korrigiert sich selbst.
+- Dr. Blum: Probability and Game Theory, nächsten Dienstag; die Brille sitzt auf seinem Kopf.
+- Prof. Ashdown: Lore and History, morgen um neun; dazu eine Leseliste, und alles oben auf dem Berg sei „outside the syllabus“.
+- Coach Delgado lässt alle aufstehen: „Your legs are weak. Gym opens at seven.“
+- Ms. Laurent: „Welcome back.“, die Stimme von drei Weltfinals; Casting and Media.
+- Prof. Helical: Hologram Engineering, „Please don't tell the table.“
+- Nurse Moreau fehlt wegen eines verstauchten Daumens.
+- Mr. Grieve sagt genau drei Sätze: Die Nordklippen sind morsch, die Flut am Mulligan Point kommt schneller, als man gehen kann, und bei Verletzungen läutet man die Krankenstationsglocke, nicht den Leuchtturm.
+- Mama Odalys ist Mrs. Fuentes („Breakfast is not optional!“).
+- Chucks Sessel steht leer, ein Mantel liegt darüber.
+- Nickt Rowan ein (`or_dozed`), verschläft er Ashdown und steht als Letzter auf: Delgado −1, Delgado und Gideon bezeugen `rowan_x_dozed_orientation`.
+- Trixie verlässt mitten im Teil den Saal; ein rothaariger Junge mit hochgekrempelten Ärmeln zeigt ihr eine Tür. Später sitzt sie wieder auf ihrem Platz.
+
+**Teil 3: die drei Majors.**
+- Competitive Play: Santángel, neben ihm ein leerer Stuhl mit Karte „L. MANN“. Der Captain ist im Ausland auf einem Turnier (`lilia_x_empty_chair`, `lilia_x_abroad_orientation`). Dom liest ihre Karte ohne jede Betonung vor („… Play every game you can, and look after each other.“ / „End of message.“; `met_dom`).
+- Game Design: Wren Ishikawa (Third-Year, Pyjamahose, goldene Jacke) vertritt Chuck. Im ersten Term gibt es einen Design Contest; die Gewinnerkarte wird gedruckt.
+- Auxiliary (schwarze Jacken): Ms. Laurent. Dazu Bex Calloway: „The Top Deck goes back on air next week. Tuesdays and Fridays.“
+- Die Ladder noch einmal, nur kurz, wenn `or_season_seen` gilt. Neu ist: Jeder Major führt eine eigene Standing-Liste, die über das Wohnheim im nächsten Jahr entscheidet.
+- Imara Adeyemi (Treasurer) spricht elf Minuten über Smug Coins:
+  - Die Börse kam mit dem Brief und ist kein Lohn.
+  - Das Jobbrett zahlt am Tag der Arbeit gegen Quittung.
+  - Strafen gibt es für Bibliotheksbücher, Lärm nach elf und verpasste Schichten.
+  - Die Studiengebühr fürs zweite Jahr ist fällig, außer mit Stipendium.
+  - Schreibt Rowan mit (`or_notes`), gibt es Imara +1; außer ihm schreiben Mikoto, Sunny und Jun-ho mit.
+- Dr. Blum über Noten: A bis F, 40 Punkte Anwesenheit, 40 Lernen, 20 Prüfungen; zwei F in einem Term bedeuten Probation (`blum_x_grades`). Er verliert seine Notizen und wird dadurch besser.
+- Nurse Moreau kommt herein: „Infirmary.“
+
+**Teil 4: Charter Duels, Hausregeln, Council.**
+- Ms. Kirishima über Charter Duels: Sie werden laut, namentlich, vor Zeugen und mit genanntem Einsatz geführt, sind nicht ablehnbar, einmal bis zu drei Tage aufschiebbar, und der Einsatz ist sofort fällig.
+- Hausregeln: Uniform im Unterricht, Türzeiten beachten, Gäste melden sich in Rare Hall an, der Spectral Tower nur auf Einladung, Personalräume und Tunnel sind tabu, vor der Wildnis jemandem Bescheid sagen.
+- Das Hologramm zeigt einen roten Kasten „UMBRA HOUSE · CLOSED · WORKS“. Hedda fragt laut, warum. Vicar: „The position is: it is closed.“ Vicar mag Hedda danach weniger.
+- Der Council stellt sich vor:
+  - Octavia Sterling (Präsidentin) spricht neun Minuten ohne Pause und sagt ständig „available“. Pilar spricht die Rede lautlos vorweg; je nach Platz erfährt Rowan, dass sie sie geschrieben hat (`pilar_x_writes_speeches`).
+  - Sebastian Thorne (Vize): Genehmigungen und Sanktionen, „not this term“.
+  - Imara.
+  - Tavita Leota (Head Proctor): „First one's free.“
+  - Pilar Estévez (Events und Presse): Die Club Fair ist morgen um 14:30 auf dem Quad.
+
+**Teil 5: der Gründer.**
+- Chuck Kaboom kommt zu spät und erzählt 90 Sekunden aus den Sandlands mit Tarleinn, Rowans Hero-Karte und Online-Name (`or_chuck_story`, `chuck_x_tarleinn`). Ashdown: „An excellent primary source. For what Mr. Kaboom believes.“ Chuck unterrichtet freitags Card Design Basics im Design Lab.
+- Stundenpläne (`or_timetable`), Unterricht ab morgen, erste Glocke 08:40:
+  - Mittwoch: Lore and History, 9 Uhr hier; Table Practicum, 11:30 in den Trial Domes.
+  - Donnerstag: Tempo and Resource; Rules and Judging.
+  - Freitag: Card Design Basics im Design Lab; Table Practicum.
+  - Montag wie Donnerstag.
+  - Dienstag: Physical Conditioning im Gym; Probability and Game Theory.
+- Pilar verliest die Tourgruppen: Commons mit Tavita, Rare Hall mit Pilar, Spectral Tower mit Sebastian; Treffpunkt 11 Uhr am Brunnen (`or_tours_announced`).
+- Ende um 10:54 statt 10:45; Teobalt schreibt die Zeit auf.
+
+**Flüsterwahlen** mit den Sitznachbarn, jeweils mit Zuneigung (Einzelheiten im GEN-Block): Nathan, Baylee, Marit, Fiona, Victoria, Jun-ho, Sammy, Tobias und Pippa. Pippa fotografiert Lilias leeren Stuhl (Foto `or_lilia_chair`, nur bei `back`).
+
+**Ende:** Flag `or_hall_done` (bis zum Schluss da) bzw. `or_hall_partial` (zu spät gekommen). Danach folgt ohne freie Pause `or_tour`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Eine lange, gut getaktete Ensembleszene. Die Redner sind trocken-komisch, jede mit einer Marotte. Die Flüsterwahlen mit den Nachbarn bringen Wärme. Nur die Kanzlerin setzt beim Thema Umbra einen kühlen Ton.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Umbra House: „closed for building works, keep off“, Heddas Frage und Vicars Abwehr.
+- Der Druckfehler „shall“/„may“ in Artikel drei; Anni hat ihn gefunden, Noor erwähnt ihn beim Mittag.
+- Viktors fehlende Unterschrift.
+- Trixie verlässt den Saal mitten in der Orientation; das bleibt unerklärt.
+- Chucks Tarleinn-Geschichte berührt Rowans Online-Namen.
+- Lilia ist abwesend. Außerdem stehen an: The Top Deck ab nächster Woche, die Club Fair morgen, Wrens Design Contest.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,31 @@
 ---
 id: bf_sit
-title: TODO
+title: Am Feuer sitzen
 day: 5
-time: 
-block: 
+time: "18:00"
+block: Bonfire Mixer
 strand: spine
 duty: optional
+thread: bonfire
 covers: [bf_sit]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Am Feuer sitzen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Über die Stelle „Sit by the fire“ setzt sich Rowan auf einen Stamm und lässt eine Viertelstunde vergehen; ein Satz zeigt, was gerade am Feuer los ist. Danach folgen die fälligen Beats.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Kartenstelle an der Bonfire Pit (commons 46/35) am Mixer-Abend; setzt `bf_attended`, Zeit +15 Minuten. Wiederholbar.
+- Text nach Uhrzeit: vor 18:45 Aufbau (Hedda schimpft über eine Wurst neben ihrem Gemüse); 18:45–20:15 Singen, Marshmallows, Rafas Tablett; 20:15–21:00 die Planken; 21:00–22:10 die Muschel geht herum; ab 22:10 Glut, das Meer ist lauter als das Feuer.
+- Bleibt Rowan sitzen, gehen Muschel, Geistergeschichte und zweite Runde direkt ineinander über.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ruhepunkt zwischen den Beats, ein Atemzug Stimmung.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

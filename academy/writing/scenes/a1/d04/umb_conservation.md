@@ -1,28 +1,35 @@
 ---
 id: umb_conservation
-title: TODO
-day: 4
-time: "14:00"
-block: 
+title: Im Katalog steht HALE, A.
+day: 4-26
+time: "12:00"
+block: Bewegung I „Closed“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_conservation, umb_tariq]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Im Katalog steht HALE, A.
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach dem Jahrbuch sucht Rowan im Zettelkatalog unter HAB–HAM und findet „HALE, A.“: ein Vermessungsbericht über die Oberflächenmosaike, „IN CONSERVATION“. Ist Tariq an der Archivtür, fragt Rowan ihn; der Archivar sagt, der Bericht liege seit neun Jahren in der Konservierung, und erwähnt eine Schublade, die am Tag von Rowans Fähre einen Finger breit offen stand.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Katalogkarte (nachmittags 12–22, nur mit `umb_yearbook_seen`): "HALE, A. — Surface mosaics of the interior (survey report, 40 pp.) — IN CONSERVATION (Card Archive)." → `umb_catalog_seen`.
+- Shirin (wenn am Pult): "In conservation means ask Tariq. Tariq means ask Professor Ashdown." Sonst ein Zettel: CONSERVATION ENQUIRIES · CARD ARCHIVE · STUDENT ARCHIVIST.
+- Tariq (Student archivist, Baumwollhandschuhe; steht werktags 14–18, ab Tag 8 am Wochenende 11–15 an der Archivtür, sonst später über „The Card Archive door“): stellt sich vor ("Gloves on, pencils only."), → `met_tariq`. "It's been in conservation for nine years. … That's a long time to conserve forty pages." → `tariq_x_conservation`, `umb_tariq_told`.
+- `umb_tariq_told` löst `umb_ashdown_after` aus: Tariq meldet Ashdown jede Anfrage nach diesem Regal.
+- „Who asked for it last?“ → "Nobody. Ever. … Somebody looked at that card in the catalog the day your ferry came in, though. The drawer was out by a finger." "I notice drawers." → `umb_tariq_last`, `tariq_3`. (Gemeint ist Viktor, der mit derselben Fähre kam; das wird nirgends ausgesprochen.)
+- Nicht aufgeklärt: wo der Bericht wirklich ist und warum er zurückgehalten wird.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ruhige Archivkomik (Schubladen, Handschuhe), die in Tariqs einem ernsten Satz kippt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Ashdown erfährt von der Anfrage (`umb_ashdown_after`).
+- Der Hale-Bericht bleibt „in conservation“ (später Akt).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

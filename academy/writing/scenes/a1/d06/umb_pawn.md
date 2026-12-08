@@ -1,28 +1,36 @@
 ---
 id: umb_pawn
-title: TODO
-day: 6
+title: Das Pfandhaus und der Fährschein
+day: 6-26
 time: "10:00"
-block: 
+block: Bewegung I „Closed“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_pawn]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Das Pfandhaus und der Fährschein
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Im Pfandhaus in der Stadt hebt die Zugluft das Tuch über einer Vitrine: eine uralte 'Treasure Chest' und daneben ein Fährschein „SAT 15 OCT“, neun Jahre alt. Der namenlose Pfandleiher will 2500 oder ein Spiel; fragt Rowan, wem es gehörte, erzählt er von vier Schülern aus dem Haus am Hügel, die in Eile das Samstagsschiff nahmen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Pfandhaus (Di–Sa 10–17, ab Tag 6): drei Stufen hinunter, Gitarren, Sextanten, Taucherhelm, Kartenschalen. Der Pfandleiher hat Lupe im Auge, keinen Namen und keine Grafik (Bibel).
+- Unter dem Tuch: 'Treasure Chest' im spröden Toploader, älteste Druckrunde (ein gewöhnliches Sammlerstück, kein Zauber), und ein Fährschein: "SECOND CHANCE · ACADEMY PIER — MAINLAND · SAT 15 OCT", neun Jahre alt.
+- "Twenty-five hundred. Or we can play for it." Ein Duell um die Karte gibt es in Akt 1 NICHT. Tomi (wenn da) rät ab.
+- „Whose was it?“ → "A student. Nine years back. Needed the fare in a hurry. Half that house did, that week." → „They?“ → "The house on the hill. The ones that were left. Four of 'em on the Saturday boat, and they didn't look back. One had something to sell." → `umb_ferry_stub`, `pawnbroker_x_four_on_the_boat`.
+- Kanon-Klarstellung: „the ones that were left“ sind Umbra-Schüler, die NICHT bei der Expedition waren und das Haus nach der Schließung verließen. Es ist niemand von der Expedition zurückgekehrt (CANON; die alte Fassung „vier kamen zurück“ gilt nicht mehr).
+- Samstag, 15. Oktober = zwei Tage nach Donnerstag, dem 13. Oktober (Datum aus Viktors Brief); Rowans Gedanke verknüpft das nur, wenn er Jahrbuch bzw. Tagebuch kennt.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Staubige Ladenatmosphäre, wortkarg; der Pfandleiher ist ein Spieler ohne Eile. Ein kalter Fund in einem Nebensatz.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Wer den Schein verpfändet hat (einer der vier; offen).
+- Tauschgut für `umb_journal` („Two days.“).
+- Die Karte und das angebotene Spiel (nicht in Akt 1).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

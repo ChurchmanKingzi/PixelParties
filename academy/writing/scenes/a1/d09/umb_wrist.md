@@ -1,28 +1,34 @@
 ---
 id: umb_wrist
-title: TODO
-day: 9
+title: Viktor ist aus dem Bett gefallen
+day: 9-14
 time: "07:00"
-block: 
+block: Bewegung II „Rope“
 strand: main
-duty: optional
+duty: branch
+thread: umbra
 covers: [umb_wrist]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Viktor ist aus dem Bett gefallen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Fallback, wenn Rowan das Seil nicht gehalten hat: Ab Tag 9 trägt Viktor das linke Handgelenk verbunden und behauptet, er sei aus dem Bett gefallen. Ed findet das herrlich, Tomi wettet zehn Münzen gegen ein einhändiges Mischen und gewinnt. Hat Rowan zugesagt und ist nicht gekommen, sagt Viktor: „Nine o'clock came. You didn't.“
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ohne `umb_rope_held` hat Viktor in der Nacht von Tag 8 die Brücke allein gequert und sich das linke Handgelenk verstaucht. Ab Tag 9 gilt `umb_viktor_wrist` (nachts in sleep gesetzt). Szene einmal, Tag 9–14 morgens in den Commons (bei Mama oder auf den Stufen von Bungalow 5) → `umb_wrist_seen`, `viktor_x_sprained_wrist`.
+- Verband von den Knöcheln bis zur Mitte des Unterarms. Ed: "He says he fell out of BED. Our beds are a foot off the floor!" Viktor: "Mm. Long way down." Tomi hält nur die Wette, spielt nie selbst; Viktor zahlt zehn Smug Coins ohne ein Wort (Tomi mag ihn dafür).
+- Hat Rowan zugesagt (`umb_rope_yes`) oder versetzt (`umb_rope_stood_up`): "Nine o'clock came. You didn't." Entschuldigung → "Mm. Yes." viktor −1; Schweigen → −2.
+- Sonst: „Fell out of bed. Sure.“ / Karten aufheben (+1) / gehen.
+- Folgen des Fallbacks: Tagebuch (`umb_journal`) frühestens Tag 20; Ashdown sieht den Verband bei der Field Section; in Lore kann Rowan wahrheitsgemäß „Infirmary“ sagen (`umb_covered_wrist`); in `umb_ruins_ask` erwähnt Viktor das Handgelenk. Die im Kopf von 57 genannte Verschiebung der Ruinennacht auf Tag 17 ist im Code nicht umgesetzt (dort Tag 15 oder 17 unabhängig vom Handgelenk).
+- Wahrheit (nicht gesagt): Viktor ist allein über die Brücke; „fell out of bed“ ist eine Ausrede, die nur Rowan durchschauen kann.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Frühstückskomödie (Ed, Tomi), darunter ein stiller Vorwurf, wenn Rowan ihn versetzt hat.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Der verbundene Arm begleitet Viktor durch Bewegung II (Field Section, Einladung, Ruinenfrage).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

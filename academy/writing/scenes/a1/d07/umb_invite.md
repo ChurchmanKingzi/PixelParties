@@ -1,28 +1,33 @@
 ---
 id: umb_invite
-title: TODO
-day: 7-20
+title: Thursday. Dusk. The falls.
+day: 10-26
 time: 
-block: 
+block: Bewegung II „Rope“
 strand: main
-duty: optional
+duty: skippable
+thread: umbra
 covers: [umb_invite]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Thursday. Dusk. The falls.
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Sobald Viktor Rowan vertraut, bleibt er neben ihm stehen wie vor einer Aussicht und nennt einen Tag: Dämmerung, die Fälle, der Felssims über dem Wasser. An Tag 10 passiert das an Eds Blowhole (Expedition Nr. 1), sonst abends in den Commons.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Voraussetzung `viktor_trust`, noch keine Einladung, Tagebuch noch nicht gesehen, kein `viktor_cut_off`. Tag 10 15:00–16:45 an den Gezeitentümpeln, sonst abends 18:30–22:30 in den Commons (nicht an Mulligan-Samstagen).
+- Blowhole (Tag 10): Ed erklärt Tomi, Trixie und dem Meer das Blasloch; beim dritten Mal macht der Fels WHOOM und durchnässt alle, die dort stehen, wo Ed sie hingestellt hat; Viktor steht genau woanders und bleibt trocken.
+- Viktors Begründung: nach Deckung "Ed says you covered. Twice. Once in order."; nach der Ruinennacht "You held the lamp."; sonst "You keep quiet well."
+- "<Tag>. Dusk. The falls. … The ledge over the water. You know it." → `umb_journal_invite`, `vars.umb_journal_day` (nächster Tag; im Handgelenk-Fall frühestens Tag 20; nie Tag 13/20).
+- Viktor trägt im Handgelenk-Fall den Arm an die Brust gedrückt.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein Satz, so beiläufig wie eine Gezeitenangabe; die Bedeutung liegt im Ritual.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `umb_journal`; verpasst: `umb_journal_nudge`.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

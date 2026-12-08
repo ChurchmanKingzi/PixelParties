@@ -1,28 +1,31 @@
 ---
 id: or_tavita
-title: TODO
+title: Tavita am Brunnen vor elf
 day: 2
-time: 
-block: 
+time: "10:54"
+block: Campus-Tour
 strand: spine
 duty: optional
+thread: orientation
 covers: [or_tavita]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Tavita am Brunnen vor elf
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Spricht Rowan Tavita zwischen 10:54 und 11:00 am Brunnen an, kündigt dieser den Start um elf an („I count once“); Rowan wartet mit ihm oder geht noch einmal weg. In alten Spielständen ohne Tour sagt Tavita stattdessen, der Brunnen sei um elf gewesen, und zieht ohne Rowan los.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Vor elf: „Eleven sharp, bro. … I count once. Five more minutes for the slow ones.“ Warten → `or_tour` beginnt um 11:00. Mit „I'll be here.“ antwortet Tavita: „I know. I'll count you.“
+- Die Version „verpasst“ gilt nur für alte Stände (`or_tour_missed`/`or_tour_left`): „Ask, don't climb, don't go north.“
+- Im aktuellen Ablauf geht der Saal (Ende 10:54) direkt in die Tour über; das Fenster vor elf erreicht man praktisch nur nach Abweichungen.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Tavitas ruhige Gelassenheit in zwei Sätzen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

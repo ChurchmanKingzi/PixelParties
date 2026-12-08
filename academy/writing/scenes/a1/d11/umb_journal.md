@@ -1,28 +1,46 @@
 ---
 id: umb_journal
-title: TODO
-day: 11
+title: Das Tagebuch am Wasserfall
+day: 10-26
 time: "17:30"
-block: 
+block: Bewegung II „Rope“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_journal]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Das Tagebuch am Wasserfall
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+In der Dämmerung auf dem Felssims über Tarleinn's Falls kocht Viktor Kaffee und erzählt eine Sache gegen eine: Jacke und Kompass waren seines Vaters, das Feldtagebuch „A. HALE“ kam vor drei Jahren ohne Brief, zwölf Blätter fehlen, die letzte Zeile spricht von „the crossing“ und „Imogen“. Er nennt den Vater, Professor Aleksander Hale, und den Brief über den Höhleneinsturz. Rowan bringt eigene Funde mit (Courier, Fährschein, Jahrbuch) und tauscht ein eigenes Geheimnis – oder bleibt es schuldig.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+Auf jedem Pfad (wenn die Szene läuft):
+- Ort: Felssims über dem Wasserfall, Campingkocher, faustgroßer Kessel; Dämmerung 17:30–20:30 ab `vars.umb_journal_day`. Eingangssatz je nach Weg: "You held the rope. You didn't ask." / "You held the lamp. You didn't ask." / "You kept quiet when it counted." – "So I'll tell you one thing. And you'll tell me one."
+- Feldjacke und Messingkompass waren seines Vaters; kamen vor drei Jahren in einem Paket, ohne Brief, ohne Absender (`viktor_6`, `viktor_x_parcel`).
+- Feldtagebuch in Ölzeug, "A. HALE" geprägt, voller Fliesenskizzen; hinten zwölf Blätter sauber an der Falz entfernt (nicht gerissen). Letzte Zeile: "Tomorrow, the crossing. Imogen will keep the time and hold the line. If I am right, they are not pictures." (`viktor_7`, `viktor_x_journal_twelve_pages`).
+- "Aleksander Hale. Professor of archaeology. Housemaster of a house on this island." Brief der Akademie: Höhleneinsturz bei einer genehmigten Vermessung in den Lavaröhren, er und acht seiner Schüler, Donnerstag, 13. Oktober, vor neun Jahren. "I was twelve. No bodies. My mother signed something." (`viktor_x_father_aleksander`, `viktor_x_cave_collapse_letter`, `viktor_8`).
+- Flinch-Liste: Er kam unter eigenem Namen, "to see who'd flinch": die Kanzlerin (beim Vorlesen einer Liste), die Lore-Professorin, der Hüter (Silas) – "He didn't flinch at the name. He looked at my walk." (`viktor_x_flinch_list`).
+- Setzt `viktor_journal_seen`. Versprechen: "Don't show anyone. Don't tell anyone. … Not Ed. Ed would go up there with a torch and a song. Not Leona. She'd make it a case." → `umb_journal_promise` (beide Antworten; „Leona could help“ → "Not yet. If ever, I'll ask her.").
+
+Je nach Wahl:
+- „Imogen. That's Professor Ashdown's first name.“ (nur wenn Rowan den Vornamen kennt) → "His graduate student. She kept the time. She held the line. Whatever either of those means." `viktor_x_imogen_line`, +1. Sonst bleibt „Imogen“ für Rowan ein Name.
+- „What does 'not pictures' mean?“ → "He thought the mosaics were writing. A script. … Not pictures. Words." `viktor_x_script_theory`.
+- „I'm sorry.“ → +1.
+- Funde: Courier → Viktor schreibt "NO COLLAPSE" innen auf den Deckel, +3, `umb_viktor_has_courier`; Fährschein → "Saturday the fifteenth. … Two days.", +2, `umb_viktor_has_stub`; Jahrbuch-Abschrift → "I found it the first night." (mit `umb_yearbook_exact`: "A finger's width out. I checked." +1), `umb_viktor_has_yearbook`.
+- Tausch (je +2, TELL an Viktor): Wildcard ("Last in sees the room best."), zitternde Hände ("They didn't on the rope."), Online-Name Best_Tarleinn ("Then you're named after the falls. Or they're named after you."), Angst vor dem Waschsalon ("Neither of us is home yet."). Nichts → "Then you owe me one." `umb_owes_secret` (einlösbar in `umb_storm`).
+
+Nicht aufgeklärt: was „the crossing“ war, wer das Paket schickte, wer die zwölf Blätter entnahm, was Imogen „hielt“. Kein Tor, keine andere Welt; „not pictures“ bleibt eine Archäologentheorie.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ernst und still, getragen von Viktor; Rauschen des Wassers statt Pathos. Rowan bekommt Vertrauen als Tausch, nicht als Geständnis.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Ashdown = Imogen, die „die Zeit hielt“ (`umb_ashdown_after`, `umb_field`; Wahrheit laut Bibel später).
+- Das Tagebuch selbst (`umb_storm`), der Traum (`umb_ruins_night`), der Spülküchen-Gang (`umb_sc_ask`).
+- `umb_owes_secret`; `umb_journal_promise` (Rowan darf Ed und Leona nichts erzählen).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

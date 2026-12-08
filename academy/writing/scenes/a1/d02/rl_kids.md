@@ -1,28 +1,32 @@
 ---
 id: rl_kids
-title: TODO
+title: Rallye-Station Skill Test bei Leo und Luz
 day: 2
 time: 
-block: 
+block: Rallye
 strand: spine
 duty: optional
+thread: rally
 covers: [rl_kids]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Rallye-Station Skill Test bei Leo und Luz
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf der Hafenmauer haben die Zwillinge Leo und Luz Ruiz aus einer Fischkiste einen Spieltisch gebaut. Rowan spielt Skill Test gegen das Kind, das den Münzwurf gewinnt; wer gewinnt, bleibt sitzen. Ein Sieg bringt die rosa Murmel.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Leo und Luz (`met_leo`, `met_luz`) sind laut Erzähler „nine-year-olds“. Luz ist vier Minuten älter. „Mom asked the mayor“, und ihr Club ist der von Ms. Ames.
+- Skill Test: achtzehn Handkarten, Brett bauen, Unerwünschtes in den Recycler, dann kämpfen. Versuche sind unbegrenzt, jeder Fehlversuch kostet +15 Minuten.
+- Bei Sieg: rosa Murmel aus dem Marmeladenglas und eine Karte aus den Bindern der Zwillinge.
+- „Bedtime's a scam.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, ernst, „with purpose“) und Ashton (Charme, Selbstironie, „old thing“) kommentieren jede Station als Doppelpack.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

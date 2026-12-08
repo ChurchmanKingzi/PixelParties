@@ -1,28 +1,40 @@
 ---
 id: or_board_read
-title: TODO
+title: Die Ladder-Tafel in Ruhe lesen
 day: 2
-time: 
-block: 
+time: "07:45"
+block: Ladder-Tafel
 strand: spine
 duty: optional
+thread: ladder
 covers: [or_board_read]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die Ladder-Tafel in Ruhe lesen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Ab 07:45 kann Rowan an Tag 2 jederzeit vor die Tafel treten und den unteren Block (107–144) Zeile für Zeile lesen, samt seiner eigenen Reichweite. Wer die Rede verpasst hat, findet die Regeln auf einer getippten Notiz hinter Glas. Danach öffnet sich die Herausforderungs-Auswahl (`lad_range`).
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Die Stelle „The ladder board“ am Fuß des Uhrturms gibt es nur an Tag 2; an späteren Tagen ändert sich die Tafel ohne Szene.
+- Die Tafel hat 144 Zeilen schwarzer Klappen in weißem Rahmen. Unter MANN, L. liegt die Lücke, „that the flaps never fill“.
+- Die getippte Notiz „LADDER, SEASON ONE“ erscheint nur ohne `or_season_seen` und ohne das Wissen `santangel_x_season_rules`. Ihr Inhalt:
+  - eine Liste für alle Jahrgänge und Majors, 144 Zeilen;
+  - Herausforderung an jeden innerhalb von 20 Zeilen, namentlich und laut; was in Reichweite ausgesprochen wurde, bleibt in Reichweite;
+  - gespielt wird in einem gebuchten Trial Dome oder an einem Tisch auf den Terraces;
+  - gewinnt die niedrigere Zeile, wird getauscht, sonst bewegt sich nichts;
+  - beide bringen das Ergebnis zur Registrarin: „stamped, it happened; unstamped, it did not“;
+  - jeden Morgen um 07:45 läuft die ganze Liste durch, montags gibt es ein gedrucktes Blatt;
+  - an Stichtagen qualifizieren sich die Top 8, der erste Stichtag ist Tag 31.
+  Wer sie liest, erfährt `santangel_x_season_rules`.
+- Der Besuch kostet 2 Minuten, danach folgt `lad_range` (Ladder-Modul).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Nüchterne Info-Szene im Listenrhythmus.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,45 @@
 ---
 id: or_magnus
-title: TODO
+title: Magnus fordert das erste Ranked-Duell
 day: 2
 time: "08:10"
-block: 
+block: Ladder-Tafel
 strand: spine
 duty: mandatory
+thread: ladder
 covers: [or_magnus]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Magnus fordert das erste Ranked-Duell
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach der Rede kommt Magnus mit dem Tablet und fordert Rowan, wenn dieser in Reichweite ist, zum ersten Ranked-Duell der Saison auf den Terraces heraus. Rowan spielt sofort (Zeynep stempelt, bei einem Sieg der niedrigeren Zeile wird getauscht), vertagt auf „this week“ oder lehnt ab. Steht Rowan auf 143 und damit außer Reichweite, rechnet Magnus beleidigt nach. Kennt Rowan Magnus nicht, geht nur ein fremder Junge mit Tablet zweimal vorbei.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+**Auf jedem Pfad:**
+- Ereignis von 08:10 bis 08:45 auf dem Quad oder den Terraces. Flag `or_magnus_asked` wird immer gesetzt.
+
+**Nur wenn Rowan Magnus kennt und in Reichweite ist:**
+- Magnus: „Two years online, Vance. Forty-one to you. None of them counted.“ Rowan hat online also 41 Mal gegen Magnus gewonnen (`magnus_x_rival_rowan`). Auf den Terraces ist ein Tisch bis halb neun frei, und Zeynep sitzt oben an der Treppe (Kartentisch, Register, Thermoskanne).
+- „Now. Ranked.“ → `or_magnus_now` und Duell `or_magnus_ranked`:
+  - Getauscht wird nur, wenn die niedrigere Zeile gewinnt. Dann gilt `vars.or_swap` = [neuer Rang Rowan, neuer Rang Magnus] und `vars.ladder`, und die Tafel klappert zwei Zeilen.
+  - Sieg: Notiz „Lost the first ranked game of the season to you on the Terraces, on the opening morning.“ Magnus: „Within the model. … Again. Not today. Again.“
+  - Niederlage: Notiz „Beat you in the first ranked game of the season on the opening morning; he listened for the board.“ Bei einem Tausch: „That was the noise. That one was me.“
+  - Flag `or_magnus_ranked`; Magnus und Zeynep bezeugen `magnus_x_first_ranked`. `or_terraces` gilt danach als erledigt.
+  - Das Duell kostet 25 Minuten. Deshalb kann Rowan später zu spät zur Orientation kommen (`or_late`).
+  - Vor dem Duell kann Rowan noch zurücktreten (`dprize_magnus`); dann geht Magnus wortlos.
+- „Not before Orientation. This week, though. On the board.“ → `or_magnus_later` und Notiz „Wants a ranked game against you on the official board, 'this week'. No date set.“
+- „Not today, Magnus.“ → Magnus −1 („In my numbers that's a draw. You'd hate my numbers.“).
+
+**Nur bei Rowan auf 143:** „Twenty-two places. … Climb two, Vance. I'll be waiting at twenty.“ (`magnus_x_rival_rowan`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Trocken und kompetitiv. Magnus spricht mit dem Tablet statt mit Rowan, Zahlen ersetzen ihm die Gefühle.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `or_magnus_later`: Magnus will das Ranked-Spiel noch „this week“; bisher liest keine spätere Szene das Flag.
+- Die Rivalität Rowan–Magnus (Online-Bilanz 41). `or_swap` wirkt in `50l-ladder.js` und `93-talk-g4.js` weiter.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

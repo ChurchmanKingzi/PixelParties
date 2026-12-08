@@ -1,28 +1,33 @@
 ---
 id: umb_vicar_walk2
-title: TODO
-day: 2-14
-time: 
-block: 
+title: Der Rundgang, ein zweites Mal
+day: 4-26
+time: "07:00"
+block: Bewegung I „Closed“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_vicar_walk2]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Der Rundgang, ein zweites Mal
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+An einem späteren Werktag dieselbe Runde, dasselbe Schulterdrehen am Nordende, „as if it were a step in a drill“. Rowan grüßt (sie lobt beinahe), fragt (erneut) nach Umbra House oder sieht nur zu.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Läuft frühestens am Tag nach `umb_vicar_walk`, einmal; setzt `umb_vw2`.
+- Gruß: "Mr. Vance. Twice in a week. … Keep it up." (die Zeile sagt „in a week“ unabhängig vom Abstand).
+- Hat Rowan schon gefragt (`umb_vw_asked`): "Positions do not move, Mr. Vance. That is what makes them positions. … You asked me that already. I remember who asks me things." → vicar −1.
+- Hat er noch nicht gefragt (aber kennt das Haus): dieselbe Antwort wie beim ersten Mal, `umb_vw_asked`, `vicar_dislike_3`, vicar −1.
+- Die Kanzlerin merkt sich, wer sie nach Umbra House fragt.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Wiederholung als Pointe; kurz, kühl, ein Hauch Anerkennung für Frühaufsteher.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

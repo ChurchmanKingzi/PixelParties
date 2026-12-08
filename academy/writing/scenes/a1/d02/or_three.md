@@ -1,28 +1,30 @@
 ---
 id: or_three
-title: TODO
+title: Alte Fassung Tourende ohne Rowan
 day: 2
 time: "14:00"
-block: 
+block: Campus-Tour
 strand: spine
-duty: mandatory
+duty: branch
+thread: orientation
 covers: [or_three]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Alte Fassung Tourende ohne Rowan
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nur für alte Spielstände ohne vollständige Tour: Um zwei läutet die Glocke, die Touren sind vorbei, und jemand ruft, dass das Battle Team um drei trainiert.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Setzt `or_tour_done` und, falls Rowan nicht ausgestiegen war, `or_tour_missed`.
+- Hinweis auf das erste Battle-Team-Training um 15:00 in der Great Arena.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Leise, ein wenig verpasst.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

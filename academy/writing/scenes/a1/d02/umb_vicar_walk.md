@@ -1,28 +1,33 @@
 ---
 id: umb_vicar_walk
-title: TODO
-day: 2-14
-time: 
-block: 
+title: Der Morgenrundgang der Kanzlerin
+day: 3-26
+time: "07:00"
+block: Bewegung I „Closed“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_vicar_walk]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Der Morgenrundgang der Kanzlerin
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Werktags um sieben auf dem Quad: Die Kanzlerin geht mit schwarzem Notizbuch die Kolonnade ab und notiert jeden Riss. Am Nordende dreht sie Umbra House auf dem Kamm (Gerüst, Radio, erster Hammer) genau so weit die Schulter zu wie man einem Bekannten ausweicht. Rowan grüßt, fragt nach Umbra House oder schaut nur.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Die Kanzlerin läuft werktags (ab Tag 3) 07:00–07:40 ihren Rundgang über den Quad, notiert Risse, tote Lampen, lose Bänke; Umbra House sieht sie nie an (`vicar_7`). Die Baustelle ist schon um sieben laut (Radio, Hammer).
+- Gruß: "Mr. Vance. You're up. Good."
+- Frage (nur mit `or_umbra_seen` oder Wissen `tavita_x_umbra`/`vicar_x_umbra_closed`): "Works. The works are the Founder's business. The position is: it is closed to students. That is the whole of the position." → `umb_vw_asked`, `vicar_dislike_3`, Zuneigung vicar −1.
+- Setzt immer `umb_vw1` und `vars.umb_vw_day`.
+- Die Formel „That is the (whole of the) position“ ist ihr Refrain (auch in `umb_vicar_walk2`, `umb_hearing`). Die Arbeiten erklärt sie zur Sache des Gründers, nicht zu ihrer.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Stiller Morgen, präzise Komik der Pedanterie; die Kanzlerin trägt die Szene mit Haltung und einem einzigen verräterischen Schulterdrehen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Warum sie Umbra House nicht ansieht (später: sie sagt den Namen Hale nie, `umb_hearing`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,38 @@
 ---
 id: umb_ghost_watch
-title: TODO
+title: Geisterwache auf dem Quad
 day: 22
-time: "22:00"
-block: 
+time: "22:15"
+block: Bewegung III „Inside“
 strand: main
-duty: mandatory
+duty: branch
+thread: umbra
 covers: [umb_ghost_watch]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Geisterwache auf dem Quad
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Fassung A: Auf den Nordstufen des Quads sitzt ein kleines Publikum in Decken und starrt zum Kamm. Um 22:40 wandert ein Lichtschlitz durch das Erdgeschoss von Umbra House. Tavita kommt mit Laterne und Kakao: „That's not a ghost. Ghosts don't need matches.“ Rowan schiebt es auf Mr. Grieve, spinnt mit Nathan Geistertheorien oder beobachtet Tavita.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ohne `umb_gw_b`: Tag 22 ab 22:00 auf dem Quad (oder über `umb_gw_fetch`). Setzt `umb_gw_done`, `umb_ghost_seen`.
+- Anwesend: Nathan (Pfanne), Ed (Hut, ein halbes Fernglas), Sammy (Mantel), Fiona (abseits auf schwarzer Decke), Trixie (Thermoskanne, Motte auf der Strickjacke), Tomi (Seite "GHOST · EVENS"). Nathans Regeln: "Nobody screams first. If anybody screams first, it's Trixie, and that's fine, she's allowed."
+- Ed: "Viktor wouldn't come. He says ghosts are just weather. … Then he went out."
+- 22:40: niedriges Licht zwischen zwei Brettern an der Seite ohne Gerüst, wandert Fenster für Fenster durchs Erdgeschoss. Sammy: "It moves like it's looking for something." Fiona: "Ghosts don't look. They wait." Ed: "Can we go UP?" Tavita: "No, Ed."
+- Tavita gießt Kakao für alle: "That's not a ghost. Ghosts don't need matches." → `tavita_x_ghost_matches`, `nathan_x_ghost_watch` (alle Anwesenden Zeugen).
+- „Probably Mr. Grieve, checking the locks.“ (nur wenn Rowan drin war, Wache hielt oder das Tagebuch kennt) → "A NIGHT JANITOR. That's WORSE." Tavita sieht Rowan lange an → `umb_covered_ghost`; mit Vertrauen viktor +1 (Ed erzählt es ihm).
+- Theorien: Nathan: "It's the professor. The one who never came back. He's up there looking for his— His HOMEWORK." → „He's still marking it. Nine years of essays.“ (nathan +2) oder „somebody with a flashlight“ ("A flashlight GHOST.", +1).
+- Tavita beobachten: Er notiert die Uhrzeit in sein Büchlein, nicht was.
+- 22:52 aus. Nathan: "Total success. Didn't need it ONCE." Tavita bringt alle bis zum Strandpfad; er sieht kein einziges Mal zum Kamm.
+- Kanon: Das Licht ist Viktors Lampe (er sucht im Haus). Tavita weiß, dass es ein Mensch ist, und schreibt Zeiten auf.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Gemütliche Gruselkomödie unter Freunden, Nathan als Zeremonienmeister, Tavita als ruhige Autorität; kein echtes Grauen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Tavitas Notizbuch mit Uhrzeiten (nirgends ausgewertet).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,50 @@
 ---
 id: umb_door
-title: TODO
+title: Die Tür von Zimmer 9
 day: 25
-time: "23:00"
-block: 
+time: "22:30"
+block: Bewegung IV „The Door“
 strand: main
-duty: optional
+duty: skippable
+thread: umbra
 covers: [umb_door]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die Tür von Zimmer 9
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Höhepunkt des Arcs. Donnerstagnacht gehen Viktor und Rowan mit Taschenlampe und Brechstange durch Zaun und Spülküche ins Haus und hinauf. Unter Tür 9 liegt ein Streifen Lampenlicht. Rowan legt Viktor die Hand auf die Schulter, sagt „Knock“ oder „Use the bar“ – dann dreht sich innen ein Schlüssel: Mr. Grieve sitzt auf einem Feldbett im Arbeitszimmer von Professor Hale. Er erkennt Viktor an seinem Gang, lässt sie von der Schwelle schauen (über dem Schreibtisch Viktors Kinderzeichnung) und bestellt beide für Sonntag zum Leuchtturm: „Ask me then. Ask me straight.“
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+Voraussetzung (JOIN): `viktor_trust`, `umbra_entered`, `umb_lamp_seen`, kein `umb_told_tavita`, kein `umb_door_declined`, kein `viktor_cut_off`; Tag 25, 22:00–22:45 Viktor hinter der Sternwarte. Ohne Rowan geht Viktor allein (`umb_viktor_sunday`).
+
+Auf jedem Pfad (wenn die Szene läuft):
+- Viktor auf dem alten Vermessungsstein. Begrüßung je nach Vornacht: "You came. Good." (Pakt) / "You said daylight. … It isn't." / "You said leave it. … So did I. For nine years." / "You worked it out."
+- Rucksack: Taschenlampe mit halb abgeklebtem Glas, Seil, kurze Eisenstange mit flachem Ende ("From the boathouse. If it's locked, it comes off.").
+- Weg: Kamm, Zaunlücke (Gartendraht), Spülküche, Küche, Flur mit den Jacken, Treppe; oben alle Türen offen, unter der letzten ein ruhiger gelber Lichtstreifen. Viktor legt die flache Hand auf den abgegriffenen Fleck: "Somebody's done this for years."
+- Silas schließt von innen auf. Er sitzt auf einem gemachten Feldbett unter der Traufe, Sturmlaterne niedrig, die Mütze in beiden Händen. "Not my business. But it's my lock." → `silas_x_sits_in_room9`. Zu Viktor: "You've his walk. I knew it on the quay. … Your father's. He tipped his hat to this house every morning, going down to his work. Made the lads laugh. He did it anyway." → `silas_x_knew_hale` (Viktor Zeuge).
+- Zimmer 9 (nur von der Tür gesehen): schmales Arbeitszimmer unter dem Dach, neun Jahre Staub; Regale mit Grabungsberichten und gebundenen Abreibungen; eine Wand voller Inselkarten mit Nadeln und Faden (zu weit weg zum Lesen); Feldschreibtisch unter dem Fenster mit Silas' Laterne und einer kalten Messing-Öllampe mit trockenem Docht, Pfeife, Becher mit Teerand. Über dem Schreibtisch eine Buntstiftzeichnung: Mann mit großem Hut und einer Schaufel größer als er, signiert VIKTOR. "I drew that. … I was nine. I sent it in a letter." Silas: "He pinned it the day it came. Showed it to the whole house. Said the hat was wrong. Said he'd buy one like it." → `viktor_x_drawing_room9`, `rowan_x_room9_threshold`. Viktor bleibt mit den Stiefelspitzen genau auf der Schwelle; niemand geht hinein, nichts wird mitgenommen ("Nothing goes out of this room.").
+- Silas: "Sunday. After I've wound the clock. Come to the light, the both of you. … Ask me then. Ask me straight." → `umb_sunday` (Termin Tag 28, Leuchtturm, nach 09:30), `silas_x_sunday`. Er schließt Zimmer 9 mit dem blanken Schlüssel 9 vom alten Eisenring und führt beide durch die Vordertür hinaus: "You came in like thieves. You can go out like guests." Er geht selbst Richtung Trail davon.
+- Unten an der Sternwarte: "He knew on the quay. … Everyone on this island knew but me." (`viktor_x_everyone_knew`). Rückkehr 00:47 (Tag 26), Dmitris Veranda ist noch hell; `umb_door_night`, `umb_door_done`.
+
+Je nach Wahl:
+- Vor der Tür: Hand auf die Schulter (+1); „Knock.“ → Viktor klopft zweimal höflich, `umb_knocked`, Silas: "You knocked. That counts."; „Use the bar.“ → Silas von drinnen: "Don't you mark that door." `umb_bar`, silas −1, dann "Put that down, lad. It's the boathouse's".
+- Silas über Rowan: mit `umb_lied_silas` "And you told me once you'd not been out with him. … I remember what I'm told."; mit `umb_reached_ring` "you're the one reached for my ring at the fence"; nach ehrlicher Arbeit "you polished my lens and didn't use your sleeve"; nach Fassung B "Monday last you had a lamp lit downstairs while half the Commons stood on the Quad with a frying pan. … I was on the stair. I counted them."
+- An der Schwelle: schweigend daneben stehen (viktor +2, silas +1); „he has a right to be in here“ → "Aye. And I've a right to be asked." (`umb_spoke_for_viktor`; mit Lüge zusätzlich "But he didn't lie to me. You did."); „We were only looking around.“ → Lüge, `umb_lied_silas`, `umb_door_lie`, silas −2 (Akt 2: kein Schlüssel 9 von Silas); „Give him the key.“ → "No." `umb_gave_key_demand`, −1; Jacke gestehen (nur mit `umb_took`) → "Sunday. … That was well done." `umb_jacket_promised`, silas +2.
+- Ohne Jacken-Geständnis: "Nine years. You've had the key nine years." – "I have. I've kept it nine years for somebody to ask me for it. In daylight, with a reason. Not through the scullery."
+- Mit `umb_suggested_silas`: "Your friend had the right of it."
+- Unten: „Now you know he'll talk.“ ("Sunday.") / „Are you all right?“ ("No. Yes. Mm.") / bis Bungalow 5 begleiten (Viktor stellt Ed wie jede Nacht eine zweite Flasche Wasser ans Bett, "Thanks.").
+
+Nicht aufgeklärt: was Silas am Sonntag sagen wird, warum er in Zimmer 9 sitzt (nur dass er es seit Jahren tut), was auf den Karten an der Wand steht. Kein Übernatürliches; das Licht war Mr. Grieve. Hale erscheint nicht als lebendig.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Langsam aufgebaute Spannung, die in Menschlichkeit statt Schrecken auflöst; Silas trägt mit wenigen schweren Sätzen, Viktor mit dem, was er nicht sagt. Die Kinderzeichnung ist der emotionale Kern.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Sonntag (Tag 28), Leuchtturm nach dem Uhraufziehen: „Ask me straight“ – liegt in Akt 2, muss dort ausgespielt werden (Flags `umb_sunday`, `umb_door_lie`, `umb_lied_silas`, `umb_jacket_promised`, `umb_gave_key_demand`).
+- Die Karten an der Wand und Hales Berichte in Zimmer 9.
+- Viktors „Everyone on this island knew but me“.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

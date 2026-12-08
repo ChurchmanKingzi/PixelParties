@@ -1,28 +1,36 @@
 ---
 id: bt_fetch
-title: TODO
+title: Abholung zum ersten Battle-Team-Training
 day: 2
 time: "14:50"
-block: 
+block: Battle Team
 strand: spine
-duty: mandatory
+duty: skippable
+thread: battle-team
 covers: [bt_fetch]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Abholung zum ersten Battle-Team-Training
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um zehn vor drei holt einer der bekannten First-Years Rowan zum ersten Training des Battle Teams in der Great Arena ab: Nathan, Inya, Magnus oder Gideon, je nachdem, wen Rowan am meisten mag. Danach folgt direkt `bt_practice`.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ereignis von 14:50 bis 15:15, nur auf dem Campus. Begleiter ist der bekannte First-Year aus Nathan, Inya, Magnus und Gideon mit der höchsten Zuneigung (`vars.bt_with`).
+- Je nach Begleiter:
+  - Nathan: „It's ten to THREE! The BATTLE TEAM! Front row!“
+  - Inya: „I'm watching how the vice-captain sequences. You can come and be quiet next to me.“
+  - Magnus: „Four minutes ten from the Terraces to the Arena … The vice-captain logs every game.“
+  - Gideon: „One ought to see what one is aiming at. … The Tower has the good bench.“ Das ist eine klare Einladung.
+- Ankunft 14:58 in der Arena. Wer allein hineingeht, sieht das Training ohne Begleitung (`bt_enter`).
+- Ist Rowan in der Stadt oder in der Wildnis, holt ihn niemand. Dann verpasst er das Training.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurz und mitreißend, ganz in der Stimme des jeweiligen Begleiters.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

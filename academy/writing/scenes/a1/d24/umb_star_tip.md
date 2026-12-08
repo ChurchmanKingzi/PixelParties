@@ -1,28 +1,30 @@
 ---
 id: umb_star_tip
-title: TODO
+title: "Dmitris Tipp: klare Nacht"
 day: 24
 time: "07:00"
-block: 
+block: Bewegung IV „The Door“
 strand: main
-duty: mandatory
+duty: skippable
+thread: umbra
 covers: [umb_star_tip]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Dmitris Tipp: klare Nacht
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Morgen von Tag 24: Dmitri geht mit Thermoskanne und Decke zu Bett, als alle anderen aufstehen, und legt Rowan einen Satz ab: Heute Nacht ist es klar, der Astronomieklub öffnet um zehn die Sternwarte.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Tag 24, 07:00–10:00 auf dem Steg der Commons, solange `umb_star_heard` fehlt (setzt es). Die Sternennacht steht außerdem im Kalender.
+- Dmitri: "Clear tonight. All night. … The astronomy club opens the observatory at ten. I joined the club for the hours. … Bring a jacket. The hill is honest about the cold." "Good night," um Viertel nach sieben morgens. → `dmitri_x_night_person`. Dmitri wohnt in Bungalow 6.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Sanfte Nachtmensch-Komik.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `umb_star_fig` (Sternennacht)
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

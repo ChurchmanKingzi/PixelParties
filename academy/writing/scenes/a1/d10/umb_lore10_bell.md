@@ -1,28 +1,37 @@
 ---
 id: umb_lore10_bell
-title: TODO
+title: "Lore, zweite Woche: Rowan deckt Viktor"
 day: 10
 time: "08:40"
-block: 
+block: Bewegung II „Rope“
 strand: main
-duty: mandatory
+duty: skippable
+thread: umbra
 covers: [umb_lore10_bell, umb_cover]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Lore, zweite Woche: Rowan deckt Viktor
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Tag 10, zweite Lore-Stunde. Auf der Leseliste steht „compiled by Imogen Ashdown“. Beim Namensaufruf bleibt Viktors Platz leer: Rowan deckt ihn (halb wahr: Ruinenfeld; oder wahr: Krankenstation wegen des Handgelenks) oder schweigt, und Ed verplappert sich vor dem ganzen Saal.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Glocke 08:40 (`umb_lore10_bell`): hingehen → `umb_cover`; schwänzen ("One week without dead kings."). Alternativ über die Stelle „Lore & History (9:00)“ vor der Lecture Hall (08:30–09:15).
+- Handout "READING FOR WEEK TWO … compiled by Imogen Ashdown" → `ashdown_first_name` auf jedem Pfad der Stunde. `met_ashdown`, falls noch nicht.
+- Ashdown: "We have eleven centuries to cover and I have promised to stop at half past ten." … "Mr. Hale?" – Stille.
+- Mit `umb_rope_held`: "He's walking the ruins field for your class, Professor." (halb wahr) → "Is he." Sie hakt etwas ab → `umb_covered_viktor`.
+- Im Handgelenk-Fall: "Infirmary, Professor. His wrist." (wahr) → "Then he's excused." → `umb_covered_viktor`, `umb_covered_wrist`.
+- Bei Deckung: Rowan lernt `rowan_x_covered_viktor`, das auch Ashdown, Ed und Viktor wissen; Ed bewundert ihn stumm (WOW/COWBOY) und erzählt es Viktor "Twice. Once in order." → viktor +2, Vertrauensprüfung (Deckung + eine Unternehmung genügt).
+- Schweigen: Ed platzt heraus ("He's ASLEEP! He was out till fou—" bzw. "He's at the INFIRMARY! He fell out of b— he fell."); Ashdown: "Thank you, Mr. Venture." mit einem Strich, der kein Haken ist. Ed danach unter dem Hut: "Why did I say sleeping?"
+- Vortrag wiederholt: "The surface mosaics are decorative. Probably." Zweimal spricht sie von den Fliesenmachern, als hätte sie sie gemocht.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Schulkomödie mit kleinem moralischem Gewicht; Ed trägt den Lacher, Ashdown die Ironie ("Is he.").
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Ashdown weiß, dass Rowan Viktor gedeckt hat (später zu beachten).
+- Einladung zum Tagebuch, wenn das Vertrauen steht (`umb_invite`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

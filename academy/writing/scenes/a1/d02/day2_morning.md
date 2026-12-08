@@ -1,28 +1,57 @@
 ---
 id: day2_morning
-title: TODO
+title: Aufwachen und Pflichtfrühstück bei Mama
 day: 2
 time: "07:00"
-block: 
+block: Frühstück
 strand: spine
-duty: optional
+duty: mandatory
 covers: [day2_morning, day2_breakfast]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Aufwachen und Pflichtfrühstück bei Mama
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan wacht im Bungalow neben Nathan und Baylee auf; Nathan bittet ihn, auf der Ladder-Tafel nach seiner Zeile zu sehen, weil er es selbst nicht kann. Mamas Glocke holt alle Commons zum Pflichtfrühstück in Bungalow 1. Dort beruhigt Rowan den panischen Nathan auf eine von drei Arten. Danach gehen die Commons gemeinsam den South Walk hinauf zum Quad (Überblendung direkt in `or_board`).
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+**Auf jedem Pfad:**
+- Tag 2 ist ein Dienstag. Im Bungalow tickt der Deckenventilator bei jeder vierten Umdrehung. Nathans Bett ist „a landslide of blanket“, Baylees ist schon gemacht: Baylee steht jeden Morgen um halb fünf auf (`baylee_1`).
+- Nathan kann seine eigene Ladder-Zeile nicht ansehen und schickt Rowan vor (`nathan_x_cant_look`). Den Tagesplan hat er von Mama: 07:45 die Tafel („It counts from today!“), 09:00 Orientation in der Lecture Hall, 11:00 Touren ab dem Brunnen.
+- Mamas Glocke: einmal, aus Messing, „with twelve years of authority behind it“, also ist Odalys seit zwölf Jahren Hausmutter. Frühstück ist Hausregel und Pflicht („BREAKFAST! Nobody skips it!“). Ort ist die Küche in Bungalow 1 (`commons_kitchen`).
+- Essen: Kaffee, gebratene Kochbananen, schwarze Bohnen, Rührei aus einer Pfanne „the size of a car tire“, warmes Brot, Honig („Old bees. They don't do names.“).
+- Am Tisch sitzen alle Commons-First-Years außer Viktor und Dmitri. Freddie ist nicht da, sie gehört zum Tower. Viktor ist „out before the sun, again. Up a mountain“; für ihn steht ein Teller unter dem Geschirrtuch. Nathan: „He said there's a path past the waterfall!“
+- Dmitris Becher steht umgedreht. Er kommt um 07:20 im langen schwarzen Mantel („I've come to investigate the rumor.“ … „Confirmed. It's bright, and everyone's loud.“). Alle am Tisch bezeugen `dmitri_x_no_mornings`.
+- Figurenmomente:
+  - Hedda fragt, ob die Eier vom Hof oder aus der Fabrik kommen, und isst dann alle.
+  - Trixie will wissen, wie die Bienen heißen.
+  - Ed fragt, was im schlimmsten Fall bei einer niedrigen Zeile passiert. Odalys: „He climbs.“ Ed schreibt es auf und unterstreicht es doppelt.
+  - Inya baut eine Mauer aus Toast, ihr Knie wippt („Rabbits don't get nervous. They get ready.“).
+  - Livvie behauptet, schon gegessen zu haben. Mama legt ihr zwei Eier hin, und der Teller ist leer (`livvie_7`).
+  - Maisie sucht ihren Schraubenschlüssel; Tomi gibt ihn zurück, „free of charge, this once“.
+  - Fiona: „Today something ends. … Breakfast, mostly.“
+  - Leona liest einen Krimi (der Täter steht auf Seite vierzig), Sammy beugt sich vor und gibt vor, das Buch zu kennen.
+  - Tobias isst seinen Teller von links nach rechts und dann Freyas Kruste (`tobias_x_counts_meals`).
+  - Freya: Frühstück bei Tageslicht ist bei ihr daheim ein Feiertag.
+  - Rana sitzt mit einem Notizzettel am Ende der Bank („Some of us want to see it before it sees us.“) und geht allein voraus.
+- Tomi verkauft Nathan die erste Hälfte eines Gerüchts über „that old house up on the ridge, behind the library“: seit Jahren zu, jetzt eingerüstet, „a whole class went up there one night and never came down“. Die zweite Hälfte kostet eine Münze; Nathan zahlt, versteht aber hinterher nichts. Odalys: „Tomi. Not at my table.“
+- Baylee schiebt Rowan wortlos einen Becher Kaffee hin, Henkel zu ihm gedreht (`baylee_x_leaves_coffee`).
+- Hausregel um 07:26 (`odalys_x_house_rules`): „Up the hill, all of you, together, as one house! Nobody wanders off, and nobody looks at that board alone.“
+- Der Weg führt über den South Walk an den Werkstätten vorbei. Rana ist weit vorn, Dmitri weit hinten („I'll follow at the speed of coffee“). Vor der Tafel gibt es kein freies Laufen. Flags `pp_day2_note`, `d2_breakfast_done`.
+
+**Wahl** bei Nathans Angst („What if I'm a hundred and forty-FOUR“), ohne Flags:
+- „Then the only way is up.“ → Nathan +1. Ed hat „ONLY UP“ schon mitgeschrieben.
+- „Eat your eggs. The board can wait ten minutes.“ → Odalys +1 („This one listens.“).
+- Schweigend Kaffee trinken → Baylee +1 („Good coffee.“ / „Yup.“).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein warmer, lauter Morgen am langen Tisch, als Ensemble-Komödie: Jede Figur bekommt einen kurzen Charakter-Beat. Odalys trägt die Szene im Kommandoton, Nathans Nervosität vor der Tafel ist der rote Faden.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Tomis Umbra-Gerücht: Die zweite Hälfte bleibt ungesagt. Nathan greift es auf der Tour wieder auf (`or_umbra`), es führt in Arc 1.
+- Viktors frühe Ausflüge und der Pfad hinter dem Wasserfall.
+- Baylees Kaffeebecher als wiederkehrende Geste.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

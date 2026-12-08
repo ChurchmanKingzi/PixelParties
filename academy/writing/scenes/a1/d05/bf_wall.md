@@ -1,28 +1,32 @@
 ---
 id: bf_wall
-title: TODO
+title: Das Singen durch die Bretterwand
 day: 5
 time: "19:40"
-block: 
+block: Bonfire Mixer
 strand: spine
-duty: mandatory
+duty: skippable
+thread: bonfire
 covers: [bf_wall]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Das Singen durch die Bretterwand
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Wer dem Mixer fernbleibt und in den Commons ist, hört die ganze Reihe am Feuer singen, schief dirigiert. Rowan geht doch noch hinunter oder bleibt, wo er ist.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ereignis Tag 5, 19:40–22:10, nur wenn Rowan noch bei keinem Beat war (`!bf_attended`) und sich in Bungalow 7, auf der Reihe, in Küche, Waschküche oder am Ufer der Commons aufhält. Einmalig (`bf_wall_heard`). Bibel: „he hears the row singing through the plank wall“.
+- Zwei Fassungen: in Bungalow 7 durch die Bretterwand, sonst vom Ende der Bucht mit orangem Schein auf dem Wasser.
+- „Go down after all“: Rowan geht zur Pit, „Nobody asks where you've been. Somebody moves up on a log.“ → `bf_attended`; die noch fälligen Beats folgen.
+- „Stay where you are“: `bf_stayed_away`; „when it stops it is somehow louder.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Melancholisch-weich, ein kurzer Moment des Abseitsstehens ohne Vorwurf.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `bf_stayed_away` wird (noch) nirgends aufgegriffen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,36 @@
 ---
 id: umb_hearing
-title: TODO
-day: 9
+title: Anhörung bei der Kanzlerin
+day: 9-26
 time: "08:30"
-block: 
+block: Arc 1 Nebenszenen
 strand: main
-duty: optional
+duty: skippable
+thread: umbra
 covers: [umb_hearing]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Anhörung bei der Kanzlerin
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Morgen nach einer Nacht, in der Rowan auf dem Nordkamm erwischt wurde, holt ihn ein Ratsläufer ins Büro der Kanzlerin. Sie liest aus dem Buch des Proctors vor und fragt, wer dabei war: „Nobody“, „Viktor Hale“ oder „I'd rather not say“. Den Namen Hale spricht sie das ganze Gespräch über nicht aus.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Auslöser `umb_caught` (erster Morgen danach, 08:30–12:00). ACHTUNG: `umb_caught` wird im gesamten Code nirgends gesetzt – die Szene ist derzeit unerreichbar (ebenso `umb_hearing_after`).
+- Büro: oben im Hauptgebäude, dunkles Holz, marineblaues Leder, Fenster zum Quad; auf dem Schreibtisch nur Löschblatt, Messing-Schiffsuhr und eine Karte in Kunstharz. Ihr Stuhl ist zum Quad gedreht, weg von den Nordfenstern (`vicar_7`). Rowans Stuhl ist niedriger.
+- "Sit down, Mr. Vance. You are in trouble. That is commoner in this room than I would like. … The proctor's book says you were on the north ridge after dark. You told him so yourself, which I note. … Umbra House is under works and closed to students. That is the whole of the position." (`vicar_dislike_3`)
+- „Nobody.“ → formelle Verwarnung `umb_warned`; war Viktor dabei (`vars.umb_caught_with` oder aus den Nachtgängen geschlossen), weiß sie, dass Rowan lügt (`umb_hearing_nobody`, vicar −1).
+- „Viktor Hale.“ (nur wenn er dabei war) → ihr Stift stoppt, "Mr. —" bricht sie ab; "You may go." → `viktor_warned`, `viktor_cut_off`, `umb_hearing_named`.
+- „I'd rather not say.“ → "Honesty about your silence is still honesty" → `umb_warned`.
+- Ohne Namensnennung: "Keep off the ridge. There is scaffolding up; it is unsafe. That is the position." Rowan merkt auf der Treppe: Sie hat den Namen nie gesagt → `vicar_x_wont_say_hale`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kühle Autorität, sehr kontrolliert; die Spannung liegt im unausgesprochenen Namen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Der fehlende Auslöser `umb_caught` (naheliegend wäre Tavitas Bucheintrag aus `umb_gorge`, `umb_tavita_wrote`, oder `umb_told_tavita`).
+- Eine zweite Verwarnung wäre "a different conversation, in a less comfortable chair".
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

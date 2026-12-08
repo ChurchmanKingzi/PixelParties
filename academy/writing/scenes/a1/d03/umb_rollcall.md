@@ -1,28 +1,43 @@
 ---
 id: umb_rollcall
-title: TODO
+title: Namensaufruf bei Professor Ashdown
 day: 3
 time: "09:00"
-block: 
+block: Bewegung I „Closed“
 strand: main
-duty: optional
+duty: skippable
+thread: umbra
 covers: [umb_rollcall]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Namensaufruf bei Professor Ashdown
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Erste Lore-Stunde: Professor Ashdown ruft die Namen auf Papier auf. Bei „Hale“ stockt ihr Bleistift einen Atemzug lang, „Hale, V.“, und aus der hintersten Ecke antwortet Viktor „Present“, ohne dass sie aufsieht. Rowan beobachtet sie, beobachtet Viktor oder schreibt mit; danach ein guter Vortrag über tote Könige, Flavor text als Beweismittel und eine Folie vom Ruinenfeld. Wer zu spät kommt, sitzt allein mit Viktor in der letzten Reihe.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+Auf jedem Pfad, wenn die Szene läuft:
+- Ashdown führt als Einzige ein Papierregister, jede Woche ("You'll find I'm the only one who does."); Feldweste, Bleistift im Haarknoten und ein zweiter hinterm Ohr. 38 Leute im Saal (Rowan schreibt als Einziger von Hand).
+- Reihenfolge im Register (kanonisch): Abernathy ("HERE!", Nathan), Al-Sayed (Noor, "Present" auf die halbe Sekunde), Bell, Blackwood, Fullington, Hale, Halvorsen (Baylee, antwortet eine Zeile zu spät und dann laut noch einmal), Helical …, Vance.
+- Bei „Hale“ hält ihr Bleistift einen Fingerbreit über dem Papier an; „Hale, V.“; Viktor sitzt in der hintersten Ecke, sie sieht als Einzige bei ihm nicht auf und liest den nächsten Namen zu schnell. Nach der Stunde ist Viktors Platz leer, niemand hat ihn gehen sehen.
+- Vortragszitate: "Flavor text is evidence. Weigh it like evidence. The Founder's tales are evidence too. Of what the Founder believes." · "The surface mosaics are decorative. Probably. That's the published view, and it's the one in the exam." · "The island keeps its own counsel. So should a good historian, until she has two sources." Folie: Mosaik vom Ruinenfeld, eine Figur mit breitem Hut und Stab. Trixies Käfer entkommt, Hedda fragt nach dem Fisch.
+- Setzt `umb_lore_attended`, `umb_rollcall_done`; Ende 10:31 am Quad.
+
+Je nach Wahl:
+- Ashdown beobachten → `umb_rc_ashdown`, Rowan lernt `ashdown_x_hale_pause` (pünktlich) bzw. `ashdown_8` (zu spät: sie sieht nur zur Rückreihe, wenn Viktor wegsieht).
+- Viktor beobachten → `umb_rc_viktor`, `viktor_x_watches_ashdown` (er sieht sie an "the way you'd take a bearing on a landmark").
+- Mitschreiben → `umb_rc_notes`, `rowan_x_handwritten_notes`; Ashdown bemerkt den einen Bleistift (TELL an Ashdown) und Rowan sieht `ashdown_8`.
+- Zu spät (`umb_lore_late`, Bleistiftpunkt): Kennt Rowan Ed und Viktor, erzählt Ed auf den Stufen "She said Viktor's name like it was HOT" → `ashdown_x_hale_pause`.
+
+Wissen: Viktor wird hier nicht vorgestellt (kein `met_viktor`). Warum Ashdown stockt, bleibt offen; niemand erklärt den Namen.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Trocken-komische Unterrichtsszene, die Ashdown trägt (knapp, klug, warm wider Willen); die eine Pause beim Namen ist der einzige Schatten und wird nicht kommentiert.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Ashdowns Reaktion auf den Namen Hale (wieder in `umb_field`, `umb_ashdown_after`).
+- Viktor beobachtet Ashdown; Auflösung über das Tagebuch („Imogen“, `umb_journal`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

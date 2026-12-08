@@ -1,28 +1,32 @@
 ---
 id: or_fetch
-title: TODO
+title: Nathan oder der Wagen holt Rowan zur Tour
 day: 2
 time: "11:11"
-block: 
+block: Campus-Tour
 strand: spine
-duty: mandatory
+duty: branch
+thread: orientation
 covers: [or_fetch]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Nathan oder der Wagen holt Rowan zur Tour
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Sicherheitsnetz für den Tourstart: Ist Rowan um 11:10 nicht auf dem Quad-Gelände, holt ihn auf dem Campus Nathan („Tavita won't start! … he's just standing at the fountain like a lighthouse“) und außerhalb ein Elektrowagen der Academy. Danach beginnt die Tour am Brunnen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Flag `or_fetched`. Tavita weist am Brunnen darauf hin, dass alle in der Sonne gewartet haben (Tavita −1).
+- Hat Rowan den Saal verpasst, sagt Nathan: „The hall was yours to miss. The tour isn't.“ Rowans Gedanke: „Apparently the tour is not optional.“
+- Nathan kostet 10 Minuten, der Wagen 20.
+- Weil der Saal direkt in die Tour übergeht, greift die Szene im aktuellen Ablauf kaum.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Komisch-gehetzt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

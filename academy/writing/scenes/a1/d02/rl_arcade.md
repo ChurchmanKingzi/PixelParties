@@ -1,28 +1,31 @@
 ---
 id: rl_arcade
-title: TODO
+title: Rallye-Station Marble Run in Coin-Op Cove
 day: 2
 time: 
-block: 
+block: Rallye
 strand: spine
 duty: optional
+thread: rally
 covers: [rl_arcade]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Rallye-Station Marble Run in Coin-Op Cove
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+In Gus' Spielhalle steht ein neuer Automat, „MARBLE RUN“, mit drei Kartenrätseln hintereinander. Jedes muss in einem Zug gelöst werden. Sind alle drei geschafft, fällt die türkise Murmel aus dem Schlitz.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Gus Pallino (`met_gus`) baut jedes Jahr eine neue Station. Wynn führt die Zeiten und Graphen.
+- Geschaffte Rätsel bleiben geschafft; ein Fehler wiederholt nur das aktuelle Rätsel und kostet +15 Minuten.
+- Belohnung: türkise Murmel, eine Karte aus Gus' Erstauflagen-Karton. Ohne Fehlversuch gibt es Bonus-Tokens.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, ernst, „with purpose“) und Ashton (Charme, Selbstironie, „old thing“) kommentieren jede Station als Doppelpack.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

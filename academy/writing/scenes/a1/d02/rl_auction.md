@@ -1,28 +1,39 @@
 ---
 id: rl_auction
-title: TODO
+title: Ox' Fischauktion um sechs
 day: 2
-time: 
-block: 
+time: "18:00"
+block: Rallye
 strand: spine
 duty: mandatory
+thread: rally
 covers: [rl_auction]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Ox' Fischauktion um sechs
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um 18 Uhr, nach der dritten Murmel, ruft die Glocke alle Teams in die Fischhalle. Tomasz „Ox“ Wierzbicki versteigert zwei Lose, die nur mit Rally Tokens bezahlt werden: eine Kiste mit zwei Karten für die Rallye-Box und die rote Lavaglas-Murmel. Rowan bietet gegen Freya, Magnus, Inya, Livvie und Jessica. Victoria und Ashton deuten auf Wunsch den Saal.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Festes Ereignis mit einer einzigen Chance; Tokens gibt es nur hier aus. Ox (`met_tomasz`): „Rally Tokens only, no money, no favors, no grandmothers.“
+- Wahlen pro Runde: +1 bieten, +2 springen, warten, Ashton oder Victoria nach dem Saal fragen.
+- Die Bieter folgen festen Mustern:
+  - Freya nennt einmal ihre Zahl (für die Kiste drei);
+  - Magnus bietet bis zu seinem Erwartungswert;
+  - Livvie hat den Preis der Murmel berechnet (acht);
+  - Jessica bietet erst bei „going twice“;
+  - Inya bietet nur gegen Rowan.
+- Los 1 gewonnen: zwei Karten. Los 2 gewonnen: rote Murmel, die Victoria in die Hand gelegt bekommt.
+- Los 2 verloren: Die Station ist gestrichen, +15 Minuten. Ashton: „Clemmie must never know.“
+- Ohne Tokens bleibt nur Zuschauen („look rich“).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Laut, nass, komisch: eine echte Fischauktion mit Kinderspielgeld.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Clemmie, Ashtons Bezugsperson.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

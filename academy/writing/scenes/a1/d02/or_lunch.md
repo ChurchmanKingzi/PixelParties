@@ -1,28 +1,35 @@
 ---
 id: or_lunch
-title: TODO
+title: Orientierungsmittag in der Mess
 day: 2
-time: "12:26"
-block: 
+time: "12:30"
+block: Campus-Tour
 strand: spine
 duty: mandatory
+thread: orientation
 covers: [or_lunch]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Orientierungsmittag in der Mess
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Tavita bugsiert die Commons in die laute Mess. Das Mittagessen zahlt heute der Student Council. Rowan wählt einen von fünf Tischen: bei Nathan und Baylee, bei den Bungalows 2 und 3, bei Fiona, Leona und Maisie (Tavita sitzt dort), bei Rare Hall oder ganz oben beim Tower.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+**Auf jedem Pfad:**
+- Die Mess: ein gewölbter Saal, Wohnheimbanner, Reis und Fisch, „CHEF'S GAMBLE“.
+- Tavita: Frühstück, Mittag und Abendessen gibt es hier. Rare Hall und Tower haben es in den Gebühren; die Commons zahlen 4 SC pro Tablett oder essen kostenlos bei Mama. „Today's on the council.“
+- Schild: „ORIENTATION LUNCH · COURTESY OF THE STUDENT COUNCIL“.
+- Sitzordnung nach Kragen, inoffiziell: weiß oben, blau in der Mitte, grau an der Tür. Heute achtet niemand darauf.
+- Tischwahl → `vars.or_lunch_table` (Einzelheiten in `or_lunch_tables`).
+- Flag `or_lunch_done`. Um eins läutet die Glocke, und nur Rowan hört sie. Danach geht es mit `or_t2_start` weiter (13:05).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Lärm, Tabletts und Erleichterung, ein Ensemble-Moment.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

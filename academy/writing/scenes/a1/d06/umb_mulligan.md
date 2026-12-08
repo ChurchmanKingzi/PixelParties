@@ -1,28 +1,41 @@
 ---
 id: umb_mulligan
-title: TODO
-day: 6
+title: Viktor in der Mulligan
+day: 6-20
 time: "18:00"
-block: 
+block: Bewegung I „Closed“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_mulligan]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Viktor in der Mulligan
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Samstagabend in der Hafenbar The Mulligan: Über der Tür innen „J. HART · LICENSEE“, am Tresenende Viktor mit doppeltem Kaffee und Karte. Josie zerreißt seinen mit „V. HALE“ unterschriebenen Zettel, „On the house, compass.“ Hinter den Flaschen hängt eine rote Jacke mit schwarzem Kragen. Rowan fragt nach den Freigetränken, nach der Jacke (Josies „eine Frage“) – oder setzt sich schweigend zu Viktor.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+Auf jedem Pfad (wenn die Szene läuft):
+- Viktor sitzt samstags in der Mulligan: Tag 6 18:00–18:30 (vor dem Night Market), Tag 13 und 20 18:00–21:30. Doppelter schwarzer Kaffee, Karte, signiert den Zettel "V. HALE"; Josie zerreißt ihn: "On the house, compass." Viktor: "You said that on Thursday." / "You said that last week."
+- Schild innen über der Tür: "J. HART · LICENSEE" → `umb_mulligan_sign` (Schlüssel für `umb_scullery`).
+- Josie stellt sich vor (falls nötig): "Josie. It's my bar. … You're from up the hill, so it's ginger beer. I'll call it a mule if it helps." → `met_josie`. Studenten bekommen Ginger Beer.
+- Hinter den Flaschen an einem Nagel: rote Competitive-Play-Jacke, alt und gut, mit schwarzem Kragen → `umb_josie_jacket_seen`.
+
+Je nach Wahl:
+- „Why does he drink free?“ → "Because I say so, uphill kid. … Next question." → `josie_x_doubles_viktor`.
+- Jacke ansehen → Josies Regel: man hat eine Frage zum Kamm (`josie_dislike_6`). „Whose jacket is that?“ → "Mine. It was a good jacket. The house it went with closed. … They can paint it all they like." → `umb_josie_question`. „Did you know Professor Hale?“ (nur mit `umb_yearbook_seen`) → Josie läutet die Glocke zur letzten Runde, josie −2, `umb_josie_barred` (+`vars.umb_josie_barred_day`; die Bibel sieht einen Monat Sperre vor); Viktor −1, mit `viktor_trust` stattdessen −2 und "You don't ask her. Ever."; Viktor geht für den Abend. „Don't ask.“ → "Smart kid." josie +1.
+- Neben Viktor setzen (nur wenn bekannt) → "The harbor wall's eleven meters longer than the chart says." viktor +1.
+
+Nicht aufgeklärt: warum Josie Viktor freihält und wessen Haus die Jacke war (Josie war Umbra-Schülerin: erst über den Küchenplan in `umb_scullery` ableitbar; ihre eigene Geschichte gehört späteren Akten).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Hafenbar-Atmosphäre mit Shanties; Josie trägt mit trockener Härte, Viktor mit Einsilbigkeit. Witzig, aber jede Frage kostet etwas.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- J. Hart = Josie, ehemalige Umbra-Schülerin (`umb_scullery`, `josie_x_umbra_first_year`).
+- Ihre Sperre bei der Hale-Frage (Folgen in späteren Mulligan-Szenen beachten).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

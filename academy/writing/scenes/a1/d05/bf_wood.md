@@ -1,28 +1,32 @@
 ---
 id: bf_wood
-title: TODO
+title: Holz für das Feuer
 day: 5
 time: "18:00"
-block: 
+block: Bonfire Mixer
 strand: spine
-duty: mandatory
+duty: skippable
+thread: bonfire
 covers: [bf_wood]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Holz für das Feuer
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um sechs ist das Ostende der Bucht eine Baustelle: Der Holzstoß wächst, Baylee schleppt Kisten, Teobalt verteilt Holz nach seiner FIRE ROTA, Hedda schrubbt ihren sauberen Grill. Mama Odalys zählt vom Küchenfenster aus, ob jeder ein Scheit trägt, und Rowan trägt eins, zwei plus eine Kiste oder setzt sich auf den Holzstoß.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Erster Beat des Bonfire Mixers (Tag 5, Freitag), Ereignis nur an der Bonfire Pit, 18:00–18:45. Setzt `bf_wood_done` und `bf_attended`. Wer nicht an der Pit ist, verpasst den Beat.
+- Regel von Mama Odalys (seit Tag 4): „one log each“; laut Nathan zählt sie „From the KITCHEN WINDOW!“
+- Baylee (ohne `met_baylee` „Big quiet boy with a crate“) trägt zwei Getränkekisten und einen Sack Holzkohle, dritte Tour. Teobalt verteilt Scheite „like hymn books“ und teilt Leute für Donnerstag ein. Hedda: Ihr Grill bleibt sauber, nur Mais, Paprika, Zucchini; „If anybody puts a sausage on it, I will know.“ Rafa legt Spieße in schnurgeraden Reihen aus.
+- Ausgänge: `bf_log` – ein Scheit, Teobalt: „One log. On time. That's rarer than you'd think.“ `bf_log` + `bf_log2` – zwei Scheite und eine Kiste mit Baylee („Show-off.“ … „Good crate, that. Ta.“). `bf_no_log` – Rowan sitzt auf dem Holzstoß („It is down here as a woodpile. In green.“), Baylee lässt ihm ein Scheit in den Schoß fallen, Rafa bringt einen Spieß. Die Wahl wirkt in `bf_light` nach.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Geschäftiges, komisches Vorspiel. Jede Figur in einem Satz, Baylees Wortkargheit und Teobalts Ordnung als Pointen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

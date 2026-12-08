@@ -1,28 +1,31 @@
 ---
 id: umb_design_bell
-title: TODO
+title: Glocke zu Card Design
 day: 5
 time: "08:40"
-block: 
+block: Bewegung I „Closed“
 strand: main
-duty: mandatory
+duty: branch
+thread: umbra
 covers: [umb_design_bell]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Glocke zu Card Design
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Tag 5 (Freitag), 08:40: Card Design Basics im Design Lab bei Mr. Kaboom, "Bring scissors, he said." Rowan geht hin (`umb_design_class`) oder schwänzt. Ist er bis 09:00 nicht erreichbar, springt `umb_design_late` ein.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Card Design Basics: freitags 09:00–10:30 im Design Lab, Lehrer Chuck Kaboom.
+- Hingehen → `umb_design_go`, weiter in `umb_design_class`; Schwänzen → `umb_design_skip` (dann auch keine Umbra-Frage an Chuck an diesem Tag; Ersatz ab Tag 15 über die Story Hour, `umb_chuck_roof_sh`).
+- Alternative zu `umb_design_late`; ist Rowan schon im Design Lab, startet `umb_design_class` direkt.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein Satz Vorfreude, eine Entscheidung.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

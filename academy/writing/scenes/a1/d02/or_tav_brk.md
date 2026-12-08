@@ -1,28 +1,31 @@
 ---
 id: or_tav_brk
-title: TODO
+title: Tavita wartet am Arena-Treffpunkt
 day: 2
 time: 
-block: 
+block: Campus-Tour
 strand: spine
 duty: optional
+thread: orientation
 covers: [or_tav_brk]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Tavita wartet am Arena-Treffpunkt
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Während der Pause lehnt Tavita am Geländer der Great Arena. Spricht Rowan ihn an, kann er bis 12:05 mit ihm warten (dann direkt `or_meet`) oder noch einmal weggehen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Text: „Five past twelve, bro. Here. I count then, not before.“
+- Warten → die anderen trudeln ein, dann `or_meet`. „I'll be back in time.“ → „I know. I'll count you.“
+- Ist es schon 12:05, geht die Szene direkt in `or_meet` über.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Gelassen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

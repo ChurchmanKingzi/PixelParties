@@ -1,28 +1,32 @@
 ---
 id: umb_ruins_ask
-title: TODO
-day: 15-23
-time: 
-block: 
+title: Eine Lampe halten im Ruinenfeld
+day: 15-17
+time: "17:30"
+block: Bewegung III „Inside“
 strand: main
-duty: optional
+duty: skippable
+thread: umbra
 covers: [umb_ruins_ask]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Eine Lampe halten im Ruinenfeld
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Abend von Tag 15 (sonst Tag 17) sitzt Viktor mit Seil und Planrolle auf den Stufen von Bungalow 5: „Tonight. The ruins field. I need somebody to hold a lamp who won't talk to it.“ Rowan sagt zu, fragt erst, was man nachts sieht, oder lehnt ab.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur mit `viktor_trust`, `umb_rope_held` oder `umb_covered_viktor`, ohne `viktor_cut_off`, Tag 15 oder 17, 17:30–21:30 in den Commons; einmal (`umb_ruins_asked`; wer an Tag 15 ablehnt, wird an Tag 17 nicht erneut gefragt).
+- Im Handgelenk-Fall: "One hand for the pencil. One for the paper. None left for the light."
+- „What can you see at night that you can't see by day?“ → "Shadows. … Lamp on the ground, from the side, and every tile stands up out of the grass. In daylight they lie down flat and pretend to be gravel." (`umb_ruins_q`).
+- Zusage → "Ten. Behind five. … Boots. A sweater; it's cold up there by three. Nothing that rattles. Don't tell Ed." `umb_ruins_yes`, `vars.umb_ruins_day`. Absage → `umb_ruins_no`, ohne Kränkung.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Knapp, sachlich, Viktors Wetterbericht-Ton.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `umb_ruins_night`
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

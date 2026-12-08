@@ -1,28 +1,56 @@
 ---
 id: rl_finale
-title: TODO
+title: Gauntlet und Siegerehrung der Town Rally
 day: 2
-time: 
-block: 
+time: "19:20"
+block: Rallye
 strand: spine
 duty: mandatory
+thread: rally
 covers: [rl_finale]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Gauntlet und Siegerehrung der Town Rally
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Mit der fünften Murmel laufen die Herrings auf dem Market Square ein, und Petra stempelt die Zeit. Im Gauntlet verliert Ashton gegen Georgie, Victoria schlägt Sunny, und Rowan spielt eine echte Partie gegen Gideon. Bis 20:30 kommen alle Teams herein. Dann verliest der Bürgermeister die Platzierungen, Petra stellt die Island Passes aus, Rowan setzt den ersten Stempel, und Tomi tauscht übrige Tokens.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+**Auf jedem Pfad:**
+- Die Uhr steht beim Einlauf immer auf 19:20 (fünf Murmeln à 40 Minuten).
+- Gauntlet:
+  - Tisch eins: Ashton gegen Georgie Santa, „National under-sixteens champion. Fourteen years old“. Ashton verliert fest, spielt aber besser, als er zugibt („Tell no one. I have a reputation.“).
+  - Tisch zwei: Victoria gegen Sunny. Victoria gewinnt fest („I should like Pippa to write that on a card.“).
+  - Tisch drei: Rowan gegen Gideon, echt gespielt. Jedes verlorene Brett kostet +15 Minuten.
+- Gideon kennt Rowans Placement-Spiele „since yesterday“. Rowan gewinnt („How resourceful.“) oder verliert („I learned more than I expected.“); Gideon schreibt es in sein Notizbuch.
+- Platzierung: fehlerfrei ist Platz eins möglich, mit bis zu drei Fehlversuchen und Gauntlet-Sieg bleibt Rowan vorn. Preise:
+
+| Platz | Preis |
+|---|---|
+| 1 | 3 Booster, 60 SC, eine Kartenhülle |
+| 2 | 2 Booster, 30 SC |
+| 3 | 1 Booster, 25 SC |
+| 4–6 | 1 Booster |
+| 7–12 | 15 SC |
+
+- Bei Platz eins ruft Tomi „ELEVEN TO ONE!“, und Ashton muss „Clemmie a second letter“ schreiben.
+- Island Pass von Petra Nyqvist (`met_petra`, `petra_1/2/7`, Flag `pass_got`): Das Heft ist aus einem fehlgedruckten Kartenbogen gefaltet. Cover nach Wahl (`vars.rl_cover`): Tarleinn the Traveler, Nicolas the Hidden Alchemist, Treasure Huntress Semi oder schlicht. Der erste Stempel kommt aus der Bude am Market Square; volle Seiten zahlen sich im Town Hall aus, für ferne Seiten braucht man Wilf Kettering's Karren.
+- Übrige Tokens tauscht Tomi gegen Glass Marble (2), Tiny Lighthouse (3), Lava Glass Shard (4) oder 3 SC pro Stück.
+- Abschluss:
+  - Flags `rl_done` und `town_shops_open`; Victoria und Ashton folgen nicht mehr. Das Rallye-Deck „Town Rally“ und alle gewonnenen Karten gehören jetzt Rowan.
+  - Victoria +2 und Ashton +2. Victoria: „Thank you for telling me the plan.“ Ashton: „Herrings forever, or at least until breakfast.“
+  - Mama hält am Rallye-Abend das Essen warm, bis 22:00.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein triumphaler, warmer Abend auf dem Marktplatz, der vom Kupfer- ins Blaulicht übergeht. Gideons Partie ist der ernste Kern, Victorias Sieg der rührende Moment.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Die Rivalität mit Gideon (sein Notizbuch).
+- Ashtons verborgene Stärke („better than he wanted anyone to see“).
+- Georgie als Nationalmeisterin.
+- Island Pass: Stempelsammlung, Wilfs Karren.
+- Victoria und Ashton als Freunde; Clemmie.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

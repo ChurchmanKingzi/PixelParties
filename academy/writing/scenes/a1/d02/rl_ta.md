@@ -1,28 +1,30 @@
 ---
 id: rl_ta
-title: TODO
+title: Ashton während der Rallye
 day: 2
-time: 
-block: 
+time: "16:00"
+block: Rallye
 strand: spine
 duty: optional
+thread: rally
 covers: [rl_ta]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Ashton während der Rallye
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Während der Rallye kann Rowan Ashton jederzeit ansprechen. Er tippt auf den Gastgeber einer offenen Station, plaudert oder öffnet den Deck-Editor.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Wahlen: Hinweis zur nächsten Murmel, Charakterzeile (`AT_CHAR`), „Let's look at the deck.“ (Deckbau), „Come on.“ („I'll supply the charm.“).
+- Nach der Rallye: „Victory … goes straight to the knees.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Selbstironischer Charme.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

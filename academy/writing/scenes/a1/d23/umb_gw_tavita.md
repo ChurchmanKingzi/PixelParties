@@ -1,28 +1,30 @@
 ---
 id: umb_gw_tavita
-title: TODO
+title: Somebody's ghost owes me a night's sleep
 day: 23
 time: "07:30"
-block: 
+block: Bewegung III „Inside“
 strand: main
-duty: mandatory
+duty: branch
+thread: umbra
 covers: [umb_gw_tavita]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Somebody's ghost owes me a night's sleep
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach Fassung B geht Tavita am Morgen mit seinem Kaffee an Rowan vorbei, ohne stehen zu bleiben: „Somebody's ghost owes me a night's sleep.“
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Tag 23, 07:30–12:00 in den Commons oder auf dem Quad, nur mit `umb_ghost_was_us`; `umb_gw_tavita_done`.
+- Tavita ahnt (ohne es auszusprechen), dass Rowan mit dem Licht zu tun hatte; er meldet nichts.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein Satz, gutmütig und wissend.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Tavitas stilles Wissen (wenn Rowan später auffliegt, beachten).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

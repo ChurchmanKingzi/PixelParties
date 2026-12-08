@@ -1,28 +1,37 @@
 ---
 id: bf_round
-title: TODO
+title: Die Muschel geht noch einmal herum
 day: 5
 time: "21:55"
-block: 
+block: Bonfire Mixer
 strand: spine
-duty: mandatory
+duty: skippable
+thread: bonfire
 covers: [bf_round]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die Muschel geht noch einmal herum
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach der Geistergeschichte wandert die Muschel schneller durch die Dunkelheit: Livvie, Rana, Jessica, Ashton, Freddie, Trixie. Dann kommt sie zu Rowan, und er erzählt eine wahre Sache, gibt sie weiter, lügt oder erzählt Nathans Geschichte statt seiner eigenen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ereignis an der Bonfire Pit, Tag 5, 21:55–22:10 (oder direkt nach `bf_ghost`); setzt `bf_round_done`, `bf_attended`; danach `bf_embers`.
+- Livvie: Ihr Bruder Danny ist neun und verkauft seine Zeichnungen für eine Münze, „He sold out our whole street.“ Rana hält die Muschel eine Sekunde und gibt sie wortlos weiter. Jessica nach fast einer Minute: „I like being asked.“ Ashton: „I've never once been the one who was left.“ – alle lachen, weil es wie ein Witz klingt; Rowan lacht nicht (Ashton +1, sein Lächeln verrutscht kurz) oder lacht mit. Freddie erzählt wieder die Oktopus-Geschichte, Trixie von Florence.
+- Rowans Muschel (Fakt `rowan_x_shell_story` je nach Flag):
+  - `bf_shell_light`: Tante Dee lässt unten im Waschsalon das Licht an, bis er heimkommt; Fiona wird ganz still; Odalys: „Now we know who to write to.“ (+2)
+  - `bf_shell_phone`: Er hat das Spiel auf einem Handy mit Sprung zwischen den Faltschichten gelernt, Top Ten online, nie an einem echten Tisch vor Leuten gespielt; Inya +1, Rana hört auf, ihr Deck zu drehen.
+  - `bf_shell_pass`: wie Rana weitergeben; Odalys: „Also an answer.“ Rana +1.
+  - `bf_shell_lie`: Trockner, der einen Hochzeitsanzug frisst und gebügelt zurückgibt; Hedda: „That is NOT TRUE.“ Odalys nimmt die Muschel: Lügen gehören an den Kartentisch (−2, Hedda −1).
+  - `bf_shell_nathan`: Nathans vier verlorene Socken auf der Fähre; Baylee: „Not yours to tell.“ (Nathan −1, Baylee −1).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Leise, intim, mit kleinen Stichen unter Lachern. Die Muschel als Prüfung, was Rowan von sich zeigt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Ashtons Satz („never the one who was left“) bleibt unerklärt.
+- Livvies Bruder Danny.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

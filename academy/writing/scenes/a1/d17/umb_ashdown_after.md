@@ -1,28 +1,37 @@
 ---
 id: umb_ashdown_after
-title: TODO
-day: 17
+title: Was in Konservierung liegt
+day: 17-19
 time: "10:30"
-block: 
+block: Bewegung III „Inside“
 strand: main
-duty: mandatory
+duty: skippable
+thread: umbra
 covers: [umb_ashdown_after]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Was in Konservierung liegt
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Weil Rowan nach Hales Bericht gefragt (Tariq hat es gemeldet) oder sie auf dem Feld nach Hale gefragt hat, hält Ashdown ihn an – nach Lore auf dem Quad an Tag 17 oder in ihrer Sprechstunde. Sie sagt den ehrlichsten Satz ihrer Woche: manches liege in Konservierung, weil es zerbrechlich sei, manches, weil die Menschen es sind. Rowan fragt sanft nach, lässt es, oder nennt Viktors Namen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Auslöser `umb_tariq_told` oder `umb_ashdown_hale`. Tag 17 10:30–11:30 auf dem Quad vor der Lecture Hall (sie trägt einen Holzkasten Dias), sonst Tag 17–19 Sprechstunde Faculty Wing 14–17 ("Shut the door. … No. Leave it open. Sit."). Einmal (`umb_ashdown_after`).
+- Narbe am linken Handrücken sichtbar (`ashdown_4`).
+- Je nach Auslöser: "Mr. Tariq is very conscientious. He tells me when anyone asks for anything from that shelf." bzw. "You asked me a question at the field section. In front of half the section."
+- Kern: "Some things are in conservation because they are fragile. Some because the people are. … That is not a threat. It's the most honest sentence I've said this week."
+- „Was he your friend?“ (nur mit Tagebuch und Kenntnis des Vornamens Imogen) → ihre linke Hand schließt sich über der Narbe; "That's outside the syllabus." … "He was my teacher." → `ashdown_x_hale_teacher`, +1.
+- „I'll leave it.“ → "Thank you." +1. „What people?“ → "I said a sentence. I didn't say a footnote."
+- „Viktor Hale is in your class.“ → "Yes. … Mr. Hale is in my class." ashdown −1, `umb_named_viktor_ashdown`. Auf dem Quad hört Ed alles mit und erzählt es Viktor → viktor −2 (mit Vertrauen) bzw. −1; in der Sprechstunde erfährt Viktor nichts.
+- Abschied: "Two pencils next Wednesday, Mr. Vance." bzw. "Office hours are for the reading list. Bring me a question from it next time."
+- Ashdown weiß nun, dass Rowan Hale nachspürt. Ihre Rolle (Zeitnehmerin an der Schwelle) wird nicht erzählt.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Leise, kontrollierte Trauer hinter Strenge; Ashdown trägt, sieht Rowan kaum an. Kein Drama, nur ein Satz zu viel.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Hale war Ashdowns Lehrer; was sie „hielt“ und woher die Narbe stammt, bleibt für spätere Akte.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

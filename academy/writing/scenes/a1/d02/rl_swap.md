@@ -1,28 +1,31 @@
 ---
 id: rl_swap
-title: TODO
+title: Rallye-Station Deck-Tausch bei Josie
 day: 2
 time: 
-block: 
+block: Rallye
 strand: spine
 duty: optional
+thread: rally
 covers: [rl_swap]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Rallye-Station Deck-Tausch bei Josie
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Vor der geschlossenen Mulligan (dienstags Ruhetag) sitzt Josie auf einer Kiste. Sie spielt Rowans Rallye-Deck, Rowan ihr Kneipen-Deck. Schlägt er sein eigenes Deck, bekommt er die orange Murmel.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Josie (`met_josie`) nennt Rowan „uphill kid“. Versuche sind unbegrenzt, jeder Fehlversuch kostet +15 Minuten.
+- Bei Sieg: orange Murmel und eine Karte aus Josies Schuhkarton.
+- Victoria: „There is a great deal of beer in them.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, ernst, „with purpose“) und Ashton (Charme, Selbstironie, „old thing“) kommentieren jede Station als Doppelpack.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

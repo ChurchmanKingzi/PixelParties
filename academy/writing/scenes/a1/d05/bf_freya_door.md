@@ -1,28 +1,31 @@
 ---
 id: bf_freya_door
-title: TODO
+title: Mit Freya die Reihe hinauf
 day: 5
-time: 
-block: 
+time: "22:10"
+block: Bonfire Mixer
 strand: side
-duty: optional
+duty: skippable
+thread: freya-nights
 covers: [bf_freya_door]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Mit Freya die Reihe hinauf
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach der Glut geht Rowan mit der nüchternen Freya die Bungalow-Reihe hinauf, sie trägt ihre Schuhe in der Hand. Auf den Stufen von Bungalow 2 sitzt sie aus Gewohnheit einen Atemzug lang, dann folgt die erste Nacht bei ihr.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur aus `bf_embers` mit `bf_freya_invite` (Einladung in `bf_dance_freya` angenommen; ohne Route).
+- Unterwegs leuchtet irgendwo am Strand Heddas und Trixies Mottenlaken „like a small cinema“ (die beiden machen bis zum Morgen Motten, darum ist Bungalow 2 frei).
+- Setzt `freya_v1`, `freya_v2`, `freya_invited`, `vars.freya_visits` +1, `vars.freya_day` = 5; Hedda und Trixie wissen, dass Freya mit Rowan flirtet (`freya_x_flirting_rowan`). Danach direkt `freya_night` (erste Nacht, siehe dort).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurze, ruhige Brücke; Erwartung ohne Worte, Freya gelassen und nüchtern.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

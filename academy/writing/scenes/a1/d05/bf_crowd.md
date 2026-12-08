@@ -1,28 +1,34 @@
 ---
 id: bf_crowd
-title: TODO
+title: Die anderen Wohnheime kommen
 day: 5
 time: "19:20"
-block: 
+block: Bonfire Mixer
 strand: spine
-duty: mandatory
+duty: skippable
+thread: bonfire
 covers: [bf_crowd]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die anderen Wohnheime kommen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Gegen halb acht füllt sich die Bucht: Marit kommt mit Laterne die Düne herunter, Sunny tropfend aus dem Meer, Victoria mit Spitzenschirm, Jessica „to see how the other half lives“, Ashton verteilt Rosen. Freya findet die vier Flaschen und nimmt gleich die ganze Kiste.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ereignis an der Bonfire Pit, Tag 5, 19:20–20:15; setzt `bf_crowd_done`, `bf_attended`.
+- Marit-Auftritt (ohne `date_marit_entrance`): Papierlaterne über dem Kopf, „**BEHOLD!** The COMMONS FIRE!“; Cas (Schal, ausgestecktes Mikrofon) kommentiert den Abstieg. Mit Marit-Date ist der Auftritt schon gespielt (`date_marit_dune`); dann verbeugt sie sich dreimal und sieht beim dritten Mal Rowan an.
+- Sunny kommt direkt aus dem Meer und dampft am Feuer. Victoria kommt an Pippas Arm (ohne Pippa-Date) oder allein, öffnet einen Spitzenschirm gegen die Funken; Ophelia setzt sich „zufällig“ zwei Stämme hinter sie und sieht sie nicht an (`victoria_x_parasol`, `ophelia_x_two_logs`).
+- Jessica in Seide, Schwalbenanhänger: „I shall stay for one song.“ Ashton verteilt Rosen an Sunny, Victoria (in den Schirmgriff), Marit und Jessica.
+- Freya nimmt die Kiste mit den vier Flaschen („I am everybody“); Hedda: ein Glas Wasser pro Flasche, „I am COUNTING“ (`hedda_x_minds_freya`).
+- Wahl: Rose von Ashton (`bf_rose`, hinters Ohr, „Best-dressed man in the Commons. Low bar“), Marit loben (nur ohne Date-Auftritt; „I practiced on the dune for twenty minutes. Don't tell.“ und laut: „The Wildcard says it was PROPER!“), Jessica fragen („Sandy … I had not expected the sincerity.“) oder Freya auf die Kiste ansprechen (sie rückt einen Zoll, trinkt das Wasser, das Rowan weiterreicht).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Großes Ensemble im Vorbeigehen, jede Figur mit einem Auftrittsbild. Leicht, festlich, ein bisschen Theater.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Marit nennt Rowan hier schon „the Wildcard“; den Spitznamen gibt ihm Tomi erst später am Abend in `bf_duels`.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

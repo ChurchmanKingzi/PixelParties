@@ -1,28 +1,33 @@
 ---
 id: bf_light
-title: TODO
+title: Mama Odalys zündet das Feuer an
 day: 5
 time: "18:45"
-block: 
+block: Bonfire Mixer
 strand: spine
-duty: mandatory
+duty: skippable
+thread: bonfire
 covers: [bf_light]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Mama Odalys zündet das Feuer an
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Mama Odalys kommt mit Küchenstreichhölzern aus der Küche und zündet den Holzstoß an, wie seit zwölf Jahren. Sie zählt Scheite und Gesichter, Teobalt notiert die Minute, und dann geht sie zurück, um die Nachzügler zu füttern: „Nobody drinks before they eat.“
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ereignis an der Bonfire Pit, Tag 5, 18:45–19:20; setzt `bf_light_done`, `bf_attended`. Kommt Rowan bis 18:50: „A quarter to seven“; später „Nearly seven, and late“.
+- Odalys: „Twelve years I light this fire. Twelve years nobody burns down … I say who stands where.“ Mit `bf_no_log`: „Eighteen of you. Seventeen logs.“ (−1 Zuneigung); mit `bf_log`: „Eighteen of you. Eighteen logs … nobody owes me anything but dishes.“; ohne `bf_wood`: „Everybody carried one log? Good.“
+- Teobalt bis 18:50: „Six forty-nine. Four minutes.“ (Abweichung vom Plan, „Nobody wrote it down for them“); später: „Late … You can't put a stew on a rota. I've tried.“
+- Odalys kommt um halb acht mit dem Topf wieder; Hausregel „Nobody drinks before they eat. Nobody.“
+- Wahl ohne Flag: anbieten, den Topf zu tragen („Nobody carries my pot … Ask again next year.“, Wangentätscheln), Hände wärmen, oder Baylee nach den Kisten fragen (Saft, Cola, Ginger Beer und „Four bottles at the bottom. Not mine.“ – die findet Freya in `bf_crowd`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Feierlich-mütterlich mit Augenzwinkern; Odalys trägt den Moment, Teobalt ist gerührt von einer Uhrzeit.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

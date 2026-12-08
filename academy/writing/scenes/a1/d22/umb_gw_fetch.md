@@ -1,28 +1,30 @@
 ---
 id: umb_gw_fetch
-title: TODO
+title: Nathan holt Rowan ab
 day: 22
 time: "21:50"
-block: 
+block: Bewegung III „Inside“
 strand: main
-duty: mandatory
+duty: skippable
+thread: umbra
 covers: [umb_gw_fetch]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Nathan holt Rowan ab
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um kurz vor zehn steht Nathan mit Pfanne, zwei Decken und einer knisternden Tüte im Bungalow: „The ghost won't wait! Probably!“ Rowan kommt mit oder geht schlafen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Tag 22, 21:50–22:20 in den Commons, wenn Fassung B nicht gewählt ist.
+- „Coming.“ → `umb_ghost_watch`. „I'm going to bed, Nathan.“ → `umb_gw_skip`; Nathan: "I'll tell you everything. I'll do the voices." (→ `umb_gw_tell`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein Lacher, kurz.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

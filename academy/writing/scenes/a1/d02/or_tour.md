@@ -1,28 +1,34 @@
 ---
 id: or_tour
-title: TODO
+title: Tour-Steuerung und Pause bis zur Arena
 day: 2
 time: "11:00"
-block: 
+block: Campus-Tour
 strand: spine
 duty: mandatory
+thread: orientation
 covers: [or_tour, or_break]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Tour-Steuerung und Pause bis zur Arena
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Die Commons-Tour mit Tavita ist eine Zwischenszene in zwei Etappen: von 11:00 die Quad-Runde und die Arkade, ab 12:05 Arena bis Tor. `or_tour` schaltet die jeweils nächste Station durch. Nach der ersten Etappe entlässt Tavita die Gruppe in eine freie Pause (`or_break`): Treffpunkt ist 12:05 an den Stufen der Great Arena.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+**Auf jedem Pfad:**
+- Die Tour ist Pflicht, auch nach versäumtem Saal (Spielgestalter 6.12.2026). Rowan steuert nicht, die Gruppe läuft geschlossen.
+- Etappe 1, 11:00: Brunnen und Quad-Runde mit Uhrturm, Lecture Hall, Bibliothek, Seminarräumen, Kanzlerinnenbüro, Mess, Council Chamber und Faculty Wing, danach der Blick nach Norden auf Umbra House und die Arkade. Etappe 2, 12:05: Arena, Domes, Terraces, Mittag in der Mess, Lab, Studio, Gym, Krankenstation, Rare Hall, Tor und zurück zum Quad, Ende 14:00.
+- Nach einer Pause schließt Rowan wieder an: „Tavita's list, Tavita's walk. You fall back into step with the gray collars…“.
+- `or_break`: „Five past twelve, the steps of the Great Arena … Big, pink. You can't miss it.“ Die Terraces liegen daneben, ein Spiel ist erlaubt. Nathan freut sich laut über die Pause, Inya geht sofort zu den Terraces („Obviously.“). Rowan hat etwa eine halbe Stunde frei (Karte, Speichern, Gespräche, ein Herausforderungsspiel).
+- Steuer-Variablen: `ort_cur`, `ort_pause`, `ort_fresh`, `ort_done`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Gemächlich und gemeinschaftlich, ganz in Tavitas Rhythmus: eine Liste, eine Zählung, ein Weg.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

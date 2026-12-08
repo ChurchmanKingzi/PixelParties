@@ -1,28 +1,48 @@
 ---
 id: umb_scullery
-title: TODO
-day: 18
+title: Durch die Spülküche ins Haus
+day: 18-21
 time: "22:30"
-block: 
+block: Bewegung III „Inside“
 strand: main
-duty: optional
+duty: skippable
+thread: umbra
 covers: [umb_scullery]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Durch die Spülküche ins Haus
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Viktor führt Rowan nachts hinter der Sternwarte den Kamm hinauf, durch die von ihm geflickte Zaunlücke zu einem lockeren Laden an der Spülküche. Rowan hält draußen Wache oder geht mit hinein: ein angehaltener Oktober – Teller im Trockengestell, ein Küchenplan mit „J. HART“, ein Kalender mit eingekreistem THURSDAY 13, schwarze Kragen an den Haken, ein halb gespieltes Duell, oben acht offene Zimmer und die verschlossene Tür von Zimmer 9 mit einem abgegriffenen hellen Fleck. Nichts wird mitgenommen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+Auf jedem Pfad (wenn die Szene läuft):
+- Treffpunkt: Mauer hinter der Old Observatory, Schild KEEP OFF; 40 Minuten bergauf. Baustelle nachts: Mischer, Farbdosen, Radio; Nordseite vernagelt; Vorhang oben zurückgebunden.
+- Die geflickte Zaunlücke an der Nordseite gehört Viktor (er öffnet den Gartendraht "like a man opening a parcel he has opened before" und dreht ihn hinter beiden wieder zu); kannte Rowan die Lücke (`umb_fence_cut_seen`), wird ihm das klar.
+- Hinten unter der Traufe ein niedriger Laden, einen Finger schief: "Scullery. … Somebody oils this one too. Not me." → `viktor_x_scullery`.
+- „In, or watch?“: Wache → `umb_lookout`; Rowan sieht den Lichtschlitz von Fenster zu Fenster nach oben wandern; Viktor kommt mit leeren Händen: "Every room but one." +1.
+- Hinein → `umbra_entered`, `rowan_x_inside_umbra` (Viktor weiß es). Spülküche: saubere Teller seit neun Jahren im Gestell, ein steifes Geschirrtuch, Kiste Marmeladengläser in vier Handschriften. Nichts ist kaputt, Böden eben, Türen gerade; keine Stiefelspur im Staub (die Arbeiter waren nie drin). "It isn't damage. It's a pause. An October nine years gone." Viktor: "Touch nothing that moves."
+- Räume (je einmal wählbar): Küchenwand: Plan, eine Zeile ausgefüllt – Abwasch Mo–Do "J. HART" in runder, sorgfältiger Schrift, Freitag leer (`umb_sc_rota_seen`). Gemeinschaftsraum: sechs Becher mit eingetrocknetem Tee, Taschenbuch aufgeklappt, Strickjacke, ein aufrecht stehender Dominostein; Kalender der Chandlery in Port Mulligan, OCTOBER, roter Kreis um THURSDAY 13, danach nichts abgestrichen ("I know."). Flur: Jacken in Rot, Gold, Schwarz (alle drei Majors), alle mit schwarzem Kragen. Duellraum: drei Steintische, auf dem mittleren ein laufendes Spiel (Heroes, eine halb gespielte Potion, Zähler auf sechs) unter Staub.
+- Oben: die dritte Stufe knarrt ("Third one talks."); im zweiten Stock Türen 1–8 offen (gemachtes Bett, abgezogenes Bett, Postkarte im Spiegel, Socke); am Ende Tür 9 zu, Messingziffer, eigenes schweres Schloss, in Kopfhöhe ein von einer Hand blank gegriffener heller Fleck. "Every room but that one." → `umb_saw_room9_door`.
+- Rückweg über Sternwarte und Bibliotheksmauer, nicht über den Quad; Bungalow 7 um 01:10, Nathan schläft mit einem Arm aus dem Bett, Baylee rührt sich nicht. `umb_sc_done`; Müdigkeit am Morgen.
+
+Je nach Wahl:
+- J. Hart erkennen (mit `umb_mulligan_sign`): "She pours me doubles. She tears up my tab, every time. She's never once said why." → `josie_x_umbra_first_year`, `umb_sc_jhart`, +1. Sonst bleibt der Name für Rowan leer.
+- Duellraum mit Courier-Index: "'House cup: Umbra take the stone table.' … You're standing next to the stone table." Brett lesen: Gewinnzug im nächsten Zug, nie gespielt.
+- Jacke vom Haken nehmen → "Put it back. We don't take." Rowan hängt sie exakt zurück → `umb_took`, −2. (Achtung: `umb_door` behandelt `umb_took` dagegen so, als fehle die Jacke noch – Widerspruch im Code.)
+- Tür 9: Scharniere frisch geölt, staubfrei ("Oiled. Somebody counts them." `umb_hinges_oiled`); Schlüssel: "The keeper. On an old ring by his door at the light. Tag nine, worn bright. I've seen it through his window."; Hand auf den Fleck ("Somebody has stood here a great many times, deciding whether to go in.").
+- Schlussworte an Bungalow 5: drin und nichts genommen → "You didn't take anything. Good."; Jacke → "Next time. Nothing in them."; Wache → "Next time you come in."
+
+Nicht aufgeklärt: wer die Tür 9 berührt und die Scharniere ölt (Silas, `umb_door`), was dahinter ist. Kein Spuk: alles hat eine menschliche Erklärung (Viktor sucht, Silas ölt). Rowan betritt das Haus in Bewegung III nur dieses eine Mal (F1).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Atemlose, aber ruhige Einbruchsszene; das Haus als angehaltene Zeit, nicht als Geisterhaus. Viktor trägt mit Flüstersätzen, Rowan sieht.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Zimmer 9 und wer es pflegt (`umb_star_fig`, `umb_door`).
+- J. Hart = Josie (ihre Geschichte bleibt späteren Akten; Bibel: c_m6_josie_night).
+- Das halb gespielte Spiel und die schwarzen Kragen (Wiederbelebung des Hauses).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

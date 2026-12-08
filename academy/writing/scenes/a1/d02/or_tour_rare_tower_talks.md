@@ -1,28 +1,44 @@
 ---
 id: or_tour_rare_tower_talks
-title: TODO
+title: Einzeiler von Rare Hall und Tower auf der Tour
 day: 2
 time: 
-block: 
+block: Campus-Tour
 strand: spine
 duty: optional
+thread: orientation
 covers: [or_r_pilar, or_r_sebastian, or_r_eberhart, or_r_mikoto, or_r_teobalt, or_r_junho, or_r_cas, or_r_rafa, or_r_marit, or_r_eloise, or_r_noor, or_r_sunny, or_r_pippa, or_r_victoria, or_r_georgie, or_r_jessica, or_r_anni, or_r_ashton, or_r_gideon, or_r_magnus, or_r_freddie, or_r_branden]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Einzeiler von Rare Hall und Tower auf der Tour
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf der Karte (vor elf und ohne Tour) sagen die First-Years und Guides von Rare Hall und Spectral Tower je eine Zeile.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Rare Hall:
+  - Pilar: „You're on Tavi's tour; he walks like a wardrobe.“
+  - Eberhart: Die Rare-Tour läuft vier Minuten hinterher.
+  - Teobalt hat die Schrittlänge der Guides eingerechnet.
+  - Noor schätzt 1,4 statt 1 km.
+  - Jun-ho kartiert Steckdosen, Rafa hat das Basilikum der Mess gefunden.
+  - Pippa dokumentiert analog („You'll see it in a week“), Victoria geht hinten.
+  - Marit nennt ihre Lautstärke „outdoor voice“, Anni prüft mit dem Rotstift.
+- Spectral Tower:
+  - Sebastian: „By invitation, as it were.“
+  - Freddie zählt Sebastians „by invitation“.
+  - Gideon: „Are you lost, or is this your route?“
+  - Ashton: „How brave of you all.“
+  - Magnus hat seinen Rang zweimal geprüft.
+  - Branden fragt nach Lilia Mann, Georgie fragt, ob sie Hallo sagen darf.
+- Jede Zeile kostet 1 Minute. Es gibt keine Flags.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurze Charakter-Snapshots, Tower leicht von oben herab, Rare Hall geschäftig.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

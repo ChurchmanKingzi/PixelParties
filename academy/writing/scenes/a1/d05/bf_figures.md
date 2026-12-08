@@ -1,28 +1,37 @@
 ---
 id: bf_figures
-title: TODO
+title: Kurze Worte am Feuer
 day: 5
-time: 
-block: 
+time: "18:00"
+block: Bonfire Mixer
 strand: spine
 duty: optional
+thread: bonfire
 covers: [bf_fig_baylee, bf_fig_nathan, bf_fig_rafa, bf_fig_teobalt, bf_fig_odalys, bf_fig_eberhart, bf_fig_gideon]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Kurze Worte am Feuer
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Sieben anklickbare Figuren an der Bonfire Pit mit je einer Zeile, für die Zeiten, in denen die Gesprächsdateien sie nicht schon hinstellen. Rowan spricht sie im Vorbeigehen an.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur Tag 5 an der Bonfire Pit, je mit eigenem Fenster:
+  - Baylee 18:00–19:00: „Wood. More coming.“
+  - Nathan 18:00–19:00: drei Scheite getragen, „I'm in credit! Do you think she does credit?“
+  - Rafa 18:00–19:00: stellt sich ggf. vor („Rare Hall, but don't tell Mama, she thinks I'm hers“, setzt `met_rafa`); Kochbananen, Mais, Fisch vom Morgenboot, „Fire doesn't hurry.“
+  - Teobalt 18:00–19:00: stellt sich ggf. vor (`met_teobalt`); Programm: Holz um sechs, Feuer um Viertel vor sieben, Duelle um Viertel nach acht, Muschel um neun, Glut gegen zehn; „I only put it on paper, so it would happen.“
+  - Odalys 21:30–22:30: „Sit. Eat. Listen. In that order.“, ab 22:10 „Go to bed before it is the worst part, mijo.“
+  - Eberhart 21:00–21:11, nur mit `talk_eberhart_nine`: „It is very bad singing. I am enjoying it.“
+  - Gideon 20:45–21:55 am Rand des Lichts: „I was just leaving.“ (bewegt sich nicht). Nach `bf_dance` bewegen sich seine behandschuhten Finger wie auf Geigensaiten, während Jessica spielt, und halten an, als Rowan es sieht (Andeutung `gideon_9`, ohne Faktenvergabe).
+- Zeit je 1–2 Minuten, keine Flags außer `met_*`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Einzeiler, Charakterpinselstriche; Humor für die Zwischenzeiten, nur Gideon mit einem leisen Geheimnis.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Gideons Geige (`gideon_9`) bleibt angedeutet.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

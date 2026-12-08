@@ -1,28 +1,54 @@
 ---
 id: or_lunch_tables
-title: TODO
+title: Die fünf Mittagstische
 day: 2
 time: "12:30"
-block: 
+block: Campus-Tour
 strand: spine
-duty: optional
+duty: branch
+thread: orientation
 covers: [or_lt_nathan, or_lt_bungalows, or_lt_b4, or_lt_rare, or_lt_tower]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die fünf Mittagstische
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Je nach Tischwahl erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan geht es um Tavita und Eds Umbra-Plan. Bei den Bungalows legt Hedda eine Petition gegen die Kragen-Sitzordnung vor. Bei Fiona, Leona und Maisie erklärt Maisie mit einer Erbse die Technik, und Tavita erzählt, warum er bei den Commons blieb. Bei Rare Hall setzt Teobalt Rowan auf seine Mittagsliste. Am Tower ist man kühl, und Georgie fragt, ob sie sitzen bleiben darf.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- **`or_lt_nathan`:**
+  - Nathan liebt Tavita („He's a DOOR!“); Rowan stimmt zu (Nathan +1) oder bremst ihn.
+  - Ed: „That house on the ridge … You could get up there in an hour.“ Tobias: „He said keep off.“ Ed: „He said it like he meant it. That's different from a reason.“
+  - Baylee will Rowans Fisch: Rowan gibt ihn ab (Baylee +1) oder nicht („Fair.“).
+- **`or_lt_bungalows`:**
+  - Livvie rechnet: 38 × 4 SC = 152 SC. Inya, Rana und Livvie finden Mamas Essen besser.
+  - Heddas Petition „End seating by collar“: Rowan unterschreibt (Hedda +1, `hedda_4`, er ist der elfte nach Trixie) oder widerspricht (Freya +1).
+  - Inya bestellt Rowan und Rana für „after two“ auf die Terraces.
+- **`or_lt_b4`:**
+  - Maisie und die Erbse. Leona: elf Ausgänge.
+  - Fiona: „I like a building with more ways out than it admits to.“
+  - Tavita isst seit vier Jahren bei Mama (`tavita_x_lunch_on_council`, `tavita_4`).
+  - Wahl: Tavita fragen („somebody has to be the big brother of the Row“, Tavita +1), Fiona fragen („We bury people. Beautifully.“ Blackwood & Daughters, dritte Generation; `fiona_5`, `fiona_x_voice_act`, Fiona +1) oder bei der Erbse helfen (Maisie +1).
+- **`or_lt_rare`:**
+  - Teobalts Mittagsliste „For people who forget lunch“ (`teobalt_x_rotas`, Teobalt +1).
+  - Noor über den Druckfehler auf Charter-Seite neun: Anni hat ihn gefunden und schriftlich gemeldet. Marit stellt sich vor (`met_marit`).
+  - Sunny geht zu Ashton, sagt etwas Kurzes, er wird rot (`sunny_x_eyes_ashton`).
+  - Pippa fotografiert Rowan: Foto `or_rare_table` (Pippa +1) oder `or_rare_hand`.
+- **`or_lt_tower`:**
+  - Sebastian macht Platz. Gideon: „Today.“ → Gideon −1.
+  - Georgie fragt um Erlaubnis (`georgie_3`, `georgie_x_asks_permission`). Rowan sagt, sie müsse nicht fragen (Georgie +1), oder fragt nach ihrem Sandwich (`georgie_x_after_handshake`, Georgie +1).
+  - Freddie zählt Sebastians „by invitation“.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Warm und komisch an den Commons-Tischen, höflich-reserviert am Tower. Jede Tischszene ist ein kleines Charakterporträt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Eds Umbra-Plan („an hour“).
+- Heddas Petition gegen die Kragen-Sitzordnung.
+- Sunny und Ashton (Einladung im Rally-Strang, `ashton_x_asked_sunny`).
+- Pippas Fotos „in a week“.
+- Inyas Terraces-Verabredung um zwei.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

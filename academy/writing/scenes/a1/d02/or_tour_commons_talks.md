@@ -1,28 +1,38 @@
 ---
 id: or_tour_commons_talks
-title: TODO
+title: Einzeiler der Commons rund um die Tour
 day: 2
 time: 
-block: 
+block: Campus-Tour
 strand: spine
 duty: optional
+thread: orientation
 covers: [or_m_nathan, or_m_baylee, or_m_ed, or_m_tobias, or_m_inya, or_m_rana, or_m_livvie, or_m_freya, or_m_hedda, or_m_trixie, or_m_maisie, or_m_fiona, or_m_leona, or_m_viktor, or_m_tomi, or_m_sammy, or_m_dmitri]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Einzeiler der Commons rund um die Tour
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Spricht Rowan vor elf am Brunnen, in den Pausen oder ohne Tour einen Commons-First-Year an, bekommt er eine Zeile, je nach Phase vor der Tour, in der ersten oder in der zweiten Hälfte. Ist er nicht bei der Tour, steht da „the gray collars move on without you“.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Je Figur drei Zeilen (vor elf, erste Hälfte, zweite Hälfte), zum Beispiel:
+  - Nathan: „Tavita's got a LIST“.
+  - Inya: „Fountain at eleven, tour till two, Terraces at two-oh-one.“
+  - Livvie: „Thirty-one slips on that job board … Four are worth it.“
+  - Leona: „The tour leaves out the old print works. I noticed.“
+  - Viktor: „Two hundred and four steps“ am Leuchtturm, „North wind by evening.“
+  - Hedda: „one public bench for every forty students“.
+  - Trixie: Motten in der Bibliothek, noch keine Bienen.
+- Die Zeilen kosten je 1 Minute und setzen keine Flags.
+- Rana bekommt keinen „move on“-Zusatz.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurze Charakter-Snapshots.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Leonas „old print works“, die die Tour auslässt.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

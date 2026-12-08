@@ -1,28 +1,31 @@
 ---
 id: umb_lore_late
-title: TODO
+title: Zu spät zur ersten Lore-Stunde
 day: 3
 time: "09:00"
-block: 
+block: Bewegung I „Closed“
 strand: main
-duty: mandatory
+duty: branch
+thread: umbra
 covers: [umb_lore_late]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Zu spät zur ersten Lore-Stunde
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Hat Rowan die Glocke verpasst, merkt er zwischen 09:00 und 10:00, dass Lore schon läuft. Er geht trotzdem hinauf (dann `umb_rollcall` in der Fassung „zu spät“) oder lässt es.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Hingehen setzt `umb_lore_go`; `umb_rollcall` springt ab 09:03 in den Zweig „late“: Rowan erlebt den Namensaufruf nicht, bekommt `umb_lore_late` und einen Bleistiftpunkt in Ashdowns Register ("The dot means late. Three dots mean we talk.").
+- „Let it go“ setzt `umb_lore_skip` (wie Schwänzen).
+- Nur eine der beiden Karten `umb_lore_bell`/`umb_lore_late` läuft.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein Gedanke, eine Entscheidung; leicht schuldbewusst, nicht dramatisch.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,35 @@
 ---
 id: bf_duels
-title: TODO
+title: Duelle im Feuerschein
 day: 5
 time: "20:15"
-block: 
+block: Bonfire Mixer
 strand: spine
-duty: mandatory
+duty: skippable
+thread: bonfire
 covers: [bf_duels]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Duelle im Feuerschein
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Teobalt läutet die Feuerschein-Duelle ein: keine Hologramme, keine Uhr, keine Rangliste, „Winner stays“. Inya hält die große Planke sechs Spiele lang, bis Gideon Pryce aus dem Dunkel tritt und sie schlägt. Rowan spielt an der zweiten Planke gegen Nathan oder Sunny, wettet bei Tomi auf Inya oder sieht zu.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ereignis an der Bonfire Pit, Tag 5, 20:15–21:00 (durch den Tanz eher gegen 20:45); setzt `bf_duels_done`, `bf_attended`. Rowans erste Spiele vor Publikum ohne Bildschirm.
+- Regeln (Teobalt): „No holograms, no clock, no ladder. Winner stays. Losers carry wood.“ Inya: „Everybody's honest by firelight.“ Tomi nimmt Wetten in Spießen, Münzen und einer Socke an, spielt nie selbst und nennt Rowan „Wildcard“. Nathan legt „PLANK TWO“ aus.
+- Duell gegen Nathan (`bf_duel_nathan`, Ergebnis in `s.duels.bf_nathan`): Sieg = 10 Smug Coins aus dem Topf (Nathan hatte seine Karte angekündigt); Niederlage = Rowans Spieß, den Nathan zurückgibt und halb aufisst.
+- Duell gegen Sunny (`bf_duel_sunny`): Verlierer macht zwanzig Liegestütze im Meer; wahlweise 10 Münzen je Seite (Sieg +10, sonst +8 aus dem Topf, Sunny schuldet Tomi; Niederlage −10 nur mit Einsatz).
+- Wette auf Inya (`bf_bet_inya`, −10 Münzen): Inya gewinnt gegen Ed, Maisie, einen Drittklässler aus Rare Hall und zweimal Nathan; dann Gideon (ohne `met_gideon` „a pale boy in white gloves“) mit Handschuhen: „I do not come to the cove of my own accord … I was just leaving.“ Tomi: „Never bet against the dark.“ Inya: „Next time back me against HIM.“
+- Auf jedem Pfad: Inya gewinnt sechs in Folge, Gideon beendet ihre Serie (beim Zusehen „in eleven turns“) und bleibt am Rand des Lichts stehen, statt zu gehen (`inya_x_plank_winner`, `gideon_x_beat_inya_plank`). Inya notiert eine Zeile in ihr Verlustbuch.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Spielerischer Wettkampf mit Volksfest-Lärm; Gideons Auftritt bringt Kälte in den Feuerschein.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Gideon bleibt bis nach der Geistergeschichte am Rand (`bf_ghost`, `bf_figures`).
+- Inya wird hier als „small, dark-haired girl in a red jacket“ beschrieben; sonst (Bibel, ToD) hat sie mint-grüne Haare in zwei Zöpfen und einen Hoodie.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

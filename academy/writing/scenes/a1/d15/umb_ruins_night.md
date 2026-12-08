@@ -1,28 +1,45 @@
 ---
 id: umb_ruins_night
-title: TODO
-day: 15
+title: Nacht im Ruinenfeld
+day: 15-17
 time: "22:00"
-block: 
+block: Bewegung III „Inside“
 strand: main
-duty: optional
+duty: skippable
+thread: umbra
 covers: [umb_ruins_night]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Nacht im Ruinenfeld
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um zehn brechen Viktor und Rowan mit einer Messinglaterne auf, über den Trail und die Brücke ins Ruinenfeld. Rowan hält die Lampe flach über ein großes Pflaster, Viktor paust die Fliesen ab bis halb vier. Danach geht Viktor die Allee hinauf, findet links vom Fels einen zugewachsenen Steinpfad nach Norden, geht zehn Schritte und kehrt um. Am Windbreak-Zeltplatz kocht er Kaffee und erzählt – je nachdem, ob Rowan das Tagebuch kennt – von seinem Traum.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+Auf jedem Pfad (wenn die Szene läuft):
+- 22:00 hinter Bungalow 5; aus Bungalow 5 ein Schnarchen „mit Hut“ (Ed). Messinglaterne mit Blende (offen, halb, Schlitz). Viktor steigt über das eine knarrende Verandabrett, ohne hinzusehen.
+- Brücke: mit `umb_rope_held` sieht Rowan die neue Planke: "Put it in on Thursday. … The groundsman thinks the groundsman did it."
+- Ruinenfeld unter Sternen: Lampe flach von der Seite, jede Fliese wirft einen kleinen Schatten; Pauspapier mit vier flachen Steinen beschwert, die er schon öfter benutzt hat. Fertig um 03:30: "Every summer the grass comes back over it. Somebody ought to have it on paper."
+- Am Ende der Allee, links vom Fels, unter Farn: flache Steine Kante an Kante, ein Pfad nach Norden. Viktor geht zehn Schritte und genau zurück: "Not without a plan. Not without daylight." → `viktor_x_turned_back`. Kein Tor wird gefunden (F5).
+- Windbreak-Zeltplatz (Senke mit Kiefern, Steinmauer, leere Zeltplattformen): Feuer, verbeulte Kanne, Kaffee aus dem Unterstand. "I don't sleep in five if I can help it. … Ed thinks it's the snoring. It isn't the snoring."
+- Zum Schluss versteckt Viktor die Pausen hinter dem Holzstapel im Unterstand, "beside something wrapped in oilcloth that he doesn't explain". Rückweg über den Strandpfad, nicht über den Quad ("The big proctor walks the Quad with a lantern."). Zurück 05:40; `umb_ruins_night` (zählt als Unternehmung), Vertrauensprüfung, Müdigkeit am Morgen.
+
+Je nach Wahl:
+- Lampe halten und schweigen → `viktor_like_10`, +1. „Can I draw a corner?“ → "Better than Ed." `umb_ruins_drew`, +1. „What's it a picture of?“ → "Two people at a table. Squares between them. … Those are the crowd. Same as any card table on a Saturday. People haven't changed much."
+- Am Pfad: „We could go a little further.“ → "The Ommery orchard, seventy-one" (der Mann im eigenen Brunnen) "We go back." `viktor_case_ommery`; „Where does it go?“ → "Up. … I'll know when I've drawn it. By daylight."; mit umdrehen → Rowan darf die Lampe tragen, +1.
+- Ohne `viktor_journal_seen`: nur angedeutet: "Bad dreams. The same one. Only on this island. Another time." `umb_dream_hinted`; „Another time, then.“ +1 oder Kanne reichen +2; zusätzlich +1 („A second night out with him“).
+- Mit `viktor_journal_seen`: "Every night on this island, the same dream. Never at home. Never on the boat. Only here. … My father's voice. Close. Not loud. Counting. … Last night it stopped. And it said, 'Vitya, you've got taller.' … I was twelve when he left. I woke up on the trail with my boots on." → `viktor_x_dream_counting`, `umb_dream_heard`. Antworten: "Dreams use the voices we have." (+1; Viktor: "It's a good sentence. I'll keep telling it."), "What was he counting?" → er zählte auf dem Feld jede Fliese laut, die Mutter wurde verrückt (`viktor_x_father_counted_tiles`, +1), Schlafwandeln ("I don't do my laces in my sleep at home."), Schweigen (+2). Rowans Schlussgedanke deckelt es: "Everybody dreams in a dead man's voice sometimes."
+
+Grenzen: Der Traum ist ein Traum. Hale erscheint nirgends als lebendig; nichts deutet auf eine andere Welt oder ein Portal.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Lange, ruhige Nacht mit Handwerk (Licht, Papier) und einer kleinen Mutprobe der Umkehr; am Feuer leise Nähe. Viktor trägt; Humor nur trocken ("Better than Ed.").
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Der Pfad nach Norden hinter dem Fels (in Akt 1 nicht begangen).
+- Das Ölzeug-Bündel im Unterstand am Windbreak (unerklärt).
+- Viktors Traum vom zählenden Vater (bleibt abstreitbar; nicht auflösen).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

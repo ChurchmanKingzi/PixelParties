@@ -1,28 +1,32 @@
 ---
 id: rl_hold
-title: TODO
+title: Rallye-Station Stapellauf bei Dunstan
 day: 2
 time: 
-block: 
+block: Rallye
 strand: spine
 duty: optional
+thread: rally
 covers: [rl_hold]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Rallye-Station Stapellauf bei Dunstan
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf der Helling steht ein halbfertiger Rumpf. Der Schiffbauer Dunstan Keel spielt „die See“: Er beginnt und hat zwei Aktionen pro Phase. Steht Rowan zu Beginn seines fünften Zuges noch, gibt es die schwarze Murmel (obsidianfarben mit violetter Schliere).
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Dunstan (`met_dunstan`, `dunstan_1`, `dunstan_habit`): Er klopft zweimal auf Holz und lauscht. „Good wood takes time.“
+- Ziel ist Überleben, nicht Gewinnen („Don't race. Bail.“). Wer früher untergeht, bekommt +15 Minuten.
+- Mit Sunrise Soda (Hamishs Flaggengetränk) darf Rowan beginnen.
+- Bei Erfolg: Ballast-Murmel und eine Karte. Der Rumpf hat „twelve years of waiting in her“.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, ernst, „with purpose“) und Ashton (Charme, Selbstironie, „old thing“) kommentieren jede Station als Doppelpack.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Der halbfertige Rumpf auf der Helling („twelve years“).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

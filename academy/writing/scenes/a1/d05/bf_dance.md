@@ -1,28 +1,41 @@
 ---
 id: bf_dance
-title: TODO
+title: Bankett, Musik und Tanz am Feuer
 day: 5
 time: "20:05"
-block: 
-strand: side
-duty: mandatory
+block: Bonfire Mixer
+strand: spine
+duty: skippable
+thread: bonfire
 covers: [bf_dance, bf_dance_freya]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Bankett, Musik und Tanz am Feuer
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach dem Singen tragen Rafa und Baylee ein Bankett auf ausgehängten Bungalowtüren heran, Ed spielt seine drei Akkorde, Jessica holt ihre Geige, Tobias erkennt Bach, und Noor erklärt das Tanzen zur Pflicht. Mit Date tanzt Rowan mit seiner Partnerin; ohne Route tanzt er mit bis zu zwei Leuten seiner Wahl – darunter Freya, die ihn nüchtern zu sich einlädt.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Beat nach `bf_song` an der Bonfire Pit (etwa 20:05–20:15); setzt `bf_dance_done`, `bf_attended`. Die Duelle rücken dadurch auf etwa 20:45.
+- Bankett: Jollof, Kochbananen, Fisch vom Morgenboot, Mais, Mamas Bohnen auf drei Bungalowtüren über Getränkekisten; Teobalt: „Those are the doors of four, five and nine.“ Baylee hängt sie „Tomorrow“ zurück. Hedda nimmt einen zweiten Löffel des Jollof, das sie einmal „a crime“ nannte.
+- Musik nur von Erstklässlern: Ed mit Gitarre „ACADEMY MUSIC ROOM, NO. 6“ (selbst im Buch eingetragen), „I know three chords!“. Jessica lässt Ashton den Geigenkasten mit blauem Band aus ihrem dritten Koffer holen. Tobias erkennt Bachs d-Moll-Gigue und wünscht sich Massenet („Radio. In the home. Only station without adverts.“); Jessica: „You choose the next one, Mr. Crowe.“ Mama Odalys singt einen Bolero (zwanzig Jahre an einem lauten Mittagstresen). Noor: „Point of order“ – ein Mixer schließt Tanzen ein; Cas: „Dancing is mandatory.“
+- Auftritte auf jedem Pfad: Mama tanzt mit Baylee („Since now.“); Freddie holt Teobalt, er schreibt den Tanz erst auf die Rota (`bf_tf_dance`, „THERE he is!“); Ashton und Jessica walzern („One song.“ – es werden drei); Mikoto tanzt aus dem Buch, Trixie mit der Motte Florence, Livvie mit Pappteller; Dmitri „Three minutes forty“; Viktor und Eloise zeichnen auf der Düne; Tomi nimmt Wetten an; Sunny tanzt mit Nathan im Flachwasser; Victoria tanzt nicht; Maisie allein in Schweißerbrille; Rafa mit Grillzange, ohne Bandana. Ohne Inya-Route: Tanzduell Inya gegen Sunny im Wasser, Inya verliert („Rude.“). Ohne Fiona-Route: Sammy tanzt allein, Fiona korrigiert ihn im Vorbeigehen („Chin up, Sammy. Coat open.“).
+- Mit Route (`romance_route`): Freya geht vorbei, „you dance like a wardrobe being moved … Wardrobes are very reliable“, fasst Rowan nicht an; dann folgt `date_dance_<id>` (siehe Date-Karten).
+- Ohne Route: bis zu zwei Tänze (`bf_danced_<id>`, Zähler `vars.bf_dances`): Freya (→ `bf_dance_freya`), Sunny (Wettlauf zum Wasser, „You try things you're bad at“), Mama Odalys („All elbows. Like my boy was.“ – mehr sagt sie nicht), Trixie (für Florence langsam), sowie Inya, Marit, Pippa, Fiona, jeweils nur ohne `romance_declined_<id>`. „Sit this one out, and eat“ beendet das Tanzen.
+- `bf_dance_freya`: Freya ist seit der zweiten Strophe auf Wasser; Hedda fühlt ihr immer wieder die Stirn. Ohne `met_freya` stellt sie sich vor (praktisch tot nach ToD). Sie führt, „I am very good, and you will be adequate“.
+  - Bei `freya_declined`/`freya_friends`/`freya_no_kiss`: nur „Friend Rowan … like a wardrobe being moved, and I mean it fondly.“
+  - Bei `freya_slept` (Zweig `again`): „My door is open tonight, as it always is.“ → „After the embers“ setzt `bf_freya_invite`.
+  - Sonst die nüchterne Einladung, ihre Regel „I ask sober, and only people who are sober“: zur Tür von Bungalow 2 nach der Glut, Hedda und Trixie machen bis zum Morgen die Motten; „no love story. A good night, and coffee in the morning … no is a perfectly good word.“ Ja → `bf_freya_invite`, `freya_invited`; „Not tonight“ → `freya_invited`, `freya_v2`, `freya_not_yet` („It is not milk.“); Nein → `freya_invited`, `freya_v2`, `freya_declined` (+2 Zuneigung).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Der warme Höhepunkt des Abends: viel Ensemble, viel Komik, ein überraschend stiller Musikmoment mit Tobias und Jessica. Freyas Angebot ist erwachsen, klar und ohne Druck.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Mamas „my boy“ wird nicht erklärt.
+- Die Türen „four, five and nine“: In den Commons gibt es nur Bungalow 1–8.
+- Der `again`-Zweig (`freya_slept`) ist praktisch unerreichbar, weil die erste Nacht bei Freya frühestens nach dem Mixer möglich ist.
+- Tobias' Radio „in the home“ (Heim) wird nicht vertieft.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

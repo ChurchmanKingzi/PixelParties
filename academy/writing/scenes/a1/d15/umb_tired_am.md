@@ -1,28 +1,30 @@
 ---
 id: umb_tired_am
-title: TODO
-day: 15-23
-time: 
-block: 
+title: Müde nach einer Nacht im Norden
+day: 16-22
+time: "07:00"
+block: Bewegung III „Inside“
 strand: main
-duty: optional
+duty: skippable
+thread: umbra
 covers: [umb_tired_am]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Müde nach einer Nacht im Norden
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Ersatzzeile für den Morgen nach einer Nacht aus Bewegung III: Nathan findet, Rowan sehe aus wie „A sock somebody WORE“, oder Baylee stellt ihm wortlos zwei Becher Kaffee hin.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Springt nur ein, wenn es die Szene `umb_tired` (57-arc1-rope.js) nicht gibt; da es sie gibt, läuft im Spiel stattdessen `umb_tired` (diese Szene ist faktisch tot).
+- Inhalt: gerader Tag Nathan, ungerader Tag Baylee mit zwei Bechern; "An hour and a bit of sleep. It feels like less, and it is going to feel like less all day."
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein Lacher am Morgen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,32 @@
 ---
 id: or_call
-title: TODO
+title: Ruf zum Treffpunkt nach der Pause
 day: 2
-time: "11:00"
-block: 
+time: "12:05"
+block: Campus-Tour
 strand: spine
-duty: mandatory
+duty: branch
+thread: orientation
 covers: [or_call]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Ruf zum Treffpunkt nach der Pause
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um 12:05 erinnert sich Rowan, falls er nicht an der Arena ist, an den Treffpunkt: Er eilt hin (5 Minuten) oder wird von der Gruppe gesehen. Ist er mehr als 20 Minuten zu spät oder außerhalb des Campus, holt ihn Nathan im Laufschritt (10 Minuten) oder ein Academy-Elektrowagen (20 Minuten).
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Einmal je Pause (`ort_called`).
+- Ist Rowan in der Nähe, hebt Tavita die Liste wie eine Flagge. Holt ihn Nathan: „He counted and came up one short and sent me. He says he doesn't leave people lying around on islands.“
+- Der Elektrowagen: „There's a very large young man on the Quad who won't move until you're back, and the Chancellor would like her Quad back.“
+- Danach kommt immer `or_meet`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Komisch-gehetzt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,34 @@
 ---
 id: umb_second_walk
-title: TODO
-day: 9
+title: Riffgang unter dem Cliff Path
+day: 9-14
 time: "19:30"
-block: 
+block: Bewegung II „Rope“
 strand: main
-duty: optional
+duty: skippable
+thread: umbra
 covers: [umb_second_walk]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Riffgang unter dem Cliff Path
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach dem Abendessen kommt Viktor mit Stiefeln und ohne Seil auf den Steg und nickt nach Westen. Geht Rowan mit, wandern sie bei Ebbe im Mondlicht über das Riff unter dem Cliff Path; Viktor zeigt, dass die offizielle Karte das Riff hundert Meter falsch hat. Schweigen oder nach seiner Karte fragen bringt Vertrauen; „Who are you looking for?“ beendet den Gang früh.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur mit `umb_rope_held` und `umb_wants_more`, ohne `viktor_trust`, Tag 9–14 außer 13, abends 19:30–21:00 in den Commons, höchstens einmal je Abend, nicht nach zweimal Hinterhergehen.
+- „Not tonight.“ → Viktor geht allein (Angebot an einem späteren Abend erneut).
+- Weg: unter Spectral Tower auf den Cliff Path, über Eisensprossen hinab aufs Riff. Viktor hält die amtliche Karte gegen den Mond: etwa hundert Meter Abweichung. "They drew it from the boat. You can't draw a reef from a boat." → `viktor_x_reef_map`. Fall-Erzählung "The Sealstone Steps, fifty-nine" (vier Schwestern, der vierte Korb kam voll zurück).
+- Schweigend mitgehen → +2, `umb_second_walk`. „Show me where your map has it right.“ → seine handgezeichnete Karte, "Nobody's asked to see it." +2, `umb_second_walk`. „Who are you looking for, Viktor?“ → "Tide's turning." −1, Fehltritt (`vars.umb_trust_extra` +2), `umb_walk_early`; früher Rückweg, Viktor biegt zum Zeltplatz ab; Hinterhergehen → "Don't." `umb_followed` +1, −2.
+- Vollständiger Gang zählt als zweite Unternehmung; Vertrauensprüfung. Steht `viktor_trust`: "Twice now. … <Tag>. Dusk. The falls. The ledge over the water." → `umb_journal_invite`, `vars.umb_journal_day` (nächster Tag; im Handgelenk-Fall frühestens Tag 20; nie Tag 13 oder 20).
+- Zurück 23:40 ("twenty to twelve"), direkt Schlaf.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Stille Nachtwanderung, fast meditativ; das Glück liegt im Nicht-Reden. Viktor trägt durch Gesten.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Einladung zum Tagebuch (`umb_journal`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

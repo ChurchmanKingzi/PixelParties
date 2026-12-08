@@ -1,28 +1,32 @@
 ---
 id: bf_song
-title: TODO
+title: Singen am Feuer
 day: 5
 time: "19:50"
-block: 
+block: Bonfire Mixer
 strand: spine
-duty: mandatory
+duty: skippable
+thread: bonfire
 covers: [bf_song]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Singen am Feuer
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Jemand stimmt ein Lied an, dessen Text niemand kennt, und ab der zweiten Strophe dirigiert Freya die ganze Bucht mit einer Flasche. Cas kommentiert Marshmallows wie Sport, Rafa füttert die Traurigsten zuerst, Mama Odalys singt alles mit. Rowan singt, bringt Freya Wasser, fordert eine Zugabe oder steht mit Sammy am Rand des Lichts.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ereignis an der Bonfire Pit, Tag 5, 19:50–20:15, nur nach `bf_crowd`; setzt `bf_song_done`, `bf_attended`.
+- Freya: „Altos! You are ALL altos!“ Cas lobt Yamaguchis (Mikotos) goldenen Marshmallow. Rafa kommt zu Rowan als Drittem. Hedda nimmt zuerst Mais und prüft ihn. Trixie trägt etwas in hohlen Händen von Stamm zu Stamm (laut Kopfkommentar die Motte Florence). Sammy steht am Rand des Lichts, „being mysterious at nobody“. Odalys ist mit dem Topf da und wendet Spieße mit bloßen Fingern.
+- Wahl: Singen (Odalys: „Now you are Commons!“), Freya Wasser bringen (`bf_freya_water`; „Hedda sent you.“ – „No.“ – „Then you're worse.“ – „This one! An alto!“), Zugabe rufen (`bf_freya_encore`; ein langes Lied von zu Hause über einen Fischer und eine Ziege; Hedda −1), oder mit Sammy „mysterious together“ sein, eine ganze Strophe lang.
+- Auf jedem Pfad gilt: Freya steigt ab der zweiten Strophe auf Wasser um (so sagt sie es in `bf_dance`); `bf_freya_water` und `bf_freya_encore` werden dort nicht abgefragt.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Laut, schief, herzlich. Freya ist die Bühne, alle anderen sind Chor; Sammys Moment am Rand ist die leise Gegenstimme.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,62 @@
 ---
 id: rl_start
-title: TODO
+title: Auslosung der Rallye-Teams auf dem Market Square
 day: 2
 time: "15:50"
-block: 
+block: Rallye
 strand: spine
 duty: mandatory
+thread: rally
 covers: [rl_start]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Auslosung der Rallye-Teams auf dem Market Square
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um 15:50 holt Inya Rowan ab, von den Terraces, vom Campus oder aus der Stadt, denn sie will die Rallye gewinnen. Auf dem Market Square erklären Bürgermeister Pelletier und Stadtschreiberin Petra die Regeln, und das Los aus dem Hummerkorb macht Rowan zum Herring mit Victoria Capulet und Ashton Beaumont-Lyle. Inya landet bei den Gulls. Tomi verteilt die Rallye-Decks, Victoria bekommt den Laufzettel, und um 16:00 läutet die Glocke.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+**Auf jedem Pfad:**
+- Inya: „It's teams. Threes. … I'm not losing to a parade. Not on the first day.“ Wahl:
+  - „Let's win it.“ → Inya +1.
+  - „meant to be fun“ → „Winning is fun. Losing is just walking.“
+  - „drawn by lot?“ → „Lots can be stood next to.“
+  Danach gilt `rl_inya_pickup`. Sie bringen einen der Elektrowagen der Academy, in der Stadt geht es zu Fuß.
+- Bürgermeister Augustin Pelletier (`met_augustin`): „Port Mulligan and the Academy: two hands, one deck!“ Die Regeln:
+  - zehn Stationen, an jeder ein Bürger mit einer Murmel aus Lavaglas („from the crater, polished in the old print works“);
+  - fünf beliebige Murmeln reichen, dann zurück auf den Platz;
+  - alle spielen dasselbe schwache Town Rally Deck, nur Commons;
+  - gewonnene Karten baut jedes Team selbst ein, und das Deck darf man danach behalten;
+  - Rally Tokens aus Messing gibt es einmal bei Ox' Fischauktion um 18 Uhr auszugeben;
+  - danach folgt der Gauntlet, und die Sieger bekommen Booster pro Person.
+- Petra Nyqvist führt das Register: „Nobody argues with the register.“ Wertung:
+  - zählt die Stadtuhr beim Einlauf mit fünf Murmeln;
+  - jeder Fehlversuch an einer Station kostet +15 Minuten, ebenso jedes verlorene Gauntlet-Brett;
+  - die Uhr steht still und springt pro Murmel um 40 Minuten vor.
+- Die Teams, gelost und alle Kragen gemischt:
+
+| Team | Mitglieder |
+|---|---|
+| Gulls | Inya, Eberhart, Anni |
+| Eels | Gideon, Livvie, Noor |
+| Marlins | Magnus, Baylee, Sunny |
+| Crabs | Georgie, Freya, Marit |
+| Oysters | Jessica, Nathan, Pippa |
+| Herrings | Rowan, Victoria, Ashton |
+
+  Dazu Sprats, Squids, Groupers, Anchovies, Lobsters und Urchins (Besetzung siehe `RL.TEAMS`). Das macht 36 Spieler.
+- Tomi spielt nicht mit. Er führt die Tafel und das Wettbuch und setzt 11:1 auf die Herrings. Freddie fehlt, „because she's swimming round the island“.
+- Ashton: „Herrings. … There's been a clerical error. I'm a Beaumont-Lyle.“ Er nennt Rowan „the Wildcard“ und hat seine Placement-Replays gesehen. Victoria: „A herring is silver. I do not mind silver.“ und „I should like to know the plan, please. With times.“
+- Je nach Bekanntschaft gibt es `met_ashton`, `met_victoria` und `met_tomi`. Victoria und Ashton folgen Rowan (`follow_victoria`, `follow_ashton`). Flag `rl_started`, Phase „on“, Uhr 16:00.
+- Das Rallye-Deck hat sechzig Karten und drei Heroes, alle Commons mit dem Anker von Port Mulligan.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Volksfest auf dem Marktplatz: Der Bürgermeister ist jovial, Petra pedantisch, Inya kampflustig. Victoria und Ashton bilden vom ersten Satz an ein ungleiches Paar.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Inyas Rivalität: „Gauntlet. I'll see you there.“
+- „Polished in the old print works“ passt zu Leonas Bemerkung über die alte Druckerei.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

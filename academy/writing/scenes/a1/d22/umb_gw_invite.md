@@ -1,28 +1,32 @@
 ---
 id: umb_gw_invite
-title: TODO
+title: Nathan ruft zur Geisterwache
 day: 22
 time: "13:00"
-block: 
+block: Bewegung III „Inside“
 strand: main
-duty: mandatory
+duty: skippable
+thread: umbra
 covers: [umb_gw_invite]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Nathan ruft zur Geisterwache
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Montag, Tag 22: Nathan kommt mit einer Bratpfanne angerannt: „GHOST WATCH. Tonight. The Quad. Ten o'clock.“ Leute hätten nachts ein Licht in Umbra House gesehen, und die Bauarbeiter gingen um drei.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Tag 22, 13:00–19:30 in den Commons oder auf dem Quad, wenn Rowan Nathan kennt; einmal (`umb_gw_invited`).
+- Antworten nur Farbe: „Why a pan?“ → "IN CASE." · „Ghosts aren't real, Nathan.“ → "Then it'll be a really QUIET watch, won't it, and you'll be RIGHT, and you love being right." · „I'll be there.“ → "Bring a blanket. Bring two. One for the ghost."
+- Kommen wollen: Sammy, Trixie, Tomi, Ed; "Fiona says she's not coming, so she's coming."
+- Vor Tag 22 haben Leute ein Licht in Umbra House gesehen ("People have SEEN it"); Nathan hat einen Bauarbeiter gefragt ("Go away, kid").
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Nathan in voller Lautstärke, herzlich-albern.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `umb_ghost_watch` oder `umb_ghost_inside`
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

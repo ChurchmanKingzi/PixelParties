@@ -1,28 +1,46 @@
 ---
 id: umb_gorge
-title: TODO
+title: Nacht an der Hängebrücke
 day: 8
-time: "20:40"
-block: 
+time: "21:00"
+block: Bewegung II „Rope“
 strand: main
-duty: mandatory
+duty: skippable
+thread: umbra
 covers: [umb_gorge]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Nacht an der Hängebrücke
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Montag (Tag 8), neun Uhr: Viktor und Rowan gehen ohne Lampen den Jungle Trail hinauf zur Hängebrücke über den Split. Rowan hält das Seil am Ankerbaum; in der Mitte bricht ein Brett, und das Seil reißt durch Rowans Hände – er hält (stemmt sich, ruft, gibt geschickt Lose). Viktor dankt, geht allein weiter nach Norden und schickt Rowan zurück; auf dem Quad wartet Tavita mit der Laterne, oder Rowan nimmt den langen Weg.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+Voraussetzung `umb_rope_yes`. Ist Rowan um neun nicht in den Commons: hinlaufen (12 Minuten zu spät, `umb_gorge_late`, viktor −1: "Twelve minutes.") oder lassen (`umb_rope_stood_up`, Szene endet; Viktor wartet zehn Minuten und geht allein → `umb_wrist`).
+
+Die Nacht (Kanon):
+- Hinter Bungalow 5 zwei Stirnlampen, ausgeschaltet: "On till the last lamp. Off after. Your eyes'll come." Aus Bungalow 5 Eds Schlafreden (ein Pferd, ein Hut).
+- Hängebrücke: 60 m Bretter und Kabel über dem Split, singt im Wind; Blechschild "ONE AT A TIME", darunter eingeritzt "STACK LIMIT 1. NO RESPONSES."
+- Viktor belegt das Seil zweimal um den Ankerbaum: "Your job is the rope. My job is the planks. … You don't hold me up. You hold the slack out of it. If I go, you sit down hard and let the tree do the work." Fall-Erzählung: "The Hollin Gill crossing, sixty-eight" (zwei Landvermesser, ein Seil, morgens ordentlich aufgeschossen, niemand wusste von wem).
+- Etwa in der Mitte bricht ein Brett; Viktor fällt eine Beinlänge, hängt am Kabel. Stemmen → viktor +2; Rufen → "Don't. Sound carries." +1; Lose geben: mit Eds Palstek (`umb_knot` bzw. Eds Zuneigungsgrund „Wanted to learn the knot“) oder 50 % Glück → `umb_slack_ok`, `viktor_like_4`, +3 ("Good."); sonst "Less. Next time, less." +1.
+- Drüben: "You didn't ask. … Thank you." → `umb_rope_held`, `rowan_x_held_rope`, `viktor_x_rope_bridge_night` (an Viktor erzählt); Vertrauensprüfung. "Leave the rope tied. I'll want it coming back. … Go back. Tell nobody. Not Ed." Viktor verschwindet allein im Dunkel nördlich der Schlucht (Ruinenfeld).
+- Abschied: „Why the ruins at night?“ → "Mm." `umb_asked_once`; „Same time next week?“ → "Maybe." +1, `umb_wants_more` (Tor zu `umb_second_walk`); Hand heben; aufs Brett treten → "Rope. Planks. Go back." `vars.umb_followed` +1, −2.
+
+Rückweg:
+- Quad: Tavita auf seiner letzten Runde ("That's not beach on those. That's trail."). Erster Verstoß: „Walking.“ → "First one's free. Bed." `umb_tavita_free`; Lüge („look at the sea“) → `umb_lied_tavita`, tavita −2 ("Okay." sanft, schlimmer als ein Zettel); Wahrheit („the rope bridge“) → Eintrag in sein Büchlein, "Daylight only on the bridge, bro. Now it's on the list." `umb_tavita_wrote`, +1. War schon ein Freischein verbraucht (`ort_free_used`/`umb_tavita_free`): "And that's two. Two's a cup of tea with Mama. Thursday." `umb_tavita_tea`, −1.
+- Oder der lange Weg hinter der Bibliothek und die Strandtreppe hinunter (nur eine Krabbe sieht ihn).
+- Zurück an der Reihe um 00:40 (Tag 9); Viktors Bett leer, das Seil fort; Viktor kommt laut Dmitris Log um 04:12 zurück. Am Morgen `umb_tired`.
+
+Wer weiß: nur Rowan und Viktor (und je nach Weg Tavita, dass Rowan nachts am Trail war; bei Wahrheit steht die Brücke in seinem Buch). Ed weiß nichts. Was Viktor im Norden tut, bleibt offen.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Nachtszene mit echter körperlicher Spannung, sparsam erzählt; Viktors Fallgeschichten flach wie ein Wetterbericht. Kein Übernatürliches, niemand verletzt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `umb_wants_more` → Riffgang (`umb_second_walk`); Vertrauen → Tagebuch (`umb_invite`/`umb_journal`).
+- Das gebrochene Brett wird ersetzt (neue helle Planke mit Palstek-Knoten in `umb_field`, `umb_ruins_night`).
+- Tavitas Buch und die Tee-Verabredung mit Mama (`umb_tavita_tea`, Donnerstag) sind nirgends ausgespielt.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

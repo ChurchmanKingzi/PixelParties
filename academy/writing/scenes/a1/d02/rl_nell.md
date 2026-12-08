@@ -1,28 +1,36 @@
 ---
 id: rl_nell
-title: TODO
+title: Rallye-Station Versteckspiel mit Nell
 day: 2
 time: 
-block: 
+block: Rallye
 strand: spine
 duty: optional
+thread: rally
 covers: [rl_nell, rl_nell_vigo, rl_nell_maeve, rl_nell_clem, rl_nell_look_0, rl_nell_look_1, rl_nell_look_2, rl_nell_look_3, rl_nell_look_4, rl_nell_look_5]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Rallye-Station Versteckspiel mit Nell
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Well Court hält die barfüßige Nell Fairweather die goldene Murmel. Sie versteckt sich an einem von sechs Orten und wechselt, wenn Rowan falsch sucht. Die Nachbarn liefern je einen Sinneshinweis: Vigo, was er hörte, Maeve, was sie roch, Clementine Arbuckle, was sie sah.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nell (`met_nell`): „I'm a station. Nobody asked me. I asked me.“ Dot sucht sie seit drei Jahren vergeblich.
+- Die sechs Verstecke laut Victoria: Regentonne und Hufeisenbank an der Schmiede, Brotkisten und Hintertreppe an der Bäckerei, Kellerluke und Flaschenkisten am Ash and Ante.
+- Die Nachbarn:
+  - Vigo Stahl, Schmied (Geräusche);
+  - Maeve Tolland, Wirtin des Ash and Ante (Gerüche; „I don't say things twice. I count them.“);
+  - Clementine Arbuckle, Postmeisterin („I didn't see where. I saw what.“).
+- Falsches Suchen (`rl_nell_look_*`) lässt Nell umziehen und kostet +15 Minuten.
+- Bei Erfolg: goldene Murmel.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, ernst, „with purpose“) und Ashton (Charme, Selbstironie, „old thing“) kommentieren jede Station als Doppelpack.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Nell und „Dot“: Wer Dot ist, bleibt offen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

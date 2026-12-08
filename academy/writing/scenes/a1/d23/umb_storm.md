@@ -1,28 +1,39 @@
 ---
 id: umb_storm
-title: TODO
+title: Die Bö und das nasse Tagebuch
 day: 23
 time: "18:45"
-block: 
+block: Bewegung III „Inside“
 strand: main
-duty: mandatory
+duty: skippable
+thread: umbra
 covers: [umb_storm]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die Bö und das nasse Tagebuch
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Der angekündigte Squall fegt über die Commons; Mamas Küche wird zum Rettungsboot. Rowan sucht den Hammer für Baylee, schöpft mit Inya oder kommentiert mit Nathan. Kennt er das Tagebuch, kommt Viktor durchnässt herein, das Buch unter dem Arm: Im Hinterzimmer trocknen sie Seite für Seite, und Viktor liest Zeilen seines Vaters in einer fremden, älteren Stimme.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+Auf jedem Pfad (wenn die Szene läuft):
+- Tag 23 (Di), Kalender „Squall Warning“, 18:45–21:00 in den Commons. Bungalow 1 (Mamas Küche) wird zum Rettungsboot; das Dach über der Speisekammer tropft. Mama: "Pots under the drips! Not the GOOD pots!" Inya und Livvie schöpfen mit Töpfen, Baylee hält einen losgerissenen Laden mit bloßen Händen, Nathan kommentiert ("the farm boy is UNDEFEATED"). Baylee: "Nathan. Hammer."
+- Hammer → baylee +1 ("Good hammer."); Schöpfen → inya +1; Kommentieren → nathan +1 ("Al-Sayed would call that a legal play!"). Gegen neun zieht die Bö ab, Kakao für alle.
+
+Mit `viktor_journal_seen` und ohne `viktor_cut_off` (`umb_storm_viktor`):
+- 19:20 kommt Viktor durchnässt herein, einen Arm fest vor der Brust, das Gesicht sorgfältig leer. Mama schickt beide ins Hinterzimmer ("Back room, mijo. Nobody's in there but the onions.") und reicht Küchenpapier herein, ohne hinzusehen.
+- Eine Ecke des Tagebuchs hat Regen getrunken. Sie legen Küchenpapier zwischen jede Seite. Viktor liest Zeilen laut, etwa: "'Wednesday. Rain all day. The tiles in trench four laid by a careful hand, and one lazy one in the corner. I like the lazy one.'" Seine Stimme wird dabei die eines anderen, älteren Mannes → `viktor_x_reads_aloud`.
+- „You sound different when you read him.“ → "I learned to talk from a book. When you've only got the one voice to copy, you copy it." +2. „What about your mother?“ → "She signed. She was told to. … She sends socks. Good socks." `viktor_x_mother_socks`, +1. Kakao bringen, schweigen → +1.
+- Schuld aus `umb_journal` (`umb_owes_secret`, noch nicht bezahlt): zitternde Hände ("Good. Mine shake at doors."), Best_Tarleinn ("I've lost to you. Twice. In the spring."), die Tante mit dem Licht über dem Waschsalon ("She doesn't forget. Good."), je +2 und `umb_secret_paid`; oder weiter schuldig ("I'll keep the tab open.").
+- Ende: "It held. His ink always held. … Thank you. … Don't tell Ed I ran." Mama hat nichts gesehen (absichtlich).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Gemeinschaftliches Chaos voller Wärme, dann ein stilles Kammerspiel zwischen Zwiebeln und Mehlsäcken; Mama Odalys als diskrete Schutzmacht.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Viktors Satz "Mine shake at doors." (die Tür von Zimmer 9).
+- Viktor verlor online zweimal gegen Best_Tarleinn (wenn erzählt).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

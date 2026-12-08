@@ -1,28 +1,32 @@
 ---
 id: date_marit_dune
-title: TODO
+title: Der Auftritt auf der Düne
 day: 5
 time: "19:10"
-block: 
+block: Bonfire Mixer
 strand: side
-duty: mandatory
+duty: branch
+thread: romance
 covers: [date_marit_dune]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Der Auftritt auf der Düne
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+In der Dämmerung kommt Marit mit Laterne und Umhang zu Rowan – einen Augenblick lang sieht sie verängstigt aus, weil sie nicht sicher war, ob er kommt. Dann steigen sie gemeinsam die große Düne zur Bonfire Pit hinab, wie geprobt, und auf halbem Weg nimmt sie seine Hand.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur mit Marit-Route nach `date_marit` (`date_marit_met`), Ereignis Tag 5, 19:10–19:40, solange `bf_crowd` noch nicht gelaufen ist.
+- „You came. People say they'll come.“ (gewöhnliche Stimme), dann „PLACES!“
+- Oben auf der Düne: „**BEHOLD!** The COMMONS FIRE! You may all go on!“ Rowan sagt seine geprobte Zeile nach `vars.marit_line` (Standard 1, „And it was GOOD!“) oder verbeugt sich. Cas: „a DOUBLE … the Wildcard one step behind on the left“.
+- Marit greift auf halbem Weg nach Rowans Hand, „It was not in the script.“ Setzt `date_marit_entrance` und `bf_attended`; `bf_crowd` zeigt dann statt ihres Soloauftritts die drei Verbeugungen.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurz, aufgeregt, feierlich; ein kleiner echter Moment unter dem Theaterdonner.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

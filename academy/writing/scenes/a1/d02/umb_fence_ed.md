@@ -1,28 +1,31 @@
 ---
 id: umb_fence_ed
-title: TODO
-day: 2-14
-time: 
-block: 
+title: Ed wartet am Zaun
+day: 4-7
+time: "11:00"
+block: Bewegung I „Closed“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_fence_ed]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Ed wartet am Zaun
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Hat Rowan mit Ed die „buddy“-Abmachung (`talk_ed_buddy`), steht Ed an Tag 4, 5 und 7 mittags selbst am Umbra-Zaun, die Nase im Draht. Ansprechen spielt `umb_fence` in der Fassung mit Ed.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ed wartet Tag 4, 5 und 7, 11:00–13:00 am Zaun (fehlt solange in der Arkade), bis Rowan einmal oben war (`umb_fence_seen`).
+- Setzt `vars.umb_with = "ed"` und `umb_ed_waiting`, dann `umb_fence` mit Eds Einstieg: "BUDDY! Daylight! Never alone! … I didn't touch anything. I wanted to. I didn't. Look at it. They're FIXING it."
+- Reine Hülle für `umb_fence`; alle Folgen dort.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ed in voller Begeisterung, komisch und auf Augenhöhe.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,31 @@
 ---
 id: rl_notice
-title: TODO
+title: Die Rallye-Nachricht auf allen Telefonen
 day: 2
 time: "14:00"
-block: 
+block: Rallye
 strand: spine
 duty: mandatory
+thread: rally
 covers: [rl_notice]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die Rallye-Nachricht auf allen Telefonen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach der Tour summen alle First-Year-Telefone zugleich: Um vier ist auf dem Market Square in Port Mulligan die Town Rally, und die Teilnahme ist Pflicht.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Flag `rl_notice`. Wortlaut: „ACADEMY NOTICE. All first-years: the Market Square, Port Mulligan, four o'clock sharp. THE TOWN RALLY. An island tradition older than the Academy. Comfortable shoes. Attendance is not optional.“
+- Port Mulligan liegt eine halbe Stunde zu Fuß die Hafenstraße hinunter. Nach der Tour denkt Rowan an Inya auf den Terraces und an das Battle Team um drei.
+- Hat Rowan die Nachricht verpasst, zeigt `rl_start` sie um 15:50 noch einmal.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurz, ein Schwarm-Summen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

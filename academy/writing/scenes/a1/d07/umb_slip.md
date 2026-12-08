@@ -1,28 +1,30 @@
 ---
 id: umb_slip
-title: TODO
-day: 7-20
-time: 
-block: 
+title: Gelber Zettel am Job Board
+day: 8-26
+time: "08:00"
+block: Bewegung II „Rope“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_slip]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Gelber Zettel am Job Board
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Job Board hängt ein gelber Zettel in eckigen Bleistift-Großbuchstaben: Lampenöl und Linse, bei Mr. Grieve am Leuchtturm, Barzahlung am selben Tag. Rowan reißt einen Abschnitt ab oder merkt es sich.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Text: "LAMP OIL & LENS · ASK MR. GRIEVE · THE LIGHT, AFTERNOONS · PAYS CASH, SAME DAY." Sieben Abschnitte, keiner genommen; auf dem Abschnitt eine gute kleine Leuchtturmzeichnung.
+- Setzt `umb_lamp_slip` (öffnet `umb_lamp`, 16–18 Uhr). Silas schreibt in eckigen Großbuchstaben (wie später S. GRIEVE).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Beiläufig, freundlich.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `umb_lamp`
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

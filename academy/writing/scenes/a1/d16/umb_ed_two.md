@@ -1,28 +1,35 @@
 ---
 id: umb_ed_two
-title: TODO
-day: 16
+title: Eds Expedition zum Zaun
+day: 16-18
 time: "14:30"
-block: 
+block: Bewegung III „Inside“
 strand: main
-duty: optional
+duty: skippable
+thread: umbra
 covers: [umb_ed_two]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Eds Expedition zum Zaun
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Ed (mit geborgtem Seil), Tomi (neutral, aber mit Wettbuch) und Trixie (mit Einmachglas) ziehen mit Rowan bei Tag zu Umbra House. Ed findet die mit Gartendraht geflickte Zaunlücke: „Somebody's been IN.“ Rowan lenkt ihn ab (Mr. Grieve), lässt ihn hindurch (am Gürtel zurückziehen oder Silas kommt dazu) oder führt alle zu einem besseren Ziel: dem Felssims über dem Wasserfall.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ed holt Rowan um 14:30 in den Commons ab ("NOW!"), oder Rowan trifft die Gruppe direkt hinter der Sternwarte. Einmal (`umb_ed_two_done`).
+- Tomi: "For the record, my friend, I'm here as a neutral party." Wette: "Ed through the fence, evens" (bzw. Fortsetzung des Buchs von der Tour). Trixie spricht mit einem smaragdgrünen Käfer ("Oh, hello, darling!").
+- Bei Tag wirkt das Haus wie eine Baustelle nach Feierabend. Ed läuft den Zaun ab, ohne zu rütteln, und findet die Lücke an der Nordseite: "Somebody's been IN. … Somebody cut it and wired it SHUT again. Neat, too." → `ed_x_expedition_two`, Tomi und Trixie sind Zeugen. Ed weiß damit, dass jemand durch den Zaun geht (nicht wer).
+- „Probably Mr. Grieve. He looks after the place.“ → "A janitor hole." Tomi: "No contest. All bets returned. Less the handling fee." → `umb_ed_steered`; mit Viktors Bitte viktor +1.
+- „Let's see where it goes.“ → Gürtel packen ("Thank you! I'd have been in SO much trouble." `umb_ed_belt`, mit Viktors Bitte −1) oder ihn lassen: Silas erscheint mit Ölkanne, "Not that one, lad. … Twist it back the way you found it. … Now go down, the lot of you. It's a building site, and it's shut." → `umb_ed_silas`, silas −1, viktor −2 (Silas ölt danach das Vorhängeschloss, ohne aufs Haus zu sehen).
+- „Forget the fence. I know a ledge over a waterfall.“ (nur mit `viktor_journal_seen`) → Ed ist hingerissen, Tomi stellt den Wasserfall in Rechnung → `umb_ed_ledge`, ed +1, viktor −1 ("Gave away his ledge"): Ed, Tomi und Trixie kennen nun Viktors Felssims.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ausgelassener Gruppenausflug, Ed als Motor, Tomi als Buchmacher; kurz gefährlich nur für Rowans Loyalität zu Viktor.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Ed weiß von der Zaunlücke (darf in späteren Szenen darauf zurückkommen).
+- `umb_ed_ledge`: Viktors Ort ist nicht mehr geheim.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

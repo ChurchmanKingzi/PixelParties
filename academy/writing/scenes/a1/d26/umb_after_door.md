@@ -1,28 +1,31 @@
 ---
 id: umb_after_door
-title: TODO
+title: Der Morgen nach der Tür
 day: 26
 time: "06:30"
-block: 
+block: Bewegung IV „The Door“
 strand: main
-duty: mandatory
+duty: branch
+thread: umbra
 covers: [umb_after_door]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Der Morgen nach der Tür
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach der Nacht an Zimmer 9 steht auf Rowans Truhe ein sehr großer Becher Kaffee von Baylee, der sagt nichts und weiß die Uhrzeit auf die Minute.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur mit `umb_door_night`, Tag 26 06:30–11:00 in den Commons; setzt `umb_tired`.
+- Tag 26 ist gerade, also läuft immer die Baylee-Fassung (die Nathan-Socken-Zeile für ungerade Tage kommt hier nie vor).
+- Baylee weiß, wann Rowan kam, und schweigt.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein stiller Morgen, Baylees wortlose Fürsorge.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

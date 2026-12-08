@@ -1,28 +1,33 @@
 ---
 id: bf_ghost
-title: TODO
+title: Fionas Geistergeschichte
 day: 5
 time: "21:40"
-block: 
+block: Bonfire Mixer
 strand: spine
-duty: mandatory
+duty: skippable
+thread: bonfire
 covers: [bf_ghost]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Fionas Geistergeschichte
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um zwanzig vor zehn nimmt Mama Nathan die Muschel mitten in der Ziege ab, weil Fiona aufgestanden ist. Fiona erzählt mit dem Feuer im Rücken eine Geschichte von zu Hause, mit einer Glocke, einer Tür und einem fairen Ende. Drei Jungen vergessen zu atmen, Trixie kreischt im schlimmsten Moment, und Sammy fällt vom Stamm.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ereignis an der Bonfire Pit, Tag 5, 21:40–21:55 (oder direkt nach `bf_shell`); setzt `bf_ghost_done`, `bf_attended`; danach geht es direkt in `bf_round`.
+- Fiona: „It has a bell in it, and a door, and an ending. Every clue is in the first part.“ Inhalt: ein Haus am Ende einer Seestraße, eine Glocke, die einmal im Jahr von selbst läutet, in der Nacht, in der die Boote mit einem zu wenig heimkommen; jemand geht zur Tür. Das Ende ist fair und löst sich aus dem ersten Teil auf.
+- Sammy (so nah, wie er sich traut), Tobias (auf dem Felsen, Rücken zur Düne) und Gideon am äußersten Rand des Lichts („just about to leave“) hören gebannt zu.
+- Wahl: Fiona ansehen; Gideon beobachten (`bf_watched_gideon`: er starrt ins Feuer, um nicht etwas anderes anzusehen, die Handschuhhände schließen sich, als die Tür aufgeht; dann geht er „with great dignity“); oder Sammy das Ende vorwegflüstern (`bf_spoiled`, Fiona −2, Sammy −1: „Endings are a family matter.“).
+- Trixie kreischt, Sammy fällt vom Stamm; Fiona: „Thank you, Miss Hollis. Perfectly timed.“ Ohne `bf_watched_gideon` ist Gideon danach einfach weg.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Gruselig im besten Lagerfeuer-Sinn, dann ein Lacher als Ventil. Fiona trägt die Szene mit ihrer Kerzenstimme.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Warum Gideon die Geschichte so trifft (`gideon_x_edge_of_light`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

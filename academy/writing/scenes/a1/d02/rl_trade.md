@@ -1,28 +1,36 @@
 ---
 id: rl_trade
-title: TODO
+title: Rallye-Station Tauschkette für Merricks Ratte
 day: 2
 time: 
-block: 
+block: Rallye
 strand: spine
 duty: optional
+thread: rally
 covers: [rl_trade, rl_tr_ines, rl_tr_greta, rl_tr_hob, rl_tr_tamsin]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Rallye-Station Tauschkette für Merricks Ratte
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Merrick, der Marktschreier, will Guardian Beast Shu, die Ratte, für sein Tierkreis-Deck. Rowan beginnt mit Cute Cheese und tauscht sich durch die Stadt: bei Inês gegen Coffee, bei Hob gegen Crying Seagulls, bei Tamsins Möwe Admiral gegen die Ratte. Dafür gibt es die grüne Murmel.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Merrick Sloane (`met_merrick`): Marktschreier, Kartonhändler, „honest man“. Er spielt den Ochsen nie, aus Prinzip. Sein Gerücht: Tamsins Möwe hat eine Karte mit einer Ratte.
+- Die Kette:
+  - Inês (Café Cantrip) tauscht Cheese gegen Coffee oder Tea; Tea will niemand.
+  - Greta Holm (Holm Photographic, vierzig Jahre Klassenfotos) tauscht gegen Cute Camera, eine Sackgasse.
+  - Hob Penhallow, mit Glasauge „Nelson“: Der Arzt hat ihm den Kaffee verboten. Er nimmt Coffee oder zwei Tokens; lässt Rowan Ashton verhandeln, reicht einer.
+  - Old Tamsin und ihre Möwe Admiral: Crying Seagulls gegen die Ratte. Der Admiral pickt Ashton an den Kragen.
+- Fehlversuche werden nicht gezählt. Wer eine Karte tauschen will, die im Rallye-Deck steckt, muss sie vorher herausnehmen.
+- Bei Erfolg: grüne Murmel und eine Karte aus der Komiteekiste.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, ernst, „with purpose“) und Ashton (Charme, Selbstironie, „old thing“) kommentieren jede Station als Doppelpack.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

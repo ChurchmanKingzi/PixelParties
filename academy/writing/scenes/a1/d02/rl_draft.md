@@ -1,28 +1,33 @@
 ---
 id: rl_draft
-title: TODO
+title: Rallye-Station Draft im Sleeve & Binder
 day: 2
 time: 
-block: 
+block: Rallye
 strand: spine
 duty: optional
+thread: rally
 covers: [rl_draft]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Rallye-Station Draft im Sleeve & Binder
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+In Dex' Kartenladen draftet Rowan mit Victoria, Ashton und Mika drei Packs. Er baut ein Deck daraus und spielt genau eine Partie gegen Mika. Ein Sieg bringt die violette Murmel und alle gedrafteten Karten für die eigene Sammlung. Eine Niederlage schließt die Station für das Team.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Dex, Ladeninhaber (`met_dex`), und Mika Tanabe, sonst Judge (`met_mika`): „One. Not best of three.“
+- Regeln: ein Pod zu viert, drei Packs à 16 Karten, sechzig Karten bauen; Abilities sind frei.
+- Sieg: violette Murmel. Die gedrafteten Karten wandern in Rowans Sammlung, nicht ins Rallye-Deck („Binder, not rally deck“). Dazu eine Karte für die Rallye-Box.
+- Niederlage: Die Station ist gesperrt, und es gibt +15 Minuten.
+- Ein unfertiges Sitting wird neu ausgeteilt und zählt nicht.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, ernst, „with purpose“) und Ashton (Charme, Selbstironie, „old thing“) kommentieren jede Station als Doppelpack.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Dex' Freitags-Draft im Sleeve & Binder.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

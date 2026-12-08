@@ -1,28 +1,32 @@
 ---
 id: umb_lore_bell
-title: TODO
+title: Glocke zur ersten Lore-Stunde
 day: 3
 time: "08:40"
-block: 
+block: Bewegung I „Closed“
 strand: main
-duty: mandatory
+duty: branch
+thread: umbra
 covers: [umb_lore_bell]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Glocke zur ersten Lore-Stunde
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Tag 3 (Mittwoch), 08:40: Die Glocke vom Clock Tower ruft zur ersten Stunde Lore & History in der Lecture Hall. Rowan geht hinauf (direkt weiter in `umb_rollcall`) oder schwänzt. Ist er bis 09:00 nicht erreichbar, springt stattdessen `umb_lore_late` ein.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Lore & History of the Game liegt mittwochs um 09:00 in der Lecture Hall; Tag 3 ist die erste Stunde (Unterricht gibt es sonst noch nicht, die Stunde selbst liefert `umb_rollcall`).
+- Auf dem Quad strömen die Erstsemester zur Halle; Nathan (falls bekannt): "Lore! First proper class! I've got three pencils! Baylee's got none, he says he'll remember it!"
+- „Go up“ setzt `umb_lore_go` und führt pünktlich in `umb_rollcall`. „Skip it“ setzt `umb_lore_skip`: kein Namensaufruf, kein `umb_lore_late`; Ersatz ist Eds Zeile in g2 (liest `scenesDone.umb_rollcall`).
+- Diese Karte und `umb_lore_late` sind Alternativen: genau eine der beiden läuft (je nachdem, wo Rowan um 08:40–09:00 ist).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurzer Schulalltag-Auftakt, leicht aufgeregt (Nathan), keine Spannung.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine (alles Weitere in `umb_rollcall`)
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

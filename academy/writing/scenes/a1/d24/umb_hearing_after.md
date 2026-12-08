@@ -1,28 +1,32 @@
 ---
 id: umb_hearing_after
-title: TODO
-day: 24-26
-time: 
-block: 
+title: Abend nach der Anhörung
+day: 9-26
+time: "17:30"
+block: Arc 1 Nebenszenen
 strand: main
-duty: optional
+duty: skippable
+thread: umbra
 covers: [umb_hearing_after]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Abend nach der Anhörung
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Abend nach der Anhörung bei Mama: Hat Rowan Viktor nicht verraten, setzt sich Viktor zum ersten Mal ihm gegenüber und stellt ihm einen Becher hin („Didn't give me up.“). Hat Rowan ihn genannt, sitzt Viktor am fernen Ende der Tafel und sieht nur zur Tür.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nach `umb_hearing` (17:30–22:00, Mamas Küche), nur bei `umb_hearing_nobody` oder `umb_hearing_named`; einmal (`umb_hearing_after_done`). Derzeit unerreichbar, weil `umb_caught` nie gesetzt wird.
+- Ed hat der ganzen Reihe erzählt, dass Rowan zur Kanzlerin musste, zweimal, beim zweiten Mal der Reihe nach.
+- Nicht verraten: "Didn't give me up." viktor +2.
+- Verraten: Viktor wurde nach Rowan hinaufgerufen; er sitzt weit weg, Blick zur Tür.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Stiller Nachklang; Loyalität oder Kälte ohne Worte.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

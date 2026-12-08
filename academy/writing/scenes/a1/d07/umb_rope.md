@@ -1,28 +1,35 @@
 ---
 id: umb_rope
-title: TODO
-day: 7-20
-time: 
-block: 
+title: Wer hält ein Seil?
+day: 7-8
+time: "18:30"
+block: Bewegung II „Rope“
 strand: main
-duty: optional
+duty: skippable
+thread: umbra
 covers: [umb_rope]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Wer hält ein Seil?
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Tag 7 oder 8 in der Dämmerung sitzt Viktor auf der obersten Stufe von Bungalow 5, schießt ein Seil auf und fragt ins Leere: „Anyone here not afraid of heights, and bad at asking questions?“ Rowan sagt zu (ohne Frage, mit Nicken oder Schweigen), fragt „What for?“ (das Angebot bleibt einmal offen), lehnt ab oder geht weiter.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Viktor wickelt abends (18:30–20:00) auf der Veranda von Bungalow 5 Seil "the way other people knit"; das Angebot hört Rowan an der Reihe, der Feuerstelle oder am Strand dahinter, einmal je Abend, nur an Tag 7–8.
+- Zusage (`umb_rope_yes`): Treffen Montag (= Tag 8) um neun hinter Bungalow 5, mit Stiefeln ("Monday. Nine. Behind five. Boots." bzw. am Tag 8 "Tonight."); "Don't tell Ed." Viktor stellt sich vor, falls nötig: "Viktor. … Wear something with a grip." → `met_viktor` (Viktor Hale). Nicken ohne Rede: viktor +2; „I don't ask questions.“ ("You just did.") oder Warten: +1.
+- „What for?“ oder „What's the other half?“ → `umb_rope_whatfor`; am nächsten Abend "Same offer. Without the question this time." – „No questions. I'm in.“ → Zusage; „I'd still like to know what for.“ → `umb_rope_closed`.
+- „Ed would go.“ → "Ed is why I'm asking somebody else." → Höhenangst? „I'd rather not.“ → `umb_rope_closed`.
+- Weitergehen: kein Flag; das Angebot kommt am nächsten Abend (nur bis Tag 8) wieder.
+- Ohne Zusage bis Tag 8 (oder mit Zusage, aber Rowan kommt nicht) quert Viktor in der Nacht von Tag 8 allein: Handgelenk-Fallback (`umb_wrist`).
+- Ed wohnt mit Viktor (und Tomi) in Bungalow 5; Viktor will Ed ausdrücklich nicht dabei haben.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Lakonisch, Dämmerung, Pointen über Viktors Einsilbigkeit ("A gull on the rail considers it and declines."). Viktor trägt; keine Erklärung, wohin.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Die Nacht an der Hängebrücke (`umb_gorge`) oder der Fallback (`umb_wrist`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

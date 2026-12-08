@@ -1,28 +1,34 @@
 ---
 id: date_marit
-title: TODO
+title: Das Date mit Marit
 day: 5
 time: "14:30"
-block: 
+block: Nachmittag
 strand: side
-duty: mandatory
+duty: branch
+thread: romance
 covers: [date_marit, date_dance_marit, date_after_marit]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Das Date mit Marit
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Marit holt Rowan zur Probe ins leere Little Theater: Ihr gemeinsamer Auftritt die Düne hinunter wird elfmal geprobt, Rowan bekommt eine Zeile. Beim ersten Tanz am Feuer reißt Jessicas Saite, und die plötzliche Stille erschreckt Marit. Nach der Glut inszeniert sie einen Bühnenkuss – und vergisst beim zweiten, ihn zu kommentieren.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur mit `romance_route` = marit. Ereignis Tag 5, 14:30–17:30, wo Rowan gerade ist; setzt `date_marit_met`. Fortsetzung in `date_marit_dune`, Tanz (`date_dance_marit`) aus `bf_dance`, Danach (`date_after_marit`) aus `bf_embers`.
+- Probe: „An entrance is ninety percent rehearsal and ten percent wind!“ Plan: Viertel nach sieben oben auf der großen Düne, Marit mit Laterne vorn, Rowan einen Schritt dahinter links, nicht auf die Füße sehen. Rowans Zeile nach „Behold, the Commons fire!“: `vars.marit_line` 1 „And it was GOOD.“, 2 „We brought marshmallows.“, 3 eine (schlechte) Verbeugung.
+- Stille im Theater, Marit redet zu schnell weiter. Wahl: „What are you like when nobody's watching?“ – „…Quieter. I make tea and I talk to it. Don't tell anybody.“ (+2); Stühle stapeln („Nobody stays to stack the chairs.“) oder „Again. From the top.“
+- Tanz: Marit kündigt den ersten Tanz laut an, Cas kommentiert. Jessicas E-Saite reißt, Ed stoppt; Marit erstarrt (die Stille macht ihr Angst). Weitertanzen in der Stille → `date_marit_quiet` (+3, „…Thank you“, nicht im Skript); summen (+2, die halbe Bucht summt mit) oder Ed zurufen (ihre Finger bleiben kalt). Jessica hat die neue Saite in unter einer Minute drauf.
+- Danach: Rare Hall geht ohne sie; „Act Three. The embers.“ – Bühnenkuss mit Umhang und Pose. Zweiter Kuss ohne Skript → `date_kiss_marit` („That one wasn't for the back row.“, +3), oder ihre Hand nehmen und die Stille zulassen („It's not so bad. With somebody.“). Rowan bringt sie zu Rare Hall, sie verbeugt sich an der Tür, klein und echt.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Theatralisch laut mit einem leisen, verletzlichen Kern; das Date kreist um Marits Angst vor der Stille.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Rowans Frage im Theater ist dieselbe wie seine mögliche Truth an Marit in Truth or Dare; ob sie dort schon gestellt wurde (`tod_asked_marit`), prüft die Szene nicht.
+- Marits stille Seite (Tee, „a very quiet house“) als späterer Faden.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

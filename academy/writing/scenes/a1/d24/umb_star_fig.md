@@ -1,28 +1,51 @@
 ---
 id: umb_star_fig
-title: TODO
+title: Sternennacht an der alten Sternwarte
 day: 24
-time: "22:40"
-block: 
+time: "22:00"
+block: Bewegung IV „The Door“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_stargazing, umb_star_fig]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Sternennacht an der alten Sternwarte
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitri führt das Beobachtungslog, Viktor steht an der Nordreling. Um 22:40 geht im Endfenster von Umbra House unter der Traufe ein ruhiges Licht an und bleibt. Mit Viktors Vertrauen entscheidet sich hier, ob Rowan morgen mitgeht („Tomorrow night. I'm coming.“), Viktor an Mr. Grieve verweist, ihn bittet, es zu lassen – oder Tavita Bescheid gibt.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+Auf jedem Pfad (wenn die Szene läuft):
+- Tag 24 (Mi), Old Observatory, Türen 22:00, Ende 23:20 (Kalender „Stargazing Night“). Einstieg über die Stelle „Stargazing Night“ oder eine der Figuren (Pippa, Noor, Georgie, Dmitri; Viktor ab 22:00 auf dem Laufgang). Kommt Rowan nach 22:38, `umb_star_late`.
+- Kupfergrüne kleine Kuppel, Messing-Refraktor, Kakao aus der Flasche. Pippa (gelbe Fliege) mit Stativ: "Star trails. Forty minutes, one plate, over the north ridge. If anyone breathes on the lens I will end them." (`pippa_x_long_exposure`). Georgie mit Plüschdrache zählt, Noor: "That one is a planet. … You may keep it. It's a very good planet." Dmitri auf einer Kiste mit dem Log des Klubs (sechzig Jahre, Uhrzeiten, keine Namen).
+- 22:40: Im Endfenster von Umbra House, hoch unter der Traufe, geht ein kleines, ruhiges, gelbes Licht an; es wandert nicht, es flackert nicht, "It sits." Rowan verknüpft je nach Vorwissen (Vorhang vom Zaun, Flur mit Tür 9, das wandernde Licht vom Montag) → `rowan_x_saw_room9_light`. Dmitri: "Twenty-two forty. A window." (`dmitri_x_star_log`).
+- 23:20 erlischt es auf einen Schlag, "the way a hand turns down a wick"; Pippas Verschluss klickt: "Forty minutes. Nobody breathed." Foto `umb_star_trails`; `umb_lamp_seen`, `umb_star_done`.
+- Kanon: Das Licht ist Mr. Grieve in Zimmer 9 (aufgedeckt in `umb_door` bzw. `umb_viktor_sunday`); hier weiß es niemand.
+
+Vorher je nach Wahl (eine Station): Okular mit Noor und Georgie (Noor: "the light you are seeing left before the Academy was built. … It is not in the Charter. I checked."; Georgies grüner Satellit) `umb_star_eye_noor`; Dmitris Log ("Everybody writes the time. Nobody writes their name. I approve of them.") `umb_star_eye_dmitri`; neben Pippa nichts anfassen ("Grandad said the trick isn't the camera. It's not touching it.") `umb_star_eye_pippa`; an die Reling zu Viktor ("North ridge. Three hundred and ten meters. … Past here, it's keep-off.") `umb_star_eye_viktor`.
+
+Mit `viktor_trust` (ohne `viktor_cut_off`):
+- Viktor packt die Reling: "That's not me. … I'm here." (`viktor_x_not_him`). Rowan denkt an den blanken Schlüssel 9 bzw. die geölten Scharniere (wenn bekannt).
+- „Tomorrow night. I'm coming.“ → war Rowan drin (`umbra_entered`): "Movie night's at eight. We go after. Half past ten. Behind here. … Bring nothing that rattles." `umb_door_pact`, +1. Sonst lehnt Viktor ab ("You've kept watch at a shutter. … Not your first time." bzw. "You've never been inside. The first time isn't going to be this."), `umb_door_declined`: "I'll tell you what's behind it. If anything is."
+- „Ask Mr. Grieve. In daylight.“ → "He'd say no. He'd say it in daylight." `umb_suggested_silas`.
+- „Tell Tavita.“ → "Then don't come." Zurücknehmen (−1) oder wirklich zu Tavita gehen: "Thank you for telling me, bro. … It's Mr. Grieve's lock. I'll tell Mr. Grieve. Go to bed." → `umb_told_tavita`, `viktor_cut_off` (Viktor sieht Rowan nicht mehr an, für den Rest des Arcs), tavita +1. Rowan liegt wach: "It was the right thing, and he isn't ever going to forgive me for it."
+- „Leave it, Viktor.“ → "Nine years I've left it." `umb_said_leave`. Schweigend daneben stehen → +1.
+- Abschied: mit Pakt "Half past ten."; abgelehnt "I'll tell you. Sunday, maybe. Whenever."
+
+Ohne Vertrauen: Viktor erstarrt nur. „You all right?“ → "Mm."; Pippa auf das Licht hinweisen ("That'll be a line on the plate.", `pippa_x_star_plate`; Viktor sieht Rowan an "like somebody writing down a time"); nur zusehen. Mit `viktor_cut_off`: Viktor spricht nicht mit ihm.
+
+Der Komet darf als Szenerie am Himmel stehen; niemand verbindet ihn mit etwas (hier nicht erwähnt).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Schöne, stille Nacht mit leiser Komik (Georgie, Noor, Pippa), in die ein einziges ruhiges Licht fällt; Spannung aus Stillstand, nicht aus Spuk. Viktor trägt den Schluss mit wenigen Worten.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `umb_door_pact` → `umb_door` (Tag 25, 22:30).
+- `umb_told_tavita`/`viktor_cut_off`: Bruch mit Viktor (Akt 2 muss ihn kennen).
+- `umb_door_declined`, `umb_suggested_silas`, `umb_said_leave`: Viktor geht allein (`umb_viktor_sunday`).
+- Pippas Platte (`umb_plate`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

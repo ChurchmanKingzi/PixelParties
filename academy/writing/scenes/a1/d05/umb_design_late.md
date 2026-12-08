@@ -1,28 +1,30 @@
 ---
 id: umb_design_late
-title: TODO
+title: Zu spät zu Card Design
 day: 5
 time: "09:00"
-block: 
+block: Bewegung I „Closed“
 strand: main
-duty: mandatory
+duty: branch
+thread: umbra
 covers: [umb_design_late]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Zu spät zu Card Design
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Hat Rowan die Glocke verpasst: Card Design hat um neun begonnen, "and Mr. Kaboom, they say, starts late himself." Hingehen oder lassen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Hingehen → `umb_design_go`, `umb_design_class` (kommt Rowan nach 09:10, `umb_design_late`; er ist trotzdem nicht der Letzte, weil der Lehrer noch fehlt). Lassen → `umb_design_skip`.
+- Chuck kommt notorisch zu spät (hier 09:10).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurz, entspannt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

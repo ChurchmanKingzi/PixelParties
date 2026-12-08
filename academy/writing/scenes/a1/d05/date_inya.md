@@ -1,28 +1,36 @@
 ---
 id: date_inya
-title: TODO
+title: Das Date mit Inya
 day: 5
 time: "10:00"
-block: 
+block: Vormittag
 strand: side
-duty: mandatory
+duty: branch
+thread: romance
 covers: [date_inya, date_dance_inya, date_after_inya]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Das Date mit Inya
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Inya holt Rowan ab, sobald die Freizeit beginnt, mit einer gerankten Liste für den ganzen Freitag: Tanzautomat in Coin-Op Cove, Möhren auf der Hafenmauer, Deck-Tuning auf ihren Stufen. Am Feuer macht sie aus dem Tanzen ein Spiel mit Punkten, und nach der Glut streiten sie auf der Planke über Sterne, bis einer von beiden aufhört zu reden.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur mit `romance_route` = inya (`mixer_date_inya`). Ereignis Tag 5, 10:00–15:00, wo Rowan gerade ist; setzt `date_inya_met`. Tanz (`date_dance_inya`) aus `bf_dance`, Danach (`date_after_inya`) aus `bf_embers` über `date_after`.
+- „Free time started four minutes ago. You've wasted four minutes. I've made a list.“ – „Friday is all of it, not just the fire.“ Rowan hat eine Stimme, Inya ein Veto; er darf den Snack wählen.
+- Coin-Op Cove: Am Tanzautomaten steht oben anonym „???: 99,980“; laut Kassenmann „somebody quiet on Saturdays“. Inya schafft 97.000. Rowan spielt ehrlich (41.000), tritt gegen sie an und verliert um 300 Punkte, oder lässt sie gewinnen (−1; sie merkt es immer: `inya_dislike_1`).
+- Hafenmauer: Möhren aus der Markttüte; Kaninchenzähne wachsen drei Millimeter pro Woche. Mit `inya_cocoa_owed` kauft Rowan die geschuldeten Kakaos, Inya hakt es ab (Flag wird entfernt). Ihre Kaninchen heißen Biscuit, Mortimer und Admiral Fluff (der den anderen „vorgesetzt“ ist); fragt Rowan nach Namen, +2.
+- Stufen von Bungalow 3: Deck „Hop & Pop“; eine Karte bleibt nur, wenn Rowan sie ihr nicht ausreden kann – er redet ihr eine aus. Dann ein Nickerchen („Professionals nap before a tournament“) und „Six o'clock. The pit. We carry the biggest log.“
+- Tanz: eine Punktewertung (ein Punkt pro Lied ohne Tritt, minus eins pro Entschuldigung); Ergebnis „Seven points … a good score“. Mit einem Flag erzählt Nathan vom „Arcade-Geist“, Inya will Samstag Revanche mit Rowan als Zeugen. Rowan dreht sie (mint-grüne Haare überall) oder lässt sie führen.
+- Danach: Inya sitzt mit Kapuze auf der Planke (sechs Siege, dann Gideon). Rowan neckt („Six is good“), rät zur Revanche (+2) oder setzt sich schweigend dazu. Streit über den hellsten Stern („Planes are stars with jobs“): Kuss mitten im Argument → `date_kiss_inya` („Do it again, so I can check.“), Rowan lässt sie gewinnen, oder sie schläft an seiner Schulter ein. Er bringt sie zu Bungalow 3: „That was a good date. I'm writing that down too.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Schnell, kompetitiv, verlegen-zärtlich; Inya führt durch jede Minute, Zuneigung zeigt sich als Regelwerk.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Wer hinter „???: 99,980“ steckt.
+- Inyas Revanche am Samstag (die ganze Liste, Gideon).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,30 @@
 ---
 id: or_leave
-title: TODO
+title: Alte Fassung Rowan steigt aus der Tour aus
 day: 2
 time: 
-block: 
+block: Campus-Tour
 strand: spine
-duty: optional
+duty: branch
+thread: orientation
 covers: [or_leave]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Alte Fassung Rowan steigt aus der Tour aus
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nur für alte Spielstände: Rowan verlässt die Tour, und Tavita zieht ohne ihn weiter.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Setzt `or_tour_left`. Gedanke: „Doors have opening times on them. People have mouths.“
+- Im aktuellen Ablauf ist die Tour Pflicht (6.12.2026), Aussteigen gibt es nicht mehr.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Achselzuckend.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

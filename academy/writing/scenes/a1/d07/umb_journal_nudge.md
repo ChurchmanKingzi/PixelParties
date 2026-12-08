@@ -1,28 +1,30 @@
 ---
 id: umb_journal_nudge
-title: TODO
-day: 7-20
-time: 
-block: 
+title: Dusk. The falls. Till I'm not.
+day: 11-26
+time: "07:00"
+block: Bewegung II „Rope“
 strand: main
-duty: optional
+duty: skippable
+thread: umbra
 covers: [umb_journal_nudge]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Dusk. The falls. Till I'm not.
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Ist Rowan am vereinbarten Abend nicht an den Fällen gewesen, geht Viktor am nächsten Morgen auf dem Steg an ihm vorbei, ohne stehen zu bleiben: „Dusk. The falls. Till I'm not.“
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Einmal (`umb_journal_nudged`), morgens 07:00–11:00 in den Commons, nach dem vereinbarten Tag, solange das Tagebuch nicht gesehen ist.
+- Kein Vorwurf, "a timetable": Das Angebot bleibt offen; Viktor wartet weiter jeden Abend in der Dämmerung am Felssims.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein Vorbeigehen, trocken und geduldig.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `umb_journal`
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

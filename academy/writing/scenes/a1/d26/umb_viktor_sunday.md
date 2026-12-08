@@ -1,28 +1,33 @@
 ---
 id: umb_viktor_sunday
-title: TODO
+title: The keeper was in there
 day: 26
 time: "07:00"
-block: 
+block: Bewegung IV „The Door“
 strand: main
-duty: mandatory
+duty: branch
+thread: umbra
 covers: [umb_viktor_sunday]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# The keeper was in there
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+War Rowan nicht mit an der Tür, geht Viktor am Morgen von Tag 26 auf dem Steg neben ihm her – nach Kiefern und altem Staub riechend – und meldet in zwei Sätzen: Der Hüter war drin, er will sie am Sonntag sehen, und an seiner Wand hängt eine Zeichnung von Viktor. Hat Rowan es Tavita erzählt, geht Viktor nur vorbei, ohne ihn anzusehen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Standardfassung von S30 im Off: In der Nacht 25/26 ist Viktor auf jedem Pfad allein (oder mit Rowan) zu Zimmer 9 gegangen und hat Silas dort gefunden; Silas brachte ihn über den Vorderweg zurück (Dmitris Log: 00:47, "with the keeper").
+- Läuft Tag 26 07:00–12:00 auf dem Steg, ohne `umb_door_night`, mit `viktor_trust` oder `umb_told_tavita`.
+- Mit Vertrauen: "The keeper was in there. … He wants us Sunday." … "There's a drawing of mine on his wall." → `umb_sunday`, `silas_x_sunday`, `silas_x_sits_in_room9`. Was hinter der Tür war, sagt er nicht.
+- Mit `umb_told_tavita` (`viktor_cut_off`): Viktor geht dicht an Rowan vorbei "and doesn't look at you. It is very thorough, the way he doesn't look."
+- Ohne Vertrauen und ohne Tavita: keine Szene; Rowan erfährt nichts (nur Dmitris Log).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Knapp, Viktor als Berichterstatter, der mehr verschweigt als sagt; im Bruch-Fall kalt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Sonntag (Tag 28) am Leuchtturm.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

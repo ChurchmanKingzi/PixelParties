@@ -1,28 +1,31 @@
 ---
 id: umb_teobalt_roof
-title: TODO
-day: 4
+title: Level, level, level
+day: 4-7
 time: "14:00"
-block: 
+block: Bewegung I „Closed“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_teobalt_roof]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Level, level, level
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Teobalt peilt den Dachfirst von Umbra House mit dem Bleistift auf Armlänge, dreimal, und findet ihn waagerecht. Kennt Rowan seine Theorie noch nicht, erklärt er sie: Die Häuser sind nach der Seltenheitstabelle benannt, und das oberste wurde geschlossen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Teobalt hat das Dach dreimal vermessen (gegen den Bleistift, den Horizont, den Kamin): "Level, level, level." → `teobalt_x_measured_umbra`.
+- Ohne Vorwissen: "Commons. Rare Hall. Spectral Tower. Somebody named the houses up the rarity table. And then closed the top one, and told everybody the roof was falling in. And now they're mending a roof that's level." → `teobalt_x_rarity_houses`.
+- Mit Vorwissen: "Top of the rarity table, a straight roof, a notice saying it isn't, and a crew from the mainland mending it anyway. … It's going on the list." → `teobalt_x_unexplained_list` (Teobalt führt eine Liste unerklärter Dinge). Notiz in Teobalts Akte.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Klein, präzise, komisch durch Ernst; die Rarity-Theorie ist Teobalts Schulterschluss mit dem Rätsel.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Teobalts Liste (`umb_teobalt_list`: keine Akte für Umbra House).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,40 @@
 ---
 id: umb_locks
-title: TODO
-day: 9
+title: Die Schlösser auf dem Kamm
+day: 9-26
 time: "16:00"
-block: 
+block: Bewegung II „Rope“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_locks]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die Schlösser auf dem Kamm
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+An einem späteren Nachmittag geht Rowan mit Silas zu Umbra House. Im Leuchtturm sieht er den alten Eisenring mit den Schlüsseln des Hauses, darunter einen blanken Messingschlüssel mit Anhänger 9 und einen schwarzen Steinschlüssel; Silas stellt sich dazwischen. Oben ölt Silas Schloss und Kette, ohne das Haus anzusehen, und prüft Rowan mit zwei Fragen: das gerüttelte Schloss und „the boy in five, with the rope“.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur nach `umb_lamp_done`, an einem späteren Tag 16–17 Uhr. Silas: "Ridge, then. Light's good till six."
+- Im Leuchtturm an eigenem Haken: ein Eisenring mit einem Dutzend alter Schlüssel, dazu ein Messingschlüssel mit Papieranhänger 9, blank gegriffen, und ein kurzer schwarzer Steinschlüssel, quadratisch im Querschnitt. "Them's for the house on the ridge. … The crew's got the outside. The inside's locked, and the locks are mine." → `silas_x_key_nine`.
+- Fragen: „What's the nine for?“ → "A room." · „And the black one?“ → "Found it." · nach dem Ring greifen → "No." `umb_reached_ring`, −1 · Ölkanne tragen und warten → +1 (Silas steckt den Ring in die Manteltasche).
+- Am Haus: Gerüst leer (Trupp ab 15 Uhr fort), Dach gerade, Wände lotrecht, die Arbeiter schleifen statt zu reparieren, Vorhang oben noch zurückgebunden. Silas prüft das neue Stahltor und ölt dann auf dem guten Knie das alte schwarze Vorhängeschloss und jedes Kettenglied, "the way you'd see to a horse"; er sieht nie zum Haus hinauf. → `silas_x_oils_umbra_locks`.
+- Mit `umb_rattled`: "Somebody had their hands on this gate a while back. Rattled it." – „That was me.“ → "Aye. … Don't." `umb_owned_rattle`, +1; „Not me.“ → `umb_lied_silas`, −1; Schweigen.
+- Mit `umb_rope_held`: "The boy in five. With the rope. You go out with him?" – „Once.“ → +1; „No.“ (Lüge) → lange Stille, "Tell him the north ridge is rotten after dark." `umb_ridge_said`, `umb_lied_silas`, −1. Ohne Seil: „No.“ (wahr) oder „Ask him.“ ("I might."), dann "Tell him the north ridge is rotten after dark. Tell anybody." (`silas_7`).
+- Silas weiß also, dass Viktor mit Seil nachts unterwegs ist.
+- Ohne Lüge und ohne Griff zum Ring, an der Sternwarte: "You carry a can without asking what's in it. … I row out to Gull Rock some Sundays, when the sea's flat. Seals. There's room in the boat." → `umb_silas_rows` (wird nirgends gelesen; Gull Rock läuft stattdessen über Saoirse, `umb_boat`).
+- Setzt `umb_locks_done`. Notiz: Silas verwahrt die Umbra-Schlüssel getrennt vom Gürtelring am Haken im Leuchtturm.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Wortkarge Vertrauensprobe unter freiem Himmel; Silas spricht in Wetter und Handgriffen. Der Steinschlüssel wird nicht erklärt und nicht betont.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Schlüssel 9 und Zimmer 9 (`umb_scullery`, `umb_door`).
+- Der schwarze Steinschlüssel („Found it.“) – in Akt 1 ohne Auflösung; nicht als Torschlüssel deuten (die Bibel kennt keinen Ruin-Gate-Schlüssel).
+- `umb_lied_silas` und `umb_reached_ring` wirken in `umb_door`.
+- Silas' Gull-Rock-Angebot (`umb_silas_rows`) ist offen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

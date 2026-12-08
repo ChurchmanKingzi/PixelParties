@@ -1,28 +1,45 @@
 ---
 id: umb_fence
-title: TODO
-day: 4
+title: Am Zaun von Umbra House
+day: 4-26
 time: "08:00"
-block: 
+block: Bewegung I „Closed“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_fence]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Am Zaun von Umbra House
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan steigt den Kammweg hinauf zum Bauzaun um Umbra House: Gerüst an der Südfront, Bautrupp, vernagelte Fenster, ein zurückgebundener Vorhang, ein frisch geöltes Vorhängeschloss und ein abgemeißeltes Wappen. Allein oder mit Ed, Leona oder Teobalt ruft er die Arbeiter an, läuft den Zaun ab (die geflickte Lücke), rüttelt am Schloss oder peilt das Dach.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+Das Haus (Kanon, auf jedem Pfad):
+- Drei Stockwerke schwarzer Vulkanstein, Schieferdach; Südfront in Gerüst (drei Lagen, grünes Netz). Bautrupp vom Festland werktags 07:00–15:00 (Radio mit Akkordeon, Schieferdecker, Fensterrahmen); weißer Van auf einem Wirtschaftsweg, der hinter dem Haus nach Norden führt. Außerhalb der Arbeitszeit: Werkzeug unter Plane, Mischer.
+- Seite ohne Gerüst: alle Fenster von außen vernagelt, ordentlich. Wände lotrecht, kein Riss, Dachfirst schnurgerade. Oben zwischen zwei Brettern ein Vorhang, noch zurückgebunden.
+- Alter Maschendraht mit rostigen „DANGER · UNSAFE STRUCTURE“-Schildern, neue Stahl-Bauzaunfelder daran. Bauschild "RIDGE PROPERTY · RESTORATION WORKS · NO UNAUTHORIZED ENTRY"; am alten Tor älter "STRUCTURAL DAMAGE · NO ENTRY · BY ORDER" ohne Datum, ohne Unterschrift.
+- Das Vorhängeschloss (schwarzes Eisen, faustgroß) glänzt vor Öl. Über der Tür das fast weggemeißelte Wappen: ein facettierter Edelstein – ein viertes Wappen für ein viertes Haus.
+- Setzt `umb_fence_seen`, `rowan_x_umbra_fence`. Begleitung `vars.umb_with`: Ed (mit `talk_ed_buddy`, "Daylight! Never alone!"), Leona (Zuneigung ab 3, wenn sie nirgends steht) oder Teobalt (über `umb_fence_teobalt`).
+
+Menü (je einmal):
+- Arbeiter anrufen (nur werktags 07–15, `umb_fence_called`): "Roof, gutters, windows, paint. Outside. … Inside's not ours, kid. Inside's Mr. Kaboom's. We don't so much as lean on that door." und "the old fella with the keys … He counts us in and he counts us out."
+- Zaun ablaufen (`umb_fence_walked`, `umb_fence_cut_seen`): hinten ein Feld von oben bis unten aufgeschnitten und mit grünem Gartendraht wieder zugedreht. Ed will durch: „Ed. No.“ → `umb_ed_kept_out`, ed −1; Lachen → Ed lässt es selbst ("Not YET"). Leona: "Cut with bolt cutters, mended with garden wire. Two different people, or one person on two different days."
+- Schloss rütteln (`umb_rattled`): lauter Klang, die Arbeiter starren; kennt Rowan Silas' Abneigung, lernt er `silas_dislike_6`.
+- Dach peilen (`umb_fence_roof`): Daumen-Probe, gerade; mit Teobalt → `umb_teobalt_roof`.
+- Beim Wiederkommen (Fassung „again“): Ed gibt Tomis Gerücht weiter ("making it a HOUSE again … For the best of the BEST. Black collars! Higher than Spectral!"), Leona: "You hire them to get a house ready. The question is for whom." → `umb_fence_rumor`.
+
+Nicht aufgeklärt: wer den Zaun schneidet und flickt (Viktor, erst `umb_scullery`), wer das Schloss ölt (Silas, `umb_locks`), für wen das Haus hergerichtet wird.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Neugieriger Erkundungsgang bei Tageslicht, Komik durch Ed oder Leona; das Haus selbst ist still, gerade und wirkt eher gepflegt als verfallen. Kein Spuk.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Die geflickte Zaunlücke (`umb_scullery`, `umb_ed_two`).
+- Das geölte Schloss und „the old fella with the keys“ (Silas, `umb_lamp`/`umb_locks`).
+- Gerücht vom Elitehaus mit schwarzen Kragen (Chucks Anwerbung ist in der Bibel OPEN; nicht in Akt 1 auflösen).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

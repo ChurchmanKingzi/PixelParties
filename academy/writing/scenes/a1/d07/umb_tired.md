@@ -1,28 +1,31 @@
 ---
 id: umb_tired
-title: TODO
-day: 7-20
-time: 
-block: 
+title: Wie eine gebrauchte Socke
+day: 9-22
+time: "07:00"
+block: Bewegung II „Rope“
 strand: main
-duty: optional
+duty: skippable
+thread: umbra
 covers: [umb_tired]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Wie eine gebrauchte Socke
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Morgen nach einer langen Nacht: Nathan in der Tür findet, Rowan sehe aus wie eine Socke, „A used one. Did you sleep on the BEACH?“ Eine Zeile Müdigkeit.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Läuft morgens 07:00–10:00 in den Commons, wenn `vars.umb_tired_day` heute ist; setzt die Variable zurück.
+- Gesetzt wird `umb_tired_day` nach der Brückennacht (`umb_gorge`) und nach den Nächten aus 58-arc1-inside.js (`umb_ruins_night`, `umb_scullery`, über BACK). Die Szene `umb_tired_am` springt nur ein, wenn es diese Szene nicht gibt.
+- Rowans Gedanke ist fest: "My hands still smell of rope. I'll be yawning in everything today." – passt nur nach der Brückennacht (nach Ruinenfeld oder Spülküche hatte Rowan kein Seil in der Hand).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein Lacher am Morgen, Nathan herzlich-laut.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

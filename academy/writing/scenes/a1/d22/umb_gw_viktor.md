@@ -1,28 +1,32 @@
 ---
 id: umb_gw_viktor
-title: TODO
+title: Viktor geht trotzdem hinauf
 day: 22
 time: "15:00"
-block: 
+block: Bewegung III „Inside“
 strand: main
-duty: mandatory
+duty: skippable
+thread: umbra
 covers: [umb_gw_viktor]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Viktor geht trotzdem hinauf
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Viktor hat von Ed (zweimal) von der Geisterwache gehört und geht in der Nacht trotzdem hinauf. Wenn Rowan schon im Haus war oder Wache gehalten hat und Viktor ihm vertraut, bietet er an: „You could watch them watch me.“
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur mit `viktor_trust`, (`umbra_entered` oder `umb_lookout`), ohne `viktor_cut_off`; Tag 22, 15:00–20:30 in den Commons; einmal (`umb_gw_b_asked`).
+- „I'll keep watch for you.“ → "Behind the observatory, then. Half past nine." → `umb_gw_b` (Fassung B, `umb_ghost_inside`).
+- „I'm going with Nathan.“ → "Then wave." (Fassung A). „Don't go tonight.“ → "They'll see a light. Lights are cheap."
+- Kanon: Viktor ist in der Nacht von Tag 22 auf jedem Pfad im Haus; das wandernde Licht der Geisterwache ist seine Lampe.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Trockener Humor ("Ed told me. Twice."), Komplizenschaft.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

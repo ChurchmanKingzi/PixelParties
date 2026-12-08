@@ -1,28 +1,30 @@
 ---
 id: rl_tv
-title: TODO
+title: Victoria während der Rallye
 day: 2
-time: 
-block: 
+time: "16:00"
+block: Rallye
 strand: spine
 duty: optional
+thread: rally
 covers: [rl_tv]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Victoria während der Rallye
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Während der Rallye kann Rowan Victoria jederzeit ansprechen. Sie fasst die Lage zusammen, deutet eine Rätselzeile des Laufzettels, sagt eine Charakterzeile oder zeigt das Blatt.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Wahlen: „Where should we go next?“ (Hinweis auf eine offene Station), „How are you holding up?“ (Zeilen aus `VT_CHAR` reihum), Laufzettel ansehen, „Let's keep moving.“ („Yes. With purpose.“).
+- Nach der Rallye sagt sie: „I shall keep the sheet. It has our marbles drawn on it.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Victoria ist wörtlich, genau und still stolz.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

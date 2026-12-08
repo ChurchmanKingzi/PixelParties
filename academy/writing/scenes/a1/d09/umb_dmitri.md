@@ -1,28 +1,32 @@
 ---
 id: umb_dmitri
-title: TODO
-day: 9
+title: Dmitris Nachtlog
+day: 6-26
 time: "22:30"
-block: 
+block: Arc 1 Nebenszenen
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_dmitri]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Dmitris Nachtlog
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nachts ist auf der Reihe nur die Veranda von Bungalow 6 hell: Dmitri sitzt unter einer Decke mit Thermoskanne und Notizbuch und hebt eine zweite Tasse ein Stück an. Er schreibt auf, was die Reihe nach Lichtaus tut – nur Uhrzeiten, keine Namen – und liest Rowan je Nacht ein, zwei neue Einträge vor.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Stelle „The lit porch of bungalow 6“, Tag 6–26, 22:30–23:29, einmal je Nacht; Dmitri +1 in den ersten drei Nächten. Tee schwarz, süß, fast fest.
+- Prinzip: "Only the times. No names. A name is gossip. A time is a fact." (`dmitri_9`). „Five“ und „seven“ sind Bungalows; Rowan ist "a very boring seven". → `dmitri_x_log_five`.
+- Log-Einträge (je einmal, ab Tag, mit Bedingung): ab 9 ohne Seil: "Twenty-one oh four: five, rope, out. … Oh-four-twelve: five, back. Dust on him like flour." / mit Seil: "five and seven, rope, out … After midnight: seven, back, alone … Oh-four-twelve: five, back." · ab 11 immer: "Oh-one-fifty-five: a lantern on the jungle trail. Going slowly. Coming back at dawn. It does this some nights." · ab 16 mit `umb_ruins_night`: "five and seven, back together. Woodsmoke on both of them." · ab 19 mit `umbra_entered`: "five and seven, back from the north. Quiet as cats." · ab 25 mit `umb_lamp_seen`: "twenty-two forty, a window on the ridge. Twenty-three twenty, the window out. … The same as Pippa's plate." · Tag 26 ohne Türnacht: "Oh-oh-forty-seven: five, back by the front path. With the keeper. The keeper had his lantern." / mit Türnacht: "five and seven, back by the front path. … I wrote it down twice, to be sure."
+- Dmitri weiß also (ohne Namen) von allen Nachtgängen; er tratscht nicht.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ruhige Nachtkomik, Dmitri als freundlicher Chronist; Fakten statt Gerüchte.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Die Laterne auf dem Jungle Trail, die manche Nächte bis zum Morgengrauen unterwegs ist (Eintrag ab Tag 11) – unerklärt.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

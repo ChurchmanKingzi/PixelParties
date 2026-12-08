@@ -1,28 +1,38 @@
 ---
 id: day2_walk
-title: TODO
+title: Alter Gang zum Quad als Follower-Reihe
 day: 2
-time: 
-block: 
+time: "07:28"
+block: Frühstück
 strand: spine
 duty: optional
 covers: [d2walk_nathan, d2walk_baylee, d2walk_freya, d2walk_hedda, d2walk_trixie, d2walk_inya, d2walk_livvie, d2walk_maisie, d2walk_fiona, d2walk_leona, d2walk_ed, d2walk_tomi, d2walk_sammy, d2walk_tobias]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Alter Gang zum Quad als Follower-Reihe
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Altlast für Spielstände vor dem 7.12.2026: Die Commons folgen Rowan als Reihe zum Quad, und wer angesprochen wird, sagt einen Satz. Im aktuellen Ablauf ist die Szene nicht erreichbar, weil das Frühstück direkt in `or_board` überblendet.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Die Szene läuft nur mit Flag `d2_walk` aus alten Ständen (Follower-Flags `follow_<id>`). `or_board`, `or_season` und `or_season_pull` lösen die Reihe auf (`STORY.day2Walk.end`).
+- Zur Gruppe gehören Nathan, Baylee, Freya, Hedda, Trixie, Inya, Livvie, Maisie, Fiona, Leona, Ed, Tomi, Sammy und Tobias, also alle außer Rana, Dmitri und Viktor.
+- Je eine Zeile, jede kostet eine Minute, zum Beispiel:
+  - Nathan: „Don't let me look first. Promise. No. Look first. No. Promise.“
+  - Hedda: „For the record, the line was not voted on.“
+  - Trixie: „We're bees! Bzzz!“
+  - Livvie bietet Taschentragen an („Thana's near the end of any list“).
+  - Leona: „A hundred and forty-four suspects. Knox would have something to say about that.“
+  - Tomi nimmt Wetten auf die eigene Zeile an („Friend odds.“).
+  - Tobias: „Three hundred and twelve steps.“
+- Die Szene bringt kein neues Wissen und keine Entscheidungen.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Leichte, neckische Einzeiler im Gehen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

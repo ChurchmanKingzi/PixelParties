@@ -1,28 +1,36 @@
 ---
 id: bf_embers
-title: TODO
+title: Glut
 day: 5
 time: "22:10"
-block: 
+block: Bonfire Mixer
 strand: spine
-duty: mandatory
+duty: skippable
+thread: bonfire
 covers: [bf_embers]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Glut
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um zehn nach zehn ist das Feuer in sich zusammengefallen; der Tower geht in Dreiergruppen den Pfad hinauf, Rare Hall in einem lauten Knäuel. Mit Date gehört die Glut der Partnerin, mit Freyas angenommener Einladung geht Rowan mit ihr; sonst bringt er Freya heim, recht mit Tobias die Asche, sitzt bei Dmitri oder geht schlafen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ereignis an der Bonfire Pit, Tag 5, 22:10–22:45; setzt `bf_embers_done`, `bf_attended`.
+- Mit Route und nach `bf_dance` (ohne `date_after_done`): weiter in `date_after` (→ `date_after_<id>`); hier endet die Szene.
+- Mit `bf_freya_invite`: Freya sitzt nüchtern auf ihrer Kiste mit einem Glas Wasser, „sober as a lighthouse“; einzige Wahl „Go up the row with Freya“ → `bf_freya_door`.
+- Sonst liegt Freya mit der Flasche auf der Brust im Sand und dirigiert die Sterne. Wahl:
+  - Freya mit Hedda und Trixie heimbringen (`bf_walked_freya`; sie singt den Fischer und die Ziege): „You didn't try anything … I'll find out who you are and buy you a drink.“ Trixie stellt Wasser und einen Zettel mit Biene ans Bett.
+  - Mit Tobias Asche über die Glut rechen: „Proper ending, that story.“; Odalys: „Somebody raised the both of you.“
+  - Bei Dmitri unter der Decke sitzen: „The fire went down at fourteen minutes past ten … Everybody will get home.“; bis die drei Tower-Laternen über den Pfad sind.
+  - Zurück nach Bungalow 7: Die Kleider riechen nach Rauch.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ausklang, leise und müde, „loud with other people's quiet“. Kleine Gesten statt großer Worte.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Freya ohne Einladung ist hier betrunken und kennt Rowan angeblich nicht („I'll find out who you are“) – das widerspricht dem Pflicht-Kennenlernen in Truth or Dare, möglichen Veranda-Besuchen und `bf_dance_freya`, wo sie seit der zweiten Strophe nüchtern ist (auch nach „Not tonight“ oder Nein).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

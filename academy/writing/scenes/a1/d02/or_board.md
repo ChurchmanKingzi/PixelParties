@@ -1,28 +1,50 @@
 ---
 id: or_board
-title: TODO
+title: Die Ladder-Tafel klappert zum ersten Mal
 day: 2
 time: "07:30"
-block: 
+block: Ladder-Tafel
 strand: spine
 duty: mandatory
+thread: ladder
 covers: [or_board]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die Ladder-Tafel klappert zum ersten Mal
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan kommt mit den Commons auf den vollen Quad, wo die Fallblatt-Tafel unter dem Uhrturm um 07:45 alle 144 Namen durchklappert. Ganz oben steht MANN, L. mit einer leeren Zeile darunter, ganz unten die 38 First-Years ab 107, Georgie zuerst. Rowan sieht seine eigene Zeile und liest danach Nathans Zeile, die von Magnus, Lilias Zeile oder seine Nachbarschaft.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+**Auf jedem Pfad:**
+- Die Tafel: schwarze Fallblatt-Tafel am Fuß des Uhrturms mit 144 Zeilen, die um 07:45 anläuft. Der Quad ist voll von Zuschauern in jedem Anziehzustand (Hausschuhe, Zahnbürsten, eine rote Jacke über dem Pyjama).
+- Unter der Tafel steht Zeynep mit Registerbuch und Stempel an einer Rolle. Daneben wartet Magnus mit Tablet auf die erste Klappe („Seven forty. I said I'd be here at seven forty.“). Seine Zeilen hört Rowan nur, wenn er ihn kennt.
+- Zeile 1 lautet MANN, L.; darunter bleibt eine Zeile leer, „a gap exactly one name high“ (`lilia_x_board_gap`). Bei den 106 Upper-Years haben zwei über Nacht die Plätze getauscht, und eine Zeile endet mit einer roten Klappe.
+- Die First-Years stehen auf 107–144 in Placement-Reihenfolge:
+  - 107 SANTA, G.: Der Quad dreht sich nach Georgie um, sie versteckt sich hinter Jessica. Rowan, Jessica, Magnus und Zeynep bezeugen `georgie_x_stared_at` und `georgie_x_hides_behind_jessica`.
+  - 144 SOLBERG, M.: Marit kreischt vor Freude am Brunnen.
+  - Feste Plätze: Georgie 107, Branden 111, Gideon 115, Jessica 117, Magnus 121, Anni 129, Ashton 133, Marit 144. Nathan steht auf 110, wenn er Rowan im Placement schlug, sonst auf 120 (bzw. 122, wenn Rowan selbst 120 ist).
+- Rowans Zeile richtet sich nach seiner Placement-Bilanz: WWW 108 (3–0, „The second flap is yours“), WWL 112, WLW 116, LWW 120, WLL 126, LWL 130, LLW 134, LLL 143. Seine Nachbarn darüber und darunter werden genannt.
+- Kennt Rowan Magnus, sagt dieser, die Glocke gehe immer zwei Minuten vor (`silas_x_bell_fast`).
+- Zeynep schreibt etwas ins Register, ohne auf die Tafel zu sehen, als hätte sie es vorher gewusst.
+- Flag `or_board_seen`. Die alte Follower-Reihe endet hier.
+
+**Wahl** (ohne Flags):
+- Nathans Zeile lesen (nur wenn Nathan bekannt): Nathan +1 und Notiz „Couldn't look at the ladder board himself on the first morning; you read his line for him.“ Er umarmt Rowan und einen zufällig daneben stehenden Second-Year.
+- Magnus' Zeile lesen (121 PROSPERO, M.): Magnus erinnert an die Reichweite von ±20 (`magnus_x_board_clatter`).
+- Zeile eins betrachten: Auf einer so exakten Maschine wirkt die Lücke gewollt.
+- Die eigene Umgebung lesen: ±20 Zeilen sind alle, die Rowan heute herausfordern darf.
+
+**Nur in alten Ständen** (Ankunft nach 07:50): Rowan hört nur das Nachklappern. Nathan erzählt von Georgie, die sich „behind a posh girl“ versteckt habe (`georgie_x_hides_behind_jessica`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein gespannter, lauter Morgen, und das Klappern ist das Ereignis: kurz und fast feierlich. Nathan (Augen zu) und Magnus (zählt alles) sind die Gegenpole.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Die Lücke unter Lilia Mann. Lilia tritt nicht auf.
+- Magnus' Rivalität (Zeile 121, ±20) führt weiter zu `or_magnus`.
+- Georgie belegt Platz eins der First-Years und will nicht angeschaut werden.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

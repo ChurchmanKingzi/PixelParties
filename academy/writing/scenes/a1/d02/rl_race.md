@@ -1,28 +1,31 @@
 ---
 id: rl_race
-title: TODO
+title: Rallye-Station Harbor Race bei Kapitän Abel
 day: 2
 time: 
-block: 
+block: Rallye
 strand: spine
 duty: optional
+thread: rally
 covers: [rl_race]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Rallye-Station Harbor Race bei Kapitän Abel
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Ende des Stegs wartet Kapitän Abel Stroud, der Fährkapitän der Second Chance, mit Stoppuhr und leichten Rennbooten. Rowan muss ihn bis zum Ende seines fünften Zuges schlagen, dann gibt es die blaue Murmel.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Abel (`met_abel`): „Thirty-eight off my boat on Sunday“ (siehe Offene Fäden).
+- Regeln: Sieg bis Ende des fünften eigenen Zuges. Seine Boote haben keine Rüstung und rammen zurück. Wer spät gewinnt, hat das Rennen verloren und bekommt +15 Minuten.
+- Bei Sieg: blaue Murmel („Blue, like the bay“) und eine Karte aus der Rennkasse.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, ernst, „with purpose“) und Ashton (Charme, Selbstironie, „old thing“) kommentieren jede Station als Doppelpack.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Abel nennt „Sunday“ als Ankunftstag. Das passt nicht zu Tag 1 (Montag) und den Fähren am Mittwoch und Samstag.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

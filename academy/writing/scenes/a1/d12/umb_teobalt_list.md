@@ -1,28 +1,34 @@
 ---
 id: umb_teobalt_list
-title: TODO
-day: 12
+title: Keine Akte für Umbra House
+day: 12-23
 time: "12:00"
-block: 
+block: Bewegung III „Inside“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_teobalt_list]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Keine Akte für Umbra House
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Teobalt ist neuerdings Delegierter und hat eine Box mit Akten bekommen. Im Council Chamber oder am Brunnen erzählt er Rowan drei Dinge: der Boiler der Commons ist nicht „adequate“, jedes Gebäude hat eine Akte – nur Umbra House nicht –, und im Haushalt steht seit neun Jahren „LOCKS AND PAINT“ und dieses Jahr eine Zeile, die der Gründer persönlich bezahlt.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Werktags Tag 12–23, 12:00–17:30 im Council Chamber bzw. ab 13:00 am Brunnen auf dem Quad; nur mit `met_teobalt` und wenn Rowan von Umbra House weiß. Einmal (`umb_teobalt_list`).
+- Teobalt ist Ratsdelegierter "Since Friday" (Box File, Schlüssel zu einem leeren Schrank). (Die Zeitangabe ist an Tag 12 und Tag 19 schief: Tag 12 ist selbst ein Freitag, an Tag 19 wäre „the Friday before last“ Tag 5.)
+- Der Rat führt eine Akte zu jedem Gebäude (Bootshaus, Fahrradschuppen …), zu Umbra House nichts, "As if it weren't on the campus". Haushalt der Grounds jährlich: "RIDGE PROPERTY — LOCKS AND PAINT", neun Jahre lang. Dieses Jahr darunter in anderer Tinte: "RESTORATION WORKS. No figure. Just: to be met by the Founder, personally." Das Gerüst hat auch keine Akte. → `teobalt_x_no_umbra_file`, `teobalt_x_unexplained_list` (die Liste ist lang, Umbra steht nicht oben).
+- Mit `vars.or_umbra_pick = "rarity"` (Rowans Frage bei der Tour, Dienstag Tag 2): "You asked the right question on Tuesday, on the tour."
+- „Who signs that line?“ → "The Chancellor's office. Initials only." teobalt +1. „Who does the painting?“ → dieses Jahr der Festlandtrupp, die acht Jahre davor niemand ("Not my ridge."); "Somebody is buying oil for the locks." „Leave it, Teobalt.“ → "It's on the list. Things on the list don't leave."
+- Wer zahlt: der Gründer (Chuck); wer ölt: unausgesprochen Silas.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Bürokratiekomik mit trockenem Pedanten; Teobalt trägt, Rowan liefert das Stichwort.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine neuen (bestätigt Chucks Rolle als Geldgeber und Silas' Schlösser)
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,47 @@
 ---
 id: umb_field
-title: TODO
+title: "Field Section I: das Ruinenfeld"
 day: 13
-time: "10:30"
-block: 
+time: "11:00"
+block: Bewegung II „Rope“
 strand: main
-duty: mandatory
+duty: optional
+thread: umbra
 covers: [umb_field]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Field Section I: das Ruinenfeld
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Samstag, Tag 13: Professor Ashdown führt fünf Studenten (Felix, Noor, Pippa, Rowan, Viktor) über die Hängebrücke zum Ruinenfeld der „tile-makers“. Rowan sieht das Reisenden-Mosaik, Ashdowns Narbe und die Allee aus Baumstümpfen, die „to a rock face“ führt. In der Mittagspause bleibt er bei Viktor, bei Pippa und Noor, geht zum abgedeckten Graben oder steckt einen Fliesensplitter ein; beim Abreiben kann er Ashdown nach Hale fragen; am Tor kann er ihr eine echte Frage über die Ränder stellen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+Auf jedem Pfad (wenn die Szene läuft):
+- Appell 11:00 am Haupttor; Liste "FIELD SECTION I · LEADER: PROF. IMOGEN ASHDOWN" → `ashdown_first_name`, `met_ashdown`. Ohne Anmeldung (`talk_ashdown_field`): "Not on my list. … Boots, water, hat? Then you are now."
+- Teilnehmer: Mr. Okoro (Felix, Zweitsemester, Farbe am Kinn), Miss Al-Sayed (Noor), Miss Lund (Pippa), Mr. Vance, Mr. Hale – fünf. Regel: "We look, we draw, we take nothing and we move nothing. And we stay on the path." (`ashdown_dislike_5`). Viktor kommt zuletzt; sie hakt ihn ab, ohne aufzusehen (`ashdown_8`); `met_viktor`. Im Handgelenk-Fall sieht sie einmal auf den Verband.
+- Brücke bei Tag über den Split; Ashdown schickt alle einzeln und zählend hinüber und geht als Letzte. Mit `umb_rope_held`: in der Mitte eine neue, hellere Planke mit Palstek-Knoten.
+- Ruinenfeld nördlich des Split: Hochebene, Gras, schwarze Steine, Pflaster aus kleinen quadratischen Fliesen; Schnurraster; ein Graben bleibt unter grüner Plane. "A pre-contact culture. We don't know what they called themselves; I call them the tile-makers." Abreibungen zählen zur Note.
+- Erstes Mosaik: ein Reisender mit breitem Hut und Stab auf einer Straße aus Quadraten – fast der Hero vorne in Rowans Deck. Ashdown: "The Founder borrowed from the island's art. Everybody here does." (`ashdown_1`). Pippa fotografiert erst nach dem Hinsehen (`met_pippa`, `ashdown_like_2`, Foto `umb_field_traveler`).
+- Ashdowns blasse Narbe quer über dem linken Handrücken.
+- Viktor: "Where does the avenue go?" – Ashdown sofort: "To a rock face." (`ashdown_x_rock_face`); danach sieht sie ihm lange nach.
+- Zurück 16:30: "Five of five, Mr. Hale included." Setzt `umb_field_done`, `field_section_1_done`; Vertrauensprüfung.
+
+Je nach Wahl:
+- Mittag bei Viktor → "Rock faces don't have avenues." `viktor_x_avenue`, +1 (mit Verband hält Rowan ihm das Skizzenbuch fest). Bei Pippa und Noor → `met_noor`, Foto `umb_field_wall`, pippa +1. Zum Graben → "Things that aren't finished stay covered. It's a rule of mine." Splitter einstecken → "Put it back, Mr. Vance. … Exactly where it was." ashdown −2, `umb_field_took`.
+- Brücke: nach unten sehen → Viktor: "Look at my boots. Not the river." +1.
+- Hale-Frage (wenn Rowan den Namen aus Jahrbuch oder Tagebuch kennt): Bleistift fällt ins Gras, "That's outside the syllabus." → `umb_ashdown_hale` (löst `umb_ashdown_after` aus), ashdown −2, `ashdown_2`; Viktor mit Vertrauen nur ein Blick, sonst "Not your question to ask." −2 und Fehltritt.
+- Am Tor (ohne Splitter, ohne Hale-Frage): Frage nach den gleich breiten Rändern → "Because the frame was the rule. … They loved their game more than their gods, Mr. Vance. You can see it in every border. Nobody publishes that. … It isn't on the reading list." → `umb_ashdown_e1`, `ashdown_x_loved_their_game`, +2.
+
+Nicht aufgeklärt: wohin die Allee führt (der Pfad hinter dem Fels erst in `umb_ruins_night`), was unter der Plane liegt, woher die Narbe stammt. Die Mosaike bleiben „old ruins“; kein Tor, keine andere Welt.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Sonniger Ausflug mit Schulkomik (Felix und die Farbe, Pippas Kamera), unter dem Ashdowns Ausweichen und Viktors stilles Messen liegen. Ashdown trägt: streng, kundig, für einen Satz unvorsichtig warm.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Die Allee „to a rock face“ (`umb_ruins_night`).
+- Die abgedeckte Grabung und Ashdowns Narbe (später).
+- `umb_ashdown_hale` → `umb_ashdown_after`.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,32 @@
 ---
 id: rl_customs
-title: TODO
+title: Rallye-Station Zollpapiere bei Kerensa
 day: 2
 time: 
-block: 
+block: Rallye
 strand: spine
 duty: optional
+thread: rally
 covers: [rl_customs]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Rallye-Station Zollpapiere bei Kerensa
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Im Zollhaus muss Rowan für Kerensa Voss bei zwei Frachtkisten jeweils die eine falsche Zeile in Manifest oder Ladeliste finden. Wer eine wahre Zeile anstreicht, bekommt eine neue Kiste. Beide Kisten richtig ergeben die Perlmurmel.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Kerensa (`met_kerensa`): „I do not play games in office hours.“ Ihr Zettel und die Wand stimmen immer.
+- Ein Fehlgriff kostet +15 Minuten, und neue Papiere kommen. Der Platz bleibt erhalten.
+- Bei Erfolg: Perlmurmel, „Nine grams. Pearl. Declared as: earned.“, und eine Karte aus der UNCLAIMED-Schublade.
+- Das Zollhaus schließt um 18 Uhr.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, ernst, „with purpose“) und Ashton (Charme, Selbstironie, „old thing“) kommentieren jede Station als Doppelpack.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

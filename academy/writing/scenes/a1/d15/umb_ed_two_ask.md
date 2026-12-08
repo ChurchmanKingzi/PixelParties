@@ -1,28 +1,33 @@
 ---
 id: umb_ed_two_ask
-title: TODO
-day: 15-23
-time: 
-block: 
+title: Expedition Number Two
+day: 16-18
+time: "07:00"
+block: Bewegung III „Inside“
 strand: main
-duty: optional
+duty: skippable
+thread: umbra
 covers: [umb_ed_two_ask]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Expedition Number Two
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Ed stürmt morgens die Stufen von Bungalow 7 hinauf: Expedition Nummer zwei geht nach Umbra House, bei Tageslicht, um drei hinter der Sternwarte, „We just LOOK“. Rowan sagt zu, wendet „keep-off“ ein oder sagt ab. Vertraut Viktor ihm und Rowan sagt zu, bittet Viktor im Vorbeigehen: „The fence on the north side. Keep him off it.“
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Tag 16–18 morgens 07:00–09:30 in den Commons, wenn Rowan Ed kennt; einmal (`umb_ed_two_asked`).
+- Zusage → `umb_ed_two_yes`, `vars.umb_ed_two_day`, ed +1; Tomi und Trixie ("she wants beetles") kommen mit.
+- „Ed. It's keep-off.“ → "Keep off the RIDGE. We'll be on the PATH. … The path's NEAR the ridge."
+- Absage → `umb_ed_two_no`: "Another day, then! … I'll tell you about it either way. Twice."
+- Mit Zusage, `viktor_trust` und ohne `viktor_cut_off`: Viktor (Seil über der Schulter, auf dem Weg zum Leuchtturm) → `umb_viktor_asked_ed`. Viktor weiß also von der Expedition.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ed in Hochform, laut und herzlich; Viktors Bitte als leiser Kontrapunkt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `umb_ed_two`
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

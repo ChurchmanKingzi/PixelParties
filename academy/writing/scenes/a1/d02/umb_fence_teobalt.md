@@ -1,28 +1,31 @@
 ---
 id: umb_fence_teobalt
-title: TODO
-day: 2-14
-time: 
-block: 
+title: Teobalt am Tor von Umbra House
+day: 4-7
+time: "14:00"
+block: Bewegung I „Closed“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_fence_teobalt]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Teobalt am Tor von Umbra House
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Tag 4–7 nachmittags steht Teobalt unten am Tor von Umbra House mit Klemmbrett. Rowan spricht ihn an; er stellt sich vor (falls nötig), will einen Zeugen und vermisst das Dach – davor läuft `umb_fence`, wenn Rowan noch nie oben war.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Teobalt steht Tag 4–7, 14:00–17:00 am Tor, bis er das Dach vermessen hat (`teobalt_x_measured_umbra`).
+- Unbekannt: "Teobalt Fullington, Rare Hall. … You're not on any rota for up here. Neither am I. That's why I came." → `met_teobalt`. Bekannt: "Rowan. … Good. A witness. I've been up here forty minutes and I don't trust a thing I've measured on my own."
+- Setzt `vars.umb_with = "teobalt"`; ohne `umb_fence_seen` folgt `umb_fence` (darin bei „Dach peilen“ `umb_teobalt_roof`), sonst direkt `umb_teobalt_roof` (`umb_fence_roof` wird nachgetragen).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Trockene Pedanterie, freundlich; Teobalt trägt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

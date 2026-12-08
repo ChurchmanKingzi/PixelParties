@@ -1,28 +1,30 @@
 ---
 id: umb_chuck_roof_sh
-title: TODO
-day: 2-14
-time: 
-block: 
+title: Nach der Story Hour bei Chuck
+day: 15-22
+time: "15:00"
+block: Bewegung I „Closed“
 strand: main
 duty: optional
+thread: umbra
 covers: [umb_chuck_roof_sh]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Nach der Story Hour bei Chuck
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Ersatzweg für die Umbra-Frage: Montags ab Tag 15 nach der Story Hour in Chucks Werkstatt (Stelle „Ask Chuck about Umbra House“), während Chuck eine Schiffsuhr aufzieht, die nie richtig geht. Danach läuft `umb_chuck_roof`.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Story Hour: montags 15:00–16:45 in Chucks Werkstatt (ab Tag 15, also Tag 15 und 22 in Akt 1). Die Stelle erscheint nur, wenn Rowan das Haus kennt und Chuck noch nicht gefragt hat.
+- Einleitung: Teetassen, Krümel, ein vergessener Schal; Chuck zieht eine Schiffsuhr auf, "that has never once told the right time". Alle Folgen in `umb_chuck_roof`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Gemütlicher Nachmittag, kurz.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
