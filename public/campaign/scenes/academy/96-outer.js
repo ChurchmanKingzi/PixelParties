@@ -711,10 +711,12 @@ if (STORY.homes && STORY.homes.add) {
     sleep: "Odhran's house is dark. First light on the breakwater comes early.",
     away: "Nobody answers at Odhran's. Mornings he's at the end of the breakwater." });
   // Inselfiguren, die bisher nur in der Bibel stehen (Plan Runde 7): Wohnsitz vermerkt, noch kein Heimplatz und keine Szenen;
-  // open: Haus bleibt offen (die Räume nutzen andere Dateien, z. B. Ranger's Lodge, Gatehouse)
+  // open: Raum bleibt offen, nur wo andere Dateien ihn nutzen (Ranger's Lodge, Gatehouse); die Wohnhäuser und Hütten sind zu,
+  // solange niemand drin ist (95-homes.js, Spielgestalter 8.12.2026)
   const NOTEONLY = [["senna", "point_road__0", "Senna's House"], ["morwenna", "toll_bridge__2", "Morwenna's House"], ["ilse", "terraces__5", "Ilse's House"],
     ["halvard", "terraces__17", "Halvard's House"], ["greer", "pine_stair__1", "Greer's Hut"], ["runa", "church_hill__17", "Dr. Albrecht's House"],
     ["cormac", "foothills__0", "The Ranger's Lodge"], ["linnea", "river_run__0", "Linnea's Hut"], ["barnaby", "works_road__0", "The Gatehouse"]];
-  for (const [id, room, label] of NOTEONLY) HA(id, room, label, { nohome: true, open: true, name: false });
+  const USED = { cormac: 1, barnaby: 1 };
+  for (const [id, room, label] of NOTEONLY) HA(id, room, label, { nohome: true, open: !!USED[id], name: false });
 }
 })(defineWorld, defineScene);
