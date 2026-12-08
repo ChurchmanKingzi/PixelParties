@@ -12,8 +12,10 @@ What is drawn (light from the top left, graded with a 4x4 Bayer dither between n
   barrier  boards with advertising panels round the floor, two players' tunnels (west and east)
   floor    stone slabs with joints, worn sandy patches, a dashed ring and the marked duel zone, the pools of light and
            the shadows of the four masts, benches
-  stage    a raised platform with kerb, front face and steps, two play mats with card zones, decks and discard piles,
-           life point displays, the referee's desk, the scoreboard, masts with lamps and speakers
+  stage    a raised platform with kerb, front face and steps; on it the Pixel Parties board, the two sides left and right:
+           per side a column of 3 Hero Zones (purple) each with its Surprise Zone (red), 9 Ability Zones (blue), 9 Support
+           Zones (gold), the piles at the ends, Area Zones on the centre line; one HP display per Hero, the scoreboard
+           with three HP values a side, the referee's desk, masts with lamps and speakers
 """
 import math
 from pal import RAMP
@@ -41,12 +43,18 @@ SECT = ('blue', 'blue', 'red', 'blue', 'blue', 'thatch', 'blue', 'blue')   # mus
 ADS = ('white', 'teal', 'thatch', 'white', 'red', 'pink', 'white', 'blue')
 R_FLOOR, R_BARR, R_LOW, R_CONC, R_TOP = 0.410, 0.447, 0.640, 0.688, 0.8945
 PITCH = 0.0268
+SW, SH = 120, 97                                           # the stage (top surface)
+HP = ((400, 350, 280), (300, 120, 450))                    # HP of the three Heroes of either side, as the displays show them
+FONT = {'0': ('###', '# #', '# #', '# #', '###'), '1': (' # ', '## ', ' # ', ' # ', '###'), '2': ('###', '  #', '###', '#  ', '###'),
+        '3': ('###', '  #', '###', '  #', '###'), '4': ('# #', '# #', '###', '  #', '  #'), '5': ('###', '#  ', '###', '  #', '###'),
+        '6': ('###', '#  ', '###', '# #', '###'), '7': ('###', '  #', '  #', ' # ', ' # '), '8': ('###', '# #', '###', '# #', '###'),
+        '9': ('###', '# #', '###', '  #', '###')}
 
 
 def bowl(im, cx, cy, rx, ry):
     w, h = im.w, im.h
-    sx, sy = int(cx) - 54, int(cy) - 30                   # the stage, where big.arena had it
-    masts = [(sx - 9 + (i % 2) * 125, sy - 2 + (i // 2) * 60) for i in range(4)]   # foot of each mast
+    sx, sy = int(cx) - SW // 2, int(cy) - 52              # the stage: the game's board, wider than high, in the middle of the floor
+    masts = [(sx - 8 + (i % 2) * (SW + 13), sy - 1 + (i // 2) * (SH + 7)) for i in range(4)]   # foot of each mast
 
     def rimshade(x, y):
         """How deep the point lies in the shadow of the rim wall (0, half, full)."""
@@ -201,8 +209,8 @@ def bowl(im, cx, cy, rx, ry):
                 c = RAMP['white'][3]                      # the dashed ring
             if abs(y - cy) < 8 and abs(x - cx) > 62:      # the paved way from the tunnels to the stage
                 c = tn('cobble', 2.4 + cone - (0.8 if (x // 6 + y // 4) % 2 else 0) - (1.0 if abs(y - cy) > 6 else 0), x, y)
-            zx, zy = abs(x - cx), abs(y - (sy + 27))      # the marked duel zone round the stage
-            if (zx == 64 and zy <= 38 or zy == 38 and zx <= 64) and (x + y) % 6 < 4:
+            zx, zy = abs(x - cx), abs(y - (sy + 52))      # the marked duel zone round the stage
+            if (zx == 73 and zy <= 61 or zy == 61 and zx <= 73) and (x + y) % 6 < 4:
                 c = RAMP['white'][3]
             im.p(x, y, c)
 
@@ -218,111 +226,144 @@ def bowl(im, cx, cy, rx, ry):
                     im.p(xx, yy, RAMP['dark'][3])
 
     # benches along the long sides of the floor
-    for bx, by in ((cx - 96, cy + 46), (cx + 62, cy + 46), (cx - 96, cy - 52), (cx + 62, cy - 52)):
+    for bx, by in ((cx - 98, cy + 44), (cx + 74, cy + 44), (cx - 98, cy - 50), (cx + 74, cy - 50)):
         bx, by = int(bx), int(by)
-        shadow(bx + 2, by + 5, 34, 2)
-        rect(bx, by, 34, 2, 'wood', 3.0)
-        rect(bx, by + 2, 34, 2, 'wood', 1.6)
-        for k in (2, 16, 30):
+        shadow(bx + 2, by + 5, 24, 2)
+        rect(bx, by, 24, 2, 'wood', 3.0)
+        rect(bx, by + 2, 24, 2, 'wood', 1.6)
+        for k in (2, 11, 20):
             rect(bx + k, by + 4, 2, 2, 'slate', 1.0)
 
-    # the scoreboard behind the stage, on two posts
-    bx, by = int(cx) - 34, sy - 40
-    shadow(bx + 6, by + 24, 68, 3)
-    for k in (8, 58):
-        rect(bx + k, by + 16, 3, 9, 'slate', 2.0)
-    rect(bx, by, 68, 18, 'slate', 1.0)
-    rect(bx, by, 68, 1, 'slate', 3.0)
-    rect(bx + 2, by + 2, 64, 14, 'dark', 0.0)
-    for k, col in ((0, 'teal'), (1, 'pink')):
-        ox = bx + 5 + k * 36
-        rect(ox, by + 4, 22, 2, col, 3.0)                 # name bar
-        for dgt in range(4):                              # four digits of life points
-            for (px_, py_) in ((0, 0), (1, 0), (2, 0), (0, 1), (2, 1), (0, 2), (1, 2), (2, 2), (0, 3), (2, 3), (0, 4), (1, 4), (2, 4)):
-                if not (dgt == 0 and (px_, py_) in ((1, 2),)) and not (dgt and (px_, py_) in ((0, 1), (0, 3)) and (dgt + k) % 2):
-                    im.p(ox + dgt * 5 + px_, by + 8 + py_, RAMP['gold'][3])
-    rect(bx + 31, by + 5, 6, 8, 'dark', 2.0)
-    for py_ in (7, 10):
-        im.p(bx + 33, by + py_, RAMP['white'][3]); im.p(bx + 34, by + py_, RAMP['white'][3])
+    def digits(x0, y0, n, col):
+        """A three-digit number in the 3x5 segment face."""
+        for i, ch in enumerate('%03d' % n):
+            for j, row in enumerate(FONT[ch]):
+                for q in range(3):
+                    if row[q] == '#':
+                        im.p(x0 + i * 4 + q, y0 + j, col)
 
-    # ───────────── the duel stage ─────────────
-    shadow(sx + 6, sy + 56, 108, 4)
-    shadow(sx + 108, sy + 8, 5, 50)
-    for yy in range(48):
-        for xx in range(108):
-            edge = min(xx, yy, 107 - xx, 47 - yy)
+    c0 = sx + SW // 2                                     # the centre line lies between c0 - 1 and c0
+    SIDES = ((-1, 'teal', HP[0]), (1, 'pink', HP[1]))     # the left and the right player
+
+    # the scoreboard behind the stage, on two posts: three Hero HP values a side (no single score - the game has none)
+    bx, by = c0 - 39, sy - 42
+    shadow(bx + 6, sy - 3, 78, 3)
+    for k in (9, 66):
+        rect(bx + k, by + 24, 3, 15, 'slate', 2.0)
+        rect(bx + k + 2, by + 24, 1, 15, 'slate', 0.6)
+    rect(bx, by, 78, 26, 'slate', 1.0)
+    rect(bx, by, 78, 1, 'slate', 3.0)
+    rect(bx + 77, by + 1, 1, 25, 'slate', 0.0)
+    rect(bx + 2, by + 2, 74, 22, 'dark', 0.0)
+    rect(bx + 38, by + 2, 2, 22, 'slate', 2.0)
+    for sgn, col, hp in SIDES:
+        rect(bx + (2 if sgn < 0 else 40), by + 1, 36, 1, col, 3.0)        # the side's colour along the top
+        for g in range(3):
+            yy = by + 4 + g * 7
+            dx0 = bx + 9 if sgn < 0 else bx + 58
+            tx = bx + 4 if sgn < 0 else bx + 72                           # the Hero's mark, purple like its zone
+            rect(tx, yy, 2, 5, 'purple', 3.0)
+            digits(dx0, yy, hp[g], RAMP['gold'][3])
+            b0 = bx + 22 if sgn < 0 else bx + 42                          # HP bar in the side's colour
+            n = max(1, min(14, hp[g] * 14 // 450))
+            rect(b0, yy + 1, 14, 3, col, 0.0)
+            rect(b0 if sgn < 0 else b0 + 14 - n, yy + 1, n, 3, col, 3.0)
+
+    # ───────────── the duel stage: the Pixel Parties board, the two sides left and right ─────────────
+    shadow(sx + 6, sy + SH + 7, SW, 4)
+    shadow(sx + SW, sy + 8, 5, SH)
+    for yy in range(SH):
+        for xx in range(SW):
+            edge = min(xx, yy, SW - 1 - xx, SH - 1 - yy)
             if edge < 3:                                  # stone kerb, lit along the top and the left
                 t = 3.0 if (yy < 1 or xx < 1) else 2.4 if (yy < 3 or xx < 3) else 1.7
                 c = tn('white', t, sx + xx, sy + yy)
-            else:
-                c = tn('slate', 2.3 - (0.7 if (xx // 9 + yy // 8) % 2 else 0) - (0.5 if edge < 5 and (yy < 5 or xx < 5) else 0), sx + xx, sy + yy)
+            else:                                         # the mat: dark felt, shaded under the top and left kerb
+                t = 2.2 + (0.5 if (xx // 2 + yy // 2) % 2 else 0) - (1.0 if edge < 5 and (yy < 5 or xx < 5) else 0) - abs(xx - SW / 2.0) / SW * 1.2
+                c = tn('dark', t, sx + xx, sy + yy)
             im.p(sx + xx, sy + yy, c)
-    for yy in range(48, 56):                              # the front face
-        for xx in range(108):
-            t = 1.5 - (yy - 48) * 0.12 - (1.0 if xx % 12 == 0 else 0) - (0.9 if yy == 55 else 0) + (0.9 if yy == 48 else 0)
+    for yy in range(SH, SH + 7):                          # the front face
+        for xx in range(SW):
+            t = 1.5 - (yy - SH) * 0.12 - (1.0 if xx % 12 == 0 else 0) - (0.9 if yy == SH + 6 else 0) + (0.9 if yy == SH else 0)
             im.p(sx + xx, sy + yy, tn('white', t, sx + xx, sy + yy))
     for k in range(3):                                    # steps up to it in front, and one flight at either end
-        rect(sx + 42 - k * 2, sy + 50 + k * 3, 24 + k * 4, 1, 'white', 3.0)
-        rect(sx + 42 - k * 2, sy + 51 + k * 3, 24 + k * 4, 2, 'white', 1.5 - k * 0.2)
+        rect(c0 - 12 - k * 2, sy + SH + 2 + k * 3, 24 + k * 4, 1, 'white', 3.0)
+        rect(c0 - 12 - k * 2, sy + SH + 3 + k * 3, 24 + k * 4, 2, 'white', 1.5 - k * 0.2)
     for side in (0, 1):
         for k in range(3):
-            ox = sx - 3 - k * 3 if side == 0 else sx + 108 + k * 3
-            rect(ox, sy + 16 + k, 3, 18 - k * 2, 'white', 2.8 - k * 0.5 - side * 0.6)
-            rect(ox, sy + 34 - k, 3, 2, 'white', 1.0)
-    for k, col in ((0, 'teal'), (1, 'pink')):             # the two play mats
-        mx0 = sx + 6 + k * 51
-        rect(mx0, sy + 6, 45, 36, col, 0.6)
-        for xx in range(45):
-            for yy in range(36):
-                if xx in (0, 44) or yy in (0, 35):
-                    im.p(mx0 + xx, sy + 6 + yy, RAMP[col][3])
-                elif xx in (1, 43) or yy in (1, 34):
-                    im.p(mx0 + xx, sy + 6 + yy, RAMP[col][1])
-        for rowi, yy in enumerate((sy + 9, sy + 21)):     # card zones: a row of five, twice
-            for i in range(4):
-                zx0 = mx0 + (5 if k == 0 else 4) + i * 8 + (0 if k else 0)
-                for xx in range(7):
-                    for q in range(10):
-                        b = xx in (0, 6) or q in (0, 9)
-                        im.p(zx0 + xx, yy + q, RAMP[col][2] if b else RAMP[col][0])
-                if hsh(i, rowi, 31 + k) > 0.45:           # a card lying in the zone
-                    rect(zx0 + 1, yy + 1, 5, 8, 'white', 3.0)
-                    rect(zx0 + 2, yy + 2, 3, 4, ('thatch', 'red', 'blue', 'purple')[(i + rowi + k) % 4], 2.0)
-                    im.p(zx0 + 5, yy + 8, RAMP['white'][1])
-        dxk = mx0 + (37 if k == 0 else 37)                # deck and discard pile at the outer edge of the mat
-        for j, (yy, top) in enumerate(((sy + 9, 'blue'), (sy + 23, 'white'))):
-            rect(dxk, yy + 2, 6, 9, 'white', 1.0)
-            rect(dxk, yy + 1, 6, 9, 'white', 2.0)
-            rect(dxk, yy, 6, 9, top, 2.0 if top == 'blue' else 3.0)
-            if top == 'blue':
-                rect(dxk + 2, yy + 3, 2, 3, 'gold', 3.0)
-        for q in range(5):                                # life point marker on the mat
-            im.p(mx0 + 4 + q * 2, sy + 37, RAMP['gold'][3])
-    for yy in range(4, 44):                               # centre line and emblem
+            ox = sx - 3 - k * 3 if side == 0 else sx + SW + k * 3
+            rect(ox, sy + 40 + k, 3, 18 - k * 2, 'white', 2.8 - k * 0.5 - side * 0.6)
+            rect(ox, sy + 58 - k, 3, 2, 'white', 1.0)
+
+    ZW, ZH = 6, 8                                         # a zone: an upright card field
+
+    def zone(x0, y0, ramp, card=None, art=None):
+        for q in range(ZH):
+            for p_ in range(ZW):
+                b = p_ in (0, ZW - 1) or q in (0, ZH - 1)
+                corner = p_ in (0, ZW - 1) and q in (0, ZH - 1)
+                im.p(x0 + p_, y0 + q, RAMP[ramp][1] if corner else RAMP[ramp][3] if b else RAMP[ramp][0])
+        if card == 'up':                                  # a card face up: pale frame, its picture, a line of text
+            rect(x0 + 1, y0 + 1, 4, 6, 'white', 3.0)
+            rect(x0 + 1, y0 + 1, 4, 4, art, 2.0)
+            im.p(x0 + 2, y0 + 2, RAMP[art][3]); im.p(x0 + 3, y0 + 3, RAMP[art][0])
+            im.p(x0 + 2, y0 + 6, RAMP['white'][1]); im.p(x0 + 3, y0 + 6, RAMP['white'][1])
+        elif card == 'down':                              # a card back
+            rect(x0 + 1, y0 + 1, 4, 6, 'wood', 1.0)
+            for q in range(1, 7):
+                im.p(x0 + 1, y0 + q, RAMP['wood'][3]); im.p(x0 + 4, y0 + q, RAMP['wood'][3])
+            im.p(x0 + 2, y0 + 3, RAMP['thatch'][3]); im.p(x0 + 3, y0 + 4, RAMP['thatch'][3])
+
+    def slot_y(s):
+        return sy + 5 + s * 9 + (s // 3) * 3              # nine fields down a column, in three groups (one a Hero)
+
+    ARTS = ('red', 'teal', 'orange', 'pink', 'blue', 'thatch', 'grass', 'purple')
+    for sgn, col, hp in SIDES:
+        k = 0 if sgn < 0 else 1
+
+        def X(off, ww=ZW):                                # off: distance of the field's inner edge from the centre line
+            return c0 - off - ww if sgn < 0 else c0 + off
+        hx0 = min(X(4), X(55, 0)) if sgn < 0 else c0 + 4  # the side's colour round its half of the mat
+        for q in range(SH - 8):
+            for p_ in range(52):
+                if p_ in (0, 51) or q in (0, SH - 9):
+                    xx = (c0 - 56 + p_) if sgn < 0 else (c0 + 4 + p_)
+                    im.p(xx, sy + 4 + q, RAMP[col][2 if (p_ + q) % 2 else 1])
+        for g in range(3):                                # per Hero: (spacer,) Hero, Surprise - then its 3 Ability and 3 Support Zones
+            zone(X(6), slot_y(g * 3 + 1), 'purple', 'up', ARTS[(g * 3 + k * 4) % 8])
+            for q in range(ZH + 2):                       # the Hero's field stands out: a bright purple rim round it
+                for p_ in range(ZW + 2):
+                    if (p_ in (0, ZW + 1) or q in (0, ZH + 1)) and not (p_ in (0, ZW + 1) and q in (0, ZH + 1)):
+                        im.p(X(6) - 1 + p_, slot_y(g * 3 + 1) - 1 + q, RAMP['purple'][2])
+            zone(X(6), slot_y(g * 3 + 2), 'red', 'down' if hsh(g, k, 41) > 0.4 else None)
+            for j in range(3):
+                s = g * 3 + j
+                zone(X(15), slot_y(s), 'blue', 'up' if hsh(s, k, 42) > 0.4 else None, ARTS[(s + k + 3) % 8])
+                zone(X(23), slot_y(s), 'thatch', 'up' if hsh(s, k, 43) > 0.62 else None, ARTS[(s * 3 + k) % 8])
+            # the Hero's HP on a small display at the outer edge, level with its row
+            px0, py0 = X(39, 15), slot_y(g * 3 + 1) - 1
+            rect(px0, py0, 15, 9, 'slate', 1.0)
+            rect(px0, py0, 15, 1, col, 3.0)
+            rect(px0 + 1, py0 + 1, 13, 7, 'dark', 0.0)
+            digits(px0 + 2, py0 + 2, hp[g], RAMP['gold'][3])
+        # piles at the two ends of the outer column: Discard and Deleted, Deck and Potion deck
+        for s, ramp, top in ((0, 'slate', 'up'), (1, 'wood', None), (7, 'wood', 'down'), (8, 'teal', 'down')):
+            zone(X(31), slot_y(s), ramp, top, 'white' if s == 0 else None)
+            if top == 'down':                             # a stack: its lower cards show under the top one
+                rect(X(31) + 1, slot_y(s) + 7, 4, 1, 'white', 1.0)
+                rect(X(31) + 1, slot_y(s) + 8, 4, 1, 'white', 0.0)
+    for yy in range(5, SH - 5):                           # centre line, the two Area Zones on it
         if yy % 4 < 3:
-            im.p(sx + 53, sy + yy, RAMP['white'][3]); im.p(sx + 54, sy + yy, RAMP['white'][2])
-    for q in range(-5, 6):
-        for p in range(-5, 6):
-            if abs(q) + abs(p) <= 5:
-                im.p(sx + 53 + p, sy + 24 + q, RAMP['gold'][3 if abs(q) + abs(p) < 2 else 2 if p + q < 1 else 1] if abs(q) + abs(p) < 5 else RAMP['dark'][1])
-    # life point displays on the back kerb, the referee's desk between them
-    for k, col in ((0, 'teal'), (1, 'pink')):
-        ox = sx + 8 + k * 68
-        shadow(ox + 2, sy - 2, 24, 2)
-        rect(ox, sy - 12, 24, 10, 'slate', 0.6)
-        rect(ox, sy - 12, 24, 1, 'slate', 3.0)
-        rect(ox + 2, sy - 10, 20, 6, 'dark', 0.0)
-        for dgt in range(4):
-            for (px_, py_) in ((0, 0), (1, 0), (2, 0), (0, 1), (2, 1), (0, 2), (2, 2), (0, 3), (1, 3), (2, 3)):
-                if not (dgt % 2 and px_ == 0 and py_ in (1, 2)):
-                    im.p(ox + 3 + dgt * 5 + px_, sy - 9 + py_, RAMP[col][3])
-    ox = sx + 43
-    shadow(ox + 2, sy - 2, 22, 2)
+            im.p(c0 - 1, sy + yy, RAMP['white'][3]); im.p(c0, sy + yy, RAMP['white'][2])
+    zone(c0 - 3, sy + SH // 2 - 10, 'grass', 'up', 'grass')
+    zone(c0 - 3, sy + SH // 2 + 2, 'grass')
+    # the referee's desk under the scoreboard
+    ox = c0 - 11
     rect(ox + 7, sy - 15, 8, 4, 'red', 2.0)               # the referee's chair
     rect(ox + 7, sy - 16, 8, 1, 'red', 3.0)
     rect(ox, sy - 11, 22, 3, 'wood', 3.0)                 # desk top
     rect(ox, sy - 8, 22, 6, 'wood', 1.4)
-    rect(ox + 1, sy - 7, 20, 1, 'wood', 0.4)
+    rect(ox, sy - 7, 22, 1, 'wood', 0.4)
     rect(ox + 3, sy - 11, 5, 2, 'white', 3.0)             # papers, the bell
     rect(ox + 15, sy - 12, 3, 2, 'gold', 3.0)
     im.p(ox + 16, sy - 13, RAMP['gold'][3])
