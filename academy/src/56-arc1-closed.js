@@ -1,6 +1,14 @@
 <script>/* 56-arc1-closed.js */
 // ARC 1 „KEEP OFF“, BEWEGUNG I „CLOSED“ UND ANFANG VON „ROPE“ (Planung: scratchpad arc1_umbra.md, Abschnitt 4, S04–S11).
 // Akt-1-Grenzen gelten: nichts Kosmisches, niemandem geschieht etwas, Umbra House bleibt für die Schule eine Kuriosität.
+// KANON v2 (plot.CANON.umbraHouse/umbraRevival, Spielgestalter 8.12.2026: „keine Widersprüche“): Das Haus wird dieses Jahr wiederbelebt.
+//   Außen ist seit dem Sommer Baustelle: Gerüst an der Südfront, Bautrupp vom Festland werktags 07:00–15:00 (UMB_WORKMEN), Bauschild,
+//   Container, Mischer unter der Plane, Bauzaun aus Stahlgittern um den alten Maschendraht; an der Seite ohne Gerüst sind die Fenster
+//   noch vernagelt. INNEN ist nichts angerührt: die Arbeiter dürfen nicht hinein („Inside's Mr. Kaboom's“), Mr. Grieve hat die
+//   Schlüssel und sieht abends nach (das Licht). Offiziell: das Haus war wegen „structural damage“ zu; der Unfall von vor neun Jahren
+//   (Höhleneinsturz bei einer genehmigten Vermessung in den Lavaröhren, neun Tote: Prof. Hale und acht Umbra-Schüler, keine Leichen)
+//   wird nicht laut gesagt. Niemand ist zurückgekommen (früher: „vier kamen zurück“ – gilt nicht mehr). Gerücht in Akt 1: ein Elitehaus
+//   mit schwarzen Kragen, für wen, sagt keiner.
 // Host-Regel: niemand aus der Bungalow-Reihe wird hervorgehoben oder beschützt; Ed bleibt komisch und auf Augenhöhe.
 //
 // SO IST ES EINGEHÄNGT (Ereignisse über W.events, Stellen über window.ppSpotProviders, Figuren als Szenen-Objekte; die Tagespläne in
@@ -206,22 +214,22 @@ scene("umb_vicar_walk", {
     N("Seven o'clock, and the Quad belongs to the sprinklers and one other person."),
     N((s) => (s.flags.met_vicar ? "The Chancellor" : "A tall woman in a dark suit") + " walks the colonnade at an unhurried, exact pace, a small black notebook open in one hand."),
     N("At a cracked flagstone she stops, looks at it as if it had said something rude, and writes. A lamp with a dead bulb: she writes. A bench with one slat loose: she presses it with two fingers, and writes."),
-    N("At the north end the path turns toward the library, and beyond the library roof the ridge stands up dark against the morning. Umbra House sits on it, sharp and black in the low sun, every shutter closed."),
+    N("At the north end the path turns toward the library, and beyond the library roof the ridge stands up dark against the morning. Umbra House sits on it, sharp and black in the low sun, its south front caged in scaffolding. Even at this hour a radio is going up there, and the first hammer."),
     N("She turns her shoulder to it. Not much. The way you turn from an acquaintance across a street when you have decided, quite calmly, not to say good morning. Then she writes something about the bench."),
     LEARN("vicar_7"),
-    WH(MT("vicar"), NOTE("vicar", "Walks the Quad at seven with a notebook, writing down every cracked flagstone. Never looks at Umbra House when she passes it.")),
+    WH(MT("vicar"), NOTE("vicar", "Walks the Quad at seven with a notebook, writing down every cracked flagstone. Never looks at Umbra House, or its scaffolding, when she passes it.")),
     { choice: [
       { text: "\"Good morning, Chancellor.\"", steps: [ME("\"Good morning, Chancellor.\""),
         SAY("vicar", "\"Mr. Vance.\" A glance, from the notebook to you and back. \"You're up. Good.\""),
         N("She makes a small mark in the book. It may be the bench. It may be you.") ] },
-      { text: "\"Is that building really unsafe?\"", when: UMB_SEEN, steps: [ME("\"Is that building really unsafe?\""),
-        N("She doesn't follow your look up the hill. She doesn't need to; she knows which building."),
-        SAY("vicar", "\"The position is: it is closed. That is the whole of the position.\""),
+      { text: "\"What are they doing to Umbra House?\"", when: UMB_SEEN, steps: [ME("\"What are they doing to Umbra House?\""),
+        N("She doesn't follow your look up the hill. She doesn't need to; she knows which building, and she knows the hammer."),
+        SAY("vicar", "\"Works. The works are the Founder's business. The position is: it is closed to students. That is the whole of the position.\""),
         N("She walks on. The notebook does not come out again until the library steps."),
         { flag: "umb_vw_asked" }, LEARN("vicar_dislike_3"),
         AFF("vicar", -1, "Asked about Umbra House") ] },
       { text: "Say nothing. Just watch her go.", steps: [
-        TH("She stopped for a crack the width of a hair. She walked straight past a whole house.") ] }
+        TH("She stopped for a crack the width of a hair. She walked straight past a whole house with men on the roof.") ] }
     ] },
     { time: 5 }
   ]
@@ -231,15 +239,15 @@ scene("umb_vicar_walk2", {
   steps: [
     { flag: "umb_vw2" },
     N("Seven o'clock again, and the Chancellor again, on the same round at the same pace: flagstone, lamp, bench, a drain this time, and the black notebook."),
-    N("At the north end she turns her shoulder to the ridge exactly as before, to the same degree, as if it were a step in a drill."),
+    N("At the north end she turns her shoulder to the ridge exactly as before, to the same degree, as if it were a step in a drill. Up there the radio is already going."),
     { choice: [
       { text: "\"Good morning, Chancellor.\"", steps: [ME("\"Good morning, Chancellor.\""),
         SAY("vicar", "\"Mr. Vance. Twice in a week.\" Something that might, in better light, be approval. \"Keep it up.\"") ] },
       { text: "\"Has the position on Umbra House moved at all?\"", when: F("umb_vw_asked"), steps: [ME("\"Has the position on Umbra House moved at all?\""),
         SAY("vicar", "\"Positions do not move, Mr. Vance. That is what makes them positions.\" She closes the notebook. \"You asked me that already. I remember who asks me things.\""),
         AFF("vicar", -1, "Asked about Umbra House twice") ] },
-      { text: "\"Is that building really unsafe?\"", when: AND(UMB_SEEN, NF("umb_vw_asked")), steps: [ME("\"Is that building really unsafe?\""),
-        SAY("vicar", "\"The position is: it is closed. That is the whole of the position.\""),
+      { text: "\"What are they doing to Umbra House?\"", when: AND(UMB_SEEN, NF("umb_vw_asked")), steps: [ME("\"What are they doing to Umbra House?\""),
+        SAY("vicar", "\"Works. The works are the Founder's business. The position is: it is closed to students. That is the whole of the position.\""),
         N("She walks on."),
         { flag: "umb_vw_asked" }, LEARN("vicar_dislike_3"), AFF("vicar", -1, "Asked about Umbra House") ] },
       { text: "Watch her pass the north end.", steps: [
@@ -253,6 +261,8 @@ scene("umb_vicar_walk2", {
 const FENCE_OPEN = (s) => s.day >= 4 && s.minutes >= HM("08:00") && s.minutes < HM("18:00");
 const TEO_HERE = (s) => s.day >= 4 && s.day <= 7 && s.minutes >= HM("14:00") && s.minutes < HM("17:00") && !KNOWS(s, "teobalt_x_measured_umbra");
 const WITH = (id) => (s) => (s.vars || {}).umb_with === id;
+// Kanon v2: der Bautrupp vom Festland arbeitet werktags 07:00–15:00 außen am Haus (Gerüst, Dach, Fenster); hinein darf er nicht
+const UMB_WORKMEN = (s) => DOW(s) <= FRI && s.minutes >= HM("07:00") && s.minutes < HM("15:00");
 const FENCE_LEFT = (s) => !F("umb_fence_walked")(s) || !F("umb_rattled")(s) || !F("umb_fence_roof")(s);
 scene("umb_fence", {
   background: "umbra_house",
@@ -264,36 +274,54 @@ scene("umb_fence", {
     { when: F("umb_fence_seen"), jump: "again" },
     { flag: "umb_fence_seen" },
     WH(AND(WITH("ed"), F("umb_ed_waiting")), N("Ed is already at the fence when you come out of the pines: both hands on the wire, nose through it, like a boy at an aquarium.")),
-    WH(AND(WITH("ed"), F("umb_ed_waiting")), SAY("ed", "\"BUDDY! Daylight! Never alone!\" He doesn't take his nose out of the fence. \"I've been here AGES. I didn't touch anything. I wanted to. I didn't. Look how CLOSED it is.\"")),
+    WH(AND(WITH("ed"), F("umb_ed_waiting")), SAY("ed", "\"BUDDY! Daylight! Never alone!\" He doesn't take his nose out of the fence. \"I've been here AGES. I didn't touch anything. I wanted to. I didn't. Look at it. They're FIXING it.\"")),
     WH(AND(WITH("ed"), NF("umb_ed_waiting")), N("You're past the observatory when somebody comes crashing up the ridge path behind you, hat first.")),
-    WH(AND(WITH("ed"), NF("umb_ed_waiting")), SAY("ed", "\"BUDDY! Daylight! Never alone! You were going without me!\" Ed bends over his knees, breathing like a bellows. \"I saw you from the steps. I RAN. Is that it? That's it, isn't it? It's so CLOSED.\"")),
+    WH(AND(WITH("ed"), NF("umb_ed_waiting")), SAY("ed", "\"BUDDY! Daylight! Never alone! You were going without me!\" Ed bends over his knees, breathing like a bellows. \"I saw you from the steps. I RAN. Is that it? That's it, isn't it? It's got SCAFFOLDING.\"")),
     WH(WITH("leona"), N("On the ridge path, a little ahead of you, [[leona|a girl with a satchel]] has stopped where the pines give out. She looks round, not surprised.")),
-    WH(WITH("leona"), SAY("leona", "\"You too.\" A glance at the house. \"A building closed for damage that shows none. I wanted to see whether it was the light from the Quad.\" A pause. \"It isn't the light.\"")),
-    N("Close to, Umbra House is bigger than it looked from the Quad: three stories of black volcanic stone and a slate roof, tall windows in rows, every window boarded."),
-    N("The boards are nailed from the outside, in neat rows, by somebody who took his time. The walls are plumb. There isn't a crack in the stucco that you can find, and you look. The roofline runs dead straight from chimney to gable."),
+    WH(WITH("leona"), SAY("leona", "\"You too.\" A glance at the house. \"A building closed nine years for damage, and now a crew from the mainland to mend it. I wanted to see what they're mending.\" A pause. \"So far, paint.\"")),
+    N("Close to, Umbra House is bigger than it looked from the Quad: three stories of black volcanic stone and a slate roof, and all down the south front a cage of scaffolding, poles and planks and green netting, three lifts high."),
+    WH(UMB_WORKMEN, N("There are men on it: a radio on the top lift playing something with a lot of accordion, one man on the roof laying slates one at a time, two more passing a window frame up hand to hand. Nobody looks down at the path. Behind the house a white van stands on a rutted service track that goes away north.")),
+    WH(NOT(UMB_WORKMEN), N("Nobody is on it now. The radio stands silent on the top lift, the tools are under a tarp, and a cement mixer sleeps with its mouth to the ground. Behind the house a rutted service track goes away north, where the crew's van comes and goes.")),
+    N("On the side the scaffolding hasn't reached, every window is still boarded: nailed from the outside, in neat rows, by somebody who took his time."),
+    N("The walls are plumb. There isn't a crack in the stucco that you can find, and you look. The roofline runs dead straight from chimney to gable."),
     N("Upstairs, between two boards, there is a gap the width of a hand, and through it, a curtain. It's still tied back, as if somebody meant to come up later and draw it."),
-    N("A chain-link fence leans all the way round, hung with rusted DANGER · UNSAFE STRUCTURE signs. On the gate, newer than everything else, a notice in a plastic sleeve: STRUCTURAL DAMAGE · NO ENTRY · BY ORDER. No date. No signature."),
-    TH("The plastic sleeve is new. The paper inside it isn't."),
+    N("The old chain-link fence still leans all the way round, hung with rusted DANGER · UNSAFE STRUCTURE signs, and wherever it sags somebody has clipped a new steel site panel to it."),
+    N("On the corner, a builder's board: RIDGE PROPERTY · RESTORATION WORKS · NO UNAUTHORIZED ENTRY. On the old gate, older than the board, a notice in a plastic sleeve: STRUCTURAL DAMAGE · NO ENTRY · BY ORDER. No date. No signature."),
+    TH("Nine years shut for structural damage, and now restoration works. On a house where nothing sags."),
     N("The padlock on the gate chain is old, black iron, the size of a fist. It shines. Not with wear: with oil. There's a clean bead of it in the keyhole."),
-    TH("Somebody has oiled this in the last week. You don't oil a lock on a building you've given up on."),
+    TH("The builders come and go by the track at the back. Somebody else oils this gate, and recently."),
     N("Over the door is the crest you saw from the Quad, the one cut almost flat. From here you can see what it was: a gem, cut with facets, in the same stone as the house. A fourth crest, for a fourth house. Somebody went at it with a chisel, carefully, until it was nearly nothing."),
     WH(KNOWS_("baylee_x_roof_straight"), TH("Baylee was right. Damage sags. Nothing here sags.")),
     LEARN("rowan_x_umbra_fence"),
     { jump: "menu" },
     { label: "again" },
-    N("Umbra House, black and straight on its ridge, exactly as you left it. The padlock still shines."),
+    N("Umbra House, black and straight on its ridge, a little more of it in scaffolding than last time. The padlock on the old gate still shines."),
+    WH(UMB_WORKMEN, N("Up on the top lift the radio is playing accordion again.")),
     WH(WITH("ed"), SAY("ed", "\"BUDDY!\" Ed, arriving from the path at a run. \"Daylight! Never alone! Is it still closed? It's still closed.\"")),
+    WH(AND(WITH("ed"), NF("umb_fence_rumor")), SAY("ed", "\"Tomi says they're making it a HOUSE again.\" A whisper, for Ed. \"For the best of the BEST. Black collars! Higher than Spectral!\" He thinks. \"Tomi charged me for that. I think it was worth it.\"")),
+    WH(AND(WITH("leona"), NF("umb_fence_rumor")), SAY("leona", "\"You don't hire a mainland crew to mend a straight roof.\" She watches the scaffolding as if it might confess. \"You hire them to get a house ready. The question is for whom.\"")),
+    WH(AND(NOT(WITH("ed")), NOT(WITH("leona")), NOT(WITH("teobalt")), NF("umb_fence_rumor")), TH("Nobody does up a house nine years empty for nobody. Somebody is going to live here. Nobody has said who.")),
+    { flag: "umb_fence_rumor" },
     { label: "menu" },
     { choice: [
+      { text: "Call up to the men on the scaffolding.", when: AND(UMB_WORKMEN, NF("umb_fence_called")), steps: [{ flag: "umb_fence_called" },
+        ME("\"Excuse me! What are you doing to it?\""),
+        N("The radio goes down a notch. A sunburned man in a hard hat leans over the rail of the second lift, a trowel in one hand."),
+        N("\"Roof, gutters, windows, paint. Outside.\" He points the trowel at the boarded door. \"Inside's not ours, kid. Inside's Mr. Kaboom's. We don't so much as lean on that door.\""),
+        ME("\"Who's it for?\""),
+        N("\"Ask the man paying.\" The trowel waves you back down the path. \"And get off the ridge before the old fella with the keys sees you. He counts us in and he counts us out.\""),
+        N("The radio goes back up. The accordion carries on as if you'd never been there."),
+        TH("Builders who aren't allowed in the house they're building. And a man who counts them.")
+        ], goto: "menu" },
       { text: "Walk the fence line.", when: NF("umb_fence_walked"), steps: [{ flag: "umb_fence_walked" }, { time: 10 },
-        N("You go round slowly, one hand trailing on the wire. Rusted sign, rusted sign, a bird's nest in the gutter of the north chimney, rusted sign."),
+        N("You go round slowly, one hand trailing on the wire. Rusted sign, new steel panel, a bird's nest in the gutter of the north chimney where the scaffolding stops, rusted sign."),
         N("Round the back, where the fence runs down into the long grass, one section has been cut through from top to bottom and wired shut again with green garden wire, twisted tight every hand's width. It's neat. It's the kind of neat that doesn't want to be noticed."),
         { flag: "umb_fence_cut_seen" },
-        TH("Somebody comes and goes this way. Or did. And whoever it was put it back the way they found it."),
+        TH("Not the builders. They have a gate and a van. Somebody comes and goes this way, round the back where nobody's working, and puts it back the way they found it."),
         WH(WITH("ed"), SAY("ed", "Ed has seen it too. His whole face lights up like a lamp. \"Rowan. ROWAN. That's a DOOR. That's a door made of wire. We could just —\" He already has one hand on the first twist.")),
         WH(WITH("ed"), { choice: [
           { text: "Stop him. \"Ed. No.\"", steps: [ME("\"Ed. No.\""),
-            SAY("ed", "\"Aww.\" He takes his hand away, slowly, like a man putting back a cake. \"You're right. You're right. Mr. Grieve. The padlock. Keep off.\" A small, mournful pause. \"You're no fun, buddy.\""),
+            SAY("ed", "\"Aww.\" He takes his hand away, slowly, like a man putting back a cake. \"You're right. You're right. Mr. Grieve. The padlock. Building site. Keep off.\" A small, mournful pause. \"You're no fun, buddy.\""),
             AFF("ed", -1, "Wouldn't let me through the fence"), { flag: "umb_ed_kept_out" } ] },
           { text: "Laugh, and shake your head.", steps: [
             N("You laugh, and so does he, and somehow that does it: he takes his hand off the wire on his own."),
@@ -303,7 +331,8 @@ scene("umb_fence", {
         ] , goto: "menu" },
       { text: "Rattle the padlock.", when: NF("umb_rattled"), steps: [{ flag: "umb_rattled" },
         N("You take the padlock in your fist and give it a shake. The chain answers like a bell: an iron clatter that goes off the front of the house and comes back from the trees, much louder than it has any right to be."),
-        N("Somewhere below in the pines a bird takes off, complaining. Then it's very quiet."),
+        WH(UMB_WORKMEN, N("Up on the scaffolding somebody turns the radio off. Four hard hats look down at you over the rail, the way men look at a dog that has got into a garden. Nobody says anything. Then the radio comes back on.")),
+        WH(NOT(UMB_WORKMEN), N("Somewhere below in the pines a bird takes off, complaining. Then it's very quiet.")),
         WH(KNOWS_("silas_dislike_6"), TH("Mr. Grieve doesn't like the padlock rattled. Tavita said so. Well. It's rattled.")),
         LEARN("silas_dislike_6"),
         TH("Oiled, and locked, and it doesn't give a hair. Whoever looks after this means it."),
@@ -313,11 +342,11 @@ scene("umb_fence", {
       { text: "Stand back and study the roof.", when: NF("umb_fence_roof"), steps: [{ flag: "umb_fence_roof" },
         { when: WITH("teobalt"), scene: "umb_teobalt_roof" },
         WH(NOT(WITH("teobalt")), N("You back off down the path until you can see the whole house at once, and hold a thumb up against the ridge of the roof, one eye shut, the way you've seen surveyors do it in films.")),
-        WH(NOT(WITH("teobalt")), TH("Straight. Not nearly straight: straight. Whatever shook this house, it didn't move the roof by the width of my thumb.")),
+        WH(NOT(WITH("teobalt")), TH("Straight. Not nearly straight: straight. Whatever shook this house, it didn't move the roof by the width of my thumb. And they've put up scaffolding to mend it.")),
         WH(WITH("ed"), SAY("ed", "Ed copies you with his own thumb, then with the other thumb, then with both. \"It's either completely fine,\" he reports, \"or I'm doing it wrong.\"")),
         ] , goto: "menu" },
       { text: "Leave it for today.", steps: [
-        N("You take one last look at the curtain behind the boards. It's still tied back. Then you start down the ridge path toward the pines.") ] }
+        N("You take one last look at the curtain behind the boards. It's still tied back. Then you start down the ridge path toward the pines, and the radio follows you a long way.") ] }
     ] },
     { set: { umb_with: "" } }, { unflag: "umb_ed_waiting" },
     { time: 10 }
@@ -339,11 +368,11 @@ scene("umb_teobalt_roof", {
     N("[[teobalt|The boy with the clipboard]] has already stepped back to where the path widens. He holds a pencil up at arm's length against the ridge of the roof, one eye shut, like a painter in a cartoon."),
     SAY("teobalt", "\"It's level.\" He tilts the pencil, sights along it again. \"I've done it three ways. Against the pencil, against the horizon, against the chimney stack.\" He writes. \"Level, level, level.\""),
     LEARN("teobalt_x_measured_umbra"),
-    WH(NOT(KNOWS_("teobalt_x_rarity_houses")), SAY("teobalt", "\"Commons. Rare Hall. Spectral Tower.\" Three taps of the pencil on the clipboard. \"Somebody named the houses up the rarity table.\" A fourth tap, harder. \"And then closed the top one, and told everybody the roof was falling in.\"")),
+    WH(NOT(KNOWS_("teobalt_x_rarity_houses")), SAY("teobalt", "\"Commons. Rare Hall. Spectral Tower.\" Three taps of the pencil on the clipboard. \"Somebody named the houses up the rarity table.\" A fourth tap, harder. \"And then closed the top one, and told everybody the roof was falling in.\" He looks at the scaffolding. \"And now they're mending a roof that's level.\"")),
     WH(NOT(KNOWS_("teobalt_x_rarity_houses")), LEARN("teobalt_x_rarity_houses")),
-    WH(KNOWS_("teobalt_x_rarity_houses"), SAY("teobalt", "\"Top of the rarity table, and the only house with a straight roof and a notice saying it isn't.\" He underlines something twice. \"It's going on the list.\"")),
+    WH(KNOWS_("teobalt_x_rarity_houses"), SAY("teobalt", "\"Top of the rarity table, a straight roof, a notice saying it isn't, and a crew from the mainland mending it anyway.\" He underlines something twice. \"It's going on the list.\"")),
     LEARN("teobalt_x_unexplained_list"),
-    WH(MT("teobalt"), NOTE("teobalt", "Measured Umbra House's roofline three ways with a pencil at arm's length: level, level, level. It's on his list."))
+    WH(MT("teobalt"), NOTE("teobalt", "Measured Umbra House's roofline three ways with a pencil at arm's length: level, level, level. Under scaffolding all the same. It's on his list."))
   ]
 });
 scene("umb_fence_teobalt", {
@@ -370,9 +399,9 @@ scene("umb_yearbook", {
     N("By the west window, below the local-history shelf, the yearbooks: eleven volumes in green cloth with the Academy crest in faded gold, one for every year the school has had. A card on the shelf edge says REFERENCE ONLY · DO NOT REMOVE."),
     N("Volume three stands a finger's width further out than the others, as if somebody had pulled it and put it back in a hurry. It's thinner than its neighbors, too."),
     N("You take it down. Clubs, teams, a lot of very bad haircuts. Then the houses, one by one: the Commons on their beach, Rare Hall on its steps, the Tower by its pool. And then a fourth."),
-    N("UMBRA HOUSE. Thirty-one faces in rows on the ridge, in front of a three-story house with a slate roof and a door painted some dark color. Every collar is gray, darker than the Commons: smoke-gray."),
-    TH("The Commons gray. Only deeper, like the same color a few hours later in the day."),
-    N("In the back row there are four holes where four faces were. They've been cut out with a blade, cleanly, square, and the names in the caption underneath have been inked over until the paper shines."),
+    N("UMBRA HOUSE. Thirty-one faces in rows on the ridge, in front of a three-story house with a slate roof and a door painted some dark color. Every collar is black. Not navy, not dark gray: black, like the inside of a cave."),
+    TH("No house on campus wears black. Nine years ago, one did."),
+    N("In the front row there are eight holes where eight faces were. They've been cut out with a blade, cleanly, square, one after another along the row, and the names in the caption underneath have been inked over until the paper shines."),
     N("You turn to the staff pages. More holes; one of them on the Umbra House page, at the top, where the housemaster goes. Most of the caption is gone with the photograph. A scrap of it is left at the edge of the cut:"),
     N("—nder Hale, Archaeology, Housemaster"),
     LEARN("rowan_x_yearbook_cut"),
@@ -384,7 +413,7 @@ scene("umb_yearbook", {
     TH("Could be a common name. Could be."),
     { choice: [
       { text: "Copy the scrap of caption into your notebook.", steps: [
-        N("You copy it exactly, dash and all: '—nder Hale, Archaeology, Housemaster'. Then the number of faces, thirty-one, and the number of holes."),
+        N("You copy it exactly, dash and all: '—nder Hale, Archaeology, Housemaster'. Then the number of faces, thirty-one, and the number of holes: eight, and one more on the staff page. Nine."),
         { flag: "umb_yearbook_copied" } ] },
       { text: "Take it to the tutor desk. \"Somebody's cut this book.\"", when: SHIRIN_HERE, steps: [
         N("At the tutor desk [[shirin|the girl in charge]] looks at the holes without surprise, the way you'd look at a stain on a ceiling you've lived under for years."),
@@ -414,10 +443,11 @@ scene("umb_courier", {
     { flag: "umb_courier_index" },
     N("The volume for the year of the yearbook is easy to find; it's the one that closes badly. Halfway through autumn the issues jump. Four of them are gone, sliced out at the fold with a blade so sharp the stubs look ironed."),
     N("But whoever had the blade forgot the back of the book. The index at the end, typed in small capitals, still lists every headline of the year, including the four that aren't there any more:"),
-    N("PROF. HALE TO ADDRESS ASSEMBLY · HOUSE CUP: UMBRA TAKE THE STONE TABLE · UMBRA EXPEDITION DELAYED BY WEATHER · NOTICE FROM THE CHANCELLOR'S OFFICE"),
+    N("PROF. HALE TO ADDRESS ASSEMBLY · HOUSE CUP: UMBRA TAKE THE STONE TABLE · UMBRA SURVEY PARTY DELAYED BY WEATHER · NOTICE FROM THE CHANCELLOR'S OFFICE"),
     LEARN("rowan_x_courier_index"),
-    TH("An expedition. Delayed by weather. And then a notice, and then nothing."),
-    TH("Whoever cut the paper read every page and forgot the last one. Or didn't think anybody would read an index."),
+    TH("A survey party, delayed by weather. Then a notice. Then nothing."),
+    N("You run your finger down the rest of the autumn. Fixtures, a play, a lost cat, a new boiler for the Commons. No accident. No memorial issue. Nothing about anybody not coming home."),
+    TH("Whoever cut the paper read every page and forgot the last one. Or didn't think anybody would read an index. And whatever happened to that house, the school paper never printed a word of it."),
     { time: 10 }
   ]
 });
@@ -540,15 +570,20 @@ scene("umb_chuck_roof", {
     N("He keeps talking for half a sentence, out of habit. Then the sentence stops, and when he speaks again his voice has dropped by half, and it's short."),
     SAY("chuck", "\"Good house.\""),
     N("A pause. Much too long for him; you can hear the light-boxes hum."),
-    SAY("chuck", "\"Bad roof.\""),
+    SAY("chuck", "\"Bad roof.\" Then, as if he'd remembered he was paying for it: \"We're seeing to it.\""),
     LEARN("chuck_x_umbra_roof"),
     N("Then he claps his hands together, once, loud, and he's all the way back, big and warm and wandering."),
     SAY("chuck", "\"Now! Who wants to see a card with a typo that cost me forty thousand? Come here. Come here. You'll never misspell anything again.\""),
     { choice: [
       { text: "\"The roof looks fine from the ridge.\"", steps: [ME("\"The roof looks fine from the ridge.\""),
-        SAY("chuck", "\"Then go and stand on it.\""),
+        SAY("chuck", "\"Then the men are doing a good job.\""),
         N("He laughs. It's a big laugh, a good one, and it doesn't get anywhere near his eyes. Then he picks up the box and goes, and the door bites him on the way out, and he doesn't seem to notice."),
         AFF("chuck", -1, "Pushed about Umbra House"), { flag: "umb_chuck_pressed" } ] },
+      { text: "\"Who's it for, when it's done?\"", steps: [ME("\"Who's it for, when it's done?\""),
+        N("For a moment he looks at you properly: not the twinkle, not the cardigan. The look a man gives a card he hasn't decided about."),
+        SAY("chuck", "\"For whoever's ready.\" Then the twinkle comes back on, all at once, like a porch lamp. \"Not you. Not yet. You can't even spell 'opponent'. Nobody can. Come and look.\""),
+        { flag: "umb_chuck_forwhom" },
+        N("He picks up the box and goes, and the door bites him on the way out, and he doesn't seem to notice.") ] },
       { text: "\"Show me the typo.\"", steps: [ME("\"Show me the typo.\""),
         N("From his cardigan, of all places, a sleeved card: a lovely piece of art, a lovely effect, and, in the middle of the rules text, one letter that turns 'each opponent' into 'each opponet'."),
         SAY("chuck", "\"Forty thousand copies, before anybody read it out loud. 'Opponet.'\" He says it with real love. \"There's a tournament judge somewhere still angry about it. I keep it to stay humble. It hasn't worked.\""),
@@ -587,7 +622,8 @@ scene("umb_mulligan", {
     SAY("josie", "\"On the house, compass.\""),
     SAY("viktor", (s) => s.day === 6 ? "\"You said that on Thursday.\"" : "\"You said that last week.\""),
     SAY("josie", "\"And I'll say it next week.\" She's already wiping the bar where the slip was."),
-    N("Behind her, between the bottles, a jacket hangs on a nail: red, the Competitive Play red, old and good. The collar is gray. Not the Commons gray. Darker. Smoke."),
+    N("Behind her, between the bottles, a jacket hangs on a nail: red, the Competitive Play red, old and good. The collar is black."),
+    TH("No house you've met wears black. One house did."),
     { flag: "umb_josie_jacket_seen" },
     { choice: [
       { text: "\"Why does he drink free?\"", steps: [ME("\"Why does he drink free?\""),
@@ -601,9 +637,9 @@ scene("umb_mulligan", {
         LEARN("josie_dislike_6"),
         { choice: [
           { text: "\"Whose jacket is that?\"", steps: [ME("\"Whose jacket is that?\""),
-            SAY("josie", "\"Mine. It was a good jacket.\" She wipes the bar, which doesn't need it. \"The house it went with closed.\""),
+            SAY("josie", "\"Mine. It was a good jacket.\" She wipes the bar, which doesn't need it. \"The house it went with closed.\" A beat. \"They can paint it all they like.\""),
             { flag: "umb_josie_question" },
-            WH(MT("josie"), NOTE("josie", "Keeps a red jacket with a smoke-gray collar behind the bottles. \"The house it went with closed.\" One question about the ridge; that was it.")),
+            WH(MT("josie"), NOTE("josie", "Keeps a red jacket with a black collar behind the bottles. \"The house it went with closed.\" One question about the ridge; that was it.")),
             N("That's the answer, and that's the end of the answer. She moves off down the bar to somebody who wants a beer.") ] },
           { text: "\"Did you know Professor Hale?\"", when: F("umb_yearbook_seen"), steps: [ME("\"Did you know Professor Hale?\""),
             N("Josie goes completely flat, the way water does before weather."),
@@ -659,13 +695,13 @@ scene("umb_pawn", {
     WH(AND(TOMI_TOWN, MT("tomi")), SAY("tomi", "From the doorway, where he has apparently been for some time: \"I know what's under that cloth, my friend.\" A sad little shake of the bandana. \"Not for our budget. Not for anybody's budget. Come away before he charges you for looking.\"")),
     { choice: [
       { text: "\"Whose was it?\"", when: NF("umb_ferry_stub"), steps: [ME("\"Whose was it?\""),
-        N("\"A student. Nine years back.\" He sets the ring down. \"Needed the fare in a hurry.\" A pause. \"They all did, that week.\""),
+        N("\"A student. Nine years back.\" He sets the ring down. \"Needed the fare in a hurry.\" A pause. \"Half that house did, that week.\""),
         { choice: [
           { text: "\"They?\"", steps: [ME("\"They?\""),
-            N("\"Four of 'em on the Saturday boat.\" The loupe goes back to the ring. \"One had something to sell.\""),
+            N("\"The house on the hill. The ones that were left.\" The loupe goes back to the ring. \"Four of 'em on the Saturday boat, and they didn't look back. One had something to sell.\""),
             { flag: "umb_ferry_stub" }, LEARN("pawnbroker_x_four_on_the_boat"),
-            WH(F("umb_yearbook_seen"), TH("Four students on the Saturday ferry, in a hurry, nine years ago. And four holes in the back row of a yearbook.")),
-            WH(NF("umb_yearbook_seen"), TH("Four students on the Saturday ferry, in a hurry, nine years ago. One of them sold a card older than any of them to get on it.")),
+            WH(F("umb_yearbook_seen"), TH("Nine holes in a yearbook. And two days later, the ones who were left running for the Saturday ferry.")),
+            WH(NF("umb_yearbook_seen"), TH("Four students on the Saturday ferry, in a hurry, nine years ago. The ones that were left. Left after what?")),
             WH(F("viktor_journal_seen"), TH("Saturday the fifteenth. Viktor's letter said Thursday, the thirteenth. Two days.")) ] },
           { text: "Leave it there.", steps: [N("He's already back at the ring. As far as he's concerned you've gone.")] }
         ] } ] },

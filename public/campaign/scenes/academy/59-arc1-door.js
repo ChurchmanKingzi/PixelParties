@@ -27,7 +27,7 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //                    ohne Namen; je Nacht ein, zwei Einträge, die Rowan noch nicht gehört hat. AFF dmitri +1 in den ersten drei Nächten.
 //   umb_boat         S34 · ab Tag 15, Bootshaus (Stelle „The dinghy on its trolley“): UMBRA II. Viktor flickt abends dort Netze.
 //   umb_islet        S33 · ab Tag 20, nach umb_boat: Saoirse rudert nach Gull Rock (bei Tag). Akt-1-Fassung der Hütte: vier
-//                    Initialenpaare (eines „D.O.“) und zwei Striche (K8). Mit viktor_trust kann Viktor mitkommen.
+//                    neun Initialenpaare (darunter „D.O.“ und „A.H.“) und zwei Striche (K8). Mit viktor_trust kann Viktor mitkommen.
 //   umb_hearing      S35 · erster Morgen nach umb_caught (08:30–12:00), Chancellor's Office. Danach umb_hearing_after am Abend.
 //
 // FLAGS (gesetzt): umb_star_heard, umb_star_done, umb_star_late, umb_lamp_seen, umb_door_pact, umb_door_declined,
@@ -158,7 +158,7 @@ scene("umb_stargazing", {
     { when: AND(NF("umb_star_late"), NF("umb_star_eye_viktor")), text: "A little before twenty to eleven you go out onto the catwalk to give the next person your turn, and end up at the north rail, next to Viktor, because that is where the cold air is." },
     { when: AND(NF("umb_star_late"), F("umb_star_eye_viktor")), text: "You stay at the rail. The cocoa goes cold in the cap of the flask. A little before twenty to eleven Viktor stops answering anything at all." },
     { when: NF("umb_star_late"), ...TO(HM(22, 40)) },
-    { when: NF("umb_star_late"), text: "Below you the pines go down to the campus and its few late windows. Beyond them, on the ridge, Umbra House is a block of deeper dark against the jungle." },
+    { when: NF("umb_star_late"), text: "Below you the pines go down to the campus and its few late windows. Beyond them, on the ridge, Umbra House is a block of deeper dark against the jungle, its scaffolding a fine black lattice up one side." },
     { when: NF("umb_star_late"), text: "And in that block of dark, a window comes on." },
     { when: F("umb_star_late"), text: "You go round the catwalk to the north rail, where Viktor stands. And there, on the ridge, in the block of dark that is Umbra House, a window is lit." },
     { text: "It does not wander. It does not flicker. It is a small, steady, yellow light, high up at the end of the house, under the eaves." },
@@ -167,7 +167,7 @@ scene("umb_stargazing", {
     { when: AND(F("umb_saw_room9_door"), F("umb_fence_seen")), text: "And you have stood in the corridor under that roof: the open doors, the pale patch on the paint, the one door at the end with its own lock." },
     { when: AND(F("umb_ghost_seen"), NF("umb_ghost_was_us")), text: "On Monday the whole Quad watched a light wander from window to window down there. This one doesn't go anywhere. It sits." },
     { when: F("umb_ghost_was_us"), text: "On Monday the light in that house was yours and Viktor's, and half the Commons stood on the Quad with a pan. Tonight Viktor is standing three feet from you." },
-    { when: AND(NF("umb_fence_seen"), NF("umb_saw_room9_door"), NF("umb_ghost_seen"), NF("umb_ghost_was_us"), F("or_umbra_seen")), text: "The closed house. The one Tavita pointed at from the fountain on the first day: old dorm, closed, keep off." },
+    { when: AND(NF("umb_fence_seen"), NF("umb_saw_room9_door"), NF("umb_ghost_seen"), NF("umb_ghost_was_us"), F("or_umbra_seen")), text: "The house with the scaffolding. The one Tavita pointed at from the fountain on the first day: shut nine years, building site, keep off." },
     LEARN("rowan_x_saw_room9_light"),
     // Viktor
     { when: TRUST, text: "Viktor's hands close on the rail. You hear it before you see it: the iron gives a small, cold creak." },
@@ -301,7 +301,7 @@ scene("umb_plate", {
     { choice: [
       { text: "\"Which building is that?\"", when: AND(NF("umb_lamp_seen"), (s) => !s.vars.umb_plate_q1), steps: [ME("\"Which building is that?\""),
         { set: { umb_plate_q1: 1 } },
-        SAY("pippa", "\"Umbra. The closed one. Old dorm, keep off, all that.\" She holds it up to the light. \"Isn't that GORGEOUS? A house nobody's allowed in, and somebody's reading in bed.\""),
+        SAY("pippa", "\"Umbra. The one with the scaffolding. Builders by day, keep off, all that.\" She holds it up to the light. \"Isn't that GORGEOUS? A house nobody's allowed in, and somebody's reading in bed.\""),
         LEARN("rowan_x_saw_plate"), { set: { umb_plate_more: 1 } }] },
       { text: "\"Can I have a print?\"", when: (s) => !s.flags.umb_plate_print && !s.vars.umb_plate_q2, steps: [ME("\"Can I have a print?\""),
         { set: { umb_plate_q2: 1 } },
@@ -360,12 +360,12 @@ scene("umb_door", {
     { time: 20 },
     { bg: "umbra_house" },
     { goto: "umbra_house", travel: 0 },
-    { text: "The ridge path, the jungle closing over it, the fence. Viktor unwinds the garden wire at the cut place like a man opening a parcel he has opened before, and winds it up again behind you." },
+    { text: "The ridge path, the jungle closing over it, the scaffold ticking in the night wind, the fence. Viktor unwinds the garden wire at the cut place like a man opening a parcel he has opened before, and winds it up again behind you." },
     { bg: "umbra_scullery" },
     { text: "Round the back, the scullery shutter; over the sill; the kitchen, where nine years of dust have kept everything exactly where somebody left it on a Thursday." },
     { bg: "umbra_hall" },
     { when: F("umb_took"), text: "In the hall, the coats on their hooks. You know which hook is empty. You don't look at it, and Viktor doesn't look at you not looking." },
-    { when: NF("umb_took"), text: "In the hall, the coats on their hooks, the smoke-gray collars dark in the torchlight. Your own gray collar feels very thin." },
+    { when: NF("umb_took"), text: "In the hall, the coats on their hooks, the black collars darker than the dark. Your own gray collar feels very thin." },
     { bg: "umbra_stairs" },
     { text: "Then the stairs, with Viktor's torch on the treads, the half with no tape on it pointed at the floor." },
     { time: 10 },
@@ -685,20 +685,21 @@ scene("umb_islet", {
     { text: "Seals haul out on the seaward ledges and regard you with enormous, polite eyes. From here the whole island looks small and whole: the tower, the roofs, the mountain with its cap of cloud." },
     { run: (s) => { s.flags.islet_seen = true; } },
     { text: "Up from the shell beach stands a hut of old stone with no roof to speak of. Inside: a bed frame with no bed in it, most of the plaster gone, a square of sky for a ceiling." },
-    { text: "Low on the wall by the bed, where somebody lying down could reach it, there are letters scratched into the plaster with something sharp. Four pairs of initials, in four different hands." },
-    { text: "One pair you can read clearly: D.O. The others are worn, or were done in a hurry. Beside them, two straight strokes, the way you count days." },
+    { text: "Low on the wall by the bed, where somebody lying down could reach it, there are letters scratched into the plaster with something sharp. Nine pairs of initials, in nine different hands, in a neat block, the way a team signs something before a match." },
+    { text: "Most are worn soft by nine years of salt air. Two you can still read clearly: D.O., and at the top, in a bigger, steadier hand, A.H. Beside the block, two straight strokes, the way you count days." },
     { flag: "umb_islet_initials" },
     LEARN("rowan_x_gull_rock_initials"),
     { when: F("umb_islet_viktor"), show: "viktor" },
     { when: F("umb_islet_viktor"), text: "Viktor crouches by the wall for a long time. He doesn't touch the letters. He counts them with his eyes, the way he counts paces." },
-    WH(F("umb_islet_viktor"), SAY("viktor", "\"Two nights.\" A pause. \"Four.\"")),
+    { when: F("umb_islet_viktor"), text: "His eyes stop at the top of the block, at the A.H., and stay there." },
+    WH(F("umb_islet_viktor"), SAY("viktor", "\"Two days' wait.\" A pause. \"Nine of them.\" Another. \"He signed first. He would.\"")),
     WH(F("umb_islet_viktor"), LEARN("viktor_x_counted_initials")),
     { when: F("umb_islet_viktor"), text: "He stands up, and goes out, and sits on the shell beach with the seals for a while. Saoirse doesn't ask him anything, which is why he came." },
-    { when: AND(F("umb_islet_viktor"), F("umb_ferry_stub")), think: "Four on the Saturday boat. Four initials on a wall. Two strokes, for two days." },
+    { when: AND(F("umb_islet_viktor"), F("umb_yearbook_seen")), think: "Nine initials on a wall: the eight from the yearbook, and the man at the top of the staff page. Two strokes, for two days of weather. Then whatever came after." },
     { when: NF("umb_islet_viktor"), choice: [
       { text: "\"Who's D.O.?\"", steps: [ME("\"Saoirse. Who's D.O.?\""),
-        SAY("saoirse", "\"No idea. Some poor sod who had to stay the night out here.\" She lies back on the warm rock. \"The seals know. They're not saying.\"")] },
-      { text: "Count the strokes again.", steps: [{ think: "Two. Two days. Somebody wanted to remember exactly how long." }] }
+        SAY("saoirse", "\"No idea. Some lot who got stuck out here waiting on weather.\" She lies back on the warm rock. \"The seals know. They're not saying.\"")] },
+      { text: "Count the strokes again.", steps: [{ think: "Two. Two days. Nine people sat out here waiting for something, and wanted to remember exactly how long." }] }
     ] },
     { text: "It is, of all the places on the map, the one that feels safest: sun on stone, the seals, nobody wanting anything. You stay till the tide turns." },
     AFF("saoirse", 1, "Came out to Gull Rock"),
@@ -724,7 +725,7 @@ scene("umb_hearing", {
     { text: "The Chancellor's chair is turned a little to one side, so that she faces the Quad and not the north windows. She doesn't look up until you have sat down. The chair is lower than hers." },
     LEARN("vicar_7"),
     SAY("vicar", "\"Sit down, Mr. Vance. You are in trouble.\" A pause, measured. \"That is commoner in this room than I would like.\""),
-    SAY("vicar", "\"The proctor's book says you were on the north ridge after dark. You told him so yourself, which I note.\" She closes the book. \"Umbra House is closed. That is the whole of the position.\""),
+    SAY("vicar", "\"The proctor's book says you were on the north ridge after dark. You told him so yourself, which I note.\" She closes the book. \"Umbra House is under works and closed to students. That is the whole of the position.\""),
     LEARN("vicar_dislike_3"),
     SAY("vicar", "\"Who was with you?\""),
     { choice: [
@@ -746,7 +747,7 @@ scene("umb_hearing", {
         { flag: "umb_warned" }] }
     ] },
     { when: NF("umb_hearing_named"), text: "She does not stand up when you do. As you reach the door she speaks again, to the window rather than to you." },
-    WH(NF("umb_hearing_named"), SAY("vicar", "\"Keep off the ridge. It is unsafe.\" A pause, very slightly too long. \"That is the position.\"")),
+    WH(NF("umb_hearing_named"), SAY("vicar", "\"Keep off the ridge. There is scaffolding up; it is unsafe.\" A pause, very slightly too long. \"That is the position.\"")),
     { text: "It is only on the stairs, going down, that you notice: in the whole of that conversation she never once said the name. Not when she asked. Not when she could have." },
     LEARN("vicar_x_wont_say_hale"),
     NOTE("vicar", "Will not say the name Hale aloud."),
