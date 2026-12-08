@@ -31,6 +31,11 @@
 //      der Kinder, ohne Lobby, ohne Wertung (keine SC/Elo, server.js). Hier laufen Vorbereitung (SkillTestPrepScreen) und Brett
 //      (GameBoard); danach geht { type:'skilltest_result', stId, placement, winner, places, rounds } zurück (Rowans Platz 1…n,
 //      winner/places mit den ids der Sitze), bei Abbruch placement:null.
+//    • DRAFT (Town Rally, academy/src/97a-rally-shop.js): { type:'draft_view', mode:'pick'|'build', draft|build, talk, note, problems }
+//      zeigt die Draft-Screens des Spiels (CubeDraftScreen / CubeDraftBuildScreen aus app-main.jsx) ohne Server; die Academy
+//      rechnet Packs, Mitspieler und Deckvorschlag selbst und schickt nach jedem Schritt eine neue Ansicht. Zurück gehen
+//      { type:'draft_pick', name }, { type:'draft_ready', deck } (Form des Cube-Deckbaus) und { type:'draft_closed' } (LEAVE);
+//      { type:'draft_end' } schließt den Screen. Musik: der Draft-Track, solange er offen ist.
 
 //  Der iframe bleibt während des Duells eingehängt (nur verborgen), damit
 //  die laufende Szene auf das Ergebnis warten kann.
@@ -240,6 +245,8 @@ function AcademyScreen() {
   const [deckEdit, setDeckEdit] = useState(null);   // { deck, collection } solange der Deck-Editor offen ist
   const deckBoxRef = useRef(null);                  // Hülle des Deck-Builders: bekommt beim Öffnen den Tastaturfokus (Escape)
   const [stExplain, setStExplain] = useState(null);   // Skill Test: einmalige Erklärung des Formats im Setup-Screen ([[Überschrift, Text]…], aus game-bridge.js)
+  const [draftUi, setDraftUi] = useState(null);     // Rallye-Draft: { mode, draft, build, talk, note } solange der Draft-Screen offen ist
+  const draftOpenRef = useRef(false);
   const [stRoom, setStRoom] = useState(null);       // Skill-Test-Runde (Kartenclub): der Raum (sanitizeRoom) von room_joined bis zum Ende
   const stRoomRef = useRef(null);
   const saveRef = useRef({ busy: false, next: null });   // Autosave am Account: höchstens eine Anfrage gleichzeitig
@@ -302,7 +309,18 @@ function AcademyScreen() {
         post({ type: 'sound_state', on: acadSoundOn() });
       } else if (m.type === 'music') {
         musicRef.current = m.track || null;
-        if (!pendingRef.current) setBgmMode(m.track ? 'campaign:' + m.track : 'menu');
+        if (!pendingRef.current && !draftOpenRef.current) setBgmMode(m.track ? 'campaign:' + m.track : 'menu');
+      } else if (m.type === 'draft_view' && (m.mode === 'pick' || m.mode === 'build') && window.CubeDraftScreen) {
+        // Rallye-Draft im Draft-Screen des Spiels (Tooltips, Pool-Leiste, Ring der Mitspieler, Deckbau mit freien Abilities)
+        const strs = (a, n) => (Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(0, n) : []);
+        const talk = Array.isArray(m.talk) ? m.talk.filter(t => Array.isArray(t) && typeof t[0] === 'string' && typeof t[1] === 'string').slice(0, 4) : [];
+        if (!draftOpenRef.current) { draftOpenRef.current = true; setBgmMode('draft'); if (window.playSFX) window.playSFX('ui_prompt_open'); }
+        const pr = strs(m.problems, 6);
+        if (pr.length) notify('Deck not ready: ' + pr.join(' · '), 'error');
+        setDraftUi({ key: m.mode === 'build' ? 'b' : 'p', mode: m.mode, draft: m.draft || null, build: m.build || null, talk, note: typeof m.note === 'string' ? m.note : '' });
+      } else if (m.type === 'draft_end') {
+        if (draftOpenRef.current) { draftOpenRef.current = false; setBgmMode(musicRef.current ? 'campaign:' + musicRef.current : 'menu'); }
+        setDraftUi(null);
       } else if (m.type === 'sfx') {
         if (window.playSFX && typeof m.name === 'string' && /^[a-z0-9_]+$/.test(m.name)) window.playSFX(m.name, m.rate || m.delay
           ? { volume: Math.max(0, Math.min(1, Number(m.vol) || 0.45)), rate: Math.max(0.25, Math.min(4, Number(m.rate) || 1)), delay: Math.max(0, Math.min(20000, Number(m.delay) || 0)), dedupe: 0, category: null }
@@ -528,6 +546,24 @@ function AcademyScreen() {
     return () => clearTimeout(t);
   }, [duelState]);
 
+  // Rallye-Draft verlassen (LEAVE): Stand bleibt in der Academy, die Szene sagt „Your seat stays yours.“
+  const leaveDraft = useCallback(() => {
+    if (window.playSFX) window.playSFX('ui_click');
+    draftOpenRef.current = false;
+    setBgmMode(musicRef.current ? 'campaign:' + musicRef.current : 'menu');
+    setDraftUi(null);
+    post({ type: 'draft_closed' });
+  }, [post, setBgmMode]);
+  // Tischgespräch und Hinweis über dem Pack bzw. dem Deckbau (Farben der Oberfläche, harte Kante unten)
+  const draftBanner = draftUi && (draftUi.talk.length || draftUi.note) ? (
+    <div style={{ background: 'var(--bg2)', borderBottom: '2px solid var(--bg4)', padding: '6px 16px', fontSize: 13, lineHeight: 1.4, color: 'var(--text)' }}>
+      {draftUi.note && <div style={{ color: 'var(--text2)' }}>{draftUi.note}</div>}
+      {draftUi.talk.map(([who, t], i) => (
+        <div key={i}><span className="orbit-font" style={{ color: 'var(--accent)', fontWeight: 700, marginRight: 8 }}>{who.toUpperCase()}</span>{t}</div>
+      ))}
+    </div>
+  ) : null;
+
   const GameBoard = window.GameBoard;
   // Die Academy füllt das ganze Fenster (eigene Kopfleiste, eigene Pixel-Oberfläche); das Spielfeld steht im Duell
   // an derselben Stelle wie im Story-Modus, der iframe bleibt dahinter verborgen.
@@ -577,6 +613,19 @@ function AcademyScreen() {
           onClose={() => { if (window.playSFX) window.playSFX('ui_click'); setDeckEdit(null); post({ type: 'deck_closed' }); }}
           onSave={(deck) => { if (window.playSFX) window.playSFX('ui_click'); setDeckEdit(null); post({ type: 'deck_saved', deck }); }}
         />
+        </div>
+      )}
+      {draftUi && !duelState && (
+        <div className="academy-draft" style={{ position: 'fixed', inset: 0, zIndex: 45, background: 'var(--bg)', display: 'flex', flexDirection: 'column' }}>
+          {draftUi.mode === 'pick' && draftUi.draft && window.CubeDraftScreen && (
+            <window.CubeDraftScreen lobby={{ id: null }} draft={draftUi.draft} leaveRoom={leaveDraft} notify={notify} bgm={false}
+              title="🧊 RALLY DRAFT" banner={draftBanner} onPick={(name) => post({ type: 'draft_pick', name })} />
+          )}
+          {draftUi.mode === 'build' && draftUi.build && window.CubeDraftBuildScreen && (
+            <window.CubeDraftBuildScreen key={draftUi.build.buildKey || 'build'} lobby={{ id: null }} build={draftUi.build} leaveRoom={leaveDraft} notify={notify} user={user}
+              bgm={false} title="🧊 RALLY DRAFT: BUILD" readyLabel="✓ PLAY MIKA" banner={draftBanner}
+              onReady={(deck) => { if (window.playSFX) window.playSFX('ui_click'); post({ type: 'draft_ready', deck }); }} />
+          )}
         </div>
       )}
       {stRoom && !duelState && stRoom.skillTest && stRoom.skillTest.phase === 'prep' && window.SkillTestPrepScreen && (

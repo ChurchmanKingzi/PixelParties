@@ -44,11 +44,14 @@ function DraftRarityTag({ rarity }) {
   );
 }
 
-function CubeDraftScreen({ lobby, draft, leaveRoom, notify }) {
+// Ohne Server (Pixel Academy, Town Rally: app-academy.jsx) laeuft derselbe Screen mit `onPick(name)` statt `cube_draft_pick`;
+// `title` ersetzt die Ueberschrift, `banner` (React-Knoten) steht unter der Kopfleiste (Tischgespraech), `bgm={false}` laesst die
+// Musik in Ruhe (der Gastgeber steuert sie selbst). Ein Spieler mit `icon` zeigt dieses Symbol im Ring statt Bot/Mensch.
+function CubeDraftScreen({ lobby, draft, leaveRoom, notify, onPick, title, banner, bgm }) {
   // Eigene Draft-Musik, solange der Screen steht (Deck-Bau danach bekommt wieder die Menümusik).
   const { setBgmMode } = useContext(AppContext);
   useEffect(() => {
-    if (!setBgmMode) return;
+    if (!setBgmMode || bgm === false) return;
     setBgmMode('draft');
     return () => setBgmMode('menu');
   }, [setBgmMode]);
@@ -269,7 +272,7 @@ function CubeDraftScreen({ lobby, draft, leaveRoom, notify }) {
       const ringPos = (myRingPos + i) % ringSize;
       const seatIdx = seatOrder[ringPos];
       const player = draft.players[seatIdx];
-      ringList.push({ ringPos, seatIdx, username: player?.username || `Seat ${seatIdx}`, isBot: !!player?.isBot, isMe: seatIdx === draft.seatIdx, picked: draft.seatPicked[seatIdx] });
+      ringList.push({ ringPos, seatIdx, username: player?.username || `Seat ${seatIdx}`, isBot: !!player?.isBot, icon: player?.icon || null, isMe: seatIdx === draft.seatIdx, picked: draft.seatPicked[seatIdx] });
     }
   }
 
@@ -278,7 +281,7 @@ function CubeDraftScreen({ lobby, draft, leaveRoom, notify }) {
       {/* TOP BAR */}
       <div className="top-bar">
         <button className="btn btn-danger" onClick={leaveRoom}>LEAVE</button>
-        <h2 className="orbit-font" style={{ fontSize: 14, color: 'var(--accent)' }}>🧊 CUBE DRAFT</h2>
+        <h2 className="orbit-font" style={{ fontSize: 14, color: 'var(--accent)' }}>{title || '🧊 CUBE DRAFT'}</h2>
         <div style={{ flex: 1 }} />
         <span className="badge" style={{ background: 'rgba(179,216,249,.14)', color: '#b3d8f9', fontSize: 13, padding: '5px 14px', fontWeight: 700 }}>
           Pack {draft.round + 1}/{draft.totalRounds} · Pick {cubeDraftOverallPick(draft)}/{draft.totalPicks}
@@ -299,6 +302,8 @@ function CubeDraftScreen({ lobby, draft, leaveRoom, notify }) {
         )}
         <VolumeControl />
       </div>
+
+      {banner || null}
 
       {/* SUSPENDED BANNER */}
       {draft.suspended && (() => {
@@ -360,7 +365,7 @@ function CubeDraftScreen({ lobby, draft, leaveRoom, notify }) {
                 display: 'flex', alignItems: 'center', gap: 6,
               }}>
                 <div style={{ fontSize: 14 }}>
-                  {r.isBot ? '🤖' : (r.isMe ? '🧑' : '⚔️')}
+                  {r.icon || (r.isBot ? '🤖' : (r.isMe ? '🧑' : '⚔️'))}
                 </div>
                 <div style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, fontWeight: r.isMe ? 700 : 500, color: r.isMe ? 'var(--accent)' : 'var(--text)' }}>
                   {r.username}
@@ -409,7 +414,8 @@ function CubeDraftScreen({ lobby, draft, leaveRoom, notify }) {
                   setPoolOrder(prev => [...prev, newPoolEntry(cardName)]);
                   setOptimisticPick(cardName);
                   if (window.playSFX) window.playSFX('draw', { dedupe: 150 });
-                  socket.emit('cube_draft_pick', { roomId: lobby.id, cardName });
+                  if (onPick) onPick(cardName);
+                  else socket.emit('cube_draft_pick', { roomId: lobby.id, cardName });
                 }}
                 onMouseEnter={() => setHoveredCard(cardName)}
                 onMouseLeave={() => setHoveredCard(null)}>
@@ -436,7 +442,7 @@ function CubeDraftScreen({ lobby, draft, leaveRoom, notify }) {
       <div className="cube-draft-pool-bar" style={{ borderTop: '1px solid var(--bg4)', background: 'var(--bg2)', padding: '8px 12px', maxHeight: '32%', display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
           <span className="orbit-font" style={{ fontSize: 11, color: 'var(--text2)', fontWeight: 700, letterSpacing: 1 }}>
-            DRAFTED ({poolOrder.length}/64)
+            DRAFTED ({poolOrder.length}/{draft.totalPicks || 64})
           </span>
           <input className="input" placeholder="🔍 Filter by name..." value={filter} onChange={e => setFilter(e.target.value)}
             style={{ flex: 1, maxWidth: 280, fontSize: 11, padding: '4px 8px' }} />
@@ -492,11 +498,14 @@ function CubeDraftScreen({ lobby, draft, leaveRoom, notify }) {
 //  Click cards to add (auto-routed to hero / main slots), click
 //  to remove. Player names the deck and clicks Ready when done.
 // ═══════════════════════════════════════════
-function CubeDraftBuildScreen({ lobby, build, leaveRoom, notify, user }) {
+// Ohne Server (Pixel Academy, Town Rally): `onReady(deck)` statt `cube_draft_ready`, `title`/`readyLabel`/`banner`/`bgm={false}` wie
+// beim Draft-Screen. `build.initialDeck` ({ name, heroes:[Namen], mainDeck:[…], potionDeck:[…] }) belegt das Deck vor (Vorschlag),
+// `build.freeAbilities` (Namen) begrenzt die freien Abilities auf diese Liste, `build.noSideDeck` blendet das Side Deck aus.
+function CubeDraftBuildScreen({ lobby, build, leaveRoom, notify, user, onReady, title, readyLabel, banner, bgm }) {
   // Eigene, gehetzte Musik fuer den Deckbau im Draft (Timer laeuft); danach wieder Menue/Kampfmusik.
   const { setBgmMode } = useContext(AppContext);
   useEffect(() => {
-    if (!setBgmMode) return;
+    if (!setBgmMode || bgm === false) return;
     setBgmMode('draftBuild');
     return () => setBgmMode('menu');
   }, [setBgmMode]);
@@ -581,6 +590,18 @@ function CubeDraftBuildScreen({ lobby, build, leaveRoom, notify, user }) {
     if (bootstrappedRef.current || !build?.pool) return;
     bootstrappedRef.current = true;
     setDeckName(`${user?.username || 'Drafter'}'s ${build.cubeName || 'Cube'} Draft`);
+    const init = build.initialDeck;
+    if (init && Array.isArray(init.heroes)) {
+      if (init.name) setDeckName(String(init.name));
+      setHeroes([0, 1, 2].map(i => {
+        const n = init.heroes[i]; if (!n) return null;
+        const cd = cardDB[n];
+        return { hero: n, ability1: cd?.startingAbility1 || null, ability2: cd?.startingAbility2 || null };
+      }));
+      setMainDeck(Array.isArray(init.mainDeck) ? init.mainDeck.slice() : []);
+      setPotionDeck(Array.isArray(init.potionDeck) ? init.potionDeck.slice() : []);
+      return;
+    }
     // Vorbelegung des Teams: erst die regulaer baubaren Helden, jeweils nur wenn `canAddCard` sie zulaesst
     // (kein Quetzahuitl, kein zweiter Held gleichen Vornamens, Zhigao nur mit einem weiteren, …).
     const slots = [null, null, null];
@@ -616,7 +637,8 @@ function CubeDraftBuildScreen({ lobby, build, leaveRoom, notify, user }) {
   // Kopiengrenzen entfallen im Draft — der gedraftete Pool ist die Grenze (`remainingFor`).
   const RULES_OPTS = { ignoreCopyLimit: true };
 
-  const isFreeAbility = (name) => cardDB[name]?.cardType === 'Ability' && name !== 'Performance';
+  const freeAbil = Array.isArray(build?.freeAbilities) ? new Set(build.freeAbilities) : null;
+  const isFreeAbility = (name) => cardDB[name]?.cardType === 'Ability' && name !== 'Performance' && (!freeAbil || freeAbil.has(name));
 
   const remainingFor = (name) => {
     if (isFreeAbility(name)) return Infinity;
@@ -634,7 +656,7 @@ function CubeDraftBuildScreen({ lobby, build, leaveRoom, notify, user }) {
       list.push({ name, count: poolCounts[name], free: false });
     }
     for (const c of allCards) {
-      if (c.cardType !== 'Ability' || c.name === 'Performance') continue;
+      if (c.cardType !== 'Ability' || c.name === 'Performance' || (freeAbil && !freeAbil.has(c.name))) continue;
       if (seen.has(c.name)) continue;
       seen.add(c.name);
       list.push({ name: c.name, count: Infinity, free: true });
@@ -647,7 +669,7 @@ function CubeDraftBuildScreen({ lobby, build, leaveRoom, notify, user }) {
       return a.name.localeCompare(b.name);
     });
     return list;
-  }, [poolCounts, allCards, cardDB]);
+  }, [poolCounts, allCards, cardDB, build?.freeAbilities]);
 
   const visibleList = filter
     ? availableList.filter(e => window.namePasst(e.name, filter))
@@ -756,6 +778,7 @@ function CubeDraftBuildScreen({ lobby, build, leaveRoom, notify, user }) {
 
   const submitReady = () => {
     if (!deckLegal) { notify('Deck not ready: ' + deckProblems.join(', '), 'error'); return; }
+    if (onReady) { onReady({ name: deckName.trim(), heroes, mainDeck, potionDeck, sideDeck }); return; }
     socket.emit('cube_draft_ready', {
       roomId: lobby.id,
       deck: {
@@ -828,7 +851,7 @@ function CubeDraftBuildScreen({ lobby, build, leaveRoom, notify, user }) {
     <div className="screen-full">
       <div className="top-bar">
         <button className="btn btn-danger" onClick={leaveRoom}>LEAVE</button>
-        <h2 className="orbit-font" style={{ fontSize: 14, color: 'var(--accent)' }}>🧊 BUILD YOUR DECK</h2>
+        <h2 className="orbit-font" style={{ fontSize: 14, color: 'var(--accent)' }}>{title || '🧊 BUILD YOUR DECK'}</h2>
         <span className="badge" style={{ background: 'rgba(179,216,249,.14)', color: '#b3d8f9' }}>{build.cubeName}</span>
         <input className="input" placeholder="Deck name…" value={deckName} onChange={e => setDeckName(e.target.value)}
           style={{ width: 240, fontSize: 12, padding: '4px 8px' }} />
@@ -840,10 +863,11 @@ function CubeDraftBuildScreen({ lobby, build, leaveRoom, notify, user }) {
         )}
         <button className="btn btn-success" disabled={!deckLegal} onClick={submitReady}
           style={{ padding: '6px 18px', fontWeight: 700 }}>
-          ✓ READY
+          {readyLabel || '✓ READY'}
         </button>
         <VolumeControl />
       </div>
+      {banner || null}
 
       {build.assignedHero && (
         <div style={{ background: 'rgba(249,172,32,.12)', borderBottom: '1px solid #f9ac20', padding: '6px 16px', fontSize: 11, textAlign: 'center', color: '#fad54a' }}>
@@ -934,7 +958,7 @@ function CubeDraftBuildScreen({ lobby, build, leaveRoom, notify, user }) {
           <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start', flexShrink: 0 }}>
             {[
               { key: 'potion', title: hasChaos ? 'POTION DECK (15 Spells)' : 'POTION DECK (0 or 5–15)', cards: potionDeck, max: POTION_MAX, remove: removePotion, ok: potionOk },
-              { key: 'side', title: 'SIDE DECK', cards: sideDeck, max: SIDE_MAX, remove: removeSide, ok: true },
+              ...(build.noSideDeck ? [] : [{ key: 'side', title: 'SIDE DECK', cards: sideDeck, max: SIDE_MAX, remove: removeSide, ok: true }]),
             ].map(sec => (
               <div key={sec.key} style={{ flex: 1, minWidth: 0 }}>
                 <div className="orbit-font" style={{ fontSize: 11, color: sec.ok ? 'var(--text2)' : 'var(--danger)', marginBottom: 6, fontWeight: 700, letterSpacing: 1 }}>
@@ -965,7 +989,7 @@ function CubeDraftBuildScreen({ lobby, build, leaveRoom, notify, user }) {
           <div className="orbit-font" style={{ fontSize: 11, color: 'var(--text2)', marginBottom: 6, fontWeight: 700, letterSpacing: 1 }}>
             AVAILABLE CARDS
           </div>
-          <div style={{ fontSize: 9, color: 'var(--text2)', marginBottom: 6 }}>Click: add · Shift+click: Potion Deck · Ctrl+click: Main Deck (Heroes too) · Right-click: Side Deck</div>
+          <div style={{ fontSize: 9, color: 'var(--text2)', marginBottom: 6 }}>Click: add · Shift+click: Potion Deck · Ctrl+click: Main Deck (Heroes too){build.noSideDeck ? '' : ' · Right-click: Side Deck'}</div>
           <input className="input" placeholder="🔍 Filter by name..." value={filter} onChange={e => setFilter(e.target.value)}
             style={{ marginBottom: 8, fontSize: 11, padding: '4px 8px' }} />
           {Object.keys(swapHeroes).length > 0 && (
@@ -1000,7 +1024,7 @@ function CubeDraftBuildScreen({ lobby, build, leaveRoom, notify, user }) {
                 return (
                   <div key={name}
                     onClick={(e) => !dimmed && onCardPointer(e, name)}
-                    onContextMenu={(e) => { e.preventDefault(); if (!dimmed && !addToSide(name)) notify('Side Deck is full', 'error'); }}
+                    onContextMenu={(e) => { e.preventDefault(); if (build.noSideDeck) return; if (!dimmed && !addToSide(name)) notify('Side Deck is full', 'error'); }}
                     style={{
                       aspectRatio: '5 / 7',
                       cursor: dimmed ? 'not-allowed' : 'pointer',
@@ -1084,6 +1108,10 @@ function CubeDraftBuildScreen({ lobby, build, leaveRoom, notify, user }) {
     </div>
   );
 }
+
+// Fuer die Pixel Academy (app-academy.jsx, Rallye-Draft): dieselben Screens ohne Server.
+window.CubeDraftScreen = CubeDraftScreen;
+window.CubeDraftBuildScreen = CubeDraftBuildScreen;
 
 // ═══════════════════════════════════════════
 //  CUBE DRAFT — TOURNAMENT SCREEN
