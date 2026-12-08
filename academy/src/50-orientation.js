@@ -124,23 +124,47 @@ function boardBase(s) {
     rest.filter(id => Wn[id] === w).forEach((id, i) => { slot[free[i]] = id; }); }
   return { slot, Wn };
 }
+// Die benannten Oberstufen-Schüler auf den Zeilen 1–106 (Spielgestalter 8.12.2026: Ranked-Duelle selbst starten; die übrigen Zeilen
+// gehören Schülern ohne Namen in der Geschichte). Zeile 1 Lilia, 2 Saoirse (die „Nummer zwei“ aus 51c), das Battle Team oben, dann nach
+// Spielstärke (Bibel duel.skill) mit Lücken, damit von 107 aus immer jemand Benanntes in Reichweite steht (±20).
+const UPPER = { lilia: 1, saoirse: 2, dom: 3, kenji: 4, priya: 5, sebastian: 6, octavia: 7, willas: 8, baraka: 10, ophelia: 13, zeynep: 16,
+  tariq: 20, wren: 24, lucas: 28, imara: 33, shirin: 38, tavita: 43, thandi: 48, keoni: 54, brant: 60, cati: 66, bex: 72, gani: 78,
+  pilar: 84, felix: 92 };
+const SUR_UP = { lilia: "Mann", saoirse: "Flynn", dom: "Achterberg", kenji: "Watanabe", priya: "Raman", sebastian: "Thorne", octavia: "Sterling",
+  willas: "Tann", baraka: "Otieno", ophelia: "Capulet", zeynep: "Arslan", tariq: "Aziz", wren: "Ishikawa", lucas: "Brennan", imara: "Adeyemi",
+  shirin: "Daneshvar", tavita: "Leota", thandi: "Mokoena", keoni: "Kahale", brant: "Kessler", cati: "Fagundes", bex: "Calloway", gani: "Villaluz",
+  pilar: "Estévez", felix: "Okoro" };
+// Platztausche aus Ranked-Duellen (50b-ladder-ranked.js): vars.lad_sw = [[Zeile, Zeile], …] in Spielreihenfolge, nach or_swap
+const SWAPS = (s, slot) => { for (const p of ((s.vars || {}).lad_sw || [])) { const a = slot[p[0]], b = slot[p[1]];
+  if (b) slot[p[0]] = b; else delete slot[p[0]]; if (a) slot[p[1]] = a; else delete slot[p[1]]; } };
 function boardOrder(s) {
   const b = boardBase(s); if (!b) return null;
+  for (const [id, r] of Object.entries(UPPER)) if (!b.slot[r]) b.slot[r] = id;
   const sw = (s.vars || {}).or_swap;                       // Ranked-Duell mit Magnus: [neuer Rang Rowan, neuer Rang Magnus]
   if (Array.isArray(sw)) { b.slot[sw[0]] = "rowan"; b.slot[sw[1]] = "magnus"; }
+  SWAPS(s, b.slot);
   return b;
 }
-const rankOf = (s, id) => { const b = boardOrder(s); if (!b) return id === "rowan" ? ((s.vars || {}).ladder || null) : null;
-  for (const [r, x] of Object.entries(b.slot)) if (x === id) return +r; return null; };
+// Ohne vollständige Placement-Tafel (alte Spielstände, Prüfläufe): nur die Oberstufe und Rowan auf seiner Zeile
+function boardAll(s) {
+  const b = boardOrder(s); if (b) return b;
+  const slot = {}; for (const [id, r] of Object.entries(UPPER)) slot[r] = id;
+  const v = s.vars || {}, start = Array.isArray(v.or_swap) ? v.or_swap[0] : null;
+  if ((v.lad_sw || []).length) { const L0 = v.lad_l0 || start || 143; slot[L0] = "rowan"; SWAPS(s, slot); }
+  else slot[v.ladder || 143] = "rowan";
+  return { slot, Wn: {} };
+}
+const rankOf = (s, id) => { const b = boardAll(s);
+  for (const [r, x] of Object.entries(b.slot)) if (x === id) return +r; return id === "rowan" ? ((s.vars || {}).ladder || null) : null; };
 const lineOf = (s, id) => {
   if (id === "rowan") { const v = s.vars || {}; return String(v.pl || "Vance").toUpperCase() + ", " + String(v.pn || "Rowan").charAt(0).toUpperCase() + "."; }
-  return (SUR[id] || id).toUpperCase() + ", " + (INI[id] || id.charAt(0).toUpperCase()) + ".";
+  return (SUR[id] || SUR_UP[id] || id).toUpperCase() + ", " + (INI[id] || id.charAt(0).toUpperCase()) + ".";
 };
-const REC = (b, id) => b.Wn[id] + "–" + (3 - b.Wn[id]);
-STORY.orBoard = { order: (s) => { const b = boardOrder(s); return b ? b.slot : null; }, rank: rankOf, line: lineOf };
+const REC = (b, id) => b.Wn[id] == null ? "" : b.Wn[id] + "–" + (3 - b.Wn[id]);
+STORY.orBoard = { order: (s) => { const b = boardOrder(s); return b ? b.slot : null; }, all: (s) => boardAll(s).slot, rank: rankOf, line: lineOf, upper: UPPER };
 // Ausschnitt der Tafel als Text: Zeilen von a bis e
 const ROWS = (s, a, e) => { const b = boardOrder(s); if (!b) return "";
-  const out = []; for (let r = a; r <= e; r++) { const id = b.slot[r]; if (id) out.push(r + " " + lineOf(s, id) + " " + REC(b, id)); } return out.join(" · "); };
+  const out = []; for (let r = a; r <= e; r++) { const id = b.slot[r]; if (id) out.push((r + " " + lineOf(s, id) + " " + REC(b, id)).trim()); } return out.join(" · "); };
 const MYRANK = (s) => rankOf(s, "rowan") || (s.vars || {}).ladder || 143;
 const NATHAN_RANK = (s) => rankOf(s, "nathan") || 120;
 const MAG_RANK = (s) => rankOf(s, "magnus") || 121;
@@ -423,6 +447,9 @@ scene("or_season", {
 const SWAP = (won) => ({ run: (s) => {
   const r = MYRANK(s), m = MAG_RANK(s);
   if ((won && r > m) || (!won && r < m)) { s.vars.or_swap = [m, r]; s.vars.ladder = m; }
+  // zählt für die Ranked-Schranken (50b-ladder-ranked.js): heutiges Ranked-Duell, Gegner der Woche, Aufstieg der Woche, Siege im Ledger
+  s.vars.lad_day = s.day; s.vars["lad_vs_magnus"] = s.day; s.vars.lad_n = (s.vars.lad_n || 0) + 1;
+  if (won) s.vars.lad_w = (s.vars.lad_w || 0) + 1; if (won && r > m) s.vars.lad_up = s.day;
   s.vars["duelw_day_magnus"] = s.day; s.vars["duelw_n_magnus"] = (s.vars["duelw_n_magnus"] || 0) + 1; if (won) s.vars["duelw_w_magnus"] = (s.vars["duelw_w_magnus"] || 0) + 1;
 } });
 scene("or_magnus", {

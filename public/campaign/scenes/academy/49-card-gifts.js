@@ -571,7 +571,7 @@ function dprizeScene(id) {
 
 STORY.cardGift.candidates = CG_CANDS; STORY.cardGift.canGive = CG_CAN; STORY.cardGift.build = CG_BUILD; STORY.cardGift.giveScene = cgiftScene; STORY.cardGift.aff = CG_AFF;
 STORY.cardGift.kind = CG_KIND; STORY.cardGift.LABEL = CG_LABEL; STORY.cardGift.ORDER = CG_ORDER; STORY.cardGift.decks = CG_DECKS; STORY.cardGift.names = CG_NAMES;
-STORY.duelTalk.canDuel = DW_CAN; STORY.duelTalk.duelScene = duelScene; STORY.duelTalk.verdict = DW_VERDICT;
+STORY.duelTalk.canDuel = DW_CAN; STORY.duelTalk.hasDeck = (id) => !!CG_DECKS[id] && !CG_NO.has(id); STORY.duelTalk.duelScene = duelScene; STORY.duelTalk.verdict = DW_VERDICT;
 STORY.duelPrize = { prep: DP_PREP, pool: DP_POOL, coins: DP_COINS, small: DP_SMALL, stake: DP_STAKE, skill: DP_SKILL, kids: DP_KIDS, scene: dprizeScene };
 STORY.cardGift.okRarity = CG_OKRAR; STORY.cardGift.from = CG_FROM; STORY.cardGift.upgrade = CG_UP_ADD;
 // Nachträgliche Duelldecks (94-town-0.js: Stadtfiguren): Kartennamen statt Stellen in CG_N; neue Namen werden angehängt
