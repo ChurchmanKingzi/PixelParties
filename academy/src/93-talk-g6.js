@@ -219,7 +219,7 @@ const INTRO = {
     LEARN("brant_2"),
   ],
   chuck: [
-    { text: "A wiry old man with wild white hair, a huge white mustache and round orange-tinted glasses is talking to nobody in particular, a mug of coffee in one quick, scarred sailor's hand." },
+    { text: "A wiry old man, bald and sun-browned, with bushy white eyebrows and a huge white mustache running into a short beard, is talking to nobody in particular, a mug of coffee in one quick, scarred sailor's hand and the other up in the air mid-story." },
     { say: "chuck", alias: ALIAS("chuck"), text: "\"—and that's why you never trust a bowline tied by a dragon. Oh! Hello. You're new. Everybody's new this week; it's wonderful.\" He beams. \"Chuck. I made the game, mostly by accident.\"" },
     MET("chuck", "Chuck Kaboom"),
     { choice: [
@@ -1678,7 +1678,7 @@ TALK("brant", "week2", [
 
 // ══ CHUCK ══ (kein Duell vor Tag 15)
 TALK("chuck", "day2", [
-  TXT("Outside the bolted half-door of the boat shed behind the Design Lab, Chuck sits on a lobster pot in his sandals, sorting a shoebox of old sketches into three piles that follow no rule anybody else could name."),
+  TXT("Outside the bolted half-door of the boat shed behind the Design Lab, Chuck sits on a lobster pot in his old field jacket, sorting a shoebox of old sketches into three piles that follow no rule anybody else could name."),
   SAY("chuck", "\"Orientation! Did they tell you about me? Founder, honorary lecturer, gloriously unreliable.\" He points the mug at you. \"The last one is the only true bit.\""),
   SAY("chuck", "\"A card isn't a picture of a thing. It's a promise somebody made about a thing. Write that down. No, don't. You'll lose it. Remember it. Better.\""),
   LEARN("chuck_x_card_is_promise"),
@@ -1705,7 +1705,7 @@ TALK("chuck", "club_fair", [
 ], ["\"The canteen, obviously. You can't drink a deck. We tried.\""]);
 
 TALK("chuck", "bonfire", [
-  TXT("The Quad is gray and empty except for Chuck, walking the gravel paths in a long rumpled tweed coat, talking quietly to nobody in particular. He stops when he sees you."),
+  TXT("The Quad is gray and empty except for Chuck, walking the gravel paths in a rumpled olive field jacket, talking quietly to nobody in particular. He stops when he sees you."),
   SAY("chuck", "\"Early bird. Or a late one. I heard the Commons singing last night all the way up at the workshop. Terrible. Wonderful. Somebody had a voice like a foghorn.\""),
   SAY("chuck", "\"I don't sleep much. Old men and lighthouses.\" The voice drops, short, and comes straight back up. \"Go and get breakfast before the Tower eats it all.\""),
   { choice: [

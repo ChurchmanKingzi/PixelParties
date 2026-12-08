@@ -38438,7 +38438,7 @@ scene("or_hall", {
     // ── B5 10:47: der Gründer, Stundenpläne, Tour-Gruppen ──
     { label: "b5" },
     AT(T_B5),
-    N("The side door bangs open so hard that the hologram table flickers. A big old man in a salt-stained coat comes in backward, talking over his shoulder to somebody outside, drops a sheaf of notes on the steps and leaves them there."),
+    N("The side door bangs open so hard that the hologram table flickers. A wiry old man in a salt-stained field jacket comes in backward, talking over his shoulder to somebody outside, drops a sheaf of notes on the steps and leaves them there."),
     MET("chuck", "Chuck Kaboom"),
     SAY("chuck", "\"Sorry! Sorry. The tide.\" He beams up at thirty-seven first-years and a hundred and sixty-odd empty seats. \"Have I missed me? Founder, honorary lecturer, gloriously unreliable. Hello, Wren!\""),
     N("He waves at the third-year in the gold jacket. Wren waves back, with the scalpel she has been trimming card stock with all morning. The two people on either side of her move a seat away."),
@@ -44252,7 +44252,7 @@ scene("umb_design_class", {
     TO(HM("09:00")),
     WH(NF("umb_design_late"), N("The Design Lab: long drafting tables under a glass roof, a light-box at every seat, a sleeping bag in the corner that nobody mentions. Thirty-eight first-years and no teacher. At five past nine, still no teacher.")),
     WH(F("umb_design_late"), N("You slip into the Design Lab expecting to be the last, and find you're not. There is no teacher yet either.")),
-    N("At ten past, the door bangs, and [[chuck|an old man with a sailor's tan and a cardigan buttoned wrong]] comes in backwards, carrying a box of blank card frames, a mug, and nothing else."),
+    N("At ten past, the door bangs, and [[chuck|an old man with a sailor's tan and a field jacket buttoned wrong]] comes in backwards, carrying a box of blank card frames, a mug, and nothing else."),
     SAY("chuck", "\"I had notes.\" He looks at the box, as if the notes might be in it. \"Lovely notes. I've left them on a boat, or a bench, or a beautiful woman I won't name. Never mind.\" He takes a paper napkin out of his cardigan pocket. \"We'll use this.\""),
     N("He teaches the entire lesson from the napkin. It is, everybody agrees afterward, the best class of the week."),
     SAY("chuck", "\"A card isn't a picture of a thing. It's a promise somebody made about a thing. Design is deciding which promises you can keep.\" He holds up a blank frame. \"Twenty minutes. Make me a promise.\""),
@@ -46335,7 +46335,7 @@ scene("umb_ed_two", {
             { text: "Ed gets as far as his other leg. Then a voice comes up the path behind you, low and slow, with an island burr in it." },
             SAY("silas", `"Not that one, lad."`),
             { show: "silas" },
-            { text: "[[silas|An old man in a cap]] stands at the edge of the clearing with an oil can in one hand and a rag in the other, looking not at Ed but at the wire." },
+            { text: "[[silas|An old man in an oilskin]] stands at the edge of the clearing with an oil can in one hand and a rag in the other, looking not at Ed but at the wire." },
             SAY("ed", `"Thank you!" Sincerely, from inside the fence. "Sorry! Coming OUT!"`),
             SAY("silas", `"Twist it back the way you found it." He waits until Ed has. "Now go down, the lot of you. It's a building site, and it's shut."`),
             { text: "He doesn't move until you've all gone past him. When you look back from the trees, he's oiling the padlock on the gate, slowly, and not looking up at the house at all." },
@@ -69158,7 +69158,7 @@ const INTRO = {
     LEARN("brant_2"),
   ],
   chuck: [
-    { text: "A wiry old man with wild white hair, a huge white mustache and round orange-tinted glasses is talking to nobody in particular, a mug of coffee in one quick, scarred sailor's hand." },
+    { text: "A wiry old man, bald and sun-browned, with bushy white eyebrows and a huge white mustache running into a short beard, is talking to nobody in particular, a mug of coffee in one quick, scarred sailor's hand and the other up in the air mid-story." },
     { say: "chuck", alias: ALIAS("chuck"), text: "\"—and that's why you never trust a bowline tied by a dragon. Oh! Hello. You're new. Everybody's new this week; it's wonderful.\" He beams. \"Chuck. I made the game, mostly by accident.\"" },
     MET("chuck", "Chuck Kaboom"),
     { choice: [
@@ -70617,7 +70617,7 @@ TALK("brant", "week2", [
 
 // ══ CHUCK ══ (kein Duell vor Tag 15)
 TALK("chuck", "day2", [
-  TXT("Outside the bolted half-door of the boat shed behind the Design Lab, Chuck sits on a lobster pot in his sandals, sorting a shoebox of old sketches into three piles that follow no rule anybody else could name."),
+  TXT("Outside the bolted half-door of the boat shed behind the Design Lab, Chuck sits on a lobster pot in his old field jacket, sorting a shoebox of old sketches into three piles that follow no rule anybody else could name."),
   SAY("chuck", "\"Orientation! Did they tell you about me? Founder, honorary lecturer, gloriously unreliable.\" He points the mug at you. \"The last one is the only true bit.\""),
   SAY("chuck", "\"A card isn't a picture of a thing. It's a promise somebody made about a thing. Write that down. No, don't. You'll lose it. Remember it. Better.\""),
   LEARN("chuck_x_card_is_promise"),
@@ -70644,7 +70644,7 @@ TALK("chuck", "club_fair", [
 ], ["\"The canteen, obviously. You can't drink a deck. We tried.\""]);
 
 TALK("chuck", "bonfire", [
-  TXT("The Quad is gray and empty except for Chuck, walking the gravel paths in a long rumpled tweed coat, talking quietly to nobody in particular. He stops when he sees you."),
+  TXT("The Quad is gray and empty except for Chuck, walking the gravel paths in a rumpled olive field jacket, talking quietly to nobody in particular. He stops when he sees you."),
   SAY("chuck", "\"Early bird. Or a late one. I heard the Commons singing last night all the way up at the workshop. Terrible. Wonderful. Somebody had a voice like a foghorn.\""),
   SAY("chuck", "\"I don't sleep much. Old men and lighthouses.\" The voice drops, short, and comes straight back up. \"Go and get breakfast before the Tower eats it all.\""),
   { choice: [
@@ -70905,7 +70905,7 @@ const MEET = {
     TELL("ashdown", "rowan_x_wildcard"),
     MET("ashdown", "Prof. Ashdown")],
   santangel: [
-    { text: "A man in a black turtleneck, gray at the temples, stands with his hands behind his back as if the island were a position he had already solved." },
+    { text: "A man in a black turtleneck, gray at the temples, stands with his hands folded in front of him, turning a gold ring, as if the island were a position he had already solved." },
     { say: "santangel", alias: "Man in a black turtleneck", text: "\"Santángel. Head of Competitive Play. You are the Wildcard. Everyone has told me so, as though it were a qualification.\"" },
     TELL("santangel", "rowan_x_wildcard"),
     MET("santangel", "Prof. Santángel")],
@@ -70926,7 +70926,7 @@ const MEET = {
     TELL("vivienne", "rowan_x_wildcard"),
     MET("vivienne", "Ms. Laurent")],
   silas: [
-    { text: "An old man in an oilskin coat, gray-bearded, a heavy ring of keys at his belt, is looking at the sky. He finishes doing that before he looks at you." },
+    { text: "An old man in a slate-blue oilskin coat, gray-bearded, a heavy ring of keys at his belt, is looking at the sky. He finishes doing that before he looks at you." },
     { say: "silas", alias: "Old man with a ring of keys", text: "\"Grieve. Grounds, and the light.\" A pause that isn't unfriendly. \"You'll be the one they brought in late.\"" },
     LEARN("silas_1"),
     TELL("silas", "rowan_x_wildcard"),
@@ -84309,7 +84309,7 @@ scene("ws_launch", { steps: [VIEW,
   { when: (s) => (V(s).ws_beat || 0) >= 3, say: "dunstan", text: "\"Well. Mine did.\"" },
   { when: (s) => (V(s).ws_beat || 0) < 3, say: "dunstan", text: "\"Mine went and played you, and some of you he beat, and the rest of you gave him the stuff anyway.\" He swallows. \"That's better than beating. I don't know what it's called. It's better.\"" },
   say("tomasz")("\"WRONG!\" Ox roars, and then claps Dunstan on the back so hard the boat rocks. \"It's called a launch. SOLD!\""),
-  N("Down the path from the Academy, very late and very fast, comes a big man in a loud shirt with a green pennant on a broom handle. Chuck Kaboom arrives at the slip out of breath and beaming."),
+  N("Down the path from the Academy, very late and very fast, comes a wiry old man in a loud shirt with a green pennant on a broom handle. Chuck Kaboom arrives at the slip out of breath and beaming."),
   say("chuck")("\"Twelve years! I signed for her on the back of a menu. Mussels, I think. Or the dessert side. Doesn't matter. Look at her!\""),
   say("chuck")((s) => "\"" + BN(s) + ".\" He reads the transom twice. \"Good name. A name's a promise somebody makes about a thing. Now keep it.\""),
   N("Dunstan knocks the wedges out. For a heartbeat nothing happens. Then she moves, slowly, then not slowly at all, down the greased ways with a rumble you feel in your feet, and meets the water in a long white curl of spray that soaks the front row."),

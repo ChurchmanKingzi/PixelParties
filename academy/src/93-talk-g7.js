@@ -158,7 +158,7 @@ const MEET = {
     TELL("ashdown", "rowan_x_wildcard"),
     MET("ashdown", "Prof. Ashdown")],
   santangel: [
-    { text: "A man in a black turtleneck, gray at the temples, stands with his hands behind his back as if the island were a position he had already solved." },
+    { text: "A man in a black turtleneck, gray at the temples, stands with his hands folded in front of him, turning a gold ring, as if the island were a position he had already solved." },
     { say: "santangel", alias: "Man in a black turtleneck", text: "\"Santángel. Head of Competitive Play. You are the Wildcard. Everyone has told me so, as though it were a qualification.\"" },
     TELL("santangel", "rowan_x_wildcard"),
     MET("santangel", "Prof. Santángel")],
@@ -179,7 +179,7 @@ const MEET = {
     TELL("vivienne", "rowan_x_wildcard"),
     MET("vivienne", "Ms. Laurent")],
   silas: [
-    { text: "An old man in an oilskin coat, gray-bearded, a heavy ring of keys at his belt, is looking at the sky. He finishes doing that before he looks at you." },
+    { text: "An old man in a slate-blue oilskin coat, gray-bearded, a heavy ring of keys at his belt, is looking at the sky. He finishes doing that before he looks at you." },
     { say: "silas", alias: "Old man with a ring of keys", text: "\"Grieve. Grounds, and the light.\" A pause that isn't unfriendly. \"You'll be the one they brought in late.\"" },
     LEARN("silas_1"),
     TELL("silas", "rowan_x_wildcard"),
