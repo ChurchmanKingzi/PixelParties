@@ -19,7 +19,7 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   STORY.haunting.morning(s)  Am Morgen danach eine Zeile (Szene "haunt_morning", sleep ruft sie nach dem Tageswechsel).
 // ABLAUF (Bibel, start): Rowan schläft schlecht, wacht von einem fernen Kichern auf (klingt nach einem Mädchen), sieht am Fenster
 //   ein schwaches, zärtliches Rosa hinter einem der anderen Bungalows (nicht in direkter Sicht). Wieder schlafen oder hinaus: Er folgt
-//   dem Licht über den Campus bis zur Rare Hall und verliert es dort (es geht in die Halle hinein). Verwirrt zurück ins Bett.
+//   dem Licht über den Campus bis zur Rare Hall und verliert es dort (es verschwindet hinter der Halle; nur „in Eberharts Nähe“, nicht sichtbar sein Zimmer — Spielgestalter 8.12.2026). Verwirrt zurück ins Bett.
 //   Slow Burn: nichts, was bei Tag nicht auch eine gewöhnliche Erklärung haben könnte. Opfer dieser Nacht (nur Eberhart, ab Tag 3
 //   verliebt in Hedda) zeigt diese Szene NICHT; das ist der nächste Baustein (noch offen).
 // FLAGS (gesetzt): haunt_light_done, haunt_light_seen, haunt_followed, haunt_morning_done. VARS: haunt_night (Abend-Tag der Nacht).
@@ -64,11 +64,11 @@ scene("haunt_light", {
         { sfx: "footstep" },
         { text: "On the Rare Hall green you stop, out of breath, with the grass wet to your ankles." },
         { sfx: "pull_sparkle" },
-        { text: "The pink drifts up the front of the hall like steam off a cup, pauses at a window on the second floor, and goes in. For a moment the whole pane glows the color of the inside of a shell." },
-        { text: "Then it is an ordinary dark window again." },
-        { text: "Somewhere inside, very faintly, the giggle: satisfied, this time, the way somebody laughs when a thing they have been arranging has finally come off." },
-        { think: "Somebody's lamp. Somebody's radio. Somebody up late, being happy at a window." },
-        { think: "Except that I watched it go in through the glass." },
+        { text: "The pink is ahead of you, low over the lawn. It slides along the front of the hall without touching it, past the dark windows, and slips away around the far corner of the building." },
+        { text: "You go after it. Behind Rare Hall there is only a strip of wet grass, the bins, a hedge and the hill going up into the dark. No light. Nothing moving." },
+        { text: "Somewhere close by, very faintly, the giggle: satisfied, this time, the way somebody laughs when a thing they have been arranging has finally come off." },
+        { think: "Somebody's torch. Somebody walking home the long way. Somebody up late, being happy about something." },
+        { think: "Except that there was nobody holding it." },
         { text: "Nothing else happens. A gull complains from the roof. You are standing on a lawn in the middle of the night without any shoes on, and you feel exactly as foolish as that." },
         { bg: "commons_room" },
         { sfx: "footstep" },
