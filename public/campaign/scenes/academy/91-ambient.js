@@ -260,6 +260,7 @@ const EVE = (function () {
     willas: [17, 40], octavia: [34, 39], dom: [35, 40], sebastian: [32, 40], baraka: [18, 39], branden: null, thandi: null };
   const AWAY = new Set(["cati", "keoni", "tavita"]);                          // Commons ohne Bungalow (Steward, Proctor, Botin): nur Wohnbereich
   const OWN = { wren: ["design_lab"], saoirse: ["boathouse", "beach_cove"] };   // wohnen, wo sie arbeiten (Bibel schedule Night)
+  const DUTY = { zeynep: ["duel_terraces"] };                                   // Dienstplätze: bleiben bis zum Ende ihrer Zeile (Zeyneps Stempeltisch bis 22:00)
   const STAFF = new Set(["camille", "odalys", "rox", "hana", "ashdown", "vivienne", "santangel", "helical", "blum", "vicar", "chuck", "silas",
     "dex", "mika", "josie", "selene", "oru", "abel", "marrow", "isolde", "rex"]);
   const NIGHT = { camille: 1440, josie: 1440, tavita: 1410 };                    // Nachtdienst: Krankenstation, Tresen, Laternenrunde
@@ -289,6 +290,7 @@ const EVE = (function () {
     if (NIGHT[id] && m < NIGHT[id]) return false;
     if (m < dep(id)) return false;
     if (m >= 1380) return true;                                                    // ab 23:00 schlafen alle
+    if (DUTY[id] && DUTY[id].indexOf(lid) >= 0) return false;
     if ((k === "o" ? OWN[id] : HOMEZONE[k]).indexOf(lid) >= 0) return k === "o" ? false : m >= (k === "r" ? Math.min(bed(id), 1320) : bed(id));
     for (const [l, f] of EVX) if (l === lid && f(s)) return false;
     if (EVENING_PLACES.indexOf(lid) >= 0) return m >= Math.max(dep(id), 1320 + (hash(id) % 3) * 10);

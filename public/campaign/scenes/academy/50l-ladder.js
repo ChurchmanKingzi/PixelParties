@@ -20,7 +20,10 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 //   je [Zeile, Zeile, Tag, Sieger, Verlierer]; Namenlose als "").
 //
 // RANKED SELBST FORDERN (Spielgestalter 8.12.2026): Option „Challenge <Name> to a ranked game.“ in jeder Gesprächshülle (STORY.talkExtra),
-//   ab Tag 2 nach Santángels Eröffnung, für Bekannte mit Deck innerhalb von ±20 Zeilen. Gespielt auf den Terraces, Zeynep stempelt,
+//   ab Tag 2 nach Santángels Eröffnung, für Bekannte mit Deck innerhalb von ±20 Zeilen. Die Option erscheint NUR auf dem Campus-Gelände
+//   (ON_CAMPUS), nur in der Ranked-Zeit 15–22 Uhr (nicht an Cup-Tagen) und nur, wenn ein Schiedsrichter verfügbar ist (REFS: Zeynep, wenn
+//   sie laut Bevölkerungsplan 91-ambient.js gerade an ihrem Stempeltisch auf den Terraces steht, also 18–22 Uhr; werktags 15–18 führt sie
+//   die Liste beim Battle-Team-Training, und eine Szene, die sie anderswo braucht, nimmt sie ebenfalls weg). Gespielt auf den Terraces, Zeynep stempelt,
 //   mit Tischpreis (DP_ASK). Gewinnt die untere Zeile, tauschen beide.
 // SCHRANKEN („Registrar's notes“, am Aushang und beim ersten Ranked-Spiel erklärt), damit niemand in einer Woche in die Top Ten stürmt:
 //   gestempelt nur 15–22 Uhr · ein Ranked-Spiel je Tag · dieselben zwei Namen einmal in 7 Tagen · ein Aufstieg je Ladder-Woche (die
@@ -32,7 +35,7 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 // NPC-RANKED: Beim Morgenlauf der Tafel (07:45) zählen die Spiele des Vortags. Je Figur und Tag 5 % + 20 % × Ehrgeiz (COMP), jemanden in
 //   Reichweite zu fordern (meist nach oben, meist nah), dazu 4 %, von einer namenlosen Zeile darunter gefordert zu werden. Nie Rowan,
 //   Lilia, Zeynep; nicht an Cup-Tagen. Ausgewertet in STORY.afterMutate (vars.lad_sim). Die Tafel zeigt die Bewegungen der Nacht.
-// HERAUSFORDERUNGEN AN ROWAN (Ereignis lad_call): ab Tag 3 in der freien Zeit (15:10–21:00) auf dem Campus, wenn Rowan heute noch nicht
+// HERAUSFORDERUNGEN AN ROWAN (Ereignis lad_call): ab Tag 3 in der freien Zeit (18:05–21:00) auf dem Campus, wenn ein Schiedsrichter da ist, wenn Rowan heute noch nicht
 //   ranked gespielt hat und in den nächsten 75 Minuten kein anderes Ereignis ansteht. Vor allem ehrgeizige Figuren UNTER Rowan, sehr
 //   ehrgeizige selten auch von oben. Tageschance bis 35 %.
 // ZUFALL: Jeder Spielstand würfelt einmal einen eigenen Startwert (vars.lad_seed). Daraus folgen je Tag Uhrzeit, Ob und Wer der
@@ -181,8 +184,18 @@ const HAS = (id) => { const D = STORY.duelTalk || {}; return D.hasDeck ? D.hasDe
 const SPOKEN = { inya: "Inya Bell", junho: "Park Jun-ho" };
 const FORMAL = (id) => SPOKEN[id] || String(((STORY.world.cast || {})[id] || {}).name || id).replace(/\s*\(.*?\)/g, "").replace(/\s*"[^"]*"/g, "").replace(/\s+/g, " ").trim();
 const NEED = (line) => line <= 8 ? 5 : line <= 20 ? 3 : 0;
+// Campus-Gelände: alle Orte der Region „academy“ plus Campus-Räume ohne eigene Karte; Fähre, Stadt, Küste, Wildnis zählen nicht.
+const CAMPUS_X = new Set(["rare_room", "spectral_suite", "trial_dome_2"]);
+const ON_CAMPUS = (s) => { try { const id = s.location; if (CAMPUS_X.has(id)) return true; const P = STORY.places; let m = P.mapOf(id);
+  if (!m && typeof CMAP !== "undefined" && CMAP && CMAP.placeOf) m = CMAP.placeOf(id); return !!m && P.regionOfMap(m) === "academy"; } catch (e) { return false; } };
+const RANKED_TIME = (s) => s.minutes >= HM("15:00") && s.minutes < HM("22:00") && s.day !== 19 && s.day !== 20;
+// Schiedsrichter: [Figur, Orte (Schlüssel aus dem Bevölkerungsplan), an denen sie stempelt]. Verfügbar, wenn sie gerade dort steht.
+const REFS = [["zeynep", ["terraces"]]];
+const REF = (s) => { const A = STORY.ambient; if (!A || !A.at) return null;
+  for (const [id, where] of REFS) { const k = A.at(id, s); if (k && where.indexOf(k) >= 0) return id; } return null; };
 function CAN(s, id) {
   if (!s || id === "rowan" || !OPEN(s) || !HAS(id)) return false;
+  if (!RANKED_TIME(s) || !ON_CAMPUS(s) || !REF(s)) return false;
   const f = s.flags || {}; if (!f["met_" + id] || f["follow_" + id]) return false;
   const o = LINE(s, id); if (!o) return false;
   return Math.abs(o - MY(s)) <= 20;
@@ -295,8 +308,6 @@ STORY.talkExtra = STORY.talkExtra || [];
 STORY.talkExtra.push((id) => { const sc = rankedScene(id); return sc ? [{ text: "Challenge [[" + id + "|them]] to a ranked game.", hint: "Ranked", when: (s) => CAN(s, id), steps: [{ scene: sc }] }] : []; });
 
 // ═════════════════════ HERAUSFORDERUNGEN AN ROWAN ═════════════════════
-const ON_CAMPUS = (s) => { try { const P = STORY.places; let m = P.mapOf(s.location);
-  if (!m && typeof CMAP !== "undefined" && CMAP && CMAP.placeOf) m = CMAP.placeOf(s.location); return !m || P.regionOfMap(m) === "academy"; } catch (e) { return true; } };
 function callers(s) {
   const v = V(s), f = s.flags || {}, me = MY(s), out = [];
   const climbed = v.lad_up != null && WEEK(v.lad_up) === WEEK(s.day);
@@ -315,6 +326,7 @@ function soon(s) {                                          // steht in den näc
     if (!ev || ev.id === "lad_call" || ev.at || ev.from == null) continue;
     if (ev.once !== false && s.eventsDone && s.eventsDone[ev.id || ev.scene]) continue;
     if (ev.day != null && ev.day !== s.day) continue;
+    if (typeof ev.when === "function") { let ok = false; try { ok = !!ev.when(s); } catch (e) { ok = true; } if (!ok) continue; }   // nur, was jetzt auch fällig werden kann
     const t = HM(ev.from); if (t > s.minutes && t <= s.minutes + 75) return true;
   }
   return false;
@@ -322,8 +334,10 @@ function soon(s) {                                          // steht in den näc
 function due(s) {
   const v = V(s);
   if (!s || s.day < 3 || s.day === 19 || s.day === 20 || v.lad_call === s.day || v.lad_day === s.day) return false;
-  const at = HM("15:10") + (DICE(s, "at") % 331);
-  if (s.minutes < at || s.minutes >= HM("21:00") || !ON_CAMPUS(s)) return false;
+  const at = HM("18:05") + (DICE(s, "at") % 171);           // Zeynep stempelt ab 18 Uhr auf den Terraces
+  // nur in den 40 Minuten nach der gewürfelten Uhrzeit: wer dann nicht greifbar ist (Szene, außerhalb, anderes Ereignis steht an),
+  // verpasst sie für heute; sonst stauten sich die Herausforderungen hinter festen Ereignissen und würden wieder berechenbar
+  if (s.minutes < at || s.minutes >= at + 40 || s.minutes >= HM("21:00") || !ON_CAMPUS(s) || !REF(s)) return false;
   const C = callers(s); if (!C.length) return false;
   const sum = C.reduce((a, c) => a + c[1], 0), chance = Math.min(.35, .1 * sum);
   if ((DICE(s, "roll") % 1000) / 1000 >= chance) return false;
@@ -370,7 +384,7 @@ const RANGE_STEPS = [
     if (v.lad_day === s.day) parts.push("You've had today's.");
     if (v.lad_up != null && WEEK(v.lad_up) === WEEK(s.day)) parts.push("You climbed this week; the next climb waits for Monday's sheet.");
     return parts.join(" "); }),
-  { when: (s) => !s.flags.lad_rules, text: "Pinned under the notice, a second sheet in a square, careful hand: REGISTRAR'S NOTES. Results stamped from three to ten. One stamped game per player per day. The same two names once in seven days. A line taken may be defended at once, but not climbed from until the Monday sheet prints it." },
+  { when: (s) => !s.flags.lad_rules, text: "Pinned under the notice, a second sheet in a square, careful hand: REGISTRAR'S NOTES. Results stamped from three to ten, at the registrar's table on the Terraces: no registrar, no stamp. (Weekday afternoons the registrar keeps the Battle Team's practice sheet.) One stamped game per player per day. The same two names once in seven days. A line taken may be defended at once, but not climbed from until the Monday sheet prints it." },
   { when: (s) => !s.flags.lad_rules, text: "Lines one to twenty may decline a challenger with fewer than three stamped wins; lines one to eight, fewer than five. Z. ARSLAN, REGISTRAR." },
   { flag: "lad_rules" }
 ];
@@ -400,5 +414,5 @@ if (typeof window !== "undefined") {                       // Stelle am Uhrturm 
 
 STORY.ladder = { board, rank, line: lineName, my: MY, booked, grow, surname: (id) => SUR_UP[id] || null,
   // intern (Tests): Regeln, Zufall, Simulation
-  can: CAN, verdict: VERDICT, need: NEED, ensure, moves, due, pick, callers, sim: simDay, anon: ANON, upper: UPPER, _str: STRENGTH };
+  can: CAN, verdict: VERDICT, referee: REF, onCampus: ON_CAMPUS, need: NEED, ensure, moves, due, pick, callers, sim: simDay, anon: ANON, upper: UPPER, _str: STRENGTH };
 })(defineWorld, defineScene);
