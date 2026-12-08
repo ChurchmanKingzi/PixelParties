@@ -41,7 +41,7 @@ _new = _new | _w7.NAMES | {'arena_live'}
 names = sorted(n for n in ometa if n != 'lamp_glow' and n not in _new) + ['lamp_glow'] + sorted(n for n in ometa if n in w2_sprites.NAMES) + sorted(n for n in ometa if n in w3_interior.NAMES) + sorted(n for n in ometa if n in w4_atlas.NAMES) + sorted(n for n in ometa if n in w4_edges.NAMES and n not in w4_atlas.NAMES) + sorted(n for n in ometa if n in w5_salon.NAMES)
 names += sorted(n for n in ometa if n in w6_seating.NAMES) + sorted(n for n in ometa if n in w6_home.NAMES)   # the furniture sized to the figure: appended, so no older number moves
 names += sorted(n for n in ometa if n in _w7.NAMES)
-import w7_arena as _w7a; names += sorted(n for n in ometa if n in _w7a.NAMES)   # the arena while a duel is on (a patch): numbered last
+import w7_arena as _w7a; names += sorted(n for n in ometa if n in _w7a.NAMES)   # the arena while a duel is on: numbered last
 ni = {n: i for i, n in enumerate(names)}
 b64 = lambda rows: base64.b64encode(bytes(v for r in rows for v in r)).decode()
 osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]))      # pools of light last, as in the first export
