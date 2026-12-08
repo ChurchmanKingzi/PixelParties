@@ -748,14 +748,14 @@ scene("or_s_arena", { steps: [
   WALKING(N("On, west, down a path between palms that opens without warning onto the biggest building on the island.")),
   ARRIVED(), ARRIVE(IX.arena),
   CAM([35, 26]),
-  N("The Great Arena fills the sky: a pink bowl of a building, ringed with flags, four thousand seats under a ribbed glass roof. In the middle, a single raised duel stage, like an altar."),
+  N("The Great Arena fills the sky: a white drum of a building, ringed with flags, four thousand seats under a ribbed glass roof. In the middle, a single raised duel stage, like an altar."),
   T("tavita", `"Great Arena. Events, finals, and the Battle Team. When a match is on in there, the Heroes stand up out of the table three stories tall. You'll see it. Everybody sees it the first time with their mouth open."`),
   BACK(),
-  T("maisie", `[[maisie|The girl in welding goggles]] has stopped dead on the path. "Three STORIES? Off one table?" She looks at the pink bowl the way other people look at cathedrals. "You'd want a proper plant under that, love. Cables thick as your leg. I'd give my left boot to hear it run."`),
+  T("maisie", `[[maisie|The girl in welding goggles]] has stopped dead on the path. "Three STORIES? Off one table?" She looks at the great white drum the way other people look at cathedrals. "You'd want a proper plant under that, love. Cables thick as your leg. I'd give my left boot to hear it run."`),
   T("tavita", `"Stands open at three. Keep the boot."`),
   CAM([35, 39]),
   N("Long banners hang down the front. The doors are chained. In the glass case by the doors: BATTLE TEAM PRACTICE · WEEKDAYS 3–6 PM · STANDS OPEN DURING PRACTICE · NO FLASH. Chalked underneath: FIRST PRACTICE OF TERM · TODAY."),
-  T("tavita", `"Weekdays, three till six, the Team trains, and the stands are open. Sit quiet, clap after, not during. First practice of term is today. The stage and the lights are Mr. Villaluz's; the scorer's table in the afternoons is Zeynep's. You'll meet her in a minute."`),
+  T("tavita", `"Weekdays, three till six, the Team trains, and the stands are open. Sit quiet, clap after, not during. First practice of term is today. The stage and the lights are Gani Villaluz's, second year, Rare; Professor Helical signs for them, Gani runs them. The scorer's table in the afternoons is Zeynep's. You'll meet her in a minute."`),
   LEARN("rox_x_arena_practice"),
   BACK(),
   // Viktor kommt vom Osten her (vom Leuchtturm, über den Quad)
@@ -974,10 +974,15 @@ scene("or_lt_rare", { steps: [
   N("The blue collars shift along without being asked. [[teobalt|The boy in the long red coat]] slides a sheet of paper over to your side before you've sat down."),
   T("teobalt", `"Lunch rota. For people who forget lunch." He taps a line. "You're on it. I added you this morning. It seemed likely."`), LEARN("teobalt_x_rotas"), AFF("teobalt", 1, "Sat at his table"),
   T("noor", (s) => `[[noor|A quiet girl in a blue hijab]], very precise: "There is a misprint on page nine of the Charter. Anni found it; she has informed the council in writing. You may wish to know` + (s.flags.or_charter_signed ? `, as a signatory."` : ` before you sign it."`)),
-  T("marit", `"NOOR! It's LUNCH!" [[marit|The girl with orange bows]] beams down the table. Ordinary voice: "Sorry. Hi. I'm Marit. I'm loud. You'll get used to it; people do."`), MET("marit", "Marit Solberg"),
+  // Wer Marit schon kennt (Tag 1), bekommt keine Vorstellung mehr (Spielgestalter 8.12.2026)
+  T("marit", (s) => s.flags.met_marit
+    ? `"NOOR! It's LUNCH!" Marit beams down the table, spots you and waves with her whole arm. Ordinary voice: "Hi again. Still loud. Sit, sit."`
+    : `"NOOR! It's LUNCH!" [[marit|The girl with orange bows]] beams down the table. Ordinary voice: "Sorry. Hi. I'm Marit. I'm loud. You'll get used to it; people do."`), MET("marit", "Marit Solberg"),
   T("sunny", "Halfway through, [[sunny|the sun-browned girl]] stands up, says \"Right,\" to nobody, and walks the whole length of the Mess up to the Tower end, straight to [[ashton|the boy with the rose]]."),
   N("Whatever she says to him, it's short. He goes pink. She comes back and sits down and eats a potato as if nothing at all has happened."), LEARN("sunny_x_eyes_ashton"),
-  T("pippa", `[[pippa|The freckled girl in the yellow bow tie]] has a camera up. "Can I? You, with the rota. It's a good picture. Analog. You'll see it in a week."`),
+  T("pippa", (s) => s.flags.met_pippa
+    ? `Pippa has her camera up again. "Hold still. You, a Rare table and Teobalt's rota, day two. That's a good picture. You'll see it in a week."`
+    : `[[pippa|The freckled girl in the yellow bow tie]] has a camera up. "Can I? You, with the rota. It's a good picture. Analog. You'll see it in a week."`),
   { choice: [
     { text: "\"Go on, then.\"", steps: [ME(`"Go on, then."`), N("Click. She winds on with her thumb, delighted."), PHOTO("or_rare_table", "Rowan at the Rare Hall lunch table, Teobalt's rota in front of him", { who: ["rowan", "teobalt", "noor", "marit"] }), AFF("pippa", 1, "Let her take the picture")] },
     { text: "Put a hand up in front of your face.", steps: [N("She takes it anyway, of the hand. \"That one's better,\" she says. \"That one's a story.\""), PHOTO("or_rare_hand", "A hand in front of Rowan's face at the Rare Hall lunch table", { who: ["rowan"] })] } ] }
@@ -1260,7 +1265,7 @@ scene("or_s_end", { steps: [
   CAM([24, 21]),
   N("And then the clock tower bell begins to ring two, two minutes early, and every head on the Quad turns toward it."),
   BACK(),
-  T("tavita", `"Two o'clock. You're free." He lets that sink in. "And at three," he points west, past the library, toward the pink curve of the arena roof, "the Battle Team's first practice of term. Great Arena."`),
+  T("tavita", `"Two o'clock. You're free." He lets that sink in. "And at three," he points west, past the library, toward the white curve of the arena's wall, "the Battle Team's first practice of term. Great Arena."`),
   T("tavita", `"Stands are open. Sit quiet. Clap after, not during. Coach Delgado sees everything. The captain's away at her tournament, so don't wait for her."`),
   LEARN("rox_x_arena_practice", "lilia_x_abroad_orientation"),
   T("nathan", `"THE BATTLE TEAM." [[nathan|Nathan]] grabs your sleeve. "Rowan! At three! Are you going? You're going. Are you going?"`),

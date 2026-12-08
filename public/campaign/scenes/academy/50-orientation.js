@@ -941,7 +941,7 @@ scene("or_hall", {
     // ── B5 10:47: der Gründer, Stundenpläne, Tour-Gruppen ──
     { label: "b5" },
     AT(T_B5),
-    N("The side door bangs open so hard that the hologram table flickers. A big old man in a salt-stained coat comes in backward, talking over his shoulder to somebody outside, drops a sheaf of notes on the steps and leaves them there."),
+    N("The side door bangs open so hard that the hologram table flickers. A wiry old man in a salt-stained field jacket comes in backward, talking over his shoulder to somebody outside, drops a sheaf of notes on the steps and leaves them there."),
     MET("chuck", "Chuck Kaboom"),
     SAY("chuck", "\"Sorry! Sorry. The tide.\" He beams up at thirty-seven first-years and a hundred and sixty-odd empty seats. \"Have I missed me? Founder, honorary lecturer, gloriously unreliable. Hello, Wren!\""),
     N("He waves at the third-year in the gold jacket. Wren waves back, with the scalpel she has been trimming card stock with all morning. The two people on either side of her move a seat away."),
