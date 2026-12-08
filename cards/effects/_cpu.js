@@ -33,6 +33,7 @@ const KreaturenBilanz = require('./_kreaturen-bilanz');
 const { drawBlockedFor } = require('./_draw-block-shared');
 // Deck-/Archetyp-Leitplanken (harte Spielplan-Regeln ganzer Decks, z. B. Guardian Beasts) — siehe `_cpu-leitplanken.js`.
 const Leitplanken = require('./_cpu-leitplanken');
+const EigenSchaden = require('./_cpu-eigenschaden');
 
 // Small pauses between CPU actions / phase advances so a human spectator
 // can actually follow the sequence. Kept deliberately modest — longer
@@ -7150,6 +7151,12 @@ function installCpuBrain(engine) {
         const _lp = Leitplanken.ziel(engine, playerIdx, { validTargets, config });
         if (_lp !== undefined) cardPick = _lp;
       }
+      // Schaden auf EIGENE Ziele verteilen (Gathering Storm, Kit, Big Oopsie, Rückstoß …): die allgemeine Rangfolge des Spielgestalters
+      // (`_cpu-eigenschaden.js`: Tod nützt → immun → Tod abwendbar → kleinster Wert/hält am meisten aus) vor Karten-Heuristik und MCTS-Plan.
+      if (cardPick === undefined) {
+        const _es = eigenSchadenWahl(engine, playerIdx, validTargets, config);
+        if (_es !== undefined) cardPick = _es;
+      }
       if (cardPick === undefined && config.title) {
         const _sc = loadCardEffect(config.source || config.title);
         if (_sc?.cpuResponse) {
@@ -7365,6 +7372,23 @@ function installCpuBrain(engine) {
   };
 }
 
+// ─── Schaden auf eigene Ziele (`_cpu-eigenschaden.js`) ───────────────────
+/** Werte des Gehirns für die Rangfolge: Heldenwert (Bedrohung/Ausrüstung …) und Todeswert inkl. Kettenquellen (Phoenix, Terrier …). */
+function eigenSchadenHelfer() {
+  return {
+    heldWert: (engine, pi, hi) => cpuHeroWert(engine, pi, hi),
+    todeswert: (engine, inst) => {
+      const seite = inst.controller ?? inst.owner;
+      const gegner = typeof engine.opponentOf === 'function' ? engine.opponentOf(seite) : (seite === 0 ? 1 : 0);
+      return _mctsEffectiveOnDeathValue(engine, inst, _mctsCollectArmedChainSources(engine, seite, seite), _mctsCollectArmedChainSources(engine, gegner, seite));
+    },
+  };
+}
+function eigenSchadenWahl(engine, pi, validTargets, config) {
+  try { return EigenSchaden.wahl(engine, pi, validTargets, config, eigenSchadenHelfer()); }
+  catch (err) { console.error('[CPU] Eigenschaden-Wahl:', err.message); return undefined; }
+}
+
 // ─── Target picker ─────────────────────────────────────────────────────
 // Returns an array of selected target IDs (same contract as
 // _getCpuTargetResponse) or undefined to let the default handler run.
@@ -7425,6 +7449,11 @@ function fuelleSchadensMehrfachwahlAuf(engine, validTargets, config, playerIdx, 
 }
 
 function cpuPickTargets(engine, validTargets, config, promptedPlayerIdx) {
+  // Schaden auf eigene Ziele (auch im Rollout für den Gegner-Spieler): die allgemeine Rangfolge (`_cpu-eigenschaden.js`).
+  {
+    const _es = eigenSchadenWahl(engine, promptedPlayerIdx != null ? promptedPlayerIdx : engine._cpuPlayerIdx, validTargets, config || {});
+    if (_es !== undefined) return _es;
+  }
   // ── Damage-Gate (Als Registry-Audit) ──
   // Dealt der Prompt Schaden (gleiche Inferenz wie die Engine:
   // explizites dealsDamage:false schaltet ab, sonst baseDamage>0 oder
@@ -8161,6 +8190,13 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
       if (promptData.type === 'confirm') return lp && lp.confirmed === false ? null : normalizeConfirm(lp);
       return lp;
     }
+  }
+  // Kettenschaden (Qinglong, Bottled Lightning …) auf EIGENE Ziele: allgemeine Rangfolge (`_cpu-eigenschaden.js`), vor dem Karten-Override.
+  if (type === 'chainTargetPick' && !promptData._gerryRewritten) {
+    try {
+      const _ek = EigenSchaden.kettenWahl(engine, cpuIdx, promptData, eigenSchadenHelfer());
+      if (_ek !== undefined) return _ek;
+    } catch (err) { console.error('[CPU] Eigenschaden-Kette:', err.message); }
   }
 
   // Per-card override wins over the generic brain. Card authors export

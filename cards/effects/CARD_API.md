@@ -2557,6 +2557,20 @@ cpuMeta: {
   // corpse delete and animation cost).
   onDeathBenefit: <number>,
 
+  // Schaden auf EIGENE Ziele verteilen (`_cpu-eigenschaden.js`, Spielgestalter 8.12.2026: Gathering Storm, Kit, Big Oopsie,
+  // Chain Lightning, Qinglong, Bottled Lightning, Rückstoß …). Reihenfolge: 1. Ziele, deren Tod nützt → 2. schadensimmune →
+  // 3. Ziele, deren Tod abwendbar ist → 4. kleinster Wert / hält am meisten aus (Überlebende: Wert × HP-Anteil des Treffers;
+  // ein Tod kostet mehr als jeder Kratzer, ein Held mehr als jede Kreatur, der letzte Held fast unendlich). Stufe 1 und 3
+  // zählen nur, wenn der Treffer das Ziel besiegt. Ohne `todNuetzt` gilt: `preferDead` mit Todesnutzen > 0, sonst Todesnutzen
+  // inkl. Kettenquellen ≥ max(25, Brettwert). Greift bei nicht abbrechbaren Zielwahlen, deren Ziele alle dem Wählenden
+  // gehören und die `damage`/`baseDamage` angeben, und bei `chainTargetPick` unter eigenen Zielen (`heroesFirst` wird
+  // beachtet). Wer ein solches Prompt baut: Schaden angeben, bei `promptChainTargets` auch `sourceOwner` (Verursacher) und
+  // `damageType`, wenn der Wählende den Schaden nicht selbst verursacht bzw. die Art eine Immunität entscheidet.
+  // Beispiele: Cute Bird (`todNuetzt`: Phoenix im Deck, keiner draußen, 2 Handkarten), Cute Phoenix (`todAbwendbar`:
+  // Gegnerquelle, kein Status-Tick, 2 Handkarten).
+  todNuetzt(engine, inst, { quelle, damageType, schaden, waehler }) → bool | number,
+  todAbwendbar(engine, inst, { quelle, damageType, schaden, waehler }) → bool,
+
   // Creatures: I'm a "chain source" — when an ALLY Creature dies and
   // my `triggersOn` predicate matches, my owner gets `valuePerTrigger`
   // worth of value. The eval credits this bonus to OTHER ally
