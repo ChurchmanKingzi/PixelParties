@@ -122,13 +122,20 @@
   }
 
   // ── Nachrichten vom Spiel ──
-  let waiter = null, deckWaiter = null, custom = null;
+  let waiter = null, deckWaiter = null, custom = null, draftH = null;
   const asks = {};
   const ask = (msg, reply, ms) => new Promise((res, rej) => { asks[reply] = res; send(msg); setTimeout(() => { if (asks[reply] === res) { delete asks[reply]; rej(new Error('timeout')); } }, ms); });
   window.addEventListener('message', (e) => {
     if (e.origin !== ORIGIN || !e.data || e.data.pp !== 'academy') return;
     const m = e.data;
     if (asks[m.type]) { const r = asks[m.type]; delete asks[m.type]; r(m); return; }
+    if (m.type === 'draft_pick' || m.type === 'draft_ready' || m.type === 'draft_closed') {
+      const h = draftH; if (!h) return;
+      if (m.type === 'draft_closed') { draftH = null; if (h.close) h.close(); }
+      else if (m.type === 'draft_pick' && typeof m.name === 'string' && h.pick) h.pick(m.name);
+      else if (m.type === 'draft_ready' && m.deck && typeof m.deck === 'object' && h.ready) h.ready(m.deck);
+      return;
+    }
     if ((m.type === 'duel_result' || m.type === 'puzzle_result' || m.type === 'skilltest_result') && waiter) { const w = waiter; waiter = null; w(m); }
     else if ((m.type === 'deck_saved' || m.type === 'deck_closed') && custom) {
       // Eigener Deckbau (io.editCustomDeck, z. B. das Draft-Deck des Friday Night Draft): nicht in S.decks, nur an den Aufrufer
@@ -182,6 +189,13 @@
     custom = { last: null, res };
     send({ type: 'deck_edit', decks: [JSON.parse(JSON.stringify(deck))], activeId: deck.id, owned: JSON.parse(JSON.stringify(owned || {})), rarPref: {}, deck: { name: deck.name, heroes: deck.heroes || [], mainDeck: [], potionDeck: [] }, collection: {} });
   });
+  // Draft-Screen des Spiels (Town Rally 97a-rally-shop.js): open(handlers { pick(name), ready(deck), close() }) meldet die Antworten an,
+  // show(view) zeigt { mode:'pick', draft, talk, note } bzw. { mode:'build', build, talk, note, problems }, end() schließt ihn.
+  io.draftScreen = {
+    open: (h) => { draftH = h || null; try { unlockAudio(); } catch (e) {} },
+    show: (view) => send(Object.assign({ type: 'draft_view' }, JSON.parse(JSON.stringify(view || {})))),
+    end: () => { draftH = null; send({ type: 'draft_end' }); },
+  };
   // Escape im Deck-Builder: Der Builder liegt im Fenster des Spiels, der Fokus bleibt aber oft im iframe der Academy (dort wurde
   // „Cards“ angeklickt). Solange ein Deckbau offen ist, geht Escape deshalb an das Spiel (app-academy.jsx: deck_key) statt an die Academy.
   window.addEventListener('keydown', (e) => {

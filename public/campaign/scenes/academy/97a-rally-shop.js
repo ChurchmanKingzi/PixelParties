@@ -9,7 +9,8 @@ const { AFF, MET, DECK, NOTE, REL, PHOTO, DECKCOUNT, WORDS, ALPHA, CHAL, CHALLEN
 // Spielgestalter 6.12.2026:
 //   · DRAFT (violett, once): Dex und Mika, hintere Tische der Sleeve & Binder (card_shop). Mini-Draft mit der Technik des Friday Night
 //     Draft (fnd.js, window.PPFnd.core: derselbe Wochen-Cube, dieselben Pick-Profile, Seltenheiten, Hausregel „Hero box“, Deckvorschlag,
-//     Prüfung und Deck-Builder io.editCustomDeck mit dem Draft-Pool, Abilities frei). Pod aus VIER: Rowan, Ashton (links, pickt nach
+//     Prüfung und Deck-Builder io.editCustomDeck mit dem Draft-Pool, Abilities frei). Anzeige im Spiel (Spielgestalter 8.12.2026: „sollte
+//     das schon existierende Draft-System nutzen“): Draft- und Deckbau-Screen des Cube Draft (io.draftScreen, siehe „Oberfläche“ unten). Pod aus VIER: Rowan, Ashton (links, pickt nach
 //     Glanz: Profil „weak“), Mika („strong“), Victoria („weak“). Drei GROSSE Packs à 16 wie beim FND (2 Heroes + 14), Richtung wechselt
 //     je Pack, 48 Picks (Spielgestalter 7.12.2026: „Mach da 3 draus“; vorher 3 × 12 = 36, Abilities füllten dann rund die Hälfte des Decks).
 //     Der Wochen-Cube (512 Karten, 64 Heroes) reicht für 4 × 3 × 16 = 192 Karten (24 Heroes + 168 andere).
@@ -146,17 +147,78 @@ DR.keep = (s) => { const cur = dst(s).cur; if (!cur || !Array.isArray(cur.pool))
   const m = new Map(); for (const n of cur.pool) { const r = cur.rar[n] || "common", key = JSON.stringify([n, r]); m.set(key, (m.get(key) || 0) + 1); }
   return [...m.entries()].map(([key, k]) => { const [n, r] = JSON.parse(key); return [n, k, r]; }); };
 
-// ── Oberfläche (Overlay wie fnd.js; Klassen fnd-*/ppc-* aus fnd.js und cards-ui.js) ──
+// ── Oberfläche ──
+// Im Spiel: die Draft-Screens des Spiels (io.draftScreen → app-academy.jsx → CubeDraftScreen / CubeDraftBuildScreen aus app-main.jsx:
+// Pack mit Karten-Tooltips, Pool-Leiste, Ring der Mitspieler, danach der Cube-Deckbau mit freien Abilities und Vorschlag als Startdeck).
+// Die Academy rechnet weiter alles selbst (Packs, Picks der drei anderen, Deckvorschlag, Prüfung) und schickt nach jedem Schritt eine
+// neue Ansicht. Ohne Spiel (Artefakt-Fassung): das alte Overlay wie fnd.js (Klassen fnd-*/ppc-* aus fnd.js und cards-ui.js).
 let doneFn = null;
-DR.run = () => new Promise((res) => { doneFn = res; draw(); });
-const closeUI = () => { const o = $("overlay"); if (o) { o.hidden = true; o.innerHTML = ""; } const f = doneFn; doneFn = null; if (f) f(); };
+const SCREEN = () => { try { return (typeof io !== "undefined" && io && io.draftScreen) || null; } catch (e) { return null; } };
+DR.run = () => new Promise((res) => {
+  doneFn = res;
+  const scr = SCREEN(); if (scr) scr.open({ pick: (n) => DR.pick(n), ready: (deck) => DR.submit(deck), close: () => closeUI(true) });
+  draw();
+});
+const closeUI = (fromScreen) => {
+  const o = $("overlay"); if (o) { o.hidden = true; o.innerHTML = ""; }
+  const scr = SCREEN(); if (scr && !fromScreen) scr.end();
+  const f = doneFn; doneFn = null; if (f) f();
+};
 const label = (id) => { if (id === "rowan") return "You"; try { return (S.names && S.names[id]) || (W.cast[id] && W.cast[id].name) || id; } catch (e) { return id; } };
 const talk = (id, t) => "<div class=\"fnd-talk\"><b>" + esc(String(label(id)).split(" ")[0].toUpperCase()) + "</b>" + esc(t) + "</div>";
+const first = (id) => String(label(id)).split(" ")[0];
 const TYPE = { H: "Hero", C: "Creature", S: "Spell", A: "Attack", R: "Artifact", P: "Potion" };
-async function draw() {
-  const o = $("overlay"), d = dst(S), cur = d.cur;
+const fromSeat = (cur) => SEATS[(0 - (cur.round % 2 === 0 ? 1 : -1) + SEATS.length) % SEATS.length];
+const listOf = (o) => { const out = []; for (const [n, k] of Object.entries(o || {})) for (let i = 0; i < k; i++) out.push(n); return out; };
+// Ansicht für CubeDraftScreen (Form wie cubeDraftPlayerView in server.js): Rowan sitzt auf Platz 0, die Packs wandern in geraden Runden
+// zum nächsten Platz ('left' = im Ring nach unten), in ungeraden zurück.
+function pickView(cur) {
+  const rar = rarFn(cur), pack = (cur.packs[0] || []).slice(), rarities = {};
+  for (const n of pack.concat(cur.pools[0])) { const r = rar(n); if (r && r !== "common") rarities[n] = r; }
+  return { mode: "pick",
+    draft: { round: cur.round, totalRounds: BOOSTERS, pickInRound: cur.pick, totalPicks: PICKS, myPack: pack, myPool: cur.pools[0].slice(),
+      myPendingPick: null, myPicked: false, rarities, seatOrder: SEATS.map((_, i) => i), seatIdx: 0,
+      players: SEATS.map(id => ({ username: id === "rowan" ? "You" : first(id), isBot: false })), seatPicked: SEATS.map(() => false),
+      direction: cur.round % 2 === 0 ? "left" : "right", timerDisabled: true, suspended: false, isSpectator: false },
+    note: (cur.pick ? "This pack came from " + label(fromSeat(cur)) + "." : "Your own pack.") + " Hover a card for its text, click it to take it. One sitting, one game against Mika.",
+    talk: (cur.talk || []).map(([id, t]) => [first(id), t]) };
+}
+// Ansicht für CubeDraftBuildScreen: Pool = Draft + Dex' Heldenkiste, Abilities frei (nur die der Kampagne), Startdeck = Vorschlag
+function buildView(cur, problems) {
+  const k = K(), rarities = {};
+  for (const n of cur.pool) if (cur.rar[n] && cur.rar[n] !== "common") rarities[n] = cur.rar[n];
+  const d = cur.deck, talkL = [[first("dex"), "Sixty in the main, three Heroes. Abilities are on the house. Then one game."]];
+  if ((cur.box || []).length) talkL.push([first("dex"), "Short on Heroes? Hero box: " + cur.box.map(x => String(x).split(",")[0]).join(" and ") + ". Borrowed, not yours."]);
+  return { mode: "build", problems: problems || [],
+    build: { buildKey: cur.key, pool: cur.pool.concat(cur.box || []), rarities, cubeName: "Rally Draft", freeAbilities: k.abilities(), noSideDeck: true,
+      initialDeck: { name: d.name, heroes: (d.heroes || []).slice(0, 3), mainDeck: listOf(d.main), potionDeck: listOf(d.potions) } },
+    note: "The suggested deck is already built. Change it if you like. Win, and every card you drafted is yours to keep (not for the rally deck).",
+    talk: talkL };
+}
+// Fertiges Deck aus dem Cube-Deckbau ({ name, heroes: [{ hero }…], mainDeck, potionDeck }) in die Form der Kampagne; Prüfung wie fnd.js
+DR.submit = (deck) => {
+  const k = K(), d = dst(S), cur = d.cur; if (!k || !cur || d.stage !== "build" || !deck) return;
+  const cnt = (a) => { const o = {}; for (const n of Array.isArray(a) ? a : []) if (typeof n === "string") o[n] = (o[n] || 0) + 1; return o; };
+  const heroes = (Array.isArray(deck.heroes) ? deck.heroes : []).map(h => h && h.hero).filter(h => typeof h === "string").slice(0, 3);
+  const nd = { id: cur.deck.id, name: String(deck.name || cur.deck.name).slice(0, 40), heroes, main: cnt(deck.mainDeck), potions: cnt(deck.potionDeck),
+    rar: { main: {}, potions: {}, heroes: heroes.map(h => ({ hero: cur.rar[h] || "common" })) } };
+  for (const n of listOf(nd.main)) k.addRar(nd.rar.main, n, cur.rar[n]);
+  for (const n of listOf(nd.potions)) k.addRar(nd.rar.potions, n, cur.rar[n]);
+  const pr = k.problems(cur, nd);
+  mutate(() => { cur.deck = nd; if (!pr.length) d.stage = "ready"; });
+  if (pr.length) return draw(pr);
+  try { sfx("ui_click", .35); } catch (e) {}
+  closeUI();
+};
+async function draw(problems) {
+  const o = $("overlay"), d = dst(S), cur = d.cur, scr = SCREEN();
   if (C().load) { try { await C().load(); } catch (e) {} }
   if (!cur || !K()) return closeUI();
+  if (scr) {
+    if (d.stage === "draft") return scr.show(pickView(cur));
+    if (d.stage === "build") return scr.show(buildView(cur, problems));
+    return closeUI();
+  }
   o.hidden = false;
   if (d.stage === "draft") return drawDraft(cur, o);
   if (d.stage === "build") return drawBuild(cur, o);
@@ -164,7 +226,7 @@ async function draw() {
 }
 function drawDraft(cur, o) {
   const k = K(), pack = cur.packs[0] || [], rar = rarFn(cur);
-  const from = SEATS[(0 - (cur.round % 2 === 0 ? 1 : -1) + SEATS.length) % SEATS.length];
+  const from = fromSeat(cur);
   let h = "<div><h2>Rally draft</h2><div class=\"fnd-top\"><span>Pack <b>" + (cur.round + 1) + "/" + BOOSTERS + "</b></span><span>Pick <b>" + (cur.pick + 1) + "/" + PACK + "</b></span>" +
     "<span>" + (cur.pick ? "This pack came from " + esc(label(from)) : "Your own pack") + "</span><span>One sitting, one game against Mika</span></div>";
   for (const [id, t] of cur.talk || []) h += talk(id, t);
