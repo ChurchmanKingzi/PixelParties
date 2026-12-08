@@ -12,6 +12,8 @@
 //            z. B. RL.problems gegen die Rallye-Box) und fixDeck() (async, öffnet den passenden Deck-Builder statt des normalen).
 //            Ohne checkDeck wird ein opponentDeckOverride nur grob geprüft (3 Heroes, 60 Karten im Hauptdeck). Nach dem Duell
 //            steht ein Startfehler in io.duelError (sonst null), damit eine Szene ihn von einer echten Niederlage unterscheiden kann.
+//            Sprüche im Duell (step.lines oder die der Figur aus academy-lines.json) sind mit „Rowan“/„Vance“ geschrieben; playerFirst/
+//            playerLast gehen mit, server.js (academyNameSwap) setzt den gewählten Namen ein wie sub() in den Szenen.
 //            Ergebnis im Detail: io.lastDuel = { duel, won, turns, goal, goalMet } (turns = Rowans begonnene eigene Züge).
 //   Duellziel (Renn- und Ausdauerduelle; zuerst Town Rally 97e-rally-harbor.js, später auch in der Stadt nutzbar): ein Duell-Schritt mit
 //            `goal: { winBy: X }` (Rennen: gewinnen bis zum ENDE des X. eigenen Zugs — egal wer anfängt, Rowan hat genau X eigene Züge;
@@ -283,7 +285,7 @@
       // opponentUp: Karten, die Rowan der Figur in höherer Seltenheit geschenkt hat (S.npcDeckUp, 49-card-gifts.js); der Server ersetzt
       // damit im Gegnerdeck je eine niedrigere Kopie (server.js, academyOpponentRarities).
       const up = step.up || (S.npcDeckUp && S.npcDeckUp[id]) || null;
-      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, goal: goalOf(step), opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), opponentDeck: hasOpp() ? deckForServer(step.opponentDeckOverride) : step.swap ? deckForServer() : null, playerName: pv + ' ' + pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
+      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, goal: goalOf(step), opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), opponentDeck: hasOpp() ? deckForServer(step.opponentDeckOverride) : step.swap ? deckForServer() : null, playerName: pv + ' ' + pl, playerFirst: pv, playerLast: pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null });
     });
     duelEndedAt = Date.now(); window.ppDuelOn = false;
     resendMusic();

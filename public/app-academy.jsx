@@ -396,6 +396,8 @@ function AcademyScreen() {
           opponentAvatar: m.avatar || null,
           academy: true,
           deck: m.deck,
+          playerFirst: typeof m.playerFirst === 'string' ? m.playerFirst : null,   // Rowans gewählter Name für die Sprüche (server.js academyNameSwap)
+          playerLast: typeof m.playerLast === 'string' ? m.playerLast : null,
           playerName: m.playerName || null,
           playerAvatar: m.playerAvatar || null,
           // Geschenkte seltenere Kopien im Gegnerdeck ({ Karte: [Seltenheit, …] }, Academy S.npcDeckUp[Figur]).
