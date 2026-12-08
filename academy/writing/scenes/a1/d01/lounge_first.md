@@ -1,28 +1,51 @@
 ---
 id: lounge_first
-title: TODO
+title: Die Lounge und der Tisch mit dem Messingrand
 day: 1
-time: "08:30"
-block: 
+time: 
+block: Fähre (Lounge)
 strand: spine
 duty: optional
+thread: ferry-table
 covers: [lounge_first]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die Lounge und der Tisch mit dem Messingrand
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan steigt zum ersten Mal in die Lounge hinab und gerät mitten in den Streit am einzigen echten Kartentisch: Gideon verweigert der grauen Kragenträgerin Inya ein Spiel und benennt vor dem ganzen Saal den „Wildcard“ ohne Jacke als Hürde, die sie erst schlagen muss. Rowan kann Inya verteidigen, sich mit ihr oder Gideon direkt anlegen, nachfragen, schweigen, Inya bevormunden oder wieder gehen; zwei Kurzfassungen laufen, wenn der Tisch schon entschieden ist oder Rowan Inya vorher seine Nervosität gestanden hat.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Läuft beim ersten Betreten der Lounge (frühestens kurz nach 08:00, wenn Rowan im Prolog „Show me this card table“ wählt), oder vorgeschaltet, wenn Rowan Gideon/Inya anspricht, bevor er die Lounge gesehen hat.
+- Ort: langer, sonniger Salon, blaue Polsterbänke, Duffelbags auf allen Sitzen, Kaffee-Urne und Schild für Kaffee und Zimtschnecken an der Galley-Luke. In der Mitte auf grünem Teppich der einzige echte Kartentisch des Schiffs: grüner Filz, erhöhter Messingrand, Messingplakette („winner stays“), Ring blauer Hocker.
+- Gideon: blass, weiß-goldener gestärkter Kragen, quadriert sein Deck zweimal am Filz; weiße Baumwollhandschuhe liegen gefaltet daneben. Hinter ihm vier gleiche Lederkoffer mit Messingecken und Karte: „THE STAKES AT THIS TABLE: THE LOSER CARRIES THE WINNER'S LUGGAGE UP THE HILL.“
+- Inya: klein, mintgrünes Haar in zwei tiefen Zöpfen mit Hasenspange, übergroßer Hoodie, grauer Kragen, Deckbox mit Hasenanhänger zitternd in beiden Händen; steht seit zwanzig Minuten am Tisch. Hat an diesem Morgen „a deckhand, a boy with a pretzel, a girl who fell asleep“ geschlagen.
+- Gideons Regel (öffentlich, bezeugt von Rowan, Inya, Tomi, Anni, Magnus, Junho, Eloise, Noor, Livvie): er spielt nur gegen Leute, die jemanden von Rang geschlagen haben. Inya, Tomi und Anni nehmen ihm die Abweisung des grauen Kragens übel.
+- Gideon outet Rowan vor dem Saal: „Vance, R. — Wildcard“, einziger Erstklässler ohne Kragen/Jacke. Ab hier weiß das ganze Schiff, wer der Wildcard ist (`ship_knows_wildcard`, `told_wildcard`, `rowan_singled_out`); Gideon setzt die Bedingung: Inya muss Rowan schlagen, dann spielt er sie um das Gepäck.
+- Ist Nathan mit Rowan herabgekommen (`follow_nathan`), ruft er „THAT'S HIM“ (wusste es schon) oder erfährt es erst hier („I was giving the mystery a TOUR!“, `nathan_lounge_learned`); Baylee bestätigt trocken, wenn er dabei ist.
+- Tomi (gelbes Bandana, Binder, Bleistift hinterm Ohr) eröffnet eine Wette: zehn Smug Coins, ob der Wildcard sich setzt (Rowan erfährt, dass Tomi auf alles Wetten annimmt).
+- Entscheidungen (Menü kehrt zurück, bis Rowan spielt oder geht):
+  - Inya verteidigen („I'm not anybody's hurdle“): Gideon stellt sich vor (`met_gideon`), Inya: „I didn't ask you to speak for me“ (Rowan lernt: sie will gefragt werden); `defended_inya_publicly`, Gideon +1.
+  - Danach Inya fragen, ob es falsch war: Inya +2, `inya_asked_back`. Nach dem Namen fragen: „Inya. Bell.“ (`met_inya`).
+  - Inya spielen (falls sie will): Inya willigt ein „because I want to see if you're any good“; `inya_engaged`, `inya_accepted_rowan`, Inya +2 → `table_rowan_vs_inya`. Gideon verspricht, sich beide Namen zu merken.
+  - Gideon selbst herausfordern (nur nach Verteidigung): `gideon_challenge_said`, Inya tritt zurück, verlangt aber ein echtes Spiel, falls Rowan verliert (`inya_yielded`) → `table_challenge_gideon`.
+  - Fragen, worum es wirklich geht: Gideon gibt zu, der Wildcard interessiert ihn („The Academy has not let one in for six years“); Rowan, Inya, Tomi, Anni hören, dass Gideon sich für Rowan besonders interessiert und über alle Fragen stellt; `gideon_curious_aloud`, Gideon +1.
+  - Schweigen: `lounge_silent`; Nathan drängt ihn, Baylee bremst.
+  - „Step aside. You're shaking. I'll handle him.“: Inya schneidet Rowan („you'll never speak for me again“), dreht ihm den Rücken zu; Inya −3, `stepped_past_inya`, `inya_shut_out`, Szene endet ohne Spiel.
+  - Gehen: keine Flags; der Tisch läuft ohne ihn weiter.
+- Kurzfassung „Tisch schon entschieden“ (`table_resolved`): leerer werdender Salon, nur `lounge_seen`.
+- Kurzfassung nach Nervositäts-Geständnis (`inya_waits_nerves`): Gideon sitzt allein, Inya wartet weiter und nickt Rowan zu wie jemandem, der ihr Geheimnis bewahrt hat; kein Outing, keine Wahl.
+- Rowan ist seit der Nacht an Bord („nine hours“) und hatte gehofft, unbemerkt zu bleiben.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Schnelle Bühnenszene vor Publikum: Gideons gedrechselte Kälte gegen Inyas scharfe, zitternde Wut, das Raunen der Bänke als Chor; trockene Komik von Nathan und Tomi. Rowan steht plötzlich im Licht, das er meiden wollte.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Das Tischduell (Faden `ferry-table`): `table_rowan_vs_inya`, `table_challenge_gideon`, `table_vouch`, `table_settle`, sonst `inya_finds_rowan` (09:30) bzw. `table_default` (10:05).
+- `inya_shut_out`: Inya ist verletzt; Versöhnung (`inya_forgave`) bleibt offen.
+- Gideons Interesse am Wildcard (`gideon_x_watching_rowan`) zieht sich durchs ganze Jahr.
+- Das Schiff weiß jetzt, wer der Wildcard ist; spätere Tag-1-Begegnungen setzen das voraus.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

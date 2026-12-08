@@ -1,28 +1,31 @@
 ---
 id: mn_flyer
-title: TODO
-day: 11
+title: Der Aushang an der Pinnwand
+day: 6-11
 time: 
-block: 
+block: Movie Night
 strand: spine
 duty: optional
+thread: movie-night
 covers: [mn_flyer]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Der Aushang an der Pinnwand
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+An der Pinnwand der Student Lounge (Stelle „Read the flyer wall“, Tag 6–11) liest Rowan den Aushang zur Movie Night: Donnerstag, der 11., ein alter Piratenfilm. Seine Gedankenzeile richtet sich nach dem Tag.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Wortlaut des Aushangs: „MOVIE NIGHT · THURSDAY THE 11TH · STUDENT LOUNGE · SEATS FROM 7:30 · FILM AT 8 · AN OLD PIRATE PICTURE · BRING A CUSHION · POPCORN BY T. REYES, FRIEND PRICE · OUT BY 10, OR BEX WILL KNOW.“ Mit Totenkopf „drawn by somebody who has never seen either“, an allen vier Ecken festgepinnt.
+- Daneben: Nachhilfe, eine verlorene Deckbox, ein Fahrrad mit einem Pedal, der Dunkelkammer-Plan des Fotoclubs.
+- Setzt `mn_flyer`; damit kennt der Kalender den Termin schon ab Tag 6 (sonst erst ab Tag 10).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Zwei, drei Zeilen Pinnwand-Komik, Rowans trockener Gedanke als Schluss.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

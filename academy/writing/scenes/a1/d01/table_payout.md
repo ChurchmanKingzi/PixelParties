@@ -1,28 +1,34 @@
 ---
 id: table_payout
-title: TODO
+title: Tomi zahlt die Wetten aus
 day: 1
-time: "09:00"
-block: 
+time: 
+block: Fähre
 strand: spine
-duty: optional
+duty: branch
+thread: ferry-table
 covers: [table_payout]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Tomi zahlt die Wetten aus
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach der Entscheidung am Lounge-Tisch rechnet Tomi Rowans Wette ab: Gewinn, Rückzahlung bei ungültiger Wette oder ein mitleidiges Achselzucken.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Wird am Ende jeder Tischauflösung aufgerufen (`table_rowan_vs_inya`, `table_challenge_gideon`, `table_inya_vs_gideon`, `table_settle`, `table_default`); Text nur, wenn Rowan bei Tomi gewettet hat (`bet_gideon` oder `bet_inya`, Einsatz 10 Smug Coins, gerade Quote).
+- Auf Gideon gewettet und Gideon gewinnt (`ferry_table_lost` oder `ferry_inya_lost`): +20 Smug Coins, „Gideon came in. As written.“
+- Gegen Gideon gewettet (`bet_inya`) und Inya oder Rowan schlagen ihn (`ferry_inya_won` oder `ferry_table_won`): +20, „You and four other optimists. I'm a poorer man, but a happier one.“
+- Bei `ferry_table_settled` (Behelfstisch) oder `ferry_table_denied` (kein Spiel um den Tisch): alle Wetten ungültig, Rowan bekommt seine 10 zurück („No result, no money.“).
+- Verlorene Wette: Tomi (gelbes Bandana) tippt auf seinen Ordner, zuckt mitfühlend und geht weiter.
+- Rowan weiß: Tomi nimmt auf alles Wetten an (`tomi_2`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurze, trockene Abrechnung; Tomi geschäftsmäßig-charmant.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Unstimmigkeit: Im `table_settle`-Pfad gewinnt Gideon das Spiel gegen Inya sehr wohl, Tomi nennt es trotzdem „No result“ (gemeint ist wohl: kein Spiel um den Koffer-Einsatz).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

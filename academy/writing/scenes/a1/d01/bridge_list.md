@@ -1,28 +1,31 @@
 ---
 id: bridge_list
-title: TODO
+title: Die Passagierliste am Ruderhaus
 day: 1
 time: 
-block: 
+block: Fähre
 strand: spine
 duty: optional
+thread: wildcard
 covers: [bridge_list]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die Passagierliste am Ruderhaus
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan liest die Passagierliste auf dem Klemmbrett an der Ruderhaustür: 37 getippte Namen und darunter, schräg mit Tinte nachgetragen, „Vance, R. — Wildcard.“
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Liste auf einem Klemmbrett neben der Ruderhaustür, getippt, 37 Namen in sauberer Spalte; als 38. in Tinte, schräg und eilig nachgetragen: „*Vance, R. — Wildcard.*“
+- Rowan liest sie selbst (`read_passenger_list`) und erkennt, dass jeder Leser der Liste weiß, dass es einen Wildcard namens Vance gibt.
+- Mit Nathan: „That's the list! The one with the ink name! That's YOU!“; Baylee: „We know.“ – Achtung: Diese Zeilen laufen auch, wenn Rowan Nathan seinen Nachnamen nie genannt hat (siehe Offene Fäden).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurz, leicht beklemmend: Rowan sieht seinen Namen als Fremdkörper auf der Liste.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Code-Unstimmigkeit: Nathans/Baylees Zeilen prüfen nicht, ob sie Rowans Nachnamen kennen (`told_wildcard`/`nathan_read_list`); nach „Just Rowan“ dürfte Nathan es hier erst herausfinden.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

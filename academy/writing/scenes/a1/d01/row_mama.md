@@ -1,28 +1,31 @@
 ---
 id: row_mama
-title: TODO
+title: Gespräch mit Mama Odalys am Herd
 day: 1
 time: "11:30"
-block: 
-strand: spine
+block: Commons
+strand: character
 duty: optional
 covers: [row_mama]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Gespräch mit Mama Odalys am Herd
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach dem Mittagessen steht Odalys an einem Topf, „that could comfortably contain a person“. Rowan fragt nach ihrer Geschichte, bietet Hilfe beim Abwasch an oder lässt sich erklären, wer auf der Reihe wohnt.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Erreichbar über `isle_odalys` (einmal nach dem Mittagessen, `isle_odalys_asked`; ohne Mittagessen auch nach 14:00).
+- Frage nach ihr (Odalys +2): zwölf Jahre an diesem Herd („The left burner and I are not on speaking terms.“), davor die Küchen an der Küstenstraße, davor „the old country, but I do not talk about that before supper“.
+- Hilfe angeboten (Odalys +3, 20 Minuten): Rowan wäscht und schält; sie sagt ihm, er halte das Messer „like you are angry at the onion“, und zeigt ihm, wie es besser geht. Odalys weiß nun, dass Rowan nicht kochen kann, aber hilft.
+- Frage nach der Reihe: „Eighteen. Six bungalows' worth. Every one of them mine.“ Über Nathan: „He is the most noise. It is different.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Gemütlich und anekdotisch; Odalys' Zuneigung zeigt sich im Kommandieren.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- „The old country“: Odalys' Herkunft, erzählt nur „after supper“.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

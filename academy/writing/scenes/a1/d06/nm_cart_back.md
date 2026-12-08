@@ -1,28 +1,31 @@
 ---
 id: nm_cart_back
-title: TODO
+title: Mit dem Karren zurück zur Akademie
 day: 6
 time: 
-block: 
+block: Night Market
 strand: spine
 duty: optional
+thread: night-market
 covers: [nm_cart_back]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Mit dem Karren zurück zur Akademie
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Über die Stelle „Cart back to the Academy“ in der Main Street (Tag 6, 12:15–21:31) fährt Rowan vorzeitig zurück: Er wartet auf den nächsten Halb-Stunden-Karren, fährt 20 Minuten bergauf und wird am Tor abgehakt. Nach 20:30 führt die Stelle stattdessen direkt in `nm_last_cart`.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Rückkarren fahren ab Main Street zur halben Stunde; Rowan wartet ggf. auf den Kirchenstufen. Fahrt 20 Minuten, Ziel `main_gate`; der Pförtner hakt den Namen ab, ohne aufzusehen.
+- Diese Fassung setzt keine Flags; wer so früh heimfährt, erlebt die Abendbeats des Marktes nicht (außer er fährt abends erneut hinunter).
+- Ab 20:31 wird stattdessen die Szene des letzten Karrens gespielt (`nm_last_cart`, Uhr springt auf 21:30).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Reine Überleitung, zwei Sätze Stimmung (Dächer und Möwen, die hinter dem Karren kleiner werden).
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

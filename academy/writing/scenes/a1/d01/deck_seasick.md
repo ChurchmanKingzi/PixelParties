@@ -1,28 +1,30 @@
 ---
 id: deck_seasick
-title: TODO
+title: Seekrankheit spielen
 day: 1
 time: 
-block: 
+block: Fähre
 strand: spine
 duty: optional
 covers: [deck_seasick]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Seekrankheit spielen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan, der die ganze Überfahrt nicht seekrank war, spielt es probehalber an der Leereling; eine Möwe durchschaut ihn sofort.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Rowan war auf der gesamten Überfahrt nicht seekrank.
+- Mit Nathan: Er hält es für echt („get a bucket!“); Baylee: „He is not.“ – „He's doing a very GOOD seasick!“
+- Keine Flags, keine Folgen.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Reine Albernheit, Slapstick in drei Zeilen; Rowans trockene Selbstironie („Not even the birds are fooled.“).
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,40 @@
 ---
 id: meet_rana
-title: TODO
+title: Rana auf der Eisentreppe
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Brücke)
 strand: character
 duty: optional
 covers: [ferry_rana, deck_rana, chat_rana, isle_rana, chal_rana]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Rana auf der Eisentreppe
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Oben an der Eisentreppe vor dem Steuerhaus sitzt eine Blonde mit zwei Zöpfen und roten Schleifen, sagt „No.“ bevor Rowan etwas fragt, und lässt ihn – wenn er nicht drängt – zwei Stufen tiefer sitzen; sie spricht Abels Witz-Pointe leise mit und sagt, sie sei selbst „a word on a list“ gewesen. Später an Bord oder auf der Insel: schweigend daneben sitzen, Collar-Nieten, Bungalow, Deck (über `answer_rana`); auf der Insel sitzt sie auf dem letzten Felsen der Bucht, nach den Placements redet sie knapp über „Repeating year“ und das Spiel gegen Rowan. Eine Herausforderung vor den Domes lehnt sie immer ab.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aussehen (Kanon): zwei lange blonde Zöpfe mit großen roten Schleifen, schwarzer Nagellack, abgekaut; grauer Collar mit winzigen Silbernieten in exakt gleichem Abstand. Sitzt so weit weg von allen wie möglich (`rana_x_sits_apart`).
+- Name nur „Rana. That's all you get.“ – Nachname kommt hier nicht vor. Rowan lernt sie kennen (`met_rana`) auf jedem Fährpfad, spätestens auf der Insel („You're Vance. They read you out last.“).
+- Drängt Rowan mit „everybody else is down there making friends“, ist sie verletzt (`rana_pressed`, Aff −2), die Szene bricht ab; bei Wiederkehr kann Rowan sich knapp entschuldigen (`rana_apologised`, „You said it straight. Most people make a speech.“). Geht Rowan auf ihr Geheiß, warnt sie vor der losen dritten Stufe (`rana_left_first`).
+- Ohne Drängen/Weggehen: Abel erzählt im Steuerhaus Witz Nr. 4, Rana sagt „Only the once“ vor ihm (`rana_knew_joke`, Rowan weiß `rana_x_knows_abel_jokes`); „He does one every half-hour.“ Dann kennt sie Rowan als „Vance, R. Bottom of the list, in ink. No jacket.“ (Rana weiß `rowan_x_wildcard`, `rowan_x_no_jacket`) und will das Wort nicht sagen: „I've been a word on a list.“ – und bricht ab (`rana_list_word`, Rowan weiß `rana_x_word_on_list`, nicht welches Wort).
+- `chat_rana` (an Bord): Sie beobachtet in Wahrheit ein Spiel zweier Jungen auf dem Vordeck, 30 Fuß tiefer, und liest es aus Kartenrücken und Ellbogen (`rana_x_reads_games`, `rana_3`: kaut Nägel bei fremden Spielen, nicht bei eigenen). Sie mag die Insel, weil sie „far away from everything“ ist (`rana_x_far_away`). Sie wohnt in Bungalow 3, Rowan in 7 („four doors off. Good.“; `rana_x_dorm`, Rana weiß `rowan_x_bungalow7`). Die Nieten hat sie selbst gesetzt: „Four millimeters apart. An awl, and the back of a spoon“, mittlere zuerst; „They said the collar had to be gray. Nobody said it had to be *plain*.“ Nach drei Themen: „That's enough. Don't push it.“ (`chat_rana_done`).
+- An Land (Fassung von `chat_rana`): sie schneidet drei Karten nach der Eröffnung, die nicht kam („It was in there. It just didn't come when it was asked.“).
+- Insel (`isle_rana`): letzter flacher schwarzer Felsen am Westende der Bucht, bleibt bei Flut trocken. Bungalow 3: eine Mitbewohnerin redet durch Wände (redete zehn Minuten über Kaninchen mit ihrem Laken), die andere hat statt auszupacken einen Stundenplan geschrieben; Rana hat ein Laken um ihr Bett gehängt (`rana_x_hung_sheet`; laut Katalog Inya und Livvie). Vor den Placements: „Domes are at half one. Don't be early.“ Kennt sie das Wort-Gespräch, sagt sie: „They said it. On the Quad, out loud …“.
+- Nach den Placements: „'Repeating year.' She read it out like a seat number.“ (`rana_said_repeating`, Rowan weiß `rana_1`: einzige Zurückgestellte des Vorjahrs). Hat Rowan das Placement gegen sie gewonnen, fragt sie, wer ihm gesagt habe, den Locust drei Züge zu halten; sonst „don't tell me it was close“ – bei Lob der Liste erfährt sie, dass Rowans Hände zitterten (`rowan_x_hands_shake`).
+- Herausforderung (`chal_rana`): lehnt vor den Placements grundsätzlich ab – „You play a game before your game, you take that one in with you.“ (`chal_rana_no`, `rana_x_no_game_before`).
+- Läuft Nathan mit, lobt er ihre roten Schleifen; Baylee bremst ihn (Rana +1 zu Baylee).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Stachelig, karg, mit sehr trockener Komik in Ranas Einwortsätzen; die Szene lebt vom Schweigen, das Rowan aushält. Rana trägt sie, jede Wärme kommt verspätet und wird sofort zurückgenommen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Welches „Wort auf einer Liste“ Rana war (Zurückstellung) – bleibt hinter ihrer Abwehr.
+- Das Laken in Bungalow 3, die Mitbewohnerinnen (Inya, Livvie).
+- Rana liest fremde Spiele von oben – künftige Zuschau-Szenen.
+- Spiel gegen Rana erst nach den Placements („Ask me another day“).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

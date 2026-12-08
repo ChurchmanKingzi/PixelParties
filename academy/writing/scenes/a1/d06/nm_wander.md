@@ -1,28 +1,30 @@
 ---
 id: nm_wander
-title: TODO
+title: Über den Markt schlendern
 day: 6
-time: 
-block: 
+time: "18:00"
+block: Night Market
 strand: spine
 duty: optional
+thread: night-market
 covers: [nm_wander]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Über den Markt schlendern
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Über die Stelle „Wander the stalls“ (Tag 6, 18:00–22:30) streift Rowan über den Markt; der Text hängt von der Uhrzeit ab: vor 19:30 Aufbau-Gerüche, bis 21:00 Trixie reglos unter einer Laterne voller Motten, danach Abbau und die Kirchturmuhr.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Drei Zeitfassungen, beliebig oft (15 Minuten): bis 19:29 Rauch, Zucker, heißes Öl, „somebody's grandmother selling string“; 19:30–20:59 spielt die Kapelle ihre erste Melodie zum dritten Mal, jede Laterne hat ihre Mottenwolke, Trixie steht still mit erhobenem Gesicht darunter; ab 21:00 zählen Standbesitzer Münzen, die Grills sind Glut, oben schlägt gleich die Kirchturmuhr.
+- Setzt `nm_town_day6`; sonst keine Wirkung.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Atmosphärische Füllszene, zwei bis drei Sätze, ruhig.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

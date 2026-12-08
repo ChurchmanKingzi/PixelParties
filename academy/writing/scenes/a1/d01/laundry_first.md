@@ -1,28 +1,30 @@
 ---
 id: laundry_first
-title: TODO
+title: Bungalow 8, die Waschküche (nicht eingebunden)
 day: 1
-time: "11:00"
-block: 
-strand: spine
+time: 
+block: Commons
+strand: character
 duty: optional
 covers: [laundry_first]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Bungalow 8, die Waschküche (nicht eingebunden)
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan betritt zum ersten Mal Bungalow 8, die Waschküche der Commons, und fühlt sich zwischen Waschmaschinen wie bei Tante Dee zu Hause. Die Szene ist im Code vorhanden, wird aber nirgends mehr aufgerufen (Spielgestalter 7.12.2026: keine „Establishing Shots“).
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- **Derzeit von keinem Pfad aus erreichbar**: kein Aufruf in `src/`; der Ort `commons_laundry` hat nur die Aktion `laundry_fold`. Nichts aus dieser Szene darf als bekannt vorausgesetzt werden.
+- Inhalt (falls wieder eingebunden): vier Waschmaschinen, drei Trockner, ein in der Mitte blank gewetzter Falttisch; Kreide-Plan an der Tür „BUNGALOW 2: MON. BUNGALOW 3: TUE.“, darunter „BUNGALOW 5: WHENEVER TOMI SAYS“, zweimal durchgestrichen (lehrt `tomi_x_bungalow5`).
+- Rowan: „Two weeks and an ocean away from Aunt Dee's, and here it is again.“ Er kennt jede Maschine im Raum.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Leise, heimelig, ein Gedanke Rowans über Vertrautes in der Fremde.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine (Szene ruht; bei Wiederaufnahme die Wissenseinträge prüfen)
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,38 @@
 ---
 id: meet_cas
-title: TODO
+title: Cas kommentiert das Heck
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Heck)
 strand: character
 duty: optional
 covers: [ferry_cas, chat_cas, isle_cas, chal_cas]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Cas kommentiert das Heck
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Flaggenstock kommentiert Cas Abernathy das Achterdeck in ein Mikrofon, das an nichts angeschlossen ist – gerade Ashtons Rosenzeilen an Jessica –, nimmt Rowan als „newcomer … walking straight up to the commentary position“ auf und gesteht einen eigenen Fehler: die beiden haben eine Vorgeschichte. Im Gespräch kommt hinter der Radiostimme ein langsamerer Cas hervor (Weltfinale, Schleuse am Fluss, Mitbewohner). Auf dem Quad sitzt er am Brunnenrand, kommentiert den ersten Tag und fürchtet, sein Placement ohne Mikrofon spielen zu müssen; vor den Placements spielt er gern – mit Live-Kommentar.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aussehen (Kanon): welliges dunkles Haar, langer gestreifter Schal, schwarzer Auxiliary-Blazer mit blauem Kragen, Ansteckmikrofon, dessen Kabel im Schal endet (`cas_2`); übergibt mit offener Hand an einen unsichtbaren Kollegen; kommentiert alles (`cas_1`), auch eigene Fehler (`cas_habit`). Caspian Abernathy, „Cas, off air“, Auxiliary track, Rare Hall, Zimmer 103 (`cas_x_commentary_track`, `cas_x_rare_hall`). Rowan lernt ihn kennen (`met_cas`), an Bord oder am Brunnen des Quad.
+- Cas weiß `rowan_x_no_jacket`; weiß das Schiff vom Wildcard (`told_wildcard`/`ship_knows_wildcard`), auch `rowan_x_wildcard`. `cas_heard` (wirkt in `meet_jessica`).
+- Cas hatte Ashton/Jessica eine Stunde lang als ersten Annäherungsversuch kommentiert, bis Jessica Ashtons Vornamen sagte (`cas_said_history`). Kennt Rowan die Geschichte, kann er sie Cas erzählen (Cas weiß `jessica_x_dated_ashton`, `jessica_x_ended_by_letter`; „I shan't put it out on air. That's theirs.“). Bittet Rowan ihn, die beiden auszulassen, wird er leiser („like snooker“).
+- Status-Kommentar: Hat Rowan Ashton zum „sentence“ geraten (`ashton_advised`), meldet Cas, Ashton komponiere etwas und habe die Rose einmal abgelegt. Die Frau unter dem Sonnenschirm (Victoria) hat sich seit dem Ablegen nicht bewegt.
+- `chat_cas`: Er will eines Tages ein Weltfinale kommentieren (`cas_x_world_final`). Mit Mikrofon weiß er, wofür seine Stimme da ist; ohne muss er erst entscheiden, was er sagt, und das dauert (`cas_7`); „Just talk normally“ kränkt ihn (`cas_dislike_5`). Aufgewachsen an einer Schleuse an einem großen Fluss, die sein Vater hält; kommentiert Boote seit er sechs ist, für Enten, sein Vater hörte heimlich zu („bit wide, was she?“, `cas_6`, `cas_x_dad_listened`). Sein Deck: Boote, eine Regatta, „Nobody dies. Somebody wins a little cup.“ (`cas_4`). Die Fähre ist das Größte, was er je kommentiert hat („she's making good way“, `cas_like_3`).
+- Mitbewohner laut Brief „Okonjo, R.“ (`cas_x_roommate_rafa`); er hat einen Matrosen namens Ron falsch begrüßt. Kennt Rowan Rafa, identifiziert er ihn (Cas weiß `rafa_4`). Cas wünscht sich jemanden, „who doesn't mind noise“; „He'll get used to it“ trifft ihn (Aff −1).
+- Insel (`isle_cas`, Brunnenrand auf dem Quad): Rafa hat vierzig Gläser Gewürze und ein Hemd ausgepackt (`rafa_3`); Cas fragte ihn ohne Radiostimme, ob ihn das Kommentieren stört – „You talk, I cook, we'll see who gets tired.“ (Cas +1 zu Rafa). Er muss sein Placement ohne Mikrofon spielen und fürchtet die Stille (`cas_x_dreads_quiet_duel`); Rowans „Call it for me afterwards“ ist eine Verabredung (`isle_cas_booked`, „I've written it on my hand“). Vor den Placements kennt Cas `rowan_x_first_table`, danach `rowan_x_placement_record`.
+- Herausforderung (`chal_cas`, bis 13:00): nimmt an, kommentiert beide Seiten, mit Buchung die letzten drei Züge ohne Stimme; nach dem Spiel stottert er leicht („G-good game. Really.“).
+- Nathan (falls dabei): „Do ME walking!“ – „All enthusiasm, very little brake.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Sanfte Sportreporter-Komik in voller Baritonlage, im Wechsel mit kurzen, langsamen, verletzlichen Sätzen ohne Stimme. Cas trägt die Szene; Rowan ist Gast in der Kabine und wird belohnt, wenn er auf die langsame Antwort wartet.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Die „Buchung“: Cas will Rowan sein Placement nachkommentieren (`isle_cas_booked`).
+- Cas und Rafa als Mitbewohner (Rare Hall 103).
+- Weltfinale; Cas' Vater an der Schleuse.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

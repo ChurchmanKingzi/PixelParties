@@ -1,28 +1,32 @@
 ---
 id: teobalt_stapler
-title: TODO
+title: Teobalts Tacker kommt zurück
 day: 1
 time: "08:00"
-block: 
-strand: spine
+block: Fähre (Brücke)
+strand: character
 duty: optional
 covers: [teobalt_stapler]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Teobalts Tacker kommt zurück
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Unterszene von `meet_teobalt`: Rowan gibt Teobalt den schweren türkisfarbenen Tacker zurück, den er in der Lounge hinter einem Seesack gefunden hat. Teobalt, der ihn für gestohlen hielt und eine Verdächtigenliste geführt hat, ist erleichtert („You are not on it. You have never been on it.“), weiht Rowan in Punkt drei ein – die unbeanspruchte Tuba – und zahlt zehn Smug Coins Finderlohn.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur, wenn Rowan den Tacker gefunden hat (`found_stapler` aus `lounge_benches`) und ihn noch nicht zurückgegeben hat.
+- Der Tacker: schwer, türkis (teal), mit Teobalts Namen schabloniert; auf dem Sockel die Anweisung, nichts zu tackern („The instruction is there because of a history.“). Seit dem Hafen verschwunden; Teobalt hatte ihn als gestohlen geführt (`teobalt_x_stapler`). Ohne vorherige Liste hatte er noch niemandem davon erzählt.
+- Erzählt Rowan, er lag hinter einem Seesack in der Lounge „with a sock“, notiert Teobalt die Socke; er ist erleichtert, dass auf diesem Schiff niemand etwas genommen hat.
+- Punkt drei: jemand ist mit einer Tuba an Bord gekommen, niemand beansprucht sie („A thing nobody owns is a thing nobody will collect.“; Rowan weiß `teobalt_x_tuba`, falls nicht schon aus `chat_teobalt`).
+- Immer: Gegenstand „Teobalt's stapler“ geht an Teobalt zurück, Rowan erhält 10 Smug Coins aus einem nicht neuen Umschlag „FINDER'S FEES“; `stapler_returned`, `teobalt_tuba_quest`, Teobalt Aff +4. Auf der Liste steht Punkt zwei danach in Violett (gelöst).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Klein, gerührt-pedantisch; Teobalt ringt kurz um Worte und rettet sich in Notizen. Er trägt die Szene.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Tuba-Auftrag (`teobalt_tuba_quest`): Besitzer der Tuba finden.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

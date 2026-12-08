@@ -1,28 +1,37 @@
 ---
 id: table_inya_vs_gideon
-title: TODO
+title: Inya gegen Gideon
 day: 1
-time: "09:00"
-block: 
+time: 
+block: Fähre (Lounge)
 strand: spine
-duty: optional
+duty: branch
+thread: ferry-table
 covers: [table_inya_vs_gideon]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Inya gegen Gideon
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Inya hat sich ihren Platz verdient (durch einen Sieg über Rowan oder durch seine Fürsprache) und spielt Gideon um die vier Koffer, Rowan zwei Bänke entfernt. Kennt sie Gideons Geheimnis – nie zuerst angreifen –, wartet sie ihn aus und gewinnt mit einer Kette von Bunny Bombs; sonst greift sie in Zug eins an, läuft in seinen Konter und verliert.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Erreichbar nach Rowans Niederlage gegen Inya (`table_rowan_vs_inya`) oder nach erfolgreicher Fürsprache (`table_vouch`, `inya_qualified`).
+- Inya quadriert ihr Deck zweimal, „as if she had learned that from watching him“.
+- Rowans Wahl vorher: Gideons Spielweise verraten (nur mit `saw_counter` oder wenn er es ihr schon gesagt hat: „He never attacks first … Make him come to you.“; Inya erfährt Gideons Stil, `inya_has_tip`, Inya +3), zu Geduld raten (`told_inya_patience`, +1) oder Glück wünschen („I don't need luck. …Thanks.“, +1).
+- Der Ausgang hängt allein an `inya_has_tip`:
+  - Mit Tipp (`ferry_inya_won`, Inya +5): Inya baut eine Wand aus Hasen und greift nicht an, bis Gideon in Zug neun ungeduldig zuerst angreift; ihr Konter mit Bunny Bombs lässt die Lichter flackern. Gideon: „…How interesting.“ und sieht dabei Rowan an – er vermutet, dass Rowan ihr den Tipp gab. Inya: „Rude. Accurate.“ / „Four cases, Pryce.“ Gideon zieht ohne Aufhebens die Jacke aus und sucht sein Gepäck; er muss Inyas Gepäck tragen. Gideon hält Inya seither für jemanden, der ihn am eigenen Tisch ausgewartet hat (+1). Nathan: „THE LITTLE ONE!“
+  - Ohne Tipp (`ferry_inya_lost`): Inya greift in Zug eins an, Gideons Konter in Zug drei und fünf; Rowan lernt Gideons Stil durch Zusehen. „Four cases. The Spectral Tower. Do try to keep up.“ Inya weint nicht, verlässt wortlos den Salon Richtung Vorderdeck; sie muss Gideons vier Koffer tragen und grollt ihm (−1). Hat Rowan zuvor gegen sie verloren, denkt er, dass sie sich den Platz fair verdient und vor allen verloren hat.
+- Zeugen: Rowan, Gideon, Inya, Tomi, Anni, Magnus, Junho, Eloise, Noor, Livvie (bei Sieg auch Nathan). `table_resolved` → `table_payout`; ~25 Minuten.
+- `told_inya_patience` ändert den Spielausgang nicht (wird erst in `ferry_docks` gelesen).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Rowan als Zuschauer mit Herzklopfen; langsame, zählende Prosa (Zug drei, vier, fünf) bis zum Umschlag. Sieg laut und zittrig, Niederlage still und würdevoll.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Bei `ferry_inya_won` trägt Gideon Inyas Duffel (mit Hase am Reißverschluss) durch die Cove (Rückgriff `isle_gideon`); Gideon ahnt, dass Rowan geholfen hat (`rowan_x_tipped_inya`).
+- Bei `ferry_inya_lost` trägt Inya die vier Koffer allein zum Tower und lässt keinen Träger helfen (`isle_gideon`); laut Bibel Folgen ab Tag 3 (Inya meidet weiße Kragen).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,34 @@
 ---
 id: freya_open
-title: TODO
-day: 4
+title: Das offene Geheimnis am Commons-Tisch
+day: 8-26
 time: "18:00"
-block: 
+block: Abendessen
 strand: side
 duty: optional
+thread: freya-nights
 covers: [freya_open]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Das offene Geheimnis am Commons-Tisch
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Beim Abendessen fragt Trixie vor dem ganzen Tisch, ob Rowan jetzt bei ihnen wohnt, "for the honey rota"; Freya bestätigt seelenruhig, dass er manchmal übernachtet, und lenkt auf Heddas Krabbe ab. Rowan steht dazu, zuckt die Schultern oder wird rot.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Auslöser: im Abendessen ab Tag 4 eingehängt, faktisch frühestens Tag 8; nur wenn FOPEN (mindestens drei Nächte und Flirt-Stufe 3; mit `freya_porch_only` erst ab sechs Nächten) oder direkt aus `freya_public` (`freya_open_pub`). Setzt `freya_open_secret`.
+- Ab jetzt wissen alle am Commons-Tisch, dass Rowan manchmal bei Freya schläft (Zeugen Hedda, Trixie, Mama Odalys, Nathan, Baylee; `rowan_x_slept_with_freya`). Freya: "He sleeps over, sometimes. It is very casual and extremely good." und "the least interesting thing at this table".
+- Trixie führt eine Honig-Rota für Bungalow 2. Hedda hat schon mehrmals draußen geschlafen, "for MOTHS". Mit `met_tomi`: Tomi hatte darauf gewettet ("I had this week. Friend price") und weiß es.
+- Wahlen: dazu stehen ("It's true … casual") → ruhige Hände, Freya +1; Salz verlangen → "Cold. Very cold. You are learning from the north."; rot werden → Freya rettet ihn mit Mamas Eintopf.
+- Mit `freya_nathan_secret`: Nathan bricht vor Erleichterung zusammen, musste "Motten mögen" und hat ein Mottenbuch gekauft ("It's a good book." – Baylee). Er darf jetzt offen darüber reden.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Tischkomödie mit Pointe: neunzehn Leute hören auf zu kauen, Freya völlig unbeeindruckt, Nathans Erleichterung als Schlussgag.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Romance-Stränge (Pippa, Fiona, Marit, Inya) sollen `freya_open_secret` lesen: Gerede, Eifersucht.
+- Nathans lautes "How's FREYA?" in späteren Morgen (bereits in `freya_night_again`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

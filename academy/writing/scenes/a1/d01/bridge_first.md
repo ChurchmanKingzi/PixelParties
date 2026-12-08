@@ -1,28 +1,31 @@
 ---
 id: bridge_first
-title: TODO
+title: Erster Blick ins Ruderhaus
 day: 1
 time: 
-block: 
+block: Fähre
 strand: spine
 duty: optional
 covers: [bridge_first]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Erster Blick ins Ruderhaus
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan steigt die Eisentreppe zur Brückennock hinauf und blickt durch die offene Tür ins Ruderhaus, wo ein Mann mit blauer Melone am Steuer steht und redet, ohne sich umzudrehen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Brückennock: Seilreling, Messingglocke, Rettungsring, Feueraxt in rotem Rahmen neben einem Klemmbrett (die Passagierliste, vgl. `bridge_list`).
+- Ruderhaus: Tür auf dem Haken offen, Messing und poliertes Holz, großes Speichenrad auf rotem Teppich, zwei Reihen Anzeigen, ein Kartentisch; durch die Frontfenster die Insel voraus mit Rauchfaden.
+- Am Steuer ein Mann in marineblauem Anzug und blauer Melone (der Kapitän, hier noch ohne Namen; Kapitän Stroud), der spricht, ohne sich umzudrehen.
+- Von der Nock aus sieht man das ganze Schiff (führt zu `bridge_overlook`). Einmalige Einführungsszene des Orts.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurze, bildreiche Ortsbeschreibung, neugierig und ruhig.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Das Gespräch mit dem Kapitän am Steuer (Nathan: „the captain lets you look at the steering wheel if you ask nice“).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

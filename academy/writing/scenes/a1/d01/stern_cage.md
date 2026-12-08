@@ -1,28 +1,32 @@
 ---
 id: stern_cage
-title: TODO
+title: Der Gepäckkäfig am Heck
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre
 strand: spine
 duty: optional
 covers: [stern_cage]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Der Gepäckkäfig am Heck
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan liest die Anhänger im Gepäckkäfig am Heck und findet ganz unten seine eigene Reisetasche mit einer Nachricht von Aunt Dee.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Im Käfig: Koffer, Reisetaschen und „one inexplicable tuba“; jedes Stück mit handgeschriebenem Papieranhänger.
+- Anhänger (Kanon): „HALVORSEN B. — FRAGILE“ (Baylee; großer Hartschalenkoffer, vermutlich nichts Zerbrechliches darin); „WHISPER N. — OPEN ME AND DIE“ (Nathan; ramponierte Tasche, darunter in anderer Handschrift „*please don't*“, `nathan_x_duffel_label`); „CAPULET V. — HANDLE WITH GRACE“ (Victoria); „LUND P. — CAMERA, DON'T.“ (Pippa, `pippa_x_camera`); „THANA O. — one small bag, tied twice“ (Livvie, `livvie_x_one_small_bag`).
+- Rowans eigene Tasche liegt ganz unten, durchgesackt; Anhänger in Aunt Dees Handschrift: „ROWAN — CALL HER WHEN YOU LAND.“ Rowan nimmt sich vor, sie anzurufen, „the minute I know what to say“. Setzt `found_duffel`.
+- Mit Nathan: „Which one is ours?“; Baylee: „No.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Leise Komik über die Anhänger, dann ein kurzer warmer, etwas wehmütiger Moment mit Aunt Dee.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Rowans Versprechen, Aunt Dee nach der Landung anzurufen.
+- Die Tuba im Gepäckkäfig (Besitzer unbekannt).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,37 @@
 ---
 id: isle_freddie
-title: TODO
+title: Freddie und der Einsiedlerkrebs
 day: 1
-time: "10:40"
-block: 
-strand: spine
+time: "11:00"
+block: Insel (Commons)
+strand: character
 duty: optional
 covers: [isle_freddie]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Freddie und der Einsiedlerkrebs
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+In den Untiefen hinter der Bungalowreihe taucht Freddie mit einem Einsiedlerkrebs in den Händen auf und legt ihn Rowan in die Hand (wenn er will). Sie zeichnet ihn, schwärmt von ihrer Suite im Spectral Tower mit eckigem Terrassenpool, den sie gegen die Bucht eintauscht, und spürt Sunnys Zählen im Nacken. Kennt Rowan sie noch nicht, stellt sie sich hier vor; vor den Placements ist danach eine Herausforderung möglich (eigene Karte `chal_freddie`).
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ort: Untiefen der Commons-Bucht hinter der Bungalowreihe; Freddies goldener Blazer hängt an einem Bungalowpfahl über der Flutlinie. Zeitraum: Tag 1 nach dem Auspacken bis 18:00 (nicht während der Placements).
+- Ohne frühere Begegnung stellt sie sich vor: Winifred Camara, Spectral Tower, Game Design; sie weiß `rowan_x_wildcard` (`met_freddie`). Hat Rowan auf der Fähre ihren Blazer gehalten (`freddie_held_jacket`), heißt er „Jacket man“.
+- Der Einsiedlerkrebs lebt unter Bungalow 4 (`freddie_x_hermit_crab`), „Bad-tempered. Lovely.“ Will Rowan ihn nicht halten, ist sie leicht gekränkt (Aff −1). Als Karte: „He moves into whatever's empty.“
+- Suite im Tower: ein Bett, Badewanne „like a rowing boat“, Pool auf der Terrasse „with *corners*“ – darum schwimmt sie hinter den Commons. Nach `chat_freddie_1`: sie hat vier Regale, auf jedem eine Muschel.
+- Ist Freddie beim Anlegen vom Heck gesprungen (`freddie_jumped`): Kapitän Abel hat ihr Regulation 401 vorgehalten (`freddie_x_reg_401`, „It really is very short.“).
+- Hat Rowan auf der Fähre beim Inselumschwimmen zugesagt (`freddie_swim_in`): von der Reihe aus wirkt die Insel größer – „two days, and we take sandwiches“.
+- Sunny am Strand zählt ihre Tauchzeit; Freddie bleibt absichtlich jedes Mal länger unten (`freddie_x_long_breath`).
+- Danach `isle_freddie_done`; beim zweiten Besuch: eine Seegurke, die sie Rowan nicht in die Hand gibt.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Hell, nass, verspielt; Freddie trägt die Szene, Rowan ist Zuschauer und Krebs-Halter. Kleine Naturkomik, keine Schwere.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Inselumschwimmung („two days … sandwiches“).
+- „something else down there and it's *bigger*“.
+- Freddie und Sunny: Zählen, Wettschwimmen am nächsten Morgen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

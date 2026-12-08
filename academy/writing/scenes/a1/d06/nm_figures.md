@@ -1,28 +1,31 @@
 ---
 id: nm_figures
-title: TODO
+title: Teobalt und Tavita am Tor
 day: 6
-time: 
-block: 
-strand: spine
+time: "21:40"
+block: Night Market
+strand: character
 duty: optional
+thread: night-market
 covers: [nm_fig_teobalt, nm_fig_tavita]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Teobalt und Tavita am Tor
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach dem Markt stehen zwei Figuren am Haupttor: Teobalt mit dem Ausgangsbuch (21:40–22:00), der die Rückkehrer zählt, und – nur nach dem Fußweg – Tavita mit der Laterne (22:00–22:40), der Rowan ins Bett schickt.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Teobalt (`nm_fig_teobalt`): mit `nm_cart_home` „Forty-one out. Forty-one back, nearly. … I'll wait till ten. Somebody always runs.“; ohne (Rowan kam früh zu Fuß): „You came back on foot. … I'm only counting. Tavita's the one who minds.“
+- Tavita (`nm_fig_tavita`, nur mit `nm_missed_done`): „Bed. … Everyone on my list in their own bed by morning. You are on my list.“ → Rowan weiß `tavita_want`.
+- 41 Leute fuhren am Abend hinunter (Tomi und Teobalt nennen dieselbe Zahl).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Zwei kurze Torwächter-Zeilen, pedantisch (Teobalt) und ruhig-fürsorglich (Tavita).
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

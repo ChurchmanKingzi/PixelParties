@@ -1,28 +1,33 @@
 ---
 id: table_default
-title: TODO
+title: Gideon schließt den Tisch
 day: 1
 time: "10:05"
-block: 
+block: Fähre (Lounge)
 strand: spine
-duty: mandatory
+duty: branch
+thread: ferry-table
 covers: [table_default]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Gideon schließt den Tisch
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Hat bis fünf nach zehn niemand den Tisch entschieden, schließt Gideon ihn: „We dock in half an hour. The table is closed.“ Inya bekommt ihr Spiel nie; ist Rowan in der Lounge, sieht er sie stumm warten und dann wortlos aufs Vorderdeck gehen, sonst hört er es aus zweiter Hand an der Reling.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ereignis 10:05, nur wenn `table_resolved` noch fehlt (Rowan hat sich herausgehalten, ist abgewiesen worden, hat Inya seine Nervosität gestanden oder ist mit seiner Fürsprache gescheitert).
+- In der Lounge: Gideon sieht auf die Uhr, sammelt seine Handschuhe, „Do give my regards to the Commons.“ Inya bleibt mit der Deckbox stehen, bis die Bänke leer sind, steckt sie dann ein und geht aufs Vorderdeck. Inya grollt Gideon dafür (−1).
+- Anderswo an Bord: Rowan erfährt es an der Reling: Tisch um 10:05 geschlossen, das Mädchen mit den grünen Haaren hat nie gespielt, der Buchmacher zahlte niemandem aus.
+- Setzt `ferry_table_denied` und `table_resolved` → `table_payout`.
+- Abweichung zur Bibel: `h_ferry_table.ifIgnored` und AGENDA `d1_table` (09:10) sehen vor, dass Inya ohne Rowan die Wette annimmt, zuerst angreift und verliert; der Code lässt den Tisch stattdessen ungespielt schließen.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Leise Antiklimax: höfliche Kälte von Gideon, Inya als stumme kleine Figur am leeren Tisch; kein Humor.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Inyas unerfülltes Spiel gegen Gideon (`ferry_table_denied`) – spätere Szenen (`meet_inya`, `ferry_docks`, `meet_tomi`) greifen es auf.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

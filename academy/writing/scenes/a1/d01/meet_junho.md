@@ -1,28 +1,39 @@
 ---
 id: meet_junho
-title: TODO
+title: Jun-ho schreibt die Messingplakette neu
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre (Lounge) / Insel vor den Placements
 strand: character
 duty: optional
 covers: [ferry_junho, chat_junho, isle_junho, chal_junho]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Jun-ho schreibt die Messingplakette neu
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Fenster der Lounge nennt Jun-ho Rowan „the edge case“: die Plakette „WINNER STAYS“ sei an diesem Morgen auf vier Arten gelesen worden, und er schreibt sie ungefragt neu. Rowan liest seine Fassung als Betroffener gegen, bekommt dafür eine Notiz über seine Hand an der linken Tasche und kann über Hüllenfarben, Notizen als Freundlichkeit und Jun-hos Zimmerdokument reden. An Land sitzt Jun-ho am Brunnen des Quad und entwirft einen Namensindex für das Ladder-Brett.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Park Jun-ho: goldene Jacke (Game Design), glatt gebügelter blauer Kragen, Rare Hall Zimmer 102; Stylus hinterm Ohr, Tablet, fünf identische Deckboxen in einer geraden Reihe, die er zurechtrückt, obwohl sie gerade sind. Denkt in Versionen und „Patches“ („Patch one: name first, review second.“). Kann Ironie schlecht lesen – „I do better with plainly.“
+- Seine Lesarten der Plakette: Sieger behält den Platz (einzige im Text); wählt den nächsten Gegner; nennt einen Einsatz; nennt eine Bedingung „such as a person on the stairs“. Version vier: „The winner keeps the seat. Whoever has waited longest plays next. Nothing is at stake unless both agree.“
+- Rowans Lektüre: Lücke „Wer hat am längsten gewartet?“ benannt → Version fünf mit „in the order they arrived, which each says aloud“ (`junho_v5`, +3; die Zeile übersteht bis Version neun); „clear“ (+1; zu lang, wird scheitern); „finished“ (+2; ein Wort, das er nirgends an einer Sache findet).
+- Jun-ho weiß, dass Rowan zu den Commons gehört und noch keine Jacke hat. Seine Notiz an Rowan (ablehnbar): Rowan legt die Hand auf die linke Tasche (das Deck), seit dem Outing bzw. seit der Treppe achtmal – Jun-ho weiß von dieser Geste.
+- Ist Nathan dabei: „Can you fix the STAIRS?“, Baylee: „Just the sign, Nathan.“ (beide wissen dann von der neuen Plakette).
+- Später an Bord: Version sieben, kürzer, „I think it is worse“.
+- Langes Gespräch (`chat_junho`): Hüllen nach Funktion – rot entfernt, blau zieht, grün erzeugt Ressourcen, gelb gewinnt, die durchsichtige Box (unklassifiziert) ist die vollste; Karten, die zwei Dinge tun, sind der Fehler im System. Eine genaue Notiz ist für ihn die freundlichste Gabe; seine Mutter führt eine Paukschule, Zeugnisse wurden beim Abendessen vorgelesen („It felt attended to.“). Rowan kann ihm raten, die gute Zeile zuerst zu sagen. Zimmergenosse „a Teobalt“; Jun-ho hat vorab ein gemeinsames Dokument mit Überschriften (Light, Noise, Shelves, Feedback) entworfen. Kennt Rowan Teobalt, erzählt er vom Klemmbrett (`rel_junho_teobalt`). Hat Eloise von den Deckeln erzählt (`eloise_said_lids`): Jun-ho sah ihr Bild lange an, hatte keine Notizen – zum ersten Mal – und schraubte die Deckel zu.
+- An Land (`isle_junho`, Quad-Brunnen: Bronzefigur, die Bronzekarten wirft): Plakette Version neun, auf der Gangway dem Kapitän übergeben („He said 'right', and put it in his pocket.“). Das Ladder-Brett unter dem Uhrturm zeigt 106 Namen der oberen Jahrgänge nach Rang; morgen früh kommt der erste Jahrgang dazu, 144. Jun-ho entwirft einen Index nach Nachnamen. Er war nie am Ende einer Liste und findet das erholsam. Teobalt Fullington gab das Zimmerdokument binnen einer Stunde mit elf nummerierten Kommentaren zurück – „I have never been so content.“ Rowan wurde beim Appell verlesen („Vance, from the roll call“; „Like a full stop“).
+- `chal_junho` (bis 13:00, einmal): spielt mit der aktuellen Version seines Decks (die anderen vier Boxen sind ältere Versionen) auf einem gefalteten Taschentuch.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Präzise, freundlich-sachliche Komik aus Jun-hos technischer Sprache für Gefühle; kurze Momente echter Verletzlichkeit (Paukschule, „Him also“). Ruhiges Tempo; Jun-ho trägt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Die neue Plakette liegt beim Kapitän in der Tasche.
+- Jun-hos Namensindex für das Ladder-Brett (nicht eingereicht).
+- Jun-hos „no notes“ zu Eloises Bild; Beziehung zu Teobalt (`rel_junho_teobalt`).
+- Ob Rowan seine Hand-an-der-Tasche-Geste ablegt.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

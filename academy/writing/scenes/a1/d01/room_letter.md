@@ -1,28 +1,32 @@
 ---
 id: room_letter
-title: TODO
+title: Tante Dees Brief
 day: 1
 time: 
-block: 
-strand: spine
+block: Commons
+strand: character
 duty: optional
 covers: [room_letter]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Tante Dees Brief
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan öffnet den Brief aus seiner Truhe. Tante Dee ist stolz, macht ihm Mut für den „echten Tisch“ und erinnert ihn ans Anrufen; Rowan muss beim zweiten Lesen kurz an den Ventilator schauen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aktion „Open Aunt Dee's letter“ in `commons_room`, Tag 1, erst nach dem Auspacken (`unpacked_done`), einmalig (`read_letter`), 10 Minuten.
+- Hellblauer Umschlag; Dees Handschrift steigt bergauf.
+- Inhalt: Sie hat jedem Kunden im Waschsalon erzählt, dass Rowan angenommen ist. „A card on a table is the same card it is on a screen. It is the people who are different.“ Rowan habe „the second kind of courage already“. Er soll anrufen, wenn er gelandet ist, oder schreiben, „Eat something green“. Die Trockner werden kaputtgehen, „I will handle it“.
+- P.S.: Die Süßigkeiten unten im Seesack, „Don't tell your Uncle Marcus. He thinks they're for him.“ (Onkel Marcus existiert.)
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Zärtlich, komisch-unsentimental im Brief, gerührt bei Rowan; keine großen Gesten.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Rowan soll Tante Dee anrufen oder schreiben (das Handy hat einen Balken).
+- Onkel Marcus.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

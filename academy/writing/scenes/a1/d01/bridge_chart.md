@@ -1,28 +1,31 @@
 ---
 id: bridge_chart
-title: TODO
+title: Die Seekarte auf dem Kartentisch
 day: 1
 time: 
-block: 
+block: Fähre
 strand: spine
 duty: optional
 covers: [bridge_chart]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die Seekarte auf dem Kartentisch
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan betrachtet die Seekarte im Ruderhaus: die Insel als stumpfes Oval mit Vulkan, Pier im Süden, Stadt an der Bucht und eine gepunktete Linie an der Nordküste mit der Aufschrift „DO NOT“.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Die Karte wird von einem angeschlagenen Becher „WORLD'S OKAYEST CAPTAIN“ beschwert.
+- Inselgeografie (Kanon): grobes, stumpfes Oval, Vulkan in der Mitte, Pier an der Südküste, Bucht mit der Stadt an ihrer Westseite; gepunktete Linie um die Nordküste, in sehr alter Handschrift beschriftet „DO NOT“.
+- Eingezeichnet: kleines Boot an der Südseite direkt am Pier, „*tie up 10.40*“.
+- Mit Nathan: „That little dot is US!“; Baylee: „That is a pin.“ – „It's a very GOOD pin!“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurze, verschmitzte Entdeckungsszene; die Warnung „DO NOT“ wird beiläufig, ohne Kommentar gesetzt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Die Nordküste mit „DO NOT“ – Andeutung eines verbotenen Gebiets (North Shore), später aufzugreifen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

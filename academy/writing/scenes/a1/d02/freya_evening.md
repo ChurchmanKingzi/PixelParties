@@ -1,28 +1,43 @@
 ---
 id: freya_evening
-title: TODO
-day: 2
-time: "18:00"
-block: 
+title: Freyas Abende auf der Veranda von Bungalow 2
+day: 2-26
+time: "22:00"
+block: Abend
 strand: side
 duty: optional
+thread: freya-nights
 covers: [freya_evening, freya_visit1, freya_visit2, freya_blink, freya_visit3, freya_again, freya_night_again]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Freyas Abende auf der Veranda von Bungalow 2
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Ab Tag 2 kann Rowan Freya jeden Abend ab 22:00 auf der Veranda bzw. den Hinterstufen von Bungalow 2 besuchen (ein Besuch pro Abend; am Truth-or-Dare-Abend, Tag 3, ist sie nicht da). Besuch 1: Flirt, Anisschnaps, Heddas Motten-Lampe; Besuch 2: Starr-Spiel bei Kerze und die Frage nach einem Gutenachtkuss; Besuch 3: ausdrückliche Einladung über Nacht (nach einem Nein zum Kuss stattdessen ein Freundschaftsabend). Danach wiederkehrende Abende (`freya_again`) mit Flirt-Stufen, Nachfragen und Bremse, nach einer ersten Nacht auch weitere Nächte (`freya_night_again`).
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- **Verteilung:** ohne `freya_v1` → Besuch 1; Route committed und noch kein `freya_stepped_back` → `freya_step_back`; ohne FHOLD → Besuch 2, dann 3; sonst `freya_again`. Zweiter Besuch am selben Abend: "Twice in one evening, Rowan? … Come tomorrow." Vor 18:00 schläft sie unter dem Buch ("wicked by ten", mit `freya_said_wicked`).
+- **FHOLD** (Route committed oder Kandidatin aus Truth or Dare noch offen): nur Besuch 1 und `freya_again` auf Stufe 1; kein Kuss, keine Einladung, kein Nachfragen, keine Nacht-Angebote. Mit committed Route neckt sie mit Blick aufs Date (Name der Partnerin; "I am behaving, Rowan. It is exhausting."), fasst nichts an.
+- **Besuch 1 (`freya_v1`), immer:** Freya wohnt in Bungalow 2 mit Hedda und Trixie. Hedda zählt 40 tote Motten pro Nacht an der Verandalampe, zählt jeden Morgen um 5:30 die Möwen und lässt Freya für jedes Glas eins Wasser trinken. Trixie hat ein Bienenhotel unter der Traufe und verrät, dass Freya den Pfad beobachtet hat ("I was watching the sea. The path was in the way."). Freya hält das splittrige Stufenende für Leute frei, die sie nicht mag, trinkt einen Anisschnaps von zu Hause ("liquorice and bad decisions"), toastet auf Absurdes (Heddas Motten), sagt nach zehn, was sie von jemandem denkt (Rowan: "a good mouth that you do not use enough"), bemerkt seine zitternden Hände und stellt klar: "I flirt because it is fun, and I mean every word. I do not mean anything I have not said." Hedda und Trixie sehen das Flirten.
+- Besuch-1-Wahlen: Lampe aus mit Hedda → `freya_lamp_off` (Hedda +1). Wasser statt Glas → `freya_water` (in `tod_night` gelesen). Ehrliches "no idea how to do this part" → Freya +2.
+- **Besuch 2 (`freya_v2`, Hinterstufen, Kerze im Marmeladenglas):** Freya wettet mit sich selbst und zahlt in Schnaps; Starr-Spiel aus den langen dunklen Wintern im hohen Norden. Ausgang `freya_blink_rowan` (gewonnen, auch per Schummeln "Hedda's watching us") mit Pfand: "one true thing" (hat das Ende ihres Gesichtsbuchs nie gelesen, weiß aber, wer es war) oder Lied vom Fischer, der Ziege und dem Missverständnis; `freya_blink_freya` (verloren; Cousin hielt vier Sekunden als Bär) mit Pfand "one thing you like about me" ("You sit in a silence like it's a chair" bringt +1); `freya_sea` (nicht gespielt, Meer angeschaut). Gutenachtkuss nur auf Frage: `freya_kissed` / `freya_slow` (Fingerspitzen auf den Handrücken) / `freya_no_kiss` (+2). Sie fragt vor jedem Kuss und nimmt jedes Nein sofort an.
+- **Besuch 3 (setzt immer `freya_invited`):** Trixie und Hedda sind mit einem Laken auf Mottenzählung bis zum Morgen. Freya hat absichtlich nur ein Glas getrunken, lädt Rowan ein zu bleiben und sagt vorher: "this is not the start of a love story … a good night, and coffee in the morning. That is the whole offer." Ja bzw. "terrified" → `freya_night`. "Not tonight" → `freya_not_yet` ("The offer keeps. It is not milk."). "I don't think I want that" → `freya_declined` (+2, "A plain no is a compliment"). Beide Absagen: Imitation ihres schlimmsten Skilehrers.
+- **Nach `freya_no_kiss`** wird Besuch 3 ein Freundschaftsabend (`freya_friends`): Sie verspricht, nie wieder nach mehr zu fragen, erklärt ihr Deck Glacier ("a snowball fight with excellent paperwork"), "Goodnight, friend Rowan." Fragt Rowan "And if I changed my mind?" → `freya_door_open` (er muss es selbst sagen; "I do not wait by doors").
+- **Flirt-Stufe** (FTIER): Punkte = Besuche + 2 × Nächte; < 6 Stufe 1, 6–10 Stufe 2, ≥ 11 Stufe 3. Ohne gemeinsame Nacht und mit `freya_declined`/`freya_friends` immer Stufe 1. Stufe 2 sagt einmal "still no love story" (`freya_said_t2`), Stufe 3 einmal "I am enjoying you … not falling" (`freya_said_t3`); Stufe 3 flirtet offen vor Hedda und Trixie.
+- **Bremse:** "Ease off a little tonight?" → vars.freya_cap = 1, `freya_eased` (Zuneigung nur beim ersten Mal); "You don't have to be [well-behaved]" hebt sie auf.
+- **Nachfragen (FREASK):** bei `freya_not_yet` höchstens dreimal, frühestens drei Besuche nach dem letzten Nein (vars.freya_reask_no/_last); bei `freya_declined` genau einmal ab Besuch 9 (`freya_reask_final`); bei `freya_friends` nie. Rowan kann selbst fragen ("Does it keep?" bzw. mit `freya_door_open` "I said I might change my mind") → `freya_reoffered`, dann "Tonight" → `freya_night`.
+- **Weitere Nächte** (nur nach `freya_slept`): "Is that standing offer still standing?" → lautes Ja an der Tür jedes Mal, Abblende, Morgen in drei Fassungen (Kaffee aus dem Flask, sie schwimmt bei elf Grad, Trixie mit Honigtoast: Trixie weiß davon). vars.freya_nights +1. Nächte geben keine Zuneigung.
+- Nathan-Echo am Morgen danach (mit `freya_nathan_secret`, solange kein `freya_open_secret`): Verandalicht, zweites Frühstück, Husten; nach dem offenen Geheimnis fragt er laut "How's FREYA?".
+- Kleine Fakten aus `freya_again`: Hedda malt Protestbanner (SHARE THE BEACH WITH THE CRABS) und startete eine Petition gegen Freyas Singen, die Freya unterschrieb; Trixie redet im Schlaf mit den Bienen; Freya liegt manchmal nachts unterm Buch, aus Protest gegen die Hitze.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drängend, jedes Nein gibt eher Zuneigung; Sex nur als Abblende, beide erwachsen. Hedda und Trixie sind der komische Chor.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- vars.freya_nights und `freya_open_secret` sollen die Romance-Stränge (Pippa, Fiona, Marit, Inya) lesen: Eifersucht, Gerede, ob Rowan es beendet; Freya mag keine Eifersuchtsszenen.
+- Freyas "eine Regel" (Bibel) und Bezüge zu Dmitri/Josie/Tobias sind noch offen.
+- Freya's First Friday (Tag 12, `ff_*`) liest `freya_kissed`/`freya_declined`/`freya_friends`.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

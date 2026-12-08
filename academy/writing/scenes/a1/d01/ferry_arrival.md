@@ -1,28 +1,62 @@
 ---
 id: ferry_arrival
-title: TODO
+title: Einlaufen vor Caldera Key
 day: 1
 time: "10:25"
-block: 
+block: Ankunft
 strand: spine
 duty: mandatory
 covers: [ferry_arrival, arrival_hub, arrival_bow, arrival_stairs, arrival_stern, arrival_mid, arrival_finale]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Einlaufen vor Caldera Key
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis zu drei der vier Grüppchen besuchen (Bug, Salontreppe, Heck, Fotogruppe mittschiffs) oder einfach allein zusehen. Das Finale zeigt alle an der Reling; um 10:40 legt die Fähre an.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+**Auf jedem Pfad:**
+- Das Horn ertönt um 10:25, angelegt wird um 10:40 („Ten-forty on the nose“); der Kapitän sagt über Lautsprecher „Fifteen minutes, folks“.
+- Die Insel von See aus: grauer Vulkankegel mit Rauchfaden, Dschungel bis zu einem hellen Sandstreifen, langer Holzsteg mit blauem Bogen am Ende, ein kleines rotes Seilbähnchen über dem Blätterdach, sehr klares Wasser. Rowan denkt: „That's it. That's where I live now.“
+- An Bord sind 38 Erstsemester samt Rowan („Thirty-eight, counting you. Red, gold and black, and one rain jacket.“). Rowan trägt noch seine Regenjacke, keine Schuljacke.
+- Im Finale sagt Freya „It is too warm, and it is not yet eleven. I intend to complain about this island for years.“; Trixie ruft, man solle langsam winken, weil „somebody very small“ an Bord sei (ihr Käfer). Dmitri setzt sich auf: „So. It is true. There is an island.“
+- Am Bogen des Stegs steht in Goldbuchstaben „WELCOME, DUELISTS“ (Inya liest es vor, falls Rowan sie kennt).
+- Der Rundgang ist freiwillig: „Stay where you are“ beendet ihn sofort; jedes besuchte Grüppchen setzt `arr_bow`/`arr_stairs`/`arr_stern`/`arr_mid` (höchstens drei, `arrival_visits`). Die Salontreppe gibt es nur mit `lounge_seen`.
+
+**Nur am Bug (`arr_bow`):**
+- Nathan zeigt Möwen (oder hat Rowan mit `follow_nathan` ein Stück Reling freigehalten); je nach Zuneigung: bei ≥17 gesteht er, dass er nur so laut ist, damit niemand merkt, dass alle vor ihm wegliefen (`nathan_x_loud_cover`); bei ≥11 nennt er Rowan „Wildcard“; sonst verspricht er, 15 % leiser zu werden.
+- Baylee (Zuneigung ≥14) zeigt Rowan Bungalow 7: „the one that looks like it's trying not to be noticed“.
+- Ed sieht einen Wasserfall an der Nordseite; ohne `met_ed` lernt Rowan ihn hier kennen: Ed Venture, Lazy V Ranch, Pferd Pickles (`met_ed`). Viktor peilt mit dem Kompass: „A little east of the cone. High up. The printed map has trees there.“ (mit `viktor_notch` ein Satz über Rowans Kerbe).
+- Mikoto (ohne `met_mikoto` hier kennengelernt: Mikoto Yamaguchi, nennt Rowan „Row-Row“, +2). Tobias schiebt mit dem Stiefel Sammys Mantelsaum von der Klampe. Eberhart steht neben dem Koffer-Stapel, Dmitri liegt verkehrt herum auf der Bank.
+
+**Nur an der Salontreppe (`arr_stairs`):**
+- Gideon je nach Ausgang des Fährtischs: `ferry_table_won` (gibt zu, sich beim Kragen geirrt zu haben, +3), `ferry_table_lost` (+1), `ferry_inya_won` (Augenringe, trägt Inyas Rucksack), `ferry_inya_lost` (Inya stehen seine vier Koffer zu Füßen), `ferry_table_settled` (Commons Table in Noors Charter), sonst „The table remains closed“.
+- Inya: nach `ferry_inya_won` Triumph (+2); nach `ferry_inya_lost` bietet Rowan eine Revanche auf der Insel an, „Loser buys the rolls“ → `inya_rematch_offered` (+3, „Six Smug Coins“); sonst Bungalow-Vergleich (Inya 3, Rowan 7, „It was in the letter“) oder erstes Kennenlernen (Inya Bell, Commons, „Don't say anything about the bunny“).
+- Tomi macht Wetten (ohne `met_tomi` Kennenlernen: Tomás Reyes, „I run the book“); Anni notiert Wetten als Verstoß („Section nine, paragraph two“); Noor (ohne `met_noor` Kennenlernen: Noor Al-Sayed, „the entrant in ink“) liest Artikel sieben der Charta (Ankunft).
+- Livvie: mit `livvie_fed` zahlt sie in Information zurück, sonst Gratisprobe; beides setzt `livvie_tip_odalys` (Küche in Bungalow 1, Mama Odalys, Frühstück und Abendessen um sechs, „Do not say the word 'diet'“). Ohne `met_livvie` stellt sie sich vor (Livvie Thana, „I'm the clipboard“).
+- Mit `eloise_time_promise` hält Rowan sein Versprechen an Eloise → `eloise_time_kept` (+2); sie dreht sich zur Insel um.
+
+**Nur am Heck (`arr_stern`):**
+- Cas kommentiert live. Marit deklamiert vom Poller (ohne `met_marit` Kennenlernen: Marit Solberg; bei Zuneigung ≥13 echte Stimme, `marit_x_real_voice`). Sunny (ohne `met_sunny`: Sunny Aldane, Rettungsschwimmerin, Sportstipendium).
+- Freddie will die 400 m zum Steg schwimmen und drückt Rowan ihre Jacke in die Hand. Entscheidung: zurückreden → `freddie_talked_down` (Sunny +2, Freddie +1, sie erwähnt „five brothers“); Jacke halten → `freddie_jumped` (Freddie +4, Sunny +1; Freddie springt, Sunny springt hinterher, der Kapitän brüllt „THAT'S THIRTY-SEVEN“; viele sehen, dass Rowan sie ermutigt hat); nach der Schwimmbrille greifen → `freddie_talked_down` (+2). Ohne `met_freddie` lernt Rowan sie hier kennen (Winifred „Freddie“ Camara).
+- Jessica (ohne `met_jessica`: Jessica Montclair, Schatullen, Schwalbenanhänger), Ashton macht ihr mit Rose und Vier-Absatz-Rede den Hof (`ashton_x_courting_jessica`), Rafa sammelt Becher ein, Victoria zählt 41 Palmen (ohne `met_victoria` Kennenlernen: Victoria Capulet).
+
+**Nur mittschiffs (`arr_mid`):**
+- Pippa fotografiert (ohne `met_pippa`: Pippa Lund, Fotografin, nur Film); Georgie mit Ember (ohne `met_georgie`: Georgie Santa). Branden hat den Rettungsring geklaut (ohne `met_branden`: Branden Sunflower, nationaler Meister U10, zwei Jahre in Folge); mit `branden_prank_buddy` deckt Rowan ihn („eleven seconds“, +2). Maisie repariert die Halterung.
+- Rana auf der Treppe zum Steuerhaus: bei Zuneigung ≥11 verrät sie, dass sie die Insel letztes Jahr schon gesehen hat (`rana_x_seen_island_before`, +3), sonst Kennenlernen („Rana. That's all you get.“).
+- Teobalt zählt Köpfe für eine alphabetische Ausstiegsliste; Leona wird von ihm übersehen.
+- Gruppenfoto („island“). Entscheidung: Rowan nimmt die Kamera und fotografiert Pippa → `pippa_photographed` (+5; sie ist sonst nie auf ihren eigenen Fotos), oder er lächelt nur (+1).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Großer, warmer Ensemble-Moment mit Kamerafahrt über das Deck: jede Gruppe ein kurzer Witz, viel Lärm, dazwischen Rowans stille Gedanken. Die Insel wird mit Staunen beschrieben, der Humor bleibt freundlich.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `inya_rematch_offered`: Revanche auf einer Bank, Verlierer zahlt die Brötchen.
+- `freddie_jumped`: Kapitän Stroud will „a word“ mit Freddie und Sunny (Regel 401); die ganze Fähre weiß, dass Rowan die Jacke gehalten hat.
+- `pippa_photographed`: Pippas einziges Foto von sich selbst stammt von Rowan.
+- Ed will zum Wasserfall, Viktor kennt die Richtung (Pfad hinter dem Wasserfall, siehe Abendessen).
+- `rana_x_seen_island_before`: warum Rana schon einmal hier war (Wiederholungsjahr).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

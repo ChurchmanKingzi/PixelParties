@@ -1,28 +1,33 @@
 ---
 id: freya_step_back
-title: TODO
-day: 3-5
-time: 
-block: 
+title: Freya tritt zurück
+day: 4-26
+time: "22:00"
+block: Abend
 strand: side
 duty: optional
+thread: freya-nights
 covers: [freya_step_back]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Freya tritt zurück
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Hat Rowan einer Partnerin für den Mixer zugesagt, empfängt Freya ihn beim nächsten Abendbesuch auf der Stufe und sagt ihm einmal, nüchtern, wie es jetzt ist: Sie flirtet weiter, weil das ihre Art ist, guten Abend zu sagen, aber "No hands, no kisses, no doors", solange ein anderes Mädchen im Spiel ist.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Auslöser: `freya_evening` mit committed Route (`romance_committed`, frühestens Tag 4 abends) und erledigtem Besuch 1; einmalig, `freya_stepped_back`.
+- Freya nennt die Partnerin beim Namen ("So. Pippa, for the mixer."); "The row talks. Hedda talks loudest, and she has never once been the news."
+- "I do not borrow other people's people." Mit `freya_slept`: "My door is shut for you while she is in the picture, Rowan. Kindly." "The step is still yours. Friends sit on steps."
+- Wahl: Dank → Freya +1 ("you have lovely ears. That was the flirting. You see? Harmless."); "You're not angry?" → "I like a happy ending, as long as it is somebody else's."
+- Danach in `freya_again` nur noch die FBACK-Zeilen (leiser Flirt mit Blick aufs Date), Stufe 1, keine Angebote.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ruhig, warm, kurz; Freya nüchtern und freundlich, ohne Kränkung, mit einer letzten kleinen Flirtpointe.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Was gilt, wenn die Route später endet (Freyas Tür wieder offen?), ist nirgends geregelt.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

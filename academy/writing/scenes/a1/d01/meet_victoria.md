@@ -1,28 +1,40 @@
 ---
 id: meet_victoria
-title: TODO
+title: Victoria unter dem Sonnenschirm
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Heck)
 strand: character
 duty: optional
 covers: [ferry_victoria, deck_victoria, chat_victoria, isle_victoria, chal_victoria]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Victoria unter dem Sonnenschirm
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Unter der einzigen trockenen Markise am Heck sitzt Victoria Capulet mit Spitzenschirm und schaut auf das Kielwasser; sie beantwortet eine Sache nach der anderen, fragt, was zwischen Pier und Abendessen passiert, und erzählt von ihrer Schwester am Pier. Rowan kann still neben ihr sitzen, nach Kielwasser, Schwester, Bändern, Schirm, der Zitrone im Meer und ihrem Deck fragen und ein Spiel „after we dock“ ausmachen. Auf dem Quad sitzt sie auf einer Schattenbank mit einer Tageskarte, die ihre Zimmergenossin geschrieben hat; ein versprochenes Spiel löst sie dort ein.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aussehen (Kanon): Rüschenkleid, Spitzenschirm (auch unter der Markise), lange hellgoldene Korkenzieherlocken mit Bändern, weite himmelblaue Augen, die „on things rather than people“ ruhen. Spricht langsam und genau, beantwortet eine Sache nach der anderen (`victoria_x_one_thing`). Rowan lernt sie kennen (`met_victoria`), an Bord oder auf dem Quad.
+- Eröffnung: schlicht (`victoria_plain`, Aff +3, ihr geübter Witz „since Tuesday“, `victoria_x_practices_jokes`), Schirm-Witz (`victoria_parasol`, sehr lange Pause, Aff +1) oder laut/schnell (`victoria_hurried`, Aff −1, `victoria_dislike_6`). Sitzplatz links; rechts lehnt der Schirm.
+- Ihr Brief nennt Anlegen (zwanzig vor elf) und Abendessen, nicht was dazwischen liegt (`victoria_like_1`). Ehrliches „I don't know“ gefällt ihr; ein beruhigendes „It'll all be organized“ als Fakt verkauft, missfällt ihr (`victoria_dislike_7`: „I cannot plan by it“).
+- Ihre Schwester Ophelia ist Zweitjährige und wartet am Pier (`victoria_said_sister`, `victoria_8`); Ophelia schreibt nichts, was nicht stimmt; wer unfreundlich ist, bei dem soll Victoria ihren Namen sagen (`victoria_x_ophelia_protects`); Ophelia sagt „Meaning what?“ aus Zuneigung (`ophelia_habit`). Victoria setzte die Akademie gegen die Familie durch, indem sie neun Tage kein Mittagessen aß (`victoria_x_refused_lunch`). „You won't have to manage on your own“ kränkt sie („I am managing on my own.“).
+- Victoria weiß `rowan_x_no_jacket`, `rowan_x_bungalow7`. Sie wohnt in Rare Hall, Zimmer 203 („I have not seen the room. I have seen the number.“, `victoria_x_rare_hall`).
+- Stilles Sitzen (`victoria_sat`): elf Minuten, Rowans Hände sind dabei ruhig – „You did not fill them. Thank you.“
+- `chat_victoria`: Sie schaut auf die Stelle, wo das Kielwasser zum Meer wird: „It is not a line. It is a decision.“ (`victoria_x_watches_wake`); ein vorgetäuschtes „There, it just went“ durchschaut sie (Aff −1). Rowan erzählt ggf. vom Waschsalon (`rowan_x_laundromat_work`; ein einzelner Schuh in der Trommel). Vier Seefahrten, einmal etwas im Wasser: eine einzelne Zitrone, elf Minuten angeschaut, „the best thing I have seen at sea“ (`victoria_x_lemon`). Bänder: eine Farbe pro Wochentag, heute Montag; zweimal falsche Farbe, „I do not discuss the Thursday“ (`victoria_6`). Schirm „for the sun, and in case the sea tries anything“ (`victoria_x_parasol`).
+- Deck: Pretty Things – Moonlight Butterfly, Cute Bird, Rainbow's Arrow, Angelfeather Arrow, Gems, Heal, Healing Melody, Golden Apple, Magic Ruby; nach Schönheit gewählt, „Each card is a small window“ (`victoria_like_3`). Rowan sagt laut, es habe keinen Motor und keinen Finisher; sie findet es „perfectly accurate“.
+- Spiel: Fragt Rowan an Bord, sagt sie „After we dock. At a table.“ (`victoria_game_after_docks`, `victoria_dislike_3`: kein Spiel in der Menge).
+- Insel (`isle_victoria`, Schattenbank am Rand des Quad): Tageskarte von ihrer Zimmergenossin „Miss Lund“ (Pippa; `victoria_5`, `victoria_x_roommate_pippa`): ROOM. BENCH (the one in the shade). LUNCH — I'll fetch you. BENCH again, if you like. 6:00 SUPPER. „P. writes tomorrow's tonight.“ Pippa fragte, was sie gern darauf hätte (Victoria +2 zu Pippa, wenn Rowan danach fragt).
+- Herausforderung (`chal_victoria`, bis 13:00): Nur wenn auf der Fähre verabredet, spielt sie („BENCH again, if you like … I find that I should like.“) und legt dafür Schirm und Karte weg. Sonst: „It is not on the card … ask Miss Lund to put it on tomorrow's“ (`chal_victoria_no`, Rowan weiß `pippa_x_rooms_with_victoria`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Still, langsam, genau; Komik entsteht aus Victorias wörtlicher Logik und den langen Pausen, nie auf ihre Kosten. Victoria trägt die Szene, Rowan wird belohnt, wenn er Tempo und Schweigen aushält.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Ophelia (Zweitjährige) als Beschützerin; „Meaning what?“.
+- Victorias Tageskarten von Pippa; ein Spiel „on tomorrow's card“, falls abgelehnt.
+- Der Donnerstag mit der falschen Bandfarbe.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

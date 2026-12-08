@@ -1,28 +1,35 @@
 ---
 id: row_boardwalk
-title: TODO
+title: Spaziergang über die Bungalow-Reihe
 day: 1
 time: "11:00"
-block: 
-strand: spine
+block: Commons
+strand: character
 duty: optional
 covers: [row_boardwalk]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Spaziergang über die Bungalow-Reihe
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan geht den geflickten Plattenweg der Commons einmal ganz ab und liest an den Veranden ab, wer wo wohnt. Unterwegs findet er drei Smug Coins im Sand.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aktion „Walk the boardwalk“ auf `commons_beach`, nur Tag 1 (wiederholbar; die Münzen nur einmal, `found_path_coins`, +3 Smug Coins). Setzt `walked_boardwalk`.
+- Bungalow 2: Megafon, nasse Banner „WHAT IS IN THE SAUSAGE“, Bienenhotel, leere Flaschen auf der Stufe (Hedda, Trixie, Freya).
+- Bungalow 3: Hasen-Wimpel; durchs Fliegengitter eine Tabelle im Kleiderschrank (Livvie) und ein Bett hinter einem aufgehängten Laken (Rana).
+- Bungalow 4: Werkbank mit unerlaubtem Lötkolben (Maisie), daneben kleiner schwarzer Schirm und eine nie angezündete Kerze (Fiona).
+- Bungalow 5: Schild „TRADES — ASK TOMI“ und eine Inselkarte mit rot eingekreisten verbotenen Orten (Ed).
+- Bungalow 6: Thermoskanne, Decke, langer schwarzer Mantel über abgelaufenen Wanderschuhen (Dmitri, Sammy).
+- Bungalow 8: die Waschküche, „It smells of detergent, and of home.“ Rowan: „Eight little worlds in a row.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ruhige Beobachtung, Detail für Detail wie an einer Küste; leiser Humor in den Gegenständen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Eds Karte mit den verbotenen Orten.
+- Das Laken um Ranas Bett.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

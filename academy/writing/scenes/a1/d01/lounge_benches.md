@@ -1,28 +1,32 @@
 ---
 id: lounge_benches
-title: TODO
+title: Unter den Lounge-Bänken – Teobalts Hefter
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre
 strand: spine
 duty: optional
+thread: ferry-finds
 covers: [lounge_benches]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Unter den Lounge-Bänken – Teobalts Hefter
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan kriecht unter den gepolsterten Lounge-Bänken entlang und findet neben Kleinkram einen schweren türkisfarbenen Hefter mit „TEOBALT F.“ darauf, den er einsteckt.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Unter den Bänken: eine Blechflöte, eine Socke, elf Brezelkrümel.
+- Hinter der dritten Reisetasche: schwerer türkisfarbener (teal) Hefter, auf dem Boden schabloniert „TEOBALT F.“ und darunter „IF FOUND, PLEASE STAPLE NOTHING.“ Rowan nimmt ihn als Gegenstand „Teobalt's stapler“ (`found_stapler`); Rowan weiß damit, dass Teobalt Schreibwaren liebt (`teobalt_like_5`).
+- Mit Nathan: Er hat eine Socke verloren; Baylee: „You lost four.“ – Rowan weiß, dass Nathan ständig Socken verliert (`nathan_x_loses_socks`, vier allein auf der Überfahrt).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kleine Fundszene, trocken-detailverliebt (Listenkomik), Rowans Gewissen als Pointe.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Rückgabe des Hefters an Teobalt (`found_stapler` → `meet_teobalt`/`teobalt_stapler`).
+- Nathans verlorene Socken als Running Gag.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

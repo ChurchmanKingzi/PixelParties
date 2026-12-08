@@ -1,28 +1,38 @@
 ---
 id: table_rowan_vs_inya
-title: TODO
+title: Rowan gegen Inya am Messingtisch
 day: 1
-time: "09:00"
-block: 
+time: 
+block: Fähre (Lounge)
 strand: spine
-duty: optional
+duty: branch
+thread: ferry-table
 covers: [table_rowan_vs_inya]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Rowan gegen Inya am Messingtisch
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Gideon räumt den Tisch „for the demonstration“, und Rowan spielt vor dem halben Schiff gegen Inya – mit zitternden Händen, was sie sofort sieht. Gewinnt Rowan, bleibt der Tisch für Inya trotzdem zu, und Rowan kann Gideon nun selbst fordern, Inya trösten oder schweigen; verliert er, ist Inya qualifiziert und spielt sofort gegen Gideon.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Erstes Spiel Rowans an einem echten Tisch vor Publikum; Dauer ~25 Minuten. Gideon setzt sich mit gefalteten Händen auf die nächste Bank; stellt sich vor, falls noch nicht geschehen (`met_gideon`). Tomi schreibt im Binder mit.
+- Inya sagt laut: „You're shaking.“ – Inya und Gideon haben Rowans zitternde Hände gesehen. Inyas Hände zittern dagegen nicht mehr.
+- Vor dem Spiel: Rowan gibt die Nervosität zu (`told_inya_nerves`; Inya: „I'd rather you told me. Don't let me win.“), verspricht, so hart wie möglich zu spielen (Inya +2), oder schweigt.
+- Gideon, Inya, Tomi und Magnus sehen Rowans Deck (Gather That Storm); `gideon_scouts_rowan`.
+- Rowan gewinnt (`rowan_beat_inya`, Inya −1): Inya: „Rude. Accurate, but rude.“ Gideon lässt den Tisch für sie geschlossen („A loss to him is not a win over anybody“); Inya nimmt ihm das vor dem Saal übel (−2). Das ganze Lounge-Publikum hat Rowans Tischspiel gesehen. Danach:
+  - Gideon fordern („Here he is“): `gideon_challenge_said` → `table_challenge_gideon` (die Zeit des ersten Spiels läuft mit).
+  - Inya sagen, sie habe gut gespielt und er liege falsch: „Don't be nice. I'll cry. I don't have time.“ Inya +4; `ferry_table_denied`, `table_resolved` → Abrechnung (`table_payout`).
+  - Schweigen: `ferry_table_denied`, `table_resolved` → `table_payout`.
+- Rowan verliert (`rowan_lost_to_inya`, `inya_qualified`, Inya +3): „I win. I actually — I beat the Wildcard.“ Gideon öffnet den Tisch für sie, „Four cases, as discussed“ → sofort `table_inya_vs_gideon`. Alle in der Lounge haben gesehen, dass der Wildcard gegen Inya verloren hat.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Angespannte Schaukampf-Stimmung, der Salon als Menge um einen Straßenkampf; Inya trägt die Szene mit kurzen, scharfen Sätzen, Gideon mit eisiger Höflichkeit. Kein Witz im Moment der Niederlage, nur ein kleines privates Staunen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `rowan_beat_inya` / `rowan_lost_to_inya` prägen Inyas Haltung weit über Tag 1 (Rückgriffe Tag 2 `rl_teammates`, Tag 3 `tod_night`).
+- Inyas Groll auf Gideon, der ihr nach Rowans Sieg den Tisch weiter verweigert (`ferry_table_denied`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,39 @@
 ---
 id: ferry_freddie
-title: TODO
+title: Freddie und der Rochen im Kielwasser
 day: 1
 time: "08:00"
-block: 
-strand: spine
+block: Fähre (Heck)
+strand: character
 duty: optional
 covers: [ferry_freddie, deck_freddie, post_freddie, chat_freddie]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Freddie und der Rochen im Kielwasser
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Kopfüber über der Heckreling hängt Freddie Camara, Algen im nassen roten Haar, und will von Rowan wissen, ob das da unten ein Rochen ist – er ist es, und sie zeichnet ihn sofort in ihr wasserfestes Notizbuch. Sie studiert Game Design, will jedes Meerestier als Karte zeichnen und die Insel umschwimmen; Rowan kann mitmachen, das Handtuch halten, ein Spiel gegen ihr schönes, aber kaum spielbares Aquatic-Deck spielen und über Oktopusse, ihre Muräne, ihre fünf Brüder und Sunny reden.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aussehen (Kanon): nasses rotes Haar mit Algen, Taucherbrille auf der Stirn, goldener Blazer mit weißem, goldgesäumtem Kragen offen über Badeanzug, untere Hälfte eines Neoprenanzugs mit verknoteten Ärmeln, Handtuch an die Reling gebunden. Freddie weiß `rowan_x_no_jacket` („Jacketless!“).
+- Winifred Camara, „Freddie. I answer to anything but Winifred.“ (`freddie_x_winifred`); 19 Jahre (`freddie_x_nineteen`, nur bei Nachfrage). Rowan lernt sie kennen (`met_freddie`). Game Design, erstes Jahr – „That's what the gold's for“ (`freddie_x_game_design`, `freddie_said_design`); sie will jedes Meerestier als Karte zeichnen; wasserfestes Notizbuch mit Gummieinband und dicker Bleistift (`freddie_x_notebook`).
+- Hält Rowan ihren Blazer (`freddie_held_jacket`), zieht sie sich ungeniert den Neopren über („Five brothers, Rowan“), er wird rot; sie nennt ihn danach „Jacket man“ (wirkt in `isle_freddie` und Freetime). Fünf Brüder (`freddie_x_five_brothers`, `freddie_said_brothers`): drei ältere, zwei jüngere, ein Bad für sieben, „the sea was … all hers“ (`freddie_x_sea_her_own`).
+- Sie will die Insel noch diese Woche umschwimmen, dann andersherum (`freddie_x_swim_island`): Rowan sagt zu (`freddie_swim_in`, „Slowly“), übernimmt das Handtuch oder fragt nach Erlaubnis – „I find it's best not to ask until afterwards“ (`freddie_x_asks_afterwards`).
+- Spiel auf den nassen Planken (`flag_freddie_game`, wirkt in `chal_freddie`): Deck Aquatic um Silent Water Mizune („Best-looking boy in the whole game“). Gewinnt Rowan, schenkt sie ihm Aquatic Arrows (`freddie_gave_arrows`) – oder er lehnt ab (`freddie_gift_refused`); ihre Lösung für das Deck: „Bigger crabs.“ Sie hält Rowans Gathering Storm hoch: „It's a *Common*.“ (Freddie weiß Rowans Deck; ohne frühere Bemerkung erfährt sie `rowan_x_prize_deck`; setzt `rowan_commons_seen`).
+- Deck-Lesung: Rowan bemerkt laut, dass keiner ihrer Heroes Destruction Magic hat, ihre Aquatic-Zauber also nicht wirken; Freddie: „They look gorgeous *in my hand*!“ (`freddie_x_aquatics_for_looks`). „Framed on a wall“ kränkt sie.
+- `chat_freddie`: zuerst Oktopusse (drei Herzen, öffnen Gläser, verlassen jedes Becken; `freddie_x_octopus`); im Notizbuch eine Krabbe mit Hut. Erste fertige Karte: „Moray, the Eel With Opinions“, nicht verbrennbar, nicht einfrierbar (`freddie_x_moray`); „Fix her“ kränkt sie. Rechnen kann sie nicht, sie sucht jemanden in Gold, der gut mit Zahlen ist (`freddie_x_bad_at_sums`). Spectral Tower, eine Suite mit eigenem Bett – „I think they've muddled me with somebody. My portfolio was crabs.“ (`freddie_x_spectral_suite`, `chat_freddie_1`).
+- Kennt Rowan Sunny: Freddie und Sunny wollten denselben Eimer und schwimmen morgen bei Tagesanbruch zwei Kilometer um die Wette (`freddie_x_races_sunny`, `chat_freddie_4`, wirkt in `meet_sunny`); Freddie will Sunny „for a *bit*“ glauben lassen, sie gewinne. Freddie schielt auf den Sprung vom Heck (`freddie_x_eyes_the_drop`) und merkt, dass Sunny sie beobachtet.
+- Nathan (falls dabei): „She's got SEAWEED in her HAIR!“; Baylee: „Suits her.“ (Freddie +1 zu Baylee).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Sonnig, sprudelnd, körperlich und ganz ohne Scham; Freddie trägt die Szene mit Begeisterung für das Meer, Rowan ist der etwas verlegene, freundliche Gegenpart. Leichte Schatten nur in Andeutungen (wer hielt ihre Hand).
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Freddies Sprung vom Heck beim Anlegen (`ferry_arrival`, `freddie_jumped`) – hier angedeutet.
+- Insel umschwimmen (zwei Tage, Sandwiches); Wettschwimmen mit Sunny an Tag 2.
+- Jemand „in gold who's good at sums“ für ihre Karten (Anknüpfung Teobalt & Freddie).
+- Fortsetzung auf der Insel: `isle_freddie`, Herausforderung `chal_freddie` (eigene Karten).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

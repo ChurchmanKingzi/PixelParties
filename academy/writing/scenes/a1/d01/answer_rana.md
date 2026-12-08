@@ -1,28 +1,34 @@
 ---
 id: answer_rana
-title: TODO
+title: Rana nennt ihr Deck
 day: 1
 time: "08:00"
-block: 
-strand: spine
+block: Fähre (Brücke)
+strand: character
 duty: optional
 covers: [answer_rana]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Rana nennt ihr Deck
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Unterszene von `meet_rana`: Fragt Rowan Rana vorsichtig, was sie spielt („I'm not asking for a game“), nennt sie widerwillig Debug Mode. Rowan zählt die Cybugs und die ungewöhnliche Auffüll-Linie über Troop Annihilation auf, und Rana ist für drei, vier Sekunden schnell, genau und nach vorn gebeugt, bevor sie es merkt. Dann fragt sie zurück, was er spielt.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Läuft nur, solange Rowan Ranas Deck noch nicht kennt; danach kennt er es (`deck_known_rana`, `rana_deck_talk`). Auslöser: `ferry_rana` (Wiederkehr), `deck_rana`, `chat_rana` – auf der Fähre oder an Land.
+- Ranas Deck: „Debug Mode“ – verdeckte Karten, „They each wait for one thing you do.“ Cybug LOCUST kopiert, was man an den eigenen Hero hängt; LADYBUG annulliert eine Ability; ANTS bestraft Schaden, der nicht tötet; dazu Bee, Centipede, Rhinoceros, Scarab; Bakhm trifft für jede ausgelöste Surprise, bezahlt durch Löschen des passenden Artifacts; Troop Annihilation füllt nach.
+- Laut Rana laufen die Leute am häufigsten in ANTS, dann in LADYBUG.
+- Auf jedem Pfad: Rowan liest ihr die Liste vor („Nobody plays it like that“), Rana erfährt `rowan_x_reads_decks` („You read the names. Nobody reads the names.“), Rowan weiß `rana_4` (ihr Cybug-Build ist ganz ihr eigener).
+- Antwortet Rowan „Storm. Online, mostly.“, weiß Rana Rowans Deck und `rowan_x_plays_online` („Storm's a ladder deck.“). Sonst vertröstet er sie („Ask me again on the island“ an Bord / „across a table“ an Land): „I wasn't asking.“
+- Endet mit Ranas „Whatever.“ (ihre seltene Eigenheit, `rana_habit`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurz, karg, fast lautlos; die Wärme liegt im Moment, in dem Ranas Abwehr beim Kartenbau für Sekunden wegfällt. Rana trägt die Szene, Rowan spricht leise und genau.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Rana weiß, dass Rowan Decks auswendig liest – Anknüpfung für spätere Gespräche über Builds und Linien.
+- Rowans Deck bleibt bei der Ausweichantwort für Rana offen („Ask me again …“).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

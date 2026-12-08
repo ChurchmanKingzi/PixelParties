@@ -1,28 +1,36 @@
 ---
 id: mn_pippa
-title: TODO
+title: Neben Pippa im Kino
 day: 11
-time: "19:00"
-block: 
-strand: spine
-duty: optional
+time: "19:30"
+block: Movie Night
+strand: character
+duty: branch
+thread: movie-night
 covers: [mn_p_pippa, mn_dark_pippa, mn_walk_pippa]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Neben Pippa im Kino
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Pippa sitzt an der Wand, weil man von dort im Licht der Leinwand die Gesichter sieht. Im Dunkeln fragt sie, ob sie Rowan mit vier Sekunden Belichtung fotografieren darf; er sagt ja, dreht den Spieß um und fotografiert sie mit ihrer eigenen Kamera, lehnt ab oder fragt nach ihrer Mitbewohnerin Victoria.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Gespräch `mn_p_pippa` (ab 19:30): unbekannt „Pippa. Rare Hall. Photo club. Hello.“ (`met_pippa`, Pippa Lund). Nach Nennung/Kuss bei Truth or Dare (`tod_named_pippa`/`tod_kissed_pippa`) ist sie „completely normal about you. Completely.“ „Nobody poses in the dark.“ (`pippa_dislike_2`).
+- Im Dunkeln: kein Blitz, „Not ever without asking“; vier Sekunden ausatmen und halten (`pippa_dislike_6`, `pippa_x_long_exposure`, `pippa_x_asks_first`).
+- „Go on.“ → Foto `mn_rowan_screen` (Rowans Gesicht im Leinwandlicht), Pippa +1, `pippa_x_develops_film`, `mn_pippa_shot_rowan`; „A week. Then you'll see.“
+- „Only if I get to take one of you.“ (Aff ≥ 5, ToD-Nennung/Kuss/Foto oder `pippa_x_golden_hour_date`) → sie gibt ihm ihre Kamera: Foto `mn_pippa_screen`, „I'm never in my own pictures.“ Pippa +3, `pippa_3`, `pippa_like_2`, Pippa weiß `rowan_x_mn_photographed_pippa`, `mn_pippa_shot_by_rowan`; auf dem Heimweg: sie entwickelt es zuerst und zeigt es ihm vor allen anderen (`pippa_x_show_first`).
+- „No pictures.“ → keine Kränkung, nur `pippa_x_asks_first`.
+- „Is your roommate seeing anyone?“ (nur wenn Pippa bekannt) → Pippa −2, `pippa_dislike_1`, Pippa weiß `rowan_x_asked_about_victoria`, `mn_pippa_victoria`; ihre Mitbewohnerin heißt Victoria; „I'll ask Victoria for you.“ (sie flieht die Stufen hinauf).
+- Heimweg bis zum Quad/Rare Hall; danach Rowan am Haupttor.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Schüchtern, warm, leise komisch (Pippa verheddert sich in ihren Sätzen); der Victoria-Zweig ist eine kleine, still geschluckte Kränkung.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Pippa entwickelt die Fotos „in a week“ (um Tag 18): `mn_rowan_screen` bzw. `mn_pippa_screen` müssen gezeigt werden.
+- Mit `mn_pippa_victoria` hat Pippa versprochen, Victoria zu fragen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

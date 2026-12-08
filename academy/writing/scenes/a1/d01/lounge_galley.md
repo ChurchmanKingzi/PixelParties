@@ -1,28 +1,31 @@
 ---
 id: lounge_galley
-title: TODO
+title: An der Kombüsenluke
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre
 strand: spine
 duty: optional
 covers: [lounge_galley]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# An der Kombüsenluke
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+An der Kombüsenluke der Lounge kann Rowan Kaffee oder eine Zimtschnecke kaufen oder widerstehen; Nathan hätte gern eine, besitzt aber nur einen Knopf.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Preise an Bord: Kaffee 2 Smug Coins, Zimtschnecke 3 Smug Coins (handgeschriebenes Schild „COFFEE 2 · CINNAMON ROLL 3“). Betrieben von einer fröhlichen Frau mit Schürze (namenlos).
+- Kauft Rowan Kaffee (`had_coffee`, −2) oder eine Schnecke (`had_roll`, −3); sonst nichts.
+- Mit Nathan: „I have… a button.“ – Rowan erfährt, dass Nathan nie Münzen dabeihat und stattdessen Knöpfe anbietet (`nathan_x_no_coins`) und gern Essen teilt (`nathan_like_2`); Baylee: „No.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kleine Alltagsszene, warm und komisch; das Essen als Trost nach der Nacht.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Nathans Knopf statt Münzen als Running Gag. (Spannung: Laut Prolog bekommt jeder Student 140 Smug Coins; Nathan ist trotzdem pleite.)
+- Code-Detail: „Eight Smug Coins' worth of will power“ beim Verzicht passt nicht zu den Preisen 2 + 3.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

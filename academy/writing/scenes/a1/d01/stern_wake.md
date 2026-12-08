@@ -1,28 +1,32 @@
 ---
 id: stern_wake
-title: TODO
+title: Am Kielwasser – Pippas Objektivdeckel
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre
 strand: spine
 duty: optional
+thread: ferry-finds
 covers: [stern_wake]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Am Kielwasser – Pippas Objektivdeckel
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan steht still an der Heckreling und genießt, dass niemand etwas von ihm will. Beim ersten Mal findet er in der Ecke an den Speigatten einen Objektivdeckel mit „LUND P.“ darin.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Rowans erster stiller Moment seit dem Einsteigen: „Nobody is looking at me. Nobody is waiting for me to do anything.“ – „It feels, for a moment, like a gift.“
+- Einmalig (`found_lenscap`): schwarzer Objektivdeckel, innen sorgfältig in Großbuchstaben eingeritzt „LUND P.“; Rowan nimmt ihn als „Pippa's lens cap“ und weiß, dass jemand mit diesem Namen fotografiert (`pippa_x_camera`).
+- Mit Nathan: Die Möwe starrt ihn an; Baylee: „It wants your sandwich.“ – „I haven't GOT a sandwich!“ – „It doesn't know that.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Still, fast meditativ, mit einem leisen Fundmoment; die Begleiter brechen die Ruhe komisch auf (die Möwen „watch the water like accountants“).
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Rückgabe des Objektivdeckels an Pippa (`found_lenscap` → `pippa_lenscap`).
+- Code-Unstimmigkeit: Mit `follow_nathan` gilt „the longest you have been quiet“, während Nathan direkt danach neben ihm redet.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

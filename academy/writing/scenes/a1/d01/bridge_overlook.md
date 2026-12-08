@@ -1,28 +1,30 @@
 ---
 id: bridge_overlook
-title: TODO
+title: Von der Brückennock über das Schiff
 day: 1
 time: 
-block: 
+block: Fähre
 strand: spine
 duty: optional
 covers: [bridge_overlook]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Von der Brückennock über das Schiff
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Von der Brückennock überblickt Rowan das ganze Schiff: Leute an der Lounge-Treppe, ein Mädchen mit den Füßen über dem Kielwasser, Nathan als stacheliger Punkt im Gespräch. Je nach Stand ist am Lounge-Tisch schon etwas passiert oder es liegt noch in der Luft.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Sicht von oben: Gruppe an der Lounge-Treppe; ein Mädchen auf der Heckreling, Füße über dem Kielwasser; eine kleine Menge um einen Poller, wo jemand mit dem Arm nach den Möwen wedelt; Nathan („a spiky dot“) redet auf dem Vordeck auf einen sehr großen Punkt (Baylee) ein.
+- Ist der Tisch entschieden (`table_resolved`): Geräuschwellen aus der Lounge, „Whatever was going to happen at the table has happened.“ Sonst: ein kleiner Punkt mit Deckbox (Inya) steht am Tischende, das Deck ist still „before something happens“.
+- Mit Nathan: „I'm the king of the ship!“; Baylee: „You are on a stair.“ (Achtung: Die Beschreibung zeigt Nathan unten auf dem Vordeck, während er mit `follow_nathan` zugleich neben Rowan spricht.)
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ruhige Vogelperspektive, Figuren als Punkte; trockene Komik am Schluss.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Code-Unstimmigkeit: Nathan erscheint gleichzeitig unten an Deck und als Begleiter auf der Nock.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

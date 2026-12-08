@@ -1,28 +1,33 @@
 ---
 id: mn_arrive
-title: TODO
+title: Ankunft in der Lounge
 day: 11
 time: "19:00"
-block: 
+block: Movie Night
 strand: spine
-duty: mandatory
+duty: skippable
+thread: movie-night
 covers: [mn_arrive]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Ankunft in der Lounge
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan betritt am Donnerstagabend die umgeräumte Student Lounge. Je nach Uhrzeit hilft er Bex mit der störrischen Leinwand (vor 19:30), sieht sich bei der Platzwahl um (19:30–19:59), schleicht in den laufenden Film und setzt sich hinten hin (ab 20:00) oder erwischt nur noch das Ende (ab 21:30).
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Auf jedem Pfad: Sofas zur Wand gedreht, Arcade-Automaten aus, Jalousien zu und abgeklebt. Hinten auf dem niedrigen Tisch Bex' Projektor „the size of a suitcase“; an der Tür Tomi mit Popcornkarton und Geldkassette („POPCORN … FRIEND PRICE“). Die Zugleinwand hängt schief „like a ship“. Setzt `mn_arrived`.
+- Früh (vor 19:30, `mn_early`): Bex auf einem Stuhl kämpft mit der Leinwand („BREAKING. Local screen refuses to cooperate.“, `bex_habit`). Rowan hilft (Trick: ganz durchziehen, einen Klick zurück) → `mn_screen_helped`, Bex +1, Bex weiß `rowan_x_fixed_screen`; Rowan weiß `bex_1`, `bex_x_projector`. Oder er fragt nach den Sitzzeiten. In beiden Fällen stellt Bex sich vor, falls unbekannt (`met_bex`, Bex Calloway, The Top Deck).
+- Platzwahl-Zeit (19:30–19:59): nur Rundblick; „Where I sit is the whole decision tonight, apparently.“
+- Zu spät (ab 20:00, `mn_late`): Platz nur noch am Projektortisch (bei Bex), an der Tür (bei Tomi) oder allein hinten (`mn_seat`). Marits Erzählnummer und die Kissenwahl entfallen dann.
+- Ganz zu spät (ab 21:30, `mn_tail`): nur noch das Ende, „THE END“ in geschwungenen Buchstaben; Bex: „Oh, you came for the credits. Respect. Two weeks, same time.“ Setzt `mn_film_done` (aber nicht `mn_attended`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Gemütlich-chaotisch, leise komisch (Leinwand, die schmollt); Bex trägt den frühen Teil mit Nachrichtensprecher-Schlagzeilen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Bex: „Two weeks, same time.“ — die nächste Movie Night ist ausdrücklich in zwei Wochen angekündigt (vgl. Bericht: Bibel legt movie_night_2 auf Tag 30).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

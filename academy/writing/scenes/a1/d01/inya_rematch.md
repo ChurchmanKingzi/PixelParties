@@ -1,28 +1,35 @@
 ---
 id: inya_rematch
-title: TODO
+title: Bankspiel gegen Inya um Zimtschnecken
 day: 1
-time: "08:30"
-block: 
+time: 
+block: Fähre
 strand: spine
-duty: optional
+duty: skippable
 covers: [inya_rematch]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Bankspiel gegen Inya um Zimtschnecken
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf Rowans Angebot („Loser buys the rolls“) spielt Inya mit ihm auf einer Bank bei der Kombüse, Einsatz zwei Zimtschnecken für sechs Smug Coins. Gewinnt Rowan, schmollt sie vier Sekunden und fordert eine Revanche an einem echten Tisch; verliert er, triumphiert sie.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Wird nur aus Inyas Fährgespräch (`ferry_inya`) angeboten, wenn Rowan mindestens 6 Smug Coins hat und noch nicht mit ihr gespielt hat; einmalig (`flag_inya_played`; danach: „We did that. I remember. I'm still thinking about it.“). Ohne `met_inya` läuft nichts.
+- Trotz des Namens ist es das erste Spiel zwischen Rowan und Inya. Einsatz: der Verlierer zahlt zwei Zimtschnecken, 6 Smug Coins. Inya: „Don't let me win.“ (sie hasst es, geschont zu werden, `inya_dislike_1`).
+- Beide kennen danach das Deck des anderen: Inya spielt Hop & Pop (Hasen, `inya_deck`), Inya kennt Rowans Gather That Storm (`rowan_deck`).
+- Rowan gewinnt: Inya sagt „Rude.“ (`inya_habit`), will eine Revanche „On a real table. You owe me a real table.“ (`inya_like_1`), zahlt ihre Schuld (`inya_x_pays_debts`, `inya_paid_rolls`), Inya +3.
+- Rowan verliert: „HA.“, dann „Good game. Accurate.“; Rowan zahlt (`rowan_paid_rolls`), Inya +4.
+- Direkt danach folgt `inya_rolls` (gemeinsames Zimtschnecken-Essen) und `post_inya`.
+- Mit Nathan: Er hält die „NOT-bets“; Baylee: „He means he'll watch.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Schnell, kampflustig, Inya trägt die Szene mit knappen, trotzigen Sätzen; Ehrgeiz und Fairness statt Bitterkeit.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Inyas Forderung nach einer Revanche „on a real table“ (bei Rowans Sieg); `inya_rematch_offered` taucht bei der Ankunft wieder auf.
+- Unstimmigkeit im Code: Bei Rowans Niederlage sagt Inya „Your storm was wrong for my bunnies and I told you so“, ohne dass sie es in der Szene gesagt hätte.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

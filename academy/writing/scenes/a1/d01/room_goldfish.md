@@ -1,28 +1,31 @@
 ---
 id: room_goldfish
-title: TODO
+title: Goldfischen auf dem Bett
 day: 1
 time: 
-block: 
-strand: spine
+block: Commons
+strand: character
 duty: optional
 covers: [room_goldfish]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Goldfischen auf dem Bett
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan legt sein Deck auf dem Bett aus und spielt eine Starthand gegen niemanden durch. Es beruhigt ihn: der einzige Tisch, an dem seine Hände nicht zittern.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aktion „Goldfish an opening hand on the bed“ in `commons_room`, an Tag 1 beliebig oft, 25 Minuten; setzt `goldfished`.
+- Der Text liest Rowans aktuelles Deck (Name, Kartenzahl, ob „Gathering Storm“ noch drin ist).
+- „Goldfishing“ ist der Forenbegriff für das Spielen gegen niemanden.
+- Rowans Hände zittern an echten Tischen; beim Goldfischen nicht.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ruhig, tröstlich, ein Ritual; endet mit einem freundlichen Blick auf die Zukunft.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

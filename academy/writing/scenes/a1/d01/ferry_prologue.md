@@ -1,28 +1,44 @@
 ---
 id: ferry_prologue
-title: TODO
+title: Prolog auf dem Vordeck – Nathan und Baylee
 day: 1
 time: "08:00"
-block: 
+block: Fähre
 strand: spine
-duty: optional
+duty: mandatory
+thread: wildcard
 covers: [ferry_prologue]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Prolog auf dem Vordeck – Nathan und Baylee
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan wacht um acht Uhr an der Bugreling der Fähre auf, sieht Caldera Key auftauchen und erinnert sich an Laundromat, Online-Ladder, Wildcard-Sieg, Preisdeck und Uniformregeln. Nathan und Baylee sprechen ihn an; je nach Vorstellung erfahren sie (nur bei vollem Namen), dass er „Vance, R. — Wildcard“ von der Passagierliste ist. Danach geht Rowan mit ihnen in die Lounge zum Kartentisch, macht mit ihnen einen Schiffsrundgang oder bleibt allein an der Reling.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Fähre „Second Chance“ (Kapitän Stroud über Lautsprecher): ab Festland 22:30 am Vorabend, neuneinhalb Stunden Überfahrt; Anlegen 10:40, „Reef's in the way, so we go round the long side“. „Thirty-eight new heads aboard, I counted twice.“ Kaffee in der Lounge. Uhr über der Lounge-Tür: acht Uhr.
+- Rowan hat die Nacht auf einer Bank unter einem Rettungsboot verbracht und an der Reling gedöst; Kakao von seinem „last of your real money“ (im Socken stecken trotzdem noch ein paar Festland-Scheine, auf der Insel wertlos).
+- Rowans Hintergrund (sicher): vor zwei Wochen noch im Laundromat von Aunt Dee, Online-Name „Best_Tarleinn“, Top Ten der Online-Ladder, Sieger des Wildcard Qualifier („the last open seat of the year“). Hat nie an einem echten Tisch vor Menschen gespielt.
+- Deck „Gather That Storm“: 74 Karten inkl. drei Heroes und sechs Start-Abilities, Preis des Qualifiers, per Kurier ins Laundromat, Karte für Karte wie registriert („down to the last Tea“); alles Commons im Preisdruck (kein Foil). Sonst besitzt Rowan keine Karten. Box in der Tasche seiner alten Regenjacke.
+- Annahmebrief (kennt ihn auswendig, inkl. „Bungalow 7“), darin Startbeutel: 140 Smug Coins (jeder Student bekommt einen; Münzen mit grinsendem Gesicht), plus Uniformblatt: Jacke = Major (rot Competitive Play, gold Game Design, schwarz Auxiliary), Kragen = Rang/Wohnheim (weiß-gold Spectral, blau Rare, grau Commons); „Rank is where you start. It is not where you finish.“
+- Rowan bekommt Jacke und Kragen erst auf der Insel; alle anderen bekamen sie vor einem Monat per Post. Er ist der einzige an Deck in Regenjacke (ohne Kragen).
+- Rowan lernt sicher Nathan Whisper (War Counselors, Commons, „gray's the best color“, magenta Haarklammer, abgebrochener Schneidezahn) und Baylee (riesig, Strohhut, Commons, hält die Schultern eingezogen) kennen (`met_nathan`, `met_baylee`); Nathan und Baylee kennen sich seit dem Hafen.
+- Nathan erzählt auf allen Pfaden: Lounge mit echtem Kartentisch, „Gideon something“ mit weißen Handschuhen hält ihn seit vor dem Morgengrauen, drei Siege in Folge; das grünhaarige Mädchen Inya wartet seit 20 Minuten, er spielt sie nicht; „a kid called Tomi“ nimmt Wetten an; hinten ein Mädchen mit drei echten Schatztruhen (Jessica); der Kapitän zeigt einem das Steuerrad.
+- Auf allen drei Vorstellungs-Pfaden setzt die Szene `follow_nathan` und `follow_baylee`: Nathan und Baylee begleiten Rowan danach über das Schiff (Kommentarzeilen in vielen Fährszenen) – auch dann, wenn Rowan zuletzt „an der Reling bleiben“ wählt und sie laut Text „peel away“.
+- Vollständige Vorstellung („Rowan Vance … bungalow seven“, Option 1): Nathan und Baylee wissen, dass Rowan in Bungalow 7 wohnt (`rowan_x_bungalow7`), Nathan hat die Liste gelesen (`nathan_read_list`) und erkennt „Vance, R.“; Rowan bestätigt in jeder Unteroption, dass er der Wildcard ist (`told_wildcard`, `ship_knows_wildcard`). Bei „I'd like a cut“ erfährt Rowan, dass Tomi den Wettpool hält. Nathan kündigt an, es allen zu erzählen – er tut es.
+- „Just Rowan“ (Option 2, `nathan_gave_tour`) oder „müde und neu“ (Option 3): Nathan kennt nur den Vornamen; das Wildcard-Geheimnis bleibt vorerst bei Rowan (spätere Aufdeckung in `lounge_first`, `meet_nathan` oder `ship_figures_it_out`).
+- Abschluss: „Show me this card table“ führt direkt in `lounge_first`; sonst bleibt Rowan frei auf dem Vordeck (Lounge, Heck, Brücke jetzt bekannt).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ruhiger, sinnlicher Einstieg in zweiter Person mit leiser Selbstironie, dann bricht Nathan in Großbuchstaben herein; Baylee kontert trocken in Ein-Wort-Sätzen. Komik aus dem Kontrast laut/still, Rowan wirkt müde, wach und etwas fremd.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Rowans Uniform (rote Jacke, grauer Kragen) wird erst auf der Insel ausgegeben.
+- Der Wert der 140 Smug Coins („You do not know yet what that means“) und die wertlosen Festland-Scheine im Socken.
+- Nathans Ankündigung, das Wildcard-Geheimnis allen zu erzählen (Option 1) bzw. die noch offene Aufdeckung (Optionen 2/3).
+- Gideons Tisch, Inyas Warten und Tomis Wetten (Faden Lounge-Tisch); Jessicas drei Truhen; das Steuerrad des Kapitäns.
+- Aunt Dee und das Laundromat als Rowans Herkunft.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

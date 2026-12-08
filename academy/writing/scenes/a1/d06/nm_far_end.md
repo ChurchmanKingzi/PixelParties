@@ -1,28 +1,35 @@
 ---
 id: nm_far_end
-title: TODO
+title: Madame Orus violettes Zelt
 day: 6
 time: "20:00"
-block: 
+block: Night Market
 strand: spine
-duty: mandatory
+duty: skippable
+thread: night-market
 covers: [nm_far_end]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Madame Orus violettes Zelt
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am hinteren Ende des Hofs steht Madame Orus violette Markise mit Sternen. Ed kommt strahlend heraus, Marit nach zehn stillen Sekunden, Cas traut sich nicht hinein. Setzt Rowan sich, liest Oru drei seiner Karten: „You sleep in a room of three. One of them will keep the bed and lose the sleeper.“ — draußen lacht Tomi es als Grundriss weg, und es klingt wie Jahrmarktsgerede.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Auf jedem Pfad (Markt 20:00–21:10): Ed (Alias „boy in a cowboy hat“) verkündet „'You'll go further than you should!' … Best fortune EVER!“ (Zeugen Rowan, Marit, Cas, Tomi: `ed_x_fortune`). Marit (Alias „girl with a lantern“) schweigt fast zehn Sekunden, kauft eine zweite Laterne, dann: „*Tragically* vague … I want her at my funeral.“ (`marit_x_deck_reading`). Cas, leise und „off air“: „What if she says something I can't describe?“ (Zeugen Rowan, Marit: `cas_x_afraid_of_reading`). Setzt `nm_far_done`.
+- Setzt Rowan sich (`nm_sat_oru`), läuft `talk_oru_town` (93-talk-g7.js): Madame Oru (Kapuzenrobe mit Sternen, sehr goldene Augen) stellt sich vor, falls unbekannt („Sit, or do not sit. Both are answers.“). Preis 5 SC, sie liest aus dem eigenen Deck des Kunden, „with the other hand. That one lies less.“
+- Nur mit Lesung (`oru_read_d6`, 5 SC bezahlt): Wortlaut „You sleep in a room of three. One of them will keep the bed and lose the sleeper.“ Keine Erklärung, keine Wiederholung (Oru: „I do not read twice for the same question“). Oru weiß danach `rowan_x_bungalow7`, ebenso Tomi (hat es gehört). Tomi: „Wildcard, everybody on the row sleeps in a room of three. That's not a prophecy. That's a floor plan.“ Marit: „It's a bit ominous. Everything's a bit ominous after dark.“ Rowan lacht mit und vergisst es „more or less“.
+- Ohne Geld, mit „Skip the reading. Just tell me what to play“ (Oru −1, `oru_dislike_1`) oder „Maybe another night“ bleibt die Lesung aus; dann fehlen auch Tomis und Marits Kommentare.
+- Bibel: Orus Lesungen sind wahr und vage; heute muss es als Karnevalsgeplapper gelten — niemand Anwesendes nimmt es ernst.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Stiller werdend am Rand des Lärms, dann sofort wieder Jahrmarkt; Ed und Marit tragen den Auftakt komisch, Oru ist knapp und unbewegt, Tomi holt es mit Trockenheit auf den Boden.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Orus Prophezeiung („keep the bed and lose the sleeper“) deutet auf die Nacht von Tag 26 voraus; Akt-1-Regel: niemand darf vorab als Betroffener markiert werden, die Zeile bleibt Jahrmarktsgerede, bis die Handlung sie einlöst.
+- Cas' Angst vor einer Lesung („something I can't describe“) ist angestoßen.
+- Eds „You'll go further than you should“.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

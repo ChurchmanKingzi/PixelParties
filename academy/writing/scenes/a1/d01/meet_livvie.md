@@ -1,28 +1,42 @@
 ---
 id: meet_livvie
-title: TODO
+title: Livvie zählt Zimtschnecken
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre (Lounge) / Insel vor den Placements
 strand: character
 duty: optional
 covers: [ferry_livvie, deck_livvie, mutter_livvie, post_livvie, chat_livvie, isle_livvie, chal_livvie]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Livvie zählt Zimtschnecken
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+An der Galley-Luke zählt Livvie auf ihrem Klemmbrett jede verkaufte Zimtschnecke, ohne selbst eine zu kaufen, und bemerkt Rowans Griff an die linke Tasche. Rowan kann ihr eine halbe oder ganze Schnecke ausgeben, nach ihren Preisen fragen, um zehn Münzen gegen sie spielen und über ihre Kartenentwürfe, ihr Budget und ihre Herkunft reden; an Land sitzt sie auf der Stufe von Bungalow 3 und hat gerade erfahren, dass die Commons-Mahlzeiten nichts kosten.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Livvie Thana: sehr blass und dünn, glänzender violettschwarzer Bob, zwei leuchtend cyanfarbene Haarspangen, graue Augen mit Schatten darunter; goldene Jacke (Game Design), an beiden Ellbogen mit leicht verschiedener Wolle geflickt. Klemmbrett, Bleistift, „Quick thing —“, „Ta“, „It's a column“. „Livvie Thana. I trade. I run lists. And I play, ten a side.“
+- Sie hat bemerkt, dass Rowan dreimal seit der Treppe an die linke Tasche gefasst hat; Rowan sagt ihr, es sei sein Deck, oder weicht aus – sie weiß nun, dass dort eine Deckbox steckt.
+- Ist Nathan dabei: „is that girl counting US?“, Baylee: „Everyone gets counted.“
+- Zimtschnecken-Zählung: 34 seit dem Hafen, drei Smug Coins das Stück, „a hundred and two“, das Blech habe nicht mehr als zwölf gekostet; „I'm *studying* one.“ Ihr Magen knurrt; sie überhört es. Später 44.
+- Sie sucht Botengänge für zwei Münzen; Rowan hat nur einen Duffel – sie will den Jungen mit den Koffern fragen.
+- Wahl: halbe Schnecke („stopping the waste“, +3) oder ganze Schnecke spendieren (+2) – je drei Smug Coins, `livvie_fed`; sie nimmt keine Almosen und zahlt in Information zurück („Which is a currency“). Oder nach anderen Preisen fragen: Tomis Wette ist ein Ja-oder-Nein, bei dem er bestimmt, was „Ja“ heißt; auf Tomi selbst würde sie setzen; Rowan hat sie nicht bepreist („You keep changing“). Oder gehen – sie bietet Hüllen zum Selbstkostenpreis an.
+- Bankspiel an Bord (zehn Münzen, einmal, `flag_livvie_played`): gewinnt Rowan, zahlt sie aus fast leerer Börse („…It's the nicest thing I own.“ über ihr Deck); verliert er, gibt sie ihm fünf zurück, wenn er nicht sagt, dass sie es tat. Nachbesprechung: Rowan nahm den ersten Kristall nicht bzw. brach mit ihrem Geschenk ihr eigenes Spell-Level.
+- Deck: Crystal Gifts – Cooldin öffnet in Zug eins den Crystal Well, jede Runde ein Geschenk, das offen in der Hand liegt und etwas bricht; Letter of Misinformations, Mary, Slow, Magic Amber, Spreading Rumor, Laser Volley; kein Brett, „Heroes like glass“. Rowan liest es vollständig („a gift economy. With teeth.“ – so nennt sie es selbst). Warum sie verschenkt: „If I've handed it to you, I know exactly where it is.“
+- Langes Gespräch (`chat_livvie`, auch später in der Freizeit): zeichnet Karten auf Kassenbon-Rückseiten; „Spare Change“ (kostet nichts, bringt beim Sterben eine Smug Coin) ist von ihr, ihr neunjähriger Bruder kopiert sie („His dragons are better“). Erzählt Rowan von den wertlosen Festlandscheinen in seiner Socke, weiß sie, dass er knapp ist. Game Design ist der eigentliche Grund; Handel finanziert das Entwerfen. Arbeitete in ihrer Stadt an der Kasse eines Kartenladens gegen Karten; behielt eine Box unverkäuflicher Karten und baute daraus ein Deck. Sieht sie Rowans Deck, erkennt sie den Qualifier-Druck aus Commons: „the best kind there is“; Hüllen zwei Münzen (`livvie_saw_print`, `rowan_commons_seen`). Budget: eine Woche 90 Smug Coins mit Commons-Frühstück, 110 ohne (Handbook Seite sechs); Ein-Jahres-Stipendium, das zweite Jahr muss sie selbst zahlen („It's a sum, not a sad story.“). Bietet Rowan Hilfe/Geld an, lehnt sie ab; bezahlt er die Auskunft mit einer Münze, freut sie sich (+3). „the best cards are designed by someone who's been hungry“ – „Hungry“ spielt sie als Fachbegriff herunter.
+- Bungalow 3 mit Inya Bell und Rana Marika. Hat Rowan Inya schon getroffen, erzählt er es ihr; Livvie hört, Inya habe den Jungen mit Handschuhen den ganzen Morgen bedrängt, und plant Ohrstöpsel (`rel_livvie_inya`).
+- An Land (`isle_livvie`): Stufe von Bungalow 3, Radio im Fenster. Kennt sie Rowan nicht, weiß sie aus ihrer Liste „Vance. Bungalow seven.“ Die Mahlzeiten in Bungalow 1 (Frühstück und Abendessen) sind frei; Mama Odalys gab ihr einen zweiten Teller; die Woche kostet nun 70 statt 90. Inya hat das Radio, Rana „a face on“; man hat ihr das Bett am Fenster gelassen – „I've written it down as nice.“ Mit `livvie_fed`: „We're square for the roll.“ „I've eaten“ als Abwehr.
+- `chal_livvie` (bis 13:00, einmal, nur mit mindestens zehn Münzen): zehn a side, verdoppelbar; mit genug Zuneigung bietet sie statt zwanzig an, bei Rowans Sieg sein Deck gratis zu hüllen (`livvie_owes_sleeves`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“); Komik aus ihrer Buchhaltung über alles, darunter Hunger und Stolz, die nie ausgesprochen werden. Livvie trägt; Mitleid wird stets abgewehrt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Livvie schuldet Rowan ggf. eine Schnecke „in information“; ggf. Gratis-Hüllen (`livvie_owes_sleeves`).
+- Ihre Armut und der Hunger, den sie verbirgt; das ungeklärte zweite Studienjahr.
+- Ihre nächste Kartenidee „after“ dem Kassenbon (wenn Rowan sie sehen will).
+- Tomi möchte ihren Namen wissen (aus `meet_tomi`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

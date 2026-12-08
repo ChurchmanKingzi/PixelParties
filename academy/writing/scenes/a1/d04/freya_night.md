@@ -1,28 +1,36 @@
 ---
 id: freya_night
-title: TODO
-day: 4
+title: Erste Nacht bei Freya und Nathans Verhör
+day: 5-26
 time: "22:00"
-block: 
+block: Nacht
 strand: side
 duty: optional
+thread: freya-nights
 covers: [freya_night, freya_morning, freya_nathan]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Erste Nacht bei Freya und Nathans Verhör
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Freya führt Rowan zur Tür von Bungalow 2 und verlangt dort ein lautes Ja; er kann noch abbrechen. Sagt er Ja, folgen Abblende und Morgen danach mit Kaffee aus ihrem Flask, während Hedda draußen Möwen zählt und ihn erwischt; danach verhört Nathan ihn in Bungalow 7 (Baylee schnürt Stiefel), und Rowan gibt es zu, schweigt oder lässt es offen und bittet ihn, es für sich zu behalten.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Auslöser: Ja in Besuch 3, Nachfragen/Selbstfragen in `freya_again` oder `bf_freya_door` nach dem Mixer. Frühestens Tag 5 (Besuch 1 Tag 2, Tag 3 Truth or Dare, Besuch 2 Tag 4).
+- Tür: "Once more, out loud. I do not do maybe, and I do not do nods in the dark." Ja → `freya_slept`, vars.freya_nights +1. "Not tonight" → Wangenkuss "like somebody stamping a ticket", `freya_not_yet`, Freya +1, setzt vars.freya_reask_last.
+- Nichts Explizites: Tür, Lachen, Licht aus; Sprung auf den nächsten Tag 06:00 (kein `sleep`).
+- **Morgen (`freya_morning_done`):** Freya im Hemd mit Krawatte, Zopf neu, Stahlflask mit Kaffee "strong enough to stand a spoon in". Hedda zählt draußen Möwen. Wege: bleiben → Hedda kommt herein ("Thirty-eight gulls … That is ALL I am writing down"), Freya +2, "the best part"; reden → "It was good. That is the whole report", "I like you. I do not want a sweetheart", ggf. "a long way north of glass" (+1); heimlich durch die Hinterstufen → Hedda steht unten ("— thirty-nine"). Auf allen Wegen weiß Hedda es (`rowan_x_slept_with_freya`), und Freya bietet Stufe und Bett als "standing offer" an.
+- **Nathans Verhör (einmalig, `freya_nathan_done`):** Nathan hat Rowans Bett um zwei und um vier geprüft (Baylee wurde für vier geweckt). "Out" → Nathan deduziert aus Mottenstaub am Ärmel Bungalow 2, Rowan bestätigt oder Baylee wertet das Nicht-Bestätigen als Ja; "With Freya" direkt (Nathan +1); in beiden Fällen `freya_nathan_told`, Nathan und Baylee wissen es. "I'd rather not say" → Nathans Mitbewohner-Regeln (Regel 4: Nicht-Sagen ist erlaubt; Regel 5: zweimal blinzeln); Baylee weiß es danach sicher, Nathan offiziell nicht ("I'm deducing NOTHING").
+- Bei `freya_nathan_told`: "Is she your GIRLFRIEND?" → "casual" (Baylee: "Like a cat that visits") oder "No more questions".
+- Nathan fragt zuerst, ob er schweigen darf (Regel seiner Mutter; mit `nathan_tell_beat` && `nathan_read_list` Rückbezug auf den Fähren-Klatsch "Wildcard"). Beide Antworten setzen `freya_nathan_secret` (Nathan +2 bzw. +1); er lässt ab jetzt das Verandalicht "for moths" an. Baylee besitzt keine Uhr und reicht kalten Kaffee (+1).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+An der Tür und morgens zart, diskret und kühl-gelassen, Freya ganz unaufgeregt; in Bungalow 7 dann Zimmerkomödie mit lautem Nathan und einsilbigem Baylee. Nie explizit.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Nathan hält das Geheimnis, spielt aber darauf an (Motten, Husten, Licht, zweites Frühstück) bis `freya_open`.
+- `freya_nathan_secret` wird in `freya_public` und `freya_open` gelesen; Hedda weiß es von nun an.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

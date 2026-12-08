@@ -1,28 +1,31 @@
 ---
 id: bridge_binoculars
-title: TODO
+title: Durchs Fernglas – sieben Dächer
 day: 1
 time: 
-block: 
+block: Fähre
 strand: spine
 duty: optional
 covers: [bridge_binoculars]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Durchs Fernglas – sieben Dächer
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan leiht sich das Fernglas im Ruderhaus und sieht die Insel scharf: Kraterrand, Leuchtturm auf dem Südkliff und am hellen Strand eine Reihe von sieben kleinen Dächern, von denen er das letzte für seins hält.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Fernglas hängt an einem Haken innen an der Tür; niemand hält Rowan auf.
+- Inselbild: schwarzer Kraterrand, grüne Flanken, weißer Turm auf dem Südkliff (Leuchtturm), lange helle Strandkurve mit einer Reihe von sieben winzigen Dächern (Bungalow-Reihe der Commons).
+- Rowans Vermutung: „Mine's the last one, probably. Late admission, last bungalow.“ (passt zu Bungalow 7). Setzt `saw_commons_roofs`.
+- Mit Nathan: „Me next!“; Baylee: „Let him have his go, Nathan.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Staunend-genau, mit Rowans leiser Selbstironie über den Nachrücker-Platz.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

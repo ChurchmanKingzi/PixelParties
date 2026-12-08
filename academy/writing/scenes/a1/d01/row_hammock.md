@@ -1,28 +1,32 @@
 ---
 id: row_hammock
-title: TODO
+title: Zwanzig Minuten in der Hängematte
 day: 1
 time: 
-block: 
-strand: spine
+block: Commons
+strand: character
 duty: optional
 covers: [row_hammock]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Zwanzig Minuten in der Hängematte
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan legt sich in die Hängematte zwischen Palme und Wegweiser und genießt, dass hier niemand weiß, wer er ist. Beim Aufstehen fällt eine Karte aus dem Netz.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aktion „Lie in a hammock“ auf `commons_beach`, Tag 1, einmalig (`rowan_hammock`), 20 Minuten.
+- Rowans Online-Name ist „Best_Tarleinn“; die Spieler, die ihn kennen, sind oben im Tower oder in der Rare Hall und haben noch kein Gesicht dazu.
+- Irgendwo läuft ein Bolero im Radio.
+- Fund (einmalig, `found_hammock_card`): eine ungesleevte, leicht gebogene Karte „Cute Cheese“ ohne Namen.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Träge, sonnig, erleichtert; die Anonymität als Geschenk.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Wem die „Cute Cheese“ gehörte, bleibt offen.
+- Die Anonymität ist zeitlich begrenzt (beim Abendessen kann Rowan seinen Online-Namen selbst nennen).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

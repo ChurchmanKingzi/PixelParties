@@ -1,28 +1,36 @@
 ---
 id: nm_band
-title: TODO
+title: Blaskapelle und Ringwerfen
 day: 6
 time: "19:15"
-block: 
+block: Night Market
 strand: spine
-duty: mandatory
+duty: skippable
+thread: night-market
 covers: [nm_band]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Blaskapelle und Ringwerfen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Die Blaskapelle spielt, Pippa liegt mit der Kamera rücklings auf dem Pflaster, und am Ringwurfstand nimmt Tomi Wetten auf Inya an. Rowan setzt zehn SC auf sie, wirft selbst (und bekommt von Inya Nachhilfe), legt sich neben Pippa oder schaut zu; in jeder Fassung gewinnt Inya den großen Plüschhasen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Auf jedem Pfad: Blaskapelle aus vier Spielern mit drei Melodien, die sie „as often as possible“ spielen. Pippa liegt mitten unter den Laternen flach auf dem Pflaster, Kamera senkrecht nach oben; Leute steigen über sie.
+- Inya (Alias „small dark-haired girl“) gewinnt am Ringwurfstand den Plüschhasen, „the big prize. Nobody's had the rabbit tonight“; sie behauptet, ihn nicht zu behalten, und behält ihn offensichtlich. Rowan und Tomi sind Zeugen (`inya_x_plush_rabbit`) — außer in der Pippa-Fassung, in der Rowan es nicht sieht. Tomi macht das Buch („Inya at evens“) und sagt „the book pays out on Bell“ (Inya Bell).
+- Wette (10 SC): Inya trifft mit Ring zwei und drei, Rowan bekommt 20 SC ausgezahlt → `nm_bet_inya`, Inya +1. Tomi notiert Rowans Namen „very small“.
+- Selbst werfen (3 SC): alle drei daneben (der dritte auf dem Fuß des Standbesitzers); Inya: „You're throwing with your shoulder. It's the wrist.“ und gewinnt den Hasen mit fremden Ringen → `nm_rings`, Inya +1.
+- Neben Pippa legen: „Don't move. You're in the corner of this one.“ → Pippa-Foto `nm_pippa_cobbles` (Laternen von unten, Rowans Schulter in einer Ecke), Pippa +1.
+- Zuschauen: keine Wirkung außer der Zeugenschaft. Setzt `nm_band_done`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Jahrmarktsleicht und komisch (Ringe „like a sheep“, der Hase „like a prisoner“); Inya trägt die Szene mit ihrer Wettkampfmiene, Tomi mit Buchmacher-Seufzern.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Inyas Plüschhase: sie hat ihn im letzten Karren auf dem Knie (`nm_last_cart`); kann als Requisit in Bungalow 3 wiederkehren.
+- Pippas Foto `nm_pippa_cobbles` (entwickelt noch nirgends gezeigt).
+- Tomis Wettbuch (Rowan als Kunde) — nächste Wette bei der Movie Night (Tag 11).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

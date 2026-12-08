@@ -1,28 +1,38 @@
 ---
 id: table_vouch
-title: TODO
+title: Rowan bürgt für Inya
 day: 1
-time: "08:15"
-block: 
+time: 
+block: Fähre
 strand: spine
-duty: optional
+duty: skippable
+thread: ferry-table
 covers: [table_vouch]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Rowan bürgt für Inya
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan tritt an Gideons Tisch und will für „Inya Bell“ sprechen. Hat er an Bord schon einen Spectral-Erstsemester geschlagen, akzeptiert Gideon die Bürgschaft und lässt Inya spielen; sonst wird er höflich abgewiesen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur solange der Tisch offen ist (`table_resolved` fehlt); setzt `vouch_tried`. Aufruf aus den Gesprächen mit Gideon, Inya oder aus `inya_finds_rowan`.
+- Gideons Prinzip: „A voucher is only as good as the vouchee's wins.“
+- Hat Rowan Magnus, Georgie oder Ashton geschlagen (`beat_magnus`/`beat_georgie`/`beat_ashton`):
+  - „I've beaten people of standing aboard this ship …“ → Gideon und Inya wissen von Rowans Fährsiegen (`rowan_x_ferry_wins`); Gideon hat gehört, dass „Prospero's tablet“ (Magnus) etwas Ungewöhnliches verzeichnet hat (Rowan weiß, dass Gideon viel über andere fragt und alles behält, `gideon_4`). Gideon: „Miss Bell. Sit.“ → `inya_qualified`, weiter in `table_inya_vs_gideon`; Gideon +1, Inya +3.
+  - „Never mind my standing …“ → Gideon: „Three nobodies, by her own account.“ Inya nimmt ihm das übel (Haltung inya→gideon −1); Inya +1.
+- Ohne solchen Sieg:
+  - Ehrliches „I haven't played anybody yet“ → „An honest man. How rare. And how entirely without effect.“ Gideon fordert: „Beat somebody of standing aboard this ship, Vance, and I shall listen“; Gideon +1, Inya +1.
+  - „She's earned a game by standing there“ → „It says who stays. I have always found it a very fair plate.“ Keine Wirkung.
+- Gideon spricht Rowan mit „Vance“ an (kennt den Namen von der Liste).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Höfliches Duell der Worte; Gideon seidig-abweisend, Rowan ehrlich oder forsch. Kurz, ohne Spiel.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Gideons Bedingung: Rowan muss erst jemanden „of standing“ schlagen (Magnus, Georgie, Ashton), dann wirkt seine Bürgschaft.
+- Inyas Groll über „three nobodies“ (Option 2).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

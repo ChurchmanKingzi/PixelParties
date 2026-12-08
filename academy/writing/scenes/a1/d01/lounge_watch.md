@@ -1,28 +1,35 @@
 ---
 id: lounge_watch
-title: TODO
+title: Gideon gegen den Deckmatrosen
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre
 strand: spine
 duty: optional
+thread: ferry-table
 covers: [lounge_watch]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Gideon gegen den Deckmatrosen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Solange der Tisch noch offen ist und Rowan Gideons Muster noch nicht aus Tomis Notizbuch kennt, sieht er zu, wie Gideon einen Deckmatrosen in fünf Zügen auskontert. Gideon bemerkt den Beobachter und fragt, ob es lehrreich war.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Läuft nur, wenn `table_resolved` nicht gesetzt ist und Rowan `saw_counter` noch nicht hat; sonst nur eine Abschlusszeile (Tisch erledigt bzw. „You have seen enough of how he plays.“).
+- Gegner: ein sommersprossiger Deckmatrose in der Pause („I've got eleven minutes“), Tee in der Hand. Er greift in Zug 1 und 2 an, Gideon baut nur auf: drei Guardian Beasts nebeneinander „like fence posts“; Gideon greift kein einziges Mal an, gewinnt im fünften Zug über den Konter.
+- Rowan weiß danach: Gideon spielt Guardians of the Treasure Cave (`gideon_deck`), greift nie zuerst an und gewinnt über den Gegenschlag (`gideon_5`); einzige Chance: länger warten als er. Setzt `saw_beasts` und `saw_counter`.
+- Gideon weiß, dass Rowan ihn genau beobachtet hat (`rowan_x_scouted_gideon`); er hat graue Augen.
+- Antwort „Very. You build well.“ → Gideon: „How resourceful of you to notice.“ (Rowan kennt seine Floskel, `gideon_habit`). „Not especially. Nothing happened.“ → „A pity. It is the whole of the art.“
+- Mit Nathan: feuert den Matrosen an; Baylee: „He's drinking tea, Nathan. He lost.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Gespannte Beobachtungsszene, kühl und präzise erzählt; Gideon seidig-überlegen, ein Moment echter Aufmerksamkeit hinter den grauen Augen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Rowans Plan „wait longer than he can“ für ein eigenes Spiel gegen Gideon.
+- Gideon hat Rowan als Beobachter registriert.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

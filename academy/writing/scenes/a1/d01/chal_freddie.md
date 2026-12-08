@@ -1,28 +1,32 @@
 ---
 id: chal_freddie
-title: TODO
+title: Duell mit Freddie im Flachwasser
 day: 1
-time: "10:40"
-block: 
-strand: spine
+time: "11:00"
+block: Commons
+strand: character
 duty: optional
 covers: [chal_freddie]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Duell mit Freddie im Flachwasser
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan fordert Freddie, die hinter der Bungalow-Reihe im Flachwasser taucht, vor den Placements zu einem Spiel heraus. Sie spielt sofort, im nassen Sand, um einen Tischpreis; wer verliert, soll halten, was sie als Nächstes vom Grund heraufholt.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Angeboten aus `isle_freddie` (Strand hinter der Reihe), nur an Tag 1 vor 13:30, wenn Rowan Freddie kennt (`met_freddie`) und nicht schon abgesagt hat. Ab 13:00 lehnt sie ab („Isn't it nearly half one? They're calling all of us at once!“).
+- Freddie ist praktisch immer im Meer (`freddie_x_always_in_sea`); Sunny steht als Rettungsschwimmerin am Strand und behält beide im Blick. Freddies Deckbox war schon einmal im Meer.
+- Mit `flag_freddie_game` (schon auf der Fähre gegen sie gespielt) ist es „Round two“: sie denkt unter Wasser am besten (`freddie_x_thinks_underwater`).
+- Vor dem Duell legt der Tischpreis-Mechanismus Preis und Einsatz fest (Rowan kann sich noch zurückziehen; dann `chal_freddie_no`).
+- Sieg: „Stay there. You won, so you don't have to hold it.“ (Freddie +1, Notiz: verlor vor den Placements gegen Rowan). Niederlage: Rowan muss die Hand aufhalten, wenn sie auftaucht (Freddie +2). Danach `chal_freddie_done`; ein zweites Spiel heute lehnt sie ab („Tomorrow!“) und setzt `chal_freddie_no`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Sonnig und albern: Freddie ist nass, begeistert und schnell, das Spiel ist ein Vergnügen ohne Gewicht. Sunny als stille Aufsicht im Hintergrund.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Das Versprechen „Loser holds the next thing I bring up“ wird in der Szene selbst nicht eingelöst; spätere Freddie-Szenen können daran anknüpfen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

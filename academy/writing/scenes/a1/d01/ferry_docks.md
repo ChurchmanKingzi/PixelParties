@@ -1,28 +1,52 @@
 ---
 id: ferry_docks
-title: TODO
+title: Anlegen, Quad und Einzug in Bungalow 7
 day: 1
 time: "10:40"
-block: 
+block: Ankunft
 strand: spine
-duty: optional
+duty: mandatory
 covers: [ferry_docks, dock_consequences, dock_cases_lost, dock_to_quad, quad_address, quad_jacket, commons_march, commons_arrival, bungalow_seven_first]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Anlegen, Quad und Einzug in Bungalow 7
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Kapitän Stroud zählt alle von Bord, Rowan betritt den Steg und lernt Cati von der Post kennen. Auf dem Quad begrüßt Kanzlerin Vicar den Jahrgang, Octavia Sterling verliest die Wohnheime, Rowan wird als Letzter und als „Wildcard“ den Commons zugeteilt und bekommt seine rote Jacke. Mama Odalys führt die achtzehn Commons zur Bungalow-Reihe; in Bungalow 7 verteilen Rowan, Nathan und Baylee die Betten.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+**Auf jedem Pfad:**
+- Die Fähre heißt „The Second Chance“ (Schornstein mit Macke, Rettungsboot in zwei Blautönen, Wäscheleine am Heck); die Überfahrt dauerte zweieinhalb Stunden. Kapitän Abel Stroud (Melone, Messing-Zähler) zählt 38 Personen von Bord und ist pensionierter Postbote.
+- Steg: Holz auf Pfählen, blauer Bogen mit Goldschrift „WELCOME, DUELISTS“ und Edelstein. Ältere Schüler in roten, goldenen und schwarzen Jacken rufen die Wohnheime aus: Spectral (weiß-goldene Kragen), Rare Hall (blaue Kragen), Commons (graue Kragen, Bungalows am Strand).
+- Rowan lernt Cati kennen (Campus-Post, dichte braune Locken, `met_cati`).
+- Hinter dem Bogen gilt nur die Inselwährung: „Smug Coins only, sir. Mainland paper's no good past the arch.“ (Gideon blamiert sich mit Festlandscheinen.)
+- Haupttor: zwei Ziegelpfeiler mit Lampen, Messingschild, Eisenbogen wie ein Kartenfächer mit farbigen Edelsteinen.
+- Quad: Rasen mit Palmen, weiße Arkaden mit roten Ziegeldächern, Uhrturm mit blauem Dach, darunter die Split-Flap-Rangliste (unteres Viertel leer), Brunnen mit Bronzefigur, die Karten wirft.
+- Dr. Marguerite Vicar, Kanzlerin: 2.114 Bewerber, 210 Tage, „Every conflict here may be settled at a table“; die Charta gibt es morgen; Placements heute um 13:30 in den Trial Domes, drei Spiele.
+- Octavia Sterling (silberblond, Ratsschärpe über goldener Jacke) verliest in Rangfolge. **Spectral Tower (8):** Georgie Santa, Jessica Montclair, Anneliese Brandt, Ashton Beaumont-Lyle, Gideon Pryce, Magnus Prospero, Winifred Camara, Branden Sunflower. **Rare Hall (12):** Eberhart von Düsterwald, Mikoto Yamaguchi, Park Jun-ho, Teobalt Fullington, Caspian Abernathy, Rafael Okonjo, Eloise Lafayette, Marit Solberg, Noor Al-Sayed, Sunniva Aldane, Pippa Lund, Victoria Capulet. **Commons (18), Bungalows:** 2 Freya Nordlicht, Hedda Njord, Beatrix Hollis · 3 Inya Bell, Olivia Thana, Rana Marika · 4 Maisie Voltage, Fiona Blackwood, Leona Helical · 5 Ed Venture, Tomás Reyes, Viktor Hale · 6 Samuel Counts, Tobias Crowe, Dmitri Volkov · 7 Baylee Halvorsen, Nathan Whisper und als Letzter „Vance, Rowan. Late admission. The Wildcard entrant.“ Das wissen alle Anwesenden.
+- Branden ruft „So she's FIRST again?“ über Georgie; Sammy zuckt bei „Samuel“ zusammen. Nathan flüstert lautstark über Rowans letzten Platz. `heard_lists`, `rel_nathan_baylee`.
+- Jacke: rot, steif, schlichter grauer Kragen, Größe Medium (`jacket_issued`). Vicar: „You arrived by the back door. See that you leave by the front.“ Rowan kennt sie jetzt (`met_vicar`).
+- Mama Odalys (Mrs Fuentes; Blümchenschürze, rotes Kopftuch, Goldcreolen, Holzlöffel) und ihre vier Regeln: niemand isst allein, niemand lässt das Frühstück aus, Ruhe ab zehn, wer traurig ist, sagt es jemandem, ihr oder dem Löffel. Alle Commons kennen sie ab hier (`met_odalys`).
+- Die Commons: Bungalows auf Stelzen in Lachs, Mint und Blau, Schild „THE COMMONS — EVERYBODY STARTS SOMEWHERE“, rote Hängematte; Nr. 1 ist die Küche, Nr. 8 die Waschküche, Abendessen um sechs.
+- Bungalow 7: letzter der Reihe, Stufe, quietschende Tür in Petrol. Links an der Wand zwei Eisenbetten (dunkelblaue Decke = Baylee, ziegelrote daneben unter einem Turnierposter mit goldenem Pokal), rechts allein das Bett mit petrolfarbener Decke unter dem Fenster mit Meerblick und Schreibtisch. Deckenventilator tickt jede vierte Umdrehung. In Rowans Truhe liegt ein Brief von Tante Dee (noch ungeöffnet). Nathan schnarcht „like a chainsaw. A friendly chainsaw“. Baylee packt genau vier Dinge aus: Decke, gerahmtes Foto, Dose Einreibemittel, Lasso.
+
+**Nur auf manchen Pfaden:**
+- `has_snapper`: Stroud warnt Rowan vor der losen Planke oben an der Bungalow-Reihe (+2 Abel). Bringt Rowan Odalys den Fisch (`snapper_delivered`, `odalys_snapper`, +5): Stroud schickt ihr seit 22 Jahren den besten Fang, ohne je ein Wort zu sagen. Sonst trägt Rowan den Fisch weiter.
+- `freddie_jumped`: Freddie und Sunny klettern am Steg aus dem Wasser („EIGHT AND A HALF MINUTES“ – „Seven and a half, you absolute liar“); Stroud zählt „Thirty-six, and two in the harbor“.
+- Nachspiel des Fährtischs: `ferry_table_lost` → Rowan muss Gideons vier Koffer zum Spectral Tower tragen: zwei Gänge (`carried_two_trips`, danach Inya: „Rude. Accurate. Thank you.“ +3), alle auf einmal (`carried_all_four`), mit Nathan (`nathan_carried`, +3) oder Baylee (`baylee_carried`, +3; Gideon verliert je −1 zur Figur); Rowan kommt verschwitzt zu spät zur Rede. `ferry_table_won` → Gideon stellt seine Reisetasche persönlich auf die Stufe von Bungalow 7 („A wager is a debt“), Hedda: „A Tower boot on the Commons boards. It does not happen.“ `ferry_inya_won`/`ferry_inya_lost`/`ferry_table_settled`/`ferry_table_denied` färben nur, wie Inya und Gideon über den Steg gehen.
+- Ehrliche oder respektvolle Antwort an Vicar: +2 bzw. +1 Zuneigung, Nicken: nichts.
+- Bettenwahl (`bed_rowan`): Rowan überlässt Nathan das Meer → Bett unter dem Poster neben Baylee (`right`, Nathan +1). Duell um das Bett (Rowan sieht hier Nathans Deck, die War Counselors): Sieg → Fensterbett (`left`, Nathan +2), Nathan bietet einen Booster aus Moms „Freunde-finden“-Vorrat an (`nathan_gave_booster` oder `nathan_gift_refused`); Niederlage → Posterbett. „Egal“ → Posterbett.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mit Würde (Vicar, Octavia), dann Wärme bei Odalys und im leeren Zimmer. Getragen von Rowans Beobachtung und Nathans Lautstärke.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Die Charta wird „morgen“ ausgegeben; Placements um 13:30.
+- Tante Dees Brief in der Truhe (`room_letter`).
+- Die lose Planke oben an der Reihe (nur mit `has_snapper` bekannt).
+- Stroud und Odalys: 22 Jahre Fisch ohne ein Wort.
+- Nathans Booster-Vorrat von Mom (zwei weitere Packs).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,38 @@
 ---
 id: inya_rolls
-title: TODO
+title: Zimtschnecken mit Inya
 day: 1
-time: "08:30"
-block: 
-strand: spine
+time: 
+block: Fähre (Lounge)
+strand: character
 duty: optional
 covers: [inya_rolls]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Zimtschnecken mit Inya
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach dem Bankspiel um die Zimtschnecken (`inya_rematch`) zahlt der Verlierer an der Galley-Luke sechs Smug Coins, und Rowan und Inya essen unter dem Fenster mit der Insel darin. Rowan kann nach ihren Kaninchen fragen, nach ihrer Meinung über Gideon oder einfach schweigend essen; zum Schluss kündigt sie eine laute Revanche an.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Folgt immer direkt auf `inya_rematch` (Einsatz: zwei Zimtschnecken, sechs Smug Coins, Verlierer zahlt).
+- Hat Rowan gewonnen (`inya_paid_rolls`): Inya legt die sechs Münzen einzeln hin, „as though each of them had personally disappointed her“; sie sagt, sie habe verloren, sitze hier und sei glücklich – „Don't make it weird.“ Hat Inya gewonnen: Rowan zahlt sechs Smug Coins (Münzen −6), Inya macht einen Smug-Coin-Witz.
+- Die Schnecken sind noch warm und etwas plattgedrückt. Inya sitzt im Schneidersitz am anderen Bankende, die Deckbox „like a chaperone“ zwischen ihnen.
+- Inyas Regel: niemand sagt „rabbit“, solange Zuckerguss da ist. Sie isst in fester Reihenfolge: erst die äußere Spirale, dann die Mitte, den letzten Bissen langsam mit geschlossenen Augen.
+- Wahl:
+  - Nach Kaninchenrassen fragen: Inya hält seit ihrem fünften Lebensjahr Kaninchen und erklärt Mini Lop, Mini Rex, Flemish Giant („That was a rule for *you*.“); Inya +2.
+  - Nach Gideon fragen (nur mit `lounge_seen`): „That he's scared. People who need a wall that tall are scared of something.“ Hat Rowan nicht selbst gegen Gideon gespielt, ergänzt sie: Gideon hätte Rowans Gepäck getragen, wenn Rowan gewonnen hätte – „It's the only fair thing about him.“
+  - Schweigend essen: eine Stille, die man nicht reparieren muss.
+- Ist Nathan dabei (`follow_nathan`), will er eine dritte Schnecke; Baylee: „You had one at six.“
+- Inya zum Abschied: „Rematch. When I'm ready. You'll know. It'll be loud.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kleine, warme Pause nach dem Lärm des Morgens; Inyas trockene Regeln und Fachvorträge als Komik, Rowan meist still. Inya trägt die Szene.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Inyas angekündigte laute Revanche („When I'm ready“).
+- Inyas Einschätzung, Gideon habe vor etwas Angst (`inya_x_gideon_scared`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

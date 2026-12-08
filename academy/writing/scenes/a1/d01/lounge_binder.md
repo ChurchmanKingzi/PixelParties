@@ -1,28 +1,33 @@
 ---
 id: lounge_binder
-title: TODO
+title: Tomis Tauschordner und das Notizbuch
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre
 strand: spine
 duty: optional
+thread: ferry-table
 covers: [lounge_binder]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Tomis Tauschordner und das Notizbuch
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan blättert in einem unbeaufsichtigten Tauschordner („TRADES — ASK TOMI“) und findet hinten ein Notizbuch mit Spielstatistiken, darunter Gideons Bilanz und den Hinweis, wie er gewinnt.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ordner liegt offen auf der Bank bei der Kombüse; jede Hülle mit Bleistiftpreis, jeder Preis mindestens einmal korrigiert. Billigste Karte: ein Common zu 1 Smug Coin; teuerste: ein Rare zu 14, in eigener Hülle. Rowan weiß damit, dass Tomi den inoffiziellen Commons-Tauschordner führt (`tomi_1`).
+- Notizbuch in der hinteren Tasche: Initialen und Zahlen, „G.P. 3–0“, daneben „*never first. counters. 3 for 3.*“ → Rowan weiß, dass Tomi Scouting-Notizen führt (`tomi_x_scouting_notes`) und dass Gideon nie zuerst angreift und auf Konter spielt (`gideon_5`). Setzt `saw_counter` (öffnet u. a. Optionen bei Inya, Tomi, Gideon-Herausforderung).
+- Rowan schließt das Notizbuch aus Anstand („a very strict aunt“); Tomi weiß nicht, dass Rowan hineingesehen hat.
+- Mit Nathan: der Ordner sei „CURSED, it takes your coins!“; Baylee: „That is a rumor.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Neugierig-heimlich, mit trockenem Humor über die ständig korrigierten Preise; Aunt Dee als moralischer Kompass.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Rowans Wissen über Gideons Kontermuster (Grundlage für Tischspiel und Ratschläge an Inya).
+- Tomis Scouting-Notizbuch als Informationsquelle (Tomi weiß nicht, dass Rowan es kennt).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

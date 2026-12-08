@@ -1,28 +1,37 @@
 ---
 id: mn_tomi
-title: TODO
+title: Neben Tomi im Kino
 day: 11
-time: "19:00"
-block: 
-strand: spine
-duty: optional
+time: "19:05"
+block: Movie Night
+strand: character
+duty: branch
+thread: movie-night
 covers: [mn_p_tomi, mn_dark_tomi, mn_walk_tomi]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Neben Tomi im Kino
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Tomi verkauft an der Tür Popcorn „friend price“ und macht ein Buch darauf, wann Marit zum Schweigen gebracht wird. Sitzt Rowan bei ihm, drückt Tomi ihm die Geldkassette in den Schoß, während er Tüten verteilt; danach redet er über den Wert von Piratengold, vertraut Rowan bei genug Nähe an, dass er jeden zweiten Freitag Geld an seine Großmutter schickt, oder verstummt, wenn Rowan ihn Gauner nennt.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Gespräch `mn_p_tomi` (ab 19:05): bekannt „Wildcard. Popcorn.“; unbekannt „Tomás Reyes. Tomi. Popcorn, information, a fair price on both.“ (`met_tomi`). Das Popcorn macht „a man in the Mess“ (`tomi_x_movie_popcorn`).
+- Popcorn (2 SC): „Friend price. Which is the same as the price.“ → `mn_popcorn`, `tomi_habit` (wirkt in `mn_inya`).
+- Wettbuch (`tomi_2`): „Before the ship clears the harbor: two to one. After: you put ten, you get fifteen back.“ Ten on before (`mn_bet` = 1) / after (= 2) mit `tomi_x_honest_book` („both sides“), oder „I'll just watch.“ (`mn_bet` = 0). Abrechnung in `mn_film`.
+- Im Dunkeln (`mn_dark_tomi`): er lässt Rowan die Kassette halten, zählt nach, „All there. … I count anyway. That's not about you.“ → Tomi +1, Tomi weiß `rowan_x_held_tomis_tin`, `mn_tomi_tin`. Die Schatztruhe „Paint on washers … a forty-percent chest“.
+- „What's it really worth?“ → „It's ballast. They're going to drown rich.“ Tomi +1, `tomi_like_8`, `tomi_x_prices_happen`.
+- „Who's all this for, Tomi?“ (Aff ≥ 4 oder `tomi_x_ground_floor`) → „Tomorrow's a post Friday. Every second Friday, a money order goes to my gran. Harbor counter, half past eight, before the market.“ (`tomi_6`, Notiz, +2, `mn_tomi_gran`); mit `tomi_x_ground_floor` nennt Rowan die Erdgeschosswohnung, Tomi nickt nur. Tag 12 ist also ein Post-Freitag.
+- „Friend price, crook price. Same thing?“ → „Crooks don't write it down. … Both sides.“ Tomi −1, `tomi_dislike_1`, Tomi weiß `rowan_x_called_tomi_crook`, `mn_tomi_crook`; er schweigt bis zum Licht und auf dem Heimweg.
+- Heimweg zu den Commons: „Thirty-one bags. … The Mess man gets a third. I get a third.“; mit `mn_tomi_gran` „That's not public. Public, I price. That, I don't.“ (`tomi_x_public_only`). Tomi wohnt in Bungalow 5: „Night, Wildcard. … You hold a tin all right.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Geschäftsmäßig trocken mit einem warmen Kern; Tomi trägt die Szene mit Buchhalter-Sätzen, das Vertrauen zeigt sich in der Kassette.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Tomis Geldanweisungen an die Großmutter (jeden zweiten Freitag, Hafenschalter 08:30) und die Erdgeschosswohnung.
+- Nach `mn_tomi_crook` ist Tomi kühl zu Rowan.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

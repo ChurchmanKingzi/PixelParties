@@ -1,28 +1,37 @@
 ---
 id: meet_eloise
-title: TODO
+title: Eloise malt den Salon
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre (Lounge) / Insel vor den Placements
 strand: character
 duty: optional
 covers: [ferry_eloise, chat_eloise, isle_eloise, chal_eloise]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Eloise malt den Salon
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Unter einem offenen Fenster der Lounge kniet Eloise auf der Bank und malt den Salon als Farbstreifen; sie bittet Rowan, stillzustehen, weil das Licht durch sein Ohr fällt, und zeigt ihm, dass sie ihn als einzigen Menschen im Raum eigens mischen musste – graugrün. Im langen Gespräch geht es um die Insel, ihre Karnevalsfamilie und das Zimmer auf ihrer Hand; an Land malt sie auf dem Quad den Uhrturm, und Rowan kann ihr die Zeit sagen oder sie herausfordern.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Eloise Lafayette: weinroter Barett, goldene Jacke (Game Design), langes honigbraunes Haar mit getrockneter Farbe, riesiges Skizzenbuch, Geruch nach Terpentin; abwesende braune Augen. Spricht Leute mit „honey“ an. Rare Hall, Zimmer 201 – in blauer Farbe auf ihre Hand geschrieben. Merkt sich Namen als Farben: „Rowan. That's a brown-red, like the berry.“
+- Sie malt nicht, wie etwas aussieht, sondern was es tut („It isn't supposed to *be*. It's what the room is doing.“ – die Frage „What's it supposed to be?“ mag sie nicht). Im Bild des Salons sind alle rot, gold oder schwarz; Rowan ist ein graugrüner Fleck an der Treppe mit einem rosa-goldenen Punkt als Ohr. Gideon hat sie im selben Weiß wie die Wand gemalt („He *is* the wall“).
+- Wahl beim Kennenlernen: stillstehen (+2), nach dem Ohr fragen, oder sagen, man werde nicht gern angesehen („nobody's looking at *you*, honey“, +1). Danach: „Everyone a color, and me the wrong one“ → „Not wrong. *Unmixed.*“ (+3); Gideon als Wand erkennen (+2); „What's it supposed to be?“ (sie lässt Rowan selbst hinsehen: „It's leaning.“).
+- Ein Junge mit Stift hinter dem Ohr (Junho) hat ihr wortlos alle Deckel auf die Farbgläser geschraubt, bis auf einen (`eloise_said_lids`).
+- Ist Nathan dabei: „Am I in it?“, Baylee: „By the stairs. It's good.“
+- Langes Gespräch (`chat_eloise`, auch später in der Freizeit): An Bord hat sie die Insel schon gemalt – seitenfüllend, „pulling“; an Land findet sie ihre Ränder noch nicht. Erster Ort, den ihre Mama nicht zuerst gemalt hat; plötzlich „Viridian“. Großmutter malte Ladenschilder, Mama malt Karnevalswagen in einer Stadt mit zweimal jährlich Karneval; sie kam her, um klein zu malen – Karten sind „a very small door“; das kann sie noch nicht. Studios mit Neonröhren mag sie nicht (sie summen). „Quick“ und Erinnerungen „wie eine Glocke“ mag sie nicht; sie verliert „the ends of things. Sentences. Mornings.“ Zimmergenossin heißt Marit, „an orange sort of word“. Bietet Rowan an Bord an, ihr Bescheid zu sagen, wenn die Fähre fast da ist, entsteht `eloise_time_promise` (eingelöst als `eloise_time_kept` bei der Ankunft). Kennt Rowan Marit schon, erzählt er, sie sei laut (`rel_eloise_marit`). Ihr eigener Name fühlte sich heute morgen graugrün an – vielleicht bemerkte sie Rowan deshalb.
+- An Land (`isle_eloise`, Quad): sie kniet mitten im Weg und malt den Uhrturm mit blauem Dach; alle Menschen darunter kippen nach hinten – „It's counting.“ Das Zifferblatt lässt sie leer. Auf der anderen Hand in grüner Farbe: „DOMES — 1:30“. Rowan trägt jetzt die neue rote Jacke. Kennt sie ihn noch nicht, weiß sie, dass er als Letzter verlesen wurde, hat aber den Namen vergessen. Marit hat ungefragt das Fenster geöffnet und eine Möwe angeschrien – „I was right about orange“ (`rel_eloise_marit`).
+- `chal_eloise` (bis 13:00, einmal): sie spielt, wenn Rowan sie nicht hetzt; sie sieht beim Spielen in den Himmel und deutet den Ausgang als Farben („a cold blue at the end“ / „Your hands went a sort of brick color“).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Träumerisch und zart, mit leiser Komik aus Eloises Abschweifungen und Farbvergleichen; Rowan darf einmal einfach stillstehen. Eloise trägt die Szene, ruhig und langsam.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `eloise_time_promise`: Rowan hat versprochen, ihr die Ankunft zu sagen.
+- Eloises Schwierigkeit, klein zu malen (Karten), und ihre Vergesslichkeit (Termine auf der Hand).
+- Das leere Zifferblatt: „I'll put one in when I know which one today was.“
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

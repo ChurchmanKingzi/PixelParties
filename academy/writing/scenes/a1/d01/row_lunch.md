@@ -1,28 +1,32 @@
 ---
 id: row_lunch
-title: TODO
+title: Mittagessen bei Mama Odalys
 day: 1
 time: "11:30"
-block: 
-strand: spine
+block: Commons
+strand: character
 duty: optional
 covers: [row_lunch]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Mittagessen bei Mama Odalys
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Mama Odalys lässt Rowan gar nicht erst ablehnen: Er bekommt schwarze Bohnen, Reis und frittierte Kochbanane, das beste Essen seit zwei Wochen. Dabei wiederholt sie ihre Hausregeln und erklärt, dass „Ruhe ab zehn“ keine Sperrstunde ist.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur über `isle_odalys`, an Tag 1 vor 14:00 und ohne `had_lunch`; setzt `had_lunch`, Odalys +3, 25 Minuten.
+- Die Küche: größter Bungalow, ein Raum, ein langer Tisch unter Blechdach, verbeulte Pfannen, Knoblauchzöpfe, zwölf Jahre Gruppenfotos, rußiger Herd, Radio mit Boleros.
+- Regel drei: „Three is not a curfew. You are grown, you go where you like at night. But after ten you come home like a cat, not like a goat.“
+- Rowan: „You said. On the quad.“ – Odalys: „Good. You were listening. That is already more than your roommate.“
+- Odalys führt diese Küche seit zwölf Jahren („I have been feeding this somewhere for twelve years.“); sie mag keine Gesichter über die Commons.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Warm, laut, fürsorglich-herrisch; Komik aus Odalys' Unbedingtheit („That was not a question. Sit.“).
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

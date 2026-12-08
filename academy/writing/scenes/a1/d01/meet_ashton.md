@@ -1,28 +1,42 @@
 ---
 id: meet_ashton
-title: TODO
+title: Ashton und die Rosen an der Reling
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Heck)
 strand: character
 duty: optional
 covers: [ferry_ashton, deck_ashton, post_ashton, chat_ashton, isle_ashton, chal_ashton]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Ashton und die Rosen an der Reling
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+An der Heckreling probiert Ashton Beaumont-Lyle mit einer Rose eine Zeile nach der anderen an Jessica aus, die aufs Meer schaut; Cas kommentiert vom Flaggenstock. Ashton erkennt Rowan als Wildcard, entdornt seine Rosen selbst und fragt, ob es wirkt. Danach: Niederlage am Lounge-Tisch gegen Gideon, ein lockeres Spiel ohne Einsatz, ein ehrliches Gespräch (Rosenvorrat, Qualifier-Spiel vier, warum Jessica, der Möwenwitz), sein Deck. Auf der Insel geht er vor den Trial Domes nervös auf und ab, weil Jessica zusieht; vor den Placements spielt er gern gegen Rowan.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aussehen (Kanon): groß, schlank, violettes Haar zu einer glatten Kuppel gestrichen, Rose in der Hand bzw. im Revers. Sagt „old thing“ (`ashton_habit`). „You'll know the name. If you don't, nobody does.“ (`ashton_x_family_name`). Rowan lernt ihn kennen (`met_ashton`), an Bord oder auf der Insel.
+- Ashton weiß `rowan_x_wildcard`, `rowan_x_no_jacket` (Regenjacke, kein Kragen, Name in Tinte). Ohne Vorwissen kann Rowan es bestätigen (`told_wildcard`) oder ausweichen („I shan't tell a soul. I shall merely *know*“).
+- Cas (Schal, Ansteckmikrofon, oft nicht eingesteckt) kommentiert hörbar (`cas_heard`, Rowan/Ashton bezeugen `cas_1`).
+- Ashton hat das Qualifier komplett gesehen und hat eine Meinung zu Rowans Spiel vier (`ashton_said_replays`). Entdornt jede Rose selbst („One should not give a lady a thing that could hurt her without asking“, `ashton_2`). Er hat am Morgen am Lounge-Tisch verloren (`ashton_lost_table`) und hat eine Rede mit vier Absätzen und einem Möwenwitz (`ashton_said_gulls`).
+- Kennt Rowan Jessicas Version (`jessica_ex_known`) oder fragt „Why her?“: Ashton behauptet, *er* habe Schluss gemacht, der Brief sei Formsache (`ashton_says_ended`, Rowan weiß `ashton_x_says_he_ended`; wirkt in `meet_jessica`, `meet_cas`, `tod_night`). Sein Wunsch: „to be chosen by somebody who could easily have said no“ (`ashton_want`). Rät Rowan „Try a sentence“, gilt Rowan als sein Ratgeber (`ashton_advised`); auf der Insel hat Ashton einen Satz aus elf Wörtern ohne Rose, noch nicht gesagt (`ashton_x_eleven_words`).
+- Lounge-Tisch: verlor gegen Gideon Pryce („White gloves, tower collar“), der neun Züge nichts tat und nie zuerst angreift (`ashton_told_table`, `saw_counter`, Rowan weiß `gideon_5`). Mit `table_resolved` kann Rowan ihm erzählen, wie der Tischstreit ausging (je nach Ausgang erfährt Ashton z. B. `rowan_x_beat_gideon_ferry`, `rowan_x_carried_gideon_cases`, `rowan_x_built_table`).
+- Lockeres Spiel an Bord (`flag_ashton_game`, ohne Einsatz): Gewinnt Rowan (`beat_ashton`, wirkt in `table_vouch`), gibt Ashton ihm 20 Smug Coins „for the entertainment“ (`ashton_gave_coins`) – oder Rowan lehnt ab (`ashton_tip_refused`, „Nobody has ever handed one of those back to me“). Verliert Rowan: „Do tell the lady … that I won gracefully.“
+- Deck: Spell Industrialization / Pollution – Pyroblast auf beliebig viele Ziele, je ein Pollution Token auf der eigenen Seite, Tokens verkleinern die Hand; Victorica, Piranha, Spewer, Rain of Arrows, Eraser Beam einmal pro Spiel; „Power on credit“.
+- `chat_ashton`: Zwölf Rosen auf Eis im Kühlfach des Zahlmeisters (absurdes Trinkgeld, `ashton_5`); elf seit dem Hafen verteilt, sieben angenommen, zwei über Bord, zwei „under review“; die zwölfte ist für Jessica (`ashton_1`). Spiel vier des Qualifiers: Rowan hielt im dritten Zug mit voller Hand – „Frankly insolent“; gesteht Rowan, er habe sich verzählt, ist Ashton entzückt. Ashton kennt Replays fast aller im Jahrgang (`ashton_4`, `ashton_x_hides_card_sense`). Erzählt Rowan, er habe nie an einem echten Tisch gespielt, weiß Ashton `rowan_x_first_table` und bietet sich als Gegner an, „a man who talks too much“. Ashton spricht Rowans Preis-Deck an (alles Commons; Ashton weiß `rowan_x_prize_deck`, `rowan_commons_seen`); er wohnt im Spectral Tower (`ashton_x_dorm`). Möwenwitz: „Why did the gull cross the ocean? — To get to the other tide.“; seine Schwester Clemmie (11) benotet seine Witze, dieser bekam eine Neun; er schreibt ihr täglich von Hand (`ashton_6`).
+- Insel (`isle_ashton`, Rasen vor den Trial Domes, Spectral wartet): „ready since eleven“, nervös, weil Jessica zusieht (`ashton_x_nervous_jessica`). „She isn't even watching“ kränkt ihn (Aff −1). Nach den Placements kennt er Rowans Ergebnis (`rowan_x_placement_record`).
+- Herausforderung (`chal_ashton`, bis 13:00): spielt gern, Rowan setzt nie etwas. Nach einem Bordspiel will er ausdrücklich ohne Einsatz spielen (`ashton_8`). Sonst Wette möglich: Rowan gewinnt einen Booster Pack („I have a drawer of them; they breed“, `wager_isle_ashton_won`); verliert Rowan, muss er Jessica sagen, Ashton habe „beautifully“ gespielt (`ashton_owed_word`, `wager_isle_ashton_lost`).
+- Nathan/Baylee (falls dabei) bezeugen das Entdornen (`ashton_2`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ernst; hinter der Rolle blitzen Kartenverstand, Kränkbarkeit und echte Zuneigung (Clemmie, Jessica) auf. Er trägt die Szene, Rowan ist der trockene Gegenpart.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Der Satz aus elf Wörtern an Jessica (nach dem Duell).
+- `ashton_owed_word`: Rowan schuldet Ashton das Wort „beautifully“ an Jessica – bisher von keiner Szene aufgegriffen.
+- Ashtons Angebot, Rowans erster Tischgegner zu sein; Revanche „on dry land“.
+- Clemmie und die täglichen Briefe.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

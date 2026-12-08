@@ -1,28 +1,38 @@
 ---
 id: inya_finds_rowan
-title: TODO
+title: Inya holt sich ihren Gegner
 day: 1
 time: "09:30"
-block: 
+block: Fähre (Lounge)
 strand: spine
-duty: mandatory
+duty: skippable
+thread: ferry-table
 covers: [inya_finds_rowan]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Inya holt sich ihren Gegner
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um halb zehn hat Inya alle anderen gefragt und von allen „after docking“ gehört; sie marschiert zu Rowan, wo immer er an Bord ist, und verlangt, dass er sich setzt. Rowan kann sofort zusagen, auf einem echten Spiel bestehen, erst mit Gideon reden wollen oder gestehen, dass er noch nie an einem echten Tisch gespielt hat.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Ereignis 09:30, nur wenn der Tisch noch offen ist und Rowan weder schon mit Inya verabredet (`inya_engaged`) noch von ihr abgewiesen ist (`inya_shut_out`); läuft also nicht, wenn Rowan sich vorher in das Tischgeschehen eingelassen hat.
+- Inya klemmt ihre Deckbox mit beiden Händen an die Brust (Rowan lernt das Zeichen ihrer Anspannung). Kennt er sie noch nicht, stellt sie sich vor: „Inya Bell.“ (`met_inya`).
+- Hat Rowan die Lounge noch nicht gesehen (`lounge_seen` fehlt), erzählt Inya ihm alles: der einzige echte Tisch, Gideon Pryce in weißen Handschuhen, „winner stays, loser carries the winner's luggage up the hill“, Gideon spielt sie erst, wenn sie jemanden geschlagen hat, von dem er gehört hat – und er hat den Namen in Tinte am Ende der Liste ausgesucht, den ohne Jacke. Inya weiß damit, dass Rowan der Wildcard ist und ohne Jacke kam.
+- Folgen der Wahl:
+  - „All right. Where would you like to play?“: Inya dankt; `inya_accepted_rowan` → `table_rowan_vs_inya` in der Lounge.
+  - „only if you want a real game, not just a test“: Inya +4, `rowan_offered_real_game`, `inya_accepted_rowan` → `table_rowan_vs_inya`.
+  - „Can I try talking to him first?“: Inya +1 („He won't listen. But — okay. Try.“) → `table_vouch`.
+  - Nervosität gestehen: Inya erfährt, dass Rowan noch nie an einem echten Tisch vor Leuten gespielt hat; sie wird weich („That's — honest“), will „for something“ warten; Inya +2, `told_inya_nerves`, `inya_waits_nerves`. Kein Spiel; der Tisch endet dann um 10:05 mit `table_default`, und `lounge_first` zeigt die stille Fassung.
+- Auf jedem Pfad: `inya_engaged` (das Ereignis kommt nicht wieder), `ferry_talked` +1.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurz und drängend: Inya als kleine, wütende Naturgewalt, der die Ideen ausgegangen sind; beim Nervositäts-Geständnis kippt es für einen Moment ins Junge, Weiche.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Rowans Geständnis (`told_inya_nerves`) ist ein Vertrauensband; Inya behandelt es als Geheimnis (Nicken in `lounge_first`).
+- Weiter im Faden `ferry-table`: Duell, Fürsprache oder Schließung des Tischs um 10:05.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

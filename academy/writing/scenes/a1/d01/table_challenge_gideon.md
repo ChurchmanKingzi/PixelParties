@@ -1,28 +1,38 @@
 ---
 id: table_challenge_gideon
-title: TODO
+title: Rowan fordert Gideon
 day: 1
-time: "09:00"
-block: 
+time: 
+block: Fähre (Lounge)
 strand: spine
-duty: optional
+duty: branch
+thread: ferry-table
 covers: [table_challenge_gideon]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Rowan fordert Gideon
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan setzt sich selbst Gideon gegenüber, um das Gepäck: vier Koffer gegen einen Duffel. Gewinnt er, räumt er Gideons ganze Wächterbestien-Reihe auf einmal ab und der Salon explodiert; verliert er, trägt er Gideons vier Koffer zum Spectral Tower. Läuft die Zeit über 10:10, unterbricht das Auftauchen der Insel das Nachspiel und Nathan zieht Rowan an Deck.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Erreichbar aus `lounge_first`, `meet_gideon`, `meet_inya` oder nach einem Sieg über Inya (`table_rowan_vs_inya`). Hat Rowan Inya zuvor beiseitegeschoben (`stepped_past_inya`), sieht sie ihn stumm an, als er sich setzt.
+- Einsatz: Der Verlierer trägt das Gepäck des Siegers vom Anleger bis zu dessen Tür. Gideon hat vier Koffer, Rowan einen Duffel; Gideon stellt sich vor, falls noch nicht geschehen. Tomi schreibt die Quoten mit.
+- Rowans Hände zittern; er versteckt sie unter dem Tisch und denkt an vierhundert Spiele im Waschsalon. Kennt er Gideons Konterstil (`saw_counter`), denkt er: „Don't attack first.“
+- Gideon, Inya, Tomi und Magnus sehen Rowans Deck; `gideon_scouts_rowan`.
+- Sieg (`ferry_table_won`, `table_resolved`; Gideon +2, Inya +2): Gideons Seite ist leer, alle Guardian Beasts liegen in seinem eigenen Ablagestapel. Gideon: „most irregular“, „Well played, Vance. Your duffel will be at your door.“ Er zieht die Handschuhe wieder an. Nathan brüllt „THE WILDCARD!“; Tomi starrt in den Binder „like a man reading his own will“ (sein Buch steht offenbar schlecht); Magnus loggt alles. Inya nickt Rowan einmal zu – außer sie ist noch gekränkt (`inya_shut_out` ohne `inya_forgave`), dann sieht sie weg. Erst danach zittern Rowans Hände.
+- Niederlage (`ferry_table_lost`, `table_resolved`; Gideon +1, Inya +1): Gideons Brett voller geduldiger Kreaturen, die nie angegriffen haben. „Four cases. The Spectral Tower, Vance. I will go first. Do try to keep up.“ Nathan: „He's going to CARRY them?“, Baylee: „I heard.“
+- Das ganze Lounge-Publikum samt Nathan (bei Niederlage auch Baylee) hat das Spiel gesehen.
+- Ab 10:10 nach dem Spiel: Motor drosselt, Insel in allen Fenstern, Ruf „Island's up!“; der Salon leert sich nach oben, Nathan zieht Rowan an Deck (Uhr springt auf mindestens 10:25). Sonst: Gideon quadriert sein Deck, die Insel ist noch Dunst, „There is time yet.“
+- Anschließend Abrechnung der Wetten (`table_payout`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Stilles Duell vor lautem Publikum; Gideons trockene Diagnosen („I should call that incredible, if I were the sort of man who used the word“) gegen Rowans innere Atemübungen. Beim Sieg kippt die Spannung in Lärm und Nathan-Komik, bei der Niederlage in würdevolle Selbstironie.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Gideon schuldet bei Sieg den Duffel bis zur Tür (eingelöst in `isle_gideon`: „I carried it down myself“); bei Niederlage trägt Rowan die vier Koffer den Hügel hinauf (Rückgriff `isle_gideon`, `ferry_docks`).
+- Gideon hat Rowans Deck gesehen und spielt das Spiel im Kopf nach (`gideon_x_replays_games`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,30 @@
 ---
 id: bridge_plate
-title: TODO
+title: Das Schild am Ruderhaus – Second Chance
 day: 1
 time: 
-block: 
+block: Fähre
 strand: spine
 duty: optional
 covers: [bridge_plate]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Das Schild am Ruderhaus – Second Chance
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan liest die kleine Messingplakette an der Ruderhaustür mit dem Namen und Motto der Fähre.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Plakette an der Ruderhaustür, blankgerieben: „M/V SECOND CHANCE — EVERYBODY GETS ONE.“ (Name der Fähre ist Kanon.)
+- Rowans Kommentar: „either the most reassuring or the most alarming thing I've read all week.“
+- Keine Flags, keine Begleitzeilen.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Einzeilige Pointe mit Rowans trockenem Humor; das Motto klingt thematisch an (zweite Chance).
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Das Motto „Everybody gets one“ als mögliches Leitmotiv der Kampagne.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

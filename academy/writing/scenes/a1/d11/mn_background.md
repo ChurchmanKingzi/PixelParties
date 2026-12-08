@@ -1,28 +1,31 @@
 ---
 id: mn_background
-title: TODO
+title: Jun-ho, Mikoto, Fiona und Sammy im Publikum
 day: 11
-time: 
-block: 
-strand: spine
+time: "19:30"
+block: Movie Night
+strand: character
 duty: optional
+thread: movie-night
 covers: [mn_bg_junho, mn_bg_mikoto, mn_bg_sf]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Jun-ho, Mikoto, Fiona und Sammy im Publikum
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Vor dem Film kann Rowan die Randfiguren im Publikum ansprechen: Jun-ho auf dem roten Sofa, der die Brettspiele sortiert hat, den entschuldigenden Mikoto daneben und, ab sf_stage 2, Fiona und Sammy in Schwarz auf dem hinteren Sofa.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Jun-ho (ab 19:30): kennt Rowan ihn nicht, stellt er sich vor („Park Jun-ho. … I've sorted the board games by complexity while we wait. It's a kindness.“, `met_junho`); sonst kündigt er an, die Kanonen zu zählen (zwölf ist das Maximum für ein Schiff dieser Größe).
+- Mikoto (ab 19:35): unbekannt „Mikoto. Yamaguchi. I'm in Rare Hall. Sorry …“ (`met_mikoto`); bekannt: Piraten ließen niemanden über die Planke gehen, „Sorry“.
+- Fiona und Sammy (ab 19:45, nur sf_stage ≥ 2): „Sammy is here to study the villain.“ – „I'm studying the coat.“ Die Zeile über Sammys Verteidigung „at the board this morning“ hängt an sf_stage ≥ 3 und ist an Tag 11 nicht erreichbar (sf_defend liegt auf Tag 12).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Je eine kurze Charakterzeile, trocken (Jun-ho), zerknirscht (Mikoto), düster-komisch (Fiona und Sammy).
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

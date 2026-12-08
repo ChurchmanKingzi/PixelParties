@@ -1,28 +1,30 @@
 ---
 id: stern_first
-title: TODO
+title: Erster Gang zum Achterdeck
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre
 strand: spine
 duty: optional
 covers: [stern_first]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Erster Gang zum Achterdeck
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan geht am Schornstein vorbei nach achtern, wo es still wird: Kielwasser, Möwen, ein Gepäckkäfig, eine trockene Bank unter einer Markise und ein halbes Dutzend Leute, jede in ihrer eigenen kleinen Ruhe.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Achterdeck: langes weißes Kielwasser bis zum leeren Horizont, Möwen über dem Flaggenstock, ein Drahtkäfig voll Koffer, eine trockene Bank unter blau-weiß gestreifter Markise mit Rettungsring daneben; sonst glänzen die Planken nass. Das Festland ist nicht mehr zu sehen.
+- Rowan sieht (noch ohne Namen): ein Mädchen, das den Möwen etwas vorträgt (Marit, `marit_x_declaims`); einen Jungen, der sehr edel mit einer Rose an der Reling steht (Ashton, `ashton_1`); ein sehr stilles Mädchen im Rüschenkleid allein unter einem Sonnenschirm beim Käfig (Victoria, `victoria_1`).
+- Rowans Gedanke: „So this is where people go who want to meet each other.“ Einmalige Einführungsszene des Orts.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ruhiger Szenenwechsel nach dem Lärm vorne; zarte, leicht ironische Beobachtung.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Begegnungen mit Marit, Ashton und Victoria (und weiteren am Heck: Jessica, Sunny, Ophelia laut Bordplan).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

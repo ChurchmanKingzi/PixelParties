@@ -1,28 +1,31 @@
 ---
 id: nm_last_cart
-title: TODO
+title: Der letzte Karren um halb zehn
 day: 6
 time: "21:10"
-block: 
+block: Night Market
 strand: spine
-duty: mandatory
+duty: skippable
+thread: night-market
 covers: [nm_last_cart]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Der letzte Karren um halb zehn
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um kurz vor halb zehn wartet der letzte Karren unten in der Main Street. Steigt Rowan ein, fährt er mit dem schlafenden Nathan, Ed, Trixie, Inya samt Hasen und Tomi heim; Livvie springt in letzter Sekunde auf, und Teobalt hakt Rowan am Tor ab. Lässt er ihn fahren, beginnt der Fußweg (`nm_missed`).
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Auslöser: wer sich am Tag 6 zwischen 21:10 und 21:31 in der Stadt aufhält (oder nach 20:30 die Rückkarren-Stelle nutzt). Der Pförtner liest an der Ladeklappe die Namen vor „in the voice of a man who has done this every Saturday for thirty years“. Setzt in beiden Fassungen `nm_last_cart_done`.
+- Mitfahren (`nm_cart_home`, Abfahrt 21:30): Nathan schläft an Eds Schulter mit einer Tüte Fried Dough, Trixie beobachtet die Motten an der Karrenlampe, Inya hat den Hasen auf dem Knie „and is not discussing it“. Um 21:29 kommt Livvie gerannt, Schürze unter dem Arm: „Thirty minutes. Four streets. … I said I'd timed it.“ Tomi zählt: „Forty-one out, forty-one back. Assuming Nathan counts as one.“ Am beleuchteten Tor (bunte Glasscheiben des Bogens) hakt Teobalt ab: „Vance. Back.“ mit Minutenangabe bis zehn → Rowan weiß `teobalt_x_sign_out_book`. Folge: Mamas Suppe (`nm_soup`) steht offen.
+- Fahren lassen (`nm_cart_left`): Rowan sieht dem Karren nach und dreht noch eine Runde (Uhr ≥ 21:32); daraus folgt zwingend der Fußweg `nm_missed` mit Tavita am Tor.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Müde, zärtlich, gemeinschaftlich (die schläfrige Karrenladung, die Kapelle beginnt in der Ferne wieder von vorn); Livvies Sprint und Tomis Zählung liefern die Pointen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Teobalt wartet nach dem Karren noch bis zehn am Tor (`nm_figures`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

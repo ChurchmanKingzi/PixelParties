@@ -1,28 +1,34 @@
 ---
 id: mn_marit
-title: TODO
+title: Neben Marit im Kino
 day: 11
-time: "19:00"
-block: 
-strand: spine
-duty: optional
+time: "19:30"
+block: Movie Night
+strand: character
+duty: branch
+thread: movie-night
 covers: [mn_p_marit, mn_dark_marit, mn_walk_marit]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Neben Marit im Kino
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Marit hat vorn unter der Leinwand zwei Kissen ausgelegt und hält eines leer. Sitzt Rowan neben ihr, erträgt sie nach dem Kissentreffer die Stille kaum: Er flüstert mit, teilt still die Ruhe oder nennt sie „a lot“. Bei Nähe lehnt sie an der traurigen Stelle den Kopf an seine Schulter; auf dem Heimweg bis Rare Hall dankt sie ihm fürs Sitzen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Auf jedem Pfad (Gespräch `mn_p_marit` ab 19:30): Marit „dismissed rehearsal at seven. Pirates are research.“ Unbekannt stellt sie sich als „Theater kid extraordinaire“ vor (`met_marit`, `marit_x_theater_kid`). Das zweite Kissen ist „Saved. A *theater* tradition.“ (Frage → `mn_marit_cushion_asked`, `marit_x_saved_cushion`, Notiz).
+- Im Dunkeln (`mn_dark_marit`): nach dem Kissen hält sie vier Minuten durch, Lippen bewegen sich mit (`marit_x_cant_stand_quiet`). Mitflüstern → Marit +1, `marit_x_real_voice`, `mn_marit_quiet`. Still dabeibleiben → „Quiet's easier with people in it. … Don't tell anyone. I've a reputation.“ Marit +2, `marit_x_shared_quiet`, `mn_marit_quiet`. Kennt Rowan das schon oder Aff ≥ 4, geschieht das ohne Wahl („You remembered“). „You're a lot, you know that?“ → Marit −2, `marit_dislike_1`, Marit weiß `rowan_x_marit_too_much`, `mn_marit_toomuch`.
+- Frage nach dem Kissen im Dunkeln (nicht nach „too much“): bei Aff ≥ 6 „For somebody who used to clap at everything I did. In the living room. Every play. … Not here. That's all.“ (+1, Notiz); sonst „Not for anybody here.“
+- Schulter (nicht nach „too much“; Aff ≥ 6 oder Kuss/Nennung bei Truth or Dare `tod_kissed_marit`/`tod_named_marit`): sie lehnt den Kopf an. Lassen → +1, `mn_marit_shoulder`; wegrücken → sie richtet sich sofort auf („Sorry. Long day. Good film.“).
+- Heimweg bis Rare Hall (danach Rowan am Haupttor): mit `mn_marit_quiet` „Thank you for sitting with me. People don't always.“ und „*Good night*, Vance!“ bzw. „BROODING STRANGER“ (mit `marit_cast_rowan`); sonst „I'll save you a cushion. A different cushion.“; nach „too much“ geht sie zu laut voraus.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Die laute Marit wird im Dunkeln leise; zärtlich, zurückhaltend, mit kurzen Momenten ihrer „ordinary“ Stimme. Marit trägt die Szene, Rowan gibt nur Raum.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Das leere Kissen „for somebody who used to clap“ — Marits Familie/Verlust ist angestoßen, nicht erklärt.
+- „Quiet's easier with people in it“ als wiederkehrendes Motiv.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

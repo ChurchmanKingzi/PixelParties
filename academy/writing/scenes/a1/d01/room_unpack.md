@@ -1,28 +1,32 @@
 ---
 id: room_unpack
-title: TODO
+title: Den Seesack auspacken
 day: 1
 time: 
-block: 
-strand: spine
+block: Commons
+strand: character
 duty: optional
 covers: [room_unpack]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Den Seesack auspacken
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan packt in Bungalow 7 seinen Seesack aus; es ist schnell erledigt. Ganz unten findet er eine Karte im Sleeve, die Tante Dee ihm heimlich eingepackt hat.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aktion „Unpack your duffel“ in `commons_room`, Tag 1, einmalig (`unpacked_done`), 15 Minuten; erst danach kann Rowan den Brief öffnen.
+- Rowans gesamter Besitz: Regenjacke, zweite Jeans, drei T-Shirts (eins mit „LAUNDRY KING“ in Tante Dees selbstgemalten Bügelbuchstaben), ein gutes Hemd in Seidenpapier, ein Spiralheft, in dem er seit vier Jahren jedes Deck notiert hat, dem er auf der Ladder begegnet ist, das gesprungene Handy in einer Socke, eine Dose Zimtbonbons von Tante Dee.
+- Im Saum: Karte „Treasure Chest“ im Sleeve, darauf in Dees Handschrift „for luck. Do not trade it. D.“ (geht in Rowans Sammlung).
+- Das Handy liegt auf der Fensterbank und hat dort genau einen Balken Empfang. Rowan: „That's everything I own. It fits in a duffel. It also fits in a window.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Leise, ein bisschen wehmütig, mit Selbstironie über die Armut der Habseligkeiten.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Die „Treasure Chest“ soll Rowan nicht tauschen.
+- Das Deck-Notizbuch als Werkzeug (Rowans Gedächtnis für gegnerische Decks).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

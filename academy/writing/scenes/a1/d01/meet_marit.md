@@ -1,28 +1,39 @@
 ---
 id: meet_marit
-title: TODO
+title: Marit rezitiert für die Möwen
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Heck)
 strand: character
 duty: optional
 covers: [ferry_marit, deck_marit, post_marit, chat_marit, isle_marit, chal_marit]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Marit rezitiert für die Möwen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf einem Poller am Heck rezitiert Marit Solberg mit unsichtbarem Schwert für die Möwen, begrüßt Rowan als „AUDIENCE!“ und „BROODING STRANGER“, gründet für ihn eine Theatergruppe samt „ARC“ und fordert ein Spiel mit Live-Kommentar vor Publikum. Im Gespräch zeigt sich hinter den Großbuchstaben die leise „ordinary voice“: das Dorf ganz oben auf der Karte, die Stille, die sie nicht aushält, der Monolog mit dem Bruder. Auf der Insel steht sie im Vorhof von Rare Hall auf ihrem Koffer, macht Soundcheck mit der Fassade und spielt vor den Placements gern noch einmal.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aussehen (Kanon): flammenorangefarbenes Haar in zwei hohen Büscheln mit orangen Schleifen und kleinen Emaille-Flammen; schwarzer Blazer bis zum Hals geknöpft, blauer Kragen hochgestellt, rotes Futter. Marit Solberg, Commentary track (`marit_x_commentary_track`), „Theater kid EXTRAORDINAIRE“. Rowan lernt sie kennen (`met_marit`), an Bord oder auf der Insel („I *led* the gasp!“ beim Wildcard-Aufruf).
+- Marit weiß `rowan_x_no_jacket`; nennt ihn „BROODING STRANGER“, Rowan sagt „underdressed“. Sie hat bei Sonnenaufgang eine Theatergruppe gegründet (`marit_said_society`, `marit_2`): Mitglieder sie und „one gull, on probation“.
+- Gesteht Rowan, dass ihm vor Publikum die Hände zittern, weiß Marit `rowan_x_stage_fright`, `rowan_x_hands_shake` (`marit_knows_stagefright`): „stand next to me … Nobody looks at the person next to me.“ „Too much“ hat ihr jeder irgendwann gesagt, Rekord vier Minuten (`marit_dislike_1`); Rowan hält fünf.
+- Spiel auf dem Poller (`flag_marit_game`, nur an Bord): sechs bis zwölf Zuschauer (Matrose mit Tee, zwei Mädchen aus der Lounge, ein Junge mit Klemmbrett), Rowans Hände zittern (Marit weiß `rowan_x_hands_shake`); kennt sie seine Angst, stellt sie sich zwischen ihn und die Menge. Gewinnt Rowan: „you have a very quiet kind of thunder“; sie sammelt mit ihrem Blazer 14 Smug Coins für ihn (`marit_gave_coins`) – oder er lässt sie zurückgeben (`marit_collection_returned`). Danach kennt Marit Rowans Deck (Storm) und lädt ihn an den Kommentatortisch ein.
+- Deck: Phoenix Encore – Cute Bird stirbt, zwei Karten abwerfen, ein Phoenix kommt vom Deck; Cats, Dog, Skull Necklace, Glass of Marbles, Gravedigger Slap. „A phoenix that turns up on turn two is a chicken with ideas. She has to be *missed* first.“ (`marit_5`). „Sad“ kränkt sie.
+- `chat_marit`: jede Rolle in jedem Schulstück eines Orts mit 400 Einwohnern „right at the top of the map“, wo es sehr dunkel wird (`marit_3`, `marit_7`). Sie erzählt alles, weil sie Stille nicht erträgt (`marit_x_cant_stand_quiet`); „Nobody looks at her twice“ (`marit_8`); sie führt ein Notizbuch mit guten Zeilen samt Urheber (`marit_6`). Rowan wird als „BROODING STRANGER“ besetzt (`marit_cast_rowan`). Lieblingsmonolog „The Sandwich of Destiny“, mit elf geschrieben, neun Minuten; der einzige, den sie mit ihrem Bruder schrieb – er spielte den Jungen, sie das Sandwich (`marit_x_brother`).
+- Insel (`isle_marit`, Vorhof von Rare Hall): Zimmer 201, Ecke, Fenster zum Meer; Mitbewohnerin Eloise Lafayette, die Farbe an der Wand hatte, bevor Laken auf dem Bett lagen, und nichts gegessen hat (`marit_x_roommate_eloise`, `eloise_x_paints_first`) – Marit holt ihr Suppe. Ein Pförtner sagte, es werde hier das ganze Jahr gegen sieben dunkel (`marit_x_long_evenings`); Rowans „a show, seven o'clock, every night“ nennt sie „a SEASON“. Kennt sie Rowans Lampenfieber, gibt sie ihm vor den Domes einen Trick („narrate it. In your head.“) bzw. reagiert danach auf sein Ergebnis.
+- Herausforderung (`chal_marit`, bis 13:00): nimmt an, spielt auf dem Koffer im Stehen.
+- Nathan (falls dabei): „the BEST person I have EVER heard“ (Marit +1 zu Nathan); Baylee: „She's loud.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Laut, theatralisch, in Großbuchstaben – und darunter kurze, ehrliche Sätze in der „ordinary voice“. Marit trägt jede Szene; der Witz kippt im richtigen Moment in Ernst (Stille, Bruder). Rowan ist das trockene Publikum.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Theatergruppe und Rowans Rolle als „BROODING STRANGER“.
+- Der Rest von „The Sandwich of Destiny“ (mit echtem Sandwich); Marits Bruder.
+- Abende ab sieben: Marits „season“.
+- Kommentatortisch („wherever they have hidden it“).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

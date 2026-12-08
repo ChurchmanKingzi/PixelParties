@@ -1,28 +1,40 @@
 ---
 id: ferry_abel
-title: TODO
+title: Kapitän Stroud zählt achtunddreißig
 day: 1
 time: "08:00"
-block: 
-strand: spine
+block: Fähre (Brücke)
+strand: character
 duty: optional
 covers: [ferry_abel, abel_jokes]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Kapitän Stroud zählt achtunddreißig
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Im Steuerhaus der Fähre zählt Kapitän Abel Stroud Rowan ohne sich umzudrehen als den Achtunddreißigsten und verlangt einen „fresh report“ vom Fenster. Danach ein Gesprächsmenü: Anlegezeit, die sechs nummerierten Witze, Karten (Race Boats, „ask me in May“), die Kiste Snapper für Mrs Fuentes, die Rowan hinauftragen kann, und warum er zählt.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Auf jedem Pfad dieser Szene: Captain Abel Stroud, Fähre „Second Chance“, 22 Jahre auf der Strecke; weißer Vollbart, weicher blauer Bowler, dreht sich am Rad nie um. Er zählt Köpfe am Klang der Eisentreppe: vorher 37, mit Rowan 38. Rowan stellt sich als Rowan Vance vor (`met_abel`).
+- Abel hat Rowans Namen selbst mit Tinte unten auf die getippte Passagierliste geschrieben („The one in ink“, „I apologize for the slant“) – er weiß, dass Rowan der Wildcard ist (`rowan_x_wildcard`).
+- „Hundred and forty-four out in September … back in June. Don't spoil my sums“; manche fahren im Oktober mit kleiner Tasche heim, der Koffer folgt freitags (abel_6 nur bei der Nachfrage). Abel hat 22 Jahre aus diesem Fenster geschaut.
+- Abels Reaktionen auf Rowans „Bericht“: Kompass-Zweifel kränkt ihn (Aff −1, „She holds true … I swing her myself, every spring“); Vulkan „smoked like a kettle every morning“; gesteht Rowan Lampenfieber vor dem Pier, erfährt Abel `rowan_x_stage_fright` („Nobody watches anybody on a gangway“); Hut-Bemerkung: der Bowler war zweimal über Bord.
+- Witze: sechs Stück, nummeriert (`abel_said_six`, `abel_t_jokes`). Nr. 1 Wetter („fair, then lumpy, then fair“), Nr. 4 „do ships like this sink often? — only the ONCE!“ (die gute), Nr. 6 über einen Kompass (über den noch nie jemand gelacht hat), Nr. 2 über eine Möwe, Nr. 3 über einen Regenschirm (nur angedeutet). Hat Rowan Rana bei Nr. 4 vorsagen hören (`rana_knew_joke`), merkt er, dass sie die Witze wortgleich kennt.
+- Anlegen um 10:40 „on the nose“ (`abel_t_dock`); einmal, im neunten Jahr, im Nebel 10:51 – er biss ein Stück aus der Hutkrempe (Halbmond fehlt hinten). „Ten-thirty-nine“ kommt der Mut; er fährt absichtlich langsam („Don't tell the Academy“).
+- Hat Rowan Teobalt kennengelernt und von der Ausladeordnung gehört, bestätigt Abel: dreimal gefragt, beim dritten Mal mit Diagramm; „He'll be running something by Christmas. Probably me.“
+- Karten: spielt nur einmal im Jahr an Land, mit dem Spaßdeck Race Boats, und verliert („Ask me in May“, `abel_game_may`). Sagt Rowan ehrlich, er habe nie an einem echten Tisch gespielt und die Hände zitterten, erfährt Abel `rowan_x_plays_online`, `rowan_x_first_table`, `rowan_x_hands_shake` und zeigt seine eigene zitternde Hand beim Anlegen (`abel_knows_hands`, Rowan weiß `abel_x_hands_shake`).
+- Snapper: Unter der Plane eine Kiste Snapper für Mrs Fuentes (Mama Odalys, Commons-Küche) – „No message. Just — it's good snapper.“ (`abel_told_snapper`). Bietet Rowan das Tragen an, bekommt er die Kiste (`has_snapper`, wirkt in `ferry_docks`); sonst trägt sie „one of the lads“. Neckt Rowan wegen Mrs Fuentes, wird Abel rot und gekränkt (Aff −1); Rowan ahnt `abel_7` (er will ihr seit Jahren etwas sagen).
+- Warum er zählt (`abel_t_count`): „Lists are paper … I count who is.“ Einmal einer zu viel (ein Cellist auf der falschen Fähre), nie einer zu wenig auf See; „for four hours you're mine, lad“.
+- Läuft Baylee mit (`follow_baylee`), tauschen er und Abel einen Krempengruß (gegenseitig +1); Nathan jubelt darüber.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Polternd-herzlich, Seemannswitz mit Pointe und Pause; Abel trägt die Szene mit großer Stimme und wird nur bei den Heimkehrern, den Händen und Mrs Fuentes leise oder förmlich.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Race-Boats-Spiel „in May“ (laut Bibel einmal im Jahr, am Founder's Festival); Witze Nr. 2, 3, 5 und 6 noch unerzählt.
+- Snapper und Mrs Fuentes: Abels unausgesprochene Zuneigung zu Mama Odalys.
+- Abel zählt im Juni wieder – sein Maßstab für das Jahr.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

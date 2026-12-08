@@ -1,28 +1,30 @@
 ---
 id: laundry_fold
-title: TODO
+title: Fremde Wäsche falten
 day: 1
 time: 
-block: 
-strand: spine
+block: Commons
+strand: character
 duty: optional
 covers: [laundry_fold]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Fremde Wäsche falten
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+In der Waschküche (Bungalow 8) steht ein Korb mit fremder, trockener Wäsche und einem uralten Zettel „BACK IN FIVE“. Rowan faltet ihn zusammen, ohne nachzudenken, und fühlt sich zum ersten Mal seit dem Hafen völlig kompetent.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aktion „Fold somebody's washing“ in `commons_laundry`, nur an Tag 1 und nur einmal (`laundry_folded`), kostet 10 Minuten.
+- Rowan faltet Hemden in Dritteln, Handtücher zweimal halb, und ein Spannbettlaken, das ihn noch nie besiegt hat. Seine Hände zittern dabei nicht („Nobody is watching my hands. They don't shake at all.“).
+- Niemand sieht ihm zu; es entsteht kein Wissen bei anderen Figuren.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ein stiller, kleiner Moment der Selbstsicherheit; trockener, zärtlicher Humor über das Spannbettlaken.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Wem die Wäsche gehört, bleibt offen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

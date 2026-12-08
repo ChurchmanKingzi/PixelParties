@@ -1,28 +1,43 @@
 ---
 id: meet_jessica
-title: TODO
+title: Jessica und die drei Schatullen
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Heck)
 strand: character
 duty: optional
 covers: [ferry_jessica, deck_jessica, chat_jessica, isle_jessica, chal_jessica]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Jessica und die drei Schatullen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Heck sitzt Jessica Montclair kerzengerade im Liegestuhl neben drei Lederschatullen und wartet ab, wie Rowan sie anspricht; als Ashton von der Reling aus Zeilen an den Horizont richtet, erzählt sie Rowan selbst von ihrer gemeinsamen Saison in der Stadt, die sie per Brief beendet hat. Im Gespräch: der Schwalbenanhänger der Großmutter, die Schatullen, warum Kommentatorin, ihre geplanten Ausflüge, ihr Deck Dowry; ein Spiel verschiebt sie auf „after we dock“. Auf der Insel sitzt sie auf dem einzigen Klappstuhl vor den Trial Domes und zählt die „unbelievable“ des Lautsprechers; eine Herausforderung lehnt sie immer ab – nur „in writing“.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aussehen (Kanon): lange goldene Locken, kleine goldene Krone mit rotem und blauem Stein, blaue Augen, Schönheitsfleck unter dem linken Auge, feine Goldkette mit Schwalbenanhänger, Ringe an drei Fingern; sitzt vollkommen aufrecht und still. Die Hand bleibt auf der kleinsten der drei Schatullen (Schmuck, „Jewels.“). Rowan lernt sie kennen (`met_jessica`), an Bord oder spätestens auf der Insel („You were read out on the Quad“).
+- Eröffnung: schlicht („I only came over to say that“, `jessica_plain`, Aff +2), Witz über Leiche (Aff +1) oder Anmach-Zeile (`jessica_cheesy`, Aff −2: „I have been addressed that way four times this morning. By the same boy.“ – danach „That makes five.“).
+- Jessica weiß `rowan_x_no_jacket` und `rowan_x_bungalow7`; sie selbst wohnt im Spectral Tower, zweiter Stock, Blick auf den Vulkan (`jessica_x_spectral_tower`). „The letter is a snob … mine congratulated my family.“
+- Ashton (an der Reling, 30 Fuß entfernt) redet an ihr vorbei; Jessica −1 zu Ashton. Jessica erzählt immer selbst: „we were one season in the city, last spring. I ended it by letter. … He is not a bad man. He is a rehearsed one.“ (`jessica_ex_known`, Rowan weiß `jessica_x_dated_ashton`, `jessica_x_ended_by_letter`, `jessica_x_ashton_rehearsed`; wirkt in `meet_ashton`, `meet_cas`, `tod_night`). Überfahrt: „four hours and ten minutes“; sie hat Stunde, Schiffsseite und Stuhl geplant (`jessica_said_planned`).
+- Fragt sie, wer Rowan verabschiedet hat: ehrlich → Jessica weiß `rowan_x_aunt_dee`, `rowan_x_laundromat_work` („Write to her … A letter can be kept.“); mit gefundenem Seesack (`found_duffel`) zitiert er das Etikett „CALL HER WHEN YOU LAND“.
+- Bleibt Rowan sitzen (`jessica_sat`, wirkt in Truth or Dare): „I don't chase … I should like to know someone crossed the room on purpose.“ (`jessica_want`).
+- Ashtons Gruß (`ashton_sent_hello`) überbringt Rowan als „hello, or nothing“; Antwort: „Tell him nothing.“ (`jessica_got_hello`).
+- Spiel an Bord: abgelehnt, „After we dock. If you remember to ask me then. I notice who remembers.“ (`jessica_game_after_docks`). Fragt Rowan auf der Insel nach, verspricht sie ein Spiel mit Zeit und Ort schriftlich (`jessica_game_promised`).
+- `chat_jessica`: Schwalbe war von der Großmutter („Swallows come back“) – die Großmutter ist tot („One does not get letters back from where she is“; wer vorschlägt, ihr zu schreiben, Aff −1). Jeden Tag ein anderes Schmuckstück („decide who I am … before breakfast“). Schatullen nie in den Gepäckkäfig; zweimal losgelassen (Tee, Seite umblättern); Tragen-Angebote lehnt sie ab, Bewachen-Angebot rührt sie; sie übt kleine Witze (`jessica_x_practices_jokes`). Warum die Akademie: etwas, „that was not on the list“ der Familie – Auxiliary track, Kommentar (`jessica_x_commentary_track`); drei Herren haben ihr seit dem Ablegen die Regeln erklärt, einer falsch. Über Cas (wenn bekannt): gut, freundlich, aber „a sentence behind the play“ (`jessica_x_rates_cas`). Sie plant Ausflüge (Picknick, Hafenmauer, Dinner für vier) und wird selten eingeladen (`jessica_x_rarely_invited`); auf der Karte ihres Briefs eine Hafenmauer, der sie vertraut. Erzählt Rowan, Ashton behaupte, er habe Schluss gemacht: „He may have that version. I kept the draft.“ (`chat_jessica_4`, Jessica weiß `ashton_x_says_he_ended`).
+- Deck (`deck_jessica`): Dowry – Gold, Artifacts, Geduld; Willy nimmt fünf Karten oder Gold, alles wird Schmuck für Boris; Golden Apple leiht einen gegnerischen Hero. Rowan liest die Schwäche (alles auf einem Hero) laut; „You read the Hero card. Most people read the jewelry.“ Sie verliere angeblich „gracefully“ (`jessica_5`).
+- Insel (`isle_jessica`, Rasen vor den Trial Domes): einziger Klappstuhl der Insel, kleinste Schatulle auf dem Knie, zählt die „UN-BELIEVABLE!“ eines Zweitjahres-Sprechers; ihre Sicht: „One says the thing that happened. Then one is quiet“ (`jessica_x_commentary_view`). Kennt Rowan die Ex-Geschichte, verrät sie: Ashton zupft seine Manschetten, wenn er nervös ist (`ashton_x_cuffs_nervous`).
+- Herausforderung (`chal_jessica`): immer abgelehnt („not on a lawn“), `chal_jessica_no`.
+- Nathan (falls dabei): „she's like a museum … I'm scared of her and I want her to like me“.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szene mit langen, geschliffenen Sätzen, Rowan punktet mit Schlichtheit und Schweigen. Komik aus Understatement („Marginally.“).
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Versprochenes Spiel „a time and a place, in writing“ (`jessica_game_promised`) – bisher von keiner späteren Szene eingelöst.
+- Ausflug auf der Insel („guest list open“), Hafenmauer.
+- Jessica/Ashton: wer hat Schluss gemacht; Ashtons Satz ohne Rose.
+- „Come back where?“ – sie will es Rowan beim Zurückfahren im Juni sagen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

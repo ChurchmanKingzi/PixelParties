@@ -1,28 +1,44 @@
 ---
 id: meet_gideon
-title: TODO
+title: Gideon Pryce am Tisch und vor den Domes
 day: 1
-time: "08:30"
-block: 
+time: 
+block: Fähre (Lounge) / Insel vor den Placements
 strand: character
 duty: optional
+thread: ferry-table
 covers: [ferry_gideon, deck_gideon, chat_gideon, isle_gideon, chal_gideon]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Gideon Pryce am Tisch und vor den Domes
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan setzt sich auf den Hocker gegenüber Gideon, der ihm Fragen stellt, bevor Rowan welche stellen kann (Regenjacke, Cove), seine Tischregel erklärt und ihn bis 10:05 zum Handeln drängt; von hier führen Wege zum eigenen Duell, zur Fürsprache für Inya, zum Spiel gegen Inya oder zur „zweiten Tabelle“. Dazu kommen ein Gespräch über sein Deck, ein langes Gespräch (auch später in der Freizeit) und an Land ein Wiedersehen vor den Trial Domes mit möglichem Duell um einen Einsatz.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aussehen: kleiner als erwartet, blass, blauschwarzes Haar flach bis zu den Brauen gekämmt, dünnes Lächeln, graue Augen, makellose Jacke, gestärkter weiß-goldener Kragen. Weiße Handschuhe immer, außer beim Mischen; gibt vor einem Spiel nie die Hand. Quadriert sein Deck (am Filz, an Land an der Handfläche), um ein Thema zu beenden.
+- Kennt Rowan ihn noch nicht (`met_gideon` fehlt), begrüßt er ihn mit „Vance.“ – hat seinen Namen aus Liste und fehlender Jacke („I can add.“) – und stellt sich als Gideon Pryce vor.
+- Ausgang des Tischs (nur einmal nach `table_resolved`): `ferry_table_won` – Duffel bis zum Abend an Rowans Tür, Gideon spielt jede Partie im Kopf nach; `ferry_table_lost` – Rat, mit den Knien zu heben; `ferry_table_settled` – „the only person on this ship who has made me play a game for nothing and not regret it“; `ferry_inya_won` – „She stopped attacking. I wonder who told her.“ (Blick auf Rowan); `ferry_inya_lost` – „She attacked first. People do“ (Rowan lernt Gideons Konterstil); sonst (Tisch geschlossen): „You may sit at it; you may not play at it.“
+- Gideons erste Frage: die Regenjacke. Antwortet Rowan offen (keine geschickt, wartet auf der Insel), schließt Gideon, dass die Akademie spät entschieden hat – Gideon weiß jetzt, dass Rowan ohne Jacke kam und spät aufgenommen wurde (+1). „Is that a casual question?“ → „There are no casual questions“ (+2). Rowan kann die Frage auch zurückgeben.
+- Solange der Tisch offen ist: Gideon nennt Inya Bell (sie hat ihren Namen laut genannt) und seine Tischregel als „preference“; seit dem Hafen sitzt er da. Rowan kann Inyas Wartezeit anführen, Gideons wahres Interesse am Wildcard benennen („She's the envelope“, +1), nachfragen, was er über ihn gesammelt hat (nur nach `gideon_curious_aloud`: „A name in ink. A rain jacket. A habit of stopping where you can see the door.“ – Gideon weiß, dass Rowan sich zur Tür stellt) oder fragen, was passiert, wenn er niemanden spielt („at five past ten I close the table“).
+- Cove/Tower: Gideon nennt die Commons „the cove“ (`gideon_said_cove`) und wohnt im Spectral Tower, Suite fünf. Gideon weiß, dass Rowan in den Commons wohnt.
+- Ist Nathan dabei: „That's the glove guy!“ – Gideon nimmt ihm das übel (−1).
+- Menü am Tisch (solange offen): selbst spielen → `table_challenge_gideon`; für Inya bürgen → `table_vouch`; Inya spielen (nicht nach `inya_accepted_rowan`; mit `inya_shut_out` ohne Vergebung spielt Inya nur „For the table“) → `table_rowan_vs_inya`; „second table“ (nur mit `noor_ruled`) → `table_settle`.
+- Deck (`deck_gideon`): Guardians of the Treasure Cave (Guardian Beasts Ma, Hou, Hu; Zhu; First Circle of Hell). Mit `saw_beasts` erkennt Rowan es aus dem Spiel gegen den Deckhelfer (+2); über die Schulter schauen lehnt Gideon scharf ab. Rowan murmelt die Schwäche des Decks vor sich hin („It only breaks if something lands in your pile and nothing is there to delete it“) – Gideon weiß nun, dass Rowan Decks liest. `deck_known_gideon` (oder `deck_skipped_gideon`).
+- Langes Gespräch (`chat_gideon`, auch an späteren Tagen über die Freizeit): erster an Bord, vierzig Minuten vor allen („A table that nobody is at is merely furniture“ / „A position“); Handschuhe aus „Manners“, nicht wegen der Haut; spielte zuerst aus einem Buch, dann durch Verlieren; liest Gesichter, genießt nur den Moment, bevor der Gegner versteht. Rowan kann ihm anvertrauen, dass er online gelernt hat (`gideon_knows_online`, Gideon verspricht Schweigen), den Waschsalon nennen oder schweigen. Gideon kennt die Cove nur aus Plänen: sie ist der einzige Teil der Akademie, den man vom Tower nicht sieht; Rowan kann ihn in die Cove einladen (`gideon_invited`, +3: „People do not, as a rule, invite me to things“).
+- An Land (`isle_gideon`, Trial-Domes-Vorplatz vor den Placements): Gideon steht abseits der Spectral-Erstklässler. Löst ein: Duffel selbst zur Tür getragen und die Cove vom Weg aus gesehen (`ferry_table_won`); Koffer unbeschädigt, Rowan klagte nicht am Hügel (`ferry_table_lost`); er trug Inyas Duffel mit Hase am Reißverschluss an acht Veranden vorbei (`ferry_inya_won`); Inya trug alle vier Koffer und wies den Träger ab (`ferry_inya_lost`); jeder trug sein eigenes (`ferry_table_settled`). Um halb zwei werden alle achtunddreißig Erstklässler gemeinsam aufgerufen; er liest die öffentliche Ergebnisliste und sucht Rowans Namen zuerst. Fragt Rowan nach Nervosität: er richtet die Handschuhe („nervous of whoever is holding the ruler“). Ohne Einladung: in der Aussicht aus Suite fünf „There is nobody in it whom I know.“ Zweiter Besuch: kleines schwarzes Notizbuch.
+- Duell an Land (`chal_gideon`, bis 13:00, nur einmal): Gideon spielt nie ohne Einsatz – zehn oder zwanzig Smug Coins, Georgies Shimmering Dragonegg gegen seinen prismatischen Guardian Beast Long (nur mit `georgie_gave_egg`) oder eine ehrliche Antwort zu einer Frage seiner Wahl (`gideon_owed_answer` bei Niederlage). Gewinnt er das Ei: `gideon_has_georgie_egg`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Gideon trägt alles: gedrechselte, kühle Höflichkeit, jede Frage ein Verhör, Wärme nur in Viertelzoll-Dosen. Rowan ist der ruhige Gegenpol; Komik entsteht aus Gideons Trockenheit und aus Nathan.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Gideons „question I have been keeping“ kann aufgeschoben werden („it will not spoil“).
+- Einladung in die Cove (`gideon_invited`) – er hat sich noch nicht entschieden.
+- Gideon kennt Rowans Online-Herkunft (`gideon_knows_online`) und hat versprochen, sie nicht zu verbreiten.
+- Ggf. offene Schuld: eine ehrliche Antwort (`gideon_owed_answer`), Georgies Ei in seiner Brusttasche (`gideon_has_georgie_egg`).
+- Sein Notizbuch und sein besonderes Interesse am Wildcard.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

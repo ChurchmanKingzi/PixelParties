@@ -1,28 +1,34 @@
 ---
 id: mn_inya
-title: TODO
+title: Neben Inya im Kino
 day: 11
-time: "19:00"
-block: 
-strand: spine
-duty: optional
+time: "19:30"
+block: Movie Night
+strand: character
+duty: branch
+thread: movie-night
 covers: [mn_p_inya, mn_dark_inya, mn_walk_inya]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Neben Inya im Kino
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Inya sitzt mit der Deckbox auf dem grünen Sofa, weil Livvie ihr Ranked am Donnerstag verbietet, bis sie einen ganzen Film gesehen hat. Im Dunkeln teilt sie vielleicht Rowans Popcorn; als der Schiffsjunge über Bord geht, krallt sie sich an die Deckbox. Rowan bleibt still da, bietet an, Bescheid zu sagen, oder neckt sie — bei hoher Zuneigung gesteht sie: „I don't do deep water.“
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Gespräch `mn_p_inya` (ab 19:30): „I haven't saved anything for anybody, before you ask.“ Unbekannt: „Inya. Bungalow three.“ (`met_inya`, Inya Bell). Livvie hat ihr Ranked am Donnerstag verboten, „until I've watched one whole film“. Sitz bei ihr: „Fine.“ — sie rückt die Deckbox einen halben Zoll; „Don't ask me if I'm comfortable.“
+- Popcorn (nur mit `mn_popcorn` aus `mn_tomi`): „Can I?“ — Rowan teilt → Inya +1, `inya_like_3` (bei „Go on.“ auch `inya_x_be_asked`).
+- Der Schiffsjunge geht im Sturm über Bord (Sturm = Mann mit Schlauch); Inya hört auf zu kauen, beide Hände um die Deckbox (`inya_x_grips_deckbox`). Still bleiben („Is he out yet?“) oder fragen („...Yes.“, `inya_x_be_asked`) → Rowan meldet „He's out. He's on the deck. He's fine.“, `inya_habit`; bei Aff ≥ 5: „I don't do deep water. That's the whole sentence. … If you put it on a list, I'll know.“ (`inya_5`, Notiz, +2, `mn_inya_overboard`), sonst +1.
+- Necken („Scared of a man with a hose?“) → „Rude.“ Inya −2, `inya_habit`, `inya_x_dodges_swimming`, Inya weiß `rowan_x_teased_inya_water`, `mn_inya_teased`; sie schweigt den ganzen Heimweg und geht ohne Gute Nacht in Bungalow 3.
+- Heimweg bis zu den Commons: „Livvie can't say anything now. … The sword fights were a disgrace.“ Mit `mn_inya_overboard`: „What I said in there. It stays in there.“ — Rowan verspricht es. Ohne Necken: „Ranked tomorrow. You're within twenty. Don't be nice about it.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Spröde, knapp, sehr leise Verletzlichkeit; Inya trägt die Szene mit Ein-Wort-Sätzen, das Wichtige passiert im Nicht-Hinsehen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Inyas Angst vor tiefem Wasser (Rowan hat Schweigen versprochen, wenn `mn_inya_overboard`); Bezug zum Nachtschwimmen am Tag 12 (Inya ist nicht auf der Gästeliste der Cove).
+- Ranked-Herausforderung „within twenty“.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

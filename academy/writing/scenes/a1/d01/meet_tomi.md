@@ -1,28 +1,45 @@
 ---
 id: meet_tomi
-title: TODO
+title: Tomi und sein Buch
 day: 1
-time: "08:30"
-block: 
+time: 
+block: Fähre (Lounge) / Insel vor den Placements
 strand: character
 duty: optional
+thread: ferry-table
 covers: [ferry_tomi, deck_tomi, chat_tomi, isle_tomi, chal_tomi]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Tomi und sein Buch
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf der Lehne einer Lounge-Bank führt Tomi das Wettbuch des Schiffs – auch auf Rowan. Rowan kann auf den Tisch wetten, für drei Smug Coins Gideons Spielweise kaufen, in den Bindern blättern, sein Deck schätzen lassen und über Tomis Herkunft reden; dazwischen notiert Anni die Wetten und Livvie prüft Tomis Summen. An Land sitzt Tomi mit einem „TRADES — ASK TOMI“-Schild vor Bungalow 5 und lehnt ein Spiel ab, weil er das Buch hält.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Tomás Reyes, „Tomi“: klein und flink, gelbes Bandana über stacheligem blauschwarzem Haar, Leinentasche voller Binder an der Hüfte, Bleistift hinter dem Ohr, grauer Kragen (Commons). Sitzt auf der Rückenlehne, um den ganzen Saal zu sehen. Floskeln: „Friend price. Everybody's a friend, the price is the price.“; „Smug Coins only … Mainland money is wallpaper out here.“ Nennt Rowan „Wildcard“.
+- Er weiß, dass Rowan der Wildcard ohne Jacke ist (aus dem Gerede des Schiffs oder er schließt es selbst: „the ink name“).
+- Erste Wahl: Wer hält das Buch ehrlich? („Written down, both sides, paid at the dock. Cheating's bad business.“ – `tomi_honest`); Quote, ob Rowan sich setzt (even money; Tomi hat zehn eigene Münzen „both ways up“ gesetzt, `tomi_quoted_odds`); oder „not ready to be a market“ – Tomis Regel: er preist nur Öffentliches; was Rowan ihm selbst erzählt, ist Inventar und wird nicht verschenkt (+2).
+- Anni (schwarze Jacke, roter Stift) notiert das Wettbuch „aboard a school vessel“; Tomi bietet vier zu eins, in welchem Absatz er landet (`tomi_anni_odds`). Livvie (Klemmbrett) rechnet im Vorbeigehen nach: die Seite ergibt 106 – „house, six“; sie prüft Summen für eine Münze pro Seite. Tomi bewundert sie und bittet Rowan, ihren Namen herauszufinden.
+- Geldfrage: Wer spart, ist für Tomi „a saver“; wer fragt, was an Bord wirklich etwas wert ist, erfährt: nur Kaffee, alles andere ist bis Freitag auf der Insel billiger.
+- Ist Nathan dabei: „He's got a BINDER!“, Baylee: „He's also got a book on us.“
+- Wetten auf den Tisch (nur solange offen, eine Wette pro Kopf, zehn Smug Coins): auf Gideon (`bet_gideon`) oder auf wen auch immer ihn schlägt (`bet_inya`). Auf die Longshot-Seite setzen vier Leute, drei aus Abneigung gegen Gideon, der vierte ist Tomi selbst (zwei Münzen, außerhalb des Buchs, „Gray collar. I can't not.“). Auszahlung danach je nach Ausgang; bei `ferry_table_settled`/`ferry_table_denied` sind alle Wetten nichtig.
+- Tipp für drei Smug Coins: Gideon greift nie zuerst an, baut eine Wand und kontert, drei von drei Spielen; man muss ihn auswarten (`saw_counter`).
+- Rowans Sitzen-Wette: hat Rowan am Tisch gespielt, gewinnt Tomi zehn; sonst verliert er zehn („I don't hold it against the horse“).
+- Binder: Preise in Bleistift, ständig neu geschrieben („a price isn't a thing that *is*. It's a thing that happened.“). Zu Rowans Deck: lauter Commons, Qualifier-Druck (die Siegerliste wird in Commons gedruckt, damit niemand den Preis verkauft); im Binder nichts wert, am Tisch einen Platz an dieser Schule (`tomi_saw_print`, `rowan_commons_seen`).
+- Deck (`deck_tomi`): Free Port – Diebstahl auf allen drei Heroes, Mimics, Deepsea Pirate, Dirty Smuggler, Golden Abomination, Key, Smuggler's Pier, Thieving Strikes; drei Gold Traps. Tomi weiß nun, dass Rowan Decks liest.
+- Langes Gespräch (`chat_tomi`, auch später in der Freizeit): lernte mit acht am Flohmarktstand seines Onkels an den East Docks; drei Regeln (nie über Zustand lügen, nie über Preis lügen, über nichts lügen und aussehen, als lüge man über alles). Commons-Kinder bekommen den besten Preis und einen schlechten Tausch zurück – „Investment“, nicht Charity; Gideon zahlt doppelt, weil er einen grauen Kragen abwies. Tomis Linie aufs Jahr: Spectral gewinnt die erste Woche, Rare den ersten Monat, Commons das Jahr; Rowan Top acht zu 12:1 (vorher 20:1, wenn Rowan nach dem Outing blieb). Bestes Geschäft: eine Müsli-Promokarte gegen ein Fahrrad, das Rad gegen den ersten Binder; Ziel der Kette: „Ground floor. A flat … No stairs. For somebody who's done enough of them.“ Wunde Punkte: Anteil des Onkels, Leihgaben „when I've got one“, „steal“.
+- An Land (`isle_tomi`): Bungalow 5, Schild „TRADES — ASK TOMI“, Inselkarte am Geländer mit allen verbotenen Orten rot eingekreist (von einem Mitbewohner); der andere Mitbewohner machte sein Bett, legte eine Seilrolle darauf und ging. Tomi hat ein Buch darauf eröffnet, welches Glied sich der Mitbewohner zuerst bricht („Left arm's the favorite“). Bei der Ankunft wurde Rowan als Letzter verlesen und als Einziger beklatscht. Auf der Insel gibt es einen Laden; Tomis Preise sind „by lunch“ ruiniert. Mama Odalys fragte, ob er lizenziert sei – „supervised … by you“. Tomi leiht, borgt aber nie. Hat zehn darauf gesetzt, dass Rowan bei den Placements nicht erbricht.
+- `chal_tomi`: Tomi spielt nicht – „You can't hold the book and sit at the table“; bietet stattdessen Quoten.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Schnelle Händler-Patter, warm und komisch, mit kurzen Momenten, in denen das Grinsen ausfällt und etwas Ernstes durchscheint (Onkel, Fahrrad, Erdgeschoss). Tomi trägt die Szene; Anni und Livvie sind trockene Kontrapunkte.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Tomi möchte Livvies Namen wissen („I'll owe you one“).
+- Das „Ground floor“-Ziel (für wen die Wohnung ohne Treppen ist, bleibt offen).
+- Wettbuch auf den Mitbewohner mit dem Seil; Rowans offener „one bad trade back“.
+- Widerspruch zu klären: Tomi beschreibt ein eigenes Deck (Free Port), sagt aber in `chal_tomi`, er spiele nicht (Bibel: „does not play; he only trades“).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

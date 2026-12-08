@@ -1,28 +1,32 @@
 ---
 id: ship_figures_it_out
-title: TODO
+title: Das Schiff rechnet es aus
 day: 1
 time: "09:45"
-block: 
+block: Fähre
 strand: spine
-duty: mandatory
+duty: branch
+thread: wildcard
 covers: [ship_figures_it_out]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Das Schiff rechnet es aus
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um 09:45, falls noch niemand Rowans Geheimnis verbreitet hat, ruft ein Mädchen über das ganze Deck „It's the one without the jacket!“: Die Passagierliste ist gelesen, die Rechnung gemacht, alle drehen sich zu Rowan um.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Läuft nur, wenn `ship_knows_wildcard` um 09:45 noch nicht gesetzt ist und Rowan an Bord ist; sonst wurde die Aufdeckung schon durch Nathan (`ferry_prologue`, `meet_nathan`) oder Gideon (`lounge_first`) erledigt. Auf jedem Pfad weiß das Schiff ab spätestens 09:45, wer der Wildcard ist.
+- Setzt `ship_knows_wildcard`; 37 Mitreisende (praktisch alle Erstsemester inklusive Nathan, Baylee, Gideon, Inya, Tomi, Viktor, Pippa, Georgie …) wissen nun, dass Rowan der Wildcard ist (`rowan_x_wildcard`) und ohne rote Jacke ankam (`rowan_x_no_jacket`).
+- Die Ruferin ist ein namenloses Mädchen („a girl's voice, high and delighted“) nahe der Lounge-Treppe; nicht festgelegt, wer es war.
+- Erkennungsmerkmal: Rowan ist der einzige in Regenjacke, ohne Kragen.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurzer, trockener Pointen-Moment: Massenblick, dann Rowans lakonisches „Well. That didn't take long.“
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Ab jetzt wird Rowan an Bord und auf der Insel als „the Wildcard“ wahrgenommen; Begegnungen danach setzen das voraus.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

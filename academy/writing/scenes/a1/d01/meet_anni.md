@@ -1,28 +1,41 @@
 ---
 id: meet_anni
-title: TODO
+title: Anni und das rote Register
 day: 1
-time: "08:30"
-block: 
+time: 
+block: Fähre (Lounge) / Insel vor den Placements
 strand: character
 duty: optional
 covers: [ferry_anni, chat_anni, isle_anni, chal_anni]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Anni und das rote Register
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Bankende neben dem Kartentisch steht Anni mit Verhaltensbüchlein und rotem Stift und stellt fest, dass Rowan nicht in Uniform ist; je nach Antwort notiert sie es gegen die Akademie oder streicht die Bemerkung. Sie führt Rowan ihre Liste der Verstöße seit dem Hafen vor, ärgert sich, dass Gideons Abweisung nirgends verboten ist, und fragt ihn nach seinem Urteil. An Land steht sie im Sichtfeld der ersten Trial Dome und bewundert Ms Kirishima; ein Duell lehnt sie ab.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Anneliese Brandt, „Anni“: Auxiliary, Judging-Zweig, Spectral Tower (schwarze Jacke, weiß-goldener Kragen, rote Krawatte), auburnfarbener Dutt ohne lose Strähne, große eckige Brille; sehr dünn, die Jacke hängt wie auf einem Bügel. Steht mit geschlossenen Fersen, obwohl Platz zum Sitzen wäre. Errötet vom Kragen aufwärts und spricht dann schneller. Nennt Rowan „Mr Vance“.
+- Anni weiß, dass Rowan ohne Jacke kam. Rowans Antwort: die Jacke wartet auf der Insel („Then it is the Academy that is out of uniform“, +1); der Uniform-Guide sagt nichts über Regenjacken (sie zieht die Bemerkung errötend zurück, +2); oder Aufschub erbitten (sie erkennt ihn als den, auf den gezeigt wurde, und schreibt nichts auf).
+- Ihre Liste seit dem Hafen: elf Einträge (viermal Füße auf Polstern, eine Bank als Gepäckablage, Tomis Wettbuch – Abschnitt neun, Absatz zwei –, die Einsatzkarte am Tisch als „irregular“). Später vierzehn (Rettungsring mit kleinem Jungen dahinter: „Buoyancy aids, misuse of“), am Ende der Fahrt neunzehn; sie gab die Liste beim Pförtner ab, der sie unter einen Becher legte.
+- Gideons Weigerung, gegen einen grauen Kragen zu spielen, steht nirgends verboten – „I find that I am annoyed with the booklet.“ Anni misstraut Gideon („courteous, which is colder and lasts longer“). Sie hat keine Befugnis; sie sorgt dafür, dass es einen Bericht gibt, der nicht seiner ist. An Bord gibt es keinen Richter; ein Deckhelfer bot ihr Tee an.
+- Hat Rowan von Tomis „four to one on which paragraph“ erzählt (`tomi_anni_odds`), schreibt sie einen zweiten Eintrag gegen Tomi und nimmt es ihm übel.
+- Solange der Tisch offen ist, fragt sie, ob Rowan sich setzen will („decide it by the rule you would want if you were standing where she is“); danach, ob es fair war – „Fair enough“ wird wörtlich eingetragen, „Ask her, not me“ gilt ihr als korrektes Verfahren.
+- Sie sagt Rowan, seine Kapuze sei links untergeschlagen („I am not noting it. I am telling you.“).
+- Ist Nathan dabei: „Am I in it?“, Baylee: „Feet on upholstery.“
+- Langes Gespräch (`chat_anni`, auch später in der Freizeit): Vater ist Zollbeamter in einem Hafen; „Rules are how people who are not charming are protected from people who are.“ Geschichte: einundvierzig Schildkröten im Cellokasten, verraten durch Luftlöcher. Der Charmante an Bord ist der junge Mann mit den Rosen auf dem Oberdeck (Ashton). Sie hat zwei Ausgaben des Büchleins „Student Conduct“ gelesen, schon vor dem Zug; in der neuen wurde der Wettabschnitt verschoben und dreimal „shall not“ zu „should not“ – „Nobody softens a verb by accident.“ Sie kennt von den achtunddreißig niemanden. Ziel: Head Judge, „One whom nobody can charm“; sie ist neunzehn. Ob sie selbst schreibe, kränkt sie (−1). Die Charter gibt es für Erstklässler erst ab Montag – ein Mädchen auf einer Bank in der Lounge liest schon eine; Anni will sie fragen, wie. Sie spielt Hunde (Terrier, ein Rottweiler, ein Schäferhund): „A dog does not care whether you are popular.“ Lächeln darüber kränkt sie.
+- An Land (`isle_anni`, Trial-Domes-Vorplatz): Anni beobachtet seit vierzig Minuten Ms Kirishima (Rules and Judging; glatter indigoschwarzer Bob, rote Brille), die einem weinenden Jungen sagte, er solle seine Gefühle nicht kommentieren. Kennt Rowan sie noch nicht, stellt sie sich hier vor („I heard the roll“). Sie hat Suite drei im Tower und einen Lichtaus-Entwurf für ihren Korridor („There were no other candidates. … I did look.“). Mit `nerve_admitted` erzählt Rowan, dass er Kirishima seine zitternden Hände angesagt hat; Anni nennt das korrektes Verfahren.
+- `chal_anni`: kein Spiel in Sichtweite eines gewerteten Tischs; sie entwirft einen Absatz dafür.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Trockene, präzise Komik aus Annis Ernst; kurze Sätze wie Protokolleinträge, dazu das verräterische Erröten. Unter der Pedanterie Einsamkeit und Gerechtigkeitssinn. Anni trägt die Szene.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Anni will das Mädchen mit der Charter fragen, wie es an eine kam.
+- Anni will Ms Kirishima eine vorbereitete Frage stellen; ihre Bewunderung für Hana.
+- Ihr Bericht über Gideons Tisch „for somebody with a desk“; die Liste unter dem Becher des Pförtners.
+- Wer hat im Büchlein „shall“ zu „should“ geändert?
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

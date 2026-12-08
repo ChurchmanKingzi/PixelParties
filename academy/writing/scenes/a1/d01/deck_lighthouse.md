@@ -1,28 +1,30 @@
 ---
 id: deck_lighthouse
-title: TODO
+title: Der Leuchtturm am Südkliff
 day: 1
 time: 
-block: 
+block: Fähre
 strand: spine
 duty: optional
 covers: [deck_lighthouse]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Der Leuchtturm am Südkliff
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan späht über den Bug und entdeckt den Leuchtturm auf dem Kliff südlich der Bucht, dahinter einen zweiten Turm und den weißen Strand mit einer Reihe kleiner Dächer – den Commons.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Geografie aus Fährsicht: weißer Leuchtturm auf dem Kliff südlich der Bucht; ein zweiter Turm auf dem Kliff; ein dünner weißer Strand mit einer Reihe winziger Dächer („like a row of sugar cubes“) – laut Gerücht die Commons.
+- Setzt `saw_commons_roofs` (dasselbe Flag wie `bridge_binoculars`).
+- Mit Baylee: „That is a long way up.“ Mit Nathan: Er will den Leuchtturm besteigen („Rowan, I am going to climb it.“).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurz, bildhaft, staunend; Nathans Übermut als Schlusspointe.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Nathans Vorsatz, den Leuchtturm zu besteigen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

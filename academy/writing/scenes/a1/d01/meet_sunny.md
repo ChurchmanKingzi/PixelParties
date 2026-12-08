@@ -1,28 +1,41 @@
 ---
 id: meet_sunny
-title: TODO
+title: Sunny auf der Reling
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Heck)
 strand: character
 duty: optional
 covers: [ferry_sunny, deck_sunny, post_sunny, chat_sunny, isle_sunny, chal_sunny]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Sunny auf der Reling
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf der unteren Relingstange über dem Kielwasser sitzt Sunny Aldane barfuß, fängt einen halben Kartenstapel blind hinterm Rücken, macht Rowan ein Kompliment über seine Schultern und sagt nach drei Minuten „I like you. There, said it.“ Sie fordert ihn zu einem Spiel um zehn Liegestütze heraus; im Gespräch erzählt sie von Schulter, Schwimmkarriere, ehrlicher Direktheit, dem Morgenschwimmen und Freddie. Auf der Insel steht sie knöcheltief in der Bucht und zählt Freddies Tauchsekunden – spielen will sie nicht, solange jemand im Wasser ist.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aussehen (Kanon): groß, roter Blazer mit blauem Kragen offen über Badeanzug, Handtuch als Schal, helle Ringe von der Schwimmbrille, nasser Pferdeschwanz (ein Matrose hat ihr morgens einen Eimer Meerwasser über den Kopf gekippt, „Second time I asked“). Kartentricks blind (`sunny_x_card_tricks`). Abschluss-Ausruf „No dramas!“ (`sunny_habit`).
+- Sunny Aldane, Sportstipendium, ab Montag Rettungsschwimmerin der Insel (`sunny_1`; Tag 1 ist ein Montag – „not on shift till Monday“ meint den nächsten). Sie schwimmt jeden Tag zwei Kilometer vor dem Frühstück (`sunny_2`, `sunny_said_two_k`). Rowan lernt sie kennen (`met_sunny`) auf der Fähre oder an der Bucht.
+- Sunny weiß `rowan_x_wildcard` (wenn das Schiff es weiß) bzw. `rowan_x_no_jacket`. Sagt Rowan, er schwimme „Badly. Mostly sideways.“, weiß sie `rowan_x_swims_badly` (`sunny_rowan_sideways`, „Give me a week“).
+- „I like you. There, said it.“ (`sunny_said_likes`, `sunny_3`) – sie sagt es sofort, wenn sie es beschließt, und ebenso sofort, wenn es aufhört. Antwort „I think I like you too“ gibt Aff +3.
+- Spiel um zehn Liegestütze auf den Planken (`flag_sunny_game`, nur an Bord): Gewinnt Rowan, macht Sunny zehn (zählt „Nine — I'm lying, that was six“) und schenkt ihm „Slippery Pengu“, ihre Lieblingskarte, als Trophäe (`sunny_gave_pengu`) – oder Rowan lehnt ab (`sunny_gift_refused`). Verliert Rowan, macht er zehn und liegt lachend neben ihr und einer Möwe (Aff +4). Danach kennt Sunny Rowans Deck (Storm: „It doesn't slide. It just waits.“).
+- Deck: Slip 'n Slide (Eis) – Pengu, Polar, Snobbit, Snowman, Skates, Spikeblock, Whoolmoth, Ingo wird pro Rutschen bezahlt; Rowan nennt die Schwäche (Rutschen erst im nächsten Zug, Papier-HP; Sunny weiß `rowan_x_reads_decks`). „Cute“ kränkt sie (`sunny_dislike_1`).
+- `chat_sunny`: Butterfly, aufgewachsen in Coralhaven im heißen Norden (`sunny_6`); mit 17 Schulter kaputt, gerissenes Labrum, zwei Operationen (`sunny_x_shoulder`); Karten gelernt in Physio-Wartezimmern (`sunny_4`). 200 m Schmetterling, Zweite bei den nationalen Junioren um eine Handbreite (`sunny_x_second_nationals`); „Next time“ kränkt sie (es gibt keins, Aff −1). Hält „lifeguard“ nicht für „nice girl“. Sie findet Ashton gut aussehend („Great jaw. Knows it.“) und will es ihm bald sagen (`sunny_x_eyes_ashton`); Warten kann sie nicht (`sunny_x_hates_waiting`). Morgens um sechs ist das Wasser ruhig; sie lädt Rowan ein (`sunny_invited_swim`, `sunny_x_quiet_water`).
+- Kennt Rowan Freddie: Sunny und Freddie lernten sich über einen Eimer kennen und schwimmen morgen bei Tagesanbruch um die Wette (`sunny_x_races_freddie`); Sunny will das erste Rennen „leihen“ – erzählt Rowan, Freddie plane dasselbe (`chat_freddie_4`), ist es vorbei damit (Sunny weiß `freddie_x_races_sunny`, Sunny +1 zu Freddie). Sunny hat bemerkt, dass Freddie den ganzen Morgen den Sprung vom Heck abmisst (`freddie_x_eyes_the_drop`, `sunny_x_watches_freddie`).
+- Insel (`isle_sunny`, Strand der Commons-Bucht): Rare Hall hat ein 50-m-Becken, sie kam trotzdem ans Meer (`sunny_x_prefers_sea`); Bucht etwa 200 m von Spitze zu Spitze; Mama Odalys: „Wet feet stay off my step.“ „Blue collar, gray collar. The sea's not checking.“ Ihr Platz für sechs Uhr ist diese Bucht, „thirty steps“ von Rowans Bungalow. Sie zählt Freddies Zeit unter Wasser (310 Sekunden; ohne Sprung erfährt Rowan `freddie_x_long_breath`; nach Freddies Sprung vom Heck, `freddie_jumped`, nennt sie Rowan „you bad influence“). Nach den Placements kennt sie Rowans Ergebnis.
+- Herausforderung (`chal_sunny`): immer abgelehnt – „I don't look away from somebody in the water.“ (`sunny_x_never_looks_away`, `chal_sunny_no`).
+- Nathan (falls dabei) fragt, ob sie ihn retten könnte: „One arm.“; Baylee bräuchte „a plan. And a rope.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Laut, schnell, sonnig und völlig unverstellt; Sunny trägt die Szene mit Tempo und Komplimenten, darunter kurze, sachliche Schatten (Schulter, die Handbreite Rückstand). Rowan darf rot werden.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Morgenschwimmen um sechs in der Bucht (Einladung).
+- Wettschwimmen mit Freddie bei Tagesanbruch an Tag 2; Sunny als Rettungsschwimmerin ab dem nächsten Montag.
+- Sunny will Ashton sagen, dass sie ihn mag.
+- Revanche „on dry land … Twenty push-ups“.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

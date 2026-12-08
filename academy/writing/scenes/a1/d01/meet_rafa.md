@@ -1,28 +1,36 @@
 ---
 id: meet_rafa
-title: TODO
+title: Rafas Ingwer an der Kombüsentür
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Heck)
 strand: character
 duty: optional
 covers: [ferry_rafa, chat_rafa, isle_rafa, chal_rafa]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Rafas Ingwer an der Kombüsentür
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Neben dem Gepäckkäfig steht Rafa Okonjo vor der Kombüsentür und schenkt aus dem größten Kessel des Schiffs Ingwer-Zitronen-Honig mit Pfeffer aus – aber nur an Leute, die es nötig haben; Rowan bekommt einen Becher („You eaten?“) und wird freundlich durchschaut. Im Gespräch: wie er hungrige Menschen erkennt, was er kaut, sein Weg als Event-Koch, sein Mitbewohner Cas. Auf der Insel schneidet er ungefragt Zwiebeln in Mama Odalys' Küche und bietet Rowan Brot an; spielen will er erst, wenn die Vorbereitung erledigt ist.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aussehen (Kanon): rundes Gesicht, breite Schultern, Kochbandana über kurzen ordentlichen Twists, schwarzer Auxiliary-Blazer mit blauem Kragen, Ärmel hochgeschoben, kaut immer etwas (hier Zitronengras; `rafa_4`). Begrüßung „You eaten?“ (`rafa_habit`). Rafael Okonjo, „Rafa“. Rowan lernt ihn kennen (`met_rafa`), an Bord oder in der Commons-Küche („Vance, from the roll call. The Wildcard.“).
+- Auf jedem Fährpfad bekommt Rowan einen heißen Becher (`rafa_fed_rowan`, wirkt in `ferry_arrival` und Freetime): „Ginger for the stomach, lemon for the head, honey because the ship had honey. The pepper is so you remember it.“ Rowans letzte Mahlzeit war ein Kakao vor Mitternacht. Rafa hat sich bei der Frau an der Essensklappe über nicht frischen Ingwer in die Kombüse geredet (`rafa_x_galley`). Ehrliche Kritik („A little more“ Zitrone) mag er (`rafa_like_5`).
+- Sagt Rowan, er habe nur auf einer Bank unter einem Rettungsboot geschlafen, weiß Rafa `rowan_x_slept_on_deck` („eat something at eleven“). Sagt er, er habe nie an einem echten Tisch gespielt, weiß Rafa `rowan_x_first_table`, `rowan_x_stage_fright` (`rafa_knows_table`): der Kühlraum-Vergleich – „Your table is a cupboard, Rowan.“ Danach heißt Rowan „Cupboard man“.
+- `chat_rafa`: Hungrige sehen meist „fine“ aus; Rafa „putting them where they are needed“ (`rafa_1`). Fragt Rowan, was er wohl verrate, erfährt Rafa `rowan_x_short_money` (zwei Hände um den Becher). Fragt Rowan, wer Rafa füttert: sehr reife frittierte Kochbananen mit Salz aus fremder Pfanne (`rafa_x_plantain`, `rafa_wants_plantain`, Aff +3). Gegen Heimweh wächst nichts (`rafa_x_homesick`). Aufgewachsen über dem Restaurant seiner Tante in einer großen Hafenstadt, geboren woanders (`rafa_6`); die Tante führt es seit 20 Jahren. Auxiliary event staff, will Turniere bekochen (`rafa_x_event_staff`); Deck Secret Recipe aus Gewürzen (`rafa_deck`, `rafa_5`: Spiel und Eintopf scheitern gleich). Er fand auf dem Plan drei Küchen vor der Arena (`rafa_x_kitchens_not_arena`). „Hobby“ kränkt ihn (`rafa_dislike_3`). Mitbewohner: der Junge mit Mikrofon, Rare Hall 103 (`rafa_x_roommate_cas`); Cas kommentierte sein Schöpfen, Rafa gießt seitdem „a little nicer“.
+- Insel (`isle_rafa`, Bungalow 1, Commons-Küche): Rafa wohnt in Rare Hall, arbeitet aber freiwillig in der Commons-Küche („a range that has been angry for twelve years“, `rafa_2`); er sagte „I can chop“, Mama Odalys zeigte mit dem Löffel auf die Zwiebeln. Mama Odalys ruft „Thinner!“ (Rafa +1 zu Odalys). Hilft Rowan schneiden (`rafa_chopped_together`), ist er „hired too“. Kennt er Rowans Tischangst, reagiert er auf das Placement-Ergebnis bzw. verspricht, ihn satt hineinzuschicken. Mit `rafa_wants_plantain`: schwarze Kochbananen im Korb, die er nicht anrührt. Die Küche fühlt sich für ihn wie Urlaub an (`rafa_x_kitchen_holiday`). Abendessen um sechs („I have seen the pot“).
+- Herausforderung (`chal_rafa`, bis 13:00): nur nach gemeinsamem Schneiden; Einsatz: gewinnt Rowan, bekommt er ein Glas „Rafa's red sauce“ („Takes the paint off a boat“, `wager_isle_rafa_won`), verliert er, isst er sie dort. Mama Odalys: „Cards off my table by six … I count the forks.“
+- Nathan (falls dabei): „It needs more HONEY!“ (Rafa +1 zu Nathan).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ruhig, warm, unaufgeregt; Rafa trägt die Szene mit kurzen, bestimmten Sätzen und liest Rowan wie einen Topf. Humor aus Understatement und Essen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Kochbananen für Rafa (`rafa_wants_plantain`).
+- Rafa in Mama Odalys' Küche; Cas und Rafa als Mitbewohner.
+- Rowans Geldnot, die Rafa bemerkt hat.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

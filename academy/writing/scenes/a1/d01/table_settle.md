@@ -1,28 +1,37 @@
 ---
 id: table_settle
-title: TODO
+title: Der Behelfstisch an der Kombüse
 day: 1
-time: "08:15"
-block: 
+time: 
+block: Fähre
 strand: spine
-duty: optional
+duty: branch
+thread: ferry-table
 covers: [table_settle]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Der Behelfstisch an der Kombüse
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Mit Noors Charta-Auslegung im Rücken baut Rowan aus zwei Bänken, einer Reisetasche und einer Jacke einen zweiten Tisch an der Kombüse und fordert Gideon öffentlich auf, dort ohne Einsatz gegen Inya zu spielen. Gideon nimmt an, Livvie führt Protokoll, Inya verliert knapp, und niemand trägt Gepäck.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Läuft nur, wenn der Tisch noch nicht entschieden ist und Noor die Plakette ausgelegt hat (`noor_ruled`); sonst nur Rowans Gedanke, dass jemand an Bord die Regel besser kennt. Aufruf aus den Fährgesprächen mit Gideon oder Noor.
+- Noor: „To be precise —“ (ihre Floskel, `noor_habit`); man darf die Lukenseite nutzen, die Bänke sind festgeschraubt, man braucht eine Tasche. Vor dem ganzen Saal urteilt sie: „a winner who declines every challenger has not defended the seat.“ Rowan weiß, dass Noor die Charta auswendig kennt (`noor_1`). Gideon nimmt ihr das übel (Haltung gideon→noor −1).
+- Inya: „That's the worst table I've ever seen.“ – setzt sich trotzdem.
+- Gideon: „I do not play for nothing.“ (`gideon_x_never_for_nothing`); Rowan: „Then play for the room.“ Gideon lächelt erstmals echt („How resourceful.“), zieht die Handschuhe aus (`gideon_1`) und setzt sich.
+- Livvie (dünnes Mädchen mit Klemmbrett) bietet sich als neutrale Protokollführerin an, eine Münze pro Spieler (`livvie_12`); Gideon zahlt zwei Münzen, Inya nimmt ihre zurück und zahlt selbst; Livvie schreibt beide Namen alphabetisch. Ohne `met_livvie` bleibt sie namenlos („Girl with a clipboard“).
+- Das Spiel: 20 Minuten, „quite good“; Inya wartet Gideon sechs Züge lang aus, er greift schließlich zuerst an, und sie verliert „by the width of a single rabbit“. Inya: „Rematch“, Gideon: „I should be delighted.“ Rowan kennt Inyas Hasendeck (`inya_deck`).
+- Folgen: `ferry_table_settled`, `table_resolved`; niemand trägt Gepäck. Gideon, Inya und Noor wissen, dass Rowan den zweiten Tisch gebaut hat (`rowan_x_built_table`). Inya +4, Gideon +2, Noor +3. Haltungen: inya→gideon +1, gideon→inya +1, inya→noor +1. Danach `table_payout` (Wetten ungültig).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Leise Diplomatie mit kleiner Triumphpointe; Noor trocken-genau mit einem Hauch Freude, Gideon kühl, aber erstmals ehrlich amüsiert. Das Spiel selbst wird nur im Bericht erzählt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Vereinbarte Revanche Inya gegen Gideon.
+- Gideon greift hier ausnahmsweise zuerst an – Gegenstück zu „never attacks first“; spätere Szenen sollten das nicht als unmöglich darstellen.
+- Livvies Schiedsrichter-Dienst für eine Münze.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

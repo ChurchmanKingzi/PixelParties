@@ -1,28 +1,32 @@
 ---
 id: deck_collars
-title: TODO
+title: Kragen zählen auf dem Vordeck
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre
 strand: spine
 duty: optional
 covers: [deck_collars]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Kragen zählen auf dem Vordeck
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan lehnt an einem Poller und zählt Jacken und Kragen der Erstsemester; das Ergebnis ist genau die Rangordnung des Jahrgangs, mit ihm als Achtunddreißigstem ohne Kragen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Jacken: rot (Competitive Play) die größte Gruppe, „perhaps fifteen“; fast ebenso viele gold (Game Design, tragen Skizzenbücher), ebenso viele schwarz (Auxiliary, Klemmbretter).
+- Kragen an Bord: 8 weiß-gold (Spectral), 12 blau (Rare), 17 grau (Commons) = 37; Rowan ist der 38., ohne Kragen. Spectral stehen etwas abseits, Commons halten ihre Taschen mit beiden Armen.
+- Setzt `counted_collars`.
+- Mit Nathan (`follow_nathan`): „Gray is the BEST color … It goes with EVERYTHING.“ Mit Baylee zusätzlich: Die Spectral haben einen Turm; Nathan hat gehört, er habe einen Brunnen.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Beobachtend, leicht soziologisch-ironisch („Rank, printed on every shoulder“); Nathan und Baylee als kurzes Komik-Echo.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Rowans Frage, wie lange es dauert, bis man aufhört, Rang am Kragen abzulesen.
+- Der Spectral-Turm mit Brunnen (Gerücht).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

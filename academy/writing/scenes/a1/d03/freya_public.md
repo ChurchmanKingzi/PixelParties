@@ -1,28 +1,32 @@
 ---
 id: freya_public
-title: TODO
-day: 3
+title: Freya flirtet beim Abendessen vor allen
+day: 7-26
 time: "18:00"
-block: 
+block: Abendessen
 strand: side
 duty: optional
+thread: freya-nights
 covers: [freya_public]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Freya flirtet beim Abendessen vor allen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Beim Commons-Abendessen an Mamas langem Tisch sitzt Freya Rowan gegenüber und lobt vor allen seine Handgelenke. Rowan spielt mit, lenkt auf Mamas Eintopf ab oder bittet sie leise, es für die Veranda aufzuheben.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Läuft einmalig aus `commons_supper` (ab Tag 3 eingehängt, faktisch frühestens Tag 7), nur bei Flirt-Stufe ≥ 2 und ohne `freya_porch_only`; setzt `freya_public_done`.
+- Neunzehn Leute am Tisch, Boleros aus dem Radio. "You have lovely wrists. I have been meaning to say so in public." Hedda, Trixie, Nathan, Baylee und Mama Odalys sehen Freya mit Rowan flirten (`freya_x_flirting_rowan`). Trixie: "it's like a sunset, only in a face." Mama: "Freya. Eat."
+- Nathan: ohne Geheimnis "You're the SAME COLOR AS THE STEW!"; mit `freya_nathan_secret` hustet er "Moths", Baylee schiebt das Brot weg.
+- Wahlen: mitspielen ("You should see me pass the salt") → Freya +1; auf Stufe 3 mit mindestens zwei Nächten und ohne offenes Geheimnis führt das sofort zu `freya_open` (`freya_open_pub`). Ablenken → Hedda will wissen, was im Eintopf ist, Freya formt "coward". Leise bitten → `freya_porch_only`, Freya +1; sie benimmt sich den Rest des Essens tadellos.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Tischkomödie, laut und schnell; Freya souverän, Rowan rot, Hedda empört, Nathan zu laut.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `freya_porch_only` verschiebt das offene Geheimnis auf frühestens sechs Nächte (dann über Trixie).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

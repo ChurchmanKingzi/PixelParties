@@ -1,28 +1,40 @@
 ---
 id: meet_teobalt
-title: TODO
+title: Teobalt und die Ausladeordnung
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Brücke)
 strand: character
 duty: optional
 covers: [ferry_teobalt, deck_teobalt, chat_teobalt, teobalt_list, isle_teobalt, chal_teobalt]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Teobalt und die Ausladeordnung
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Vor der Steuerhaustür fragt ein Junge mit Klemmbrett Rowan, in welcher Reihenfolge das Gepäck von Bord geht; er stellt sich als Teobalt Fullington vor, hat eine Liste mit drei Punkten (Ausladeordnung, sein verschwundener Tacker, ein vertraulicher dritter) und gibt Rowan eine Kopie. Im Gespräch: warum Listen, sein Ziel fürs Jahr, die vier Tintenfarben, sein Deck, ein Spiel am Donnerstag. Auf der Insel misst er den Quad in Schritten ab, erzählt vom Zimmerdokument und Park Jun-hos elf Kommentaren und will die Bungalows der Commons auflisten; vor den Placements nimmt er eine Herausforderung an, wenn die Zeit reicht.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Teobalt Fullington: dunkelblaues Haar in ordentlichen Spitzen, langer roter Mantel bis zum Kragen zugeknöpft, Klemmbrett, Ersatzstift hinterm Ohr, Seiten in vier Tintenfarben liniert. Rowan lernt ihn kennen (`met_teobalt`) auf der Fähre oder spätestens auf dem Quad („The Wildcard: the one name on the passenger list in ink … Teobalt Fullington, Rare Hall.“).
+- Er hat 13 Leute vor Rowan nach der Ausladeordnung gefragt und den Kapitän (der sagt: „it comes off in the order it comes off“; Rowan weiß `teobalt_x_unloading_order`). Schätzung: elf Minuten vermeidbares Warten pro Kopf, „very nearly seven hours of human life. On a pier.“
+- Teobalt weiß `rowan_x_no_jacket` („For a moment I had you down as crew, and then as an error.“). Läuft Nathan mit, notiert Teobalt „Two further duffels and a straw hat“.
+- Liste (`teobalt_list`, `teobalt_list_told`, Gegenstand „Teobalt's unloading list“, `has_unloading_list`, wirkt in `ferry_arrival`): 1. Ausladeordnung, 2. wer seinen Tacker hat (mit Namen schabloniert, Liste von Verdächtigen; `teobalt_x_stapler`), 3. vertraulich. Teal = Sorgen (`teobalt_teal_noticed` bei „There's a lot of teal“ oder beim späteren „It's teal.“). Fragt Rowan, wer einen Tacker nehmen würde, ergänzt Teobalt „fell“ als freundlichere Version.
+- Rowan kann Teobalt den Tacker aus der Lounge zurückgeben (`found_stapler` aus `lounge_benches`; Unterszene `teobalt_stapler`).
+- `chat_teobalt` (an Bord): Ausladeordnung „Duffels, then trunks, then the tuba“ – verplappert sich so mit Punkt 3, einer unbeanspruchten Tuba im Gepäckkäfig mit Schild „TUBA“ (`chat_teobalt_1`, Rowan weiß `teobalt_x_tuba`); er will sie notfalls selbst hinauftragen. Listen, „because things go wrong in an *order*“ (`teobalt_x_why_lists`); ältester von sechs Geschwistern, ein Bad, erster Plan mit zehn in Wachsmalkreide, der zweite laminiert (`teobalt_5`, `chat_teobalt_2`, wirkt in `tf_beach`). Ziel fürs Jahr: „For things to work.“ (`teobalt_want`, `chat_teobalt_3`). Erwähnt Rowan seine Arbeit im Waschsalon, weiß Teobalt `rowan_x_laundromat_work` („Then you understand cycles“, Spannbettlaken kommt auf die Liste); nennt Rowan als Ziel ein echtes Spiel ohne fallende Karten, weiß Teobalt `rowan_x_first_table`, `rowan_x_stage_fright`.
+- Farbcode (`teobalt_x_color_code`, `chat_teobalt_x`, wirkt in `tf_notice`): Teal Sorgen, Orange gewöhnlich, Violett gelöst, Grau unentschieden – „the whole of the island“ ist grau. Rowan war grau, „At present you are orange.“ Mit „Start with the pier“ gibt Rowan ihm eine Methode (Aff +3, PIER auf neuer Seite).
+- Deck (`deck_teobalt`): Order of Tusca, Kontrolle; Hatusbal verbietet das Mischen, jede Tuscan-Karte fügt eine Klausel hinzu. Rowan zählt die Liste auswendig auf (Teobalt weiß `rowan_x_reads_decks`; bei „On a screen“ auch `rowan_x_plays_online`).
+- Spiel am Donnerstag (`teobalt_thursday`, `teobalt_x_game_thursday`): „This one“ – Tag 4.
+- Insel (`isle_teobalt`, Quad): Rare Hall bis zur Wegkreuzung 212 Schritte (`teobalt_x_paces`). Er teilt sein Zimmer in Rare Hall mit Park Jun-ho, der sein einseitiges Zimmerdokument mit elf nummerierten Kommentaren zurückgab, neun davon richtig; Version drei vor dem Abendessen, später Version vier (`teobalt_x_roommate_junho`, `rel_junho_teobalt`, wirkt in `tf_advice`). Rowan nennt Bungalow 7; Teobalt will die Commons-Bungalows auflisten, „how much of it the rules know about“ (`teobalt_x_bungalow_list`); kennt Rowan Maisies Werkbank, erfährt Teobalt `maisie_1`. Nach den Placements kennt er Rowans Ergebnis (`rowan_x_placement_record`, Dome 2). `isle_teobalt_done` wirkt in `tf_notice`.
+- Herausforderung (`chal_teobalt`) nur bis 13:00: „Three things. A game is thirty minutes …“; nach dem Spiel bestreitet er bei Niederlage den Sonnenstand („Eleven degrees“). Danach `chal_teobalt_done`, ein zweites Spiel lehnt er ab.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Höflich-pedantische Komik mit großer Wärme: Teobalt redet in nummerierten Punkten und meint jede Absurdität völlig ernst; Rowan spielt trocken mit. Ruhiges Tempo, kleine Gesten (Stift ans Ohr, Klick).
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Donnerstagsspiel (Tag 4), „Thursday stands“.
+- Die unbeanspruchte Tuba (`teobalt_tuba_quest`, falls Tacker zurück): wem gehört sie?
+- Teobalts Liste der Commons-Bungalows; Zimmerdokument mit Jun-ho (Versionen).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

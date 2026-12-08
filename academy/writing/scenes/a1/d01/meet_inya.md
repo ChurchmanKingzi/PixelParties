@@ -1,28 +1,49 @@
 ---
 id: meet_inya
-title: TODO
+title: Inya Bell am Tischende und in Bungalow 3
 day: 1
-time: "08:30"
-block: 
+time: 
+block: Fähre (Lounge) / Insel vor den Placements
 strand: character
 duty: optional
+thread: ferry-table
 covers: [ferry_inya, deck_inya, post_inya, chat_inya, isle_inya, chal_inya]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Inya Bell am Tischende und in Bungalow 3
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan spricht Inya am Tischende an, solange sie auf ihr Spiel gegen Gideon wartet: er kann ihr ein echtes Spiel anbieten, für sie sprechen, sie fragen, ob er an ihrer Stelle spielen darf, ihr Gideons Spielweise verraten – oder sie bevormunden und abgewiesen werden. Nach dem Tisch kommentiert sie den Ausgang, man kann um Zimtschnecken spielen und reden; an Land findet Rowan sie beim Auspacken in Bungalow 3 und kann sie vor den Placements herausfordern.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Aussehen: mintgrüne Zöpfe mit Hasenspange, übergroßer (mintgrüner) Hoodie, bernsteinfarbene Augen, Deckbox mit Hasenanhänger, die sie bei Anspannung mit beiden Händen an die Brust klemmt. Sagt „Rude. Accurate, but rude.“, wenn sie verliert; hasst es, für sie zu sprechen oder sie „zu handeln“ – gefragt zu werden ist ihr wichtig; „Don't be nice. I'll cry.“
+- Erste Begegnung am Tisch (vor `table_resolved`; mit `rowan_singled_out` erwartet sie ihn schon: „The one he pointed at.“). Jede Wahl außer „Step aside“ führt zu `met_inya` („Inya Bell“):
+  - echtes Spiel statt Test anbieten: sie nennt ihr Deck („Bunnies. Don't say anything about the bunnies, you'd be the fifth.“, `inya_said_bunnies`), +3, `rowan_offered_real_game` → `table_rowan_vs_inya`.
+  - „Sit down, I'll play you“: „you'd better not let me win“, +2 → `table_rowan_vs_inya`.
+  - mit Gideon reden: „He doesn't listen to arguments. He listens to wins.“ +2 → `table_vouch`.
+  - zum Gehen raten: „If I walk away, he's won. Even if I never sit down.“ (`inya_explained`); danach um Erlaubnis bitten, statt ihrer Gideon zu spielen (`inya_yielded`, `inya_asked_first`, +4; „if you lose, you owe me a real game“ und Tomi soll nichts erfahren → `table_challenge_gideon`), sie spielen (+2 → `table_rowan_vs_inya`) oder neben ihr stehen bleiben (+2).
+  - direkt fragen, ob er Gideon an ihrer Stelle spielen darf: „You asked. Not 'move.'“ +4, `inya_yielded`, `inya_asked_first` → `table_challenge_gideon`.
+  - „Step aside. I'll handle him.“: −3, `stepped_past_inya`, `inya_shut_out` („Try that again, and ask.“).
+  - stumm neben ihr stehen: nach einer Minute „…Inya. Bell.“ +2.
+- Wiedersehen mit `inya_shut_out`: „No.“, Rücken zugewandt; nur eine klare Entschuldigung („I was out of line …“) versöhnt sie (`inya_forgave`, +3: „Don't do it again.“).
+- Wiedersehen bei offenem Tisch: Spiel jetzt doch annehmen (auch nach `inya_waits_nerves`: „My hands will shake anyway“), Fürsprache (nicht nach `vouch_tried`), Platz-Tausch (nicht nach `inya_yielded`/`stepped_past_inya`), nach dem Warum fragen (Gideon quadriere sein Deck „as if it were a pet“; Rowan sieht, wie sie die Finger von der Box löst), Gideons Konterstil verraten (nur mit `saw_counter`: `inya_has_tip`, Inya kennt nun Gideons Spielweise, +3), reden.
+- Kennen sich beide noch nicht und ist der Tisch schon entschieden: „You. Rain jacket. … Inya Bell.“ / „Rowan Vance.“ / „I know. Everybody knows. He pointed.“
+- Ihr Kommentar zum Ausgang (einmal): `ferry_inya_won` – „I WON … you told me how.“; `ferry_table_settled` – „A bench and a bag and a game for nothing“; `ferry_table_won` – „I'd have lost … Don't let me win next time.“; `ferry_table_lost` – sie begleitet Rowan mit den Koffern bis zur Tower-Tür; `ferry_table_denied` – „He never played me. I'm fine.“; sonst (`ferry_inya_lost`) – sie trägt vier Koffer „up the avenue“.
+- Bankspiel um Zimtschnecken (ab sechs Smug Coins, einmal) → `inya_rematch`, `inya_rolls`, dann Nachbesprechung (`post_inya`): hat Rowan gewonnen, hätte sie die Bombe in Zug fünf zünden sollen; Rowan hätte Bubbles töten sollen statt der Haressassins; sie schreibt eine Zeile auf ihren Handrücken. Hat sie gewonnen: ihre Bombe nahm drei von Rowans Heroes mit, „Rabbits turn ninety degrees at full speed.“
+- Deck (`deck_inya`): Hop and Pop – Bubbles als Kern, Cute Bunny, Cheering Rabbit, Town Guard, Haressassins, Alice, Bunny Bombs, Deepsea Idol, Thicket. Wer „easy on the bunnies“ gehen will, wird angefaucht. Rowan liest das Deck laut; Inya weiß jetzt, dass er Decks liest.
+- Langes Gespräch (`chat_inya`, auch später in der Freizeit): neun Kaninchen zu Hause (zwei Lops, fünf gefleckte, ein Zwerg, Colonel – ein 15-Pfund-Giant, der beim Lernen auf ihren Füßen und zu Hause auf ihrer Deckbox sitzt); eine Nachbarin versorgt sie nach laminierter Liste. Will einen Profi-Platz, „Earned … in my own name“ (weicht bei „Your own name?“ aus). Schreibt jede Niederlage als eine Zeile auf, vier Notizbücher. Der Name Inya wie die Karte „Card Game Player Inya“: „Same name. I don't play it. Don't care.“ (zu schnell; Hoodie-Ärmel über die Knöchel). Wer fragt, ob sie Junge verkauft (−1), oder nachbohrt beim Namen (−1), verliert Punkte. Rowan kann ihr erzählen, dass er Niederlagen im Kopf nachspielt oder nicht schläft.
+- An Land (`isle_inya`): Bungalow 3, Hasen-Wimpelkette über der Tür, drei Betten (eins hinter einem aufgehängten Laken, eins mit Krankenhausecken und Tabelle in der Schranktür); Inyas Bett an der Tür, Hoodies „in an order“, vier Notizbücher, kleines Radio, Tüte Karotten. „It's the best room I've ever had. Don't tell the tower.“ Sie mag es laut. Reaktionen: Gideon trug ihren Duffel bis an diese Tür und sagte „Miss Bell“ (`ferry_inya_won`); sie prüft Rowans Hände nach den Koffern (`ferry_table_lost`); sah Gideon mit Rowans Duffel vorbeigehen (`ferry_table_won`); trug selbst die vier Koffer, ließ keinen Träger (`ferry_inya_lost`). Kennt Rowans Placement-Ergebnis, wenn es schon feststeht.
+- Duell an Land (`chal_inya`, bis 13:00, einmal; auf dem Bett ausgeteilt): abgelehnt, wenn Rowan das Bankspiel gewann („A real table, I said“); mit `inya_shut_out` nur „Don't handle me“; nach `rowan_beat_inya` „I'm having that back“.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Inya trägt: kurze, scharfe Sätze, Stolz als Panzer, darunter blitzartig Jüngeres und Weiches. Komik aus ihrer Sachlichkeit über Kaninchen („Flat as tax law“) und ihren „Policies“. Rowan wirkt durch Fragen, nicht durch Retten.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Inyas „Rematch … on a real table“ und Rowans Schuld eines echten Spiels, falls er an ihrer Stelle verlor (`inya_yielded`).
+- „In my own name“ und ihre Abwehr bei „Card Game Player Inya“ – angedeutetes Geheimnis um ihren Namen/ihre Herkunft (Bibel: `h_inya_small_lie`, Tag 15–19).
+- Die vollständige Kaninchenliste (elf Minuten), die Rowan noch schuldet, wenn er „All of it“ sagte.
+- Versöhnung, falls `inya_shut_out` ohne `inya_forgave` bleibt.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
