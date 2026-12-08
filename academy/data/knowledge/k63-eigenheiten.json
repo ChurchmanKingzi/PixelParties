@@ -17,6 +17,18 @@
    "cat": "habit",
    "deep": false,
    "text": "Bring Card Game Player Inya to a game against her and she goes for that Hero first. 'Nothing personal.'"
+  },
+  "livvie_x_checks_tomi": {
+   "who": "livvie",
+   "cat": "habit",
+   "deep": false,
+   "text": "She read Tomi's betting book upside down on the ferry, found the house's cut, and now checks his sums at a coin a page."
+  },
+  "livvie_x_tomi_partner": {
+   "who": "livvie",
+   "cat": "relation",
+   "deep": false,
+   "text": "She and Tomi work as a pair: he fronts the deals, she checks the sums, and they haggle with each other for sport. 'Partner price is the same as the price.'"
   }
  },
  "sources": [
@@ -117,6 +129,126 @@
    "learner": "rowan",
    "cond": "Rowan hat Card Game Player Inya unter seinen Heroes und fordert sie heraus",
    "note": "Herausfordern nach den Placements"
+  },
+  {
+   "key": "livvie_x_checks_tomi",
+   "scene": "ferry_tomi",
+   "file": "33-lounge-a.js",
+   "day": 1,
+   "from": "08:30",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Erstes Gespräch mit Tomi auf der Fähre",
+   "note": "Fähre, Lounge"
+  },
+  {
+   "key": "livvie_x_checks_tomi",
+   "scene": "talk_tomi_post_placement",
+   "file": "93-talk-g2.js",
+   "day": 1,
+   "from": "16:00",
+   "to": "18:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Tomi zahlt nach den Placements aus",
+   "note": "Stufen von Bungalow 5"
+  },
+  {
+   "key": "livvie_12",
+   "scene": "table_settle",
+   "file": "11-11-ferry-lounge.js",
+   "day": 1,
+   "from": "08:30",
+   "to": "10:40",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Rowan baut mit Noor den zweiten Tisch",
+   "note": "Fähre, Lounge"
+  },
+  {
+   "key": "livvie_12",
+   "scene": "talk_livvie_day2@cafeteria",
+   "file": "93-talk-g1.js",
+   "day": 2,
+   "from": "11:30",
+   "to": "14:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Livvie in der Mess am Tag 2",
+   "note": "Puddingstreit"
+  },
+  {
+   "key": "livvie_12",
+   "scene": "talk_tomi_bonfire",
+   "file": "93-talk-g2.js",
+   "day": 5,
+   "from": "19:00",
+   "to": "23:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Am Bonfire",
+   "note": "Livvie richtet die Wetten am Brett"
+  },
+  {
+   "key": "livvie_x_tomi_partner",
+   "scene": "talk_tomi_bonfire",
+   "file": "93-talk-g2.js",
+   "day": 5,
+   "from": "19:00",
+   "to": "23:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Am Bonfire",
+   "note": ""
+  },
+  {
+   "key": "livvie_x_tomi_partner",
+   "scene": "talk_tomi_week2",
+   "file": "93-talk-g2.js",
+   "day": 8,
+   "from": "07:00",
+   "to": "23:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Woche 2",
+   "note": "Livvie prüft Tomis drittes Hauptbuch"
+  },
+  {
+   "key": "livvie_x_tomi_partner",
+   "scene": "talk_livvie_town",
+   "file": "93-talk-g1.js",
+   "day": 6,
+   "from": "18:00",
+   "to": "21:30",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Nachtmarkt, Spießstand",
+   "note": "Tomi feilscht zum Spaß"
+  },
+  {
+   "key": "livvie_11",
+   "scene": "ferry_livvie",
+   "file": "34-lounge-b.js",
+   "day": 1,
+   "from": "08:30",
+   "to": "10:40",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Erstes Gespräch mit Livvie auf der Fähre",
+   "note": "fragt nach Arbeit"
+  },
+  {
+   "key": "livvie_11",
+   "scene": "welcome_supper",
+   "file": "14-14-day1-commons.js",
+   "day": 1,
+   "from": "18:00",
+   "to": "20:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Vorstellungsrunde beim Willkommensessen",
+   "note": "Mama Odalys: „skinny as a fork“"
   }
  ]
 }

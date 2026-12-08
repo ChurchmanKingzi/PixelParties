@@ -788,16 +788,16 @@ scene("arrival_stairs", {
     {
       text: "A very pale, thin girl with a violet-black bob is standing at the bottom of the stairs with a pencil and a clipboard, adding up a column in short, exact strokes."
     },
-    { say: "livvie", alias: "Girl with a clipboard", text: "\"Quick thing. You look like you've not eaten.\"" },
-    { text: "She says it to the clipboard, and then, before you can answer, as if you had asked her the same:" },
-    { say: "livvie", alias: "Girl with a clipboard", text: "\"I've eaten. I had a big breakfast. Livvie Thana.\"" },
-    LEARN("livvie_7"),
+    { say: "livvie", alias: "Girl with a clipboard", text: "\"Quick thing. Anything that wants carrying up the hill? It's a long way with a case. Two coins.\"" },
+    { text: "She says it to the clipboard, and then, before you can answer, she has looked at how little you are carrying and crossed something out." },
+    { say: "livvie", alias: "Girl with a clipboard", text: "\"No. Never mind. Livvie Thana. If you hear of work, I'm the clipboard.\"" },
+    LEARN("livvie_11"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["livvie"]) s.names["livvie"] = "Livvie Thana"; if (io && io.popup && !s.flags["met_livvie"]) io.popup({ type: 'met', id: "livvie", name: "Livvie Thana" }); }
     },
     { flag: "met_livvie" },
     {
-      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["livvie"] = s.notes["livvie"] || []); if (a.indexOf("Says she has eaten. Says it to her clipboard.") < 0) a.push("Says she has eaten. Says it to her clipboard."); }
+      run: (s)=>{ s.notes = s.notes || {}; const a = (s.notes["livvie"] = s.notes["livvie"] || []); if (a.indexOf("Asks everybody for work. Asks it to her clipboard.") < 0) a.push("Asks everybody for work. Asks it to her clipboard."); }
     },
     { label: "end_18" },
     LEARN("livvie_habit"),

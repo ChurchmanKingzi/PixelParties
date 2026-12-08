@@ -721,7 +721,7 @@ scene("welcome_supper", {
       text: "Mama Odalys is carrying a pot that ought to need two people. She sets it down in the center of the table, in a cloud of steam, with a clang like the end of a bell."
     },
     { say: "odalys", text: "\"Sit! Sit! Eighteen of you, one bench each, no corners!\"" },
-    { text: "Everyone sits. It takes four minutes, three arguments and one mild fire at the end of the table." },
+    { text: "Everyone sits. It takes four minutes, three arguments and one mild fire at the end of the table. A thin girl with a clipboard settles two of the arguments for a coin each. The third one is the fire." },
     {
       say: "odalys",
       text: "\"Names! I want every one of you to say your bungalow, your name and one true thing. Left of me. Go!\""
@@ -745,9 +745,11 @@ scene("welcome_supper", {
     WITNESS(["rowan", "odalys", "freya", "hedda", "trixie", "livvie", "rana", "maisie", "freddie", "fiona", "leona", "ed", "tomi", "sammy", "tobias", "dmitri", "nathan", "baylee"], "inya_x_dorm", "inya_2"),
     {
       say: "livvie",
-      text: "\"Olivia Thana. Livvie. Three. I've eaten. I had a big breakfast.\" Everyone looks at her. \"Yesterday counts.\""
+      text: "\"Olivia Thana. Livvie. Three. If anybody needs anything carried, sorted, mended or counted, I'm quick and I'm cheap.\""
     },
-    WITNESS(["rowan", "odalys", "freya", "hedda", "trixie", "inya", "rana", "maisie", "freddie", "fiona", "leona", "ed", "tomi", "sammy", "tobias", "dmitri", "nathan", "baylee"], "livvie_x_dorm", "livvie_7"),
+    { say: "odalys", text: "\"And skinny as a fork.\" Mama Odalys points the ladle at her like a verdict. \"You sit nearer the pot, child. Nearer. There.\"" },
+    { text: "Livvie moves one place nearer the pot and says nothing at all. Across the table Tomi catches her eye, taps his binder, and mouths: *later*." },
+    WITNESS(["rowan", "odalys", "freya", "hedda", "trixie", "inya", "rana", "maisie", "freddie", "fiona", "leona", "ed", "tomi", "sammy", "tobias", "dmitri", "nathan", "baylee"], "livvie_x_dorm", "livvie_11", "livvie_x_pale_thin"),
     { say: "rana", text: "\"Rana. Three.\" Silence. \"That's all you get.\"" },
     WITNESS(["rowan", "odalys", "freya", "hedda", "trixie", "inya", "livvie", "maisie", "freddie", "fiona", "leona", "ed", "tomi", "sammy", "tobias", "dmitri", "nathan", "baylee"], "rana_x_dorm"),
     { say: "maisie", text: "\"Maisie Voltage! Four! It's meant to hum like that, I swear.\"" },
