@@ -158,8 +158,9 @@ def stander(who):
 TW, TH = 74, 54                        # the sprite: it stands on four cells by two (the sitters' backs reach 5 px past them); the top of the slab lies on the upper of its two rows
 TX0, TX1 = 15, 58                      # the slab
 TOP, APRON = 21, 43                    # first row of the top face, first row of the slab's front edge
-ZONES = (('purple', 33, 3), ('red', 29, 3), ('blue', 25, 3), ('thatch', 21, 3))      # Hero, Surprise, Ability, Support: colour, x (left half), width
-ROWS = (TOP + 3, TOP + 9, TOP + 15)    # the three Heroes' rows on the mat
+ZONES = (('purple', 32, 4), ('red', 28, 4), ('blue', 24, 4), ('thatch', 20, 4))      # Hero, Surprise, Ability, Support: colour, x (left half), width
+SLOT_H = 3                             # the zones lie on their side (4 x 3), like the cards on the arena's field: the players sit left and right
+ROWS = (TOP + 4, TOP + 10, TOP + 16)    # the three Heroes' rows on the mat
 ART = ('red', 'teal', 'orange', 'pink', 'blue', 'grass', 'purple', 'yellow')
 
 
@@ -176,16 +177,16 @@ def _stool(im, x0):
 
 
 def _slot(im, x, y, w, ramp, card=None):
-    """One zone of the mat (w x 5): its frame in the zone's colour; with a card on it, the card's face."""
-    for j in range(5):
+    """One zone of the mat (w x SLOT_H, a card turned by 90 degrees): its frame in the zone's colour; with a card on it, the card's face."""
+    for j in range(SLOT_H):
         for i in range(w):
-            edge = i in (0, w - 1) or j in (0, 4)
+            edge = i in (0, w - 1) or j in (0, SLOT_H - 1)
             if card is None:
                 im.p(x + i, y + j, C(ramp, 2 if edge else 0))
             else:
                 im.p(x + i, y + j, C('white', 3) if edge else C(card, 2))
     if card is not None:
-        im.p(x + w - 1, y + 4, C(ramp, 2))                    # the zone still shows at the corner
+        im.p(x + w - 1, y + SLOT_H - 1, C(ramp, 2))                    # the zone still shows at the corner
 
 
 def table(game=None):
@@ -243,7 +244,7 @@ def table(game=None):
         for side in (0, 1):                                   # a hologram stands over a Hero: a few lit pixels in the air
             r = int(h(side, 7) * 3)
             x = 33 if side == 0 else 39
-            y = ROWS[r] - 3
+            y = ROWS[r] - 2
             col = ('teal', 'pink')[side]
             for dx, dy, t in ((0, 0, 3), (1, 0, 3), (0, -1, 3), (1, -1, 2), (0, -2, 2), (1, -3, 3), (0, 1, 2), (1, 1, 2)):
                 im.p(x + dx, y + dy, C(col, t))
