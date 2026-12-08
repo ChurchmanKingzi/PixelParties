@@ -156,7 +156,7 @@ const STORY = helpers.story, DATA = helpers.data;
 //     ihres eigenen Interviews (lilia_13), die nicht ganz ein Witz ist; (c) lilia_e3: Rowan nimmt ihr einen echten
 //     Entscheidungspunkt — das dritte Gesicht, kurz, kalt, schnell; danach wieder Lächeln, aber Rowan hat es gesehen
 //     (lilia_like „A game that makes her stop smiling“); (d) eine Pressekonferenz nach einem Pro-League-Sieg im Stream (Bex),
-//     makellos, und hinterher am Steg das echte Gesicht für Rowan; (e) nach Tag 150 (Willas Hollowed) ist das dritte Gesicht
+//     makellos, und hinterher am Steg das echte Gesicht für Rowan; (e) wenn Willas vom Visitor genommen wurde (offener Beat) ist das dritte Gesicht
 //     ohne Spiel, das es beendet, die „kalte“ Lilia. Duell-Zeilen (academy-lines.json, lilia) zeigen schon Idol und Ecke.
 //   MAGNUS — wechselt WIRKLICH alle ein bis zwei Wochen sein Deck (Autor, 8.12.2026; 09-magnus-decks.js, Bibel magnus.deckPool):
 //     Pool = alle Starter-/Structure-Decks, die kein anderer NPC spielt (wechselnde Stadt-Herausforderer ausgenommen), 18 Stück,

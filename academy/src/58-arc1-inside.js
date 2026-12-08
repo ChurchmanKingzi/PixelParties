@@ -626,7 +626,7 @@ scene("umb_ed_two", {
             { text: "Ed gets as far as his other leg. Then a voice comes up the path behind you, low and slow, with an island burr in it." },
             SAY("silas", `"Not that one, lad."`),
             { show: "silas" },
-            { text: "[[silas|A gray-bearded old man in an oilskin coat]] stands at the edge of the clearing with an oil can in one hand and a rag in the other, looking not at Ed but at the wire." },
+            { text: "[[silas|An old man in an oilskin]] stands at the edge of the clearing with an oil can in one hand and a rag in the other, looking not at Ed but at the wire." },
             SAY("ed", `"Thank you!" Sincerely, from inside the fence. "Sorry! Coming OUT!"`),
             SAY("silas", `"Twist it back the way you found it." He waits until Ed has. "Now go down, the lot of you. It's a building site, and it's shut."`),
             { text: "He doesn't move until you've all gone past him. When you look back from the trees, he's oiling the padlock on the gate, slowly, and not looking up at the house at all." },

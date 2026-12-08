@@ -16,6 +16,13 @@ let head = fs.readFileSync(path.join(src, '_head.html'), 'utf8');
 if (!/^<!doctype/i.test(head)) head = '<!doctype html>\n' + head;
 head = head.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>/, '<link rel="stylesheet" href="fonts/fonts.css">');
 if (/fonts\.googleapis/.test(head)) throw new Error('Google-Fonts-Verweis nicht ersetzt');
+// 8-Wege-Charsets der Figuren (DATA.cs): alle <id>.png in public/academy/assets/charsets, zu denen es einen Sprite gibt
+// (die Spielerfigur rowan* und Lauf-/Teilbilder nicht — die lädt clothes.js selbst). Wer ein Charset hat, nutzt es auf der Karte.
+{ const CD = path.join(dst, 'assets', 'charsets'), SD = path.join(dst, 'assets', 'sprites');
+  const cs = fs.existsSync(CD) ? fs.readdirSync(CD).filter(f => /\.png$/.test(f)).map(f => f.slice(0, -4)).filter(n => !/^rowan/.test(n) && fs.existsSync(path.join(SD, n + '.png'))).sort() : [];
+  if (!/const DATA=\{"px":/.test(head)) throw new Error('DATA nicht gefunden (Charset-Liste)');
+  head = head.replace('const DATA={"px":', 'const DATA={"cs":' + JSON.stringify(cs) + ',"px":');
+  console.log('Charsets: ' + cs.length + ' Figuren'); }
 let tail = fs.readFileSync(path.join(src, '_tail.html'), 'utf8');
 tail = tail.replace("new Audio('sounds/' + name", "new Audio('/sounds/' + name");
 if (!/'\/sounds\/'/.test(tail)) throw new Error('Klangpfad nicht ersetzt');
@@ -71,4 +78,4 @@ css += "@font-face{font-family:'VT323';font-display:swap;src:url(" + fv('vt323-l
 css += "@font-face{font-family:'VT323';font-display:swap;src:url(" + fv('vt323-latin.woff2') + ") format('woff2');unicode-range:" + LAT + "}\n";
 fs.writeFileSync(path.join(FD, 'fonts.css'), css, 'utf8');
 let bytes = 0; const walk = (d) => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); const st = fs.statSync(p); if (st.isDirectory()) walk(p); else bytes += st.size; } }; walk(dst);
-console.log('public/academy:', (bytes / 1048576).toFixed(1), 'MB; Portraits:', fs.readdirSync(portraitsDir).length, '; Sprites:', fs.readdirSync(path.join(AD, 'sprites')).length);
+console.log('public/academy:', (bytes / 1048576).toFixed(1), 'MB; Portraits:', (fs.existsSync(portraitsDir) ? fs.readdirSync(portraitsDir).length : 0), '; Sprites:', fs.readdirSync(path.join(AD, 'sprites')).length);

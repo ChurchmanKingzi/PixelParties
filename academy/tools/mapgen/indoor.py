@@ -37,6 +37,6 @@ def recolour(im, pal):
 
 
 for pal in ('dusk', 'night'):
-    recolour(Image.open(os.path.join(d, 'objects.png')), pal).save(os.path.join(d, 'objects_in_%s.png' % pal))
+    recolour(Image.open(os.path.join(d, 'objects.png')), pal).save(os.path.join(d, 'objects_in_%s.png' % pal), compress_level=1)   # an intermediate: sheets.py cuts it up
     recolour(Image.open(os.path.join(d, 'ground.png')), pal).save(os.path.join(d, 'ground_in_%s.png' % pal))
-    print(pal, os.path.getsize(os.path.join(d, 'objects_in_%s.png' % pal)) // 1024, 'KB')
+    print(pal)

@@ -648,7 +648,7 @@ G("hana", {
 
 G("blum", {
   tiers: {
-    low: [ "\"Oh! How kind. Now where shall I — I'll put it with my glasses. Where are my glasses? ...On my nose. Good. Both safe.\"",
+    low: [ "\"Oh! How kind. Now where shall I — I'll put it with my glasses. Where are my glasses? ...On my head. Good. Both safe.\"",
       "\"Do you know, the odds of that exact card in a pack are — well, never mind. The odds of you giving it to me were lower. Thank you.\"" ],
     mid: [ "\"Oh, that's lovely. Have a biscuit. No, have two; that's the exchange rate.\"",
       "\"How generous. I'd ask what the expected value of kindness is, but I think you've just answered.\"" ],

@@ -120,9 +120,9 @@ scene("fd_sign", {
     { say: "mika", text: "\"I'm the judge. If you have a question, raise your hand. If it's a dumb question, raise it higher. I'm sleepy and I'll need the help.\"" },
     { show: "nathan" },
     { say: "nathan", text: "\"THERE you are.\" Both arms over his head, from the far end of a table. \"I saved you a seat. Dex says I can't save seats. I saved it emotionally.\"" },
-    { text: "Around him, the rest of what Dex's bag will turn into your pod: [[inya|a girl with a bunny keychain]], already sitting, chin on her fist; [[tomi|a boy]] flipping through a binder of prices; [[kenji|a boy]] with headphones round his neck, who has not looked up." },
+    { text: "Around him, the rest of what Dex's bag will turn into your pod: [[inya|a girl with a bunny keychain]], already sitting, chin on her fist; [[tomi|a boy]] flipping through a binder of prices; [[kenji|a boy with headphones round his neck]], who has not looked up." },
     { text: "And three people from town who look like they have been coming every Friday since before you were born: [[hob|an old fisherman with a glass eye]] and [[ola|a busker in patched overalls]]," },
-    { text: "and [[laszlo|a man in a waistcoat]] with a ring on every finger, shuffling a deck very fast." },
+    { text: "and [[laszlo|a man in a waistcoat with a ring on every finger]], shuffling a deck very fast." },
     WH(RICH, { think: "A hundred and fifty at the counter. Forty-eight cards I keep. Here goes." }),
     WH((s) => !RICH(s), { think: "A hundred and fifty. I don't have it. The rail it is, then." }),
     { time: 5 }

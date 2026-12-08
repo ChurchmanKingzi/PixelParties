@@ -3,6 +3,7 @@
 import sys, json
 import tiles, objects, areas, interior, rooms, m3
 sheet, meta = tiles.build(); osheet, ometa = objects.atlas()
+import rooms as _rooms_sheet; _rooms_sheet.set_sheet(osheet)   # side profiles for Room.apart()
 PP = json.loads(open('../work/places_pub.json', encoding='utf-8').read().split('\n')[0])
 def specs():
     out = []; n = 0

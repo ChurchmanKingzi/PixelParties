@@ -246,7 +246,8 @@ TALK("ophelia", "post_placement", {
 });
 TALK("ophelia", "day2", {
   main: [
-    (s) => "\"You're on the board. " + RANK(s) + ".\" She says it the way other people say good morning. \"I read the whole board at quarter to eight. Every name. I wasn't looking for anyone in particular.\"",
+    (s) => s.minutes < 465 ? "\"The board goes up at quarter to eight.\" She says it the way other people say good morning. \"I shall read the whole of it. Every name. I won't be looking for anyone in particular.\""
+      : "\"You're on the board. " + RANK(s) + ".\" She says it the way other people say good morning. \"I read the whole board at quarter to eight. Every name. I wasn't looking for anyone in particular.\"",
     TELL("ophelia", "rowan_x_placement_record"),
     N("She says it a little too fast. Somewhere in the hundreds there is a Capulet who is not her."),
     LEARN("ophelia_x_reads_lists"),
@@ -267,6 +268,55 @@ TALK("ophelia", "day2", {
     ] },
   ],
   again: ["\"I'm not hovering. I'm standing. There's a difference and I'm on the right side of it.\""],
+});
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt morgens in der Rare-Hall-Lobby; nachmittags auf den Terraces, abends in der Mess
+// (spät abends wieder in der Lobby: eve_ophelia_day2 aus 99-talk-route.js, ab dem Wiedersehens-Teil der Grundfassung)
+STORY.talkHome.ophelia_day2 = ["rare_lobby"];
+TALK("ophelia", "day2@duel_terraces", {
+  main: [
+    N("At the top of the Duel Terraces Ophelia stands square on the highest step, arms folded, watching the tables below as if each of them owed her money."),
+    "\"Nineteen ranked games finished on these steps since two o'clock. I've seen the end of every one.\" Flat. \"The ends are the only part that counts. The middles are people sighing.\"",
+    (s) => s.minutes < 840 ? "\"Your lot are still on the tours. Two of you came straight from the fountain on your break and lost straight away. That's normal. It's the walking.\""
+      : "\"Your lot came down straight from the tours and lost straight away. That's normal. It's the walking.\"",
+    { choice: [
+      { text: "\"How can you follow nineteen tables at once?\"", steps: [
+        "\"I don't. I watch the hands. People stop moving their hands when they've lost. Then I look.\"",
+      ] },
+      { text: "\"I'll tell Victoria you were waiting for her up here.\"", steps: [
+        "\"I'm not waiting. I'm standing.\" Her arms fold tighter. \"And if I were waiting, I'd tell her myself. I have a mouth. It works.\"",
+        AFF("ophelia", -1, "Offered to pass a message to Victoria."),
+      ] },
+      { text: "Stand beside her and watch the tables too, without comment.", steps: [
+        N("You take the step beside her. For a while neither of you says anything; below you a game ends, and then another."),
+        "\"Table four should have conceded ten turns ago.\" That is all. It sounds, very slightly, like company.",
+        AFF("ophelia", 2, "Watched the tables with her without making conversation."),
+      ] },
+    ] },
+  ],
+  again: ["\"Still standing.\" She doesn't turn round."],
+});
+TALK("ophelia", "day2@cafeteria", {
+  main: [
+    N("In the Mess at dinner Ophelia eats alone at the end of a long table, sleeves shoved up, working through her plate in a fixed order: the vegetables first, then the rest."),
+    "\"You're Commons. Your lot eat at Mama Odalys's.\" She doesn't stop eating. \"So either you're lost, or you've come to look at us. We're not much to look at. We chew.\"",
+    "\"Dinner's till half eight. The soup's the only thing they never get wrong.\"",
+    { choice: [
+      { text: "Get a bowl of the soup and sit down across from her.", steps: [
+        N("You come back with a bowl of soup and sit down opposite. She looks at the bowl, then at you, then pushes the bread basket an inch in your direction."),
+        "\"Good choice.\" A pause. \"That's not a compliment. It's the soup.\"",
+        AFF("ophelia", 2, "Sat down and ate with her."),
+        NOTE("ophelia", "Eats dinner alone at the end of a long table in the Mess, in a fixed order. Recommends the soup."),
+      ] },
+      { text: "\"Do you always eat on your own?\"", steps: [
+        "\"I eat. Sometimes there are people.\" She considers the question as if it were a fair one, and seems to decide it is. \"Today there aren't. Tomorrow there might be.\"",
+      ] },
+      { text: "\"Honestly, Mama's food is better.\"", steps: [
+        "\"Then go to Mama's.\" Not unkindly; she simply means it. \"It isn't a competition. It's dinner.\"",
+        AFF("ophelia", -1, "Praised Mama's cooking over the Mess, in the Mess."),
+      ] },
+    ] },
+  ],
+  again: ["\"Soup's still there.\""],
 });
 TALK("ophelia", "classes", {
   main: [
@@ -768,8 +818,8 @@ TALK("saoirse", "day2", {
   main: [
     // Platz zwei hat sie ihm an Tag 1 schon erzählt (Notiz aus post_placement): dann nur der Rückbezug
     (s) => NOTED("saoirse", /^Number two on the ladder, behind the captain/)(s)
-      ? "\"Board's up, so. All the little first-years at the bottom like crabs in a bucket. And me still at two, like I told you. Still a mildly funny accident.\""
-      : "\"Board's up, so. All the little first-years at the bottom like crabs in a bucket. I'm number two, did anyone tell you? It's a mildly funny accident.\"",
+      ? (s.minutes < 465 ? "\"Board goes up at quarter to eight, so. All the little first-years at the bottom like crabs in a bucket. And me still at two, like I told you." : "\"Board's up, so. All the little first-years at the bottom like crabs in a bucket. And me still at two, like I told you.") + " Still a mildly funny accident.\""
+      : (s.minutes < 465 ? "\"Board goes up at quarter to eight, so. All the little first-years at the bottom like crabs in a bucket. I'm number two, did anyone tell you?" : "\"Board's up, so. All the little first-years at the bottom like crabs in a bucket. I'm number two, did anyone tell you?") + " It's a mildly funny accident.\"",
     LEARN("saoirse_4"),
     "\"Number one's never where you look for her. Her name's on the board anyway. That's how famous she is.\"",
     { choice: [
@@ -804,6 +854,60 @@ TALK("saoirse", "day2", {
     ] },
   ],
   again: [N("\"Wildcard.\" Barefoot, unhurried, gone back to whatever she was watching.")],
+});
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt morgens an der Driftwood Cove; mittags und abends am Bootshaus, nachmittags beim Training
+STORY.talkHome.saoirse_day2 = ["beach_cove"];
+TALK("saoirse", "day2@boathouse", {
+  main: [
+    N((s) => s.minutes < 900 ? "In the boathouse Saoirse lies in a dinghy up on its trestles, one bare foot hooked over the side, eating a peach with great attention."
+      : "The boathouse is all lamplight and water noise. Saoirse sits at the top of the slipway with her feet in the incoming tide, practice over, red jacket in a heap beside her."),
+    (s) => s.minutes < 840 ? "\"Tour's having a breather, so? Grand. Nobody needs to see a whole island at a walking pace.\""
+      : s.minutes < 900 ? "\"Tour's done, so? Grand. Nobody needs to see a whole island at a walking pace.\""
+      : "\"Practice is done, pet. Kenji played eleven, I played two, and Coach shouted at both of mine. Lovely afternoon.\"",
+    (s) => s.minutes < 900 ? "\"Practice at three. Until then I'm a woman in a boat, and the boat isn't going anywhere.\""
+      : "\"Hear that? Tide's coming in under the floor. Twice a day, and I still come down to listen.\"",
+    { choice: [
+      { text: "\"I could find you a proper chair. That boat can't be comfortable.\"", when: (s) => s.minutes < 900, steps: [
+        "\"Ah, pet. The boat is the proper chair. The chairs are the improper ones.\" She takes another bite of the peach. \"Sit down, you're blocking the light.\"",
+        AFF("saoirse", -1, "Offered me a proper chair."),
+      ] },
+      { text: "\"Your feet'll freeze. Want me to find your shoes?\"", when: (s) => s.minutes >= 900, steps: [
+        "\"My shoes!\" Delighted. \"Pet, if you find them, you can keep them. I haven't seen them since first year.\"",
+        N("She wiggles her toes in the water, at you, on purpose."),
+        AFF("saoirse", -1, "Went looking for my shoes."),
+      ] },
+      { text: "\"What do you do down here all day?\"", steps: [
+        "\"Mend a sail. Read the tide tables. Sleep.\" Lazy, content. \"In that order, or another one.\"",
+      ] },
+      { text: "Sit down beside her and say nothing for a while.", steps: [
+        N((s) => s.minutes < 900 ? "You sit on the trestle by the dinghy. She doesn't fill the quiet, and neither do you; somewhere under the floor, the water slaps the piles." : "You sit on the slipway beside her. She doesn't fill the quiet, and neither do you; the tide does it for both of you."),
+        "\"Look at that. A lad who can sit still.\" Eyes half closed. \"You'll do, so.\"",
+        AFF("saoirse", 2, "Sat with her and didn't fill the quiet."),
+      ] },
+    ] },
+  ],
+  again: [N("Saoirse lifts one hand without opening her eyes. \"Wildcard.\" The water goes on slapping the piles.")],
+});
+TALK("saoirse", "day2@great_arena", {
+  main: [
+    N("On the stage of the Great Arena Saoirse plays barefoot and cross-legged on her chair, taking her time over every card while Coach Delgado's stopwatch clicks pointedly nearby."),
+    "\"Wildcard! Come to watch me lose to Kenji? Grand. I'll make it look very convincing.\"",
+    "\"Coach wants me faster. I'm playing at exactly the speed of the game, pet. It's the rest of them that are early.\"",
+    { choice: [
+      { text: "\"How does Kenji play so fast?\"", steps: [
+        "\"He's already played this game. Forty times, in his head, last night.\" A lazy shrug. \"I haven't. That's why mine are the interesting ones.\"",
+      ] },
+      { text: "\"You look like the only one up there who's enjoying it.\"", steps: [
+        "\"I am, so.\" Pleased, unhurried. \"That's the whole method. Don't tell Dom; he'll want a number for it.\"",
+        AFF("saoirse", 2, "Noticed I was enjoying it."),
+      ] },
+      { text: "\"Maybe speed up a bit, if the coach says so?\"", steps: [
+        "\"Ah, here's the sermon.\" She lays the next card down very, very slowly. \"There. Faster than the last one, pet. Barely.\"",
+        AFF("saoirse", -1, "Sided with the stopwatch."),
+      ] },
+    ] },
+  ],
+  again: ["\"Shh, pet. I'm being slow on purpose.\""],
 });
 TALK("saoirse", "classes", {
   main: [
@@ -1010,7 +1114,7 @@ TALK("priya", "post_placement", {
 });
 TALK("priya", "day2", {
   main: [
-    (s) => "\"The board went up at quarter to eight. I was there at twenty to.\" A level look. \"You're " + RANK(s) + ". I'm a long way above you, and I'm not where I want to be either.\"",
+    (s) => (s.minutes < 465 ? "\"The board goes up at quarter to eight. I'll be there at twenty to.\" A level look." : "\"The board went up at quarter to eight. I was there at twenty to.\" A level look.") + " \"You're " + RANK(s) + ". I'm a long way above you, and I'm not where I want to be either.\"",
     TELL("priya", "rowan_x_placement_record"),
     { when: (s) => !NOTED("priya", /^First reserve of the Battle Team/)(s), say: "priya", text: "\"First reserve. Gray rim on the pin. Willas Tann is in the seat I've earned. I've told him so to his face. I'm telling you so to yours.\"" },
     { when: (s) => NOTED("priya", /^First reserve of the Battle Team/)(s), say: "priya", text: "\"Still first reserve. Still not the seat I've earned.\" She touches the gray rim of the pin, once." },
@@ -1031,6 +1135,55 @@ TALK("priya", "day2", {
     ] },
   ],
   again: ["\"Vance.\" A nod. \"Training's at three. The stands are open.\""],
+});
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt morgens in der Mess; mittags in der Turnhalle, nachmittags beim Training
+// (08:10–08:50 auf den Terraces spielt 50-orientation.js or_terr_priya; spät abends die Lobby: eve_priya_day2)
+STORY.talkHome.priya_day2 = ["cafeteria"];
+TALK("priya", "day2@gym", {
+  main: [
+    N("In the gym at midday Priya holds a plank on a mat by the wall, perfectly still, counting under her breath. She finishes the count before she looks up."),
+    "\"Sixty.\" She sits back on her heels. \"Vance. Orientation's done, training's at three. In between, this.\"",
+    "\"A tired body keeps the hands still. Still hands don't give away what you're holding.\" A breath. \"That's the whole theory.\"",
+    { choice: [
+      { text: "\"It's lunchtime. You should eat something.\"", steps: [
+        "\"Two o'clock. It's planned.\" Evenly. \"I know when I eat. It's on the timetable, like everything else.\"",
+        AFF("priya", -1, "Told me when to eat."),
+      ] },
+      { text: "\"Mind if I do a set with you?\"", steps: [
+        "\"Fair.\" She moves over on the mat, exactly far enough. \"Sixty seconds. Don't talk. Breathe out on three.\"",
+        N("You last forty-four seconds. She doesn't comment on the number, which is somehow worse, and then, unexpectedly, better."),
+        "\"Again tomorrow. Forty-five.\"",
+        AFF("priya", 2, "Trained with her without being asked twice."),
+        { time: 10 },
+      ] },
+      { text: "\"Does it really keep your hands still?\"", steps: [
+        "\"Watch mine at three. Then watch Watanabe's.\" The faintest edge of a smile. \"His never stop. He wins anyway. Theories are allowed exceptions.\"",
+      ] },
+    ] },
+  ],
+  again: ["\"Forty-five. Tomorrow.\""],
+});
+TALK("priya", "day2@great_arena", {
+  main: [
+    N("Beside the stage of the Great Arena Priya waits her turn at the practice tables, wrist guard on, taking three slow breaths between every card she sleeves."),
+    "\"First session of the season. Reserves play the starters' warm-up games.\" A breath. \"Today I'm Willas Tann's warm-up. I intend to be the hardest part of his afternoon.\"",
+    "\"Sit where Coach can see you. She counts who comes, and she remembers who comes twice.\"",
+    { choice: [
+      { text: "\"Beat him.\"", steps: [
+        N("She looks at you for a moment, checking for a joke. There isn't one."),
+        "\"That's the plan.\" Three breaths. A card. \"Thank you for saying it plainly.\"",
+        AFF("priya", 1, "Told her plainly to beat him."),
+      ] },
+      { text: "\"Don't worry. You'll get a starting seat soon, I'm sure of it.\"", steps: [
+        "\"I'm not worried. Worry isn't the problem; the seat is.\" Level, not unkind. \"Don't be sure of things for me. Be sure of things for you.\"",
+        AFF("priya", -1, "Reassured me."),
+      ] },
+      { text: "\"Who should I watch?\"", steps: [
+        "\"Me, for mulligans. Watanabe, for speed. Flynn, if you'd like to be confused for forty minutes.\" A breath. \"Fair.\"",
+      ] },
+    ] },
+  ],
+  again: ["\"Third row. Coach can see you there.\""],
 });
 TALK("priya", "classes", {
   main: [
@@ -1434,6 +1587,34 @@ TALK("shirin", "day2", {
   ],
   again: ["\"Page nine! Read page nine!\""],
 });
+// Ortsfassung (99-talk-route.js): die Grundfassung oben spielt tagsüber am Tutor Desk der Bibliothek; abends in der Turnhalle
+// (MEET.shirin beschreibt den Tutor Desk: hier ein eigenes Kennenlernen mit denselben Zeilen)
+STORY.talkHome.shirin_day2 = ["library"];
+TALK("shirin", "day2@gym", {
+  meet: [N("A slight girl with half her curls caught up in a tortoiseshell clip is pedaling an exercise bike at the back of the gym, a fan of index cards clipped to the handlebars."), ...MEET.shirin.slice(1)],
+  main: [
+    N("At the back of the gym Shirin pedals an exercise bike at a steady, unglamorous pace, index cards clipped to the handlebars, turning one over every half minute."),
+    "\"Okay, so what do we know? The library shut at six, and my brain didn't. So: bike.\" She flips a card. \"Thinking is a full-body activity. That's science. Probably.\"",
+    "\"Classes start tomorrow. Eleven first-years have already booked the tutor desk, and two of them booked before they'd been to a single class. Those two are my favorites.\"",
+    { choice: [
+      { text: "Unclip the cards and quiz her while she rides.", steps: [
+        N("You take the fan of cards. They're tomorrow's tutoring questions; you read them out, and she answers every one between breaths, and gets one wrong, and is delighted."),
+        "\"Wrong! Look at that! Now I know what to fix.\" She holds out a hand for the cards. \"Good reading voice. Thursday, back table. Bring a wrong answer of your own.\"",
+        AFF("shirin", 2, "Quizzed her from her cards at the gym."),
+        { time: 15 },
+      ] },
+      { text: "\"What's on the cards?\"", steps: [
+        "\"Questions I'll be asked tomorrow, and the wrong answers people will give.\" She taps one. \"The wrong answers are the useful ones. You can't build on a right answer; it's already finished.\"",
+      ] },
+      { text: "\"With stamina like that, you should be on the Battle Team.\"", steps: [
+        N("The pedals don't stop. The laugh comes a beat late, the way it does."),
+        "\"There's no signing up for that, love. And I've got a desk.\" She turns the next card over, a little too briskly. \"It's a nice thought. Truly.\"",
+        AFF("shirin", -1, "Said I should be on the Battle Team."),
+      ] },
+    ] },
+  ],
+  again: ["\"Bike's free after ten! I'm not!\""],
+});
 TALK("shirin", "classes", {
   main: [
     { when: DAY(3), say: "shirin", text: "\"First classes! You had Lore with Professor Ashdown? She'll make you love a dead king by Friday. Resist. Or don't; it's good for your grade.\"" },
@@ -1622,6 +1803,8 @@ TALK("imara", "day2", {
   ],
   again: ["\"Sign there, and there.\""],
 });
+// Heimatort der Grundfassung (99-talk-route.js): das Job Board am Haupttor; spät abends die Lobby (eve_imara_day2 aus 99-talk-route.js)
+STORY.talkHome.imara_day2 = ["job_board"];
 TALK("imara", "classes", {
   main: [
     "\"Classes have started, so the clubs are back with the second drafts of their budgets. Better. Still wrong.\"",
@@ -1771,7 +1954,6 @@ TALK("thandi", "post_placement", {
 });
 TALK("thandi", "day2", {
   main: [
-    { when: HERE("thandi", "lab"), text: "Thandi is at a drafting table in the Design Lab, the green book open beside her prototype as if either might need her at any moment." },
     "\"She's on the board. One hundred and seventh, because the placements went in order and she was first. Somebody on the lawn called that showing off.\" A pause. \"I'd like his name.\"",
     LEARN("georgie_x_placement", "thandi_x_guards_georgie"),
     // Orientation (9 bis etwa 15 Uhr): vorher die Ankündigung, danach der Rückblick
@@ -1806,6 +1988,34 @@ TALK("thandi", "day2", {
     ] },
   ],
   again: ["\"Write it down.\""],
+});
+// Ortsfassung (99-talk-route.js): die Grundfassung oben spielt am Warden-Tisch in der Spectral-Lobby (morgens und abends); nachmittags im Design Lab
+STORY.talkHome.thandi_day2 = ["spectral_lobby"];
+TALK("thandi", "day2@design_lab", {
+  main: [
+    N("Thandi is at a drafting table in the Design Lab, a spread of hand-lettered prototype cards in front of her and the green book open beside them, as if either might need her at any moment."),
+    (s) => s.minutes < 840 ? "\"Both of mine are on the Tower tour until two. I've signed them out to Sebastian. He signed in pencil.\" A late, deadpan beat. \"We'll be discussing that.\""
+      : "\"Tours are over. The fourteen-year-old is back in the Tower with a book. The ten-year-old is 'nearby'.\" A late beat. \"Nearby is not a place. I've written it down anyway.\"",
+    "\"Meanwhile, this.\" She squares the prototype cards with one hand. \"Four years in, and it still won't do what I tell it. I'm told that's design.\"",
+    { choice: [
+      { text: "\"I can keep an eye on the book for you, if you want to work.\"", steps: [
+        N("She closes the green book on one finger, gently, and leaves the finger there."),
+        "\"Kind. No.\" Low and even. \"The book doesn't leave my hand. Not because of you. Because of the book.\"",
+        AFF("thandi", -1, "Offered to mind the sign-out book."),
+      ] },
+      { text: "\"Can I try a hand?\"", steps: [
+        "\"Sit.\" She deals you five cards without hesitating, which says more than she does. \"Nobody's ever asked on the first day. Play. I'll take notes and not explain anything.\"",
+        N("You play a few turns with no real idea what you're doing. She writes something down after every one of them."),
+        "\"Good. You did the wrong thing in an interesting order.\" From her, it sounds like praise.",
+        AFF("thandi", 2, "Asked to play her prototype."),
+        { time: 15 },
+      ] },
+      { text: "\"How long have you been working on it?\"", steps: [
+        "\"Since second year. It's had four names and one idea.\" A late, deadpan beat. \"The idea was fine. The names were the problem.\"",
+      ] },
+    ] },
+  ],
+  again: ["\"Back by when?\" She says it to the prototype."],
 });
 TALK("thandi", "classes", {
   main: [
@@ -2034,6 +2244,32 @@ TALK("pilar", "day2", {
   ],
   again: ["\"Tomorrow! Two-thirty! Bring friends!\""],
 });
+// Ortsfassung (99-talk-route.js): die Grundfassung oben spielt nachmittags am Plakat beim Brunnen auf dem Quad; mittags (Petitionen) in der Ratskammer
+// (spät abends die Lobby: eve_pilar_day2 aus 99-talk-route.js)
+STORY.talkHome.pilar_day2 = ["quad"];
+TALK("pilar", "day2@council_room", {
+  main: [
+    N("In the council chamber, under the red roof, Pilar sits sideways in one of the horseshoe of chairs with a pen in her teeth and a stack of blank petition forms squared on her clipboard."),
+    "\"Petitions at noon, every weekday! Today is a weekday. Tour or no tour.\" Bright. \"I left my lot with a very responsible first-year and the spare clipboard. Eleven minutes. Then I'm a tour again.\"",
+    "\"Nobody's come. Nobody ever comes on orientation day. But if somebody did, and the door was shut, it would be in the bulletin for a year.\"",
+    { choice: [
+      { text: "\"What do people petition for?\"", steps: [
+        "\"Hot water after ten in the Rare Hall showers. A vending machine by the Domes. A dog.\" She ticks them off on her fingers. \"Twice, a dog. The president said 'noted'. That means no, beautifully.\"",
+      ] },
+      { text: "Sit down across the horseshoe from her, like a petitioner.", steps: [
+        N("You take a chair. She sits up straight at once, uncaps the pen and holds it over a form."),
+        "\"Name, dorm, petition. In ink.\" A beat, and for a second the smile is entirely real. \"Oh, I like this. Somebody came. I'm putting it in the bulletin: 'well attended'.\"",
+        AFF("pilar", 2, "Played petitioner in the empty council chamber."),
+      ] },
+      { text: "\"Shouldn't you be with your tour?\"", steps: [
+        N("The smile does not move a millimeter."),
+        "\"Thank you so much.\" She checks her watch anyway, which she clearly did not need to do.",
+        AFF("pilar", -1, "Reminded me about my tour."),
+      ] },
+    ] },
+  ],
+  again: ["\"Seven minutes! Then I'm a tour again!\""],
+});
 TALK("pilar", "classes", {
   main: [
     { when: AND(DAY(3), H(13.5, 14.5)), say: "pilar", text: (s) => "\"An hour to go. Fourteen stalls, three missing tables, and a first-year rep holding my clipboard who has already found two of them." + (s.flags["met_teobalt"] ? " Teobalt. I love him." : " I love him.") + "\"" },
@@ -2240,6 +2476,8 @@ TALK("octavia", "day2", {
   ],
   again: ["\"Noted.\" She does not slow down."],
 });
+// Heimatort der Grundfassung (99-talk-route.js): der Quad am Nachmittag; spät abends die Tower-Terrasse (eve_octavia_day2 aus 99-talk-route.js)
+STORY.talkHome.octavia_day2 = ["quad"];
 TALK("octavia", "classes", {
   main: [
     "\"Card Design with the Founder this morning, if you are a first-year who attended. He'll have told you a story. Treat the story as fiction and the exercises as fact.\"",
@@ -2382,6 +2620,57 @@ TALK("dom", "day2", {
     ] },
   ],
   again: ["\"Bottom of the window. Not the top.\""],
+});
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt morgens am Board auf dem Quad; nachmittags beim Training, abends auf der Tower-Terrasse
+// (08:10–08:50 auf den Terraces spielt 50-orientation.js or_terr_dom; ab 21 Uhr auf der Terrasse eve_dom_day2 aus 99-talk-route.js)
+STORY.talkHome.dom_day2 = ["quad"];
+TALK("dom", "day2@great_arena", {
+  main: [
+    N("At the edge of the Great Arena's stage Dom stands with his tablet held dead level and his free hand behind his back, logging the Battle Team's first practice of the season one game at a time."),
+    "\"First session. Eleven games from Watanabe by eighteen hundred, if he keeps his pace. He will.\"",
+    "\"The stands are open. Sit in the third row. The first two are for people who want to be seen watching.\"",
+    { choice: [
+      { text: "Sit in the third row and watch a whole game before you say anything.", steps: [
+        N("You take the third row. One game, start to finish, and you keep quiet for all of it. When it ends, Dom is standing at the rail below you."),
+        "\"Forty-one minutes. You didn't look at your phone once.\" A nod of exactly the right depth. \"Most people manage nine.\"",
+        AFF("dom", 2, "Watched a whole practice game in silence."),
+        NOTE("dom", "Logs every game of Battle Team practice on his tablet. Recommends the third row of the Arena stands."),
+        { time: 40 },
+      ] },
+      { text: "\"Want me to call out the results? Save you typing.\"", steps: [
+        "\"Then there would be two records, yours and mine, and they would disagree by the third game.\" He adjusts his glasses. \"Thank you. No.\"",
+        AFF("dom", -1, "Offered to keep my numbers for me."),
+      ] },
+      { text: "\"Which table should I watch?\"", steps: [
+        "\"Table two. Raman, on the draw.\" He doesn't look up. \"Watch her mulligan, then watch her face when she keeps. It doesn't move. That is the lesson.\"",
+      ] },
+    ] },
+  ],
+  again: ["\"Third row.\" He doesn't look up from the tablet."],
+});
+TALK("dom", "day2@spectral_terrace", {
+  main: [
+    N("On the Tower terrace the pool is lit from below. Dom sits at a table by the rail with his jacket still buttoned, entering the day into his tablet with a stylus, as if the evening had a deadline."),
+    "\"The first day of ranked play, totaled.\" He turns the tablet a few degrees toward you, then back. \"Your year played a hundred and twelve ranked games. Every one of them a challenge upward.\"",
+    "\"Objectively, that is optimism. By Friday it will be arithmetic.\"",
+    { choice: [
+      { text: "\"What was the most surprising number today?\"", steps: [
+        "\"Fourteen.\" No hesitation. \"Games conceded before turn five. I predicted forty. Your year is more stubborn than its records.\"",
+        "\"I was wrong by twenty-six.\" He makes a small note. \"That is the best thing that happened all day.\"",
+        AFF("dom", 2, "Asked for the surprising number."),
+      ] },
+      { text: "\"Do you ever stop counting?\"", steps: [
+        "\"At twenty-two hundred.\" He taps the corner of the screen, where an alarm sits waiting. \"After that the numbers are tired, and so am I.\"",
+        AFF("dom", 1, "Asked when he stops."),
+      ] },
+      { text: "\"It's a beautiful evening. You should get in the pool.\"", steps: [
+        N("He looks at the pool as if it had handed in an incomplete form."),
+        "\"It is a beautiful evening. I can see it from here, at the rail, dry.\" Back to the tablet. \"The pool is for people with unscheduled hair.\"",
+        AFF("dom", -1, "Told me to get in the pool."),
+      ] },
+    ] },
+  ],
+  again: ["\"Twenty-two hundred. Then I stop.\""],
 });
 TALK("dom", "classes", {
   main: [
@@ -2598,6 +2887,57 @@ TALK("kenji", "day2", {
     ] },
   ],
   again: ["\"Queue's up. GG.\""],
+});
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt auf den Duel Terraces (mittags und abends); morgens am Board, nachmittags beim Training
+// (08:10–08:50 auf den Terraces spielt 50-orientation.js or_terr_kenji; spät abends die Lobby: eve_kenji_day2)
+// MEET.kenji beschreibt ihn am Spieltisch: am Board ein eigenes Kennenlernen mit denselben Zeilen
+STORY.talkHome.kenji_day2 = ["duel_terraces"];
+TALK("kenji", "day2@quad", {
+  meet: [N("A second-year with an undercut and big headphones round his neck stands at the back of the crowd by the board, an energy drink in one hand, tapping a rhythm on the can."), ...MEET.kenji.slice(1)],
+  main: [
+    N((s) => s.minutes < 465 ? "Kenji stands at the back of the crowd in front of the blank board, headphones round his neck, drumming on a can."
+      : "Kenji stands at the back of the crowd in front of the board, headphones round his neck, reading the bottom rows as they clatter in."),
+    (s) => s.minutes < 465 ? "\"Quarter to eight, they said.\" Click. \"I've been here since seven. Data doesn't wait for a board.\""
+      : "\"Hundred and forty-four names. Took the board nine minutes. I could've typed it in four.\"",
+    "\"Season opens at five past eight. Then it's the Terraces till the bell. My queue's got names on it already.\"",
+    { choice: [
+      { text: "\"Bit early for an energy drink, isn't it?\"", steps: [
+        "\"It's the first one. The first one's breakfast.\" He drinks it at you, slightly.",
+        AFF("kenji", -1, "Commented on the drink."),
+      ] },
+      { text: "\"Who are you looking for down there?\"", steps: [
+        "\"Nobody yet. Bottom rows are noise till Thursday.\" Click. \"I look anyway. Sometimes noise has a pattern.\"",
+      ] },
+      { text: "Wait beside him and count the names as they come in.", steps: [
+        N("You stand beside him, and as the names clatter in you count with him, row by row, not quite out loud. He notices at about sixty and doesn't say anything, which from Kenji is an invitation to keep going."),
+        "\"...Hundred and forty-four.\" He almost looks at you. \"You count fast. GG.\"",
+        AFF("kenji", 1, "Counted the board with him."),
+      ] },
+    ] },
+  ],
+  again: ["\"Five past eight. Terraces.\" He doesn't look up."],
+});
+TALK("kenji", "day2@great_arena", {
+  main: [
+    N("On the stage of the Great Arena Kenji is already shuffling for his next practice game before the last one is properly packed away, headphones on, one ear uncovered."),
+    "\"Game six.\" He doesn't look up. \"Eleven by six o'clock. Flynn's next. She plays slow on purpose and I play fast on purpose, and one of us is wrong.\"",
+    "\"Don't talk to me between games.\" A beat. \"This is between games. Fine. Quick.\"",
+    { choice: [
+      { text: "\"Who's wrong, usually?\"", steps: [
+        "\"Her. Mostly.\" He cuts the deck. \"When she wins, nobody can tell me why. Including her. I've asked.\"",
+      ] },
+      { text: "Step back to the rail and let him shuffle in peace.", steps: [
+        N("You step back without a word. He glances up once, as if to check you're really going, and nods."),
+        "\"...GG.\" It isn't about a game. It may be the nicest thing he says all week.",
+        AFF("kenji", 2, "Left me alone between games."),
+      ] },
+      { text: "\"Good luck against Saoirse!\"", steps: [
+        "\"Luck's not —\" He stops himself, visibly. \"Thanks. Yeah.\" He goes back to the shuffle, slightly faster.",
+        AFF("kenji", -1, "Wished me luck."),
+      ] },
+    ] },
+  ],
+  again: ["\"Game seven. Shh.\""],
 });
 TALK("kenji", "classes", {
   main: [

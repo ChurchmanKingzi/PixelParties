@@ -3,8 +3,9 @@
 
     python3 academy/tools/mapgen/build.py [target dir]          (needs Pillow and numpy)
 
-Steps: export.py (ground sheet, afternoon object sheet, all maps and rooms) -> phases.py (object sheets with the
-shadows of morning, midday, evening and night, dusk and night palettes) -> indoor.py (dark rooms). Rendering all
+Steps: export.py (ground sheet, afternoon object atlas, all maps and rooms) -> phases.py (object atlas with the
+shadows of morning, midday, evening and night, dusk and night palettes) -> indoor.py (dark rooms) -> sheets.py (the
+atlas cut into the sheets of the game: obj_<group>[_<version>].png, so that a map loads only what it shows). Rendering all
 sprites takes a few minutes the first time; the atlas is cached per time of day in MAPGEN_CACHE (default: the
 system's temp folder, never the repository) and rebuilt whenever a sprite source changes.
 Built into the game's folder, it also enters the new maps into academy/data/bg-areas.json (their `bg` in world_plan.py).
@@ -19,13 +20,20 @@ run = lambda *a: subprocess.run([sys.executable] + list(a), cwd=here, check=True
 run('export.py', os.path.join('data', 'places_pub.json'), tmp)
 run('phases.py', tmp)
 run('indoor.py', tmp)
+run('sheets.py', tmp)
 os.makedirs(target, exist_ok=True)
-FILES = ['world.json', 'ground.png', 'ground_dusk.png', 'ground_night.png', 'ground_in_dusk.png', 'ground_in_night.png', 'objects.png',
-         'objects_p0.png', 'objects_p1.png', 'objects_p3.png', 'objects_p4.png', 'objects_in_dusk.png', 'objects_in_night.png']
-for f in FILES:                                            # objects.png is the afternoon sheet (phase 2), ground.png the day palette
+import json, re
+sys.path.insert(0, here)
+import sheets
+FILES = ['world.json', 'ground.png', 'ground_dusk.png', 'ground_night.png', 'ground_in_dusk.png', 'ground_in_night.png']
+FILES += sheets.files(json.load(open(os.path.join(tmp, 'world.json'), encoding='utf-8')))   # obj_<group>.png = afternoon (phase 2), ground.png the day palette
+for f in os.listdir(target):                               # sheets of an earlier build (other groups; the one big objects*.png of old)
+    if re.match(r'(obj_.+|objects(_p\d|_in_(dusk|night))?)\.png$', f) and f not in FILES:
+        os.remove(os.path.join(target, f))
+for f in FILES:
     shutil.copyfile(os.path.join(tmp, f), os.path.join(target, f))
 if len(sys.argv) < 2:                                     # conversations outdoors: which painted background stands for which new map
-    import json, collections
+    import collections
     bf = os.path.join(root, 'academy', 'data', 'bg-areas.json')
     bg = json.load(open(bf, encoding='utf-8'), object_pairs_hook=collections.OrderedDict)
     wd = json.load(open(os.path.join(tmp, 'world.json'), encoding='utf-8'))

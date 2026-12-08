@@ -27,7 +27,11 @@ const mutate = (fn) => { const b = { c: S.coins, it: Object.assign({}, S.items),
 function foundToasts(b){
   try {
     let snd = null;
-    if (S.coins !== b.c) { const d = S.coins - b.c; const coin = window.ppSvg ? '<span class="ppcoin">' + window.ppSvg('coin') + '</span>' : ' SC'; if (d > 0) { toast('coin', '+' + d + coin, ''); snd = snd || 'gold_gain'; } else if (d < 0 && b.c !== undefined) toast('down coin', '−' + (-d) + coin, ''); }
+    if (S.coins !== b.c) { const d = S.coins - b.c; const coin = window.ppSvg ? '<span class="ppcoin">' + window.ppSvg('coin') + '</span>' : ' SC'; if (d > 0) { toast('coin', '+' + d + coin, ''); snd = snd || 'gold_gain'; } else if (d < 0 && b.c !== undefined) { toast('down coin', '−' + (-d) + coin, '');
+      // Ausgeben klingt auch (Spielgestalter 8.12.2026: Wette bei der Tour ohne Klang); Läden spielen ihren Kauf-Klang selbst,
+      // dann keinen zweiten (vor oder kurz nach dieser Änderung gespielt)
+      const t0 = performance.now(), last = () => window.ppLastSfx ? window.ppLastSfx() : 0;
+      if (last() < t0 - 250) setTimeout(() => { if (last() < t0 - 250) sfx('shop_purchase', .4); }, 80); } }
     for (const k of Object.keys(S.items)) if ((S.items[k] || 0) > (b.it[k] || 0)) { toast('deck', 'Item found', esc(k)); snd = 'shop_purchase'; }
     for (const k of Object.keys(b.it)) if ((S.items[k] || 0) < b.it[k]) toast('', 'Item handed over', esc(k));
     let cards = 0;
@@ -53,16 +57,16 @@ function whereText(){
   return A.name || name;
 }
 // Hintergrund eines Gesprächs: steht Rowan in einem Raum ohne eigenes Bild, dient das passende Zimmerbild bzw. der Raum selbst als Kulisse.
-const mapPics = {};
+const mapPics = {}, mapPicWait = {};
 // (Autor: Gespräche im Freien zeigen wieder das gemalte Bild des Ortes, auch wenn es ein Innenraum ist – kein Kartenausschnitt.)
 function roomBg(){
   const A = CMAP && CMAP.A;
-  if (A && /^campus_west__[12]$/.test(A.id)) return 'trial_dome';
+  if (A && /^campus_west__[1-4]$/.test(A.id)) return 'trial_dome';
   if (!A || !A.inside || view !== 'map') return null;
   if ((A.places || []).some(p => p.id === S.location)) return null;                    // der Ort der Geschichte hat sein eigenes Bild
   const n = window.CalderaIsland && CalderaIsland.bungalow(A.id);
   if (n === 1) return 'commons_kitchen'; if (n >= 2 && n <= 7) return 'commons_room';
-  if (/^campus_west__[12]$/.test(A.id)) return 'trial_dome';                         // in den Domes das gemalte Dome-Innere, nie ein Kartenbild
+  if (/^campus_west__[1-4]$/.test(A.id)) return 'trial_dome';                         // in den Domes das gemalte Dome-Innere, nie ein Kartenbild
   return '@' + A.id;
 }
 // Gespräch mit einer Person auf einer AUSSENKARTE (talkTo/talkFollower setzen talkConv): Gehört der Ort der Geschichte zu einem Gebäude
@@ -70,6 +74,31 @@ function roomBg(){
 // einer anderen Karte, zeigt das Gespräch das gemalte Bild des Außengebiets, in dem Rowan steht — nie ein Innenraum unter freiem Himmel.
 // talkView: diese Außenkulisse gilt das ganze Gespräch über auch für „@view“ (Begleitgespräche setzen ihr Ortsbild selbst).
 let talkConv = false, talkView = null;
+// talkAt: Ort (W.locations) der angesprochenen Person. hereView: Kulisse des Standorts beim Gesprächsbeginn, wenn sie NICHT das Bild des
+// Ortes der Geschichte ist (Rowan steht in einem Raum, der Ort der Geschichte liegt davor – oder umgekehrt); gilt für „@view“, solange der
+// Ort der Geschichte derselbe bleibt (hereLoc). Ohne sie fiele „@view“ in einem Wohnhaus auf das Straßenbild des Ortes davor zurück.
+let talkAt = null, hereView = null, hereLoc = null;
+function viewBg(){ return talkView || (hereView && S && S.location === hereLoc ? hereView : null) || (W.locations[S.location] || {}).background || curBg; }
+// Gespräch mit einer Person IN EINEM RAUM: Liegt ihr Ort selbst im Raum (z. B. das Kartenarchiv in der Bibliothek), gilt dessen Bild; sonst
+// das Bild des Raums (data/bg-areas.json) – auch wenn der Ort der Geschichte ein anderer Ort desselben Raums ist. Wer in der Bibliothek
+// jemanden am Lesetisch anspricht, sieht die Bibliothek, nicht den Tresorraum des Archivs.
+function indoorTalkBg(){
+  const A = CMAP && CMAP.A;
+  if (!A || !A.inside || view !== 'map' || !S) return null;
+  const b = talkAt && (W.locations[talkAt] || {}).background;
+  if (b && BG_PNG.has(b) && (A.places || []).some(p => p.id === talkAt)) return b === (W.locations[S.location] || {}).background ? null : b;
+  const r = roomBg(); if (r) return r;
+  const k = '@' + A.id; return bgPainted(k) && bgPainted(k) !== (W.locations[S.location] || {}).background ? k : null;
+}
+// Gespräch OHNE angesprochene Person (Ereignis, Aktion) auf einer AUSSENKARTE, während der Ort der Geschichte noch auf einer ANDEREN Karte
+// liegt (Rowan ist aus der Tür getreten und der Ort ist noch der im Raum, oder er ist über den Rand in ein Gebiet ohne Ort im Freien
+// gegangen): das Bild des Außengebiets, in dem er steht – nie ein Inneres unter freiem Himmel oder das Bild des Nachbargebiets. Nur wenn die Karte zum Ort passt (lastMapLoc) – setzt eine Szene den Ort selbst um, gilt dessen Bild.
+function outdoorStaleBg(){
+  const A = CMAP && CMAP.A;
+  if (!A || A.inside || view !== 'map' || !S || lastMapLoc !== S.location) return null;
+  const pm = CMAP.placeOf(S.location); if (!pm || pm === A.id) return null;   // Orte ohne Kartenplatz (Fest, Dachgarten …) behalten ihr Bild
+  const k = '@' + A.id; return bgPainted(k) ? k : null;
+}
 function outdoorTalkBg(){
   const A = CMAP && CMAP.A;
   if (!A || A.inside || view !== 'map' || !S) return null;
@@ -89,6 +118,15 @@ function bgMapId(name){
   if (name[0] !== '@') return CMAP.placeOf(W.locations[name] ? name : S.location) || CMAP.placeOf(S.location);
   return name === '@map' ? CMAP.placeOf(S.location) : name.slice(1);
 }
+// Bild eines Kartengebiets (data/bg-areas.json): der Eintrag der Karte; für einen INNENRAUM ohne eigenen Eintrag das Bild seiner Raumart
+// („room__<Raumname>“, z. B. „room__A House“; „room__*“ = jeder andere Raum; das „__“ weist den Eintrag überall als Innenraum aus) – nie das Außenbild der Karte vor der Tür (sonst stünde man im Wohnzimmer
+// vor der Straße). Ohne Treffer bleibt der Raum ohne gemaltes Bild und zeigt sein Kartenbild (bgUrl).
+function bgAreaPic(id){
+  const a = PA_BG_.area; if (a[id]) return a[id];
+  const m = CMAP && CMAP.D && CMAP.D.maps && CMAP.D.maps[id];
+  if (m && m.inside) return a['room__' + m.name] || a['room__*'] || null;
+  return a[String(id).replace(/__\d+$/, '')] || null;
+}
 // Das gemalte Bild zu einer Kulisse: der Name selbst, sonst das Bild des Kartengebiets (PA_BG.area; Räume „id__N“ auch über „id“).
 // „@map“ bleibt immer das Kartenbild.
 function bgPainted(name){
@@ -96,7 +134,7 @@ function bgPainted(name){
   if (name[0] !== '@' && BG_PNG.has(name)) return name;
   if (name === '@map') return null;
   const id = name[0] === '@' ? name.slice(1) : bgMapId(name);
-  const p = id && (PA_BG_.area[id] || PA_BG_.area[String(id).replace(/__\d+$/, '')]);
+  const p = id && bgAreaPic(id);
   return p && BG_PNG.has(p) ? p : null;
 }
 const bgHasTime = (p, t) => (PA_BG_.time[p] || []).includes(t);
@@ -109,14 +147,20 @@ function bgUrl(name){
   const p = bgPainted(name); if (p) return 'url("assets/bg/' + bgFile(p) + '.png")';
   const id = name[0] !== '@' ? (CMAP && (CMAP.placeOf(W.locations[name] ? name : S.location) || CMAP.placeOf(S.location)))
     : name === '@map' ? (CMAP && CMAP.placeOf(S.location)) : name.slice(1); if (!id || !CMAP) return 'none';
-  try { if (!mapPics[id]) mapPics[id] = CMAP.picture(id).toDataURL(); return 'url("' + mapPics[id] + '")'; } catch (e) { return 'none'; }
+  try { if (!mapPics[id]) mapPics[id] = CMAP.picture(id).toDataURL(); return 'url("' + mapPics[id] + '")'; } catch (e) {
+    // Die Objektblätter dieser Karte sind noch nicht im Speicher (engine.js lädt sie nur bei Bedarf): holen, dann das Bild einsetzen
+    if (CMAP.pictureReady && !mapPicWait[id]) { mapPicWait[id] = true; CMAP.pictureReady(id).then(() => {
+      try { mapPics[id] = CMAP.picture(id).toDataURL(); } catch (e2) { return; } finally { mapPicWait[id] = false; }
+      if (curBg === name && bgShown === 'none') { $('conv').style.backgroundImage = bgShown = 'url("' + mapPics[id] + '")'; try { convTint(); } catch (e3) {} } }); }
+    return 'none'; }
 }
 const PN = () => (S && S.vars && S.vars.pn) || 'Rowan';
 const LN = () => (S && S.vars && S.vars.pl) || 'Vance';
 // [[id|Beschreibung]] in Texten und Antworten: der Name, sobald Rowan die Figur kennt (met_id), sonst die Beschreibung
 function knownRef(s){ return String(s).replace(/\[\[([a-z_]+)\|([^\]]+)\]\]/g, (m, id, d) => named(id) ? (STAFF_TITLE.test(castName(id) || '') ? tagName(id) : callName(id)) : d); }
 // Rufname: der Spitzname in Anführungszeichen, falls der volle Name einen hat (Winifred "Freddie" Camara → Freddie), sonst der Vorname
-function callName(id){ const n = shownName(id) || '', q = /"([^"]+)"/.exec(n); return q ? q[1] : n.split(' ')[0]; }
+// Erwachsene mit Titel (Prof. Helical, Mr. Grieve, Old Tamsin): ganzer Name, sonst bliebe nur „Prof.“ stehen
+function callName(id){ const n = shownName(id) || '', q = /"([^"]+)"/.exec(n); return q ? q[1] : STAFF_TITLE.test(n) ? n : n.split(' ')[0]; }
 function sub(s){
   if (s == null) return s;
   if (typeof s === 'string' && s.indexOf('[[') >= 0) s = knownRef(s);
@@ -162,7 +206,7 @@ let duckT = null;
 function duck(ms){ if (!musicEl) return; const a = musicEl; try { a.volume = 0.05; } catch (e) {} clearTimeout(duckT); duckT = setTimeout(() => { if (musicEl === a) fadeTo(a, 0.3, 700); }, ms); }
 function sfx(name, vol){ if (!audioOn || !audioUnlocked || !name) return; if (name === 'victory') { vol = 0.95; duck(3600); } const a = new Audio('sounds/' + name + '.ogg'); a.volume = vol == null ? 0.45 : vol; const p = a.play(); if (p && p.catch) p.catch(() => {}); }
 window.playSFX = (n) => sfx(n);
-function unlockAudio(){ if (audioUnlocked) return; audioUnlocked = true; if (curMusic) { const k = curMusic; curMusic = null; setMusic(k); } }
+function unlockAudio(){ if (audioUnlocked) return; audioUnlocked = true; if (audioOn && window.ppVoice) window.ppVoice.warm(); if (curMusic) { const k = curMusic; curMusic = null; setMusic(k); } }
 function toggleSound(){
   audioOn = !audioOn; try { localStorage.setItem(KEY + '_snd', audioOn ? '1' : '0'); } catch (e) {}
   $('bSnd').textContent = audioOn ? '♪ On' : '♪ Off';
@@ -185,7 +229,12 @@ function loadFig(id){
   rec.p = figChain = figChain.then(() => new Promise(done => {
     const im = new Image();
     im.onload = () => {
-      if (isPx) { try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0); c.ppNative = true; rec.px = c; rec.small = c; rec.ok = true; } catch (e) { console.warn('sprite', id, e); } im.src = ''; done(rec); return; }
+      if (isPx) { try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0); c.ppNative = true; rec.px = c; rec.small = c; rec.ok = true; } catch (e) { console.warn('sprite', id, e); } im.onerror = null; im.src = '';   // (das Leeren löst sonst onerror aus und meldete fertig, bevor das Charset da ist)
+        // 8-Wege-Charset (assets/charsets/<id>.png: 8 Ansichten nebeneinander, S SE E NE N NW W SW) für die Karte; ohne bleibt der Sprite
+        if (rec.ok && (DATA.cs || []).indexOf(id) >= 0) { const cs = new Image();
+          cs.onload = () => { try { const c = document.createElement('canvas'); c.width = cs.width; c.height = cs.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(cs, 0, 0); c.ppNative = true; c.ppDirs = 8; c.ppFW = cs.width / 8; if (c.ppFW === Math.floor(c.ppFW)) rec.cs = c; } catch (e) { console.warn('charset', id, e); } cs.src = ''; done(rec); };
+          cs.onerror = () => done(rec); cs.src = 'assets/charsets/' + id + '.png'; return; }
+        done(rec); return; }
       try { const c = document.createElement('canvas'); c.width = 256; c.height = 320; c.getContext('2d').drawImage(im, 0, 0, 256, 320, 0, 0, 256, 320); rec.big = c; rec.ok = true;
         if (window.CalderaMap) { try { rec.small = window.CalderaMap.shrink(im, 0, 0, 256, 320); } catch (e) {} } } catch (e) { console.warn('figure', id, e); }
       im.src = ''; done(rec);
@@ -294,8 +343,8 @@ function bgDissolve(){
   };
   setTimeout(step, 33);
 }
-function sceneBg(name){ if (name === '@view') name = talkView || (W.locations[S.location] || {}).background || curBg; if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
-function setBg(name){ if (name === '@view') name = talkView || (W.locations[S.location] || {}).background || curBg;   // „@view“ (Szenen im Freien) = das gemalte Bild des Ortes
+function sceneBg(name){ if (name === '@view') name = viewBg(); if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
+function setBg(name){ if (name === '@view') name = viewBg();   // „@view“ (Szenen im Freien) = das gemalte Bild des Ortes
   curBg = name || null; bgWant = ''; $('conv').style.backgroundImage = bgShown = bgUrl(name); $('bglabel').textContent = name && name[0] !== '@' && BG_PNG.has(name) ? pretty(name) : ''; try { convTint(); } catch (e) {}
   const p = bgPainted(curBg); if (p) bgPreNext(p); }
 // Tageszeit-Fassungen: Das Bild folgt der Uhr. Wechselt die Tageszeit mitten im Gespräch (bgClock, von renderTop aus), wird die
@@ -354,14 +403,14 @@ function renderSegs(segs, count, shake){
 }
 let typeTimer = null, typing = null, typingDone = true;
 // Zwischenszene auf der Karte: Sprite der Sprechenden als Porträt in der Textbox. Alle Sprites teilen eine Pixelgröße
-// (Zelle = PXW×PXH wie in der Gesprächsansicht), unten mittig; Rowan aus der Kleidung (playerSprite), sonst assets/sprites.
-let cportWho = null;
+// (Zelle = PXW×PXH wie in der Gesprächsansicht), mittig; Rowan aus der Kleidung (playerSprite), sonst assets/sprites.
+let cportWho = null, fitLine = null;
 function cutPort(who){
   const cv = $('cport'), box = $('box'); if (!cv) return;
   let src = null;
   if (view === 'cut' && who) {
     if (who === 'rowan') { try { src = window.playerSprite ? window.playerSprite(1, 0) : null; } catch (e) { src = null; } }
-    else { const r = figs.get(who); if (r && r.ok && r.px) src = r.px; else if (DATA.px.indexOf(who) >= 0) loadFig(who).then(() => { if (cportWho === who) cutPort(who); }); }
+    else { const r = figs.get(who); if (r && r.ok && r.px) src = r.px; else if (DATA.px.indexOf(who) >= 0) loadFig(who).then(() => { if (cportWho === who) { cutPort(who); fitTxt(); } }); }
   }
   cportWho = who;
   if (!src || !src.width) { cv.hidden = true; box.classList.remove('hasport'); return; }
@@ -369,22 +418,44 @@ function cutPort(who){
   const w = Math.max(PXW, src.width), h = Math.max(PXH, src.height);
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, w, h);
-  g.drawImage(src, Math.floor((w - src.width) / 2), h - src.height);
+  g.drawImage(src, Math.floor((w - src.width) / 2), Math.floor((h - src.height) / 2));   // mittig im Rahmen (Spielgestalter 8.12.2026), nicht am Boden
   cv.style.width = (w * Sc) + 'px'; cv.style.height = (h * Sc) + 'px';
   cv.hidden = false; box.style.setProperty('--portL', (16 + w * Sc + 18) + 'px'); box.classList.add('hasport');
 }
 function showLine(h, old){
-  clearInterval(typeTimer);
+  clearTimeout(typeTimer);
   $('spk').hidden = !h.name; $('spk').textContent = h.name || '';
   cutPort(h.who);
   $('txt').className = (h.think ? 'think ' : '') + (old ? 'old' : '');
   const segs = parseInline(h.text);
+  fitLine = { segs, shake: h.shake }; fitTxt();
   if (old) { $('txt').innerHTML = renderSegs(segs, 99999, h.shake); typingDone = true; return; }
-  typing = { segs, len: plainLen(segs), n: 0, shake: h.shake }; typingDone = false;
-  typeTimer = setInterval(() => { typing.n += 1; if (typing.n >= typing.len) { typing.n = typing.len; typingDone = true; clearInterval(typeTimer); } $('txt').innerHTML = renderSegs(typing.segs, typing.n, typing.shake); updateMore(); }, 20);
+  // Sprech-Stimmen (voices.js): wörtliche Rede einer bekannten Figur (kein Gedanke) läuft im Takt ihrer Stimme und klingt je Silbe.
+  const vp = (h.who && !h.think && window.ppVoice) ? window.ppVoice.plan(h.who, segs.map(s => s.t).join('')) : null;
+  typing = { segs, len: plainLen(segs), n: 0, shake: h.shake, vp }; typingDone = false;
+  const tick = () => {
+    const i = typing.n; typing.n += 1;
+    if (typing.n >= typing.len) { typing.n = typing.len; typingDone = true; }
+    $('txt').innerHTML = renderSegs(typing.segs, typing.n, typing.shake); updateMore();
+    if (vp && vp.blip[i] && audioOn && audioUnlocked) window.ppVoice.play(vp.vo, vp.blip[i]);
+    if (!typingDone) typeTimer = setTimeout(tick, vp ? vp.delay[i] : 20);
+  };
+  typeTimer = setTimeout(tick, 20);
   $('txt').innerHTML = '';
 }
-function finishTyping(){ if (!typing || typingDone) return; clearInterval(typeTimer); typing.n = typing.len; typingDone = true; $('txt').innerHTML = renderSegs(typing.segs, typing.n, typing.shake); updateMore(); }
+// Passt der volle Text nicht in die Box (sehr kleines Fenster, langer zusammengesetzter Satz), wird nur diese Box
+// schrittweise verkleinert, statt über den Rand zu laufen. Gemessen am fertigen Text, nicht am Schreibmaschinen-Stand.
+function fitTxt(){
+  const t = $('txt'), box = $('box'); t.style.fontSize = '';
+  if (!fitLine || !box.offsetParent || !t.offsetParent) return;
+  const keep = t.innerHTML; t.innerHTML = renderSegs(fitLine.segs, 99999, fitLine.shake);
+  const lim = box.clientHeight - (parseFloat(getComputedStyle(box).paddingBottom) || 0) + 1;
+  let fs = parseFloat(getComputedStyle(t).fontSize) || 30;
+  while (fs > 16 && t.offsetTop + t.offsetHeight > lim) { fs -= 1; t.style.fontSize = fs + 'px'; }
+  t.innerHTML = keep;
+}
+window.addEventListener('resize', () => fitTxt());
+function finishTyping(){ if (!typing || typingDone) return; clearTimeout(typeTimer); typing.n = typing.len; typingDone = true; $('txt').innerHTML = renderSegs(typing.segs, typing.n, typing.shake); updateMore(); }
 function updateMore(){ $('more').hidden = !(typingDone && waiter && review === null); }
 const choosingNow = () => $('box').classList.contains('choosing');
 function updateReview(){
@@ -431,8 +502,8 @@ async function choose(c){
   if (c.prompt) await say({ text: c.prompt });   // der Prompt ist eine eigene Textbox; danach kommt nur die Liste
   return new Promise(res => {
     const box = $('choices'); box.innerHTML = ''; review = null; speakerId = null; renderConv(); affNow = {};
-    clearInterval(typeTimer); typingDone = true;
-    c.options.forEach((o, i) => { const b = document.createElement('button'); const who = (o.who || []).filter(met).map(w => shownName(w).split(' ')[0]); b.innerHTML = renderSegs(parseInline(sub(o.text)), 9999) + ((o.hint || who.length) ? '<small>' + esc((who.length ? 'with ' + who.join(', ') : '') + (who.length && o.hint ? ' · ' : '') + (o.hint || '')) + '</small>' : ''); b.onclick = (e) => { e.stopPropagation(); unlockAudio(); sfx('ui_click', .4); box.innerHTML = ''; res(i); }; box.appendChild(b); });
+    clearTimeout(typeTimer); typingDone = true;
+    c.options.forEach((o, i) => { const b = document.createElement('button'); const who = (o.who || []).filter(met).map(w => callName(w)); b.innerHTML = renderSegs(parseInline(sub(o.text)), 9999) + ((o.hint || who.length) ? '<small>' + esc((who.length ? 'with ' + who.join(', ') : '') + (who.length && o.hint ? ' · ' : '') + (o.hint || '')) + '</small>' : ''); b.onclick = (e) => { e.stopPropagation(); unlockAudio(); sfx('ui_click', .4); box.innerHTML = ''; res(i); }; box.appendChild(b); });
     $('more').hidden = true; $('choices').hidden = false; $('choices').scrollTop = 0; $('box').classList.add('choosing', 'picklive'); $('bPresent').hidden = true; $('review').hidden = true; $('bBack').disabled = hist.length < 1;
   });
 }
@@ -524,7 +595,7 @@ async function playScene(id, nested){
   if (!cmpCond(S, sc.when)) return null;
   // Hintergrund der Szene: steht noch keine Zeile dieses Gesprächs da, nur das Bild tauschen – die Figuren, mit denen das
   // Gespräch begonnen hat (z. B. die angesprochene Person), bleiben stehen; später im Gespräch ist es ein Ortswechsel.
-  if (sc.background !== undefined) { if (hist.length === convStartHist) setBg(sc.background === '@view' ? talkView || (W.locations[S.location] || {}).background || curBg : sc.background); else sceneBg(sc.background); }
+  if (sc.background !== undefined) { if (hist.length === convStartHist) setBg(sc.background === '@view' ? viewBg() : sc.background); else sceneBg(sc.background); }
   if (sc.music !== undefined) io.music(sc.music);
   let res = null;
   const lines = countSays(sc.steps || []); sceneLines.push(lines);
@@ -579,10 +650,10 @@ async function conversation(fn, preset, keepLoc, instantBg, replay){
   if (busy) return; markPos(); cutPoint(replay); busy = true; save(); updateBar(); convStartHist = hist.length;
   const pos = CMAP && view === 'map' ? { map: CMAP.A.id, x: CMAP.P.x, y: CMAP.P.y } : null;
   convKeep = new Set(preset || []);
-  const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; setBg(instantBg || talkView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; };
+  const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; hereLoc = S.location; hereView = talkView ? null : talkConv ? indoorTalkBg() : (roomBg() || outdoorStaleBg()); setBg(instantBg || talkView || hereView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; };
   if (instantBg) await enterConv(); else await fade(enterConv);   // instantBg: Szene beim Betreten einer Karte – gleich ihr Bild, keine Abblende
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
-  convWith = null; talkConv = false; talkView = null;
+  convWith = null; talkConv = false; talkView = null; talkAt = null; hereView = null; hereLoc = null;
   const toMap = () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive', 'overfade'); setView('map'); syncMap(pos, keepLoc); };
   if (CMAP && CMAP.cutActive && view === 'cut') await cutLeave(toMap);   // Zwischenszene auf der Karte: die Leute gehen auseinander, dann Raster-Übergang
   else { if (CMAP && CMAP.cutActive) CUT.end(); await fade(toMap); }   // eine Zwischenszene endet spätestens mit dem Gespräch
@@ -603,7 +674,7 @@ async function talkTo(o){
   const hier = !!(o.at && o.at !== S.location && !o.free && o.spot && CMAP && CMAP.A && o.spot[0] === CMAP.A.id && !nah(o.at, S.location));
   if (hier) mutate(s => { s.location = o.at; if (s.known.indexOf(o.at) < 0) s.known.push(o.at); });
   const walk = !!(o.at && o.at !== S.location && !o.free && !nah(o.at, S.location));
-  convWith = sprite || null; talkConv = !walk;
+  convWith = sprite || null; talkConv = !walk; talkAt = walk ? null : (o.at || null);
   await conversation(async () => {
     let alone = false;
     if (walk) {
@@ -719,9 +790,9 @@ const baseMap = (id) => String(id || '').replace(/__\d+$/, '');
 function zoneRule(){
   if (!S) return null;
   { const xr = typeof window.ppZoneExtra === 'function' ? window.ppZoneExtra(S) : null; if (xr) return xr; }   // Sonderregel anderer Dateien (Town Rally, 97t)
-  // Tag 2 bis nach Orientation (Tour vorbei, spätestens 15 Uhr): nur der Campus im engeren Sinn (Wunsch des Autors), ohne
+  // Tag 2 bis nach Orientation (Tour vorbei, spätestens 14 Uhr): nur der Campus im engeren Sinn (Wunsch des Autors), ohne
   // Klippenweg, Landzunge und Wellenbrecher; Haupttor (Station der Tour) und Spectral Tower gehören dazu (Mama an Tag 1)
-  if (S.day === 2 && !(S.flags && S.flags.or_tour_done) && S.minutes < 900) return { ok: (m) => DAY2_CAMPUS.indexOf(baseMap(m)) >= 0, say: "Mama said campus only until Orientation's done." };
+  if (S.day === 2 && !(S.flags && S.flags.or_tour_done) && S.minutes < 840) return { ok: (m) => DAY2_CAMPUS.indexOf(baseMap(m)) >= 0, say: "Mama said campus only until Orientation's done." };
   if (S.day !== 1) return zoneSteps();
   const ph = S.vars && S.vars.pl_phase;
   if (!ph && S.minutes < 810 && S.flags && (S.scenesDone || {}).commons_arrival) return { ok: (m) => baseMap(m) === 'commons', say: "I should look around here first and get to know people." };
@@ -740,7 +811,7 @@ const DAY2_CAMPUS = ['campus_west', 'campus_core', 'campus_east', 'campus_sw', '
 const ZONE_CAMPUS = ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons', 'gate', 'spectral', 'south_walk', 'cliff_walk', 'headland', 'breakwater'];
 const ZONE_STEPS = [
   { maps: ['town_north', 'harbour', 'lighthouse', 'tide', 'harbor_road', 'toll_bridge', 'ferry_bay', 'saltings', 'fields', 'old_lanes', 'church_hill', 'terraces', 'market', 'shipyard', 'fishers_row', 'point_road', 'cove_path', 'spit'], name: 'Port Mulligan, Mulligan Point and Driftwood Cove',
-    open: (s) => s.day > 2 || (s.day === 2 && (!!(s.flags || {}).or_tour_done || s.minutes >= 900)) },
+    open: (s) => s.day > 2 || (s.day === 2 && (!!(s.flags || {}).or_tour_done || s.minutes >= 840)) },
   { maps: ['umbra', 'jungle', 'pine_stair', 'foothills', 'high_meadow'], name: 'Umbra Heights and the Jungle Trail', open: (s) => s.day >= 4 },
   { maps: ['falls', 'orchard', 'river_run', 'honey_hollow', 'plantation'], name: 'Falls and Springs, Orchard and Campsite', open: (s) => s.day >= 5 },
   { maps: ['radio', 'sea_cave', 'ruins', 'signal_ridge', 'far_gorge', 'pine_cliffs', 'gull_stacks'], name: 'Radio Ridge, the Singing Cave and the Ruins', open: (s) => s.day >= 8 },
@@ -843,8 +914,14 @@ async function oneHour(){ if (busy) return; addTime(60); if (hasPending()) await
 // ───────── Karte (CalderaMap aus dem alten Artefakt) ─────────
 let mapPeopleKey = '', alertFrame = 0, followKey = '';
 function blankSprite(col){ const c = document.createElement('canvas'); c.width = 18; c.height = 22; const g = c.getContext('2d'); g.fillStyle = '#141020'; g.fillRect(5, 1, 8, 8); g.fillRect(3, 9, 12, 12); g.fillStyle = col; g.fillRect(6, 2, 6, 6); g.fillRect(4, 10, 10, 10); return c; }
-function bangSprite(base, up){ const w = Math.max(18, base.width), h = Math.max(22, base.height); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (base.ppNative) { c.ppNative = true; g.drawImage(base, Math.round((w - base.width) / 2), (h - base.height) + (up ? -1 : 0)); } else g.drawImage(base, 0, up ? -1 : 0); g.fillStyle = '#000'; g.fillRect(w - 6, 0, 5, 9); g.fillStyle = '#e8c170'; g.fillRect(w - 5, 1, 3, 5); g.fillRect(w - 5, 7, 3, 1); return c; }
-function smallOf(id){ const r = figs.get(id) || (loadFig(id), figs.get(id)); return (r && r.small) || blankSprite('#a79fc0'); }
+function bangSprite(base, up){
+  if (base.ppDirs) {   // Charset: das Ausrufezeichen in jede der Ansichten
+    // eine Zeile Luft über dem Sprite: beim Hüpfen (up) rückt er um 1 px hoch, ohne dass hohe Figuren oben gekappt werden
+    const n = base.ppDirs, fw = base.ppFW, w = Math.max(18, fw), h = Math.max(22, base.height + 1), c = document.createElement('canvas'); c.width = w * n; c.height = h; const g = c.getContext('2d');
+    for (let k = 0; k < n; k++) { const x = k * w; g.drawImage(base, k * fw, 0, fw, base.height, x + Math.round((w - fw) / 2), (h - base.height) + (up ? -1 : 0), fw, base.height); g.fillStyle = '#000'; g.fillRect(x + w - 6, 0, 5, 9); g.fillStyle = '#e8c170'; g.fillRect(x + w - 5, 1, 3, 5); g.fillRect(x + w - 5, 7, 3, 1); }
+    c.ppNative = true; c.ppDirs = n; c.ppFW = w; return c; }
+  const w = Math.max(18, base.width), h = base.ppNative ? Math.max(22, base.height + 1) : 22; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (base.ppNative) { c.ppNative = true; g.drawImage(base, Math.round((w - base.width) / 2), (h - base.height) + (up ? -1 : 0)); } else g.drawImage(base, 0, up ? -1 : 0); g.fillStyle = '#000'; g.fillRect(w - 6, 0, 5, 9); g.fillStyle = '#e8c170'; g.fillRect(w - 5, 1, 3, 5); g.fillRect(w - 5, 7, 3, 1); return c; }
+function smallOf(id){ const r = figs.get(id) || (loadFig(id), figs.get(id)); return (r && (r.cs || r.small)) || blankSprite('#a79fc0'); }   // Kartenfigur: Charset, wenn es eines gibt
 function mapPeople(){
   const list = [];
   for (const [lid, loc] of Object.entries(W.locations)) for (const o of (loc.objects || [])) {
@@ -910,6 +987,7 @@ async function initMap(){
       roomLit: (id, ph) => { const v = STORY.ambient && STORY.ambient.lit ? STORY.ambient.lit(id, ph) : undefined; if (v !== undefined) return !!v; return !!(CMAP && (CMAP.people.some(p => p.map === id) || (CMAP.followers && CMAP.followers.length))); },
       overlay: (...a) => { if (window.ppWeatherOverlay) window.ppWeatherOverlay(...a); },
       minutes: () => (S ? S.minutes : 0),   // Spielzeit für die Uhren der Karte (map-anim.js)
+      phase: S ? mapPhase(S.minutes) : 2,   // gleich in der Tageszeit des Spielstands beginnen: sonst lüde die Karte erst die Nachmittagsblätter und dann die richtigen
       canEnter: (to, from) => !zoneBlocked(to, from) && !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)),
       onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
@@ -924,7 +1002,7 @@ async function initMap(){
 // Tagesplatz (cutHide). Wechsel Gespräch <-> Karte: 4×4-Bayer-Abdeckung in der Pixelgröße der Karte (keine Alpha-Blende).
 const cutHide = new Set(), cutHideFix = new Set();   // Mitspieler (Figuren der Szene) und weitere, die solange nicht an ihren Tagesplätzen stehen
 let cutBlank = null;
-const cutSprite = (id) => () => { const r = figs.get(id); return (r && r.small) || cutBlank || (cutBlank = blankSprite('#a79fc0')); };
+const cutSprite = (id) => () => { const r = figs.get(id); return (r && (r.cs || r.small)) || cutBlank || (cutBlank = blankSprite('#a79fc0')); };
 function cutInsetNow(){ try { const st = $('stage').getBoundingClientRect(), bx = $('box').getBoundingClientRect(); if (!st.height || !bx.height) return 0.36; return Math.max(0, Math.min(0.6, (st.bottom - bx.top) / st.height)); } catch (e) { return 0.36; } }
 function ditherCover(cover){
   return new Promise(res => {
@@ -1006,8 +1084,10 @@ const CUT = {
   async walk(moves, o){ if (!this.on) return; await this.map(); return CMAP.cutWalk(moves, o); },
   async group(ids, to, o){ if (!this.on) return; if (!(o && o.instant)) await this.map(); return CMAP.cutGroup(ids, to, o); },
   async cam(t, o){ if (!this.on) return; await this.map(); return CMAP.cutCam(t, o); },
+  anchor(id){ if (this.on) CMAP.cutAnchor(id); },
   place(list){ if (this.on) CMAP.cutPlace(list); },
   face(id, f){ if (this.on) CMAP.cutFace(id, f); },
+  gaze(t){ if (this.on && view === 'cut' && CMAP.cutGaze) CMAP.cutGaze(t); },
   where(id){ return this.on ? CMAP.cutWhere(id) : null; },
   async area(map, o){
     if (!this.on) return; o = Object.assign({}, o);
@@ -1341,7 +1421,10 @@ function askName(){
 <script src="sleeves-data.js"></script>
 <script src="drinks.js"></script>
 <script src="snacks.js"></script>
+<script src="house-finds.js"></script>
 <script src="arcade-data.js"></script>
 <script src="arcade.js"></script>
 <script src="fnd-data.js"></script>
 <script src="fnd.js"></script>
+<script src="voices-data.js"></script>
+<script src="voices.js"></script>

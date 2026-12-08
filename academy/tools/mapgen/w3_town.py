@@ -1376,6 +1376,8 @@ def register(reg0):
     import m3, b3_buildings as B3
     spec = [(n, w, a, k) for L in QUARTER.values() for n, w, a, k in L]
     models = [B3.building3(w, *a, **k) for n, w, a, k in spec]
+    for M, (n, w, a, k) in zip(models, spec):
+        m3.deep_views(M, n, n + 'x')
     done = B3.render_all(models)
     for i, (n, w, a, k) in enumerate(spec):
         M = models[i]
