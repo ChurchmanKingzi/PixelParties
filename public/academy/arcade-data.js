@@ -18,7 +18,7 @@ window.PPArcadeData = {
     "cab": "Inferno Blitz",
     "title": "Already Burning",
     "tier": "easy",
-    "attract": "INFERNO BLITZ\nEVERYTHING BURNS... EVENTUALLY\nHIGH SCORE: NOBODY",
+    "attract": "INFERNO BLITZ\nEVERYTHING BURNS... EVENTUALLY\nNOBODY GETS OUT UNSINGED",
     "hint": "Burn ticks for sixty when their turn starts, so nobody has to drop dead tonight; everybody just has to be at sixty or less with a flame on them.",
     "solved": "Sixty, sixty, sixty, toast; cleanest burn math this cabinet's seen since the beta."
    },
