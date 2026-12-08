@@ -1,0 +1,31 @@
+{
+ "name": "gani",
+ "sheet": "gani.png",
+ "frameWidth": 24,
+ "frameHeight": 28,
+ "frames": 8,
+ "layout": "horizontal",
+ "axisX": 12.0,
+ "directions": [
+  "S",
+  "SE",
+  "E",
+  "NE",
+  "N",
+  "NW",
+  "W",
+  "SW"
+ ],
+ "directionNames": {
+  "S": "vorne",
+  "SE": "vorne-rechts",
+  "E": "rechts",
+  "NE": "hinten-rechts",
+  "N": "hinten",
+  "NW": "hinten-links",
+  "W": "links",
+  "SW": "vorne-links"
+ },
+ "degreesPerFrame": 45,
+ "note": "Richtung = wohin er schaut; S = zur Kamera (Original-Frame gani.png, 18x28, 2 Spalten Rand links, 4 rechts). Reihenfolge = Drehung im Kreis. Overworld-Sprite, Drehachse x=12."
+}
