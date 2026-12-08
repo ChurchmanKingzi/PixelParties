@@ -88573,12 +88573,19 @@ DR.stale = (s) => { const d = (s && s.rally && s.rally.st && s.rally.st.draft) |
 DR.redeal = (s) => { const d = dst(s); delete d.cur; delete d.seed; delete d.sid; d.stage = ""; d.redeal = (d.redeal || 0) + 1; d.told = 0; };
 // Gleich nach dem Laden aufräumen und speichern (auch am Account), damit Laufzettel und Zustand überall stimmen
 if (typeof window !== "undefined" && window.setInterval) { const iv = setInterval(() => { try { if (typeof S === "undefined" || !S) return; clearInterval(iv); if (DR.stale(S)) { DR.redeal(S); save(); } } catch (e) {} }, 300); }
-DR.ready = () => { const k = K(); return !!(k && k.data && (k.data().cubes || {})[k.cubeOf(2)]); };
+// NUR KARTEN OHNE ARCHETYP (Spielgestalter 8.12.2026: „viele Karten, die einfach nichts bewirken, weil sie Archetype-abhängig sind“):
+// Packs und Heldenkiste des Rallye-Drafts nehmen aus dem Wochen-Cube nur Karten ohne Archetyp (Kartendaten aus cards-ui.js, Feld ar).
+// Der Cube reicht dafür (ohne Archetyp je Cube rund 50 Heroes und 255–273 andere; gebraucht 24 + 168). Der Friday Night Draft (fnd.js)
+// bleibt beim ganzen Cube: acht Plätze brauchen 336 andere Karten.
+const plain = (n) => { const c = C().card ? C().card(n) : null; return !!c && !String(c.ar || c.archetype || "").trim(); };
+const cardsReady = () => { const k = K(), cube = (k.data().cubes || {})[k.cubeOf(2)] || []; return !!(cube.length && C().card && C().card(cube[0])); };
+DR.ready = () => { const k = K(); if (!(k && k.data && (k.data().cubes || {})[k.cubeOf(2)])) return false;
+  if (!cardsReady()) { try { if (C().load) C().load(); } catch (e) {} return false; } return true; };
 DR.stage = (s) => dst(s).stage || "";
 // Packs: je Pack zwei Heroes und vierzehn andere Karten aus dem Cube der Woche (wie packsOf in fnd.js, nur vier Plätze); aus dem Schlüssel
 // (Tag + Würfelsamen der Station). Ein Neuladen verwirft den Samen: neuer Tisch, neue Packs.
 function packsOf(cur, round) {
-  const k = K(), r = k.rng(cur.key + ":packs"), cube = k.shuffle(k.data().cubes[cur.cube] || [], r);
+  const k = K(), r = k.rng(cur.key + ":packs"), cube = k.shuffle((k.data().cubes[cur.cube] || []).filter(plain), r);
   const heroes = cube.filter(k.isHero), rest = cube.filter(n => !k.isHero(n)), all = [];
   for (let p = 0; p < SEATS.length * BOOSTERS; p++) all.push(k.shuffle(heroes.slice(p * 2, p * 2 + 2).concat(rest.slice(p * (PACK - 2), (p + 1) * (PACK - 2))), r));
   return all.slice(round * SEATS.length, (round + 1) * SEATS.length);
@@ -88627,7 +88634,7 @@ DR.pick = (name) => {
 function finishDraft(cur) {
   const k = K(), d = dst(S);
   const box = (pool, tag) => { const names = new Set(pool.filter(k.isHero).map(k.firstName)), r = k.rng(cur.key + ":box:" + tag), out = [];
-    for (const h of k.shuffle(k.data().box || [], r)) { if (names.size >= 3) break; if (!names.has(k.firstName(h))) { names.add(k.firstName(h)); out.push(h); } } return out; };
+    for (const h of k.shuffle((k.data().box || []).filter(plain), r)) { if (names.size >= 3) break; if (!names.has(k.firstName(h))) { names.add(k.firstName(h)); out.push(h); } } return out; };
   cur.pool = cur.pools[0].slice(); cur.box = box(cur.pool, "rowan");
   const mc = { day: cur.day, pool: cur.pools[2].slice(), rar: cur.rar }; mc.box = box(mc.pool, "mika");
   cur.deck = k.suggest(cur); cur.deck.id = "rally_draft"; cur.deck.name = "Rally Draft";
