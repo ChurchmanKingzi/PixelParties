@@ -48,7 +48,7 @@ RL.TEAMS = {
   rana:    { members: ["rana", "viktor", "mikoto"], rally: 181, fin: 2, m: [0, 1, 2, 2, 3, 3, 4, 5] },
 };
 RL.RIVALS = ["inya", "gideon", "magnus", "georgie", "jessica"];
-// Teamnamen auf der Tafel: Nachnamen erst, wenn Rowan die Leute kennt; sonst „Team <Vorname des Kapitäns>“ (setzt 97t ggf. neu)
+// Teamnamen auf der Tafel: Fischname und die Vornamen aller drei (RL.teamLabel in 97t); ohne 97t „Team <Vorname des Kapitäns>“
 
 // Startdeck „Siege Crew“ (Rallye-Decks gemessen 7.12.2026, CPU gegen CPU, je 48 Spiele): Ralzish/Orthos/Ingo, Schadens-Creatures und
 // Artifacts, viel Gold über Wealth/Ingo, nur Commons, keine Playsets guter Karten (gute Karten je 1–2×). Gegen mittlere Structure Decks
