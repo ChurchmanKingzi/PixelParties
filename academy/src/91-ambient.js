@@ -97,7 +97,7 @@ const PLAN = [
   ["willas", "gate", "main_gate", ["gate", 40, 12], ON(TUE), "18:00", "22:00"],
   ["zeynep", "harbor", "harbor", ["harbour", 38, 36], D2, "07:00", "11:00"],
   ["zeynep", "arena", "great_arena", ["campus_west__0", 21, 8], WD, "15:00", "18:00"],
-  ["zeynep", "terraces", "duel_terraces", ["campus_west", 54, 46], D2, "18:00", "22:00"],
+  ["zeynep", "terraces", "duel_terraces", ["campus_west", 54, 46], (s) => D2(s) && !(STORY.ladder && STORY.ladder.zeynepOff && STORY.ladder.zeynepOff(s)), "18:00", "22:00"],   // freie Abende: Dienstplan im Ladder-Modul
   ["bex", "studio", "broadcast_studio", ["campus_east__1", 10, 9], WD, "11:00", "14:00"],
   ["bex", "east", "broadcast_studio", ["campus_east", 34, 17], WD, "14:00", "18:00"],
   ["bex", "studio", "broadcast_studio", ["campus_east__1", 10, 9], ON(TUE, FRI), "18:30", "21:00"],
@@ -284,7 +284,7 @@ const EVE = (function () {
     if (NIGHT[id] && m < NIGHT[id]) return false;
     if (m < dep(id)) return false;
     if (m >= 1380) return true;                                                    // ab 23:00 schlafen alle
-    if (DUTY[id] && DUTY[id].indexOf(lid) >= 0) return false;
+    if ((DUTY[id] && DUTY[id].indexOf(lid) >= 0) || (lid === "duel_terraces" && STORY.ladder && STORY.ladder.onDuty && STORY.ladder.onDuty(s, id))) return false;   // Stempeltisch-Dienst (Ladder-Modul)
     if ((k === "o" ? OWN[id] : HOMEZONE[k]).indexOf(lid) >= 0) return k === "o" ? false : m >= (k === "r" ? Math.min(bed(id), 1320) : bed(id));
     for (const [l, f] of EVX) if (l === lid && f(s)) return false;
     if (EVENING_PLACES.indexOf(lid) >= 0) return m >= Math.max(dep(id), 1320 + (hash(id) % 3) * 10);
