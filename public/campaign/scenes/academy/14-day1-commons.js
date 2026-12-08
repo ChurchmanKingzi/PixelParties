@@ -330,7 +330,7 @@ const PL_OPP = {
     win: ["\"How lovely.\" She means, very clearly, the other thing. Then, warmer: \"No. Truly. That was well played. I shall say so where it will be repeated.\"", LEARN("jessica_habit")],
     lose: ["\"Thank you, Mr. Vance.\" She squares her cards without hurry. \"You were quicker than I was. You are not, I think, quicker than you will be.\""] },
   noor: { full: "Noor Al-Sayed",
-    look: "A quiet girl in a blue hijab sits down opposite and lays a rulebook beside her deck, tabs outward. A small silver gavel is pinned at her temple.",
+    look: "A quiet girl in a blue hijab sits down opposite and lays a rulebook beside her deck, tabs outward. A small gold gavel is pinned at her temple.",
     lookMet: "Noor sits down opposite and lays her rulebook beside her deck, tabs outward, where both of you can reach it.",
     pre: ["\"Noor.\" She inclines her head. \"If you are unsure of a ruling, ask the judge, not me. I would answer, and that would not be fair to either of us.\"", LEARN("noor_deck")],
     win: ["\"Correct.\" A pause, entirely sincere. \"Your sequencing on the fourth turn was correct. I wanted to say so before the result made it sound like comfort.\""],

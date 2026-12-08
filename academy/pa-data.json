@@ -15811,7 +15811,7 @@
     "romance": false,
     "romanceLater": true,
     "deck": "Countdown (Doom Clock)",
-    "look": "Calm hazel eyes under a blue hijab (her own choice of color), pinned with a small silver judge's-gavel brooch; her black Auxiliary jacket with Rare Hall's blue collar is the most correctly worn in the year. She carries the Academy rulebook under her arm, its margins full of pencil tabs, and has the stillness of someone who reads to the end of the sentence before reacting. Her handwriting is the neatest on the island.",
+    "look": "Calm hazel eyes under a blue hijab (her own choice of color), pinned with a small gold judge's-gavel brooch; her black Auxiliary jacket with Rare Hall's blue collar is the most correctly worn in the year. She carries the Academy rulebook under her arm, its margins full of pencil tabs, and has the stillness of someone who reads to the end of the sentence before reacting. Her handwriting is the neatest on the island.",
     "voice": "Quiet, exact and complete: she finishes her sentences and other people's arguments, never interrupts, and says the one thing that settles the matter. Deadpan legal humor; sincere respect even in disagreement. She can quote the Charter's nine articles word for word but seldom needs to. RARE habit (once in a scene at most; most scenes go without it): 'To be precise —' before a correction.",
     "lines": [
      "To be precise, you didn't lose on time. Your opponent failed to call it, so the turn stands. You lost on the next one.",
@@ -27446,7 +27446,7 @@
     "room": "Faculty wing; most nights in the hologram plant under the Trial Domes",
     "romance": false,
     "deck": "Bench Prototype (turrets; a calibration deck — he barely plays)",
-    "look": "Gaunt and stooped, with graying hair, a salt-and-pepper beard kept short by neglect rather than care, wide pale-gray safety goggles worn down over his eyes with wire-rimmed glasses mended at one hinge underneath, and a lab coat peppered with small burn holes over a black Auxiliary staff jacket. He has an engineer's long, scarred fingers and a tired, courteous way of inclining his head. He looks like a man who has not slept properly in three years, which is accurate.",
+    "look": "Gaunt and stooped, with a salt-and-pepper beard kept short by neglect rather than care, wire-rimmed glasses mended at one hinge, and a lab coat peppered with small burn holes over a black Auxiliary staff jacket. He has an engineer's long, scarred fingers and a tired, courteous way of inclining his head. He looks like a man who has not slept properly in three years, which is accurate.",
     "voice": "Quiet, precise and old-fashioned in its courtesy: he thanks students for questions and apologizes to equipment. He explains clearly, in order, with small dry understatements, and stops short whenever a subject comes near solid light, the company, or his family. Tiredness lies under every sentence. RARE habit (once in a scene at most; most scenes go without it): 'Forgive me —' before correcting someone, including himself.",
     "lines": [
      "What you are looking at is a magic lantern with good manners. Please do not expect more of it; I have asked, and it declined.",
@@ -27652,7 +27652,7 @@
     "duel": {
      "skill": 3,
      "style": "An engineer's bench deck of turrets and test dummies; he knows exactly what every card's hologram ought to do and very little about winning. Plays test patterns, not games.",
-     "tilt": "A hologram that behaves too well. He stops, pushes up his goggles, takes off his glasses and asks where the card came from."
+     "tilt": "A hologram that behaves too well. He stops, takes off his glasses and asks where the card came from."
     }
    },
    "trixie": {

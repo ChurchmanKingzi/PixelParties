@@ -2092,7 +2092,7 @@ MEETS.noor = [
   TELL("noor", "rowan_x_wildcard"),
   MET("noor", FULL.noor)
 ];
-DESC.noor = "A girl in a blue hijab pinned with a tiny silver gavel sits very straight with a heavy blue book open on her knee, her pencil marking the place.";
+DESC.noor = "A girl in a blue hijab pinned with a tiny gold gavel sits very straight with a heavy blue book open on her knee, her pencil marking the place.";
 const NOOR_VS = (s) => { const g = PL_GAME(s, "noor", 2); return g && g.opp === "rowan" ? g : null; };
 POOL.noor = [
   { w: HASE("noor"), t: (s) => { const e = NEXTE(s, "noor"); return "\"For the record: " + e.what + ", " + e.when + ", " + e.where + ". I mention it once. To be precise, I shall mention it twice if you ask.\""; } },
