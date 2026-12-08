@@ -207,8 +207,8 @@ const UPS = [
   ["board", 2, 0, 2, 465, 1, null, () => "the board does its big clatter at quarter to eight, and all thirty-eight of us go up on it"],
   ["orient", 2, 465, 2, 540, 1, null, () => "orientation is at nine in the Lecture Hall"],
   ["tours", 2, 540, 2, 660, 1, null, () => "the campus tours go from the fountain at eleven, by dorm"],
-  ["orient2", 2, 660, 2, 900, 1, null, () => "the second half of orientation runs till about three"],
-  ["classes", 2, 900, 3, 520, 1, null, (s) => "first bell is at twenty to nine " + ON_(s, 3) + ", and the first class is at nine"],
+  ["orient2", 2, 660, 2, 840, 1, null, () => "the second half of orientation runs till about two"],
+  ["classes", 2, 840, 3, 520, 1, null, (s) => "first bell is at twenty to nine " + ON_(s, 3) + ", and the first class is at nine"],
   ["fair", 3, 520, 3, 870, 2, null, () => "the Club Fair opens on the Quad at half past two"],
   ["fairnow", 3, 870, 3, 1020, 2, null, () => "the sign-up sheets at the fair close at five"],
   ["bonfire", 3, 1020, 5, 1080, 2, null, (s) => "the Bonfire Mixer at the pit is " + ON_(s, 5, true) + ": wood at six, fire at a quarter to seven"],
@@ -487,7 +487,7 @@ scene("talk_freya_day2@spa", {
     ...HERE("freya", "day2@spa",
       "In the spa Freya is stretched out on the bench by the sauna door in a robe, her hair out of its braid and wet, a tin bucket of cold water standing at her feet.",
       "In the spa a tall, pale girl is stretched out on the bench by the sauna door in a robe, her long blonde hair wet, a tin bucket of cold water standing at her feet."),
-    T("freya", "\"Vance.\" One eye opens. \"Four hours of tour. I've earned this, and I'm going to have all of it.\""),
+    T("freya", "\"Vance.\" One eye opens. \"Three hours of tour. I've earned this, and I'm going to have all of it.\""),
     T("freya", "\"Steam, then the bucket, then steam. It's the only sensible thing anybody has shown me today.\" The eye closes. \"Nobody showed me. I found it.\""),
     { choice: [
       { text: "\"Careful. Hot to cold like that can't be good for you.\"", steps: [
@@ -1684,7 +1684,7 @@ scene("talk_trixie_day2@cafeteria", {
       "In the Mess Trixie has two puddings in front of her and is eating neither, because a small green beetle has walked onto the rim of the second bowl and she is waiting politely for him to finish.",
       "In the Mess a girl in a striped shirt with honey-blonde bunches has two puddings in front of her and is eating neither, because a small green beetle has walked onto the rim of one bowl."),
     T("trixie", "\"He came in with the salad! I'm not going to rush him. You can't rush a beetle. They just go slower to make a point.\""),
-    T("trixie", "\"And no bees yet. A whole morning of tour and not one. The greenhouse is last.\" She hugs herself. \"The best bit's always last.\""),
+    T("trixie", "\"And no bees yet. A whole morning of tour and not one. And the greenhouse isn't even ON it.\" She hugs herself. \"I'm going after. The best bit's always after.\""),
     { choice: [
       { text: "\"Which pudding is that?\"", steps: [
         ME("\"Which pudding is that?\""),
@@ -1710,7 +1710,7 @@ scene("talk_trixie_day2@gym", {
       "In the shade of the gym Trixie sits on the low wall with her sketchbook on her knees, drawing a wasp that is sitting, quite still, on the wall beside her.",
       "In the shade of the gym a girl in a striped shirt with honey-blonde bunches sits on the low wall with a sketchbook, drawing a wasp that is sitting, quite still, on the wall beside her."),
     T("trixie", "\"Don't move! He's posing. Wasps never pose. This is the best day of my life.\" A beat. \"So far.\""),
-    T("trixie", "\"And the greenhouse is NEXT. Twenty to three.\" She bounces a little without moving her pencil. \"I've been good all day so they'll let me in.\""),
+    T("trixie", "\"And after the tour, the greenhouse. It isn't on the tour, so I'm going on my own.\" She bounces a little without moving her pencil. \"I've been good all day so they'll let me in.\""),
     { choice: [
       { text: "\"Careful. Wasps sting.\"", steps: [
         ME("\"Careful. Wasps sting.\""),
@@ -2210,11 +2210,11 @@ scene("talk_inya_day2", {
         T("inya", "\"Lilia Mann. Two years. She plays pro at weekends.\" A flat beat. \"I'm not circling her.\" Another beat. \"Yet.\""), LEARN("lilia_x_number_one", "lilia_x_pro_league") ] },
       { text: "\"What's after orientation?\"", steps: [
         ME("\"What's after orientation?\""),
-        T("inya", "\"Tours at eleven, by dorm, from the fountain. Lunch. More talking till three.\" She sounds personally wronged. \"Then the Terraces. Ranked counts from today.\"") ] },
+        T("inya", "\"Tours at eleven, by dorm, from the fountain. Lunch. More talking till two.\" She sounds personally wronged. \"Then the Terraces. Ranked counts from today.\"") ] },
       // Echo der Tour (51-orientation-tours.js, Beat N): Inyas Versprecher über Umbra House; sie lässt es nicht zu (Tag 19 in ihrem Strang)
-      { text: "\"Green door?\"", when: (s) => !!s.flags["or_inya_green_door"] && !s.flags["inya_deflected_door"] && s.minutes >= 900, steps: [
+      { text: "\"Green door?\"", when: (s) => !!s.flags["or_inya_green_door"] && !s.flags["inya_deflected_door"] && s.minutes >= 840, steps: [
         ME("\"Green door?\""),
-        T("inya", "\"Brochures lie.\" She is already checking the time. \"Ranked at three-oh-one.\""),
+        T("inya", "\"Brochures lie.\" She is already checking the time. \"Ranked at two-oh-one.\""),
         { flag: "inya_deflected_door" } ] }
     ] },
     { when: (s) => !!s.flags["inya_rematch_promised"], say: "inya", text: "\"And you said you'd play me. I wrote it down.\"" },
@@ -2228,17 +2228,17 @@ scene("talk_inya_day2", {
 });
 
 // Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt am Board auf dem Quad; an jedem anderen Ort des Tages ein eigenes Gespräch.
-// Terraces: in den Tour-Pausen (vor 15:00) kundschaftet sie die Tische aus, danach spielt sie Ranked.
+// Terraces: in der Tour-Pause kundschaftet sie die Tische aus, nach der Tour (ab 14:00) spielt sie Ranked.
 STORY.talkHome.inya_day2 = ["quad"];
-const IN_RANKED = (s) => s.minutes >= 900;
+const IN_RANKED = (s) => s.minutes >= 840;
 scene("talk_inya_day2@duel_terraces", {
   steps: [
     ...HERE("inya", "day2@duel_terraces",
       (s) => IN_RANKED(s) ? "On the Duel Terraces Inya sits cross-legged on the bench of a corner table in the shade, deck in one hand, a notebook open on her knee, waiting for the next opponent." : "Up on the Duel Terraces, away from the tour, Inya is walking the rows of stone tables one by one, touching each with two fingers as if taking its pulse.",
       (s) => IN_RANKED(s) ? "On the Duel Terraces a small girl with mint-green hair and a bunny clip sits cross-legged at a corner table in the shade, deck in one hand, a notebook on her knee." : "Up on the Duel Terraces, away from the tour, a small girl with mint-green hair and a bunny clip is walking the rows of stone tables, touching each with two fingers as if taking its pulse."),
-    T("inya", "\"Scouting. Fourteen tables. Six are in the shade at three o'clock.\" A short look. \"I'm having one of the six.\"", { when: (s) => !IN_RANKED(s) }),
-    T("inya", "\"Then ranked. Today. Three-oh-one.\"", { when: (s) => !IN_RANKED(s) }),
-    T("inya", "\"One win, one loss. The loss was a Tower girl with birds.\" Four seconds of sulk; then a laugh, quick and surprised. \"Rude. She was good.\"", { when: (s) => s.minutes >= 945 }),
+    T("inya", "\"Scouting. Fourteen tables. Six are in the shade at two o'clock.\" A short look. \"I'm having one of the six.\"", { when: (s) => !IN_RANKED(s) }),
+    T("inya", "\"Then ranked. Today. Two-oh-one.\"", { when: (s) => !IN_RANKED(s) }),
+    T("inya", "\"One win, one loss. The loss was a Tower girl with birds.\" Four seconds of sulk; then a laugh, quick and surprised. \"Rude. She was good.\"", { when: (s) => s.minutes >= 885 }),
     T("inya", "\"Ranked counts from today. I want my first week to look like a staircase.\"", { when: IN_RANKED }),
     { choice: [
       { text: "\"Go easy on the first-years, maybe? It's only the first day.\"", steps: [
@@ -2252,10 +2252,10 @@ scene("talk_inya_day2@duel_terraces", {
         ME("\"Save me the seat across from you.\""),
         T("inya", "\"Seats aren't saved. Seats are taken.\" A short look. Then, quieter: \"…Fine. The one opposite. Don't be late, or I'll give it away.\""),
         AFF("inya", 1, "Asked for the seat across from her"),
-        NOTE("inya", "Picked her table on the Duel Terraces on the first day: one of the six that are in the shade at three o'clock.") ] }
+        NOTE("inya", "Picked her table on the Duel Terraces on the first day: one of the six that are in the shade at two o'clock.") ] }
     ] },
     ...OUT("inya", "day2@duel_terraces"),
-    T("inya", (s) => IN_RANKED(s) ? "\"Next game.\" She doesn't look up from the notebook. \"Sit or watch, Rowan. Don't hover.\"" : "\"Fourteen tables. Six in the shade.\" She doesn't look round. \"Three-oh-one.\""),
+    T("inya", (s) => IN_RANKED(s) ? "\"Next game.\" She doesn't look up from the notebook. \"Sit or watch, Rowan. Don't hover.\"" : "\"Fourteen tables. Six in the shade.\" She doesn't look round. \"Two-oh-one.\""),
     { time: 1 }
   ]
 });
