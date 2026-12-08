@@ -396,7 +396,7 @@ const LOCKS = {
     ? "The lighthouse door is locked. VISITORS CLIMB BY THE KEEPER'S LEAVE. The keeper is right there, and he has not offered."
     : "The lighthouse door is locked. VISITORS CLIMB BY THE KEEPER'S LEAVE. No keeper in sight."],
   spectral__0: [NEVER, "Spectral Tower. BY INVITATION, the sign says, and the concierge behind the glass looks as if he means it."],
-  umbra__0: [NEVER, "Umbra House is boarded up and chained. A notice in a plastic sleeve: STRUCTURAL DAMAGE · NO ENTRY · BY ORDER. No date, no signature."],
+  umbra__0: [NEVER, "Umbra House is a building site behind a steel fence: RESTORATION WORKS · NO UNAUTHORIZED ENTRY. On the old gate, the old notice: STRUCTURAL DAMAGE · NO ENTRY · BY ORDER."],
   umbra__1: [NEVER, "The Old Observatory is padlocked. ASTRONOMY CLUB · CLEAR WEDNESDAYS."],
   radio__0: [NEVER, "A relay hut with a padlock and a warning sign. Nothing in there for me."],
   radio__1: [NEVER, "A store room, padlocked. Nothing in there for me."],

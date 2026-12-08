@@ -9705,7 +9705,7 @@
   "viktor_secret": {
    "who": "viktor",
    "cat": "secret",
-   "text": "What Viktor knows, exactly (canon v2). He is the only child of Professor Aleksander Hale. He was twelve when his father 'died in a cave collapse during an authorized survey' on Caldera Key, with eight students, nine years ago; no bodies. Three years ago an anonymous parcel (from Ashdown) brought him his father's field jacket, compass and journal; twelve leaves are missing from the back. From the journal he knows that his father was housemaster of Umbra House, that he studied 'the tile-makers' and a gate on the volcano, and that the last lines speak of 'the crossing' and of 'keeping the time'. He does not believe the collapse. He enrolled under his own name as a cover to look for the truth, and he is in the wild more than anyone. He does not know about the portal or that his father is alive on the other side. He is the strongest driver of the expedition in Act 3: when he learns that his father may be alive, nothing will keep him from going. (The Act 1 Umbra scenes built around him are to be rebuilt for canon v2.)",
+   "text": "What Viktor knows, exactly (canon v2). He is the only child of Professor Aleksander Hale. He was twelve when his father 'died in a cave collapse during an authorized survey' on Caldera Key, with eight students, nine years ago; no bodies. Three years ago an anonymous parcel (from Ashdown) brought him his father's field jacket, compass and journal; twelve leaves are missing from the back. From the journal he knows that his father was housemaster of Umbra House, that he studied 'the tile-makers' and a gate on the volcano, and that the last lines speak of 'the crossing' and of 'keeping the time'. He does not believe the collapse. He enrolled under his own name as a cover to look for the truth, and he is in the wild more than anyone. He does not know about the portal or that his father is alive on the other side. He is the strongest driver of the expedition in Act 3: when he learns that his father may be alive, nothing will keep him from going. (The Act 1 Umbra scenes built around him were adapted to canon v2 on 8.12.2026: house under scaffolding outside, untouched inside; journal ends 'Tomorrow, the crossing. Imogen will keep the time and hold the line.'; no bodies, eight students.)",
    "deep": true,
    "how": "",
    "sources": []
@@ -22209,7 +22209,7 @@
   "mika_secret": {
    "who": "mika",
    "cat": "secret",
-   "text": "Mika is island-born: her grandmother, Tanabe Fumiko, kept the noodle stall in the night market for forty years and raised her after her parents left for a big city overseas and did not send for her. She is as good as most second-years and has never applied to the Academy — officially because her grandmother (82, sharp, frail) needs her, actually because she has watched twelve intakes arrive certain they were special and leave as ordinary people with debt, and she would rather be the girl on the stool who knows everything than one more hopeful. Wound: being the one not sent for. Contradiction: she affects total laziness and is the most quietly diligent person in town — opens the shop, closes it, does Dex's books, judges, feeds strays, cooks for her grandmother. The sleepiness is real (she works two jobs) and also camouflage: people talk in front of her. She likes the Commons kids best and tilts her 'aside' drawer their way. She and Josie (her landlady) and Selene are the town's three young women and share a bottle on Mondays; she and Tomi have a price war that both enjoy. Private joke: her comics star a sleepy shop cat who solves crimes; the cat has recently acquired a sidekick in a red jacket.\nShe flirts back easily and lazily but does not flirt first; she is a town girl who has seen students come and go and assumes she is a term-time fling. Her route's question is whether a student will still walk down the hill in spring — and whether she will ever walk up it.\nWhat she knows: rumors, all of them, including the old ones — that her grandmother's generation left rice at the surface mosaics; that Madame Oru was old when her grandmother was a girl; that Josie keeps an old jacket with a smoke-gray collar behind the bottles and has bad dreams. She hears Marrow's people asking prices from Day 61 and, on a hunch, starts taking Dex's one first print home in her apron at night. She judged a casual game of '{H}'s' at the shop on Day 34 and for the first time in her life could not follow the stack. Her grandmother, told about the quiet birds, says only: 'Then put the rice out again,' and Mika, feeling foolish, does.",
+   "text": "Mika is island-born: her grandmother, Tanabe Fumiko, kept the noodle stall in the night market for forty years and raised her after her parents left for a big city overseas and did not send for her. She is as good as most second-years and has never applied to the Academy — officially because her grandmother (82, sharp, frail) needs her, actually because she has watched twelve intakes arrive certain they were special and leave as ordinary people with debt, and she would rather be the girl on the stool who knows everything than one more hopeful. Wound: being the one not sent for. Contradiction: she affects total laziness and is the most quietly diligent person in town — opens the shop, closes it, does Dex's books, judges, feeds strays, cooks for her grandmother. The sleepiness is real (she works two jobs) and also camouflage: people talk in front of her. She likes the Commons kids best and tilts her 'aside' drawer their way. She and Josie (her landlady) and Selene are the town's three young women and share a bottle on Mondays; she and Tomi have a price war that both enjoy. Private joke: her comics star a sleepy shop cat who solves crimes; the cat has recently acquired a sidekick in a red jacket.\nShe flirts back easily and lazily but does not flirt first; she is a town girl who has seen students come and go and assumes she is a term-time fling. Her route's question is whether a student will still walk down the hill in spring — and whether she will ever walk up it.\nWhat she knows: rumors, all of them, including the old ones — that her grandmother's generation left rice at the surface mosaics; that Madame Oru was old when her grandmother was a girl; that Josie keeps an old jacket with a black collar behind the bottles and has bad dreams. She hears Marrow's people asking prices from Day 61 and, on a hunch, starts taking Dex's one first print home in her apron at night. She judged a casual game of '{H}'s' at the shop on Day 34 and for the first time in her life could not follow the stack. Her grandmother, told about the quiet birds, says only: 'Then put the rice out again,' and Mika, feeling foolish, does.",
    "deep": true,
    "how": "",
    "sources": []
@@ -22264,7 +22264,7 @@
    "cat": "trait",
    "text": "She was an Academy student herself and dropped out in third year.",
    "deep": false,
-   "how": "She says so; there is an old school jacket with a smoke-gray collar behind the bottles that regulars know not to mention.",
+   "how": "She says so; there is an old school jacket with a black collar behind the bottles that regulars know not to mention.",
    "sources": [
     {
      "scene": "talk_josie_club_fair",
@@ -22513,7 +22513,7 @@
   "josie_secret": {
    "who": "josie",
    "cat": "secret",
-   "text": "What she knows, exactly. Josie Hart was an early admit at sixteen, nine years ago, and was sorted into Umbra House — then the fourth dorm, small, odd, proud, smoke-gray collars, for students who showed a 'sensitivity' to the first prints, which in practice meant Professor Hale's favorites. She was the youngest in the house. She was NOT one of the four who went. Her roommate was: Dara Oyelaran, eighteen, the one Josie adored. That evening, about sunset, Josie watched the four of them come back up the ridge holding on to each other. They did not know her. Dara kept saying, in a small reasonable voice, 'He's flat, he's flat, he looked at me and he's flat,' and her fingers kept laying out squares on her own knee. Professor Ashdown came after them with her hand wrapped in a shirt, bleeding. Before dark the four had been walked down to the cove and rowed out to Gull Rock 'so nobody would hear them'; two nights later the ferry took them. And at midnight, from her window, Josie saw the Founder go up the ridge path by himself — no torch, walking as if he knew the way blind — and come back down at first light. 'He went up a man of sixty-five. I swear he came down eighty.' By the weekend Umbra House had 'structural damage' and Josie had a room in Rare, a visit from the Chancellor, a form to sign and a generous adjustment to her bursary.\nShe stayed two more years, played brilliantly and joylessly, and in third year was formally challenged to a Charter Duel she could not make herself sit down to: she deferred the three days the Charter allows and was off campus, for good, before they ran out. She bought a ruined chandlery with the bursary money and has kept the bar for six years without closing it for a single night. She kept two things: her own red jacket with the smoke-gray collar, which hangs behind the bottles with the embroidery gone pale, and Dara's last postcard from a city on the mainland — Dara writes once a year, sane, cheerful, never mentioning the island. She could not leave: twice she bought a ferry ticket and twice got off before it sailed, sick with the feeling that she was the only one left who had seen, and that if she went, it would all be 'structural damage' for ever.\nShe does NOT know about recording, the Vault's nature, or Visitors — but 'he's flat' and that walk up the ridge have been in her head for nine years. She recognized the name Viktor Hale the first time he signed a bar tab and has been pouring him doubles on the house since without saying why (not a romance; her reason is OPEN). She distrusts Ashdown ('she held the line, and then she didn't'), Vicar ('she held the pen') and Silas ('he held the oars').\nWound and lie: she tells everyone she left because the Academy was a con. The truth is that she is the girl who watched from a window and signed the form, and she has built a bar as near to that ridge as a person can live without going back up the hill. After the bang she does not sleep at all. When Bex comes about the Umbra story she nearly talks. She tells it, when she tells it, at the end of the harbor wall after closing. Arc: closing the bar for one night, and going back up the hill in the jacket with the gray collar.",
+   "text": "What she knows, exactly (canon v2). Josie Hart was an early admit at sixteen, nine years ago, and was sorted into Umbra House — then the fourth dorm, small, proud, black collars, for the best of the best. She was the youngest in the house. She was NOT chosen for Professor Hale's survey party. Her roommate was: Dara Oyelaran, eighteen, the one Josie adored. The party (Hale and eight Umbra students, Ashdown with them) had waited out two days of weather on Gull Rock; Silas rowed them back on the Thursday. That evening, about sunset, Josie watched the nine go up the ridge path with packs and lamps, Dara turning once at the bend to wave. Before dawn Professor Ashdown came down alone, her hand wrapped in a shirt, bleeding, and walked straight past Josie's window without seeing anything. Nobody else came down. Ever. At midnight, from the same window, Josie had seen the Founder go up the ridge path by himself — no torch, walking as if he knew the way blind — and come back down at first light. 'He went up a man of sixty-five. I swear he came down eighty.' By the weekend there was a 'cave collapse during an authorized survey', Umbra House had 'structural damage', the four Umbras who were left were on the Saturday boat, and Josie had a room in Rare, a visit from the Chancellor, a form to sign and a generous adjustment to her bursary.\nShe stayed two more years, played brilliantly and joylessly, and in third year was formally challenged to a Charter Duel she could not make herself sit down to: she deferred the three days the Charter allows and was off campus, for good, before they ran out. She bought a ruined chandlery with the bursary money and has kept the bar for six years without closing it for a single night. She kept two things: her own red jacket with the black collar, which hangs behind the bottles with the embroidery gone pale, and the note Dara left on her pillow that Thursday: 'Back by Sunday. Don't touch my deck.' She has never touched the deck. She could not leave: twice she bought a ferry ticket and twice got off before it sailed, sick with the feeling that she was the only one left who had seen them go, and that if she went, it would all be 'a cave collapse' for ever. She does not believe in the cave collapse: there were no bodies, and Ashdown came down the ridge path, not out of the lava tubes.\nShe does NOT know about the portal, the other world or Visitors — but nine people going up a hill and one coming down have been in her head for nine years. This year the scaffolding on the ridge is visible from her back step; she has not said one word about it, and it is the thing she drinks against. She recognized the name Viktor Hale the first time he signed a bar tab and has been pouring him doubles on the house since without saying why (not a romance; her reason is OPEN). She distrusts Ashdown ('she kept the time, and then she didn't'), Vicar ('she held the pen') and Silas ('he held the oars').\nWound and lie: she tells everyone she left because the Academy was a con. The truth is that she is the girl who watched from a window and signed the form, and she has built a bar as near to that ridge as a person can live without going back up the hill. After the bang she does not sleep at all. When Bex comes about the Umbra story she nearly talks. She tells it, when she tells it, at the end of the harbor wall after closing. Arc: closing the bar for one night, and going back up the hill in the jacket with the black collar.",
    "deep": true,
    "how": "",
    "sources": []
@@ -23196,7 +23196,7 @@
   "abel_secret": {
    "who": "abel",
    "cat": "secret",
-   "text": "Abel Stroud, ex-merchant navy, widower, came to the Port Mulligan run after his wife Margaret died and found that a boat with a timetable was a thing a man could hold on to. He is exactly what he seems: decent, observant in a seaman's way, sentimental under the bluff. He knows nothing of the island's hidden truth and is firmly of the mainland world: lists, manifests, weather. That is his value: the ferry log is an objective record. He carried the four Umbra students off nine years ago, strapped in blankets, and was told 'food poisoning'; he has never believed it and never asked. His manifest shows who came and went and when — including Marrow's geologist and crates on Day 61, a sealed container shipped out around Day 80, and that '{H:sig}' has not once boarded since September {H=nathan?though his mother has twice booked him a ticket home|though a ticket home has twice been booked for him}. Since the night of the bang the compass on the Belle swings a few degrees wrong inside the reef, and the dolphins that used to ride the bow have gone. After curfew the administration asks him to stop carrying students to the mainland without a signed pass; on Day 105 he runs the last ferry and counts heads, and the number is wrong.",
+   "text": "Abel Stroud, ex-merchant navy, widower, came to the Port Mulligan run after his wife Margaret died and found that a boat with a timetable was a thing a man could hold on to. He is exactly what he seems: decent, observant in a seaman's way, sentimental under the bluff. He knows nothing of the island's hidden truth and is firmly of the mainland world: lists, manifests, weather. That is his value: the ferry log is an objective record. Nine years ago, two days after the 'cave collapse', he carried the last four Umbra students off on the Saturday boat, white and silent, and was told 'the house is closing'; he has never believed that was all of it and never asked. His manifest shows who came and went and when — including Marrow's geologist and crates on Day 61, a sealed container shipped out around Day 80, and that '{H:sig}' has not once boarded since September {H=nathan?though his mother has twice booked him a ticket home|though a ticket home has twice been booked for him}. Since the night of the bang the compass on the Belle swings a few degrees wrong inside the reef, and the dolphins that used to ride the bow have gone. After curfew the administration asks him to stop carrying students to the mainland without a signed pass; on Day 105 he runs the last ferry and counts heads, and the number is wrong.",
    "deep": true,
    "how": "",
    "sources": []
@@ -103728,7 +103728,7 @@
   "tavita_x_umbra": {
    "who": "tavita",
    "cat": "event",
-   "text": "On the orientation tour he pointed out Umbra House on the north ridge: shut nine years, being done up since the summer, a building site to keep off. He gave no reason for either.",
+   "text": "On the orientation tour he pointed out Umbra House on the north ridge: shut nine years for structural damage, the old notice said, being done up since the summer, a building site to keep off; Mr. Grieve has the only key to the gate.",
    "deep": false,
    "how": "",
    "sources": [
@@ -105768,7 +105768,7 @@
   "rowan_x_yearbook_cut": {
    "who": "rowan",
    "cat": "event",
-   "text": "In volume three of the yearbook he found the Umbra House page with four students cut out, and a housemaster cut from the staff page: '—nder Hale, Archaeology, Housemaster'.",
+   "text": "In volume three of the yearbook he found the Umbra House page, every collar black, with eight students cut out of the front row, and the housemaster cut from the staff page: '—nder Hale, Archaeology, Housemaster'. Nine in all.",
    "deep": false,
    "how": "",
    "sources": [
@@ -105789,7 +105789,7 @@
   "rowan_x_courier_index": {
    "who": "rowan",
    "cat": "event",
-   "text": "In the bound Caldera Courier from nine years ago four issues are cut out, but the index still lists them, among them 'Umbra expedition delayed by weather'.",
+   "text": "In the bound Caldera Courier from nine years ago four issues are cut out, but the index still lists them, among them 'Umbra survey party delayed by weather'. No accident is reported anywhere that autumn.",
    "deep": false,
    "how": "",
    "sources": [
@@ -105831,7 +105831,7 @@
   "chuck_x_umbra_roof": {
    "who": "chuck",
    "cat": "opinion",
-   "text": "Asked about Umbra House: \"Good house. Bad roof.\" Then he changed the subject.",
+   "text": "Asked about Umbra House: \"Good house. Bad roof. We're seeing to it.\" Who it is being done up for: \"For whoever's ready.\"",
    "deep": false,
    "how": "",
    "sources": [
@@ -105873,7 +105873,7 @@
   "pawnbroker_x_four_on_the_boat": {
    "who": "pawnbroker",
    "cat": "event",
-   "text": "Nine years ago four students took the Saturday ferry in a hurry; one pawned an old card for the fare.",
+   "text": "Nine years ago, two days after the date in Viktor's letter, the Umbra students who were left took the Saturday ferry in a hurry, four of them; one pawned an old card for the fare.",
    "deep": false,
    "how": "",
    "sources": [
@@ -105978,7 +105978,7 @@
   "silas_x_key_nine": {
    "who": "silas",
    "cat": "trait",
-   "text": "On an old iron ring inside the lighthouse door he keeps the keys of a shut building: one of brass tagged 9, worn bright by handling, and one made of black stone.",
+   "text": "On an old iron ring inside the lighthouse door he keeps the keys of Umbra House: one of brass tagged 9, worn bright by handling, and one made of black stone.",
    "deep": false,
    "how": "",
    "sources": [
@@ -105999,7 +105999,7 @@
   "silas_x_oils_umbra_locks": {
    "who": "silas",
    "cat": "habit",
-   "text": "He oils the Umbra House padlock and chain from the outside, without looking up at the house: 'A shut thing should still be looked after.'",
+   "text": "He oils the old Umbra House padlock and chain after the building crew has gone, without looking up at the house: 'The crew's got the outside. The inside's locked, and the locks are mine.'",
    "deep": false,
    "how": "",
    "sources": [
@@ -106104,7 +106104,7 @@
   "viktor_x_journal_twelve_pages": {
    "who": "viktor",
    "cat": "trait",
-   "text": "He carries his father's field journal in oilcloth inside his jacket; its last twelve pages were taken out carefully, and the last line left reads: 'Tomorrow, with the Key. Imogen will hold the line. If I am right, they are not pictures.'",
+   "text": "He carries his father's field journal in oilcloth inside his jacket; its last twelve pages were taken out carefully, and the last line left reads: 'Tomorrow, the crossing. Imogen will keep the time and hold the line. If I am right, they are not pictures.'",
    "deep": false,
    "how": "",
    "sources": [
@@ -106125,7 +106125,7 @@
   "viktor_x_imogen_line": {
    "who": "viktor",
    "cat": "event",
-   "text": "The last line of his father's journal names 'Imogen', Professor Ashdown's first name: 'Imogen will hold the line.' He knows she was his father's graduate student.",
+   "text": "The last line of his father's journal names 'Imogen', Professor Ashdown's first name: 'Imogen will keep the time and hold the line.' He knows she was his father's graduate student.",
    "deep": false,
    "how": "",
    "sources": [
@@ -106377,7 +106377,7 @@
   "teobalt_x_no_umbra_file": {
    "who": "teobalt",
    "cat": "event",
-   "text": "As a council delegate he found that the council keeps a file on every building except Umbra House, while the grounds budget pays every year for 'ridge property: locks and paint'.",
+   "text": "As a council delegate he found that the council keeps a file on every building except Umbra House, while the grounds budget pays every year for 'ridge property: locks and paint', and this year's restoration works are to be met by the Founder personally.",
    "deep": false,
    "how": "",
    "sources": [
@@ -106536,7 +106536,7 @@
   "noor_x_article4_note": {
    "who": "noor",
    "cat": "event",
-   "text": "She found that in its third year the Academy added Umbra House to the Charter notes as a place no student may enter or be called to; she reads it as a rule against dares.",
+   "text": "She found that in its third year the Academy added Umbra House to the Charter notes as a place no student may enter or be called to; she reads it as a rule against dares. Nobody has amended it, scaffolding or not.",
    "deep": false,
    "how": "",
    "sources": [
@@ -107025,7 +107025,7 @@
   "rowan_x_gull_rock_initials": {
    "who": "rowan",
    "cat": "event",
-   "text": "In the ruined hut on Gull Rock he found four pairs of initials scratched low by the bunk, one of them D.O., and two strokes beside them, like days counted.",
+   "text": "In the ruined hut on Gull Rock he found nine pairs of initials scratched low by the bunk, signed like a team, among them D.O. and, at the top, A.H., and two strokes beside them, like days counted.",
    "deep": false,
    "how": "",
    "sources": [
@@ -107046,7 +107046,7 @@
   "viktor_x_counted_initials": {
    "who": "viktor",
    "cat": "event",
-   "text": "On Gull Rock he counted the initials by the bunk without touching them: \"Two nights. Four.\"",
+   "text": "On Gull Rock he counted the initials by the bunk without touching them and stopped at A.H.: \"Two days' wait. Nine of them. He signed first.\"",
    "deep": false,
    "how": "",
    "sources": [
@@ -113583,7 +113583,7 @@
    "v": 2,
    "from": 0,
    "label": "friends",
-   "text": "She was one of his first customers, a sixteen-year-old with a smoke-gray collar. He has never asked about that year.",
+   "text": "She was one of his first customers, a sixteen-year-old with a black collar. He has never asked about that year.",
    "public": true
   },
   "dex>marrow": {

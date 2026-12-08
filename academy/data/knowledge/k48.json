@@ -28,13 +28,13 @@
    "who": "silas",
    "cat": "trait",
    "deep": false,
-   "text": "On an old iron ring inside the lighthouse door he keeps the keys of a shut building: one of brass tagged 9, worn bright by handling, and one made of black stone."
+   "text": "On an old iron ring inside the lighthouse door he keeps the keys of Umbra House: one of brass tagged 9, worn bright by handling, and one made of black stone."
   },
   "silas_x_oils_umbra_locks": {
    "who": "silas",
    "cat": "habit",
    "deep": false,
-   "text": "He oils the Umbra House padlock and chain from the outside, without looking up at the house: 'A shut thing should still be looked after.'"
+   "text": "He oils the old Umbra House padlock and chain after the building crew has gone, without looking up at the house: 'The crew's got the outside. The inside's locked, and the locks are mine.'"
   },
   "rowan_x_covered_viktor": {
    "who": "rowan",
@@ -64,13 +64,13 @@
    "who": "viktor",
    "cat": "trait",
    "deep": false,
-   "text": "He carries his father's field journal in oilcloth inside his jacket; its last twelve pages were taken out carefully, and the last line left reads: 'Tomorrow, with the Key. Imogen will hold the line. If I am right, they are not pictures.'"
+   "text": "He carries his father's field journal in oilcloth inside his jacket; its last twelve pages were taken out carefully, and the last line left reads: 'Tomorrow, the crossing. Imogen will keep the time and hold the line. If I am right, they are not pictures.'"
   },
   "viktor_x_imogen_line": {
    "who": "viktor",
    "cat": "event",
    "deep": false,
-   "text": "The last line of his father's journal names 'Imogen', Professor Ashdown's first name: 'Imogen will hold the line.' He knows she was his father's graduate student."
+   "text": "The last line of his father's journal names 'Imogen', Professor Ashdown's first name: 'Imogen will keep the time and hold the line.' He knows she was his father's graduate student."
   },
   "viktor_x_script_theory": {
    "who": "viktor",

@@ -639,7 +639,7 @@ scene("or_umbra", { steps: [
   WHEN(RHW, N("He writes something down. From the look of it, it is going on a list.")),
   BACK(),
   T("ed", `"Why was it shut?" [[ed|The boy in the battered hat]] has gone up on his toes, the way a dog goes up at a door.`),
-  T("tavita", `"Structural damage, the old notice said. Now there's a fence round it, scaffolding up it and workmen in it, and Mr. Grieve has the only key to the gate. He doesn't like the padlock rattled."`),
+  T("tavita", `"Structural damage, the old notice said. Now there's a fence round it, scaffolding up it and workmen all over it, and Mr. Grieve has the only key to the gate. He doesn't like the padlock rattled."`),
   LEARN("silas_dislike_6", "ed_4"),
   T("nathan", (s) => `He turns to you and whispers, far too loudly: "Tomi said at breakfast a whole class went up there and never came DOWN."` + (HALL_NONE(s) ? ` A beat. "The Chancellor said it TOO. Keep off. In the hall. You missed the hall."` : ``)),
   LEARN("nathan_x_haunted_theory"),

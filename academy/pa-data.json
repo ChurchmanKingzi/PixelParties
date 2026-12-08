@@ -3992,7 +3992,7 @@
      "dur": 15,
      "place": "lecture_hall",
      "title": "Orientation 1: the Chancellor's welcome, the Charter signed",
-     "gm": "Two hundred seats; the 38 first-years fill the front rows more or less by collar, upper-years usher. Chancellor Vicar [vicar] speaks from the pit, short and formidable: what the Academy is (four years, three majors, one Ladder), what it expects (attendance, honesty at the table), where the island ends for students (Umbra House on the north ridge is closed — keep off; the wild island only in daylight and never alone), and that nobody here is owed a place. Then the Academy Charter goes along the rows on a clipboard and every first-year signs (nobody reads it; Noor reads all of it and signs last). Rowan only listens: play the WHOLE address in ONE long answer with real speech, ending when the clipboard reaches him. @clock 15.",
+     "gm": "Two hundred seats; the 38 first-years fill the front rows more or less by collar, upper-years usher. Chancellor Vicar [vicar] speaks from the pit, short and formidable: what the Academy is (four years, three majors, one Ladder), what it expects (attendance, honesty at the table), where the island ends for students (Umbra House on the north ridge is closed for building works — keep off; the wild island only in daylight and never alone), and that nobody here is owed a place. Then the Academy Charter goes along the rows on a clipboard and every first-year signs (nobody reads it; Noor reads all of it and signs last). Rowan only listens: play the WHOLE address in ONE long answer with real speech, ending when the clipboard reaches him. @clock 15.",
      "ev": "orientation"
     },
     {
@@ -4037,7 +4037,7 @@
      "dur": 90,
      "place": "quad",
      "title": "Guided campus tour, first half (the Commons group, guide: Tavita Leota)",
-     "gm": "Rowan walks with the eighteen Commons first-years behind Tavita [tavita]; the other two groups cross their path now and then. ONE OR TWO STATIONS PER ANSWER, each with its @place, what one sees there, one practical thing Tavita says (hours, what it is for, one rule) and one small moment among the first-years — different people every time. Stations IN ORDER, none left out: quad (the fountain; the Clock Tower bell marks every part of the day; Umbra House pointed out on the north ridge: closed, keep off) → job_board and campus_store under the arcade → library (the Card Archive only with written permission) → great_arena → trial_dome → duel_terraces → down to the cafeteria by 12:30. Three to five minutes between stations, about ten at each (@clock). Check 'Rowan's path today' for where the tour stands. He may ask, lag behind or slip away — then the tour goes on without him.",
+     "gm": "Rowan walks with the eighteen Commons first-years behind Tavita [tavita]; the other two groups cross their path now and then. ONE OR TWO STATIONS PER ANSWER, each with its @place, what one sees there, one practical thing Tavita says (hours, what it is for, one rule) and one small moment among the first-years — different people every time. Stations IN ORDER, none left out: quad (the fountain; the Clock Tower bell marks every part of the day; Umbra House pointed out on the north ridge: shut nine years, scaffolding, keep off) → job_board and campus_store under the arcade → library (the Card Archive only with written permission) → great_arena → trial_dome → duel_terraces → down to the cafeteria by 12:30. Three to five minutes between stations, about ten at each (@clock). Check 'Rowan's path today' for where the tour stands. He may ask, lag behind or slip away — then the tour goes on without him.",
      "ev": "orientation"
     },
     {
@@ -15565,7 +15565,7 @@
       "how": "Only at Friend or higher, away from campus."
      }
     ],
-    "secret": "What Viktor knows, exactly (canon v2). He is the only child of Professor Aleksander Hale. He was twelve when his father 'died in a cave collapse during an authorized survey' on Caldera Key, with eight students, nine years ago; no bodies. Three years ago an anonymous parcel (from Ashdown) brought him his father's field jacket, compass and journal; twelve leaves are missing from the back. From the journal he knows that his father was housemaster of Umbra House, that he studied 'the tile-makers' and a gate on the volcano, and that the last lines speak of 'the crossing' and of 'keeping the time'. He does not believe the collapse. He enrolled under his own name as a cover to look for the truth, and he is in the wild more than anyone. He does not know about the portal or that his father is alive on the other side. He is the strongest driver of the expedition in Act 3: when he learns that his father may be alive, nothing will keep him from going. (The Act 1 Umbra scenes built around him are to be rebuilt for canon v2.)",
+    "secret": "What Viktor knows, exactly (canon v2). He is the only child of Professor Aleksander Hale. He was twelve when his father 'died in a cave collapse during an authorized survey' on Caldera Key, with eight students, nine years ago; no bodies. Three years ago an anonymous parcel (from Ashdown) brought him his father's field jacket, compass and journal; twelve leaves are missing from the back. From the journal he knows that his father was housemaster of Umbra House, that he studied 'the tile-makers' and a gate on the volcano, and that the last lines speak of 'the crossing' and of 'keeping the time'. He does not believe the collapse. He enrolled under his own name as a cover to look for the truth, and he is in the wild more than anyone. He does not know about the portal or that his father is alive on the other side. He is the strongest driver of the expedition in Act 3: when he learns that his father may be alive, nothing will keep him from going. (The Act 1 Umbra scenes built around him were adapted to canon v2 on 8.12.2026: house under scaffolding outside, untouched inside; journal ends 'Tomorrow, the crossing. Imogen will keep the time and hold the line.'; no bodies, eight students.)",
     "wants": "To know what really happened to his father, and to bring him home if there is anything to bring.",
     "fears": "That the answer is ordinary, and equally that it is not.",
     "crush": null,
@@ -22071,7 +22071,7 @@
      },
      "josie": {
       "label": "friends",
-      "text": "She was one of his first customers, a sixteen-year-old with a smoke-gray collar. He has never asked about that year.",
+      "text": "She was one of his first customers, a sixteen-year-old with a black collar. He has never asked about that year.",
       "public": true,
       "from": 0
      },
@@ -22186,7 +22186,7 @@
       "how": "Dating stage."
      }
     ],
-    "secret": "Mika is island-born: her grandmother, Tanabe Fumiko, kept the noodle stall in the night market for forty years and raised her after her parents left for a big city overseas and did not send for her. She is as good as most second-years and has never applied to the Academy — officially because her grandmother (82, sharp, frail) needs her, actually because she has watched twelve intakes arrive certain they were special and leave as ordinary people with debt, and she would rather be the girl on the stool who knows everything than one more hopeful. Wound: being the one not sent for. Contradiction: she affects total laziness and is the most quietly diligent person in town — opens the shop, closes it, does Dex's books, judges, feeds strays, cooks for her grandmother. The sleepiness is real (she works two jobs) and also camouflage: people talk in front of her. She likes the Commons kids best and tilts her 'aside' drawer their way. She and Josie (her landlady) and Selene are the town's three young women and share a bottle on Mondays; she and Tomi have a price war that both enjoy. Private joke: her comics star a sleepy shop cat who solves crimes; the cat has recently acquired a sidekick in a red jacket.\nShe flirts back easily and lazily but does not flirt first; she is a town girl who has seen students come and go and assumes she is a term-time fling. Her route's question is whether a student will still walk down the hill in spring — and whether she will ever walk up it.\nWhat she knows: rumors, all of them, including the old ones — that her grandmother's generation left rice at the surface mosaics; that Madame Oru was old when her grandmother was a girl; that Josie keeps an old jacket with a smoke-gray collar behind the bottles and has bad dreams. She hears Marrow's people asking prices from Day 61 and, on a hunch, starts taking Dex's one first print home in her apron at night. She judged a casual game of '{H}'s' at the shop on Day 34 and for the first time in her life could not follow the stack. Her grandmother, told about the quiet birds, says only: 'Then put the rice out again,' and Mika, feeling foolish, does.",
+    "secret": "Mika is island-born: her grandmother, Tanabe Fumiko, kept the noodle stall in the night market for forty years and raised her after her parents left for a big city overseas and did not send for her. She is as good as most second-years and has never applied to the Academy — officially because her grandmother (82, sharp, frail) needs her, actually because she has watched twelve intakes arrive certain they were special and leave as ordinary people with debt, and she would rather be the girl on the stool who knows everything than one more hopeful. Wound: being the one not sent for. Contradiction: she affects total laziness and is the most quietly diligent person in town — opens the shop, closes it, does Dex's books, judges, feeds strays, cooks for her grandmother. The sleepiness is real (she works two jobs) and also camouflage: people talk in front of her. She likes the Commons kids best and tilts her 'aside' drawer their way. She and Josie (her landlady) and Selene are the town's three young women and share a bottle on Mondays; she and Tomi have a price war that both enjoy. Private joke: her comics star a sleepy shop cat who solves crimes; the cat has recently acquired a sidekick in a red jacket.\nShe flirts back easily and lazily but does not flirt first; she is a town girl who has seen students come and go and assumes she is a term-time fling. Her route's question is whether a student will still walk down the hill in spring — and whether she will ever walk up it.\nWhat she knows: rumors, all of them, including the old ones — that her grandmother's generation left rice at the surface mosaics; that Madame Oru was old when her grandmother was a girl; that Josie keeps an old jacket with a black collar behind the bottles and has bad dreams. She hears Marrow's people asking prices from Day 61 and, on a hunch, starts taking Dex's one first print home in her apron at night. She judged a casual game of '{H}'s' at the shop on Day 34 and for the first time in her life could not follow the stack. Her grandmother, told about the quiet birds, says only: 'Then put the rice out again,' and Mika, feeling foolish, does.",
     "wants": "To be chosen and stayed for — and to choose something for herself, once.",
     "fears": "Being left on the island by one more person who was only passing through.",
     "crush": "tomi",
@@ -22381,7 +22381,7 @@
      {
       "id": "josie_2",
       "text": "She was an Academy student herself and dropped out in third year.",
-      "how": "She says so; there is an old school jacket with a smoke-gray collar behind the bottles that regulars know not to mention."
+      "how": "She says so; there is an old school jacket with a black collar behind the bottles that regulars know not to mention."
      },
      {
       "id": "josie_3",
@@ -22419,7 +22419,7 @@
       "how": "Dating stage; the lamp over the bar is never off."
      }
     ],
-    "secret": "What she knows, exactly. Josie Hart was an early admit at sixteen, nine years ago, and was sorted into Umbra House — then the fourth dorm, small, odd, proud, smoke-gray collars, for students who showed a 'sensitivity' to the first prints, which in practice meant Professor Hale's favorites. She was the youngest in the house. She was NOT one of the four who went. Her roommate was: Dara Oyelaran, eighteen, the one Josie adored. That evening, about sunset, Josie watched the four of them come back up the ridge holding on to each other. They did not know her. Dara kept saying, in a small reasonable voice, 'He's flat, he's flat, he looked at me and he's flat,' and her fingers kept laying out squares on her own knee. Professor Ashdown came after them with her hand wrapped in a shirt, bleeding. Before dark the four had been walked down to the cove and rowed out to Gull Rock 'so nobody would hear them'; two nights later the ferry took them. And at midnight, from her window, Josie saw the Founder go up the ridge path by himself — no torch, walking as if he knew the way blind — and come back down at first light. 'He went up a man of sixty-five. I swear he came down eighty.' By the weekend Umbra House had 'structural damage' and Josie had a room in Rare, a visit from the Chancellor, a form to sign and a generous adjustment to her bursary.\nShe stayed two more years, played brilliantly and joylessly, and in third year was formally challenged to a Charter Duel she could not make herself sit down to: she deferred the three days the Charter allows and was off campus, for good, before they ran out. She bought a ruined chandlery with the bursary money and has kept the bar for six years without closing it for a single night. She kept two things: her own red jacket with the smoke-gray collar, which hangs behind the bottles with the embroidery gone pale, and Dara's last postcard from a city on the mainland — Dara writes once a year, sane, cheerful, never mentioning the island. She could not leave: twice she bought a ferry ticket and twice got off before it sailed, sick with the feeling that she was the only one left who had seen, and that if she went, it would all be 'structural damage' for ever.\nShe does NOT know about recording, the Vault's nature, or Visitors — but 'he's flat' and that walk up the ridge have been in her head for nine years. She recognized the name Viktor Hale the first time he signed a bar tab and has been pouring him doubles on the house since without saying why (not a romance; her reason is OPEN). She distrusts Ashdown ('she held the line, and then she didn't'), Vicar ('she held the pen') and Silas ('he held the oars').\nWound and lie: she tells everyone she left because the Academy was a con. The truth is that she is the girl who watched from a window and signed the form, and she has built a bar as near to that ridge as a person can live without going back up the hill. After the bang she does not sleep at all. When Bex comes about the Umbra story she nearly talks. She tells it, when she tells it, at the end of the harbor wall after closing. Arc: closing the bar for one night, and going back up the hill in the jacket with the gray collar.",
+    "secret": "What she knows, exactly (canon v2). Josie Hart was an early admit at sixteen, nine years ago, and was sorted into Umbra House — then the fourth dorm, small, proud, black collars, for the best of the best. She was the youngest in the house. She was NOT chosen for Professor Hale's survey party. Her roommate was: Dara Oyelaran, eighteen, the one Josie adored. The party (Hale and eight Umbra students, Ashdown with them) had waited out two days of weather on Gull Rock; Silas rowed them back on the Thursday. That evening, about sunset, Josie watched the nine go up the ridge path with packs and lamps, Dara turning once at the bend to wave. Before dawn Professor Ashdown came down alone, her hand wrapped in a shirt, bleeding, and walked straight past Josie's window without seeing anything. Nobody else came down. Ever. At midnight, from the same window, Josie had seen the Founder go up the ridge path by himself — no torch, walking as if he knew the way blind — and come back down at first light. 'He went up a man of sixty-five. I swear he came down eighty.' By the weekend there was a 'cave collapse during an authorized survey', Umbra House had 'structural damage', the four Umbras who were left were on the Saturday boat, and Josie had a room in Rare, a visit from the Chancellor, a form to sign and a generous adjustment to her bursary.\nShe stayed two more years, played brilliantly and joylessly, and in third year was formally challenged to a Charter Duel she could not make herself sit down to: she deferred the three days the Charter allows and was off campus, for good, before they ran out. She bought a ruined chandlery with the bursary money and has kept the bar for six years without closing it for a single night. She kept two things: her own red jacket with the black collar, which hangs behind the bottles with the embroidery gone pale, and the note Dara left on her pillow that Thursday: 'Back by Sunday. Don't touch my deck.' She has never touched the deck. She could not leave: twice she bought a ferry ticket and twice got off before it sailed, sick with the feeling that she was the only one left who had seen them go, and that if she went, it would all be 'a cave collapse' for ever. She does not believe in the cave collapse: there were no bodies, and Ashdown came down the ridge path, not out of the lava tubes.\nShe does NOT know about the portal, the other world or Visitors — but nine people going up a hill and one coming down have been in her head for nine years. This year the scaffolding on the ridge is visible from her back step; she has not said one word about it, and it is the thing she drinks against. She recognized the name Viktor Hale the first time he signed a bar tab and has been pouring him doubles on the house since without saying why (not a romance; her reason is OPEN). She distrusts Ashdown ('she kept the time, and then she didn't'), Vicar ('she held the pen') and Silas ('he held the oars').\nWound and lie: she tells everyone she left because the Academy was a con. The truth is that she is the girl who watched from a window and signed the form, and she has built a bar as near to that ridge as a person can live without going back up the hill. After the bang she does not sleep at all. When Bex comes about the Umbra story she nearly talks. She tells it, when she tells it, at the end of the harbor wall after closing. Arc: closing the bar for one night, and going back up the hill in the jacket with the black collar.",
     "wants": "To put the card back where it belongs and finally be able to leave — or to choose, freely, to stay.",
     "fears": "'Not yet.' That whatever is up there has been waiting for her to finish the sentence.",
     "crush": null,
@@ -22503,7 +22503,7 @@
       "id": "josie_e5",
       "stage": 5,
       "title": "Up the hill",
-      "condition": "In Term 2, ask her — do not push her — to close the bar for one night and walk back onto campus (to umbra_house or ruin_gate) in the old jacket with the smoke-gray collar, and walk beside her when she does; afterwards she decides whether she is leaving the island or staying, and tells him which.",
+      "condition": "In Term 2, ask her — do not push her — to close the bar for one night and walk back onto campus (to umbra_house or ruin_gate) in the old jacket with the black collar, and walk beside her when she does; afterwards she decides whether she is leaving the island or staying, and tells him which.",
       "hint": [
        "She has not set foot on campus in years, and she has not closed the bar for a single night.",
        "Ask her to return to the Academy with you when the time comes, and go at her pace."
@@ -22585,7 +22585,7 @@
     "duel": {
      "skill": 6,
      "style": "A nine-year-old Umbra House list — creeping decay and one sudden theft — played fast and hard from muscle memory. Would be an 8 if she had not stopped.",
-     "tilt": "A formal Charter challenge. She ran from the last one she was given, in third year, and her hands still go cold. Also any first-print card on the table: Umbra students were chosen for feeling them."
+     "tilt": "A formal Charter challenge. She ran from the last one she was given, in third year, and her hands still go cold. Also anyone who calls a deck 'Umbra-worthy': she was the youngest of the best of the best, and it did her no good."
     }
    },
    "selene": {
@@ -22881,7 +22881,7 @@
       "how": "Everyone knows; ask anyone but them."
      }
     ],
-    "secret": "Abel Stroud, ex-merchant navy, widower, came to the Port Mulligan run after his wife Margaret died and found that a boat with a timetable was a thing a man could hold on to. He is exactly what he seems: decent, observant in a seaman's way, sentimental under the bluff. He knows nothing of the island's hidden truth and is firmly of the mainland world: lists, manifests, weather. That is his value: the ferry log is an objective record. He carried the four Umbra students off nine years ago, strapped in blankets, and was told 'food poisoning'; he has never believed it and never asked. His manifest shows who came and went and when — including Marrow's geologist and crates on Day 61, a sealed container shipped out around Day 80, and that '{H:sig}' has not once boarded since September {H=nathan?though his mother has twice booked him a ticket home|though a ticket home has twice been booked for him}. Since the night of the bang the compass on the Belle swings a few degrees wrong inside the reef, and the dolphins that used to ride the bow have gone. After curfew the administration asks him to stop carrying students to the mainland without a signed pass; on Day 105 he runs the last ferry and counts heads, and the number is wrong.",
+    "secret": "Abel Stroud, ex-merchant navy, widower, came to the Port Mulligan run after his wife Margaret died and found that a boat with a timetable was a thing a man could hold on to. He is exactly what he seems: decent, observant in a seaman's way, sentimental under the bluff. He knows nothing of the island's hidden truth and is firmly of the mainland world: lists, manifests, weather. That is his value: the ferry log is an objective record. Nine years ago, two days after the 'cave collapse', he carried the last four Umbra students off on the Saturday boat, white and silent, and was told 'the house is closing'; he has never believed that was all of it and never asked. His manifest shows who came and went and when — including Marrow's geologist and crates on Day 61, a sealed container shipped out around Day 80, and that '{H:sig}' has not once boarded since September {H=nathan?though his mother has twice booked him a ticket home|though a ticket home has twice been booked for him}. Since the night of the bang the compass on the Belle swings a few degrees wrong inside the reef, and the dolphins that used to ride the bow have gone. After curfew the administration asks him to stop carrying students to the mainland without a signed pass; on Day 105 he runs the last ferry and counts heads, and the number is wrong.",
     "wants": "To bring back as many as he took out.",
     "fears": "A June head count that does not match September's.",
     "crush": null,
@@ -95530,7 +95530,7 @@
      "Claim a carrel by the west window and watch the sun go down over Spectral Tower",
      "Catch someone asleep on an open rulebook"
     ],
-    "secret": "Best study location (bonus to any course). Research hub for the mystery. The Courier volume of nine years ago has four issues razored out; the index still lists the headlines ('Umbra expedition delayed', 'Prof. Hale to address assembly'). The local history shelf holds 'Wrecks of the Outer Keys' with the entry for the trawler Agnieszka, lost off the north shore fifty years ago, one survivor: deckhand C. Kowalczyk, recovered after eleven weeks. A survey report on 'surface mosaics of the interior' by A. Hale is cataloged but 'in conservation' — it sits in the Card Archive. Viktor and Ashdown both use the west carrels; they avoid each other. After Day 66 the carrels empty early and nobody studies alone."
+    "secret": "Best study location (bonus to any course). Research hub for the mystery. The Courier volume of nine years ago has four issues razored out; the index still lists the headlines ('Umbra survey party delayed by weather', 'Prof. Hale to address assembly'); no accident is reported anywhere that autumn. The local history shelf holds 'Wrecks of the Outer Keys' with the entry for the trawler Agnieszka, lost off the north shore fifty years ago, one survivor: deckhand C. Kowalczyk, recovered after eleven weeks. A survey report on 'surface mosaics of the interior' by A. Hale is cataloged but 'in conservation' — it sits in the Card Archive. Viktor and Ashdown both use the west carrels; they avoid each other. After Day 66 the carrels empty early and nobody studies alone."
    },
    "card_archive": {
     "name": "The Card Archive",
@@ -95643,7 +95643,7 @@
      "Beat the high score on the cabinet 'Pixel Party Panic' (held for six years by 'LIL')",
      "Join the open deck clinic where upper-years tear lists apart for fun"
     ],
-    "secret": "Low-stakes social hub: movie nights (Days 11, 30, 72 relocated, 143), the Fool's Draft (Day 185). The vending machine boosters are a small gamble that sometimes pays; Tomi knows which column was restocked. The six-year high score 'LIL' is not Lilia (she has been here four years) — it is an old Umbra House student, Lil, one of the four sent home; Josie knew her. D27+: Marit's improv troupe notices that '{H}' laughs half a second after everyone else, every time, at the same pitch. Third incident (Day 66, plot timeline, preventable): Tomi is found here by Livvie when she opens up for her cleaning shift, binder open, loupe in hand."
+    "secret": "Low-stakes social hub: movie nights (Days 11, 30, 72 relocated, 143), the Fool's Draft (Day 185). The vending machine boosters are a small gamble that sometimes pays; Tomi knows which column was restocked. The six-year high score 'LIL' is not Lilia (she has been here four years) — it is an old Umbra House student, Lil, one of the four last Umbras who left on the Saturday boat; Josie knew her. D27+: Marit's improv troupe notices that '{H}' laughs half a second after everyone else, every time, at the same pitch. Third incident (Day 66, plot timeline, preventable): Tomi is found here by Livvie when she opens up for her cleaning shift, binder open, loupe in hand."
    },
    "council_room": {
     "name": "Student Council Chamber",
@@ -95679,7 +95679,7 @@
      "Knock on Dr. Blum's door and find him working out a problem on the window glass",
      "Wait on the bench and overhear what staff say when they think the corridor is empty"
     ],
-    "secret": "Offices of santangel, hana, blum, ashdown, vivienne, rox and — last door at the end of the wing, more workshop than office — helical. Helical's office: benches of dismantled table projectors, a second lab coat on the hook (M. HELICAL — CORE ENG.), a breathing chart taped inside a cabinet door that ends three years ago, and a gutted oscilloscope that is heavier than it should be (the first of three gray linen notebooks; plot file, M9). From Day 62 Marrow calls here weekly. Office hours are the sanctioned way to raise a grade and the start of both teacher routes (secrecy rules apply). Ashdown's office has a locked map chest and a photograph turned face down: five people in field gear at the Ruin Gate — Aleksander Hale, four Umbra students, and Ashdown herself at 29. Santángel's office: a small safe (new, delivered Day 61) and a jeweler's loupe; after the Archive theft (Day 72) an Alpha card rests in it overnight between the Archive and Marrow's rooms. Hana's desk drawer: a wrist brace and her old tournament deck, never unsleeved. Overheard after Day 40: staff arguing about whether to cable the families. ACCESS NOTE: Students are welcome in the Afternoon; being found here at night is a disciplinary matter."
+    "secret": "Offices of santangel, hana, blum, ashdown, vivienne, rox and — last door at the end of the wing, more workshop than office — helical. Helical's office: benches of dismantled table projectors, a second lab coat on the hook (M. HELICAL — CORE ENG.), a breathing chart taped inside a cabinet door that ends three years ago, and a gutted oscilloscope that is heavier than it should be (the first of three gray linen notebooks; plot file, M9). From Day 62 Marrow calls here weekly. Office hours are the sanctioned way to raise a grade and the start of both teacher routes (secrecy rules apply). Ashdown's office has a locked map chest and a photograph turned face down: ten people in field gear on the shell beach of Gull Rock — Aleksander Hale, his eight Umbra students, and Ashdown herself at 29. Santángel's office: a small safe (new, delivered Day 61) and a jeweler's loupe; after the Archive theft (Day 72) an Alpha card rests in it overnight between the Archive and Marrow's rooms. Hana's desk drawer: a wrist brace and her old tournament deck, never unsleeved. Overheard after Day 40: staff arguing about whether to cable the families. ACCESS NOTE: Students are welcome in the Afternoon; being found here at night is a disciplinary matter."
    },
    "chancellor_office": {
     "name": "The Chancellor's Office",
@@ -95696,7 +95696,7 @@
      "Stand on the balcony, if invited, and see the whole school laid out like a board",
      "Plead a case: a grade appeal, a probation hearing, permission to go north"
     ],
-    "secret": "Vicar knows the truth about Umbra House and paid the families. The founding photographs show four collars — plain gray, blue, white with a gold edge, and a smoke-gray one cropped by the frame's mat in every picture but one. Her locked lower drawer holds the Hale file: the five names, the settlement letters, a statement by a first-year witness whose name is redacted (Josie). The card in the block is a modern reprint she was given at her appointment; it is not Alpha, and she knows the difference. From Day 61 Marrow uses the armchair by the window as if it were his. Probation hearings and the expulsion ending happen here. If Rowan brings her evidence that cannot be explained away (the studio's Dome 3 tape plus one more piece, or the board draft together with word that Hale's pages have been found — plot file, PREVENTION.vicar_ally), she stops stonewalling and becomes a cautious ally; brought too early or too thin, she confiscates it.",
+    "secret": "Vicar knows the truth about Umbra House and paid the families. The founding photographs show four collars — plain gray, blue, white with a gold edge, and a black one cropped by the frame's mat in every picture but one. Her locked lower drawer holds the Hale file: the five names, the settlement letters, a statement by a first-year witness whose name is redacted (Josie). The card in the block is a modern reprint she was given at her appointment; it is not Alpha, and she knows the difference. From Day 61 Marrow uses the armchair by the window as if it were his. Probation hearings and the expulsion ending happen here. If Rowan brings her evidence that cannot be explained away (the studio's Dome 3 tape plus one more piece, or the board draft together with word that Hale's pages have been found — plot file, PREVENTION.vicar_ally), she stops stonewalling and becomes a cautious ally; brought too early or too thin, she confiscates it.",
     "access": "By summons or appointment only. The secretary leaves with the Evening slot."
    },
    "chuck_workshop": {
@@ -96057,7 +96057,7 @@
      "Listen to the radio news from the mainland, which never mentions the island",
      "Bring a guest from another dorm and watch them be fed into silence"
     ],
-    "secret": "Job site and the Commons' heart; birthdays are celebrated here with a tres leches cake whether the person likes it or not. Odalys has been here since the school opened; the photograph wall is her memory. She remembers every student who 'went home early', including the Umbra four, and has a shoebox of unanswered Christmas cards from one of their mothers. She quietly doubles Livvie's portions. All eighteen first-years of the row eat here (B2–B7), and Rafa from Rare Hall works shifts in this kitchen by choice and cooks for anyone who looks sad; Hedda inspects every plate for meat and Mama keeps a separate pot for her without comment. D27+: she sets a place for {H} and watches {H:him} not eat, or eat everything; by Day 35 she has stopped hugging {H:him} and cannot say why — and it is Odalys, not a scholar, who says the first true thing: 'That {H:boy} came back without {H:his} mother in {H:him}.' The Harvest Table dinner (Day 88) is here. D67: the kitchen becomes the Commons' evening common room; everyone crowds in rather than sit in their own bungalows in the quiet."
+    "secret": "Job site and the Commons' heart; birthdays are celebrated here with a tres leches cake whether the person likes it or not. Odalys has been here since the school opened; the photograph wall is her memory. She remembers every student who 'went home early', including the four Umbras on the Saturday boat, and the eight who never came home at all; she has a shoebox of Christmas cards from one of the eight's mothers, who still writes to the kitchen. She quietly doubles Livvie's portions. All eighteen first-years of the row eat here (B2–B7), and Rafa from Rare Hall works shifts in this kitchen by choice and cooks for anyone who looks sad; Hedda inspects every plate for meat and Mama keeps a separate pot for her without comment. D27+: she sets a place for {H} and watches {H:him} not eat, or eat everything; by Day 35 she has stopped hugging {H:him} and cannot say why — and it is Odalys, not a scholar, who says the first true thing: 'That {H:boy} came back without {H:his} mother in {H:him}.' The Harvest Table dinner (Day 88) is here. D67: the kitchen becomes the Commons' evening common room; everyone crowds in rather than sit in their own bungalows in the quiet."
    },
    "bonfire_pit": {
     "name": "The Bonfire Pit",
@@ -96201,7 +96201,7 @@
     "bg": "umbra_house",
     "night": true,
     "hours": "Sealed for nine years. Officially: structural damage. Nobody goes there.",
-    "sight": "On the north ridge, forty minutes above campus where the pines give way to jungle, stands a dark three-story house of volcanic stone with a slate roof and tall shuttered windows. A chain-link fence leans around it, hung with rusted DANGER — UNSAFE STRUCTURE signs; vines have taken the porch. Over the door a fourth dorm crest, a black gem, has been chiseled almost flat. Nothing about the walls looks unsafe. At night it is a block of deeper dark with the volcano behind it, and no insects sing near it.",
+    "sight": "On the north ridge, forty minutes above campus where the pines give way to jungle, stands a dark three-story house of volcanic stone with a slate roof and tall shuttered windows. Scaffolding cages its south front, and new steel site panels are clipped to the old chain-link fence with its rusted DANGER — UNSAFE STRUCTURE signs. Over the door a fourth dorm crest, a black gem, has been chiseled almost flat. Nothing about the walls looks unsafe. At night, with the builders gone, it is a block of deeper dark with the volcano behind it.",
     "things": [
      "Walk the fence line and count the signs",
      "Look for the place where the chain-link has been cut and wired shut again",
@@ -96212,7 +96212,7 @@
      "Inside: the stair to the upper corridor and the numbered rooms",
      "At night: see a lamp move behind a second-floor shutter"
     ],
-    "secret": "The fourth dorm, for students of 'the deep game' — a small house Chuck founded for those who showed sensitivity to the first prints; Aleksander Hale was its housemaster. Sealed after the expedition; the structure is sound. Inside it is a time capsule of an October nine years ago: half-played duels on the tables, a kitchen rota (one name on it: J. Hart, first year), jackets with smoke-gray collars on hooks. The duel room's tables are stone, inlaid with real tile fragments — a Charter Duel played here has 'too real' holograms even without an Alpha card. The moving lamp is Viktor, who has been breaking in since week 2 and is searching room by room (room 9 excepted: it is locked). The steady light in the top-floor end window on stargazing night (Day 24) is Silas, sitting in room 9 with his cap in his hands. Ashdown comes once a year and stands at the fence. From D27 the house's shutters on the north side are found open every morning. D61+: Marrow wants in and applies pressure for the keys. Late game: a safe house outside the proctors' rounds.",
+    "secret": "The fourth dorm, the smallest, for the best of the best (black collars), built by Chuck close to the portal; Aleksander Hale was its housemaster. Closed after the expedition for 'structural damage'; the structure is sound. THIS YEAR (canon v2) the outside is a building site: scaffolding up the south front, a mainland crew on weekdays 07:00–15:00, a builder's board (RIDGE PROPERTY · RESTORATION WORKS), steel site panels clipped to the old chain-link, a mixer under a tarp; the north side is still boarded. The crew may NOT go inside ('Inside's Mr. Kaboom's'); Silas holds the keys and checks the interior after the crew has gone. Inside it is untouched, a time capsule of an October nine years ago: half-played duels on the tables, a kitchen rota (one name on it: J. Hart, first year), jackets with black collars on hooks. The moving lamp is Viktor, who has been breaking in since week 2 and is searching room by room (room 9 excepted: it is locked). The steady light in the top-floor end window on stargazing night (Day 24) is Silas, sitting in room 9 with his cap in his hands. Ashdown comes once a year and stands at the fence. Rumor in Act 1: it will reopen as an elite house, for whom nobody says (Chuck's recruits, Act 2). Something from the other world may be nesting in the empty rooms (OPEN; the plot must account for the crew and Silas). D61+: Marrow wants in and applies pressure for the keys.",
     "access": "Sealed and forbidden: chained front door, padlocked fence. KEYS: silas (he will open it only for someone he trusts completely or to stop worse people getting in first). Other ways in: the cut fence and a loose scullery shutter (viktor), or the bricked tunnel. Being caught here is a hearing before the Chancellor."
    },
    "umbra_room9": {
@@ -96232,7 +96232,7 @@
      "Find what the shelves are hiding",
      "Sit where he sat and look out of his window at the mountain"
     ],
-    "secret": "Aleksander Hale's study. THE TWELVE TORN PAGES of his field journal (canon) are here: rolled inside the hollow brass base of the oil lamp. Viktor searches this room twice between Day 28 and Day 44 (never before Day 28: it stays locked to him in Act 1) and misses them; Rowan, Viktor's trust, or a hint from Ashdown ('he never trusted drawers; he trusted things he could carry out of a fire') finds them — not before Day 45 by default. Content, for the GM: (1) the Gate opens to a first print pressed into the central recess; (2) the tiles are records, and 'to take one out is to offer yourself in exchange'; (3) the Tessellate rule, copied from the antechamber wall: what comes from outside cannot be fought, only bound by a contest it accepts, and it is bound by the outcome; (4) his plan to remove one tile for study; (5) a last line: 'If I am wrong, play for me.' The child's drawing is signed VIKTOR; he drew it at nine and sent it in a letter. The wardrobe holds a housemaster's black jacket with a smoke-gray collar. The pinned map is the first reliable route to the Ruin Gate.",
+    "secret": "Aleksander Hale's study. THE TWELVE TORN PAGES of his field journal (canon) are here: rolled inside the hollow brass base of the oil lamp. Viktor searches this room twice between Day 28 and Day 44 (never before Day 28: it stays locked to him in Act 1) and misses them; Rowan, Viktor's trust, or a hint from Ashdown ('he never trusted drawers; he trusted things he could carry out of a fire') finds them — not before Day 45 by default. Content, for the GM: (1) the Gate opens to a first print pressed into the central recess; (2) the tiles are records, and 'to take one out is to offer yourself in exchange'; (3) the Tessellate rule, copied from the antechamber wall: what comes from outside cannot be fought, only bound by a contest it accepts, and it is bound by the outcome; (4) his plan to remove one tile for study; (5) a last line: 'If I am wrong, play for me.' The child's drawing is signed VIKTOR; he drew it at nine and sent it in a letter. The wardrobe holds a housemaster's black jacket with a black collar. The pinned map is the first reliable route to the Ruin Gate.",
     "access": "Inside the sealed house; own lock (the key hangs on silas's ring with the rest; the door can also be lifted off its old hinges)."
    },
    "harbor": {
@@ -96309,7 +96309,7 @@
      "Watch the fire-eater who uses a deck of cards as his fan",
      "Find the stall that only opens after midnight and only sells one thing each time"
     ],
-    "secret": "Market nights: Days 6, 20, 34, 48, 62, 76, 90, 104, 111, 125, 139, 153, 167, 181, 195, 209 (first/third-Saturday rule approximated to a fortnightly rhythm). ORU: her readings are TRUE but vague (canon). She lays a spread from the customer's own deck. Give one reading per visit, never explicit. Before D27 (nothing that points past Day 26): 'Someone who eats at your table is wearing half a name. Before the month is out it will be printed whole.' After D27: 'A polite guest. It will take only what is offered. Offer nothing you cannot name.' Late: 'What cannot be fought can be bound. Ask the one who knows the rules by heart' (Noor) / 'Where the squares are warm.' She will not read for '{H}': the one time {H:he} sat at her table (the market of Day 34) she said only 'I only keep the count'; since then, when {H:he} approaches, her lanterns go out and she packs up. Asked aloud and by name to count, she answers as what she is (plot file: q_witness). The midnight stall once sells an old Academy jacket with a smoke-gray collar. From D67 students may attend only the Evening slot; staying on is a curfew breach and where the best scenes are.",
+    "secret": "Market nights: Days 6, 20, 34, 48, 62, 76, 90, 104, 111, 125, 139, 153, 167, 181, 195, 209 (first/third-Saturday rule approximated to a fortnightly rhythm). ORU: her readings are TRUE but vague (canon). She lays a spread from the customer's own deck. Give one reading per visit, never explicit. Before D27 (nothing that points past Day 26): 'Someone who eats at your table is wearing half a name. Before the month is out it will be printed whole.' After D27: 'A polite guest. It will take only what is offered. Offer nothing you cannot name.' Late: 'What cannot be fought can be bound. Ask the one who knows the rules by heart' (Noor) / 'Where the squares are warm.' She will not read for '{H}': the one time {H:he} sat at her table (the market of Day 34) she said only 'I only keep the count'; since then, when {H:he} approaches, her lanterns go out and she packs up. Asked aloud and by name to count, she answers as what she is (plot file: q_witness). The midnight stall once sells an old Academy jacket with a black collar. From D67 students may attend only the Evening slot; staying on is a curfew breach and where the best scenes are.",
     "access": "Only on market nights. From Day 67 the Night slot is a curfew breach."
    },
    "bar": {
@@ -96329,7 +96329,7 @@
      "Take a shift washing glasses (22 SC; Evening, and Night before the curfew)",
      "Ask why she dropped out and be told to drink up"
     ],
-    "secret": "Josie's route; job site; the adults' side of the island. JOSIE was an Umbra House first-year nine years ago (canon: she saw something). What she saw, for the GM: the four students coming down the ridge raving without their professor ('he's flat'), and at midnight Chuck going up the ridge path alone, without a torch, and coming back at dawn looking twenty years older. She gave the statement the Chancellor has, lasted two more years, and could neither stay nor leave. The old dorm picture on the wall is Umbra's last intake; her own face is under a beer mat pinned over it. Her old jacket with the smoke-gray collar hangs behind the bottles. She will not tell this before real trust (not before Day 50 by default) or unless Rowan arrives with something from room 9. Staff drink here: Blum on Thursdays; Santángel alone, more often after Day 61. Viktor comes here early on; she recognizes his surname and his father's jaw and serves him without a word.",
+    "secret": "Josie's route; job site; the adults' side of the island. JOSIE was an Umbra House first-year nine years ago (canon v2: she saw them go). What she saw, for the GM: Hale and his eight students going up the ridge path at sunset with packs and lamps, Dara turning to wave; at midnight Chuck going up the ridge path alone, without a torch, and coming back at dawn looking twenty years older; and before dawn Ashdown coming down alone with a bleeding hand. Nobody else came back. She gave the statement the Chancellor has, lasted two more years, and could neither stay nor leave. The old dorm picture on the wall is Umbra's last intake; her own face is under a beer mat pinned over it. Her old jacket with the black collar hangs behind the bottles. She will not tell this before real trust (not before Day 50 by default) or unless Rowan arrives with something from room 9. Staff drink here: Blum on Thursdays; Santángel alone, more often after Day 61. Viktor comes here early on; she recognizes his surname and his father's jaw and serves him without a word.",
     "access": "From Day 67 students must leave by the end of the Evening slot."
    },
    "cafe": {
@@ -96404,7 +96404,7 @@
      "Sell without questions asked",
      "Look at the locked cabinet behind him, the one with the cloth over it"
     ],
-    "secret": "Emergency credits at a cruel rate, and the place where desperation shows: Livvie's mother's locket is in the window by Day 30 (redeeming it for her, 120 SC, anonymously or not, is a major route beat); Rana pawns her judge-quality playmat before the Island Open. Stolen cards surface here — some of what Brant extorted, sold by his hangers-on in September, can be bought back for their owners. The cloth-covered cabinet holds a loose first print: a Kaboom Alpha 'Treasure Chest', pawned nine years ago by a frightened student for a ferry ticket and never redeemed (ticket stub: Saturday the 15th of October, nine years ago; name: one of the Umbra four). The pawnbroker will sell it to the first serious buyer: one of Marrow's aides buys it on Day 75 unless Rowan gets there first (price 2,500 SC, or a wager duel — he is a townsman, not bound by the school's charter, but he is a gambling man)."
+    "secret": "Emergency credits at a cruel rate, and the place where desperation shows: Livvie's mother's locket is in the window by Day 30 (redeeming it for her, 120 SC, anonymously or not, is a major route beat); Rana pawns her judge-quality playmat before the Island Open. Stolen cards surface here — some of what Brant extorted, sold by his hangers-on in September, can be bought back for their owners. The cloth-covered cabinet holds a loose first print: a Kaboom Alpha 'Treasure Chest', pawned nine years ago by a frightened student for a ferry ticket and never redeemed (ticket stub: Saturday the 15th of October, nine years ago; name: one of the four last Umbras who left on the Saturday boat). The pawnbroker will sell it to the first serious buyer: one of Marrow's aides buys it on Day 75 unless Rowan gets there first (price 2,500 SC, or a wager duel — he is a townsman, not bound by the school's charter, but he is a gambling man)."
    },
    "fish_market": {
     "name": "The Fish Market",
@@ -96845,7 +96845,7 @@
      "See the island entire and say what you see",
      "Stay too long and row back against the tide"
     ],
-    "secret": "The 'away from everything' date and confession location (Saoirse sails; so does Jessica, to general surprise; Silas will row a couple out for a favor). The hut was the plantation's quarantine station and later the place the four Umbra students were kept for two nights before the ferry took them, so that nobody on campus would hear them — scratched into the plaster by the bunk: 'he is still in the game' and a grid of squares. After D27 the seals and, soon, every bird that left the main island are HERE: the rock is crowded with gulls, frigatebirds, the Commons cats' prey and predators side by side, all facing the island, silent. It is the one place on the map that feels safe, and late in the story the place to hide someone (or something: Alpha cards, Wren, the journalist).",
+    "secret": "The 'away from everything' date and confession location (Saoirse sails; so does Jessica, to general surprise; Silas will row a couple out for a favor). The hut was the plantation's quarantine station, and nine years ago the place where Hale's last party (Hale and eight Umbra students, with Ashdown) waited out two days of weather before the crossing, out of sight of the campus; Silas rowed them out and back. Scratched into the plaster by the bunk, like a team signing before a match: nine pairs of initials (D.O. and, at the top, A.H. are still legible), two strokes for the two days, and behind the bunk frame a doorway sketched with a pin and 'see you on the other side'. After D27 the seals and, soon, every bird that left the main island are HERE: the rock is crowded with gulls, frigatebirds, the Commons cats' prey and predators side by side, all facing the island, silent. It is the one place on the map that feels safe, and late in the story the place to hide someone (or something: Alpha cards, Wren, the journalist).",
     "access": "Boat only; not covered by the cordon, but out of bounds after the Afternoon slot from Day 67."
    },
    "sea_cave": {
@@ -96926,7 +96926,7 @@
      "Watch cloud pour over the rim below you",
      "Stay very still and feel the mountain hum through the soles of your boots"
     ],
-    "secret": "The Tessellate's lookout and CHALLENGE STONE (three sides of the block each show a falling star ending inside a square — three earlier Visitors, bound; the fourth side is blank): here they watched the sky, and from here a formal contest was announced to a Visitor (the single tile is the 'first move', left standing for centuries as an open invitation). A Charter Duel formally issued with a hand on this block is 'heard' by anything on the island bound by the old rules — this is how Rowan can summon the Guest to the Vault on his own terms rather than be found by it, and how he can name the place and the ante (the way-to-win clause: ante 'everything you have taken', played in the Vault). Madame Oru's people kept this shrine; her line 'where the squares are warm' points to the Vault, and 'say it where the sky can hear' points here. Offerings left by past climbers include a smoke-gray ribbon. From D27 the single tile has moved one square.",
+    "secret": "The Tessellate's lookout and CHALLENGE STONE (three sides of the block each show a falling star ending inside a square — three earlier Visitors, bound; the fourth side is blank): here they watched the sky, and from here a formal contest was announced to a Visitor (the single tile is the 'first move', left standing for centuries as an open invitation). A Charter Duel formally issued with a hand on this block is 'heard' by anything on the island bound by the old rules — this is how Rowan can summon the Guest to the Vault on his own terms rather than be found by it, and how he can name the place and the ante (the way-to-win clause: ante 'everything you have taken', played in the Vault). Madame Oru's people kept this shrine; her line 'where the squares are warm' points to the Vault, and 'say it where the sky can hear' points here. Offerings left by past climbers include a black ribbon. From D27 the single tile has moved one square.",
     "access": "Beyond the cordon from Day 29; reachable unseen by the eastern rim path from the lava-tube shoulder."
    },
    "hollow_field": {
@@ -98548,8 +98548,8 @@
     "when": {
      "dayFrom": 4
     },
-    "text": "Umbra House from the ridge path: boarded windows, a chain on the door, a faded UNSAFE STRUCTURE sign. The roofline is dead straight. The walls are plumb. There is not one crack in the stucco, and the boards over the windows are nailed from the outside in neat rows by someone who took his time. In an upstairs gap between two boards, a curtain. It is still tied back.",
-    "journal": "Umbra House, closed for 'structural damage', shows no visible damage at all."
+    "text": "Umbra House from the ridge path: scaffolding up the south front, a builder's board (RIDGE PROPERTY · RESTORATION WORKS), and on the old gate the old notice: STRUCTURAL DAMAGE · NO ENTRY · BY ORDER. The roofline is dead straight. The walls are plumb. There is not one crack in the stucco, and the crew are sanding and painting, not mending. On the side the scaffolding hasn't reached, the windows are boarded from the outside in neat rows; in an upstairs gap between two boards, a curtain. It is still tied back.",
+    "journal": "Umbra House, closed for 'structural damage' and now under scaffolding, shows no visible damage at all."
    },
    "c_m6_yearbook": {
     "m": "M6",
@@ -98564,8 +98564,8 @@
     "when": {
      "dayFrom": 4
     },
-    "text": "The library's yearbook shelf runs eleven volumes in green cloth. Volume three is thinner than the others. The Umbra House pages are there — smoke-gray collars, a house photo on the ridge, thirty-one faces — but four portraits and one staff photograph have been cut out with a blade, cleanly, and the captions under the holes blacked. On the staff page the remaining caption fragment reads: '—nder Hale, Archaeology, Housemaster'.",
-    "journal": "The yearbook from nine years ago has four Umbra students and one staff member — a Hale — cut out."
+    "text": "The library's yearbook shelf runs eleven volumes in green cloth. Volume three is thinner than the others. The Umbra House pages are there — black collars, a house photo on the ridge, thirty-one faces — but eight portraits in the front row and one staff photograph have been cut out with a blade, cleanly, and the captions under the holes blacked. On the staff page the remaining caption fragment reads: '—nder Hale, Archaeology, Housemaster'. Nine.",
+    "journal": "The yearbook from nine years ago has eight Umbra students and one staff member — a Hale — cut out."
    },
    "c_m6_rollcall": {
     "m": "M6",
@@ -98594,7 +98594,7 @@
     "when": {
      "dayFrom": 4
     },
-    "text": "The bound Caldera Courier for the year nine years back: four issues have been taken out at the fold with a blade. The index at the front was not touched. It still lists their headlines: 'Prof. Hale to address assembly' · 'House cup: Umbra take the stone table' · 'Umbra expedition delayed by weather' · 'Notice from the Chancellor's office'.",
+    "text": "The bound Caldera Courier for the year nine years back: four issues have been taken out at the fold with a blade. The index at the front was not touched. It still lists their headlines: 'Prof. Hale to address assembly' · 'House cup: Umbra take the stone table' · 'Umbra survey party delayed by weather'. No accident is reported anywhere that autumn · 'Notice from the Chancellor's office'.",
     "journal": "The Courier's index still lists four removed issues from nine years ago, among them 'Umbra expedition delayed by weather'."
    },
    "c_m6_charter_note": {
@@ -98637,7 +98637,7 @@
     "when": {
      "dayFrom": 8
     },
-    "text": "Not the ring at his belt, which opens the campus: just inside the lighthouse door, on its own nail, hangs a second, bigger iron ring: a dozen keys, old and dull — and two that are not. One is brass, polished bright by handling, with a paper tag: 9. The other is not metal at all: a short black key of stone, square in section, that looks as if it would fit nothing made in the last thousand years. Silas sees you looking and moves, without hurry, to stand between you and the ring. \"Them's for a building that's shut,\" he says. \"I oil the locks. A shut thing should still be looked after.\" He does not say what the stone one is for.",
+    "text": "Not the ring at his belt, which opens the campus: just inside the lighthouse door, on its own nail, hangs a second, bigger iron ring: a dozen keys, old and dull — and two that are not. One is brass, polished bright by handling, with a paper tag: 9. The other is not metal at all: a short black key of stone, square in section, that looks as if it would fit nothing made in the last thousand years. Silas sees you looking and moves, without hurry, to stand between you and the ring. \"Them's for the house on the ridge,\" he says. \"The crew's got the outside. The inside's locked, and the locks are mine.\" He does not say what the stone one is for.",
     "journal": "Silas keeps the keys to Umbra House on an iron ring. The key tagged 9 is worn from use; one key is made of black stone."
    },
    "c_m6_room9_lock": {
@@ -98654,7 +98654,7 @@
       "umbra_entered"
      ]
     },
-    "text": "Inside, Umbra House is a held breath: an October nine years gone. Mugs on the common-room table with a black crust in them. Jackets with smoke-gray collars on their hooks. A kitchen rota with one name on it. A wall calendar stopped at THURSDAY 13, October, with nothing written in the square. A wall calendar stopped at THURSDAY 13, October, with nothing written in the square. A duel left mid-turn on a stone table under nine years of dust. Upstairs every door stands open — except the one at the end of the corridor. It has its own lock. Someone has pressed a hand flat against the wood at head height so often the varnish is worn pale.",
+    "text": "Inside, behind the scaffolding, Umbra House is a held breath: an October nine years gone. Mugs on the common-room table with a black crust in them. Jackets with black collars on their hooks. A kitchen rota with one name on it. A wall calendar stopped at THURSDAY 13, October, with nothing written in the square. A duel left mid-turn on a stone table under nine years of dust. Upstairs every door stands open — except the one at the end of the corridor. It has its own lock. Someone has pressed a hand flat against the wood at head height so often the varnish is worn pale.",
     "journal": "Umbra House was abandoned mid-life. The housemaster's study, room 9, is locked."
    },
    "c_m6_pages": {
@@ -98705,8 +98705,8 @@
       "josie_confided"
      ]
     },
-    "text": "After closing, Josie pours two and takes an old red jacket down from behind the bottles — the collar smoke-gray, Umbra's, the embroidery gone pale. \"Four of them came up the ridge about sunset, holding on to each other. Dara kept saying 'he's flat, he's flat, he looked at me and he's flat.' They rowed them out to Gull Rock for two nights so nobody would hear them, and then the ferry. And at midnight I'm at my window and Kaboom goes up the ridge path by himself — no torch, walking like he knew the way blind. He came back down at first light.\" She drinks. \"He went up a man of sixty-five. I swear to you he came down old.\"",
-    "journal": "Josie saw four Umbra students return raving nine years ago ('he's flat'), and saw Chuck go up to the ruins alone that night."
+    "text": "After closing, Josie pours two and takes an old red jacket down from behind the bottles — the collar black, Umbra's, the embroidery gone pale. \"Nine of them went up the ridge about sunset. Packs, lamps. Dara turned round at the bend and waved at my window.\" She drinks. \"At midnight Kaboom goes up the same path by himself — no torch, walking like he knew the way blind. Before it's light, Ashdown comes down. On her own. Hand wrapped in a shirt.\" A long pause. \"Nobody else. Not then, not since. And it wasn't a cave, kid. Nobody digs out of a cave and walks down a garden path.\"",
+    "journal": "Josie saw Hale and eight Umbra students go up the ridge nine years ago, Chuck follow alone at midnight, and only Ashdown come back down, bleeding."
    },
    "c_m6_islet_hut": {
     "m": "M6",
@@ -98720,8 +98720,8 @@
       "islet_seen"
      ]
     },
-    "text": "The ruined hut on Gull Rock still has one bunk frame and most of its plaster. Low on the wall by the bunk, where a person lying down could reach, four pairs of initials have been scratched with a pin, small and careful, one of them 'D.O.' Beside them, two short strokes, the way you would count nights.",
-    "journal": "In the hut on Gull Rock, four pairs of initials and two counted strokes are scratched low on the wall by the bunk."
+    "text": "The ruined hut on Gull Rock still has one bunk frame and most of its plaster. Low on the wall by the bunk, where a person lying down could reach, nine pairs of initials have been scratched with a pin in a neat block, the way a team signs something before a match: 'D.O.' among them, and at the top, bigger and steadier, 'A.H.' Beside them, two short strokes, the way you would count days.",
+    "journal": "In the hut on Gull Rock, nine pairs of initials (D.O., A.H.) and two counted strokes are scratched low on the wall by the bunk."
    },
    "c_m6_islet_grid": {
     "m": "M6",
@@ -98735,8 +98735,8 @@
       "islet_seen"
      ]
     },
-    "text": "Behind the bunk frame, once you know to pull it out from the wall: someone has scratched a grid of small squares with a fingernail or a pin — row after row, pressed harder toward the end — and under it, four times, in four different hands: 'he is still in the game'.",
-    "journal": "Behind the bunk in the Gull Rock hut: a grid of squares and the words 'he is still in the game', in four hands."
+    "text": "Behind the bunk frame, once you know to pull it out from the wall: someone has scratched a doorway with a pin, an arch with steps going down into it, and under it, nine times, in nine different hands: 'see you on the other side'.",
+    "journal": "Behind the bunk in the Gull Rock hut: a scratched doorway and 'see you on the other side', in nine hands."
    },
    "c_m6_vicar_file": {
     "m": "M6",
@@ -98749,8 +98749,8 @@
     "when": {
      "dayFrom": 61
     },
-    "text": "The Chancellor's cabinet has one drawer with a second lock. The tab on the folder at the front is typed UMBRA — STRUCTURAL. The folder is thick. An engineer's report would be ten pages. What sticks out of the top is not a report: it is the corner of a ferry manifest, four names ruled through in red, and a sheet headed 'Settlement — in consideration of silence'.",
-    "journal": "The Chancellor keeps a locked file on Umbra House containing a ferry manifest with four names and a silence settlement."
+    "text": "The Chancellor's cabinet has one drawer with a second lock. The tab on the folder at the front is typed UMBRA — STRUCTURAL. The folder is thick. An engineer's report would be ten pages. What sticks out of the top is not a report: it is a list of nine names, Hale's first, each with a figure beside it, under the heading 'Settlement — in consideration of silence', and behind it the Saturday ferry manifest with four more names ticked in red.",
+    "journal": "The Chancellor keeps a locked file on Umbra House: nine names with settlement figures, 'in consideration of silence', and the Saturday ferry manifest."
    },
    "c_m6_payments": {
     "m": "M6",
@@ -101457,7 +101457,7 @@
     ],
     "solvedBy": [],
     "minimal": [],
-    "clues": "OPEN (the Act 1 Umbra scenes, 56-59-arc1-*.js, are to be rebuilt completely)."
+    "clues": "Act 1 (56-59-arc1-*.js, adapted to canon v2 on 8.12.2026): c_m6_no_damage (scaffolding on a house with no damage), c_m6_yearbook (eight students and the housemaster cut out), c_m6_courier (survey party delayed by weather, no accident ever printed), c_m6_rollcall, c_m6_charter_note, c_m6_viktor_journal ('Tomorrow, the crossing. Imogen will keep the time'), c_m6_silas_keys, c_m6_islet_hut (nine pairs of initials, D.O. and A.H.), pawnbroker (the four last Umbras on the Saturday boat). Later acts: c_m6_josie_night (nine went up, only Ashdown came down), c_m6_vicar_file. Chuck's recruiting scenes are OPEN."
    },
    {
     "id": "M7",
@@ -102631,7 +102631,7 @@
     "public": "The Mulligan needs glasses collected on market nights. The owner used to be a student and does not talk about it.",
     "steps": [
      "Three Evening shifts washing glasses (22 SC each).",
-     "Notice the jacket with the smoke-gray collar behind the bottles; do not ask on the same night.",
+     "Notice the jacket with the black collar behind the bottles; do not ask on the same night.",
      "Walk her to the end of the harbor wall after closing; she tells it (set josie_confided; c_m6_josie_night) — not before Day 50 by default, unless Rowan arrives with something from room 9.",
      "Later, bring her a truth in return — the pages, or the Trespasser tile. She closes the bar for a night for the first time in six years."
     ],
@@ -103114,7 +103114,7 @@
     "public": "There is something built on the very top of the mountain. It is a long way up.",
     "steps": [
      "A full-day climb by the rim trail (leave at Morning, back at Night).",
-     "The shrine and its block (c_m8_shrine_stars). Set shrine_seen. Others have left offerings: a coin, a card, a smoke-gray ribbon.",
+     "The shrine and its block (c_m8_shrine_stars). Set shrine_seen. Others have left offerings: a coin, a card, a black ribbon.",
      "From Day 27: the tile has moved (c_m8_shrine_tile); looking straight down the north slope, the crater, like a pupil.",
      "GM: a Charter challenge spoken aloud with a hand on this block is heard by the Guest wherever it is (see GUEST.finale.summons)."
     ],
@@ -103185,7 +103185,7 @@
     "steps": [
      "See the door (c_m6_room9_lock).",
      "Open it with key 9 (silas_keys) or lift it off its hinges.",
-     "The study: the pinned map (thread from campus to the ruins field to a point inside the mountain — the first reliable route to the Gate; set gate_found, never before Day 27), the child's drawing, the camp bed, the wardrobe with a housemaster's black jacket, smoke-gray collar.",
+     "The study: the pinned map (thread from campus to the ruins field to a point inside the mountain — the first reliable route to the Gate; set gate_found, never before Day 27), the child's drawing, the camp bed, the wardrobe with a housemaster's black jacket, black collar.",
      "From Day 45, or earlier on Ashdown's hint: the lamp (c_m6_pages; set pages_found).",
      "On the window sill, in the dust, the prints of two elbows: someone has been coming here to look out. (Silas. He says the professor liked the view to be used.)"
     ],
@@ -104575,7 +104575,7 @@
     "dayFrom": 2,
     "source": "cafeteria",
     "truth": "half",
-    "text": "Umbra House is haunted. A whole class vanished. (Four students were sent home; one professor did not come back.)"
+    "text": "Umbra House is haunted. A whole class vanished. (Nine never came back: Professor Hale and eight students. Nobody came back.)"
    },
    {
     "id": "r05",
@@ -104666,7 +104666,7 @@
     "dayFrom": 14,
     "source": "town",
     "truth": "true",
-    "text": "Josie at the Mulligan used to wear a smoke-gray collar up at the school. Don't bring it up."
+    "text": "Josie at the Mulligan used to wear a black collar up at the school. Don't bring it up."
    },
    {
     "id": "r18",
@@ -105260,7 +105260,7 @@
     "slot": "Morning",
     "place": "lecture_hall",
     "title": "Orientation",
-    "gm": "The Chancellor's welcome, the Charter signed by every first-year (nobody reads it; Noor does). Chuck's first story. Umbra House pointed out from the quad as 'closed, keep off'.",
+    "gm": "The Chancellor's welcome, the Charter signed by every first-year (nobody reads it; Noor does). Chuck's first story. Umbra House pointed out from the quad: shut nine years, under scaffolding since the summer, building site, keep off.",
     "when": {},
     "effects": {
      "flags": []

@@ -257,6 +257,7 @@ scene("umb_teobalt_list", {
     SAY("teobalt", `"Not a thin one. Not a missing one with a card where it ought to be. Nothing at all. As if it weren't on the campus."`),
     SAY("teobalt", `"But in the grounds budget, there's a line." He turns a sheet so you can read it: RIDGE PROPERTY — LOCKS AND PAINT. "Every year."`),
     SAY("teobalt", `"Nine years of locks and paint, Vance. On a house that nobody may go into."`),
+    SAY("teobalt", `"And this year, under it, a new line in different ink. RESTORATION WORKS. No figure. Just: to be met by the Founder, personally." He lets that sit. "The scaffolding has no file either."`),
     LEARN("teobalt_x_no_umbra_file"),
     W_((s) => V(s, "or_umbra_pick") === "rarity", SAY("teobalt", `"You asked the right question on Tuesday, on the tour. Why name a house after the top of the table and then shut it." He writes. "I've been asking it since."`)),
     { text: "He writes it on his list: a separate sheet, folded behind everything else in the box file. The list is long, you can see that much. This isn't near the top of it." },
@@ -269,7 +270,7 @@ scene("umb_teobalt_list", {
         AFF("teobalt", 1, "Asked the useful question") ] },
       { text: "\"Who does the painting?\"", steps: [
         ME(`"Who does the painting?"`),
-        SAY("teobalt", `"Nobody, so far as I can find. I asked the grounds crew. One of them said, and I quote, 'Not my ridge.'"`),
+        SAY("teobalt", `"This year, a crew off the mainland. The eight years before that? Nobody, so far as I can find. I asked our grounds crew. One of them said, and I quote, 'Not my ridge.'"`),
         SAY("teobalt", `"The locks, though." He taps the line. "Somebody is buying oil for the locks."`) ] },
       { text: "\"Leave it, Teobalt.\"", steps: [
         ME(`"Leave it, Teobalt."`),
@@ -397,8 +398,9 @@ scene("umb_scullery", {
     ME(`"Nothing rattles."`),
     { bg: "umbra_house" },
     { time: 40 },
-    { text: "Forty minutes up, the pines give way to jungle, and then, all at once, to a clearing on the ridge, and there it is: three stories of dark stone against the stars, the slate roof ruled straight across the sky." },
-    { text: "Close to, the boards on the windows are nailed in neat, level rows. The walls stand plumb. On the second floor, between two boards, a curtain is still tied back, as if somebody meant to open the window in the morning." },
+    { text: "Forty minutes up, the pines give way to jungle, and then, all at once, to a clearing on the ridge, and there it is: three stories of dark stone against the stars, the slate roof ruled straight across the sky, and the scaffolding up its south front like a cage of black sticks." },
+    { text: "The crew's things are where they left them at three: a mixer under a tarp, paint tins stacked by the steel fence, a radio on a plank. On the north side, where nobody has put a scaffold yet, the boards on the windows are nailed in neat, level rows." },
+    { text: "The walls stand plumb. On the second floor, between two boards, a curtain is still tied back, as if somebody meant to open the window in the morning." },
     { text: "Crickets all over the ridge. An owl somewhere downhill, asking the same question twice. The house sits in the middle of the noise and adds nothing to it, the way stone houses don't." },
     { text: "On the north side of the fence Viktor kneels by a post. A square of chain-link there has been cut and closed again with green garden wire. He untwists it like a man opening a parcel he has opened before." },
     W_(F("umb_fence_cut_seen"), { think: "The mended place in the fence. You found it by daylight and wondered who. Of course it was him." }),
@@ -435,6 +437,7 @@ scene("umb_scullery", {
     SAY("viktor", `"Touch nothing that moves." Low. "Look at anything you like."`),
     { bg: "umbra_kitchen" },
     { text: "Through the kitchen into the house, and within ten steps you understand what whoever boarded it up must have understood too: nothing here is broken. The floors are level. The plaster is whole. The doors hang true." },
+    { think: "And the men outside haven't been in. There's scaffolding on every wall and not one bootprint in this dust." },
     { think: "Structural damage. You've lived in buildings with more damage than this. You've lived above one." },
     { text: "It isn't damage. It's a pause. An October nine years gone, held exactly where somebody let go of it." },
     { label: "rooms" },
@@ -468,8 +471,8 @@ scene("umb_scullery", {
       { text: "The coat hooks in the hall.", when: NF("umb_sc_h"), steps: [
         { flag: "umb_sc_h" },
         { bg: "umbra_hall" },
-        { text: "Rows of coat hooks down both sides of the hall, and on the hooks, jackets: red, gold, black, all three majors, all with the same smoke-gray collar. Here and there a scarf. Boots under them, toes together." },
-        { text: "Your own collar is gray. Theirs are almost the same. Almost. Theirs are darker, like smoke, like the gray of a fire somebody has just put out." },
+        { text: "Rows of coat hooks down both sides of the hall, and on the hooks, jackets: red, gold, black, all three majors, all with the same black collar. Here and there a scarf. Boots under them, toes together." },
+        { text: "Your own collar is gray. Theirs are black, every one, the black the rumor promises the new Umbras: nine years of dust on it, and it's still the darkest thing in the hall." },
         { think: "You find you've put a hand up to your own collar without meaning to." },
         { choice: [
           { text: "Take one of the jackets down.", steps: [
@@ -591,7 +594,8 @@ scene("umb_ed_two", {
     SAY("ed", `"Only EVENS." Still wounded by it.`),
     { bg: "umbra_house" },
     { time: 35 },
-    { text: "By daylight the ridge path is just a path: steep, pine-needled, then jungle, then the clearing. Umbra House sits in it with its boards and its chain-link and its rusted signs, looking far less like a ghost story than it does from the Quad." },
+    { text: "By daylight the ridge path is just a path: steep, pine-needled, then jungle, then the clearing." },
+    { text: "Umbra House sits in it with its scaffolding and its new steel fence panels and one old rusted notice, looking far less mysterious than it does from the Quad: a building site, with the builders gone home at three." },
     SAY("trixie", `"Oh, hello, darling!" To a beetle the size of her thumb, green as enamel, on a fence post. "Look at you. Look at your little legs."`),
     SAY("ed", `"Is it dangerous?" With real hope. A beat. "The house, I mean. Not the beetle."`),
     { text: "Ed sets off along the fence at a jog, rattling nothing, which for Ed is an act of great restraint. On the north side, by a post, he stops dead." },
@@ -624,7 +628,7 @@ scene("umb_ed_two", {
             { show: "silas" },
             { text: "[[silas|An old man in a cap]] stands at the edge of the clearing with an oil can in one hand and a rag in the other, looking not at Ed but at the wire." },
             SAY("ed", `"Thank you!" Sincerely, from inside the fence. "Sorry! Coming OUT!"`),
-            SAY("silas", `"Twist it back the way you found it." He waits until Ed has. "Now go down, the lot of you. It's a shut house."`),
+            SAY("silas", `"Twist it back the way you found it." He waits until Ed has. "Now go down, the lot of you. It's a building site, and it's shut."`),
             { text: "He doesn't move until you've all gone past him. When you look back from the trees, he's oiling the padlock on the gate, slowly, and not looking up at the house at all." },
             { flag: "umb_ed_silas" }, AFF("silas", -1, "Egged a boy through his fence"),
             W_(OR(TRUST, F("umb_rope_held")), AFF("viktor", -2, "Led Ed to the gap in the fence")) ] }
@@ -666,6 +670,7 @@ scene("umb_noor_note", {
     SAY("noor", `"And 'called'." She taps the word. "In the Charter, to call somebody is to challenge them. Somebody thought a student might be challenged to go up there."`),
     SAY("junho", `"An observation: that's a strange rule to need."`),
     SAY("noor", `"Not really." She closes the old booklet. "Dares. Schools have always had dares. An empty house on a hill is a dare with a roof on."`),
+    SAY("noor", `"And this term there's scaffolding on it." Even. "Nobody has amended the note. I asked at the desk."`),
     LEARN("noor_x_article4_note"), WITNESS(["junho"], "noor_x_article4_note"),
     { choice: [
       { text: "\"The third year. That's nine years ago.\"", steps: [
@@ -703,6 +708,7 @@ scene("umb_gw_invite", {
       { text: "\"I'll be there.\"", steps: [ ME(`"I'll be there."`), SAY("nathan", `"YES. Bring a blanket. Bring two. One for the ghost."`) ] }
     ] },
     SAY("nathan", `"Everybody's coming. Sammy. Trixie. Tomi. Ed. Fiona says she's not coming, so she's coming. People have SEEN it, Rowan. A light. Up at Umbra. At NIGHT."`),
+    SAY("nathan", `"Not the builders. The builders go home at THREE. I checked. I asked one. He said 'Go away, kid,' which is what you'd say if you were hiding a GHOST."`),
     { time: 5 }
   ]
 });
@@ -756,7 +762,7 @@ scene("umb_ghost_watch", {
     SAY("trixie", `"I'm allowed."`),
     SAY("ed", `"Viktor wouldn't come. He says ghosts are just weather." A pause. "Then he went out. Probably to look at some weather."`),
     { run: (s) => { if (s.minutes < HM(22, 40)) s.minutes = HM(22, 40); } },
-    { text: "Twenty to eleven. Up on the ridge, against the black block of the house, a small light comes on. Not a window: a thin line between two boards, low down." },
+    { text: "Twenty to eleven. Up on the ridge, against the black block of the house and the thin black lattice of its scaffolding, a small light comes on. Not a window: a thin line between two boards, low down, on the side the builders haven't reached." },
     { text: "It goes out. It comes on again one window along. Then the next. Slow. Patient. Moving through the ground floor of Umbra House from window to window." },
     { text: "Trixie makes a small noise, like a kettle being polite about it." },
     SAY("sammy", `"It moves like it's looking for something." In his ordinary voice, too surprised to do the other one.`),

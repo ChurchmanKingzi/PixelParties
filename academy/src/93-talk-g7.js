@@ -325,7 +325,7 @@ const CHAT = {
     "\"Gossip's currency. I give fair change.\"",
     "\"The Judge Circle's Mondays at seven, up the hill. I come up for it. Say hi.\"",
     "\"Say hello before you ask a price. That's the whole secret.\"",
-    { when: (s) => s.day >= 14, t: "\"Free gossip, since you say hello first: Josie at the Mulligan used to wear a smoke-gray collar. Up the hill, years back.\" A slow look. \"Don't bring it up. That part's free too.\"" },
+    { when: (s) => s.day >= 14, t: "\"Free gossip, since you say hello first: Josie at the Mulligan used to wear a black collar. Up the hill, years back.\" A slow look. \"Don't bring it up. That part's free too.\"" },
     { when: ON(/^town_north__2$/), t: "\"Hot in here. Dex won't open the back door. 'Sea air warps foils.' He's right. I'm still hot.\"" },
   ],
   josie: [
