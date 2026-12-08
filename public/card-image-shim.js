@@ -107,23 +107,25 @@
     // `&stempel=1`: die Basiskarte behaelt ihren gedruckten Rarity-Stempel (nur fuer Bilder OHNE Rarity-Ebene, z. B. der Kartenwurf). Mit `?rar=` allein
     // fehlt der Stempel auf der Karte — die Rarity-Ebene (rarity-fx.js) malt ihn selbst; zwei Zeichen uebereinander gaebe Geisterbilder.
     const stempel = !!rar && /(?:^|&)stempel=1(?:&|$)/.test(query);
+    // `&scroll=1`: der Spell als grauer „<Spell> Scroll Token" (Tushu): Kunst des Spells auf dem Token-Rahmen, ohne Werte (siehe CardRender.renderCard, `o.scroll`)
+    const scroll = /(?:^|&)scroll=1(?:&|$)/.test(query);
     path = path.split(/[?#]/)[0];
     if (!path.startsWith('/cards/') || path.startsWith('/cards/effects/')) return null;
     let rel;
     try { rel = decodeURIComponent(path.slice(7)); } catch (e) { return null; }
     if (!/\.(png|webp|jpe?g)$/i.test(rel)) return null;
     const stem = rel.replace(/\.[a-z]+$/i, '');
-    const sfx = variantKey({ ohne, lv, lvh, kost, stufe, rahmen, rar, stempel });
+    const sfx = variantKey({ ohne, lv, lvh, kost, stufe, rahmen, rar, stempel, scroll });
     if (stem.startsWith('skins/')) {
       const file = stem.replace(/^skins\/(?:unlockable\/)?/, '');
-      return { kind: 'skin', stem: file, ohne, lv, lvh, kost, stufe, rahmen, rar, stempel, id: 'skin:' + file + sfx };
+      return { kind: 'skin', stem: file, ohne, lv, lvh, kost, stufe, rahmen, rar, stempel, scroll, id: 'skin:' + file + sfx };
     }
     if (stem.includes('/')) return null;
-    return { kind: 'card', stem, ohne, lv, lvh, kost, stufe, rahmen, rar, stempel, id: 'card:' + stem + sfx };
+    return { kind: 'card', stem, ohne, lv, lvh, kost, stufe, rahmen, rar, stempel, scroll, id: 'card:' + stem + sfx };
   }
   /** Die Variante als Anhang der Karten-ID: `|o=hp,atk|l=2|k=3` (leer ohne Variante). */
   function variantKey(v) {
-    return (v.ohne ? '|o=' + v.ohne : '') + (v.lv != null ? '|l=' + v.lv : '') + (v.lvh ? '|u=1' : '') + (v.kost != null ? '|k=' + v.kost : '') + (v.stufe != null ? '|s=' + v.stufe : '') + (v.rahmen != null ? '|r=' + v.rahmen : '') + (v.rar ? '|q=' + v.rar : '') + (v.stempel ? '|t=1' : '');
+    return (v.ohne ? '|o=' + v.ohne : '') + (v.lv != null ? '|l=' + v.lv : '') + (v.lvh ? '|u=1' : '') + (v.kost != null ? '|k=' + v.kost : '') + (v.stufe != null ? '|s=' + v.stufe : '') + (v.rahmen != null ? '|r=' + v.rahmen : '') + (v.rar ? '|q=' + v.rar : '') + (v.stempel ? '|t=1' : '') + (v.scroll ? '|c=1' : '');
   }
   /** Karten-ID (`card:Stem` / `skin:Stem`, optional mit Variante) -> wie `parse`; fuer das Vorwaermen aus der gemerkten Liste. */
   function fromId(id) {
@@ -138,6 +140,7 @@
       else if (t.startsWith('r=')) m.rahmen = parseInt(t.slice(2), 10);
       else if (t.startsWith('q=')) m.rar = t.slice(2);
       else if (t === 't=1') m.stempel = true;
+      else if (t === 'c=1') m.scroll = true;
     }
     return m;
   }
@@ -186,6 +189,7 @@
       if (m.kost != null) opts.kost = m.kost;
       if (m.stufe != null) opts.stufe = m.stufe;
       if (m.rar) { opts.rarity = m.rar; if (!m.stempel) opts.noStamp = true; }
+      if (m.scroll) opts.scroll = true;
       let cv = await CardRender.renderCard(r.card, Object.keys(opts).length ? opts : null);
       if (!cv) return null;
       // Rang-Rahmen (Duplikate): fest in die Karte einbacken (public/rank-frames.js); ohne den Generator bleibt die Karte rahmenlos

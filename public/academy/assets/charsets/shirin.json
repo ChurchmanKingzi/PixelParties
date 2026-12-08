@@ -1,0 +1,31 @@
+{
+ "name": "shirin",
+ "sheet": "shirin.png",
+ "frameWidth": 14,
+ "frameHeight": 30,
+ "frames": 8,
+ "layout": "horizontal",
+ "axisX": 7.0,
+ "directions": [
+  "S",
+  "SE",
+  "E",
+  "NE",
+  "N",
+  "NW",
+  "W",
+  "SW"
+ ],
+ "directionNames": {
+  "S": "vorne",
+  "SE": "vorne-rechts",
+  "E": "rechts",
+  "NE": "hinten-rechts",
+  "N": "hinten",
+  "NW": "hinten-links",
+  "W": "links",
+  "SW": "vorne-links"
+ },
+ "degreesPerFrame": 45,
+ "note": "Richtung = wohin sie schaut; S = zur Kamera (Original-Frame shirin.png, 14x30). Reihenfolge = Drehung im Kreis. Overworld-Sprite, Drehachse x=7."
+}

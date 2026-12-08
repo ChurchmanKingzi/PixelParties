@@ -127,7 +127,8 @@ TALK("dunstan", {
       LEARN("dunstan_dislike_1"), DOWN("dunstan", "Suggested plywood")]),
     TOPIC("dunstan_cup", "\"What happened at the Harbor Cup?\"", [
       { text: (s) => FL(s).ws_launched ? "Dunstan puts his mug down. For a long time he looks at the empty slip and not at you." : "Dunstan puts the chisel down. For a long time he looks at the half-built boat and not at you." },
-      Du("\"Four games in one night. Ox first; he sold me my own Creatures back, one at a time, at auction. Hob told me a story about a shark the whole game, and I listened. Constance didn't say a word, and I lost. Ezekiel...\" He shakes his head. \"Ezekiel played like he had all the time in the world. He has. They all wait for him up there.\""),
+      Du("\"Four games in one night. Ox first; he sold me my own Creatures back, one at a time, at auction. Hob told me a story about a shark the whole game, and I listened. Constance didn't say a word, and I lost.\""),
+      Du("\"Ezekiel...\" He shakes his head. \"Ezekiel played like he had all the time in the world. He has. They all wait for him up there.\""),
       Du("\"I stood on this slip at two in the morning and swore. Not a nail. And I kept it, and the boat stopped, and I told everybody good wood takes time.\" A grim little smile. \"It's pride. With a pencil behind its ear.\""),
       LEARN("dunstan_secret", "dunstan_fear"), AFF("dunstan", 2, "Heard the truth about the Harbor Cup"),
       NOTE("dunstan", "Lost four games at the Harbor Cup twelve years ago (Ox, Hob, Constance, Ezekiel) and swore off their materials. The boat stopped because of it.")],

@@ -43,6 +43,7 @@
 //   verteilen sich um `around`) -> Promise bei Ankunft; cutCam([tx, ty] | id, { snap, max }) fährt die Kamera (Id = ihr folgen) -> Promise;
 //   cutArea(map, { ids, from: 'N'|'S'|'W'|'E', toward, at, cam, dark }) Gebietswechsel mit Bayer-Blende, die Gruppe steht am Eingang;
 //   cutLook(map, from, to) zeigt ein anderes Gebiet ohne Helden (Kamerafahrt from -> to), cutLookBack() kehrt zurück; cutFade(bool);
+//   cutAnchor(id) Figur, der die Kamera standardmäßig folgt (sonst Rowan; spricht jemand außerhalb des Bildes, fährt sie zu ihm);
 //   cutSpeaker(id) Pfeil über der sprechenden Figur; cutFace(id, ±1); cutWhere(id) -> [map, tx, ty]; cutHurry() vierfaches Tempo;
 //   cutFinish() alles sofort ans Ziel; cutActive, cutBusy.
 (function () {
@@ -52,9 +53,9 @@
 .cm-root canvas.cm-view{image-rendering:pixelated;display:block;position:absolute;left:0;top:0}
 .cm-fade{position:absolute;inset:0;background:#0d0b14;pointer-events:none}
 .cm-area{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-family:"Pixelify Sans","Courier New",monospace;font-size:24px;color:#e8c170;background:#08060d;border:2px solid #e8c170;box-shadow:4px 4px 0 #000;padding:4px 18px;white-space:nowrap;pointer-events:none;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
-.cm-say{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(640px,calc(100% - 24px));background:#1a1626;border:3px solid #e8c170;box-shadow:0 0 0 3px #000,6px 6px 0 3px #000;padding:8px 14px 10px;font-family:"VT323","Courier New",monospace;font-size:22px;line-height:1.15;color:#ece6f5;cursor:pointer}
-.cm-say b{display:block;font-family:"Pixelify Sans","Courier New",monospace;font-size:15px;color:#e8c170;font-weight:600;margin-bottom:2px}
-.cm-say i{display:block;font-style:normal;color:#a79fc0;font-size:16px;text-align:right;margin-top:2px}
+.cm-say{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));background:#1a1626;border:3px solid #e8c170;box-shadow:0 0 0 3px #000,6px 6px 0 3px #000;padding:8px 14px 10px;font-family:"VT323","Courier New",monospace;font-size:27px;line-height:1.15;color:#ece6f5;cursor:pointer}
+.cm-say b{display:block;font-family:"Pixelify Sans","Courier New",monospace;font-size:18px;color:#e8c170;font-weight:600;margin-bottom:2px}
+.cm-say i{display:block;font-style:normal;color:#a79fc0;font-size:19px;text-align:right;margin-top:2px}
 .cm-tip{position:absolute;font-family:"Pixelify Sans","Courier New",monospace;font-size:13px;color:#141020;background:#e8c170;border:2px solid #141020;padding:0 6px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-100%)}
 .cm-mapbtn{position:absolute;right:12px;top:12px;font-family:"Pixelify Sans","Courier New",monospace;font-size:14px;color:#ece6f5;background:#262038;border:2px solid #4a3f6b;padding:4px 10px;cursor:pointer;box-shadow:0 3px 0 #000}
 .cm-map{position:absolute;inset:0;background:#000c;display:grid;place-items:center;padding:16px}
@@ -84,6 +85,31 @@
     w_townhall: 'Lost cats, a choir rota and tear-off slips for odd jobs.'
   };
   const LOOK = [
+    // Sal's Barbershop (room town_north__4, sprites from tools/mapgen/w5_salon.py). The cell of the barber chair i_salon_chair
+    // is named by the room itself in world.json (spot `salon_chair`); the hairstyle menu (salon.js) reads it there and hangs on
+    // that cell as a spot provider, the way cards-ui.js does it for the shop counters. This text is only the fallback.
+    // A spot on an object goes before its look text (see targets()).
+    [/^i_salon_chair/, 'A barber chair of red leather on a chrome foot, turned to the room, a cape folded over its arm. The seat is still warm.'],
+    [/^i_salon_seat/, 'A barber chair, pumped up high and waiting for its next customer.'],
+    [/^i_salon_station/, 'A tall mirror with a row of bulbs, and under it combs, scissors, a shaving brush and a mug of lather.'],
+    [/^i_salon_wash/, 'A wash basin with a reclining chair. The towel on the rim is folded in thirds.'],
+    [/^i_salon_dryer/, 'A hood dryer on a stand. It hums even when it is switched off.'],
+    [/^i_salon_shelf/, 'Bottles of tonic and pomade, and tubes of hair color sorted from fair to jet black.'],
+    [/^i_salon_counter/, 'The counter: a till, a brass bell and an appointment book in pencil.'],
+    [/^i_salon_bench|^i_salon_mags/, 'The waiting bench, with a stack of magazines read soft at the corners.'],
+    [/^i_salon_trolley/, 'A trolley of clippers, clips and combs, everything in its tray.'],
+    [/^i_salon_broom|^i_salon_hair/, 'Hair clippings, and a broom that is never far from them.'],
+    [/^i_salon_stool/, 'A round stool on a chrome column. It spins a little too easily.'],
+    [/^i_salon_bin/, 'A wire basket of paper strips and yesterday\'s newspaper.'],
+    [/^i_salon_umbrellas/, 'A brass stand with two umbrellas and a walking stick nobody has come back for.'],
+    [/^i_salon_towels/, 'A hamper of rolled towels, still warm.'],
+    [/^i_hang_salon_shelf/, 'Three cups for the best shave in town, and a radio turned down low.'],
+    [/^i_hang_salon_prices/, 'The price board, in chalk: cuts on the left, colors on the right.'],
+    [/^i_hang_salon_holder/, 'A hair dryer hanging in its ring by the socket.'],
+    [/^i_hang_salon_styles/, 'A poster of hairstyles, numbered. Somebody has circled number four.'],
+    [/^i_hang_salon_colors/, 'A color chart: little squares of every shade the shop can mix.'],
+    [/^i_win_salon/, 'The shop window. Outside, Main Street goes about its day.'],
+    [/^p5_barberpole/, 'A barber pole, red, white and blue. The stripes climb and never arrive.'],
     [/^i_x(loom|spinning|sewing)/, 'Thread, treadle and a half-finished length of cloth. Somebody works here every day.'],
     [/^i_x(forge|anvil|bellows|grindstone)/, 'Soot, scale and the smell of hot iron.'],
     [/^i_x(bench|lathe|sawhorse|toolchest)/, 'Shavings on the floor and every tool hung back in its place.'],
@@ -336,18 +362,24 @@
     // Placements are remembered per person and request, so a list that only changes in looks (an alert blinking) moves nobody.
     const placeMemo = new Map();
     function setPeople(list) {
+      people = placeList(list);
+      // never stand on the player
+      for (const p of people) if (A && p.map === A.id && Math.abs(p.x - P.x) < 9 && Math.abs(p.y - P.y) < 7) { for (const [dx, dy] of [[0, 16], [16, 0], [-16, 0], [0, -16], [16, 16], [-16, 16]]) if (!hitIn(A, P.x + dx, P.y + dy)) { P.x += dx; P.y += dy; break; } }
+    }
+    // die Plätze für eine Liste ausrechnen (gemerkt je Person und Anfrage, s. o.), ohne jemanden hinzustellen; who: Sprite der Person
+    function placeList(list) {
       const taken = new Set(), K = (m, x, y) => m + ':' + x + ':' + y;
       const sig = (p) => p.id + '|' + (p.near ? p.near.join(',') : '') + '|' + (p.place || '') + '|' + (p.map || '') + '|' + (p.indoors ? 1 : 0) + '|' + (p.x != null ? p.x + ',' + p.y : '');
       const listSig = (list || []).map(sig).join(';');
       if (placeMemo.has('__list') && placeMemo.get('__list') !== listSig) placeMemo.clear();
       placeMemo.set('__list', listSig);
-      people = (list || []).map((p, i) => {
+      return (list || []).map((p, i) => {
         let map = p.map, x = p.x, y = p.y;
         const spot = p.near && D.maps[p.near[0]] ? p.near : null;                                 // near: [map, tx, ty] — a free cell close to that cell
         const anywhere = !spot && !(p.place && placeOf[p.place]) && p.map && p.x == null && D.maps[p.map];   // { map } alone: somewhere in that room
         if (spot || (p.place && placeOf[p.place]) || anywhere) {
           const memo = placeMemo.get(sig(p));
-          if (memo && !taken.has(K(memo[0], memo[1], memo[2]))) { taken.add(K(memo[0], memo[1], memo[2])); return { id: p.id, name: p.name, sprite: p.sprite, map: memo[0], x: memo[1] * T + 8, y: memo[2] * T + 12, face: i % 2 ? -1 : 1 }; }
+          if (memo && !taken.has(K(memo[0], memo[1], memo[2]))) { taken.add(K(memo[0], memo[1], memo[2])); return { id: p.id, who: p.who, name: p.name, sprite: p.sprite, map: memo[0], x: memo[1] * T + 8, y: memo[2] * T + 12, face: i % 2 ? -1 : 1 }; }
           let [mid, pl] = spot ? [spot[0], { x: spot[1], y: spot[2] }] : anywhere ? [p.map, null] : placeOf[p.place]; const room = spot ? null : anywhere ? p.map : p.indoors ? inner(p.place) : null;
           if (room) { mid = room; const R = area(room); pl = { x: R.w >> 1, y: (R.h >> 1) - 1 }; }   // inside the building: around the middle of the room
           const B = area(mid); map = mid;
@@ -394,10 +426,8 @@
           taken.add(K(mid, found[0], found[1])); placeMemo.set(sig(p), [mid, found[0], found[1]]);
           x = found[0] * T + 8; y = found[1] * T + 12;
         }
-        return map && D.maps[map] ? { id: p.id, name: p.name, sprite: p.sprite, map, x, y, face: i % 2 ? -1 : 1 } : null;
+        return map && D.maps[map] ? { id: p.id, who: p.who, name: p.name, sprite: p.sprite, map, x, y, face: i % 2 ? -1 : 1 } : null;
       }).filter(Boolean);
-      // never stand on the player
-      for (const p of people) if (A && p.map === A.id && Math.abs(p.x - P.x) < 9 && Math.abs(p.y - P.y) < 7) { for (const [dx, dy] of [[0, 16], [16, 0], [-16, 0], [0, -16], [16, 16], [-16, 16]]) if (!hitIn(A, P.x + dx, P.y + dy)) { P.x += dx; P.y += dy; break; } }
     }
 
     // ── input ──
@@ -574,12 +604,25 @@
       }
       return out;
     }
+    const cutVH = () => Math.max(40, Math.round(VH * (1 - (cut.inset || 0))));
     function cutCamWant(pt) {
-      const mw = A.w * T, mh = A.h * T, vh = Math.max(40, Math.round(VH * (1 - (cut.inset || 0))));
+      const mw = A.w * T, mh = A.h * T, vh = cutVH();
       return { x: mw <= VW ? Math.round((mw - VW) / 2) : Math.max(0, Math.min(mw - VW, Math.round(pt[0]) - (VW >> 1))),
         y: mh <= vh ? Math.round((mh - vh) / 2) : Math.max(0, Math.min(mh - vh, Math.round(pt[1]) - 12 - (vh >> 1))) };
     }
-    function cutCamPoint() { const t = cut.camAt; if (Array.isArray(t)) return t; const o = cutObj(t || 'rowan') || cut.me; return [o.x, o.y]; }
+    // Kamera folgt einer Figur (camAt = Id, sonst dem Ankerpunkt cut.anchor, Standard Rowan; in der Campus-Tour Tavita). Spricht jemand,
+    // der vom Anker aus nicht im Bild wäre, fährt sie zu ihm (Spielgestalter 8.12.2026: „die Kamera sollte zu Imara pannen, wenn sie
+    // spricht“) und danach von selbst zurück. Ein fester Punkt (CAM auf eine Zelle) bleibt stehen, auch wenn jemand spricht.
+    function cutCamPoint() {
+      const t = cut.camAt; if (Array.isArray(t)) return t;
+      const id = t || cut.anchor || 'rowan', o = cutObj(id) || cut.me, base = [o.x, o.y];
+      const sp = cut.speaker && cut.speaker !== id ? cutObj(cut.speaker) : null;
+      if (sp && objMap(sp) === A.id && !(sp === cut.me && cut.hideMe)) {
+        const w = cutCamWant(base), vh = cutVH();
+        if (sp.x < w.x + 12 || sp.x > w.x + VW - 12 || sp.y - 30 < w.y || sp.y + 4 > w.y + vh) return [sp.x, sp.y];
+      }
+      return base;
+    }
     function cutStepObj(o) {
       if (o.delay > 0) { o.delay--; o.moving = false; return; }
       if (!o.path || !o.path.length) { o.moving = false; return; }
@@ -673,11 +716,47 @@
       rest.forEach((id, i) => { const c = cells[i] || around; moves.push({ id, to: c, face: c[0] < to[0] ? 1 : c[0] > to[0] ? -1 : 0 }); });
       return moves;
     }
+    // Gruppe mit Leitung vorn (o.front): die Leitung geht ihren Weg, die anderen fädeln an der nächsten Stelle dieses Wegs ein und gehen
+    // ihn im Abstand o.gap (Takte, Standard 5) hinter ihr nach – so überholt niemand, auch nicht bei Umwegen. Am Ziel stellt sich die
+    // Gruppe hinter der Leitung auf (o.around, wenn es hinter ihr liegt, sonst drei Zellen gegen die letzte Gehrichtung) und verlässt den
+    // Weg dort, wo er ihrem Platz am nächsten kommt. Wer dabei weiter vorn startet, wartet, bis er an der Reihe ist.
+    function cutGroupFront(ids, to, o) {
+      const lo = cutObj(ids[0]), a = lo ? area(objMap(lo)) : null;
+      if (!lo || a.id !== A.id) return cutSend(cutFormation(ids, to, o), o);
+      const sp = o.speed || 2, per = T / sp, gap = o.gap == null ? 5 : o.gap, L0 = cellOf(lo);
+      const lp = cutPath(a, L0, to), nodes = [L0].concat(lp.map(q => [(q[0] - 8) / T, (q[1] - 12) / T]));
+      if (!lp.length) return cutSend(cutFormation(ids, to, o), o);
+      const end = nodes[nodes.length - 1], back = nodes[Math.max(0, nodes.length - 5)], dx = end[0] - back[0], dy = end[1] - back[1], n = Math.hypot(dx, dy);
+      const dv = n >= 1 ? [dx / n, dy / n] : null;
+      let around = o.around || [end[0], end[1] + 2];
+      if (dv && ((around[0] - end[0]) * dv[0] + (around[1] - end[1]) * dv[1]) > -1) around = [Math.round(end[0] - dv[0] * 3), Math.round(end[1] - dv[1] * 3)];
+      const ch = (p, q) => Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1]));
+      const fol = [];
+      for (const id of ids.slice(1)) {
+        const ob = cutObj(id); if (!ob) continue;
+        if (ob.map && ob !== cut.me && ob.map !== A.id) continue;
+        const c = cellOf(ob); let j = 0, bd = 1e9; nodes.forEach((q, k) => { const d = ch(q, c); if (d < bd) { bd = d; j = k; } });
+        fol.push({ id, ob, c, j, bd });
+      }
+      fol.sort((x, y) => x.j - y.j || x.bd - y.bd);
+      // Plätze: der Leitung am nächsten zuerst (wer vorn in der Reihe geht, steht auch vorn)
+      const cells = cutSpread(a, around, fol.length, [end[0] + ',' + end[1]]).sort((p, q) => ch(p, end) - ch(q, end));
+      lo.path = lp; lo.delay = 0; lo.speed = sp; lo.endFace = 0;
+      fol.forEach((f, r) => {
+        const tgt = cells[r] || around; let m = f.j, md = 1e9;
+        for (let k = f.j; k < nodes.length; k++) { const d = ch(nodes[k], tgt); if (d < md) { md = d; m = k; } }
+        const app = cutPath(a, f.c, nodes[f.j]), tail = cutPath(a, nodes[m], tgt);
+        f.ob.path = app.concat(lp.slice(f.j, m), tail); f.ob.speed = sp; f.ob.endFace = tgt[0] < end[0] ? 1 : tgt[0] > end[0] ? -1 : 0;
+        f.ob.delay = Math.max(0, Math.round(f.j * per + gap * (r + 1) - app.length * per));
+      });
+      const all = [ids[0]].concat(fol.map(f => f.id));
+      return cutWait(() => all.every(id => { const ob = cutObj(id); return !ob || (!ob.delay && !(ob.path && ob.path.length)); }));
+    }
     const cutApi = {
       // Beginn: { actors: [{ id, name, sprite (Canvas oder Funktion), at: [tx, ty] | [map, tx, ty], face }], inset: Anteil unten, den die Textbox verdeckt }
       cutscene(o) {
         if (!o) { if (!cut) return; const home = cut.home; cut.waits.forEach(w => w.res()); cut = null; if (home) { enter(home.map, false); P.x = home.x; P.y = home.y; } P.moving = false; return; }
-        cut = { actors: new Map(), me: { id: 'rowan', x: Math.round(P.x), y: Math.round(P.y), face: P.face, dir: P.dir, path: [], delay: 0, step: 0 }, camAt: 'rowan', camSnap: !o.keepCam, inset: o.inset || 0, fade: 0, fadeDir: 0, waits: [], speaker: null, hideMe: false, home: null };
+        cut = { actors: new Map(), me: { id: 'rowan', x: Math.round(P.x), y: Math.round(P.y), face: P.face, dir: P.dir, path: [], delay: 0, step: 0 }, anchor: o.anchor || 'rowan', camAt: o.anchor || 'rowan', camSnap: !o.keepCam, inset: o.inset || 0, fade: 0, fadeDir: 0, waits: [], speaker: null, hideMe: false, home: null };
         keys.clear(); pointer = null; elSay.hidden = true;
         for (const a of o.actors || []) cut.actors.set(a.id, cutMake(a));
       },
@@ -696,12 +775,13 @@
         if (!cut) return Promise.resolve(); o = o || {};
         const moves = cutFormation(ids, to, o);
         if (o.instant) { cutApi.cutPlace(moves.map(m => ({ id: m.id, at: o.map ? [o.map, m.to[0], m.to[1]] : m.to, face: m.face }))); return Promise.resolve(); }
+        if (o.front && o.lead !== false) return cutGroupFront(ids, to, o);
         return cutSend(moves, o);
       },
       // Kamera: Ziel [tx, ty] (Zelle) oder Figuren-Id ('rowan' = folgt dem Helden); o.snap: sofort; o.max: Pixel je Takt (Standard 5)
       cutCam(t, o) {
         if (!cut) return Promise.resolve(); o = o || {};
-        cut.camAt = Array.isArray(t) ? [t[0] * T + 8, t[1] * T + 12] : (t || 'rowan'); cut.camMax = o.max || 5; cut.camRun = 0; cut.camStill = false; if (o.snap) cut.camSnap = true;
+        cut.camAt = Array.isArray(t) ? [t[0] * T + 8, t[1] * T + 12] : (t || cut.anchor || 'rowan'); cut.camMax = o.max || 5; cut.camRun = 0; cut.camStill = false; if (o.snap) cut.camSnap = true;
         return cutWait(() => cut.camStill);
       },
       cutFade(v) { return cutFadeTo(v ? 16 : 0); },
@@ -720,7 +800,7 @@
         at = at || [a.w >> 1, a.h >> 1];
         const cells = cutSpread(a, at, ids.length);
         ids.forEach((id, i) => { const ob = cutObj(id); if (!ob) return; const c = cells[i] || at; if (ob !== cut.me) ob.map = map; ob.x = c[0] * T + 8; ob.y = c[1] * T + 12; ob.path = []; ob.delay = 0; });
-        P.x = cut.me.x; P.y = cut.me.y; cut.camAt = o.cam ? [o.cam[0] * T + 8, o.cam[1] * T + 12] : 'rowan'; cut.camSnap = true;
+        P.x = cut.me.x; P.y = cut.me.y; cut.camAt = o.cam ? [o.cam[0] * T + 8, o.cam[1] * T + 12] : (cut.anchor || 'rowan'); cut.camSnap = true;
         await new Promise(r => setTimeout(r, 60)); await cutFadeTo(0);
       },
       // nur hinschauen: anderes Gebiet zeigen (ohne Helden), Kamera von `from` nach `to`; cutLookBack kehrt zurück
@@ -733,10 +813,12 @@
       },
       async cutLookBack() {
         if (!cut || !cut.home) return; await cutFadeTo(16); const h = cut.home; cut.home = null; cut.hideMe = false;
-        enter(h.map, false); cut.me.x = h.x; cut.me.y = h.y; P.x = h.x; P.y = h.y; cut.camAt = 'rowan'; cut.camSnap = true;
+        enter(h.map, false); cut.me.x = h.x; cut.me.y = h.y; P.x = h.x; P.y = h.y; cut.camAt = cut.anchor || 'rowan'; cut.camSnap = true;
         await new Promise(r => setTimeout(r, 60)); await cutFadeTo(0);
       },
       cutSpeaker(id) { if (cut) cut.speaker = id && cutObj(id) ? id : null; },
+      // Ankerpunkt der Kamera (Figur, der sie folgt, wenn nichts anderes gezeigt wird); folgt sie gerade einer Figur, wechselt sie mit
+      cutAnchor(id) { if (!cut) return; cut.anchor = id || 'rowan'; if (!Array.isArray(cut.camAt)) { cut.camAt = cut.anchor; cut.camRun = 0; cut.camStill = false; } },
       cutFace(id, f) { const o = cutObj(id); if (o) { setFace(o, f); if (o === cut.me) { P.face = o.face; P.dir = o.dir || 0; } } },
       cutWhere(id) { const o = cutObj(id); return o ? [objMap(o), Math.round((o.x - 8) / T), Math.round((o.y - 12) / T)] : null; },
       // Leertaste während einer Fahrt: alles läuft viermal so schnell (nicht die Blenden)
@@ -1058,6 +1140,8 @@
       setFollowers(list) { const old = followers; followers = (list || []).map(f => old.find(o => o.id === f.id && o.sprite === f.sprite) || { id: f.id, name: f.name, sprite: f.sprite, x: P.x, y: P.y, face: 1 }); if (!followers.length) trail = []; },
       get followers() { return followers; },
       // Prüfhilfe: wer gerade wo steht (Kachelkoordinaten)
+      // wo die Leute einer Liste stehen würden (wie setPeople, aber niemand wird hingestellt): [{ id, who, map, tx, ty }]
+      placeDry(list) { return placeList(list).map(p => ({ id: p.id, who: p.who, map: p.map, tx: Math.round((p.x - 8) / T), ty: Math.round((p.y - 12) / T) })); },
       peopleNow() { return people.filter(Boolean).map(p => ({ id: p.id, map: p.map, tx: Math.round((p.x - 8) / T), ty: Math.round((p.y - 12) / T) })); },
       setGerman(v) { de = !!v; },
       // registers (or replaces) a map made at runtime: same fields as a map in world.json; terr/block/deco may be typed arrays

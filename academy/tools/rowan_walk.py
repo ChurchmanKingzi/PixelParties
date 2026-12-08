@@ -4,7 +4,10 @@
 Aufruf (aus dem Repo-Wurzelverzeichnis):  python3 academy/tools/rowan_walk.py [--preview <gif>] [--sheet <png>]
 
 Liest  public/academy/assets/charsets/rowan.png, rowan_jacket.png   (8 Ansichten à 18×31, nur Stand; die Originale)
-Schreibt public/academy/assets/charsets/rowan_walk.png, rowan_jacket_walk.png  (Raster 8 × 3: Spalte = Richtung
+       und rowan_bald.png, rowan_jacket_bald.png (Glatze als Grundfigur für Frisuren; academy/tools/rowan_bald.py),
+       rowan_nobag.png, rowan_jacket_nobag.png, rowan_bald_nobag.png (ohne Tasche; academy/tools/rowan_nobag.py)
+Schreibt public/academy/assets/charsets/<name>_walk.png, also rowan_walk.png, rowan_jacket_walk.png, rowan_bald_walk.png,
+         rowan_jacket_bald_walk.png  (Raster 8 × 3: Spalte = Richtung
          S SE E NE N NW W SW, Zeile = Phase 0 Stand, 1 linker Fuß vor, 2 rechter Fuß vor) und rowan_walk.json.
 Laufzyklus in der Engine: 1, 0, 2, 0 (academy/src/engine.js, drawFigure). Die Kleidung (academy/tools/clothes.py) liest die
 _walk-Fassungen; ihre Masken entstehen je Frame, darum folgt sie den Schritten von selbst.
@@ -151,7 +154,8 @@ def step(px, d, phase):
         up = {p: c for p, c in up.items() if c is not None}
         up.update(moved)
     else:
-        cx = sum(x for x, y in px if hx(px[(x, y)]) not in LEG) / max(1, sum(1 for p in px if hx(px[p]) not in LEG))
+        body_ = [x for (x, y), c in px.items() if hx(c) not in LEG and y >= 12]   # ohne Kopf: Frisur/Glatze ändern nichts
+        cx = sum(body_) / max(1, len(body_))
         back_side = -rx if phase == 1 else rx         # der Arm auf der Seite des vorderen Beins schwingt nach hinten
         lift = {p for p in hands if (p[0] < cx) == (back_side < 0)}
         moved = {(x, y - 1): up[(x, y)] for (x, y) in lift}
@@ -174,9 +178,11 @@ def build(src):
 
 if __name__ == '__main__':
     res = {}
-    for src in ('rowan.png', 'rowan_jacket.png'):
+    # _bald: academy/tools/rowan_bald.py; _nobag (ohne Umhängetasche, Grundfiguren der Kleidung): academy/tools/rowan_nobag.py
+    for src in ('rowan.png', 'rowan_jacket.png', 'rowan_bald.png', 'rowan_jacket_bald.png', 'rowan_nobag.png', 'rowan_jacket_nobag.png', 'rowan_bald_nobag.png'):
         im = build(src); dst = src.replace('.png', '_walk.png'); im.save(os.path.join(CS, dst), optimize=True); res[src] = im
-    meta = {'name': 'rowan_walk', 'sheets': ['rowan_walk.png', 'rowan_jacket_walk.png'], 'frameWidth': FW, 'frameHeight': FH,
+    meta = {'name': 'rowan_walk', 'sheets': ['rowan_walk.png', 'rowan_jacket_walk.png', 'rowan_bald_walk.png', 'rowan_jacket_bald_walk.png',
+                                           'rowan_nobag_walk.png', 'rowan_jacket_nobag_walk.png', 'rowan_bald_nobag_walk.png'], 'frameWidth': FW, 'frameHeight': FH,
             'columns': N, 'rows': PH, 'directions': ['S', 'SE', 'E', 'NE', 'N', 'NW', 'W', 'SW'],
             'phases': ['stand', 'left foot forward', 'right foot forward'], 'cycle': [1, 0, 2, 0],
             'note': 'Erzeugt von academy/tools/rowan_walk.py aus rowan.png / rowan_jacket.png (nicht von Hand ändern). '

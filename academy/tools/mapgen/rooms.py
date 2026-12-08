@@ -443,6 +443,9 @@ STYLE = {
 def build_room(kind, name, SM, D, seed=0, rid=None):
     import rooms2
     rid = rid or '%s#%d' % (name, seed)
+    if kind == 'salon':                                      # Sal's Barbershop: authored by hand (w5_salon.py)
+        import w5_salon
+        return w5_salon.room(name, rid, SM, D, seed)
     if kind in rooms2.KINDS:                                 # the houses and trades of the wider island: rooms2.py
         return rooms2.build(kind, name, rid, SM, D, seed)
     mat, floor = STYLE[kind]

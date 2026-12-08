@@ -169,12 +169,15 @@ const OBJ = (lid, id, scene, spot, open, tag) => {
   objs.push(mk("_m", (W.cast[id] && W.cast[id].name) || id, (s) => !!s.flags["met_" + id]));
 };
 // Gesprächshülle der Stufe day2 (99-talk-route.js legt talkw_<id>_day2 an, falls es Menüpunkte gibt)
-const TALKD2 = (id) => () => STORY.scenes["talkw_" + id + "_day2"] ? "talkw_" + id + "_day2" : STORY.scenes["talk_" + id + "_day2"] ? "talk_" + id + "_day2" : "or_watch";
+// Gesprächsszene am Ort lid: Ortsfassung talk_<id>_day2@<lid>, sonst die Grundfassung (99-talk-route.js), jeweils in ihrer Hülle talkw_
+const TALKD2 = (id, lid) => () => { const SC = STORY.scenes, st = (typeof S !== "undefined" && S) || null;
+  const k = (st && STORY.talkScene && STORY.talkScene(id, st, lid)) || (SC["talk_" + id + "_day2"] ? "talk_" + id + "_day2" : null);
+  return k ? (SC["talkw_" + k.slice(5)] ? "talkw_" + k.slice(5) : k) : "or_watch"; };
 const WIN = (a, b) => (s) => s.day === 2 && s.minutes >= a && s.minutes < b;
 // Quad, 07:40–08:51: wer die Tafel sehen will (dazu die Figuren, die der Tagesplan ohnehin auf den Quad stellt)
 const QUAD = [["nathan", 31, 29], ["jessica", 35, 27], ["branden", 37, 27], ["gideon", 26, 28], ["maisie", 28, 28], ["hedda", 30, 25],
   ["ed", 36, 29], ["tomi", 39, 28], ["pippa", 34, 29], ["cas", 32, 29], ["anni", 24, 28]];
-for (const [id, x, y] of QUAD) OBJ("quad", id, TALKD2(id), ["campus_core", x, y], WIN(HM("07:40"), HM("08:52")), "q");
+for (const [id, x, y] of QUAD) OBJ("quad", id, TALKD2(id, "quad"), ["campus_core", x, y], WIN(HM("07:40"), HM("08:52")), "q");
 // Terraces, 08:10–08:49: Dom, Kenji, Priya mit ihren Schlangen
 for (const [id, x, y] of [["dom", 50, 44], ["kenji", 55, 43], ["priya", 60, 44]])
   OBJ("duel_terraces", id, "or_terr_" + id, ["campus_west", x, y], WIN(HM("08:10"), HM("08:50")), "t");
@@ -226,6 +229,41 @@ if (typeof window !== "undefined") {
   });
 }
 
+// Die Fallblatt-Tafel selbst als Sprite (32 × 52 Kartenpixel, zwei Zellen breit) rechts am Fuß des Uhrturms: Fußzellen (27,24) und
+// (28,24) gesperrt, die Stelle „The ladder board“ (27,25) liegt davor. Gleicher Weg wie die Stempel-Häuschen (96-travel.js):
+// window.ppWorldPatches trägt Sprite (ometa[11], Nachtfassung in ometaP[4]) und Objekt vor dem Start der Engine in die Weltdaten ein.
+// Schwarzer Kasten mit Goldschild, darunter Fallblatt-Zeilen (Rang · Name · Bilanz); unter der ersten Zeile die Lücke, eine Bilanz rot.
+if (typeof window !== "undefined") {
+  const LB_DAY = { k: "#12101f", B: "#282834", S: "#59606e", K: "#3e3e51", G: "#fbc86a", P: "#ebdcc1", Q: "#e0c085", R: "#b5171c" };
+  const LB_NIGHT = { k: "#170b28", B: "#12101f", S: "#223962", K: "#14285a", G: "#686868", P: "#7e7d9b", Q: "#686868", R: "#19062d" };
+  const LB_NAMES = [12, 0, 14, 9, 13, 11, 14, 8, 12, 10, 13];
+  const boardCanvas = (night) => {
+    const c = document.createElement("canvas"); c.width = 32; c.height = 52; c.setAttribute("data-pp-px", "aus");
+    const g = c.getContext("2d"), C = night ? LB_NIGHT : LB_DAY, p = (x, y, w, h, k) => { g.fillStyle = C[k]; g.fillRect(x, y, w, h); };
+    p(4, 44, 4, 8, "k"); p(5, 44, 2, 7, "S"); p(24, 44, 4, 8, "k"); p(25, 44, 2, 7, "S");     // Beine
+    p(0, 0, 32, 46, "k"); p(1, 1, 30, 44, "B"); p(1, 1, 30, 1, "S"); p(1, 1, 1, 44, "S"); p(30, 2, 1, 43, "K"); p(2, 44, 28, 1, "K");
+    p(3, 3, 26, 5, "k"); p(4, 4, 24, 3, "G"); for (let x = 6; x <= 24; x += 3) p(x, 5, 2, 1, "k");   // Schild
+    LB_NAMES.forEach((n, i) => {
+      const y = 10 + i * 3; if (!n) return;
+      p(3, y, 4, 2, "Q"); p(8, y, n, 2, "P"); p(24, y, 5, 2, i === 6 ? "R" : "Q");
+    });
+    return c;
+  };
+  window.ppWorldPatches = window.ppWorldPatches || [];
+  window.ppWorldPatches.push((D) => {
+    const m = D && D.maps && D.maps.campus_core;
+    if (!m || !D.names || !D.ometa || D.__ladderBoard || !Array.isArray(m.objs)) return D; D.__ladderBoard = true;
+    const i = D.names.length; D.names.push("ladder_board");
+    D.ometa.push([0, 0, 32, 52, 2, 1, 0, 0, 16, null, null, boardCanvas(false)]);
+    if (D.ometaP && D.ometaP[4]) D.ometaP[4][i] = [0, 0, 32, 52, 2, 1, 0, 0, 16, null, null, boardCanvas(true)];
+    m.objs.push([i, 28 * 16, 24 * 16 + 16]);
+    const str = typeof m.block === "string", B = str ? Uint8Array.from(atob(m.block), (ch) => ch.charCodeAt(0)) : Uint8Array.from(m.block);
+    B[24 * m.w + 27] = 1; B[24 * m.w + 28] = 1;
+    if (str) { let t = ""; for (let k = 0; k < B.length; k++) t += String.fromCharCode(B[k]); m.block = btoa(t); } else m.block = B;
+    return D;
+  });
+}
+
 // ── Ereignisse ──
 W.events.push(
   { id: "or_board", scene: "or_board", day: 2, from: "07:30", to: "08:05", when: (s) => ON_QUAD(s) && !s.flags["or_board_seen"] },
@@ -255,7 +293,7 @@ scene("or_board", {
     LEARN("nathan_x_cant_look"),
     AT(HM("07:45")),
     N("The clock tower strikes the three-quarter. Two seconds later the board answers it, as if somebody had kicked it into life: a dry roar of little flaps, a hundred and forty-four rows of them, turning all at once."),
-    { when: MT("magnus"), say: "magnus", text: "\"The bell's two seconds fast.\" Very quietly. \"It's always two seconds fast. Somebody should tell the man with the keys.\"" },
+    { when: MT("magnus"), say: "magnus", text: "\"The bell's two minutes fast.\" Very quietly. \"It's always two minutes fast. Somebody should tell the man with the keys.\"" },
     IF(MT("magnus"), LEARN("silas_x_bell_fast")),
     N("Line one settles first. MANN, L. Then nothing, for the length of a breath: under her name the board leaves a row empty, a gap exactly one name high, before line two clatters down after it like rain on a tin roof."),
     LEARN("lilia_x_board_gap"),
@@ -506,7 +544,7 @@ scene("or_bell", {
     { mapTo: ["campus_core__1", 12, 15] },
     { end: true },
     { label: "here" },
-    N("The clock tower rings ten to nine, two seconds early, and the Quad empties toward the Lecture Hall. Not by order: the first-years simply start walking, the Commons in a loose gray clump, Rare Hall in a neat blue file, the Tower in ones and twos."),
+    N("The clock tower rings ten to nine, two minutes early, and the Quad empties toward the Lecture Hall. Not by order: the first-years simply start walking, the Commons in a loose gray clump, Rare Hall in a neat blue file, the Tower in ones and twos."),
     { when: MT("nathan"), say: "nathan", text: "\"Come ON, Rowan! Mama said we walk up together! Nobody gets lost in a row!\"" },
     { when: MT("baylee"), text: "Baylee falls in on your other side without a word, the straw hat pushed back, and adjusts his stride to yours." },
     { choice: [
@@ -594,7 +632,7 @@ scene("or_hall", {
     N("From the third row [[ed|a boy in a battered hat]] whoops, once. Nobody joins in. He seems pleased with it anyway."),
     SAY("vicar", "\"The position is this. We expect two things of you: that you attend, and that you are honest at the table. Everything else we can teach. Those two we cannot.\""),
     LEARN("vicar_habit"),
-    SAY("vicar", "\"The island ends, for students, where I say it ends. The wild interior by daylight only, and never alone. Umbra House, on the north ridge, is closed. Keep off.\""),
+    SAY("vicar", "\"The island ends, for students, where I say it ends. The wild interior by daylight only, and never alone. Umbra House, on the north ridge, is closed for building works. Keep off.\""),
     N("She says it to the back wall. Behind her the hologram table is dark, and she doesn't look at it."),
     LEARN("vicar_x_umbra_closed"),
     SAY("vicar", "\"Nobody here is owed a place. Not by birth, not by money, not by luck. You hold it, or you give it back.\""),
@@ -786,7 +824,7 @@ scene("or_hall", {
     SAY("bex", "\"BREAKING: The Top Deck goes back on air next week. Tuesdays and Fridays. Be interesting, and I'll find you.\""),
     LEARN("bex_habit", "bex_1"),
     SAY("vicar", "\"The Ladder, for those of you who were not on the Quad at five past eight.\""),
-    ...LADDER_AGAIN("b3", "Prof. Santángel gives it again, more slowly, for the ones who missed it: one Ladder, a hundred and forty-four lines, twenty places either way, the stamp, the morning run at a quarter to eight, the Monday sheet, the top eight. Each major's own Standing list decides next year's dorm. You know it already; you listen anyway."),
+    ...LADDER_AGAIN("b3", "Prof. Santángel gives it again, more slowly, for the ones who missed it: one Ladder, a hundred and forty-four lines, twenty places either way, the stamp, the run at a quarter to eight, the Monday sheet, the top eight. Each major's Standing decides next year's dorm. You listen anyway."),
     LEARN("santangel_x_season_rules"),
     N("Then a girl with a ledger and a key on a string around her neck."),
     MET("imara", "Imara Adeyemi"),
@@ -864,9 +902,9 @@ scene("or_hall", {
     N("It is the fourth time this morning somebody has explained challenges. Almost nobody is listening any more. [[eberhart|A thickset boy with a scar]] in the second row is listening very hard."),
     SAY("hana", "\"House rules. Uniform in class. Every door has its hours on it; read them. Guests sign in at Rare Hall. The Spectral Tower is by invitation. Staff rooms and the tunnels are off limits. Before you go into the wild, tell somebody where.\""),
     LEARN("hana_x_house_rules"),
-    N("Prof. Helical touches the hologram table, and the island rises out of it in blue light: the harbor, the campus, the volcano. On the north ridge one building is outlined in a hard red box. UMBRA HOUSE · CLOSED."),
+    N("Prof. Helical touches the hologram table, and the island rises out of it in blue light: the harbor, the campus, the volcano. On the north ridge one building is outlined in a hard red box. UMBRA HOUSE · CLOSED · WORKS."),
     { when: MT("hedda"), text: "Hedda's hand goes up so fast her chair squeaks." },
-    SAY("hedda", "\"POINT OF ORDER. WHY is it closed?\""),
+    SAY("hedda", "\"POINT OF ORDER. WHY is it closed? And if it's closed, why is it being DONE UP?\""),
     N("Ms. Kirishima looks at the Chancellor. The Chancellor does not look at the map."),
     SAY("vicar", "\"The position is: it is closed. That is the whole of the position, Miss Njord.\""),
     FEEL("vicar", "hedda", -1, "Asked about Umbra House in front of the hall"),

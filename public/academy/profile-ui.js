@@ -125,7 +125,7 @@
     h += '<div class="pf-sub">The Wildcard</div>';
     h += '<div>Commons · Bungalow 7 · ' + (red ? 'Competitive Play (red jacket, gray collar)' : 'No jacket yet (yours will be issued on arrival)') + '</div>';
     const CL = window.PPClothes; if (CL) { const wear = CL.outfit().map(CL.name); h += '<div>Wearing: ' + esc(wear.join(', ')) + ' <button class="sm" id="pfClothes">Clothes</button></div>'; }
-    h += '<div>Online: <b>Best_Tarleinn</b>, top ten on the ladder for your age bracket, winner of the Wildcard Qualifier</div>';
+    h += '<div>Online: <b>Best_Tarleinn</b>, top ten on the online ladder, winner of the Wildcard Qualifier</div>';
     h += '<div>Academy ladder: ' + (lad ? '<b>#' + lad + '</b> of 144' + (S.day === 1 ? ' (provisional; on the board from tomorrow morning)' : '') : 'unranked until the placement duels') + '</div>';
     h += '<div>Purse: <span class="ppc-coin">' + S.coins + ' SC</span>' + (packs ? ' · ' + packs + ' unopened booster' + (packs > 1 ? 's' : '') : '') + '</div>';
     h += '</div></div>';

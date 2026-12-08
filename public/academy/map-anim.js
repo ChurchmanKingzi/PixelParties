@@ -159,6 +159,17 @@
     const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let err = dx + dy;
     for (;;) { put(x0, y0); if (x0 === x1 && y0 === y1) break; const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; } }
   }
+  // ───────── Barbierstab: die Streifen laufen um ─────────
+  // Sprite → [x, y, b, h, Periode] des gestreiften Glases im Sprite (tools/mapgen/w5_salon.py, POLE_BAND; die Streifen wiederholen sich
+  // alle `Periode` Zeilen). Das Band wird aus dem Blatt der laufenden Tageszeit um ganze Pixel versetzt neu gelegt (zwei Kopien, keine
+  // neue Farbe). Bewusst stumm: eine leise Dauerbewegung der Kulisse wie Uhrzeiger und Rauch, kein Ereignis.
+  const POLE = { p5_barberpole: [3, 10, 6, 12, 6] };
+  function drawPole(g, P, m, img, bx, by, time) {
+    const k = Math.floor(time / 160) % P[4]; if (!k) return;
+    const sx = m[0] + P[0], sy = m[1] + P[1], dx = bx - m[8] + P[0], dy = by - m[3] + P[1];
+    g.drawImage(img, sx, sy + k, P[2], P[3] - k, dx, dy, P[2], P[3] - k);
+    g.drawImage(img, sx, sy + P[4] - k, P[2], k, dx, dy + P[3] - k, P[2], k);
+  }
   function drawClock(g, faces, img, sx, sy, bx, by, minutes, time) {
     const min = mod(Math.floor(minutes), 720), sec = Math.floor(time / 1000) % 60;
     for (const F of faces) {
@@ -501,7 +512,7 @@
       for (const q of e) (KIND[q[0]].over || (m && m[6]) ? over : own).push(q);
       overOf[i] = over.length ? over : null;
       const pk = DAY && D.fxCols ? pxKind(n) : null;
-      return (fxOf[i] = CLOCK[n] || own.length || n === 'fountain' || pk ? { clock: CLOCK[n] || null, own, fount: n === 'fountain', pk, i, ember: pk === 'open' && !EMIT[n] && PX_EMBER.test(n) } : null);
+      return (fxOf[i] = CLOCK[n] || POLE[n] || own.length || n === 'fountain' || pk ? { clock: CLOCK[n] || null, pole: POLE[n] || null, own, fount: n === 'fountain', pk, i, ember: pk === 'open' && !EMIT[n] && PX_EMBER.test(n) } : null);
     }
     let cur = null;                                    // die Karte, auf der wir stehen: { over: [[x, y, Quelle, seed]], wake }
     function enter(A) {
@@ -565,6 +576,7 @@
         const bx = ob[1] - cam.x, by = ob[2] - cam.y;
         if (fx.fount) drawFountain(g, bx, by, time, tone, (ob[1] * 7 + ob[2]) % 40);
         if (fx.clock) drawClock(g, fx.clock, img, m[0] + m[8], m[1] + m[3], bx, by, minutes(), time);
+        if (fx.pole) drawPole(g, fx.pole, m, img, bx, by, time);
         if (fx.pk && !m[11]) drawPx(g, fx, m, img, bx, by, time, ob[1] * 31 + ob[2] * 17 + 3, tone, windy);
         for (const q of fx.own) emit(g, bx + q[1], by - q[2], q, ob[1] * 31 + ob[2] * 17 + 3, time, tone, windy);
       },

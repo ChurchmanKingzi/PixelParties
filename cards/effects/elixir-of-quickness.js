@@ -17,6 +17,10 @@ module.exports = {
   // markiert sie der Loader schon selbst (blockedByHandLock).
   blockedByDrawLock: true,
 
+  // CPU: Handwert als Kartenvorteil (3 gezogene Karten) statt des Tutor-Deckels für reine Zieh-Karten — sonst warf die CPU
+  // Quickness bevorzugt als Kosten ab (`kartenvorteilHandwert` in `_cpu.js`).
+  cpuMeta: { handValueAsCardDraw: 3 },
+
   // Der Zug IST die ganze Karte — ohne ihn bleibt nichts uebrig.
   canActivate(gs, pi, engine) {
     return !drawWouldBeBlocked(engine, pi, 3);

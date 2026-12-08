@@ -13,6 +13,7 @@ function load(dir) {
     vm.runInContext('__file=' + JSON.stringify(f), ctx);
     try { vm.runInContext(strip(fs.readFileSync(path.join(dir, f), 'utf8')), ctx, { filename: f }); } catch (e) { console.error('FEHLER in ' + f + ': ' + e.message); process.exitCode = 1; }
   }
+  Object.defineProperty(STORY, '__ctx', { value: ctx });                 // für Werkzeuge, die Zustand setzen (talkplaces.js)
   return STORY;
 }
 // Zerlegt eine Szenen-Datei in Blöcke: [{ id|null, text }] — Szenen beginnen mit ^scene("id", { und enden mit ^});
