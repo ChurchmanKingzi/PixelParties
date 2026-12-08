@@ -1,0 +1,79 @@
+{
+ "facts": {
+  "inya_x_arcade": {
+   "who": "inya",
+   "cat": "hobby",
+   "text": "She spends her afternoons in the harbor arcade, at the cabinets, and always plays the rematch.",
+   "deep": false
+  },
+  "tomi_x_wynn_venture": {
+   "who": "tomi",
+   "cat": "plan",
+   "text": "He and Wynn from the arcade prize counter have a 'venture' going. It involves plush; there is an agreement, in a spreadsheet.",
+   "deep": false
+  }
+ },
+ "sources": [
+  {
+   "key": "inya_x_arcade",
+   "scene": "amb_inya",
+   "file": "91-ambient.js",
+   "day": 2,
+   "from": "14:00",
+   "to": "18:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Arcade",
+   "note": "ab Tag 2: Arcade 14–18"
+  },
+  {
+   "key": "inya_x_arcade",
+   "scene": "talk_inya_day2@arcade",
+   "file": "93-talk-g1.js",
+   "day": 2,
+   "from": "16:30",
+   "to": "18:00",
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Arcade",
+   "note": "Gespräch an der Arcade"
+  },
+  {
+   "key": "inya_x_arcade",
+   "scene": "amb_tomi",
+   "file": "91-ambient.js",
+   "day": 2,
+   "from": "11:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Arcade",
+   "note": "Tomi erwähnt Inyas Münzen am Greifautomaten"
+  },
+  {
+   "key": "tomi_x_wynn_venture",
+   "scene": "amb_tomi",
+   "file": "91-ambient.js",
+   "day": 2,
+   "from": "11:00",
+   "to": "23:59",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Arcade",
+   "note": "Voraussetzung für Wynns Thema wynn_tomi (94-town-d.js)"
+  },
+  {
+   "key": "wynn_4",
+   "scene": "talk_wynn_day2",
+   "file": "94-town-d.js",
+   "day": 2,
+   "from": "15:00",
+   "to": "21:00",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Thema wynn_inya (braucht inya_x_arcade)",
+   "note": "Stadtfiguren (94-town)"
+  }
+ ],
+ "rel": []
+}

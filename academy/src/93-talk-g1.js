@@ -2286,6 +2286,7 @@ scene("talk_inya_day2@arcade", {
       "In the arcade by the harbor a small girl with mint-green hair and a bunny clip stands on a crate in front of an old cabinet with a cracked marquee, both hands on the stick, not blinking."),
     T("inya", "\"Don't talk. Level six.\" A blip, a crash, a sad little tune. She stares at the screen for exactly four seconds."),
     T("inya", "\"Nobody's beaten this machine. The high score is older than me. The initials are A, A, A.\" Flat. \"Somebody lazy did that. Somebody lazy is beating me.\""),
+    LEARN("inya_x_arcade"),
     T("inya", "\"Ranked till half past four, then this. A machine doesn't care what number you are.\""),
     { choice: [
       { text: "\"What's on level six?\"", steps: [
