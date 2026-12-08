@@ -31,6 +31,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 CS = os.path.join(ROOT, 'public', 'academy', 'assets', 'charsets')
 N, PH = 8, 3
 TOP = 1                                                     # leere Zeile über jeder Figur im Laufblatt
+PADX = 5                                                    # Arbeitsrand links und rechts (danach zugeschnitten)
 FACE = [(0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1)]
 SKIP = {'rowan', 'rowan_jacket', 'rowan_walk'}            # Rowan: rowan_walk.py
 
@@ -178,8 +179,8 @@ def shade_map(cols, nb=None):
     return m
 
 def outline_back(o, fx):
-    """Schnittkante eines Beins nachziehen: hat die Vorderkante einer Zeile einen Umriss (dunkler als das Pixel dahinter),
-    bekommt die Hinterkante dieselbe Umrissfarbe (Spielgestalter: fehlende Konturen an Innenseiten und Fersen)"""
+    """Schnittkante eines Beins nachziehen: hat eine Kante einer Zeile einen Umriss (dunkler als das Pixel daneben), bekommt die
+    andere dieselbe Umrissfarbe (Spielgestalter: fehlende Konturen an Innenseiten, Fersen und Fußspitzen)"""
     rows = {}
     for (x, y) in o: rows.setdefault(y, []).append(x)
     def edge(p, inner):
@@ -190,6 +191,8 @@ def outline_back(o, fx):
         f, b = (max(xs), min(xs)) if fx > 0 else (min(xs), max(xs))
         if (b + fx, y) not in o: continue                    # abgesetztes Teil (Sporn)
         if edge((f, y), (f - fx, y)) and o[(b, y)] != o[(f, y)] and lum(o[(b, y)]) > lum(o[(f, y)]) + 12: o[(b, y)] = o[(f, y)]
+        elif edge((b, y), (b + fx, y)) and (f - fx, y) in o and o[(f, y)] != o[(b, y)] and lum(o[(f, y)]) > lum(o[(b, y)]) + 12:
+            o[(f, y)] = o[(b, y)]                            # auch vorn: das ferne Bein ist hinten geschnitten (Baylees Sandale)
     return o
 
 def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None, nearfoot=None, skirt=False):
@@ -409,8 +412,11 @@ def build(name):
     fw = j['frameWidth']; im = Image.open(os.path.join(CS, j['sheet'])).convert('RGBA'); fh = im.height
     # Laufblatt 1 px höher als das Original (leere Zeile oben): unter Röcken wippt der Körper nach oben, ohne oben aus dem Bild
     # zu ragen (Spielgestalter zu Thandi). Die Engine zeichnet Figuren unten verankert (drawFigure: wy − h + 1).
-    fr = [{(x, y + TOP): c for (x, y), c in f.items()} for f in frames(im, fw)]; fh += TOP
-    ax = int(j.get('axisX', fw / 2))
+    # Seitlich zunächst PADX Spalten Rand je Seite: Schritte reichen über das Original hinaus (Spielgestalter zu Baylee: außen
+    # fehlte die Kontur des Fußes); am Ende wird auf den nötigen, beidseits gleichen Rand zugeschnitten (die Engine zentriert)
+    fw0 = fw
+    fr = [{(x + PADX, y + TOP): c for (x, y), c in f.items()} for f in frames(im, fw)]; fh += TOP; fw += 2 * PADX
+    ax = int(j.get('axisX', fw0 / 2)) + PADX
     ys = [y for x, y in fr[0]]
     cap = max(2, round((max(ys) - min(ys) + 1) * 0.28))       # Beine höchstens gut ein Viertel der Figur
     legs0 = find_legs(fr[0], ax, cap)
@@ -442,6 +448,16 @@ def build(name):
         for ph, lf in ((1, True), (2, False)):
             for (x, y), c in step(px, d, lf, legs, fw, fh, ax, shade, prop, NEARFOOT.get(name), name in SKIRT).items(): out.putpixel((d * fw + x, ph * fh + y), c)
         for (x, y), c in px.items(): out.putpixel((d * fw + x, y), c)
+    rows_ = 4 if spec else PH
+    used = [x for k in range(N) for r in range(rows_) for x in range(fw) for y in range(fh)
+            if out.getpixel((k * fw + x, r * fh + y))[3]]
+    pad = max(0, PADX - min(used), max(used) - (PADX + fw0 - 1))
+    if pad > PADX: raise SystemExit(name + ': Schritt ragt über PADX hinaus')
+    w2 = fw0 + 2 * pad
+    cut = Image.new('RGBA', (w2 * N, fh * rows_), (0, 0, 0, 0))
+    for k in range(N):
+        cut.paste(out.crop((k * fw + PADX - pad, 0, k * fw + PADX - pad + w2, fh * rows_)), (k * w2, 0))
+    out, fw = cut, w2
     out.save(os.path.join(CS, name + '_walk.png'))
     return {'w': fw, 'h': fh, 'rows': 4 if spec else PH, 'leg': leg_h, 'legs': {str(d): (list(v) if v else None) for d, v in info.items()}}
 
