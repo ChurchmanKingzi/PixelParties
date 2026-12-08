@@ -1471,6 +1471,7 @@ def arena():
         px_, py_ = sx - 10 + (i % 2) * 124, sy - 14 + (i // 2) * 58
         box(im, px_, py_, 4, 22, 'slate', 2.2)
         box(im, px_ - 2, py_ - 4, 8, 5, 'yellow', 3.0)
+    import w7_arena; w7_arena.bowl(im, cx, cy, rx, ry)   # stands, floor and stage in detail (replaces the flat bowl above)
     # banners and flags along the rim
     for i in range(18):
         a = math.pi * (i + 0.5) / 18

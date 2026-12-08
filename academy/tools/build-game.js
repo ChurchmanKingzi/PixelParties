@@ -16,6 +16,13 @@ let head = fs.readFileSync(path.join(src, '_head.html'), 'utf8');
 if (!/^<!doctype/i.test(head)) head = '<!doctype html>\n' + head;
 head = head.replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^>]*>/, '<link rel="stylesheet" href="fonts/fonts.css">');
 if (/fonts\.googleapis/.test(head)) throw new Error('Google-Fonts-Verweis nicht ersetzt');
+// 8-Wege-Charsets der Figuren (DATA.cs): alle <id>.png in public/academy/assets/charsets, zu denen es einen Sprite gibt
+// (die Spielerfigur rowan* und Lauf-/Teilbilder nicht — die lädt clothes.js selbst). Wer ein Charset hat, nutzt es auf der Karte.
+{ const CD = path.join(dst, 'assets', 'charsets'), SD = path.join(dst, 'assets', 'sprites');
+  const cs = fs.existsSync(CD) ? fs.readdirSync(CD).filter(f => /\.png$/.test(f)).map(f => f.slice(0, -4)).filter(n => !/^rowan/.test(n) && fs.existsSync(path.join(SD, n + '.png'))).sort() : [];
+  if (!/const DATA=\{"px":/.test(head)) throw new Error('DATA nicht gefunden (Charset-Liste)');
+  head = head.replace('const DATA={"px":', 'const DATA={"cs":' + JSON.stringify(cs) + ',"px":');
+  console.log('Charsets: ' + cs.length + ' Figuren'); }
 let tail = fs.readFileSync(path.join(src, '_tail.html'), 'utf8');
 tail = tail.replace("new Audio('sounds/' + name", "new Audio('/sounds/' + name");
 if (!/'\/sounds\/'/.test(tail)) throw new Error('Klangpfad nicht ersetzt');

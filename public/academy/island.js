@@ -59,7 +59,7 @@
 
   // Ein Raum aus der Hand: Möbel werden Zelle für Zelle gesetzt (Room.putl = linke Zelle, vordere Reihe).
   function room(D, w, h, mat, floor, seed, fill, windows) {
-    const CR = window.CalderaRooms, SM = {}; D.names.forEach((n, i) => { SM[n] = D.ometa[i]; });
+    const CR = window.CalderaRooms, SM = {}; D.names.forEach((n, i) => { SM[n] = D.ometa[i]; }); if (CR.world) CR.world(D);
     const R = new CR.Room(w, h, mat, floor, SM, D.decoIdx, seed, !!windows); R.box(); R.exit(w >> 1);
     fill(R);
     const M = R.done(), idx = {}; D.names.forEach((n, i) => { idx[n] = i; });
@@ -76,7 +76,8 @@
       R.putl('i_cupboard', 19, 3); R.putl('i_shelf_pots', 20, 3); R.putl('i_stove', 22, 3); R.putl('i_stove', 24, 3);   // zwei Herde mit einer Zelle Abstand (nebeneinander überlappten sich die 20 px breiten Öfen)
       R.hang('i_pans', 7, 2); R.hang('i_garlic', 6, 2); R.hang('i_garlic', 9, 2); R.hang('i_pans', 16, 2); R.hang('i_garlic', 15, 2); R.hang('i_garlic', 18, 2); R.hang('i_garlic', 22, 2);
       // der lange Tisch: sieben Tischstücke in einer Reihe, Bänke davor und dahinter
-      for (let i = 0; i < 8; i++) { const x = 5 + i * 2; R.putl('i_bench_in', x, 8); R.putl('i_table', x, 9); R.putl(R.v('i_bench_in', 'n'), x, 10, false); }
+      // (bündig in Pixeln gestellt, R.rowpx: im Zellenraster griffen die 36 px breiten Tische und die Bänke ineinander)
+      R.rowpx('i_bench_in', 7, 5, 8, true, 8); R.rowpx('i_table', 7, 5, 9); R.rowpx(R.v('i_bench_in', 'n'), 7, 5, 10, false, 8);
       // Seiten: Vorräte, Radio, Fässer
       R.putl('i_keg', 1, 6); R.putl('i_sacks', 1, 9); R.putl('barrel', 1, 12); R.putl('i_sacks', 2, 13);
       R.putl('i_radio', 24, 6); R.putl(R.v('i_sacks', 'w'), 25, 10); R.putl('barrel', 25, 13); R.putl('i_plant', 23, 13);
@@ -88,9 +89,9 @@
   // Bungalow 8: die Waschküche der Row.
   function laundry(D) {
     return room(D, 21, 14, 'white', 'f_check', 8, R => {
-      for (const x of [1, 2, 3, 4]) R.putl('i_washer', x, 3);
-      R.putl('i_sink', 6, 3); R.putl('i_dryer', 8, 3); R.putl('i_dryer', 9, 3); R.putl('i_dryer', 10, 3);
-      R.putl('i_shelf_metal', 12, 3); R.putl('i_towelrack', 15, 3); R.putl('i_cupboard', 17, 3); R.putl('i_basket', 19, 3);
+      R.rowpx('i_washer', 4, 1, 3);
+      R.putl('i_sink', 6, 3); R.rowpx('i_dryer', 3, 8, 3);
+      R.putl('i_shelf_metal', 13, 3); R.putl('i_towelrack', 15, 3); R.putl('i_cupboard', 17, 3); R.putl('i_basket', 19, 3);
       R.hang('i_notice', 7, 2); R.hang('i_clock', 11, 2); R.hang('i_poster1', 16, 2);
       // Falttisch in der Mitte, Körbe darum
       R.putl('i_counter_long', 8, 8); R.putl('i_basket', 7, 8); R.putl('i_basket', 13, 9);
@@ -105,12 +106,17 @@
   // Fenster mit Läden, darunter Schreibtisch und Hocker.
   function bungalow7(D) {
     return room(D, 17, 11, 'wood', 'f_wood', 7, R => {
-      R.hang('i_poster2', 2, 2);
-      R.putl('i_bed_blue', 1, 5); R.putl('i_bed_red', 3, 5);
+      // Möbel in Figurengröße (Betten 24 px breit, Kopfende an der Wand); die Zellen der Betten sind dieselben wie zuvor.
+      R.hang('i_poster2', 2, 2); R.hang('i_poster1', 4, 2); R.hang('i_painting1', 15, 2);
+      R.putl('i_bed_blue', 1, 5); R.putl('i_nightstand', 2, 4); R.putl('i_bed_red', 3, 5);
       R.putl('i_chest', 1, 6); R.putl('i_chest', 3, 6);
-      R.putl('i_wardrobe', 6, 3); R.putl('i_mirror', 8, 3);
-      R.hang('i_window_curtain', 11, 2); R.putl('i_desk', 10, 3); R.putl('i_stool', 11, 4);
-      R.putl('i_bed_teal', 14, 5); R.putl('i_chest', 14, 6);
+      R.putl('i_xbookpile_red', 5, 3); R.putl('i_wardrobe', 6, 3); R.putl('i_mirror', 8, 3); R.putl('i_xguitar_red', 9, 3);
+      R.hang('i_window_curtain', 11, 2); R.putl('i_desk', 10, 3); R.putl('i_ychair_n', 11, 4, false);
+      R.putl('i_xplant_ficus', 12, 3); R.putl('i_nightstand', 13, 4);
+      R.putl('i_bed_teal', 14, 5); R.putl('i_chest', 14, 6); R.putl('i_xlampt_cream', 15, 4);
+      // die Mitte: ein Läufer, Sitzsack und Wäschekorb, Schuhe neben der Tür
+      R.putl('i_rug_blue', 5, 8, false);
+      R.putl('i_xlaundry_blue', 1, 9); R.putl('i_xsuitcase_red', 15, 9); R.putl('i_ybean_teal', 12, 7); R.putl('i_xbookpile_blue', 13, 7); R.putl('i_ybean_blue', 14, 8); R.putl('i_shoes', 10, 9, false);
     });
   }
   // Das Steuerhaus der Fähre (hinter der Tür auf dem Deckshaus): Fenster nach vorn, das Rad in der Mitte auf dem roten Läufer,
@@ -118,45 +124,31 @@
   function wheelhouse(D) {
     return room(D, 13, 10, 'white', 'f_wood', 5, R => {
       R.putl('i_console', 2, 3); R.putl('i_console', 9, 3); R.putl('i_radio', 11, 3);
-      R.hang('i_clock', 4, 2); R.hang('i_map', 8, 2);
+      R.hang('i_clock', 4, 2); R.hang('i_map', 8, 2); R.hang('i_win_ybay0', 6, 2);   // das breite Fenster nach vorn (46 px, über dem Rad)
       R.putl('i_rug_red', 5, 5, false); R.putl('i_helm', 6, 5);
       R.putl('i_charttable', 1, 6); R.putl('i_cratetarp', 8, 8);
-    }, true);
+      R.hang('i_hang_barometer0', 1, 2); R.hang('i_hang_buoy0', 11, 2);
+      R.putl('i_ybench_e', 11, 6); R.putl('i_xcrate3', 1, 8); R.putl('i_coil', 11, 8);
+    }, false);
   }
   const loadImg = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
   const bytes = (v) => typeof v === 'string' ? Uint8Array.from(atob(v), c => c.charCodeAt(0)) : v;
   // Die Fähre: Die Metalltreppe und das Dach des Deckshauses (die Brückennock) werden begehbar, hinter der Tür liegt das Steuerhaus.
   // Damit Figuren auf Treppe und Dach nicht vom Deckshaus verdeckt werden, wird es zerlegt: Dach, Treppe und der Treppenschacht der
   // Front werden in die (flachen) Bodenbilder des Schiffs gebacken; stehend bleiben nur die Frontwand links und rechts der Treppe
-  // und die beiden Rettungsboote (unter denen man auf den Seitengängen hindurchgeht). Alles pixelgenau aus objects.png, ohne Skalierung.
+  // und die beiden Rettungsboote (unter denen man auf den Seitengängen hindurchgeht). Alles pixelgenau aus dem Objektblatt des Schiffs, ohne Skalierung.
   // Diagonal gedrehte Gebäude (Name endet auf _ne/_nw/_se/_sw/_e/_w, mindestens 3 Zellen breit) hatten nur ihr rechteckiges
   // Sperrfeld: neben der schrägen Wand blieben Zellen frei, und wer dort ging, verschwand hinter dem Bild in der Wand. Jetzt wird
   // jede Zelle gesperrt, deren Mitte das Bild deckt (Alpha), außer rund um die Türen (Türpunkt bzw. Türzelle, 1 Zelle Rand).
   // Ausgenommen die Pfahlbungalows der Commons (bungalow*): hinter ihnen liegt der Strand, auf dem Figuren stehen.
-  function maskDiagonals(D, img) {
+  // Welche Zellen das sind, misst der Kartengenerator am Bild (tools/mapgen/sheets.py, diagonals): world.json › maps[…].diag =
+  // [Zellennummern y·w + x]. Früher las diese Datei dafür beim Start das ganze Objektblatt; seit die Sprites auf mehrere Blätter
+  // verteilt sind und nur bei Bedarf geladen werden, kommt das Ergebnis mit den Weltdaten.
+  function maskDiagonals(D) {
     if (window.__ppNoMask) return;
-    const T = 16, DIAG = /_(ne|nw|se|sw|e|w)$/;
-    const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
-    for (const [id, m] of Object.entries(D.maps)) {
-      if (m.inside || !m.objs) continue;
-      const B = bytes(m.block).slice(); let changed = 0;
-      const doorPts = (m.doors || []).map(d => d[5] != null ? [d[5], d[6]] : [d[0] * T + 8, d[1] * T + 8]);
-      for (const o of m.objs) {
-        const n = D.names[o[0]], md = D.ometa[o[0]];
-        if (!n || !DIAG.test(n) || /^bungalow/.test(n) || !md || md[2] < 48) continue;
-        const src = md[11] || img, sx = md[0], sy = md[1], w = md[2], h = md[3], left = o[1] - md[8], top = o[2] - h;
-        cv.width = w; cv.height = h; g.clearRect(0, 0, w, h); g.drawImage(src, sx, sy, w, h, 0, 0, w, h);
-        const px = g.getImageData(0, 0, w, h).data;
-        const op = (x, y) => x >= 0 && y >= 0 && x < w && y < h && px[(y * w + x) * 4 + 3] > 0;
-        for (let cy = Math.floor(top / T); cy <= Math.floor((o[2] - 1) / T); cy++) for (let cx = Math.floor(left / T); cx <= Math.floor((left + w - 1) / T); cx++) {
-          if (cx < 0 || cy < 0 || cx >= m.w || cy >= m.h) continue;
-          const lx = cx * T + 8 - left, ly = cy * T + 10 - top;
-          if (!(op(lx, ly) && op(lx - 4, ly) && op(lx + 4, ly))) continue;
-          if (doorPts.some(([dx, dy]) => Math.abs(dx - (cx * T + 8)) < 24 && Math.abs(dy - (cy * T + 8)) < 24)) continue;
-          if (B[cy * m.w + cx] !== 1) { B[cy * m.w + cx] = 1; changed++; }
-        }
-      }
-      if (changed) m.block = B;
+    for (const m of Object.values(D.maps)) {
+      if (m.inside || !m.diag || !m.diag.length) continue;
+      const B = bytes(m.block).slice(); for (const k of m.diag) B[k] = 1; m.block = B;
     }
   }
   // Regel (Autor): Ein Weg, der an den Kartenrand stößt, muss dort hinüberführen oder sichtbar enden. Randzellen aus Weg-Terrain,
@@ -198,7 +190,7 @@
   // ihre Fußzeile wird gesperrt.
   function blockObjs(D) {
     if (window.__ppNoBlockObjs) return;
-    const SOLID = /^(volley|sign|i_bench_in|boat_)/, T = 16;
+    const SOLID = /^(volley|sign|i_bench_in|i_ybench|boat_|i_yboat_)/, T = 16;
     for (const [id, m] of Object.entries(D.maps)) {
       if (!m.objs) continue; const B = bytes(m.block).slice(); let changed = 0;
       for (const o of m.objs) {
@@ -234,6 +226,16 @@
       R.putl('i_armchair_blue', 16, 10);
       for (const [x, y] of [[1, 5], [31, 5], [1, 11], [31, 11]]) R.putl('i_spot', x, y);
       for (const y of [16]) { R.putl('i_pew_e', 1, y); R.putl('i_pew_e', 3, y); R.putl('i_pew_e', 29, y); R.putl('i_pew_e', 31, y); }
+      // Zuschauerbänke vor der hinteren Reihe (Blick zu den Tischen), Punktetafeln, Schließfächer und Grün an der Rückwand
+      for (const x of [6, 9, 21, 24]) R.putl('i_ybench_n', x, 17);
+      R.hang('i_scoreboard', 5, 2); R.hang('i_scoreboard', 26, 2);
+      R.putl('i_lockers', 11, 3); R.putl('i_lockers', 19, 3); R.putl('i_xplant_palm', 1, 3); R.putl('i_xplant_palm', 31, 3); R.putl('i_vending', 28, 3);
+      R.putl('i_xplant_ficus', 13, 19); R.putl('i_xplant_ficus', 19, 19); R.putl('i_cardrack', 5, 3); R.putl('i_xtowels_blue', 25, 3);
+      // jeder Tisch auf seiner Matte (abwechselnd rot und blau), Pokalvitrinen neben der Tür, Wasserspender und Wartebänke an den Seiten
+      for (const [x, y] of DOME_TABLES) if (!(feature && x === 15 && y === 7)) R.putl(((x / 6 + y) & 1) ? 'i_rug_red' : 'i_rug_blue', x, y + 1, false);
+      R.putl('i_trophy', 1, 19); R.putl('i_trophy', 4, 19); R.putl('i_trophy', 27, 19); R.putl('i_trophy', 30, 19);
+      R.putl('i_cooler', 1, 8); R.putl('i_cooler', 31, 8); R.putl('i_ybench_e', 1, 14); R.putl('i_ybench_w', 31, 14);
+      R.hang('i_notice', 14, 2); R.hang('i_clock', 18, 2);
     });
   }
   async function ship(D, base) {
@@ -241,24 +243,29 @@
     const idx = (n) => D.names.indexOf(n), iDH = idx('ship_deckhouse'), iST = idx('ship_stair');
     const dhO = F.objs.find(o => o[0] === iDH), stO = F.objs.find(o => o[0] === iST);
     if (!dhO || !stO) return D;
-    let img; try { img = await loadImg(base + 'objects.png'); } catch (e) { return D; }
-    try { maskDiagonals(D, img); } catch (e) { console.warn('maskDiagonals', e); }
+    // das Blatt des Schiffs in der Nachmittagsfassung (world.json › sheets; ometa[…][11] = Nummer des Blatts)
+    const sheetOf = (m) => D.sheets && typeof m[11] === 'number' && D.sheets[m[11]] ? 'obj_' + D.sheets[m[11]].id + '.png' : null;
+    const imgs = {}; try { for (const n of ['ship_deckhouse', 'ship_stair', 'ship_base_0', 'ship_base_1']) { const m = D.ometa[idx(n)], f = m && sheetOf(m); if (f && !imgs[f]) imgs[f] = await loadImg(base + f); } } catch (e) { return D; }
+    const imgOf = (m) => m[11] && typeof m[11] === 'object' ? m[11] : imgs[sheetOf(m)];
+    try { maskDiagonals(D); } catch (e) { console.warn('maskDiagonals', e); }
     try { fixEdges(D); } catch (e) { console.warn('fixEdges', e); }
     try { removeObjs(D); } catch (e) { console.warn('removeObjs', e); }
     try { blockObjs(D); } catch (e) { console.warn('blockObjs', e); }
-    const md = D.ometa[iDH], ms = D.ometa[iST], dl = dhO[1] - md[8], dt = dhO[2] - md[3], sl = stO[1] - ms[8], st = stO[2] - ms[3];
+    const md = D.ometa[iDH], ms = D.ometa[iST], img = imgOf(md), imgS = imgOf(ms); if (!img || !imgS) return D;
+    const dl = dhO[1] - md[8], dt = dhO[2] - md[3], sl = stO[1] - ms[8], st = stO[2] - ms[3];
     const RAIL = 213, G0 = 43, G1 = 65;            // Zeile der Dachreling (Bildzeile), Spalten des Treppenschachts in der Front
     for (const n of ['ship_base_0', 'ship_base_1']) {
       const ib = idx(n), bo = F.objs.find(o => o[0] === ib); if (!bo) continue;
       const mb = D.ometa[ib], bl = bo[1] - mb[8], bt = bo[2] - mb[3];
       const c = document.createElement('canvas'); c.width = mb[2]; c.height = mb[3]; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-      g.drawImage(mb[11] || img, mb[0], mb[1], mb[2], mb[3], 0, 0, mb[2], mb[3]);
+      const imgB = imgOf(mb); if (!imgB) continue;
+      g.drawImage(imgB, mb[0], mb[1], mb[2], mb[3], 0, 0, mb[2], mb[3]);
       g.drawImage(img, md[0], md[1], md[2], RAIL, dl - bl, dt - bt, md[2], RAIL);
       g.drawImage(img, md[0] + G0, md[1] + RAIL, G1 - G0, md[3] - RAIL, dl + G0 - bl, dt + RAIL - bt, G1 - G0, md[3] - RAIL);
-      g.drawImage(img, ms[0], ms[1], ms[2], ms[3], sl - bl, st - bt, ms[2], ms[3]);
+      g.drawImage(imgS, ms[0], ms[1], ms[2], ms[3], sl - bl, st - bt, ms[2], ms[3]);
       D.names.push(n + '_roof'); D.ometa.push([0, 0, mb[2], mb[3], mb[4], mb[5], 1, mb[7], mb[8], mb[9], mb[10], c]); bo[0] = D.names.length - 1;
     }
-    const piece = (n, sx, sy, w, h) => { D.names.push(n); D.ometa.push([md[0] + sx, md[1] + sy, w, h, 0, 0, 0, 0, 0, null, null]); return D.names.length - 1; };
+    const piece = (n, sx, sy, w, h) => { D.names.push(n); D.ometa.push([md[0] + sx, md[1] + sy, w, h, 0, 0, 0, 0, 0, null, null, md[11]]); return D.names.length - 1; };
     const fl = piece('ship_front_l', 0, RAIL, G0, md[3] - RAIL), fr = piece('ship_front_r', G1, RAIL, md[2] - G1, md[3] - RAIL);
     const bl = piece('ship_lifeboat_l', 8, 56, 21, 70), br = piece('ship_lifeboat_r', 175, 56, 22, 70);
     F.objs = F.objs.filter(o => o !== dhO && o !== stO).concat([[fl, dl, dhO[2]], [fr, dl + G1, dhO[2]], [bl, dl + 8, dt + 126], [br, dl + 175, dt + 126]]);

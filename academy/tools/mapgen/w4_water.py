@@ -180,6 +180,10 @@ def reserved_cells(A, SM):
 
     def item(n, x, y):
         m = SM.get(n)
+        import m3 as _m3
+        pl = _m3.EXTRA.get(n, {}).get('plan')              # a deepened house: the coast is drawn round the outline the maps are planned with
+        if m and pl:
+            m = m[:3] + [pl['h'], pl['foot'][0], pl['foot'][1]] + m[6:]
         fw, fd = (max(1, m[4]), max(1, m[5])) if m else (5, 3)
         if m and fw >= 3:
             y = max(y, min(MH - 6, (m[3] + 15) // 16 - 1))
