@@ -413,6 +413,8 @@ function cmpMakeRunner(io) {
       // onWin/onLose, gotoWin/gotoLose, reward und mustWin
       if (step.goal) won = !!(io.lastDuel && io.lastDuel.duel === step.duel && io.lastDuel.goalMet);
       io.mutate(s => { s.duels[step.duel] = won ? 'won' : 'lost'; });
+      // Geheime Spielstärke (50c-ladder-life.js): wer mit Rowan spielt, wird langsam stärker
+      if (typeof step.opponent === 'string' && typeof STORY !== 'undefined' && STORY.ladderLife && STORY.ladderLife.grow) io.mutate(s => { STORY.ladderLife.grow(s, step.opponent, 'duel'); });
       // Wer gegen jemanden gespielt hat, kennt danach dessen Deck (wie DECK(id) in 05-helpers.js: Flag, Wissens-Katalog, Einblendung)
       const opp = typeof step.opponent === 'string' ? step.opponent : null;
       const pp = opp && typeof DATA !== 'undefined' && DATA.people && DATA.people[opp];

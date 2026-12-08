@@ -275,7 +275,7 @@ scene("trade_do", { steps: [
   { when: (s) => curO(s).place === "post", ...LEARN("cati_7") },
   { when: (s) => curO(s).place !== "post", text: (s) => curO(s).place === "cls" ? "You swap cards across the table, both of you checking the rarity twice." : curO(s).npc ? "You swap cards on the spot, both of you checking the rarity twice. The note on the board can come down." : "The trade is done in the time it takes to tear off a tab: their card in a sleeve, pinned to the board with your name on it by the afternoon." },
   { when: (s) => curO(s).place !== "post", cards: (s) => [[curO(s).give, 1, s.vars.tr_rar]] },
-  { when: (s) => !!curO(s).npc, run: (s, io) => { const id = curO(s).npc, t = TR(s), first = !t.met[id]; t.met[id] = (t.met[id] || 0) + 1; const n = first ? 2 : 1;
+  { when: (s) => !!curO(s).npc, run: (s, io) => { const id = curO(s).npc, t = TR(s), first = !t.met[id]; t.met[id] = (t.met[id] || 0) + 1; const n = first ? 2 : 1; if (STORY.ladderLife) STORY.ladderLife.grow(s, id, "trade");
     s.vars["aff_" + id] = (s.vars["aff_" + id] || 0) + n; if (io && io.popup) io.popup({ type: "aff", id, n, why: first ? "Your first card trade" : "A fair trade" }); } },
   { time: 5 }
 ] });

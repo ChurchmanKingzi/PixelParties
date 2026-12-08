@@ -116,7 +116,7 @@ function rankedScene(id) {
     s.flags["lad_played_" + id] = true; v.lr_moved = 0;
     if (o && ((won && me > o) || (!won && me < o))) {
       if (!(v.lad_sw || []).length) v.lad_l0 = me;
-      v.lad_sw = (v.lad_sw || []).concat([[me, o]]); v.ladder = o; v.lr_moved = won ? 1 : -1;
+      v.lad_sw = (v.lad_sw || []).concat([[me, o, s.day, won ? "rowan" : id, won ? id : "rowan"]]); v.ladder = o; v.lr_moved = won ? 1 : -1;
       if (won) v.lad_up = s.day;
     }
   } });
@@ -127,45 +127,54 @@ function rankedScene(id) {
     { when: (s) => !V(s).lr_moved && V(s).lr_won !== 1, text: "Zeynep stamps it. Nothing moves on the board: they were above you already, and they've defended it." },
     { run: (s) => { delete V(s).lr_moved; delete V(s).lr_won; } }
   ];
+  // Das Spiel selbst (auch für Herausforderungen AN Rowan, 50c-ladder-life.js): Terraces, Zeynep, Tischpreis, Duell, Tausch
+  const play = "ladr_play_" + id;
+  if (!STORY.scenes[play]) {
+    const ps = [
+      // auf die Terraces (vom Dome-Gelände drei Minuten, sonst zehn)
+      { when: (s) => s.location !== "duel_terraces", run: (s) => { s.minutes += PL_HERE(s) ? 3 : 10; } },
+      { when: (s) => s.location !== "duel_terraces", goto: "duel_terraces" },
+      { when: (s) => DOW(s) < 5 && s.minutes < HM("18:00"), text: "The Duel Terraces step down the hillside under the striped awnings. Somebody runs to the Arena for the registrar, and Zeynep comes back up the steps with the ledger under her arm and the stamp in her pocket." },
+      { when: (s) => !(DOW(s) < 5 && s.minutes < HM("18:00")), text: "The Duel Terraces step down the hillside under the striped awnings. At the top of the steps Zeynep has her card table, the ledger and a thermos." },
+      { say: "zeynep", text: (s) => "\"Ranked. " + B().line(s, "rowan") + " against " + B().line(s, id) + "\" She writes both lines before either of you sits down. \"Lines " + MY(s) + " and " + LINE(s, id) + ". Winner signs first.\"" },
+      // Zeyneps Regeln beim ersten Mal (wer sie am Aushang gelesen hat, hört nur die Kurzfassung)
+      { when: (s) => !s.flags.lad_rules, say: "zeynep", text: "\"Three things the Professor didn't say on the steps, because they're mine. One stamped game a day per player. The same two names once a week, no more. And a line you take is yours to defend at once, but not to climb from till Monday's sheet prints it.\"" },
+      { when: (s) => !s.flags.lad_rules, say: "zeynep", text: "\"And the top of the board may turn down anybody without a page in my ledger: three stamped wins for the top twenty, five for the top eight. They're entitled. They earned the lines.\"" },
+      { when: (s) => !!s.flags.lad_rules, say: "zeynep", text: "\"One a day, once a week per pair, one climb a sheet. You know the notes.\"" },
+      { flag: "lad_rules" },
+      ...DP_ASK(id, K, [], {}),
+      { when: (s) => V(s).dp_back === 1, jump: "back" },
+      { duel: K, opponent: id, opponentName: FORMAL(id), mustWin: false,
+        onWin: [N("The last card goes down. Your opponent looks at the board state for a moment longer than they need to, then signs second, under your name."),
+          { run: (s) => { V(s).lr_won = 1; } }, swap(true), ...result, ...DP_PAY(id, true), NOTE(id, "Lost a stamped ranked game to you on the Terraces.")],
+        onLose: [N("You sign second, under their name. Zeynep blots the ink before she reaches for the stamp."),
+          { run: (s) => { V(s).lr_won = 0; } }, swap(false), ...result, ...DP_PAY(id, false), NOTE(id, "Beat you in a stamped ranked game on the Terraces.")] },
+      { time: 30 },
+      { end: true },
+      { label: "back" }, { run: (s) => { delete V(s).dp_back; } },
+      N("Zeynep draws one neat line through both names. \"Withdrawn. That's a thing that happens too.\""), { time: 2 }, { end: true }
+    ];
+    const dstep = ps.find(x => x && x.duel);
+    Object.defineProperty(dstep, "duel", { configurable: true, enumerable: true, get() { const st = (typeof S !== "undefined" && S) || null; return K + "_" + ((st && st.day) || 0); } });
+    scene(play, { steps: ps });
+  }
   const steps = [
     ME(() => "\"" + FORMAL(id) + ".\" You say it aloud, the way the rules want it. \"I'm challenging you. Ranked.\""),
     { run: (s) => { V(s).lr_v = VERDICT(s, id); } },
     ...codes.map(k => ({ when: (s) => V(s).lr_v === k, jump: k })),
     { run: (s) => { delete V(s).lr_v; } },
     { say: id, text: YES[id] || ((s) => YES_GEN[(s.day + id.length) % YES_GEN.length]) },
-    // auf die Terraces (vom Dome-Gelände drei Minuten, sonst zehn)
-    { when: (s) => s.location !== "duel_terraces", run: (s) => { s.minutes += PL_HERE(s) ? 3 : 10; } },
-    { when: (s) => s.location !== "duel_terraces", goto: "duel_terraces" },
-    { when: (s) => DOW(s) < 5 && s.minutes < HM("18:00"), text: "The Duel Terraces step down the hillside under the striped awnings. Somebody runs to the Arena for the registrar, and Zeynep comes back up the steps with the ledger under her arm and the stamp in her pocket." },
-    { when: (s) => !(DOW(s) < 5 && s.minutes < HM("18:00")), text: "The Duel Terraces step down the hillside under the striped awnings. At the top of the steps Zeynep has her card table, the ledger and a thermos." },
-    { say: "zeynep", text: (s) => "\"Ranked. " + B().line(s, "rowan") + " against " + B().line(s, id) + "\" She writes both lines before either of you sits down. \"Lines " + MY(s) + " and " + LINE(s, id) + ". Winner signs first.\"" },
-    // Zeyneps Regeln beim ersten Mal (wer sie am Aushang gelesen hat, hört nur die Kurzfassung)
-    { when: (s) => !s.flags.lad_rules, say: "zeynep", text: "\"Three things the Professor didn't say on the steps, because they're mine. One stamped game a day per player. The same two names once a week, no more. And a line you take is yours to defend at once, but not to climb from till Monday's sheet prints it.\"" },
-    { when: (s) => !s.flags.lad_rules, say: "zeynep", text: "\"And the top of the board may turn down anybody without a page in my ledger: three stamped wins for the top twenty, five for the top eight. They're entitled. They earned the lines.\"" },
-    { when: (s) => !!s.flags.lad_rules, say: "zeynep", text: "\"One a day, once a week per pair, one climb a sheet. You know the notes.\"" },
-    { flag: "lad_rules" },
-    ...DP_ASK(id, K, [], {}),
-    { when: (s) => V(s).dp_back === 1, jump: "back" },
-    { duel: K, opponent: id, opponentName: FORMAL(id), mustWin: false,
-      onWin: [N("The last card goes down. Your opponent looks at the board state for a moment longer than they need to, then signs second, under your name."),
-        { run: (s) => { V(s).lr_won = 1; } }, swap(true), ...result, ...DP_PAY(id, true), NOTE(id, "Lost a stamped ranked game to you on the Terraces.")],
-      onLose: [N("You sign second, under their name. Zeynep blots the ink before she reaches for the stamp."),
-        { run: (s) => { V(s).lr_won = 0; } }, swap(false), ...result, ...DP_PAY(id, false), NOTE(id, "Beat you in a stamped ranked game on the Terraces.")] },
-    { time: 30 },
-    { end: true },
-    { label: "back" }, { run: (s) => { delete V(s).dp_back; } },
-    N("Zeynep draws one neat line through both names. \"Withdrawn. That's a thing that happens too.\""), { time: 2 }, { end: true }
+    { scene: play },
+    { end: true }
   ];
   for (const k of codes) steps.push({ label: k }, { run: (s) => { delete V(s).lr_v; } }, said(k), { time: 2 }, { end: true });
-  const dstep = steps.find(x => x && x.duel);
-  Object.defineProperty(dstep, "duel", { configurable: true, enumerable: true, get() { const st = (typeof S !== "undefined" && S) || null; return K + "_" + ((st && st.day) || 0); } });
   scene(name, { steps });
   return name;
 }
 
 STORY.talkExtra = STORY.talkExtra || [];
 STORY.talkExtra.push((id) => { const sc = rankedScene(id); return sc ? [{ text: "Challenge [[" + id + "|them]] to a ranked game.", hint: "Ranked", when: (s) => CAN(s, id), steps: [{ scene: sc }] }] : []; });
-STORY.ladderRanked = { can: CAN, verdict: VERDICT, scene: rankedScene, need: NEED };
+STORY.ladderRanked = { can: CAN, verdict: VERDICT, scene: rankedScene, need: NEED, formal: FORMAL, line: LINE, my: MY, week: WEEK };
 
 // ── Die Tafel lesen: Reichweite, Ledger, Zeyneps Notizen ──
 const INRANGE = (s) => { const b = B().all ? B().all(s) : {}, me = MY(s), out = [];

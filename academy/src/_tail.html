@@ -22,7 +22,7 @@ function saveState(){ if (!(busy && cutSnap)) return S; if (S.rally && cutSnap.r
 window.ppSaveState = saveState;
 function save(){markPos();try{localStorage.setItem(KEY,JSON.stringify(saveState()));localStorage.setItem(KEY+'_at',String(Date.now()));}catch(e){} if(window.ppAcademyHooks)window.ppAcademyHooks.saved();}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);if(s&&s.v===3)return s;}}catch(e){}return null;}
-const mutate = (fn) => { const b = { c: S.coins, it: Object.assign({}, S.items), co: Object.assign({}, S.collection) }; fn(S); save(); renderTop(); foundToasts(b); };
+const mutate = (fn) => { const b = { c: S.coins, it: Object.assign({}, S.items), co: Object.assign({}, S.collection) }; fn(S); for (const h of (STORY.afterMutate || [])) { try { h(S); } catch (e) { console.warn('[Kampagne] afterMutate', e); } } save(); renderTop(); foundToasts(b); };
 // Gefundenes zeigt eine Einblendung UND ist hörbar (je Änderung ein Klang: Karte > Gegenstand > Münzen).
 function foundToasts(b){
   try {
