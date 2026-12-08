@@ -815,7 +815,7 @@ scene("or_hall", {
     SAY("bex", "\"BREAKING: The Top Deck goes back on air next week. Tuesdays and Fridays. Be interesting, and I'll find you.\""),
     LEARN("bex_habit", "bex_1"),
     SAY("vicar", "\"The Ladder, for those of you who were not on the Quad at five past eight.\""),
-    ...LADDER_AGAIN("b3", "Prof. Santángel gives it again, more slowly, for the ones who missed it: one Ladder, a hundred and forty-four lines, twenty places either way, the stamp, the morning run at a quarter to eight, the Monday sheet, the top eight. Each major's own Standing list decides next year's dorm. You know it already; you listen anyway."),
+    ...LADDER_AGAIN("b3", "Prof. Santángel gives it again, more slowly, for the ones who missed it: one Ladder, a hundred and forty-four lines, twenty places either way, the stamp, the run at a quarter to eight, the Monday sheet, the top eight. Each major's Standing decides next year's dorm. You listen anyway."),
     LEARN("santangel_x_season_rules"),
     N("Then a girl with a ledger and a key on a string around her neck."),
     MET("imara", "Imara Adeyemi"),

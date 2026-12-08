@@ -67,9 +67,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
 #box.picklive #txt,#box.picklive #spk,#box.picklive #more{display:none}
 #choices{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:6px;scrollbar-color:var(--gold) var(--edge);scrollbar-width:thin}
 #choices::-webkit-scrollbar{width:10px}#choices::-webkit-scrollbar-track{background:var(--edge)}#choices::-webkit-scrollbar-thumb{background:var(--gold);border:2px solid var(--edge);border-radius:0}
-#spk{align-self:flex-start;font-family:var(--title);font-size:16px;background:var(--gold);color:#1a1a2e;padding:0 10px;margin-top:-28px;box-shadow:3px 3px 0 #000000}
+#spk{align-self:flex-start;font-family:var(--title);font-size:max(19px,min(2.4vh,1.35vw));background:var(--gold);color:#1a1a2e;padding:0 10px;margin-top:-28px;box-shadow:3px 3px 0 #000000}
 #review{position:absolute;right:10px;top:-14px;font-family:var(--title);font-size:12px;background:var(--cyan);color:#1a1a2e;padding:0 8px;border:2px solid #000000}
-#txt{font-size:25px;white-space:pre-wrap;min-height:2.4em;overflow-wrap:anywhere}
+/* Textgröße wächst mit der Bühne (mind. 30 px); passt ein Text auf sehr kleinen Fenstern nicht, verkleinert fitTxt() ihn nur für diese Box */
+#txt{font-size:max(30px,min(4vh,2.25vw));line-height:1.15;white-space:pre-wrap;min-height:2.3em;overflow-wrap:anywhere}
 #txt.think{color:var(--dim);font-style:italic}
 #txt.old{color:#d2d2db}
 #txt em{font-style:italic;color:#f7e0b5}
@@ -80,13 +81,13 @@ button:disabled{opacity:.4;cursor:not-allowed}
 #more{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);color:var(--gold);animation:bl 1s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#more{animation:none}}
-#choices{display:flex;flex-direction:column;gap:6px}#choices>button{flex:0 0 auto}
-#choices small{color:var(--dim);font-family:var(--title);font-size:12px;margin-left:8px}
+#choices{display:flex;flex-direction:column;gap:6px}#choices>button{flex:0 0 auto;font-size:max(25px,min(3.3vh,1.85vw))}
+#choices small{color:var(--dim);font-family:var(--title);font-size:14px;margin-left:8px}
 #prompt{color:var(--cyan)}
-#bBack,#bPresent{position:absolute;bottom:8px;font-family:var(--title);font-size:13px;padding:2px 10px}
+#bBack,#bPresent{position:absolute;bottom:8px;font-family:var(--title);font-size:15px;padding:2px 10px}
 #bBack{left:10px}
 /* Einstellung „Hold to skip“ (Textbox): eigenes Pixel-Kästchen statt System-Checkbox, harte Ringe (keine Unschärfe) */
-#holdSkip{position:absolute;bottom:10px;left:104px;display:flex;align-items:center;gap:6px;font-family:var(--title);font-size:12px;color:var(--dim);cursor:pointer;user-select:none}
+#holdSkip{position:absolute;bottom:10px;left:112px;display:flex;align-items:center;gap:6px;font-family:var(--title);font-size:14px;color:var(--dim);cursor:pointer;user-select:none}
 #holdSkip input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
 #holdSkip .pxbox{width:8px;height:8px;background:var(--bg);box-shadow:0 0 0 2px var(--edge)}
 #holdSkip input:checked+.pxbox{background:var(--gold);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--edge)}
@@ -38313,7 +38314,7 @@ scene("or_hall", {
     SAY("bex", "\"BREAKING: The Top Deck goes back on air next week. Tuesdays and Fridays. Be interesting, and I'll find you.\""),
     LEARN("bex_habit", "bex_1"),
     SAY("vicar", "\"The Ladder, for those of you who were not on the Quad at five past eight.\""),
-    ...LADDER_AGAIN("b3", "Prof. Santángel gives it again, more slowly, for the ones who missed it: one Ladder, a hundred and forty-four lines, twenty places either way, the stamp, the morning run at a quarter to eight, the Monday sheet, the top eight. Each major's own Standing list decides next year's dorm. You know it already; you listen anyway."),
+    ...LADDER_AGAIN("b3", "Prof. Santángel gives it again, more slowly, for the ones who missed it: one Ladder, a hundred and forty-four lines, twenty places either way, the stamp, the run at a quarter to eight, the Monday sheet, the top eight. Each major's Standing decides next year's dorm. You listen anyway."),
     LEARN("santangel_x_season_rules"),
     N("Then a girl with a ledger and a key on a string around her neck."),
     MET("imara", "Imara Adeyemi"),
@@ -62362,7 +62363,8 @@ TALK("willas", "day2", {
         OPT("\"Thanks. Really. That means a lot. Honestly, thank you.\"", [WI("\"Yeah, all right.\" He rubs the back of his neck, already looking for somewhere else to be. \"It was one sentence.\""), AFF("willas", -1, "Thanked him too much"), LEARN("willas_dislike_6")]),
         OPT("\"That helps, actually.\"", [WI("\"Good. Pass it on to someone smaller.\" He means it.")])] }]),
       OPT(`"When can I see the team play?"`, [
-        WI((s) => `"Today. Every weekday, three to six, the Great Arena. Stands are open while we train." He jerks a thumb west. "` + (s.minutes < 900 ? `First session of the term's this afternoon. Coach'll have us on the stairs first, so come late if you don't like watching people suffer.` : s.minutes < 1080 ? `We're on now; I'm only out because Coach sent me for tape. Go on in. Sit high, keep your flash off.` : `You've missed today's. Tomorrow at three. Sit high, keep your flash off.`) + `"`),
+        WI(`"Today. Every weekday, three to six, the Great Arena. Stands are open while we train." He jerks a thumb west.`),
+        WI((s) => `"` + (s.minutes < 900 ? `First session of the term's this afternoon. Coach'll have us on the stairs first, so come late if you don't like watching people suffer.` : s.minutes < 1080 ? `We're on now; I'm only out because Coach sent me for tape. Go on in. Sit high, keep your flash off.` : `You've missed today's. Tomorrow at three. Sit high, keep your flash off.`) + `"`),
         // Die Regel für die Tribüne hat er an Tag 1 schon gesagt (post_placement, Notiz „Battle Team practice …“)
         IF((s) => !NOTEHAS("willas", /^Battle Team practice/)(s), WI(`"And don't shout advice at Coach. She'll make you run the stairs with us."`)),
         IF(NOTEHAS("willas", /^Battle Team practice/), WI(`"Same rule as yesterday: no advice for Coach. I mean it. The stairs are worse than they look."`)),
@@ -70382,7 +70384,8 @@ TALK("proprietor", {
       P("\"The Academy pays this whole street to keep its first-years amused. Amusement, young man, is a full-time occupation.\" The loupe turns your way. \"When your hunt is over, I'll sell to you. Until then, I am merely charming.\"")]),
     // Kleidung (clothes.js): der Kleiderständer an der Tür und die Schale an der Kasse (Oberteile = unter der Uniformjacke)
     TOPIC("prop_rack", "Look at the clothes rack by the door.", [
-      P("\"Shirts nobody came back for. Hats from the same people. Spectacles from cleverer ones. Bags from people who decided to travel light. A different few on the rack each day; I rotate my regrets.\" The loupe takes in your red jacket. \"You'll be wanting things that go under the uniform, I expect. Each one has a story. The stories are free. The shirts are not.\""),
+      P("\"Shirts nobody came back for. Hats from the same people. Spectacles from cleverer ones. Bags from people who decided to travel light. A different few on the rack each day; I rotate my regrets.\""),
+      P("The loupe takes in your red jacket. \"You'll be wanting things that go under the uniform, I expect. Each one has a story. The stories are free. The shirts are not.\""),
       { choice: [
         WEAR("The faded denim shirt. (16 Smug Coins)", 16, "denim_shirt", "Denim shirt", [P("\"A guitarist's, once. He played on my step. I charged him for the noise. He paid in shirt.\"")]),
         WEAR("The cream rollneck. (20 Smug Coins)", 20, "rollneck", "Cream rollneck", [P("\"From a trawlerman who retired to somewhere dry. He left the sou'wester too. He said he never wanted to see weather again.\"")]),
@@ -70949,7 +70952,7 @@ TALK("nell", {
     TOPIC("nell_bell", "\"Constable Pryor's missing her bicycle bell. Brass. You wouldn't have...\"", [
       Nl("\"Gladys's bell?\" Too fast. \"Never seen it. What bell. Is it brass? I mean, what bell.\""),
       { choice: [
-        O("\"I won't tell her where it came from. Promise.\"", [Nl("\"...Promise-promise?\" She digs into a pocket that goes on for a long time and comes up with a brass bell with a dent in it. \"It was lonely. It kept ringing for nobody.\""), GET("Brass Bicycle Bell"), { flag: "t8_nell_bell" }, LEARN("nell_like_3"), NOTE("nell", "Gave you Gladys's bell to take back to Dot, on a promise not to say where it came from.")], { when: (s) => AFFD(s, "nell") >= 2 }),
+        O("\"I won't tell her where it came from. Promise.\"", [Nl("\"...Promise-promise?\" She digs into a pocket that goes on for a long time and comes up with a brass bell with a dent in it."), Nl("\"It was lonely. It kept ringing for nobody.\""), GET("Brass Bicycle Bell"), { flag: "t8_nell_bell" }, LEARN("nell_like_3"), NOTE("nell", "Gave you Gladys's bell to take back to Dot, on a promise not to say where it came from.")], { when: (s) => AFFD(s, "nell") >= 2 }),
         O("Hold out something sweet from De Wit's as a trade.", [TAKE_SWEET, Nl("\"...Deal. Don't tell. You never saw me.\" Out of the pocket comes a dented brass bell."), GET("Brass Bicycle Bell"), { flag: "t8_nell_bell" }], { when: SWEET }),
         O("\"Okay, never mind.\"", [Nl("\"Never mind is my favorite thing anybody says.\"")])] }], { when: (s) => !!s.flags.t8_dot_gladys && !s.flags.t8_nell_bell, noEcho: true }),
     TOPIC("nell_deck", "\"Do you play cards?\"", [
@@ -73326,7 +73329,8 @@ scene("chain_12", { steps: [
   SAY("tamsin", "\"Collected in person.\" Her laugh is mostly pipe smoke. \"That old fool Sal. Kept it, did he? I told him to give it to the first kid who'd carry it.\""),
   SAY("tamsin", "\"I won that tournament, boy. Last draw. A storm in my hand and a gull on my chair. And at five the next morning I was on a tanker for Valparaíso because the captain said he wouldn't wait, and he didn't. Everybody here thinks that's one of my stories.\""),
   N("She breaks the wax with a tattooed thumb. Inside, wrapped in tissue gone the color of tea: a brass medal with a lightning bolt on it, and a little stack of five cards in stiff old sleeves, held together with a perished rubber band."),
-  SAY("tamsin", "\"The winner's five. First prints, every one, the storm cards I won it with. They gave the champion the best copies on the island.\" She fans them so the light runs across them, stained like old church glass. None of them looks like anything you've seen in a pack. \"I've got the Admiral and a bench. You've got a deck called a storm. Don't argue.\""),
+  SAY("tamsin", "\"The winner's five. First prints, every one, the storm cards I won it with. They gave the champion the best copies on the island.\" She fans them so the light runs across them, stained like old church glass. None of them looks like anything you've seen in a pack."),
+  SAY("tamsin", "\"I've got the Admiral and a bench. You've got a deck called a storm. Don't argue.\""),
   { item: "Sealed Prize Envelope", n: -1 },
   // Spielgestalter 6.12.2026: am Ende der Kette ein Stapel aus fünf Stained Rares (alle mit Motiv-Maske, data/subject-masks.json)
   { cards: [["Champion, the Stormbringer", 1, "stained"], ["Gathering Storm", 1, "stained"], ["Chain Lightning", 1, "stained"], ["Bottled Lightning", 1, "stained"], ["Kazena, the Storming Rebel", 1, "stained"]], from: "tamsin" },
@@ -80340,7 +80344,8 @@ TALK("dunstan", {
       LEARN("dunstan_dislike_1"), DOWN("dunstan", "Suggested plywood")]),
     TOPIC("dunstan_cup", "\"What happened at the Harbor Cup?\"", [
       { text: (s) => FL(s).ws_launched ? "Dunstan puts his mug down. For a long time he looks at the empty slip and not at you." : "Dunstan puts the chisel down. For a long time he looks at the half-built boat and not at you." },
-      Du("\"Four games in one night. Ox first; he sold me my own Creatures back, one at a time, at auction. Hob told me a story about a shark the whole game, and I listened. Constance didn't say a word, and I lost. Ezekiel...\" He shakes his head. \"Ezekiel played like he had all the time in the world. He has. They all wait for him up there.\""),
+      Du("\"Four games in one night. Ox first; he sold me my own Creatures back, one at a time, at auction. Hob told me a story about a shark the whole game, and I listened. Constance didn't say a word, and I lost.\""),
+      Du("\"Ezekiel...\" He shakes his head. \"Ezekiel played like he had all the time in the world. He has. They all wait for him up there.\""),
       Du("\"I stood on this slip at two in the morning and swore. Not a nail. And I kept it, and the boat stopped, and I told everybody good wood takes time.\" A grim little smile. \"It's pride. With a pencil behind its ear.\""),
       LEARN("dunstan_secret", "dunstan_fear"), AFF("dunstan", 2, "Heard the truth about the Harbor Cup"),
       NOTE("dunstan", "Lost four games at the Harbor Cup twelve years ago (Ox, Hob, Constance, Ezekiel) and swore off their materials. The boat stopped because of it.")],
@@ -83655,7 +83660,8 @@ scene("rl_arcade", { steps: [
   { when: (s) => !(s.flags || {}).met_gus, say: "gus", text: "\"Gus Pallino. This is my cove. That,\" a reverent nod at the cabinet, \"is my station.\"" },
   Object.assign({ when: (s) => !(s.flags || {}).met_gus }, MET("gus", "Gus Pallino")),
   G("\"Every year the council asks me for a rally station, and every year I build them something new. This year she's three cabinets in one box. Three puzzles, back to back, real cards, real rules.\""),
-  G("\"One turn each. Knock out every enemy Hero before your turn ends. Clear one and she loads the next. Clear all three and she pays out the marble.\" He taps the round slot. \"Miss one, give up, sneeze on the buttons? She loads that same one again. What you've cleared stays cleared. She keeps your place, even if you wander off and come back.\""),
+  G("\"One turn each. Knock out every enemy Hero before your turn ends. Clear one and she loads the next. Clear all three and she pays out the marble.\" He taps the round slot."),
+  G("\"Miss one, give up, sneeze on the buttons? She loads that same one again. What you've cleared stays cleared. She keeps your place, even if you wander off and come back.\""),
   G("\"No coins today. The rally's on the council's tab. Play her as often as you like. She doesn't get tired. I get tired. She doesn't.\""),
   { show: "wynn" },
   WY("\"I'm keeping the times.\" From the prize counter, the student in the taped glasses lifts a laptop like a shield. \"Every team, every try. Two teams have cleared her so far. I have graphs.\""),
@@ -86152,13 +86158,13 @@ function renderSegs(segs, count, shake){
 let typeTimer = null, typing = null, typingDone = true;
 // Zwischenszene auf der Karte: Sprite der Sprechenden als Porträt in der Textbox. Alle Sprites teilen eine Pixelgröße
 // (Zelle = PXW×PXH wie in der Gesprächsansicht), unten mittig; Rowan aus der Kleidung (playerSprite), sonst assets/sprites.
-let cportWho = null;
+let cportWho = null, fitLine = null;
 function cutPort(who){
   const cv = $('cport'), box = $('box'); if (!cv) return;
   let src = null;
   if (view === 'cut' && who) {
     if (who === 'rowan') { try { src = window.playerSprite ? window.playerSprite(1, 0) : null; } catch (e) { src = null; } }
-    else { const r = figs.get(who); if (r && r.ok && r.px) src = r.px; else if (DATA.px.indexOf(who) >= 0) loadFig(who).then(() => { if (cportWho === who) cutPort(who); }); }
+    else { const r = figs.get(who); if (r && r.ok && r.px) src = r.px; else if (DATA.px.indexOf(who) >= 0) loadFig(who).then(() => { if (cportWho === who) { cutPort(who); fitTxt(); } }); }
   }
   cportWho = who;
   if (!src || !src.width) { cv.hidden = true; box.classList.remove('hasport'); return; }
@@ -86176,11 +86182,24 @@ function showLine(h, old){
   cutPort(h.who);
   $('txt').className = (h.think ? 'think ' : '') + (old ? 'old' : '');
   const segs = parseInline(h.text);
+  fitLine = { segs, shake: h.shake }; fitTxt();
   if (old) { $('txt').innerHTML = renderSegs(segs, 99999, h.shake); typingDone = true; return; }
   typing = { segs, len: plainLen(segs), n: 0, shake: h.shake }; typingDone = false;
   typeTimer = setInterval(() => { typing.n += 1; if (typing.n >= typing.len) { typing.n = typing.len; typingDone = true; clearInterval(typeTimer); } $('txt').innerHTML = renderSegs(typing.segs, typing.n, typing.shake); updateMore(); }, 20);
   $('txt').innerHTML = '';
 }
+// Passt der volle Text nicht in die Box (sehr kleines Fenster, langer zusammengesetzter Satz), wird nur diese Box
+// schrittweise verkleinert, statt über den Rand zu laufen. Gemessen am fertigen Text, nicht am Schreibmaschinen-Stand.
+function fitTxt(){
+  const t = $('txt'), box = $('box'); t.style.fontSize = '';
+  if (!fitLine || !box.offsetParent || !t.offsetParent) return;
+  const keep = t.innerHTML; t.innerHTML = renderSegs(fitLine.segs, 99999, fitLine.shake);
+  const lim = box.clientHeight - (parseFloat(getComputedStyle(box).paddingBottom) || 0) + 1;
+  let fs = parseFloat(getComputedStyle(t).fontSize) || 30;
+  while (fs > 16 && t.offsetTop + t.offsetHeight > lim) { fs -= 1; t.style.fontSize = fs + 'px'; }
+  t.innerHTML = keep;
+}
+window.addEventListener('resize', () => fitTxt());
 function finishTyping(){ if (!typing || typingDone) return; clearInterval(typeTimer); typing.n = typing.len; typingDone = true; $('txt').innerHTML = renderSegs(typing.segs, typing.n, typing.shake); updateMore(); }
 function updateMore(){ $('more').hidden = !(typingDone && waiter && review === null); }
 const choosingNow = () => $('box').classList.contains('choosing');
