@@ -265,12 +265,11 @@ def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None, nearfoot=No
         near_fwd = left_first == (fx < 0)                        # linke Seite der Figur: beim Blick nach Osten fern
         sn = 1 if near_fwd else -1
         hidden = L if skirt else 0                                # verdeckte Beinzeilen unter dem Saum
-        if skirt and L >= 2 and min(y for x, y in rest) > 0:      # oben ist Platz im Bild (sonst ragte Thandi hinaus)
-            # Unter einem Rock würde der sinkende Saum die ohnehin kurzen Beine zudecken (ein Hautstreifen bliebe): der Körper
-            # wippt hier nach oben, die Beine reichen eine Zeile weiter unter den Saum
-            sink = -1
-            near = {**{(x, y - 1): c for (x, y), c in near.items() if y == hip}, **near}
-            if far_own: far_own = {**{(x, y - 1): c for (x, y), c in far_own.items() if y == hip}, **far_own}
+        # Wie in klassischen Charsets (Vorlagen des Spielgestalters, 8.12.2026): im Schrittbild hebt sich die ganze Figur 1 px,
+        # nur die Füße und die Beinzeilen darüber spreizen sich vor und zurück. Bei bodenlangen Gewändern (nur Füße unter dem
+        # Saum) bleibt der Saum am Boden und wird um eine Zeile länger.
+        sink = -1
+        legdy = -1 if L >= 2 else 0
         def sheared(Lg, top, bottom, dark_):
             """oben (Hüfte) um top versetzt, der Fuß um bottom, dazwischen gleichmäßig gestuft: von Zeile zu Zeile höchstens
             1 px (sonst reißt die Kontur), der Schuh als Ganzes; unter einem Saum liegt die Hüfte verdeckt darüber"""
@@ -301,19 +300,12 @@ def step(px, d, left_first, legs, fw, fh, ax, shade=None, prop=None, nearfoot=No
                 for ex in (-1, 1):
                     q = nearS.get((x + ex, y))
                     if q is not None and abs(lum(q) - lum(c)) < 40 and lum(c) >= 45: farS.pop((x, y)); break
-        paint(out, farS, 0, 0, fh, fw)                                      # fern, dunkler
-        paint(out, nearS, 0, 0, fh, fw)                                     # nah
+        paint(out, farS, 0, legdy, fh, fw)                                  # fern, dunkler
+        paint(out, nearS, 0, legdy, fh, fw)                                 # nah
         paint(out, rest, 0, sink, fh, fw)
-        if sink < 0:
-            # unter dem angehobenen Saum: zwischen den Beinen sieht man in den Schatten unter dem Rock, nicht ins Freie
-            # (Spielgestalter zu Anni: „eine Lücke“) – dort die dunkelste Farbe des Saums
-            y = hip - 1
-            hem = [rest[(x, hip - 1)] for x in range(fw) if (x, hip - 1) in rest]
-            xs_ = [x for x in range(fw) if (x, y) in nearS or (x, y) in farS]
-            if hem and xs_:
-                dk = min(hem, key=lum)
-                for x in range(min(xs_), max(xs_) + 1):
-                    if (x, y) not in out and (x, y - 1) in out: out[(x, y)] = dk
+        if not legdy:                                                       # bodenlanges Gewand: Saum bleibt am Boden
+            for (x, y), c in rest.items():
+                if y == hip - 1 and (x, y) not in out: out[(x, y)] = c
         return {p: c for p, c in out.items() if 0 <= p[0] < fw and 0 <= p[1] < fh}
     # vorn/hinten/schräg: welches Bild-Bein ist das linke der Figur?
     lx = fy                                                  # linke Seite in Bildrichtung x: (fy, −fx) → x-Anteil fy
