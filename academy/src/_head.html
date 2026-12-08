@@ -423,6 +423,8 @@ function cmpMakeRunner(io) {
       // onWin/onLose, gotoWin/gotoLose, reward und mustWin
       if (step.goal) won = !!(io.lastDuel && io.lastDuel.duel === step.duel && io.lastDuel.goalMet);
       io.mutate(s => { s.duels[step.duel] = won ? 'won' : 'lost'; });
+      // Geheime Spielstärke (50c-ladder-life.js): wer mit Rowan spielt, wird langsam stärker
+      if (typeof step.opponent === 'string' && typeof STORY !== 'undefined' && STORY.ladderLife && STORY.ladderLife.grow) io.mutate(s => { STORY.ladderLife.grow(s, step.opponent, 'duel'); });
       // Deck der Woche: Rowan hat gewonnen → die Figur wechselt morgen (Magnus, STORY.deckRota.after); nur, wenn sie ihr Rotationsdeck spielte
       if (rota) io.mutate(s => { try { STORY.deckRota.after(rotaOpp, s, won); } catch (e) {} });
       // Wer gegen jemanden gespielt hat, kennt danach dessen Deck (wie DECK(id) in 05-helpers.js: Flag, Wissens-Katalog, Einblendung)
