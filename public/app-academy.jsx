@@ -239,6 +239,7 @@ function AcademyScreen() {
   const [booster, setBooster] = useState(null);     // { packs, boosters } während ein Kampagnen-Booster geöffnet wird
   const [deckEdit, setDeckEdit] = useState(null);   // { deck, collection } solange der Deck-Editor offen ist
   const deckBoxRef = useRef(null);                  // Hülle des Deck-Builders: bekommt beim Öffnen den Tastaturfokus (Escape)
+  const [stExplain, setStExplain] = useState(null);   // Skill Test: einmalige Erklärung des Formats im Setup-Screen ([[Überschrift, Text]…], aus game-bridge.js)
   const [stRoom, setStRoom] = useState(null);       // Skill-Test-Runde (Kartenclub): der Raum (sanitizeRoom) von room_joined bis zum Ende
   const stRoomRef = useRef(null);
   const saveRef = useRef({ busy: false, next: null });   // Autosave am Account: höchstens eine Anfrage gleichzeitig
@@ -255,6 +256,7 @@ function AcademyScreen() {
     outcomeRef.current = null;
     stRoomRef.current = null;
     setStRoom(null);
+    setStExplain(null);
     setDuelState(null);
     setBgmMode(musicRef.current ? 'campaign:' + musicRef.current : 'menu');
     if (p && p.stId) post({ type: 'skilltest_result', stId: p.stId, placement: (st && st.placement) || null, winner: (st && st.winner) || null, places: (st && st.places) || null, rounds: (st && st.rounds) || 0, error: error || null });
@@ -354,6 +356,7 @@ function AcademyScreen() {
         const seats = (Array.isArray(m.seats) ? m.seats : []).filter(x => x && typeof x === 'object').slice(0, 7)
           .map(x => ({ id: String(x.id || '').slice(0, 24), name: String(x.name || '').slice(0, 20) }));
         pendingRef.current = { stId: String(m.stId || 'club'), seats, playerName: typeof m.playerName === 'string' ? m.playerName.slice(0, 30) : null };
+        setStExplain(Array.isArray(m.explain) ? m.explain.filter(x => Array.isArray(x) && x.length === 2).slice(0, 8).map(([h, t]) => [String(h).slice(0, 40), String(t).slice(0, 400)]) : null);
         outcomeRef.current = null;
         const namen = seats.map(x => x.name).filter(Boolean);
         setIntro({ key: Date.now(), word: 'ROUND', name: namen.length > 1 ? namen.slice(0, -1).join(', ') + ' & ' + namen[namen.length - 1] : (namen[0] || 'Skill Test'), sprite: m.avatar || null, phase: 'in' });
@@ -579,6 +582,23 @@ function AcademyScreen() {
       {stRoom && !duelState && stRoom.skillTest && stRoom.skillTest.phase === 'prep' && window.SkillTestPrepScreen && (
         // Rowan baut unter dem Namen seiner Figur („Rowan Vance's Home Base“), nicht unter dem Kontonamen
         <window.SkillTestPrepScreen lobby={stFigur(stRoom)} user={stFigurUser} leaveRoom={leaveStPrep} notify={notify} />
+      )}
+      {stRoom && !duelState && stRoom.skillTest && stRoom.skillTest.phase === 'prep' && stExplain && (
+        // Einmalige Erklärung des Skill-Test-Formats (erste Runde der Kampagne): neutraler Text ohne Sprecher, harter Pixelrahmen
+        // (gestapelte box-shadow-Ringe), Palettenfarben, kein Weichzeichner, kein Alpha-Schleier.
+        <div style={{ position: 'fixed', inset: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+          <div role="dialog" aria-label="Skill Test" style={{ pointerEvents: 'auto', width: 'min(640px, 92vw)', maxHeight: '86vh', overflowY: 'auto', background: '#12101f', color: '#ebdcc1',
+            boxShadow: '0 0 0 3px #a89370, 0 0 0 6px #12101f', padding: '14px 18px', fontFamily: "'Pixel Intv', monospace", fontSize: 16, lineHeight: 1.35 }}>
+            <div style={{ color: '#fbc86a', fontSize: 22, marginBottom: 8 }}>Skill Test: how it works</div>
+            {stExplain.map(([h, t], i) => (
+              <div key={i} style={{ margin: '0 0 8px' }}><span style={{ color: '#fbc86a' }}>{h}. </span>{t}</div>
+            ))}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 6 }}>
+              <button onClick={() => { if (window.playSFX) window.playSFX('ui_click'); setStExplain(null); }}
+                style={{ fontFamily: 'inherit', fontSize: 18, padding: '4px 14px', background: '#29663f', color: '#ffffff', border: 0, borderRadius: 0, boxShadow: '0 0 0 2px #12101f, 0 0 0 4px #a89370', cursor: 'pointer' }}>Got it</button>
+            </div>
+          </div>
+        </div>
       )}
       {stRoom && !duelState && stRoom.skillTest && stRoom.skillTest.phase !== 'prep' && window.SkillTestBattlePending && (
         <window.SkillTestBattlePending lobby={stRoom} leaveRoom={leaveStPrep} />

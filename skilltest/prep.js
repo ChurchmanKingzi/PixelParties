@@ -13,7 +13,7 @@
 
 const Rules = require('../public/skilltest-rules.js');
 const { CONFIG } = require('./config');
-const { CardPool, dealHand } = require('./pool');
+const { CardPool, dealHand, campaignBanned } = require('./pool');
 const { autoBuild, autoFillHeroes } = require('./autoprep');
 const { getCardDB } = require('../cards/effects/_card-db');
 
@@ -91,7 +91,8 @@ function broadcast(room, host, extra) {
 
 async function start(room, host) {
   const env = rulesEnv();
-  const pool = new CardPool(env.cards);
+  // Kampagnen-Runde (Pixel Academy): ohne die gebannten Cosmic-Depths-Karten
+  const pool = new CardPool(env.cards, undefined, { exclude: room.skillTest && room.skillTest.campaign ? campaignBanned : null });
   const players = room.players.map(() => {
     const ps = Rules.emptyPlayer();
     ps.hand = dealHand(pool, undefined, { cards: env.cards, ps }).hand;
