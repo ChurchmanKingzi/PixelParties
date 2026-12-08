@@ -369,6 +369,10 @@ I_DESK = (2, 2, [('i_yteacher', 0, 0, 1, 0), (_CH, 0, 1, 0, 'n')])
 I_SHOW = (1, 1, [(('i_xglobe', 'i_xbust', 'i_xarmor'), 0, 0, 1, 0)])
 I_BARN = (2, 1, [(('i_horse', 'i_xloom', 'i_xtrunk_plank'), 0, 0, 1, 0)])
 I_FARM = (1, 1, [(('i_xchurn', 'i_xsaddle', 'i_xspinning', 'i_xhorse_white'), 0, 0, 1, 0)])
+I_MUSIC = (3, 1, [(('i_xguitar_red', 'i_xguitar_thatch'), 0, 0, 1, 0), ('i_xdrum_red', 1, 0, 1, 0), (('i_xcello_wood', 'i_xcello_brick'), 2, 0, 1, 0)])
+I_ART = (3, 1, [(('i_xeasel_red', 'i_xeasel_blue'), 0, 0, 1, 0), (_PLANT, 1, 0, 1, 0), (('i_xeasel_yellow', 'i_xeasel_blue'), 2, 0, 1, 0)])
+I_TRAVEL = (3, 1, [(('i_xsuitcase_blue', 'i_xsuitcase_red', 'i_xsuitcase_leaf'), 0, 0, 1, 0), ('i_xtrunk_plank', 1, 0, 1, 0), ('i_xglobe', 2, 0, 1, 0)])
+I_READ = (3, 1, [(('i_xbookpile_red', 'i_xbookpile_blue'), 0, 0, 1, 0), (('i_yarm_blue', 'i_yarm_red', 'i_yarm_teal'), 1, 0, 1, 0), (('i_xlampf_yellow', 'i_xlampf_cream'), 2, 0, 1, 0)])
 # kind (or building name) -> (share of the floor that should be furnished, islands tried in this order, again and again)
 DENSE = {
     'storage': (0.36, [I_STACK, I_ROW, I_SAW, I_PAIR, I_STACK, I_PAIR]),
@@ -383,6 +387,10 @@ DENSE = {
     'lobby': (0.34, [I_SOFA, I_PLANT, I_BENCH2, I_SHOW]),
     'dorm': (0.36, [I_SOFA, I_CARDS, I_PLANT, I_BEANS]),
     'bungalow': (0.38, [I_BEANS, I_CARDS, I_PLANT]),
+    # the bungalows of the row differ: music, a study group, card players, painters, the ones who have just arrived
+    'bungalow1': (0.38, [I_MUSIC, I_BEANS, I_PLANT]), 'bungalow2': (0.38, [I_TABLE, I_READ, I_PLANT]), 'bungalow3': (0.38, [I_CARDS, I_BEANS, I_PLANT]),
+    'bungalow4': (0.38, [I_ART, I_SOFA, I_PLANT]), 'bungalow5': (0.38, [I_TRAVEL, I_ROUND, I_READ, I_PLANT]),
+    'lab': (0.28, [I_ART, I_READ, I_PLANT, I_SHOW]),
     'smithy': (0.36, [I_ANVIL, I_PAIR, I_STACK, I_SAW]),
     'ruin_gate': (0.30, [I_SARC, I_RUIN, I_RUIN, I_SARC, I_RUIN]),
     'shop': (0.36, [I_RACK, I_MANNE, I_RACK, I_PLANT]),
@@ -391,12 +399,75 @@ DENSE = {
 }
 
 
+STOCK = ('storage', 'warehouse', 'barn', 'boatshed')
+
+
+def stock(R, kind, name, rid):
+    """Stores, sheds, barns and boat sheds are laid out, not heaped: aisles of shelves across the open floor (one kind
+    of goods to a row, the way to the door left open as the cross aisle), boats hauled up side by side, and sorted
+    stacks along the walls - sacks on one side, barrels on the other, crates either side of the door."""
+    import random, zlib
+    rr = random.Random(zlib.crc32(('stock ' + str(rid)).encode()))
+    share = DENSE[kind][0]
+    xs_ = [c[0] for c in R.F]; ys_ = [c[1] for c in R.F]
+    x0, x1, y1 = min(xs_), max(xs_), max(ys_)
+    top = lambda x: min(c[1] for c in R.F if c[0] == x)
+    cover = lambda: len([c for c in R.F if c in R.B or c in R.used]) / max(1, len(R.F))
+    clear = lambda cs: all(c in R.F and c not in R.B and c not in R.used for c in cs)
+    n = 0
+    if kind == 'boatshed':                                  # the boats lie in one line, bows the same way
+        boats = ['i_yboat_red', 'i_yboat_blue', 'i_yboat_teal']
+        rr.shuffle(boats)
+        bx = None
+        for y in range(y1 - 2, 4, -3):
+            for x in ([bx] if bx is not None else sorted(range(x0 + 2, x1 - 4), key=lambda x: abs(x - (R.ex - 6 if R.ex > (x0 + x1) // 2 else R.ex + 3)))):
+                if clear([(x + i, y + j) for i in range(-1, 5) for j in (-1, 0, 1)]) and R.putl(boats[n % 3], x, y):
+                    bx = x; n += 1
+                    break
+    if kind in ('storage', 'barn'):                         # aisles of shelves (barn: one row of them, the rest is floor for the cart)
+        goods = ['i_xgoods%d' % k for k in (1, 2, 3, 5, 6) if 'i_xgoods%d' % k in R.SM]
+        rr.shuffle(goods)
+        rows = 0
+        for y in range(5, y1, 3):
+            if cover() >= share or (kind == 'barn' and rows):
+                break
+            got = 0
+            for x in range(x0 + 2, x1 - 2, 2):
+                if x in (R.ex - 2, R.ex - 1, R.ex) or x + 1 in (R.ex - 1,):
+                    continue                                # the cross aisle from the door
+                if clear([(x + i, y + j) for i in (0, 1) for j in (-1, 0, 1)]) and top(x) < y - 1 and R.putl(goods[rows % len(goods)], x, y):
+                    got += 1
+            rows += got > 0; n += got
+    L = [c for c in sorted(R.F, key=lambda c: c[1]) if (c[0] - 1, c[1]) not in R.F and c[1] > top(c[0])]
+    Rr = [c for c in sorted(R.F, key=lambda c: c[1]) if (c[0] + 1, c[1]) not in R.F and c[1] > top(c[0])]
+    sack, barrel, crate = rr.choice(['i_xsack0', 'i_xsack1', 'i_xsack2']), rr.choice(['i_xbarrel0', 'i_xbarrel1']), rr.choice(['i_xcrate0', 'i_xcrate1', 'i_xcrate3'])
+    if kind == 'boatshed':
+        sack, crate = 'i_coil', 'i_xcrate3'
+    for cells_, piece in ((L, sack), (Rr, barrel)):         # sorted stacks along the side walls
+        k = 0
+        for c in cells_:
+            if k >= 4 or cover() >= share:
+                break
+            if c not in R.used and R.put(piece, c[0], c[1]):
+                k += 1; n += 1
+    front = sorted([c for c in R.F if c[1] == y1 and abs(c[0] - R.ex) > 3], key=lambda c: -abs(c[0] - R.ex))
+    k = 0
+    for c in front:                                         # crates along the front wall, from the corners inwards
+        if k >= 6 or cover() >= share:
+            break
+        if c not in R.used and R.put(crate, c[0], c[1]):
+            k += 1; n += 1
+    return n
+
+
 def dense(R, kind, name, rid):
     """Sets islands into the open floor of a room until the wanted share is furnished (see DENSE)."""
     import random, zlib
     spec = DENSE.get(name) or DENSE.get(kind)
     if not spec or getattr(R, 'hand', False) or kind == 'vault' and name != 'ruin_gate':
         return 0
+    if kind in STOCK and name != 'b_boathouse':
+        return stock(R, kind, name, rid)
     share, isl = spec
     rr = random.Random(zlib.crc32(('dense ' + str(rid)).encode()))
     door = {(R.ex + dx, R.h - 2 - dy) for dx in (-2, -1, 0, 1) for dy in (0, 1, 2)}

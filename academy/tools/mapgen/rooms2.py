@@ -16,6 +16,7 @@ import w3_interior as W3
 import os as _os, json as _json
 # the door cell of every room as first built (x of the cell inside the door): refurnishing a house re-rolls what stands
 # in it, never the side its door is on
+import re as _re
 DOORS = _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'data', 'room_doors.json'), encoding='utf-8'))
 KINDS = ('home', 'bakery', 'grocer', 'post', 'chandler', 'tavern', 'guesthouse', 'school', 'customs', 'harbormaster', 'smithy', 'smokehouse', 'townhall',
          'church', 'chapel', 'mill', 'barn', 'warehouse', 'shipwright', 'boatshed')
@@ -62,7 +63,7 @@ def near(R, name, x, y, solid=True, rad=2):
     return False
 
 
-def atwall(R, name, z, pref=None):
+def atwall(R, name, z, pref=None, air=False):
     """Stands a piece with its back against a wall of the zone (the back wall first, nearest to column pref): beds and
     stoves never stand free in a room."""
     if not name or R.nm(name) not in R.SM:
@@ -74,7 +75,7 @@ def atwall(R, name, z, pref=None):
     for y in range(y0, y1 + 1):
         for x in sorted(range(x0, x1 + 1), key=lambda x: abs(x - pref)):
             if (x, y) in R.F and (x, y - 1) not in R.F and ((x - 1, y - 1) not in R.F or (x + 1, y - 1) not in R.F) and ((x - 1, y) in R.F or (x + 1, y) in R.F) \
-                    and not ({(x, y - 2), (x, y - 3)} & R.F) and R.putl(name, x, y + fd - 1):
+                    and not ({(x, y - 2), (x, y - 3)} & R.F) and not (air and ({(x - 1, y), (x + 1, y)} & R.B)) and R.putl(name, x, y + fd - 1):
                 return (x, y + fd - 1)
     return False
 
@@ -160,9 +161,9 @@ def r_bed(R, P, z, rich=1, double=None):
         right = False
         atwall(R, P('bed|cot'), z, x0)
     rest = (x0 + (0 if right else 3), y0, x1 - (3 if right else 0), y1)
-    R.back(rest, [P('wardrobe|narrow'), P('dresser|vanity|trunk'), P('lowshelf|books')][:max(1, (rest[2] - rest[0] + 1) // 2)])
+    R.back(rest, ([P('wardrobe|narrow')] + (['i_xwashstand'] if getattr(R, 'wantwash', False) else []) + [P('dresser|vanity|trunk'), P('lowshelf|books')])[:max(1, (rest[2] - rest[0] + 1) // 2)])
     rugat(R, P('rug_oval|rug_round|rug_fur|rug_check'), (x0 + x1) // 2, min(y1, y0 + 3))
-    R.put(P('chest|trunk|home_suitcase|stool'), x0 if right else x1, y1)
+    R.put(P('chest|trunk|home_suitcase'), x0 if right else x1, y1)
     if (x1 - x0 + 1) * (y1 - y0 + 1) >= 24:                  # a large bedroom: a chair in the other front corner
         R.put(P('armchair|rocker'), x1 if right else x0, y1)
     return ['hang_mirror', 'hang_embroidery', 'hang_painting', 'hang_hooks', 'hang_sconce']
@@ -174,7 +175,7 @@ def r_bedsit(R, P, z, rich=1):
     bx = x1 if right else x0
     ((bx, y0 - 1) not in R.F and R.put(P('bed|cot'), bx, y0 + 1)) or atwall(R, P('bed|cot'), z, bx)
     rest = (x0 + (0 if right else 2), y0, x1 - (2 if right else 0), y1)
-    R.back(rest, [heat(R, P, 'stove'), P('ksink|kcounter'), P('narrow|wardrobe'), P('lowshelf|books')][:max(2, (rest[2] - rest[0] + 1) // 2)])
+    R.back(rest, ([heat(R, P, 'stove'), P('ksink|kcounter')] + (['i_xwashstand'] if getattr(R, 'wantwash', False) else []) + [P('narrow|wardrobe'), P('lowshelf|books')])[:max(2, (rest[2] - rest[0] + 1) // 2)])
     table_set(R, P, z, 'tside|tcloth|tround', 1, dx=-1 if right else 1, dy=1, chair='chair|stool')
     R.put(P('armchair|beanbag|rocker'), x0 if right else x1, y1 - 1)
     rugat(R, P('rug_stripe|rug_check|rug_round|rug_patch|rug_fur'), (x0 + x1) // 2, y1 - 1, True)
@@ -363,6 +364,98 @@ def l_four(mk, rr):
     R.Z.update(fl=(1, 10, 8, 14), fr=(10, 10, 17, 14), bl=(1, 3, 8, 6), br=(10, 3, 17, 6)); return R, ['fl', 'fr', 'bl', 'br']
 
 
+# ───────────── filling up: no room stays half empty ─────────────
+# What a room takes when its floor is still too open after its own furniture (share of blocked floor below FILL_TO):
+# (pieces for the back wall, pieces for the side walls and front corners, a group for the open floor)
+FILL = {'living': ('books|vitrine|dresser|clock|lowshelf|piano', 'plant|lampf|chest|armchair|home_vase|basket|trunk', 'dine'),
+        'kitchen': ('cupboard|pantry|kcounter|lowshelf', 'barrel|sack|basket|crate|plant|home_bucket', 'dine'),
+        'bed': ('dresser|lowshelf|wardrobe|narrow|trunk', 'chest|plant|armchair|home_suitcase|basket|home_laundry', 'seat'),
+        'bedsit': ('books|lowshelf|dresser|cupboard|narrow', 'plant|chest|basket|barrel|lampf|armchair', 'dine'),
+        'study': ('books|filing|vitrine|lowshelf', 'plant|lampf|study_globe|armchair|home_bust', 'seat'),
+        'work': ('lowshelf|crate|barrel|goods1', 'crate|barrel|sack|basket', 'dine'),
+        'store': ('barrel|crate|sack|lowshelf', 'sack|barrel|crate|basket', None),
+        'bath': ('lowshelf|narrow', 'home_laundry|basket|plant|home_bucket', None),
+        'hall': ('dresser|lowshelf|clock', 'plant|home_vase|chest', None)}
+FILL_TO = 0.30
+
+
+def _rooms_TABLE():
+    import rooms as _r
+    return _r._TABLE
+
+
+def zshare(R, z):
+    x0, y0, x1, y1 = zrect(R, z)
+    cells = [(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1) if (x, y) in R.F]
+    return (sum(1 for c in cells if c in R.B) / float(len(cells)) if cells else 1.0), cells
+
+
+def fillup(R, P, plan, rr):
+    """Furnishes on where a room is still too open: a table with chairs or a seat with a side table on the open floor,
+    then more pieces against the back wall and along the side walls, front corners first. Passages, doors and the
+    walk between them stay free (Room.put); nothing is stood in the open without belonging to a group."""
+    for z, role, inz in plan:
+        cfg = FILL.get(role)
+        if len(plan) == 1:                                   # a house of one room: all of it
+            z = (1, 3, R.w - 2, R.h - 2)
+        sh, cells = zshare(R, z)
+        if not cfg or len(cells) < 8 or sh >= FILL_TO:
+            continue
+        x0, y0, x1, y1 = zrect(R, z)
+        back, wall, group = cfg
+        has = lambda rx: any(_re.search(rx, R.objs[i][0]) for i, cs, so in R.stood if set(cs) & set(cells))
+        if group == 'dine' and not any(_rooms_TABLE().search(R.objs[i][0]) for i, cs, so in R.stood if set(cs) & set(cells)):
+            for dx in (0, 2, -2, 1, -1):
+                if table_set(R, P, z, 'tround|tcloth', 2, dx=dx, dy=1):
+                    break
+        elif group == 'seat' and not has(r'xarm|rocker'):
+            for x in (x0, x1):
+                for y in range(y1, y0 + 1, -1):
+                    if R.put(R.v(P('armchair|rocker'), 'e' if x == x0 else 'w'), x, y):
+                        R.put(P('tside|lampt|lampf'), x, y - 1)
+                        break
+                else:
+                    continue
+                break
+        side = sorted([c for c in cells if c[1] > y0 and ((c[0] - 1, c[1]) not in R.F or (c[0] + 1, c[1]) not in R.F)], key=lambda c: (-c[1], c[0]))
+        side = side[0::2] + side[1::2]                       # spread over both walls instead of filling one from the front
+        prefs = [x0, x1, (x0 + x1) // 2, x0 + 2, x1 - 2]
+        for k in range(10):
+            if zshare(R, z)[0] >= FILL_TO:
+                break
+            if k % 2 == 0:
+                atwall(R, P(back), z, prefs[(k // 2) % len(prefs)])
+            else:
+                n_ = None
+                for _try in range(6):                        # nothing twice, and one easy chair to a room
+                    c_ = P(wall)
+                    if c_ and not any(o[0] == c_ for o in R.objs) and not (_re.search(r'arm|wing|rocker', c_) and has(r'arm|wing|rocker')):
+                        n_ = c_
+                        break
+                for c in side:
+                    if n_ and c not in R.used and not any((c[0], c[1] + d) in R.B for d in (-1, 1)) and R.put(R.v(n_, 'e' if (c[0] - 1, c[1]) not in R.F else 'w'), c[0], c[1]):
+                        break
+
+
+def washcorner(R, P, z):
+    """A house without a bathroom washes in a corner of the bedroom: wash stand, towel rack, a mirror over it."""
+    p = atwall(R, 'i_xwashstand', z, zrect(R, z)[2], air=True) or atwall(R, 'i_xwashstand', z, zrect(R, z)[0], air=True)   # wider than its cell: air either side
+    if p:
+        for dx in (2, -2):
+            if not ({(p[0] + dx + 1, p[1]), (p[0] + dx - 1, p[1])} & R.B) and R.put('i_towelrack', p[0] + dx, p[1]):
+                break
+        m = P('hang_mirror', True)
+        if m:
+            R.hang(m, p[0], p[1] - 1)
+    if not p:                                                # no room at the back wall: against a side wall
+        x0, y0, x1, y1 = zrect(R, z)
+        for y in range(y0 + 1, y1 + 1):
+            for x in (x0, x1):
+                if (x, y) in R.F and ((x - 1, y) not in R.F or (x + 1, y) not in R.F) and not ({(x - 1, y), (x + 1, y), (x, y - 1)} & R.B) and R.put(R.v('i_xwashstand', 'e' if x == x0 else 'w'), x, y):
+                    return (x, y)
+    return p
+
+
 LAYOUTS = [l_single, l_side, l_alcove, l_frontback, l_L, l_three, l_cross, l_corridor, l_bays, l_suite, l_niches, l_octagon, l_long, l_four]
 SMALL = [l_single, l_alcove, l_L, l_octagon, l_niches, l_side, l_bays, l_frontback, l_cross]
 
@@ -448,6 +541,14 @@ def home(name, rid, SM, D, seed):
         role = 'bed' if 'bed' not in got and 'bedsit' not in got and x1 - x0 >= 1 and y1 - y0 >= 2 else ('bath' if k % 2 == 0 and 'bath' not in got else 'store')
         k += 1
         plan.append((z, role, None))
+    got = [r for _, r, _ in plan]
+    if 'bath' not in got:                                    # a house of four rooms and more has a bathroom
+        cand = [i for i, (z, role, inz) in enumerate(plan) if i >= 1 and not inz and role not in ('bed', 'bedsit') and (i >= 3 or (len(plan) >= 3 and area(z) <= 24))
+                and (role != 'kitchen' or 'bed' in got or 'bedsit' in got)]
+        if cand:
+            i = min(cand, key=lambda i: area(plan[i][0]))
+            plan[i] = (plan[i][0], 'bath', None)
+    R.wantwash = 'bath' not in [r for _, r, _ in plan]         # no bathroom: a wash stand stands with the bed
     hangs = list(hang)
     R.plan = [(zrect(R, z), role) for z, role, _ in plan]    # what each part of the house is (for whoever hides things in it)
     R.winstyle = wins
@@ -470,6 +571,13 @@ def home(name, rid, SM, D, seed):
         atwall(R, P('bed|cot'), main, mz[2]) or atwall(R, P('cot'), main, mz[0])
     if 'kitchen' not in got and 'bedsit' not in got:
         atwall(R, heat(R, P, 'stove'), main, mz[0])
+        if len(plan) >= 3:                                   # the kitchen gave its room to the bath: it moves in with the main room
+            atwall(R, P('ksink'), main, mz[0] + 2)
+            atwall(R, P('cupboard|pantry'), main, mz[0] + 3)
+    if R.wantwash and not any('washstand' in o[0] for o in R.objs):   # ... a smaller one a wash corner where it sleeps
+        bz = [z for z, role, _ in plan if role in ('bed', 'bedsit')]
+        any(washcorner(R, P, z_) for z_ in bz + [z for z, role, _ in plan if role not in ('bed', 'bedsit', 'hall')] + [main])
+    fillup(R, P, plan, rr)
     finish(R, P, hangs, sig, rr, nh=3 + rich * 2 + len(zones), ns=3 + len(zones) + (0 if rich else 1), wins=wins)
     R.winstep, R.winoff = rr.choice((3, 4, 4, 5)), rr.randrange(3)
     f2 = rr.random() < 0.5
@@ -757,8 +865,7 @@ def trade(kind, name, rid, SM, D, seed):
         m = zrect(R, 'main')
         R.back('main', [['i_xnetframe', 'i_xgoods5', 'i_xtoolchest', 'i_xnetframe'], ['i_xgoods5', 'i_xnetframe', 'i_xbench'], ['i_xbench', 'i_xnetframe', 'i_xapo_thatch']][n % 3])
         R.side('main', 'L', ['i_xbarrel2', 'i_coil', 'i_xcrate3'], m[1] + 2, m[3]); R.side('main', 'R', ['i_anchor', 'i_xsawhorse', 'i_xbarrel0'], m[1] + 2, m[3])
-        near(R, 'i_xsawhorse', 6, m[3] - 2); near(R, 'i_xsawhorse', 10, m[3] - 2)
-        rugat(R, 'i_rug2_patch_teal' if n % 2 else 'i_rug2_stripe_blue', 8, m[3] - 1, True)
+        # the boats lie side by side on the open floor (rooms3.stock); the work on them is done at the bench by the wall
         hang, sig = ['i_oars', 'i_net', 'hang_buoy', 'hang_anchor', 'hang_fish', 'i_oars', 'hang_hooks'], ['i_xbucket', 'i_coil', 'i_xlantern', 'i_xbasket2', 'i_xbarrel2', 'i_xcrate3']
     finish(R, P, hang, sig, rr, nh=len(hang), ns=4 + v, wins=R.winstyle, mat=kind not in ('church', 'chapel', 'barn', 'mill'))
     __import__('rooms3').dense(R, kind, name, rid)

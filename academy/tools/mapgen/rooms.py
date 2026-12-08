@@ -28,6 +28,17 @@ CUR = {'rid': None, 'flip': False}
 LOWRISE = 20                                                # a window may show above a piece that rises no higher than this over the floor line
 
 
+_PF = []
+
+
+def _PREVFINDS():
+    if not _PF:
+        import json as _j, os as _o
+        f = _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), 'data', 'room_finds.json')
+        _PF.append(_j.load(open(f, encoding='utf-8')) if _o.path.exists(f) else {})
+    return _PF[0]
+
+
 class Room:
     def __init__(s, w, h, mat, floor, SM, D, seed, windows=True):
         s.w, s.h, s.mat, s.floor, s.SM, s.D = w, h, mat, floor, SM, D
@@ -700,7 +711,7 @@ class Room:
         WAYS[0] += len(gone)
         s._drop(gone)
 
-    def hideouts(s):
+    def hideouts(s, flip=False):
         """Where small things lie hidden in a house (s.nfinds of them): pieces one can rummage in - a chest, a drawer,
         a pile of books, a plant pot, under a bed - each with a free cell beside it that the walkways reach. Different
         kinds of hiding place and different parts of the house first. -> [(x, y, kind)], the cell of the piece."""
@@ -728,8 +739,20 @@ class Room:
             if acc:
                 cand.append((kind, acc[0][1], idx))
         rr.shuffle(cand)
+        # A house that was furnished before keeps its hiding places where the piece is still there (data/room_finds.json:
+        # the places as first released - the saved game remembers them by number): same kind of place, at most two cells off.
+        prev = _PREVFINDS().get(CUR.get('rid'), [])
+        if prev:
+            n = min(n, len(prev))                           # no more than the house had (the number of finds is settled)
+        slots = [None] * n
+        for i, (px, py, pk) in enumerate(prev[:n]):
+            px = s.w - 1 - px if flip else px
+            best = min([q for q in cand if q[0] == pk and not any(q[1] == o[1] for o in slots if o)] or [None],
+                       key=lambda q: abs(q[1][0] - px) + abs(q[1][1] - py) if q else 99)
+            if best and abs(best[1][0] - px) + abs(best[1][1] - py) <= 2:
+                slots[i] = (best[0], best[1])
         zone = lambda c: next((i for i, (z, _) in enumerate(getattr(s, 'plan', [])) if z[0] <= c[0] <= z[2] and z[1] <= c[1] <= z[3]), -1)
-        out, kinds, zones = [], set(), set()
+        out, kinds, zones = [o for o in slots if o], {o[0] for o in slots if o}, set()
         for strict in (2, 1, 0):                            # new kind and new room, then new kind, then whatever is left
             for kind, c, idx in cand:
                 if len(out) >= n or any(c == o[1] for o in out):
@@ -739,7 +762,9 @@ class Room:
                 if any(abs(c[0] - o[1][0]) + abs(c[1] - o[1][1]) < 2 for o in out):
                     continue
                 out.append((kind, c)); kinds.add(kind); zones.add(zone(c))
-        return [(c[0], c[1], kind) for kind, c in out]
+        new = [o for o in out if o not in slots]               # the kept ones stay at their number, new ones take the free numbers
+        res = [o or (new.pop(0) if new else None) for o in slots]
+        return [(c[0], c[1], kind) for kind, c in [o for o in res if o]]
 
     def _clear_for_window(s, face):
         """The new windows are two cells wide: where pictures took every stretch of wall, the pictures on the best
@@ -794,8 +819,11 @@ class Room:
                     tab.update(cs)
             lone = {idx for idx, cs, solid in s.stood if not solid and _re.search(r'chair|stool', s.objs[idx][0])
                     and not any((c[0] + dx, c[1] + dy) in tab for c in cs for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+            rock = [idx for idx, cs, solid in s.stood if _re.search(r'rocker|ystool|xstool', s.objs[idx][0]) and idx not in lone]
+            lone |= set(i_ for i_ in rock if 'rocker' not in s.objs[i_][0] and not any((c[0] + dx, c[1] + dy) in tab for _i, cs, _s in s.stood if _i == i_ for c in cs for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))))
+            lone |= set([i_ for i_ in rock if 'rocker' in s.objs[i_][0]][1:])   # one rocking chair to a house
             s._drop(lone)
-        finds = s.hideouts()
+        finds = s.hideouts(flip)
         s._clear_for_window(face)
         wins, wcell = [], []
         for y in range(h):
@@ -1321,28 +1349,6 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
     elif kind == 'baths':
         if name == 'b_spa':
             R = __import__('rooms3').spa(mk)
-        elif name == 'b_spa_old':
-            # bath hall with the steaming pool, the cold plunge and a row of tubs; the relaxation room behind an inner wall
-            R = mk(22, 14, mat_='wood')
-            R.carve(1, 3, 20, 12)
-            R.wallv(15, 3, 12, doors=[8])
-            R.Z['a'], R.Z['b'] = (1, 3, 14, 12), (16, 3, 20, 12)
-            R.refloor(R.Z['b'], 'f_wood')
-            R.exit(12)
-            R.water(2, 5, 8, 8)
-            R.water(11, 5, 13, 6)
-            R.back('a', ['i_towelrack', 'i_towelrack', 'i_notice', 'i_plant', 'i_lockers'])
-            for x in (1, 3, 5, 7):
-                R.putl('i_tub', x, 11)
-            R.put(R.v('i_counter', 'w'), 14, 12) or R.putl('i_counter', 10, 9)   # towel counter
-            R.rug('towel_red', 10, 8)
-            R.rug('towel_blue', 1, 4)
-            for x, y in ((17, 5), (19, 5), (17, 8), (19, 8), (17, 11), (19, 11)):
-                R.rug('i_mat', x, y)                        # reed mats
-            R.put('i_floorlamp', 16, 3)
-            R.put('i_floorlamp', 20, 3)
-            R.put('i_floorlamp', 20, 12)
-            R.put('i_plant', 16, 12)
         else:
             R = mk(21, 15)
             R.L(6, 4, 'tr')
@@ -1564,19 +1570,10 @@ def build_room(kind, name, SM, D, seed=0, rid=None):
         R.exit(8)
         if name == 'b_boathouse':
             R = __import__('rooms3').boathouse(mk, v)
-        elif name == 'b_boathouse_old':
-            R.back('wing', ['i_oars', 'board_rack', 'i_net', 'i_stairs'])    # boards, the ladder to the loft
-            R.put('boat_blue', 8, 7)
-            R.put('boat_teal', 12, 9)
-            R.side('main', 'L', ['i_anchor', 'i_coil', 'barrel'], 7, 10)
-            R.side('main', 'R', ['crate', 'i_coil', 'barrel', 'stack'], 7, 10)
-            R.walls(['i_net', 'i_oars'], 1)
         else:
             R.back('wing', ['i_toolwall', 'i_shelf_metal', 'i_cupboard'])
             R.putl('i_workbench', 3, 6) if v % 2 == 0 else R.putl('i_xsawhorse', 4, 7)   # the middle is filled by rooms3.dense (stacks of crates, barrels, sacks)
-            R.side('main', 'L', ['i_sacks', 'barrel', 'i_sacks'], 7, 10)
-            R.side('main', 'R', ['stack', 'i_coil', 'i_anvil'], 7, 10)
-        R.scatter(['crate', 'barrel', 'i_sacks'], 3)
+            R.put('i_xstool_plank', 3 if v % 2 == 0 else 4, 7 if v % 2 == 0 else 8, solid=False) if v % 2 == 0 else None   # the stacks and shelf aisles: rooms3.stock
     elif kind == 'inn':
         R = mk(23, 15)
         R.splitv(14, 8, 2, floor_b='f_carpet_red')

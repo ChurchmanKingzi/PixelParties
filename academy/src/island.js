@@ -247,6 +247,11 @@
       R.hang('i_scoreboard', 5, 2); R.hang('i_scoreboard', 26, 2);
       R.putl('i_lockers', 11, 3); R.putl('i_lockers', 19, 3); R.putl('i_xplant_palm', 1, 3); R.putl('i_xplant_palm', 31, 3); R.putl('i_vending', 28, 3);
       R.putl('i_xplant_ficus', 13, 19); R.putl('i_xplant_ficus', 19, 19); R.putl('i_cardrack', 5, 3); R.putl('i_xtowels_blue', 25, 3);
+      // jeder Tisch auf seiner Matte (abwechselnd rot und blau), Pokalvitrinen neben der Tür, Wasserspender und Wartebänke an den Seiten
+      for (const [x, y] of DOME_TABLES) if (!(feature && x === 15 && y === 7)) R.putl(((x / 6 + y) & 1) ? 'i_rug_red' : 'i_rug_blue', x, y + 1, false);
+      R.putl('i_trophy', 1, 19); R.putl('i_trophy', 4, 19); R.putl('i_trophy', 27, 19); R.putl('i_trophy', 30, 19);
+      R.putl('i_cooler', 1, 8); R.putl('i_cooler', 31, 8); R.putl('i_ybench_e', 1, 14); R.putl('i_ybench_w', 31, 14);
+      R.hang('i_notice', 14, 2); R.hang('i_clock', 18, 2);
     });
   }
   async function ship(D, base) {

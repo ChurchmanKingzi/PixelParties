@@ -186,7 +186,12 @@
         const m = SM[o[0]]; if (!m || m[6]) continue;
         const xs = cs.map(c => c % 64), cy = Math.max(...cs.map(c => Math.floor(c / 64))), cx0 = Math.min(...xs), cx1 = Math.max(...xs), left = o[1] - m[8];
         const lo = this.f(cx0 - 1, cy) ? -NUDGE : Math.min(0, cx0 * 16 - 3 - left), hi = this.f(cx1 + 1, cy) ? NUDGE : Math.max(0, (cx1 + 1) * 16 + 3 - (left + m[2]));
-        P.push({ o, cs, solid, x0: o[1], lo: Math.max(-NUDGE, lo), hi: Math.min(NUDGE, hi), dead: false });
+        let lo2 = lo, hi2 = hi;
+        if (this.ex != null) {                               // nie in einen Durchgang oder Gang hineinrücken (wie rooms.py, Room.apart)
+          const cl = this.lanes();
+          for (let r = cy - ((m[3] - 1) >> 4); r <= cy; r++) { if (cl.has(K(cx0 - 1, r))) lo2 = 0; if (cl.has(K(cx1 + 1, r))) hi2 = 0; }
+        }
+        P.push({ o, cs, solid, x0: o[1], lo: Math.max(-NUDGE, lo2), hi: Math.min(NUDGE, hi2), dead: false });
       }
       // Überlappung in Pixelspalten: nach den Seitenprofilen aus world.json (side: je Höhenband linke/rechte deckende Spalte), sonst Bildrechteck
       const band = n => WORLD.side[n] || Array(6).fill([0, SM[n][2] - 1]).flat();
