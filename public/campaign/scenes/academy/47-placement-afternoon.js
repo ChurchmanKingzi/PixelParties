@@ -2053,8 +2053,8 @@ AFTER("pla3_noor-pippa", { show: ["pippa", "noor"],
   short: ["pippa", "\"Sixteen left on the roll. I'm saving them for the faces when the cards come.\""] });
 AFTER("pla3_junho-teobalt", { show: ["teobalt", "junho"],
   full: ["{^teobalt} and {junho} stand at the back of Dome 1 with a clipboard and a tablet, already going over the game they have just finished, in opposite directions.",
-    ["teobalt", "\"My roommate beat me in the last round. I intend to be insufferable about it.\""], ["junho", "\"You have been insufferable since the gangway. Now it's documented.\""], LEARN("junho_x_placement", "teobalt_x_placement", "junho_x_rooms_with_teobalt", "junho_3")],
-  short: ["teobalt", "\"We are adding a clause to the room document. About placements.\""] });
+    ["teobalt", "\"My roommate beat me in the last round. It doesn't count. The table wobbles. My side.\""], ["junho", "\"The table is level. You have been insufferable since the gangway. Now it's documented.\""], ["teobalt", "\"I am not insufferable. I am appealing.\" He hears it a second too late, and goes slightly pink."], LEARN("junho_x_placement", "teobalt_x_placement", "junho_x_rooms_with_teobalt", "junho_3")],
+  short: ["teobalt", "\"We are adding a clause to the room document. About placements. And table legs.\""] });
 
 // Rowans Gegner der dritten Runde, gleich danach (ein Satz zum Spiel)
 const R3OPP = {

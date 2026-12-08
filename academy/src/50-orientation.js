@@ -859,7 +859,7 @@ scene("or_hall", {
     ] },
     { when: SEAT("back"), say: "pippa", text: "\"Do you think Lilia Mann minded? That they clapped a chair?\" Pippa is winding on her film. \"I'd mind. I'd want them to clap me.\"" },
     { when: SEAT("back"), choice: [
-      { text: "\"Maybe she wanted the chair to get it.\"", steps: [ME("\"Maybe she wanted the chair to get it.\""), SAY("pippa", "\"Ohh. That's sad and nice at the same time.\" She writes something on the film box."), AFF("pippa", 1, "Wondered about it with her")] },
+      { text: "\"Maybe she wanted the chair to get it.\"", steps: [ME("\"Maybe she wanted the chair to get it.\""), SAY("pippa", "\"Ohh. That's sad and nice at the same time.\" She writes something on the film box."), SAY("pippa", "\"Every picture of her is the same picture, did you notice? Same smile, poster to poster.\" She taps the camera. \"I want the other one. Everybody has another one.\""), AFF("pippa", 1, "Wondered about it with her")] },
       { text: "\"I'd mind too.\"", steps: [ME("\"I'd mind too.\""), SAY("pippa", "\"Right? Clap ME.\" She claps, once, very quietly, for herself.")] }
     ] },
     { jump: "b4" },

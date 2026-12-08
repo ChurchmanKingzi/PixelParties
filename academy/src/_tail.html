@@ -424,6 +424,8 @@ function say(l){
     updateReview();
   });
 }
+// Deck einer Figur fürs People-Fenster: wechselnde Decks (Magnus, 09-magnus-decks.js STORY.deckRota.shown) zeigen das Deck der Woche
+function deckOf(id){ try { const r = STORY.deckRota && STORY.deckRota.shown(id, S); if (r) return r; } catch (e) {} const p = DATA.people[id]; return (p && p.deck) || null; }
 function markSeen(id){ if (!DATA.people[id]) return; if (!S.seen) S.seen = {}; if (!S.seen[id]) { S.seen[id] = 1; save(); } }
 async function choose(c){
   if (c.prompt) await say({ text: c.prompt });   // der Prompt ist eine eigene Textbox; danach kommt nur die Liste
@@ -472,7 +474,7 @@ function popup(p){
     const el = toast(p.n > 0 ? 'up' : p.n < 0 ? 'down' : '', affHtml(nm, p.n), esc(p.why || ''), p.id);
     affNow[p.id] = { el, n: p.n, why: p.why || '', log };
   }
-  else if (p.type === 'deck') { sfx('ping', .5); const d = DATA.people[p.id]; toast('deck', 'Deck learned', esc((d && d.deck ? d.deck.name : '') + ' · ' + nm), p.id); }
+  else if (p.type === 'deck') { sfx('ping', .5); const d = deckOf(p.id); toast('deck', 'Deck learned', esc((d ? d.name : '') + ' · ' + nm), p.id); }
 }
 function affection(id){ let v = (DATA.startAff[id] != null ? DATA.startAff[id] : DATA.startAff['default'] != null ? DATA.startAff['default'] : 8); v += (S.vars['aff_' + id] || 0); return Math.max(0, Math.min(100, v)); }
 function stageOf(id, v){ const bs = typeof STORY !== 'undefined' && STORY.bondStage ? STORY.bondStage(id, S) : null; if (bs) return { name: bs, cap: 100 };   // Schmiedestück geschenkt (96-lanes.js): feste Stufe
@@ -1183,7 +1185,8 @@ function peoplePanel(sel, draw){
     const log = (S.affLog || []).filter(a => a.id === sel).slice(-6).reverse();
     if (log.length) h += '<div class="note">' + log.map(a => (a.n > 0 ? '▲ +' : '▼ ') + a.n + ' ' + esc(a.why || '')).join(' · ') + '</div>';
     if (met(sel)) h += '<div class="hh">DECK</div>';
-    if (met(sel) && S.flags['deck_known_' + sel] && p.deck) h += '<div><b>' + esc(p.deck.name) + '</b></div><div class="note">Heroes: ' + esc(p.deck.heroes.join(', ')) + '</div>' + p.deck.key.map(k => '<div class="eff"><b>' + esc(k[0]) + '</b>: ' + esc(k[1]) + '</div>').join('');
+    const pd = deckOf(sel);
+    if (met(sel) && S.flags['deck_known_' + sel] && pd) h += '<div><b>' + esc(pd.name) + '</b></div><div class="note">Heroes: ' + esc(pd.heroes.join(', ')) + '</div>' + pd.key.map(k => '<div class="eff"><b>' + esc(k[0]) + '</b>: ' + esc(k[1]) + '</div>').join('');
     else if (met(sel)) h += '<div class="note">You do not know what ' + esc(callName(sel)) + ' plays yet. Ask, or guess from the clues.</div>';
     const gk = met(sel) && window.PPGifts && window.PPSPR ? window.PPGifts.knownFor(sel) : [];   // Geschenke, von denen Rowan weiß, dass sie ihr gefallen würden
     if (gk.length) h += '<div class="hh">GIFTS THEY WOULD LIKE</div>' + gk.map(gid => { const g = window.PPSPR.gifts[gid], n = (S.items || {})[g.name] || 0; return '<div class="pgift">' + window.PPSPR.svg(g.px, 2) + '<span>' + esc(g.name) + (n ? ' <span class="note">· you have ' + n + '</span>' : '') + '</span></div>'; }).join('');

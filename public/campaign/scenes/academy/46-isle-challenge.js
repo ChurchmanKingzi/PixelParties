@@ -448,7 +448,10 @@ scene("chal_teobalt", { steps: CHAL("teobalt", {
     { text: "He looks at the clipboard, then at the clock tower." },
     LEARN("teobalt_x_clipboard"),
     "\"Three things. A game is thirty minutes. I have thirty minutes. And I should like to see the Wildcard play before the domes do.\"", LEARN("teobalt_habit") ] } ],
-  win: [ "\"Noted.\" He writes. \"You played the fourth turn faster than the third. I shall not tell you why that is interesting.\"" ],
+  // schlechter Verlierer (Bibel teobalt_9): die Ausrede ist immer prozedural; die Entschuldigung folgt in talk_teobalt_post_placement
+  win: [ "\"That doesn't count.\" At once. \"I chose this bench for the sun, and the sun has moved. Eleven degrees. I watched it go.\"",
+    { text: "He writes something, crosses it out, and writes it again, smaller." },
+    "\"You played the fourth turn faster than the third. I shall not tell you why that is interesting. I am also not conceding the sun.\"" ],
   lose: [ "\"Thank you. That was orderly.\" A very small, pleased pause. \"I shall give it a line of its own.\"" ],
   affWin: [1, "Played to time"], affLose: [1, "Played to time"],
   again: [ "\"Once is in the schedule. Twice would need a new column. Ask me next week; I shall have one.\"" ],

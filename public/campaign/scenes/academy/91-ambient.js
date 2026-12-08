@@ -1862,10 +1862,11 @@ scene("amb_arena_banners", {
 scene("amb_arena_cabinet", {
   steps: [
     { text: "A glass cabinet by the stairs: the Interschool Cup, three engraved plates on its base, and a row of medals on faded ribbons." },
-    { text: "Behind the cup, a framed photograph of the team on this stage under full lights. The captain stands in the middle, half turned away, as if something past the camera had just become more interesting: long dark-blue hair under a gold circlet, a red jacket, the armband." },
-    { think: "Everybody else in the picture is looking at the lens. She's looking at the next thing." },
+    { text: "Behind the cup, a framed photograph of the team on this stage under full lights. The captain stands in the middle and smiles straight into the lens: long dark-blue hair under a gold circlet, a red jacket, the armband." },
+    { text: "It is a lovely smile, warm and even. It is also exactly the smile on the Pro League poster by the doors, to the tooth, and it stops at her mouth. Her eyes have gone somewhere past the camera." },
+    { think: "Everybody else in the picture is grinning at the lens. She's smiling at it, and looking at the next thing." },
     LEARN("lilia_x_looks"),
-    NOTE("lilia", "In the team photo in the arena's trophy cabinet she is half turned away from the camera: long dark-blue hair under a gold circlet, red jacket, captain's armband."),
+    NOTE("lilia", "In the team photo in the arena's trophy cabinet she smiles straight into the lens, the same smile as on the Pro League poster, with her eyes somewhere past the camera: long dark-blue hair under a gold circlet, red jacket, captain's armband."),
     { time: 2 }
   ]
 });
@@ -1894,7 +1895,7 @@ scene("amb_arena_notice", {
     VIEW,
     { text: "A glass notice case by the arena doors. BATTLE TEAM PRACTICE · WEEKDAYS 3–6 PM · STANDS OPEN DURING PRACTICE · NO FLASH. Under it, a typed sheet: LADDER · TOP TEN, the first line already printed in bold." },
     { when: (s)=>s.day === 1, text: "Somebody has chalked on the glass, in capitals: FIRST PRACTICE OF TERM · TUESDAY, 3 PM." },
-    { text: "1. MANN, L. · 4TH YEAR · SPECTRAL. Pinned beside it, a poster for the Saturday stream: KABOOM PRO LEAGUE · LIVE ON THE TOP DECK. Somebody has circled one name on the poster and written OURS." },
+    { text: "1. MANN, L. · 4TH YEAR · SPECTRAL. Pinned beside it, a poster for the Saturday stream: KABOOM PRO LEAGUE · LIVE ON THE TOP DECK. Most of it is one face, smiling the smile they print on everything. Somebody has circled the name under it and written OURS." },
     { think: "Two years at number one. And still in the case, every week, like a fixture." },
     LEARN("lilia_x_number_one", "lilia_x_spectral_fourth", "lilia_x_pro_league"),
     NOTE("lilia", "Listed first on the ladder sheet in the notice case outside the Great Arena: '1. MANN, L. · 4TH YEAR · SPECTRAL'."),
