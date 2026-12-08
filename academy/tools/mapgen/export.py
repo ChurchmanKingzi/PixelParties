@@ -37,11 +37,13 @@ if len(sys.argv) > 3:                                      # optional: the walki
 import w2_sprites, w3_interior, w4_atlas, w4_edges, w5_salon, w6_seating, w6_home
 _new = w2_sprites.NAMES | w3_interior.NAMES | w4_atlas.NAMES | w4_edges.NAMES | w5_salon.NAMES | w6_seating.NAMES | w6_home.NAMES
 import w7_aussen as _w7                                 # fences seen from the side, the building site, houses built less deep: numbered last
-_new = _new | _w7.NAMES | {'arena_live'}
+import w8_campus as _w8                                 # the Duel Terraces and the pool: numbered after w7
+_new = _new | _w7.NAMES | {'arena_live'} | _w8.NAMES
 names = sorted(n for n in ometa if n != 'lamp_glow' and n not in _new) + ['lamp_glow'] + sorted(n for n in ometa if n in w2_sprites.NAMES) + sorted(n for n in ometa if n in w3_interior.NAMES) + sorted(n for n in ometa if n in w4_atlas.NAMES) + sorted(n for n in ometa if n in w4_edges.NAMES and n not in w4_atlas.NAMES) + sorted(n for n in ometa if n in w5_salon.NAMES)
 names += sorted(n for n in ometa if n in w6_seating.NAMES) + sorted(n for n in ometa if n in w6_home.NAMES)   # the furniture sized to the figure: appended, so no older number moves
 names += sorted(n for n in ometa if n in _w7.NAMES)
 import w7_arena as _w7a; names += sorted(n for n in ometa if n in _w7a.NAMES)   # the arena while a duel is on: numbered last
+names += sorted(n for n in ometa if n in _w8.NAMES)
 ni = {n: i for i, n in enumerate(names)}
 b64 = lambda rows: base64.b64encode(bytes(v for r in rows for v in r)).decode()
 osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]))      # pools of light last, as in the first export
@@ -100,6 +102,8 @@ maps = {}
 for A in areas.AREAS + WIDE:
     built(A)
 import w7_aussen
+import w8_plan
+_keep8 = lambda M: set(w8_plan.KEEP.get(M['id'], ())) | set((s_['x'], s_['y']) for s_ in SPOTS0.get(M['id'], [])) | set((p_['x'], p_['y']) for p_ in M['places']) | set((d_[2], d_[3]) for d_ in M['doors'])
 for A in areas.AREAS:                                      # a first map: its named spots are taken from the map as it always was; only then
     M = built(A)                                           # do its houses get their new depth (areas.build_area, step 9), around those spots
     REACH[M['id']] = reach(M)
@@ -112,6 +116,10 @@ STATES = {}
 for A in areas.AREAS + WIDE:                               # fences that run up the screen get their side view; Umbra House its building site
     M = built(A)
     w7_aussen.fences(M, ometa)
+    if M['id'] == w8_plan.TER_MAP:
+        w8_plan.arena_lawn(M, ometa, w8_plan.terraces(M, ometa, _keep8(M)))
+    if M['id'] == w8_plan.POOL_MAP:
+        w8_plan.pool(M, ometa, _keep8(M))
     if M['id'] == w7_aussen.UMBRA_MAP:
         STATES[M['id']] = w7_aussen.umbra(M, ometa, reach, set((s_['x'], s_['y']) for s_ in SPOTS0.get(M['id'], [])) | set((p_['x'], p_['y']) for p_ in M['places']) | set((d_[2], d_[3]) for d_ in M['doors']))
     if any(o[0] == 'arena' for o in M['objs']):            # the Great Arena: empty by default, the duel as a map state (w7_arena.FLAG)
@@ -119,6 +127,10 @@ for A in areas.AREAS + WIDE:                               # fences that run up 
 _flat = sorted(set(o[0] for A in areas.AREAS + WIDE for o in built(A)['objs'] if _m3.EXTRA.get(o[0], {}).get('flat_left')))
 if _flat:                                                # a deepened house stands in a direction whose deep view is not rendered
     raise SystemExit('deep view missing: add to b3_buildings.DEEP_USED and build again: ' + ' '.join(_flat))
+if os.environ.get('MAPGEN_DEEP'):                         # why a house could not be made as deep as its kind (areas.deepen)
+    for d_ in areas.DEEP:
+        if d_[6] and d_[6][0][1]:
+            print('deep:', d_[0], d_[1], (d_[2], d_[3]), d_[4], d_[5], d_[6])
 import w4_water                                          # both sides of every edge open the same cells (the first maps stay as they are)
 print('edges:', w4_water.seal(BUILT, ometa, set(a['id'] for a in areas.AREAS), meta['terrains']))
 for A in areas.AREAS + WIDE:

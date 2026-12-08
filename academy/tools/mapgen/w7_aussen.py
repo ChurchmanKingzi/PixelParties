@@ -41,6 +41,7 @@ SHALLOW = [
     ('b_arcade', 3, 0), ('b_boatshed', 3, 0), ('b_boutique', 3, 0), ('b_cafe', 4, 1), ('b_cafeteria', 3, 1), ('b_cottage', 3, 7), ('b_faculty', 3, 7), ('b_gym', 3, 0),
     ('b_hut', 3, 0), ('b_inn', 3, 2), ('b_jobs', 3, 7), ('b_kitchen', 4, 1), ('b_library', 3, 0), ('b_lounge', 3, 2), ('b_pawn', 3, 1), ('b_planter', 3, 0), ('b_pool', 4, 7),
     ('b_shed', 3, 0), ('b_studio', 3, 0), ('house2', 3, 0),
+    ('b_studio', 4, 0), ('b_gym', 4, 0), ('b_faculty', 4, 7), ('b_cafeteria', 4, 1), ('b_shed', 3, 1), ('b_council', 3, 2),
 ]
 
 FENCES = ('fence', 'chainfence')
@@ -560,9 +561,9 @@ SITE_YARD = [
 # ... and what stands there once the work is done: beds along the lane, tubs by the door, a bench
 TIDY_YARD = [
     ('planter_white', -3, 0), ('planter_white', 1, 3),                                              # either side of the door
-    ('bed_white', 1, 4), ('bed_purple', 6, 4), ('bed_purple', 1, 6), ('bed_white', 6, 6),            # along the lane down to the gate
+    ('bed_white', 1, 4), ('bed_purple', 1, 6), ('bed_white', 6, 6),                                  # along the lane down to the gate
     ('bench', -5, 0), ('bed_purple', -5, -3), ('bed_white', -5, 3),                                  # the lawn on the left
-    ('bench', 8, 2), ('bed_white', 9, -1), ('bed_purple', 9, 5),                                     # ... and on the right
+    ('bench', 9, 5), ('bed_white', 10, -4), ('bed_purple', 10, 6),                                   # ... and on the right, clear of the house and of its shade
 ]
 # the site fence goes with the site: the restored house stands behind iron railings on a stone kerb (same cells)
 TIDY_FENCE = {'chainfence_v': 'rim_fence_iron_s'}
