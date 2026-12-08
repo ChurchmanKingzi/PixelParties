@@ -325,7 +325,24 @@
       if (ready[id]) return ready[id];
       const m = D.maps[id], raw = v => (typeof v === 'string' ? bytes(v) : v), a = { id, name: m.name, w: m.w, h: m.h, terr: raw(m.terr), block: raw(m.block), deco: typeof m.deco === 'string' ? new Uint16Array(bytes(m.deco).buffer) : m.deco, exits: m.exits, places: m.places, grid: m.grid, doors: m.doors || [], inside: !!m.inside, out: m.out, spawn: m.spawn, objs: m.objs, rects: m.rects || [], signs: m.signs, cold: m.cold };
       a.rows = Array.from({ length: a.h + 1 }, () => []);
-      for (const o of m.objs) a.rows[Math.min(a.h, Math.max(0, Math.floor((o[2] - 1) / T)))].push(o);
+      // Kleines Ding vor einer schrägen Hauswand oder der Arena-Trommel (z. B. ein Stempelhäuschen davor): Es steht unten tiefer als die
+      // Wand an seiner Stelle, aber in einer früheren Zeile als die Grundzeile des Baus — dann gehört es in dessen Zeile, nach ihm gemalt,
+      // sonst deckt die Wand es zu (Spielgestalter 8.12.2026).
+      const rowOf = o => Math.min(a.h, Math.max(0, Math.floor((o[2] - 1) / T)));
+      const wallY = (b, px) => { const mb = D.ometa[b[0]], d = DRUM[b[0]]; if (d) { const u = (px - b[1]) / d[1]; return Math.abs(u) >= 1 ? 1e9 : b[2] - mb[3] + d[0] + d[3] + d[2] * Math.sqrt(1 - u * u); }
+        return b[2] - Math.min(mb[10], Math.abs(px - (b[1] + mb[9]))); };
+      const walls = m.objs.filter(b => DRUM[b[0]] || D.ometa[b[0]][9] != null);
+      const late = new Map();
+      if (walls.length) for (const o of m.objs) {
+        const mo = D.ometa[o[0]]; if (DRUM[o[0]] || mo[9] != null) continue;
+        let r = rowOf(o);
+        for (const b of walls) { const mb = D.ometa[b[0]], bx = b[1] - mb[8];
+          if (rowOf(b) <= r || o[1] - mo[8] >= bx + mb[2] || o[1] - mo[8] + mo[2] <= bx || o[2] <= b[2] - mb[3]) continue;
+          if (o[2] > wallY(b, o[1])) r = rowOf(b); }
+        if (r !== rowOf(o)) late.set(o, r);
+      }
+      for (const o of m.objs) if (!late.has(o)) a.rows[rowOf(o)].push(o);
+      for (const [o, r] of late) a.rows[r].push(o);
       a.drums = []; for (const o of m.objs) { const d = DRUM[o[0]]; if (d) a.drums.push({ cx: o[1], top: o[2] - D.ometa[o[0]][3] + d[0], rx: d[1], ry: d[2], wall: d[3] }); }
       return (ready[id] = a);
     }

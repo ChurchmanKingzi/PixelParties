@@ -368,6 +368,7 @@ async function _runModeB(engine, pi, oppPi, kitHeroIdx, kitSeite = pi) {
     maxTotal: MODE_B_TARGET_COUNT,
     minRequired: MODE_B_TARGET_COUNT,
     maxPerType: { hero: MODE_B_TARGET_COUNT, equip: MODE_B_TARGET_COUNT },
+    damage: MODE_B_DAMAGE,   // für die CPU-Verteilung auf eigene Ziele (`_cpu-eigenschaden.js`)
   });
   if (!picked || picked.length < MODE_B_TARGET_COUNT) {
     engine.log('kit_mode_b_fizzle', { player: ps.username, reason: 'no-confirm' });

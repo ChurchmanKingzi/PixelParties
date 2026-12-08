@@ -51,6 +51,7 @@ module.exports = {
 
     const selectedTargets = await engine.promptChainTargets(takerIdx, targets, damages, {
       title: 'Bottled Lightning',
+      sourceOwner: pi,   // Verursacher (CPU-Schadensverteilung auf eigene Ziele)
     });
     if (selectedTargets.length === 0) return true;
 

@@ -148,7 +148,10 @@ const ARRIVED = () => FX(() => { const p = ortGoing; ortGoing = null; return p; 
 // die ganze Gruppe zu einer Zelle (Tavita vorn, die anderen um `around`)
 const GROUP = (c, s, tav, around) => c.group(GIDS(s), tav, { around: around || [tav[0], tav[1] + 3], front: true });   // front: Tavita geht vorn (engine.js cutFormation)
 // innerhalb eines Gebiets mit der ganzen Gruppe zu einer Zelle gehen (Text läuft weiter; danach ARRIVED())
-const VISIT = (tav, around) => GOING((c, s) => GROUP(c, s, tav, around));
+// Spielgestalter 8.12.2026: keine Dialoge während die Gruppe geht — erst ankommen, dann reden. VISIT/GO warten darum selbst; ARRIVED danach
+// ist dann ein leerer Schritt. Nur Nebenfiguren (andere Häuser, einzelne NPCs) gehen noch mit GOING, während Text läuft.
+const WALK = (fn) => FX((c, s) => fn(c, s));
+const VISIT = (tav, around) => WALK((c, s) => GROUP(c, s, tav, around));
 // Kartenrand: hinlaufen, dann Blende ins nächste Gebiet; die Gruppe steht am Eingang (Rand `from`), der der Station k am nächsten liegt
 const LEAVE = async (c, s, edge, map, from, k) => { await GROUP(c, s, edge, edge); await c.area(map, { ids: GIDS(s), from, toward: ST[k].tav }); setLoc(s, ST[k].lid); };
 // Station k aufstellen, wenn die Zwischenszene erst hier beginnt (Tourstart, Neuladen)
@@ -175,7 +178,7 @@ const WAYS = {
   gate: async (c, s) => { await GROUP(c, s, ST[IX.gate].tav, ST[IX.gate].around); },
   end: async (c, s) => { await LEAVE(c, s, [35, 1], "campus_core", "S", IX.end); await GROUP(c, s, ST[IX.end].tav, ST[IX.end].around); },
 };
-// Hingehen (Text läuft dabei weiter; ARRIVED wartet) — oder, wenn die Szene hier erst beginnt, gleich dort stehen
+// Hingehen (die Gruppe kommt erst an, dann geht der Text weiter) — oder, wenn die Szene hier erst beginnt, gleich dort stehen
 // PRE_AT[k]: wer an Station k schon steht, bevor die Gruppe kommt (Personal, die anderen Häuser) – wird gesetzt, solange die Gruppe noch
 // im Gebiet davor ist, damit niemand vor ihren Augen auftaucht; beim Neuaufbau (SETUP) gleich mit.
 const PRE_AT = {
@@ -185,7 +188,7 @@ const PRE_AT = {
   rare: (c) => crowdIn(c, "pilar", RARE, "gate", [27, 17]),
 };
 // Kamera-Anker der Tour ist Tavita (Spielgestalter 8.12.2026: „die Kamera sollte Tavita folgen und nicht Rowan, er ist der Ankerpunkt“)
-const GO = (k) => GOING(async (c, s) => { const pre = PRE_AT[ST[k].k];
+const GO = (k) => WALK(async (c, s) => { const pre = PRE_AT[ST[k].k];
   if (!c.on) { await SETUP(c, s, k); c.anchor("tavita"); if (pre) await pre(c, s); return; }
   c.anchor("tavita");
   if (pre) await pre(c, s); if (WAYS[ST[k].k]) await WAYS[ST[k].k](c, s); });
@@ -200,6 +203,15 @@ const DROP = (ids) => FX((c) => c.remove(ids));
 const crowdIn = (c, lead, ids, map, at) => { const all = [lead].concat(ids); c.add(all.map(id => ({ id, at: [map, at[0], at[1]] }))); return c.group(all, [at[0], at[1] - 2], { around: at, instant: true, map }); };
 const CROWD = (lead, ids, map, at) => FX((c) => crowdIn(c, lead, ids, map, at));
 const CROWD_GO = (c, ids, to, around) => c.group(ids, to, { around, stagger: 1, front: true });   // Pilar/Sebastian vorn
+// eine Gruppe geht nacheinander durch eine Tür (Zelle `door`): jede Figur verschwindet erst, wenn sie dort ankommt, mit leisem Türklick
+// (Spielgestalter 8.12.2026: „one by one in der Tür verschwinden“, nicht alle auf einmal)
+// Abgang: [[id, Ziel], …] — jede Figur geht los (versetzt um `gap` Zehntelsekunden), und wer ankommt (Tür oder außer Sicht), ist fort
+const EXIT_NAMED = new Set(["tavita", "nathan", "tomi", "trixie", "hedda", "inya", "rana", "ed", "livvie", "baylee", "freya", "dmitri", "maisie", "viktor"]);
+const EXIT = (c, list, gap) => Promise.all(list.map(([id, to], i) => new Promise(r => setTimeout(r, i * (gap || 4) * 100 + (gap || 4) * 40))
+  .then(() => c.walk([{ id, to }])).then(() => c.remove([id]))));
+const INTO = (c, ids, door, gap) => Promise.all(ids.map((id, i) => new Promise(r => setTimeout(r, i * (gap || 380)))
+  .then(() => c.walk([{ id, to: door }]))
+  .then(() => { c.remove([id]); try { if (typeof sfx === "function") sfx("ui_click", 0.14, { rate: 0.55 + (i % 3) * 0.05 }); } catch (e) {} })));
 const FAR = [35, 22], FAR_AROUND = [35, 24];   // Nordseite des Brunnenbeckens (vom Treffpunkt der Commons aus „across the basin“)
 
 // ═══════════ Ereignisse ═══════════
@@ -1087,7 +1099,7 @@ scene("or_s_gym", { steps: [
   N("[[sunny|The sun-browned girl]] is looking at the lifeguard's chair the way some people look at a throne."),
   T("tavita", `"Pool. Lane swimming in the mornings, open swim from midday to evening, a lifeguard on whenever it's open. Closed at night. Gray rope's ours."`),
   ADD([["rox", ["campus_sw", 59, 15]]]),
-  GOING((c, s) => Promise.all([GROUP(c, s, [51, 15], [50, 18]), c.walk([{ id: "rox", to: [53, 17] }], { speed: 3 })])),
+  WALK((c, s) => Promise.all([GROUP(c, s, [51, 15], [50, 18]), c.walk([{ id: "rox", to: [53, 17] }], { speed: 3 })])),
   T("rox", `[[rox|A tall woman with a whistle and a stopwatch]] comes out of the gym doors at a jog. "Commons! Line! Plank! Twenty seconds! Go!"`),
   ARRIVED(), BACK(),
   N("Eighteen gray collars hit the warm concrete. So does Tavita, without being asked. [[tobias|The black-haired boy]] and [[ed|Ed]] are flat and steady; [[nathan|Nathan]] is talking."),
@@ -1178,7 +1190,8 @@ scene("or_s_rare", { steps: [
   N("East along the south walk, past the cove path and up the road, and in under the arch of the main gate, to a four-story sandstone block with blue carpet showing through its doors: Rare Hall."),
   T("hedda", `"Write it down," [[hedda|Hedda]] says, to nobody: "this island has one public bench for every forty students. I've counted."`),
   ARRIVED(), ARRIVE(IX.rare),
-  GOING((c) => CROWD_GO(c, ["pilar"].concat(RARE), [17, 18], [18, 19])),
+  // Rare Hall geht hinein: einer nach dem anderen durch die Tür (17,17), Pilar zuletzt
+  GOING((c) => INTO(c, RARE.concat(["pilar"]), [17, 17])),
   T("pilar", `"Commons! Hello again! Welcome to Rare Hall! Our desk is your desk, after you've signed in!" [[pilar|The girl with the red ribbon]] waves her group past you and through the doors like a conductor.`),
   ARRIVED(), DROP(["pilar"].concat(RARE)),
   CAM([17, 14]),
@@ -1188,14 +1201,14 @@ scene("or_s_rare", { steps: [
   N("Then Tavita turns and points west, over the roofs, past the arena."),
   LOOK("spectral", [37, 46], [37, 26]),
   N("Far off on the western cliff a white tower stands up out of the trees like a tooth, seven stories of white stone and glass above the sea."),
-  T("tavita", `"Spectral Tower. By invitation. If nobody's invited you, you're not invited." He says it the way he'd say 'mind the step'. "The Cliff Path goes past the bottom of it. That's as close as most of us get."`),
+  T("tavita", `"Spectral Tower. By invitation: somebody who lives there signs you in at the door, and out again." He says it the way he'd say 'mind the step'. "Some of them ask half the island up. Some never ask anybody. The Cliff Path goes past the bottom of it either way."`),
   { learn: "spectral_lobby" },
   LOOKBACK(),
   { choice: [
     { text: "Ask Tavita about the Club Fair.", steps: [ME(`"Is the Club Fair really tomorrow?"`),
       T("tavita", `"Tomorrow afternoon. Round the fountain. Pilar's whole year, that fair." A pause. "Join one thing. Then a second thing if the first one's good. Not three. Three's how people stop sleeping."`), AFF("tavita", 1, "Asked about the fair")] },
     { text: "\"Has anybody from the Commons ever been invited?\"", steps: [ME(`"Has anybody from the Commons ever been invited up there?"`),
-      T("tavita", `"Once or twice." A pause. "Ask me again when you're a fourth-year." He doesn't sound like he's joking.`)] },
+      T("tavita", `"All the time. Depends who you know up there." A glance back toward the arena, where the white collars went. "The one with the goggles on her head will have half of you up for tea by Friday. Shoes off on the carpet, sign out before ten, don't touch the telescope."`)] },
     { text: "Wave at the Tower.", steps: [N("You wave at where the Tower is. It does not wave back. [[nathan|Nathan]] waves too, harder, to make up for it.")] } ] },
   { time: 3 },
   T("tavita", `"Gate. Two minutes. Then you're free."`),
@@ -1278,11 +1291,15 @@ scene("or_s_end", { steps: [
   T("inya", `"Two o'clock," says [[inya|Inya]], to nobody, with deep satisfaction. "Terraces." A look over her shoulder at you. "Shade table. I'll be the one waiting."`),
   T("tavita", `"That's me done. Anybody needs me, I'm the big one." He tucks the list away and is, all at once, just a very large student in a red jacket in the sun.`),
   { run: (s) => { s.minutes = Math.max(s.minutes, END); s.flags.or_tour2_done = true; s.flags.or_tour_done = true; s.vars.ort_done = IX.end; } },
-  // die Gruppe geht auseinander
-  GOING((c) => Promise.all([
-    c.walk([{ id: "inya", to: [2, 27] }, { id: "rana", to: [3, 28] }, { id: "nathan", to: [20, 30] }, { id: "ed", to: [24, 27] }], { stagger: 3 }),
-    c.walk([{ id: "tavita", to: [49, 44] }, { id: "baylee", to: [38, 50] }, { id: "freya", to: [37, 50] }, { id: "dmitri", to: [36, 51] }, { id: "livvie", to: [57, 37] }], { stagger: 4 }),
-    c.walk([{ id: "maisie", to: [66, 26] }, { id: "hedda", to: [17, 43] }, { id: "trixie", to: [24, 24] }, { id: "viktor", to: [68, 28] }, { id: "tomi", to: [44, 33] }], { stagger: 4 }) ])),
+  // die Gruppe geht auseinander. Die Kamera bleibt bei Rowan (nicht mehr Tavita nach); jede Figur geht aus dem Bild oder durch eine Tür
+  // und verschwindet erst dort, nicht erst in der Blende am Ende (Spielgestalter 8.12.2026)
+  FX((c) => { c.anchor("rowan"); return c.cam("rowan"); }),
+  GOING((c, s) => Promise.all([
+    // wer sonst noch in der Gruppe steht (je nach Spielstand: Tobias, Fiona, Leona, Sammy …), geht durch eine der Türen am Quad
+    EXIT(c, GIDS(s).filter(id => id !== "rowan" && !EXIT_NAMED.has(id)).map((id, i) => [id, [[35, 11], [57, 16], [16, 42], [61, 31], [13, 30]][i % 5]]), 7),
+    EXIT(c, [["tavita", [49, 43]], ["nathan", [24, 25]], ["tomi", [61, 31]], ["trixie", [13, 30]], ["hedda", [16, 42]]], 6),
+    EXIT(c, [["inya", [2, 27]], ["rana", [3, 28]], ["ed", [2, 26]], ["livvie", [62, 37]]], 9),
+    EXIT(c, [["baylee", [38, 51]], ["freya", [37, 51]], ["dmitri", [36, 51]], ["maisie", [68, 26]], ["viktor", [68, 28]]], 12) ])),
   TH("Three hours ago I didn't know where anything was. Now I know where everything is, and I've still no idea what any of it's going to mean."),
   TH("And a house on the ridge with a straight roof and a notice that says it's falling down. I'll be thinking about that one for a while."),
   ARRIVED()

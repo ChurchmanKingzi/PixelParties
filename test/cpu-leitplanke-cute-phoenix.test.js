@@ -167,12 +167,13 @@ test('Freiwilliger Eigenschaden: Bird nur, wenn derselbe Treffer keinen Gegnerhe
   assert.deepEqual(Leitplanken.ziel(e, 0, wahl), ['equip-0-1-0']);
 });
 
-test('Erzwungene Wahl eigener Ziele: Bird hinein, Phoenix heraus', () => {
+test('Erzwungene Wahl eigener Ziele ohne Schadensangabe: Bird hinein, Phoenix heraus', () => {
+  // Mit Schadensangabe (`damage`/`baseDamage`) entscheidet die allgemeine Rangfolge (`_cpu-eigenschaden.js`, test/cpu-eigenschaden.test.js).
   const e = attrappe();
   const bird = kreatur(e, 0, BIRD, 1, 0);
   const eigeneHelden = [0, 1, 2].map(hi => ({ id: `hero-0-${hi}`, type: 'hero', owner: 0, heroIdx: hi, cardName: e.gs.players[0].heroes[hi].name }));
   const vogel = { id: 'equip-0-1-0', type: 'equip', owner: 0, heroIdx: 1, slotIdx: 0, cardName: BIRD, cardInstance: bird };
-  const config = { title: 'Gathering Storm', damage: 70, minRequired: 3, maxTotal: 3, cancellable: false };
+  const config = { title: 'Skull Necklace', minRequired: 3, maxTotal: 3, cancellable: false };
   const neu = Leitplanken.zielAnpassen(e, 0, { validTargets: [...eigeneHelden, vogel], config }, ['hero-0-0', 'hero-0-1', 'hero-0-2']);
   assert.ok(neu.includes('equip-0-1-0') && neu.length === 3);
   // Phoenix draußen: er kommt aus der Wahl heraus, wenn es andere Ziele gibt

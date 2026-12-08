@@ -79,6 +79,7 @@ module.exports = {
           cancellable: false,
           exclusiveTypes: true,
           maxPerType: { hero: 1, equip: 1 },
+          damage: 200, damageType: 'destruction_spell', sourceOwner: pi,   // für die CPU-Verteilung auf eigene Ziele (`_cpu-eigenschaden.js`)
         });
         if (!selected || selected.length === 0) return;
 
@@ -98,6 +99,7 @@ module.exports = {
       const selectedTargets = await engine.promptChainTargets(oppIdx, targets, damages, {
         title: 'Chain Lightning',
         heroesFirst: true,
+        sourceOwner: pi, damageType: 'destruction_spell',   // für die CPU-Verteilung auf eigene Ziele (`_cpu-eigenschaden.js`)
       });
 
       if (selectedTargets.length === 0) return;
