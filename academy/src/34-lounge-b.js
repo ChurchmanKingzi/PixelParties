@@ -940,10 +940,11 @@ scene("ferry_livvie", {
     { say: "livvie", text: "\"It's the best business on this boat. I'm not buying one. I'm *studying* one.\"" },
     LEARN("livvie_x_counts_sales"),
     { text: "Her stomach growls. It is a small, distinct, entirely audible sound. She does not hear it. She very clearly does not hear it." },
-    { say: "livvie", text: "\"I've eaten. I had a big breakfast.\"" },
-    { text: "A longer pause. The cinnamon is warm and loud and unfair." },
-    { say: "livvie", text: "\"Yesterday counts.\"" },
-    LEARN("livvie_7"),
+    { text: "A longer pause. The cinnamon is warm and loud and unfair. The pencil does not stop." },
+    { say: "livvie", text: "\"Have you got anything that wants doing at the other end? Carrying, sorting, a list run. Two coins an errand.\"" },
+    { say: "rowan", text: "\"It's one bag and a deck box.\"" },
+    { say: "livvie", text: "\"Then you're no good to me.\" Not unkindly. \"I'll ask the boy with the trunks. He looks like he pays.\"" },
+    LEARN("livvie_11"),
     NOTE("livvie", "Trades, runs lists, plays for ten a side. Counted every cinnamon roll sold on the ferry and bought none."),
     { choice: [
       { text: "\"I'm getting one, and I can't manage a whole one this early. Take half off my hands?\"", when: (s)=>(s.coins||0)>=3, steps: [
@@ -2105,9 +2106,10 @@ scene("isle_livvie", {
       ] },
       { text: "\"And the second plate? Did you eat it?\"", steps: [
         { say: "rowan", text: "\"And the second plate? Did you eat it?\"" },
-        { say: "livvie", text: "\"…I had some.\"" },
-        { say: "livvie", text: "\"I had most of some. She *watched*.\" A small sideways look. \"It's very hard to not eat at that woman. I'll have to budget for it.\"" },
-        LEARN("livvie_7")
+        { say: "livvie", text: "\"I've eaten.\"" },
+        { text: "Two words, and the pencil has already moved on." },
+        { say: "livvie", text: "\"Quick thing — does your bungalow want anything doing before the domes? A bed moved, a shelf up, a list of who's got what. I've till half one.\"" },
+        LEARN("livvie_7", "livvie_11")
       ] },
       { text: "\"Is the bungalow all right?\"", steps: [
         { say: "rowan", text: "\"Is the bungalow all right?\"" },
