@@ -40,6 +40,8 @@ Bugfix-Note: _alice-shared | Summons no longer stay on the board after their own
 
 Alle Kampagnentexte stehen in amerikanischer Schreibweise (color, apologize, center, gray …), außer in der Rede von Figuren mit ausdrücklich britischem Akzent (derzeit nur Maisie). Prüfen/nachziehen: `python3 academy/tools/us_spelling.py --dry`.
 
+Die Ladder-Simulation (geheime Stärke, NPC-Ranked, Herausforderungen an Rowan) ist ein geschlossenes Modul: `academy/src/50l-ladder.js`, `50l-ladder-lines.js` (Figurenzeilen), `99z-ladder-event.js`. Story-Dateien müssen es nicht lesen; sie nutzen nur `STORY.ladder.rank/line/my/board/booked`.
+
 Kartentypen werden in Kampagnentexten immer großgeschrieben, wenn die Spielkarten gemeint sind: Hero/Heroes, Creature(s), Spell(s), Artifact(s), Ability/Abilities, Potion(s), Attack(s) (als Kartentyp; das Verb „attack“ bleibt klein). Nicht gemeint sind z. B. der Held eines Films oder eine „sea creature“.
 
 ## Grafik-Regel: Jede Animation und jedes Highlight ist Pixelart
