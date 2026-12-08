@@ -501,7 +501,7 @@ scene("bf_embers", {
         { time: 15 }] },
       { text: "Help Tobias rake the ash over the embers.", steps: [
         { text: "[[tobias|The boy from the rock]] is raking ash over the edge of the fire with the side of his boot, slowly and thoroughly, though nobody asked him to. You find a stick and do the other side." },
-        SAY("tobias", "\"Ta.\" A long pause. \"Proper ending, that story.\""),
+        SAY("tobias", "\"Cheers.\" A long pause. \"Proper ending, that story.\""),
         SAY("odalys", "\"Good.\" Mama, passing with the empty pot. \"Somebody raised the both of you.\""),
         AFF("tobias", 1, "Raked the ash with me"), AFF("odalys", 1, "Helped put the fire to bed"), { time: 15 }] },
       { text: "Sit with the boy under the blanket and watch the last of it.", steps: [

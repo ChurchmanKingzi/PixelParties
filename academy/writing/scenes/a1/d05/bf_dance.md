@@ -39,8 +39,8 @@ Der warme Höhepunkt des Abends: viel Ensemble, viel Komik, ein überraschend st
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~2227 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_dance` — 52b-mixer-dance.js:583 · ~1774 Wörter
+**Code-Szenen** (2, zusammen ~2236 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `bf_dance` — 52b-mixer-dance.js:583 · ~1783 Wörter
 - `bf_dance_freya` — 52b-mixer-dance.js:735 · ~453 Wörter
 
 **Auslöser:**

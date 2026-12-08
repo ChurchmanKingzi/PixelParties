@@ -303,7 +303,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - maisie>tomi +1 ab Tag 5 „teammates“: He finds parts; she fixes what he sells. They split it straight down the middle.
 - maisie>junho +2 ab Tag 8 „friends“: Brings him broken things to be precise about, and built him a stylus holder he did not ask for.
 - maisie>gani +2 ab Tag 6 „protégé“: The stage manager gave her a headset and one rule: not projector four.
-- maisie>keoni +2 ab Tag 5 „protégé“: The steward ran her porch a proper lead and labelled the fuse instead of reporting it.
+- maisie>keoni +2 ab Tag 5 „protégé“: The steward ran her porch a proper lead and labeled the fuse instead of reporting it.
 - fiona>maisie +1 ab Tag 1 „roommates“: Maisie is noise, sparks and kindness. Fiona knits her fireproof sleeves.
 - helical>maisie +2 ab Tag 4 „mentor“: The best student he has ever had, building on a porch what his plant cannot. He is proud of her and uneasy about where it leads.
 - junho>maisie +2 ab Tag 8 „friends“: Her tolerances are appalling and everything she makes works. He has started a document about it.

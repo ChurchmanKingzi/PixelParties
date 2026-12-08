@@ -16,7 +16,7 @@ status: ok
 Auf der Veranda von Bungalow 6, gleich neben Rowans eigenem, halten drei Jungen sorgfältig Abstand voneinander: Sammy brütet im schwarzen Mantel am Rand des Schattens, Tobias sitzt auf der Stufe, Dmitri liegt in der Hängematte. Rowan kann Sammy nach dem Mantel fragen, Tobias nach Saltgate, Dmitri nach der Hängematte oder nur grüßen; danach bleibt er bei einem von ihnen oder fordert einen heraus.
 
 ## Festgelegt
-- Sammy, Tobias und Dmitri wohnen in Bungalow 6 (`sammy_x_dorm`, `tobias_x_dorm`, `dmitri_x_dorm`), direkt neben Bungalow 7; wer noch fremd ist, stellt sich hier vor (`met_sammy`, `met_tobias`, `met_dmitri`). Kannte Rowan nicht alle, nennt er Bungalow 7 (`row_b6_names`): „We know. We can hear seven.“
+- Sammy, Tobias und Dmitri wohnen in Bungalow 6 (`sammy_x_dorm`, `tobias_x_dorm`, `dmitri_x_dorm`), direkt neben Bungalow 7; wer noch fremd ist, stellt sich hier vor (`met_sammy`, `met_tobias`, `met_dmitri`). Kannte Rowan nicht alle, nennt er Bungalow 7 (`row_b6_names`): „We know. Can hear seven.“
 - Rowan trägt inzwischen seinen neuen Blazer; Tobias erkennt ihn als neu an den Knitterfalten.
 - Hat Sammy auf der Fähre über die beiden Banknachbarn gesprochen (`chat_sammy_ferry_3`), sind genau sie jetzt seine Mitbewohner; Sammy hat Tobias eine Pfefferminz angeboten, Dmitri wurde zweimal am Tag gefragt, ob er atmet.
 - Einstieg: Sammys Mantel (die Talkumdose war schon am Hafen leer, `sammy_like_2`), Tobias' Saltgate (`tobias_x_from_saltgate`, `tobias_said_saltgate`: „Same sort of people … a compliment to the row“), Dmitris Hängematte statt Bett mit Einladung in die Nacht (`dmitri_like_1`; nach `dmitri_ferry_tea` „the tea is on me“).
@@ -34,10 +34,10 @@ Drei stille Jungen, drei Arten von Stolz: komisch durch Sammys Mantel, ernst dur
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~1794 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `row_b6` — 38-rows.js:1915 · ~753 Wörter
-- `chat_row_b6` — 38-rows.js:2037 · ~841 Wörter
-- `row_b6_coat` — 38-rows.js:2196 · ~140 Wörter
+**Code-Szenen** (4, zusammen ~1810 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `row_b6` — 38-rows.js:1915 · ~762 Wörter
+- `chat_row_b6` — 38-rows.js:2037 · ~846 Wörter
+- `row_b6_coat` — 38-rows.js:2196 · ~142 Wörter
 - `row_b6_tea` — 38-rows.js:2226 · ~60 Wörter
 
 **Auslöser:**

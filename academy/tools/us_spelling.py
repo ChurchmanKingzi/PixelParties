@@ -153,14 +153,22 @@ WHO = [None]
 def conv_brit(s, q='"', who=None):
     # Rede in Anführungszeichen (\" im "-String, " im `- oder '-String) bleibt, Erzähltext dazwischen wird umgestellt
     pat = re.compile(r'\\"(.*?)\\"', re.S) if q == '"' else re.compile(r'"(.*?)"', re.S)
-    out = []; k = 0
+    nq = s.count('\\"') if q == '"' else s.count('"')
+    if nq % 2:                                   # zusammengesetzte Rede ("\"… " + t + " …\"") – Bruchstück bleibt ganz
+        if HOOK: HOOK(who or WHO[0], re.sub(r'\\?"', '', s))
+        return s
+    out = []; k = 0; spans = []
     for mo in pat.finditer(s):
-        out.append(conv_text(s[k:mo.start()])); out.append(mo.group(0)); k = mo.end()
-        if HOOK: HOOK(who or WHO[0], mo.group(1))
+        out.append(conv_text(s[k:mo.start()])); out.append(mo.group(0)); k = mo.end(); spans.append(mo.group(1))
     out.append(conv_text(s[k:]))
+    if HOOK and spans: HOOK(who or WHO[0], ' … '.join(spans))     # eine Zeile = eine Äußerung, auch über mehrere Anführungen
     return ''.join(out)
 
-SPEAKER_BEFORE = re.compile(r'(?:\bsay:\s*|\b[A-Z][A-Z0-9_]*\(\s*|\[\s*|lines\[\s*)$')
+# Sprecher-Aufrufe: SAY/SAYA/SAYQ/T(id, Text) und Tupel [id, Text]; NICHT TALK/AFF/NOTE/MET … (dort spricht nicht die Figur)
+SPEAKER_BEFORE = re.compile(r'(?:\bsay:\s*|\b(?:SAY[A-Z]?|T)\(\s*|(?<![A-Za-z0-9_\]\)])\[\s*|lines\[\s*)$')
+# Schlüssel ohne Anführungszeichen: tobias: { … } / tobias: ["…", …] / tobias: "…"; Rede-Listen: const P_TOBIAS = [ … ]
+IDKEY_AFTER = re.compile(r'^\s*:\s*(\{|\[(?=\s*["\'`])|(?=["\'`]))')
+POOL_AFTER = re.compile(r'^\s*=\s*\[')
 KEYED_AFTER = re.compile(r'^\s*(?:\]\s*=|:)\s*\{')
 def conv_js(src):
     # st: Stapel offener Klammern; skip: Stapeltiefe, ab der Zeilen einer BRIT-Figur gelesen werden (Rede bleibt britisch)
@@ -179,26 +187,34 @@ def conv_js(src):
                 if src[j] == '\n': break
                 j += 1
             body = src[i + 1:j]
+            if arm == 'str':
+                arm = None; out.append(c + conv_brit(body, c) + (src[j] if j < n else '')); i = j + 1; last = 'x'; continue
+            if skip is not None and body.startswith('\\"') and re.search(r'\{\s*text:\s*$', tail()):
+                out.append(c + conv_text(body) + (src[j] if j < n else '')); i = j + 1; last = 'x'; continue   # Option = Rowans Rede
             if body in BRIT and skip is None:
-                if KEYED_AFTER.match(src[j + 1:j + 40]): arm = '{'; WHO[0] = body       # "tobias": { … } / lines["tobias"] = { … }
+                if KEYED_AFTER.match(src[j + 1:j + 40]) or (re.search(r'\bCHAL\(\s*$', tail()) and re.match(r'\s*,\s*\{', src[j + 1:j + 20])):
+                    arm = '{'; WHO[0] = body       # "tobias": { … } / lines["tobias"] = { … } / CHAL("tobias", { … })
                 elif SPEAKER_BEFORE.search(tail()): skip = len(st); WHO[0] = body       # say: "tobias" / SAY("tobias", … / ["tobias", …
             out.append(c + (conv_brit(body, c) if skip is not None else conv_text(body)) + (src[j] if j < n else '')); i = j + 1; last = 'x'; continue
         if c == '`':
-            j = i + 1; buf = ''; seg = []
-            cv = (lambda x: conv_brit(x, '`')) if skip is not None else conv_text
+            j = i + 1; buf = ''; holes = []
             while j < n and src[j] != '`':
                 if src[j] == '\\': buf += src[j:j + 2]; j += 2; continue
                 if src[j] == '$' and j + 1 < n and src[j + 1] == '{':
-                    seg.append(cv(buf)); buf = ''; dd = 0; k = j
+                    dd = 0; k = j
                     while k < n:
                         if src[k] == '{': dd += 1
                         elif src[k] == '}':
                             dd -= 1
                             if dd == 0: break
                         k += 1
-                    seg.append(src[j:k + 1]); j = k + 1; continue
+                    holes.append(src[j:k + 1]); buf += '\x01%d\x01' % (len(holes) - 1); j = k + 1; continue
                 buf += src[j]; j += 1
-            seg.append(cv(buf)); out.append('`' + ''.join(seg) + '`'); i = j + 1; last = 'x'; continue
+            brit = skip is not None or arm == 'str'
+            if arm == 'str': arm = None
+            res = conv_brit(buf, '`') if brit else conv_text(buf)
+            res = re.sub(r'\x01(\d+)\x01', lambda mo: holes[int(mo.group(1))], res)
+            out.append('`' + res + '`'); i = j + 1; last = 'x'; continue
         if c == '/' and (last == '' or last in '(,=:[!&|?{};+-*%<>~^'):
             j = i + 1; cls = False
             while j < n:
@@ -224,6 +240,12 @@ def conv_js(src):
             last = c if not (c.isalnum() or c in '_$') else 'x'
             if c.isalnum() or c in '_$':
                 m = re.match(r'[A-Za-z0-9_$]+', src[i:]); w = m.group(0)
+                if skip is None and arm is None and (i == 0 or not (src[i - 1].isalnum() or src[i - 1] in '_$.')):
+                    pm = re.match(r'P_([A-Z]+)$', w)
+                    if w in BRIT and last != '.' and (km := IDKEY_AFTER.match(src[i + len(w):i + len(w) + 40])):
+                        arm = km.group(1) or 'str'; WHO[0] = w
+                    elif pm and pm.group(1).lower() in BRIT and POOL_AFTER.match(src[i + len(w):i + len(w) + 20]):
+                        arm = '['; WHO[0] = pm.group(1).lower()
                 if w in ('return', 'typeof', 'case', 'in', 'of', 'new', 'delete', 'void', 'throw', 'else', 'do', 'yield', 'await'): last = '('
                 out.append(w[1:]); i += len(w); continue
         i += 1

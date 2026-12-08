@@ -42,9 +42,9 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~13807 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tod_night` — 42-truth-or-dare.js:280 · ~8444 Wörter
-- `tod_turn` — 42-truth-or-dare.js:1211 · ~5250 Wörter
+**Code-Szenen** (3, zusammen ~13820 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tod_night` — 42-truth-or-dare.js:280 · ~8446 Wörter
+- `tod_turn` — 42-truth-or-dare.js:1211 · ~5261 Wörter
 - `tod_maisie_fix` — 42-truth-or-dare.js:2225 · ~113 Wörter
 
 **Auslöser:**

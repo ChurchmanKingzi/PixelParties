@@ -187,29 +187,29 @@ scene("chal_tobias", { steps: CHAL("tobias", {
     { text: "He looks at you for a while, hands in his pockets." },
     "\"For what?\"" ],
     plain: "\"Nothing. Just the game.\"",
-    plainYes: [ "\"Good. I don't play the row for money.\" He gets up off the step. \"The tower, I'd take a week's pocket money off. Here it's a spare card off me if you win, and nothing off you. Go on.\"", LEARN("tobias_x_no_money_row") ],
+    plainYes: [ "\"Good. Ain't playing the row for money.\" He gets up off the step. \"The posh lot in the tower, I'd take a week's pocket money off. Here it's a spare card off me if you win, and nothing off you. Go on.\"", LEARN("tobias_x_no_money_row") ],
     haggle: [
       { text: "\"Ten a side?\"", when: COINS(10), steps: [
-        "\"No.\" No heat in it at all. \"I don't play the row for money. Nobody on it has any to spare, you included.\"",
+        "\"No.\" No heat in it at all. \"I don't play the row for money. We're all skint down here, you included.\"",
         LEARN("tobias_2"),
-        "\"The tower, I'd take a week's pocket money off. Here it's a spare card off me if you win, and nothing off you. Go on.\"", LEARN("tobias_x_no_money_row") ] },
+        "\"The posh lot in the tower, I'd take a week's pocket money off. Here it's a spare card off me if you win, and nothing off you. Go on.\"", LEARN("tobias_x_no_money_row") ] },
       { text: "\"Loser owes the other a favor.\"", steps: [
         { text: "He looks at the offer the way he looks at everything, as if pricing it, and seems to find it has no price." },
         LEARN("tobias_habit"),
-        "\"A favor I'll play for. Nothing with a number on it, mind. Something you'd do anyway, for a mate.\"" ],
+        "\"A favour I'll play for. Nothing with a number on it. Something you'd do anyway, for a mate.\"" ],
         noteWin: "Lost a game to you for a favor, and owes you one: nothing with a number on it.",
         noteLose: "Won a favor off you on the porch step: something you would do anyway, for a mate.",
         prize: { flag: "tobias_owes_favor",
-          say: [ "\"I owe you one, then.\" He says it as if it were a plain fact about the weather. \"Don't spend it on something stupid.\"" ] },
+          say: [ "\"I owe you one, then.\" He says it as if it were a plain fact about the weather. \"Don't spend it like a mug.\"" ] },
         stake: { flag: "rowan_owes_tobias" } } ] } ],
-  win: [ "\"Fair.\" A dry beat. \"You don't look like much. That's useful. Keep it.\"", LEARN("tobias_x_fast_hands") ],
-  lose: [ { when: (s)=>!s.flags["wager_isle_tobias"], say: "tobias", text: "\"There.\" He gathers the cards. \"Nothing of yours on it, so nothing owed. That's how it should be on a porch.\"" },
+  win: [ "\"Fair.\" A dry beat. \"You ain't much to look at. That's useful. Keep it.\"", LEARN("tobias_x_fast_hands") ],
+  lose: [ { when: (s)=>!s.flags["wager_isle_tobias"], say: "tobias", text: "\"There.\" He gathers the cards. \"Nothing of yours on it, so ain't nothing owed. That's how it should be on a porch.\"" },
   LEARN("tobias_x_fast_hands"),
-    { when: (s)=>!!s.flags["wager_isle_tobias"], say: "tobias", text: "\"There.\" He gathers the cards. \"One favor. I'll know it when I need it, and so will you.\"" } ],
+    { when: (s)=>!!s.flags["wager_isle_tobias"], say: "tobias", text: "\"There.\" He gathers the cards. \"One favour. I'll know it when I need it, and so will you, yeah?\"" } ],
   affWin: [1, "Played him straight"], affLose: [1, "Didn't sulk"],
   noteWin: "Won't play the Commons for money, only for a spare card of his own; says he would only take money off the tower.",
   noteLose: "Won't play the Commons for money, only for a spare card of his own; says he would only take money off the tower.",
-  again: [ "\"Once'll do. Can't have six getting a name for gambling. Not on day one.\"", LEARN("tobias_x_dorm") ],
+  again: [ "\"Once'll do. Ain't having six getting a name for gambling. Not on day one.\"", LEARN("tobias_x_dorm") ],
   late: [ "\"Half one, Vance. You don't want to be the one they wait for.\"" ]
 }) });
 

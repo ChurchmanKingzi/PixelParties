@@ -33,8 +33,8 @@ Routinierter als Runde 1; die Hände zittern „more politely“. Die Gegner sin
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1577 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `placement_r2` — 14-14-day1-commons.js:611 · ~1577 Wörter
+**Code-Szenen** (1, zusammen ~1578 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `placement_r2` — 14-14-day1-commons.js:611 · ~1578 Wörter
 
 **Auslöser:**
 - aufgerufen von `pl_call2` in `pl_call2` (Tag 1, „Aufruf zu Runde 2“)

@@ -474,7 +474,7 @@ scene("tod_night", {
     { say: "marit", text: "\"*Metaphorically*, Fiona.\"" },
     { say: "sammy", text: "\"Thank you,\" he says, in the ordinary voice: quite high, quite sweet. He hears it, and winces. Then, low and grave: \"I mean. Thank you.\"" },
     FEEL("sammy", "freya", 1, "Kissed his forehead like a blessing"),
-    { say: "tobias", text: "\"He's fine.\" From the rock. \"Leave him to cool.\"" },
+    { say: "tobias", text: "\"He's fine.\" From the rock. \"Ain't hurt. Leave him to cool.\"" },
     NOTE("tobias", "Looks out for Sammy, quietly."),
     WITNESS(["rowan", "fiona", "sammy", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "tobias_2"),
     REL("sammy", "tobias"),
@@ -1300,7 +1300,7 @@ scene("tod_turn", {
                 { say: "rowan", text: "\"Take the coat off. Five minutes.\"" },
                 { text: "Sammy goes very still. His hands find the lapels and hold on to them." },
                 { say: "sammy", text: "\"I —\"" },
-                { say: "tobias", text: "\"He's all right as he is.\" From the rock. He has not raised his voice. He does not need to." },
+                { say: "tobias", text: "\"He's all right as he is, yeah?\" From the rock. He has not raised his voice. He does not need to." },
                 WITNESS(["rowan", "fiona", "sammy", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "tobias_2"),
                 FEEL("sammy", "tobias", 1, "Stood up for him about the coat"),
                 NOTE("sammy", "Would not take the coat off, even for a dare; Tobias stepped in for him."),
@@ -1494,12 +1494,12 @@ scene("tod_turn", {
               { text: "\"Kiss whoever here eats the most meat.\"", hint: "Wicked", steps: [
                 { say: "rowan", text: "\"Kiss whoever here eats the most meat.\"" },
                 { say: "hedda", text: "\"That is ABSOLUTELY —\"" },
-                { say: "tobias", text: "\"Bacon.\" From the rock, unmoved. \"Every morning. Three rashers. Sausage when there's sausage.\"" },
+                { say: "tobias", text: "\"Bacon.\" From the rock, unmoved. \"Every morning. Three rashers. Sausage when there's sausage. Never missed one.\"" },
                 WITNESS(["rowan", "fiona", "sammy", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "tobias_x_bacon"),
                 NOTE("tobias", "Eats bacon every morning, three rashers, and says so to Hedda's face."),
                 { text: "Hedda marches across the circle and kisses Tobias on the cheek with the air of a ticket inspector stamping a ticket." },
                 { say: "hedda", text: "\"THERE.\"" },
-                { say: "tobias", text: "\"Ta.\"" },
+                { say: "tobias", text: "\"Cheers.\"" },
                 { say: "hedda", text: "\"I am putting you BOTH on the list.\" She stalks back to her log. On the way, very briefly, she is almost smiling." }
               ] }
             ] },
@@ -1686,8 +1686,8 @@ scene("tod_turn", {
         { say: "tobias", text: "\"Go on, then, Vance.\"" },
         { say: "rowan", text: "\"Tobias. Truth or dare?\"" },
         { run: (s)=>{ s.vars["tod_pick"] = TOD_PICK.tobias(s); } },
-        { when: (s)=>s.vars["tod_pick"] === 1, say: "tobias", text: "\"Truth. You're all right, Vance. Ask.\"" },
-        { when: (s)=>s.vars["tod_pick"] === 2, say: "tobias", text: "\"Dare. Questions are for coppers.\"" },
+        { when: (s)=>s.vars["tod_pick"] === 1, say: "tobias", text: "\"Truth. You ain't the law, Vance. Ask.\"" },
+        { when: (s)=>s.vars["tod_pick"] === 2, say: "tobias", text: "\"Dare. Questions are for the law.\"" },
         { when: (s)=>s.vars["tod_pick"] === 2, jump: "dare_tobias" },
             { flag: "tod_asked_tobias" },
             { choice: [
@@ -1696,7 +1696,7 @@ scene("tod_turn", {
                 { say: "tobias", text: "\"Yes.\"" },
                 { show: "ashton" },
                 { text: "Just that. The circle goes quiet. Ashton's hand goes, entirely without his permission, to his cuffs." },
-                { say: "tobias", text: "\"Never off anyone who'd miss it. That's not a boast. That's the whole rule.\" He looks at the cuffs. \"Yours are safe. They're vulgar.\"" },
+                { say: "tobias", text: "\"Never off anyone who'd miss it. That ain't a boast. That's the whole rule.\" He looks at the cuffs. \"Yours are safe, son. They're vulgar.\"" },
                 WITNESS(["rowan", "fiona", "sammy", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "tobias_x_thief_rule"),
                 { choice: [
                   { text: "\"Fair enough.\"", steps: [
@@ -1717,7 +1717,7 @@ scene("tod_turn", {
                 { say: "rowan", text: "\"What's the most valuable thing you own?\"" },
                 { say: "tobias", text: "\"Holdall, twelve quid. Boots, thirty, second-hand. Jacket's the school's.\" He prices it all without looking. Then he stops." },
                 WITNESS(["rowan", "fiona", "sammy", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "tobias_habit"),
-                { say: "tobias", text: "\"A photo. School photo of a kid. Worth nowt to anyone else.\" A pause. \"That's it. That's the lot.\"" },
+                { say: "tobias", text: "\"A photo. School photo of a kid. Ain't worth nothing to anyone else.\" A pause. \"That's it. That's the lot.\"" },
                 WITNESS(["rowan", "fiona", "sammy", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "tobias_x_kid_photo"),
                 NOTE("tobias", "Owns almost nothing; the most valuable thing he has is a school photograph of a kid. He did not say whose."),
                 { choice: [
@@ -1743,9 +1743,9 @@ scene("tod_turn", {
                 { show: "ashton" },
                 { text: "Tobias regards Ashton the way he might read the hallmark on a spoon." },
                 { say: "ashton", text: "\"Do your worst, old thing.\"" },
-                { say: "tobias", text: "\"Your cufflinks are worth more than my bungalow.\"" },
+                { say: "tobias", text: "\"Them cufflinks of yours are worth more than my bungalow.\"" },
                 { say: "ashton", text: "\"Why, thank you.\"" },
-                { say: "tobias", text: "\"That weren't it.\" A pause. \"You tip the kitchen staff proper. Not for show. When nobody's looking. I've seen you.\"" },
+                { say: "tobias", text: "\"That ain't it.\" A pause. \"You tip the kitchen staff proper. Not for show. When nobody's looking. I've seen you, son.\"" },
                 WITNESS(["rowan", "fiona", "sammy", "tobias", "freya", "hedda", "maisie", "leona", "jessica", "pippa", "marit", "inya"], "ashton_x_tips_quietly"),
                 NOTE("ashton", "Tips the kitchen staff properly when nobody is looking, according to Tobias."),
                 { text: "Ashton opens his mouth for the next line, and there isn't one. For a second he looks about twelve." },

@@ -33,7 +33,7 @@ Gewusel, Erleichterung und Nervosität gemischt; viele kurze Charaktermomente.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (16, zusammen ~3296 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (16, zusammen ~3295 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `pl1_rox` — 47-placement-afternoon.js:566 · ~133 Wörter
 - `pl1_rana` — 47-placement-afternoon.js:794 · ~441 Wörter
 - `pl1_nathan` — 47-placement-afternoon.js:863 · ~534 Wörter
@@ -44,7 +44,7 @@ Gewusel, Erleichterung und Nervosität gemischt; viele kurze Charaktermomente.
 - `pl1_inya` — 47-placement-afternoon.js:1079 · ~155 Wörter
 - `pl1_anni` — 47-placement-afternoon.js:1112 · ~112 Wörter
 - `pl1_ed` — 47-placement-afternoon.js:1138 · ~219 Wörter
-- `pl1_tobias` — 47-placement-afternoon.js:1176 · ~96 Wörter
+- `pl1_tobias` — 47-placement-afternoon.js:1176 · ~95 Wörter
 - `pl1_ashton` — 47-placement-afternoon.js:1206 · ~206 Wörter
 - `pl1_jessica` — 47-placement-afternoon.js:1240 · ~163 Wörter
 - `pl1_fiona` — 47-placement-afternoon.js:1274 · ~135 Wörter

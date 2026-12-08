@@ -2703,35 +2703,35 @@ const TB_R2_ROWAN = R2("tobias"), TB_BEAT_ROWAN = AND(R2("tobias"), NOT(WON("pla
 const TB_LOST_TO = (s) => (WON("placement_rana")(s) && s.vars["placement_r2"] === "freya") ? "the girl in lace" : "the girl with the book";
 const P_TOBIAS = [
   { when: UPK(), t: (s) => `"${CAP(UP(s).t)}." A level look. "Thought you'd want it."` },
-  { when: (s) => s.minutes >= 420 && s.minutes < 660, t: `"Laundry, mornings. Machines are free before eleven." A pause. "Mostly."` },
-  { when: (s) => s.minutes >= 660 && s.minutes < 840, t: `"Gym's open eleven till two. Bag in the corner's mine till somebody says different."` },
-  { when: (s) => s.minutes >= 840 && s.minutes < 1080, t: `"Boathouse, afternoons. Saoirse lets you scrape hulls." A pause. "Pays in quiet."` },
-  { when: (s) => s.minutes >= 1080, t: `"Harbor, after dark. Boats coming in." A pause. "Good place to think. Nobody asks what about."` },
-  { when: F("tobias_said_saltgate"), t: `"Warm." He squints at the sky. "Warmer than Saltgate. Everything is."` },
-  `"Ladder's a queue." Level. "Everybody thinks they're at the front."`,
-  { when: (s) => MT("sammy")(s) && s.minutes >= 840 && s.minutes < 1080, t: `"The kid in the coat's usually in the lounge in the afternoons." A pause. "Keep an eye, if you're passing."` }
+  { when: (s) => s.minutes >= 420 && s.minutes < 660, t: `"Laundry, mornings. Them machines are free before eleven." A pause. "Mostly."` },
+  { when: (s) => s.minutes >= 660 && s.minutes < 840, t: `"Gym's open eleven till two. Bag in the corner's mine till some bloke says different."` },
+  { when: (s) => s.minutes >= 840 && s.minutes < 1080, t: `"Boathouse, afternoons. Saoirse lets you scrape them hulls." A pause. "Pays in quiet."` },
+  { when: (s) => s.minutes >= 1080, t: `"Quay, after dark. Boats coming in." A pause. "Good place to think. Ain't nobody asks what about."` },
+  { when: F("tobias_said_saltgate"), t: `"Warm." He squints at the sky. "Warmer than Saltgate. Ain't hard."` },
+  `"Ladder's a queue." Level. "Every mug thinks they're at the front."`,
+  { when: (s) => MT("sammy")(s) && s.minutes >= 840 && s.minutes < 1080, t: `"Kid in the coat's in the lounge most afternoons. Ain't one for the sun." A pause. "Keep an eye, if you're passing."` }
 ];
 
 TALK("tobias", "post_placement", [
   NAR(`Down at the ferry dock, Tobias is sitting on a bollard with his hands in his pockets, watching two porters load the last of Rare Hall's trunks onto a cart.`),
-  SAYA("tobias", `"Crowe. Tobias." A level look. "We've not met. That's all right."`),
+  SAYA("tobias", `"Crowe. Tobias." A level look. "We ain't met. That's all right."`),
   MET("tobias", "Tobias Crowe"),
-  SAY("tobias", `"Two and one. One of the one was you." A nod. "Fair game. You stop shaking once you've drawn. Most don't."`, { when: AND(TB_R2_ROWAN, WON("placement_r2"), NOT(SC("pl2_tobias"))) }),
-  SAY("tobias", `"Two and one. One of the one was you." A nod. "Fair game. I said my bit by the bags."`, { when: AND(TB_R2_ROWAN, WON("placement_r2"), SC("pl2_tobias")) }),
+  SAY("tobias", `"Two and one. One of the one was you." A nod. "Fair game. You stop shaking once you've drawn. Ain't many do."`, { when: AND(TB_R2_ROWAN, WON("placement_r2"), NOT(SC("pl2_tobias"))) }),
+  SAY("tobias", `"Two and one. One of the one was you." A nod. "Fair game. Said my bit by them bags."`, { when: AND(TB_R2_ROWAN, WON("placement_r2"), SC("pl2_tobias")) }),
   Object.assign(LEARN("tobias_x_placement"), { when: AND(TB_R2_ROWAN, WON("placement_r2")) }),
   Object.assign(TELL("tobias", "rowan_x_hands_shake"), { when: AND(TB_R2_ROWAN, WON("placement_r2")) }),
-  SAY("tobias", `"Two and one. Beat the cowboy, beat you, lost the last." A shrug. "Should've quit while I was ahead. Never do."`, { when: TB_BEAT_ROWAN }),
+  SAY("tobias", `"Two and one. Beat the cowboy, beat you, never won the last." A shrug. "Should've quit while I was ahead. Never did."`, { when: TB_BEAT_ROWAN }),
   Object.assign(LEARN("tobias_x_placement"), { when: TB_BEAT_ROWAN }),
-  SAY("tobias", (s) => `"Two and one. Beat the cowboy, lost to ${TB_LOST_TO(s)}, beat whoever was left." A shrug. "Middling. Suits me."`, { when: NOT(TB_R2_ROWAN) }),
+  SAY("tobias", (s) => `"Two and one. Beat the cowboy, never got past ${TB_LOST_TO(s)}, beat whoever was left." A shrug. "Middling. Suits me."`, { when: NOT(TB_R2_ROWAN) }),
   Object.assign(LEARN("tobias_x_placement"), { when: NOT(TB_R2_ROWAN) }),
-  SAY("tobias", (s) => [`"You went none for three." No pity in it. "Then they've stopped watching you. Use it."`, `"You got one." A nod. "One's a foot in the door."`, `"Two, you." A nod. "Fair."`, `"Three, you." A level look. "They'll be watching now. Mind your pockets."`][WINS(s)], { when: NOT(TB_R2_ROWAN) }),
+  SAY("tobias", (s) => [`"You went none for three." No pity in it. "Then them lot have stopped watching you. Use it."`, `"You got one." A nod. "One ain't bad. Foot in the door."`, `"Two, you." A nod. "Fair."`, `"Three, you." A level look. "They'll be watching now. Mind them pockets."`][WINS(s)], { when: NOT(TB_R2_ROWAN) }),
   TELL("tobias", "rowan_x_placement_record"),
-  SAY("tobias", `"That trunk." He nods at one with brass corners. "Eight hundred, easy. The lock's worth twelve." A pause. "Not that I'm looking."`),
+  SAY("tobias", `"That trunk." He nods at one with brass corners. "Eight hundred, easy. Lock's worth twelve. Posh, that." A pause. "Not that I'm looking."`),
   LEARN("tobias_habit"),
   { choice: [
     OPT(`"You're definitely looking."`, [
-      SAY("tobias", `"I'm always looking." Perfectly calm. "Doesn't mean I'm shopping."`), LEARN("tobias_1"),
-      SAY("tobias", `"Rare lot leave trunks on a dock like nobody's ever taken one." A pause. "Means nobody ever has. Must be nice."`),
+      SAY("tobias", `"I'm always looking." Perfectly calm. "Ain't the same as shopping."`), LEARN("tobias_1"),
+      SAY("tobias", `"Rare lot leave them trunks on a dock like nobody's ever taken one." A pause. "Means nobody ever has. Must be dead nice."`),
         { choice: [
           OPT(`"Must be."`, [
             NAR(`He nods, once, as if you had agreed on a price.`) ]),
@@ -2741,32 +2741,32 @@ TALK("tobias", "post_placement", [
             AFF("tobias", -1, "Said the Rare lot earned it") ])
         ] } ]),
     OPT(`"Where are you from, Tobias?"`, { when: NF("tobias_said_saltgate"), steps: [
-      SAY("tobias", `"Saltgate." A pause, while he decides what that costs. "Docks like these. Grayer. And nobody leaves their trunks out."`),
+      SAY("tobias", `"Saltgate." A pause, while he decides what that costs. "Docks like these. Greyer. Ain't nobody leaves their trunks out."`),
       LEARN("tobias_x_saltgate"),
       { flag: "tobias_said_saltgate" } ] }),
     OPT(`"Like the docks at Saltgate?"`, { when: F("tobias_said_saltgate"), steps: [
-      SAY("tobias", `"Grayer, Saltgate." A pause. "And nobody leaves their trunks out."`) ] }),
+      SAY("tobias", `"Greyer, Saltgate." A pause. "And ain't nobody leaves their trunks out."`) ] }),
     OPT(`"How'd you break your nose?"`, { when: NOT(KN("tobias_x_boxing")), steps: [
-      SAY("tobias", `"Boxing. Church club, back home." He touches the bent bridge of it, briefly. "Lad called Dougie. Good left. Better than mine."`),
+      SAY("tobias", `"Boxing. Church club, back home." He touches the bent bridge of it, briefly. "Bloke called Dean. Good left. Better than mine."`),
       LEARN("tobias_x_boxing", "tobias_like_5"),
-      NOTE("tobias", "Learned to box at a church club back home. The nose was a boy called Dougie, who had a good left."),
+      NOTE("tobias", "Learned to box at a church club back home. The nose was a boy called Dean, who had a good left."),
       { choice: [
         OPT(`"Do you still box?"`, [
-          SAY("tobias", `"Gym here's got a bag." A pause. "Opens tomorrow. I'll find it."`),
+          SAY("tobias", `"Gym here's got a bag." A pause. "Ain't seen it yet. Opens tomorrow."`),
             { choice: [
               OPT(`"Ask one of the staff to open it early for you. They'd do it for a student."`, [
-                SAY("tobias", `"Rather not." Mild. "Staff open a door, they remember who asked."`),
+                SAY("tobias", `"Rather not." Mild. "Staff are like the law. Open a door, they remember who asked."`),
                 LEARN("tobias_dislike_3"),
                 AFF("tobias", -1, "Wanted staff to let me in") ]),
               OPT(`"Show me a left sometime?"`, [
-                SAY("tobias", `"Maybe." A level look at your hands. "Wrap them first. Knuckles don't grow back."`) ])
+                SAY("tobias", `"Maybe." A level look at your hands. "Wrap them hands first. Knuckles don't grow back."`) ])
             ] } ]),
-        OPT(`"Sounds like Dougie earned it."`, [
-          SAY("tobias", `"He did." Something that is nearly a smile. "Bought him a pie after. That's how you do it."`),
-          AFF("tobias", 1, "Understood about Dougie") ])
+        OPT(`"Sounds like Dean earned it."`, [
+          SAY("tobias", `"He did." Something that is nearly a smile. "Bought him a pie after, skint as I was. That's how you do it."`),
+          AFF("tobias", 1, "Understood about Dean") ])
       ] } ] })
   ] },
-  SAY("tobias", `"Bungalow six, me. Kid in the coat and the lad in the blanket." He stands. "Supper. Six. Don't be last, Mama notices."`),
+  SAY("tobias", `"Bungalow six, me. Kid in the coat and the bloke in the blanket." He stands. "Supper. Six. Don't be last, yeah? Mama notices."`),
   LEARN("tobias_x_dorm", "sammy_x_dorm", "dmitri_x_dorm")
 ], [
   SAY("tobias", `"Still counting." He doesn't say what.`)
@@ -2778,35 +2778,35 @@ TALK("tobias", "evening1", [
   { jump: "end" },
   { label: "after" },
   NAR(`Tobias is leaning on the post at the foot of bungalow 6's steps with a mug of tea in his fist, watching the row settle down for the night.`),
-  SAY("tobias", `"Mama does tea right. Three sugars, no questions."`),
+  SAY("tobias", `"Mama does tea dead right. Three sugars, no questions."`),
   LEARN("tobias_like_7"),
-  SAY("tobias", `"The kid in the coat's all right." Quietly. "Nobody's to bother him. I've said."`),
+  SAY("tobias", `"Kid in the coat ain't a bad sort." Quietly. "Nobody's to mither him. I've said."`),
   LEARN("tobias_x_protects_sammy", "tobias_2"),
   { choice: [
     OPT(`"Said to whom?"`, [
-      SAY("tobias", `"Whoever needed telling." He drinks his tea. "Nobody yet. Early days."`),
+      SAY("tobias", `"Whoever needed telling." He drinks his tea. "Ain't been nobody yet. Early days."`),
       NOTE("tobias", "Looks out for Sammy, quietly.") ]),
     OPT(`"Three sugars?"`, [
-      SAY("tobias", `"Three." A level look. "Four's greedy. Two's for people who've never been cold."`),
+      SAY("tobias", `"Three." A level look. "Four's greedy. Two's for people who ain't never been cold."`),
       NOTE("tobias", "Takes his tea with three sugars."),
         { choice: [
           OPT(`"I'll pick you up a bag of sugar in town. Least I can do, you lot don't get much."`, [
-            SAY("tobias", `"I've got sugar." Level. "And now I've got 'you lot' as well."`),
+            SAY("tobias", `"I've got sugar." Level. "And now I've got 'you lot' as well. Cheers."`),
             AFF("tobias", -1, "Made a speech of my sugar") ]),
           OPT(`"I've never been cold, then."`, [
             SAY("tobias", `"Lucky." He means it, and doesn't make anything of it. "Stay that way."`) ])
         ] } ]),
     OPT(`"If anyone bothers Sammy, I'll tell Ms. Kirishima."`, [
-      SAY("tobias", `"Don't." Mild. "Staff fix things by writing them down. Then everybody knows who told, and the kid gets it twice."`),
+      SAY("tobias", `"Don't." Mild. "Staff fix things by writing them down. Then everybody knows who grassed, and the kid gets it twice."`),
       NAR(`He drinks his tea and looks at you a moment longer than he needs to.`),
       LEARN("tobias_dislike_4"),
       AFF("tobias", -1, "Wanted to tell staff") ]),
     OPT(`"What did you make of supper?"`, [
-      SAY("tobias", `"Mama gave the girl with the bob a fourth helping. Didn't say a word about it." He nods slowly. "That's how you do it. No speech."`),
+      SAY("tobias", `"Mama gave the girl with the bob a fourth helping. Never said a word about it." He nods slowly. "That's how you do it. No speech, no mithering."`),
       LEARN("tobias_dislike_5"),
       AFF("tobias", 1, "Noticed the same thing") ])
   ] },
-  SAY("tobias", `"Night, Vance. Board's at quarter to eight. Don't run. Nobody runs to a board."`),
+  SAY("tobias", `"Night, Vance. Board's at quarter to eight. Don't run. Only mugs run to a board."`),
   { label: "end" }
 ], [
   SAY("tobias", `"Night, Vance."`)
@@ -2814,131 +2814,131 @@ TALK("tobias", "evening1", [
 
 TALK("tobias", "day2", [
   ...PREB(PRE2),
-  SAY("tobias", `"Bottom block on the board." He doesn't seem to mind. "Nobody looks down. Handy."`),
-  SAY("tobias", `"There's a speech at nine. Charter, they call it. Somebody always reads the small print." A pause. "Never me."`, { when: (s) => s.minutes < 540 }),
-  SAY("tobias", `"Signed a paper this morning nobody read. Except the rulebook girl. She read the lot, and signed last."`, { when: (s) => s.minutes >= 600 }),
+  SAY("tobias", `"Bottom block on the board." He doesn't seem to mind. "Ain't nobody looks down. Handy."`),
+  SAY("tobias", `"There's a speech at nine. Charter, they call it. Some bloke always reads the small print." A pause. "Never me."`, { when: (s) => s.minutes < 540 }),
+  SAY("tobias", `"Signed a paper this morning. Never looked at it, none of us. Except the rulebook girl. She read the lot, and signed last."`, { when: (s) => s.minutes >= 600 }),
   { choice: [
     OPT(`"What do you make of the place so far?"`, [
-      SAY("tobias", `"Club for fat cats." Mild, not angry. "Said so to a man in a turtleneck. He said 'noted'." A pause. "Liked him for it."`),
+      SAY("tobias", `"Club for fat cats." Mild, not angry. "Said so to a bloke in a turtleneck. He said 'noted'." A pause. "Liked him for it."`),
       LEARN("tobias_4"),
       NOTE("tobias", "Calls the Academy 'a club for fat cats', and says so to the staff.") ]),
     OPT(`"The bottom's not so bad."`, [
-      SAY("tobias", `"Bottom's where you start." He looks up the hill, toward the white tower. "Up's where they keep things."`) ]),
+      SAY("tobias", `"Bottom's where you start." He looks up the hill, toward the white tower. "Up's where they keep things. Posh things."`) ]),
     OPT(`"What's on today?"`, [
-      SAY("tobias", (s) => UP(s) ? `"${CAP(UP(s).t)}." A pause. "Then ranked. Then the gym, if it's open."` : `"Ranked." A pause. "Then the gym, if it's open."`) ])
+      SAY("tobias", (s) => UP(s) ? `"${CAP(UP(s).t)}." A pause. "Then ranked. Then the gym, if it ain't shut."` : `"Ranked." A pause. "Then the gym, if it ain't shut."`) ])
   ] }
 ], POOL("tobias", P_TOBIAS), [
-  SAY("tobias", `"Board's at quarter to eight." He is already up, already dressed, already watching the path. "No rush."`)
+  SAY("tobias", `"Board's at quarter to eight." He is already up, already dressed, already watching the path. "No rush. Ain't going anywhere."`)
 ]);
 
 // Ortsfassungen Tag 2: die Grundfassung oben (Board, Charta) spielt morgens in der Waschküche
 STORY.talkHome.tobias_day2 = ["commons_laundry"];
 TALK("tobias", "day2@quad", [
   HERE("tobias", `On the Quad, {n} sits on the rim of the fountain with his forearms on his knees, watching the gray collars scatter for the break as if he were keeping count for somebody.`),
-  SAY("tobias", `"Break." A level look round. "Half the lot's gone up to the Terraces. Other half's looking for shade."`),
-  SAY("tobias", `"That job board." A pause. "Green slips are town work. Read a couple." Another pause. "Honest pay. Odd hours."`),
+  SAY("tobias", `"Break." A level look round. "Half of them lot's gone up to the Terraces. Other half's looking for shade."`),
+  SAY("tobias", `"That job board." A pause. "Green slips are town graft. Read a couple." Another pause. "Honest pay. Odd hours."`),
   { choice: [
     OPT(`"Thinking of taking one?"`, [
       SAY("tobias", `"Thinking." A pause. "Thinking's free."`) ]),
     OPT(`Sit down on the fountain rim beside him.`, [
       NAR(`He shifts over to make room, which he didn't need to. For a minute you both watch the Quad.`),
-      SAY("tobias", `"Good spot, this." Level. "You see who comes and goes."`),
+      SAY("tobias", `"Good spot, this." Level. "See every bloke who comes and goes."`),
       AFF("tobias", 1, "Sat with me at the fountain") ]),
     OPT(`"Cheer up. You look like somebody died."`, [
-      SAY("tobias", `"Just my face." Level. A pause. "Had it a while."`),
+      SAY("tobias", `"Just my face." Level. A pause. "Had it a while. Ain't changing it."`),
       AFF("tobias", -1, "Told me to cheer up") ])
   ] }
 ], [
-  SAY("tobias", `"Five past at the arena." He hasn't moved. "Plenty of time."`)
+  SAY("tobias", `"Five past at the arena." He hasn't moved. "Plenty of time. Ain't no queue."`)
 ]);
 TALK("tobias", "day2@cafeteria", [
   HERE("tobias", `At the gray end of the Mess, {n} has finished his fish and laid the bones out along the rim of the plate, neat as the teeth of a comb.`),
-  SAY("tobias", `"Free." He nods at the card by the till. "Council paid." A pause. "Somebody always pays."`),
-  SAY("tobias", `His eyes go to the raised end, where the white collars eat. "Their own salt, up there." Level. "Down here we pass it."`),
+  SAY("tobias", `"Free." He nods at the card by the till. "Council paid." A pause. "Somebody always pays. Never the posh lot."`),
+  SAY("tobias", `His eyes go to the raised end, where the white collars eat. "Their own salt, them lot." Level. "Down here we pass it."`),
   { choice: [
     OPT(`"You could go and sit up there today. Nobody's enforcing it."`, [
-      SAY("tobias", `"Could." He doesn't move. "Rather eat with people who pass things."`),
+      SAY("tobias", `"Could." He doesn't move. "Rather eat with people who pass things. Posh lot don't."`),
       AFF("tobias", -1, "Said I could sit with the Tower") ]),
     OPT(`Pass him the salt before he asks for it.`, [
       NAR(`The corner of his mouth moves, about as far as it goes.`),
-      SAY("tobias", `"There you are." A pause. "That's how it works down this end."`),
+      SAY("tobias", `"There you are." A pause. "Ain't no other way, down this end."`),
       AFF("tobias", 1, "Passed the salt"),
       NOTE("tobias", "Notices that the raised end of the Mess has its own salt; prefers the end where people pass things.") ]),
     OPT(`"Does it bother you? The raised end?"`, [
-      SAY("tobias", `"No." A pause. "Noticing it, that's all." Another pause. "Somebody should."`) ])
+      SAY("tobias", `"No." A pause. "Noticing it, that's all." Another pause. "Somebody should. Ain't nobody else bothers."`) ])
   ] }
 ], [
-  SAY("tobias", `"Lab at twenty to two." He stacks his tray on Ed's. "Ed'll be late."`)
+  SAY("tobias", `"Lab at twenty to two." He stacks his tray on Ed's. "Ed'll be late. Ain't never on time, that one."`)
 ]);
 TALK("tobias", "day2@gym", [
   HERE("tobias", `In the shade outside the gym, {n} stands in the open doorway with his hands in his pockets, looking at the battered punch bags in the far corner the way other people look at a view.`),
-  SAY("tobias", `"Found 'em." The bags. He prices them under his breath. "Leather. Forty, new. That one, twelve. Still does the job."`),
-  SAY("tobias", `"Coach is all right." Level. "Didn't count at us. Counted with us."`),
+  SAY("tobias", `"Found them." The bags. He prices them under his breath. "Leather. Forty, new. That one, twelve, dead cheap. Still does the job."`),
+  SAY("tobias", `"Coach is all right." Level. "Never counted at us. Counted with us."`),
   { choice: [
     OPT(`"Go on, have a go. Nobody's in there."`, [
-      SAY("tobias", `He shakes his head, once. "Not with the nurse at the window." A pause. "Not on a tour."`),
+      SAY("tobias", `He shakes his head, once. "Ain't happening, with the nurse at the window." A pause. "Not on a tour."`),
       AFF("tobias", -1, "Pushed me to have a go") ]),
     OPT(`Stand beside him and look at the bags too.`, [
       NAR(`You stand there. Nobody says anything. Somewhere behind you Nathan is explaining his arms to the whole wall.`),
-      SAY("tobias", `"Good, that." A pause. "Not everybody can just look."`),
+      SAY("tobias", `"Good, that." A pause. "Ain't everybody can just look."`),
       AFF("tobias", 1, "Stood and looked with me") ]),
     OPT(`"Open seven till ten, she said."`, [
       SAY("tobias", `"Seven." A pause. "I'll be early."`) ])
   ] }
 ], [
-  SAY("tobias", `"Twelve, that one." He's still looking. "Worth more to the right man."`)
+  SAY("tobias", `"Twelve, that one." He's still looking. "Worth more to the right bloke."`)
 ]);
 TALK("tobias", "day2@boathouse", [
   HERE("tobias", `In the Boathouse, with the big doors open onto the slipway, {n} kneels beside an upturned dinghy, scraping old paint off its hull in long, even strokes.`),
-  SAY("tobias", `"Saoirse said grab a scraper." He doesn't stop. "So I grabbed a scraper."`),
-  SAY("tobias", `"Nobody talks in here except the water." A long stroke. "Suits me."`),
+  SAY("tobias", `"Saoirse said grab a scraper." He doesn't stop. "So I grabbed a scraper. Honest graft."`),
+  SAY("tobias", `"Ain't nobody talks in here except the water." A long stroke. "Suits me."`),
   { choice: [
     OPT(`"Whose boat is it?"`, [
-      SAY("tobias", `"Boathouse's." A pause. "Name's half painted over." He nods at the bow. "Can't read it yet. Will, when it's done."`) ]),
+      SAY("tobias", `"Boathouse's." A pause. "Name's half painted over." He nods at the bow. "Ain't readable yet. Will be, when it's done."`) ]),
     OPT(`"You should get paid for this. Ask her."`, [
-      SAY("tobias", `The scraper stops. "Didn't ask for paying." A pause. "That's not why."`),
+      SAY("tobias", `The scraper stops. "Never asked for paying." A pause. "That ain't why."`),
       NAR(`He goes back to it, a shade harder than before.`),
       AFF("tobias", -1, "Wanted me to ask for money") ]),
     OPT(`Pick up the other scraper and take the other side of the hull.`, [
       NAR(`For a long while there is just the sound of two scrapers and the water slapping the slipway. Old blue paint comes away in curls.`),
       SAY("tobias", `"You've done this before."`), ME(`"No."`),
-      SAY("tobias", `"Could've fooled me." A pause. "Same time tomorrow, if you like."`),
+      SAY("tobias", `"Could've fooled me." A pause. "Same time tomorrow, if you ain't busy."`),
       AFF("tobias", 1, "Scraped the hull with me"),
       NOTE("tobias", "Scrapes boat hulls at the Boathouse in the afternoons, unpaid, for the quiet.") ])
   ] }
 ], [
-  SAY("tobias", `"Starboard side's yours." The scraper doesn't stop. "If you want it."`)
+  SAY("tobias", `"Starboard side's yours." The scraper doesn't stop. "Dead easy. If you want it."`)
 ]);
 TALK("tobias", "day2@harbor", [
   HERE("tobias", `On the harbor quay, where the fishing boats knock gently together, {n} sits on an upturned crate beside a game of old net-men, watching cards go down like dominoes.`),
-  SAY("tobias", `"Old fellows play for coins." A pause. "Watched three games. Learned more than in the hall."`),
-  SAY("tobias", `He nods at a lobster pot by his boot. "New, sixty. That one, twelve." A pause. "Still catches the same."`),
+  SAY("tobias", `"Old blokes play for coins." A pause. "Watched three games. Learnt more than in them lectures."`),
+  SAY("tobias", `He nods at a lobster pot by his boot. "New, sixty. That one, twelve." A pause. "Still catches the same. Only a mug pays sixty."`),
   { choice: [
     OPT(`Take the next crate and watch a game with him.`, [
       NAR(`You watch. Nobody explains anything. After a while he tips his head at the old man in the flat cap.`),
-      SAY("tobias", `"Him. Watch his left hand." A pause. "Doesn't cheat. Just remembers everything."`),
+      SAY("tobias", `"Him. Watch his left hand." A pause. "Ain't bent. Just remembers everything."`),
       AFF("tobias", 1, "Watched the net-men with me"),
       NOTE("tobias", "Watches the old net-men's card games on the harbor quay in the evenings.") ]),
     OPT(`"Let me get you a tea from somewhere. You look like you could use looking after."`, [
-      SAY("tobias", `"Don't need looking after." Level. Then, a shade gentler, because you meant it: "Ta, though."`),
+      SAY("tobias", `"Don't need looking after." Level. Then, a shade gentler, because you meant it: "Cheers, though."`),
       AFF("tobias", -1, "Offered to look after me") ]),
     OPT(`"Does this remind you of anywhere?"`, [
       SAY("tobias", `"Saltgate." A pause. "Smaller boats. Bigger gulls."`, { when: F("tobias_said_saltgate") }),
       SAY("tobias", `"Somewhere." A pause. "Smaller boats. Bigger gulls."`, { when: NF("tobias_said_saltgate") }) ])
   ] }
 ], [
-  SAY("tobias", `"Him with the cap's winning." A pause. "Again."`)
+  SAY("tobias", `"Bloke with the cap's winning." A pause. "Again."`)
 ]);
 TALK("tobias", "day2@commons_beach", [
   HERE("tobias", `Late on the row, {n} comes up the path from town with his hands in his pockets and stops at the foot of the steps of bungalow 6, looking the porch over before he climbs them.`),
   SAY("tobias", `"Late." A level look. "You too."`),
-  SAY("tobias", `"Kid in the coat's on the porch. Other one's on the step with his blanket." A pause. "Everybody's home, then. Good."`),
+  SAY("tobias", `"Kid in the coat's on the porch. Blanket bloke's on the step." A pause. "Everybody's home, then. Good."`),
   { choice: [
     OPT(`"Long walk back from the harbor?"`, [
-      SAY("tobias", `"Not long." A pause. "Dark. Dark's fine. Quiet."`) ]),
+      SAY("tobias", `"Not long." A pause. "Dark. Dark's fine. Ain't nobody about."`) ]),
     OPT(`"Sit on the bottom step a minute before you go in."`, [
       NAR(`He looks at the step, then at you, and sits. For a while there is nothing but the sea working at the sand.`),
-      SAY("tobias", `"…Yeah." A pause. "Ta."`),
+      SAY("tobias", `"…Yeah." A pause. "Cheers."`),
       AFF("tobias", 1, "Sat out with me") ]),
     OPT(`"You shouldn't walk back from town alone at night, you know."`, [
       SAY("tobias", `"Shouldn't." Level. "Did, though." He climbs the steps without hurry, and doesn't look back.`),
@@ -2950,84 +2950,84 @@ TALK("tobias", "day2@commons_beach", [
 
 TALK("tobias", "classes", [
   ...PREB(PRE3),
-  SAY("tobias", `"Coach had us stand in a line before we touched a card." A pause. "She knows how to stand. You can tell who's boxed."`, { when: D(3) }),
-  SAY("tobias", `"Coach says I hold cards like I'm going to hit someone with them." He flexes his scarred knuckles. "Fair."`, { when: NOT(D(3)) }),
-  SAY("tobias", `"Rest of it's talking. Lot of talking, in a nice room, by people who've always had a nice room."`),
+  SAY("tobias", `"Coach had us stand in a line before we was let near a card." A pause. "She knows how to stand. Ain't hard to tell who's boxed."`, { when: D(3) }),
+  SAY("tobias", `"Coach says I hold them cards like I'm going to hit someone." He flexes his scarred knuckles. "Fair."`, { when: NOT(D(3)) }),
+  SAY("tobias", `"Rest of it's talking. Lot of talking, in a posh room, by people who've always had a posh room."`),
   { choice: [
     OPT(`"You box?"`, { when: NOT(KN("tobias_x_boxing")), steps: [
-      SAY("tobias", `"Did. Church club, back home." He touches the bent bridge of his nose, briefly. "This was a lad called Dougie. Good left. Better than mine."`),
+      SAY("tobias", `"Did. Church club, back home." He touches the bent bridge of his nose, briefly. "This was a bloke called Dean. Good left. Better than mine."`),
       LEARN("tobias_x_boxing", "tobias_like_5"),
-      NOTE("tobias", "Learned to box at a church club back home. The nose was a boy called Dougie, who had a good left.") ] }),
+      NOTE("tobias", "Learned to box at a church club back home. The nose was a boy called Dean, who had a good left.") ] }),
     OPT(`"Found the bag in the gym yet?"`, { when: KN("tobias_x_boxing"), steps: [
-      SAY("tobias", `"Corner by the window. Eleven till two." A pause. "Nobody else hits it. It's mine now."`) ] }),
+      SAY("tobias", `"Corner by the window. Eleven till two. Dead quiet." A pause. "Ain't nobody else hits it. It's mine now."`) ] }),
     OPT(`"The talking's the point, though."`, [
-      SAY("tobias", `"For them." Not unkindly. "For me the point's the table. The table doesn't care who you are."`),
+      SAY("tobias", `"For them." Not unkindly. "For me the point's the table. Table ain't bothered who you are."`),
         { choice: [
           OPT(`"Fair."`, [
             SAY("tobias", `"Fair." He nods, as if that settled a bet.`) ]),
           OPT(`"Where'd you get your deck, anyway? Some of those cards aren't cheap."`, [
-            SAY("tobias", `"Around." A level look, held a beat too long. "People ask that a lot about my things. Funny, that."`),
+            SAY("tobias", `"Around." A level look, held a beat too long. "People ask that a lot about my things, yeah? Funny, that."`),
             LEARN("tobias_dislike_6"),
             AFF("tobias", -1, "Asked where my deck came from") ])
         ] } ]),
     OPT(`"Club Fair this afternoon."`, { when: D(3), steps: [
-      SAY("tobias", `"Lot of tables on the Quad." A pause. "Lot of people leaving their bags on them."`) ] }),
+      SAY("tobias", `"Tables all over the Quad." A pause. "Lot of mugs leaving their bags on them."`) ] }),
     OPT(`"Bonfire tonight."`, { when: D(5), steps: [
-      SAY("tobias", `"I'll sit at the back." A level look. "Somebody should see who's coming."`) ] })
+      SAY("tobias", `"I'll sit at the back." A level look. "Somebody should see who's coming, yeah?"`) ] })
   ] }
 ], POOL("tobias", P_TOBIAS), [
-  SAY("tobias", `"Twenty to nine." He looks at the sky, not a watch. "Plenty of time. Walk."`)
+  SAY("tobias", `"Twenty to nine." He looks at the sky, not a watch. "Plenty of time. Walk, yeah?"`)
 ]);
 
 TALK("tobias", "club_fair", [
-  SAY("tobias", `"Lot of wallets on trestles." He is standing with his hands in his pockets. "Somebody's got to keep an eye."`, { when: FAIR_ON }),
-  SAY("tobias", `"No boxing club at the fair." A pause. "Watched the wallets instead. Rare lot leave them on the tables like nobody's ever been poor."`, { when: NOT(FAIR_ON) }),
-  SAY("tobias", `"Signed nothing. Clubs are for people with spare evenings."`),
+  SAY("tobias", `"Lot of wallets on trestles." He is standing with his hands in his pockets. "Some bloke's got to keep an eye."`, { when: FAIR_ON }),
+  SAY("tobias", `"Ain't no boxing club at the fair." A pause. "Watched the wallets instead. Rare lot leave them on the tables like nobody's ever been skint."`, { when: NOT(FAIR_ON) }),
+  SAY("tobias", `"Signed nothing. Clubs are for people with spare evenings. Ain't got one."`),
   LEARN("tobias_x_no_clubs"),
   { choice: [
     OPT(`"Keep an eye for whom?"`, [
       SAY("tobias", `"For them." Level as ever. "They won't."`) ]),
     OPT(`"You should start a boxing club."`, [
-      SAY("tobias", `"Who'd come?" He thinks. "Ed. Ed'd come, and get hit, and say thank you." A rare, crooked half-smile. "Might be worth it."`),
+      SAY("tobias", `"Who'd come?" He thinks. "Ed. Ed'd come, and get hit, and say thank you. Dead nice, Ed." A rare, crooked half-smile. "Might be worth it."`),
       AFF("tobias", 1, "Suggested a boxing club") ]),
     OPT(`"Going to the bonfire?"`, { when: (s) => s.day <= 5, steps: [
-      SAY("tobias", `"Friday." A pause. "Fires on a beach, Tower kids and the Commons." A level look. "I'll be there."`) ] })
+      SAY("tobias", `"Friday." A pause. "Fires on a beach. Tower kids and us skint lot." A level look. "I'll be there."`) ] })
   ] }
 ], POOL("tobias", P_TOBIAS));
 
 TALK("tobias", "bonfire", [
   NAR(`Tobias is sitting on a rock just outside the ring of logs, back to the dune, where he can see the whole fire and both ways along the beach.`, { when: BONF_ON }),
-  SAY("tobias", `"Fiona's doing a story later." He does not look at you. "Heard she's good."`, { when: AND(BONF_ON, T(0, 1300)) }),
+  SAY("tobias", `"Fiona's doing a story later." He does not look at you. "Heard she's dead good."`, { when: AND(BONF_ON, T(0, 1300)) }),
   NAR(`There is ash on Tobias's boots, and he smells faintly of woodsmoke.`, { when: NOT(BONF_ON) }),
-  SAY("tobias", `"Fiona's story." A long pause. "Proper ending. Don't often get one of them."`, { when: OR(NOT(BONF_ON), T(1300, 1440)) }),
+  SAY("tobias", `"Fiona's story." A long pause. "Proper ending. Ain't often you get one of them."`, { when: OR(NOT(BONF_ON), T(1300, 1440)) }),
   Object.assign(LEARN("fiona_x_ghost_story"), { when: OR(NOT(BONF_ON), T(1300, 1440)) }),
   { choice: [
     OPT(`"Come and sit by the fire."`, { when: BONF_ON, steps: [
-      SAY("tobias", `"Here's fine." A pause. "I can see who's coming."`),
+      SAY("tobias", `"Here's fine." A pause. "I can see who's coming. Ain't moving."`),
       LEARN("tobias_x_back_to_wall"),
       NOTE("tobias", "Sits with his back to a wall, and counts the ways out of a place."),
         { choice: [
           OPT(`"Nobody's coming, Tobias. You're among friends. You can relax."`, [
-            SAY("tobias", `"Somebody's always coming." Quiet. "Doesn't mean trouble. Means you see them first."`),
+            SAY("tobias", `"Somebody's always coming." Quiet. "Ain't saying trouble. Means you see them first."`),
             AFF("tobias", -1, "Told me to relax") ]),
           OPT(`"Fair. I'll bring you a hot dog."`, [
-            SAY("tobias", `"Ta." A pause. "Burnt, if they've got burnt."`) ])
+            SAY("tobias", `"Cheers." A pause. "Burnt, if they've got burnt."`) ])
         ] } ] }),
     OPT(`"Want a marshmallow?"`, { when: BONF_ON, steps: [
-      SAY("tobias", `"Go on, then." He takes it and burns it, thoroughly and on purpose. "Ta."`),
+      SAY("tobias", `"Go on, then." He takes it and burns it, thoroughly and on purpose. "Cheers."`),
       AFF("tobias", 1, "Brought me a marshmallow") ] }),
     OPT(`"You liked it."`, { when: OR(NOT(BONF_ON), T(1300, 1440)), steps: [
       SAY("tobias", `"It had a proper ending."`),
       NAR(`He looks at the ash. That, it seems, is all that is going to be said on the subject.`) ] }),
     OPT(`"Thanks for clearing up."`, { when: NOT(BONF_ON), steps: [
-      SAY("tobias", `"Fire left alone finds something to eat." A shrug. "Better it's sand."`) ] }),
+      SAY("tobias", `"Fire left alone ain't fussy what it eats." A shrug. "Better it's sand."`) ] }),
     OPT(`"Going to town?"`, { when: NOT(BONF_ON), steps: [
-      SAY("tobias", `"Main Street." A pause. "Pawnshop windows. You learn a lot about a town from what's in them."`),
+      SAY("tobias", `"Main Street." A pause. "Pawnshop windows. You learn a lot about a town from them windows."`),
         { choice: [
           OPT(`"What do they say about this one?"`, [
             SAY("tobias", `"Too early." A pause. "Ask me after."`) ]),
           OPT(`"Pawnshops? I'd steer clear. Half that stuff's probably nicked."`, [
-            SAY("tobias", `"Half of it's somebody's grandad's watch." Not friendly, not unfriendly. "Sold so somebody could eat. You'd be surprised which half."`),
+            SAY("tobias", `"Half of it's somebody's grandad's watch, yeah?" Not friendly, not unfriendly. "Sold so somebody skint could eat. You'd be surprised which half."`),
             AFF("tobias", -1, "Sneered at the pawnshops") ])
         ] } ] })
   ] }
@@ -3035,35 +3035,35 @@ TALK("tobias", "bonfire", [
 
 TALK("tobias", "town", [
   NAR(`Tobias is standing in front of the pawnshop window with his hands in his pockets, reading the price tags like a menu.`, { when: AND(D(6), T(0, 1080)) }),
-  SAY("tobias", `"Watch in the window. Forty. Worth ninety." A pause. "Somebody needed the forty."`, { when: AND(D(6), T(0, 1080)) }),
+  SAY("tobias", `"Watch in the window. Forty. Worth ninety, dead easy." A pause. "Somebody needed the forty."`, { when: AND(D(6), T(0, 1080)) }),
   Object.assign(LEARN("tobias_habit"), { when: AND(D(6), T(0, 1080)) }),
-  SAY("tobias", `"Went into town." A pause. "Pawnshop's got a watch in the window. Forty. Worth ninety. Somebody needed the forty."`, { when: NOT(AND(D(6), T(0, 1080))) }),
+  SAY("tobias", `"Went into town." A pause. "Pawnshop's got a watch in the window. Forty. Worth ninety, dead easy. Somebody needed the forty."`, { when: NOT(AND(D(6), T(0, 1080))) }),
   Object.assign(LEARN("tobias_habit"), { when: NOT(AND(D(6), T(0, 1080))) }),
   { choice: [
     OPT(`"Are you going to buy it?"`, [
-      SAY("tobias", `"No." He looks at it a moment longer. "Nobody should buy it. Whoever pawned it should get it back."`),
+      SAY("tobias", `"No." He looks at it a moment longer. "Ain't for buying. Whoever pawned it should get it back."`),
       LEARN("tobias_2"),
       AFF("tobias", 1, "Asked about the watch") ]),
     OPT(`"How do you know what it's worth?"`, [
-      SAY("tobias", `"Grew up near a lot of windows like that one." Perfectly level. "You learn prices. Or you learn going without."`) ]),
+      SAY("tobias", `"Grew up near a lot of them windows." Perfectly level. "You learn prices. Or you learn going without. Ain't much choice."`) ]),
     OPT(`"Where'd you learn prices like that? Did you sell things on?"`, [
-      SAY("tobias", `"Learned prices." Perfectly level, and the level is the warning. "That's the answer, Vance. You get it once."`),
+      SAY("tobias", `"Learnt prices." Perfectly level, and the level is the warning. "That's the answer, Vance. You get it once, yeah?"`),
       LEARN("tobias_dislike_6"),
       AFF("tobias", -2, "Asked where I learned prices") ]),
     OPT(`"Night Market tonight?"`, { when: AND(D(6), T(0, 1290)), steps: [
-      SAY("tobias", `"Harbor end of it." A pause. "Last cart's half nine. I'll count the Commons on."`) ] }),
+      SAY("tobias", `"Harbour end of it." A pause. "Last cart's half nine. I'll count the Commons on."`) ] }),
     OPT(`"Beach Day this afternoon."`, { when: D(7), steps: [
-      SAY("tobias", `"Somebody'll have to sit with the bags." A level look. "Might as well be someone who knows how."`) ] })
+      SAY("tobias", `"Somebody'll have to sit with them bags." A level look. "Might as well be a bloke who knows how."`) ] })
   ] }
 ], POOL("tobias", P_TOBIAS));
 
 TALK("tobias", "beach", [
   ...PREB(PRE7),
   NAR(`Tobias is sitting above the tide line in his hoodie, beside a heap of other people's bags and towels, watching the heap.`, { when: BEACH_ON }),
-  SAY("tobias", `"Watching the bags." He doesn't look up. "Rare lot leave them anywhere. Same as at the domes."`, { when: BEACH_ON }),
+  SAY("tobias", `"Watching the bags." He doesn't look up. "Rare lot leave them anywhere. Same as they was at the domes."`, { when: BEACH_ON }),
   Object.assign(LEARN("tobias_x_watches_bags"), { when: BEACH_ON }),
   NAR(`Tobias is shaking the sand out of somebody else's towel, very thoroughly, and folding it into a square.`, { when: NOT(BEACH_ON) }),
-  SAY("tobias", `"Every bag went home with the right person." A pause. "Nothing missing. I checked."`, { when: NOT(BEACH_ON) }),
+  SAY("tobias", `"Every one of them bags went home with the right person." A pause. "Nothing missing. I checked."`, { when: NOT(BEACH_ON) }),
   Object.assign(LEARN("tobias_x_watches_bags"), { when: NOT(BEACH_ON) }),
   { choice: [
     OPT("Sit down and watch the bags with him.", { when: BEACH_ON, steps: [
@@ -3071,17 +3071,17 @@ TALK("tobias", "beach", [
       AFF("tobias", 2, "Watched the bags with me"),
         { choice: [
           OPT(`"You could make a fortune at this. Charge the Rare lot a coin a bag."`, [
-            SAY("tobias", `"Not for sale." A pause. "Some things you do so they get done."`),
+            SAY("tobias", `"Ain't for sale." A pause. "Some graft you do so it gets done."`),
             AFF("tobias", -1, "Wanted me to charge for it") ]),
           OPT(`"Same time next week?"`, [
-            SAY("tobias", `"If they leave them out." He considers the heap. "They will."`) ])
+            SAY("tobias", `"If they leave them out." He considers the heap. "They will. Posh lot always do."`) ])
         ] },
       { time: 25 } ] }),
     OPT(`"Don't you want to swim?"`, [
-      SAY("tobias", `"Can't." A pause. "Can, actually. Don't. Somebody's got to sit with the bags."`),
+      SAY("tobias", `"Can't." A pause. "Can, actually. Don't. Somebody's got to sit with them bags."`),
         { choice: [
           OPT(`"Somebody should get you a proper pair of trunks. I'll ask around."`, [
-            SAY("tobias", `"I've got trunks." Level. "I've also got bags."`),
+            SAY("tobias", `"I've got trunks." Level. "Ain't short of bags neither."`),
             LEARN("tobias_dislike_5"),
             AFF("tobias", -1, "Thought I hadn't got trunks") ]),
           OPT(`"I'll watch them for a bit. Go on."`, [
@@ -3089,52 +3089,52 @@ TALK("tobias", "beach", [
             SAY("tobias", `"Ten minutes." He goes. He is back in nine.`) ])
         ] } ]),
     OPT(`"Weekly sheet tomorrow."`, [
-      SAY("tobias", `"Took a game off a Spectral lad on Friday." Something that is nearly a smile. "We'll see if the sheet noticed."`) ])
+      SAY("tobias", `"Took a game off a Spectral bloke on Friday." Something that is nearly a smile. "See if the sheet noticed."`) ])
   ] }
 ], POOL("tobias", P_TOBIAS), [
-  SAY("tobias", `"Beach Day." A level look. "Two o'clock. Bring your own towel, and keep an eye on it."`)
+  SAY("tobias", `"Beach Day." A level look. "Two o'clock. Bring your own towel, and don't be a mug with it."`)
 ]);
 
 TALK("tobias", "week2", [
   ...PREB(PRE8),
-  SAY("tobias", `"Up six on the sheet." A pause. "Took it off a Spectral lad. He'll miss it." Something that is nearly a smile. "Good."`),
+  SAY("tobias", `"Up six on the sheet." A pause. "Took it off some posh Spectral kid. He'll miss it." Something that is nearly a smile. "Good."`),
   LEARN("tobias_x_week1_rise"),
-  SAY("tobias", `"Laundry's full of bungalow five's shirts again. Somebody keeps folding them."`),
+  SAY("tobias", `"Laundry's full of bungalow five's shirts again. Some mug keeps folding them."`),
   { choice: [
     OPT(`"It's you, isn't it? Folding them."`, [
-      SAY("tobias", `"Couldn't say." Perfectly calm. "Don't tell them. They'll leave more."`),
+      SAY("tobias", `"Couldn't say." Perfectly calm. "Don't tell them, yeah? They'll leave more."`),
       LEARN("tobias_x_folds_laundry"),
       NOTE("tobias", "Folds other people's forgotten laundry and won't admit to it.") ]),
     OPT(`"I'll tell them it's you. They ought to thank you."`, [
-      SAY("tobias", `"Do that and I'll stop." Calm. "Thanks aren't the point. Thanks are a speech."`),
+      SAY("tobias", `"Do that and I'll stop." Calm. "Thanks ain't the point. Thanks are a speech."`),
       AFF("tobias", -1, "Wanted to tell on me") ]),
     OPT(`"Six places is good going."`, [
-      SAY("tobias", `"Six is a start." He looks up the hill. "I'm patient."`) ]),
+      SAY("tobias", `"Six is a start." He looks up the hill. "I'm patient. Dead patient."`) ]),
     OPT(`"What's coming up?"`, [
-      SAY("tobias", (s) => UP(s) ? `"${CAP(UP(s).t)}." A pause. "Don't be late. They notice who's late."` : `"Ranked. Laundry. Supper." A level look. "Same as last week. Suits me."`) ])
+      SAY("tobias", (s) => UP(s) ? `"${CAP(UP(s).t)}." A pause. "Don't be late. Them lot notice who's late."` : `"Ranked. Laundry. Supper." A level look. "Same as last week. Ain't complaining."`) ])
   ] }
 ], POOL("tobias", P_TOBIAS), [
-  SAY("tobias", `"Sheet's at quarter to eight." He is already on the path. "Walk, Vance. Nobody runs to a sheet."`)
+  SAY("tobias", `"Sheet's at quarter to eight." He is already on the path. "Walk, Vance. Only mugs run to a sheet."`)
 ]);
 
 TALK("tobias", "tod", [
-  SAY("tobias", `"Whatever Freya says about last night." A pause. "I was working."`),
+  SAY("tobias", `"Whatever Freya says about last night, yeah?" A pause. "I was working."`),
   LEARN("tobias_x_working", "freya_x_tobias_tally"),
-  SAY("tobias", `"You asked one question too many, Vance." No heat in it. "I've forgotten it. Mostly."`, { when: F("tod_pried_tobias") }),
-  SAY("tobias", `"You took my answer and left it where it was. Not many do that."`, { when: AND(F("tod_asked_tobias"), NF("tod_pried_tobias")) }),
-  SAY("tobias", `"That dare." He shakes his head slowly. "Cost me more than a truth would've."`, { when: AND(F("tod_dared_tobias"), NF("tod_pried_tobias")) }),
-  SAY("tobias", `"Good fire. Good story at the end. Nobody went too far."`, { when: AND(NF("tod_asked_tobias"), NF("tod_dared_tobias"), NF("tod_pried_tobias")) }),
+  SAY("tobias", `"You was asking one question too many, Vance." No heat in it. "I've forgotten it. Mostly."`, { when: F("tod_pried_tobias") }),
+  SAY("tobias", `"You took my answer and left it where it was. Ain't many do that."`, { when: AND(F("tod_asked_tobias"), NF("tod_pried_tobias")) }),
+  SAY("tobias", `"That dare." He shakes his head slowly. "Cost me dead dear. More than a truth would've."`, { when: AND(F("tod_dared_tobias"), NF("tod_pried_tobias")) }),
+  SAY("tobias", `"Good fire. Good story at the end. Ain't nobody went too far."`, { when: AND(NF("tod_asked_tobias"), NF("tod_dared_tobias"), NF("tod_pried_tobias")) }),
   { choice: [
     OPT(`"Working at what, exactly?"`, [
-      SAY("tobias", `"Sitting." Absolutely deadpan. "It's a full-time job, round Freya."`) ]),
+      SAY("tobias", `"Sitting." Absolutely deadpan. "It's full-time graft, round Freya."`) ]),
     OPT(`"So you fancy Freya, then?"`, [
-      SAY("tobias", `"Don't." No heat in it, and no give either. "Things said at a fire stay there. You were at it. You'd know."`),
+      SAY("tobias", `"Don't." No heat in it, and no give either. "Things said at a fire stay there. You was at it. You'd know."`),
       AFF("tobias", -1, "Pried about Freya") ]),
     OPT(`"Your ears went red."`, [
-      SAY("tobias", `"Didn't." A long pause. "Tell anyone and I'll deny it till I die."`),
+      SAY("tobias", `"Never." A long pause. "Grass on me and I'll deny it till I die."`),
       AFF("tobias", 1, "Teased me fair") ])
   ] },
-  SAY("tobias", (s) => `"${CAP(UP(s).t)}." A level look. "Day doesn't wait."`, { when: UPK() })
+  SAY("tobias", (s) => `"${CAP(UP(s).t)}." A level look. "Day ain't waiting."`, { when: UPK() })
 ], POOL("tobias", P_TOBIAS));
 
 // ══════════ Dmitri (Bungalow 6) ══════════

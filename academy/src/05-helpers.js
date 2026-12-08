@@ -1,6 +1,7 @@
 <script>/* 05-helpers.js */
 // SCHREIBWEISE (Autor): Alle Texte in amerikanischer Schreibweise (color, apologize, center, gray, traveling, defense …),
-// außer in der Rede von Figuren mit ausdrücklich britischem Akzent – derzeit nur Maisie („broad and northern“, „Me dad“).
+// außer in der Rede der zwei britischen Ausnahmen Maisie („broad and northern“, „Me dad“) und Tobias (Saltgate: „you was“, „ain't“,
+// „graft“; nie Maisies Wörter). Mundart prüfen: python3 tools/dialect.py tobias|maisie.
 // Nachziehen bzw. prüfen: python3 tools/us_spelling.py --dry (Kartennamen bleiben wörtlich).
 // Kurzformen für Schritte, die in fast jeder Szene vorkommen. Jede liefert EINEN Schritt (ein Objekt für die steps-Liste).
 // AFF(id, n, why)     Zuneigung ändern + Popup          MET(id, fullName)  kennengelernt: Name merken, Popup, Flag met_<id>

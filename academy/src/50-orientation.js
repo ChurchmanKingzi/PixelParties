@@ -790,7 +790,7 @@ scene("or_hall", {
     { when: SEAT("back"), say: "tobias", text: "\"He looks very engaged.\"" },
     IF(SEAT("back"), LEARN("dmitri_2")),
     { when: SEAT("back"), choice: [
-      { text: "\"Should we wake him?\"", steps: [ME("\"Should we wake him?\""), SAY("tobias", "\"Never wake a man who's winning.\""), AFF("tobias", 1, "Let Dmitri sleep")] },
+      { text: "\"Should we wake him?\"", steps: [ME("\"Should we wake him?\""), SAY("tobias", "\"Never wake a bloke who's winning.\""), AFF("tobias", 1, "Let Dmitri sleep")] },
       { text: "Leave him be.", steps: [] }
     ] },
     { when: SEAT("front"), text: "At the other end of the front row Trixie is back in her seat, sitting on her hands again. Hedda's elbow is ready, just in case." },

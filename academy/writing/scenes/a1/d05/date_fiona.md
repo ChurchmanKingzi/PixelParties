@@ -33,9 +33,9 @@ Gotische Romantik mit trockenem Witz; langsam, feierlich, nachtschwarz. Fionas e
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~891 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (3, zusammen ~893 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `date_fiona` — 52b-mixer-dance.js:270 · ~166 Wörter
-- `date_dance_fiona` — 52b-mixer-dance.js:373 · ~261 Wörter
+- `date_dance_fiona` — 52b-mixer-dance.js:373 · ~263 Wörter
 - `date_after_fiona` — 52b-mixer-dance.js:530 · ~464 Wörter
 
 **Auslöser:**

@@ -12,7 +12,7 @@ Keine eigenen Szenen (Daten/Helfer).
 
 ## `05-helpers.js`
 
-SCHREIBWEISE (Autor): Alle Texte in amerikanischer Schreibweise (color, apologize, center, gray, traveling, defense …), außer in der Rede von Figuren mit ausdrücklich britischem Akzent – derzeit nur Maisie („broad and northern“, „Me dad“). Nachziehen bzw. prüfen: python3 tools/us_spelling.py --dry (Kartennamen bleiben wörtlich).
+SCHREIBWEISE (Autor): Alle Texte in amerikanischer Schreibweise (color, apologize, center, gray, traveling, defense …), außer in der Rede der zwei britischen Ausnahmen Maisie („broad and northern“, „Me dad“) und Tobias (Saltgate: „you was“, „ain't“, „graft“; nie Maisies Wörter). Mundart prüfen: python3 tools/dialect.py tobias|maisie.
 
 Keine eigenen Szenen (Daten/Helfer).
 

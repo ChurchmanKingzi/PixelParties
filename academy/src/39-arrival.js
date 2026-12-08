@@ -422,7 +422,7 @@ scene("arrival_bow", {
     LEARN("tobias_2"),
     { say: "sammy", alias: "Boy in a long black coat", text: "\"The island —\" Low, slow, ominous. A long pause. \"…is actually quite big, isn't it.\"" },
     LEARN("sammy_habit"),
-    { say: "tobias", alias: "Boy with a broken nose", text: "\"Coat like that wants a minder.\" Quietly, to you and not to him. \"Don't tell him it's got one.\"" },
+    { say: "tobias", alias: "Boy with a broken nose", text: "\"Coat like that wants a bloke minding it.\" Quietly, to you and not to him. \"He ain't to know it's got one.\"" },
     {
       text: "A bell rings somewhere, thin and bright. The deck lurches an inch to starboard as the ship comes round."
     },

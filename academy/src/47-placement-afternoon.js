@@ -1177,28 +1177,28 @@ scene("pl1_tobias", {
   steps: [
     PL_OUT,
     { show: "tobias" },
-    ...PAIRED("tobias", [MET("tobias", "Tobias Crowe"), ["tobias", "\"Crowe. Tobias. We're on the board together.\" He does not get up. \"Round two. Sid's looking forward to it.\""], LEARN("tobias_deck")]),
+    ...PAIRED("tobias", [MET("tobias", "Tobias Crowe"), ["tobias", "\"Crowe. Tobias. Board's got us together, yeah?\" He does not get up. \"Round two. Sid's dead keen.\""], LEARN("tobias_deck")]),
     { when: (s)=>!!s.flags["pl1_tobias_seen"], jump: "again" },
     N("{^tobias} sits on the low wall beside a heap of other people's bags, hood up under his jacket, watching them the way a dog watches a gate."),
     LEARN("tobias_x_back_to_wall"),
     { when: UN("tobias"), say: "tobias", alias: AL.tobias, text: "\"Crowe. Tobias. Bungalow six.\"" },
     Object.assign(LEARN("tobias_x_dorm"), { when: UN("tobias") }),
     MET("tobias", "Tobias Crowe"),
-    { say: "tobias", text: "\"Watching the bags.\" He does not get up. \"Rare lot and the Tower leave them on the grass like nobody's ever been poor.\"" },
+    { say: "tobias", text: "\"Watching the bags.\" He does not get up. \"Rare lot and the Tower leave them on the grass like nobody's ever been skint.\"" },
     LEARN("tobias_x_watches_bags", "tobias_dislike_1"),
     { choice: [
       { text: "\"Watching them for whom?\"", steps: [
         ME("\"Watching them for whom?\""),
-        { say: "tobias", text: "\"For them.\" A long look. \"Somebody should. Wasn't going to be them.\"" } ] },
+        { say: "tobias", text: "\"For them.\" A long look. \"Somebody should. Ain't going to be them.\"" } ] },
       { text: "\"How did your first go?\"", steps: [
         ME("\"How did your first go?\""),
-        { say: "tobias", text: "\"Beat a lad in a cowboy hat. He was looking at the ceiling half the game.\" A shrug. \"Felt like robbing a church.\"" }, LEARN("tobias_x_placement_r1", "ed_x_placement_r1", "ed_x_dome_bird") ] }
+        { say: "tobias", text: "\"Beat a bloke in a cowboy hat. He was looking at the ceiling half the game.\" A shrug. \"Felt like robbing a church.\"" }, LEARN("tobias_x_placement_r1", "ed_x_placement_r1", "ed_x_dome_bird") ] }
     ] },
     { flag: "pl1_tobias_seen" },
     { time: 3 },
     { end: true },
     { label: "again" },
-    { say: "tobias", text: "\"Still watching. Nobody's nicked anything. Yet.\"" },
+    { say: "tobias", text: "\"Still watching. Ain't nobody nicked anything. Yet.\"" },
     { time: 1 }
   ]
 });
@@ -1816,8 +1816,8 @@ AFTER("pl2_freya", { show: ["freya"],
 AFTER("pl2_tobias", { show: ["tobias"],
   full: [N("{^tobias} is back on the low wall by the bags, hood up.", { when: (s) => !!s.flags["pl1_tobias_seen"] }),
     N("{^tobias} sits on the low wall beside a heap of other people's bags, hood up, watching them the way a dog watches a gate.", { when: (s) => !(s.flags["pl1_tobias_seen"]) }),
-    { when: R2W, say: "tobias", alias: AL.tobias, text: "\"Fair's fair.\" One short nod, the kind you give a man who has paid for his round. \"You stop shaking once you've drawn. Most don't.\"" }, Object.assign(TELL("tobias", "rowan_x_hands_shake"), { when: R2W }),
-    { when: (s)=>!R2W(s), say: "tobias", alias: AL.tobias, text: "\"Nothing personal.\" He does not get up. \"Sid just likes shiny things. Yours aren't even shiny. That's the funny part.\"" }, Object.assign(LEARN("tobias_deck"), { when: (s)=>!R2W(s) }), Object.assign(TELL("tobias", "rowan_x_prize_deck"), { when: (s)=>!R2W(s) })],
+    { when: R2W, say: "tobias", alias: AL.tobias, text: "\"Fair's fair.\" One short nod, the kind you give a man who has paid for his round. \"You stop shaking once you've drawn. Ain't many do.\"" }, Object.assign(TELL("tobias", "rowan_x_hands_shake"), { when: R2W }),
+    { when: (s)=>!R2W(s), say: "tobias", alias: AL.tobias, text: "\"Nothing personal.\" He does not get up. \"Sid just likes shiny things. Yours ain't even shiny. That's the funny part.\"" }, Object.assign(LEARN("tobias_deck"), { when: (s)=>!R2W(s) }), Object.assign(TELL("tobias", "rowan_x_prize_deck"), { when: (s)=>!R2W(s) })],
   short: ["tobias", "\"Still watching the bags.\""] });
 AFTER("pl2_noor", { show: ["noor"],
   full: ["{^noor} stands at the back of Dome 2 with her rulebook under her arm, reading the room the way she reads a page: to the end before reacting.", LEARN("noor_x_reads_twice"),

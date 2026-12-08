@@ -31,7 +31,7 @@ Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (29, zusammen ~3207 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (29, zusammen ~3208 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `pl2_rox` — 47-placement-afternoon.js:595 · ~105 Wörter
 - `pl2_rana` — 47-placement-afternoon.js:1432 · ~313 Wörter
 - `pl2_inya` — 47-placement-afternoon.js:1485 · ~60 Wörter
@@ -56,7 +56,7 @@ Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 - `pl2_jessica` — 47-placement-afternoon.js · ~114 Wörter
 - `pl2_fiona` — 47-placement-afternoon.js · ~98 Wörter
 - `pl2_freya` — 47-placement-afternoon.js · ~60 Wörter
-- `pl2_tobias` — 47-placement-afternoon.js · ~49 Wörter
+- `pl2_tobias` — 47-placement-afternoon.js · ~50 Wörter
 - `pl2_noor` — 47-placement-afternoon.js · ~64 Wörter
 - `pl2_anni` — 47-placement-afternoon.js · ~61 Wörter
 - `pl2_pippa` — 47-placement-afternoon.js:1836 · ~429 Wörter

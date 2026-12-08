@@ -2702,7 +2702,7 @@ scene("talk_livvie_post_placement", {
     T("livvie", "\"It's shut till tomorrow. The slips aren't. Kitchen shift, card-shop counter, glass-washing in town.\" She writes. \"First one in at eight gets the good ones.\""),
     LEARN("livvie_1"),
     T("livvie", (s) => { const g = PL_GAME(s, "livvie", 2), o = g && g.opp === "trixie" ? "Trixie" : "Hedda";
-      const r3 = PL_GAME(s, "livvie", 3), z = r3 && r3.opp === "fiona" ? "Fiona Blackwood, who said 'how fitting', which I'm still pricing" : "Tobias Crowe, who took my best card off the top of my deck and said 'ta'";
+      const r3 = PL_GAME(s, "livvie", 3), z = r3 && r3.opp === "fiona" ? "Fiona Blackwood, who said 'how fitting', which I'm still pricing" : "Tobias Crowe, who took my best card off the top of my deck and said 'cheers'";
       return "\"One and two. Gideon first. He said 'thank you' as if I'd brought him a coffee. Then " + o + ", and I said sorry after, and that made it worse.\" Flat. \"Then " + z + ".\""; }),
     LEARN("livvie_x_placement"),
     T("livvie", (s) => "\"You came out at " + PLACEMENT(s).rec + ". I've got it in pencil. I've got everybody in pencil.\""),

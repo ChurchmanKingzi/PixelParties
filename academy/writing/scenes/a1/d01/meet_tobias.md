@@ -16,9 +16,9 @@ status: ok
 Auf der mittleren Bank des Vordecks sitzt ein schwarzhaariger Junge mit gebrochener Nase, Hände in den Taschen, neben einer silbernen Deckbox, die nicht ihm gehört – ein Junge mit blauem Kragen hat sie liegen lassen. Als der Besitzer zurückkommt und vor Tobias' Augen den Inhalt nachzählt, sieht Rowan, wie Tobias das wegsteckt. Im Gespräch geht es um seine Nase, Saltgate, seine eine Reisetasche und den Jungen im schwarzen Mantel; auf der Insel kann Rowan ihn vor den Placements herausfordern.
 
 ## Festgelegt
-- Tobias (`met_tobias`, `tobias_ferry_met`, Nachname bleibt ungenannt): schwarzes Haar, zweimal gebrochene Nase, grauer Hoodie unter rotem Blazer (Competitive Play) mit schlichtem Kragen (Commons), Hände fast immer in den Taschen; spricht knappen Dialekt („Ta“, „lad“). Er schätzt den Wert von Dingen auf einen Blick (`tobias_habit`: „Plate, that. Not solid. Forty quid“).
+- Tobias (`met_tobias`, `tobias_ferry_met`, Nachname bleibt ungenannt): schwarzes Haar, zweimal gebrochene Nase, grauer Hoodie unter rotem Blazer (Competitive Play) mit schlichtem Kragen (Commons), Hände fast immer in den Taschen; spricht knappe Saltgate-Mundart („ain't“, „you was“, „cheers“, „skint“; britisch wie Maisie, aber nie wie sie). Er schätzt den Wert von Dingen auf einen Blick (`tobias_habit`: „Plate, that. Not solid. Forty quid“).
 - Er erwartet, verdächtigt zu werden (`tobias_x_expects_suspicion`), und wahrt Fundsachen, ohne sie anzufassen; der Blaukragen zählt nach, Tobias sagt nur „All there, is it?“ (`tobias_2`). Er weiß, dass Rowan keinen Blazer hat.
-- Gespräch (`chat_tobias_ferry`): Erste gebrochene Nase von Dean im kirchlichen Boxclub, die zweite „wasn't in a ring“ – „Ask me at Christmas“ (`tobias_x_nose_broken_twice`, `tobias_x_church_boxing`). Er kommt aus Saltgate, einer Mühlenstadt (`tobias_x_from_saltgate`, `tobias_said_saltgate`), und besitzt nur eine Reisetasche (`tobias_x_one_holdall`); Mitleid mag er nicht. Rowan erzählt vom Waschsalon seiner Tante (`rowan_x_aunt_dee`, `tobias_knows_laundromat`): „Her name over the door … keep it that way.“
+- Gespräch (`chat_tobias_ferry`): Erste gebrochene Nase von Dean im kirchlichen Boxclub, die zweite „never had a ring round it“ – „Ask me at Christmas“ (`tobias_x_nose_broken_twice`, `tobias_x_church_boxing`). Er kommt aus Saltgate, einer Mühlenstadt (`tobias_x_from_saltgate`, `tobias_said_saltgate`), und besitzt nur eine Reisetasche (`tobias_x_one_holdall`); Mitleid mag er nicht. Rowan erzählt vom Waschsalon seiner Tante (`rowan_x_aunt_dee`, `tobias_knows_laundromat`): „Her name over the door … keep it that way.“
 - Hat Rowan mit Sammy gesprochen: Tobias hält den Jungen im Mantel für den Mutigsten an Deck (`tobias_x_respects_sammy`) und will nicht, dass man es ihm sagt.
 - Nathan gafft seine Nase an (Tobias mag Nathan weniger); Baylee entschuldigt sich für Nathan.
 - Herausforderung (`chal_tobias`, Verandastufe Bungalow 6, vor den Placements): Um Geld spielt er „auf der Reihe“ nicht, nur mit dem Tower (`tobias_x_no_money_row`); höchstens um einen Gefallen ohne Zahl dran. Gewinnt Rowan die Wette, schuldet Tobias ihm einen Gefallen (`tobias_owes_favor`), verliert er, schuldet Rowan einen (`rowan_owes_tobias`). Schnelle Hände beim Mischen (`tobias_x_fast_hands`).
@@ -33,10 +33,10 @@ Wortkarg, trocken, aufmerksam; Tobias' Würde und Stolz tragen die Szene, die le
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1350 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_tobias` — 38-rows.js:1123 · ~598 Wörter
-- `chat_tobias_ferry` — 38-rows.js:1229 · ~460 Wörter
-- `chal_tobias` — 46-isle-challenge.js:182 · ~292 Wörter
+**Code-Szenen** (3, zusammen ~1393 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_tobias` — 38-rows.js:1123 · ~614 Wörter
+- `chat_tobias_ferry` — 38-rows.js:1229 · ~480 Wörter
+- `chal_tobias` — 46-isle-challenge.js:182 · ~299 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (tobias) → `ferry_tobias`

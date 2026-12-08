@@ -3,7 +3,8 @@
 # Sammelt jede Rede der Figur (dieselbe Sprechererkennung wie tools/us_spelling.py) und meldet:
 #   FREMD   – ein Merkmal der anderen Figur (Tobias sagt nie „love“, „aye“, „owt“ …; Maisie nie „ain't“, „you was“ …)
 #   US      – amerikanische Schreibweise oder amerikanisches Wort in der Rede (color, gray, guy, cops …)
-#   OHNE    – Tobias: ein ganzer Satz (ab 6 Wörtern) ohne eines seiner Merkmale (Liste MERKMAL_TOBIAS)
+#   OHNE    – Tobias: eine Äußerung (eine Zeile, ab 6 Wörtern) ohne eines seiner Merkmale (Liste MERKMAL_TOBIAS);
+#             Ausnahme: feste Formeln wie die Ladder-Herausforderung (FORMEL)
 # Mit --alle auch jede Rede samt gefundenen Merkmalen. Exit-Code 1, wenn FREMD oder US gemeldet wurden.
 import re, sys, os, glob, json
 os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
@@ -18,7 +19,7 @@ MERKMAL_TOBIAS = [
     r"ain't", r"\b(?:you|we|they) was\b", r"\bwas you\b", r"\bnever (?:took|saw|said|did|had|touched|asked|told|went|got|made|knew|meant|looked|lifted|"
     r"heard|came|gave|left|lost|won|paid|kept|let|thought|noticed|checked|counted|cried|hit|ran|sat|stopped|wanted|needed|liked|minded|missed)\b",
     r"\bthem (?:[a-z]+s|lot|one|kind|sort)\b", r"\bour Keeley\b", r"\bdead (?:easy|good|heavy|quiet|simple|right|lucky|careful|slow|fast|bad|cheap|dear|clever|"
-    r"honest|still|serious|sure|nice|proud|tidy|soft|loud|sharp|posh|rich|keen|handy)\b", r"\bmither(?:s|ed|ing)?\b", r"\bgraft(?:s|ed|ing|er|ers)?\b",
+    r"honest|still|serious|sure|nice|proud|tidy|soft|loud|sharp|posh|rich|keen|handy|patient|quiet|late|early)\b", r"\bmither(?:s|ed|ing)?\b", r"\bgraft(?:s|ed|ing|er|ers)?\b",
     r"\bgrass(?:es|ed|ing)?\b", r"\bskint\b", r"\bmugs?\b", r"\bbent\b", r"\bthe law\b", r"\bcheers\b", r"\byeah\?", r"\bson\b", r"\bquid\b",
     r"\bhalf (?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b", r"\bbloke\b", r"\bposh\b", r"\bdodgy\b", r"\bmate\b", r"\bsorted\b",
 ]
@@ -33,6 +34,7 @@ for w in ('ass', 'story', 'stories', 'check', 'checks', 'checked', 'practice', '
           'jail', 'braid', 'braids', 'naught', 'eon', 'eons', 'specialty', 'curb', 'tire', 'tires', 'program', 'programs', 'draft', 'drafts', 'plow'):
     US_SCHREIB.pop(w, None)          # mehrdeutig (story/storey, check/cheque, practice Nomen) – nicht melden
 
+FORMEL = {'Tobias Crowe. Challenging Rowan Vance. Ranked.'}   # Ladder-Formel, für alle Figuren gleich
 funde = []
 def hook(wer, rede):
     if wer in WER: funde.append((DATEI[0], wer, rede))
@@ -55,7 +57,7 @@ for f, wer, rede in funde:
     worte = len(re.findall(r"[A-Za-z']+", s))
     if fremd: print('FREMD', f, wer, fremd, '|', s[:160]); fehler += 1
     if us: print('US   ', f, wer, us, '|', s[:160]); fehler += 1
-    if wer == 'tobias' and not merk and worte >= 6:
+    if wer == 'tobias' and not merk and worte >= 6 and not any(x in s for x in FORMEL) and re.search(r'[.!?…—]\W*$', s.strip()):
         ohne += 1
         if not ALLE: print('OHNE ', f, '|', s[:160])
     if ALLE: print('     ', f, wer, merk, '|', s[:200])

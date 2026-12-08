@@ -53,8 +53,8 @@ Warm und komisch an den Commons-Tischen, höflich-reserviert am Tower. Jede Tisc
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~1160 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_lt_nathan` — 51-orientation-tours.js:939 · ~213 Wörter
+**Code-Szenen** (5, zusammen ~1165 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `or_lt_nathan` — 51-orientation-tours.js:939 · ~218 Wörter
 - `or_lt_bungalows` — 51-orientation-tours.js:955 · ~215 Wörter
 - `or_lt_b4` — 51-orientation-tours.js:969 · ~258 Wörter
 - `or_lt_rare` — 51-orientation-tours.js:985 · ~285 Wörter
