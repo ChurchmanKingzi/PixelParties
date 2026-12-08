@@ -38,12 +38,13 @@ import w2_sprites, w3_interior, w4_atlas, w4_edges, w5_salon, w6_seating, w6_hom
 _new = w2_sprites.NAMES | w3_interior.NAMES | w4_atlas.NAMES | w4_edges.NAMES | w5_salon.NAMES | w6_seating.NAMES | w6_home.NAMES
 import w7_aussen as _w7                                 # fences seen from the side, the building site, houses built less deep: numbered last
 import w8_campus as _w8                                 # the Duel Terraces and the pool: numbered after w7
-_new = _new | _w7.NAMES | {'arena_live'} | _w8.NAMES
+_new = _new | _w7.NAMES | {'arena_live', 'arena_crowd'} | _w8.NAMES
 names = sorted(n for n in ometa if n != 'lamp_glow' and n not in _new) + ['lamp_glow'] + sorted(n for n in ometa if n in w2_sprites.NAMES) + sorted(n for n in ometa if n in w3_interior.NAMES) + sorted(n for n in ometa if n in w4_atlas.NAMES) + sorted(n for n in ometa if n in w4_edges.NAMES and n not in w4_atlas.NAMES) + sorted(n for n in ometa if n in w5_salon.NAMES)
 names += sorted(n for n in ometa if n in w6_seating.NAMES) + sorted(n for n in ometa if n in w6_home.NAMES)   # the furniture sized to the figure: appended, so no older number moves
 names += sorted(n for n in ometa if n in _w7.NAMES)
 import w7_arena as _w7a; names += sorted(n for n in ometa if n in _w7a.NAMES)   # the arena while a duel is on: numbered last
 names += sorted(n for n in ometa if n in _w8.NAMES)
+names += sorted(n for n in ometa if n in _w7a.NAMES2)             # the arena before a full house: numbered last
 ni = {n: i for i, n in enumerate(names)}
 b64 = lambda rows: base64.b64encode(bytes(v for r in rows for v in r)).decode()
 osort = lambda objs: sorted(objs, key=lambda o: (o[0] == 'lamp_glow', o[2], o[1]))      # pools of light last, as in the first export
@@ -198,6 +199,7 @@ for A in areas.AREAS + WIDE:
             maps[rid].update(bg='hair_salon', spots=R['spots'])
         doors.append([x, y, rid, ddx, ddy, dpx, dpy])
     maps[M['id']]['doors'] = doors
+_w7a.export(maps, ni)                                       # where the game writes the HP on the arena's displays (arena-board.js)
 for k_, st_ in STATES.items():                             # what a map looks like once a flag of the story is set (map-states.js)
     if st_:
         maps[k_]['states'] = {f_: {'drop': [[ni[n], x, y] for n, x, y in v['drop']], 'add': [[ni[n], x, y] for n, x, y in v['add']], 'free': v['free'], 'shut': v['shut']}

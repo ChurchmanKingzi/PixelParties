@@ -51,8 +51,11 @@ FONT = {'0': ('###', '# #', '# #', '# #', '###'), '1': (' # ', '## ', ' # ', ' #
         '9': ('###', '# #', '###', '  #', '###')}
 
 
-def bowl(im, cx, cy, rx, ry, live=False):
-    live = live or DUEL
+def bowl(im, cx, cy, rx, ry, mode=None):
+    mode = mode or MODE
+    live = mode != 'idle'                                 # a duel is on: lights, cards, the displays switched on
+    crowd = mode == 'crowd'                               # ... before a full house
+    cells, cmeta, stairs = {}, {}, {}                     # crowd: the pixels of every seat and of every stair step
     w, h = im.w, im.h
     sx, sy = int(cx) - SW // 2, int(cy) - 40              # the stage: the game's board, wider than high, in the middle of the floor
     masts = [(sx - 8 + (i % 2) * (SW + 13), sy - 1 + (i // 2) * (SH + 7)) for i in range(4)]   # foot of each mast
@@ -86,6 +89,7 @@ def bowl(im, cx, cy, rx, ry, live=False):
             ramp = SECT[sector % 8]
             if r >= R_BARR:
                 # ───────────── stands ─────────────
+                cell = None
                 if R_LOW <= r < R_CONC:                   # the concourse between the tiers
                     f = (r - R_LOW) / (R_CONC - R_LOW)
                     s = int(ang * r * loc)
@@ -119,6 +123,8 @@ def bowl(im, cx, cy, rx, ry, live=False):
                             c = tn('slate', 2.2 + lit * 0.5 - sh, x, y)       # cheek of the stair
                         else:
                             c = tn('white', (3.0 if f > 0.45 else 1.5) + lit * 0.5 - sh, x, y)
+                            if crowd and not (r < R_LOW and abs(y - cy) < 13):
+                                stairs.setdefault((upper, row, int(a16 + 0.5) % 16), []).append((x, y))
                     elif f < 0.26:                        # riser: lit where it looks at the light, else in its own shade
                         c = tn('cobble', 1.5 + lit * 1.4 - sh, x, y)
                     else:
@@ -140,14 +146,20 @@ def bowl(im, cx, cy, rx, ry, live=False):
                         if col == 'white':
                             t = min(t + 0.6, 3.0 - sh * 0.8)
                         c = tn(col, t, x, y)
+                        u = (a16 % 1.0) * (2 * math.pi / 16) * rc * loc      # px along the row from the block's stairway: one spectator every 5
+                        if u % 5 >= 1.0:
+                            cell = (upper, row, sector * 64 + int(u // 5))
                     if upper and row >= 6 and 4 < dm < 13 and ramp != 'blue' and da >= 3.6:   # fan banners over the top rows
+                        cell = None
                         u = int(dm) % 4
                         c = tn(('white', 'red') if ramp == 'red' else ('blue', 'yellow'), 0, x, y) if False else \
                             RAMP['white' if u < 2 else ramp][3 if u < 2 else 2]
                     if upper and row >= 7 and ramp == 'blue' and sector % 2 == 0 and dm < 7:   # block flags of the blue ranks
+                        cell = None
                         c = RAMP['teal'][3] if (int(dm) + row) % 2 else RAMP['white'][3]
                 # the players' tunnels cut through the lower tier in the west and the east
                 if r < R_LOW and abs(y - cy) < 13:
+                    cell = None
                     if abs(y - cy) >= 10:
                         c = tn('white', 2.8 - (1.2 if y > cy else 0) - sh, x, y)   # side walls
                     else:
@@ -156,6 +168,9 @@ def bowl(im, cx, cy, rx, ry, live=False):
                         if abs(y - cy) < 1 and g < 0.8:
                             c = RAMP['cobble'][3] if x % 6 < 3 else c
                 im.p(x, y, c)
+                if crowd and cell:
+                    cells.setdefault(cell, []).append((x, y))
+                    cmeta[cell] = (ramp, sh, sector)
                 continue
             if r >= R_FLOOR:
                 # ───────────── barrier with advertising boards ─────────────
@@ -235,14 +250,6 @@ def bowl(im, cx, cy, rx, ry, live=False):
         for k in (2, 11, 20):
             rect(bx + k, by + 4, 2, 2, 'slate', 1.0)
 
-    def digits(x0, y0, n, col):
-        """A three-digit number in the 3x5 segment face."""
-        for i, ch in enumerate('%03d' % n):
-            for j, row in enumerate(FONT[ch]):
-                for q in range(3):
-                    if row[q] == '#':
-                        im.p(x0 + i * 4 + q, y0 + j, col)
-
     c0 = sx + SW // 2                                     # the centre line lies between c0 - 1 and c0
     SIDES = ((-1, 'teal', HP[0]), (1, 'pink', HP[1]))     # the left and the right player
 
@@ -264,11 +271,8 @@ def bowl(im, cx, cy, rx, ry, live=False):
             dx0 = bx + 9 if sgn < 0 else bx + 58
             tx = bx + 4 if sgn < 0 else bx + 72                           # the Hero's mark, purple like its zone
             rect(tx, yy, 2, 5, 'purple', 3.0)
-            digits(dx0, yy, hp[g], RAMP['gold'][3])
-            b0 = bx + 22 if sgn < 0 else bx + 42                          # HP bar in the side's colour
-            n = max(1, min(14, hp[g] * 14 // 450))
-            rect(b0, yy + 1, 14, 3, col, 0.0)
-            rect(b0 if sgn < 0 else b0 + 14 - n, yy + 1, n, 3, col, 3.0)
+            b0 = bx + 22 if sgn < 0 else bx + 42                          # the trough of the HP bar, in the side's colour
+            rect(b0, yy + 1, 14, 3, col, 0.0)                             # (the number and the bar itself: arena-board.js, see board())
 
     # ───────────── the duel stage: the Pixel Parties board, the two sides left and right ─────────────
     shadow(sx + 6, sy + SH + 7, SW, 4)
@@ -352,14 +356,6 @@ def bowl(im, cx, cy, rx, ry, live=False):
             rect(px0, py0, 9, 15, 'slate', 1.0)
             rect(px0 + (8 if sgn < 0 else 0), py0, 1, 15, col, 3.0 if live else 1.0)   # the display's upper edge, in the side's colour
             rect(px0 + 1, py0 + 1, 7, 13, 'dark', 0.0)
-            for i, ch in enumerate('%03d' % hp[g] if live else ''):
-                for j, row in enumerate(FONT[ch]):
-                    for q in range(3):
-                        if row[q] == '#':
-                            if sgn < 0:
-                                im.p(px0 + 2 + 4 - j, py0 + 2 + i * 4 + q, RAMP['gold'][3])
-                            else:
-                                im.p(px0 + 2 + j, py0 + 2 + (2 - i) * 4 + 2 - q, RAMP['gold'][3])
         # piles at the two ends of the outer column: Discard and Deleted, Deck and Potion deck
         for s, ramp, tp in ((0, 'slate', 'up'), (1, 'wood', None), (7, 'wood', 'down'), (8, 'teal', 'down')):
             zone(X(37), slot_y(s), ramp, tp, 'white' if s == 0 else None, top)
@@ -382,6 +378,8 @@ def bowl(im, cx, cy, rx, ry, live=False):
         rect(ox + 15, sy - 12, 3, 2, 'gold', 3.0)
         im.p(ox + 16, sy - 13, RAMP['gold'][3])
 
+    if crowd:
+        _crowd(im, cells, cmeta, stairs, cx, cy, rx, ry, rimshade)
     # ───────────── masts with lamps and speakers ─────────────
     for i, (mx, my) in enumerate(masts):
         for q in (range(-9, 10) if live else ()):         # glow round the lamp head, dithered (the floodlights are off while nobody plays)
@@ -401,36 +399,193 @@ def bowl(im, cx, cy, rx, ry, live=False):
         for k in range(4):
             rect(mx - 5 + k * 4, my - 37, 2, 3, 'yellow' if live else 'white', 3.0 if live else 0.0)
             im.p(mx - 5 + k * 4, my - 37, RAMP['white'][3 if live else 1])
+    import m3
+    if live and m3.PHASE >= 3:                            # dusk and night: what the floodlights reach keeps the day's colours
+        _flood(im, cx, cy, rx, ry)
 
 
-# ───────────── the arena while a duel is on ─────────────
-# big.arena() paints the stadium as it stands when nobody plays (bowl(live=False)): the scoreboard and the six HP displays dark,
-# every field of the board marked in its colour but empty, the floodlights off. The sprite LIVE is the same stadium while a
-# duel is on (cards, piles, HP values, lamps and their pools of light) - same size, anchor and shadow in every phase of the day,
-# because it goes through the same steps. A map state swaps the two:
-#   world.json  maps.<arena's map>.states = { FLAG: { drop: [[arena, x, y]], add: [[LIVE, x, y]], free: [], shut: [] } }   (academy/src/map-states.js)
-# Default (flag not set) = the empty arena. With S.flags[FLAG] set the duel is shown; nothing else changes (cells, door, spots).
-# Which point of the story sets the flag is decided elsewhere - by hand: ppMapStates.set('arena_live', true / false).
+# ───────────── the three arenas ─────────────
+# big.arena() paints the stadium in the state MODE names:
+#   'idle'   nobody plays (the sprite `arena`, the map's default): scoreboard and the six HP displays dark, every field of the
+#            board marked in its colour but empty, the floodlights off
+#   'live'   a duel is on (LIVE): cards, piles, lamps and their pools of light, the displays switched on - but without numbers
+#   'crowd'  the same before a full house (CROWD): spectators on every rank, flags, signs, stewards on the stairs
+# All three go through the same steps, so size, anchor and shadow are the same in every phase of the day. Map states swap them:
+#   world.json  maps.<arena's map>.states = { FLAG: { drop: [arena], add: [LIVE] }, FLAG_CROWD: { drop: [arena, LIVE], add: [CROWD] } }
+# (academy/src/map-states.js applies the set flags in this order, so the full house wins when both are set.)
+# Default (no flag) = the empty arena. Which point of the story sets a flag is decided elsewhere; by hand:
+# ppArena.live(true / false), ppArena.crowd(true / false)  (academy/src/arena-board.js).
+#
+# The HP numbers and bars are not in the sprites: arena-board.js draws them from the game's state (S.vars.arena) at the places
+# board() gives it (world.json  maps.<map>.arena), so the campaign can play a duel out on the displays.
+#
+# Floodlight at dusk and night: phases.py recolours the dusk and night sheets colour by colour and knows nothing of places. While
+# the lights are on, bowl() therefore writes every pixel they reach in a marked colour (blue channel with its lowest bit flipped,
+# a colour no ramp holds); phases.FLOOD turns the marked colours back into the day's colours instead of darkening them. Only the
+# dusk and night renders carry marks (m3.PHASE >= 3), the day sheets hold ramp colours alone.
 FLAG = 'arena_live'
+FLAG_CROWD = 'arena_crowd'
 LIVE = 'arena_live'
-NAMES = {LIVE}
-DUEL = False                                               # bowl() draws the duel when this is set (only while LIVE is rendered)
+CROWD = 'arena_crowd'
+NAMES = {LIVE}                                             # numbered where it always was
+NAMES2 = {CROWD}                                           # numbered last (export.py)
+MODE = 'idle'
+SIZE, CENTRE = (640, 452), (320, 196)                      # big.arena(): the canvas and the middle of the bowl
+
+
+def mark(c):
+    return (c[0], c[1], c[2] ^ 1)
+
+
+def flood_colours():
+    """marked colour -> the colour it shows under the floodlight (phases.py)."""
+    return {mark(tuple(c)): tuple(c) for k in RAMP for c in RAMP[k]}
+
+
+def _flood(im, cx, cy, rx, ry):
+    for y in range(im.h):
+        for x in range(im.w):
+            d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+            if d > 0.80 or (d > 0.70 and B4[y & 3][x & 3] < (d - 0.70) * 160):   # the light thins out towards the rim, dithered
+                continue
+            c = im.px[x, y]
+            if c[3]:
+                im.px[x, y] = (c[0], c[1], c[2] ^ 1, 255)
+
+
+SHIRTS = ('white', 'red', 'teal', 'pink', 'orange', 'purple', 'grass', 'cream', 'thatch', 'cobble', 'blue', 'slate')
+HAIR = (('dark', 2), ('wood', 1), ('wood', 2), ('thatch', 2), ('red', 0), ('white', 2), ('dark', 3), ('wood', 0))
+
+
+def _crowd(im, cells, cmeta, stairs, cx, cy, rx, ry, rimshade):
+    """A full house: one spectator to a seat (a few stay empty) - head and hair in the upper rows of the seat, the body below in
+    the block's colour in the fan blocks, mixed elsewhere; scarves, signs and flags held up; stewards on the stairs; people
+    on the concourse."""
+    for key in sorted(cells):
+        pts = cells[key]
+        upper, row, k = key
+        ramp, sh, sector = cmeta[key]
+        h1, h2, h3 = hsh(k, row, 91 + upper), hsh(k, row, 92 + upper), hsh(k, row, 93 + upper)
+        if len(pts) < 7 or h1 > 0.95:                     # a free seat now and then
+            continue
+        y0 = min(p[1] for p in pts)
+        xm = sum(p[0] for p in pts) / float(len(pts))
+        fan = ramp != 'blue'
+        if fan:
+            shirt = ramp if h2 < 0.80 else ('white' if ramp == 'red' else 'cream') if h2 < 0.93 else SHIRTS[int(h3 * len(SHIRTS))]
+        else:
+            shirt = 'blue' if h2 < 0.30 else SHIRTS[int(h3 * len(SHIRTS))]
+        hr, ht = HAIR[int(h3 * 977) % len(HAIR)]
+        skin = 1 + int(h2 * 991) % 3
+        for x, y in pts:
+            if y <= y0 + 1 and abs(x + 0.5 - xm) <= 1.3:  # the head: hair on top, the face under it
+                c = RAMP[hr][ht] if y == y0 else RAMP['skin'][max(0, skin - (1 if sh > 1 else 0))]
+            elif y > y0 + 1 or abs(x + 0.5 - xm) <= 2.4 and y == y0 + 1:   # shoulders and body
+                t = 2.3 - sh + (0.6 if x + 0.5 < xm else -0.5) - (0.5 if y > y0 + 3 else 0)
+                c = tn(shirt, t, x, y)
+                if fan and row % 3 == 1 and y == y0 + 2:  # scarves in the fan blocks
+                    c = RAMP['white'][3 if sh < 1 else 2]
+            else:
+                continue
+            im.p(x, y, c)
+        xi = int(xm)
+        if h1 < 0.05:                                     # a sign held up
+            for q in range(3):
+                for p_ in range(4):
+                    im.p(xi - 2 + p_, y0 - 3 + q, RAMP['white'][3] if (q, p_) != (1, 1) and (q, p_) != (1, 2) else RAMP[SHIRTS[1 + int(h3 * 5)]][2])
+        elif fan and h1 < 0.11 or h1 < 0.065:             # a flag on a stick
+            fc = ramp if fan else 'teal'
+            for q in range(5):
+                im.p(xi + 1, y0 - 1 - q, RAMP['wood'][3])
+            for q in range(3):
+                for p_ in range(4):
+                    im.p(xi + 2 + p_, y0 - 5 + q, RAMP[fc][3] if (p_ + q) % 3 else RAMP['white'][3])
+        elif h1 < 0.17:                                   # arms up
+            im.p(xi - 2, y0, RAMP['skin'][skin]); im.p(xi + 2, y0, RAMP['skin'][skin])
+    for key in sorted(stairs):                            # stewards in orange vests, every third step
+        upper, row, st = key
+        pts = stairs[key]
+        if (row + st) % 3 or len(pts) < 6:
+            continue
+        xm, ym = int(sum(p[0] for p in pts) / len(pts)), int(sum(p[1] for p in pts) / len(pts))
+        im.p(xm, ym - 2, RAMP['dark'][2]); im.p(xm + 1, ym - 2, RAMP['dark'][2])
+        im.p(xm, ym - 1, RAMP['skin'][2]); im.p(xm + 1, ym - 1, RAMP['skin'][1])
+        for q in range(2):
+            im.p(xm, ym + q, RAMP['orange'][2]); im.p(xm + 1, ym + q, RAMP['orange'][1])
+        im.p(xm, ym + 2, RAMP['dark'][1]); im.p(xm + 1, ym + 2, RAMP['dark'][1])
+    for i in range(190):                                  # people on the concourse
+        ang = hsh(i, 5, 71) * 2 * math.pi
+        r = R_LOW + (R_CONC - R_LOW) * (0.28 + 0.38 * hsh(i, 6, 72))
+        x, y = int(cx + rx * r * math.cos(ang)), int(cy + ry * r * math.sin(ang))
+        if abs(y - cy) < 14:
+            continue
+        sh = rimshade(x, y)
+        shirt = SHIRTS[int(hsh(i, 7, 73) * len(SHIRTS))]
+        hr, ht = HAIR[i % len(HAIR)]
+        im.p(x, y - 4, RAMP[hr][ht]); im.p(x + 1, y - 4, RAMP[hr][ht])
+        im.p(x, y - 3, RAMP['skin'][2 if sh < 1 else 1]); im.p(x + 1, y - 3, RAMP['skin'][1])
+        for q in (2, 1):
+            im.p(x, y - q, tn(shirt, 2.6 - sh, x, y)); im.p(x + 1, y - q, tn(shirt, 1.6 - sh, x, y))
+        im.p(x, y, RAMP['dark'][2]); im.p(x + 1, y, RAMP['dark'][1])
+        if (x + y) % 2 == 0:
+            im.p(x + 2, y, RAMP['dark'][1])               # a scrap of shadow
 
 
 def register(reg):
-    global DUEL
+    global MODE
     import big
-    DUEL = True
-    try:
-        reg(LIVE, big.arena(), (0, 0), door=True)
-    finally:
-        DUEL = False
+    for name, mode in ((LIVE, 'live'), (CROWD, 'crowd')):
+        MODE = mode
+        try:
+            reg(name, big.arena(), (0, 0), door=True)
+        finally:
+            MODE = 'idle'
 
 
 def states(M, ometa):
-    """The map state of the arena's map (export.py): the arena with a duel on in place of the empty one."""
+    """The map states of the arena's map (export.py). Order matters: map-states.js applies the set flags in this order."""
     ar = [o for o in M['objs'] if o[0] == 'arena']
-    if not ar or LIVE not in ometa:
+    if not ar or LIVE not in ometa or CROWD not in ometa:
         return None
-    assert ometa['arena'][2:4] == ometa[LIVE][2:4] and ometa['arena'][8] == ometa[LIVE][8], (ometa['arena'], ometa[LIVE])
-    return {FLAG: {'drop': [tuple(ar[0][:3])], 'add': [(LIVE, ar[0][1], ar[0][2])], 'free': [], 'shut': []}}
+    for n in (LIVE, CROWD):
+        assert ometa['arena'][2:4] == ometa[n][2:4] and ometa['arena'][8] == ometa[n][8], (ometa['arena'], ometa[n])
+    a = tuple(ar[0][:3])
+    return {FLAG: {'drop': [a], 'add': [(LIVE, a[1], a[2])], 'free': [], 'shut': []},
+            FLAG_CROWD: {'drop': [a, (LIVE, a[1], a[2])], 'add': [(CROWD, a[1], a[2])], 'free': [], 'shut': []}}
+
+
+def board():
+    """Where arena-board.js writes the HP of the six Heroes (world.json  maps.<map>.arena). All places in pixels of
+    big.arena()'s canvas. The sprite's shadow widens that canvas differently in every phase and the atlas keeps the anchor in
+    the middle, so the script places them from the anchor: canvas x = `ax` sits on the sprite's anchor (rows are unchanged).
+      ax       the canvas column that lies on the sprite's anchor
+      sprites  names of the sprites that carry the switched-on displays
+      flags    the story flags of the two states: [a duel is on, a full house]
+      hp       the values a new game starts with, [left side, right side], three Heroes each (top to bottom)
+      font     the digits, 3 x 5, rows of '#'
+      big      per side, per Hero: [x, y] of the first digit on the scoreboard (digits 4 px apart, upright)
+      bar      per side, per Hero: [x, y, w, h, from] the HP bar's trough; from 0: fills from the left, 1: from the right
+      small    per side, per Hero: [x, y, turn] the 5 x 11 field of the display on the stage; turn 1: digits turned clockwise
+               and running down, -1: counter-clockwise and running up
+      zone     per side, per Hero: [x, y, w, h] the Hero's Zone on the board (crossed out at 0 HP)
+      col      on: digits; off: digits of a Hero at 0; bar: per side; out: the cross over a defeated Hero"""
+    cx, cy = CENTRE
+    sx, sy = cx - SW // 2, cy - 40
+    c0 = sx + SW // 2
+    bx, by = c0 - 39, sy - 42
+    slot_y = lambda s_: sy + 5 + s_ * 7 + (s_ // 3) * 3
+    side = lambda L, R: [L, R]
+    return {'sprites': [LIVE, CROWD], 'flags': [FLAG, FLAG_CROWD], 'ax': cx, 'hp': [list(HP[0]), list(HP[1])], 'font': {k: list(v) for k, v in FONT.items()},
+            'big': side([[bx + 9, by + 4 + g * 7] for g in range(3)], [[bx + 58, by + 4 + g * 7] for g in range(3)]),
+            'bar': side([[bx + 22, by + 5 + g * 7, 14, 3, 0] for g in range(3)], [[bx + 42, by + 5 + g * 7, 14, 3, 1] for g in range(3)]),
+            'small': side([[c0 - 57 + 2, slot_y(g * 3) + 4, 1] for g in range(3)], [[c0 + 48 + 2, slot_y(g * 3) + 4, -1] for g in range(3)]),
+            'zone': side([[c0 - 14, slot_y(g * 3 + 1), 8, 6] for g in range(3)], [[c0 + 6, slot_y(g * 3 + 1), 8, 6] for g in range(3)]),
+            'col': {'on': list(RAMP['gold'][3]), 'off': list(RAMP['gold'][0]), 'bar': [list(RAMP['teal'][3]), list(RAMP['pink'][3])],
+                    'out': list(RAMP['dark'][0])}}
+
+
+def export(maps, ni):
+    """export.py: the display places go to the map the arena stands on."""
+    for M in maps.values():
+        if any(o[0] == ni['arena'] for o in M.get('objs', ())):
+            M['arena'] = board()

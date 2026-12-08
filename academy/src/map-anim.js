@@ -499,6 +499,7 @@
     }
   }
 
+  const HOOKS = [];
   // ───────── Anbindung an die Engine ─────────
   // create({ D, T, minutes }) → { enter(A), obj(g, o, m, img, cam, time, tone, windy), flat(…), over(…) }
   function create(o) {
@@ -515,7 +516,8 @@
       for (const q of e) (KIND[q[0]].over || (m && m[6]) ? over : own).push(q);
       overOf[i] = over.length ? over : null;
       const pk = DAY && D.fxCols ? pxKind(n) : null;
-      return (fxOf[i] = CLOCK[n] || POLE[n] || own.length || n === 'fountain' || pk ? { clock: CLOCK[n] || null, pole: POLE[n] || null, own, fount: n === 'fountain', pk, i, ember: pk === 'open' && !EMIT[n] && PX_EMBER.test(n) } : null);
+      let hook = null; for (const h of HOOKS) { hook = h(D, n); if (hook) break; }   // eigene Zeichner je Sprite (z. B. arena-board.js)
+      return (fxOf[i] = CLOCK[n] || POLE[n] || own.length || n === 'fountain' || pk || hook ? { hook, clock: CLOCK[n] || null, pole: POLE[n] || null, own, fount: n === 'fountain', pk, i, ember: pk === 'open' && !EMIT[n] && PX_EMBER.test(n) } : null);
     }
     let cur = null;                                    // die Karte, auf der wir stehen: { over: [[x, y, Quelle, seed]], wake }
     function enter(A) {
@@ -578,6 +580,7 @@
       obj(g, ob, m, img, cam, time, tone, windy) {
         const fx = look(ob[0]); if (!fx) return;
         const bx = ob[1] - cam.x, by = ob[2] - cam.y;
+        if (fx.hook) fx.hook(g, ob, m, bx - m[8], by - m[3], time, tone);   // linke obere Ecke des Sprites auf der Leinwand
         if (fx.fount) drawFountain(g, bx, by, time, tone, (ob[1] * 7 + ob[2]) % 40);
         if (fx.clock) drawClock(g, fx.clock, img, m[0] + m[8], m[1] + m[3], bx, by, minutes(), time);
         if (fx.pole) drawPole(g, fx.pole, m, img, bx, by, time);
@@ -601,5 +604,7 @@
       }
     };
   }
-  window.ppMapAnim = { create, KIND, EMIT, CLOCK, emit };
+  // hook(fn): fn(D, Spritename) → Zeichner (g, ob, m, links, oben, time, tone) oder null; er läuft direkt nach dem Sprite, also in
+  // dessen Tiefenordnung, auch im Kartenbild für Gesprächs-Hintergründe. Vor dem Start der Karte anmelden (Skript nach diesem laden).
+  window.ppMapAnim = { create, KIND, EMIT, CLOCK, emit, hook: (fn) => { HOOKS.push(fn); } };
 })();

@@ -15,6 +15,9 @@ PAL = ['day', 'day', 'day', 'dusk', 'night']
 EMIT = set(tuple(c) for k in ('lava', 'yellow') for c in RAMP[k]) | set(tuple(c) for c in RAMP['gold'][2:]) | {tuple(RAMP['orange'][3])}
 GLASS = [tuple(c) for c in RAMP['glass']]
 LIT = {'night': [(122, 90, 28), (220, 176, 64), (246, 220, 120), (255, 242, 176)], 'dusk': [None, None, (246, 200, 110), (255, 236, 170)]}
+import w7_arena as _w7a
+FLOOD = _w7a.flood_colours()                              # marked colours of what the arena's floodlights reach: they keep the day's colour
+assert not (set(FLOOD) & set(tuple(c) for k in RAMP for c in RAMP[k]))
 
 
 def shade(c, pal):
@@ -23,6 +26,8 @@ def shade(c, pal):
         return c
     if c in GLASS and LIT[pal][GLASS.index(c)]:
         return LIT[pal][GLASS.index(c)]
+    if c in FLOOD:
+        return FLOOD[c]
     if c in EMIT:
         return c
     if pal == 'dusk':
