@@ -162,6 +162,8 @@
   // ── Deckbau im Editor des Spiels ──
   async function gameEditor() {
     if (!S) return;
+    // Während der Town Rally ersetzen Rallye-Deck und Rallye-Sammlung das eigene Deck und die Sammlung (97-rally.js RL.edit)
+    try { const RL = STORY.rally; if (RL && RL.live && RL.live(S) && RL.edit) { await RL.edit(); return; } } catch (e) { console.warn('[Rallye] Deck', e); }
     if (window.PPCards) { try { await window.PPCards.load(); window.PPCards.ensure(); } catch (e) {} }
     const d = S.deck || { heroes: [], main: {}, potions: {} };
     const list = (o) => { const out = []; for (const [n, k] of Object.entries(o || {})) for (let i = 0; i < k; i++) out.push(n); return out; };
@@ -180,6 +182,13 @@
     custom = { last: null, res };
     send({ type: 'deck_edit', decks: [JSON.parse(JSON.stringify(deck))], activeId: deck.id, owned: JSON.parse(JSON.stringify(owned || {})), rarPref: {}, deck: { name: deck.name, heroes: deck.heroes || [], mainDeck: [], potionDeck: [] }, collection: {} });
   });
+  // Escape im Deck-Builder: Der Builder liegt im Fenster des Spiels, der Fokus bleibt aber oft im iframe der Academy (dort wurde
+  // „Cards“ angeklickt). Solange ein Deckbau offen ist, geht Escape deshalb an das Spiel (app-academy.jsx: deck_key) statt an die Academy.
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || (!deckWaiter && !custom)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    send({ type: 'deck_key', key: 'Escape' });
+  }, true);
   const deckBtn = $('bDeck'); if (deckBtn) deckBtn.onclick = () => { gameEditor(); };
   window.deckPanel = () => { gameEditor(); };
   const deckForServer = (over) => {
