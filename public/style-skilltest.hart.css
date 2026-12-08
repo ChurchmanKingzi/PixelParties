@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN d3e13b410a66ab6c — ERZEUGT von scripts/hart/build-css.js aus style-skilltest.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN d6179062ccc29425 — ERZEUGT von scripts/hart/build-css.js aus style-skilltest.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 /* ═══════════════════════════════════════════════════════════
    SKILL TEST — Vorbereitung (Heimbasis, Recycler, Ready)
@@ -170,7 +170,8 @@
 .st-menu { position: fixed; transform: translateX(-50%); background: var(--bg2); border: 1px solid var(--bg4); padding: 6px; border-radius: 6px; box-shadow: rgb(0, 0, 0) 0px 6px 0px 0px; }
 
 /* Tooltip-Spalte rechts (wie im Puzzle-Editor) */
-.st-prep .board-tooltip { position: fixed; right: 8px; top: 70px; width: 270px; z-index: 50; pointer-events: none; }
+/* Al 8.12.: so breit wie im Duell und im Puzzle-Editor (360 px statt 270 px) — die Karte im Tooltip war sonst deutlich kleiner; auf schmalen Fenstern höchstens ein Drittel. */
+.st-prep .board-tooltip { position: fixed; right: 8px; top: 70px; width: min(360px, 33vw); z-index: 50; pointer-events: none; }
 .st-prep .board-tooltip:empty { display: none; }
 
 /* ── Kampf: Turn-Panel (ersetzt den Phasen-Tracker) ─────────────────── */
