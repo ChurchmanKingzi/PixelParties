@@ -68,11 +68,11 @@ const sfxS = (n, v, d) => { try { if (d) setTimeout(() => { try { sfx(n, v); } c
 // ═══════════ Teamnamen (gelost, aus dem Hummerkorb) ═══════════
 RL.FISH = { rowan: "Herrings", inya: "Gulls", gideon: "Eels", magnus: "Marlins", georgie: "Crabs", jessica: "Oysters",
   branden: "Sprats", fiona: "Squids", tobias: "Groupers", sammy: "Anchovies", maisie: "Lobsters", rana: "Urchins" };
-// Tafel: Fischname, dazu die Vornamen der Leute, die Rowan kennt
+// Tafel: Fischname, dazu die Vornamen aller drei
 RL.teamLabel = (k) => { const t = RL.TEAMS[k]; if (!t) return k; const s = (typeof S !== "undefined" && S) || null;
   if (k === "rowan") return "The Herrings · " + ((s && s.vars && s.vars.pn) || "Rowan") + ", Victoria, Ashton";
-  const known = (t.members || []).filter(id => met(s, id)).map(first);
-  return "The " + RL.FISH[k] + (known.length ? " · " + known.join(", ") : ""); };
+  // alle drei: der Bürgermeister hat bei der Auslosung jeden Namen laut verlesen (Spielgestalter 8.12.2026)
+  return "The " + RL.FISH[k] + " · " + (t.members || []).map(first).join(", "); };
 RL.FIRST_YEARS = [].concat(...Object.values(RL.TEAMS).map(t => t.members || [])).concat(["tomi", "freddie"]).filter(id => id !== "rowan");
 
 // ═══════════ Plätze der Teams ═══════════
@@ -104,8 +104,49 @@ for (const [k, key] of Object.entries(STILL)) putTeam(k, key, (s) => RL.on(s), "
 RL.npc("tomi", "w_market", ["market", 30, 23], "rl_tomi", (s) => RL.on(s));
 RL.npc("petra", "w_market", ["market", 26, 23], "rl_petra", (s) => RL.on(s));
 RL.npc("augustin", "w_market", ["market", 47, 23], "rl_mayor", (s) => RL.on(s));
-RL.SPOTS.push(() => { try { if (!RL.on(S)) return []; } catch (e) { return []; }
-  return [{ id: "rl:board", label: "The rally scoreboard", map: "market", tx: 29, ty: 22, act: () => RL.board() }]; });
+// ═══════════ Die Rallye-Tafel auf dem Market Square (Sprite) ═══════════
+// Tomis Tafel steht während der Rallye und am Abend danach (Endstand) vor dem Uhrturm, Kacheln 27–28 in Reihe 21; davor, auf
+// Kachel 28/22, liest man sie (Stelle unten). Gezeichnet wie die Ladder-Tafel auf dem Quad (50-orientation.js): kleine Leinwand,
+// Tag- und Nachtfassung, Farben aus der Palette. Ein- und ausgeblendet über map-states.js (Kartenzustand „rl_board“ der Karte
+// market): das Flag rl_board folgt dem Rallye-Zustand (BOARD_UP), auch bei Spielständen aus der Zeit vor der Tafel.
+const BOARD_UP = (s) => !!s && (RL.live(s) || (RL.done(s) && s.day === RL.DAY));
+const RB_DAY = { k: "#12101f", W: "#6e4421", w: "#3a2412", l: "#9d612f", s: "#1a4128", d: "#0f2412", c: "#e6e6e6", a: "#a8a8a8", y: "#ffd966" };
+const RB_NIGHT = { k: "#170b28", W: "#393123", w: "#170b28", l: "#4a2a10", s: "#0f2412", d: "#12101f", c: "#7e7d9b", a: "#3e3e51", y: "#686868" };
+const RB_ROWS = [[5, 3], [4, 2], [6, 4], [3, 1], [5, 2], [4, 0]];   // je Zeile: Länge des Teamnamens, ausgefüllte Murmelkreise
+const boardCanvas = (night) => {
+  const c = document.createElement("canvas"); c.width = 32; c.height = 50; c.setAttribute("data-pp-px", "aus");
+  const g = c.getContext("2d"), C = night ? RB_NIGHT : RB_DAY, p = (x, y, w, h, k) => { g.fillStyle = C[k]; g.fillRect(x, y, w, h); };
+  p(3, 40, 3, 10, "k"); p(4, 40, 1, 9, "W"); p(26, 40, 3, 10, "k"); p(27, 40, 1, 9, "W");                     // Beine
+  p(0, 0, 32, 41, "k"); p(1, 1, 30, 39, "W"); p(1, 1, 30, 1, "l"); p(1, 1, 1, 39, "l"); p(30, 2, 1, 38, "w"); p(2, 39, 29, 1, "w");   // Rahmen
+  p(3, 3, 26, 32, "s"); p(3, 3, 26, 1, "d"); p(3, 3, 1, 32, "d");                                              // Schiefer
+  p(6, 5, 4, 1, "y"); p(11, 5, 6, 1, "y"); p(18, 5, 7, 1, "y"); p(5, 7, 22, 1, "a");                          // Überschrift, Strich
+  RB_ROWS.forEach(([n, full], i) => { const y = 10 + i * 4; p(5, y, n, 1, "c");                               // Teamname
+    for (let j = 0; j < 5; j++) { const x = 12 + j * 3; p(x, y - 1, 2, 2, j < full ? "c" : "a"); if (j >= full) p(x, y - 1, 1, 1, "s"); } });   // Murmelkreise
+  p(3, 35, 26, 1, "l"); p(3, 36, 26, 1, "w"); p(20, 34, 3, 1, "c");                                            // Kreideleiste, Kreide
+  return c;
+};
+if (typeof window !== "undefined" && typeof document !== "undefined") {
+  window.ppWorldPatches = window.ppWorldPatches || [];
+  window.ppWorldPatches.push((D) => {
+    const m = D && D.maps && D.maps.market;
+    if (!m || !D.names || !D.ometa || D.__rallyBoard || !Array.isArray(m.objs)) return D; D.__rallyBoard = true;
+    const i = D.names.length; D.names.push("rally_board");
+    D.ometa.push([0, 0, 32, 50, 2, 1, 0, 0, 16, null, null, boardCanvas(false)]);
+    if (D.ometaP && D.ometaP[4]) D.ometaP[4][i] = [0, 0, 32, 50, 2, 1, 0, 0, 16, null, null, boardCanvas(true)];
+    m.states = m.states || {};
+    m.states.rl_board = { drop: [], add: [[i, 28 * 16, 22 * 16]], free: [], shut: [[27, 21], [28, 21]] };
+    return D;
+  });
+  // Flag nachziehen (map-states.js vergleicht die Flags zweimal je Sekunde)
+  setInterval(() => { try { if (typeof S === "undefined" || !S || !S.flags) return; const want = BOARD_UP(S);
+    if (want && !S.flags.rl_board) S.flags.rl_board = true; else if (!want && S.flags.rl_board) delete S.flags.rl_board; } catch (e) {} }, 500);
+}
+// Tafel lesen: während der Rallye der Zwischenstand (RL.SPOTS, nur solange RL.on), am Abend danach der Endstand
+RL.SPOTS.push(() => [{ id: "rl:board", label: "The rally scoreboard", map: "market", tx: 28, ty: 22, act: () => RL.board() }]);
+if (typeof window !== "undefined") { window.ppSpotProviders = window.ppSpotProviders || [];
+  window.ppSpotProviders.push(() => { let s = null; try { s = S; } catch (e) { return []; }
+    if (!s || !RL.done(s) || s.day !== RL.DAY) return [];
+    return [{ id: "rl:board_final", label: "The rally scoreboard: final times", map: "market", tx: 28, ty: 22, act: () => { try { RL.FX["rl:final"](); } catch (e) {} } }]; }); }
 
 // ═══════════ Während der Rallye: andere Plätze der First-Years ruhen, kein anderes Ereignis, nur die Stadt ═══════════
 const FY = new Set(RL.FIRST_YEARS);
@@ -482,7 +523,12 @@ scene("rl_tm_gideon", { steps: [
   X((s) => AT(3)(s) && AUCLOST(s), LI("\"Never pay more than a thing's worth. You didn't. Neither did I. Somebody else did.\"")),
   X((s) => AT(3)(s) && !AUC(s).done, LI("\"The auction's at six. I've priced the marble.\" She taps the clipboard. \"I'm not telling you the number.\"")),
   X(AT(4), NO("\"The girl in the big jacket. Nell. She hides in plain sight and the whole street knows where. They tell you if you ask nicely. Regulation nothing. Manners.\"")),
-  X((s) => !(s.vars || {}).rl_noor_tok, NO("\"Oh!\" She bends and picks something out of the gutter at your feet: a brass token with the town crest. \"Regulation seven. Found on the ground, by your team's feet, while I was talking to your team.\" She frowns at it. \"It's yours. I'm almost certain.\"")),
+  // Regel sieben: Wer den Token zuerst sieht, dem gehört er. Rowan sieht ihn, Noor hält sich selbst gegen ihr Team an die Regel
+  X((s) => !(s.vars || {}).rl_noor_tok, N("Something glints in the gutter by your shoe: a brass token with the town crest. You see it first. Noor sees you see it.")),
+  X((s) => !(s.vars || {}).rl_noor_tok, NO("\"Regulation seven!\" She points at the token, then at you. \"Found on the ground, by you. I watched you find it.\" She sounds delighted. \"It's yours. Those are the rules.\"")),
+  X((s) => !(s.vars || {}).rl_noor_tok, GI("\"Noor.\" A short pause. \"It was by your foot as well.\"")),
+  X((s) => !(s.vars || {}).rl_noor_tok, NO("\"Regulation seven doesn't care about feet, Gideon. It cares about finding.\"")),
+  X((s) => !(s.vars || {}).rl_noor_tok, N("You pick it up. Gideon writes something in his notebook and underlines it twice.")),
   X((s) => !(s.vars || {}).rl_noor_tok, RL.TOKENS(1, "Noor's regulation seven")),
   X((s) => !(s.vars || {}).rl_noor_tok, { set: { rl_noor_tok: 1 } }),
   COUNT("gideon", "gideon", (t, m) => "\"We have " + WORD(t) + ". You have " + WORD(m) + ".\" He writes both numbers down. \"" + (t > m ? "Interesting." : t === m ? "Even. For now." : "How resourceful.") + "\""),

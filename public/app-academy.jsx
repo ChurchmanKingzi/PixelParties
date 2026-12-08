@@ -238,6 +238,7 @@ function AcademyScreen() {
   const pendingStartRef = useRef(null);             // Duell-Anfrage, die nach dem Zulaufen der Blöcke abgeschickt wird
   const [booster, setBooster] = useState(null);     // { packs, boosters } während ein Kampagnen-Booster geöffnet wird
   const [deckEdit, setDeckEdit] = useState(null);   // { deck, collection } solange der Deck-Editor offen ist
+  const deckBoxRef = useRef(null);                  // Hülle des Deck-Builders: bekommt beim Öffnen den Tastaturfokus (Escape)
   const [stRoom, setStRoom] = useState(null);       // Skill-Test-Runde (Kartenclub): der Raum (sanitizeRoom) von room_joined bis zum Ende
   const stRoomRef = useRef(null);
   const saveRef = useRef({ busy: false, next: null });   // Autosave am Account: höchstens eine Anfrage gleichzeitig
@@ -316,6 +317,10 @@ function AcademyScreen() {
           setBooster({ boosters: bl || { packs: [] }, packs: [{ id: 'academy-' + Date.now(), packId: pk ? pk.id : 'academy', variantId: v ? v.id : null, cards, sold: -1, source: 'academy' }] });
         };
         if (window.ppBoosterApi) window.ppBoosterApi.list().then(r => show(r.ok ? r.data : null)).catch(() => show(null)); else show(null);
+      } else if (m.type === 'deck_key' && m.key === 'Escape') {
+        // Escape, das im iframe der Academy gedrückt wurde, während der Deck-Builder offen ist (game-bridge.js): wie eine Taste
+        // im Spielfenster behandeln. Der Builder (app-deckbuilder.jsx) hört auf keydown am window und schließt bzw. fragt nach.
+        try { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true })); } catch (er) {}
       } else if (m.type === 'deck_edit' && Array.isArray(m.decks) && m.owned && typeof m.owned === 'object' && window.DeckBuilder) {
         // Der Deck-Builder des Spiels im Kampagnen-Modus (app-deckbuilder.jsx, ppAcadDeckApi): nur Rowans Sammlung, nur die
         // Kampagnen-Decks aus dem Spielstand der Academy (nie die Decks des Kontos). Jede gespeicherte Änderung geht sofort als
@@ -454,6 +459,16 @@ function AcademyScreen() {
     setBgmMode(satz ? 'battle:' + satz : duelState.cpuBgm ? 'battle:' + duelState.cpuBgm : 'battle');
   }, [duelState, setBgmMode]);
 
+  // Deck-Builder offen: Fokus aus dem iframe holen, damit Escape und Tastatur beim Builder ankommen; danach zurück an die Academy.
+  useEffect(() => {
+    if (deckEdit) {
+      const t = setTimeout(() => { try { if (frameRef.current) frameRef.current.blur(); if (deckBoxRef.current) deckBoxRef.current.focus({ preventScroll: true }); } catch (e) {} }, 30);
+      return () => clearTimeout(t);
+    }
+    const t = setTimeout(() => { try { frameRef.current && frameRef.current.focus(); } catch (e) {} }, 50);
+    return () => clearTimeout(t);
+  }, [deckEdit]);
+
   // Testtasten im Duell: 1 = Sieg, 0 = Niederlage (serverseitig nur in Kampagnen-Räumen).
   useEffect(() => {
     if (!duelState) return;
@@ -538,7 +553,7 @@ function AcademyScreen() {
           onClaimed={() => {}} local={{ onAdd: () => { setBooster(null); post({ type: 'booster_done' }); } }} />
       )}
       {deckEdit && deckEdit.builder && window.DeckBuilder && !duelState && (
-        <div className="academy-deckbuilder" style={{ position: 'fixed', inset: 0, zIndex: 45, background: 'var(--bg)' }}>
+        <div className="academy-deckbuilder" ref={deckBoxRef} tabIndex={-1} style={{ position: 'fixed', inset: 0, zIndex: 45, background: 'var(--bg)', outline: 'none' }}>
           <window.DeckBuilder key={deckEdit.key} campaign={{
             decks: deckEdit.decks,
             owned: deckEdit.owned,
@@ -553,7 +568,7 @@ function AcademyScreen() {
         </div>
       )}
       {deckEdit && !deckEdit.builder && window.CampaignDeckEditor && !duelState && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 45 }}>
+        <div ref={deckBoxRef} tabIndex={-1} style={{ position: 'fixed', inset: 0, zIndex: 45, outline: 'none' }}>
         <window.CampaignDeckEditor
           state={deckEdit}
           onClose={() => { if (window.playSFX) window.playSFX('ui_click'); setDeckEdit(null); post({ type: 'deck_closed' }); }}

@@ -471,8 +471,9 @@
     else { const g = cv.getContext('2d'); for (let y = 0; y < 51 * k; y += 4) for (let x = 0; x < 76 * k; x += 4) { g.fillStyle = ((x + y) / 4) % 2 ? '#291f3d' : '#1a1a2e'; g.fillRect(x, y, 4, 4); } }
     return cv;
   };
-  io.revealCards = async (list) => { ensure(); await load(); for (const [n, k, r] of list) {
-    const t = toast('up', 'Card received', esc(n) + (r && r !== 'common' ? ' · ' + esc(LABEL[r] || r) : '') + (k > 1 ? ' ×' + k : ''));
+  // Eintrag [Name, Anzahl, Seltenheit, o]: o.head / o.body ersetzen Überschrift und Zeile („Card received“, Name), z. B. bei Tauschgeschäften
+  io.revealCards = async (list) => { ensure(); await load(); for (const [n, k, r, o] of list) {
+    const t = toast('up', (o && o.head) || 'Card received', (o && o.body != null) ? esc(o.body) : esc(n) + (r && r !== 'common' ? ' · ' + esc(LABEL[r] || r) : '') + (k > 1 ? ' ×' + k : ''));
     // Die Kartenbilder des Spiels gibt es nicht als Dateien: der Karten-Shim des HAUPTFENSTERS fängt `/cards/…`-Quellen ab und lässt die
     // Karte zeichnen. Ein <img> dieses iframes sieht den Shim nicht (eigener Prototyp) und bekäme nur einen 404 — darum das Bild mit dem
     // `Image` des Hauptfensters anfordern und das fertige Bild auf eine eigene Leinwand kopieren (der Blob im Shim-Cache kann später verfallen).
