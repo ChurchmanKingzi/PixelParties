@@ -116,7 +116,8 @@ const LN = () => (S && S.vars && S.vars.pl) || 'Vance';
 // [[id|Beschreibung]] in Texten und Antworten: der Name, sobald Rowan die Figur kennt (met_id), sonst die Beschreibung
 function knownRef(s){ return String(s).replace(/\[\[([a-z_]+)\|([^\]]+)\]\]/g, (m, id, d) => named(id) ? (STAFF_TITLE.test(castName(id) || '') ? tagName(id) : callName(id)) : d); }
 // Rufname: der Spitzname in Anführungszeichen, falls der volle Name einen hat (Winifred "Freddie" Camara → Freddie), sonst der Vorname
-function callName(id){ const n = shownName(id) || '', q = /"([^"]+)"/.exec(n); return q ? q[1] : n.split(' ')[0]; }
+// Erwachsene mit Titel (Prof. Helical, Mr. Grieve, Old Tamsin): ganzer Name, sonst bliebe nur „Prof.“ stehen
+function callName(id){ const n = shownName(id) || '', q = /"([^"]+)"/.exec(n); return q ? q[1] : STAFF_TITLE.test(n) ? n : n.split(' ')[0]; }
 function sub(s){
   if (s == null) return s;
   if (typeof s === 'string' && s.indexOf('[[') >= 0) s = knownRef(s);
@@ -443,7 +444,7 @@ async function choose(c){
   return new Promise(res => {
     const box = $('choices'); box.innerHTML = ''; review = null; speakerId = null; renderConv(); affNow = {};
     clearInterval(typeTimer); typingDone = true;
-    c.options.forEach((o, i) => { const b = document.createElement('button'); const who = (o.who || []).filter(met).map(w => shownName(w).split(' ')[0]); b.innerHTML = renderSegs(parseInline(sub(o.text)), 9999) + ((o.hint || who.length) ? '<small>' + esc((who.length ? 'with ' + who.join(', ') : '') + (who.length && o.hint ? ' · ' : '') + (o.hint || '')) + '</small>' : ''); b.onclick = (e) => { e.stopPropagation(); unlockAudio(); sfx('ui_click', .4); box.innerHTML = ''; res(i); }; box.appendChild(b); });
+    c.options.forEach((o, i) => { const b = document.createElement('button'); const who = (o.who || []).filter(met).map(w => callName(w)); b.innerHTML = renderSegs(parseInline(sub(o.text)), 9999) + ((o.hint || who.length) ? '<small>' + esc((who.length ? 'with ' + who.join(', ') : '') + (who.length && o.hint ? ' · ' : '') + (o.hint || '')) + '</small>' : ''); b.onclick = (e) => { e.stopPropagation(); unlockAudio(); sfx('ui_click', .4); box.innerHTML = ''; res(i); }; box.appendChild(b); });
     $('more').hidden = true; $('choices').hidden = false; $('choices').scrollTop = 0; $('box').classList.add('choosing', 'picklive'); $('bPresent').hidden = true; $('review').hidden = true; $('bBack').disabled = hist.length < 1;
   });
 }
@@ -1017,6 +1018,7 @@ const CUT = {
   async walk(moves, o){ if (!this.on) return; await this.map(); return CMAP.cutWalk(moves, o); },
   async group(ids, to, o){ if (!this.on) return; if (!(o && o.instant)) await this.map(); return CMAP.cutGroup(ids, to, o); },
   async cam(t, o){ if (!this.on) return; await this.map(); return CMAP.cutCam(t, o); },
+  anchor(id){ if (this.on) CMAP.cutAnchor(id); },
   place(list){ if (this.on) CMAP.cutPlace(list); },
   face(id, f){ if (this.on) CMAP.cutFace(id, f); },
   where(id){ return this.on ? CMAP.cutWhere(id) : null; },

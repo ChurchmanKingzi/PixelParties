@@ -17,6 +17,39 @@ const N = (text, o) => Object.assign({ text }, o || {});
 const AFF_ = (id, n) => (s) => AFFD(s, id) >= n;
 const SWEET = (s) => ((s.items || {})["Coconut Rolls"] || 0) + ((s.items || {})["Ginger Biscuits"] || 0) + ((s.items || {})["Pastry"] || 0) > 0;
 const TAKE_SWEET = { run: (s) => { for (const k of ["Coconut Rolls", "Ginger Biscuits", "Pastry"]) if ((s.items[k] || 0) > 0) { s.items[k]--; if (!s.items[k]) delete s.items[k]; return; } } };
+// ── Ortsfassungen (99-talk-route.js; Spielgestalter: an jedem neuen Ort ein eigener Dialog) ──
+// T.placeTalk(id, lid, o): talk_<id>_day2@<lid> nach dem Gerüst von TALK (94-town-0.js). Kennenlernen, Themenmenü und Smalltalk sind
+// DIESELBEN Schritt-Objekte wie in der Grundfassung (Themen, die 96-*.js später per WK.topic einhängen, erscheinen so auch hier).
+// Neu je Ort: o.intro (erster Besuch hier, Figur schon bekannt), o.main (Hauptteil mit Auswahl; nach dem Kennenlernen direkt),
+// Flag talk_<id>_day2@<lid>_seen, danach o.hello [{ w?, n?, t? }] (erste passende) statt der Begrüßung der Grundfassung.
+// Wie die Grundfassung gilt die Ortsfassung in allen späteren Stufen (Stadtfiguren haben nur day2): Texte ohne Tagesbezug.
+// Heimatort der Grundfassung: STORY.talkHome.<id>_day2 (vor dem Aufruf eintragen). Genutzt auch von 94-town-c.js und 96-outer.js.
+T.placeTalk = (id, lid, o) => {
+  const base = STORY.scenes["talk_" + id + "_day2"]; if (!base) { console.warn("[town] keine Grundfassung für", id); return; }
+  const st = base.steps, iK = st.findIndex(x => x && x.label === "known"), iM = st.findIndex(x => x && x.label === "menu");
+  if (iK < 2 || iM < iK || !st[iK - 1] || st[iK - 1].jump !== "menu") { console.warn("[town] Gerüst unbekannt bei", id); return; }
+  const SEEN = "talk_" + id + "_day2@" + lid + "_seen";
+  const hi = (s) => (o.hello || []).find(h => { try { return !h.w || !!h.w(s); } catch (e) { return false; } }) || null;
+  const v = (x, s) => typeof x === "function" ? x(s) : x;
+  scene("talk_" + id + "_day2@" + lid, { steps: [
+    st[0],
+    { when: F("met_" + id), jump: "known" },
+    ...st.slice(2, iK - 1),
+    { jump: "here" },
+    { label: "known" },
+    { when: F(SEEN), jump: "back" },
+    ...(o.intro || []),
+    { label: "here" },
+    ...(o.main || []),
+    { flag: SEEN },
+    { time: 3 },
+    { jump: "menu" },
+    { label: "back" },
+    { when: (s) => { const h = hi(s); return !!h && !!h.n; }, text: (s) => v(hi(s).n, s) },
+    { when: (s) => { const h = hi(s); return !!h && !!h.t; }, say: id, text: (s) => v(hi(s).t, s) },
+    ...st.slice(iM)
+  ] });
+};
 
 // ═══════════ Dr. Yusuf Aydın, Mulligan Chemist ═══════════
 { const Y = say("yusuf");
@@ -230,6 +263,26 @@ CARDS("dot", {
 DUEL("dot", { need: 2, yes: "\"On my break. Guards and nets. And don't bluff me.\"", no: "\"On duty. Gladys needs walking.\"",
   win: "\"Fair and square.\" She writes something in her notebook. \"Witnessed.\"", lose: "\"One arrest at a time. Works every time.\"" });
 SMALL("dot", { card: ["\"Unclaimed, thirty days. Lost & Found rules. It's yours now.\""], coins: ["\"Reward money. Somebody's wallet, returned with a thank-you. You helped. Indirectly.\""], thing: ["\"Unclaimed. Thirty days. Lost & Found says it's yours.\""] });
+// Ortsfassung (T.placeTalk): die Grundfassung spielt an der Wache auf der Main Street; nachmittags auf der Runde am Hafen ein eigenes Gespräch
+STORY.talkHome.dot_day2 = ["main_street"];
+T.placeTalk("dot", "harbor", {
+  intro: [N("Dot is walking Gladys along the quay, one hand on the handlebars and the other writing in her notebook without looking. Every few yards she stops to look at a mooring line the way other people look at a suspect.")],
+  main: [
+    D("\"Afternoon round. Quay, net loft, slipway, back. Gladys does the cobbles; I do the paperwork.\""),
+    D("\"Fishermen leave things on the quay and swear blind they were stolen. Then the tide brings them back and nobody fills in a form.\" She writes something down. \"Form 4-D. Returned by the sea.\""),
+    { choice: [
+      O("\"What do you write in that notebook all the time?\"", [D("\"Everything. Times, tides, who's on the quay. Nothing happens on this island that isn't in here.\" She taps it. \"Mostly nothing happens. That's in here too.\"")]),
+      O("\"Gladys looks like she's earned a rest. Ever thought about a new bike?\"", [
+        D("\"A NEW...\" She puts a hand on the saddle as if to cover Gladys's ears. \"Gladys has done this quay every day since before you were born. She'll be doing it after you've gone.\""),
+        N("She walks on. Gladys squeaks, reproachfully."), LEARN("dot_like_3"), DOWN("dot", "Suggested replacing Gladys")]),
+      O("Point out the mooring line that has slipped off its bollard further down.", [
+        N("She follows your finger, walks down, and drops the loop back over the bollard with one practiced flick."),
+        D("\"Well spotted. Nobody notices a rope until the boat's gone.\" She writes it down, with you in it. \"Witness. Very good.\""),
+        LEARN("dot_like_1"), AFF("dot", 2, "Spotted a slipped mooring line on the quay")])] }],
+  hello: [
+    { w: F("t8_dot_bell_back"), n: "Dot rings Gladys's bell at you from halfway down the quay. Twice.", t: "\"Best sound on the harbor, that. Don't tell the gulls.\"" },
+    { n: "Dot and Gladys are working their way along the quay, one bollard at a time.", t: "\"Still nothing to report. Gladys is disappointed. I'm not.\"" }]
+});
 }
 
 // ═══════════ Nell Fairweather, „The Magpie“ ═══════════
@@ -302,6 +355,27 @@ CARDS("nell", {
 DUEL("nell", { need: 1, yes: "\"Yeah! Watch your stuff.\" She means your cards. She also means your pockets.", no: "\"Can't. Dot's about. Laters.\"",
   win: "\"Aw. I took all your things and forgot to hit you. Gran's right.\"", lose: "\"FINDERS KEEPERS!\" She does a little dance on the bollard." });
 SMALL("nell", { card: ["\"Found it. It was lonely. Now it's yours. Don't ask.\""], coins: ["\"Found these. Under a bench. Probably yours. Probably.\""], thing: ["\"Check your pockets.\" There's something new in one."] });
+// Ortsfassung (T.placeTalk): die Grundfassung spielt am Hafen (Poller); abends auf der Main Street ein eigenes Gespräch
+STORY.talkHome.nell_day2 = ["harbor"];
+T.placeTalk("nell", "main_street", {
+  intro: [N("On Main Street the shops are pulling their shutters down one by one. Nell sits on the step of a shut doorway with her knees up inside the big jacket, watching the lamps come on as if somebody had lit them for her.")],
+  main: [
+    Nl("\"Evening's the best bit. Everybody's tired and going home, and nobody's looking at their pockets.\" A gap-toothed grin. \"Not that I'm looking. I'm sitting. Sitting's legal. Dot said.\""),
+    Nl("\"The café stacks its chairs at seven. Under the chairs is where the day goes. Coins, buttons, one time a whole earring.\""),
+    { choice: [
+      O("\"It's getting dark. Shall I walk you home?\"", [
+        Nl("\"Home?\" She looks at you as if you'd offered to walk a gull to the sea. \"I know every street on this island. You don't even know where the net loft is.\""),
+        N("She's off the step and round the corner before you can answer, and back again a moment later, to make the point."),
+        DOWN("nell", "Offered to walk her home")]),
+      O("\"What's the best thing you found today?\"", [
+        N("She checks left, checks right, and opens one grubby hand: a brass button with an anchor on it, polished on her jacket until it shines."),
+        Nl("\"Off a captain. Probably. Or off a coat that wanted to be a captain.\" Her hand closes. \"You can look. You can't have.\""),
+        LEARN("nell_like_1"), AFF("nell", 2, "Asked about her best find")]),
+      O("\"Are you here every evening?\"", [Nl("\"When there's no market. When there's a market I'm at the market. Everybody knows that.\" She swings her bare feet. \"You're new.\"")])] }],
+  hello: [
+    { w: F("t8_nell_snitched"), n: "Nell sees you coming down Main Street and doesn't run, which is worse.", t: "\"Oh. The snitch. Out for a walk.\"" },
+    { n: "Nell is still on her step, counting something in her pocket by feel.", t: "\"Hiya. Lamps are on. Best bit.\"" }]
+});
 }
 
 // ═══════════ Die Ruiz-Zwillinge: Leo und Luz ═══════════
@@ -429,6 +503,28 @@ GIFT("augustin", { love: {
   hate: { pebble: [0, ["\"A rock.\" He weighs it. \"For the breakwater?\" A hopeful pause. \"No? Ah. Well. Thank you.\""]] } });
 DUEL("augustin", { never: true, no: "\"Play? Me? Young man, I hand out the trophies. Imagine the photograph if I lost one.\"", yes: "\"No.\"", win: "\"Well.\"", lose: "\"Well.\"" });
 SMALL("augustin", { card: ["\"A small prize, from the mayor, in recognition of civic spirit! Hold it up. Smile.\""], coins: ["\"A civic stipend! For services to the newsletter.\""], thing: ["\"A token of the town's esteem! Two hands, one deck!\""] });
+// Ortsfassung (T.placeTalk): die Grundfassung spielt vormittags im Rathaus; nachmittags „on duty“ auf der Café-Terrasse ein eigenes Gespräch
+STORY.talkHome.augustin_day2 = ["w_townhall"];
+T.placeTalk("augustin", "main_street", {
+  intro: [N("On the café terrace on Main Street the mayor is 'on duty': a café chair, a lemonade with a paper umbrella in it, and the chain of office arranged on his chest so that it catches the sun.")],
+  main: [
+    A("\"Young man! Sit! Afternoon surgery. The town brings me its troubles, and I hear them over lemonade.\""),
+    A("\"Mornings are for the Town Hall and the paperwork. Afternoons are for being seen. A mayor who is not seen is merely a man with a chain.\""),
+    LEARN("augustin_4"),
+    N("He raises his glass to a passing fishwife, who does not raise anything back."),
+    { choice: [
+      O("Ask him to try out his newest slogan on you.", [
+        A("He rises, sets down the lemonade and addresses the terrace. \"Port Mulligan: where the tide comes in, and so do our friends!\" Two tables clap. One of them means it."),
+        A("\"You asked! Nobody asks!\" He shakes your hand with both of his. \"I shall use it at the Harbor Market.\""),
+        LEARN("augustin_like_2", "augustin_habit"), AFF("augustin", 2, "Asked to hear his slogan")]),
+      O("\"Looks like rain later, doesn't it?\"", [
+        A("\"Rain?\" He looks up at the sky as if it had betrayed him personally. \"Do not say that word on Main Street, young man. The awnings can hear you.\""),
+        LEARN("augustin_dislike_2"), DOWN("augustin", "Forecast rain on his terrace")]),
+      O("\"What troubles has the town brought you today?\"", [A("\"A loose cobble outside the chemist's, a dispute over a gull, and the breakwater.\" He sips. \"The cobble I can fix. The gull is beyond politics.\"")])] }],
+  hello: [
+    { w: F("t8_mayor_plaque"), n: "The mayor waves you over to the terrace with his lemonade.", t: "\"The young historian! Sit! I have been rehearsing the plaque speech on the waiter.\"" },
+    { n: "The mayor is still on the café terrace, the lemonade at exactly the same level.", t: "\"Back for more surgery? The mayor's door is always open. It is a terrace. It has no door.\"" }]
+});
 }
 
 // ═══════════ Ezekiel Marsh, Küster (Runde 7: Kirche und Kirchhof auf Church Hill) ═══════════
@@ -514,6 +610,29 @@ CARDS("ezekiel", {
 DUEL("ezekiel", { need: 2, yes: "\"Very well. Slowly. With respect for the discard pile.\"", no: "\"Not now. The bell, shortly. The bell does not wait.\"",
   win: "\"Well played. You were not hurried. Good.\"", lose: "\"They came back. They always come back, in the end.\"" });
 SMALL("ezekiel", { card: ["\"This card was left on a grave. It has done its mourning. It may as well be played.\""], coins: ["\"Found in the collection box, marked 'for the living'. You qualify.\""], thing: ["\"From the church loft. It has been waiting for someone. Apparently you.\""] });
+// Ortsfassung (T.placeTalk): die Grundfassung spielt im Kirchhof (Gräber, Mauer); in der Kirche zur Glocke um sieben und um sechs ein eigenes Gespräch
+STORY.talkHome.ezekiel_day2 = ["w_graveyard"];
+T.placeTalk("ezekiel", "w_church", {
+  intro: [N((s) => s.minutes < 720
+    ? "Inside the church the air is cold and smells of candle wax. Ezekiel stands at the foot of the tower with the bell rope in both hands, his lantern lit on the pew beside him, waiting for seven o'clock by his own pocket watch."
+    : "In the church the evening light comes in low through the west windows. Ezekiel stands at the foot of the tower with the bell rope in both hands, his lantern lit on the pew beside him, waiting for six o'clock by his own pocket watch.")],
+  main: [
+    E("\"A moment.\" He does not look round. \"The bell does not wait, and neither, just now, will I.\""),
+    N("He pulls. The rope climbs and falls, and somewhere above you the bell speaks to the whole hill, and to the harbor, and to the boats beyond it."),
+    E((s) => s.minutes < 720 ? "\"Seven. The living like to be told when the day has begun. The dead know already.\"" : "\"Six. The day is over for the town, whatever the town thinks.\""),
+    LEARN("ezekiel_1"),
+    { choice: [
+      O("\"How old is the bell?\"", [E("\"Older than anyone it has rung for, and it has rung for everybody in the churchyard.\" He hangs the rope on its hook. \"It does not tell me its age. I do not ask.\"")]),
+      O("\"Can I have a go next time? I'll be careful.\"", [
+        E("\"No.\" Not unkindly, and not open to appeal. \"This rope has known only my hands for a long time. It would not know what to make of yours, and the hill would hear the difference.\""),
+        LEARN("ezekiel_dislike_2"), DOWN("ezekiel", "Asked to ring the bell")]),
+      O("Stand still until the last of the sound has gone out of the stones.", [
+        N("You wait. The hum goes out of the floor, then out of the pews, then out of the air, and only then does he let go of the rope."),
+        E("\"Ah. You waited for the end of it.\" A dry nod. \"Most people start talking on the last stroke. The last stroke is the one that matters.\""),
+        LEARN("ezekiel_like_3"), AFF("ezekiel", 2, "Waited out the bell in silence")])] }],
+  hello: [
+    { n: "Ezekiel is at the foot of the tower again, the bell rope coiled on its hook and his lantern on the pew.", t: "\"Not yet. The bell has its hour, and this is not quite it.\"" }]
+});
 }
 
 // ═══════════ Juno Castellanos, Sleeve & Binder ═══════════
