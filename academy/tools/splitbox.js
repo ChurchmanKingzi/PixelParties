@@ -1,7 +1,7 @@
 // Teilt überlange Textboxen (>MAX Zeilen bei W Zeichen) an Satzgrenzen in mehrere Schritte.
 // node tools/splitbox.js [--write] [-v]
 const fs=require('fs'),path=require('path');
-const W=+(process.env.W||96), MAX=+(process.env.MAX||3), WRITE=process.argv.includes('--write'), V=process.argv.includes('-v');
+const W=+(process.env.W||80), MAX=+(process.env.MAX||4), WRITE=process.argv.includes('--write'), V=process.argv.includes('-v');
 const lines=t=>{t=t.replace(/\*/g,'');let n=0;for(const para of t.split('\n')){let cur=0;n++;for(const w of para.split(' ')){if(!cur){cur=w.length;continue}if(cur+1+w.length>W){n++;cur=w.length}else cur+=1+w.length}}return n};
 const files=fs.readdirSync('src').filter(f=>/^\d.*\.js$/.test(f)).sort();
 const texts={},owner={};

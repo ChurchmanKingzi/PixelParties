@@ -2205,7 +2205,8 @@ TALK("willas", "day2", {
         OPT("\"Thanks. Really. That means a lot. Honestly, thank you.\"", [WI("\"Yeah, all right.\" He rubs the back of his neck, already looking for somewhere else to be. \"It was one sentence.\""), AFF("willas", -1, "Thanked him too much"), LEARN("willas_dislike_6")]),
         OPT("\"That helps, actually.\"", [WI("\"Good. Pass it on to someone smaller.\" He means it.")])] }]),
       OPT(`"When can I see the team play?"`, [
-        WI((s) => `"Today. Every weekday, three to six, the Great Arena. Stands are open while we train." He jerks a thumb west. "` + (s.minutes < 900 ? `First session of the term's this afternoon. Coach'll have us on the stairs first, so come late if you don't like watching people suffer.` : s.minutes < 1080 ? `We're on now; I'm only out because Coach sent me for tape. Go on in. Sit high, keep your flash off.` : `You've missed today's. Tomorrow at three. Sit high, keep your flash off.`) + `"`),
+        WI(`"Today. Every weekday, three to six, the Great Arena. Stands are open while we train." He jerks a thumb west.`),
+        WI((s) => `"` + (s.minutes < 900 ? `First session of the term's this afternoon. Coach'll have us on the stairs first, so come late if you don't like watching people suffer.` : s.minutes < 1080 ? `We're on now; I'm only out because Coach sent me for tape. Go on in. Sit high, keep your flash off.` : `You've missed today's. Tomorrow at three. Sit high, keep your flash off.`) + `"`),
         // Die Regel für die Tribüne hat er an Tag 1 schon gesagt (post_placement, Notiz „Battle Team practice …“)
         IF((s) => !NOTEHAS("willas", /^Battle Team practice/)(s), WI(`"And don't shout advice at Coach. She'll make you run the stairs with us."`)),
         IF(NOTEHAS("willas", /^Battle Team practice/), WI(`"Same rule as yesterday: no advice for Coach. I mean it. The stairs are worse than they look."`)),

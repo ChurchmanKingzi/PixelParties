@@ -355,13 +355,13 @@ function renderSegs(segs, count, shake){
 let typeTimer = null, typing = null, typingDone = true;
 // Zwischenszene auf der Karte: Sprite der Sprechenden als Porträt in der Textbox. Alle Sprites teilen eine Pixelgröße
 // (Zelle = PXW×PXH wie in der Gesprächsansicht), unten mittig; Rowan aus der Kleidung (playerSprite), sonst assets/sprites.
-let cportWho = null;
+let cportWho = null, fitLine = null;
 function cutPort(who){
   const cv = $('cport'), box = $('box'); if (!cv) return;
   let src = null;
   if (view === 'cut' && who) {
     if (who === 'rowan') { try { src = window.playerSprite ? window.playerSprite(1, 0) : null; } catch (e) { src = null; } }
-    else { const r = figs.get(who); if (r && r.ok && r.px) src = r.px; else if (DATA.px.indexOf(who) >= 0) loadFig(who).then(() => { if (cportWho === who) cutPort(who); }); }
+    else { const r = figs.get(who); if (r && r.ok && r.px) src = r.px; else if (DATA.px.indexOf(who) >= 0) loadFig(who).then(() => { if (cportWho === who) { cutPort(who); fitTxt(); } }); }
   }
   cportWho = who;
   if (!src || !src.width) { cv.hidden = true; box.classList.remove('hasport'); return; }
@@ -379,11 +379,24 @@ function showLine(h, old){
   cutPort(h.who);
   $('txt').className = (h.think ? 'think ' : '') + (old ? 'old' : '');
   const segs = parseInline(h.text);
+  fitLine = { segs, shake: h.shake }; fitTxt();
   if (old) { $('txt').innerHTML = renderSegs(segs, 99999, h.shake); typingDone = true; return; }
   typing = { segs, len: plainLen(segs), n: 0, shake: h.shake }; typingDone = false;
   typeTimer = setInterval(() => { typing.n += 1; if (typing.n >= typing.len) { typing.n = typing.len; typingDone = true; clearInterval(typeTimer); } $('txt').innerHTML = renderSegs(typing.segs, typing.n, typing.shake); updateMore(); }, 20);
   $('txt').innerHTML = '';
 }
+// Passt der volle Text nicht in die Box (sehr kleines Fenster, langer zusammengesetzter Satz), wird nur diese Box
+// schrittweise verkleinert, statt über den Rand zu laufen. Gemessen am fertigen Text, nicht am Schreibmaschinen-Stand.
+function fitTxt(){
+  const t = $('txt'), box = $('box'); t.style.fontSize = '';
+  if (!fitLine || !box.offsetParent || !t.offsetParent) return;
+  const keep = t.innerHTML; t.innerHTML = renderSegs(fitLine.segs, 99999, fitLine.shake);
+  const lim = box.clientHeight - (parseFloat(getComputedStyle(box).paddingBottom) || 0) + 1;
+  let fs = parseFloat(getComputedStyle(t).fontSize) || 30;
+  while (fs > 16 && t.offsetTop + t.offsetHeight > lim) { fs -= 1; t.style.fontSize = fs + 'px'; }
+  t.innerHTML = keep;
+}
+window.addEventListener('resize', () => fitTxt());
 function finishTyping(){ if (!typing || typingDone) return; clearInterval(typeTimer); typing.n = typing.len; typingDone = true; $('txt').innerHTML = renderSegs(typing.segs, typing.n, typing.shake); updateMore(); }
 function updateMore(){ $('more').hidden = !(typingDone && waiter && review === null); }
 const choosingNow = () => $('box').classList.contains('choosing');
