@@ -2053,7 +2053,7 @@ scene("talk_trixie_tod", {
 
 // ════════ INYA (Bungalow 3) ════════
 // Notizbuch (Wunsch des Autors): die Frage danach gibt es nur, solange Rowan inya_3 nicht kennt; danach setzt sie chat_inya_3,
-// damit die Fragerunde (16-16-chat-hubs.js, 33-lounge-a.js) nicht noch einmal fragt, was Inya nach einer Niederlage tut.
+// damit die Fragerunde (chat_inya, 33-lounge-a.js) nicht noch einmal fragt, was Inya nach einer Niederlage tut.
 const P_INYA = [
   { when: UPK(), t: (s) => "\"" + CAP(UP(s).t) + ".\" A short look. \"Be there. Don't be early. Early is showing off.\"" },
   { when: LADDER, t: (s) => "\"You're at " + LADDER(s) + ". Challenge up, never down. Down is for people who want to feel nice about themselves.\"" },

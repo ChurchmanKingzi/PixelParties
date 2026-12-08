@@ -18,7 +18,7 @@ In der Dämmerung kommt Marit mit Laterne und Umhang zu Rowan – einen Augenbli
 
 ## Festgelegt
 - Nur mit Marit-Route nach `date_marit` (`date_marit_met`), Ereignis Tag 5, 19:10–19:40, solange `bf_crowd` noch nicht gelaufen ist.
-- „You came. People say they'll come.“ (gewöhnliche Stimme), dann „PLACES!“
+- „You came. People say they'll come.“ (gewöhnliche Stimme), dann, als eigene Erzählzeile angekündigt, „PLACES!“
 - Oben auf der Düne: „**BEHOLD!** The COMMONS FIRE! You may all go on!“ Rowan sagt seine geprobte Zeile nach `vars.marit_line` (Standard 1, „And it was GOOD!“) oder verbeugt sich. Cas: „a DOUBLE … the Wildcard one step behind on the left“.
 - Marit greift auf halbem Weg nach Rowans Hand, „It was not in the script.“ Setzt `date_marit_entrance` und `bf_attended`; `bf_crowd` zeigt dann statt ihres Soloauftritts die drei Verbeugungen.
 

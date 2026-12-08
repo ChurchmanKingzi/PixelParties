@@ -4,7 +4,7 @@
 //
 // Tageslauf:
 //   · Tag 1 endet nicht mehr mit gameOver: first_night setzt day1_complete, danach spielt sofort das Ereignis pp_day1_bed die
-//     Szene sleep (diese Datei ersetzt sleep aus 14-14-day1-commons.js). Rowan wacht an Tag 2 um 07:00 in Bungalow 7 auf und
+//     Szene sleep (die alte Fassung in 14-14-day1-commons.js mit gameOver ist entfernt). Rowan wacht an Tag 2 um 07:00 in Bungalow 7 auf und
 //     liest den Hinweis auf die Testfassung (day2_morning, zwei Textboxen).
 //   · Jede Nacht: um 23:30 greift W.dayEnd (sleep, Aufwachen 07:00, Bungalow 7). Wer über Mitternacht wach bleibt (+1 h,
 //     Truth or Dare bis ca. 00:30), schläft über das Ereignis pp_late_sleep (00:00–05:30), ohne einen Tag zu verlieren:
@@ -79,7 +79,7 @@ if (typeof window !== "undefined") {
   });
 }
 
-// Ersetzt sleep aus 14-14-day1-commons.js (dort endete Tag 1 mit gameOver).
+// Schlafen: Tageswechsel (die alte Fassung in 14-14-day1-commons.js, die Tag 1 mit gameOver beendete, ist entfernt).
 scene("sleep", {
   background: "commons_room",   // Bungalow 7 (dayEnd schickt von überall hierher)
   steps: [

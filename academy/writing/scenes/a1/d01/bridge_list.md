@@ -18,14 +18,16 @@ Rowan liest die Passagierliste auf dem Klemmbrett an der Ruderhaustür: 37 getip
 
 ## Festgelegt
 - Liste auf einem Klemmbrett neben der Ruderhaustür, getippt, 37 Namen in sauberer Spalte; als 38. in Tinte, schräg und eilig nachgetragen: „*Vance, R. — Wildcard.*“
-- Rowan liest sie selbst (`read_passenger_list`) und erkennt, dass jeder Leser der Liste weiß, dass es einen Wildcard namens Vance gibt.
-- Mit Nathan: „That's the list! The one with the ink name! That's YOU!“; Baylee: „We know.“ – Achtung: Diese Zeilen laufen auch, wenn Rowan Nathan seinen Nachnamen nie genannt hat (siehe Offene Fäden).
+- Rowan liest sie selbst (`read_passenger_list`) und erkennt, dass jeder Leser der Liste weiß, dass es einen Wildcard namens Vance gibt; solange es nicht herum ist (`ship_knows_wildcard`), kennen die meisten nur den Namen, nicht sein Gesicht („Not many of them know his face. Yet.“).
+- Mit Nathan, wenn er es weiß (`nathan_read_list` aus dem Prolog oder `ship_knows_wildcard`): „That's the list! The one with the ink name! That's YOU!“; Baylee: „We know.“
+- Hat Rowan es ihm im Vertrauen gesagt (`nathan_inked`, Geheimnis noch nicht herum): Nathan setzt zu „That's —“ an, hält sich beide Hände vor den Mund: „…a very nice list.“; Baylee: „He's holding it.“
+- Weiß Nathan nichts: Er hat die Liste viermal gelesen, niemand wisse, wer der Tintenname ist, er habe Theorien („Ask me later“); Rowan denkt, dass er einen Fuß neben Vance, R. steht. Das spätere Listen-Gespräch in `ferry_nathan` greift auf, dass Rowan die Liste auch gelesen hat.
 
 ## Ton
 Kurz, leicht beklemmend: Rowan sieht seinen Namen als Fremdkörper auf der Liste.
 
 ## Offene Fäden
-- Code-Unstimmigkeit: Nathans/Baylees Zeilen prüfen nicht, ob sie Rowans Nachnamen kennen (`told_wildcard`/`nathan_read_list`); nach „Just Rowan“ dürfte Nathan es hier erst herausfinden.
+- Keine.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

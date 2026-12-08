@@ -36,7 +36,6 @@ Am Bug hängt ein Junge mit Cowboyhut an einer Hand über dem Meer und will in d
 - Ed folgt Viktor (Viktor erwartet es).
 - „Ask me tomorrow“: Ed will an Bungalow 7 klopfen und fragen, wie Rowan geschlafen hat.
 - Der Hut des Bruders (Andeutung, dass mit dem Bruder etwas war); Eds Unfallneigung.
-- Widersprüche im Code: Die Akten-Notiz in `chat_ed` nennt den Hut „his grandfather's“, Spieltext und `ed_8` sagen „brother's“. Ed zählt „eight roofs“, `bridge_binoculars` sieben.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -18,7 +18,7 @@ Rowan stützt sich auf die nasse Bugreling und sieht die Insel je nach Uhrzeit a
 
 ## Festgelegt
 - Inselansicht nach Uhrzeit: vor 09:00 nur ein Fleck; 09:00–10:00 grauer Kegel mit Rauchfaden, Dschungel bis zum hellen Sand, weißer Punkt = Leuchtturm; ab 10:00 Bucht, Pier, niedrige Dächer und ein weißes Gebäude auf dem Hügel.
-- Rowans Gedanke: „In two weeks I will be on a real table in front of real people.“ (Achtung: Die Placement-Duelle sind schon am selben Nachmittag, siehe Offene Fäden.)
+- Rowans Gedanke: „Today I will be on a real table, in front of real people.“ (die Placement-Duelle sind am selben Nachmittag).
 - Mit Nathan: „we're going to live on a MOUNTAIN!“, Baylee: „It has smoke on it.“ Ohne `follow_nathan` hört Rowan Nathan im Hintergrund von „the plate“ erzählen.
 - Einmalig: Rowan findet zwischen zwei Planken beim Rettungsring zwei Smug Coins (+2 Münzen, `found_rail_coins`).
 
@@ -26,7 +26,6 @@ Rowan stützt sich auf die nasse Bugreling und sieht die Insel je nach Uhrzeit a
 Atmosphärisch-ruhig mit Selbstberuhigung („I will be fine. I will be fine.“); Nathan bricht die Stille.
 
 ## Offene Fäden
-- Widerspruch im Code: „In two weeks“ passt nicht zu den Placements um 13:30 desselben Tages; bei Überarbeitung angleichen.
 - Nathans „plate“-Geschichte (Running Gag, vgl. Baylees „Wait for the dog“ in `meet_baylee`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->

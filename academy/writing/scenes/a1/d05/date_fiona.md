@@ -19,9 +19,9 @@ Fiona erscheint pünktlich zur Dämmerung, steckt Rowan eine getrocknete Rose an
 ## Festgelegt
 - Nur mit `romance_route` = fiona. Ereignis Tag 5, 18:50–19:45, wo Rowan gerade ist; setzt `date_fiona_met`, bringt ihn zur Bonfire Pit (`bf_attended`). Tanz (`date_dance_fiona`) aus `bf_dance`, Danach (`date_after_fiona`) aus `bf_embers`.
 - „Dusk. My hour … It is now indecently decent.“ Getrocknete Rose „the color of old wine“: „It died beautifully.“ Der lange Plan geht „Until the bell“. Rowan: „I'm yours until you say otherwise.“ (Fiona: „In my family that is how contracts begin.“, +1) oder „How long a plan?“.
-- Tanz: Fiona bittet Jessica um „Something slow, in three-four. If possible about death.“ Tobias erkennt Chopin (für Geige arrangiert). „At home we dance after the funerals … to show the dead that it can still be done.“ Rowan tritt zweimal auf ihren Saum; beim Dip lacht sie eine Oktave höher. Schweigen → `date_fiona_laugh` (+3); „Do that again“ → zweites Lachen, „A sepulchral cough“ (+2). Sammy schaut zu und merkt sich den Schritt.
-- Danach über den Klippenpfad: Frage nach dem Familiengeschäft – „Blackwood & Daughters, of Hollowcliff. Funeral directors. Three generations of women“; Großmutter und Mutter haben je die halbe Stadt aufgebahrt; „Nobody ever asks. They ask if it is creepy.“ (+2) – oder nach der Geistergeschichte („The bell was. The rest was craft.“).
-- Mulligan Point Light: Strahl alle elf Sekunden, eine Stunde auf warmen Felsen (Seenebel vs. „sea fret“, unter welchem Stern sie begraben sein will). Um Mitternacht schlägt unten auf der Landspitze einmal eine Glocke ohne Nebel: „Now the plan is finished. And I am still here, which was not in it.“ Kuss → `date_kiss_fiona` (ihr echtes Lachen darf bleiben), oder Rowans Jacke („a poor trade … I accept it“).
+- Tanz: Fiona bittet Jessica um „Something slow, in three-four. If possible about death.“ Tobias erkennt Chopin (für Geige arrangiert). „At home we dance after the funerals … to show the dead that it can still be done.“ Rowan tritt zweimal auf ihren Saum; beim Dip lacht sie eine Oktave höher, als Rückbezug auf ihr Lachen am eigenen Feuer um Mitternacht. Schweigen → `date_fiona_laugh` (+3); „Do that again“ → zweites Lachen, „A sepulchral cough“ (+2). Sammy schaut zu und merkt sich den Schritt (mit `tod_kissed_fiona`: er schaut wieder zu wie beim Handkuss am Feuer und hat diesmal das Notizbuch draußen).
+- Danach über den Klippenpfad: „Tell me about the family business. Properly.“ – Firmenname und Beruf (`fiona_5`) wiederholt sie nicht mehr; Großmutter und Mutter haben je die halbe Stadt aufgebahrt; mit `fiona_funeral_home` „You asked about my mother's trade on the first day … Nobody asks twice.“, sonst „Nobody asks past the first question.“ (+2) – oder nach der Geistergeschichte („The bell was. The rest was craft.“). Mit `tod_fiona_secret` dazu der Leuchtturm als „only a candle with ambition“.
+- Mulligan Point Light: Strahl alle elf Sekunden, eine Stunde auf warmen Felsen (Seenebel vs. „sea fret“, unter welchem Stern sie begraben sein will). Um Mitternacht schlägt unten auf der Landspitze einmal eine Glocke ohne Nebel: „Now the plan is finished. And I am still here, which was not in it.“ Kuss → `date_kiss_fiona` (ihr echtes Lachen darf bleiben; mit `tod_kissed_fiona` „Not the hand, this time. Also correctly done.“), oder Rowans Jacke („a poor trade … I accept it“).
 - Gegen eins bringt Rowan sie zu Bungalow 4: „Sleep. I shall know if you don't.“ Danach direkt `sleep` (als einziges Date geht es über Mitternacht).
 
 ## Ton
@@ -29,7 +29,6 @@ Gotische Romantik mit trockenem Witz; langsam, feierlich, nachtschwarz. Fionas e
 
 ## Offene Fäden
 - Die Glocke am Mulligan Point, die ohne Nebel läutet.
-- „Tell me about the family business“ ignoriert, dass Rowan das mit `fiona_funeral_home` schon weiß (Fähre/Briefpapier); Fiona sagt dennoch „Nobody ever asks“.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

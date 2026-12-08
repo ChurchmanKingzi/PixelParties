@@ -742,7 +742,7 @@ scene("chal_branden", { steps: CHAL("branden", {
 }) });
 
 // ── Bungalow 7: Rowans Mitbewohner ──
-// Die Zimmer-Szenen aus 13-13-ferry-docks.js, unverändert, nur mit der Option zum Herausfordern.
+// Die Zimmer-Szenen von Nathan und Baylee (früher auch in 13-13-ferry-docks.js), mit der Option zum Herausfordern.
 scene("bungalow_nathan", {
   steps: [
     { when: (s)=>!!s.flags["nathan_room_talked"], jump: "again" },

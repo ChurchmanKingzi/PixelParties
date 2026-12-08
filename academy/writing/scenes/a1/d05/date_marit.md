@@ -19,15 +19,14 @@ Marit holt Rowan zur Probe ins leere Little Theater: Ihr gemeinsamer Auftritt di
 ## Festgelegt
 - Nur mit `romance_route` = marit. Ereignis Tag 5, 14:30–17:30, wo Rowan gerade ist; setzt `date_marit_met`. Fortsetzung in `date_marit_dune`, Tanz (`date_dance_marit`) aus `bf_dance`, Danach (`date_after_marit`) aus `bf_embers`.
 - Probe: „An entrance is ninety percent rehearsal and ten percent wind!“ Plan: Viertel nach sieben oben auf der großen Düne, Marit mit Laterne vorn, Rowan einen Schritt dahinter links, nicht auf die Füße sehen. Rowans Zeile nach „Behold, the Commons fire!“: `vars.marit_line` 1 „And it was GOOD.“, 2 „We brought marshmallows.“, 3 eine (schlechte) Verbeugung.
-- Stille im Theater, Marit redet zu schnell weiter. Wahl: „What are you like when nobody's watching?“ – „…Quieter. I make tea and I talk to it. Don't tell anybody.“ (+2); Stühle stapeln („Nobody stays to stack the chairs.“) oder „Again. From the top.“
-- Tanz: Marit kündigt den ersten Tanz laut an, Cas kommentiert. Jessicas E-Saite reißt, Ed stoppt; Marit erstarrt (die Stille macht ihr Angst). Weitertanzen in der Stille → `date_marit_quiet` (+3, „…Thank you“, nicht im Skript); summen (+2, die halbe Bucht summt mit) oder Ed zurufen (ihre Finger bleiben kalt). Jessica hat die neue Saite in unter einer Minute drauf.
-- Danach: Rare Hall geht ohne sie; „Act Three. The embers.“ – Bühnenkuss mit Umhang und Pose. Zweiter Kuss ohne Skript → `date_kiss_marit` („That one wasn't for the back row.“, +3), oder ihre Hand nehmen und die Stille zulassen („It's not so bad. With somebody.“). Rowan bringt sie zu Rare Hall, sie verbeugt sich an der Tür, klein und echt.
+- Stille im Theater, Marit redet zu schnell weiter. Wahl: „What are you like when nobody's watching?“ – „…Quieter. I make tea and I talk to it. Don't tell anybody.“ (+2; nur ohne `marit_8`). Kennt Rowan `marit_8` (auf der Marit-Route immer, aus Truth or Dare): „You said you're quiet when nobody's watching. What do you do?“ – „Slander! I was clearly *in character*“, dann Tee, „It doesn't answer, which is restful.“; Stühle stapeln („Nobody stays to stack the chairs.“) oder „Again. From the top.“
+- Tanz: Marit kündigt den ersten Tanz laut an, Cas kommentiert. Jessicas E-Saite reißt, Ed stoppt; Marit erstarrt (die Stille macht ihr Angst). Weitertanzen in der Stille → `date_marit_quiet` (+3, „…Thank you“, nicht im Skript; ihr Gesicht ist das von Ashtons Schweigeminute an Fionas Feuer); summen (+2, die halbe Bucht summt mit) oder Ed zurufen (ihre Finger bleiben kalt). Jessica hat die neue Saite in unter einer Minute drauf.
+- Danach: Rare Hall geht ohne sie; „Act Three. The embers.“ – Bühnenkuss mit Umhang und Pose. Zweiter Kuss ohne Skript → `date_kiss_marit` („That one wasn't for the back row.“, +3; mit `tod_kissed_marit` „Neither was the one at the fire. I've stopped pretending it was.“), oder ihre Hand nehmen und die Stille zulassen („It's not so bad. With somebody.“). Rowan bringt sie zu Rare Hall, sie verbeugt sich an der Tür, klein und echt.
 
 ## Ton
 Theatralisch laut mit einem leisen, verletzlichen Kern; das Date kreist um Marits Angst vor der Stille.
 
 ## Offene Fäden
-- Rowans Frage im Theater ist dieselbe wie seine mögliche Truth an Marit in Truth or Dare; ob sie dort schon gestellt wurde (`tod_asked_marit`), prüft die Szene nicht.
 - Marits stille Seite (Tee, „a very quiet house“) als späterer Faden.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->

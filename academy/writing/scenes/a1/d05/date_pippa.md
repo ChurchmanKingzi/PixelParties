@@ -17,20 +17,21 @@ status: ok
 Pippa nimmt Rowan zur Golden Hour mit an die Tide Pools, wo die Felsen orange werden; er trägt den Reflektor und kann ihr die Kamera abnehmen, damit sie einmal selbst im Bild ist. Am Feuer holt er sie vom Rand in die Mitte, und auf der Düne legt sie die Kamera mit dem Objektiv nach unten in den Sand, um ohne sie zu reden.
 
 ## Festgelegt
-- Nur mit `romance_route` = pippa. Ereignis Tag 5, 16:15–17:45, wo Rowan gerade ist; setzt `date_pippa_met`, endet an der Bonfire Pit (`bf_attended`, „Mama said everybody carries one log“). Tanz (`date_dance_pippa`) aus `bf_dance`, Danach (`date_after_pippa`) aus `bf_embers`.
-- „Golden hour's in forty minutes, and it doesn't wait for anybody.“ Tide Pools am fernen Ende, Felsen „the color of marmalade“. Pippa fotografiert Rowan statt der Anemone: „You're always in the foreground lately.“ – „Nobody needs a picture of the photo girl.“
-- Wahl: Kamera nehmen („Your turn.“) → `date_pippa_photo` (Großvaters Kamera, Fokus links klemmt; Pippa lachend, Hände vorm Gesicht; „Nobody's ever —“; +3); Bilder zeigen lassen (scrollt auf dem „little screen“, Rowan ist „accidentally“ auf elf Bildern; +1); oder sie arbeiten lassen.
+- Nur mit `romance_route` = pippa. Ereignis Tag 5, 16:15–17:30, wo Rowan gerade ist; setzt `date_pippa_met`, endet an der Bonfire Pit (`bf_attended`, „Mama said everybody carries one log“). Tanz (`date_dance_pippa`) aus `bf_dance`, Danach (`date_after_pippa`) aus `bf_embers`.
+- „Golden hour's at six“ (wie in Truth or Dare; mit `tod_pippa_golden_hour` „You asked me at Fiona's fire“). Wer früh kommt, wartet mit ihr; die Uhr springt an den Pools auf mindestens 17:40, die Szene dauert 35 Minuten plus Weg, Ankunft an der Pit vor 18:45. Tide Pools am fernen Ende, Felsen „the color of marmalade“. Pippa fotografiert Rowan statt der Anemone (PHOTO), ohne zu fragen: „Sorry. I didn't ask. I always ask.“ – „Nobody needs a picture of the girl behind the camera.“; hat Rowan sie schon fotografiert (`pippa_photographed`/`tod_pippa_photo`): „You've had your go already“.
+- Pippa hat nur die analoge Filmkamera ihres Großvaters: kein Display, kein Scrollen, kein Selfie; Bilder sieht man erst nach dem Entwickeln (eine Woche).
+- Wahl: Kamera nehmen („Your turn.“) → `date_pippa_photo`, PHOTO `date_pippa_by_rowan` („grandfather's camera“ nur mit `pippa_1`/`pippa_4`; Fokus links klemmt; Pippa lachend, Hände vorm Gesicht; „Nobody's ever —“, bzw. schon fotografiert „Again? You'll spoil me.“ / „Twice. Nobody's ever done it twice.“; +3); „What are you taking? Show me.“ (Blick durch den Sucher, „film keeps its secrets for a week“, Rowan ist „in the corner of half this roll“; +1); oder sie arbeiten lassen (bis das Licht „from gold to copper“ geht).
 - Mit Pippa-Date kommt Victoria in `bf_crowd` allein.
-- Tanz: Rowan gibt die Kamera Nathan („I'll guard it with my LIFE“, fotografiert seinen Daumen) oder tanzt mit Kamera (am Ende „Selfie. Don't tell anybody I said selfie.“). Pippa tanzt schlecht, Victoria ruft Anweisungen unter dem Schirm. „The middle's nice. Who knew.“
-- Danach auf der Düne: Mit `date_pippa_photo` sieht sie das Bild von sich („I'm in it. I'm never in it.“). Kamera lens-down. Ihre Angst: Den ganzen Tag hat sie gewartet, dass Rowan nach Victoria fragt (`pippa_fear`). Rowan: „I'm here with you. Not with anybody near you.“ (zweimal, „I'm a slow exposure“; +3) oder „Victoria who?“ (+2). Kuss → `date_kiss_pippa`, oder Hand nehmen. Rowan bringt sie zu Rare Hall; ein letztes Bild „for me as well“.
+- Tanz: Rowan gibt die Kamera Nathan („I'll guard it with my LIFE“) oder sie tanzt mit Kamera (sonst „use up my whole roll on the fire“; sie hebt die Kamera zweimal und nimmt kein Bild: „I'm not working. I'm dancing. Don't tell anybody I said that.“). Pippa tanzt schlecht, Victoria ruft Anweisungen unter dem Schirm. „The middle's nice. Who knew.“
+- Danach auf der Düne: Sie zählt die Rolle aus dem Gedächtnis auf. Mit `date_pippa_photo`: „I'm on this roll. I'm never on the roll.“ (schon fotografiert: „Me, on a roll. Again…“). Kamera lens-down. Ihre Angst: Den ganzen Tag hat sie gewartet, dass Rowan nach Victoria fragt (`pippa_fear`). Rowan: „I'm here with you. Not with anybody near you.“ (zweimal, „I'm a slow exposure“; +3) oder „Victoria who?“ (+2). Kuss → `date_kiss_pippa`, oder Hand nehmen. Rowan bringt sie zu Rare Hall; ein letztes Bild „for me as well“ (PHOTO `date_after_pippa_door`).
 
 ## Ton
 Weich, goldenes Licht, verlegen; Pippa redet über Licht wie über Freunde. Der Kern ist ihr Gefühl, immer nur am Rand zu stehen.
 
 ## Offene Fäden
-- Kamera: „little screen“, Scrollen und „Selfie“ passen nicht zur analogen Filmkamera ihres Großvaters (Bibel; in ToD „It's got film in“, Entwicklung dauert eine Woche).
-- Uhrzeit: In ToD sagt Pippa „Golden hour's at six“, hier ist sie bei 16:15 „in forty minutes“.
-- „Nobody's ever —“ / „Nobody had before“ ignoriert, dass Rowan sie mit `tod_pippa_photo` (ToD) oder `pippa_photographed` (Ankunft) schon fotografiert hat; `tod_pippa_golden_hour` (Verabredung „Tomorrow, golden hour“) wird nicht aufgegriffen.
+- Die Rolle vom Date (Rowan an den Pools, `date_pippa_by_rowan`, `date_after_pippa_door`) ist in einer Woche entwickelt (um Tag 12).
+- `tod_pippa_golden_hour` („Tomorrow, golden hour“, also Tag 4) wird nur hier als Rückbezug aufgegriffen; auf der Pippa-Route ist es praktisch unerreichbar, weil Pippa in Rowans Zug immer Dare wählt.
+- Das Reflexfoto in `mixer_ask_pippa` (42b) wird nicht per PHOTO aufgezeichnet.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

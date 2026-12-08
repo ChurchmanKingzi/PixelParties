@@ -763,7 +763,8 @@ scene("freya_nathan", {
       { text: "\"That's the right order. Thanks, Nathan.\"", steps: [
         { say: "rowan", text: "\"That's the right order. Thanks, Nathan.\"" },
         { when: (s)=>!!(s.flags["nathan_tell_beat"] && s.flags["nathan_read_list"]), say: "nathan", text: "\"This is a REAL one.\" Both hands over his mouth, muffled. \"Not like the Wildcard. That one lasted eleven people, and then it was just true.\"" },
-        { when: (s)=>!(s.flags["nathan_tell_beat"] && s.flags["nathan_read_list"]), say: "nathan", text: "\"This is a REAL secret.\" Both hands over his mouth, muffled. \"I've never had a real one. I've had a surprise party, once, and I told the person.\"" },
+        { when: (s)=>!(s.flags["nathan_tell_beat"] && s.flags["nathan_read_list"]) && !s.flags["nathan_inked"], say: "nathan", text: "\"This is a REAL secret.\" Both hands over his mouth, muffled. \"I've never had a real one. I've had a surprise party, once, and I told the person.\"" },
+        { when: (s)=>!(s.flags["nathan_tell_beat"] && s.flags["nathan_read_list"]) && !!s.flags["nathan_inked"], say: "nathan", text: "\"This is a REAL secret.\" Both hands over his mouth, muffled. \"The Wildcard was my first one, and I kept it the whole boat. This is my SECOND. I'm basically a vault now.\"" },
         NOTE("nathan", "Has never kept a real secret before; he once told somebody about their own surprise party."),
         LEARN("nathan_x_bad_with_secrets"),
         { say: "nathan", text: "\"This one stays in bungalow 7. Baylee, it stays in bungalow 7.\"" },

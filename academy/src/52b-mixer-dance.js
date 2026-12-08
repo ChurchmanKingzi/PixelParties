@@ -191,12 +191,12 @@ scene("date_marit", {
 scene("date_marit_dune", {
   steps: [
     { show: "marit" },
-    { text: "A paper lantern comes bobbing towards you through the dusk. Under it is Marit, in full cape, and for one second, before she sees you, she looks terrified." },
+    { text: "A paper lantern comes bobbing toward you through the dusk. Under it is Marit, in full cape, and for one second, before she sees you, she looks terrified." },
     { say: "marit", text: "\"You came.\" The ordinary voice. \"People say they'll come.\"" },
     { text: "Then, at once, she draws herself up to full volume." },
     { say: "marit", text: "\"PLACES!\"" },
     { goto: "bonfire_pit", travel: 8 },
-    { text: "The top of the big dune. Below you the whole cove is lit orange, and every face round the fire turns up towards the lantern." },
+    { text: "The top of the big dune. Below you the whole cove is lit orange, and every face round the fire turns up toward the lantern." },
     { say: "marit", text: "\"**BEHOLD!**\" To the whole beach. \"The COMMONS FIRE! You may all go on!\"" },
     { when: (s) => (s.vars.marit_line || 1) === 1, say: "rowan", text: "\"And it was GOOD!\"" },
     { when: (s) => s.vars.marit_line === 2, say: "rowan", text: "\"We brought marshmallows!\"" },
@@ -392,7 +392,8 @@ scene("date_dance_fiona", {
         { say: "fiona", text: "\"That was a cough. A sepulchral cough.\" It was not." },
         AFF("fiona", 2, "Made me laugh twice") ] }
     ] },
-    { text: "At the edge of the light, Sammy is watching with the expression of a man memorizing a step to practice later in front of a mirror." },
+    { when: NF("tod_kissed_fiona"), text: "At the edge of the light, Sammy is watching with the expression of a man memorizing a step to practice later in front of a mirror." },
+    { when: F("tod_kissed_fiona"), text: "At the edge of the light Sammy is watching again, as he watched the kiss on her hand at her fire, and this time he has got the notebook out." },
     NOTE("fiona", "Waltzed with Rowan at the mixer, the way they dance after funerals at Hollowcliff; laughed in her real voice when he dipped her."),
     { time: 10 }
   ]
@@ -744,12 +745,14 @@ scene("bf_dance_freya", {
     // abgelehnt oder Freunde: nur ein Tanz
     { when: (s) => !!(s.flags.freya_declined || s.flags.freya_friends || s.flags.freya_no_kiss), jump: "friends" },
     { when: F("freya_slept"), jump: "again" },
-    { say: "freya", text: "\"I switched to water at the second song. On purpose. Ask me why.\"" },
-    ME("\"Why?\""),
-    { say: "freya", text: "\"Because I have a rule. I ask sober, and only people who are sober. So.\" Level, and no grin at all." },
+    { when: (s) => !KNOWS(s, "freya_x_asks_first"), say: "freya", text: "\"I switched to water at the second song. On purpose. Ask me why.\"" },
+    { when: (s) => !KNOWS(s, "freya_x_asks_first"), say: "rowan", text: "\"Why?\"" },
+    { when: (s) => !KNOWS(s, "freya_x_asks_first"), say: "freya", text: "\"Because I have a rule. I ask sober, and only people who are sober. So.\" Level, and no grin at all." },
+    { when: (s) => KNOWS(s, "freya_x_asks_first"), say: "freya", text: "\"I switched to water at the second song. You know my rule: I ask sober, and only people who are sober. So.\" Level, and no grin at all." },
     LEARN("freya_x_asks_first"),
     { say: "freya", text: "\"Come to bungalow 2 tonight, after the embers. Not to the step, Rowan. To the door. Hedda and Trixie are doing the moths until dawn.\"" },
-    { say: "freya", text: "\"And so it is said before and not after: no love story. A good night, and coffee in the morning. That is the whole offer, and no is a perfectly good word.\"" },
+    { when: (s) => !KNOWS(s, "freya_x_no_love_story"), say: "freya", text: "\"And so it is said before and not after: no love story. A good night, and coffee in the morning. That is the whole offer, and no is a perfectly good word.\"" },
+    { when: (s) => KNOWS(s, "freya_x_no_love_story"), say: "freya", text: "\"The terms are the ones I gave you on the step: no love story. A good night, and coffee in the morning. And no is still a perfectly good word.\"" },
     LEARN("freya_x_no_love_story"),
     WITNESS(["rowan", "freya"], "freya_x_mixer_invite"),
     { choice: [

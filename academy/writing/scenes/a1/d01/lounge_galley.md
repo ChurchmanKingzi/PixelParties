@@ -17,7 +17,7 @@ An der Kombüsenluke der Lounge kann Rowan Kaffee oder eine Zimtschnecke kaufen 
 
 ## Festgelegt
 - Preise an Bord: Kaffee 2 Smug Coins, Zimtschnecke 3 Smug Coins (handgeschriebenes Schild „COFFEE 2 · CINNAMON ROLL 3“). Betrieben von einer fröhlichen Frau mit Schürze (namenlos).
-- Kauft Rowan Kaffee (`had_coffee`, −2) oder eine Schnecke (`had_roll`, −3); sonst nichts.
+- Kauft Rowan Kaffee (`had_coffee`, −2; „the best thing that has happened to you since last night's cocoa“ – Rowan hat nicht gefrühstückt) oder eine Schnecke (`had_roll`, −3); sonst nichts.
 - Mit Nathan: „I have… a button.“ – Rowan erfährt, dass Nathan nie Münzen dabeihat und stattdessen Knöpfe anbietet (`nathan_x_no_coins`) und gern Essen teilt (`nathan_like_2`); Baylee: „No.“
 
 ## Ton

@@ -50,7 +50,8 @@ scene("ferry_pippa_georgie", {
       ] }
     ] },
     MET("georgie", "Georgie Santa"),
-    { say: "pippa", alias: "Girl with a camera", text: "\"The camera comes down, and its owner gives you a look of frank assessment, one eye half shut, as though weighing you for a composition. 'Pippa Lund. I'm the photographer. Nobody asked me to be; I just got here first.'\"" },
+    { text: "The camera comes down, and its owner gives you a look of frank assessment, one eye half shut, as though weighing you for a composition." },
+    { say: "pippa", alias: "Girl with a camera", text: "\"Pippa Lund. I'm the photographer. Nobody asked me to be; I just got here first.\"" },
     LEARN("pippa_x_photographer"),
     MET("pippa", "Pippa Lund"),
     { say: "pippa", text: "\"She's fourteen, you know.\" Quite gently. \"She's allowed to sit on the rope. I've told her. She doesn't believe me.\"" },
@@ -127,7 +128,8 @@ scene("ferry_pippa_georgie", {
         LEARN("georgie_x_met_pippa"),
         { say: "pippa", text: "\"I'm standing *right here*.\"" },
         { say: "georgie", text: "\"I know.\" A small pause. \"It's nice. I think it's nice. I don't know what you're supposed to do back.\"" },
-        { say: "pippa", text: "\"For once she has nothing ready. Then: 'You hold still. That's what you do back. You're very good at it.'\"" },
+        { text: "For once she has nothing ready." },
+        { say: "pippa", text: "\"You hold still. That's what you do back. You're very good at it.\"" },
         LEARN("pippa_2"),
         { flag: "pg_harbour" },
         AFF("georgie", 1, "Asked me, not her"),
@@ -136,7 +138,8 @@ scene("ferry_pippa_georgie", {
       { text: "Sit down on the other end of the rope.", steps: [
         { text: "You sit down on the far end of the coil. It is damp, and harder than it looks. The girl on the other end stares at you as if you had walked through a wall." },
         { say: "georgie", text: "\"…Oh. You can. It's — it's anybody's.\"" },
-        { say: "pippa", text: "\"Click. She is already back behind the lens. '*That's* the one. Two people on a rope, neither of them sure they're allowed.'\"" },
+        { text: "Click. She is already back behind the lens." },
+        { say: "pippa", text: "\"*That's* the one. Two people on a rope, neither of them sure they're allowed.\"" },
         PHOTO("rope_two", "Two people on a rope, neither of them sure they're allowed: Rowan and Georgie", { who: ["rowan", "georgie"] }),
         { flag: "pg_sat" },
         AFF("georgie", 2, "Sat down too")
@@ -239,7 +242,8 @@ scene("ferry_pippa_georgie", {
     { when: (s)=>!!s.flags["pg_wild"], say: "pippa", text: "\"That's her impressed face. I've been after it since the harbor. It's very hard to photograph.\"" },
 
     // ---- Abschluss ----
-    { say: "pippa", text: "\"A gull goes over low, and the camera goes after it, and so, for a step or two, does Pippa. 'Go on, you two. Talk cards. I bet she goes all sharp. That'll be the best light she's got.'\"" },
+    { text: "A gull goes over low, and the camera goes after it, and so, for a step or two, does Pippa." },
+    { say: "pippa", text: "\"Go on, you two. Talk cards. I bet she goes all sharp. That'll be the best light she's got.\"" },
     PHOTO("gull_low", "A gull going over the foredeck, low", { who: [] }),
     { choice: [
       { text: "\"Would you like a game, Georgie? Nothing riding on it, just for fun.\"", steps: [

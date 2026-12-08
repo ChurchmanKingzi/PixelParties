@@ -46,6 +46,8 @@
 // Verträglichkeit: In Fionas Truth-or-Dare-Abend (anderer Strang) ist Sammy ihr ergebener Fan; das passt zu jeder Stufe
 // ab 1 (ab Stufe 2 sitzt er neben ihr statt zehn Schritte dahinter). Seine Notizbuch-Nummern (17, 31 …) sind frei gewählt.
 (function(world,scene){
+// Hat Rowan am Mixer gehört, wie Fiona Sammy beim Vornamen rief („Chin up, Sammy.“, bf_dance in 52b-mixer-dance.js, nur ohne Fiona-Date)?
+const SF_MIXER_SAMMY = (s)=>!!s.flags["bf_dance_done"] && !(STORY.romance && STORY.romance.route(s) === "fiona");
 scene("sf_shadow", {
   background: "quad",
   steps: [
@@ -232,7 +234,11 @@ scene("sf_lesson", {
     { say: "sammy", text: "\"Hello, Rowan.\" Ordinary voice, quite pink. \"Sorry. You don't have to.\"" },
     { say: "fiona", text: "\"He does now. He has sat down.\"" },
     { text: "You have, on the end of the step. Fiona folds her hands." },
-    { say: "fiona", text: "\"Mr Counts has been following me about since the Club Fair. At first I took him for a moth. Then he began to take notes. Moths do not take notes.\"" },
+    { when: (s)=>!!(STORY.romance && STORY.romance.route(s) === "fiona"), text: "She gives you no special look at all. After the mixer, from Fiona, in front of Sammy, that is very nearly a public announcement." },
+    { when: (s)=>!s.flags["sf_shadow_told"], say: "fiona", text: "\"Mr. Counts has been following me about since the Club Fair. At first I took him for a moth. Then he began to take notes. Moths do not take notes.\"" },
+    { when: (s)=>!!s.flags["sf_shadow_told"], say: "fiona", text: "\"You told me at the Club Fair what Mr. Counts wanted, Rowan Vance. I said I would attend to it myself. This is me, attending.\"" },
+    { when: (s)=>!!s.flags["sf_shadow_told"], say: "fiona", text: "\"He has since begun to take notes. Moths do not take notes.\"" },
+    { when: (s)=>!!s.flags["sf_shadow_went"], say: "fiona", text: "\"He opened, at the Fair, with the weather.\" Without looking at him. \"We are working outward from there.\"" },
     LEARN("sammy_x_imitates_fiona"),
     { say: "sammy", text: "\"I wasn't going to show anyone the notes.\"" },
     { say: "fiona", text: "\"You showed Maisie.\"" },
@@ -249,9 +255,10 @@ scene("sf_lesson", {
     { say: "sammy", text: "\"I don't. The Vessel's got somebody else's voice coming out of her.\" To the boards. \"Yours is all yours.\"" },
     TELL("fiona", "sammy_x_admires_fiona"),
     NOTE("sammy", "Prefers the real Fiona to the Empty Vessel: the card has somebody else's voice, and Fiona's is her own."),
-    { text: "Fiona does not answer that at once. The candle on the rail stands very straight." },
+    { when: (s)=>!s.flags["tod_fiona_secret"], text: "Fiona does not answer that at once. The candle on the rail stands very straight." },
+    { when: (s)=>!!s.flags["tod_fiona_secret"], text: "Fiona does not answer that at once. At her own fire she said that nobody ever asks after the princess. The candle on the rail stands very straight." },
     FEEL("fiona", "sammy", 1, "Prefers her own voice to the card"),
-    { say: "fiona", text: "\"…Lesson the first.\" A little lower than before. \"The pause. Deliver a line, Mr Counts. To the public.\"" },
+    { say: "fiona", text: "\"…Lesson the first.\" A little lower than before. \"The pause. Deliver a line, Mr. Counts. To the public.\"" },
     { text: "Sammy turns to you. He lowers his chin. He lowers his voice." },
     { say: "sammy", text: "\"Rowan… Vance. The night… is… long… and… it… remembers.\"" },
     { choice: [
@@ -312,7 +319,9 @@ scene("sf_lesson", {
     { say: "fiona", text: "\"Practice. And a good deal of water.\"" },
     { text: "There is a pause, which nobody has put there on purpose." },
     { say: "fiona", text: "\"Why me, Sammy?\"" },
-    { text: "It is the first time she has called him that. He hears it; you watch him hear it." },
+    { when: (s)=>!s.flags["tod_sammy_asked_fiona"] && !SF_MIXER_SAMMY(s), text: "It is the first time she has called him that. He hears it; you watch him hear it." },
+    { when: (s)=>!!s.flags["tod_sammy_asked_fiona"], text: "She called him that once before, at her own fire, after his question. It has not worn off. You watch him hear it." },
+    { when: (s)=>!s.flags["tod_sammy_asked_fiona"] && SF_MIXER_SAMMY(s), text: "She called him that at the mixer, too, in passing, about his coat. This time she is not passing. You watch him hear it." },
     FEEL("sammy", "fiona", 1, "Called him Sammy for the first time"),
     { say: "sammy", text: "\"Because when you walk into a room it goes quiet.\" Not the low voice. \"When I walk into a room it just — carries on. Like nobody's come in.\"" },
     NOTE("sammy", "Says that when he walks into a room it just carries on, as if nobody had come in."),
@@ -328,7 +337,8 @@ scene("sf_lesson", {
     { text: "Sammy turns to you. He gives you the brood first, chin down, one eye under the fringe. Then he lets it go, and looks glad." },
     { text: "It is a very good glad. It is sweet and lopsided and completely unrehearsed, and it has clearly been waiting in there for years." },
     { text: "Fiona laughs." },
-    { text: "It comes out a full octave up, light and quick: a different girl entirely. She claps a hand over it, clears her throat, and sits very straight." },
+    { when: (s)=>!s.flags["date_fiona_laugh"] && !s.flags["date_kiss_fiona"], text: "It comes out a full octave up, light and quick: the laugh from her fire at midnight. She claps a hand over it, clears her throat, and sits very straight." },
+    { when: (s)=>!!s.flags["date_fiona_laugh"] || !!s.flags["date_kiss_fiona"], text: "It comes out a full octave up, light and quick. She claps a hand over it, out of habit; then she looks at you, and takes the hand away again, slowly, and lets it finish." },
     NOTE("fiona", "When she really laughs, her voice jumps a full octave, and she clears her throat as if it had not happened."),
     WITNESS(["rowan", "sammy"], "fiona_6"),
     { choice: [
@@ -352,7 +362,7 @@ scene("sf_lesson", {
         { say: "fiona", text: "\"Maisie, I will haunt your soldering iron.\"" }
       ] }
     ] },
-    { say: "fiona", text: "\"That will do for this evening. Same time tomorrow, Mr Counts. Bring your own matches.\"" },
+    { say: "fiona", text: "\"That will do for this evening. Same time tomorrow, Mr. Counts. Bring your own matches.\"" },
     { say: "sammy", text: "\"Tomorrow.\" Low and slow, and he does not check whether it landed. Then, in the other voice, at the bottom of the steps: \"Thanks, Fiona. Night, Rowan.\"" },
     { text: "He walks off up the row with the coat swinging behind him. He has, for very nearly ten yards, forgotten it is on." },
     { flag: "sf_lesson_glad" },

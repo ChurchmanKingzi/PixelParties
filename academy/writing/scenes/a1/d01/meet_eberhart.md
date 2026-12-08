@@ -34,7 +34,6 @@ Knapp, förmlich, deutsch geprägte Satzstellung, ohne Smalltalk; trockene Komik
 - Das tabuisierte „von“ und die „große“ Familie zu Hause.
 - Eberhart und Mikoto in Zimmer 101 („Ebi“, Schutzversprechen).
 - Die Rare-Hall-Katze, die „nicht seine“ ist.
-- Widerspruch im Code: Mikoto nennt Eberhart „a very tall person“/„The tall one“, hier ist er ausdrücklich „not tall“, sondern breit.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
