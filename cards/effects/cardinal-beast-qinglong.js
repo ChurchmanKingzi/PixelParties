@@ -66,6 +66,7 @@ module.exports = {
 
     const selectedTargets = await engine.promptChainTargets(oppIdx, targets, damages, {
       title: 'Cardinal Beast Qinglong',
+      sourceOwner: pi,   // Verursacher (CPU-Schadensverteilung auf eigene Ziele)
     });
     if (selectedTargets.length === 0) return false;
 

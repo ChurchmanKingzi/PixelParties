@@ -214,5 +214,20 @@ module.exports = {
   // CPU hint: dying Bird is a near-free Phoenix tutor (≈ Lv3 swap).
   cpuMeta: {
     onDeathBenefit: 35,
+    /**
+     * Bringt der Tod dieses Birds JETZT einen Phoenix? (CPU-Verteilung von Schaden auf eigene Ziele, `_cpu-eigenschaden.js`: Stufe „Tod nützt")
+     * Nur, wenn kein Phoenix kontrolliert wird, einer im Deck liegt und 2 Handkarten für die Kosten bleiben.
+     */
+    todNuetzt(engine, inst) {
+      if (!inst || inst.counters?.negated || inst.counters?.nulled) return false;
+      const pi = inst.controller ?? inst.owner;
+      const ps = engine.gs.players[pi];
+      if (!ps || !(ps.mainDeck || []).includes(TUTOR_TARGET)) return false;
+      try { if (typeof engine.nurEinerSchonKontrolliert === 'function' && engine.nurEinerSchonKontrolliert(pi, TUTOR_TARGET)) return false; } catch { /* unten */ }
+      if ((engine.cardInstances || []).some(c => c.zone === 'support' && c.name === TUTOR_TARGET && (c.controller ?? c.owner) === pi)) return false;
+      let hand = (ps.hand || []).length;
+      try { if (typeof engine._handIndizesOhneAufloesende === 'function') hand = engine._handIndizesOhneAufloesende(ps).length; } catch { /* volle Hand */ }
+      return hand >= 2;
+    },
   },
 };
