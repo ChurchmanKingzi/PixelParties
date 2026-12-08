@@ -1794,11 +1794,18 @@ async function fireHandActivations(engine, helpers) {
 }
 
 async function activateBoardEffects(engine, helpers) {
+  // Zieh-Tränke mit Kartenvorteil (Elixir of Quickness), die erst in diesem Durchgang auf die Hand kamen (Frolake, Inventing, Heinz …),
+  // VOR jeder Effekt-Gruppe trinken: sonst verlangt ein Effekt mit Abwurf-Kosten (Cute Annoyance Mini, Cute Dog) sie als Kosten, bevor
+  // der nächste Durchgang sie spielt (Messung 8.12.2026, Cute Commando).
+  const trinken = async () => { await playPotions(engine, helpers, { nurKartenvorteil: true }); return stillCpuTurn(engine, engine._cpuPlayerIdx); };
+  if (!(await trinken())) return;
   await activateFreeAbilities(engine, helpers);
   if (!stillCpuTurn(engine, engine._cpuPlayerIdx)) return;
+  if (!(await trinken())) return;
   await activateCreatureEffects(engine, helpers);
   await activateAreaEffects(engine, helpers);
   if (!stillCpuTurn(engine, engine._cpuPlayerIdx)) return;
+  if (!(await trinken())) return;
   await activateHeroEffects(engine, helpers);
   if (!stillCpuTurn(engine, engine._cpuPlayerIdx)) return;
   await activateEquipEffects(engine, helpers);
@@ -2409,6 +2416,7 @@ async function activateFreeAbilities(engine, helpers) {
       if (tried.has(key)) continue;
       const script = loadCardEffect(abilityName);
       if (!script?.freeActivation || !script.onFreeActivate) continue;
+      if (Leitplanken.veto(engine, cpuIdx, { art: 'faehigkeit', cardName: abilityName, heroIdx: e.heroIdx })) continue;   // wie bei den eigenen Stapeln
       if (gs.players[cpuIdx]?.handLocked || gs.players[cpuIdx]?.drawLocked) {
         const skip = script.cpuSkipActivationWhenDrawLocked;
         let sperren = false;
@@ -3313,7 +3321,7 @@ function pickHeroForArtifactCreature(engine, pi) {
 // the 'You cannot use more Potions this turn' lock!)". Targeted Potions are
 // deferred to sub-phase 2i — the targeting brain.
 
-async function playPotions(engine, helpers) {
+async function playPotions(engine, helpers, { nurKartenvorteil = false } = {}) {
   const cpuIdx = engine._cpuPlayerIdx;
   const gs = engine.gs;
   const ps = gs.players[cpuIdx];
@@ -3331,6 +3339,7 @@ async function playPotions(engine, helpers) {
       if (tried.has(cardName)) continue;
       const cd = cardDB[cardName];
       if (!cd || cd.cardType !== 'Potion') continue;
+      if (nurKartenvorteil && !(loadCardEffect(cardName)?.cpuMeta?.handValueAsCardDraw > 1)) continue;
       // Deck-Leitplanke: „jetzt nicht" (z. B. Zieh-Tränke, wenn das eigene Deck schon dünn ist). Nicht in `tried`.
       if (Leitplanken.veto(engine, cpuIdx, { art: 'trank', cardName })) continue;
       if (isPotionPlayable(engine, cpuIdx, cardName)) {
@@ -8145,7 +8154,13 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
   // aus der eigenen Ablage zuerst") steht über der Einzelkarte. Nicht bei Gerrymander (dann wählen wir FÜR den Gegner).
   if (!promptData._gerryRewritten) {
     const lp = Leitplanken.antwort(engine, cpuIdx, promptData);
-    if (lp !== undefined) return lp;
+    // Bestätigungen wie bei den Karten-Antworten auf die duale Form bringen; ein Nein ist `null`. `{ confirmed: false }` ist ein
+    // wahrheitsfähiges Objekt — Mini, Cute Dog, Cute Bunny (`if (!confirmed)`) lasen es als JA (Messung 8.12.2026: Minis
+    // Sofort-Beschwörung warf Quickness ab, obwohl die Leitplanke ablehnte; Phoenix-Wiederbelebung und Zonen-Freihalten ebenso).
+    if (lp !== undefined) {
+      if (promptData.type === 'confirm') return lp && lp.confirmed === false ? null : normalizeConfirm(lp);
+      return lp;
+    }
   }
 
   // Per-card override wins over the generic brain. Card authors export

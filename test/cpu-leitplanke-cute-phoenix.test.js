@@ -151,7 +151,7 @@ test('Cute Dog nimmt dem Phoenix nicht die Zone des besiegten Birds', () => {
   assert.ok(Leitplanken.abwurfWert(e, 0, 'Cute Dog', { type: 'forceDiscard', costFor: 'Cute Bird' }) >= 80);
   e._phoenixPlatz = { pi: 0, feld: 0, heroIdx: 1, zoneSlot: 0 };
   const dog = { type: 'confirm', title: 'Cute Dog', cancellable: true };
-  assert.deepEqual(Leitplanken.antwort(e, 0, dog), { confirmed: false });
+  assert.equal(Leitplanken.antwort(e, 0, dog), null);
   assert.ok(Leitplanken.beansprucht(e, 0, dog));
   delete e._phoenixPlatz;
   assert.equal(Leitplanken.antwort(e, 0, dog), undefined);
@@ -257,7 +257,7 @@ test('Phoenix-Wiederbelebung fast immer — nur nicht, wenn die zwei billigsten 
   assert.deepEqual(Leitplanken.antwort(e, 0, pd), { confirmed: true });
   assert.ok(Leitplanken.beansprucht(e, 0, pd));
   e._cpuEstimateHandValue = (pi, n) => (n === 'Frolake' ? 120 : 90);
-  assert.deepEqual(Leitplanken.antwort(e, 0, pd), { confirmed: false });
+  assert.equal(Leitplanken.antwort(e, 0, pd), null);
 });
 
 test('Beschwörbarer Phoenix auf der Hand: kein Mini-/Bird-Vorrang, Mini bezahlt nie mit ihm', () => {
@@ -271,7 +271,7 @@ test('Beschwörbarer Phoenix auf der Hand: kein Mini-/Bird-Vorrang, Mini bezahlt
   assert.ok(Leitplanken.abwurfWert(e, 0, PHOENIX, {}) >= 300, 'Phoenix als Kosten tabu');
   // Sofort-Beschwörung des gesuchten Birds: Frolake ist schon weg, nur noch der Phoenix könnte zahlen → ablehnen.
   e.gs.players[0].hand = [PHOENIX, BIRD];
-  assert.deepEqual(Leitplanken.antwort(e, 0, { type: 'confirm', title: 'Cute Annoyance Mini', showCard: BIRD }), { confirmed: false });
+  assert.equal(Leitplanken.antwort(e, 0, { type: 'confirm', title: 'Cute Annoyance Mini', showCard: BIRD }), null);
   e.gs.players[0].hand = [PHOENIX, BIRD, 'Fighting'];
   assert.deepEqual(Leitplanken.antwort(e, 0, { type: 'confirm', title: 'Cute Annoyance Mini', showCard: BIRD }), { confirmed: true });
   // Nur der Phoenix auf der Hand: Mini ruht.
@@ -292,4 +292,49 @@ test('Elixir of Quickness ruht bei dünnem Deck und ist dann nur noch Futter', (
   e.gs.players[0].mainDeck = [PHOENIX, BIRD, ...Array(20).fill('Frolake')];
   assert.ok(Leitplanken.veto(e, 0, { art: 'trank', cardName: 'Elixir of Quickness' }));
   assert.ok(Leitplanken.handwert(e, 0, 'Elixir of Quickness') < 15);
+});
+
+test('Abwurf-Kosten nie mit dem einzigen beschwörbaren Phoenix oder einem trinkbaren Quickness', () => {
+  // Messung 8.12.2026: Inventing, Training, Cute Dog und Mini warfen den Phoenix bzw. Quickness als letzte Handkarte ab.
+  const voll = [PHOENIX, PHOENIX, BIRD, ...Array(30).fill('Frolake')];
+  const inventing = { art: 'faehigkeit', cardName: 'Inventing', heroIdx: 0 };
+  const dog = { art: 'kreaturEffekt', cardName: 'Cute Dog', heroIdx: 0 };
+  const e = attrappe({ hand: ['Elixir of Quickness'], deck: voll });
+  assert.ok(Leitplanken.veto(e, 0, inventing), 'nur Quickness zum Bezahlen');
+  assert.ok(Leitplanken.veto(e, 0, dog));
+  e.gs.players[0].hand = ['Elixir of Quickness', 'Fighting'];
+  assert.ok(!Leitplanken.veto(e, 0, inventing), 'Fighting bezahlt');
+  e.gs.players[0].hand = ['Elixir of Quickness'];
+  e.gs.players[0].mainDeck = voll.slice(0, 20);
+  assert.ok(!Leitplanken.veto(e, 0, inventing), 'dünnes Deck: Quickness ist Futter');
+
+  const p = attrappe({ hand: [PHOENIX], deck: voll, phoenixStufe: true });
+  assert.ok(Leitplanken.veto(p, 0, inventing));
+  assert.ok(!Leitplanken.veto(p, 0, { art: 'karte', cardName: PHOENIX }), 'den Phoenix selbst nie aufhalten');
+  p.gs.players[0].hand = [PHOENIX, BIRD];
+  assert.ok(!Leitplanken.veto(p, 0, { art: 'karte', cardName: BIRD }), 'Bird zahlt erst beim Tod');
+  p.gs.players[0].hand = [PHOENIX, 'Cute Dog'];
+  assert.ok(!Leitplanken.veto(p, 0, { art: 'karte', cardName: 'Training' }), 'Karte nicht auf der Hand, Cute Dog bezahlt');
+});
+
+test('Monia schützt fremde Ziele nicht mit dem einzigen beschwörbaren Phoenix', () => {
+  const e = attrappe({ hand: [PHOENIX, 'Frolake'], phoenixStufe: true });
+  e.gs.players[0].supportZones = [[[], [], []], [[], [], []], [[], [], []]];
+  const pd = { type: 'optionPicker', options: [{ id: 'save-all' }], _moniaInfo: { pi: 0, quelleOwner: 1, posten: [{ name: BIRD, eigen: true, gewinn: 30 }] } };
+  assert.equal(Leitplanken.antwort(e, 0, pd), null, 'ablehnen');
+  assert.ok(Leitplanken.beansprucht(e, 0, pd));
+  e.gs.players[0].hand = [PHOENIX, 'Frolake', 'Fighting'];
+  assert.notEqual(Leitplanken.antwort(e, 0, pd), null, 'genug andere Karten: Monias eigene Abwägung');
+});
+
+test('Freiwillige Zusatz-Abwürfe hören auf, wenn nur noch geschützte Karten übrig sind; Monias zweite Kosten-Karte', () => {
+  const e = attrappe({ hand: [PHOENIX, 'Frolake'], phoenixStufe: true });
+  const zweiter = { type: 'forceDiscardCancellable', title: 'Inventing', costFor: 'Inventing', eligibleIndices: [0] };
+  assert.equal(Leitplanken.antwort(e, 0, zweiter), null, 'nur noch der Phoenix → fertig');
+  assert.ok(Leitplanken.beansprucht(e, 0, zweiter));
+  assert.notEqual(Leitplanken.antwort(e, 0, { ...zweiter, eligibleIndices: [0, 1] }), null, 'Frolake geht noch');
+  // Zwei Phoenix auf der Hand, Monia wählt nacheinander: die zweite Wahl (eine Kopie schon gewählt) schützt den letzten.
+  e.gs.players[0].hand = [PHOENIX, PHOENIX, BIRD, 'Skull Necklace'];
+  assert.ok(Leitplanken.abwurfWert(e, 0, PHOENIX, { eligibleIndices: [0, 1, 2, 3] }) < 300, 'erste Kopie darf gehen');
+  assert.ok(Leitplanken.abwurfWert(e, 0, PHOENIX, { eligibleIndices: [1, 2, 3] }) >= 300, 'die letzte nicht');
 });
