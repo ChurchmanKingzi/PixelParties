@@ -1,28 +1,32 @@
 ---
 id: tf_coda
-title: TODO
-day: 12
+title: Bahnen in der Bucht
+day: 10-26
 time: "06:30"
-block: 
+block: Morgen
 strand: side
 duty: optional
+thread: teobalt-freddie
 covers: [tf_coda]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Bahnen in der Bucht
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Ein Morgen in der Bucht, nachdem Teobalt und Freddie zusammengefunden haben: Entweder schwimmt Teobalt schon in Freddies Seilbahnen und sie stoppen sich gegenseitig, oder Freddie hat ihm nach neun Morgen am Strand selbst geschrieben, er solle endlich ins Wasser kommen. Der Strang findet auch ohne Rowan sein Ende.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Läuft morgens 06:30–07:15 an der Wasserkante, wenn `!tf_coda_done` und entweder `tf_stage` 4 und mehr als zwei Tage seit `tf_choice` (frühestens Tag 10) oder ab Tag 12 auf jedem Stand (`tf_stage` 0–4). Frühes Wecken wie bei `tf_beach`.
+- Paarfassung (`tf_together`, aus `tf_choice`): Eine schnurgerade Schwimmerleine teilt zwei Bahnen ab („version six“, von Freddie „in pencil, underwater“ annotiert). Teobalt schwimmt in weißer Kappe ein aufrechtes Brustschwimmen, Freddie stoppt ihn: „FORTY-ONE SECONDS! That's a PERSONAL BEST!“ Dann tauschen sie; Teobalt sitzt im Mantel auf der untersten Stufe von Bungalow 4. Die goldene Spalte heißt jetzt FREDDIE, darunter ihre Zeiten und nummerierte Fakten (14 Seestern, 15 Knallkrebs „DISPUTED“ – sie hält sich selbst für das lauteste Tier im Meer). Freddie schwimmt 11:02 zur Boje. Marit kommentiert vom Boardwalk für zwei Möwen (sie kommt morgens zu den Stunden).
+- Langsame Fassung (`tf_slow_way`, ohne `tf_together`): Teobalt sitzt seit neun Morgen mit Stoppuhr am Strand. Freddies Zettel in dicken Bleistift-Großbuchstaben: „TEOBALT. YOU HAVE BEEN THERE NINE MORNINGS. I COUNTED. IF YOU ARE GOING TO TIME ME YOU CAN JOLLY WELL GET IN. 06:40 TOMORROW. I WILL DO YOU LANES. — F.“ Auf der Rückseite seine Antwort in Gold: „YES (BRING SPARE WATCH.)“. Er hatte ihr am vierten Morgen von den Beckenbahnen erzählt. Ohne Vorwissen stellen sich Teobalt und Freddie hier selbst vor.
+- Danach immer: REL teobalt–freddie, `tf_together`, `tf_coda_done`, `tf_stage` = 5, `vars.tf_day`. Feste Zeit 06:40 jeden Morgen.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ruhiger Morgen, kleines Glück. Lautstärke von Freddie, Würde von Teobalt; Rowan als stiller Zeuge („put it in a column anyway“).
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- `tf_race` folgt frühestens zwei Tage später.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

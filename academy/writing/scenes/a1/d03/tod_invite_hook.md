@@ -1,28 +1,31 @@
 ---
 id: tod_invite_hook
-title: TODO
+title: Einladung zu Truth or Dare (Auslöser)
 day: 3
 time: "07:00"
-block: 
-strand: frame
-duty: mandatory
+block: Morgen
+strand: side
+duty: branch
+thread: romance
 covers: [tod_invite_hook]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Einladung zu Truth or Dare (Auslöser)
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Technischer Auslöser: Tritt Rowan an Tag 3 zwischen 07:00 und 08:25 vor Bungalow 7 auf die Reihe (oder spricht er nachmittags Baylee, Fiona oder Branden dort an), setzt die Szene den ToD-Tag und spielt `tod_invite`.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Setzt `tod_day` = 3; ruft `tod_invite`. Einmalig (`tod_invited`).
+- Alternative, wenn Rowan bis 18:00 nicht eingeladen wurde: `tod_invite_found` (Fiona findet ihn, wo er ist).
+- Truth or Dare liegt bewusst an Tag 3, vor dem Bonfire Mixer an Tag 5, damit Rowan mögliche Love Interests vorher kennenlernt (Spielgestalter 6.12.2026).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Keine eigene Erzählung (reiner Verteiler).
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -1,28 +1,38 @@
 ---
 id: meet_pippa
-title: TODO
+title: Pippa – Filmrollen, große Schwester, Springbrunnen
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre und Insel vor den Placements
 strand: character
 duty: optional
+thread: pippa-georgie
 covers: [ferry_pippa, deck_pippa, chat_pippa, isle_pippa, chal_pippa]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Pippa – Filmrollen, große Schwester, Springbrunnen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach der gemeinsamen Begegnung auf der Taurolle findet Rowan Pippa an Bord wieder beim Filmwechsel zwischen den Rettungsbootklampen; er kann den Objektivdeckel zurückgeben, Georgie zum Spiel bitten oder Pippa ausfragen: was sie auf der Rolle sucht, warum sie nie selbst auf einem Bild ist, ihre Goldfisch-Aufnahme, Georgie als „Schwester“, ihr Schleim-Deck. Auf der Insel liegt sie bäuchlings auf dem Rand des Quad-Brunnens und fotografiert Rowans Spiegelbild.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Code-Szenen: `ferry_pippa` (beim ersten Mal → `ferry_pippa_georgie`; danach Filmwechsel „by feel“ in der Jacke, `pippa_4`), `chat_pippa` (Fragenmenü, auch später über Freetime-Hüllen), `deck_pippa`, `isle_pippa` (Quad-Brunnen; nach der Begrüßung am Vormittag), `chal_pippa` (Herausforderung bis 13:00). Die alte Fassung von `ferry_pippa` in `32-deck-b.js` (und `10-10`/`16-16`) ist durch `33a-pippa-georgie.js` überschrieben und gilt nicht.
+- Pippa Lund: Rare Hall (Zimmer mit Victoria, „a roommate with a parasol“, `pippa_x_rooms_with_victoria`), schwarze Jacke mit blauem Kragen, gelbe Fliege, ausgebeulte Taschen; Nordfenster („Nobody's ever done anything that kind for me on purpose“, `pippa_x_north_window`). Fotografiert „through a lens“, um Leute zu finden, die sie mögen wird.
+- `chat_pippa`: Sie sucht das eine Bild, auf dem jemand „looks like themselves“ (`pippa_x_true_photo`); hat Baylee fotografiert, wie er allein eine Bank verschob, damit jemandes Tasche im Schatten steht (`baylee_2`); Leute, die sie nicht mag, nimmt sie gestochen scharf auf (`pippa_x_sharp_focus`). Sie ist auf keinem eigenen Bild („somebody has to be behind it“, `pippa_3`, `pippa_8`); Georgie bot an, sie zu fotografieren. Rowan kann ein Porträt von ihr einfordern (`pippa_owes_portrait`; „When I've got one loaded that doesn't matter“). Bestes Bild: Mann schlafend im Nachtbus mit lebendem Goldfisch im Beutel unter dem Mantel – nie abgezogen, zu privat (`pippa_x_goldfish_photo`); Wettbewerbsvorschlag kränkt sie (`chat_pippa_cold_x`). Seitdem ihre Regel: Wer ohne Fragen fotografiert wurde, sieht das Bild zuerst (`pippa_x_show_first`). Georgie: seit dem Hafen ihre selbsternannte große Schwester, Brötchen in den Taschen, „Tea is a drink“ (`pippa_2`, `pippa_georgie_sister`); drei kleine Brüder zu Hause (`pippa_6`, `pippa_said_brothers`); „Handy“ trifft sie (`chat_pippa_cold_2`). Haltung georgie→pippa +1 (Brötchen, nur an Bord).
+- Deck: Slimes (Slimy Infestation: Cloudy, Fiery, Shadowy, Splashy, Sparky, Shiny; Slime Rancher; Alice, Stellan the cat, Barker; viel Cute Cheese; zwei Cute Camera – ihre erste gezogene Karte, `pippa_x_cute_camera`). „It's very relaxing to be underestimated“ (`pippa_x_likes_underestimated`). Beim Deck-Aufsagen fotografiert sie Rowans „face of somebody doing arithmetic“ für ihre Wand (`pippa_1`).
+- Insel (`isle_pippa`): Rolle drei am ersten Tag; Fotos vom Spiegelbild im Brunnen und von „everybody looking at the Chancellor“ bei der Begrüßung; Rowan sah dabei auf seine Schuhe. Ohne Fährbegegnung: Rowan wurde vorgelesen, „after Rare had been marched off“, Pippa verpasste es. Hat Rowan sie fotografiert (`pippa_photographed`), denkt sie daran. Will nach Mama Odalys sehen („a woman with a ladle“).
+- Herausforderung (`chal_pippa_done`): auf dem Brunnenrand; „I'm hopeless“; ein Foto von Tisch und Rowans Händen mitten im Spiel.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Lebhaft, warm, voller Fotografen-Sprache und Selbstironie; kleine Pausen, die sie mit einem Grinsen überspielt, verraten Verletzlichkeit. Rowan bemerkt diese Pausen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Pippas Porträt, von Rowan aufgenommen, „on a roll that doesn't matter“ (`pippa_owes_portrait`).
+- Entwickelte Fotos in etwa einer Woche (Rowan an Reling/Tau, „arithmetic face“, Brunnen-Spiegelbild, Hände beim Spiel); Rowan sieht seins zuerst.
+- Pippa als große Schwester Georgies; ihre drei Brüder zu Hause.
+- Die Goldfisch-Aufnahme, die nie gedruckt wird.
+- Pippa will das Commons-Abendessen bei Mama Odalys fotografieren.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

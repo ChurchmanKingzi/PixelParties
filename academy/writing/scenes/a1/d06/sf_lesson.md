@@ -1,28 +1,36 @@
 ---
 id: sf_lesson
-title: TODO
-day: 6
+title: Fionas Lektionen auf der Veranda
+day: 6-8
 time: "19:30"
-block: 
+block: Abend
 strand: side
 duty: optional
+thread: sammy-fiona
 covers: [sf_lesson]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Fionas Lektionen auf der Veranda
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf der Veranda von Bungalow 4 gibt Fiona Sammy Unterricht im Unheimlichsein, und Rowan wird als „member of the public“ dazugeholt. Pause, Kerze, Mantel, und zuletzt: „look glad“. Sammys echtes Lächeln bringt Fiona zum Lachen, in ihrer hohen, echten Stimme.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Tag 6–8, 19:30–21:00 an der Veranda von Bungalow 4 (Figuren Fiona und Sammy, `sf_stage` 1). Kerze auf dem Geländer, Maisies Werkbank mit Projektorteilen summt dahinter.
+- Fiona: Sammy folgt ihr seit der Club Fair; erst hielt sie ihn für eine Motte, „Moths do not take notes.“ Maisie hat die Notizen gelesen („They were LOVELY notes!“). „If I am to be imitated, I will be imitated properly.“
+- Sammy hat Fionas Karten „Princess of Blackport“ und „Empty Vessel“ im Binder, nur zum Ansehen; er mag Fiona lieber als den Vessel, „Yours is all yours.“ Fiona weiß nun, dass er sie bewundert.
+- Lektion 1, die Pause: eine Pause, dort, wo das Publikum ein Wort erwartet. Lektion 2, die Kerze: Rowan hält die Hände um Sammys viertes Streichholz (`sf_lesson_matches`) oder Sammy schafft es beim siebten, als er aufhört zu spielen; „One lights it because it is going to be dark.“ Mit `fiona_ferry_candle` empfiehlt Fiona Rowans warme Hände (Sammy erfährt von der Laterne auf der Fähre). Lektion 3, der Mantel: Sammy kann ihn draußen nicht ausziehen – das war der Test; er soll ihn tragen, als hätte er ihn vergessen (29 Grad).
+- „Why me, Sammy?“ – der Text nennt es das erste Mal, dass sie „Sammy“ sagt. Sammy: Wenn er einen Raum betritt, geht alles weiter wie vorher. Fiona: Bei ihr wird es still und bleibt still, „and nobody comes over“.
+- Letzte Lektion: „look glad“. Sammys echtes, schiefes Lächeln bringt Fiona zum Lachen, eine Oktave höher. Rowan übergeht es (`sf_lesson_kind`), gibt Sammy den Verdienst („an unfair weapon … confiscating it“) oder neckt sie (Fiona: „a cough“; Maisie: sie lacht etwa einmal pro Woche).
+- „Same time tomorrow, Mr Counts. Bring your own matches.“ Die Lektionen gehen danach weiter. Setzt `sf_lesson_glad` (auf jedem Pfad), `sf_stage` = 2.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Abendliches Kammerspiel, liebevoll und trocken; Fiona führt als strenge Lehrerin, Sammy schwankt zwischen seinen zwei Stimmen. Der Schluss ist leise rührend, ohne Pathos.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Ignoriert Truth or Dare: Dort nennt Fiona ihn bei `tod_sammy_asked_fiona` schon an Tag 3 „Sammy“, und ihre echte hohe Stimme haben auf jedem Pfad alle am Feuer gehört („I miss my mom“, das Lachen um Mitternacht). Hier wird beides als neu inszeniert.
+- `sf_shadow_told` („I shall attend to it myself“) wird nicht als Anlass der Lektionen aufgegriffen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

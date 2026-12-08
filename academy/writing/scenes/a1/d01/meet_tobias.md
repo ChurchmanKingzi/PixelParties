@@ -1,28 +1,34 @@
 ---
 id: meet_tobias
-title: TODO
+title: Tobias und die silberne Deckbox
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Deck)
 strand: character
 duty: optional
 covers: [ferry_tobias, chat_tobias_ferry, chal_tobias]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Tobias und die silberne Deckbox
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf der mittleren Bank des Vordecks sitzt ein schwarzhaariger Junge mit gebrochener Nase, Hände in den Taschen, neben einer silbernen Deckbox, die nicht ihm gehört – ein Junge mit blauem Kragen hat sie liegen lassen. Als der Besitzer zurückkommt und vor Tobias' Augen den Inhalt nachzählt, sieht Rowan, wie Tobias das wegsteckt. Im Gespräch geht es um seine Nase, Saltgate, seine eine Reisetasche und den Jungen im schwarzen Mantel; auf der Insel kann Rowan ihn vor den Placements herausfordern.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Tobias (`met_tobias`, `tobias_ferry_met`, Nachname bleibt ungenannt): schwarzes Haar, zweimal gebrochene Nase, grauer Hoodie unter rotem Blazer (Competitive Play) mit schlichtem Kragen (Commons), Hände fast immer in den Taschen; spricht knappen Dialekt („Ta“, „lad“). Er schätzt den Wert von Dingen auf einen Blick (`tobias_habit`: „Plate, that. Not solid. Forty quid“).
+- Er erwartet, verdächtigt zu werden (`tobias_x_expects_suspicion`), und wahrt Fundsachen, ohne sie anzufassen; der Blaukragen zählt nach, Tobias sagt nur „All there, is it?“ (`tobias_2`). Er weiß, dass Rowan keinen Blazer hat.
+- Gespräch (`chat_tobias_ferry`): Erste gebrochene Nase von Dean im kirchlichen Boxclub, die zweite „wasn't in a ring“ – „Ask me at Christmas“ (`tobias_x_nose_broken_twice`, `tobias_x_church_boxing`). Er kommt aus Saltgate, einer Mühlenstadt (`tobias_x_from_saltgate`, `tobias_said_saltgate`), und besitzt nur eine Reisetasche (`tobias_x_one_holdall`); Mitleid mag er nicht. Rowan erzählt vom Waschsalon seiner Tante (`rowan_x_aunt_dee`, `tobias_knows_laundromat`): „Her name over the door … keep it that way.“
+- Hat Rowan mit Sammy gesprochen: Tobias hält den Jungen im Mantel für den Mutigsten an Deck (`tobias_x_respects_sammy`) und will nicht, dass man es ihm sagt.
+- Nathan gafft seine Nase an (Tobias mag Nathan weniger); Baylee entschuldigt sich für Nathan.
+- Herausforderung (`chal_tobias`, Verandastufe Bungalow 6, vor den Placements): Um Geld spielt er „auf der Reihe“ nicht, nur mit dem Tower (`tobias_x_no_money_row`); höchstens um einen Gefallen ohne Zahl dran. Gewinnt Rowan die Wette, schuldet Tobias ihm einen Gefallen (`tobias_owes_favor`), verliert er, schuldet Rowan einen (`rowan_owes_tobias`). Schnelle Hände beim Mischen (`tobias_x_fast_hands`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Wortkarg, trocken, aufmerksam; Tobias' Würde und Stolz tragen die Szene, die leise Kränkung durch den Blaukragen bleibt ungesagt stehen. Humor nur als knapper, fast unsichtbarer Atemzug durch die Nase.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Die zweite gebrochene Nase („Ask me at Christmas“).
+- Ggf. offene Gefallen zwischen Rowan und Tobias aus der Herausforderung.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

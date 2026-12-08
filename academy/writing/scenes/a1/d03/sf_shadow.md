@@ -1,28 +1,35 @@
 ---
 id: sf_shadow
-title: TODO
+title: Sammy beschattet Fiona auf der Club Fair
 day: 3
 time: "14:30"
-block: 
+block: Nachmittag
 strand: side
-duty: mandatory
+duty: skippable
+thread: sammy-fiona
 covers: [sf_shadow]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Sammy beschattet Fiona auf der Club Fair
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf der Club Fair schreitet Fiona durch die Stände, und Sammy folgt ihr zehn Schritte dahinter und ahmt jede Pause nach. Er versteckt sich neben Rowan hinter dem Astronomie-Tisch und gesteht, dass er lernen will, wie sie das macht. Rowan schickt ihn hin, neckt ihn oder spricht selbst mit Fiona.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Tag 3, 14:30–16:30 auf dem Quad (Ersatz für eine Club Fair, die es als Ort noch nicht gibt; morgens Flugblatt unter der Tür). Ereignis beim Betreten des Quads und Figuren Sammy/Fiona; Bedingung `met_sammy`, `met_fiona`, `sf_stage` 0. Danach ist Fiona ab 16:45 für `tod_invite` an der Bungalow-Reihe.
+- Marit steht am Stand des Theaterclubs auf einem Stuhl, ruft durch ein gerolltes Plakat: Fiona ist „the RAVEN“, Sammy ihr „SHADOW“ („ten paces, never nine“); Vorsprechen am Donnerstag, „Shadows especially welcome!“
+- Sammy zählt beim Stehenbleiben lautlos bis drei; ein Junge mit Schachuhren läuft ihm in den Rücken („Nobody walks into her“). Er hat ein Notizbuch mit nummerierten Sätzen, das niemand lesen darf.
+- Bewunderung, kein Schwarm: „She's the card.“ (bei „crush“), „Because she's *real*“ (bei „Why her?“), mit `fiona_slip` das Bild vom Efeu („I'm still at the stage where you can see the nails“).
+- Ausgänge: `sf_shadow_went` – Sammy geht hin und sagt nur „…Ominous weather.“ (er hatte siebzehn Dinge notiert); Fiona hebt die Braue zu Rowan. `sf_shadow_teased` – Sammy folgt nun mit zwanzig Schritten hinter Dingen, Fiona weiß es ohne sich umzudrehen. `sf_shadow_told` – Fiona: Sie weiß es seit dem Brunnen, „a creditable pause“; niemand habe je gefragt, es zu lernen; „I shall attend to it myself.“ Sammy unterstreicht „creditable“ zweimal.
+- Fiona weiß auf jedem Pfad, dass Sammy sie nachahmt (`sammy_x_imitates_fiona`). Setzt REL sammy–fiona, `sf_stage` = 1.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Sanfte Slapstick-Komödie auf einem vollen Platz: Sammys zwei Stimmen, Marits Kommentar, Fionas Unbewegtheit. Unter dem Witz eine echte Sehnsucht, gesehen zu werden.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Marits Vorsprechen am „Thursday“ wird nicht aufgegriffen.
+- Im selben Text trägt Marit „little enamel flames“, ihr Alias heißt aber „Girl with orange bows“.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

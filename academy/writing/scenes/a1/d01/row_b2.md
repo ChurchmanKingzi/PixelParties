@@ -1,28 +1,37 @@
 ---
 id: row_b2
-title: TODO
+title: Die Veranda von Bungalow 2
 day: 1
-time: "10:40"
-block: 
-strand: spine
+time: "11:00"
+block: Insel (Commons)
+strand: character
 duty: optional
 covers: [row_b2, chat_row_b2]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die Veranda von Bungalow 2
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Protestbanner gegen die Wurst im Abendeintopf, Freya liegt mit dem Buch auf dem Gesicht quer über zwei Stühlen, Trixie unterhält sich mit Belinda. Rowan muss sich zu Heddas vierseitigem Flugblatt verhalten und kann danach mit allen dreien reden oder eine Partie vorschlagen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Hedda, Freya und Trixie wohnen zusammen in Bungalow 2 (`hedda_x_dorm`, `freya_x_dorm`, `trixie_x_dorm`, `hedda_3`); Rowan lernt sie hier spätestens kennen (`met_hedda`, `met_freya`, `met_trixie`). Die Szene merkt sich, wen er schon von der Fähre kennt (`b2_knew_hedda`, `b2_knew_freya`, `b2_knew_trixie`, `b2_saw_petition`), und die Begrüßungen nehmen darauf Bezug (Zeile 27, „civil to my bench“, Belinda erinnert sich an seinen Finger bei `trixie_held_belinda`).
+- Kannte Trixie Belinda von der Fähre (`trixie_ferry_belinda`): Das Mädchen, in dessen Haar Belinda an Bord kam, ist ihre Mitbewohnerin Hedda – die geweint hat, als sie es erfuhr („It was the paint.“ – „It was not the paint.“).
+- Freya: „I'm wicked by ten“ (`freya_said_wicked`, `freya_x_night_owl`); sie lädt für zehn Uhr abends auf die Veranda ein.
+- Heddas Flugblatt (`hedda_2`): Der Witz „Is the sausage a witness, or a defendant?“ (`hedda_sausage_joke`, `hedda_dislike_4`) kostet deutlich Zuneigung und sperrt ihre Herausforderung für heute; alle vier Seiten lesen und an einem Punkt widersprechen (`hedda_leaflet_read`, `hedda_like_2`) bringt viel; vertagen geht auch.
+- Gespräch (`chat_row_b2`): Die Petition hat seit dem Hafen 81 Namen, halb Rare Hall wollte nicht ohne Anwalt; Hedda zählt alles zweimal (`hedda_x_counts_twice`). Ohne Unterschrift kann Rowan hier als 82. unterschreiben (`hedda_signed`, `rowan_x_signed_pot_petition`). Das Megafon ist für ihre Größe da, nicht für die Lautstärke (`hedda_1`, `hedda_x_megaphone_size`).
+- Freya erklärt „wicked by ten“: Um zehn sagt sie, was sie von jemandem hält und was sie daraus machen will. Nennt Rowan sie „sensible“, ist sie gekränkt (`freya_wicked_scoffed`).
+- Trixies Vater hat 40 Bienenstöcke am Moorrand und ein Bienenhotel unter der Traufe (`trixie_5`); sie will eines unter das Bungalowdach bauen und braucht ein ungestrichenes Brett (`trixie_x_needs_hive`, `trixie_2`).
+- Von hier aus starten die Herausforderungen an Hedda, Freya und Trixie (vor den Placements).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Turbulent und herzlich: drei sehr verschiedene Mitbewohnerinnen, die sich gegenseitig ins Wort fallen. Hedda gibt das Tempo vor, Freya bremst trocken unter dem Buch, Trixie sorgt für Wärme.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Freyas Einladung: Veranda Bungalow 2, ab zehn Uhr abends.
+- Heddas Flugblatt (vertagt auf nach dem Abendessen bzw. morgen) und das Wurst-Thema beim Abendeintopf.
+- Trixies Bienenhotel braucht ein Brett.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

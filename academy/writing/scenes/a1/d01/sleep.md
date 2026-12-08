@@ -1,28 +1,32 @@
 ---
 id: sleep
-title: TODO
-day: 1
+title: Schlafen und Aufwachen
+day: rahmen
 time: 
-block: 
+block: Nacht
 strand: frame
 duty: mandatory
 covers: [sleep]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Schlafen und Aufwachen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Die allgemeine Schlafszene: Rowan schläft in Bungalow 7 ein und wacht am nächsten Morgen auf, mit einer Nachtzeile, Tageshinweisen der Mitbewohner an bestimmten Tagen und sonst einem wechselnden Morgenbild.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Erste Nacht (ohne `pp_day2_note`): „a chainsaw, friendly, goes on“; danach weiter zu `day2_morning`.
+- Ab Tag 2 wechseln drei Nachtzeilen (Nathans Schnarchen, die Brandung unter den Stelzen, eine zuschlagende Tür). Nach 12:00 zählt der Tag weiter; Aufwachen 07:00 (06:30 bei Frühsport-Morgen von Teobalt/Freddie). Hat Rowan den Wecker gestellt (`fd_alarm`), wacht er um 05:30 auf.
+- Tag 3 ist Truth-or-Dare-Tag (`TOD_DAY` = 3): Vor 21:45 schläft Rowan nicht ein, sondern döst bis zum Abend (ohne Einladung zuerst `tod_invite_found`) und geht dann zu `tod_night_hook`.
+- Morgenhinweise: Tag 3 Nathan „First bell's at twenty to nine“ und Flyer zur Club Fair (14:30–16:30, Vorführungen um 15:30); vor der ToD-Einladung repariert Baylee den Verandastuhl. Tag 5 Nathan: Lagerfeuer in der Commons-Bucht, Holz um sechs, Anzünden 18:45. Tag 6: Stadttag (Karren ab Haupttor stündlich 9–12, letzter zurück 21:30, Night Market um sechs). Tag 7 Baylee: „Beach. Two o'clock. Volleyball.“ Tag 12 Nathan: Die Tafel klappert um 07:45, er hat einen Zweitjahresschüler geschlagen.
+- Sonst wechselnde Morgenbilder (Nathan singt draußen; Baylee lässt Kaffee auf Rowans Truhe stehen, „never an accident“; Nathan schläft wie ein Seestern). Danach Post (`STORY.post`) und Wetter.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Ruhig, wiederkehrend, gemütlich; ein Ritual mit kleinen Variationen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

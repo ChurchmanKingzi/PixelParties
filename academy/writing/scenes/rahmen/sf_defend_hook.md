@@ -1,28 +1,30 @@
 ---
 id: sf_defend_hook
-title: TODO
-day: rahmen
-time: 
-block: 
-strand: frame
+title: Fiona verteidigen (Auslöser)
+day: 12
+time: "07:45"
+block: Morgen
+strand: side
 duty: optional
+thread: sammy-fiona
 covers: [sf_defend_hook]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Fiona verteidigen (Auslöser)
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Technischer Auslöser des Sammy-und-Fiona-Strangs: an Tag 12 auf dem Quad (Fiona als Figur, 07:00–08:30, wenn `sf_stage` = 2) stellt die Szene die Uhr auf mindestens 07:45 und spielt `sf_defend`.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Uhr mindestens 07:45 (die Tafel „clatters“ um 07:45); ruft `sf_defend`.
+- Nur bei `sf_stage` = 2 (Strang in `43-sammy-fiona.js`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Keine eigene Erzählung (reiner Verteiler).
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

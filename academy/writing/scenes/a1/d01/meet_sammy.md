@@ -1,28 +1,36 @@
 ---
 id: meet_sammy
-title: TODO
+title: Sammy am Bug, festgehakt
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Deck)
 strand: character
 duty: optional
 covers: [ferry_sammy, chat_sammy_ferry, chal_sammy]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Sammy am Bug, festgehakt
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Vordeck brütet ein schmächtiger Junge im langen schwarzen Mantel düster auf den Horizont – nur hat sich ein Mantelzipfel an einer Klampe verfangen. Rowan hakt ihn los, wortlos oder auf Bitte, oder lässt sich erst den einstudierten Satz über das Meer vorsprechen; Sammy Counts wechselt dabei ständig zwischen tiefer Grabesstimme und seiner eigentlichen, freundlichen Stimme. Im Gespräch geht es um die zwei Stimmen, den Mantel in der Inselhitze, die beiden Jungen auf den Bänken und Fiona; auf der Insel kann Rowan ihn vor den Placements herausfordern.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Sammy Counts (`met_sammy`, `sammy_ferry_met`, eigentlich Samuel): langer schwarzer Mantel, Pony über einem Auge, silberne Ohrklemme (`sammy_1`); zwei Stimmen (`sammy_x_two_voices`) – die tiefe ist neu und wird „eingelaufen wie Schuhe“, die helle ist seine. Die Klampe (`sammy_ferry_cleat`); hört Rowan den Satz „The sea keeps what it is given“ (`sammy_ferry_line`, `sammy_habit`), hat Sammy ihn bisher nur dem Spiegel gesagt.
+- Er hat Rowans fehlenden Blazer bemerkt und „gezählt“, wer hinsah; den Mantel hat er vier Monate geplant, im Februar gekauft (`sammy_x_coat_planned`).
+- Nathan (falls dabei) nennt ihn „WET UMBRELLA“ (`sammy_ferry_umbrella`), das kränkt Sammy; Baylee lobt den Mantel.
+- Gespräch (`chat_sammy_ferry`): Mittleres von fünf Kindern, immer halb hinter einer Schulter auf Fotos (`sammy_6`); neue Stimme, neuer Mantel, Neuanfang ganz vorn (`sammy_x_fresh_start`). Rowans Bitte, die tiefe Stimme „als Nummer“ vorzuführen, kränkt ihn. Der Mantel bleibt draußen an, auch bei 29 Grad; er hat Talkum dabei (`sammy_x_talc`) und hat sonst alles aufgegeben (`sammy_x_gave_up`). „Cute“ kränkt ihn.
+- Er hat Tobias' Blick bemerkt (Tobias lachte nicht über den Mantel, `tobias_1`) und den ganzen Morgen geprüft, ob der Junge unter der Decke atmet (`sammy_x_watched_dmitri`); Dmitri hat es gehört („I am breathing. Thank you. Continue.“). Sagt er es, wohnt er in Bungalow 6 (`sammy_said_six`, `sammy_x_dorm`).
+- Fiona: Er kreist auf dem Backbord-Laufgang um sie, ohne ein Wort (`chat_sammy_orbit`, `sammy_x_orbits_fiona`, `sammy_x_admires_fiona`) – „It's not a crush … I just want to know how she does it.“ Hat Fiona es Rowan erzählt, kann Rowan ihm sagen, dass sie mitgezählt hat (Nummer vier).
+- Herausforderung (`chal_sammy`, Insel vor den Placements): Grabesstimme und Begeisterung wechseln; Sammy kniet auf seinem eigenen Mantel.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Liebevoll-komisch, mit einem Schuss Melancholie: Sammy will geheimnisvoll sein und ist es nie länger als einen Satz. Rowan ist der erste, der der „anderen“ Stimme etwas fragt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Sammy und Fiona: Er will „hello“ üben (Notizbuch) – Begegnung steht aus.
+- Der Mantel in der Hitze.
+- „Who is that“ als nächste Stufe seines Plans.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

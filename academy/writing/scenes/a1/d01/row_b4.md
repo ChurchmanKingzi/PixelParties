@@ -1,28 +1,36 @@
 ---
 id: row_b4
-title: TODO
+title: Die Veranda von Bungalow 4
 day: 1
 time: "11:20"
-block: 
-strand: spine
+block: Insel (Commons)
+strand: character
 duty: optional
 covers: [row_b4, chat_row_b4, row_b4_candle]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die Veranda von Bungalow 4
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf der Veranda von Bungalow 4 lötet Maisie an den Eingeweiden eines Projektors, Fiona sitzt mit Kerze und Sonnenschirm im tiefen Schatten, und Leona sitzt so unauffällig auf der Stufe, dass Rowan sie zuerst übersieht. Rowan kann Maisie nach dem Hologramm fragen, Fiona nach der Nadel oder ihrer Mutter, sich zu Leona setzen oder nur grüßen; danach bleibt er bei einer der drei oder fordert eine heraus.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Maisie, Fiona und Leona wohnen in Bungalow 4 (`maisie_x_dorm`, `fiona_x_dorm`, `leona_x_dorm`); wer noch nicht bekannt ist, stellt sich hier vor (`met_maisie`, `met_fiona`, `met_leona`). Kannte Rowan nicht alle, nennt er Bungalow 7 (`row_b4_names`) – Maisie hat „den Lauten“ (Nathan) schon durch die geschlossene Tür gehört.
+- Rowan trägt inzwischen seinen Blazer; Maisie (von der Fähre) kommentiert das.
+- Trifft Rowan Fiona hier zum ersten Mal, rutscht ihr die helle Stimme bei „pleased to meet you“ heraus (`fiona_slip`, `fiona_x_real_voice`); die Kerze brennt auf der Reling ohne Laterne.
+- Maisie: „Not one of us knew till the door.“ Hat Leona es Rowan auf der Fähre verraten (`leona_told_b4`), wechseln Rowan und Leona nur einen Blick – das Geheimnis bleibt ihres. Hat Rowan Freddie getroffen, hat sie die Muscheln auf Maisies Reling gelegt (`freddie_x_shells`).
+- Einstieg: Maisies Hologramm zum Händeschütteln (`maisie_holo_island`, `maisie_want`), Fionas Sargnadel und das Bestattungsinstitut (`fiona_5`, `fiona_funeral_home`) bzw. ihre Postkarte an die Mutter („The pin has been admired“, `fiona_x_postcard_home`) oder ein stilles Sitzen bei Leona.
+- Gespräch (`chat_row_b4`): Maisie driftet beim Erklären weg (`maisie_x_drifts_off`) und lobt Rowans ruhige Hände, wenn er ihr hilft („It's empty ones that shake“). Fiona liest uralte Regengedichte (`fiona_x_rain_poems`) und mag Rowans Antwort über Regen überm Waschsalon; ihre Kerze ist nie ausgegangen, sie versteckt ihre Witze (`fiona_x_hides_jokes`), Maisie findet sie „a right laugh“. Leona zählt die Ausgänge der Commons – ein Haupteingang, vier Wege hinaus (`leona_x_counts_exits`), die Hintertür der Wäscherei zum Strand klemmt; sie schläft am Fenster (`leona_x_window_bed`) und merkt sich, dass Rowan sich zu ihr gesetzt hat.
+- Von hier starten die Herausforderungen an Maisie, Fiona und Leona (vor den Placements).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Gemütlich-chaotische Werkstatt-Atmosphäre: Maisies Werkeln und Fluchen, Fionas Gothic-Deadpan, Leonas leise Präzision. Warm, mit vielen kleinen Rückgriffen auf die Fähre.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Fiona: „You may come back after dark“ (Gedicht nach Einbruch der Dunkelheit).
+- Maisie: „Come and hold things whenever you like.“
+- Leonas noch nicht gefundener Geheimgang der Commons.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

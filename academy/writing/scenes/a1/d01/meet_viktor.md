@@ -1,28 +1,41 @@
 ---
 id: meet_viktor
-title: TODO
+title: Viktor – Kompass am Bug, Basislinie am Strand
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre und Insel vor den Placements
 strand: character
 duty: optional
 covers: [ferry_viktor, chat_viktor, isle_viktor, chal_viktor]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Viktor – Kompass am Bug, Basislinie am Strand
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Ganz vorn am Bug sitzt ein älterer Commons-Student mit Kompass, Seil und Karte und peilt die Insel an; Rowan lernt Viktor Hale kennen, der wenig sagt, die gedruckte Karte für falsch hält und ungelöste Todesfälle so ruhig erzählt wie den Wetterbericht. Auf der Insel steht Viktor an der Flutlinie der Commons-Bucht, vermisst sie und macht Rowan (oder einen Treibholzstock) zum Fixpunkt; ein Spiel lehnt er vor den Placements ab.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Code-Szenen: `ferry_viktor` (Bug, an der Ankerwinde auf einer Festmacherleine), `chat_viktor` (Fragenmenü, auch später über Viktors Freetime-Hüllen), `isle_viktor` (Westende der Commons-Bucht, wo der Sand in schwarzen Fels übergeht; kann auch nach den Placements laufen), `chal_viktor` (lehnt immer ab).
+- Viktor Hale: Commons, Bungalow 5, schlank, gebräunt, ein paar Jahre älter als die anderen (21, „Also late, in a different way“ – nur bei Option „Late“, `viktor_x_age_21`). Breiter grau-brauner Hut mit hellblauer Feder (Reiherfeder vom Kai „last night“, `viktor_x_heron_feather`), goldene Game-Design-Jacke mit grauem Kragen „worn like something borrowed“ (`viktor_x_gd_major`), Seil am Gürtel (Palstek auf Bucht, `viktor_x_rope_on_belt`), nasse Stiefel, Messingkompass, gefaltete gedruckte Inselkarte, Bleistiftstummel (`viktor_x_takes_bearings`).
+- Erstbegegnung: Rowan lernt ihn sicher kennen, wenn er ihn an Bord anspricht (`met_viktor`). Viktor: „Three bearings, and you know where you are. Six, and you know whether the map does.“ Die Küste der Karte ist abgelaufen, das Innere „drawn from a boat, by a person who never went in“. Das Schiff fährt weiter westlich als geplant: „the reef is bigger than the map thinks.“
+- Optional: Rowan bemerkt die Kerbe unter dem Rauch („Ask me at ten“, `viktor_notch`); nach 10:00 an Bord bestätigt Viktor sie (`viktor_notch_done`): „It isn't on this map.“ Auf der Insel: „So, a valley.“ (`viktor_x_notch`).
+- Viktor liest an der fehlenden Jacke, dass Rowan „late, or … added“ ist (`rowan_x_no_jacket`). Erzählt er Fälle, setzt er Flags: „*Saltwren* crossing, sixty-one“ – Mädchen im gelben Ölzeug verschwunden, nur der Mantel kam an Land (`viktor_case_ferry`); „Kettlemoor Crater party“ – sechs an einer Strickleiter, oben durchgeschnitten, fünf schwören, unten gewesen zu sein (`viktor_case_crater`, nur wenn Rowan Eds Kraterplan verrät); „Pennick Strand“ – eine Spur hinaus zu einem Mann auf dem Fels, keine zurück, nicht seine Größe (`viktor_case_strand`, immer in `isle_viktor`). Rowan weiß: Viktor sammelt echte, ungelöste Mordfälle und erzählt sie flach als Warnung (`viktor_12`, `viktor_habit`).
+- Mit Nathan/Baylee: Nathan fragt, ob er ein Pirat sei; Baylee erkennt den Knoten, Viktor fragt „You tie?“ – „Hay bales.“ (Haltung viktor→baylee +1).
+- `chat_viktor`: Vermessungstrupps im Eis, dann in der Wüste (`viktor_4`); Familie ist tabu (Frage danach: Viktor −1). Deck „Sand“: Mumien, Flüche, ein Kamel, „Things that were buried“, gesammelt, nicht gebaut, er weiß, woher jede Karte stammt (`viktor_3`); Kamel von einem Mann am Wüstenhafen, der es als Lesezeichen für drei Jahre alte Gezeitentafeln nutzte. Tauschangebot lehnt er ab (−1). Er hebt auf, was „where they shouldn't be“ liegt (`viktor_x_picks_up_oddities`); kennt Rowan Georgies Federgeschichte, erzählt er sie Viktor (`georgie_x_feather_story`, Haltung viktor→georgie +1). Mit Ed (Bungalow 5): Ed fragte nach allen Knoten und band zwei aus dem Gedächtnis nach (`ed_like_4`); „He'll follow me. That kind does.“ (`viktor_x_expects_ed`); ggf. „Somebody goes first … Probably me.“ (`viktor_x_goes_first`).
+- Insel (`isle_viktor`): Die Karte zeigt die Bucht viel zu breit, er hat sie abgeschritten (`viktor_2`); „Theirs is the one that's wrong.“ Der Rauch steigt bis zur Schulter senkrecht, dann nach Osten – „Before one walks where?“ – „Up.“ (`viktor_x_plans_climb`). Im Bungalow: Tasche aufs Bett, Seil auf die Tasche (`viktor_1`); Bett an der Tür, „for getting out fast … Different reasons.“ (`viktor_x_bunk_by_door`). Kennt er Rowan noch nicht: „You're Vance. From the roll call.“ Basislinie: 112 Schritte bis zum Fels mit Tang (`viktor_baseline`, sonst Treibholzstock `viktor_baseline_stick`); jenseits des Felsens wird der Sand bei Flut weich. Mama Odalys hat ihm zweimal gesagt, dass niemand allein isst („I'll try.“).
+- Spiele: vor den Placements nie („Cards keep. Light doesn't. Ask me after dark“, `chal_viktor_no`, `viktor_dislike_6`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Karg und trocken; Viktor spricht in kurzen, sachlichen Sätzen ohne Gesichtsregung, Schweigen ist Zustimmung. Unterschwellig unheimlich durch die Mordfälle, die wie Sicherheitshinweise klingen; Rowan reagiert mit leiser Faszination.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Die Kerbe/das Tal unter dem Rauch, das auf keiner Karte steht; Viktors Plan, „up“ zu gehen.
+- Die falsche gedruckte Karte (Insel-Inneres, Bucht zu breit) und Viktors eigene Vermessung (Dreieck mit Rowan als Punkt).
+- Viktors Mordfall-Sammlung (Saltwren, Kettlemoor, Pennick Strand) als wiederkehrende Eigenheit.
+- Ed folgt Viktor; Eds Kraterplan, Viktor will „go first“.
+- Viktors verschwiegene Familie; „late, in a different way“.
+- Spiel nur „after dark“.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

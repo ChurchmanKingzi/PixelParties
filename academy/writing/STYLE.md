@@ -88,8 +88,11 @@ Eberhart „Vance“; Fiona „Rowan Vance“ (sie benutzt Nachnamen: „Mr Coun
 Ms. Kirishima „Mr. Vance“; Mama Odalys „mijo“; Ashton „old thing“; Tavita „bros“.
 
 **Stimme je Figur.** Grundlage sind `voice` und die Akte (`characters/<id>/profile.md`). Jede Figur hat eine „RARE habit“, die laut Bibel
-höchstens einmal je Szene vorkommt, in den meisten gar nicht (Inya „Rude.“, Nathan „No offense“, Odalys „mijo“, Viktor „Mm.“,
-Teobalt „Three things.“, Hedda greift zum Megafon). Bibel, VOICE: Signaturthema oder -spruch „at most ONCE in a scene“.
+sparsam vorkommt, in den meisten Szenen gar nicht (Inya „Rude.“, Nathan „No offense“, Odalys „mijo“, Viktor „Mm.“,
+Teobalt „Three things.“, Hedda greift zum Megafon). Bibel, VOICE: Signaturthema oder -spruch „at most ONCE in a scene“. **Auslegung des
+Spielgestalters (8.12.2026):** In langen Szenen (Orientation-Rundgang, Placement-Nachmittag, Truth or Dare …) darf ein Tic wiederkehren,
+wenn genug andere Zeilen dazwischen liegen (Richtwert: etwa 20 Boxen, die der Spieler tatsächlich sieht). Fassungen, die sich
+ausschließen (verschiedene Optionen, Sieg/Niederlage, Ortsfassungen, Stufen), zählen nie gegeneinander.
 An Tag 1 kennen sich die Figuren erst seit dem Morgen: Urteile über andere nur als erster Eindruck (`93-talk-g1.js`, Kopf).
 
 **Textboxgrenze (hart).** Jede Box (Erzählung, Rede, Gedanke) passt in **4 Zeilen à 80 Zeichen mit Wortumbruch**; gemessen wird nach
@@ -223,14 +226,20 @@ the night is young, and bungalow 7 will keep until you want it.“ (`welcome_sup
   Abilities“, „a Common“, „Storm Rare“). Duelle werden nie Zug für Zug erzählt (Bibel, DUELS); fremde Partien über das Bild des Decks:
   „{^freya} announced her deck before the first card … {^viktor} watches the snow pile up on his side“ (`47-placement-afternoon.js:652`).
   Danach eine kurze Reaktion: „Rana looks at the board for a very long time. It is, you realize, not a defeat. It is an autopsy.“
-- **Running Gags** (je höchstens einmal pro Szene): Nathans Lautstärke und sein EVIDENCE-Notizbuch; sein „friendly chainsaw“-Schnarchen;
+- **Running Gags** (sparsam; dieselbe Zählweise wie beim Tic oben): Nathans Lautstärke und sein EVIDENCE-Notizbuch; sein „friendly chainsaw“-Schnarchen;
   Tomis Wettbuch und „friend price“; Hedda zählt (Möwen, Motten, Schwimmer); Baylees „Yup.“; Mamas Löffel („TELL THE SPOON“); Viktors
   „Mm.“ und erfundene Kriminalfälle; Teobalts Rota; Fiona, die Nachnamen benutzt; Marits Ansage plus „ordinary voice“; Inyas Notizbuch.
 - **Mechanik-Erklärungen** nur ausnahmsweise als Klammer-Erzählzeile („(Rally time: the clock moves forty minutes with each marble …)“,
   `97t-rally-teams.js:336`); sonst erklären Figuren in ihrer Stimme (Ms. Kirishima, Santángel, Imara).
 - **Sparsam halten:** Vergleiche („as if“, „like a“, „the way …“). Bibel, NO SIMILES OF MANNER: „In a whole answer at most ONE comparison
   or metaphor of any kind“. Die Referenzszenen liegen bei etwa einem Vergleich auf zwölf Zeilen; mehr als einer je Box oder dasselbe
-  Bild zweimal in einer Szene ist zu viel.
+  Bild zweimal auf demselben Weg durch eine Szene ist zu viel.
+
+**Wie Wiederholungen gezählt werden (Spielgestalter 8.12.2026).** Gezählt wird, was **ein Spieler auf einem Durchgang** tatsächlich
+liest. Sich ausschließende Szenen und Dialogzweige (Optionen derselben Auswahl, Sieg/Niederlage, Fassungen je Stufe, Ort oder Partnerin,
+Gespräche mit verschiedenen Figuren, von denen man nur eines führt) zählen **nicht** gegeneinander: Wenn fünf Zweige desselben Gesprächs
+alle den Tee-Vergleich oder den Tic der Figur benutzen, ist das in Ordnung. Ein Fundstellen-Zählen mit `grep` ist darum nur ein erster
+Hinweis; entscheidend ist, ob zwei Stellen auf demselben Weg liegen (`node tools/dump.js <id>` zeigt die Zweige eingerückt).
 
 ## 6. Harte Regeln (gebündelt)
 
@@ -285,13 +294,17 @@ the night is young, and bungalow 7 will keep until you want it.“ (`welcome_sup
    ein Vergleich je Box, nicht in jeder; lieber zeigen, was die Figur tut (Bibel, NO SIMILES OF MANNER).
 4. **Abgegriffene Bilder.** „the color of a bruise“ viermal (`52-bonfire.js:120`, `58-arc1-inside.js:884`, `93-talk-g2.js:3834`,
    `93-talk-g6.js:884`), „the color of weak tea“ fünfmal, „a noise like a kettle“ sechsmal, Inyas „Flat as a table.“ sechsmal
-   (`52b-mixer-dance.js:90`, `97t-rally-teams.js:260`, `93-talk-g1.js:3366/3398/3478`, `96-jobs_b.js:448`). **Regel:** vor dem Schreiben
-   `grep -rn "<bild>" academy/src` – was schon zweimal steht, ist verbraucht.
+   (`52b-mixer-dance.js:90`, `97t-rally-teams.js:260`, `93-talk-g1.js:3366/3398/3478`, `96-jobs_b.js:448`). Diese Zählung ist roh: ein
+   Teil der Fundstellen liegt in sich ausschließenden Zweigen und ist damit unbedenklich (siehe „Wie Wiederholungen gezählt werden“).
+   **Regel:** vor dem Schreiben `grep -rn "<bild>" academy/src`; ein Bild, das ein Spieler auf einem Durchgang schon mehrfach liest
+   (verschiedene Szenen, die alle laufen können), ist verbraucht. Ein Inya-Tic wie „Flat as a table.“ gehört zur Figur und darf
+   wiederkehren, nur nicht dicht hintereinander.
 5. **Rowan spricht ungefragt mit Inhalt.** „"Bad sleep. And you?"“ (`44-teobalt-freddie.js:282`) und „"I think the plan is: five marbles,
    as fast as we can."“ (`97t-rally-teams.js:330`) legen ihm Haltung in den Mund, ohne Option. **Regel:** ungefragt nur Reflexwörter;
    alles mit Meinung oder Information wird eine Auswahl (notfalls mit nur zwei Optionen).
-6. **Tic öfter als einmal.** Inya „I'll know“ zweimal in `date_inya` (`52b-mixer-dance.js:90` und `:119`); Odalys' „mijo“ in `bf_round`
-   als Anrede und im Zweig noch einmal. **Regel:** Signatur je Szene höchstens einmal, Ausnahme nur in getrennten Zweigen.
+6. **Tic dicht hintereinander.** Ein Tic darf in einer Szene wiederkehren, wenn genug dazwischen liegt (etwa 20 gesehene Boxen) oder die
+   Stellen in sich ausschließenden Zweigen stehen. Inya „I'll know“ in `date_inya` (`52b-mixer-dance.js:90` im Zweig, `:119` gut 25
+   Zeilen später) ist damit in Ordnung. **Regel:** nicht zweimal in kurzem Abstand auf demselben Weg.
 7. **Schreibweise, die `us_spelling.py` nicht fängt.** „Mr Vance“ (`33-lounge-a.js:1605`), „Mrs Fuentes“ (`14-14-day1-commons.js:110`),
    „Mr Counts“ (`42-truth-or-dare.js`, `43-sammy-fiona.js`): 53 Belege ohne Punkt gegen 475 mit. „liquorice“ (`41-freya-evenings.js:226`;
    amerikanisch „licorice“), „towards“ 48× gegen „toward“ 183×. Einmal `...` statt `…` (`58-arc1-inside.js:796`). **Regel:** „Mr.“, „Mrs.“,
@@ -309,8 +322,8 @@ the night is young, and bungalow 7 will keep until you want it.“ (`welcome_sup
 4. Jede Sprecherbox beginnt mit `"`; Handlungen anderer stehen in eigenen Erzählzeilen.
 5. Rowan sagt nur, was der Spieler gewählt hat, plus kurze Nachsätze in derselben Haltung oder Reflexwörter.
 6. Jede Auswahl: meist 2–3 Optionen, verschiedene Haltungen, eine stille oder Rückzugsoption, wo sinnvoll ein Fehlgriff mit Folge.
-7. Jede Figur klingt wie ihre `voice`; Signatur-Tic höchstens einmal; Anrede an Rowan wie gewohnt.
-8. Höchstens ein Vergleich je Box, kein Bild aus Punkt 7.4; Pointe durch Untertreibung, nicht durch Kalauer.
+7. Jede Figur klingt wie ihre `voice`; Signatur-Tic sparsam, nie zweimal kurz hintereinander auf demselben Weg; Anrede an Rowan wie gewohnt.
+8. Höchstens ein Vergleich je Box, kein Bild, das der Spieler auf diesem Weg schon gelesen hat (Zweige zählen nicht gegeneinander); Pointe durch Untertreibung, nicht durch Kalauer.
 9. Unbekannte als `[[id|Beschreibung]]`/Alias; keine zweite Vorstellung; kein Wiedererzählen; Neues mit `LEARN`/`TELL`/`FEEL`.
 10. Akt-Stimmung und `mustNotHint` eingehalten; Akt 1 ohne Grusel, ohne Vorzeichen.
 11. Georgie und Branden außerhalb von Flirt und Einsätzen; nichts Explizites; Kartennamen exakt, Kartentypen groß.

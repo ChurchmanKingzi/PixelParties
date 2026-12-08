@@ -1,28 +1,40 @@
 ---
 id: supper_call
-title: TODO
+title: Willkommensessen bei Mama Odalys
 day: 1
 time: "18:00"
-block: 
+block: Abend
 strand: spine
 duty: mandatory
 covers: [supper_call, welcome_supper]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Willkommensessen bei Mama Odalys
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, Rowan wählt seine Vorstellung und seinen Platz, Viktor kommt zu spät und findet in Leona eine Gesprächspartnerin. Zum Schluss verkündet Odalys den Plan für Tag 2 und die Campus-Regel.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- `supper_call`: Geruch (Kreuzkümmel, Knoblauch, Kochbanane, Bohnen), dann die Glocke, „SUPPER!“; weiter in `welcome_supper` in Bungalow 1 (Küche), Musik „friends“. Löst `follow_nathan`/`follow_baylee`.
+- Odalys: „Eighteen of you, one bench each“; mit Freddie („Not a bungalow, the tower … I came down for the noise.“) „Then nineteen!“. Livvie schlichtet zwei Streitigkeiten für je eine Münze.
+- Vorstellungen (verbindliche Namen und Bungalows): Freya Nordlicht (2), Hedda Njord (2), Beatrix „Trixie“ Hollis (2), Inya Bell (3), Olivia „Livvie“ Thana (3), Rana (3, „That's all you get.“), Maisie Voltage (4), Winifred „Freddie“ Camara (Tower; fünf Brüder), Fiona Blackwood (4), Leona Helical (4), Ed Venture (5, Lazy V Ranch), Tomás „Tomi“ Reyes (5), Sammy Counts (6), Tobias Crowe (6, Saltgate), Dmitri Volkov (6), Nathan Whisper (7, „WAR COUNSELORS! I SNORE!“), Baylee Halvorsen (7). Setzt alle `met_*`, `fullname_*` und `rel_*` der Bungalow-Paare.
+- Odalys schickt Livvie näher an den Topf; Tomi signalisiert Livvie „later“. Livvie isst drei Portionen, Odalys stellt ihr wortlos eine vierte hin.
+- Rowans Vorstellung: „happy to be here“ (Nathan +1) / Waschsalon von Tante Dee (`told_row_laundromat`, Odalys +2) / „Best_Tarleinn“ (`row_knows_handle`; Tomi: Ladder Nummer fünf; Rana: „…The Storm deck. That was you.“; Inya hat seine Replays gesehen: „You better not be a fraud.“; Tomi +2, Rana +2, Inya +1). Setzt `met_odalys`.
+- Sitzplatz: Mitbewohner (`supper_with_roommates`), Inya und Livvie (`supper_with_inya`; Livvie schiebt ihm ihr letztes Stück Kochbanane hin), Rana (`supper_with_rana`, +3; „Nineteen. I counted.“) oder die stille Ecke von Bungalow 6 (`supper_quiet_end`).
+- Hausregeln: „Nobody eats alone! Nobody skips breakfast! Quiet from ten! And if you are sad, you tell somebody!“ – „TELL THE SPOON.“
+- Viktor Hale kommt verschlammt zu spät (Weg hinter dem Wasserfall, nicht auf der Karte), setzt sich neben Leona; Thornrigg-Edge-Fall (drei Wanderer, zwei kamen herunter), Leona: Knox' zehnte Regel. `supper_leona_viktor`; zwischen beiden wandert das Salz ungefragt hin und her. Setzt `met_viktor`.
+- Nathan verkündet, dass er schnarcht („a friendly chainsaw“). Ed fragt nach dem verbotenen Teil der Insel; Odalys antwortet nicht.
+- Tag-2-Plan (`heard_day2_plan`): Frühstück ab sechs, 07:45 die große Tafel auf dem Quad, 09:00 Orientation in der Lecture Hall, 11:00 Campus-Touren ab dem Brunnen (mit den Commons), 12:30 Mittagessen in der Mess, um zwei frei. Zonen-Regel (`heard_zone_rule`): bis nach der Orientation nur Campus (Arena, Quad, Workshops, Pool, Commons, Tor, Rare Hall, Spectral Tower); nach den Touren darf man in die Stadt. Setzt `supper_done`, zwei Stunden.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Laut, warm, chaotisch-gemütlich; ein Ensemble-Abend, an dem „nothing remotely important happens“. Odalys als Dirigentin mit Kochlöffel.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Der verbotene Teil der Insel (Ed).
+- Leona und Viktor.
+- Livvies Hunger und Tomis „later“.
+- Rowans Online-Identität, sofern er sie preisgegeben hat (Rana, Inya).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

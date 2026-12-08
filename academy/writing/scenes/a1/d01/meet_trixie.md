@@ -1,28 +1,38 @@
 ---
 id: meet_trixie
-title: TODO
+title: Trixie und die Biene Belinda an der Reling
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Heck)
 strand: character
 duty: optional
 covers: [ferry_trixie, chat_trixie_ferry, chal_trixie]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Trixie und die Biene Belinda an der Reling
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan will an der Steuerbordreling vorbei und wird von einem wippenden Mädchen gestoppt: Direkt unter seiner Hand läuft eine erschöpfte Honigbiene. Trixie Hollis nimmt die Biene Belinda auf den Finger, erklärt, dass sie ohne Land nicht nach Hause findet, und fragt Rowan, ob er traurig ist oder nur nachdenkt. Im Gespräch geht es um Stillhalten, ihr explodierendes Bienen-Deck und darum, ob Belinda auf einen Fremden läuft; auf der Insel kann Rowan sie vor den Placements auf den Verandastufen von Bungalow 2 herausfordern.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Trixie Hollis (`met_trixie`): honigblonde Zöpfe, goldener Blazer (Game Design) offen über gelb-schwarz gestreiftem Shirt, grauer Kragen (Commons) mit Emaille-Biene; ständig auf den Zehen in Bewegung, nur der Finger mit der Biene ist reglos. Hasst es, wenn jemand nach Bienen schlägt (`trixie_dislike_1`).
+- Belinda (`trixie_ferry_belinda`, `trixie_x_belinda`) kam im Hafen im Haar eines winzigen grünhaarigen Mädchens mit Blumen an Bord (Hedda, die davon nichts weiß); Trixie trägt sie, bis Land kommt, und will ihr dort „some people“ suchen.
+- Trixie sieht, dass Rowan keinen Blazer hat; ihre Frage „Are you sad, or just thinking?“ (`trixie_8`). Antwortet Rowan ehrlich, kennt sie sein Lampenfieber (`rowan_x_stage_fright`) und vergleicht es mit einem neuen Stock, der einen einmal ansieht und dann weitermacht. Weicht er aus, merkt sie es sich (`trixie_dislike_4`): „I'll still want to know.“
+- Gespräch (`chat_trixie_ferry`): In der Schule hieß es, sie könne nicht stillhalten; ihr Vater sagte „put a bee on her“ (`trixie_3`, `trixie_x_still_for_bees`). Sie fragt, ob sie „a lot“ ist; „You're a lot. I didn't say stop“ trifft sie tief (`trixie_like_9`), sonst bekommt Rowan eine Woche Bedenkzeit mit Belinda als Zeugin.
+- Ihr Deck: Bienen, die explodieren („buzz, buzz, bang“, `trixie_deck`), sie entschuldigt sich bei jeder (`trixie_4`). Rowan verrät sein Deck: „Weather. Mostly bad.“ (`rowan_deck`).
+- Lässt Rowan Belinda auf seinen Finger laufen (`trixie_held_belinda`), sieht Trixie seine zitternden Hände (`rowan_x_hands_shake`) – und das Zittern hört auf.
+- Zum Schluss wendet sie sich mitten im Satz einer Motte am Rettungsring zu (`trixie_habit`) und lädt Rowan auf die Insel ein.
+- Nathan will Belinda halten, Baylee sagt ihr guten Morgen (Trixie mag Baylee danach, beide kennen die Belinda-Geschichte), falls sie Rowan folgen.
+- Herausforderung (`chal_trixie`, Verandastufen Bungalow 2, vor den Placements): Einsatz ist ihre glänzende Bomblebee; nach der Partie will sie Hedda beim zweiten Banner helfen (`trixie_x_helps_hedda_banners`) und vertröstet ein Rückspiel auf morgen.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Atemlos, warm und herzlich-komisch; Trixie trägt die Szene mit ununterbrochener Bewegung, die an der Biene schlagartig still wird. Unter dem Quatsch liegt Ernst: Bienen allein „wear out“.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Belinda braucht an Land „some people“; Trixie will einen Bienenhotel-Platz (siehe `row_b2`).
+- Wer „Just thinking“ sagt, schuldet ihr noch die andere Antwort.
+- Bei „Ask me again in a week“ läuft eine Woche Frist, ob sie „a lot“ ist.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

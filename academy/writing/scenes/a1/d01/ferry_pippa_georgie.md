@@ -1,28 +1,40 @@
 ---
 id: ferry_pippa_georgie
-title: TODO
+title: Pippa und Georgie auf der Taurolle
 day: 1
-time: "08:00"
-block: 
-strand: spine
+time: 
+block: Fähre
+strand: character
 duty: optional
+thread: pippa-georgie
 covers: [ferry_pippa_georgie]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Pippa und Georgie auf der Taurolle
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf dem Vordeck sitzt ein kleines Mädchen mit Plüschdrachen und Deckbox auf einer Taurolle, umkreist von einer Fotografin: Rowan lernt Georgie Santa und Pippa Lund gemeinsam kennen. Je nachdem, wen er zuerst anspricht, beginnt die Szene bei Georgie oder bei Pippas Schnappschuss von ihm; danach mischt Georgie für Pippas Kamera, verwandelt sich mit Karten in der Hand, und Pippa fragt nach Rowans Nachnamen für die Bildunterschrift. Am Ende kann Rowan Georgie um ein Spiel bitten.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Gemeinsame Erstbegegnung, aufgerufen aus `ferry_pippa` (Flag `pg_from_pippa`) oder `ferry_georgie`; setzt `pg_met`, Rowan kennt danach sicher beide (`met_pippa`, `met_georgie`). Zählt als zwei Fährgespräche.
+- Georgie Santa: vierzehn (`georgie_x_fourteen`), rote Jacke mindestens eine Nummer zu groß (Ärmel zweimal umgeschlagen), dunkellila Feder im wilden schwarzen Haar, grüner Plüschdrache am Rucksack (an einem Flügel hängend), Deckbox in beiden Händen. Wird still wie ein kleines Tier (`georgie_x_goes_still`), errötet (`georgie_x_blushes`), entschuldigt sich (`georgie_x_apologizes`), fragt um Erlaubnis – hat einen Matrosen gefragt, ob sie auf dem Tau sitzen darf (`georgie_x_asks_permission`). Ggf. erschrickt sie bei Rowans „as if it were full of eggs“ (`georgie_egg_slip`; Hinweis auf ihr Eier-Deck) oder hat Rowan nachts auf der Bank unter dem Rettungsboot gesehen und ist leise vorbeigegangen (`rowan_x_slept_on_deck`).
+- Pippa Lund: alte schwere Filmkamera, Sommersprossen, gelbe Fliege, erdbeer-orange Haare, die am Scheitel abstehen; graue Socke als Objektivschutz (statt des verlorenen Deckels). „Pippa Lund. I'm the photographer. Nobody asked me to be; I just got here first.“ (`pippa_x_photographer`). Fotografiert alle 38 vor dem Anlegen, auf Film: „one go at every second, and no deleting“ (`pippa_x_all_faces`, `pippa_4`, `pippa_7`, `pippa_film`); „I'll develop it in a week. You'll hate it. It'll be perfect.“ Sie hat Nathan und Baylee schon auf der Treppe fotografiert.
+- Fotos (Kanon für Pippas Rollen): Georgie auf der Taurolle, „look at the volcano like it owes you money“; Rowan mit der Hand flach auf der Tasche (nur Pippa-zuerst-Pfad; Pippa weiß `rowan_x_checks_pocket`); Georgies mischende Hände, acht Riffles, Ember am Ellbogen, ohne Gesicht; „Frame thirty-four. Rowan, rope, pocket.“; ggf. „Two people on a rope, neither of them sure they're allowed“ (`pg_sat`).
+- Pippa kennt Georgie erst seit dem Hafen und ist „einfach geblieben“ (`georgie_x_met_pippa`, `pg_harbour`; `pippa_2`). Georgie hat zweimal die Unter-Sechzehn gewonnen (`georgie_x_u16_champion`, `georgie_said_titles`): „People usually stop talking normally after that part.“
+- Georgie mit Karten ist „two people“ (`georgie_x_sharp_with_cards`, `pg_two_people`): knapp, sicher; „Eight riffles. Seven is for fifty-two cards; mine has more.“ (`georgie_x_eight_riffles`). Georgie und Pippa wissen, dass Rowan ständig an seine Tasche fasst. Rowan kann zugeben, nie selbst für ein echtes Spiel gemischt zu haben (`georgie_knows_online`, `rowan_x_first_table`) oder „three and hope“ sagen („It's a bit of a crime“).
+- Wildcard: Weiß das Schiff es schon, spricht Pippa es an („It's gone round the whole foredeck. With gestures.“). Sonst fragt sie „Rowan what, though?“: „Vance“ → Pippa und Georgie wissen es (`told_wildcard`, `pg_wild`), Pippa ist diskret („I take pictures, I don't develop them out loud“, `pippa_x_discreet`); „Just Rowan“ → Caption „Rowan, no jacket, no surname“. Bei `pg_wild` flüstert Georgie: „The Wildcard is the last seat. It's the hardest one to get.“ (ihr „impressed face“).
+- Hat Rowan den Objektivdeckel gefunden, folgt `pippa_lenscap`. Bittet Rowan Georgie um ein Spiel („Not for anything. I'm not allowed to play for anything.“, `georgie_x_no_stakes`), folgt `georgie_game`.
+- Mit Nathan: „she's got a DRAGON on her bag!“; Baylee: „It's a plush. Bring it down a bit, Nathan.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Zart und leise komisch; Pippa quirlig, plappernd und plötzlich ernst, Georgie fast unhörbar, bis sie Karten hält und schneidend präzise wird. Viele Bild- und Lichtmetaphern.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Pippas Film: Fotos von Rowan werden in etwa einer Woche entwickelt.
+- Pippa als selbsternannte große Schwester Georgies (seit dem Hafen).
+- Georgies „zwei Personen“ (scheu vs. scharf am Tisch).
+- Georgie spielt nicht um Einsätze (beißt sich mit dem Tischpreis in `chal_georgie`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

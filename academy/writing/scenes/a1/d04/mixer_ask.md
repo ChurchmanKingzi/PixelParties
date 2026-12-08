@@ -1,28 +1,36 @@
 ---
 id: mixer_ask
-title: TODO
-day: 4
+title: Einladung zum Bonfire Mixer
+day: 4-5
 time: "12:00"
-block: 
+block: Tagsüber
 strand: side
-duty: mandatory
+duty: branch
+thread: romance
 covers: [mixer_ask, mixer_ask_fiona, mixer_ask_pippa, mixer_ask_marit, mixer_ask_inya]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Einladung zum Bonfire Mixer
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Die Kandidatin aus Truth or Dare sucht Rowan selbst auf und fragt ihn, ob er mit ihr zum Bonfire Mixer am Freitag geht. Sagt er ja, ist die Route für Akt 1 fest; sagt er nein, gibt es in Akt 1 keine Romance.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur mit Kandidatin (`vars.tod_route`), ohne `mixer_asked`/`romance_committed`/`romance_none`. Ereignis `pp_mixer_ask` Tag 4, 12:00–22:00, sonst `pp_mixer_ask5` Tag 5, 07:00–17:30, wo Rowan gerade ist. Einmalig.
+- Ja → `STORY.romance.commit`: `vars.romance_route`, `vars.mixer_date`, `mixer_asked`, `romance_committed`, `romance_<id>`, `mixer_date_<id>`; +2 Zuneigung. Nein → `decline`: `mixer_asked`, `romance_none`, `romance_declined_<id>` (diese Kandidatin ist auch beim Tanz am Feuer ausgeschlossen).
+- Jede Fassung greift auf, ob Rowan sie in ToD genannt (`tod_named_<id>`) oder geküsst (`tod_kissed_<id>`) hat.
+- Fiona: kommt „in broad daylight, which is not her hour“; nennt den Mixer „a wake for the first week“; „Not with everybody. With somebody.“ Bei Ja rutscht ihr für eine Silbe die echte Stimme heraus; sie holt Rowan „at dusk“ ab („Wear something that will survive smoke“). Bei Nein: „An honest no, said to my face. You do keep doing that.“
+- Pippa: Kamera hoch, runter; „As in *with* me.“ Bei Ja drückt sie aus Reflex ab („That one's for me“). Bei Nein geht sie „very normally“ eine Möwe fotografieren, ohne abzudrücken.
+- Marit: „Act Two! Scene One!“, verliert dann das Wort und spricht in ihrer gewöhnlichen Stimme („Not as a bit … There isn't a second page“). Bei Ja: Probe am Nachmittag, sie holt Rowan ab, „Probably“ pünktlich. Bei Nein macht sie für den Weg eine Nummer daraus und meint den leisen Teil.
+- Inya: „That's a date … Don't make it weird. Answer.“; mit `tod_inya_tomorrow` „It's tomorrow. This counts.“, mit `inya_cocoa_owed` soll Rowan den Kakao dort kaufen. Bei Nein will sie ihn auf der Planke schlagen.
+- Wochentag: Der Mixer ist Freitag, Tag 5.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Vier kleine Mutproben in der jeweiligen Stimme der Figur; jede legt ihre Rolle für einen Moment ab. Kurz, verletzlich, nie kitschig.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Fionas Text ist auf Tag 4 tagsüber zugeschnitten („broad daylight“, „a day and a half“, „Good afternoon“), das Fenster reicht aber bis 22:00 bzw. in den Tag-5-Morgen (dann sind es eher anderthalb Tage, am Tag-4-Mittag nur ~12 Stunden nach ToD).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

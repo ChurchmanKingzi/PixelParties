@@ -1,28 +1,37 @@
 ---
 id: meet_leona
-title: TODO
+title: Leona am Musterplan
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Deck)
 strand: character
 duty: optional
 covers: [ferry_leona, chat_leona_ferry, leona_books_ferry, chal_leona]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Leona am Musterplan
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Bug-Ende des Backbord-Laufgangs bemerkt Rowan beim dritten Vorbeigehen ein Mädchen vor dem Rettungsplan – und ahnt, dass sie die beiden Male davor auch schon dort stand. Leona hat die Rettungsboote gezählt, spricht mild und genau und stellt Rowan Fragen, die niemand sonst stellt. Im Gespräch geht es um ihre zu große Uhr, was sie an Deck beobachtet hat, Bungalow 4 und ihre Detektivromane; auf der Insel kann Rowan sie vor den Placements auf der Verandastufe herausfordern.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Leona (`met_leona`, `leona_ferry_met`, Nachname bleibt ungenannt): „medium everything“, mausbraunes Haar mit Mittelscheitel, graublaue Augen, goldener Blazer (Game Design) mit grauem Kragen (Commons) wie ausgegeben geknöpft (`leona_x_design_major`), Leinentasche mit kaputter Schnalle und Taschenbuch, eine Nummer zu große Stahluhr (`leona_8`). Man übersieht sie (`leona_x_unnoticed`): „It isn't a talent. It's a face.“ (`leona_said_face`).
+- Zwei Boote zu je dreißig Personen, 48 Schwimmwesten in vier Spinden – sie prüft, wie etwas geordnet ist, bevor sie ihm traut (`leona_like_4`). Fragt Rowan nach ihrem Qualifier, weicht sie aus („There was a form“, `leona_1`, `leona_asked_form`) und lenkt auf eine andere Frage um (`leona_habit`).
+- Sie weiß, dass Rowan keinen Blazer hat, und schließt das Thema höflich.
+- Gespräch (`chat_leona_ferry`): Die Uhr geht fünf Minuten vor, damit sie nie die ist, die zu spät kommt (`leona_x_always_early`); sie hat sie geerbt (`leona_x_watch_inherited`), mehr sagt sie nicht. Sie hat Maisies Lampe, Fionas Streichhölzer und Sammys Umkreisen gesehen. Rowans Frage „Did a scout pick you?“ kränkt sie. Sie bemerkt, dass Rowan die rechte Hand in die Tasche steckt, wenn jemand hinsieht (`rowan_x_hides_hand`), und fragt nicht nach.
+- Sie hat in Maisies Gesäßtasche die Zimmerzeile gelesen: Maisie und sie wohnen in Bungalow 4 (`maisie_x_dorm`, `leona_x_dorm`, `leona_x_notices_details`, `leona_told_b4`). Rowan verspricht, es Maisie nicht zu sagen („It is hers to find“); Leona mag Maisie schon jetzt.
+- Bücher (`leona_books_ferry`): Sie liest einen Agatha-Christie-Krimi zum vierten Mal, um zu prüfen, wie fair die Autorin ist (`leona_13`); sie kann Father Knox' zehn Regeln aufsagen, ohne die fünfte (`leona_said_knox`), und kennt van Dines zwanzig.
+- Nathan bemerkt sie erst spät und laut; Baylee: „Was there before.“
+- Herausforderung (`chal_leona`, Verandastufe, vor den Placements): Einsatz kann ein Krimi-Tipp sein. Gewinnt Rowan, nennt sie „The Murder of Roger Ackroyd“ (`leona_book`); verliert er bei der beidseitigen Wette, muss er ihn zu Ende lesen und ehrlich sagen, wo er falsch geraten hat (`leona_book_owed`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Leise, mild, trocken – Leonas Witz ist so unbewegt, dass Rowan erst eine Sekunde später merkt, dass es einer war. Die Szene lebt vom Gefühl, gesehen zu werden, gerade von der, die niemand sieht.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Wem die Uhr gehörte; woher Leona wirklich kommt (Qualifier, „There was a form“).
+- Rowans Hand in der Tasche – Leona hat es „unter dem richtigen Buchstaben abgelegt“.
+- Leonas Geheimnis über Bungalow 4 bleibt ihres; ggf. das geschuldete Leseurteil zu Roger Ackroyd.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

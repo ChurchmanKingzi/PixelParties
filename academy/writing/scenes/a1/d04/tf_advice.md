@@ -1,28 +1,37 @@
 ---
 id: tf_advice
-title: TODO
-day: 4
+title: Plan für einen Zufall
+day: 4-5
 time: "12:00"
-block: 
+block: Mittag
 strand: side
 duty: optional
+thread: teobalt-freddie
 covers: [tf_advice]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Plan für einen Zufall
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Mittags auf dem Quad bittet Teobalt Rowan um vier Minuten für ein „logistisches Problem“: Er hat gemerkt, dass er Freddie mag, und einen Plan für ein zufälliges Treffen geschrieben, dessen Anhang B leer ist. Rowan hilft beim Plan, rät ihm, einfach zu reden, oder rät ab.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Teobalt steht Tag 4–5, 12:00–14:00 auf dem Quad (`tf_stage` 1, frühestens am Tag nach `tf_notice`).
+- Einstieg je nach `tf_notice`: `tf_pointed` („I have spent two evenings on the question“), `tf_teased` (Aufschreiben ist doch nicht dasselbe wie Fragen), `tf_silent` (sein Zimmergenosse Park Jun-ho hat die Liste mit „Column G?“ zurückgegeben; setzt ggf. REL junho–teobalt, Jun-ho weiß von der goldenen Spalte).
+- Teobalt: „I appear to be — fond of somebody.“ Rowan nennt Freddie oder lässt ihn den Namen selbst sagen (er schafft „Freddie“ laut kaum).
+- Der Plan: PLAN FOR AN ACCIDENTAL MEETING (v. 4): 06:38 am Strand, 06:40 das Schwimmen bemerken, 06:41 Wassertemperatur (24°). Anhang A für Regen, Anhang B („IF SHE SPEAKS FIRST“) ist leer – „She always speaks first. She speaks first from underwater.“
+- Ausgänge: `tf_helped` – Rowan schreibt Anhang B in Orange („orange is for ordinary“; es gibt keine Farbe für Hoffnung): 1. Answer her. 2. Ask what she found. 3. Tell her the time. Teobalt bringt deshalb zwei Stoppuhren mit. `tf_talk` – Plan gefaltet in die Manteltasche, „a note not to make notes“. `tf_discouraged` – „DEFERRED“ in Grau quer über den Plan; das ist das Einzige, was er nicht messen kann.
+- „Thank you for the four minutes. It was seven.“
+- Marit (sonst „Girl with orange bows“) danach: Teobalt hat beim Frühstück in Rare Hall gesummt, und er hat ungefragt ihren Fensterladen repariert; sie weiß jetzt von seiner Zuneigung. „She'd better be kind to him.“
+- Setzt `tf_stage` = 2, `vars.tf_day`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Trocken und rührend: Teobalts Ordnungsliebe stößt auf etwas Unmessbares. Kleine Gags (Möwe, Zeitrechnung), am Ende Marit als lauter Kommentar mit leisem Kern.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- „Two evenings“ stimmt nur, wenn zwischen `tf_notice` und `tf_advice` zwei Abende liegen.
+- Marits Alias „orange bows“ widerspricht den Emaille-Flammenclips anderswo.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

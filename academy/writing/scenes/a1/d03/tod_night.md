@@ -1,28 +1,43 @@
 ---
 id: tod_night
-title: TODO
+title: Truth or Dare an der Bonfire Pit
 day: 3
 time: "21:45"
-block: 
+block: Truth or Dare
 strand: side
-duty: optional
+duty: mandatory
+thread: truth-or-dare
 covers: [tod_night, tod_turn, tod_maisie_fix]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Truth or Dare an der Bonfire Pit
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidatin wird; dazwischen Rowans eigene Züge, Inyas Duell, Maisies Frage und um halb zwölf Fionas „darkest secret“: Sie hat Heimweh. Um Mitternacht bleibt die erwartete Unanständigkeit aus, und alle gehen schlafen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Pflicht: Ereignis `pp_tod_night` ab 21:45 von überall (außerhalb der Commons geht Rowan erst zurück), Fiona als Figur an der Pit, `sleep` döst an Tag 3 bis 21:45. Setzt `tod_attended`; Ende gegen 00:30 in Bungalow 7, danach `sleep` (kein neuer Kalendertag).
+- Auf dem Hinweg bringt Baylee Branden (in eine Decke gewickelt, „I won FOUR“) zum Tower; Branden: „Grown-ups.“ / „Nope.“
+- Der Kreis: Fiona, Sammy, Tobias (mit dem Rücken zum einzigen Felsen, zählt drei Auswege, „Four if you swim“), Freya, Hedda, Maisie, Leona, Jessica, Ashton, Pippa, Marit, Inya und Rowan. Die Vorstellungsrunde setzt `met_*` für alle. Kerzen in Marmeladengläsern im Sand.
+- Die vier Regeln: (1) was am Feuer gesagt wird, bleibt dort; (2) jeder darf alles ablehnen, „A refusal is not a forfeit. It is a door“; (3) wen die Flasche wählt, wählt Truth oder Dare, wer gedreht hat, fragt; man darf die Flasche anstupsen. (4) Pippas Kamera („It's got film in“) und Heddas Megafon kommen in Fionas Samtkasten („a coffin for objects“).
+- Freya ist Dare-Spielerin und küsst Sammy auf Fionas Dare („the most frightened person“) auf die Stirn. Dann dreht sie auf Rowan: Truth „Who in this circle have you thought about kissing? Since the ferry.“ oder Dare „Kiss somebody in this circle … in front of your grandmother“. Wählbar sind nur Figuren mit angezeigter Zuneigung ≥ 20 (`TOD_OK`), außerdem Flasche/„Nobody“/Pass. Flags `tod_named_<id>` bzw. `tod_kissed_<id>`, dazu `tod_rowan_truth` / `tod_rowan_dare` / `tod_rowan_passed`.
+- Route: Am Ende ruft die Szene `STORY.romance.decide`. Genannt oder geküsst wurde Fiona, Pippa, Marit oder Inya → `vars.tod_route` = id (Kandidatin, Einladung in `mixer_ask`); Freya (casual), Ashton (nicht romanceable), Flasche, Nobody oder Pass → `romance_none` (keine Romance in Akt 1). Hedda, Maisie, Leona und Jessica sitzen im Kreis, stehen aber nicht zur Wahl.
+- Rowans Züge (`tod_turn`, zweimal): Er dreht auf jemanden, die Figur wählt nach eigenem Muster (`TOD_PICK`), Rowan fragt oder stellt eine Aufgabe; Flags `tod_asked_<id>`, `tod_dared_<id>`, Nachhaken `tod_pried_<id>`, Sonderfälle `tod_ashton_betrayed`, `tod_pippa_photo`, `tod_pippa_golden_hour` (Pippa: „Six o'clock. Golden hour.“), `tod_marit_turn_warm`, `tod_jessica_sand` (Jessica sitzt in Seide im Sand), `tod_inya_threw`, `tod_kissed_bottle`. Bei Maisies Dare repariert sie Heddas quietschendes Megafon mit einer Haarnadel (`tod_maisie_fix`, „Told it off“).
+- Zwischenspiel: Tobias passt bei der Frage, wer Blumen an Bungalow 4 bringt (Rowan und Fiona merken, dass er es weiß); Freya springt ins schwarze Wasser; Sammy stolpert über einen Stamm, Tobias fängt ihn; Ashton zwingt Marit zu einer Minute Schweigen (`tod_marit_hushed`, „Don't do that to me again“); Inya zählt als Pferderennen-Kommentatorin 31 von 52 Kaninchenrassen auf.
+- Inya stupst die Flasche zu Rowan: Truth (wen er im Finale am wenigsten treffen will; „You“ → `tod_inya_final`) oder Dare-Duell (`tod_inya_chicken`): Mit dem harten Dare „hand in the sea“ wird Inyas Angst vor tiefem Wasser sichtbar (abbrechen → `inya_cocoa_owed`, `tod_inya_over`; mitgehen → `tod_inya_sea`, „Don't tell anyone“). Ist Inya genannt/geküsst, fordert sie einen (zweiten) Kuss: Kuss → `tod_inya_kiss2`, `tod_inya_draw`; „Tomorrow“ → `tod_inya_tomorrow`, `tod_inya_draw`; Pass → `inya_cocoa_owed`. Die Kakao-Schuld wird am Mixer eingelöst.
+- Maisie fragt Rowan: kaputtester Gegenstand (Trockner in Tante Dees Waschsalon, „It's always the belt“) oder Flasche aufstellen (mit `marit_knows_stagefright` lenkt Marit mit einer erfundenen Krabbe ab).
+- Fionas Geheimnis: Freya reicht ihre Frage an Rowan weiter; Rowan lässt Sammy fragen (`tod_sammy_asked_fiona`, Fiona sagt zum ersten Mal „Sammy“), nimmt Ashtons „Princess, or Empty Vessel?“ (`tod_asked_blackport`: mit vierzehn hieß sie in der Schule „Princess“) oder fragt selbst nach der Kerze. Kanon für alle: In ihrer Familie brennt eine Kerze im Fenster, bis die Abwesende heimkommt; ihre Mutter hält eine für sie. Fiona ist **neunzehn**, hat Heimweh seit der Fähre; „I miss my mom“ rutscht ihr in ihrer echten, hohen, nördlichen Stimme heraus. Alle im Kreis wissen das (`fiona_x_homesick`, `fiona_x_nineteen`); `tod_fiona_secret`. Marit hält die Stille (Rowan schüttelt den Kopf) oder füllt sie leise.
+- Mitternacht: „Literature has lied to me again.“ Pippa fotografiert nur die Füße im Kreis (`tod_feet`). Dmitri holt Freya nach Bungalow 2 („My lighthouse!“). Abschiedszeilen je nach Flags von Pippa, Marit und Inya. Fiona löscht die Kerzen, Sammy hilft. Zu Hause spricht Baylee im Schlaf mit der Kuh Daisy; auf dem Fensterbrett liegt Brandens Zettel „REMATCH. I WAS TIRED. — B. SUNFLOWER (CHAMPION).“
+- Freya-Zweige: Nach einem Besuch an Tag 2 grüßt sie Rowan als „Out after dark“; Zweige für `freya_slept`, `freya_open_secret`, `freya_kissed`, `freya_declined`/`freya_friends` und Marits Wissen sind bei festem ToD-Tag 3 unerreichbar (siehe Offene Fäden).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit kommentiert, Freya stiftet Unruhe. Die Komik trägt bis zu Fionas Geheimnis, dann wird es still und zart; der Schluss ist müde und freundlich.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Wer die Blumen an Bungalow 4 bringt (Tobias weiß es).
+- Inyas Angst vor tiefem Wasser kennt nur Rowan (bei `tod_inya_sea`).
+- Toter Code: Freya-Zweige für Nächte, Küsse, Absage und offenes Geheimnis sowie `sf_stage` ≥ 2 können am festen Tag 3 nicht eintreten; entweder streichen oder den ToD-Tag wieder variabel machen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

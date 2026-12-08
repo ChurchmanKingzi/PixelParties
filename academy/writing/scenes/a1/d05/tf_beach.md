@@ -1,28 +1,36 @@
 ---
 id: tf_beach
-title: TODO
-day: 5
+title: Teobalt am Morgenstrand
+day: 5-7
 time: "06:30"
-block: 
+block: Morgen
 strand: side
 duty: optional
+thread: teobalt-freddie
 covers: [tf_beach]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Teobalt am Morgenstrand
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Um zwanzig vor sieben sitzt Teobalt mit Ausrüstung an der Wasserkante, während Freddie zur Boje und zurück schwimmt. Je nach Rowans Rat bleibt er und stoppt ihre Zeit, oder er hinterlässt ihr ein warmes Handtuch mit ihren Zeiten und geht. Freddie ist begeistert, dass jemand ihre Zeiten und Fakten ernst nimmt.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Teobalt steht Tag 5–7, 06:30–07:15 an der Wasserkante der Bucht (`tf_stage` 2, Logik `STORY.days.tfMorning`). An solchen Morgen weckt `sleep` Rowan schon um 06:30.
+- Ausrüstung je nach Rat: `tf_helped` – zwei Stoppuhren, Thermometer, Gezeitentafel, Flasche, Erste-Hilfe-Dose, Pfeife; Anhang B in Rowans Orange, Zeile drei doppelt unterstrichen. `tf_talk` – eine Stoppuhr, „NO AGENDA“. `tf_discouraged` – angeblich „SURVEY: STILTS, B1–B8“; er sieht nur die Boje an.
+- Nach `tf_discouraged` will Teobalt gehen: „Stay“ → `tf_stayed` (er bleibt); Rowan schweigt → `tf_left_towel`: Teobalt legt ein in Drittel gefaltetes, warmes Handtuch mit Zettel auf die unterste Stufe von Bungalow 4 („Towel, spare. In six-forty. Out approximately six fifty-one. Current moderate. T.F.“) und geht in schnurgerader Linie. Verrät Rowan ihn → `tf_freddie_knows_towel`; sonst bleibt es ein „secret towel“. Freddie steckt den Zettel in den Gummiumschlag ihres Notizbuchs.
+- Begegnung (alle anderen Fälle): „Eleven minutes and forty seconds, to the buoy and back.“ Freddie: Sunny stoppt sie, rundet aber ab; ihre Brüder haben laut gezählt und die Siebenen übersprungen (`freddie_said_brothers`). Mit `tf_helped` fällt ihr die Ersatzuhr auf („He brought a SPARE“), sonst das Thermometer (24°).
+- Freddie bringt einen orangefarbenen Seestern von der Bojenkette mit (kein Gehirn, stülpt den Magen über das Futter); Teobalt schreibt es auf, „Nobody writes down my facts.“ Mit `met_sunny` steckt Sunny ihre eigene Stoppuhr weg und weiß Bescheid.
+- Rowans Wahl: Handtuch ansprechen (`tf_towel`; das Handtuch ist warm, weil er es im zugeknöpften Mantel trägt), Badezimmerplan (`tf_bathroom`, nur mit `chat_teobalt_2` und `chat_freddie_1`: Teobalt ältestes von sechs, Plan mit zehn in Wachsmalstift; Freddie sieben Kinder, ein Bad, „a scrum“) oder schweigen (`tf_quiet_beach`).
+- Freddie bittet ihn, „some time“ die Zahlen für ihre Krabbenkarte zu machen (`tf_sums`); es gibt keine Spalte für „some time“.
+- Freddie schwimmt vor dem Frühstück um 06:40. Setzt `tf_stage` = 3, `vars.tf_day`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Hell, früh, verlegen-komisch. Freddie trägt die Lautstärke („volume four“), Teobalt die Pedanterie; Rowan bleibt meist am Rand.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Die Zahlen für Freddies Krabbenkarte stehen aus.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

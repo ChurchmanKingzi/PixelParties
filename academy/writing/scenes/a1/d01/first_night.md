@@ -1,28 +1,35 @@
 ---
 id: first_night
-title: TODO
+title: Die erste Nacht in Bungalow 7
 day: 1
 time: 
-block: 
+block: Abend
 strand: spine
 duty: mandatory
 covers: [first_night]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Die erste Nacht in Bungalow 7
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Zurück in Bungalow 7 fragt Nathan im Dunkeln, ob Rowan heute Angst hatte. Je nach Antwort gesteht Nathan, dass er immer Angst hat, oder erzählt von seinen drei Brüdern, und Baylee von seinen Kühen. Dann schnarcht Nathan, und Rowan liegt lächelnd wach.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Startet, sobald Rowan nach dem Abendessen Bungalow 7 betritt, spätestens um 23:00 (`supper_done`, nicht `day1_complete`). Danach direkt `sleep`.
+- Drei Betten: Nathan „at the other end of the room“, Baylee in der Mitte; Baylees Stillwerden bedeutet, dass er zuhört (`baylee_x_still_listening`). Der Deckenventilator tickt bei jeder vierten Umdrehung.
+- Nathans Frage hängt davon ab, ob er Rowans Gegner in Runde 3 war.
+- Ehrlich (`told_roommates_nerves`, Nathan +3, Baylee +2): „My hands shook the whole time.“ Nathan und Baylee haben es nicht gesehen; Nathan: „I'm scared all the time. Of everything. I just do it louder.“
+- Locker: „I'd have thrown up.“ (Nathan +1).
+- Zurückfragen (Nathan +2, Baylee +2): Nathan hat drei Brüder („you have to SHOUT to get the potatoes“), niemand hier kommt aus seiner Gegend; Baylee: „I've got a lot of cows.“
+- Nathan wiederholt den Plan: 07:45 die Tafel, 09:00 Orientation; Baylee weckt ihn. Nathan schnarcht (`nathan_x_snores`). Setzt `day1_complete`, 60 Minuten.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Leise, zärtlich, komisch; die erste echte Nähe unter den Mitbewohnern. Musik „emotional“.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Nathans Heimweh.
+- Baylees Kühe.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

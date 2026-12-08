@@ -1,28 +1,40 @@
 ---
 id: meet_fiona
-title: TODO
+title: Fiona und die Sturmlaterne
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Deck)
 strand: character
 duty: optional
 covers: [ferry_fiona, chat_fiona_ferry, chal_fiona]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Fiona und die Sturmlaterne
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Heckende des Backbord-Laufgangs sitzt ein Mädchen in schwarzer Spitze unter einem Sonnenschirm und versucht, im Wind eine kleine Sturmlaterne anzuzünden; sieben Streichhölzer liegen schon in einer Reihe. Rowan schirmt die Flamme ab, fragt nach dem Sinn oder hält dagegen, und als die Laterne fast vom Spind rutscht, rutscht Fiona Blackwood kurz eine ganz andere, helle Stimme heraus. Im Gespräch geht es um das Bestattungsinstitut ihrer Mutter, die Jungen, die sie stumm umkreisen, Bungalow 4 und ihren Namen; auf der Insel kann Rowan sie vor den Placements herausfordern.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Fiona Blackwood (`met_fiona`, `fiona_ferry_met`): schwarze Spitze, schwarzer Lippenstift, blauschwarzes Haar bis zur Taille, roter Blazer (Competitive Play) mit grauem Kragen (Commons) und silberner Sarg-Anstecknadel, ledergebundenes Buch, schwarzer Sonnenschirm; spricht tief, langsam, jede Silbe gesetzt (`fiona_1`).
+- Schirmt Rowan die Flamme mit den Händen ab, brennt die Laterne (`fiona_ferry_candle`): „You have warm hands. Enjoy them while they last.“ (`fiona_habit`). Die Kerze markiert ihre erste Überfahrt vom Festland (`fiona_x_first_crossing`, wenn Rowan fragt).
+- Der Ausrutscher „Oh, *flip* –“ in hoher, heller Stimme (`fiona_slip`, `fiona_x_real_voice`): Rowan weiß, dass ihre tiefe Stimme gespielt ist; je nach Reaktion tut er, als hätte er nichts gehört, lobt die Stimme oder schaut taktvoll zum Horizont.
+- Sie weiß, dass Rowan keinen Blazer hat („the one they have not dressed“). Fürchtet er sich nicht vor ihr, ist sie erleichtert (`fiona_like_1`); den Witz mit den Streichhölzern quittiert sie fast lachend (`fiona_6`).
+- Gespräch (`chat_fiona_ferry`): Die Sargnadel ist ein Geschenk ihrer Mutter, die ein Bestattungsinstitut führt (`fiona_5`, `fiona_x_coffin_pin`, `fiona_funeral_home`); die Spitze ist Kostüm (`fiona_x_lace_costume`), sie hat seit neun die Blumen gemacht und bei Trauernden gesessen (`fiona_x_did_flowers`). Rowan erzählt von Tante Dees Waschsalon (`rowan_x_aunt_dee`, `fiona_knows_laundromat`): „both children of clean linen“.
+- Ein schmächtiger Junge im langen schwarzen Mantel (Sammy) läuft immer wieder vorbei, ohne ein Wort (`sammy_orbit_seen`, `sammy_x_orbits_fiona`); „They do not speak. They orbit.“ (`fiona_2`). Ihre Art soll Abstand halten und zieht doch Motten an (`fiona_x_manner_distance`).
+- Sie wohnt in Bungalow 4, hat Spitze fürs Fenster und Shortbread für die Mitbewohnerinnen dabei (`fiona_x_dorm`, `fiona_x_shortbread`); Rowan sagt ihr Bungalow 7 (`rowan_x_bungalow7`). Hat Leona es ihm verraten (`leona_told_b4`), weiß Rowan, dass Maisie ebenfalls in Bungalow 4 wohnt, und schweigt.
+- Ihr Name: Als die Karte „Fiona, Princess of Blackport“ erschien, war sie vierzehn und hieß in der Schule „Princess“; sie wählte die besessene Ascended-Fassung, „The Empty Vessel“, und trägt seither Spitze (`fiona_x_princess_name`, `fiona_blackport`). Fragt Rowan, welche ihr näher ist, berührt das ihre Angst (`fiona_fear`, `fiona_blackport_vessel`).
+- Nathan fragt laut nach dem Sarg am Kragen; Baylee zieht vor ihr den Hut (falls sie Rowan folgen).
+- Herausforderung (`chal_fiona`, Insel vor den Placements): Einsatz ist die Karte, mit der man begraben werden möchte. Gewinnt Rowan, nennt sie ihre: „Harpyformer Choir. Somebody ought to sing.“ (`fiona_burial_card`, `fiona_x_burial_card`); verliert er, soll er über seine nachdenken.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Gothic-Deadpan mit Sprüngen: Fiona inszeniert Würde und Düsternis, Rowan bringt sie fast zum Lachen. Der Reiz liegt in den Rissen – die helle Stimme, das unterdrückte Lächeln, die Einsamkeit hinter der Pose.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Ihre „echte“ Stimme und das Mädchen, das „flip“ sagt.
+- „Drop it for a day“: Sie will auf der Insel entscheiden, ob das weise oder unhöflich war.
+- Princess oder Vessel: „Ask me again at the end of term.“
+- Verliert Rowan die Herausforderung, schuldet er ihr die Antwort, mit welcher Karte er begraben werden will.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

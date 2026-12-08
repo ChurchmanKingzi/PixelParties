@@ -1,28 +1,42 @@
 ---
 id: meet_ed
-title: TODO
+title: Ed – an der Reling hängend, auf der Palme
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre und Insel vor den Placements
 strand: character
 duty: optional
 covers: [ferry_ed, deck_ed, post_ed, chat_ed, isle_ed, chal_ed]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Ed – an der Reling hängend, auf der Palme
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Am Bug hängt ein Junge mit Cowboyhut an einer Hand über dem Meer und will in den Krater hinuntersteigen: Rowan lernt Ed Venture kennen, Ranchkind, furchtlos, mit einer Karte aller verbotenen Orte. An Bord können sie auf einer Bank spielen und über Ranch, Krater, Hut und Knochenbrüche reden; auf der Insel sitzt Ed oben in einer Palme hinter der Bungalow-Reihe, entdeckt einen Pfad, der „nicht wieder herauskommt“, und spielt im Sand um eine Golden Bananas.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Code-Szenen: `ferry_ed` (Bugreling), `deck_ed`, `post_ed` (nach dem Fährspiel), `chat_ed` (Fragenmenü, auch später über Eds Freetime-Hüllen), `isle_ed` (Palme hinter der Bungalow-Reihe der Commons; kann auch nach den Placements laufen), `chal_ed` (Herausforderung bis 13:00).
+- Ed Venture: Commons, Bungalow 5 (mit Viktor und Tomi), vom „Lazy V Ranch, up on the high plains“ (`ed_x_lazy_v_ranch`, `ed_x_dorm`); ramponierter Cowboyhut, frischer Verband an der linken Hand (eine Möwe am Hafen, „I started it“), aufgeschürfte Hosenknie (`ed_x_bandaged`). Klettert auf alles (`ed_x_climbs_everything`), sieht zum ersten Mal Wasser, das er nicht durchwaten kann (`ed_x_first_sea`; zu Hause nur der Viehtank). Mutter brachte ihm Karten bei, Vater Knoten; vier Monate eingeschneite Winter (`ed_x_learned_cards_mom`); kam „for the word“ Caldera (`ed_x_came_for_volcano`). Hat seine Jacke vor dem Hafen zweimal verloren (`ed_x_loses_jacket`). Habitus: fragt bei Warnungen „Is it dangerous …? That's what I'd want to know.“ (`ed_habit`).
+- Rowan lernt Ed sicher kennen, wenn er ihn anspricht (`met_ed`); auf der Insel ohne Fährbegegnung: „You're Rowan! The Wildcard, they read you out!“. Ed weiß, dass Rowan keine Jacke hat (`rowan_x_no_jacket`): „the only one on the whole boat who can't lose his!“ – das erste Mal, dass jemand in der Regenjacke einen Vorteil sieht. Nennt Rowan Bungalow 7, weiß Ed das (`rowan_x_bungalow7`, „Two doors down“).
+- Krater und verbotene Orte: Er will in den Krater hinab (`ed_x_crater_plan`; „There's a fence! … A fence means there's something on the other side worth having.“, `ed_x_fence_means`). Karte der verbotenen Orte in seiner Tasche: Vulkanrand, Ruinenfeld, North Shore (`ed_x_forbidden_map`, `ed_map_offered`); ein Typ in der Lounge erzählte von einem Schild „DO NOT“ an der Nordküste, Rest abgeblättert. „A rule's just a map that somebody else drew.“ (`ed_x_rules_maps`); Angst „feels like Christmas“ (`ed_x_scared_christmas`). Er sammelt Namen für die Kraterexpedition, Rowan steht als „maybe“ auf der Liste.
+- Über Viktor: fragte den Mann mit dem Seil am Bug, ob es zum Klettern sei – „Mm.“ (`ed_said_rope_man`).
+- `chat_ed`: 3000 Acres, eine Straße; abgeworfen von vier Pferden, einem Bullen, einem Scheunendach und einer Ziege (heißt jetzt Rock), nie von seinem Pferd Pickles (`ed_x_bucked_off`); „half rope“, andere Hälfte „Hat!“; will jeden auf dem Schiff kennen (`ed_x_wants_to_know_everyone`). Der Hut gehörte seinem (älteren) Bruder, „Rule one. Nobody touches the hat.“ (`ed_1`, `ed_8`, `ed_dislike_5`); Rowans Vorschlag eines Kinnriemens kränkt ihn (`ed_hat_grab`, Ed −1); er würde dem Hut „into wherever“ nachspringen (`ed_x_would_chase_hat`). Brüche: Schlüsselbein zweimal, Handgelenk, Knöchel, Rippe, drei Zehen; die Mutter stellt die Gipse ins Regal, „wall of fame“ (`ed_x_wall_of_fame`); Krankenschwester zu Hause gibt Lollies (`ed_x_clinic_nurse`); Ed weiß von Rowans gesprungenem Handydisplay (`rowan_x_cracked_phone`). Er schreibt der Mutter jeden Sonntag.
+- Deck: Monkee Rodeo („Two e's!“; Gold gewinnen weckt Monkees, Cheeky/Nimble/Non-Fungible; Banker-Hero Logan mit Invest Counters). Rowan betet den Plan herunter und nennt die Schwäche: „Freeze him and the bank stops.“ (Ed weiß `rowan_x_reads_decks`). Fährspiel (`flag_ed_game`): bei Rowans Sieg schenkt Ed ihm seine Glückskarte „Smug Coin“, einmal gefaltet, aus dem Hutband (`ed_gave_smug_coin`, sonst `ed_gift_refused`); Ed kennt danach Rowans Deck.
+- Insel (`isle_ed`): Stiefel stehen unten an der Palme, Ed barfuß oben; sieht „All eight roofs“ der Bucht und einen Pfad hinter dem letzten Bungalow in die Bäume, der nicht wieder herauskommt; Mama Odalys sagte „no“, bevor er zu Ende fragen konnte, und gab ihm einen Keks. Heute ist die erste Nacht seines Lebens ohne Kuhgeräusche (`ed_x_never_away`). Abendessen um sechs bei Mama, „anybody who's up a tree at six doesn't get any“. Nach den Placements kommentiert er Rowans Bilanz (`rowan_x_placement_record`).
+- Herausforderung auf der Insel (`chal_ed_done`): Spiel bäuchlings im Sand, Wette: Golden Bananas (er hat drei, Tomi findet zwei zu viel); Rowans Sieg bringt die Karte (`wager_isle_ed_won`).
+- Mit Nathan/Baylee an Bord: „that's a ranch thing, right?“ – Baylee: „It's a fence thing.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Überschäumend, atemlos, komisch und unbekümmert; Ed in Ausrufen und Großbuchstaben, mit seltenen ernsten Momenten (Hut, Angst), die Rowan beunruhigen. Rowan spielt den besorgten Vernünftigen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Eds Kraterexpedition und die Karte der verbotenen Orte (Krater, Ruinenfeld, North Shore, „DO NOT“-Schild); Rowan als „maybe“ auf der Liste.
+- Der Pfad hinter dem letzten Bungalow, der in den Bäumen verschwindet (Mama Odalys sagt „no“).
+- Ed folgt Viktor (Viktor erwartet es).
+- „Ask me tomorrow“: Ed will an Bungalow 7 klopfen und fragen, wie Rowan geschlafen hat.
+- Der Hut des Bruders (Andeutung, dass mit dem Bruder etwas war); Eds Unfallneigung.
+- Widersprüche im Code: Die Akten-Notiz in `chat_ed` nennt den Hut „his grandfather's“, Spieltext und `ed_8` sagen „brother's“. Ed zählt „eight roofs“, `bridge_binoculars` sieben.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

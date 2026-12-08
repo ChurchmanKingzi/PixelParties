@@ -1,28 +1,40 @@
 ---
 id: meet_georgie
-title: TODO
+title: Georgie – Feder, Ember und das Warten vor dem Dome
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre und Insel vor den Placements
 strand: character
 duty: optional
+thread: pippa-georgie
 covers: [ferry_georgie, deck_georgie, post_georgie, chat_georgie, isle_georgie, chal_georgie]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Georgie – Feder, Ember und das Warten vor dem Dome
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach der Begegnung auf der Taurolle kann Rowan Georgie wieder besuchen, mit ihr spielen, ihr Drachen-Eier-Deck erraten und sie nach Feder, Händen, Turm-Suite, Schulheft, Turnieren, Branden und Inya fragen. Auf der Insel sitzt sie am Rand des Rasens vor den Trial Domes, Ember im Schoß, und fürchtet nicht das Duell, sondern das Hineingehen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Code-Szenen: `ferry_georgie` (beim ersten Mal → `ferry_pippa_georgie`, dann Spielangebot → `georgie_game`), `chat_georgie` (Fragenmenü, auch später über Freetime-Hüllen), `deck_georgie`, `post_georgie` (nach dem Fährspiel), `isle_georgie` (Rasen vor den Trial Domes bei den Spectrals), `chal_georgie` (Herausforderung bis 13:00).
+- Georgie Santa: 14, Spectral, Suite im Turm mit fünf Türen (eine ist ein Schrank, `georgie_x_tower_suite`, `georgie_x_dorm`). Ihr Plüschdrache heißt Ember, war zweimal bei den Nationals, darf nicht am Flügel gehalten werden (`georgie_2`, `georgie_dislike_6`, `georgie_ember`). Winkt einen Zentimeter. Übt „hello bits“ (`georgie_x_social_hard`).
+- Branden (nur mit `met_branden`): fragte sie seit dem Hafen dreimal nach einem Spiel; sie sagte „after the crossing“, wie letztes Jahr (`georgie_9`, `georgie_said_after`); er ist bei jeder Nationals seit sie elf ist, hat nie gewonnen; sie glaubt ggf., er möge ihre Drachen (`georgie_thinks_dragons`); früher war sie überall die Jüngste (`georgie_x_was_youngest`); freut sich auf ihn in ihrer Kategorie nächstes Jahr – ahnt nichts von „Nemesis“.
+- Deck: Hatchery – Drachen und Eier (Icy, Flaming, Shimmering Dragonegg; Asriel, Occultism, Green Dragoneer, Rubin, Black-Thorn Dragon, zehn Summoning Magic, Luna Pele). Rowan kennt die Reihenfolge („Nobody knows the order“, `georgie_like_5`); Georgie weiß `rowan_x_reads_decks`, `rowan_x_plays_online`. Rateweg über Ember oder den Eier-Versprecher.
+- Nach dem Fährspiel (`post_georgie`): Rowans Sieg → er tötete Asriel zuerst („That's what my dad says“, `georgie_x_dad_says`); sie ist erleichtert, dass er weiter mit ihr redet (`georgie_fear`); sie schenkt ihm ihre Lieblingskarte „Shimmering Dragonegg“ (`georgie_gave_egg`, erste Karte, die sie je verschenkt, `georgie_x_never_gave_card`): „Eggs are for when you don't know what happens next.“ Georgies Sieg → „You're the first person who waited“; Revanche: „Turn five is the good one.“
+- `chat_georgie`: Feder von den Stufen der Halle ihres ersten großen Finales mit elf, der Vater konnte nicht kommen und ließ sie ihr („He hasn't got much hair“, `georgie_x_feather_story`, `georgie_1`); „Luck is variance. I don't wear variance.“; Verkaufsvorschlag kränkt (`chat_georgie_cold_1`). Hände: zittern vorher, nie während; „Watch the cards“ (`georgie_x_hands_before`); Georgie weiß ggf., dass Rowans Hände zittern. Turm vs. Commons: „Gray's nice. Nobody looks twice at gray.“ (Georgie weiß `rowan_x_commons`; Pippa: Rare Hall ist vier Minuten vom Turm). Fernschule abends per Post, Sprachen, drei Einheiten im Rückstand (`georgie_4`); „genius“ kränkt sie (−1); ggf. gemeinsam schlecht in Verben sein; malt Drachen, mag Pudding (`georgie_like_6`, `georgie_like_7`). Bestes am Turnier: nach dem letzten Handschlag, wenn alle Sandwiches teilen (`georgie_x_after_handshake`; Käse, nie Thunfisch, `georgie_x_cheese_sandwiches`). Inya (mit `met_inya`): spielten bei einer Regionalmeisterschaft, Inya schonte sie nicht und kaufte ihr danach einen Saft (`georgie_x_inya_regional`); ggf. Botschaft „the rope is free“ (`georgie_rope_message`).
+- Insel (`isle_georgie`): Ohne Fährbegegnung: „You're Rowan Vance. They read it out on the Quad.“ Alle werden um halb zwei aufgerufen, „Every hall at once, at twenty tables“; „I don't mind the duel. I mind the walking in.“ (`georgie_x_minds_walking_in`); Rat: Schritte zählen, „about fourteen“ (`georgie_x_counts_steps`). Ember sitzt beim Spiel links an der Tischkante; die Richterin mit roter Brille: „Is it a card?“. Ggf. Versprechen, „at the side“ auf der Bank zu sitzen (`georgie_bench_promise`). „I'm going to win. That wasn't boasting.“ (`georgie_x_expects_to_win`). Branden rennt um den Dome („eleven times“). Herausforderung im Gras (`chal_georgie_done`): Warten ist das Schlimmste (`georgie_x_hates_waiting`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um Karten oder Regeln geht; Georgie spricht in kurzen, halb verschluckten Sätzen, Pippa kommentiert vom Rand. Rowan behutsam.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Brandens „Nemesis“-Rivalität, von der Georgie nichts ahnt; Unter-Sechzehn nächstes Jahr.
+- Georgie und Inya (Regionalspiel, Saft; „the rope is free“).
+- Gemeinsam schlecht in Verben; Rowan erkundet, ob es jeden Abend Pudding gibt; Sandwiches nach Turnieren.
+- Shimmering Dragonegg als Geschenk; Revanche „turn five“.
+- Rowans Versprechen, beim Placement „at the side“ zu sitzen.
+- Widersprüche im Code: Georgie spielt laut `georgie_x_no_stakes` nie um etwas, `chal_georgie` hat aber einen Tischpreis. `isle_georgie` bietet nach den Placements „I've done mine“ und einen Bankplatz an, obwohl alle 38 gleichzeitig spielen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

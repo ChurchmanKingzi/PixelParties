@@ -1,28 +1,35 @@
 ---
 id: meet_maisie
-title: TODO
+title: Maisie repariert die Schottlampe
 day: 1
 time: "08:00"
-block: 
+block: Fähre (Deck)
 strand: character
 duty: optional
 covers: [ferry_maisie, chat_maisie_ferry, chal_maisie]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Maisie repariert die Schottlampe
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf dem windgeschützten Backbord-Laufgang steht ein Mädchen in öligem Overall auf einem umgedrehten Eimer, den Arm bis zum Ellbogen in einer tickenden Schottlampe. Rowan fragt, hält den Lampenkäfig oder bekommt einfach Schrauben in die Hand gedrückt, und Maisie Voltage bringt die Lampe zum Schweigen. Im Gespräch erzählt sie vom Schrottplatz ihres Vaters, ihrem Traum vom Hologramm zum Händeschütteln und warum sie fremde Dinge nicht ungefragt repariert; auf der Insel kann Rowan sie vor den Placements an ihrer Werkbank herausfordern.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Maisie Voltage (`met_maisie`, `maisie_ferry_met`): Tischtechnikerin (`maisie_x_table_tech`) im schwarzen Blazer (Auxiliary) über dem Overall, Schweißerbrille im kupferbraunen Haar, Sommersprossen; spricht nordenglisch („love“, „me dad“, „owt“) – sie ist die Figur mit britischem Akzent. „Voltage“ ist ihr echter Nachname (`maisie_x_real_surname`, falls Rowan fragt).
+- Sie repariert, was in ihrer Nähe tickt (`maisie_2`), redet mit Maschinen (`maisie_x_talks_to_machines`) und drückt Leuten Kleinteile in die Hand („Hold that a sec“, `maisie_habit`). Die Lampe war „not broken, it's confused“.
+- Sie weiß, dass Rowan keinen Blazer hat. Sagt Rowan, er habe nie an einem echten Tisch gespielt, weiß sie es (`rowan_x_first_table`) und will ihm den Lüfter seines Tisches zeigen. Ihr Deck: Roboter auf Kredit (`maisie_4`).
+- Gespräch (`chat_maisie_ferry`): Brille seit sie elf ist (`maisie_x_goggles`); Schrottplatz des Vaters im Norden, erster Projektor aus Autoscheinwerfer und Keksdose, elf Sekunden Hund an der Lieferwagenwand (`maisie_5`; der Vater sah lange zu, `maisie_x_dad_watched`). Ihr Ziel: ein Hologramm, dem man die Hand geben kann (`maisie_want`, `maisie_3`, `maisie_x_holo_flat`, `maisie_ferry_holo`). Den Zug an der Tür von Fionas Sturmlaterne würde sie gern mit einem Stück Pappe beheben, aber „you don't mend folk's things unasked“ (`maisie_x_asks_first`).
+- Nathan will, dass sie das Schiff schneller macht; Baylee lobt den Eimer (falls sie Rowan folgen).
+- Herausforderung (`chal_maisie`, Werkbank auf der Veranda von Bungalow 4, vor den Placements): Erst soll Rowan zwei Minuten eine Lötstelle ruhig halten; sie erfährt dabei vom Zittern seiner Hände (`rowan_x_hands_shake`). Ihr Deck „knows where the screws are“ (`maisie_1`).
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Fröhlich, handfest, mit nordenglischem Witz; Maisie trägt die Szene mit Schraubenzieher und Neugier. Unter dem Geplauder liegt eine Träumerin, die bei ihrem Hologramm-Wunsch kurz ganz still wird.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Das Hologramm zum Händeschütteln; Rowan ist ggf. „down for the first handshake“.
+- Den Lüfter an Rowans Tisch will sie ihm noch zeigen.
+- Ob sie Fiona die Laterne richten darf.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

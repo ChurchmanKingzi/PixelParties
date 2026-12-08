@@ -1,28 +1,32 @@
 ---
 id: tod_night_hook
-title: TODO
-day: rahmen
-time: 
-block: 
-strand: frame
-duty: optional
+title: Truth-or-Dare-Abend (Auslöser)
+day: 3
+time: "21:45"
+block: Nacht
+strand: side
+duty: mandatory
+thread: romance
 covers: [tod_night_hook]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Truth-or-Dare-Abend (Auslöser)
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Technischer Auslöser für den Truth-or-Dare-Abend an Tag 3 ab 21:45: Ist Rowan nicht in den Commons, geht er mit Fionas Karte in der Tasche zurück; dann folgt `tod_night` und danach der Schlaf.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Pflicht an Tag 3 ab 21:45 (Ereignis `pp_tod_night`), sofern nicht `tod_attended` oder `tod_skipped`; auch `sleep` leitet an Tag 3 vor 21:45 hierher um.
+- Ohne Einladung zuerst `tod_invite_found`.
+- „A quarter to ten. Fiona's black-edged card is still in your pocket, and it has begun to feel heavier.“
+- Ruft `tod_night`, danach `sleep`, wenn `tod_attended`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Keine eigene Erzählung außer der Überleitungszeile; leise Erwartung.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

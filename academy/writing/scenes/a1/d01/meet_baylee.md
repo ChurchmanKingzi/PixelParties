@@ -1,28 +1,42 @@
 ---
 id: meet_baylee
-title: TODO
+title: Baylee – Gespräche an der Reling und im Bungalow
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre und Insel vor den Placements
 strand: character
 duty: optional
 covers: [ferry_baylee, bungalow_baylee, deck_baylee, mutter_baylee, post_baylee, chat_baylee, chal_baylee]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Baylee – Gespräche an der Reling und im Bungalow
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Rowan stellt sich zu Baylee an die Reling: lange, gemütliche Pausen, Fragen nach Nathan, nach dem Meer oder den Kühen, Baylees Dinosaurier-Deck, auf Wunsch ein lockeres Spiel an Bord. Auf der Insel trifft er ihn im gemeinsamen Bungalow 7 wieder, kann ihn vor den Placements herausfordern und in Kennenlerngesprächen Farm, Lesen, Haltung und Morgen erfragen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Code-Szenen: `ferry_baylee` (Vordeck; in der Lounge nur „More sky.“ – er steht gebückt unter der Decke, `baylee_x_likes_sky`), `bungalow_baylee` (Bungalow 7, vor 13:30), `chal_baylee` (Herausforderung im Bungalow bis 13:00), `deck_baylee`/`mutter_baylee`, `post_baylee` (nach dem Fährspiel), `chat_baylee` (Fragenmenü). `chat_baylee`, `deck_baylee`, `post_baylee` laufen auch später über Baylees Freetime-Hüllen (nach den Placements, Abend 1, Tag 2, Kurse, Club Fair, Bonfire, Stadt, Strand, Woche 2, Truth or Dare).
+- Auf jedem Pfad von `ferry_baylee` (Erstgespräch): Rowan sagt, er komme vom Festland, „A town with one bus“ (Baylee weiß: rainy northern port town, `rowan_x_hometown`). Baylee stammt von einer Milchfarm mit etwas Mais, „North of everything“ (`baylee_from_farm`); „Cows are easier to talk to. They tell you when they're upset.“ Er spielt Big Stomp (Dinosaurier/Gigantisaurs, `baylee_deck`): „Not good. Fun, though.“ Er bietet ein Spiel „later“ an (`baylee_game_offered`). Rowan murmelt dabei Baylees Deckplan herunter (`mutter_baylee`): Heroes Güldefaber, Kit, Alex; Summoning Magic stapeln, bis ein Hero einen Gigantisaurus ruft; vier Chimeras; „Slow. Honest.“ → Baylee weiß, dass Rowan Decks auswendig analysiert und nur online kennt (`rowan_x_reads_decks`, `rowan_x_plays_online`); Baylee: „Folks think I'm asleep, those first turns. I'm not asleep.“
+- Abzweigung Nathan („Is he always like this?“): Baylee lernte Nathan am Hafen kennen, Nathan saß im Bus neben ihm und erzählte seine ganze Familie (`baylee_x_met_nathan_bus`); „either a problem or the best thing that happened to me this year … Still working that out.“ Ggf. „Most folks wait and see if I'm friendly. He didn't wait.“ (`baylee_x_folks_wait`) oder „Wait for the dog.“ (Nathans Hundegeschichte nach der Plakette).
+- Abzweigung Reling: Baylee war nie auf dem Meer und kann nicht schwimmen; der Viehteich zu Hause ist hüfttief (`baylee_5`, `baylee_cant_swim`). Optional weiß Baylee, dass Rowan an Deck geschlafen hat (`rowan_x_slept_on_deck`).
+- Zweite Wahl: Kuh-Signale (Ohren zurück, Schwanz, abseits mit dem Gesicht zum Zaun; „Folks do the same.“); oder Rowan gesteht Nervosität vor dem ersten echten Tisch heute (`told_baylee_nerves`, Baylee weiß `rowan_x_first_table`; Baylee: „Me too“, „Big fella, small ship … You learn to look calm“, „Tables are just tables, though. They hold things up.“); oder Nathan als laute Färse, die jeden Morgen in denselben Zaun lief (`baylee_x_nathan_heifer`).
+- Fährspiel (`flag_baylee_game`, nur nach Angebot): „Quick one. Casual.“ Gewinnt Rowan, hat er Alex/den Chimera-Rufer getötet, bevor die Chimera kam; Baylee hat fünf Gigantisaur Chimeras (Deck braucht vier) und schenkt Rowan eine (`baylee_gave_chimera`, Karte „Gigantisaur Chimera“) oder Rowan lehnt ab (`baylee_gift_refused`). Verliert Rowan: Chimera in Zug sechs, „Lucky. Sorry.“ In beiden Fällen bemerkt Baylee, dass Rowans Hände die ersten Züge zitterten (`rowan_x_hands_shake`) und kennt Rowans Deck.
+- Bungalow 7 (Insel, Tag 1): Baylee sitzt auf dem tiefblauen Bett, vier Dinge auf seiner Truhe, Turnierplakat an der Wand: „It's a good room.“ Über Nathan: „He talks. I listen. It evens out … He just doesn't know where the volume knob is.“ (`baylee_x_on_nathan`).
+- Herausforderung im Bungalow (`chal_baylee_done`, einmal; danach „Save some for the dome“): Spiel auf der Bettdecke mit Tischpreis; „You'll do fine in there.“ Nach 13:00: „Half one. Go on.“
+- `chat_baylee`-Wissen: spielt seit einem Jahr, Starterdeck lag auf dem Tresen des Futtermittelladens (`baylee_3`); liest langsam, Finger unter der Zeile, „slow, not dim“ (`baylee_like_2`); hat alle Dinosaurierbücher der Kreisbücherei gelesen, die Karten liegen manchmal falsch (`baylee_4`). Rowan kann gestehen, dass er überfliegt und an „may“ verloren hat (`rowan_x_skims`). Der Vater legte Farmgeld für etwas, „that mattered“ zurück (`baylee_x_farm_money`, `baylee_want`); ggf. erfährt Baylee, dass Rowans Tante Postkarten erwartet („Send them.“, `rowan_x_aunt_postcards`). Schultern eingezogen, damit Leute vorbeikommen (`baylee_x_holds_small`; bei „stand however I liked“ `baylee_barn_door`). Steht jeden Morgen um halb fünf auf (`baylee_1`), Frühstück ist das Beste (`baylee_like_4`); ggf.: Er lief nachts das Deck ab und schob dem schlafenden Rowan auf der Bank unter dem Rettungsboot die rutschende Tasche zurück (`baylee_x_tucked_bag`).
+- Rowan kennt Baylee sicher schon aus `ferry_prologue`; hier wird er nicht neu vorgestellt.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull in it“); Baylee in kurzen, bäuerlichen Ein- bis Fünfwortsätzen mit Tier- und Wettervergleichen, trockener Humor ohne Lächeln. Rowan wird neben ihm ruhiger.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- „Wait for the dog“ – Nathans Hundegeschichte nach der Plakette.
+- Baylee kann nicht schwimmen (wichtig für Strand, Boote, Wasser).
+- „Ask me which [dinosaurs the cards get wrong], some time. It takes a while.“
+- Rowans Postkarten an die Tante („Send them.“).
+- Gigantisaur Chimera als Geschenk (bei Fährsieg).
+- Baylees Versuch, die Schultern nicht mehr einzuziehen („I'll work up to it.“).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

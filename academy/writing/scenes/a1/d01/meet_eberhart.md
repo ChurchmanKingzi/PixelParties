@@ -1,28 +1,40 @@
 ---
 id: meet_eberhart
-title: TODO
+title: Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre und Insel vor den Placements
 strand: character
 duty: optional
 covers: [ferry_eberhart, chat_eberhart, isle_eberhart, chal_eberhart]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Auf dem Vordeck schichtet ein breiter Junge mit Narbe fremde Koffer rechtwinklig, ohne darum gebeten worden zu sein: Eberhart von Düsterwald, der nur auf Fragen antwortet. Rowan fragt nach Narbe, Training und Mikoto, und Eberhart lässt ihn vor Zeugen mischen. Auf der Insel trägt Eberhart allein die Koffer der Rare Hall hinein, um die Hallenkatze herum, und spielt vor den Placements genau eine Partie.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Code-Szenen: `ferry_eberhart` (Kofferstapel an der vorderen Schottwand; geht direkt in `chat_eberhart` über), `chat_eberhart` (Fragenmenü, auch später über Freetime-Hüllen), `isle_eberhart` (Kies vor der Rare Hall; auch nach den Placements), `chal_eberhart` (Herausforderung bis 13:00).
+- Eberhart von Düsterwald: Rare Hall 101 (Koffer mit weißer Schablone „E. v. DÜSTERWALD — RARE 101“, `eberhart_x_dorm`), rote Jacke (Competitive Play), Ärmel hochgeschoben; „not tall, but nearly as wide as he is high“, kurzes dunkles Haar, schwere Brauen, Goldmedaille am Hemd, alte gerade Narbe durch die linke Augenbraue. Stellt sich „Düsterwald. Eberhart.“ vor, mit knapper exakter Kopfverbeugung (`eberhart_habit`). Rückt alles fingerbreit gerade (`eberhart_x_squares_things`); trug Mikotos Koffer (`eberhart_5`).
+- „If you have a question, ask it. I do not make conversation. This is not unfriendliness.“ (`eberhart_3`). Trainiert um fünf; das Deck der Fähre ist 41 Schritte rund, gemessen um sechs (`eberhart_1`, `eberhart_x_paces`).
+- Rowan lernt ihn sicher kennen, wenn er ihn anspricht (`met_eberhart`; ohne Fährbegegnung auf der Insel: „Vance. You were read out on the Quad. The Wildcard.“). Eberhart weiß, dass Rowan keine Jacke hat; weiß das Schiff vom Wildcard: „In the lounge they are betting on you. I do not bet.“ (`eberhart_x_no_betting`).
+- Abzweigungen an Bord: Frage nach dem „v“ → „For forms.“ (tabu, `eberhart_von_asked`, −1, `eberhart_dislike_5`); „cold since three … The lounge is full of people“ → beide meiden Menschenmengen (`eberhart_x_avoids_crowds`, `rowan_x_avoids_crowds`). „Do you train?“ – „Cards. Every night … never once on a table“ → Eberhart weiß von Rowans 4–5 Bildschirmstunden und dem ersten echten Tisch (`eberhart_knows_screen`): „The table is only a different floor.“
+- Mit Nathan/Baylee: Nathan staunt; Baylee lobt den Knoten, Eberhart nickt ihm zu (Haltung gegenseitig +1).
+- `chat_eberhart`: Narbe vom akademischen Fechten (Mensur): „It is the mark of having stood still.“ (`eberhart_4`); Rowans Liste dessen, wovor er nicht zurückweicht: „Cards.“ – „One thing is a list.“ Morgenprogramm: Laufen, Kraft, dann 40 Minuten mischen, abheben, geben (`eberhart_2`; „A sloppy shuffle is bad footwork“, `eberhart_dislike_3`); „It is not a game to me.“ (`eberhart_x_not_a_game`). „Show me. Shuffle.“: Rowan mischt, die Finger versagen, eine Karte dreht sich um → Eberhart weiß von den zitternden Händen, verordnet „ten minutes each day with somebody watching. Anybody. A gull.“ (`eberhart_saw_shuffle`); oder Rowan schiebt es auf und nennt eine Zeit (`eberhart_shuffle_owed`; „On the island. This week.“ bzw. „Tomorrow. After supper.“). Über Mikoto (nur nach Mikotos Gespräch): Der Koffer stand im Weg; danach las Eberhart „Yamaguchi, Rare 101“; den Spitznamen („Ebi“) will er nicht hören, erwartet aber, dass Mikoto weitermacht; er bleibt im Zimmer („One does not change the draw“, `eberhart_x_keeps_room`); „If a person mocks him for the laughing, you may tell me which person.“ (`eberhart_x_protects_mikoto`).
+- Insel: Rowan hat inzwischen eine Jacke („That subject is closed.“). Eberhart trägt die Rare-Hall-Koffer allein hinein (der Pförtner hat ein schlechtes Knie); eine graue Katze schläft auf der dritten Stufe, sie gehört der Hall, „It is not mine.“ (`eberhart_7`). Zu den Domes sind es 610 Schritte; „The tables are good. The chairs are too low.“ (`eberhart_x_chairs_low`). Rat vor dem Duell: vorn sitzen, beide Füße auf dem Boden, mischen, bevor man den Gegner ansieht. Nach den Placements kommentiert er Rowans Ergebnis.
+- Herausforderung (`chal_eberhart_done`): genau eine Partie auf der dritten Stufe, die Katze als Schiedsrichter; Rowans Mischen zählt als die zehn Minuten. Bei Niederlage: „Your hands shook until the fourth turn … Train from the fourth turn.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Knapp, förmlich, deutsch geprägte Satzstellung, ohne Smalltalk; trockene Komik aus Genauigkeit („They would not dare“). Unter der Strenge eine verlässliche Fürsorge, die Rowan erst nach und nach bemerkt.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Rowans tägliche „zehn Minuten mischen unter Blicken“ bzw. die versprochene Zeit (`eberhart_shuffle_owed`); Eberhart „hat mitgezählt“.
+- Das tabuisierte „von“ und die „große“ Familie zu Hause.
+- Eberhart und Mikoto in Zimmer 101 („Ebi“, Schutzversprechen).
+- Die Rare-Hall-Katze, die „nicht seine“ ist.
+- Widerspruch im Code: Mikoto nennt Eberhart „a very tall person“/„The tall one“, hier ist er ausdrücklich „not tall“, sondern breit.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

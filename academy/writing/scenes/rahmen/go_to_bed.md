@@ -1,28 +1,30 @@
 ---
 id: go_to_bed
-title: TODO
+title: Ins Bett gehen
 day: rahmen
-time: 
-block: 
+time: "21:00"
+block: Nacht
 strand: frame
 duty: optional
 covers: [go_to_bed]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Ins Bett gehen
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Ab Tag 2 kann Rowan abends ab 21:00 und nachts in Bungalow 7 selbst schlafen gehen.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Stelle „Go to bed“ in Bungalow 7, ab Tag 2, zwischen 21:00 und 05:30.
+- „You kick off your shoes and lie down. The bulb goes off; the fan goes on ticking.“ → `sleep`.
+- Der Code-Kommentar verortet Rowans Bett „unter dem Fenster“, unabhängig von der Bettwahl `bed_rowan`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Knapp, alltäglich.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

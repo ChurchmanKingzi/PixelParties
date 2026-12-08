@@ -1,28 +1,39 @@
 ---
 id: meet_branden
-title: TODO
+title: Branden – Rettungsring, Champion, Nemesis
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre und Insel vor den Placements
 strand: character
 duty: optional
 covers: [ferry_branden, deck_branden, post_branden, chat_branden, isle_branden, chal_branden]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Branden – Rettungsring, Champion, Nemesis
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Ein zehnjähriger Feuerkopf rollt den Rettungsring des Schiffs übers Deck und will Rowan („Jacketless!“) als Zeitnehmer: Branden Sunflower, zweifacher Landesmeister der Zehn-und-unter-Klasse und jüngster Student. Rowan kann ihn tadeln, mitspielen oder nach dem Alter fragen, später mit ihm spielen und über Pokal, Streiche, den Vulkan und seine „Nemesis“ Georgie reden. Auf der Insel balanciert Branden vor den Trial Domes auf dem Bordstein und wartet nervös auf die Placements.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Code-Szenen: `ferry_branden` (Vordeck; geht direkt in `chat_branden` über; zweiter Besuch: Eimer auf der Rettungsbootsabdeckung über der Lounge-Tür), `chat_branden` (Fragenmenü, auch später über Freetime-Hüllen), `deck_branden`, `post_branden` (nach dem Fährspiel), `isle_branden` (Rasen vor den Trial Domes bei den wartenden Spectrals), `chal_branden` (Herausforderung bis 13:00).
+- Branden Sunflower: Spectral (weiß-goldener Kragen), zehn und drei Viertel (`branden_x_ten`), flammend orange Stachelhaare, Jacke drei Nummern zu groß (`branden_2`); „National champion. Ten and under. Two years running.“ (`branden_1`, `branden_said_champion`), gibt den Pokal nicht zurück und „files“ die Mahnbriefe in einer Schublade. Über ihn gab es „a meeting … with a table“ (`branden_x_meeting`). Er nennt Rowan „Jacketless“ (weiß `rowan_x_no_jacket`) und alle anderen „ancient“; Rowan ist 19 (bei Antwort „Nineteen.“ weiß Branden `rowan_x_age_19`).
+- Rettungsring-Abzweigung: Tadel → `branden_scolded` („the boring one who's about to tell on me“; kein Fährspiel-Angebot, auf der Insel spielt er nur widerwillig); Zeitnehmen → Kapitän ruft „WHO HAS MY LIFEBUOY?“, 11 Sekunden, Rowan zahlt 1 Smug Coin (`branden_prank_buddy`, Branden +3, „Timekeeper“); Altersfrage → Branden +1.
+- Fährspiel (`flag_branden_game`): Rowans Sieg → `beat_branden`, Branden: „Do it again tomorrow“; schenkt einen Booster aus dem Ärmel (Zehn-und-unter-Preis, `branden_gave_booster`, sonst `branden_gift_refused`; „If there's a fire one I want it back.“). Brandens Sieg: „You were the first person today who didn't say it was luck.“ (`branden_dislike_1`).
+- Deck: Burning Inferno, Strukturdeck „Straight out of the box“, unverändert (`branden_7`): Luna Pele, Barker, Alex, Harpyformers, Heat Wave, Heart of the Mountain, Candlestick Squires, Luna Kiai, ein Goff (mit Gon, 250 Leben). Schwäche laut Rowan: fast alles 30–50 Leben, ein Sweep reicht. Branden weiß `rowan_x_reads_decks`.
+- `chat_branden`: Finale in einer Schulturnhalle, der andere Junge weinte, Branden gab ihm seinen Saft (`branden_6`, geheim). Nächstes Jahr ist er zu alt und muss in die Unter-Sechzehn (`branden_5`), wo Georgie zweimal gewonnen hat und sich beim Siegen entschuldigt (Rowan weiß `georgie_x_u16_champion`, `georgie_habit`; „sorry“ ist für Branden das Schlimmste, `branden_dislike_4`). Streiche: Eimer, noch ein Eimer, alle Schuhe der Schulturnhalle aufs Dach (per Leiter); seine letzte Lehrerin machte danach Gartenarbeit (`branden_lectured`). Vulkan: Er will wissen, ob man darauf Marshmallows rösten kann; zu Hause war er „too much“ (`branden_3`); ggf. Pakt: Rowan trägt die Marshmallows, Branden den Stock (`branden_marshmallow_pact`). Georgie (nur nach `met_georgie`): „my nemesis“ (`branden_nemesis`); er fragte sie bei jeder Meisterschaft nach einem Spiel, neun Freundschaftsspiele, alle verloren (`branden_4`); eifersüchtig, dass sie früher die Jüngste war und alle zuerst sie ansehen (`branden_x_minds_georgie_first`). Rowan kann Branden Georgies Sicht weitergeben (`georgie_x_thinks_branden_dragons` bzw. „looking forward to next year“, `georgie_x_next_year`).
+- Insel: Branden zählt Schritte auf dem Bordstein (42); keiner spielt ihn zur Übung; es gibt hier keine Zehn-und-unter-Klasse, „There's just everybody“. Ohne Fährbegegnung: „You're the Wildcard! They read you out! Your jacket fits!“ (Rowan hat jetzt eine Jacke). Ggf. „Just the one with the fire“ als neuer Titel; Bauch nervös (`branden_x_nervous_tummy`); Angebot, ihn zu schonen, kränkt ihn (`branden_dislike_5`, −1). Er hat Gideon (weiße Handschuhe) angesprochen, der sich nicht umdrehte.
+- Mit Nathan an Bord: Nathan liebt den Rettungsring-Lauf (Haltung nathan→branden +1); Baylee: „No.“
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unter der Prahlerei kurze verletzliche Momente (Saft, „too much“, Bauchweh). Rowan spielt den nachsichtigen „Alten“.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Marshmallow-Pakt am Vulkan (`branden_marshmallow_pact`).
+- Revanche „tomorrow“ nach Rowans Fährsieg; Branden hat „two new things“ vorbereitet.
+- Brandens Rivalität mit Georgie und sein Wechsel in die Unter-Sechzehn.
+- Der Eimer über der Lounge-Tür („performance art“).
+- Widerspruch im Code: `isle_branden` lässt Branden nach den Placements („You won yours, I heard … I'm going to win mine“) immer noch auf seinen Aufruf warten, obwohl alle 38 gleichzeitig um 13:30 spielen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

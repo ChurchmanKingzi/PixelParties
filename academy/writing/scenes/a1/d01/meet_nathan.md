@@ -1,28 +1,44 @@
 ---
 id: meet_nathan
-title: TODO
+title: Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch
 day: 1
-time: "08:00"
-block: 
+time: 
+block: Fähre und Insel vor den Placements
 strand: character
 duty: optional
+thread: wildcard
 covers: [ferry_nathan, bungalow_nathan, shop_nathan, chat_nathan, chal_nathan]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+An Bord spricht Rowan Nathan erneut an: Kennt Nathan das Geheimnis noch nicht, erzählt er von der Tintenzeile „Vance, R. — Wildcard“ und Rowan kann es ihn erraten lassen, es gestehen oder schweigen. Ist es schon heraus, beichtet Nathan, wem er es erzählt hat, bzw. freut sich, Rowans Zimmergenosse zu sein. Dazu Kennenlernfragen (Familie, „Nathan, SHUT UP“, Marcy, Evidence-Notizbuch), Rowans Deck-Analyse der War Counselors und im Bungalow 7 sein „base“ aus Socken und ein Spiel vor den Placements.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Code-Szenen: `ferry_nathan` (Vordeck), `bungalow_nathan` (Bungalow 7, vor 13:30), `shop_nathan` (Deckgespräch), `chat_nathan` (Fragenmenü), `chal_nathan` (Herausforderung bis 13:00). `chat_nathan`/`shop_nathan` laufen auch später über Nathans Freetime-Hüllen (nach den Placements bis Woche 2, Truth or Dare).
+- Listen-Beat (nur wenn das Schiff es noch nicht weiß und Nathan nichts ahnt): Nathan liest alles, was an Wänden hängt (`nathan_x_reads_walls`), kennt die Liste (37 getippte Namen + eine Tintenzeile), es gibt einen Wettpool auf den Lounge-Bänken. Rowan lässt ihn raten („Could be Ro—“, Nathan +2) oder gesteht („Please don't announce it yet“, Nathan +1) → Nathan und Baylee wissen es (`rowan_x_wildcard`, `told_wildcard`, `nathan_inked`), Nathan verspricht, es bis zum Anlegen zu halten (er hält es tatsächlich). Oder Rowan schweigt („Who's your money on?“, `nathan_bet_test`): Nathan hat vier Münzen auf „he's not on the boat“ gesetzt (`nathan_x_bet_no_wildcard`; Theorie: Professorenkind in falscher Jacke oder Köder).
+- Tell-Beat (Schiff weiß es, Nathan hat die Liste in `ferry_prologue` gelesen): „Eleven people know you're the Wildcard. I counted.“ Nathan weiß, dass er zuerst hätte fragen müssen („my mom says that's the wrong order“). Varianten: Die elf → Victoria („how quaint“) und Magnus (fragte nach Rowans Win-Rate, Nathan sagte „a hundred“, will auf „ninety“ korrigieren) wissen es; oder „let me say the next bit myself“; oder „Eleven is a lot“ → Nathan schreibt ASK auf den Handrücken (`nathan_x_ask_first`, weiß `rowan_x_no_fanfare`).
+- Heard-Beat (Schiff weiß es, Nathan nicht von Rowan): Nathan staunt, dass er neben „the INK guy“ stand (ggf. hat „the glove guy“ Rowan in der Lounge vorgelesen); falls er es hielt: „It wasn't me! … ask Baylee!“ – Baylee: „He held it. It was hard to watch.“ Nathan erzählt allen nur, dass Rowan sein Zimmergenosse ist. Bei „I'd have liked a bit longer“: Nathan will jeden anschreien, der es gemein sagt (`nathan_5`).
+- Nach drei Fährgesprächen (`ferry_talked` ≥ 3): Nathan hat gezählt, wie viele Leute Rowan trifft (Baylee „wettete“ nicht – „I nod.“).
+- Deck (`shop_nathan`): War Counselors mit sechs „dudes“ (Censpartan, Cykyran, Gorinthian, Harpthenean, Minocrete, Thebinxan), jeder stärker pro Counselor im Spiel; War Chest/Gathering Place; Schwäche: Over-commit gegen einen Sweep. Rowan rät, einen Counselor auf der Hand zu halten. Nathan und Baylee wissen, dass Rowan Decks wie eine Einkaufsliste herunterbetet (`rowan_x_reads_decks`), ggf. dass er online spielt (`rowan_x_plays_online`).
+- `chat_nathan`-Wissen: Notizbuch „EVIDENCE“ (dreifach unterstrichen) mit Gummiband. Aus Brinehaven, Hafenstadt; dritter von vier Brüdern: Dom (den er nicht verprügeln kann), Nicky, Nathan, Paulie (elf) – ein Bad, winziger Esstisch (`nathan_3`, `nathan_x_brothers`); ggf. wissen Nathan und Baylee, dass Rowan Einzelkind ist und bei einer Tante lebt (`rowan_x_only_child`). Zu Hause ist er „Nathan, SHUT UP“ und will „a different word“ werden (`nathan_x_shut_up`); Mutter weint auch bei Suppenwerbung (`nathan_x_mom_cries`); ggf. nennt Baylee ihn „Friendly“ (Haltung nathan→baylee +1, Nathan +3). „HI, MARCY“-Busgeschichte mit zwölf: Der ganze Bus grüßte einen Monat lang zurück; er grüßt trotzdem immer zuerst (`nathan_x_marcy`). Evidence-Seite 1: geheimes viertes Major, weil 38 nicht durch drei geht (`nathan_6`, ggf. Farbe „Green“); auch eine Bigfoot-Seite; „The guy in the cowboy hat believes me“ (Ed, `nathan_x_ed_believer`).
+- Bungalow 7: Nathan kippt seine Tasche auf die Decke und baut eine „BASE“ aus Sockenstapeln; Insel ist „LOUD“ (Meer, Geckos, Baylees Atmen). Herausforderung bezieht sich auf ein früheres Bettduell (`bed_duel`: Fenster gewonnen/verloren); bei Niederlage Rowans ist Baylee „witness“.
+- Rowan kennt Nathan sicher schon aus `ferry_prologue`; keine Neuvorstellung.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Laut, überdreht, in Großbuchstaben, aber mit plötzlichen leisen Stellen (der Lacher, der zu früh aufhört; zwei Sekunden Stille bei „Friendly“). Nathan trägt, Baylee setzt trockene Einzeiler, Rowan ist der ruhige Gegenpol.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Nathans Versprechen, das Wildcard-Geheimnis bis zum Anlegen zu halten (`nathan_inked`).
+- Nathans erfundene „hundred/ninety“-Win-Rate bei Magnus; Victorias „how quaint“.
+- „ASK“ auf dem Handrücken: Nathan fragt künftig zuerst.
+- „A different word“ statt „Nathan, SHUT UP“ (ggf. „Friendly“).
+- Evidence-Notizbuch: viertes Major (grün), Bigfoot; Ed glaubt ihm.
+- Marcy („She married nobody. I checked.“).
+- Rowans Rat, einen Counselor auf der Hand zu behalten.
+- Widerspruch: Nathan setzt hier vier Münzen, in `lounge_galley` besitzt er nur einen Knopf.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

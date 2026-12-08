@@ -1,28 +1,36 @@
 ---
 id: tf_notice
-title: TODO
-day: 2
+title: Teobalts Bungalow-Liste und die goldene Spalte
+day: 2-3
 time: "19:00"
-block: 
+block: Abend
 strand: side
 duty: optional
+thread: teobalt-freddie
 covers: [tf_notice]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Teobalts Bungalow-Liste und die goldene Spalte
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Nach dem Abendessen kniet Teobalt an den Stelzen von Bungalow 4 und listet, was auf der Bungalow-Reihe nicht ganz regelkonform ist. Am rechten Rand seiner Liste läuft eine goldene Spalte nur über Freddies Abendschwimmen, und alle sehen, was das bedeutet, nur er nicht.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Teobalt steht Tag 2–3, 19:00–21:00 als Figur im Sand hinter Bungalow 4 (`tf_stage` 0). Kennt Rowan ihn nicht, stellt er sich vor: „Teobalt Fullington, Rare Hall“; Rowan nennt Bungalow 7.
+- Die Liste ist in vier Tinten geführt (teal, orange, violett, grau) unter AS FOUND · PERMITTED? · BY WHOM: Bungalow 2 hat elf ungestempelte Plakate (Hedda: „a stamp would be asking permission to be right“), Bungalow 4 Maisies Werkbank am orangefarbenen Verlängerungskabel (er musste einen Lötkolben halten), Bungalow 5 Tomis Binder mit Preisen auf der Stufe, Bungalow 3 ein Laken von den Dachsparren. Er meldet nichts: Die erste Liste der Commons soll von jemandem stammen, der den Ort mag.
+- Goldene Spalte: Freddie schwimmt 19:02–19:11, „9 MIN 06 S“, grüne Brille, summt unter Wasser, lacht „VOLUME 4 (OF 4)“, eine Krabbe. Teal steht für Sorgen; Gold ist „not teal“, Teobalt weiß noch nicht, wofür Gold steht.
+- Rowans Wahl: darauf hinweisen (`tf_pointed`, „The humming is context“), necken (`tf_teased`, „I wrote it down. It is very nearly the same thing.“) oder schweigend zurückgeben (`tf_silent`, Teobalt verfehlt beim Zurückstecken sein eigenes Ohr).
+- Freddie ruft aus dem Wasser nach ihrer Zeit; Teobalt antwortet lauter als je zuvor. Ohne `met_freddie` lernt Rowan sie hier kennen: Freddie Camara, Spectral Tower, schwimmt vom Commons-Ende, heißt „Freddie“, nicht Winifred. Mit `freddie_jumped` hatte Teobalt ihr Pier-Schwimmen an Tag 1 auf 8:04 gestoppt.
+- Baylee geht vorbei: „Third night running.“ Er weiß von Teobalts Zuneigung (`teobalt_x_fond_of_freddie`).
+- Setzt REL teobalt–freddie, `tf_stage` = 1, `vars.tf_day`.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Leise Komödie über einen Mann, der Gefühle als Sicherheitsdaten führt. Teobalt trägt die Szene mit förmlichem Ernst; Freddie und Baylee setzen die Pointen von außen.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Wofür Gold steht (Auflösung in `tf_choice`).
+- Baylees „Third night running“ passt an Tag 2 nicht (Rowan ist erst seit Tag 1 auf der Insel, also höchstens zweiter Abend).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

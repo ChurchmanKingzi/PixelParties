@@ -1,28 +1,32 @@
 ---
 id: pippa_lenscap
-title: TODO
+title: Pippa bekommt ihren Objektivdeckel zurück
 day: 1
 time: 
-block: 
-strand: spine
-duty: optional
+block: Fähre
+strand: character
+duty: skippable
+thread: ferry-finds
 covers: [pippa_lenscap]
-status: neu
+status: ok
 ---
 
-# TODO Titel
+# Pippa bekommt ihren Objektivdeckel zurück
 
 ## Kurzfassung
-TODO: ein bis drei Sätze – was passiert, aus Rowans Sicht.
+Hat Rowan am Heck den Objektivdeckel „LUND P.“ gefunden, kann er ihn Pippa zurückgeben; sie ist überglücklich, weil sie seit dem Verlust Georgies Socke als Kappe benutzt hat, und verspricht ihm ein gutes Foto.
 
 ## Festgelegt
-- TODO: was ab hier als Kanon gilt (Fakten, Folgen der Entscheidungen, wer was weiß).
+- Nur mit `found_lenscap` und solange nicht zurückgegeben; Aufruf aus `ferry_pippa` und `ferry_pippa_georgie`. Rowan kann ihn auch „a little longer“ behalten (dann erneut angeboten).
+- Rückgabe: Pippa: „I have been using Georgie's *sock*!“ Die graue Socke geht an Georgie zurück, die sie ganz klein faltet und einsteckt. Pippa will nicht wissen, wo er lag („I'll want it to be a mystery“).
+- Folgen: Gegenstand „Pippa's lens cap“ entfernt, `lenscap_returned`, `pippa_photo_promised` (ein gutes Foto „by the end of the week“), +5 Smug Coins (im Text nicht erwähnt), Pippa +4.
 
 ## Ton
-TODO: Stimmung, Tempo, Humorlage, wer die Szene trägt.
+Kurzer Freudenmoment, überschwänglich und komisch.
 
 ## Offene Fäden
-- TODO (oder „keine“)
+- Pippas versprochenes Foto für Rowan bis Ende der Woche (`pippa_photo_promised`).
+- Code-Detail: Die 5 Smug Coins erscheinen ohne erzählerische Begründung.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
