@@ -1,5 +1,5 @@
 <script>/* 97-rally.js */
-// ERSTSEMESTER-RALLYE („Town Rally“, Tag 2 ab 16:00, Port Mulligan) — KERN. Spielgestalter 6.12.2026 (Planung im Gespräch):
+// ERSTSEMESTER-RALLYE („Town Rally“, Tag 2 ab 16:00, Port Mulligan; angekündigt um 14:00, Inya holt Rowan um 15:50 ab) — KERN. Spielgestalter 6.12.2026 (Planung im Gespräch):
 //   · Alte Stadttradition: Die First-Years werden zu Teams GELOST (alle Kragenfarben gemischt) und sammeln Murmeln aus Lavaglas an
 //     Stationen in der Stadt. Ein POOL von zehn Stationen, FÜNF beliebige reichen. Wer an einer Station nie weiterkommt, nimmt eine andere.
 //   · ZEIT: Während der Rallye steht die Spieluhr (window.ppTimeFrozen, _tail.html addTime). Sie springt NUR in festen Schritten: jede
@@ -320,14 +320,17 @@ const hud = () => {
 if (typeof window !== "undefined" && window.setInterval) setInterval(() => { try { hud(); } catch (e) {} }, 400);
 
 // ═══════════ Ereignisse ═══════════
-// Start (Inhalt: 97t-rally-teams.js, Szene rl_start); Auktion (97k, Szene rl_auction); Finale (97t, Szene rl_finale)
+// Ankündigung (14:00, nach der Tour: rl_notice) und Start (15:50, Inya holt Rowan ab: rl_start; Inhalt beider in 97t-rally-teams.js);
+// Auktion (97k, Szene rl_auction); Finale (97t, Szene rl_finale). Spielgestalter 8.12.2026: Tour bis 14:00, die Zeit bis 16:00 ist frei.
 const TOUR_OVER = (s) => !(s.flags || {}).or_tour_started || !!(s.flags || {}).or_tour_done || !!(s.flags || {}).or_tour_left;
 W.events.push(
-  { id: "rl_start", scene: "rl_start", day: RL.DAY, from: "15:00", to: "23:00", when: (s) => !ph(s) && TOUR_OVER(s) },
+  { id: "rl_notice", scene: "rl_notice", day: RL.DAY, from: "14:00", to: "15:50", when: (s) => !ph(s) && TOUR_OVER(s) && !(s.flags || {}).rl_notice },
+  { id: "rl_start", scene: "rl_start", day: RL.DAY, from: "15:50", to: "23:00", when: (s) => !ph(s) && TOUR_OVER(s) },
   { id: "rl_auction_call", scene: "rl_auction", day: RL.DAY, when: (s) => RL.on(s) && s.minutes >= RL.AUCTION && !RL.sst(s, "auction").done && !RL.failed(s, "auction") && !RL.has(s, "auction") },
   { id: "rl_finale_call", scene: "rl_finale", day: RL.DAY, when: (s) => RL.on(s) && RL.marbles(s) >= RL.NEED }
 );
 // Platzhalter, solange die Inhaltsdateien fehlen (werden von ihnen überschrieben, weil sie später laden)
+if (!STORY.scenes.rl_notice) scene("rl_notice", { steps: [{ flag: "rl_notice" }, { text: "ACADEMY NOTICE: the Town Rally, Market Square, four o'clock." }] });
 if (!STORY.scenes.rl_start) scene("rl_start", { steps: [
   { text: "Town Rally: the first-years are drawn into teams on the Market Square." },
   { run: (s) => { const r = st(s); r.phase = "on"; s.minutes = Math.max(s.minutes, RL.START); RL.init(s); s.flags.follow_victoria = true; s.flags.follow_ashton = true; } }] });

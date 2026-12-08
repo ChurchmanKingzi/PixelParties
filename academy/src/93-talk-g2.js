@@ -3308,6 +3308,27 @@ TALK("dmitri", "day2@gym", [
 ], [
   SAY("dmitri", `"Greenhouse." Under the blanket. "Warm and wet. My two least favorite things, together."`)
 ]);
+// Nach der Tour (14:00–15:00, Platzplan 91-ambient.js): die Hängematte hinter der Reihe
+TALK("dmitri", "day2@commons_shore", [
+  HERE("dmitri", `Behind the row, where the sand turns to roots, a hammock hangs between two palms. {n} lies in it like a letter in an envelope, blanket and all, one boot trailing on the ground to keep it swinging.`),
+  SAY("dmitri", `"The tour is over." He does not open his eyes. "I walked the whole island. Now the island can come to me."`),
+  SAY("dmitri", `"Two hours till the town thing." A pause. "I intend to spend them horizontal. It is the only position in which nobody explains anything to me."`),
+  { choice: [
+    OPT(`Give the hammock a gentle push and let it swing.`, [
+      NAR(`It swings. The palms creak. Somewhere under the blanket a long, contented breath goes out.`),
+      SAY("dmitri", `"Yes." A pause. "Exactly that. You have a gift."`),
+      AFF("dmitri", 1, "Rocked the hammock"),
+      NOTE("dmitri", "Spent the free hours after the orientation tour in a hammock behind the Commons row.") ]),
+    OPT(`"Coming to watch the Battle Team at three?"`, [
+      SAY("dmitri", `"In spirit." A pause. "My spirit is very good at sitting in stands. My body is staying here."`) ]),
+    OPT(`"Up you get. Nobody naps through their first free afternoon."`, [
+      NAR(`One eye opens and looks at you for a long time, the way the sea looks at a sandcastle.`),
+      SAY("dmitri", `"Some people," he says, "have never been tired in their lives." The eye closes. The hammock goes on swinging, a little away from you.`),
+      AFF("dmitri", -1, "Tried to get me out of the hammock") ])
+  ] }
+], [
+  SAY("dmitri", `"Still here." From inside the blanket. "Still horizontal. Still winning."`)
+]);
 TALK("dmitri", "day2@student_lounge", [
   HERE("dmitri", `In the student lounge, in the big chair by the west window, {n} sits with his blanket round his shoulders and his eyes, for once, fully open, watching the light go orange over the Quad.`),
   SAY("dmitri", `"Ah. It begins." He means the evening. He sits up a little. "In an hour I will be a person. You may have the first sentence."`),
@@ -3652,7 +3673,7 @@ STORY.talkHome.freddie_day2 = ["commons_shore"];
 TALK("freddie", "day2@tide_pools", [
   HERE("freddie", `Out on the lava shelf past the cove, {n} lies on her stomach with her goggles down and her nose an inch above a tide pool, talking to it.`),
   SAY("freddie", `"Shh! Gerald's thinking." She points: a starfish, doing nothing whatsoever. "He's been thinking since Sunday. It must be a big one."`),
-  SAY("freddie", `"Tour's done! I ran all the way down. Well. The path ran. I mostly fell along it."`, { when: (s) => s.minutes >= 900 }),
+  SAY("freddie", `"Tour's done! I ran all the way down. Well. The path ran. I mostly fell along it."`, { when: (s) => s.minutes >= 840 }),
   SAY("freddie", (s) => `"When the tide turns it comes in round your feet like tearing silk, ${FR_NAME(s)}. You'll hear it before you feel it. Best noise on the island."`),
   { choice: [
     OPT(`"How do you know it's a he?"`, [

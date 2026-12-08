@@ -276,7 +276,7 @@ TALK("ophelia", "day2@duel_terraces", {
   main: [
     N("At the top of the Duel Terraces Ophelia stands square on the highest step, arms folded, watching the tables below as if each of them owed her money."),
     "\"Nineteen ranked games finished on these steps since two o'clock. I've seen the end of every one.\" Flat. \"The ends are the only part that counts. The middles are people sighing.\"",
-    (s) => s.minutes < 900 ? "\"Your lot are still on the tours. Two of you came straight from the fountain on your break and lost straight away. That's normal. It's the walking.\""
+    (s) => s.minutes < 840 ? "\"Your lot are still on the tours. Two of you came straight from the fountain on your break and lost straight away. That's normal. It's the walking.\""
       : "\"Your lot came down straight from the tours and lost straight away. That's normal. It's the walking.\"",
     { choice: [
       { text: "\"How can you follow nineteen tables at once?\"", steps: [
@@ -856,7 +856,8 @@ TALK("saoirse", "day2@boathouse", {
   main: [
     N((s) => s.minutes < 900 ? "In the boathouse Saoirse lies in a dinghy up on its trestles, one bare foot hooked over the side, eating a peach with great attention."
       : "The boathouse is all lamplight and water noise. Saoirse sits at the top of the slipway with her feet in the incoming tide, practice over, red jacket in a heap beside her."),
-    (s) => s.minutes < 900 ? "\"Tour's having a breather, so? Grand. Nobody needs to see a whole island at a walking pace.\""
+    (s) => s.minutes < 840 ? "\"Tour's having a breather, so? Grand. Nobody needs to see a whole island at a walking pace.\""
+      : s.minutes < 900 ? "\"Tour's done, so? Grand. Nobody needs to see a whole island at a walking pace.\""
       : "\"Practice is done, pet. Kenji played eleven, I played two, and Coach shouted at both of mine. Lovely afternoon.\"",
     (s) => s.minutes < 900 ? "\"Practice at three. Until then I'm a woman in a boat, and the boat isn't going anywhere.\""
       : "\"Hear that? Tide's coming in under the floor. Twice a day, and I still come down to listen.\"",
@@ -1988,7 +1989,7 @@ STORY.talkHome.thandi_day2 = ["spectral_lobby"];
 TALK("thandi", "day2@design_lab", {
   main: [
     N("Thandi is at a drafting table in the Design Lab, a spread of hand-lettered prototype cards in front of her and the green book open beside them, as if either might need her at any moment."),
-    (s) => s.minutes < 900 ? "\"Both of mine are on the Tower tour until three. I've signed them out to Sebastian. He signed in pencil.\" A late, deadpan beat. \"We'll be discussing that.\""
+    (s) => s.minutes < 840 ? "\"Both of mine are on the Tower tour until two. I've signed them out to Sebastian. He signed in pencil.\" A late, deadpan beat. \"We'll be discussing that.\""
       : "\"Tours are over. The fourteen-year-old is back in the Tower with a book. The ten-year-old is 'nearby'.\" A late beat. \"Nearby is not a place. I've written it down anyway.\"",
     "\"Meanwhile, this.\" She squares the prototype cards with one hand. \"Four years in, and it still won't do what I tell it. I'm told that's design.\"",
     { choice: [

@@ -15,13 +15,13 @@ const seen = {};                                    // "<id>|<stufe>" → { base
 const hm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 for (const d of (days.length ? days : [2])) for (let m = 420; m <= 1380; m += 15) {
   const s = { day: d, minutes: m, location: 'quad', flags: { pn_set: true, day1_complete: true, placement_done: true, met_tavita: true }, vars: { pl_phase: 'done', pn: 'Rowan' }, items: {}, known: [], visited: {}, scenesDone: {} };
-  // Tag 2: 08:50–10:54 Glocke und Orientation (Pflicht, 50-orientation.js), 11:00–15:00 Tour (51-orientation-tours.js) — ansprechbar
-  // sind die Figuren nur davor, danach und in den drei Pausen (bis 12:05 Arena, bis 13:40 Design Lab, bis 14:40 Gewächshaus)
-  if (d === 2 && m >= 530 && m < 900) {
-    const p = m >= 690 && m < 725 ? 1 : m >= 760 && m < 820 ? 2 : m >= 850 && m < 880 ? 3 : 0; if (!p) continue;
+  // Tag 2: 08:50–10:54 Glocke und Orientation (Pflicht, 50-orientation.js), 11:00–14:00 Tour (51-orientation-tours.js) — ansprechbar
+  // sind die Figuren nur davor, danach und in der einen Pause (bis 12:05, Treffpunkt Arena)
+  if (d === 2 && m >= 530 && m < 840) {
+    const p = m >= 690 && m < 725 ? 1 : 0; if (!p) continue;
     Object.assign(s.flags, { or_hall_done: true, or_tour_started: true }); s.vars.ort_pause = p;
   }
-  if (d === 2 && m >= 900) Object.assign(s.flags, { or_hall_done: true, or_tour_started: true, or_tour_done: true });
+  if (d === 2 && m >= 840) Object.assign(s.flags, { or_hall_done: true, or_tour_started: true, or_tour_done: true });
   ctx.S = s;
   for (const [lid, loc] of Object.entries(L)) for (const o of loc.objects || []) {
     if (!o.sprite || !shown(o, s)) continue;
