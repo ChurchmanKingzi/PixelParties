@@ -2806,6 +2806,10 @@ eigene Aktionen mit Abwurf-Kosten (Kartentext „discard a/1/up to …": Inventi
 mit geschützten Karten bezahlt werden könnten, ebenso Minis Sofort-Beschwörung des Birds; freiwillige Zusatz-Abwürfe („bis zu 2":
 Inventing, Cute Dog) hören auf, sobald nur noch geschützte Karten wählbar sind; Monia schützt fremde Ziele nicht, wenn sie dafür den
 einzigen beschwörbaren Phoenix abwerfen müsste (Phoenix-Kopien zählen unter den WÄHLBAREN Karten — Monia wählt ihre 2 Kosten nacheinander).
+**Phoenix-Reserve** (Spielgestalter 8.12.2026): Liegt schon ein Phoenix in der Ablage, füttert ein weiterer dort nichts mehr (Phoenix zählt
+Namen) — die letzte Kopie der Hand bleibt als Reserve, falls der auf dem Brett fällt: Abwurf-Wert 160 (≥ 150, also hören auch freiwillige
+Abwürfe wie Frolakes Nachziehen vor ihr auf), sie gilt als geschützt (Aktionen warten, Monia zahlt nicht mit ihr), und Heinz, der alle Kopien
+eines Namens abwirft, lässt eine übrig.
 
 **Elven Leader** (`_leitplanke-elven-leader.js`, jedes Deck mit Elven Leader in Deck, Hand oder auf dem Brett; Vorgabe des
 Spielgestalters: Leader erst einsetzen, wenn so viele Kreaturen wie möglich liegen): Der Leader-Effekt wartet in Main Phase 1,
