@@ -61,12 +61,12 @@ const mapPics = {}, mapPicWait = {};
 // (Autor: Gespräche im Freien zeigen wieder das gemalte Bild des Ortes, auch wenn es ein Innenraum ist – kein Kartenausschnitt.)
 function roomBg(){
   const A = CMAP && CMAP.A;
-  if (A && /^campus_west__[12]$/.test(A.id)) return 'trial_dome';
+  if (A && /^campus_west__[1-4]$/.test(A.id)) return 'trial_dome';
   if (!A || !A.inside || view !== 'map') return null;
   if ((A.places || []).some(p => p.id === S.location)) return null;                    // der Ort der Geschichte hat sein eigenes Bild
   const n = window.CalderaIsland && CalderaIsland.bungalow(A.id);
   if (n === 1) return 'commons_kitchen'; if (n >= 2 && n <= 7) return 'commons_room';
-  if (/^campus_west__[12]$/.test(A.id)) return 'trial_dome';                         // in den Domes das gemalte Dome-Innere, nie ein Kartenbild
+  if (/^campus_west__[1-4]$/.test(A.id)) return 'trial_dome';                         // in den Domes das gemalte Dome-Innere, nie ein Kartenbild
   return '@' + A.id;
 }
 // Gespräch mit einer Person auf einer AUSSENKARTE (talkTo/talkFollower setzen talkConv): Gehört der Ort der Geschichte zu einem Gebäude
@@ -403,7 +403,7 @@ function renderSegs(segs, count, shake){
 }
 let typeTimer = null, typing = null, typingDone = true;
 // Zwischenszene auf der Karte: Sprite der Sprechenden als Porträt in der Textbox. Alle Sprites teilen eine Pixelgröße
-// (Zelle = PXW×PXH wie in der Gesprächsansicht), unten mittig; Rowan aus der Kleidung (playerSprite), sonst assets/sprites.
+// (Zelle = PXW×PXH wie in der Gesprächsansicht), mittig; Rowan aus der Kleidung (playerSprite), sonst assets/sprites.
 let cportWho = null, fitLine = null;
 function cutPort(who){
   const cv = $('cport'), box = $('box'); if (!cv) return;
@@ -418,7 +418,7 @@ function cutPort(who){
   const w = Math.max(PXW, src.width), h = Math.max(PXH, src.height);
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, w, h);
-  g.drawImage(src, Math.floor((w - src.width) / 2), h - src.height);
+  g.drawImage(src, Math.floor((w - src.width) / 2), Math.floor((h - src.height) / 2));   // mittig im Rahmen (Spielgestalter 8.12.2026), nicht am Boden
   cv.style.width = (w * Sc) + 'px'; cv.style.height = (h * Sc) + 'px';
   cv.hidden = false; box.style.setProperty('--portL', (16 + w * Sc + 18) + 'px'); box.classList.add('hasport');
 }
@@ -914,10 +914,11 @@ let mapPeopleKey = '', alertFrame = 0, followKey = '';
 function blankSprite(col){ const c = document.createElement('canvas'); c.width = 18; c.height = 22; const g = c.getContext('2d'); g.fillStyle = '#141020'; g.fillRect(5, 1, 8, 8); g.fillRect(3, 9, 12, 12); g.fillStyle = col; g.fillRect(6, 2, 6, 6); g.fillRect(4, 10, 10, 10); return c; }
 function bangSprite(base, up){
   if (base.ppDirs) {   // Charset: das Ausrufezeichen in jede der Ansichten
-    const n = base.ppDirs, fw = base.ppFW, w = Math.max(18, fw), h = Math.max(22, base.height), c = document.createElement('canvas'); c.width = w * n; c.height = h; const g = c.getContext('2d');
+    // eine Zeile Luft über dem Sprite: beim Hüpfen (up) rückt er um 1 px hoch, ohne dass hohe Figuren oben gekappt werden
+    const n = base.ppDirs, fw = base.ppFW, w = Math.max(18, fw), h = Math.max(22, base.height + 1), c = document.createElement('canvas'); c.width = w * n; c.height = h; const g = c.getContext('2d');
     for (let k = 0; k < n; k++) { const x = k * w; g.drawImage(base, k * fw, 0, fw, base.height, x + Math.round((w - fw) / 2), (h - base.height) + (up ? -1 : 0), fw, base.height); g.fillStyle = '#000'; g.fillRect(x + w - 6, 0, 5, 9); g.fillStyle = '#e8c170'; g.fillRect(x + w - 5, 1, 3, 5); g.fillRect(x + w - 5, 7, 3, 1); }
     c.ppNative = true; c.ppDirs = n; c.ppFW = w; return c; }
-  const w = Math.max(18, base.width), h = Math.max(22, base.height); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (base.ppNative) { c.ppNative = true; g.drawImage(base, Math.round((w - base.width) / 2), (h - base.height) + (up ? -1 : 0)); } else g.drawImage(base, 0, up ? -1 : 0); g.fillStyle = '#000'; g.fillRect(w - 6, 0, 5, 9); g.fillStyle = '#e8c170'; g.fillRect(w - 5, 1, 3, 5); g.fillRect(w - 5, 7, 3, 1); return c; }
+  const w = Math.max(18, base.width), h = base.ppNative ? Math.max(22, base.height + 1) : 22; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (base.ppNative) { c.ppNative = true; g.drawImage(base, Math.round((w - base.width) / 2), (h - base.height) + (up ? -1 : 0)); } else g.drawImage(base, 0, up ? -1 : 0); g.fillStyle = '#000'; g.fillRect(w - 6, 0, 5, 9); g.fillStyle = '#e8c170'; g.fillRect(w - 5, 1, 3, 5); g.fillRect(w - 5, 7, 3, 1); return c; }
 function smallOf(id){ const r = figs.get(id) || (loadFig(id), figs.get(id)); return (r && (r.cs || r.small)) || blankSprite('#a79fc0'); }   // Kartenfigur: Charset, wenn es eines gibt
 function mapPeople(){
   const list = [];

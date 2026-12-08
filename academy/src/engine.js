@@ -313,11 +313,20 @@
     const placeOf = {};                                    // place id -> [map id, place]
     for (const id of Object.keys(D.maps)) for (const p of D.maps[id].places) if (!placeOf[p.id]) placeOf[p.id] = [id, p];
     const ready = {};
+    // Runde Bauten (Trommeln) auf elliptischem Grund: die Great Arena (tools/mapgen/big.py arena(): Rand-Ellipse rx 316, ry 188 px,
+    // ihr Mittelpunkt 196 px unter der Oberkante des Sprites, Mauer 64 px hoch; Anker = Mitte). Ihre Vorderkante ist eine Ellipse,
+    // keine Gerade: wer seitlich vor der Mauer steht, steht vor ihr, auch wenn ihr tiefster Punkt (Mitte unten) weiter unten liegt.
+    // Die Kachelsperre ist dort zu grob (eine Kachel zählt, wenn ihre Mitte im Grund liegt), darum sperrt der Grund pixelgenau mit
+    // (Befund 8.12.2026: man lief seitlich halb unter die Arena, und sie wurde über den Spieler gezeichnet).
+    const DRUM = {}; D.names.forEach((n, i) => { if (/^arena(_live|_crowd)?$/.test(n)) DRUM[i] = [196, 316, 188, 64]; });
+    // im Grund der Trommel: zwischen hinterem Rand oben und vorderem Rand am Boden der Mauer
+    const inDrum = (d, x, y) => { const u = (x - d.cx) / d.rx; if (u <= -1 || u >= 1) return false; const s = d.ry * Math.sqrt(1 - u * u); return y > d.top - s && y < d.top + d.wall + s; };
     function area(id) {
       if (ready[id]) return ready[id];
       const m = D.maps[id], raw = v => (typeof v === 'string' ? bytes(v) : v), a = { id, name: m.name, w: m.w, h: m.h, terr: raw(m.terr), block: raw(m.block), deco: typeof m.deco === 'string' ? new Uint16Array(bytes(m.deco).buffer) : m.deco, exits: m.exits, places: m.places, grid: m.grid, doors: m.doors || [], inside: !!m.inside, out: m.out, spawn: m.spawn, objs: m.objs, rects: m.rects || [], signs: m.signs, cold: m.cold };
       a.rows = Array.from({ length: a.h + 1 }, () => []);
       for (const o of m.objs) a.rows[Math.min(a.h, Math.max(0, Math.floor((o[2] - 1) / T)))].push(o);
+      a.drums = []; for (const o of m.objs) { const d = DRUM[o[0]]; if (d) a.drums.push({ cx: o[1], top: o[2] - D.ometa[o[0]][3] + d[0], rx: d[1], ry: d[2], wall: d[3] }); }
       return (ready[id] = a);
     }
     let A = null, people = [], here, alive = true, paused = false, followers = [], trail = [], spots = [];   // spots: anklickbare Stellen (Aktionen des Ortes)
@@ -326,7 +335,8 @@
     // rects: pixelgenaue Sperrflächen [x, y, w, h] in Kartenpixeln, wo eine Grafik nicht an der Kachelgrenze endet (sonst stünde
     // man eine halbe Kachel vor ihr still). Geprüft wird derselbe Fußkasten wie bei den Kacheln (x ± 3, y − 4 … y).
     const rectHit = (a, x, y) => { const R = a.rects; if (!R || !R.length) return false; for (const r of R) if (x + 3 >= r[0] && x - 3 < r[0] + r[2] && y >= r[1] && y - 4 < r[1] + r[3]) return true; return false; };
-    const hitIn = (a, x, y) => rectHit(a, x, y) || solidIn(a, Math.floor((x - 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x - 3) / T), Math.floor(y / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor(y / T));
+    const drumHit = (a, x, y) => { const R = a.drums; if (!R || !R.length) return false; for (const d of R) if (inDrum(d, x - 3, y) || inDrum(d, x + 3, y) || inDrum(d, x - 3, y - 4) || inDrum(d, x + 3, y - 4)) return true; return false; };
+    const hitIn = (a, x, y) => rectHit(a, x, y) || drumHit(a, x, y) || solidIn(a, Math.floor((x - 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x - 3) / T), Math.floor(y / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor(y / T));
     const hitPerson = (x, y) => people.some(p => p.map === A.id && Math.abs(p.x - x) < 9 && Math.abs(p.y - y) < 7);
     const hit = (x, y) => hitIn(A, x, y) || hitPerson(x, y);
 
@@ -702,10 +712,13 @@
     function cutCamPoint() {
       const t = cut.camAt; if (Array.isArray(t)) return t;
       const id = t || cut.anchor || 'rowan', o = cutObj(id) || cut.me, base = [o.x, o.y];
-      const sp = cut.speaker && cut.speaker !== id ? cutObj(cut.speaker) : null;
+      // nur, wenn sie dem Anker folgt (nicht, wenn eine Szene sie auf eine bestimmte Figur gesetzt hat), und nicht zu jemandem, der
+      // gerade aus dem Bild geht (Befund 8.12.2026: der abziehende Sebastian zog die Kamera beim Beschleunigen weit weg)
+      const sp = cut.speaker && cut.speaker !== id && id === (cut.anchor || 'rowan') ? cutObj(cut.speaker) : null;
       if (sp && objMap(sp) === A.id && !(sp === cut.me && cut.hideMe)) {
-        const w = cutCamWant(base), vh = cutVH();
-        if (sp.x < w.x + 12 || sp.x > w.x + VW - 12 || sp.y - 30 < w.y || sp.y + 4 > w.y + vh) return [sp.x, sp.y];
+        const w = cutCamWant(base), vh = cutVH(), out = (x, y) => x < w.x + 12 || x > w.x + VW - 12 || y - 30 < w.y || y + 4 > w.y + vh;
+        const dst = sp.path && sp.path.length ? sp.path[sp.path.length - 1] : null;
+        if (out(sp.x, sp.y) && !(dst && out(dst[0], dst[1]))) return [sp.x, sp.y];
       }
       return base;
     }
@@ -796,6 +809,9 @@
     // eine Gruppe an einen Ort: der Erste (lead) genau auf `to`, die anderen auf freie Zellen um `around` (Standard: zwei Zellen darunter)
     function cutFormation(ids, to, o) {
       o = o || {}; const a = area(o.map || A.id), lead = o.lead === false ? null : ids[0], rest = lead ? ids.slice(1) : ids.slice();
+      // Ziel der Leitung in einem Gebäude (gesperrte Zelle): die nächste freie Zelle. Sonst stünde sie dort fest und käme nie mehr
+      // heraus (Befund 8.12.2026: Sebastian blieb im Trial Dome stecken, und die Kamera fuhr zu ihm, als er sprach).
+      if (lead && !cellFree(a, to[0], to[1])) { ring: for (let r = 1; r < 10; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (cellFree(a, to[0] + dx, to[1] + dy)) { to = [to[0] + dx, to[1] + dy]; break ring; } }
       const around = o.around || [to[0], to[1] + 2], taken = lead ? [to[0] + ',' + to[1]] : [];
       const cells = cutSpread(a, around, rest.length, taken), moves = [];
       if (lead) moves.push({ id: lead, to });
@@ -1021,7 +1037,8 @@
         g.drawImage(gCur, (k % COLS) * T, Math.floor(k / COLS) * T, T, T, x * T - cam.x, y * T - cam.y, T, T);
       }
     }
-    const frontY = (o, px) => { const m = OMf(o[0]); return m[9] == null ? o[2] : o[2] - Math.min(m[10], Math.abs(px - (o[1] + m[9]))); };
+    const frontY = (o, px) => { const d = DRUM[o[0]]; if (d) { const u = (px - o[1]) / d[1]; return Math.abs(u) >= 1 ? -1e9 : o[2] - OMf(o[0])[3] + d[0] + d[3] + d[2] * Math.sqrt(1 - u * u); }   // Trommel: vordere Ellipse
+      const m = OMf(o[0]); return m[9] == null ? o[2] : o[2] - Math.min(m[10], Math.abs(px - (o[1] + m[9]))); };
     // Farbton der Animationen: 0 Tag oder heller Raum, 1 Dämmerung, 2 Nacht oder dunkler Raum; Wind nur im Freien und an Deck
     const animTone = () => litRoom() ? (roomDark ? 2 : 0) : shownPhase >= 4 ? 2 : shownPhase === 3 ? 1 : 0;
     const animWindy = () => !A.inside || !litRoom();
@@ -1249,6 +1266,7 @@
       D, P, area, hitIn, goTo, goPlace, setPeople, say, shrink, root, picture, pictureReady, sheetsReady, sheetsLoad,
       // Prüfhilfe: welche Objektblätter gerade im Speicher liegen ([{ file, px }]) und ob das Bild auf Blätter wartet
       sheetsNow: () => [...shStore.values()].filter(e => e.img).map(e => ({ file: e.f, px: e.px })), get veiled() { return veil; },
+      get camNow() { return { x: cam.x, y: cam.y, at: cut && cut.camAt, sp: cut && cut.speaker, hurry: !!(cut && cut.hurry) }; },   // Prüfhilfe: Kamera
       get A() { return A; }, get people() { return people; },
       setHero(c) { hero = c; }, inner, route, setTime, get phase() { return phase; }, relight: () => applySheets(),
       // people who walk behind the player ({ id, name, sprite }); they follow his trail and block nothing
