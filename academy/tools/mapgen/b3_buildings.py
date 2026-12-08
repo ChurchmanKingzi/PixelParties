@@ -736,6 +736,7 @@ b_bar b_barn b_boathouse b_boatshed b_cardshop b_chancellor_se b_class b_council
 b_infirmary_sw b_lecture_se b_lodge_e b_lodge_sw b_rare_se b_shed b_shed_se b_shed_sw b_spa b_store b_theatre b_umbra_sw b_workshop_sw
 bungalow0 bungalow1 bungalow2_sw bungalow3 bungalow4_sw bungalow5_sw bungalow6 bungalow7_se
 house0 house1_ne house2_nw house3_nw house4 house5_w
+b_arcade b_boutique b_inn_w b_library b_lounge_w b_pawn_sw b_planter b_pool_se house2
 '''.split())
 m3.DEEP_ONLY = DEEP_USED
 

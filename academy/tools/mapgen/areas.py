@@ -3,7 +3,7 @@
 
 Each area is a 64x48 tile map with its own landmarks and dressing. Areas sit on a grid; neighbouring areas are joined
 by a road that leaves through the shared edge. An edge without a neighbour is open sea."""
-import math, random, heapq
+import math, random, heapq, os, json
 import m3
 from pal import vnoise
 from tiles import TI
@@ -149,6 +149,18 @@ AREAS = [
 ]
 BY_GRID = {a['grid']: a for a in AREAS}
 DIRS = {'N': (0, -1), 'S': (0, 1), 'W': (-1, 0), 'E': (1, 0)}
+# houses kept less deep on one map because the taller roof would stand in front of a neighbour's door (the sprite's box is too loose to tell)
+DEEP_HOLD = {('harbour', 'b_inn_w'): 3}
+_KEEP = []
+
+
+def _keep_cells():
+    """data/keep_cells.json: {map: [[x, y], ...]}, every cell the game's scripts set a figure on (the "map", x, y triples of
+    academy/src, coordinates only). No house grows over one."""
+    if not _KEEP:
+        f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'keep_cells.json')
+        _KEEP.append(json.load(open(f, encoding='utf-8')) if os.path.exists(f) else {})
+    return _KEEP[0]
 
 
 def exit_pos(grid, d):
@@ -1539,6 +1551,7 @@ def build_area(A0, SM, D, places_pub):
         fixed = set((d_[0], d_[1]) for d_ in all_doors) | set((d_[0] - d_[2], d_[1] - d_[3]) for d_ in all_doors)
         fixed |= set((p_['x'], p_['y']) for p_ in places) | set((p_['x'], p_['y']) for p_ in spots_out) | set((sg[0], sg[1]) for sg in signs_out)
         fixed |= set((sg[0], sg[1] + 1) for sg in signs_out) | set(c for c in protect if len(c) == 2)
+        fixed |= set(tuple(c) for c in _keep_cells().get(A['id'], ()))      # cells the story sets figures on
         held = set(c for c in protect if len(c) == 3)
         if A.get('_jetty'):
             fixed.add(tuple(A['_jetty'][:2]))
@@ -1614,11 +1627,34 @@ def build_area(A0, SM, D, places_pub):
                     gone_ = set(c for c in cs if path[c[1]][c[0]])
                     rest = [(x, y) for y in range(H) for x in range(W) if path[y][x] and (x, y) not in gone_]
                     comp = lambda skip: _parts([(x, y) for y in range(H) for x in range(W) if path[y][x] and (x, y) not in skip])
-                    if comp(set()) != comp(gone_) or any(sum(1 for dx in (-1, 0, 1) for dy in (-1, 0, 1) if inb(x + dx, y + dy) and path[y + dy][x + dx]) < 6 for x, y in gone_):
+                    # (Since the second round houses may take more room: the paving behind one may go as long as the
+                    # paved network stays in one piece and everything is still reached; DEEP_STRICT=1 brings the old rule back.)
+                    strict = bool(os.environ.get('DEEP_STRICT'))
+                    if comp(set()) != comp(gone_) or (strict and any(sum(1 for dx in (-1, 0, 1) for dy in (-1, 0, 1) if inb(x + dx, y + dy) and path[y + dy][x + dx]) < 6 for x, y in gone_)):
                         why.append('path')
-                    elif any(sum(1 for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if c in gone_ or (inb(*c) and block[c[1]][c[0]])) >= 3 for x, y in rest
-                             if any(abs(x - gx) + abs(y - gy) == 1 for gx, gy in gone_)):
+                    elif strict and any(sum(1 for c in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if c in gone_ or (inb(*c) and block[c[1]][c[0]])) >= 3 for x, y in rest
+                                        if any(abs(x - gx) + abs(y - gy) == 1 for gx, gy in gone_)):
                         why.append('path')
+                if n_ > DEEP_HOLD.get((A['id'], name), 99):
+                    tried.append((n_, ['held']))
+                    continue
+                lower = [n2 for n2 in range(n_ - 1, first - 1, -1) if '%s_d%d%s' % (e['base'], n2, suf) in SM]
+                if not why and lower:
+                    # the taller roof must not stand in front of another house's door or the cell before it
+                    # (only where a less deep sprite exists to fall back on; what that one covers anyway does not count)
+                    def rect_(nm2):
+                        p2 = plan_of(nm2)
+                        cx2, by2 = tx * 16 + 8 + p2['shift'][0], ty * 16 + 16 + p2['shift'][1]
+                        return cx2 - SM[nm2][2] / 2 + 2, by2 - SM[nm2][3] + 2, cx2 + SM[nm2][2] / 2 - 2, by2 - 16
+                    inr = lambda r, px, py: r[0] < px < r[2] and r[1] < py < r[3]
+                    rn, ro = rect_(nm), rect_('%s_d%d%s' % (e['base'], lower[-1], suf))
+                    mine = set(cells_of(name, tx, ty)) | set(cs)
+                    for d_ in all_doors:
+                        if (d_[0] - d_[2], d_[1] - d_[3]) in mine or (d_[0], d_[1]) in mine:
+                            continue
+                        for px_, py_ in ((d_[0] * 16 + 8, d_[1] * 16 + 8), ((d_[0] - d_[2]) * 16 + 8, (d_[1] - d_[3]) * 16 + 4), (d_[4], d_[5] - 10), (d_[4], d_[5] - 22)):
+                            if inr(rn, px_, py_) and not inr(ro, px_, py_):
+                                why.append('cover')
                 tried.append((n_, sorted(set(why))))
                 if why:
                     continue
