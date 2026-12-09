@@ -101,7 +101,7 @@ Vorratszeilen (Form wie `93-talk-g1.js:4763`):
 
 ### Wo die Figur steht
 
-**Bibel-Tagesplan** (`cast.CAST.leona.schedule`): weekday: Morning design_lab, Midday classroom, Afternoon library, Evening card_archive, Night commons_room · weekend: Morning library, Midday main_street, Afternoon card_archive, Evening commons_kitchen, Night commons_room
+**Bibel-Tagesplan** (`cast.CAST.leona.schedule`): weekday: Morning cafe, Midday classroom, Afternoon lighthouse, Evening library, Night commons_room · weekend: Morning cafe, Midday main_street, Afternoon card_archive, Evening library, Night commons_room
 
 **Plätze im Spiel** (`STORY.talkAt`, 3): `library` (g1_9), `commons_beach` (g1_18), `quad` (g1_40)
 
@@ -121,7 +121,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | beach | 7 | `Grund` | 13 | 4 | 0 | **0** | 4 Fakten |
 | week2 | ab 8 | `Grund` | 16 | 5 | 0 | **0** | 3 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 17 | 4 | 0 | **0** | 2 Fakten |
-| ambient | — | `Grund` | 6 | 0 | 0 | **0** | 3 Fakten |
+| ambient | — | `Grund` | 7 | 0 | 0 | **0** | 3 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 

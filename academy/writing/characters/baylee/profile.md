@@ -339,7 +339,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - baylee>keoni +2 ab Tag 2 „friends“: The steward fixed his cot so that it holds, and did not make a joke about it.
 - baylee>shirin +2 ab Tag 9 „protégé“: The tutor desk, Probability. She says his answers are right. He is checking.
 - livvie>baylee +2 ab Tag 10 „friends“: The kindest person in the Commons. She has not noticed where the windowsill food comes from.
-- nathan>baylee +1 ab Tag 1 „roommates“: 'Big Guy.' Nathan talks; Baylee listens; it suits them both.
+- nathan>baylee +1 ab Tag 1 „roommates“: Nathan talks; Baylee listens; it suits them both.
 - sunny>baylee +2 ab Tag 9 „friends“: Her proudest pupil; six foot seven and scared of the shallow end.
 - freddie>baylee +2 ab Tag 8 „friends“: Helps Sunny get him used to the shallows; to Freddie he is a very large, very polite seal.
 - silas>baylee +2 ab Tag 8 „friends“: Best worker he has had in years. Knows weather.

@@ -353,8 +353,8 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 
 - rowan>nathan +1 ab Tag 1 „roommates“: Bungalow 7: the loud one in the bed by the door.{H=nathan? From Day 27, see Nathan's notes on the Visitor (field 'guest').|}
 - baylee>nathan +1 ab Tag 1 „roommates“: Loud like a heifer he once had. Good animal. Baylee was awake the morning he left.
-- nathan>rowan +1 ab Tag 1 „roommates“: 'Laundry.' His famous, broke, top-ten roommate, of whom he is noisily proud.
-- nathan>baylee +1 ab Tag 1 „roommates“: 'Big Guy.' Nathan talks; Baylee listens; it suits them both.
+- nathan>rowan +1 ab Tag 1 „roommates“: 'Wildcard.' His famous, broke, top-ten roommate, of whom he is noisily proud.
+- nathan>baylee +1 ab Tag 1 „roommates“: Nathan talks; Baylee listens; it suits them both.
 - nathan>tomi +1 ab Tag 5 „owes“: Owes the betting pool and keeps betting on himself.
 - nathan>brant -3 ab Tag 12 „enemies“: Called him out in front of everyone for squeezing first-years, and had his own rares taken for it.
 - nathan>rana +2 ab Tag 1 „friends“: Thinks they are friends. Announced her hold-back to the whole dock on Day 1.
