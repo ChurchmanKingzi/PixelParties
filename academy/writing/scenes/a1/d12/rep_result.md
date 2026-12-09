@@ -28,13 +28,15 @@ Würdevoll; Gideon verliert mit Titel und Haltung.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~337 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rep_result` — 55d-week2-events.js:184 · ~337 Wörter
+**Code-Szenen** (1, zusammen ~391 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rep_result` — 55d-week2-events.js:260 · ~391 Wörter
 
 **Auslöser:**
 - Ereignis `rep_result` → `rep_result`, Tag 12 08:00–12:00
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `rep_leaflet_pencil` ← `rep_leaflets` (Tag 9–10, „Flugblätter am Uhrturm“) [wenn nicht !V(s, "rep_lf") › wenn V(s, "rep_lf") === "pencil"]
+- `rep_leafleted` ← `rep_leaflets` (Tag 9–10, „Flugblätter am Uhrturm“) [wenn nicht !V(s, "rep_lf") › wenn nicht V(s, "rep_lf") === "pencil"]
 - weiß `gideon_x_runs_for_rep` („He is standing for first-year representative on the Student Council; …“) ← Freetime gideon [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]; Freetime gideon [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn !f(…]
 
 **Entscheidungen des Spielers:**

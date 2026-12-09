@@ -153,6 +153,82 @@ scene("ed_exped1", {
   ]
 });
 
+// ═══════════════ rep_leaflets · Flugblätter auf dem Quad (Di/Mi Tag 9–10; Bibel teobalt_e1 „You are teal“) ═══════════════
+// Helfen (rep_leafleted, teobalt_e1_done) gibt Rowan eine Farbe in Teobalts Listen. Der Tippfehler „BOLIER“ fällt entweder
+// Rowan auf (rep_typo_rowan) oder, schlimmer, Gideon. rep_result liest rep_leafleted / rep_leaflet_pencil.
+scene("rep_leaflets", {
+  background: "@view",
+  steps: [
+    { show: ["teobalt"] },
+    N("At the foot of the clock tower someone has set up a folding table, squared it to the paving, and weighted a stack of leaflets with a teal stapler. The leaflets say FULLINGTON · 1. THE COMMONS BOILER · 2. THE SECOND LAUNDRY MACHINE · 3. THE GYM CLOCK · 4. ASK ME."),
+    N("Beside them lies a sign-up sheet ruled into colored columns, and behind the table stands Teobalt, holding out a leaflet to a passing second-year with the arm of a man who has practiced holding out leaflets."),
+    SAY("teobalt", (s) => (s.flags || {}).met_teobalt
+      ? "\"Rowan. Good. Two things. One: a leaflet. Two: the sheet. You may take either, both, or neither, in that order of preference.\""
+      : "\"Good afternoon. Fullington, Rare Hall, candidate. Two things. One: a leaflet. Two: the sheet. You may take either, both, or neither, in that order of preference.\""),
+    { label: "menu" },
+    { choice: [
+      OPT("\"Put me down. What do I do?\"", [ { set: { rep_lf: "help" } } ]),
+      OPT("\"Why you and not Pryce?\"", [
+        SAY("teobalt", "\"Mr. Pryce is offering continuity. It is a good word. I have checked what it continues.\" He taps item one. \"The Commons boiler has been 'under review' for three years. I have the minutes. It is reviewed every spring and it is cold every winter.\""),
+        SAY("teobalt", "\"I am offering four things. Three of them are broken and one of them is me. That is the whole manifesto. It fits on a leaflet, which I consider a virtue.\""),
+        { set: { rep_leaflet_asked: true } } ], { when: (s) => !(s.vars || {}).rep_leaflet_asked }),
+      OPT("\"Not today, sorry.\"", [ { set: { rep_lf: "pencil" } } ])
+    ] },
+    { when: (s) => !V(s, "rep_lf"), jump: "menu" },
+    { when: (s) => V(s, "rep_lf") === "pencil", jump: "pencil" },
+
+    SAY("teobalt", "\"Excellent.\" He writes before you have finished nodding. \"Procedure. Hand it over, say the name, never argue. If someone asks a question you cannot answer, point at item four. Item four is load-bearing.\""),
+    N("He counts off half the stack into your hands, exactly half, and squares it for you."),
+    { choice: [
+      OPT("\"Teobalt. Item one says BOLIER.\"", [
+        N("He goes very still. He takes the top leaflet back, holds it at reading distance, and looks at the word for a long time, the way people look at a dent in a new car."),
+        SAY("teobalt", "\"That is a printer's error.\" A pause. \"The printer is me.\""),
+        SAY("teobalt", "\"Two hundred copies. I proofread it three times. I proofread it for the content.\" He uncaps a pen. \"Half each. A small caret, then the O above the line. Neatly. We are a serious campaign.\""),
+        N("So for the first twenty minutes you do not hand out a single leaflet. You sit on the edge of the table beside him and fix the boiler, two hundred times, while he hums something brisk and mutters \"bolier\" now and then, as if it were a person who had let him down."),
+        { flag: "rep_typo_rowan" },
+        AFF("teobalt", 1, "Caught my typo before anyone else did") ]),
+      OPT("Say nothing and start handing them out.", [
+        N("You take your half to the far side of the clock tower and start. A girl with a lacrosse stick takes one. A boy reading a book takes one without looking up and uses it as a bookmark. That counts, Teobalt says from across the paving. Everything counts.") ])
+    ] },
+    N("It is easier than it looks and harder than it should be. You say the name. People take the leaflet, or don't. One Commons first-year reads item two aloud and says \"oh, mate, yes,\" with real feeling, and asks where she signs."),
+    { show: ["teobalt", "gideon"] },
+    N("Toward the end of the hour Gideon Pryce comes across the Quad at an even pace, in his gloves, on his way somewhere with his own stack under his arm. He stops at the table and holds out his hand for a leaflet as courteously as if it were a hymn sheet."),
+    { when: F("rep_typo_rowan"), jump: "g_fixed" },
+    SAY("gideon", "\"Thank you.\" He reads it, all four items, without hurry. \"Item one. Is it a boiler, Mr. Fullington, or a cheese?\""),
+    N("Teobalt takes the leaflet back, reads it, and turns the color of the stapler's opposite."),
+    SAY("teobalt", "\"It is a boiler. The spelling is not part of the platform. It is not, procedurally, a point.\" Clipped, fast, every consonant on duty. \"The ballot is about the boiler.\""),
+    SAY("gideon", "\"Of course.\" He folds the leaflet once and puts it in his breast pocket, carefully, as a keepsake. \"Good luck to you both.\""),
+    { exit: "gideon" },
+    N("Teobalt stands with the pen already out, looking at the stack. Then, without a word, he hands you half the pen. It is a figure of speech. It is a second pen."),
+    N("You sit and fix the boiler, a hundred and something times, while he apologizes to you at length for having snapped at Pryce, who is not here, and then at slightly more length for apologizing to the wrong person."),
+    { jump: "teal" },
+    { label: "g_fixed" },
+    SAY("gideon", "\"Thank you.\" He reads all four items without hurry, and his eyes rest on item one, on the small neat caret, for exactly one second longer than on the others. \"Item four is very brave.\""),
+    SAY("teobalt", "\"Item four is the policy.\""),
+    SAY("gideon", "\"Then I shall look forward to asking you.\" He folds the leaflet once and slides it into his breast pocket. \"Good afternoon.\""),
+    { exit: "gideon" },
+
+    { label: "teal" },
+    N("When the stack is gone Teobalt takes up the sign-up sheet, uncaps a teal pen, the same teal as the stapler, and writes your name in the third column in small, square capitals."),
+    SAY("teobalt", "\"You are teal.\" He holds the sheet out so that you can see. The teal column has two names in it. The other one is his. \"Teal is for people who turn up. There are not many teal people. It is a very short column.\""),
+    SAY("teobalt", "\"Thank you, Rowan. Minuted.\""),
+    { flag: "rep_leafleted" }, { flag: "teobalt_e1_done" },
+    AFF("teobalt", 2, "Turned up and handed out leaflets"),
+    LEARN("teobalt_2"),
+    NOTE("teobalt", "Handed out his election leaflets on the Quad. He wrote me into his sign-up sheet in teal: 'Teal is for people who turn up.'"),
+    { time: 60 },
+    { jump: "end" },
+
+    { label: "pencil" },
+    SAY("teobalt", "\"Understood.\" He writes your name anyway, at the bottom of the sheet, lightly, in pencil. \"Pencil is for maybe. Pencil has no obligations. I keep it so that people can see the door is not locked.\""),
+    N("He gives you a leaflet regardless, squared to its own edges. FULLINGTON · 1. THE COMMONS BOLIER."),
+    { flag: "rep_leaflet_pencil" },
+    { think: "Bolier. He'll find it. He'd want to find it himself, probably. Or he wouldn't, and it'd be worse." },
+    { time: 5 },
+    { label: "end" }
+  ]
+});
+
 // ═══════════════ rep_ballot · Wahl des Erstsemester-Vertreters (Council Chamber, Do Tag 11) ═══════════════
 scene("rep_ballot", {
   background: "@view",
@@ -212,6 +288,8 @@ scene("rep_result", {
     N("He inclines his head and walks on toward the Tower at exactly the pace he came."),
     { exit: "gideon" },
     { label: "vote" },
+    { when: F("rep_leafleted"), text: "Halfway to the council chamber Teobalt turns, finds you across the Quad, and holds up his clipboard. There is a teal tick on it, big enough to see from here." },
+    { when: F("rep_leaflet_pencil"), think: "My name's still on his sheet somewhere, in pencil. He'll have it rubbed out by now. Or he won't. He's not the rubbing-out sort." },
     { when: VOTE("teobalt"), think: "One of the twenty-four is mine. He'll want to thank everybody. He'll want a list." },
     { when: VOTE("gideon"), think: "One of the thirteen is mine. He'll have counted that too. He counts everything." },
     { when: VOTE("blank"), think: "The spoiled one is mine. It looks very small up there, all on its own." },
@@ -264,6 +342,8 @@ W.events.push(
     when: (s) => s.day >= 8 && s.day <= 12 && DOW(s) <= 4 },
   // wartet, solange umb_invite (57-arc1-rope.js, später in W.events) hier gleich spielt; danach mit dem Merker aus WHOOM_HOOK
   { id: "ed_exped1", scene: "ed_exped1", at: "tide_pools", day: 10, from: "15:00", to: "16:30", when: (s) => { WHOOM_HOOK(); return !INVITE_NOW(s); } },
+  // Bibel teobalt_e1: Flugblätter verteilen „around Day 10“ (Di/Mi), mittags am Uhrturm
+  { id: "rep_leaflets", scene: "rep_leaflets", at: "quad", from: "12:00", to: "15:00", when: (s) => s.day >= 9 && s.day <= 10 },
   { id: "rep_ballot", scene: "rep_ballot", at: "council_room", day: 11, from: "11:00", to: "16:00" },
   { id: "rep_result", scene: "rep_result", at: "quad", day: 12, from: "08:00", to: "12:00" }
 );

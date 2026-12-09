@@ -16,6 +16,3 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 
 ## Ausbau: Entscheidungen ohne Folge, fehlende Szenen
 
-- **O-072** [ausbau] {sunny_dawn, sunny_springs, sunny} Sunny-Route: Liegt das Nachtschwimmen spät (Tag 23–25), sieht Rowan in Akt 1 nur die ersten Schritte (Ereignisse hart bis Tag 25); die übrigen Schritte in Akt 2 nachlaufen lassen
-- **O-076** [entscheidung] {branden} Bibel-Ereignis `branden_e3` (h_branden_rival, neu angelegt) braucht die Freigabe des Spielgestalters
-- **O-077** [ausbau] {teobalt, rep_ballot} Bibel `teobalt_e1` (Flugblätter verteilen vor der Wahl) hat noch keine Szene

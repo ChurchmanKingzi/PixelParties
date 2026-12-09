@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 336 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 1 · main/optional 24 · main/skippable 26 · side/branch 13 · side/mandatory 6 · side/optional 38 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 337 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 1 · main/optional 24 · main/skippable 26 · side/branch 13 · side/mandatory 6 · side/optional 39 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -511,6 +511,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 07:00 [Wie eine gebrauchte Socke](scenes/a1/d09/umb_tired.md) `main` `skippable` — Am Morgen nach einer langen Nacht eine Zeile Müdigkeit. Nach der Seilnacht: Nathan in der Tür findet, Rowan sehe aus wie eine Socke, „A used one. Did you sleep on the BEACH?“ Nach den anderen Nächten (Ruinen, Spülküche, Geisterwache) im Wechsel nach Tag: Nathan „A sock somebody WORE“ oder Baylee stellt wortlos zwei Becher Kaffee hin.
+### Tag 9–10 (frei im Zeitraum)
+
+- 12:00 [Flugblätter am Uhrturm](scenes/a1/d09/rep_leaflets.md) `side` `optional` — Mittags am Uhrturm verteilt Teobalt seine Wahl-Flugblätter (FULLINGTON · 1. THE COMMONS BOILER …) und bietet Rowan Flugblatt und Helferliste an. Hilft Rowan eine Stunde, schreibt Teobalt ihn in Türkis in die Liste: „You are teal.“ (Bibel `teobalt_e1`). Der Tippfehler „BOLIER“ fällt entweder Rowan auf oder, peinlicher, Gideon, der ein Flugblatt mitnimmt.
 ### Tag 9–13 (frei im Zeitraum)
 
 - 15:00 [Offene Probe der Drama Society](scenes/a1/d09/marit_open_rehearsal.md) `side` `optional` — Die erste Probe von „The Second Storm Cloud“ ohne Romance-Route (Bibel marit_e1). Hat Rowan die Rolle angenommen, spielt er den Stranger; sonst sitzt er in der letzten Reihe und springt einmal für den Auftritt ein.

@@ -33,7 +33,7 @@ Branden ist zehn und drei Viertel, zweimal nationaler Champion der Zehn-und-jün
 
 ## Geheimnisse
 - **Kein dunkles Geheimnis** (Bibel, ausdrücklich). Was nicht laut gesagt wird: „too much“ (`branden_3`, schon im Fähren-Chat offen) und die Angst vor nächstem Jahr in der U16 (`branden_5`, `branden_fear`). Beides darf Rowan wissen. Es wird nie „gelöst“, nur einmal ernst genommen.
-- **Georgie:** Die Rivalität ist ganz einseitig. Georgie hat sie nicht bemerkt und glaubt, er mag ihre Drachen (stimmt auch, `branden_x_likes_georgies_dragons`). Kein Schwarm, keine Romantik, nie. Den Strang `h_branden_rival` (Tag 12–60) vorher mit dem Autor abstimmen.
+- **Georgie:** Die Rivalität ist ganz einseitig. Georgie hat sie nicht bemerkt und glaubt, er mag ihre Drachen (stimmt auch, `branden_x_likes_georgies_dragons`). Kein Schwarm, keine Romantik, nie. Der Strang `h_branden_rival` (Tag 12–60) ist vom Spielgestalter freigegeben: Rivalität nur mit Georgie, nie mit Rowan (Rowans Rivale ist Magnus); Rowan ist Zeuge und Freund in seiner Ecke.
 - **Heimweh** (neu, Vorschlag `branden_x_homesick`): Er schreibt nicht nach Hause und sagt, er habe keine Zeit. Seine Mutter glaubt, die Schuhe seien aus dem Fenster geflogen. Nur über Nebenzeichen, ab Friend, nie als Weinszene.
 
 ## Wünsche und Ängste

@@ -60,7 +60,7 @@ kind: freetime
 - [ ] **Revanche `beat_branden` ungelöst:** „Tomorrow“ von der Fähre/isle wird nie eingelöst (Woche 2, s. o.).
 - [ ] **Marshmallow-Pakt ohne Abschluss:** `branden_marshmallow_pact` braucht eine Szene am Vulkan (Woche 2, Friend) oder eine Absage, die Branden selbst bestimmt.
 - [ ] **Keine Affection-Abfragen:** Friend-Fassungen in bonfire, town, beach (s. o.).
-- [ ] **Woche 3/4 fehlen:** Zwei Blöcke in `week2`; der Georgie-Teil nur nach Freigabe von `h_branden_rival`.
+- [ ] **Woche 3/4 fehlen:** Zwei Blöcke in `week2`; der Georgie-Teil (`h_branden_rival`) ist freigegeben, nur Georgie als Rivalin, nie Rowan.
 - [ ] **Keine Events in der Bibel:** Branden hat keine `events`. Vorschlag: e1 „Timekeeper“ (Zeitnehmer in drei Rekorden), e2 „Outdoors“ (Vulkanwanderung).
 
 **Neue Vorratszeilen:**

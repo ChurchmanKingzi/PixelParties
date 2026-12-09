@@ -30,7 +30,7 @@ Still, fast wortlos; Baylee spricht mit den Händen.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~281 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `baylee_dawn` — 55d-week2-events.js:224 · ~281 Wörter
+- `baylee_dawn` — 55d-week2-events.js:302 · ~281 Wörter
 
 **Auslöser:**
 - aufgerufen von `sleep` in `sleep` (täglich, „Schlafen und Aufwachen“)

@@ -25,7 +25,7 @@ Lauf auf dem Cliff Path mit aufgeschürftem Knie, dann die Hot Springs: ihre Bei
 Erschöpft, warm, albern; der leise Schluss gehört Rowan.
 
 ## Offene Fäden
-- Läuft das Nachtschwimmen spät (Tag 23–25), bleiben spätere Schritte für Akt 2 übrig.
+- Läuft das Nachtschwimmen spät (Tag 23–25), bleiben spätere Schritte für Akt 2 übrig. Gewollt (Spielgestalter): Der Übergang Akt 1/2 ist fließend, Akt 2 wird erst nach einer Weile furchterregend; die übrigen Schritte laufen in den ersten Tagen von Akt 2 unverändert leicht nach.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

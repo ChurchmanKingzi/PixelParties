@@ -56,7 +56,7 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 
 ## Haltung zu Rowan nach Stufe
 - **Stranger (≤25):** höflich, sachlich, ein Termin mit Uhrzeit, ein Tipp („usually“). Rowan ist für ihn ein Posten mit Gesicht. Angebote: Lage, Zeiten, Kalender. Optionen: nach dem Deck fragen, eine Revanche mit Bedingungen vorschlagen, in eine Rota eintragen lassen.
-- **Friendly (26–50):** erkennt ihn, nennt ihn teal, berichtet Fortschritte der Listen (Boiler, Tuba, Raumdokument). Erzählt kleine Geschichten über Jun-ho, Pilar, Hedda. Neue Optionen: bei einem seiner Freiwilligentage helfen (Bibel `teobalt_e1`, „You are teal“), nach dem Stand seiner Wahl fragen, ihm die Stoppuhr halten.
+- **Friendly (26–50):** erkennt ihn, nennt ihn teal, berichtet Fortschritte der Listen (Boiler, Tuba, Raumdokument). Erzählt kleine Geschichten über Jun-ho, Pilar, Hedda. Neue Optionen: bei einem seiner Freiwilligentage helfen (Bibel `teobalt_e1`, „You are teal“; erzählt in `rep_leaflets`, Tag 9–10 am Uhrturm, Flag `teobalt_e1_done`; Reparatursamstag noch ohne Szene), nach dem Stand seiner Wahl fragen, ihm die Stoppuhr halten.
 - **Friend (51–75):** sucht Rowan aktiv, neckt trocken zurück, gibt Alltägliches preis (Geschwister, Luc, die Bergstadt, das Kalenderführen). Er gesteht Niederlagen schon in der Woche, nicht erst am Tag danach. Neue Optionen: ihm ungefragt etwas abnehmen (Essen in den Ratssaal bringen, eine Rota-Lücke füllen; Bibel `teobalt_e2`), bemerken, dass sein Name auf keiner Liste steht (`teobalt_7`), nach zu Hause fragen.
 - **Trusted (76–100):** lässt das Klemmbrett liegen. Erzählt von der Mutter und dem Tag mit fünfzehn, zeigt die Liste „things I could not fix“. Bittet Rowan zum ersten Mal um etwas Eigenes (klein: ihn zu stoppen, wenn er nach einer Niederlage anfängt). Optionen: das Versprechen, ihn beim nächsten Verlieren zu stoppen; Trost ohne Lösung („Don't fix it. Just sit.“).
 
@@ -111,7 +111,7 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · GD · rare R102 · Deck „Order of Tusca (Tuscans, control)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (28)
+### Auftritte in erzählten Szenen (29)
 
 - Tag 1 08:00 · `meet_teobalt` (character/optional, 114 Zeilen) — Vor der Steuerhaustür fragt ein Junge mit Klemmbrett Rowan, in welcher Reihenfolge das Gepäck von Bord geht; er stellt sich als Teobalt Fullington vor, hat ein…
 - Tag 1 08:00 · `teobalt_stapler` (character/optional, 11 Zeilen) — Unterszene von `meet_teobalt`: Rowan gibt Teobalt den schweren türkisfarbenen Tacker zurück, den er in der Lounge hinter einem Seesack gefunden hat. Teobalt, d…
@@ -124,6 +124,7 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 - Tag 5 18:00 · `bf_wood` (spine/skippable, 3 Zeilen) — Um sechs ist das Ostende der Bucht eine Baustelle: Der Holzstoß wächst, Baylee schleppt Kisten, Teobalt verteilt Holz nach seiner FIRE ROTA, Hedda schrubbt ihr…
 - Tag 6 21:40 · `nm_figures` (character/optional, 3 Zeilen) — Nach dem Markt stehen zwei Figuren am Haupttor: Teobalt mit dem Ausgangsbuch (21:40–22:00), der die Rückkehrer zählt, und – nur nach dem Fußweg – Tavita mit de…
 - Tag 7–9 20:30 · `tf_choice` (side/optional, 18 Zeilen) — An der Bonfire Pit sitzt Teobalt am Rand des Lichts und sieht über das Feuer zu Freddie. Er hat erkannt, dass sein Gold die Farbe ihrer Jacke ist, und nennt zw…
+- Tag 9–10 12:00 · `rep_leaflets` (side/optional, 12 Zeilen) — Mittags am Uhrturm verteilt Teobalt seine Wahl-Flugblätter (FULLINGTON · 1. THE COMMONS BOILER …) und bietet Rowan Flugblatt und Helferliste an. Hilft Rowan ei…
 - Tag 10–26 06:30 · `tf_coda` (side/optional, 11 Zeilen) — Ein Morgen in der Bucht, nachdem Teobalt und Freddie zusammengefunden haben: Entweder schwimmt Teobalt schon in Freddies Seilbahnen und sie stoppen sich gegens…
 - Tag 12–26 06:30 · `tf_race` (side/optional, 7 Zeilen) — Rowan ist Schiedsrichter bei einem Wettschwimmen über eine Bahn. Freddie gewinnt haushoch, Teobalt bestreitet das Ergebnis und stapft im nassen Mantel davon. E…
 - Tag 12–23 12:00 · `umb_teobalt_list` (main/optional, 13 Zeilen) — Teobalt ist neuerdings Delegierter und hat eine Box mit Akten bekommen. Im Council Chamber oder am Brunnen erzählt er Rowan drei Dinge: der Boiler der Commons …
@@ -166,7 +167,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `teobalt_x_unexplained_list` [habit] He keeps a list of everything nobody at the Academy has explained yet; at the top, that no noticeboard says what changed. — *möglich*: `umb_teobalt_roof` (Tag 4–7, „Level, level, level“); `umb_teobalt_list` (Tag 12–23, „Keine Akte für Umbra House“); Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `teobalt_x_warm_towel` [relation] He keeps a towel warm inside his buttoned coat for Freddie. — *möglich*: `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [wenn !tf_helped && !tf_talk › Option „Let him go.“]; `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [Option „"Did you bring her a towel as well, Teobalt?"“]
 - `teobalt_1` [trait] He has a color-coded rota for the Rare common room and it works. — *möglich*: Freetime teobalt
-- `teobalt_2` [trait] He ran for first-year representative in week two and campaigned with a repair list. — **sicher**: `rep_ballot` (Tag 11, „Wahl des First-Year-Rep“)
+- `teobalt_2` [trait] He ran for first-year representative in week two and campaigned with a repair list. — **sicher**: `rep_ballot` (Tag 11, „Wahl des First-Year-Rep“); *möglich*: `rep_leaflets` (Tag 9–10, „Flugblätter am Uhrturm“) [wenn nicht !V(s, "rep_lf") › wenn nicht V(s, "rep_lf") === "pencil"]
 - `teobalt_3` [trait] He organizes volunteer repair days for the Commons bungalows, which are not even his dorm. — **offen**
 - `teobalt_4` [trait] He designs board states on graph paper and plays a deck that wins by patiently running things properly. — **offen**
 - `teobalt_5` [trait] He is the eldest of six and ran the household calendar from the age of ten. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht (chat_teobalt_1 || ASHORE(s)) && chat_teobalt_2 && chat_teobalt_3 &&…]; `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [Option „"Teobalt, tell her about the bathroom rota."“ › wenn chat_teobalt_2 && …]
@@ -246,7 +247,7 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("teobalt", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (63):
+- Quellen (65):
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Apologized for not knowing“ [wenn nicht met_teobalt › Option „"No, I'm sorry. I came aboard late, and I don'…]
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Saw the difficulty“ [wenn nicht met_teobalt › Option „"Does it come off in an order?"“]
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Asked why it matters“ [wenn nicht met_teobalt › Option „"Why does it matter which bag comes off first?…]
@@ -281,6 +282,8 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
   - +2 `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) „Gave me a design“ [Option „"Ask her to teach you. Lanes and all. You time her, she times you."“]
   - +1 `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) „Spoke for me“ [Option „"Wait here." Go round the fire to Freddie.“]
   - +1 `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) „Left it to me“ [Option „"That's yours to decide, Teobalt. Not mine."“]
+  - +1 `rep_leaflets` (Tag 9–10, „Flugblätter am Uhrturm“) „Caught my typo before anyone else did“ [wenn nicht !V(s, "rep_lf") › wenn nicht V(s, "rep_lf") === "pencil" › Option „"…]
+  - +2 `rep_leaflets` (Tag 9–10, „Flugblätter am Uhrturm“) „Turned up and handed out leaflets“ [wenn nicht !V(s, "rep_lf") › wenn nicht V(s, "rep_lf") === "pencil"]
   - +1 `umb_teobalt_list` (Tag 12–23, „Keine Akte für Umbra House“) „Asked the useful question“ [Option „"Who signs that line?"“]
   - -2 Freetime teobalt „Called him bossy“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime teobalt „Asked why he would not report it“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]

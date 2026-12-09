@@ -29,7 +29,7 @@ Schulpolitik im Kleinen, förmlich und ein bisschen komisch.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~205 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rep_ballot` — 55d-week2-events.js:157 · ~205 Wörter
+- `rep_ballot` — 55d-week2-events.js:233 · ~205 Wörter
 
 **Auslöser:**
 - Ereignis `rep_ballot` → `rep_ballot`, Tag 11 11:00–16:00

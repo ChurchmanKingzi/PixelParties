@@ -32735,7 +32735,7 @@
       "id": "branden_e3",
       "stage": 3,
       "title": "Looked at first",
-      "condition": "Only once the author has agreed the side strand h_branden_rival: sit with him through a game he loses to Georgie, look at him first when it ends, and help Georgie notice him as a friend rather than an opponent. Nobody hands him a win.",
+      "condition": "Side strand h_branden_rival: sit with him through a game he loses to Georgie, look at him first when it ends, and help Georgie notice him as a friend rather than an opponent. Nobody hands him a win.",
       "hint": [
        "He keeps losing to the same girl, and she has not noticed he is trying.",
        "Stay with Branden when he loses to Georgie, and help the two of them be friends."
@@ -100823,7 +100823,7 @@
      "how": "Branden challenges Georgie in front of whoever is there, loudly and by name: best of three, then best of five. She says yes, because he asked properly, wins every game in the same patient way and says 'sorry' at the end. He announces that it was a warm-up. She thinks he likes playing against the dragons."
     },
     "deadline": 60,
-    "ifIgnored": "PLANNED SIDE STRAND, not written yet: agree it with the author first. The count only ever goes up; Branden never beats her. Next year he must move up from the ten-and-under category into the under-sixteens, which Georgie dominates, and from then on every loss counts; he knows it, and the rivalry sours into sulking and pranks that edge towards her (which frightens her: she hates being made a mascot). Rowan can steer it (teach him to lose, get Georgie to notice him as a friend rather than an opponent, or set up one game that matters), but nobody hands him a win.",
+    "ifIgnored": "Approved side strand (author, Day 26 decision round). The rivalry is one-sided and with Georgie only: Branden never makes Rowan his rival or nemesis (that is Magnus's role with Rowan); Rowan is the witness and the friend in his corner. The count only ever goes up; Branden never beats her. Next year he must move up from the ten-and-under category into the under-sixteens, which Georgie dominates, and from then on every loss counts; he knows it, and the rivalry sours into sulking and pranks that edge towards her (which frightens her: she hates being made a mascot). Rowan can steer it (teach him to lose, get Georgie to notice him as a friend rather than an opponent, or set up one game that matters), but nobody hands him a win.",
     "returns": []
    },
    {

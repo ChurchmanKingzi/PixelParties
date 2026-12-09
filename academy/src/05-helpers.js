@@ -61,14 +61,15 @@
 //     Stelle: The Founder's Story Hour in seiner Werkstatt (Tag 15, danach fast jeden Montag 15:00–16:45, „games against the
 //     Founder“), später auch auf Einladung (chuck_e2). Nur zum Spaß oder um einen albernen Einsatz, nie um etwas Echtes.
 //     Deck „Cute Biseria“ (decks.DECKS.chuck; Gist, Typen, Profil und Situationen dort beschreiben noch den alten Alpha-Stapel).
-//   BRANDEN & GEORGIE — einseitige Rivalität (späterer Nebenstrang, noch nicht ausgeschrieben): Branden (zehn, Spectral) war zweimal
+//   BRANDEN & GEORGIE — einseitige Rivalität (Nebenstrang vom Autor freigegeben; NUR mit Georgie, nie mit Rowan — Rowans Rivale
+//     ist Magnus; Rowan ist Zeuge und Freund in Brandens Ecke): Branden (zehn, Spectral) war zweimal
 //     nationaler Meister „ten and under“; ab nächstem Jahr muss er in der U16 spielen, der Kategorie, die Georgie (vierzehn) komplett
 //     dominiert. Er fordert sie bei jedem Turnier heraus (bisher neun „friendlies“, „friendlies don't count“), und sie besiegt ihn IMMER.
 //     Er nennt sie seine Nemesis. Georgie ist schüchtern und merkt die Rivalität kaum: Sie glaubt, er mag ihre Drachen, freut sich, ihn
 //     nächstes Jahr in ihrer Kategorie zu haben, und sagt nach jedem Sieg „sorry“, was ihn rasend macht. Tag 1: chat_branden (Themen 1
 //     und 4), chat_georgie (Thema 4), Anspielungen in ferry_branden/ferry_georgie (Wiedersehen) und beim Appell auf dem Quad. Flaggen:
 //     branden_said_u16, branden_nemesis, branden_asked_georgie, georgie_said_after. Bibel: CAST.branden, Bonds beider, plot.HOOKS
-//     h_branden_rival. Branden gewinnt nie gegen sie, solange der Autor es nicht anders entscheidet.
+//     h_branden_rival. Branden gewinnt nie gegen sie; niemand schenkt ihm einen Sieg.
 //   FIONA trägt als einzige Figur den Namen eines Heroes: „Fiona, the Princess of Blackport“ und die aufgestiegene, besessene
 //     „Fiona, the Empty Vessel of a Forgotten Sorceress“. Das ist ein Thema: auf der Fähre (Hub,
 //     Flag fiona_blackport), in Truth or Dare, und es berührt ihre Angst, nur noch die Rolle zu sein (das leere Gefäß).
