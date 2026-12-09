@@ -606,7 +606,7 @@ scene("or_hall", {
     { label: "late" },
     { flag: "or_hall_partial" },
     { set: { or_seat: "back" } },
-    N("Mr. Grieve opens the back door a hand's width, looks at you for exactly as long as it takes to be sure you know you're late, and lets you in. The strip lights hum. Thirty-seven first-years in the front rows; nobody turns around except the people who always do."),
+    N("Mr. Grieve opens the back door a hand's width, looks at you for exactly as long as it takes to be sure you know you're late, and lets you in. The strip lights hum. Thirty-six first-years in the front rows; nobody turns around except the people who always do."),
     N("You stand against the back wall beside [[sunny|a tall, sun-browned girl]], who is taking notes standing up, and wait for a gap to sit down in."),
     LEARN("sunny_7"),
     { when: (s) => s.minutes < T_SIGN, text: "Down in the pit the Chancellor is reading something aloud from a small book, steadily, article after article." },

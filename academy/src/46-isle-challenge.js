@@ -405,13 +405,13 @@ scene("chal_rafa", { steps: CHAL("rafa", {
     { bet: { prize: RAFA_JAR,
       take: "Take a knife and help with the prep.",
       leave: "\"I'll leave you to the prep.\"",
-      yes: [ { text: "You chop. He turns your wrist a quarter, once, without a word, and the board clears twice as fast with two." },
+      terms: [ { text: "You chop. He turns your wrist a quarter, once, without a word, and the board clears twice as fast with two." },
         { flag: "rafa_chopped_together" }, AFF("rafa", 1, "Chopped for his game"),
-        { say: "odalys", text: "\"Cards off my table by six, both of you. I count the forks.\"" },
-        "\"You win, you take a jar of the red home. You lose, you eat it here.\"" ],
+        { say: "odalys", text: "\"Cards off my table by six, both of you. I count the forks.\"" } ],
       no: [ "\"Mm. Then the prep wins.\" Not unkindly. \"Come back hungry.\"" ] },
       steps: [
-      "\"A game?\" The knife does not stop. \"In a kitchen the prep comes first. Take a knife. When the board is clear, we play.\"", LEARN("rafa_like_4") ] }
+      "\"A game?\" The knife does not stop. \"In a kitchen the prep comes first. Take a knife. When the board is clear, we play.\"", LEARN("rafa_like_4"),
+      "\"You win, you take a jar of the red home. You lose, you eat it here.\"" ] }
   ],
   win: [ "\"Okay. Okay.\" He nods at the board as if it were a dish that had come out right. \"That was cooked properly. No shortcuts.\"", LEARN("rafa_5", "rafa_x_red_sauce") ],
   lose: [ "\"Ha. You played hungry. Everybody plays hungry on the first day.\" He pushes the saucer across. \"Eat that, then think about it.\"", LEARN("rafa_x_red_sauce") ],

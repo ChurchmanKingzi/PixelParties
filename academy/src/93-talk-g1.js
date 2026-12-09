@@ -4860,8 +4860,8 @@ scene("talk_leona_evening1", {
     { when: (s) => !SUPPED(s), jump: "before" },
     { when: (s) => !!s.flags["supper_leona_viktor"], say: "leona", text: "\"Viktor Hale knows the Thornrigg Edge case.\" Mild. \"He said most people only ask about the rope. He's right.\"" },
     Object.assign(LEARN("leona_x_notices_viktor"), { when: (s) => !!s.flags["supper_leona_viktor"] }),
+    { when: (s) => !!s.flags["supper_leona_viktor"], say: "leona", text: "\"He came in last, with mud to the knee.\" A page turns. \"Nobody else noticed the mud was dry.\"" },
     { when: (s) => !!s.flags["supper_leona_viktor"], text: "It is the second time she has said something about him tonight. For Leona, that is very nearly a parade." },
-    { when: (s) => !s.flags["supper_leona_viktor"], say: "leona", text: "\"Supper was good. I had the seat by the door. Viktor Hale came in last, with mud to the knee.\" Mild. \"Nobody else noticed the mud was dry.\"" },
     { choice: [
       { text: "\"What are you reading?\"", steps: [
         ME("\"What are you reading?\""),

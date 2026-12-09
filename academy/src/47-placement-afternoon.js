@@ -1253,9 +1253,14 @@ scene("pl1_jessica", {
     { say: "jessica", text: "\"You will hear that I enjoyed it. I did not. Not very much.\"" },
     LEARN("jessica_x_ashton"),
     { choice: [
-      { text: "\"How's the loudspeaker?\"", steps: [
+      { text: "\"How's the loudspeaker?\"", when: (s)=>!!s.flags["isle_jessica_done"], steps: [
         ME("\"How's the loudspeaker?\""),
         { say: "jessica", text: "\"Unrepentant.\"" },
+        { text: "Inside a dome somebody plays a card, and the loudspeaker, in the voice of a very happy second-year, shouts: \"UN-BELIEVABLE!\"" },
+        { say: "jessica", text: "\"You see.\"" } ] },
+      { text: "\"Is it always this loud out here?\"", when: (s)=>!s.flags["isle_jessica_done"], steps: [
+        ME("\"Is it always this loud out here?\""),
+        { say: "jessica", text: "\"There is a loudspeaker on every dome, and it is unrepentant.\"" },
         { text: "Inside a dome somebody plays a card, and the loudspeaker, in the voice of a very happy second-year, shouts: \"UN-BELIEVABLE!\"" },
         { say: "jessica", text: "\"You see.\"" } ] },
       { text: "\"Good luck in round two.\"", steps: [
@@ -2294,7 +2299,7 @@ scene("pl3_ashton", {
     { say: "ashton", text: "\"One and two, Vance. I lost the two best-dressed games on the island and won the dullest one.\"" },
     LEARN("ashton_x_placement"),
     { say: "ashton", text: "\"The last one I looked at the cards the whole time.\" He considers his rose. \"It was very dull, and I loved it.\"" },
-    { when: (s)=>!!s.flags["placement_won"], say: "ashton", text: "\"And you won yours. Of course you did. I shall want it turn by turn, at supper time, with the hesitations left in.\"" },
+    { when: (s)=>!!s.flags["placement_won"], say: "ashton", text: "\"And you won yours. Of course you did. I shall want it turn by turn, the next time I catch you, with the hesitations left in.\"" },
     { when: (s)=>!!s.flags["placement_lost"], say: "ashton", text: "\"And yours went against you. It will have been the room, not the cards. Rooms pass, Vance. I have lost in some excellent ones.\"" },
     TELL("ashton", "rowan_x_placement_record"),
     { time: 2 }

@@ -112,7 +112,7 @@ scene("umb_stargazing", {
     { show: ["noor", "georgie"] },
     { text: "Inside, by the eyepiece, [[georgie|a small girl with a plush dragon under one arm]] is counting stars under her breath, and [[noor|a girl with a rulebook]] is correcting her." },
     SAY("georgie", "\"Four hundred and six. Four hundred and seven —\""),
-    SAY("noor", "\"That one is a planet.\" Exactly. A pause. \"You may keep it. It's a very good planet.\""),
+    SAY("noor", "\"That one is a planet.\" Exactly. A pause. \"You may keep it. It is a very good planet.\""),
     { text: "Georgie laughs first, and then Noor, behind her hand, as if a laugh were something you were supposed to file." },
     { show: "dmitri" },
     { when: MT("dmitri"), text: "Dmitri sits on an upturned crate by the door with the club's observing log on his knee, a blanket round him and the thermos between his boots. At night he looks like somebody who has just woken up properly." },

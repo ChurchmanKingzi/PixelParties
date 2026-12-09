@@ -2912,7 +2912,7 @@ scene("talk_sunny_bonfire", {
     { when: D6, say: "sunny", text: "\"Last night! Did you see Noor? Two hours! *TWO!* I've put it on the table with a gold star, and she's lodged an appeal.\" She laughs mid-sentence. \"There's no court of appeal. I've checked. She checked first.\"" },
     Object.assign({}, LEARN("sunny_x_medal_table", "noor_x_bonfire_two_hours", "noor_x_sunny_appeals"), { when: D6 }),
     Object.assign({}, TELL("sunny", "noor_x_bonfire_two_hours"), { when: D6 }),
-    { when: D6, say: "sunny", text: "\"Today: pool till six, then the six o'clock cart to the Night Market. Last one back's half nine. I'll be on it, smelling of chlorine and dough.\"" },
+    { when: D6, say: "sunny", text: "\"Today: the chair till six, then the six o'clock cart to the Night Market. Last one back's half nine. I'll be on it, smelling of chlorine and dough.\"" },
     { choice: [
       { text: "\"What table?\"", steps: [{ say: "rowan", text: "\"What table?\"" }, { say: "sunny", text: "\"My medal table of Noor bending rules. Very rare event. Three entries in five days, and the fire's the big one.\" She lowers her voice, which for Sunny is still loud. \"Don't tell her I'm proud of her. She'll make a ruling about it.\"" }, LEARN("sunny_x_medal_table"), NOTE("sunny", "Keeps a medal table of Noor's rare moments of rule-bending. The bonfire is \"the big one\".")] },
       { text: "\"Sit down before you set your towel on fire.\"", when: D5, steps: [{ say: "rowan", text: "\"Sit down before you set your towel on fire.\"" }, { say: "sunny", text: "\"Ha! It's wet, it's fine. That's literally the job.\" She sits anyway, close, shoulder to shoulder. \"Hi.\"" }, AFF("sunny", 1, "Got her to sit down")] }] },
@@ -2928,7 +2928,7 @@ scene("talk_sunny_town", {
     { when: NM, say: "sunny", text: "\"Bought one for Noor too. She'll say it isn't regulation. Then she'll eat it standing up, so it doesn't count.\"" },
     { when: OR(D6, D7), say: "sunny", text: (s) => "\"And I ended it with " + ASH(s) + (s.day === 7 ? " yesterday morning" : " this morning") + ". Mid-swim. Five days, all fun, then all foreground.\" A shrug that sends water everywhere. \"No dramas. He took it like a champion. He took it like a man reading his own review.\"" },
     Object.assign({}, LEARN("sunny_3"), { when: OR(D6, D7) }),
-    { when: AND(D6, BEF(18)), say: "sunny", text: "\"Pool's open till six on Saturdays and somebody's got to watch the deep end. Then I'm getting the cart down to the Night Market. You going? Go. Eat the volcano.\"" },
+    { when: AND(D6, BEF(18)), say: "sunny", text: "\"My shift's till six today and somebody's got to watch the deep end. Then I'm getting the cart down to the Night Market. You going? Go. Eat the volcano.\"" },
     Object.assign({}, LEARN("sunny_1"), { when: AND(D6, BEF(18)) }),
     { when: D7, say: "sunny", text: "\"And this afternoon I'm in the high chair at Driftwood Cove, two till five. Volleyball at half two, surfing at quarter past three. Come and get whistled at.\"" },
     { choice: [

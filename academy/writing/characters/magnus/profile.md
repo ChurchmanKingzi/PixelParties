@@ -83,7 +83,6 @@ Magnus ist neunzehn, online Prospero_GG, zwei Jahre lang Nummer sechs direkt unt
   - `magnus_recalled`: Rowan erinnerte sich an Nightfall Spiel drei (+3). Sollte in Woche 2 nachklingen.
   - `magnus_told_hand`: Rowan kennt den Zwei-Sekunden-Tell.
   - `magnus_saw_print`, `or_magnus_now`, `chal_magnus_no`, `deck_remark_magnus`, `rl_tm_magnus`, `wager_ferry_magnus_*`.
-- **Unbedingt:** `amb_magnus` „Still ranked below me“ gilt immer, auch wenn Rowan über ihm steht; braucht eine Bedingung.
 
 ## Beziehungen
 - **Gideon:** Nachbarsuite, Freunde im Sinne von „someone else who thinks the Commons qualifier was a mistake“. Magnus hält Gideons Notizbuch für ein Modell ohne Zahlen.

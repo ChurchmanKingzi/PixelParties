@@ -165,7 +165,7 @@ scene("room_unpack", {
   steps: [
     { text: "You unpack the duffel, slowly, on the thin mattress. It is a short job. There is not much in it." },
     {
-      text: "A rain jacket, which you are wearing. A second pair of jeans. Three T-shirts, one of which says LAUNDRY KING in Aunt Dee's hand-painted iron-on letters."
+      text: "The old rain jacket, still on under the new red one until now. You peel it off and hang it on the hook behind the door. A second pair of jeans. Three T-shirts, one of which says LAUNDRY KING in Aunt Dee's hand-painted iron-on letters."
     },
     { text: "One good shirt, folded in tissue. A wire-bound notebook in which you have, over four years, kept a handwritten record of every deck you have faced on the ladder." },
     { text: "The cracked phone, face-down, wrapped in a sock. And, at the bottom, tied with a ribbon, a small plastic tub of cinnamon sweets from Aunt Dee, which she must have slipped in when you were not looking." },
@@ -1050,7 +1050,7 @@ scene("welcome_supper", {
       text: "From bungalow 6: Sammy, silent at people. Tobias, eating like someone who counts meals. Dmitri, wide awake when everyone else is fading."
     },
     LEARN("tobias_x_counts_meals", "dmitri_1"),
-    { think: "Eighteen of us, and a swimmer from the tower. Nineteen names. I'm going to be here for two hundred days." },
+    { think: "Eighteen of us, and a swimmer from the tower. Nineteen names. I'm going to be here for two hundred and ten days." },
     { say: "odalys", text: "\"House rules!\"" },
     { text: "The spoon hits a pan. The whole table goes silent." },
     {
@@ -1173,14 +1173,14 @@ scene("first_night", {
     LEARN("baylee_x_still_listening"),
     {
       choice: [
-        { text: "\"They did, honestly. My hands shook the whole time.\"", goto: "opt_2" },
+        { text: "\"I was, honestly. My hands shook the whole time.\"", goto: "opt_2" },
         { text: "\"It was fine, really. I've done harder things.\"", goto: "opt_3" },
         { text: "\"Were you, Nathan? Scared, I mean?\"", goto: "opt_4" }
       ]
     },
     { jump: "choiceend_1" },
     { label: "opt_2" },
-    { say: "rowan", text: "\"They did, honestly. My hands shook the whole time.\"" },
+    { say: "rowan", text: "\"I was, honestly. My hands shook the whole time.\"" },
     WITNESS(["nathan", "baylee"], "rowan_x_hands_shake"),
     { say: "nathan", text: "\"…Huh.\" A pause. \"I would've said they didn't. I was watching. Honest.\"" },
     { say: "baylee", text: "\"Yup. Didn't see it.\"" },

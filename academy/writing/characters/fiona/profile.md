@@ -158,7 +158,6 @@ Fiona Blackwood ist die Tochter eines Bestattungshauses aus Hollowcliff, die aus
   - `bf_danced_fiona`, `chal_fiona_no`, `date_kiss_fiona`, `fiona_blackport_vessel`, `fiona_burial_card`, `wager_isle_fiona_won`, `tod_named_fiona`.
   - `rel_fiona_leona`, `rel_maisie_fiona`, `rel_sammy_fiona`.
 - **Brüche im Bestand:**
-  - `amb_fiona` (`91-ambient.js`) lässt sie „Rowan.“ sagen und mit Kurzformen sprechen („You've“, „I'm“).
   - Der Code mischt „Mr Counts“ (Szenen) und „Mr. Counts“ (Freetime).
 
 ## Beziehungen

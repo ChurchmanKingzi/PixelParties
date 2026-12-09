@@ -91,7 +91,7 @@ Noor ist die Person der Insel, die einen Satz zu Ende liest, bevor sie antwortet
 - `noor_x_house_rules`: **weiß er es**, fragt er nach Brief Nummer eins an den Hausrat; sie hat ihn geschrieben, zweimal. **Nicht:** sie stellt es als Befund vor.
   - Doppelung: `isle_noor` und `post_placement` erzählen es beide als neu.
 - `noor_x_ferry_ruling` / `talk_noor_circle`: **eingetragen und den Fehler gehört:** im Judge Circle ist Rowan „the one who brought the discard pile back“, sie lässt ihn als Zweiten vortragen. **Nicht eingetragen:** sie lädt einmal ein und wiederholt die Einladung nicht.
-- `noor_x_undated_line` (Tag 2, `or_tour_stations`): **weiß er es**, darf `umb_noor_note` die Linie nicht als Neuigkeit präsentieren („You saw the line at the fountain. Here is what is under it.“). **Nicht:** Grundfassung.
+- `noor_x_undated_line` (Tag 2, `or_umbra`): **weiß er es**, darf `umb_noor_note` die Linie nicht als Neuigkeit präsentieren (umgesetzt: „You were at the fountain, I think …“) („You saw the line at the fountain. Here is what is under it.“). **Nicht:** Grundfassung.
 - `sunny_x_medal_table`: **weiß er es**, darf er nach dem Stand fragen; sie gibt die Zahl korrekt an und ficht jeden Eintrag an. **Nicht:** Sunny erzählt es, nicht Noor.
 - `noor_x_final_penalty` (neu, Vorschlag, Trusted): **weiß er es**, bittet sie ihn manchmal um ein zweites Urteil („You are not on the track. That is why I am asking you.“). **Nicht:** nur der eine Satz über die verlorene Freundin.
 
@@ -126,7 +126,6 @@ Noor ist die Person der Insel, die einen Satz zu Ende liest, bevor sie antwortet
   - `talk_noor_seven` (das Versprechen, Artikel sieben zu lesen, wird nie eingelöst).
   - `chal_noor_no`, `fd_rev_noor`, `rc_ask_noor`, `rel_anni_noor`.
   - `umb_noor_read`, `umb_noor_year`, `umb_star_eye_noor`.
-- **Stimmbrüche im Code:** `umb_noor_note` und `umb_star_fig` lassen sie verkürzen („There's“, „That line doesn't“, „It's a very good planet“), ebenso `or_tour_stations` („That line doesn't“). Neue Texte ohne Verkürzungen.
 
 ## Beziehungen
 - **Sunny** (R202): anderer Takt, andere Lautstärke, „absurdly well“. Sunny legt Berufung bei „whoever“ ein, führt die Medaillentabelle der Regelbiegungen (drei Einträge, angefochten) und pfeift sie am Strand an.

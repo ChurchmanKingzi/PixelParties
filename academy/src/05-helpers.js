@@ -394,7 +394,7 @@ const PL_OVER = (s, id, r) => { const e = PL_E(s, r); if (!e) return false; cons
 // Zeit: ein Duell kostet 30 Minuten; ab 13:01 reicht es nicht mehr bis zum Aufruf, dann sagt die Figur aus Zeitgründen ab.
 // cfg: { name: "Voller Name" (Duell-Anzeige), ask: Rowans Frage, table: Erzählzeile vor dem Duell,
 //        rules: [ { when, steps, duel: true | {table, win, lose, noteWin, noteLose, prize}, bet: {take, leave, yes, no, win, lose,
-//                   table, noteWin, noteLose, prize, stake, plain, plainYes}, haggle: [...], plain, plainYes,
+//                   table, noteWin, noteLose, prize, stake, plain, plainYes, terms}, haggle: [...], plain, plainYes,
 //                   no: true (endgültig) } ],  — Strings in steps/win/lose/again/late sind Zeilen der Figur
 //        win/lose: Reaktion auf Rowans Sieg bzw. Niederlage, affWin/affLose: [n, "why"], noteWin/noteLose, again, late,
 //        stakes: Tischpreis-Einstellung (siehe TISCHPREIS unten; auch je Regel als r.stakes) }
@@ -404,7 +404,9 @@ const PL_OVER = (s, id, r) => { const e = PL_E(s, r); if (!e) return false; cons
 //   duel.prize        Angebot der Figur, EINSEITIG zu Rowans Gunsten (sie nennt es in steps); gilt ohne Rückfrage.
 //                     Einen Einsatz Rowans gibt es so nie: der braucht seine ausdrückliche Zusage (bet, haggle, counter).
 //   bet.prize/.stake  Die Figur spielt nur um diesen Einsatz: take (spielen) / leave (kein Spiel); bet.plain + plainYes
-//                     erlauben zusätzlich „ohne Einsatz“. Ohne prize/stake bleibt bet eine bloße Bedingung (Maisie, Rafa).
+//                     erlauben zusätzlich „ohne Einsatz“. Ohne prize/stake bleibt bet eine bloße Bedingung (Maisie).
+//                     bet.terms: Bedingung, die zur Wette gehört, ganz gleich um wie viel (Rafa: erst schnippeln); läuft
+//                     nach take UND nach „Make that double!“. yes läuft nur nach take (darf den Einsatz nennen).
 //   haggle: [ask…]    Rowan schlägt selbst etwas vor. ask = { text: Rowans Option, when: sichtbar wenn …, answers: [ … ] }
 //                     (ohne answers ist ask selbst die einzige Antwort). Die erste Antwort, deren when gilt, entscheidet:
 //                       { steps, prize, stake }  → angenommen (steps = Zeilen der Figur)
@@ -537,13 +539,13 @@ const WAGER_TALK = (id, key, o, L) => {
   const out = [{ run: (s) => { delete s.vars[V]; } }];
   if (o.prize) { const pi = reg({ prize: o.prize }); out.push(Object.assign(set(pi), o.prize.when ? { when: o.prize.when } : {})); }
   const b = o.bet, bi = (b && (b.prize || b.stake)) ? reg(b) : -2;
-  const take = () => ({ text: b.take, when: WAGER_OK(b), steps: [...me(b.take), ...many(b.yes), ...(bi >= 0 ? [set(bi)] : [])] });
+  const take = () => ({ text: b.take, when: WAGER_OK(b), steps: [...me(b.take), ...many(b.yes), ...many(b.terms), ...(bi >= 0 ? [set(bi)] : [])] });
   // Double or Nothing (Getränk, drinks.js): „Make that double!“ verdoppelt Preis und Einsatz; ob die Figur mitgeht, entscheidet
   // ihre Art (DOUBLE_TAKES). Lehnt sie ab, gilt die ursprüngliche Wette. Nicht bei Karten oder Gefallen als Einsatz.
   const dbl = () => { const d = WAGER_DOUBLE(b); if (!d || bi < 0) return null; const di = reg(d), nm = CHAL_NAME(id), acc = (s) => DOUBLE_TAKES(s, id);
     return { text: "\"Make that double!\"", when: WAGER_AND((s) => DRINK(s, "double_or_nothing"), WAGER_OK(d)), steps: [...me("\"Make that double!\""),
       { when: acc, text: nm + " looks at you, then at the stakes, and the corner of a smile arrives. \"Double it is.\"" }, Object.assign(set(di), { when: acc }),
-      { when: (s) => !acc(s), text: nm + " does not even blink. \"No. Same stakes, or none.\" The original bet stands." }, Object.assign(set(bi), { when: (s) => !acc(s) })] }; };
+      { when: (s) => !acc(s), text: nm + " does not even blink. \"No. Same stakes, or none.\" The original bet stands." }, Object.assign(set(bi), { when: (s) => !acc(s) }), ...many(b.terms)] }; };
   const plain = () => ({ text: b.plain, steps: [...me(b.plain), ...many(b.plainYes), { run: (s) => { delete s.vars[V]; } }] });
   const leave = () => ({ text: b.leave, steps: [...me(b.leave), ...many(b.no), set(-1)] });
   const fallback = () => b ? [{ choice: [take(), ...(b.plain ? [plain()] : []), leave()] }] : [];

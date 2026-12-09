@@ -103,10 +103,10 @@ scene("sf_shadow", {
         { say: "rowan", text: "\"Sammy. Have you got a crush on her?\"" },
         { say: "sammy", text: "\"No. No! It's not —\"" },
         { text: "He goes red, and then, slowly, he thinks about it, which is somehow more convincing than the red." },
-        { say: "sammy", text: "\"You know when somebody plays a card you didn't know you were allowed to play? You don't fancy them. You just want to know how.\"" },
+        { say: "sammy", text: "\"You know when somebody plays a card you didn't know you were allowed to play? You don't have a crush on them. You just want to know how.\"" },
         { say: "sammy", text: "\"She's the card.\"" },
         AFF("sammy", 1, "Asked me straight"),
-        NOTE("sammy", "Says he does not fancy Fiona: she is like a card he did not know he was allowed to play, and he wants to know how."),
+        NOTE("sammy", "Says he does not have a crush on Fiona: she is like a card he did not know he was allowed to play, and he wants to know how."),
         LEARN("sammy_x_admires_fiona")
       ] },
       { text: "\"Why her?\"", steps: [

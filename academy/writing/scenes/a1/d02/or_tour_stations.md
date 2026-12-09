@@ -7,7 +7,7 @@ block: Campus-Tour
 strand: spine
 duty: mandatory
 thread: orientation
-covers: [or_s_fountain, or_umbra, or_s_arcade, or_s_library, or_s_arena, or_bet_settle, or_s_domes, or_s_terraces, or_s_lunch, or_t2_start, or_s_lab, or_s_studio, or_s_gym, or_s_infirmary, or_s_greenhouse, or_s_theater, or_s_rare, or_s_gate, or_s_end]
+covers: [or_s_fountain, or_s_arcade, or_s_library, or_s_arena, or_bet_settle, or_s_domes, or_s_terraces, or_s_lunch, or_t2_start, or_s_lab, or_s_studio, or_s_gym, or_s_infirmary, or_s_greenhouse, or_s_theater, or_s_rare, or_s_gate, or_s_end]
 status: ok
 ---
 
@@ -33,21 +33,7 @@ Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, 
 - Council Chamber: Petitionen mittags, Sitzungen Montag und Donnerstag um 14 Uhr. „Nobody comes.“ Hedda will kommen, wegen der Statue.
 - Faculty Wing: Sprechstunden werktags von 2 bis 5. Livvie: „That's free tutoring.“
 
-**Umbra (`or_umbra`, Hauptplot):**
-- Flag `or_umbra_seen`. Ein dreistöckiges Haus mit Schieferdach auf dem Nordgrat, halb eingerüstet; oben blitzt etwas wie ein geöffnetes Fenster.
-- Tavita: „Umbra House. The fourth house. Shut nine years; they've been doing it up since the summer. … Building site. Keep off.“ (`tavita_x_umbra`). Mr. Grieve hat den einzigen Schlüssel zum Tor (`silas_dislike_6`, `ed_4`).
-- Nathan: Umbra wie die Seltenheit, die schwarze Kante. Tomi: „Fifteen in ten thousand.“ Nathan wiederholt Tomis Gerücht vom Frühstück (`nathan_x_haunted_theory`).
-- Baylee: „Roof's straight. … Damage sags.“ (`baylee_x_roof_straight`).
-- Inya: „The door used to be green. … In the brochure.“ (`or_inya_green_door`, `inya_x_green_door`).
-- Tomi nimmt Wetten an, wer zuerst durch den Zaun kommt (`tomi_x_umbra_book`).
-- Nur wenn Rare Hall noch am Becken steht (`ort_rh_wait`, pünktlicher Start):
-  - Teobalt: Die Häuser seien nach der Seltenheitstabelle benannt, die oberste Stufe wurde geschlossen und wird jetzt wieder geöffnet, „nobody has said for whom“ (`teobalt_x_rarity_houses`).
-  - Noor: Auf der Karte im Charter-Heft ist Umbra durchgestrichen, als einzige Änderung ohne Datum (`noor_x_undated_line`).
-- Wahl (`vars.or_umbra_pick`):
-  - `ask`: „Who's it being done up for?“ → Tavita +1.
-  - `fence`: Ed unterstützen → Ed +1, Tavita −1, „First one's free, bro.“ (`ort_free_used`).
-  - `rarity`: nur mit Rare Hall am Becken.
-  - `watch`: Rowan schweigt und beobachtet (`rowan_x_watched_umbra`); Leona schaut genauso.
+**Umbra (`or_umbra`, Hauptplot):** eigene Karte `or_umbra.md` (Blick nach Norden auf Umbra House am Ende der Quad-Runde).
 
 **Arkade (`or_s_arcade`):**
 - Store: 8 bis 20 Uhr, Montag bis Samstag; keine Einzelkarten, „try town“.
@@ -89,7 +75,7 @@ Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, 
   - Wahl: mit Wren reden (`met_wren`, Wren +1), anklopfen (Tavita −1; „That's two. I remember.“, falls schon `ort_free_used`) oder die Pinnwände ansehen (Motte mit Krone, „COURT?“).
 - Broadcast Studio (`or_s_studio`):
   - Bex hält Karten hoch („HELLO COMMONS“, „PLUS ULTRA!“; `bex_x_on_air_lamp`).
-  - Tavita: „The Top Deck goes out from here, Tuesdays and Fridays at half six … That's tonight.“ (siehe Offene Fäden).
+  - Tavita: „The Top Deck goes out from here, Tuesdays and Fridays at seven, when the season's running. Starts next Tuesday.“ (Premiere Tag 9, passt zu Bex im Saal: „next week“).
   - Zurückwinken → „THE WILDCARD!“ (`bex_x_wildcard_card`, Bex +1).
 - Gym und Pool (`or_s_gym`):
   - Coach Delgado lässt alle Planke halten (`met_rox`). Die graue Bahnleine liegt außen zum Meer hin. Inya und Baylee meiden das Becken.
@@ -107,13 +93,13 @@ Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, 
   - Nathan fragt, ob Rowan hingeht; Inya wartet am Schattentisch auf den Terraces.
   - Flags `or_tour_done`, `or_tour2_done`.
 
-**Nur noch in alten Spielständen:** Greenhouse (`or_s_greenhouse`: Grieves Stuhl, Baylees Setzlinge, Trixies Biene) und Theater (`or_s_theater`: Fionas Geisterlicht, Sammys Traum) sind seit 8.12.2026 keine Stationen mehr.
+**Nur noch in alten Spielständen (keine Stationen mehr):** Greenhouse (`or_s_greenhouse`: Grieves Stuhl, Baylees Setzlinge, Trixies Biene) und Theater (`or_s_theater`: Fionas Geisterlicht, Sammys Traum) sind seit 8.12.2026 keine Stationen mehr.
 
 ## Ton
 Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante („First one's free, bro.“, „Mild as milk.“). Jede Station bekommt einen Figurenmoment, und der Umbra-Blick ist der einzige leise unheimliche Ton.
 
 ## Offene Fäden
-- Umbra House: eingerüstet, „for whom“ unbeantwortet, ein gerades Dach, Inyas grüne Tür, Noors undatierte Linie, Grieves Schlüssel, Tomis Wette auf den Zaun.
+- Umbra House: siehe `or_umbra.md`.
 - Inya will um zwei auf die Terraces, Rowan hat womöglich zugesagt.
 - Viktor und der Gratpfad hinter dem Observatorium.
 - Das Card Archive (Leona, Inya). Chucks verriegelte Werkstatt (Inya).

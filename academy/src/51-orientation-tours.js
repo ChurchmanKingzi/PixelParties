@@ -26,7 +26,7 @@
 //   or_missed): Unterwegs nimmt Tavita niemanden mehr auf. Begründung: eine Liste, eine Zählung, ein Weg (so steht es in der Bibel:
 //   „counts heads at every stop“, „meeting at the fountain at eleven sharp“); und die Tour ist eine Zwischenszene, in die man nicht
 //   mitten hinein springen kann. Zehn Minuten sind die Zeit, die der Saal (Ende 10:54) und der Weg vom Commons-Strand brauchen.
-//   Viktor (Hale) ist die eine bekannte Ausnahme: Er hat den Saal geschwänzt und stößt um 11:45 an der Arena dazu (Bibel, k42);
+//   Viktor (Hale) ist die eine bekannte Ausnahme: Er hat den Saal geschwänzt und stößt um 12:05 (Beginn E2) an der Arena dazu (Bibel, k42);
 //   Tavita nimmt es hin, weil Hale auf seiner Liste steht und gezählt wurde („Seventeen of eighteen“).
 // ETAPPEN (4.12.2026, Testerwunsch: „eine lange Szene, nirgends speichern“): Die Tour läuft in vier Etappen, dazwischen hat Rowan
 //   frei (Karte, Speichern, Gespräche, eine Herausforderung: kostet 30 Minuten). Tavita entlässt die Gruppe mit Treffpunkt und Uhrzeit
@@ -49,7 +49,7 @@
 //   (Beat N am Brunnen, or_umbra), or_viktor_keeper (Beat A an der Arena), or_viktor_ridgepath (Beat G am Haupttor).
 //   Intern: ort_* (ort_st aktuelle Station, ort_done letzte fertige, ort_viktor, ort_rh_wait, ort_bet, ort_quiz, ort_free_used).
 // VERPASST: Die drei Gruppen stehen dann nach Zeitplan an ihren Stationen (Szenenfiguren, je eine Zeile); Mittag in der Mess geht auch
-//   allein (or_lunch). Um 15:00 endet die Tour für alle (or_three).
+//   allein (or_lunch). Um 14:00 endet die Tour für alle (Ereignis or_three, Name historisch).
 // UMBRA HOUSE (Akt 1: eine verbarrikadierte Kuriosität, nichts Kosmisches, kein Schaden an Personen): Die Kamera fährt im Gebiet
 //   Umbra Heights den Hang hinauf auf das Haus (cutLook), ohne Details am Haus und ohne den Namen Hale in Verbindung damit. Die Frage,
 //   die bleibt: ein unbeschädigtes Haus (Baylee: „Damage sags.“) mit dem Namen der höchsten Seltenheit, geschlossen (Teobalt), auf der
@@ -518,7 +518,7 @@ scene("or_s_fountain", { steps: [
   WHEN((s) => s.minutes > 662 && !F(s, "or_fetched"), N("Nathan finds you before you have finished deciding where to go. \"THERE you are! He's counting! He won't START!\" He tows you across the Quad by the sleeve, and the gray collars part to let you in.")),
   WHEN((s) => !F(s, "or_fetched"), N("Eleven. The clock tower bell rings it out over the Quad, and the fountain keeps throwing its water up through a spray of bronze cards.")),
   WHEN((s) => F(s, "or_fetched"), N("Eleven is long gone. The fountain keeps throwing its water up through a spray of bronze cards, and around it the first-years have been standing in the sun for longer than any of them wanted.")),
-  N("Bronze Chuck Kaboom, mustache and all, flings them over the heads of thirty-eight first-years, three guides, and a gull that has decided to come too."),
+  N("Bronze Chuck Kaboom, mustache and all, flings them over the heads of thirty-seven first-years, three guides, and a gull that has decided to come too."),
   T("pilar", `"Rare Hall! With me! Blue collars, find the red ribbon!" [[pilar|The girl with the red-ribboned ponytail]] holds her clipboard over her head like a flag.`),
   CAM("pilar"),
   T("pilar", `"Library first, then the council chamber, then the Workshops, and lunch at half twelve! We are going to be ON TIME!" A gust takes one of the stickers off her clipboard. "Ish!"`),
@@ -647,7 +647,7 @@ scene("or_umbra", { steps: [
   LEARN("baylee_x_roof_straight"),
   WHEN(RHW, CAM("noor")),
   WHEN(RHW, N("[[noor|A girl with a rulebook]] at the rim of the basin has her own blue Charter booklet open at the back, at a little map.")),
-  WHEN(RHW, T("noor", `"To be precise..." She tilts it to the light. "Umbra House has a line through it here. Every other change in these notes has a date beside it." A pause. "That line doesn't."`)),
+  WHEN(RHW, T("noor", `"To be precise..." She tilts it to the light. "Umbra House has a line through it here. Every other change in these notes has a date beside it." A pause. "That line does not."`)),
   WHEN(RHW, LEARN("noor_x_undated_line")),
   WHEN(RHW, T("pilar", `From behind the fountain, a clipboard waving: "NOOR! Teobalt! Rare Hall! Lovely! We're LEAVING!"`)),
   WHEN(RHW, GOING((c) => CROWD_GO(c, ["pilar"].concat(RARE), [35, 15], [35, 17]))),
@@ -1065,7 +1065,7 @@ scene("or_s_studio", { steps: [
   N("At the window [[bex|a girl with purple hair and a cat-eared headset]] spots eighteen gray collars at the glass. She waves with both hands, then holds up a card in marker: HELLO COMMONS."),
   N("She flips the card over. On the back, underlined three times: PLUS ULTRA!"),
   T("tavita", `"No idea," says Tavita, before anybody can ask. "She does it every year."`),
-  T("tavita", `"Broadcast Studio. Auxiliary classes at midday. When the ON AIR lamp's lit, nobody knocks. Nobody. The Top Deck goes out from here, Tuesdays and Fridays at half six, when the season's running. That's tonight."`),
+  T("tavita", `"Broadcast Studio. Auxiliary classes at midday. When the ON AIR lamp's lit, nobody knocks. Nobody. The Top Deck goes out from here, Tuesdays and Fridays at seven, when the season's running. Starts next Tuesday."`),
   LEARN("bex_x_on_air_lamp"),
   BACK(),
   T("sammy", `[[sammy|The boy in the long black coat]], to the glass, slowly: "I could stage something in there. In the dark." Then, ordinary: "Sorry. I just mean it would look good."`),

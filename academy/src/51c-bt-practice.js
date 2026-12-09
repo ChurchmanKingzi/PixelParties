@@ -108,7 +108,7 @@ scene("bt_practice", { background: "great_arena", steps: [
   { when: WITH("nathan"), say: "nathan", text: "\"He's FROM the COMMONS!\" [[nathan|Nathan]] says, with tears very nearly in his eyes. \"Rowan, he was US!\"" },
 
   // ── Saoirse (kommt nicht) ──
-  GANI("\"Starter. Third year, Rare Hall. Deck: Deepsea Terror. Saoirse Flynn.\""),
+  GANI("\"Starter. Third year, the Boathouse. Deck: Deepsea Terror. Saoirse Flynn.\""),
   N("The spotlight finds the tunnel. Nobody walks out of it. The hologram above the stage fills with dark water and then, uncertain, with nothing."),
   GANI("A pause. \"…Saoirse Flynn.\""),
   N("Nothing. In the stands people start to giggle. Coach Delgado doesn't look round; she just holds up her stopwatch and starts it."),
@@ -169,7 +169,7 @@ scene("bt_practice", { background: "great_arena", steps: [
   { when: WITH("magnus"), say: "magnus", text: "[[magnus|Magnus]] has written the same number three times and crossed it out three times. \"He had the better position for five turns out of six.\" He sounds personally offended. \"That's not supposed to be enough to lose.\"" },
   { when: WITH("inya"), say: "inya", text: "[[inya|Inya]] lets out a breath she has apparently been holding since Turn Three. \"Okay.\" Then, much quieter: \"Okay. I want to play her.\"" },
   { when: WITH("nathan"), say: "nathan", text: "[[nathan|Nathan]] is standing on his seat. He doesn't seem to know how he got there. \"THE GOD CAME OUT OF THE WATER, ROWAN.\"" },
-  { when: WITH("gideon"), say: "gideon", text: "[[gideon|Gideon]] applauds with his gloves on, which makes no sound at all. \"Rare Hall,\" he says. \"How irritating.\"" },
+  { when: WITH("gideon"), say: "gideon", text: "[[gideon|Gideon]] applauds with his gloves on, which makes no sound at all. \"The Boathouse,\" he says. \"How irritating.\"" },
   AT_(HM(15, 18)),
 
   // ── An der Bande ──
