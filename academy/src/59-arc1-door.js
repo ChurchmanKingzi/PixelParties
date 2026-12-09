@@ -31,7 +31,7 @@
 //   umb_tired (Tag 26), umb_last_done, umb_dmitri_n (Var: Nächte), umb_boat_seen, umb_boat_viktor, umb_islet_initials, islet_seen,
 //   umb_islet_viktor, viktor_cut_off. (Die Anhörung S35 nach umb_caught ist entfallen, Spielgestalter 8.12.2026: Rest des alten Umbra-Plots.)
 // FLAGS (gelesen, aus anderen Szenen des Arcs): viktor_trust, viktor_journal_seen, umbra_entered, umb_lookout, umb_saw_room9_door,
-//   umb_hinges_oiled, umb_took, umb_fence_seen, umb_ghost_seen, umb_ghost_was_us, umb_lied_silas, umb_reached_ring, umb_rope_held,
+//   umb_hinges_oiled, umb_took, umb_fence_seen, umb_ghost_seen, umb_ghost_was_us, umb_lied_silas (+ umb_lied_silas_boy / umb_lied_silas_lock: welche Lüge), umb_reached_ring, umb_rope_held,
 //   umb_ruins_night, or_umbra_seen, or_viktor_ridgepath.
 //   Wissen anderer Fragmente (S14/S17) liest RK() nur als Zusatz (fehlt der Fakt, fällt die Variante weg): silas_x_key_nine,
 //   silas_x_oils_umbra_locks.
@@ -160,7 +160,7 @@ scene("umb_stargazing", {
     { when: AND(F("umb_saw_room9_door"), F("umb_fence_seen")), text: "And you have stood in the corridor under that roof: the open doors, the pale patch on the paint, the one door at the end with its own lock." },
     { when: AND(F("umb_ghost_seen"), NF("umb_ghost_was_us")), text: "On Monday the whole Quad watched a light wander from window to window down there. This one doesn't go anywhere. It sits." },
     { when: F("umb_ghost_was_us"), text: "On Monday the light in that house was yours and Viktor's, and half the Commons stood on the Quad with a pan. Tonight Viktor is standing three feet from you." },
-    { when: AND(NF("umb_fence_seen"), NF("umb_saw_room9_door"), NF("umb_ghost_seen"), NF("umb_ghost_was_us"), F("or_umbra_seen")), text: "The house with the scaffolding. The one Tavita pointed at from the fountain on the first day: shut nine years, building site, keep off." },
+    { when: AND(NF("umb_fence_seen"), NF("umb_saw_room9_door"), NF("umb_ghost_seen"), NF("umb_ghost_was_us"), F("or_umbra_seen")), text: "The house with the scaffolding. The one Tavita pointed at from the fountain on the tour: shut nine years, building site, keep off." },
     LEARN("rowan_x_saw_room9_light"),
     // Viktor
     { when: TRUST, text: "Viktor's hands close on the rail. You hear it before you see it: the iron gives a small, cold creak." },
@@ -179,7 +179,7 @@ scene("umb_stargazing", {
     { when: NOTRUST, jump: "notrust" },
     { choice: [
       { text: "\"Tomorrow night. I'm coming.\"", steps: [ME("\"Tomorrow night. I'm coming.\""),
-        { when: F("umbra_entered"), say: "viktor", text: "\"Movie night's at eight.\" He doesn't look away from the window. \"We go after. Half past ten. Behind here.\"" },
+        { when: F("umbra_entered"), say: "viktor", text: "\"The row's quiet by ten.\" He doesn't look away from the window. \"We go after. Half past ten. Behind here.\"" },
         { when: F("umbra_entered"), say: "viktor", text: "\"Bring nothing that rattles.\"" },
         WH(F("umbra_entered"), { flag: "umb_door_pact" }),
         WH(F("umbra_entered"), AFF("viktor", 1, "Didn't ask, said 'I'm coming'")),
@@ -357,7 +357,7 @@ scene("umb_door", {
     { bg: "umbra_scullery" },
     { text: "Round the back, the scullery shutter; over the sill; the kitchen, where nine years of dust have kept everything exactly where somebody left it on a Thursday." },
     { bg: "umbra_hall" },
-    { when: F("umb_took"), text: "In the hall, the coats on their hooks. You know which hook is empty. You don't look at it, and Viktor doesn't look at you not looking." },
+    { when: F("umb_took"), text: "In the hall, the coats on their hooks. You know which one you took down. It hangs exactly as you left it, and you don't look at it, and Viktor doesn't look at you not looking." },
     { when: NF("umb_took"), text: "In the hall, the coats on their hooks, the black collars darker than the dark. Your own gray collar feels very thin." },
     { bg: "umbra_stairs" },
     { text: "Then the stairs, with Viktor's torch on the treads, the half with no tape on it pointed at the floor." },
@@ -402,7 +402,9 @@ scene("umb_door", {
     LEARN("silas_x_knew_hale"),
     WITNESS(["viktor"], "silas_x_knew_hale", "silas_x_sits_in_room9"),
     { when: F("umb_lied_silas"), text: "Then his eyes come round to you, and stay a beat too long." },
-    { when: F("umb_lied_silas"), say: "silas", text: "\"And you told me once you'd not been out with him.\" No heat in it at all. \"I remember what I'm told. It's a habit.\"" },
+    { when: F("umb_lied_silas_boy"), say: "silas", text: "\"And you told me once you'd not been out with him.\" No heat in it at all. \"I remember what I'm told. It's a habit.\"" },
+    { when: AND(F("umb_lied_silas_lock"), NF("umb_lied_silas_boy")), say: "silas", text: "\"And you told me once the padlock wasn't you.\" No heat in it at all. \"I remember what I'm told. It's a habit.\"" },
+    { when: AND(F("umb_lied_silas"), NF("umb_lied_silas_lock"), NF("umb_lied_silas_boy")), say: "silas", text: "\"And you told me once the lens was done, back and front.\" No heat in it at all. \"I remember what I'm told. It's a habit.\"" },
     { when: AND(F("umb_reached_ring"), NF("umb_lied_silas")), say: "silas", text: "\"And you're the one reached for my ring at the fence.\" A small nod, as if filing it. \"Well. You're here now.\"" },
     { when: AND(S14, NF("umb_lied_silas"), NF("umb_reached_ring")), say: "silas", text: "\"And you polished my lens and didn't use your sleeve.\" To you, briefly. \"Hm.\"" },
     { when: F("umb_ghost_was_us"), say: "silas", text: "\"Monday last you had a lamp lit downstairs while half the Commons stood on the Quad with a frying pan.\" Something that might be a smile goes into the beard and doesn't come out. \"I was on the stair. I counted them.\"" },
@@ -429,7 +431,8 @@ scene("umb_door", {
         AFF("viktor", 2, "Stood beside him at the door"), AFF("silas", 1, "Knows when to hold his tongue")] },
       { text: "\"Mr. Grieve, he has a right to be in here.\"", steps: [ME("\"Mr. Grieve, he has a right to be in here.\""),
         SAY("silas", "\"Aye.\" Not arguing. \"And I've a right to be asked.\""),
-        { when: F("umb_lied_silas"), say: "silas", text: "\"By folk who don't say 'no' to me when they mean 'once'.\" He lets that sit. \"But he didn't lie to me. You did.\"" },
+        { when: F("umb_lied_silas_boy"), say: "silas", text: "\"By folk who don't say 'no' to me when they mean 'once'.\" He lets that sit. \"But he didn't lie to me. You did.\"" },
+        { when: AND(F("umb_lied_silas"), NF("umb_lied_silas_boy")), say: "silas", text: "\"By folk who tell me straight.\" He lets that sit. \"He didn't lie to me. You did.\"" },
         { flag: "umb_spoke_for_viktor" }, AFF("silas", 1, "Spoke up for the boy"), AFF("viktor", 1, "Spoke up for him")] },
       { text: "\"We were only looking around.\"", steps: [ME("\"We were only looking around. We didn't come for this room.\""),
         SAY("silas", "\"Were you.\""),
@@ -439,10 +442,10 @@ scene("umb_door", {
         SAY("silas", "\"No.\""),
         { text: "That's all. He doesn't explain it or soften it. It sits in the room like the second lamp." },
         { flag: "umb_gave_key_demand" }, AFF("silas", -1, "Told him to hand over the key")] },
-      { text: "\"There's a jacket missing from the hall. I took it. I'll bring it back.\"", when: F("umb_took"), steps: [
-        ME("\"There's a jacket missing from the hall. Third row. I took it. I'll bring it back.\""),
+      { text: "\"I took a jacket off its hook last time. I put it back.\"", when: F("umb_took"), steps: [
+        ME("\"I took a jacket down off its hook last time. In the hall. I put it back.\""),
         { text: "Mr. Grieve looks at you a long while. Viktor looks at the floor." },
-        SAY("silas", "\"Sunday.\" Just that. Then: \"That was well done. It's harder to say than to do.\""),
+        SAY("silas", "\"I know. The dust on the shoulders was wrong.\" A pause. \"That was well done, to say it. It's harder to say than to do.\""),
         { flag: "umb_jacket_promised" }, AFF("silas", 2, "Owned up to the jacket")] }
     ] },
     // 9. Viktors Ausbruch (nur nach der Lüge oder „Give him the key.“)
@@ -542,8 +545,8 @@ scene("umb_last_evening", {
     { flag: "umb_last_done" },
     { show: ["viktor", "ed"] },
     { when: (s) => s.minutes < HM(18, 20) || s.minutes >= HM(21, 40), text: "On the steps of bungalow 5 there is a card table made of an upturned crate, and round it, for once, all three of its residents: Ed in his hat, Tomi with his ledger, and Viktor, playing." },
-    { when: (s) => s.minutes >= HM(18, 20) && s.minutes < HM(21, 40), text: "On the steps of bungalow 5 there is a card table made of an upturned crate. Tomi has gone to the Friday draft in town; Ed and Viktor are playing without him, and Ed is losing with enormous dignity." },
-    { when: (s) => s.minutes < HM(18, 20) || s.minutes >= HM(21, 40), text: "Viktor loses a hand to Tomi, cheerfully, and pays up in jerky. Tomi enters it in the ledger as if it were a currency." },
+    { when: (s) => s.minutes >= HM(18, 20) && s.minutes < HM(21, 40), text: "On the steps of bungalow 5 there is a card table made of an upturned crate. Tomi has gone to the Friday draft in town; Ed and Viktor are playing with nobody to keep the book, and Ed is losing with enormous dignity." },
+    { when: (s) => s.minutes < HM(18, 20) || s.minutes >= HM(21, 40), text: "Viktor loses a hand to Ed, for once, and pays up in jerky. Tomi, who only keeps the book, enters it in the ledger as if it were a currency." },
     { when: (s) => s.minutes >= HM(18, 20) && s.minutes < HM(21, 40), say: "ed", text: "\"I'm letting him win. It's a strategy. It's called the long game.\" He loses again. \"It's a VERY long game.\"" },
     { when: AND(F("umb_sunday"), NOT(CUT)), text: "Viktor looks up when you come along the boardwalk." },
     WH(AND(F("umb_sunday"), NOT(CUT)), SAY("viktor", "\"Sunday.\"")),

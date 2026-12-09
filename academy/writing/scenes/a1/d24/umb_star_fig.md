@@ -28,7 +28,7 @@ Vorher je nach Wahl (eine Station): Okular mit Noor und Georgie (Noor: "the ligh
 
 Mit `viktor_trust` (ohne `viktor_cut_off`):
 - Viktor packt die Reling: "That's not me. … I'm here." (`viktor_x_not_him`). Rowan denkt an den blanken Schlüssel 9 bzw. die geölten Scharniere (wenn bekannt).
-- „Tomorrow night. I'm coming.“ → war Rowan drin (`umbra_entered`): "Movie night's at eight. We go after. Half past ten. Behind here. … Bring nothing that rattles." `umb_door_pact`, +1. Sonst lehnt Viktor ab ("You've kept watch at a shutter. … Not your first time." bzw. "You've never been inside. The first time isn't going to be this."), `umb_door_declined`: "I'll tell you what's behind it. If anything is."
+- „Tomorrow night. I'm coming.“ → war Rowan drin (`umbra_entered`): "The row's quiet by ten. We go after. Half past ten. Behind here. … Bring nothing that rattles." `umb_door_pact`, +1. Sonst lehnt Viktor ab ("You've kept watch at a shutter. … Not your first time." bzw. "You've never been inside. The first time isn't going to be this."), `umb_door_declined`: "I'll tell you what's behind it. If anything is."
 - „Ask Mr. Grieve. In daylight.“ → "He'd say no. He'd say it in daylight." `umb_suggested_silas`.
 - „Tell Tavita.“ → "Then don't come." Zurücknehmen (−1) oder wirklich zu Tavita gehen: "Thank you for telling me, bro. … It's Mr. Grieve's lock. I'll tell Mr. Grieve. Go to bed." → `umb_told_tavita`, `viktor_cut_off` (Viktor sieht Rowan nicht mehr an, für den Rest des Arcs), tavita +1. Rowan liegt wach: "It was the right thing, and he isn't ever going to forgive me for it."
 - „Leave it, Viktor.“ → "Nine years I've left it." `umb_said_leave`. Schweigend daneben stehen → +1.

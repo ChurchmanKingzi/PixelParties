@@ -60,8 +60,8 @@ Noch nicht geschrieben: Unterricht und Noten, Freshman Cup (Tag 19–20), die ü
 
 **Spielerentscheidungen und Flags**
 - Vertrauen `viktor_trust`: zwei Ausflüge (`umb_rope_held` / `umb_second_walk` / `umb_ruins_night`) oder einer + `umb_covered_viktor`, ergänzend `aff_viktor` ≥ 5 + `umb_trust_extra`. `viktor_cut_off` sperrt alles.
-- Lügen gegenüber Silas (`umb_lied_silas`: Linse, Vorhängeschloss, Junge) und Tavita (`umb_lied_tavita`, `umb_tavita_wrote`, `umb_tavita_tea`); Meldung `told_tavita` schließt die Tür.
-- Jacke (`umb_took`) in der Spülküche; `umbra_entered`, `umb_lamp_seen`; Tür-Ablehnung `door_declined`.
+- Lügen gegenüber Silas (`umb_lied_silas`: Linse, Vorhängeschloss `umb_lied_silas_lock`, Junge `umb_lied_silas_boy`; Silas hält in `umb_door` die jeweilige vor) und Tavita (`umb_lied_tavita`, `umb_tavita_wrote`, `umb_tavita_tea`); Meldung `told_tavita` schließt die Tür.
+- Jacke (`umb_took`) in der Spülküche (vom Haken genommen und sofort zurückgehängt; in `umb_door` gestehbar); `umbra_entered`, `umb_lamp_seen`; Tür-Ablehnung `door_declined`.
 - Torbedingung Tür: Vertrauen + `umbra_entered` + `umb_lamp_seen`, ohne `told_tavita`/`door_declined`.
 
 **Fest am Ende von Akt 1:** Hale + acht Schüler sind fort, die „Höhleneinsturz"-Version ist brüchig; Gull Rock trägt neun Initialensätze (D.O. und A.H. mit zwei Strichen); Imogen hielt das Seil; Hale glaubte an ein „crossing"; Silas weiß mehr und hat den Termin gesetzt.
@@ -69,7 +69,7 @@ Noch nicht geschrieben: Unterricht und Noten, Freshman Cup (Tag 19–20), die ü
 
 **Bibelgrenzen (mustNotHint Akt 1):** nichts Kosmisches ausgesprochen; niemand verletzt außer dem Handgelenk; Portal nie als Tatsache; Hale nie lebend gezeigt; Charter bleibt Tradition; Chucks Anwerbung bleibt offen; Josies Nacht bleibt aufgespart.
 
-**Bekannte Brüche (siehe Bericht):** `umb_took` vs. Tür-Dialog zur leeren Garderobe, Kinoabend Tag 25 kollidiert mit Kalender. (Anhörung `umb_hearing`/`umb_hearing_after` und `umb_tired_am` waren Reste des alten Umbra-Plots und sind entfernt, Spielgestalter 8.12.2026.)
+**Bekannte Brüche:** keine offenen (Jacke `umb_took` und der Kinoabend an Tag 25 sind behoben). (Anhörung `umb_hearing`/`umb_hearing_after` und `umb_tired_am` waren Reste des alten Umbra-Plots und sind entfernt, Spielgestalter 8.12.2026.)
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Verlauf des Hauptplots (aus den Karten, Strang `main`)

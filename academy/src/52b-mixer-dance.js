@@ -38,7 +38,7 @@ const ANYDATE = (s) => !!RT(s);
 const DECL = (id) => (s) => !!(s.flags || {})["romance_declined_" + id];
 // Hat Rowan Pippa schon einmal mit ihrer eigenen Kamera fotografiert (Ankunft/Freetime, Truth or Dare)? Dann ist es nicht mehr das erste Mal.
 const PIPPA_SHOT = (s) => !!(s.flags || {}).pippa_photographed || !!(s.flags || {}).tod_pippa_photo;
-const AL = { ed: "Boy in a cowboy hat", tobias: "Boy on the rock", noor: "Girl in a blue hijab", maisie: "Girl in welding goggles",
+const AL = { ed: "Boy in a battered hat", tobias: "Boy on the rock", noor: "Girl in a blue hijab", maisie: "Girl in welding goggles",
   freddie: "Dripping girl with goggles", teobalt: "Boy with a clipboard", rafa: "Boy in a chef's bandana", odalys: "Woman with a wooden spoon",
   cas: "Boy with a microphone", tomi: "Boy with a ledger", dmitri: "Boy under a blanket",
   jessica: "Girl in a silk dress", ashton: "Boy in cream linen", sunny: "Girl with a towel", trixie: "Girl with cupped hands", hedda: "Girl with a scrubbing brush",

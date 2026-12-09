@@ -34,7 +34,7 @@ const ME = (text) => ({ say: "rowan", text });
 const TOWN = ["night_market", "main_street", "harbor", "bar", "arcade", "cafe", "card_shop", "fish_market", "pawn_shop", "boutique", "inn"];
 const IN_TOWN = (s) => TOWN.indexOf(s.location) >= 0;
 const AL = { livvie: "Girl in a big apron", mika: "Young woman with teal hair", tomi: "Boy with a ledger", inya: "Small girl with a rabbit", marit: "Girl with a lantern",
-  cas: "Boy with a microphone", ed: "Boy in a cowboy hat", pippa: "Girl lying on the cobbles", trixie: "Girl looking up", nathan: "Nathan", teobalt: "Boy with a clipboard",
+  cas: "Boy with a microphone", ed: "Boy in a battered hat", pippa: "Girl lying on the cobbles", trixie: "Girl looking up", nathan: "Nathan", teobalt: "Boy with a clipboard",
   tavita: "Huge boy with a lantern badge", odalys: "Woman with a wooden spoon", sammy: "Boy in a long black coat" };
 const SAY = (id, text, o) => Object.assign({ say: id, alias: AL[id], text }, o || {});
 const clk = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60, H = h % 12 || 12; return H + (mm ? ":" + (mm < 10 ? "0" : "") + mm : " o'clock"); };

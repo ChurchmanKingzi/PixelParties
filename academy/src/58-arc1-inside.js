@@ -6,7 +6,7 @@
 // (Viktor sucht, Silas ölt). Host-Regel: Ed, Nathan, Baylee, Sammy, Fiona … nur komisch und auf Augenhöhe.
 //
 // Szenen (Ereignisse unten, alle einmalig; Plätze der Figuren auf der Karte bleiben unberührt):
-//   S20 umb_ruins_ask / umb_ruins_night  Tag 15 (Mo), Fallback Tag 17: Viktor fragt abends in den Commons (Bedingung
+//   S20 umb_ruins_ask / umb_ruins_night  Tag 15 (Mo), Fallback Tag 17 (mit Handgelenk-Pfad WRIST nur Tag 17): Viktor fragt abends in den Commons (Bedingung
 //        viktor_trust, umb_rope_held oder umb_covered_viktor). Treffen 22:00 hinter Bungalow 5, Pauspapier am großen
 //        Mosaik, gegen vier der zugewachsene Pfad nach Norden, Viktor kehrt um (F5: kein gate_found). Rückweg über den
 //        Windbreak-Zeltplatz, der Traum am Feuer (nur mit viktor_journal_seen ganz, sonst nur angedeutet). Zurück 05:40.
@@ -64,9 +64,9 @@ const WRIST = (s) => UMB().wrist ? !!UMB().wrist(s) : !s.flags.umb_rope_held;
 const IMOGEN = (s) => UMB().imogen ? !!UMB().imogen(s) : !!s.flags.ashdown_first_name;
 // viktor_trust nach der Regel aus 57 (zwei Unternehmungen oder eine plus Decken, dazu genug Zuneigung); ohne 57 direkt
 const TRUST_STEP = { run: (s) => { const u = UMB(); if (u.trustStep && u.trustStep.run) u.trustStep.run(s); else s.flags.viktor_trust = true; }, _h: ["umb_trust"] };
-const AL = { viktor: "Man with a compass", ed: "Boy in a cowboy hat", tomi: "Boy in a yellow bandana", trixie: "Girl with a jam jar",
+const AL = { viktor: "Man with a compass", ed: "Boy in a battered hat", tomi: "Boy in a yellow bandana", trixie: "Girl with a jam jar",
   teobalt: "Boy with a clipboard", ashdown: "Woman in a field vest", noor: "Girl in a blue hijab", junho: "Boy with index cards",
-  silas: "Old man with an oil can", nathan: "Boy with a frying pan", sammy: "Boy in a long black coat", fiona: "Girl in black lace",
+  silas: "Old man with a ring of keys", nathan: "Boy with a frying pan", sammy: "Boy in a long black coat", fiona: "Girl in black lace",
   tavita: "Very tall proctor with a lantern", odalys: "Woman with a wooden spoon", baylee: "Very tall boy in a straw hat",
   inya: "Small girl with a saucepan", livvie: "Girl with a saucepan" };
 const SAY = (id, text, o) => Object.assign({ say: id, alias: AL[id], text }, o || {});
@@ -239,13 +239,13 @@ scene("umb_teobalt_list", {
     { show: "teobalt" },
     W_(AT("council_room"), { text: "The council chamber after lunch: a long table, too many chairs, a window onto the Quad. Teobalt sits at the far end with a box file, wearing the face of a man who has been given a box file." }),
     W_(AT("quad"), { text: "On the rim of the fountain, Teobalt is going through a box file, ticking things off with a pencil that is nearly all stub." }),
-    SAY("teobalt", (s) => `"Vance. Good. You'll do." He makes room. "I'm a delegate now. ${s.day <= 18 ? "Since Friday" : "Since the Friday before last"}. They give you a box file, and a key to a cupboard with nothing in it."`),
+    SAY("teobalt", (s) => `"Rowan. Good. You'll do." He makes room. "I'm a delegate now. ${s.day === 12 ? "Since this morning" : s.day <= 18 ? "Since Friday" : s.day === 19 ? "A week today" : "Since the Friday before last"}. They give you a box file, and a key to a cupboard with nothing in it."`),
     SAY("teobalt", `"Three things." One finger. "One: the Commons boiler. It's in here as 'adequate'. I have stood in your showers. It is not adequate."`),
     SAY("teobalt", `"Two: the council keeps a file on every building on this campus. Every one. The boathouse has a file. The bicycle shed has a file, and it's thicker than mine."`),
     SAY("teobalt", `"Three." The pencil taps the lid, once, harder. "There is no file for Umbra House."`),
     SAY("teobalt", `"Not a thin one. Not a missing one with a card where it ought to be. Nothing at all. As if it weren't on the campus."`),
     SAY("teobalt", `"But in the grounds budget, there's a line." He turns a sheet so you can read it: RIDGE PROPERTY — LOCKS AND PAINT. "Every year."`),
-    SAY("teobalt", `"Nine years of locks and paint, Vance. On a house that nobody may go into."`),
+    SAY("teobalt", `"Nine years of locks and paint, Rowan. On a house that nobody may go into."`),
     SAY("teobalt", `"And this year, under it, a new line in different ink. RESTORATION WORKS. No figure. Just: to be met by the Founder, personally." He lets that sit. "The scaffolding has no file either."`),
     LEARN("teobalt_x_no_umbra_file"),
     W_((s) => V(s, "or_umbra_pick") === "rarity", SAY("teobalt", `"You asked the right question on Tuesday, on the tour. Why name a house after the top of the table and then shut it." He writes. "I've been asking it since."`)),
@@ -525,7 +525,7 @@ scene("umb_scullery", {
     SAY("viktor", `"Down by the observatory, not the Quad." A pause. "The big proctor walks the Quad with a lantern."`),
     { text: "He takes you the long way round: behind the observatory, through the pines, down along the library's back wall. He doesn't say another word until the row, where he stops at the foot of the steps of five." },
     W_(AND(F("umbra_entered"), NF("umb_took")), SAY("viktor", `"You didn't take anything." It isn't a question. "Good."`)),
-    W_(F("umb_took"), SAY("viktor", `"Next time." He looks at your hands. "Nothing in them."`)),
+    W_(F("umb_took"), SAY("viktor", `"You put it back." He looks at your hands. "Keep them in your pockets next time."`)),
     W_(F("umb_lookout"), SAY("viktor", `"Next time you come in."`)),
     { text: "You get back to bungalow 7 at ten past one. Nathan is asleep with one arm hanging off the bed and the other round his pillow, as if it might escape. Baylee doesn't stir." },
     BACK(1, 10),
@@ -970,7 +970,7 @@ const B_ON = F("umb_gw_b");
 W.events.push(
   // S20
   { id: "umb_ruins_ask", scene: "umb_ruins_ask", from: "17:30", to: "21:30",
-    when: (s) => (s.day === 15 || s.day === 17) && AT_C(s) && RUINS_OK(s) && !s.flags.umb_ruins_asked },
+    when: (s) => ((s.day === 15 && !WRIST(s)) || s.day === 17) && AT_C(s) && RUINS_OK(s) && !s.flags.umb_ruins_asked },
   { id: "umb_ruins_go", scene: "umb_ruins_night", from: "21:30", to: "23:25",
     when: (s) => AT_C(s) && !!s.flags.umb_ruins_yes && !s.flags.umb_ruins_night && V(s, "umb_ruins_day") === s.day && !CUT(s) },
   // S21

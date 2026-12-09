@@ -14,11 +14,11 @@ status: ok
 # Der letzte Freitagabend auf den Stufen von Fünf
 
 ## Kurzfassung
-Freitag, Tag 26: Auf den Stufen von Bungalow 5 steht eine umgedrehte Kiste als Kartentisch; Ed, Tomi (oder Ed allein, während Tomi beim Draft ist) und Viktor spielen. Viktor sagt „Sunday“, erzählt (falls noch nicht) vom Hüter, nickt nur, oder sieht im Bruch-Fall nicht auf. Rowan fordert Viktor zu einer Partie, sieht zu oder wünscht gute Nacht.
+Freitag, Tag 26: Auf den Stufen von Bungalow 5 steht eine umgedrehte Kiste als Kartentisch; Ed und Viktor spielen, Tomi führt Buch (oder ist beim Draft). Viktor sagt „Sunday“, erzählt (falls noch nicht) vom Hüter, nickt nur, oder sieht im Bruch-Fall nicht auf. Rowan fordert Viktor zu einer Partie, sieht zu oder wünscht gute Nacht.
 
 ## Festgelegt
 - Tag 26, 18:00–22:30 auf dem Steg der Commons; einmal (`umb_last_done`). Nur ein Tupfer, kein Omen: nichts weist auf die Nacht von Tag 26 hin, niemand wird hervorgehoben oder beschützt.
-- Bewohner von Bungalow 5: Ed, Tomi, Viktor. Vor 18:20 und ab 21:40 alle drei (Viktor verliert eine Hand an Tomi und zahlt in Jerky); dazwischen ist Tomi beim Friday Night Draft in der Stadt, Ed verliert "with enormous dignity" ("It's called the long game.").
+- Bewohner von Bungalow 5: Ed, Tomi, Viktor. Vor 18:20 und ab 21:40 alle drei (Viktor verliert ausnahmsweise eine Hand an Ed und zahlt in Jerky; Tomi spielt nicht, er trägt es ins Buch ein); dazwischen ist Tomi beim Friday Night Draft in der Stadt, Ed verliert "with enormous dignity" ("It's called the long game.").
 - Viktor: mit `umb_sunday` nur "Sunday."; mit Vertrauen, ohne Türnacht und noch ohne Sonntag kommt er an die Reling: "The keeper was in there. Last night. … He wants us Sunday." → `umb_sunday`, `silas_x_sunday`, `silas_x_sits_in_room9`; sonst ein Nicken; mit `viktor_cut_off` sieht er nicht auf.
 - Partie mit Viktor (nicht im Bruch-Fall) → `duelw_viktor`, +1. Zusehen: "It is an entirely ordinary Friday, and very good." Gute Nacht: Ed sagt es dreimal zurück.
 
