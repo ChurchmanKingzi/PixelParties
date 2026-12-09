@@ -5246,7 +5246,7 @@
   "georgie_secret": {
    "who": "georgie",
    "cat": "secret",
-   "text": "Georgie is a child and is written as one: she is fourteen, far from home, clever in one narrow blinding way and ordinary in every other. She is never flirted with, never sexualized, never put in revealing clothes, and the cast closes ranks around her (Pippa as self-appointed big sister, Jessica from the suite next door, who tries to brush her hair flat every morning and pins her feather straight, Lilia as distant protector, Hana as the teacher who was once this child, Ashton as an unexpectedly decent older-brother figure, Mama Odalys with biscuits). Her mother died when she was seven; her father, loving and mostly at sea, taught her the game over a ship's radio link and it became the language they share. She is merciless at the table because winning is how she earns his calls — nobody ever told her that; she worked it out, wrongly. Her wound is the belief that she is a card-playing machine people are kind to on account of the results. Her contradiction: she will dismantle a twenty-two-year-old without blinking and then cannot ask for the salt. Private joke: she rates the cafeteria puddings out of ten in Ember's voice.\nThe dark turn is hard on her. She is observant in the way prodigies are, and by Day 35 she has noticed from a single casual game that '{H:full} is playing like {H:he} can see my hand, but {H:he} isn't cheating — {H:he}'s just already there.' She tells Pippa, who thinks she is being modest. Once the collapses begin she has nightmares and stops going out after dark; the adults and older students arrange, without telling her, that she is never alone. The Visitor finds her interesting ('small, and very clear'), plays her casually, sometimes LOSES to her, pays its small stakes at once and is quietly proud of her. She is never taken: a school by-law bars students under sixteen from any stake, the Visitor knows the by-laws and obeys them as it obeys everything, and it would itself refuse — lawfully — if anyone tried to push her into an ante duel. The cast, and Rowan if he has earned her trust, still make sure she is never alone with it. Around Day 33 she may sign herself up for the Battle Team's reserve slot, with Pippa walking her to the arena. Her arc is small and important: she learns that people would keep her if she never won again, and when it counts she contributes the one thing she really has — she can read the Visitor's lines and call them, for someone else to play.",
+   "text": "Georgie is a child and is written as one: she is fourteen, far from home, clever in one narrow blinding way and ordinary in every other. She is never flirted with, never sexualized, never put in revealing clothes, and the cast closes ranks around her (Pippa as self-appointed big sister, Jessica from the suite next door, who tries to brush her hair flat every morning and pins her feather straight, Lilia as distant protector, Hana as the teacher who was once this child, Ashton as an unexpectedly decent older-brother figure, Mama Odalys with biscuits). Her mother died when she was seven; her father, loving and mostly at sea, taught her the game over a ship's radio link and it became the language they share. She is merciless at the table because winning is how she earns his calls — nobody ever told her that; she worked it out, wrongly. Her wound is the belief that she is a card-playing machine people are kind to on account of the results. Her contradiction: she will dismantle a twenty-two-year-old without blinking and then cannot ask for the salt. Private joke: she rates the cafeteria puddings out of ten in Ember's voice.\nThe dark turn is hard on her. She is observant in the way prodigies are, and by Day 35 she has noticed from a single casual game that '{H:full} is playing like {H:he} can see my hand, but {H:he} isn't cheating — {H:he}'s just already there.' She tells Pippa, who thinks she is being modest. Once the collapses begin she has nightmares and stops going out after dark; the adults and older students arrange, without telling her, that she is never alone. The Visitor finds her interesting ('small, and very clear'), plays her casually, sometimes LOSES to her, pays its small stakes at once and is quietly proud of her. A school by-law bars students under sixteen from any stake, the Visitor knows the by-laws and obeys them as it obeys everything, and it would itself refuse — lawfully — if anyone tried to push her into an ante duel. In most runs that keeps her safe. In a Pippa run it does not (author, 9.12.2026; HOSTS.pippa.victims): she challenges it herself under the Charter, which is older than the by-laws, to get her sister back. The cast, and Rowan if he has earned her trust, still make sure she is never alone with it. Around Day 33 she may sign herself up for the Battle Team's reserve slot, with Pippa walking her to the arena. Her arc is small and important: she learns that people would keep her if she never won again, and when it counts she contributes the one thing she really has — she can read the Visitor's lines and call them, for someone else to play.",
    "deep": true,
    "how": "",
    "sources": []
@@ -110517,6 +110517,109 @@
     }
    ],
    "added_by": "k67-captains-choice"
+  },
+  "saoirse_x_rowan_fan": {
+   "who": "saoirse",
+   "cat": "opinion",
+   "text": "Since the first game she played against the Wildcard she has rated him out loud to anyone who will listen, the team first: she praises the line he played, never the result, never pretends to be impartial and never flatters.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "sfan_verdict",
+     "file": "55f-saoirse-fan.js",
+     "day": 2,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Nach dem ersten Spiel gegen sie (sfan_spark: Bootshaus ab Tag 2, Arena ab Tag 3, Ersatz in den Commons ab Tag 4; oder sfan_after nach einem Freetime-Duell); Flag saoirse_fan",
+     "note": "k67: Saoirse als Rowans Fan (Spielgestalter 9.12.2026, Bibel saoirse.rowanFan)"
+    },
+    {
+     "scene": "sfan_team",
+     "file": "55f-saoirse-fan.js",
+     "day": 3,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Training, Rowan auf den Rängen, ab dem Tag nach dem Funken bis Tag 18 werktags: sie schwärmt vor dem Team; Dom, Kenji, Willas, Priya und Rox hören es (WITNESS)",
+     "note": "k67: Saoirse als Rowans Fan (Spielgestalter 9.12.2026, Bibel saoirse.rowanFan)"
+    }
+   ],
+   "added_by": "k67-saoirse-fan"
+  },
+  "saoirse_x_phones_lilia": {
+   "who": "saoirse",
+   "cat": "habit",
+   "text": "Every evening of the captain's tour she phones Lilia on the mainland from the end of the boathouse slip, where there is one bar of signal, and tells her about the Wildcard's games.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "sfan_phone",
+     "file": "55f-saoirse-fan.js",
+     "day": 8,
+     "how": "overheard",
+     "learner": "rowan",
+     "cond": "Bootshaus Tag 8–20, 20:00–22:45, mit saoirse_fan: Ende der Slipanlage, nur ihre Seite hörbar",
+     "note": "k67: Saoirse als Rowans Fan (Spielgestalter 9.12.2026, Bibel saoirse.rowanFan)"
+    },
+    {
+     "scene": "sfan_phone_shore",
+     "file": "55f-saoirse-fan.js",
+     "day": 13,
+     "how": "overheard",
+     "learner": "rowan",
+     "cond": "Ersatz am Strand der Commons, Tag 13–18, 21:00–22:40, wenn sfan_phone fehlt",
+     "note": "k67: Saoirse als Rowans Fan (Spielgestalter 9.12.2026, Bibel saoirse.rowanFan)"
+    }
+   ],
+   "added_by": "k67-saoirse-fan"
+  },
+  "rowan_x_played_saoirse": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He played Saoirse Flynn, the school's number two, in his first weeks on the island; she has talked about his game ever since.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "sfan_verdict",
+     "file": "55f-saoirse-fan.js",
+     "day": 2,
+     "how": "seen",
+     "learner": "rowan,saoirse",
+     "cond": "Funke (WITNESS saoirse, rowan); in der Arena-Fassung sehen es Rox, Dom, Kenji, Willas und Priya; Text je nach Ausgang (STORY.factText)",
+     "note": "k67: Saoirse als Rowans Fan (Spielgestalter 9.12.2026, Bibel saoirse.rowanFan)"
+    }
+   ],
+   "added_by": "k67-saoirse-fan"
+  },
+  "kenji_x_tapes_rowan": {
+   "who": "kenji",
+   "cat": "event",
+   "text": "Kenji tapes the domes as a matter of course; at Saoirse's asking he cut the Wildcard's games and sent them to the mainland with the captain's post.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "sfan_team",
+     "file": "55f-saoirse-fan.js",
+     "day": 3,
+     "how": "overheard",
+     "learner": "rowan",
+     "cond": "Kenji: \"Already cut. It goes over with the captain's post.\"",
+     "note": "k67: Saoirse als Rowans Fan (Spielgestalter 9.12.2026, Bibel saoirse.rowanFan)"
+    },
+    {
+     "scene": "talk_kenji_week2",
+     "file": "93-talk-g5.js",
+     "day": 3,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Smalltalk SMALL5.kenji mit saoirse_fan",
+     "note": "k67: Saoirse als Rowans Fan (Spielgestalter 9.12.2026, Bibel saoirse.rowanFan)"
+    }
+   ],
+   "added_by": "k67-saoirse-fan"
   },
   "ines_x_lisbon_card": {
    "who": "ines",

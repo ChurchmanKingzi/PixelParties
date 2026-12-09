@@ -39,7 +39,7 @@ Ein Wetterumschwung: das Idol für die Reihe, für EINEN Satz das echte Gesicht 
 - Ereignis `lilia_recruit` → `lilia_recruit` 17:30–21:00
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_saoirse` ← `bt_practice` (Tag 2, „Das Battle Team stellt sich vor“); `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_saoirse]; `bt_induction` (Tag 23–26, „Aufnahme ins Battle Team“); Freetime saoirse [wenn !s.flags["met_" + id]]
+- `met_saoirse` ← `bt_practice` (Tag 2, „Das Battle Team stellt sich vor“); `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_saoirse]; `bt_induction` (Tag 23–26, „Aufnahme ins Battle Team“); `sfan_spark` (Tag 2–20, „Saoirses Funke: das erste Spiel“) [wenn nicht V(s).sfan_where === k › wenn nicht V(s).sfan_where === k]; +3
 
 **Entscheidungen des Spielers:**
 - Auswahl

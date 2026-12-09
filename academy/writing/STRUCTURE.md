@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 341 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 24 · main/skippable 28 · side/branch 13 · side/mandatory 6 · side/optional 39 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 345 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 24 · main/skippable 28 · side/branch 13 · side/mandatory 7 · side/optional 42 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -216,6 +216,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 14:50 [Abholung zum ersten Battle-Team-Training](scenes/a1/d02/bt_fetch.md) `spine` `skippable` — Um zehn vor drei holt einer der bekannten First-Years Rowan zum ersten Training des Battle Teams in der Great Arena ab: Nathan, Inya, Magnus oder Gideon, je nachdem, wen Rowan am meisten mag. Danach folgt direkt `bt_practice`.
 - 15:00 [Das Battle Team stellt sich vor](scenes/a1/d02/bt_practice.md) `spine` `skippable` — In der Great Arena stellt Gani über die Lautsprecher das Battle Team vor, jedes Mitglied mit Deck und Hologramm. Lilia Mann ist nur ein leerer Scheinwerfer mit Thorad darüber. Im traditionellen Schaukampf des ersten Trainings schlägt Saoirse den bestens vorbereiteten Vize-Captain Dom mit dem Dark Deepsea God. Danach lehnt sich Willas an die Brüstung und plaudert mit Rowan.
+### Tag 2–20 (frei im Zeitraum)
+
+- 15:05 [Saoirses Funke: das erste Spiel](scenes/a1/d02/sfan_spark.md) `side` `mandatory` — Saoirse (Nr. 2, Lilias beste Freundin) spielt Rowan zum ersten Mal, in der Arena, am Bootshaus, nach einem von ihm erbetenen Spiel oder notfalls abends auf einer Verandastufe der Commons. Vorher wählt der Spieler seine Linie; danach nennt sie genau diese Linie und ist ab da sein lautester Fan.
+### Tag 2
+
 **Rallye**
 
 - 15:50 [Auslosung der Rallye-Teams auf dem Market Square](scenes/a1/d02/rl_start.md) `spine` `mandatory` — Um 15:50 holt Inya Rowan ab, von den Terraces, vom Campus oder aus der Stadt, denn sie will die Rallye gewinnen. Auf dem Market Square erklären Bürgermeister Pelletier und Stadtschreiberin Petra die Regeln, und das Los aus dem Hummerkorb macht Rowan zum Herring mit Victoria Capulet und Ashton Beaumont-Lyle. Inya landet bei den Gulls. Tomi verteilt die Rallye-Decks, Victoria bekommt den Laufzettel, und um 16:00 läutet die Glocke.
@@ -297,6 +302,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Nachmittag**
 
 - 14:30 [Sammy beschattet Fiona auf der Club Fair](scenes/a1/d03/sf_shadow.md) `side` `skippable` — Auf der Club Fair schreitet Fiona durch die Stände, und Sammy folgt ihr zehn Schritte dahinter und ahmt jede Pause nach. Er versteckt sich neben Rowan hinter dem Astronomie-Tisch und gesteht, dass er lernen will, wie sie das macht. Rowan schickt ihn hin, neckt ihn oder spricht selbst mit Fiona.
+### Tag 3–18 (frei im Zeitraum)
+
+- 15:10 [Saoirse schwärmt vor dem Team](scenes/a1/d03/sfan_team.md) `side` `optional` — Beim Training schwärmt Saoirse vor dem Team von Rowans Linie; Willas grummelt, Dom notiert, Kenji hat das Tape schon geschnitten.
+### Tag 3
+
 **Abend**
 
 - 18:00 [Fiona findet Rowan doch noch](scenes/a1/d03/tod_invite_found.md) `side` `branch` — Wer Fionas Runde an Bungalow 7 verpasst hat, wird von ihr aufgespürt, wo er gerade ist: Sie hält ihm die schwarz geränderte Einladung hin, sichtlich verstimmt, weil sie ihn zweimal nicht angetroffen hat. Rowan sagt zu oder will zusehen.
@@ -344,6 +354,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 14:00 [Level, level, level](scenes/a1/d04/umb_teobalt_roof.md) `main` `optional` — Teobalt peilt den Dachfirst von Umbra House mit dem Bleistift auf Armlänge, dreimal, und findet ihn waagerecht. Kennt Rowan seine Theorie noch nicht, erklärt er sie: Die Häuser sind nach der Seltenheitstabelle benannt, und das oberste wurde geschlossen.
 - 14:00 [Teobalt am Tor von Umbra House](scenes/a1/d04/umb_fence_teobalt.md) `main` `optional` — Tag 4–7 nachmittags steht Teobalt unten am Tor von Umbra House mit Klemmbrett. Rowan spricht ihn an; er stellt sich vor (falls nötig), will einen Zeugen und vermisst das Dach – davor läuft `umb_fence`, wenn Rowan noch nie oben war.
+### Tag 4–25 (frei im Zeitraum)
+
+- 15:00 [„One more, pet.“](scenes/a1/d04/sfan_call.md) `side` `optional` — Saoirse fordert Rowan immer wieder zu einem Spiel heraus: „One more, pet. I want to see that line again.“ Annehmen führt zu Tischpreis, Linie, Duell und ihrem Wort zur Linie.
 ### Tag 4
 
 - 17:40 [Golden Hour mit Pippa](scenes/a1/d04/pippa_golden_hour.md) `side` `optional` — Rowan löst das Truth-or-Dare-Versprechen ein: Pippa holt ihn am Commons Beach ab, und er fotografiert sie, einmal ist sie selbst im Bild. Oder er lässt sie zuerst ihn fotografieren, und das Licht ist weg.
@@ -493,6 +506,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Abendessen**
 
 - 18:00 [Das offene Geheimnis am Commons-Tisch](scenes/a1/d08/freya_open.md) `side` `optional` — Beim Abendessen fragt Trixie vor dem ganzen Tisch, ob Rowan jetzt bei ihnen wohnt, "for the honey rota"; Freya bestätigt seelenruhig, dass er manchmal übernachtet, und lenkt auf Heddas Krabbe ab. Rowan steht dazu, zuckt die Schultern oder wird rot.
+### Tag 8–20 (frei im Zeitraum)
+
+- 20:00 [Saoirse am Telefon mit Lilia](scenes/a1/d08/sfan_phone.md) `side` `optional` — Abends am Ende der Slipanlage (oder am Strand der Commons) hört Rowan Saoirses Seite eines Telefonats mit Lilia auf dem Festland: Sie erzählt von ihm, von Kenjis Tape, von der Tour.
 ### Tag 8
 
 **Bewegung II „Rope“**
