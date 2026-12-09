@@ -22,6 +22,7 @@ Am Donnerstagabend sitzt Nathan in Bungalow 7 mit allen seinen Karten im Fächer
 - Mit ≥ 150 SC: „I've got it.“ → gemeinsamer Weg um 18:30 verabredet („I'll be the loud one, you be the one who knows what the cards do“); „Maybe“ → „Be a monk. A monk with a hundred and fifty coins.“
 - Unter 150 SC: „I'm short.“ → „Then come watch from the rail, it's free.“; „I'll find it somehow.“ → Nieren-Witz, „Sell Tomi something.“
 - Schluss: Nathan erzählt seinen Karten leise von morgen, „the way other people talk to dogs“. Keine Flags außer `fd_eve`.
+- „I'll find it somehow.“ setzt `fd_eve_find` (gelesen in `fd_sign`; O-029).
 
 ## Ton
 Überschäumend, liebevoll-komisch; Nathan trägt die Szene, Rowan antwortet knapp.

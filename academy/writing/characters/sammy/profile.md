@@ -70,6 +70,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 - **Ungelesene Flags als Anknüpfung:** `sammy_ferry_umbrella` (Nathan-Spannung), `sammy_ferry_line` (er hat den Satz nur Rowan und dem Spiegel gesagt), `rel_sammy_tobias`, `rel_sammy_dmitri`, `rel_sammy_fiona`, `chal_sammy_no`.
 - **Tag 3, `tod_night` (Ausbau 9.12.2026):** Antwortet auf Fionas Club-Fair-Bemerkung tief („It may yet turn.“ / „It was a *tactical* pole.“); mit `sf_shadow_told` bleibt das Notizbuch im Mantel. Bei Ashtons Cartoon-Wahrheit widerspricht er ihm über die zweite Staffel der Serie mit dem maskierten Prinzen („Sorry. It is, though.“); Ashton: „You and I are going to have words.“
 - **Woche 2, `as_season` (Zweier-Begegnung mit Ashton im Little Theater, Tag 9–14, 18:00–21:00):** Die „words“ eingelöst: Er hält einen Klappstuhl wie einen Schild und besteht darauf, dass die Maske abgehen *soll*; Clemmie gibt ihm recht und malt ihm eine Krone („Nobody's ever drawn me a crown.“, sehr rosa). Ashton gibt ihm den ersten Auftrittsrat („Tomorrow at six … So that they're glad.“); Sammy: „Are you teaching me something?“ (`sammy_x_second_season`).
+- Übt ab dem Tag nach `as_season` mit Ashton, wie man einen Raum betritt (`as_entrance`): „With notes … Eleven pages.“
 
 ## Beziehungen
 - **Tobias:** macht ihm Angst und ist der Grund, warum zweimal jemand aufgehört hat, über den Mantel zu lachen. Sammy sagt es Tobias nie; er beschützt ihn zurück, indem er nicht erzählt, dass Tobias beim Lagerfeuer den Atem anhielt.

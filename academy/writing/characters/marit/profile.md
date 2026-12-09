@@ -107,6 +107,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
   - Teobalt reparierte ihren Fensterladen.
 - **Flags, auf die Text reagieren MUSS:** `marit_cast_rowan` (Rolle), `flag_marit_game` (Storm-Bringer), `marit_knows_stagefright`, `tod_named_marit`/`tod_kissed_marit`/`tod_marit_turn_warm`, `tod_marit_hushed`, `romance_marit` bzw. `romance_declined_marit`, `date_kiss_marit`, `date_marit_quiet`, `mn_marit_toomuch`, `mn_marit_shoulder`, `marit_reh_done`, `marit_matinee_done` bzw. `marit_matinee_missed`.
 - **Gesetzt, aber nirgends gelesen (Anknüpfungspunkte):** `talk_marit_maybe` (Club Fair „maybe“: eine spätere Probe kann den „maybe in very large letters“ einlösen), `marit_gave_coins`/`marit_collection_returned`, `chal_marit_no`, `deck_skipped_marit`, `bf_danced_marit`, `mn_marit_shoulder`, `rel_ashton_marit`, `rel_eloise_marit`, `romance_marit`, `romance_declined_marit`.
+- Ohne Route: erste Probe der Society (`marit_open_rehearsal`, Tag 9–13) mit Rowan als Stranger oder Publikum (hintere Reihe, nie Reihe C). Nach dem Mixer: „Act Three got a standing ovation … From me. Sitting down.“; Route: „LEADING MAN“; abgelehnt: „The critics were divided!“
 
 ## Beziehungen
 - **Eloise** (Zimmer 201): Marit bringt ihr Suppe, schließt nie das Fenster, hat sie als „Tragic Artist“ besetzt; Eloise hat Marit neunmal gemalt und malte statt Mitgliedschaft das Theater-Banner. Marit spricht über sie immer zärtlich, nie über ihre Vergesslichkeit als Witz.

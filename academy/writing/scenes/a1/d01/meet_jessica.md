@@ -29,6 +29,8 @@ Am Heck sitzt Jessica Montclair kerzengerade im Liegestuhl neben drei Lederschat
 - Insel (`isle_jessica`, Rasen vor den Trial Domes): einziger Klappstuhl der Insel, kleinste Schatulle auf dem Knie, zählt die „UN-BELIEVABLE!“ eines Zweitjahres-Sprechers; ihre Sicht: „One says the thing that happened. Then one is quiet“ (`jessica_x_commentary_view`). Kennt Rowan die Ex-Geschichte, verrät sie: Ashton zupft seine Manschetten, wenn er nervös ist (`ashton_x_cuffs_nervous`).
 - Herausforderung (`chal_jessica`): immer abgelehnt („not on a lawn“), `chal_jessica_no`.
 - Nathan (falls dabei): „she's like a museum … I'm scared of her and I want her to like me“.
+- Mit `ashton_owed_word` (Rasen oder again): Rowan richtet „beautifully“ aus; Jessica: „He plays beautifully until somebody is watching … Then he plays to be watched.“ … „You may tell him I received it.“ (Fakt `jessica_x_ashton_watched`, O-035).
+- Die versprochene schriftliche Einladung kommt als gravierte Karte (`jessica_card`, Tag 2–4 in Bungalow 7) für Donnerstag 16:00 auf der Spectral Terrace (`jessica_tea`); nicht gekommen → zweite Karte `jessica_tea_cold` (46-isle-challenge.js, O-033).
 
 ## Ton
 Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szene mit langen, geschliffenen Sätzen, Rowan punktet mit Schlichtheit und Schweigen. Komik aus Understatement („Marginally.“).

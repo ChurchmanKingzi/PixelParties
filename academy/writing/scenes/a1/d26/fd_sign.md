@@ -21,6 +21,7 @@ Am Freitagabend sind die hinteren Tische der Sleeve & Binder zu zwei langen Reih
 - Dex: „Pay at the counter, names in the bag. Eight to a pod. … nobody swaps seats to sit next to their girlfriend. That means you, table four.“ Mikas Tasse: WORLD'S OKAYEST JUDGE. Mika: „If it's a dumb question, raise it higher. I'm sleepy and I'll need the help.“
 - Der Pod (Bibel AGENDA 26): Nathan, Inya (Hasen-Schlüsselanhänger, Kinn auf der Faust), Tomi (Preisbinder), Kenji (Kopfhörer um den Hals, schaut nicht auf) und drei Stadtleute: Hob (alter Fischer mit Glasauge), Ola (Straßenmusikerin in geflickter Latzhose), Laszlo (Mann in Weste, Ring an jedem Finger, mischt sehr schnell).
 - Eintritt 150 SC, 48 Karten bleiben; der Abend selbst (Draft, Deckbau, drei Runden, Preise) läuft in fnd.js. Ohne 150 SC: „The rail it is, then.“
+- Mit `fd_eve_find`: genug Geld → Nathan „You FOUND it? … Was it Tomi?“; zu wenig → „You didn't find it.“ … „The rail's better anyway.“ (O-029).
 
 ## Ton
 Belebt, ein wenig verschwitzt-gemütlich (Neonröhren, verschüttete Limo); Dex und Mika als trockene Hausherren, Nathan als Lautsprecher.

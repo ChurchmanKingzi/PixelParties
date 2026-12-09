@@ -25,6 +25,7 @@ Auf einem Poller am Heck rezitiert Marit Solberg mit unsichtbarem Schwert für d
 - Insel (`isle_marit`, Vorhof von Rare Hall): Zimmer 201, Ecke, Fenster zum Meer; Mitbewohnerin Eloise Lafayette, die Farbe an der Wand hatte, bevor Laken auf dem Bett lagen, und nichts gegessen hat (`marit_x_roommate_eloise`, `eloise_x_paints_first`) – Marit holt ihr Suppe. Ein Pförtner sagte, es werde hier das ganze Jahr gegen sieben dunkel (`marit_x_long_evenings`); Rowans „a show, seven o'clock, every night“ nennt sie „a SEASON“. Kennt sie Rowans Lampenfieber, gibt sie ihm vor den Domes einen Trick („narrate it. In your head.“) bzw. reagiert danach auf sein Ergebnis.
 - Herausforderung (`chal_marit`, bis 13:00): nimmt an, spielt auf dem Koffer im Stehen.
 - Nathan (falls dabei): „the BEST person I have EVER heard“ (Marit +1 zu Nathan); Baylee: „She's loud.“
+- Ohne Romance-Route folgt eine Probe: `marit_open_rehearsal` (Tag 9–13, 42c-marit-play.js), besetzt als Stranger oder als Publikum („I'd rather watch“ → „So watch!“) (O-071).
 
 ## Ton
 Laut, theatralisch, in Großbuchstaben – und darunter kurze, ehrliche Sätze in der „ordinary voice“. Marit trägt jede Szene; der Witz kippt im richtigen Moment in Ernst (Stille, Bruder). Rowan ist das trockene Publikum.

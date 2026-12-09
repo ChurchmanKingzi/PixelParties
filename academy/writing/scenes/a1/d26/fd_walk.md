@@ -24,6 +24,7 @@ Nach dem ersten Draft ist der letzte Karren weg; Rowan und Nathan gehen zu Fuß 
 - Auf halber Höhe, leise und unaufgefordert: „This is the best month I've ever had. You know that? Ever. Out of all of them. … And you're all right. For a guy who never talks.“
 - „Mine too.“ → Nathan +1, zehn Schritte Schweigen; „I talk.“ → „That's two words. That's a record. I'm telling my brothers.“; Schulterstoß → Nathan +1, er fällt fast in eine Hecke.
 - Vor zehn durchs Haupttor (der Wächter nickt; Nathan erzählt ihm vom Fischer). In Bungalow 7 geht Nathan noch redend ins Bett, „halfway through a sentence about pick nine“, als Rowan das Licht ausmacht.
+- Nach den Fischer-Zeilen liest Nathan Rowans Abend (`S.fnd.cur`/`S.fnd.history`, Tag 26): Duell gegen Nathan gewonnen („shook my hand like a dad at a bank“) oder verloren („I want it on a plaque“); `top` → „You WON the POD … half mine“; `dropped` → „That's a strategy“; 0–3 → „zero and three is a record too“. Nathans eigene Bilanz nach drei Runden: 0 → „I didn't win one … But I PLAYED three“, ≥2 → „I won TWO“, sonst „I won one“ (O-029).
 
 ## Ton
 Warm, gewöhnlich, leiser werdend; Nathan trägt den Weg, der Satz über den besten Monat fällt beiläufig und ohne jede Vorahnung.

@@ -107,6 +107,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
   - `rel_nathan_baylee`
   - `t8_leo_nathan`, `t8_luz_nathan`
   - `told_row_laundromat`, `row_knows_handle` (gelesen in evening1; weiter nutzen: Nathan erzählt jedem vom Top-Ten-Platz, aber nicht vom Handle, wenn Rowan es nicht will)
+- Friday Draft: Nathan kommentiert auf dem Heimweg Rowans Ergebnis und ein Duell gegeneinander (fd_walk); er weiß, ob Rowan dem Feuer fernblieb (bf_stayed_away).
 
 ## Beziehungen
 - **Baylee:** „Nathan talks; Baylee listens.“ Nathan übersetzt Baylee für alle anderen und liegt dabei oft falsch („I THINK that's Baylee for 'I love you'“). Bei der Kalbgeschichte hat Nathan geweint; er erzählt das selbst, laut.

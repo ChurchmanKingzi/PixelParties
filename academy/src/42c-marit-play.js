@@ -18,7 +18,11 @@
 //   · marit_matinee_missed (Ereignis pp_marit_missed, Tag 21 ab 13:30 bis Tag 26): nicht da gewesen → Cas las den Stranger.
 //     Flag marit_matinee_missed.
 // Kalender: calendar-ui.js (Matinee, sobald Marit den Termin genannt hat). Freetime: zwei POOL-Zeilen in 93-talk-g3.js.
-// Ohne Route bleibt das Casting ein Angebot (Freetime, tod_night); eine Probe ohne Route ist noch nicht geschrieben.
+// OHNE ROUTE (erledigt O-071; Bibel marit_e1 „einmal zur Probe ins Theater“):
+//   · marit_open_rehearsal (Ereignis pp_marit_open_reh, Tag 9–13, 15:00–17:30, nur auf dem Campus, nur ohne Marit-Route):
+//     die erste Probe der Society. Besetzt (marit_cast_rowan): Auftritt als Stranger. Abgelehnt („I'd rather watch“) oder nie gefragt:
+//     Rowan ist das Publikum (hintere Reihe, nie Reihe C: Sitz C-3 gehört Bibel marit_e4) und darf einmal den Auftritt stehen.
+//     „Not today“ verschiebt auf den nächsten Tag (vars.marit_open_skip). Flag marit_open_reh_done (gelesen: POOL.marit in 93-talk-g3.js).
 // Neue Fakten: data/knowledge/k65-marit-play.json.
 (function(world, scene){
 const W = STORY.world;
@@ -350,6 +354,80 @@ scene("marit_matinee_missed", { steps: [
   NOTE("marit", "Put on The Second Storm Cloud as a Sunday matinee; Rowan did not come, and Cas read the Stranger off the prompt book."),
   { time: 6 }
 ] });
+
+// ═══════════ Die erste Probe ohne Route (Tag 9–13, nachmittags) ═══════════
+scene("marit_open_rehearsal", { steps: [
+  { show: "marit" },
+  { text: "Marit comes down the path with a script held over her head like a torch. It is bound with garden string." },
+  { when: CAST, say: "marit", text: "\"**FIRST REHEARSAL!** The Little Theater, *now!* The Brooding Stranger is called!\" Ordinary: \"That's you. You said yes on the ferry. I wrote it down.\"" },
+  { when: TURNED_DOWN, say: "marit", text: "\"**FIRST REHEARSAL!** And you said you'd rather watch, so — *watch!*\" Ordinary: \"A rehearsal with nobody in the seats is just people talking loudly in a shed.\"" },
+  { when: NEVER_ASKED, say: "marit", text: "\"**FIRST REHEARSAL!** I need a body in the seats, and you've got one!\" Ordinary: \"Free entry. Terrible tea. It's a very good deal.\"" },
+  { choice: [
+    { text: "\"Lead the way.\"", steps: [
+      ME("\"Lead the way.\""),
+      { say: "marit", text: "\"**EXCELSIOR!**\" She is already walking. \"That means upward. The theater's downhill. Don't think about it.\"" } ] },
+    { text: "\"Not today, Marit.\"", steps: [
+      ME("\"Not today, Marit.\""),
+      { when: (s) => s.day < 13, say: "marit", text: "\"Tomorrow, then! Same hour! The weather in my play is very patient.\" Ordinary: \"It's a sheet of tin. It's got nowhere to be.\"" },
+      { when: (s) => s.day >= 13, say: "marit", text: "\"Then the Stranger stays a *rumor!*\" Ordinary: \"That's allowed. Rumors are half the play anyway.\"" },
+      { run: (s) => { V(s).marit_open_skip = s.day; } },
+      { time: 3 },
+      { end: true } ] }
+  ] },
+  { goto: "theatre", travel: 15 },
+  { text: "The Little Theater on a working afternoon: a gray sky drying on a flat against the back wall, a row of chairs across the stage standing in for a village, and a stepladder nobody is using." },
+  { text: "[[cas|A boy with a microphone clipped to his collar]] sits at a card table in the wings with a sheet of tin across his knees. Sammy is in the back row in his long black coat." },
+  { when: NF("met_cas"), ...MET("cas", "Caspian \"Cas\" Abernathy") },
+  SAY("cas", "\"Full house, folks. Well. Two in the stalls and a sheet of tin. For a first rehearsal, that's a sellout.\""),
+  { say: "marit", text: "\"*The Second Storm Cloud!* A village at the top of the map, the last week before the dark. The first storm cloud brings the winter. The second brings a *stranger*.\"" },
+  LEARN("marit_x_storm_cloud_play"),
+  { when: CAST, say: "marit", text: "\"Entrance! Cas does the thunder, you come in out of the storm, upstage. **GO!**\"" },
+  { when: CAST, text: "In the wings, a sheet of tin is shaken with real feeling." },
+  { when: CAST, choice: [
+    { text: "Brood. Chin down, collar up.", steps: [
+      { text: "You come on slowly, chin down, and give the row of chairs a long look. One of them, you feel, owes you money." },
+      { say: "sammy", text: "\"Good.\" Low, from the back row. A pause. \"I meant that as a verdict. It came out as a compliment.\"" },
+      AFF("marit", 1, "Played the Stranger at the first rehearsal") ] },
+    { text: "Just walk on, as yourself.", steps: [
+      { text: "You walk on with your hands in your pockets and stop on the cross of tape." },
+      { say: "marit", text: "\"*Yes.* Don't act. Nobody believes a stranger who acts.\" Ordinary: \"Annoying. That was annoyingly good.\"" },
+      AFF("marit", 1, "Played the Stranger at the first rehearsal") ] }
+  ] },
+  { when: NOT(CAST), text: "You take a seat in the back row, two along from Sammy. Marit plays the Lantern Girl to an empty patch of stage, and Cas reads the Stranger off the prompt book in a voice like a weather forecast." },
+  { when: NOT(CAST), say: "marit", text: "\"No, no — the Stranger needs a *body*. Cas is a voice. Cas is a beautiful voice.\" She turns to the seats. \"You. One entrance. You don't have to say anything.\"" },
+  { when: NOT(CAST), choice: [
+    { text: "Go up and do the entrance.", steps: [
+      { text: "Cas shakes the tin. You walk on out of the thunder, stop on the cross of tape, and look at the village of chairs." },
+      { say: "marit", text: "\"…*There* he is.\" Ordinary: \"Sorry. Go back to your seat. I only needed to see it once.\"" },
+      AFF("marit", 1, "Stood in for the Stranger") ] },
+    { text: "\"I'm the audience. I'm staying put.\"", steps: [
+      ME("\"I'm the audience. I'm staying put.\""),
+      { say: "marit", text: "\"*Fair!* The house is always right.\" Ordinary: \"Clap at the end, though. It's in your contract.\"" } ] }
+  ] },
+  { text: "The run goes on to the end. Cas does the thunder, the wind and, once, with feeling, a sheep. At the curtain Sammy claps very slowly, as if it were a verdict." },
+  { text: "Toward supper the company goes: Cas with the tin under his arm, Sammy last, checking over his shoulder that his exit was seen." },
+  { exit: "cas" }, { exit: "sammy" },
+  { say: "marit", text: "\"You came.\" Ordinary, putting a chair on a chair. \"People say they'll come to things. You'd be surprised.\"" },
+  { choice: [
+    { text: "Help her stack the chairs.", steps: [
+      { text: "You take the other end of the row. She narrates the first two chairs and then stops narrating." },
+      AFF("marit", 1, "Stayed to stack the chairs") ] },
+    { text: "\"Same time next week?\"", steps: [
+      ME("\"Same time next week?\""),
+      { say: "marit", text: "\"*Next week!* A **SEASON!**\" Ordinary: \"Don't say things like that to a director. She'll hold you to them.\"" } ] }
+  ] },
+  { flag: "marit_open_reh_done" },
+  { when: CAST, ...NOTE("marit", "Ran the first rehearsal of The Second Storm Cloud in the Little Theater, with Rowan as the Brooding Stranger, Cas on thunder and Sammy in the back row.") },
+  { when: NOT(CAST), ...NOTE("marit", "Ran the first rehearsal of The Second Storm Cloud in the Little Theater. Rowan sat in the back row and clapped at the end.") },
+  { time: 80 }
+] });
+
+W.events.push(
+  // Ohne Route: eine Probe (Bibel marit_e1). „Not today“ verschiebt auf den nächsten Tag, darum once: false.
+  { id: "pp_marit_open_reh", scene: "marit_open_rehearsal", from: "15:00", to: "17:30", once: false,
+    when: (s) => !RM(s) && s.day >= 9 && s.day <= 13 && !!(s.flags || {}).met_marit && !(s.flags || {}).marit_open_reh_done
+      && V(s).marit_open_skip !== s.day && ON_CAMPUS(s) }
+);
 
 W.events.push(
   // „Not today“ verschiebt auf den nächsten Tag: darum once: false, geschützt durch marit_reh_done und vars.marit_reh_skip

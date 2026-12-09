@@ -217,7 +217,10 @@ scene("date_pippa", {
     { show: "pippa" },
     { text: "Pippa finds you with the camera already round her neck and a folded reflector under one arm, like a tray." },
     { say: "pippa", text: "\"Golden hour's at six, and it doesn't wait for anybody. Not even me, and I've asked.\" She holds out the reflector. \"Tide pools, the far end, where the rocks go orange. Carry this?\"" },
-    { when: F("tod_pippa_golden_hour"), say: "pippa", text: "\"You asked me at Fiona's fire. Golden hour, and me in it.\" Very fast. \"I'm not holding you to it. I'm just saying I remember.\"" },
+    // Golden Hour am Vortag (pippa_golden_hour in 42-truth-or-dare.js, O-032): gemacht (Foto von ihr), nur er im Bild, verpasst
+    { when: (s) => (s.photos || []).some((p) => p.id === "pippa_gh_by_rowan"), say: "pippa", text: "\"Yesterday you made me stand in it. Today you carry things. That's fair. That's how it works.\"" },
+    { when: (s) => !!(s.flags || {}).pippa_gh_done && !(s.photos || []).some((p) => p.id === "pippa_gh_by_rowan"), say: "pippa", text: "\"Yesterday the light went before my turn.\" Very fast. \"I'm not holding you to it. I'm just saying the rocks go orange too.\"" },
+    { when: (s) => !!(s.flags || {}).tod_pippa_golden_hour && !(s.flags || {}).pippa_gh_done, say: "pippa", text: "\"You asked me at Fiona's fire. Golden hour, and me in it. We missed it.\" Very fast. \"I'm not holding you to it. It comes back every day. It's the one thing that does.\"" },
     LEARN("rowan_x_mixer_date"),
     { text: "You carry it. She talks the whole way there about light, which she describes the way other people describe the weather and their friends." },
     { goto: "tide_pools", travel: 20 },

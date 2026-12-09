@@ -147,6 +147,10 @@ const AL = (id) => (typeof DATA !== "undefined" && DATA.alias && DATA.alias[id])
 const T = (id, text, o) => Object.assign({ say: id, text, alias: AL(id) }, o || {});
 const ME = (text) => ({ say: "rowan", text });
 const ALL = (...f) => (s) => f.every(g => g(s));
+// Romance nach dem Mixer (42b-romance-route.js, 52b-mixer-dance.js): Route, abgelehnte Einladung, Kuss nach dem Date (O-049)
+const RROUTE = (id) => (s) => !!(STORY.romance && STORY.romance.route(s) === id);
+const RDECL = (id) => (s) => !!s.flags["romance_declined_" + id];
+const RKISS = (id) => (s) => !!s.flags["date_kiss_" + id];
 const NEW = (id) => (s) => !s.flags["met_" + id];
 const FULL = { freya: "Freya Nordlicht", hedda: "Hedda Njord", trixie: "Trixie Hollis", inya: "Inya Bell", livvie: "Livvie Thana", rana: "Rana",
   maisie: "Maisie Voltage", fiona: "Fiona Blackwood", leona: "Leona" };
@@ -894,6 +898,8 @@ scene("talk_hedda_post_placement", {
     ...IN("hedda", "post_placement"),
     { text: "By the path to the clock tower Hedda has found a lamppost, a roll of tape and a sheet of card: ABOLISH ROUND THREE · IT IS DECIDED BY THEN ANYWAY · 3 SIGNATURES." },
     LEARN("hedda_4"),
+    // Verlorene Wette auf der Veranda (chal_hedda, 46-isle-challenge.js: hedda_bet_lost): kein Fragen bis zum Abendessen (O-035)
+    { when: (s) => !!s.flags.hedda_bet_lost && !s.flags.hedda_signed, say: "hedda", text: "\"I'm not asking you to sign anything. I said until supper.\" She smooths the tape very hard. \"I'm just standing next to a petition, near you. That's allowed.\"" },
     { when: ALL(WON("hedda"), (s) => KEY("hedda", s) === "placement_r2"), say: "hedda", text: "\"You beat me in round two. I'm not upset. I've drafted a motion.\"" },
     { when: ALL(LOST("hedda"), (s) => KEY("hedda", s) === "placement_r2"), say: "hedda", text: "\"I beat you! Round two! The forest DEFENDED itself!\" Then, quieter: \"Sorry. I'm still a bit loud about it.\"" },
     { when: ALL(WON("hedda"), (s) => KEY("hedda", s) === "placement_r3", (s) => !HE_R3SEEN(s)), say: "hedda", text: "\"The Pre-Winners' Final. You won it. It turns out it was the Not-Winners' Final, which is exactly my point.\"" },
@@ -965,6 +971,7 @@ scene("talk_hedda_evening1", {
     { text: "Hedda kneels on the porch boards of bungalow two, painting a banner by the light from the window: COMMONS LANE, NOT THE DRAIN." },
     LEARN("hedda_3"),
     T("hedda", "\"Fine. The rice was good. I'm on record.\" She dips the brush. \"I said 'mostly' about the stew and Mama laughed at me. She laughed WITH me. I've decided she laughed with me.\""),
+    { when: (s) => !!s.flags.hedda_bet_lost && !s.flags.hedda_signed, say: "hedda", text: "\"And it's after supper.\" She does not look up from the brush. \"I said until supper. I keep my word. My word has just run out. Sign it when you've read it.\"" },
     { when: (s) => !!s.flags["told_row_laundromat"], say: "hedda", text: "\"And you fold sheets. That's honest work. I put you down as a reasonable person. In pencil.\"" },
     { when: (s) => !!s.flags["row_knows_handle"], say: "hedda", text: "\"And you're famous, apparently. Tomi dropped his pencil. I've never heard of you, which I think is healthy.\"" },
     { choice: [
@@ -2181,12 +2188,17 @@ scene("talk_trixie_week2", {
     Object.assign(LEARN("trixie_x_birthday"), { when: (s) => s.day < 10 }),
     { when: (s) => s.day === 10, say: "trixie", text: "\"And it's my BIRTHDAY! Today! Cake at Mama's after supper, about seven!\"" },
     Object.assign(LEARN("trixie_x_birthday"), { when: (s) => s.day === 10 }),
-    { when: (s) => s.day > 10, say: "trixie", text: "\"And Mama made me a cake with a bee on it, for my birthday. The bee was almond. I couldn't eat him for ages.\"" },
+    // Kuchen (trixie_cake, 43c-freetime-duos.js): da gewesen, versprochen und nicht gekommen, sonst (O-048)
+    //   (versprochen geht nur bis Tag 10 im ersten Gespräch dieser Stufe; die Folge dazu steht unten nach „again“, CAKE_AFTER)
+    { when: (s) => s.day > 10 && !!s.flags.trixie_cake_came, say: "trixie", text: "\"And you came to my cake! With the bee on it! Mama says whoever's at your cake is in your year for good. She made that up just now, but it counts.\"" },
+    { when: (s) => s.day > 10 && !s.flags.trixie_cake_came, say: "trixie", text: "\"And Mama made me a cake with a bee on it, for my birthday. The bee was almond. I couldn't eat him for ages.\"" },
+    { when: (s) => s.day > 10, run: (s) => { s.vars.trixie_cake_told = 1; } },
     Object.assign(LEARN("trixie_x_birthday"), { when: (s) => s.day > 10 }),
     { when: (s) => s.day <= 10, choice: [
       { text: "\"I'll be there.\"", steps: [
         ME("\"I'll be there.\""),
         T("trixie", "\"Promise? Properly?\" She holds out her little finger, very seriously, and waits until you hook it."),
+        { flag: "trixie_cake_promised" },
         AFF("trixie", 1, "Promised to come to the cake") ] },
       { text: "\"I'll try. If nothing better comes up.\"", steps: [
         ME("\"I'll try. If nothing better comes up.\""),
@@ -2207,7 +2219,17 @@ scene("talk_trixie_week2", {
     ] },
     ...OUT("trixie", "week2"),
     { when: FFR("trixie"), jump: "ffr" },
+    // CAKE_AFTER: erstes Wiedersehen nach dem Geburtstag (Tag 10), wenn das Hauptgespräch schon vorher war (O-048)
+    { when: (s) => s.day > 10 && !s.vars.trixie_cake_told, jump: "cake_after" },
     ...POOL("trixie", P_TRIXIE),
+    { end: true },
+    { label: "cake_after" },
+    { run: (s) => { s.vars.trixie_cake_told = 1; } },
+    { when: (s) => !!s.flags.trixie_cake_came, say: "trixie", text: "\"You came to my cake! Mama says whoever's at your cake is in your year for good. She made that up just now, but it counts.\"" },
+    { when: (s) => !s.flags.trixie_cake_came && !!s.flags.trixie_cake_promised, say: "trixie", text: "\"Mama made me a cake with a bee on it. The bee was almond.\" A small pause. \"You didn't come. That's all right. I saved you the stinger. It's almond too.\"" },
+    { when: (s) => !s.flags.trixie_cake_came && !!s.flags.trixie_cake_promised, ...AFF("trixie", -1, "Promised to come to the cake, and didn't") },
+    { when: (s) => !s.flags.trixie_cake_came && !s.flags.trixie_cake_promised, say: "trixie", text: "\"Mama made me a cake with a bee on it, for my birthday. The bee was almond. I couldn't eat him for ages.\"" },
+    { time: 2 },
     { end: true },
     { label: "pre" },
     T("trixie", "\"The printed sheet goes up at quarter to eight! I'm going to read it from the bottom up. That's where my name lives.\""),
@@ -2649,6 +2671,7 @@ scene("talk_inya_bonfire", {
 scene("talk_inya_town", {
   steps: [
     ...IN("inya", "town"),
+    T("inya", "\"The plank thing.\" She is not looking at you. \"I wrote it in the front of the notebook. With the date. Don't make it weird.\"", { when: RKISS("inya") }),
     { when: MARKET, jump: "market" },
     { when: ALL(TOWNDAY, (s) => s.minutes < 780), text: "Inya stands on Main Street with a shopping list in one hand and a paper bag of radishes in the other." },
     T("inya", "\"Carrots. Radishes. The crunchy peas. Then sleeves. Then I'm done.\" She holds out the bag. \"Radish?\""),
@@ -2773,6 +2796,8 @@ scene("talk_inya_week2", {
     { when: (s) => s.day === 8 && s.minutes < 465, jump: "pre" },
     T("inya", "\"First sheet. I'm up eleven. I drew the arrow myself, so it's straight.\""),
     LEARN("inya_x_week1_rise"),
+    T("inya", "\"You're in the front of the notebook now. Not the back. The back is people I'm going to beat.\" A beat. \"You're also in the back. Both. I checked, it's allowed.\"", { when: RROUTE("inya") }),
+    T("inya", "\"You said no straight, at the mixer. I'd rather lose to a straight answer.\" She marks something on the sheet. \"Still beating you on the plank, though. That was the deal.\"", { when: RDECL("inya") }),
     { when: (s) => KNOWS(s, "inya_3"), say: "inya", text: "She flips to the back of the notebook. \"Three new lines. All fixed.\"" },
     T("inya", "\"Rabbits can't be sick, did you know? That's not relevant. Tomi asked what I'd do if I lost to you, and I told him that instead.\""),
     LEARN("inya_2"),
@@ -4668,6 +4693,8 @@ scene("talk_fiona_classes", {
     { when: (s) => s.day === 3 && s.minutes < 540, jump: "pre" },
     T("fiona", "\"Lore and History. Professor Ashdown told us about a king who was buried with his deck.\" Deep approval. \"Forty cards and a crown. I should like that. Without the crown.\""),
     T("fiona", "\"Then Coach Delgado asked me to stop making the room go quiet. I said I would try.\" A pause. \"I did not try.\""),
+    // Gewonnene Wette (chal_fiona, 46-isle-challenge.js: fiona_burial_card, Harpyformer Choir) (O-035)
+    { when: (s) => !!s.flags.fiona_burial_card, say: "fiona", text: "\"You already know mine, Rowan Vance. The Harpyformer Choir. I have decided it goes face up. It is no use singing face down.\"" },
     { choice: [
       { text: "\"What would you be buried with?\"", steps: [
         ME("\"What would you be buried with?\""),
@@ -4773,6 +4800,7 @@ scene("talk_fiona_town", {
   steps: [
     ...IN("fiona", "town"),
     { when: ALL(TOWNDAY, (s) => s.minutes >= 660 && s.minutes < 900), text: "Fiona stands in front of the bow window of Maison Topdeck, very still, looking at one particular mask." },
+    T("fiona", "\"Maisie says I laughed in my sleep last night. Twice.\" A pause, placed with care. \"I have told her it was the bell. She does not believe me, and neither do I.\"", { when: RKISS("fiona") }),
     T("fiona", "\"There is a mask in Maison Topdeck's window with no mouth. I looked at it for twenty minutes.\" A pause. \"Eighty SC. It would be worth it, for the effect on Maisie.\""),
     LEARN("fiona_x_mouthless_mask"),
     T("fiona", "\"At the top of Main Street there's a churchyard. The oldest stone says only 'a sailor', and a date.\" Quiet approval. \"I think that is very honest of them.\""),
@@ -4851,6 +4879,8 @@ scene("talk_fiona_week2", {
     { when: (s) => s.day === 8 && s.minutes < 465, jump: "pre" },
     T("fiona", "\"The weekly sheet. I have moved fourteen places, which is the distance from the back pew to the front.\""),
     LEARN("fiona_x_week1_rise"),
+    T("fiona", "\"We have an understanding, I think, Rowan Vance.\" Very low, very pleased. \"I do not care for the word 'dating'. It sounds like something one does to a fossil.\"", { when: RROUTE("fiona") }),
+    T("fiona", "\"I told you an honest no is the best kind.\" A pause, placed with care. \"I have checked it all week, Rowan Vance. It is still true. It is merely less fun than I had hoped.\"", { when: RDECL("fiona") }),
     T("fiona", "\"And somebody keeps leaving flowers on our porch. Unsigned. From the Tower planters, I think.\" A pause. \"Maisie puts them in a jar. I am going to find out who.\"", { when: (s) => !KNOWS(s, "fiona_x_porch_flowers") }),
     T("fiona", "\"The flowers still come. Unsigned, from the Tower planters.\" A pause. \"Maisie has run out of jars. I have not run out of patience.\"", { when: (s) => KNOWS(s, "fiona_x_porch_flowers") && !KNOWS(s, "tobias_x_knows_flowers") }),
     T("fiona", "\"The flowers still come. Mr. Crowe still passes.\" A pause. \"I have decided to let him.\"", { when: (s) => KNOWS(s, "tobias_x_knows_flowers") }),
@@ -5425,7 +5455,17 @@ scene("talk_leona_week2", {
     { when: (s) => !!s.flags["met_viktor"], say: "leona", text: "\"Viktor told me a case on Sunday. I told him which rule it broke. Then neither of us said anything for an hour.\" Mild. \"It was a very good hour.\"" },
     Object.assign(LEARN("leona_x_viktor_cases", "leona_like_11"), { when: (s) => !!s.flags["met_viktor"] }),
     Object.assign(FEEL("leona", "viktor", 1, "An hour of agreement over one of his cases"), { when: (s) => !!s.flags["met_viktor"] }),
+    // Roger Ackroyd (chal_leona, 46-isle-challenge.js): empfohlen (leona_book) oder geschuldet (leona_book_owed) (O-035)
+    { when: (s) => !!s.flags.leona_book_owed, say: "leona", text: "\"The Murder of Roger Ackroyd.\" Mild, as if reading it off a form. \"You owe me where you guessed wrong.\"" },
+    { when: (s) => !!s.flags.leona_book && !s.flags.leona_book_owed, say: "leona", text: "\"Have you started Roger Ackroyd? Don't tell me where you are.\" Mild. \"I'll know from your face.\"" },
     { choice: [
+      { text: "\"I trusted the wrong person.\"", when: (s) => !!s.flags.leona_book_owed, steps: [
+        ME("\"I trusted the wrong person.\""),
+        T("leona", "\"Everybody does. That's the book.\" A pause, which on her is warmth. \"Thank you. That's the debt paid. Honestly paid.\""),
+        AFF("leona", 1, "Paid the book debt honestly") ] },
+      { text: "\"I haven't finished it yet.\"", when: (s) => !!s.flags.leona_book_owed, steps: [
+        ME("\"I haven't finished it yet.\""),
+        T("leona", "\"Then don't let anybody tell you anything.\" Even. \"Anybody at all. I'll ask again.\"") ] },
       { text: "\"Which rule did it break?\"", when: (s) => !!s.flags["met_viktor"], steps: [
         ME("\"Which rule did it break?\""),
         T("leona", "\"The first. The criminal must be mentioned early. In his case, the culprit came in on the last page.\" A pause. \"Real life cheats. That is why I prefer novels.\""),

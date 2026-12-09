@@ -1685,6 +1685,14 @@ scene("isle_jessica", {
         LEARN("jessica_like_1", "jessica_like_8"),
         AFF("jessica", 2, "Remembered to ask"),
         { flag: "jessica_game_promised" }
+      ] },
+      // Ashtons Wetteinsatz (chal_ashton, 46-isle-challenge.js: ashton_owed_word) einlösen (erledigt O-035); auch im again-Zweig und am Abend
+      { text: "\"Ashton asked me to tell you he played beautifully. In those words.\"", hint: "A lost bet", when: (s)=>!!s.flags["ashton_owed_word"] && !KNOWS(s, "jessica_x_ashton_watched"), steps: [
+        { say: "rowan", text: "\"Ashton asked me to tell you he played beautifully. In those words.\"" },
+        { say: "jessica", text: "\"Did he say 'beautifully'? Of course he did.\" She does not look toward the grass." },
+        { say: "jessica", text: "\"He plays beautifully until somebody is watching, Mr. Vance. Then he plays to be watched.\" A breath. \"You have paid his bet. You may tell him I received it.\"" },
+        LEARN("jessica_x_ashton_watched"),
+        AFF("jessica", 1, "Paid a debt to the letter")
       ] }
     ] },
     { when: (s)=>!!s.flags["jessica_plain"] || !!s.flags["jessica_cheesy"] || !!s.flags["jessica_ex_known"], say: "jessica", text: "\"They have given me the second floor and the volcano, as threatened. It is very large. So is the room. I have not yet decided about either.\"" },
@@ -1705,6 +1713,15 @@ scene("isle_jessica", {
     { say: "jessica", text: "\"Mr. Vance. Five, now.\"" },
     { text: "The loudspeaker shouts something. She raises one finger from the casket lid, by way of a tally, and puts it down again." },
     { say: "jessica", text: "\"Go and be somewhere cooler. I am quite content. I have a chair and a grievance.\"" },
+    { when: (s)=>!!s.flags["ashton_owed_word"] && !KNOWS(s, "jessica_x_ashton_watched"), choice: [
+      { text: "\"Ashton asked me to tell you he played beautifully. In those words.\"", steps: [
+        { say: "rowan", text: "\"Ashton asked me to tell you he played beautifully. In those words.\"" },
+        { say: "jessica", text: "\"Did he say 'beautifully'? Of course he did.\" The finger stays on the casket lid." },
+        { say: "jessica", text: "\"He plays beautifully until somebody is watching, Mr. Vance. Then he plays to be watched.\" A breath. \"You have paid his bet. You may tell him I received it.\"" },
+        LEARN("jessica_x_ashton_watched"),
+        AFF("jessica", 1, "Paid a debt to the letter") ] },
+      { text: "Leave Ashton's message for another time.", steps: [] }
+    ] },
     CHAL_ASK("jessica", "Leave her to the grievance."),
     { time: 2 }
   ]
@@ -1755,6 +1772,21 @@ scene("isle_ashton", {
         { say: "ashton", text: "\"…Which is precisely the fault you diagnosed on the boat. How tiresome of you to be right at a distance.\"" },
         AFF("ashton", 2, "Remembered the sentence"),
         NOTE("ashton", "Has written Jessica a sentence of eleven words with no rose in it, and has not yet said it.")
+      ] },
+      // Sein Gruß von der Reling (jessica_got_hello, chat_jessica oben): Jessica ließ „nothing“ ausrichten (erledigt O-034)
+      { text: "\"I gave Jessica your hello on the ferry. She said to tell you nothing.\"", hint: "From the ferry", when: (s)=>!!s.flags["jessica_got_hello"] && !KNOWS(s, "ashton_x_nothing_heard"), steps: [
+        { say: "rowan", text: "\"I gave Jessica your hello on the ferry. She said to tell you nothing.\"" },
+        { say: "ashton", text: "\"Nothing?\" The deck stops halfway through being squared. \"Then she heard it. Nothing is what she says when she has heard something.\"" },
+        { say: "ashton", text: "\"Thank you, Vance. You've no idea what you've just carried. Neither have I. I shall think about it all afternoon.\"" },
+        LEARN("ashton_x_nothing_heard"),
+        AFF("ashton", 1, "Brought back her nothing")
+      ] },
+      // Wetteinsatz eingelöst (isle_jessica: jessica_x_ashton_watched)
+      { text: "\"I told her you played beautifully. She says she received it.\"", hint: "Your bet", when: (s)=>KNOWS(s, "jessica_x_ashton_watched") && !KNOWS(s, "ashton_x_received"), steps: [
+        { say: "rowan", text: "\"I told her you played beautifully. She says she received it.\"" },
+        { say: "ashton", text: "\"Received it.\" He tries the words like a wine. \"Not 'liked'. Not 'believed'. Received.\" The rose is straightened again. \"I'll take it. It's more than I sent.\"" },
+        LEARN("ashton_x_received"),
+        AFF("ashton", 1, "Paid the bet in full")
       ] }
     ] },
     { when: (s)=>!s.flags["placement_done"], say: "ashton", text: "\"We all go in at half past one, don't we. A word of advice from a man who talks too much: look at the cards, not the faces. The faces will keep.\"" },

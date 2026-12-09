@@ -21,6 +21,7 @@ Rowan fordert Freddie, die hinter der Bungalow-Reihe im Flachwasser taucht, vor 
 - Mit `flag_freddie_game` (schon auf der Fähre gegen sie gespielt) ist es „Round two“: sie denkt unter Wasser am besten (`freddie_x_thinks_underwater`).
 - Vor dem Duell legt der Tischpreis-Mechanismus Preis und Einsatz fest (Rowan kann sich noch zurückziehen; dann `chal_freddie_no`).
 - Sieg: „Stay there. You won, so you don't have to hold it.“ (Freddie +1, Notiz: verlor vor den Placements gegen Rowan). Niederlage: Rowan muss die Hand aufhalten, wenn sie auftaucht (Freddie +2). Danach `chal_freddie_done`; ein zweites Spiel heute lehnt sie ab („Tomorrow!“) und setzt `chal_freddie_no`.
+- „Loser holds the next thing I bring up“: verliert Rowan, taucht sie eine lange Minute und legt ihm eine Seegurke in die Hand („squirts politely“); gewinnt er, hält sie zwei Seesterne selbst (O-036).
 
 ## Ton
 Sonnig und albern: Freddie ist nass, begeistert und schnell, das Spiel ist ein Vergnügen ohne Gewicht. Sunny als stille Aufsicht im Hintergrund.

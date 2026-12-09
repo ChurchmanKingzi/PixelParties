@@ -80,6 +80,7 @@ Kennenlernen ist **nicht sicher** (`met_rafa` prüfen). Affection bis Tag 26 hö
 **Bisher von niemandem gelesen (Anknüpfungspunkte):** `talk_rafa_club` (Rowan auf dem Kochclub-Blatt: was er essen will, steht dort); `chal_rafa_no` („One game, then the board.“: Revanche nach der Vorbereitung); `wager_isle_rafa_won` (Rowan hat ein Glas rote Soße); `rel_rafa_cas`; das Finale-Gericht im Turniermenü („for when I do it“); die Beichte mit dem Bananenbrot; die Kochbananen im Korb an der Tür.
 
 **Widersprüche, bis zur Klärung umgehen:** (Der frühere Widerspruch „Bibel Tag 4, Code Tag 1“ ist geklärt: Bindung `odalys` ab Tag 1, Mama gibt ihm am ersten Abend die Spüle; der Schäler an Tag 4 ist der nächste Schritt.) Der Fakt `rafa_x_peeler` sagt „second week“, die Zeile „last Thursday“ (Tag 4). Dass Mama den Namen in den Griff ritzt, aber zwei Wochen nicht ausspricht, passt nur, wenn man es als Spur liest: schreiben ja, sagen nein. So weiterschreiben.
+- Mamas Regel ohne Wochenfrist: erst waschen, „all the way down to the pans“; der Schäler kommt am ersten Donnerstag (Tag 4).
 
 ## Beziehungen
 - **Cas:** Zimmer 103; beschreibt, was Rafa kocht, Rafa richtet für den Kommentar an. Rafa bringt ihm Brötchen an den Leuchtturm („the sea doesn't feed you“). Er merkt Cas' Hängenbleiben nicht oder lässt es gelten; beides hilft.

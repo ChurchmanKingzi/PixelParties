@@ -174,9 +174,82 @@ scene("as_season", {
     FEEL("sammy", "ashton", 1, "Argued with me as if I counted"),
     NOTE("sammy", "Thinks the second season of the cartoon with the masked prince is the better one. Ashton's sister Clemmie agrees and drew him a crown."),
     NOTE("ashton", "Lost the argument about the second season to Sammy and his own sister, and has started teaching Sammy how to come into a room."),
+    { run: (s) => { s.vars = s.vars || {}; s.vars.as_season_day = s.day; } },
     { flag: "as_season_done" },
     { time: 15 }
   ]
 });
+
+// 4. as_entrance (erledigt O-068) — Ashton & Sammy, am Tag nach as_season (vars.as_season_day), 18:00–19:30, dieselben Plätze
+//    (90-people.js, Kennung as2). „Tomorrow at six you come through it again“: Sammys erster Auftritt durch die Tür, Ashton gibt
+//    Anweisungen. Rowan klatscht (Sammy +1), gibt eine eigene Anweisung (beide +1) oder schaut nur zu. Setzt as_entrance_done.
+scene("as_entrance", {
+  background: "theatre",
+  steps: [
+    { when: F("as_entrance_done"), end: true },
+    { text: "The Little Theater at six, house lights up. Ashton sits in the third row with a notebook open on his knee and a pencil he is plainly not going to use." },
+    { show: ["ashton", "sammy"] },
+    { say: "ashton", text: "\"Vance! Sit. You're just in time for the entrance. Counts, out. Again. From the top.\"" },
+    { text: "Sammy steps back out into the foyer. The door swings shut behind him, and for a long moment nothing happens at all.", stay: true },
+    { text: "Then the door opens — wide — and Sammy comes through it with his chin up, stops one step inside, and waits, as if the room had been expecting him." },
+    { say: "ashton", text: "\"*Better.* Much better. Now do it without looking at me to see whether it was better.\"" },
+    { say: "sammy", text: "\"Was it better?\" Low and grave. Then, ordinary: \"Sorry. I looked.\"" },
+    { choice: [
+      { text: "Applaud.", steps: [
+        { text: "You clap. It sounds very loud in an empty theater. Sammy goes pink from the collar up and does not, for once, look at Ashton." },
+        { say: "ashton", text: "\"Don't encourage him.\" A pause. \"No. Do. Encourage him. That's rather the point.\"" },
+        AFF("sammy", 1, "Clapped for my entrance") ] },
+      { text: "\"Once more, Sammy. Like you're late for something good.\"", steps: [
+        { say: "rowan", text: "\"Once more, Sammy. Like you're late for something good.\"" },
+        { text: "Sammy goes out again. This time the door opens a little faster, and he is nearly smiling when he stops." },
+        { say: "ashton", text: "\"…Where did you learn that, Vance?\" He writes something down at last. \"I shall be stealing it. With credit, in very small print.\"" },
+        AFF("sammy", 1, "Gave me a note that worked"),
+        AFF("ashton", 1, "Gave a note worth stealing") ] },
+      { text: "Say nothing. Just watch.", steps: [
+        { text: "You watch. Sammy goes out and does it a third time without being asked, and the third time he forgets to look at anybody at all." } ] }
+    ] },
+    { say: "ashton", text: "\"Same time tomorrow, Counts. And afterward the ending. Properly. With notes.\"" },
+    { say: "sammy", text: "\"With notes.\" Low. Then, ordinary: \"I've already got notes. Eleven pages.\"" },
+    FEEL("sammy", "ashton", 1, "Taught me to come into a room"),
+    NOTE("sammy", "Practices coming into the Little Theater at six with Ashton: chin up, door wide, one step inside, as if the room had been waiting."),
+    NOTE("ashton", "Teaches Sammy, at six in the Little Theater, how to come into a room. Calls it improving the theater."),
+    { flag: "as_entrance_done" },
+    { time: 20 }
+  ]
+});
+
+// 5. trixie_cake (erledigt O-048) — Trixies Geburtstag, Tag 10 (Kalender EVX in 93-talk-g3.js: 19:00, Mamas Küche), Ereignis in
+//    commons_kitchen 19:00–21:30, wenn Rowan Trixie kennt. Liest trixie_cake_promised (talk_trixie_week2: „I'll be there.“, Pinky-
+//    Versprechen); setzt trixie_cake_came (gelesen: talk_trixie_week2 ab Tag 11).
+scene("trixie_cake", {
+  background: "commons_kitchen",
+  steps: [
+    { text: "Mama's kitchen after supper, the big lamp on and the windows steamed. On the good plate in the middle of the table sits a round yellow cake with a bee on top: piped stripes, two almond wings and a very determined face." },
+    { show: ["trixie", "odalys", "hedda"] },
+    { text: "Trixie sits at the head of the table in a paper crown, glowing like a lamp. Hedda is drying forks that are already dry, so that she has something to do with her hands." },
+    { when: F("trixie_cake_promised"), say: "trixie", text: "\"Rowan! You came! You *promised*, and you came!\" She holds up her little finger, to show it still works." },
+    { when: (s) => !s.flags["trixie_cake_promised"], say: "trixie", text: "\"Rowan! You came! Nobody even made you!\"" },
+    { say: "odalys", text: "\"Shoes off the bench. Plates from the left. Nobody touches the bee until she says.\"" },
+    { say: "hedda", text: "\"I counted the candles twice. Fire regulations.\"" },
+    { text: "Mama lights them all with one match, which is a trick, and the kitchen sings, badly, at the speed of Mama's spoon." },
+    { say: "trixie", text: "\"I'm wishing. Don't look. Bees can tell when you look.\"" },
+    { choice: [
+      { text: "\"Happy birthday, Trixie.\"", steps: [
+        { say: "rowan", text: "\"Happy birthday, Trixie.\"" },
+        { say: "trixie", text: "\"Thank you!\" Then, in a whisper that carries to the porch: \"I wished something with you in it. I'm not allowed to say what.\"" } ] },
+      { text: "\"Save me a wing.\"", steps: [
+        { say: "rowan", text: "\"Save me a wing.\"" },
+        { say: "trixie", text: "\"A *wing!*\" She looks at the bee, stricken, and then at you, and then decides. \"Okay. One wing. He's got two. He'll manage.\"" } ] }
+    ] },
+    { text: "She blows the candles out in one breath and cuts the bee last, very slowly, so that everybody gets a stripe. Mama puts the first slice in front of you, which nobody argues with." },
+    { flag: "trixie_cake_came" },
+    AFF("trixie", 2, "Came to my birthday cake"),
+    NOTE("trixie", "Had her birthday cake in Mama's kitchen after supper on her birthday: a yellow cake with an almond bee on top. Rowan was there."),
+    { time: 45 }
+  ]
+});
+
+STORY.world.events.push({ id: "ev_trixie_cake", scene: "trixie_cake", at: "commons_kitchen", day: 10, from: "19:00", to: "21:30",
+  when: (s) => !!s.flags["met_trixie"] });
 
 })(defineWorld,defineScene);</script>

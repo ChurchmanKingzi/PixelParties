@@ -463,7 +463,10 @@ TALK("nathan", "bonfire", [
   SAY("nathan", `"And Mama's got a shell, and whoever holds it tells a true story and NOBODY interrupts. Nobody. Not even me. I don't know if I'll survive it."`, { when: BONF_ON }),
   SAY("nathan", `"My voice is gone. I'm whispering. THIS is me whispering."`, { when: NOT(BONF_ON) }),
   NAR(`It is not.`, { when: NOT(BONF_ON) }),
-  SAY("nathan", `"Did you hear my shell story? About my brothers and the canoe? It went on a bit. Mama had to take the shell off me."`, { when: NOT(BONF_ON) }),
+  // bf_stayed_away (bf_wall, 52-bonfire.js): Rowan blieb dem Feuer fern (erledigt O-031)
+  SAY("nathan", `"You weren't THERE. Mama counted heads at the fire and you weren't one. You stayed IN? On FIRE night?" A pause. "That's allowed. I'm just saying I counted too."`, { when: AND(NOT(BONF_ON), F("bf_stayed_away")) }),
+  SAY("nathan", `"Did you hear my shell story? About my brothers and the canoe? It went on a bit. Mama had to take the shell off me."`, { when: AND(NOT(BONF_ON), NF("bf_stayed_away")) }),
+  SAY("nathan", `"So you missed my shell story. About my brothers and the canoe. It went on a bit. Mama had to take the shell off me."`, { when: AND(NOT(BONF_ON), F("bf_stayed_away")) }),
   Object.assign(LEARN("nathan_x_shell_story", "nathan_3"), { when: NOT(BONF_ON) }),
   { choice: [
     OPT(`"Tell me the canoe story."`, [
@@ -474,7 +477,7 @@ TALK("nathan", "bonfire", [
       SAY("nathan", `"Owe is a strong word! Tomi says six. I say a rematch. We've agreed to disagree, loudly, which is how I agree with everybody."`),
       LEARN("nathan_4"),
       NOTE("nathan", "Owes Tomi's betting pool and keeps betting on himself.") ]),
-    OPT(`"Your shell story was a bit much, honestly."`, { when: NOT(BONF_ON), steps: [
+    OPT(`"Your shell story was a bit much, honestly."`, { when: AND(NOT(BONF_ON), NF("bf_stayed_away")), steps: [
       SAY("nathan", `"…Was it?" Instantly anxious. "Everybody laughed. I thought they were laughing WITH." A pause. "They were laughing with, right?"`),
       AFF("nathan", -1, "Said my story was too much") ] }),
     OPT(`"Going to town?"`, { when: NOT(BONF_ON), steps: [
@@ -487,6 +490,7 @@ TALK("nathan", "bonfire", [
 TALK("nathan", "town", [
   SAY("nathan", `"PORT MULLIGAN! A real town! With a rope shop, and a man who sold me a genuine alien tooth for three SC!"`, { when: D(6) }),
   Object.assign(LEARN("nathan_x_alien_tooth"), { when: D(6) }),
+  SAY("nathan", `"Also you skipped the FIRE. I noticed. Mama noticed. The shell noticed." Then, quickly: "The town makes up for it. The town's got a TOOTH."`, { when: AND(D(6), F("bf_stayed_away"), NF("talk_nathan_bonfire_seen")) }),
   SAY("nathan", `"I bought a genuine alien tooth in town yesterday. Three SC. Tomi says it's a shark's. Tomi's never even SEEN a shark."`, { when: NOT(D(6)) }),
   Object.assign(LEARN("nathan_x_alien_tooth"), { when: NOT(D(6)) }),
   NAR(`He holds up a small, gray, very obviously fish-related tooth.`),
@@ -2782,6 +2786,9 @@ TALK("tobias", "evening1", [
   LEARN("tobias_like_7"),
   SAY("tobias", `"Kid in the coat ain't a bad sort." Quietly. "Nobody's to mither him. I've said."`),
   LEARN("tobias_x_protects_sammy", "tobias_2"),
+  // Gefallen aus der Partie auf der Veranda (chal_tobias, 46-isle-challenge.js) (O-035); eingelöst in der Stufe classes
+  SAY("tobias", `"I owe you that favour." He drinks his tea. "Ain't forgot. Just ain't been asked yet."`, { when: F("tobias_owes_favor") }),
+  SAY("tobias", `"And you owe me one." Level. "Ain't calling it in yet. When I do, it won't be nothing daft."`, { when: F("rowan_owes_tobias") }),
   { choice: [
     OPT(`"Said to whom?"`, [
       SAY("tobias", `"Whoever needed telling." He drinks his tea. "Ain't been nobody yet. Early days."`),
@@ -2953,7 +2960,14 @@ TALK("tobias", "classes", [
   SAY("tobias", `"Coach had us stand in a line before we was let near a card." A pause. "She knows how to stand. Ain't hard to tell who's boxed."`, { when: D(3) }),
   SAY("tobias", `"Coach says I hold them cards like I'm going to hit someone." He flexes his scarred knuckles. "Fair."`, { when: NOT(D(3)) }),
   SAY("tobias", `"Rest of it's talking. Lot of talking, in a posh room, by people who've always had a posh room."`),
+  // Rowans Schuld aus chal_tobias (rowan_owes_tobias): Tobias löst sie ein, etwas, das man für einen Kumpel sowieso täte (O-035)
+  SAY("tobias", `"That favour you owe me." He doesn't look round. "Kid in the coat ain't got nobody to sit with at dinner. Sit with him. That's it paid."`, { when: F("rowan_owes_tobias") }),
   { choice: [
+    OPT(`"Consider it paid."`, { when: F("rowan_owes_tobias"), steps: [
+      SAY("tobias", `"Cheers." A nod, short. "He never asked. That's why I did."`),
+      AFF("tobias", 1, "Paid the favor without fuss"),
+      FEEL("sammy", "rowan", 1, "Sat with me at dinner"),
+      NOTE("tobias", "Called in the favor you owed him from the porch game: sit with Sammy at dinner. You did.") ] }),
     OPT(`"You box?"`, { when: NOT(KN("tobias_x_boxing")), steps: [
       SAY("tobias", `"Did. Church club, back home." He touches the bent bridge of his nose, briefly. "This was a bloke called Dean. Good left. Better than mine."`),
       LEARN("tobias_x_boxing", "tobias_like_5"),

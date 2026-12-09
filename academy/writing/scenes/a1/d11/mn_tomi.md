@@ -25,6 +25,7 @@ Tomi verkauft an der Tür Popcorn „friend price“ und macht ein Buch darauf, 
 - „Who's all this for, Tomi?“ (Aff ≥ 4 oder `tomi_x_ground_floor`) → „Tomorrow's a post Friday. Every second Friday, a money order goes to my gran. Harbor counter, half past eight, before the market.“ (`tomi_6`, Notiz, +2, `mn_tomi_gran`); mit `tomi_x_ground_floor` nennt Rowan die Erdgeschosswohnung, Tomi nickt nur. Tag 12 ist also ein Post-Freitag.
 - „Friend price, crook price. Same thing?“ → „Crooks don't write it down. … Both sides.“ Tomi −1, `tomi_dislike_1`, Tomi weiß `rowan_x_called_tomi_crook`, `mn_tomi_crook`; er schweigt bis zum Licht und auf dem Heimweg.
 - Heimweg zu den Commons: „Thirty-one bags. … The Mess man gets a third. I get a third.“; mit `mn_tomi_gran` „That's not public. Public, I price. That, I don't.“ (`tomi_x_public_only`). Tomi wohnt in Bungalow 5: „Night, Wildcard. … You hold a tin all right.“
+- Buch-Frage mit `nm_bet_inya`: „You took Bell at evens at the rings and walked off with twenty. I remember who's lucky.“ … „I adjust.“ (O-030).
 
 ## Ton
 Geschäftsmäßig trocken mit einem warmen Kern; Tomi trägt die Szene mit Buchhalter-Sätzen, das Vertrauen zeigt sich in der Kassette.

@@ -90,6 +90,7 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
   - `bet_gideon`/`bet_inya`, `bf_bet_inya`, `mn_bet` → Rowan hat bei ihm gewettet und bezahlt (`tomi_e1` angestoßen); `talk_tomi_haggle` → Rowan ließ ihn handeln.
   - `umb_ed_steered`/`umb_ed_belt`/`umb_ed_silas`/`umb_ed_ledge` → Ausgang von Eds Expedition, Tomi war Zeuge.
 - **Gesetzt, aber nirgends gelesen (Anknüpfungspunkte):** `mn_tomi_tin`, `chal_tomi_no` (Rowan forderte ihn nicht heraus), `deck_remark_tomi`, `fullname_tomi`, `t8_wynn_tomi` (Wynn weiß von einem gemeinsamen Geschäft).
+- Movie Night: erinnert sich an Rowans Wette auf Inya an den Ringen („I adjust.“).
 
 ## Beziehungen
 - **Livvie:** Partnerin im Rechnen; sie prüft seine Bücher für eine Münze die Seite und macht ihm Preise, die er nie herunterhandelt ("Partner price is the same as the price"). Er würde jeden plattmachen, der sie betrügt; Rowans „Livvie gibt mir Freundespreis“ trifft ihn (`tomi_dislike_6`).

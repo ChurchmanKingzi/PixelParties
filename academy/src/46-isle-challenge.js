@@ -358,8 +358,13 @@ scene("chal_freddie", { steps: CHAL("freddie", {
     { when: (s)=>!!s.flags["flag_freddie_game"], say: "freddie", text: "\"Round two! I've been thinking about your last turn from the boat. Underwater. It's where I think best.\"" },
     Object.assign(LEARN("freddie_x_thinks_underwater"), { when: (s)=>!!s.flags["flag_freddie_game"] }),
     "\"Loser holds the next thing I bring up. Whatever it is. That's not a threat, it's a treat.\"" ] } ],
-  win: [ "\"Oh, you beat me! Good. Fair's fair.\" She is already pulling the goggles down. \"Stay there. You won, so you don't have to hold it.\"" ],
-  lose: [ "\"I WON! With the *sea*!\"", "\"Right. Hold out your hand when I come up. Don't look like that, it might be lovely.\"" ],
+  // „Loser holds the next thing I bring up“ (erledigt O-036): sie taucht in beiden Fällen; was sie heraufholt, hält der Verlierer
+  win: [ "\"Oh, you beat me! Good. Fair's fair.\" She is already pulling the goggles down. \"Stay there. You won, so you don't have to hold it.\"",
+    { text: "She goes under. When she comes up she has a starfish in each hand, and she holds them both herself, beaming, as if she had won after all." },
+    "\"Loser's prize! They're very rough on the bottom. Feel. No — you won. I'll feel for both of us.\"" ],
+  lose: [ "\"I WON! With the *sea*!\"", "\"Right. Hold out your hand when I come up. Don't look like that, it might be lovely.\"",
+    { text: "She goes under and stays under for a long minute by your count, long enough that the lifeguard up the beach takes a step. Then she surfaces and drops something into your palm: a sea cucumber, warm from the shallows, which squirts politely at you." },
+    "\"Isn't he *lovely?* Give him back now, he's got things to do.\" She carries him out to exactly where she found him." ],
   affWin: [1, "Played on the wet sand"], affLose: [2, "Agreed to hold it"],
   again: [ "\"Once is lovely. Twice and I'll miss the big thing down there. Tomorrow!\"" ],
   late: [ "\"Isn't it nearly one-thirty? They're calling all of us at once! Go!\"" ]
@@ -695,6 +700,72 @@ scene("chal_jessica", { steps: CHAL("jessica", {
     Object.assign(LEARN("jessica_like_1"), { when: (s)=>!s.flags["jessica_game_promised"] }),
     NOTE("jessica", "Will play you, she says, at a time and place she sets in writing; not on a lawn.") ] } ]
 }) });
+
+// ── Jessicas schriftliche Einladung (erledigt O-033) ──
+// Versprochen auf dem Rasen („a time and a place, in writing“: isle_jessica → jessica_game_promised, oder chal_jessica oben).
+//   · jessica_card: Tag 2–3 ab 17:00 oder Tag 4 bis 14:00 in Bungalow 7: gravierte Karte unter der Tür (Donnerstag = Tag 4, 16:00,
+//     Terrasse des Spectral Tower). Flag jessica_card_got (gelesen: jessica_tea, jessica_tea_cold, calendar-ui.js).
+//   · jessica_tea: Tag 4, 15:45–17:15 am Spectral Terrace; Tee und eine Partie ohne Einsatz; ab 16:11 „zu spät“. Flag jessica_tea_done.
+//   · jessica_tea_cold: nicht gekommen → Tag 4 ab 19:00 (bis Tag 6) eine zweite Karte unter der Tür.
+const J_PROMISED = (s)=>!!s.flags["jessica_game_promised"] || !!(s.scenesDone || {})["chal_jessica"];
+scene("jessica_card", {
+  background: "commons_room",
+  steps: [
+    { text: "Under the door of bungalow 7, face down on the boards, lies a small white card. It is heavier than a card has any need to be, and its edges are gilded." },
+    { text: "On the front, engraved, a swallow. On the back, in violet ink, in a hand that has been taught:" },
+    { text: "\"Mr. Vance. Thursday, at four o'clock, the terrace of the Spectral Tower. Two chairs, tea, and a game. Be punctual. — J. M.\"" },
+    { when: (s)=>s.day >= 4, think: "Thursday is today. Four o'clock, the Spectral Terrace." },
+    { when: (s)=>s.day < 4, think: "A time and a place, in writing. She said she would." },
+    NOTE("jessica", "Sent an engraved card under the door of bungalow 7: Thursday at four, the Spectral Terrace. Two chairs, tea and a game. Be punctual."),
+    { flag: "jessica_card_got" },
+    { time: 2 }
+  ]
+});
+
+scene("jessica_tea", {
+  steps: [
+    { show: "jessica" },
+    { text: "At the far end of the Spectral Terrace, under the one umbrella that does not flap, two chairs face each other across a small iron table. On it: a teapot, two cups, and a deck, already squared." },
+    { when: (s)=>s.minutes <= 970, say: "jessica", text: "\"Mr. Vance. You are punctual. I had a small wager with myself, and I have won it.\"" },
+    { when: (s)=>s.minutes <= 970, ...AFF("jessica", 1, "Came to tea on time") },
+    { when: (s)=>s.minutes > 970, say: "jessica", text: "\"You are late, Mr. Vance. I have poured the tea twice. The first pot I drank myself, out of spite.\"" },
+    { when: (s)=>s.minutes > 970, ...AFF("jessica", -1, "Came late to tea") },
+    { say: "jessica", text: "\"Sit. The milk is in the little jug. The game is the reason; the tea is the manners. We play for nothing. I find it is the only stake that keeps people honest.\"" },
+    { duel: "jessica_tea", arena: "dueltisch", opponent: "jessica", opponentName: "Jessica Montclair", mustWin: false,
+      onWin: [
+        { say: "jessica", text: "\"Well played.\" She sets her cup down without a sound. \"Not beautifully. Well. I find I prefer it.\"" },
+        AFF("jessica", 1, "Played her well"),
+        NOTE("jessica", "Lost to you over tea on the Spectral Terrace, at the time she had set in writing. 'Not beautifully. Well. I find I prefer it.'") ],
+      onLose: [
+        { say: "jessica", text: "\"Thank you for the game.\" She fills your cup before her own. \"You played to win, and not to be watched. That is rarer on this island than you would think.\"" },
+        AFF("jessica", 1, "Played to win, not to be watched"),
+        NOTE("jessica", "Beat you over tea on the Spectral Terrace, at the time she had set in writing, and poured your cup first.") ] },
+    { say: "jessica", text: "\"Another time, perhaps. I shall send another card.\" The corner of her mouth moves. \"I am fond of the engraver.\"" },
+    { flag: "jessica_tea_done" },
+    { time: 40 }
+  ]
+});
+
+scene("jessica_tea_cold", {
+  background: "commons_room",
+  steps: [
+    { text: "Under the door of bungalow 7 there is a second white card with gilded edges. The swallow on the front is the same. The ink on the back is a shade darker." },
+    { text: "\"Mr. Vance. The tea went cold at a quarter past five. I drank both cups. — J. M.\"" },
+    { think: "Thursday at four. I wasn't there." },
+    AFF("jessica", -1, "Didn't come to tea"),
+    NOTE("jessica", "Waited on the Spectral Terrace with tea and a deck at the time she had set in writing; you did not come. 'I drank both cups.'"),
+    { time: 1 }
+  ]
+});
+
+STORY.world.events.push(
+  { id: "ev_jessica_card", scene: "jessica_card", at: "commons_room",
+    when: (s)=>J_PROMISED(s) && !s.flags["jessica_card_got"] && ((s.day >= 2 && s.day <= 3 && s.minutes >= 1020) || (s.day === 4 && s.minutes < 840)) },
+  { id: "ev_jessica_tea", scene: "jessica_tea", at: "spectral_terrace", day: 4, from: "15:45", to: "17:15",
+    when: (s)=>!!s.flags["jessica_card_got"] && !s.flags["jessica_tea_done"] },
+  { id: "ev_jessica_tea_cold", scene: "jessica_tea_cold", at: "commons_room",
+    when: (s)=>!!s.flags["jessica_card_got"] && !s.flags["jessica_tea_done"] && ((s.day === 4 && s.minutes >= 1140) || (s.day >= 5 && s.day <= 6)) }
+);
 
 // Georgie: ja; Warten ist schlimmer. Hat Rowan auf der Fähre „später“ gesagt, ist jetzt später.
 scene("chal_georgie", { steps: CHAL("georgie", {

@@ -577,7 +577,13 @@ TALK("jessica", "evening1", {
         JE(`"I make of it that she apologized three times and meant it every time." She lays the gold pencil across the workbook. "By Friday the Tower will try to make a mascot of her. Somebody ought to stand in the way."`),
         ME(`"And that's you."`),
         JE(`"There were no other candidates, Mr. Vance. I looked." Not a smile; very nearly one.`),
-        AFF("jessica", 1, "Asked about Georgie, not about me")], { when: MET_("georgie") })
+        AFF("jessica", 1, "Asked about Georgie, not about me")], { when: MET_("georgie") }),
+      // Ashtons Wetteinsatz (ashton_owed_word, O-035), falls nicht schon auf dem Rasen eingelöst
+      OPT(`"Ashton asked me to tell you he played beautifully. In those words."`, [
+        JE(`"Did he say 'beautifully'? Of course he did." The gold pencil goes down. "He plays beautifully until somebody is watching, Mr. Vance. Then he plays to be watched."`),
+        JE(`"You have paid his bet. You may tell him I received it."`),
+        LEARN("jessica_x_ashton_watched"),
+        AFF("jessica", 1, "Paid a debt to the letter")], { when: (s) => !!s.flags.ashton_owed_word && !KNOWS(s, "jessica_x_ashton_watched") })
     ] },
     JE(`"Good night, Mr. Vance. Mind the terrace steps on your way down. They are marble, and they know it."`)
   ],
@@ -1264,6 +1270,15 @@ TALK("ashton", "evening1", {
       OPT(`"Seven courses and no story? Poor little rich boy."`, [
         AS(`"Oh, very good. Sharpen it a little and you can sell it to the Commons." The drawl holds; the rose, for a moment, stops turning. "Most people wait for the second day before they say that one."`),
         AFF("ashton", -1, "Called me a poor little rich boy")]),
+      // Gruß von der Fähre (jessica_got_hello, O-034) und eingelöster Wetteinsatz (ashton_owed_word, O-035), falls nicht schon auf dem Rasen
+      OPT(`"I gave Jessica your hello on the ferry. She said to tell you nothing."`, [
+        AS(`"Nothing?" The rose stops turning. "Then she heard it. Nothing is what she says when she has heard something."`),
+        LEARN("ashton_x_nothing_heard"),
+        AFF("ashton", 1, "Brought back her nothing")], { when: (s) => !!s.flags.jessica_got_hello && !KNOWS(s, "ashton_x_nothing_heard") }),
+      OPT(`"I told her you played beautifully. She says she received it."`, [
+        AS(`"Received it." He tries the words like a wine. "Not 'liked'. Not 'believed'. Received." A small bow to the sea. "I'll take it. It's more than I sent."`),
+        LEARN("ashton_x_received"),
+        AFF("ashton", 1, "Paid the bet in full")], { when: (s) => KNOWS(s, "jessica_x_ashton_watched") && !KNOWS(s, "ashton_x_received") }),
       OPT("Leave him to the sea.", [N("He raises the rose to you, like a glass. The sea goes on, unapplauded.")])
     ] },
     AS(`"Go on, Vance. A quarter to eight tomorrow they hang us all on the wall. I intend to be beautifully surprised by my own number."`)
