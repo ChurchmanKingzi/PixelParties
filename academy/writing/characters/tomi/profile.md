@@ -106,7 +106,7 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CM · commons B5 · Deck „(does not play; he only trades)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (35)
+### Auftritte in erzählten Szenen (37)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 5 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:30 · `placement_call` (spine/mandatory, 6 Zeilen) — Um halb zwei werden alle 38 First-Years gleichzeitig zu den Placements gerufen: drei Runden Schweizer System an zwanzig Tischen in zwei Domes. Rowan spielt am …
@@ -124,7 +124,8 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 - Tag 11 19:05 · `mn_tomi` (character/branch, 19 Zeilen) — Tomi verkauft an der Tür Popcorn „friend price“ und macht ein Buch darauf, wann Marit zum Schweigen gebracht wird. Sitzt Rowan bei ihm, drückt Tomi ihm die Gel…
 - Tag 11 20:00 · `mn_film` (spine/skippable, 5 Zeilen) — Licht aus: ein schwarz-weißer Piratenfilm mit Modellschiff. Marit kommentiert, bis ein Kissen sie trifft (von Rowan oder von Inya), die Rolle springt und Bex b…
 - Tag 16–18 14:30 · `umb_ed_two` (main/skippable, 5 Zeilen) — Ed (mit geborgtem Seil), Tomi (neutral, aber mit Wettbuch) und Trixie (mit Einmachglas) ziehen mit Rowan bei Tag zu Umbra House. Ed findet die mit Gartendraht …
-- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_call2`, `pl_r2_watch`, `pl_call3`, `pl_r3_watch`, `pl_r3_opponents`, `pl_final`, `lounge_first`, `day2_walk`, `or_tour_commons_talks`, `bf_dance`, `umb_pawn`, `nm_lanterns`, `nm_band`, `nm_far_end`, `nm_last_cart`, `freya_open`, `umb_wrist`, `ed_exped1`
+- Tag 23–26 07:30 · `lilia_gossip` (main/skippable, 5 Zeilen) — Am Morgen nach der Rekrutierung redet die Insel von nichts anderem; Tomis Fassung ist an drei Stellen falsch.
+- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_call2`, `pl_r2_watch`, `pl_call3`, `pl_r3_watch`, `pl_r3_opponents`, `pl_final`, `lounge_first`, `day2_walk`, `or_tour_commons_talks`, `bf_dance`, `umb_pawn`, `nm_lanterns`, `nm_band`, `nm_far_end`, `nm_last_cart`, `freya_open`, `umb_wrist`, `ed_exped1`, `lilia_recruit`
 
 ### Kennenlernen (`met_tomi`)
 
@@ -224,6 +225,7 @@ Why the Auxiliary. He signed up for the event-staff track the day he read what i
 - `rowan_x_held_tomis_tin` He held Tomi's cash tin in the dark at movie night and gave it back untouched. — `mn_tomi` (Tag 11, „Neben Tomi im Kino“)
 - `rowan_x_called_tomi_crook` He joked at movie night that Tomi's friend price was a crook's price. — `mn_tomi` (Tag 11, „Neben Tomi im Kino“) [Option „"Friend price, crook price. Same thing?"“]
 - `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her t… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `rowan_x_lilia_offer` The captain came to him herself, alone and on foot, on a weekday evening, and offered him her Captain's Choic… — **sicher** `lilia_recruit` (Tag 22–25, „Captain's Choice: Lilia kommt zur Reihe“)
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minut…]
 - `rowan_x_at_truth_or_dare` He was at Fiona's Truth or Dare by the fire at the east end of the cove. — Freetime tomi [wenn nicht !!s.flags[k]]
 - `sammy_x_fell_over_log` At Fiona's Truth or Dare he fell over a log; he says it was planned. It wasn't, and his ankle is purple. — Freetime tomi [wenn nicht !!s.flags[k] › Option „"Sammy fell over a log."“]
@@ -232,7 +234,7 @@ Why the Auxiliary. He signed up for the event-staff track the day he read what i
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("tomi", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (55):
+- Quellen (56):
   - +1 `meet_tomi` (Tag 1, „Tomi und sein Buch“) „Asked who keeps it honest“ [wenn nicht met_tomi › Option „"You opened a book on me before I'd reached the b…]
   - +1 `meet_tomi` (Tag 1, „Tomi und sein Buch“) „Played along“ [wenn nicht met_tomi › Option „"What are the odds I sit down, out of curiosity?"…]
   - +2 `meet_tomi` (Tag 1, „Tomi und sein Buch“) „Was straight about it“ [wenn nicht met_tomi › Option „"I'm not sure I'm ready to be a market."“]
@@ -261,6 +263,7 @@ Why the Auxiliary. He signed up for the event-staff track the day he read what i
   - +1 `mn_tomi` (Tag 11, „Neben Tomi im Kino“) „Asked what it was really worth“ [Option „"What's it really worth, then?"“]
   - +2 `mn_tomi` (Tag 11, „Neben Tomi im Kino“) „Asked, and listened“ [Option „"Who's all this for, Tomi? The tin."“ › wenn AF(s, "tomi") >= 4 || KNOW…]
   - -1 `mn_tomi` (Tag 11, „Neben Tomi im Kino“) „Called him a crook“ [Option „"Friend price, crook price. Same thing?"“]
+  - +1 `lilia_gossip` (Tag 23–26, „Die Insel redet über Lilia“) „Corrected me to my face, all three“ [Option „"She walked. It's a pick, not a jacket. And she didn't laugh."“]
   - -1 Freetime tomi „Pushed me back to the table“ [wenn nicht !!s.flags[k] › Option „"How did yours go?"“ › Option „"Retired from …]
   - +1 Freetime tomi „Noticed the sleeves“ [wenn nicht !!s.flags[k] › Option „"How did yours go?"“ › Option „"Fresh sleeves…]
   - -1 Freetime tomi „Wanted me to fix the odds“ [wenn nicht !!s.flags[k] › Option „"What's the book on tomorrow?"“ › Option „"Pu…]

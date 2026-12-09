@@ -1738,7 +1738,17 @@
    "text": "She does not watch first-year matches in person: Dom writes her one page on every first-year who plays a ranked game, Kenji tapes the arena stage for her, and the players she wants to remember go onto index cards in her jacket pocket.",
    "deep": false,
    "how": "Dom or Kenji mentions the sheets and the tapes; after the recruitment she quotes a turn of Rowan's she never saw played.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "lilia_recruit",
+     "file": "55e-captains-choice.js",
+     "day": 22,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rekrutierung, Fassungen Cup (Kenjis Bänder) und Ranked (Doms Seite)",
+     "note": "k67: Spielgestalter 9.12.2026, Captain's Choice Pflicht vor Tag 26 (Bibel lilia_e1)"
+    }
+   ]
   },
   "lilia_4": {
    "who": "lilia",
@@ -1824,6 +1834,15 @@
      "how": "told",
      "learner": "rowan",
      "note": "Bex: zweihundertsechs Interviews, dasselbe Lächeln"
+    },
+    {
+     "scene": "lilia_recruit",
+     "file": "55e-captains-choice.js",
+     "day": 22,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Rekrutierung (Pflicht, Tag 22–25 abends): das Lächeln vom Poster, die Augen spielen nicht mit",
+     "note": "k67: Spielgestalter 9.12.2026, Captain's Choice Pflicht vor Tag 26 (Bibel lilia_e1)"
     }
    ]
   },
@@ -1906,7 +1925,17 @@
    "text": "Honest answers to her one precise question",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "lilia_recruit",
+     "file": "55e-captains-choice.js",
+     "day": 22,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Rekrutierung, ehrliche Antwort auf ihre Frage („Good.“)",
+     "note": "k67: Spielgestalter 9.12.2026, Captain's Choice Pflicht vor Tag 26 (Bibel lilia_e1)"
+    }
+   ]
   },
   "lilia_like_7": {
    "who": "lilia",
@@ -1962,7 +1991,17 @@
    "text": "Excuses about luck",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "lilia_recruit",
+     "file": "55e-captains-choice.js",
+     "day": 22,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "Rekrutierung, Antwort „Nerves. And the draw was bad.“",
+     "note": "k67: Spielgestalter 9.12.2026, Captain's Choice Pflicht vor Tag 26 (Bibel lilia_e1)"
+    }
+   ]
   },
   "lilia_dislike_4": {
    "who": "lilia",
@@ -2042,7 +2081,17 @@
    "text": "a quiet 'Good.' when someone surprises her; it belongs to the real face, and the smile drops for it",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "lilia_recruit",
+     "file": "55e-captains-choice.js",
+     "day": 22,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Rekrutierung, ehrliche Antwort: das Lächeln fällt für das eine Wort",
+     "note": "k67: Spielgestalter 9.12.2026, Captain's Choice Pflicht vor Tag 26 (Bibel lilia_e1)"
+    }
+   ]
   },
   "lilia_deck": {
    "who": "lilia",
@@ -100677,6 +100726,15 @@
      "how": "told",
      "learner": "rowan",
      "cond": "Tag 3"
+    },
+    {
+     "scene": "bt_induction",
+     "file": "55e-captains-choice.js",
+     "day": 23,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Aufnahme, Option „What are the laps for, Coach?“",
+     "note": "k67: Spielgestalter 9.12.2026, Captain's Choice Pflicht vor Tag 26 (Bibel lilia_e1)"
     }
    ],
    "added_by": "k12"
@@ -101054,6 +101112,15 @@
      "how": "told",
      "learner": "rowan",
      "cond": "Option „Then challenge him for it.“"
+    },
+    {
+     "scene": "bt_induction",
+     "file": "55e-captains-choice.js",
+     "day": 23,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Aufnahme: Saoirse über Priyas dreimal abgelehnte Sitz-Forderung",
+     "note": "k67: Spielgestalter 9.12.2026, Captain's Choice Pflicht vor Tag 26 (Bibel lilia_e1)"
     }
    ],
    "added_by": "k12"
@@ -110260,6 +110327,196 @@
     }
    ],
    "added_by": "k66-week2"
+  },
+  "lilia_x_sent_for_sheets": {
+   "who": "lilia",
+   "cat": "event",
+   "text": "Before she came for Rowan, the captain sent down to the registrar for every one of his game sheets; Zeynep copied them herself.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "lilia_herald",
+     "file": "55e-captains-choice.js",
+     "day": 22,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Morgen des Rekrutierungstags (Tag 22–24), 07:30–13:00 auf dem Campus: Zeynep sagt es ihm als Vorschrift",
+     "note": "k67: Spielgestalter 9.12.2026, Captain's Choice Pflicht vor Tag 26 (Bibel lilia_e1)"
+    }
+   ],
+   "added_by": "k67-captains-choice"
+  },
+  "lilia_x_captains_choice": {
+   "who": "lilia",
+   "cat": "trait",
+   "text": "The captain has one pick a year that does not go through tryouts, Captain's Choice. She had never used it until she used it on Rowan.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "lilia_recruit",
+     "file": "55e-captains-choice.js",
+     "day": 22,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rekrutierung, das Angebot (auf jedem Pfad)",
+     "note": "k67: Spielgestalter 9.12.2026, Captain's Choice Pflicht vor Tag 26 (Bibel lilia_e1)"
+    }
+   ],
+   "added_by": "k67-captains-choice"
+  },
+  "lilia_x_why_rowan": {
+   "who": "lilia",
+   "cat": "opinion",
+   "text": "She picked Rowan because she does not know how he will play next week; everybody else, she says, she does.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "lilia_recruit",
+     "file": "55e-captains-choice.js",
+     "day": 22,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rekrutierung, Option „Why me?“",
+     "note": "k67: Spielgestalter 9.12.2026, Captain's Choice Pflicht vor Tag 26 (Bibel lilia_e1)"
+    }
+   ],
+   "added_by": "k67-captains-choice"
+  },
+  "lilia_x_reads_margins": {
+   "who": "lilia",
+   "cat": "habit",
+   "text": "She reads what nobody reads on a game sheet: the margins, where Ms. Kirishima writes down the time of every turn.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "lilia_recruit",
+     "file": "55e-captains-choice.js",
+     "day": 22,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rekrutierung, Fassung ohne vorherigen Auslöser oder Ladder Top 30: die Zeit des ersten Zugs am Feature-Tisch",
+     "note": "k67: Spielgestalter 9.12.2026, Captain's Choice Pflicht vor Tag 26 (Bibel lilia_e1)"
+    }
+   ],
+   "added_by": "k67-captains-choice"
+  },
+  "rowan_x_lilia_offer": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "text": "The captain came to him herself, alone and on foot, on a weekday evening, and offered him her Captain's Choice: a seat on the Battle Team outside the tryouts.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "lilia_recruit",
+     "file": "55e-captains-choice.js",
+     "day": 22,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Rekrutierung (auf jedem Pfad; Zeugen: die Reihe, Bex, Keoni)",
+     "note": "k67: Spielgestalter 9.12.2026, Captain's Choice Pflicht vor Tag 26 (Bibel lilia_e1)"
+    }
+   ],
+   "added_by": "k67-captains-choice"
+  },
+  "rowan_x_told_lilia_fear": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "text": "Asked by the captain what he had been afraid of at the table, he told her the truth: being watched, and getting it wrong where people could see.",
+   "deep": true,
+   "how": "",
+   "sources": [
+    {
+     "scene": "lilia_recruit",
+     "file": "55e-captains-choice.js",
+     "day": 22,
+     "how": "told",
+     "learner": "lilia",
+     "cond": "Rekrutierung, ehrliche Antwort (Flag lilia_e1_done)",
+     "note": "k67: Spielgestalter 9.12.2026, Captain's Choice Pflicht vor Tag 26 (Bibel lilia_e1)"
+    }
+   ],
+   "added_by": "k67-captains-choice"
+  },
+  "rowan_x_captains_pick": {
+   "who": "rowan",
+   "cat": "about_rowan",
+   "text": "He is on the Battle Team as the captain's pick; Coach Delgado pinned the team pin on him herself, crooked, and he left it.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bt_induction",
+     "file": "55e-captains-choice.js",
+     "day": 23,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Aufnahme beim Training (Pflicht, Tag nach der Rekrutierung; Zeugen: Team und Rox)",
+     "note": "k67: Spielgestalter 9.12.2026, Captain's Choice Pflicht vor Tag 26 (Bibel lilia_e1)"
+    }
+   ],
+   "added_by": "k67-captains-choice"
+  },
+  "willas_x_made_sure": {
+   "who": "willas",
+   "cat": "event",
+   "text": "When Rowan did not turn up to his first practice on his own, Willas came and fetched him: 'She said you'd come. I said I'd make sure.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bt_ind_fetch",
+     "file": "55e-captains-choice.js",
+     "day": 23,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Aufnahme: Rowan ist um 15:15 nicht in der Arena, Willas holt ihn",
+     "note": "k67: Spielgestalter 9.12.2026, Captain's Choice Pflicht vor Tag 26 (Bibel lilia_e1)"
+    }
+   ],
+   "added_by": "k67-captains-choice"
+  },
+  "dom_x_page_on_rowan": {
+   "who": "dom",
+   "cat": "plan",
+   "text": "He has a one-page sheet on Rowan, as on every first-year who plays a ranked game, and wants it to be two pages within the week.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "bt_induction",
+     "file": "55e-captains-choice.js",
+     "day": 23,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Aufnahme beim Training (auf jedem Pfad)",
+     "note": "k67: Spielgestalter 9.12.2026, Captain's Choice Pflicht vor Tag 26 (Bibel lilia_e1)"
+    }
+   ],
+   "added_by": "k67-captains-choice"
+  },
+  "lilia_x_saoirse_rates_you": {
+   "who": "lilia",
+   "cat": "relation",
+   "text": "She heard about Rowan from Saoirse, who talked about him on the phone to her every night while she was away. 'Saoirse doesn't rate people. She rates you.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "lilia_recruit",
+     "file": "55e-captains-choice.js",
+     "day": 22,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rekrutierung (auf jedem Pfad); ohne met_saoirse mit dem Telefon-Satz",
+     "note": "k67: Spielgestalter 9.12.2026, Captain's Choice Pflicht vor Tag 26 (Bibel lilia_e1)"
+    }
+   ],
+   "added_by": "k67-captains-choice"
   },
   "ines_x_lisbon_card": {
    "who": "ines",

@@ -87,6 +87,6 @@ Großes Spektakel, liebevoll und mit Witz. Jedes Teammitglied bekommt einen klar
 **Figuren (Anzahl Redezeilen):** gani (9), rox (6), nathan (5), saoirse (5), willas (5), gideon (4), inya (4), magnus (4), dom (3), kenji (1), zeynep (1), priya (0)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `bt_practice_seen` → Logik in 51c-bt-practice.js
+- `bt_practice_seen` → `bt_induction` (Tag 23–26, „Aufnahme ins Battle Team“), Logik in 51c-bt-practice.js
 - weiß `saoirse_x_lilia_best_friend` („She calls Lilia Mann, the captain, her best friend ('the poor thing').“) → Freetime saoirse
 <!-- GEN:END -->

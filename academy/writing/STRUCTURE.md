@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 337 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 1 · main/optional 24 · main/skippable 26 · side/branch 13 · side/mandatory 6 · side/optional 39 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 341 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 24 · main/skippable 28 · side/branch 13 · side/mandatory 6 · side/optional 39 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -717,6 +717,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 12:30 [Zettel an Bungalow 7](scenes/a1/d21/sunny_notes.md) `side` `optional` — Vier Zettel von Sunny an der Tür von Bungalow 7 („Not worried. Counting.“, eine große Eins). Nathan liest sie alle vor und legt eine ROMANCE-Seite an.
 - 13:30 [Die verpasste Matinee](scenes/a1/d21/marit_matinee_missed.md) `side` `optional` — Rowan hat die Matinee verpasst. Cas hat den Stranger vom Blatt gelesen; Marit sagt es ihm in der großen Stimme und meint es in der kleinen.
+### Tag 22–24 (frei im Zeitraum)
+
+- 07:30 [Der Herold: Die Kapitänin kommt](scenes/a1/d22/lilia_herald.md) `main` `skippable` — Am Morgen des Rekrutierungstags erzählt Zeynep, die Kapitänin habe alle Game Sheets von Rowan angefordert; Willas sagt im Vorbeigehen: „She's coming to look at you. Don't be weird about it.“
 ### Tag 22
 
 **Bewegung III „Inside“**
@@ -726,6 +729,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 22–25 (frei im Zeitraum)
 
 - 16:45 [Driftwood Cove: Baylee schwimmt, zweite Tauchstunde](scenes/a1/d22/sunny_cove.md) `side` `optional` — Baylee schwimmt zwölf Sekunden allein (Bibel `sunny_e2`). Danach zweite Tauchstunde: Druckausgleich und Flossen, auf fünf Meter. Rowan holt sich einen Sonnenbrand.
+- 18:30 [Captain's Choice: Lilia kommt zur Reihe](scenes/a1/d22/lilia_recruit.md) `main` `mandatory` — Lilias erster Auftritt und der größte von Akt 1: Sie kommt allein zur Commons-Reihe (oder dorthin, wo Rowan ist), die Insel verstummt vor ihr. Sie nennt die eine Sache, die sie hergebracht hat, fragt „What were you afraid of?“ und bietet ihm ihre Captain's Choice an.
 ### Tag 22
 
 **Bewegung III „Inside“**
@@ -741,10 +745,22 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung III „Inside“**
 
 - 07:00 [Nathan erzählt von der Geisterwache](scenes/a1/d23/umb_gw_tell.md) `main` `branch` — Wer die Geisterwache verpasst hat, bekommt sie am Morgen von Nathan nachgespielt: das Licht, Sammys Satz, Tavitas tiefe Stimme („Ghosts don't need matches.“) und die nie gebrauchte Pfanne.
+### Tag 23–26 (frei im Zeitraum)
+
+- 07:30 [Die Insel redet über Lilia](scenes/a1/d23/lilia_gossip.md) `main` `skippable` — Am Morgen nach der Rekrutierung redet die Insel von nichts anderem; Tomis Fassung ist an drei Stellen falsch.
+### Tag 23
+
+**Bewegung III „Inside“**
+
 - 07:30 [Somebody's ghost owes me a night's sleep](scenes/a1/d23/umb_gw_tavita.md) `main` `branch` — Nach Fassung B geht Tavita am Morgen mit seinem Kaffee an Rowan vorbei, ohne stehen zu bleiben: „Somebody's ghost owes me a night's sleep.“
 ### Tag 23–25 (frei im Zeitraum)
 
 - 11:00 [Zu viel](scenes/a1/d23/sunny_hold.md) `side` `optional` — Es wird zu viel: Sunny ist überall. Rowan spricht es an; sie sagt „I don't do ‚later‘“ und deutet an, warum sie festhält. Danach neue Regeln: morgens und abends zählen, dazwischen „allowed out of my sight“.
+### Tag 23–26 (frei im Zeitraum)
+
+- 14:40 [Aufnahme ins Battle Team](scenes/a1/d23/bt_induction.md) `main` `mandatory` — Am Nachmittag nach der Rekrutierung wird Rowan in der Great Arena ins Battle Team aufgenommen; kommt er nicht von selbst, holt Willas ihn („She said you'd come. I said I'd make sure.“). Rox steckt ihm die Nadel schief an, das Team reagiert, Lilia kommt die letzten Minuten herein und sagt einen Satz.
+### Tag 23–25 (frei im Zeitraum)
+
 - 16:00 [Cliff Path und Hot Springs](scenes/a1/d23/sunny_springs.md) `side` `optional` — Lauf auf dem Cliff Path mit aufgeschürftem Knie, dann die Hot Springs: ihre Beine auf seinem Schoß, höchstens ein Kuss. Rowan zählt sie zurück: „Two. You forgot yourself.“
 ### Tag 23
 

@@ -690,6 +690,14 @@ Je nach Wahl:
 
 Nicht aufgeklärt: wer die Tür 9 berührt und die Scharniere ölt (Silas, `umb_door`), was dahinter ist. Kein Spuk: alles hat eine menschliche Erklärung (Viktor sucht, Silas ölt). Rowan betritt das Haus in Bewegung III nur dieses eine Mal (F1).
 
+### Tag 22–24, 07:30 — Der Herold: Die Kapitänin kommt (`lilia_herald`, überspringbar)
+
+Am Morgen des Rekrutierungstags erzählt Zeynep, die Kapitänin habe alle Game Sheets von Rowan angefordert; Willas sagt im Vorbeigehen: „She's coming to look at you. Don't be weird about it.“
+
+Festgelegt:
+- Rekrutierungstag = max(22, Auslösetag + 1) mit `lilia_due` (Cup-Sieg `freshman_cup_won`, Ranked-Sieg gegen Dom/Kenji/Saoirse/Willas, Top 30 ab Tag 21); ohne Auslöser Tag 24 (Captain's Choice auf Grund der Sheets).
+- Höchstens zwei Herold-Beats; niemand weiß, wann sie kommt.
+
 ### Tag 22, 13:00 — Nathan ruft zur Geisterwache (`umb_gw_invite`, überspringbar)
 
 Montag, Tag 22: Nathan kommt mit einer Bratpfanne angerannt: „GHOST WATCH. Tonight. The Quad. Ten o'clock.“ Leute hätten nachts ein Licht in Umbra House gesehen, und die Bauarbeiter gingen um drei.
@@ -709,6 +717,17 @@ Festgelegt:
 - „I'll keep watch for you.“ → "Behind the observatory, then. Half past nine." → `umb_gw_b` (Fassung B, `umb_ghost_inside`).
 - „I'm going with Nathan.“ → "Then wave." (Fassung A). „Don't go tonight.“ → "They'll see a light. Lights are cheap."
 - Kanon: Viktor ist in der Nacht von Tag 22 auf jedem Pfad im Haus; das wandernde Licht der Geisterwache ist seine Lampe.
+
+### Tag 22–25, 18:30 — Captain's Choice: Lilia kommt zur Reihe (`lilia_recruit`, Pflicht)
+
+Lilias erster Auftritt und der größte von Akt 1: Sie kommt allein zur Commons-Reihe (oder dorthin, wo Rowan ist), die Insel verstummt vor ihr. Sie nennt die eine Sache, die sie hergebracht hat, fragt „What were you afraid of?“ und bietet ihm ihre Captain's Choice an.
+
+Festgelegt:
+- Pflicht vor der Nacht von Tag 26 (Spielgestalter 9.12.2026); Lilia war Woche 1–3 nicht auf der Insel (Ausland, Pro-League-Tour), zurück Sonntagnacht Tag 21.
+- Sie hat von Rowan durch Saoirse gehört: „Saoirse doesn't rate people. She rates you.“ (Bibel `saoirse.rowanFan`).
+- Begründung je nach Auslöser (Cup, Ranked-Sieg, Top 30, sonst die Sheets); ehrliche Antwort auf ihre Frage → `lilia_e1_done` und ihr „Good.“
+- Setzt `lilia_met`, `lilia_recruited`; Angebot: „I get one pick a year that doesn't go through tryouts. Captain's Choice. I've never used it.“
+- Hedda zählt laut „Two full years at line one.“; Pippa, Bex, Tomi reagieren; Saoirse auf der Reling.
 
 ### Tag 22, 21:30 — Wache unter dem Baum, während der Quad zusieht (`umb_ghost_inside`, Verzweigung)
 
@@ -754,6 +773,13 @@ Festgelegt:
 - Tag 23, 07:00–11:00 in den Commons, wenn Rowan weder auf dem Quad noch in Fassung B dabei war.
 - Rowan lernt `nathan_x_ghost_watch` und `tavita_x_ghost_matches` aus zweiter Hand; `umb_gw_told`.
 
+### Tag 23–26, 07:30 — Die Insel redet über Lilia (`lilia_gossip`, überspringbar)
+
+Am Morgen nach der Rekrutierung redet die Insel von nichts anderem; Tomis Fassung ist an drei Stellen falsch.
+
+Festgelegt:
+- Läuft am Morgen nach `lilia_recruit`.
+
 ### Tag 23, 07:30 — Somebody's ghost owes me a night's sleep (`umb_gw_tavita`, Verzweigung)
 
 Nach Fassung B geht Tavita am Morgen mit seinem Kaffee an Rowan vorbei, ohne stehen zu bleiben: „Somebody's ghost owes me a night's sleep.“
@@ -761,6 +787,15 @@ Nach Fassung B geht Tavita am Morgen mit seinem Kaffee an Rowan vorbei, ohne ste
 Festgelegt:
 - Tag 23, 07:30–12:00 in den Commons oder auf dem Quad, nur mit `umb_ghost_was_us`; `umb_gw_tavita_done`.
 - Tavita ahnt (ohne es auszusprechen), dass Rowan mit dem Licht zu tun hatte; er meldet nichts.
+
+### Tag 23–26, 14:40 — Aufnahme ins Battle Team (`bt_induction`, Pflicht)
+
+Am Nachmittag nach der Rekrutierung wird Rowan in der Great Arena ins Battle Team aufgenommen; kommt er nicht von selbst, holt Willas ihn („She said you'd come. I said I'd make sure.“). Rox steckt ihm die Nadel schief an, das Team reagiert, Lilia kommt die letzten Minuten herein und sagt einen Satz.
+
+Festgelegt:
+- Pflicht; setzt `team_pick`: ab hier ist Rowan im Battle Team (Grund, warum der Visitor ihn in jedem Lauf für wertvoll hält).
+- Reaktionen: Willas grummelig froh, Dom kühl und neugierig, Priya korrekt und verletzt, Kenji zählt seine Spiele, Saoirse amüsiert.
+- Lilias Satz hängt von `lilia_e1_done` ab.
 
 ### Tag 23, 18:45 — Die Bö und das nasse Tagebuch (`umb_storm`, überspringbar)
 
