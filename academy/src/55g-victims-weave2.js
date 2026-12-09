@@ -23,11 +23,13 @@
 //     · inya_gid_terraces (Ereignis pp_inya_gid_terraces, Tag 15–17, 16:00–18:00, Campus): Inya ab Friendly oder Route holt Rowan zu
 //       einem Übungsspiel auf die Duel Terraces. Gideon: der Pfad hinter dem Leuchtturm, „summers here“.
 //     · inya_gid_bday (Ereignis pp_inya_gid_bday, Tag 18, 16:00–18:30, Campus, nur Inya-Route): Inya flieht vor ihrem Geburtstag
-//       (Kuchen um sieben in Mamas Küche, 93-talk-g1.js/93-talk-g3.js); Gideon gratuliert über den Quad: „I read it.“
+//       (Kuchen um sieben in Mamas Küche, 93-talk-g1.js/93-talk-g3.js; die Kuchenszene selbst: inya_bday_cake/inya_bday_walk in
+//       55i-inya-pippa.js); Gideon gratuliert über den Quad: „I read it.“
 //     · inya_gid_lunch (Ereignis pp_inya_gid_lunch, Tag 23–25, 12:00–13:30, Campus): Route oder Inya ab Friend. Mittag in der Mess;
 //       Gideon über ihre Hand am Bleistift und eine Organisatorin auf dem Festland. Fehlgriff: ihn danach fragen (Inya −2).
 //     Flags: inya_gid_terraces_done, inya_gid_bday_done, inya_gid_lunch_done; Wahl in vars.inya_gid_t / inya_gid_b / inya_gid_l
-//       (step/stand/ask/quiet). Gelesen: knows_inya_name (Bibel, Freshman-Cup-Liste Tag 19; im Code noch nicht gesetzt): nur Rowans Gedanke.
+//       (step/stand/ask/quiet). Gelesen: knows_inya_name (Bibel, Freshman-Cup-Liste Tag 19; im Code noch nicht gesetzt) und
+//       inya_told_rowan (sie hat es ihm am Abend ihres Geburtstags selbst gesagt, inya_bday_walk in 55i): nur Rowans Gedanke.
 //   MARIT → CAS: Cas steht auf der Route in Probe (Tag 14–18) und Matinee (Tag 21) neben ihr (42c-marit-play.js); dazu lilia_gossip
 //     (55e-captains-choice.js, Tag 23–26): Cas erzählt die Rekrutierung als Sendung für Marit.
 // Alle Ereignisse warten, solange ein anderes fällig ist oder in der nächsten Stunde ansteht (QUIET, wie 55f-saoirse-fan.js).
@@ -252,7 +254,8 @@ scene("pippa_tower_walk", { steps: [
 ] });
 
 // ═══════════════ Inya · Gideon misst (Tag 15–17, Duel Terraces) ═══════════════
-const KNOWN = F("knows_inya_name");
+const TOLD = F("inya_told_rowan");
+const KNOWN = OR(F("knows_inya_name"), TOLD);
 scene("inya_gid_terraces", { steps: [
   { show: "inya" },
   N("Inya arrives at a fast walk with her deck box under one arm and a carrot in the other hand, already halfway into the sentence."),
@@ -407,7 +410,8 @@ scene("inya_gid_lunch", { steps: [
   SAY("inya", "\"Lots of people hold pencils, Pryce.\""),
   SAY("gideon", "\"So they do.\" He seems pleased with the answer, as if it had come out to the right sum."),
   IF(NOT(KNOWN), TH("Whatever that was, it wasn't about pencils.")),
-  IF(KNOWN, TH("Kaboom, Inya. Printed on the arena doors. He's known for weeks, and he's been saying it to her a word at a time.")),
+  IF(AND(KNOWN, NOT(TOLD)), TH("Kaboom, Inya. Printed on the arena doors. He's known for weeks, and he's been saying it to her a word at a time.")),
+  IF(TOLD, TH("Kaboom. She told me herself, on the boardwalk, before the doors did. He's known for weeks, and he's been saying it to her a word at a time.")),
   { choice: [
     OPT("\"You're in her light, Gideon.\"", [
       SET("inya_gid_l", "step"),

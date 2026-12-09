@@ -3048,7 +3048,9 @@ POOL.pippa = [
   { w: AND(AMB("victoria", "lobby"), MT("victoria")), t: "\"Victoria's in the Rare Hall lobby until two, on the bench by the window. It's on today's card. She likes it when people come by at the time on the card.\"" },
   { w: AND(EVE, (s) => s.minutes < 1140), t: "\"Golden hour's coming. About six. Everything goes warm and forgiving. Stand anywhere near the west side of anything and you'll look like somebody's memory.\"" },
   { w: NOON, t: "\"Midday light's the worst. Flat, everywhere at once, no shadows to hide in. I take pictures of hands at midday. Hands don't mind.\"" },
-  { w: FROM(8), t: "\"The darkroom's booked by second-years most nights. I've got rolls in a shoebox under the bed waiting their turn. They're very patient. I'm not.\"" },
+  { w: AND(FROM(8), NF("pippa_own_darkroom")), t: "\"The darkroom's booked by second-years most nights. I've got rolls in a shoebox under the bed waiting their turn. They're very patient. I'm not.\"" },
+  // eigene Dunkelkammer im alten Zählerraum (pippa_meter_room, 55i-inya-pippa.js)
+  { w: F("pippa_own_darkroom"), t: "\"The new room works! Two rolls last night and nobody knocked. The tap only does the brown thing on Mondays now. I think it misses Mr. Grieve.\"" },
   { w: FROM(3), t: (s) => "\"Saw you on the board this morning! Well. Your name. " + (RW(s) ? "It's up in the bit where people stop and point." : "It's in the bit where people are still deciding.") + " That's a better picture than it sounds.\"" },
   { t: "\"Rowan! Don't move — no, it's fine, I've got that one already.\"" }
 ];

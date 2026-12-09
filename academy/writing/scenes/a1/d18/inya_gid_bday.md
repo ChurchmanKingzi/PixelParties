@@ -25,7 +25,7 @@ Auf Inyas Route flieht Inya vor ihrem Geburtstag über den Quad. Gideon gratulie
 Gestört-festlich; Inya stachlig, Gideon samtig-unangenehm.
 
 ## Offene Fäden
-- Die Kuchenszene um sieben in Mamas Küche ist noch ungeschrieben.
+- Die Kuchenszene um sieben ist `inya_bday_cake`, der Abend danach `inya_bday_walk` (beide 55i-inya-pippa.js); sie lesen `inya_gid_bday_done` (eingeladen, aber nicht gekommen: Inya −1 auf dem Boardwalk).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
