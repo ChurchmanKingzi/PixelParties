@@ -17,7 +17,7 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
 - **Bauernsprüche, aber selbst gemacht, keine Kalenderweisheiten.** Beleg: „Calves don't stand first go either.“, „Good animal, though.“, „Rope's rope.“
 - **Er unterbricht nie und wird nie laut.** Großbuchstaben und Ausrufezeichen kommen bei ihm nicht vor.
 - **Tic, selten:** Er entschuldigt sich, wenn jemand ANDERES in ihn hineinläuft. Beleg (Bibel): „Was that your foot? Didn't feel it. Sorry.“ Bisher nirgends im Code benutzt. Höchstens einmal je Szene, gut für Menschenmengen (Board, Supper, Markt).
-- **Anrede:** Er nennt Rowan fast nie beim Namen. Wenn doch, ist es ein Ereignis und steht allein („…Rowan.“). Andere nennt er „fella“, „the kid“, Mama „Mama“. Die Bibel setzt bei Nathan den Spitznamen „Big Guy“ für Baylee; der Code nutzt ihn nicht.
+- **Anrede:** Er nennt Rowan fast nie beim Namen. Wenn doch, ist es ein Ereignis und steht allein („…Rowan.“). Andere nennt er „fella“, „the kid“, Mama „Mama“. Nathan nennt ihn beim Namen (kein Spitzname).
 - **Was er NIE sagt:** ein böses Wort über jemanden, der kleiner ist; einen Witz über die Größe anderer; den Betrag auf seiner Hand laut; etwas über Kampf oder Kraft (`baylee_9`). Lügen tut er nicht, aber er lässt weg („Dad put it by.“).
 
 ## Dialogproben

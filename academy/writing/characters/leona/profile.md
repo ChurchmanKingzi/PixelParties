@@ -92,6 +92,7 @@ Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist
   - Platz an der Tür; samstags ab neun am Fenstertisch im Café Cantrip.
   - Nachmittags das Logbuch im Leuchtturm auf Mulligan Point („all quiet“, „dolphins, nine“; sie liest der Reihe nach, steht bei 1962).
   - Abends die Ecke für Lokalgeschichte in der Bibliothek.
+  - **Tagesplan (entschieden, Spielgestalter 9.12.2026; Bibel `schedule` = Code `amb_leona`):** Jeder Ort dient dem Auftrag, jeder hat eine harmlose Ausrede. Vormittags Café Cantrip, Fenstertisch oben an der Main Street (sieht die Karren vom Hafen und wer in die Kartenläden geht: wer kauft seltsame Karten?; Ausrede: Tee und Detektivroman). Mittags Unterricht (Deckung). Nachmittags Leuchtturm Mulligan Point (einziger Blick über Bucht, Boote und Ostklippen; das Logbuch ist eine Chronik der Insel; Ausrede: „a locked-room mystery with a view“). Abends Bibliothek, Ecke für Lokalgeschichte (alte Pläne, Stollen, Ruinen; Ausrede: das Krimiregal). Am Wochenende nachmittags statt Leuchtturm der Lesesaal des Kartenarchivs (alte Kaufbücher; Ausrede: Templating-Rahmen; Tariq misstraut ihr ab Tag 12). Nachts Bungalow 4. Ins Design Lab nur, wenn der Kurs es verlangt (`leona_5`).
   - Placements: schlug Dmitri, verlor gegen Sunny. Woche 1 zwei Plätze runter („consistent“).
   - Deck: Borrowed Brilliance (Enigma und Lilly).
 - **Entscheidungs-Flags, die gelesen werden sollten (bisher ungelesen):**

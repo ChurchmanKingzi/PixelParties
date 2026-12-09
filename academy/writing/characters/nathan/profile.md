@@ -16,7 +16,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - **Die stille Kehrseite:** Ein- bis zweimal je Szene höchstens wird er leise, und der Text sagt es ausdrücklich („Quieter than you've ever heard him.“, „at about half his usual volume“). Das ist sein stärkstes Mittel und darf nicht abgenutzt werden. Beleg: „He can't help being big. Don't. He hears it all the time.“
 - **Tic, selten:** „No offense“, immer NACH der Beleidigung, nie davor, höchstens einmal je Szene. Beleg: „And that one's Gideon. I put him under the bed. No offense to Gideon.“
 - **Wörtlich und ohne Ironie.** Sarkasmus versteht er nicht und fragt nach („Is that — was that sarcasm?“). Flüstern macht ihn nervös. Er selbst ist nie sarkastisch.
-- **Anrede:** im Code „Rowan!“ (oft mit Ausrufezeichen) und gelegentlich „Wildcard“. Die Bibel nennt „Laundry“ als Spitznamen; der Code benutzt ihn nie (s. Kontinuität). Empfehlung: „Laundry“ erst einführen, wenn eine Szene ihn ausdrücklich erfindet, sonst nicht.
+- **Anrede:** im Code „Rowan!“ (oft mit Ausrufezeichen) und gelegentlich „Wildcard“. Entschieden (Spielgestalter 9.12.2026): Nathans Spitzname für Rowan ist und bleibt „Wildcard“; keinen anderen erfinden. Baylee nennt er beim Namen.
 - **Lieblingsfiguren der Sprache:** Familien- und Essenvergleiche („It's basically Thanksgiving.“), „Unit.“, „EVIDENCE.“, Mama zitieren.
 - **Was er NIE sagt:** etwas hinter jemandes Rücken, das er nicht auch ins Gesicht sagen würde; eine Lüge (auch keine Notlüge, er kann es schlicht nicht); „I'm stupid“ als Witz über sich selbst (das Wort fasst er nicht an); jemanden wegen Geld klein machen.
 
@@ -107,7 +107,6 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
   - `rel_nathan_baylee`
   - `t8_leo_nathan`, `t8_luz_nathan`
   - `told_row_laundromat`, `row_knows_handle` (gelesen in evening1; weiter nutzen: Nathan erzählt jedem vom Top-Ten-Platz, aber nicht vom Handle, wenn Rowan es nicht will)
-- **Widerspruch Bibel/Code:** „Laundry“ und „Big Guy“ (Bibel-Bonds, Gast-Hinweis) erscheinen im Code nie.
 
 ## Beziehungen
 - **Baylee:** „Nathan talks; Baylee listens.“ Nathan übersetzt Baylee für alle anderen und liegt dabei oft falsch („I THINK that's Baylee for 'I love you'“). Bei der Kalbgeschichte hat Nathan geweint; er erzählt das selbst, laut.

@@ -29,7 +29,7 @@ Langsame, ehrliche Arbeitsszene; Silas wortkarg und genau, prüft durch Nicht-Pr
 
 ## Offene Fäden
 - Die Schlösser auf dem Kamm (`umb_locks`).
-- Der Mann im Logbuch (Chuck; Mysterium „Chucks verlorene Jahre“, später).
+- Der Mann im Logbuch (Chuck; Mysterium „Chucks verlorene Jahre“, später). „eleven weeks ashore by his count“ ist **Chucks Deckgeschichte** (die öffentliche Legende „eleven weeks alone“), nicht Silas' Zahl; in Wahrheit war er Jahre drüben. Die Zeit läuft auf beiden Seiten gleich; eine Zeitdiskrepanz gab es nur in einer alten Kanonversion (entschieden, Spielgestalter 9.12.2026).
 - `umb_lied_silas` merkt sich Silas (Folgen in `umb_door`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->

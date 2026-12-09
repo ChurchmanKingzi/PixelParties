@@ -14,10 +14,6 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 
 ## Fragen an den Spielgestalter
 
-- **O-009** [entscheidung] {umb_lamp, silas, chuck} Silas' Logbuch 'eleven weeks ashore by his count' vs CANON: Chuck lebte JAHRE in der anderen Welt (Zeit läuft gleich)
-  Fundstellen: src/57-arc1-rope.js:499, pa-data.json plot.CANON.chuck
-  Rückfrage des Gestalters (9.12.2026): „gab es nicht eine Zeit-Diskrepanz?“ — Kanon (`plot.CANON`): „time passes the same on both sides“; Chuck lebte JAHRE drüben. Antwort steht aus.
-  Frage/Optionen: Frage: Ist 'by his count' Chucks Deckgeschichte (passt zur öffentlichen Legende 'eleven weeks alone') oder ein Fehler? Optionen: (a) so lassen, Lesart 'Chucks Zahl, nicht Silas'' – Empfehlung; ggf. Silas' Zusatz im Logbuch: 'Wreck was logged three winters back.' als stille Spur; (b) 'eleven weeks' streichen: 'Took off one man, N shore. Would not say how long.'
 - **O-015** [entscheidung] {sunny} sunny_e3 ('Where do I stand', Frage nach Gefühlen, um den Freshman Cup = Tag 19/20, Akt 1) vs romanceLater/keine Romanze in Akt 1
   Fundstellen: pa-data.json:16361-16369, writing/characters/sunny/profile.md:81
   Frage/Optionen: Optionen: (a) Zeitpunkt in Akt 2 schieben ('around the Battle Team trials' o. ä.) – Empfehlung; (b) e3 in Akt 1 als Freundschaftsfrage ohne Romanze lesen und Text der Bibel anpassen. Kein Code betroffen.
@@ -27,16 +23,6 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 - **O-018** [entscheidung] {isle_rafa, talk_rafa_post_placement, talk_cas_evening1, rafa, odalys} Rafa in Mamas Küche schon Tag 1 (Code) vs Bibel Tag 4 (Bindung odalys ab 4)
   Fundstellen: writing/characters/rafa/profile.md:81, pa-data.json cast.CAST.rafa.bonds.odalys (from 4)
   Frage/Optionen: Empfehlung: Bibel an Code anpassen (Bindung odalys ab Tag 1, 'washes up from the first night'); Alternative: Tag-1-Szenen auf 'hilft ausnahmsweise' umschreiben.
-- **O-021** [entscheidung] {nathan, baylee} Nathans Spitznamen 'Laundry' (Rowan) / 'Big Guy' (Baylee) aus der Bibel kommen im Code nie vor; Code nutzt 'Wildcard'
-  Fundstellen: pa-data.json cast.CAST.nathan.bonds.rowan/.baylee, writing/STYLE.md:86, writing/characters/nathan/profile.md:19,110
-  Frage/Optionen: Frage: A) Bibel an Code anpassen (Wildcard; Big Guy streichen); B) 'Laundry' einmal als Ereignis einführen (nach Rowans Waschküchen-Herkunft bekannt) und dann gelegentlich. Empfehlung A (Wildcard ist überall etabliert).
-- **O-023** [entscheidung] {amb_leona, leona} Leona: Bibel-Tagesplan (design_lab, card_archive) vs. Code-Orte (Café Cantrip, Leuchtturm, Bibliothek)
-  Fundstellen: pa-data.json cast.CAST.leona.schedule, src/91-ambient.js (amb_leona ROUTE cafe/light/lib)
-  Frage/Optionen: Frage: A) Bibel-Plan an den Code anpassen; B) Code um design_lab-/card_archive-Plätze ergänzen. Empfehlung A für Akt 1 (Café/Leuchtturm sind erzählt), design_lab ab dem Design Contest (Tag 61) ergänzen.
-- **O-027** [entscheidung] {or_board, victoria, marit} Victoria: Bibel 'rank 144 of 144' vs. Code (Marit 144, Victoria unten in ihrer 1–2-Gruppe)
-  Fundstellen: pa-data.json cast.CAST.victoria.secret, src/50-orientation.js:43-45, src/47-placement-afternoon.js:60
-  Frage/Optionen: Empfehlung: Bibel an Code anpassen ("near the bottom of the board, and it does not trouble her"); Marit 144 ist in mehreren Szenen erzählt.
-
 
 ## Ausbau: Entscheidungen ohne Folge, fehlende Szenen
 
@@ -135,6 +121,5 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
   Fundstellen: src/53-night-market.js:303
 - **O-062** [ausbau] {ff_door_fail, ff_dawn, hedda, freya} First Friday, Pfad mit `freya_slept`: Heddas und Freyas Freetime lesen `ff_door_hedda`/`ff_door_argued` noch nicht
   Vorschlag: Hedda einmal knapp „One door. One turn-round. I wrote down both.“, nach Widerspruch ein paar Tage kurz angebunden; Freya kann `freya_x_remember_yes` später als Insider wieder aufgreifen.
-- **O-063** [fix] {tod_night, welcome_supper, leona, hedda, inya, freya, dmitri} welcome_supper setzt `met_` für 16 Figuren fest; die Zweige `!met_leona`, `!met_hedda`, `!met_inya`, `!met_freya`, `!met_dmitri` in tod_night (samt Aliassen) sind damit sicher tot und können weg
 - **O-064** [ausbau] {tod_night, maisie, fiona} Maisie verspricht Fiona am Truth-or-Dare-Feuer einen Toaster, der nur im Dunkeln toastet („Done, love. It'll catch fire, mind.“) — noch nicht eingelöst
 - **O-065** [ausbau] {tod_turn, ashton, sammy} Ashton und Sammy wollen „words“ über die zweite Staffel ihrer Serie wechseln — greift noch keine Szene auf

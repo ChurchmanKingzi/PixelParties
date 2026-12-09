@@ -97,12 +97,16 @@ const STR = {
   georgie: 200, branden: 150, magnus: 140, fiona: 135, gideon: 130, inya: 120, rana: 115, eberhart: 110, junho: 90, noor: 85, ashton: 85,
   dmitri: 85, freya: 80, tobias: 80, livvie: 80, teobalt: 75, mikoto: 75, sammy: 70, tomi: 70, viktor: 65, jessica: 55, hedda: 55,
   pippa: 50, sunny: 50, leona: 50, maisie: 50, trixie: 50, rafa: 50, cas: 50, nathan: 45, ed: 45, anni: 45, baylee: 35, eloise: 35,
-  marit: 25, victoria: 15
+  victoria: 25, marit: 15
 };
+// Marit ist DIE schwächste Spielerin (Spielgestalter 9.12.2026). Victoria will gar nicht „gut“ spielen, ist aber mit ihrer geduldigen
+// Art gegen ungeduldige Spieler fast unschlagbar (Rallye-Ende: schlägt Sunny, 97t-rally-teams.js). EDGE gilt nur in dieser Paarung.
+const IMPATIENT = new Set(["sunny", "ashton", "nathan", "ed", "viktor", "trixie", "magnus"]);
+const EDGE = (id, opp) => (id === "victoria" && IMPATIENT.has(opp)) ? 8 : 1;
 // Ehrgeiz (0–1): wie oft jemand ranked fordert; ab 0,6 fordert er Rowan auch von oben
 const COMP = { inya: .95, magnus: .9, priya: .85, gideon: .8, rana: .8, dom: .7, willas: .7, eberhart: .7, octavia: .6, fiona: .6,
   tariq: .6, brant: .6, kenji: .6, nathan: .55, jessica: .5, ashton: .5, branden: .5, junho: .5, sebastian: .4, dmitri: .4, imara: .4,
-  victoria: .3, marit: .3, georgie: .25, saoirse: .1, felix: .05, tomi: .05 };
+  victoria: .05, marit: .3, georgie: .25, saoirse: .1, felix: .05, tomi: .05 };
 const COMP_OF = (id) => COMP[id] != null ? COMP[id] : .3;
 const GROW = { duel: 1.04, trade: 1.02, gift: 1.02 };
 const STRENGTH = (s, id) => (STR[id] || 60) * (V(s)["lsx_" + id] || 1);
@@ -130,7 +134,7 @@ function simDay(s, d, slot) {
   const ids = Object.keys(STR).filter(id => !NO_SIM.has(id) && lineOf[id]).sort();
   const play = (hi, lo) => {
     const idHi = slot[hi] || "", idLo = slot[lo] || "";
-    const sHi = idHi ? STRENGTH(s, idHi) : ANON(hi), sLo = idLo ? STRENGTH(s, idLo) : ANON(lo);
+    const sHi = (idHi ? STRENGTH(s, idHi) : ANON(hi)) * EDGE(idHi, idLo), sLo = (idLo ? STRENGTH(s, idLo) : ANON(lo)) * EDGE(idLo, idHi);
     if (idHi) played.add(idHi); if (idLo) played.add(idLo);
     if (rnd() < WINP(sLo, sHi)) {
       if (idLo) slot[hi] = idLo; else delete slot[hi]; if (idHi) slot[lo] = idHi; else delete slot[lo];

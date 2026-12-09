@@ -175,7 +175,8 @@ const PLAN = [
   ["maisie", "harbor", "harbor", ["harbour", 30, 30], D2, "14:00", "18:00"],
   ["fiona", "lib", "library", ["campus_core__0", 8, 6], D2, "18:00", "21:00"],
   ["leona", "cafe", "cafe", ["town_north__0", 4, 8], D2, "08:00", "14:00"],
-  ["leona", "light", "lighthouse", ["lighthouse", 48, 26], D2, "14:00", "18:00"],
+  ["leona", "light", "lighthouse", ["lighthouse", 48, 26], NOT(SAT, SUN), "14:00", "18:00"],
+  ["leona", "arch", "card_archive", ["campus_core__0", 12, 9], ON(SAT, SUN), "14:00", "18:00"],
   ["leona", "lib", "library", ["campus_core__0", 26, 6], D2, "18:00", "22:00"],
   ["sammy", "theater", "theatre", ["campus_east__4", 9, 9], D2, "18:00", "21:00"],
   ["tobias", "laundry", "commons_laundry", ["commons__7", 6, 5], D2, "07:00", "11:00"],
@@ -1534,7 +1535,7 @@ scene("amb_fiona", {
 
 scene("amb_leona", {
   steps: [
-    ...ROUTE("leona", ["cafe", "light", "lib"]),
+    ...ROUTE("leona", ["cafe", "light", "arch", "lib"]),
     { label: "meet" },
     MET("leona", "Leona"),
     { say: "leona", text: "\"Hello, Rowan. Leona. Bungalow 4. The satchel.\"" },
@@ -1550,6 +1551,10 @@ scene("amb_leona", {
     { label: "light" },
     { say: "leona", text: "\"A lighthouse is a locked-room mystery with a view. Agatha Christie would have liked it here, I think.\"" },
     LEARN("leona_13"),
+    { jump: "out" },
+    { label: "arch" },
+    { text: "Leona has the corner table in the archive's reading room, a binder of old purchase ledgers open in front of her and her Design Lab reading pass laid square beside it, where anyone can see it." },
+    { say: "leona", text: "\"Card frames, for Templating. Very dull.\" She turns a page without looking at it. \"You'd hate it. Everyone does. That's why it's quiet.\"" },
     { jump: "out" },
     { label: "lib" },
     { say: "leona", text: "\"The crime shelf is in the far corner, behind atlases nobody reads. I think that's deliberate. I think the librarian is a sensible person.\"" },

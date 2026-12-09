@@ -50,7 +50,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 
 ## Stärken und Schwächen
 - **Stärken:** großzügig zu anderen Darstellern (probt Victorias eine Zeile vierzigmal, wartet auf Cas' Stocken, liebt Walk-ins, „they haven't had time to be frightened“); stellt sich vor Leute, denen die Hände zittern; organisiert mühelos (elf von sechzehn Neuen); ehrlich in Notizen („No, you're right. It was 'gray as dishwater' first.“); mutig, wo es sie etwas kostet (die stille Minute).
-- **Schwächen:** kann eine Pause kaum stehen lassen und rettet sich mit „ANYWAY!“; überrollt Stille Menschen (Sammy nahm ihr die Club-Fair-Ansage übel); dreht Kränkung in einen Bit, statt sie zu sagen; verliert viel (0–3, Platz 144) und forciert gegen steinerne Gegner den Phoenix zu früh (Bibel `duel.tilt`); merkt nicht, wem Cas seine Zeilen aufsagt.
+- **Schwächen:** kann eine Pause kaum stehen lassen und rettet sich mit „ANYWAY!“; überrollt Stille Menschen (Sammy nahm ihr die Club-Fair-Ansage übel); dreht Kränkung in einen Bit, statt sie zu sagen; ist DIE schwächste Spielerin der Akademie (entschieden, Spielgestalter 9.12.2026; Placements 0–3, Platz 144; geheime Stärke in `50l-ladder.js` die niedrigste) und verliert viel und forciert gegen steinerne Gegner den Phoenix zu früh (Bibel `duel.tilt`); merkt nicht, wem Cas seine Zeilen aufsagt.
 
 ## Haltung zu Rowan nach Stufe
 - **Stranger (≤25):** Er ist Publikum und Rolle. Volle Lautstärke, Ansagen, Termine („COMING SOON!“), höchstens eine leise Randbemerkung.
