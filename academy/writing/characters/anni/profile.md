@@ -116,7 +116,7 @@ Anni ist neunzehn, Auxiliary auf dem Richterweg und hat sich selbst zur Aufsicht
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_anni` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `meet_anni` (Tag 1, „Anni und das rote Register“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Freetime anni, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Anneliese "Anni" Brandt erfahren kann (57 Fakten)
+### Was Rowan über Anneliese "Anni" Brandt erfahren kann (58 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -145,6 +145,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `anni_8` [trait] One shelf of books in her suite is turned spine-inward. — **offen**
 - `anni_9` [trait] She has written four hundred pages of something under another name, and nobody on the island has read a line of it. — **offen**
 - `anni_10` [trait] Nobody has seen her eat a proper meal. At the Mess she takes a tray, cuts something very small, and leaves most of it; asked, she has always 'eaten earlier'. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht !(s.day…]
+- `anni_11` [trait] Her dogs have names, written on the sleeves in red pen: the Shepherd is Blackstone, the Rottweiler Grotius, the two Terriers Ulpian and Gaius, the Beagle Savigny, and Orthos, the Guard Dog, she calls Solon. — **offen**
 - `anni_x_charter_misprint` [event] She found a misprint on page nine of the Charter ('shall' for 'may') and informed the council in writing. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn s.day > 2 || …]
 - `anni_x_collar_count` [event] On the ferry she miscounted the red collars by one: Rowan, without a jacket. She hadn't decided whether he counted. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Bring the…]
 - `anni_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]

@@ -131,7 +131,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:1656` (8 Zeilen):
+`93-talk-g3.js:1666` (8 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … + CAP(e.what) + … + e.when + … + e.where +
 - [immer] \"Supper's at Mama's from six till seven-thirty. She's doing beans. She's always doing beans. That's not a complaint; that's a religion.\"

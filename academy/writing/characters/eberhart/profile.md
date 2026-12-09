@@ -110,7 +110,7 @@ Eberhart ist der breite Junge mit der Narbe, der auf dem Vordeck fremde Koffer r
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_eberhart` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“), Freetime eberhart, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Eberhart von Düsterwald erfahren kann (59 Fakten)
+### Was Rowan über Eberhart von Düsterwald erfahren kann (60 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -134,6 +134,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `eberhart_x_scouts_first` [habit] Before he challenges anyone, he watches their games and writes down what he sees. — *möglich*: Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `eberhart_x_second_turn` [skill] He is working on his second turn, which Coach Delgado calls honest and slow. — *möglich*: Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `eberhart_x_shuffle_drill` [habit] He drills his shuffle for ten minutes every day: ten riffles, a cut, ten riffles. — *möglich*: Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
+- `eberhart_x_smitten_hedda` [relation] Since the first week he has taken to carrying Hedda Njord's crates, signing her petitions unread and walking past the end of the Commons row when he checks the gate; when she goes by he loses count of his shuffle. He explains none of it. — *möglich*: Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
 - `eberhart_x_squares_things` [habit] He cannot leave things crooked: he squares trunks and luggage to the finger's width and ties down loose corners. — *möglich*: `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) [wenn nicht met_eberhart]; `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) [wenn nicht isle_eberhart_done › Option „Take the other handle of the next one.“]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `eberhart_x_timetable_for_mikoto` [relation] He made Mikoto a timetable copied from his own, with the five o'clock crossed out and 'Mikoto: seven' written in. — *möglich*: Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `eberhart_x_town_list` [habit] He never goes to town without a list: shoe polish, black sleeves, and a book he will not name. — *möglich*: Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]

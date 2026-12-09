@@ -123,21 +123,21 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 14 | 4 | 0 | **0** | 5 Fakten |
 | evening1 | 1 | `Grund` | 12 | 9 | 0 | **0** | 7 Fakten |
-| day2 | 2 | `Grund` `commons_kitchen` `pool` `commons_beach` | 29 | 12 | 0 | **0** | 1 Fakten |
-| classes | 3, 5 | `Grund` | 15 | 5 | 0 | **0** | 3 Fakten |
-| club_fair | 3–4 | `Grund` | 15 | 7 | 0 | **0** | 5 Fakten |
-| bonfire | 5–6 | `Grund` | 11 | 6 | 0 | **0** | 2 Fakten |
-| town | 6–7 | `Grund` | 15 | 8 | 0 | **0** | 3 Fakten |
-| beach | 7 | `Grund` | 15 | 6 | 0 | **0** | 3 Fakten |
-| week2 | ab 8 | `Grund` | 15 | 5 | 1 | **0** | 4 Fakten |
-| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 13 | 5 | 0 | **0** | 2 Fakten |
+| day2 | 2 | `Grund` `commons_kitchen` `pool` `commons_beach` | 33 | 12 | 0 | **0** | 1 Fakten |
+| classes | 3, 5 | `Grund` | 19 | 5 | 0 | **0** | 3 Fakten |
+| club_fair | 3–4 | `Grund` | 19 | 7 | 0 | **0** | 5 Fakten |
+| bonfire | 5–6 | `Grund` | 15 | 6 | 0 | **0** | 2 Fakten |
+| town | 6–7 | `Grund` | 19 | 8 | 0 | **0** | 3 Fakten |
+| beach | 7 | `Grund` | 19 | 6 | 0 | **0** | 3 Fakten |
+| week2 | ab 8 | `Grund` | 22 | 5 | 1 | **0** | 4 Fakten |
+| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 17 | 5 | 0 | **0** | 2 Fakten |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 3 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:1886` (8 Zeilen):
+`93-talk-g2.js:1936` (8 Zeilen):
 
 - [UPK()] "…." He checks the compass. "In case."
 - [(s) => s.minutes >= 420 && s.minutes < 840] "Mornings I'm out at the lighthouse on the point. At low water you can see the reef from the rocks under it."

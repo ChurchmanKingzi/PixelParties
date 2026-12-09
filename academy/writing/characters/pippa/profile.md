@@ -116,7 +116,7 @@ Pippa ist die selbsternannte Fotografin des Jahrgangs („Nobody asked me to be;
 - Tag 2 09:00 · `or_hall` (spine/mandatory, 5 Zeilen) — Rowan wählt einen Platz (bei den Commons, vorn an der Grube, am Gang bei Fiona oder hinten) und erlebt die Orientation in fünf Teilen:
 - Tag 3 21:45 · `tod_night` (side/mandatory, 31 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 4–5 12:00 · `mixer_ask` (side/branch, 6 Zeilen) — Die Kandidatin aus Truth or Dare sucht Rowan selbst auf und fragt ihn, ob er mit ihr zum Bonfire Mixer am Freitag geht. Sagt er ja, ist die Route für Akt 1 fes…
-- Tag 4 17:40 · `pippa_golden_hour` (side/optional, 9 Zeilen) — Rowan löst das Truth-or-Dare-Versprechen ein: Pippa holt ihn am Commons Beach ab, und er fotografiert sie, einmal ist sie selbst im Bild. Oder er lässt sie zue…
+- Tag 4 17:40 · `pippa_golden_hour` (side/optional, 11 Zeilen) — Rowan löst das Truth-or-Dare-Versprechen ein: Pippa holt ihn am Commons Beach ab, und er fotografiert sie, einmal ist sie selbst im Bild. Oder er lässt sie zue…
 - Tag 5 16:15 · `date_pippa` (side/branch, 23 Zeilen) — Pippa nimmt Rowan zur Golden Hour mit an die Tide Pools, wo die Felsen orange werden; er trägt den Reflektor und kann ihr die Kamera abnehmen, damit sie einmal…
 - Tag 11 19:30 · `mn_pippa` (character/branch, 20 Zeilen) — Pippa sitzt an der Wand, weil man von dort im Licht der Leinwand die Gesichter sieht. Im Dunkeln fragt sie, ob sie Rowan mit vier Sekunden Belichtung fotografi…
 - Tag 24 22:00 · `umb_star_fig` (main/optional, 6 Zeilen) — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitr…
@@ -256,7 +256,7 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("pippa", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (98):
+- Quellen (99):
   - +1 `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) „Asked about her deck“ [Option „"I've been wondering what a photographer plays. What's yours?"“]
   - +2 `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) „Knew her deck“
   - +1 `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) „Asked what she saw“ [wenn nicht isle_pippa_done › Option „"What did we look like?"“]
@@ -292,7 +292,8 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
   - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Teased me back“ [Option „Toward Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa › wenn nicht…]
   - +3 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Took my picture“ [Option „Toward Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa › wenn $tod_…]
   - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Asked me to look“ [Option „Toward Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa › wenn $tod_…]
-  - -1 `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“) „Put off golden hour“ [Option „"Can we do it another day?"“]
+  - -1 `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“) „Put off golden hour“ [Option „"Can we do it another day?"“ › wenn !((s.vars && $pippa_gh_again) || 0)]
+  - -1 `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“) „Put off golden hour twice“ [Option „"Not today either. Sorry."“ › wenn ((s.vars && $pippa_gh_again) || 0) >…]
   - +2 `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“) „Kept the golden-hour promise“ [Option „Hold out your hand for the camera.“]
   - -1 `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“) „Turned the camera back round“ [Option „"Actually, let me be in one first. For balance."“]
   - +2 `mixer_ask` (Tag 4–5, „Einladung zum Bonfire Mixer“) „Said yes, as in with me“ [über mixer_ask › wenn R.candidate(s) === id › Option „"Yes. As in with you."“]
@@ -326,8 +327,7 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
   - -1 Freetime pippa „Posed for her“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +2 Freetime pippa „Framed her, for once“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime pippa „Asked to be in her pictures“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +2 Freetime pippa „Looked through my camera“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - … und 28 weitere
+  - … und 29 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -386,6 +386,7 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
 - `mn_pippa_victoria` ← `mn_pippa` (Tag 11, „Neben Pippa im Kino“) → `mn_pippa` (Tag 11, „Neben Pippa im Kino“)
 - `pippa_film` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) → nirgends gelesen
 - `pippa_georgie_sister` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) → nirgends gelesen
+- `pippa_gh_off` ← `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“) → Logik in 42-truth-or-dare.js
 - `pippa_owes_portrait` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime pippa
 - `pippa_photo_promised` ← `pippa_lenscap` (Tag 1, „Pippa bekommt ihren Objektivdeckel zurück“) → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `pippa_photographed` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“), Freetime pippa → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“), `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Logik in 52b-mixer-dance.js, +1

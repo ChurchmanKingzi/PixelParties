@@ -91,7 +91,7 @@ Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Na
 
 **Stammdaten (Bibel):** 21 J. · **männlich (he/him)** · GD · commons B5 · Deck „Shifting Sandlands (explorer pile)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (37)
+### Auftritte in erzählten Szenen (38)
 
 - Tag 1 18:00 · `supper_call` (spine/mandatory, 5 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
 - Tag 1 · `meet_viktor` (character/optional, 100 Zeilen) — Ganz vorn am Bug sitzt ein älterer Commons-Student mit Kompass, Seil und Karte und peilt die Insel an; Rowan lernt Viktor Hale kennen, der wenig sagt, die gedr…
@@ -114,7 +114,7 @@ Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Na
 - Tag 23 18:45 · `umb_storm` (main/skippable, 13 Zeilen) — Der angekündigte Squall fegt über die Commons; Mamas Küche wird zum Rettungsboot. Rowan sucht den Hammer für Baylee, schöpft mit Inya oder kommentiert mit Nath…
 - Tag 24 22:00 · `umb_star_fig` (main/optional, 14 Zeilen) — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitr…
 - Tag 25 22:30 · `umb_door` (main/skippable, 16 Zeilen) — Höhepunkt des Arcs. Donnerstagnacht gehen Viktor und Rowan mit Taschenlampe und Brechstange durch Zaun und Spülküche ins Haus und hinauf. Unter Tür 9 liegt ein…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_watch`, `or_tour_commons_talks`, `umb_rollcall`, `umb_mulligan_again`, `umb_lore10_bell`, `umb_journal_nudge`, `umb_boat`, `umb_ed_two_ask`, `umb_ed_two`, `umb_ashdown_after`, `umb_sc_leave`, `umb_ghost_watch`, `umb_viktor_sunday`, `umb_last_evening`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_watch`, `or_tour_commons_talks`, `umb_rollcall`, `umb_mulligan_again`, `umb_lore10_bell`, `ed_exped1`, `umb_journal_nudge`, `umb_boat`, `umb_ed_two_ask`, `umb_ed_two`, `umb_ashdown_after`, `umb_sc_leave`, `umb_ghost_watch`, `umb_viktor_sunday`, `umb_last_evening`
 
 ### Kennenlernen (`met_viktor`)
 
@@ -389,7 +389,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `viktor_case_ommery` ← `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“) → nirgends gelesen
 - `viktor_case_quillan` ← Freetime viktor → nirgends gelesen
 - `viktor_case_strand` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) → nirgends gelesen
-- `viktor_cut_off` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) → `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“), Logik in 57-arc1-rope.js, +3
+- `viktor_cut_off` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) → `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“), Logik in 55d-week2-events.js, +4
 - `viktor_notch` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) → `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `viktor_said_deck` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) → `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“)
 

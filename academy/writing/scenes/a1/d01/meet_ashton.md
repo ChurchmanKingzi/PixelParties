@@ -213,6 +213,8 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 - `saw_counter` → `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“), Logik in 00-world.js
 - `beat_ashton` → `table_vouch` (Tag 1, „Rowan bürgt für Inya“)
 - `ashton_sent_hello` → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- `ashton_gave_coins` → Logik in 93-talk-g4.js
+- `ashton_tip_refused` → Logik in 93-talk-g4.js
 - `rowan_commons_seen` → `meet_tomi` (Tag 1, „Tomi und sein Buch“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“), `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
 - `ashton_advised` → `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Logik in 42-truth-or-dare.js
 - weiß `ashton_x_nothing_heard` („He holds that when Jessica sends back 'nothing', she has heard someth…“) → Freetime ashton

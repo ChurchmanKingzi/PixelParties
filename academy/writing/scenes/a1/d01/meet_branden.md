@@ -178,6 +178,8 @@ Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unte
 - `branden_prank_buddy` → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `branden_4` („He has asked Georgie for a game at every nationals since he was eight…“) → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Freetime branden
+- `branden_gave_booster` → Logik in 93-talk-g4.js
+- `branden_gift_refused` → Logik in 93-talk-g4.js
 - `branden_marshmallow_pact` → Freetime branden
 - `branden_nemesis` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), Freetime branden
 <!-- GEN:END -->

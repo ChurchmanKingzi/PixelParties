@@ -137,7 +137,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:884` (8 Zeilen):
+`93-talk-g1.js:884` (9 Zeilen):
 
 - [UPK()] \"Reminder: … .\" A leaflet is already on its way to your hand. \"It's on the leaflet. Everything is on a leaflet.\"
 - [(s) => HE_BIRDS(s) && MORN(s)] \"Forty gulls on the beach this morning, give or take the one that won't hold still. I've given him a name. It's a stern name.\"
@@ -147,6 +147,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [AFTN] \"It's hot. The gulls are standing in the shade of the boats. The gulls have more sense than the Tower, and I'm prepared to say so on a banner.\"
 - [(s) => s.minutes >= 1110 && s.minutes < 1320] \"Laundry. The second machine eats socks. I've drafted a motion. It's a sock motion.\"
 - [immer] \"The Battle Team has no sign-up sheet. A team that picks its own members with no posted criteria? I have QUESTIONS. Nobody will take them.\"
+- [(s) => KNOWS(s, "eberhart_x_smitten_hedda")] eberhart_x_smitten_hedda … \"That boy from Rare Hall with the scar has carried four of my crates this week. Nobody asked him. I've asked him to put it in writi…
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 

@@ -112,21 +112,21 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 18 | 6 | 1 | **0** | 12 Fakten |
 | evening1 | 1 | `Grund` | 12 | 6 | 0 | **0** | 6 Fakten |
-| day2 | 2 | `Grund` `commons_beach` `cafeteria` `gym` `beach_cove` `main_street` | 49 | 20 | 1 | **0** | 2 Fakten |
-| classes | 3, 5 | `Grund` | 14 | 5 | 0 | **0** | 2 Fakten |
-| club_fair | 3–4 | `Grund` | 11 | 3 | 0 | **0** | 4 Fakten |
-| bonfire | 5–6 | `Grund` | 18 | 9 | 0 | **0** | 2 Fakten |
-| town | 6–7 | `Grund` | 14 | 6 | 0 | **0** | 3 Fakten |
-| beach | 7 | `Grund` | 14 | 4 | 0 | **0** | 2 Fakten |
-| week2 | ab 8 | `Grund` | 18 | 8 | 0 | **0** | 3 Fakten |
-| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 12 | 3 | 0 | **0** | 1 Fakten |
+| day2 | 2 | `Grund` `commons_beach` `cafeteria` `gym` `beach_cove` `main_street` | 59 | 20 | 1 | **0** | 2 Fakten |
+| classes | 3, 5 | `Grund` | 24 | 5 | 0 | **0** | 2 Fakten |
+| club_fair | 3–4 | `Grund` | 21 | 3 | 0 | **0** | 4 Fakten |
+| bonfire | 5–6 | `Grund` | 28 | 9 | 0 | **0** | 2 Fakten |
+| town | 6–7 | `Grund` | 24 | 6 | 0 | **0** | 3 Fakten |
+| beach | 7 | `Grund` | 24 | 4 | 0 | **0** | 2 Fakten |
+| week2 | ab 8 | `Grund` | 29 | 8 | 0 | **0** | 3 Fakten |
+| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 22 | 3 | 0 | **0** | 1 Fakten |
 | ambient | — | `Grund` | 6 | 0 | 0 | **0** | 4 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:1028` (9 Zeilen):
+`93-talk-g2.js:1064` (9 Zeilen):
 
 - [UPK()] "Did you hear? …! Is it dangerous? It's probably not dangerous. I'm going anyway!"
 - [(s) => s.minutes >= 420 && s.minutes < 660] "Morning! I'm on our steps till eleven, working on my list. It's got nineteen things on it now! Four are ticked!"

@@ -133,7 +133,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:481` (8 Zeilen):
+`93-talk-g3.js:488` (8 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … Oh! Did you know? … + e.when + … + e.where +
 - [immer] eberhart … eberhart … \"Ebi's in the gym till six, if you're looking for him. Sorry. Eberhart. That's a coin. He hits the bag as if it owes him an apology.\"

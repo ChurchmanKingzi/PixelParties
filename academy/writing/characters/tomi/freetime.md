@@ -132,7 +132,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:1467` (11 Zeilen):
+`93-talk-g2.js:1517` (11 Zeilen):
 
 - [UPK()] "Inside information, Wildcard: …. Free of charge." A wink. "First one's always free."
 - [(s) => s.minutes >= 660 && s.minutes < 840] "Lounge, eleven till two. That's where the binder lives. Bring your spares and your patience."

@@ -142,7 +142,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:798` (8 Zeilen):
+`93-talk-g3.js:805` (10 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … + e.what + … + e.when + … + e.where + … He taps the clipboard. \"It's on the rota. Everything is on the rota.\"
 - [immer] \"Council session this afternoon, two till five, in the chamber. Open to any student. … Thursdays are petitions and rulings. … Mondays are the agenda. … Nobody…
@@ -151,6 +151,8 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] \"Room inspection on the fourteenth. Tell bungalow seven: corners. It's always the corners. And under the beds.\"
 - [immer] \"Evening. The Rare common room has a rota for the kettle. It works. I'm told that's unusual. I'm told that in a tone.\"
 - [immer] teobalt_teal_noticed … \"Still teal.\" He points the pen at you, kindly. \"Teal is a column, not a criticism.\"
+- [immer] \"Item: somebody nominated me for first-year representative. I suspect Pilar. I filled in a second form to say I was surprised.\" A pause. \"The ballot is … to…
+- [immer] \"Twenty-four to thirteen.\" He says it as if checking it against the sheet. \"I keep wanting to apologize to Gideon. I've drafted it. It's eleven lines, one p…
 - [immer] \"Three things. One: hello. Two: nothing has gone wrong in the last hour. Three: I'm suspicious of two.\"
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)

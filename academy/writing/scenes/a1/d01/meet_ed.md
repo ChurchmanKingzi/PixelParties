@@ -177,5 +177,7 @@ Am Bug hängt ein Junge mit Cowboyhut an einer Hand über dem Meer und will in d
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `ed_gave_smug_coin` → Logik in 93-talk-g2.js
+- `ed_gift_refused` → Logik in 93-talk-g2.js
 - weiß `ed_dislike_5` („Anyone touching the hat“) → Freetime ed
 <!-- GEN:END -->

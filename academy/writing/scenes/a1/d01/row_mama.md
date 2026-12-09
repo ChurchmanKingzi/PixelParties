@@ -30,8 +30,8 @@ Gemütlich und anekdotisch; Odalys' Zuneigung zeigt sich im Kommandieren.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~176 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `row_mama` — 14-14-day1-commons.js:105 · ~176 Wörter
+**Code-Szenen** (1, zusammen ~186 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `row_mama` — 14-14-day1-commons.js:105 · ~186 Wörter
 
 **Auslöser:**
 - aufgerufen von `isle_odalys` in `meet_odalys` (Tag 1, „Mama Odalys in ihrer Küche (Tag 1)“)

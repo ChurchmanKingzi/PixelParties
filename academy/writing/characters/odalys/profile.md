@@ -66,7 +66,7 @@ Odalys Fuentes, 55, Köchin und Hausmutter der Commons (Bungalow 1: Küche und i
 - **Tag 2 (`day2_morning`, `46-day2-breakfast.js`):** Frühstück von sechs; „Sit! Eat! Today they put your names on a board, and nobody goes up on a board hungry!“; sie zählt die Teller und nennt Dmitri „always coming“.
 - **Freetime (`talk_odalys_*`, `93-talk-g7.js`):** Schälen helfen (`talk_odalys_helped`), Pfannen, Grill, Kühlbox, Limetten vom grünen Stand am Kai (`odalys_x_limes`); week2 „The honeymoon is over; now I learn who you all really are“; nach Truth or Dare „I don't ask. I make eggs.“
 - **Abend und Nacht:** „Quiet from ten means quiet. I did not say asleep. I said quiet.“; Suppe nach dem Night Market (`nm_soup`); Muschel-Fensterbank (`odalys_x_shell_sill`); Bolero-Radio (`odalys_x_boleros`); Dominosteine statt Karten (`odalys_x_dominoes`).
-- **Widersprüche zur Bibel (offen gelassen, nicht vertiefen):** `odalys_x_coast_kitchens` („coast-road kitchens“) neben Bibel `odalys_6` (Lunch Counter in einer Stadt übers Wasser) – beides lässt sich als „erst die Küchen an der Küstenstraße, dann der Tresen“ lesen. `odalys_x_waits_for_abel` sagt zweiundzwanzig Jahre Fisch von Kapitän Stroud, die Bibel sechs Jahre; neue Texte nennen keine Zahl.
+- **Vor der Insel (abgeglichen 9.12.2026):** zwanzig Jahre Lunch Counter „The Spoon“ in einer heißen, lauten Stadt übers Wasser (Bibel `odalys_6`; so auch `row_mama`); seit zwölf Jahren auf der Insel. Kapitän Stroud schickt ihr seit sechs Jahren den besten Fang (Bibel).
 - **Rowan im Haus:** Rowan schläft in Bungalow 7 (mit Nathan und Baylee), sie in Bungalow 1. Frühstück 06:00, Abendessen 18:00, Ruhe ab 22:00.
 
 ## Beziehungen
@@ -80,3 +80,198 @@ Odalys Fuentes, 55, Köchin und Hausmutter der Commons (Bungalow 1: Küche und i
 - **Captain Abel Stroud:** bringt das Beste vom Fang und bleibt auf einen Kaffee; sie hat immer eine Tasse bereit.
 - **Jessica (ab Tag 11, geheim):** die feine Dame, die kein Ei kochen kann und donnerstags wiederkommt, um es zu lernen. Odalys erzählt es niemandem.
 - **Die Kanzlerin:** isst wie ein Vogel, redet wie ein Kapitän; das Memo hängt im Bad.
+
+<!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
+## Aus Bibel und Code
+
+**Stammdaten (Bibel):** 55 J. · **weiblich (she/her)** · null B1 (kitchen and quarters) · Deck „The Spoon (her late son Rafael's Spice deck around Zamorin)“ · nicht romanceable
+
+### Auftritte in erzählten Szenen (20)
+
+- Tag 1 08:00 · `meet_rafa` (character/optional, 4 Zeilen) — Neben dem Gepäckkäfig steht Rafa Okonjo vor der Kombüsentür und schenkt aus dem größten Kessel des Schiffs Ingwer-Zitronen-Honig mit Pfeffer aus – aber nur an …
+- Tag 1 10:40 · `ferry_docks` (spine/mandatory, 7 Zeilen) — Kapitän Stroud zählt alle von Bord, Rowan betritt den Steg und lernt Cati von der Post kennen. Auf dem Quad begrüßt Kanzlerin Vicar den Jahrgang, Octavia Sterl…
+- Tag 1 11:00 · `meet_odalys` (character/optional, 6 Zeilen) — Spricht Rowan an Tag 1 Mama Odalys in der Küche (Bungalow 1) an, schickt der Knoten ihn vor 14:00 und ohne Mittagessen zum Mittagessen (`row_lunch`), beim erst…
+- Tag 1 11:30 · `row_lunch` (character/optional, 6 Zeilen) — Mama Odalys lässt Rowan gar nicht erst ablehnen: Er bekommt schwarze Bohnen, Reis und frittierte Kochbanane, das beste Essen seit zwei Wochen. Dabei wiederholt…
+- Tag 1 11:30 · `row_mama` (character/optional, 4 Zeilen) — Nach dem Mittagessen steht Odalys an einem Topf, „that could comfortably contain a person“. Rowan fragt nach ihrer Geschichte, bietet Hilfe beim Abwasch an ode…
+- Tag 1 18:00 · `supper_call` (spine/mandatory, 22 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
+- Tag 2 07:00 · `day2_morning` (spine/mandatory, 11 Zeilen) — Rowan wacht im Bungalow neben Nathan und Baylee auf; Nathan bittet ihn, auf der Ladder-Tafel nach seiner Zeile zu sehen, weil er es selbst nicht kann. Mamas Gl…
+- Tag 5 18:45 · `bf_light` (spine/skippable, 6 Zeilen) — Mama Odalys kommt mit Küchenstreichhölzern aus der Küche und zündet den Holzstoß an, wie seit zwölf Jahren. Sie zählt Scheite und Gesichter, Teobalt notiert di…
+- Tag 5 20:05 · `bf_dance` (spine/skippable, 3 Zeilen) — Nach dem Singen tragen Rafa und Baylee ein Bankett auf ausgehängten Bungalowtüren heran, Ed spielt seine drei Akkorde, Jessica holt ihre Geige, Tobias erkennt …
+- Tag 5 21:55 · `bf_round` (spine/skippable, 4 Zeilen) — Nach der Geistergeschichte wandert die Muschel schneller durch die Dunkelheit: Livvie, Rana, Jessica, Ashton, Freddie, Trixie. Dann kommt sie zu Rowan, und er …
+- Tag 6 21:45 · `nm_soup` (spine/skippable, 4 Zeilen) — Wer mit dem letzten Karren heimkommt und in die Commons-Küche geht, findet Mama Odalys mit dem Topf, den sie für die Heimkehrer stehen gelassen hat. Sie will s…
+- Tag 11 15:30 · `umb_tea` (side/skippable, 5 Zeilen) — Tavita löst sein „Two's a cup of tea with Mama“ ein: In Odalys' Küche gibt es Kekse statt Strafe und die Frage „Where were you, bro?“, auf die Rowan auf drei A…
+- täglich 18:00 · `commons_supper` (frame/optional, 4 Zeilen) — Ab Tag 2 steht Mama Odalys von 18:00 bis 19:30 in der Küche und gibt Abendessen aus. An bestimmten Abenden kündigt sie den nächsten Tag an; sonst gibt es eines…
+- Kurzauftritte (1–2 Zeilen): `bf_figures`, `bf_song`, `bf_shell`, `bf_embers`, `freya_public`, `trixie_cake`, `umb_storm`
+
+### Kennenlernen (`met_odalys`)
+
+- **Sicher** kennengelernt in: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich "Mama" Odalys Fuentes **nie wieder vor**.
+- Möglich auch in: Freetime odalys
+
+### Was Rowan über "Mama" Odalys Fuentes erfahren kann (43 Fakten)
+
+Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
+
+- `odalys_habit` [habit] 'mijo' or 'mija' for whoever is in front of her — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !((has_snapper&&!snapper_delivered)) › Option „"Mrs. Fuentes? Captai…]; `meet_odalys` (Tag 1, „Mama Odalys in ihrer Küche (Tag 1)“) [wenn nicht !had_lunch && s.minutes < 840 › wenn isle_odalys_asked]; `commons_supper` (täglich, „Abendessen in den Commons“) [wenn $supper_day === s.day]; Freetime odalys [wenn s.minutes >= 600 && s.minutes < 1080 && EVEN(s)]; +1
+- `odalys_x_coast_kitchens` [history] Before the island she ran a lunch counter across the water for twenty years. — *möglich*: `row_mama` (Tag 1, „Gespräch mit Mama Odalys am Herd“) [Option „"How long have you been running this kitchen, Mrs. Fuentes?"“]
+- `odalys_x_dominoes` [hobby] She plays dominoes, not cards, and wins, and nobody asks how. — *möglich*: `meet_odalys` (Tag 1, „Mama Odalys in ihrer Küche (Tag 1)“) [über isle_odalys › wenn nicht !had_lunch && s.minutes < 840 › wenn isle_odalys_…]
+- `odalys_x_feeds_infirmary` [habit] She sends soup up to the infirmary without being asked. — *möglich*: Freetime camille [wenn nicht !s.flags["met_" + id] › wenn s.minutes >= 660 && s.minutes < 1080 &&…]
+- `odalys_x_kitchen_rules` [habit] She runs the Commons kitchen in Bungalow 1: breakfast at six, supper at six; do not be late, and do not say the word 'diet'. — *möglich*: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the foot of th…]; Freetime ophelia [wenn nicht !s.flags["met_" + id] › wenn nicht !!s.flags[seen]]; Freetime odalys [wenn nicht !!s.flags[k]]
+- `odalys_x_left_burner` [tic] She has had her stove for twelve years and is 'not on speaking terms' with its left burner. — *möglich*: Freetime odalys [wenn s.minutes >= 600 && s.minutes < 1080 && EVEN(s)]
+- `odalys_x_loose_step` [habit] She says she has fixed the loose board on the step at the top of the bungalow row. She has not. — *möglich*: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(has_snapper)]
+- `odalys_x_mrs_fuentes` [history] Her surname is Fuentes: at Orientation the Chancellor introduced her as 'our Mrs. Fuentes', and she waved the spoon. — **sicher**: `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“); *möglich*: Freetime odalys [wenn nicht !!s.flags[k] › wenn s.minutes >= 660]
+- `odalys_x_old_country` [history] She comes from "the old country", and does not talk about it before supper. — *möglich*: `row_mama` (Tag 1, „Gespräch mit Mama Odalys am Herd“) [Option „"How long have you been running this kitchen, Mrs. Fuentes?"“]
+- `odalys_x_shell_sill` [habit] Her kitchen windowsill holds a shell from every Commons kid who ever brought her one. — **offen**
+- `odalys_x_waits_for_abel` [relation, tief] Captain Stroud has sent her the best of his catch for six years without ever saying a word, and she has noticed. — *möglich*: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !((has_snapper&&!snapper_delivered)) › Option „"Mrs. Fuentes? Captai…]
+- `odalys_1` [trait] She cooks for the whole Commons on half the budget of the other dorms and nobody goes hungry. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); *möglich*: Freetime odalys [wenn nicht !!s.flags[k]]
+- `odalys_2` [trait] She knows who has not eaten, who has not slept and who has been crying. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_odalys` (Tag 1, „Mama Odalys in ihrer Küche (Tag 1)“) [wenn nicht !had_lunch && s.minutes < 840 › wenn isle_odalys_asked]; `commons_supper` (täglich, „Abendessen in den Commons“) [wenn $supper_day === s.day]; Freetime odalys [wenn s.minutes >= 1080]; Freetime odalys [wenn nicht !!s.flags[k]]; +1
+- `odalys_3` [trait] The wooden spoon is for stirring, pointing and, in theory, discipline. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); *möglich*: `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn !((chat_gideon_1 || !FMET("gideon")(s)) && chat_gideon_2 && chat_gideon_3 …]; `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) [wenn nicht isle_rafa_done › Option „"Does she know you're not one of hers?"“]; `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [wenn nicht abel_t_dock && abel_t_jokes && abel_game_may && has_snapper && abel_…]; `meet_odalys` (Tag 1, „Mama Odalys in ihrer Küche (Tag 1)“) [wenn nicht !had_lunch && s.minutes < 840 › wenn isle_odalys_asked]; +2
+- `odalys_4` [trait] She sings while she cooks and expects harmony from whoever is peeling. — *möglich*: `row_lunch` (Tag 1, „Mittagessen bei Mama Odalys“); `meet_odalys` (Tag 1, „Mama Odalys in ihrer Küche (Tag 1)“) [wenn nicht !had_lunch && s.minutes < 840 › wenn isle_odalys_asked › Option „Sit…]; `commons_supper` (täglich, „Abendessen in den Commons“) [wenn nicht $supper_day === s.day › wenn ((freya_open_secret ? 1 : 0) + (freya_p…]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“); Freetime odalys [wenn nicht !!s.flags[k] › Option „Pick up a knife and help with the plantains.“…]; +2
+- `odalys_5` [trait] She has been warden for all twelve years and remembers every student who came through. — *möglich*: `row_lunch` (Tag 1, „Mittagessen bei Mama Odalys“); `row_mama` (Tag 1, „Gespräch mit Mama Odalys am Herd“) [Option „"How long have you been running this kitchen, Mrs. Fuentes?"“]; `row_mama` (Tag 1, „Gespräch mit Mama Odalys am Herd“) [Option „"Who is on the row? I'd like to know whose bungalow is whose."“]; `bf_light` (Tag 5, „Mama Odalys zündet das Feuer an“); Freetime odalys [wenn nicht !!s.flags[k] › wenn s.day !== 5]
+- `odalys_6` [trait] She ran a lunch counter in a hot, loud city across the water for twenty years before the island. — **offen**
+- `odalys_7` [trait] She sets a place on Sundays for a few students who have left the Commons — and one who went wrong. — *möglich*: Freetime odalys [wenn nicht !!s.flags[k] › wenn s.day !== 6]
+- `odalys_8` [trait] She had a son. — **offen**
+- `odalys_x_house_rules` [trait] Her Commons rules: nobody eats alone, nobody skips breakfast, quiet from ten, and if you are sad, tell somebody. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“); *möglich*: `row_lunch` (Tag 1, „Mittagessen bei Mama Odalys“); `bf_light` (Tag 5, „Mama Odalys zündet das Feuer an“)
+- `odalys_x_kitchen` [trait] Mama Odalys lets students bake in the Commons kitchen outside her cooking hours, as long as they clean up after themselves. — *möglich*: System 96-food.js
+- `odalys_x_loud_one` [opinion] She says Nathan is not the most trouble on the row, only the most noise. — *möglich*: `row_mama` (Tag 1, „Gespräch mit Mama Odalys am Herd“) [Option „"Who is on the row? I'd like to know whose bungalow is whose."“]
+- `odalys_x_on_chancellor` [opinion] She says the Chancellor eats like a bird and talks like a ship's captain; she framed the Chancellor's memo on portion control and hung it in the bathroom. — *möglich*: Freetime odalys [wenn nicht !!s.flags[k] › Option „"What's the Chancellor like?"“]
+- `odalys_want` [want, tief] Every one of her babies fed, grown and gone home safe. — **offen**
+- `odalys_fear` [fear, tief] Another phone call about a boy who did not come back. — **offen**
+- `odalys_like_1` [like] Help in the kitchen, offered not assigned — *möglich*: `row_mama` (Tag 1, „Gespräch mit Mama Odalys am Herd“) [Option „"Can I help? I'm no cook, but I can wash anything you hand me."“]; `bf_light` (Tag 5, „Mama Odalys zündet das Feuer an“) [Option „"I'll carry the pot down for you at half past."“]; Freetime odalys [wenn nicht !!s.flags[k] › Option „Pick up a knife and help with the plantains.“…]; Freetime odalys [wenn nicht !!s.flags[k] › Option „"Need a hand with the pans?"“ › wenn !s.flags…]
+- `odalys_like_2` [like] Clean plates and second helpings — **offen**
+- `odalys_like_3` [like] Bringing a friend who needs feeding — **offen**
+- `odalys_like_4` [like] Singing along, however badly — *möglich*: `bf_song` (Tag 5, „Singen am Feuer“) [Option „Sing. Loudly, and in no particular key.“]
+- `odalys_like_5` [like] Manners toward staff — **offen**
+- `odalys_like_6` [like] Being told the truth about how you are — *möglich*: Freetime odalys [wenn nicht !!s.flags[k] › Option „"I... forgot."“]
+- `odalys_like_7` [like] Fresh fish, ripe plantain, good gossip — **offen**
+- `odalys_x_boleros` [like] She keeps the kitchen radio tuned to boleros. — *möglich*: Freetime odalys [wenn s.minutes < 600]
+- `odalys_x_limes` [like] She buys her limes from the green stall on the quay, never from 'the man with the hat', whose limes are sad. — *möglich*: `nm_soup` (Tag 6, „Mamas Suppe nach dem Karren“); Freetime odalys [wenn nicht !!s.flags[k] › wenn nicht s.day !== 6 › Option „"Need anything from …]
+- `odalys_x_nobody_asks` [like] Nobody asks the kitchen how she is; asked, she stops everything and answers: tired, happy, and at war with her left burner. — *möglich*: Freetime odalys [wenn nicht !!s.flags[k] › Option „"How are you, Mama?"“ › wenn !s.flags[k]]
+- `odalys_dislike_1` [dislike] Skipped meals — *möglich*: `row_lunch` (Tag 1, „Mittagessen bei Mama Odalys“); Freetime odalys [wenn nicht !!s.flags[k] › Option „"I... forgot."“]; Freetime odalys [wenn nicht !!s.flags[k] › wenn nicht s.day !== 5 › Option „Skip the food and go…]
+- `odalys_dislike_2` [dislike] Memos — *möglich*: Freetime odalys [wenn nicht !!s.flags[k] › Option „"What's the Chancellor like?"“]
+- `odalys_dislike_3` [dislike] Snobbery about the Commons — *möglich*: `row_lunch` (Tag 1, „Mittagessen bei Mama Odalys“)
+- `odalys_dislike_4` [dislike] Lying to her face — *möglich*: `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]; Freetime odalys [wenn nicht !!s.flags[k]]; Freetime odalys [wenn nicht !!s.flags[k] › Option „Say you ate. (You haven't.)“]
+- `odalys_dislike_5` [dislike] Bullies at her table — **offen**
+- `odalys_dislike_6` [dislike] Anyone calling her kitchen 'facilities' — *möglich*: Freetime odalys [wenn nicht !!s.flags[k] › Option „"So this is the Commons kitchen facilities?"“]
+- `odalys_secret` [secret, tief] Odalys Fuentes ran 'The Spoon', a lunch counter in a hot, loud city across the water, for twenty years. Her only son, Rafael, a gifted, restless kid who lived for a card game she did not understand, died at nineteen in a car on the expressway coming back from a tournament. A year later a strange old man with a mustache came into the lunch counter, ate three plates, and said the school he was building needed someone 'who knows young people need feeding more than teaching'. She has fed twelve intakes since. Every Commons kid is, a little, Rafa; she knows this about herself and does not think it a problem. She knows nothing of the island's secrets and wants none — she knows people. Contradiction: the loudest, most joyful adult on the island cooks through a grief she has never put down. She cannot be bribed, managed or frightened, and has faced down the Chancellor over the food budget every year. She taught Willas Tann to make rice; she still sets a plate for Brant Kessler, who was a sweet fat boy when he arrived. Captain Abel Stroud has been bringing her the best of his catch for six years and stays for a coffee at her counter. Private joke: every memo from the administration goes on the bathroom wall.
+{H=nathan?{H} is hers: loud, hungry, rude, exactly her kind.|Every child on the row is hers, and {H} is.} On Day 27 '{H}' comes back and eats nothing for two days, then eleven empanadas, and says 'Thank you. I understand them now.' She feeds it. She knows something is wrong the way she knows milk has turned, before she can say why, and her answer is to cook for it more — until the morning she finds the Commons cat's saucer untouched for a week and the gulls gone from her roof. She says nothing to the administration. She says to Rowan, when he is ready: 'That is not my boy at my table. I have buried one. I know the difference.' She takes on Livvie's diet as a crusade (a separate pan with an L painted on it). Under curfew the Commons kitchen becomes the safest room on the island by sheer force of her. She will hit a cosmic entity with a spoon if it comes for one of hers, and the Visitor — puzzled, polite, and bound never to hurt anyone outside a duel — would let her. — **offen**
+- `odalys_deck` [deck] Plays The Spoon (her late son Rafael's Spice deck around Zamorin). — **offen**
+
+### Was "Mama" Odalys Fuentes über Rowan erfahren kann
+
+- `rowan_x_kitchen_help` On his first day he offered to help in Mama Odalys's kitchen without being asked. — `row_mama` (Tag 1, „Gespräch mit Mama Odalys am Herd“) [Option „"Can I help? I'm no cook, but I can wash anything you hand me…]
+- `rowan_x_no_cook` He is no cook: he holds a knife as if he were angry at the onion. — `row_mama` (Tag 1, „Gespräch mit Mama Odalys am Herd“) [Option „"Can I help? I'm no cook, but I can wash anything you hand me…]
+- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Rowan Vance. Seven. I'm — happy to be here."“]
+- `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Rowan. I fold sheets. Aunt Dee's laundromat."“]
+- `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]
+- `rowan_deck` Plays Gather That Storm!. — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]
+- `rowan_x_slept_with_freya` He sometimes spends the night with Freya in Bungalow 2; both say it is casual. — `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
+- `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
+- `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
+- `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
+- `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
+- `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
+- `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her t… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `rowan_x_commons` He is housed in the Commons, the gray-collar dorm on the beach. — Freetime odalys [wenn nicht !!s.flags[k]]
+- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime odalys [wenn nicht !!s.flags[k]]
+- `rowan_x_lied_breakfast` He told Mama Odalys he had eaten breakfast when he hadn't. — Freetime odalys [wenn nicht !!s.flags[k] › Option „Say you ate. (You haven't.)“]
+- `rowan_x_at_truth_or_dare` He was at Fiona's Truth or Dare by the fire at the east end of the cove. — Freetime odalys [wenn nicht !!s.flags[k]]
+
+### Affection zu Rowan
+
+- Start: **12** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("odalys", n)` prüft den Zuwachs ab Start (n = Zielwert − 12).
+- Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 12.
+- Quellen (28):
+  - +1 `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“) „Backed up the house rule“ [Option „"Eat your eggs. The board can wait ten minutes."“]
+  - -1 `bf_light` (Tag 5, „Mama Odalys zündet das Feuer an“) „Didn't carry a log“ [wenn !!(s.flags || {})[k]]
+  - +1 `bf_light` (Tag 5, „Mama Odalys zündet das Feuer an“) „Offered to carry the pot“ [Option „"I'll carry the pot down for you at half past."“]
+  - +1 `bf_song` (Tag 5, „Singen am Feuer“) „Sang along“ [Option „Sing. Loudly, and in no particular key.“]
+  - -1 `bf_shell` (Tag 5, „Die Muschel“) „Interrupted the shell“ [Option „Heckle him: "Get to the GOAT, Nathan!"“]
+  - +2 `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) „Told the shell about his aunt's light“ [Option „Tell them about the light in the laundromat.“]
+  - -2 `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) „Lied to the shell“ [Option „Tell them a tall story, and swear it's true.“]
+  - +1 `bf_embers` (Tag 5, „Glut“) „Helped put the fire to bed“ [Option „Help Tobias rake the ash over the embers.“]
+  - +2 `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) „Danced with Mama“ [Option „Ask Mama Odalys.“ › wenn !(s.flags || {})[k]]
+  - +1 `nm_soup` (Tag 6, „Mamas Suppe nach dem Karren“) „Came back on the cart“
+  - -1 `umb_tea` (Tag 11, „Tee mit Mama“) „Said 'walking' at my table“ [wenn nicht s.day > 11 › Option „"Walking."“]
+  - -1 `umb_tea` (Tag 11, „Tee mit Mama“) „Missed my tea“ [wenn s.day > 11]
+  - +2 Freetime odalys „Helped with supper without being asked“ [wenn nicht !!s.flags[k] › Option „Pick up a knife and help with the plantains.“…]
+  - -1 Freetime odalys „Called my kitchen 'facilities'“ [wenn nicht !!s.flags[k] › Option „"So this is the Commons kitchen facilities?"“]
+  - -1 Freetime odalys „Agreed with the memo“ [wenn nicht !!s.flags[k] › Option „"What's the Chancellor like?"“ › Option „"May…]
+  - +1 Freetime odalys „Dried the pans“ [wenn nicht !!s.flags[k] › Option „"Need a hand with the pans?"“ › wenn !s.flags…]
+  - -2 Freetime odalys „Lied to my face about breakfast“ [wenn nicht !!s.flags[k] › Option „Say you ate. (You haven't.)“]
+  - +1 Freetime odalys „Told her the truth about breakfast“ [wenn nicht !!s.flags[k] › Option „"I... forgot."“]
+  - +1 Freetime odalys „Worked the grill at the bonfire“ [wenn nicht !!s.flags[k] › wenn nicht s.day !== 5 › Option „"Can I help with the…]
+  - -1 Freetime odalys „Skipped the food for the bottles“ [wenn nicht !!s.flags[k] › wenn nicht s.day !== 5 › Option „Skip the food and go…]
+  - -1 Freetime odalys „Said to let Baylee burn“ [wenn nicht !!s.flags[k] › wenn nicht s.minutes >= 1080 › Option „"I'll carry th…]
+  - +1 Freetime odalys „Carried the lemonade down to the cove“ [wenn nicht !!s.flags[k] › wenn nicht s.minutes >= 1080 › Option „"I'll carry th…]
+  - +1 Freetime odalys „Asked how she was“ [wenn nicht !!s.flags[k] › Option „"How are you, Mama?"“ › wenn !s.flags[k]]
+  - -1 Freetime odalys „Wanted someone else in my kitchen“ [wenn nicht !!s.flags[k] › Option „"How are you, Mama?"“ › wenn !s.flags[k] › Op…]
+  - +1 System 95-recipes.js „Asked for the recipe“
+  - +1 System 96-jobs.js „asked the right question“ [Option „"What does a good winner do?"“]
+  - +1 System 96-jobs.js „settled it with a cut“ [wenn nicht J.n(s, id) % list.length === i › wenn J.n(s, id) % list.length === i…]
+  - +1 System 96-jobs.js „asked about her game“ [wenn nicht J.n(s, id) % list.length === i › wenn nicht J.n(s, id) % list.length…]
+
+### Grundhaltungen (Wissenskatalog `relBase`)
+
+- willas>odalys +2 ab Tag 0 „friends“: He started in the Commons; her kitchen is still home on Sundays.
+- baylee>odalys +2 ab Tag 3 „friends“: Fixes her steps and shutters; she feeds him for three.
+- jessica>odalys +2 ab Tag 11 „protégé“: Secret cooking lessons on Thursdays. She has never been so bad at anything or enjoyed it so much.
+- livvie>odalys +1 ab Tag 2 „owes“: Second helpings appear on her plate and she cannot work out how to refuse.
+- nathan>odalys +2 ab Tag 1 „friends“: The only person who can shut him up, usually with food.
+- teobalt>odalys +2 ab Tag 13 „friends“: Organizes repair Saturdays for her bungalows though it is not his dorm.
+- freddie>odalys +2 ab Tag 1 „friends“: Two helpings and nobody pours anything: the reason she comes down from the Tower for supper.
+- camille>odalys +2 ab Tag 0 „friends“: Soup arrives at the infirmary without being asked for.
+- odalys>willas +2 ab Tag 0 „friends“: One of her babies who made good. She taught him to make rice.
+- odalys>jessica +2 ab Tag 11 „mentor“: The fine lady who cannot boil an egg and comes back every Thursday to try. Odalys tells no one.
+- odalys>baylee +2 ab Tag 3 „friends“: Her big quiet boy with the good hands.
+- odalys>livvie +2 ab Tag 2 „friends“: Skinny as a fork and proud as a queen. Odalys feeds her by stealth and tells her so, loudly, at every meal.
+- odalys>nathan +2 ab Tag 1 „friends“: Loud, hungry, rude: exactly her kind of boy.
+- odalys>teobalt +2 ab Tag 13 „friends“: The clipboard boy from up the hill who fixes her boiler. She feeds him by force.
+- odalys>camille +2 ab Tag 0 „friends“: That girl feeds everyone's troubles but her own; Odalys sends soup.
+- odalys>abel +2 ab Tag 0 „friends“: He brings the best of the catch and stays for coffee. She always has a cup ready.
+- odalys>maisie +2 ab Tag 3 „friends“: The girl with the goggles made the back burner work after eleven years. She gets the first plate.
+- odalys>freya +2 ab Tag 2 „friends“: That one drinks her dinner if nobody stops her. Odalys stops her, with a plate.
+- odalys>hedda +2 ab Tag 2 „friends“: Tiny, furious, and somebody's baby like the rest. She gets her own pot.
+- odalys>tobias +2 ab Tag 2 „friends“: Hands like a boxer, manners like an altar boy at her table. She has told him she knows a rascal and to mind himself.
+- odalys>trixie +2 ab Tag 2 „friends“: The bee child knows who was crying before Odalys does. Between them nobody on the row gets away with being sad.
+- odalys>dmitri +2 ab Tag 3 „friends“: That one is awake when the rest are asleep and asleep when they are fed. She feeds him at midnight.
+- odalys>rafa +2 ab Tag 1 „mentor“: The tall one from Rare Hall who walked in on the first day, chopped her onions and washed up her supper unasked. She gave him her sink that…
+- odalys>tavita +2 ab Tag 0 „friends“: Her boy for four years and the only officer she lets inspect her kitchen. He washes up first.
+- odalys>keoni +2 ab Tag 0 „mentor“: Her steward on the row: mends everything, scolds nobody. She feeds him double and tells him to grow a spine.
+- odalys>cati +2 ab Tag 0 „friends“: The post girl can read her sister's handwriting, which is more than Odalys can.
+- abel>odalys +2 ab Tag 0 „friends“: Six years of snapper, delivered by hand, and a coffee at her counter afterwards.
+- maisie>odalys +2 ab Tag 3 „friends“: Rebuilt Mama's oldest stove from pawn-shop parts and has eaten free ever since.
+- freya>odalys +2 ab Tag 2 „friends“: Mama's kitchen is the one warm, loud, sober room she likes being in.
+- hedda>odalys -1 ab Tag 2 „rivals“: Denounced her kitchen on the second day. Mama has kept a separate pot for her ever since and has never argued back, which is infuriating.
+- tobias>odalys +2 ab Tag 2 „friends“: The only person on the island he calls 'ma'am'. Nothing has ever gone missing from her kitchen and nothing will.
+- trixie>odalys +2 ab Tag 2 „friends“: Mama gets the first jar. Mama also gets told, every morning, how everyone on the row is feeling.
+- dmitri>odalys +2 ab Tag 3 „friends“: Mama leaves a covered plate for him at night, since he misses every breakfast.
+- rafa>odalys +2 ab Tag 1 „protégé“: On his first evening he washed up after supper without being asked; Mama asked him three questions and gave him her sink. She gave him a pe…
+- tavita>odalys +2 ab Tag 0 „friends“: Four years at her table. He has turned down Rare Hall twice and tells people it is the rice.
+- keoni>odalys +2 ab Tag 0 „protégé“: Mama is the warden and he is her hands. She pays him in second helpings and tells him he is too soft.
+- cati>odalys +2 ab Tag 0 „friends“: Mama's spice parcels come addressed in three alphabets. Cati has learned to read two of them.
+- ola>odalys +2 ab Tag 0 „friends“: Still eats at the Commons on Sundays when she can. Mama sets her a place.
+- marisol>odalys +2 ab Tag 0 „friends“: Friends for decades. Odalys feeds them at six, Marisol at eleven.
+
+Änderungen in Szenen:
+- Haltung odalys→abel +1 (He sent her the good snapper again.) — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !((has_snapper&&!snapper_delivered)) › Option „"…]
+- Haltung rafa→odalys +1 (Gave him her sink) — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
+- Haltung odalys→rafa +1 (Washed up as if he meant it) — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
+- Haltung rafa→odalys +1 (She took his onions seriously) — `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) [wenn nicht isle_rafa_done]
+
+### Flags rund um "Mama" Odalys Fuentes (gesetzt → gelesen)
+
+- `bf_danced_odalys` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) → nirgends gelesen
+- `chal_odalys_no` ← `meet_odalys` (Tag 1, „Mama Odalys in ihrer Küche (Tag 1)“) → nirgends gelesen
+- `fd_rev_odalys` ← System 96-market.js → nirgends gelesen
+- `isle_odalys_asked` ← `meet_odalys` (Tag 1, „Mama Odalys in ihrer Küche (Tag 1)“) → `meet_odalys` (Tag 1, „Mama Odalys in ihrer Küche (Tag 1)“)
+- `isle_odalys_peeled` ← `meet_odalys` (Tag 1, „Mama Odalys in ihrer Küche (Tag 1)“) → `meet_odalys` (Tag 1, „Mama Odalys in ihrer Küche (Tag 1)“)
+- `livvie_tip_odalys` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) → nirgends gelesen
+- `odalys_snapper` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `rc_ask_odalys` ← System 95-recipes.js → nirgends gelesen
+- `t8_mar_odalys` ← System 94-town-c.js → nirgends gelesen
+- `t8_ola_odalys` ← System 94-town-b.js → nirgends gelesen
+
+Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
+<!-- GEN:END -->

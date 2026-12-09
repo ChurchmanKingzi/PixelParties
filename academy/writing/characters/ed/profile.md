@@ -125,7 +125,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CP · commons B5 · Deck „Monkee Rodeo (Monkees)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (24)
+### Auftritte in erzählten Szenen (25)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 8 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 8 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
@@ -135,6 +135,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 - Tag 2 11:10 · `or_umbra` (main/mandatory, 4 Zeilen) — Letzte Station der Quad-Runde: Tavita dreht die Commons-Gruppe nach Norden. Auf dem Grat steht Umbra House, halb eingerüstet. Tavita nennt es „Building site. K…
 - Tag 2 12:30 · `or_lunch_tables` (spine/branch, 4 Zeilen) — Je nach Tischwahl erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan geht es um Tavita und Eds Umbra-Plan. Bei den Bungalows legt Hedda eine Petition gegen…
 - Tag 4–26 08:00 · `umb_fence` (main/optional, 9 Zeilen) — Rowan steigt den Kammweg hinauf zum Bauzaun um Umbra House: Gerüst an der Südfront, Bautrupp, vernagelte Fenster, ein zurückgebundener Vorhang, ein frisch geöl…
+- Tag 10 15:00 · `ed_exped1` (side/mandatory, 8 Zeilen) — An den Tide Pools wagt Ed seine erste Expedition zum Blowhole. Rowan hält seinen Gürtel, zählt die Wellen, lässt ihn gehen (Ed schürft sich das Knie, Viktor zi…
 - Tag 16–18 07:00 · `umb_ed_two_ask` (main/skippable, 5 Zeilen) — Ed stürmt morgens die Stufen von Bungalow 7 hinauf: Expedition Nummer zwei geht nach Umbra House, bei Tageslicht, um drei hinter der Sternwarte, „We just LOOK“…
 - Tag 16–18 14:30 · `umb_ed_two` (main/skippable, 9 Zeilen) — Ed (mit geborgtem Seil), Tomi (neutral, aber mit Wettbuch) und Trixie (mit Einmachglas) ziehen mit Rowan bei Tag zu Umbra House. Ed findet die mit Gartendraht …
 - Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_commons_talks`, `umb_rollcall`, `bf_dance`, `nm_far_end`, `umb_wrist`, `umb_lore_hint`, `umb_lore10_bell`, `umb_ghost_watch`, `umb_last_evening`
@@ -152,7 +153,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `ed_x_ahead_of_viktor` [relation] Viktor told him to stop following him, so now Ed goes ahead of him; Viktor has started carrying a second water bottle. — *möglich*: Freetime ed [wenn nicht !!s.flags[k] › Option „"Does Viktor mind you following him?"“]; Freetime viktor [wenn nicht !!s.flags[k] › Option „"Ed says you're best friends now."“]
 - `ed_x_anime` [hobby] He loves any anime with a map, a cliff and a gunslinger, and thinks Vash the Stampede is a role model. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - `ed_x_bandaged` [body] He came aboard with a fresh bandage on his left hand, from a gull at the harbor ('I started it'). — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask about the bandage on his left hand.“ › wenn !chat_ed_x]
-- `ed_x_blowhole_expedition` [plan] His Expedition Number One goes to the blowhole past the tide pools on the second Wednesday at three, at low water, with Viktor, Tomi and Trixie. — *möglich*: Freetime ed [wenn nicht !!s.flags[k] › wenn !f(s)]; Freetime ed [wenn nicht !!s.flags[k] › wenn s.day > 10 || (s.day === 10 && s.minutes >= 1005)]; Freetime tomi [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn !f(s)]; Freetime viktor [wenn nicht !!s.flags[k] › wenn !f(s)]
+- `ed_x_blowhole_expedition` [plan] His Expedition Number One goes to the blowhole past the tide pools on the second Wednesday at three, at low water, with Viktor, Tomi and Trixie. — *möglich*: `ed_exped1` (Tag 10, „Eds erste Blowhole-Expedition“) [wenn nicht V(s, "ed_exp1_whoom") === s.day]; `ed_exped1` (Tag 10, „Eds erste Blowhole-Expedition“) [wenn V(s, "ed_exp1_whoom") === s.day]; Freetime ed [wenn nicht !!s.flags[k] › wenn !f(s)]; Freetime ed [wenn nicht !!s.flags[k] › wenn s.day > 10 || (s.day === 10 && s.minutes >= 1005…]; Freetime tomi [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn !f(s)]; +1
 - `ed_x_bucked_off` [history] He has been bucked off four horses, a bull, a barn roof and a goat, but never by Pickles, his own horse. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Lazy V Ranch. What's it like up there?"“ › wenn !chat_ed_1]
 - `ed_x_climbs_everything` [habit] He climbs or hangs off anything high (ship rails, ventilators, palm trees), entirely at ease. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht isle_ed_done]
 - `ed_x_clinic_nurse` [history] The nurse at the clinic back home knows him by his first name and always gives him a lollipop. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask about the bandage on his left hand.“ › wenn !chat_ed_x]
@@ -246,7 +247,7 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("ed", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (63):
+- Quellen (66):
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Worried about him“ [wenn nicht met_ed › Option „"I can see it. Would you mind coming back over the …]
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Asked a practical question“ [wenn nicht met_ed › Option „"That's a very long drop. Does that hand ever get t…]
   - +1 `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) „Argued about fences“ [wenn nicht met_ed › Option „"A hole you can walk down into. Are they going to l…]
@@ -272,6 +273,9 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
   - +2 `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) „Looked for the bird“ [wenn nicht pl1_ed_seen › Option „Lie down on the bench and look for the bird.“]
   - +1 `or_umbra` (Tag 2, „Der Blick auf Umbra House am Ende der Quad-Runde“) „Backed him up“ [Option „"We could just look from the fence." (Back Ed up.)“]
   - -1 `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) „Wouldn't let me through the fence“ [Option „Walk the fence line.“ › wenn !(s.flags || {})[k] › wenn (s.vars || {}).…]
+  - +2 `ed_exped1` (Tag 10, „Eds erste Blowhole-Expedition“) „Held my belt at the blowhole“ [Option „Brace yourself and hold his belt.“]
+  - +2 `ed_exped1` (Tag 10, „Eds erste Blowhole-Expedition“) „Counted the waves for me“ [Option „Count the waves out loud for him.“]
+  - -1 `ed_exped1` (Tag 10, „Eds erste Blowhole-Expedition“) „Laughed at me from the dry rocks“ [Option „"Go on then, Ed. We'll watch from up here."“]
   - +1 `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) „Signed up for Expedition Number Two“ [Option „"I'm in."“]
   - +1 `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) „Found him a better expedition“ [Option „"Forget the fence. I know a ledge over a waterfall."“ › wenn !!(s.flags…]
   - -1 Freetime ed „Wanted to fence off the swing“ [wenn nicht !!s.flags[k] › Option „"Don't."“ › Option „"Next time we ask Mama to…]
@@ -349,22 +353,37 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
 
 - `chal_ed_no` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → nirgends gelesen
 - `deck_skipped_ed` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → nirgends gelesen
-- `ed_gave_smug_coin` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → nirgends gelesen
-- `ed_gift_refused` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → nirgends gelesen
+- `ed_exp1_belt` ← `ed_exped1` (Tag 10, „Eds erste Blowhole-Expedition“) → nirgends gelesen
+- `ed_exp1_count` ← `ed_exped1` (Tag 10, „Eds erste Blowhole-Expedition“) → nirgends gelesen
+- `ed_exp1_graze` ← `ed_exped1` (Tag 10, „Eds erste Blowhole-Expedition“) → Freetime viktor, Logik in 93-talk-g2.js
+- `ed_exp1_kept` ← `ed_exped1` (Tag 10, „Eds erste Blowhole-Expedition“) → nirgends gelesen
+- `ed_exp1_safe` ← `ed_exped1` (Tag 10, „Eds erste Blowhole-Expedition“) → Freetime viktor, Logik in 93-talk-g2.js
+- `ed_gave_smug_coin` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → Logik in 93-talk-g2.js
+- `ed_gift_refused` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → Logik in 93-talk-g2.js
 - `ed_hat_grab` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“)
 - `ed_map_offered` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“)
 - `ed_said_rope_man` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → nirgends gelesen
 - `flag_ed_game` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“)
+- `fw_ed_belt` ← Freetime ed → Logik in 93-talk-g2.js
+- `fw_ed_coin` ← Freetime ed → Logik in 93-talk-g2.js
+- `fw_ed_coinno` ← Freetime ed → Logik in 93-talk-g2.js
+- `fw_ed_exp1` ← Freetime ed → Logik in 93-talk-g2.js
+- `fw_ed_exp1g` ← Freetime ed → Logik in 93-talk-g2.js
+- `fw_ed_fence` ← Freetime ed → Logik in 93-talk-g2.js
+- `fw_ed_ledge` ← Freetime ed → Logik in 93-talk-g2.js
+- `fw_ed_silas` ← Freetime ed → Logik in 93-talk-g2.js
+- `fw_ed_steer` ← Freetime ed → Logik in 93-talk-g2.js
+- `fw_ed_two_no` ← Freetime ed → Logik in 93-talk-g2.js
 - `pl_ed_bird` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) → nirgends gelesen
 - `rel_ed_viktor` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) → nirgends gelesen
 - `t8_gus_ed` ← System 94-town-d.js → nirgends gelesen
-- `umb_ed_belt` ← `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) → nirgends gelesen
-- `umb_ed_kept_out` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) → nirgends gelesen
-- `umb_ed_ledge` ← `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) → nirgends gelesen
-- `umb_ed_silas` ← `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) → nirgends gelesen
-- `umb_ed_steered` ← `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) → nirgends gelesen
+- `umb_ed_belt` ← `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) → Logik in 93-talk-g2.js
+- `umb_ed_kept_out` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) → Logik in 93-talk-g2.js
+- `umb_ed_ledge` ← `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) → Logik in 93-talk-g2.js
+- `umb_ed_silas` ← `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) → Logik in 93-talk-g2.js
+- `umb_ed_steered` ← `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“) → Logik in 93-talk-g2.js
 - `umb_ed_two_asked` ← `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) → Logik in 58-arc1-inside.js
-- `umb_ed_two_no` ← `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) → nirgends gelesen
+- `umb_ed_two_no` ← `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) → Logik in 93-talk-g2.js
 - `umb_ed_two_q` ← `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) → nirgends gelesen
 - `umb_ed_two_yes` ← `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) → Logik in 58-arc1-inside.js
 - `umb_viktor_asked_ed` ← `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) → `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“)

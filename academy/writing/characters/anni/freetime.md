@@ -113,7 +113,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:916` (7 Zeilen):
+`93-talk-g4.js:925` (7 Zeilen):
 
 - [immer] ` + CAP(e.txt) + `, ` + e.when + `. ` + CAP(e.det) + `. … I am telling you so that somebody in the Commons has it correctly.
 - [immer] "The Judge Circle meets on Mondays at seven, Seminar Room 2B. Bring a ruling you got wrong." A pause. "Everyone has one. The ones who say they have not usually…
@@ -123,7 +123,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] ), AN((s) => ` … + WHERE(s, "georgie") +
 - [immer] "The Battle Team practices in the Great Arena on weekdays, from three until six. The stands are open." Precisely. "Spectators may not use flash. It is on the n…
 
-`93-talk-g4.js:82` (1 Zeilen):
+`93-talk-g4.js:83` (1 Zeilen):
 
 - [immer] "Mr. Vance. I heard the roll." A very small, very correct nod. "Brandt, Anneliese. Auxiliary, judging track, Spectral Tower. Anni, if it must be shortened."
 

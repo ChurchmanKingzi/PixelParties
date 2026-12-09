@@ -95,13 +95,13 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | **fehlt** | | | | | |
 | evening1 | 1 | `Grund` | 18 | 7 | 1 | **0** | 6 Fakten |
-| day2 | 2 | `Grund` `spectral_lobby` `library` `spectral_terrace` | 78 | 14 | 0 | **0** | 2 Fakten |
-| classes | 3, 5 | `Grund` | 20 | 3 | 0 | **0** | 2 Fakten |
-| club_fair | 3–4 | `Grund` | 18 | 3 | 0 | **0** | 1 Fakten |
-| bonfire | 5–6 | `Grund` | 18 | 3 | 0 | **0** | 1 Fakten |
-| town | 6–7 | `Grund` | 24 | 7 | 0 | **0** | 5 Fakten |
-| beach | 7 | `Grund` | 21 | 5 | 0 | **0** | 4 Fakten |
-| week2 | ab 8 | `Grund` | 22 | 6 | 0 | 1 | 4 Fakten |
+| day2 | 2 | `Grund` `spectral_lobby` `library` `spectral_terrace` | 90 | 14 | 0 | **0** | 2 Fakten |
+| classes | 3, 5 | `Grund` | 23 | 3 | 0 | **0** | 2 Fakten |
+| club_fair | 3–4 | `Grund` | 21 | 3 | 0 | **0** | 1 Fakten |
+| bonfire | 5–6 | `Grund` | 21 | 3 | 0 | **0** | 1 Fakten |
+| town | 6–7 | `Grund` | 27 | 7 | 0 | **0** | 5 Fakten |
+| beach | 7 | `Grund` | 24 | 5 | 0 | **0** | 4 Fakten |
+| week2 | ab 8 | `Grund` | 25 | 6 | 0 | 1 | 4 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 1 | 0 | 0 | **0** | 1 Fakten |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 3 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -109,8 +109,10 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:217` (8 Zeilen):
+`93-talk-g4.js:220` (10 Zeilen):
 
+- [immer] georgie_egg_asked … Shimmering Dragonegg … ), GE(` … Very quickly, as if it didn't matter:
+- [immer] georgie_egg_gideon … )(s), GE(` … A small pause. … `), GE(`She folds her hands round Ember. … `), AFF( … Lost my egg
 - [immer] "There's … + e.when + … She checks a small square of paper. … + CAP(e.det) +
 - [immer] ), GE((s) => ` … + WHERE(s, "jessica") + … A pause.
 - [immer] "Branden says anyone can sit in the stands when the Battle Team trains. Weekdays, in the Great Arena." She thinks about it. " … . I might go. At the very top, …
@@ -120,7 +122,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] georgie_x_astronomy … "Astronomy Club is on clear Wednesday nights. Thandi has written it in the green book in pencil, in case of clouds."
 - [immer] "I looked for your line on the board this morning." A small, guilty pause. "I always look for people I know first. It's easier than looking for mine."
 
-`93-talk-g4.js:80` (1 Zeilen):
+`93-talk-g4.js:81` (1 Zeilen):
 
 - [immer] "Oh — you're Rowan Vance. They read you out on the Quad." She goes pink to the ears. "I'm Georgie. Georgie Santa. This is Ember." A worn green plush dragon is …
 

@@ -117,7 +117,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | bonfire | 5–6 | `Grund` | 14 | 7 | 0 | **0** | 6 Fakten |
 | town | 6–7 | `Grund` | 10 | 4 | 0 | **0** | 3 Fakten |
 | beach | 7 | `Grund` | 8 | 3 | 1 | **0** | 3 Fakten |
-| week2 | ab 8 | `Grund` | 10 | 3 | 0 | **0** | 5 Fakten |
+| week2 | ab 8 | `Grund` | 11 | 4 | 0 | **0** | 6 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | **fehlt** | | | | | |
 | ambient | — | `Grund` | 5 | 0 | 0 | **0** | 2 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -125,7 +125,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:177` (8 Zeilen):
+`93-talk-g3.js:177` (11 Zeilen):
 
 - [immer] eberhart … eberhart … + CAP(e.what) + … + e.when + … + e.where + … He says it like a weather report. \"I mention it. What you do with it is yours.\"
 - [immer] \"Good morning. I have been up since five. That is not a reproach, Vance. It is only the time.\"
@@ -134,6 +134,9 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] \"The gate shuts at ten. I will check it. You need not; I mention it so that you know somebody does.\"
 - [immer] \"Yamaguchi's skeletons get up again every time. I have stopped finding it unfair. I have not stopped finding it slow.\"
 - [immer] \"Ten riffles, a cut, ten riffles.\" He does not look up from the deck. \"Ten minutes. You may stand there. Not talking is permitted.\"
+- [immer] \"I carried Miss Njord's crate to the kitchen. She had not asked. She said so, twice.\" He looks at his hands. \"They did it before I had decided to.\"
+- [immer] ), EVE), t: … I check the gate at ten. Then the end of the Commons row.\" A pause. \"It is not on the way. I go anyway. It is not in the regimen.\"
+- [immer] \"Miss Njord brought a petition to the Terrace steps. I signed it.\" A pause. \"I have not read it. I will read it. Afterward.\"
 - [immer] \"Vance.\" The short bow. \"Nothing to report. That is a good report.\"
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)

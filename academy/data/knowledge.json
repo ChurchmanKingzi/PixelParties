@@ -3184,6 +3184,15 @@
      "how": "told",
      "learner": "rowan,branden",
      "note": "Tag 3: morgens 07:00–08:25 oder nachmittags 16:45–18:00; der erste, an dem Rowan kommt), hier 5 geschätzt"
+    },
+    {
+     "scene": "baylee_dawn",
+     "file": "55d-week2-events.js",
+     "day": 9,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Weckruf aus Baylees Freetime (Tag 8–13), am Morgen danach um 04:30",
+     "note": "k66: OPEN O-051, Bibel baylee_e1"
     }
    ]
   },
@@ -8730,7 +8739,17 @@
    "text": "He ran for first-year representative in week two and campaigned with a repair list.",
    "deep": false,
    "how": "Election posters on the quad around Day 10.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "rep_ballot",
+     "file": "55d-week2-events.js",
+     "day": 11,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Ereignis rep_ballot (Council Chamber, Tag 11, 11:00–16:00): Teobalts Plakat mit der Reparaturliste",
+     "note": "k66: OPEN O-046/O-047/O-050/O-051/O-054"
+    }
+   ]
   },
   "teobalt_3": {
    "who": "teobalt",
@@ -14057,7 +14076,17 @@
    "text": "He lost the first-year representative election by eleven votes and congratulated the winner flawlessly.",
    "deep": false,
    "how": "Around Day 12.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "rep_result",
+     "file": "55d-week2-events.js",
+     "day": 12,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Ereignis rep_result (Quad, Tag 12 ab 08:00); auch talk_gideon_week2 und Gideons Smalltalk ab Tag 12 (93-talk-g4.js)",
+     "note": "k66: OPEN O-046/O-047/O-050/O-051/O-054"
+    }
+   ]
   },
   "gideon_4": {
    "who": "gideon",
@@ -14626,7 +14655,7 @@
   "gideon_secret": {
    "who": "gideon",
    "cat": "secret",
-   "text": "Gideon is not what he dresses as. Pryce & Hallam, his family's firm, has made licensed Pixel Parties accessories — sleeves, playmats, deck boxes — for twenty years, and it is hollow: the company is in debt to an investment fund controlled by Lucian Marrow, who holds his father's note and could call it tomorrow. Gideon was sixteen when he sat in a car beside his father, Howard, a proud man, and watched him cry after a meeting with 'the fund'. He learned the lesson whole: loyalty is for people who cannot afford anything else; be the one holding the file. Marrow keeps him, in his own phrase, 'on a leash of debt' and has promised a guaranteed pro contract at the end of it. The job: be eyes and ears. He reports by a prepaid phone, calling Marrow 'sir' — Viktor Hale's maps (kept in the left pannier), Inya's Thursday visits to her grandfather's workshop, Chuck's sea-chest, the count of first prints in the Archive case, and what Professor Santángel's lab is really doing (Marrow does not trust Santángel either). He worked out who 'Inya Bell' is by himself and told Marrow on Day 14, and could not resist hinting at it to her face days before the roster was printed. The elitism is camouflage laid on with a trowel by a boy terrified of anyone learning that the money is gone; the gloves are because his hands sweat. Contradiction: he despises the Commons kids for being exactly as precarious as he is. He likes Ashton more than he intends to — Ashton is kind to him without wanting anything, which Gideon cannot parse — and he is unsettled by Georgie, who beat him in the placements and said 'sorry'. Private habit: he writes his reports twice, once true and once as sent.\nCanon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitment). He is clever enough to notice '{H}' early and afraid of it in a way he cannot explain. If {H}'s shape is publicly exposed, Marrow coaches him to offer the Visitor a game for 'a share of whatever you are'; it names 'a place to stay', he loses, and from then on the Visitor wears Gideon. He is suppressed, not dead, and can be restored. If not, his arc is the choice between Marrow and the first people who were ever decent to him.",
+   "text": "Gideon is not what he dresses as. Pryce & Hallam, his family's firm, has made licensed Pixel Parties accessories — sleeves, playmats, deck boxes — for twenty years, and it is hollow: the company is in debt to an investment fund controlled by Lucian Marrow, who holds his father's note and could call it tomorrow. Gideon was sixteen when he sat in a car beside his father, Howard, a proud man, and watched him cry after a meeting with 'the fund'. He learned the lesson whole: loyalty is for people who cannot afford anything else; be the one holding the file. Marrow keeps him, in his own phrase, 'on a leash of debt' and has promised a guaranteed pro contract at the end of it. The job: be eyes and ears. He reports by a prepaid phone, calling Marrow 'sir' — Viktor Hale's maps (kept in the left pannier), Inya's Thursday visits to her grandfather's workshop, Chuck's sea-chest, the count of first prints in the Archive case, and what Professor Santángel's lab is really doing (Marrow does not trust Santángel either). He worked out who 'Inya Bell' is by himself and told Marrow on Day 14, and could not resist hinting at it to her face days before the roster was printed. The elitism is camouflage laid on with a trowel by a boy terrified of anyone learning that the money is gone; the gloves are because his hands sweat. Contradiction: he despises the Commons kids for being exactly as precarious as he is. He likes Ashton more than he intends to — Ashton is kind to him without wanting anything, which Gideon cannot parse — and he is unsettled by Georgie, who beat him in the placements and said 'sorry'. Private habit: he writes his reports twice, once true and once as sent. The violin (gideon_9): he played from five to fifteen, seriously, and his father paid for a conservatory audition in the spring the firm began to fail; after the car and 'the fund' he stopped, because it was the one thing he did that could not be turned into a file or an invoice. The case goes everywhere with him and has not been opened on the island. Howard still asks on the telephone whether he is 'keeping up the fiddle', and Gideon says yes; it is the only lie he tells his father. When anyone plays, his gloved fingers keep time on a seam.\nCanon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitment). He is clever enough to notice '{H}' early and afraid of it in a way he cannot explain. If {H}'s shape is publicly exposed, Marrow coaches him to offer the Visitor a game for 'a share of whatever you are'; it names 'a place to stay', he loses, and from then on the Visitor wears Gideon. He is suppressed, not dead, and can be restored. If not, his arc is the choice between Marrow and the first people who were ever decent to him.",
    "deep": true,
    "how": "",
    "sources": []
@@ -14769,6 +14798,15 @@
      "how": "told",
      "learner": "rowan",
      "note": "Kennenlernen (INTRO): beim ersten Ansprechen in jeder Stufen-Szene"
+    },
+    {
+     "scene": "w2_brant",
+     "file": "55d-week2-events.js",
+     "day": 8,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Ereignis w2_brant („One-Forty“)",
+     "note": "k66: OPEN O-046/O-047/O-050/O-051/O-054"
     }
    ]
   },
@@ -41890,6 +41928,14 @@
     }
    ]
   },
+  "anni_11": {
+   "who": "anni",
+   "cat": "trait",
+   "text": "Her dogs have names, written on the sleeves in red pen: the Shepherd is Blackstone, the Rottweiler Grotius, the two Terriers Ulpian and Gaius, the Beagle Savigny, and Orthos, the Guard Dog, she calls Solon.",
+   "deep": false,
+   "how": "Play her, or ask what the dogs are called.",
+   "sources": []
+  },
   "anni_like_1": {
    "who": "anni",
    "cat": "like",
@@ -61284,7 +61330,7 @@
   "odalys_x_waits_for_abel": {
    "who": "odalys",
    "cat": "relation",
-   "text": "Captain Stroud has sent her the best of his catch for twenty-two years without ever saying a word, and she has noticed.",
+   "text": "Captain Stroud has sent her the best of his catch for six years without ever saying a word, and she has noticed.",
    "deep": true,
    "how": "",
    "sources": [
@@ -63749,7 +63795,7 @@
   "odalys_x_coast_kitchens": {
    "who": "odalys",
    "cat": "history",
-   "text": "Before the island she cooked in the coast-road kitchens.",
+   "text": "Before the island she ran a lunch counter across the water for twenty years.",
    "deep": false,
    "how": "",
    "sources": [
@@ -93658,6 +93704,15 @@
      "learner": "rowan",
      "cond": "when NOT(EXPED_DONE)",
      "note": "week2: day 8 or later"
+    },
+    {
+     "scene": "ed_exped1",
+     "file": "55d-week2-events.js",
+     "day": 10,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Ereignis ed_exped1 (Tide Pools, Tag 10, 15:00–16:30)",
+     "note": "k66: OPEN O-046/O-047/O-050/O-051/O-054"
     }
    ],
    "added_by": "k10"
@@ -100695,6 +100750,15 @@
      "day": 8,
      "how": "told",
      "learner": "rowan"
+    },
+    {
+     "scene": "w2_brant",
+     "file": "55d-week2-events.js",
+     "day": 8,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Ereignis w2_brant",
+     "note": "k66: OPEN O-046/O-047/O-050/O-051/O-054"
     }
    ],
    "added_by": "k12"
@@ -110158,6 +110222,44 @@
     }
    ],
    "added_by": "k66-versprechen"
+  },
+  "eberhart_x_smitten_hedda": {
+   "who": "eberhart",
+   "cat": "relation",
+   "text": "Since the first week he has taken to carrying Hedda Njord's crates, signing her petitions unread and walking past the end of the Commons row when he checks the gate; when she goes by he loses count of his shuffle. He explains none of it.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "talk_eberhart_week2",
+     "file": "93-talk-g3.js",
+     "day": 8,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Hauptteil der Stufe week2, wenn Rowan Hedda kennt: sie geht vorbei, er hört mitten im Mischen auf",
+     "note": "k66: OPEN O-046/O-047/O-050/O-051/O-054"
+    }
+   ],
+   "added_by": "k66-week2"
+  },
+  "nathan_x_stood_up_to_brant": {
+   "who": "nathan",
+   "cat": "event",
+   "text": "In the second week he stood up to Brant Kessler on the Terraces, loudly, over Mikoto's Rare, played him for it and lost two of his own Rares; Mikoto got his card back.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "w2_brant",
+     "file": "55d-week2-events.js",
+     "day": 8,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Ereignis w2_brant (Terraces, Tag 8–12 werktags, 11:30–14:00)",
+     "note": "k66: OPEN O-046/O-047/O-050/O-051/O-054"
+    }
+   ],
+   "added_by": "k66-week2"
   },
   "ines_x_lisbon_card": {
    "who": "ines",

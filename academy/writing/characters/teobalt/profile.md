@@ -111,7 +111,7 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · GD · rare R102 · Deck „Order of Tusca (Tuscans, control)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (27)
+### Auftritte in erzählten Szenen (28)
 
 - Tag 1 08:00 · `meet_teobalt` (character/optional, 114 Zeilen) — Vor der Steuerhaustür fragt ein Junge mit Klemmbrett Rowan, in welcher Reihenfolge das Gepäck von Bord geht; er stellt sich als Teobalt Fullington vor, hat ein…
 - Tag 1 08:00 · `teobalt_stapler` (character/optional, 11 Zeilen) — Unterszene von `meet_teobalt`: Rowan gibt Teobalt den schweren türkisfarbenen Tacker zurück, den er in der Lounge hinter einem Seesack gefunden hat. Teobalt, d…
@@ -127,7 +127,7 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 - Tag 10–26 06:30 · `tf_coda` (side/optional, 11 Zeilen) — Ein Morgen in der Bucht, nachdem Teobalt und Freddie zusammengefunden haben: Entweder schwimmt Teobalt schon in Freddies Seilbahnen und sie stoppen sich gegens…
 - Tag 12–26 06:30 · `tf_race` (side/optional, 7 Zeilen) — Rowan ist Schiedsrichter bei einem Wettschwimmen über eine Bahn. Freddie gewinnt haushoch, Teobalt bestreitet das Ergebnis und stapft im nassen Mantel davon. E…
 - Tag 12–23 12:00 · `umb_teobalt_list` (main/optional, 13 Zeilen) — Teobalt ist neuerdings Delegierter und hat eine Box mit Akten bekommen. Im Council Chamber oder am Brunnen erzählt er Rowan drei Dinge: der Boiler der Commons …
-- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `or_umbra`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `rl_teammates`, `umb_fence_teobalt`, `bf_figures`, `bf_light`, `bf_crowd`, `bf_dance`, `bf_duels`, `nm_cart_out`, `nm_last_cart`
+- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `or_umbra`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `rl_teammates`, `umb_fence_teobalt`, `bf_figures`, `bf_light`, `bf_crowd`, `bf_dance`, `bf_duels`, `nm_cart_out`, `nm_last_cart`, `rep_result`
 
 ### Kennenlernen (`met_teobalt`)
 
@@ -166,7 +166,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `teobalt_x_unexplained_list` [habit] He keeps a list of everything nobody at the Academy has explained yet; at the top, that no noticeboard says what changed. — *möglich*: `umb_teobalt_roof` (Tag 4–7, „Level, level, level“); `umb_teobalt_list` (Tag 12–23, „Keine Akte für Umbra House“); Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime teobalt [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `teobalt_x_warm_towel` [relation] He keeps a towel warm inside his buttoned coat for Freddie. — *möglich*: `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [wenn !tf_helped && !tf_talk › Option „Let him go.“]; `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [Option „"Did you bring her a towel as well, Teobalt?"“]
 - `teobalt_1` [trait] He has a color-coded rota for the Rare common room and it works. — *möglich*: Freetime teobalt
-- `teobalt_2` [trait] He ran for first-year representative in week two and campaigned with a repair list. — **offen**
+- `teobalt_2` [trait] He ran for first-year representative in week two and campaigned with a repair list. — **sicher**: `rep_ballot` (Tag 11, „Wahl des First-Year-Rep“)
 - `teobalt_3` [trait] He organizes volunteer repair days for the Commons bungalows, which are not even his dorm. — **offen**
 - `teobalt_4` [trait] He designs board states on graph paper and plays a deck that wins by patiently running things properly. — **offen**
 - `teobalt_5` [trait] He is the eldest of six and ran the household calendar from the age of ten. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht (chat_teobalt_1 || ASHORE(s)) && chat_teobalt_2 && chat_teobalt_3 &&…]; `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [Option „"Teobalt, tell her about the bathroom rota."“ › wenn chat_teobalt_2 && …]

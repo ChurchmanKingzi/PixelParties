@@ -167,6 +167,8 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
 - weiß `baylee_5` („He cannot swim and has never seen the ocean before the ferry.“) → Freetime baylee, Freetime sunny
 - `baylee_cant_swim` → Freetime baylee, Freetime sunny
 - weiß `baylee_x_dairy_farm` („He comes from a dairy farm with some corn, 'north of everything'.“) → Freetime baylee
+- `baylee_gave_chimera` → Logik in 93-talk-g2.js
+- `baylee_gift_refused` → Logik in 93-talk-g2.js
 - weiß `baylee_3` („He found the game at nineteen, from a starter deck left on a feed-sto…“) → Freetime baylee
 - weiß `baylee_1` („He gets up at half past four every morning because he never learned h…“) → Freetime baylee
 <!-- GEN:END -->

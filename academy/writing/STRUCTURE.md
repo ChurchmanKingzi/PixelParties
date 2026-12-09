@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 331 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 1 · main/optional 24 · main/skippable 26 · side/branch 13 · side/mandatory 3 · side/optional 36 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 336 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 1 · main/optional 24 · main/skippable 26 · side/branch 13 · side/mandatory 6 · side/optional 38 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -482,6 +482,13 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 08:00 [Gelber Zettel am Job Board](scenes/a1/d08/umb_slip.md) `main` `optional` — Am Job Board hängt ein gelber Zettel in eckigen Bleistift-Großbuchstaben: Lampenöl und Linse, bei Mr. Grieve am Leuchtturm, Barzahlung am selben Tag. Rowan reißt einen Abschnitt ab oder merkt es sich.
+### Tag 8
+
+- 15:00 [Nathan gegen Brant](scenes/a1/d08/w2_brant.md) `side` `optional` — Auf den Terraces luchst Brant Kessler Mikoto eine Rare ab. Nathan stellt sich ihm, spielt Brant, verliert zwei eigene Rares und gewinnt Mikotos zurück. Rowan kann ihn unterstützen, warnen, sich heraushalten oder es abtun.
+### Tag 8–26 (frei im Zeitraum)
+
+**Bewegung II „Rope“**
+
 - 16:00 [Die Linse im Leuchtturm](scenes/a1/d08/umb_lamp.md) `main` `optional` — Rowan meldet sich mit dem gelben Zettel bei Silas Grieve am Leuchtturm und poliert eine Stunde lang allein die große Linse – die Rückseite gewissenhaft oder nicht, und danach ehrlich oder gelogen. Im Häuschen findet er ein abgegriffenes Logbuch mit dem Eintrag über einen Mann von der Nordküste und das Foto eines Jungen am Ruder. Silas zahlt zwölf Münzen und lädt ihn ein, an einem Nachmittag die Schlösser auf dem Kamm zu ölen.
 **Abendessen**
 
@@ -491,6 +498,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 21:00 [Nacht an der Hängebrücke](scenes/a1/d08/umb_gorge.md) `main` `skippable` — Montag (Tag 8), neun Uhr: Viktor und Rowan gehen ohne Lampen den Jungle Trail hinauf zur Hängebrücke über den Split. Rowan hält das Seil am Ankerbaum; in der Mitte bricht ein Brett, und das Seil reißt durch Rowans Hände – er hält (stemmt sich, ruft, gibt geschickt Lose). Viktor dankt, geht allein weiter nach Norden und schickt Rowan zurück; auf dem Quad wartet Tavita mit der Laterne, oder Rowan nimmt den langen Weg.
+### Tag 9
+
+- 04:30 [Baylee um halb fünf](scenes/a1/d09/baylee_dawn.md) `side` `optional` — Am Morgen, nachdem Rowan in Baylees Freetime „Wake me.“ gesagt hat, weckt Baylee ihn um halb fünf. Auf der Veranda von Bungalow 7 reparieren sie eine lose Stufe, oder Rowan sitzt einfach dabei.
 ### Tag 9–14 (frei im Zeitraum)
 
 **Bewegung II „Rope“**
@@ -535,6 +545,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 07:00 [Viktors Bett ist wieder leer](scenes/a1/d10/umb_lore_hint.md) `main` `skippable` — Morgen von Tag 10: Ed steht vor Bungalow 5, zwei Bleistifte hinter jedem Ohr, und meldet fröhlich, Viktors Bett sei schon wieder leer. Wenn Professor Ashdown in Lore fragt, will er „something GOOD“ sagen.
 - 08:40 [Lore, zweite Woche: Rowan deckt Viktor](scenes/a1/d10/umb_lore10_bell.md) `main` `skippable` — Tag 10, zweite Lore-Stunde. Auf der Leseliste steht „compiled by Imogen Ashdown“. Beim Namensaufruf bleibt Viktors Platz leer: Rowan deckt ihn (halb wahr: Ruinenfeld; oder wahr: Krankenstation wegen des Handgelenks) oder schweigt, und Ed verplappert sich vor dem ganzen Saal.
+- 15:00 [Eds erste Blowhole-Expedition](scenes/a1/d10/ed_exped1.md) `side` `mandatory` — An den Tide Pools wagt Ed seine erste Expedition zum Blowhole. Rowan hält seinen Gürtel, zählt die Wellen, lässt ihn gehen (Ed schürft sich das Knie, Viktor zieht ihn raus) oder hält ihn ab.
 ### Tag 10–26 (frei im Zeitraum)
 
 **Bewegung II „Rope“**
@@ -558,6 +569,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 07:00 [Dusk. The falls. Till I'm not.](scenes/a1/d11/umb_journal_nudge.md) `main` `skippable` — Ist Rowan am vereinbarten Abend nicht an den Fällen gewesen, geht Viktor am nächsten Morgen auf dem Steg an ihm vorbei, ohne stehen zu bleiben: „Dusk. The falls. Till I'm not.“
 ### Tag 11
 
+- 11:00 [Wahl des First-Year-Rep](scenes/a1/d11/rep_ballot.md) `side` `mandatory` — Im Council Room wählen die First-Years ihren Delegierten: Teobalt gegen Gideon. Rowan wählt einen der beiden oder macht den Zettel ungültig.
 **Nachmittag**
 
 - 15:30 [Tee mit Mama](scenes/a1/d11/umb_tea.md) `side` `skippable` — Tavita löst sein „Two's a cup of tea with Mama“ ein: In Odalys' Küche gibt es Kekse statt Strafe und die Frage „Where were you, bro?“, auf die Rowan auf drei Arten antworten kann.
@@ -582,6 +594,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 07:45 [Sammy verteidigt Fiona am Ladder Board](scenes/a1/d12/sf_defend.md) `side` `optional` — Vor dem Ladder Board auf dem Quad spottet Gideon Pryce über „the cove's witch“ und ihren „apprentice“. Je nachdem, ob Rowan einschreitet, Sammy Raum lässt oder ihn bremst, verteidigt Sammy Fiona in seiner gewöhnlichen Stimme – oder schweigt. Fiona verteidigt jedenfalls den Mantel.
 - 07:45 [Fiona verteidigen (Auslöser)](scenes/a1/d12/sf_defend_hook.md) `side` `optional` — Technischer Auslöser des Sammy-und-Fiona-Strangs: an Tag 12 auf dem Quad (Fiona als Figur, 07:00–08:30, wenn `sf_stage` = 2) stellt die Szene die Uhr auf mindestens 07:45 und spielt `sf_defend`.
+- 08:00 [Teobalt gewinnt die Wahl](scenes/a1/d12/rep_result.md) `side` `mandatory` — Auf dem Quad wird das Ergebnis ausgehängt: Teobalt gewinnt 24 zu 13 (elf Stimmen Vorsprung, Bibel gideon_3). Gideon gratuliert; kennt Rowan Gideons Kandidatur, gibt es einen ehrlichen Nebenweg.
 ### Tag 12–23 (frei im Zeitraum)
 
 **Bewegung III „Inside“**

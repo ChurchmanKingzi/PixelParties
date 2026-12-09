@@ -87,13 +87,13 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | **fehlt** | | | | | |
 | evening1 | 1 | `Grund` | 12 | 4 | 1 | **0** | 8 Fakten |
-| day2 | 2 | `Grund` `student_lounge` `spectral_lobby` | 55 | 9 | 0 | **0** | 3 Fakten |
-| classes | 3, 5 | `Grund` | 18 | 3 | 0 | **0** | 5 Fakten |
-| club_fair | 3–4 | `Grund` | 17 | 2 | 0 | **0** | 4 Fakten |
-| bonfire | 5–6 | `Grund` | 19 | 3 | 0 | **0** | 2 Fakten |
-| town | 6–7 | `Grund` | 22 | 4 | 0 | **0** | 5 Fakten |
-| beach | 7 | `Grund` | 21 | 7 | 0 | **0** | 6 Fakten |
-| week2 | ab 8 | `Grund` | 18 | 3 | 0 | **0** | 3 Fakten |
+| day2 | 2 | `Grund` `student_lounge` `spectral_lobby` | 61 | 9 | 0 | **0** | 3 Fakten |
+| classes | 3, 5 | `Grund` | 20 | 3 | 0 | **0** | 5 Fakten |
+| club_fair | 3–4 | `Grund` | 19 | 2 | 0 | **0** | 4 Fakten |
+| bonfire | 5–6 | `Grund` | 21 | 3 | 0 | **0** | 2 Fakten |
+| town | 6–7 | `Grund` | 24 | 4 | 0 | **0** | 5 Fakten |
+| beach | 7 | `Grund` | 23 | 7 | 0 | **0** | 6 Fakten |
+| week2 | ab 8 | `Grund` | 20 | 3 | 0 | **0** | 3 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 2 | 0 | 0 | **0** | 2 Fakten |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 5 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -101,8 +101,10 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:2123` (6 Zeilen):
+`93-talk-g4.js:2157` (8 Zeilen):
 
+- [immer] branden_boost_echo … "Did you open my booster? Was there a fire one?" Narrowly. "If there was a fire one, it's still mine. That's the rule. It's MY rule."
+- [immer] branden_boost_echo … "I've still got the booster. Up my sleeve." He pats it. "I haven't opened it. It's a champion's booster. You don't open those. You HAVE th…
 - [immer] "Do you KNOW what's … + CAP(e.txt) + … + CAP(e.det) + … At full volume.
 - [immer] ), BR((s) => ` … + WHERE(s, "georgie") + … Quickly.
 - [immer] "The Battle Team trains in the big arena with the BANNERS. The stands are just OPEN. Anybody can go in!" … ` + BTNEXT(s) + `. I'm going to be on it when I'm el…
@@ -110,7 +112,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] "New rule: no talking to me before breakfast. It's MY rule. I made it this morning." A beat. "You can talk to me. It's a rule with exceptions."
 - [immer] "I challenged a FOURTH-YEAR. He said 'aren't you a bit small?' and then he LOST." Glowing. "Small is a STRATEGY."
 
-`93-talk-g4.js:86` (2 Zeilen):
+`93-talk-g4.js:87` (2 Zeilen):
 
 - [immer] "You're the Wildcard! Branden Sunflower. National champion. Ten and under. Two years running. You can write it down, but I won't wait."
 - [immer] branden_1

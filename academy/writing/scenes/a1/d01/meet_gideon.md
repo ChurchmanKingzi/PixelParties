@@ -222,5 +222,6 @@ Gideon trägt alles: gedrechselte, kühle Höflichkeit, jede Frage ein Verhör, 
 - `gideon_challenge_said` → `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“)
 - `inya_engaged` → Logik in 00-world.js
 - `deck_known_gideon` → `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“)
-- `gideon_has_georgie_egg` → Freetime gideon
+- `gideon_has_georgie_egg` → Freetime gideon, Logik in 93-talk-g4.js
+- `gideon_owed_answer` → Logik in 93-talk-g4.js
 <!-- GEN:END -->

@@ -186,5 +186,7 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
 - $aff_baylee → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `met_vicar` → `umb_vicar_walk` (Tag 3–26, „Der Morgenrundgang der Kanzlerin“)
 - `met_odalys` → `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), Logik in 96-mail.js
+- `nathan_gave_booster` → Logik in 93-talk-g2.js
+- `nathan_gift_refused` → Logik in 93-talk-g2.js
 - `unpacked_started` → Logik in 90-people.js
 <!-- GEN:END -->

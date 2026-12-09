@@ -106,7 +106,7 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CM · commons B5 · Deck „(does not play; he only trades)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (34)
+### Auftritte in erzählten Szenen (35)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 5 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:30 · `placement_call` (spine/mandatory, 6 Zeilen) — Um halb zwei werden alle 38 First-Years gleichzeitig zu den Placements gerufen: drei Runden Schweizer System an zwanzig Tischen in zwei Domes. Rowan spielt am …
@@ -124,7 +124,7 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 - Tag 11 19:05 · `mn_tomi` (character/branch, 19 Zeilen) — Tomi verkauft an der Tür Popcorn „friend price“ und macht ein Buch darauf, wann Marit zum Schweigen gebracht wird. Sitzt Rowan bei ihm, drückt Tomi ihm die Gel…
 - Tag 11 20:00 · `mn_film` (spine/skippable, 5 Zeilen) — Licht aus: ein schwarz-weißer Piratenfilm mit Modellschiff. Marit kommentiert, bis ein Kissen sie trifft (von Rowan oder von Inya), die Rolle springt und Bex b…
 - Tag 16–18 14:30 · `umb_ed_two` (main/skippable, 5 Zeilen) — Ed (mit geborgtem Seil), Tomi (neutral, aber mit Wettbuch) und Trixie (mit Einmachglas) ziehen mit Rowan bei Tag zu Umbra House. Ed findet die mit Gartendraht …
-- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_call2`, `pl_r2_watch`, `pl_call3`, `pl_r3_watch`, `pl_r3_opponents`, `pl_final`, `lounge_first`, `day2_walk`, `or_tour_commons_talks`, `bf_dance`, `umb_pawn`, `nm_lanterns`, `nm_band`, `nm_far_end`, `nm_last_cart`, `freya_open`, `umb_wrist`
+- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_call2`, `pl_r2_watch`, `pl_call3`, `pl_r3_watch`, `pl_r3_opponents`, `pl_final`, `lounge_first`, `day2_walk`, `or_tour_commons_talks`, `bf_dance`, `umb_pawn`, `nm_lanterns`, `nm_band`, `nm_far_end`, `nm_last_cart`, `freya_open`, `umb_wrist`, `ed_exped1`
 
 ### Kennenlernen (`met_tomi`)
 
@@ -157,7 +157,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `tomi_x_honest_book` [trait] He keeps his book honest: written down, both sides, paid at the dock. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi › Option „"You opened a book on me before I'd reached the b…]; `mn_tomi` (Tag 11, „Neben Tomi im Kino“) [Option „"What are you running a book on tonight?"“ › wenn s.vars.mn_bet == null…]
 - `tomi_x_public_only` [trait] He only prices what is public; what you tell him yourself is inventory he will not trade for free. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi › Option „"I'm not sure I'm ready to be a market."“]; `mn_tomi` (Tag 11, „Neben Tomi im Kino“) [wenn !!mn_tomi_gran]
 - `tomi_x_beach_cooler` [event] On Beach Day he sold iced cordial from a cooler, 'cheaper than drowning', at Commons price for Commons kids, and sold out twice. — *möglich*: Freetime tomi [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn f.every(g => g(s…]; Freetime tomi [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn !f(s)]
-- `tomi_x_billed_the_sea` [event] When Ed's blowhole soaked his receipts, he wrote the sea an invoice and threw it in at high tide. — *möglich*: Freetime ed [wenn nicht !!s.flags[k] › wenn s.day > 10 || (s.day === 10 && s.minutes >= 1005)]; Freetime tomi [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn s.day > 10 || (s…]
+- `tomi_x_billed_the_sea` [event] When Ed's blowhole soaked his receipts, he wrote the sea an invoice and threw it in at high tide. — *möglich*: Freetime ed [wenn nicht !!s.flags[k] › wenn s.day > 10 || (s.day === 10 && s.minutes >= 1005…]; Freetime tomi [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn s.day > 10 || (s…]
 - `tomi_x_movie_popcorn` [event] He sells popcorn at movie night that he did not make, at friend price, and counts the takings by feel in the dark. — *möglich*: `mn_tomi` (Tag 11, „Neben Tomi im Kino“) [wenn nicht !!mn_tomi_seen]
 - `tomi_x_placement` [event] He went 0–3 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); Freetime tomi [wenn nicht !!s.flags[k] › Option „"How did yours go?"“]
 - `tomi_x_placement_r1` [event] He lost to Freddie in his first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „"How did yours go?"“]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_freddie_seen]

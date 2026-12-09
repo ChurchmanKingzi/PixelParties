@@ -30,20 +30,23 @@ Warm und flüchtig; das Licht ist die Uhr.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~339 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pippa_golden_hour` — 42-truth-or-dare.js:2322 · ~339 Wörter
+**Code-Szenen** (1, zusammen ~413 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `pippa_golden_hour` — 42-truth-or-dare.js:2324 · ~413 Wörter
 
 **Auslöser:**
 - Ereignis `ev_pippa_golden_hour` → `pippa_golden_hour` 17:40–18:30
+- Ereignis `ev_pippa_golden_hour2` → `pippa_golden_hour` 17:40–18:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `pippa_photographed` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 - `tod_pippa_photo` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa › …]
+- $pippa_gh_again ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
 - Auswahl
   - „"Lead on."“
-  - „"Can we do it another day?"“ → Affection pippa -1 (Put off golden hour); Notiz pippa: „Came to collect Rowan for golden hour, as he had promised at Truth or Dare. He asked for …“
+  - „"Can we do it another day?"“ (nur wenn !((s.vars && $pippa_gh_again) || 0)) → Affection pippa -1 (Put off golden hour); Notiz pippa: „Came to collect Rowan for golden hour, as he had promised at Truth or Dare. He asked for …“
+  - „"Not today either. Sorry."“ (nur wenn ((s.vars && $pippa_gh_again) || 0) >= 1) → +pippa_gh_off; Affection pippa -1 (Put off golden hour twice); Notiz pippa: „Came back for the golden-hour picture he had put off. He put it off again. She photograph…“
 - Auswahl
   - „Hold out your hand for the camera.“ → Pippa-Foto „Pippa at the edge of the wet sand at golden hour, laughing …“; +pippa_photographed; Affection pippa +2 (Kept the golden-hour promise); Notiz pippa: „Stood in the golden hour on the Commons Beach and let Rowan take her picture with her own…“
   - „"Actually, let me be in one first. For balance."“ → Pippa-Foto „Rowan on the Commons Beach at golden hour, the bungalow ste…“; Affection pippa -1 (Turned the camera back round); Notiz pippa: „Came to collect Rowan for golden hour; he had her take one of him first, and the light we…“
@@ -51,9 +54,10 @@ Warm und flüchtig; das Licht ist die Uhr.
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +pippa_gh_done
 
-**Figuren (Anzahl Redezeilen):** pippa (9)
+**Figuren (Anzahl Redezeilen):** pippa (11)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `pippa_gh_off` → Logik in 42-truth-or-dare.js
 - `pippa_gh_done` → `date_pippa` (Tag 5, „Das Date mit Pippa“), Freetime pippa, Logik in 42-truth-or-dare.js
 - `pippa_photographed` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Logik in 52b-mixer-dance.js, Logik in 54-movie-night.js
 <!-- GEN:END -->

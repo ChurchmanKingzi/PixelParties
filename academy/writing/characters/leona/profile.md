@@ -256,7 +256,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("leona", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (62):
+- Quellen (86):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
   - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked what she was doing“ [wenn nicht met_leona › Option „"You counted the lifeboats?"“]
@@ -297,6 +297,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - -1 Freetime leona „Called her quiet unnerving“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"Are you al…]
   - +1 Freetime leona „Offered tea“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"Want a tea…]
   - -1 Freetime leona „Called her habit paranoid“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465 › Option „"Count…]
+  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
+  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
+  - +2 Freetime leona „Remembered my name, and what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › wenn ((s.vars || {})…]
   - +2 Freetime leona „Watched the cart stop with her“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Sit down and watch the cart stop wi…]
   - -1 Freetime leona „Worried she'd miss orientation“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You'll miss orientation if you're …]
   - -1 Freetime leona „Tried to move her to the noisy end“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Come and sit at the noisy end. You…]
@@ -308,17 +311,23 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +2 Freetime leona „Checked the third almanac for her“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Pull up a chair and check the third…]
   - -1 Freetime leona „Asked if the clock tower's date mattered“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Does it matter? It's a clock."“]
   - -2 Freetime leona „Steered her toward Professor Helical“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540 ›…]
+  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
+  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
+  - +2 Freetime leona „Remembered my name, and what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › wenn ((s.vars || {})…]
   - +2 Freetime leona „Offered to join her society“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"I'd join a Mystery Society."“]
+  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
+  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
+  - +2 Freetime leona „Remembered my name, and what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › wenn ((s.vars || {})…]
   - -1 Freetime leona „Called her evening sad“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"A Library on a bonfire night? That…]
   - +1 Freetime leona „An alibi“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"I didn't go either."“]
+  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
+  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
+  - +2 Freetime leona „Remembered my name, and what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › wenn ((s.vars || {})…]
   - -1 Freetime leona „Picked up her book without asking“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Pick up her paperback to read the b…]
   - -1 Freetime leona „Tried to rescue me from my window table“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Who else got off the carts?"“ › Op…]
-  - -1 Freetime leona „Told me to skip to the end“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840 ›…]
-  - +1 Freetime leona „Paid the book debt honestly“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
-  - +1 Freetime leona „Asked which rule“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
-  - -1 Freetime leona „Teased her about Viktor“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
-  - -1 Freetime leona „Thought I should have woken Maisie“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You could've just nudged her off, …]
-  - -1 Freetime leona „Wanted me to tell Marit“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Ha! Tell her. She'd love knowing s…]
+  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
+  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
+  - … und 16 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -376,11 +385,12 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 ### Flags rund um Leona Helical (gesetzt → gelesen)
 
 - `chal_leona_no` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → nirgends gelesen
-- `leona_asked_form` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → nirgends gelesen
+- `leona_asked_form` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → Freetime leona, Logik in 93-talk-g1.js
 - `leona_book` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → Freetime leona
 - `leona_book_owed` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → Freetime leona
+- `leona_echoed` ← Freetime leona → Freetime leona, Logik in 93-talk-g1.js
 - `leona_ferry_met` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
-- `leona_rule_asked` ← Freetime leona → nirgends gelesen
+- `leona_rule_asked` ← Freetime leona → Freetime leona, Logik in 93-talk-g1.js
 - `leona_said_face` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
 - `leona_said_knox` ← `meet_leona` (Tag 1, „Leona am Musterplan“), Freetime leona → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), Freetime leona
 - `leona_said_novels` ← `meet_leona` (Tag 1, „Leona am Musterplan“), Freetime leona → `meet_leona` (Tag 1, „Leona am Musterplan“), Freetime leona, Logik in 93-talk-g1.js

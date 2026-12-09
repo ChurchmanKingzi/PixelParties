@@ -117,7 +117,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `tobias_x_back_to_wall` [habit] He sits with his hood up and his back to the wall. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_tobias_seen]; Freetime tobias [wenn nicht !!s.flags[k] › Option „"Come and sit by the fire."“ › wenn f.every(g…]
 - `tobias_x_boxing` [history] He learned to box at a church club back home; his broken nose was a boy called Dean, who had a good left. — *möglich*: Freetime tobias [wenn nicht !!s.flags[k] › Option „"How'd you break your nose?"“ › wenn !f(s)]; Freetime tobias [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"You box?"“ ›…]
 - `tobias_x_church_boxing` [hobby] He learned to box at a church boxing club. — *möglich*: `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [über ferry_tobias › wenn nicht met_tobias › wenn !(chat_tobias_ferry_1 && chat_…]
-- `tobias_x_counts_exits` [habit] He sits with his back to a wall and counts the ways out of a place. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn nicht…]
+- `tobias_x_counts_exits` [habit] He sits with his back to a wall and counts the ways out of a place. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn nicht…]; Freetime tobias [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"About that f…]
 - `tobias_x_counts_meals` [habit] He eats like someone who has learned to count meals. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“); *möglich*: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „At the quiet end.“]
 - `tobias_x_dorm` [history] He lives in Bungalow 6 in the Commons, with Sammy and Dmitri. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn !row_b6_seen]; `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [wenn !!s.flags[P + "_done"]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_tobias_seen › wenn !s.flags["met_" + id]]; Freetime sammy [wenn nicht !!s.flags[k]]; +1
 - `tobias_x_fast_hands` [skill] He deals with a speed that has nothing to do with card games. — *möglich*: `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]
@@ -224,7 +224,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("tobias", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (65):
+- Quellen (68):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn $placement_r2 === id › Sieg]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn $placement_r2 === id › Niederlage]
   - +1 `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) „Saw what he was doing“ [wenn nicht met_tobias › Option „"And you've been guarding it ever since."“]
@@ -277,6 +277,9 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
   - +1 Freetime tobias „Sat out with me“ [wenn nicht !!s.flags[k] › Option „"Sit on the bottom step a minute before you g…]
   - -1 Freetime tobias „Told me off for walking home“ [wenn nicht !!s.flags[k] › Option „"You shouldn't walk back from town alone at n…]
   - +1 Freetime tobias „Paid the favor without fuss“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Consider it …]
+  - +1 Freetime tobias „Asked me to teach him something real“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"About that f…]
+  - +1 Freetime tobias „Wanted the left, not the gossip“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"About that f…]
+  - +1 Freetime tobias „Let me keep the favor in hand“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"About that f…]
   - -1 Freetime tobias „Asked where my deck came from“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"The talking'…]
   - +1 Freetime tobias „Suggested a boxing club“ [wenn nicht !!s.flags[k] › Option „"You should start a boxing club."“]
   - -1 Freetime tobias „Told me to relax“ [wenn nicht !!s.flags[k] › Option „"Come and sit by the fire."“ › wenn f.every(g…]
@@ -345,6 +348,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
 - `rel_tobias_dmitri` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `rowan_owes_tobias` ← `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) → Freetime tobias
 - `t8_mar_tobias` ← System 94-town-c.js → nirgends gelesen
+- `tobias_favor_used` ← Freetime tobias → nirgends gelesen
 - `tobias_ferry_met` ← `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) → `row_b6` (Tag 1, „Die Veranda von Bungalow 6“)
 - `tobias_knows_laundromat` ← `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) → nirgends gelesen
 - `tobias_owes_favor` ← `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) → Freetime tobias

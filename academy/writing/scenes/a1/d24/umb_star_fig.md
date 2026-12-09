@@ -110,6 +110,6 @@ Schöne, stille Nacht mit leiser Komik (Georgie, Noor, Pippa), in die ein einzig
 - `umb_door_declined` → Logik in 59-arc1-door.js
 - `umb_suggested_silas` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
 - `umb_told_tavita` → `umb_viktor_sunday` (Tag 26, „The keeper was in there“), Logik in 59-arc1-door.js
-- `viktor_cut_off` → `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“), `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, Logik in 59-arc1-door.js, Logik in 93-talk-g2.js
+- `viktor_cut_off` → `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“), `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“), Logik in 55d-week2-events.js, Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, Logik in 59-arc1-door.js, +1
 - `umb_said_leave` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
 <!-- GEN:END -->

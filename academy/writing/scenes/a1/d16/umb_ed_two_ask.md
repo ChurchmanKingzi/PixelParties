@@ -56,5 +56,6 @@ Ed in Hochform, laut und herzlich; Viktors Bitte als leiser Kontrapunkt.
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_ed_two_asked` → Logik in 58-arc1-inside.js
 - `umb_ed_two_yes` → Logik in 58-arc1-inside.js
+- `umb_ed_two_no` → Logik in 93-talk-g2.js
 - `umb_viktor_asked_ed` → `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“)
 <!-- GEN:END -->

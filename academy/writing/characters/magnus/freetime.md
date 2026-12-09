@@ -86,13 +86,13 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 18 | 6 | 0 | **0** | 7 Fakten |
 | evening1 | 1 | `Grund` | 12 | 4 | 0 | **0** | 4 Fakten |
-| day2 | 2 | `Grund` `spectral_lobby` `duel_terraces` `card_shop` | 104 | 11 | 0 | **0** | 6 Fakten |
-| classes | 3, 5 | `Grund` | 26 | 4 | 1 | **0** | 5 Fakten |
-| club_fair | 3–4 | `Grund` | 26 | 3 | 0 | **0** | 6 Fakten |
-| bonfire | 5–6 | `Grund` | 26 | 4 | 0 | **0** | 6 Fakten |
-| town | 6–7 | `Grund` | 27 | 5 | 0 | **0** | 8 Fakten |
-| beach | 7 | `Grund` | 25 | 4 | 0 | **0** | 6 Fakten |
-| week2 | ab 8 | `Grund` | 30 | 6 | 0 | **0** | 9 Fakten |
+| day2 | 2 | `Grund` `spectral_lobby` `duel_terraces` `card_shop` | 108 | 11 | 0 | **0** | 6 Fakten |
+| classes | 3, 5 | `Grund` | 27 | 4 | 1 | **0** | 5 Fakten |
+| club_fair | 3–4 | `Grund` | 27 | 3 | 0 | **0** | 6 Fakten |
+| bonfire | 5–6 | `Grund` | 27 | 4 | 0 | **0** | 6 Fakten |
+| town | 6–7 | `Grund` | 28 | 5 | 0 | **0** | 8 Fakten |
+| beach | 7 | `Grund` | 26 | 4 | 0 | **0** | 6 Fakten |
+| week2 | ab 8 | `Grund` | 31 | 6 | 0 | **0** | 9 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | **fehlt** | | | | | |
 | ambient | — | `Grund` | 7 | 0 | 0 | **0** | 4 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -100,8 +100,9 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:1820` (9 Zeilen):
+`93-talk-g4.js:1852` (10 Zeilen):
 
+- [immer] magnus_recalled_echo … "The Nightfall Open. Game three." He doesn't look up from the tablet. "I'd had it on file for a year. I'd stopped expecting anyone else …
 - [immer] ` + CAP(e.txt) + `, ` + e.when + `. ` + CAP(e.det) + `. … I've estimated attendance. I'm usually within four people.
 - [immer] "First-years have won forty-four percent of ranked games against upper-years since the board opened." A swipe. "Santa's skewing it. Without her it's thirty-eig…
 - [immer] "You're … . I check every morning at seven forty-five." A beat. "Not only yours. Mostly yours."
@@ -112,7 +113,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] "New deck since this morning. … ." Flat, already bored of the question nobody has asked. "No, I didn't get attached to the last one. Nobody should get attached…
 - [immer] "You beat my last deck, so I dropped it." Precisely. "That isn't sulking. It's the protocol. A list that loses to you once has a hole in it, and I don't play l…
 
-`93-talk-g4.js:85` (3 Zeilen):
+`93-talk-g4.js:86` (3 Zeilen):
 
 - [immer] "Vance. Magnus Prospero. Prospero_GG: one row beneath you on the online ladder for two years." A swipe at the tablet. "Forty-one losses to you, on file. You ne…
 - [immer] magnus_1 … magnus_8

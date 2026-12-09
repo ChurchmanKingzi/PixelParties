@@ -64,4 +64,8 @@ Ausgelassener Gruppenausflug, Ed als Motor, Tomi als Buchmacher; kurz gefährlic
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_ed_two_done` → Logik in 58-arc1-inside.js
+- `umb_ed_steered` → Logik in 93-talk-g2.js
+- `umb_ed_belt` → Logik in 93-talk-g2.js
+- `umb_ed_silas` → Logik in 93-talk-g2.js
+- `umb_ed_ledge` → Logik in 93-talk-g2.js
 <!-- GEN:END -->

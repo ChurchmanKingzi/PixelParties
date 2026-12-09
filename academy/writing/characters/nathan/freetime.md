@@ -124,21 +124,21 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 24 | 6 | 1 | **0** | 7 Fakten |
 | evening1 | 1 | `Grund` | 20 | 8 | 1 | **0** | 3 Fakten |
-| day2 | 2 | `Grund` `commons_room` `cafeteria` `gym` `commons_beach` `commons_kitchen` `bonfire_pit` | 58 | 24 | 1 | **0** | 2 Fakten |
-| classes | 3, 5 | `Grund` | 14 | 5 | 0 | **0** | 2 Fakten |
-| club_fair | 3–4 | `Grund` | 14 | 5 | 0 | **0** | 3 Fakten |
-| bonfire | 5–6 | `Grund` | 16 | 5 | 0 | **0** | 3 Fakten |
-| town | 6–7 | `Grund` | 13 | 4 | 1 | **0** | 1 Fakten |
-| beach | 7 | `Grund` | 17 | 5 | 0 | **0** | 3 Fakten |
-| week2 | ab 8 | `Grund` | 14 | 4 | 0 | **0** | 2 Fakten |
-| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 12 | 3 | 0 | **0** | 3 Fakten |
+| day2 | 2 | `Grund` `commons_room` `cafeteria` `gym` `commons_beach` `commons_kitchen` `bonfire_pit` | 62 | 24 | 1 | **0** | 2 Fakten |
+| classes | 3, 5 | `Grund` | 18 | 5 | 0 | **0** | 2 Fakten |
+| club_fair | 3–4 | `Grund` | 18 | 5 | 0 | **0** | 3 Fakten |
+| bonfire | 5–6 | `Grund` | 20 | 5 | 0 | **0** | 3 Fakten |
+| town | 6–7 | `Grund` | 17 | 4 | 1 | **0** | 1 Fakten |
+| beach | 7 | `Grund` | 21 | 5 | 0 | **0** | 3 Fakten |
+| week2 | ab 8 | `Grund` | 18 | 4 | 0 | **0** | 2 Fakten |
+| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 16 | 3 | 0 | **0** | 3 Fakten |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 3 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | 1 Vorrat-Zeilen | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | 1 Vorrat-Zeilen | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:132` (10 Zeilen):
+`93-talk-g2.js:142` (11 Zeilen):
 
 - [UPK()] "ROWAN! …! I'm telling EVERYONE! I've told four people already and one of them was a gull!"
 - [(s) => MORN(s) && KNOWS(s, "baylee_1")] baylee_1 … "Baylee's been up since four-thirty. He fixed something. He won't say what." Suspicious. "I think it was me."
@@ -150,6 +150,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [(s) => s.minutes >= 1260] "Bed! Not yet! In a minute! Tell me one thing first! Anything! I'll tell the spoon!"
 - [(s) => s.day >= 3 && s.day <= 21] "Tomi says a whole class VANISHED up at Umbra House." Hushed, which for Nathan is a normal voice. "He charged me for the second half. I didn't buy it. I'm SCAR…
 - [(s) => s.day === 23 && !s.flags["umb_ghost_seen"] && !s.flags["umb_ghost_was_us"]] umb_ghost_seen … umb_ghost_was_us … "You MISSED it! Ghost watch, last night, on the Quad! A light in Umbra House, window to window! Tavita came with a flask an…
+- [F("nathan_brant_backed")] nathan_brant_backed … "Brant looked at me in the Mess today. I looked BACK." A pause. "Then I looked at my soup. But first I looked BACK."
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 

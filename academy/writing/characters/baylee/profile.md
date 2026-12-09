@@ -120,7 +120,7 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
 
 **Stammdaten (Bibel):** 20 J. · **männlich (he/him)** · CP · commons B7 · Deck „Big Stomp! (Gigantisaurs)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (89)
+### Auftritte in erzählten Szenen (90)
 
 - Tag 1 08:00 · `ferry_prologue` (spine/mandatory, 11 Zeilen) — Rowan wacht um acht Uhr an der Bugreling der Fähre auf, sieht Caldera Key auftauchen und erinnert sich an Laundromat, Online-Ladder, Wildcard-Sieg, Preisdeck u…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 13 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -137,6 +137,7 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
 - Tag 3 21:45 · `tod_night` (side/mandatory, 3 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 5 18:00 · `bf_wood` (spine/skippable, 3 Zeilen) — Um sechs ist das Ostende der Bucht eine Baustelle: Der Holzstoß wächst, Baylee schleppt Kisten, Teobalt verteilt Holz nach seiner FIRE ROTA, Hedda schrubbt ihr…
 - Tag 5–26 22:00 · `freya_night` (side/optional, 11 Zeilen) — Freya führt Rowan zur Tür von Bungalow 2 und verlangt dort ein lautes Ja; er kann noch abbrechen. Sagt er Ja, folgen Abblende und Morgen danach mit Kaffee aus …
+- Tag 9 04:30 · `baylee_dawn` (side/optional, 5 Zeilen) — Am Morgen, nachdem Rowan in Baylees Freetime „Wake me.“ gesagt hat, weckt Baylee ihn um halb fünf. Auf der Veranda von Bungalow 7 reparieren sie eine lose Stuf…
 - Kurzauftritte (1–2 Zeilen): `meet_jessica`, `meet_ashton`, `meet_victoria`, `meet_cas`, `meet_sunny`, `meet_marit`, `ferry_freddie`, `meet_rafa`, `ferry_abel`, `meet_rana`, `meet_teobalt`, `meet_hedda`, `meet_freya`, `meet_trixie`, `meet_maisie`, `meet_fiona`, `meet_leona`, `meet_sammy`, `meet_tobias`, `meet_dmitri`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_opponents`, `deck_rail`, `deck_collars`, `deck_lighthouse`, `deck_seasick`, `lounge_plate`, `lounge_watch`, `lounge_galley`, `lounge_benches`, `lounge_binder`, `inya_rematch`, `stern_wake`, `stern_cage`, `bridge_overlook`, `bridge_chart`, `bridge_binoculars`, `bridge_list`, `meet_ed`, `meet_viktor`, `meet_mikoto`, `meet_branden`, `meet_eberhart`, `meet_gideon`, `meet_tomi`, `meet_anni`, `table_challenge_gideon`, `inya_rolls`, `ferry_pippa_georgie`, `meet_magnus`, `meet_noor`, `meet_livvie`, `meet_junho`, `meet_eloise`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_umbra`, `or_lunch_tables`, `tf_notice`, `or_tour_commons_talks`, `umb_rollcall`, `bf_figures`, `bf_light`, `bf_dance`, `bf_shell`, `bf_round`, `tf_choice`, `freya_open`, `sunny_cove`, `umb_storm`, `sleep`
 
 ### Kennenlernen (`met_baylee`)
@@ -166,7 +167,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `baylee_x_still_listening` [tic] When he goes completely still, he is listening. — **sicher**: `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“)
 - `baylee_x_very_strong` [body] He picks up a heavy leather case one-handed, like a loaf of bread. — *möglich*: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [über dock_consequences › wenn nicht !(ferry_table_lost) › Option „Accept Baylee…]
 - `baylee_x_yup` [tic] He answers most things with a single 'yup'. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id]]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "baylee"]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn nicht Y3(s) === "nathan"]; +2
-- `baylee_1` [trait] He gets up at half past four every morning because he never learned how not to. — **sicher**: `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“); *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"What's a morning like, on the farm?"“ › wenn !chat_baylee_x]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `sleep` (täglich, „Schlafen und Aufwachen“) [wenn nicht s.day === TOD_DAY && !tod_attended && s.minutes >= 330 && s.minutes …]; Freetime baylee [wenn nicht !!s.flags[k] › Option „"Tired?"“]; +1
+- `baylee_1` [trait] He gets up at half past four every morning because he never learned how not to. — **sicher**: `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“); *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"What's a morning like, on the farm?"“ › wenn !chat_baylee_x]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `sleep` (täglich, „Schlafen und Aufwachen“) [wenn nicht s.day === TOD_DAY && !tod_attended && s.minutes >= 330 && s.minutes …]; `baylee_dawn` (Tag 9, „Baylee um halb fünf“); +2
 - `baylee_2` [trait] He fixes things around the Commons without being asked and gets embarrassed if thanked. — *möglich*: `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht chat_pippa_1&&chat_pippa_2&&chat_pippa_3&&chat_pippa_x&&(deck_known_…]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `sleep` (täglich, „Schlafen und Aufwachen“) [wenn nicht s.day === TOD_DAY && !tod_attended && s.minutes >= 330 && s.minutes …]; Freetime baylee [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s))]; Freetime baylee [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Thanks for f…]
 - `baylee_3` [trait] He found the game at nineteen, from a starter deck left on a feed-store counter. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"How long have you been playing, Baylee?"“ › wenn !chat_baylee_1]; Freetime baylee [wenn nicht !!s.flags[k] › Option „"Where did you learn to play?"“ › wenn !f(s)]
 - `baylee_4` [trait] He knows the real dinosaur behind every Gigantisaur card and what the card gets wrong. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"How long have you been playing, Baylee?"“ › wenn !chat_baylee_1]; Freetime baylee [wenn nicht !!s.flags[k] › Option „"How did the dinosaurs do?"“]
@@ -254,7 +255,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **12** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("baylee", n)` prüft den Zuwachs ab Start (n = Zielwert − 12).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 12.
-- Quellen (67):
+- Quellen (68):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Sieg]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Niederlage]
   - +1 `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) „Asked about Nathan“ [wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" › Option „…]
@@ -285,6 +286,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) „Cold coffee, no questions“ [über freya_morning › wenn !freya_nathan_done]
   - +2 `bf_wood` (Tag 5, „Holz für das Feuer“) „Carried a crate with him“ [Option „Take two logs, then go back up with Baylee for a crate.“]
   - -1 `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) „Told Nathan's thing instead of his own“ [Option „Tell them about Nathan's socks instead.“]
+  - +2 `baylee_dawn` (Tag 9, „Baylee um halb fünf“) „Got up at half past four with me“
   - +1 `umb_storm` (Tag 23, „Die Bö und das nasse Tagebuch“) „Found the hammer“ [Option „Find the hammer.“]
   - +1 Freetime baylee „Remembered how he started“ [wenn nicht !!s.flags[k] › Option „"Still glad somebody left that starter deck?"…]
   - +1 Freetime baylee „Asked how he started“ [wenn nicht !!s.flags[k] › Option „"Where did you learn to play?"“ › wenn !f(s)]
@@ -384,10 +386,12 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `baylee_barn_door` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
 - `baylee_cant_swim` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“), Freetime baylee, Freetime sunny
 - `baylee_carried` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `baylee_dawn_fixed` ← `baylee_dawn` (Tag 9, „Baylee um halb fünf“) → Logik in 93-talk-g2.js
+- `baylee_dawn_sat` ← `baylee_dawn` (Tag 9, „Baylee um halb fünf“) → Logik in 93-talk-g2.js
 - `baylee_from_farm` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
 - `baylee_game_offered` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
-- `baylee_gave_chimera` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → nirgends gelesen
-- `baylee_gift_refused` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → nirgends gelesen
+- `baylee_gave_chimera` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → Logik in 93-talk-g2.js
+- `baylee_gift_refused` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → Logik in 93-talk-g2.js
 - `baylee_room_feel` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
 - `baylee_room_talked` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)
 - `baylee_said_deck` ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) → `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“)

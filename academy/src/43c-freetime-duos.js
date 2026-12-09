@@ -15,7 +15,7 @@
 //    Löschdecke (darüber: Maisie +1; pusten: Maisie −1; Maisie machen lassen). Fiona schenkt Maisie feuerfeste Ärmel (Bibel-Bindung
 //    fiona→maisie). Setzt mf_toaster_gift, Fakt maisie_x_dark_toaster.
 // 3. as_season        — Ashton & Sammy, Tag 9–14, 18:00–21:00, Little Theater (campus_east__4 12/6 und 9/9; Bibel-Bindung
-//    ashton↔sammy ab Tag 9). Bedingung: KNOWS ashton_x_anime (nur aus tod_turn, Ashtons Truth „never make it into a speech“, bei dem
+//    ashton–sammy ab Tag 9). Bedingung: KNOWS ashton_x_anime (nur aus tod_turn, Ashtons Truth „never make it into a speech“, bei dem
 //    Sammy ihm über die zweite Staffel widerspricht: „You and I are going to have words.“) und !as_season_done. Clemmies Brief ist
 //    da, sie hält zu Sammy. Rowan ergreift Partei (Sammy +1/Ashton −1 oder umgekehrt), teilt die Staffeln auf (beide +1) oder geht.
 //    Danach der Keim der Mentorschaft: Ashton will Sammy beibringen, wie man einen Raum betritt. Setzt as_season_done, REL ashton–sammy.

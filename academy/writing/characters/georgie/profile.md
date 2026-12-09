@@ -210,7 +210,7 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("georgie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (75):
+- Quellen (85):
   - +3 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Noticed Ember“ [Option „"That dragon of yours. Is the deck dragons?"“ › wenn georgie_ember]
   - +2 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Guessed by accident“ [Option „"You went very quiet when I said 'eggs'. Was I close?"“ › wenn georgie_…]
   - +2 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Asked gently“ [Option „"Would it be all right if I asked what you play? You can say no."“]
@@ -263,25 +263,25 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
   - +1 Freetime georgie „Offered to stand in front of her“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Next time…]
   - -1 Freetime georgie „Called me a mascot“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Get used …]
   - -1 Freetime georgie „Wanted her to play to the crowd“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"You earne…]
+  - -2 Freetime georgie „Lost my egg“ [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
   - -1 Freetime georgie „Wanted me at the front of the crowd“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"First of …]
   - +1 Freetime georgie „Offered to walk down with me“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Walk down…]
+  - -2 Freetime georgie „Lost my egg“ [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
   - +2 Freetime georgie „Read quietly with me“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Take a boo…]
   - -1 Freetime georgie „Thought I was lonely“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Want to c…]
+  - -2 Freetime georgie „Lost my egg“ [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
   - -1 Freetime georgie „Talked about a queue of challengers“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Two chall…]
   - +1 Freetime georgie „Gave me something to say instead“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Next time…]
+  - -2 Freetime georgie „Lost my egg“ [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
   - -1 Freetime georgie „Told me to just shout it out“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Just shou…]
   - +1 Freetime georgie „Gave her a halfway“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Next time…]
+  - -2 Freetime georgie „Lost my egg“ [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
   - +1 Freetime georgie „Talked her into the comets“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Sign up. …]
   - -1 Freetime georgie „Wanted me somewhere loud“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Astronomy…]
+  - -2 Freetime georgie „Lost my egg“ [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
   - +1 Freetime georgie „Brought the bonfire up the hill for her“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Tell her a…]
   - -1 Freetime georgie „Didn't think about the way back“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"You could…]
-  - -1 Freetime georgie „Made people look“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - -1 Freetime georgie „Talked to her like a little kid“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - +2 Freetime georgie „Just sat with her“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - -1 Freetime georgie „Talked about being good after all“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
-  - +2 Freetime georgie „Asked her to explain a line of play“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Walk me t…]
-  - -1 Freetime georgie „Offered to ask her opponents to go easy“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Your nose…]
-  - … und 5 weitere
+  - … und 15 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -341,11 +341,13 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
 - `flag_georgie_played` ← `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
 - `georgie_again_played` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
 - `georgie_bench_promise` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“), `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“), `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“), +2
+- `georgie_egg_asked` ← Freetime georgie → Logik in 93-talk-g4.js
+- `georgie_egg_gideon` ← Freetime georgie → Logik in 93-talk-g4.js
 - `georgie_egg_slip` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
 - `georgie_ember` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
 - `georgie_game_asked` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“), `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) → nirgends gelesen
 - `georgie_game_later` ← `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
-- `georgie_gave_egg` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)
+- `georgie_gave_egg` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), Logik in 93-talk-g4.js
 - `georgie_hello_pippa` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
 - `georgie_knows_online` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
 - `georgie_rope_message` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) → nirgends gelesen
@@ -354,7 +356,7 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
 - `georgie_thinks_dragons` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)
 - `georgie_wants_game_now` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“), `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
 - `georgie_winning_push` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
-- `gideon_has_georgie_egg` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) → Freetime gideon
+- `gideon_has_georgie_egg` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) → Freetime gideon, Logik in 93-talk-g4.js
 - `pippa_georgie_sister` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) → nirgends gelesen
 - `pl2_georgie` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Logik in 47-placement-afternoon.js
 - `pl_georgie_bench` ← `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“), `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“), `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) → `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“), `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“), `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“), `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), +1

@@ -66,5 +66,5 @@ Stille Nachtwanderung, fast meditativ; das Glück liegt im Nicht-Reden. Viktor t
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_second_walk` → Logik in 57-arc1-rope.js
 - `umb_walk_early` → Logik in 57-arc1-rope.js
-- `umb_journal_invite` → Logik in 57-arc1-rope.js
+- `umb_journal_invite` → Logik in 55d-week2-events.js, Logik in 57-arc1-rope.js
 <!-- GEN:END -->

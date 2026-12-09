@@ -180,6 +180,7 @@ Komik der Besessenheit: Magnus spricht in Statistik und Aktenvermerken, höflich
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `magnus_recalled` → Logik in 93-talk-g4.js
 - `rowan_commons_seen` → `meet_tomi` (Tag 1, „Tomi und sein Buch“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
 - `beat_magnus` → `table_vouch` (Tag 1, „Rowan bürgt für Inya“)
 - `magnus_ranked_owed` → Freetime magnus, Logik in 34-lounge-b.js

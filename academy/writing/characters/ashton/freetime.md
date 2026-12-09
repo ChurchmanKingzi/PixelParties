@@ -87,22 +87,24 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | **fehlt** | | | | | |
 | evening1 | 1 | `Grund` | 19 | 7 | 3 | **0** | 4 Fakten |
-| day2 | 2 | `Grund` `theatre` | 44 | 8 | 0 | **0** | 2 Fakten |
-| classes | 3, 5 | `Grund` | 23 | 3 | 0 | **0** | 4 Fakten |
-| club_fair | 3–4 | `Grund` | 24 | 5 | 0 | **0** | 3 Fakten |
-| bonfire | 5–6 | `Grund` | 22 | 3 | 0 | **0** | 3 Fakten |
-| town | 6–7 | `Grund` | 26 | 4 | 0 | **0** | 6 Fakten |
-| beach | 7 | `Grund` | 28 | 8 | 0 | **0** | 3 Fakten |
-| week2 | ab 8 | `Grund` | 22 | 3 | 0 | **0** | 4 Fakten |
-| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 23 | 0 | 0 | **0** | 2 Fakten |
+| day2 | 2 | `Grund` `theatre` | 48 | 8 | 0 | **0** | 2 Fakten |
+| classes | 3, 5 | `Grund` | 25 | 3 | 0 | **0** | 4 Fakten |
+| club_fair | 3–4 | `Grund` | 26 | 5 | 0 | **0** | 3 Fakten |
+| bonfire | 5–6 | `Grund` | 24 | 3 | 0 | **0** | 3 Fakten |
+| town | 6–7 | `Grund` | 28 | 4 | 0 | **0** | 6 Fakten |
+| beach | 7 | `Grund` | 30 | 8 | 0 | **0** | 3 Fakten |
+| week2 | ab 8 | `Grund` | 24 | 3 | 0 | **0** | 4 Fakten |
+| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 25 | 0 | 0 | **0** | 2 Fakten |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 1 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:1231` (10 Zeilen):
+`93-talk-g4.js:1240` (12 Zeilen):
 
+- [immer] ashton_tip_echo … "Did you buy the good sleeves, Vance? I did say I'd be checking." He glances at your deck box. "I am checking. Don't mind me."
+- [immer] ashton_tip_echo … "You handed me my own money back on the ferry." Still faintly surprised by it. "I've been deciding whether it was an insult. I've decided it …
 - [immer] ` + CAP(e.txt) + `, ` + e.when + `, Vance. ` + CAP(e.det) + `. … I intend to arrive exactly late enough to be noticed.
 - [immer] ashton_x_clubs … "Rehearsals at the Little Theater, every afternoon from three. I'm the villain. They've asked me to stop enjoying the second act so visibly."
 - [immer] ashton_x_asked_sunny … "The lifeguard and I are having dinner. Possibly. She hasn't said no, which in my experience is a yes that hasn't been told yet."
@@ -114,7 +116,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] "The Battle Team's holding open tryouts after all, Vance. … . The team couldn't agree on whom to invite, so now the table decides who's worthy." He considers t…
 - [immer] ), AS((s) => ` … + WHERE(s, "jessica") +
 
-`93-talk-g4.js:83` (1 Zeilen):
+`93-talk-g4.js:84` (1 Zeilen):
 
 - [immer] "Vance! The Wildcard. Ashton Beaumont-Lyle. You'll know the name. If you don't, nobody does."
 

@@ -295,7 +295,8 @@ THE DECK OF THE WEEK (author, 8.12.2026: he really does it): he rotates through 
 - `flag_magnus_played` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → `meet_magnus` (Tag 1, „Magnus, Nummer sechs“)
 - `magnus_knows_no_table` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → `meet_magnus` (Tag 1, „Magnus, Nummer sechs“)
 - `magnus_ranked_owed` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), Freetime magnus, Logik in 34-lounge-b.js
-- `magnus_recalled` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → nirgends gelesen
+- `magnus_recalled` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → Logik in 93-talk-g4.js
+- `magnus_recalled_echo` ← Freetime magnus → Logik in 93-talk-g4.js
 - `magnus_said_superstition` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → `meet_magnus` (Tag 1, „Magnus, Nummer sechs“)
 - `magnus_saw_print` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → nirgends gelesen
 - `magnus_told_hand` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → nirgends gelesen

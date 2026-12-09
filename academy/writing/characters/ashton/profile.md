@@ -356,7 +356,7 @@ Once the collapses begin his real character shows: he is a physical coward and a
 ### Flags rund um Ashton Beaumont-Lyle (gesetzt → gelesen)
 
 - `ashton_advised` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) → `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Logik in 42-truth-or-dare.js
-- `ashton_gave_coins` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) → nirgends gelesen
+- `ashton_gave_coins` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) → Logik in 93-talk-g4.js
 - `ashton_heard_news` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) → `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“)
 - `ashton_lost_table` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) → `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“)
 - `ashton_owed_word` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), Freetime jessica
@@ -364,7 +364,8 @@ Once the collapses begin his real character shows: he is a physical coward and a
 - `ashton_said_replays` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) → `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“)
 - `ashton_says_ended` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - `ashton_sent_hello` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“)
-- `ashton_tip_refused` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) → nirgends gelesen
+- `ashton_tip_echo` ← Freetime ashton → Logik in 93-talk-g4.js
+- `ashton_tip_refused` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) → Logik in 93-talk-g4.js
 - `ashton_told_table` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) → `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“)
 - `beat_ashton` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) → `table_vouch` (Tag 1, „Rowan bürgt für Inya“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“)
 - `chal_ashton_no` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) → nirgends gelesen

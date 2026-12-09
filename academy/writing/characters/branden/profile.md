@@ -252,10 +252,11 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - `beat_branden` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)
 - `branden_asked_georgie` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)
+- `branden_boost_echo` ← Freetime branden → Logik in 93-talk-g4.js
 - `branden_bucket_asked` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)
 - `branden_champ_snub` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)
-- `branden_gave_booster` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → nirgends gelesen
-- `branden_gift_refused` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → nirgends gelesen
+- `branden_gave_booster` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → Logik in 93-talk-g4.js
+- `branden_gift_refused` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → Logik in 93-talk-g4.js
 - `branden_lectured` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)
 - `branden_marshmallow_pact` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“), Freetime branden
 - `branden_nemesis` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), Freetime branden

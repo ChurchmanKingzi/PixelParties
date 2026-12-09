@@ -120,7 +120,7 @@ scene("row_mama", {
     { text: "She says it with great affection." },
     {
       say: "odalys",
-      text: "\"Before that, the coast-road kitchens. Before that, the old country, but I do not talk about that before supper.\""
+      text: "\"Before that, twenty years at a lunch counter across the water. Hot city, loud kitchen. Before that, the old country, but I do not talk about that before supper.\""
     },
     LEARN("odalys_x_coast_kitchens", "odalys_x_old_country"),
     {
@@ -1148,7 +1148,7 @@ scene("welcome_supper", {
 // SUPPER_DISHES (O-018, Spielgestalter 9.12.2026): Rafa (Rare Hall) wäscht nach dem ersten Abendessen ab und zeigt, dass er Ahnung
 // hat (Reihenfolge, Messer nie in der Lauge, Gusseisen nicht einweichen, Reste werden Fond, „behind“ am Herd). Mama Odalys stellt ihm
 // drei prüfende Fragen und gibt ihm ihre Spüle, „any night you want it“: ab hier hilft er in ihrer Küche aus (Bibel: Bindung
-// rafa↔odalys ab Tag 1). Gerufen am Ende von welcome_supper (Pflicht); Rowan bringt die abgekratzten Teller oder sieht zu.
+// rafa–odalys ab Tag 1). Gerufen am Ende von welcome_supper (Pflicht); Rowan bringt die abgekratzten Teller oder sieht zu.
 // Rückbezüge: talk_rafa_evening1 (danach an der Spüle), talk_rafa_day2 („Today I wash.“), talk_rafa_week2 (Schäler am Donnerstag).
 // Rafas Namen nennt hier niemand (Mama sagt „the tall one“); ohne met_rafa bleibt er der Junge mit dem Kopftuch.
 scene("supper_dishes", {

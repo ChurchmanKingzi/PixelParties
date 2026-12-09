@@ -99,7 +99,7 @@ Ernst und still, getragen von Viktor; Rauschen des Wassers statt Pathos. Rowan b
 **Figuren (Anzahl Redezeilen):** viktor (28)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `viktor_journal_seen` → `umb_pawn` (Tag 6–26, „Das Pfandhaus und der Fährschein“), `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“), `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js
+- `viktor_journal_seen` → `umb_pawn` (Tag 6–26, „Das Pfandhaus und der Fährschein“), `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“), `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“), Logik in 55d-week2-events.js, Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, +1
 - weiß `viktor_x_imogen_line` („The last line of his father's journal names 'Imogen', Professor Ashdo…“) → `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“)
 - `umb_viktor_has_courier` → Logik in 57-arc1-rope.js
 - `umb_viktor_has_stub` → Logik in 57-arc1-rope.js

@@ -113,22 +113,23 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 27 | 11 | 1 | **0** | 12 Fakten |
 | evening1 | 1 | `Grund` | 11 | 4 | 1 | **0** | 4 Fakten |
-| day2 | 2 | `Grund` `cafe` `cafeteria` `gym` `lighthouse` `library` | 55 | 20 | 1 | **0** | 3 Fakten |
-| classes | 3, 5 | `Grund` | 14 | 4 | 1 | **0** | 3 Fakten |
-| club_fair | 3–4 | `Grund` | 13 | 4 | 0 | **0** | 3 Fakten |
-| bonfire | 5–6 | `Grund` | 13 | 4 | 0 | **0** | 3 Fakten |
-| town | 6–7 | `Grund` | 14 | 6 | 1 | **0** | 3 Fakten |
-| beach | 7 | `Grund` | 13 | 4 | 0 | **0** | 4 Fakten |
-| week2 | ab 8 | `Grund` | 20 | 7 | 0 | **0** | 3 Fakten |
-| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 17 | 4 | 0 | **0** | 2 Fakten |
+| day2 | 2 | `Grund` `cafe` `cafeteria` `gym` `lighthouse` `library` | 61 | 24 | 2 | **0** | 3 Fakten |
+| classes | 3, 5 | `Grund` | 20 | 8 | 2 | **0** | 3 Fakten |
+| club_fair | 3–4 | `Grund` | 19 | 8 | 1 | **0** | 3 Fakten |
+| bonfire | 5–6 | `Grund` | 19 | 8 | 1 | **0** | 3 Fakten |
+| town | 6–7 | `Grund` | 20 | 10 | 2 | **0** | 3 Fakten |
+| beach | 7 | `Grund` | 19 | 8 | 1 | **0** | 4 Fakten |
+| week2 | ab 8 | `Grund` | 26 | 11 | 1 | **0** | 3 Fakten |
+| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 23 | 8 | 1 | **0** | 2 Fakten |
 | ambient | — | `Grund` | 7 | 0 | 0 | **0** | 3 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:4970` (8 Zeilen):
+`93-talk-g1.js:5006` (9 Zeilen):
 
+- [(s) => !!s.flags["leona_e1_done"]] leona_e1_done … \"Rowan.\" She says it first this time, before you can. That seems to be the point.
 - [UPK()] + CAP(UP(s).t) + … Mild. \"I thought you'd want to know. People usually do, afterwards.\"
 - [(s) => s.minutes >= 480 && s.minutes < 840] \"I'm usually at the café in Port Mulligan in the mornings. The window table. You can see who gets off every cart.\"
 - [(s) => s.minutes >= 840 && s.minutes < 1080] \"Afternoons I'm at the lighthouse on Mulligan Point. The keeper's log hangs on a hook by the door. Nobody minds if you read it.\"
@@ -161,6 +162,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 - `knows:leona_13` „She is devoted to classic detective novels (Agatha Christie, S. S. van Dine, Do…“ in `talk_leona_post_placement`, `talk_leona_town`
 - `knows:leona_x_seat_by_door` „She always takes the seat by the door, the best one for watching who comes in l…“ in `talk_leona_evening1`
+- `knows:leona_x_counts_exits` „She counts the ways out of every place she stays, 'for not needing them'.“ in `talk_leona_day2`, `talk_leona_classes`, `talk_leona_club_fair`, `talk_leona_bonfire`, `talk_leona_town`, `talk_leona_beach`, `talk_leona_week2`, `talk_leona_tod`
 - `knows:camille_x_barley_sugar` „She keeps a jar of barley sugar on the infirmary desk and offers it to anyone w…“ in `talk_leona_day2@gym`
 - `knows:leona_4` „She shares a surname with the professor of Hologram Engineering, and both of th…“ in `talk_leona_classes`
 <!-- GEN:END -->

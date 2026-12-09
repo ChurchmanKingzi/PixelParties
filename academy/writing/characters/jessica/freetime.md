@@ -107,7 +107,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:532` (7 Zeilen):
+`93-talk-g4.js:541` (7 Zeilen):
 
 - [immer] ` + CAP(e.txt) + `, ` + e.when + `, ` + JV(s) + `: ` + e.det + `. … I like to know things before they happen. It saves arriving surprised.
 - [immer] ), JE((s) => ` … + WHERE(s, "georgie") +
@@ -117,7 +117,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] ), JE((s) => ` … + WHERE(s, "ashton") +
 - [immer] "It is going to be a beautiful evening. I have decided so, and I am rarely contradicted by evenings."
 
-`93-talk-g4.js:81` (1 Zeilen):
+`93-talk-g4.js:82` (1 Zeilen):
 
 - [immer] "Mr. Vance. You were read out on the Quad, and one does listen. Jessica Montclair. Spectral Tower, Auxiliary track."
 

@@ -62,6 +62,6 @@ Frühstückskomödie (Ed, Tomi), darunter ein stiller Vorwurf, wenn Rowan ihn ve
 **Figuren (Anzahl Redezeilen):** viktor (5), ed (1), tomi (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `umb_wrist_seen` → Logik in 57-arc1-rope.js
+- `umb_wrist_seen` → Logik in 57-arc1-rope.js, Logik in 93-talk-g2.js
 - `umb_viktor_wrist` → `sleep` (täglich, „Schlafen und Aufwachen“), `umb_lore_hint` (Tag 10, „Viktors Bett ist wieder leer“), `umb_lore10_bell` (Tag 10, „Lore, zweite Woche: Rowan deckt Viktor“), `umb_invite` (Tag 10–26, „Thursday. Dusk. The falls.“), `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“), Logik in 57-arc1-rope.js
 <!-- GEN:END -->

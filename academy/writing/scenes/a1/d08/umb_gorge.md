@@ -94,7 +94,7 @@ Nachtszene mit echter körperlicher Spannung, sparsam erzählt; Viktors Fallgesc
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_gorge_done` → Logik in 57-arc1-rope.js
 - `umb_rope_stood_up` → `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“)
-- `umb_rope_held` → `sleep` (täglich, „Schlafen und Aufwachen“), `umb_locks` (Tag 9–26, „Die Schlösser auf dem Kamm“), `umb_lore_hint` (Tag 10, „Viktors Bett ist wieder leer“), `umb_lore10_bell` (Tag 10, „Lore, zweite Woche: Rowan deckt Viktor“), `umb_invite` (Tag 10–26, „Thursday. Dusk. The falls.“), `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“), +8
+- `umb_rope_held` → `sleep` (täglich, „Schlafen und Aufwachen“), `umb_locks` (Tag 9–26, „Die Schlösser auf dem Kamm“), `umb_lore_hint` (Tag 10, „Viktors Bett ist wieder leer“), `umb_lore10_bell` (Tag 10, „Lore, zweite Woche: Rowan deckt Viktor“), `umb_invite` (Tag 10–26, „Thursday. Dusk. The falls.“), `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“), +9
 - `umb_wants_more` → Logik in 57-arc1-rope.js
 - `umb_lied_tavita` → `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“)
 - `umb_tavita_wrote` → `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“)
