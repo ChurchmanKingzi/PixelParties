@@ -96,6 +96,7 @@ Alle neu, englisch, für Freetime ab Woche 2:
 - `beach_vb_won` / `beach_vb_lost`, `vb_played` (hat er für die Commons gespielt oder nur zugesehen: „Then watch us win.“).
 
 **Gesetzt, aber von niemandem gelesen (Anknüpfungspunkte):** `date_kiss_inya`, `bf_danced_inya`, `bf_bet_inya`, `nm_bet_inya` (er hat auf sie gesetzt: sie weiß es von Tomi), `told_inya_nerves` (er hat ihr seine zitternden Hände gestanden), `inya_qualified`, `inya_rematch_offered` (Revanche an der Reling), `chal_inya_no` (er lehnte ihre Herausforderung an Land ab), `tod_inya_chicken`, `tod_inya_kiss2`, `rl_tm_inya`, `rel_inya_livvie`/`rel_inya_rana`.
+- Nach dem Mixer: Kuss → „in the front of the notebook. With the date“; Route: vorne und hinten im Notizbuch; abgelehnt: „I'd rather lose to a straight answer.“ Movie Night: weiß von Rowans Wette an den Ringen.
 
 ## Beziehungen
 - **Livvie:** teilt Karotten und hat nicht bemerkt, dass Livvie nie eigenes Essen hat; findet heraus, dass Livvie ihr den Donnerstag verboten hat, und gehorcht, weil Livvie „does the sums“. Inya merkt es als Letzte im Bungalow; wenn sie es merkt (frühestens Woche 3, Vorschlag), wird sie wütend auf sich selbst.

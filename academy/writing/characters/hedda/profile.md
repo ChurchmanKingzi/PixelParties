@@ -83,6 +83,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - **Flags, auf die Text reagieren MUSS:** `hedda_signed`, `hedda_leaflet_read`, `hedda_sausage_joke`, `tod_asked_hedda`/`tod_dared_hedda`/`tod_pried_hedda`, `ff_door_fail`, `ff_door_hedda` (`vars.ff_door_how`), `ff_kept_rule`, `ws_hedda_spoonbill`, `freya_open_secret`.
 - **Ungelesene Flags (für spätere Szenen):** `chal_hedda_no` (Rowan hat ihr Duell abgelehnt), `hedda_bet_lost`, `pl_hedda_signed`, `rel_freya_hedda`, `rel_hedda_trixie`, `t8_bram_hedda`, `t8_hob_hedda`, `rc_ask_hedda`, `ff_counted` (sein Angebot mitzuzählen), `bf_shell_lie` (in ihrer Freetime).
 - **Akt-1-Grenzen:** Möwenzahlen schwanken aus natürlichen Gründen (Rauch, Wetter, Sturmwarnung). Kein „None today“, kein Verschwinden der Vögel vor Tag 27 (Bibel `hedda_e3`), keine Andeutung von Besucher oder Komet.
+- Verlorene Wette (`hedda_bet_lost`): fragt bis zum Abendessen nicht nach der Unterschrift, danach wieder („My word has just run out.“). Zählt an Trixies Geburtstag die Kerzen zweimal.
 
 ## Beziehungen
 - **Freya:** Mitbewohnerin. Hedda liest ihr die Zutaten jeder Flasche vor, hält Wasser bereit und zählt die Gläser. Sie ist die Einzige, die ihr gegenüber nachsichtig ist, und nennt das „a good roommate“, nicht Freundschaft (`ff_talks`). Wer Freya betrunken an ihrer eigenen Regel vorbeiziehen lässt, bekommt die Taschenlampe ins Gesicht und einen Platz in den Protokollen; nach einer knappen Entschuldigung ist es für sie erledigt.

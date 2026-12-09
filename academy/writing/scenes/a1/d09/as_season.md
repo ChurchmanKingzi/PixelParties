@@ -19,6 +19,7 @@ Im Little Theater streiten Ashton und Sammy über die zweite Staffel ihrer Serie
 - Zweier-Begegnung, Tage 9–14, 18:00–21:00, einmalig, nur wenn Rowan `ashton_x_anime` kennt (nur aus dem Wortwechsel in Truth or Dare); Flag `as_season_done`, Fakt `sammy_x_second_season`.
 - Unentschieden → beide +1; Partei → +1/−1.
 - Ende: Ashtons „Tomorrow at six“ an Sammy (Beginn des Mentorings).
+- Setzt `vars.as_season_day`; am Folgetag 18:00–19:30 Sammys Auftritt durch die Tür (`as_entrance`, 43c-freetime-duos.js, O-068).
 
 ## Ton
 Komischer Fan-Streit in beiden Stimmen; kippt am Ende in etwas Ernsthaftes zwischen den beiden.

@@ -28,6 +28,7 @@ An der Heckreling probiert Ashton Beaumont-Lyle mit einer Rose eine Zeile nach d
 - Insel (`isle_ashton`, Rasen vor den Trial Domes, Spectral wartet): „ready since eleven“, nervös, weil Jessica zusieht (`ashton_x_nervous_jessica`). „She isn't even watching“ kränkt ihn (Aff −1). Nach den Placements kennt er Rowans Ergebnis (`rowan_x_placement_record`).
 - Herausforderung (`chal_ashton`, bis 13:00): spielt gern, Rowan setzt nie etwas. Nach einem Bordspiel will er ausdrücklich ohne Einsatz spielen (`ashton_8`). Sonst Wette möglich: Rowan gewinnt einen Booster Pack („I have a drawer of them; they breed“, `wager_isle_ashton_won`); verliert Rowan, muss er Jessica sagen, Ashton habe „beautifully“ gespielt (`ashton_owed_word`, `wager_isle_ashton_lost`).
 - Nathan/Baylee (falls dabei) bezeugen das Entdornen (`ashton_2`).
+- Neue Optionen: Gruß von der Fähre (`jessica_got_hello`) → „Nothing? … Nothing is what she says when she has heard something.“ (`ashton_x_nothing_heard`, O-034); „She says she received it.“ → „Received it … I'll take it.“ (`ashton_x_received`, O-035).
 
 ## Ton
 Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ernst; hinter der Rolle blitzen Kartenverstand, Kränkbarkeit und echte Zuneigung (Clemmie, Jessica) auf. Er trägt die Szene, Rowan ist der trockene Gegenpart.

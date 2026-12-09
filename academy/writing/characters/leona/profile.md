@@ -103,6 +103,7 @@ Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist
   - `chal_leona_no`: Er lehnte ihr Duell ab; später bietet sie es nicht noch einmal an, er muss fragen.
 - **Gelesene Flags, die stimmen müssen:** `leona_said_face`, `leona_said_novels`, `leona_said_knox`, `leona_told_b4`, `tod_asked_leona` / `tod_pried_leona` / `tod_dared_leona`, `umb_inquest_public` / `_private` / `_other`.
 - **Tag 3, `tod_turn` (Ausbau 9.12.2026):** Truth „best murderer? In a book.“: Knox' erste Regel, dann Christies „least likely person“ → Hedda („Nobody would ever check the glass.“). Nicht wiederholen.
+- Roger Ackroyd: fragt in Woche 2 nach („You owe me where you guessed wrong.“); die ehrliche Antwort „I trusted the wrong person“ begleicht die Schuld.
 
 ## Beziehungen
 - **Maisie:** Leona hört sich alles über den Projektor an und mag sie mehr als geplant. Maisie fragt sie offen nach dem Professor (`leona_4`), Leona stimmt zu und ist fertig.

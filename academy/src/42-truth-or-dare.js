@@ -2312,4 +2312,59 @@ scene("tod_maisie_fix", {
   ]
 });
 
+// ═══════════ Pippas Golden Hour (erledigt O-032) ═══════════
+// Am Feuer sagt Rowan „Tomorrow, golden hour. You're in it.“ (tod_pippa_golden_hour). Am Tag danach (tod_day + 1) zwischen 17:40 und
+// 18:30 holt Pippa ihn ab (nur auf dem Campus): Commons Beach, Rowan fotografiert SIE mit ihrer Kamera (setzt pippa_photographed wie
+// die Fähre/Freetime). Flag pippa_gh_done, sobald er mitgeht. Abgesagt oder verpasst: kein Flag; Leser (talk_pippa_tod in
+// 93-talk-g3.js, date_pippa in 52b-mixer-dance.js) rechnen „verpasst“ aus: tod_pippa_golden_hour, nicht pippa_gh_done, Zeit vorbei.
+const GH_ON_CAMPUS = (s)=>{ try { const P = STORY.places; let m = P.mapOf(s.location);
+  if (!m && typeof CMAP !== "undefined" && CMAP && CMAP.placeOf) m = CMAP.placeOf(s.location); return !m || P.regionOfMap(m) === "academy"; } catch (e) { return true; } };
+scene("pippa_golden_hour", {
+  steps: [
+    { show: "pippa" },
+    { text: "Pippa arrives at a half-run with the camera round her neck, checking the sky over her shoulder as if it might leave without her." },
+    { say: "pippa", text: "\"Six o'clock! Golden hour! You said I'm in it, and I've come to collect.\" Then, fast: \"If you've changed your mind, that's fine. Totally fine. I'll photograph a gull.\"" },
+    { choice: [
+      { text: "\"Lead on.\"", steps: [ { say: "rowan", text: "\"Lead on.\"" } ] },
+      { text: "\"Can we do it another day?\"", steps: [
+        { say: "rowan", text: "\"Can we do it another day?\"" },
+        { say: "pippa", text: "\"Oh. Yes. Course.\" She looks at the sky, not at you. \"The light comes every day. It's very reliable. More reliable than me.\"" },
+        AFF("pippa", -1, "Put off golden hour"),
+        NOTE("pippa", "Came to collect Rowan for golden hour, as he had promised at Truth or Dare. He asked for another day."),
+        { time: 3 },
+        { end: true } ] }
+    ] },
+    { flag: "pippa_gh_done" },
+    { goto: "commons_beach", travel: 5 },
+    { text: "The sun is low over the water and everything has gone the color of honey: the sand, the bungalow steps, the back of your hand. Pippa looks at it the way other people look at a friend getting off a boat." },
+    { say: "pippa", text: "\"Right. So. Where do you want me?\" She doesn't move. \"I don't know where people stand. I've only ever told them.\"" },
+    { choice: [
+      { text: "Hold out your hand for the camera.", steps: [
+        { text: "You hold out your hand. She looks at it for a long second, then lifts the strap over her head and gives you the camera with both hands, like something that might spill." },
+        { say: "pippa", text: "\"The winder's stiff. Don't drop it. Okay. Okay okay okay.\"" },
+        { text: "She stands at the edge of the wet sand with the sun behind her and has no idea what to do with her arms. You wait until she laughs at herself, and take it then." },
+        PHOTO("pippa_gh_by_rowan", "Pippa at the edge of the wet sand at golden hour, laughing at herself (taken by Rowan, with her camera)", { who: ["pippa"] }),
+        { when: (s)=>!s.flags["pippa_photographed"] && !s.flags["tod_pippa_photo"], say: "pippa", text: "\"…That's me. On my own roll. In the good light.\" Very quietly: \"Thank you.\"" },
+        { when: (s)=>!!s.flags["pippa_photographed"] || !!s.flags["tod_pippa_photo"], say: "pippa", text: "\"That's two of me on the roll now. *Two.* I'll have to start a pile.\" Very quietly: \"Thank you.\"" },
+        { flag: "pippa_photographed" },
+        AFF("pippa", 2, "Kept the golden-hour promise"),
+        NOTE("pippa", "Stood in the golden hour on the Commons Beach and let Rowan take her picture with her own camera, as he had promised at Truth or Dare.") ] },
+      { text: "\"Actually, let me be in one first. For balance.\"", steps: [
+        { say: "rowan", text: "\"Actually, let me be in one first. For balance.\"" },
+        { say: "pippa", text: "\"…Oh. Right. Yes. The usual way round.\" She lifts the camera. The shutter goes, and so, while she is winding on, does the light." },
+        PHOTO("pippa_gh_rowan", "Rowan on the Commons Beach at golden hour, the bungalow steps behind him", { who: ["rowan"] }),
+        { say: "pippa", text: "\"It's gone. It does that.\" Brightly, too brightly: \"Never mind. I'm better behind it anyway.\"" },
+        AFF("pippa", -1, "Turned the camera back round"),
+        NOTE("pippa", "Came to collect Rowan for golden hour; he had her take one of him first, and the light went before her turn.") ] }
+    ] },
+    { say: "pippa", text: "\"I'm developing this roll first. Before the gulls. The gulls can wait, they've had loads.\"" },
+    { text: "She goes up the beach steps two at a time, holding the camera against her chest with both hands." },
+    { exit: "pippa" },
+    { time: 30 }
+  ]
+});
+
+STORY.world.events.push({ id: "ev_pippa_golden_hour", scene: "pippa_golden_hour", from: "17:40", to: "18:30",
+  when: (s)=>!!s.flags["tod_pippa_golden_hour"] && !s.flags["pippa_gh_done"] && s.day === ((s.vars && s.vars["tod_day"]) || 3) + 1 && GH_ON_CAMPUS(s) });
+
 })(defineWorld,defineScene);</script>

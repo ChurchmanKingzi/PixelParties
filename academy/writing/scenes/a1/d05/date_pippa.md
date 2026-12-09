@@ -24,6 +24,7 @@ Pippa nimmt Rowan zur Golden Hour mit an die Tide Pools, wo die Felsen orange we
 - Mit Pippa-Date kommt Victoria in `bf_crowd` allein.
 - Tanz: Rowan gibt die Kamera Nathan („I'll guard it with my LIFE“) oder sie tanzt mit Kamera (sonst „use up my whole roll on the fire“; sie hebt die Kamera zweimal und nimmt kein Bild: „I'm not working. I'm dancing. Don't tell anybody I said that.“). Pippa tanzt schlecht, Victoria ruft Anweisungen unter dem Schirm. „The middle's nice. Who knew.“
 - Danach auf der Düne: Sie zählt die Rolle aus dem Gedächtnis auf. Mit `date_pippa_photo`: „I'm on this roll. I'm never on the roll.“ (schon fotografiert: „Me, on a roll. Again…“). Kamera lens-down. Ihre Angst: Den ganzen Tag hat sie gewartet, dass Rowan nach Victoria fragt (`pippa_fear`). Rowan: „I'm here with you. Not with anybody near you.“ (zweimal, „I'm a slow exposure“; +3) oder „Victoria who?“ (+2). Kuss → `date_kiss_pippa`, oder Hand nehmen. Rowan bringt sie zu Rare Hall; ein letztes Bild „for me as well“ (PHOTO `date_after_pippa_door`).
+- Golden Hour am Vortag: Foto von ihr → „Yesterday you made me stand in it. Today you carry things.“; nur Rowan im Bild → „the light went before my turn“; verpasst → „We missed it … It comes back every day.“ (O-032).
 
 ## Ton
 Weich, goldenes Licht, verlegen; Pippa redet über Licht wie über Freunde. Der Kern ist ihr Gefühl, immer nur am Rand zu stehen.

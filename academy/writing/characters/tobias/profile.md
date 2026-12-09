@@ -74,6 +74,7 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 - **Woche 1:** drei Zucker; „Nobody's to mither him. I've said.“; Mamas vierte Portion ohne Rede; „Club for fat cats“ zum Mann im Rollkragen („noted“); Boxsack in der Gym-Ecke 11–14 Uhr; keine Clubs; Lagerfeuer mit dem Rücken zur Düne, Marshmallow verbrannt; Bach bei Jessica („Radio. In the home.“, `tobias_x_names_bach`); Pfandleihen-Uhr (vierzig, wert neunzig); Taschen am Strand; Truth or Dare: Regel, Holdall-Preise, Foto, „working“ bei Freya, Speck vor Hedda.
 - **Woche 2 (Code):** sechs Plätze hoch gegen einen Spectral; faltet Bungalow 5s Wäsche.
 - **Ungelesene Flags als Anknüpfung:** `tobias_owes_favor` (er schuldet Rowan einen Gefallen, „Don't spend it like a mug“), `rowan_owes_tobias` (Rowan schuldet ihm einen: „Something you'd do anyway, for a mate“), `tobias_knows_laundromat`, `rel_freya_tobias`, `rel_sammy_tobias`, `rel_tobias_dmitri`, `chal_tobias_no`, `t8_mar_tobias`.
+- Gefallen aus der Verandapartie: erinnert am ersten Abend daran; Rowans Schuld löst er in der Stufe classes ein: mit Sammy beim Essen sitzen.
 
 ## Beziehungen
 - **Sammy:** schützt ihn, ohne dass Sammy es merken soll; sieht auf, wenn Sammy reinkommt (`tobias_x_watches_for_sammy`). Sammys Mantel ist für ihn Mut, kein Witz.

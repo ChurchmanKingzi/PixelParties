@@ -132,6 +132,9 @@ const LATER = [
   ["mf2", ROW, "fiona", "mf_toaster_gift", { spot: ["commons", 30, 25] }, 15, 22, 1260, 1320, (s) => !!s.flags["tod_attended"] && !s.flags["mf_toaster_gift"] && !(SFS(s) === 3 && s.day >= 16 && s.day <= 18)],
   ["as1", "theatre", "ashton", "as_season", { spot: ["campus_east__4", 12, 6] }, 9, 14, 1080, 1260, (s) => KNOWS(s, "ashton_x_anime") && !s.flags["as_season_done"]],
   ["as1", "theatre", "sammy", "as_season", { spot: ["campus_east__4", 9, 9] }, 9, 14, 1080, 1260, (s) => KNOWS(s, "ashton_x_anime") && !s.flags["as_season_done"]],
+  //   „Tomorrow at six“: am Tag nach as_season Sammys Auftritt durch die Tür (as_entrance)
+  ["as2", "theatre", "ashton", "as_entrance", { spot: ["campus_east__4", 12, 6] }, 10, 15, 1080, 1170, (s) => (s.vars || {}).as_season_day === s.day - 1 && !s.flags["as_entrance_done"]],
+  ["as2", "theatre", "sammy", "as_entrance", { spot: ["campus_east__4", 9, 9] }, 10, 15, 1080, 1170, (s) => (s.vars || {}).as_season_day === s.day - 1 && !s.flags["as_entrance_done"]],
 ];
 for (const [tag, lid, id, scene, extra, d0, d1, m0, m1, cond] of LATER)
   add(lid, id, scene, Object.assign({ tag, cond: cond || undefined }, extra), (s) => s.day >= d0 && s.day <= d1 && s.minutes >= m0 && s.minutes < m1);

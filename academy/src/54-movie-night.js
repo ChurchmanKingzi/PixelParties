@@ -249,6 +249,7 @@ scene("mn_p_inya", {
     WH(ROUTE("inya"), { text: "She has. On the cushion beside her lies her notebook, and on the notebook, in capitals, it says TAKEN." }),
     WH((s) => KNOWS(s, "inya_x_plush_rabbit"), { text: "The plush rabbit from the Night Market is wedged into the corner of the sofa, ears up, keeping watch. Nobody mentions it." }),
     SAY("inya", "\"Livvie says I'm not allowed to play ranked on a Thursday until I've watched one whole film. So.\" She looks at the screen as if it owes her money. \"One whole film.\""),
+    WH((s) => !!s.flags.nm_bet_inya, SAY("inya", "\"Tomi says you made ten off me at the rings.\" A beat. \"Good. I'd have backed me too.\"")),
     { label: "again" },
     { when: (s) => SEAT(s) === "inya", jump: "mine" },
     SEATED_ELSEWHERE("inya"),
@@ -314,6 +315,7 @@ scene("mn_p_tomi", {
       { text: "\"What are you running a book on tonight?\"", when: (s) => s.vars.mn_bet == null && !s.flags.mn_film_done, steps: [
         ME("\"What are you running a book on tonight?\""),
         SAY("tomi", "\"One market. The girl with the bows narrates. Somebody throws a cushion. Question is when.\" He shows you a page in pencil. \"Before the ship clears the harbor: two to one. After: you put ten, you get fifteen back. Short odds. Everybody knows how this goes.\""),
+        WH((s) => !!s.flags.nm_bet_inya, SAY("tomi", "\"You took Bell at evens at the rings and walked off with twenty. I remember who's lucky.\" He licks the pencil. \"I adjust.\"")),
         LEARN("tomi_2"),
         { choice: [
           { text: "Ten on \"before\".", when: (s) => (s.coins || 0) >= 10, steps: [ME("\"Ten on before.\""), { coins: -10 }, { set: { mn_bet: 1 } },

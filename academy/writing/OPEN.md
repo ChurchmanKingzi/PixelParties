@@ -16,30 +16,6 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 
 ## Ausbau: Entscheidungen ohne Folge, fehlende Szenen
 
-- **O-029** [ausbau] {fd_eve_nathan, fd_sign, fd_walk, nathan} fd_eve_nathan/fd_walk reagieren nur auf fd_railed: Rowans Antworten am Vorabend (short/find it), sein eigenes Ergebnis (S.fnd.history: record/top/dropped) und ein Duell gegen Nathan werden nicht aufgegriffen
-  Fundstellen: src/55b-friday-draft.js:82-102, src/55b-friday-draft.js:160-196, src/fnd.js:392
-  Vorschlag: In fd_walk nach Nathans Fischer-Zeile je eine Zeile nach S.fnd.history (Tag 26): top -> "\"You WON the POD. I was in the pod you won. That's basically half mine.\""; 0-3/dropped -> "\"Zero and three is a record too. Ask the fisherman.\"". fd_eve-Antworten ("I'll find it somehow") als Flag setzen und in fd_sign aufgreifen ("You found it? You found it!"). Anknuepfung: fd_walk vor "I won one".
-- **O-030** [ausbau] {mn_p_tomi, mn_film, mn_p_inya, tomi, inya} mn_tomi/mn_inya ignorieren nm_bet_inya/nm_rings
-  Fundstellen: src/54-movie-night.js:464, src/54-movie-night.js:250, src/54-movie-night.js:312-318
-  Vorschlag: In mn_p_tomi nach der Buch-Frage: WH(s=>!!s.flags.nm_bet_inya, SAY("tomi", "\"You took Bell at evens at the rings and walked off with twenty. I remember who's lucky. I adjust.\"")).
-- **O-031** [ausbau] {bf_wall, nathan, hedda} bf_stayed_away wird nie gelesen
-  Fundstellen: src/52-bonfire.js:533
-  Vorschlag: Folge am Tag 6 (Fruehstueck/Commons-Gespraech): Nathan "You missed the MIXER. On purpose? You can't miss a mixer on purpose, it's on the BEACH."; oder Hedda knapp "You stayed in. Sensible. Somebody had to.". Anknuepfung: Tag-6-Talk Nathan in 93-talk-g*.js.
-- **O-032** [ausbau] {tod_turn, talk_pippa_tod, date_pippa, pippa} tod_pippa_golden_hour laeuft ins Leere: ToD verabredet 'Tomorrow, golden hour' (Tag 4, 18:00), Pippa erinnert an Tag 4 ('Six o'clock. You said yes.'), aber es gibt keine Szene; date_pippa (Tag 5) nur mit Route
-  Fundstellen: src/42-truth-or-dare.js:2039-2043, src/93-talk-g3.js:3274-3275, src/52b-mixer-dance.js:220
-  Vorschlag: Kurze Szene Tag 4, 17:45-18:30 am Strand/Tide Pools (Pippa als Figur, Flag pippa_gh_done): Foto von Rowan im Gegenlicht, Variante 'nicht gekommen' (pippa_gh_missed, kleine AFF-Delle). date_pippa Zeile 220 danach auf pippa_gh_done/missed umstellen.
-- **O-033** [ausbau] {isle_jessica, chal_jessica, jessica} Nie gelesen: jessica_game_after_docks/jessica_game_promised – Jessicas versprochene schriftliche Einladung kommt nie
-  Fundstellen: src/35-stern-a.js:1677, src/35-stern-a.js:1680, src/46-isle-challenge.js:693
-  Vorschlag: Ausbau: Karte/Zettel von Jessica an Tag 2–4 (z. B. unter der Tür von Bungalow 7 oder über Pippas „tomorrow's card“), mit Termin für ein Duell (Tower-Terrasse); dort jessica_game_promised einlösen.
-- **O-034** [ausbau] {isle_jessica, isle_ashton, jessica, ashton} Nie gelesen: jessica_got_hello (Ashtons Gruß überbracht)
-  Fundstellen: src/35-stern-a.js:183
-  Vorschlag: Ausbau: in Ashtons nächstem Gespräch (talk_ashton_*/post_placement) [if jessica_got_hello] Rowan kann berichten; Ashton: "She said nothing? Then she heard it. Nothing is what she says when she has heard something."
-- **O-035** [ausbau] {chal_ashton, chal_leona, chal_fiona, chal_tobias, chal_hedda, ashton, leona, fiona, tobias, hedda} Nie gelesen: ashton_owed_word, leona_book, leona_book_owed, fiona_burial_card, tobias_owes_favor, rowan_owes_tobias, hedda_bet_lost
-  Fundstellen: src/46-isle-challenge.js:679, src/46-isle-challenge.js:88, src/46-isle-challenge.js:152, src/46-isle-challenge.js:124, src/46-isle-challenge.js:202, src/46-isle-challenge.js:204
-  Vorschlag: Je eine Folgezeile in den Tag-2+-Gesprächen (93-talk-g*.js): Leona fragt nach Ackroyd (leona_book_owed: "Where did you guess wrong?"), Tobias fordert/gewährt den Gefallen, Hedda löst die verlorene Wette ein, Fiona und Ashton wie zugesagt. Mindestens als NOTE-Bezug im ersten Folgegespräch.
-- **O-036** [ausbau] {chal_freddie, freddie} chal_freddie: "Loser holds the next thing I bring up" ohne Folge
-  Fundstellen: src/46-isle-challenge.js:360, src/46-isle-challenge.js:362
-  Vorschlag: An lose anhängen: { text: "She is under for a long minute by your count. When she comes up she drops something into your palm: a sea cucumber, warm from the shallows, which squirts politely at you before she puts it back." }, LEARN(…) optional; oder Flag freddie_owes_thing für eine spätere Strandszene.
 - **O-037** [ausbau] {or_s_arena, or_s_terraces, rl_start, inya} Inya "after two at the Terraces": Zusage wird nicht gespeichert, rl_start/rl_pickup prüft sie nicht
   Fundstellen: src/51-orientation-tours.js:892, src/51-orientation-tours.js:811, src/97t-rally-teams.js:235
   Vorschlag: In or_s_terraces Flag or_inya_after_two setzen; in rl_start (Zweige nicht-Terraces) eine Zeile: when or_inya_after_two && !inya-Duell heute: INYA("\"You said after two. It's ten to four. I counted.\""); auf den Terraces Dank/kurzer Nachklang.
@@ -73,12 +49,6 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 - **O-047** [ausbau] {umb_teobalt_list, talk_pilar_classes, teobalt, gideon, pilar, octavia} Delegiertenwahl (Teobalt 'first-year rep', Bibel: gewinnt gegen Gideon mit elf Stimmen) ohne Kalenderereignis; Pilar nennt ihn an Tag 3 schon 'a first-year rep'
   Fundstellen: pa-data.json calendar.EVENTS (keine Wahl), src/93-talk-g5.js:2275, src/93-talk-g5.js:2473, src/93-talk-g4.js:1449, src/58-arc1-inside.js:242
   Vorschlag: Kalenderereignis 'First-Year Representative Ballot' Tag 12 (Fr), Council Chamber 11:00–16:00, Ergebnis 16:30 (Teobalt vor Gideon, elf Stimmen) anlegen; Pilar 2275 'a first-year rep' → 'a first-year who isn\'t even on the council yet'. Optional kurze Szene/Aushang am Quad Tag 12.
-- **O-048** [ausbau] {talk_trixie_week2, trixie, odalys} Trixies Geburtstagsversprechen setzt kein Flag; es gibt keine Kuchen-Szene, der Nachher-Satz reagiert nicht auf Zusage/Fernbleiben
-  Fundstellen: src/93-talk-g1.js:2017-2030, src/93-talk-g1.js:2015, src/93-talk-g3.js:115
-  Vorschlag: Flag trixie_cake_promised (bzw. trixie_cake_maybe) setzen; Tag 10 19:00 eine kurze Kuchen-Szene in Mamas Küche (Kalender EVX steht schon) mit Flag trixie_cake_came; die Tag>10-Zeile in zwei Fassungen: gekommen ("You came! You ate the bee's wing.") / versprochen und nicht gekommen (leiser, kein Vorwurf, AFF −1).
-- **O-049** [ausbau] {sf_lesson, fiona, pippa, marit, inya} Romance-Route-Flags nach Tag 5 ungelesen
-  Fundstellen: src/54-movie-night.js:46, src/43-sammy-fiona.js:50,237, src/42b-romance-route.js:36-37
-  Vorschlag: Je Kandidatin in talk_<id>_week2 (und town/beach ab Tag 6) eine Route-Zeile (committed) und eine Zeile nach abgelehnter Einladung (romance_declined_<id>); date_kiss_* in der ersten Begegnung danach aufgreifen.
 - **O-050** [ausbau] {nathan, brant, tomi} Brant Kessler (Bibel: Nathan stellt sich ihm in Woche 2) – Konflikt fehlt im Code
   Fundstellen: pa-data.json cast.CAST.nathan.secret / events nathan_e2, src/50l-ladder-lines.js:28, src/93-talk-g5.js:202,462
   Vorschlag: Woche 2 (Tag 8–14) Szene auf den Terraces/Cafeteria: Brant drückt Tomis Kunden Karten ab, Nathan geht laut dazwischen, verliert eigene Rares; Rowan kann ihn stützen (nathan_e2). Anknüpfen an brant_x_bad_trades.
@@ -111,7 +81,4 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
   Fundstellen: src/53-night-market.js:303
 - **O-066** [ausbau] {sunny_swim, sunny} Sunny-Route nach dem Nachtschwimmen (Tag 20–25): bisher nur eine Vorratszeile; Folgeszenen in Akt 1 fehlen
 - **O-067** [ausbau] {sunny_stand, freya, sunny} Rowan kann es mit Freya nicht ausdrücklich beenden (keine Szene in 41-freya-evenings.js); Sunnys „tell me straight if it changes“ hat dadurch nur den Weg über sieben Tage ohne gemeinsame Nacht
-- **O-068** [ausbau] {as_season, ashton, sammy} Ashtons „Tomorrow at six“ an Sammy (Beginn des Mentorings) hat noch keine Folgeszene
-- **O-069** [fix] {talk_rafa_day2, rafa} talk_rafa_day2 sagt „a week“, der Schäler kommt aber schon „Thursday“ (Tag 4)
 - **O-070** [ausbau] {odalys} Mama Odalys hat noch keine Figurenakte (writing/characters/odalys/profile.md)
-- **O-071** [ausbau] {chat_marit, marit} Probe ohne Romance-Route (Bibel marit_e1: einmal zur Probe ins Theater) ist ungeschrieben; heute nur Angebot bzw. Ablehnung „I'd rather watch“

@@ -64,6 +64,13 @@ const NEW = (id) => (s) => !(s.flags || {})["met_" + id], MT = (id) => (s) => !!
 const AND = (...f) => (s) => f.every(g => g(s)), OR = (...f) => (s) => f.some(g => g(s)), NOT = (f) => (s) => !f(s);
 const DAY = (d) => (s) => s.day === d, D3 = DAY(3), D5 = DAY(5), D6 = DAY(6), D7 = DAY(7), D8 = DAY(8);
 const BEF = (h) => (s) => s.minutes < h * 60, AFT = (h) => (s) => s.minutes >= h * 60;
+// Pippas Golden Hour (pippa_golden_hour, 42-truth-or-dare.js): Termin vorbei, Foto von ihr gemacht
+const GH_LATE = (s) => { const d = ((s.vars || {}).tod_day || 3) + 1; return s.day > d || (s.day === d && s.minutes >= 1110); };
+const GH_SHOT = (s) => (s.photos || []).some((p) => p.id === "pippa_gh_by_rowan");
+// Romance nach dem Mixer (42b-romance-route.js, 52b-mixer-dance.js): Route, abgelehnte Einladung, Kuss nach dem Date (O-049)
+const RROUTE = (id) => (s) => !!(STORY.romance && STORY.romance.route(s) === id);
+const RDECL = (id) => (s) => !!(s.flags || {})["romance_declined_" + id];
+const RKISS = (id) => (s) => !!(s.flags || {})["date_kiss_" + id];
 const P = (s) => PLACEMENT(s);
 const RW = (s) => PLACEMENT(s).wins >= 2, RL = (s) => PLACEMENT(s).wins < 2;
 const W0 = (s) => PLACEMENT(s).wins === 0, W1 = (s) => PLACEMENT(s).wins === 1, W2 = (s) => PLACEMENT(s).wins === 2, W3 = (s) => PLACEMENT(s).wins === 3;
@@ -1729,7 +1736,7 @@ scene("talk_rafa_day2", {
         { when: NOT(KN("rafa_x_forgets_to_eat")), say: "rafa", text: "\"There. Happy?\" A pause. \"Me too, actually.\"" },
         Object.assign({}, NOTE("rafa", "Forgets to eat while he feeds everybody else. Nobody asks him whether he has eaten."), { when: NOT(KN("rafa_x_forgets_to_eat")) }),
         LEARN("rafa_x_forgets_to_eat"), AFF("rafa", 1, "Asked whether he had eaten")] },
-      { text: "\"What's Mama teaching you?\"", steps: [{ say: "rowan", text: "\"What's Mama teaching you?\"" }, { say: "rafa", text: "\"Today? Nothing. Today I wash. You don't get taught till she's watched you wash for a week.\" As if describing a sacred order: \"Thursday, she says. Maybe a peeler.\"" }, LEARN("rafa_x_mama_apprentice")] }] },
+      { text: "\"What's Mama teaching you?\"", steps: [{ say: "rowan", text: "\"What's Mama teaching you?\"" }, { say: "rafa", text: "\"Today? Nothing. Today I wash. You don't get taught till she's watched you wash. Properly. All the way down to the pans.\" As if describing a sacred order: \"Thursday, she says. Maybe a peeler.\"" }, LEARN("rafa_x_mama_apprentice")] }] },
     ...CLOSE("rafa", "day2", { desc: true, lines: ["\"Roll's gone. Second roll's in the other pocket, for emergencies. You're not an emergency. Yet.\""] })
   ]
 });
@@ -1928,6 +1935,9 @@ POOL.marit = [
   { w: WKE, t: "\"Lilia Mann is off the island again! *Playing for MONEY!* Fourth year, number one, and I've never once seen her face.\" Ordinary: \"I've got a reaction ready for when I do. It's my best one.\"" },
   { w: FROM(8), t: (s) => "\"I check the sheet every Monday for two names: mine, and " + (F("marit_cast_rowan")(s) ? "my brooding stranger's" : "yours") + ".\" Ordinary: \"You're doing fine. I'd tell you if you weren't. Loudly.\"" },
   { w: FROM(3), t: "\"Rehearsals at the Little Theater! Bring a *pulse!*\" Ordinary: \"The tea is terrible. Rafa says he'll fix it if somebody asks him properly. Nobody knows what 'properly' means.\"" },
+  // Erste Probe ohne Route (marit_open_rehearsal, 42c-marit-play.js)
+  { w: AND(F("marit_open_reh_done"), F("marit_cast_rowan")), t: "\"The Stranger came to rehearsal! *On his own feet!*\" Ordinary: \"Cas still does the thunder for you when you're not there. He says it keeps the part warm.\"" },
+  { w: AND(F("marit_open_reh_done"), NF("marit_cast_rowan")), t: "\"My first audience! Back row, clapped at the end, *no notes!*\" Ordinary: \"Sammy says you were the better half of the house. He says it like it's bad news.\"" },
   // Romance-Route Marit: ihr Stück mit Rowan (42c-marit-play.js)
   { w: AND((s) => !!(STORY.romance && STORY.romance.route(s) === "marit"), (s) => s.day < 21 || (s.day === 21 && s.minutes < 720), OR(F("marit_reh_done"), (s) => !!(s.vars || {}).marit_reh_skip), NF("marit_matinee_done"), NF("marit_matinee_missed")), t: "\"Sunday the twenty-first! Noon! *The Second Storm Cloud!* Starring the **BROODING STRANGER!**\" Ordinary: \"That's you. I keep checking you know.\"" },
   { w: F("marit_matinee_done"), t: "\"Ms. Laurent said something nice to me at the matinee, and I've had it framed.\" Ordinary: \"Not literally. Nearly literally. It's on my mirror, in lipstick.\"" },
@@ -2135,6 +2145,7 @@ scene("talk_marit_town", {
   steps: [
     ...OPEN("marit", "town", [
       { when: NM, text: (s) => MT("marit")(s) ? "At the Night Market Marit holds a paper lantern above her head like a torch in a play about a revolution." : "At the Night Market a girl with flame-orange hair and orange bows holds a paper lantern above her head like a torch in a play about a revolution." }]),
+    { when: RKISS("marit"), say: "marit", text: "\"Act Three got a *standing ovation!*\" Ordinary: \"From me. Sitting down. I keep replaying it at the wrong moments. Like now.\"" },
     { say: "marit", text: "\"Port Mulligan! *Lanterns!* A brass band with *three tunes!* And a fortune-teller at the end of the yard who reads your *deck!*\"" },
     { when: OR(NM, D7), say: "marit", text: "\"Madame Oru turned three of my cards and said I was 'a lamp in a room with too many windows'.\" Ordinary, after a beat: \"I don't know what it means. I bought a lantern about it.\"" },
     Object.assign({}, LEARN("marit_x_deck_reading"), { when: OR(NM, D7) }),
@@ -2182,6 +2193,8 @@ scene("talk_marit_week2", {
       ? "\"The *SHEET!* A hundred and forty-four, *still!* The bottom of the bill holds, ladies and gentlemen! *Loyalty!* *Consistency!*\""
       : "\"The *SHEET!* From a hundred and forty-four to a hundred and *" + WORDS(r - 100) + "!* " + CAPW(144 - r) + " place" + (144 - r === 1 ? "" : "s") + ", ladies and gentlemen! A *rise!* A *narrative!*\""; } },
     { when: (s) => s.day > 8, say: "marit", text: "\"The sheet! I'm *climbing!* Slowly! Like a vine with ambitions!\" Ordinary: \"Mostly I lose to people who play faster than I can narrate. I'm working on narrating faster.\"" },
+    { when: RROUTE("marit"), say: "marit", text: "\"And my **LEADING MAN!**\" Ordinary: \"Sorry. I keep trying to say it at a normal size. It doesn't fit at a normal size.\"" },
+    { when: RDECL("marit"), say: "marit", text: "\"The critics were *divided!* For a whole *week!*\" Ordinary: \"I'm all right. I asked properly, and that's the part I'd do again.\"" },
     { when: (s) => s.day <= 9, say: "marit", text: (s) => "\"And " + (s.day === 9 ? "tonight" : "on the ninth") + ", The Top Deck returns! Bex says I may sit in the audience and 'react'. I have been rehearsing my reactions.\"" },
     { when: (s) => s.day > 9, say: "marit", text: "\"And Bex let me react at The Top Deck's premiere. I reacted so well they put a camera on me. *Twice*.\" Ordinary: \"She said I was 'pure Utena shadow-play'. No idea what it means. I've decided it's the highest compliment there is.\"" },
     Object.assign({}, LEARN("marit_x_top_deck_react", "bex_x_anime_refs"), { when: (s) => s.day > 9 }),
@@ -3208,6 +3221,7 @@ scene("talk_pippa_town", {
   steps: [
     ...OPEN("pippa", "town", [
       { when: NM, text: (s) => MT("pippa")(s) ? "At the Night Market Pippa is photographing the lanterns from underneath, lying flat on the cobbles while people politely step over her." : "At the Night Market a freckled girl with a camera is photographing the lanterns from underneath, lying flat on the cobbles while people politely step over her." }]),
+    { when: RKISS("pippa"), say: "pippa", text: "\"The dune.\" Pink, instantly. \"I keep checking it happened, the way you check a roll's been wound on.\" Very fast: \"It's been wound on.\"" },
     { when: NM, say: "pippa", text: "\"The Night Market! Two hundred lanterns and a brass band! I've done a whole roll of lanterns from below. People keep stepping over me. One of them gave me a coin.\"" },
     Object.assign({}, PHOTO("g3_market_lanterns", "The Night Market's lanterns from underneath, shot lying flat on the cobbles", { who: [] }), { when: NM }),
     { when: NM, say: "pippa", text: "\"Marit had her deck read and came out looking as if she'd seen something. Then she bought a lantern and was Marit again. I got the in-between.\" Quietly: \"I'm not showing anybody that one. Not even her.\"" },
@@ -3256,6 +3270,8 @@ scene("talk_pippa_beach", {
 scene("talk_pippa_week2", {
   steps: [
     ...OPEN("pippa", "week2"),
+    { when: RROUTE("pippa"), say: "pippa", text: "\"Victoria asked why I've stopped photographing the fountain. I said I'd found a better subject.\" Very fast: \"Don't look so pleased. Okay. Look a bit pleased.\"" },
+    { when: RDECL("pippa"), say: "pippa", text: "\"I printed a gull this week. A cross one. It made me laugh.\" A steady beat. \"We're all right, you and me. I just wanted to say it out loud, so it's on the roll.\"" },
     { when: (s) => s.day <= 11, say: "pippa", text: "\"A whole week! The first rolls are ready to develop.\" She is practically vibrating. \"Except the darkroom's booked solid by second-years till Thursday. *Thursday!* I'll explode.\"" },
     { when: (s) => s.day > 11, say: "pippa", text: "\"The darkroom's mine on Thursdays now, two hours. I do one roll a week. One! At this rate I'll be developing the first week at Christmas.\"" },
     { say: "pippa", text: (s) => (s.day <= 11 ? "\"I've got the rolls in a shoebox under the bed, all labeled." : "\"The rest of the rolls are in a shoebox under the bed, all labeled.") + " Victoria labeled them, actually. In her handwriting they look very important.\"" },
@@ -3289,8 +3305,12 @@ scene("talk_pippa_tod", {
     Object.assign({}, LEARN("pippa_x_tod_kiss"), { when: F("tod_kissed_pippa") }),
     { when: AND(F("tod_named_pippa"), NF("tod_kissed_pippa")), say: "pippa", text: "\"And you said — when Fiona asked who — you said —\" Into her hands: \"I've been completely normal about it all day. Ask anybody. Don't ask anybody.\"" },
     Object.assign({}, LEARN("pippa_x_named_at_tod"), { when: AND(F("tod_named_pippa"), NF("tod_kissed_pippa")) }),
-    { when: F("tod_pippa_golden_hour"), say: "pippa", text: "\"And golden hour. Six o'clock. You said yes. I've cleaned the lens three times.\"" },
-    Object.assign({}, LEARN("pippa_x_golden_hour_date", "pippa_like_7"), { when: F("tod_pippa_golden_hour") }),
+    // Golden Hour (pippa_golden_hour in 42-truth-or-dare.js, 17:40–18:30): vorher, gemacht, verpasst (O-032)
+    { when: AND(F("tod_pippa_golden_hour"), NF("pippa_gh_done"), NOT(GH_LATE)), say: "pippa", text: "\"And golden hour. Six o'clock. You said yes. I've cleaned the lens three times.\"" },
+    Object.assign({}, LEARN("pippa_x_golden_hour_date", "pippa_like_7"), { when: AND(F("tod_pippa_golden_hour"), NF("pippa_gh_done"), NOT(GH_LATE)) }),
+    { when: GH_SHOT, say: "pippa", text: "\"And golden hour. You kept it. I've got the roll out of the camera already. I couldn't wait. I'm terrible.\"" },
+    { when: AND(F("pippa_gh_done"), NOT(GH_SHOT)), say: "pippa", text: "\"And golden hour. I got one of you, and then the light went before my turn.\" Brightly: \"That's fine. That's the usual way round.\"" },
+    { when: AND(F("tod_pippa_golden_hour"), NF("pippa_gh_done"), GH_LATE), say: "pippa", text: "\"And golden hour.\" A small shrug. \"The light came at six anyway. I took the rocks. They didn't mind.\"" },
     { when: F("tod_fiona_secret"), say: "pippa", text: "\"And Fiona's candle.\" The brightness goes, gently. \"I didn't take a picture of her afterward. She asked me not to, with her face. Some things you don't put on film.\"" },
     Object.assign({}, LEARN("pippa_x_not_on_film"), { when: F("tod_fiona_secret") }),
     { when: NOT(OR(F("tod_pippa_photo"), F("tod_kissed_pippa"), F("tod_named_pippa"), F("tod_pippa_golden_hour"))), say: "pippa", text: "\"Fiona made me put the camera in a velvet box all night. I kept seeing perfect pictures and having to just... look at them. It was awful. It was lovely.\"" },
