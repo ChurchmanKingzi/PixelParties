@@ -13,7 +13,7 @@ status: ok
 # Willkommensessen bei Mama Odalys
 
 ## Kurzfassung
-Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, Rowan wählt seine Vorstellung und seinen Platz, Viktor kommt zu spät und findet in Leona eine Gesprächspartnerin. Zum Schluss verkündet Odalys den Plan für Tag 2 und die Campus-Regel.
+Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, Rowan wählt seine Vorstellung und seinen Platz, Viktor kommt zu spät und findet in Leona eine Gesprächspartnerin. Zum Schluss verkündet Odalys den Plan für Tag 2 und die Campus-Regel. Danach spült Rafa ungefragt; Mama prüft ihn mit drei Fragen und gibt ihm ihre Spüle.
 
 ## Festgelegt
 - `supper_call`: Geruch (Kreuzkümmel, Knoblauch, Kochbanane, Bohnen), dann die Glocke, „SUPPER!“; weiter in `welcome_supper` in Bungalow 1 (Küche), Musik „friends“. Löst `follow_nathan`/`follow_baylee`.
@@ -26,6 +26,7 @@ Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich m
 - Viktor Hale kommt verschlammt zu spät (Weg hinter dem Wasserfall, nicht auf der Karte), setzt sich neben Leona; Thornrigg-Edge-Fall (drei Wanderer, zwei kamen herunter), Leona: Knox' zehnte Regel. `supper_leona_viktor`; zwischen beiden wandert das Salz ungefragt hin und her. Setzt `met_viktor`.
 - Nathan verkündet, dass er schnarcht („a friendly chainsaw“). Ed fragt nach dem verbotenen Teil der Insel; Odalys antwortet nicht.
 - Tag-2-Plan (`heard_day2_plan`): Frühstück ab sechs, 07:45 die große Tafel auf dem Quad, 09:00 Orientation in der Lecture Hall, 11:00 Campus-Touren ab dem Brunnen (mit den Commons), 12:30 Mittagessen in der Mess, um zwei frei. Zonen-Regel (`heard_zone_rule`): bis nach der Orientation nur Campus (Arena, Quad, Workshops, Pool, Commons, Tor, Rare Hall, Spectral Tower); nach den Touren darf man in die Stadt. Setzt `supper_done`, zwei Stunden.
+- Abwasch (`supper_dishes`, Unterszene am Ende, Pflicht; O-018): Rafa, der das Essen über am Herd stand, spült ungefragt mit Ordnung (Gläser zuerst, Messer aufs Brett, Pfanne nie einweichen); Rowan kann Teller abkratzen und bringen (Rafa +1) oder zusehen. Mama hört auf zu summen und prüft ihn mit drei Fragen (Messer in der Lauge, Restschüssel, heißes Blech hinter ihr), dann die Pfanne. „After supper is my sink … Any night you want it, it is yours.“ – „Every night.“ – „Not ma'am. In my kitchen, everybody says Mama.“ Sie nennt ihn nicht beim Namen. `rafa_x_kitchen_offer` (Rowan, Odalys), Haltung Rafa↔Odalys je +1.
 
 ## Ton
 Laut, warm, chaotisch-gemütlich; ein Ensemble-Abend, an dem „nothing remotely important happens“. Odalys als Dirigentin mit Kochlöffel.

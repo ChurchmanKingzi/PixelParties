@@ -24,7 +24,6 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 - **O-016** [entscheidung] {meet_marit, marit} Marit: Rolle für Rowan 'Second Storm Cloud' (Bibel-Event/Trait) vs 'BROODING STRANGER' (Code, auch Bibel-Flirttext)
   Fundstellen: pa-data.json:14405, pa-data.json:14487, src/36-stern-b.js:737, src/36-stern-b.js:743
   Frage/Optionen: Optionen: (a) Bibel an Code anpassen (Trait-'how' und e1-Titel 'Brooding Stranger') – Empfehlung, da auch der Bibel-Flirttext 'brooding stranger' sagt; (b) Second Storm Cloud als spätere zweite Rolle in der Revue einführen.
-- **O-018** [entscheidung] {isle_rafa, talk_rafa_post_placement, talk_cas_evening1, rafa, odalys} Rafa in Mamas Küche schon Tag 1 (Code) vs Bibel Tag 4 (Bindung odalys ab 4)
   Fundstellen: writing/characters/rafa/profile.md:81, pa-data.json cast.CAST.rafa.bonds.odalys (from 4)
   Frage/Optionen: Empfehlung: Bibel an Code anpassen (Bindung odalys ab Tag 1, 'washes up from the first night'); Alternative: Tag-1-Szenen auf 'hilft ausnahmsweise' umschreiben.
 - **O-021** [entscheidung] {nathan, baylee} Nathans Spitznamen 'Laundry' (Rowan) / 'Big Guy' (Baylee) aus der Bibel kommen im Code nie vor; Code nutzt 'Wildcard'
@@ -136,5 +135,3 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 - **O-062** [ausbau] {ff_door_fail, ff_dawn, hedda, freya} First Friday, Pfad mit `freya_slept`: Heddas und Freyas Freetime lesen `ff_door_hedda`/`ff_door_argued` noch nicht
   Vorschlag: Hedda einmal knapp „One door. One turn-round. I wrote down both.“, nach Widerspruch ein paar Tage kurz angebunden; Freya kann `freya_x_remember_yes` später als Insider wieder aufgreifen.
 - **O-063** [fix] {tod_night, welcome_supper, leona, hedda, inya, freya, dmitri} welcome_supper setzt `met_` für 16 Figuren fest; die Zweige `!met_leona`, `!met_hedda`, `!met_inya`, `!met_freya`, `!met_dmitri` in tod_night (samt Aliassen) sind damit sicher tot und können weg
-- **O-064** [ausbau] {tod_night, maisie, fiona} Maisie verspricht Fiona am Truth-or-Dare-Feuer einen Toaster, der nur im Dunkeln toastet („Done, love. It'll catch fire, mind.“) — noch nicht eingelöst
-- **O-065** [ausbau] {tod_turn, ashton, sammy} Ashton und Sammy wollen „words“ über die zweite Staffel ihrer Serie wechseln — greift noch keine Szene auf

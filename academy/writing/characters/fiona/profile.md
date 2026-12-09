@@ -160,9 +160,10 @@ Fiona Blackwood ist die Tochter eines Bestattungshauses aus Hollowcliff, die aus
 - **Brüche im Bestand:**
   - Der Code mischt „Mr Counts“ (Szenen) und „Mr. Counts“ (Freetime).
 - **Tag 3, `tod_night` (Ausbau 9.12.2026):** Greift in der Vorstellungsrunde den Club-Fair-Nachmittag auf (`sf_shadow_went`: „ominous weather … It was not“; `_teased`: „a very good pole“; `_told`: „paused very creditably … on the record“). Wünscht sich Maisies Dunkel-Toaster („Then it will feel at home among my curtains.“); Maisie hat ihn versprochen.
+- **Woche 2–3, Zweier-Begegnung mit Maisie (`mf_toaster_bench` / `mf_toaster_gift`, Veranda Bungalow 4, 21:00):** „I am consulting. Maisie builds. I specify.“ (nicht getoastet, solange jemand zusieht; Klingel „as at the end of a service“; schwarz); „Bread should be allowed to brown in private, Rowan Vance.“ Bei der Übergabe deckt sie die Veranda wie einen Tisch für eine, bläst ihre Kerze aus; der Toast ist schwarz und golden: „One side for the living. One for the dead.“ Sie lacht echt, als der Toaster funkt, und gibt Maisie die feuerfesten Ärmel („my grandmother's recipe. For the sake of my curtains.“). Die Ärmel sind damit übergeben, nicht mehr in Arbeit.
 
 ## Beziehungen
-- **Maisie:** Lärm, Funken, Güte. Fiona strickt ihr feuerfeste Ärmel und droht, sie „noch zu Lebzeiten“ heimzusuchen. Wenn Maisie etwas kaputtgeht, kommt sie zu Fiona.
+- **Maisie:** Lärm, Funken, Güte. Fiona hat ihr feuerfeste Ärmel gestrickt (übergeben mit dem Dunkel-Toaster, `mf_toaster_gift`) und droht, sie „noch zu Lebzeiten“ heimzusuchen. Wenn Maisie etwas kaputtgeht, kommt sie zu Fiona.
 - **Leona:** Fiona sieht die unbewohnte Ecke und den immer verschlossenen Koffer und hat beschlossen, dass es sie nichts angeht. Sie verteidigt das notfalls auch gegen Rowan (−1 „Pried at my roommate“ in `tod_night`). Nie deuten oder verraten.
 - **Sammy:** Vom Mond zum Schüler zum Freund (Strang `sf_*`). Sie nennt ihn ab `sf_lesson` „Sammy“ und strickt ihm einen Schal. Sein „good morning“ ist ihr erfüllter Wunsch. Keine Romanze von ihrer Seite.
 - **Dmitri (ab Tag 9):** Echt nachtaktiv, echt hohläugig, und er spielt nichts. Um ein Uhr nachts strickt sie auf der Veranda, damit er Gesellschaft hat. Das ist ruhige Freundschaft, keine Konkurrenz zu Rowan.
