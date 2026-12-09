@@ -4330,7 +4330,7 @@
      "dur": 15,
      "place": "council_room",
      "title": "Teobalt's birthday: a surprise in the council chamber",
-     "gm": "After the delegates' briefing the council springs it on him: a cake shaped like a clipboard, with a liquorice pencil. Teobalt [teobalt] goes pink, thanks them in three numbered points, and has — it turns out — scheduled eleven minutes for this; he keeps to them. Rowan is part of it only if he knows Teobalt or happens to be in the building; a small present or simply having remembered is worth real affection. One answer. @clock 11.",
+     "gm": "After the delegates' briefing the council springs it on him: a cake shaped like a clipboard, with a licorice pencil. Teobalt [teobalt] goes pink, thanks them in three numbered points, and has — it turns out — scheduled eleven minutes for this; he keeps to them. Rowan is part of it only if he knows Teobalt or happens to be in the building; a small present or simply having remembered is worth real affection. One answer. @clock 11.",
      "ev": "bday_teobalt"
     },
     {
@@ -16051,7 +16051,7 @@
      "A roll of black-and-white film (dear; the campus store orders it)",
      "Card: Infinitely Reproducing Slime",
      "A photograph of HER, taken by you and printed",
-     "Liquorice from the boutique",
+     "Licorice from the boutique",
      "A lens cloth embroidered by Livvie"
     ],
     "flirt": {
@@ -16146,7 +16146,7 @@
      },
      "sunny": {
       "label": "friends",
-      "text": "Pool-side photo shoots and a shared weakness for liquorice.",
+      "text": "Pool-side photo shoots and a shared weakness for licorice.",
       "public": true,
       "from": 7
      },
@@ -26282,7 +26282,7 @@
      "Card: Beer",
      "A bottle of aquavit, to be shared",
      "Card: Mischief Militia - Bear Rider",
-     "Salt liquorice from the boutique",
+     "Salt licorice from the boutique",
      "A flask of strong coffee, delivered the morning after",
      "Card: Snowstorm Mischief"
     ],

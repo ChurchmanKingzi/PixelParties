@@ -30,9 +30,9 @@ Zwei kurze Torwächter-Zeilen, pedantisch (Teobalt) und ruhig-fürsorglich (Tavi
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~59 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `nm_fig_teobalt` — 53-night-market.js:303 · ~34 Wörter
-- `nm_fig_tavita` — 53-night-market.js:306 · ~25 Wörter
+**Code-Szenen** (2, zusammen ~81 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `nm_fig_teobalt` — 53-night-market.js:302 · ~56 Wörter
+- `nm_fig_tavita` — 53-night-market.js:305 · ~25 Wörter
 
 **Auslöser:**
 - Platz `main_gate` (teobalt) → `nm_fig_teobalt`
@@ -40,6 +40,8 @@ Zwei kurze Torwächter-Zeilen, pedantisch (Teobalt) und ruhig-fürsorglich (Tavi
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `nm_cart_home` ← `nm_last_cart` (Tag 6, „Der letzte Karren um halb zehn“) [Option „Get on the last cart.“]
+- `nm_lanterns_done` ← `nm_lanterns` (Tag 6, „Laternen auf dem alten Zollhof“)
+- `nm_town_day6` ← `nm_cart_out` (Tag 6, „Der Karren nach Port Mulligan“); `nm_lanterns` (Tag 6, „Laternen auf dem alten Zollhof“); `nm_wander` (Tag 6, „Über den Markt schlendern“)
 - `nm_missed_done` ← `nm_missed` (Tag 6, „Zu Fuß heim, Tavita am Pförtchen“)
 
 **Entscheidungen des Spielers:**
@@ -48,7 +50,7 @@ Zwei kurze Torwächter-Zeilen, pedantisch (Teobalt) und ruhig-fürsorglich (Tavi
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan erfährt tavita_want („Everyone on his list in their own bed by morning.“) (`nm_fig_tavita`)
 
-**Figuren (Anzahl Redezeilen):** teobalt (2), tavita (1)
+**Figuren (Anzahl Redezeilen):** teobalt (3), tavita (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

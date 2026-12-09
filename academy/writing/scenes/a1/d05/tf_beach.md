@@ -36,7 +36,7 @@ Hell, früh, verlegen-komisch. Freddie trägt die Lautstärke („volume four“
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1214 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tf_beach` — 44-teobalt-freddie.js:272 · ~1214 Wörter
+- `tf_beach` — 44-teobalt-freddie.js:273 · ~1214 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (teobalt) → `tf_beach`

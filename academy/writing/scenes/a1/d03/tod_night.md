@@ -42,10 +42,10 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~13820 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tod_night` — 42-truth-or-dare.js:280 · ~8446 Wörter
-- `tod_turn` — 42-truth-or-dare.js:1211 · ~5261 Wörter
-- `tod_maisie_fix` — 42-truth-or-dare.js:2225 · ~113 Wörter
+**Code-Szenen** (3, zusammen ~13821 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tod_night` — 42-truth-or-dare.js:281 · ~8447 Wörter
+- `tod_turn` — 42-truth-or-dare.js:1212 · ~5261 Wörter
+- `tod_maisie_fix` — 42-truth-or-dare.js:2226 · ~113 Wörter
 
 **Auslöser:**
 - aufgerufen von `tod_night_hook` in `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“)
@@ -117,7 +117,7 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
   - „"Tobias. I'd never know what he was holding."“ → Affection inya +1 (Answered properly, even if wrong)
   - „"Nobody. I'd take any of you."“ → Rowan erfährt inya_x_beat_everyone („She means to beat everyone in the year, in order; Gideon is first on her list, and Rowan …“); Affection inya +2 (Wasn't scared of any of us)
 - `tod_night` Auswahl [Option „"Dare."“ › Option „"Go and put your hand in the sea. Out past the rocks, where it…]
-  - „"Inya. Stop. I pass — on my own dare. I'll buy the cocoa."“ → Rowan erfährt inya_dislike_1 („Being let win, or 'going easy'“); Notiz inya: „Went white at a dare to touch the dark sea and walked towards it anyway. Rowan called it …“; Affection inya +1 (Lost on purpose, and said so); +inya_cocoa_owed; +tod_inya_over
+  - „"Inya. Stop. I pass — on my own dare. I'll buy the cocoa."“ → Rowan erfährt inya_dislike_1 („Being let win, or 'going easy'“); Notiz inya: „Went white at a dare to touch the dark sea and walked toward it anyway. Rowan called it o…“; Affection inya +1 (Lost on purpose, and said so); +inya_cocoa_owed; +tod_inya_over
   - „Get up and walk down to the water with her.“ → Rowan erfährt inya_5 („She is afraid of deep water and has never told the pool crowd why she stays in the shallo…“); Notiz inya: „Is afraid of deep water. Put her hand in the dark sea on Rowan's dare anyway, holding on …“; Affection inya +3 (Came into the dar…
   - „Stay by the fire, and let her do it.“ → Notiz inya: „Waded into the dark sea to her knees on Rowan's dare, came back white and soaked, and sai…“; Affection inya +1 (Gave me a real dare)
 - `tod_night` Auswahl [Option „"Dare."“]
@@ -155,17 +155,17 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
   - „Catch her eye, and shake your head, very slightly.“ → Notiz marit: „Finds silence hard to sit in; she held one for Fiona anyway.“; Affection marit +2 (Helped me hold the quiet)
   - „Give her a small nod. Let her fill it.“ → Haltung fiona→marit +1 (Filled the silence after her secret kindly); Notiz marit: „Filled the silence after Fiona's secret, kindly, and quietly.“; Affection marit +1 (Let me say it kindly)
 - `tod_night` Auswahl
-  - „Push your own jam jar an inch towards hers, and say nothing.“ → Affection fiona +2 (Said nothing, kindly)
+  - „Push your own jam jar an inch toward hers, and say nothing.“ → Affection fiona +2 (Said nothing, kindly)
   - „"Thank you. That was the best one tonight."“ → Affection fiona +2 (Thanked me plainly)
   - „"My aunt leaves the laundromat light on when I'm out. Same thing, I think."“ (nur wenn fiona_knows_laundromat) → 12 Anwesende bezeugen rowan_x_laundromat_light („His aunt leaves the laundromat light on when he is out.“), rowan_x_aunt_dee („He was raised by his Aunt Dee above her laundromat.“); Affection fiona +2 (Kept lit for, too)
   - „"So you do say 'Mom'."“ (nur wenn fiona_slip) → Affection fiona -1 (Teased the voice)
-- `tod_turn` Auswahl [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › wenn nicht $tod_pic…]
+- `tod_turn` Auswahl [Option „Toward Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › wenn nicht $tod_pick…]
   - „"Somebody just asked."“ → Affection sammy +2 (Asked, and noticed)
   - „"It's a good coat."“ → Rowan erfährt sammy_like_4 („Compliments on the coat“); Affection sammy +1 (Liked the coat)
-- `tod_turn` Auswahl [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › wenn nicht $tod_pic…]
+- `tod_turn` Auswahl [Option „Toward Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › wenn nicht $tod_pick…]
   - „Wait. Let him get there.“ → Rowan und 11 Anwesende bezeugen sammy_x_admires_fiona („He admires Fiona's whole way of being and wants to know how she does …“); Haltung fiona→sammy +1 (Said he admires her, kindly meant); Affection sammy +1 (Waited for me); weiß von Beziehung sammy–fiona; +…
   - „"You don't have to say it. We can all see who you're not looking at."“ → Rowan und 11 Anwesende bezeugen sammy_x_admires_fiona („He admires Fiona's whole way of being and wants to know how she does …“); Affection sammy -2 (Said it for me); +tod_pried_sammy
-- `tod_turn` Auswahl [Option „Towards Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › wenn nicht $tod_pic…]
+- `tod_turn` Auswahl [Option „Toward Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › wenn nicht $tod_pick…]
   - „"Why the coat? The real reason."“ → Rowan und 11 Anwesende bezeugen sammy_x_coat_reason („He wears the coat so that somebody will ask about him; at home you ha…“); Notiz sammy: „Wears the coat so that somebody will ask about him; at home you had to count him twice to…“
   - „"Who in this circle would you most like to be?"“
 - … und 136 weitere Zeilen
@@ -183,7 +183,7 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - Rowan erfährt hedda_1 („She carries a megaphone and uses it at breakfast.“) (`tod_night`)
 - Rowan und 10 Anwesende bezeugen sammy_x_two_voices („He puts on a low, ominous voice; his real one is ordinary, sweet and …“) (`tod_night`)
 - Notiz sammy: „Copies Fiona down to the jam jar she keeps her candle in.“ (`tod_night`)
-- Rowan und 10 Anwesende bezeugen sammy_x_fiona_jar („After the Night Market he bought a jar and a black candle for it, lik…“) (`tod_night`)
+- Rowan und 10 Anwesende bezeugen sammy_x_fiona_jar („He keeps a black candle in a jam jar from the Commons kitchen, the sa…“) (`tod_night`)
 - lernt sammy kennen (Sammy Counts) (`tod_night`)
 - lernt tobias kennen (Tobias Crowe) (`tod_night`)
 - Notiz tobias: „Sits with his back to a wall, and counts the ways out of a place.“ (`tod_night`)

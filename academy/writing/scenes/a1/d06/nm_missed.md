@@ -48,13 +48,12 @@ Erst einsam und ein wenig unheimlich, dann ruhig-väterlich: Tavita trägt die S
   - „Walk the harbor road.“
   - „Take the shore path. It looks shorter.“ → +nm_shore_path
 - Auswahl
-  - „"Thanks. It won't happen again."“ → Affection tavita +1 (Took the warning as a warning)
+  - „"Thanks. It won't happen again."“ → Affection tavita +1 (Took the warning as a warning); Rowan erfährt tavita_like_2 („People who take a warning as a warning“)
   - „"Could you make an exception and not count this one?"“ → Rowan erfährt tavita_dislike_5 („Being asked to 'make an exception, just this once'“); Affection tavita -1 (Asked for an exception)
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +nm_missed_done
 - Rowan erfährt tavita_x_have_you_eaten („He asks everybody 'Have you eaten?' as a greeting, and means it.“)
-- Rowan erfährt tavita_like_4 („Anyone who walks a first-year home“) — wenn !!(s.flags || {})[k]
 - lernt tavita kennen (Tavita Leota)
 - Rowan erfährt tavita_habit („'First one's free' — a warning in place of a slip“), tavita_2 („He gives everybody one warning before a slip, and remembers who has had theirs.“)
 - tavita erfährt von Rowan rowan_x_missed_cart („He missed the last cart back from Port Mulligan on the first town Saturday and walked the…“)

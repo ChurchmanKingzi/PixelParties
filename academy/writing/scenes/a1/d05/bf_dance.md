@@ -98,6 +98,7 @@ Der warme Höhepunkt des Abends: viel Ensemble, viel Komik, ein überraschend st
 **Figuren (Anzahl Redezeilen):** freya (16), freddie (3), inya (3), jessica (3), odalys (3), sunny (3), tobias (3), baylee (2), fiona (2), rafa (2), teobalt (2), cas (1), dmitri (1), ed (1), marit (1), nathan (1), noor (1), pippa (1), tomi (1), trixie (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- weiß `ed_9` („He signed Guitar No. 6 out of the music room for the Bonfire Mixer an…“) → `music_room_visit` (Tag 2–26, „Der Musikraum“)
 - `bf_freya_invite` → `bf_embers` (Tag 5, „Glut“)
 - `freya_invited` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
 - `freya_v2` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)

@@ -36,14 +36,14 @@ Episodisch, je Figur ein kurzes, eigenes Klangbild; warm und lustig, mit kleinen
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~1372 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_t_freya` — 55-first-friday.js:319 · ~265 Wörter
-- `ff_t_trixie` — 55-first-friday.js:365 · ~131 Wörter
-- `ff_t_hedda` — 55-first-friday.js:394 · ~142 Wörter
-- `ff_t_sunny` — 55-first-friday.js:426 · ~151 Wörter
-- `ff_t_saoirse` — 55-first-friday.js:457 · ~296 Wörter
-- `ff_t_cas` — 55-first-friday.js:503 · ~207 Wörter
-- `ff_t_sammy` — 55-first-friday.js:540 · ~180 Wörter
+**Code-Szenen** (7, zusammen ~1390 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ff_t_freya` — 55-first-friday.js:319 · ~272 Wörter
+- `ff_t_trixie` — 55-first-friday.js:367 · ~131 Wörter
+- `ff_t_hedda` — 55-first-friday.js:396 · ~149 Wörter
+- `ff_t_sunny` — 55-first-friday.js:428 · ~155 Wörter
+- `ff_t_saoirse` — 55-first-friday.js:459 · ~296 Wörter
+- `ff_t_cas` — 55-first-friday.js:505 · ~207 Wörter
+- `ff_t_sammy` — 55-first-friday.js:542 · ~180 Wörter
 
 **Auslöser:**
 - Platz `beach_cove` (freya) → `ff_t_freya`
@@ -112,7 +112,7 @@ Episodisch, je Figur ein kurzes, eigenes Klangbild; warm und lustig, mit kleinen
 - +ff_t_sammy — wenn nicht !!ff_t_sammy (`ff_t_sammy`)
 - Rowan erfährt sammy_x_practice_glad („Fiona sent him to Freya's beach party to practice looking glad.“) — wenn nicht !!ff_t_sammy (`ff_t_sammy`)
 
-**Figuren (Anzahl Redezeilen):** saoirse (8), freya (7), hedda (6), sunny (6), cas (6), trixie (5), sammy (5)
+**Figuren (Anzahl Redezeilen):** saoirse (8), freya (7), hedda (7), sunny (7), cas (6), trixie (5), sammy (5)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)

@@ -35,8 +35,8 @@ Trocken und rührend: Teobalts Ordnungsliebe stößt auf etwas Unmessbares. Klei
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~923 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tf_advice` — 44-teobalt-freddie.js:165 · ~923 Wörter
+**Code-Szenen** (1, zusammen ~932 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tf_advice` — 44-teobalt-freddie.js:166 · ~932 Wörter
 
 **Auslöser:**
 - Platz `quad` (teobalt) → `tf_advice`
@@ -76,7 +76,7 @@ Trocken und rührend: Teobalts Ordnungsliebe stößt auf etwas Unmessbares. Klei
 - Notiz teobalt: „Has realized he is fond of Freddie. He drew up a plan for an accidental meeting.“
 - $tf_stage = 2
 
-**Figuren (Anzahl Redezeilen):** teobalt (23), marit (3)
+**Figuren (Anzahl Redezeilen):** teobalt (26), marit (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `rel_junho_teobalt` → Freetime teobalt

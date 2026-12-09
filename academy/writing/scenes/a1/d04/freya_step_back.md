@@ -33,7 +33,7 @@ Ruhig, warm, kurz; Freya nüchtern und freundlich, ohne Kränkung, mit einer let
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~239 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `freya_step_back` — 42b-romance-route.js:150 · ~239 Wörter
+- `freya_step_back` — 42b-romance-route.js:151 · ~239 Wörter
 
 **Auslöser:**
 - aufgerufen von `freya_evening` in `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)

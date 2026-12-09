@@ -34,8 +34,8 @@ Klar, kühl, leise; Freya nüchtern und sparsam, ein stiller Sonnenaufgang als L
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~391 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_dawn` — 55-first-friday.js:938 · ~391 Wörter
+**Code-Szenen** (1, zusammen ~403 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ff_dawn` — 55-first-friday.js:940 · ~403 Wörter
 
 **Auslöser:**
 - Platz `commons_shore` (freya) → `ff_dawn`
@@ -49,7 +49,7 @@ Klar, kühl, leise; Freya nüchtern und sparsam, ein stiller Sonnenaufgang als L
 **Entscheidungen des Spielers:**
 - Auswahl [wenn nicht !!ff_door_fail › Option „Tell her. "You talked about your father. The chair."“]
   - „Don't make it one. Just stay.“ → Rowan erfährt freya_like_7 („Being told the truth about her drinking by someone who then stays“), freya_want („A full room, a full glass, and — unadmitted — somebody still there in the gray morning.“); Affection freya +2 (Told her the truth and stayed); freya…
-  - „"You should cut down, Freya."“
+  - „"You should cut down, Freya."“ (nur wenn !ff_lectured)
 - Auswahl [wenn nicht !!ff_door_fail]
   - „Tell her. "You talked about your father. The chair."“ → Rowan erfährt freya_x_make_it_summer („Where she comes from there are four months of dark; she says she drinks 'to make it summe…“)
   - „"You sang. Mostly the goat."“ → Rowan erfährt freya_like_6 („Company in the morning with no talk about last night“); Affection freya +1 (Spared her, and didn't talk about last night); +ff_dawn_spared
@@ -62,5 +62,6 @@ Klar, kühl, leise; Freya nüchtern und sparsam, ein stiller Sonnenaufgang als L
 **Figuren (Anzahl Redezeilen):** freya (8)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `ff_dawn_done` → `ff_lecture` (Tag 12, „Freya eine Predigt halten“)
 - weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
 <!-- GEN:END -->

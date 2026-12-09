@@ -202,7 +202,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
 - `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
 - `rowan_x_walked_freya` After the Bonfire Mixer he helped Hedda and Trixie get Freya home to bungalow 2, and didn't try anything. — `bf_embers` (Tag 5, „Glut“) [Option „Help Hedda and Trixie get Freya home.“ › wenn !(s.flags || {}…]
-- `rowan_x_ff_lectured` He lectured Freya about her drinking. — `ff_lecture` (Tag 12, „Freya eine Predigt halten“)
+- `rowan_x_ff_lectured` He lectured Freya about her drinking. — `ff_lecture` (Tag 12, „Freya eine Predigt halten“) [wenn !ff_dawn_done]
 - `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)]]
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minut…]

@@ -33,8 +33,8 @@ Komödie über Stolz, laut und nass, dann versöhnlich. Freddie trägt das Renne
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~628 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tf_race` — 44-teobalt-freddie.js:669 · ~628 Wörter
+**Code-Szenen** (1, zusammen ~629 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tf_race` — 44-teobalt-freddie.js:670 · ~629 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (teobalt) → `tf_race`

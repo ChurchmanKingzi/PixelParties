@@ -30,7 +30,7 @@ Atmosphärische Füllszene, zwei bis drei Sätze, ruhig.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~86 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `nm_wander` — 53-night-market.js:274 · ~86 Wörter
+- `nm_wander` — 53-night-market.js:273 · ~86 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
@@ -47,5 +47,5 @@ Atmosphärische Füllszene, zwei bis drei Sätze, ruhig.
 **Figuren (Anzahl Redezeilen):** —
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- `nm_town_day6` → `nm_figures` (Tag 6, „Teobalt und Tavita am Tor“)
 <!-- GEN:END -->

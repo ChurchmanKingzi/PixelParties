@@ -36,8 +36,8 @@ Warmer Feuerabend, leise Spannung, dann eine öffentliche, unbeholfene, sehr sü
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1128 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tf_choice` — 44-teobalt-freddie.js:432 · ~1128 Wörter
+**Code-Szenen** (1, zusammen ~1134 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tf_choice` — 44-teobalt-freddie.js:433 · ~1134 Wörter
 
 **Auslöser:**
 - Platz `bonfire_pit` (teobalt) → `tf_choice`
@@ -69,7 +69,7 @@ Warmer Feuerabend, leise Spannung, dann eine öffentliche, unbeholfene, sehr sü
 - Notiz teobalt: „Cannot swim in the sea. He swims in pools, because pools have lanes.“
 - $tf_stage = 4
 
-**Figuren (Anzahl Redezeilen):** teobalt (15), freddie (9), baylee (1), marit (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** teobalt (18), freddie (9), baylee (1), marit (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `tf_together` → `tf_coda` (Tag 10–26, „Bahnen in der Bucht“)

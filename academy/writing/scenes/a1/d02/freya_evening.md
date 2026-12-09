@@ -81,7 +81,7 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
   - „"Forty moths? Turn it off. I can go red in the dark."“ → Affection hedda +1 (Sided with the moths); +freya_lamp_off
   - „"Do I get a vote, or am I the lamp in this argument?"“
 - `freya_visit1` Auswahl
-  - „Take the glass.“ → Notiz freya: „Drinks something clear from home that smells of aniseed: "liquorice and bad decisions", s…“; Rowan erfährt freya_x_aniseed_spirit („She drinks a clear aniseed spirit from home that tastes, she says, of licorice and bad de…“)
+  - „Take the glass.“ → Notiz freya: „Drinks something clear from home that smells of aniseed: "licorice and bad decisions", sh…“; Rowan erfährt freya_x_aniseed_spirit („She drinks a clear aniseed spirit from home that tastes, she says, of licorice and bad de…“)
   - „"Water for me, if there's any going."“ → Notiz freya: „Likes it when somebody knows his own glass and asks for water.“; Rowan erfährt freya_like_2 („People who can keep up, and people who say when they cannot“); +freya_water
 - `freya_visit1` Auswahl
   - „"…Which one?"“ → Affection freya +1 (Played along)

@@ -45,9 +45,9 @@ Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Üb
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~1533 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_late` — 55-first-friday.js:709 · ~659 Wörter
-- `ff_walk` — 55-first-friday.js:813 · ~764 Wörter
-- `ff_door_fail` — 55-first-friday.js:898 · ~110 Wörter
+- `ff_late` — 55-first-friday.js:711 · ~659 Wörter
+- `ff_walk` — 55-first-friday.js:815 · ~764 Wörter
+- `ff_door_fail` — 55-first-friday.js:900 · ~110 Wörter
 
 **Auslöser:**
 - Ereignis `ff_late` → `ff_late`, Tag 12 22:50–23:29

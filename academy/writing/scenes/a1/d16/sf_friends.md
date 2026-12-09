@@ -35,7 +35,7 @@ Warm, still, späte Stunde; trockener Galgenhumor als Zärtlichkeit („Like a h
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~677 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sf_friends` — 43-sammy-fiona.js:504 · ~677 Wörter
+- `sf_friends` — 43-sammy-fiona.js:505 · ~677 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (fiona) → `sf_friends`

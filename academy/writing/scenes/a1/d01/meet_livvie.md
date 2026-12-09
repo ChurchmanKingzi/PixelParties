@@ -117,7 +117,7 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
   - „"Who'd play a card just so that it can die?"“ → livvie erfährt von Rowan rowan_x_short_money („He arrived with almost no money: mainland notes in his sock that are worthless on the isl…“); Affection livvie +3 (Knows about short)
   - „"Why's it in the margin, and not in the middle of the page?"“ → Affection livvie +1 (Saw where it was)
 - `chat_livvie` Auswahl [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && !chat_livv…]
-  - „Open the box and tilt it towards her.“ → livvie erfährt von Rowan rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and un…“); Rowan erfährt livvie_x_sells_sleeves („She sells card sleeves at cost and a bit, and will sleeve a deck for two coins.“…
+  - „Open the box and tilt it toward her.“ → livvie erfährt von Rowan rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and un…“); Rowan erfährt livvie_x_sells_sleeves („She sells card sleeves at cost and a bit, and will sleeve a deck for two coins.“…
   - „"Whatever it's worth, it's not for sale."“ → Rowan erfährt livvie_x_sells_sleeves („She sells card sleeves at cost and a bit, and will sleeve a deck for two coins.“); Affection livvie +2 (Asked her price)
 - `chat_livvie` Auswahl [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && !chat_livv…]
   - „"You should treat yourself with the next pay, then. You've earned something nice."“

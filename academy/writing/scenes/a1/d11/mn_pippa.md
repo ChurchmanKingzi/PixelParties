@@ -50,7 +50,7 @@ Schüchtern, warm, leise komisch (Pippa verheddert sich in ihren Sätzen); der V
 - `date_after_done` ← `date_after` (Tag 5, „Nach dem Feuer mit dem Date (Verteiler)“)
 - `date_pippa_photo` ← `date_pippa` (Tag 5, „Das Date mit Pippa“) [Option „Hold out your hand for the camera. "Your turn."“]
 - `pippa_photographed` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn nicht !(met_pippa) › Option „"Wait. Give me the camera. You shou…]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
-- `tod_pippa_photo` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa ›…]
+- `tod_pippa_photo` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa › …]
 - weiß `pippa_x_golden_hour_date` („Rowan said yes to golden hour with her, at six; she has cleaned the l…“) ← Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 
 **Entscheidungen des Spielers:**

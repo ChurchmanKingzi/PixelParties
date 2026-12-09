@@ -37,7 +37,7 @@ Gotisch-förmlich und trocken komisch: Fiona setzt jede Silbe wie eine Kerze, Br
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1066 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tod_invite` — 42-truth-or-dare.js:150 · ~1066 Wörter
+- `tod_invite` — 42-truth-or-dare.js:151 · ~1066 Wörter
 
 **Auslöser:**
 - aufgerufen von `tod_invite_hook` in `tod_invite_hook` (Tag 3, „Einladung zu Truth or Dare (Auslöser)“)

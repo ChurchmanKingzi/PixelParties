@@ -55,7 +55,7 @@ Gemütliches, lautes Gemeinschaftskino mit vielen kleinen Pointen; Marit und Bex
 - `mn_film_done` ← `mn_arrive` (Tag 11, „Ankunft in der Lounge“) [wenn s.minutes >= 1290]
 - `mn_late` ← `mn_arrive` (Tag 11, „Ankunft in der Lounge“) [wenn nicht s.minutes >= 1290 › wenn s.minutes >= 1200]
 - `nm_rings` ← `nm_band` (Tag 6, „Blaskapelle und Ringwerfen“) [Option „Have a go yourself. (3 Smug Coins for three rings)“ › wenn (s…]
-- weiß `inya_7` („She grew up mostly in hotel rooms near tournaments and conventions, w…“) ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Towards Inya.“ › wenn !tod_asked_inya && !tod_dared_inya › we…]
+- weiß `inya_7` („She grew up mostly in hotel rooms near tournaments and conventions, w…“) ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Inya.“ › wenn !tod_asked_inya && !tod_dared_inya › wen…]
 
 **Entscheidungen des Spielers:**
 - `mn_film` „Quick. Where?“ [wenn nicht !!SEAT(s)]

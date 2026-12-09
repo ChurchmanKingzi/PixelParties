@@ -34,8 +34,8 @@ Leise Komödie über einen Mann, der Gefühle als Sicherheitsdaten führt. Teoba
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1059 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tf_notice` — 44-teobalt-freddie.js:55 · ~1059 Wörter
+**Code-Szenen** (1, zusammen ~1062 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tf_notice` — 44-teobalt-freddie.js:55 · ~1062 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (teobalt) → `tf_notice`
@@ -75,7 +75,8 @@ Leise Komödie über einen Mann, der Gefühle als Sicherheitsdaten führt. Teoba
 - Rowan erfährt sunny_1 („She is on a sports scholarship and lifeguards at the campus pool every afternoon.“) — wenn freddie_jumped
 - Notiz teobalt: „Timed Freddie's swim to the pier on the first morning: eight minutes and four seconds.“ — wenn freddie_jumped
 - baylee erfährt von Rowan teobalt_x_fond_of_freddie („He has fallen for Freddie, visibly to everyone before himself.“)
-- Notiz baylee: „Has noticed Teobalt at bungalow 4 three nights running.“
+- Notiz baylee: „Has noticed Teobalt at bungalow 4 two nights running.“ — wenn s.day <= 2
+- Notiz baylee: „Has noticed Teobalt at bungalow 4 three nights running.“ — wenn s.day > 2
 - Rowan erfährt teobalt_x_fond_of_freddie („He has fallen for Freddie, visibly to everyone before himself.“)
 - weiß von Beziehung teobalt–freddie
 - +rel_teobalt_freddie
@@ -83,7 +84,7 @@ Leise Komödie über einen Mann, der Gefühle als Sicherheitsdaten führt. Teoba
 - Rowan erfährt teobalt_x_gold_column („He keeps a column in gold ink about Freddie's swims, her times and her facts; he says it …“)
 - $tf_stage = 1
 
-**Figuren (Anzahl Redezeilen):** teobalt (23), freddie (4), baylee (1)
+**Figuren (Anzahl Redezeilen):** teobalt (23), freddie (4), baylee (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `tf_pointed` → `tf_advice` (Tag 4–5, „Plan für einen Zufall“)

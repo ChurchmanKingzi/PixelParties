@@ -57275,7 +57275,7 @@
      "to": "18:00",
      "how": "seen",
      "learner": "livvie",
-     "cond": "option \"You said you trade. Since when?\" > \"What's my deck worth, then?\" > \"Open the box and tilt it towards her.\"",
+     "cond": "option \"You said you trade. Since when?\" > \"What's my deck worth, then?\" > \"Open the box and tilt it toward her.\"",
      "note": "von der Fähre oder auf der Insel aufrufbar (geschätzt)"
     },
     {
@@ -70822,7 +70822,7 @@
      "to": "18:00",
      "how": "told",
      "learner": "rowan",
-     "cond": "option \"You said you trade. Since when?\" > \"What's my deck worth, then?\" > \"Open the box and tilt it towards her.\"",
+     "cond": "option \"You said you trade. Since when?\" > \"What's my deck worth, then?\" > \"Open the box and tilt it toward her.\"",
      "note": "von der Fähre oder auf der Insel aufrufbar (geschätzt)"
     },
     {
@@ -81940,7 +81940,7 @@
   "sammy_x_fiona_jar": {
    "who": "sammy",
    "cat": "relation",
-   "text": "After the Night Market he bought a jar and a black candle for it, like the one on Fiona's sill. He says it's a coincidence.",
+   "text": "He keeps a black candle in a jam jar from the Commons kitchen, the same kind as Fiona's. He says it's a coincidence.",
    "deep": false,
    "how": "",
    "sources": [
@@ -112321,7 +112321,7 @@
    "v": 2,
    "from": 7,
    "label": "friends",
-   "text": "Pool-side photo shoots and a shared weakness for liquorice.",
+   "text": "Pool-side photo shoots and a shared weakness for licorice.",
    "public": true
   },
   "pippa>victoria": {

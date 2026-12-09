@@ -61,6 +61,7 @@ Sinnlich, warm, leicht verschmitzt; das Gewimmel trägt die Szene, Mika und Livv
 **Figuren (Anzahl Redezeilen):** mika (2), livvie (1), tomi (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `nm_lanterns_done` → `nm_band` (Tag 6, „Blaskapelle und Ringwerfen“), `nm_far_end` (Tag 6, „Madame Orus violettes Zelt“)
+- `nm_lanterns_done` → `nm_band` (Tag 6, „Blaskapelle und Ringwerfen“), `nm_far_end` (Tag 6, „Madame Orus violettes Zelt“), `nm_figures` (Tag 6, „Teobalt und Tavita am Tor“)
+- `nm_town_day6` → `nm_figures` (Tag 6, „Teobalt und Tavita am Tor“)
 - `nm_printing` → `nm_soup` (Tag 6, „Mamas Suppe nach dem Karren“)
 <!-- GEN:END -->

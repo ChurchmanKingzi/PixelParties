@@ -30,8 +30,8 @@ Freya bleibt großzügig und lacht; die Abfuhr ist liebevoll und endgültig.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~56 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_lecture` — 55-first-friday.js:352 · ~56 Wörter
+**Code-Szenen** (1, zusammen ~98 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ff_lecture` — 55-first-friday.js:353 · ~98 Wörter
 
 **Auslöser:**
 - aufgerufen von `ff_t_freya` in `ff_talks` (Tag 12, „Gespräche an der Cove“)
@@ -39,7 +39,7 @@ Freya bleibt großzügig und lacht; die Abfuhr ist liebevoll und endgültig.
 - aufgerufen von `ff_dawn` in `ff_dawn` (Tag 13, „Freya im Morgenwasser“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- `ff_dawn_done` ← `ff_dawn` (Tag 13, „Freya im Morgenwasser“)
 
 **Entscheidungen des Spielers:**
 - keine
@@ -50,9 +50,9 @@ Freya bleibt großzügig und lacht; die Abfuhr ist liebevoll und endgültig.
 - Affection freya -2 (Lectured her about drinking at her own party)
 - Rowan erfährt freya_dislike_1 („Prudishness and moralizing“)
 - freya erfährt von Rowan rowan_x_ff_lectured („He lectured Freya about her drinking.“)
-- trixie, hedda bezeugen rowan_x_ff_lectured („He lectured Freya about her drinking.“)
+- trixie, hedda bezeugen rowan_x_ff_lectured („He lectured Freya about her drinking.“) — wenn !ff_dawn_done
 
-**Figuren (Anzahl Redezeilen):** freya (1)
+**Figuren (Anzahl Redezeilen):** freya (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `ff_lectured` → `ff_talks` (Tag 12, „Gespräche an der Cove“), `ff_toasts` (Tag 12, „Freyas Toasts“), `ff_dawn` (Tag 13, „Freya im Morgenwasser“)

@@ -32,7 +32,7 @@ Ruhiger Morgen, kleines Glück. Lautstärke von Freddie, Würde von Teobalt; Row
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~967 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tf_coda` — 44-teobalt-freddie.js:554 · ~967 Wörter
+- `tf_coda` — 44-teobalt-freddie.js:555 · ~967 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (teobalt) → `tf_coda`

@@ -33,14 +33,14 @@ Still, staubig, freundlich: ein Ort zum Durchatmen. Kein Gegenüber, nur der Rau
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~266 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `music_room_visit` — 52c-music-room.js:11 · ~266 Wörter
+**Code-Szenen** (1, zusammen ~275 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `music_room_visit` — 52c-music-room.js:11 · ~275 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- weiß `ed_9` („He signed Guitar No. 6 out of the music room for the Bonfire Mixer an…“) ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
 
 **Entscheidungen des Spielers:**
 - Auswahl

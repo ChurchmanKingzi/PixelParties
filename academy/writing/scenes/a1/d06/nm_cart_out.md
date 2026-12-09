@@ -50,5 +50,5 @@ Kurz, bildhaft, ein wenig komisch (der Traktor, der Hafen „like a dropped plat
 **Figuren (Anzahl Redezeilen):** teobalt (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- `nm_town_day6` → `nm_figures` (Tag 6, „Teobalt und Tavita am Tor“)
 <!-- GEN:END -->
