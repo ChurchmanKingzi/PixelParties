@@ -90,7 +90,7 @@ Kennenlernen ist **nicht sicher** (`met_cas` prüfen; die Fähre ist optional). 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 19 J. · m · CM · rare R103 · Deck „Regatta (Race Boats)“ · nicht romanceable
+**Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CM · rare R103 · Deck „Regatta (Race Boats)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (15)
 

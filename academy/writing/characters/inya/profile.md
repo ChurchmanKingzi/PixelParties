@@ -110,7 +110,7 @@ Alle neu, englisch, für Freetime ab Woche 2:
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 18 J. · f · CP · commons B3 · Deck „Hop & Pop (bunnies)“ · romanceable
+**Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · CP · commons B3 · Deck „Hop & Pop (bunnies)“ · romanceable
 
 ### Auftritte in erzählten Szenen (40)
 

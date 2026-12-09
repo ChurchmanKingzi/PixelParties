@@ -39,8 +39,8 @@ Polternd-herzlich, Seemannswitz mit Pointe und Pause; Abel trägt die Szene mit 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~2278 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_abel` — 37-bridge.js:10 · ~2077 Wörter
+**Code-Szenen** (2, zusammen ~2281 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_abel` — 37-bridge.js:10 · ~2080 Wörter
 - `abel_jokes` — 37-bridge.js:321 · ~201 Wörter
 
 **Auslöser:**

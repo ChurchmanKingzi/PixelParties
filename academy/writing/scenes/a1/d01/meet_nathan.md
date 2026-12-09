@@ -43,8 +43,8 @@ Laut, überdreht, in Großbuchstaben, aber mit plötzlichen leisen Stellen (der 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~2696 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_nathan` — 31-deck-a.js:8 · ~990 Wörter
+**Code-Szenen** (5, zusammen ~2700 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_nathan` — 31-deck-a.js:8 · ~994 Wörter
 - `bungalow_nathan` — 46-isle-challenge.js:746 · ~123 Wörter
 - `shop_nathan` — 31-deck-a.js:314 · ~313 Wörter
 - `chat_nathan` — 31-deck-a.js:157 · ~1088 Wörter
@@ -87,7 +87,7 @@ Laut, überdreht, in Großbuchstaben, aber mit plötzlichen leisen Stellen (der 
 
 **Entscheidungen des Spielers:**
 - `ferry_nathan` Auswahl [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat]
-  - „"Nathan. What do you think the R stands for?"“ → nathan, baylee bezeugen rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the…“); +told_wildcard; +nathan_inked; Affection nathan +2 (Let him work it out)
+  - „"Nathan. What do you think the initial stands for?"“ → nathan, baylee bezeugen rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the…“); +told_wildcard; +nathan_inked; Affection nathan +2 (Let him work it out)
   - „"That's me, Nathan. Vance, R. Please don't announce it yet."“ → nathan, baylee bezeugen rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the…“); +told_wildcard; +nathan_inked; Affection nathan +1 (Told him first)
   - „"Who's your money on?"“ → Rowan erfährt nathan_x_bet_no_wildcard („He bet four Smug Coins in the lounge pool that the Wildcard was not on the boat at all.“); +nathan_bet_test
 - `ferry_nathan` Auswahl [wenn nicht !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › wenn ship_knows_wildc…]
@@ -148,7 +148,7 @@ Laut, überdreht, in Großbuchstaben, aber mit plötzlichen leisen Stellen (der 
 - +chat_nathan_intro (`chat_nathan`)
 - +chat_nathan_done — wenn chat_nathan_1&&chat_nathan_2&&chat_nathan_3&&chat_nathan_x&&shop_nathan_done (`chat_nathan`)
 
-**Figuren (Anzahl Redezeilen):** nathan (93), baylee (14)
+**Figuren (Anzahl Redezeilen):** nathan (94), baylee (14)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `told_wildcard` → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `meet_sunny` (Tag 1, „Sunny auf der Reling“)

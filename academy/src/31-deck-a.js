@@ -22,11 +22,11 @@ scene("ferry_nathan", {
     { say: "nathan", text: "\"Thirty-seven names, typed. And then ONE at the bottom in INK, like somebody added it with a fountain pen at the last minute. 'Vance, R. — Wildcard.' Nobody knows who it is! There's a whole betting pool going on the lounge benches!\"" },
     { think: "Vance, R. He is looking straight at a Rowan, and it has not crossed his mind for a second." },
     { choice: [
-      { text: "\"Nathan. What do you think the R stands for?\"", steps: [
-        { say: "rowan", text: "\"Nathan. What do you think the R stands for?\"" },
-        { say: "nathan", text: "\"Robert! Rachel! Reginald! Could be anything! Could be Ro—\"" },
+      { text: "\"Nathan. What do you think the initial stands for?\"", steps: [
+        { say: "rowan", text: "\"Nathan. What do you think the initial stands for?\"" },
+        { say: "nathan", text: (s) => { const g = NAMEGUESS(s); return "\"" + g.join("! ") + "! Could be anything! Could be " + PNAME(s).slice(0, 2) + "—\""; } },
         { text: "He stops. You watch it arrive in his face, like a train coming into a very small station." },
-        { say: "nathan", text: "\"ROW—\" He claps both hands over his own mouth. Through the fingers: \"…sorry. Sorry. I'm not telling. Not a soul. That's the best secret I've ever had.\"" },
+        { say: "nathan", text: (s) => "\"" + PNAME(s).slice(0, 3).toUpperCase() + "—\" He claps both hands over his own mouth. Through the fingers: \"…sorry. Sorry. I'm not telling. Not a soul. That's the best secret I've ever had.\"" },
         WITNESS(["nathan", "baylee"], "rowan_x_wildcard"),
         { say: "rowan", text: "\"Hold on to it until we dock, and I'll owe you one.\"" },
         { say: "nathan", text: "\"A whole CROSSING. Okay. Okay! I can do that. Baylee, if I start, sit on me.\"" },
@@ -1783,7 +1783,7 @@ scene("isle_georgie", {
     { when: (s)=>!KNOWS(s, "georgie_x_tower_suite"), say: "georgie", text: "\"They gave me a suite in the tower. It has five doors. One of them is a cupboard, but I counted it.\"" },
     { when: (s)=>KNOWS(s, "georgie_x_tower_suite"), say: "georgie", text: "\"I've been up to the suite. I counted the doors again. Still five.\"" },
     LEARN("georgie_x_dorm", "georgie_x_tower_suite"),
-    { say: "georgie", text: "\"They call all of us at half past one. Every hall at once, at twenty tables.\" Her fingers are white on the box. \"I don't mind the duel. I mind the walking in.\"" },
+    { say: "georgie", text: "\"They call all of us at half past one. Every hall at once, at nineteen tables.\" Her fingers are white on the box. \"I don't mind the duel. I mind the walking in.\"" },
     LEARN("georgie_x_minds_walking_in"),
     { choice: [
       { text: "\"Mine's still to come. I'm trying not to think about the walking in either.\"", when: (s)=>!s.flags["placement_done"], steps: [

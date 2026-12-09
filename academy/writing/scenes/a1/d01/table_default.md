@@ -21,7 +21,7 @@ Hat bis fünf nach zehn niemand den Tisch entschieden, schließt Gideon ihn: „
 - In der Lounge: Gideon sieht auf die Uhr, sammelt seine Handschuhe, „Do give my regards to the Commons.“ Inya bleibt mit der Deckbox stehen, bis die Bänke leer sind, steckt sie dann ein und geht aufs Vorderdeck. Inya grollt Gideon dafür (−1).
 - Anderswo an Bord: Rowan erfährt es an der Reling: Tisch um 10:05 geschlossen, das Mädchen mit den grünen Haaren hat nie gespielt, der Buchmacher zahlte niemandem aus.
 - Setzt `ferry_table_denied` und `table_resolved` → `table_payout`.
-- Abweichung zur Bibel: `h_ferry_table.ifIgnored` und AGENDA `d1_table` (09:10) sehen vor, dass Inya ohne Rowan die Wette annimmt, zuerst angreift und verliert; der Code lässt den Tisch stattdessen ungespielt schließen.
+- Entschieden (Spielgestalter 9.12.2026): Ohne Rowan schließt Gideon den Tisch ohne Spiel (`ferry_table_denied`); Bibel `h_ferry_table.ifIgnored`, AGENDA `d1_table` und `t_ferry_debt_default`/`t_ferry_echo_default` sind nachgezogen.
 
 ## Ton
 Leise Antiklimax: höfliche Kälte von Gideon, Inya als stumme kleine Figur am leeren Tisch; kein Humor.

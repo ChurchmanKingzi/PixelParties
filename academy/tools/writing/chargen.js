@@ -88,7 +88,8 @@ function genProfile(id, M) {
   const I = M.I, P = I.CAST[id], out = [];
   const name = P ? P.name : ((I.W.cast[id] || {}).name || id);
   out.push('## Aus Bibel und Code', '');
-  if (P) out.push('**Stammdaten (Bibel):** ' + [P.age + ' J.', P.sex, P.major, P.dorm + (P.room ? ' ' + P.room : ''), 'Deck „' + P.deck + '“', P.romance ? 'romanceable' : 'nicht romanceable'].filter(Boolean).join(' · '));
+  const SEX = (x) => x === 'f' ? '**weiblich (she/her)**' : x === 'm' ? '**männlich (he/him)**' : x ? '**' + x + '**' : '⚠ Geschlecht fehlt in der Bibel';
+  if (P) out.push('**Stammdaten (Bibel):** ' + [P.age + ' J.', SEX(P.sex), P.major, P.dorm + (P.room ? ' ' + P.room : ''), 'Deck „' + P.deck + '“', P.romance ? 'romanceable' : 'nicht romanceable'].filter(Boolean).join(' · '));
   else out.push('**Stammdaten:** ⚠ Kein Eintrag in der Bibel (`cast.CAST.' + id + '` fehlt). Alles über ' + name + ' steht bisher nur im Code und in den Fakten unten.');
   const start = (I.bible && I.bible.system.START_AFFINITY[id] != null) ? I.bible.system.START_AFFINITY[id] : (I.bible ? I.bible.system.START_AFFINITY.default : 8);
   // Auftritte

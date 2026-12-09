@@ -450,6 +450,9 @@ const DP_WHAT = (v) => v.dp_kind === "coins" ? DP_W(v.dp_n) : v.dp_kind === "pac
   : "a spare " + (v.dp_rar === "uncommon" ? "uncommon " : "") + v.dp_card;
 function DP_ANNOUNCE(s) {
   const v = s.vars, id = v.dp_id, nm = "[[" + id + "|Your opponent]]", what = DP_WHAT(v);
+  // Georgie (Spielgestalter 9.12.2026): darf um Preise spielen, aber mit ausdrücklicher Begründung — die Satzung verbietet ihr Einsätze
+  // (georgie_x_no_stakes: unter sechzehn kein Pfand), keinen Preis, den sie selbst vorher festlegt und den ihr niemand nehmen kann.
+  if (id === "georgie") return nm + " puts the prize out beside the board before the first card: " + what + ", yours if you win. \"It isn't a stake,\" she says, very exactly, before you can ask. \"Under sixteen I'm not allowed to bet. A prize is different. I choose it first, and nobody can win anything off me. I looked it up.\" You put up nothing.";
   if (DP_KIDS.has(id)) return nm + " puts the prize out beside the board before the first card: " + what + ", yours if you win. Nobody plays a kid for money, so you put up nothing.";
   const lead = v.dp_top ? "On top of that, " + nm + " puts up table stakes: " : nm + " names the stakes: ";
   if (v.dp_stake) return lead + what + " to you if you win, " + DP_W(v.dp_stake) + " from you if you lose.";

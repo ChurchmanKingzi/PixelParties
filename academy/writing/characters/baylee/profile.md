@@ -101,7 +101,7 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
   - `baylee_gift_refused` → er bietet nie wieder etwas an, er legt es nur hin.
   - `told_baylee_nerves` (Rowan gestand ihm seine Nervosität) → Baylee stellt Rowan vor einem Ranked-Spiel einmal die Füße zurecht, ohne Erklärung.
   - `deck_skipped_baylee`, `chal_baylee_no`, `bond_baylee`, `cr_wish_baylee`, `rc_ask_baylee`: in Woche 2–4 aufgreifen.
-- **Widerspruch:** `baylee_x_cows` („He has cows back home, a lot of them“, sicher in first_night) gegen Bibel `baylee_7` / Geheimnis (Herde letztes Frühjahr verkauft). Auflösung als Lesart: Er redet in der Gegenwart von ihnen, weil er es nicht anders kann. Das verlangt einen späteren Satz, der es aufklärt.
+- **Absicht: die Kühe in der Gegenwart** (entschieden, Spielgestalter 9.12.2026). Baylee sagt „I've got a lot of cows“ (`baylee_x_cows`, first_night), obwohl die Herde letztes Frühjahr verkauft wurde (Bibel `baylee_7`, Geheimnis). Das ist **gewollt**: Er redet von ihnen, als wären sie noch da, aus Scham und weil er es nicht anders kann. Kein Fehler, nicht „korrigieren“. Schreibregel: Baylee spricht von den Kühen immer im Präsens; niemand außer ihm weiß es in Akt 1. Aufklärung erst ab Friend (Nacht in B7, ein einziger Satz in der Vergangenheit, z. B. „…had. I had cows.“).
 
 ## Beziehungen
 - **Nathan:** „He talks. I listen. It evens out.“ Laute Färse, „good animal, though“. Vorschlag: Bei Nathans Streit mit Brant (Woche 2) steht Baylee hinter ihm und sagt nichts; das reicht.
@@ -116,7 +116,7 @@ Baylee ist das mittlere von fünf Kindern auf einer Milchfarm „north of everyt
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 20 J. · m · CP · commons B7 · Deck „Big Stomp! (Gigantisaurs)“ · nicht romanceable
+**Stammdaten (Bibel):** 20 J. · **männlich (he/him)** · CP · commons B7 · Deck „Big Stomp! (Gigantisaurs)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (88)
 
@@ -150,7 +150,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `baylee_x_anime` [hobby] He has seen one anime, the farm-school one on the feed store's TV, and thinks it got the cows right. — **offen**
 - `baylee_x_clubs` [hobby] He signed up for the gardening club (Thursdays, at the greenhouse); the lifeguard put him on the swim list though he can't swim. — *möglich*: Freetime baylee [wenn nicht !!s.flags[k] › wenn f.every(g => g(s))]; Freetime baylee [wenn nicht !!s.flags[k] › wenn !f(s)]; Freetime odalys [wenn nicht !!s.flags[k]]
 - `baylee_x_cow_daisy` [family] One of the cows he talks to in his sleep is called Daisy. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
-- `baylee_x_cows` [family] He has cows back home, a lot of them. — *möglich*: `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“) [Option „"Were you, Nathan? Scared, I mean?"“]
+- `baylee_x_cows` [family] He talks about the cows back home, a lot of them, as if they were still there. — *möglich*: `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“) [Option „"Were you, Nathan? Scared, I mean?"“]
 - `baylee_x_dairy_farm` [family] He comes from a dairy farm with some corn, 'north of everything'. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge"]; `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [wenn nicht baylee_from_farm]; Freetime baylee [wenn nicht !!s.flags[k] › Option „"Tired?"“]
 - `baylee_x_dorm` [history] He lives in Bungalow 7 in the Commons, with Nathan and Rowan. — **sicher**: `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
 - `baylee_x_farm_money` [family] His father put farm money by for the Academy, to go on something that mattered. — *möglich*: `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"It's a long way from a dairy farm to a card academy. What brought you?…]

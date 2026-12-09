@@ -175,7 +175,7 @@ Fiona Blackwood ist die Tochter eines Bestattungshauses aus Hollowcliff, die aus
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 19 J. · f · CP · commons B4 · Deck „The Wheel (Cycling Demons)“ · romanceable
+**Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CP · commons B4 · Deck „The Wheel (Cycling Demons)“ · romanceable
 
 ### Auftritte in erzählten Szenen (29)
 

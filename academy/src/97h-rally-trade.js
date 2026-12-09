@@ -168,7 +168,7 @@ scene("rl_tr_hob", { steps: [
   { text: "In front of Penhallow's Tackle & Hardware, Hob is mending a lantern, cold pipe in his teeth. His glass eye watches the harbor. The other one watches you." },
   { when: (s) => !MET_(s, "hob"), say: "hob", text: "\"Rally! Ran the rally in '71. Found a whale. Not on the list. Didn't count.\" He taps the glass eye with the pipe stem. \"Hob Penhallow. This is Nelson.\"", alias: AL("hob") },
   { when: (s) => !MET_(s, "hob"), ...MEET("hob", "Hob Penhallow") },
-  { when: (s) => !!SS(s).hob, say: "hob", text: "\"Nelson says the gulls are in good hands. Nelson's glass, mind. Nelson'd say that about anybody.\"" },
+  { when: (s) => !!SS(s).hob, say: "hob", text: "\"Nelson says the gulls are in good hands. Nelson's glass, mark you. Nelson'd say that about anybody.\"" },
   { when: (s) => !!SS(s).hob, end: true },
   { when: (s) => !SS(s).hobSeen, say: "hob", text: "\"Something to trade, lad? I've a card of Crying Seagulls in the tin. Spare. Shows them to Tamsin's Admiral to make him jealous. Works every time.\"" },
   { when: (s) => !SS(s).hobSeen, say: "hob", text: "\"But I want something for it. Something I'm not allowed. Or two of those brass rally coins. My grandson collects them.\"" },

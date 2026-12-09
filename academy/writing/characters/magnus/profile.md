@@ -95,7 +95,7 @@ Magnus ist neunzehn, online Prospero_GG, zwei Jahre lang Nummer sechs direkt unt
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 19 J. · m · CP · spectral S6 · Deck „This Week: … (a different Starter or Structure Deck every week or two, from the lists nobody else on campus plays; see deckPool)“ · nicht romanceable
+**Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CP · spectral S6 · Deck „This Week: … (a different Starter or Structure Deck every week or two, from the lists nobody else on campus plays; see deckPool)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (11)
 

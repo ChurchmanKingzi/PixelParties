@@ -63,7 +63,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 ## Haltung zu Rowan nach Stufe
 - **Stranger (≤25):** Er mag Rowan sofort und erzählt ihm seine Liste. Rowan ist für ihn „ein möglicher Buddy“, mehr nicht. Optionen: mitkommen (+), „be careful“ als Abschied (−1), den Hut anfassen (−2).
 - **Friendly (26–50):** Er reserviert Rowan einen Platz bei jeder Expedition. Er fragt Rowan bei Hausaufgaben („Look. Not copy.“). Themen: Ranch, Pickles, Knoten, Viktor. Bibel e1: Rowan geht mit ihm an einen nur steilen Ort (Klippenpfad, Wasserfall, Gezeitentümpel) und bringt ihn heil zurück; mit ihm lachen, nicht über ihn.
-- **Friend (51–75, in Akt 1 höchstens ~60):** Er hört auf Rowan, einmal. Er fragt Rowan um Rat, bevor er losgeht, statt danach davon zu erzählen. Bibel e2 (Akt-1-Fassung): Rowan zieht ihn aus echter Klemme und verarztet ihn ohne Vortrag. Das geht nur im Rahmen von Akt 1, also Kratzer und Gürtel, keine Verletzung. Rowan fragt nach der Karte über der Koje (`ed_2`).
+- **Friend (51–75, in Akt 1 höchstens ~60):** Er hört auf Rowan, einmal. Er fragt Rowan um Rat, bevor er losgeht, statt danach davon zu erzählen. Bibel e2: Rowan zieht ihn aus echter Gefahr und verarztet ihn ohne Vortrag; auch in Akt 1 voll erlaubt (Spielgestalter 9.12.2026), solange nichts bleibt (keine Brüche, kein Koma). Rowan fragt nach der Karte über der Koje (`ed_2`).
 - **Trusted (76–100):** In Akt 1 nicht erreichbar. Danach Bibel e3, der Name im Hut.
 
 ## Wissenstore
@@ -106,7 +106,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
   - `umb_ed_kept_out` (Rowan ließ ihn am Zaun nicht durch, −1)
   - `umb_ed_two_no` / `umb_ed_two_q`
   - `umb_ed_belt`, `umb_ed_ledge`, `umb_ed_silas`, `umb_ed_steered`: alle ungelesen, s. Wissenstore.
-- **Achtung Schaden:** Keine Verletzung über Kratzer hinaus in Akt 1. Der Verband (Möwe) und die Wall of Fame sind Vergangenheit. Krankenstation nur als Erzählung, keine Szene dort.
+- **Schaden (Spielgestalter 9.12.2026):** Ed lebt ständig in Gefahr, sich ernsthaft zu verletzen. Verletzungen ohne Folgeschäden sind auch in Akt 1 erlaubt (Platzwunde, Verstauchung, Prellung, ein Besuch auf der Krankenstation, auch als Szene); verboten bleiben Brüche, Koma und alles, was bleibt. Der Verband (Möwe) und die Wall of Fame sind Vergangenheit.
 
 ## Beziehungen
 - **Viktor:** Zimmergenosse und Held. Ed geht ihm voraus, seit Viktor ihm das Folgen verboten hat; Viktor trägt eine zweite Wasserflasche.
@@ -121,7 +121,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 18 J. · m · CP · commons B5 · Deck „Monkee Rodeo (Monkees)“ · nicht romanceable
+**Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CP · commons B5 · Deck „Monkee Rodeo (Monkees)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (24)
 

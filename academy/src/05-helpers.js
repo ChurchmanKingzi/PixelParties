@@ -1,7 +1,8 @@
 <script>/* 05-helpers.js */
 // SCHREIBWEISE (Autor): Alle Texte in amerikanischer Schreibweise (color, apologize, center, gray, traveling, defense …),
 // außer in der Rede der zwei britischen Ausnahmen Maisie („broad and northern“, „Me dad“) und Tobias (Saltgate: „you was“, „ain't“,
-// „graft“; nie Maisies Wörter). Mundart prüfen: python3 tools/dialect.py tobias|maisie.
+// „graft“; nie Maisies Wörter). Dritte Ausnahme: Inselmundart (Silas, Abel, Hob, Jory, Finnian) nur in Satzbau und Wortwahl
+// („I'll not“, „I've a …“), Schreibweise amerikanisch. Mundart prüfen: python3 tools/dialect.py tobias|maisie|insel.
 // Nachziehen bzw. prüfen: python3 tools/us_spelling.py --dry (Kartennamen bleiben wörtlich).
 // Kurzformen für Schritte, die in fast jeder Szene vorkommen. Jede liefert EINEN Schritt (ein Objekt für die steps-Liste).
 // AFF(id, n, why)     Zuneigung ändern + Popup          MET(id, fullName)  kennengelernt: Name merken, Popup, Flag met_<id>
@@ -85,7 +86,9 @@
 //     (Münzen, Karte, Gegenstand, Pack) verspricht; „nur um die Ehre“ gibt es nicht mehr. Einsätze bleiben klein und charaktertypisch,
 //     keine Glücksspiel-Exzesse: höchstens etwa zwanzig Münzen; Rowan zahlt nie, was er nicht hat (Münzen nie unter 0), und
 //     verliert eine Karte nur, wenn er diese Kopie besitzt UND es ausdrücklich so vereinbart hat. Mit Georgie und Branden
-//     (minderjährig) wird nie um Münzen oder Karten gespielt; Tomi hält Wetten, spielt aber selbst nicht. Technik: CHAL-Felder
+//     (minderjährig) nie Einsätze und nie Geld; Georgie darf um einen Kartenpreis spielen, den sie selbst festlegt, mit ausdrücklicher
+//     Begründung im Text (DP_ANNOUNCE, Spielgestalter 9.12.2026). Tomi hält Wetten, spielt aber selbst nicht — außer beim Friday
+//     Night Draft (er draftet für den Wiederverkauf, schnappt Rares statt ein starkes Deck zu bauen). Technik: CHAL-Felder
 //     prize/stake/haggle (unten), außerhalb von CHAL WAGER(id, key, …). Bisher: Inselduelle 46-isle-challenge.js (Livvie,
 //     Gideon, Tobias, Leona, Ashton, Ed, Trixie, Fiona, Rafa; Hedda um die Unterschrift), Fähre ferry_magnus. Ältere Fähren-
 //     Einsätze ohne Helfer: Livvie (zehn a side), Inya (Zimtschnecken), Sunny (Liegestütze), Gideons Tisch (Koffer).
@@ -263,6 +266,25 @@ const ALPHA = (s) => {
   const where = pos === 1 ? 'first' : pos === of ? 'last' : pos <= 10 ? 'front' : pos <= 28 ? 'middle' : 'end';
   return { pos, of, letter: me.charAt(0).toUpperCase(), where };
 };
+// SPIELERNAME (Spielgestalter 9.12.2026): Vor- und Nachname wählt der Spieler (s.vars.pn / s.vars.pl). Texte schreiben „Rowan“ und
+//   „Vance“ wörtlich — die Anzeige ersetzt genau diese Wörter (auch ROWAN/VANCE, „Row-Row“, „Vance, R.“; sub() in _tail.html).
+//   NIE fest verdrahten: Initialen, Buchstabieren, Namensraten, Reime oder Spitznamen aus dem Namen. Dafür diese Helfer:
+//   PNAME(s) / LNAME(s) Vor-/Nachname, INIT(s) Initiale des Vornamens ("R"), NAMEGUESS(s) drei Vornamen mit derselben Initiale.
+//   Antwort-Optionen sind feste Strings: dort keine Ableitung. Prüfen: node tools/names.js
+const PNAME = (s) => String((s && s.vars && s.vars.pn) || 'Rowan').trim() || 'Rowan';
+const LNAME = (s) => String((s && s.vars && s.vars.pl) || 'Vance').trim() || 'Vance';
+const INIT = (s) => PNAME(s).charAt(0).toUpperCase();
+const NAMEGUESS = (s) => {
+  const t = { A: ['Arthur', 'Alice', 'Ambrose'], B: ['Bernard', 'Bella', 'Barnaby'], C: ['Charles', 'Clara', 'Cuthbert'], D: ['David', 'Dora', 'Desmond'],
+    E: ['Edward', 'Edith', 'Ebenezer'], F: ['Frank', 'Fiona', 'Fitzgerald'], G: ['George', 'Grace', 'Gilbert'], H: ['Henry', 'Hannah', 'Horace'],
+    I: ['Ian', 'Iris', 'Ignatius'], J: ['James', 'Julia', 'Jedediah'], K: ['Kevin', 'Kate', 'Kingsley'], L: ['Luke', 'Lucy', 'Leopold'],
+    M: ['Michael', 'Mary', 'Mortimer'], N: ['Neil', 'Nora', 'Nathaniel'], O: ['Oscar', 'Olive', 'Octavius'], P: ['Peter', 'Polly', 'Percival'],
+    Q: ['Quentin', 'Queenie', 'Quincy'], R: ['Robert', 'Rachel', 'Reginald'], S: ['Simon', 'Sarah', 'Sebastian'], T: ['Thomas', 'Tessa', 'Thaddeus'],
+    U: ['Ulysses', 'Una', 'Upton'], V: ['Victor', 'Vera', 'Valentine'], W: ['William', 'Wendy', 'Wilberforce'], X: ['Xavier', 'Xena', 'Xerxes'],
+    Y: ['Yusuf', 'Yvonne', 'Yorick'], Z: ['Zachary', 'Zoe', 'Zebedee'] };
+  const own = PNAME(s).toLowerCase();
+  return (t[INIT(s)] || ['Somebody', 'Anybody', 'Nobody']).filter(n => n.toLowerCase() !== own).concat(['Anybody']).slice(0, 3);
+};
 const WORDS = (n) => { const a = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'], t = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety']; if (n < 20) return a[n]; if (n < 100) return t[Math.floor(n / 10)] + (n % 10 ? '-' + a[n % 10] : ''); return String(n); };
 const PHOTO = (id, subject, o) => ({ run: (s) => { o = o || {}; s.photos = s.photos || []; if (s.photos.some(p => p.id === id)) return; s.photos.push({ id, subject, who: o.who || [], off: !!o.off, day: s.day, minutes: s.minutes, place: s.location, developed: false }); }, _h: ['photo', id, subject, (o && o.off) ? 'off' : 'seen'] });
 // PLACEMENT(s)         Ergebnis der Placements (Tag 1, placement_duel in 14-14-day1-commons.js): { done, wins (0–3), rec ("2–1"),
@@ -279,7 +301,7 @@ const PLACEMENT = (s) => {
 };
 // ── Placement-Nachmittag (Tag 1): Etappen, Aufrufe, Pausen ── Szenen: placement_call/_duel/_r2/_r3 (14-14), Pausen und Schluss
 //   47-placement-afternoon.js, Figuren 90-people.js (Abschnitt „Placement-Nachmittag“). Um 13:30 werden ALLE 38 First-Years aufgerufen;
-//   jede Runde spielen alle 19 Paare gleichzeitig an den zwanzig Tischen der Domes (Dome 2, Tisch (15,7) auf dem Teppich: Rowans
+//   jede Runde spielen alle 19 Paare gleichzeitig an 19 der zwanzig Tische der Domes (einer bleibt frei, Spielgestalter 9.12.2026) (Dome 2, Tisch (15,7) auf dem Teppich: Rowans
 //   Feature-Tisch). Rowans Deck ist kanonisch sehr schnell: Er ist jede Runde als Erster fertig (pl_end<r>), die übrigen Tische werden
 //   nach und nach frei (PL_FIN: Minuten nach Rowans Ende), der letzte nach PL_LAST Minuten. Erst dann stehen alle Ergebnisse fest:
 //   Zeynep hängt die neuen Paarungen aus (PL_POSTED), fünf Minuten später läutet sie zur nächsten Runde (PL_CALL). Nach Runde 3 wartet

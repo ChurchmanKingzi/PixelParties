@@ -257,7 +257,7 @@ scene("pl_fetch2", {
     PL_OUT,
     { show: "zeynep" },
     { text: "Zeynep appears at your elbow, the ledger strapped shut under her arm." },
-    { say: "zeynep", text: "\"Sixty seconds was some time ago, Mr. Vance. Nineteen tables are playing. Yours is waiting. So is Ms. Kirishima, and she is writing it down.\"" },
+    { say: "zeynep", text: "\"Sixty seconds was some time ago, Mr. Vance. Eighteen tables are playing. Yours is waiting. So is Ms. Kirishima, and she is writing it down.\"" },
     LEARN("hana_dislike_7"),
     WITNESS(["zeynep", "hana"], "rowan_x_late_placement"),
     { scene: "placement_r2" }

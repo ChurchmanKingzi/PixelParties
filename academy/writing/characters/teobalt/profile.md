@@ -108,7 +108,7 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 19 J. · m · GD · rare R102 · Deck „Order of Tusca (Tuscans, control)“ · nicht romanceable
+**Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · GD · rare R102 · Deck „Order of Tusca (Tuscans, control)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (27)
 

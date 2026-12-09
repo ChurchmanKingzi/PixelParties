@@ -41,7 +41,8 @@ function stateOf(id, day, M) {
 
 function render(st, M, short) {
   const I = M.I, o = [], lab = (x) => MD.label(x.u, M) + (x.e && x.e.path.length ? ' [' + I.short(MD.pathStr(x.e.path), 70) + ']' : '');
-  o.push('### ' + st.name + ' (`' + st.id + '`) am Tag ' + st.day);
+  const P = (M.I.CAST || {})[st.id] || {};
+  o.push('### ' + st.name + ' (`' + st.id + '`) am Tag ' + st.day + (P.sex ? ' — ' + (P.sex === 'f' ? 'weiblich, she/her' : P.sex === 'm' ? 'männlich, he/him' : P.sex) + (P.age ? ', ' + P.age + ' J.' : '') : ''));
   o.push('- Kennt Rowan: ' + (st.metSure ? '**sicher** (stellt sich nicht mehr vor)' : st.met.length ? '*vielleicht* — mit `met_' + st.id + '` prüfen (' + [...new Set(st.met.map(x => MD.label(x.u, M)))].slice(0, 5).join(', ') + ')' : '**nein** — erste Begegnung, Vorstellung nötig'));
   o.push('- Affection: Start ' + st.start + ', bis Tag ' + st.day + ' Spanne **' + st.aff.lo + '–' + st.aff.hi + '** (' + (st.aff.stageLo === st.aff.stageHi ? st.aff.stageLo : st.aff.stageLo + ' bis ' + st.aff.stageHi) + '); sicher +' + st.aff.sure + '. Text, der eine bestimmte Nähe voraussetzt, mit `BONDV("' + st.id + '", n)` absichern.');
   const sure = st.facts.filter(f => f.sure), poss = st.facts.filter(f => !f.sure && f.poss.length);

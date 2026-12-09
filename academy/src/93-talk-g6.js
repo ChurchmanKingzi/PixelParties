@@ -944,7 +944,7 @@ TALK("gani", "day2", [
   TXT("Gani is flat on his back under a holo-table in the first Trial Dome with a torch between his teeth, counting projector lenses under his breath.", AT6("gani", "domes")),
   TXT("High on the rigging platform at the arena's edge, Gani is running a cue sheet into his headset while Heroes three stories tall flicker on and off over the practice table.", AT6("gani", "arena")),
   TXT("In the Little Theater's booth Gani sits in the dark with the dimmer board glowing in front of him like a small city.", AT6("gani", "booth")),
-  SAY("gani", "\"Yesterday's placements: two domes, twenty tables, all live at once, and not one table dropped. Nobody noticed.\" He sounds deeply satisfied. \"Best show is the one where nobody knows I exist.\""),
+  SAY("gani", "\"Yesterday's placements: two domes, nineteen tables live at once, and not one table dropped. Nobody noticed.\" He sounds deeply satisfied. \"Best show is the one where nobody knows I exist.\""),
   LEARN("gani_want"),
   SAY("gani", "\"Today the domes are open for ranked. Book a table, or play on the Terraces. The Terraces have no holograms, so nobody blames me.\""),
   { choice: [

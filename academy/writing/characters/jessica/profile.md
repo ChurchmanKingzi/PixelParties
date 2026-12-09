@@ -89,7 +89,7 @@ Jessica ist die Dame aus altem Geld, die jeden Morgen beschließt, wer sie heute
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 19 J. · f · CM · spectral S2 · Deck „Dowry (Gold & Artifacts, Teocuilatl)“ · nicht romanceable
+**Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · spectral S2 · Deck „Dowry (Gold & Artifacts, Teocuilatl)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (17)
 

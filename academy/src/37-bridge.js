@@ -53,7 +53,7 @@ scene("ferry_abel", {
       ] },
       { text: "\"The slant suits me. I was a late addition everywhere this week.\"", steps: [
         { say: "rowan", text: "\"The slant suits me. I was a late addition everywhere this week.\"" },
-        { say: "abel", text: "\"Ha!\" The laugh goes round the wheelhouse and comes back. \"Aye. Well, late's aboard. Aboard is all I ask of a passenger.\"" }
+        { say: "abel", text: "\"Ha!\" The laugh goes round the wheelhouse and comes back. \"Right. Well, late's aboard. Aboard is all I ask of a passenger.\"" }
       ] },
       { text: "\"Thank you for making room.\"", steps: [
         { say: "rowan", text: "\"Thank you for making room.\"" },
@@ -161,7 +161,7 @@ scene("ferry_abel", {
         { when: (s)=>TEO_ASKED(s), say: "rowan", text: "\"There's a boy outside your door who'd like the unloading order in writing, by the way.\"" },
         { when: (s)=>TEO_ASKED(s), say: "abel", text: "\"The clipboard! He's asked me three times. The third time he brought a diagram. It comes off in the order it comes off; it always has.\"" },
         { when: TEO_ASKED, ...LEARN("teobalt_x_unloading_order") },
-        { when: TEO_ASKED, say: "abel", text: "\"Good lad, mind. He'll be running something by Christmas. Probably me.\"" },
+        { when: TEO_ASKED, say: "abel", text: "\"Good lad, that one. He'll be running something by Christmas. Probably me.\"" },
         { flag: "abel_t_dock" },
         NOTE("abel", "Ties up at 10:40 on the nose, and says he sails slowly on purpose."),
         { time: 4 }
@@ -252,14 +252,14 @@ scene("ferry_abel", {
             { choice: [
               { text: "\"Then I'll carry it up, and say exactly that.\"", steps: [
                 { say: "rowan", text: "\"Then I'll carry it up, and say exactly that.\"" },
-                { say: "abel", text: "\"Aye.\" A breath let out through the beard. \"Exactly that, and not a word over. Thank you, Mr. Vance.\"" },
+                { say: "abel", text: "\"Just so.\" A breath let out through the beard. \"Exactly that, and not a word over. Thank you, Mr. Vance.\"" },
                 { flag: "has_snapper" },
                 AFF("abel", 3, "Offered to carry the snapper"),
                 NOTE("abel", "Sends a crate of snapper to Mrs. Fuentes at the Commons kitchen. No message.")
               ] },
               { text: "\"I'll leave it where it is, then.\"", steps: [
                 { say: "rowan", text: "\"I'll leave it where it is, then.\"" },
-                { say: "abel", text: "\"Aye. One of the lads will take it up. One of them generally does.\"" }
+                { say: "abel", text: "\"Right enough. One of the lads will take it up. One of them generally does.\"" }
               ] }
             ] }
           ] }

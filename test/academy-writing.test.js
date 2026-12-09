@@ -12,3 +12,10 @@ test('Schreibsystem der Academy ist aktuell (academy/tools/writing/sync.js --che
   const r = spawnSync('node', [path.join(ROOT, 'academy', 'tools', 'writing', 'sync.js'), '--check'], { encoding: 'utf8' });
   assert.equal(r.status, 0, (r.stderr || '') + (r.stdout || ''));
 });
+
+// Spielernamen (academy/tools/names.js): Rowans Vor- und Nachname wählt der Spieler; Texte schreiben „Rowan“/„Vance“ wörtlich, Ableitungen
+// (Initialen, Stottern, abgeschnittene Namen …) nur über PNAME/LNAME/INIT/NAMEGUESS (academy/src/05-helpers.js).
+test('Keine fest verdrahteten Ableitungen des Spielernamens (academy/tools/names.js)', () => {
+  const r = spawnSync('node', [path.join(ROOT, 'academy', 'tools', 'names.js')], { encoding: 'utf8' });
+  assert.equal(r.status, 0, (r.stderr || '') + (r.stdout || ''));
+});

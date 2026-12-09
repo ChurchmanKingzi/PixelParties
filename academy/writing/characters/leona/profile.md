@@ -114,7 +114,7 @@ Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 25 J. · f · GD · commons B4 · Deck „Borrowed Brilliance (Enigma and Lilly: plays your cards)“ · nicht romanceable
+**Stammdaten (Bibel):** 25 J. · **weiblich (she/her)** · GD · commons B4 · Deck „Borrowed Brilliance (Enigma and Lilly: plays your cards)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (18)
 

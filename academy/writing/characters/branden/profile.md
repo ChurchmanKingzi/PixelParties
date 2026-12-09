@@ -84,7 +84,7 @@ Branden ist zehn und drei Viertel, zweimal nationaler Champion der Zehn-und-jün
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 10 J. · m · CP · spectral S8 · Deck „Hot Stuff (burn around Luna Pele: the Burning Inferno structure deck, exactly as it came out of the box)“ · nicht romanceable
+**Stammdaten (Bibel):** 10 J. · **männlich (he/him)** · CP · spectral S8 · Deck „Hot Stuff (burn around Luna Pele: the Burning Inferno structure deck, exactly as it came out of the box)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (14)
 

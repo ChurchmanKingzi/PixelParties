@@ -10,6 +10,8 @@ kind: profile
 ## Kern
 Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bungalow 5 (oder auf einer Banklehne, nie auf dem Sitz), führt den Tauschordner, das Wettbuch und inzwischen ein drittes Heft für Pilars Event-Crew. Geld ist für ihn Wetter, das man liest und nicht bekämpft; sein Ehrgefühl ist strenger als jede Schulregel: nie einen Commons-Kid betrügen, Schulden zuerst begleichen, Information ist Ware. Unter dem Geplapper steckt ein Junge, der mit zwölf zugesehen hat, wie zwei Männer den Stand seines Onkels leerräumten, und der seitdem dafür sorgt, dass er derjenige ist, der unterschreibt. Alles, was er verdient, läuft auf eine Erdgeschosswohnung für seine Großmutter zu. In Akt 1 ist er Komik und Wärme der Reihe; seine Wunde (Brants „Steuer“) und seine Angst sind Stoff ab Woche 2 und nur gegatet.
 
+**Spielt nicht (Spielgestalter 9.12.2026):** Tomi spielt keine Duelle; er hält Wetten. **Einzige Ausnahme ist der Friday Night Draft:** dort draftet er mit, aber für den Wiederverkauf — er schnappt sich Rares und Foils, statt ein starkes Deck zu bauen, und spielt dann, was übrig bleibt (Pick-Profil `resale` in `src/fnd.js`; Siegerzeile „I drafted for resale and still beat you“ ist die Ausnahme, nicht die Regel).
+
 ## Stimme
 - **Tempo und Form:** schnelle, freundliche Händlerrede in kurzen Sätzen, oft drei Schläge mit Dreh: "Sleeves. Singles. Odds." (`ferry_tomi`), "Smart. Or poor. Same thing, on a boat." Preise immer auf die Münze, Quoten als Zahlwort ("evens", "twelve to one", "three to one").
 - **Körper zum Satz:** der Bleistift ("He holds the pencil like a cigar", "He licks the pencil"), Münzen in Fünferstapeln ohne Hinsehen, das Binder-Zuklappen als Satzende. Pro Szene ein solcher Begleitsatz, nicht mehr.
@@ -101,7 +103,7 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 18 J. · m · CM · commons B5 · Deck „(does not play; he only trades)“ · nicht romanceable
+**Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CM · commons B5 · Deck „(does not play; he only trades)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (34)
 

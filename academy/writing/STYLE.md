@@ -252,8 +252,14 @@ Hinweis; entscheidend ist, ob zwei Stellen auf demselben Weg liegen (`node tools
    - **Tobias (Saltgate):** hart, städtisch, knapp: „you/we was“, „never“ für „didn't“, „ain't“, „them cards“, Subjekt weglassen;
      graft, grass, skint, mug, bent, dodgy, posh, mither, „dead easy“, cheers, „yeah?“, „son“ zu reichen Jungen. Jeder ganze Satz
      trägt mindestens ein, höchstens zwei Merkmale; ganze Wörter, keine Apostroph-Mundart. Einzelheiten: `characters/tobias/profile.md`.
-   - Prüfen: `python3 academy/tools/dialect.py tobias` und `… maisie` (fremde Merkmale, amerikanische Wörter, Sätze ohne Merkmal). Akzente anderer Figuren (Silas' „island burr“, Freyas und Marits „northern lilt“) zeigen
-   sich in Wortwahl und Rhythmus, nicht in britischer Rechtschreibung.
+   - **Inselmundart** (dritte, eigene Ausnahme; Spielgestalter 9.12.2026): Einheimische und Seeleute — Silas („island burr“), Captain
+     Abel, Hob und Jory Penhallow (Cornwall), Finnian (irisch). Nur Satzbau und Wortwahl: Verneinung hinter dem Hilfsverb („I'll not“,
+     „you'd not“), „have“ ohne „got“ („I've a right“, „I've three boats“), „the both of you“, „lad/lass“, „wee“, „folk“, „mark you“;
+     Finnian „grand“, „jumper“, „Da/Mam“. Schreibweise bleibt **amerikanisch**. Nie Maisies („aye“, „love“ als Anrede, „owt“, „I were“,
+     „, mind.“) oder Tobias' Merkmale.
+   - Prüfen: `python3 academy/tools/dialect.py tobias`, `… maisie`, `… insel` (fremde Merkmale, amerikanische Wörter, Sätze ohne
+     Merkmal). Akzente anderer Figuren (Freyas und Marits „northern lilt“, Catis Inselportugiesisch) zeigen sich in Wortwahl und
+     Rhythmus, nicht in britischer Rechtschreibung.
 2. **Kartentypen großgeschrieben**, wenn die Spielkarten gemeint sind: Hero/Heroes, Creature(s), Spell(s), Artifact(s),
    Ability/Abilities, Potion(s), Attack(s); das Verb „attack“ klein; „sea creature“ klein (`CLAUDE.md`).
 3. **Abgänge:** Wer in einer Szene geht, verschwindet von der Bühne; die Engine erkennt es am Erzähltext (`cmpDepartures` in
@@ -261,12 +267,15 @@ Hinweis; entscheidend ist, ob zwei Stellen auf demselben Weg liegen (`node tools
    `stay: true`; nicht erkannter Abgang: `{ exit: "id" }` danach. Prüfen: `node academy/tools/exits.js`.
 4. **Minderjährige:** Alle Studierenden sind volljährig außer Georgie (14) und Branden (etwa 10). Flirt, Romanze, Sex nur zwischen
    Erwachsenen; die beiden sind davon ganz ausgenommen, auch von Andeutungen und von Kleidung wie `swim`, `sleep`, `underwear`, `evening`
-   bei Georgie (`system.NO_SKIN`); kein Spiel um Münzen oder Karten mit ihnen (`05-helpers.js`, ALTER, DOWNTIME-PREISE). Die Welt schützt
+   bei Georgie (`system.NO_SKIN`); nie Einsätze und nie Geld mit ihnen. Georgie (ein Mädchen, she/her) darf um einen Kartenpreis
+   spielen, den sie selbst vorher festlegt; die Szene sagt ausdrücklich, warum das kein Einsatz ist (`DP_ANNOUNCE`, `49-card-gifts.js`).
+   Branden spielt ohne Preis (`05-helpers.js`, ALTER, DOWNTIME-PREISE). Die Welt schützt
    sie sichtbar: Baylee bringt Branden vor Truth or Dare zum Tower („"Grown-ups." / "I'm practically —" / "Nope."“, `42-truth-or-dare.js:292`).
 5. **Intimität:** warm und sinnlich erlaubt, explizit nie: bei Sex Abblende mit einer Zeile, Einwilligung ausdrücklich, ein Nein wird sofort
    und freundlich angenommen (Bibel, INTIMACY; `41-freya-evenings.js:79`). Romanceable sind vorerst nur Inya, Marit, Fiona, Pippa.
 6. **Akt-Grenzen:** `mustNotHint` des Akts ist hart (README, Regel 6). In Akt 1 u. a.: nichts über den Visitor, den Kometen als Bedrohung,
-   die Sonde; kein Schaden an Figuren über Sonnenbrand und verstauchtes Handgelenk hinaus; das Portal nie als Tatsache; nichts plainly
+   die Sonde; kein bleibender Schaden an Figuren (kein Koma, keine Brüche, nichts mit Folgen) — Ohnmacht, Verstauchung, Schnitte und
+   Besuche auf der Krankenstation sind erlaubt (Spielgestalter 9.12.2026; Ed und Viktor leben gefährlich); das Portal nie als Tatsache; nichts plainly
    Übernatürliches am Hook-Up Haunting bei Tag. Kein Vorzeichen, kein Abschied, keine besondere Zärtlichkeit um eine einzelne Figur vor
    Tag 26 (RULES 9, „THE ONE WHO GOES UP“).
 7. **Keine Erfindungen ohne Not:** keine namenlosen First-Years (RULES 7), keine neuen Mysterien oder Omen (RULES 2), kein zweites
@@ -283,6 +292,10 @@ Hinweis; entscheidend ist, ob zwei Stellen auf demselben Weg liegen (`node tools
     Essen nie als Witz; Gideons Schwarm zeigt sich nur darin, dass er Fiona nie ansieht; Branden gewinnt nie gegen Georgie.
 12. **Wissen markieren:** jede Enthüllung mit `LEARN`/`TELL`/`WITNESS`, Kränkungen zwischen Figuren mit `FEEL` (`05-helpers.js`,
     NEUE SZENEN SCHREIBEN).
+13. **Spielernamen:** Vor- und Nachname wählt der Spieler. „Rowan“/„Vance“ wörtlich schreiben (die Anzeige ersetzt sie, auch ROWAN,
+    „Row-Row“, „Vance, R.“). Nie Initialen, Buchstabieren, Namensraten oder Spitznamen aus dem Namen fest verdrahten; dafür
+    `PNAME`/`LNAME`/`INIT`/`NAMEGUESS` (`05-helpers.js`) in Text-Funktionen. Antwort-Optionen sind feste Strings: dort keine Ableitung.
+    Prüfen: `node academy/tools/names.js`.
 
 ## 7. Typische Drift-Fehler (belegt) und wie man sie vermeidet
 

@@ -53,7 +53,7 @@ scene("chal_freya", { steps: CHAL("freya", {
   table: "You deal on a folding stool between the two chairs. Freya plays without sitting up, holding her cards above her face like a second book.",
   rules: [ { duel: true, steps: [
     { text: "The book does not move." },
-    "\"Before ten at night I play badly and lose gracefully. It is very dull to watch.\"",
+    "\"Before ten at night I play carefully. It is dreadful to watch.\"",
     LEARN("freya_x_bad_before_ten"),
     "\"Deal them on the stool, then. If you win, you fetch the water. If I win, you fetch the water. It is very hot, and I am lying down.\"", LEARN("freya_6") ] } ],
   win: [ "\"There. Now you have seen me lose sober. Very few people have. Water, please.\"", LEARN("freya_3"),
@@ -277,7 +277,7 @@ scene("chal_livvie", { steps: CHAL("livvie", {
           LEARN("livvie_x_budget_week"),
           "\"But if you win, I'll sleeve your deck. Free. That's not a present. It's advertising.\"", LEARN("livvie_x_sleeving", "livvie_dislike_1") ],
           counter: { take: "\"Ten and the sleeves. Deal.\"", leave: "\"Just the ten, then.\"", back: true,
-            prize: { coins: 10, flag: "livvie_owes_sleeves", text: "She counts ten Smug Coins into your hand, then writes SLEEVES, R. under the line, and underlines it twice.",
+            prize: { coins: 10, flag: "livvie_owes_sleeves", text: "She counts ten Smug Coins into your hand, then writes SLEEVES, VANCE under the line, and underlines it twice.",
               note: "Lost a game to you on her step: owes you a set of sleeves for your deck, free, as advertising." },
             stake: { coins: 10, text: "You pay her ten. She writes it down, then rubs out SLEEVES, R., a little regretfully." } } },
         { steps: [ "\"Ten.\" Eyes down. \"I wrote ten before you asked. If I rub it out, the column knows.\"" ] } ] } ],

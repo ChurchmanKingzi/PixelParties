@@ -90,7 +90,7 @@ Freya ist zwanzig, kommt aus Frostmark hoch im Norden und hat ihr Leben so einge
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 20 J. · f · CP · commons B2 · Deck „Glacier (Mischief Militia: freeze)“ · nicht romanceable
+**Stammdaten (Bibel):** 20 J. · **weiblich (she/her)** · CP · commons B2 · Deck „Glacier (Mischief Militia: freeze)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (34)
 

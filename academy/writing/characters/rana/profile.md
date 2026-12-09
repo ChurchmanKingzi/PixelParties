@@ -107,7 +107,7 @@ Rana ist die Einzige ihres Jahrgangs, die zurückgestellt wurde, und trägt das 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 20 J. · f · CP · commons B3 · Deck „Debug Mode (Cybugs)“ · nicht romanceable
+**Stammdaten (Bibel):** 20 J. · **weiblich (she/her)** · CP · commons B3 · Deck „Debug Mode (Cybugs)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (14)
 

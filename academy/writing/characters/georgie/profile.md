@@ -10,7 +10,7 @@ kind: profile
 ## Kern
 Georgie ist vierzehn, weit weg von zu Hause und wird als Kind geschrieben: klug auf eine einzige, blendende Weise und in allem anderen gewöhnlich. Am Kartentisch ist sie die stärkste Spielerin des Jahrgangs und spricht knapp und exakt; daneben ist sie scheu, leise und entschuldigt sich für fast alles. Sie glaubt, sie verdiene sich die Anrufe ihres Vaters durch Siege (das hat ihr nie jemand gesagt, sie hat es sich falsch zusammengereimt), und fürchtet, die Leute seien nur wegen der Ergebnisse nett zu ihr. Ihr Bogen ist klein und wichtig: lernen, dass man sie behalten würde, auch wenn sie nie wieder gewinnt.
 
-**Schutzregel (bindend):** kein Flirt, keine Sexualisierung, keine freizügige Kleidung, keine Einsätze (Satzung: unter sechzehn kein Pfand, `georgie_x_no_stakes`). Rowan ist für sie ein älterer Mitschüler, bestenfalls ein großer Bruder auf Zeit; Szenen mit ihr bleiben hell und kindgerecht.
+**Schutzregel (bindend):** kein Flirt, keine Sexualisierung, keine freizügige Kleidung, keine Einsätze (Satzung: unter sechzehn kein Pfand, `georgie_x_no_stakes`). Um einen **Preis** darf sie spielen (Spielgestalter 9.12.2026), aber nur mit ausdrücklicher Begründung im Text: Sie legt ihn selbst vorher fest und kann nichts verlieren, und sie erklärt den Unterschied genau („It isn't a stake … A prize is different.“, `DP_ANNOUNCE` in `src/49-card-gifts.js`). Georgie ist ein **Mädchen** (she/her). Rowan ist für sie ein älterer Mitschüler, bestenfalls ein großer Bruder auf Zeit; Szenen mit ihr bleiben hell und kindgerecht.
 
 ## Stimme
 - **Zwei Register.** Weg vom Tisch: sehr leise, zögernd, Sätze, die abbrechen („Is this seat — I can sit somewhere else. It's fine.“). Am Tisch und sobald es um Regeln geht: das Zögern verschwindet, kurze exakte Spielsprache ohne ein einziges „um“ („Whether you may respond to a response. You may. It resolves last in, first out.“, `talk_georgie_classes`). Den Wechsel immer sichtbar machen, oft mitten in einer Antwort.
@@ -91,7 +91,7 @@ Georgie ist vierzehn, weit weg von zu Hause und wird als Kind geschrieben: klug 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 14 J. · f · CP · spectral S1 · Deck „Hatchery (Drago: dragons and eggs)“ · nicht romanceable
+**Stammdaten (Bibel):** 14 J. · **weiblich (she/her)** · CP · spectral S1 · Deck „Hatchery (Drago: dragons and eggs)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (16)
 
@@ -151,7 +151,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `georgie_x_bedtime` [trait] Her bedtime in Spectral Tower is eight o'clock, and the junior warden enforces it. — *möglich*: Freetime thandi [wenn nicht !s.flags["met_" + id] › wenn nicht !!s.flags[seen] › Option „"What's…]; Freetime thandi [wenn nicht !s.flags["met_" + id] › wenn nicht !!s.flags[seen]]
 - `georgie_x_expects_to_win` [trait] She expects to win ('it's just what happens') and worries that saying so sounds like boasting. — *möglich*: `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done › Option „"You could go round once. Nobody's stopp…]
 - `georgie_x_hates_waiting` [trait] She finds waiting before a match the worst part, and counts her steps going in. — *möglich*: `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [über isle_georgie › wenn nicht isle_georgie_done › wenn CHAL_PRE(s) && !!s.flag…]
-- `georgie_x_no_stakes` [trait] She is not allowed to play for anything. — *möglich*: `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Would you like a game, Georgie? Nothing riding on it, just for fun."“]
+- `georgie_x_no_stakes` [trait] She is not allowed to bet: under sixteen, no stakes. A prize she sets herself and cannot lose is allowed, and she explains the difference exactly. — *möglich*: `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Would you like a game, Georgie? Nothing riding on it, just for fun."“]
 - `georgie_x_sharp_with_cards` [trait] With cards in her hands her shyness drops away and she turns clipped, exact and certain. — *möglich*: `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“); `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Did you get that?" Ask Pippa, not her.“]
 - `georgie_x_social_hard` [trait] The 'hello bits' are harder for her than any game, and she practices them. — *möglich*: `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht !pg_met › Option „"I was only saying hello."“ › wenn !georgie_hello_…]; `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „"Your hands went dead still the second you had the cards. Mine don't. H…]
 - `georgie_x_fiona_letter` [event] Fiona told her by wax-sealed letter, very nicely, that she could not come to Truth or Dare; Georgie has kept the letter. — *möglich*: `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); Freetime georgie [wenn !s.flags[seen] && !!s.flags["met_" + id]]; Freetime thandi [wenn !!s.flags["met_" + id] && !s.flags[seen]]

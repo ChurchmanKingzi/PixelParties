@@ -100,7 +100,7 @@ Eloise lebt so vollständig im Malen, dass für alles andere wenig Platz bleibt:
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 19 J. · f · GD · rare R201 · Deck „Vernissage (illusion Spells; her own hand-painted cards around real Heroes)“ · nicht romanceable
+**Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · GD · rare R201 · Deck „Vernissage (illusion Spells; her own hand-painted cards around real Heroes)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (7)
 

@@ -87,7 +87,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
   - „Best month I've ever had“ (fd_walk, Tag 26)
   - Krabbe in den Notizen
 - **Feste Details:**
-  - Brüder Dom (ältester), Nicky, Nathan, Paulie (11). Eltern Sal (Klempner) und Angie (Zahnarztempfang) laut Bibel; im Code noch nicht genannt.
+  - Brüder Dom (ältester), Nicky, Nathan, Paulie (11). Eltern Ethan (Klempner; umbenannt von „Sal“, Spielgestalter 9.12.2026, wegen des Barbiers Sal) und Angie (Zahnarztempfang) laut Bibel; im Code noch nicht genannt.
   - Duffel „OPEN ME AND DIE“ / „please don't“.
   - Grau ist die beste Farbe.
   - Notizbuch: grün, viertes Fach; Bibel-Titel „STUFF THEY DON'T WANT ME TO KNOW (ME SPECIFICALLY)“.
@@ -122,7 +122,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 19 J. · m · CP · commons B7 · Deck „War Room (War Counselors)“ · nicht romanceable
+**Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CP · commons B7 · Deck „War Room (War Counselors)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (110)
 
@@ -136,7 +136,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - Tag 1 18:00 · `supper_call` (spine/mandatory, 7 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
 - Tag 1 · `bridge_list` (spine/optional, 3 Zeilen) — Rowan liest die Passagierliste auf dem Klemmbrett an der Ruderhaustür: 37 getippte Namen und darunter, schräg mit Tinte nachgetragen, „Vance, R. — Wildcard.“
 - Tag 1 · `first_night` (spine/mandatory, 13 Zeilen) — Zurück in Bungalow 7 fragt Nathan im Dunkeln, ob Rowan heute Angst hatte. Je nach Antwort gesteht Nathan, dass er immer Angst hat, oder erzählt von seinen drei…
-- Tag 1 · `meet_nathan` (character/optional, 93 Zeilen) — An Bord spricht Rowan Nathan erneut an: Kennt Nathan das Geheimnis noch nicht, erzählt er von der Tintenzeile „Vance, R. — Wildcard“ und Rowan kann es ihn erra…
+- Tag 1 · `meet_nathan` (character/optional, 94 Zeilen) — An Bord spricht Rowan Nathan erneut an: Kennt Nathan das Geheimnis noch nicht, erzählt er von der Tintenzeile „Vance, R. — Wildcard“ und Rowan kann es ihn erra…
 - Tag 1 · `lounge_first` (spine/optional, 6 Zeilen) — Rowan steigt zum ersten Mal in die Lounge hinab und gerät mitten in den Streit am einzigen echten Kartentisch: Gideon verweigert der grauen Kragenträgerin Inya…
 - Tag 2 07:00 · `day2_morning` (spine/mandatory, 8 Zeilen) — Rowan wacht im Bungalow neben Nathan und Baylee auf; Nathan bittet ihn, auf der Ladder-Tafel nach seiner Zeile zu sehen, weil er es selbst nicht kann. Mamas Gl…
 - Tag 2 07:30 · `or_board` (spine/mandatory, 4 Zeilen) — Rowan kommt mit den Commons auf den vollen Quad, wo die Fallblatt-Tafel unter dem Uhrturm um 07:45 alle 144 Namen durchklappert. Ganz oben steht MANN, L. mit e…
@@ -229,7 +229,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `nathan_dislike_1` [dislike] Being called stupid — *möglich*: Freetime nathan [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Nobody's hid…]
 - `nathan_dislike_2` [dislike] Whispering, hints, sarcasm he does not get — *möglich*: Freetime nathan [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › Option „"What would you tell it?"…]; Freetime nathan [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › Option „"Oh, yes. Tell the spoon.…]
 - `nathan_dislike_3` [dislike] Bullies who pick on small kids — **offen**
-- `nathan_secret` [secret, tief] {H=nathan?THE REAL NATHAN (Days 1–26). |}Third of four sons of a Brinehaven plumber, Sal Whisper, and a dental receptionist, Angie. Dyslexic, undiagnosed until fourteen, called thick by teachers and by two of his brothers. He made a virtue of the one thing he had: he would never lie, never pretend, never be the kid who smiled and said nothing. He got into the Academy on a regional War Counselors run that surprised everyone including him, and he is so proud he cannot stop talking. He is not clever and he is never malicious; every wound he deals is an accident and he feels terrible when it is explained to him, slowly. He likes Rowan enormously and immediately ('my roommate's top ten on the ladder, he's basically famous, he's also broke, it's fine') and without knowing it he is the first person on the island to treat Rowan's poverty as simply a fact rather than a shame. He stood up to Brant Kessler in week two for squeezing cards out of Tomi's customers — loudly, publicly, got his own rares taken for it, and was planning to 'handle it'. He is a devoted listener of Bex Calloway's show and has never seen her face. Private joke: his evidence notebook is titled 'STUFF THEY DON'T WANT ME TO KNOW (ME SPECIFICALLY)'.
+- `nathan_secret` [secret, tief] {H=nathan?THE REAL NATHAN (Days 1–26). |}Third of four sons of a Brinehaven plumber, Ethan Whisper, and a dental receptionist, Angie. Dyslexic, undiagnosed until fourteen, called thick by teachers and by two of his brothers. He made a virtue of the one thing he had: he would never lie, never pretend, never be the kid who smiled and said nothing. He got into the Academy on a regional War Counselors run that surprised everyone including him, and he is so proud he cannot stop talking. He is not clever and he is never malicious; every wound he deals is an accident and he feels terrible when it is explained to him, slowly. He likes Rowan enormously and immediately ('my roommate's top ten on the ladder, he's basically famous, he's also broke, it's fine') and without knowing it he is the first person on the island to treat Rowan's poverty as simply a fact rather than a shame. He stood up to Brant Kessler in week two for squeezing cards out of Tomi's customers — loudly, publicly, got his own rares taken for it, and was planning to 'handle it'. He is a devoted listener of Bex Calloway's show and has never seen her face. Private joke: his evidence notebook is titled 'STUFF THEY DON'T WANT ME TO KNOW (ME SPECIFICALLY)'.
 The GM's job in Days 1–26 is to make the player find him annoying and then, against their will, fond of him — at least one moment of clumsy, real kindness (he gives Rowan his spare sleeves; he tells a sneering Spectral kid that Rowan 'could beat you with a phone'){H=nathan? — so that it lands later, when he is no longer the one behind his own face|}. — **offen**
 - `nathan_deck` [deck] Plays War Room (War Counselors). — **sicher**: `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [Option „"I'd like the sea too. Let's duel for it: the winner gets the window be…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn $placement_r3 === id]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“)
 

@@ -484,10 +484,10 @@ scene("umb_lamp", {
     { jump: "log" },
     { label: "honest" },
     ME("\"All of it. The back too.\""),
-    SAY("silas", "\"Aye. I saw the rainbow.\" A nod, small and final. \"That'll hold.\""),
+    SAY("silas", "\"Yes. I saw the rainbow.\" A nod, small and final. \"That'll hold.\""),
     AFF("silas", 1, "Did the job without being checked"),
     { label: "log" },
-    N("While he sees to the stove you look along the shelf of logbooks: sixty years of weather, ships and wrecks in the same square hand. One spine is more worn than all the others."),
+    N("While he sees to the stove you look along the shelf of logbooks: forty-odd years of weather, ships and wrecks in the same square hand. One spine is more worn than all the others."),
     { choice: [
       { text: "Ask before you touch it.", steps: [
         ME("\"May I?\""),
@@ -554,7 +554,7 @@ scene("umb_locks", {
     { when: F("umb_rattled"), say: "silas", text: "\"Somebody had their hands on this gate a while back.\" Oil, wipe. \"Rattled it. Not my business.\"" },
     { when: F("umb_rattled"), choice: [
       OPT("\"That was me.\"", [
-        SAY("silas", "\"Aye.\" As if he'd known all along, which he probably had. \"Don't.\""),
+        SAY("silas", "\"Mm.\" As if he'd known all along, which he probably had. \"Don't.\""),
         { flag: "umb_owned_rattle" }, AFF("silas", 1, "Owned up to the padlock")]),
       OPT("\"Not me.\"", [
         N("He stops oiling for exactly as long as it takes to hear it. Then he goes on."),

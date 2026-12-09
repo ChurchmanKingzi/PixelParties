@@ -36,10 +36,10 @@ Kühl, trocken, langsam; Freya spricht in knappen, präzisen Sätzen und versche
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1365 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (3, zusammen ~1361 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_freya` — 37-bridge.js:1520 · ~571 Wörter
 - `chat_freya_ferry` — 37-bridge.js:1620 · ~622 Wörter
-- `chal_freya` — 46-isle-challenge.js:50 · ~172 Wörter
+- `chal_freya` — 46-isle-challenge.js:50 · ~168 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` (freya) → `ferry_freya`

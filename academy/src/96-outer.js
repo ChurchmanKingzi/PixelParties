@@ -553,7 +553,7 @@ TALK("finnian", {
       { flag: "ws_finn_secret" }, LEARN("finnian_secret", "finnian_5"),
       NOTE("finnian", "Badly allergic to bee stings; carries a pen from Dr. Aydın's. Hasn't told his aunt.")], { when: AFF_("finnian", 4), noEcho: true }),
     TOPIC("finn_tell_now", "\"Are you ready to tell Edda?\"", [
-      Fi("\"...Aye. Aye, I think I am. Will you come out with me? She'll be at the hives. I'll stand on the path.\""), { flag: "ws_finn_told" }],
+      Fi("\"...I am. I think I am. Will you come out with me? She'll be at the hives. I'll stand on the path.\""), { flag: "ws_finn_told" }],
       { when: (s) => !!(s.flags || {}).ws_finn_secret && !(s.flags || {}).ws_finn_told }),
     TOPIC("finn_deck", "\"Do you play?\"", [
       Fi("\"Dogs! Good boys, the lot of them. Loyal and slow and, and this is the important bit, no wings.\" He grins. \"I talk to them while I play. They listen better than the bees.\""),

@@ -101,7 +101,7 @@ Pippa ist die selbsternannte Fotografin des Jahrgangs („Nobody asked me to be;
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 18 J. · f · CM · rare R203 · Deck „Slimy Infestation (Slimes)“ · romanceable
+**Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · CM · rare R203 · Deck „Slimy Infestation (Slimes)“ · romanceable
 
 ### Auftritte in erzählten Szenen (23)
 

@@ -63,7 +63,7 @@ const cardFromPool = (table) => { const p = STORY.reward ? STORY.reward.pool() :
 const TOPICS = [
   { id: "duels", choice: "About the duels you've played.", when: (s) => duels(s).n >= 1,
     write: (s) => { const d = duels(s); return "You write about the real tables: " + WORDS(d.n) + " duel" + (d.n === 1 ? "" : "s") + ", " + WORDS(d.w) + " won. You leave out how your hands shook, then put it back in."; },
-    card: (s) => { const d = duels(s); return "\"'Dear Aunt Dee. " + cap(WORDS(d.n)) + " real duels so far. Won " + WORDS(d.w) + ". You were right, the cards are the same on a table. The people are worse and better. R.'\" She looks up. \"Worse and better. That's the island, all right.\""; },
+    card: (s) => { const d = duels(s); return "\"'Dear Aunt Dee. " + cap(WORDS(d.n)) + " real duels so far. Won " + WORDS(d.w) + ". You were right, the cards are the same on a table. The people are worse and better. " + INIT(s) + ".'\" She looks up. \"Worse and better. That's the island, all right.\""; },
     reply: (s, n) => { const d = duels(s), up = d.w >= d.l;
       const L = up ? [D("Rowan, " + WORDS(d.w) + " wins! I read it out to the Tuesday queue and Mrs. Pell clapped with a basket of whites under her arm."), D("I always knew you would be good with people watching. You just had to stop expecting them to boo.")]
         : [D("So you lost a few. You lost your first hundred on that phone as well, and look at you now."), D("A loss is a wash cycle. It comes out the other end cleaner, or at least wetter. Keep going.")];
@@ -71,19 +71,19 @@ const TOPICS = [
       return { lines: L }; } },
   { id: "friends", choice: "About the people you've met.", when: (s) => metIds(s).length >= 3,
     write: (s) => { const b = bestFriend(s); return "You write about the people: the bungalow, the row, the ones who say hello first." + (b ? " You write the most about " + REF(b, "one of them") + ", and only notice when you read it back." : ""); },
-    card: (s) => { const b = bestFriend(s); return "\"'Dear Aunt Dee. I have friends. Plural. " + (b ? cap(REF(b, "One of them")) + " is the best of them. " : "") + "Don't make a fuss. R.'\" Cati turns the card over twice. \"She's going to make a fuss.\""; },
+    card: (s) => { const b = bestFriend(s); return "\"'Dear Aunt Dee. I have friends. Plural. " + (b ? cap(REF(b, "One of them")) + " is the best of them. " : "") + "Don't make a fuss. " + INIT(s) + ".'\" Cati turns the card over twice. \"She's going to make a fuss.\""; },
     reply: (s, n) => { const b = bestFriend(s);
       const L = [D("Friends, PLURAL. I underlined it on the card and stuck it on the till where Mrs. Pell can see it."), b ? D("Tell " + REF(b, "your friend") + " I said thank you for looking after you. Tell them I said it, not you. You'll mumble it.") : D("Tell them I said thank you. You'll mumble it, but tell them.")];
       if (n === 0) { L.push(D("There's shortbread in with this. For sharing. I know you, Rowan. SHARING.")); return { lines: L, thing: "Shortbread Tin" }; }
       return { lines: L }; } },
   { id: "town", choice: "About Port Mulligan.", when: visitedTown,
     write: () => "You write about Port Mulligan: the fish market at dawn, the barber who plays at his window, the old woman on the harbor bench with a gull.",
-    card: () => "\"'Dear Aunt Dee. The town has a harbor like ours, only the sun shines on it. A man shouts about fish and nobody understands him. You'd like it. R.'\" Cati snorts. \"Ox. Nobody understands Ox. That's how you know he's honest.\"",
+    card: (s) => "\"'Dear Aunt Dee. The town has a harbor like ours, only the sun shines on it. A man shouts about fish and nobody understands him. You'd like it. " + INIT(s) + ".'\" Cati snorts. \"Ox. Nobody understands Ox. That's how you know he's honest.\"",
     reply: (s, n) => ({ lines: [D("A harbor where the sun shines. I don't believe you, but I've put it on the fridge."), n === 0 ? D("Your Uncle Marcus says every port town has one man shouting about fish and one old woman who knows everything. He says find the old woman. He also says he wants his sweets back.") : D("Send me more about the town. I like to think of you walking somewhere warm.")],
       card: n === 1 ? cardFromPool("JOB") : null }) },
   { id: "food", choice: "About the food.", when: (s) => !!(s.flags.met_odalys || s.flags.met_rafa),
     write: (s) => "You write about the food: Mama Odalys and her spoon" + (s.flags.met_rafa ? ", and a boy called Rafa who asks everybody whether they've eaten" : "") + ". You admit, in writing, that you have been eating vegetables.",
-    card: () => "\"'Dear Aunt Dee. There is a cook here who would fight you about salt. I am eating green things. Do not frame this card. R.'\" Cati is already laughing. \"She's framing it.\"",
+    card: (s) => "\"'Dear Aunt Dee. There is a cook here who would fight you about salt. I am eating green things. Do not frame this card. " + INIT(s) + ".'\" Cati is already laughing. \"She's framing it.\"",
     reply: (s, n) => { const R = STORY.recipes, ids = ["dee_fish_pie", "dee_lentil_soup", "dee_eggy_bread"], next = ids.find(id => !(R && R.has(s, id)));
       const L = [D("Green things! I've told the whole street. Mr. Okafor at the corner shop says he doesn't believe it either.")];
       if (next === "dee_fish_pie") L.push(D("Since you've got a cook to fight about salt, here is the fish pie you used to ask for on your birthday. Fork lines on the top, or it isn't a pie."));
@@ -93,24 +93,24 @@ const TOPICS = [
       return { lines: L, recipe: next || null }; } },
   { id: "worries", choice: "About what's been worrying you.", when: () => true,
     write: () => "You write about the thing you don't say out loud: that one bad week could send you home to the laundromat having proved you only ever belonged on a phone. Then you nearly tear it up.",
-    card: () => "\"'Dear Aunt Dee. What if I'm only good on a screen? R.'\" Cati stops. She reads it again, silently this time, and hands it back to the stamp tray very gently. \"That's a letter, Wildcard. Not a postcard. But I'll send it.\"",
+    card: (s) => "\"'Dear Aunt Dee. What if I'm only good on a screen? " + INIT(s) + ".'\" Cati stops. She reads it again, silently this time, and hands it back to the stamp tray very gently. \"That's a letter, Wildcard. Not a postcard. But I'll send it.\"",
     reply: (s, n) => { const L = [D("You are not only good on a screen. You are good, and the screen was just where you happened to be sitting."), D("When you were nine you broke the big dryer and then you fixed it yourself, with the belt, and you cried the whole time. That is the kind of good you are.")];
       if (n === 0) { L.push(D("Mrs. Pell's grandson says this card is lucky. I don't know what it does and neither does he. Keep it in your pocket.")); return { lines: L, card: ["Luck", STORY.reward ? STORY.reward.roll("JOB") : "common"] }; }
       if (n === 1) { L.push(D("Another lucky one. Mrs. Pell's grandson has a lot of these, I'm starting to think he isn't a reliable boy.")); return { lines: L, card: ["Friendship", STORY.reward ? STORY.reward.roll("JOB") : "common"] }; }
       return { lines: L.concat([D("Write to me whenever it's bad. I leave the light on either way.")]) }; } },
   { id: "money", choice: "About money.", when: (s) => (s.coins || 0) < 60,
     write: () => "You write about money, carefully, the way you'd write about a cough: not much, nothing to worry about, it'll pass.",
-    card: () => "\"'Dear Aunt Dee. Money is fine. Don't send any. R.'\" Cati holds it up to the light. \"That's the most expensive postcard I've ever read.\"",
+    card: (s) => "\"'Dear Aunt Dee. Money is fine. Don't send any. " + INIT(s) + ".'\" Cati holds it up to the light. \"That's the most expensive postcard I've ever read.\"",
     reply: (s) => { if (!s.flags.dee_sent_40) return { lines: [D("'Don't send any.' I've known you nineteen years, Rowan."), D("There are forty in here and I don't want to hear one word about it. The big machine had a good month.")], coins: 40, flag: "dee_sent_40", note: "Aunt Dee sent you forty she can't spare." };
       return { lines: [D("Nothing in this one, love. The boiler is making the noise again and the man wants paying before he'll look at it."), D("Eat at that Mama's. Don't eat toast for dinner. I'll know.")] }; } },
   { id: "wins", choice: "About winning.", when: (s) => duels(s).w >= 3,
     write: (s) => "You write that you've won " + WORDS(duels(s).w) + " real games now, and then, because it looks like bragging, that you were lucky in most of them. You weren't.",
-    card: (s) => "\"'Dear Aunt Dee. Won " + WORDS(duels(s).w) + ". Mostly luck. R.'\" Cati raises an eyebrow. \"Mostly luck. Sure. I've seen you play.\"",
+    card: (s) => "\"'Dear Aunt Dee. Won " + WORDS(duels(s).w) + ". Mostly luck. " + INIT(s) + ".'\" Cati raises an eyebrow. \"Mostly luck. Sure. I've seen you play.\"",
     reply: (s, n) => n === 0 ? { lines: [D("Mostly luck! I showed Mr. Okafor and he laughed so hard he had to sit on a sack of potatoes."), D("He had a pack of your cards behind the counter since forever. Nobody here plays. He says you should have it, for the luck.")], pack: 1 }
       : { lines: [D("More wins. I've run out of people to tell. I told the dryers."), D("Don't get a big head. Your head was big enough for the hat I knitted and I'm not knitting another.")] } },
   { id: "academy", choice: "About classes.", when: (s) => (s.day || 1) >= 3,
     write: () => "You write about classes: lectures with slides, a professor who asks you questions in front of everybody, a ladder board that clatters in the morning.",
-    card: () => "\"'Dear Aunt Dee. There is homework. About cards. I am doing it. R.'\" Cati stamps it hard. \"Homework about cards. My mother would have sold the house.\" She stops, as if she said one word too many.",
+    card: (s) => "\"'Dear Aunt Dee. There is homework. About cards. I am doing it. " + INIT(s) + ".'\" Cati stamps it hard. \"Homework about cards. My mother would have sold the house.\" She stops, as if she said one word too many.",
     reply: (s, n) => ({ lines: [D("Homework about cards. I said it to myself three times in the kitchen and it doesn't get less strange."), n % 2 === 0 ? D("Sit at the front. Ask the question. The ones who ask are the ones they remember.") : D("Are you sleeping? You don't sleep when something's on your mind. Count the dryers. It used to work.")],
       thing: n === 0 ? "Ginger Thins" : null }) },
   { id: "cati", choice: "About the girl who reads every postcard.", when: (s) => !!s.flags.met_cati && AFFNOW(s, "cati") >= 12 && !s.flags.post_cati_card && s.vars.pw_kind === "card",
@@ -122,7 +122,7 @@ const TOPICS = [
       lines: [], aff: { cati: 1 }, learn: ["cati_like_6"] }) },
   { id: "weather", choice: "About the weather.", when: () => true,
     write: () => "You write about the weather, because it is the only thing you can say to Aunt Dee that isn't something else: sun, surf, warm stone, every day.",
-    card: () => "\"'Dear Aunt Dee. It is hot. Again. R.'\" Cati weighs the card in one hand, out of habit. \"Riveting. Your aunt's going to frame it.\"",
+    card: (s) => "\"'Dear Aunt Dee. It is hot. Again. " + INIT(s) + ".'\" Cati weighs the card in one hand, out of habit. \"Riveting. Your aunt's going to frame it.\"",
     reply: (s, n) => n === 0 ? { lines: [D("It is raining here. It has rained since the day you left. Mrs. Pell says that is your fault and I've stopped arguing with her."), D("I've put in a pair of socks. You don't need them. Wear them anyway, at night, so you remember where you're from.")], thing: "Dry Socks" }
       : { lines: [D("Still raining. The window over the machines has a new leak. I've put a pan under it and named it after you."), D("Send me more sun.")] } },
 ];

@@ -99,7 +99,7 @@ Mikoto ist der dünne Junge mit der runden Brille, der sich bei einer Möwe ents
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 18 J. · m · GD · rare R101 · Deck „Tiny Bone Friends (Skeletons: healers and mages)“ · nicht romanceable
+**Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · GD · rare R101 · Deck „Tiny Bone Friends (Skeletons: healers and mages)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (8)
 

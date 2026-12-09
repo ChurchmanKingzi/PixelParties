@@ -113,7 +113,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 19 J. · f · CM · rare R201 · Deck „Phoenix Encore (Cute, Cute Phoenix)“ · romanceable
+**Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · rare R201 · Deck „Phoenix Encore (Cute, Cute Phoenix)“ · romanceable
 
 ### Auftritte in erzählten Szenen (24)
 

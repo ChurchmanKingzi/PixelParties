@@ -98,15 +98,23 @@ Wer eine Figur **nicht** schreibt, muss ihre Akte nicht lesen. Wer **keine** Fre
 
 ## Feste Fakten des Spielgestalters
 
-Diese Angaben sind entschieden (Spielgestalter 8.12.2026) und gelten vor jedem anderen Text:
+Diese Angaben sind entschieden (Spielgestalter 8. und 9.12.2026) und gelten vor jedem anderen Text:
 
 - **Commons:** Die Bungalowreihe hat **acht** Dächer (Bungalow 1–8; 8 ist die Waschküche, ein Bungalow 9 existiert nicht). In den Commons wohnen **18** Studierende. Gäste (z. B. Freddie aus dem Spectral Tower) können beim Essen dazukommen; dann stimmt in diesem Moment eine andere Kopfzahl.
-- **Placements:** zwei Domes mit je **zehn** Tischen, **zwei** Stühle je Tisch (20 Tische, 40 Stühle; neben Rowans Tisch spielen 19 andere).
+- **Placements:** zwei Domes mit je **zehn** Tischen, **zwei** Stühle je Tisch (20 Tische, 40 Stühle). Die 38 First-Years spielen an 19 Tischen; **ein Tisch bleibt frei** (neben Rowans Tisch spielen 18 andere; Spielgestalter 9.12.2026).
+- **Spielstätten:** genau **zwei Domes** und die **Great Arena**; einen Dome 3 gibt es nicht (der Vorfall in Akt 2, bisher „Trial Dome 3“, liegt in Dome 2).
 - **Fähre:** nur **mittwochs und samstags** (die Anreise am Montag, Tag 1, ist die Sonderfahrt der Akademie). Der **Arzt** kommt **donnerstags** mit seinem eigenen Boot; die übrige Woche ist Camille auf der Krankenstation allein.
 - **Pippa** hat **nur** ihre analoge Filmkamera (kein Display, kein Handy-Foto) und fotografiert **sich selbst nie**. Das ist eine ihrer wichtigsten Eigenschaften.
 - **Rowans Bett** ist ab dem Auspacken (`room_unpack`) fest: `ROWAN_BED(s)` in `src/05-helpers.js` gibt `"window"` (Fensterbett rechts, teal, Meerblick) oder `"wall"` (Wandbett links neben Baylee, unter dem Poster, brick-red). Jeder Text über Rowans Bett, den Platz an seinem Bett oder den Blick von dort prüft das. Nathan hat jeweils das andere, Baylee das mittlere.
 - **Viktor** ist Prof. Aleksander Hales einziger Sohn (Commons, Bungalow 5), nicht der Bruder eines Verschwundenen.
-- **Britisch sprechen nur Maisie und Tobias**, und zwar hörbar verschieden: Maisie warm-ländlich („love“, „aye“, „owt“, „I were“), Tobias hart-städtisch aus Saltgate („you was“, „never“ für „didn't“, „ain't“, „graft“, „skint“, „mither“), in **jedem** ganzen Satz mindestens ein Merkmal. Alle anderen Figuren sprechen amerikanisch (Akzente nur über Wortwahl und Rhythmus). Spezifikation: `characters/tobias/profile.md` (Stimme) und `characters/maisie/profile.md`; Prüfen: `python3 academy/tools/dialect.py tobias`.
+- **Spielernamen:** Rowans Vor- und Nachname wählt der Spieler. „Rowan“ und „Vance“ wörtlich schreiben (die Anzeige ersetzt sie); **nie** Ableitungen fest verdrahten (Initiale, Buchstabieren, Namensraten, Spitznamen aus dem Namen) — dafür `PNAME`/`LNAME`/`INIT`/`NAMEGUESS` (`src/05-helpers.js`). Prüfen: `node academy/tools/names.js` (läuft in `npm test`).
+- **Geschlecht** jeder Figur steht in der Bibel (`cast.CAST.<id>.sex`) und oben in der Figurenakte bzw. im Briefing (Abschnitt 4). Georgie ist ein **Mädchen** (she/her).
+- **Verletzungen** sind auch in Akt 1 erlaubt, solange nichts bleibt: Ohnmacht, Verstauchung, Schnitt, Sonnenbrand, ein Besuch auf der Krankenstation. Verboten sind Koma, Brüche und alles mit Folgeschäden. Ed und Viktor sind ständig in Gefahr, sich ernsthaft zu verletzen.
+- **Georgie** darf um Preise spielen, aber nie um Einsätze (unter sechzehn kein Pfand); die Szene begründet das ausdrücklich (sie legt den Preis selbst vorher fest und kann nichts verlieren, `DP_ANNOUNCE` in `src/49-card-gifts.js`). Branden spielt weiterhin ohne Preis und Einsatz.
+- **Tomi** spielt keine Duelle, nur beim **Friday Night Draft**: dort draftet er für den Wiederverkauf (schnappt sich Rares statt ein starkes Deck zu bauen) und spielt das Ergebnis.
+- **Movie Night** ist jeden zweiten **Donnerstag**. Fällt sie auf Cas' Geburtstag (Tag 25), sucht Cas den Film aus, und der Abend wird sein großes Fest.
+- **Study Groups und Judge Circle** sind beide freiwillig; dass sie sich zeitlich überschneiden, ist gewollt (Rowan wählt).
+- **Britisch sprechen nur Maisie und Tobias**, und zwar hörbar verschieden: Maisie warm-ländlich („love“, „aye“, „owt“, „I were“), Tobias hart-städtisch aus Saltgate („you was“, „never“ für „didn't“, „ain't“, „graft“, „skint“, „mither“), in **jedem** ganzen Satz mindestens ein Merkmal. Dazu kommt als dritte, eigene Ausnahme die **Inselmundart** der Einheimischen und Seeleute (Silas, Abel, Hob, Jory, Finnian): Satzbau und Wortwahl („I'll not“, „you'd not“, „I've a …“, „the both of you“, „lad“, „wee“, „folk“; Finnian irisch „grand“, „Da“), Schreibweise amerikanisch, **nie** Maisies oder Tobias' Merkmale („aye“, „love“ als Anrede, „owt“, „ain't“ …); Prüfen: `python3 academy/tools/dialect.py insel`. Alle anderen Figuren sprechen amerikanisch (Akzente nur über Wortwahl und Rhythmus). Spezifikation: `characters/tobias/profile.md` (Stimme) und `characters/maisie/profile.md`; Prüfen: `python3 academy/tools/dialect.py tobias`.
 
 ## Nach dem Schreiben (Pflicht)
 
@@ -164,7 +172,8 @@ Sprache: Kartentext, Titel und Akten auf Deutsch; Zitate aus dem Spiel wörtlich
 | `node academy/tools/writing/brief.js …` | Briefing (siehe oben) |
 | `node academy/tools/writing/state.js <figur> --day N` | Zustand einer Figur an Tag N |
 | `node academy/tools/writing/sync.js [--check]` | Karten, Struktur, Akten aktualisieren / prüfen |
-| `python3 academy/tools/dialect.py tobias\|maisie` | Mundart der zwei britischen Figuren prüfen |
+| `python3 academy/tools/dialect.py tobias\|maisie\|insel` | Mundart der britischen Figuren und der Inselmundart prüfen |
+| `node academy/tools/names.js` | fest verdrahtete Ableitungen des Spielernamens finden |
 | `node academy/tools/dump.js <szene…>` | Code-Szene als lesbares Drehbuch |
 | `node academy/tools/flags.js <szene…>` | welche Flags eine Szene setzt/liest und wer sie sonst nutzt |
 | `python3 academy/tools/knowledge_report.py --char <id> [--day N] [--open]` | Wissenskatalog einer Figur |

@@ -92,7 +92,7 @@ Victoria ist genau, was sie sagt: eine Dame, die sich aus den Romanen ihrer vers
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 18 J. · f · CM · rare R203 · Deck „Pretty Things (a mishmash chosen for the art)“ · nicht romanceable
+**Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · CM · rare R203 · Deck „Pretty Things (a mishmash chosen for the art)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (23)
 

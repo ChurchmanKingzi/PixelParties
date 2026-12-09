@@ -94,7 +94,7 @@ Gideon ist neunzehn, trägt weiße Handschuhe und den Namen einer Firma, die es 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 19 J. · m · CP · spectral S5 · Deck „Guardians of the Treasure Cave (Guardian Beasts)“ · nicht romanceable
+**Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CP · spectral S5 · Deck „Guardians of the Treasure Cave (Guardian Beasts)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (24)
 

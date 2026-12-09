@@ -88,7 +88,7 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 20 J. · m · CP · commons B6 · Deck „Smash and Grab (Andras, with Sid)“ · nicht romanceable
+**Stammdaten (Bibel):** 20 J. · **männlich (he/him)** · CP · commons B6 · Deck „Smash and Grab (Andras, with Sid)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (18)
 

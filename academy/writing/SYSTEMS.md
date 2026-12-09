@@ -12,7 +12,7 @@ Keine eigenen Szenen (Daten/Helfer).
 
 ## `05-helpers.js`
 
-SCHREIBWEISE (Autor): Alle Texte in amerikanischer Schreibweise (color, apologize, center, gray, traveling, defense …), außer in der Rede der zwei britischen Ausnahmen Maisie („broad and northern“, „Me dad“) und Tobias (Saltgate: „you was“, „ain't“, „graft“; nie Maisies Wörter). Mundart prüfen: python3 tools/dialect.py tobias|maisie.
+SCHREIBWEISE (Autor): Alle Texte in amerikanischer Schreibweise (color, apologize, center, gray, traveling, defense …), außer in der Rede der zwei britischen Ausnahmen Maisie („broad and northern“, „Me dad“) und Tobias (Saltgate: „you was“, „ain't“, „graft“; nie Maisies Wörter). Dritte Ausnahme: Inselmundart (Silas, Abel, Hob, Jory, Finnian) nur in Satzbau und Wortwahl
 
 Keine eigenen Szenen (Daten/Helfer).
 

@@ -548,7 +548,7 @@ scene("umb_design_class", {
     ] },
     N("Then he goes round the room. At the crab he stops: \"Ah, a squatter!\" And [[freddie|the girl with the goggles]] looks as if somebody has finally understood her."),
     N("[[junho|A boy from Rare Hall]] volunteers his card, and Mr. Kaboom redesigns it on the napkin in front of everybody in four strokes. It's better, and the boy says so, stiffly."),
-    N("Somewhere in the middle he tells a story about Tarleinn at a waterfall on this very island, the water so loud they had to argue in hand signals. It's a good story."),
+    N("Somewhere in the middle he tells a story about Tarleinn at a waterfall very like the one up the trail, the water so loud they had to argue in hand signals. It's a good story."),
     N("At the back of the lab, without looking up, " + VIK + " draws the falls on the corner of his frame, three hundred meters from where Mr. Kaboom has just put them."),
     TO(HM("10:28")),
     SAY("chuck", "\"Homework: look at a card you love and ask it why. Not me. The card.\" The napkin goes back into the cardigan. \"Off you go. Mind the door, it bites.\""),

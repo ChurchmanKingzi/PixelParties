@@ -27,7 +27,7 @@ Rowan betritt am Donnerstagabend die umgeräumte Student Lounge. Je nach Uhrzeit
 Gemütlich-chaotisch, leise komisch (Leinwand, die schmollt); Bex trägt den frühen Teil mit Nachrichtensprecher-Schlagzeilen.
 
 ## Offene Fäden
-- Bex: „Two weeks, same time.“ — die nächste Movie Night ist ausdrücklich in zwei Wochen angekündigt (vgl. Bericht: Bibel legt movie_night_2 auf Tag 30).
+- Bex: „Two weeks, same time.“ — die nächste Movie Night ist ausdrücklich in zwei Wochen angekündigt (Bibel: movie_night_2 an Tag 25, zugleich Cas' Geburtstag; Cas sucht den Film aus).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

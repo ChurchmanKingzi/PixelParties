@@ -84,7 +84,7 @@
      "rox",
      "rana"
     ],
-    "gm": "Rowan's first games ever on a physical table in front of people (exam-kind duels; witnesses on the benches, Hana judging, Santángel watching the first one for four minutes and leaving). FORMAT: all 38 first-years play at once at the twenty tables of the two domes, three Swiss rounds across ALL dorms, twenty minutes on the clock; the next round is paired when the last table has finished. Rowan's deck is very fast, so he waits between rounds while slower tables finish; Rowan stays at the feature table in Dome 2 ('the Wildcard is measured where the judge can see him'), Zeynep stamps a slip after every round. No alphabetical order anywhere. ROUND 1 is always Rana Marika (they may have met; she is simply the name drawn) — she is repeating the year and takes it badly either way. ROUND 2 and 3: a Commons first-year with the same record — after a win over Rana Freya, Tobias or Fiona; after a loss Hedda, Trixie or Sammy; in round 3 at 2–0 Nathan or Baylee, at 1–1 Leona, Dmitri or Maisie, at 0–2 another of Hedda, Trixie, Sammy (the game prefers someone Rowan has not played that day). His reads are brilliant and his hands shake; let the player feel both. Ms. Kirishima registers the deck he plays as his ladder list for Season 1 (changes later at the council desk, afternoons, valid from the next morning). RESULT: a PROVISIONAL rank in the first-year block 107–144 (106 upper-year names + 38 first-years), printed on a card by Zeynep — 3–0: 108 (Georgie, also 3–0, has the better tiebreak at 107); 2–1: 112/116/120 (the later the loss, the better the tiebreak); 1–2: 126/130/134; 0–3: 143 (Victoria is 144). Prizes from the council tin: 3–0 two Booster Packs and a prismatic Gathering Storm; 2–1 one Booster Pack; 1–2 fifteen Smug Coins; 0–3 a rare Resuscitation Potion ('the joke is the council's, the rare is yours'). On Day 1 the split-flap board still shows only the 106 upper-year names, with blank rows at the bottom; the first-years go up the next morning (Day 2, 07:45) and ranked play counts from then. Losing is fine and expected. Rox notes the tremor and says nothing yet.",
+    "gm": "Rowan's first games ever on a physical table in front of people (exam-kind duels; witnesses on the benches, Hana judging, Santángel watching the first one for four minutes and leaving). FORMAT: all 38 first-years play at once at nineteen of the twenty tables of the two domes (one stays empty), three Swiss rounds across ALL dorms, twenty minutes on the clock; the next round is paired when the last table has finished. Rowan's deck is very fast, so he waits between rounds while slower tables finish; Rowan stays at the feature table in Dome 2 ('the Wildcard is measured where the judge can see him'), Zeynep stamps a slip after every round. No alphabetical order anywhere. ROUND 1 is always Rana Marika (they may have met; she is simply the name drawn) — she is repeating the year and takes it badly either way. ROUND 2 and 3: a Commons first-year with the same record — after a win over Rana Freya, Tobias or Fiona; after a loss Hedda, Trixie or Sammy; in round 3 at 2–0 Nathan or Baylee, at 1–1 Leona, Dmitri or Maisie, at 0–2 another of Hedda, Trixie, Sammy (the game prefers someone Rowan has not played that day). His reads are brilliant and his hands shake; let the player feel both. Ms. Kirishima registers the deck he plays as his ladder list for Season 1 (changes later at the council desk, afternoons, valid from the next morning). RESULT: a PROVISIONAL rank in the first-year block 107–144 (106 upper-year names + 38 first-years), printed on a card by Zeynep — 3–0: 108 (Georgie, also 3–0, has the better tiebreak at 107); 2–1: 112/116/120 (the later the loss, the better the tiebreak); 1–2: 126/130/134; 0–3: 143 (Victoria is 144). Prizes from the council tin: 3–0 two Booster Packs and a prismatic Gathering Storm; 2–1 one Booster Pack; 1–2 fifteen Smug Coins; 0–3 a rare Resuscitation Potion ('the joke is the council's, the rare is yours'). On Day 1 the split-flap board still shows only the 106 upper-year names, with blank rows at the bottom; the first-years go up the next morning (Day 2, 07:45) and ranked play counts from then. Losing is fine and expected. Rox notes the tremor and says nothing yet.",
     "kind": "duel"
    },
    {
@@ -837,7 +837,7 @@
      "pippa",
      "vivienne"
     ],
-    "gm": "Bex is first with it: eyewitness calls, Pippa's star-trail plate with a green streak across it, a rumor of 'a crater'. The staff line by evening is 'a meteorological event; nothing to worry about'. Bex wants someone to go up and look. If Rowan was on the boardwalk he is a witness she wants on air.",
+    "gm": "Bex is first with it: eyewitness calls, Pippa's second star-trail plate (exposed on the beach in the night of Day 26) with a green streak across it, a rumor of 'a crater'. The staff line by evening is 'a meteorological event; nothing to worry about'. Bex wants someone to go up and look. If Rowan was on the boardwalk he is a witness she wants on air.",
     "kind": "social"
    },
    {
@@ -892,12 +892,30 @@
    },
    {
     "id": "movie_night_2",
-    "day": 30,
+    "day": 25,
     "slot": "Evening",
     "place": "student_lounge",
-    "title": "Movie Night",
-    "public": "Student lounge. Tonight, by popular demand: a flying-saucer double bill. Seats 19:00, first film 19:20, second film 20:40, out by 22:00.",
-    "visibleFrom": 25,
+    "title": "Movie Night: Cas's birthday pick",
+    "public": "Student lounge, after Cas's surprise in the studio. Cas's birthday, so Cas picks the film. Seats 20:15, film 20:30, out by 22:30. Bring a cushion and your loudest voice.",
+    "visibleFrom": 18,
+    "who": [
+     "cas",
+     "rafa",
+     "bex",
+     "marit",
+     "nathan"
+    ],
+    "gm": "Movie Night falls on Cas's birthday (every other Thursday since Day 11; Bex said 'two weeks, same time'), so Cas picks the film and the evening becomes his big party. He picks an old championship final, the grainy broadcast with the famous commentary, and turns the sound DOWN so he can do it himself, word for word, a half-second ahead of the tape. The lounge joins in on the catchphrases by the second half. Rafa brings the rest of the cake; Marit hangs a banner. A small present or simply being there is worth real affection. Act 1 planning only: the last ordinary night before the bang (Day 26). Nobody is singled out.",
+    "kind": "social"
+   },
+   {
+    "id": "movie_night_bex",
+    "day": 39,
+    "slot": "Evening",
+    "place": "student_lounge",
+    "title": "Movie Night: Bex's birthday pick",
+    "public": "Student lounge, straight after Bex's birthday show. Her birthday, her pick: a flying-saucer double bill. Seats 20:15, first film 20:30, second film 21:45, out by 23:00.",
+    "visibleFrom": 32,
     "who": [
      "marit",
      "bex",
@@ -905,7 +923,7 @@
      "nathan",
      "baylee"
     ],
-    "gm": "The school is still treating the bang as a joke. '{H}' comes along, watches the invasion film with complete attention, laughs half a second after everyone else every time, and afterwards says quietly that the visitors in it were 'very rude: they did not ask what the rules were'.",
+    "gm": "Bex's birthday, so Bex picks (Movie Night is every other Thursday; a birthday on the night means the birthday person chooses): a flying-saucer double bill, and nearly two weeks after the bang the school is still treating it as a joke. '{H}' comes along, watches the invasion film with complete attention, laughs half a second after everyone else every time, and afterwards says quietly that the visitors in it were 'very rude: they did not ask what the rules were'.",
     "kind": "social",
     "hostWho": "add"
    },
@@ -1120,7 +1138,7 @@
      "nathan",
      "silas"
     ],
-    "gm": "STAGING ONLY, NOT A FIXED DATE (canon v2: plot.GUEST.firstVictims, occasion, pace). Brant is the default first victim; the day depends on when a real conflict between him and '{H}' arises in play (an insult, a shove, a threat, a challenge offered). Day 40 is only where this entry sits on the calendar: if the conflict has not happened, nothing happens today; skip entirely if Brant never quarrels with it or was kept from it. When it happens: at dawn Silas finds Brant in Trial Dome 3, upright in the chair, eyes open, chain on, breathing, knowing nothing. The emergency toll rings from the clock tower for the first time; an ambulance cart crosses the Quad during first period. By Midday the word is 'seizure'. For a player who gets close before or after the dome is taped: the score clock stopped at the end of a finished game; the last board still on the table; the cards he extorted stacked neatly on the far side, sorted by owner; one after-hours entry in tidy handwriting on the booking sheet, the stake written out plainly and blacked out by lunch. Camille opens Ward B. The public quarrel between Brant and {H} was the evening before, in the cafeteria by default. If Rowan is not near, he hears the bell and the rumor at lunch.",
+    "gm": "STAGING ONLY, NOT A FIXED DATE (canon v2: plot.GUEST.firstVictims, occasion, pace). Brant is the default first victim; the day depends on when a real conflict between him and '{H}' arises in play (an insult, a shove, a threat, a challenge offered). Day 40 is only where this entry sits on the calendar: if the conflict has not happened, nothing happens today; skip entirely if Brant never quarrels with it or was kept from it. When it happens: at dawn Silas finds Brant in Trial Dome 2, upright in the chair, eyes open, chain on, breathing, knowing nothing. The emergency toll rings from the clock tower for the first time; an ambulance cart crosses the Quad during first period. By Midday the word is 'seizure'. For a player who gets close before or after the dome is taped: the score clock stopped at the end of a finished game; the last board still on the table; the cards he extorted stacked neatly on the far side, sorted by owner; one after-hours entry in tidy handwriting on the booking sheet, the stake written out plainly and blacked out by lunch. Camille opens Ward B. The public quarrel between Brant and {H} was the evening before, in the cafeteria by default. If Rowan is not near, he hears the bell and the rumor at lunch.",
     "kind": "story",
     "hostWho": "add"
    },
@@ -1962,7 +1980,7 @@
     "days": 3,
     "place": "trial_dome",
     "title": "Promotion Duels",
-    "public": "Three days of Promotion Duels in the Trial Domes and the Great Arena (Dome 3 remains closed). Dorm places are won and lost: Promotion Duels for Competitive Play, Design Trials for Game Design (Design Lab, Day 89; both cards on the Arena stage, Day 91), and the Crew Assessment for Auxiliary, who run the whole week under assessors. Cast live by first-year Auxiliary students on the commentary track. Days 89–90 at the Domes: 08:30/09:00 check-in and deck check, sessions 09:30–12:30 and 13:30–16:30, results signed 16:30. Day 91 in the Great Arena: doors 10:00, duels from 10:30 and 14:00, register closed 16:30. Players, witnesses and crew are excused from Friday’s classes.",
+    "public": "Three days of Promotion Duels in the Trial Domes and the Great Arena (Dome 2 remains closed). Dorm places are won and lost: Promotion Duels for Competitive Play, Design Trials for Game Design (Design Lab, Day 89; both cards on the Arena stage, Day 91), and the Crew Assessment for Auxiliary, who run the whole week under assessors. Cast live by first-year Auxiliary students on the commentary track. Days 89–90 at the Domes: 08:30/09:00 check-in and deck check, sessions 09:30–12:30 and 13:30–16:30, results signed 16:30. Day 91 in the Great Arena: doors 10:00, duels from 10:30 and 14:00, register closed 16:30. Players, witnesses and crew are excused from Friday’s classes.",
     "visibleFrom": 1,
     "who": [
      "hana",
@@ -3841,7 +3859,7 @@
      "dur": 30,
      "place": "ferry_lounge",
      "title": "The lounge: the game at the brass-rimmed table",
-     "gm": "Hook h_ferry_table comes to its decision NOW, with or without Rowan. If he is at the table and in the middle of it, this is simply that scene reaching its game: Gideon [gideon] states his terms one last time and whoever has the seat plays. If Rowan has kept out or is elsewhere on the ship: Inya [inya] takes the wager, attacks first into the counter-swing and loses (@result gideon inya gideon); a roar comes up the lounge stair, Tomi [tomi] pays out his book and Nathan reports it at full volume. If the matter was already settled, only the paying-out remains. The table is then free for anyone. @clock about 25 for a game Rowan watches.",
+     "gm": "Hook h_ferry_table comes to its decision NOW, with or without Rowan. If he is at the table and in the middle of it, this is simply that scene reaching its game: Gideon [gideon] states his terms one last time and whoever has the seat plays. If Rowan has kept out or is elsewhere on the ship: Gideon [gideon] will not play a gray collar for nothing and nobody else sits down; by five past ten he squares his deck, puts it away and shuts the table without a game (flag ferry_table_denied). Inya [inya] stands at the end of it until the benches are empty; Tomi [tomi] voids his book and pays every coin back, and Nathan reports it at full volume. If the matter was already settled, only the paying-out remains. The table is then free for anyone. @clock about 25 for a game Rowan watches.",
      "ev": "arrival",
      "when": {
       "notFlags": [
@@ -3895,7 +3913,7 @@
      "place": "trial_dome",
      "ev": "placement_duel",
      "title": "Placement Duels at the Trial Domes (three rounds)",
-     "gm": "All 38 first-years are called at half past one and play at the same time: twenty tables in the two Trial Domes, three Swiss rounds across all dorms, twenty minutes on the clock. Rowan's deck is very fast, so he finishes early every round and has to wait for the slower tables; in those waits he walks the domes and the lawn, watches games, talks standings, finds things, and people come up to him. Tables empty one by one as games end; the next round is paired when the last table is done. Rank cards are handed out after round three, around four (details: calendar entry 'Placement Duels')."
+     "gm": "All 38 first-years are called at half past one and play at the same time: nineteen of the twenty tables in the two Trial Domes (one stays empty), three Swiss rounds across all dorms, twenty minutes on the clock. Rowan's deck is very fast, so he finishes early every round and has to wait for the slower tables; in those waits he walks the domes and the lawn, watches games, talks standings, finds things, and people come up to him. Tables empty one by one as games end; the next round is paired when the last table is done. Rank cards are handed out after round three, around four (details: calendar entry 'Placement Duels')."
     },
     {
      "id": "d1_supper",
@@ -5219,8 +5237,35 @@
      "dur": 30,
      "place": "broadcast_studio",
      "title": "Cake on the news desk",
-     "gm": "Paper plates on the news desk. Without the microphone Cas is quieter than anyone expected and thanks people one at a time, by name, as if reading credits. A small present or simply having remembered is worth real affection. The party is over when the cake is; Bex wants her studio back by half past eight. @did Cas's birthday over. @clock 15.",
+     "gm": "Paper plates on the news desk. Without the microphone Cas is quieter than anyone expected and thanks people one at a time, by name, as if reading credits. A small present or simply having remembered is worth real affection. Bex wants her studio back by eight; the party moves on to the lounge, because it is Movie Night and the birthday boy picks. @did Cas's birthday over. @clock 15.",
      "ev": "bday_cas"
+    },
+    {
+     "id": "m2_seats",
+     "at": "20:15",
+     "dur": 15,
+     "place": "student_lounge",
+     "title": "Movie Night: Cas's pick",
+     "gm": "The whole party moves to the lounge. Marit has hung a banner (HAPPY BIRTHDAY, ABERNATHY, one letter per sheet, one sheet upside down); Bex threads the projector; Rafa carries the rest of the cake like a trophy. Cas announces his pick in full broadcast voice: an old championship final, the grainy one with the famous commentary. Whoever sits next to Rowan is his to choose. @clock 10.",
+     "ev": "movie_night_2"
+    },
+    {
+     "id": "m2_film",
+     "at": "20:30",
+     "dur": 110,
+     "place": "student_lounge",
+     "title": "Cas commentates the final, half a second ahead of the tape",
+     "gm": "Cas turns the sound down and does the commentary himself, word for word, a half-second ahead of the recording. By the second half the room shouts the catchphrases with him. ONE answer for the film: the dark, the chanting, and whatever passes between Rowan and the person beside him. @clock 100.",
+     "ev": "movie_night_2"
+    },
+    {
+     "id": "m2_out",
+     "at": "22:20",
+     "dur": 15,
+     "place": "student_lounge",
+     "title": "Lights up; Cas thanks the room like credits",
+     "gm": "Lights. Cas, without the microphone, thanks people one at a time, by name, as if reading credits, and gets Rowan's name right on the first try. Cushions back, crumbs everywhere. Do not make anything of it being the last ordinary night: nobody knows. @did movie night over. @clock 15.",
+     "ev": "movie_night_2"
     }
    ],
    "26": [
@@ -5355,7 +5400,7 @@
      "dur": 20,
      "place": "broadcast_studio",
      "title": "On air: a photograph from the observatory",
-     "gm": "Pippa [pippa] brings in the star-trail plate she exposed over the north ridge and it goes up on the screen: the curved trails — and one green streak straight across them. Bex says the word 'crater' on air, as a rumor, and asks who is going up to look; by evening she will have footage. Pippa keeps looking at the plate after the camera has left it. @clock 10.",
+     "gm": "Pippa [pippa] brings in her SECOND star-trail plate — not the one from the stargazing night (Day 24, that one shows only the lamp on the ridge, umb_plate), but one she left exposing on a tripod on the beach on the night of Day 26 because the sky was clear (planning only; in Act 1 the tripod is ordinary, no omen) — and it goes up on the screen: the curved trails — and one green streak straight across them. Bex says the word 'crater' on air, as a rumor, and asks who is going up to look; by evening she will have footage. Pippa keeps looking at the plate after the camera has left it. @clock 10.",
      "ev": "top_deck_special"
     },
     {
@@ -5460,44 +5505,6 @@
      "title": "Dusk: the chain goes on",
      "gm": "At dusk the day watch packs up the trestle and Silas hangs the chain across the bridge head and snaps the padlock. He stands a moment looking over the ravine, then limps down with the lantern. Tape by day, a chain by night: that is the cordon (canon, Day 29). Anyone watching from the trees learns when the watch changes. @clock 5.",
      "ev": "north_slope_closed"
-    }
-   ],
-   "30": [
-    {
-     "id": "m2_seats",
-     "at": "19:00",
-     "dur": 20,
-     "place": "student_lounge",
-     "title": "Movie Night: a flying-saucer double bill",
-     "gm": "By popular demand, four days after the bang: the school is still treating it as a joke. Marit [marit] has cut paper saucers and hung them from the lamp; Bex [bex] threads the projector. The Commons come as a block — Inya [inya], {H=baylee?{O} [{O:id}]|Baylee [baylee]}, and '{H}' [{H:id}], who has brought {H:his} own cushion and sets it down with care. He will sit wherever Rowan sits unless Rowan arranges otherwise; who is on Rowan's OTHER side is his to choose. @clock 5–10.",
-     "ev": "movie_night_2"
-    },
-    {
-     "id": "m2_first",
-     "at": "19:20",
-     "dur": 75,
-     "place": "student_lounge",
-     "title": "First feature: the invasion film",
-     "gm": "Saucers on wires, a town hall, a scientist nobody listens to. The room heckles happily. '{H}' watches the invasion with complete attention and laughs at every joke exactly half a second after everyone else. ONE answer for the film: the dark, the heckling, that half-second, and whatever passes between Rowan and the person on his other side. {H=baylee?Nathan, who talks through every film, has not said a word since the titles.|Baylee watches {H} more than the screen and says nothing.} @clock 70.",
-     "ev": "movie_night_2"
-    },
-    {
-     "id": "m2_second",
-     "at": "20:40",
-     "dur": 60,
-     "place": "student_lounge",
-     "title": "Second feature",
-     "gm": "Reel change, popcorn, half the room leaves and the rest spread out on the cushions. The second film is shorter and worse and nobody minds. A quieter hour: the scene in the dark belongs to Rowan and whoever stayed beside him. '{H}' does not fidget, does not comment and does not look away from the screen once. ONE answer, ending on the lights. @clock 55.",
-     "ev": "movie_night_2"
-    },
-    {
-     "id": "m2_out",
-     "at": "21:40",
-     "dur": 20,
-     "place": "student_lounge",
-     "title": "Lights up; the walk back to the cove",
-     "gm": "Cushions back, paper saucers taken as souvenirs. On the path down to the cove '{H}' says quietly, as a considered opinion, that the visitors in the film were 'very rude: they did not ask what the rules were'. {H=nathan?Inya laughs, because it is a {H} thing to say. It is almost a {H} thing to say.|Inya laughs, because it is the kind of thing {H} says. It is almost the kind of thing {H} says.} Do not underline it. @did movie night over. @clock 15.",
-     "ev": "movie_night_2"
     }
    ],
    "31": [
@@ -5957,6 +5964,42 @@
      "title": "Off air",
      "gm": "Cake on the mixing desk, which is forbidden. Off air Bex is tired, pleased and already planning Friday's rundown on the back of a paper plate. A good half hour to be one of the people winding cable with her. Let it be simply a nice evening at the studio. @did Bex's birthday show over. @clock 10–20.",
      "ev": "bday_bex"
+    },
+    {
+     "id": "mb_seats",
+     "at": "20:15",
+     "dur": 20,
+     "place": "student_lounge",
+     "title": "Movie Night: a flying-saucer double bill",
+     "gm": "Bex's birthday pick, nearly two weeks after the bang: the school is still treating it as a joke. Marit [marit] has cut paper saucers and hung them from the lamp; Bex [bex] threads the projector. The Commons come as a block — Inya [inya], {H=baylee?{O} [{O:id}]|Baylee [baylee]}, and '{H}' [{H:id}], who has brought {H:his} own cushion and sets it down with care. He will sit wherever Rowan sits unless Rowan arranges otherwise; who is on Rowan's OTHER side is his to choose. @clock 5–10.",
+     "ev": "movie_night_bex"
+    },
+    {
+     "id": "mb_first",
+     "at": "20:30",
+     "dur": 75,
+     "place": "student_lounge",
+     "title": "First feature: the invasion film",
+     "gm": "Saucers on wires, a town hall, a scientist nobody listens to. The room heckles happily. '{H}' watches the invasion with complete attention and laughs at every joke exactly half a second after everyone else. ONE answer for the film: the dark, the heckling, that half-second, and whatever passes between Rowan and the person on his other side. {H=baylee?Nathan, who talks through every film, has not said a word since the titles.|Baylee watches {H} more than the screen and says nothing.} @clock 70.",
+     "ev": "movie_night_bex"
+    },
+    {
+     "id": "mb_second",
+     "at": "21:45",
+     "dur": 60,
+     "place": "student_lounge",
+     "title": "Second feature",
+     "gm": "Reel change, popcorn, half the room leaves and the rest spread out on the cushions. The second film is shorter and worse and nobody minds. A quieter hour: the scene in the dark belongs to Rowan and whoever stayed beside him. '{H}' does not fidget, does not comment and does not look away from the screen once. ONE answer, ending on the lights. @clock 55.",
+     "ev": "movie_night_bex"
+    },
+    {
+     "id": "mb_out",
+     "at": "22:45",
+     "dur": 20,
+     "place": "student_lounge",
+     "title": "Lights up; the walk back to the cove",
+     "gm": "Cushions back, paper saucers taken as souvenirs. On the path down to the cove '{H}' says quietly, as a considered opinion, that the visitors in the film were 'very rude: they did not ask what the rules were'. {H=nathan?Inya laughs, because it is a {H} thing to say. It is almost a {H} thing to say.|Inya laughs, because it is the kind of thing {H} says. It is almost the kind of thing {H} says.} Do not underline it. @did movie night over. @clock 15.",
+     "ev": "movie_night_bex"
     }
    ],
    "40": [
@@ -5966,7 +6009,7 @@
      "dur": 15,
      "place": null,
      "title": "The tower bell, out of turn",
-     "gm": "Play-dependent (GUEST.pace, GUEST.firstVictims): this is only the DEFAULT placement of the first assimilation, Brant Kessler's. Stage it only if Brant has had his conflict with {H} and lost a formal Charter Duel to it in the night; if play brought that duel on another night, stage this cluster on the morning after it instead, and if no conflict has arisen yet, skip it. Wherever Rowan is: the clock-tower bell — not the hour but a slow single toll that does not stop, which no first-year has heard before. Upper-years know it: the emergency toll. Windows open along the row; Odalys [odalys] stands on the kitchen porch with a dishcloth in her hand, not moving. Nobody knows anything yet. (At dawn Silas found Brant Kessler in Trial Dome 3; that is not known to anyone on the row.) One answer. @clock 5.",
+     "gm": "Play-dependent (GUEST.pace, GUEST.firstVictims): this is only the DEFAULT placement of the first assimilation, Brant Kessler's. Stage it only if Brant has had his conflict with {H} and lost a formal Charter Duel to it in the night; if play brought that duel on another night, stage this cluster on the morning after it instead, and if no conflict has arisen yet, skip it. Wherever Rowan is: the clock-tower bell — not the hour but a slow single toll that does not stop, which no first-year has heard before. Upper-years know it: the emergency toll. Windows open along the row; Odalys [odalys] stands on the kitchen porch with a dishcloth in her hand, not moving. Nobody knows anything yet. (At dawn Silas found Brant Kessler in Trial Dome 2; that is not known to anyone on the row.) One answer. @clock 5.",
      "ev": "incident_1",
      "when": {
       "notFlags": [
@@ -5979,7 +6022,7 @@
      "at": "07:30",
      "dur": 60,
      "place": "trial_dome",
-     "title": "Trial Dome 3",
+     "title": "Trial Dome 2",
      "gm": "For a player who goes there before it is taped at about half past eight: Silas [silas] at the door, gray in the face; Ms. Kirishima [hana] and Nurse Camille [camille] inside; Bex [bex] already there with a camera, being moved back. Brant [brant] is upright in the chair, eyes open, chain on, breathing, nobody home. A finished game still laid out on the table, both decks squared; the room as cold as a cellar; ONE after-hours entry in tidy handwriting on the booking sheet. A glimpse only — then the Chancellor [vicar] arrives and the corridor is cleared. @clock 5–10.",
      "ev": "incident_1",
      "when": {
@@ -5995,7 +6038,7 @@
      "dur": 15,
      "place": null,
      "title": "An ambulance cart crosses the Quad",
-     "gm": "During first period, seen from classroom windows: the infirmary's cart crossing the Quad at a walk, a blanketed shape sitting upright on it, Camille beside it with one hand on its shoulder. Every lecturer on campus stops for a moment and then goes on. Dome 3 is taped shut 'for recalibration'. Camille opens Ward B. If Rowan is in class he sees it from his seat; the lesson continues. One answer. @clock 5.",
+     "gm": "During first period, seen from classroom windows: the infirmary's cart crossing the Quad at a walk, a blanketed shape sitting upright on it, Camille beside it with one hand on its shoulder. Every lecturer on campus stops for a moment and then goes on. Dome 2 is taped shut 'for recalibration'. Camille opens Ward B. If Rowan is in class he sees it from his seat; the lesson continues. One answer. @clock 5.",
      "ev": "incident_1",
      "when": {
       "notFlags": [
@@ -6009,7 +6052,7 @@
      "dur": 30,
      "place": null,
      "title": "Lunch",
-     "gm": "Wherever Rowan eats: by lunch the word is 'seizure', and everybody has it from somebody reliable. The ante column of the Dome 3 booking sheet has been blacked out; Bex has been told, by name, what she may not broadcast, and sits with her camera in her lap. Brant's two hangers-on eat alone. '{H}' [{H:id}], if Rowan eats where {H:he} does, says mildly: 'He accepted the stake. It has been paid.' Nobody hears it as anything but {H} being {H}. Do not underline it. @clock 10 an answer.",
+     "gm": "Wherever Rowan eats: by lunch the word is 'seizure', and everybody has it from somebody reliable. The ante column of the Dome 2 booking sheet has been blacked out; Bex has been told, by name, what she may not broadcast, and sits with her camera in her lap. Brant's two hangers-on eat alone. '{H}' [{H:id}], if Rowan eats where {H:he} does, says mildly: 'He accepted the stake. It has been paid.' Nobody hears it as anything but {H} being {H}. Do not underline it. @clock 10 an answer.",
      "ev": "incident_1",
      "when": {
       "notFlags": [
@@ -7805,7 +7848,7 @@
      "place": "trial_dome",
      "ev": "promotion_duels",
      "title": "Promotion Duels, day one: check-in and deck check",
-     "gm": "In place of today's classes for everyone playing or working (a sanctioned absence). At a table before the Trial Domes Noor [noor] ticks names against the filings and Ms. Kirishima [hana] checks every deck against its registered list, card by card. The order of play for all three days is pinned up: Domes 1, 2 and 4 today and tomorrow, the Great Arena on Sunday; Dome 3 remains closed and taped. First-year Auxiliary students test microphones under Bex's [bex] eye. If Rowan filed, his duel is listed for tomorrow, 10:30, Dome 1. @clock 15–20."
+     "gm": "In place of today's classes for everyone playing or working (a sanctioned absence). At a table before the Trial Domes Noor [noor] ticks names against the filings and Ms. Kirishima [hana] checks every deck against its registered list, card by card. The order of play for all three days is pinned up: Domes 1, 2 and 4 today and tomorrow, the Great Arena on Sunday; Dome 2 remains closed and taped. First-year Auxiliary students test microphones under Bex's [bex] eye. If Rowan filed, his duel is listed for tomorrow, 10:30, Dome 1. @clock 15–20."
     },
     {
      "id": "e89_open",
@@ -8080,7 +8123,7 @@
      "place": "trial_dome",
      "ev": "finals_1",
      "title": "Final: Table Practicum — the call list",
-     "gm": "At the Trial Domes Coach Rox [rox] reads the call list and the draw. Each candidate plays one duel in a dome before a three-person staff panel — today Rox, Ms. Kirishima [hana] and Santángel — who mark procedure and composure, not only the result. Dome 3 is taped off; nobody looks at it. Rowan is told his opponent and his time. @clock 10–15."
+     "gm": "At the Trial Domes Coach Rox [rox] reads the call list and the draw. Each candidate plays one duel in a dome before a three-person staff panel — today Rox, Ms. Kirishima [hana] and Santángel — who mark procedure and composure, not only the result. Dome 2 is taped off; nobody looks at it. Rowan is told his opponent and his time. @clock 10–15."
     },
     {
      "id": "e96_practicum",
@@ -14703,7 +14746,7 @@
       "how": "Only if you are a real Friend before the end of September."
      }
     ],
-    "secret": "{H=nathan?THE REAL NATHAN (Days 1–26). |}Third of four sons of a Brinehaven plumber, Sal Whisper, and a dental receptionist, Angie. Dyslexic, undiagnosed until fourteen, called thick by teachers and by two of his brothers. He made a virtue of the one thing he had: he would never lie, never pretend, never be the kid who smiled and said nothing. He got into the Academy on a regional War Counselors run that surprised everyone including him, and he is so proud he cannot stop talking. He is not clever and he is never malicious; every wound he deals is an accident and he feels terrible when it is explained to him, slowly. He likes Rowan enormously and immediately ('my roommate's top ten on the ladder, he's basically famous, he's also broke, it's fine') and without knowing it he is the first person on the island to treat Rowan's poverty as simply a fact rather than a shame. He stood up to Brant Kessler in week two for squeezing cards out of Tomi's customers — loudly, publicly, got his own rares taken for it, and was planning to 'handle it'. He is a devoted listener of Bex Calloway's show and has never seen her face. Private joke: his evidence notebook is titled 'STUFF THEY DON'T WANT ME TO KNOW (ME SPECIFICALLY)'.\nThe GM's job in Days 1–26 is to make the player find him annoying and then, against their will, fond of him — at least one moment of clumsy, real kindness (he gives Rowan his spare sleeves; he tells a sneering Spectral kid that Rowan 'could beat you with a phone'){H=nathan? — so that it lands later, when he is no longer the one behind his own face|}.",
+    "secret": "{H=nathan?THE REAL NATHAN (Days 1–26). |}Third of four sons of a Brinehaven plumber, Ethan Whisper, and a dental receptionist, Angie. Dyslexic, undiagnosed until fourteen, called thick by teachers and by two of his brothers. He made a virtue of the one thing he had: he would never lie, never pretend, never be the kid who smiled and said nothing. He got into the Academy on a regional War Counselors run that surprised everyone including him, and he is so proud he cannot stop talking. He is not clever and he is never malicious; every wound he deals is an accident and he feels terrible when it is explained to him, slowly. He likes Rowan enormously and immediately ('my roommate's top ten on the ladder, he's basically famous, he's also broke, it's fine') and without knowing it he is the first person on the island to treat Rowan's poverty as simply a fact rather than a shame. He stood up to Brant Kessler in week two for squeezing cards out of Tomi's customers — loudly, publicly, got his own rares taken for it, and was planning to 'handle it'. He is a devoted listener of Bex Calloway's show and has never seen her face. Private joke: his evidence notebook is titled 'STUFF THEY DON'T WANT ME TO KNOW (ME SPECIFICALLY)'.\nThe GM's job in Days 1–26 is to make the player find him annoying and then, against their will, fond of him — at least one moment of clumsy, real kindness (he gives Rowan his spare sleeves; he tells a sneering Spectral kid that Rowan 'could beat you with a phone'){H=nathan? — so that it lands later, when he is no longer the one behind his own face|}.",
     "wants": "To prove he is not the dumb one.",
     "fears": "Being laughed at for something he cannot help.",
     "crush": null,
@@ -17218,7 +17261,7 @@
       "how": "He says it loudly at the trial dome, more than once; Pippa has a photograph of the flagpole."
      }
     ],
-    "secret": "Brant arrived two years ago as a scared, pudgy Commons first-year from a dead steel town and was stripped of his best cards in week three by a fourth-year who has since graduated. He learned the wrong lesson thoroughly. He promoted to Rare by grinding, shaved his head, bought the chain's twin to the one his brother Kyle wore (Kyle is doing four years in a correctional facility; Brant tells people he is 'in logistics'), and became the thing that had frightened him. He is not a mastermind: he bullies down, cringes up, and does small errands for Gideon Pryce — who holds two of his IOUs and once paid a fine for him — without knowing who Gideon answers to. He takes a weekly page from Tomi's binder. Mama Odalys still sets a plate for him some Sundays and he still, sometimes, comes; it is the only place he does not perform. Contradiction: he is at his most vicious toward kids who remind him of himself. He is not beyond reaching before the Visitor takes him, but it takes someone beating him fairly in public and then not humiliating him.\nTHE FIRST VICTIM (canon v2: Brant falls first by default; the day depends on play). Some evening early in Act 2 Brant, shaking down a first-year (by default Trixie Hollis), quarrels with '{H}' in public: a shove, a threat. '{H}' says, quietly: 'Brant Kessler, I challenge you under the Charter. I play for your memories.' Brant says 'my what?', laughs, and says fine. They agree on Trial Dome 3 that night; the first-year heard every word (clue). Silas finds him at dawn, sitting upright at the table with the lost game laid out — and on the opponent's side every card he ever extorted, stacked and labeled by owner. The chair opposite him is cold. The school says seizure. Taken, he lies awake and breathing and knows nothing: not his name, not his mother. His mother arrives on the next ferry and sits in ward B for a week holding a hand that does not know hers; his hangers-on are thrown out of the card shop days later trying to sell 'his collection'; Mama Odalys visits on Sundays with a plate nobody eats. If someone challenges the Visitor for Brant's memories and wins, he wakes within the hour and remembers everything, the duel included — and what he is like afterwards is OPEN (to be designed with the later acts).",
+    "secret": "Brant arrived two years ago as a scared, pudgy Commons first-year from a dead steel town and was stripped of his best cards in week three by a fourth-year who has since graduated. He learned the wrong lesson thoroughly. He promoted to Rare by grinding, shaved his head, bought the chain's twin to the one his brother Kyle wore (Kyle is doing four years in a correctional facility; Brant tells people he is 'in logistics'), and became the thing that had frightened him. He is not a mastermind: he bullies down, cringes up, and does small errands for Gideon Pryce — who holds two of his IOUs and once paid a fine for him — without knowing who Gideon answers to. He takes a weekly page from Tomi's binder. Mama Odalys still sets a plate for him some Sundays and he still, sometimes, comes; it is the only place he does not perform. Contradiction: he is at his most vicious toward kids who remind him of himself. He is not beyond reaching before the Visitor takes him, but it takes someone beating him fairly in public and then not humiliating him.\nTHE FIRST VICTIM (canon v2: Brant falls first by default; the day depends on play). Some evening early in Act 2 Brant, shaking down a first-year (by default Trixie Hollis), quarrels with '{H}' in public: a shove, a threat. '{H}' says, quietly: 'Brant Kessler, I challenge you under the Charter. I play for your memories.' Brant says 'my what?', laughs, and says fine. They agree on Trial Dome 2 that night; the first-year heard every word (clue). Silas finds him at dawn, sitting upright at the table with the lost game laid out — and on the opponent's side every card he ever extorted, stacked and labeled by owner. The chair opposite him is cold. The school says seizure. Taken, he lies awake and breathing and knows nothing: not his name, not his mother. His mother arrives on the next ferry and sits in ward B for a week holding a hand that does not know hers; his hangers-on are thrown out of the card shop days later trying to sell 'his collection'; Mama Odalys visits on Sundays with a plate nobody eats. If someone challenges the Visitor for Brant's memories and wins, he wakes within the hour and remembers everything, the duel included — and what he is like afterwards is OPEN (to be designed with the later acts).",
     "wants": "To never be the one who gets taken from again.",
     "fears": "Being that first-year again, with everyone watching.",
     "crush": null,
@@ -20233,7 +20276,7 @@
       "how": "Dating stage, outside the classroom."
      }
     ],
-    "secret": "Hana Kirishima was a child of the circuit: pro at fifteen, world number four at eighteen, a face on posters. At nineteen a repetitive-strain injury turned into nerve damage in her right wrist; two surgeries; she can shuffle for perhaps twenty minutes before her hand goes numb, and a best-of-five is beyond her. The sponsors were gone within a season. She spent three years judging small events and finishing a degree by correspondence; then the Academy offered a teaching post and she took it the way one takes a lifeboat. She is three to five years older than her students and has to be twice as strict to be taken seriously, so she is; the pencil skirt and the surnames are a uniform. Wound: she was a prodigy and then, overnight, an anecdote, and her parents — who managed her career — have not known what to say to her since. Contradiction: she teaches that a penalty is 'the game telling the truth' and cannot bear to hear the truth about her own hand, which is that with therapy she could probably play short formats again and is too afraid of being mediocre to try. She protects Georgie because she knows exactly what happens to girls like that when the results stop. Friday wine with Vivienne and Camille is her entire social life. Private joke: she keeps a penalty log on herself ('Kirishima, H. — Failure to maintain game state: ate cereal for dinner').\nRoute: slow, and against regulations. Teacher–student relationships are forbidden under staff code 7.2: discovery means her dismissal and a disciplinary mark (possibly expulsion hearing) for him. She knows this better than anyone and it is the rulebook she lives by. The route begins as mentorship (extra judging practice; she notices his stage fright because she recognizes the hands), becomes a friendship she tells herself is allowed, and she will not cross the line for a long time — he must be patient, discreet and must never pressure her. When she does cross it she is terrified and happier than she has been in five years. Secrecy is part of every scene: locked classroom, the long way round, no looks in class; Bex sniffing; Vivienne guessing first and covering for her; Santángel or Octavia as real threats; a possible formal hearing in Term 2 where what Rowan says matters. Consequences must be real.\nPlot: as the Academy's senior judge she is the one who signs the incident log the morning Brant is found in Trial Dome 3 (the Visitor's first victim; the day depends on play), and she sees what no report says: a legal Charter Duel between Kessler and {H:last} was booked and logged that night, and the stake stands in the log in plain words: 'memories'. Nobody who filed it took it literally. She shows the log only to a scorekeeper she trusts. She understands procedure better than anyone but Noor and realizes the Assimilated all LOST LEGALLY. That horrifies her precisely: the rules she serves are the weapon. Later she can be asked to do the thing she has avoided for five years — sit at a table again. (As a judge she can also formally require '{H}' to state for the record who {H:he} is, which it will not do, because it never lies for the record, and that exposes it (see GUEST.hostChange); and in an empty dome, left-handed, for one game, she is still frightening.)",
+    "secret": "Hana Kirishima was a child of the circuit: pro at fifteen, world number four at eighteen, a face on posters. At nineteen a repetitive-strain injury turned into nerve damage in her right wrist; two surgeries; she can shuffle for perhaps twenty minutes before her hand goes numb, and a best-of-five is beyond her. The sponsors were gone within a season. She spent three years judging small events and finishing a degree by correspondence; then the Academy offered a teaching post and she took it the way one takes a lifeboat. She is three to five years older than her students and has to be twice as strict to be taken seriously, so she is; the pencil skirt and the surnames are a uniform. Wound: she was a prodigy and then, overnight, an anecdote, and her parents — who managed her career — have not known what to say to her since. Contradiction: she teaches that a penalty is 'the game telling the truth' and cannot bear to hear the truth about her own hand, which is that with therapy she could probably play short formats again and is too afraid of being mediocre to try. She protects Georgie because she knows exactly what happens to girls like that when the results stop. Friday wine with Vivienne and Camille is her entire social life. Private joke: she keeps a penalty log on herself ('Kirishima, H. — Failure to maintain game state: ate cereal for dinner').\nRoute: slow, and against regulations. Teacher–student relationships are forbidden under staff code 7.2: discovery means her dismissal and a disciplinary mark (possibly expulsion hearing) for him. She knows this better than anyone and it is the rulebook she lives by. The route begins as mentorship (extra judging practice; she notices his stage fright because she recognizes the hands), becomes a friendship she tells herself is allowed, and she will not cross the line for a long time — he must be patient, discreet and must never pressure her. When she does cross it she is terrified and happier than she has been in five years. Secrecy is part of every scene: locked classroom, the long way round, no looks in class; Bex sniffing; Vivienne guessing first and covering for her; Santángel or Octavia as real threats; a possible formal hearing in Term 2 where what Rowan says matters. Consequences must be real.\nPlot: as the Academy's senior judge she is the one who signs the incident log the morning Brant is found in Trial Dome 2 (the Visitor's first victim; the day depends on play), and she sees what no report says: a legal Charter Duel between Kessler and {H:last} was booked and logged that night, and the stake stands in the log in plain words: 'memories'. Nobody who filed it took it literally. She shows the log only to a scorekeeper she trusts. She understands procedure better than anyone but Noor and realizes the Assimilated all LOST LEGALLY. That horrifies her precisely: the rules she serves are the weapon. Later she can be asked to do the thing she has avoided for five years — sit at a table again. (As a judge she can also formally require '{H}' to state for the record who {H:he} is, which it will not do, because it never lies for the record, and that exposes it (see GUEST.hostChange); and in an empty dome, left-handed, for one game, she is still frightening.)",
     "wants": "To matter to the game again in some way that is hers — and to be seen as a person, not a cautionary tale.",
     "fears": "Picking up a deck and finding out she is ordinary now.",
     "crush": "santangel",
@@ -20298,7 +20341,7 @@
       "id": "hana_e3",
       "stage": 3,
       "title": "Mr. Vance — Rowan",
-      "condition": "After the first collapse (Brant, the Visitor's first victim by default; the day depends on play), be the person she tells about the match log from Trial Dome 3; keep it secret. Across the following weeks never once be familiar with her in public. On the Night of Masks or the Winter Gala (Day 103), masked or in a crowd, she asks him to dance and uses his first name.",
+      "condition": "After the first collapse (Brant, the Visitor's first victim by default; the day depends on play), be the person she tells about the match log from Trial Dome 2; keep it secret. Across the following weeks never once be familiar with her in public. On the Night of Masks or the Winter Gala (Day 103), masked or in a crowd, she asks him to dance and uses his first name.",
       "hint": [
        "As senior judge she sometimes sees things she cannot report. And she is holding a line that costs her more each week.",
        "Keep her confidence, be perfectly discreet, and let her be the one to step closer."
@@ -21530,7 +21573,7 @@
     "lines": [
      "That'll hold. Don't lean on it.",
      "Birds have gone quiet round the cove. Not my business. Thought you'd want to know whose it is.",
-     "I pulled him off the north rocks fifty years back. He's been talking ever since. Hasn't said the one thing yet.",
+     "I pulled him off the north rocks forty-five years back. He's been talking ever since. Hasn't said the one thing yet.",
      "There's doors on this island with locks, lad, and doors with reasons. I keep the keys to both."
     ],
     "intro": "The groundskeeper and lighthouse keeper: an old islander with a limp, a ring of keys and very few words.",
@@ -26508,7 +26551,7 @@
      {
       "id": "hedda_9",
       "text": "There is one dish of Mama Odalys's that she eats in secret, late at night, and it is not on any of her leaflets.",
-      "how": "Commons kitchen at Night, once she trusts you."
+      "how": "Commons kitchen at Night, once she trusts you. (The vice itself comes out half-publicly at Truth or Dare on Day 3, by design; what stays secret is how often, and why.)"
      }
     ],
     "secret": "Hedda Njord comes from the Gannet Isles, from five generations of fishermen. At thirteen she stood on a beach and watched her father and uncles take part in a whale drive — the sea red to the knees — and something in her closed like a door. She has been at war with the world ever since, beginning with her own kitchen. She left at sixteen for a school on the mainland and has not been home; her father writes; she does not answer; her mother sends dried fish she cannot bring herself either to eat or to throw away. The militancy is grief in armor. She is loud because she was once a child nobody listened to on a beach, and she has divided the world into people who hurt things and people who stop them because any other map is unbearable. Contradiction: the most uncompromising person in the year is hungry to be proved wrong about people, and is — one enemy at a time, with terrible reluctance. Mama Odalys, whom she denounced on Day 2, keeps a separate pot for her without a word and has never once argued back. Baylee Halvorsen turned out to be a dairy farmer who names seagulls. Rafa Okonjo answered her leaflet by cooking her something. And at night, when the kitchen is empty, she eats Mama's flan, which is made of eggs and milk, and hates herself and has another spoonful.\nShe is a Game Design student for a reason: she wants to make a game in which nothing has to be killed to win. Her Elven deck is the nearest existing thing.\nPlot: she is the island's best naturalist by accident. She counts birds. She is therefore the first person to have NUMBERS for what happens after Day 27 — forty gulls on the Commons roofs, then thirty, then none within the week; the cats; the geckos — and she makes a public cause of it ('WHERE ARE THE BIRDS?', megaphone, quad) weeks before anyone wants to hear. She borrows a boat and finds them all on Gull Rock, silent, facing the row, and for once has nothing to shout. She feuds openly with anyone, which is exactly the opening the thing {H=@near?on the steps of|in} bungalow 7 looks for: a conflict offered. Default, it finds her interesting and does not challenge her ('She is in conflict with everyone. That cannot be the kind you mean'); but if she decides IT is what frightened the animals she will say so to its face, by name, in front of people. Her route is hard-won: she has to stop treating Rowan as a case to be argued.",
@@ -42107,8 +42150,8 @@
       "week": 9,
       "term": 1,
       "termWeek": 9,
-      "topic": "Calibration day in the Trial Domes (Dome 3 excluded).",
-      "gm": "From Day 40 he will not take students into Dome 3 and will not say why. His own instruments from that night show a field no table on the island can produce."
+      "topic": "Calibration day in the Trial Domes (Dome 2 excluded).",
+      "gm": "From Day 40 he will not take students into Dome 2 and will not say why. His own instruments from that night show a field no table on the island can produce."
      },
      {
       "week": 10,
@@ -95590,7 +95633,7 @@
      "Browse the tape wall: twelve years of Academy finals, labeled by hand",
      "Take a paid crew shift on broadcast nights (25 SC)"
     ],
-    "secret": "Bex's and Vivienne's ground. Job site (stream crew). The Top Deck is the island's news: Bex is first with the bang (special broadcast Day 27), the crater, and each incident — and the first to be told by the Chancellor's office to stop. The tape wall has a gap: the year nine years back runs only to its October. The studio records all arena and dome feeds for 30 days. If an assimilation duel was played under a dome or arena camera (Brant's, by default in Trial Dome 3), the recording exists: an ordinary-looking formal duel, the challenge made aloud, the stake named plainly as memories, and afterwards one player who does not get up. Whoever finds it (Bex, Pippa or Rowan on a crew shift) holds the first hard evidence. ACCESS NOTE: The archive booth is locked; Bex has a key, Vivienne has a key."
+    "secret": "Bex's and Vivienne's ground. Job site (stream crew). The Top Deck is the island's news: Bex is first with the bang (special broadcast Day 27), the crater, and each incident — and the first to be told by the Chancellor's office to stop. The tape wall has a gap: the year nine years back runs only to its October. The studio records all arena and dome feeds for 30 days. If an assimilation duel was played under a dome or arena camera (Brant's, by default in Trial Dome 2), the recording exists: an ordinary-looking formal duel, the challenge made aloud, the stake named plainly as memories, and afterwards one player who does not get up. Whoever finds it (Bex, Pippa or Rowan on a crew shift) holds the first hard evidence. ACCESS NOTE: The archive booth is locked; Bex has a key, Vivienne has a key."
    },
    "library": {
     "name": "The Library",
@@ -95666,7 +95709,7 @@
      "Take the Table Practicum on Wednesdays and Fridays",
      "Check the 'matches of the week' clips looping on the screen outside"
     ],
-    "secret": "Placement Duels Day 1 (three Swiss rounds); Table Practicum (cp150); ranked ladder matches; Promotion Duels Days 89–91. DOME 3 (default staging of the first assimilation; plot.GUEST.firstVictims: Brant first, the day depends on play): Brant Kessler is found here at dawn after a formal duel with '{H}', sitting upright at the table, eyes open, breathing, knowing nothing. The school says seizure. Details for an attentive player: the score clock stopped at the end of a finished game; the last board still lies on the table; Brant's deck box is open and the cards he extorted from Commons kids are stacked neatly on the opponent's side, sorted by owner. The booking sheet shows a formal challenge entry in very tidy handwriting, the stake column filled in plainly and blacked out by the Chancellor's office before lunch. Afterwards Dome 3 is closed 'for recalibration'; its door seal is tape, not a lock. UNDER THE DOMES lies the old projector plant: Professor Helical's measuring instruments are hidden in its old projector housing (see helical and maintenance_tunnels), which is why nobody may open it. ACCESS NOTE: Dome 3 sealed after the first collapse. All domes locked at night; from Day 67 bookings end with the Afternoon slot."
+    "secret": "Placement Duels Day 1 (three Swiss rounds); Table Practicum (cp150); ranked ladder matches; Promotion Duels Days 89–91. DOME 3 (default staging of the first assimilation; plot.GUEST.firstVictims: Brant first, the day depends on play): Brant Kessler is found here at dawn after a formal duel with '{H}', sitting upright at the table, eyes open, breathing, knowing nothing. The school says seizure. Details for an attentive player: the score clock stopped at the end of a finished game; the last board still lies on the table; Brant's deck box is open and the cards he extorted from Commons kids are stacked neatly on the opponent's side, sorted by owner. The booking sheet shows a formal challenge entry in very tidy handwriting, the stake column filled in plainly and blacked out by the Chancellor's office before lunch. Afterwards Dome 2 is closed 'for recalibration'; its door seal is tape, not a lock. UNDER THE DOMES lies the old projector plant: Professor Helical's measuring instruments are hidden in its old projector housing (see helical and maintenance_tunnels), which is why nobody may open it. ACCESS NOTE: Dome 2 sealed after the first collapse. All domes locked at night; from Day 67 bookings end with the Afternoon slot."
    },
    "duel_terraces": {
     "name": "The Duel Terraces",
@@ -97414,7 +97457,7 @@
     ],
     "mustNotHint": [
      "The Visitor, the fall of the comet, anything about a probe or Argos. No foreshadowing of the bang before the Night slot of Day 26. (The comet may be visible in the sky as ordinary scenery, e.g. at the stargazing night; nobody connects it with anything.)",
-     "That anyone will be harmed. No comas, no curfews, no infirmary scenes beyond sunburn and a sprained wrist.",
+     "That anyone will come to lasting harm. No comas, no broken bones, nothing with consequences that last, no curfews. Ordinary mishaps are fine: fainting, a sprain, a cut, sunburn, a visit to the infirmary (Ed and Viktor are always one bad idea from a real injury).",
      "The portal stated as fact. Chuck's stories, the mosaics and the renovation may raise questions; nobody answers them.",
      "That Umbra Rares can manifest. The stadium explosion exists only as an old news story ('pyrotechnics') and collectors' gossip about vanishing Umbras.",
      "The Helicals' real identity, Marrow's companion, Marrow in person (he is a name on a plaque at most).",
@@ -97793,7 +97836,7 @@
       "brant_hollowed"
      ]
     },
-    "text": "Dome 3 is sealed with tape, not a lock. Inside, the score clock over the table has stopped at 02:51. The climate panel by the door logs the room at 21 degrees all night, then 3 degrees for eleven minutes, then 21 again. The dais is ringed with a melting rime of frost. The microphone track of the dome's match recorder for the same eleven minutes is not noisy and not corrupted. It is a flat line.",
+    "text": "Dome 2 is sealed with tape, not a lock. Inside, the score clock over the table has stopped at 02:51. The climate panel by the door logs the room at 21 degrees all night, then 3 degrees for eleven minutes, then 21 again. The dais is ringed with a melting rime of frost. The microphone track of the dome's match recorder for the same eleven minutes is not noisy and not corrupted. It is a flat line.",
     "journal": "The dome where Brant was found dropped to 3°C for eleven minutes that night; its clock stopped at 02:51 and its recorder captured total silence."
    },
    "c_m1_masks": {
@@ -97989,7 +98032,7 @@
      ]
     },
     "text": "The evening before he was found, Brant Kessler shook down Trixie Hollis for a foil by the cafeteria doors, the usual way. {H} walked up and asked him, in front of twenty people, with real curiosity: \"If that one is {H:his}, and you have it, which things are yours?\" Brant shoved {H:him}. {H} didn't move — not 'stood {H:his} ground'; did not move, like shoving a wall. Then {H} said something quiet and formal, and Brant laughed and said, \"Dome three. After lights-out. Bring your binder.\"",
-    "journal": "Brant quarreled with {H} in public the evening before his collapse and agreed to meet {H:him} at Trial Dome 3 that night."
+    "journal": "Brant quarreled with {H} in public the evening before his collapse and agreed to meet {H:him} at Trial Dome 2 that night."
    },
    "c_m3_dome_tape": {
     "m": "M3",
@@ -98010,8 +98053,8 @@
       "dome_tape_wiped"
      ]
     },
-    "text": "The studio keeps every dome feed for thirty days. The Dome 3 tape for the night before Brant was found: two figures at a table, perfectly sharp. At 02:51 the sound does not hiss or crackle; it stops, as if the tape itself were holding its breath, for eleven minutes. In those eleven minutes neither figure moves. Then the near one slumps sideways in his chair, and the far one stands, squares something on the table with great care and walks out. Its shadow follows a little late.",
-    "journal": "The studio's recording of Dome 3 that night has eleven minutes of total silence. Then Brant slumps, and the other player squares something on the table and leaves; its shadow follows a little late."
+    "text": "The studio keeps every dome feed for thirty days. The Dome 2 tape for the night before Brant was found: two figures at a table, perfectly sharp. At 02:51 the sound does not hiss or crackle; it stops, as if the tape itself were holding its breath, for eleven minutes. In those eleven minutes neither figure moves. Then the near one slumps sideways in his chair, and the far one stands, squares something on the table with great care and walks out. Its shadow follows a little late.",
+    "journal": "The studio's recording of Dome 2 that night has eleven minutes of total silence. Then Brant slumps, and the other player squares something on the table and leaves; its shadow follows a little late."
    },
    "c_m3_brant_table": {
     "m": "M3",
@@ -98028,7 +98071,7 @@
       "brant_hollowed"
      ]
     },
-    "text": "Nobody has cleaned Dome 3 yet. Brant's Chaorcs are still laid out on the near side of the table in a losing position — three Heroes down, hand empty, the last card he drew face-up where he dropped it. His deck box stands open and gutted. On the far side there is no deck and no counter, and the chair is pushed in — but there are nine small stacks of cards, squared, each with a slip of paper under it in very tidy handwriting. The slips are names. Commons names. They are the cards he took.",
+    "text": "Nobody has cleaned Dome 2 yet. Brant's Chaorcs are still laid out on the near side of the table in a losing position — three Heroes down, hand empty, the last card he drew face-up where he dropped it. His deck box stands open and gutted. On the far side there is no deck and no counter, and the chair is pushed in — but there are nine small stacks of cards, squared, each with a slip of paper under it in very tidy handwriting. The slips are names. Commons names. They are the cards he took.",
     "journal": "Brant was found at a table with a lost game laid out. On the opponent's side, the cards he had extorted were stacked and labeled by owner."
    },
    "c_m3_frost": {
@@ -99599,7 +99642,7 @@
    "ink_understood": "Wren (with Rowan) has established that Umbra Rare ink holds a mineral dust no printer uses.",
    "photos_safe": "The negatives are somewhere Gideon cannot reach.",
    "leona_caught": "World: Leona was caught in the Card Archive after hours (about Day 112).",
-   "dome_tape_wiped": "World: the Dome 3 feed was wiped from the studio archive (by whom: OPEN)."
+   "dome_tape_wiped": "World: the Dome 2 feed was wiped from the studio archive (by whom: OPEN)."
   },
   "GUEST": {
    "_note": "Canon v2. Rewritten 7.12.2026. The old detailed stage, hollowing and finale texts are replaced; schedules are now driven by conflicts in play.",
@@ -99650,7 +99693,7 @@
      "how": "At the brass-rimmed table a pale boy in white gloves [gideon] squares his deck and does not look up. A very small girl with mint-green hair [inya] stands at the end of the table with her deck box in both hands; she has stood there for twenty minutes. \"The plate says winner stays,\" she says. \"It does,\" he says. \"It does not say whom the winner has to play.\" He looks at the gray collar above her hoodie. \"I do not play for nothing. The loser carries the winner's luggage from the dock to the winner's door. I have four cases.\" On the nearest bench a boy in a yellow bandana [tomi] turns the lid of a binder towards the room and takes the pencil from behind his ear. Let Rowan see and hear this; nobody asks him to do anything."
     },
     "deadline": 1,
-    "ifIgnored": "Inya takes the wager, attacks first and loses. On the pier (Day 1, Midday) she carries Gideon's four cases up to the Spectral Tower in two trips and lets nobody help; Tomi pays out his book. From Day 3 she will not be paired with a white collar in class (timeline: t_ferry_debt_default, t_ferry_echo_default). If Rowan steps in instead, one of the flags ferry_table_won, ferry_table_lost, ferry_inya_won or ferry_table_settled is set and the matching timeline entries of Day 1 and Day 3 follow.",
+    "ifIgnored": "Gideon closes the table without a game (Spielgestalter 9.12.2026; code: table_default, flag ferry_table_denied): he will not play a gray collar for nothing, and at five past ten he squares his deck, puts it away and leaves. Inya stands at the end of the table until the benches are empty; nobody carries anything, and Tomi voids his book and pays every coin back. From Day 3 she will not be paired with a white collar in class (timeline: t_ferry_debt_default, t_ferry_echo_default). If Rowan steps in instead, one of the flags ferry_table_won, ferry_table_lost, ferry_inya_won or ferry_table_settled is set and the matching timeline entries of Day 1 and Day 3 follow.",
     "returns": []
    },
    {
@@ -100120,7 +100163,7 @@
      ]
     },
     "deadline": 39,
-    "ifIgnored": "If nobody steps in, '{H}' does: in the cafeteria that evening it tells Brant, plainly, that the deck is not his, and Brant shoves it. That is the conflict it needs (GUEST.occasion). The formal challenge follows, the stake named plainly — memories — and by default Brant becomes the first of the Assimilated: he is found at the next dawn in Trial Dome 3, eyes open, knowing nothing.",
+    "ifIgnored": "If nobody steps in, '{H}' does: in the cafeteria that evening it tells Brant, plainly, that the deck is not his, and Brant shoves it. That is the conflict it needs (GUEST.occasion). The formal challenge follows, the stake named plainly — memories — and by default Brant becomes the first of the Assimilated: he is found at the next dawn in Trial Dome 2, eyes open, knowing nothing.",
     "returns": [
      {
       "when": {
@@ -104008,7 +104051,7 @@
     "dayFrom": 28,
     "source": "bex",
     "truth": "half",
-    "text": "The Dome 3 recorder 'malfunctioned' on the night of the Kessler incident. (It worked perfectly. It recorded silence.)"
+    "text": "The Dome 2 recorder 'malfunctioned' on the night of the Kessler incident. (It worked perfectly. It recorded silence.)"
    },
    {
     "id": "r31",
@@ -104374,9 +104417,12 @@
     "day": 1,
     "slot": "Midday",
     "place": "ferry_dock",
-    "title": "Four cases",
-    "gm": "The lounge quarrel as the world settled it without Rowan (skip this entry if today's record shows that Rowan himself played Gideon Pryce). Inya took the wager, attacked first and lost. On the pier and up the avenue a very small girl with mint-green hair carries four matched cases to the Spectral Tower, two trips, and lets nobody take one; Gideon walks ahead with his hands free. Tomi pays out his book. If Rowan stood in the lounge and watched without a word, she saw who was there and does not mention it. Show it once, in passing, without reproach.",
+    "title": "The table that was shut",
+    "gm": "The lounge quarrel as the world settled it without Rowan (skip this entry if Rowan himself played Gideon Pryce or settled the table). Gideon shut the table at five past ten without a game: he does not play a gray collar for nothing. On the pier Inya walks down the gangway with her deck box still in both hands and her chin up; Gideon's four cases go up the avenue on a porter's cart. Tomi has voided his book and paid every coin back, loudly. If Rowan stood in the lounge and watched without a word, she saw who was there and does not mention it. Show it once, in passing, without reproach.",
     "when": {
+     "flags": [
+      "ferry_table_denied"
+     ],
      "notFlags": [
       "ferry_table_won",
       "ferry_table_lost",
@@ -104490,8 +104536,11 @@
     "slot": "Midday",
     "place": "trial_dome",
     "title": "The table, two days later",
-    "gm": "First session of the Table Practicum: when Coach Rox says to pair up, Inya tells her she will not sit across from a white collar today, and plays Rowan or Nathan instead. If Rowan stood in the ferry lounge and watched her lose without a word, she is a shade cooler with him than with the others, until he gives her a reason not to be; if he never saw it, there is nothing between them but the game.",
+    "gm": "First session of the Table Practicum: when Coach Rox says to pair up, Inya tells her she will not sit across from a white collar today, and plays Rowan or Nathan instead. If Rowan stood in the ferry lounge and watched Gideon shut the table on her without a word, she is a shade cooler with him than with the others, until he gives her a reason not to be; if he never saw it, there is nothing between them but the game.",
     "when": {
+     "flags": [
+      "ferry_table_denied"
+     ],
      "notFlags": [
       "ferry_table_won",
       "ferry_table_lost",
@@ -105013,7 +105062,7 @@
     "slot": "Morning",
     "place": "trial_dome",
     "title": "Brant Kessler is found (play-dependent)",
-    "gm": "PLAY-DEPENDENT: the dawn after Brant's duel (Day 40 is only a placeholder). Silas finds him sitting upright at the table, eyes open, breathing, knowing nothing; the clock tower's emergency toll is heard for the first time. An ambulance cart crosses the quad during first period. Dome 3 is taped shut 'for recalibration'. Word by Midday: 'seizure'. {H} at lunch, mildly, when somebody says 'poor Brant': 'He agreed to the stake.' Nobody hears it as anything but {H} being {H}.",
+    "gm": "PLAY-DEPENDENT: the dawn after Brant's duel (Day 40 is only a placeholder). Silas finds him sitting upright at the table, eyes open, breathing, knowing nothing; the clock tower's emergency toll is heard for the first time. An ambulance cart crosses the quad during first period. Dome 2 is taped shut 'for recalibration'. Word by Midday: 'seizure'. {H} at lunch, mildly, when somebody says 'poor Brant': 'He agreed to the stake.' Nobody hears it as anything but {H} being {H}.",
     "when": {
      "notFlags": [
       "brant_saved"

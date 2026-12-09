@@ -430,7 +430,7 @@ scene("umb_door", {
         { text: "Mr. Grieve looks at you once, briefly, the way he looks at the sky to see if it will hold." },
         AFF("viktor", 2, "Stood beside him at the door"), AFF("silas", 1, "Knows when to hold his tongue")] },
       { text: "\"Mr. Grieve, he has a right to be in here.\"", steps: [ME("\"Mr. Grieve, he has a right to be in here.\""),
-        SAY("silas", "\"Aye.\" Not arguing. \"And I've a right to be asked.\""),
+        SAY("silas", "\"Yes.\" Not arguing. \"And I've a right to be asked.\""),
         { when: F("umb_lied_silas_boy"), say: "silas", text: "\"By folk who don't say 'no' to me when they mean 'once'.\" He lets that sit. \"But he didn't lie to me. You did.\"" },
         { when: AND(F("umb_lied_silas"), NF("umb_lied_silas_boy")), say: "silas", text: "\"By folk who tell me straight.\" He lets that sit. \"He didn't lie to me. You did.\"" },
         { flag: "umb_spoke_for_viktor" }, AFF("silas", 1, "Spoke up for the boy"), AFF("viktor", 1, "Spoke up for him")] },

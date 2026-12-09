@@ -10,6 +10,8 @@ kind: profile
 ## Kern
 Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Namen auf die Insel, um herauszufinden, was vor neun Jahren mit seinem Vater geschah. Das Kartenspiel ist sein Deckmantel, das Zeichnen nicht: Er will wirklich Illustrator werden und zeichnet den Boden unter allem, auf den Meter genau. Er ist langsam, geduldig und vorsichtig, weil er weiß, wie Gelände Menschen verschluckt; darum zählt er Köpfe, liest Gezeiten und geht trotzdem als Erster über jede Brücke. Was ihn antreibt, ist kein Abenteuer, sondern eine Rechnung, die nicht aufgeht: neun Menschen unter einem Berg, keine Leichen, ein Brief, den seine Mutter unterschreiben sollte.
 
+**Verletzungen (Spielgestalter 9.12.2026):** Viktor lebt ständig in Gefahr, sich ernsthaft zu verletzen (Brücke, Seil, Klippen). Verletzungen ohne Folgeschäden sind auch in Akt 1 erlaubt (Verstauchung wie `umb_viktor_wrist`, Schürfwunden, Krankenstation); verboten bleiben Brüche, Koma und alles, was bleibt.
+
 ## Stimme
 - **Kurz, tief, mit Pausen.** Ein bis drei kurze Sätze, dazwischen „A pause.“ als eigener Takt. Beleg: "Daylight. Two of you. Water." Three rules, said like one. (`talk_viktor_post_placement`).
 - **Gelände statt Gefühl.** Persönliches lenkt er mit einer Tatsache über Boden, Wasser oder Wetter ab. Beleg: "Mm." … "The stream's lower today. It rained in the hills on Monday." (`talk_viktor_classes`, Frage nach den Noten).
@@ -86,7 +88,7 @@ Viktor Hale, 21, ist der Mann mit dem Kompass. Er kam spät und unter eigenem Na
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 21 J. · m · GD · commons B5 · Deck „Shifting Sandlands (explorer pile)“ · nicht romanceable
+**Stammdaten (Bibel):** 21 J. · **männlich (he/him)** · GD · commons B5 · Deck „Shifting Sandlands (explorer pile)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (37)
 

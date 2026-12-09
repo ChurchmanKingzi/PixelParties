@@ -100,7 +100,7 @@ Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und e
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 19 J. · f · GD · spectral S7 · Deck „Aquatic (Silent Water Mizune)“ · nicht romanceable
+**Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · GD · spectral S7 · Deck „Aquatic (Silent Water Mizune)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (18)
 

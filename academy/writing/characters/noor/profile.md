@@ -143,7 +143,7 @@ Noor ist die Person der Insel, die einen Satz zu Ende liest, bevor sie antwortet
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 19 J. · f · CM · rare R202 · Deck „Countdown (Doom Clock)“ · nicht romanceable
+**Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · rare R202 · Deck „Countdown (Doom Clock)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (15)
 

@@ -37,7 +37,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 
 ## Geheimnisse
 - **Der rote Strand (tief, `hedda_secret`).** Treibjagd auf Wale, als sie dreizehn war, das Meer bis zu den Knien rot. **Nicht in Akt 1 erzählen.** Rowan hört in Akt 1 höchstens die Oberfläche: Fischerfamilie, vier Boote, seit zwei Jahren nicht zu Hause (`hedda_7`, `talk_hedda_town`/`tod_night`), der Vater schreibt (`hedda_x_dad_writes`, `tod_night`). Den Strand selbst erzählt sie frühestens beim Bibel-Ereignis `hedda_e4`/`hedda_e5`, nüchtern und ohne Publikum. Wer es weiß: niemand auf der Insel. Freya ahnt „home“ als wunden Punkt (Arm um die Schultern, `tod_night`).
-- **Die Flan (`hedda_9`).** Durch `tod_night` (Wahrheitsfrage) ist sie halböffentlich: Der ganze Kreis hat es gehört, Freya hat gejohlt. Das Geheimnis ist also nicht *dass*, sondern *wie oft* und *warum*. Mama Odalys weiß es sicher (sie stellt die Form hin), sagt aber nichts. Freetime darf die Flan nur über `KNOWS(s, "hedda_9")` und nie vor Dritten erwähnen.
+- **Die Flan (`hedda_9`), Absicht (entschieden, Spielgestalter 9.12.2026):** Dass sie es am Truth-or-Dare-Feuer erzählt, ist **gewollt**, kein Widerspruch zur Bibel-Angabe „Commons kitchen at Night, once she trusts you“. Durch `tod_night` (Wahrheitsfrage) ist sie halböffentlich: Der ganze Kreis hat es gehört, Freya hat gejohlt. Das Geheimnis ist also nicht *dass*, sondern *wie oft* und *warum*. Mama Odalys weiß es sicher (sie stellt die Form hin), sagt aber nichts. Freetime darf die Flan nur über `KNOWS(s, "hedda_9")` und nie vor Dritten erwähnen.
 - **Die Briefe (Vorschlag: `hedda_x_letters_count`, neu).** Sie hat jeden Brief des Vaters geöffnet und keinen beantwortet. Sie stehen auf dem Fensterbrett neben dem Lavendel. Ab Trusted, wenn `hedda_x_dad_writes` bekannt ist und `!tod_pried_hedda` gilt, frühestens Woche 3.
 - **Der Trockenfisch (Vorschlag: `hedda_x_dried_fish`, neu, tief).** Das Paket der Mutter liegt ungeöffnet unter dem Bett, Trixie hat es einmal für Torf gehalten. Erst ab Trusted, Woche 4, nur wenn die Briefe schon erzählt sind. In Akt 1 ist das die tiefste Stufe; den Strand gibt es erst später.
 - **Maud (Vorschlag: `hedda_x_maud_notes`, neu).** Sie und Maud Pengelly legen sich Zettel ins Vogelversteck am Spit und sind sich nie begegnet. Hedda würde nie sagen, dass Maud ihr Vorbild ist. Ab Friend; `werft_hedda_bird` zeigt schon, wie empfindlich sie da ist.
@@ -101,7 +101,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 18 J. · f · GD · commons B2 · Deck „Elven Vanguard (Elven)“ · nicht romanceable
+**Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B2 · Deck „Elven Vanguard (Elven)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (32)
 

@@ -96,7 +96,7 @@ Eberhart ist der breite Junge mit der Narbe, der auf dem Vordeck fremde Koffer r
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 20 J. · m · CP · rare R101 · Deck „Iron Parade (Fighting, Toras)“ · nicht romanceable
+**Stammdaten (Bibel):** 20 J. · **männlich (he/him)** · CP · rare R101 · Deck „Iron Parade (Fighting, Toras)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (8)
 

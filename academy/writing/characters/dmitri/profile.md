@@ -102,7 +102,7 @@ Dmitri ist der Junge unter der gestreiften Decke, der tagsüber nur halb anwesen
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 20 J. · m · GD · commons B6 · Deck „Sleepless (Lunatic: moon phases)“ · nicht romanceable
+**Stammdaten (Bibel):** 20 J. · **männlich (he/him)** · GD · commons B6 · Deck „Sleepless (Lunatic: moon phases)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (19)
 

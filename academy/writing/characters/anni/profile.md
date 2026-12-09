@@ -100,7 +100,7 @@ Anni ist neunzehn, Auxiliary auf dem Richterweg und hat sich selbst zur Aufsicht
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 19 J. · f · CM · spectral S3 · Deck „Man's Best Friends (Loyals)“ · nicht romanceable
+**Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · spectral S3 · Deck „Man's Best Friends (Loyals)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (9)
 

@@ -19,7 +19,7 @@
 //   Eine Station: GO(k) (hingehen; nach einem Neuladen dort aufstellen), ARRIVE(k) (Uhr, Ort, Flags), Inhalt, DONE(k).
 // PFLICHT (Spielgestalter 6.12.2026): Die Tour ist Pflicht, auch nach geschwänztem Saal. Wer um 11:10 nicht auf dem Quad-Gelände ist
 //   oder in einer Pause den Treffpunkt verpasst, wird geholt (or_fetch / FETCH: auf dem Campus von Nathan, außerhalb vom Wagen der
-//   Academy). Aussteigen (or_leave) und Verpassen (or_missed) gibt es nicht mehr; die Szenen und Flags bleiben nur für alte Spielstände.
+//   Academy). Aussteigen (or_leave) und Verpassen (or_missed) gibt es nicht mehr; die Szenen und Flags bleiben nur für alte Spielstände (bis zum nächsten Save-Versionssprung; Spielgestalter 9.12.2026).
 // FRÜHERE REGEL FÜR ZU SPÄT KOMMENDE (gilt nur noch für das Einsammeln bis 11:10): Tavita zählt EINMAL, am Brunnen. Er wartet zehn Minuten (11:00–11:10, Ereignis or_start). Steht
 //   Rowan in dieser Zeit irgendwo auf dem Gelände des Quad (Karte campus_core, auch in einem seiner Gebäude), sammelt Tavita ihn ein
 //   (wer nicht am Brunnen steht, wird von Nathan geholt) und die Tour beginnt. Danach ist sie verpasst (or_tour_missed, Ereignis

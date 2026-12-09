@@ -74,7 +74,7 @@ Zart und leise komisch; Pippa quirlig, plappernd und plötzlich ernst, Georgie f
   - „"Vance. Rowan Vance."“ → pippa, georgie bezeugen rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the…“); Rowan erfährt pippa_x_discreet („She keeps what she notices to herself: "I take pictures, I don't develop them out loud."“); +told_wildcard; +…
   - „"Just Rowan will do for a caption."“ → pippa, georgie bezeugen rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“)
 - Auswahl
-  - „"Would you like a game, Georgie? Nothing riding on it, just for fun."“ → Rowan erfährt georgie_x_no_stakes („She is not allowed to play for anything.“); +georgie_game_asked; +georgie_wants_game_now; Affection georgie +2 (Asked for a game)
+  - „"Would you like a game, Georgie? Nothing riding on it, just for fun."“ → Rowan erfährt georgie_x_no_stakes („She is not allowed to bet: under sixteen, no stakes. A prize she sets herself and cannot …“); +georgie_game_asked; +georgie_wants_game_now; Affection georgie +2 (Asked for a game)
   - „"It was good to meet you both. I'll leave you to the volcano."“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**

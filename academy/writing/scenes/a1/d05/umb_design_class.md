@@ -36,8 +36,8 @@ Warme, chaotische Komödie; Chuck trägt mit großer Geste und echtem Können. V
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~551 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_design_class` — 56-arc1-closed.js:523 · ~551 Wörter
+**Code-Szenen** (1, zusammen ~554 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_design_class` — 56-arc1-closed.js:523 · ~554 Wörter
 
 **Auslöser:**
 - Ereignis `umb_design_in` → `umb_design_class`, Tag 5 08:40–10:00

@@ -38,7 +38,7 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 ## Geheimnisse
 - **Das Stipendium (`livvie_2`, möglich ab Tag 1):** Ein Jahr, nicht verlängerbar; „the Founder's Bursary“ (Bibel) wird in Akt 1 nicht beim Namen genannt, es sei denn ab Friend. Rowan darf die Zahl **9.000 SC bis Ende Term 2** nur von ihr erfahren, ab Friend und als Option; sie nennt sie wie ein Wetterbericht. Die Bibelzeile „Nine thousand by June …“ ist dafür die Vorlage.
 - **Das Hungern (`livvie_7` sicher, tief: `livvie_secret`):** Sie tauscht Essensgutscheine gegen Münzen und lebt von Brötchen, Instantnudeln, Toast. Rowan kann es **sehen** (Mama sagt es laut, Rana legt Cracker hin, Baylee lässt Frühstück auf dem Fensterbrett), aber sie gibt es nie zu. Die Zöliakie ist undiagnostiziert und darf in Akt 1 **nicht** benannt werden (keine Diagnose, kein Brot-als-Ursache-Hinweis).
-- **Ohnmacht Tag 23 (Bibel) vs. Akt-1-Grenze:** Die Bibel setzt die erste Ohnmacht auf Tag 23 an ihrer Werkbank im Design Lab; `plot.ACTS` Akt 1 `mustNotHint` verbietet aber „infirmary scenes beyond sunburn and a sprained wrist“ und jeden Hinweis, dass jemand zu Schaden kommt. Bis der Spielgestalter entscheidet: in Akt 1 nur Müdigkeit, die sie bestreitet, und Mamas Fütterungskampagne; keine Ohnmacht, kein Krankenzimmer.
+- **Ohnmacht Tag 23 (Bibel `livvie_e2`), entschieden:** bleibt an Tag 23 an ihrer Werkbank im Design Lab, mit Krankenstation (Camille). Ohnmacht und Verletzungen ohne Folgeschäden sind auch in Akt 1 erlaubt (Spielgestalter 9.12.2026; `plot.ACTS` Akt 1 `mustNotHint` ist entsprechend gelockert: verboten sind nur Koma, Brüche und bleibende Schäden). Vorher: Müdigkeit, die sie bestreitet, und Mamas Fütterungskampagne.
 - **Die Spalte „miracles“ (Bibel, offen):** Stand null. Nur Trusted und nicht vor Term 2 (Bibel `livvie_e4`); in Akt 1 höchstens, dass es auf der Tabelle eine Spalte gibt, die sie zudeckt.
 - **Die fröhlichen Briefe nach Hause (`livvie_9`, offen):** Sie hat ihrer Mutter nicht gesagt, wie schwer es ist. Ab Friend, ein ruhiger Abend, sie schreibt einen Brief und liest Rowan eine Zeile vor, die nicht stimmt.
 - **Arztkosten (`livvie_10`, offen):** Teilweise schon erzählt: `talk_livvie_day2@gym` streicht „DOCTOR — HOW MUCH“, weil das Krankenzimmer in den Gebühren ist. Was bleibt (Bibel): teureres Spezialessen, Fehlzeiten, Bescheinigungen. Nicht vor Akt 2 ausbauen.
@@ -108,7 +108,7 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code
 
-**Stammdaten (Bibel):** 18 J. · f · GD · commons B3 · Deck „Crystal Gifts (Crystals)“ · nicht romanceable
+**Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B3 · Deck „Crystal Gifts (Crystals)“ · nicht romanceable
 
 ### Auftritte in erzählten Szenen (16)
 

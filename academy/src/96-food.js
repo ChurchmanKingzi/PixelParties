@@ -627,7 +627,7 @@ TALK("ansel", {
       { choice: [
         O("\"Open it. Whatever it says, you'll know.\"", [A("\"Knowing is the trouble.\" He turns the envelope over, once. \"Not today.\" But he leaves it on the table, not in the drawer.")]),
         O("\"Take it down to the smithy. Open it together.\"", [N("Something moves in his face, like a sail catching for a second and letting go."), A("\"Together.\" He says the word as if he has not used it for a long time. \"Hm.\""), UP("ansel", "Thought of the smith too")]),
-        O("\"Some things can stay in the drawer.\"", [A("\"Aye.\" He puts it back, very gently. \"Some things.\"")])] },
+        O("\"Some things can stay in the drawer.\"", [A("\"Mm.\" He puts it back, very gently. \"Some things.\"")])] },
       LEARN("ansel_secret", "ansel_x_letter", "ansel_want"), AFF("ansel", 3, "Let him show you the letter"),
       NOTE("ansel", "Has kept the rules committee's answer about the island final unopened for twelve years, in the drawer under the kitchen clock.")],
       { noEcho: false, when: (s) => !!(s.flags || {}).mill_fixed && AFFD(s, "ansel") >= 6 && !!(s.flags || {}).t8_ansel_final }),
