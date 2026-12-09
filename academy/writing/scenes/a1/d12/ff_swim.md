@@ -36,7 +36,7 @@ Magisch, kalt, still im Wasser gegen das Johlen am Strand; drei kleine Geständn
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~649 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_swim` — 55-first-friday.js:581 · ~649 Wörter
+- `ff_swim` — 55-first-friday.js:586 · ~649 Wörter
 
 **Auslöser:**
 - Ereignis `ff_swim` → `ff_swim`, Tag 12 21:15–21:50

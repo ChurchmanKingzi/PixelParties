@@ -35,7 +35,7 @@ Leise, zärtlich, komisch; die erste echte Nähe unter den Mitbewohnern. Musik �
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~461 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `first_night` — 14-14-day1-commons.js:1146 · ~461 Wörter
+- `first_night` — 14-14-day1-commons.js:1191 · ~461 Wörter
 
 **Auslöser:**
 - Ereignis `pp_first_night` → `first_night`, Tag 1

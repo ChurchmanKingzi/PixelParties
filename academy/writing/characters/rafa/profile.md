@@ -94,10 +94,11 @@ Kennenlernen ist **nicht sicher** (`met_rafa` prüfen). Affection bis Tag 26 hö
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CM · rare R103 · Deck „Secret Recipe (Spices)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (9)
+### Auftritte in erzählten Szenen (10)
 
 - Tag 1 08:00 · `meet_rafa` (character/optional, 80 Zeilen) — Neben dem Gepäckkäfig steht Rafa Okonjo vor der Kombüsentür und schenkt aus dem größten Kessel des Schiffs Ingwer-Zitronen-Honig mit Pfeffer aus – aber nur an …
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 3 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
+- Tag 1 18:00 · `supper_call` (spine/mandatory, 6 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
 - Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `bf_figures`, `bf_dance`, `bf_shell`
 
 ### Kennenlernen (`met_rafa`)
@@ -105,7 +106,7 @@ Kennenlernen ist **nicht sicher** (`met_rafa` prüfen). Affection bis Tag 26 hö
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_rafa` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“), `bf_figures` (Tag 5, „Kurze Worte am Feuer“), Freetime rafa
 
-### Was Rowan über Rafael "Rafa" Okonjo erfahren kann (56 Fakten)
+### Was Rowan über Rafael "Rafa" Okonjo erfahren kann (57 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -116,6 +117,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `rafa_x_dorm` [history] He lives in Rare Hall. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
 - `rafa_x_event_staff` [history] He is on the Auxiliary event-staff track and means to cater tournaments. — *möglich*: `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) [wenn nicht !!((chat_rafa_1 || ASHORE(s)) && chat_rafa_2 && chat_rafa_3) && !cha…]; Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `rafa_x_forgets_to_eat` [habit] He forgets to eat while he feeds everybody else, and nobody asks him whether he has eaten. — *möglich*: Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime rafa [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
+- `rafa_x_kitchen_offer` [relation] After the first Commons supper he washed up without being asked; Mama Odalys asked him three questions about knives, scraps and the stove and gave him her sink, any night he wants it. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
 - `rafa_x_mama_apprentice` [relation] He washes up for Mama Odalys in the Commons kitchen; she teaches nothing until she has watched you wash for a week. — *möglich*: Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `rafa_x_red_sauce` [skill] He makes a fierce red sauce that 'takes the paint off a boat'. — *möglich*: `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) [über isle_rafa › wenn nicht isle_rafa_done › wenn CHAL_PRE(s) && !!s.flags["met…]; System 95-recipes.js [Option „"Then can I have one of yours?"“]
 - `rafa_x_roommate_cas` [relation] He shares room 103 in Rare Hall with Cas, who commentates his ladling. — *möglich*: `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) [wenn nicht !!((chat_rafa_1 || ASHORE(s)) && chat_rafa_2 && chat_rafa_3) && !cha…]; Freetime rafa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
@@ -195,7 +197,8 @@ Why the Auxiliary. The bargain was one year at the Academy; nobody said which ma
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("rafa", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (63):
+- Quellen (64):
+  - +1 `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) „Brought the plates scraped“ [Option „Scrape the next stack and carry it over.“]
   - +2 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Said what was wrong“ [wenn nicht met_rafa › Option „"A cocoa. Some time before midnight."“]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Asked, then took the mug“ [wenn nicht met_rafa › Option „"Is this official? You don't look like crew."“]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Asked how he did it“ [wenn nicht met_rafa › Option „"How did you get into the galley?"“]
@@ -268,11 +271,11 @@ Why the Auxiliary. The bargain was one year at the Academy; nobody said which ma
 - nathan>rafa +2 ab Tag 5 „friends“: The food guy. Nathan told him the empanadas needed salt and he fixed it. Legend.
 - wren>rafa +2 ab Tag 20 „friends“: Food appears. She worked out who it was in the third week and drew him a wren on the lid.
 - camille>rafa +2 ab Tag 24 „friends“: He feeds her staff of one. She has cried over his soup, once, and he pretended not to see.
-- odalys>rafa +2 ab Tag 4 „mentor“: The tall one from Rare Hall who walked in and asked for an apron. She is teaching him everything she knows, fiercely.
+- odalys>rafa +2 ab Tag 1 „mentor“: The tall one from Rare Hall who walked in on the first day, chopped her onions and washed up her supper unasked. She gave him her sink that…
 - hedda>rafa -1 ab Tag 6 „rivals“: She called his jollof a crime. He cooked her a pot with nothing in it that ever breathed. She said it was acceptable, and has been back for…
 - rafa>cas +1 ab Tag 1 „roommates“: Cas describes his cooking aloud as it happens. Rafa has started plating for the commentary.
 - rafa>hedda +2 ab Tag 6 „friends“: Loudest critic he has ever had. He reads her leaflets to the end and keeps trying to earn a better word than 'acceptable'.
-- rafa>odalys +2 ab Tag 4 „protégé“: Mama gave him a peeler on Day 4 and has been teaching him everything since, at a pitch of fierceness he takes for ordinary.
+- rafa>odalys +2 ab Tag 1 „protégé“: On his first evening he washed up after supper without being asked; Mama asked him three questions and gave him her sink. She gave him a pe…
 - rafa>livvie +2 ab Tag 7 „friends“: He cooks for her in the separate pan and calls it testing a recipe.
 - rafa>baylee +2 ab Tag 5 „friends“: Half past four in Mama's kitchen: Baylee lifts, Rafa chops, nobody talks.
 - rafa>camille +2 ab Tag 24 „friends“: He carries pots up to the infirmary and cooks for the ward even when none of them eats.
@@ -284,6 +287,8 @@ Why the Auxiliary. The bargain was one year at the Academy; nobody said which ma
 - linnea>rafa +2 ab Tag 0 „friends“: She brings Rafa river trout for the Academy kitchen in exchange for honest opinions of his sauces.
 
 Änderungen in Szenen:
+- Haltung rafa→odalys +1 (Gave him her sink) — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
+- Haltung odalys→rafa +1 (Washed up as if he meant it) — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
 - Haltung cas→rafa +1 (Said he did not mind the commentary) — `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done › Option „"And he doesn't mind? Th…]
 - Haltung rafa→nathan +1 (Gave him an honest note on the ginger) — `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) [wenn nicht met_rafa › wenn follow_nathan]
 - Haltung rafa→odalys +1 (She took his onions seriously) — `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) [wenn nicht isle_rafa_done]

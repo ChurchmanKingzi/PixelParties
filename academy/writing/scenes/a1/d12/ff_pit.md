@@ -33,9 +33,9 @@ Vorabend-Wuseln, freundlich und geschäftig; Freya noch souverän-nüchtern, Hed
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~672 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_pit_freya` — 55-first-friday.js:158 · ~374 Wörter
-- `ff_pit_hedda` — 55-first-friday.js:186 · ~143 Wörter
-- `ff_pit_trixie` — 55-first-friday.js:214 · ~155 Wörter
+- `ff_pit_freya` — 55-first-friday.js:163 · ~374 Wörter
+- `ff_pit_hedda` — 55-first-friday.js:191 · ~143 Wörter
+- `ff_pit_trixie` — 55-first-friday.js:219 · ~155 Wörter
 
 **Auslöser:**
 - Platz `bonfire_pit` (freya) → `ff_pit_freya`
@@ -48,7 +48,7 @@ Vorabend-Wuseln, freundlich und geschäftig; Freya noch souverän-nüchtern, Hed
 - `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]
-- weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minut…]
+- weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <…]
 
 **Entscheidungen des Spielers:**
 - `ff_pit_freya` Auswahl

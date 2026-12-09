@@ -29785,6 +29785,15 @@
      "learner": "rowan",
      "cond": "Rowan schenkt das Lieblings- bzw. ungeliebte Trinket (Gesprächsstufen-Hülle, Option Give something.)",
      "note": "Trinket-Geschenk"
+    },
+    {
+     "scene": "mf_toaster_bench",
+     "file": "43c-freetime-duos.js",
+     "day": 9,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Zweier-Begegnung an Bungalow 4, Tag 9–14, 21:00–22:00, nach tod_night",
+     "note": "k65: der Toaster stammt aus einem Skip am Hafen"
     }
    ]
   },
@@ -33013,17 +33022,6 @@
      "learner": "rowan",
      "cond": "optional, je nach Wahl und Stand (siehe Szene)",
      "note": "k44: First Friday, spät (bis etwa 01:30)"
-    },
-    {
-     "scene": "ff_dawn",
-     "file": "55-first-friday.js",
-     "day": 13,
-     "from": "06:30",
-     "to": "08:30",
-     "how": "told",
-     "learner": "rowan",
-     "cond": "optional, nur nach ff_door_argued",
-     "note": "k44: Morgen nach dem First Friday, hinter der Reihe"
     }
    ]
   },
@@ -105074,6 +105072,17 @@
      "note": "k44: Becher in Bungalow 7"
     },
     {
+     "scene": "talk_freya_week2",
+     "file": "93-talk-g1.js",
+     "day": 13,
+     "from": "06:00",
+     "to": "23:59",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "einmal Tag 13–16, nur nach ff_door_fail und ohne ff_dawn",
+     "note": "week2: Folgezeile zur Nacht an der Tür"
+    },
+    {
      "scene": "ff_dawn",
      "file": "55-first-friday.js",
      "day": 13,
@@ -105081,7 +105090,7 @@
      "to": "08:30",
      "how": "told",
      "learner": "rowan",
-     "cond": "optional, nur nach ff_door_hedda",
+     "cond": "optional, nach ff_door_hedda (Augenzwinkern zur Regel) oder ff_door_fail",
      "note": "k44: Morgen nach dem First Friday, hinter der Reihe"
     },
     {
@@ -105609,7 +105618,7 @@
   "rowan_x_ff_door": {
    "who": "rowan",
    "cat": "event",
-   "text": "After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him at the door.",
+   "text": "After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her torch stopped them, and Trixie said so loudly enough for the whole row to hear.",
    "deep": false,
    "how": "",
    "sources": [
@@ -105806,7 +105815,7 @@
   "rowan_x_ff_door_hedda": {
    "who": "rowan",
    "cat": "event",
-   "text": "After Freya's First Friday he let her, blind drunk, pull him toward her bunk, although they had slept together before; Hedda stopped him at the door, because Freya would not remember saying yes.",
+   "text": "After Freya's First Friday, Freya (very drunk, and no stranger to him) tried to carry him off into bungalow 2; Hedda met them at the door with a torch and declared the evening over by rota, and Freya fell asleep on the threshold mid-sentence.",
    "deep": false,
    "how": "",
    "sources": [
@@ -105817,8 +105826,8 @@
      "from": "22:50",
      "to": "01:30",
      "how": "seen",
-     "learner": "hedda",
-     "cond": "optional, nur mit freya_slept (Option: sich an der Tür hineinziehen lassen)",
+     "learner": "hedda,trixie",
+     "cond": "optional, nur mit freya_slept (Option: sich an der Tür hineinziehen lassen); Trixie kommt mit den Bechern dazu",
      "note": "k44: First Friday, spät (bis etwa 01:30)"
     },
     {
@@ -105829,61 +105838,8 @@
      "to": "01:30",
      "how": "told",
      "learner": "freya",
-     "cond": "optional, nur mit freya_slept; Hedda erzählt es ihr am Morgen",
+     "cond": "optional, nur mit freya_slept; Hedda liest ihr am Morgen das Protokoll vor",
      "note": "k44: First Friday, spät (bis etwa 01:30)"
-    }
-   ],
-   "added_by": "k44"
-  },
-  "rowan_x_ff_door_argued": {
-   "who": "rowan",
-   "cat": "event",
-   "text": "When Hedda stopped him at Freya's door after the First Friday, he argued that it would not have been the first time.",
-   "deep": false,
-   "how": "",
-   "sources": [
-    {
-     "scene": "ff_door_fail",
-     "file": "55-first-friday.js",
-     "day": 12,
-     "from": "22:50",
-     "to": "01:30",
-     "how": "seen",
-     "learner": "hedda",
-     "cond": "optional, nur mit freya_slept (Option: Hedda widersprechen)",
-     "note": "k44: First Friday, spät (bis etwa 01:30)"
-    },
-    {
-     "scene": "ff_door_fail",
-     "file": "55-first-friday.js",
-     "day": 12,
-     "from": "22:50",
-     "to": "01:30",
-     "how": "told",
-     "learner": "freya",
-     "cond": "optional, nur mit freya_slept (Option: Hedda widersprechen); Hedda erzählt es ihr am Morgen",
-     "note": "k44: First Friday, spät (bis etwa 01:30)"
-    }
-   ],
-   "added_by": "k44"
-  },
-  "freya_x_remember_yes": {
-   "who": "freya",
-   "cat": "trait",
-   "text": "The long version of her rule: if she cannot remember saying yes, she did not say it, even with someone she has slept with before.",
-   "deep": false,
-   "how": "",
-   "sources": [
-    {
-     "scene": "ff_dawn",
-     "file": "55-first-friday.js",
-     "day": 13,
-     "from": "06:30",
-     "to": "08:30",
-     "how": "told",
-     "learner": "rowan",
-     "cond": "optional, nur nach ff_door_hedda",
-     "note": "k44: Morgen nach dem First Friday, hinter der Reihe"
     }
    ],
    "added_by": "k44"
@@ -109854,6 +109810,90 @@
     }
    ],
    "added_by": "k64-jessica-name"
+  },
+  "rafa_x_kitchen_offer": {
+   "who": "rafa",
+   "cat": "relation",
+   "text": "After the first Commons supper he washed up without being asked; Mama Odalys asked him three questions about knives, scraps and the stove and gave him her sink, any night he wants it.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "supper_dishes",
+     "file": "14-14-day1-commons.js",
+     "day": 1,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Pflicht, am Ende von welcome_supper",
+     "note": "k65: Spielgestalter 9.12.2026 (O-018), Rafa in Mamas Küche ab Tag 1"
+    },
+    {
+     "scene": "supper_dishes",
+     "file": "14-14-day1-commons.js",
+     "day": 1,
+     "how": "seen",
+     "learner": "odalys",
+     "cond": "Pflicht, am Ende von welcome_supper",
+     "note": "k65"
+    }
+   ],
+   "added_by": "k65-rafa-sink-duos"
+  },
+  "maisie_x_dark_toaster": {
+   "who": "maisie",
+   "cat": "event",
+   "text": "She kept her promise from the Truth or Dare fire and built Fiona a black toaster with a bicycle bell that only toasts in the dark; it sparked on its first night, and Fiona knitted her fireproof sleeves.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "mf_toaster_gift",
+     "file": "43c-freetime-duos.js",
+     "day": 15,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Zweier-Begegnung an Bungalow 4, Tag 15–22, 21:00–22:00, nach tod_night",
+     "note": "k65: O-064, Maisies Versprechen aus tod_night eingelöst"
+    },
+    {
+     "scene": "mf_toaster_gift",
+     "file": "43c-freetime-duos.js",
+     "day": 15,
+     "how": "seen",
+     "learner": "fiona",
+     "cond": "wie oben",
+     "note": "k65"
+    }
+   ],
+   "added_by": "k65-rafa-sink-duos"
+  },
+  "sammy_x_second_season": {
+   "who": "sammy",
+   "cat": "opinion",
+   "text": "He thinks the second season of the cartoon with the masked prince is the better one and argued it out with Ashton in the Little Theater; Ashton's sister Clemmie agrees with him and drew him a crown.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "as_season",
+     "file": "43c-freetime-duos.js",
+     "day": 9,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Zweier-Begegnung im Little Theater, Tag 9–14, 18:00–21:00, nur mit ashton_x_anime (tod_turn)",
+     "note": "k65: O-065"
+    },
+    {
+     "scene": "as_season",
+     "file": "43c-freetime-duos.js",
+     "day": 9,
+     "how": "seen",
+     "learner": "ashton",
+     "cond": "wie oben",
+     "note": "k65"
+    }
+   ],
+   "added_by": "k65-rafa-sink-duos"
   },
   "sunny_x_brochure": {
    "who": "sunny",
@@ -114390,9 +114430,9 @@
   },
   "odalys>rafa": {
    "v": 2,
-   "from": 4,
+   "from": 1,
    "label": "mentor",
-   "text": "The tall one from Rare Hall who walked in and asked for an apron. She is teaching him everything she knows, fiercely.",
+   "text": "The tall one from Rare Hall who walked in on the first day, chopped her onions and washed up her supper unasked. She gave him her sink that night and is teaching him everything she knows, fiercely.",
    "public": true
   },
   "odalys>tavita": {
@@ -116238,9 +116278,9 @@
   },
   "rafa>odalys": {
    "v": 2,
-   "from": 4,
+   "from": 1,
    "label": "protégé",
-   "text": "Mama gave him a peeler on Day 4 and has been teaching him everything since, at a pitch of fierceness he takes for ordinary.",
+   "text": "On his first evening he washed up after supper without being asked; Mama asked him three questions and gave him her sink. She gave him a peeler on Day 4 and has been teaching him everything since, at a pitch of fierceness he takes for ordinary.",
    "public": true
   },
   "rafa>livvie": {
@@ -120229,7 +120269,7 @@
    "a": "hedda",
    "b": "rowan",
    "delta": -3,
-   "why": "Tried to go in with Freya when she was blind drunk",
+   "why": "Let Freya pull him in when she was too drunk to keep her rule",
    "scene": "ff_door_fail",
    "file": "55-first-friday.js",
    "day": 12,
@@ -120240,7 +120280,7 @@
    "a": "trixie",
    "b": "rowan",
    "delta": -2,
-   "why": "Tried to go in with Freya when she was blind drunk",
+   "why": "Went in with Freya when she couldn't get up the headland",
    "scene": "ff_door_fail",
    "file": "55-first-friday.js",
    "day": 12,
@@ -120250,23 +120290,12 @@
   {
    "a": "hedda",
    "b": "rowan",
-   "delta": -1,
-   "why": "Let Freya pull him in, but turned round when told",
-   "scene": "ff_door_fail",
-   "file": "55-first-friday.js",
-   "day": 12,
-   "cond": "nur mit freya_slept, Option: Hedda recht geben",
-   "frag": "k44"
-  },
-  {
-   "a": "hedda",
-   "b": "rowan",
-   "delta": -3,
-   "why": "Argued at Freya's door that it wouldn't be the first time",
-   "scene": "ff_door_fail",
-   "file": "55-first-friday.js",
-   "day": 12,
-   "cond": "nur mit freya_slept, Option: Hedda widersprechen",
+   "delta": 1,
+   "why": "Called Friday stupid, without a speech",
+   "scene": "talk_hedda_week2",
+   "file": "93-talk-g1.js",
+   "day": 13,
+   "cond": "einmal Tag 13–16, nur nach ff_door_fail, Option: sich knapp entschuldigen",
    "frag": "k44"
   },
   {
@@ -120917,6 +120946,61 @@
    "day": 1,
    "cond": "einmalig, wenn die Reaktion auffängt, korrigiert oder begeistert ist (nicht beim Stöhnen)",
    "frag": "k62"
+  },
+  {
+   "a": "rafa",
+   "b": "odalys",
+   "delta": 1,
+   "why": "Gave him her sink",
+   "scene": "supper_dishes",
+   "file": "14-14-day1-commons.js",
+   "day": 1,
+   "cond": "Pflicht",
+   "frag": "k65-rafa-sink-duos"
+  },
+  {
+   "a": "odalys",
+   "b": "rafa",
+   "delta": 1,
+   "why": "Washed up as if he meant it",
+   "scene": "supper_dishes",
+   "file": "14-14-day1-commons.js",
+   "day": 1,
+   "cond": "Pflicht",
+   "frag": "k65-rafa-sink-duos"
+  },
+  {
+   "a": "fiona",
+   "b": "maisie",
+   "delta": 1,
+   "why": "Kept her promise from the fire",
+   "scene": "mf_toaster_gift",
+   "file": "43c-freetime-duos.js",
+   "day": 15,
+   "cond": "Zweier-Begegnung",
+   "frag": "k65-rafa-sink-duos"
+  },
+  {
+   "a": "maisie",
+   "b": "fiona",
+   "delta": 1,
+   "why": "Knitted her fireproof sleeves",
+   "scene": "mf_toaster_gift",
+   "file": "43c-freetime-duos.js",
+   "day": 15,
+   "cond": "Zweier-Begegnung",
+   "frag": "k65-rafa-sink-duos"
+  },
+  {
+   "a": "sammy",
+   "b": "ashton",
+   "delta": 1,
+   "why": "Argued with me as if I counted",
+   "scene": "as_season",
+   "file": "43c-freetime-duos.js",
+   "day": 9,
+   "cond": "Zweier-Begegnung, nicht beim Rückzug",
+   "frag": "k65-rafa-sink-duos"
   }
  ],
  "anime": {

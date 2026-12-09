@@ -31,7 +31,7 @@ Kühl, sachlich, ohne Drama; Freya urteilt wie über ein Brett vor der ersten Ka
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~164 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_porch_cold` — 55-first-friday.js:1106 · ~164 Wörter
+- `ff_porch_cold` — 55-first-friday.js:1113 · ~164 Wörter
 
 **Auslöser:**
 - aufgerufen von `freya_evening` in `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
@@ -53,5 +53,5 @@ Kühl, sachlich, ohne Drama; Freya urteilt wie über ein Brett vor der ersten Ka
 **Figuren (Anzahl Redezeilen):** freya (5)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `ff_mended` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
+- `ff_mended` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), Freetime freya, Logik in 93-talk-g1.js
 <!-- GEN:END -->

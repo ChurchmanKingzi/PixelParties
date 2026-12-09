@@ -222,7 +222,7 @@ Why the Auxiliary. He signed up for the event-staff track the day he read what i
 - `rowan_x_movie_night` He came to the first Movie Night in the Student Lounge. — `mn_film` (Tag 11, „Der Piratenfilm“) [wenn SEAT(s) === id]
 - `rowan_x_held_tomis_tin` He held Tomi's cash tin in the dark at movie night and gave it back untouched. — `mn_tomi` (Tag 11, „Neben Tomi im Kino“)
 - `rowan_x_called_tomi_crook` He joked at movie night that Tomi's friend price was a crook's price. — `mn_tomi` (Tag 11, „Neben Tomi im Kino“) [Option „"Friend price, crook price. Same thing?"“]
-- `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her t… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minut…]
 - `rowan_x_at_truth_or_dare` He was at Fiona's Truth or Dare by the fire at the east end of the cove. — Freetime tomi [wenn nicht !!s.flags[k]]
 - `sammy_x_fell_over_log` At Fiona's Truth or Dare he fell over a log; he says it was planned. It wasn't, and his ankle is purple. — Freetime tomi [wenn nicht !!s.flags[k] › Option „"Sammy fell over a log."“]

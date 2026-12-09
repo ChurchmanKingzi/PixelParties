@@ -131,7 +131,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | bonfire | 5–6 | `Grund` | 15 | 5 | 0 | **0** | 5 Fakten |
 | town | 6–7 | `Grund` | 23 | 9 | 0 | **0** | 2 Fakten |
 | beach | 7 | `Grund` | 15 | 4 | 0 | **0** | 4 Fakten |
-| week2 | ab 8 | `Grund` | 19 | 5 | 0 | **0** | 6 Fakten |
+| week2 | ab 8 | `Grund` | 35 | 11 | 0 | **0** | 7 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 15 | 3 | 0 | **0** | 4 Fakten |
 | ambient | — | `Grund` | 3 | 0 | 0 | **0** | 2 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -139,7 +139,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:262` (8 Zeilen):
+`93-talk-g1.js:275` (8 Zeilen):
 
 - [UPK()] + CAP(UP(s).t) + … A level look. \"I am telling you so you can't say nobody did.\"
 - [MORN] \"Morning, Vance. The sea is cold for another half hour. After that it's soup.\"

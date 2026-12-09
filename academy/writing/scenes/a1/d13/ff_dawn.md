@@ -36,20 +36,19 @@ Klar, kühl, leise; Freya nüchtern und sparsam, ein stiller Sonnenaufgang als L
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~740 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_dawn` — 55-first-friday.js:1016 · ~740 Wörter
+**Code-Szenen** (1, zusammen ~715 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ff_dawn` — 55-first-friday.js:1029 · ~715 Wörter
 
 **Auslöser:**
 - Platz `commons_shore` (freya) → `ff_dawn`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ff_door_argued` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 - `ff_door_fail` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 - `ff_door_hedda` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 - `ff_kept_rule` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › we…]
 - `ff_lectured` ← `ff_lecture` (Tag 12, „Freya eine Predigt halten“)
 - `ff_walked` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“]
-- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) ← `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) [Option „"You said to ask about your rule. Before a party."“ › wenn KN…]; `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“) [wenn nicht s.minutes >= 1335 › wenn nicht s.minutes >= 1275 && s.minu…]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht s.minutes >= 1320 › Option „"You said to ask about your ru…]
+- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) ← `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) [Option „"You said to ask about your rule. Before a party."“ › wenn KN…]; `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“) [wenn nicht s.minutes >= 1335 › wenn nicht s.minutes >= 1275 && s.minu…]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht s.minutes >= 1320 › Option „"You said to ask about your ru…]; Freetime freya [wenn ff_door_fail › wenn !f(s)]
 
 **Entscheidungen des Spielers:**
 - Auswahl [wenn nicht !!ff_door_fail › wenn nicht !!ff_door_hedda › Option „Tell her. "You talked ab…]
@@ -60,20 +59,19 @@ Klar, kühl, leise; Freya nüchtern und sparsam, ein stiller Sonnenaufgang als L
   - „"You sang. Mostly the goat."“ → Rowan erfährt freya_like_6 („Company in the morning with no talk about last night“); Affection freya +1 (Spared her, and didn't talk about last night); +ff_dawn_spared
   - „"Freya, you can't keep drinking like that."“ (nur wenn !ff_lectured)
 - Auswahl [wenn nicht !!ff_door_fail › wenn !!ff_door_hedda]
-  - „"I'm sorry."“
-  - „"It wouldn't have been the first time."“
-  - „Say nothing. Let her say it.“
+  - „"Extremely quiet?"“
+  - „"Extremely magnificent. You promised."“
+  - „Say nothing. Just grin.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +ff_dawn_done
 - Rowan erfährt freya_x_the_rule („Her one rule, never broken: never the first time when she is drunk, and never with anyone…“) — wenn !!ff_door_fail
-- Rowan erfährt freya_x_the_rule („Her one rule, never broken: never the first time when she is drunk, and never with anyone…“), freya_x_remember_yes („The long version of her rule: if she cannot remember saying yes, she did not say it, even…“) — wenn nicht !!ff_door_fail › wenn !!ff_door_hedda
-- Affection freya +1 (Turned round at her door when she couldn't say yes) — wenn nicht !!ff_door_fail › wenn !!ff_door_hedda › wenn nicht !!ff_door_argued
-- Rowan erfährt freya_dislike_4 („Men who try it when she is drunk“) — wenn nicht !!ff_door_fail › wenn !!ff_door_hedda › wenn !!ff_door_argued
+- Rowan erfährt freya_x_the_rule („Her one rule, never broken: never the first time when she is drunk, and never with anyone…“) — wenn nicht !!ff_door_fail › wenn !!ff_door_hedda
+- Affection freya +1 (Laughed with her about the torch) — wenn nicht !!ff_door_fail › wenn !!ff_door_hedda
 
-**Figuren (Anzahl Redezeilen):** freya (19)
+**Figuren (Anzahl Redezeilen):** freya (17)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `ff_dawn_done` → `ff_lecture` (Tag 12, „Freya eine Predigt halten“)
+- `ff_dawn_done` → `ff_lecture` (Tag 12, „Freya eine Predigt halten“), Logik in 93-talk-g1.js
 - weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
 <!-- GEN:END -->

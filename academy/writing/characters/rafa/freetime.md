@@ -116,7 +116,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | Stufe | Tage | Fassungen (Orte) | Zeilen der Figur | Optionen | mit Wissensbedingung | mit Affection-Bedingung | Lernt Rowan |
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 16 | 4 | 1 | **0** | 13 Fakten |
-| evening1 | 1 | `Grund` | 14 | 5 | 0 | **0** | 4 Fakten |
+| evening1 | 1 | `Grund` | 15 | 5 | 0 | **0** | 4 Fakten |
 | day2 | 2 | `Grund` `fish_market` `harbor` `rare_lobby` | 34 | 11 | 1 | **0** | 3 Fakten |
 | classes | 3, 5 | `Grund` | 10 | 3 | 0 | **0** | 3 Fakten |
 | club_fair | 3–4 | `Grund` | 10 | 4 | 0 | **0** | 3 Fakten |

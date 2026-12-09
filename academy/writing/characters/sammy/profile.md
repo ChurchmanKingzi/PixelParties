@@ -83,7 +83,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CM · commons B6 · Deck „Denied (counter control, Natas)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (26)
+### Auftritte in erzählten Szenen (27)
 
 - Tag 1 08:00 · `meet_sammy` (character/optional, 60 Zeilen) — Am Vordeck brütet ein schmächtiger Junge im langen schwarzen Mantel düster auf den Horizont – nur hat sich ein Mantelzipfel an einer Klampe verfangen. Rowan ha…
 - Tag 1 11:20 · `row_b6` (character/optional, 24 Zeilen) — Auf der Veranda von Bungalow 6, gleich neben Rowans eigenem, halten drei Jungen sorgfältig Abstand voneinander: Sammy brütet im schwarzen Mantel am Rand des Sc…
@@ -95,6 +95,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 - Tag 3 14:30 · `sf_shadow` (side/skippable, 26 Zeilen) — Auf der Club Fair schreitet Fiona durch die Stände, und Sammy folgt ihr zehn Schritte dahinter und ahmt jede Pause nach. Er versteckt sich neben Rowan hinter d…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 24 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 6–8 19:30 · `sf_lesson` (side/optional, 18 Zeilen) — Auf der Veranda von Bungalow 4 gibt Fiona Sammy Unterricht im Unheimlichsein, und Rowan wird als „member of the public“ dazugeholt. Pause, Kerze, Mantel, und z…
+- Tag 9–14 18:00 · `as_season` (side/optional, 8 Zeilen) — Im Little Theater streiten Ashton und Sammy über die zweite Staffel ihrer Serie, wie in Truth or Dare angedroht. Rowan kann Partei ergreifen, ein Unentschieden…
 - Tag 12 07:45 · `sf_defend` (side/optional, 14 Zeilen) — Vor dem Ladder Board auf dem Quad spottet Gideon Pryce über „the cove's witch“ und ihren „apprentice“. Je nachdem, ob Rowan einschreitet, Sammy Raum lässt oder…
 - Tag 12 20:25 · `ff_talks` (character/optional, 5 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
 - Tag 16–18 21:00 · `sf_friends` (side/optional, 17 Zeilen) — Spätabends auf den Stufen von Bungalow 4 strickt Fiona bei Kerzenlicht einen langen schwarzen Schal, und Sammy hält die Wolle. Die beiden vollenden einander di…
@@ -105,7 +106,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Sammy Counts **nie wieder vor**.
 - Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“), `row_b6` (Tag 1, „Die Veranda von Bungalow 6“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime sammy
 
-### Was Rowan über Sammy Counts erfahren kann (61 Fakten)
+### Was Rowan über Sammy Counts erfahren kann (62 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -149,6 +150,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `sammy_x_practice_glad` [event] Fiona sent him to Freya's beach party to practice looking glad. — *möglich*: `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_sammy]
 - `sammy_x_watched_dmitri` [event] On the ferry he kept checking, from a polite distance, that the boy asleep under the blanket (Dmitri) was still breathing. — *möglich*: `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [über ferry_sammy › wenn nicht met_sammy › wenn !(chat_sammy_ferry_1 && chat_sam…]
 - `sammy_x_week1_down` [event] On the first weekly sheet he went down two places; nobody noticed, which he says is what he wanted. — *möglich*: Freetime sammy [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn SFS(s) < 2]
+- `sammy_x_second_season` [opinion] He thinks the second season of the cartoon with the masked prince is the better one and argued it out with Ashton in the Little Theater; Ashton's sister Clemmie agrees with him and drew him a crown. — *möglich*: `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) [Option „Back slowly out of the theater.“]; `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“)
 - `sammy_want` [want, tief] To be someone people are glad to see — and to stage one night so good that the island talks about it for years. — *möglich*: `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn !(chat_sammy_done && chat_tobias_done && chat_dmitri_done) || ["sammy", "t…]
 - `sammy_fear` [fear, tief] Being exactly as forgettable here as he was at home. — **offen**
 - `sammy_like_1` [like] Being greeted by name across a room — **offen**
@@ -213,7 +215,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 - `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
 - `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
-- `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her t… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minut…]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime sammy [wenn nicht !!s.flags[k]]
 
@@ -221,7 +223,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("sammy", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (88):
+- Quellen (91):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -268,6 +270,9 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
   - -1 `bf_ghost` (Tag 5, „Fionas Geistergeschichte“) „Nearly spoiled the ending“ [Option „Lean over and whisper the ending to Sammy before she gets there.“]
   - +1 `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“) „Held the match“ [Option „Cup your hands round his next match.“]
   - +1 `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“) „Gave me the credit“ [Option „"Sammy. You made her laugh."“]
+  - +1 `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) „Took my side out loud“ [Option „"Season two. The mask has to come off sometime."“]
+  - -1 `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) „Sided against me“ [Option „"Season one. You don't take a mask off in public."“]
+  - +1 `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) „Made it fair“ [Option „"Season one for the mask. Season two for the ending. You're both right.…]
   - +2 `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) „Gave me the room“ [wenn nicht sf_defend_hushed › wenn sf_defend_room]
   - +1 `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) „Went first for me“ [wenn nicht sf_defend_hushed › wenn sf_defend_rowan]
   - +1 `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) „Owned it“ [wenn sf_defend_hushed › Option „"That's on me, Sammy. I told you to leave it."“]
@@ -289,10 +294,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
   - +1 Freetime sammy „Got the bottom line“ [wenn nicht !!s.flags[k] › Option „"The bottom line's the best one. Nobody knows…]
   - -1 Freetime sammy „Wanted me to plank again“ [wenn nicht !!s.flags[k] › Option „"Want to do a practice plank now, so you're r…]
   - +1 Freetime sammy „Said the corner suits me“ [wenn nicht !!s.flags[k] › Option „"It suits you, this corner."“]
-  - -1 Freetime sammy „Fixed my lamp“ [wenn nicht !!s.flags[k] › Option „Reach over and tighten the flickering bulb fo…]
-  - +1 Freetime sammy „Carried the chair with me“ [wenn nicht !!s.flags[k] › Option „Take the other end of the chair and help him …]
-  - -1 Freetime sammy „Called me cute“ [wenn nicht !!s.flags[k] › Option „"You look really cute, creeping about with th…]
-  - … und 18 weitere
+  - … und 21 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -346,14 +348,16 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 - Haltung fiona→sammy +2 (Defended her to Gideon in his own voice) — `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) [wenn nicht sf_defend_hushed]
 - Haltung fiona→sammy +1 (Stood beside her when Gideon started) — `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) [wenn sf_defend_hushed]
 - Haltung sammy→dmitri +1 (Noticed Dmitri keeps the porch light on all night) — `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“) [Option „"Count Dmitri as well. He's awake for every one of …]
+- Haltung sammy→ashton +1 (Argued with me as if I counted) — `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“)
 - Haltung fiona→sammy +1 (He thanked her for beating him, and she rather liked it) — `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_fiona_seen]
-- Haltung sammy→fiona +1 (She told him he stands too straight to be ominous) — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn !(s.relLog || []).some(r => r[0] === "sammy" && r[1] =…]
+- … +1
 
 ### Flags rund um Sammy Counts (gesetzt → gelesen)
 
 - `chal_sammy_no` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) → nirgends gelesen
 - `ff_sammy_coached` ← `ff_talks` (Tag 12, „Gespräche an der Cove“) → `ff_talks` (Tag 12, „Gespräche an der Cove“)
 - `ff_t_sammy` ← `ff_talks` (Tag 12, „Gespräche an der Cove“) → `ff_talks` (Tag 12, „Gespräche an der Cove“), Logik in 55-first-friday.js
+- `rel_ashton_sammy` ← `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) → nirgends gelesen
 - `rel_sammy_dmitri` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `rel_sammy_fiona` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“), +1 → nirgends gelesen
 - `rel_sammy_tobias` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen

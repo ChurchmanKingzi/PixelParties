@@ -36,7 +36,7 @@ Feierlich-übermütig, Freya als Gastgeberin mit Pomp; viel Licht, Lärm und Cha
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~597 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_arrive` — 55-first-friday.js:270 · ~597 Wörter
+- `ff_arrive` — 55-first-friday.js:275 · ~597 Wörter
 
 **Auslöser:**
 - Ereignis `ff_enter` → `ff_arrive`, Tag 12 20:25–23:10
@@ -57,7 +57,7 @@ Feierlich-übermütig, Freya als Gastgeberin mit Pomp; viel Licht, Lärm und Cha
 - `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_open_secret` ← `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
-- weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minut…]
+- weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <…]
 
 **Entscheidungen des Spielers:**
 - Auswahl [wenn nicht s.minutes >= 1335 › wenn nicht s.minutes >= 1275 && s.minutes < 1300]

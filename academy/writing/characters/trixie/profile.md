@@ -105,7 +105,8 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 - Tag 2–26 22:00 · `freya_evening` (side/optional, 10 Zeilen) — Ab Tag 2 kann Rowan Freya jeden Abend ab 22:00 auf der Veranda bzw. den Hinterstufen von Bungalow 2 besuchen (ein Besuch pro Abend; am Truth-or-Dare-Abend, Tag…
 - Tag 12 19:30 · `ff_pit` (character/optional, 4 Zeilen) — Am gewöhnlichen Freitagsfeuer der Commons-Pit (19:30–20:25) stehen Freyas „Staff“: Freya hakt mit Heddas Klemmbrett Becher ab (und nennt, nüchtern, auf Nachfra…
 - Tag 12 20:25 · `ff_talks` (character/optional, 5 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_stations`, `or_tour_commons_talks`, `rl_teammates`, `bf_dance`, `bf_embers`, `freya_public`, `freya_open`, `ff_late`, `umb_ed_two`, `umb_ghost_watch`
+- Tag 12 22:50 · `ff_late` (side/skippable, 3 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_stations`, `or_tour_commons_talks`, `rl_teammates`, `bf_dance`, `bf_embers`, `freya_public`, `freya_open`, `umb_ed_two`, `umb_ghost_watch`
 
 ### Kennenlernen (`met_trixie`)
 
@@ -143,14 +144,14 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `trixie_11` [trait] She knows every insect family already in the game — Bomblebees, Sparkfly, Cybug, the Spiders and one lonely Motharch Squire — and is personally upset that the moth has no court. — *möglich*: `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [Option „Trixie, with her jar.“]; Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540]
 - `trixie_12` [trait] She designs swarms the way bees build: lots of small, cheap cards that each do one job and only matter together. Dr. Blum's cost curves made her cry once and then made her better. — **offen**
 - `trixie_x_belinda` [event] She adopted Belinda, a stowaway honeybee who rode aboard the ferry on Hedda's hair, and is finding her a home. — *möglich*: `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [wenn nicht met_trixie]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn trixie_ferry_belinda]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn nicht chat_hedda_done && chat_freya_done && chat_trixie_done && !["hedda",…]
-- `trixie_x_birthday` [event] Her birthday is on day 10, the second Wednesday; Mama bakes her a cake after supper. — *möglich*: Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
+- `trixie_x_birthday` [event] Her birthday is on day 10, the second Wednesday; Mama bakes her a cake after supper. — *möglich*: Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
 - `trixie_x_placement` [event] She won at most one of her three placement games. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "trixie"]; Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn !WON(id)(s) && !LOST(id)(s)]
 - `trixie_x_placement_r1` [event] She lost to Baylee in her first placement game. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
 - `trixie_x_placement_r2` [event] She lost her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) !== "trixie"]
 - `trixie_x_queen_silas` [event] She named the greenhouse queen bee Silas, after the groundskeeper, although he asked her not to name it after anybody. — *möglich*: Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465]
 - `trixie_x_shrieked` [event] At the Bonfire Mixer she shrieked at exactly the worst moment of Fiona's ghost story, and Sammy fell off his log. — *möglich*: `bf_ghost` (Tag 5, „Fionas Geistergeschichte“); Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1140…]; Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1140…]
 - `trixie_x_tide_pools` [event] On Beach Day she skipped the volleyball to lie by the tide pools, watching two hermit crabs argue over a shell. — *möglich*: Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 810]
-- `trixie_x_week1_rise` [event] On the first weekly sheet she went up three places. — *möglich*: Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465]
+- `trixie_x_week1_rise` [event] On the first weekly sheet she went up three places. — *möglich*: Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
 - `trixie_want` [want, tief] A hive of her own, friends who like how much she is, the bees flying south again — and a whole family of new insects in the game, starting with a court for the lonely moth. — **offen**
 - `trixie_fear` [fear, tief] A silent hive. — **offen**
 - `trixie_like_1` [like] Being listened to all the way to the end of the sentence — *möglich*: `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn nicht chat_hedda_done && chat_freya_done && chat_trixie_done && !["hedda",…]
@@ -163,7 +164,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `trixie_like_8` [like] People who are gentle with small things — *möglich*: `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_trixie › Option „Crouch down and watch with her.“]
 - `trixie_like_9` [like] Being told she is not too much — *möglich*: `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [über ferry_trixie › wenn nicht met_trixie › wenn nicht chat_trixie_ferry_1 && c…]
 - `trixie_x_plankton` [like] She calls the glowing plankton at Driftwood Cove 'the sea's moths' and wants to put them in a deck. — *möglich*: `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_trixie]
-- `trixie_x_wants_beetle` [like] For her birthday she would like a beetle: alive, nice, preferably green. — *möglich*: Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
+- `trixie_x_wants_beetle` [like] For her birthday she would like a beetle: alive, nice, preferably green. — *möglich*: Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
 - `trixie_dislike_1` [dislike] Swatting — *möglich*: `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [wenn nicht met_trixie]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn !b2_knew_trixie && supper_done]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn !b2_knew_trixie && !supper_done]; Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „Swat the mo…]
 - `trixie_dislike_2` [dislike] Being shushed — *möglich*: Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Shh. Sorry. I'm too tired for this…]
 - `trixie_dislike_3` [dislike] Insecticide — *möglich*: Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465 › Option „"Can I…]
@@ -203,7 +204,8 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
 - `rowan_x_walked_freya` After the Bonfire Mixer he helped Hedda and Trixie get Freya home to bungalow 2, and didn't try anything. — `bf_embers` (Tag 5, „Glut“) [Option „Help Hedda and Trixie get Freya home.“ › wenn !(s.flags || {}…]
 - `rowan_x_ff_lectured` He lectured Freya about her drinking. — `ff_lecture` (Tag 12, „Freya eine Predigt halten“) [wenn !ff_dawn_done]
-- `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her t… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `rowan_x_ff_door_hedda` After Freya's First Friday, Freya (very drunk, and no stranger to him) tried to carry him off into bungalow 2… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)]]
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minut…]
 
@@ -211,7 +213,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("trixie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (64):
+- Quellen (69):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -239,7 +241,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
   - +1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Watched the glow with her“ [wenn nicht !!ff_t_trixie › Option „Crouch down and watch with her.“]
   - +1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Clapped along“ [Option „Clap along with Trixie.“]
   - +1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Listened all the way to the end“ [Option „Trixie, with her jar.“]
-  - -2 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Tried to go in with Freya when she was blind drunk“ [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › über ff_walk…]
+  - -2 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Went in with Freya when she couldn't get up the headland“ [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › über ff_walk…]
   - +1 Freetime trixie „Answered honestly“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Honestly? Tired."“]
   - +1 Freetime trixie „Asked about the insect families“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Honestly? Tired."“ › Option „"Tell…]
   - +1 Freetime trixie „Told her a true thing“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"I'm fine."“ › Option „"The domes w…]
@@ -271,8 +273,13 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
   - +1 Freetime trixie „Said it was all right“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 810 ›…]
   - -1 Freetime trixie „Called her lonely“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 810 ›…]
   - -1 Freetime trixie „Wanted to take the starfish“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 810 ›…]
-  - +1 Freetime trixie „Promised to come to the cake“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
-  - -1 Freetime trixie „Might have something better than her cake“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
+  - +1 Freetime trixie „Promised to come to the cake“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
+  - -1 Freetime trixie „Might have something better than her cake“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
+  - +1 Freetime trixie „Answered her properly“ [wenn nicht ff_door_fail › wenn nicht ff_kept_rule && !ff_door_hedda && !ff_door…]
+  - +1 Freetime trixie „Asked after Freya“ [wenn nicht ff_door_fail › wenn nicht ff_kept_rule && !ff_door_hedda && !ff_door…]
+  - +1 Freetime trixie „Gave her a proper answer“ [wenn ff_door_fail › Option „"I wasn't thinking. I'm sorry."“]
+  - -1 Freetime trixie „Said Freya asked him in“ [wenn ff_door_fail › Option „"She asked me in."“]
+  - +1 Freetime trixie „Kept Freya's rule for her“ [wenn nicht ff_door_fail › wenn ff_kept_rule && !ff_door_hedda && !ff_door_fail …]
   - +1 System 96-outer.js „Took Edda's queen home properly“ [wenn nicht !open(s) › Option „"Your queen. Home again."“ › wenn (o.repeat || !(…]
   - +2 System 96-outer.js „Brought a queen for the hive“
   - +1 System 96-outer.js „Took Lenora home“
@@ -306,7 +313,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
 
 Änderungen in Szenen:
 - Haltung trixie→baylee +1 (Said good morning to Belinda) — `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [wenn nicht met_trixie › wenn follow_baylee]
-- Haltung trixie→rowan -2 (Tried to go in with Freya when she was blind drunk) — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take h…]
+- Haltung trixie→rowan -2 (Went in with Freya when she couldn't get up the headland) — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take h…]
 - Haltung fiona→trixie +1 (Shrieked at exactly the right moment of her ghost story) — Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 …]
 
 ### Flags rund um Beatrix "Trixie" Hollis (gesetzt → gelesen)
@@ -316,6 +323,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
 - `bf_danced_trixie` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) → nirgends gelesen
 - `chal_trixie_no` ← `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) → nirgends gelesen
 - `ff_pit_seen_trixie` ← `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) → `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“)
+- `ff_react_trixie` ← Freetime trixie → nirgends gelesen
 - `ff_t_trixie` ← `ff_talks` (Tag 12, „Gespräche an der Cove“) → `ff_talks` (Tag 12, „Gespräche an der Cove“), Logik in 55-first-friday.js
 - `fullname_trixie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `rel_freya_trixie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen

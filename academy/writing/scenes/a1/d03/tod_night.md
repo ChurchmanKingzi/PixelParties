@@ -240,7 +240,7 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 **Figuren (Anzahl Redezeilen):** fiona (107), freya (81), inya (74), marit (45), ashton (39), maisie (37), pippa (31), hedda (29), tobias (26), jessica (24), leona (24), sammy (24), branden (4), baylee (3), dmitri (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `tod_attended` → `sleep` (täglich, „Schlafen und Aufwachen“), `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“), Logik in 06-talk.js, Logik in 45-days.js, Logik in 93-talk-g5.js
+- `tod_attended` → `sleep` (täglich, „Schlafen und Aufwachen“), `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“), Logik in 06-talk.js, Logik in 45-days.js, Logik in 90-people.js, Logik in 93-talk-g5.js
 - `tod_named_pippa` → `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Freetime pippa, Logik in 42-truth-or-dare.js
 - `tod_named_ashton` → Freetime ashton
 - `tod_named_marit` → `mn_marit` (Tag 11, „Neben Marit im Kino“), Freetime marit

@@ -118,7 +118,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - Tag 7–26 18:00 · `freya_public` (side/optional, 3 Zeilen) — Beim Commons-Abendessen an Mamas langem Tisch sitzt Freya Rowan gegenüber und lobt vor allen seine Handgelenke. Rowan spielt mit, lenkt auf Mamas Eintopf ab od…
 - Tag 12 19:30 · `ff_pit` (character/optional, 4 Zeilen) — Am gewöhnlichen Freitagsfeuer der Commons-Pit (19:30–20:25) stehen Freyas „Staff“: Freya hakt mit Heddas Klemmbrett Becher ab (und nennt, nüchtern, auf Nachfra…
 - Tag 12 20:25 · `ff_talks` (character/optional, 7 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
-- Tag 12 22:50 · `ff_late` (side/skippable, 9 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
+- Tag 12 22:50 · `ff_late` (side/skippable, 10 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `ferry_docks`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_commons_talks`, `rl_teammates`, `bf_wood`, `bf_crowd`, `bf_song`, `bf_shell`, `bf_round`, `freya_night`, `freya_open`, `ff_swim`
 
 ### Kennenlernen (`met_hedda`)
@@ -141,7 +141,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `hedda_x_keeps_petitions` [habit] She keeps every petition; somebody has to. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [Option „"What happens to the petitions?"“]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Does anyone read these?"“]
 - `hedda_x_minds_freya` [relation] She counts Freya's glasses and makes her drink a glass of water for each one. — *möglich*: `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Freya.“ › wenn !tod_asked_freya && !tod_dared_freya › wenn $tod_…]; `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“); `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_hedda]
 - `hedda_x_moth_guard` [habit] She goes along on Trixie's moth nights to make sure nobody treads on the moths. — *möglich*: `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn…]
-- `hedda_x_moth_lamps` [plan] Her petition in the second week is against the boardwalk lamps that burn all night and drive the moths mad. — *möglich*: Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
+- `hedda_x_moth_lamps` [plan] Her petition in the second week is against the boardwalk lamps that burn all night and drive the moths mad. — *möglich*: Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
 - `hedda_x_no_page` [habit] She keeps a separate page of everybody who said no, so that she can go back to them. — *möglich*: `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [über ferry_hedda › wenn nicht met_hedda › wenn nicht chat_hedda_ferry_1 && chat…]
 - `hedda_x_pot_petition` [plan] She is campaigning for every kitchen on the island to post what is in each dish: 'Ask what's in the pot'. — *möglich*: `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [wenn nicht met_hedda]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn nicht chat_hedda_done && chat_freya_done && chat_trixie_done && !["hedda",…]; `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht hedda_sausage_joke › wenn nicht …]
 - `hedda_x_rafa_tray` [relation] At the Bonfire Mixer Rafa, the boy from Rare Hall in the chef's bandana, brought her a whole tray and asked what she eats first, which nobody ever asks. — *möglich*: `bf_song` (Tag 5, „Singen am Feuer“); Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)]]
@@ -165,7 +165,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `hedda_x_placement_r1` [event] She lost to Nathan in her first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl_enc_nathan]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) !== "hedda"]
 - `hedda_x_placement_r2` [event] She lost to Livvie in her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) !== "hedda"]
 - `hedda_x_slept_outside` [event] She has slept outside more than once so that Freya could have the bungalow, 'for moths', she says. — *möglich*: `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
-- `hedda_x_week1` [event] On the first weekly sheet she was up four places and down three: a net of one, which she calls a trend. — *möglich*: Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465]
+- `hedda_x_week1` [event] On the first weekly sheet she was up four places and down three: a net of one, which she calls a trend. — *möglich*: Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
 - `hedda_x_lamp_moths` [opinion] She has counted the moths the Bungalow 2 porch lamp kills, forty a night, and wants it off. — *möglich*: `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn…]
 - `hedda_x_sorting` [opinion] She is not against sorting players; she is against pretending it isn't sorting. — *möglich*: Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What's wrong with round three?"“]
 - `hedda_want` [want, tief] A world where nothing has to be hurt — and to be able to go home without betraying that. — **offen**
@@ -185,7 +185,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `hedda_dislike_4` [dislike] Jokes about veganism — *möglich*: `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › Option „"Is the sausage a witness, or a defendant?"“]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1080…]
 - `hedda_dislike_5` [dislike] Indifference — *möglich*: Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"It's a dra…]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840 ›…]
 - `hedda_dislike_6` [dislike] Fishing as sport — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Freya.“ › wenn !tod_asked_freya && !tod_dared_freya › wenn nicht…]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › Option „"There's a sign for fishing trips o…]
-- `hedda_dislike_7` [dislike] Being humored — *möglich*: `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_hedda › Option „"Lighten up, it's Friday."“]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1080…]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
+- `hedda_dislike_7` [dislike] Being humored — *möglich*: `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_hedda › Option „"Lighten up, it's Friday."“]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1080…]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
 - `hedda_secret` [secret, tief] Hedda Njord comes from the Gannet Isles, from five generations of fishermen. At thirteen she stood on a beach and watched her father and uncles take part in a whale drive — the sea red to the knees — and something in her closed like a door. She has been at war with the world ever since, beginning with her own kitchen. She left at sixteen for a school on the mainland and has not been home; her father writes; she does not answer; her mother sends dried fish she cannot bring herself either to eat or to throw away. The militancy is grief in armor. She is loud because she was once a child nobody listened to on a beach, and she has divided the world into people who hurt things and people who stop them because any other map is unbearable. Contradiction: the most uncompromising person in the year is hungry to be proved wrong about people, and is — one enemy at a time, with terrible reluctance. Mama Odalys, whom she denounced on Day 2, keeps a separate pot for her without a word and has never once argued back. Baylee Halvorsen turned out to be a dairy farmer who names seagulls. Rafa Okonjo answered her leaflet by cooking her something. And at night, when the kitchen is empty, she eats Mama's flan, which is made of eggs and milk, and hates herself and has another spoonful.
 She is a Game Design student for a reason: she wants to make a game in which nothing has to be killed to win. Her Elven deck is the nearest existing thing.
 Plot: she is the island's best naturalist by accident. She counts birds. She is therefore the first person to have NUMBERS for what happens after Day 27 — forty gulls on the Commons roofs, then thirty, then none within the week; the cats; the geckos — and she makes a public cause of it ('WHERE ARE THE BIRDS?', megaphone, quad) weeks before anyone wants to hear. She borrows a boat and finds them all on Gull Rock, silent, facing the row, and for once has nothing to shout. She feuds openly with anyone, which is exactly the opening the thing {H=@near?on the steps of|in} bungalow 7 looks for: a conflict offered. Default, it finds her interesting and does not challenge her ('She is in conflict with everyone. That cannot be the kind you mean'); but if she decides IT is what frightened the animals she will say so to its face, by name, in front of people. Her route is hard-won: she has to stop treating Rowan as a case to be argued. — **offen**
@@ -240,9 +240,8 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 - `rowan_x_walked_freya` After the Bonfire Mixer he helped Hedda and Trixie get Freya home to bungalow 2, and didn't try anything. — `bf_embers` (Tag 5, „Glut“) [Option „Help Hedda and Trixie get Freya home.“ › wenn !(s.flags || {}…]
 - `rowan_x_ff_lectured` He lectured Freya about her drinking. — `ff_lecture` (Tag 12, „Freya eine Predigt halten“) [wenn !ff_dawn_done]
 - `rowan_x_ff_swam_out` At Freya's night swim he swam out past the rocks in the dark, and Sunny fetched him back. — `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) [wenn nicht s.vars.ff_voice === "freya"]
-- `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
-- `rowan_x_ff_door_hedda` After Freya's First Friday he let her, blind drunk, pull him toward her bunk, although they had slept togethe… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
-- `rowan_x_ff_door_argued` When Hedda stopped him at Freya's door after the First Friday, he argued that it would not have been the firs… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her t… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `rowan_x_ff_door_hedda` After Freya's First Friday, Freya (very drunk, and no stranger to him) tried to carry him off into bungalow 2… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)]]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465]
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minut…]
 
@@ -250,7 +249,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("hedda", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (90):
+- Quellen (93):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -297,9 +296,8 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
   - +1 `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) „Offered to count the swimmers“ [Option „"Want me to count with you?"“]
   - +1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Saw what she does for Freya“ [wenn nicht !!ff_t_hedda › Option „"You're a good friend to her."“]
   - -1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Told her to lighten up“ [wenn nicht !!ff_t_hedda › Option „"Lighten up, it's Friday."“]
-  - -3 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Tried to go in with Freya when she was blind drunk“ [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › über ff_walk…]
-  - -1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Let Freya pull him in, but turned round when told“ [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › über ff_walk…]
-  - -3 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Argued at Freya's door that it wouldn't be the first time“ [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › über ff_walk…]
+  - -3 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Let Freya pull him in when she was too drunk to keep her rule“ [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › über ff_walk…]
+  - +1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Took the boots, as per the rota“ [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › über ff_walk…]
   - +1 Freetime hedda „Signed the round-three petition“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Sign it.“]
   - +1 Freetime hedda „Argued back properly“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What's wrong with round three?"“ ›…]
   - -1 Freetime hedda „Said it's just how things are“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"It's just how the board works, isn…]
@@ -321,7 +319,8 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
   - -1 Freetime hedda „Offered to sign unread“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1080…]
   - +1 Freetime hedda „Took the fish seriously“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1080…]
   - -2 Freetime hedda „Joked about her being vegan“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1080…]
-  - … und 20 weitere
+  - +1 Freetime hedda „Signed at the fair“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Sign the gull sheet.“ › wenn s.day …]
+  - … und 23 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -367,11 +366,10 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 - Haltung hedda→rowan +1 (Kept Freya in water) — `bf_song` (Tag 5, „Singen am Feuer“) [Option „Sit beside Freya's log and hand her a glass of wate…]
 - Haltung hedda→rowan +1 (Helped get Freya home) — `bf_embers` (Tag 5, „Glut“) [Option „Help Hedda and Trixie get Freya home.“ › wenn !(s.f…]
 - Haltung hedda→rowan -1 (Swam out past the rocks after drinking) — `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) [wenn nicht s.vars.ff_voice === "freya"]
-- Haltung hedda→rowan -3 (Tried to go in with Freya when she was blind drunk) — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take h…]
-- Haltung hedda→rowan -1 (Let Freya pull him in, but turned round when told) — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take h…]
-- Haltung hedda→rowan -3 (Argued at Freya's door that it wouldn't be the first time) — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take h…]
+- Haltung hedda→rowan -3 (Let Freya pull him in when she was too drunk to keep her ru…) — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take h…]
 - Haltung hedda→rafa +1 (Brought her a tray and asked what she eats first) — Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)]]
 - Haltung hedda→nathan -1 (Nearly stepped on a crab at Beach Day) — Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 …]
+- Haltung hedda→rowan +1 (Called Friday stupid, without a speech) — Freetime hedda [wenn ff_door_fail › Option „"I'm sorry about Friday. It was…]
 - Haltung hedda→ashton +1 (Argued with her till one in the morning, properly) — Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)]]
 - Haltung livvie→hedda +1 (Asked her nicely to join, for nothing) — Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)]]
 - Haltung bex→hedda +1 (Caught one of her references) — Freetime bex [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] …]
@@ -381,8 +379,9 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 
 - `b2_knew_hedda` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)
 - `chal_hedda_no` ← `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) → nirgends gelesen
-- `ff_door_hedda` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) → `ff_wake` (Tag 13, „Morgen danach in Bungalow 7“), `ff_dawn` (Tag 13, „Freya im Morgenwasser“)
+- `ff_door_hedda` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) → `ff_wake` (Tag 13, „Morgen danach in Bungalow 7“), `ff_dawn` (Tag 13, „Freya im Morgenwasser“), Freetime freya, Freetime hedda, +2
 - `ff_pit_seen_hedda` ← `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) → `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“)
+- `ff_react_hedda` ← Freetime hedda → nirgends gelesen
 - `ff_t_hedda` ← `ff_talks` (Tag 12, „Gespräche an der Cove“) → `ff_talks` (Tag 12, „Gespräche an der Cove“), Logik in 55-first-friday.js
 - `hedda_bet_lost` ← `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) → nirgends gelesen
 - `hedda_leaflet_read` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)

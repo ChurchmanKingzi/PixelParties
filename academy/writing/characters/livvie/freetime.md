@@ -122,7 +122,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:2686` (11 Zeilen):
+`93-talk-g1.js:2856` (11 Zeilen):
 
 - [UPK()] \"Quick thing — … .\" Eyes down. \"I'm only telling you because telling's free.\"
 - [(s) => s.minutes >= 420 && s.minutes < 660] \"Job board's open eight till eleven. The good slips go in the first ten minutes. After that it's glass-washing.\"

@@ -31,8 +31,8 @@ Ein, zwei Zeilen, still und klar; Morgenluft nach der lauten Nacht.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~62 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_wake` — 55-first-friday.js:1006 · ~62 Wörter
+**Code-Szenen** (1, zusammen ~66 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ff_wake` — 55-first-friday.js:1019 · ~66 Wörter
 
 **Auslöser:**
 - Ereignis `ff_wake` → `ff_wake`, Tag 13 06:00–07:45

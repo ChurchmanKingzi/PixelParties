@@ -98,7 +98,7 @@ Ashton ist neunzehn, der zweite Sohn einer Lösungsmittel-Dynastie, und er führ
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CP · spectral S4 · Deck „Spell Industrialization (Pollution)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (28)
+### Auftritte in erzählten Szenen (29)
 
 - Tag 1 08:00 · `meet_ashton` (character/optional, 131 Zeilen) — An der Heckreling probiert Ashton Beaumont-Lyle mit einer Rose eine Zeile nach der anderen an Jessica aus, die aufs Meer schaut; Cas kommentiert vom Flaggensto…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 4 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -120,6 +120,7 @@ Ashton ist neunzehn, der zweite Sohn einer Lösungsmittel-Dynastie, und er führ
 - Tag 2 · `rl_nell` (spine/optional, 14 Zeilen) — Am Well Court hält die barfüßige Nell Fairweather die goldene Murmel. Sie versteckt sich an einem von sechs Orten und wechselt, wenn Rowan falsch sucht. Die Na…
 - Tag 2 · `rl_teammates` (spine/optional, 6 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 39 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 9–14 18:00 · `as_season` (side/optional, 10 Zeilen) — Im Little Theater streiten Ashton und Sammy über die zweite Staffel ihrer Serie, wie in Truth or Dare angedroht. Rowan kann Partei ergreifen, ein Unentschieden…
 - Kurzauftritte (1–2 Zeilen): `meet_jessica`, `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `or_tour_rare_tower_talks`, `rl_tips`, `bf_crowd`, `bf_round`
 
 ### Kennenlernen (`met_ashton`)
@@ -233,7 +234,7 @@ Once the collapses begin his real character shows: he is a physical coward and a
 
 - Start: **6** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("ashton", n)` prüft den Zuwachs ab Start (n = Zielwert − 6).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +2 → mindestens 8.
-- Quellen (60):
+- Quellen (63):
   - +1 `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) „Teased him, with wit“ [wenn nicht met_ashton › Option „"How many lines is that since the harbor?"“]
   - +1 `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) „Praised the line“ [wenn nicht met_ashton › Option „"It's a good line. It might be a better one ind…]
   - +1 `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) „Saw the courtesy“ [wenn nicht met_ashton › Option „"That's — actually quite nice."“]
@@ -270,6 +271,9 @@ Once the collapses begin his real character shows: he is a physical coward and a
   - -3 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Told her about my words“ [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › wenn $t…]
   - +1 `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“) „Asked for a rose, and wore it“ [Option „Hold out a hand when Ashton comes past with the bucket.“]
   - +1 `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) „Didn't laugh at the shell“ [Option „Don't laugh.“]
+  - -1 `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) „Sided with the crown“ [Option „"Season two. The mask has to come off sometime."“]
+  - +1 `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) „Backed me against my own sister“ [Option „"Season one. You don't take a mask off in public."“]
+  - +1 `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) „Ended it with no loser“ [Option „"Season one for the mask. Season two for the ending. You're both right.…]
   - +1 Freetime ashton „Asked, and kept it between us“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Did you s…]
   - +1 Freetime ashton „Asked for my gossip“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Who's the…]
   - -1 Freetime ashton „Called me a poor little rich boy“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Seven cou…]
@@ -335,6 +339,7 @@ Once the collapses begin his real character shows: he is a physical coward and a
 - Haltung hedda→ashton +1 (Told her a plain true thing about her play) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_da…]
 - Haltung ashton→marit +1 (Praised his deck and meant it) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Marit.“ › wenn !tod_asked_marit && !tod_dare…]
 - Haltung marit→ashton +1 (Found she admired his deck) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Marit.“ › wenn !tod_asked_marit && !tod_dare…]
+- Haltung sammy→ashton +1 (Argued with me as if I counted) — `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“)
 - Haltung hedda→ashton +1 (Argued with her till one in the morning, properly) — Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)]]
 - Haltung ashton→jessica +1 (She told him 'well played') — Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] …]
 
@@ -361,6 +366,7 @@ Once the collapses begin his real character shows: he is a physical coward and a
 - `rel_ashton_freya` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen
 - `rel_ashton_jessica` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), +1 → nirgends gelesen
 - `rel_ashton_marit` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen
+- `rel_ashton_sammy` ← `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) → nirgends gelesen
 - `rel_ashton_sunny` ← Freetime ashton → nirgends gelesen
 - `tod_ashton_betrayed` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → Freetime jessica, Freetime ashton
 - `tod_asked_ashton` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime ashton

@@ -6,7 +6,7 @@ time: "18:00"
 block: Abend
 strand: spine
 duty: mandatory
-covers: [supper_call, welcome_supper]
+covers: [supper_call, welcome_supper, supper_dishes]
 status: ok
 ---
 
@@ -40,9 +40,10 @@ Laut, warm, chaotisch-gemütlich; ein Ensemble-Abend, an dem „nothing remotely
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~2133 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (3, zusammen ~2583 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `supper_call` — 14-14-day1-commons.js:687 · ~74 Wörter
-- `welcome_supper` — 14-14-day1-commons.js:701 · ~2059 Wörter
+- `welcome_supper` — 14-14-day1-commons.js:701 · ~2060 Wörter
+- `supper_dishes` — 14-14-day1-commons.js:1154 · ~449 Wörter
 
 **Auslöser:**
 - Ereignis `supper_call` → `supper_call`, Tag 1 18:00
@@ -79,6 +80,9 @@ Laut, warm, chaotisch-gemütlich; ein Ensemble-Abend, an dem „nothing remotely
   - „At the end by the mint-green hair.“
   - „At the far end, by the scowl.“
   - „At the quiet end.“
+- `supper_dishes` Auswahl
+  - „Scrape the next stack and carry it over.“ → Affection rafa +1 (Brought the plates scraped)
+  - „Stay at the table and watch.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan und 17 Anwesende bezeugen freya_x_dorm („She lives in Bungalow 2 in the Commons, with Hedda and Trixie.“), freya_x_polar_night („Where she comes from, the sun goes away for three months, and you lea…“) (`welcome_supper`)
@@ -141,9 +145,9 @@ Laut, warm, chaotisch-gemütlich; ein Ensemble-Abend, an dem „nothing remotely
 - Rowan erfährt tobias_x_counts_meals („He eats like someone who has learned to count meals.“), dmitri_1 („He sits on his bungalow porch every night with a blanket and a thermos, and seems never t…“) (`welcome_supper`)
 - Rowan erfährt odalys_x_house_rules („Her Commons rules: nobody eats alone, nobody skips breakfast, quiet from ten, and if you …“) (`welcome_supper`)
 - Rowan und 18 Anwesende bezeugen viktor_x_off_map_paths („He goes exploring on paths that are not on the map, and came late and…“), viktor_habit („'Mm.' as a complete answer. He is a true-crime collector: he drops a …“) (`welcome_supper`)
-- … und 15 weitere
+- … und 20 weitere
 
-**Figuren (Anzahl Redezeilen):** odalys (17), nathan (7), rana (6), inya (5), viktor (5), baylee (3), fiona (3), leona (3), tomi (3), dmitri (2), ed (2), freddie (2), livvie (2), sammy (2), tobias (2), freya (1), hedda (1), maisie (1), trixie (1)
+**Figuren (Anzahl Redezeilen):** odalys (22), nathan (7), rana (6), rafa (6), inya (5), viktor (5), baylee (3), fiona (3), leona (3), tomi (3), dmitri (2), ed (2), freddie (2), livvie (2), sammy (2), tobias (2), freya (1), hedda (1), maisie (1), trixie (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `met_freya` → `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“), `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), Freetime saoirse

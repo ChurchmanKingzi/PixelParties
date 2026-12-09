@@ -33,7 +33,7 @@ Ausgelassen, großspurig, laut; Freya trägt alles, Rowan entscheidet leise übe
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~444 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_toasts` — 55-first-friday.js:689 · ~444 Wörter
+- `ff_toasts` — 55-first-friday.js:694 · ~444 Wörter
 
 **Auslöser:**
 - Ereignis `ff_toasts` → `ff_toasts`, Tag 12 21:55–22:45

@@ -129,7 +129,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | bonfire | 5–6 | `Grund` | 19 | 8 | 1 | **0** | 4 Fakten |
 | town | 6–7 | `Grund` | 15 | 6 | 1 | **0** | 4 Fakten |
 | beach | 7 | `Grund` | 18 | 9 | 0 | **0** | 2 Fakten |
-| week2 | ab 8 | `Grund` | 15 | 4 | 0 | **0** | 4 Fakten |
+| week2 | ab 8 | `Grund` | 27 | 10 | 0 | **0** | 4 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 18 | 5 | 0 | **0** | 2 Fakten |
 | ambient | — | `Grund` | 5 | 0 | 0 | **0** | 2 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -137,7 +137,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:812` (8 Zeilen):
+`93-talk-g1.js:878` (8 Zeilen):
 
 - [UPK()] \"Reminder: … .\" A leaflet is already on its way to your hand. \"It's on the leaflet. Everything is on a leaflet.\"
 - [(s) => HE_BIRDS(s) && MORN(s)] \"Forty gulls on the beach this morning, give or take the one that won't hold still. I've given him a name. It's a stern name.\"

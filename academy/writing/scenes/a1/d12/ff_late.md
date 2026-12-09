@@ -52,10 +52,10 @@ Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Üb
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1939 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_late` — 55-first-friday.js:717 · ~659 Wörter
-- `ff_walk` — 55-first-friday.js:821 · ~862 Wörter
-- `ff_door_fail` — 55-first-friday.js:930 · ~418 Wörter
+**Code-Szenen** (3, zusammen ~2145 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ff_late` — 55-first-friday.js:722 · ~659 Wörter
+- `ff_walk` — 55-first-friday.js:826 · ~862 Wörter
+- `ff_door_fail` — 55-first-friday.js:939 · ~624 Wörter
 
 **Auslöser:**
 - Ereignis `ff_late` → `ff_late`, Tag 12 22:50–23:29
@@ -67,7 +67,7 @@ Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Üb
 - `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]
-- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) ← `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) [Option „"You said to ask about your rule. Before a party."“ › wenn KN…]; `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“) [wenn nicht s.minutes >= 1335 › wenn nicht s.minutes >= 1275 && s.minu…]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht s.minutes >= 1320 › Option „"You said to ask about your ru…]; `ff_dawn` (Tag 13, „Freya im Morgenwasser“) [wenn !!ff_door_fail]; +1
+- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) ← `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) [Option „"You said to ask about your rule. Before a party."“ › wenn KN…]; `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“) [wenn nicht s.minutes >= 1335 › wenn nicht s.minutes >= 1275 && s.minu…]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht s.minutes >= 1320 › Option „"You said to ask about your ru…]; `ff_dawn` (Tag 13, „Freya im Morgenwasser“) [wenn !!ff_door_fail]; +2
 
 **Entscheidungen des Spielers:**
 - `ff_late` Auswahl
@@ -98,9 +98,9 @@ Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Üb
   - „Sit on the step a while, till she's breathing slow.“ → Rowan erfährt freya_9 („She does not like to be alone in a quiet room, and has arranged her life so that she neve…“); Affection freya +1 (Stayed on the step till she slept); +ff_sat_step
   - „Go home.“
 - `ff_door_fail` Auswahl [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › über ff_walk › wenn ni…]
-  - „"…You're right. Look after her."“ → Affection hedda -1 (Let Freya pull him in, but turned round when told); Haltung hedda→rowan -1 (Let Freya pull him in, but turned round when told)
-  - „"Then help me get her boots off."“ → Rowan erfährt trixie_x_water_for_freya („After the Bonfire Mixer she left Freya a glass of water and a note with a bee drawn on it.“)
-  - „"It wouldn't be the first time, Hedda."“ → +ff_door_argued; Affection hedda -3 (Argued at Freya's door that it wouldn't be the first time); Affection freya -2 (Argued with Hedda at her door while she was blind drunk); Haltung hedda→rowan -3 (Argued at Freya's door that it wouldn't be the first time); …
+  - „"Then let's get her boots off."“ → $ff_door_how = "boots"; Rowan erfährt trixie_x_water_for_freya („After the Bonfire Mixer she left Freya a glass of water and a note with a bee drawn on it.“); Affection hedda +1 (Took the boots, as per the rota)
+  - „"Good night, Freya. You were magnificent."“ → $ff_door_how = "line"
+  - „"That torch really suits you, Hedda."“ → $ff_door_how = "charm"
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +ff_late_done (`ff_late`)
@@ -109,13 +109,12 @@ Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Üb
 - +ff_sunny_walked — wenn DR(s) >= 3 (`ff_late`)
 - sunny erfährt von Rowan rowan_x_ff_drunk („He drank too much at Freya's First Friday, and Sunny walked him home.“) — wenn DR(s) >= 3 (`ff_late`)
 
-**Figuren (Anzahl Redezeilen):** freya (18), hedda (9), sunny (4), saoirse (1), trixie (1)
+**Figuren (Anzahl Redezeilen):** freya (20), hedda (10), sunny (4), trixie (3), saoirse (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `ff_walked` → `ff_dawn` (Tag 13, „Freya im Morgenwasser“), Logik in 55-first-friday.js
-- `ff_kept_rule` → `ff_dawn` (Tag 13, „Freya im Morgenwasser“)
+- `ff_kept_rule` → `ff_dawn` (Tag 13, „Freya im Morgenwasser“), Freetime freya, Freetime hedda, Freetime trixie, Logik in 93-talk-g1.js
 - `ff_freya_home` → Logik in 55-first-friday.js
-- `ff_door_fail` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `ff_wake` (Tag 13, „Morgen danach in Bungalow 7“), `ff_dawn` (Tag 13, „Freya im Morgenwasser“)
-- `ff_door_hedda` → `ff_wake` (Tag 13, „Morgen danach in Bungalow 7“), `ff_dawn` (Tag 13, „Freya im Morgenwasser“)
-- `ff_door_argued` → `ff_dawn` (Tag 13, „Freya im Morgenwasser“)
+- `ff_door_fail` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `ff_wake` (Tag 13, „Morgen danach in Bungalow 7“), `ff_dawn` (Tag 13, „Freya im Morgenwasser“), Freetime freya, Freetime hedda, Freetime trixie, +1
+- `ff_door_hedda` → `ff_wake` (Tag 13, „Morgen danach in Bungalow 7“), `ff_dawn` (Tag 13, „Freya im Morgenwasser“), Freetime freya, Freetime hedda, Freetime trixie, Logik in 93-talk-g1.js
 <!-- GEN:END -->

@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 313 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 1 · main/optional 24 · main/skippable 26 · side/branch 13 · side/mandatory 2 · side/optional 20 · side/skippable 4 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 316 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 1 · main/optional 24 · main/skippable 26 · side/branch 13 · side/mandatory 2 · side/optional 23 · side/skippable 4 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -86,7 +86,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 15:52 [Rangkarten](scenes/a1/d01/pl_final.md) `spine` `mandatory` — Als der letzte Tisch fertig ist, teilt Zeynep die Rangkarten aus. Rowan bekommt seinen vorläufigen Ladder-Rang und eine Belohnung nach Bilanz, hört von Lilia Mann und dem Ladder-Start morgen früh, und der Nachmittag endet.
 **Abend**
 
-- 18:00 [Willkommensessen bei Mama Odalys](scenes/a1/d01/supper_call.md) `spine` `mandatory` — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, Rowan wählt seine Vorstellung und seinen Platz, Viktor kommt zu spät und findet in Leona eine Gesprächspartnerin. Zum Schluss verkündet Odalys den Plan für Tag 2 und die Campus-Regel.
+- 18:00 [Willkommensessen bei Mama Odalys](scenes/a1/d01/supper_call.md) `spine` `mandatory` — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, Rowan wählt seine Vorstellung und seinen Platz, Viktor kommt zu spät und findet in Leona eine Gesprächspartnerin. Zum Schluss verkündet Odalys den Plan für Tag 2 und die Campus-Regel. Danach spült Rafa ungefragt; Mama prüft ihn mit drei Fragen und gibt ihm ihre Spüle.
 **Fähre (Deck)**
 
 - [An der Bugreling](scenes/a1/d01/deck_rail.md) `spine` `optional` — Rowan stützt sich auf die nasse Bugreling und sieht die Insel je nach Uhrzeit als Fleck, als Vulkan mit Leuchtturm oder schon mit Bucht, Pier und Dächern. Er redet sich Mut zu und findet beim ersten Mal zwei eingeklemmte Smug Coins.
@@ -498,9 +498,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 16:00 [Die Schlösser auf dem Kamm](scenes/a1/d09/umb_locks.md) `main` `optional` — An einem späteren Nachmittag geht Rowan mit Silas zu Umbra House. Im Leuchtturm sieht er den alten Eisenring mit den Schlüsseln des Hauses, darunter einen blanken Messingschlüssel mit Anhänger 9 und einen schwarzen Steinschlüssel; Silas stellt sich dazwischen. Oben ölt Silas Schloss und Kette, ohne das Haus anzusehen, und prüft Rowan mit zwei Fragen: das gerüttelte Schloss und „the boy in five, with the rope“.
 ### Tag 9–14 (frei im Zeitraum)
 
+- 18:00 [Ashton und Sammy über die zweite Staffel](scenes/a1/d09/as_season.md) `side` `optional` — Im Little Theater streiten Ashton und Sammy über die zweite Staffel ihrer Serie, wie in Truth or Dare angedroht. Rowan kann Partei ergreifen, ein Unentschieden ausrufen oder gehen; am Ende gibt Ashton Sammy den ersten Rat als Mentor.
 **Bewegung II „Rope“**
 
 - 19:30 [Riffgang unter dem Cliff Path](scenes/a1/d09/umb_second_walk.md) `main` `skippable` — Nach dem Abendessen kommt Viktor mit Stiefeln und ohne Seil auf den Steg und nickt nach Westen. Geht Rowan mit, wandern sie bei Ebbe im Mondlicht über das Riff unter dem Cliff Path; Viktor zeigt, dass die offizielle Karte das Riff hundert Meter falsch hat. Schweigen oder nach seiner Karte fragen bringt Vertrauen; „Who are you looking for?“ beendet den Gang früh.
+- 21:00 [Maisie baut den Dunkel-Toaster](scenes/a1/d09/mf_toaster_bench.md) `side` `optional` — Abends auf der Veranda von Bungalow 4 baut Maisie den Toaster, den sie Fiona am Truth-or-Dare-Feuer versprochen hat: einer, der nur im Dunkeln toastet. Fiona „spezifiziert“. Rowan findet die beiden zusammen.
 ### Tag 9
 
 - [Sunny gibt Rat](scenes/a1/d09/talk_sunny_advice.md) `side` `optional` — Rowan fragt Sunny ernsthaft um Rat zu einem Matchup. Sie rät „Storm waits; go first, go hard“ – und merkt erst danach, dass sie jemand gefragt hat, was sie *denkt*.
@@ -570,7 +572,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 20:25 [Gespräche an der Cove](scenes/a1/d12/ff_talks.md) `character` `optional` — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungsschwimmerin Sunny, Saoirse mit Flachmann und Mutprobe am Seilschwung, Cas mit dem ausgesteckten Mikrofon und, ab sf_stage 3, Sammy, der „glad“ üben soll.
 - 21:15 [Nachtschwimmen im Leuchten](scenes/a1/d12/ff_swim.md) `spine` `skippable` — Um Viertel nach neun rennen alle ins schwarze, grün leuchtende Wasser. Geht Rowan hinein, hört er eine Stimme im Dunkeln (Freya, Saoirse oder Sunny) und rät, wem sie gehört; daraus wird ein kurzes, leises Gespräch im Wasser – oder ein leichtsinniger Schwimmzug zu den Felsen, den Sunny scharf abbricht. Wer trocken bleibt, sitzt bei Hedda, Cas und Trixie.
 - 22:00 [Freyas Toasts](scenes/a1/d12/ff_toasts.md) `spine` `skippable` — Um zehn steigt Freya auf den größten Treibholzstamm und bringt drei Toasts aus, jeder größer als der vorige; Rowan trinkt mit, kippt heimlich in den Sand oder wechselt zu Wasser. Dann das Lied vom Fischer und der Ziege, neunzehn Strophen, und um halb elf geht Hedda ins Bett.
-- 22:50 [Die späte Nacht und der Heimweg mit Freya](scenes/a1/d12/ff_late.md) `side` `skippable` — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich erlischt. Rowan bringt sie selbst heim, überlässt es Sunny oder wird, wenn zu betrunken, selbst von Sunny heimgebracht. Auf dem Heimweg spricht Freya nüchtern-leise über ihren Vater im Stuhl; an ihrer Tür hält Rowan ihre Regel, bringt sie zu Wasser und Bett – oder lässt sich hineinziehen, und Hedda steht mit der Taschenlampe in der Tür (hat er schon mit Freya geschlafen, sieht es nur Hedda, und Rowan kann einsehen, helfen oder widersprechen). Mit Romance-Route bittet Freya ihn gar nicht erst herein.
+- 22:50 [Die späte Nacht und der Heimweg mit Freya](scenes/a1/d12/ff_late.md) `side` `skippable` — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich erlischt. Rowan bringt sie selbst heim, überlässt es Sunny oder wird, wenn zu betrunken, selbst von Sunny heimgebracht. Auf dem Heimweg spricht Freya nüchtern-leise über ihren Vater im Stuhl; an ihrer Tür hält Rowan ihre Regel, bringt sie zu Wasser und Bett – oder lässt sich hineinziehen, und Hedda steht mit der Taschenlampe in der Tür, während Trixie es laut genug kommentiert, dass die Reihe es weiß. Hat er schon mit Freya geschlafen, wird daraus eine komische Szene: Freya schläft mitten im Satz auf der Schwelle ein, Hedda erklärt den Abend nach Dienstplan für beendet, und Rowan hilft mit den Stiefeln, verabschiedet sich mit einem Flirtsatz oder versucht, Hedda zu bezirzen. Mit Romance-Route bittet Freya ihn gar nicht erst herein.
 - [Das Gesicht für die Broschüre](scenes/a1/d12/talk_sunny_brochure.md) `side` `optional` — Rowan fragt, warum die Akademie Sunny wollte. Offizielle Antwort: Stipendium; echte: „a lifeguard and a face for the brochure“. Die zweite Frage – was *sie* wollte – hat ihr noch niemand gestellt.
 **First Friday**
 
@@ -589,8 +591,8 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **First Friday**
 
-- 06:00 [Morgen danach in Bungalow 7](scenes/a1/d13/ff_wake.md) `side` `branch` — Wer Freya heimgebracht hat, wacht am Samstagmorgen auf und sieht durch den Fensterladen Freya hinter der Reihe schwimmen – oder erinnert sich, nach der Tür, an alles, besonders an Heddas Taschenlampe.
-- 06:30 [Freya im Morgenwasser](scenes/a1/d13/ff_dawn.md) `side` `optional` — Freya kommt klar und nüchtern aus dem Meer und fragt Rowan, was sie letzte Nacht gesagt hat. Er sagt die Wahrheit über den Vater und den Stuhl und bleibt, schont sie mit „Mostly the goat“ oder hält ihr einen Vortrag; nach dem Fehlschlag an der Tür erklärt sie ihm kalt ihre Regel und will ihn eine Weile nicht auf ihrem Pfad sehen. Hat Hedda ihn an der Tür aufgehalten, obwohl er schon mit Freya geschlafen hatte (`ff_door_hedda`), erklärt Freya ihm die lange Fassung der Regel: Wer sich an kein Ja erinnert, hat keins gesagt; hat er Hedda recht gegeben, dankt sie ihm und das Gespräch geht weiter wie sonst, hat er widersprochen, bleibt sie kühler.
+- 06:00 [Morgen danach in Bungalow 7](scenes/a1/d13/ff_wake.md) `side` `branch` — Wer Freya heimgebracht hat, wacht am Samstagmorgen auf und sieht durch den Fensterladen Freya hinter der Reihe schwimmen – oder erinnert sich, nach der Tür, peinlich genau an Heddas Taschenlampe, Trixies Stimme und die Verandalampen.
+- 06:30 [Freya im Morgenwasser](scenes/a1/d13/ff_dawn.md) `side` `optional` — Freya kommt klar und nüchtern aus dem Meer und fragt Rowan, was sie letzte Nacht gesagt hat. Er sagt die Wahrheit über den Vater und den Stuhl und bleibt, schont sie mit „Mostly the goat“ oder hält ihr einen Vortrag. Nach dem Fehlschlag an der Tür ist sie kühl: Er hätte beinahe ihre Regel gebrochen, und er soll eine Weile nicht auf ihren Pfad kommen. Ist sie nach gemeinsamen Nächten mitten im Satz auf der Schwelle eingeschlafen (`ff_door_hedda`), neckt sie ihn („I hear I tried to carry you off and lost to a torch.“), rätselt über das Ende ihres Satzes, zwinkert zu ihrer Regel und erzählt von Heddas neuer Regel am Wasserkessel; danach geht das Gespräch weiter wie sonst.
 **Bewegung II „Rope“**
 
 - 11:00 [Field Section I: das Ruinenfeld](scenes/a1/d13/umb_field.md) `main` `optional` — Samstag, Tag 13: Professor Ashdown führt fünf Studenten (Felix, Noor, Pippa, Rowan, Viktor) über die Hängebrücke zum Ruinenfeld der „tile-makers“. Rowan sieht das Reisenden-Mosaik, Ashdowns Narbe und die Allee aus Baumstümpfen, die „to a rock face“ führt. In der Mittagspause bleibt er bei Viktor, bei Pippa und Noor, geht zum abgedeckten Graben oder steckt einen Fliesensplitter ein; beim Abreiben kann er Ashdown nach Hale fragen; am Tor kann er ihr eine echte Frage über die Ränder stellen.
@@ -614,6 +616,13 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung III „Inside“**
 
 - 17:30 [Eine Lampe halten im Ruinenfeld](scenes/a1/d15/umb_ruins_ask.md) `main` `skippable` — Am Abend von Tag 15 (sonst Tag 17) sitzt Viktor mit Seil und Planrolle auf den Stufen von Bungalow 5: „Tonight. The ruins field. I need somebody to hold a lamp who won't talk to it.“ Rowan sagt zu, fragt erst, was man nachts sieht, oder lehnt ab.
+### Tag 15–22 (frei im Zeitraum)
+
+- 21:00 [Die Übergabe des Toasters](scenes/a1/d15/mf_toaster_gift.md) `side` `optional` — Maisie übergibt Fiona den fertigen Toaster. Er funkt, Rowan hält die Feuerdecke, und Fiona schenkt Maisie dafür feuerfeste Ärmelschoner.
+### Tag 15–17 (frei im Zeitraum)
+
+**Bewegung III „Inside“**
+
 - 22:00 [Nacht im Ruinenfeld](scenes/a1/d15/umb_ruins_night.md) `main` `skippable` — Um zehn brechen Viktor und Rowan mit einer Messinglaterne auf, über den Trail und die Brücke ins Ruinenfeld. Rowan hält die Lampe flach über ein großes Pflaster, Viktor paust die Fliesen ab bis halb vier. Danach geht Viktor die Allee hinauf, findet links vom Fels einen zugewachsenen Steinpfad nach Norden, geht zehn Schritte und kehrt um. Am Windbreak-Zeltplatz kocht er Kaffee und erzählt – je nachdem, ob Rowan das Tagebuch kennt – von seinem Traum.
 ### Tag 16–18 (frei im Zeitraum)
 

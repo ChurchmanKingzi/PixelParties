@@ -125,7 +125,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | bonfire | 5–6 | `Grund` | 15 | 3 | 0 | **0** | 4 Fakten |
 | town | 6–7 | `Grund` | 20 | 7 | 1 | **0** | 2 Fakten |
 | beach | 7 | `Grund` | 15 | 6 | 0 | **0** | 1 Fakten |
-| week2 | ab 8 | `Grund` | 19 | 5 | 0 | **0** | 3 Fakten |
+| week2 | ab 8 | `Grund` | 35 | 11 | 0 | **0** | 3 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 0 | 0 | 0 | **0** | — |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 5 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -133,7 +133,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:1456` (8 Zeilen):
+`93-talk-g1.js:1570` (8 Zeilen):
 
 - [UPK()] \"Ooh, and … ! I've written it on my hand.\" She shows you. It is written on a leaf. \"Same thing.\"
 - [(s) => MORN(s) && KNOWS(s, "trixie_2")] trixie_2 … \"Good morning! The bee hotel's got a new guest. She checked in at six and she's ever so particular about the end room.\"

@@ -179,7 +179,7 @@ Fiona Blackwood ist die Tochter eines Bestattungshauses aus Hollowcliff, die aus
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CP · commons B4 · Deck „The Wheel (Cycling Demons)“ · romanceable
 
-### Auftritte in erzählten Szenen (29)
+### Auftritte in erzählten Szenen (31)
 
 - Tag 1 08:00 · `meet_fiona` (character/optional, 66 Zeilen) — Am Heckende des Backbord-Laufgangs sitzt ein Mädchen in schwarzer Spitze unter einem Sonnenschirm und versucht, im Wind eine kleine Sturmlaterne anzuzünden; si…
 - Tag 1 11:20 · `row_b4` (character/optional, 25 Zeilen) — Auf der Veranda von Bungalow 4 lötet Maisie an den Eingeweiden eines Projektors, Fiona sitzt mit Kerze und Sonnenschirm im tiefen Schatten, und Leona sitzt so …
@@ -198,7 +198,9 @@ Fiona Blackwood ist die Tochter eines Bestattungshauses aus Hollowcliff, die aus
 - Tag 5 18:50 · `date_fiona` (side/branch, 19 Zeilen) — Fiona erscheint pünktlich zur Dämmerung, steckt Rowan eine getrocknete Rose an den Kragen und kündigt „a long plan“ an. Am Feuer tanzt sie mit ihm einen langsa…
 - Tag 5 21:40 · `bf_ghost` (spine/skippable, 3 Zeilen) — Um zwanzig vor zehn nimmt Mama Nathan die Muschel mitten in der Ziege ab, weil Fiona aufgestanden ist. Fiona erzählt mit dem Feuer im Rücken eine Geschichte vo…
 - Tag 6–8 19:30 · `sf_lesson` (side/optional, 35 Zeilen) — Auf der Veranda von Bungalow 4 gibt Fiona Sammy Unterricht im Unheimlichsein, und Rowan wird als „member of the public“ dazugeholt. Pause, Kerze, Mantel, und z…
+- Tag 9–14 21:00 · `mf_toaster_bench` (side/optional, 5 Zeilen) — Abends auf der Veranda von Bungalow 4 baut Maisie den Toaster, den sie Fiona am Truth-or-Dare-Feuer versprochen hat: einer, der nur im Dunkeln toastet. Fiona „…
 - Tag 12 07:45 · `sf_defend` (side/optional, 7 Zeilen) — Vor dem Ladder Board auf dem Quad spottet Gideon Pryce über „the cove's witch“ und ihren „apprentice“. Je nachdem, ob Rowan einschreitet, Sammy Raum lässt oder…
+- Tag 15–22 21:00 · `mf_toaster_gift` (side/optional, 4 Zeilen) — Maisie übergibt Fiona den fertigen Toaster. Er funkt, Rowan hält die Feuerdecke, und Fiona schenkt Maisie dafür feuerfeste Ärmelschoner.
 - Tag 16–18 21:00 · `sf_friends` (side/optional, 22 Zeilen) — Spätabends auf den Stufen von Bungalow 4 strickt Fiona bei Kerzenlicht einen langen schwarzen Schal, und Sammy hält die Wolle. Die beiden vollenden einander di…
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r2_watch`, `day2_morning`, `day2_walk`, `or_lunch_tables`, `or_tour_commons_talks`, `bf_dance`, `mn_background`, `umb_ghost_watch`
 
@@ -331,7 +333,7 @@ After Day 27 she is the first student to say the plain thing aloud: 'That isn't 
 - `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
 - `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
-- `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her t… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minut…]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)]]
 - `sammy_x_follows_fiona` He joins every club Fiona joins, about a minute after her, and believes she hasn't noticed. — Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] › wenn met_sammy]
@@ -340,7 +342,7 @@ After Day 27 she is the first student to say the plain thing aloud: 'That isn't 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("fiona", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (85):
+- Quellen (86):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn $place…]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn $place…]
   - +2 `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) „Sheltered the flame“ [wenn nicht met_fiona › Option „Crouch and cup your hands round the lantern.“]
@@ -395,6 +397,7 @@ After Day 27 she is the first student to say the plain thing aloud: 'That isn't 
   - +1 `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) „One turn, correctly done“ [Option „Ask Fiona.“ › wenn f.every(g => g(s))]
   - +1 `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“) „Honest for his sake“ [Option „"I lost track somewhere around 'and'."“]
   - +2 `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“) „Let the laugh go by“ [Option „Say nothing about it.“]
+  - +1 `mf_toaster_bench` (Tag 9–14, „Maisie baut den Dunkel-Toaster“) „Asked the client, not the builder“ [Option „"Why does it matter if somebody's watching?"“]
   - +1 `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) „Spoke up“ [wenn nicht sf_defend_hushed › wenn sf_defend_rowan]
   - +1 `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“) „Held the wool, quietly“ [Option „Say nothing, and hold the wool.“]
   - -1 System 50l-ladder.js „Turned down their ranked challenge“ [Option „"Not today."“]
@@ -410,8 +413,7 @@ After Day 27 she is the first student to say the plain thing aloud: 'That isn't 
   - -1 Freetime fiona „Offered to turn up her lamp“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Want me to turn the lamp up? You'l…]
   - +2 Freetime fiona „Looked for wrecks on the old charts with her“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Pull up a chair and help her look f…]
   - -1 Freetime fiona „Suggested she knit something cheerful“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Black again? You could do somethin…]
-  - +2 Freetime fiona „Held the wool for her“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Hold out your hands for her to wind…]
-  - … und 15 weitere
+  - … und 16 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -460,6 +462,8 @@ After Day 27 she is the first student to say the plain thing aloud: 'That isn't 
 - Haltung sammy→fiona +1 (Defended his coat before the whole Quad) — `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“)
 - Haltung fiona→sammy +2 (Defended her to Gideon in his own voice) — `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) [wenn nicht sf_defend_hushed]
 - Haltung fiona→sammy +1 (Stood beside her when Gideon started) — `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) [wenn sf_defend_hushed]
+- Haltung fiona→maisie +1 (Kept her promise from the fire) — `mf_toaster_gift` (Tag 15–22, „Die Übergabe des Toasters“)
+- Haltung maisie→fiona +1 (Knitted her fireproof sleeves) — `mf_toaster_gift` (Tag 15–22, „Die Übergabe des Toasters“)
 - Haltung fiona→sammy +1 (He thanked her for beating him, and she rather liked it) — `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_fiona_seen]
 - Haltung sammy→fiona +1 (She told him he stands too straight to be ominous) — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn !(s.relLog || []).some(r => r[0] === "sammy" && r[1] =…]
 - Haltung fiona→branden +1 (He beat her loudly, which she respected) — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id] › wenn X2(s) !== "fiona"]
@@ -468,9 +472,7 @@ After Day 27 she is the first student to say the plain thing aloud: 'That isn't 
 - Haltung georgie→fiona +1 (Not-invited her very nicely, by sealed letter) — Freetime georgie [wenn !s.flags[seen] && !!s.flags["met_" + id]]
 - Haltung bex→fiona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
 - Haltung bex→fiona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→fiona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→fiona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- … +11
+- … +13
 
 ### Flags rund um Fiona Blackwood (gesetzt → gelesen)
 

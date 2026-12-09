@@ -37,13 +37,13 @@ Episodisch, je Figur ein kurzes, eigenes Klangbild; warm und lustig, mit kleinen
 ## Aus dem Code
 
 **Code-Szenen** (7, zusammen ~1390 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_t_freya` — 55-first-friday.js:325 · ~272 Wörter
-- `ff_t_trixie` — 55-first-friday.js:373 · ~131 Wörter
-- `ff_t_hedda` — 55-first-friday.js:402 · ~149 Wörter
-- `ff_t_sunny` — 55-first-friday.js:434 · ~155 Wörter
-- `ff_t_saoirse` — 55-first-friday.js:465 · ~296 Wörter
-- `ff_t_cas` — 55-first-friday.js:511 · ~207 Wörter
-- `ff_t_sammy` — 55-first-friday.js:548 · ~180 Wörter
+- `ff_t_freya` — 55-first-friday.js:330 · ~272 Wörter
+- `ff_t_trixie` — 55-first-friday.js:378 · ~131 Wörter
+- `ff_t_hedda` — 55-first-friday.js:407 · ~149 Wörter
+- `ff_t_sunny` — 55-first-friday.js:439 · ~155 Wörter
+- `ff_t_saoirse` — 55-first-friday.js:470 · ~296 Wörter
+- `ff_t_cas` — 55-first-friday.js:516 · ~207 Wörter
+- `ff_t_sammy` — 55-first-friday.js:553 · ~180 Wörter
 
 **Auslöser:**
 - Platz `beach_cove` (freya) → `ff_t_freya`
@@ -57,7 +57,7 @@ Episodisch, je Figur ein kurzes, eigenes Klangbild; warm und lustig, mit kleinen
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `ff_arrived` ← (Motor/Hülle oder nie gesetzt)
 - `ff_lectured` ← `ff_lecture` (Tag 12, „Freya eine Predigt halten“)
-- weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minut…]
+- weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <…]
 - `sf_lesson_glad` ← `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
 
 **Entscheidungen des Spielers:**

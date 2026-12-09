@@ -132,7 +132,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:1921` (8 Zeilen):
+`93-talk-g3.js:1923` (8 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … **COMING SOON!** … + CAP(e.when) + … + CAP(e.where) + … Ordinary: \"I read the noticeboard so other people don'…
 - [immer] \"The Top Deck's live tonight at seven! I'm *reacting* from the second row!\" Ordinary: \"If you come, sit where the camera can't see you. It finds me anyway. …
