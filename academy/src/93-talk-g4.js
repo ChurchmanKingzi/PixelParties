@@ -2697,7 +2697,10 @@ SMALL.willas = [
   SM((s) => s.minutes >= 1020 && DOWI(s.day) !== 1, WI(`"Mulligan's open from six. First-years get ginger beer, and Josie pours it like it's whiskey, so nobody can tell." A beat. "That's a kindness. Don't ruin it."`)),
   SM(D2_, WI(`"Play up the window, not down it. You learn nothing beating people you can already beat." He looks pleased with himself. "That sounded wise. It's Dom's. Don't tell him."`)),
   SM((s) => DOWI(s.day) >= 5 || (DOWI(s.day) === 4 && s.minutes >= 1080), WI(`"Captain's on the mainland, playing the pros. Back Sunday night." He looks out toward the water. "The island's quieter when she's off it. You'd not think one person could make that much quiet."`)),
-  SM(null, WI(`"Wind's got salt in it today." He sniffs, approving. "Good. Keeps the hands awake."`))
+  SM(null, WI(`"Wind's got salt in it today." He sniffs, approving. "Good. Keeps the hands awake."`)),
+  // 55f-saoirse-fan.js: Saoirse schwärmt beim Frühstück von Rowan; Willas grummelt, Entschuldigung hinterher
+  SM((s) => !!s.flags.saoirse_fan && s.day > ((s.vars || {}).sfan_day || 99), WI(`"Flynn's been on about you at breakfast again. Your line. Every morning, your line." He glares at the sea, not at you. "I've heard more about your line than about my own birthday."`),
+    WI(`"…Sorry." A beat, a good deal quieter. "Not your fault she's like that. Probably was a good line."`))
 ];
 TALK("willas", "post_placement", {
   main: [

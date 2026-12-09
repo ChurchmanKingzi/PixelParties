@@ -184,6 +184,11 @@ const ORDONE = (s) => G45.ORDONE ? G45.ORDONE(s) : (s.day > 2 || s.minutes >= 60
 const TRYON = (s) => !!(G45.TRYON && G45.TRYON(s)), TRYWHEN = (s) => G45.TRYWHEN ? G45.TRYWHEN(s) : "on the thirty-third";
 const SNAPDONE = (s) => !!(G45.SNAPDONE && G45.SNAPDONE(s));
 const NOTED = (id, re) => (s) => !!(s.notes && s.notes[id] && s.notes[id].some((x) => re.test(x)));
+// Saoirse als Rowans Fan (55f-saoirse-fan.js): Flag, Rowans Ladder-Zeile, Zahl in Worten
+const SFAN = (s) => !!(s && s.flags && s.flags.saoirse_fan);
+const SFAN1 = (s) => SFAN(s) && s.day > ((s.vars || {}).sfan_day || 99);   // frühestens am Tag nach dem ersten Spiel
+const SFLINE = (s) => { try { return (STORY.ladder && STORY.ladder.my) ? STORY.ladder.my(s) : 143; } catch (e) { return 143; } };
+const SFLW = (n) => n === 100 ? "a hundred" : n > 100 ? "a hundred and " + WORDS(n - 100) : WORDS(n);
 // Ungeschlagene der Placements (ohne Rowan), mit Beschreibungen je Sprecher: UNBW(s, { georgie: "…", … })
 const UNB = (s) => { const pre = ["georgie", "inya", "eberhart"]; return PL_IDS.filter((id) => id !== "rowan" && PL_WINS(s, id, 3) === 3).sort((a, b) => (pre.indexOf(a) + 1 || 9) - (pre.indexOf(b) + 1 || 9)); };
 const UNBW = (s, names, tail) => { const a = UNB(s).map((id) => names[id] || id); if (tail) a.push(tail); return a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a.join(""); };
@@ -762,6 +767,12 @@ SMALL5.saoirse = [
   SM(WEEKEND_, "\"Captain's off on the mainland for the weekend, playing the pros. Back Sunday night.\" She stretches. \"You can always tell. Coach shouts less, and the island sounds bigger.\""),
   SM(D2_, "\"Rank's an accident, pet. Mine is. Play people you like and you'll play better. That's my whole method, and I'm two.\""),
   SM((s) => s.minutes >= 1080, "\"Tide's coming in under the boathouse floor about now. You can hear it from the loft.\" Contented. \"Best sound on the island.\""),
+  // Rowans lautester Fan (55f-saoirse-fan.js, Flag saoirse_fan; sie nennt seine Linie aus dem ersten Spiel, STORY.saoirseFan.how)
+  SM(SFAN1, (s) => "\"I told Priya at breakfast how you " + STORY.saoirseFan.how(s) + ". She said 'Fair.'\" Delighted. \"From Priya that's a brass band.\""),
+  SM(SFAN, (s) => "\"There's a board on the slip with your name on it. The good one, fresh wax. Don't tell " + (s.flags.met_sunny ? "Sunny" : "the lifeguard") + "; she thinks it's hers.\""),
+  SM((s) => SFAN(s) && SFLINE(s) > 22, (s) => "\"I'd challenge you ranked tomorrow, only Zeynep won't stamp line two against line " + SFLW(SFLINE(s)) + ".\" A lazy stretch. \"Climb inside twenty of me. I'll sit where you're going to be.\""),
+  SM((s) => SFAN(s) && (s.vars || {}).sfan_won === 1, "\"I've told the whole team you beat me. Willas threw a bread roll at me.\" Content. \"Worth it.\""),
+  SM((s) => SFAN(s) && !!s.flags.sfan_phone && s.day <= 20, "\"Told the captain about you again last night. She says I'm boring.\" A grin. \"Then she says, go on.\""),
 ];
 MEET.saoirse = [
   N("Copper curls stiff with salt, a red jacket open over a rash vest, a Battle Team pin, and no shoes at all."),
@@ -2563,6 +2574,8 @@ SMALL5.dom = [
   SM(EVN_, EVL((e) => "\"" + CAP(e.txt) + ", " + e.when + ". Expected attendance: high. Expected value: unclear.\"")),
   SM((s) => s.day >= 3, "\"Kenji played thirty-one games yesterday, win rate eighty-one percent.\" He doesn't look up. \"He's not satisfied. Neither am I. That's why it's eighty-one.\""),
   SM(AT_("saoirse"), (s) => "\"Flynn is " + WHERE(s, "saoirse") + ". If you mean to ask her for a game, ask before noon. Her win rate rises after lunch.\""),
+  // 55f-saoirse-fan.js: Saoirse schwärmt; Dom führt Buch
+  SM(SFAN1, "\"Flynn has said your name eleven times at breakfast alone. I keep a tally.\" He adjusts his glasses. \"Objectively, she is not a reliable witness. I have opened a page on you anyway.\""),
   // Open Tryouts (Bibel battle_team_tryouts, Tag 33; Dom leitet die Tische; Snapshot Tag 31 setzt die Top 8 außerhalb des Teams)
   SM(TRYON, (s) => "\"Open tryouts, " + TRYWHEN(s) + ". One reserve seat. The coach presides; I run the tables.\" He adjusts his glasses. \"The team takes no one it hasn't invited. This year the members could not agree on one name for the last seat, so the table will decide who is worthy.\"",
     "\"Objectively, it was the only fair method left to us. I disagree with it less than I expected to.\"",
@@ -2821,6 +2834,8 @@ SMALL5.kenji = [
   SM(AT_("rana"), (s) => "\"Rana's " + WHERE(s, "rana") + ". Watch her. Nobody's watching her.\""),
   SM(null, "\"Same five decks at the top all week. Somebody break the meta, please.\" He doesn't look up. \"Not you. Yet.\""),
   SM((s) => s.day >= 8, "\"Sixty-three games last week. Fifty-one wins.\" A click. \"Not enough. GG.\""),
+  // 55f-saoirse-fan.js: Kenji schneidet Tapes von Rowan für die Kapitänin (Fakt kenji_x_tapes_rowan)
+  SM(SFAN1, "\"Flynn wanted tape of you. I had your placements already; I tape the domes.\" Click. \"Cut it. Went over with the captain's post. Whether anybody watched it isn't my department.\"", LEARN("kenji_x_tapes_rowan")),
 ];
 MEET.kenji = [
   N("A second-year with an undercut and big headphones round his neck is playing two games at once against nobody, an energy drink at each elbow, tapping a rhythm on the table edge."),
