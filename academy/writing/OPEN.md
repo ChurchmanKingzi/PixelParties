@@ -114,3 +114,4 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 - **O-068** [ausbau] {as_season, ashton, sammy} Ashtons „Tomorrow at six“ an Sammy (Beginn des Mentorings) hat noch keine Folgeszene
 - **O-069** [fix] {talk_rafa_day2, rafa} talk_rafa_day2 sagt „a week“, der Schäler kommt aber schon „Thursday“ (Tag 4)
 - **O-070** [ausbau] {odalys} Mama Odalys hat noch keine Figurenakte (writing/characters/odalys/profile.md)
+- **O-071** [ausbau] {chat_marit, marit} Probe ohne Romance-Route (Bibel marit_e1: einmal zur Probe ins Theater) ist ungeschrieben; heute nur Angebot bzw. Ablehnung „I'd rather watch“

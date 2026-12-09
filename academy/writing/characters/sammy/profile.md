@@ -83,7 +83,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CM · commons B6 · Deck „Denied (counter control, Natas)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (27)
+### Auftritte in erzählten Szenen (29)
 
 - Tag 1 08:00 · `meet_sammy` (character/optional, 60 Zeilen) — Am Vordeck brütet ein schmächtiger Junge im langen schwarzen Mantel düster auf den Horizont – nur hat sich ein Mantelzipfel an einer Klampe verfangen. Rowan ha…
 - Tag 1 11:20 · `row_b6` (character/optional, 24 Zeilen) — Auf der Veranda von Bungalow 6, gleich neben Rowans eigenem, halten drei Jungen sorgfältig Abstand voneinander: Sammy brütet im schwarzen Mantel am Rand des Sc…
@@ -98,8 +98,9 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 - Tag 9–14 18:00 · `as_season` (side/optional, 8 Zeilen) — Im Little Theater streiten Ashton und Sammy über die zweite Staffel ihrer Serie, wie in Truth or Dare angedroht. Rowan kann Partei ergreifen, ein Unentschieden…
 - Tag 12 07:45 · `sf_defend` (side/optional, 14 Zeilen) — Vor dem Ladder Board auf dem Quad spottet Gideon Pryce über „the cove's witch“ und ihren „apprentice“. Je nachdem, ob Rowan einschreitet, Sammy Raum lässt oder…
 - Tag 12 20:25 · `ff_talks` (character/optional, 5 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
+- Tag 14–18 15:00 · `marit_rehearsal` (side/optional, 3 Zeilen) — Marit holt Rowan zur Probe ins Little Theater: Er ist der Brooding Stranger in ihrem Stück „The Second Storm Cloud“. Cas spielt den Herold, Sammy „berät“, Rowa…
 - Tag 16–18 21:00 · `sf_friends` (side/optional, 17 Zeilen) — Spätabends auf den Stufen von Bungalow 4 strickt Fiona bei Kerzenlicht einen langen schwarzen Schal, und Sammy hält die Wolle. Die beiden vollenden einander di…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_tour_commons_talks`, `bf_song`, `bf_ghost`, `mn_background`, `umb_ghost_watch`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_tour_commons_talks`, `bf_song`, `bf_ghost`, `mn_background`, `marit_matinee`, `umb_ghost_watch`
 
 ### Kennenlernen (`met_sammy`)
 
@@ -211,6 +212,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 - `rowan_x_threw_mouse` He once threw a computer mouse at a wall after a bad ranked game. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"A mouse. I threw it at a wall after a ba…]
 - `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Try it.“]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „"No. Not with everyone watching."“]
 - `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"My aunt leaves the laundromat light on when I'm out. Same th…]; `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
+- `rowan_x_stranger_matinee` He played the Brooding Stranger in Marit's Sunday matinee of 'The Second Storm Cloud' in the Little Theater, … — **sicher** `marit_matinee` (Tag 21, „Die Matinee“)
 - `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
 - `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
 - `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
@@ -337,6 +339,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 - Haltung sammy→tobias +1 (Stood up for him about the coat) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Sammy.“ › wenn !tod_asked_sammy && !tod_dare…]
 - Haltung ashton→sammy +1 (Took his cartoons seriously enough to disagree) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_da…]
 - Haltung sammy→inya +1 (Let him have the only win he'll ever get off her) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Inya.“ › wenn !tod_asked_inya && !tod_dared_…]
+- Haltung sammy→rowan +1 (Asked him how to brood) — `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) [Option „"Sammy. How do I brood?"“]
 - Haltung sammy→marit -1 (Narrated his shadowing to the whole Quad) — `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“)
 - Haltung fiona→sammy +1 (Wants to learn her manner, not have her drop it) — `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"Stay here. I'll have a word with her."“]
 - Haltung sammy→fiona +1 (Called his pause creditable) — `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"Stay here. I'll have a word with her."“]
@@ -349,8 +352,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 - Haltung fiona→sammy +1 (Stood beside her when Gideon started) — `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) [wenn sf_defend_hushed]
 - Haltung sammy→dmitri +1 (Noticed Dmitri keeps the porch light on all night) — `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“) [Option „"Count Dmitri as well. He's awake for every one of …]
 - Haltung sammy→ashton +1 (Argued with me as if I counted) — `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“)
-- Haltung fiona→sammy +1 (He thanked her for beating him, and she rather liked it) — `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_fiona_seen]
-- … +1
+- … +2
 
 ### Flags rund um Sammy Counts (gesetzt → gelesen)
 

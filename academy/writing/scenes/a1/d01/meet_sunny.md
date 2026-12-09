@@ -45,7 +45,7 @@ Laut, schnell, sonnig und völlig unverstellt; Sunny trägt die Szene mit Tempo 
 - `deck_sunny` — 36-stern-b.js:360 · ~284 Wörter
 - `post_sunny` — 36-stern-b.js:408 · ~357 Wörter
 - `chat_sunny` — 36-stern-b.js:184 · ~1141 Wörter
-- `isle_sunny` — 36-stern-b.js:1584 · ~587 Wörter
+- `isle_sunny` — 36-stern-b.js:1592 · ~587 Wörter
 - `chal_sunny` — 46-isle-challenge.js:369 · ~98 Wörter
 
 **Auslöser:**

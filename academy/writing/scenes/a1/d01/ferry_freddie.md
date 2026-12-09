@@ -39,10 +39,10 @@ Sonnig, sprudelnd, körperlich und ganz ohne Scham; Freddie trägt die Szene mit
 ## Aus dem Code
 
 **Code-Szenen** (4, zusammen ~2802 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_freddie` — 36-stern-b.js:902 · ~1028 Wörter
-- `deck_freddie` — 36-stern-b.js:1210 · ~283 Wörter
-- `post_freddie` — 36-stern-b.js:1264 · ~512 Wörter
-- `chat_freddie` — 36-stern-b.js:1062 · ~979 Wörter
+- `ferry_freddie` — 36-stern-b.js:910 · ~1028 Wörter
+- `deck_freddie` — 36-stern-b.js:1218 · ~283 Wörter
+- `post_freddie` — 36-stern-b.js:1272 · ~512 Wörter
+- `chat_freddie` — 36-stern-b.js:1070 · ~979 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` (freddie) → `ferry_freddie`

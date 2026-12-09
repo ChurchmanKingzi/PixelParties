@@ -131,7 +131,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:2756` (12 Zeilen):
+`93-talk-g3.js:2764` (12 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … Heads up: … + e.when + … + e.where +
 - [immer] \"Two k done before breakfast! Pool was empty. Just me and the line on the bottom. Best conversation I've had all day.\"

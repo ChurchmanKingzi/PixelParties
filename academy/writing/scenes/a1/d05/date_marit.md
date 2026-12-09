@@ -73,5 +73,6 @@ Theatralisch laut mit einem leisen, verletzlichen Kern; das Date kreist um Marit
 **Figuren (Anzahl Redezeilen):** marit (23), cas (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `date_marit_met` → `date_marit_dune` (Tag 5, „Der Auftritt auf der Düne“)
+- `date_marit_met` → `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“), `date_marit_dune` (Tag 5, „Der Auftritt auf der Düne“)
+- `date_kiss_marit` → `marit_matinee` (Tag 21, „Die Matinee“)
 <!-- GEN:END -->

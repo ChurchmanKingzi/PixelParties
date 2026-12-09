@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 316 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 1 · main/optional 24 · main/skippable 26 · side/branch 13 · side/mandatory 2 · side/optional 23 · side/skippable 4 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 319 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 1 · main/optional 24 · main/skippable 26 · side/branch 13 · side/mandatory 3 · side/optional 25 · side/skippable 4 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -601,6 +601,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Freyas Veranda**
 
 - 22:00 [Kalte Veranda nach der Tür](scenes/a1/d13/ff_porch_cold.md) `side` `branch` — Nach dem Fehlschlag an der Tür spielt jeder Abendbesuch auf Freyas Veranda zuerst diese Szene: Freya legt das Buch weg und lässt Rowan sagen, was er zu sagen hat. Eine Entschuldigung ohne Ausreden heilt den Bruch, eine mit Ausrede verlängert ihn.
+### Tag 14–18 (frei im Zeitraum)
+
+- 15:00 [Probe: The Second Storm Cloud](scenes/a1/d14/marit_rehearsal.md) `side` `optional` — Marit holt Rowan zur Probe ins Little Theater: Er ist der Brooding Stranger in ihrem Stück „The Second Storm Cloud“. Cas spielt den Herold, Sammy „berät“, Rowan probt Auftritt, Stellung („closer“) und seine eine Zeile.
 ### Tag 15–26 (frei im Zeitraum)
 
 **Arc 1 Nebenszenen**
@@ -662,6 +665,12 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 20–25 (frei im Zeitraum)
 
 - [Nachtschwimmen an der Driftwood Cove](scenes/a1/d20/sunny_swim.md) `side` `optional` — Das erste Date der Sunny-Route: Nachtschwimmen innerhalb der Felsen, ein Wettrennen zur Boje oder gemeinsames Treiben, und am Ende ihr ehrliches „You right?“.
+### Tag 21
+
+- 11:15 [Die Matinee](scenes/a1/d21/marit_matinee.md) `side` `mandatory` — Sonntagsvorstellung von „The Second Storm Cloud“ vor sieben Zuschauern. Marit überspielt Rowans zitternde Hände; er kann ihr die Jacke geben, sie gewinnen lassen oder die Kutsche absichtlich verpassen.
+### Tag 21–25 (frei im Zeitraum)
+
+- 13:30 [Die verpasste Matinee](scenes/a1/d21/marit_matinee_missed.md) `side` `optional` — Rowan hat die Matinee verpasst. Cas hat den Stranger vom Blatt gelesen; Marit sagt es ihm in der großen Stimme und meint es in der kleinen.
 ### Tag 22
 
 **Bewegung III „Inside“**

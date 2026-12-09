@@ -38,12 +38,12 @@ Laut, theatralisch, in Großbuchstaben – und darunter kurze, ehrliche Sätze i
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3593 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~3631 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_marit` — 36-stern-b.js:465 · ~1158 Wörter
-- `deck_marit` — 36-stern-b.js:801 · ~251 Wörter
-- `post_marit` — 36-stern-b.js:846 · ~507 Wörter
-- `chat_marit` — 36-stern-b.js:656 · ~879 Wörter
-- `isle_marit` — 36-stern-b.js:1738 · ~651 Wörter
+- `deck_marit` — 36-stern-b.js:809 · ~251 Wörter
+- `post_marit` — 36-stern-b.js:854 · ~507 Wörter
+- `chat_marit` — 36-stern-b.js:656 · ~917 Wörter
+- `isle_marit` — 36-stern-b.js:1746 · ~651 Wörter
 - `chal_marit` — 46-isle-challenge.js:577 · ~147 Wörter
 
 **Auslöser:**
@@ -75,6 +75,7 @@ Laut, theatralisch, in Großbuchstaben – und darunter kurze, ehrliche Sätze i
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `marit_knows_stagefright` ← `marit_matinee` (Tag 21, „Die Matinee“) [Option „"My hands are shaking already."“]
 - `met_marit` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); `mn_marit` (Tag 11, „Neben Marit im Kino“) [wenn nicht !!mn_marit_seen]; +4
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 - `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
@@ -130,15 +131,16 @@ Laut, theatralisch, in Großbuchstaben – und darunter kurze, ehrliche Sätze i
   - „"And when you're alone?"“ → Rowan erfährt marit_x_cant_stand_quiet („She narrates everything because she cannot stand the quiet.“); Affection marit +3 (Asked what she's like alone)
   - „"What's wrong with a girl standing on a bollard?"“ → Rowan erfährt marit_8 („Offstage and alone, she is very quiet and a little afraid that nobody would recognize her…“); Rowan erfährt marit_x_cant_stand_quiet („She narrates everything because she cannot stand the quiet.“); Rowan erfährt marit_6 („She keeps a n…
 - `chat_marit` Auswahl [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_marit_x) && !chat_mari…]
-  - „"I've been cast already, haven't I?"“ → Affection marit +2 (Accepted the part)
-  - „"I don't act. I can barely hold cards when people are looking."“ → marit erfährt von Rowan rowan_x_stage_fright („He dreads playing, or even walking, with a lot of people watching him.“), rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“); +marit_knows_stagefright; Affection marit +2 …
+  - „"I've been cast already, haven't I?"“ → +marit_cast_rowan; Affection marit +2 (Accepted the part)
+  - „"I don't act. I can barely hold cards when people are looking."“ → marit erfährt von Rowan rowan_x_stage_fright („He dreads playing, or even walking, with a lot of people watching him.“), rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“); +marit_knows_stagefright; +marit_cast_rowan; …
+  - „"Thank you, but no. I'd rather watch."“ → Affection marit +1 (Said no kindly)
 - `chat_marit` Auswahl [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_marit_x) && !chat_mari…]
   - „"…That's quite a lot about a sandwich."“
   - „"Go on, then. I've got nine minutes."“
 - `chat_marit` Auswahl [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_marit_x) && !chat_mari…]
   - „Ask where she learned to project like that.“ (nur wenn !chat_marit_1) → Rowan erfährt marit_3 („She is from a town of four hundred people at the top of the map and was every part in eve…“); Rowan erfährt marit_7 („Winter darkness back home lasts two months, and she taught herself to be loud to get thro…“); Affection marit +2 (Ask…
   - „"Do you narrate everything? Even when it's only gulls?"“ (nur wenn !chat_marit_2) → Rowan erfährt marit_1 („She narrates her own duels aloud, with voices for each Creature.“); +chat_marit_2; Notiz marit: „Narrates to fill the quiet: she cannot stand silence.“
-  - „"This drama society you founded this morning. Who's in it?"“ (nur wenn marit_said_society && !chat_marit_3) → Rowan erfährt marit_2 („She has already founded a drama society and cast people who did not audition.“); +chat_marit_3; +marit_cast_rowan; Notiz marit: „Founded a drama society this morning and cast you as the brooding stranger.“
+  - „"This drama society you founded this morning. Who's in it?"“ (nur wenn marit_said_society && !chat_marit_3) → Rowan erfährt marit_2 („She has already founded a drama society and cast people who did not audition.“); +chat_marit_3
   - „"Every part in every play. Is there one you'd still do tomorrow?"“ (nur wenn chat_marit_1 && !chat_marit_x) → Rowan erfährt marit_x_sandwich_destiny („Her favorite piece is 'The Sandwich of Destiny', a nine-minute monologue she wrote at ele…“); Rowan erfährt marit_x_brother („She has a brother; the one monologue she wrote with him is her favorite.“); Affection marit …
   - „Steer the talk to cards.“ (nur wenn !deck_known_marit)
   - „"I'll let you get back to the gulls."“
@@ -189,13 +191,14 @@ Laut, theatralisch, in Großbuchstaben – und darunter kurze, ehrliche Sätze i
 - Rowan erfährt marit_x_long_evenings („Darkness at seven all year round unsettles her: she does not know what to do with that mu…“) — wenn nicht isle_marit_done (`isle_marit`)
 - +isle_marit_done — wenn nicht isle_marit_done (`isle_marit`)
 
-**Figuren (Anzahl Redezeilen):** marit (116), nathan (2), baylee (1)
+**Figuren (Anzahl Redezeilen):** marit (117), nathan (2), baylee (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `marit_knows_stagefright` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime marit
+- `marit_knows_stagefright` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime marit, Logik in 42c-marit-play.js
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `flag_marit_game` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - weiß `marit_8` („Offstage and alone, she is very quiet and a little afraid that nobody…“) → `date_marit` (Tag 5, „Das Date mit Marit“)
 - weiß `marit_6` („She keeps a notebook of other people's best lines and credits them wh…“) → Freetime marit
-- `marit_cast_rowan` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `mn_marit` (Tag 11, „Neben Marit im Kino“), Freetime marit, Logik in 93-talk-g3.js
+- `marit_cast_rowan` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `mn_marit` (Tag 11, „Neben Marit im Kino“), Freetime marit, Logik in 42c-marit-play.js, Logik in 93-talk-g3.js
+- `chat_marit_3` → Logik in 42c-marit-play.js
 <!-- GEN:END -->

@@ -92,19 +92,20 @@ Kennenlernen ist **nicht sicher** (`met_cas` prüfen; die Fähre ist optional). 
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CM · rare R103 · Deck „Regatta (Race Boats)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (15)
+### Auftritte in erzählten Szenen (17)
 
 - Tag 1 08:00 · `meet_cas` (character/optional, 82 Zeilen) — Am Flaggenstock kommentiert Cas Abernathy das Achterdeck in ein Mikrofon, das an nichts angeschlossen ist – gerade Ashtons Rosenzeilen an Jessica –, nimmt Rowa…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 3 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 4 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
 - Tag 1 14:40 · `pl_r2_watch` (spine/optional, 4 Zeilen) — Zuschau- und Danach-Szenen für alle Tische der Runde 2.
 - Tag 12 20:25 · `ff_talks` (character/optional, 6 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
-- Kurzauftritte (1–2 Zeilen): `meet_ashton`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `date_marit`, `date_marit_dune`, `bf_crowd`, `bf_song`, `bf_dance`, `nm_far_end`, `ff_swim`
+- Tag 21 11:15 · `marit_matinee` (side/mandatory, 5 Zeilen) — Sonntagsvorstellung von „The Second Storm Cloud“ vor sieben Zuschauern. Marit überspielt Rowans zitternde Hände; er kann ihr die Jacke geben, sie gewinnen lass…
+- Kurzauftritte (1–2 Zeilen): `meet_ashton`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `date_marit`, `date_marit_dune`, `bf_crowd`, `bf_song`, `bf_dance`, `nm_far_end`, `ff_swim`, `marit_rehearsal`
 
 ### Kennenlernen (`met_cas`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_cas` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
-- Möglich auch in: `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `ff_talks` (Tag 12, „Gespräche an der Cove“), Freetime cas
+- Möglich auch in: `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“), `marit_matinee` (Tag 21, „Die Matinee“), `ff_talks` (Tag 12, „Gespräche an der Cove“), Freetime cas
 
 ### Was Rowan über Caspian "Cas" Abernathy erfahren kann (55 Fakten)
 
@@ -180,6 +181,7 @@ After the first collapse the administration wants calm voices, and his is the ca
 - `rowan_x_first_table` He had never played on a physical table in front of people before the placements. — `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done › Option „"What's the line on the Wildcard?"…]; Freetime cas [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done › Option „"What's the line on the Wildcard?"…]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]; Freetime cas [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 - `rowan_x_freddie_jump` He held Freddie's jacket and told her to go when she dived off the ferry. — `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]
+- `rowan_x_stranger_matinee` He played the Brooding Stranger in Marit's Sunday matinee of 'The Second Storm Cloud' in the Little Theater, … — **sicher** `marit_matinee` (Tag 21, „Die Matinee“)
 - `rowan_x_firelight_duel` He played a firelight duel on plank two at the Bonfire Mixer. — `bf_duels` (Tag 5, „Duelle im Feuerschein“) [wenn !!(s.duels || {}).bf_nathan || !!(s.duels || {}).bf_sunny]
 - `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
 - `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]

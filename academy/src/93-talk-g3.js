@@ -2172,10 +2172,15 @@ scene("talk_marit_beach", {
   ]
 });
 
+const MARIT_RANK = (s) => { const r = STORY.ladder && STORY.ladder.rank ? STORY.ladder.rank(s, "marit") : null; return r && r > 100 ? r : 144; };
+const CAPW = (n) => { const w = WORDS(n); return w.charAt(0).toUpperCase() + w.slice(1); };
 scene("talk_marit_week2", {
   steps: [
     ...OPEN("marit", "week2"),
-    { when: D8, say: "marit", text: "\"The *SHEET!* From a hundred and forty-four to a hundred and *twenty-nine!* Fifteen places, ladies and gentlemen! A *rise!* A *narrative!*\"" },
+    // Marit ist die schwächste Spielerin (Spielgestalter 9.12.2026): Zahl aus der Ladder statt fest 129
+    { when: D8, say: "marit", text: (s) => { const r = MARIT_RANK(s); return r >= 144
+      ? "\"The *SHEET!* A hundred and forty-four, *still!* The bottom of the bill holds, ladies and gentlemen! *Loyalty!* *Consistency!*\""
+      : "\"The *SHEET!* From a hundred and forty-four to a hundred and *" + WORDS(r - 100) + "!* " + CAPW(144 - r) + " place" + (144 - r === 1 ? "" : "s") + ", ladies and gentlemen! A *rise!* A *narrative!*\""; } },
     { when: (s) => s.day > 8, say: "marit", text: "\"The sheet! I'm *climbing!* Slowly! Like a vine with ambitions!\" Ordinary: \"Mostly I lose to people who play faster than I can narrate. I'm working on narrating faster.\"" },
     { when: (s) => s.day <= 9, say: "marit", text: (s) => "\"And " + (s.day === 9 ? "tonight" : "on the ninth") + ", The Top Deck returns! Bex says I may sit in the audience and 'react'. I have been rehearsing my reactions.\"" },
     { when: (s) => s.day > 9, say: "marit", text: "\"And Bex let me react at The Top Deck's premiere. I reacted so well they put a camera on me. *Twice*.\" Ordinary: \"She said I was 'pure Utena shadow-play'. No idea what it means. I've decided it's the highest compliment there is.\"" },
@@ -2185,7 +2190,7 @@ scene("talk_marit_week2", {
       { text: "\"Show me a reaction.\"", steps: [{ say: "rowan", text: "\"Show me a reaction.\"" }, { text: "She gasps, clutches her collar, staggers, recovers." }, { say: "marit", text: "\"That one's 'Lilia Mann is still number one'.\" Ordinary: \"I've got eleven. That's the best one.\"" }, AFF("marit", 1, "Asked for a reaction")] },
       { text: "\"Fifteen places. You must be proud.\"", when: D8, steps: [{ say: "rowan", text: "\"Fifteen places. You must be proud.\"" }, { say: "marit", text: "\"*Proud?*\" Then, ordinary: \"...Yes. Actually. I lost a lot of games to get here, and I won some I didn't expect.\"" }, AFF("marit", 1, "Was glad for her")] },
       { text: "\"How's the theater club?\"", steps: [{ say: "rowan", text: "\"How's the theater club?\"" }, { say: "marit", text: "\"The *revue* isn't cast for weeks!\" Ordinary: \"Except Victoria. She's the Lady in the Tower: one line, no lights. We've rehearsed it forty times. The rest of us were trees yesterday. I was a very loud tree.\"" }] }] },
-    ...CLOSE("marit", "week2", { desc: true, lines: [{ w: D8, t: "\"A hundred and twenty-nine! I've written it on my mirror. I'll tell you when it changes.\"" }] })
+    ...CLOSE("marit", "week2", { desc: true, lines: [{ w: D8, t: (s) => MARIT_RANK(s) >= 144 ? "\"A hundred and forty-four! I've written it on my mirror. It's a very *stable* number.\"" : "\"A hundred and " + WORDS(MARIT_RANK(s) - 100) + "! I've written it on my mirror. I'll tell you when it changes.\"" }] })
   ]
 });
 

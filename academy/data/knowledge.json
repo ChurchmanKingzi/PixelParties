@@ -6453,7 +6453,7 @@
    "cat": "trait",
    "text": "She has already founded a drama society and cast people who did not audition.",
    "deep": false,
-   "how": "She recruits Rowan as 'Second Storm Cloud' within the first two weeks.",
+   "how": "On the ferry she casts Rowan, unasked, as the Brooding Stranger in her own play, 'The Second Storm Cloud' (the village calls the stranger the second storm cloud, so it is the title role); he may politely turn it down.",
    "sources": [
     {
      "scene": "ferry_marit",
@@ -109810,6 +109810,81 @@
     }
    ],
    "added_by": "k64-jessica-name"
+  },
+  "marit_x_storm_cloud_play": {
+   "who": "marit",
+   "cat": "hobby",
+   "text": "Her own play, the first of her drama society, is 'The Second Storm Cloud', a doomed romance of the far north in one act. The Brooding Stranger, whom the village calls the second storm cloud, is its lead; she cast Rowan in it on the ferry.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "chat_marit",
+     "file": "36-stern-b.js",
+     "day": 1,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Frage nach der Drama Society, wenn er die Rolle annimmt (Flag marit_cast_rowan)",
+     "note": "k65: Spielgestalter 9.12.2026, O-016"
+    },
+    {
+     "scene": "marit_rehearsal",
+     "file": "42c-marit-play.js",
+     "day": 14,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Romance-Route Marit, Probe Tag 14–18",
+     "note": "k65"
+    },
+    {
+     "scene": "marit_matinee",
+     "file": "42c-marit-play.js",
+     "day": 21,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Romance-Route Marit, ohne vorherige Probe",
+     "note": "k65"
+    }
+   ],
+   "added_by": "k65-marit-play"
+  },
+  "marit_x_matinee": {
+   "who": "marit",
+   "cat": "event",
+   "text": "She put on 'The Second Storm Cloud' as a Sunday matinee in the Little Theater, the day after the Freshman Cup, for seven people, and played the Lantern Girl opposite Rowan's Brooding Stranger.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "marit_matinee",
+     "file": "42c-marit-play.js",
+     "day": 21,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Romance-Route Marit; Zeugen: Nathan, Pippa, Eloise, Noor, Victoria, Sammy, Ms. Laurent, Cas",
+     "note": "k65"
+    }
+   ],
+   "added_by": "k65-marit-play"
+  },
+  "rowan_x_stranger_matinee": {
+   "who": "rowan",
+   "cat": "event",
+   "text": "He played the Brooding Stranger in Marit's Sunday matinee of 'The Second Storm Cloud' in the Little Theater, with shaking hands, and took the bow on his own.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "marit_matinee",
+     "file": "42c-marit-play.js",
+     "day": 21,
+     "how": "seen",
+     "learner": "nathan",
+     "cond": "Romance-Route Marit; ebenso Pippa, Eloise, Noor, Victoria, Sammy, Ms. Laurent, Cas",
+     "note": "k65"
+    }
+   ],
+   "added_by": "k65-marit-play"
   },
   "rafa_x_kitchen_offer": {
    "who": "rafa",

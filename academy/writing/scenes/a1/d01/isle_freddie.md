@@ -37,7 +37,7 @@ Hell, nass, verspielt; Freddie trägt die Szene, Rowan ist Zuschauer und Krebs-H
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~649 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `isle_freddie` — 36-stern-b.js:1656 · ~649 Wörter
+- `isle_freddie` — 36-stern-b.js:1664 · ~649 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
