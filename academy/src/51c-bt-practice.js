@@ -5,7 +5,7 @@
 // das Saoirse gewinnt. Ziel: die Saat für viel Screentime am Ende von Akt 1 und in Akt 2 (Saoirse faul und locker, Doms Vorbereitung,
 // Willas als Hitzkopf mit Herz, Kenjis Stunden, Priya und der Sitz, den sie Willas abringen will, Lilia als leerer Scheinwerfer).
 //   · bt_fetch (Ereignis 14:50–15:15): Kennt Rowan Nathan, Inya, Magnus oder Gideon, holt ihn der mit der höchsten Zuneigung ab
-//     (vars.bt_with) und zieht ihn in die Arena. Danach bt_practice.
+//     (vars.bt_with) und zieht ihn in die Arena. Danach bt_practice. Gideon erinnert an Rowans Antwort an der Arena (or_arena_answered).
 //   · bt_enter (Ereignis, Ort great_arena, 14:55–15:20): Wer allein in die Arena kommt, sieht die Szene ohne Begleitung.
 //   · Uhr: Beginn 15:00, Ende 15:25, danach steht Rowan oben auf den Rängen (campus_west__0). Bis zur Rallye (Inya holt ab 15:50,
 //     97t-rally-teams.js) bleibt Zeit für ein Spiel.
@@ -58,6 +58,8 @@ scene("bt_fetch", { steps: [
   { when: (s) => WITH("magnus")(s) && s.duels["or_magnus_ranked"] === "lost", say: "magnus", text: "\"This morning's stamp is still on the board. I checked on the way.\" A small pause. \"Twice.\"" },
   { when: (s) => WITH("magnus")(s) && !!s.flags["or_magnus_later"] && !s.flags["or_magnus_ranked"], say: "magnus", text: "\"'This week' is still open, Vance. The model has noticed.\"" },
   { when: WITH("gideon"), say: "gideon", text: "[[gideon|Gideon]] stops beside you in his white gloves as if by chance. \"Mr. Vance. I'm told the Battle Team plays at three. One ought to see what one is aiming at.\" A small pause. \"You may sit with me. The Tower has the good bench.\"" },
+  // Rowan hat an der Arena für Inya geantwortet (or_arena_answered, 51-orientation-tours.js)
+  { when: (s) => WITH("gideon")(s) && !!(s.flags || {}).or_arena_answered, say: "gideon", text: "\"Unless you would prefer the upper tier, of course.\" He tugs one glove straight, finger by finger. \"I understand the view is excellent.\"" },
   { when: WITH("gideon"), text: "It is, unmistakably, an invitation. He walks off as if you had already accepted it." },
   { run: (s) => { s.minutes = Math.max(s.minutes, HM(14, 58)); s.location = "great_arena"; } },
   { scene: "bt_practice" }

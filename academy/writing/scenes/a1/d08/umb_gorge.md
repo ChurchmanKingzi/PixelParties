@@ -28,7 +28,7 @@ Die Nacht (Kanon):
 - Abschied: „Why the ruins at night?“ → "Mm." `umb_asked_once`; „Same time next week?“ → "Maybe." +1, `umb_wants_more` (Tor zu `umb_second_walk`); Hand heben; aufs Brett treten → "Rope. Planks. Go back." `vars.umb_followed` +1, −2.
 
 Rückweg:
-- Quad: Tavita auf seiner letzten Runde ("That's not beach on those. That's trail."). Erster Verstoß: „Walking.“ → "First one's free. Bed." `umb_tavita_free`; Lüge („look at the sea“) → `umb_lied_tavita`, tavita −2 ("Okay." sanft, schlimmer als ein Zettel); Wahrheit („the rope bridge“) → Eintrag in sein Büchlein, "Daylight only on the bridge, bro. Now it's on the list." `umb_tavita_wrote`, +1. War schon ein Freischein verbraucht (`ort_free_used`/`umb_tavita_free`): "And that's two. Two's a cup of tea with Mama. Thursday." `umb_tavita_tea`, −1.
+- Quad: Tavita auf seiner letzten Runde ("That's not beach on those. That's trail."). Erster Verstoß: „Walking.“ → "First one's free. Bed." `umb_tavita_free`; Lüge („look at the sea“) → `umb_lied_tavita`, tavita −2 ("Okay." sanft, schlimmer als ein Zettel); Wahrheit („the rope bridge“) → Eintrag in sein Büchlein, "Daylight only on the bridge, bro. Now it's on the list." `umb_tavita_wrote`, +1. War schon ein Freischein verbraucht (`ort_free_used`/`umb_tavita_free`, oder nach dem Night Market `nm_gate_warned`: „I remember who has had theirs“): "And that's two. Two's a cup of tea with Mama. Thursday." `umb_tavita_tea`, −1.
 - Oder der lange Weg hinter der Bibliothek und die Strandtreppe hinunter (nur eine Krabbe sieht ihn).
 - Zurück an der Reihe um 00:40 (Tag 9); Viktors Bett leer, das Seil fort; Viktor kommt laut Dmitris Log um 04:12 zurück. Am Morgen `umb_tired`.
 
@@ -40,7 +40,7 @@ Nachtszene mit echter körperlicher Spannung, sparsam erzählt; Viktors Fallgesc
 ## Offene Fäden
 - `umb_wants_more` → Riffgang (`umb_second_walk`); Vertrauen → Tagebuch (`umb_invite`/`umb_journal`).
 - Das gebrochene Brett wird ersetzt (neue helle Planke mit Palstek-Knoten in `umb_field`, `umb_ruins_night`).
-- Tavitas Buch und die Tee-Verabredung mit Mama (`umb_tavita_tea`, Donnerstag) sind nirgends ausgespielt.
+- Folgen von Tavitas Entscheidung: Tee mit Mama am Donnerstag (`umb_tavita_tea` → `umb_tea`, Tag 11; verpasst: Kekse am Morgen danach); `umb_tavita_wrote` und `umb_lied_tavita` → Tavita an der Pförtnerloge in `umb_field`; `umb_lied_tavita` → "Straight, this time." in `umb_stargazing` („Tell Tavita“).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

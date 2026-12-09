@@ -1319,6 +1319,8 @@ scene("talk_santangel_classes", {
   steps: [
     ...HEAD("santangel", "talk_santangel_classes", MEET.santangel),
     { say: "santangel", text: (s) => s.day === 3 ? "\"Your first classes: Lore and Practicum. Ashdown will teach you where the cards came from and Delgado how to hold them. I teach what to do with them. Thursday.\"" : "\"Yesterday I asked for ledgers kept in pencil. Ink is for people who think they will not be wrong.\"" },
+    // Rowans Frage auf dem Quad an Tag 2 (or_asked_santangel, 50-orientation.js)
+    { when: F("or_asked_santangel"), say: "santangel", text: (s) => "\"Said, or played.\" He quotes you as if he had written it down. \"Nobody had asked me that before. It has bothered me since " + (s.day === 3 ? "yesterday" : "Tuesday") + ".\" For a moment he sounds almost young. \"Good.\"" },
     { choice: [
       { text: "\"I've started my ledger.\"", when: NF("talk_santangel_ledger"), steps: [
         { say: "santangel", text: "\"Show me in a month. If it is still being kept in a month, it will be the most valuable thing you own.\"" },
