@@ -74,6 +74,7 @@ Erreichbarkeit: Durch `meet_sunny` (Liegestütze +4, „I like you too“ +3) is
   - F (ab Tag 17): "We won! I swam the last leg like the pool owed me money." Option: "What was your time?" → "Noor timed it. Fifty-eight point four. I asked her to make it fifty-eight. She said she hadn't been asked to time a wish." AFF +1. Spiegelt Noors Woche-3-Vorschlag.
   - Fr (Tag 20–21, Bibel `sunny_e3`): umgesetzt als Ereignis `sunny_stand` in `42c-sunny-route.js` (Romanze nur mit `STORY.romance.lateOpen`, sonst ehrliche Antwort und Freundschaft); mit Route danach `sunny_swim`. Hier keine eigene Freetime-Fassung.
   - T: Option, nur mit `BONDV("sunny", 3)`: "Why do you always go straight away? Saying things, I mean." → "Because I don't do 'later'." A long beat, for her. "Long story. Not today's. You'll get it, though. You're on the list." LEARN neu (Vorschlag) `sunny_x_no_later`, AFF +1.
+- **Mit Route (Tag 21–25):** Die Route trägt sich über Ereignisse in `42c-sunny-route.js` (`sunny_dawn`, `sunny_notes`, `sunny_cove`, `sunny_hold`, `sunny_reef`, `sunny_springs`), nicht über Gesprächsstufen. Freetime-Zeilen mit Route bleiben anhänglich-komisch und setzen keinen Schritt voraus, den `vars.sunny_step` nicht bestätigt; die Tauchstunden und „I don't do 'later'“ (`sunny_x_no_later`) nicht neu erzählen.
 - **Woche 4 (Tag 22–26)**
   - S: Tag 22: "Squall tomorrow evening, they're saying. I've been told to have the boats up by six. I'll have them up by five. That's not a boast. That's boats."
   - F: Tag 23, 18:00–18:45: kurz, ruhig, ohne Witz: "Shutters. Then inside. Go." Nach dem Squall (Tag 24): "Nobody in the water, nobody on the rocks. Best storm ever." The grin comes back slowly.
@@ -99,6 +100,7 @@ Erreichbarkeit: Durch `meet_sunny` (Liegestütze +4, „I like you too“ +3) is
 - `{ when: AND(FROM(22), WKE, EVE), t: "\"Hot springs, then bed. Selene says I'm the loudest person who's ever relaxed in there. I'm taking it.\"" }`
 - `{ when: AND(FROM(13), F("ff_sunny_walked")), t: "\"I walked three people home on Friday and counted them in. Every one. Best part of a party, the counting.\"" }`
 - `{ when: AND(FROM(10), BONDV("sunny", 2)), t: "\"Rowan! Lane four's yours. I don't save lanes. So.\"" }`
+- Umgesetzt (Sunny-Route nach dem Date, `vars.sunny_step`): „I wasn't looking for you. I was looking for you a normal amount.“, „I came past twice … See? Method.“ (Schritt 1–2, anhänglich), „How're the ears? Pinch and blow, early and often.“ (ab Schritt 2), „I'm not counting you. I'm just saying hi. The counting happened this morning, separately.“ (ab Schritt 3, nach `sunny_hold`). Dritte: Noor (POOL.noor, „ruled them inadmissible“), Priya (SMALL5.priya, Blick zur Gym-Tür), Ashton (SMALL.ashton, „I was, on occasion, waved at.“).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus Bibel und Code

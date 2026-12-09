@@ -20,12 +20,13 @@ Das erste Date der Sunny-Route: Nachtschwimmen innerhalb der Felsen, ein Wettren
 - Ereignis an der beach_cove 20:45–22:30 ab `sunny_swim_day`, spätestens Tag 25; Flag `sunny_swim_done`.
 - Höchstens ein Kuss. Sagt Rowan „Can we just swim tonight?“, nimmt sie es sofort an („Course.“).
 - Sie zählt ihn ins Wasser und wieder hinaus („One.“).
+- Setzt `vars.sunny_r_day` (Tag des Dates); die Folgeszenen beginnen am Tag danach.
 
 ## Ton
 Salzig, albern, körperlich-sportlich und warm; leiser Moment nach dem Kuss.
 
 ## Offene Fäden
-- Folgeszenen der Sunny-Route in Akt 1 (O-066).
+- Folgeszenen ab dem nächsten Tag (`vars.sunny_r_day`, hier gesetzt): `sunny_dawn` → `sunny_notes` → `sunny_cove` → `sunny_hold` → `sunny_reef` → `sunny_springs` (`42c-sunny-route.js`).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -83,7 +83,6 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
   Fundstellen: pa-data.json cast.CAST.anni ('each named after a famous jurist'), src/33-lounge-a.js:1754
   Vorschlag: Vier bis fünf Kartenhunde mit Juristennamen in der Bibel festlegen (offene Fakten für spätere Szenen).
 
-- **O-066** [ausbau] {sunny_swim, sunny} Sunny-Route nach dem Nachtschwimmen (Tag 20–25): bisher nur eine Vorratszeile; Folgeszenen in Akt 1 fehlen
 - **O-068** [ausbau] {as_season, ashton, sammy} Ashtons „Tomorrow at six“ an Sammy (Beginn des Mentorings) hat noch keine Folgeszene
 - **O-069** [fix] {talk_rafa_day2, rafa} talk_rafa_day2 sagt „a week“, der Schäler kommt aber schon „Thursday“ (Tag 4)
 - **O-070** [ausbau] {odalys} Mama Odalys hat noch keine Figurenakte (writing/characters/odalys/profile.md)

@@ -2517,6 +2517,8 @@ POOL.noor = [
   { w: HASE("noor"), t: (s) => { const e = NEXTE(s, "noor"); return "\"For the record: " + e.what + ", " + e.when + ", " + e.where + ". I mention it once. To be precise, I shall mention it twice if you ask.\""; } },
   { w: AND(FROM(8), (s) => DOW(s) === 0, (s) => s.minutes < 1140), t: "\"Judge Circle tonight, seven o'clock, Seminar Room 2B. Bring a ruling you got wrong. Everybody has one by Monday. That is not a criticism. It is a statistic.\"" },
   { w: AND(AMB("sunny", "pool"), MT("sunny")), t: "\"My roommate is at the pool. She is always at the pool. I have stopped stating it as a location and begun stating it as a condition.\"" },
+  // Sunny-Route (42c-sunny-route.js): die Zimmergenossin bemerkt es
+  { w: AND(MT("sunny"), (s) => !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_step || 0) >= 1), t: "\"My roommate now reports your whereabouts to me at intervals. I have not asked for them. I have ruled them inadmissible. She reports them anyway.\"" },
   { w: AND(AFTN, WKD), t: "\"The library from two until six. The third step on the library side is still loose. I have reported it twice. Once is a complaint, twice is a record.\"" },
   { w: LATE, t: "\"The fountain at this hour is the quietest place on the island. I go there to read the day's rulings back to myself. All of them held. That is a good day.\"" },
   { w: FROM(3), t: "\"Card text beats rule text. Cannot beats can. If you remember only two things from this island, remember those. The third is to read to the end of the sentence.\"" },
@@ -2774,6 +2776,11 @@ POOL.sunny = [
   { w: F("sunny_advice_taken"), t: "\"Did you go first and go hard? Don't answer, I'll see it on the sheet. My way works.\" She looks far too pleased about it." },
   { w: AND(BONDV("sunny", 2), (s) => s.day >= 15 && (s.day < 17 || (s.day === 17 && s.minutes < 900))), t: (s) => "\"Swim meet, " + (s.day === 17 ? "today" : "Wednesday") + "! Come and shout. Shout my name, specifically. The others have people.\"" },
   { w: (s) => !!(STORY.romance && STORY.romance.route(s) === "sunny") && !!(s.flags || {}).sunny_swim_done, t: "\"Rowan! Come here. No, closer. That's the right distance now. I've measured.\"" },
+  // Sunny-Route nach dem Date (42c-sunny-route.js, vars.sunny_step): anhänglich, bis sunny_hold die neuen Regeln macht
+  { w: (s) => !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_step || 0) >= 1 && (s.vars || {}).sunny_step < 3, t: "\"There you are! I wasn't looking for you. I was looking for you a normal amount. Hi.\"" },
+  { w: (s) => !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_step || 0) >= 1 && (s.vars || {}).sunny_step < 3, t: "\"I came past twice. You weren't here either time, so I came a third time, and here you are. See? Method.\"" },
+  { w: (s) => !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_step || 0) >= 2, t: "\"How're the ears? Pinch and blow, early and often. Say it back. Good.\"" },
+  { w: (s) => !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_step || 0) >= 3, t: "\"Hi! I'm not counting you. I'm just saying hi. The counting happened this morning, separately.\"" },
   { t: "\"Hey, Wildcard!\" A wet high five, whether you wanted one or not. \"Nothing to report. Water's good. That's the report.\"" }
 ];
 

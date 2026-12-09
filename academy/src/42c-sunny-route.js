@@ -24,7 +24,9 @@
 //   (b) Rowan schläft aktuell nicht (mehr) mit Freya: R.freyaNow(s) ist falsch. freyaNow = freya_slept und die letzte gemeinsame Nacht
 //       (s.vars.freya_night_day, gesetzt in freya_night/freya_night_again, 41-freya-evenings.js) liegt weniger als FREYA_GAP = 7 Tage
 //       zurück. Eine Woche ohne Nacht gilt als „nicht mehr“. Ältere Spielstände mit freya_slept, aber ohne Datum gelten vorsichtig als
-//       „aktuell“. Ein eigenes „Rowan beendet es“ gibt es in 41 nicht; Freyas Rückzug (freya_stepped_back) folgt erst auf eine Route.
+//       „aktuell“. Rowan kann es in freya_again ausdrücklich beenden (Szene freya_end, 41-freya-evenings.js: Flag freya_ended,
+//       vars.freya_ended_day); dann ist freyaNow sofort falsch, solange danach keine neue Nacht kam. Freyas eigener Rückzug
+//       (freya_stepped_back) folgt erst auf eine Route. Hat Rowan es beendet, sagt Sunny es in sunny_stand mit einem Satz (F("freya_ended")).
 //   Gilt eins davon nicht, antwortet Rowan ehrlich (die Partnerin beim Namen bzw. „There's Freya“), Sunny nimmt es sportlich, es bleibt
 //   Freundschaft; ein Satz hält die Tür für später offen. Daneben immer: „Friend. A real one.“ und das Gemurmel (Fehlgriff).
 //   Annehmen → R.commitLate(s, "sunny"): s.vars.romance_route = "sunny", Flags romance_committed und romance_sunny, OHNE Mixer-Variablen
@@ -35,8 +37,24 @@
 // DATE (sunny_swim, Driftwood Cove, 20:45–22:30, ab dem Tag s.vars.sunny_swim_day: am selben Abend, wenn sie vor 20 Uhr gefragt hat,
 //   sonst am nächsten; spätestens Tag 25): Nachtschwimmen innerhalb der Felsen, warm, flirty, sportlich, bis zu einem Kuss, nicht weiter;
 //   „You right?“ ist ihre Frage, ein Nein wird sofort angenommen. Setzt sunny_swim_done (gelesen: Ereignis, POOL.sunny).
+// NACH DEM DATE (O-066, Spielgestalter 9.12.2026: „sehr aktiv, viel Sport, sie bringt ihm tauchen bei; als Partnerin clingy“), nur mit
+//   Route sunny und sunny_swim_done, je ein Schritt pro Tag (vars.sunny_step, vars.sunny_r_day), alles bis Tag 25:
+//   · sunny_dawn (Morgen nach dem Date; sie klopft um 05:45, Wecken über STORY.earlyWake in 45-days.js): Becken um sechs, Tauchstunde 1
+//     (Atem anhalten am Beckenrand, 34 → 58 Sekunden; „never alone“).
+//   · sunny_notes (ab demselben Nachmittag, Commons): vier Zettel an der Tür von Bungalow 7, Nathan liest sie.
+//   · sunny_cove (nächster Tag, 16:45–18:15, nicht Tag 23): Baylee schwimmt allein (Bibel sunny_e2), Tauchstunde 2 (Druckausgleich,
+//     Flossen, fünf Meter), Sonnenbrand. „Not today“ verschiebt auf morgen.
+//   · sunny_hold (nächster Tag, Commons, mit Nathan): es wird zu viel; warum sie festhält („I don't do 'later'“, Geheimnis nur
+//     angedeutet, neuer Fakt sunny_x_no_later); neue Regeln: morgens und abends zählen, dazwischen „allowed out of my sight“.
+//   · sunny_reef (nächster Morgen, 07:00–09:30): Tauchstunde 3 an der Riffkante (sieben Meter; Regeln „daylight, flat sea, the float,
+//     and me“), sie lässt ihm die Kante; Wadenkrampf. „Not today“ verschiebt auf morgen.
+//   · sunny_springs (am selben oder einem späteren Nachmittag, 16:00–17:15, nicht Tag 23): Lauf auf dem Cliff Path (aufgeschürftes Knie),
+//     Hot Springs, Beine auf seinem Schoß, höchstens ein Kuss; er zählt sie („Two. You forgot yourself.“).
+//   vars.sunny_cling zählt Rowans Antworten auf ihr Festhalten (+1 genießen, −1 sanfte Grenze); gelesen in sunny_hold und sunny_springs.
+//   Dritte und Vorrat: POOL.sunny, POOL.noor (93-talk-g3.js), SMALL5.priya (93-talk-g5.js), SMALL.ashton (93-talk-g4.js).
 // Flags: sunny_stand_asked · sunny_advice_taken · sunny_asked_want · sunny_swim_done · romance_committed, romance_sunny.
-// Variablen: sunny_swim_day. Wissen: data/knowledge/k65-sunny-route.json (sunny_x_brochure, sunny_x_likes_rowan).
+// Variablen: sunny_swim_day · sunny_step · sunny_r_day · sunny_cling. Wissen: data/knowledge/k65-sunny-route.json (sunny_x_brochure,
+//   sunny_x_likes_rowan, sunny_x_no_later).
 (function(world, scene){
 const W = STORY.world, R = STORY.romance;
 const FREYA_GAP = 7;
@@ -153,6 +171,7 @@ scene("sunny_stand", { steps: [
   SU("\"Because you turn up. Six o'clock, the chair, wherever I said. You turn up, and you don't make a face about it.\"", (s) => !WET(s)),
   SU("\"And you asked what I thought about a game, and then you went and played it my way. People want me in the photo. You put me in the plan.\"", F("sunny_advice_taken")),
   SU("\"And you asked what I wanted. Not how I'd look doing it.\"", F("sunny_asked_want")),
+  SU("\"And I heard you told Freya it was done. The row hears everything. I waited, so it wouldn't look like pouncing. It's still a bit pouncing.\"", (s) => !!(s.flags || {}).freya_ended && OPENR(s)),
   SU("\"So. Your turn.\" A breath. \"Or we can race for it.\""),
   { choice: [
     { text: "\"The same kind. I like you too.\"", when: OPENR, steps: [ME("\"The same kind. I like you too.\""),
@@ -197,6 +216,7 @@ scene("sunny_swim", {
   steps: [
     { show: "sunny" },
     { flag: "sunny_swim_done" },
+    { run: (s) => { s.vars.sunny_r_day = s.day; } },
     N((s) => (s.minutes < 1275 ? "Nine o'clock" : "Late") + " at Driftwood Cove. Inside the rocks the sea is flat and black and very quiet, and there is one towel folded on the driftwood. It is for you."),
     SU("\"One!\" She is already in to the knees, counting. \"That's the count. Easiest count I've ever done.\"", (s) => s.day <= s.vars.sunny_swim_day),
     SU((s) => "\"There you are! " + (s.day - s.vars.sunny_swim_day === 1 ? "A day late" : "Late") + ". I counted anyway, every night. One.\" She is already in to the knees. \"Easiest count I've ever done.\"", (s) => s.day > s.vars.sunny_swim_day),
@@ -228,6 +248,372 @@ scene("sunny_swim", {
     { time: 50 }
   ]
 });
+
+// ═══════════ Nach dem Date: die Sunny-Route bis zum Ende von Akt 1 (O-066) ═══════════
+// Fortschritt in vars.sunny_step (0 → 5), vars.sunny_r_day = Tag des letzten Schritts (auch eines „Not today“), vars.sunny_cling
+// zählt, wie Rowan auf ihr Festhalten antwortet (+1 genießen, −1 sanfte Grenze, 0 necken). Alles nur mit Route und nach sunny_swim,
+// höchstens bis Tag 25 (Tag 26 ist Planung, ab Tag 27 Akt 2).
+const RS = (s) => R.route(s) === "sunny" && !!(s.flags || {}).sunny_swim_done;
+const RD = (s) => (s.vars || {}).sunny_r_day || 0;
+const STEP = (s) => (s.vars || {}).sunny_step || 0;
+const CL = (s) => (s.vars || {}).sunny_cling || 0;
+const DUE = (n) => (s) => RS(s) && STEP(s) === n && s.day > RD(s) && s.day <= 25;
+const MARK = { run: (s) => { s.vars.sunny_r_day = s.day; } };
+const CLING = (n) => ({ add: { sunny_cling: n } });
+const EARLY = (s) => s.minutes < 390, LATE = (s) => s.minutes >= 390;
+const WEEKDAY = (s) => (s.day - 1) % 7 < 5;
+const KNOCKED = (s) => s.location === "commons_room";
+const IN_COMMONS = (s) => ((STORY.days && STORY.days.COMMONS) || ["commons_beach", "commons_room", "commons_kitchen", "commons_laundry", "commons_shore", "bonfire_pit"]).indexOf(s.location) >= 0;
+// Rowan auf dem Campus (wie 42c-marit-play.js): nur dort holt Sunny ihn ab
+const ON_CAMPUS = (s) => { try { const P = STORY.places; let m = P.mapOf(s.location);
+  if (!m && typeof CMAP !== "undefined" && CMAP && CMAP.placeOf) m = CMAP.placeOf(s.location); return !m || P.regionOfMap(m) === "academy"; } catch (e) { return true; } };
+const NA = (t, w) => Object.assign({ say: "nathan", text: t }, w ? { when: w } : {});
+const BA = (t, w) => Object.assign({ say: "baylee", text: t }, w ? { when: w } : {});
+
+// ── 1 · Sechs Uhr: das Becken und die erste Tauchstunde (Atem anhalten) ── (Morgen nach dem Date; Wecken 05:45 über STORY.earlyWake)
+scene("sunny_dawn", { steps: [
+  { show: "sunny" },
+  MARK,
+  N("A quarter to six, and the row is still gray. Somebody is knocking on the door of bungalow 7: three knocks, a pause, and three more, very cheerfully.", EARLY),
+  N("Nathan snores straight through it. Baylee is already up, lacing his boots. He opens the door, looks at who is there, looks at you, and goes back to his boots.", EARLY),
+  SU("\"Morning! Pool. Six. I said I'd count us both, and now I get the mornings. That's how it works. I've checked.\"", EARLY),
+  N("Sunny is sitting on the top step of bungalow 7 in her red jacket, with her chin on her knees. Her hair has had time to dry at the ends.", LATE),
+  SU("\"I came at six. Baylee said you sleep till seven, and he said it very firmly, so I waited. I counted the boats. Eleven.\"", LATE),
+  SU("\"Pool! Now. Tomorrow I'm knocking.\"", LATE),
+  { choice: [
+    { text: "\"Give me two minutes.\"", steps: [ME("\"Give me two minutes.\""),
+      SU("\"Two minutes. I'm counting.\" She counts out loud through the door, and you are out at ninety-one."),
+      CLING(1), AFF("sunny", 1, "Came straight out")] },
+    { text: "\"Not every morning, Sunny. Some mornings I sleep.\"", steps: [ME("\"Not every morning, Sunny. Some mornings I sleep.\""),
+      SU("\"Some mornings.\" She weighs it like a split time. \"Fine. Not every morning. Most mornings. Today's a most.\""),
+      CLING(-1), AFF("sunny", 1, "Told me straight")] },
+    { text: "\"Is this what dating a lifeguard is like?\"", steps: [ME("\"Is this what dating a lifeguard is like?\""),
+      SU("\"Dating a lifeguard is mostly being counted.\" The grin. \"You'll get used to it. Nobody has yet. You might.\""),
+      AFF("sunny", 1, "Played along")] }
+  ] },
+  { goto: "pool", travel: 12 },
+  N((s) => (s.minutes < 400 ? "Six o'clock at the pool." : "The pool, before the day has properly begun.") + " The water is flat and blue, and nobody has touched it yet. The line on the bottom runs away from you in one long piece."),
+  N("Sunny lets you both in with the lifeguard's key and is in the water before the gate has finished swinging. She does her two kilometers. You do what you can in the next lane."),
+  LEARN("sunny_2"),
+  SU("\"Right. Lesson one. I'm teaching you to dive, properly. Today's the bit nobody likes: you, the wall, and holding your breath.\""),
+  SU("\"Rule one, forever: never alone. Not in the sea, not in the bath. Somebody counts you. Today that's me.\""),
+  N("She has you hang on the wall at the deep end with your face in the water. Her hand lies flat between your shoulder blades, and her count reaches you through the water as a hum."),
+  N("At thirty seconds your chest starts to argue. At thirty-four you come up all at once, gasping, as if somebody had pulled a plug."),
+  SU("\"Thirty-four! Good. Now the trick: you're fighting it. Don't. Breathe out slow, twice as long as in. Go floppy. Think about something boring.\""),
+  { choice: [
+    { text: "Think about the ladder sheet.", steps: [
+      N("You think about the ladder sheet, line by line, from the top. Somewhere in the forties your shoulders come down from round your ears.")] },
+    { text: "Listen to her count.", steps: [
+      N("You listen to her count instead. It is a very steady count, and it does not hurry for anybody. Somewhere in the forties your shoulders come down from round your ears.")] }
+  ] },
+  N("When you come up, the count is at fifty-eight. You did not notice it go past fifty."),
+  SU("\"Fifty-eight! From thirty-four, in one morning! That's not luck. That's you going floppy. Best thing you've ever done in water.\""),
+  { think: "Fifty-eight. I didn't even want to come up." },
+  SU("\"Next time, the sea. Ears and fins. Your ears are going to hate me.\""),
+  N("She climbs out, sits on the edge with her feet in the water, and gives you a hand up. Then she keeps it, all the way to the gate."),
+  SU("\"One.\" She means you. \"Same time tomorrow?\""),
+  { choice: [
+    { text: "\"Same time tomorrow.\"", steps: [ME("\"Same time tomorrow.\""),
+      SU("\"Yes!\" Both fists. \"I'll knock. Nicely. Three and three.\""),
+      CLING(1), AFF("sunny", 1, "Said yes to the mornings")] },
+    { text: "\"Every other day. I need the sleep.\"", steps: [ME("\"Every other day. I need the sleep.\""),
+      SU("\"Every other day.\" For one second she hates it, visibly. \"That's a real answer. Fine. Every other.\" She is already doing sums on her fingers."),
+      CLING(-1), AFF("sunny", 1, "Gave me a real answer")] },
+    { text: "\"Only if you bring breakfast.\"", steps: [ME("\"Only if you bring breakfast.\""),
+      SU("\"Deal! Mangoes. I know a stall at the fish market. I'll buy the good ones and eat one on the way.\""),
+      AFF("sunny", 1, "Drove a bargain")] }
+  ] },
+  { set: { sunny_step: 1 } },
+  NOTE("sunny", "Fetched Rowan for a dawn swim the morning after their night swim, and taught him to hold his breath on the wall at the deep end: thirty-four seconds, then fifty-eight. Rule one: never alone."),
+  { time: 70 }
+] });
+
+// ── 2 · Zettel an der Tür (Clingy, mit Nathan) ── (am Tag der ersten Stunde oder später, nachmittags in den Commons)
+scene("sunny_notes", { steps: [
+  { show: "nathan" },
+  N("There are four notes pinned to the door of bungalow 7, one under the other, in blue ballpoint that has run a little. Nathan stands in front of them with his EVIDENCE notebook."),
+  NA("\"ROWAN. You've got MAIL. Door mail! I didn't read it.\" A beat. \"I read all of it. It was on a DOOR.\""),
+  N("The first says: Breakfast? I'm at Mama's. S. The second says: Not at Mama's. Checked the Quad. Not worried. Counting."),
+  N("The third says: Saw you. Didn't stop you. Growth. The fourth is only a large number one, drawn with great care and underlined twice."),
+  NA("\"What's the ONE? Is it a code? Is it a score?\" He lowers his voice to merely loud. \"Rowan. Is it YOU?\""),
+  { choice: [
+    { text: "\"It's a lifeguard thing. She counts people.\"", steps: [ME("\"It's a lifeguard thing. She counts people.\""),
+      NA("\"She COUNTS you?\" He writes it down. \"That's either the most romantic thing I've ever heard or a census. I'm putting it under both.\"")] },
+    { text: "Say nothing. Go slightly red.", steps: [
+      N("You say nothing, which Nathan takes as a full confession. He writes for some time.")] }
+  ] },
+  { show: "sunny" },
+  N("Then Sunny comes down the boardwalk at a jog, sees the notes, sees Nathan reading them, and does not slow down in the least."),
+  SU("\"You found them! Good. I was going to do a fifth, but I ran out of door.\""),
+  SU("\"I'm not checking up on you. I'm checking *in*. Different thing. Ask Noor.\""),
+  { choice: [
+    { text: "Take the notes down and keep them.", steps: [
+      N("You unpin all four and put them in your pocket, in order. Sunny watches you do it and goes slowly red under the tan."),
+      SU("\"Don't keep them. They're terrible.\" A beat. \"Keep them.\""),
+      CLING(1), AFF("sunny", 1, "Kept my notes")] },
+    { text: "\"One note's plenty. I'll find you; I know where the pool is.\"", steps: [ME("\"One note's plenty. I'll find you; I know where the pool is.\""),
+      SU("\"One note.\" She looks at the four on the door and winces. \"Yeah. Fair. I'll do one. It'll be a long one.\""),
+      CLING(-1), AFF("sunny", 1, "Said it kindly")] },
+    { text: "\"Four by lunchtime. What happens by supper?\"", hint: "Tease", steps: [ME("\"Four by lunchtime. What happens by supper?\""),
+      SU("\"By supper I'm doing posters.\" She bumps you with her shoulder. \"Missing: one Wildcard. Swims like a deckchair. Answers to 'Rowan'.\""),
+      AFF("sunny", 1, "Teased me back")] },
+    { text: "\"Do you ever give anybody a minute off?\"", steps: [ME("\"Do you ever give anybody a minute off?\""),
+      N("The grin goes thinner."),
+      SU("\"Not the ones I like.\" She pulls the top note off the door herself. \"Noted, though.\""),
+      CLING(-1), AFF("sunny", -1, "Snapped at me")] }
+  ] },
+  NA("\"I'm putting this under ROMANCE.\" He turns a page. \"I didn't have a romance page. I've made one.\""),
+  N("Sunny sets off up the row toward her shift. At the end of the boardwalk she turns round, points at you, and holds up one finger."),
+  { exit: "sunny" },
+  NOTE("sunny", "Left four notes on the door of bungalow 7 in a single morning ('Not worried. Counting.'), the last one only a large number one."),
+  { time: 8 }
+] });
+
+// ── 3 · Die Bucht: Baylee schwimmt, zweite Tauchstunde (Druckausgleich, Flossen) ── (nachmittags, Driftwood Cove)
+scene("sunny_cove", { steps: [
+  { show: "sunny" },
+  MARK,
+  N("Sunny finds you at a run, with two pairs of fins over one shoulder and a mask round her neck."),
+  SU("\"Lesson two! The sea! Baraka's got the chair; I swapped him my Sunday for it. Baylee first, though. He's having a lesson, and you're helping.\""),
+  { choice: [
+    { text: "\"Lead the way.\"", steps: [ME("\"Lead the way.\"")] },
+    { text: "\"Not today, Sunny.\"", steps: [ME("\"Not today, Sunny.\""),
+      SU("\"Course.\" Not even half a second. \"Baylee and I'll manage. Lesson two keeps. The sea's not going anywhere.\""),
+      N("She is off at a run, the fins flapping on her shoulder."),
+      { exit: "sunny" },
+      { time: 4 }, { end: true }] }
+  ] },
+  { goto: "beach_cove", travel: 15 },
+  { show: "baylee" },
+  N("Driftwood Cove in the late afternoon. Inside the rocks the water is green and clear down to the sand. Baylee stands in it up to his waist, very still, holding his elbows."),
+  SU("\"Baylee! Floating today. On your back. Rowan's got your shoulders, I've got your feet, and nobody lets go till I say.\""),
+  BA("\"…Yup.\""),
+  { choice: [
+    { text: "Hold his shoulders, and talk to him about nothing.", steps: [
+      N("You hold him under the shoulders and talk about nothing: Mama's stew, the fan in bungalow 7, the gull that steals Nathan's toast. Baylee lies back on the water and listens with his eyes shut.")] },
+    { text: "Lie back on the water beside him, so he can see how.", steps: [
+      N("You lie back on the water beside him. Baylee watches you out of the corner of his eye, then copies you exactly, with the face of a man reading furniture instructions.")] }
+  ] },
+  N("Sunny takes her hands away from his feet. After a long look at you, you take yours away from his shoulders. Baylee floats. Five seconds. Eight. Twelve."),
+  SU("\"TWELVE! On his own! Baylee, you're *floating!*\" Her eyes are wet, and she does nothing about it. \"Nobody tell him I cried.\""),
+  BA("\"Floating.\" He says it to the sky, very quietly, as if it might hear him and stop."),
+  LEARN("sunny_like_7"),
+  FEEL("baylee", "rowan", 1, "Held him up in the water"),
+  AFF("sunny", 2, "Helped with Baylee"),
+  N("Baylee wades out, picks up his towel, and walks off up the beach toward the row, dripping, with great dignity."),
+  { exit: "baylee" },
+  SU("\"Your turn. Ears first.\" She taps her nose. \"Down there the water squeezes your ears. Pinch your nose and blow, gently, into your own head. Early and often.\""),
+  SU("\"Before it hurts, not after. After's no good. Then you're up, and the dive's gone.\""),
+  SU("\"Then fins. Long kicks, from the hip, nice and slow. That lazy kick of yours? Fins love a lazy kick. First time in your life it's an advantage.\""),
+  N("You go down the anchor line of the little buoy, a hand at a time. At two meters your ears ache. You pinch and blow, something clicks, and the ache is gone."),
+  N("At four meters the light goes green and quiet. At five there is sand under your hand, ribbed like a roof, and a small flat fish that disapproves of you."),
+  N("Above you Sunny hangs on the surface with her face in the water. One up, one down. She does not take her eyes off you once."),
+  { think: "Thirty-four seconds on a wall. Now there's sand in my hand." },
+  N("On the second dive she comes down with you. Her hand closes round the heel of your fin, and stays there."),
+  { choice: [
+    { text: "Let her keep hold.", steps: [
+      N("You let her. You go down together on one line, slowly, and when you touch the sand she laughs and loses half her air in a rush of silver."),
+      CLING(1), AFF("sunny", 1, "Let me hold on")] },
+    { text: "Tap her hand, gently, and go down on your own.", steps: [
+      N("You tap her fingers and point down. She lets go. You go down alone, the way she showed you, and when you look up she is exactly where she said she would be."),
+      SU("\"You went on your own.\" She is very pleased and a little cross about it. \"Good. That's the point. I hate it. Good.\""),
+      CLING(-1), AFF("sunny", 1, "Did it on his own")] },
+    { text: "Grab her ankle back.", steps: [
+      N("You grab her ankle. She shrieks underwater, which makes a great many bubbles and no sound at all, and you both come up laughing too hard to dive."),
+      AFF("sunny", 1, "Played back")] }
+  ] },
+  N("Afterwards you lie on the warm sand to dry. Sunny sits up, looks at your back, and makes a short, professional noise."),
+  SU("\"You're burning. I forgot you're from somewhere with weather.\""),
+  N("She rubs sunscreen into your shoulders with great energy and no tenderness at all, and then, right at the end, with some."),
+  SU("\"Lesson three's the reef edge. You'll know you're ready when you stop asking me if you're ready.\""),
+  { set: { sunny_step: 2 } },
+  NOTE("sunny", "Taught Rowan to equalize and dive with fins at Driftwood Cove, after Baylee floated on his own for the first time with both of them helping. Next: the reef edge."),
+  { time: 95 }
+] });
+
+// ── 4 · Zu viel: warum sie so festhält ── (Commons, auf den Stufen von Bungalow 7, mit Nathan)
+scene("sunny_hold", { steps: [
+  { show: "nathan" },
+  MARK,
+  N((s) => "It is the third time Sunny has turned up today. At breakfast she sat on the end of your bench. " + (WEEKDAY(s) ? "Before class she jogged past the Lecture Hall windows, twice." : "Before lunch she jogged past you on the Quad, twice.")),
+  N("Now you are on the steps of bungalow 7 with Nathan and a game between you, and he is winning, loudly. Sunny comes along the boardwalk at a jog."),
+  { show: "sunny" },
+  SU("\"Hi! Just checking. One.\" She sits down on the step below you and leans back against your knees. \"Carry on. I'm not here.\""),
+  NA("\"Sunny! You're ALWAYS here!\" Delighted, and very loud. \"Rowan, is she part of the bungalow now? Does she get a bed? Do we get a FOURTH?\""),
+  N("Sunny laughs with him. Then she stops, a beat early, and looks at the game, and then up at you."),
+  SU("\"You've said yes to every knock. Every note. Every count.\" She says it the way she reads out a time.", (s) => CL(s) >= 2),
+  SU("\"You've told me, nicely. More than once. I heard you every time, and I've still been doing it.\"", (s) => CL(s) <= -2),
+  { choice: [
+    { text: "\"It's a lot, Sunny. I'd like a bit of the day to myself.\"", hint: "Honest", steps: [ME("\"It's a lot, Sunny. I'd like a bit of the day to myself.\""),
+      SU("\"Yeah.\" No grin at all, for once. \"Yeah. It is. Thanks for saying it straight. I'd rather that than find you hiding in the library.\""),
+      AFF("sunny", 1, "Said it straight")] },
+    { text: "Say nothing. Wait and see whether she says it first.", steps: [
+      N("You say nothing. Sunny looks at your face, which she reads the way other people read a scoreboard."),
+      SU("\"It's a lot.\" She says it for you. \"I'm a lot. Somebody had to say it, and it wasn't going to be you, was it.\"")] },
+    { text: "\"I like it when you turn up.\"", steps: [ME("\"I like it when you turn up.\""),
+      SU("\"I know. You never once said stop.\" She twists the end of her towel. \"That's lovely. It's also how I end up somewhere I shouldn't be. So I'll say it: it's a lot.\""),
+      CLING(1)] },
+    { text: "\"Nathan's right. Haven't you got a pool to sit on?\"", steps: [ME("\"Nathan's right. Haven't you got a pool to sit on?\""),
+      N("Nathan stops being loud at once, which is how you know it landed."),
+      SU("\"Yeah. I have.\" The grin goes thin, and then goes altogether. \"Fair. I'll take that one. I earned it.\""),
+      AFF("sunny", -1, "Shoved me off")] }
+  ] },
+  N("Nathan looks from one of you to the other, gathers up the cards with enormous dignity, and goes inside."),
+  { exit: "nathan" },
+  SU("\"I count people. You know that. I've always done it. You, I count more.\""),
+  SU("\"It's not that I think you'll go off with somebody. I'm not jealous. I just… I don't do 'later'. If I've got something good, I hold on to it now.\""),
+  SU("\"You know about the shoulder. That's one thing that was there one day and gone the next. There's another one. It's not today's.\"", (s) => KNOWS(s, "sunny_x_shoulder")),
+  SU("\"Things go, sometimes. Not people walking off. Just there one day and gone the next. Long story. Not today's.\"", (s) => !KNOWS(s, "sunny_x_shoulder")),
+  LEARN("sunny_x_no_later"),
+  { choice: [
+    { text: "Stay with her, and don't try to fix it.", steps: [
+      N("You don't say anything clever. You move down a step, next to her, and wait, the way she waits by the water. After a while she leans on you, all of her weight."),
+      SU("\"Thanks for not telling me it's fine.\""),
+      AFF("sunny", 2, "Stayed and didn't fix it")] },
+    { text: "\"Hold on, then. Just not so hard. I'm at the pool most mornings.\"", steps: [ME("\"Hold on, then. Just not so hard. I'm at the pool most mornings.\""),
+      SU("\"Most mornings.\" A laugh with water in it. \"Fine. Most mornings, and one note a day. Not four.\""),
+      AFF("sunny", 2, "Gave me a real deal")] },
+    { text: "\"Tell me the long story whenever you want.\"", steps: [ME("\"Tell me the long story whenever you want.\""),
+      SU("\"Whenever.\" She tries the word like water that might be cold. \"Not today. But you're on the list for it. It's a short list.\""),
+      AFF("sunny", 1, "Didn't push")] }
+  ] },
+  SU("\"New rules, then. I count you in the morning and I count you at night, and in between you're allowed out of my sight.\" A beat. \"Allowed. Not encouraged.\""),
+  N((s) => "She kisses you once on the way up, quick and salty, and jogs off up the row. " + (DONE("sunny_notes")(s) ? "At the end of the boardwalk she turns round, lifts one finger, and very visibly puts it away again." : "At the end of the boardwalk she turns round, and then, very visibly, does not count you.")),
+  { exit: "sunny" },
+  { set: { sunny_step: 3 } },
+  NOTE("sunny", "Told Rowan why she holds on so tight: she doesn't do 'later'. Things have gone before, from one day to the next; the long story is 'not today's'. New rules: she counts him morning and night, and in between he's allowed out of her sight."),
+  { time: 20 }
+] });
+
+// ── 5 · Die Riffkante: dritte Tauchstunde ── (morgens; sie klopft einmal, wie vereinbart)
+scene("sunny_reef", { steps: [
+  { show: "sunny" },
+  MARK,
+  N("One knock on the door of bungalow 7, at seven exactly. One. Then nothing at all, which for Sunny is a feat of engineering.", KNOCKED),
+  N("Sunny finds you a little after seven, with the fins over one shoulder and an orange float under her arm.", (s) => !KNOCKED(s)),
+  SU("\"One knock! Did you hear how much I didn't knock? Lesson three. The reef edge. Today's the day; the water says so.\"", KNOCKED),
+  SU("\"Lesson three. The reef edge. Today's the day; the water says so.\"", (s) => !KNOCKED(s)),
+  SU("\"The squall's blown itself out. Sea's flat and clean, best water of the month.\"", (s) => s.day === 24),
+  SU("\"Squall tonight, they're saying. So we go now, and we're out of the water by ten.\"", (s) => s.day === 23),
+  { choice: [
+    { text: "\"Lead the way.\"", steps: [ME("\"Lead the way.\"")] },
+    { text: "\"Am I ready?\"", steps: [ME("\"Am I ready?\""),
+      SU("\"You just asked. So, no.\" The grin. \"Come anyway. I'll tell you at the edge.\"")] },
+    { text: "\"Not today, Sunny.\"", steps: [ME("\"Not today, Sunny.\""),
+      SU("\"Course.\" Straight away, and no face about it. \"The reef keeps. I'll ask again tomorrow. Once.\""),
+      { time: 3 }, { end: true }] }
+  ] },
+  { goto: "beach_cove", travel: 15 },
+  N("Out past the inner rocks the sand runs on, pale and ribbed, and then, all at once, it stops. Beyond it the water goes from green to a blue so deep it looks solid."),
+  SU("\"Rules. Daylight, flat sea, the float, and me. Four things. One's missing, we turn round.\" She clips the float to her belt. \"Not a joke. Say it back.\""),
+  { choice: [
+    { text: "\"Daylight, flat sea, the float, and you.\"", steps: [ME("\"Daylight, flat sea, the float, and you.\""),
+      SU("\"Good.\" No grin at all. Then all of it. \"Now we go.\""),
+      AFF("sunny", 1, "Said the rules back")] },
+    { text: "\"I know, I know.\"", steps: [ME("\"I know, I know.\""),
+      SU("\"Say it back, mate.\" Short and calm."),
+      N("You say it back. She nods once, and only then turns toward the blue.")] }
+  ] },
+  N("You follow the edge down a hand at a time. Pinch, blow, click. Three meters. Five. At seven the reef wall is beside you, all fans and ledges, with small bright fish going about their business in it."),
+  N("You are not counting. You notice that you are not counting, that nothing in your chest is arguing, and that you could stay a while longer."),
+  { think: "Thirty-four seconds on a wall. That was this week." },
+  N("When you look round, Sunny is not right above you. She is three meters off along the wall, watching from the side, and has left you the reef to yourself."),
+  N("At the surface she pushes her mask up and lets out a long breath, as though she had done the dive herself."),
+  SU("\"I let you have the edge. Did you see me letting you? That was so hard. That was the hardest thing I've done all week.\""),
+  { choice: [
+    { text: "\"I saw. Thank you.\"", steps: [ME("\"I saw. Thank you.\""),
+      SU("\"Yeah?\" She ducks under and comes up again, grinning, having got nothing under control at all."),
+      AFF("sunny", 1, "Noticed")] },
+    { text: "\"Next time, come closer. I like you there too.\"", steps: [ME("\"Next time, come closer. I like you there too.\""),
+      SU("\"Closer. Right.\" She thinks about it very seriously. \"You'll have to show me where. I'm hopeless at the middle.\""),
+      CLING(1), AFF("sunny", 1, "Wanted me closer")] },
+    { text: "Splash her.", steps: [
+      N("You splash her. It is a mistake. She has spent her whole life in water and is extremely good at splashing back."),
+      AFF("sunny", 1, "Started a war")] }
+  ] },
+  N("Halfway back to the beach your calf cramps, all at once and hard, and you swear into your snorkel."),
+  SU("\"Float. Toes to your nose. Breathe.\" Short and calm, and nothing else in her voice at all. Her hand is under your back before you have finished swearing."),
+  N("The cramp lets go after a minute. She tows you the last bit anyway, on your back, while you look at the sky."),
+  SU("\"Cramp. No dramas. Bananas and water. Mama's got bananas.\""),
+  SU((s) => "\"And that's you. You can dive now. Not well, but properly.\" A beat. \"Hot springs " + (s.day === 23 ? "tomorrow, when the squall's gone" : "this afternoon") + ". We run there, we soak, we walk back.\""),
+  { set: { sunny_step: 4 } },
+  NOTE("sunny", "Took Rowan down the reef edge off Driftwood Cove to seven meters, and made herself hang back and leave him the reef. Rules: daylight, flat sea, the float, and her."),
+  { time: 110 }
+] });
+
+// ── 6 · Cliff Path und Hot Springs ── (nachmittags; am Tag der Riffkante oder später)
+scene("sunny_springs", { steps: [
+  { show: "sunny" },
+  MARK,
+  N("Late in the afternoon Sunny comes at you already running, on the spot, in a pair of old running shoes with the laces tied twice."),
+  SU("\"Cliff path! Top of the path to the springs. Loser carries both towels. You're carrying both towels.\""),
+  { choice: [
+    { text: "\"You're on.\"", steps: [ME("\"You're on.\""), AFF("sunny", 1, "Raced me")] },
+    { text: "\"Head start?\"", steps: [ME("\"Head start?\""),
+      SU("\"Ten seconds. I'll count them out loud, slowly, and I'll still catch you.\"")] },
+    { text: "\"Can we walk it?\"", steps: [ME("\"Can we walk it?\""),
+      SU("\"Walk.\" She tries the word on. \"Fine. A fast walk. I'm counting it as a run.\"")] }
+  ] },
+  { goto: "cliff_path", travel: 10 },
+  N("The cliff path runs along the top of the island with the sea on one side, and nothing between you and it but a rope rail and a great deal of wind."),
+  N("Sunny takes the lead at the first bend, then turns round and goes backwards in front of you, so that she can watch you come."),
+  N("On the loose stretch above the steps your foot goes. You come down hard on one knee, on the gravel."),
+  SU("\"Sit. Let me see.\" She is beside you before the gravel has stopped moving. Short and calm, and nothing else in her voice."),
+  N("It is a graze, ugly and harmless. She cleans it with water from her bottle, puts on a dressing from the tiny kit on her belt, and only then breathes out."),
+  SU("\"Grazed knee. Clean. You'll be showing that to everybody for a week.\""),
+  N("She holds your hand for the rest of the way. It is for the knee, she says."),
+  { goto: "hot_springs", travel: 10 },
+  N("The wild hot springs sit in a fold of black rock below the path: three pools, steaming, each hotter than the last, with the sea booming somewhere underneath."),
+  N("Sunny gets into the hottest one first, with a noise of pure happiness. Then, without ceremony, she puts her legs across your lap."),
+  SU("\"This is the best bit. Run hard, sit in hot water, somebody you like in reach. That's nearly the whole of life.\""),
+  { choice: [
+    { text: "\"What's the rest of it?\"", steps: [ME("\"What's the rest of it?\""),
+      SU("\"Breakfast.\" Instantly. Then, slower: \"And somebody asking what I think. You keep doing that. I keep waiting for it to wear off.\""),
+      AFF("sunny", 1, "Asked about the rest")] },
+    { text: "Kiss her.", steps: [
+      N("You kiss her. She laughs in the middle of it, as she does, and then stops laughing, and for a while neither of you is in any hurry at all."),
+      AFF("sunny", 1, "Kissed me")] },
+    { text: "Lean back, and say nothing.", steps: [
+      N("You lean back against the warm rock and say nothing. She hooks an ankle round yours and does the same. It is the longest she has ever been quiet in front of you.")] }
+  ] },
+  SU("\"One.\" Hardly more than a breath, into your shoulder. \"Sorry. Habit.\""),
+  { choice: [
+    { text: "\"Count me as often as you like.\"", steps: [ME("\"Count me as often as you like.\""),
+      SU("\"Careful. I'll hold you to that.\""),
+      CLING(1)] },
+    { text: "\"Two. You forgot yourself.\"", steps: [ME("\"Two. You forgot yourself.\""),
+      N("She goes very still. Then she laughs, properly, the whole face, and has to put her forehead against your shoulder to stop."),
+      SU("\"Two. Nobody's ever counted me.\" A sniff, which she will deny. \"That's going on the medal table.\""),
+      AFF("sunny", 1, "Counted me")] }
+  ] },
+  { goto: "commons_beach", travel: 25 },
+  N("You walk back along the cliff path in the late light, slowly, because of the knee. At the steps of bungalow 7 she stops exactly where she means to, which is close."),
+  SU((s) => CL(s) >= 2 ? "\"Night count: one. Morning count: six o'clock, three knocks.\" A grin. \"You never once said no. I've noticed. I'm keeping it.\""
+    : CL(s) <= -2 ? "\"Night count: one. Morning count: whenever you're up. I'll knock once. Once.\""
+    : "\"Night count: one. Morning count: six o'clock, if you want it. You can say no. I'll still knock once.\""),
+  N("Then she sets off up the row at a jog and does not turn round, because she promised. At the very end of the boardwalk she turns round anyway."),
+  { exit: "sunny" },
+  { set: { sunny_step: 5 } },
+  NOTE("sunny", "Raced Rowan along the cliff path to the hot springs; he grazed a knee and she patched it. In the springs she counted him, 'one', and he counted her back."),
+  { time: 60 }
+] });
+
+// Talk-Vorrat und Dritte: POOL.sunny und POOL.noor (93-talk-g3.js), SMALL5.priya (93-talk-g5.js), SMALL.ashton (93-talk-g4.js)
+STORY.earlyWake = STORY.earlyWake || [];
+STORY.earlyWake.push((s) => DUE(0)(s) ? 345 : null);
+const NOT25LATE = (s, hm) => s.day !== 25 || s.minutes < hm;
+W.events.push(
+  { id: "pp_sunny_dawn", scene: "sunny_dawn", from: "05:30", to: "10:00", when: DUE(0) },
+  { id: "pp_sunny_notes", scene: "sunny_notes", from: "12:30", to: "18:30",
+    when: (s) => RS(s) && STEP(s) >= 1 && s.day <= 25 && IN_COMMONS(s) && !(s.day === 23 && s.minutes >= 1080) },
+  // „Not today“ verschiebt auf den nächsten Tag: once: false, geschützt durch sunny_step und sunny_r_day
+  { id: "pp_sunny_cove", scene: "sunny_cove", from: "16:45", to: "18:15", once: false, when: (s) => DUE(1)(s) && s.day !== 23 && ON_CAMPUS(s) },
+  { id: "pp_sunny_hold", scene: "sunny_hold", from: "11:00", to: "19:30",
+    when: (s) => DUE(2)(s) && IN_COMMONS(s) && !(s.day === 23 && s.minutes >= 1050) && NOT25LATE(s, 1110) },
+  { id: "pp_sunny_reef", scene: "sunny_reef", from: "07:00", to: "09:30", once: false, when: (s) => DUE(3)(s) && ON_CAMPUS(s) },
+  { id: "pp_sunny_springs", scene: "sunny_springs", from: "16:00", to: "17:15",
+    when: (s) => RS(s) && STEP(s) === 4 && s.day <= 25 && s.day !== 23 && NOT25LATE(s, 1005) && ON_CAMPUS(s) }
+);
 
 })(defineWorld, defineScene);
 </script>

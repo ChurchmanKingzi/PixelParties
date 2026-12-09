@@ -12,6 +12,7 @@
 //   · In Bungalow 7 gibt es ab 21:00 bis 05:30 die Stelle „Go to bed“ (Rowans Bett; über window.ppSpotProviders, weil
 //     SPOT_POS in _tail.html steht).
 //   · Frühes Wecken (06:30 statt 07:00), wenn an diesem Morgen tf_beach, tf_coda oder tf_race fällig ist (STORY.days.tfMorning).
+//     Noch früher über STORY.earlyWake (Sunny-Route, 42c-sunny-route.js: 05:45); dann ohne allgemeinen Morgensatz.
 //   · Morgen-Hinweise: Tag 3 Nathan zum Unterrichtsbeginn (Glocke 08:40, Stundenpläne auf dem Quad) und Flugblatt zur Club
 //     Fair, dazu Baylee: er repariert vor der Veranda den Stuhl (gleich danach Fionas Truth-or-Dare-Einladung), Tag 5 Nathan
 //     zum Bonfire (18:00 Holz, 18:45 Feuer), Tag 6 Nathan zum Stadtsamstag (Karren ab Haupttor 9–12 Uhr, letzter zurück 21:30, Night Market 18:00),
@@ -43,6 +44,10 @@ const TOD_DAY = 3;
 const todTonight = (s)=>!!s.flags["tod_invited"] && s.day === TOD_DAY;
 // Morgen mit eigenem Tageshinweis (sleep): dann kein allgemeiner Morgensatz
 const DAYNOTE = (s)=>[3, 5, 6, 7, 12].indexOf(s.day) >= 0;
+// Frühes Wecken aus anderen Dateien (STORY.earlyWake: Funktionen s → Minute oder null, die erste gewinnt; 42c-sunny-route.js:
+//   Sunny klopft am Morgen nach dem Nachtschwimmen um Viertel vor sechs). Vor 06:30 entfallen die allgemeinen Morgensätze.
+STORY.earlyWake = STORY.earlyWake || [];
+const earlyWake = (s)=>{ for (const f of STORY.earlyWake) { try { const m = f(s); if (m != null) return m; } catch (e) {} } return null; };
 STORY.days = { COMMONS, tfMorning, todTonight, TOD_DAY };
 
 W.events.push(
@@ -103,11 +108,12 @@ scene("sleep", {
     { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 1, text: "You sleep. All night long the surf breathes under the stilts." },
     { when: (s)=>!!s.flags["pp_day2_note"] && s.day >= 2 && s.day % 3 === 2, text: "You sleep. Once, somewhere on the row, a door bangs; then there is nothing but the sea." },
     // vor Mitternacht eingeschlafen: nächster Tag; nach Mitternacht: derselbe Kalendertag. Früh wach, wenn Teobalt am Strand ist.
-    { run: (s)=>{ if (s.minutes >= 720) s.day += 1; s.minutes = tfMorning(s) ? 390 : 420; } },
+    { run: (s)=>{ if (s.minutes >= 720) s.day += 1; const e = earlyWake(s); s.minutes = e != null ? e : tfMorning(s) ? 390 : 420; } },
     { goto: "commons_room", travel: 0 },
     // Tageswechsel als eigene Überblendung (_tail.html daybreak): Titelkarte „DAY N · Wochentag“, Nacht → Dämmerung → Morgen im Raster
     { fx: "daybreak" },
     { when: (s)=>!s.flags["pp_day2_note"], jump: "first" },
+    { when: (s)=>s.minutes < 390, jump: "dawn" },
     { when: (s)=>!!tfMorning(s), text: "Awake before seven, for no reason you can name. Through the shutters the cove is gray and glassy, and very nearly empty." },
     { when: (s)=>s.day === 3, say: "nathan", text: "\"Rowan! CLASSES! First bell's at twenty to nine, they hand the timetables out on the Quad! I've been up since six! I've been dressed since five past six!\"" },
     { when: (s)=>s.day === 3, text: "Somebody has pushed a flyer under the door in the night: CLUB FAIR — THE QUAD — THIS AFTERNOON, HALF PAST TWO TILL HALF PAST FOUR · DEMONSTRATIONS ON THE FOUNTAIN STEPS AT HALF PAST THREE. Nathan has circled it twice." },
@@ -124,6 +130,7 @@ scene("sleep", {
     Object.assign(LEARN("baylee_x_leaves_coffee"), { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 1 }),
     { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 2, show: "nathan" },
     { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 2, text: "Gray light through the teal shutters, then gold. Nathan sleeps flat on his back with both arms out, like a starfish that has won something." },
+    { label: "dawn" },
     // Post von zu Hause (96-mail.js): Pakete würfeln, Dees Briefe einplanen; Zettel unter der Tür, wenn Post bei Cati wartet
     { run: (s)=>{ if (STORY.post && STORY.post.roll) STORY.post.roll(s); } },
     { when: (s)=>!!(s.post && s.post.note), text: (s)=>s.post.note },

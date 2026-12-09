@@ -1230,6 +1230,9 @@ SMALL.ashton = [
   // Aufbau der späten Sunny-Route (42c-sunny-route.js): der Ex bemerkt es zuerst
   SM((s) => s.day >= 13 && KNOWS(s, "ashton_x_sunny_ended") && BOND(s, "sunny") >= 2 && !(STORY.romance && STORY.romance.route(s)),
     AS(`"A word from a retired champion, Vance. The lifeguard says your name now. I was 'mate', for five days running." He adjusts a cuff. "I mention it purely as a historian."`)),
+  // Sunny-Route nach dem Date (42c-sunny-route.js): der Ex über das Zählen
+  SM((s) => KNOWS(s, "ashton_x_sunny_ended") && !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_step || 0) >= 1,
+    AS(`"Congratulations, Vance. I hear you're being counted." He considers the rose. "In five days I was never once counted. I was, on occasion, waved at."`)),
   SM((s) => s.day >= 3, AS(`"I challenged a third-year yesterday purely because of his tie. Lost. Kept my dignity." A sigh. "He kept the tie."`)),
   SM((s) => s.day >= 2 && s.day < 12, AS((s) => `"Everybody wants to be on the Battle Team. I'd look marvelous in the jacket." He considers the rose. "They train weekdays at three. ` + BTNEXT(s) + `. Sadly the captain isn't taking applications, only noticing people."`)),
   SM(TRYON, AS((s) => `"The Battle Team's holding open tryouts after all, Vance. ` + CAP(TRYWHEN(s)) + `. The team couldn't agree on whom to invite, so now the table decides who's worthy." He considers the rose. "I've decided I'm worthy. The table has yet to be informed."`),
