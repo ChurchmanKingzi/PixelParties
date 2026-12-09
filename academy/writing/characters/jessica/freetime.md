@@ -92,7 +92,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | Stufe | Tage | Fassungen (Orte) | Zeilen der Figur | Optionen | mit Wissensbedingung | mit Affection-Bedingung | Lernt Rowan |
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | **fehlt** | | | | | |
-| evening1 | 1 | `Grund` | 28 | 6 | 1 | **0** | 6 Fakten |
+| evening1 | 1 | `Grund` | 30 | 7 | 2 | **0** | 7 Fakten |
 | day2 | 2 | `Grund` `spectral_lobby` `boutique` `cafeteria` | 78 | 12 | 0 | **0** | 4 Fakten |
 | classes | 3, 5 | `Grund` | 20 | 3 | 0 | **0** | 3 Fakten |
 | club_fair | 3–4 | `Grund` | 18 | 3 | 0 | **0** | 2 Fakten |
@@ -145,4 +145,5 @@ Fehlende Stufen: post_placement (es gilt dann die jüngste frühere Stufe).
 ### Wissenstore, die die Freetime schon nutzt
 
 - `knows:jessica_like_1` „Being formally invited: a time, a place, a plan“ in `talk_jessica_evening1`
+- `knows:jessica_x_ashton_watched` „Of Ashton she says he plays beautifully until somebody is watching, and then pl…“ in `talk_jessica_evening1`
 <!-- GEN:END -->

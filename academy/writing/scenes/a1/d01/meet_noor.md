@@ -46,7 +46,7 @@ Trocken, gemessen, juristisch präzise; feine Ironie („Otherwise the gulls wou
 - `post_noor` — 34-lounge-b.js:845 · ~255 Wörter
 - `chat_noor` — 34-lounge-b.js:625 · ~1123 Wörter
 - `isle_noor` — 34-lounge-b.js:1974 · ~595 Wörter
-- `chal_noor` — 46-isle-challenge.js:458 · ~162 Wörter
+- `chal_noor` — 46-isle-challenge.js:463 · ~162 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` (noor) → `ferry_noor`

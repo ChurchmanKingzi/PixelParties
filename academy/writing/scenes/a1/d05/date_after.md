@@ -30,7 +30,7 @@ Kein eigener Text.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~0 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `date_after` — 52b-mixer-dance.js:403 · ~0 Wörter
+- `date_after` — 52b-mixer-dance.js:406 · ~0 Wörter
 
 **Auslöser:**
 - aufgerufen von `bf_embers` in `bf_embers` (Tag 5, „Glut“)

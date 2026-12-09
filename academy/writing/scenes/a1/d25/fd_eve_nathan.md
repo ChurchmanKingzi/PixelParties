@@ -34,7 +34,7 @@ Am Donnerstagabend sitzt Nathan in Bungalow 7 mit allen seinen Karten im Fächer
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~209 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `fd_eve_nathan` — 55b-friday-draft.js:82 · ~209 Wörter
+- `fd_eve_nathan` — 55b-friday-draft.js:90 · ~209 Wörter
 
 **Auslöser:**
 - Ereignis `fd_eve` → `fd_eve_nathan`, Tag 25 19:00–23:29
@@ -48,7 +48,7 @@ Am Donnerstagabend sitzt Nathan in Bungalow 7 mit allen seinen Karten im Fächer
   - „"Maybe. Depends what I buy tomorrow."“
 - Auswahl [wenn !RICH(s)]
   - „"I'm short."“
-  - „"I'll find it somehow."“
+  - „"I'll find it somehow."“ → +fd_eve_find
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +fd_eve
@@ -56,5 +56,5 @@ Am Donnerstagabend sitzt Nathan in Bungalow 7 mit allen seinen Karten im Fächer
 **Figuren (Anzahl Redezeilen):** nathan (7)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- `fd_eve_find` → `fd_sign` (Tag 26, „Anmeldung an den hinteren Tischen“)
 <!-- GEN:END -->

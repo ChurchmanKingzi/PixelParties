@@ -104,7 +104,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B2 · Deck „Elven Vanguard (Elven)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (32)
+### Auftritte in erzählten Szenen (33)
 
 - Tag 1 08:00 · `meet_hedda` (character/optional, 67 Zeilen) — Auf dem schmalen Steuerbord-Seitendeck versperrt eine winzige Grünhaarige mit Blumenkranz, Megafon und Lavendeltopf Rowan den Weg und hält ihm ihre Petition hi…
 - Tag 1 11:00 · `row_b2` (character/optional, 43 Zeilen) — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Prote…
@@ -120,7 +120,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - Tag 12 19:30 · `ff_pit` (character/optional, 4 Zeilen) — Am gewöhnlichen Freitagsfeuer der Commons-Pit (19:30–20:25) stehen Freyas „Staff“: Freya hakt mit Heddas Klemmbrett Becher ab (und nennt, nüchtern, auf Nachfra…
 - Tag 12 20:25 · `ff_talks` (character/optional, 7 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
 - Tag 12 22:50 · `ff_late` (side/skippable, 10 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `ferry_docks`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_commons_talks`, `rl_teammates`, `bf_wood`, `bf_crowd`, `bf_song`, `bf_shell`, `bf_round`, `freya_night`, `freya_open`, `ff_swim`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `ferry_docks`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_commons_talks`, `rl_teammates`, `bf_wood`, `bf_crowd`, `bf_song`, `bf_shell`, `bf_round`, `freya_night`, `freya_open`, `trixie_cake`, `ff_swim`
 
 ### Kennenlernen (`met_hedda`)
 
@@ -385,7 +385,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 - `ff_pit_seen_hedda` ← `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) → `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“)
 - `ff_react_hedda` ← Freetime hedda → nirgends gelesen
 - `ff_t_hedda` ← `ff_talks` (Tag 12, „Gespräche an der Cove“) → `ff_talks` (Tag 12, „Gespräche an der Cove“), Logik in 55-first-friday.js
-- `hedda_bet_lost` ← `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) → nirgends gelesen
+- `hedda_bet_lost` ← `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) → Freetime hedda
 - `hedda_leaflet_read` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)
 - `hedda_sausage_joke` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) → `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“)
 - `hedda_signed` ← `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“), `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) → `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“), `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), +4

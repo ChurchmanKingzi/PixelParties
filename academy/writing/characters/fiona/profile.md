@@ -484,7 +484,7 @@ After Day 27 she is the first student to say the plain thing aloud: 'That isn't 
 - `date_kiss_fiona` ← `date_fiona` (Tag 5, „Das Date mit Fiona“) → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
 - `fiona_blackport` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
 - `fiona_blackport_vessel` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) → nirgends gelesen
-- `fiona_burial_card` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) → nirgends gelesen
+- `fiona_burial_card` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) → Freetime fiona
 - `fiona_ferry_candle` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) → `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“), `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), +2
 - `fiona_ferry_met` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“)
 - `fiona_funeral_home` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `date_fiona` (Tag 5, „Das Date mit Fiona“)

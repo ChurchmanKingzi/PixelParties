@@ -224,7 +224,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("tobias", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (64):
+- Quellen (65):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn $placement_r2 === id › Sieg]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn $placement_r2 === id › Niederlage]
   - +1 `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) „Saw what he was doing“ [wenn nicht met_tobias › Option „"And you've been guarding it ever since."“]
@@ -276,6 +276,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
   - -1 Freetime tobias „Offered to look after me“ [wenn nicht !!s.flags[k] › Option „"Let me get you a tea from somewhere. You loo…]
   - +1 Freetime tobias „Sat out with me“ [wenn nicht !!s.flags[k] › Option „"Sit on the bottom step a minute before you g…]
   - -1 Freetime tobias „Told me off for walking home“ [wenn nicht !!s.flags[k] › Option „"You shouldn't walk back from town alone at n…]
+  - +1 Freetime tobias „Paid the favor without fuss“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Consider it …]
   - -1 Freetime tobias „Asked where my deck came from“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"The talking'…]
   - +1 Freetime tobias „Suggested a boxing club“ [wenn nicht !!s.flags[k] › Option „"You should start a boxing club."“]
   - -1 Freetime tobias „Told me to relax“ [wenn nicht !!s.flags[k] › Option „"Come and sit by the fire."“ › wenn f.every(g…]
@@ -342,11 +343,11 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
 - `rel_freya_tobias` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen
 - `rel_sammy_tobias` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen
 - `rel_tobias_dmitri` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
-- `rowan_owes_tobias` ← `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) → nirgends gelesen
+- `rowan_owes_tobias` ← `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) → Freetime tobias
 - `t8_mar_tobias` ← System 94-town-c.js → nirgends gelesen
 - `tobias_ferry_met` ← `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) → `row_b6` (Tag 1, „Die Veranda von Bungalow 6“)
 - `tobias_knows_laundromat` ← `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) → nirgends gelesen
-- `tobias_owes_favor` ← `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) → nirgends gelesen
+- `tobias_owes_favor` ← `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) → Freetime tobias
 - `tobias_said_saltgate` ← `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“), `row_b6` (Tag 1, „Die Veranda von Bungalow 6“), Freetime tobias → `row_b6` (Tag 1, „Die Veranda von Bungalow 6“), Freetime tobias, Logik in 42-truth-or-dare.js, Logik in 93-talk-g2.js
 - `tod_asked_tobias` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime tobias
 - `tod_dared_tobias` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime tobias

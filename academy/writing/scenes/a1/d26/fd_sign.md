@@ -32,14 +32,14 @@ Belebt, ein wenig verschwitzt-gemütlich (Neonröhren, verschüttete Limo); Dex 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~311 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `fd_sign` — 55b-friday-draft.js:104 · ~311 Wörter
+**Code-Szenen** (1, zusammen ~349 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `fd_sign` — 55b-friday-draft.js:112 · ~349 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- `fd_eve_find` ← `fd_eve_nathan` (Tag 25, „Nathan am Vorabend des Drafts“) [wenn !RICH(s) › Option „"I'll find it somehow."“]
 
 **Entscheidungen des Spielers:**
 - keine
@@ -47,7 +47,7 @@ Belebt, ein wenig verschwitzt-gemütlich (Neonröhren, verschüttete Limo); Dex 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +fd_sign_seen
 
-**Figuren (Anzahl Redezeilen):** dex (1), mika (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** nathan (3), dex (1), mika (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

@@ -120,7 +120,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:3321` (8 Zeilen):
+`93-talk-g3.js:3341` (8 Zeilen):
 
 - [immer] victoria … victoria … \"Pippa has written it on tomorrow's card already: … + e.when + … + e.where +
 - [immer] \"It is nearly four. The fountain changes its mind at the top at four; the wind comes off the hill. I like to be there for it. You may be there also, at a quar…

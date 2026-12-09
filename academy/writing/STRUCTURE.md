@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 326 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 1 · main/optional 24 · main/skippable 26 · side/branch 13 · side/mandatory 3 · side/optional 31 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 331 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 1 · main/optional 24 · main/skippable 26 · side/branch 13 · side/mandatory 3 · side/optional 36 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -219,6 +219,13 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Rallye**
 
 - 15:50 [Auslosung der Rallye-Teams auf dem Market Square](scenes/a1/d02/rl_start.md) `spine` `mandatory` — Um 15:50 holt Inya Rowan ab, von den Terraces, vom Campus oder aus der Stadt, denn sie will die Rallye gewinnen. Auf dem Market Square erklären Bürgermeister Pelletier und Stadtschreiberin Petra die Regeln, und das Los aus dem Hummerkorb macht Rowan zum Herring mit Victoria Capulet und Ashton Beaumont-Lyle. Inya landet bei den Gulls. Tomi verteilt die Rallye-Decks, Victoria bekommt den Laufzettel, und um 16:00 läutet die Glocke.
+### Tag 2–5 (frei im Zeitraum)
+
+- 16:00 [Tee mit Jessica auf der Spectral Terrace](scenes/a1/d02/jessica_tea.md) `side` `optional` — Jessica löst ihre versprochene schriftliche Einladung ein: Eine gravierte Karte liegt in Bungalow 7 und lädt Rowan für Donnerstag (Tag 4), 16:00, auf die Spectral Terrace. Dort Tee und ein Duell ohne Einsatz; „Not beautifully. Well.“
+### Tag 2
+
+**Rallye**
+
 - 16:00 [Victoria während der Rallye](scenes/a1/d02/rl_tv.md) `spine` `optional` — Während der Rallye kann Rowan Victoria jederzeit ansprechen. Sie fasst die Lage zusammen, deutet eine Rätselzeile des Laufzettels, sagt eine Charakterzeile oder zeigt das Blatt.
 - 16:00 [Ashton während der Rallye](scenes/a1/d02/rl_ta.md) `spine` `optional` — Während der Rallye kann Rowan Ashton jederzeit ansprechen. Er tippt auf den Gastgeber einer offenen Station, plaudert oder öffnet den Deck-Editor.
 - 16:00 [Tomi an der Rallye-Tafel](scenes/a1/d02/rl_tomi.md) `spine` `optional` — Tomi steht an der Tafel auf dem Market Square, meldet den Stand der Herrings und verrät seine Quoten.
@@ -337,6 +344,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 14:00 [Level, level, level](scenes/a1/d04/umb_teobalt_roof.md) `main` `optional` — Teobalt peilt den Dachfirst von Umbra House mit dem Bleistift auf Armlänge, dreimal, und findet ihn waagerecht. Kennt Rowan seine Theorie noch nicht, erklärt er sie: Die Häuser sind nach der Seltenheitstabelle benannt, und das oberste wurde geschlossen.
 - 14:00 [Teobalt am Tor von Umbra House](scenes/a1/d04/umb_fence_teobalt.md) `main` `optional` — Tag 4–7 nachmittags steht Teobalt unten am Tor von Umbra House mit Klemmbrett. Rowan spricht ihn an; er stellt sich vor (falls nötig), will einen Zeugen und vermisst das Dach – davor läuft `umb_fence`, wenn Rowan noch nie oben war.
+### Tag 4
+
+- 17:40 [Golden Hour mit Pippa](scenes/a1/d04/pippa_golden_hour.md) `side` `optional` — Rowan löst das Truth-or-Dare-Versprechen ein: Pippa holt ihn am Commons Beach ab, und er fotografiert sie, einmal ist sie selbst im Bild. Oder er lässt sie zuerst ihn fotografieren, und das Licht ist weg.
 ### Tag 4–26 (frei im Zeitraum)
 
 **Abend**
@@ -491,6 +501,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 07:00 [Wie eine gebrauchte Socke](scenes/a1/d09/umb_tired.md) `main` `skippable` — Am Morgen nach einer langen Nacht eine Zeile Müdigkeit. Nach der Seilnacht: Nathan in der Tür findet, Rowan sehe aus wie eine Socke, „A used one. Did you sleep on the BEACH?“ Nach den anderen Nächten (Ruinen, Spülküche, Geisterwache) im Wechsel nach Tag: Nathan „A sock somebody WORE“ oder Baylee stellt wortlos zwei Becher Kaffee hin.
+### Tag 9–13 (frei im Zeitraum)
+
+- 15:00 [Offene Probe der Drama Society](scenes/a1/d09/marit_open_rehearsal.md) `side` `optional` — Die erste Probe von „The Second Storm Cloud“ ohne Romance-Route (Bibel marit_e1). Hat Rowan die Rolle angenommen, spielt er den Stranger; sonst sitzt er in der letzten Reihe und springt einmal für den Auftritt ein.
 ### Tag 9–26 (frei im Zeitraum)
 
 **Bewegung II „Rope“**
@@ -527,6 +540,16 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 17:30 [Das Tagebuch am Wasserfall](scenes/a1/d10/umb_journal.md) `main` `optional` — In der Dämmerung auf dem Felssims über Tarleinn's Falls kocht Viktor Kaffee und erzählt eine Sache gegen eine: Jacke und Kompass waren seines Vaters, das Feldtagebuch „A. HALE“ kam vor drei Jahren ohne Brief, zwölf Blätter fehlen, die letzte Zeile spricht von „the crossing“ und „Imogen“. Er nennt den Vater, Professor Aleksander Hale, und den Brief über den Höhleneinsturz. Rowan bringt eigene Funde mit (Courier, Fährschein, Jahrbuch) und tauscht ein eigenes Geheimnis – oder bleibt es schuldig.
+### Tag 10–15 (frei im Zeitraum)
+
+- 18:00 [Sammy übt seinen Auftritt](scenes/a1/d10/as_entrance.md) `side` `optional` — Am Tag nach dem Streit über die zweite Staffel: Ashtons „Tomorrow at six“ wird eingelöst. Im Little Theater übt Sammy mit Ashton seinen Auftritt durch die Tür; das Mentoring beginnt.
+### Tag 10
+
+- 19:00 [Trixies Geburtstagskuchen](scenes/a1/d10/trixie_cake.md) `side` `optional` — Trixies Geburtstag als kleine Familienszene in Mamas Küche, mit Trixie, Mama Odalys und Hedda. Rowan hat es versprochen und kommt (oder nicht).
+### Tag 10–26 (frei im Zeitraum)
+
+**Bewegung II „Rope“**
+
 - [Thursday. Dusk. The falls.](scenes/a1/d10/umb_invite.md) `main` `skippable` — Sobald Viktor Rowan vertraut, bleibt er neben ihm stehen wie vor einer Aussicht und nennt einen Tag: Dämmerung, die Fälle, der Felssims über dem Wasser. An Tag 10 passiert das an Eds Blowhole (Expedition Nr. 1), sonst abends in den Commons.
 ### Tag 11–26 (frei im Zeitraum)
 

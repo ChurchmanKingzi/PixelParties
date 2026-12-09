@@ -97,15 +97,16 @@ Jessica ist die Dame aus altem Geld, die jeden Morgen beschließt, wer sie heute
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · spectral S2 · Deck „Dowry (Gold & Artifacts, Teocuilatl)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (17)
+### Auftritte in erzählten Szenen (18)
 
-- Tag 1 08:00 · `meet_jessica` (character/optional, 122 Zeilen) — Am Heck sitzt Jessica Montclair kerzengerade im Liegestuhl neben drei Lederschatullen und wartet ab, wie Rowan sie anspricht; als Ashton von der Reling aus Zei…
+- Tag 1 08:00 · `meet_jessica` (character/optional, 126 Zeilen) — Am Heck sitzt Jessica Montclair kerzengerade im Liegestuhl neben drei Lederschatullen und wartet ab, wie Rowan sie anspricht; als Ashton von der Reling aus Zei…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 5 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 10:40 · `ferry_docks` (spine/mandatory, 5 Zeilen) — Kapitän Stroud zählt alle von Bord, Rowan betritt den Steg und lernt Cati von der Post kennen. Auf dem Quad begrüßt Kanzlerin Vicar den Jahrgang, Octavia Sterl…
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 10 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
 - Tag 1 14:29 · `placement_r2` (spine/mandatory, 3 Zeilen) — Zweite Runde am selben Feature-Tisch. Je nach Ergebnis gegen Rana spielt Rowan gegen eine von neun festgelegten Gegnerinnen bzw. Gegnern; danach ist er mit 0, …
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 6 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 15:24 · `pl_r3_opponents` (spine/optional, 4 Zeilen) — Nach Runde 3 warten alle auf die Karten. Rowans letzter Gegner kommentiert das Spiel, Rana und Nathan nennen ihre Bilanzen, Inya kommt auf ihn zu. Nach den Ran…
+- Tag 2–5 16:00 · `jessica_tea` (side/optional, 6 Zeilen) — Jessica löst ihre versprochene schriftliche Einladung ein: Eine gravierte Karte liegt in Bungalow 7 und lädt Rowan für Donnerstag (Tag 4), 16:00, auf die Spect…
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 24 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 5 20:05 · `bf_dance` (spine/skippable, 3 Zeilen) — Nach dem Singen tragen Rafa und Baylee ein Bankett auf ausgehängten Bungalowtüren heran, Ed spielt seine drei Akkorde, Jessica holt ihre Geige, Tobias erkennt …
@@ -116,7 +117,7 @@ Jessica ist die Dame aus altem Geld, die jeden Morgen beschließt, wer sie heute
 - **Sicher** kennengelernt in: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Jessica Montclair **nie wieder vor**.
 - Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Freetime jessica
 
-### Was Rowan über Jessica Montclair erfahren kann (65 Fakten)
+### Was Rowan über Jessica Montclair erfahren kann (66 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -159,6 +160,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `jessica_x_placement_r2` [event] She lost to Branden in her second placement game. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id] › wenn X2(s) !== "jessica"]
 - `jessica_x_week1_rise` [event] On the first printed sheet she moved up nine places and told nobody but Rowan. — *möglich*: Freetime jessica [wenn nicht jessica_calls_rowan && ((s.vars || {})["jessica_named"] || 0) > 0 &&…]
 - `jessica_x_ashton_rehearsed` [opinion] She thinks Ashton is not a bad man, only a rehearsed one. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]
+- `jessica_x_ashton_watched` [opinion] Of Ashton she says he plays beautifully until somebody is watching, and then plays to be watched. She received his 'beautifully' through Rowan, who paid a lost bet with it. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done › Option „"Ashton asked me to tell you he played b…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn isle_jessica_done › wenn ashton_owed_word && !KNOWS(s, "jessica_x_ashton_w…]; Freetime jessica [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Ashton as…]
 - `jessica_x_commentary_view` [opinion] Her idea of commentary: say the thing that happened, then be quiet. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done › Option „"What would you have said instead?"“]
 - `jessica_x_composure` [opinion] Ms. Laurent's line stayed with her: composure on camera is a profession, not a temperament. She had always been told it was a duty. — *möglich*: Freetime jessica [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Anything …]
 - `jessica_x_fond_of_ashton` [opinion] She is fond of Ashton the way one is fond of a mistake that taught her something. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht chat_jessica_1 && (chat_jessica_2 || !(FMET("jessica")(s) || isle_je…]
@@ -234,7 +236,7 @@ Dark turn: she is not brave about monsters and does not pretend to be. Once the 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("jessica", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (65):
+- Quellen (73):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +2 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Crossed the deck plainly“ [wenn nicht met_jessica › Option „"Hello. I'm Rowan. I only came over to say tha…]
@@ -261,6 +263,13 @@ Dark turn: she is not brave about monsters and does not pretend to be. Once the 
   - +2 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Asked for her call“ [wenn nicht isle_jessica_done › Option „"What would you have said instead?"“]
   - +1 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Was fair to the caller“ [wenn nicht isle_jessica_done › Option „"He's enjoying himself. That counts for …]
   - +2 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Remembered to ask“ [wenn nicht isle_jessica_done › Option „"We've docked. You told me to ask you ag…]
+  - +1 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Paid a debt to the letter“ [wenn nicht isle_jessica_done › Option „"Ashton asked me to tell you he played b…]
+  - +1 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Paid a debt to the letter“ [wenn isle_jessica_done › wenn ashton_owed_word && !KNOWS(s, "jessica_x_ashton_w…]
+  - +1 `jessica_tea` (Tag 2–5, „Tee mit Jessica auf der Spectral Terrace“) „Came to tea on time“ [wenn s.minutes <= 970]
+  - -1 `jessica_tea` (Tag 2–5, „Tee mit Jessica auf der Spectral Terrace“) „Came late to tea“ [wenn s.minutes > 970]
+  - +1 `jessica_tea` (Tag 2–5, „Tee mit Jessica auf der Spectral Terrace“) „Played her well“ [Sieg]
+  - +1 `jessica_tea` (Tag 2–5, „Tee mit Jessica auf der Spectral Terrace“) „Played to win, not to be watched“ [Niederlage]
+  - -1 `jessica_tea` (Tag 2–5, „Tee mit Jessica auf der Spectral Terrace“) „Didn't come to tea“
   - -1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Made a scene of him“ [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › wenn $t…]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Asked the right thing“ [Option „Toward Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › wenn…]
   - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Stopped there“ [Option „Toward Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › wenn…]
@@ -274,6 +283,7 @@ Dark turn: she is not brave about monsters and does not pretend to be. Once the 
   - +1 Freetime jessica „Noticed Clémence“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"That's a …]
   - -1 Freetime jessica „Asked what her brooch had cost“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"That's a …]
   - +1 Freetime jessica „Asked about Georgie, not about me“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"What do y…]
+  - +1 Freetime jessica „Paid a debt to the letter“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Ashton as…]
   - +1 Freetime jessica „Called me a good wall“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"You made …]
   - -1 Freetime jessica „Presumed to know best about Georgie“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"She can't…]
   - +1 Freetime jessica „Offered to walk down with us“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"I'll walk…]
@@ -297,9 +307,7 @@ Dark turn: she is not brave about monsters and does not pretend to be. Once the 
   - +1 Freetime jessica „Asked why“ [wenn nicht jessica_calls_rowan && ((s.vars || {})["jessica_named"] || 0) > 0 &&…]
   - -1 Freetime jessica „Offered her money“ [wenn nicht jessica_calls_rowan && ((s.vars || {})["jessica_named"] || 0) > 0 &&…]
   - -1 Freetime jessica „Pitied me“ [wenn nicht jessica_calls_rowan && ((s.vars || {})["jessica_named"] || 0) > 0 &&…]
-  - +1 Freetime jessica „Asked plainly“ [Option „"Then I'm asking you to give it."“]
-  - +2 Freetime jessica „Let me set the pace“ [Option „"Take your time. I'm not in a hurry."“]
-  - -1 Freetime jessica „Said everyone else does“ [Option „"Everyone else calls me Rowan."“]
+  - … und 3 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -349,11 +357,12 @@ Dark turn: she is not brave about monsters and does not pretend to be. Once the 
 - `chal_jessica_no` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → nirgends gelesen
 - `deck_skipped_jessica` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → nirgends gelesen
 - `jessica_calls_rowan` ← Freetime jessica → Freetime jessica, Logik in 05-helpers.js, Logik in 93-talk-g4.js
+- `jessica_card_got` ← `jessica_tea` (Tag 2–5, „Tee mit Jessica auf der Spectral Terrace“) → Logik in 46-isle-challenge.js
 - `jessica_cheesy` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
 - `jessica_ex_known` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - `jessica_game_after_docks` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
 - `jessica_game_promised` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
-- `jessica_got_hello` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
+- `jessica_got_hello` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), Freetime ashton
 - `jessica_plain` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
 - `jessica_said_planned` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
 - `jessica_sat` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), Logik in 42-truth-or-dare.js

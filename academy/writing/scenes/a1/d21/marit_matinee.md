@@ -32,7 +32,7 @@ Lampenfieber, Wärme, ein leiser Moment hinter dem Vorhang.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1720 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `marit_matinee` — 42c-marit-play.js:186 · ~1720 Wörter
+- `marit_matinee` — 42c-marit-play.js:190 · ~1720 Wörter
 
 **Auslöser:**
 - Ereignis `pp_marit_matinee` → `marit_matinee`, Tag 21 11:15–12:00
@@ -40,7 +40,7 @@ Lampenfieber, Wärme, ein leiser Moment hinter dem Vorhang.
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `date_kiss_marit` ← `date_marit` (Tag 5, „Das Date mit Marit“) [Option „Kiss her again, without a script.“]
 - `marit_reh_done` ← `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“)
-- `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done]; `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) [wenn !(s.flags || {})[k]]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_cas]; +4
+- `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done]; `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) [wenn !(s.flags || {})[k]]; `marit_open_rehearsal` (Tag 9–13, „Offene Probe der Drama Society“) [wenn !(s.flags || {})[k]]; +5
 
 **Entscheidungen des Spielers:**
 - Auswahl

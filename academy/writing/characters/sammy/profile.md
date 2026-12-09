@@ -84,7 +84,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CM · commons B6 · Deck „Denied (counter control, Natas)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (29)
+### Auftritte in erzählten Szenen (31)
 
 - Tag 1 08:00 · `meet_sammy` (character/optional, 60 Zeilen) — Am Vordeck brütet ein schmächtiger Junge im langen schwarzen Mantel düster auf den Horizont – nur hat sich ein Mantelzipfel an einer Klampe verfangen. Rowan ha…
 - Tag 1 11:20 · `row_b6` (character/optional, 24 Zeilen) — Auf der Veranda von Bungalow 6, gleich neben Rowans eigenem, halten drei Jungen sorgfältig Abstand voneinander: Sammy brütet im schwarzen Mantel am Rand des Sc…
@@ -101,7 +101,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 - Tag 12 20:25 · `ff_talks` (character/optional, 5 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
 - Tag 14–18 15:00 · `marit_rehearsal` (side/optional, 3 Zeilen) — Marit holt Rowan zur Probe ins Little Theater: Er ist der Brooding Stranger in ihrem Stück „The Second Storm Cloud“. Cas spielt den Herold, Sammy „berät“, Rowa…
 - Tag 16–18 21:00 · `sf_friends` (side/optional, 17 Zeilen) — Spätabends auf den Stufen von Bungalow 4 strickt Fiona bei Kerzenlicht einen langen schwarzen Schal, und Sammy hält die Wolle. Die beiden vollenden einander di…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_tour_commons_talks`, `bf_song`, `bf_ghost`, `mn_background`, `marit_matinee`, `umb_ghost_watch`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_tour_commons_talks`, `bf_song`, `bf_ghost`, `marit_open_rehearsal`, `as_entrance`, `mn_background`, `marit_matinee`, `umb_ghost_watch`
 
 ### Kennenlernen (`met_sammy`)
 
@@ -226,7 +226,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("sammy", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (91):
+- Quellen (93):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -276,6 +276,8 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
   - +1 `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) „Took my side out loud“ [Option „"Season two. The mask has to come off sometime."“]
   - -1 `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) „Sided against me“ [Option „"Season one. You don't take a mask off in public."“]
   - +1 `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) „Made it fair“ [Option „"Season one for the mask. Season two for the ending. You're both right.…]
+  - +1 `as_entrance` (Tag 10–15, „Sammy übt seinen Auftritt“) „Clapped for my entrance“ [Option „Applaud.“]
+  - +1 `as_entrance` (Tag 10–15, „Sammy übt seinen Auftritt“) „Gave me a note that worked“ [Option „"Once more, Sammy. Like you're late for something good."“]
   - +2 `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) „Gave me the room“ [wenn nicht sf_defend_hushed › wenn sf_defend_room]
   - +1 `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) „Went first for me“ [wenn nicht sf_defend_hushed › wenn sf_defend_rowan]
   - +1 `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) „Owned it“ [wenn sf_defend_hushed › Option „"That's on me, Sammy. I told you to leave it."“]
@@ -295,9 +297,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
   - -1 Freetime sammy „Asked me to take the coat off“ [wenn nicht !!s.flags[k] › Option „"Aren't you boiling in that coat? You could l…]
   - +1 Freetime sammy „Asked to sit with me“ [wenn nicht !!s.flags[k] › Option „"Is there room in the shadow for two?"“]
   - +1 Freetime sammy „Got the bottom line“ [wenn nicht !!s.flags[k] › Option „"The bottom line's the best one. Nobody knows…]
-  - -1 Freetime sammy „Wanted me to plank again“ [wenn nicht !!s.flags[k] › Option „"Want to do a practice plank now, so you're r…]
-  - +1 Freetime sammy „Said the corner suits me“ [wenn nicht !!s.flags[k] › Option „"It suits you, this corner."“]
-  - … und 21 weitere
+  - … und 23 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -353,7 +353,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 - Haltung fiona→sammy +1 (Stood beside her when Gideon started) — `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) [wenn sf_defend_hushed]
 - Haltung sammy→dmitri +1 (Noticed Dmitri keeps the porch light on all night) — `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“) [Option „"Count Dmitri as well. He's awake for every one of …]
 - Haltung sammy→ashton +1 (Argued with me as if I counted) — `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“)
-- … +2
+- … +4
 
 ### Flags rund um Sammy Counts (gesetzt → gelesen)
 

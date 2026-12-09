@@ -95,7 +95,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B2 · Deck „Bzzz-BOOM (Bomblebees)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (24)
+### Auftritte in erzählten Szenen (25)
 
 - Tag 1 08:00 · `meet_trixie` (character/optional, 54 Zeilen) — Rowan will an der Steuerbordreling vorbei und wird von einem wippenden Mädchen gestoppt: Direkt unter seiner Hand läuft eine erschöpfte Honigbiene. Trixie Holl…
 - Tag 1 11:00 · `row_b2` (character/optional, 16 Zeilen) — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Prote…
@@ -104,6 +104,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 6 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 15:13 · `placement_r3` (spine/mandatory, 3 Zeilen) — Die letzte Runde: elf Schritte von der Tür zum Stuhl. Rowans Gegnerin oder Gegner kommt aus der Commons-Reihe oder deren Umfeld (Nathan, Baylee, Leona, Dmitri,…
 - Tag 2–26 22:00 · `freya_evening` (side/optional, 11 Zeilen) — Ab Tag 2 kann Rowan Freya jeden Abend ab 22:00 auf der Veranda bzw. den Hinterstufen von Bungalow 2 besuchen (ein Besuch pro Abend; am Truth-or-Dare-Abend, Tag…
+- Tag 10 19:00 · `trixie_cake` (side/optional, 5 Zeilen) — Trixies Geburtstag als kleine Familienszene in Mamas Küche, mit Trixie, Mama Odalys und Hedda. Rowan hat es versprochen und kommt (oder nicht).
 - Tag 12 19:30 · `ff_pit` (character/optional, 4 Zeilen) — Am gewöhnlichen Freitagsfeuer der Commons-Pit (19:30–20:25) stehen Freyas „Staff“: Freya hakt mit Heddas Klemmbrett Becher ab (und nennt, nüchtern, auf Nachfra…
 - Tag 12 20:25 · `ff_talks` (character/optional, 5 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
 - Tag 12 22:50 · `ff_late` (side/skippable, 3 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
@@ -215,7 +216,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("trixie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (69):
+- Quellen (71):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -238,6 +239,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
   - +1 `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) „Found her a bee“ [Option „Help Trixie look for a bee.“]
   - +1 `bf_embers` (Tag 5, „Glut“) „Helped with Freya“ [Option „Help Hedda and Trixie get Freya home.“ › wenn !(s.flags || {})[k]]
   - +2 `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) „Danced slow for Florence“ [Option „Ask Trixie.“ › wenn !(s.flags || {})[k]]
+  - +2 `trixie_cake` (Tag 10, „Trixies Geburtstagskuchen“) „Came to my birthday cake“
   - +1 `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) „Carried the lanterns“ [Option „Carry two of the lanterns.“]
   - +1 `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) „Asked how she was“ [Option „"How are you, Trixie?"“]
   - +1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Watched the glow with her“ [wenn nicht !!ff_t_trixie › Option „Crouch down and watch with her.“]
@@ -277,6 +279,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
   - -1 Freetime trixie „Wanted to take the starfish“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 810 ›…]
   - +1 Freetime trixie „Promised to come to the cake“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
   - -1 Freetime trixie „Might have something better than her cake“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
+  - -1 Freetime trixie „Promised to come to the cake, and didn't“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF_OUT(s…]
   - +1 Freetime trixie „Answered her properly“ [wenn nicht ff_door_fail › wenn nicht ff_kept_rule && !ff_door_hedda && !ff_door…]
   - +1 Freetime trixie „Asked after Freya“ [wenn nicht ff_door_fail › wenn nicht ff_kept_rule && !ff_door_hedda && !ff_door…]
   - +1 Freetime trixie „Gave her a proper answer“ [wenn ff_door_fail › Option „"I wasn't thinking. I'm sorry."“]
@@ -284,7 +287,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
   - +1 Freetime trixie „Kept Freya's rule for her“ [wenn nicht ff_door_fail › wenn ff_kept_rule && !ff_door_hedda && !ff_door_fail …]
   - +1 System 96-outer.js „Took Edda's queen home properly“ [wenn nicht !open(s) › Option „"Your queen. Home again."“ › wenn (o.repeat || !(…]
   - +2 System 96-outer.js „Brought a queen for the hive“
-  - +1 System 96-outer.js „Took Lenora home“
+  - … und 1 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -330,6 +333,8 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
 - `fullname_trixie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `rel_freya_trixie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `rel_hedda_trixie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
+- `trixie_cake_came` ← `trixie_cake` (Tag 10, „Trixies Geburtstagskuchen“) → Freetime trixie
+- `trixie_cake_promised` ← Freetime trixie → `trixie_cake` (Tag 10, „Trixies Geburtstagskuchen“), Freetime trixie
 - `trixie_ferry_belinda` ← `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), Freetime trixie
 - `trixie_held_belinda` ← `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)
 - `trixie_moth_court` ← Freetime trixie → nirgends gelesen

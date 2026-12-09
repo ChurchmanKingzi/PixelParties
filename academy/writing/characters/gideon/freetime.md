@@ -109,7 +109,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:1514` (6 Zeilen):
+`93-talk-g4.js:1529` (6 Zeilen):
 
 - [immer] ` + CAP(e.txt) + `, ` + e.when + `. ` + CAP(e.det) + `. … I mention it because the cove is usually late.
 - [immer] gideon_x_runs_for_rep … "The ballot for first-year representative is in the second week. Thirty-eight voters; eleven certainties." A thin smile. "You are not o…

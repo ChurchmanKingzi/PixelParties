@@ -30,7 +30,7 @@ Zwei Sätze Laden-Atmosphäre, neutral.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~74 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `fd_rail_any` — 55b-friday-draft.js:150 · ~74 Wörter
+- `fd_rail_any` — 55b-friday-draft.js:160 · ~74 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

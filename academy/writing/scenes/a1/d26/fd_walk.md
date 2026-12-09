@@ -35,8 +35,8 @@ Warm, gewöhnlich, leiser werdend; Nathan trägt den Weg, der Satz über den bes
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~376 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `fd_walk` — 55b-friday-draft.js:160 · ~376 Wörter
+**Code-Szenen** (1, zusammen ~536 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `fd_walk` — 55b-friday-draft.js:170 · ~536 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
@@ -53,7 +53,7 @@ Warm, gewöhnlich, leiser werdend; Nathan trägt den Weg, der Satz über den bes
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +fd_walked
 
-**Figuren (Anzahl Redezeilen):** nathan (6)
+**Figuren (Anzahl Redezeilen):** nathan (13)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

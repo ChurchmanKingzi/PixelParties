@@ -37,10 +37,10 @@ Weich, goldenes Licht, verlegen; Pippa redet über Licht wie über Freunde. Der 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1017 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `date_pippa` — 52b-mixer-dance.js:214 · ~566 Wörter
-- `date_dance_pippa` — 52b-mixer-dance.js:320 · ~183 Wörter
-- `date_after_pippa` — 52b-mixer-dance.js:460 · ~268 Wörter
+**Code-Szenen** (3, zusammen ~1066 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `date_pippa` — 52b-mixer-dance.js:214 · ~615 Wörter
+- `date_dance_pippa` — 52b-mixer-dance.js:323 · ~183 Wörter
+- `date_after_pippa` — 52b-mixer-dance.js:463 · ~268 Wörter
 
 **Auslöser:**
 - Ereignis `date_pippa` → `date_pippa`, Tag 5 16:15–17:30
@@ -49,6 +49,7 @@ Weich, goldenes Licht, verlegen; Pippa redet über Licht wie über Freunde. Der 
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
+- `pippa_gh_done` ← `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“)
 - `tod_pippa_golden_hour` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa › …]
 - weiß `pippa_1` („She photographs everything on her grandfather's old film camera; noth…“) ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
 - weiß `pippa_4` („Her camera was her grandfather's and takes only film; she develops th…“) ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht isle_pippa_done › wenn !met_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa › Option „"Do I get to see it, at least?"“]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“); `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht !pg_met]; +4
@@ -76,7 +77,7 @@ Weich, goldenes Licht, verlegen; Pippa redet über Licht wie über Freunde. Der 
 - Notiz pippa: „Danced in the middle of the mixer for once, instead of photographing it from the edge: 'T…“ (`date_dance_pippa`)
 - Pippa-Foto „Rowan at the door of Rare Hall after the mixer“ (`date_after_pippa`)
 
-**Figuren (Anzahl Redezeilen):** pippa (21), nathan (1), victoria (1)
+**Figuren (Anzahl Redezeilen):** pippa (23), nathan (1), victoria (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `date_pippa_met` → `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“)

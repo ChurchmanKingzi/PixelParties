@@ -32,8 +32,8 @@ Sonnig und albern: Freddie ist nass, begeistert und schnell, das Spiel ist ein V
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~175 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `chal_freddie` — 46-isle-challenge.js:352 · ~175 Wörter
+**Code-Szenen** (1, zusammen ~289 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `chal_freddie` — 46-isle-challenge.js:352 · ~289 Wörter
 
 **Auslöser:**
 - aufgerufen von `isle_freddie` in `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“)
@@ -54,7 +54,7 @@ Sonnig und albern: Freddie ist nass, begeistert und schnell, das Spiel ist ein V
 - +chal_freddie_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v…
 - +chal_freddie_no — wenn !!s.flags[P + "_done"]
 
-**Figuren (Anzahl Redezeilen):** freddie (8)
+**Figuren (Anzahl Redezeilen):** freddie (10)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

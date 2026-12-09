@@ -30,7 +30,7 @@ Reine Info-Stelle, zwei, drei Zeilen.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~93 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `fd_poster` — 55b-friday-draft.js:48 · ~93 Wörter
+- `fd_poster` — 55b-friday-draft.js:56 · ~93 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

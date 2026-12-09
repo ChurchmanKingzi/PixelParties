@@ -120,7 +120,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · rare R201 · Deck „Phoenix Encore (Cute, Cute Phoenix)“ · romanceable
 
-### Auftritte in erzählten Szenen (27)
+### Auftritte in erzählten Szenen (28)
 
 - Tag 1 08:00 · `meet_marit` (character/optional, 117 Zeilen) — Auf einem Poller am Heck rezitiert Marit Solberg mit unsichtbarem Schwert für die Möwen, begrüßt Rowan als „AUDIENCE!“ und „BROODING STRANGER“, gründet für ihn…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 8 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -134,6 +134,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 - Tag 4–5 12:00 · `tf_advice` (side/optional, 3 Zeilen) — Mittags auf dem Quad bittet Teobalt Rowan um vier Minuten für ein „logistisches Problem“: Er hat gemerkt, dass er Freddie mag, und einen Plan für ein zufällige…
 - Tag 5 14:30 · `date_marit` (side/branch, 23 Zeilen) — Marit holt Rowan zur Probe ins leere Little Theater: Ihr gemeinsamer Auftritt die Düne hinunter wird elfmal geprobt, Rowan bekommt eine Zeile. Beim ersten Tanz…
 - Tag 5 19:10 · `date_marit_dune` (side/branch, 3 Zeilen) — In der Dämmerung kommt Marit mit Laterne und Umhang zu Rowan – einen Augenblick lang sieht sie verängstigt aus, weil sie nicht sicher war, ob er kommt. Dann st…
+- Tag 9–13 15:00 · `marit_open_rehearsal` (side/optional, 14 Zeilen) — Die erste Probe von „The Second Storm Cloud“ ohne Romance-Route (Bibel marit_e1). Hat Rowan die Rolle angenommen, spielt er den Stranger; sonst sitzt er in der…
 - Tag 11 19:30 · `mn_marit` (character/branch, 20 Zeilen) — Marit hat vorn unter der Leinwand zwei Kissen ausgelegt und hält eines leer. Sitzt Rowan neben ihr, erträgt sie nach dem Kissentreffer die Stille kaum: Er flüs…
 - Tag 11 20:00 · `mn_film` (spine/skippable, 5 Zeilen) — Licht aus: ein schwarz-weißer Piratenfilm mit Modellschiff. Marit kommentiert, bis ein Kissen sie trifft (von Rowan oder von Inya), die Rolle springt und Bex b…
 - Tag 12 07:45 · `sf_defend` (side/optional, 3 Zeilen) — Vor dem Ladder Board auf dem Quad spottet Gideon Pryce über „the cove's witch“ und ihren „apprentice“. Je nachdem, ob Rowan einschreitet, Sammy Raum lässt oder…
@@ -167,7 +168,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `marit_x_saved_cushion` [habit] At movie night she keeps the cushion beside her empty, 'saved', and will not say for whom. — *möglich*: `mn_marit` (Tag 11, „Neben Marit im Kino“) [wenn nicht SEAT(s) === "marit" › Option „"Whose is the other cushion?"“ › wenn …]; `mn_marit` (Tag 11, „Neben Marit im Kino“) [wenn nicht !!mn_marit_toomuch › Option „"Who's the cushion for?"“ › wenn !mn_ma…]
 - `marit_x_silent_minute` [skill] In Voice and Stage Presence she stood the silent minute on stage like a statue that has been told a secret. — *möglich*: Freetime cas [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime marit [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime marit [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
 - `marit_x_staged_entrance` [habit] She stages her own entrances, down to waiting behind the rocks for her cue. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
-- `marit_x_storm_cloud_play` [hobby] Her own play, the first of her drama society, is 'The Second Storm Cloud', a doomed romance of the far north in one act. The Brooding Stranger, whom the village calls the second storm cloud, is its lead; she cast Rowan in it on the ferry. — *möglich*: `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_marit_x) && …]; `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“); `marit_matinee` (Tag 21, „Die Matinee“) [wenn !f(s)]
+- `marit_x_storm_cloud_play` [hobby] Her own play, the first of her drama society, is 'The Second Storm Cloud', a doomed romance of the far north in one act. The Brooding Stranger, whom the village calls the second storm cloud, is its lead; she cast Rowan in it on the ferry. — *möglich*: `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_marit_x) && …]; `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“); `marit_matinee` (Tag 21, „Die Matinee“) [wenn !f(s)]; `marit_open_rehearsal` (Tag 9–13, „Offene Probe der Drama Society“)
 - `marit_x_sunsets` [habit] She comes down to the Commons beach for every sunset; she has decided. — *möglich*: Freetime marit [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `marit_x_sweet_on_rowan` [relation, tief] She is sweeter on Rowan than her performance lets on. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [wenn TOD_FS(s) && freya_open_secret]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Marit.“ › wenn !tod_asked_marit && !tod_dared_marit › wenn nicht…]
 - `marit_x_theater_kid` [history] She is on the commentary track and calls herself a 'theater kid extraordinaire'. — *möglich*: `mn_marit` (Tag 11, „Neben Marit im Kino“) [wenn nicht !!mn_marit_seen]; Freetime marit [wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})["met_" + id]]; Freetime marit [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
@@ -268,7 +269,7 @@ Dark turn: she adores the Night of Masks (Day 54) and organizes half of it; '{H}
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("marit", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (125):
+- Quellen (129):
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Stopped to listen“ [wenn nicht met_marit › Option „"Too much for whom? The gulls were following it.…]
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Gave an honest note“ [wenn nicht met_marit › Option „"A bit. Promises aren't gray."“]
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Asked what happens next“ [wenn nicht met_marit › Option „"What happens in that hour? You stopped before t…]
@@ -319,6 +320,10 @@ Dark turn: she adores the Night of Masks (Day 54) and organizes half of it; '{H}
   - +3 `date_marit` (Tag 5, „Das Date mit Marit“) „The second kiss“ [Option „Kiss her again, without a script.“]
   - +2 `date_marit` (Tag 5, „Das Date mit Marit“) „Sat in the quiet with me“ [Option „Take her hand, and let it be quiet.“]
   - +1 `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) „Played my scene partner“ [Option „Ask Marit.“ › wenn f.every(g => g(s))]
+  - +1 `marit_open_rehearsal` (Tag 9–13, „Offene Probe der Drama Society“) „Played the Stranger at the first rehearsal“ [wenn !!(s.flags || {})[k] › Option „Brood. Chin down, collar up.“]
+  - +1 `marit_open_rehearsal` (Tag 9–13, „Offene Probe der Drama Society“) „Played the Stranger at the first rehearsal“ [wenn !!(s.flags || {})[k] › Option „Just walk on, as yourself.“]
+  - +1 `marit_open_rehearsal` (Tag 9–13, „Offene Probe der Drama Society“) „Stood in for the Stranger“ [wenn !f(s) › Option „Go up and do the entrance.“]
+  - +1 `marit_open_rehearsal` (Tag 9–13, „Offene Probe der Drama Society“) „Stayed to stack the chairs“ [Option „Help her stack the chairs.“]
   - +1 `mn_film` (Tag 11, „Der Piratenfilm“) „Played along with her bit“ [wenn nicht !!mn_late › Option „Throw a cushion at her.“]
   - -1 `mn_film` (Tag 11, „Der Piratenfilm“) „Shushed her“ [wenn nicht !!mn_late › Option „"Shh."“]
   - +1 `mn_film` (Tag 11, „Der Piratenfilm“) „Gave her a good line“ [wenn nicht !!mn_late › Option „Feed her a line: "And the parrot is the real cap…]
@@ -335,11 +340,7 @@ Dark turn: she adores the Night of Masks (Day 54) and organizes half of it; '{H}
   - +1 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Flirted back“ [Option „"Is the back row allowed to have notes?"“]
   - +2 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Offered me the win“ [Option „"Stack them so she wins. It's her play."“]
   - +1 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Said yes to the kiss“ [Option „"A kiss is all right."“]
-  - +1 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Said what he wanted“ [Option „"Let's do the bow."“]
-  - +2 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Asked a real question and waited“ [Option „"Why does it have to be doomed?"“]
-  - +2 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Stacked the chairs in the quiet“ [Option „Help her stack the chairs, and say nothing.“]
-  - +1 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Praised the quiet bits“ [Option „"You're a good director. The quiet bits too."“]
-  - … und 55 weitere
+  - … und 59 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

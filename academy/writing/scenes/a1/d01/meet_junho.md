@@ -42,7 +42,7 @@ Präzise, freundlich-sachliche Komik aus Jun-hos technischer Sprache für Gefüh
 - `ferry_junho` — 34-lounge-b.js:1318 · ~855 Wörter
 - `chat_junho` — 34-lounge-b.js:1436 · ~919 Wörter
 - `isle_junho` — 34-lounge-b.js:2155 · ~611 Wörter
-- `chal_junho` — 46-isle-challenge.js:473 · ~157 Wörter
+- `chal_junho` — 46-isle-challenge.js:478 · ~157 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` (junho) → `ferry_junho`

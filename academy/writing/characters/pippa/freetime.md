@@ -109,17 +109,17 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | classes | 3, 5 | `Grund` | 11 | 4 | 0 | **0** | 5 Fakten |
 | club_fair | 3–4 | `Grund` | 10 | 3 | 0 | **0** | 4 Fakten |
 | bonfire | 5–6 | `Grund` | 15 | 8 | 0 | **0** | 5 Fakten |
-| town | 6–7 | `Grund` | 15 | 7 | 0 | **0** | 5 Fakten |
+| town | 6–7 | `Grund` | 16 | 7 | 0 | **0** | 5 Fakten |
 | beach | 7 | `Grund` | 9 | 3 | 0 | **0** | 6 Fakten |
-| week2 | ab 8 | `Grund` | 23 | 8 | 0 | **0** | 7 Fakten |
-| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 13 | 3 | 0 | **0** | 8 Fakten |
+| week2 | ab 8 | `Grund` | 25 | 8 | 0 | **0** | 7 Fakten |
+| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 16 | 3 | 0 | **0** | 8 Fakten |
 | ambient | — | `Grund` | 5 | 0 | 0 | **0** | 3 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:3019` (8 Zeilen):
+`93-talk-g3.js:3032` (8 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … + e.what + … + e.when + … + e.where +
 - [immer] \"Georgie's on the Quad, by the fountain, beating somebody very politely. If you go past, don't watch too hard. She stops when people watch.\"

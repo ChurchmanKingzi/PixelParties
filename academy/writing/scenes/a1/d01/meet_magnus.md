@@ -46,7 +46,7 @@ Komik der Besessenheit: Magnus spricht in Statistik und Aktenvermerken, höflich
 - `post_magnus` — 34-lounge-b.js:425 · ~290 Wörter
 - `chat_magnus` — 34-lounge-b.js:207 · ~1053 Wörter
 - `isle_magnus` — 34-lounge-b.js:1894 · ~481 Wörter
-- `chal_magnus` — 46-isle-challenge.js:650 · ~100 Wörter
+- `chal_magnus` — 46-isle-challenge.js:655 · ~100 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` (magnus) → `ferry_magnus`

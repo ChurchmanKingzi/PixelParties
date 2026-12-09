@@ -45,7 +45,7 @@ Höflich-pedantische Komik mit großer Wärme: Teobalt redet in nummerierten Pun
 - `chat_teobalt` — 37-bridge.js:1052 · ~1162 Wörter
 - `teobalt_list` — 37-bridge.js:978 · ~218 Wörter
 - `isle_teobalt` — 37-bridge.js:2342 · ~674 Wörter
-- `chal_teobalt` — 46-isle-challenge.js:440 · ~182 Wörter
+- `chal_teobalt` — 46-isle-challenge.js:445 · ~182 Wörter
 
 **Auslöser:**
 - Platz `ferry_bridge` (teobalt) → `ferry_teobalt`

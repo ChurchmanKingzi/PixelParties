@@ -133,7 +133,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:3577` (8 Zeilen):
+`93-talk-g2.js:3591` (8 Zeilen):
 
 - [UPK()] "Ooh! …! Is there water involved? There should always be water involved."
 - [(s) => s.minutes >= 420 && s.minutes < 540] "Morning swim behind the Commons row, twenty to seven, out to the buoy and back! The water's warm and the fish are rude!"

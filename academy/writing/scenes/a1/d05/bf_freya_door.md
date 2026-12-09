@@ -31,7 +31,7 @@ Kurze, ruhige Brücke; Erwartung ohne Worte, Freya gelassen und nüchtern.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~50 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_freya_door` — 52b-mixer-dance.js:799 · ~50 Wörter
+- `bf_freya_door` — 52b-mixer-dance.js:802 · ~50 Wörter
 
 **Auslöser:**
 - aufgerufen von `bf_embers` in `bf_embers` (Tag 5, „Glut“)

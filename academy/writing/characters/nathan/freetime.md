@@ -127,8 +127,8 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | day2 | 2 | `Grund` `commons_room` `cafeteria` `gym` `commons_beach` `commons_kitchen` `bonfire_pit` | 58 | 24 | 1 | **0** | 2 Fakten |
 | classes | 3, 5 | `Grund` | 14 | 5 | 0 | **0** | 2 Fakten |
 | club_fair | 3–4 | `Grund` | 14 | 5 | 0 | **0** | 3 Fakten |
-| bonfire | 5–6 | `Grund` | 14 | 5 | 0 | **0** | 3 Fakten |
-| town | 6–7 | `Grund` | 12 | 4 | 1 | **0** | 1 Fakten |
+| bonfire | 5–6 | `Grund` | 16 | 5 | 0 | **0** | 3 Fakten |
+| town | 6–7 | `Grund` | 13 | 4 | 1 | **0** | 1 Fakten |
 | beach | 7 | `Grund` | 17 | 5 | 0 | **0** | 3 Fakten |
 | week2 | ab 8 | `Grund` | 14 | 4 | 0 | **0** | 2 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 12 | 3 | 0 | **0** | 3 Fakten |

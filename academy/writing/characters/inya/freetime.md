@@ -117,9 +117,9 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | classes | 3, 5 | `Grund` | 22 | 10 | 0 | **0** | 2 Fakten |
 | club_fair | 3–4 | `Grund` | 15 | 8 | 0 | **0** | 3 Fakten |
 | bonfire | 5–6 | `Grund` | 14 | 2 | 0 | **0** | 4 Fakten |
-| town | 6–7 | `Grund` | 13 | 2 | 0 | **0** | 4 Fakten |
+| town | 6–7 | `Grund` | 14 | 2 | 0 | **0** | 4 Fakten |
 | beach | 7 | `Grund` | 17 | 11 | 0 | **0** | 2 Fakten |
-| week2 | ab 8 | `Grund` | 18 | 3 | 1 | **0** | 2 Fakten |
+| week2 | ab 8 | `Grund` | 20 | 3 | 1 | **0** | 2 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 23 | 6 | 0 | **0** | 3 Fakten |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 4 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -127,7 +127,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:2229` (8 Zeilen):
+`93-talk-g1.js:2251` (8 Zeilen):
 
 - [UPK()] + CAP(UP(s).t) + … A short look. \"Be there. Don't be early. Early is showing off.\"
 - [LADDER] \"You're at … . Challenge up, never down. Down is for people who want to feel nice about themselves.\"

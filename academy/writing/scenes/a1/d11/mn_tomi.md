@@ -37,10 +37,10 @@ Geschäftsmäßig trocken mit einem warmen Kern; Tomi trägt die Szene mit Buchh
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~644 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mn_p_tomi` — 54-movie-night.js:294 · ~205 Wörter
-- `mn_dark_tomi` — 54-movie-night.js:770 · ~323 Wörter
-- `mn_walk_tomi` — 54-movie-night.js:932 · ~116 Wörter
+**Code-Szenen** (3, zusammen ~667 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `mn_p_tomi` — 54-movie-night.js:295 · ~228 Wörter
+- `mn_dark_tomi` — 54-movie-night.js:772 · ~323 Wörter
+- `mn_walk_tomi` — 54-movie-night.js:934 · ~116 Wörter
 
 **Auslöser:**
 - Platz `student_lounge` (tomi) → `mn_p_tomi`
@@ -48,6 +48,7 @@ Geschäftsmäßig trocken mit einem warmen Kern; Tomi trägt die Szene mit Buchh
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `mn_film_done` ← `mn_arrive` (Tag 11, „Ankunft in der Lounge“) [wenn s.minutes >= 1290]
+- `nm_bet_inya` ← `nm_band` (Tag 6, „Blaskapelle und Ringwerfen“) [Option „Put ten Smug Coins on Inya.“ › wenn (s.coins || 0) >= 10]
 - weiß `tomi_x_ground_floor` („He is working toward a ground-floor flat for somebody who has climbed…“) ← `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn !(chat_tomi_1 && chat_tomi_2 && chat_tomi_3 && chat_tomi_x && (d…]
 
 **Entscheidungen des Spielers:**
@@ -78,7 +79,7 @@ Geschäftsmäßig trocken mit einem warmen Kern; Tomi trägt die Szene mit Buchh
 - +mn_tomi_tin (`mn_dark_tomi`)
 - Rowan erfährt tomi_x_public_only („He only prices what is public; what you tell him yourself is inventory he will not trade …“) — wenn !!mn_tomi_gran (`mn_walk_tomi`)
 
-**Figuren (Anzahl Redezeilen):** tomi (18)
+**Figuren (Anzahl Redezeilen):** tomi (19)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `mn_popcorn` → `mn_inya` (Tag 11, „Neben Inya im Kino“)

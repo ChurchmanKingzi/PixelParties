@@ -53,4 +53,5 @@ Melancholisch-weich, ein kurzer Moment des Abseitsstehens ohne Vorwurf.
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `bf_wall_heard` → Logik in 52-bonfire.js
 - `bf_attended` → `bf_wood` (Tag 5, „Holz für das Feuer“), `bf_light` (Tag 5, „Mama Odalys zündet das Feuer an“), `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“), `bf_song` (Tag 5, „Singen am Feuer“), `bf_duels` (Tag 5, „Duelle im Feuerschein“), `bf_shell` (Tag 5, „Die Muschel“), +9
+- `bf_stayed_away` → Freetime nathan
 <!-- GEN:END -->

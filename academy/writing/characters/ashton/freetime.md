@@ -86,7 +86,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | Stufe | Tage | Fassungen (Orte) | Zeilen der Figur | Optionen | mit Wissensbedingung | mit Affection-Bedingung | Lernt Rowan |
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | **fehlt** | | | | | |
-| evening1 | 1 | `Grund` | 17 | 5 | 0 | **0** | 2 Fakten |
+| evening1 | 1 | `Grund` | 19 | 7 | 3 | **0** | 4 Fakten |
 | day2 | 2 | `Grund` `theatre` | 44 | 8 | 0 | **0** | 2 Fakten |
 | classes | 3, 5 | `Grund` | 23 | 3 | 0 | **0** | 4 Fakten |
 | club_fair | 3–4 | `Grund` | 24 | 5 | 0 | **0** | 3 Fakten |
@@ -101,7 +101,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:1225` (10 Zeilen):
+`93-talk-g4.js:1231` (10 Zeilen):
 
 - [immer] ` + CAP(e.txt) + `, ` + e.when + `, Vance. ` + CAP(e.det) + `. … I intend to arrive exactly late enough to be noticed.
 - [immer] ashton_x_clubs … "Rehearsals at the Little Theater, every afternoon from three. I'm the villain. They've asked me to stop enjoying the second act so visibly."
@@ -141,5 +141,7 @@ Fehlende Stufen: post_placement (es gilt dann die jüngste frühere Stufe).
 
 ### Wissenstore, die die Freetime schon nutzt
 
-- keine
+- `knows:ashton_x_nothing_heard` „He holds that when Jessica sends back 'nothing', she has heard something: 'Noth…“ in `talk_ashton_evening1`
+- `knows:ashton_x_received` „Jessica 'received' the compliment he sent her through Rowan after their lawn ga…“ in `talk_ashton_evening1`
+- `knows:jessica_x_ashton_watched` „Of Ashton she says he plays beautifully until somebody is watching, and then pl…“ in `talk_ashton_evening1`
 <!-- GEN:END -->

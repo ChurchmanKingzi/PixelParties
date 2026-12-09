@@ -125,7 +125,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:170` (8 Zeilen):
+`93-talk-g3.js:177` (8 Zeilen):
 
 - [immer] eberhart … eberhart … + CAP(e.what) + … + e.when + … + e.where + … He says it like a weather report. \"I mention it. What you do with it is yours.\"
 - [immer] \"Good morning. I have been up since five. That is not a reproach, Vance. It is only the time.\"

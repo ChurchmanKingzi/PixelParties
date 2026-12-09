@@ -139,7 +139,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:2264` (8 Zeilen):
+`93-talk-g2.js:2268` (8 Zeilen):
 
 - [UPK()] "…." Low and slow, like a prophecy. Then, ordinary: "It's on the noticeboard. I just wanted to say it like that."
 - [(s) => s.minutes >= 840 && s.minutes < 1080] "Afternoons I'm usually in the student lounge. The corner with the bad lamp." Low: "It's very atmospheric."

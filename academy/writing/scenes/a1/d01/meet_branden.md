@@ -44,7 +44,7 @@ Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unte
 - `post_branden` — 32-deck-b.js:948 · ~404 Wörter
 - `chat_branden` — 32-deck-b.js:686 · ~1199 Wörter
 - `isle_branden` — 32-deck-b.js:1508 · ~582 Wörter
-- `chal_branden` — 46-isle-challenge.js:728 · ~155 Wörter
+- `chal_branden` — 46-isle-challenge.js:799 · ~155 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (branden) → `ferry_branden`

@@ -98456,7 +98456,7 @@
   "rafa_x_mama_apprentice": {
    "who": "rafa",
    "cat": "relation",
-   "text": "He washes up for Mama Odalys in the Commons kitchen; she teaches nothing until she has watched you wash for a week.",
+   "text": "He washes up for Mama Odalys in the Commons kitchen; she teaches nothing until she has watched you wash, and she has said Thursday.",
    "deep": false,
    "how": "",
    "sources": [
@@ -109847,6 +109847,15 @@
      "note": "k65: Spielgestalter 9.12.2026, O-016"
     },
     {
+     "scene": "marit_open_rehearsal",
+     "file": "42c-marit-play.js",
+     "day": 9,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Probe ohne Romance-Route, Tag 9–13, 15:00–17:30 (Bibel marit_e1)",
+     "note": "k66: Versprechen und Fäden (O-033/O-034/O-035/O-071)"
+    },
+    {
      "scene": "marit_rehearsal",
      "file": "42c-marit-play.js",
      "day": 14,
@@ -110092,6 +110101,63 @@
     }
    ],
    "added_by": "k66-freya-end"
+  },
+  "jessica_x_ashton_watched": {
+   "who": "jessica",
+   "cat": "opinion",
+   "text": "Of Ashton she says he plays beautifully until somebody is watching, and then plays to be watched. She received his 'beautifully' through Rowan, who paid a lost bet with it.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "isle_jessica",
+     "file": "35-stern-a.js",
+     "day": 1,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Ashton gewann chal_ashton (ashton_owed_word), Rowan richtet 'beautifully' aus; auch talk_jessica_evening1 (93-talk-g4.js)",
+     "note": "k66: Versprechen und Fäden (O-033/O-034/O-035/O-071)"
+    }
+   ],
+   "added_by": "k66-versprechen"
+  },
+  "ashton_x_nothing_heard": {
+   "who": "ashton",
+   "cat": "opinion",
+   "text": "He holds that when Jessica sends back 'nothing', she has heard something: 'Nothing is what she says when she has heard something.'",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "isle_ashton",
+     "file": "35-stern-a.js",
+     "day": 1,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "jessica_got_hello (Gruß auf der Fähre überbracht); auch talk_ashton_evening1 (93-talk-g4.js)",
+     "note": "k66: Versprechen und Fäden (O-033/O-034/O-035/O-071)"
+    }
+   ],
+   "added_by": "k66-versprechen"
+  },
+  "ashton_x_received": {
+   "who": "ashton",
+   "cat": "relation",
+   "text": "Jessica 'received' the compliment he sent her through Rowan after their lawn game. Not liked, not believed: received. He has decided to take it.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "isle_ashton",
+     "file": "35-stern-a.js",
+     "day": 1,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Rowan kennt jessica_x_ashton_watched; auch talk_ashton_evening1 (93-talk-g4.js)",
+     "note": "k66: Versprechen und Fäden (O-033/O-034/O-035/O-071)"
+    }
+   ],
+   "added_by": "k66-versprechen"
   },
   "ines_x_lisbon_card": {
    "who": "ines",

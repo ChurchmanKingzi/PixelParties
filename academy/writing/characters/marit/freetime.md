@@ -122,9 +122,9 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | classes | 3, 5 | `Grund` | 13 | 4 | 0 | **0** | 4 Fakten |
 | club_fair | 3–4 | `Grund` | 11 | 4 | 0 | **0** | 4 Fakten |
 | bonfire | 5–6 | `Grund` | 16 | 7 | 0 | **0** | 5 Fakten |
-| town | 6–7 | `Grund` | 14 | 8 | 0 | **0** | 3 Fakten |
+| town | 6–7 | `Grund` | 15 | 8 | 0 | **0** | 3 Fakten |
 | beach | 7 | `Grund` | 9 | 3 | 0 | **0** | 4 Fakten |
-| week2 | ab 8 | `Grund` | 17 | 3 | 0 | **0** | 3 Fakten |
+| week2 | ab 8 | `Grund` | 19 | 3 | 0 | **0** | 3 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 12 | 3 | 0 | **0** | 5 Fakten |
 | ambient | — | `Grund` | 6 | 0 | 0 | **0** | 2 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -132,7 +132,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:1923` (10 Zeilen):
+`93-talk-g3.js:1930` (12 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … **COMING SOON!** … + CAP(e.when) + … + CAP(e.where) + … Ordinary: \"I read the noticeboard so other people don'…
 - [immer] \"The Top Deck's live tonight at seven! I'm *reacting* from the second row!\" Ordinary: \"If you come, sit where the camera can't see you. It finds me anyway. …
@@ -141,6 +141,8 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] \"Lilia Mann is off the island again! *Playing for MONEY!* Fourth year, number one, and I've never once seen her face.\" Ordinary: \"I've got a reaction ready …
 - [immer] \"I check the sheet every Monday for two names: mine, and … marit_cast_rowan … my brooding stranger's … .\" Ordinary: \"You're doing fine. I'd tell you if you …
 - [immer] \"Rehearsals at the Little Theater! Bring a *pulse!*\" Ordinary: \"The tea is terrible. Rafa says he'll fix it if somebody asks him properly. Nobody knows what…
+- [immer] marit_open_reh_done … marit_cast_rowan … \"The Stranger came to rehearsal! *On his own feet!*\" Ordinary: \"Cas still does the thunder for you when you're not …
+- [immer] marit_open_reh_done … marit_cast_rowan … \"My first audience! Back row, clapped at the end, *no notes!*\" Ordinary: \"Sammy says you were the better half of th…
 - [immer] ), (s) => s.day < 21 || (s.day === 21 && s.minutes < 720), OR(F( … ), (s) => !!(s.vars || {}).marit_reh_skip), NF( … marit_matinee_missed … \"Sunday the twenty…
 - [immer] marit_matinee_done … \"Ms. Laurent said something nice to me at the matinee, and I've had it framed.\" Ordinary: \"Not literally. Nearly literally. It's on my …
 - [immer] \"**ALAS!**\" Ordinary, immediately: \"Nothing's wrong. I just haven't said it for an hour and it builds up.\"

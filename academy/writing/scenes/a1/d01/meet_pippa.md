@@ -42,7 +42,7 @@ Lebhaft, warm, voller Fotografen-Sprache und Selbstironie; kleine Pausen, die si
 - `deck_pippa` — 32-deck-b.js:9 · ~245 Wörter
 - `chat_pippa` — 33a-pippa-georgie.js:734 · ~1613 Wörter
 - `isle_pippa` — 32-deck-b.js:1294 · ~520 Wörter
-- `chal_pippa` — 46-isle-challenge.js:425 · ~158 Wörter
+- `chal_pippa` — 46-isle-challenge.js:430 · ~158 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (pippa) → `ferry_pippa`
@@ -77,7 +77,7 @@ Lebhaft, warm, voller Fotografen-Sprache und Selbstironie; kleine Pausen, die si
 - `pg_two_people` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Did you get that?" Ask Pippa, not her.“]
 - weiß `pippa_2` („She has appointed herself Georgie Santa's big sister and checks she h…“) ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Does she always tell people how old you are?"“]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]; Freetime pippa [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) ›…]
 - `met_pippa` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +8
-- `pippa_photographed` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
+- `pippa_photographed` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“) [Option „Hold out your hand for the camera.“]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 
 **Entscheidungen des Spielers:**
 - `ferry_pippa` Auswahl [wenn nicht !pg_met]

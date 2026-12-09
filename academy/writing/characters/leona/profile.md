@@ -255,7 +255,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("leona", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (61):
+- Quellen (62):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
   - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked what she was doing“ [wenn nicht met_leona › Option „"You counted the lifeboats?"“]
@@ -313,6 +313,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - -1 Freetime leona „Picked up her book without asking“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Pick up her paperback to read the b…]
   - -1 Freetime leona „Tried to rescue me from my window table“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Who else got off the carts?"“ › Op…]
   - -1 Freetime leona „Told me to skip to the end“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840 ›…]
+  - +1 Freetime leona „Paid the book debt honestly“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
   - +1 Freetime leona „Asked which rule“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
   - -1 Freetime leona „Teased her about Viktor“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
   - -1 Freetime leona „Thought I should have woken Maisie“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You could've just nudged her off, …]
@@ -375,8 +376,8 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - `chal_leona_no` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → nirgends gelesen
 - `leona_asked_form` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → nirgends gelesen
-- `leona_book` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → nirgends gelesen
-- `leona_book_owed` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → nirgends gelesen
+- `leona_book` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → Freetime leona
+- `leona_book_owed` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → Freetime leona
 - `leona_ferry_met` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
 - `leona_rule_asked` ← Freetime leona → nirgends gelesen
 - `leona_said_face` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)

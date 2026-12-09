@@ -132,5 +132,6 @@ Laut, schnell, kompromisslos und dabei komisch; Hedda trägt die Szene mit Feuer
 - `hedda_signed` → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime hedda, Logik in 37-bridge.js, Logik in 42-truth-or-dare.js, +1
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `hedda_5` („She counts the birds on the island every morning and keeps the figure…“) → Freetime hedda
+- `hedda_bet_lost` → Freetime hedda
 - `hedda_signed_bet` → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), Logik in 37-bridge.js
 <!-- GEN:END -->

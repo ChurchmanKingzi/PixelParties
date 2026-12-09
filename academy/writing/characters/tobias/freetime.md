@@ -121,9 +121,9 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | Stufe | Tage | Fassungen (Orte) | Zeilen der Figur | Optionen | mit Wissensbedingung | mit Affection-Bedingung | Lernt Rowan |
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 22 | 10 | 1 | **0** | 11 Fakten |
-| evening1 | 1 | `Grund` | 11 | 6 | 0 | **0** | 5 Fakten |
+| evening1 | 1 | `Grund` | 13 | 6 | 0 | **0** | 5 Fakten |
 | day2 | 2 | `Grund` `quad` `cafeteria` `gym` `boathouse` `harbor` `commons_beach` | 51 | 21 | 0 | **0** | 1 Fakten |
-| classes | 3, 5 | `Grund` | 16 | 7 | 1 | **0** | 3 Fakten |
+| classes | 3, 5 | `Grund` | 18 | 8 | 1 | **0** | 3 Fakten |
 | club_fair | 3–4 | `Grund` | 11 | 3 | 0 | **0** | 1 Fakten |
 | bonfire | 5–6 | `Grund` | 16 | 9 | 0 | **0** | 2 Fakten |
 | town | 6–7 | `Grund` | 12 | 5 | 0 | **0** | 3 Fakten |
@@ -136,7 +136,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:2704` (8 Zeilen):
+`93-talk-g2.js:2708` (8 Zeilen):
 
 - [UPK()] "…." A level look. "Thought you'd want it."
 - [(s) => s.minutes >= 420 && s.minutes < 660] "Laundry, mornings. Them machines are free before eleven." A pause. "Mostly."

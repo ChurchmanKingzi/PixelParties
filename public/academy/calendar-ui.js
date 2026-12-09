@@ -19,6 +19,9 @@
     { day: 2, at: '15:00', title: 'Battle Team: first practice of term (weekdays 3 to 6)', short: 'Battle Team practice', place: 'great_arena', known: (s) => s.day >= 2 },
     { day: 2, at: '16:00', title: 'Town Rally: all first-years, the Market Square in Port Mulligan, four o\'clock sharp', short: 'Town Rally', place: 'w_market', known: (s) => !!(s.flags.rl_notice || s.flags.rl_started) || s.day > 2 },
     { day: 3, at: '08:40', title: 'Classes begin: timetables on the Quad at the first bell', short: 'Classes begin', place: 'quad', known: (s) => s.day >= 2 },
+    // 46-isle-challenge.js: Jessicas gravierte Karte (jessica_card); 42-truth-or-dare.js: Pippas Golden Hour (am Feuer verabredet)
+    { day: 4, at: '16:00', title: "Tea and a game with Jessica on the Spectral Terrace ('Be punctual.' J. M.)", short: 'Tea with Jessica', place: 'spectral_terrace', known: (s) => !!s.flags.jessica_card_got },
+    { day: (s) => (s.flags && s.flags.tod_pippa_golden_hour) ? ((s.vars && s.vars.tod_day) || 3) + 1 : null, at: '18:00', title: "Golden hour with Pippa: she's in it this time", short: 'Golden hour', place: 'commons_beach', known: (s) => !!s.flags.tod_pippa_golden_hour },
     { day: 5, at: '18:00', title: 'Commons Bonfire Mixer: wood at six, fire at a quarter to seven', short: 'Bonfire', place: 'bonfire_pit', known: (s) => s.day >= 4 },
     { day: 6, at: '09:00', title: 'First Town Saturday: carts every hour from the Main Gate, last one back at 21:30', short: 'Town Saturday', place: 'main_gate', known: (s) => s.day >= 5 },
     { day: 6, at: '18:00', title: 'Night Market in Port Mulligan', short: 'Night Market', place: 'night_market', known: (s) => s.day >= 5 },

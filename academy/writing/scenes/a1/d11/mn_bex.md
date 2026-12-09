@@ -35,9 +35,9 @@ Schnell, frech, popkulturell; Bex trägt die Szene mit Schlagzeilen-Witz, hinter
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~610 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mn_p_bex` — 54-movie-night.js:333 · ~108 Wörter
-- `mn_dark_bex` — 54-movie-night.js:817 · ~365 Wörter
-- `mn_walk_bex` — 54-movie-night.js:946 · ~137 Wörter
+- `mn_p_bex` — 54-movie-night.js:335 · ~108 Wörter
+- `mn_dark_bex` — 54-movie-night.js:819 · ~365 Wörter
+- `mn_walk_bex` — 54-movie-night.js:948 · ~137 Wörter
 
 **Auslöser:**
 - Platz `student_lounge` (bex) → `mn_p_bex`

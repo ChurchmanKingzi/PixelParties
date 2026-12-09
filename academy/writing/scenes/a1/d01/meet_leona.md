@@ -144,4 +144,6 @@ Leise, mild, trocken – Leonas Witz ist so unbewegt, dass Rowan erst eine Sekun
 - `leona_told_b4` → `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
 - weiß `leona_13` („She is devoted to classic detective novels (Agatha Christie, S. S. va…“) → Freetime leona
 - `leona_said_knox` → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), Freetime leona
+- `leona_book` → Freetime leona
+- `leona_book_owed` → Freetime leona
 <!-- GEN:END -->

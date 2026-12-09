@@ -34,16 +34,17 @@ Spröde, knapp, sehr leise Verletzlichkeit; Inya trägt die Szene mit Ein-Wort-S
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~732 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mn_p_inya` — 54-movie-night.js:240 · ~185 Wörter
-- `mn_dark_inya` — 54-movie-night.js:642 · ~411 Wörter
-- `mn_walk_inya` — 54-movie-night.js:903 · ~136 Wörter
+**Code-Szenen** (3, zusammen ~750 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `mn_p_inya` — 54-movie-night.js:240 · ~203 Wörter
+- `mn_dark_inya` — 54-movie-night.js:644 · ~411 Wörter
+- `mn_walk_inya` — 54-movie-night.js:905 · ~136 Wörter
 
 **Auslöser:**
 - Platz `student_lounge` (inya) → `mn_p_inya`
 - aufgerufen von `mn_film` in `mn_film` (Tag 11, „Der Piratenfilm“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `nm_bet_inya` ← `nm_band` (Tag 6, „Blaskapelle und Ringwerfen“) [Option „Put ten Smug Coins on Inya.“ › wenn (s.coins || 0) >= 10]
 - weiß `inya_x_plush_rabbit` („At the Night Market she won a plush rabbit at the ring toss and says …“) ← `nm_band` (Tag 6, „Blaskapelle und Ringwerfen“) [Option „Put ten Smug Coins on Inya.“ › wenn (s.coins || 0) >= 10]; `nm_band` (Tag 6, „Blaskapelle und Ringwerfen“) [Option „Have a go yourself. (3 Smug Coins for three rings)“ › wenn (s…]; `nm_band` (Tag 6, „Blaskapelle und Ringwerfen“) [Option „Watch.“]; Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 6 && s.minutes >= …]
 - `mn_popcorn` ← `mn_tomi` (Tag 11, „Neben Tomi im Kino“) [Option „Buy a bag of popcorn. (2 coins)“ › wenn !mn_popcorn && (s.coi…]
 - `tod_inya_sea` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „"Go and put your hand in the sea. Out past…]
@@ -83,7 +84,7 @@ Spröde, knapp, sehr leise Verletzlichkeit; Inya trägt die Szene mit Ein-Wort-S
 - Affection inya +2 (Didn't make a thing of it) — wenn AF(s, "inya") >= 5 › wenn KNOWS(s, "inya_5") (`mn_dark_inya`)
 - +mn_inya_overboard — wenn AF(s, "inya") >= 5 › wenn KNOWS(s, "inya_5") (`mn_dark_inya`)
 
-**Figuren (Anzahl Redezeilen):** inya (18)
+**Figuren (Anzahl Redezeilen):** inya (19)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `inya_5` („She is afraid of deep water and has never told the pool crowd why she…“) → `date_inya` (Tag 5, „Das Date mit Inya“)

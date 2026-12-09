@@ -44,12 +44,12 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~3877 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (5, zusammen ~3989 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_jessica` — 35-stern-a.js:13 · ~1542 Wörter
 - `deck_jessica` — 35-stern-a.js:410 · ~341 Wörter
 - `chat_jessica` — 35-stern-a.js:213 · ~1371 Wörter
-- `isle_jessica` — 35-stern-a.js:1653 · ~523 Wörter
-- `chal_jessica` — 46-isle-challenge.js:690 · ~100 Wörter
+- `isle_jessica` — 35-stern-a.js:1653 · ~635 Wörter
+- `chal_jessica` — 46-isle-challenge.js:695 · ~100 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` (jessica) → `ferry_jessica`
@@ -84,8 +84,10 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 - `met_ashton` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht isle_ashton_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +5
 - `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +5
 - `cas_heard` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]
-- `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done]; `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) [wenn !(s.flags || {})[k]]; `marit_matinee` (Tag 21, „Die Matinee“) [wenn !(s.flags || {})[k]]; +5
+- `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done]; `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) [wenn !(s.flags || {})[k]]; `marit_matinee` (Tag 21, „Die Matinee“) [wenn !(s.flags || {})[k]]; +6
+- `ashton_owed_word` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [über isle_ashton › wenn nicht isle_ashton_done › wenn CHAL_PRE(s) && …]
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
+- weiß `jessica_x_ashton_watched` („Of Ashton she says he plays beautifully until somebody is watching, a…“) ← Freetime jessica [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „…]
 
 **Entscheidungen des Spielers:**
 - `ferry_jessica` Auswahl [wenn nicht met_jessica]
@@ -159,12 +161,16 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
   - „"What would you have said instead?"“ → Rowan erfährt jessica_x_commentary_view („Her idea of commentary: say the thing that happened, then be quiet.“); Affection jessica +2 (Asked for her call); Notiz jessica: „Her idea of commentary: say the thing that happened, then be quiet.“
   - „"He's enjoying himself. That counts for something."“ → Affection jessica +1 (Was fair to the caller)
   - „"We've docked. You told me to ask you again about a game."“ (nur wenn jessica_game_after_docks) → Rowan erfährt jessica_like_1 („Being formally invited: a time, a place, a plan“), jessica_like_8 („Punctuality“); Affection jessica +2 (Remembered to ask); +jessica_game_promised
+  - „"Ashton asked me to tell you he played beautifully. In those words."“ (nur wenn ashton_owed_word && !KNOWS(s, "jessica_x_ashton_watched")) → Rowan erfährt jessica_x_ashton_watched („Of Ashton she says he plays beautifully until somebody is watching, and then plays to be …“); Affection jessica +1 (Paid a debt to the letter)
 - `isle_jessica` Auswahl [wenn nicht isle_jessica_done › wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["ch…]
   - „Challenge Jessica to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „Leave her to the loudspeaker.“
+- `isle_jessica` Auswahl [wenn isle_jessica_done › wenn ashton_owed_word && !KNOWS(s, "jessica_x_ashton_watched")]
+  - „"Ashton asked me to tell you he played beautifully. In those words."“ → Rowan erfährt jessica_x_ashton_watched („Of Ashton she says he plays beautifully until somebody is watching, and then plays to be …“); Affection jessica +1 (Paid a debt to the letter)
+  - „Leave Ashton's message for another time.“
 - `isle_jessica` Auswahl [wenn isle_jessica_done › wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" +…]
   - „Challenge Jessica to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
-  - „Leave her to the grievance.“
+- … und 1 weitere Zeilen
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan erfährt jessica_1 („She brought three caskets to the island and wears a different piece of jewelry every day.“) — wenn nicht met_jessica (`ferry_jessica`)
@@ -195,13 +201,15 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 - Rowan erfährt ashton_x_cuffs_nervous („He straightens his cuffs when he is nervous.“) — wenn nicht isle_jessica_done › wenn jessica_ex_known (`isle_jessica`)
 - +isle_jessica_done — wenn nicht isle_jessica_done (`isle_jessica`)
 
-**Figuren (Anzahl Redezeilen):** jessica (122), nathan (2), ashton (1), baylee (1)
+**Figuren (Anzahl Redezeilen):** jessica (126), nathan (2), ashton (1), baylee (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `jessica_ex_known` → `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `chat_jessica_offered` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), Freetime jessica, Logik in 35-stern-a.js
 - `jessica_sat` → Logik in 42-truth-or-dare.js
+- `jessica_got_hello` → `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), Freetime ashton
 - weiß `jessica_like_1` („Being formally invited: a time, a place, a plan“) → Freetime jessica
+- weiß `jessica_x_ashton_watched` („Of Ashton she says he plays beautifully until somebody is watching, a…“) → `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), Freetime jessica, Freetime ashton
 - `isle_jessica_done` → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
 <!-- GEN:END -->

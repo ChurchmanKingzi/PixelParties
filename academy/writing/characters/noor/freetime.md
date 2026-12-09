@@ -136,7 +136,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:2516` (9 Zeilen):
+`93-talk-g3.js:2529` (9 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … For the record: … + e.when + … + e.where +
 - [immer] \"Judge Circle tonight, seven o'clock, Seminar Room 2B. Bring a ruling you got wrong. Everybody has one by Monday. That is not a criticism. It is a statistic.\"

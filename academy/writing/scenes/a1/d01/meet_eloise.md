@@ -40,7 +40,7 @@ Träumerisch und zart, mit leiser Komik aus Eloises Abschweifungen und Farbvergl
 - `ferry_eloise` — 34-lounge-b.js:1608 · ~703 Wörter
 - `chat_eloise` — 34-lounge-b.js:1700 · ~1129 Wörter
 - `isle_eloise` — 34-lounge-b.js:2228 · ~559 Wörter
-- `chal_eloise` — 46-isle-challenge.js:486 · ~173 Wörter
+- `chal_eloise` — 46-isle-challenge.js:491 · ~173 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` (eloise) → `ferry_eloise`

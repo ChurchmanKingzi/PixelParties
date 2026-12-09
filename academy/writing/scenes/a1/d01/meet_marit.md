@@ -45,7 +45,7 @@ Laut, theatralisch, in Großbuchstaben – und darunter kurze, ehrliche Sätze i
 - `post_marit` — 36-stern-b.js:854 · ~507 Wörter
 - `chat_marit` — 36-stern-b.js:656 · ~917 Wörter
 - `isle_marit` — 36-stern-b.js:1746 · ~651 Wörter
-- `chal_marit` — 46-isle-challenge.js:577 · ~147 Wörter
+- `chal_marit` — 46-isle-challenge.js:582 · ~147 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` (marit) → `ferry_marit`

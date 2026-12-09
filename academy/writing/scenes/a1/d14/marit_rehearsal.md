@@ -32,14 +32,14 @@ Theatralisch, komisch und echt flirty; Marit als großzügige Regisseurin.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1522 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `marit_rehearsal` — 42c-marit-play.js:51 · ~1522 Wörter
+- `marit_rehearsal` — 42c-marit-play.js:55 · ~1522 Wörter
 
 **Auslöser:**
 - Ereignis `pp_marit_reh` → `marit_rehearsal` 15:00–17:30, wiederholbar
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `date_marit_met` ← `date_marit` (Tag 5, „Das Date mit Marit“)
-- `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done]; `marit_matinee` (Tag 21, „Die Matinee“) [wenn !(s.flags || {})[k]]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_cas]; +4
+- `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done]; `marit_matinee` (Tag 21, „Die Matinee“) [wenn !(s.flags || {})[k]]; `marit_open_rehearsal` (Tag 9–13, „Offene Probe der Drama Society“) [wenn !(s.flags || {})[k]]; +5
 
 **Entscheidungen des Spielers:**
 - Auswahl

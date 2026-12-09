@@ -33,7 +33,7 @@ Mütterlich, resolut, liebevoll-befehlend; Küchengeräusche, Boleros im Radio. 
 
 **Code-Szenen** (2, zusammen ~154 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `isle_odalys` — 40-island.js:27 · ~88 Wörter
-- `chal_odalys` — 46-isle-challenge.js:384 · ~66 Wörter
+- `chal_odalys` — 46-isle-challenge.js:389 · ~66 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

@@ -119,7 +119,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | bonfire | 5–6 | `Grund` | 13 | 4 | 0 | **0** | 3 Fakten |
 | town | 6–7 | `Grund` | 14 | 6 | 1 | **0** | 3 Fakten |
 | beach | 7 | `Grund` | 13 | 4 | 0 | **0** | 4 Fakten |
-| week2 | ab 8 | `Grund` | 16 | 5 | 0 | **0** | 3 Fakten |
+| week2 | ab 8 | `Grund` | 20 | 7 | 0 | **0** | 3 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 17 | 4 | 0 | **0** | 2 Fakten |
 | ambient | — | `Grund` | 7 | 0 | 0 | **0** | 3 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -127,7 +127,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:4940` (8 Zeilen):
+`93-talk-g1.js:4970` (8 Zeilen):
 
 - [UPK()] + CAP(UP(s).t) + … Mild. \"I thought you'd want to know. People usually do, afterwards.\"
 - [(s) => s.minutes >= 480 && s.minutes < 840] \"I'm usually at the café in Port Mulligan in the mornings. The window table. You can see who gets off every cart.\"

@@ -45,7 +45,7 @@ Zart, komisch und rührend; Mikoto in Gedankenstrichen, Entschuldigungen und unt
 - `post_mikoto` — 32-deck-b.js:495 · ~420 Wörter
 - `chat_mikoto` — 32-deck-b.js:224 · ~1351 Wörter
 - `isle_mikoto` — 32-deck-b.js:1361 · ~695 Wörter
-- `chal_mikoto` — 46-isle-challenge.js:561 · ~189 Wörter
+- `chal_mikoto` — 46-isle-challenge.js:566 · ~189 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (mikoto) → `ferry_mikoto`

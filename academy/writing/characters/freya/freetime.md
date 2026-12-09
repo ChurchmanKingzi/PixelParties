@@ -140,7 +140,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:275` (9 Zeilen):
+`93-talk-g1.js:279` (9 Zeilen):
 
 - [UPK()] + CAP(UP(s).t) + … A level look. \"I am telling you so you can't say nobody did.\"
 - [MORN] \"Morning, Vance. The sea is cold for another half hour. After that it's soup.\"

@@ -45,7 +45,7 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
 - `post_georgie` — 31-deck-a.js:1240 · ~421 Wörter
 - `chat_georgie` — 33a-pippa-georgie.js:429 · ~1832 Wörter
 - `isle_georgie` — 31-deck-a.js:1771 · ~629 Wörter
-- `chal_georgie` — 46-isle-challenge.js:700 · ~186 Wörter
+- `chal_georgie` — 46-isle-challenge.js:771 · ~186 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (georgie) → `ferry_georgie`

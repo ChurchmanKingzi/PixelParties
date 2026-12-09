@@ -118,4 +118,6 @@ Wortkarg, trocken, aufmerksam; Tobias' Würde und Stolz tragen die Szene, die le
 - `tobias_ferry_met` → `row_b6` (Tag 1, „Die Veranda von Bungalow 6“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `tobias_said_saltgate` → `row_b6` (Tag 1, „Die Veranda von Bungalow 6“), Freetime tobias, Logik in 42-truth-or-dare.js, Logik in 93-talk-g2.js
+- `tobias_owes_favor` → Freetime tobias
+- `rowan_owes_tobias` → Freetime tobias
 <!-- GEN:END -->

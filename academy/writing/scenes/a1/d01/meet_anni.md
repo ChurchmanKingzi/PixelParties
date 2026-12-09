@@ -44,7 +44,7 @@ Trockene, präzise Komik aus Annis Ernst; kurze Sätze wie Protokolleinträge, d
 - `ferry_anni` — 33-lounge-a.js:1479 · ~1258 Wörter
 - `chat_anni` — 33-lounge-a.js:1632 · ~1065 Wörter
 - `isle_anni` — 33-lounge-a.js:2905 · ~533 Wörter
-- `chal_anni` — 46-isle-challenge.js:718 · ~78 Wörter
+- `chal_anni` — 46-isle-challenge.js:789 · ~78 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` (anni) → `ferry_anni`

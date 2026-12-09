@@ -92,7 +92,7 @@ Kennenlernen ist **nicht sicher** (`met_cas` prüfen; die Fähre ist optional). 
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CM · rare R103 · Deck „Regatta (Race Boats)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (17)
+### Auftritte in erzählten Szenen (18)
 
 - Tag 1 08:00 · `meet_cas` (character/optional, 82 Zeilen) — Am Flaggenstock kommentiert Cas Abernathy das Achterdeck in ein Mikrofon, das an nichts angeschlossen ist – gerade Ashtons Rosenzeilen an Jessica –, nimmt Rowa…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 3 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -100,12 +100,12 @@ Kennenlernen ist **nicht sicher** (`met_cas` prüfen; die Fähre ist optional). 
 - Tag 1 14:40 · `pl_r2_watch` (spine/optional, 4 Zeilen) — Zuschau- und Danach-Szenen für alle Tische der Runde 2.
 - Tag 12 20:25 · `ff_talks` (character/optional, 6 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
 - Tag 21 11:15 · `marit_matinee` (side/mandatory, 5 Zeilen) — Sonntagsvorstellung von „The Second Storm Cloud“ vor sieben Zuschauern. Marit überspielt Rowans zitternde Hände; er kann ihr die Jacke geben, sie gewinnen lass…
-- Kurzauftritte (1–2 Zeilen): `meet_ashton`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `date_marit`, `date_marit_dune`, `bf_crowd`, `bf_song`, `bf_dance`, `nm_far_end`, `ff_swim`, `marit_rehearsal`
+- Kurzauftritte (1–2 Zeilen): `meet_ashton`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `date_marit`, `date_marit_dune`, `bf_crowd`, `bf_song`, `bf_dance`, `nm_far_end`, `marit_open_rehearsal`, `ff_swim`, `marit_rehearsal`
 
 ### Kennenlernen (`met_cas`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_cas` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
-- Möglich auch in: `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“), `marit_matinee` (Tag 21, „Die Matinee“), `ff_talks` (Tag 12, „Gespräche an der Cove“), Freetime cas
+- Möglich auch in: `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“), `marit_matinee` (Tag 21, „Die Matinee“), `marit_open_rehearsal` (Tag 9–13, „Offene Probe der Drama Society“), `ff_talks` (Tag 12, „Gespräche an der Cove“), Freetime cas
 
 ### Was Rowan über Caspian "Cas" Abernathy erfahren kann (55 Fakten)
 

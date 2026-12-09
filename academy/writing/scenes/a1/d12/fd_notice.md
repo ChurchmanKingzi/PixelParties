@@ -33,7 +33,7 @@ Ladentheken-Humor, brummig-fair (Dex) und schläfrig-trocken (Mika); eine kleine
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~373 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `fd_notice` — 55b-friday-draft.js:57 · ~373 Wörter
+- `fd_notice` — 55b-friday-draft.js:65 · ~373 Wörter
 
 **Auslöser:**
 - Ereignis `fd_notice` → `fd_notice`
