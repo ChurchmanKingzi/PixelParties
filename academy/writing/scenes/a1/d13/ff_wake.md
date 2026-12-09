@@ -20,6 +20,7 @@ Wer Freya heimgebracht hat, wacht am Samstagmorgen auf und sieht durch den Fenst
 - Nur mit `ff_walked` (Tag 13, 06:00–07:45, Bungalow 7). Setzt `ff_wake`.
 - Ohne Fehlschlag: lange langsame Züge, heller Zopf, graues Licht – „Four hours ago she couldn't climb a headland. Of course she's in the sea.“
 - Mit `ff_door_fail`: „I remember Hedda's torch. I remember all of it.“
+- Mit `ff_door_hedda` (schon gemeinsame Nächte, nur Hedda an der Tür): Freya schwimmt wie ohne Fehlschlag, dazu „She won't remember the door. Hedda will tell her anyway. Hedda doesn't lie.“
 
 ## Ton
 Ein, zwei Zeilen, still und klar; Morgenluft nach der lauten Nacht.
@@ -30,14 +31,15 @@ Ein, zwei Zeilen, still und klar; Morgenluft nach der lauten Nacht.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~49 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_wake` — 55-first-friday.js:931 · ~49 Wörter
+**Code-Szenen** (1, zusammen ~62 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ff_wake` — 55-first-friday.js:1006 · ~62 Wörter
 
 **Auslöser:**
 - Ereignis `ff_wake` → `ff_wake`, Tag 13 06:00–07:45
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `ff_door_fail` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `ff_door_hedda` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 
 **Entscheidungen des Spielers:**
 - keine

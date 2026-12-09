@@ -133,3 +133,5 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 
 - **O-061** [ausbau] {nm_fig_teobalt, nm_figures, teobalt} Teobalts „You came back on foot“-Fassung trifft nur, wer vor 21:31 zu Fuß aus der Stadt zurück ist; wer den Karren verpasst (nm_missed, 22:04), ist nach Teobalts Fenster da. Fenster verlängern oder eigene Zeile beim Ankommen
   Fundstellen: src/53-night-market.js:303
+- **O-062** [ausbau] {ff_door_fail, ff_dawn, hedda, freya} First Friday, Pfad mit `freya_slept`: Heddas und Freyas Freetime lesen `ff_door_hedda`/`ff_door_argued` noch nicht
+  Vorschlag: Hedda einmal knapp „One door. One turn-round. I wrote down both.“, nach Widerspruch ein paar Tage kurz angebunden; Freya kann `freya_x_remember_yes` später als Insider wieder aufgreifen.

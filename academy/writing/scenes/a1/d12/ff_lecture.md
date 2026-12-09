@@ -31,7 +31,7 @@ Freya bleibt großzügig und lacht; die Abfuhr ist liebevoll und endgültig.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~98 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_lecture` — 55-first-friday.js:353 · ~98 Wörter
+- `ff_lecture` — 55-first-friday.js:359 · ~98 Wörter
 
 **Auslöser:**
 - aufgerufen von `ff_t_freya` in `ff_talks` (Tag 12, „Gespräche an der Cove“)

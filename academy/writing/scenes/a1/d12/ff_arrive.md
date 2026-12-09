@@ -36,7 +36,7 @@ Feierlich-übermütig, Freya als Gastgeberin mit Pomp; viel Licht, Lärm und Cha
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~597 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_arrive` — 55-first-friday.js:264 · ~597 Wörter
+- `ff_arrive` — 55-first-friday.js:270 · ~597 Wörter
 
 **Auslöser:**
 - Ereignis `ff_enter` → `ff_arrive`, Tag 12 20:25–23:10
@@ -77,5 +77,5 @@ Feierlich-übermütig, Freya als Gastgeberin mit Pomp; viel Licht, Lärm und Cha
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `ff_water` → `ff_toasts` (Tag 12, „Freyas Toasts“), Logik in 55-first-friday.js
-- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
+- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), `ff_dawn` (Tag 13, „Freya im Morgenwasser“)
 <!-- GEN:END -->

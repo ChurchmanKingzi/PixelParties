@@ -33,9 +33,9 @@ Vorabend-Wuseln, freundlich und geschäftig; Freya noch souverän-nüchtern, Hed
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~672 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_pit_freya` — 55-first-friday.js:152 · ~374 Wörter
-- `ff_pit_hedda` — 55-first-friday.js:180 · ~143 Wörter
-- `ff_pit_trixie` — 55-first-friday.js:208 · ~155 Wörter
+- `ff_pit_freya` — 55-first-friday.js:158 · ~374 Wörter
+- `ff_pit_hedda` — 55-first-friday.js:186 · ~143 Wörter
+- `ff_pit_trixie` — 55-first-friday.js:214 · ~155 Wörter
 
 **Auslöser:**
 - Platz `bonfire_pit` (freya) → `ff_pit_freya`
@@ -75,6 +75,6 @@ Vorabend-Wuseln, freundlich und geschäftig; Freya noch souverän-nüchtern, Hed
 **Figuren (Anzahl Redezeilen):** freya (10), hedda (4), trixie (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
+- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), `ff_dawn` (Tag 13, „Freya im Morgenwasser“)
 - weiß `hedda_5` („She counts the birds on the island every morning and keeps the figure…“) → Freetime hedda
 <!-- GEN:END -->

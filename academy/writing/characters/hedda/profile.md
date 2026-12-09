@@ -63,7 +63,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - **`hedda_7` und `hedda_x_dad_writes` (Zuhause):** *Weiß Rowan beides* und gilt `!tod_pried_hedda`, darf sie ab Trusted, frühestens Woche 3, die Briefe nennen. *Gilt `tod_pried_hedda`* (er hat nachgebohrt), lehnt sie jedes Heimat-Thema bis Friend kurz ab („Rule two still stands.“). Ab Friend kann Rowan sich entschuldigen (Vorschlag: Option, AFF +2, setzt `hedda_x_rule_two_kept`). *Weiß er nur `hedda_7`,* bleibt es bei Booten und Möwen; die Briefe tauchen nicht auf.
 - **`hedda_5` (Zählungen):** *Weiß er es,* fragt sie ihn ab Friendly nach seiner Zahl, wenn er morgens am Strand war, und lädt ihn ab Friend ein. *Weiß er es nicht,* erklärt sie die Zählung von vorn. Die Zahl nennt sie immer, das Notizbuch zeigt sie erst ab Friendly.
 - **`hedda_signed` / `hedda_leaflet_read` (Ernst genommen):** *Hat er unterschrieben und gelesen,* zitiert sie „line twenty-seven“ bzw. seine Einwände als Präzedenzfall. *Hat er nie unterschrieben,* bleibt „the line's still open“ ihr Running Gag bis Friendly. Danach nicht mehr: Ein Nein, das hält, respektiert sie.
-- **`ff_door_fail` (die Tür, Tag 12):** *Gesetzt:* Von Tag 13 bis 15 ist sie zu Rowan nur höflich-kalt („Vance.“ und eine Zahl). Ab Tag 16 spricht sie es genau einmal an („You carried her, so you knew.“), dann ist es erledigt, wenn er es nicht wegerklärt. *Nicht gesetzt, aber `bf_embers`-Heimbringen:* Sie verbündet sich mit ihm in Sachen Freya („You're on water duty. Unofficially.“).
+- **`ff_door_fail` (die Tür, Tag 12):** *Gesetzt:* Von Tag 13 bis 15 ist sie zu Rowan nur höflich-kalt („Vance.“ und eine Zahl). Ab Tag 16 spricht sie es genau einmal an („You carried her, so you knew.“), dann ist es erledigt, wenn er es nicht wegerklärt. *Nicht gesetzt, aber `bf_embers`-Heimbringen:* Sie verbündet sich mit ihm in Sachen Freya („You're on water duty. Unofficially.“). *`ff_door_hedda` (dieselbe Tür, aber Rowan hat schon mit Freya geschlafen):* Sie hält ihn auf („Not tonight. … Not like this. She won't remember saying yes.“), sagt es außer Freya niemandem (sie lügt nicht, aber sie trägt es nicht herum). Hat er eingesehen oder ihr mit den Stiefeln geholfen, ist es für sie erledigt; einmal, knapp, darf sie es als Zahl verbuchen („One door. One turn-round. I wrote down both.“). Nach `ff_door_argued` („First time, tenth time. It doesn't count if she can't count it.“) ist sie ein paar Tage kurz angebunden, ohne die kalte Fassung oben.
 
 ## Kontinuität
 - **Tag 1, `meet_hedda` (Fähre, Seitendeck):** Petition ASK WHAT'S IN THE POT; Hedda ist Zeile eins, Rowan Zeile 27 (nur wenn `hedda_signed`). Mögliche Änderung „in capitals“ statt „legibly“. „Full board. Full of WHAT?“ Möwen über Rowans Schulter; der Lavendeltopf. Toast ist „innocent“, Butter „we'll get to butter“. Nathan hat zweimal unterschrieben, eine Zeile ist durchgestrichen.
@@ -76,11 +76,11 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - **Tag 5 (Bonfire):** die saubere Grillstelle (Mais, Paprika, Zucchini), drei Stunden bewacht. Rafas Tablett („what I eat FIRST“, `hedda_x_rafa_tray`). Muschelrunde: „That is NOT TRUE“ gegen Rowans Lügengeschichte (`bf_shell_lie`). Heimbringen von Freya (`bf_embers`): Hedda zählt die Gläser.
 - **Tag 6–7:** 38 Möwen (Rauch), 212 am Kai von Port Mulligan, „Four boats“ off the Gannet Isles (`talk_hedda_town`); nie zum Spaß angeln. Krabbe am Beach Day, die Nathan fast zertreten hätte; „Everything's only something.“
 - **Woche 2:** Wochenblatt +4/−3, „net of one“. Möwen −9 seit dem Bonfire, Formular des Rats mit Rückseite. Petition gegen die Boardwalk-Lampen wegen der Motten (Trixie). „I share a WALL with Freya“ (bei `freya_open_secret`). Die Moth-Lampe auf der Veranda (`freya_evening`): 40 Motten.
-- **Tag 12 (First Friday):** Sie zählt die Schwimmer hinaus und zurück, Becher (19 und ein Marmeladenglas), geht um halb elf ins Bett, Trixie hat dann die Aufsicht. „Thank you for being one fewer.“ In `ff_late` sagt sie an der Tür „No.“ und „Go home, Rowan.“ (−3, `ff_door_fail`).
+- **Tag 12 (First Friday):** Sie zählt die Schwimmer hinaus und zurück, Becher (19 und ein Marmeladenglas), geht um halb elf ins Bett, Trixie hat dann die Aufsicht. „Thank you for being one fewer.“ In `ff_late` sagt sie an der Tür „No.“ und „Go home, Rowan.“ (−3, `ff_door_fail`); mit `freya_slept` stattdessen „Not tonight.“, „I wrote you down with the gulls.“, „In the morning she'll ask me what happened, and I don't lie.“ (`ff_door_hedda`; −1, mit Stiefel-Hilfe 0, mit Widerspruch −3 und `ff_door_argued`).
 - **Ohne Tag, `werft_hedda_bird`:** Spoon-billed Sandpiper (Chukotka). „The first bird in this book I didn't see myself.“ Mauds Geheimnis darf man ihr nicht weitererzählen.
 - **Running Gags:** die offene Zeile; „I checked“; Motionen über Kleinkram (Socken, Schrift); Möwen, die bei ihrer Lautstärke auffliegen; die „list of reasonable adults“, die sehr langsam wächst.
 - **Feste Zahlen:** 41 (Tag 2), 38 (Tag 6), 212 (Kai), −9 (nach dem Bonfire), Zeile 27, vier Boote, zwei Jahre.
-- **Flags, auf die Text reagieren MUSS:** `hedda_signed`, `hedda_leaflet_read`, `hedda_sausage_joke`, `tod_asked_hedda`/`tod_dared_hedda`/`tod_pried_hedda`, `ff_door_fail`, `ws_hedda_spoonbill`, `freya_open_secret`.
+- **Flags, auf die Text reagieren MUSS:** `hedda_signed`, `hedda_leaflet_read`, `hedda_sausage_joke`, `tod_asked_hedda`/`tod_dared_hedda`/`tod_pried_hedda`, `ff_door_fail`, `ff_door_hedda`/`ff_door_argued`, `ws_hedda_spoonbill`, `freya_open_secret`.
 - **Ungelesene Flags (für spätere Szenen):** `chal_hedda_no` (Rowan hat ihr Duell abgelehnt), `hedda_bet_lost`, `pl_hedda_signed`, `rel_freya_hedda`, `rel_hedda_trixie`, `t8_bram_hedda`, `t8_hob_hedda`, `rc_ask_hedda`, `ff_counted` (sein Angebot mitzuzählen), `bf_shell_lie` (in ihrer Freetime).
 - **Akt-1-Grenzen:** Möwenzahlen schwanken aus natürlichen Gründen (Rauch, Wetter, Sturmwarnung). Kein „None today“, kein Verschwinden der Vögel vor Tag 27 (Bibel `hedda_e3`), keine Andeutung von Besucher oder Komet.
 
@@ -118,7 +118,8 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - Tag 7–26 18:00 · `freya_public` (side/optional, 3 Zeilen) — Beim Commons-Abendessen an Mamas langem Tisch sitzt Freya Rowan gegenüber und lobt vor allen seine Handgelenke. Rowan spielt mit, lenkt auf Mamas Eintopf ab od…
 - Tag 12 19:30 · `ff_pit` (character/optional, 4 Zeilen) — Am gewöhnlichen Freitagsfeuer der Commons-Pit (19:30–20:25) stehen Freyas „Staff“: Freya hakt mit Heddas Klemmbrett Becher ab (und nennt, nüchtern, auf Nachfra…
 - Tag 12 20:25 · `ff_talks` (character/optional, 7 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `ferry_docks`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_commons_talks`, `rl_teammates`, `bf_wood`, `bf_crowd`, `bf_song`, `bf_shell`, `bf_round`, `freya_night`, `freya_open`, `ff_swim`, `ff_late`
+- Tag 12 22:50 · `ff_late` (side/skippable, 9 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `ferry_docks`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_commons_talks`, `rl_teammates`, `bf_wood`, `bf_crowd`, `bf_song`, `bf_shell`, `bf_round`, `freya_night`, `freya_open`, `ff_swim`
 
 ### Kennenlernen (`met_hedda`)
 
@@ -240,6 +241,8 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 - `rowan_x_ff_lectured` He lectured Freya about her drinking. — `ff_lecture` (Tag 12, „Freya eine Predigt halten“) [wenn !ff_dawn_done]
 - `rowan_x_ff_swam_out` At Freya's night swim he swam out past the rocks in the dark, and Sunny fetched him back. — `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) [wenn nicht s.vars.ff_voice === "freya"]
 - `rowan_x_ff_door` After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him a… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `rowan_x_ff_door_hedda` After Freya's First Friday he let her, blind drunk, pull him toward her bunk, although they had slept togethe… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `rowan_x_ff_door_argued` When Hedda stopped him at Freya's door after the First Friday, he argued that it would not have been the firs… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)]]; Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.minutes < 465]
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minut…]
 
@@ -247,7 +250,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("hedda", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (88):
+- Quellen (90):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -295,6 +298,8 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
   - +1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Saw what she does for Freya“ [wenn nicht !!ff_t_hedda › Option „"You're a good friend to her."“]
   - -1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Told her to lighten up“ [wenn nicht !!ff_t_hedda › Option „"Lighten up, it's Friday."“]
   - -3 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Tried to go in with Freya when she was blind drunk“ [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › über ff_walk…]
+  - -1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Let Freya pull him in, but turned round when told“ [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › über ff_walk…]
+  - -3 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Argued at Freya's door that it wouldn't be the first time“ [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › über ff_walk…]
   - +1 Freetime hedda „Signed the round-three petition“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Sign it.“]
   - +1 Freetime hedda „Argued back properly“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What's wrong with round three?"“ ›…]
   - -1 Freetime hedda „Said it's just how things are“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"It's just how the board works, isn…]
@@ -316,9 +321,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
   - -1 Freetime hedda „Offered to sign unread“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1080…]
   - +1 Freetime hedda „Took the fish seriously“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1080…]
   - -2 Freetime hedda „Joked about her being vegan“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1080…]
-  - +1 Freetime hedda „Signed at the fair“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Sign the gull sheet.“ › wenn s.day …]
-  - -2 Freetime hedda „Told her to give it a rest“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Do you ever give it a rest?"“]
-  - … und 18 weitere
+  - … und 20 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -365,6 +368,8 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 - Haltung hedda→rowan +1 (Helped get Freya home) — `bf_embers` (Tag 5, „Glut“) [Option „Help Hedda and Trixie get Freya home.“ › wenn !(s.f…]
 - Haltung hedda→rowan -1 (Swam out past the rocks after drinking) — `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) [wenn nicht s.vars.ff_voice === "freya"]
 - Haltung hedda→rowan -3 (Tried to go in with Freya when she was blind drunk) — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take h…]
+- Haltung hedda→rowan -1 (Let Freya pull him in, but turned round when told) — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take h…]
+- Haltung hedda→rowan -3 (Argued at Freya's door that it wouldn't be the first time) — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take h…]
 - Haltung hedda→rafa +1 (Brought her a tray and asked what she eats first) — Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)]]
 - Haltung hedda→nathan -1 (Nearly stepped on a crab at Beach Day) — Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 …]
 - Haltung hedda→ashton +1 (Argued with her till one in the morning, properly) — Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)]]
@@ -376,6 +381,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 
 - `b2_knew_hedda` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)
 - `chal_hedda_no` ← `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) → nirgends gelesen
+- `ff_door_hedda` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) → `ff_wake` (Tag 13, „Morgen danach in Bungalow 7“), `ff_dawn` (Tag 13, „Freya im Morgenwasser“)
 - `ff_pit_seen_hedda` ← `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) → `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“)
 - `ff_t_hedda` ← `ff_talks` (Tag 12, „Gespräche an der Cove“) → `ff_talks` (Tag 12, „Gespräche an der Cove“), Logik in 55-first-friday.js
 - `hedda_bet_lost` ← `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) → nirgends gelesen

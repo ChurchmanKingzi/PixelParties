@@ -37,13 +37,13 @@ Episodisch, je Figur ein kurzes, eigenes Klangbild; warm und lustig, mit kleinen
 ## Aus dem Code
 
 **Code-Szenen** (7, zusammen ~1390 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_t_freya` — 55-first-friday.js:319 · ~272 Wörter
-- `ff_t_trixie` — 55-first-friday.js:367 · ~131 Wörter
-- `ff_t_hedda` — 55-first-friday.js:396 · ~149 Wörter
-- `ff_t_sunny` — 55-first-friday.js:428 · ~155 Wörter
-- `ff_t_saoirse` — 55-first-friday.js:459 · ~296 Wörter
-- `ff_t_cas` — 55-first-friday.js:505 · ~207 Wörter
-- `ff_t_sammy` — 55-first-friday.js:542 · ~180 Wörter
+- `ff_t_freya` — 55-first-friday.js:325 · ~272 Wörter
+- `ff_t_trixie` — 55-first-friday.js:373 · ~131 Wörter
+- `ff_t_hedda` — 55-first-friday.js:402 · ~149 Wörter
+- `ff_t_sunny` — 55-first-friday.js:434 · ~155 Wörter
+- `ff_t_saoirse` — 55-first-friday.js:465 · ~296 Wörter
+- `ff_t_cas` — 55-first-friday.js:511 · ~207 Wörter
+- `ff_t_sammy` — 55-first-friday.js:548 · ~180 Wörter
 
 **Auslöser:**
 - Platz `beach_cove` (freya) → `ff_t_freya`
@@ -115,7 +115,7 @@ Episodisch, je Figur ein kurzes, eigenes Klangbild; warm und lustig, mit kleinen
 **Figuren (Anzahl Redezeilen):** saoirse (8), freya (7), hedda (7), sunny (7), cas (6), trixie (5), sammy (5)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
+- weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), `ff_dawn` (Tag 13, „Freya im Morgenwasser“)
 - `ff_t_trixie` → Logik in 55-first-friday.js
 - `ff_t_hedda` → Logik in 55-first-friday.js
 - `ff_t_sunny` → Logik in 55-first-friday.js

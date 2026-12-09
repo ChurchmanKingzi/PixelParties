@@ -30,7 +30,7 @@ Ein Satz Requisite, ein trockener Gedanke („Bring a cup, she said. Here's a cu
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~47 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_cup` — 55-first-friday.js:133 · ~47 Wörter
+- `ff_cup` — 55-first-friday.js:139 · ~47 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
