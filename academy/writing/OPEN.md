@@ -13,8 +13,6 @@ Bekannte Widersprüche, Fragen an den Spielgestalter und Entscheidungen ohne Fol
 Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelöscht (nicht abgehakt).
 
 ## Fragen an den Spielgestalter
-- **O-125** [entscheidung] {freya} Visitor-Lauf Freya: Der Aquavit-Moment am Geburtstag (Tag 36) liegt in Phase 1, ist aber nicht wegzuerklären. Dort lassen oder nach Phase 2 (ab Tag 40) schieben?
-- **O-126** [entscheidung] {inya, chuck} Visitor-Lauf Inya: Chuck weiß vom Portal, und der Visitor fragt ihn nach der verschlossenen Schublade. Wird das ein fester Strang?
 
 ## Ausbau: Entscheidungen ohne Folge, fehlende Szenen
 - **O-128** [ausbau] {pippa, inya, marit, georgie} Host-Läufe brauchen eigene Zweige für Stellen, die die Figur als sich selbst voraussetzen: Pippas Beweisfotos (secret, c_m1_pippa_dawn), bday_pippa (Tag 28), bday_georgie (Tag 32), Top Deck Tag 27; inya_e3, marit_e3, Marits Night of Masks, bday_marit (Tag 56)
