@@ -292,6 +292,8 @@ Hinweis; entscheidend ist, ob zwei Stellen auf demselben Weg liegen (`node tools
    gespielt wird (Prüfung, Einsatz, Wette mit Folgen, Probe, Ritual) und was am Ergebnis hängt. Ohne Grund kein Duell, keine Sonderregel
    nur der Abwechslung wegen. Story-Duelle, in denen der Spieler eine andere Figur spielt (`playAs`), vorher 10-mal CPU gegen CPU
    testen; gewinnt die gespielte Seite 0 von 10, ist das Matchup zu schwer.
+   **Gameplay in längeren Szenen** (Spielgestalter 9.12.2026): Neben Duellen sind kleine Entscheidungsräume (mehr zu tun, als in
+   die Zeit passt, mit Folgen am nächsten Tag) und Logik-Puzzles auf der Karte erwünscht; kein hartes Scheitern, sondern andere Folgen.
 8. **Lilia Mann** ist Woche 1–3 nicht auf der Insel (Turnier im Ausland, dann Eröffnungstour der Pro League; zurück Sonntagnacht Tag 21)
    und tritt erst bei ihrer Pflicht-Rekrutierung Tag 22–24 auf (`55e-captains-choice.js`, größter Auftritt von Akt 1): vorher Gesprächsstoff
    ja, Zeilen, Gesicht in der Menge, Platz im Publikum nein; höchstens ein leerer Stuhl („L. MANN“, `or_hall`). Von Rowan hört sie durch
