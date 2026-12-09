@@ -14,12 +14,6 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 
 ## Fragen an den Spielgestalter
 
-- **O-016** [entscheidung] {meet_marit, marit} Marit: Rolle für Rowan 'Second Storm Cloud' (Bibel-Event/Trait) vs 'BROODING STRANGER' (Code, auch Bibel-Flirttext)
-  Fundstellen: pa-data.json:14405, pa-data.json:14487, src/36-stern-b.js:737, src/36-stern-b.js:743
-  Frage/Optionen: Optionen: (a) Bibel an Code anpassen (Trait-'how' und e1-Titel 'Brooding Stranger') – Empfehlung, da auch der Bibel-Flirttext 'brooding stranger' sagt; (b) Second Storm Cloud als spätere zweite Rolle in der Revue einführen.
-  Fundstellen: writing/characters/rafa/profile.md:81, pa-data.json cast.CAST.rafa.bonds.odalys (from 4)
-  Frage/Optionen: Empfehlung: Bibel an Code anpassen (Bindung odalys ab Tag 1, 'washes up from the first night'); Alternative: Tag-1-Szenen auf 'hilft ausnahmsweise' umschreiben.
-
 ## Ausbau: Entscheidungen ohne Folge, fehlende Szenen
 
 - **O-029** [ausbau] {fd_eve_nathan, fd_sign, fd_walk, nathan} fd_eve_nathan/fd_walk reagieren nur auf fd_railed: Rowans Antworten am Vorabend (short/find it), sein eigenes Ergebnis (S.fnd.history: record/top/dropped) und ein Duell gegen Nathan werden nicht aufgegriffen

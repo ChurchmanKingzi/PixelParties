@@ -1928,6 +1928,9 @@ POOL.marit = [
   { w: WKE, t: "\"Lilia Mann is off the island again! *Playing for MONEY!* Fourth year, number one, and I've never once seen her face.\" Ordinary: \"I've got a reaction ready for when I do. It's my best one.\"" },
   { w: FROM(8), t: (s) => "\"I check the sheet every Monday for two names: mine, and " + (F("marit_cast_rowan")(s) ? "my brooding stranger's" : "yours") + ".\" Ordinary: \"You're doing fine. I'd tell you if you weren't. Loudly.\"" },
   { w: FROM(3), t: "\"Rehearsals at the Little Theater! Bring a *pulse!*\" Ordinary: \"The tea is terrible. Rafa says he'll fix it if somebody asks him properly. Nobody knows what 'properly' means.\"" },
+  // Romance-Route Marit: ihr Stück mit Rowan (42c-marit-play.js)
+  { w: AND((s) => !!(STORY.romance && STORY.romance.route(s) === "marit"), (s) => s.day < 21 || (s.day === 21 && s.minutes < 720), OR(F("marit_reh_done"), (s) => !!(s.vars || {}).marit_reh_skip), NF("marit_matinee_done"), NF("marit_matinee_missed")), t: "\"Sunday the twenty-first! Noon! *The Second Storm Cloud!* Starring the **BROODING STRANGER!**\" Ordinary: \"That's you. I keep checking you know.\"" },
+  { w: F("marit_matinee_done"), t: "\"Ms. Laurent said something nice to me at the matinee, and I've had it framed.\" Ordinary: \"Not literally. Nearly literally. It's on my mirror, in lipstick.\"" },
   { t: "\"**ALAS!**\" Ordinary, immediately: \"Nothing's wrong. I just haven't said it for an hour and it builds up.\"" }
 ];
 

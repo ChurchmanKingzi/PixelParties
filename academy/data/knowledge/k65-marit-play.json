@@ -1,0 +1,74 @@
+{
+ "facts": {
+  "marit_x_storm_cloud_play": {
+   "who": "marit",
+   "cat": "hobby",
+   "deep": false,
+   "text": "Her own play, the first of her drama society, is 'The Second Storm Cloud', a doomed romance of the far north in one act. The Brooding Stranger, whom the village calls the second storm cloud, is its lead; she cast Rowan in it on the ferry."
+  },
+  "marit_x_matinee": {
+   "who": "marit",
+   "cat": "event",
+   "deep": false,
+   "text": "She put on 'The Second Storm Cloud' as a Sunday matinee in the Little Theater, the day after the Freshman Cup, for seven people, and played the Lantern Girl opposite Rowan's Brooding Stranger."
+  },
+  "rowan_x_stranger_matinee": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "He played the Brooding Stranger in Marit's Sunday matinee of 'The Second Storm Cloud' in the Little Theater, with shaking hands, and took the bow on his own."
+  }
+ },
+ "sources": [
+  {
+   "key": "marit_x_storm_cloud_play",
+   "scene": "chat_marit",
+   "file": "36-stern-b.js",
+   "day": 1,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Frage nach der Drama Society, wenn er die Rolle annimmt (Flag marit_cast_rowan)",
+   "note": "k65: Spielgestalter 9.12.2026, O-016"
+  },
+  {
+   "key": "marit_x_storm_cloud_play",
+   "scene": "marit_rehearsal",
+   "file": "42c-marit-play.js",
+   "day": 14,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Romance-Route Marit, Probe Tag 14–18",
+   "note": "k65"
+  },
+  {
+   "key": "marit_x_storm_cloud_play",
+   "scene": "marit_matinee",
+   "file": "42c-marit-play.js",
+   "day": 21,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Romance-Route Marit, ohne vorherige Probe",
+   "note": "k65"
+  },
+  {
+   "key": "marit_x_matinee",
+   "scene": "marit_matinee",
+   "file": "42c-marit-play.js",
+   "day": 21,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Romance-Route Marit; Zeugen: Nathan, Pippa, Eloise, Noor, Victoria, Sammy, Ms. Laurent, Cas",
+   "note": "k65"
+  },
+  {
+   "key": "rowan_x_stranger_matinee",
+   "scene": "marit_matinee",
+   "file": "42c-marit-play.js",
+   "day": 21,
+   "how": "seen",
+   "learner": "nathan",
+   "cond": "Romance-Route Marit; ebenso Pippa, Eloise, Noor, Victoria, Sammy, Ms. Laurent, Cas",
+   "note": "k65"
+  }
+ ]
+}
