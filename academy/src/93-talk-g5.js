@@ -1053,6 +1053,9 @@ SMALL5.priya = [
   // Aufbau der späten Sunny-Route (42c-sunny-route.js): Priya trainiert morgens mit Sunny und bemerkt es
   SM((s) => s.day >= 13 && !!s.flags["met_sunny"] && BOND(s, "sunny") >= 2 && !(STORY.romance && STORY.romance.route(s)),
     "\"Sunny asked me at the gym this morning whether you ever train. Then she asked again, differently.\" A breath. \"She doesn't ask about people. I thought you'd want the data.\""),
+  // Sunny-Route nach dem Date (42c-sunny-route.js): Sunny schaut beim Training zur Tür
+  SM((s) => !!s.flags["met_sunny"] && !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_step || 0) >= 1,
+    "\"Sunny's split times got worse this week. She keeps looking at the gym door.\" A breath. \"I told her the door doesn't open faster if you watch it. Fair.\""),
   SM(D2_, (s) => "\"Training's at three. " + BTNEXT(s, true) + ". Sit where Coach can see you. She remembers who comes twice.\""),
   SM(EVN_, EVL((e) => "\"" + CAP(e.txt) + ", " + e.when + ". " + CAP(e.det) + ".\" A level look. \"I'll be there for an hour. Then I'll train.\"")),
   SM(D2_, "\"Play up your window. You learn from losing to better players, not from beating worse ones.\" A breath. \"Fair.\""),

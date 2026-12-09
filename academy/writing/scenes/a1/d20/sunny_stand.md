@@ -21,6 +21,7 @@ Nach dem Freshman Cup fragt Sunny Rowan geradeheraus, wo sie bei ihm steht – u
 - Romance-Antwort nur bei `STORY.romance.lateOpen(s)`: keine Route UND keine aktuelle Freya-Beziehung (letzte gemeinsame Nacht ≥ 7 Tage her, `freya_night_day`). Ein „keine Romance“ aus Akt 1 öffnet hier wieder.
 - Ja → `R.commitLate(s, "sunny")` (Route ohne Mixer), Nachtschwimmen am selben bzw. nächsten Abend (`sunny_swim_day`).
 - Vergeben/Freya/Freund → sie nimmt es sportlich, +1/+2; „if it ever changes, tell me straight“. Herumdrucksen → −1.
+- Hat Rowan es mit Freya ausdrücklich beendet (`freya_ended`, 41-freya-evenings.js) und ist die Romanze offen, sagt Sunny es mit einem Satz („I waited, so it wouldn't look like pouncing. It's still a bit pouncing.“).
 
 ## Ton
 Direkt und warm; Sunny ohne Grinsen, einmal. Kein Drama, keine Kränkung bei Nein.

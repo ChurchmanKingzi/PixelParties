@@ -11,6 +11,12 @@
    "cat": "relation",
    "deep": false,
    "text": "She told Rowan straight out that she likes him, 'the other kind', because he gets in and finishes, and asked him where she stood."
+  },
+  "sunny_x_no_later": {
+   "who": "sunny",
+   "cat": "history",
+   "deep": false,
+   "text": "She doesn't do 'later': if she has something good, she holds on to it now, because things have gone before, from one day to the next. The long story is 'not today's'."
   }
  },
  "sources": [
@@ -83,6 +89,36 @@
    "learner": "sunny",
    "cond": "Option „There's Freya. …“ (nur wenn Rowan aktuell mit Freya schläft und keine Route hat)",
    "note": "k65"
+  },
+  {
+   "key": "sunny_x_no_later",
+   "scene": "sunny_hold",
+   "file": "42c-sunny-route.js",
+   "day": 23,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Sunny-Route nach sunny_cove (Ereignis pp_sunny_hold, Commons, 11:00–19:30)",
+   "note": "k65: O-066, Spielgestalter 9.12.2026"
+  },
+  {
+   "key": "sunny_like_7",
+   "scene": "sunny_cove",
+   "file": "42c-sunny-route.js",
+   "day": 22,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Sunny-Route: Baylee floats on his own with Rowan and Sunny helping",
+   "note": "k65: O-066, Bibel sunny_e2"
+  },
+  {
+   "key": "sunny_2",
+   "scene": "sunny_dawn",
+   "file": "42c-sunny-route.js",
+   "day": 21,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Sunny-Route: Morgen nach dem Nachtschwimmen, Becken um sechs",
+   "note": "k65: O-066"
   }
  ]
 }

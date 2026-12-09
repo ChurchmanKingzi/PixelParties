@@ -109,7 +109,6 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 
 - **O-061** [ausbau] {nm_fig_teobalt, nm_figures, teobalt} Teobalts „You came back on foot“-Fassung trifft nur, wer vor 21:31 zu Fuß aus der Stadt zurück ist; wer den Karren verpasst (nm_missed, 22:04), ist nach Teobalts Fenster da. Fenster verlängern oder eigene Zeile beim Ankommen
   Fundstellen: src/53-night-market.js:303
-- **O-066** [ausbau] {sunny_swim, sunny} Sunny-Route nach dem Nachtschwimmen (Tag 20–25): bisher nur eine Vorratszeile; Folgeszenen in Akt 1 fehlen
 - **O-067** [ausbau] {sunny_stand, freya, sunny} Rowan kann es mit Freya nicht ausdrücklich beenden (keine Szene in 41-freya-evenings.js); Sunnys „tell me straight if it changes“ hat dadurch nur den Weg über sieben Tage ohne gemeinsame Nacht
 - **O-068** [ausbau] {as_season, ashton, sammy} Ashtons „Tomorrow at six“ an Sammy (Beginn des Mentorings) hat noch keine Folgeszene
 - **O-069** [fix] {talk_rafa_day2, rafa} talk_rafa_day2 sagt „a week“, der Schäler kommt aber schon „Thursday“ (Tag 4)
