@@ -68,7 +68,7 @@ Freetime-Trixie ist immer gerade mitten in etwas Lebendigem: Gewächshaus, Biene
 - S: Tafel, Geburtstag, Wunsch (besteht).
 - F: Tag 8, eine Woche nach `meet_trixie` (Vorschlag: Flag `trixie_week_promise` dort setzen). — "It's been a week. You said ask again in a week. Am I a lot?" · Option „"You're a lot. I'm still here."“ → `trixie_like_9`, AFF +2; Option „"A bit."“ → „A bit's honest.“, AFF +1.
 - Fr: Tag 11, nach dem Geburtstag (Kalender `bday_trixie`; Vorschlag Flag `bday_trixie_came`). — "The first slice went to the bee hotel. For the girls. Mama said that's the most sensible thing anybody's done with cake." · Option „"Did the girls like it?"“ → AFF +1; ohne Besuch: "You didn't come. That's all right. There was a lot of cake. There's a bit left, if you want it." · Option „"I'm sorry. I should have."“ → AFF +1.
-- T (ab Tag 12, nach First Friday): — "You asked how I was, on Friday. Properly. Nobody asks the staff. I've been thinking about it all weekend." · Option „"How are you now?"“ → `trixie_like_3`, AFF +1; bei `ff_door_fail` stattdessen: "Hedda says you tried to go in with Freya. Why?" · Option „"I wasn't thinking. I'm sorry."“ → AFF +1; Option „"She wanted me to."“ → „She couldn't stand up, Rowan.“, AFF −1.
+- T (ab Tag 12, nach First Friday): — "You asked how I was, on Friday. Properly. Nobody asks the staff. I've been thinking about it all weekend." · Option „"How are you now?"“ → `trixie_like_3`, AFF +1; die Nacht an Freyas Tür ist umgesetzt (O-062, `talk_trixie_week2`, Sprungmarke `ffr`, einmal Tag 13–16): bei `ff_door_fail` „Sorry. Not for what I said. Just for the volume. … Why did you, though?“ · Option „"I wasn't thinking. I'm sorry."“ → AFF +1; Option „"She asked me in."“ → „She asked the moon to dance, on the headland. Twice.“, AFF −1; bei `ff_door_hedda` die Reiher-Zeile und „Are you all right, though? Properly?“; bei `ff_kept_rule` „I HEARD you!“.
 
 **Woche 3 (Tag 15–21)**
 - S: Cup Practice (Tag 16). — "I'm not in the Cup. I'm in the stands with a flag with a bee on it. Well. It'll be a bee when I've finished it." · Option „"Make one for me too."“ → AFF +1.
@@ -90,7 +90,7 @@ Freetime-Trixie ist immer gerade mitten in etwas Lebendigem: Gewächshaus, Biene
 - [ ] Keine Szene am Stock (Bibel `trixie_e2` „Slowly, slowly“) außer der Königin-Quest; Ortsfassung `greenhouse` AFTN mit Hum-Option existiert, aber ohne Stufe.
 - [ ] Bienenhotel-Reparatur mit Baylee (Bibel ab Tag 4) fehlt; Freetime-Fassung `commons_row` MORN, Rowan hält die Leiter.
 - [ ] Woche 3/4 ohne eigene Zeilen (Cup, Wren, Squall, Stargazing, Picket).
-- [ ] `ff_door_fail` setzt bei Trixie nur Haltung −2; in keinem Gespräch wird es angesprochen.
+- [x] `ff_door_fail`, `ff_door_hedda`, `ff_kept_rule`: einmalige Folgezeilen Tag 13–16 (`talk_trixie_week2`, Sprungmarke `ffr`).
 - [ ] Brant ab Tag 20: Freetime braucht eine Regel, ab wann fehlende Karten erwähnt werden dürfen (erst nach der Spine-Szene).
 
 **Vorratszeilen** (für `93-talk-g1.js:1456`)

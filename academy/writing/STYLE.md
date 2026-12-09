@@ -185,7 +185,8 @@ EBERHART: "Orientation is at nine, in the Lecture Hall. It is a seven-minute wal
 ```
 
 **Romantik / Flirt** – die Frau führt nach ihrem Profil, Necken über Rowans Verlegenheit, Einwilligung ausdrücklich, nichts explizit
-(`freya_visit1`, `tod_night`, `date_inya`):
+(`freya_visit1`, `tod_night`, `date_inya`). Freyas Szenen sind leichtfüßig und flirty, kein Konsensdrama: auch was an ihrer Tür
+schiefgeht, wird Komödie oder ein peinlicher Fehltritt, nie ein Tribunal (Spielgestalter 9.12.2026; `ff_door_fail`, `ff_dawn`):
 ```
 FREYA: "And I want it on." She points her glass at you. "Somebody has come up my path, Hedda. I should like to watch him go red."
 FREYA: "And so that nobody is surprised later: I flirt because it is fun, and I mean every word. I do not mean anything I have not said."

@@ -14,7 +14,7 @@ status: ok
 # Freya im Morgenwasser
 
 ## Kurzfassung
-Freya kommt klar und nüchtern aus dem Meer und fragt Rowan, was sie letzte Nacht gesagt hat. Er sagt die Wahrheit über den Vater und den Stuhl und bleibt, schont sie mit „Mostly the goat“ oder hält ihr einen Vortrag; nach dem Fehlschlag an der Tür erklärt sie ihm kalt ihre Regel und will ihn eine Weile nicht auf ihrem Pfad sehen. Hat Hedda ihn an der Tür aufgehalten, obwohl er schon mit Freya geschlafen hatte (`ff_door_hedda`), erklärt Freya ihm die lange Fassung der Regel: Wer sich an kein Ja erinnert, hat keins gesagt; hat er Hedda recht gegeben, dankt sie ihm und das Gespräch geht weiter wie sonst, hat er widersprochen, bleibt sie kühler.
+Freya kommt klar und nüchtern aus dem Meer und fragt Rowan, was sie letzte Nacht gesagt hat. Er sagt die Wahrheit über den Vater und den Stuhl und bleibt, schont sie mit „Mostly the goat“ oder hält ihr einen Vortrag. Nach dem Fehlschlag an der Tür ist sie kühl: Er hätte beinahe ihre Regel gebrochen, und er soll eine Weile nicht auf ihren Pfad kommen. Ist sie nach gemeinsamen Nächten mitten im Satz auf der Schwelle eingeschlafen (`ff_door_hedda`), neckt sie ihn („I hear I tried to carry you off and lost to a torch.“), rätselt über das Ende ihres Satzes, zwinkert zu ihrer Regel und erzählt von Heddas neuer Regel am Wasserkessel; danach geht das Gespräch weiter wie sonst.
 
 ## Festgelegt
 - Nur mit `ff_walked`, am Ufer hinter der Reihe (commons_shore), Tag 13, 06:30–08:30. Setzt `ff_dawn_done`.
@@ -22,18 +22,16 @@ Freya kommt klar und nüchtern aus dem Meer und fragt Rowan, was sie letzte Nach
 - Wahrheit („The chair. Four months, and the radio off.“) → „Where I come from, you either sit in the chair or you make it summer. I drink to make it summer. … It's not a diagnosis. Don't make it one.“ (`freya_x_make_it_summer`). Dann bleiben → sie sitzen und sehen die Sonne über der Cove aufgehen, „You're still here.“ (`freya_like_7`, `freya_want`, +2, Freya weiß `rowan_x_stayed_morning`, `ff_dawn_truth`) – oder „You should cut down“ → `ff_lecture`.
 - Schonen („You sang. Mostly the goat.“) → „Liar. … A very good kind of liar.“ (`freya_like_6`, +1, `ff_dawn_spared`).
 - Vortrag (ohne `ff_lectured`) → `ff_lecture`, `freya_no_invites`.
-- Nach `ff_door_hedda` (Label „lover“; Anrede „Rowan“): „Hedda told me. The door, the torch, and what you said to her. Hedda does not leave things out. … I remember the headland. After that I remember the sea, ten minutes ago.“ Rowan: „I'm sorry.“ („I have had it ready since the second length.“), „It wouldn't have been the first time.“ oder Schweigen. Dann: „It was not the first time. I know that. It does not matter. … If I cannot remember saying yes, I did not say it.“ und „the short version … This is the long one. I keep both.“ (ohne `freya_x_the_rule` nennt sie die kurze Fassung dazu) → Rowan weiß `freya_x_the_rule`, `freya_x_remember_yes`.
-  - Ohne `ff_door_argued`: „Hedda says you turned round when she told you. No speech. … Most people give Hedda a speech. … So: thank you. Sober, so that it counts. … The bunk is still a standing offer. For a Rowan and a Freya who will both remember it in the morning.“ +1, dann weiter mit „What did I say?“ (Stuhl-Gespräch wie oben).
-  - Mit `ff_door_argued`: „Last night's Freya does not get a vote, Rowan. This one does. She would have minded.“ (`freya_dislike_4`) – „The step is still yours. The rest waits until you have heard that properly.“ Sie geht; `freya_cap` = 1 (Freyas Abende auf Stufe 1 gedeckelt, in `freya_evening` aufhebbar). Kein Stuhl-Gespräch.
-- Nach `ff_door_fail`: „Hedda told me. I don't remember it. That's the point of the rule, Vance. Never with anyone who's had a drink, and never the first time when I have.“ (Rowan weiß jetzt `freya_x_the_rule`) – „Don't come up my path for a while.“
+- Nach `ff_door_hedda` (Label „lover“; Anrede „Rowan“; leichtfüßig und flirty, Spielgestalter 9.12.2026): „I hear I tried to carry you off and lost to a torch.“ – „Hedda read me the minutes over the kettle. … 'Rowan and I are going to be extremely —' Extremely WHAT? I've been guessing for six lengths.“ Rowan rät „Extremely quiet?“ („Never once in my life. … Guess again some evening. I'll be sober for the whole sentence.“), „Extremely magnificent. You promised.“ („Then I was right, and asleep. Those are my two best states.“) oder grinst nur („the face of a man who knows the end of the sentence and is keeping it“). Augenzwinkern zur Regel: Sie gilt ersten Malen, „This was not one, so my rule kept quiet. Hedda's did not.“ (ohne `freya_x_the_rule` nennt sie die Regel dazu; Rowan weiß danach `freya_x_the_rule`). Heddas Regel am Kessel: „not after one o'clock, and not across her doorway. I signed it, apparently. … I sign all the fair ones.“ Freya +1, dann weiter mit „What did I say?“.
+- Nach `ff_door_fail`: „Hedda told me. Trixie told me louder.“ Mit `freya_x_the_rule`: „You knew my rule, Vance. You asked me for it, sober. And then you very nearly broke it for me.“, sonst nennt sie die Regel und „Last night you very nearly broke it for me.“ (Rowan weiß jetzt `freya_x_the_rule`) – „I have kept it since I was fifteen. I was rather proud of the streak. … Don't come up my path for a while.“ Sie geht den Strand hinauf.
 
 ## Ton
-Klar, kühl, leise; Freya nüchtern und sparsam, ein stiller Sonnenaufgang als Lohn für Ehrlichkeit.
+Klar, kühl, leise; Freya nüchtern und sparsam, ein stiller Sonnenaufgang als Lohn für Ehrlichkeit. Die lover-Fassung ist amüsiert und flirty, kein Konsensdrama; der Fehlschlag kühl, nicht anklagend.
 
 ## Offene Fäden
 - `ff_dawn_truth` öffnet die nächste Stufe des Freya-Strangs (q_freya_northern_lights).
 - Nach `ff_door_fail` folgt `ff_porch_cold` beim nächsten Verandabesuch.
-- Nach `ff_door_hedda` keine kalte Veranda; `freya_x_remember_yes` darf später als Insider wiederkehren (nie als Belehrung).
+- Nach `ff_door_hedda` keine kalte Veranda; Heddas Rota am Kessel und der unvollendete Satz („extremely —“) dürfen als Insider wiederkehren. Freyas Freetime (Tag 13–16) greift die Tür einmal auf; sie liest `ff_dawn_done` und wiederholt die Torch-Zeile dann nicht.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
