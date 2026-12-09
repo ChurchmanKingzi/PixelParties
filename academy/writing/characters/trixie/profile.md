@@ -75,7 +75,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 - **Tag 12 (First Friday):** „staff“ für Licht und Wasser, Laternen, Glas. „Nobody asks the staff.“ Das Meeresleuchten nennt sie „the sea's moths“. Sie tanzt, Rowan klatscht mit. Motte im Glas und der Mottenhof (`trixie_11`). Wasser um elf und um zwölf, von Hedda auf die Hand geschrieben. In `ff_late` −2 (Haltung) bei `ff_door_fail`.
 - **Running Gags:** „You can say. I'd rather know.“; Hedda, die Petitionen über Petitionen pinnt („a dialogue“); Insekten, die „agree“; Mama, der man nichts Lebendiges bringen darf.
 - **Feste Details:** gelb-schwarz gestreiftes Shirt, Zahnlücke, Emaille-Biene am Kragen (sie fasst daran, wenn es um Zuhause geht); 41 Familien; Dad, Grandad, zwei ältere Brüder (Namen offen).
-- **Flags, auf die Text reagieren MUSS:** `trixie_ferry_belinda`, `trixie_held_belinda`, `ws_trixie_swarm`/`ws_queen_lent`/`ws_queen_back`, `ff_door_fail` (sie ist danach nicht kalt, aber direkt: „Hedda says you tried to go in. Why?“, einmal).
+- **Flags, auf die Text reagieren MUSS:** `trixie_ferry_belinda`, `trixie_held_belinda`, `ws_trixie_swarm`/`ws_queen_lent`/`ws_queen_back`, `ff_door_fail` (sie ist danach nicht kalt, aber direkt: „Hedda says you tried to go in. Why?“, einmal). Nicht bei `ff_door_hedda`: Da war sie noch weit hinten auf der Reihe und weiß nichts.
 - **Ungelesene Flags:** `bf_danced_trixie`, `chal_trixie_no`, `wager_isle_trixie_won`, `trixie_moth_court`, `fullname_trixie`, `rel_freya_trixie`, `rel_hedda_trixie`; das Geburtstagsversprechen hat kein Flag und keine Szene.
 - **Akt-1-Grenzen:** Der Stock darf nicht seltsam klingen, kein Schwänzeltanz ins Nichts, keine Richtung „north-north-west“. Das alles ist Akt 2 (Tag 27).
 

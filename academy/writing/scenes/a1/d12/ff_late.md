@@ -14,7 +14,7 @@ status: ok
 # Die späte Nacht und der Heimweg mit Freya
 
 ## Kurzfassung
-Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich erlischt. Rowan bringt sie selbst heim, überlässt es Sunny oder wird, wenn zu betrunken, selbst von Sunny heimgebracht. Auf dem Heimweg spricht Freya nüchtern-leise über ihren Vater im Stuhl; an ihrer Tür hält Rowan ihre Regel, bringt sie zu Wasser und Bett – oder lässt sich hineinziehen, und Hedda steht mit der Taschenlampe in der Tür.
+Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich erlischt. Rowan bringt sie selbst heim, überlässt es Sunny oder wird, wenn zu betrunken, selbst von Sunny heimgebracht. Auf dem Heimweg spricht Freya nüchtern-leise über ihren Vater im Stuhl; an ihrer Tür hält Rowan ihre Regel, bringt sie zu Wasser und Bett – oder lässt sich hineinziehen, und Hedda steht mit der Taschenlampe in der Tür (hat er schon mit Freya geschlafen, sieht es nur Hedda, und Rowan kann einsehen, helfen oder widersprechen). Mit Romance-Route bittet Freya ihn gar nicht erst herein.
 
 ## Festgelegt
 - Setzt `ff_late_done`. Cas ist zurück nach Rare Hall gegangen; bei sf_stage ≥ 3 ging Sammy mit ihm, mit Trixies Laterne, „unmistakably, glad“. Übrig: Freya, Trixie, Sunny, Saoirse, ein paar Schläfer.
@@ -31,6 +31,12 @@ Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, 
   - „Water first. Then bed. Yours, on your own.“ → +2, `freya_like_4`, „You're the kind that walks you home and doesn't paw.“
   - Danach drinnen: Hedda schläft unter dem Kissen, Trixies Wasserglas mit Bienenzettel steht schon da (`trixie_x_water_for_freya`); Stiefel aus, zweites Glas auf die Stufe; `ff_freya_home`. Auf der Stufe bleiben, bis sie schläft → +1, `freya_9`, `ff_sat_step`.
   - Hineinziehen lassen (`ff_door_fail`): Hedda im Nachthemd mit Taschenlampe: „No. … She's blind drunk. You know she is. You carried her. Go home, Rowan.“ Trixie steht mit den Bechern auf dem Steg. Freya −3, Hedda −3, Trixie −2 (dazu Haltungen Hedda/Trixie → Rowan −3/−2); die halbe Reihe und mehr erfährt `rowan_x_ff_door` (Nathan, Baylee, Inya, Livvie, Rana, Maisie, Fiona, Leona, Tomi, Ed, Viktor, Sammy, Tobias, Dmitri, Odalys). Rowan: „That's on me. All of it.“
+  - Hineinziehen lassen mit `freya_slept` (eigene Fassung, Spielgestalter 9.12.2026): Der Fehlschlag bleibt (so betrunken, dass sie sich an kein Ja erinnern wird), aber nur Hedda ist Zeugin; Trixie ist noch weit hinten auf der Reihe und sieht nichts; **kein** `ff_door_fail`, kein TELL an die Reihe, keine kalte Veranda. Hedda: „Not tonight. … I know you've been in that bunk before. I wrote you down with the gulls. … Not like this. She won't remember saying yes. … I don't lie. So think about what you want me to tell her.“ Setzt `ff_door_hedda`, `ff_freya_home`; Hedda sieht, Freya erfährt (von Hedda) `rowan_x_ff_door_hedda`. Rowan:
+    - „…You're right. Look after her.“ → „I always do. … That isn't a petition. It's an instruction.“ Hedda −1 (Haltung −1).
+    - „Then help me get her boots off.“ → zusammen Stiefel aus, Freya nennt beide „her favorite staff“, Trixies Wasserglas mit Bienenzettel (`trixie_x_water_for_freya`); Hedda leise: „Thank you. For turning round. … I'm still writing it down.“ Keine Einbuße.
+    - „It wouldn't be the first time, Hedda.“ → „I KNOW it wouldn't. I wrote it DOWN. … First time, tenth time. It doesn't count if she can't count it.“ Tür zu. `ff_door_argued`, Hedda −3 (Haltung −3), Freya −2; `rowan_x_ff_door_argued` (Hedda sieht, Freya erfährt).
+    - Ohne Widerspruch Rowans Gedanke: „She asked. She just wouldn't have known she had.“
+- Mit Romance-Route oder offener Kandidatin (`FF_HOLD`, wie FHOLD in `41-freya-evenings.js`) greift Freya an der Tür nicht nach der Krawatte und bittet nicht herein: „I'd ask you in. I'm not going to. You've got <Partnerin>, and I've got manners. Drunk manners. They're the loudest kind.“ → „Good manners. Water, then bed.“ (+2) oder schweigend die Tür aufhalten (+1); beide `freya_like_4`, `rowan_x_ff_walked_freya`, dann drinnen wie oben.
 - Endet in jeder Fassung mit Schlaf in Bungalow 7 (nach Mitternacht ohne Tagesverlust).
 
 ## Ton
@@ -39,6 +45,7 @@ Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Üb
 ## Offene Fäden
 - `freya_fear` (der Vater im Stuhl) ist Kern des Strangs q_freya_northern_lights; `ff_dawn` fragt, was sie gesagt hat.
 - Nach `ff_door_fail`: kalte Veranda (`ff_porch_cold`) bis `ff_mended`; die Reihe weiß Bescheid und muss in späteren Szenen reagieren.
+- Nach `ff_door_hedda`: nur Hedda (und über sie Freya) weiß es; `ff_dawn` erklärt die lange Fassung der Regel. Heddas Freetime kann es einmal knapp aufgreifen (nach `ff_door_argued` kühler).
 - `ff_kept_rule`: Freya will sich nüchtern bedanken.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->

@@ -180,6 +180,24 @@
    "deep": false,
    "text": "After Freya's First Friday he let her pull him into bungalow 2 while she was blind drunk; Hedda stopped him at the door."
   },
+  "rowan_x_ff_door_hedda": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "After Freya's First Friday he let her, blind drunk, pull him toward her bunk, although they had slept together before; Hedda stopped him at the door, because Freya would not remember saying yes."
+  },
+  "rowan_x_ff_door_argued": {
+   "who": "rowan",
+   "cat": "event",
+   "deep": false,
+   "text": "When Hedda stopped him at Freya's door after the First Friday, he argued that it would not have been the first time."
+  },
+  "freya_x_remember_yes": {
+   "who": "freya",
+   "cat": "trait",
+   "deep": false,
+   "text": "The long version of her rule: if she cannot remember saying yes, she did not say it, even with someone she has slept with before."
+  },
   "rowan_x_ff_lectured": {
    "who": "rowan",
    "cat": "event",
@@ -2061,6 +2079,90 @@
    "note": "k44: First Friday, spät (bis etwa 01:30)"
   },
   {
+   "key": "rowan_x_ff_door_hedda",
+   "scene": "ff_door_fail",
+   "file": "55-first-friday.js",
+   "day": 12,
+   "from": "22:50",
+   "to": "01:30",
+   "how": "seen",
+   "learner": "hedda",
+   "cond": "optional, nur mit freya_slept (Option: sich an der Tür hineinziehen lassen)",
+   "note": "k44: First Friday, spät (bis etwa 01:30)"
+  },
+  {
+   "key": "rowan_x_ff_door_hedda",
+   "scene": "ff_door_fail",
+   "file": "55-first-friday.js",
+   "day": 12,
+   "from": "22:50",
+   "to": "01:30",
+   "how": "told",
+   "learner": "freya",
+   "cond": "optional, nur mit freya_slept; Hedda erzählt es ihr am Morgen",
+   "note": "k44: First Friday, spät (bis etwa 01:30)"
+  },
+  {
+   "key": "rowan_x_ff_door_argued",
+   "scene": "ff_door_fail",
+   "file": "55-first-friday.js",
+   "day": 12,
+   "from": "22:50",
+   "to": "01:30",
+   "how": "seen",
+   "learner": "hedda",
+   "cond": "optional, nur mit freya_slept (Option: Hedda widersprechen)",
+   "note": "k44: First Friday, spät (bis etwa 01:30)"
+  },
+  {
+   "key": "rowan_x_ff_door_argued",
+   "scene": "ff_door_fail",
+   "file": "55-first-friday.js",
+   "day": 12,
+   "from": "22:50",
+   "to": "01:30",
+   "how": "told",
+   "learner": "freya",
+   "cond": "optional, nur mit freya_slept (Option: Hedda widersprechen); Hedda erzählt es ihr am Morgen",
+   "note": "k44: First Friday, spät (bis etwa 01:30)"
+  },
+  {
+   "key": "freya_x_remember_yes",
+   "scene": "ff_dawn",
+   "file": "55-first-friday.js",
+   "day": 13,
+   "from": "06:30",
+   "to": "08:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "optional, nur nach ff_door_hedda",
+   "note": "k44: Morgen nach dem First Friday, hinter der Reihe"
+  },
+  {
+   "key": "freya_x_the_rule",
+   "scene": "ff_dawn",
+   "file": "55-first-friday.js",
+   "day": 13,
+   "from": "06:30",
+   "to": "08:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "optional, nur nach ff_door_hedda",
+   "note": "k44: Morgen nach dem First Friday, hinter der Reihe"
+  },
+  {
+   "key": "freya_dislike_4",
+   "scene": "ff_dawn",
+   "file": "55-first-friday.js",
+   "day": 13,
+   "from": "06:30",
+   "to": "08:30",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "optional, nur nach ff_door_argued",
+   "note": "k44: Morgen nach dem First Friday, hinter der Reihe"
+  },
+  {
    "key": "freya_x_make_it_summer",
    "scene": "ff_dawn",
    "file": "55-first-friday.js",
@@ -2173,6 +2275,26 @@
    "file": "55-first-friday.js",
    "day": 12,
    "cond": "Option: sich an der Tür hineinziehen lassen"
+  },
+  {
+   "a": "hedda",
+   "b": "rowan",
+   "delta": -1,
+   "why": "Let Freya pull him in, but turned round when told",
+   "scene": "ff_door_fail",
+   "file": "55-first-friday.js",
+   "day": 12,
+   "cond": "nur mit freya_slept, Option: Hedda recht geben"
+  },
+  {
+   "a": "hedda",
+   "b": "rowan",
+   "delta": -3,
+   "why": "Argued at Freya's door that it wouldn't be the first time",
+   "scene": "ff_door_fail",
+   "file": "55-first-friday.js",
+   "day": 12,
+   "cond": "nur mit freya_slept, Option: Hedda widersprechen"
   }
  ]
 }
