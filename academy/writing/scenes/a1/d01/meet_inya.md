@@ -239,5 +239,5 @@ Inya trägt: kurze, scharfe Sätze, Stolz als Panzer, darunter blitzartig Jünge
 - weiß `inya_3` („She keeps a tally of every loss in the back of a notebook, with one l…“) → `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Freetime inya
 - weiß `inya_x_colonel` („She keeps nine rabbits at home; the biggest is Colonel, a fifteen-pou…“) → `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya
 - weiß `inya_x_rabbit_neighbor` („While she is away a neighbor looks after her rabbits from a laminated…“) → Freetime inya
-- weiß `inya_x_likes_loud` („She likes loud: hearing the whole row from her bed is part of why the…“) → Freetime inya
+- weiß `inya_x_likes_loud` („She likes loud: hearing the whole row from her bed is part of why the…“) → `inya_just_bell` (Tag 21–26, „Just Bell: Inya an der Feuerstelle“), Freetime inya
 <!-- GEN:END -->

@@ -30,8 +30,8 @@ Schief, gekränkt, ein bisschen komisch; die Reihe sortiert sich neu.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~321 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cupwk_row` — 55j-cup-week.js:342 · ~321 Wörter
+**Code-Szenen** (1, zusammen ~355 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `cupwk_row` — 55j-cup-week.js:352 · ~355 Wörter
 
 **Auslöser:**
 - Ereignis `cupwk_row` → `cupwk_row`, Tag 21 08:30–12:00
@@ -52,7 +52,7 @@ Schief, gekränkt, ein bisschen komisch; die Reihe sortiert sich neu.
 - hedda, tobias, nathan, rowan bezeugen hedda_x_felt_lied_to („After the roster she felt lied to: Inya had said 'Inya Bell, bungalow…“), tobias_x_felt_lied_to („He took the roster personally: 'Name's on every box of them cards. Mi…“)
 - Rowan erfährt inya_x_cove_week („In the week after the Cup roster she hid at Driftwood Cove in the evenings with the littl…“) — wenn nicht !f(s) › wenn !(s.flags || {})[k]
 
-**Figuren (Anzahl Redezeilen):** hedda (5), rana (4), tobias (4), nathan (1)
+**Figuren (Anzahl Redezeilen):** hedda (5), nathan (4), rana (4), tobias (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

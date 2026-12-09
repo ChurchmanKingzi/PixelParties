@@ -33,8 +33,8 @@ Lampen, Kartenklackern, Vorfreude; Ranas Einsamkeit als Gegenton.
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~1718 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_practice` — 55j-cup-week.js:196 · ~1613 Wörter
-- `cup_cap_pays` — 55j-cup-week.js:327 · ~105 Wörter
+- `cup_practice` — 55j-cup-week.js:206 · ~1613 Wörter
+- `cup_cap_pays` — 55j-cup-week.js:337 · ~105 Wörter
 
 **Auslöser:**
 - Ereignis `cup_practice` → `cup_practice`, Tag 16 18:25–20:50

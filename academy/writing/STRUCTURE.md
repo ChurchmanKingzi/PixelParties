@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 371 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 13 · side/mandatory 7 · side/optional 56 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 372 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 13 · side/mandatory 7 · side/optional 57 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -776,6 +776,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 21–22 (frei im Zeitraum)
 
 - 19:10 [Georgie heimbringen](scenes/a1/d21/pippa_tower_walk.md) `side` `optional` — Pippa und Rowan bringen Georgie vor acht zum Spectral Tower. Unterwegs fragt Georgie ein Verb ab, an der Tür trägt Pippa sie selbst in Thandis grünes Buch ein, und Georgie lädt Rowan wieder ein: „She said yes too fast, so it's a real yes.“
+### Tag 21–26 (frei im Zeitraum)
+
+- 19:45 [Just Bell: Inya an der Feuerstelle](scenes/a1/d21/inya_just_bell.md) `side` `optional` — Nach einem echten Spiel gegen sie nach der Liste und frühestens am Tag nach der Bucht holt Inya Rowan an ihr kleines Feuer in der Bonfire Pit. Sie gibt zu, dass sie um die Commons gebeten hat, damit niemand sagen kann, der Name habe ihr das Bett gekauft, und schenkt ihm zwei Ersatzhasen: „Equal's equal.“ (Bibel-Quest `q_inya_just_bell`, Schritt 4.)
 ### Tag 22–24 (frei im Zeitraum)
 
 - 07:30 [Der Herold: Die Kapitänin kommt](scenes/a1/d22/lilia_herald.md) `main` `skippable` — Am Morgen des Rekrutierungstags erzählt Zeynep, die Kapitänin habe alle Game Sheets von Rowan angefordert; Willas sagt im Vorbeigehen: „She's coming to look at you. Don't be weird about it.“

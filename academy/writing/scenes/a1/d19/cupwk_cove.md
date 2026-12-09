@@ -33,7 +33,7 @@ Abendlicht, Treibholz, Trotz; Inya stachlig, Rowan unbeeindruckt.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~946 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cupwk_cove` — 55j-cup-week.js:391 · ~946 Wörter
+- `cupwk_cove` — 55j-cup-week.js:404 · ~946 Wörter
 
 **Auslöser:**
 - Platz `beach_cove` (inya) → `cupwk_cove`

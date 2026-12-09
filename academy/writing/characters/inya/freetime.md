@@ -127,7 +127,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:2253` (11 Zeilen):
+`93-talk-g1.js:2254` (12 Zeilen):
 
 - [UPK()] + CAP(UP(s).t) + … A short look. \"Be there. Don't be early. Early is showing off.\"
 - [LADDER] \"You're at … . Challenge up, never down. Down is for people who want to feel nice about themselves.\"
@@ -137,8 +137,9 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [AFTN] \"It's hot. Rabbits hate heat.\" A pause. \"I'm not a rabbit. I still hate it.\"
 - [(s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080] \"The Battle Team's in the Great Arena till six. Nobody gets in. I've looked through the door twice.\" A pause. \"Three times.\"
 - [(s) => s.day >= 7 && !!s.flags["met_rana"]] met_rana … \"Rana re-sleeved her Cybugs black. Black on black. She thinks nobody notices.\" A short look. \"I noticed.\"
-- [(s) => s.day >= 20 && s.day <= 26 && !!s.flags["inya_name_out"] && !s.flags["inya_e2_done…] inya_name_out … inya_e2_done … cupwk_late_ok … \"Down six.\" She doesn't look up from the notebook. \"It's a dip. Dips end.\"
-- [(s) => s.day >= 20 && !!s.flags["inya_e2_done"]] inya_e2_done … \"Up four. Back where I was.\" A short look. \"That's not a comeback. It's housekeeping.\"
+- [(s) => s.day >= 21 && s.day <= 26 && !!s.flags["inya_name_out"] && !s.flags["inya_e2_done…] inya_name_out … inya_e2_done … cupwk_late_ok … ) >= 1, t: (s) => … + WORDS(INYA_DIP(s, … .\" She doesn't look up from the notebook. \"It's a dip. Dips end.\"
+- [(s) => s.day >= 21 && s.day <= 26 && !!(s.flags["inya_e2_done"] || s.flags["cupwk_late_ok…] inya_e2_done … cupwk_late_ok … ) >= 1, t: (s) => … + WORDS(INYA_DIP(s, … + (INYA_DIP(s, … ) <= 0 ? … + CAP(WORDS(INYA_DIP(s, … ) + … A short look. \"That's not…
+- [(s) => s.day <= 26 && !!s.flags["inya_equal"]] inya_equal … \"Rana asked why you get the good carrots.\" She hands you one. \"I said you're the one who didn't let me win anything that week. She said that's …
 - [(s) => s.day >= 20 && s.day <= 26 && !!(s.flags["inya_e2_done"] || s.flags["cupwk_late_ok…] inya_e2_done … cupwk_late_ok … \"Pastries on my step again. From the Tower.\" She eats one. \"I'm keeping the pastry. I'm not keeping the box. Those are differ…
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
