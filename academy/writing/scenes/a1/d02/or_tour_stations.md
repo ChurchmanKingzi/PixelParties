@@ -48,9 +48,9 @@ Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, 
 
 **Great Arena (`or_s_arena`, ab 12:05):**
 - 4000 Plätze, Heroes drei Stockwerke hoch. Training werktags 15 bis 18 Uhr, heute die erste Einheit (`rox_x_arena_practice`). Bühne und Licht gehören Gani Villaluz.
-- Viktor kommt vom Leuchtturm („Present.“ „Since when?“ „Since now.“): „Eighteen.“ (`viktor_x_skipped_hall`, `viktor_x_saw_from_light`). Der Wärter ist bis zehn auf dem Quad; Rowans Wahl dazu führt zu `or_viktor_keeper` (Viktor +1).
+- Viktor kommt vom Leuchtturm („Present.“ „Since when?“ „Since now.“): „Eighteen.“ (`viktor_x_skipped_hall`, `viktor_x_saw_from_light`). Der Wärter ist bis zehn auf dem Quad; Rowans Wahl dazu führt zu `or_viktor_keeper` (Viktor +1; Folge in `umb_door`: „You had his mornings worked out at the Arena.“).
 - Sebastian: „by invitation“ (`sebastian_x_by_invitation`). Gideon: „Gray collars sit in the upper tier“. Wahl:
-  - für Inya sprechen → Inya +1, Gideon −1;
+  - für Inya sprechen → Inya +1, Gideon −1, `or_arena_answered` (Folgen: Gideon in `bt_fetch` und im Gauntlet `rl_finale`);
   - Inya antworten lassen („Come down to the Terraces after two“, `inya_x_never_backs_down`);
   - zu Tobias sehen → Tobias +1.
 - Lilia ist auf einem Turnier, „Her chair is kept“.
@@ -63,7 +63,7 @@ Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, 
 **Terraces (`or_s_terraces`):**
 - Ranked wird eigentlich hier gespielt; abends sitzt die Registrarin unten an den Stufen.
 - Rana setzt sich allein an einen Tisch. Inya: „Two o'clock … I'm here.“
-- Wahl: schweigend bei Rana sitzen (`rana_x_unplayed_tables`, Rana +1), Inya „after two“ zusagen (Inya +1) oder aufs Meer schauen.
+- Wahl: schweigend bei Rana sitzen (`rana_x_unplayed_tables`, Rana +1), Inya „after two“ zusagen (Inya +1, `or_inya_after_two`; Folge in `rl_start`) oder aufs Meer schauen.
 
 **Mittag (`or_s_lunch`, `or_t2_start`):**
 - Alle drei Touren treffen zugleich an der Mess ein, Pilar hat es so geplant. Danach `or_lunch`.
@@ -86,7 +86,7 @@ Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, 
   - Wahl: Club Fair (morgen, Tavita +1), Einladungen, winken.
 - Tor (`or_s_gate`):
   - Pförtnerloge zum Austragen. Port Mulligan liegt eine halbe Stunde zu Fuß entfernt, die Fähre fährt mittwochs und samstags vormittags. Saoirse wohnt auf dem Dachboden des Bootshauses.
-  - Jungle Trail und Cliff Path: nur bei Tag, nie allein (`tavita_x_never_alone`). Hinter dem Observatorium ist der Gratpfad gesperrt; Viktor fragt danach (`or_viktor_ridgepath`, `viktor_x_asked_ridge_path`). Ed: „Is two alone?“
+  - Jungle Trail und Cliff Path: nur bei Tag, nie allein (`tavita_x_never_alone`). Hinter dem Observatorium ist der Gratpfad gesperrt; Viktor fragt danach (`or_viktor_ridgepath`, `viktor_x_asked_ridge_path`; Rowan denkt in `umb_door` daran). Ed: „Is two alone?“
 - Ende (`or_s_end`):
   - Quiz mit drei Fragen: Arzt donnerstags, Bibliothek bis 22 Uhr, „when the registrar stamps it“. Alle drei richtig → Booster Pack, `or_quiz_won`, Tavita +1; zwei richtig → Tavita +1. Livvie hat ihren Booster schon.
   - Um 14:00 läutet die Glocke zwei Minuten zu früh. Tavita kündigt das Battle-Team-Training um 15:00 in der Arena an (Captain abwesend).

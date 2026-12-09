@@ -32,7 +32,7 @@ Je nach Tischwahl erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan geht es
   - Wahl: Tavita fragen („somebody has to be the big brother of the Row“, Tavita +1), Fiona fragen („We bury people. Beautifully.“ Blackwood & Daughters, dritte Generation; `fiona_5`, `fiona_x_voice_act`, Fiona +1) oder bei der Erbse helfen (Maisie +1).
 - **`or_lt_rare`:**
   - Teobalts Mittagsliste „For people who forget lunch“ (`teobalt_x_rotas`, Teobalt +1).
-  - Noor über den Druckfehler auf Charter-Seite neun: Anni hat ihn gefunden und schriftlich gemeldet. Marit stellt sich vor (`met_marit`).
+  - Noor über den Druckfehler auf Charter-Seite neun: Anni hat ihn gefunden und schriftlich gemeldet. Hat Rowan Seite neun im Saal selbst gelesen (`or_saw_misprint`), kann er sagen „'Shall' for 'may'. I saw it too.“ → Noor: „Then there are three of us.“ (Noor +1). Marit stellt sich vor (`met_marit`).
   - Sunny geht zu Ashton, sagt etwas Kurzes, er wird rot (`sunny_x_eyes_ashton`).
   - Pippa fotografiert Rowan: Foto `or_rare_table` (Pippa +1) oder `or_rare_hand`.
 - **`or_lt_tower`:**

@@ -19,7 +19,7 @@ Rowan hat den letzten Karren verpasst und geht zu Fuß: die Hafenstraße oder de
 ## Festgelegt
 - Nur auf dem Pfad ohne Karren (`nm_cart_home` fehlt, Rowan ab 21:31 in der Stadt). Setzt `nm_missed_done`, `nm_gate_warned`; Rowan weiß `rowan_x_missed_cart`, Tavita ebenso (TELL); Notiz bei Tavita. Ankunft frühestens 22:04, Tor zu, Türme dunkel.
 - Hafenstraße: eine halbe Stunde, der Vulkan links, ein Lieferwagen hält nicht (35 Minuten). Uferpfad: Felsen, nasser Sand, eine Welle bis zu den Knien → `nm_shore_path`; Tavita: „The shore path. At night. On your own. … Don't.“
-- Tavita (Head Proctor, Laternenabzeichen, Messing-Sturmlaterne) begrüßt mit „Have you eaten?“ (`tavita_x_have_you_eaten`). Keine Ausgangssperre (Spielgestalter 6.12.2026): „No slip for coming home late. You are grown.“ Aber: „that road alone at night? First one's free“ — und er merkt sich, wer seine schon hatte (`tavita_habit`, `tavita_2`). Kannte Rowan ihn noch nicht, stellt er sich vor: „Tavita. Head proctor. Big gate shuts at ten, the small door is mine.“ (`met_tavita`, Tavita Leota).
+- Tavita (Head Proctor, Laternenabzeichen, Messing-Sturmlaterne) begrüßt mit „Have you eaten?“ (`tavita_x_have_you_eaten`). Unter dem Arm hat er Teobalts Abmeldebuch (Teobalt wartete nur bis zehn am Tor, `nm_fig_teobalt`): „Teobalt waited at the gate till ten. Then he gave me his book. … He counts. I'm the one who minds.“ Er hakt Rowan selbst ab. Keine Ausgangssperre (Spielgestalter 6.12.2026): „No slip for coming home late. You are grown.“ Aber: „that road alone at night? First one's free“ — und er merkt sich, wer seine schon hatte (`tavita_habit`, `tavita_2`). Kannte Rowan ihn noch nicht, stellt er sich vor: „Tavita. Head proctor. Big gate shuts at ten, the small door is mine.“ (`met_tavita`, Tavita Leota).
 - „Thanks. It won't happen again.“ → Tavita +1, „Bed. Mama's kitchen is dark; she waited.“ (Rowan lernt `tavita_like_2`, „People who take a warning as a warning“). „Could you make an exception…?“ → „This is the exception. There is only ever one.“ Tavita −1, `tavita_dislike_5`.
 - Rowans freie Warnung bei Tavita ist damit verbraucht (Faktentext `rowan_x_missed_cart`, nennt mit `nm_shore_path` den Uferpfad). Keine Suppe mehr an diesem Abend.
 
@@ -27,7 +27,7 @@ Rowan hat den letzten Karren verpasst und geht zu Fuß: die Hafenstraße oder de
 Erst einsam und ein wenig unheimlich, dann ruhig-väterlich: Tavita trägt die Szene mit wenigen, sehr sanften Sätzen, „very gently, which is worse“.
 
 ## Offene Fäden
-- Tavitas „First one's free … I remember who has had theirs“: ein zweiter nächtlicher Verstoß muss darauf Bezug nehmen (`nm_gate_warned`).
+- Tavitas „First one's free … I remember who has had theirs“: Der zweite nächtliche Verstoß (`umb_gorge`, Tag 8) liest `nm_gate_warned` und führt zum Tee mit Mama (`umb_tea`).
 - Tavita wartet danach noch am Tor (`nm_figures`, „Bed … You are on my list.“).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->

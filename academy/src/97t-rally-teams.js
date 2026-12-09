@@ -232,6 +232,11 @@ scene("rl_notice", { steps: [
 ] });
 // 15:50: Inya holt Rowan ab. Sie hat von einem Drittsemester gehört, dass in Dreierteams gespielt wird, und will ihn neben sich haben,
 // wenn gelost wird. Gelost wird trotzdem (Gulls: Inya, Eberhart, Anni; Rowan bei den Herrings), siehe unten.
+// Hat Rowan ihr auf der Tour „after two“ zugesagt (or_inya_after_two, 51-orientation-tours.js) und heute nicht gegen sie gespielt
+// (Ranked lad_played_inya oder Freizeitduell dw_inya), erinnert sie ihn daran; hat er gespielt, hakt sie es ab.
+const PLAYED_INYA = (s) => !!((s.flags || {}).lad_played_inya || ((s.duels || {}).dw_inya));
+const AFTER2 = (s) => !!(s.flags || {}).or_inya_after_two && !PLAYED_INYA(s);
+const AFTER2_LINE = (s) => "\"You said after two.\" Flat. \"" + (s.minutes > 955 ? "It's gone four" : "It's ten to four") + ". I kept the seat opposite till half past three.\"";
 scene("rl_start", { steps: [
   KN_SNAP,
   { when: (s) => !(s.flags || {}).rl_notice, text: "At ten to four every phone in the first year buzzes at once, a sound like a startled hive." },
@@ -242,16 +247,20 @@ scene("rl_start", { steps: [
   SHOW("inya", 1),
   N((s) => WHEN_(s) + " Quick, hard footsteps, and [[inya|the girl with the bunny clip]] plants herself in front of you, deck box under one arm, a little out of breath, as if she had been looking for you in more than one place."),
   INYA("\"There you are. Rally. Four o'clock. Town.\""),
+  X(AFTER2, INYA(AFTER2_LINE)),
+  X(AFTER2, N("She doesn't wait for an excuse. Something goes into the notebook, in pencil, and the notebook goes away.")),
   { jump: "inya_talk" },
   // auf den Terraces (dort wartet sie bis 15:50; vielleicht hat Rowan gerade gegen sie gespielt)
   { label: "inya_table" },
   SHOW("inya", 1),
   N((s) => WHEN_(s) + " [[inya|The girl with the bunny clip]] looks up at the clock tower, then sweeps the cards off the table into her deck box in one movement."),
   INYA((s) => s.minutes > 955 ? "\"Rally. Town. It's already four, Rowan, why didn't you SAY.\"" : "\"Rally. Four o'clock. Town. Come on.\""),
+  X((s) => !!(s.flags || {}).or_inya_after_two && PLAYED_INYA(s), INYA("\"You said after two, and you sat down.\" A short nod, as if ticking a line. \"Noted.\"")),
   { jump: "inya_talk" },
   { label: "inya_town" },
   SHOW("inya", 2),
   N((s) => WHEN_(s) + " Somebody catches you by the sleeve: [[inya|the girl with the bunny clip]], deck box under one arm. She came down early to look at the square, she says, and then at the streets, and then for you."),
+  X(AFTER2, INYA(AFTER2_LINE)),
   { label: "inya_talk" },
   INYA("\"I asked a third-year. It's teams. Threes.\" She looks you up and down like a deck list. \"If they let us pick, you're with me. If they draw, I want you standing right next to me, so it's easy for them.\""),
   INYA("\"Tower are going to walk it like a parade. I'm not losing to a parade. Not on the first day.\""),
@@ -687,6 +696,8 @@ scene("rl_finale", { steps: [
   X(MET_("gideon"), GI("\"Vance.\" He doesn't offer his hand. \"I wondered when. I'm glad it's here, in front of everyone. I don't play for nothing.\"")),
   X(NOTMET("gideon"), GI("\"Gideon Pryce.\" He doesn't offer his hand. \"I've had your placement games in my notebook since yesterday, Vance. I'm glad it's here, in front of everyone. I don't play for nothing.\"")),
   X(NOTMET("gideon"), MET("gideon", "Gideon Pryce")),
+  // Rowan hat an der Arena für Inya geantwortet (or_arena_answered, 51-orientation-tours.js)
+  X((s) => !!(s.flags || {}).or_arena_answered, GI("\"You answered for Miss Bell at the Arena.\" He tugs the second glove straight. \"Let us see whether you can answer for yourself.\"")),
   // Vor dem Gauntlet noch einmal ans Rallye-Deck (Spielgestalter 8.12.2026: nach der fünften Murmel ging es sonst ohne Pause ins Duell)
   PETRA("\"Two minutes to settle your decks.\" She turns a small brass sand timer over on each table. \"After that, nobody touches them.\""),
   { label: "fin_deck" },

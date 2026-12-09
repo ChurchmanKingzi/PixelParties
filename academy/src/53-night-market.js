@@ -18,8 +18,9 @@
 //   nm_missed    ab 21:31 in der Stadt, ohne Karren: Fußweg über die Hafenstraße, Tor zu, Tavita mit der Laterne am
 //                Pförtchen: keine Ausgangssperre (Spielgestalter 6.12.2026), seine eine freie Warnung gilt dem Heimweg allein im Dunkeln (tavita_habit „First one’s free“); keine Suppe mehr.
 //   nm_soup      nach dem Karren, 21:45–22:30 in Mamas Küche: „If you are on it, there is soup“ (talk_odalys_town).
-// Figuren: die Gesprächsdateien setzen den Markt (18:00–21:30). Hier nur: Teobalt mit dem Buch am Tor (21:40–22:10, nach dem
-//   Karren) und Tavita am Tor (nach nm_missed).
+// Figuren: die Gesprächsdateien setzen den Markt (18:00–21:30). Hier nur: Teobalt mit dem Buch am Tor (21:40–22:00, nach dem
+//   Karren; wer zu Fuß vor zehn ankommt, bekommt „You came back on foot“) und Tavita am Tor (nach nm_missed; Ankunft frühestens
+//   22:04, darum hat Tavita dann Teobalts Buch und hakt Rowan selbst ab).
 // Flags: nm_lanterns_done, nm_band_done, nm_far_done, nm_cart_home, nm_cart_left (verpasst), nm_missed_done, nm_soup_done,
 //   nm_skewer, nm_printing, nm_bet_inya, nm_rings, nm_sat_oru (zu Oru gegangen), nm_shore_path, nm_gate_warned (Tavitas freie Warnung).
 (function(world, scene){
@@ -231,6 +232,9 @@ scene("nm_missed", {
     { when: MT("tavita"), text: "Tavita lifts the lantern to look at you, unhurried, and unlocks the small door in the big one." },
     SAY("tavita", "\"Have you eaten?\" He waits for a real answer. Then: \"Last cart is half past nine. You walked it. In the dark. On your own.\""),
     LEARN("tavita_x_have_you_eaten"),
+    // Teobalt steht nur bis 22:00 mit dem Buch am Tor (nm_fig_teobalt); wer den Karren verpasst hat, kommt danach: das Buch hat Tavita
+    { text: "Under his other arm is a clipboard that is plainly somebody else's, open at today's page of the sign-out book." },
+    SAY("tavita", "\"Teobalt waited at the gate till ten. Then he gave me his book.\" He ticks something on the page, slowly. \"He counts. I'm the one who minds.\""),
     { when: F("nm_shore_path"), say: "tavita", text: "He looks down at your shoe. \"The shore path. At night. On your own.\" Very gently, which is worse. \"Don't.\"" },
     { when: NF("met_tavita"), say: "tavita", alias: AL.tavita, text: "\"Tavita. Head proctor. Big gate shuts at ten, the small door is mine.\" He does not take out a pad. \"No slip for coming home late. You are grown. But that road alone at night? First one's free.\"" },
     { when: MT("tavita"), say: "tavita", text: "\"No slip for coming home late. You are grown.\" He does not take out a pad. \"That road alone at night, though. First one's free. I remember who has had theirs.\"" },

@@ -23,6 +23,7 @@ Um 15:50 holt Inya Rowan ab, von den Terraces, vom Campus oder aus der Stadt, de
   - „meant to be fun“ → „Winning is fun. Losing is just walking.“
   - „drawn by lot?“ → „Lots can be stood next to.“
   Danach gilt `rl_inya_pickup`. Sie bringen einen der Elektrowagen der Academy, in der Stadt geht es zu Fuß.
+- Hat Rowan auf der Tour zugesagt „I'll find you after two, Inya.“ (`or_inya_after_two`, `or_s_terraces`) und heute nicht gegen sie gespielt (weder Ranked `lad_played_inya` noch Freizeitduell `dw_inya`), sagt sie beim Abholen (außerhalb der Terraces): "You said after two. It's ten to four (gone four). I kept the seat opposite till half past three." und schreibt etwas ins Notizbuch. Hat er gegen sie gespielt und holt sie ihn auf den Terraces ab: "You said after two, and you sat down. … Noted."
 - Bürgermeister Augustin Pelletier (`met_augustin`): „Port Mulligan and the Academy: two hands, one deck!“ Die Regeln:
   - zehn Stationen, an jeder ein Bürger mit einer Murmel aus Lavaglas („from the crater, polished in the old print works“);
   - fünf beliebige Murmeln reichen, dann zurück auf den Platz;

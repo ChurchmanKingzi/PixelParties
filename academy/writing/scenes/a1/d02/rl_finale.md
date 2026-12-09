@@ -23,7 +23,7 @@ Mit der fünften Murmel laufen die Herrings auf dem Market Square ein, und Petra
   - Tisch eins: Ashton gegen Georgie Santa, „National under-sixteens champion. Fourteen years old“. Ashton verliert fest, spielt aber besser, als er zugibt („Tell no one. I have a reputation.“).
   - Tisch zwei: Victoria gegen Sunny. Victoria gewinnt fest („I should like Pippa to write that on a card.“).
   - Tisch drei: Rowan gegen Gideon, echt gespielt. Jedes verlorene Brett kostet +15 Minuten.
-- Gideon kennt Rowans Placement-Spiele „since yesterday“. Rowan gewinnt („How resourceful.“) oder verliert („I learned more than I expected.“); Gideon schreibt es in sein Notizbuch.
+- Gideon kennt Rowans Placement-Spiele „since yesterday“. Hat Rowan an der Arena für Inya geantwortet (`or_arena_answered`): "You answered for Miss Bell at the Arena. … Let us see whether you can answer for yourself." Rowan gewinnt („How resourceful.“) oder verliert („I learned more than I expected.“); Gideon schreibt es in sein Notizbuch.
 - Platzierung: fehlerfrei ist Platz eins möglich, mit bis zu drei Fehlversuchen und Gauntlet-Sieg bleibt Rowan vorn. Preise:
 
 | Platz | Preis |

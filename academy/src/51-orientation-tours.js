@@ -47,6 +47,8 @@
 //   (Booster Pack). Außerdem or_s_<station> (Station erlebt) und Var or_lunch_table (nathan|bungalows|b4|rare|tower).
 //   Umbra-Teaser (scratchpad arc1_umbra.md, Abschnitt 3): or_umbra_seen, Var or_umbra_pick (ask|fence|rarity|watch), or_inya_green_door
 //   (Beat N am Brunnen, or_umbra), or_viktor_keeper (Beat A an der Arena), or_viktor_ridgepath (Beat G am Haupttor).
+//   Arena/Terraces: or_arena_answered (Rowan hat Gideon für Inya geantwortet; liest bt_fetch und rl_finale), or_inya_after_two
+//   (Rowan hat Inya auf den Terraces „after two“ zugesagt; liest rl_start).
 //   Intern: ort_* (ort_st aktuelle Station, ort_done letzte fertige, ort_viktor, ort_rh_wait, ort_bet, ort_quiz, ort_free_used).
 // VERPASST: Die drei Gruppen stehen dann nach Zeitplan an ihren Stationen (Szenenfiguren, je eine Zeile); Mittag in der Mess geht auch
 //   allein (or_lunch). Um 14:00 endet die Tour für alle (Ereignis or_three, Name historisch).
@@ -808,7 +810,7 @@ scene("or_s_arena", { steps: [
   { choice: [
     { text: "\"Best view of the stage is from the top. Ask anyone who's paid for a ticket.\"", steps: [ME(`"Best view of the stage is from the top. Ask anyone who's ever paid for a ticket."`),
       T("inya", `"Ha." Short, delighted. "He's right, you know."`), AFF("inya", 1, "Stood up for her"), LEARN("inya_like_7"),
-      T("gideon", `"How lovely for you both." He doesn't look at you again. That, it turns out, is what he does instead of losing.`), AFF("gideon", -1, "Answered for her")] },
+      T("gideon", `"How lovely for you both." He doesn't look at you again. That, it turns out, is what he does instead of losing.`), AFF("gideon", -1, "Answered for her"), { flag: "or_arena_answered" }] },
     { text: "Leave it to Inya.", steps: [T("inya", `"Come down to the Terraces after two and say it at a table." Bright, quick, not angry yet. "Or don't. Then I'll know."`), LEARN("inya_x_never_backs_down"),
       T("gideon", `"Ranked counts from today, I'm told. Within twenty places." A small smile. "I'm not within twenty places of you."`)] },
     { text: "Glance at Tobias.", steps: [N("[[tobias|The black-haired boy with the broken nose]] hasn't moved, but he has somehow become slightly bigger."),
@@ -890,7 +892,7 @@ scene("or_s_terraces", { steps: [
   { choice: [
     { text: "Go and sit across from Rana, and say nothing.", steps: [FX((c) => c.walk([{ id: "rowan", to: [58, 48] }])), N("You sit. She looks at you. \"Don't,\" she says."), N("You don't. The awning snaps in the wind. After a while her hands come off the table."),
       T("rana", `"These are better before anybody's played on them." Barely audible. Then, normal: "Go away now."`), AFF("rana", 1, "Sat and said nothing"), LEARN("rana_x_unplayed_tables")] },
-    { text: "\"I'll find you after two, Inya.\"", steps: [ME(`"I'll find you after two, Inya."`), T("inya", `"Find me? I'll be first in the queue."`), AFF("inya", 1, "Up for it")] },
+    { text: "\"I'll find you after two, Inya.\"", steps: [ME(`"I'll find you after two, Inya."`), T("inya", `"Find me? I'll be first in the queue."`), AFF("inya", 1, "Up for it"), { flag: "or_inya_after_two" }] },
     { text: "Look at the sea.", steps: [CAM([57, 51]), TH("Below the tables, the sea. Above, the white domes. Somewhere in between, a hundred people about to find out where they stand."), BACK()] } ] },
   { time: 4 },
   T("tavita", `"Food. The Mess. Twelve-thirty. Walk, don't run; it's free, it'll still be there."`),
@@ -987,6 +989,12 @@ scene("or_lt_rare", { steps: [
   N("The blue collars shift along without being asked. [[teobalt|The boy in the long red coat]] slides a sheet of paper over to your side before you've sat down."),
   T("teobalt", `"Lunch rota. For people who forget lunch." He taps a line. "You're on it. I added you this morning. It seemed likely."`), LEARN("teobalt_x_rotas"), AFF("teobalt", 1, "Sat at his table"),
   T("noor", (s) => `[[noor|A quiet girl in a blue hijab]], very precise: "There is a misprint on page nine of the Charter. Anni found it; she has informed the council in writing. You may wish to know` + (s.flags.or_charter_signed ? `, as a signatory."` : ` before you sign it."`)),
+  // Wer im Saal Seite neun selbst gelesen hat (or_saw_misprint, 50-orientation.js), kann es sagen
+  WHEN((s) => F(s, "or_saw_misprint"), { choice: [
+    { text: "\"'Shall' for 'may'. I saw it too.\"", steps: [ME(`"'Shall' for 'may'. I saw it too."`),
+      T("noor", `She closes the booklet over her pencil and looks at you properly. "Then there are three of us." A small pause. "Anni will be glad. She does not expect anybody to read page nine."`),
+      AFF("noor", 1, "Read page nine himself")] },
+    { text: "Keep it to yourself.", steps: [] } ] }),
   // Wer Marit schon kennt (Tag 1), bekommt keine Vorstellung mehr (Spielgestalter 8.12.2026)
   T("marit", (s) => s.flags.met_marit
     ? `"NOOR! It's LUNCH!" Marit beams down the table, spots you and waves with her whole arm. Ordinary voice: "Hi again. Still loud. Sit, sit."`

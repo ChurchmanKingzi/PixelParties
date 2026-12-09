@@ -24,7 +24,7 @@ An einem späteren Nachmittag geht Rowan mit Silas zu Umbra House. Im Leuchtturm
 - Mit `umb_rattled`: "Somebody had their hands on this gate a while back. Rattled it." – „That was me.“ → "Aye. … Don't." `umb_owned_rattle`, +1; „Not me.“ → `umb_lied_silas`, `umb_lied_silas_lock`, −1; Schweigen.
 - Mit `umb_rope_held`: "The boy in five. With the rope. You go out with him?" – „Once.“ → +1; „No.“ (Lüge) → lange Stille, "Tell him the north ridge is rotten after dark." `umb_ridge_said`, `umb_lied_silas`, `umb_lied_silas_boy`, −1. Ohne Seil: „No.“ (wahr) oder „Ask him.“ ("I might."), dann "Tell him the north ridge is rotten after dark. Tell anybody." (`silas_7`).
 - Silas weiß also, dass Viktor mit Seil nachts unterwegs ist.
-- Ohne Lüge und ohne Griff zum Ring, an der Sternwarte: "You carry a can without asking what's in it. … I row out to Gull Rock some Sundays, when the sea's flat. Seals. There's room in the boat." → `umb_silas_rows` (wird nirgends gelesen; Gull Rock läuft stattdessen über Saoirse, `umb_boat`).
+- Ohne Lüge und ohne Griff zum Ring, an der Sternwarte: "You carry a can without asking what's in it. … I row out to Gull Rock some Sundays, when the sea's flat. Seals. There's room in the boat." → `umb_silas_rows` (Folge in `umb_boat`/`umb_islet`: ab Tag 20 sonntags 10:30–14:00 rudert Silas Rowan selbst nach Gull Rock).
 - Setzt `umb_locks_done`. Notiz: Silas verwahrt die Umbra-Schlüssel getrennt vom Gürtelring am Haken im Leuchtturm.
 
 ## Ton
@@ -34,7 +34,7 @@ Wortkarge Vertrauensprobe unter freiem Himmel; Silas spricht in Wetter und Handg
 - Schlüssel 9 und Zimmer 9 (`umb_scullery`, `umb_door`).
 - Der schwarze Steinschlüssel („Found it.“) – in Akt 1 ohne Auflösung; nicht als Torschlüssel deuten (die Bibel kennt keinen Ruin-Gate-Schlüssel).
 - `umb_lied_silas` (mit `umb_lied_silas_lock` / `umb_lied_silas_boy`: welche Lüge Silas Rowan vorhält) und `umb_reached_ring` wirken in `umb_door`.
-- Silas' Gull-Rock-Angebot (`umb_silas_rows`) ist offen.
+- Silas' Gull-Rock-Angebot (`umb_silas_rows`) wird in `umb_islet` eingelöst (Silas schweigt an der Hütte bei A.H.).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

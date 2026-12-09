@@ -998,7 +998,12 @@ TALK("anni", "day2", {
         AFF("anni", 1, "Took the misprint seriously"),
         { choice: [
         OPT("\"Honestly, nobody's getting penalized over one word.\"", [AN("\"Not yet.\" The pen clicks. \"That is usually how it is said, just before somebody is.\""), AFF("anni", -1, "Waved the misprint away")]),
-        OPT("\"Did the council write back?\"", [AN("\"Not yet. They have until Friday under section four.\" She has, of course, checked.")])] }], { when: ORDONE }),
+        OPT("\"Did the council write back?\"", [AN("\"Not yet. They have until Friday under section four.\" She has, of course, checked.")])] }], { when: (s) => ORDONE(s) && !s.flags.or_saw_misprint }),
+      // Rowan hat Seite neun im Saal selbst gelesen (or_saw_misprint, 50-orientation.js)
+      OPT(`"'Shall' for 'may'. I read it too."`, [
+        AN(`"You noticed." The flush starts at the collar and she lets it. "Nobody notices. I had allowed for nobody."`),
+        AN(`"The council has until Friday under section four." A small, decided nod. "I shall tell them I was not the only reader. It reads better."`),
+        AFF("anni", 1, "Read page nine himself")], { when: (s) => ORDONE(s) && !!s.flags.or_saw_misprint }),
       OPT(`"Does anyone read page nine?"`, [
         AN(`"Now two of us do." Not quite a joke. Very nearly.`),
         { choice: [

@@ -20,8 +20,10 @@
 //   umb_dmitri       S32 · Tag 6–26, 22:30–23:29, Veranda von Bungalow 6 (Stelle „The lit porch of bungalow 6“). Log mit Uhrzeiten,
 //                    ohne Namen; je Nacht ein, zwei Einträge, die Rowan noch nicht gehört hat. AFF dmitri +1 in den ersten drei Nächten.
 //   umb_boat         S34 · ab Tag 15, Bootshaus (Stelle „The dinghy on its trolley“): UMBRA II. Viktor flickt abends dort Netze.
-//   umb_islet        S33 · ab Tag 20, nach umb_boat: Saoirse rudert nach Gull Rock (bei Tag). Akt-1-Fassung der Hütte: vier
-//                    neun Initialenpaare (darunter „D.O.“ und „A.H.“) und zwei Striche (K8). Mit viktor_trust kann Viktor mitkommen.
+//   umb_islet        S33 · ab Tag 20, nach umb_boat: Saoirse rudert nach Gull Rock (bei Tag), oder (umb_silas_rows aus umb_locks)
+//                    Mr. Grieve im eigenen Ruderboot, sonntags 10:30–14:00 an der Slipanlage (vars.islet_rower; Bibel q_islet). Akt-1-
+//                    Fassung der Hütte: neun Initialenpaare (darunter „D.O.“ und „A.H.“) und zwei Striche (K8). Mit Saoirse und
+//                    viktor_trust kann Viktor mitkommen; Mr. Grieve sieht einen Atemzug zu lang auf die Initialen und sagt nichts.
 //
 // FLAGS (gesetzt): umb_star_heard, umb_star_done, umb_star_late, umb_lamp_seen, umb_door_pact, umb_door_declined,
 //   umb_suggested_silas, umb_said_leave, umb_told_tavita (dann viktor_cut_off), umb_star_eye_<noor|dmitri|pippa|viktor>,
@@ -32,7 +34,8 @@
 //   umb_islet_viktor, viktor_cut_off. (Die Anhörung S35 nach umb_caught ist entfallen, Spielgestalter 8.12.2026: Rest des alten Umbra-Plots.)
 // FLAGS (gelesen, aus anderen Szenen des Arcs): viktor_trust, viktor_journal_seen, umbra_entered, umb_lookout, umb_saw_room9_door,
 //   umb_hinges_oiled, umb_took, umb_fence_seen, umb_ghost_seen, umb_ghost_was_us, umb_lied_silas (+ umb_lied_silas_boy / umb_lied_silas_lock: welche Lüge), umb_reached_ring, umb_rope_held,
-//   umb_ruins_night, or_umbra_seen, or_viktor_ridgepath.
+//   umb_ruins_night, or_umbra_seen, or_viktor_ridgepath (umb_door, Gedanke am Vermessungsstein), or_viktor_keeper (umb_door, Viktor
+//   nach „Sunday.“), umb_lied_tavita (umb_stargazing, „Tell Tavita“), umb_silas_rows (umb_boat/umb_islet).
 //   Wissen anderer Fragmente (S14/S17) liest RK() nur als Zusatz (fehlt der Fakt, fällt die Variante weg): silas_x_key_nine,
 //   silas_x_oils_umbra_locks.
 // Neue Fakten: data/knowledge/k50.json.
@@ -201,6 +204,8 @@ scene("umb_stargazing", {
             { text: "You say nothing more to Viktor. You go down the pine path with your hands in your pockets, and on the Quad, as everyone always says, there is a lantern." },
             { show: "tavita" },
             { text: "[[tavita|The huge boy with the lantern badge]] is doing his round with a thermos and a book. He listens to the whole thing without interrupting: the window, the ridge, tomorrow night." },
+            // Rowan hat Tavita nach der Hängebrücke belogen (umb_lied_tavita, 57-arc1-rope.js): er weiß es noch
+            WH(F("umb_lied_tavita"), SAY("tavita", "\"Straight, this time.\" He doesn't say it unkindly. He only says it.")),
             SAY("tavita", "\"Thank you for telling me, bro.\" Quietly, and he means it, which somehow makes it worse. \"It's Mr. Grieve's lock. I'll tell Mr. Grieve. Go to bed.\""),
             AFF("tavita", 1, "Told him straight"),
             { flag: "umb_told_tavita" }, { flag: "viktor_cut_off" },
@@ -341,6 +346,8 @@ scene("umb_door", {
     // 1. Hinauf
     { show: "viktor" },
     { text: "Behind the observatory the pines stop and the dark starts. Viktor is sitting on the old survey stone with his rucksack between his boots, exactly where the path goes on being keep-off." },
+    // Beat G der Tour (or_viktor_ridgepath, 51-orientation-tours.js): Viktor fragte am Haupttor nach dem Kammweg
+    { when: F("or_viktor_ridgepath"), think: "Our second day, at the gate, he asked Tavita about this path. Keep-off, Tavita said. Mm, said Viktor." },
     WH(F("umb_door_pact"), SAY("viktor", "\"You came.\" As if checking a figure against a map. \"Good.\"")),
     WH(AND(NF("umb_door_pact"), F("umb_suggested_silas")), SAY("viktor", "\"You said daylight.\"")),
     WH(AND(NF("umb_door_pact"), F("umb_suggested_silas")), ME("\"I did.\"")),
@@ -474,6 +481,8 @@ scene("umb_door", {
     SAY("silas", "\"Front door.\" He holds it open. \"You came in like thieves. You can go out like guests.\""),
     { text: "Outside the night smells of pine and the sea. He locks the door again behind the three of you, and the padlock on the gate after that, and it doesn't rattle in his hands." },
     SAY("silas", "\"Go down by the observatory. The big lad's on the Quad with his lantern.\" He turns away along the fence, the other way, toward the trail. \"Sunday.\""),
+    // Beat A der Tour (or_viktor_keeper): Rowan hatte an der Arena erkannt, dass Viktor ging, wenn der Keeper auf dem Quad war
+    WH(F("or_viktor_keeper"), SAY("viktor", "\"After the clock. He's on the Quad till then.\" Under his breath, watching the lantern go. \"You had his mornings worked out at the Arena.\"")),
     { time: 50 },
     // 12. Abstieg
     { bg: "old_observatory" },
@@ -624,6 +633,14 @@ scene("umb_dmitri", {
 // ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 const SAO_HERE = (s) => { const a = STORY.ambient; return !!(a && a.at && a.at("saoirse", s) === "boat"); };
 const VIK_NETS = (s) => s.minutes >= HM(18) && s.minutes < HM(20) && !s.flags.viktor_cut_off;
+// Wer rudert nach Gull Rock (O-044 entschieden nach Bibel QUESTS q_islet: „Saoirse's dinghy … or Silas rowing for a favor“):
+//   Saoirse in UMBRA II (vormittags, wenn sie am Bootshaus ist) oder, mit seinem Angebot aus umb_locks (umb_silas_rows), Mr. Grieve
+//   im eigenen Ruderboot an einem Sonntag nach dem Aufziehen der Uhr (10:30–14:00). vars.islet_rower: "saoirse" | "silas".
+const SAO_ROW = (s) => SAO_HERE(s) && s.day >= 20 && !s.flags.islet_seen && s.minutes < HM(15);
+const SILAS_BOAT = (s) => s.day >= 20 && DOW(s) === 6 && s.minutes >= HM(10, 30) && s.minutes < HM(14) && !!s.flags.umb_silas_rows
+  && !s.flags.umb_lied_silas && !s.flags.islet_seen;
+const BY_SILAS = (s) => ((s.vars || {}).islet_rower) === "silas";
+const BY_SAO = NOT(BY_SILAS);
 scene("umb_boat", {
   background: "boathouse",
   steps: [
@@ -656,8 +673,14 @@ scene("umb_boat", {
     { end: true },
     { label: "again" },
     { text: "UMBRA II sits on her trolley at the top of the slipway, half white and half not." },
-    { when: AND(SAO_HERE, (s) => s.day >= 20, NF("islet_seen"), (s) => s.minutes < HM(15)), choice: [
-      { text: "Ask Saoirse to take you out to Gull Rock.", steps: [ME("\"Would you take me out to Gull Rock?\""), { scene: "umb_islet" }] },
+    // Mr. Grieves Angebot aus umb_locks (umb_silas_rows): sonntags nach dem Aufziehen der Uhr rudert er selbst nach Gull Rock
+    { when: SILAS_BOAT, show: "silas" },
+    { when: SILAS_BOAT, text: "At the foot of the slipway [[silas|the old keeper]] is shipping a pair of oars into a heavy tarred rowing boat, his own. He looks at the sky before he looks at you." },
+    { when: OR(SAO_ROW, SILAS_BOAT), choice: [
+      { text: "Ask Saoirse to take you out to Gull Rock.", when: SAO_ROW, steps: [ME("\"Would you take me out to Gull Rock?\""), { run: (s) => { s.vars.islet_rower = "saoirse"; } }, { scene: "umb_islet" }] },
+      { text: "\"Is there still room in the boat?\"", when: SILAS_BOAT, steps: [ME("\"Is there still room in the boat?\""),
+        SAY("silas", "\"Sea's flat.\" As if that settled it. \"Sit in the middle, lad. She's steadier for it.\""),
+        { run: (s) => { s.vars.islet_rower = "silas"; } }, { scene: "umb_islet" }] },
       { text: "Just look at the boat.", steps: [{ text: "You look at the boat. The boat, in her way, looks back." }] }
     ] },
     { time: 5 }
@@ -667,9 +690,10 @@ scene("umb_boat", {
 scene("umb_islet", {
   background: "boathouse",   // Aufbruch an der Slipanlage; goto islet wechselt nach Gull Rock
   steps: [
-    { show: "saoirse" },
-    SAY("saoirse", "\"Gull Rock.\" She is already swinging her legs over the side. \"There's nothing out there but seals and a hut, and the seals have better manners. Grab the bow.\""),
-    { when: AND(TRUST, NF("umb_islet_asked_v")), choice: [
+    { when: BY_SAO, show: "saoirse" },
+    WH(BY_SAO, SAY("saoirse", "\"Gull Rock.\" She is already swinging her legs over the side. \"There's nothing out there but seals and a hut, and the seals have better manners. Grab the bow.\"")),
+    WH(BY_SILAS, SAY("silas", "\"Gull Rock.\" He pushes off from the slip with one oar. \"I'll not talk on the way. Sound carries on flat water, and the seals don't care for it.\"")),
+    { when: AND(TRUST, NF("umb_islet_asked_v"), BY_SAO), choice: [
       { text: "\"Can Viktor come? He'd want to see the boat go.\"", steps: [ME("\"Can Viktor come?\""), { flag: "umb_islet_asked_v" },
         SAY("saoirse", "\"The quiet one with the compass?\" A slow, lazy grin. \"He can row. I'm not rowing a man who owns a compass.\""),
         { text: "Viktor, fetched from wherever Viktor goes, turns up at the slipway with wet boots and no questions. He takes the oars without being asked and rows as if he had been born doing it." },
@@ -678,6 +702,7 @@ scene("umb_islet", {
     ] },
     { goto: "islet", travel: 0 },
     { text: "A quarter of a mile of water so clear the boat seems to hang in the air over its own shadow. Then a hump of rock and salt grass, one wind-bent tree, a beach of crushed white shell." },
+    { when: BY_SILAS, text: "He rows slow and even, and keeps his word. Not one word, all the way out." },
     { text: "Seals haul out on the seaward ledges and regard you with enormous, polite eyes. From here the whole island looks small and whole: the tower, the roofs, the mountain with its cap of cloud." },
     { run: (s) => { s.flags.islet_seen = true; } },
     { text: "Up from the shell beach stands a hut of old stone with no roof to speak of. Inside: a bed frame with no bed in it, most of the plaster gone, a square of sky for a ceiling." },
@@ -692,16 +717,27 @@ scene("umb_islet", {
     WH(F("umb_islet_viktor"), LEARN("viktor_x_counted_initials")),
     { when: F("umb_islet_viktor"), text: "He stands up, and goes out, and sits on the shell beach with the seals for a while. Saoirse doesn't ask him anything, which is why he came." },
     { when: AND(F("umb_islet_viktor"), F("umb_yearbook_seen")), think: "Nine initials on a wall: the eight from the yearbook, and the man at the top of the staff page. Two strokes, for two days of weather. Then whatever came after." },
+    // Mit Mr. Grieve: er steht in der Tür der Hütte und sieht einen Atemzug zu lang auf die Initialen (Akt 1: keine Antwort)
+    { when: BY_SILAS, show: "silas" },
+    { when: BY_SILAS, text: "When you turn round, [[silas|the old keeper]] is in the doorway behind you. He looks at the wall, at the top of the block, a breath longer than anybody looks at plaster." },
     { when: NF("umb_islet_viktor"), choice: [
-      { text: "\"Who's D.O.?\"", steps: [ME("\"Saoirse. Who's D.O.?\""),
+      { text: "\"Who's D.O.?\"", when: BY_SAO, steps: [ME("\"Saoirse. Who's D.O.?\""),
         SAY("saoirse", "\"No idea. Some lot who got stuck out here waiting on weather.\" She lies back on the warm rock. \"The seals know. They're not saying.\"")] },
+      { text: "\"Who's D.O.?\"", when: BY_SILAS, steps: [ME("\"Who's D.O.?\""),
+        SAY("silas", "\"Folk who sat out a blow here, once.\" A long pause, not unfriendly. \"Not my business to say which.\"")] },
       { text: "Count the strokes again.", steps: [{ think: "Two. Two days. Nine people sat out here waiting for something, and wanted to remember exactly how long." }] }
     ] },
+    { when: BY_SILAS, text: "Then he looks at the sky, the way he does, and goes back down to the boat." },
+    { when: BY_SILAS, exit: "silas" },
     { text: "It is, of all the places on the map, the one that feels safest: sun on stone, the seals, nobody wanting anything. You stay till the tide turns." },
-    AFF("saoirse", 1, "Came out to Gull Rock"),
+    WH(BY_SAO, AFF("saoirse", 1, "Came out to Gull Rock")),
+    WH(BY_SILAS, AFF("silas", 1, "Came out to the seals and kept quiet")),
     { time: 180 },
     { goto: "boathouse", travel: 0 },
-    { text: "The dinghy grounds on the slipway with a long, soft hiss. Saoirse hops out barefoot into the shallows and pulls her up, UMBRA II and all." }
+    { when: BY_SAO, text: "The dinghy grounds on the slipway with a long, soft hiss. Saoirse hops out barefoot into the shallows and pulls her up, UMBRA II and all." },
+    { when: BY_SILAS, show: "silas" },
+    { when: BY_SILAS, text: "The rowing boat grounds on the slipway with a long, soft hiss. [[silas|The old keeper]] ships the oars and sits a moment with his hands on them, looking back at the rock." },
+    WH(BY_SILAS, SAY("silas", "\"Seals were out.\" That seems to be the whole report."))
   ]
 });
 

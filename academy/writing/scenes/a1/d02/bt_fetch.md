@@ -22,7 +22,7 @@ Um zehn vor drei holt einer der bekannten First-Years Rowan zum ersten Training 
   - Nathan: „It's ten to THREE! The BATTLE TEAM! Front row!“
   - Inya: „I'm watching how the vice-captain sequences. You can come and be quiet next to me.“
   - Magnus: „Four minutes ten from the Terraces to the Arena … The vice-captain logs every game.“
-  - Gideon: „One ought to see what one is aiming at. … The Tower has the good bench.“ Das ist eine klare Einladung.
+  - Gideon: „One ought to see what one is aiming at. … The Tower has the good bench.“ Das ist eine klare Einladung. Hat Rowan ihm an der Arena für Inya geantwortet (`or_arena_answered`), setzt er nach: "Unless you would prefer the upper tier, of course. … I understand the view is excellent."
 - Ankunft 14:58 in der Arena. Wer allein hineingeht, sieht das Training ohne Begleitung (`bt_enter`).
 - Ist Rowan in der Stadt oder in der Wildnis, holt ihn niemand. Dann verpasst er das Training.
 
