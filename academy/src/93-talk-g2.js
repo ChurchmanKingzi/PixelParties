@@ -2968,6 +2968,27 @@ TALK("tobias", "classes", [
       AFF("tobias", 1, "Paid the favor without fuss"),
       FEEL("sammy", "rowan", 1, "Sat with me at dinner"),
       NOTE("tobias", "Called in the favor you owed him from the porch game: sit with Sammy at dinner. You did.") ] }),
+    // Tobias' Gefallen aus chal_tobias (tobias_owes_favor) einlösen (O-074)
+    OPT(`"About that favor you owe me."`, { when: (s) => F("tobias_owes_favor")(s) && !F("tobias_favor_used")(s), steps: [
+      SAY("tobias", `"Go on, then." He puts his cards face down. "Nothing daft, yeah? I ain't nicking nothing for you."`),
+      { choice: [
+        OPT(`"Teach me how you count a room."`, [
+          SAY("tobias", `"Doors first. Then windows. Then the one that sticks." He nods at the classroom without looking. "Then who's sat nearest each, and who ain't paying attention."`),
+          SAY("tobias", `"Takes a week before you stop doing it on purpose. I never stopped, me."`),
+          LEARN("tobias_x_counts_exits"),
+          { flag: "tobias_favor_used" },
+          AFF("tobias", 1, "Asked me to teach him something real"),
+          NOTE("tobias", "Called in the favor he owed you: he taught you how he counts a room. Doors, windows, the one that sticks.") ]),
+        OPT(`"Teach me a left. Like Dean's."`, { when: KN("tobias_x_boxing"), steps: [
+          SAY("tobias", `"Corner by the window, eleven. Feet first, yeah? Every mug forgets the feet." He shows you once slow, then once at speed, and you never see the second one at all.`),
+          SAY("tobias", `"That's yours now. You ain't to use it on nobody what don't deserve it."`),
+          { flag: "tobias_favor_used" },
+          AFF("tobias", 1, "Wanted the left, not the gossip"),
+          NOTE("tobias", "Called in the favor he owed you: a left hook in the gym corner. Feet first.") ] }),
+        OPT(`"Keep it. You might need one off me more than I need one off you."`, [
+          SAY("tobias", `"Suit yourself." A long look, and something in it lets go a notch. "It keeps. I ain't one for forgetting, me."`),
+          AFF("tobias", 1, "Let me keep the favor in hand") ])
+      ] } ] }),
     OPT(`"You box?"`, { when: NOT(KN("tobias_x_boxing")), steps: [
       SAY("tobias", `"Did. Church club, back home." He touches the bent bridge of his nose, briefly. "This was a bloke called Dean. Good left. Better than mine."`),
       LEARN("tobias_x_boxing", "tobias_like_5"),

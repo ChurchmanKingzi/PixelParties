@@ -2317,20 +2317,34 @@ scene("tod_maisie_fix", {
 // 18:30 holt Pippa ihn ab (nur auf dem Campus): Commons Beach, Rowan fotografiert SIE mit ihrer Kamera (setzt pippa_photographed wie
 // die Fähre/Freetime). Flag pippa_gh_done, sobald er mitgeht. Abgesagt oder verpasst: kein Flag; Leser (talk_pippa_tod in
 // 93-talk-g3.js, date_pippa in 52b-mixer-dance.js) rechnen „verpasst“ aus: tod_pippa_golden_hour, nicht pippa_gh_done, Zeit vorbei.
+// „Another day“ setzt vars.pippa_gh_again/pippa_gh_put: Pippa kommt an einem der Tage 6–10 genau einmal wieder (ev_pippa_golden_hour2);
+// sagt Rowan dann wieder ab, ist es vorbei (pippa_gh_off).
 const GH_ON_CAMPUS = (s)=>{ try { const P = STORY.places; let m = P.mapOf(s.location);
   if (!m && typeof CMAP !== "undefined" && CMAP && CMAP.placeOf) m = CMAP.placeOf(s.location); return !m || P.regionOfMap(m) === "academy"; } catch (e) { return true; } };
 scene("pippa_golden_hour", {
   steps: [
     { show: "pippa" },
-    { text: "Pippa arrives at a half-run with the camera round her neck, checking the sky over her shoulder as if it might leave without her." },
-    { say: "pippa", text: "\"Six o'clock! Golden hour! You said I'm in it, and I've come to collect.\" Then, fast: \"If you've changed your mind, that's fine. Totally fine. I'll photograph a gull.\"" },
+    { when: (s)=>!((s.vars && s.vars["pippa_gh_again"]) || 0), text: "Pippa arrives at a half-run with the camera round her neck, checking the sky over her shoulder as if it might leave without her." },
+    { when: (s)=>!((s.vars && s.vars["pippa_gh_again"]) || 0), say: "pippa", text: "\"Six o'clock! Golden hour! You said I'm in it, and I've come to collect.\" Then, fast: \"If you've changed your mind, that's fine. Totally fine. I'll photograph a gull.\"" },
+    // Nachholtermin (O-073): nach „another day“ kommt sie an einem der Tage 6–10 noch genau einmal
+    { when: (s)=>((s.vars && s.vars["pippa_gh_again"]) || 0) >= 1, text: "Pippa turns up at a half-run again, camera round her neck, and stops a careful three steps away, as if you might bolt." },
+    { when: (s)=>((s.vars && s.vars["pippa_gh_again"]) || 0) >= 1, say: "pippa", text: "\"You said another day. This is another day. I checked the sky twice.\" A breath. \"Last time I'll ask. Promise. I'm not a gull.\"" },
     { choice: [
       { text: "\"Lead on.\"", steps: [ { say: "rowan", text: "\"Lead on.\"" } ] },
-      { text: "\"Can we do it another day?\"", steps: [
+      { text: "\"Can we do it another day?\"", when: (s)=>!((s.vars && s.vars["pippa_gh_again"]) || 0), steps: [
         { say: "rowan", text: "\"Can we do it another day?\"" },
         { say: "pippa", text: "\"Oh. Yes. Course.\" She looks at the sky, not at you. \"The light comes every day. It's very reliable. More reliable than me.\"" },
         AFF("pippa", -1, "Put off golden hour"),
         NOTE("pippa", "Came to collect Rowan for golden hour, as he had promised at Truth or Dare. He asked for another day."),
+        { run: (s)=>{ s.vars.pippa_gh_again = 1; s.vars.pippa_gh_put = s.day; } },
+        { time: 3 },
+        { end: true } ] },
+      { text: "\"Not today either. Sorry.\"", when: (s)=>((s.vars && s.vars["pippa_gh_again"]) || 0) >= 1, steps: [
+        { say: "rowan", text: "\"Not today either. Sorry.\"" },
+        { say: "pippa", text: "\"No. Right. That's fine.\" She lifts the camera and photographs the sky instead, very quickly. \"There. Golden hour. Got it. Nobody in it.\"" },
+        { flag: "pippa_gh_off" },
+        AFF("pippa", -1, "Put off golden hour twice"),
+        NOTE("pippa", "Came back for the golden-hour picture he had put off. He put it off again. She photographed the sky instead."),
         { time: 3 },
         { end: true } ] }
     ] },
@@ -2365,6 +2379,10 @@ scene("pippa_golden_hour", {
 });
 
 STORY.world.events.push({ id: "ev_pippa_golden_hour", scene: "pippa_golden_hour", from: "17:40", to: "18:30",
-  when: (s)=>!!s.flags["tod_pippa_golden_hour"] && !s.flags["pippa_gh_done"] && s.day === ((s.vars && s.vars["tod_day"]) || 3) + 1 && GH_ON_CAMPUS(s) });
+  when: (s)=>!!s.flags["tod_pippa_golden_hour"] && !s.flags["pippa_gh_done"] && !((s.vars && s.vars["pippa_gh_again"]) || 0) && s.day === ((s.vars && s.vars["tod_day"]) || 3) + 1 && GH_ON_CAMPUS(s) });
+// Nachholtermin nach „another day“ (O-073): einmal, Tag 6–10 (nicht am Mixer-Tag), frühestens am Tag nach der Absage
+STORY.world.events.push({ id: "ev_pippa_golden_hour2", scene: "pippa_golden_hour", from: "17:40", to: "18:30",
+  when: (s)=>!!s.flags["tod_pippa_golden_hour"] && !s.flags["pippa_gh_done"] && !s.flags["pippa_gh_off"] && ((s.vars && s.vars["pippa_gh_again"]) || 0) === 1
+    && s.day >= 6 && s.day <= 10 && s.day > ((s.vars && s.vars["pippa_gh_put"]) || 0) && GH_ON_CAMPUS(s) });
 
 })(defineWorld,defineScene);</script>

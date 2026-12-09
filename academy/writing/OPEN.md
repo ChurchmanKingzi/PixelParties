@@ -55,6 +55,3 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 
 - **O-070** [ausbau] {odalys} Mama Odalys hat noch keine Figurenakte (writing/characters/odalys/profile.md)
 - **O-072** [ausbau] {sunny_dawn, sunny_springs, sunny} Sunny-Route: Liegt das Nachtschwimmen spät (Tag 23–25), sieht Rowan in Akt 1 nur die ersten Schritte (Ereignisse hart bis Tag 25); die übrigen Schritte in Akt 2 nachlaufen lassen
-- **O-073** [ausbau] {pippa_golden_hour, pippa} Nach „Another day“ gibt es keinen Nachholtermin für die Golden Hour
-- **O-074** [ausbau] {chal_tobias, tobias} Rowan kann den Gefallen, den Tobias ihm schuldet (`tobias_owes_favor`), noch nicht einlösen; Tobias bestätigt ihn nur
-- **O-075** [ausbau] {umb_gorge, tavita} `umb_lied_tavita` hat keine Folge in Tavitas Freetime (93-talk-g6.js)
