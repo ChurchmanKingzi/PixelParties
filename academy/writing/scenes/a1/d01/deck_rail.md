@@ -3,7 +3,7 @@ id: deck_rail
 title: An der Bugreling
 day: 1
 time: 
-block: Fähre
+block: Fähre (Deck)
 strand: spine
 duty: optional
 thread: ferry-finds

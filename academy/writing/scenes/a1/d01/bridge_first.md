@@ -3,7 +3,7 @@ id: bridge_first
 title: Erster Blick ins Ruderhaus
 day: 1
 time: 
-block: Fähre
+block: Fähre (Brücke)
 strand: spine
 duty: optional
 covers: [bridge_first]

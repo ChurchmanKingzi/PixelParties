@@ -3,7 +3,7 @@ id: inya_rematch
 title: Bankspiel gegen Inya um Zimtschnecken
 day: 1
 time: 
-block: Fähre
+block: Fähre (Lounge)
 strand: spine
 duty: skippable
 covers: [inya_rematch]

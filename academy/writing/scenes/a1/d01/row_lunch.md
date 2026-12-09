@@ -3,7 +3,7 @@ id: row_lunch
 title: Mittagessen bei Mama Odalys
 day: 1
 time: "11:30"
-block: Commons
+block: Insel (Commons)
 strand: character
 duty: optional
 covers: [row_lunch]

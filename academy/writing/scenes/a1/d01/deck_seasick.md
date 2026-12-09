@@ -3,7 +3,7 @@ id: deck_seasick
 title: Seekrankheit spielen
 day: 1
 time: 
-block: Fähre
+block: Fähre (Deck)
 strand: spine
 duty: optional
 covers: [deck_seasick]

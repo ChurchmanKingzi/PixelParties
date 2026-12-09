@@ -3,7 +3,7 @@ id: georgie_game
 title: Fährspiel gegen Georgie
 day: 1
 time: 
-block: Fähre
+block: Fähre (Deck)
 strand: character
 duty: skippable
 thread: pippa-georgie

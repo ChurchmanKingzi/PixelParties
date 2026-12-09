@@ -9,7 +9,7 @@ scene("ferry_prologue", {
       text: "Salt on your lips. An engine thrumming somewhere under your shoes. You must have dozed off against the railing again."
     },
     {
-      text: "The ferry left the mainland at half past ten last night. Nine and a half hours of black water, one bench under a lifeboat, a cocoa you paid for with the last of your real money, and a string of naps that never quite counted as sleep."
+      text: "The ferry left the mainland at half past ten last night. Nine and a half hours of black water, one bench under a lifeboat, a cocoa that cost more of your real money than a cocoa should, and a string of naps that never quite counted as sleep."
     },
     {
       text: "Now the sky over the bow has gone the color of weak tea, and on the very edge of it, where the water stops, there is something that is not cloud."
@@ -79,7 +79,7 @@ scene("ferry_prologue", {
       text: "\"Nathan Whisper! War Counselors, best deck in the format, don't let anyone tell you different. You look wrecked. You a first-year too? What dorm? I'm the Commons, gray collar, I figure gray's the best color, it goes with everything.\"",
       mood: "happy"
     },
-    LEARN("nathan_deck", "nathan_x_dorm", "nathan_x_loves_gray"),
+    LEARN("nathan_deck", "nathan_x_loves_gray"),
     {
       run: (s,io)=>{ s.names = s.names || {}; if (!s.names["nathan"]) s.names["nathan"] = "Nathan Whisper"; if (io && io.popup && !s.flags["met_nathan"]) io.popup({ type: 'met', id: "nathan", name: "Nathan Whisper" }); }
     },
@@ -140,6 +140,7 @@ scene("ferry_prologue", {
     { flag: "follow_baylee" },
     { text: "You take the hand. It shakes yours the way a pump handle would, if the pump were delighted." },
     { say: "nathan", text: "\"SEVEN! That's — hold on. Hold on. Vance? Vance, R.?\"", mood: "happy" },
+    LEARN("nathan_x_dorm"),
     { text: "He lets go of your hand and stares at you with the kind of expression normally reserved for a UFO." },
     {
       say: "nathan",

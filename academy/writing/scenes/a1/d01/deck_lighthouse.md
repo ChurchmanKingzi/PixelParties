@@ -3,7 +3,7 @@ id: deck_lighthouse
 title: Der Leuchtturm am Südkliff
 day: 1
 time: 
-block: Fähre
+block: Fähre (Deck)
 strand: spine
 duty: optional
 covers: [deck_lighthouse]

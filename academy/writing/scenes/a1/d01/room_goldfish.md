@@ -3,7 +3,7 @@ id: room_goldfish
 title: Goldfischen auf dem Bett
 day: 1
 time: 
-block: Commons
+block: Insel (Commons)
 strand: character
 duty: optional
 covers: [room_goldfish]

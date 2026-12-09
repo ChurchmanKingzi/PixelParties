@@ -74,7 +74,7 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 - Tuba: Schild TUBA, jetzt in der Pförtnerloge mit Etikett PENDING; Besitzer unbekannt (`teobalt_tuba_quest`, offen).
 - Insel: Rare Hall bis Wegkreuz 212 Schritte, Quad-Diagonale 190; Sonnenstreit „Eleven degrees“ nach verlorenem Inselduell (`chal_teobalt`).
 - Placements: 2–1; schlug Cas auf Zeit (lobte dessen Kommentar), Noor (auf eine Formalie, die sie selbst nannte) oder Fiona (auf Geduld); verlor Runde 3 gegen Jun-ho („The table wobbles. My side.“, „I am not insufferable. I am appealing.“). Am Morgen mit Münze geprüft: eben. 14 Notizen von Jun-ho, alle richtig; Entschuldigung 19 Minuten, von Jun-ho gestoppt.
-- Raumdokument mit Jun-ho: elf Kommentare, neun richtig; v3 vor dem Abendessen Tag 1, v4 am Abend, v7 an Tag 2 mit Abschnitt „Sounds“ (er klickt, Jun-ho summt). Bibel: „version nine“ etwa ab Woche 2.
+- Raumdokument mit Jun-ho: Jun-ho hat es geschrieben (nur Überschriften), Teobalt gab es mit elf nummerierten Kommentaren zurück, Jun-ho übernahm neun; v3 vor dem Abendessen Tag 1, v4 am Abend, v7 an Tag 2 mit Abschnitt „Sounds“ (er klickt, Jun-ho summt). Bibel: „version nine“ etwa ab Woche 2.
 - Commons-Liste AS FOUND · PERMITTED? · BY WHOM (Plakate B2, Maisies Kabel B4, Tomis Binder B5, Laken B3); meldet nichts. Rowan ist teal (`talk_teobalt_row` / `teobalt_x_teal`), auf der Hand am Tag 6 TEAL, im Rare-Hall-Buch „ACTUALLY HERE“.
 - Club Fair: Pilars Klemmbrett „for one minute“, bis fünf, Heddas Megafon mit Quittung, Tabs. Judge Circle „for the minutes“.
 - Bonfire (Tag 5): FIRE ROTA; vier Minuten gesessen; Feuer „within four minutes“ pünktlich; tanzte mit Freddie (`teobalt_x_danced_freddie`).

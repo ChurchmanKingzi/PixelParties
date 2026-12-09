@@ -133,7 +133,7 @@ scene("ferry_mikoto", {
     { when: (s)=>!!s.flags["ship_knows_wildcard"], ...LEARN("mikoto_1", "mikoto_habit") },
     { when: (s)=>!s.flags["ship_knows_wildcard"], say: "mikoto", text: "\"Rowan. That's a nice name. It sounds like a bird. Would it be all right — would you mind if I called you Row-Row? I won't. I'll ask first. May I?\"" },
     { when: (s)=>!s.flags["ship_knows_wildcard"], ...LEARN("mikoto_1", "mikoto_habit") },
-    { when: (s)=>!s.flags["ship_knows_wildcard"], think: "It is a tree. You let it be a bird." },
+    { when: (s)=>!s.flags["ship_knows_wildcard"], think: "It's a tree. I let it be a bird." },
     { choice: [
       { text: "\"Sure. Row-Row is fine.\"", steps: [
         { say: "rowan", text: "\"Sure. Row-Row is fine.\"" },
@@ -1407,9 +1407,10 @@ scene("isle_mikoto", {
       ] }
     ] },
     { text: "The thickset boy comes out again, empty-handed, passes within a yard of you both, and picks up somebody else's trunk without breaking step." },
-    { say: "mikoto", text: "\"And there are placement duels this afternoon. On a real table, in a dome, with people. That's number one on my list of things that could go wrong. I asked when we're called and they said 'half past one, all of you at once', which is a time, which is worse.\"" },
+    { when: (s)=>!!s.flags["placement_done"], say: "mikoto", text: "\"I had mine. On a real table, in a dome, with people. I've written it on both lists, because I can't decide which one it goes on.\"" },
+    { when: (s)=>!s.flags["placement_done"], say: "mikoto", text: "\"And there are placement duels this afternoon. On a real table, in a dome, with people. That's number one on my list of things that could go wrong. I asked when we're called and they said 'half past one, all of you at once', which is a time, which is worse.\"" },
     LEARN("mikoto_x_fears_real_table"),
-    { when: (s)=>!!s.flags["placement_done"], say: "mikoto", text: "\"You've had yours. You're still walking about. That helps, actually. I'm going to look at you and think: he's still walking about.\"" },
+    { when: (s)=>!!s.flags["placement_done"], say: "mikoto", text: "\"You're still walking about too. That helps, actually. Next time there's a table, I'm going to look at you and think: he's still walking about.\"" },
     { when: (s)=>!s.flags["placement_done"], say: "rowan", text: "\"I haven't had mine either. We can both not know.\"" },
     { when: (s)=>!s.flags["placement_done"], say: "mikoto", text: "\"Oh. Oh, good. It's much better with two.\"" },
     NOTE("mikoto", "Has drawn a private line down the middle of Rare Hall 101, because his roommate rises at five."),
@@ -1441,7 +1442,7 @@ scene("isle_eberhart", {
     { when: (s)=>!s.flags["met_eberhart"], ...LEARN("eberhart_habit") },
     { when: (s)=>!s.flags["met_eberhart"], say: "eberhart", alias: "Boy with a scar", text: "\"Düsterwald. Eberhart. Rare Hall. These are not my trunks. They were in the way of the door.\"" },
     { when: (s)=>!s.flags["met_eberhart"], ...LEARN("eberhart_x_dorm") },
-    { when: (s)=>!!s.flags["met_eberhart"], say: "eberhart", text: "\"Rowan. You have a jacket now. Good. That subject is closed.\"" },
+    { when: (s)=>!!s.flags["met_eberhart"], say: "eberhart", text: "\"Vance. You have a jacket now. Good. That subject is closed.\"" },
     { when: (s)=>!!s.flags["eberhart_shuffle_owed"], say: "eberhart", text: "\"You named a time. 'On the island, this week.' We are on the island. I mention it only so that you know I have kept count.\"" },
     { when: (s)=>!!s.flags["eberhart_saw_shuffle"], say: "eberhart", text: "\"Ten minutes each day, with somebody watching. Today is a day. I do not ask whether you have begun; I say only that it is not yet evening.\"" },
     MET("eberhart", "Eberhart von Düsterwald"),
@@ -1556,8 +1557,6 @@ scene("isle_branden", {
         AFF("branden", -1, "Offered to go easy on him")
       ] }
     ] },
-    { when: (s)=>!!s.flags["placement_won"], say: "branden", text: "\"You won yours, I heard. Don't make a face about it. I'm going to win mine *louder*.\"" },
-    { when: (s)=>!!s.flags["placement_won"], ...TELL("branden", "rowan_x_placement_record") },
     { when: (s)=>!!s.flags["placement_lost"], say: "branden", text: "\"You lost yours, I heard. That's fine. You're old, you were probably tired. I'll win one for both of us.\"" },
     { when: (s)=>!!s.flags["placement_lost"], ...TELL("branden", "rowan_x_placement_record") },
     { say: "branden", text: "\"Forty-two steps along the curb. I'm going to do it backwards now. Watch. No — don't watch, it's better if you just *happen* to see.\"" },

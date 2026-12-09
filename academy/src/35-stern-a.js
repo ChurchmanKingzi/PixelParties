@@ -1690,7 +1690,6 @@ scene("isle_jessica", {
     { when: (s)=>!!s.flags["jessica_ex_known"], say: "jessica", text: "\"He is nervous. He straightens his cuffs when he is nervous. Do not tell him that I know.\"" },
     { when: (s)=>!!s.flags["jessica_ex_known"], ...LEARN("ashton_x_cuffs_nervous") },
     { when: (s)=>!s.flags["placement_done"], say: "jessica", text: "\"They call all of us at half past one, every hall at once. Do not be late. It is the only thing they will not forgive.\"" },
-    { when: (s)=>!!s.flags["placement_done"], say: "jessica", text: "\"And yours is done, and you are upright. I shall not ask the result on a lawn. Tell me when there is somewhere to sit.\"" },
     { flag: "isle_jessica_done" },
     CHAL_ASK("jessica", "Leave her to the loudspeaker."),
     { time: 5 },
@@ -1752,9 +1751,6 @@ scene("isle_ashton", {
       ] }
     ] },
     { when: (s)=>!s.flags["placement_done"], say: "ashton", text: "\"We all go in at half past one, don't we. A word of advice from a man who talks too much: look at the cards, not the faces. The faces will keep.\"" },
-    { when: (s)=>!!s.flags["placement_won"], say: "ashton", text: "\"I hear you won yours. Of course you did. I shall want it turn by turn, at supper time, with the hesitations left in.\"" },
-    { when: (s)=>!!s.flags["placement_done"] && !s.flags["placement_won"], say: "ashton", text: "\"I hear yours went against you. It will have been the room, not the cards. Rooms pass, Vance. I have lost in some excellent ones.\"" },
-    { when: (s)=>!!s.flags["placement_done"], ...TELL("ashton", "rowan_x_placement_record") },
     { say: "ashton", text: "\"Now go away, before I start performing for you instead of worrying properly. If I lose, I was unwell. If I win, do mention that you saw it.\"" },
     { flag: "isle_ashton_done" },
     CHAL_ASK("ashton", "Leave him to his line."),
@@ -1780,7 +1776,7 @@ scene("isle_victoria", {
     { when: (s)=>!s.flags["met_victoria"], ...LEARN("victoria_x_one_thing") },
     MET("victoria", "Victoria Capulet"),
     { text: "She turns it so that you can read it. A quick, round hand has written out the afternoon in ink: ROOM. BENCH (the one in the shade). LUNCH — I'll fetch you. BENCH again, if you like. 6:00 SUPPER. At the bottom, underlined: P. writes tomorrow's tonight." },
-    { say: "victoria", text: "\"My room-mate wrote it. Miss Lund. It says where I am at each hour until supper. At present it says that I am on a bench. I am on a bench. It is a very accurate card.\"" },
+    { say: "victoria", text: "\"My roommate wrote it. Miss Lund. It says where I am at each hour until supper. At present it says that I am on a bench. I am on a bench. It is a very accurate card.\"" },
     LEARN("victoria_5", "victoria_x_roommate_pippa"),
     { when: (s)=>!!s.flags["victoria_said_sister"], say: "victoria", text: "\"You will remember that the part after the pier was blank. It is not blank now.\"" },
     { choice: [
@@ -1791,7 +1787,7 @@ scene("isle_victoria", {
         LEARN("victoria_10"),
         FEEL("victoria", "pippa", 2, "Asked what she would like on her card"),
         AFF("victoria", 2, "Asked what she chose"),
-        NOTE("victoria", "Her room-mate writes her day on a card, and asked what she would like on it. She chose a bench in the shade.")
+        NOTE("victoria", "Her roommate writes her day on a card, and asked what she would like on it. She chose a bench in the shade.")
       ] },
       { text: "\"What happens when the card runs out?\"", steps: [
         { say: "rowan", text: "\"What happens when the card runs out?\"" },
@@ -1799,7 +1795,7 @@ scene("isle_victoria", {
         { say: "victoria", text: "\"I read that one first, and then I began at the top.\"" },
         LEARN("victoria_fear"),
         AFF("victoria", 1, "Asked the right worry"),
-        NOTE("victoria", "Her room-mate writes her day on a card. The best line on it is the one that promises tomorrow's.")
+        NOTE("victoria", "Her roommate writes her day on a card. The best line on it is the one that promises tomorrow's.")
       ] },
       { text: "\"Is it as good as the bench on the ferry?\"", hint: "From the ferry", when: (s)=>!!s.flags["isle_victoria_knew"], steps: [
         { say: "rowan", text: "\"Is it as good as the bench on the ferry?\"" },
@@ -1843,7 +1839,7 @@ scene("isle_cas", {
     MET("cas", "Caspian \"Cas\" Abernathy"),
     { say: "cas", text: "\"It's been a lively first day here on the Quad. We've had a trunk go down the Rare Hall steps unaccompanied, we've had a gentleman bow to the wrong statue, and the fountain, I'm told, is in the form of its life.\"" },
     { when: (s)=>!!s.flags["chat_cas_3"], say: "cas", text: "\"And an update for you: Okonjo, R. has been found. He was the catering. He has unpacked forty jars of spice and one shirt, and I have described every jar.\"" },
-    { when: (s)=>!s.flags["chat_cas_3"], say: "cas", text: "\"My room-mate, meanwhile, has unpacked forty jars of spice and one shirt. I've been describing it from the doorway. He has started holding the jars up to the light for me.\"" },
+    { when: (s)=>!s.flags["chat_cas_3"], say: "cas", text: "\"My roommate, meanwhile, has unpacked forty jars of spice and one shirt. I've been describing it from the doorway. He has started holding the jars up to the light for me.\"" },
     LEARN("rafa_3"),
     { choice: [
       { text: "\"And he doesn't mind? The describing?\"", steps: [
@@ -1854,7 +1850,7 @@ scene("isle_cas", {
         LEARN("cas_7"),
         FEEL("cas", "rafa", 1, "Said he did not mind the commentary"),
         AFF("cas", 2, "Asked how it really went"),
-        NOTE("cas", "Asked his room-mate, without the broadcast voice, whether he minded the commentary. He does not.")
+        NOTE("cas", "Asked his roommate, without the broadcast voice, whether he minded the commentary. He does not.")
       ] },
       { text: "\"Do you ever have to play one instead of calling it?\"", steps: [
         { say: "rowan", text: "\"Do you ever have to play one instead of calling it?\"" },

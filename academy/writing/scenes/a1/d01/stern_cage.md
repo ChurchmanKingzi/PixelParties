@@ -3,7 +3,7 @@ id: stern_cage
 title: Der Gepäckkäfig am Heck
 day: 1
 time: 
-block: Fähre
+block: Fähre (Heck)
 strand: spine
 duty: optional
 covers: [stern_cage]

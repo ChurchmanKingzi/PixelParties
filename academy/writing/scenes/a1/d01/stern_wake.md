@@ -3,7 +3,7 @@ id: stern_wake
 title: Am Kielwasser – Pippas Objektivdeckel
 day: 1
 time: 
-block: Fähre
+block: Fähre (Heck)
 strand: spine
 duty: optional
 thread: ferry-finds

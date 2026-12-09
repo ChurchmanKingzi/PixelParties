@@ -3,7 +3,7 @@ id: room_letter
 title: Tante Dees Brief
 day: 1
 time: 
-block: Commons
+block: Insel (Commons)
 strand: character
 duty: optional
 covers: [room_letter]

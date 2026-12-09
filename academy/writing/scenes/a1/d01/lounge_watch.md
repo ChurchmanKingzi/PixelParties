@@ -3,7 +3,7 @@ id: lounge_watch
 title: Gideon gegen den Deckmatrosen
 day: 1
 time: 
-block: Fähre
+block: Fähre (Lounge)
 strand: spine
 duty: optional
 thread: ferry-table

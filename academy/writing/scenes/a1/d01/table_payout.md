@@ -3,7 +3,7 @@ id: table_payout
 title: Tomi zahlt die Wetten aus
 day: 1
 time: 
-block: Fähre
+block: Fähre (Lounge)
 strand: spine
 duty: branch
 thread: ferry-table

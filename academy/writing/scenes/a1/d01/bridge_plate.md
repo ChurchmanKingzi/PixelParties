@@ -3,7 +3,7 @@ id: bridge_plate
 title: Das Schild am Ruderhaus – Second Chance
 day: 1
 time: 
-block: Fähre
+block: Fähre (Brücke)
 strand: spine
 duty: optional
 covers: [bridge_plate]

@@ -3,7 +3,7 @@ id: bridge_chart
 title: Die Seekarte auf dem Kartentisch
 day: 1
 time: 
-block: Fähre
+block: Fähre (Brücke)
 strand: spine
 duty: optional
 covers: [bridge_chart]

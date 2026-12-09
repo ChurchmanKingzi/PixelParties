@@ -3,7 +3,7 @@ id: table_settle
 title: Der Behelfstisch an der Kombüse
 day: 1
 time: 
-block: Fähre
+block: Fähre (Lounge)
 strand: spine
 duty: branch
 thread: ferry-table

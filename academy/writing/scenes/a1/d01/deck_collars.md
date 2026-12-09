@@ -3,7 +3,7 @@ id: deck_collars
 title: Kragen zählen auf dem Vordeck
 day: 1
 time: 
-block: Fähre
+block: Fähre (Deck)
 strand: spine
 duty: optional
 covers: [deck_collars]

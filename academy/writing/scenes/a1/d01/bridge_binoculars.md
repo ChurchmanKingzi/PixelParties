@@ -3,7 +3,7 @@ id: bridge_binoculars
 title: Durchs Fernglas – sieben Dächer
 day: 1
 time: 
-block: Fähre
+block: Fähre (Brücke)
 strand: spine
 duty: optional
 covers: [bridge_binoculars]

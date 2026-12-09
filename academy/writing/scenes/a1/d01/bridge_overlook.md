@@ -3,7 +3,7 @@ id: bridge_overlook
 title: Von der Brückennock über das Schiff
 day: 1
 time: 
-block: Fähre
+block: Fähre (Brücke)
 strand: spine
 duty: optional
 covers: [bridge_overlook]

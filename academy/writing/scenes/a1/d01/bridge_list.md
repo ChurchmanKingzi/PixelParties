@@ -3,7 +3,7 @@ id: bridge_list
 title: Die Passagierliste am Ruderhaus
 day: 1
 time: 
-block: Fähre
+block: Fähre (Brücke)
 strand: spine
 duty: optional
 thread: wildcard

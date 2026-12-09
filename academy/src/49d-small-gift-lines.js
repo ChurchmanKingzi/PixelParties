@@ -200,7 +200,7 @@ STORY.smallGift.lines["eloise"] = {
   thing: ["\"I saw this and it was your color. I don't know what your color is yet.\" She tilts her head. \"This, I think.\""]
 };
 STORY.smallGift.lines["noor"] = {
-  card:  ["\"To be precise — I have one more copy than I need.\" She hands it over. \"Now you have exactly one.\"",
+  card:  ["\"I have one more copy than I need.\" She hands it over. \"Now you have exactly one.\"",
          "\"I have a spare copy. Giving it to you breaks no rule I know of.\" A dry look. \"I know most of them.\""],
   coins: ["\"These are yours. There is no condition attached; I checked my own wording.\""],
   thing: ["\"I bought this for you. I have decided the matter is settled.\""]

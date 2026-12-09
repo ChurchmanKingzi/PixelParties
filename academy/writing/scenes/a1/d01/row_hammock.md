@@ -3,7 +3,7 @@ id: row_hammock
 title: Zwanzig Minuten in der Hängematte
 day: 1
 time: 
-block: Commons
+block: Insel (Commons)
 strand: character
 duty: optional
 covers: [row_hammock]

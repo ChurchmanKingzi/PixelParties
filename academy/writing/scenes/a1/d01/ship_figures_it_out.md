@@ -3,7 +3,7 @@ id: ship_figures_it_out
 title: Das Schiff rechnet es aus
 day: 1
 time: "09:45"
-block: Fähre
+block: Fähre (Deck)
 strand: spine
 duty: branch
 thread: wildcard

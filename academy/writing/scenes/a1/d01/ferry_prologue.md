@@ -3,7 +3,7 @@ id: ferry_prologue
 title: Prolog auf dem Vordeck – Nathan und Baylee
 day: 1
 time: "08:00"
-block: Fähre
+block: Fähre (Deck)
 strand: spine
 duty: mandatory
 thread: wildcard

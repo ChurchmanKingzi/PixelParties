@@ -3,7 +3,7 @@ id: meet_odalys
 title: Mama Odalys in ihrer Küche (Tag 1)
 day: 1
 time: "11:00"
-block: Commons
+block: Insel (Commons)
 strand: character
 duty: optional
 covers: [isle_odalys, chal_odalys]

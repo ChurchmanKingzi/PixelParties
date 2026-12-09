@@ -3,7 +3,7 @@ id: lounge_galley
 title: An der Kombüsenluke
 day: 1
 time: 
-block: Fähre
+block: Fähre (Lounge)
 strand: spine
 duty: optional
 covers: [lounge_galley]
