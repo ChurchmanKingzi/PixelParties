@@ -45,6 +45,7 @@ R.FREYA_GAP = FREYA_GAP;
 // Schläft Rowan aktuell mit Freya? (b) oben
 R.freyaNow = (s) => { const f = s.flags || {}, v = s.vars || {};
   if (!f.freya_slept) return false;
+  if (f.freya_ended && (v.freya_night_day == null || v.freya_night_day <= (v.freya_ended_day || 0))) return false;   // Rowan hat es beendet (41-freya-evenings.js)
   if (v.freya_night_day == null) return true;
   return s.day - v.freya_night_day < FREYA_GAP; };
 // Darf eine späte Route jetzt noch entstehen? (a) und (b) oben
