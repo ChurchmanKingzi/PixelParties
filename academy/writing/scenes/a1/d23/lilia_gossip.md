@@ -14,10 +14,11 @@ status: neu
 # Die Insel redet über Lilia
 
 ## Kurzfassung
-Am Morgen nach der Rekrutierung redet die Insel von nichts anderem; Tomis Fassung ist an drei Stellen falsch.
+Am Morgen nach der Rekrutierung redet die Insel von nichts anderem; Tomis Fassung ist an drei Stellen falsch. Daneben sendet Cas die Geschichte als Reportage für ein Publikum von einer: Marit, die sie als Tragödie nimmt.
 
 ## Festgelegt
 - Läuft am Morgen nach `lilia_recruit`.
+- Cas (unbekannt als „Boy with a microphone“) erzählt den Auftritt der Kapitänin zu Fuß, „I'd have given a year of my life to call that live.“; Marit „ALAS! She walked right past the Little Theater!“, normal: er hat es seit dem Frühstück viermal getan, „still all true“ (Spielgestalter 9.12.2026: Cas sichtbar neben Marit, Tage 18–26).
 
 ## Ton
 Komik, Klatsch.

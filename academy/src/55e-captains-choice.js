@@ -262,6 +262,10 @@ scene("lilia_gossip", { background: "@view", steps: [
       SAY("tomi", "\"Closed the book.\" Sadly. \"Everybody's on yes. You can't run a book where everybody's on yes. That's just a list.\"")
     ])
   ] },
+  // Cas und Marit (Spielgestalter 9.12.2026, Bibel HOSTS.marit.victims: Cas ist der, der am häufigsten neben Marit steht)
+  N("A few yards off, [[cas|a boy with a microphone clipped to his collar]] is giving the same story as a broadcast, to an audience of one. Marit is taking it as a tragedy."),
+  SAY("cas", "\"And the captain walks in, folks. On foot. No cart, no jacket. She asks her question, and she's gone.\" A beat. \"I'd have given a year of my life to call that live.\"", { alias: "Boy with a microphone" }),
+  SAY("marit", "\"**ALAS!** She walked *right past* the Little Theater!\" Ordinary: \"He's done it four times since breakfast. It gets better every time, and it's still all true.\""),
   { time: 10 }
 ] });
 
