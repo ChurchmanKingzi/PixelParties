@@ -81,7 +81,7 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
-- `met_livvie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !((met_livvie&&livvie_fed)) › wenn !(met_livvie)]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); Freetime livvie [wenn !s.flags["met_" + id]]; +4
+- `met_livvie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); Freetime livvie [wenn !s.flags["met_" + id]]; +4
 - `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
 - `table_resolved` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +3
 - `met_inya` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › Option „"Then I'll play her, the way you said."“ ›…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn table_resolved]; +14
@@ -108,7 +108,7 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
   - „"Ten a side. Go on."“ (nur wenn (s.coins||0)>=10 && !flag_livvie_played) → +flag_livvie_played
   - „"Questions first, if the clipboard can spare you."“ (nur wenn !chat_livvie_done)
   - „"Another time."“
-- `post_livvie` Auswahl
+- `post_livvie` Auswahl [über ferry_livvie › Option „"Ten a side. Go on."“ › wenn (s.coins||0)>=10 && !flag_livvie…]
   - „"Why build a deck that gives everything away?"“ → Rowan erfährt livvie_8 („Her deck works by handing her own cards to the opponent, and she says giving things away …“)
   - „"Same again some time?"“
 - `chat_livvie` Auswahl [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && !chat_livv…]
@@ -155,13 +155,13 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
   - „"Then you've time for a question."“ (nur wenn !chat_livvie_done)
   - „Challenge Livvie to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „"I'll leave you to check it again."“
-- `chal_livvie` Auswahl [wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes…]
+- `chal_livvie` Auswahl [über isle_livvie › wenn nicht isle_livvie_done › Option „Challenge Livvie to a duel.“ › w…]
   - „"Ten and the sleeves. Deal."“ (nur wenn { const k = w && w.stake; if (!k) return true; if (k.coins && (s.coins || 0) < k.coins) return false; if (k.card && !OW…)
   - „"Just the ten, then."“
-- `chal_livvie` Auswahl [wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes…]
+- `chal_livvie` Auswahl [über isle_livvie › wenn nicht isle_livvie_done › Option „Challenge Livvie to a duel.“ › w…]
   - „"Ten a side. Go on."“ (nur wenn { const k = w && w.stake; if (!k) return true; if (k.coins && (s.coins || 0) < k.coins) return false; if (k.card && !OW…)
   - „"Not for money. Not today."“
-- `chal_livvie` Auswahl [wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes…]
+- `chal_livvie` Auswahl [über isle_livvie › wenn nicht isle_livvie_done › Option „Challenge Livvie to a duel.“ › w…]
   - „"Ten a side. Go on."“ (nur wenn { const k = w && w.stake; if (!k) return true; if (k.coins && (s.coins || 0) < k.coins) return false; if (k.card && !OW…)
   - „"Make that double!"“ (nur wenn WAGER_EV(a, s) && WAGER_EV(b, s))
   - „"Twenty a side?"“ (nur wenn (s.coins || 0) >= n)
@@ -182,8 +182,6 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
 - Notiz livvie: „Trades, runs lists, plays for ten a side. Counted every cinnamon roll sold on the ferry a…“ — wenn nicht met_livvie (`ferry_livvie`)
 - Affection livvie +2 (Knew her deck) (`mutter_livvie`)
 - kennt Deck von livvie (`mutter_livvie`)
-- kennt Deck von livvie (`post_livvie`)
-- Affection livvie +1 (Talked it through) (`post_livvie`)
 - +chat_livvie_done — wenn chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && !chat_livvie_done (`chat_livvie`)
 - Rowan erfährt livvie_x_dorm („She lives in Bungalow 3 in the Commons, with Inya and Rana.“) — wenn nicht isle_livvie_done (`isle_livvie`)
 - livvie erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) — wenn nicht isle_livvie_done › wenn nicht met_livvie (`isle_livvie`)
@@ -192,20 +190,6 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
 - Rowan erfährt livvie_x_budget_week („She has costed a week on the island to the coin.“) — wenn nicht isle_livvie_done (`isle_livvie`)
 - +isle_livvie_done — wenn nicht isle_livvie_done (`isle_livvie`)
 - Notiz livvie: „Found out the Commons meals are free: a week now costs her seventy Smug Coins, not ninety.“ — wenn nicht isle_livvie_done (`isle_livvie`)
-- Rowan erfährt livvie_x_money_column („She plays only for ten a side, never for money people have not got, and writes every game…“) — wenn nicht !!s.flags[P + "_done"] › wenn (s.coins || 0) < 10 (`chal_livvie`)
-- Rowan erfährt livvie_x_money_column („She plays only for ten a side, never for money people have not got, and writes every game…“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 (`chal_livvie`)
-- +wager_isle_livvie_won — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
-- +wager_isle_livvie_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
-- +livvie_owes_sleeves — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
-- Notiz livvie: „Lost a game to you on her step: owes you a set of sleeves for your deck, free, as adverti…“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
-- Affection livvie +1 (Paid fair) — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
-- Notiz livvie: „Played you for ten a side on her step before the placements, and paid up.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
-- Rowan erfährt livvie_x_budget_week („She has costed a week on the island to the coin.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
-- +wager_isle_livvie_lost — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
-- Affection livvie +1 (Paid without fuss) — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
-- Notiz livvie: „Played you for ten a side on her step before the placements, and won.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
-- +chal_livvie_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
-- +chal_livvie_no — wenn !!s.flags[P + "_done"] (`chal_livvie`)
 
 **Figuren (Anzahl Redezeilen):** livvie (130), baylee (1), nathan (1)
 

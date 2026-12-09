@@ -99,7 +99,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | classes | 3, 5 | `Grund` | 20 | 3 | 0 | **0** | 2 Fakten |
 | club_fair | 3–4 | `Grund` | 18 | 3 | 0 | **0** | 1 Fakten |
 | bonfire | 5–6 | `Grund` | 18 | 3 | 0 | **0** | 1 Fakten |
-| town | 6–7 | `Grund` | 24 | 7 | 0 | **0** | 6 Fakten |
+| town | 6–7 | `Grund` | 24 | 7 | 0 | **0** | 5 Fakten |
 | beach | 7 | `Grund` | 21 | 5 | 0 | **0** | 4 Fakten |
 | week2 | ab 8 | `Grund` | 22 | 6 | 0 | 1 | 4 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 1 | 0 | 0 | **0** | 1 Fakten |

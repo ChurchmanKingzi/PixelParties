@@ -358,7 +358,7 @@ scene("talk_freya_evening1", {
         ] } ] },
       { text: "\"Should you be drinking that on the first night?\"", steps: [
         ME("\"Should you be drinking that on the first night?\""),
-        T("freya", "\"Should you be asking?\" Level, and one degree cooler. \"I have a mother, Vance. She stayed at home. That is where I like her.\""),
+        T("freya", "\"Should you be asking?\" Level, and one degree cooler. \"I have a mother, Vance. She lives a long way from here. That is where I like her.\""),
         { text: "She drinks, rather pointedly, and looks at the porches instead of at you." },
         LEARN("freya_dislike_1"),
         AFF("freya", -1, "Moralized about her glass") ] },
@@ -2358,7 +2358,7 @@ scene("talk_inya_classes", {
         ] } ] },
       { text: "\"Club Fair this afternoon?\"", when: (s) => s.day === 3, steps: [
         ME("\"Club Fair this afternoon?\""),
-        T("inya", "\"Half two. Demonstration games on the fountain steps at half three.\" Instantly. \"I'm going for the demonstrations. Clubs second.\""),
+        T("inya", "\"Two-thirty. Demonstration games on the fountain steps at three-thirty.\" Instantly. \"I'm going for the demonstrations. Clubs second.\""),
         { choice: [
           { text: "\"You'll have them all in awe. Everyone says you're the best first-year here.\"", steps: [
             ME("\"You'll have them all in awe. Everyone says you're the best first-year here.\""),
@@ -2417,12 +2417,13 @@ scene("talk_inya_club_fair", {
         T("inya", "\"There's a second-year who plays storm clouds. I beat him twice.\" Satisfied. \"He asked for a rematch. I liked him at once. I'll beat him again on Thursday.\""),
         LEARN("inya_like_1"),
         { choice: [
-          { text: "\"Storm clouds? Your grandfather would know that deck inside out, I bet.\"", steps: [
-            ME("\"Storm clouds? Your grandfather would know that deck inside out, I bet.\""),
-            T("inya", "\"He would.\" Short. \"I don't ask him.\""),
-            { text: "The rabbit charm on her deck box gets turned the other way, so it faces the wall." },
-            LEARN("inya_dislike_2"),
-            AFF("inya", -1, "Brought up my grandfather") ] },
+          { text: "\"Storm clouds? Is that hard to beat?\"", steps: [
+            ME("\"Storm clouds? Is that hard to beat?\""),
+            T("inya", "\"Not if you count to four.\" She doesn't explain.") ] },
+          { text: "\"Storm clouds? I'll play him for you, save you the trouble.\"", steps: [
+            ME("\"Storm clouds? I'll play him for you, save you the trouble.\""),
+            T("inya", "\"No.\" Flat. \"He asked me. Get your own second-year.\""),
+            AFF("inya", -1, "Tried to take my rematch") ] },
           { text: "\"Thursday, then. I'll come and watch.\"", steps: [
             ME("\"Thursday, then. I'll come and watch.\""),
             T("inya", "\"Bring a chair. It won't take long, but you'll want to be comfortable.\"") ] }
@@ -2491,7 +2492,7 @@ scene("talk_inya_town", {
     ] },
     { when: (s) => !s.flags["livvie_town_rare"] && s.day === 6, say: "inya", text: "\"Livvie came down on the same cart as me with one rare in a hard case and nothing else. She's selling it. She won't say for how much.\" A beat. \"So it's a lot.\"" },
     Object.assign(LEARN("livvie_x_sells_rare"), { when: (s) => !s.flags["livvie_town_rare"] && s.day === 6 }),
-    { when: (s) => s.day === 7, say: "inya", text: "\"Beach Day this afternoon. Volleyball at half two. Commons against everybody.\" A short look at your hands. \"Bring them.\"" },
+    { when: (s) => s.day === 7, say: "inya", text: "\"Beach Day this afternoon. Volleyball at two-thirty. Commons against everybody.\" A short look at your hands. \"Bring them.\"" },
     { jump: "end" },
     { label: "market" },
     { text: "Under the lanterns of the Night Market, Inya has a plush rabbit tucked under one arm like a prisoner." },
@@ -2545,7 +2546,7 @@ scene("talk_inya_beach", {
     ...POOL("inya", P_INYA),
     { end: true },
     { label: "pre" },
-    T("inya", "\"Beach Day. Volleyball at half two. The Commons against everybody.\" She is already counting on her fingers. \"We're short. Be at the net, east end of the cove. Bring hands.\""),
+    T("inya", "\"Beach Day. Volleyball at two-thirty. The Commons against everybody.\" She is already counting on her fingers. \"We're short. Be at the net, east end of the cove. Bring hands.\""),
     { time: 2 },
     { end: true },
     { label: "vb" },
@@ -3024,7 +3025,7 @@ scene("talk_livvie_club_fair", {
         AFF("livvie", 1, "Asked why") ] },
       { text: "\"Anything paid at the bonfire?\"", when: (s) => s.day <= 5, steps: [
         ME("\"Anything paid at the bonfire?\""),
-        T("livvie", "\"Mama needs grill hands from six on Friday. Skewers, not coins.\" A pause. \"Skewers are credits you can eat.\"") ] }
+        T("livvie", "\"Mama needs grill hands from six on Friday. Skewers, not coins.\" A pause. \"Skewers are wages you can eat.\"") ] }
     ] },
     ...OUT("livvie", "club_fair"),
     ...POOL("livvie", P_LIVVIE)
@@ -3483,7 +3484,7 @@ scene("talk_rana_classes", {
         T("rana", "\"'Same as last year, Marika.'\" A very good impression of a whistle being put away. \"Like it was a compliment. Maybe it was. She's hard to read.\"") ] },
       { text: "\"Club Fair this afternoon.\"", when: (s) => s.day === 3, steps: [
         ME("\"Club Fair this afternoon.\""),
-        T("rana", "\"Half two. Demonstrations on the fountain steps at half three.\" A pause. \"I'll watch those. The stalls can have the rest of you.\"") ] },
+        T("rana", "\"Two-thirty. Demonstrations on the fountain steps at three-thirty.\" A pause. \"I'll watch those. The stalls can have the rest of you.\"") ] },
       { text: "\"Bonfire tonight.\"", when: (s) => s.day === 5, steps: [
         ME("\"Bonfire tonight.\""),
         T("rana", "\"Mama will make me go.\" Flat. \"Mama makes everybody go.\"") ] }
@@ -4050,7 +4051,7 @@ scene("talk_maisie_club_fair", {
     { when: AT_FAIR, text: "At the stall of The Top Deck, the campus stream, a projector has died, and Maisie is elbow-deep in it." },
     MA((s) => AT_FAIR(s) ? "\"Their projector packed up ten minutes into the fair, so I'm Top Deck now, apparently. If I fix it I get a crew badge.\" A clank. \"I'm fixing it.\""
       : "\"The Top Deck's projector packed up ten minutes into the fair, so I was Top Deck for the afternoon, apparently. Fixed it, an' all. Crew badge.\""),
-    MA("\"Joined the AV crew and the stage lights an' all. The stage has got a dimmer board older than me mam. I'm in love.\""),
+    MA("\"Joined the AV crew and the stage lights an' all. The stage has got a dimmer board older than me mum. I'm in love.\""),
     LEARN("maisie_x_clubs"),
     { choice: [
       { text: "\"Hold anything for you?\"", when: AT_FAIR, steps: [
@@ -4266,7 +4267,8 @@ scene("talk_fiona_post_placement", {
       { text: "\"Why the parasol?\"", steps: [
         ME("\"Why the parasol?\""),
         T("fiona", "\"I burn. It is very undignified. A pale girl in black, peeling like a gull.\""), LEARN("fiona_dislike_5"),
-        T("fiona", "\"I have already sent my mother a postcard. 'Arrived. Sunny. Regrettable.'\" The corner of her mouth moves. \"She will frame it.\""),
+        T("fiona", "\"I have already sent my mother a postcard. 'Arrived. Sunny. Regrettable.'\" The corner of her mouth moves. \"She will frame it.\"", { when: (s) => !KNOWS(s, "fiona_x_postcard_home") }),
+        T("fiona", "\"You have heard about the postcard.\" A slow blink. \"I have since sent a second: 'Parasol holding.' She will frame that too.\"", { when: (s) => KNOWS(s, "fiona_x_postcard_home") }),
         LEARN("fiona_x_postcard_home") ] },
       { text: "\"Do you always sit next to ash?\"", steps: [
         ME("\"Do you always sit next to ash?\""),
@@ -4677,7 +4679,9 @@ scene("talk_fiona_week2", {
     { when: (s) => s.day === 8 && s.minutes < 465, jump: "pre" },
     T("fiona", "\"The weekly sheet. I have moved fourteen places, which is the distance from the back pew to the front.\""),
     LEARN("fiona_x_week1_rise"),
-    T("fiona", "\"And somebody keeps leaving flowers on our porch. Unsigned. From the Tower planters, I think.\" A pause. \"Maisie puts them in a jar. I am going to find out who.\""),
+    T("fiona", "\"And somebody keeps leaving flowers on our porch. Unsigned. From the Tower planters, I think.\" A pause. \"Maisie puts them in a jar. I am going to find out who.\"", { when: (s) => !KNOWS(s, "fiona_x_porch_flowers") }),
+    T("fiona", "\"The flowers still come. Unsigned, from the Tower planters.\" A pause. \"Maisie has run out of jars. I have not run out of patience.\"", { when: (s) => KNOWS(s, "fiona_x_porch_flowers") && !KNOWS(s, "tobias_x_knows_flowers") }),
+    T("fiona", "\"The flowers still come. Mr. Crowe still passes.\" A pause. \"I have decided to let him.\"", { when: (s) => KNOWS(s, "tobias_x_knows_flowers") }),
     LEARN("fiona_x_porch_flowers"),
     T("fiona", "\"They are alive, which is the trouble. Half the boys in this year seem to think I want things that are alive.\" Plainly more irritated than flattered. \"If one of them had the sense to leave dead ones, I would keep those.\""),
     LEARN("fiona_2", "fiona_like_8"),
@@ -4687,7 +4691,8 @@ scene("talk_fiona_week2", {
         T("fiona", "\"Maisie puts them in a jar.\" A slow blink. \"They are dying now, so I have come round to them.\"") ] },
       { text: "\"Who do you think it is?\"", steps: [
         ME("\"Who do you think it is?\""),
-        T("fiona", "\"Somebody who owns secateurs and no sense.\" Low. \"It narrows it down less than you would think.\"") ] },
+        T("fiona", "\"Somebody who owns secateurs and no sense.\" Low. \"It narrows it down less than you would think.\"", { when: (s) => !KNOWS(s, "tobias_x_knows_flowers") }),
+        T("fiona", "\"Mr. Crowe passed.\" Low. \"A pass is an answer with its coat on. I am waiting for him to take it off.\"", { when: (s) => KNOWS(s, "tobias_x_knows_flowers") }) ] },
       { text: "\"Maybe they just think you're pretty. Can't blame them.\"", steps: [
         ME("\"Maybe they just think you're pretty. Can't blame them.\""),
         T("fiona", "\"They don't think. They look.\" Low and even. \"Looking is not the same as speaking, Rowan Vance. You would be surprised how few of them know the difference.\""),

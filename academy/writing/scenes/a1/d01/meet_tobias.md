@@ -64,20 +64,20 @@ Wortkarg, trocken, aufmerksam; Tobias' Würde und Stolz tragen die Szene, die le
   - „Sit down.“ (nur wenn !chat_tobias_ferry_done)
   - „"Anybody else leave their silver lying about?"“ (nur wenn chat_tobias_ferry_done) → Rowan erfährt tobias_x_minds_lost_property („He keeps an eye on things people leave lying about and coughs when the owner walks past.“)
   - „"Another time."“
-- `chat_tobias_ferry` Auswahl [wenn !(chat_tobias_ferry_1 && chat_tobias_ferry_2) || (chat_sammy_ferry_3 && !chat_tobias…]
+- `chat_tobias_ferry` Auswahl [über ferry_tobias › wenn nicht met_tobias › wenn !(chat_tobias_ferry_1 && chat_tobias_fer…]
   - „"Do you still box?"“ → Rowan erfährt tobias_like_5 („Boxing, done properly“); Affection tobias +2 (Asked about the boxing)
   - „"What happened the second time?"“ → Rowan erfährt tobias_like_1 („Straight dealing“); Affection tobias +1 (Took no for an answer)
-- `chat_tobias_ferry` Auswahl [wenn !(chat_tobias_ferry_1 && chat_tobias_ferry_2) || (chat_sammy_ferry_3 && !chat_tobias…]
+- `chat_tobias_ferry` Auswahl [über ferry_tobias › wenn nicht met_tobias › wenn !(chat_tobias_ferry_1 && chat_tobias_fer…]
   - „"I've heard of mills."“
   - „"What's it like?"“
-- `chat_tobias_ferry` Auswahl [wenn !(chat_tobias_ferry_1 && chat_tobias_ferry_2) || (chat_sammy_ferry_3 && !chat_tobias…]
+- `chat_tobias_ferry` Auswahl [über ferry_tobias › wenn nicht met_tobias › wenn !(chat_tobias_ferry_1 && chat_tobias_fer…]
   - „"Is it a good holdall?"“ → Affection tobias +2 (No pity, one joke)
   - „"Then this had better not go wrong."“ → Affection tobias +1 (Took it seriously)
   - „"That's grim. I'm really sorry."“ → Affection tobias -1 (Pitied him)
-- `chat_tobias_ferry` Auswahl [wenn !(chat_tobias_ferry_1 && chat_tobias_ferry_2) || (chat_sammy_ferry_3 && !chat_tobias…]
+- `chat_tobias_ferry` Auswahl [über ferry_tobias › wenn nicht met_tobias › wenn !(chat_tobias_ferry_1 && chat_tobias_fer…]
   - „"You should tell him that."“
   - „"He thinks you're terrifying."“
-- `chat_tobias_ferry` Auswahl [wenn !(chat_tobias_ferry_1 && chat_tobias_ferry_2) || (chat_sammy_ferry_3 && !chat_tobias…]
+- `chat_tobias_ferry` Auswahl [über ferry_tobias › wenn nicht met_tobias › wenn !(chat_tobias_ferry_1 && chat_tobias_fer…]
   - „"The nose. Do I ask?"“ (nur wenn !chat_tobias_ferry_1) → Rowan erfährt tobias_x_nose_broken_twice („His nose has been broken twice: once fairly, in a boxing ring, and once not in a ring.“), tobias_x_church_boxing („He learned to box at a church boxing club.“); Notiz tobias: „His nose has been broken twice; he learn…
   - „"Where's the accent from? I can't place it."“ (nur wenn !chat_tobias_ferry_2) → Rowan erfährt tobias_x_from_saltgate („He comes from Saltgate, a wet brick mill town nobody has heard of.“); +tobias_said_saltgate; tobias erfährt von Rowan rowan_x_aunt_dee („He was raised by his Aunt Dee above her laundromat.“); +tobias_knows_laundromat; Ro…
   - „"The boy in the black coat says you looked at him and he checked his pockets."“ (nur wenn chat_sammy_ferry_3 && !chat_tobias_ferry_3) → Rowan erfährt tobias_1 („He has a way of looking a room over that makes people check their pockets.“); Rowan erfährt tobias_x_respects_sammy („He thinks Sammy, skint and spending all he had on turning up as somebody, is the bravest …“); Haltung tobias→sammy +…
@@ -96,7 +96,7 @@ Wortkarg, trocken, aufmerksam; Tobias' Würde und Stolz tragen die Szene, die le
 - Haltung tobias→nathan -1 (Gawped at his broken nose) — wenn nicht met_tobias › wenn follow_nathan (`ferry_tobias`)
 - Haltung tobias→baylee +1 (Apologized for Nathan) — wenn nicht met_tobias › wenn follow_baylee (`ferry_tobias`)
 - $ferry_talked += 1 — wenn nicht met_tobias (`ferry_tobias`)
-- +chat_tobias_ferry_done — wenn nicht !(chat_tobias_ferry_1 && chat_tobias_ferry_2) || (chat_sammy_ferry_3 && !chat_tobias_ferry_3) (`chat_tobias_ferry`)
+- +chat_tobias_ferry_done — über ferry_tobias › wenn nicht met_tobias › wenn nicht !(chat_tobias_ferry_1 && chat_tobias_ferry_2) || (chat… (`chat_tobias_ferry`)
 - Rowan erfährt tobias_x_fast_hands („He deals with a speed that has nothing to do with card games.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_tobias`)
 - +tobias_owes_favor — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_tobias`)
 - +wager_isle_tobias_won — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_tobias`)

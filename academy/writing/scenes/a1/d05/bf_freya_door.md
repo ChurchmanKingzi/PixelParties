@@ -37,9 +37,9 @@ Kurze, ruhige Brücke; Erwartung ohne Worte, Freya gelassen und nüchtern.
 - aufgerufen von `bf_embers` in `bf_embers` (Tag 5, „Glut“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `freya_invited` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“); `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wen…]
-- `freya_v1` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
-- `freya_v2` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“); `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wen…]
+- `freya_invited` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [über bf_dance › Option „Find Freya.“ › wenn !(s.flags || {})[k] › wen…]
+- `freya_v1` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
+- `freya_v2` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [über bf_dance › Option „Find Freya.“ › wenn !(s.flags || {})[k] › wen…]
 
 **Entscheidungen des Spielers:**
 - keine

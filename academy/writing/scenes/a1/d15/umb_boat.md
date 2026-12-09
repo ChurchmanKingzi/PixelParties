@@ -47,7 +47,7 @@ Sonnig, salzig, der sicherste Ort der Karte; der Fund an der Wand wird leise und
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `viktor_cut_off` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [wenn nicht !!(s.flags || {})[k] › wenn nicht !TRUST(s) && !viktor_cut…]
+- `viktor_cut_off` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn nicht !!(s…]
 - `viktor_trust` ← (Motor/Hülle oder nie gesetzt)
 - `islet_seen` ← (Motor/Hülle oder nie gesetzt)
 - `umb_yearbook_seen` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
@@ -60,20 +60,16 @@ Sonnig, salzig, der sicherste Ort der Karte; der Fund an der Wand wird leise und
 - `umb_boat` Auswahl [wenn !!(s.flags || {})[k] › wenn f.every(g => g(s))]
   - „Ask Saoirse to take you out to Gull Rock.“
   - „Just look at the boat.“
-- `umb_islet` Auswahl [wenn f.every(g => g(s))]
+- `umb_islet` Auswahl [über umb_boat › wenn !!(s.flags || {})[k] › wenn f.every(g => g(s)) › Option „Ask Saoirse…]
   - „"Can Viktor come? He'd want to see the boat go."“ → +umb_islet_asked_v; +umb_islet_viktor
   - „"Just us."“ → +umb_islet_asked_v
-- `umb_islet` Auswahl [wenn !(s.flags || {})[k]]
+- `umb_islet` Auswahl [über umb_boat › wenn !!(s.flags || {})[k] › wenn f.every(g => g(s)) › Option „Ask Saoirse…]
   - „"Who's D.O.?"“
   - „Count the strokes again.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +umb_boat_seen — wenn nicht !!(s.flags || {})[k] (`umb_boat`)
 - +umb_boat_viktor — wenn nicht !!(s.flags || {})[k] › wenn s.minutes >= HM(18) && s.minutes < HM(20) && !viktor_cut_off (`umb_boat`)
-- +umb_islet_initials (`umb_islet`)
-- Rowan erfährt rowan_x_gull_rock_initials („In the ruined hut on Gull Rock he found nine pairs of initials scratched low by the bunk,…“) (`umb_islet`)
-- Rowan erfährt viktor_x_counted_initials („On Gull Rock he counted the initials by the bunk without touching them and stopped at A.H…“) — wenn !!(s.flags || {})[k] (`umb_islet`)
-- Affection saoirse +1 (Came out to Gull Rock) (`umb_islet`)
 
 **Figuren (Anzahl Redezeilen):** saoirse (5), viktor (1)
 

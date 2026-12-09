@@ -52,7 +52,7 @@ Gothic-Deadpan mit Sprüngen: Fiona inszeniert Würde und Düsternis, Rowan brin
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `met_fiona` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen › wenn !met_fiona]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); +5
-- `leona_told_b4` ← `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3…]
+- `leona_told_b4` ← `meet_leona` (Tag 1, „Leona am Musterplan“) [über ferry_leona › wenn nicht met_leona › wenn !(chat_leona_ferry_1 &…]
 - `met_maisie` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) [wenn nicht met_maisie]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen]; +6
 - `met_sammy` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [wenn nicht met_sammy]; +8
 
@@ -73,24 +73,24 @@ Gothic-Deadpan mit Sprüngen: Fiona inszeniert Würde und Düsternis, Rowan brin
   - „Sit down on the end of the locker.“ (nur wenn !chat_fiona_ferry_done)
   - „"This side's got the better shade."“ (nur wenn chat_fiona_ferry_done) → Rowan erfährt fiona_dislike_5 („Sunburn“)
   - „Leave her to the shade.“
-- `chat_fiona_ferry` Auswahl [wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2 && chat_fiona_ferry_3 && chat_fiona_ferry…]
+- `chat_fiona_ferry` Auswahl [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2…]
   - „"So the lace isn't a costume. It's the uniform."“ → Rowan erfährt fiona_x_lace_costume („She says the lace is entirely a costume; her mother, the undertaker, wears gray wool and …“); Affection fiona +2 (Asked about the lace)
   - „"Did you help? In the business?"“ → Rowan erfährt fiona_x_did_flowers („From the age of nine she helped in the family funeral home: the flowers, and sitting with…“); Affection fiona +2 (Asked without flinching)
   - „"Was it strange, growing up there?"“ → Rowan erfährt fiona_habit („a calm remark about mortality offered as small talk“)
-- `chat_fiona_ferry` Auswahl [wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2 && chat_fiona_ferry_3 && chat_fiona_ferry…]
+- `chat_fiona_ferry` Auswahl [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2…]
   - „"Does it bother you?"“
   - „"You could say hello first."“ → Rowan erfährt fiona_dislike_1 („Being adored for the costume“)
-- `chat_fiona_ferry` Auswahl [wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2 && chat_fiona_ferry_3 && chat_fiona_ferry…]
+- `chat_fiona_ferry` Auswahl [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2…]
   - „"You could drop it for a day and see who's still there."“ → Affection fiona +2 (Said the risky thing)
   - „"Keep the lace. Change the moths."“ → Affection fiona +2 (Matched her deadpan)
-- `chat_fiona_ferry` Auswahl [wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2 && chat_fiona_ferry_3 && chat_fiona_ferry…]
+- `chat_fiona_ferry` Auswahl [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2…]
   - „"What if they like sunlight?"“ → Rowan erfährt fiona_x_shortbread („She brought shortbread, earplugs and a spare candle to share with roommates she had never…“)
   - „"What are you hoping they'll be like?"“ → Rowan erfährt fiona_x_shortbread („She brought shortbread, earplugs and a spare candle to share with roommates she had never…“), fiona_9 („She would like to meet one person who is neither frightened of the act nor in love with i…“)
-- `chat_fiona_ferry` Auswahl [wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2 && chat_fiona_ferry_3 && chat_fiona_ferry…]
+- `chat_fiona_ferry` Auswahl [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2…]
   - „"The Vessel's a monster. Every Spell in the deck, three levels cheaper."“ → Affection fiona +2 (Knew the card)
   - „"Does anybody still call you Princess?"“ → Affection fiona +1 (Asked about the name)
   - „"Which one is closer to you?"“ → Rowan erfährt fiona_fear („That the act is all anyone will ever want of her — and that one day it will be all there …“); Affection fiona +2 (Asked the real question); +fiona_blackport_vessel
-- `chat_fiona_ferry` Auswahl [wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2 && chat_fiona_ferry_3 && chat_fiona_ferry…]
+- `chat_fiona_ferry` Auswahl [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2…]
   - „"That pin on your collar. Is it a coffin?"“ (nur wenn !chat_fiona_ferry_1) → Rowan erfährt fiona_x_coffin_pin („The small silver coffin pinned to her collar was a gift from her mother.“); Rowan erfährt fiona_5 („Her family are undertakers in Hollowcliff, and she talks about death the way a baker talk…“); +fiona_funeral_home; fiona erf…
   - „"Somebody keeps walking past us."“ (nur wenn !chat_fiona_ferry_2) → +sammy_orbit_seen; Rowan erfährt sammy_x_orbits_fiona („On the ferry he kept walking past Fiona, looking, and never managed a word.“); Rowan erfährt fiona_2 („Several boys in the year are plainly smitten with her, and she is more irritated than fla…“), fiona_…
   - „"Gray collar. So you're in the bungalows as well?"“ (nur wenn !chat_fiona_ferry_3) → Rowan erfährt fiona_x_dorm („She lives in Bungalow 4 in the Commons, with Maisie and Leona.“); fiona erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“); Affection fiona +1 (Asked where she'll live); Notiz fio…
@@ -107,7 +107,7 @@ Gothic-Deadpan mit Sprüngen: Fiona inszeniert Würde und Düsternis, Rowan brin
 - nathan erfährt von Rowan fiona_1 („She dresses in black lace, speaks in a deliberately deep voice and does her best to be ee…“) — wenn nicht met_fiona › wenn follow_nathan (`ferry_fiona`)
 - baylee erfährt von Rowan fiona_1 („She dresses in black lace, speaks in a deliberately deep voice and does her best to be ee…“) — wenn nicht met_fiona › wenn follow_baylee (`ferry_fiona`)
 - $ferry_talked += 1 — wenn nicht met_fiona (`ferry_fiona`)
-- +chat_fiona_ferry_done — wenn nicht !(chat_fiona_ferry_1 && chat_fiona_ferry_2 && chat_fiona_ferry_3 && chat_fiona_ferry_4) (`chat_fiona_ferry`)
+- +chat_fiona_ferry_done — über ferry_fiona › wenn nicht met_fiona › wenn nicht !(chat_fiona_ferry_1 && chat_fiona_ferry_2 && chat_fiona… (`chat_fiona_ferry`)
 - Rowan erfährt fiona_habit („a calm remark about mortality offered as small talk“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 (`chal_fiona`)
 - Rowan erfährt fiona_3 („She has hung black lace over the bungalow window and keeps a candle on the sill.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_fiona`)
 - +fiona_burial_card — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_fiona`)

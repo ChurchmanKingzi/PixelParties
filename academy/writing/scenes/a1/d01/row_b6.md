@@ -45,13 +45,13 @@ Drei stille Jungen, drei Arten von Stolz: komisch durch Sammys Mantel, ernst dur
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `dmitri_ferry_met` ← `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [wenn nicht met_dmitri]
-- `dmitri_ferry_tea` ← `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [wenn !(chat_dmitri_ferry_1 && chat_dmitri_ferry_2 && chat_dmitri_ferr…]
+- `dmitri_ferry_tea` ← `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [über ferry_dmitri › wenn nicht met_dmitri › wenn !(chat_dmitri_ferry_…]
 - `met_dmitri` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [wenn nicht met_dmitri]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; +3
 - `met_sammy` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [wenn nicht met_sammy]; +7
 - `met_tobias` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn $placement_r2 === id]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [wenn nicht met_tobias]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +4
 - `sammy_ferry_met` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [wenn nicht met_sammy]
 - `tobias_ferry_met` ← `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [wenn nicht met_tobias]
-- `tobias_said_saltgate` ← `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [wenn !(chat_tobias_ferry_1 && chat_tobias_ferry_2) || (chat_sammy_fer…]; Freetime tobias [wenn nicht !!s.flags[k] › Option „"Where are you from, Tobias?"“ › we…]
+- `tobias_said_saltgate` ← `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [über ferry_tobias › wenn nicht met_tobias › wenn !(chat_tobias_ferry_…]; Freetime tobias [wenn nicht !!s.flags[k] › Option „"Where are you from, Tobias?"“ › we…]
 
 **Entscheidungen des Spielers:**
 - `row_b6` Auswahl [wenn !row_b6_seen]
@@ -98,10 +98,10 @@ Drei stille Jungen, drei Arten von Stolz: komisch durch Sammys Mantel, ernst dur
   - „Sit by Dmitri's hammock.“ (nur wenn !chat_dmitri_done)
   - „Ask the porch for a game.“ (nur wenn ids.some(id => CHAL_OPEN(id)(s)))
   - „"I should get on. Good to see you all."“
-- `row_b6_coat` Auswahl
+- `row_b6_coat` Auswahl [über chat_row_b6 › wenn !(chat_sammy_done && chat_tobias_done && chat_dmitri_done) || ["s…]
   - „"It's a start. Unwell means they looked."“
   - „"Sammy. Drink some water."“ → Rowan erfährt sammy_dislike_4 („Heat, admitted to“); Rowan erfährt tobias_2 („He is unfailingly decent to anyone poor, small or picked on, and has never taken so much …“); Haltung sammy→tobias +1 (Put out a jug of water for him)
-- `row_b6_tea` Auswahl
+- `row_b6_tea` Auswahl [über chat_row_b6 › wenn !(chat_sammy_done && chat_tobias_done && chat_dmitri_done) || ["s…]
   - „"After midnight. I'll bring my own mug."“
   - „"I'm usually asleep by then."“
 
@@ -124,12 +124,6 @@ Drei stille Jungen, drei Arten von Stolz: komisch durch Sammys Mantel, ernst dur
 - Haltung tobias→sammy +1 (Offered him a mint) — wenn !row_b6_seen › wenn chat_sammy_ferry_3 (`row_b6`)
 - $ferry_talked += 1 — wenn !row_b6_seen (`row_b6`)
 - +chat_row_b6_done — wenn nicht !(chat_sammy_done && chat_tobias_done && chat_dmitri_done) || ["sammy", "tobias", "dmitri"].some(i… (`chat_row_b6`)
-- Rowan erfährt sammy_1 („He wears a long black coat over his uniform in all weathers and has never been seen to ta…“) (`row_b6_coat`)
-- Affection sammy +2 (Asked about the coat) (`row_b6_coat`)
-- +chat_sammy_1 (`row_b6_coat`)
-- Rowan erfährt dmitri_like_1 („Company after midnight“) (`row_b6_tea`)
-- Affection dmitri +3 (Asked about the tea) (`row_b6_tea`)
-- +chat_dmitri_2 (`row_b6_tea`)
 
 **Figuren (Anzahl Redezeilen):** tobias (29), dmitri (25), sammy (24)
 

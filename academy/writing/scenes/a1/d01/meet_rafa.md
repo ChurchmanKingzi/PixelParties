@@ -127,7 +127,7 @@ Ruhig, warm, unaufgeregt; Rafa trägt die Szene mit kurzen, bestimmten Sätzen u
 - `isle_rafa` Auswahl [wenn isle_rafa_done › wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id…]
   - „Challenge Rafa to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „Leave him to the peppers.“
-- `chal_rafa` Auswahl [wenn nicht !!s.flags[P + "_done"] › wenn nicht rafa_chopped_together › wenn nicht s.minut…]
+- `chal_rafa` Auswahl [über isle_rafa › wenn nicht isle_rafa_done › wenn CHAL_PRE(s) && !!s.flags["met_" + id] &…]
   - „Take a knife and help with the prep.“ (nur wenn { const k = w && w.stake; if (!k) return true; if (k.coins && (s.coins || 0) < k.coins) return false; if (k.card && !OW…) → +rafa_chopped_together; Affection rafa +1 (Chopped for his game)
   - „"Make that double!"“ (nur wenn WAGER_EV(a, s) && WAGER_EV(b, s)) → +rafa_chopped_together; Affection rafa +1 (Chopped for his game)
   - „"I'll leave you to the prep."“
@@ -148,28 +148,6 @@ Ruhig, warm, unaufgeregt; Rafa trägt die Szene mit kurzen, bestimmten Sätzen u
 - Notiz rafa: „Rare Hall, black jacket, and working an unasked shift in the Commons kitchen on his first…“ — wenn nicht isle_rafa_done › wenn !met_rafa (`isle_rafa`)
 - Haltung rafa→odalys +1 (She took his onions seriously) — wenn nicht isle_rafa_done (`isle_rafa`)
 - +isle_rafa_done — wenn nicht isle_rafa_done (`isle_rafa`)
-- Rowan erfährt rafa_like_4 („Help with prep, done properly“) — wenn nicht !!s.flags[P + "_done"] › wenn rafa_chopped_together › wenn nicht s.minutes > 780 (`chal_rafa`)
-- Rowan erfährt rafa_5 („His deck is built on secret spices, and he says a good game and a good stew fail in the s…“), rafa_x_red_sauce („He makes a fierce red sauce that 'takes the paint off a boat'.“) — wenn nicht !!s.flags[P + "_done"] › wenn rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nicht s.va… (`chal_rafa`)
-- +wager_isle_rafa_won — wenn nicht !!s.flags[P + "_done"] › wenn rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nicht s.va… (`chal_rafa`)
-- +wager_isle_rafa_done — wenn nicht !!s.flags[P + "_done"] › wenn rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nicht s.va… (`chal_rafa`)
-- Affection rafa +1 (Played clean) — wenn nicht !!s.flags[P + "_done"] › wenn rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nicht s.va… (`chal_rafa`)
-- Notiz rafa: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nicht s.va… (`chal_rafa`)
-- Rowan erfährt rafa_x_red_sauce („He makes a fierce red sauce that 'takes the paint off a boat'.“) — wenn nicht !!s.flags[P + "_done"] › wenn rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nicht s.va… (`chal_rafa`)
-- Affection rafa +1 (Ate afterwards) — wenn nicht !!s.flags[P + "_done"] › wenn rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nicht s.va… (`chal_rafa`)
-- Notiz rafa: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nicht s.va… (`chal_rafa`)
-- +chal_rafa_done — wenn nicht !!s.flags[P + "_done"] › wenn rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nicht s.va… (`chal_rafa`)
-- Rowan erfährt rafa_like_4 („Help with prep, done properly“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht rafa_chopped_together › wenn nicht s.minutes > 780 (`chal_rafa`)
-- Rowan erfährt rafa_5 („His deck is built on secret spices, and he says a good game and a good stew fail in the s…“), rafa_x_red_sauce („He makes a fierce red sauce that 'takes the paint off a boat'.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nich… (`chal_rafa`)
-- +wager_isle_rafa_won — wenn nicht !!s.flags[P + "_done"] › wenn nicht rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nich… (`chal_rafa`)
-- +wager_isle_rafa_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nich… (`chal_rafa`)
-- Affection rafa +1 (Played clean) — wenn nicht !!s.flags[P + "_done"] › wenn nicht rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nich… (`chal_rafa`)
-- Notiz rafa: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nich… (`chal_rafa`)
-- Rowan erfährt rafa_x_red_sauce („He makes a fierce red sauce that 'takes the paint off a boat'.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nich… (`chal_rafa`)
-- Affection rafa +1 (Ate afterwards) — wenn nicht !!s.flags[P + "_done"] › wenn nicht rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nich… (`chal_rafa`)
-- Notiz rafa: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nich… (`chal_rafa`)
-- +chal_rafa_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht rafa_chopped_together › wenn nicht s.minutes > 780 › wenn nich… (`chal_rafa`)
-- +chal_rafa_no — wenn !!s.flags[P + "_done"] (`chal_rafa`)
-- Rowan erfährt rafa_dislike_1 („Skipped meals“) — wenn nicht !!s.flags[P + "_done"] (`chal_rafa`)
 
 **Figuren (Anzahl Redezeilen):** rafa (80), odalys (4), baylee (1), nathan (1)
 

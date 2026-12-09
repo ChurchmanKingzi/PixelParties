@@ -39,7 +39,7 @@ Klein, gerührt-pedantisch; Teobalt ringt kurz um Worte und rettet sich in Notiz
 - aufgerufen von `teobalt_list` in `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `teobalt_list_told` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
+- `teobalt_list_told` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [über ferry_teobalt › wenn nicht met_teobalt › Option „"May I see the …]
 
 **Entscheidungen des Spielers:**
 - Auswahl

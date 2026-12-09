@@ -136,7 +136,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 `93-talk-g2.js:3577` (8 Zeilen):
 
 - [UPK()] "Ooh! …! Is there water involved? There should always be water involved."
-- [(s) => s.minutes >= 420 && s.minutes < 540] "Morning swim behind the Commons row, half past seven till nine! The water's warm and the fish are rude!"
+- [(s) => s.minutes >= 420 && s.minutes < 540] "Morning swim behind the Commons row, twenty to seven, out to the buoy and back! The water's warm and the fish are rude!"
 - [(s) => s.minutes >= 660 && s.minutes < 1020] "I'm at the tide pools till five, most days. There's a starfish called Gerald who's been ignoring me all week."
 - [(s) => DOW(s) !== 6 && s.minutes >= 1020 && s.minutes < 1200] "I'm on the till at the campus store from five! Come and buy something! Not sleeves. Tomi says they're overpriced, and Tomi's always right about sleeves."
 - [AFTN] "Isn't it GORGEOUS? Thirty degrees and the sea's like soup! Lovely soup! Soup with fish in it!"

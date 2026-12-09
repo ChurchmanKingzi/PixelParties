@@ -75,7 +75,7 @@ Karg und trocken; Viktor spricht in kurzen, sachlichen Sätzen ohne Gesichtsregu
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
-- `met_ed` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht isle_ed_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_ed)]; +3
+- `met_ed` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht isle_ed_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Join the c…]; +3
 - `met_viktor` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) [wenn nicht !!(s.flags || {})[k] › wenn nicht V(s, "umb_rope_day") ===…]; `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) [wenn nicht V(s, "umb_inq_day") === s.day › wenn nicht V(s, "umb_inq_n…]; `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“); +2
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 - weiß `odalys_x_house_rules` („Her Commons rules: nobody eats alone, nobody skips breakfast, quiet f…“) ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `row_lunch` (Tag 1, „Mittagessen bei Mama Odalys“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `day2_morning` (Tag 2, „Aufwachen und Pflichtfrühstück bei Mama“); +1
@@ -160,11 +160,6 @@ Karg und trocken; Viktor spricht in kurzen, sachlichen Sätzen ohne Gesichtsregu
 - Notiz viktor: „Collects real, unsolved murder cases and tells them flat, as warnings.“ — wenn nicht isle_viktor_done (`isle_viktor`)
 - Notiz viktor: „Spent the first day pacing out the Commons cove and correcting the printed map. Looks at …“ — wenn nicht isle_viktor_done (`isle_viktor`)
 - +isle_viktor_done — wenn nicht isle_viktor_done (`isle_viktor`)
-- Rowan erfährt viktor_habit („'Mm.' as a complete answer. He is a true-crime collector: he drops a strange, unsolved mu…“) — wenn nicht !!s.flags[P + "_done"] (`chal_viktor`)
-- Rowan erfährt viktor_dislike_6 („Waste of daylight“) — wenn nicht !!s.flags[P + "_done"] (`chal_viktor`)
-- Notiz viktor: „Will play cards after dark, he says, when there is nothing left to look at.“ — wenn nicht !!s.flags[P + "_done"] (`chal_viktor`)
-- +chal_viktor_no — wenn nicht !!s.flags[P + "_done"] (`chal_viktor`)
-- +chal_viktor_no — wenn !!s.flags[P + "_done"] (`chal_viktor`)
 
 **Figuren (Anzahl Redezeilen):** viktor (100), baylee (2), nathan (1)
 

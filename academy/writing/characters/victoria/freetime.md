@@ -106,7 +106,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 19 | 7 | 1 | **0** | 20 Fakten |
 | evening1 | 1 | `Grund` | 12 | 4 | 0 | **0** | 8 Fakten |
-| day2 | 2 | `Grund` `cafeteria` `boutique` | 29 | 12 | 1 | **0** | 7 Fakten |
+| day2 | 2 | `Grund` `cafeteria` `boutique` | 34 | 12 | 1 | **0** | 7 Fakten |
 | classes | 3, 5 | `Grund` | 12 | 3 | 0 | **0** | 7 Fakten |
 | club_fair | 3–4 | `Grund` | 9 | 3 | 0 | **0** | 6 Fakten |
 | bonfire | 5–6 | `Grund` | 11 | 5 | 1 | **0** | 9 Fakten |

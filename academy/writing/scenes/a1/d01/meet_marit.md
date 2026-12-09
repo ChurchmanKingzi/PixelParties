@@ -75,7 +75,7 @@ Laut, theatralisch, in Großbuchstaben – und darunter kurze, ehrliche Sätze i
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
-- `met_marit` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_marit)]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); `mn_marit` (Tag 11, „Neben Marit im Kino“) [wenn nicht !!mn_marit_seen]; +4
+- `met_marit` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); `mn_marit` (Tag 11, „Neben Marit im Kino“) [wenn nicht !!mn_marit_seen]; +4
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 - `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
 - `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
@@ -188,12 +188,6 @@ Laut, theatralisch, in Großbuchstaben – und darunter kurze, ehrliche Sätze i
 - marit erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_marit_done › wenn marit_knows_stagefright && placement_lost (`isle_marit`)
 - Rowan erfährt marit_x_long_evenings („Darkness at seven all year round unsettles her: she does not know what to do with that mu…“) — wenn nicht isle_marit_done (`isle_marit`)
 - +isle_marit_done — wenn nicht isle_marit_done (`isle_marit`)
-- Rowan erfährt marit_habit („a theatrical exclamation ('Behold!', 'Alas!') to launch a turn“), marit_1 („She narrates her own duels aloud, with voices for each Creature.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_marit`)
-- Affection marit +2 (Played to the echo) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_marit`)
-- Notiz marit: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_marit`)
-- Notiz marit: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_marit`)
-- +chal_marit_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_marit`)
-- +chal_marit_no — wenn !!s.flags[P + "_done"] (`chal_marit`)
 
 **Figuren (Anzahl Redezeilen):** marit (116), nathan (2), baylee (1)
 

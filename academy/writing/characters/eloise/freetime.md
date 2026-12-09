@@ -128,7 +128,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] victoria … boutique … victoria … \"Victoria's in the boutique on Main Street until five, looking at ribbons. She'll know which one by four. She always knows wh…
 - [immer] \"Marit's at the studio tonight, reacting. She practiced in our room. The mirror's still recovering.\"
 - [immer] \"The mornings here are a white that's nearly yellow. By ten it's just yellow. I like to be outside before it decides.\"
-- [immer] \"Seven o'clock soon. The sky goes orange, then the bruise, then the blue that isn't in my box. I'll be on the Commons beach. I always am, it turns out.\"
+- [immer] \"Seven o'clock soon. The sky goes orange, then the plum, then the blue that isn't in my box. I'll be on the Commons beach. I always am, it turns out.\"
 - [immer] \"There's a café on Main Street with a yellow wall that changes temperature at three. If you're in town, go and look at it. Don't tell it I sent you.\"
 - [immer] \"I'm in the middle of the sheet. Victoria says it's a good middle; it has a view both ways. I haven't looked at it since. It's a very gray piece of paper.\"
 - [immer] \"Oh. Rowan.\" She tilts her head. \"You're a bit more blue today. That's all right. It suits the hour.\"

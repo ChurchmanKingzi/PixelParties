@@ -44,9 +44,9 @@ Vorabend-Wuseln, freundlich und geschäftig; Freya noch souverän-nüchtern, Hed
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `ff_cup` ← `ff_cup` (Tag 12, „Der Blechbecher“)
-- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [wenn nicht freya_no_kiss › Option „"I don't think I want that. But I …]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wen…]
-- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [wenn freya_no_kiss]
-- `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"Yes."“]
+- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [über bf_dance › Option „Find Freya.“ › wenn !(s.flags || {})[k] › wen…]
+- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
+- `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]
 - weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minut…]
 

@@ -80,13 +80,13 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `jessica_ex_known` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]
-- `met_ashton` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_ashton)]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_ashton_seen]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +3
+- `met_ashton` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_ashton_seen]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +3
 - `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_cas]; Freetime cas [wenn !s.flags["met_" + id]]; +3
 - `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
 - `table_resolved` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +3
 - `told_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › Option …]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht ship_knows_wildcard › Option „"Vance. Rowan Vance."“]
 - `rowan_commons_seen` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"Could I look through one of those binders?"“ › Option „"Wher…]; `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“]; `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; +2
-- `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_jessica)]; +6
+- `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; +6
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 
 **Entscheidungen des Spielers:**
@@ -121,13 +121,13 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 - `deck_ashton` Auswahl
   - „"It's a very beautiful way to lose, if you misjudge the tokens."“
   - „"Why poison your own side of the field?"“
-- `post_ashton` Auswahl [wenn nicht s.duels["ferry_ashton"] === "won"]
+- `post_ashton` Auswahl [über ferry_ashton › Option „"Would you fancy a casual game, Ashton? No stake, just someth…]
   - „"Will you?"“
   - „"Good game. I'd like another one, on dry land."“
-- `post_ashton` Auswahl [wenn s.duels["ferry_ashton"] === "won"]
+- `post_ashton` Auswahl [über ferry_ashton › Option „"Would you fancy a casual game, Ashton? No stake, just someth…]
   - „"Then I'll be patient."“
   - „"Two targets on turn two, and I think you'd have had me."“
-- `post_ashton` Auswahl [wenn s.duels["ferry_ashton"] === "won"]
+- `post_ashton` Auswahl [über ferry_ashton › Option „"Would you fancy a casual game, Ashton? No stake, just someth…]
   - „"Thank you. It's going on sleeves."“ → +ashton_gave_coins
   - „"Keep it. You lost a game, not a bet."“ → +ashton_tip_refused
 - `chat_ashton` Auswahl [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_ashton_x && !chat_asht…]
@@ -166,10 +166,10 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 - `isle_ashton` Auswahl [wenn isle_ashton_done › wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + …]
   - „Challenge Ashton to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „Leave him to his line.“
-- `chal_ashton` Auswahl [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › Option „"Shall we make i…]
+- `chal_ashton` Auswahl [über isle_ashton › wenn nicht isle_ashton_done › wenn CHAL_PRE(s) && !!s.flags["met_" + i…]
   - „"A pack against a compliment. Done."“ (nur wenn { const k = w && w.stake; if (!k) return true; if (k.coins && (s.coins || 0) < k.coins) return false; if (k.card && !OW…)
   - „"Let's keep it restful."“
-- `chal_ashton` Auswahl [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780]
+- `chal_ashton` Auswahl [über isle_ashton › wenn nicht isle_ashton_done › wenn CHAL_PRE(s) && !!s.flags["met_" + i…]
 - … und 2 weitere Zeilen
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
@@ -191,29 +191,12 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 - Notiz ashton: „Wealthy. Hands out roses, takes the thorns off himself, and talks like a novel.“ — wenn nicht met_ashton (`ferry_ashton`)
 - +chat_ashton_offered — wenn nicht met_ashton (`ferry_ashton`)
 - kennt Deck von ashton (`deck_ashton`)
-- kennt Deck von ashton (`post_ashton`)
-- Rowan erfährt ashton_habit („'old thing' or 'darling' for people he has known five minutes“) — wenn s.duels["ferry_ashton"] === "won" (`post_ashton`)
-- Rowan erfährt ashton_5 („He is terrible with money he did not have to earn and tips absurdly.“) — wenn s.duels["ferry_ashton"] === "won" (`post_ashton`)
-- Affection ashton +1 (Talked it through) (`post_ashton`)
 - +chat_ashton_done — wenn chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_ashton_x && !chat_ashton_done (`chat_ashton`)
 - ashton erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn nicht isle_ashton_done › wenn !met_ashton (`isle_ashton`)
 - Rowan erfährt ashton_x_family_name („He expects everyone to know his family name.“) — wenn nicht isle_ashton_done › wenn !met_ashton (`isle_ashton`)
 - lernt ashton kennen (Ashton Beaumont-Lyle) — wenn nicht isle_ashton_done (`isle_ashton`)
 - Rowan erfährt ashton_x_nervous_jessica („He was nervous before his placement duel because Jessica would be watching.“) — wenn nicht isle_ashton_done (`isle_ashton`)
 - +isle_ashton_done — wenn nicht isle_ashton_done (`isle_ashton`)
-- Rowan erfährt ashton_x_eyes_jessica („He still watches Jessica Montclair when he thinks nobody notices.“), ashton_1 („He buys roses at the town boutique on account and has given one to every woman in the yea…“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
-- +wager_isle_ashton_won — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
-- +wager_isle_ashton_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
-- Affection ashton +1 (Rescued him) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
-- Notiz ashton: „Lost a game to you on the lawn, and paid a Booster Pack for it with a bow.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
-- Notiz ashton: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
-- Rowan erfährt ashton_1 („He buys roses at the town boutique on account and has given one to every woman in the yea…“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
-- +ashton_owed_word — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
-- +wager_isle_ashton_lost — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
-- Notiz ashton: „Won a promise off you on the lawn: you are to tell the young lady on the chair that he pl…“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
-- Notiz ashton: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
-- +chal_ashton_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
-- +chal_ashton_no — wenn !!s.flags[P + "_done"] (`chal_ashton`)
 
 **Figuren (Anzahl Redezeilen):** ashton (131), baylee (1), cas (1), nathan (1)
 

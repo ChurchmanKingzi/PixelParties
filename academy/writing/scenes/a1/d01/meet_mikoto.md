@@ -74,7 +74,7 @@ Zart, komisch und rührend; Mikoto in Gedankenstrichen, Entschuldigungen und unt
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
-- `met_mikoto` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_mikoto)]; `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“); Freetime mikoto [wenn !s.flags["met_" + id]]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})["met_" + id]]; +2
+- `met_mikoto` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Join the c…]; `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“); Freetime mikoto [wenn !s.flags["met_" + id]]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})["met_" + id]]; +2
 - `mikoto_rowrow` ← Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 - `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
 - `met_eberhart` ← `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) [wenn nicht met_eberhart]; `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) [wenn nicht isle_eberhart_done]; Freetime eberhart [wenn !s.flags["met_" + id]]; Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})["met_" + id]]; +1
@@ -107,13 +107,13 @@ Zart, komisch und rührend; Mikoto in Gedankenstrichen, Entschuldigungen und unt
 - `deck_mikoto` Auswahl
   - „"Why skeletons? You don't seem the type."“ → Rowan erfährt mikoto_x_why_skeletons („He plays skeletons because they are the only ones on the table who look after each other.“)
   - „"You said 'all right' twice. Who told you it wasn't?"“
-- `post_mikoto` Auswahl [wenn nicht s.duels["ferry_mikoto"] === "won"]
+- `post_mikoto` Auswahl [über ferry_mikoto › wenn met_mikoto › Option „"Sure, let's play. I'd like that."“ › wenn …]
   - „"You didn't laugh once while you were playing. Did you notice?"“ → Rowan erfährt mikoto_x_calm_at_table („He does not laugh while he plays: a card table is the one place where he knows where all …“)
   - „"Say it again, and leave the 'sorry' out this time."“
-- `post_mikoto` Auswahl [wenn s.duels["ferry_mikoto"] === "won"]
+- `post_mikoto` Auswahl [über ferry_mikoto › wenn met_mikoto › Option „"Sure, let's play. I'd like that."“ › wenn …]
   - „"It was. You were one turn away from it."“
   - „"You don't have to be sorry about a good plan."“
-- `post_mikoto` Auswahl [wenn s.duels["ferry_mikoto"] === "won"]
+- `post_mikoto` Auswahl [über ferry_mikoto › wenn met_mikoto › Option „"Sure, let's play. I'd like that."“ › wenn …]
   - „"I'd like him. Thank you, Mikoto."“ → +mikoto_gave_dog
   - „"Keep him. Your skeletons need him more than my storm does."“ → +mikoto_gift_refused
 - `chat_mikoto` Auswahl [wenn nicht (chat_mikoto_1 || !FMET("mikoto")(s)) && (chat_mikoto_2 || !FMET("mikoto")(s))…]
@@ -182,9 +182,6 @@ Zart, komisch und rührend; Mikoto in Gedankenstrichen, Entschuldigungen und unt
 - mikoto erfährt von Rowan rowan_x_reads_decks („Given a deck's name, he recites its whole plan and its weak point under his breath, as if…“) (`deck_mikoto`)
 - Affection mikoto +3 (Knew his deck) (`deck_mikoto`)
 - kennt Deck von mikoto (`deck_mikoto`)
-- kennt Deck von mikoto (`post_mikoto`)
-- mikoto erfährt von Rowan rowan_deck („Plays Gather That Storm!.“) (`post_mikoto`)
-- Affection mikoto +1 (Talked it through) (`post_mikoto`)
 - +chat_mikoto_done — wenn (chat_mikoto_1 || !FMET("mikoto")(s)) && (chat_mikoto_2 || !FMET("mikoto")(s)) && chat_mikoto_3 && chat_… (`chat_mikoto`)
 - Rowan erfährt eberhart_5 („He carries other people's heavy things without being asked and leaves before he can be th…“) — wenn nicht isle_mikoto_done (`isle_mikoto`)
 - mikoto erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn nicht isle_mikoto_done › wenn !met_mikoto (`isle_mikoto`)
@@ -197,12 +194,6 @@ Zart, komisch und rührend; Mikoto in Gedankenstrichen, Entschuldigungen und unt
 - weiß von Beziehung mikoto–eberhart — wenn nicht isle_mikoto_done (`isle_mikoto`)
 - +rel_mikoto_eberhart — wenn nicht isle_mikoto_done (`isle_mikoto`)
 - +isle_mikoto_done — wenn nicht isle_mikoto_done (`isle_mikoto`)
-- Rowan erfährt mikoto_2 („He laughs when he is nervous, which is nearly always, and it is never at the right time.“), mikoto_8 („He is cleverer at the game than anyone who has heard him giggle would guess.“), mikoto_x_nice_list („He keeps a 'nice list' of things that went well, in ink.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_mikoto`)
-- Affection mikoto +2 (Practiced with him) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_mikoto`)
-- Notiz mikoto: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_mikoto`)
-- Notiz mikoto: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_mikoto`)
-- +chal_mikoto_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_mikoto`)
-- +chal_mikoto_no — wenn !!s.flags[P + "_done"] (`chal_mikoto`)
 
 **Figuren (Anzahl Redezeilen):** mikoto (141), baylee (1), nathan (1)
 

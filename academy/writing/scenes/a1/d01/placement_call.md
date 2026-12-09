@@ -46,7 +46,7 @@ Angespannt, hell, akustisch überdeutlich (jedes Flüstern trägt). Hanas Präzi
 - Ereignis `placement_call` → `placement_call`, Tag 1 13:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_tomi` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi]; `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht isle_tomi_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_tomi)]; +6
+- `met_tomi` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi]; `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht isle_tomi_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; +6
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 - $pl_phase ← (Motor/Hülle oder nie gesetzt)
 - `met_rana` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [wenn nicht met_rana › Option „"I'm Rowan. I don't mean to bother you.…]; `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [wenn nicht met_rana › Option „"Why are you sitting all the way out he…]; `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [wenn nicht met_rana › wenn nicht rana_pressed || rana_left_first]; +5

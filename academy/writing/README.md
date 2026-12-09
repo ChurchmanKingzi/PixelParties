@@ -56,6 +56,8 @@ academy/tools/writing/
 | `skippable` | wird angeboten, kann aber abgelehnt, verpasst oder übersprungen werden | möglich |
 | `optional` | nur, wenn der Spieler sie aufsucht (Figur ansprechen, Ort besuchen) | möglich |
 
+„Ohne Bedingung“ schließt den Aufruf ein: Wird eine Code-Szene innerhalb ihrer Karte nur über einen bedingten `{ scene: X }` erreicht (z. B. `dock_cases_lost` nur nach verlorenem Fährtisch), erbt sie dessen Bedingung (`tools/writing/extract.js`, `inheritCallPaths`).
+
 „Sicheres Wissen“ (Pflichtkarte, Wirkung ohne Bedingung) darf jede spätere Szene voraussetzen. Alles andere muss im Code mit `KNOWS(s, "<fakt>")`, einem Flag oder `BONDV` abgefragt werden.
 
 **`thread`** (freiwillig): Name eines Fadens, der mehrere Karten verbindet, z. B. `umbra`, `freya-nights`, `sammy-fiona`, `teobalt-freddie`, `romance`, `rally`, `placement`, `orientation`. `brief.js` legt bei einem Faden alle früheren Karten desselben Fadens vor.

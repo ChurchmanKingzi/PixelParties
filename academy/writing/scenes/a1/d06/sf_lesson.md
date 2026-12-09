@@ -45,7 +45,7 @@ Abendliches Kammerspiel, liebevoll und trocken; Fiona führt als strenge Lehreri
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `date_fiona_laugh` ← `date_fiona` (Tag 5, „Das Date mit Fiona“) [Option „Say nothing about it.“]
 - `date_kiss_fiona` ← `date_fiona` (Tag 5, „Das Date mit Fiona“) [Option „Kiss her.“]
-- `fiona_blackport` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2 && chat_fiona_ferry_3…]
+- `fiona_blackport` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 &…]
 - `fiona_ferry_candle` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn nicht met_fiona › Option „Crouch and cup your hands round the la…]
 - `sf_shadow_told` ← `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"Stay here. I'll have a word with her."“]
 - `sf_shadow_went` ← `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"Go over and say hello. In the other voice."“]

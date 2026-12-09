@@ -53,7 +53,7 @@ Ernst und still, getragen von Viktor; Rauschen des Wassers statt Pathos. Rowan b
 - Platz `waterfall` (viktor) → `umb_journal`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_courier_index` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
+- `umb_courier_index` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“) [über umb_yearbook › Option „Find the Courier for the same year.“]
 - `umb_ferry_stub` ← `umb_pawn` (Tag 6–26, „Das Pfandhaus und der Fährschein“) [Option „"Whose was it?"“ › wenn !(s.flags || {})[k] › Option „"They?"“]
 - `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
 - `umb_ruins_night` ← `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“)

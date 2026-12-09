@@ -72,19 +72,19 @@ Laut, schnell, kompromisslos und dabei komisch; Hedda trägt die Szene mit Feuer
   - „"Give me the pen. I've thought about it."“ (nur wenn !hedda_signed) → hedda erfährt von Rowan rowan_x_signed_pot_petition („He signed Hedda's 'Ask what's in the pot' petition.“); +hedda_signed; Affection hedda +2 (Came back to sign)
   - „"Have you got a minute that isn't for the petition?"“ (nur wenn !chat_hedda_ferry_done)
   - „"Good luck with the rest of the ship."“
-- `chat_hedda_ferry` Auswahl [wenn nicht chat_hedda_ferry_1 && chat_hedda_ferry_2 && chat_hedda_ferry_3 › Option „Her e…]
+- `chat_hedda_ferry` Auswahl [über ferry_hedda › wenn nicht met_hedda › wenn nicht chat_hedda_ferry_1 && chat_hedda_fer…]
   - „"You counted them? From the harbor?"“
   - „"Which one's your favorite?"“ → Rowan erfährt hedda_8 („She cries at injured animals, privately and furiously.“)
-- `chat_hedda_ferry` Auswahl [wenn nicht chat_hedda_ferry_1 && chat_hedda_ferry_2 && chat_hedda_ferry_3 › Option „"That…]
+- `chat_hedda_ferry` Auswahl [über ferry_hedda › wenn nicht met_hedda › wenn nicht chat_hedda_ferry_1 && chat_hedda_fer…]
   - „"It looks as if it believes you."“ → Affection hedda +2 (Kind about the lavender)
   - „"A Commons bungalow. Is that a good fourth windowsill?"“ → Affection hedda +1 (Thought about the plant)
-- `chat_hedda_ferry` Auswahl [wenn nicht chat_hedda_ferry_1 && chat_hedda_ferry_2 && chat_hedda_ferry_3 › Option „"That…]
+- `chat_hedda_ferry` Auswahl [über ferry_hedda › wenn nicht met_hedda › wenn nicht chat_hedda_ferry_1 && chat_hedda_fer…]
   - „"A spider plant, at the laundromat where I work. It was there before me. I just didn't stop."“ → hedda erfährt von Rowan rowan_x_laundromat_work („He folds sheets at his Aunt Dee's laundromat.“)
   - „"No. I've never had anywhere to put it."“ → hedda erfährt von Rowan rowan_x_no_place_own („He has never had a place of his own to keep anything in.“)
-- `chat_hedda_ferry` Auswahl [wenn nicht chat_hedda_ferry_1 && chat_hedda_ferry_2 && chat_hedda_ferry_3 › Option „"Who'…]
+- `chat_hedda_ferry` Auswahl [über ferry_hedda › wenn nicht met_hedda › wenn nicht chat_hedda_ferry_1 && chat_hedda_fer…]
   - „"And the ones who said no?"“ → Rowan erfährt hedda_x_no_page („She keeps a separate page of everybody who said no, so that she can go back to them.“); Affection hedda +1 (Asked about the noes)
   - „"You've spoken to more people this morning than I have all year."“ → Affection hedda +2 (Asked about her, not the cause)
-- `chat_hedda_ferry` Auswahl [wenn nicht chat_hedda_ferry_1 && chat_hedda_ferry_2 && chat_hedda_ferry_3]
+- `chat_hedda_ferry` Auswahl [über ferry_hedda › wenn nicht met_hedda › wenn nicht chat_hedda_ferry_1 && chat_hedda_fer…]
   - „Her eyes keep going up, past your shoulder. Ask what's up there.“ (nur wenn !chat_hedda_ferry_1) → Rowan erfährt hedda_5 („She counts the birds on the island every morning and keeps the figures in a notebook.“); Rowan erfährt hedda_like_6 („Being asked about the birds“); Affection hedda +2 (Asked about the gulls); +chat_hedda_ferry_1; Notiz hedda: „Counts …
   - „"That's a lot of shelter for one pot of lavender."“ (nur wenn !chat_hedda_ferry_2) → Rowan erfährt hedda_x_lavender („She carries a pot of lavender that has been moved across three windowsills, and has promi…“); +chat_hedda_ferry_2; Notiz hedda: „Has carried one pot of lavender across three windowsills. She has promised it the island …“
   - „"Who's been the hardest to get onto that list?"“ (nur wenn !chat_hedda_ferry_3) → Rowan erfährt teobalt_x_signed_hedda („He signed Hedda's petition only after telling her that her margins were uneven and ruling…“); Rowan erfährt freya_x_signed_petition („She signed Hedda's petition from under her book, and likes Hedda for not stopping.“); …
@@ -102,7 +102,7 @@ Laut, schnell, kompromisslos und dabei komisch; Hedda trägt die Szene mit Feuer
 - Haltung hedda→nathan -1 (Signed her petition twice) — wenn nicht met_hedda › wenn follow_nathan (`ferry_hedda`)
 - $ferry_talked += 1 — wenn nicht met_hedda (`ferry_hedda`)
 - Notiz hedda: „Collecting signatures on the ferry: every kitchen on the island should post what is in th…“ — wenn nicht met_hedda (`ferry_hedda`)
-- +chat_hedda_ferry_done — wenn chat_hedda_ferry_1 && chat_hedda_ferry_2 && chat_hedda_ferry_3 (`chat_hedda_ferry`)
+- +chat_hedda_ferry_done — über ferry_hedda › wenn nicht met_hedda › wenn chat_hedda_ferry_1 && chat_hedda_ferry_2 && chat_hedda_ferry_3 (`chat_hedda_ferry`)
 - +chal_hedda_no — wenn nicht !!s.flags[P + "_done"] › wenn hedda_sausage_joke (`chal_hedda`)
 - Rowan erfährt hedda_like_1 („Signing the petition and meaning it“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht hedda_sausage_joke › wenn hedda_signed › wenn nicht s.minutes … (`chal_hedda`)
 - Rowan erfährt hedda_6 („Her deck is a forest that defends itself, and she will not add a card she thinks is cruel.“), hedda_like_3 („Care for an animal, shown not announced“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht hedda_sausage_joke › wenn hedda_signed › wenn nicht s.minutes … (`chal_hedda`)

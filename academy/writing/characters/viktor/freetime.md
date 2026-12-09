@@ -91,7 +91,7 @@ Woche 2 bis 4 erzählen die Annäherung von außen: Woche 2 der Mann, der Hilfe 
 - [ ] Keine Stufe prüft `BOND(s, "viktor")`: Begrüßungen nach Stufe staffeln (siehe Profil-Dialogproben); Friendly-Fassung ab `chat_viktor_done`.
 - [ ] Woche 2 kennt das Seil nicht: Zweige für `umb_rope_held` gegen `umb_viktor_wrist` gegen keins (FREETIME.md Regel 3 nennt genau dieses Beispiel).
 - [ ] Woche 3 und 4 haben keine eigenen Zeilen: Tagesbedingungen `s.day >= 15` / `>= 22` mit den Arc-Flags oben.
-- [ ] Bootshaus 18–20 ab Tag 15 (`umb_boat`) als Gesprächsort registrieren; heute sagt der Vorrat „Evenings … by the pool“ (passt weder zur Bibel noch zum Bootshaus).
+- [ ] Bootshaus 18–20 ab Tag 15 (`umb_boat`) als Gesprächsort registrieren; der Vorrat sagt abends jetzt Mamas langer Tisch bzw. ab Tag 15 das Bootshaus (früher „by the pool“, passte weder zur Bibel noch zum Bootshaus).
 - [ ] `viktor_11` (Eloise) und `viktor_e4` haben keinen Freetime-Zugang: Wochenend-Vormittag am Wasserfall, Tag 13/14 und 20/21.
 - [ ] Rowan hat Fälle gehört (`viktor_case_*`): Option „"You never finished Ashbeck."“ → er nennt das eine Detail, das zählt, nie das Ende. Bonus, wenn Leona dabei ist (`rel_leona_viktor`).
 - [ ] `or_viktor_keeper` (er kannte den Rundgang-Takt des Leuchtturmwärters) und `or_viktor_ridgepath` sind ungelesen: in Woche 2 eine Zeile „Keeper walks at nine and at two. You noticed too.“
@@ -141,7 +141,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 - [UPK()] "…." He checks the compass. "In case."
 - [(s) => s.minutes >= 420 && s.minutes < 840] "Mornings I'm out at the lighthouse on the point. At low water you can see the reef from the rocks under it."
-- [(s) => s.minutes >= 1080] "Evenings I'm usually by the pool, at the south end. The lamps there are good for drawing."
+- [(s) => s.minutes >= 1080] "Evenings I'm usually in the boathouse, mending nets. The lamp there is good for drawing." … "Evenings I'm usually at the end of Mama's long table. The lamp th…
 - [immer] "Wind's backed south." A pause. "Means nothing. I just noticed."
 - [immer] "Rope bridge sways more after noon. The wind comes up the gorge." A pause. "Cross in the morning."
 - [immer] "I went down the ladder again. I didn't play." A long pause. "That's how it works."

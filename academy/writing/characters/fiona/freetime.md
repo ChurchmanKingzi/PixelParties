@@ -160,7 +160,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 | Stufe | Tage | Fassungen (Orte) | Zeilen der Figur | Optionen | mit Wissensbedingung | mit Affection-Bedingung | Lernt Rowan |
 |---|---|---|---|---|---|---|---|
-| post_placement | 1 | `Grund` | 23 | 6 | 1 | **0** | 14 Fakten |
+| post_placement | 1 | `Grund` | 24 | 6 | 2 | **0** | 14 Fakten |
 | evening1 | 1 | `Grund` | 11 | 4 | 1 | **0** | 5 Fakten |
 | day2 | 2 | `Grund` `cafeteria` `gym` `library` `commons_beach` | 43 | 17 | 0 | **0** | 3 Fakten |
 | classes | 3, 5 | `Grund` | 14 | 5 | 0 | **0** | 2 Fakten |
@@ -168,7 +168,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | bonfire | 5–6 | `Grund` | 16 | 4 | 0 | **0** | 3 Fakten |
 | town | 6–7 | `Grund` | 11 | 3 | 0 | **0** | 1 Fakten |
 | beach | 7 | `Grund` | 13 | 6 | 1 | **0** | 2 Fakten |
-| week2 | ab 8 | `Grund` | 16 | 4 | 0 | **0** | 5 Fakten |
+| week2 | ab 8 | `Grund` | 19 | 4 | 2 | **0** | 5 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 20 | 8 | 0 | **0** | 1 Fakten |
 | ambient | — | `Grund` | 3 | 0 | 0 | **0** | 2 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -176,7 +176,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:4230` (8 Zeilen):
+`93-talk-g1.js:4231` (8 Zeilen):
 
 - [UPK()] + CAP(UP(s).t) + … A pause, placed with care. \"I mention it so that nobody can say they were not warned.\"
 - [(s) => s.minutes >= 1080 && s.minutes < 1260] \"I am usually in the Library after six, in the corner by the old atlases. It is the only dark corner on this island.\"
@@ -208,7 +208,10 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Wissenstore, die die Freetime schon nutzt
 
+- `knows:fiona_x_postcard_home` „On her first day she sent her mother a postcard: 'Arrived. Sunny. Regrettable. …“ in `talk_fiona_post_placement`
 - `knows:fiona_x_shortbread` „She brought shortbread, earplugs and a spare candle to share with roommates she…“ in `talk_fiona_post_placement`
 - `knows:fiona_x_says_grace` „She says grace at Mama's table, because somebody has to thank the beans.“ in `talk_fiona_evening1`
 - `knows:fiona_6` „When she laughs properly her voice goes up an octave, and she clears her throat…“ in `talk_fiona_beach`
+- `knows:fiona_x_porch_flowers` „Somebody keeps leaving unsigned flowers from the Tower planters on her porch, a…“ in `talk_fiona_week2`
+- `knows:tobias_x_knows_flowers` „He knows who has been leaving unsigned flowers on Fiona's porch, and will not s…“ in `talk_fiona_week2`
 <!-- GEN:END -->

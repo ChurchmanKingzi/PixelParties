@@ -36,7 +36,7 @@ Inya klingt in der Freetime wie eine Spielerin zwischen zwei Partien: Lage zuers
   - S: „Duel Society. Thursdays. Bring a deck.“
   - F: „The storm-cloud second-year asked for Thursday. Politely. He's going to regret the politely.“ Option: „"I'll bring loud snacks."“ → Insider zu „Free. Bring snacks.“ (`talk_inya_classes`), +1.
   - Fr: „The swim squad asked again. I said the same thing slower.“ Option (nur mit `inya_5`): „"Want me to tell them you're booked Thursdays?"“ → „Ask first next time. …Yes.“ +1 „Asked before covering for me“.
-  - T: nicht erreichbar. **Ersetzen:** die Option „Your grandfather would know that deck …“ (siehe Lücken).
+  - T: nicht erreichbar. Die frühere Großvater-Option ist ersetzt (siehe Lücken).
 - **tod (Tag 3–4):** Nachspiel der Bonfire-Nacht; bestehende Flags tragen die Szene.
   - S: „Thirty-one. Write it down if you like. I did.“
   - F: „You were all right at the fire. For a beginner at fires.“ Option: „"Rematch at truth or dare?"“ → „Only if Fiona referees. She's the only one who counts properly.“ +1.
@@ -75,7 +75,7 @@ Inya klingt in der Freetime wie eine Spielerin zwischen zwei Partien: Lage zuers
 
 ## Lücken und Ideen
 - [ ] **Keine Stufe prüft Affection** (Abdeckung unten): in jede bestehende Stufen-Szene mindestens eine `BONDV("inya", 1)`- und eine `BONDV("inya", 2)`-Zeile aus dem Plan oben einhängen.
-- [ ] **club_fair: Option „Storm clouds? Your grandfather would know that deck …“ entfernen oder umschreiben.** Rowan kann an Tag 3–4 nichts von ihrem Großvater wissen (Bibel `inya_8`: vor der Enthüllung sagt es niemand). Ersatz-Fehlgriff: „"Storm clouds? I'll play him for you, save you the trouble."“ → −1 „Tried to take my rematch“.
+- [x] **club_fair: Option „Storm clouds? Your grandfather would know that deck …“ ersetzt** durch „Is that hard to beat?“ (neutral) und den Fehlgriff „I'll play him for you“ (−1). Rowan kann an Tag 3–4 nichts von ihrem Großvater wissen (Bibel `inya_8`: vor der Enthüllung sagt es niemand). Ersatz-Fehlgriff: „"Storm clouds? I'll play him for you, save you the trouble."“ → −1 „Tried to take my rematch“.
 - [ ] **Woche 3 und Woche 4 fehlen ganz:** Zeilen mit `s.day >= 15` / `>= 22` laut Plan; Enthüllungsfassung erst, wenn die Cup-Szene ein Flag setzt (Vorschlag `inya_name_out`).
 - [ ] **Wissenstor `inya_5` in der Freetime ungenutzt:** Beach Day und Woche 2/3 (Cove) mit `KNOWS(s, "inya_5")` staffeln; `mn_inya_teased` → eine kühle Zeile in Woche 2 („Rude.“ steht da schon; neu: „I'm not talking about the film.“).
 - [ ] **`mn_inya_overboard` wird nach Tag 11 nie gelesen:** Woche 2 (Tag 12–14) eine Zeile, die das Versprechen prüft („You kept it in there. I checked with Livvie. She doesn't know anything. Good.“).
@@ -115,7 +115,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | evening1 | 1 | `Grund` | 16 | 5 | 2 | **0** | 5 Fakten |
 | day2 | 2 | `Grund` `duel_terraces` `cafeteria` `arcade` `commons_beach` | 47 | 16 | 0 | **0** | 3 Fakten |
 | classes | 3, 5 | `Grund` | 22 | 10 | 0 | **0** | 2 Fakten |
-| club_fair | 3–4 | `Grund` | 14 | 7 | 0 | **0** | 4 Fakten |
+| club_fair | 3–4 | `Grund` | 15 | 8 | 0 | **0** | 3 Fakten |
 | bonfire | 5–6 | `Grund` | 14 | 2 | 0 | **0** | 4 Fakten |
 | town | 6–7 | `Grund` | 13 | 2 | 0 | **0** | 4 Fakten |
 | beach | 7 | `Grund` | 17 | 11 | 0 | **0** | 2 Fakten |

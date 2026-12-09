@@ -75,7 +75,7 @@ Präzise, freundlich-sachliche Komik aus Jun-hos technischer Sprache für Gefüh
 - `met_junho` ← `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k]; `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“); Freetime junho [wenn !s.flags["met_" + id]]; Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})["met_" + id]]; +2
 - `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
 - `eloise_said_lids` ← `meet_eloise` (Tag 1, „Eloise malt den Salon“) [wenn nicht met_eloise]
-- `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht met_teobalt]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_teobalt)]; `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [wenn !met_teobalt]; +7
+- `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht met_teobalt]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [wenn !met_teobalt]; +7
 - weiß `junho_habit` („announcing a small change in his own behavior as a numbered 'patch'“) ← Freetime junho [wenn !s.flags["met_" + id]]; Freetime junho [wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})["met_" + id]]; Freetime junho [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) ›…]; Freetime junho [wenn !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn …]
 - weiß `junho_x_room_doc` („Before meeting his roommate he drafted a shared document for their ro…“) ← (Motor/Hülle oder nie gesetzt)
 
@@ -152,14 +152,6 @@ Präzise, freundlich-sachliche Komik aus Jun-hos technischer Sprache für Gefüh
 - +isle_junho_done — wenn nicht isle_junho_done (`isle_junho`)
 - +rel_junho_teobalt — wenn nicht isle_junho_done (`isle_junho`)
 - Notiz junho: „Is drafting a surname index for the ladder board. His roommate Teobalt answered his room …“ — wenn nicht isle_junho_done (`isle_junho`)
-- Rowan erfährt junho_x_five_versions („He keeps five boxed versions of his deck: the current one, and four old ones to see how f…“), junho_5 („He cannot leave a thing that is ninety-nine per cent right alone.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 (`chal_junho`)
-- Rowan erfährt junho_8 („He gives people feedback because he believes it is the kindest thing one person can do fo…“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_junho`)
-- Affection junho +1 (Beat the current version) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_junho`)
-- Notiz junho: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_junho`)
-- Affection junho +1 (Took a note well) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_junho`)
-- Notiz junho: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_junho`)
-- +chal_junho_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_junho`)
-- +chal_junho_no — wenn !!s.flags[P + "_done"] (`chal_junho`)
 
 **Figuren (Anzahl Redezeilen):** junho (94), baylee (1), nathan (1)
 

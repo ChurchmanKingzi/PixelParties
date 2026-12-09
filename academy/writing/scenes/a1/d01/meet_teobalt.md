@@ -73,7 +73,7 @@ Höflich-pedantische Komik mit großer Wärme: Teobalt redet in nummerierten Pun
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `found_stapler` ← `lounge_benches` (Tag 1, „Unter den Lounge-Bänken – Teobalts Hefter“)
-- `met_teobalt` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_teobalt)]; `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [wenn !met_teobalt]; `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) [wenn nicht tf_together]; `bf_figures` (Tag 5, „Kurze Worte am Feuer“); +5
+- `met_teobalt` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [wenn !met_teobalt]; `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) [wenn nicht tf_together]; `bf_figures` (Tag 5, „Kurze Worte am Feuer“); +5
 - `stapler_returned` ← `teobalt_stapler` (Tag 1, „Teobalts Tacker kommt zurück“)
 - `teobalt_tuba_quest` ← `teobalt_stapler` (Tag 1, „Teobalts Tacker kommt zurück“)
 - weiß `teobalt_x_unloading_order` („He asked the captain three times about the unloading order, the third…“) ← `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [wenn nicht abel_t_dock && abel_t_jokes && abel_game_may && has_snappe…]
@@ -141,7 +141,7 @@ Höflich-pedantische Komik mit großer Wärme: Teobalt redet in nummerierten Pun
   - „"Would you play me a game, some time?"“ (nur wenn !teobalt_thursday) → Rowan erfährt teobalt_x_game_thursday („He has promised Rowan a game on Thursday.“); +teobalt_thursday; Affection teobalt +1 (Asked for a game)
   - „"I'll let you get back to the trunks."“ (nur wenn ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0)
   - „"I'll let you get back to your list."“ (nur wenn !ABOARD(s))
-- `teobalt_list` Auswahl
+- `teobalt_list` Auswahl [über ferry_teobalt › wenn nicht met_teobalt › Option „"May I see the list? I'd like to kn…]
   - „"There's a lot of teal."“ → +teobalt_teal_noticed
   - „"About item two." Hold out the stapler you found in the lounge.“ (nur wenn found_stapler && !stapler_returned)
   - „"Who would take a stapler?"“ (nur wenn !stapler_returned && !found_stapler)
@@ -174,14 +174,6 @@ Höflich-pedantische Komik mit großer Wärme: Teobalt redet in nummerierten Pun
 - Affection teobalt +1 (Knew his deck) (`deck_teobalt`)
 - kennt Deck von teobalt (`deck_teobalt`)
 - +chat_teobalt_done — wenn (chat_teobalt_1 || ASHORE(s)) && chat_teobalt_2 && chat_teobalt_3 && chat_teobalt_x (`chat_teobalt`)
-- Rowan erfährt teobalt_habit („numbering his points aloud ('Three things.')“) (`teobalt_list`)
-- Rowan erfährt teobalt_x_stapler („He lost a stapler stenciled with his name on the ferry and drew up a list of suspects.“) (`teobalt_list`)
-- +teobalt_list_told (`teobalt_list`)
-- Rowan erfährt teobalt_x_color_code („He color-codes his lists: teal for worries, orange for ordinary, violet for solved, gray …“) (`teobalt_list`)
-- +has_unloading_list (`teobalt_list`)
-- Notiz teobalt: „Has lost his stapler. Item three on his list is confidential.“ — wenn !stapler_returned && !chat_teobalt_1 && !teobalt_tuba_quest (`teobalt_list`)
-- Notiz teobalt: „Has lost a stapler with his name stenciled on it.“ — wenn !stapler_returned && (chat_teobalt_1 || teobalt_tuba_quest) (`teobalt_list`)
-- Affection teobalt +3 (Wanted the list) (`teobalt_list`)
 - teobalt erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn nicht isle_teobalt_done › wenn !met_teobalt (`isle_teobalt`)
 - lernt teobalt kennen (Teobalt Fullington) — wenn nicht isle_teobalt_done (`isle_teobalt`)
 - Rowan erfährt teobalt_x_paces („He paces out distances and writes them down: Rare Hall to the middle of the Quad is 212 p…“) — wenn nicht isle_teobalt_done (`isle_teobalt`)
@@ -193,13 +185,6 @@ Höflich-pedantische Komik mit großer Wärme: Teobalt redet in nummerierten Pun
 - teobalt erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) — wenn nicht isle_teobalt_done (`isle_teobalt`)
 - +isle_teobalt_done — wenn nicht isle_teobalt_done (`isle_teobalt`)
 - Notiz teobalt: „Shares a room in Rare Hall with Park Jun-ho, whose room document he sent back with eleven…“ — wenn nicht isle_teobalt_done (`isle_teobalt`)
-- Rowan erfährt teobalt_x_clipboard („He carries a clipboard.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 (`chal_teobalt`)
-- Rowan erfährt teobalt_habit („numbering his points aloud ('Three things.')“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 (`chal_teobalt`)
-- Affection teobalt +1 (Played to time) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_teobalt`)
-- Notiz teobalt: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_teobalt`)
-- Notiz teobalt: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_teobalt`)
-- +chal_teobalt_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_teobalt`)
-- +chal_teobalt_no — wenn !!s.flags[P + "_done"] (`chal_teobalt`)
 
 **Figuren (Anzahl Redezeilen):** teobalt (114), baylee (1), nathan (1)
 

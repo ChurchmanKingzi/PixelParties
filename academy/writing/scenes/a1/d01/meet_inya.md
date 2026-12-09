@@ -98,7 +98,7 @@ Inya trägt: kurze, scharfe Sätze, Stolz als Panzer, darunter blitzartig Jünge
 - `inya_yielded` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves › Option „"Gideon. I'll play you myself.…]
 - `lounge_seen` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn table_resolved]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn inya_waits_nerves]
 - `met_inya` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › Option „"Then I'll play her, the way you said."“ ›…]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves › Option „"At least tell me your name. I…]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves › Option „"All right. If she's willing, …]; +11
-- `met_tomi` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi]; `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht isle_tomi_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_tomi)]; +6
+- `met_tomi` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi]; `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht isle_tomi_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; +6
 - `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
 - `saw_counter` ← `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“) [wenn !(table_resolved) › wenn !(saw_counter)]; `lounge_binder` (Tag 1, „Tomis Tauschordner und das Notizbuch“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"You write down every game at that table. What have you got o…]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"You said you lost at the lounge table. What happened down th…]
 - `stepped_past_inya` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves › Option „"Step aside. You're shaking. I…]
@@ -224,21 +224,6 @@ Inya trägt: kurze, scharfe Sätze, Stolz als Panzer, darunter blitzartig Jünge
 - inya erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_inya_done › wenn placement_won || placement_lost (`isle_inya`)
 - Notiz inya: „Has the bed by the door in bungalow 3 and calls it the best room she has ever had.“ — wenn nicht isle_inya_done (`isle_inya`)
 - +isle_inya_done — wenn nicht isle_inya_done (`isle_inya`)
-- Notiz inya: „Wants her rematch with you on a real table, not on a bed.“ — wenn nicht !!s.flags[P + "_done"] › wenn s.duels["ferry_inya"] === "won" (`chal_inya`)
-- +chal_inya_no — wenn nicht !!s.flags[P + "_done"] › wenn s.duels["ferry_inya"] === "won" (`chal_inya`)
-- Rowan erfährt inya_habit („a one-word verdict ('Rude.') on a point she has just conceded“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.duels["ferry_inya"] === "won" › wenn inya_shut_out && !inya_… (`chal_inya`)
-- Affection inya +2 (Didn't go easy) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.duels["ferry_inya"] === "won" › wenn inya_shut_out && !inya_… (`chal_inya`)
-- Notiz inya: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.duels["ferry_inya"] === "won" › wenn inya_shut_out && !inya_… (`chal_inya`)
-- Notiz inya: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.duels["ferry_inya"] === "won" › wenn inya_shut_out && !inya_… (`chal_inya`)
-- +chal_inya_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.duels["ferry_inya"] === "won" › wenn inya_shut_out && !inya_… (`chal_inya`)
-- Rowan erfährt inya_habit („a one-word verdict ('Rude.') on a point she has just conceded“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.duels["ferry_inya"] === "won" › wenn nicht inya_shut_out && … (`chal_inya`)
-- Affection inya +2 (Didn't go easy) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.duels["ferry_inya"] === "won" › wenn nicht inya_shut_out && … (`chal_inya`)
-- Notiz inya: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.duels["ferry_inya"] === "won" › wenn nicht inya_shut_out && … (`chal_inya`)
-- Notiz inya: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.duels["ferry_inya"] === "won" › wenn nicht inya_shut_out && … (`chal_inya`)
-- +chal_inya_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.duels["ferry_inya"] === "won" › wenn nicht inya_shut_out && … (`chal_inya`)
-- Rowan erfährt inya_like_1 („Being beaten honestly, and rematched immediately“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.duels["ferry_inya"] === "won" › wenn nicht inya_shut_out && … (`chal_inya`)
-- Rowan erfährt inya_dislike_1 („Being let win, or 'going easy'“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.duels["ferry_inya"] === "won" › wenn nicht inya_shut_out && … (`chal_inya`)
-- +chal_inya_no — wenn !!s.flags[P + "_done"] (`chal_inya`)
 
 **Figuren (Anzahl Redezeilen):** inya (160)
 

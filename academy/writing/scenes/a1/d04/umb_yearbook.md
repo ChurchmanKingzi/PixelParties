@@ -67,8 +67,6 @@ Leise Bibliotheksszene, langsames Tempo, Fund durch genaues Hinsehen; kein Gruse
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +umb_yearbook_seen (`umb_yearbook`)
 - Rowan erfährt rowan_x_yearbook_cut („In volume three of the yearbook he found the Umbra House page, every collar black, with e…“) (`umb_yearbook`)
-- +umb_courier_index (`umb_courier`)
-- Rowan erfährt rowan_x_courier_index („In the bound Caldera Courier from nine years ago four issues are cut out, but the index s…“) (`umb_courier`)
 
 **Figuren (Anzahl Redezeilen):** shirin (1)
 

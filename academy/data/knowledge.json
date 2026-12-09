@@ -19594,7 +19594,7 @@
   "blum_secret": {
    "who": "blum",
    "cat": "secret",
-   "text": "Ezra Blum left a hedge fund at thirty-five after realizing he had spent six years calculating how to take money from people who did not understand the bet. He teaches so that fewer people will not understand the bet. He came to the island with his wife Ruth, a botanist (the greenhouse orchids are hers; Vicar keeps them going and neither of them mentions it). She died of cancer four years ago and absent-mindedness, which had been a trait, became a place to live. He is the kindest adult on campus and not as vague as he seems: he knows which students do not eat, do not sleep, cannot pay. Contradiction: a man who believes everything is probability and who talks to his dead wife every evening. He knows nothing of the island's secrets and that is his value: he is the honest outsider.\nHis 'should not have happened' notebook is the plot hook. Since Day 27 one student's results have left the distribution entirely: he computes the odds of 'Mr {H:last}'s' unbeaten run by Day 45 and gets a number with forty zeros. He assumes an error in his model, then cheating, then — being intellectually honest — writes 'not chance, not skill as I understand skill'. He also notices that the collapses are not randomly distributed in time or person. He brings it to the Chancellor, who thanks him and files it; he is troubled for the first time by a colleague he likes. He will help any student who asks, will hide a frightened one in his office, and can give Rowan the one piece of math that matters: the Visitor does not gamble — it plays from everything it has taken, which is a great deal — so the only edge is a decision none of the players it has taken would ever have made.",
+   "text": "Ezra Blum left a hedge fund at thirty-five after realizing he had spent six years calculating how to take money from people who did not understand the bet. He teaches so that fewer people will not understand the bet. He came to the island with his wife Ruth, a botanist (the greenhouse orchids are hers; Vicar keeps them going and neither of them mentions it). She died of cancer four years ago and absent-mindedness, which had been a trait, became a place to live. He is the kindest adult on campus and not as vague as he seems: he knows which students do not eat, do not sleep, cannot pay. Contradiction: a man who believes everything is probability and who talks to his dead wife every evening. He knows nothing of the island's secrets and that is his value: he is the honest outsider.\nHis 'should not have happened' notebook is the plot hook. Since Day 27 one student's results have left the distribution entirely: he computes the odds of 'Mr. {H:last}'s' unbeaten run by Day 45 and gets a number with forty zeros. He assumes an error in his model, then cheating, then — being intellectually honest — writes 'not chance, not skill as I understand skill'. He also notices that the collapses are not randomly distributed in time or person. He brings it to the Chancellor, who thanks him and files it; he is troubled for the first time by a colleague he likes. He will help any student who asks, will hide a frightened one in his office, and can give Rowan the one piece of math that matters: the Visitor does not gamble — it plays from everything it has taken, which is a great deal — so the only edge is a decision none of the players it has taken would ever have made.",
    "deep": true,
    "how": "",
    "sources": []
@@ -27909,7 +27909,7 @@
      "how": "told",
      "learner": "rowan",
      "cond": "option \"Doesn't the line bother you?\"",
-     "note": "sleeps at nine, rises at five"
+     "note": "sleeps at a quarter past ten, rises at five"
     },
     {
      "scene": "amb_eberhart",
@@ -96497,7 +96497,7 @@
   "mikoto_x_waits_lights_out": {
    "who": "mikoto",
    "cat": "habit",
-   "text": "He sits on the steps until half past nine, so that Eberhart, in bed at nine, will not see him awake.",
+   "text": "He sits on the steps until half past ten, so that Eberhart, in bed at a quarter past ten, will not see him awake.",
    "deep": false,
    "how": "",
    "sources": [
@@ -98484,7 +98484,7 @@
   "rafa_x_peeler": {
    "who": "rafa",
    "cat": "event",
-   "text": "In his second week Mama Odalys gave him his own peeler, RAFA scratched in the handle in her capitals.",
+   "text": "On his first Thursday Mama Odalys gave him his own peeler, RAFA scratched in the handle in her capitals.",
    "deep": false,
    "how": "",
    "sources": [
@@ -114496,7 +114496,7 @@
   },
   "oru>fiona": {
    "v": 2,
-   "from": 13,
+   "from": 20,
    "label": "friends",
    "text": "A girl who has sat with the dead and is not afraid of them. Oru gave her a reading for nothing, which she does not do.",
    "public": true
@@ -115322,7 +115322,7 @@
   },
   "fiona>oru": {
    "v": 2,
-   "from": 13,
+   "from": 20,
    "label": "friends",
    "text": "She went to the night market intending to out-eerie the fortune teller, and came away feeling about nine years old.",
    "public": true

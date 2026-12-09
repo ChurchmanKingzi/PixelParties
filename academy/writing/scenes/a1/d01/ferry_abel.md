@@ -50,7 +50,7 @@ Polternd-herzlich, Seemannswitz mit Pointe und Pause; Abel trägt die Szene mit 
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `met_abel` ← `rl_race` (Tag 2, „Rallye-Station Harbor Race bei Kapitän Abel“) [wenn nicht RL.has(s, "race") › wenn nicht !RL.open(s, "race") › wenn …]
-- `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht met_teobalt]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_teobalt)]; `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [wenn !met_teobalt]; +7
+- `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht met_teobalt]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [wenn !met_teobalt]; +7
 - `read_passenger_list` ← `bridge_list` (Tag 1, „Die Passagierliste am Ruderhaus“)
 - weiß `teobalt_x_unloading_order` („He asked the captain three times about the unloading order, the third…“) ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht met_teobalt]
 - `met_rana` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [wenn nicht met_rana › Option „"I'm Rowan. I don't mean to bother you.…]; `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [wenn nicht met_rana › Option „"Why are you sitting all the way out he…]; +6
@@ -103,7 +103,7 @@ Polternd-herzlich, Seemannswitz mit Pointe und Pause; Abel trägt die Szene mit 
   - „"About that snapper, Captain. I'll carry it up to the Commons, if you like."“ (nur wenn !has_snapper && abel_told_snapper) → +has_snapper; Affection abel +3 (Offered to carry the snapper); Notiz abel: „Sends a crate of snapper to Mrs. Fuentes at the Commons kitchen. No message.“
   - „"Why do you count us, Captain? There's a typed list right outside your door."“ (nur wenn !abel_t_count) → Rowan erfährt abel_1 („He has captained the ferry for twenty-two years and counts every student on and off.“); +abel_t_count; Notiz abel: „Between harbor and pier, he says, the passengers are his. He takes the head count persona…“
   - „Thank him and go.“
-- `abel_jokes` Auswahl
+- `abel_jokes` Auswahl [über ferry_abel › wenn nicht abel_t_dock && abel_t_jokes && abel_game_may && has_snapper …]
   - „"Number four."“ → Rowan erfährt abel_like_3 („Being asked for joke number four“); Affection abel +2 (Asked for number four)
   - „"Which one is the worst?"“ → Rowan erfährt abel_x_joke_six („Joke number six is about a compass; nobody has ever laughed at it, and he still thinks it…“); Affection abel +1 (Asked about number six)
 
@@ -116,9 +116,6 @@ Polternd-herzlich, Seemannswitz mit Pointe und Pause; Abel trägt die Szene mit 
 - Notiz abel: „The ferry captain. Counts every student on and off.“ — wenn nicht met_abel (`ferry_abel`)
 - Rowan erfährt abel_1 („He has captained the ferry for twenty-two years and counts every student on and off.“) — wenn nicht met_abel (`ferry_abel`)
 - Rowan erfährt abel_want („To bring back as many as he took out.“) — wenn nicht met_abel (`ferry_abel`)
-- Rowan erfährt abel_2 („He tells the same six jokes and numbers them.“) (`abel_jokes`)
-- +abel_t_jokes (`abel_jokes`)
-- Notiz abel: „Has six jokes, numbered, and likes to be asked for one by number.“ (`abel_jokes`)
 
 **Figuren (Anzahl Redezeilen):** abel (84), baylee (1), nathan (1)
 

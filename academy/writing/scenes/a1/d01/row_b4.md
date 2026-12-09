@@ -46,18 +46,18 @@ Gemütlich-chaotische Werkstatt-Atmosphäre: Maisies Werkeln und Fluchen, Fionas
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `fiona_ferry_candle` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn nicht met_fiona › Option „Crouch and cup your hands round the la…]
 - `fiona_ferry_met` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn nicht met_fiona]
-- `fiona_funeral_home` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2 && chat_fiona_ferry_3…]
+- `fiona_funeral_home` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 &…]
 - `leona_ferry_met` ← `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona]
 - `leona_said_face` ← `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona › Option „"Sorry. I didn't see you there."“]
-- `leona_told_b4` ← `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3…]
-- `maisie_ferry_holo` ← `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) [wenn !(chat_maisie_ferry_1 && chat_maisie_ferry_2 && chat_maisie_ferr…]
+- `leona_told_b4` ← `meet_leona` (Tag 1, „Leona am Musterplan“) [über ferry_leona › wenn nicht met_leona › wenn !(chat_leona_ferry_1 &…]
+- `maisie_ferry_holo` ← `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) [über ferry_maisie › wenn nicht met_maisie › wenn !(chat_maisie_ferry_…]
 - `maisie_ferry_met` ← `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) [wenn nicht met_maisie]
 - `met_fiona` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn nicht met_fiona]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); +5
-- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [wenn nicht met_freddie]; `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“) [wenn nicht isle_freddie_done › wenn !met_freddie]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_freddie)]; +6
+- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [wenn nicht met_freddie]; `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“) [wenn nicht isle_freddie_done › wenn !met_freddie]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; +6
 - `met_leona` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +5
 - `met_maisie` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) [wenn nicht met_maisie]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +5
-- `fiona_knows_laundromat` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2 && chat_fiona_ferry_3…]
-- `leona_said_knox` ← `meet_leona` (Tag 1, „Leona am Musterplan“) [Option „"Fair? To whom?"“]; Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What are you looking for…]
+- `fiona_knows_laundromat` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 &…]
+- `leona_said_knox` ← `meet_leona` (Tag 1, „Leona am Musterplan“) [über ferry_leona › wenn nicht met_leona › über chat_leona_ferry › wen…]; Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What are you looking for…]
 
 **Entscheidungen des Spielers:**
 - `row_b4` Auswahl [wenn !row_b4_seen]
@@ -107,7 +107,7 @@ Gemütlich-chaotische Werkstatt-Atmosphäre: Maisies Werkeln und Fluchen, Fionas
   - „Sit with Leona on the step.“ (nur wenn !chat_leona_done)
   - „Ask the porch for a game.“ (nur wenn ids.some(id => CHAL_OPEN(id)(s)))
   - „"I should get on. It was good to see you all."“
-- `row_b4_candle` Auswahl
+- `row_b4_candle` Auswahl [über chat_row_b4 › wenn !(chat_maisie_done && chat_fiona_done && chat_leona_done) || ["ma…]
   - „"Your secret's safe. It was a good one."“
   - „"I think Maisie may have worked it out."“ → Rowan erfährt maisie_like_8 („Her roommates“); maisie erfährt von Rowan fiona_x_hides_jokes („She makes deadpan jokes and asks people not to tell the others that she does.“)
 
@@ -134,10 +134,6 @@ Gemütlich-chaotische Werkstatt-Atmosphäre: Maisies Werkeln und Fluchen, Fionas
 - maisie, fiona, leona bezeugen rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) — wenn !row_b4_seen › wenn row_b4_names (`row_b4`)
 - $ferry_talked += 1 — wenn !row_b4_seen (`row_b4`)
 - +chat_row_b4_done — wenn nicht !(chat_maisie_done && chat_fiona_done && chat_leona_done) || ["maisie", "fiona", "leona"].some(id … (`chat_row_b4`)
-- Rowan erfährt fiona_3 („She has hung black lace over the bungalow window and keeps a candle on the sill.“) (`row_b4_candle`)
-- Rowan erfährt fiona_x_hides_jokes („She makes deadpan jokes and asks people not to tell the others that she does.“) (`row_b4_candle`)
-- Affection fiona +2 (Matched her deadpan) (`row_b4_candle`)
-- +chat_fiona_1 (`row_b4_candle`)
 
 **Figuren (Anzahl Redezeilen):** maisie (34), leona (26), fiona (25)
 
@@ -146,6 +142,7 @@ Gemütlich-chaotische Werkstatt-Atmosphäre: Maisies Werkeln und Fluchen, Fionas
 - weiß `maisie_1` („She has a workbench of projector parts on her bungalow porch, running…“) → `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
 - `fiona_slip` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“)
 - `fiona_funeral_home` → `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `date_fiona` (Tag 5, „Das Date mit Fiona“)
+- weiß `fiona_x_postcard_home` („On her first day she sent her mother a postcard: 'Arrived. Sunny. Reg…“) → Freetime fiona
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `chat_row_b4_done` → Logik in 00-world.js
 - weiß `maisie_3` („She wants to make a hologram solid enough to touch, and talks about i…“) → Freetime maisie

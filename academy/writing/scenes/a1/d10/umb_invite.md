@@ -39,7 +39,7 @@ Ein Satz, so beiläufig wie eine Gezeitenangabe; die Bedeutung liegt im Ritual.
 - Ereignis `umb_invite` → `umb_invite`, wiederholbar
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_covered_viktor` ← `umb_lore10_bell` (Tag 10, „Lore, zweite Woche: Rowan deckt Viktor“) [Option „"He's walking the ruins field for your class, Professor."“ › …]; `umb_lore10_bell` (Tag 10, „Lore, zweite Woche: Rowan deckt Viktor“) [Option „"Infirmary, Professor. His wrist."“ › wenn !!umb_viktor_wrist…]
+- `umb_covered_viktor` ← `umb_lore10_bell` (Tag 10, „Lore, zweite Woche: Rowan deckt Viktor“) [über umb_lore10_bell › Option „Go up to the Lecture Hall.“ › Option „…]
 - `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
 - `umb_ruins_night` ← `umb_ruins_night` (Tag 15–17, „Nacht im Ruinenfeld“)
 - `umb_viktor_wrist` ← `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“)

@@ -27,7 +27,7 @@
 //   Blowhole, Tag 10), talk_tomi_haggle (Tomi handelt künftig für Rowan), talk_dmitri_astronomy (Astronomie-Club unterschrieben),
 //   talk_dmitri_playtest (nachts um drei Karten testen), talk_freddie_swim_deal (Insel-Umrundung, „two days and sandwiches“);
 //   Viktors erfundene Fälle: viktor_case_ashbeck (Club Fair), viktor_case_glasshollow (Bonfire), viktor_case_quillan (Night Market),
-//   viktor_case_marrow (Beach Day). Gesetzt wird außerdem tobias_said_saltgate (wie in 38-rows.js), wenn er Saltgate nennt, und
+//   viktor_case_brackwater (Beach Day). Gesetzt wird außerdem tobias_said_saltgate (wie in 38-rows.js), wenn er Saltgate nennt, und
 //   chat_nathan_3 (wie 31-deck-a.js), wenn Nathan am ersten Abend sein Beweis-Notizbuch zeigt.
 // VERTRAUTHEIT UND WIEDERHOLUNGEN (Autor): An Tag 1 kennen sich die Figuren erst seit dem Morgen (Ausnahmen nur laut Bibel, bonds
 //   mit from: 0, z. B. Inya und Georgie). Urteile über Gewohnheiten oder Charakter anderer daher nur als erster Eindruck, Vermutung
@@ -131,7 +131,7 @@ const N_DERBY = R3("nathan"), N_LOST_ROWAN = AND(R3("nathan"), WON("placement_r3
 const N_RANK = (s) => N_BEAT_ROWAN(s) ? 110 : ((STORY.orBoard && STORY.orBoard.rank(s, "nathan")) || (s.vars["ladder"] === 120 ? 121 : 120));   // Tafel von Tag 2 (50-orientation.js)
 const P_NATHAN = [
   { when: UPK(), t: (s) => `"ROWAN! ${CAP(UP(s).t)}! I'm telling EVERYONE! I've told four people already and one of them was a gull!"` },
-  { when: (s) => MORN(s) && KNOWS(s, "baylee_1"), t: `"Baylee's been up since half four. He fixed something. He won't say what." Suspicious. "I think it was me."` },
+  { when: (s) => MORN(s) && KNOWS(s, "baylee_1"), t: `"Baylee's been up since four-thirty. He fixed something. He won't say what." Suspicious. "I think it was me."` },
   { when: LADDER, t: (s) => `"You're at ${LADDER(s)}! Ranked counts! Every game! I played four yesterday and lost three, but the fourth was AMAZING!"` },
   `"Still no sighting of Lilia Mann. Her chair's still empty. The plot THICKENS, Rowan. It's practically soup."`,
   { when: (s) => s.minutes >= 1050 && s.minutes < 1170, t: `"Supper! Mama's doing the thing with the beans! You know the thing! Nobody knows the thing! It's a SECRET thing!"` },
@@ -500,7 +500,7 @@ TALK("nathan", "town", [
     OPT(`"Night Market tonight?"`, { when: AND(D(6), T(0, 1290)), steps: [
       SAY("nathan", `"LANTERNS! On the old customs yard, from six! Last cart's half past nine! Don't let me miss it! I WILL miss it! Hold my sleeve!"`) ] }),
     OPT(`"Beach Day this afternoon!"`, { when: D(7), steps: [
-      SAY("nathan", `"CANNONBALLS! Volleyball at half two! Inya says I count as half a player because of the cannonballs. I'm going to be the BEST half."`) ] })
+      SAY("nathan", `"CANNONBALLS! Volleyball at two-thirty! Inya says I count as half a player because of the cannonballs. I'm going to be the BEST half."`) ] })
   ] }
 ], POOL("nathan", P_NATHAN));
 
@@ -611,7 +611,7 @@ TALK("baylee", "post_placement", [
       NOTE("baylee", "Knows the real dinosaur behind every Gigantisaur card, and what the card gets wrong (the Trex's arms, for one).") ]),
     OPT(`"Tired?"`, [
       SAY("baylee", `"Been up since half past four." A pause. "Always am."`, { when: NOT(KN("baylee_1")) }),
-      SAY("baylee", `"Half four." A pause. "Same as always. You know."`, { when: KN("baylee_1") }),
+      SAY("baylee", `"Four-thirty." A pause. "Same as always. You know."`, { when: KN("baylee_1") }),
       LEARN("baylee_1"),
       NOTE("baylee", "Gets up at half past four every morning."),
       SAY("baylee", `"Dairy farm, back home. North of everything." A long pause. "Cows don't wait."`, { when: NOT(KN("baylee_x_dairy_farm")) }),
@@ -1697,7 +1697,7 @@ TALK("tomi", "day2@arcade", [
 
 TALK("tomi", "classes", [
   ...PREB(PRE3),
-  SAY("tomi", `"Morning class, then trestles. Pilar wants forty tables and sixty sleeves for the Club Fair at half two. I've got thirty tables and a guy."`, { when: D(3) }),
+  SAY("tomi", `"Morning class, then trestles. Pilar wants forty tables and sixty sleeves for the Club Fair at two-thirty. I've got thirty tables and a guy."`, { when: D(3) }),
   SAY("tomi", `"Bonfire tonight, and I'm on ice. Who's got ice on an island? Me. By six."`, { when: NOT(D(3)) }),
   SAY("tomi", `"Ms. Laurent says event staff is 'the art of nobody noticing you.'" He grins. "I'm very good at nobody noticing me. Everybody notices the tables."`),
   LEARN("tomi_9"),
@@ -1868,7 +1868,7 @@ TALK("tomi", "tod", [
       SAY("tomi", `"Good." He nods once, as if a deal had closed. "You can tell me who fell over a log, though. That's public."`),
       AFF("tomi", 1, "Agreed with me") ]),
     OPT(`"Well, since you ask, Marit and Freya were—"`, [
-      SAY("tomi", `"Stop." Flat and quick, no patter in it at all. "I said I don't make book on that kind of night. Don't hand it me for free, either."`),
+      SAY("tomi", `"Stop." Flat and quick, no patter in it at all. "I said I don't make book on that kind of night. Don't hand it to me for free, either."`),
       AFF("tomi", -1, "Started gossiping about the fire") ]),
     OPT(`"Sammy fell over a log."`, [
       SAY("tomi", `"Public information. Thank you." He writes nothing down. "Kid's all right. Tell him I said so and I'll deny it."`), TELL("tomi", "sammy_x_fell_over_log") ])
@@ -1882,7 +1882,7 @@ TALK("tomi", "tod", [
 const P_VIKTOR = [
   { when: UPK(), t: (s) => `"${CAP(UP(s).t)}." He checks the compass. "In case."` },
   { when: (s) => s.minutes >= 420 && s.minutes < 840, t: `"Mornings I'm out at the lighthouse on the point. At low water you can see the reef from the rocks under it."` },
-  { when: (s) => s.minutes >= 1080, t: `"Evenings I'm usually by the pool, at the south end. The lamps there are good for drawing."` },
+  { when: (s) => s.minutes >= 1080, t: (s) => s.day >= 15 && !s.flags.viktor_cut_off ? `"Evenings I'm usually in the boathouse, mending nets. The lamp there is good for drawing."` : `"Evenings I'm usually at the end of Mama's long table. The lamp there is good for drawing."` },
   `"Wind's backed south." A pause. "Means nothing. I just noticed."`,
   `"Rope bridge sways more after noon. The wind comes up the gorge." A pause. "Cross in the morning."`,
   `"I went down the ladder again. I didn't play." A long pause. "That's how it works."`,
@@ -2178,7 +2178,7 @@ TALK("viktor", "beach", [
   SAY("viktor", `"Tide comes in at the cove faster than it looks. Forty minutes from the rope swing to the rock past it being an island."`, { when: NOT(BEACH_ON) }),
   SAY("viktor", `"The Brackwater Sound swimmers, seventy-four. Six swam out to a rock at noon, five swam back. The sixth was found on the rock at dusk. The rock had been under water since one."`, { when: BEACH_ON }),
   Object.assign(LEARN("viktor_12"), { when: BEACH_ON }),
-  { when: BEACH_ON, flag: "viktor_case_marrow" },
+  { when: BEACH_ON, flag: "viktor_case_brackwater" },
   { choice: [
     OPT(`"Should we tell the lifeguard?"`, { when: BEACH_ON, steps: [
       SAY("viktor", `"She knows." He nods at the tall chair. "She looked at the rock before she looked at anyone. That's how you can tell."`) ] }),
@@ -2239,7 +2239,7 @@ TALK("viktor", "tod", [
         { choice: [
           OPT(`"See anything on the reef?"`, [
             SAY("viktor", `"Water. Moving where it should." A pause. "That's what you want to see."`) ]),
-          OPT(`"You must be shattered. Sleep in today. I'll tell them you're ill at lunch."`, [
+          OPT(`"You must be wiped out. Sleep in today. I'll tell them you're sick at lunch."`, [
             SAY("viktor", `"Sleep in." As if you'd suggested burning money. "It's clear till four. I'm not spending it in a bunk."`),
             AFF("viktor", -1, "Told me to sleep through the daylight") ])
         ] } ]),
@@ -3383,7 +3383,7 @@ TALK("dmitri", "day2@commons_beach", [
 ]);
 
 TALK("dmitri", "classes", [
-  ...PREB(PRE3),
+  ...PREB(OR(PRE3, AND(D(5), T(0, 630)))),   // Tag 5: Card Design 9:00–10:30, erst danach die Napkin-Zeile
   SAY("dmitri", `"First lecture at nine." A pause. "Nine. They do it on purpose."`, { when: D(3) }),
   SAY("dmitri", `"Card design on Fridays." Something wakes up in his face. "Chuck lost his notes and taught from a napkin. Best class of the week."`, { when: NOT(D(3)) }),
   SAY("dmitri", `"I sat next to Nathan. He drew a crab. I watched the crab. The crab was more awake than I was."`),
@@ -3410,7 +3410,7 @@ TALK("dmitri", "club_fair", [
   Object.assign(LEARN("nathan_x_clubs"), { when: FAIR_ON }),
   SAY("dmitri", `"I joined astronomy. Clear Wednesdays, at night." A long pause. "Nathan joined too. For the aliens. It will be a lively club."`, { when: NOT(FAIR_ON) }),
   Object.assign(LEARN("dmitri_x_clubs", "nathan_x_clubs"), { when: NOT(FAIR_ON) }),
-  SAY("dmitri", `"The observatory is padlocked, they say. So they meet on the roof of the lab. I have already looked at the roof."`, { when: NOT(FAIR_ON) }),
+  SAY("dmitri", `"The observatory is padlocked most of the year, they say. Most Wednesdays they meet on the roof of the lab. I have already looked at the roof."`, { when: NOT(FAIR_ON) }),
   { choice: [
     OPT(`"Put my name down too."`, { when: NF("talk_dmitri_astronomy"), steps: [
       SAY("dmitri", `"Clear Wednesdays." He writes your name on the sheet himself, in very small, very neat capitals. "Bring a blanket. Mine is not for sharing. Mostly."`),
@@ -3576,7 +3576,7 @@ TALK("dmitri", "tod", [
 const FR_NAME = (s) => s.flags["freddie_held_jacket"] ? "Jacket man" : "Rowan";
 const P_FREDDIE = [
   { when: UPK(), t: (s) => `"Ooh! ${CAP(UP(s).t)}! Is there water involved? There should always be water involved."` },
-  { when: (s) => s.minutes >= 420 && s.minutes < 540, t: `"Morning swim behind the Commons row, half past seven till nine! The water's warm and the fish are rude!"` },
+  { when: (s) => s.minutes >= 420 && s.minutes < 540, t: `"Morning swim behind the Commons row, twenty to seven, out to the buoy and back! The water's warm and the fish are rude!"` },
   { when: (s) => s.minutes >= 660 && s.minutes < 1020, t: `"I'm at the tide pools till five, most days. There's a starfish called Gerald who's been ignoring me all week."` },
   { when: (s) => DOW(s) !== 6 && s.minutes >= 1020 && s.minutes < 1200, t: `"I'm on the till at the campus store from five! Come and buy something! Not sleeves. Tomi says they're overpriced, and Tomi's always right about sleeves."` },
   { when: AFTN, t: `"Isn't it GORGEOUS? Thirty degrees and the sea's like soup! Lovely soup! Soup with fish in it!"` },

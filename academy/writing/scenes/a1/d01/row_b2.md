@@ -50,7 +50,7 @@ Turbulent und herzlich: drei sehr verschiedene Mitbewohnerinnen, die sich gegens
 - `met_trixie` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [wenn nicht met_trixie]; +4
 - `supper_done` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
 - `trixie_ferry_belinda` ← `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [wenn nicht met_trixie]
-- `trixie_held_belinda` ← `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [wenn nicht chat_trixie_ferry_1 && chat_trixie_ferry_2 && chat_trixie_…]
+- `trixie_held_belinda` ← `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [über ferry_trixie › wenn nicht met_trixie › wenn nicht chat_trixie_fe…]
 - Szene `ferry_freya` gesehen ← (Motor/Hülle oder nie gesetzt)
 - Szene `ferry_hedda` gesehen ← (Motor/Hülle oder nie gesetzt)
 - Szene `ferry_trixie` gesehen ← (Motor/Hülle oder nie gesetzt)

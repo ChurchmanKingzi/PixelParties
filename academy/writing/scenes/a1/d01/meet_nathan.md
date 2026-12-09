@@ -147,12 +147,6 @@ Laut, überdreht, in Großbuchstaben, aber mit plötzlichen leisen Stellen (der 
 - +shop_nathan_done (`shop_nathan`)
 - +chat_nathan_intro (`chat_nathan`)
 - +chat_nathan_done — wenn chat_nathan_1&&chat_nathan_2&&chat_nathan_3&&chat_nathan_x&&shop_nathan_done (`chat_nathan`)
-- Affection nathan +1 (Warmed up with him) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_nathan`)
-- Notiz nathan: „Played you in bungalow 7 before the placements, and lost loudly.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_nathan`)
-- Affection nathan +2 (Let him have a witness) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_nathan`)
-- Notiz nathan: „Beat you in bungalow 7 before the placements, with Baylee as witness.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_nathan`)
-- +chal_nathan_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_nathan`)
-- +chal_nathan_no — wenn !!s.flags[P + "_done"] (`chal_nathan`)
 
 **Figuren (Anzahl Redezeilen):** nathan (93), baylee (14)
 

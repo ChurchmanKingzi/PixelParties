@@ -113,10 +113,10 @@ Komik der Besessenheit: Magnus spricht in Statistik und Aktenvermerken, höflich
   - „"I've kept the same deck for two years. Changing every week sounds exhausting."“
   - „"Does it have to be?"“ → Affection magnus +1 (Spoke his language)
   - „"Then why not play one you do?"“ → Affection magnus +1 (Spoke his language)
-- `post_magnus` Auswahl [wenn nicht s.duels["ferry_magnus"] !== "won"]
+- `post_magnus` Auswahl [über ferry_magnus › Option „"All right. Let's play."“ › wenn !flag_magnus_played › wenn n…]
   - „"The list isn't the point. The point is what you do when the list stops working."“
   - „"You nearly had me on turn two. One more attack and I'd have had no turn three."“
-- `post_magnus` Auswahl [wenn s.duels["ferry_magnus"] !== "won"]
+- `post_magnus` Auswahl [über ferry_magnus › Option „"All right. Let's play."“ › wenn !flag_magnus_played › wenn s…]
   - „"I don't know. If I did, I'd do it on purpose."“
   - „"I did hurry. Online nobody's watching my hands. Here you were."“ → magnus erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“)
 - `chat_magnus` Auswahl [wenn nicht chat_magnus_1 && chat_magnus_2 && chat_magnus_3 && chat_magnus_x && !chat_magn…]
@@ -169,19 +169,12 @@ Komik der Besessenheit: Magnus spricht in Statistik und Aktenvermerken, höflich
 - Notiz magnus: „Prospero_GG: ranked one place below you on the online ladder for two years. Has forty-one…“ — wenn nicht met_magnus (`ferry_magnus`)
 - Rowan erfährt magnus_x_no_loved_deck („He plays the best list of the week, never a deck he loves: "love has a win rate, and it i…“) (`deck_magnus`)
 - kennt Deck von magnus (`deck_magnus`)
-- kennt Deck von magnus (`post_magnus`)
-- Affection magnus +1 (Talked it through) — wenn nicht s.duels["ferry_magnus"] !== "won" (`post_magnus`)
-- Affection magnus +1 (Talked it through) — wenn s.duels["ferry_magnus"] !== "won" (`post_magnus`)
 - +chat_magnus_done — wenn chat_magnus_1 && chat_magnus_2 && chat_magnus_3 && chat_magnus_x && !chat_magnus_done (`chat_magnus`)
 - Rowan erfährt magnus_1 („Online he is 'Prospero_GG', ranked directly below Best_Tarleinn for two straight years.“), magnus_8 („He has replayed every game he ever lost to one particular player, and there are forty-one.“), magnus_x_never_gg („What he resented most was that Rowan never once typed "gg" to him in two years.“) — wenn nicht isle_magnus_done › wenn nicht met_magnus (`isle_magnus`)
 - lernt magnus kennen (Magnus Prospero) — wenn nicht isle_magnus_done › wenn nicht met_magnus (`isle_magnus`)
 - Notiz magnus: „Prospero_GG: ranked one place below you on the online ladder for two years. Has forty-one…“ — wenn nicht isle_magnus_done › wenn nicht met_magnus (`isle_magnus`)
 - Rowan erfährt magnus_x_board_clatter („He wants to be the reason the ladder board on the Quad clatters.“) — wenn nicht isle_magnus_done (`isle_magnus`)
 - +isle_magnus_done — wenn nicht isle_magnus_done (`isle_magnus`)
-- Rowan erfährt magnus_x_rival_rowan („He means to beat Rowan on the official ladder board, never off the record.“) — wenn nicht !!s.flags[P + "_done"] (`chal_magnus`)
-- Notiz magnus: „Will not play you off the record: he means to beat you on the board, where it counts.“ — wenn nicht !!s.flags[P + "_done"] (`chal_magnus`)
-- +chal_magnus_no — wenn nicht !!s.flags[P + "_done"] (`chal_magnus`)
-- +chal_magnus_no — wenn !!s.flags[P + "_done"] (`chal_magnus`)
 
 **Figuren (Anzahl Redezeilen):** magnus (128), baylee (1), nathan (1)
 

@@ -45,15 +45,15 @@ Ruhige Archivkomik (Schubladen, Handschuhe), die in Tariqs einem ernsten Satz ki
 - nichts
 
 **Entscheidungen des Spielers:**
-- `umb_tariq` Auswahl
+- `umb_tariq` Auswahl [über umb_conservation › wenn PLACE("tariq", s) === "card_archive"]
   - „"Who asked for it last?"“ → Rowan erfährt tariq_3 („He notices when anything in the archive has been moved, borrowed or put back wrong.“); +umb_tariq_last
   - „"Thanks. I'll leave it in conservation, then."“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +umb_catalog_seen (`umb_conservation`)
-- lernt tariq kennen (Tariq) (`umb_tariq`)
-- Rowan erfährt tariq_x_conservation („He says A. Hale's survey report has been "in conservation" for nine years.“) (`umb_tariq`)
-- +umb_tariq_told (`umb_tariq`)
+- lernt tariq kennen (Tariq) — über umb_conservation › wenn PLACE("tariq", s) === "card_archive" (`umb_tariq`)
+- Rowan erfährt tariq_x_conservation („He says A. Hale's survey report has been "in conservation" for nine years.“) — über umb_conservation › wenn PLACE("tariq", s) === "card_archive" (`umb_tariq`)
+- +umb_tariq_told — über umb_conservation › wenn PLACE("tariq", s) === "card_archive" (`umb_tariq`)
 
 **Figuren (Anzahl Redezeilen):** tariq (6), shirin (1)
 

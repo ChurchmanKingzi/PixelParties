@@ -174,10 +174,10 @@ Gideon trägt alles: gedrechselte, kühle Höflichkeit, jede Frage ein Verhör, 
 - `isle_gideon` Auswahl [wenn isle_gideon_done › wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + …]
   - „Challenge Gideon to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
   - „Leave him to the door.“
-- `chal_gideon` Auswahl [wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes…]
+- `chal_gideon` Auswahl [über isle_gideon › wenn nicht isle_gideon_done › wenn CHAL_PRE(s) && !!s.flags["met_" + i…]
   - „"Ten. Done."“ (nur wenn { const k = w && w.stake; if (!k) return true; if (k.coins && (s.coins || 0) < k.coins) return false; if (k.card && !OW…)
   - „"I'll keep my ten."“ → Rowan erfährt gideon_habit („a silken 'How resourceful.'“)
-- `chal_gideon` Auswahl [wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes…]
+- `chal_gideon` Auswahl [über isle_gideon › wenn nicht isle_gideon_done › wenn CHAL_PRE(s) && !!s.flags["met_" + i…]
   - „"Ten. Done."“ (nur wenn { const k = w && w.stake; if (!k) return true; if (k.coins && (s.coins || 0) < k.coins) return false; if (k.card && !OW…)
 - … und 16 weitere Zeilen
 
@@ -214,26 +214,6 @@ Gideon trägt alles: gedrechselte, kühle Höflichkeit, jede Frage ein Verhör, 
 - Notiz gideon: „Waited an hour at the Trial Domes reading other people's decks off their faces. Reads the…“ — wenn nicht isle_gideon_done (`isle_gideon`)
 - +isle_gideon_done — wenn nicht isle_gideon_done (`isle_gideon`)
 - Rowan erfährt gideon_8 („He keeps a small black notebook in his inside pocket and writes in it after conversations.“) — wenn isle_gideon_done (`isle_gideon`)
-- Rowan erfährt gideon_x_never_for_nothing („He does not play for nothing; a game needs a stake or an audience.“) — wenn nicht !!s.flags[P + "_done"] › wenn (s.coins || 0) < 10 (`chal_gideon`)
-- Rowan erfährt gideon_x_never_for_nothing („He does not play for nothing; a game needs a stake or an audience.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 (`chal_gideon`)
-- Rowan erfährt gideon_8 („He keeps a small black notebook in his inside pocket and writes in it after conversations.“), gideon_1 („He wears white gloves at all times except when shuffling.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
-- +wager_isle_gideon_won — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
-- +wager_isle_gideon_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
-- Affection gideon +1 (Paid his stake) — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
-- Notiz gideon: „Played you for twenty Smug Coins before the placements, and lost.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
-- Notiz gideon: „Played you for Georgie's egg against his own prismatic Guardian Beast Long, and lost the …“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
-- Notiz gideon: „Played you for ten Smug Coins against one honest answer, and lost.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
-- Notiz gideon: „Played you for ten Smug Coins before the placements, and lost.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
-- Rowan erfährt gideon_1 („He wears white gloves at all times except when shuffling.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
-- +wager_isle_gideon_lost — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
-- +gideon_has_georgie_egg — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
-- +gideon_owed_answer — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
-- Notiz gideon: „Played you for twenty Smug Coins before the placements, and won.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
-- Notiz gideon: „Won Georgie's Shimmering Dragonegg off you before the placements. Keeps it in his breast …“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
-- Notiz gideon: „Won a promise off you before the placements: one honest answer, to a question of his choo…“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
-- Notiz gideon: „Played you for ten Smug Coins before the placements, and won.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
-- +chal_gideon_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
-- +chal_gideon_no — wenn !!s.flags[P + "_done"] (`chal_gideon`)
 
 **Figuren (Anzahl Redezeilen):** gideon (152), inya (3), baylee (1), nathan (1)
 

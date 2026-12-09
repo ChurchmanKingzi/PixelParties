@@ -63,17 +63,17 @@ Langsam, trocken, nachtmüde; Dmitri trägt die Szene mit minimaler Bewegung und
   - „Sit down on the deck by the thermos.“ (nur wenn !chat_dmitri_ferry_done)
   - „"Still keeping an eye on things?"“ (nur wenn chat_dmitri_ferry_done)
   - „Let him rest.“
-- `chat_dmitri_ferry` Auswahl [wenn !(chat_dmitri_ferry_1 && chat_dmitri_ferry_2 && chat_dmitri_ferry_3) › Option „"What…]
+- `chat_dmitri_ferry` Auswahl [über ferry_dmitri › wenn nicht met_dmitri › wenn !(chat_dmitri_ferry_1 && chat_dmitri_fer…]
   - „"Go on, then."“ → Rowan erfährt dmitri_like_1 („Company after midnight“); +dmitri_ferry_tea; Affection dmitri +2 (Drank the tea)
   - „"I'll wait for a fresh one."“ → Rowan erfährt dmitri_like_1 („Company after midnight“); Affection dmitri +1 (Asked about the tea)
-- `chat_dmitri_ferry` Auswahl [wenn !(chat_dmitri_ferry_1 && chat_dmitri_ferry_2 && chat_dmitri_ferry_3) › Option „"You …]
+- `chat_dmitri_ferry` Auswahl [über ferry_dmitri › wenn nicht met_dmitri › wenn !(chat_dmitri_ferry_1 && chat_dmitri_fer…]
   - „"That sounds lonely."“ → Rowan erfährt dmitri_like_7 („Someone sitting up with HIM for once“); Affection dmitri +2 (Saw the lonely part)
   - „"Could you try going to bed a bit earlier? Maybe that would help."“ → Rowan erfährt dmitri_dislike_6 („Being told to 'just try going to bed earlier'“); Affection dmitri -1 (Told me to go to bed earlier)
   - „"So the night is your daytime."“ → Rowan erfährt dmitri_dislike_6 („Being told to 'just try going to bed earlier'“); Affection dmitri +2 (Understood at once)
-- `chat_dmitri_ferry` Auswahl [wenn !(chat_dmitri_ferry_1 && chat_dmitri_ferry_2 && chat_dmitri_ferry_3) › Option „"You …]
+- `chat_dmitri_ferry` Auswahl [über ferry_dmitri › wenn nicht met_dmitri › wenn !(chat_dmitri_ferry_1 && chat_dmitri_fer…]
   - „"And the other nine tenths?"“
   - „"You like them. You picked three kind things."“ → Affection dmitri +2 (Caught him being kind)
-- `chat_dmitri_ferry` Auswahl [wenn !(chat_dmitri_ferry_1 && chat_dmitri_ferry_2 && chat_dmitri_ferry_3)]
+- `chat_dmitri_ferry` Auswahl [über ferry_dmitri › wenn nicht met_dmitri › wenn !(chat_dmitri_ferry_1 && chat_dmitri_fer…]
   - „"What's in the thermos?"“ (nur wenn !chat_dmitri_ferry_1) → Rowan erfährt dmitri_5 („He makes tea in a steel thermos strong enough to stand a spoon in, and shares it with any…“); Notiz dmitri: „Carries a dented thermos of ferociously strong tea, and shares it.“; +chat_dmitri_ferry_1
   - „"You clocked me at six nineteen. How long had you been on that quay?"“ (nur wenn !chat_dmitri_ferry_2) → Rowan erfährt dmitri_x_quay_all_night („He came on the night train and sat on a bollard on the quay all night, watching, until th…“), dmitri_1 („He sits on his bungalow porch every night with a blanket and a thermos, and seems never t…“); Rowan erfährt dmitri…
   - „"You saw everybody come aboard. What did you see?"“ (nur wenn !chat_dmitri_ferry_3) → Rowan erfährt dmitri_3 („He knows who came home when, with whom, and in what state, and repeats almost none of it.“); Rowan erfährt sammy_x_practiced_walk („He practiced his walk on the quay three times before he let anybody see it.“); dmitri erfährt von Rowa…
@@ -87,7 +87,7 @@ Langsam, trocken, nachtmüde; Dmitri trägt die Szene mit minimaler Bewegung und
 - Haltung dmitri→nathan -1 (Shouted at him while he lay resting) — wenn nicht met_dmitri › wenn follow_nathan (`ferry_dmitri`)
 - Haltung dmitri→baylee +1 (Hushed the noise for him) — wenn nicht met_dmitri › wenn follow_baylee (`ferry_dmitri`)
 - $ferry_talked += 1 — wenn nicht met_dmitri (`ferry_dmitri`)
-- +chat_dmitri_ferry_done — wenn nicht !(chat_dmitri_ferry_1 && chat_dmitri_ferry_2 && chat_dmitri_ferry_3) (`chat_dmitri_ferry`)
+- +chat_dmitri_ferry_done — über ferry_dmitri › wenn nicht met_dmitri › wenn nicht !(chat_dmitri_ferry_1 && chat_dmitri_ferry_2 && chat_d… (`chat_dmitri_ferry`)
 - Rowan erfährt dmitri_x_plays_after_midnight („He will not play cards by day; he says he is only worth beating after midnight.“) — wenn nicht !!s.flags[P + "_done"] (`chal_dmitri`)
 - Notiz dmitri: „Will not play cards by day; says he is only worth beating after midnight.“ — wenn nicht !!s.flags[P + "_done"] (`chal_dmitri`)
 - +chal_dmitri_no — wenn nicht !!s.flags[P + "_done"] (`chal_dmitri`)

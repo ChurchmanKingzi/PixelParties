@@ -16999,8 +16999,8 @@
     "secret": "Gideon is not what he dresses as. Pryce & Hallam, his family's firm, has made licensed Pixel Parties accessories — sleeves, playmats, deck boxes — for twenty years, and it is hollow: the company is in debt to an investment fund controlled by Lucian Marrow, who holds his father's note and could call it tomorrow. Gideon was sixteen when he sat in a car beside his father, Howard, a proud man, and watched him cry after a meeting with 'the fund'. He learned the lesson whole: loyalty is for people who cannot afford anything else; be the one holding the file. Marrow keeps him, in his own phrase, 'on a leash of debt' and has promised a guaranteed pro contract at the end of it. The job: be eyes and ears. He reports by a prepaid phone, calling Marrow 'sir' — Viktor Hale's maps (kept in the left pannier), Inya's Thursday visits to her grandfather's workshop, Chuck's sea-chest, the count of first prints in the Archive case, and what Professor Santángel's lab is really doing (Marrow does not trust Santángel either). He worked out who 'Inya Bell' is by himself and told Marrow on Day 14, and could not resist hinting at it to her face days before the roster was printed. The elitism is camouflage laid on with a trowel by a boy terrified of anyone learning that the money is gone; the gloves are because his hands sweat. Contradiction: he despises the Commons kids for being exactly as precarious as he is. He likes Ashton more than he intends to — Ashton is kind to him without wanting anything, which Gideon cannot parse — and he is unsettled by Georgie, who beat him in the placements and said 'sorry'. Private habit: he writes his reports twice, once true and once as sent.\nCanon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitment). He is clever enough to notice '{H}' early and afraid of it in a way he cannot explain. If {H}'s shape is publicly exposed, Marrow coaches him to offer the Visitor a game for 'a share of whatever you are'; it names 'a place to stay', he loses, and from then on the Visitor wears Gideon. He is suppressed, not dead, and can be restored. If not, his arc is the choice between Marrow and the first people who were ever decent to him.",
     "wants": "To be the one who holds the file, so that nobody can ever do to him what was done to his father.",
     "fears": "Being found out as a debtor's son and a spy — and, worse, as someone nobody would miss.",
-    "crush": null,
-    "crushNote": null,
+    "crush": "fiona",
+    "crushNote": "Hidden, and he would deny it under oath. It shows only as never once looking at her and as a cold, exact contempt for her admirers, Sammy above all. Nobody, least of all Fiona, is told.",
     "crushPace": null,
     "likes": [
      "Being underestimated and then acknowledged",
@@ -19740,7 +19740,7 @@
     "romance": false,
     "deck": "Old Elven Order (her tidy old Elven list; rarely plays)",
     "look": "Stern and elegant, with warm brown skin, gray-streaked dark braids coiled high and the rest of her hair falling straight to her shoulders, a navy suit cut like armor over a cream blouse, and reading glasses on a silver chain. She carries herself with a slight forward lean, as if walking into a wind. Her handshake is brief, dry and remembered.",
-    "voice": "Deep, unhurried and exact, two countries in her vowels and old-university consonants; she states positions rather than opinions and uses silence as an instrument. Students are Mr and Miss. Her humor is bone-dry and appears about once a term. When she is not telling the whole truth she becomes more formal, not less. RARE habit (once in a scene at most; most scenes go without it): 'The position is —'.",
+    "voice": "Deep, unhurried and exact, two countries in her vowels and old-university consonants; she states positions rather than opinions and uses silence as an instrument. Students are Mr. and Miss. Her humor is bone-dry and appears about once a term. When she is not telling the whole truth she becomes more formal, not less. RARE habit (once in a scene at most; most scenes go without it): 'The position is —'.",
     "lines": [
      "Mr. Vance. The Wildcard entrant. You arrived by the back door; see that you leave by the front.",
      "The position is that a student suffered a medical episode. That is the whole of the position.",
@@ -20468,7 +20468,7 @@
       "how": "Trusted; faculty wing, late."
      }
     ],
-    "secret": "Ezra Blum left a hedge fund at thirty-five after realizing he had spent six years calculating how to take money from people who did not understand the bet. He teaches so that fewer people will not understand the bet. He came to the island with his wife Ruth, a botanist (the greenhouse orchids are hers; Vicar keeps them going and neither of them mentions it). She died of cancer four years ago and absent-mindedness, which had been a trait, became a place to live. He is the kindest adult on campus and not as vague as he seems: he knows which students do not eat, do not sleep, cannot pay. Contradiction: a man who believes everything is probability and who talks to his dead wife every evening. He knows nothing of the island's secrets and that is his value: he is the honest outsider.\nHis 'should not have happened' notebook is the plot hook. Since Day 27 one student's results have left the distribution entirely: he computes the odds of 'Mr {H:last}'s' unbeaten run by Day 45 and gets a number with forty zeros. He assumes an error in his model, then cheating, then — being intellectually honest — writes 'not chance, not skill as I understand skill'. He also notices that the collapses are not randomly distributed in time or person. He brings it to the Chancellor, who thanks him and files it; he is troubled for the first time by a colleague he likes. He will help any student who asks, will hide a frightened one in his office, and can give Rowan the one piece of math that matters: the Visitor does not gamble — it plays from everything it has taken, which is a great deal — so the only edge is a decision none of the players it has taken would ever have made.",
+    "secret": "Ezra Blum left a hedge fund at thirty-five after realizing he had spent six years calculating how to take money from people who did not understand the bet. He teaches so that fewer people will not understand the bet. He came to the island with his wife Ruth, a botanist (the greenhouse orchids are hers; Vicar keeps them going and neither of them mentions it). She died of cancer four years ago and absent-mindedness, which had been a trait, became a place to live. He is the kindest adult on campus and not as vague as he seems: he knows which students do not eat, do not sleep, cannot pay. Contradiction: a man who believes everything is probability and who talks to his dead wife every evening. He knows nothing of the island's secrets and that is his value: he is the honest outsider.\nHis 'should not have happened' notebook is the plot hook. Since Day 27 one student's results have left the distribution entirely: he computes the odds of 'Mr. {H:last}'s' unbeaten run by Day 45 and gets a number with forty zeros. He assumes an error in his model, then cheating, then — being intellectually honest — writes 'not chance, not skill as I understand skill'. He also notices that the collapses are not randomly distributed in time or person. He brings it to the Chancellor, who thanks him and files it; he is troubled for the first time by a colleague he likes. He will help any student who asks, will hide a frightened one in his office, and can give Rowan the one piece of math that matters: the Visitor does not gamble — it plays from everything it has taken, which is a great deal — so the only edge is a decision none of the players it has taken would ever have made.",
     "wants": "For his students to understand the bet they are making.",
     "fears": "A world in which the odds genuinely do not apply.",
     "crush": "vicar",
@@ -23226,7 +23226,7 @@
       "label": "friends",
       "text": "A girl who has sat with the dead and is not afraid of them. Oru gave her a reading for nothing, which she does not do.",
       "public": true,
-      "from": 13
+      "from": 20
      }
     },
     "schedule": {
@@ -26125,7 +26125,7 @@
       "label": "friends",
       "text": "She went to the night market intending to out-eerie the fortune teller, and came away feeling about nine years old.",
       "public": true,
-      "from": 13
+      "from": 20
      },
      "camille": {
       "label": "friends",

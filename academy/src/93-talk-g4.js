@@ -428,7 +428,7 @@ TALK("georgie", "town", {
     { when: (s) => s.day !== 6, jump: "sun" },
     IF((s) => s.minutes >= 630 && s.minutes < 810, N("Georgie has a corner table in Café Cantrip, a mug of hot chocolate bigger than both her hands, and Ember sitting up against the sugar bowl.")),
     GE(`"Jessica brought me on the cart. She's in the dress shop." She checks the clock over the counter. "She said twenty minutes. That was an hour and forty minutes ago. Jessica says a lady is never in a hurry."`),
-    LEARN("jessica_x_town_with_georgie", "jessica_8"),
+    LEARN("jessica_x_town_with_georgie"),   // nicht jessica_8: die Großmutter-Geschichte erst „once she is Close“ (Bibel)
     GE(`"Thandi wrote it in the book: 'Café, with J. Montclair.'" Quietly delighted. "I've never been in the book with somebody before."`),
     { choice: [
       OPT(`"Look at you, the famous one. Sign my napkin?"`, [
@@ -496,11 +496,11 @@ TALK("georgie", "week2", {
     LEARN("georgie_habit"),
     { choice: [
       OPT(`"Will you send the sheet home?"`, [
-        IF(AFFV("georgie", 5), GE(`"To my dad. He's an engineer on the long ferries up north. He calls on Thursdays, if the ship's near a mast." She smooths the little square on her knee. "I count the days."`)),
-        IF(AFFV("georgie", 5), NOTE("georgie", "Her father is an engineer on the long northern ferry routes. He calls on Thursdays; she counts the days.")),
-        Object.assign(LEARN("georgie_6"), { when: AFFV("georgie", 5) }),
-        IF(AFFV("georgie", 5), AFF("georgie", 1, "Asked about home")),
-        IF((s) => !AFFV("georgie", 5)(s), GE(`"Maybe." She folds it smaller still. "Somebody might like it."`)),
+        IF(BONDV("georgie", 2), GE(`"To my dad. He's an engineer on the long ferries up north. He calls on Thursdays, if the ship's near a mast." She smooths the little square on her knee. "I count the days."`)),
+        IF(BONDV("georgie", 2), NOTE("georgie", "Her father is an engineer on the long northern ferry routes. He calls on Thursdays; she counts the days.")),
+        Object.assign(LEARN("georgie_6"), { when: BONDV("georgie", 2) }),
+        IF(BONDV("georgie", 2), AFF("georgie", 1, "Asked about home")),
+        IF((s) => !BONDV("georgie", 2)(s), GE(`"Maybe." She folds it smaller still. "Somebody might like it."`)),
         { choice: [
         OPT("\"Send one to the island paper too. They'd put you on the front page.\"", [GE("\"I'd rather they didn't.\" Small and quick. \"Then people I don't know would have it.\""), AFF("georgie", -1, "Wanted her in the newspaper"), LEARN("georgie_dislike_3")]),
         OPT("\"He'll like it.\"", [GE("\"…Maybe.\" But she tucks it into her sleeve, where it will be safe.")])] }]),
@@ -2898,7 +2898,7 @@ const BX_WX = (t) => (s) => typeof STORY.weather === "object" && STORY.weather.i
 // (Bibel cast.CAST.<id>.anime), sonst zuckt Bex die Achseln; kennt Rowan sie, darf er sie auffangen. Fakten k62.json.
 const BXR = (key, line, opt) => STORY.bexRef(key, line, opt);
 SMALL.bex = [
-  SM(D2_, BE((s) => `"The Top Deck goes out Tuesdays and Fridays, half past six, live from the studio." ` + (s.day < 9 ? `"Season premiere's on the ninth. Doors at half six, on air at seven. Be an audience."` : `"Studio audience welcome. Clap when the light goes red."`))),
+  SM(D2_, BE((s) => `"The Top Deck goes out Tuesdays and Fridays, half past six, live from the studio." ` + (s.day < 9 ? `"Season premiere's on the ninth. Doors at six-thirty, on air at seven. Be an audience."` : `"Studio audience welcome. Clap when the light goes red."`))),
   SM(EVN_, BE((s) => { const e = EVNEXT(s); return `"BREAKING: ` + e.txt + `, ` + e.when + `. ` + CAP(e.det) + `." Off-mic: "That one's free, Storm."`; })),
   SM(AT_("ashton"), BE((s) => `"Beaumont-Lyle sighting: ` + WHERE(s, "ashton") + `." She taps a cat ear. "Chat tracks him like a weather system."`)),
   SM(D2_, BE(`"Chat's favorite question: where's the captain? Answer: not here." A grin. "If you want the team, they're in the Arena on weekdays at three. If you want her, so does everybody."`)),
@@ -3221,11 +3221,11 @@ const BOARD2 = DAY(2), BOARD8 = DAY(8), FAIR = ALL(DAY(3), H(14.5, 17));
 const Q = "campus_core";
 // Das Atrium (spectral__0) ist für Rowan immer zu (91-ambient.js, LOCKS); alle Tower-Plätze stehen draußen: vor dem Eingang oder auf der Terrasse.
 // Georgie: abends auf der Terrasse (zählt laut Thandi nicht als „draußen“), morgens mit Jessica vor dem Eingang, mittags in der Bibliothek
-SPOT("georgie", "spectral_terrace", ["spectral", 20, 43], EP("evening1"), H(18, 21));
+SPOT("georgie", "spectral_terrace", ["spectral", 20, 43], EP("evening1"), H(18, 19.5));   // Thandi: „in bed by eight“
 SPOT("georgie", "spectral_lobby", ["spectral", 35, 32], FROM(2), H(7, 8), (s) => !((s.day === 2 || s.day === 8) && s.minutes >= 450));
 SPOT("georgie", "quad", [Q, 44, 33], DAY(2, 8), H(7.5, 9));
 SPOT("georgie", "library", ["campus_core__0", 27, 12], FROM(2), H(11.5, 14), NOT(DAY(6)));
-SPOT("georgie", "spectral_terrace", ["spectral", 22, 44], FROM(2), H(18, 20.5));
+SPOT("georgie", "spectral_terrace", ["spectral", 22, 44], FROM(2), H(18, 19.5));
 SPOT("georgie", "quad", [Q, 21, 28], FAIR);
 SPOT("georgie", "cafe", ["town_north__0", 2, 11], DAY(6), H(10.5, 13.5));
 SPOT("georgie", "beach_cove", ["tide", 45, 31], DAY(7), H(14, 17.5));

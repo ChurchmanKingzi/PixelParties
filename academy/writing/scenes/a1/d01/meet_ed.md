@@ -79,7 +79,7 @@ Am Bug hängt ein Junge mit Cowboyhut an einer Hand über dem Meer und will in d
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
-- `met_ed` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_ed)]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_ed_seen]; Freetime ed [wenn !s.flags["met_" + id]]; +1
+- `met_ed` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Join the c…]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_ed_seen]; Freetime ed [wenn !s.flags["met_" + id]]; +1
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 - `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
@@ -107,7 +107,7 @@ Am Bug hängt ein Junge mit Cowboyhut an einer Hand über dem Meer und will in d
   - „"Cowboy hat, boots, never both feet on the ground. Horses, I'd say. Warhorse, Sun Sword, everything piled on one Hero?"“ → Affection ed +1 (Guessed wrong, cheerfully)
   - „"What do you play, Ed?"“
   - „Let the cards wait for now.“ → +deck_skipped_ed
-- `post_ed` Auswahl [wenn s.duels["ferry_ed"]==="won"]
+- `post_ed` Auswahl [über ferry_ed › wenn met_ed › Option „"Sure, let's play. On a bench, with both feet on th…]
   - „"Thanks, Ed. I'll keep it somewhere safer than a hat."“ → +ed_gave_smug_coin
   - „"Keep it in the hat. I think you're going to need it more than I am."“ → +ed_gift_refused
 - `chat_ed` Auswahl [Option „"Lazy V Ranch. What's it like up there?"“ › wenn !chat_ed_1]
@@ -162,10 +162,6 @@ Am Bug hängt ein Junge mit Cowboyhut an einer Hand über dem Meer und will in d
 - ed erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) — wenn nicht met_ed (`ferry_ed`)
 - ed erfährt von Rowan rowan_x_reads_decks („Given a deck's name, he recites its whole plan and its weak point under his breath, as if…“) (`deck_ed`)
 - kennt Deck von ed (`deck_ed`)
-- kennt Deck von ed (`post_ed`)
-- ed erfährt von Rowan rowan_deck („Plays Gather That Storm!.“) (`post_ed`)
-- Rowan erfährt ed_x_lucky_card („He kept a folded Smug Coin card in his hat band as a lucky charm from the day he left hom…“) — wenn s.duels["ferry_ed"]==="won" (`post_ed`)
-- Affection ed +1 (Talked it through) (`post_ed`)
 - +chat_ed_done — wenn chat_ed_1&&chat_ed_2&&chat_ed_3&&chat_ed_x (`chat_ed`)
 - Rowan erfährt ed_x_climbs_everything („He climbs or hangs off anything high (ship rails, ventilators, palm trees), entirely at e…“) — wenn nicht isle_ed_done (`isle_ed`)
 - ed erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn nicht isle_ed_done › wenn !met_ed (`isle_ed`)
@@ -176,15 +172,6 @@ Am Bug hängt ein Junge mit Cowboyhut an einer Hand über dem Meer und will in d
 - Rowan erfährt ed_x_never_away („Before the island he had never spent a night out of earshot of a cow.“) — wenn nicht isle_ed_done (`isle_ed`)
 - Notiz ed: „Was up a palm tree behind the bungalow row on his first afternoon. Has never spent a nigh…“ — wenn nicht isle_ed_done (`isle_ed`)
 - +isle_ed_done — wenn nicht isle_ed_done (`isle_ed`)
-- Rowan erfährt ed_7 („He believes, sincerely, that nothing really bad will ever happen to him.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 (`chal_ed`)
-- Rowan erfährt ed_1 („He never takes off his cowboy hat, including to sleep and, reportedly, to shower.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ed`)
-- +wager_isle_ed_won — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ed`)
-- +wager_isle_ed_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ed`)
-- Affection ed +1 (Played in the sand) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ed`)
-- Notiz ed: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ed`)
-- Notiz ed: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ed`)
-- +chal_ed_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ed`)
-- +chal_ed_no — wenn !!s.flags[P + "_done"] (`chal_ed`)
 
 **Figuren (Anzahl Redezeilen):** ed (124), baylee (1), nathan (1)
 

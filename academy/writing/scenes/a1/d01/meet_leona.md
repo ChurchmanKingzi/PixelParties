@@ -69,26 +69,26 @@ Leise, mild, trocken – Leonas Witz ist so unbewegt, dass Rowan erst eine Sekun
   - „Stand at the rail beside her for a while.“ (nur wenn !chat_leona_ferry_done)
   - „"Still enough lifeboats?"“ (nur wenn chat_leona_ferry_done)
   - „Nod and walk on.“
-- `chat_leona_ferry` Auswahl [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_leona_ferry…]
+- `chat_leona_ferry` Auswahl [über ferry_leona › wenn nicht met_leona › wenn !(chat_leona_ferry_1 && chat_leona_ferry_2…]
   - „"Sorry. I shouldn't pry."“ → Affection leona +2 (Asked once and stopped)
   - „"All right. It suits you."“ → Affection leona +1 (Let it go)
-- `chat_leona_ferry` Auswahl [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_leona_ferry…]
+- `chat_leona_ferry` Auswahl [über ferry_leona › wenn nicht met_leona › wenn !(chat_leona_ferry_1 && chat_leona_ferry_2…]
   - „"Why five minutes fast?"“ → Rowan erfährt leona_x_always_early („She keeps her watch fast so that she is always in the room first; nobody remembers who wa…“); Affection leona +1 (Asked a small exact question)
   - „"Whose was it?"“ → Rowan erfährt leona_x_watch_inherited („Her too-large steel watch belonged to somebody before her, and she will not say whom.“)
-- `chat_leona_ferry` Auswahl [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_leona_ferry…]
+- `chat_leona_ferry` Auswahl [über ferry_leona › wenn nicht met_leona › wenn !(chat_leona_ferry_1 && chat_leona_ferry_2…]
   - „"…Thanks."“ → Rowan erfährt leona_x_broken_buckle („She has never replaced the broken buckle on her satchel, and would rather not explain why.“); Affection leona +2 (A fair exchange)
   - „"It's cold out here, that's all."“
-- `chat_leona_ferry` Auswahl [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_leona_ferry…]
+- `chat_leona_ferry` Auswahl [über ferry_leona › wenn nicht met_leona › wenn !(chat_leona_ferry_1 && chat_leona_ferry_2…]
   - „"You notice everything. Is that how you got in? Did a scout pick you?"“ → Affection leona -1 (Asked how I got in)
   - „"Anything about me?"“ → leona erfährt von Rowan rowan_x_hides_hand („He puts his right hand in his pocket when somebody looks at it.“)
   - „"Do they ever notice you noticing?"“ → Affection leona +2 (Noticed her noticing)
-- `chat_leona_ferry` Auswahl [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_leona_ferry…]
+- `chat_leona_ferry` Auswahl [über ferry_leona › wenn nicht met_leona › wenn !(chat_leona_ferry_1 && chat_leona_ferry_2…]
   - „"You haven't told her?"“ → Rowan erfährt leona_x_always_early („She keeps her watch fast so that she is always in the room first; nobody remembers who wa…“)
   - „"How do you read a letter in somebody's back pocket?"“ → Rowan erfährt leona_x_deadpan („She makes jokes without the slightest change of expression.“); Affection leona +1 (Caught the joke)
-- `chat_leona_ferry` Auswahl [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_leona_ferry…]
+- `chat_leona_ferry` Auswahl [über ferry_leona › wenn nicht met_leona › wenn !(chat_leona_ferry_1 && chat_leona_ferry_2…]
   - „"You haven't told her?"“ → Rowan erfährt leona_x_always_early („She keeps her watch fast so that she is always in the room first; nobody remembers who wa…“)
   - „"How do you read a letter in somebody's back pocket?"“ → Rowan erfährt leona_x_deadpan („She makes jokes without the slightest change of expression.“); Affection leona +1 (Caught the joke)
-- `chat_leona_ferry` Auswahl [wenn !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_leona_ferry…]
+- `chat_leona_ferry` Auswahl [über ferry_leona › wenn nicht met_leona › wenn !(chat_leona_ferry_1 && chat_leona_ferry_2…]
   - „"That watch is a size too big for you."“ (nur wenn !chat_leona_ferry_1) → Rowan erfährt leona_8 („She wears a plain steel wristwatch a size too large, set five minutes fast, and winds it …“); Notiz leona: „Wears a steel wristwatch a size too large, set five minutes fast.“; +chat_leona_ferry_1
   - „"You've been standing here a while. What have you seen?"“ (nur wenn !chat_leona_ferry_2) → Rowan erfährt maisie_2 („She fixes anything that is put down near her, including things that were not broken.“), sammy_x_orbits_fiona („On the ferry he kept walking past Fiona, looking, and never managed a word.“); leona erfährt von Rowan maisie_2 („She fixes…
   - „"The girl in the overalls, with the lamp. Do you know her?"“ (nur wenn chat_leona_ferry_2 && !chat_leona_ferry_3 && !met_maisie) → Rowan erfährt maisie_x_dorm („She lives in Bungalow 4 in the Commons, with Fiona and Leona.“), leona_x_dorm („She lives in Bungalow 4 in the Commons, with Maisie and Fiona.“), leona_x_notices_details („She notices small details: the room line on a folded lett…
@@ -96,7 +96,7 @@ Leise, mild, trocken – Leonas Witz ist so unbewegt, dass Rowan erst eine Sekun
   - „"Detective or first body. You've read a lot of murders."“ (nur wenn leona_said_novels && !chat_leona_ferry_4) → Rowan erfährt leona_like_2 („Classic detective novels (Agatha Christie, S. S. van Dine) and Knox's ten rules for a fai…“)
   - „"There's a paperback in your satchel. What are you reading?"“ (nur wenn !leona_said_novels && !chat_leona_ferry_4) → Rowan erfährt leona_like_2 („Classic detective novels (Agatha Christie, S. S. van Dine) and Knox's ten rules for a fai…“)
   - „"I'll let you get back to the notice."“
-- `leona_books_ferry` Auswahl
+- `leona_books_ferry` Auswahl [über ferry_leona › wenn nicht met_leona › über chat_leona_ferry › wenn !(chat_leona_ferry…]
   - „"Fair? To whom?"“ → Rowan erfährt leona_13 („She is devoted to classic detective novels (Agatha Christie, S. S. van Dine, Dorothy L. S…“); +leona_said_knox; Notiz leona: „Can recite Father Knox's ten rules for a fair detective story, all but the fifth.“; Affection leona +2 (Aske…
   - „"Four times? I'd want a new one by now."“ → Rowan erfährt leona_like_2 („Classic detective novels (Agatha Christie, S. S. van Dine) and Knox's ten rules for a fai…“); Affection leona +1 (Asked what she thinks)
   - „"So which of us on this boat is the murderer?"“ → Affection leona +1 (Played along)
@@ -115,10 +115,7 @@ Leise, mild, trocken – Leonas Witz ist so unbewegt, dass Rowan erst eine Sekun
 - +leona_ferry_met — wenn nicht met_leona (`ferry_leona`)
 - leona erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) — wenn nicht met_leona (`ferry_leona`)
 - $ferry_talked += 1 — wenn nicht met_leona (`ferry_leona`)
-- +chat_leona_ferry_done — wenn nicht !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona_ferry_3 && chat_leona_ferry_4) (`chat_leona_ferry`)
-- Rowan erfährt leona_13 („She is devoted to classic detective novels (Agatha Christie, S. S. van Dine, Dorothy L. S…“) (`leona_books_ferry`)
-- Notiz leona: „Loves classic detective novels (Agatha Christie, S. S. van Dine) and rereads them to see …“ (`leona_books_ferry`)
-- +chat_leona_ferry_4 (`leona_books_ferry`)
+- +chat_leona_ferry_done — über ferry_leona › wenn nicht met_leona › wenn nicht !(chat_leona_ferry_1 && chat_leona_ferry_2 && chat_leona… (`chat_leona_ferry`)
 - +leona_book — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_leona`)
 - Rowan erfährt leona_like_2 („Classic detective novels (Agatha Christie, S. S. van Dine) and Knox's ten rules for a fai…“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_leona`)
 - +wager_isle_leona_won — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_leona`)

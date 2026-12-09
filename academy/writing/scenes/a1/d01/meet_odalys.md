@@ -51,10 +51,6 @@ Mütterlich, resolut, liebevoll-befehlend; Küchengeräusche, Boleros im Radio. 
 - +isle_odalys_asked — wenn nicht !had_lunch && s.minutes < 840 › wenn nicht isle_odalys_asked (`isle_odalys`)
 - Rowan erfährt odalys_3 („The wooden spoon is for stirring, pointing and, in theory, discipline.“) — wenn nicht !had_lunch && s.minutes < 840 › wenn isle_odalys_asked (`isle_odalys`)
 - Rowan erfährt odalys_habit („'mijo' or 'mija' for whoever is in front of her“), odalys_2 („She knows who has not eaten, who has not slept and who has been crying.“) — wenn nicht !had_lunch && s.minutes < 840 › wenn isle_odalys_asked (`isle_odalys`)
-- Rowan erfährt odalys_x_dominoes („She plays dominoes, not cards, and wins, and nobody asks how.“) — wenn nicht !!s.flags[P + "_done"] (`chal_odalys`)
-- Notiz odalys: „Plays dominoes, not cards, and wins.“ — wenn nicht !!s.flags[P + "_done"] (`chal_odalys`)
-- +chal_odalys_no — wenn nicht !!s.flags[P + "_done"] (`chal_odalys`)
-- +chal_odalys_no — wenn !!s.flags[P + "_done"] (`chal_odalys`)
 
 **Figuren (Anzahl Redezeilen):** odalys (6)
 

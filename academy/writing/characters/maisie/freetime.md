@@ -90,7 +90,7 @@ Freetime-Maisie steckt immer halb in einem Gerät: Waschmaschine, Funkgerät, Pa
 - [ ] Mamas Herd (Bibel ab Tag 3) ist im Code nicht erzählt.
 - [ ] Woche 3/4 ohne eigene Zeilen (Cup-Technik, Sturm, Teleskop).
 - [ ] `chal_maisie_no`, `rel_maisie_fiona`, `rel_maisie_leona` werden nicht gelesen.
-- [ ] „me mum“ (`meet_maisie`) und „me mam“ (`talk_maisie_club_fair`) stehen nebeneinander; vereinheitlichen.
+- [x] „me mum“ (`meet_maisie`) und „me mam“ (`talk_maisie_club_fair`) vereinheitlicht: überall „me mum“.
 - [ ] Prototypentest mit Feuer (Bibel `maisie_e2` „Auntie Brenda“) hat keine Szene; Vorschlag für Woche 2/3 auf der Veranda, Prototyp „Brenda Mk. II“.
 - [ ] Helm aus dem Pfandhaus bleibt ohne Ausgang; Szene, in der Maisie Dex' Kasse repariert (Bibel `dex` ab Tag 6).
 
@@ -134,7 +134,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:3701` (8 Zeilen):
+`93-talk-g1.js:3702` (8 Zeilen):
 
 - [UPK()] \"Oh, and … , love. I've written it on me hand.\" She shows you. It is written in solder.
 - [(s) => s.minutes >= 420 && s.minutes < 660] \"Mornings I'm round the back of the Design Lab, at the Founder's workshop. He lets me sort his drawer of bits. It's a very big drawer.\"

@@ -1256,7 +1256,7 @@ scene("ferry_tomi", {
             { when: (s)=>!!s.flags["rowan_commons_seen"], say: "rowan", text: "\"Everyone's going to tell me that, aren't they.\"" },
             { when: (s)=>!!s.flags["rowan_commons_seen"], say: "tomi", text: "\"Everyone who can count. Then they'll all go quiet the first time it hits them.\"" },
             { say: "tomi", text: "\"Where would it go? Back pages. Coin a card on a friendly day, and nobody's ever bought a Tea from me in their life.\" He slides the box back across." },
-            { say: "tomi", text: "\"In a binder it's worth nothing. On a table it's worth a seat at this school. I don't sell those. I'd not know where to start the price.\"" },
+            { say: "tomi", text: "\"In a binder it's worth nothing. On a table it's worth a seat at this school. I don't sell those. I wouldn't know where to start the price.\"" },
             { choice: [
               { text: "\"Then I'll keep it out of your binder.\"", steps: [
                 { say: "rowan", text: "\"Then I'll keep it out of your binder.\"" },

@@ -141,7 +141,7 @@
   "mikoto_x_waits_lights_out": {
    "who": "mikoto",
    "cat": "habit",
-   "text": "He sits on the steps until half past nine, so that Eberhart, in bed at nine, will not see him awake.",
+   "text": "He sits on the steps until half past ten, so that Eberhart, in bed at a quarter past ten, will not see him awake.",
    "deep": false
   },
   "mikoto_x_coin_cup": {
@@ -531,7 +531,7 @@
   "rafa_x_peeler": {
    "who": "rafa",
    "cat": "event",
-   "text": "In his second week Mama Odalys gave him his own peeler, RAFA scratched in the handle in her capitals.",
+   "text": "On his first Thursday Mama Odalys gave him his own peeler, RAFA scratched in the handle in her capitals.",
    "deep": false
   },
   "rafa_x_hedda_word": {
@@ -1320,7 +1320,7 @@
    "how": "told",
    "learner": "rowan",
    "cond": "option \"Doesn't the line bother you?\"",
-   "note": "sleeps at nine, rises at five"
+   "note": "sleeps at a quarter past ten, rises at five"
   },
   {
    "key": "mikoto_2",

@@ -53,20 +53,13 @@ Schulkomödie mit kleinem moralischem Gewicht; Ed trägt den Lacher, Ashdown die
 - `umb_lore10_bell` Auswahl
   - „Go up to the Lecture Hall.“
   - „Skip it this week.“
-- `umb_cover` Auswahl
+- `umb_cover` Auswahl [über umb_lore10_bell › Option „Go up to the Lecture Hall.“]
   - „"He's walking the ruins field for your class, Professor."“ (nur wenn !!(s.flags || {})[k]) → +umb_covered_viktor
   - „"Infirmary, Professor. His wrist."“ (nur wenn !!umb_viktor_wrist || (s.day >= 9 && !umb_rope_held)) → +umb_covered_viktor; +umb_covered_wrist
   - „Say nothing.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- +ashdown_first_name (`umb_cover`)
-- lernt ashdown kennen (Prof. Ashdown) (`umb_cover`)
-- Rowan erfährt rowan_x_covered_viktor („He covered for Viktor at the Lore roll call.“) (`umb_cover`)
-- ashdown erfährt von Rowan rowan_x_covered_viktor („He covered for Viktor at the Lore roll call.“) (`umb_cover`)
-- ed erfährt von Rowan rowan_x_covered_viktor („He covered for Viktor at the Lore roll call.“) (`umb_cover`)
-- viktor erfährt von Rowan rowan_x_covered_viktor („He covered for Viktor at the Lore roll call.“) (`umb_cover`)
-- Affection viktor +2 (Covered for me with her) — wenn !!(s.flags || {})[k] (`umb_cover`)
-- umb_trust  (`umb_cover`)
+- keine
 
 **Figuren (Anzahl Redezeilen):** ashdown (6), ed (2), viktor (0)
 

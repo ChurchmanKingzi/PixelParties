@@ -41,10 +41,10 @@ Klar, kühl, leise; Freya nüchtern und sparsam, ein stiller Sonnenaufgang als L
 - Platz `commons_shore` (freya) → `ff_dawn`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `ff_door_fail` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
-- `ff_kept_rule` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [wenn nicht !FF_FS(s) && (!!freya_declined || !!freya_friends) › Optio…]
+- `ff_door_fail` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `ff_kept_rule` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › we…]
 - `ff_lectured` ← `ff_lecture` (Tag 12, „Freya eine Predigt halten“)
-- `ff_walked` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
+- `ff_walked` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“]
 
 **Entscheidungen des Spielers:**
 - Auswahl [wenn nicht !!ff_door_fail › Option „Tell her. "You talked about your father. The chair."“]

@@ -110,10 +110,10 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
   - „"What do you run, Baylee? Only if you feel like saying."“ (nur wenn !baylee_said_deck) → Rowan erfährt baylee_deck („Plays Big Stomp! (Gigantisaurs).“); +baylee_said_deck
   - „"Big Stomp. You said it's not good. I don't think that's true."“ (nur wenn baylee_said_deck) → Affection baylee +1 (Stood up for his deck)
   - „Let the cards wait for now.“ → +deck_skipped_baylee
-- `post_baylee` Auswahl
+- `post_baylee` Auswahl [über ferry_baylee › wenn flag_baylee_chat › Option „"Do you fancy that game now?"“ › wenn…]
   - „"You noticed."“
   - „"I was hoping the cards would cover it."“
-- `post_baylee` Auswahl [wenn s.duels["ferry_baylee"]==="won"]
+- `post_baylee` Auswahl [über ferry_baylee › wenn flag_baylee_chat › Option „"Do you fancy that game now?"“ › wenn…]
   - „"Thanks, Baylee. I'll let this one out."“ → +baylee_gave_chimera
   - „"Keep it. It's the best animal you've got."“ → +baylee_gift_refused
 - `chat_baylee` Auswahl [Option „"How long have you been playing, Baylee?"“ › wenn !chat_baylee_1]
@@ -151,25 +151,15 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
 - +flag_baylee_chat — wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" (`ferry_baylee`)
 - Rowan erfährt baylee_x_likes_sky („He is too tall for low ceilings and would rather be outside, under more sky.“) — wenn nicht flag_baylee_chat › wenn s.location==="ferry_lounge" (`ferry_baylee`)
 - +baylee_room_talked — wenn nicht baylee_room_talked (`bungalow_baylee`)
-- baylee erfährt von Rowan rowan_x_reads_decks („Given a deck's name, he recites its whole plan and its weak point under his breath, as if…“) (`mutter_baylee`)
-- baylee erfährt von Rowan rowan_x_plays_online („He knows most decks from playing against them online, never from across a real table.“) (`mutter_baylee`)
-- Rowan erfährt baylee_x_slow_player („He plays cards slowly and says so himself: 'Slow.'“) (`mutter_baylee`)
-- Affection baylee +1 (Knew the deck) (`mutter_baylee`)
-- kennt Deck von baylee (`mutter_baylee`)
-- kennt Deck von baylee (`post_baylee`)
-- baylee erfährt von Rowan rowan_deck („Plays Gather That Storm!.“) (`post_baylee`)
-- baylee erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“) (`post_baylee`)
-- Affection baylee +1 (Talked it through) (`post_baylee`)
+- baylee erfährt von Rowan rowan_x_reads_decks („Given a deck's name, he recites its whole plan and its weak point under his breath, as if…“) — über ferry_baylee › wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" (`mutter_baylee`)
+- baylee erfährt von Rowan rowan_x_plays_online („He knows most decks from playing against them online, never from across a real table.“) — über ferry_baylee › wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" (`mutter_baylee`)
+- Rowan erfährt baylee_x_slow_player („He plays cards slowly and says so himself: 'Slow.'“) — über ferry_baylee › wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" (`mutter_baylee`)
+- Affection baylee +1 (Knew the deck) — über ferry_baylee › wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" (`mutter_baylee`)
+- kennt Deck von baylee — über ferry_baylee › wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge" (`mutter_baylee`)
 - Rowan erfährt baylee_x_dairy_farm („He comes from a dairy farm with some corn, 'north of everything'.“) — wenn nicht baylee_from_farm (`chat_baylee`)
 - +baylee_from_farm — wenn nicht baylee_from_farm (`chat_baylee`)
 - Notiz baylee: „From a dairy farm, north of everything.“ — wenn nicht baylee_from_farm (`chat_baylee`)
 - +chat_baylee_done — wenn chat_baylee_1&&chat_baylee_2&&chat_baylee_3&&chat_baylee_x (`chat_baylee`)
-- Rowan erfährt baylee_x_slow_player („He plays cards slowly and says so himself: 'Slow.'“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_baylee`)
-- Affection baylee +1 (Quick one, casual) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_baylee`)
-- Notiz baylee: „Played you a quick, casual game in bungalow 7 before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_baylee`)
-- Affection baylee +1 (Took it easy) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_baylee`)
-- +chal_baylee_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_baylee`)
-- +chal_baylee_no — wenn !!s.flags[P + "_done"] (`chal_baylee`)
 
 **Figuren (Anzahl Redezeilen):** baylee (105)
 

@@ -41,7 +41,7 @@ Freundliche Streber-Komik mit Regelfreude; Noor trägt mit Präzision und kleine
 - Ereignis `umb_noor_note` → `umb_noor_note`, Tag 18 19:00–20:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_noor` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_noor` (Tag 1, „Noor und Artikel sieben“) [wenn nicht met_noor]; `meet_noor` (Tag 1, „Noor und Artikel sieben“) [wenn nicht isle_noor_done › wenn nicht met_noor]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_noor)]; +5
+- `met_noor` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_noor` (Tag 1, „Noor und Artikel sieben“) [wenn nicht met_noor]; `meet_noor` (Tag 1, „Noor und Artikel sieben“) [wenn nicht isle_noor_done › wenn nicht met_noor]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; +5
 - `umb_noor_metbefore` ← (Motor/Hülle oder nie gesetzt)
 - weiß `noor_x_undated_line` („She noticed that Umbra House is struck through on the map in the Char…“) ← `or_umbra` (Tag 2, „Der Blick auf Umbra House am Ende der Quad-Runde“) [wenn !!V(s, "ort_rh_wait")]
 

@@ -170,9 +170,12 @@ SPEAKER_BEFORE = re.compile(r'(?:\bsay:\s*|\b(?:SAY[A-Z]?|T)\(\s*|(?<![A-Za-z0-9
 IDKEY_AFTER = re.compile(r'^\s*:\s*(\{|\[(?=\s*["\'`])|(?=["\'`]))')
 POOL_AFTER = re.compile(r'^\s*=\s*\[')
 KEYED_AFTER = re.compile(r'^\s*(?:\]\s*=|:)\s*\{')
+# Kurzhelfer je Datei, die für eine BRIT-Figur sprechen: const MA = (text, o) => ({ say: "maisie", … }) / MA = L("maisie") / SAY("tobias")
+HELPER_DEF = re.compile(r'\b([A-Z][A-Za-z0-9]{0,4})\s*=\s*(?:(?:L|SAY)\(\s*["\'](%s)["\']\s*\)|\([^()\n]*\)\s*=>[^\n]*?\bsay:\s*["\'](%s)["\'])' % ('|'.join(BRIT), '|'.join(BRIT)))
 def conv_js(src):
     # st: Stapel offener Klammern; skip: Stapeltiefe, ab der Zeilen einer BRIT-Figur gelesen werden (Rede bleibt britisch)
     out = []; i = 0; n = len(src); last = ''; st = []; skip = None; arm = None
+    HELP = {m.group(1): m.group(2) or m.group(3) for m in HELPER_DEF.finditer(src)}
     def tail(): return ''.join(out[-12:])[-60:]
     while i < n:
         c = src[i]
@@ -242,7 +245,9 @@ def conv_js(src):
                 m = re.match(r'[A-Za-z0-9_$]+', src[i:]); w = m.group(0)
                 if skip is None and arm is None and (i == 0 or not (src[i - 1].isalnum() or src[i - 1] in '_$.')):
                     pm = re.match(r'P_([A-Z]+)$', w)
-                    if w in BRIT and last != '.' and (km := IDKEY_AFTER.match(src[i + len(w):i + len(w) + 40])):
+                    if w in HELP and last != '.' and re.match(r'\s*\(', src[i + len(w):i + len(w) + 8]):
+                        arm = '('; WHO[0] = HELP[w]                                    # MA("…") mit MA = Maisie-Helfer
+                    elif w in BRIT and last != '.' and (km := IDKEY_AFTER.match(src[i + len(w):i + len(w) + 40])):
                         arm = km.group(1) or 'str'; WHO[0] = w
                     elif pm and pm.group(1).lower() in BRIT and POOL_AFTER.match(src[i + len(w):i + len(w) + 20]):
                         arm = '['; WHO[0] = pm.group(1).lower()

@@ -90,9 +90,9 @@ Großer, warmer Ensemble-Moment mit Kamerafahrt über das Deck: jede Gruppe ein 
 - `met_sammy` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) [wenn nicht met_sammy]; +8
 - `met_tobias` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn $placement_r2 === id]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [wenn nicht met_tobias]; `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn !row_b6_seen › wenn !met_tobias]; +5
 - `viktor_notch` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › Option „Look where the third line points. "Wh…]
-- $aff_baylee ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [Option „Accept Baylee's quiet help.“ › wenn flag_prologue_done]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Sieg]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Niederl…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „Between Nathan and Baylee.“]; +55
+- $aff_baylee ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [über dock_consequences › wenn nicht !(ferry_table_lost) › Option „Acc…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Sieg]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Niederl…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „Between Nathan and Baylee.“]; +56
 - $aff_ed ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed › Option „"I can see it. Would you mind coming back…]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed › Option „"That's a very long drop. Does that hand …]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed › Option „"A hole you can walk down into. Are they …]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed › Option „"Rowan. And I'd rather you didn't fall in…]; +53
-- $aff_nathan ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [Option „Accept Nathan's offer of help.“ › wenn flag_prologue_done]; `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(ferry_table_won)]; +66
+- $aff_nathan ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [über dock_consequences › wenn nicht !(ferry_table_lost) › Option „Acc…]; `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(ferry_table_won)]; +65
 - `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn !(inya_has_tip)]
 - `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn nicht !(inya_has_tip)]
 - `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Niederlage]
@@ -123,11 +123,11 @@ Großer, warmer Ensemble-Moment mit Kamerafahrt über das Deck: jede Gruppe ein 
   - „Go aft, to the stern rail.“ (nur wenn !arr_stern)
   - „Go to the middle of the deck, where somebody is organizing a photograph.“ (nur wenn !arr_mid)
   - „Stay where you are and watch the island come.“
-- `arrival_stern` „What do you do?“
+- `arrival_stern` „What do you do?“ [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to the stern rail.“ › …]
   - „"Freddie, the captain will have your head. Come back over."“
   - „"Go on, then. I'll hold the jacket."“
   - „Say nothing and hold out your hand for the goggles.“
-- `arrival_mid` Auswahl [wenn nicht !(met_pippa)]
+- `arrival_mid` Auswahl [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the middle of the deck, …]
   - „"Wait. Give me the camera. You should be in one."“
   - „Smile for the picture and say nothing else.“
 
@@ -138,61 +138,18 @@ Großer, warmer Ensemble-Moment mit Kamerafahrt über das Deck: jede Gruppe ein 
 - Pippa-Foto „Baylee moving a whole bench by himself, so somebody else's …“ (`ferry_arrival`)
 - Pippa-Foto „Caldera Key from the bow, the volcano trailing its thread o…“ (`ferry_arrival`)
 - Rowan erfährt hedda_4 („She starts a new petition roughly every week and actually collects the signatures.“) (`ferry_arrival`)
-- Rowan erfährt nathan_x_loud_cover („When people avoid him he gets louder, so that nobody notices it hurts.“) — wenn nicht !(($aff_nathan>=17)) (`arrival_bow`)
-- nathan erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn !(($aff_nathan>=17)) › wenn nicht !(($aff_nathan>=11)) (`arrival_bow`)
-- Rowan erfährt nathan_1 („He says whatever he is thinking, at full volume, and is honestly surprised when it lands …“) — wenn !(($aff_nathan>=17)) › wenn !(($aff_nathan>=11)) (`arrival_bow`)
-- Rowan erfährt baylee_like_1 („Quiet company with no need to talk“) — wenn nicht !(($aff_baylee>=14)) (`arrival_bow`)
-- $aff_ed += 1 — wenn nicht !(met_ed) › wenn nicht !(($aff_ed>=12)) (`arrival_bow`)
-- Rowan erfährt ed_x_lazy_v_ranch („He comes from the Lazy V Ranch up on the high plains: three thousand acres and one road.“) — wenn !(met_ed) (`arrival_bow`)
-- nathan erfährt von Rowan ed_x_lazy_v_ranch („He comes from the Lazy V Ranch up on the high plains: three thousand acres and one road.“) — wenn !(met_ed) (`arrival_bow`)
-- +met_ed — wenn !(met_ed) (`arrival_bow`)
-- Rowan erfährt ed_habit („asking, with real hope, whether something is dangerous“), ed_4 („He cannot hear a warning without wanting to go and look.“) (`arrival_bow`)
-- Rowan erfährt viktor_2 („He is drawing his own map of the island and it is better than the official one.“) (`arrival_bow`)
-- Haltung ed→viktor +1 (Knew where the waterfall comes from) (`arrival_bow`)
-- ed erfährt von Rowan viktor_2 („He is drawing his own map of the island and it is better than the official one.“) (`arrival_bow`)
-- Rowan erfährt mikoto_2 („He laughs when he is nervous, which is nearly always, and it is never at the right time.“) — wenn nicht !(met_mikoto) (`arrival_bow`)
-- Rowan erfährt mikoto_3 („He keeps lists of everything that might go wrong today, and ticks off the ones that did n…“), mikoto_2 („He laughs when he is nervous, which is nearly always, and it is never at the right time.“) — wenn !(met_mikoto) (`arrival_bow`)
-- +met_mikoto — wenn !(met_mikoto) (`arrival_bow`)
-- Rowan erfährt mikoto_habit („a cutesy nickname for whoever he is talking to, coined on the spot and never abandoned“) — wenn !(met_mikoto) (`arrival_bow`)
-- $aff_mikoto += 2 — wenn !(met_mikoto) (`arrival_bow`)
-- Rowan erfährt tobias_2 („He is unfailingly decent to anyone poor, small or picked on, and has never taken so much …“) (`arrival_bow`)
-- Rowan erfährt sammy_habit („a rehearsed dark pronouncement, perhaps one line in five, which he often spoils by checki…“) (`arrival_bow`)
-- Rowan erfährt junho_5 („He cannot leave a thing that is ninety-nine per cent right alone.“) (`arrival_stairs`)
-- $aff_gideon += 3 — wenn nicht !(ferry_table_won) (`arrival_stairs`)
-- $aff_gideon += 1 — wenn !(ferry_table_won) › wenn nicht !(ferry_table_lost) (`arrival_stairs`)
-- Rowan erfährt gideon_5 („His deck is a row of guardians that punish whoever attacks first; he never attacks first.“) — wenn !(ferry_table_won) › wenn !(ferry_table_lost) › wenn !(ferry_inya_won) › wenn nicht !ferry_inya_lost (`arrival_stairs`)
-- $aff_gideon += 1 — wenn !(ferry_table_won) › wenn !(ferry_table_lost) › wenn !(ferry_inya_won) › wenn !ferry_inya_lost › wenn ni… (`arrival_stairs`)
-- $aff_inya += 2 — wenn nicht !(ferry_inya_won) (`arrival_stairs`)
-- $aff_inya += 3 — wenn !(ferry_inya_won) › wenn nicht !(ferry_inya_lost) (`arrival_stairs`)
-- +inya_rematch_offered — wenn !(ferry_inya_won) › wenn nicht !(ferry_inya_lost) (`arrival_stairs`)
-- Rowan erfährt inya_x_bungalow3 („She has the bed by the door in Bungalow 3 of the Commons, under bunny bunting, and calls …“) — wenn !(ferry_inya_won) › wenn !(ferry_inya_lost) › wenn nicht !(met_inya) (`arrival_stairs`)
-- inya erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) — wenn !(ferry_inya_won) › wenn !(ferry_inya_lost) › wenn nicht !(met_inya) (`arrival_stairs`)
-- $aff_inya += 1 — wenn !(ferry_inya_won) › wenn !(ferry_inya_lost) › wenn nicht !(met_inya) (`arrival_stairs`)
-- inya erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) — wenn !(ferry_inya_won) › wenn !(ferry_inya_lost) › wenn !(met_inya) (`arrival_stairs`)
-- Rowan erfährt inya_x_bunny_touchy („She does not want anybody to mention her bunny hairclip.“) — wenn !(ferry_inya_won) › wenn !(ferry_inya_lost) › wenn !(met_inya) (`arrival_stairs`)
-- +met_inya — wenn !(ferry_inya_won) › wenn !(ferry_inya_lost) › wenn !(met_inya) (`arrival_stairs`)
-- Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) — wenn nicht !(met_tomi) (`arrival_stairs`)
-- Rowan erfährt tomi_habit („'Friend price' — which is the same as the price“) — wenn nicht !(met_tomi) (`arrival_stairs`)
-- $aff_tomi += 1 — wenn nicht !(met_tomi) (`arrival_stairs`)
-- Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) — wenn !(met_tomi) (`arrival_stairs`)
-- tomi erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn !(met_tomi) (`arrival_stairs`)
-- +met_tomi — wenn !(met_tomi) (`arrival_stairs`)
-- Rowan erfährt anni_2 („She carries a red pen and writes people up, legibly, with the paragraph number — though s…“), anni_habit („citing the paragraph number of whatever has just been broken“) (`arrival_stairs`)
-- Rowan erfährt noor_1 („She knows the Academy Charter's nine articles by heart and runs a Thursday-evening readin…“) — wenn nicht !(met_noor) (`arrival_stairs`)
-- $aff_noor += 1 — wenn nicht !(met_noor) (`arrival_stairs`)
-- Rowan erfährt noor_1 („She knows the Academy Charter's nine articles by heart and runs a Thursday-evening readin…“) — wenn !(met_noor) (`arrival_stairs`)
-- noor erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn !(met_noor) (`arrival_stairs`)
-- +met_noor — wenn !(met_noor) (`arrival_stairs`)
-- Rowan erfährt junho_4 („He announces changes to his own behavior as numbered patches, sincerely.“) — wenn junho_v5 (`arrival_stairs`)
-- Rowan erfährt odalys_x_kitchen_rules („She runs the Commons kitchen in Bungalow 1: breakfast at six, supper at six; do not be la…“) — wenn nicht !((met_livvie&&livvie_fed)) (`arrival_stairs`)
-- +livvie_tip_odalys — wenn nicht !((met_livvie&&livvie_fed)) (`arrival_stairs`)
-- $aff_livvie += 2 — wenn nicht !((met_livvie&&livvie_fed)) (`arrival_stairs`)
-- Rowan erfährt odalys_x_kitchen_rules („She runs the Commons kitchen in Bungalow 1: breakfast at six, supper at six; do not be la…“) — wenn !((met_livvie&&livvie_fed)) › wenn nicht !(met_livvie) (`arrival_stairs`)
-- +livvie_tip_odalys — wenn !((met_livvie&&livvie_fed)) › wenn nicht !(met_livvie) (`arrival_stairs`)
-- $aff_livvie += 1 — wenn !((met_livvie&&livvie_fed)) › wenn nicht !(met_livvie) (`arrival_stairs`)
-- Rowan erfährt livvie_11 („She asks nearly everyone she meets whether they have any work for her.“) — wenn !((met_livvie&&livvie_fed)) › wenn !(met_livvie) (`arrival_stairs`)
-- +met_livvie — wenn !((met_livvie&&livvie_fed)) › wenn !(met_livvie) (`arrival_stairs`)
-- … und 73 weitere
+- $fin_n = 0 (`arrival_finale`)
+- Pippa-Foto „Group photo amidships as the island arrives: everyone says …“ — wenn !arr_mid (`arrival_finale`)
+- 9 Anwesende bezeugen freddie_x_jumped_ferry („On arrival day she dived off the ferry's stern and swam for the pier,…“) — wenn freddie_jumped (`arrival_finale`)
+- $fin_n += 2 (`arrival_finale`)
+- $fin_n += 1 — wenn nicht !((met_georgie&&!($fin_n===6))) (`arrival_finale`)
+- $fin_n += 1 — wenn nicht !((met_pippa&&!($fin_n===6))) (`arrival_finale`)
+- $fin_n += 1 — wenn nicht !((met_ed&&!($fin_n===6))) (`arrival_finale`)
+- $fin_n += 1 — wenn nicht !((met_inya&&!($fin_n===6))) (`arrival_finale`)
+- $fin_n += 1 — wenn nicht !((met_marit&&!($fin_n===6))) (`arrival_finale`)
+- $fin_n += 1 — wenn nicht !((met_branden&&!($fin_n===6))) (`arrival_finale`)
+- Rowan erfährt trixie_1 („She talks to insects, by name, and expects to be answered.“) (`arrival_finale`)
+- Rowan erfährt freya_dislike_6 („Heat without water nearby“) (`arrival_finale`)
 
 **Figuren (Anzahl Redezeilen):** nathan (16), inya (15), pippa (15), teobalt (15), gideon (14), baylee (13), freddie (13), sunny (12), livvie (10), branden (9), ed (8), marit (8), mikoto (7), rana (7), georgie (6), noor (5), tomi (5), jessica (5), victoria (5), ashton (4), eloise (3), cas (3), rafa (3), dmitri (2), viktor (2), anni (2), hedda (2), sammy (1), tobias (1), junho (1), fiona (1), leona (1), maisie (1), freya (1), trixie (1)
 

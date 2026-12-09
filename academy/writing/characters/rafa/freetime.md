@@ -134,7 +134,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 `93-talk-g3.js:1649` (8 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … + CAP(e.what) + … + e.when + … + e.where +
-- [immer] \"Supper's at Mama's from six till half seven. She's doing beans. She's always doing beans. That's not a complaint; that's a religion.\"
+- [immer] \"Supper's at Mama's from six till seven-thirty. She's doing beans. She's always doing beans. That's not a complaint; that's a religion.\"
 - [immer] \"Cas is out at the lighthouse, calling the lamp. Take him a roll if you're going that way. He forgets. He's describing the sea, and the sea doesn't feed you.\"
 - [immer] \"Fish market in Port Mulligan opens at six. By seven the good boats are gone. By eight it's just the gulls and the man who talks about his knee.\"
 - [immer] \"Friday. Fire on the Commons beach tonight. I've got the grill if Mama says yes, and Mama says yes if I've washed up. So: I've washed up.\"

@@ -156,15 +156,6 @@ Knapp, förmlich, deutsch geprägte Satzstellung, ohne Smalltalk; trockene Komik
 - Notiz eberhart: „Carried the Rare Hall trunks in by himself. Walks round the Hall's cat and says it is not…“ — wenn nicht isle_eberhart_done (`isle_eberhart`)
 - +isle_eberhart_done — wenn nicht isle_eberhart_done (`isle_eberhart`)
 - Rowan erfährt eberhart_7 („He feeds the Rare Hall cat from his own plate and denies that the cat is his.“) — wenn isle_eberhart_done (`isle_eberhart`)
-- Rowan erfährt eberhart_like_6 („The cat“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_eberhart`)
-- Affection eberhart +2 (A clean bout) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_eberhart`)
-- Notiz eberhart: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_eberhart`)
-- eberhart erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_eberhart`)
-- Affection eberhart +1 (Stood to the end) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_eberhart`)
-- Notiz eberhart: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_eberhart`)
-- +chal_eberhart_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_eberhart`)
-- Rowan erfährt eberhart_1 („He trains to a written regimen pinned square to his wall: five in the morning, every day.“) — wenn !!s.flags[P + "_done"] (`chal_eberhart`)
-- +chal_eberhart_no — wenn !!s.flags[P + "_done"] (`chal_eberhart`)
 
 **Figuren (Anzahl Redezeilen):** eberhart (88), baylee (1), nathan (1)
 

@@ -75,7 +75,7 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
 - `flag_georgie_played` ← `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“]
 - `georgie_game_later` ← `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Tell her you would rather wait.“]
 - `georgie_wants_game_now` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Would you like a game, Georgie? Nothing riding on it, just f…]; `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht !pg_met › Option „"Is Georgie up for that game yet?"“ › we…]
-- `met_branden` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht met_branden]; `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht isle_branden_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_branden)]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); +4
+- `met_branden` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht met_branden]; `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht isle_branden_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); +4
 - `pg_from_pippa` ← (Motor/Hülle oder nie gesetzt)
 - `pg_met` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“)
 - `georgie_egg_slip` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa › Option „"I wasn't looking at the rope. You…]
@@ -84,7 +84,7 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
 - `georgie_said_titles` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Fourteen, and on this ship. You must be very good."“]
 - `met_inya` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › Option „"Then I'll play her, the way you said."“ ›…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn table_resolved]; +14
 - weiß `georgie_4` („She does her ordinary school lessons by correspondence in the evening…“) ← Freetime georgie [wenn nicht !s.flags["met_" + id] › wenn at(id, s) === k]; Freetime georgie [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
-- `met_georgie` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_georgie)]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +3
+- `met_georgie` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +3
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 - weiß `georgie_x_tower_suite` („She has a suite in the Tower with five doors, one of them a cupboard.“) ← (Motor/Hülle oder nie gesetzt)
 
@@ -178,16 +178,6 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
 - Rowan erfährt branden_x_ten („He is ten years old.“) — wenn nicht isle_georgie_done › wenn !met_branden (`isle_georgie`)
 - Notiz georgie: „Before a duel she minds the walking in, not the game.“ — wenn nicht isle_georgie_done (`isle_georgie`)
 - +isle_georgie_done — wenn nicht isle_georgie_done (`isle_georgie`)
-- Rowan erfährt georgie_x_hates_waiting („She finds waiting before a match the worst part, and counts her steps going in.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 (`chal_georgie`)
-- Rowan erfährt georgie_2 („Her dragon plush is called Ember and sits on the table edge at every match.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_georgie`)
-- Affection georgie +2 (Played her properly) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_georgie`)
-- Notiz georgie: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_georgie`)
-- Rowan erfährt georgie_habit („'sorry' after winning“), georgie_2 („Her dragon plush is called Ember and sits on the table edge at every match.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_georgie`)
-- Affection georgie +2 (Played her before the dome) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_georgie`)
-- Notiz georgie: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_georgie`)
-- +chal_georgie_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_georgie`)
-- +chal_georgie_no — wenn !!s.flags[P + "_done"] (`chal_georgie`)
-- Rowan erfährt georgie_x_hates_waiting („She finds waiting before a match the worst part, and counts her steps going in.“) — wenn nicht !!s.flags[P + "_done"] › wenn s.minutes > 780 (`chal_georgie`)
 
 **Figuren (Anzahl Redezeilen):** georgie (122), pippa (7)
 

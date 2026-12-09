@@ -75,7 +75,7 @@ Stachelig, karg, mit sehr trockener Komik in Ranas Einwortsätzen; die Szene leb
 - `deck_known_rana` ← `answer_rana` (Tag 1, „Rana nennt ihr Deck“)
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
-- `met_rana` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_rana)]; Freetime rana; +2
+- `met_rana` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; Freetime rana; +2
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 - `rana_said_repeating` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_rana_done › Option „Sit down on the curb, a few feet a…]
 
@@ -177,10 +177,6 @@ Stachelig, karg, mit sehr trockener Komik in Ranas Einwortsätzen; die Szene leb
 - Rowan erfährt rana_x_dorm („She lives in Bungalow 3 in the Commons, with Inya and Livvie.“), rana_x_hung_sheet („She has hung a sheet round her bed in Bungalow 3 to shut her roommates out.“) — wenn nicht isle_rana_done › wenn placement_done (`isle_rana`)
 - +isle_rana_done — wenn nicht isle_rana_done (`isle_rana`)
 - Notiz rana: „Has hung a sheet round her bed in bungalow 3, and sits on the last rock of the cove.“ — wenn nicht isle_rana_done (`isle_rana`)
-- Rowan erfährt rana_x_no_game_before („She will not play anybody before a placement: you take that game in with you.“), rana_habit („a muttered 'whatever' to close a subject she cares about“) — wenn nicht !!s.flags[P + "_done"] (`chal_rana`)
-- Notiz rana: „Won't play anybody before a placement: says you take that game in with you.“ — wenn nicht !!s.flags[P + "_done"] (`chal_rana`)
-- +chal_rana_no — wenn nicht !!s.flags[P + "_done"] (`chal_rana`)
-- +chal_rana_no — wenn !!s.flags[P + "_done"] (`chal_rana`)
 
 **Figuren (Anzahl Redezeilen):** rana (109), abel (2), baylee (1), nathan (1)
 

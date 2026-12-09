@@ -88,7 +88,7 @@ Erreichbarkeit: Durch `meet_sunny` (Liegestütze +4, „I like you too“ +3) is
 - [ ] Woche 3 und 4 haben keine eigenen Zeilen: Cup Practice (Tag 16), Swim Meet (Tag 17, kein eigenes Bild, obwohl Sunny es gewinnt), Freshman Cup (Tag 19–20), Squall (Tag 23).
 - [ ] `tod` fehlt. Kurzfassung oben (sie war nicht dabei, Ashton schon).
 - [ ] Widerspruch zum Dienstbeginn: `meet_sunny` sagt „not on shift till Monday“ (Tag 8), `talk_sunny_day2` „day one of the job, officially“ (Tag 2). Eine Fassung wählen.
-- [ ] Widerspruch zu den Beckenzeiten: `talk_sunny_day2` „seven till half nine at night, every day“ gegen `talk_sunny_town` „open till six on Saturdays“.
+- [ ] Widerspruch zu den Beckenzeiten: `talk_sunny_day2` „seven till nine-thirty at night, every day“ gegen `talk_sunny_town` „open till six on Saturdays“.
 - [ ] Gesetzt, nie gelesen: `sunny_gave_pengu`, `sunny_gift_refused`, `bf_danced_sunny`, `chal_sunny_no`, `deck_skipped_sunny`, `rel_ashton_sunny`, `rel_sunny_freddie`, `ff_reckless`/`ff_rowan_drunk`/`ff_sunny_walked` außerhalb von Tag 12. Vorschläge oben für Pengu, Tanz, ff. Für Freddie in Woche 2: "Freddie's winning one race in three now. She thinks it's two. I round down."
 - [ ] Offene Bibel-Fakten: `sunny_8`/`sunny_fear` (bleiben Akt 2), `sunny_9` (nur Trusted nach einer Kränkung), `sunny_like_3/5/7`, `sunny_dislike_5/6`, `sunny_deck` (der Name „Slip 'n Slide“ fällt in der Freetime nie).
 - [ ] Senna (monatliches Rennen, Becken gegen Wellenbrecher) kommt in Akt 1 nicht vor. Wochenendzeile ab Woche 3: "Senna calls our pool 'the bath'. Saturday, breakwater to the red buoy. Neither of us will tell you who won."

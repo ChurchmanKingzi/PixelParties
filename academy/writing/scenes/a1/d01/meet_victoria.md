@@ -72,7 +72,7 @@ Still, langsam, genau; Komik entsteht aus Victorias wörtlicher Logik und den la
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
-- `met_victoria` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_victoria)]; Freetime victoria [wenn !s.flags["met_" + id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})["met_" + id]]; Freetime victoria [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) ›…]; +2
+- `met_victoria` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; Freetime victoria [wenn !s.flags["met_" + id]]; Freetime victoria [wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})["met_" + id]]; Freetime victoria [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) ›…]; +2
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 - `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
@@ -175,17 +175,6 @@ Still, langsam, genau; Komik entsteht aus Victorias wörtlicher Logik und den la
 - lernt victoria kennen (Victoria Capulet) — wenn nicht isle_victoria_done (`isle_victoria`)
 - Rowan erfährt victoria_5 („Her roommate writes the day's times on a card by the door, and Victoria follows it to the…“), victoria_x_roommate_pippa („Her roommate is Pippa Lund, who writes her day on a card.“) — wenn nicht isle_victoria_done (`isle_victoria`)
 - +isle_victoria_done — wenn nicht isle_victoria_done (`isle_victoria`)
-- Rowan erfährt victoria_5 („Her roommate writes the day's times on a card by the door, and Victoria follows it to the…“) — wenn nicht !!s.flags[P + "_done"] › wenn victoria_game_after_docks › wenn nicht s.minutes > 780 (`chal_victoria`)
-- Rowan erfährt victoria_like_3 („Beautiful card art, discussed seriously“) — wenn nicht !!s.flags[P + "_done"] › wenn victoria_game_after_docks › wenn nicht s.minutes > 780 › wenn nicht … (`chal_victoria`)
-- Affection victoria +2 (Kept his promise) — wenn nicht !!s.flags[P + "_done"] › wenn victoria_game_after_docks › wenn nicht s.minutes > 780 › wenn nicht … (`chal_victoria`)
-- Notiz victoria: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn victoria_game_after_docks › wenn nicht s.minutes > 780 › wenn nicht … (`chal_victoria`)
-- Notiz victoria: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn victoria_game_after_docks › wenn nicht s.minutes > 780 › wenn nicht … (`chal_victoria`)
-- +chal_victoria_done — wenn nicht !!s.flags[P + "_done"] › wenn victoria_game_after_docks › wenn nicht s.minutes > 780 › wenn nicht … (`chal_victoria`)
-- Rowan erfährt victoria_5 („Her roommate writes the day's times on a card by the door, and Victoria follows it to the…“), pippa_x_rooms_with_victoria („She shares her Rare Hall room with the girl with the parasol (Victoria), who has asked he…“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht victoria_game_after_docks (`chal_victoria`)
-- Notiz victoria: „Would play you if it were written on her card; it was not on today's.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht victoria_game_after_docks (`chal_victoria`)
-- +chal_victoria_no — wenn nicht !!s.flags[P + "_done"] › wenn nicht victoria_game_after_docks (`chal_victoria`)
-- Rowan erfährt victoria_habit („referring to what 'a lady' does or does not do, as a rule she is consulting rather than a…“) — wenn !!s.flags[P + "_done"] (`chal_victoria`)
-- +chal_victoria_no — wenn !!s.flags[P + "_done"] (`chal_victoria`)
 
 **Figuren (Anzahl Redezeilen):** victoria (132), baylee (1), nathan (1)
 

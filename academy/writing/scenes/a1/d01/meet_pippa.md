@@ -76,8 +76,8 @@ Lebhaft, warm, voller Fotografen-Sprache und Selbstironie; kleine Pausen, die si
 - `pg_met` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“)
 - `pg_two_people` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Did you get that?" Ask Pippa, not her.“]
 - weiß `pippa_2` („She has appointed herself Georgie Santa's big sister and checks she h…“) ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Does she always tell people how old you are?"“]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]; Freetime pippa [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) ›…]
-- `met_pippa` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_pippa)]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +8
-- `pippa_photographed` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn nicht !(met_pippa) › Option „"Wait. Give me the camera. You shou…]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
+- `met_pippa` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +8
+- `pippa_photographed` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 
 **Entscheidungen des Spielers:**
 - `ferry_pippa` Auswahl [wenn nicht !pg_met]
@@ -161,13 +161,6 @@ Lebhaft, warm, voller Fotografen-Sprache und Selbstironie; kleine Pausen, die si
 - +isle_pippa_done — wenn nicht isle_pippa_done (`isle_pippa`)
 - Pippa-Foto „The fountain's shadow on the gravel, a hand's width further…“ — wenn isle_pippa_done (`isle_pippa`)
 - Pippa-Foto „Rowan walking off across the Quad, from behind“ — wenn isle_pippa_done (`isle_pippa`)
-- Pippa-Foto „Rowan's hands over the cards on the fountain rim, mid-game“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_pippa`)
-- Rowan erfährt pippa_habit („breaking off mid-sentence because she has seen a shot ('hang on — don't move')“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_pippa`)
-- Affection pippa +1 (Let her take the picture) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_pippa`)
-- Notiz pippa: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_pippa`)
-- Notiz pippa: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_pippa`)
-- +chal_pippa_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_pippa`)
-- +chal_pippa_no — wenn !!s.flags[P + "_done"] (`chal_pippa`)
 
 **Figuren (Anzahl Redezeilen):** pippa (92), georgie (5)
 

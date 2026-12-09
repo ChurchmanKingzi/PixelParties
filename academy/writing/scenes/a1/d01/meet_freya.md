@@ -65,18 +65,18 @@ Kühl, trocken, langsam; Freya spricht in knappen, präzisen Sätzen und versche
 - `ferry_freya` Auswahl [wenn met_freya]
   - „"Mind if I interrupt the book for a minute?"“ (nur wenn !chat_freya_ferry_done)
   - „"Sleep well."“
-- `chat_freya_ferry` Auswahl [wenn nicht chat_freya_ferry_1 && chat_freya_ferry_2 && chat_freya_ferry_3 › Option „"You'…]
+- `chat_freya_ferry` Auswahl [über ferry_freya › wenn nicht met_freya › wenn nicht chat_freya_ferry_1 && chat_freya_fer…]
   - „"Sounds like a hard place to grow up. No wonder you left."“ → +freya_north_doubted; Affection freya -1 (Thought I'd fled home)
   - „"Then why come somewhere this warm?"“ → Rowan erfährt freya_9 („She does not like to be alone in a quiet room, and has arranged her life so that she neve…“)
   - „"Have you ever actually needed the rifle?"“
-- `chat_freya_ferry` Auswahl [wenn nicht chat_freya_ferry_1 && chat_freya_ferry_2 && chat_freya_ferry_3 › Option „"You'…]
+- `chat_freya_ferry` Auswahl [über ferry_freya › wenn nicht met_freya › wenn nicht chat_freya_ferry_1 && chat_freya_fer…]
   - „"You signed a petition from under a book?"“
   - „"And what did you make of me, from under there?"“
   - „"Must be a dull book, if you've had time for all that."“
-- `chat_freya_ferry` Auswahl [wenn nicht chat_freya_ferry_1 && chat_freya_ferry_2 && chat_freya_ferry_3 › Option „"What…]
+- `chat_freya_ferry` Auswahl [über ferry_freya › wenn nicht met_freya › wenn nicht chat_freya_ferry_1 && chat_freya_fer…]
   - „Take it.“ → Rowan erfährt freya_habit („proposing a toast to something absurd“); Affection freya +2 (Drank to the bench)
   - „"I'm shaky enough without it. But thank you."“ → freya erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“); Rowan erfährt freya_like_2 („People who can keep up, and people who say when they cannot“); Rowan erfährt freya_habit („proposing a toast to s…
-- `chat_freya_ferry` Auswahl [wenn nicht chat_freya_ferry_1 && chat_freya_ferry_2 && chat_freya_ferry_3]
+- `chat_freya_ferry` Auswahl [über ferry_freya › wenn nicht met_freya › wenn nicht chat_freya_ferry_1 && chat_freya_fer…]
   - „"You've found the only strip of shade on this side. On purpose?"“ (nur wenn !chat_freya_ferry_1) → Rowan erfährt freya_x_hates_heat („She finds nineteen degrees far too warm.“); Rowan erfährt freya_5 („She grew up in Frostmark, a mining town on an island in the far north, where there is a r…“); +chat_freya_ferry_1; Notiz freya: „From an island in the far n…
   - „"You've been under that book a good while. Missed anything?"“ (nur wenn !chat_freya_ferry_2) → Rowan erfährt freya_x_book_hide („She lies with a paperback over her face (a murder in her own language) and hears the whol…“); Rowan erfährt freya_x_signed_petition („She signed Hedda's petition from under her book, and likes Hedda for not stopping.“); Rowan…
   - „"What's in the flask?"“ (nur wenn !chat_freya_ferry_3) → +chat_freya_ferry_3; Notiz freya: „Proposes toasts to absurd things. This morning: the man who bolted her bench to the deck.“
@@ -91,7 +91,7 @@ Kühl, trocken, langsam; Freya spricht in knappen, präzisen Sätzen und versche
 - +freya_said_wicked — wenn nicht met_freya (`ferry_freya`)
 - $ferry_talked += 1 — wenn nicht met_freya (`ferry_freya`)
 - Notiz freya: „Lies under a book until evening, and says what she likes about a person straight out.“ — wenn nicht met_freya (`ferry_freya`)
-- +chat_freya_ferry_done — wenn chat_freya_ferry_1 && chat_freya_ferry_2 && chat_freya_ferry_3 (`chat_freya_ferry`)
+- +chat_freya_ferry_done — über ferry_freya › wenn nicht met_freya › wenn chat_freya_ferry_1 && chat_freya_ferry_2 && chat_freya_ferry_3 (`chat_freya_ferry`)
 - Rowan erfährt freya_x_bad_before_ten („She claims she plays badly before ten in the morning, and loses gracefully.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 (`chal_freya`)
 - Rowan erfährt freya_6 („She skis, shoots and can gut a fish in four cuts, and thinks this island is far too warm.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 (`chal_freya`)
 - Rowan erfährt freya_3 („She can out-drink anyone on the island and still frequently ends the night unable to find…“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_freya`)

@@ -153,10 +153,6 @@ Trockene, präzise Komik aus Annis Ernst; kurze Sätze wie Protokolleinträge, d
 - Rowan erfährt anni_x_suite_three („She has suite three in the Spectral Tower.“), anni_1 („She has appointed herself monitor of the Spectral first-year floor and walks the corridor…“) — wenn nicht isle_anni_done (`isle_anni`)
 - Notiz anni: „Spent the afternoon watching Ms. Kirishima judge. Has drafted a lights-out for her corrid…“ — wenn nicht isle_anni_done (`isle_anni`)
 - +isle_anni_done — wenn nicht isle_anni_done (`isle_anni`)
-- Rowan erfährt anni_x_no_play_near_tables („She will not play within sight of a judged table, though she admits no rule forbids it; s…“), anni_habit („citing the paragraph number of whatever has just been broken“) — wenn nicht !!s.flags[P + "_done"] (`chal_anni`)
-- Notiz anni: „Will not play within sight of a judged table, though she admits no rule forbids it.“ — wenn nicht !!s.flags[P + "_done"] (`chal_anni`)
-- +chal_anni_no — wenn nicht !!s.flags[P + "_done"] (`chal_anni`)
-- +chal_anni_no — wenn !!s.flags[P + "_done"] (`chal_anni`)
 
 **Figuren (Anzahl Redezeilen):** anni (99), baylee (1), nathan (1)
 

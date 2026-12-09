@@ -66,5 +66,5 @@ function cardSortKey(c, I) {
 function sortCards(list, I) { return list.slice().sort((a, b) => { const x = cardSortKey(a, I), y = cardSortKey(b, I); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; }); }
 function actOf(day, bible) { const r = C.dayRange(day); if (!r || !bible) return null; for (const a of bible.plot.ACTS) if (r.a >= a.days[0] && r.a <= a.days[1]) return a; return null; }
 
-function reset() { M = null; }
+function reset() { M = null; X.reset(); }
 module.exports = { model, reset, label, dayStr, pathStr, sortCards, cardSortKey, actOf, STRANDS, DUTIES, STRAND_DE, DUTY_DE };

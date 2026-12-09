@@ -141,7 +141,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 `93-talk-g2.js:132` (10 Zeilen):
 
 - [UPK()] "ROWAN! …! I'm telling EVERYONE! I've told four people already and one of them was a gull!"
-- [(s) => MORN(s) && KNOWS(s, "baylee_1")] baylee_1 … "Baylee's been up since half four. He fixed something. He won't say what." Suspicious. "I think it was me."
+- [(s) => MORN(s) && KNOWS(s, "baylee_1")] baylee_1 … "Baylee's been up since four-thirty. He fixed something. He won't say what." Suspicious. "I think it was me."
 - [LADDER] "You're at …! Ranked counts! Every game! I played four yesterday and lost three, but the fourth was AMAZING!"
 - [immer] "Still no sighting of Lilia Mann. Her chair's still empty. The plot THICKENS, Rowan. It's practically soup."
 - [(s) => s.minutes >= 1050 && s.minutes < 1170] "Supper! Mama's doing the thing with the beans! You know the thing! Nobody knows the thing! It's a SECRET thing!"

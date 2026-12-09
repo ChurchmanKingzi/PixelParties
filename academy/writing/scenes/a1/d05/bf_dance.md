@@ -49,13 +49,13 @@ Der warme Höhepunkt des Abends: viel Ensemble, viel Komik, ein überraschend st
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
 - `bf_dance_done` ← (Motor/Hülle oder nie gesetzt)
-- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [wenn nicht freya_no_kiss › Option „"I don't think I want that. But I …]
-- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [wenn freya_no_kiss]
-- `freya_no_kiss` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [Option „"No. I don't think I want that."“]
+- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
+- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
+- `freya_no_kiss` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]
 - `met_freya` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn $placement_r2 === id]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) [wenn nicht met_freya]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn !b2_knew_freya && !supper_done]; +6
-- weiß `freya_x_asks_first` („She asks before she kisses anyone, wants a yes out loud at the door, …“) ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“); `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“)
-- weiß `freya_x_no_love_story` („She says plainly she does not want a love story: a good night and cof…“) ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [wenn nicht freya_no_kiss]; `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Should we talk about last night?"“]
+- weiß `freya_x_asks_first` („She asks before she kisses anyone, wants a yes out loud at the door, …“) ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]; `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“)
+- weiß `freya_x_no_love_story` („She says plainly she does not want a love story: a good night and cof…“) ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]; `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Should we talk about last night?"“]
 
 **Entscheidungen des Spielers:**
 - `bf_dance` Auswahl
@@ -68,11 +68,11 @@ Der warme Höhepunkt des Abends: viel Ensemble, viel Komik, ein überraschend st
   - „Ask Pippa.“ (nur wenn f.every(g => g(s))) → +bf_danced_pippa; Affection pippa +1 (Asked me into the middle)
   - „Ask Fiona.“ (nur wenn f.every(g => g(s))) → +bf_danced_fiona; Affection fiona +1 (One turn, correctly done)
   - „Sit this one out, and eat.“ → $bf_dances = 9
-- `bf_dance_freya` Auswahl [wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wenn nicht !!(s.flags |…]
+- `bf_dance_freya` Auswahl [über bf_dance › Option „Find Freya.“ › wenn !(s.flags || {})[k] › wenn nicht !!(freya_dec…]
   - „"Yes. After the embers."“ → +bf_freya_invite; +freya_invited; Notiz freya: „At the mixer she switched to water so that she could ask him, sober, to her door after th…“
   - „"Not tonight. But I'm glad you asked."“ → +freya_invited; +freya_v2; +freya_not_yet; Notiz freya: „Says her offer keeps: "It is not milk."“; Affection freya +1 (Said not tonight, kindly)
   - „"I don't think I want that. But I liked the dance."“ → +freya_invited; +freya_v2; +freya_declined; Rowan erfährt freya_like_1 („Plain speaking about wanting“); Affection freya +2 (Gave her a real answer)
-- `bf_dance_freya` Auswahl [wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wenn !!(s.flags || {})[…]
+- `bf_dance_freya` Auswahl [über bf_dance › Option „Find Freya.“ › wenn !(s.flags || {})[k] › wenn nicht !!(freya_dec…]
   - „"After the embers, then."“ → +bf_freya_invite
   - „"Not tonight."“
 
@@ -88,12 +88,6 @@ Der warme Höhepunkt des Abends: viel Ensemble, viel Komik, ein überraschend st
 - Rowan und 30 Anwesende bezeugen inya_x_dance_off_sunny („At the Bonfire Mixer she challenged Sunny to a dance-off, lost by a m…“) — wenn !f(s) (`bf_dance`)
 - Rowan und 30 Anwesende bezeugen ashton_x_waltz_jessica („At the Bonfire Mixer he and Jessica waltzed to Ed's three guitar chor…“) (`bf_dance`)
 - $bf_dances += 1 (`bf_dance`)
-- lernt freya kennen (Freya Nordlicht) — wenn !(s.flags || {})[k] (`bf_dance_freya`)
-- Rowan erfährt freya_like_8 („Dancing“) (`bf_dance_freya`)
-- Rowan erfährt freya_x_asks_first („She asks before she kisses anyone, wants a yes out loud at the door, and takes any no at …“) — wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wenn nicht !!(s.flags || {})[k] (`bf_dance_freya`)
-- Rowan erfährt freya_x_no_love_story („She says plainly she does not want a love story: a good night and coffee in the morning i…“) — wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wenn nicht !!(s.flags || {})[k] (`bf_dance_freya`)
-- rowan, freya bezeugen freya_x_mixer_invite („At the Bonfire Mixer she switched to water at the second song so that…“) — wenn nicht !!(freya_declined || freya_friends || freya_no_kiss) › wenn nicht !!(s.flags || {})[k] (`bf_dance_freya`)
-- Affection freya +1 (Danced with me) — wenn !!(freya_declined || freya_friends || freya_no_kiss) (`bf_dance_freya`)
 
 **Figuren (Anzahl Redezeilen):** freya (16), freddie (3), inya (3), jessica (3), odalys (3), sunny (3), tobias (3), baylee (2), fiona (2), rafa (2), teobalt (2), cas (1), dmitri (1), ed (1), marit (1), nathan (1), noor (1), pippa (1), tomi (1), trixie (1)
 

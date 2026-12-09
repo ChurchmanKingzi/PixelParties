@@ -50,7 +50,7 @@ Liebevoll-komisch, mit einem Schuss Melancholie: Sammy will geheimnisvoll sein u
 - `met_sammy` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn !row_b6_seen › wenn !met_sammy]; +7
 - `met_dmitri` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [wenn nicht met_dmitri]; `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn !row_b6_seen › wenn !met_dmitri]; +4
 - `met_tobias` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn $placement_r2 === id]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) [wenn nicht met_tobias]; `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn !row_b6_seen › wenn !met_tobias]; +5
-- `sammy_orbit_seen` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn !(chat_fiona_ferry_1 && chat_fiona_ferry_2 && chat_fiona_ferry_3…]
+- `sammy_orbit_seen` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 &…]
 
 **Entscheidungen des Spielers:**
 - `ferry_sammy` Auswahl [wenn nicht met_sammy]
@@ -68,25 +68,25 @@ Liebevoll-komisch, mit einem Schuss Melancholie: Sammy will geheimnisvoll sein u
   - „Stand at the rail with him.“ (nur wenn !chat_sammy_ferry_done)
   - „"That was a good one. The name."“ (nur wenn chat_sammy_ferry_done)
   - „Leave him to the horizon.“
-- `chat_sammy_ferry` Auswahl [wenn !(chat_sammy_ferry_1 && chat_sammy_ferry_2 && chat_sammy_ferry_3) › Option „"You've …]
+- `chat_sammy_ferry` Auswahl [über ferry_sammy › wenn nicht met_sammy › wenn !(chat_sammy_ferry_1 && chat_sammy_ferry_2…]
   - „"The low voice is great. Do it again, the bit about the horizon."“ → Affection sammy -1 (Asked for the voice as a party piece)
   - „"Why break it in at all?"“
   - „"I liked the other one. It said hello."“
-- `chat_sammy_ferry` Auswahl [wenn !(chat_sammy_ferry_1 && chat_sammy_ferry_2 && chat_sammy_ferry_3) › Option „"You've …]
+- `chat_sammy_ferry` Auswahl [über ferry_sammy › wenn nicht met_sammy › wenn !(chat_sammy_ferry_1 && chat_sammy_ferry_2…]
   - „"So the coat's so they can find you in the picture."“ → Affection sammy +2 (Understood the coat)
   - „"I asked the other one something. Just now."“ → Affection sammy +2 (Asked the real one)
-- `chat_sammy_ferry` Auswahl [wenn !(chat_sammy_ferry_1 && chat_sammy_ferry_2 && chat_sammy_ferry_3) › Option „"It's go…]
+- `chat_sammy_ferry` Auswahl [über ferry_sammy › wenn nicht met_sammy › wenn !(chat_sammy_ferry_1 && chat_sammy_ferry_2…]
   - „"That's commitment."“ → Rowan erfährt sammy_x_gave_up („The coat is the only thing he has ever seen through: he gave up the recorder, swimming an…“); Affection sammy +2 (Respected the coat)
   - „"You could carry it over one arm. Still counts."“ → Affection sammy +1 (Tried to help)
   - „"Don't worry. I'm sure everyone will think it's cute."“ → Affection sammy -1 (Called the coat cute)
-- `chat_sammy_ferry` Auswahl [wenn !(chat_sammy_ferry_1 && chat_sammy_ferry_2 && chat_sammy_ferry_3) › Option „"Do you …]
+- `chat_sammy_ferry` Auswahl [über ferry_sammy › wenn nicht met_sammy › wenn !(chat_sammy_ferry_1 && chat_sammy_ferry_2…]
   - „"You've been watching over a stranger all morning?"“
   - „"You could go and ask them where they're sleeping. You might be neighbors."“ → Rowan erfährt sammy_x_dorm („He lives in Bungalow 6 in the Commons, with Tobias and Dmitri.“); dmitri erfährt von Rowan sammy_x_dorm („He lives in Bungalow 6 in the Commons, with Tobias and Dmitri.“); +sammy_said_six
-- `chat_sammy_ferry` Auswahl [wenn !(chat_sammy_ferry_1 && chat_sammy_ferry_2 && chat_sammy_ferry_3) › Option „"You kee…]
+- `chat_sammy_ferry` Auswahl [über ferry_sammy › wenn nicht met_sammy › wenn !(chat_sammy_ferry_1 && chat_sammy_ferry_2…]
   - „"She counted, you know. You're on four."“ (nur wenn chat_fiona_ferry_2) → Affection sammy +1 (Told me she'd noticed)
   - „"Next time, try saying hello."“ → Rowan erfährt sammy_4 („He keeps a small notebook of mysterious things to say, numbered.“); Affection sammy +1 (Didn't laugh at me)
   - „"Your secret's safe."“ → Affection sammy +2 (Kept it quiet)
-- `chat_sammy_ferry` Auswahl [wenn !(chat_sammy_ferry_1 && chat_sammy_ferry_2 && chat_sammy_ferry_3)]
+- `chat_sammy_ferry` Auswahl [über ferry_sammy › wenn nicht met_sammy › wenn !(chat_sammy_ferry_1 && chat_sammy_ferry_2…]
   - „"You've got two voices. Which one's yours?"“ (nur wenn !chat_sammy_ferry_1) → Rowan erfährt sammy_x_two_voices („He puts on a low, ominous voice; his real one is ordinary, sweet and northern, and jumps …“); Rowan erfährt sammy_6 („He was the quiet middle child of five in a flat red-brick city in the middle of the count…“); Rowan erfähr…
   - „"It's going to be hot on that island. What happens to the coat?"“ (nur wenn !chat_sammy_ferry_2) → Rowan erfährt sammy_1 („He wears a long black coat over his uniform in all weathers and has never been seen to ta…“); Rowan erfährt sammy_x_talc („He brought talc so he can keep the coat on in the island heat.“); Notiz sammy: „Means to keep the coat on outdoo…
   - „"Do you know the two on the benches behind us?"“ (nur wenn !chat_sammy_ferry_3) → Rowan erfährt tobias_1 („He has a way of looking a room over that makes people check their pockets.“); Haltung sammy→tobias +1 (Looked at the coat and didn't laugh); Rowan erfährt sammy_x_watched_dmitri („On the ferry he kept checking, from a polite distance,…
@@ -107,7 +107,7 @@ Liebevoll-komisch, mit einem Schuss Melancholie: Sammy will geheimnisvoll sein u
 - baylee erfährt von Rowan sammy_1 („He wears a long black coat over his uniform in all weathers and has never been seen to ta…“) — wenn nicht met_sammy › wenn follow_baylee (`ferry_sammy`)
 - Haltung sammy→baylee +1 (Said it was a good coat) — wenn nicht met_sammy › wenn follow_baylee (`ferry_sammy`)
 - $ferry_talked += 1 — wenn nicht met_sammy (`ferry_sammy`)
-- +chat_sammy_ferry_done — wenn nicht !(chat_sammy_ferry_1 && chat_sammy_ferry_2 && chat_sammy_ferry_3) (`chat_sammy_ferry`)
+- +chat_sammy_ferry_done — über ferry_sammy › wenn nicht met_sammy › wenn nicht !(chat_sammy_ferry_1 && chat_sammy_ferry_2 && chat_sammy… (`chat_sammy_ferry`)
 - Rowan erfährt sammy_x_two_voices („He puts on a low, ominous voice; his real one is ordinary, sweet and northern, and jumps …“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 (`chal_sammy`)
 - Rowan erfährt sammy_habit („a rehearsed dark pronouncement, perhaps one line in five, which he often spoils by checki…“), sammy_1 („He wears a long black coat over his uniform in all weathers and has never been seen to ta…“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_sammy`)
 - Affection sammy +2 (Came over to play) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_sammy`)

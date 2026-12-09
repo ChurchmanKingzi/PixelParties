@@ -197,7 +197,7 @@ SMALL5.ophelia = [
   SM(EVN_, EVL((e) => "\"" + CAP(e.txt) + ", " + e.when + ". " + CAP(e.det) + ".\" She says it like a weather report. \"Go or don't. Decide before, not on the way.\"")),
   SM(D2_, "\"I read the board this morning. All of it. You moved or you didn't. I'm not telling you which; go and look.\""),
   SM(AT_("victoria"), (s) => "\"Victoria's " + WHERE(s, "victoria") + ".\" Flat. \"I'm not saying it so you'll go. I'm saying it so you won't be surprised.\""),
-  SM(null, "\"The Mess: breakfast seven till half nine, lunch half eleven till two, dinner half five till half eight. Your lot eat at Mama's anyway. Eat somewhere.\""),
+  SM(null, "\"The Mess: breakfast seven till nine-thirty, lunch eleven-thirty till two, dinner five-thirty till eight-thirty. Your lot eat at Mama's anyway. Eat somewhere.\""),
   SM(D2_, (s) => "\"The Battle Team trains at three on weekdays. " + BTNEXT(s) + ".\" A shrug. \"Victoria says the Arena's lighting is ugly. She's right.\""),
   SM((s) => s.day >= 8 && KNOWS(s, "brant_x_bad_trades"), "\"Kessler's been trading on the Terraces again at lunch. Gold chain, hand on the shoulder.\" Her jaw sets. \"Don't.\""),
 ];
@@ -299,7 +299,7 @@ TALK("ophelia", "day2@cafeteria", {
   main: [
     N("In the Mess at dinner Ophelia eats alone at the end of a long table, sleeves shoved up, working through her plate in a fixed order: the vegetables first, then the rest."),
     "\"You're Commons. Your lot eat at Mama Odalys's.\" She doesn't stop eating. \"So either you're lost, or you've come to look at us. We're not much to look at. We chew.\"",
-    "\"Dinner's till half eight. The soup's the only thing they never get wrong.\"",
+    "\"Dinner's till eight-thirty. The soup's the only thing they never get wrong.\"",
     { choice: [
       { text: "Get a bowl of the soup and sit down across from her.", steps: [
         N("You come back with a bowl of soup and sit down opposite. She looks at the bowl, then at you, then pushes the bread basket an inch in your direction."),
@@ -520,7 +520,7 @@ TALK("cati", "post_placement", {
       { text: "\"Who would I write to?\"", steps: [
         N("She tilts her head. For a second the grin isn't quite there. Then it is."),
         "\"Somebody. There's always somebody. Even if it's only to say the food's good.\"",
-        "\"Mine goes to the Halyard Isles. Nine days by post if the sea's in a good mood. My mam keeps the ticket kiosk on the quay, so she reads it out to the whole queue.\"",
+        "\"Mine goes to the Halyard Isles. Nine days by post if the sea's in a good mood. My mom keeps the ticket kiosk on the quay, so she reads it out to the whole queue.\"",
         LEARN("cati_5"),
         NOTE("cati", "Comes from the Halyard Isles, nine days by post; her family keeps the ferry-ticket kiosk on the quay."),
       ] },
@@ -994,7 +994,7 @@ TALK("saoirse", "town", {
     { when: HERE("saoirse", "bar"), ...NOTE("saoirse", "Calls Josie, who runs The Mulligan, the nearest thing she has to a big sister.") },
     { when: HERE("saoirse", "bar"), ...LEARN("saoirse_x_josie_big_sister", "josie_1") },
     { when: (s) => !HERE("saoirse", "bar")(s), say: "saoirse", text: "\"Town Saturday. Go up Main Street, look at the card shop, weep at the prices, come down to the harbor and look at the sea. The sea's free.\"" },
-    "\"Last cart's half nine. Miss it and you're walking. I've walked it barefoot. I don't recommend the bit with the gravel.\"",
+    "\"Last cart's nine-thirty. Miss it and you're walking. I've walked it barefoot. I don't recommend the bit with the gravel.\"",
   ],
   again: ["\"Mind the gravel.\""],
 });
@@ -2130,7 +2130,7 @@ TALK("thandi", "beach", {
         LEARN("thandi_6", "thandi_like_5"),
         AFF("thandi", 1, "You asked about her terrible book."),
       ] },
-      { text: "\"Let them stay till half six. Five more minutes won't hurt.\"", steps: [
+      { text: "\"Let them stay till six-thirty. Five more minutes won't hurt.\"", steps: [
         "\"Five more minutes.\" She turns a page without reading it. \"Every empty line I've ever had in this book started with five more minutes. Back by six.\"",
         LEARN("thandi_dislike_1"),
         AFF("thandi", -1, "You asked for five more minutes."),

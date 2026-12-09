@@ -73,7 +73,7 @@ Trocken, gemessen, juristisch präzise; feine Ironie („Otherwise the gulls wou
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
-- `met_noor` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_noor)]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“) [Option „Sit with Pippa and Noor on the wall.“]; +4
+- `met_noor` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“) [Option „Sit with Pippa and Noor on the wall.“]; +4
 - `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
 - `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
 - `table_resolved` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +3
@@ -106,10 +106,10 @@ Trocken, gemessen, juristisch präzise; feine Ironie („Otherwise the gulls wou
   - „"You could tell them the wrong turn, just once. Keep them guessing."“
   - „"Why tell them at all? You'd win more if you didn't."“ → Rowan erfährt noor_x_fair_notice („She believes nobody should lose to a thing they were not told about.“); Affection noor +2 (Knew her deck)
   - „"Has anybody ever stopped it, knowing?"“ → Affection noor +2 (Knew her deck)
-- `post_noor` Auswahl [wenn nicht s.duels["ferry_noor"] !== "won"]
+- `post_noor` Auswahl [über ferry_noor › Option „"Would you like a game? No stake."“ › wenn !flag_noor_played › …]
   - „"You told me the turn. It's hard to misread a deck that announces itself."“
   - „"My hands were shaking the whole way through. I don't know if you saw."“ → noor erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“)
-- `post_noor` Auswahl [wenn s.duels["ferry_noor"] !== "won"]
+- `post_noor` Auswahl [über ferry_noor › Option „"Would you like a game? No stake."“ › wenn !flag_noor_played › …]
   - „"That's the best advertisement for a deck I've ever heard."“
   - „"Then why give it?"“ → Rowan erfährt noor_x_fair_notice („She believes nobody should lose to a thing they were not told about.“)
 - `chat_noor` Auswahl [wenn nicht chat_noor_1 && chat_noor_2 && chat_noor_3 && (chat_noor_x || !(s.day===1 && s.…]
@@ -169,9 +169,6 @@ Trocken, gemessen, juristisch präzise; feine Ironie („Otherwise the gulls wou
 - noor erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn nicht met_noor › wenn ship_knows_wildcard (`ferry_noor`)
 - Rowan erfährt noor_5 („Her deck counts down to a fixed turn, and she always tells her opponent the number.“) (`deck_noor`)
 - kennt Deck von noor (`deck_noor`)
-- kennt Deck von noor (`post_noor`)
-- Affection noor +1 (Talked it through) — wenn nicht s.duels["ferry_noor"] !== "won" (`post_noor`)
-- Affection noor +1 (Talked it through) — wenn s.duels["ferry_noor"] !== "won" (`post_noor`)
 - +chat_noor_done — wenn chat_noor_1 && chat_noor_2 && chat_noor_3 && (chat_noor_x || !(s.day===1 && s.minutes<645)) && !chat_noo… (`chat_noor`)
 - Rowan erfährt noor_x_gavel_brooch („She pins her hijab with a tiny gold gavel brooch.“) — wenn nicht isle_noor_done (`isle_noor`)
 - noor erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn nicht isle_noor_done › wenn nicht met_noor (`isle_noor`)
@@ -184,13 +181,6 @@ Trocken, gemessen, juristisch präzise; feine Ironie („Otherwise the gulls wou
 - Rowan erfährt noor_x_likes_roommate („She gets on absurdly well with her roommate, who unpacks by throwing.“) — wenn nicht isle_noor_done (`isle_noor`)
 - +isle_noor_done — wenn nicht isle_noor_done (`isle_noor`)
 - Notiz noor: „Noticed that the Chancellor's "no exceptions" is contradicted by article seven, which has…“ — wenn nicht isle_noor_done (`isle_noor`)
-- Rowan erfährt noor_5 („Her deck counts down to a fixed turn, and she always tells her opponent the number.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 (`chal_noor`)
-- Affection noor +2 (Listened to her) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_noor`)
-- Notiz noor: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_noor`)
-- Affection noor +2 (Played straight) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_noor`)
-- Notiz noor: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_noor`)
-- +chal_noor_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_noor`)
-- +chal_noor_no — wenn !!s.flags[P + "_done"] (`chal_noor`)
 
 **Figuren (Anzahl Redezeilen):** noor (124), baylee (1), nathan (1)
 

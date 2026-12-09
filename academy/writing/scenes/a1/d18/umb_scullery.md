@@ -55,7 +55,7 @@ Atemlose, aber ruhige Einbruchsszene; das Haus als angehaltene Zeit, nicht als G
 - aufgerufen von `umb_sc_leave` in `umb_sc_leave` (Tag 18–21, „Zehn Uhr: losgehen oder bleiben“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `umb_courier_index` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
+- `umb_courier_index` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“) [über umb_yearbook › Option „Find the Courier for the same year.“]
 - `umb_fence_cut_seen` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) [Option „Walk the fence line.“ › wenn !(s.flags || {})[k]]
 - `umb_mulligan_sign` ← `umb_mulligan` (Tag 6–20, „Viktor in der Mulligan“)
 

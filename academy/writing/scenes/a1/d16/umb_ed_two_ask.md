@@ -39,7 +39,7 @@ Ed in Hochform, laut und herzlich; Viktors Bitte als leiser Kontrapunkt.
 - Ereignis `umb_ed_two_ask` → `umb_ed_two_ask` 07:00–09:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `viktor_cut_off` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [wenn nicht !!(s.flags || {})[k] › wenn nicht !TRUST(s) && !viktor_cut…]
+- `viktor_cut_off` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn nicht !!(s…]
 
 **Entscheidungen des Spielers:**
 - Auswahl

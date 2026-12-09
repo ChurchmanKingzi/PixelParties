@@ -67,16 +67,16 @@ Atemlos, warm und herzlich-komisch; Trixie trägt die Szene mit ununterbrochener
 - `ferry_trixie` Auswahl [wenn met_trixie]
   - „"How are the two of you getting on?"“ (nur wenn !chat_trixie_ferry_done)
   - „"I'll come back when she's presentable."“
-- `chat_trixie_ferry` Auswahl [wenn nicht chat_trixie_ferry_1 && chat_trixie_ferry_2 && chat_trixie_ferry_3 › Option „"Y…]
+- `chat_trixie_ferry` Auswahl [über ferry_trixie › wenn nicht met_trixie › wenn nicht chat_trixie_ferry_1 && chat_trixie…]
   - „"You're a lot. I didn't say stop."“ → Rowan erfährt trixie_like_9 („Being told she is not too much“); Affection trixie +3 (Didn't say stop)
   - „"I've known you five minutes. Ask me again in a week."“ → Affection trixie +2 (Offered her a week)
-- `chat_trixie_ferry` Auswahl [wenn nicht chat_trixie_ferry_1 && chat_trixie_ferry_2 && chat_trixie_ferry_3 › Option „"A…]
+- `chat_trixie_ferry` Auswahl [über ferry_trixie › wenn nicht met_trixie › wenn nicht chat_trixie_ferry_1 && chat_trixie…]
   - „"Exploding bees. What does Belinda make of that?"“
   - „"Do you feel bad when they go off?"“ → Rowan erfährt trixie_4 („Her deck is a swarm of bees that explode, and she apologizes to each one.“)
-- `chat_trixie_ferry` Auswahl [wenn nicht chat_trixie_ferry_1 && chat_trixie_ferry_2 && chat_trixie_ferry_3 › Option „"W…]
+- `chat_trixie_ferry` Auswahl [über ferry_trixie › wenn nicht met_trixie › wenn nicht chat_trixie_ferry_1 && chat_trixie…]
   - „Hold perfectly still, and say nothing.“
   - „Ask Belinda, quietly, where she'd like to live.“
-- `chat_trixie_ferry` Auswahl [wenn nicht chat_trixie_ferry_1 && chat_trixie_ferry_2 && chat_trixie_ferry_3]
+- `chat_trixie_ferry` Auswahl [über ferry_trixie › wenn nicht met_trixie › wenn nicht chat_trixie_ferry_1 && chat_trixie…]
   - „"Your feet haven't stopped since I got here. That finger hasn't moved once."“ (nur wenn !chat_trixie_ferry_1) → Rowan erfährt trixie_3 („She cannot sit still for the length of a lecture and has been moved to the aisle seat.“), trixie_x_still_for_bees („She cannot keep still, except with a bee on her; then she can stay still for an hour.“); +chat_trixie_ferry_1; Notiz t…
   - „"A real bee on your finger and an enamel one on your collar. Is the deck bees as well?"“ (nur wenn !chat_trixie_ferry_2) → Rowan erfährt trixie_deck („Plays Bzzz-BOOM (Bomblebees).“); trixie erfährt von Rowan rowan_deck („Plays Gather That Storm!.“); Affection trixie +2 (Asked about her bees); +chat_trixie_ferry_2; Notiz trixie: „Plays bees that blow up — "buzz, buzz, bang" — and…
   - „"Would she walk onto a stranger?"“ (nur wenn !chat_trixie_ferry_3) → trixie erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“); +trixie_held_belinda; Affection trixie +3 (Held Belinda gently); +chat_trixie_ferry_3; Notiz trixie: „Let you hold Belinda. Your hand stopped…
@@ -94,8 +94,8 @@ Atemlos, warm und herzlich-komisch; Trixie trägt die Szene mit ununterbrochener
 - nathan, baylee bezeugen trixie_x_belinda („She adopted Belinda, a stowaway honeybee who rode aboard the ferry on…“) — wenn nicht met_trixie › wenn follow_baylee (`ferry_trixie`)
 - $ferry_talked += 1 — wenn nicht met_trixie (`ferry_trixie`)
 - Notiz trixie: „Looking after a stowaway honeybee called Belinda until there is land.“ — wenn nicht met_trixie (`ferry_trixie`)
-- +chat_trixie_ferry_done — wenn chat_trixie_ferry_1 && chat_trixie_ferry_2 && chat_trixie_ferry_3 (`chat_trixie_ferry`)
-- Rowan erfährt trixie_habit („breaking off to greet a passing bee, moth or beetle“) — wenn chat_trixie_ferry_1 && chat_trixie_ferry_2 && chat_trixie_ferry_3 (`chat_trixie_ferry`)
+- +chat_trixie_ferry_done — über ferry_trixie › wenn nicht met_trixie › wenn chat_trixie_ferry_1 && chat_trixie_ferry_2 && chat_trixie_fe… (`chat_trixie_ferry`)
+- Rowan erfährt trixie_habit („breaking off to greet a passing bee, moth or beetle“) — über ferry_trixie › wenn nicht met_trixie › wenn chat_trixie_ferry_1 && chat_trixie_ferry_2 && chat_trixie_fe… (`chat_trixie_ferry`)
 - Rowan erfährt trixie_1 („She talks to insects, by name, and expects to be answered.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 (`chal_trixie`)
 - +wager_isle_trixie_won — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_trixie`)
 - +wager_isle_trixie_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_trixie`)

@@ -73,8 +73,8 @@ Träumerisch und zart, mit leiser Komik aus Eloises Abschweifungen und Farbvergl
 - `met_gideon` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › wenn nicht gideon_talked › wenn nicht met_gideon]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved)]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved)]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves › Option „"Hold on. I'm not anybody's hu…]; +10
 - `met_junho` ← `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht met_junho]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht isle_junho_done › wenn nicht met_junho]; `or_hall` (Tag 2, „Orientation in der Kowalczyk Lecture Hall“) [wenn nicht s.minutes > T_START › wenn s.vars.or_seat === k]; `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“); +4
 - `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
-- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht met_marit]; `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht isle_marit_done › wenn !met_marit]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_marit)]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +6
-- `eloise_time_kept` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn nicht !eloise_time_promise]
+- `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht met_marit]; `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht isle_marit_done › wenn !met_marit]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +6
+- `eloise_time_kept` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]
 - weiß `eloise_x_roommate_marit` („Her roommate is Marit Solberg.“) ← Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 
 **Entscheidungen des Spielers:**
@@ -151,15 +151,6 @@ Träumerisch und zart, mit leiser Komik aus Eloises Abschweifungen und Farbvergl
 - +isle_eloise_done — wenn nicht isle_eloise_done (`isle_eloise`)
 - +rel_eloise_marit — wenn nicht isle_eloise_done (`isle_eloise`)
 - Notiz eloise: „Painted the clock tower with everyone beneath it tipped back: "it's counting." Keeps her …“ — wenn nicht isle_eloise_done (`isle_eloise`)
-- Rowan erfährt eloise_dislike_2 („Hurry“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 (`chal_eloise`)
-- Rowan erfährt eloise_habit („stopping mid-sentence to stare at a color and name it“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 (`chal_eloise`)
-- Affection eloise +1 (Didn't hurry her) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_eloise`)
-- Notiz eloise: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_eloise`)
-- Affection eloise +2 (Didn't hurry her) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_eloise`)
-- Notiz eloise: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_eloise`)
-- +chal_eloise_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_eloise`)
-- +chal_eloise_no — wenn !!s.flags[P + "_done"] (`chal_eloise`)
-- Rowan erfährt eloise_3 („She loses the end of most sentences and the beginning of most appointments.“) — wenn nicht !!s.flags[P + "_done"] › wenn s.minutes > 780 (`chal_eloise`)
 
 **Figuren (Anzahl Redezeilen):** eloise (93), baylee (1), nathan (1)
 

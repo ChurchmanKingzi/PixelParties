@@ -65,8 +65,8 @@ Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unte
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `georgie_said_after` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht !pg_met › wenn met_branden && !chat_georgie_4 && !georgie_…]
 - `georgie_thinks_dragons` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „"Have you met Branden? Flame-orange hair, about ten?"“ › wenn…]
-- `met_branden` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_branden)]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl_enc_branden]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +2
-- `met_georgie` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_georgie)]; +4
+- `met_branden` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl_enc_branden]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +2
+- `met_georgie` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; +4
 - `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
 
 **Entscheidungen des Spielers:**
@@ -89,13 +89,13 @@ Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unte
 - `deck_branden` Auswahl
   - „"I believe you about the Goff."“
   - „"And when somebody does sweep the board?"“
-- `post_branden` Auswahl [wenn nicht s.duels["ferry_branden"] === "won"]
+- `post_branden` Auswahl [über ferry_branden › wenn met_branden › Option „"Do you want a game, Branden?"“ › wenn !f…]
   - „"It wasn't luck. Luck doesn't set a whole table on fire."“
   - „"Who said it was luck?"“
-- `post_branden` Auswahl [wenn s.duels["ferry_branden"] === "won"]
+- `post_branden` Auswahl [über ferry_branden › wenn met_branden › Option „"Do you want a game, Branden?"“ › wenn !f…]
   - „"Tomorrow. Bring everything you've got."“
   - „"You nearly had me on the turn before."“
-- `post_branden` Auswahl [wenn s.duels["ferry_branden"] === "won"]
+- `post_branden` Auswahl [über ferry_branden › wenn met_branden › Option „"Do you want a game, Branden?"“ › wenn !f…]
   - „"Thanks, Branden. I'll open it on the island."“ → +branden_gave_booster
   - „"Keep it, champion. You won it."“ → +branden_gift_refused
 - `chat_branden` Auswahl [wenn nicht (chat_branden_1 || !branden_said_champion) && (chat_branden_2 || !FMET("brande…]
@@ -162,12 +162,6 @@ Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unte
 - +branden_asked_georgie — wenn met_branden › wenn met_georgie (`ferry_branden`)
 - branden erfährt von Rowan rowan_x_reads_decks („Given a deck's name, he recites its whole plan and its weak point under his breath, as if…“) (`deck_branden`)
 - kennt Deck von branden (`deck_branden`)
-- kennt Deck von branden (`post_branden`)
-- branden erfährt von Rowan rowan_deck („Plays Gather That Storm!.“) (`post_branden`)
-- Rowan erfährt branden_dislike_1 („Being told it was luck“) — wenn nicht s.duels["ferry_branden"] === "won" (`post_branden`)
-- Rowan erfährt branden_6 („Gives the loser of a final his juice, and the other player of a good game a booster from …“), branden_habit („announcing a rule he has just made up ('That's a rule. It's *my* rule')“) — wenn s.duels["ferry_branden"] === "won" (`post_branden`)
-- +branden_said_champion (`post_branden`)
-- Affection branden +1 (Talked it through) (`post_branden`)
 - +chat_branden_done — wenn (chat_branden_1 || !branden_said_champion) && (chat_branden_2 || !FMET("branden")(s)) && chat_branden_3 … (`chat_branden`)
 - branden erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn nicht isle_branden_done › wenn !met_branden (`isle_branden`)
 - Rowan erfährt branden_1 („National champion in the ten-and-under category, two years running; he files the trophy l…“), branden_x_ten („He is ten years old.“) — wenn nicht isle_branden_done › wenn !met_branden (`isle_branden`)
@@ -177,12 +171,6 @@ Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unte
 - branden erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_branden_done › wenn placement_lost (`isle_branden`)
 - Notiz branden: „Waiting for his placement duel by the Trial Domes. Has found out there is no ten-and-unde…“ — wenn nicht isle_branden_done (`isle_branden`)
 - +isle_branden_done — wenn nicht isle_branden_done (`isle_branden`)
-- Rowan erfährt branden_habit („announcing a rule he has just made up ('That's a rule. It's *my* rule')“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 (`chal_branden`)
-- Affection branden +2 (Played him first) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_branden`)
-- Notiz branden: „Lost a game to you on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_branden`)
-- Notiz branden: „Beat you in a game on the island, before the placements.“ — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_branden`)
-- +chal_branden_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_branden`)
-- +chal_branden_no — wenn !!s.flags[P + "_done"] (`chal_branden`)
 
 **Figuren (Anzahl Redezeilen):** branden (133), baylee (1), nathan (1)
 

@@ -66,23 +66,23 @@ Fröhlich, handfest, mit nordenglischem Witz; Maisie trägt die Szene mit Schrau
   - „"What have you found now?"“ (nur wenn !chat_maisie_ferry_done)
   - „"Is the lamp still behaving?"“ (nur wenn chat_maisie_ferry_done) → Rowan erfährt maisie_x_talks_to_machines („She talks to machines like animals: pats a mended lamp and says good morning to it so it …“)
   - „Leave her to the davit.“
-- `chat_maisie_ferry` Auswahl [wenn !(chat_maisie_ferry_1 && chat_maisie_ferry_2 && chat_maisie_ferry_3) › Option „"Thos…]
+- `chat_maisie_ferry` Auswahl [über ferry_maisie › wenn nicht met_maisie › wenn !(chat_maisie_ferry_1 && chat_maisie_fer…]
   - „"What does an eleven-year-old weld?"“
   - „"Where does an eleven-year-old get welding goggles?"“
-- `chat_maisie_ferry` Auswahl [wenn !(chat_maisie_ferry_1 && chat_maisie_ferry_2 && chat_maisie_ferry_3) › Option „"Thos…]
+- `chat_maisie_ferry` Auswahl [über ferry_maisie › wenn nicht met_maisie › wenn !(chat_maisie_ferry_1 && chat_maisie_fer…]
   - „"Did it work?"“
   - „"What did your dad say?"“ → Rowan erfährt maisie_x_dad_watched („When she built her first projector, her dad docked her pocket money, then stood watching …“)
-- `chat_maisie_ferry` Auswahl [wenn !(chat_maisie_ferry_1 && chat_maisie_ferry_2 && chat_maisie_ferry_3) › Option „"Tabl…]
+- `chat_maisie_ferry` Auswahl [über ferry_maisie › wenn nicht met_maisie › wenn !(chat_maisie_ferry_1 && chat_maisie_fer…]
   - „"Solid light? Is that even possible?"“ → Rowan erfährt maisie_dislike_2 („Being told to stop without being told why“)
   - „"Why hands?"“
   - „"The dog. You want to pat the dog off the side of the van."“ (nur wenn chat_maisie_ferry_1) → Affection maisie +1 (Remembered the dog)
-- `chat_maisie_ferry` Auswahl [wenn !(chat_maisie_ferry_1 && chat_maisie_ferry_2 && chat_maisie_ferry_3) › Option „"Tabl…]
+- `chat_maisie_ferry` Auswahl [über ferry_maisie › wenn nicht met_maisie › wenn !(chat_maisie_ferry_1 && chat_maisie_fer…]
   - „"It's not daft. The way you say it, it's a when."“
   - „"It's a bit daft. I'd still queue to see it."“
-- `chat_maisie_ferry` Auswahl [wenn !(chat_maisie_ferry_1 && chat_maisie_ferry_2 && chat_maisie_ferry_3) › Option „"Do y…]
+- `chat_maisie_ferry` Auswahl [über ferry_maisie › wenn nicht met_maisie › wenn !(chat_maisie_ferry_1 && chat_maisie_fer…]
   - „"You could offer."“
   - „"Maybe she likes striking the matches."“
-- `chat_maisie_ferry` Auswahl [wenn !(chat_maisie_ferry_1 && chat_maisie_ferry_2 && chat_maisie_ferry_3)]
+- `chat_maisie_ferry` Auswahl [über ferry_maisie › wenn nicht met_maisie › wenn !(chat_maisie_ferry_1 && chat_maisie_fer…]
   - „"Those are welding goggles. Did you bring them just for the ferry?"“ (nur wenn !chat_maisie_ferry_1) → Rowan erfährt maisie_x_goggles („She has had her welding goggles since she was eleven; she took them off a shed hook and w…“); Rowan erfährt maisie_5 („She grew up in a scrapyard up north and built her first projector from a car headlamp at …“); Affection mai…
   - „"Table tech. What do you actually want to do with it?"“ (nur wenn !chat_maisie_ferry_2) → Rowan erfährt maisie_x_holo_flat („She thinks every hologram she has seen, the island's included, is flat and flickering: 'a…“); Rowan erfährt maisie_want („To shake hands with a hologram she built.“), maisie_3 („She wants to make a hologram solid enough to t…
   - „"Do you mend everything you walk past?"“ (nur wenn !chat_maisie_ferry_3) → Rowan erfährt maisie_2 („She fixes anything that is put down near her, including things that were not broken.“); Rowan erfährt maisie_x_asks_first („She tries not to mend other people's things unasked, ever since next door's doorbell came…“); Notiz maisie: „M…
@@ -102,7 +102,7 @@ Fröhlich, handfest, mit nordenglischem Witz; Maisie trägt die Szene mit Schrau
 - nathan erfährt von Rowan maisie_2 („She fixes anything that is put down near her, including things that were not broken.“) — wenn nicht met_maisie › wenn follow_nathan (`ferry_maisie`)
 - baylee erfährt von Rowan maisie_2 („She fixes anything that is put down near her, including things that were not broken.“) — wenn nicht met_maisie › wenn follow_baylee (`ferry_maisie`)
 - $ferry_talked += 1 — wenn nicht met_maisie (`ferry_maisie`)
-- +chat_maisie_ferry_done — wenn nicht !(chat_maisie_ferry_1 && chat_maisie_ferry_2 && chat_maisie_ferry_3) (`chat_maisie_ferry`)
+- +chat_maisie_ferry_done — über ferry_maisie › wenn nicht met_maisie › wenn nicht !(chat_maisie_ferry_1 && chat_maisie_ferry_2 && chat_m… (`chat_maisie_ferry`)
 - Rowan erfährt maisie_habit („asking 'hold that a sec' and handing over whatever she is carrying“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 (`chal_maisie`)
 - Rowan erfährt maisie_1 („She has a workbench of projector parts on her bungalow porch, running off an extension co…“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_maisie`)
 - Affection maisie +1 (Knew his own machine) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_maisie`)
