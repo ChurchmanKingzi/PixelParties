@@ -2278,7 +2278,7 @@ TALK("pilar", "day2@council_room", {
 });
 TALK("pilar", "classes", {
   main: [
-    { when: AND(DAY(3), H(13.5, 14.5)), say: "pilar", text: (s) => "\"An hour to go. Fourteen stalls, three missing tables, and a first-year rep holding my clipboard who has already found two of them." + (s.flags["met_teobalt"] ? " Teobalt. I love him." : " I love him.") + "\"" },
+    { when: AND(DAY(3), H(13.5, 14.5)), say: "pilar", text: (s) => "\"An hour to go. Fourteen stalls, three missing tables, and a first-year who isn't even on the council yet holding my clipboard. He's already found two of them." + (s.flags["met_teobalt"] ? " Teobalt. I love him." : " I love him.") + "\"" },
     { when: AND(DAY(3), H(13.5, 14.5), MET_("teobalt")), ...LEARN("teobalt_x_ran_club_fair") },
     { when: (s) => !(s.day === 3 && s.minutes >= 810), say: "pilar", text: (s) => s.day === 3 ? "\"Club Fair this afternoon! If you can carry a table, you can carry two. Don't tell your back I said that.\"" : "\"Tonight's your Commons bonfire! It isn't mine, it's Mama Odalys's, but it's in my bulletin, so it's a little bit mine.\"" },
     "\"Petitions at noon, every weekday. Write it down, sign it, and I promise somebody reads it. Usually me. Sometimes twice.\"",

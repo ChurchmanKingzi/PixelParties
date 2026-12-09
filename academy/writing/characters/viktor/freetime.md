@@ -89,7 +89,7 @@ Woche 2 bis 4 erzählen die Annäherung von außen: Woche 2 der Mann, der Hilfe 
 
 ## Lücken und Ideen
 - [ ] Keine Stufe prüft `BOND(s, "viktor")`: Begrüßungen nach Stufe staffeln (siehe Profil-Dialogproben); Friendly-Fassung ab `chat_viktor_done`.
-- [ ] Woche 2 kennt das Seil nicht: Zweige für `umb_rope_held` gegen `umb_viktor_wrist` gegen keins (FREETIME.md Regel 3 nennt genau dieses Beispiel).
+- [x] Woche 2 kennt das Seil: einmalige Nachklänge im Wiedersehen (`FWL.viktor`, `93-talk-g2.js`) für Handgelenk, Seil, Vertrauen, Tagebuch.
 - [ ] Woche 3 und 4 haben keine eigenen Zeilen: Tagesbedingungen `s.day >= 15` / `>= 22` mit den Arc-Flags oben.
 - [ ] Bootshaus 18–20 ab Tag 15 (`umb_boat`) als Gesprächsort registrieren; der Vorrat sagt abends jetzt Mamas langer Tisch bzw. ab Tag 15 das Bootshaus (früher „by the pool“, passte weder zur Bibel noch zum Bootshaus).
 - [ ] `viktor_11` (Eloise) und `viktor_e4` haben keinen Freetime-Zugang: Wochenend-Vormittag am Wasserfall, Tag 13/14 und 20/21.

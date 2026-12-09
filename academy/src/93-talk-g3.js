@@ -182,6 +182,10 @@ POOL.eberhart = [
   { w: EVE, t: "\"The gate shuts at ten. I will check it. You need not; I mention it so that you know somebody does.\"" },
   { w: DK("mikoto"), t: "\"Yamaguchi's skeletons get up again every time. I have stopped finding it unfair. I have not stopped finding it slow.\"" },
   { w: FROM(3), t: "\"Ten riffles, a cut, ten riffles.\" He does not look up from the deck. \"Ten minutes. You may stand there. Not talking is permitted.\"" },
+  // Hedda (Bibel plot.ENTITIES.hookup_haunting, ab Tag 3; OPEN O-046): nur Taten, keine Erklärung
+  { w: AND(FROM(3), MT("hedda")), t: "\"I carried Miss Njord's crate to the kitchen. She had not asked. She said so, twice.\" He looks at his hands. \"They did it before I had decided to.\"" },
+  { w: AND(FROM(3), MT("hedda"), EVE), t: "\"I check the gate at ten. Then the end of the Commons row.\" A pause. \"It is not on the way. I go anyway. It is not in the regimen.\"" },
+  { w: AND(FROM(5), MT("hedda")), t: "\"Miss Njord brought a petition to the Terrace steps. I signed it.\" A pause. \"I have not read it. I will read it. Afterward.\"" },
   { t: "\"Vance.\" The short bow. \"Nothing to report. That is a good report.\"" }
 ];
 
@@ -462,10 +466,13 @@ scene("talk_eberhart_week2", {
     { when: (s) => s.day > 8, say: "eberhart", text: "\"The sheet goes up on Mondays at a quarter to eight. Between Mondays I do not look. More than once a week is nerves.\"" },
     { say: "eberhart", text: "\"Coach Delgado has given me the harder regimen in full. Five in the morning is now half past four. I have thanked her by doing it.\" A pause. \"Not in the gym. Before seven the gym is the Battle Team's, door shut. Mine is the sea and the Terrace steps.\"" },
     LEARN("eberhart_x_harder_regimen", "eberhart_1"),
+    { when: MT("hedda"), text: "Halfway through, Hedda goes past with a crate of leaflets. Eberhart stops in the middle of a riffle and does not start again until she has gone." },
+    Object.assign({}, LEARN("eberhart_x_smitten_hedda"), { when: MT("hedda") }),
     { when: (s) => s.day >= 16 && s.day <= 18, say: "eberhart", text: "\"Freshman Cup registration closes on Thursday, at the registrar's table on the Terraces. First-years only. No fee.\" A pause. \"I have registered. I mention it so that you will not be surprised to see me there.\"" },
     { choice: [
       { text: "\"Then let me ask properly. A ranked game, when the board allows it.\"", steps: [{ say: "rowan", text: "\"Then let me ask properly. A ranked game, when the board allows it.\"" }, { say: "eberhart", text: "\"Now it is asked properly.\" The short bow. \"Yes. On the Terraces, when the twenty places allow it. Bring the ten minutes first.\"" }, LEARN("eberhart_x_ask_properly"), AFF("eberhart", 1, "Asked him properly")] },
       { text: "\"What are you working on?\"", steps: [{ say: "rowan", text: "\"What are you working on?\"" }, { say: "eberhart", text: "\"The second turn. Mine is honest and slow. Delgado says that honesty is not a speed.\" He shuffles once, exactly. \"And yours?\"" }, LEARN("eberhart_x_second_turn"), NOTE("eberhart", "Is working on his second turn, which Coach Delgado calls \"honest and slow\"."), { say: "rowan", text: "\"The hands.\"" }, { say: "eberhart", text: "\"Good. Then we are both working on something one cannot see from the board.\"" }] },
+      { text: "\"You stopped shuffling.\"", when: MT("hedda"), steps: [{ say: "rowan", text: "\"You stopped shuffling.\"" }, { say: "eberhart", text: "\"I lost count.\" A pause. \"I do not lose count.\" He begins again from one, and very carefully does not look toward the Commons at all." }] },
       { text: "Leave him to his training.", steps: [] }] },
     ...CLOSE("eberhart", "week2", { desc: true, lines: ["\"Vance.\" The short bow. \"The gym is open to you at five. You are not obliged.\""] })
   ]
@@ -803,6 +810,9 @@ POOL.teobalt = [
   { w: AND(FROM(8), (s) => s.day <= 14), t: "\"Room inspection on the fourteenth. Tell bungalow seven: corners. It's always the corners. And under the beds.\"" },
   { w: EVE, t: "\"Evening. The Rare common room has a rota for the kettle. It works. I'm told that's unusual. I'm told that in a tone.\"" },
   { w: F("teobalt_teal_noticed"), t: "\"Still teal.\" He points the pen at you, kindly. \"Teal is a column, not a criticism.\"" },
+  // Vertreterwahl (Do Tag 11, Ergebnis Fr Tag 12 um acht; 55d-week2-events.js; OPEN O-047)
+  { w: (s) => s.day >= 8 && (s.day < 11 || (s.day === 11 && s.minutes < 960)), t: (s) => "\"Item: somebody nominated me for first-year representative. I suspect Pilar. I filled in a second form to say I was surprised.\" A pause. \"The ballot is " + (s.day === 11 ? "today, in the chamber, until four" : "Thursday, in the chamber") + ". I've made a list instead of a speech. It's mostly the boiler.\"" },
+  { w: (s) => (s.day > 12 || (s.day === 12 && s.minutes >= 480)) && s.day <= 19, t: "\"Twenty-four to thirteen.\" He says it as if checking it against the sheet. \"I keep wanting to apologize to Gideon. I've drafted it. It's eleven lines, one per vote.\"" },
   { t: "\"Three things. One: hello. Two: nothing has gone wrong in the last hour. Three: I'm suspicious of two.\"" }
 ];
 

@@ -37,7 +37,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 ## Geheimnisse
 - **„Dumm“ (`nathan_8`, `nathan_want`, `nathan_fear`):** Legasthenie, erst mit vierzehn erkannt; Lehrer und zwei Brüder nannten ihn „thick“. Wer es weiß: seine Familie. Auf der Insel niemand. Bibel: „Only if you are a real Friend before the end of September.“ In Akt 1 also nur ab Friend, frühestens Woche 3, als einziger leiser Satz ohne Pointe. Rowan darf es nicht aus dem Notizbuch erraten (die Rechtschreibung im Notizbuch bleibt unkommentiert).
 - **Das Freya-Geheimnis (`freya_nathan_secret` / `_told`):** Sein erstes echtes Geheimnis. Er hält es, mit Mottenbuch als Tarnung. Darf in Freetime nur über Andeutung aufgegriffen werden, nie ausgesprochen, solange `freya_open` nicht gelaufen ist.
-- **Brant Kessler (Bibel, Woche 2):** Er hat Brant öffentlich wegen erpresster Karten von Tomis Kundschaft gestellt und dafür seine eigenen Rares verloren; er will es „handle“. Im Code noch nicht erzählt. Freetime darf es ab Woche 2 einführen; Bibel e2 („back him up once against Brant“) ist das Ereignis dazu.
+- **Brant Kessler (Bibel, Woche 2):** Er hat Brant öffentlich wegen erpresster Karten von Tomis Kundschaft gestellt und dafür seine eigenen Rares verloren; er will es „handle“. Erzählt in `w2_brant` (`55d-week2-events.js`, Terraces, Tag 8–12 werktags mittags): Brant drückt Mikoto einen Rare ab, Nathan spielt ihn darum und verliert zwei eigene Rares; Mikoto bekommt seine Karte zurück (`nathan_x_stood_up_to_brant`). Rowan steht neben ihm (`nathan_brant_backed`: Ersatzhüllen, „You stood there. Nobody ever stands there.“), redet ab (`nathan_brant_warned`), bleibt sitzen (`nathan_brant_alone`) oder nennt es „just a trade“ (`nathan_brant_shrugged`, −2).
 - **Gast-Bezug:** Nathan kann ab Tag 27 der Wirt `{H}` sein. In Akt 1 gibt es dazu nichts, kein Vorzeichen, kein Abschied, keine Sonderbehandlung (RULES 9). Seine Akt-1-Szenen sind so geschrieben, dass sie später nachhallen können, aber jetzt nur das sind, was sie sind.
 
 ## Wünsche und Ängste
@@ -108,6 +108,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
   - `t8_leo_nathan`, `t8_luz_nathan`
   - `told_row_laundromat`, `row_knows_handle` (gelesen in evening1; weiter nutzen: Nathan erzählt jedem vom Top-Ten-Platz, aber nicht vom Handle, wenn Rowan es nicht will)
 - Friday Draft: Nathan kommentiert auf dem Heimweg Rowans Ergebnis und ein Duell gegeneinander (fd_walk); er weiß, ob Rowan dem Feuer fernblieb (bf_stayed_away).
+- **Nachklänge (Freetime, einmal):** Moms Booster genommen („She asks in CAPITALS.“) oder abgelehnt („a LUCKY booster now“); Brant mit Rowan („It's mostly arrows. The arrows are MAD.“) oder ohne („Mikoto got his card back, though.“).
 
 ## Beziehungen
 - **Baylee:** „Nathan talks; Baylee listens.“ Nathan übersetzt Baylee für alle anderen und liegt dabei oft falsch („I THINK that's Baylee for 'I love you'“). Bei der Kalbgeschichte hat Nathan geweint; er erzählt das selbst, laut.
@@ -115,7 +116,7 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - **Tomi:** Gläubiger und Märchenverkäufer (Umbra-Klasse). Nathan zahlt nicht und wettet weiter.
 - **Freya:** Ihr Geheimnis ist sein erstes. Er ist stolz darauf, wie auf eine Medaille.
 - **Fiona:** „The spooky one!“ Sie hat ihn zu Truth or Dare nicht eingeladen, und er gibt ihr recht.
-- **Brant Kessler:** Gegner ab Woche 2 (Bibel), im Code offen.
+- **Brant Kessler:** Gegner ab Woche 2 (`w2_brant`); „I'm going to HANDLE it“ bleibt offen.
 - **Mama Odalys:** die einzige, die ihn zum Schweigen bringt, meist mit Essen.
 - **Sammy:** hält ihm die Tür auf, auch wenn er gar nicht an der Tür ist.
 

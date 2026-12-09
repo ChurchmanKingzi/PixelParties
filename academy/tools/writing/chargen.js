@@ -208,10 +208,14 @@ function genFreetime(id, M) {
   return out.join('\n') + '\n';
 }
 
+// Figurenakten außerhalb der Klassenkameraden (Personal, keine Freetime-Stufen): nur profile.md, und nur, wenn die Akte von Hand angelegt ist
+const PROFILE_ONLY = ['odalys'];
 function sync(M, o) {
-  for (const id of M.mates) {
+  const extra = PROFILE_ONLY.filter(id => !M.mates.includes(id) && fs.existsSync(path.join(WR, 'characters', id, 'profile.md')));
+  for (const id of M.mates.concat(extra)) {
     const dir = path.join(WR, 'characters', id);
-    for (const [file, tpl, gen] of [['profile.md', profileTemplate, genProfile], ['freetime.md', freetimeTemplate, genFreetime]]) {
+    const files = [['profile.md', profileTemplate, genProfile], ['freetime.md', freetimeTemplate, genFreetime]].filter(f => M.mates.includes(id) || f[0] === 'profile.md');
+    for (const [file, tpl, gen] of files) {
       const p = path.join(dir, file);
       const old = fs.existsSync(p) ? C.split(fs.readFileSync(p, 'utf8')) : { fm: { id, kind: file.replace('.md', '') }, hand: tpl(id, M) };
       if (o.CHECK && /\bTODO\b/.test(old.hand)) o.problems.push(o.REL(p) + ': Handteil unvollständig (TODO)');

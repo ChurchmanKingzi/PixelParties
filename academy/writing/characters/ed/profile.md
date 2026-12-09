@@ -107,6 +107,8 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
   - `umb_ed_two_no` / `umb_ed_two_q`
   - `umb_ed_belt`, `umb_ed_ledge`, `umb_ed_silas`, `umb_ed_steered`: alle ungelesen, s. Wissenstore.
 - **Schaden (Spielgestalter 9.12.2026):** Ed lebt ständig in Gefahr, sich ernsthaft zu verletzen. Verletzungen ohne Folgeschäden sind auch in Akt 1 erlaubt (Platzwunde, Verstauchung, Prellung, ein Besuch auf der Krankenstation, auch als Szene); verboten bleiben Brüche, Koma und alles, was bleibt. Der Verband (Möwe) und die Wall of Fame sind Vergangenheit.
+- **Expedition Nummer eins (`ed_exped1`, Tag 10, Tide Pools):** WHOOM, Tomis Quittungen; Ed will auf den Sims an der Kehle. Gürtel halten (`ed_exp1_belt`) oder Wellen zählen (`ed_exp1_count`) → `ed_exp1_safe` (Bibel `ed_e1`); von oben lachen → aufgeschürftes Knie, Viktor zieht ihn am Kragen heraus (`ed_exp1_graze`); zurückhalten → `ed_exp1_kept`. Spielt `umb_invite` vorher an den Pools, beginnt die Szene nach dem WHOOM.
+- **Nachklänge (Freetime, einmal):** Smug Coin genommen/abgelehnt; Zaun (`umb_ed_kept_out`: „I've decided it was a rescue.“), Gürtel, Silas („lad“), Janitor hole, Wasserfall-Sims, Nein zu Nummer zwei („Number Three. In pen.“); Expedition eins (sicher / Knie).
 
 ## Beziehungen
 - **Viktor:** Zimmergenosse und Held. Ed geht ihm voraus, seit Viktor ihm das Folgen verboten hat; Viktor trägt eine zweite Wasserflasche.

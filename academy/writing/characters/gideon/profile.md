@@ -37,7 +37,7 @@ Gideon ist neunzehn, trägt weiße Handschuhe und den Namen einer Firma, die es 
 - **Die Firma und Marrow** (`gideon_secret`): Pryce & Hallam ist hohl, verschuldet bei Marrows Fonds. Weiß in Akt 1 niemand. Darf in Akt 1 nur als Schatten erscheinen: das Kleingedruckte auf den Hüllen (town), „He is well.“ über den Vater (beach), die Geldbündel vom Festland, die hinter dem Bogen nichts wert sind. Aufdeckung erst über `gideon_e2` (Akt 2, ~Tag 62) oder später.
 - **Spitzel** (`gideon_secret`): Prepaid-Telefon, „sir“, Ziele: Viktors Karten, Inyas Donnerstage, Chucks Seekiste, das Archiv, Santángels Labor. Am Tag 14 meldet er Marrow Inyas Identität und deutet sie ihr gegenüber an. In Akt 1 höchstens Anni's Beobachtung „hours not in any timetable“ und die zwei Abschriften (`gideon_8`, ohne Erklärung). Kein Telefon auf der Bühne vor Akt 2.
 - **Die Handschuhe:** Seine Hände schwitzen. Er sagt „manners“ (`gideon_x_gloves_reason`). Neu (Vorschlag) `gideon_x_sweats`: erfahrbar ab Friend, nur durch Beobachtung (er zieht sie zum Mischen aus und wischt die Handflächen an der Hose ab, wenn er glaubt, keiner schaut).
-- **Die Geige** (`gideon_9`): ungeöffnet im schmalsten der vier Koffer. Hintergrund offen; Vorschlag: Sein Vater hat sie bezahlt, als noch Geld da war. Ab Friend als Frage erlaubt, Antwort erst Trusted.
+- **Die Geige** (`gideon_9`, Hintergrund jetzt in der Bibel `secret`): ungeöffnet im schmalsten der vier Koffer. Gespielt von fünf bis fünfzehn, ernsthaft; der Vater bezahlte ein Konservatoriums-Vorspiel im Frühjahr, als die Firma zu fallen begann. Nach dem Auto und „the fund“ hörte er auf: das Einzige, was sich nicht in eine Akte oder Rechnung verwandeln ließ. Howard fragt am Telefon, ob er „keeping up the fiddle“ ist; Gideon sagt ja, seine einzige Lüge dem Vater gegenüber. Spielt jemand, halten die Handschuhfinger den Takt an einer Naht. Ab Friend als Frage erlaubt, Antwort erst Trusted.
 - **Fiona:** verborgener Schwarm (`05-helpers.js`; Bibel `crush: "fiona"` mit `crushNote`). Er zeigt sich nur darin, dass er sie nie ansieht und ihre Bewunderer verhöhnt (Sammy, „the cove's witch“). Nie aussprechen; höchstens Rowan bemerkt es (bonfire: `gideon_x_edge_of_light`; tod: „to the far wall“).
 - **Grenze:** Act 1 kein Wort zum Visitor (Kanon v2: Gideon wird in Akt 2 später möglicherweise selbst Wirt).
 
@@ -60,7 +60,7 @@ Gideon ist neunzehn, trägt weiße Handschuhe und den Namen einer Firma, die es 
 ## Wissenstore
 - `gideon_x_knows_nobody` (sieht den Campus, kennt niemanden): **weiß er es** → Gideon zeigt ihm von der Terrasse aus, wo er „seine“ Leute zählt, und zählt Rowan mit. **Nicht** → „I have an excellent view. It's wasted on most people.“
 - `gideon_x_georgie_egg` (Georgies Ei, nicht spielbar): **weiß er es** → er gibt zu, das Ei einmal fast gespielt zu haben, und es nicht getan zu haben. **Nicht** → er erwähnt Georgie nur als „Miss Santa“ und schließt das Thema mit dem Deck.
-- `gideon_x_runs_for_rep` / `gideon_3` (Wahl, elf Stimmen): **weiß er es** → nach der Wahl ein einziger ehrlicher Satz („Eleven. I'd counted on nine.“). **Nicht** → makellose Gratulation an Teobalt, sonst nichts.
+- `gideon_x_runs_for_rep` / `gideon_3` (Wahl, elf Stimmen): **weiß er es** → nach der Wahl ein einziger ehrlicher Satz („Eleven. I had it at nine. I was out by two, which is the part I mind.“ (`rep_result`)). **Nicht** → makellose Gratulation an Teobalt, sonst nichts.
 - `gideon_7` (Vater, steifer Stolz): **weiß er es** → „He is well.“ wird zu „He writes back on Tuesdays. Briefly.“ **Nicht** → nur „He is well.“
 - `gideon_secret`: **weiß er es** (Akt 2) → er versucht, Rowan zu kaufen, und versteht nicht, warum es nicht geht (`gideon_e2`). **Nicht** → Akt 1 immer.
 
@@ -82,7 +82,8 @@ Gideon ist neunzehn, trägt weiße Handschuhe und den Namen einer Firma, die es 
 - **Flags ohne Leser (Haken):**
   - `gideon_owed_answer` (Rowan gewann eine ehrliche Antwort): die stärkste offene Schuld. Gideon zahlt Schulden persönlich und sollte sie in Woche 2/3 von sich aus einlösen.
   - `gideon_scouts_rowan`, `gideon_rule_stated`, `bf_watched_gideon`, `chal_gideon_no`, `rl_tm_gideon`, `wager_isle_gideon_*`.
-- **Offen im Code:** `gideon_3` (Wahlniederlage um elf Stimmen) wird nirgends erzählt. Die Wahl liegt laut Pool in Woche 2, Ergebnis fehlt.
+- **Wahl (Kalender `rep_ballot`, `55d-week2-events.js`):** Stimmabgabe Do Tag 11, 11–16 Uhr im Council Chamber (`rep_ballot`, vars.rep_vote); Aushang Fr Tag 12 um acht am Quad: FULLINGTON 24 · PRYCE 13 · SPOILED 1 (`rep_result`, `gideon_3`). Gideon gratuliert: „The council has gained a clipboard and lost nothing.“ week2 und Smalltalk haben ab Tag 12 eigene Fassungen („The concession went very well …“).
+- **Schuld von der Insel (`gideon_owed_answer`):** im Smalltalk ab Tag 3 eingelöst: „On the row, in the Commons: whom would you trust with a key?“ – Baylee / „Nobody, yet. Including you.“ (`gideon_owed_paid`) / verweigert (Schuld bleibt). Danach einmal: „The page with your answer on it is the only one I have not had to correct.“
 
 ## Beziehungen
 - **Ashton:** Der Einzige, der nett zu ihm ist, ohne etwas zu wollen. Gideon kann das nicht einordnen und lässt ihn darum in Ruhe gewinnen, nie verlieren.

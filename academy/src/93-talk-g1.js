@@ -889,7 +889,9 @@ const P_HEDDA = [
   { when: (s) => !!s.flags["met_trixie"] && s.minutes >= 840 && s.minutes < 1140, t: "\"Trixie's usually in the greenhouse in the afternoons. If you can't see her, listen for the humming. Some of it is the bees.\"" },
   { when: AFTN, t: "\"It's hot. The gulls are standing in the shade of the boats. The gulls have more sense than the Tower, and I'm prepared to say so on a banner.\"" },
   { when: (s) => s.minutes >= 1110 && s.minutes < 1320, t: "\"Laundry. The second machine eats socks. I've drafted a motion. It's a sock motion.\"" },
-  "\"The Battle Team has no sign-up sheet. A team that picks its own members with no posted criteria? I have QUESTIONS. Nobody will take them.\""
+  "\"The Battle Team has no sign-up sheet. A team that picks its own members with no posted criteria? I have QUESTIONS. Nobody will take them.\"",
+  // Eberhart (Bibel plot.ENTITIES.hookup_haunting; OPEN O-046): Komödie, Verfahren statt Gefühl, erst wenn Rowan es gesehen hat
+  { when: (s) => KNOWS(s, "eberhart_x_smitten_hedda"), t: "\"That boy from Rare Hall with the scar has carried four of my crates this week. Nobody asked him. I've asked him to put it in writing.\" A pause. \"He did. It rhymes.\"" }
 ];
 // Rowan hat Heddas Satz gleich nach Runde 3 schon gehört (pl3_opp, 47-placement-afternoon.js)
 const HE_R3SEEN = (s) => (s.vars || {})["placement_r3"] === "hedda" && !!(s.scenesDone || {})["pl3_opp"];
@@ -4967,7 +4969,42 @@ scene("talk_fiona_tod", {
 
 // ════════ LEONA (Bungalow 4) ════════
 const LE_NOVELS = (s) => !!s.flags["leona_said_novels"] || KNOWS(s, "leona_13");
+// Bibel leona_e1 „There was a form“: Rowan grüßt sie ab Tag 2 bis Tag 21 an drei verschiedenen Tagen mit Namen (vars.leona_named,
+//   leona_named_day) und greift einmal etwas auf, das sie gesagt hat (leona_echoed: die elf Notausgänge, leona_x_counts_exits; oder
+//   die Regel, leona_rule_asked). Dann einmal leona_e1_done; ihre Zeile dazu liest leona_asked_form (Frage auf der Fähre, 38-rows.js).
+//   Steht in jedem Wiedersehen ab Tag 2 vor der Pool-Zeile (LE_AGAIN statt POOL), höchstens einmal am Tag als Wahl.
+const LE_GREET_OK = (s) => s.day >= 2 && s.day <= 21 && !s.flags["leona_e1_done"] && (s.vars || {}).leona_named_day !== s.day;
+const LE_NAMED = { run: (s) => { s.vars = s.vars || {}; s.vars.leona_named = (s.vars.leona_named || 0) + 1; s.vars.leona_named_day = s.day; } };
+const LE_AGAIN = () => [
+  { when: (s) => !LE_GREET_OK(s), jump: "le_pool" },
+  { choice: [
+    { text: "\"Hello, Leona.\"", steps: [ME("\"Hello, Leona.\""), LE_NAMED, T("leona", "\"Hello.\" A small pause, as if she were writing it down somewhere. \"Rowan.\"")] },
+    { text: "\"Hello, Leona. Eleven exits, you said. I counted. You were right.\"", when: (s) => KNOWS(s, "leona_x_counts_exits") && !s.flags["leona_echoed"], steps: [
+      ME("\"Hello, Leona. Eleven exits, you said. I counted. You were right.\""), LE_NAMED, { flag: "leona_echoed" },
+      T("leona", "\"You counted.\" The mildness moves by a single degree. \"Most people don't remember the number. They remember that I was odd about it.\""),
+      AFF("leona", 1, "Remembered what I said") ] },
+    { text: "\"Hello, Leona. Is real life still cheating?\"", when: (s) => !!s.flags["leona_rule_asked"] && !s.flags["leona_echoed"], steps: [
+      ME("\"Hello, Leona. Is real life still cheating?\""), LE_NAMED, { flag: "leona_echoed" },
+      T("leona", "\"Daily.\" Mild, but she looks at you properly for once. \"You remembered which rule. That's rarer than you'd think.\""),
+      AFF("leona", 1, "Remembered what I said") ] },
+    { text: "Nod to her.", steps: [{ text: "She nods back, exactly as much." }] }
+  ] },
+  { when: (s) => ((s.vars || {}).leona_named || 0) >= 3 && !!s.flags["leona_echoed"] && !s.flags["leona_e1_done"], jump: "le_e1" },
+  { label: "le_pool" },
+  ...POOL("leona", P_LEONA),
+  { end: true },
+  { label: "le_e1" },
+  { flag: "leona_e1_done" },
+  T("leona", "\"That's the third time you've said my name.\" Mild. \"People usually stop at one. I wasn't counting.\" A pause. \"I was counting.\""),
+  { when: (s) => !!s.flags["leona_asked_form"], say: "leona", text: "\"You asked about the form once, on the ferry.\" A pause. \"You haven't asked since. I noticed that as well.\"" },
+  { when: (s) => !s.flags["leona_asked_form"], say: "leona", text: "\"And you've never asked how I got in.\" A pause. \"I noticed that as well.\"" },
+  AFF("leona", 2, "Remembered my name, and what I said"),
+  NOTE("leona", "Notices who remembers her name. You did, three times, and something she had said."),
+  { time: 1 },
+  { end: true }
+];
 const P_LEONA = [
+  { when: (s) => !!s.flags["leona_e1_done"], t: "\"Rowan.\" She says it first this time, before you can. That seems to be the point." },
   { when: UPK(), t: (s) => "\"" + CAP(UP(s).t) + ".\" Mild. \"I thought you'd want to know. People usually do, afterwards.\"" },
   { when: (s) => s.minutes >= 480 && s.minutes < 840, t: "\"I'm usually at the café in Port Mulligan in the mornings. The window table. You can see who gets off every cart.\"" },
   { when: (s) => s.minutes >= 840 && s.minutes < 1080, t: "\"Afternoons I'm at the lighthouse on Mulligan Point. The keeper's log hangs on a hook by the door. Nobody minds if you read it.\"" },
@@ -5131,7 +5168,7 @@ scene("talk_leona_day2", {
         LEARN("lilia_x_number_one") ] }
     ] },
     ...OUT("leona", "day2"),
-    ...POOL("leona", P_LEONA),
+    ...LE_AGAIN(),
     { end: true },
     { label: "pre" },
     T("leona", "\"The board goes at quarter to eight. I'll be there at twenty to.\" Mild. \"It's the best time to see who's nervous.\""),
@@ -5304,7 +5341,7 @@ scene("talk_leona_classes", {
         LEARN("leona_like_7") ] }
     ] },
     ...OUT("leona", "classes"),
-    ...POOL("leona", P_LEONA),
+    ...LE_AGAIN(),
     { end: true },
     { label: "pre" },
     T("leona", "\"First bell is twenty to nine. My watch says quarter to.\" Mild. \"It's always a little ahead. So am I.\""),
@@ -5340,7 +5377,7 @@ scene("talk_leona_club_fair", {
         LEARN("fiona_x_ghost_story") ] }
     ] },
     ...OUT("leona", "club_fair"),
-    ...POOL("leona", P_LEONA)
+    ...LE_AGAIN()
   ]
 });
 
@@ -5371,7 +5408,7 @@ scene("talk_leona_bonfire", {
         T("leona", "\"On the nine o'clock cart. I want the window table at the café before anyone else does.\"") ] }
     ] },
     ...OUT("leona", "bonfire"),
-    ...POOL("leona", P_LEONA)
+    ...LE_AGAIN()
   ]
 });
 
@@ -5408,7 +5445,7 @@ scene("talk_leona_town", {
         T("leona", "\"I'll go over the headland for twenty minutes.\" Mild. \"Long enough to have been there. Short enough to leave before the photographs.\"") ] }
     ] },
     ...OUT("leona", "town"),
-    ...POOL("leona", P_LEONA)
+    ...LE_AGAIN()
   ]
 });
 
@@ -5438,7 +5475,7 @@ scene("talk_leona_beach", {
         T("leona", "\"Quarter to eight. I'll be there at twenty to.\" Mild. \"I'll have moved two places. I can feel it.\"") ] }
     ] },
     ...OUT("leona", "beach"),
-    ...POOL("leona", P_LEONA),
+    ...LE_AGAIN(),
     { end: true },
     { label: "pre" },
     T("leona", "\"Beach Day. Everybody goes over the headland at two.\" Mild. \"It's the best afternoon of the year to have the Library to yourself.\""),
@@ -5486,7 +5523,7 @@ scene("talk_leona_week2", {
         T("leona", "\"No.\" She considers it fairly. \"I'd like to know which game it was. Then it's just a fact.\"") ] }
     ] },
     ...OUT("leona", "week2"),
-    ...POOL("leona", P_LEONA),
+    ...LE_AGAIN(),
     { end: true },
     { label: "pre" },
     T("leona", "\"The printed sheet goes up at quarter to eight.\" Mild. \"Printed is better than painted. You can take it away and check it.\""),
@@ -5525,7 +5562,7 @@ scene("talk_leona_tod", {
     ] },
     { when: UPK(), say: "leona", text: (s) => "\"And " + UP(s).t + ".\" Mild. \"The day goes on regardless. Days are very fair that way.\"" },
     ...OUT("leona", "tod"),
-    ...POOL("leona", P_LEONA)
+    ...LE_AGAIN()
   ]
 });
 

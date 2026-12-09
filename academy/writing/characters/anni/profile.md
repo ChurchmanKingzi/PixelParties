@@ -79,7 +79,7 @@ Anni ist neunzehn, Auxiliary auf dem Richterweg und hat sich selbst zur Aufsicht
   - `talk_anni_week2`: erste Judge Circle Tag 8, Kirishima 1¾ Stunden still; „A judge who has never been wrong …“.
   - `talk_anni_tod`: Ashton und Miss Montclair 00:40, „smaller than usual“.
 - **Feste Details:** Suite 3, Spectral Tower; Lights-out 22:30, Rundgang um zehn; Judge Circle montags 19 Uhr, Seminar Room 2B; Rang 129 vorläufig (Tag 2), danach vier Plätze hoch; Ferry-Liste 19 Einträge (lag unter einem Becher); Deck Man's Best Friends (Loyals): Terrier, ein Rottweiler, ein Shepherd.
-- **Neu (Vorschlag) `anni_x_dog_names`:** Die Hunde heißen nach Juristen: der Terrier „Blackstone“, der Rottweiler „Savigny“, der Shepherd „Mansfield“.
+- **Hundenamen (Bibel `anni_11`):** auf den Hüllen in Rotstift: der Shepherd Blackstone, der Rottweiler Grotius, die zwei Terrier Ulpian und Gaius, der Beagle Savigny, Orthos (Guard Dog) heißt Solon. Im Code noch nicht genannt.
 - **Flags, auf die künftiger Text reagieren MUSS:** `pl2_anni` (Placement-Runde 2 gegen Anni); `tomi_anni_odds` (Tomi setzt Quoten auf ihre Verstöße); `anni_list_asked` (Rowan fragte nach ihrer Liste).
 - **Flags ohne Leser (Haken):**
   - `chal_anni_no`: Sie hat abgelehnt, nahe gerichteter Tische zu spielen. Später ein Angebot an einem ungerichteten Tisch, „a friendly, no ledger“.

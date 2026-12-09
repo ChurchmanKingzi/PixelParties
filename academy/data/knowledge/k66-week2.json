@@ -1,0 +1,98 @@
+{
+ "facts": {
+  "eberhart_x_smitten_hedda": {
+   "who": "eberhart",
+   "cat": "relation",
+   "deep": false,
+   "text": "Since the first week he has taken to carrying Hedda Njord's crates, signing her petitions unread and walking past the end of the Commons row when he checks the gate; when she goes by he loses count of his shuffle. He explains none of it."
+  },
+  "nathan_x_stood_up_to_brant": {
+   "who": "nathan",
+   "cat": "event",
+   "deep": false,
+   "text": "In the second week he stood up to Brant Kessler on the Terraces, loudly, over Mikoto's Rare, played him for it and lost two of his own Rares; Mikoto got his card back."
+  }
+ },
+ "sources": [
+  {
+   "key": "eberhart_x_smitten_hedda",
+   "scene": "talk_eberhart_week2",
+   "file": "93-talk-g3.js",
+   "day": 8,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Hauptteil der Stufe week2, wenn Rowan Hedda kennt: sie geht vorbei, er hört mitten im Mischen auf",
+   "note": "k66: OPEN O-046/O-047/O-050/O-051/O-054"
+  },
+  {
+   "key": "nathan_x_stood_up_to_brant",
+   "scene": "w2_brant",
+   "file": "55d-week2-events.js",
+   "day": 8,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Ereignis w2_brant (Terraces, Tag 8–12 werktags, 11:30–14:00)",
+   "note": "k66: OPEN O-046/O-047/O-050/O-051/O-054"
+  },
+  {
+   "key": "brant_x_bad_trades",
+   "scene": "w2_brant",
+   "file": "55d-week2-events.js",
+   "day": 8,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Ereignis w2_brant",
+   "note": "k66: OPEN O-046/O-047/O-050/O-051/O-054"
+  },
+  {
+   "key": "brant_2",
+   "scene": "w2_brant",
+   "file": "55d-week2-events.js",
+   "day": 8,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Ereignis w2_brant („One-Forty“)",
+   "note": "k66: OPEN O-046/O-047/O-050/O-051/O-054"
+  },
+  {
+   "key": "ed_x_blowhole_expedition",
+   "scene": "ed_exped1",
+   "file": "55d-week2-events.js",
+   "day": 10,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Ereignis ed_exped1 (Tide Pools, Tag 10, 15:00–16:30)",
+   "note": "k66: OPEN O-046/O-047/O-050/O-051/O-054"
+  },
+  {
+   "key": "teobalt_2",
+   "scene": "rep_ballot",
+   "file": "55d-week2-events.js",
+   "day": 11,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Ereignis rep_ballot (Council Chamber, Tag 11, 11:00–16:00): Teobalts Plakat mit der Reparaturliste",
+   "note": "k66: OPEN O-046/O-047/O-050/O-051/O-054"
+  },
+  {
+   "key": "gideon_3",
+   "scene": "rep_result",
+   "file": "55d-week2-events.js",
+   "day": 12,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Ereignis rep_result (Quad, Tag 12 ab 08:00); auch talk_gideon_week2 und Gideons Smalltalk ab Tag 12 (93-talk-g4.js)",
+   "note": "k66: OPEN O-046/O-047/O-050/O-051/O-054"
+  },
+  {
+   "key": "baylee_1",
+   "scene": "baylee_dawn",
+   "file": "55d-week2-events.js",
+   "day": 9,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Weckruf aus Baylees Freetime (Tag 8–13), am Morgen danach um 04:30",
+   "note": "k66: OPEN O-051, Bibel baylee_e1"
+  }
+ ]
+}

@@ -72,7 +72,7 @@ const MARKET_ON = AND(D(6), T(1110, 1290));                  // Night Market (Ta
 const BEACH_ON = AND(D(7), T(840, 1020));                    // Beach Day (Tag 7, 14:00–17:00)
 // Volleyball am Beach Day (entschieden in talk_inya_beach, 93-talk-g1.js): gewonnen nur mit beach_vb_won; vor 15:00 ohne Ergebnis läuft es noch
 const VB_WON2 = (s) => !!s.flags.beach_vb_won, VB_PENDING = (s) => s.day === 7 && s.minutes < 900 && !s.flags.beach_vb_won && !s.flags.beach_vb_lost;
-const EXPED_DONE = (s) => s.day > 10 || (s.day === 10 && s.minutes >= 1005);   // Eds Blowhole-Expedition (Tag 10, 15:00–16:45)
+const EXPED_DONE = (s) => s.day > 10 || (s.day === 10 && s.minutes >= 1005) || !!(s.scenesDone || {}).ed_exped1;   // Eds Blowhole-Expedition (Tag 10, 15:00–16:45; ed_exped1 in 55d-week2-events.js)
 
 // Was als Nächstes ansteht (93-talk-g1.js, STORY.talkUp) und Kurzformen für Tipps und Smalltalk
 const UP = (s) => (STORY.talkUp ? STORY.talkUp(s) : null);
@@ -111,6 +111,16 @@ function TALK(id, ep, main, again, pre) {
     ...(pre ? PRET(pre) : [])
   ] });
 }
+// Einmalige Nachklänge (OPEN O-045/O-051/O-052): beim Wiedersehen ab Tag 2 vor der Pool-Zeile genau einmal je Eintrag eine Zeile zu
+//   einer früheren Entscheidung (Geschenk, Arc-1-Ausgang, Expedition, Brant). Eintrag [Merker-Flag, Bedingung, Schritte]; der erste
+//   passende, noch nicht gespielte Eintrag ersetzt die Pool-Zeile, danach wieder der Pool. FW(id) = FOLLOW(FWL[id], POOL(id, …)).
+const FOLLOW = (items, pool) => [
+  ...items.map(([k, c]) => ({ when: (s) => s.day >= 2 && !s.flags[k] && c(s), jump: "fw_" + k })),
+  ...pool, { time: 1 }, { end: true },
+  ...items.flatMap(([k, c, st]) => [{ label: "fw_" + k }, { flag: k }, ...st, { time: 1 }, { end: true }])
+];
+const FWL = {}, FWP = {};
+const FW = (id) => FOLLOW(FWL[id] || [], POOL(id, FWP[id]));
 
 
 // ORTSFASSUNGEN TAG 2 (99-talk-route.js; Autor: „an jedem neuen Ort ein eigener Dialog“): talk_<id>_day2@<lid> spielt an jedem weiteren
@@ -140,7 +150,16 @@ const P_NATHAN = [
   { when: (s) => s.minutes >= 1260, t: `"Bed! Not yet! In a minute! Tell me one thing first! Anything! I'll tell the spoon!"` },
   // Arc 1 „Keep Off“: Gerücht r04 (ab Tag 2, halb wahr) und das Echo der Geisterwache (S26, Tag 22) für alle, die nicht dabei waren
   { when: (s) => s.day >= 3 && s.day <= 21, t: `"Tomi says a whole class VANISHED up at Umbra House." Hushed, which for Nathan is a normal voice. "He charged me for the second half. I didn't buy it. I'm SCARED of the second half."` },
-  { when: (s) => s.day === 23 && !s.flags["umb_ghost_seen"] && !s.flags["umb_ghost_was_us"], t: `"You MISSED it! Ghost watch, last night, on the Quad! A light in Umbra House, window to window! Tavita came with a flask and said ghosts don't need matches." A pause. "I brought a pan. I didn't need the pan. TOTAL success."` }
+  { when: (s) => s.day === 23 && !s.flags["umb_ghost_seen"] && !s.flags["umb_ghost_was_us"], t: `"You MISSED it! Ghost watch, last night, on the Quad! A light in Umbra House, window to window! Tavita came with a flask and said ghosts don't need matches." A pause. "I brought a pan. I didn't need the pan. TOTAL success."` },
+  // Brant (55d-week2-events.js, w2_brant)
+  { when: F("nathan_brant_backed"), t: `"Brant looked at me in the Mess today. I looked BACK." A pause. "Then I looked at my soup. But first I looked BACK."` }
+];
+FWP.nathan = P_NATHAN;
+FWL.nathan = [
+  ["fw_nathan_boost", F("nathan_gave_booster"), [SAY("nathan", `"Did you open Mom's booster yet? Don't tell me! No, tell me! Mom's going to ask. She asks in CAPITALS."`)]],
+  ["fw_nathan_boostno", F("nathan_gift_refused"), [SAY("nathan", `"Mom's booster's still in my duffel. I've decided it's a LUCKY booster now." Very serious. "You can't open a lucky booster, Rowan. That's how luck WORKS."`)]],
+  ["fw_nathan_brant", F("nathan_brant_backed"), [SAY("nathan", `"I'm still handling it. Brant, I mean. I've got a whole page on him in the notebook now." He shows you. "It's mostly arrows. The arrows are MAD."`)]],
+  ["fw_nathan_brant2", OR(F("nathan_brant_alone"), F("nathan_brant_warned"), F("nathan_brant_shrugged")), [SAY("nathan", `"Two Rares, gone, to Brant." Cheerful, nearly. "Mikoto got his card back, though. That's the bit I'm keeping."`)]]
 ];
 
 TALK("nathan", "post_placement", [
@@ -279,7 +298,7 @@ TALK("nathan", "day2", [
     OPT(`"What's on today?"`, [
       SAY("nathan", (s) => UP(s) ? `"${CAP(UP(s).t)}! Then ranked! Then supper! Then MORE ranked!"` : `"Ranked! Supper! More ranked! It's the best timetable I've ever had!"`) ])
   ] }
-], POOL("nathan", P_NATHAN), [
+], FW("nathan"), [
   SAY("nathan", `"Quarter to eight! The BOARD! Get up! You're up. Good. Get MORE up!"`)
 ]);
 
@@ -427,7 +446,7 @@ TALK("nathan", "classes", [
     OPT(`"Bonfire tonight!"`, { when: D(5), steps: [
       SAY("nathan", `"FIRE! Firelight duels at quarter past eight! I'm going to win the plank! Or lose it loudly! Either way, the PLANK!"`) ] })
   ] }
-], POOL("nathan", P_NATHAN), [
+], FW("nathan"), [
   SAY("nathan", `"First REAL class! Twenty to nine! I've packed my bag! I packed it last night! I've checked it nine times! There's a sock in it, I don't know why!"`)
 ]);
 
@@ -456,7 +475,7 @@ TALK("nathan", "club_fair", [
     OPT(`"Bonfire on Friday?"`, { when: (s) => s.day <= 5, steps: [
       SAY("nathan", `"FRIDAY! Wood at six! I'm carrying the BIG logs! Baylee's carrying the bigger logs! Mama's carrying the shell!"`) ] })
   ] }
-], POOL("nathan", P_NATHAN));
+], FW("nathan"));
 
 TALK("nathan", "bonfire", [
   SAY("nathan", `"ROWAN! FIRE! Actual fire! I lost on the plank twice and I'm demanding a third rematch, which is a re-rematch-match!"`, { when: BONF_ON }),
@@ -485,7 +504,7 @@ TALK("nathan", "bonfire", [
     OPT(`"Who's winning the plank?"`, { when: BONF_ON, steps: [
       SAY("nathan", `"Inya! Inya's been winning for an HOUR! Tomi's taking bets! I've bet on me! Against Inya! I'm going to lose my skewer!"`) ] })
   ] }
-], POOL("nathan", P_NATHAN));
+], FW("nathan"));
 
 TALK("nathan", "town", [
   SAY("nathan", `"PORT MULLIGAN! A real town! With a rope shop, and a man who sold me a genuine alien tooth for three SC!"`, { when: D(6) }),
@@ -506,7 +525,7 @@ TALK("nathan", "town", [
     OPT(`"Beach Day this afternoon!"`, { when: D(7), steps: [
       SAY("nathan", `"CANNONBALLS! Volleyball at two-thirty! Inya says I count as half a player because of the cannonballs. I'm going to be the BEST half."`) ] })
   ] }
-], POOL("nathan", P_NATHAN));
+], FW("nathan"));
 
 TALK("nathan", "beach", [
   ...PREB(PRE7),
@@ -535,7 +554,7 @@ TALK("nathan", "beach", [
     OPT(`"First weekly sheet tomorrow."`, [
       SAY("nathan", `"PRINTED! In INK! Quarter to eight! I'm going to get there first and draw myself an arrow! Up! Obviously up!"`) ])
   ] }
-], POOL("nathan", P_NATHAN), [
+], FW("nathan"), [
   SAY("nathan", `"BEACH DAY! Two o'clock! I've got my trunks on already! Under my uniform! Don't tell Mama!"`)
 ]);
 
@@ -557,7 +576,7 @@ TALK("nathan", "week2", [
     OPT(`"Any sign of Lilia Mann?"`, [
       SAY("nathan", `"NO. Her chair's still empty, her name's still at the top, and Willas just says 'she's at work'." Darkly. "At WHAT, Rowan?"`) ])
   ] }
-], POOL("nathan", P_NATHAN), [
+], FW("nathan"), [
   SAY("nathan", `"Quarter to eight! The PRINTED sheet! In INK! Come ON!"`)
 ]);
 
@@ -581,7 +600,7 @@ TALK("nathan", "tod", [
       LEARN("nathan_x_likes_sammy") ])
   ] },
   SAY("nathan", (s) => `"ANYWAY. ${CAP(UP(s).t)}! Life goes ON, Rowan!"`, { when: UPK() })
-], POOL("nathan", P_NATHAN));
+], FW("nathan"));
 
 // ══════════ Baylee (Bungalow 7) ══════════
 // Bilanz: 2–1 (Runde 3 gegen Freya, „girl with a book“), gegen Rowan in Runde 3: 2–1 bzw. 3–0.
@@ -594,7 +613,24 @@ const P_BAYLEE = [
   { when: (s) => s.minutes >= 660 && s.minutes < 840, t: `"Nathan's up the Terraces, probably." A pause. "Can hear him from the greenhouse, some days."` },
   { when: (s) => s.minutes >= 1020 && s.minutes < 1140, t: `"Supper's at six. Mama does thirds if you finish seconds." A pause. "I finish seconds."` },
   { when: KN("baylee_4"), t: `"Saw a Trex on the Terraces." He seems quietly pleased. "Arms still wrong. Always wrong."` },
-  { when: (s) => s.minutes >= 1260, t: `"Night." A pause. "Sleep. Board'll still be there."` }
+  { when: (s) => s.minutes >= 1260, t: `"Night." A pause. "Sleep. Board'll still be there."` },
+  // Halb fünf (55d-week2-events.js, baylee_dawn)
+  { when: F("baylee_dawn_fixed"), t: `"Step's holding." A pause. "Good board."` },
+  { when: F("baylee_dawn_sat"), t: `"Sun was on time again this morning." A pause. "Thought you'd want to know."` }
+];
+// Weckruf für baylee_dawn (Bibel baylee_e1, Tag 8–13): Rowan sagt zu, dann weckt sleep am nächsten Morgen um halb fünf
+const BAY_WAKE = (s) => { s.vars = s.vars || {}; s.vars.baylee_dawn = s.minutes < 300 ? s.day : s.day + 1; };
+FWP.baylee = P_BAYLEE;
+FWL.baylee = [
+  ["fw_bay_chim", F("baylee_gave_chimera"), [SAY("baylee", `"That Chimera." A pause. "Let him out yet?"`)]],
+  ["fw_bay_chimno", F("baylee_gift_refused"), [SAY("baylee", `"Still got five." A pause. "Deck still takes four." He seems to find this restful.`)]],
+  ["fw_bay_dawn", AND(FROM(8), (s) => s.day <= 13, NF("baylee_dawn_done")), [
+    SAY("baylee", `"Porch step's loose." A pause. "Fixing it in the morning. Half four."`),
+    SAY("baylee", `A longer pause. "Don't have to come."`),
+    { choice: [
+      OPT(`"Wake me."`, [SAY("baylee", `"Yup."`), { run: BAY_WAKE }]),
+      OPT(`"Half four? I'll pass."`, [SAY("baylee", `"Yup."`), NAR(`He doesn't seem to mind. Half four, you suspect, has never needed anybody.`)])
+    ] }]]
 ];
 
 TALK("baylee", "post_placement", [
@@ -705,7 +741,7 @@ TALK("baylee", "day2", [
     OPT(`"What's on today?"`, [
       SAY("baylee", (s) => UP(s) ? `"${CAP(UP(s).t)}." A long pause. "Then ranked. Slow, for me."` : `"Ranked." A long pause. "Slow, for me."`) ])
   ] }
-], POOL("baylee", P_BAYLEE), [
+], FW("baylee"), [
   SAY("baylee", `"Board's soon." He is already dressed, and has been for some time. "Nathan's been up since seven. Feels like longer."`)
 ]);
 
@@ -842,7 +878,7 @@ TALK("baylee", "classes", [
     OPT(`"Bonfire tonight."`, { when: D(5), steps: [
       SAY("baylee", `"Wood at six." A pause. "I'll carry."`) ] })
   ] }
-], POOL("baylee", P_BAYLEE), [
+], FW("baylee"), [
   SAY("baylee", `"First bell's twenty to nine." He has been ready since six. "Nathan's lost his other shoe."`)
 ]);
 
@@ -877,7 +913,7 @@ TALK("baylee", "club_fair", [
     OPT(`"Bonfire on Friday?"`, { when: (s) => s.day <= 5, steps: [
       SAY("baylee", `"Wood at six." A pause. "Willas said bring a lot. I'll bring a lot."`) ] })
   ] }
-], POOL("baylee", P_BAYLEE));
+], FW("baylee"));
 
 TALK("baylee", "bonfire", [
   SAY("baylee", `"Carried wood." He nods at the fire, which is enormous. "Too much. Willas said more."`, { when: BONF_ON }),
@@ -914,7 +950,7 @@ TALK("baylee", "bonfire", [
             AFF("baylee", -1, "Wanted to burn the spare wood") ])
         ] } ] })
   ] }
-], POOL("baylee", P_BAYLEE));
+], FW("baylee"));
 
 TALK("baylee", "town", [
   SAY("baylee", `"Boats." He is watching the harbor with the face of a man watching a cow do sums. "They float. All of them."`, { when: AND(D(6), T(0, 840)) }),
@@ -939,7 +975,7 @@ TALK("baylee", "town", [
     OPT(`"Beach Day this afternoon."`, { when: D(7), steps: [
       SAY("baylee", `"Cove." A long pause. "I'll sit."`) ] })
   ] }
-], POOL("baylee", P_BAYLEE));
+], FW("baylee"));
 
 TALK("baylee", "beach", [
   ...PREB(PRE7),
@@ -967,7 +1003,7 @@ TALK("baylee", "beach", [
     OPT(`"First weekly sheet tomorrow."`, [
       SAY("baylee", `"Yup." A pause. "Nathan's set three alarms."`) ])
   ] }
-], POOL("baylee", P_BAYLEE), [
+], FW("baylee"), [
   SAY("baylee", `"Cove at two." A long pause. "Nathan's got his trunks on under his clothes. Since breakfast."`)
 ]);
 
@@ -995,7 +1031,7 @@ TALK("baylee", "week2", [
             NAR(`He nods. You nod. It seems to settle something.`) ])
         ] } ])
   ] }
-], POOL("baylee", P_BAYLEE), [
+], FW("baylee"), [
   SAY("baylee", `"Sheet's at quarter to eight." He is dressed. He has been dressed for three hours. "Nathan's gone already. Ran."`)
 ]);
 
@@ -1020,7 +1056,7 @@ TALK("baylee", "tod", [
     OPT("Nod.", [ NAR(`He nods back. That, it seems, covers it.`) ])
   ] },
   SAY("baylee", (s) => `"${CAP(UP(s).t)}." A pause. "Day goes on."`, { when: UPK() })
-], POOL("baylee", P_BAYLEE));
+], FW("baylee"));
 
 // ══════════ Ed (Bungalow 5) ══════════
 // Bilanz: 1–2 (Runde 1 gegen Tobias verloren, „watching the bird“). Kennt die Gefahrenorte der Insel, fragt, ob etwas gefährlich ist.
@@ -1036,6 +1072,19 @@ const P_ED = [
   { when: (s) => s.day === 3 && s.minutes >= 630 && !!s.flags["met_viktor"] && !(s.scenesDone || {})["umb_rollcall"], t: `"Lore was WEIRD. Professor Ashdown read the roll and said Viktor's name like it was HOT. Like a pan handle!" He thinks. "He sat at the very back, and then he was gone before the next class. He does that."` },
   { when: ED_EXP, t: (s) => `"Expedition Number One! Tide pools, three o'clock ${ON_(s, 10)}, low water! Bring nothing you mind losing! That's the whole rule!"` },
   { when: (s) => s.minutes >= 1080, t: `"Main Street after supper! There's a man who sells rope by the yard and he lets you try the knots!"` }
+];
+FWP.ed = P_ED;
+FWL.ed = [
+  ["fw_ed_coin", F("ed_gave_smug_coin"), [SAY("ed", `"You still got the Smug Coin? The CARD. Is it somewhere safer than a hat?" He thinks about it. "There isn't anywhere safer than a hat. I've checked."`)]],
+  ["fw_ed_coinno", F("ed_gift_refused"), [SAY("ed", `"Smug Coin's still in the hat!" He taps the band twice. "You were right. I've needed it three times already. Once was a monkey."`)]],
+  ["fw_ed_fence", F("umb_ed_kept_out"), [SAY("ed", `"You kept me OUT of that fence." He has clearly thought about it. "I've decided it was a rescue. Thanks for rescuing me from a fence, buddy."`)]],
+  ["fw_ed_exp1", F("ed_exp1_safe"), [SAY("ed", `"You got me back from the blowhole in ONE PIECE." He counts himself, to check. "One! Next time I'm taking you somewhere steeper. As a thank-you."`)]],
+  ["fw_ed_exp1g", F("ed_exp1_graze"), [SAY("ed", `"Look, it scabbed!" He shows you the knee, proudly. Then, after a pause, which is rare for Ed: "Next time, hold on to something, though? Not me. Just something."`)]],
+  ["fw_ed_two_no", F("umb_ed_two_no"), [SAY("ed", `"You said no to Expedition Number Two." Cheerfully, for the record. "That's fine! I've put you down for Number Three. In pen."`)]],
+  ["fw_ed_belt", F("umb_ed_belt"), [SAY("ed", `"You pulled me out of that fence by the BELT. Like a cork!" Delighted all over again. "Tomi says halfway doesn't count. I say it counts HALF."`)]],
+  ["fw_ed_silas", F("umb_ed_silas"), [SAY("ed", `"That old man at the fence called me 'lad'." Thrilled about it. "Nobody's called me lad since my granddad. I'm going to say sorry to him properly. With jerky."`)]],
+  ["fw_ed_steer", F("umb_ed_steered"), [SAY("ed", `"A janitor hole." Still a little mournful about it. "You were probably right. That old man's got a lot of keys. He'd want a door."`)]],
+  ["fw_ed_ledge", F("umb_ed_ledge"), [SAY("ed", `"The ledge over the waterfall! Best expedition so far!" He considers. "Viktor gave me a LOOK about it, though. A long one."`)]]
 ];
 
 TALK("ed", "post_placement", [
@@ -1159,7 +1208,7 @@ TALK("ed", "day2", [
     OPT(`"What's next today?"`, [
       SAY("ed", (s) => UP(s) ? `"${CAP(UP(s).t)}! Then ranked! Then I'm going to look at the rope bridge. Just LOOK."` : `"Ranked! Then I'm going to look at the rope bridge. Just LOOK."`) ])
   ] }
-], POOL("ed", P_ED), [
+], FW("ed"), [
   SAY("ed", `"Board's at quarter to eight! I've been up since six! I climbed the clock tower stairs! Not the clock tower. The stairs. They're very good stairs."`)
 ]);
 
@@ -1282,7 +1331,7 @@ TALK("ed", "classes", [
     OPT(`"Bonfire tonight."`, { when: D(5), steps: [
       SAY("ed", `"FIRE! On a BEACH! At NIGHT! It's three good things at once!"`) ] })
   ] }
-], POOL("ed", P_ED), [
+], FW("ed"), [
   SAY("ed", `"First bell's twenty to nine! I've got my pencil! I've got my other pencil! I've got my hat! The hat's the important one!"`)
 ]);
 
@@ -1305,7 +1354,7 @@ TALK("ed", "club_fair", [
     OPT(`"Bonfire on Friday?"`, { when: (s) => s.day <= 5, steps: [
       SAY("ed", `"Wood at six! Fire at quarter to seven! Firelight duels! A ghost story! Is it dangerous? It's a little bit dangerous. It's FIRE."`) ] })
   ] }
-], POOL("ed", P_ED));
+], FW("ed"));
 
 TALK("ed", "bonfire", [
   SAY("ed", `"Fiona's doing a ghost story later! A real one, from where she grew up! Is it far? Is it dangerous?"`, { when: AND(BONF_ON, T(0, 1300)) }),
@@ -1346,7 +1395,7 @@ TALK("ed", "bonfire", [
             AFF("ed", -1, "Wasn't coming to town") ])
         ] } ] })
   ] }
-], POOL("ed", P_ED));
+], FW("ed"));
 
 TALK("ed", "town", [
   SAY("ed", `"ROPE! In town it's FOUR SC! Tomi said, and it IS! At the store it's eleven! I'd have paid eleven like an idiot!"`, { when: D(6) }),
@@ -1373,7 +1422,7 @@ TALK("ed", "town", [
     OPT(`"Beach Day this afternoon."`, { when: D(7), steps: [
       SAY("ed", `"There's a rope swing at the cove! Lifeguard from two! I'm going at one fifty-nine!"`) ] })
   ] }
-], POOL("ed", P_ED));
+], FW("ed"));
 
 TALK("ed", "beach", [
   ...PREB(PRE7),
@@ -1402,7 +1451,7 @@ TALK("ed", "beach", [
       NAR(`From her tall chair, Sunny points at him, then at you, then at the sand, and blows the whistle once. Ed sits.`, { when: BEACH_ON }),
       NAR(`He looks delighted, and then, for once, thoughtful.`, { when: NOT(BEACH_ON) }) ])
   ] }
-], POOL("ed", P_ED), [
+], FW("ed"), [
   SAY("ed", `"BEACH DAY! Lifeguard from two! I've been waiting at the top of the path since half past twelve!"`)
 ]);
 
@@ -1410,7 +1459,8 @@ TALK("ed", "week2", [
   SAY("ed", `"Expedition Number One! The blowhole, past the tide pools! Wednesday, three o'clock, low water! Bring nothing you mind losing!"`, { when: NOT(EXPED_DONE) }),
   Object.assign(LEARN("ed_x_blowhole_expedition"), { when: NOT(EXPED_DONE) }),
   SAY("ed", `"Viktor's coming. Tomi's coming to hold the receipts. Trixie's coming for the crabs. Are you coming?"`, { when: NOT(EXPED_DONE) }),
-  SAY("ed", `"The blowhole went WHOOM and soaked Tomi's receipts! He's billing the sea!"`, { when: EXPED_DONE }),
+  SAY("ed", `"The blowhole went WHOOM and soaked Tomi's receipts! He's billing the sea!"`, { when: AND(EXPED_DONE, NOT(SC("ed_exped1"))) }),
+  SAY("ed", `"You were THERE! WHOOM! Tomi's still billing the sea. He says it's on account now."`, { when: SC("ed_exped1") }),
   Object.assign(LEARN("ed_x_blowhole_expedition", "tomi_x_billed_the_sea"), { when: EXPED_DONE }),
   SAY("ed", `"Expedition Number Two's going to be bigger. I haven't decided what of yet. Bigger, though."`, { when: EXPED_DONE }),
   { choice: [
@@ -1440,7 +1490,7 @@ TALK("ed", "week2", [
     OPT(`"What else is on?"`, [
       SAY("ed", (s) => UP(s) ? `"${CAP(UP(s).t)}! Is THAT dangerous? Probably not. I'll check."` : `"Ranked! Rope! And looking for Expedition Number Two!"`) ])
   ] }
-], POOL("ed", P_ED));
+], FW("ed"));
 
 TALK("ed", "tod", [
   SAY("ed", `"There was a FIRE and a GAME and nobody woke me up?" He isn't angry; he's never angry. He is wounded, in a sunny sort of way.`),
@@ -1460,7 +1510,7 @@ TALK("ed", "tod", [
       AFF("ed", 1, "Promised to knock") ])
   ] },
   SAY("ed", (s) => `"Anyway! ${CAP(UP(s).t)}! I'm NOT sleeping through that!"`, { when: UPK() })
-], POOL("ed", P_ED));
+], FW("ed"));
 
 // ══════════ Tomi (Bungalow 5) ══════════
 // Bilanz: 0–3 auf einem geliehenen Deck (Placements sind Pflicht); spielt sonst nicht, hält Wetten und den Trade-Binder.
@@ -1893,6 +1943,16 @@ const P_VIKTOR = [
   { when: MT("ed"), t: `"Ed's usually on the steps of five in the mornings, adding to his list." A pause. "Don't encourage it."` },
   { when: AFTN, t: `"Hot." He looks at the sky the way other people look at a clock. "It'll hold till dark."` }
 ];
+// Arc 1 „Keep Off“ (57-arc1-rope.js): Handgelenk, Seil, Vertrauen, Tagebuch je einmal; mit viktor_cut_off nur der Pool
+const VK_OK = NF("viktor_cut_off");
+const VK_WRIST = (s) => !!(STORY.umbra && STORY.umbra.wrist && STORY.umbra.wrist(s));
+FWP.viktor = P_VIKTOR;
+FWL.viktor = [
+  ["fw_vik_wrist", AND(VK_OK, F("umb_wrist_seen"), VK_WRIST, (s) => s.day <= 16), [SAY("viktor", `"Fell out of bed." He turns the strapped wrist over, as if checking it against a map. A pause. "Left side."`)]],
+  ["fw_vik_rope", AND(VK_OK, F("umb_rope_held")), [SAY("viktor", `"You held the rope." He doesn't look up from the map. "You don't talk about it." A pause. "Good."`)]],
+  ["fw_vik_trust", AND(VK_OK, F("viktor_trust")), [NAR(`He moves the map over on the bench without being asked, so that there's room.`), SAY("viktor", `"Rowan." No pause before it, for once. "Tide's low at four. The reef's worth it."`)]],
+  ["fw_vik_journal", AND(VK_OK, F("viktor_journal_seen")), [SAY("viktor", `"I read the last page again." He doesn't say which book. A long pause. "It still says the same thing."`)]]
+];
 
 TALK("viktor", "post_placement", [
   NAR(`Above the campus, where the stream comes down in white steps over black rock, Viktor is crouched on a ledge with his compass in one hand and a pencil in his teeth.`),
@@ -1989,7 +2049,7 @@ TALK("viktor", "day2", [
     OPT(`"When's low water?"`, [
       SAY("viktor", `"Afternoons, this week. It moves a little every day." A pause. "Go with somebody."`) ])
   ] }
-], POOL("viktor", P_VIKTOR));
+], FW("viktor"));
 
 // Ortsfassungen Tag 2: die Grundfassung oben (Blick von der Spitze, Orientation geschwänzt) spielt am Leuchtturm
 STORY.talkHome.viktor_day2 = ["lighthouse"];
@@ -2075,7 +2135,7 @@ TALK("viktor", "classes", [
     OPT(`"Do you go to any of the others?"`, [
       SAY("viktor", `"The ones that are outdoors." A long pause. "None of them are."`) ])
   ] }
-], POOL("viktor", P_VIKTOR));
+], FW("viktor"));
 
 TALK("viktor", "club_fair", [
   SAY("viktor", `"The outdoor club has a map." He has his finger on it already. "Their rope bridge is in the wrong place. By about forty meters."`, { when: FAIR_ON }),
@@ -2109,7 +2169,7 @@ TALK("viktor", "club_fair", [
     OPT(`"Going to the bonfire?"`, { when: (s) => s.day <= 5, steps: [
       SAY("viktor", `"Friday." A pause. "Fire on a beach, at night, with the tide coming in at ten." He checks the compass. "I'll be there."`) ] })
   ] }
-], POOL("viktor", P_VIKTOR));
+], FW("viktor"));
 
 TALK("viktor", "bonfire", [
   NAR(`Viktor is standing at the very edge of the firelight, where the sand turns cold, as if he had come to look at the fire rather than to be at it.`, { when: BONF_ON }),
@@ -2135,7 +2195,7 @@ TALK("viktor", "bonfire", [
       SAY("viktor", `"The harbormaster sells old charts." A pause. "I'll be at the harbor."`) ] }),
     OPT("Leave him to it.")
   ] }
-], POOL("viktor", P_VIKTOR));
+], FW("viktor"));
 
 TALK("viktor", "town", [
   SAY("viktor", `"The harbormaster sells old charts." He has one rolled under his arm. "The coastline's wrong on it in interesting places."`, { when: AND(D(6), T(0, 1110)) }),
@@ -2173,7 +2233,7 @@ TALK("viktor", "town", [
       SAY("viktor", `"The tide comes in fast at the cove in the afternoon." A pause. "After that, the rock past the swing is an island. Tell people."`) ] }),
     OPT("Leave him to it.")
   ] }
-], POOL("viktor", P_VIKTOR));
+], FW("viktor"));
 
 TALK("viktor", "beach", [
   NAR(`Viktor is up on the black rocks of the headland, well above the swimmers, watching the tide come in as if it owed him money.`, { when: BEACH_ON }),
@@ -2205,7 +2265,7 @@ TALK("viktor", "beach", [
     OPT(`"Weekly sheet tomorrow."`, [
       SAY("viktor", `"I'll have gone down." A pause. "I didn't play. That's how it works."`) ])
   ] }
-], POOL("viktor", P_VIKTOR));
+], FW("viktor"));
 
 TALK("viktor", "week2", [
   SAY("viktor", `"The Monday sheet." A long pause. "I went down. I didn't play. That's how it works."`, { when: NOT(PRE8) }),
@@ -2213,7 +2273,10 @@ TALK("viktor", "week2", [
   SAY("viktor", `"The sheet goes up at quarter to eight." A pause. "I'll have gone down. I didn't play."`, { when: PRE8 }),
   SAY("viktor", `"Ed's taking people to the blowhole on Wednesday." A pause. "I'll be there. Somebody should know where the rocks are."`, { when: NOT(EXPED_DONE) }),
   Object.assign(LEARN("ed_x_blowhole_expedition"), { when: NOT(EXPED_DONE) }),
-  SAY("viktor", `"The blowhole went off on time. Ed went closer than he said he would." A pause. "He always does."`, { when: EXPED_DONE }),
+  SAY("viktor", `"The blowhole went off on time. Ed went closer than he said he would." A pause. "He always does."`, { when: AND(EXPED_DONE, NOT(SC("ed_exped1"))) }),
+  SAY("viktor", `"You had hold of Ed at the blowhole." A pause. "That's the right place to have him."`, { when: AND(SC("ed_exped1"), F("ed_exp1_safe")) }),
+  SAY("viktor", `"Ed's knee will heal." A pause. "Next time somebody should be holding something."`, { when: AND(SC("ed_exped1"), F("ed_exp1_graze")) }),
+  SAY("viktor", `"You kept Ed off the ledge." A pause. "He'll find another one. They always do."`, { when: AND(SC("ed_exped1"), NF("ed_exp1_safe"), NF("ed_exp1_graze")) }),
   { choice: [
     OPT(`"You're looking out for him."`, [
       SAY("viktor", `"I'm looking at the rocks." He checks the compass. "He happens to be on them."`),
@@ -2231,7 +2294,7 @@ TALK("viktor", "week2", [
     OPT(`"What's coming up?"`, [
       SAY("viktor", (s) => UP(s) ? `"${CAP(UP(s).t)}." A pause. "And the tide, which moves every day. Remember that."` : `"The tide. It moves every day." A pause. "That's the only timetable I keep."`) ])
   ] }
-], POOL("viktor", P_VIKTOR));
+], FW("viktor"));
 
 TALK("viktor", "tod", [
   SAY("viktor", `"There was a fire at the east end after midnight." He says it to the horizon. "I saw it from the headland."`),
@@ -2256,7 +2319,7 @@ TALK("viktor", "tod", [
       NOTE("viktor", "Was asked to Fiona's Truth or Dare and stayed away: \"I don't do questions in a circle.\"") ])
   ] },
   SAY("viktor", (s) => `"${CAP(UP(s).t)}." A pause. "In case."`, { when: UPK() })
-], POOL("viktor", P_VIKTOR));
+], FW("viktor"));
 
 // ══════════ Sammy (Bungalow 6) ══════════
 // Placements: Runde 1 gegen Fiona verloren („how fitting“); gegen Rowan ggf. in Runde 2 oder 3. Strang 43 (sf_stage) wird gelesen.
