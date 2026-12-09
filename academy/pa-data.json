@@ -16281,8 +16281,7 @@
     "year": 1,
     "dorm": "rare",
     "room": "R202",
-    "romance": false,
-    "romanceLater": true,
+    "romance": true,
     "deck": "Slip 'n Slide",
     "look": "Tall, with a swimmer's shoulders, sun-bleached hair in a ponytail that is always wet, a deep tan with goggle marks, and a towel slung round her neck like a scarf. She wears her red jacket with the blue Rare collar over a swimsuit more often than over a uniform. She grins with her whole face and stands closer than most people do.",
     "voice": "Easy, loud and direct, a broad sun-coast twang, laughing mid-sentence. She says what she likes about someone to their face within a minute of meeting them and talks about everything as if it were sport. In a real emergency the breeziness goes and she is short, calm and practical. RARE habit (once in a scene at most; most scenes go without it): 'No dramas' to wave off a problem.",
@@ -16343,9 +16342,9 @@
     "secret": "Sunny was going to the Games; everybody in Coralhaven said so. A torn labrum at seventeen, two surgeries, and the times never came back. Pixel Parties filled the waiting rooms; the Academy's sports scholarship (they wanted a lifeguard and a face for the brochure) filled the hole. She is exactly as cheerful as she seems, and it is also a discipline: she decided not to be bitter, the way she used to decide to get up at five. Wound: at sixteen, volunteering on a surf patrol, she reached a drowning boy forty seconds too late. She does not do 'too late' any more — which is why she says what she feels at once, flirts at once, acts at once. Contradiction: the most carefree girl on campus is driven by a stopwatch. She is brighter than her grades; she reads people's bodies the way Noor reads rules. Private joke: she rates her roommate Noor's rare moments of rule-bending on a medal table.\nShe flirts first, fast and physically, enjoys it for its own sake, and is entirely fine with a no. What she does not expect is someone taking her seriously — asking what she thinks about a matchup, about the school, about anything — and that is the hook of her route. She is not jealous by temperament but she is honest: she will ask straight out where she stands.\nDark turn: she is the pool's trained first-aider, and it is Sunny, out on her dawn run along the duel terraces, who finds one of the Visitor's early victims (by default the second; who and when depend on play): sitting at a top-terrace table on the duel terraces, a finished game in front of them, awake, breathing and knowing nothing. She does CPR on someone who is breathing perfectly, because she cannot make sense of it, and it shakes her badly — it is 'too late' with a pulse. Camille leans on her as an unofficial orderly in ward B, where the Assimilated lie. She cannot stand helplessness and will want to DO something: swim to the islet, hike to the crater, challenge '{H}' to anything at all. Keeping her from a reckless challenge without benching her is the task; she is the one who gets people physically out of places when it counts.",
     "wants": "To be quick enough, this time, and to be taken seriously while she is at it.",
     "fears": "Being forty seconds late again.",
-    "crush": null,
-    "crushNote": null,
-    "crushPace": null,
+    "crush": "rowan",
+    "crushNote": "It grows out of Act 1, not out of the ferry: he gets in the water and finishes, badly; he asks what she thinks about a game and then plays it her way; he never looks at her like the face on page four of the brochure. It shows as stopping a meter short of him, which she does for nobody else, and as saying 'Rowan' where she used to say 'Wildcard'.",
+    "crushPace": 0.9,
     "likes": [
      "Directness — say it or do it",
      "Any physical activity shared: swimming, running, carrying",
@@ -16376,7 +16375,7 @@
      "pace": "fast",
      "initiates": true,
      "style": "Open, physical, cheerful.",
-     "text": "Sunny flirts in the first conversation: a frank compliment, a hand on the arm, a dare to race to the buoy. It is real and unpressured — if he blushes she laughs and backs off half a step; if he answers in kind she closes the half step and one more. She wants someone who keeps up: say what you want, show up to the pool, try the thing even if you sink. Being asked for her thoughts, not just her company, is what turns fun into feeling. She will ask where she stands by the second week and wants a straight answer either way."
+     "text": "Sunny flirts in the first conversation: a frank compliment, a hand on the arm, a dare to race to the buoy. It is real and unpressured — if he blushes she laughs and backs off half a step; if he answers in kind she closes the half step and one more. She wants someone who keeps up: say what you want, show up to the pool, try the thing even if you sink. Being asked for her thoughts, not just her company, is what turns fun into feeling. She will ask where she stands around the Freshman Cup and wants a straight answer either way."
     },
     "intimacy": "Comfortable in her body and quick to closeness: wet hair dripping on his shoulder, a towel shared, her legs across his lap in the lounge without ceremony. She likes heat and motion — a night swim in the cove, the hot springs after a long run, being lifted, being wrestled with — and she likes laughing in the middle of it. Sunlit, salt-skinned, unembarrassed, generous; she is also the one who checks in ('you right?') and means it. Under the ease there is tenderness she is shy about: afterwards she goes quiet and holds on. Fade at the edge of the water, or as the suite door swings shut behind a trail of wet footprints.",
     "events": [
@@ -16404,7 +16403,7 @@
       "id": "sunny_e3",
       "stage": 3,
       "title": "Where do I stand",
-      "condition": "When she asks straight out (around the Freshman Cup or soon after), give a straight answer; then a night swim at beach_cove or an evening at hot_springs at her invitation.",
+      "condition": "Around the Freshman Cup (Day 20 after the final, or Day 21) she asks straight out where she stands, at Friend or closer. The romance answer exists only if Rowan is dating nobody (no route from Act 1; a 'no romance' outcome from Truth or Dare or the mixer reopens here) and is not currently sleeping with Freya (no night with her in the last seven days). Otherwise he answers honestly and it stays friendship, with the door left open. Saying yes starts her route; then a night swim at beach_cove at her invitation, up to a kiss.",
       "hint": [
        "She will ask a blunt question. She can take either answer but not a mumble.",
        "Tell her honestly how you feel when she asks, and accept her invitation to the cove."

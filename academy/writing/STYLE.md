@@ -272,7 +272,8 @@ Hinweis; entscheidend ist, ob zwei Stellen auf demselben Weg liegen (`node tools
    Branden spielt ohne Preis (`05-helpers.js`, ALTER, DOWNTIME-PREISE). Die Welt schützt
    sie sichtbar: Baylee bringt Branden vor Truth or Dare zum Tower („"Grown-ups." / "I'm practically —" / "Nope."“, `42-truth-or-dare.js:292`).
 5. **Intimität:** warm und sinnlich erlaubt, explizit nie: bei Sex Abblende mit einer Zeile, Einwilligung ausdrücklich, ein Nein wird sofort
-   und freundlich angenommen (Bibel, INTIMACY; `41-freya-evenings.js:79`). Romanceable sind vorerst nur Inya, Marit, Fiona, Pippa.
+   und freundlich angenommen (Bibel, INTIMACY; `41-freya-evenings.js:79`). Romanceable sind vorerst nur Inya, Marit, Fiona, Pippa (Truth or Dare, Tag 3) und Sunny als späte fünfte Option (Tag 20/21, nur ohne
+   Route und ohne aktuelle Nächte mit Freya; `42c-sunny-route.js`).
 6. **Akt-Grenzen:** `mustNotHint` des Akts ist hart (README, Regel 6). In Akt 1 u. a.: nichts über den Visitor, den Kometen als Bedrohung,
    die Sonde; kein bleibender Schaden an Figuren (kein Koma, keine Brüche, nichts mit Folgen) — Ohnmacht, Verstauchung, Schnitte und
    Besuche auf der Krankenstation sind erlaubt (Spielgestalter 9.12.2026; Ed und Viktor leben gefährlich); das Portal nie als Tatsache; nichts plainly

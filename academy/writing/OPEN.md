@@ -14,9 +14,6 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 
 ## Fragen an den Spielgestalter
 
-- **O-015** [entscheidung] {sunny} sunny_e3 ('Where do I stand', Frage nach Gefühlen, um den Freshman Cup = Tag 19/20, Akt 1) vs romanceLater/keine Romanze in Akt 1
-  Fundstellen: pa-data.json:16361-16369, writing/characters/sunny/profile.md:81
-  Frage/Optionen: Optionen: (a) Zeitpunkt in Akt 2 schieben ('around the Battle Team trials' o. ä.) – Empfehlung; (b) e3 in Akt 1 als Freundschaftsfrage ohne Romanze lesen und Text der Bibel anpassen. Kein Code betroffen.
 - **O-016** [entscheidung] {meet_marit, marit} Marit: Rolle für Rowan 'Second Storm Cloud' (Bibel-Event/Trait) vs 'BROODING STRANGER' (Code, auch Bibel-Flirttext)
   Fundstellen: pa-data.json:14405, pa-data.json:14487, src/36-stern-b.js:737, src/36-stern-b.js:743
   Frage/Optionen: Optionen: (a) Bibel an Code anpassen (Trait-'how' und e1-Titel 'Brooding Stranger') – Empfehlung, da auch der Bibel-Flirttext 'brooding stranger' sagt; (b) Second Storm Cloud als spätere zweite Rolle in der Revue einführen.
@@ -123,3 +120,5 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
   Vorschlag: Hedda einmal knapp „One door. One turn-round. I wrote down both.“, nach Widerspruch ein paar Tage kurz angebunden; Freya kann `freya_x_remember_yes` später als Insider wieder aufgreifen.
 - **O-064** [ausbau] {tod_night, maisie, fiona} Maisie verspricht Fiona am Truth-or-Dare-Feuer einen Toaster, der nur im Dunkeln toastet („Done, love. It'll catch fire, mind.“) — noch nicht eingelöst
 - **O-065** [ausbau] {tod_turn, ashton, sammy} Ashton und Sammy wollen „words“ über die zweite Staffel ihrer Serie wechseln — greift noch keine Szene auf
+- **O-124** [ausbau] {sunny_swim, sunny} Sunny-Route nach dem Nachtschwimmen (Tag 20–25): bisher nur eine Vorratszeile; Folgeszenen in Akt 1 fehlen
+- **O-125** [ausbau] {sunny_stand, freya, sunny} Rowan kann es mit Freya nicht ausdrücklich beenden (keine Szene in 41-freya-evenings.js); Sunnys „tell me straight if it changes“ hat dadurch nur den Weg über sieben Tage ohne gemeinsame Nacht

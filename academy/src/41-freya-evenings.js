@@ -75,7 +75,8 @@
 //   freya_tonight, freya_reask_yes, freya_open_pub.
 //   Variablen: freya_visits (Zahl aller Besuche), freya_nights (Zahl der Nächte), freya_cap (0 oder 1), freya_reask_no, freya_reask_last
 //   (siehe oben), freya_day (Tag des
-//   letzten Besuchs; ein Besuch pro Abend).
+//   letzten Besuchs; ein Besuch pro Abend), freya_night_day (Tag/Abend der letzten gemeinsamen Nacht; gelesen von
+//   STORY.romance.freyaNow in 42c-sunny-route.js: „schläft Rowan aktuell mit Freya?“, Abstand FREYA_GAP = 7 Tage).
 // Ton: Abends ist Freya ausgesprochen flirty, aber nie drängend; jedes Nein wird sofort und freundlich angenommen und gibt
 //   eher Zuneigung. Sex nur angedeutet (Einwilligung ausdrücklich an der Tür, Abblende, Morgen danach). Casual, nicht
 //   romanceable: sie sagt es selbst (Besuch 1 Ende, Einladung, Morgen, Stufe 2/3). Nächte geben KEINE Zuneigung.
@@ -86,6 +87,8 @@
 //   committed, sagt sie es einmal selbst (freya_step_back, Flag freya_stepped_back) und neckt danach mit Blick auf das Date
 //   (FBACK-Zeilen in freya_again). Ohne Route (romance_none) ist sie weiter casual spielbar; am Mixer kann der Strang mit
 //   einer ausdrücklichen Einladung richtig losgehen (bf_dance_freya in 52b-mixer-dance.js).
+//   Späte Route Sunny (42c-sunny-route.js, ab Tag 20): nur, wenn die letzte Nacht mit Freya mindestens eine Woche zurückliegt
+//   (freya_night_day); danach gilt FHOLD wie bei den anderen Routen, und freya_step_back spricht ohne Mixer.
 // Offen für den Autor: Freyas „eine Regel“ (Bibel) bleibt unberührt; Dmitri/Josie/Tobias-Bezüge erst ab ihren Tagen.
 (function(world,scene){
 
@@ -556,7 +559,8 @@ scene("freya_night", {
         { say: "rowan", text: "\"Yes.\"" },
         { say: "freya", text: "\"Good.\" And there is the grin, all of it, the whole cool arrangement melting at once. \"Then come in, and mind Trixie's boots.\"" },
         { flag: "freya_slept" },
-        { add: { freya_nights: 1 } }
+        { add: { freya_nights: 1 } },
+        { run: (s)=>{ s.vars["freya_night_day"] = s.day; } }
       ] },
       { text: "\"…Actually — not tonight. Sorry.\"", steps: [
         { say: "rowan", text: "\"…Actually — not tonight. Sorry.\"" },
@@ -961,7 +965,8 @@ scene("freya_night_again", {
       { text: "\"Yes.\"", steps: [
         { say: "rowan", text: "\"Yes.\"" },
         { flag: "freya_tonight" },
-        { add: { freya_nights: 1 } }
+        { add: { freya_nights: 1 } },
+        { run: (s)=>{ s.vars["freya_night_day"] = s.day; } }
       ] },
       { text: "\"Actually — just the step tonight.\"", steps: [
         { say: "rowan", text: "\"Actually — just the step tonight.\"" },

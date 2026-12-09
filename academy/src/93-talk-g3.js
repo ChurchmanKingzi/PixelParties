@@ -2759,6 +2759,11 @@ POOL.sunny = [
   { w: AND(AMB("rox", "arena"), MT("rox")), t: "\"Coach Delgado's got the Battle Team in the Great Arena till six. Door's shut. I stood outside once and listened. It sounds like a very polite war.\"" },
   { w: AND(EVE, (s) => s.minutes < 1140), t: "\"Six o'clock, five lengths of your cove! Two hundred meters point to point. Come and count. If you lose count, I'm adding two.\"" },
   { w: FROM(3), t: (s) => "\"Saw your line on the board. " + (RW(s) ? "Up there with the quick ones. Don't get comfy; comfy's slow." : "Plenty of board above you. That's not bad news. That's a lane.") + "\"" },
+  // Aufbau der späten Route (42c-sunny-route.js): kleine Zeichen, dass sie ihn mag, gestaffelt nach Tag und Stufe
+  { w: AND(FROM(10), BONDV("sunny", 2), (s) => !(STORY.romance && STORY.romance.route(s))), t: "\"Rowan! Lane four's yours. I don't save lanes. So.\"" },
+  { w: F("sunny_advice_taken"), t: "\"Did you go first and go hard? Don't answer, I'll see it on the sheet. My way works.\" She looks far too pleased about it." },
+  { w: AND(BONDV("sunny", 2), (s) => s.day >= 15 && (s.day < 17 || (s.day === 17 && s.minutes < 900))), t: (s) => "\"Swim meet, " + (s.day === 17 ? "today" : "Wednesday") + "! Come and shout. Shout my name, specifically. The others have people.\"" },
+  { w: (s) => !!(STORY.romance && STORY.romance.route(s) === "sunny") && !!(s.flags || {}).sunny_swim_done, t: "\"Rowan! Come here. No, closer. That's the right distance now. I've measured.\"" },
   { t: "\"Hey, Wildcard!\" A wet high five, whether you wanted one or not. \"Nothing to report. Water's good. That's the report.\"" }
 ];
 
@@ -2966,6 +2971,8 @@ scene("talk_sunny_beach", {
 scene("talk_sunny_week2", {
   steps: [
     ...OPEN("sunny", "week2"),
+    // Aufbau der späten Route (42c-sunny-route.js): ab Friend hält sie Abstand, den sie sonst nie hält
+    { when: BONDV("sunny", 2), text: "She stops a whole meter short of you, for once, and does not seem to notice she has." },
     { when: D8, say: "sunny", text: "\"Printed sheet's up! I'm up eleven. I play fast, I lose fast, I win faster. Coach says I've found a race. She didn't say which. I'm taking it.\"" },
     Object.assign({}, LEARN("sunny_x_engine_no_race"), { when: D8 }),
     { when: (s) => s.day > 8, say: "sunny", text: "\"Board's been kind this week. Up a bit, down a bit, up again. Fast games. Coach watched one and said 'better'. One word! From her that's a parade.\"" },
