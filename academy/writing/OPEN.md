@@ -16,4 +16,6 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 
 ## Ausbau: Entscheidungen ohne Folge, fehlende Szenen
 - **O-130** [ausbau] {lilia_recruit} Freshman Cup ist nicht geschrieben; freshman_cup_won wird nirgends gesetzt, die Cup-Fassung der Rekrutierung läuft daher nie
-
+- **O-135** [ausbau] {pippa, inya, sunny} Akt-2-Laufzeit: `hostWho` (Host-Figur in who-Listen ergänzen) und `cluesMoved` aus plot.HOSTS sind noch in keinem Code umgesetzt; Hinweise mit who=[host] (c_m8_pays, c_m3_shark_note, prerelease/scrimmage) brauchen im Host-Lauf einen anderen Träger
+- **O-136** [ausbau] {sunny} bday_sunny (Tag 189, nach der Enthüllung) hat im Sunny-Lauf noch keinen Zweig
+- **O-137** [ausbau] {inya, chuck} Inya-Lauf: chuck_down (Tage 166–185), v_inya_table und das Ende brauchen Zweige passend zum Chuck-Strang (HOSTS.inya.victims)

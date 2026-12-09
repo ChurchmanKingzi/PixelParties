@@ -93996,7 +93996,8 @@
      "rooftop_garden"
     ],
     "who": [
-     "pippa"
+     "pippa",
+     "victoria"
     ],
     "when": {
      "dayFrom": 41,
@@ -102322,7 +102323,7 @@
      "place": "rare_common_room",
      "id": "ho_pippa_wall",
      "title": "New prints on the wall in the Rare common room",
-     "gm": "Saturday evening, when Pippa [pippa] puts up the week's prints on her wall in the Rare Hall common room — six weeks of other people's faces and never once her own. Tonight 'Pippa' pins up twenty-four, in four neat rows, and every one is of her: the frames Rowan took when she held out the camera and said 'again'. Marit [marit], Jessica [jessica], Georgie [georgie] and Victoria [victoria] are there, and the room is delighted for about a minute ('FINALLY!' — Marit). Then Victoria, who has an exact eye, takes two prints off their pins and lays one over the other against the lamp. The faces match to the freckle: the same expression, the same tilt of the head, the same half-smile, on different days, in different light, in different places. She tries two more. They match too. Asked, 'Pippa' says brightly: 'They are the ones he took. I wanted everybody to see.' Georgie goes back to her tower early. Do NOT explain. @clock 15."
+     "gm": "Saturday evening, when Pippa [pippa] puts up the week's prints on her wall in the Rare Hall common room — six weeks of other people's faces and never once her own. Tonight 'Pippa' pins up twenty-four, in four neat rows, and every one is of her: the frames Rowan took when she held out the camera and said 'again'. Marit [marit], Jessica [jessica], Georgie [georgie] and Victoria [victoria] are there, and the room is delighted for about a minute ('FINALLY!' — Marit). Then Victoria, who has an exact eye, takes two prints off their pins and lays one over the other against the lamp. The faces match to the freckle: the same expression, the same tilt of the head, the same half-smile, on different days, in different light, in different places. She tries two more. They match too. Asked, 'Pippa' says brightly: 'They are the ones he took. I wanted everybody to see.' Georgie goes back to her tower early. Do NOT explain. @clock 15. In the answer where Victoria lays the prints together write @flag pippa_photos."
     },
     "rowan": "The Rare Hall photographer who has liked him since the ferry (on her route, his girlfriend since the mixer). From Day 28 she is his listed study partner, sits beside him in class and on the steps of number 7 in the evening, and has stopped needing to be behind the camera: with Rowan the copy is everything Pippa never dared to be, and nearer every week.",
     "sprite": "pippa_alt — all outfits of pippa.",
