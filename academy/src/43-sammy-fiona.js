@@ -24,7 +24,7 @@
 //    bewundert in dieser Szene die Karten).
 // 3. sf_defend  — Tag 12 morgens, 07:45–08:05, am Ranglisten-Brett auf dem Quad (es klappert jeden Morgen um 07:45 einmal ganz
 //    durch; die First-Years stehen seit Tag 2 darauf). Einhängen: wenn
-//    Rowan in dem Fenster auf den Quad kommt und sf_stage === 2. Gideon (nie in der Bucht gewesen, spricht Fiona nie direkt
+//    Rowan in dem Fenster auf den Quad kommt und sf_stage === 2. Gideon (war am Mixer nur am Rand des Lichts an der Planke, spricht Fiona nie direkt
 //    an) spottet zu Sammy über „the cove's witch“ und ihren „apprentice“. Wahl: selbst einschreiten (sf_defend_rowan),
 //    Sammy Raum lassen (sf_defend_room) oder ihn bremsen (sf_defend_hushed). In den ersten beiden verteidigt Sammy Fiona
 //    mit der gewöhnlichen Stimme (sf_sammy_spoke); Fiona verteidigt jedenfalls den Mantel. Setzt sf_stage = 3.
@@ -46,6 +46,8 @@
 // Verträglichkeit: In Fionas Truth-or-Dare-Abend (anderer Strang) ist Sammy ihr ergebener Fan; das passt zu jeder Stufe
 // ab 1 (ab Stufe 2 sitzt er neben ihr statt zehn Schritte dahinter). Seine Notizbuch-Nummern (17, 31 …) sind frei gewählt.
 (function(world,scene){
+// Hat Rowan am Mixer gehört, wie Fiona Sammy beim Vornamen rief („Chin up, Sammy.“, bf_dance in 52b-mixer-dance.js, nur ohne Fiona-Date)?
+const SF_MIXER_SAMMY = (s)=>!!s.flags["bf_dance_done"] && !(STORY.romance && STORY.romance.route(s) === "fiona");
 scene("sf_shadow", {
   background: "quad",
   steps: [
@@ -101,10 +103,10 @@ scene("sf_shadow", {
         { say: "rowan", text: "\"Sammy. Have you got a crush on her?\"" },
         { say: "sammy", text: "\"No. No! It's not —\"" },
         { text: "He goes red, and then, slowly, he thinks about it, which is somehow more convincing than the red." },
-        { say: "sammy", text: "\"You know when somebody plays a card you didn't know you were allowed to play? You don't fancy them. You just want to know how.\"" },
+        { say: "sammy", text: "\"You know when somebody plays a card you didn't know you were allowed to play? You don't have a crush on them. You just want to know how.\"" },
         { say: "sammy", text: "\"She's the card.\"" },
         AFF("sammy", 1, "Asked me straight"),
-        NOTE("sammy", "Says he does not fancy Fiona: she is like a card he did not know he was allowed to play, and he wants to know how."),
+        NOTE("sammy", "Says he does not have a crush on Fiona: she is like a card he did not know he was allowed to play, and he wants to know how."),
         LEARN("sammy_x_admires_fiona")
       ] },
       { text: "\"Why her?\"", steps: [
@@ -232,7 +234,11 @@ scene("sf_lesson", {
     { say: "sammy", text: "\"Hello, Rowan.\" Ordinary voice, quite pink. \"Sorry. You don't have to.\"" },
     { say: "fiona", text: "\"He does now. He has sat down.\"" },
     { text: "You have, on the end of the step. Fiona folds her hands." },
-    { say: "fiona", text: "\"Mr Counts has been following me about since the Club Fair. At first I took him for a moth. Then he began to take notes. Moths do not take notes.\"" },
+    { when: (s)=>!!(STORY.romance && STORY.romance.route(s) === "fiona"), text: "She gives you no special look at all. After the mixer, from Fiona, in front of Sammy, that is very nearly a public announcement." },
+    { when: (s)=>!s.flags["sf_shadow_told"], say: "fiona", text: "\"Mr. Counts has been following me about since the Club Fair. At first I took him for a moth. Then he began to take notes. Moths do not take notes.\"" },
+    { when: (s)=>!!s.flags["sf_shadow_told"], say: "fiona", text: "\"You told me at the Club Fair what Mr. Counts wanted, Rowan Vance. I said I would attend to it myself. This is me, attending.\"" },
+    { when: (s)=>!!s.flags["sf_shadow_told"], say: "fiona", text: "\"He has since begun to take notes. Moths do not take notes.\"" },
+    { when: (s)=>!!s.flags["sf_shadow_went"], say: "fiona", text: "\"He opened, at the Fair, with the weather.\" Without looking at him. \"We are working outward from there.\"" },
     LEARN("sammy_x_imitates_fiona"),
     { say: "sammy", text: "\"I wasn't going to show anyone the notes.\"" },
     { say: "fiona", text: "\"You showed Maisie.\"" },
@@ -249,9 +255,10 @@ scene("sf_lesson", {
     { say: "sammy", text: "\"I don't. The Vessel's got somebody else's voice coming out of her.\" To the boards. \"Yours is all yours.\"" },
     TELL("fiona", "sammy_x_admires_fiona"),
     NOTE("sammy", "Prefers the real Fiona to the Empty Vessel: the card has somebody else's voice, and Fiona's is her own."),
-    { text: "Fiona does not answer that at once. The candle on the rail stands very straight." },
+    { when: (s)=>!s.flags["tod_fiona_secret"], text: "Fiona does not answer that at once. The candle on the rail stands very straight." },
+    { when: (s)=>!!s.flags["tod_fiona_secret"], text: "Fiona does not answer that at once. At her own fire she said that nobody ever asks after the princess. The candle on the rail stands very straight." },
     FEEL("fiona", "sammy", 1, "Prefers her own voice to the card"),
-    { say: "fiona", text: "\"…Lesson the first.\" A little lower than before. \"The pause. Deliver a line, Mr Counts. To the public.\"" },
+    { say: "fiona", text: "\"…Lesson the first.\" A little lower than before. \"The pause. Deliver a line, Mr. Counts. To the public.\"" },
     { text: "Sammy turns to you. He lowers his chin. He lowers his voice." },
     { say: "sammy", text: "\"Rowan… Vance. The night… is… long… and… it… remembers.\"" },
     { choice: [
@@ -297,7 +304,8 @@ scene("sf_lesson", {
         { text: "He does." }
       ] }
     ] },
-    { say: "fiona", text: "\"One does not light a candle to be seen lighting it. One lights it because it is going to be dark.\"" },
+    { when: (s)=>!KNOWS(s, "fiona_x_candle_philosophy"), say: "fiona", text: "\"One does not light a candle to be seen lighting it. One lights it because it is going to be dark.\"" },
+    { when: (s)=>KNOWS(s, "fiona_x_candle_philosophy"), text: "She gives Sammy the line about the candle that she once gave you, word for word, and does not look at you while she does it." },
     { say: "sammy", text: "\"It isn't dark.\"" },
     { say: "fiona", text: "\"It will be. That is the entire trick.\"" },
     NOTE("fiona", "Says one lights a candle not to be seen lighting it, but because it is going to be dark."),
@@ -312,7 +320,9 @@ scene("sf_lesson", {
     { say: "fiona", text: "\"Practice. And a good deal of water.\"" },
     { text: "There is a pause, which nobody has put there on purpose." },
     { say: "fiona", text: "\"Why me, Sammy?\"" },
-    { text: "It is the first time she has called him that. He hears it; you watch him hear it." },
+    { when: (s)=>!s.flags["tod_sammy_asked_fiona"] && !SF_MIXER_SAMMY(s), text: "It is the first time she has called him that. He hears it; you watch him hear it." },
+    { when: (s)=>!!s.flags["tod_sammy_asked_fiona"], text: "She called him that once before, at her own fire, after his question. It has not worn off. You watch him hear it." },
+    { when: (s)=>!s.flags["tod_sammy_asked_fiona"] && SF_MIXER_SAMMY(s), text: "She called him that at the mixer, too, in passing, about his coat. This time she is not passing. You watch him hear it." },
     FEEL("sammy", "fiona", 1, "Called him Sammy for the first time"),
     { say: "sammy", text: "\"Because when you walk into a room it goes quiet.\" Not the low voice. \"When I walk into a room it just — carries on. Like nobody's come in.\"" },
     NOTE("sammy", "Says that when he walks into a room it just carries on, as if nobody had come in."),
@@ -328,7 +338,8 @@ scene("sf_lesson", {
     { text: "Sammy turns to you. He gives you the brood first, chin down, one eye under the fringe. Then he lets it go, and looks glad." },
     { text: "It is a very good glad. It is sweet and lopsided and completely unrehearsed, and it has clearly been waiting in there for years." },
     { text: "Fiona laughs." },
-    { text: "It comes out a full octave up, light and quick: a different girl entirely. She claps a hand over it, clears her throat, and sits very straight." },
+    { when: (s)=>!s.flags["date_fiona_laugh"] && !s.flags["date_kiss_fiona"], text: "It comes out a full octave up, light and quick: the laugh from her fire at midnight. She claps a hand over it, clears her throat, and sits very straight." },
+    { when: (s)=>!!s.flags["date_fiona_laugh"] || !!s.flags["date_kiss_fiona"], text: "It comes out a full octave up, light and quick. She claps a hand over it, out of habit; then she looks at you, and takes the hand away again, slowly, and lets it finish." },
     NOTE("fiona", "When she really laughs, her voice jumps a full octave, and she clears her throat as if it had not happened."),
     WITNESS(["rowan", "sammy"], "fiona_6"),
     { choice: [
@@ -352,7 +363,7 @@ scene("sf_lesson", {
         { say: "fiona", text: "\"Maisie, I will haunt your soldering iron.\"" }
       ] }
     ] },
-    { say: "fiona", text: "\"That will do for this evening. Same time tomorrow, Mr Counts. Bring your own matches.\"" },
+    { say: "fiona", text: "\"That will do for this evening. Same time tomorrow, Mr. Counts. Bring your own matches.\"" },
     { say: "sammy", text: "\"Tomorrow.\" Low and slow, and he does not check whether it landed. Then, in the other voice, at the bottom of the steps: \"Thanks, Fiona. Night, Rowan.\"" },
     { text: "He walks off up the row with the coat swinging behind him. He has, for very nearly ten yards, forgotten it is on." },
     { flag: "sf_lesson_glad" },
@@ -391,7 +402,7 @@ scene("sf_defend", {
     { choice: [
       { text: "\"Nobody asked you, Pryce.\"", when: (s)=>!!s.flags["met_gideon"], hint: "Step in", steps: [
         { say: "rowan", text: "\"Nobody asked you, Pryce.\"" },
-        { say: "gideon", text: "\"Vance. Nobody ever does ask me, and yet I always seem to know.\"" },
+        { say: "gideon", text: "\"Mr. Vance. Nobody ever does ask me, and yet I always seem to know.\"" },
         { flag: "sf_defend_rowan" }
       ] },
       { text: "\"Nobody asked you.\"", when: (s)=>!s.flags["met_gideon"], hint: "Step in", steps: [
@@ -412,7 +423,7 @@ scene("sf_defend", {
     ] },
     { when: (s)=>!!s.flags["sf_defend_hushed"], jump: "fiona" },
     { text: "Sammy steps forward. It is not the brood, or the walk, or the stop. It is just a slight boy in a coat, stepping forward." },
-    { say: "sammy", text: "\"Don't.\" The ordinary voice: soft, northern, shaking. \"Don't talk about her like that.\"" },
+    { say: "sammy", text: "\"Don't.\" The ordinary voice: soft, flat-voweled, shaking. \"Don't talk about her like that.\"" },
     { say: "sammy", text: "\"She brought shortbread across the sea for people she'd never met. She sat on her porch every evening for a week and taught me to light a candle. She didn't have to.\"", when: (s)=>!!s.flags["sf_defend_room"] },
     Object.assign(WITNESS(["rowan", "gideon", "marit"], "fiona_x_shortbread"), { when: (s)=>!!s.flags["sf_defend_room"] }),
     { say: "sammy", text: "\"She's not a costume. She's the best person on the row. Nobody's ever —\" He stops. \"So don't.\"", when: (s)=>!!s.flags["sf_defend_room"] },
@@ -428,12 +439,12 @@ scene("sf_defend", {
     { text: "Fiona closes her parasol. It takes some time. Several people at the board stop looking for their names." },
     { say: "fiona", text: "\"The coat is worn on purpose, in twenty-nine degrees, by somebody who has decided what he is going to be. It is the bravest garment on this Quad.\"" },
     FEEL("sammy", "fiona", 1, "Defended his coat before the whole Quad"),
-    { say: "fiona", text: "\"And we are all going to the same place in the end, Mr Pryce.\" A pause, placed like a candle. \"Some of us are simply dressed for it.\"" },
+    { say: "fiona", text: "\"And we are all going to the same place in the end, Mr. Pryce.\" A pause, placed like a candle. \"Some of us are simply dressed for it.\"" },
     WITNESS(["rowan", "sammy", "gideon", "marit"], "fiona_habit"),
     { text: "The gloved boy's smile does not move." },
     { say: "gideon", alias: "Boy in white gloves", text: "\"How resourceful.\"" },
     LEARN("gideon_habit"),
-    { text: "He says it to Sammy, inclines his head to nobody in particular, and goes back up the Quad towards the Tower." },
+    { text: "He says it to Sammy, inclines his head to nobody in particular, and goes back up the Quad toward the Tower." },
     { when: (s)=>!!s.flags["met_marit"], show: "marit" },
     { when: (s)=>!!s.flags["met_marit"], text: "Behind the crowd Marit has climbed onto a bench, flame clips glinting, to get a better view." },
     { when: (s)=>!s.flags["met_marit"], show: "marit" },

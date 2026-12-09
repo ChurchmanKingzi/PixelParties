@@ -1,0 +1,130 @@
+{
+ "facts": {
+  "fiona_x_porch_supper": {
+   "who": "fiona",
+   "cat": "event",
+   "deep": false,
+   "text": "She gave Rowan supper on the porch of bungalow 4, with Maisie as 'the staff', a tea towel over one arm; a candle caught the tablecloth fringe and Maisie had it out at once."
+  },
+  "sunny_x_counts_freddie": {
+   "who": "sunny",
+   "cat": "relation",
+   "deep": false,
+   "text": "She has counted Freddie's dives since the ferry: every day before Mama's supper, in the Commons cove, out loud and rounded down."
+  },
+  "freddie_x_stays_down": {
+   "who": "freddie",
+   "cat": "relation",
+   "deep": false,
+   "text": "Every time Sunny counts her, she stays down a little longer; Sunny thinks it is to keep her interested. Whoever is wrong about the count says 'well swum' first."
+  },
+  "freddie_x_gull_card": {
+   "who": "freddie",
+   "cat": "event",
+   "deep": false,
+   "text": "She has drawn Sunny as a card: a gull that counts every Creature on the board, out loud, every turn. Cost: one whistle. Sunny objects."
+  }
+ },
+ "sources": [
+  {
+   "key": "fiona_x_porch_supper",
+   "scene": "fiona_porch_supper",
+   "file": "43c-freetime-duos.js",
+   "day": 18,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "nur mit Fiona-Route, Tag 18–23, 19:30–21:00, Veranda von Bungalow 4",
+   "note": "k68: Spielgestalter 9.12.2026, Maisie als engste Person der Partnerin (Bibel plot.HOSTS.fiona.victims)"
+  },
+  {
+   "key": "fiona_like_7",
+   "scene": "fiona_porch_supper",
+   "file": "43c-freetime-duos.js",
+   "day": 18,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option „Pull out the third chair for Maisie.“",
+   "note": "k68"
+  },
+  {
+   "key": "sunny_x_counts_freddie",
+   "scene": "sunfred_count",
+   "file": "43c-freetime-duos.js",
+   "day": 13,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Tag 13–19, 17:00–18:00, Commons-Bucht, met_sunny",
+   "note": "k68: Spielgestalter 9.12.2026, Freddie als engste Person der Partnerin (Bibel plot.HOSTS.sunny.victims)"
+  },
+  {
+   "key": "sunny_x_counts_freddie",
+   "scene": "sunny_cove",
+   "file": "42c-sunny-route.js",
+   "day": 21,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Sunny-Route, zweite Tauchstunde, wenn sunfred_count nicht gesehen",
+   "note": "k68"
+  },
+  {
+   "key": "freddie_x_stays_down",
+   "scene": "sunfred_count",
+   "file": "43c-freetime-duos.js",
+   "day": 13,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "ohne „Leave them to it.“",
+   "note": "k68"
+  },
+  {
+   "key": "freddie_like_1",
+   "scene": "sunfred_count",
+   "file": "43c-freetime-duos.js",
+   "day": 13,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option „Count her honestly, and say the number.“",
+   "note": "k68"
+  },
+  {
+   "key": "freddie_like_4",
+   "scene": "sunfred_count",
+   "file": "43c-freetime-duos.js",
+   "day": 13,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option „Go down with her.“",
+   "note": "k68"
+  },
+  {
+   "key": "freddie_1",
+   "scene": "sunfred_count",
+   "file": "43c-freetime-duos.js",
+   "day": 13,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "ohne „Leave them to it.“",
+   "note": "k68"
+  },
+  {
+   "key": "freddie_x_gull_card",
+   "scene": "sunfred_gull",
+   "file": "43c-freetime-duos.js",
+   "day": 21,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Tag 21–26, 17:00–18:00, nach sunfred_count",
+   "note": "k68"
+  },
+  {
+   "key": "freddie_like_6",
+   "scene": "sunfred_gull",
+   "file": "43c-freetime-duos.js",
+   "day": 21,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „What does the gull card do?“",
+   "note": "k68"
+  }
+ ]
+}

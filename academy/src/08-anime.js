@@ -169,8 +169,8 @@
       ["groan", `"Do NOT." Hedda, at volume. "That show is a crime against monsters. They have families. Probably."`, ["dungeon_meshi"]],
       ["catch", `"The Ohmu were RIGHT," Hedda says fiercely. "The insects were right the whole time. Nobody ever listens to Nausicaä."`, ["nausicaa"]]],
     tobias: [
-      ["catch", `"Joe." Tobias, quietly. "Ends on a white ash. Only thing I've ever called beautiful." He says nothing else.`, ["ashita_no_joe"]],
-      ["catch", `"Dempsey Roll," Tobias says, dry. "Looks good. Gets you knocked out in real life." A pause. "Still."`, ["hajime_no_ippo"]]],
+      ["catch", `"Joe." Tobias, quietly. "Ends on a white ash. Ain't nothing else I've ever called beautiful." He says nothing else.`, ["ashita_no_joe"]],
+      ["catch", `"Dempsey Roll," Tobias says, dry. "Looks dead good. Gets you knocked out in real life." A pause. "Still."`, ["hajime_no_ippo"]]],
     ed: [
       ["catch", `"Love and peace!" Ed, grinning, two fingers up. "Vash the Stampede, ma'am. Role model."`, ["trigun"]],
       ["fan", `"%S! Oh, I LOVE that one!" Ed leans right in. "Is there a map? There's always a map."`],

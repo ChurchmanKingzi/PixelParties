@@ -12,6 +12,11 @@
 //                        zur Hängebrücke; Rowan hält das Seil am Ankerbaum, ein Brett bricht. Viktor geht allein zum Ruinenfeld weiter.
 //                        Rückweg allein (Quad mit Tavita oder der lange Bogen), Rückkehr nach Mitternacht (Nachtregel: Zeitsprung,
 //                        Bungalow 7, sleep; am Morgen eine Zeile Müdigkeit, umb_tired). Wer um neun nicht kommt: umb_rope_stood_up.
+//                        Tavita auf dem Quad: freie Warnung (umb_tavita_free), Lüge (umb_lied_tavita; Folge: umb_field an der Loge,
+//                        umb_stargazing „Tell Tavita“), ehrlich (umb_tavita_wrote; Folge: umb_field), oder, wenn die freie Warnung
+//                        schon weg ist (Tour ort_free_used, Night Market nm_gate_warned), Tee mit Mama (umb_tavita_tea → umb_tea).
+//   umb_tea             Tag 11 (Do) 15:30–17:25 in den Commons: Tavita holt Rowan in Mamas Küche, eine Frage, keine Strafe.
+//                        Verpasst: Tag 12–14 morgens auf der Reihe die Kekse (umb_tea_done).
 //   Fallback (ohne Seil) umb_wrist: Viktor quert in der Nacht von Tag 8 allein und verstaucht sich das linke Handgelenk. Ab Tag 9
 //                        Flag umb_viktor_wrist (nachts gesetzt, siehe sleep-Einhängung unten); Tag 9–14 morgens in den Commons die Szene
 //                        mit dem verbundenen Arm („fell out of bed“) und der verlorenen Wette gegen Tomi (Tomi spielt nie selbst).
@@ -45,10 +50,10 @@
 //
 // Gelesene Flags anderer Szenen (nur gelesen): umb_fence_seen, umb_rattled (S06), umb_yearbook_seen, umb_yearbook_copied,
 //   umb_yearbook_exact (S07: Band exakt zurückgestellt), umb_courier_index (S07), umb_ferry_stub (S11), umb_ruins_night (S20),
-//   ort_free_used (Tour), ashdown_first_name (K18), talk_ashdown_field (Anmeldung, 93-talk-g7.js), talk_ed_expedition_yes.
+//   ort_free_used (Tour), nm_gate_warned (Night Market), ashdown_first_name (K18), talk_ashdown_field (Anmeldung, 93-talk-g7.js), talk_ed_expedition_yes.
 // Gesetzte Flags: umb_rope_yes, umb_rope_whatfor, umb_rope_closed, umb_rope_stood_up, umb_gorge_done, umb_gorge_late, umb_rope_held,
-//   umb_asked_once, umb_wants_more, umb_slack_ok, umb_tavita_free, umb_tavita_wrote, umb_tavita_tea, umb_lied_tavita, umb_viktor_wrist,
-//   umb_wrist_seen, umb_lamp_slip, umb_lamp_honest, umb_lamp_done, umb_ridge_said, umb_silas_rows (Silas rudert nach Gull Rock, S33), umb_locks_done, umb_lied_silas, umb_reached_ring, umb_owned_rattle, umb_covered_viktor,
+//   umb_asked_once, umb_wants_more, umb_slack_ok, umb_tavita_free, umb_tavita_wrote, umb_tavita_tea, umb_tea_done, umb_lied_tavita, umb_viktor_wrist,
+//   umb_wrist_seen, umb_lamp_slip, umb_lamp_honest, umb_lamp_done, umb_ridge_said, umb_silas_rows (Silas rudert nach Gull Rock, S33), umb_locks_done, umb_lied_silas (dazu umb_lied_silas_lock / umb_lied_silas_boy: welche Lüge; liest umb_door), umb_reached_ring, umb_owned_rattle, umb_covered_viktor,
 //   umb_covered_wrist, ashdown_first_name, umb_journal_invite, umb_second_walk, umb_walk_early, viktor_trust, viktor_journal_seen,
 //   viktor_cut_off (nur gelesen; gesetzt in anderen Fail-Ästen), umb_viktor_has_courier, umb_viktor_has_stub, umb_viktor_has_yearbook, umb_owes_secret, umb_journal_nudged,
 //   umb_journal_promise, umb_inquest_public, umb_inquest_private, umb_inquest_other, umb_inq (vars), umb_ashdown_hale, umb_field_done, umb_field_took,
@@ -110,7 +115,7 @@ const RETURN = (m) => ({ run: (s) => { if (m < 720 && s.minutes >= 720) s.day +=
 // Samstage, an denen Viktor abends in der Mulligan sitzt (S10 in 56-arc1-closed.js: Tag 6 18:00–18:30, Tag 13 und 20 18:00–21:30)
 const MULLIGAN = (s) => (s.day === 13 || s.day === 20) && s.minutes >= HM(17, 30) && s.minutes < HM(21, 45);
 const JDAY = (d) => (d === 13 || d === 20) ? d + 1 : d;   // Tagebuch nie an einem Mulligan-Samstag
-const TIRED = { run: (s) => { s.vars.umb_tired_day = s.day; }, _h: ["umb_tired"] };
+const TIRED = { run: (s) => { s.vars.umb_tired_day = s.day; s.vars.umb_tired_rope = 1; }, _h: ["umb_tired"] };
 const UMBRA_SEEN = (s) => !!(s.flags.umb_fence_seen || s.flags.umb_yearbook_seen || KNOWS(s, "baylee_x_roof_straight"));
 const HALE_KNOWN = (s) => !!(s.flags.umb_yearbook_seen || s.flags.viktor_journal_seen);
 
@@ -339,7 +344,8 @@ scene("umb_gorge", {
     { show: "tavita" },
     N("Halfway across the Quad a lantern swings round the fountain, and behind it, very large and in no hurry, comes [[tavita|the Head Proctor]] on his last round."),
     SAY("tavita", "\"Out late, bro?\" The lantern goes down to your boots and back up. \"That's not beach on those. That's trail.\""),
-    { when: (s) => !!(s.flags.ort_free_used || s.flags.umb_tavita_free), jump: "second" },
+    // Die freie Warnung ist schon weg: auf der Tour (ort_free_used), nach dem Night Market (nm_gate_warned: „I remember who has had theirs“)
+    { when: (s) => !!(s.flags.ort_free_used || s.flags.umb_tavita_free || s.flags.nm_gate_warned), jump: "second" },
     { choice: [
       OPT("\"Walking.\"", [
         SAY("tavita", "\"Walking.\" He considers it from every side, the way he considers everything, and finds it true as far as it goes."),
@@ -368,6 +374,52 @@ scene("umb_gorge", {
     RETURN(40), TIRED,
     { goto: "commons_room", travel: 0 },
     { scene: "sleep" }
+  ]
+});
+
+// Folge von S13, zweiter Abschnitt „second“: Tavitas Tee mit Mama am Donnerstag (Tag 11, vor Movie Night und vor der Dämmerung am
+// Wasserfall) in Mamas Küche; keine Strafe, nur die eine Frage. Verpasst: am Morgen danach eine Zeile auf der Reihe (Tag 12–14).
+scene("umb_tea", {
+  background: "@view",
+  steps: [
+    { flag: "umb_tea_done" },
+    { when: (s) => s.day > 11, jump: "missed" },
+    { show: "tavita" },
+    N("Thursday afternoon. [[tavita|The Head Proctor]] finds you with a paper bag held in both hands, the way you carry something that might break."),
+    SAY("tavita", "\"Thursday, bro.\" He lifts the bag an inch. \"Biscuits. Come on.\""),
+    { goto: "commons_kitchen", travel: 0 },
+    { bg: "commons_kitchen" },
+    { show: ["tavita", "odalys"] },
+    N("Mama's kitchen in the dead hour between lunch and supper: the radio low, forty plantains waiting on the board, three cups already out on the long table."),
+    SAY("odalys", "\"Sit.\" She pours before you have finished sitting. \"Tavita says there is a cup of tea. So. There is a cup of tea.\""),
+    N("Tavita lays the biscuits out on a saucer in a careful ring. Nobody takes one. It is, you realize, a great deal worse than a slip."),
+    SAY("tavita", "\"No slip. No list.\" He turns his cup a quarter turn. \"One question. Where were you, bro?\""),
+    { choice: [
+      OPT("\"Up the trail. I'm not saying who with.\"", [
+        SAY("tavita", "\"That's an answer.\" He nods slowly, as if it weighed about what he expected."),
+        SAY("odalys", "\"Who with, I don't ask.\" Her voice has gone quite soft. \"I ask: did you eat first?\""),
+        AFF("tavita", 1, "Answered straight at the tea")]),
+      OPT("\"Walking.\"", [
+        SAY("odalys", "\"Walking.\" Very soft. \"At midnight. In trail boots.\""),
+        SAY("tavita", "\"He's allowed to say walking, Mama.\" A pause. \"I'm allowed to hear it.\""),
+        AFF("odalys", -1, "Said 'walking' at my table")]),
+      { text: "Say nothing. Take a biscuit.", steps: [
+        N("You take a biscuit. It is still faintly warm."),
+        SAY("odalys", "\"You don't have to tell me.\" She sits down across from you. \"But you sit there until you want to.\""),
+        N("You sit. The radio gets through a whole bolero. Then she gets up, because the plantains will not peel themselves, and that is apparently enough.")] }
+    ] },
+    SAY("tavita", "\"That's the tea.\" He stands, and the bench creaks with relief. \"Nobody enjoyed it. Good. Next one, I write down.\""),
+    SAY("odalys", "\"Take the biscuits. Supper is at six. Be hungry.\""),
+    NOTE("tavita", "Kept his word after your second late night: a cup of tea with Mama on Thursday. No slip, one question. 'Next one, I write down.'"),
+    { time: 30 },
+    { end: true },
+    { label: "missed" },
+    { show: "tavita" },
+    N("In the morning Tavita finds you on the row and puts a paper bag in your hands. Four biscuits, a little soft now."),
+    SAY("tavita", "\"Thursday, bro. Mama kept the cups out till supper.\" He doesn't stay. \"She's not angry. She went quiet. That's worse.\""),
+    AFF("tavita", -1, "Missed the tea"), AFF("odalys", -1, "Missed my tea"),
+    NOTE("tavita", "Asked you to tea with Mama after your second late night. You didn't come; he brought you the biscuits anyway."),
+    { time: 3 }
   ]
 });
 
@@ -416,10 +468,14 @@ scene("umb_wrist", {
 // Am Morgen nach der Nacht: eine Zeile Müdigkeit (Nachtregel)
 scene("umb_tired", {
   steps: [
-    { run: (s) => { s.vars.umb_tired_day = 0; } },
-    { show: "nathan" },
-    SAY("nathan", "\"You look like a sock.\" Nathan, from the doorway, with real concern. \"A used one. Did you sleep on the BEACH?\""),
-    { think: "My hands still smell of rope. I'll be yawning in everything today." }
+    // Seilnacht (TIRED hier) oder eine andere späte Nacht (BACK in 58-arc1-inside.js: Ruinen, Spülküche, Geisterwache)
+    { run: (s) => { s.vars.umb_tired_day = 0; s.vars.umb_tired_x = s.vars.umb_tired_rope ? 1 : 0; s.vars.umb_tired_rope = 0; } },
+    { when: (s) => !!s.vars.umb_tired_x || s.day % 2 === 0, show: "nathan" },
+    { when: (s) => !!s.vars.umb_tired_x, say: "nathan", text: "\"You look like a sock.\" Nathan, from the doorway, with real concern. \"A used one. Did you sleep on the BEACH?\"" },
+    { when: (s) => !!s.vars.umb_tired_x, think: "My hands still smell of rope. I'll be yawning in everything today." },
+    { when: (s) => !s.vars.umb_tired_x && s.day % 2 === 0, say: "nathan", text: "\"You look like a sock.\" Nathan, from the top of a heap of blanket. \"A sock somebody WORE.\"" },
+    { when: (s) => !s.vars.umb_tired_x && s.day % 2 === 1, text: "Baylee puts a mug of coffee on your trunk without a word. Then, after some thought, a second one beside it." },
+    { when: (s) => !s.vars.umb_tired_x, think: "An hour and a bit of sleep. It feels like less, and it is going to feel like less all day." }
   ]
 });
 
@@ -480,10 +536,10 @@ scene("umb_lamp", {
     { jump: "log" },
     { label: "honest" },
     ME("\"All of it. The back too.\""),
-    SAY("silas", "\"Aye. I saw the rainbow.\" A nod, small and final. \"That'll hold.\""),
+    SAY("silas", "\"Yes. I saw the rainbow.\" A nod, small and final. \"That'll hold.\""),
     AFF("silas", 1, "Did the job without being checked"),
     { label: "log" },
-    N("While he sees to the stove you look along the shelf of logbooks: sixty years of weather, ships and wrecks in the same square hand. One spine is more worn than all the others."),
+    N("While he sees to the stove you look along the shelf of logbooks: forty-odd years of weather, ships and wrecks in the same square hand. One spine is more worn than all the others."),
     { choice: [
       { text: "Ask before you touch it.", steps: [
         ME("\"May I?\""),
@@ -493,7 +549,7 @@ scene("umb_lamp", {
         N("You take it down. He hears it come off the shelf; you can tell by his back. He lets you.")] }
     ] },
     N("Most of a page is weather. Then, in the same careful hand: Took off one man, N shore, eleven weeks ashore by his count. Would not let go of a sack of notebooks. Did not charge him."),
-    N("On the wall over the shelf hangs a photograph: a boy of thirteen at the oars of a small boat, and in the stern a much thinner man wrapped in a blanket, with a shock of dark hair and round glasses."),
+    N("On the wall over the shelf hangs a photograph: a boy of thirteen at the oars of a small boat, and in the stern a much thinner man wrapped in a blanket, with a shock of dark hair and heavy, bushy eyebrows."),
     LEARN("silas_x_log_north_shore"),
     { choice: [
       OPT("\"Is that you, at the oars?\"", [
@@ -550,11 +606,11 @@ scene("umb_locks", {
     { when: F("umb_rattled"), say: "silas", text: "\"Somebody had their hands on this gate a while back.\" Oil, wipe. \"Rattled it. Not my business.\"" },
     { when: F("umb_rattled"), choice: [
       OPT("\"That was me.\"", [
-        SAY("silas", "\"Aye.\" As if he'd known all along, which he probably had. \"Don't.\""),
+        SAY("silas", "\"Mm.\" As if he'd known all along, which he probably had. \"Don't.\""),
         { flag: "umb_owned_rattle" }, AFF("silas", 1, "Owned up to the padlock")]),
       OPT("\"Not me.\"", [
         N("He stops oiling for exactly as long as it takes to hear it. Then he goes on."),
-        { flag: "umb_lied_silas" }, AFF("silas", -1, "Lied about the padlock")]),
+        { flag: "umb_lied_silas" }, { flag: "umb_lied_silas_lock" }, AFF("silas", -1, "Lied about the padlock")]),
       { text: "Say nothing.", steps: [N("You say nothing. Oil, wipe. He doesn't ask twice.")] }
     ] },
     SAY("silas", "\"The boy in five.\" Oil, wipe, not looking up. \"With the rope. You go out with him?\""),
@@ -564,7 +620,7 @@ scene("umb_locks", {
         N("He hears it. You can see him hear it: the oil can stops, and then goes on, and he says nothing at all for a long time."),
         N("The chain shines. Somewhere down the ridge a bird says one thing over and over."),
         SAY("silas", "\"Tell him the north ridge is rotten after dark.\""),
-        { flag: "umb_ridge_said" }, { flag: "umb_lied_silas" }, AFF("silas", -1, "Lied about the boy")])
+        { flag: "umb_ridge_said" }, { flag: "umb_lied_silas" }, { flag: "umb_lied_silas_boy" }, AFF("silas", -1, "Lied about the boy")])
     ] },
     { when: NF("umb_rope_held"), choice: [
       OPT("\"No.\"", [SAY("silas", "\"Mm.\" It is true, and he seems to know it is.")]),
@@ -997,6 +1053,11 @@ scene("umb_field", {
     { when: WRIST, text: "His left wrist is still strapped. She looks at it, once, when she thinks nobody sees, and then very hard at her clipboard." },
     LEARN("ashdown_8"),
     MET("viktor", "Viktor Hale"),
+    // Tavita an der Pförtnerloge, wenn er Rowan nach der Hängebrücke etwas aufgeschrieben hat oder belogen wurde (S13)
+    { when: OR(F("umb_tavita_wrote"), F("umb_lied_tavita")), show: "tavita" },
+    { when: OR(F("umb_tavita_wrote"), F("umb_lied_tavita")), text: "Under the arch [[tavita|the Head Proctor]] leans out of the porter's lodge with the sign-out book and ticks the section through, one name at a time." },
+    WH(F("umb_tavita_wrote"), SAY("tavita", "\"Bridge, bro?\" He checks the sky, then your boots. \"Daylight. Good. You're on my list as a daylight man now.\"")),
+    WH(AND(F("umb_lied_tavita"), NF("umb_tavita_wrote")), SAY("tavita", "\"Trail again, bro.\" He ticks your name. \"The sea's the other way.\" That is all he says.")),
     { bg: "jungle_trail" },
     { time: 70 },
     N("Up the jungle trail in single file, Professor Ashdown at the front setting a pace that is brisk without being a race. Felix asks Viktor what color the trail is. Viktor says brown. Felix says it isn't, and they argue about it amicably for a kilometer."),
@@ -1155,6 +1216,10 @@ W.events.push(
   { id: "umb_gorge", scene: "umb_gorge", day: 8, from: "20:40", to: "21:45",
     when: (s) => !!s.flags.umb_rope_yes && !s.flags.umb_gorge_done && CUT(s) },
   // Morgen nach einer langen Nacht: eine Zeile (Nachtregel)
+  // Folge von S13: Tavitas Tee mit Mama (Donnerstag, Tag 11), verpasst: am Morgen danach
+  { id: "umb_tea", scene: "umb_tea", day: 11, from: "15:30", to: "17:25", when: (s) => !!s.flags.umb_tavita_tea && !s.flags.umb_tea_done && INC(s) },
+  { id: "umb_tea_missed", scene: "umb_tea", from: "07:00", to: "11:00",
+    when: (s) => s.day >= 12 && s.day <= 14 && !!s.flags.umb_tavita_tea && !s.flags.umb_tea_done && INC(s) },
   { id: "umb_tired", scene: "umb_tired", once: false, from: "07:00", to: "10:00", when: (s) => V(s, "umb_tired_day") === s.day && INC(s) },
   // Fallback ohne Seil: der verbundene Arm (Tag 9–14, morgens in den Commons)
   { id: "umb_wrist", scene: "umb_wrist", from: "07:00", to: "11:00",

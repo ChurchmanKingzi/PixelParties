@@ -8,7 +8,7 @@ scene("ferry_maisie", {
   steps: [
     { when: (s)=>!!s.flags["met_maisie"], jump: "again" },
     { text: "The port side is a narrow walkway under the lifeboats, out of the worst of the wind. Halfway along it a girl in oil-stained overalls is standing on an upturned bucket with her arm up to the elbow in a bulkhead lamp." },
-    { text: "The lamp's wire cage hangs open. A black jacket is knotted round her waist by the sleeves, and a pair of welding goggles is holding back a great deal of copper-brown hair." },
+    { text: "The lamp's wire cage hangs open. A black jacket hangs open over her overalls, sleeves shoved right up, and a pair of welding goggles is holding back a great deal of copper-brown hair." },
     { text: "The lamp is on, in broad daylight. It is also ticking." },
     LEARN("maisie_2"),
     { say: "maisie", alias: "Girl in welding goggles", text: "\"Flickering since the harbour, this. Broad daylight, sun out, and it's sat there going tick, tick, tick like it wants a word with somebody.\"" },
@@ -42,7 +42,7 @@ scene("ferry_maisie", {
     ] },
     { say: "maisie", alias: "Girl in welding goggles", text: "\"Hold that a sec.\" Two screws and a washer land in your palm, warm from hers. \"Don't drop 'em. The sea's had enough off me today, it had my good pencil at the gangway.\"" },
     LEARN("maisie_habit"),
-    { say: "maisie", alias: "Girl in welding goggles", text: "\"Maisie Voltage. Table tech — black jacket, when I've got it on.\" She nods down at the knotted sleeves, then at you. \"And you've not got one at all.\"" },
+    { say: "maisie", alias: "Girl in welding goggles", text: "\"Maisie Voltage. Table tech — black jacket, oil and all.\" She tugs at an oily lapel, then nods at you. \"And you've not got one at all.\"" },
     LEARN("maisie_x_table_tech"),
     TELL("maisie", "rowan_x_no_jacket"),
     MET("maisie", "Maisie Voltage"),
@@ -257,7 +257,7 @@ scene("ferry_fiona", {
   steps: [
     { when: (s)=>!!s.flags["met_fiona"], jump: "again" },
     { text: "At the stern end of the port walkway, in the deepest shade a lifeboat can throw, a girl in black lace is sitting very straight on a life-jacket locker under a black parasol." },
-    { text: "Black lipstick. Black hair, dead straight to the waist. A red jacket whose gray collar is pinned with a small silver coffin. A leather-bound book lies shut in her lap." },
+    { text: "Black lipstick. Blue-black hair, dead straight to the waist. A red jacket whose gray collar is pinned with a small silver coffin. A leather-bound book lies shut in her lap." },
     { text: "On the locker beside her stands a little storm lantern with its door open. She strikes a match. The wind takes it. She lays it down next to six others, in a row." },
     { say: "fiona", alias: "Girl in black lace", text: "\"Seven.\" Low, slow, each syllable set down with care. \"The sea does not care for atmosphere.\"" },
     LEARN("fiona_1"),
@@ -1048,13 +1048,13 @@ scene("chat_sammy_ferry", {
       ] },
       { text: "\"Do you know the two on the benches behind us?\"", when: (s)=>!s.flags["chat_sammy_ferry_3"], steps: [
         { when: (s)=>!s.flags["met_tobias"] && !s.flags["met_dmitri"], show: ["tobias", "dmitri"] },
-        { when: (s)=>!s.flags["met_tobias"] && !s.flags["met_dmitri"], text: "On the middle bench a black-haired boy with a broken nose is sitting with his hands in his pockets. On the bench nearest the bow somebody long is laid out flat under a gray blanket." },
+        { when: (s)=>!s.flags["met_tobias"] && !s.flags["met_dmitri"], text: "On the middle bench a black-haired boy with a broken nose is sitting with his hands in his pockets. On the bench nearest the bow somebody long is laid out flat under a striped blanket." },
         { when: (s)=>!!s.flags["met_tobias"] && !s.flags["met_dmitri"], show: ["tobias", "dmitri"] },
-        { when: (s)=>!!s.flags["met_tobias"] && !s.flags["met_dmitri"], text: "On the middle bench Tobias is sitting with his hands in his pockets. On the bench nearest the bow somebody long is laid out flat under a gray blanket." },
+        { when: (s)=>!!s.flags["met_tobias"] && !s.flags["met_dmitri"], text: "On the middle bench Tobias is sitting with his hands in his pockets. On the bench nearest the bow somebody long is laid out flat under a striped blanket." },
         { when: (s)=>!s.flags["met_tobias"] && !!s.flags["met_dmitri"], show: ["tobias", "dmitri"] },
-        { when: (s)=>!s.flags["met_tobias"] && !!s.flags["met_dmitri"], text: "On the middle bench a black-haired boy with a broken nose is sitting with his hands in his pockets. On the bench nearest the bow Dmitri is laid out flat under his gray blanket." },
+        { when: (s)=>!s.flags["met_tobias"] && !!s.flags["met_dmitri"], text: "On the middle bench a black-haired boy with a broken nose is sitting with his hands in his pockets. On the bench nearest the bow Dmitri is laid out flat under his striped blanket." },
         { when: (s)=>!!s.flags["met_tobias"] && !!s.flags["met_dmitri"], show: ["tobias", "dmitri"] },
-        { when: (s)=>!!s.flags["met_tobias"] && !!s.flags["met_dmitri"], text: "On the middle bench Tobias is sitting with his hands in his pockets. On the bench nearest the bow Dmitri is laid out flat under his gray blanket." },
+        { when: (s)=>!!s.flags["met_tobias"] && !!s.flags["met_dmitri"], text: "On the middle bench Tobias is sitting with his hands in his pockets. On the bench nearest the bow Dmitri is laid out flat under his striped blanket." },
         { say: "rowan", text: "\"Do you know the two on the benches behind us?\"" },
         { say: "sammy", text: "\"No. The one with the nose looked at me when I came up the steps, and I checked my pockets. I don't know why. Then he looked at the coat and he didn't laugh.\"" },
         LEARN("tobias_1"),
@@ -1351,7 +1351,7 @@ scene("chat_tobias_ferry", {
 scene("ferry_dmitri", {
   steps: [
     { when: (s)=>!!s.flags["met_dmitri"], jump: "again" },
-    { text: "The bench nearest the bow has been taken whole. A long, loose-limbed boy is laid out along it under a gray blanket, a beanie pulled down to his eyebrows, dark stubble, one hand trailing on the deck beside a dented steel thermos." },
+    { text: "The bench nearest the bow has been taken whole. A long, loose-limbed boy is laid out along it under a cream blanket striped with purple, a beanie pulled down to his eyebrows, dark stubble, one hand trailing on the deck beside a dented steel thermos." },
     { text: "His eyes are open. He is looking at the sky, or through it." },
     { choice: [
       { text: "\"Morning.\"", steps: [
@@ -1966,7 +1966,7 @@ scene("row_b6", {
     { label: "tobias_done" },
     { when: (s)=>!s.flags["met_dmitri"], jump: "dmitri_new" },
     { show: "dmitri" },
-    { text: "In the hammock, under a gray blanket, Dmitri has one eye open." },
+    { text: "In the hammock, under a striped blanket, Dmitri has one eye open." },
     { when: (s)=>!!s.flags["dmitri_ferry_met"], say: "dmitri", text: (s)=>"\"Rowan Vance. You find me horizontal again. They tell me it is " + (s.minutes < 720 ? "nearly noon" : "afternoon now") + ", which is apparently worse.\"" },
     { when: (s)=>!!s.flags["dmitri_ferry_tea"], say: "dmitri", text: "\"I have not forgotten the tea. You are owed a fresh one. I pay my debts at midnight.\"" },
     { when: (s)=>!s.flags["dmitri_ferry_met"], say: "dmitri", text: "\"…Rowan. You find me horizontal. I am keeping my strength.\"" },

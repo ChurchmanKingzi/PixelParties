@@ -20,7 +20,7 @@
 // Musik und Wetter überlagern). Die Uhr tickt nicht hörbar: der einzige passende Klang in public/sounds (doom_tick) ist ein
 // 0,6 s langer, tonaler Schlag — im Sekundentakt neben jeder Wanduhr würde er stören.
 // Anker: [dx, up] relativ zum Fußpunkt des Objekts (o[1], o[2]) — der ist in allen Tageszeit-Blättern derselbe, auch wenn der
-// Schatten das Sprite verbreitert. Gemessen an objects.png.
+// Schatten das Sprite verbreitert. Gemessen am Nachmittagsblatt.
 (function () {
   'use strict';
   const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -74,8 +74,10 @@
     i_fire: [['hearth', 0, 16]], i_fire_se: [['hearth', 1, 25, 5]], i_fire_sw: [['hearth', -2, 25, 5]],
     i_tub: [['bath', -1, 18, 22, 4]], i_tub_n: [['bath', -1, 18, 20, 4]], i_tub_e: [['bath', 0, 27, 5, 20]], i_tub_w: [['bath', -1, 28, 5, 22]],
     i_tub_ne: [['bath', 0, 27, 14, 12]], i_tub_nw: [['bath', 0, 27, 14, 12]], i_tub_se: [['bath', 0, 27, 14, 12]], i_tub_sw: [['bath', -1, 27, 14, 12]],
-    // Öfen und Räucherschrank der Inselerweiterung (Rohrmündung oben, gemessen an objects.png)
-    i_stovex_red: [['pipe', -1, 30]], i_stovex_slate: [['pipe', -1, 30]], i_stovex_white: [['pipe', -1, 30]], i_xpotbelly: [['pipe', 0, 30]], i_xsmoker: [['pipe', 0, 11, 14]]
+    // Öfen und Räucherschrank der Inselerweiterung (Rohrmündung oben, gemessen am Nachmittagsblatt)
+    i_stovex_red: [['pipe', -1, 30]], i_stovex_slate: [['pipe', -1, 30]], i_stovex_white: [['pipe', -1, 30]], i_xpotbelly: [['pipe', 0, 30]], i_xsmoker: [['pipe', 0, 11, 14]],
+    // Möbel in Figurengröße (w6_home): Ofenrohr und Wannendampf, gemessen am Nachmittagsblatt
+    i_ystove2: [['pipe', 6, 55]], i_ypotbelly: [['pipe', -1, 57]], i_ytub: [['bath', 0, 22, 32, 4]], i_ytub2: [['bath', 0, 22, 32, 4]], i_ytub2_n: [['bath', 0, 22, 32, 4]]
   };
   // Schornsteine: Mitte der Kaminöffnung (automatisch gesucht: dunkles Feld in der grauen Kaminkappe), alle acht Richtungen
   'b_bar:27,108;b_bar_e:-8,163;b_bar_n:-29,96;b_bar_ne:-26,147;b_bar_nw:-15,108;b_bar_se:14,159;b_bar_sw:24,119;b_bar_w:7,107;b_cafeteria:51,108;b_cafeteria_e:-8,211;b_cafeteria_n:-53,96;b_cafeteria_ne:-43,181;b_cafeteria_nw:-32,108;b_cafeteria_se:31,193;b_cafeteria_sw:41,119;b_cafeteria_w:7,107;b_cottage:11,106;b_cottage_e:-8,129;b_cottage_n:-13,94;b_cottage_ne:-15,122;b_cottage_nw:-4,106;b_cottage_se:3,134;b_cottage_sw:13,116;b_cottage_w:7,105;b_inn:43,138;b_inn_e:-8,225;b_inn_n:-45,126;b_inn_ne:-37,200;b_inn_nw:-26,138;b_inn_se:25,211;b_inn_sw:36,148;b_inn_w:7,137;b_kitchen:28,110;b_kitchen_e:-8,165;b_kitchen_n:-28,98;b_kitchen_ne:-25,149;b_kitchen_nw:-15,110;b_kitchen_se:14,161;b_kitchen_sw:25,121;b_kitchen_w:7,109;b_spa:27,108;b_spa_e:-8,163;b_spa_n:-29,96;b_spa_ne:-26,147;b_spa_nw:-15,108;b_spa_se:14,159;b_spa_sw:24,119;b_spa_w:7,107;b_umbra:52,168;b_umbra_e:-8,271;b_umbra_n:-52,156;b_umbra_ne:-42,241;b_umbra_nw:-32,168;b_umbra_se:31,253;b_umbra_sw:42,179;b_umbra_w:7,167;b_workshop:28,112;b_workshop_e:-8,165;b_workshop_n:-28,98;b_workshop_ne:-25,149;b_workshop_nw:-15,110;b_workshop_se:14,161;b_workshop_sw:25,121;b_workshop_w:7,109;house0:11,106;house0_e:-8,129;house0_n:-13,94;house0_ne:-15,122;house0_nw:-4,106;house0_se:3,134;house0_sw:13,116;house0_w:7,105;house2:11,106;house2_e:-8,129;house2_n:-13,94;house2_ne:-15,122;house2_nw:-4,106;house2_se:3,134;house2_sw:13,116;house2_w:7,105;house4:11,106;house4_e:-8,129;house4_n:-13,94;house4_ne:-15,122;house4_nw:-4,106;house4_se:3,134;house4_sw:13,116;house4_w:7,105;works:81,182;works_e:-17,328;works_n:-83,150;works_ne:-70,282;works_nw:-47,167;works_se:46,306;works_sw:69,189;works_w:15,164'.split(';').forEach((e) => { const [n, v] = e.split(':'), [dx, up] = v.split(',').map(Number); EMIT[n] = [[n.indexOf('works') === 0 ? 'stack' : 'chimney', dx, up]]; });
@@ -410,9 +412,9 @@
   //     glitzern auf; der Rand (jeder Pixel mit einem Nachbarn außerhalb des Wassers) bleibt, wie er gemalt ist.
   // 12 Bilder/s fürs Feuer, 8 fürs Wasser; reine Funktion der Zeit; ganze Pixel, nur Farben aus dem Sprite und seiner Reihe.
   const PX_OPEN = /^(bonfire|torch|i_torch|i_brazier|i_fire|i_candles|i_xcandelabra|i_xforge)/;
-  const PX_BOX = /^(i_stove|i_xkachel|i_xpotbelly|i_xsmoker)/;
+  const PX_BOX = /^(i_stove|i_ystove|i_xkachel|i_ykachel|i_xpotbelly|i_ypotbelly|i_xsmoker)/;
   const PX_GLOW = /^(i_xlantern|st_gaslamp)/;
-  const PX_WATER = /^(trough|pump|well$|i_tub|i_xtub|i_sink|i_xwashstand|i_xaquarium|i_xfont|i_xwaterbarrel|spring)/;
+  const PX_WATER = /^(trough|pump|well$|i_tub|i_xtub|i_ytub|i_sink|i_ysink|i_ywashstand|i_xwashstand|i_xaquarium|i_xfont|i_xwaterbarrel|spring)/;
   const pxKind = (n) => PX_OPEN.test(n) ? 'open' : PX_BOX.test(n) ? 'box' : PX_GLOW.test(n) ? 'glow' : PX_WATER.test(n) ? 'water' : null;
   // Glut einer offenen Feuerstelle ohne eigene Quelle: Funken über der Flamme (Mitte und Breite der Maske)
   const PX_EMBER = /^(i_firex|i_xforge)/;
@@ -497,10 +499,12 @@
     }
   }
 
+  const HOOKS = [];
   // ───────── Anbindung an die Engine ─────────
   // create({ D, T, minutes }) → { enter(A), obj(g, o, m, img, cam, time, tone, windy), flat(…), over(…) }
   function create(o) {
-    const D = o.D, T = o.T || 16, DAY = o.day || null, minutes = o.minutes || (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); });
+    // day: (Sprite-Nummer) => das Nachmittagsblatt dieses Sprites oder null, solange es noch lädt (oder ein Bild für alle)
+    const D = o.D, T = o.T || 16, DAY = o.day || null, dayOf = typeof DAY === 'function' ? DAY : () => DAY, minutes = o.minutes || (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); });
     // Warmes Becken: die drei Kacheln spring0…2 sind drei Fassungen desselben Schimmers; die Karten legen nur die erste.
     // Als Bildfolge der Engine (wie der Wasserfall) eingetragen, steht die Wasserfläche unter dem Dampf nicht mehr still.
     { const q = D.decoIdx || {}, a = q.spring0; if (a != null && q.spring1 === a + 1 && q.spring2 === a + 2 && D.anim && !D.anim[a]) D.anim[a] = 3; }
@@ -508,11 +512,12 @@
     const overOf = [];                                 // je Sprite-Index: Quellen, die über allem liegen
     function look(i) {
       if (fxOf[i] !== undefined) return fxOf[i];
-      const n = D.names[i], m = D.ometa[i], sm = D.smoke && D.smoke[n], e = EMIT[n] || (sm ? [['chimney', sm[0], sm[1]]] : []), own = [], over = [];   // D.smoke: Kamine der neueren Häuser, vom Kartengenerator am Sprite vermessen
+      const n = D.names[i], m = D.ometa[i], sm = D.smoke && D.smoke[n], e = sm ? (EMIT[n] || []).filter(q => q[0] !== 'chimney').concat([['chimney', sm[0], sm[1]]]) : (EMIT[n] || []), own = [], over = [];   // D.smoke: Kamine, vom Kartengenerator am Sprite vermessen (gilt vor der Tabelle oben: die Häuser wurden tiefer, ihre Kamine sind gewandert)
       for (const q of e) (KIND[q[0]].over || (m && m[6]) ? over : own).push(q);
       overOf[i] = over.length ? over : null;
       const pk = DAY && D.fxCols ? pxKind(n) : null;
-      return (fxOf[i] = CLOCK[n] || POLE[n] || own.length || n === 'fountain' || pk ? { clock: CLOCK[n] || null, pole: POLE[n] || null, own, fount: n === 'fountain', pk, i, ember: pk === 'open' && !EMIT[n] && PX_EMBER.test(n) } : null);
+      let hook = null; for (const h of HOOKS) { hook = h(D, n); if (hook) break; }   // eigene Zeichner je Sprite (z. B. arena-board.js)
+      return (fxOf[i] = CLOCK[n] || POLE[n] || own.length || n === 'fountain' || pk || hook ? { hook, clock: CLOCK[n] || null, pole: POLE[n] || null, own, fount: n === 'fountain', pk, i, ember: pk === 'open' && !EMIT[n] && PX_EMBER.test(n) } : null);
     }
     let cur = null;                                    // die Karte, auf der wir stehen: { over: [[x, y, Quelle, seed]], wake }
     function enter(A) {
@@ -556,7 +561,8 @@
     const masks = [], tonesOf = new WeakMap();
     function drawPx(g, fx, m, img, bx, by, time, seed, tone, windy) {
       let M = masks[fx.i];
-      if (M === undefined) { try { M = pxMask(D, DAY, fx.i, fx.pk); } catch (e) { M = null; } masks[fx.i] = M; }
+      if (M === undefined) { const day = dayOf(fx.i); if (!day) return;   // das Tagblatt lädt noch: so lange steht das Ding still
+        try { M = pxMask(D, day, fx.i, fx.pk); } catch (e) { M = null; } masks[fx.i] = M; }
       if (!M) return;
       if (fx.pk === 'water') {
         let per = tonesOf.get(img); if (!per) tonesOf.set(img, (per = new Map()));
@@ -574,10 +580,11 @@
       obj(g, ob, m, img, cam, time, tone, windy) {
         const fx = look(ob[0]); if (!fx) return;
         const bx = ob[1] - cam.x, by = ob[2] - cam.y;
+        if (fx.hook) fx.hook(g, ob, m, bx - m[8], by - m[3], time, tone);   // linke obere Ecke des Sprites auf der Leinwand
         if (fx.fount) drawFountain(g, bx, by, time, tone, (ob[1] * 7 + ob[2]) % 40);
         if (fx.clock) drawClock(g, fx.clock, img, m[0] + m[8], m[1] + m[3], bx, by, minutes(), time);
         if (fx.pole) drawPole(g, fx.pole, m, img, bx, by, time);
-        if (fx.pk && !m[11]) drawPx(g, fx, m, img, bx, by, time, ob[1] * 31 + ob[2] * 17 + 3, tone, windy);
+        if (fx.pk && (m[11] == null || typeof m[11] === 'number')) drawPx(g, fx, m, img, bx, by, time, ob[1] * 31 + ob[2] * 17 + 3, tone, windy);
         for (const q of fx.own) emit(g, bx + q[1], by - q[2], q, ob[1] * 31 + ob[2] * 17 + 3, time, tone, windy);
       },
       // nach den flachen Dingen, vor den Figuren: Kielwasser
@@ -597,5 +604,7 @@
       }
     };
   }
-  window.ppMapAnim = { create, KIND, EMIT, CLOCK, emit };
+  // hook(fn): fn(D, Spritename) → Zeichner (g, ob, m, links, oben, time, tone) oder null; er läuft direkt nach dem Sprite, also in
+  // dessen Tiefenordnung, auch im Kartenbild für Gesprächs-Hintergründe. Vor dem Start der Karte anmelden (Skript nach diesem laden).
+  window.ppMapAnim = { create, KIND, EMIT, CLOCK, emit, hook: (fn) => { HOOKS.push(fn); } };
 })();

@@ -107,20 +107,20 @@ scene("row_mama", {
     { text: "Mama Odalys is stirring a pot that could comfortably contain a person." },
     {
       choice: [
-        { text: "\"How long have you been running this kitchen, Mrs Fuentes?\"", goto: "opt_2" },
+        { text: "\"How long have you been running this kitchen, Mrs. Fuentes?\"", goto: "opt_2" },
         { text: "\"Can I help? I'm no cook, but I can wash anything you hand me.\"", goto: "opt_3" },
         { text: "\"Who is on the row? I'd like to know whose bungalow is whose.\"", goto: "opt_4" }
       ]
     },
     { jump: "choiceend_1" },
     { label: "opt_2" },
-    { say: "rowan", text: "\"How long have you been running this kitchen, Mrs Fuentes?\"" },
+    { say: "rowan", text: "\"How long have you been running this kitchen, Mrs. Fuentes?\"" },
     { say: "odalys", text: "\"Twelve years with this stove. The left burner and I are not on speaking terms.\"" },
     LEARN("odalys_5"),
     { text: "She says it with great affection." },
     {
       say: "odalys",
-      text: "\"Before that, the coast-road kitchens. Before that, the old country, but I do not talk about that before supper.\""
+      text: "\"Before that, twenty years at a lunch counter across the water. Hot city, loud kitchen. Before that, the old country, but I do not talk about that before supper.\""
     },
     LEARN("odalys_x_coast_kitchens", "odalys_x_old_country"),
     {
@@ -152,7 +152,7 @@ scene("row_mama", {
     { say: "rowan", text: "\"Who is on the row? I'd like to know whose bungalow is whose.\"" },
     {
       say: "odalys",
-      text: "\"Eighteen. Six bungalows' worth. Every one of them mine.\" A heavy, fond pause. \"Do not let the loud one tell you he is the most trouble. He is the most noise. It is different.\""
+      text: "\"Eighteen. Eight roofs' worth. Every one of them mine.\" A heavy, fond pause. \"Do not let the loud one tell you he is the most trouble. He is the most noise. It is different.\""
     },
     LEARN("odalys_x_loud_one", "odalys_5"),
     { jump: "choiceend_1" },
@@ -165,7 +165,7 @@ scene("room_unpack", {
   steps: [
     { text: "You unpack the duffel, slowly, on the thin mattress. It is a short job. There is not much in it." },
     {
-      text: "A rain jacket, which you are wearing. A second pair of jeans. Three T-shirts, one of which says LAUNDRY KING in Aunt Dee's hand-painted iron-on letters."
+      text: "The old rain jacket, still on under the new red one until now. You peel it off and hang it on the hook behind the door. A second pair of jeans. Three T-shirts, one of which says LAUNDRY KING in Aunt Dee's hand-painted iron-on letters."
     },
     { text: "One good shirt, folded in tissue. A wire-bound notebook in which you have, over four years, kept a handwritten record of every deck you have faced on the ladder." },
     { text: "The cracked phone, face-down, wrapped in a sock. And, at the bottom, tied with a ribbon, a small plastic tub of cinnamon sweets from Aunt Dee, which she must have slipped in when you were not looking." },
@@ -225,288 +225,6 @@ scene("room_letter", {
   ]
 });
 
-scene("row_b2", {
-  steps: [
-    { when: (s)=>!(!!s.flags["met_hedda"]), jump: "next_2" },
-    { text: "The porch of bungalow 2 is still a small war zone, and nobody minds you coming back." },
-    { scene: "chat_row_b2" },
-    { time: 10 },
-    { end: true },
-    { label: "next_2" },
-    { label: "end_1" },
-    {
-      text: "The porch of bungalow 2 is a small war zone. Banners. A megaphone on the rail. A pot of lavender. A ceramic bowl of water for gulls. A tall girl with an ice-blonde braid is lying flat on her back across two chairs with a book on her face. A tiny green-haired girl with flowers in her hair is painting a banner in great red letters. And a honey-blonde girl in a yellow-and-black striped shirt is talking to a bee on the end of her finger."
-    },
-    { say: "hedda", alias: "???", text: "\"You! Are you for the sausage or against the sausage?\"" },
-    { say: "rowan", text: "\"I — what sausage?\"" },
-    {
-      say: "hedda",
-      alias: "???",
-      text: "\"THE sausage. The one in the stew they're going to serve tonight. Do you know what is in a sausage? Do you? I've brought a leaflet.\""
-    },
-    { text: "She has indeed brought a leaflet. It is four pages long." },
-    { say: "freya", alias: "???", text: "\"Hedda.\" The book does not move. \"Let the boy sit down first.\"" },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["hedda"]) s.names["hedda"] = "Hedda"; if (io && io.popup && !s.flags["met_hedda"]) io.popup({ type: 'met', id: "hedda", name: "Hedda" }); }
-    },
-    { flag: "met_hedda" },
-    { say: "freya", alias: "???", text: "\"Freya Nordlicht.\"" },
-    { text: "The book lifts a quarter of an inch. A pale blue eye regards you." },
-    { say: "freya", alias: "???", text: "\"Good. A face. I like it. We'll talk tonight — I'm wicked by ten.\"" },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["freya"]) s.names["freya"] = "Freya Nordlicht"; if (io && io.popup && !s.flags["met_freya"]) io.popup({ type: 'met', id: "freya", name: "Freya Nordlicht" }); }
-    },
-    { flag: "met_freya" },
-    {
-      say: "trixie",
-      alias: "???",
-      text: "\"Hello! Sorry, I'm Trixie. This is Belinda. She's on my finger. Don't swat.\" A gap-toothed grin. \"Hold still, there's a lady on your collar. There! Off she goes.\""
-    },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["trixie"]) s.names["trixie"] = "Trixie"; if (io && io.popup && !s.flags["met_trixie"]) io.popup({ type: 'met', id: "trixie", name: "Trixie" }); }
-    },
-    { flag: "met_trixie" },
-    {
-      choice: [
-        { text: "Take the leaflet and read it.", goto: "opt_4", hint: "Fair hearing" },
-        { text: "\"Maybe after dinner. I'd like to read it properly, and I don't want to rush it.\"", goto: "opt_5" },
-        { text: "\"Is the sausage a witness, or a defendant?\"", goto: "opt_6", hint: "Risky" }
-      ]
-    },
-    { jump: "choiceend_3" },
-    { label: "opt_4" },
-    { text: "You read all four pages. You disagree with one point, honestly, and agree with another." },
-    { say: "hedda", text: "\"You read it.\" Almost suspicious. \"All of it?\"" },
-    { say: "rowan", text: "\"Page two I'm not sure about. The figure for the ratio.\"" },
-    { say: "hedda", text: "\"That's — okay, that's a fair point. I'll check the source.\"" },
-    { text: "A beat, as if she did not expect to say it." },
-    { say: "hedda", text: "\"…Thanks.\"" },
-    {
-      add: { aff_hedda: 4 }
-    },
-    { run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "hedda", n: 4, why: "Read the leaflet" }); } },
-    { flag: "hedda_leaflet_read" },
-    { jump: "choiceend_3" },
-    { label: "opt_5" },
-    { say: "rowan", text: "\"Maybe after dinner. I'd like to read it properly, and I don't want to rush it.\"" },
-    { say: "hedda", text: "\"After dinner. Fine. I'll hold my fire.\"" },
-    { jump: "choiceend_3" },
-    { label: "opt_6" },
-    { say: "rowan", text: "\"Is the sausage a witness, or a defendant?\"" },
-    { text: "The megaphone comes up. You are very glad it is not switched on." },
-    { say: "hedda", text: "\"Jokes about veganism! The OLDEST evasion in the book!\"" },
-    { say: "freya", text: "\"Hedda. He is nineteen and he is new.\"" },
-    {
-      add: { aff_hedda: -2 }
-    },
-    {
-      run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "hedda", n: -2, why: "Joked about veganism" }); }
-    },
-    { jump: "choiceend_3" },
-    { label: "choiceend_3" },
-    { scene: "chat_row_b2" },
-    {
-      add: { ferry_talked: 1 }
-    },
-    { time: 15 }
-  ]
-});
-
-scene("row_b4", {
-  steps: [
-    { when: (s)=>!(!!s.flags["met_maisie"]), jump: "next_2" },
-    { text: "The workbench on the porch of bungalow 4 is still humming, not quite as it should." },
-    { scene: "chat_row_b4" },
-    { time: 10 },
-    { end: true },
-    { label: "next_2" },
-    { label: "end_1" },
-    {
-      text: "A trestle workbench on the porch of bungalow 4 is covered in the entrails of a projector. A girl in oil-stained overalls and welding goggles is leaning over it, tongue between her teeth, with a soldering iron in one fist."
-    },
-    {
-      say: "maisie",
-      alias: "???",
-      text: "\"It's meant to hum. It's not meant to hum like THAT. Stand a bit further back, love.\""
-    },
-    {
-      say: "maisie",
-      alias: "???",
-      text: "\"Maisie Voltage. Table tech. Don't touch the hot end — it's the other end.\""
-    },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["maisie"]) s.names["maisie"] = "Maisie Voltage"; if (io && io.popup && !s.flags["met_maisie"]) io.popup({ type: 'met', id: "maisie", name: "Maisie Voltage" }); }
-    },
-    { flag: "met_maisie" },
-    {
-      text: "Next to her, in the deep shade of the porch, a girl in black lace with a candle and a parasol sits very straight, reading a leather-bound book."
-    },
-    { say: "fiona", alias: "???", text: "\"You've a pleasant face.\"" },
-    { text: "Low, slow, each syllable placed like a candle." },
-    { say: "fiona", alias: "???", text: "\"It will make a lovely skull, eventually. That was a compliment.\"" },
-    { say: "rowan", text: "\"…Thank you?\"" },
-    { say: "fiona", alias: "???", text: "\"Fiona Blackwood.\"" },
-    { text: "And then, a split second too fast, a little too light and clear and high:" },
-    { say: "fiona", alias: "???", text: "\"I mean — pleased to meet you!\"" },
-    { text: "A beat. Her face clenches. She lowers her voice again." },
-    { say: "fiona", alias: "???", text: "\"…Pleased to meet you.\"" },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["fiona"]) s.names["fiona"] = "Fiona Blackwood"; if (io && io.popup && !s.flags["met_fiona"]) io.popup({ type: 'met', id: "fiona", name: "Fiona Blackwood" }); }
-    },
-    { flag: "met_fiona" },
-    { think: "Was that her real voice? It sounded like a different person." },
-    { flag: "fiona_slip" },
-    {
-      text: "A third girl is sitting on the step, so ordinary that for a second you take her for part of the porch. Medium everything: mousy-brown hair parted in the middle, gray-blue eyes, a canvas satchel on her knee."
-    },
-    { say: "leona", alias: "???", text: "\"Hello.\" An even, mild voice. \"I'm Leona.\"" },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["leona"]) s.names["leona"] = "Leona"; if (io && io.popup && !s.flags["met_leona"]) io.popup({ type: 'met', id: "leona", name: "Leona" }); }
-    },
-    { flag: "met_leona" },
-    { say: "leona", text: "\"I got in the same way everyone did. There was a form.\"" },
-    {
-      choice: [
-        { text: "\"What are you building, Maisie? Is that a hologram projector?\"", goto: "opt_4", hint: "Tech" },
-        { text: "\"That is a very good pin, Fiona. Where did it come from?\"", goto: "opt_5", hint: "Aesthetic" },
-        { text: "Sit with Leona.", goto: "opt_6", hint: "Quiet" }
-      ]
-    },
-    { jump: "choiceend_3" },
-    { label: "opt_4" },
-    { say: "rowan", text: "\"What are you building, Maisie? Is that a hologram projector?\"" },
-    {
-      say: "maisie",
-      text: "\"Oh! Oh, you're a person who asks.\" She comes alive. \"Every hologram on this island is a lantern slide with ambitions. I want one you can shake hands with.\""
-    },
-    {
-      add: { aff_maisie: 3 }
-    },
-    {
-      run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "maisie", n: 3, why: "Asked about her work" }); }
-    },
-    { jump: "choiceend_3" },
-    { label: "opt_5" },
-    { say: "rowan", text: "\"That is a very good pin, Fiona. Where did it come from?\"" },
-    { say: "fiona", text: "\"A gift. From my mother.\"" },
-    { text: "A very small, very private pause." },
-    {
-      say: "fiona",
-      text: "\"She owns a funeral home. It is a family business.\" A beat. \"I know. It's too good.\""
-    },
-    {
-      add: { aff_fiona: 3 }
-    },
-    {
-      run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "fiona", n: 3, why: "Asked about the pin" }); }
-    },
-    { flag: "fiona_funeral_home" },
-    { jump: "choiceend_3" },
-    { label: "opt_6" },
-    { say: "leona", text: "\"Thank you.\" A small pause. \"People rarely do. It isn't a talent. It's a face.\"" },
-    {
-      add: { aff_leona: 3 }
-    },
-    { run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "leona", n: 3, why: "Sat with her" }); } },
-    { jump: "choiceend_3" },
-    { label: "choiceend_3" },
-    { scene: "chat_row_b4" },
-    {
-      add: { ferry_talked: 1 }
-    },
-    { time: 15 }
-  ]
-});
-
-scene("row_b6", {
-  steps: [
-    { when: (s)=>!(!!s.flags["met_dmitri"]), jump: "next_2" },
-    { text: "The long shade on the porch of bungalow 6 has moved a little, and everybody in it is where they were." },
-    { scene: "chat_row_b6" },
-    { time: 10 },
-    { end: true },
-    { label: "next_2" },
-    { label: "end_1" },
-    {
-      text: "On the porch of bungalow 6 a boy in a long black coat is standing at the edge of the shade, brooding at the horizon with the stiffness of someone who has practiced it in a mirror. A black-haired boy with a broken nose is sitting on the step with a gray hoodie under his red jacket and his hands in his pockets. A hollow-eyed boy in a gray beanie is lying in a hammock under a blanket, one eye open."
-    },
-    { say: "sammy", alias: "???", text: "\"I am — \"" },
-    {
-      text: "Low, slow, ominous. He catches your eye. His voice jumps up an octave into something ordinary and sweet and northern:"
-    },
-    { say: "sammy", alias: "???", text: "\"Oh. Hello. Sorry. I was — never mind.\"" },
-    { text: "He clears his throat and drops it again." },
-    { say: "sammy", alias: "???", text: "\"Sammy Counts.\"" },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["sammy"]) s.names["sammy"] = "Sammy Counts"; if (io && io.popup && !s.flags["met_sammy"]) io.popup({ type: 'met', id: "sammy", name: "Sammy Counts" }); }
-    },
-    { flag: "met_sammy" },
-    { say: "tobias", alias: "???", text: "\"Tobias.\"" },
-    {
-      text: "He does not take his hands out of his pockets. He gives you a once-over so smooth you would not know it was a once-over."
-    },
-    { say: "tobias", alias: "???", text: "\"Nice jacket. It's new. Standard issue. Thought so.\"" },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["tobias"]) s.names["tobias"] = "Tobias"; if (io && io.popup && !s.flags["met_tobias"]) io.popup({ type: 'met', id: "tobias", name: "Tobias" }); }
-    },
-    { flag: "met_tobias" },
-    { say: "dmitri", alias: "???", text: "\"…Dmitri.\"" },
-    { text: "Slow, dry, one word at a time as if each cost something." },
-    { say: "dmitri", alias: "???", text: (s)=>s.minutes < 720 ? "\"Morning is a rumor. Noon is a threat. I am keeping my strength.\"" : "\"Morning is a rumor. It is afternoon. I am keeping my strength.\"" },
-    {
-      run: (s,io)=>{ s.names = s.names || {}; if (!s.names["dmitri"]) s.names["dmitri"] = "Dmitri"; if (io && io.popup && !s.flags["met_dmitri"]) io.popup({ type: 'met', id: "dmitri", name: "Dmitri" }); }
-    },
-    { flag: "met_dmitri" },
-    {
-      choice: [
-        { text: "\"That is quite a coat, Sammy. Isn't it hot in that?\"", goto: "opt_4", hint: "Kind" },
-        { text: "\"Where are you from, Tobias? I can't place the accent.\"", goto: "opt_5", hint: "Plain" },
-        { text: "\"Why are you in the hammock, Dmitri, and not in a bed?\"", goto: "opt_6", hint: "Curious" }
-      ]
-    },
-    { jump: "choiceend_3" },
-    { label: "opt_4" },
-    { say: "rowan", text: "\"That is quite a coat, Sammy. Isn't it hot in that?\"" },
-    { say: "sammy", text: "\"I chose it before I knew about the weather here. I'm committed now.\"" },
-    { text: "A very small, genuine smile, which he immediately tries to hide." },
-    { say: "sammy", text: "\"Did that sound deliberate?\"" },
-    {
-      add: { aff_sammy: 3 }
-    },
-    {
-      run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "sammy", n: 3, why: "Asked about the coat" }); }
-    },
-    { jump: "choiceend_3" },
-    { label: "opt_5" },
-    { say: "rowan", text: "\"Where are you from, Tobias? I can't place the accent.\"" },
-    { say: "tobias", text: "\"Saltgate.\" A dry beat. \"It's a mill town. Nobody's heard of it.\"" },
-    { say: "rowan", text: "\"I've heard of mills.\"" },
-    { say: "tobias", text: "\"Good. That's the first right answer today.\"" },
-    {
-      add: { aff_tobias: 3 }
-    },
-    { run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "tobias", n: 3, why: "Plain question" }); } },
-    { jump: "choiceend_3" },
-    { label: "opt_6" },
-    { say: "rowan", text: "\"Why are you in the hammock, Dmitri, and not in a bed?\"" },
-    {
-      say: "dmitri",
-      text: "\"Because I am not in the bed.\" A slow, dry smile. \"You will find that the night is more interesting. Come and see, if you like. Bring tea.\""
-    },
-    {
-      add: { aff_dmitri: 3 }
-    },
-    { run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "dmitri", n: 3, why: "Curious" }); } },
-    { jump: "choiceend_3" },
-    { label: "choiceend_3" },
-    { scene: "chat_row_b6" },
-    {
-      add: { ferry_talked: 1 }
-    },
-    { time: 15 }
-  ]
-});
-
 // ── Placements (Tag 1): drei Runden im Schweizer System, ALLE 38 First-Years gleichzeitig an den zwanzig Tischen der Domes ──
 // Etappen: placement_call (Ereignis 13:30, alle werden aufgerufen) → placement_duel (Runde 1) → Pause 1 → placement_r2 → Pause 2 →
 // placement_r3 → Pause 3 (die übrigen spielen Runde 3 zu Ende) → pl_final (Rangkarten, Belohnung, Ausklang; 47-placement-afternoon.js).
@@ -540,9 +258,9 @@ const PL_OPP = {
   tobias: { full: "Tobias Crowe",
     look: "A black-haired boy with a broken nose and a hoodie under his jacket sits down opposite and looks at your shoes, your watch and your deck box, in that order.",
     lookMet: "Tobias sits down opposite, hood up under his jacket, and gives your deck box the look of a man pricing it.",
-    pre: ["\"No offense.\" Low and unhurried. \"Sid'll have your best card off you. Only for the length of the game, mind.\"", LEARN("tobias_1", "tobias_3", "tobias_deck")],
+    pre: ["\"No harm meant.\" Low and unhurried. \"Sid'll have your best card off you. Only for the length of the game, yeah?\"", LEARN("tobias_1", "tobias_3", "tobias_deck")],
     win: ["\"Fair's fair.\" He stands and gives you one short nod, the kind you give a man who has paid for his round."],
-    lose: ["\"Nothing personal.\" He squares his deck. \"Sid just likes shiny things. Yours aren't even shiny. That's the funny part.\""] },
+    lose: ["\"Nothing personal.\" He squares his deck. \"Sid just likes shiny things. Yours ain't even shiny. That's the funny part.\""] },
   fiona: { full: "Fiona Blackwood",
     look: "A pale girl in black lace sits down opposite with the slowness of a funeral arriving. Her lipstick is black. So, you suspect, is her deck.",
     lookMet: "Fiona sits down opposite with the slowness of a funeral arriving.",
@@ -572,7 +290,7 @@ const PL_OPP = {
     lookMet: "Nathan comes in through the dome door at a trot and stops dead when he sees who is sitting at the table.",
     pre: ["\"ROWAN! It's ME! Bungalow seven, table one! My six old guys hate you already!\"", { say: "hana", text: "\"Mr. Whisper. Indoor voice.\"" }, LEARN("nathan_deck", "nathan_1")],
     win: ["\"Okay. OKAY. That's fine.\" He shakes your hand far too hard. \"I'm telling everybody my roommate's a monster, though. In a good way.\""],
-    lose: ["\"I BEAT THE —\" Ms Kirishima looks at him. He finishes in a very loud whisper: \"I beat the Wildcard.\""] },
+    lose: ["\"I BEAT THE —\" Ms. Kirishima looks at him. He finishes in a very loud whisper: \"I beat the Wildcard.\""] },
   baylee: { full: "Baylee Halvorsen",
     look: "The dome door opens and fills up entirely. Baylee ducks under the frame, comes to the table and sits. The chair has something to say about it.",
     lookMet: "The dome door opens and fills up entirely. Baylee ducks under the frame, comes to the table and sits. The chair has something to say about it.",
@@ -604,7 +322,7 @@ const PL_OPP = {
     win: ["\"How lovely.\" She means, very clearly, the other thing. Then, warmer: \"No. Truly. That was well played. I shall say so where it will be repeated.\"", LEARN("jessica_habit")],
     lose: ["\"Thank you, Mr. Vance.\" She squares her cards without hurry. \"You were quicker than I was. You are not, I think, quicker than you will be.\""] },
   noor: { full: "Noor Al-Sayed",
-    look: "A quiet girl in a blue hijab sits down opposite and lays a rulebook beside her deck, tabs outward. A small silver gavel is pinned at her temple.",
+    look: "A quiet girl in a blue hijab sits down opposite and lays a rulebook beside her deck, tabs outward. A small gold gavel is pinned at her temple.",
     lookMet: "Noor sits down opposite and lays her rulebook beside her deck, tabs outward, where both of you can reach it.",
     pre: ["\"Noor.\" She inclines her head. \"If you are unsure of a ruling, ask the judge, not me. I would answer, and that would not be fair to either of us.\"", LEARN("noor_deck")],
     win: ["\"Correct.\" A pause, entirely sincere. \"Your sequencing on the fourth turn was correct. I wanted to say so before the result made it sound like comfort.\""],
@@ -651,12 +369,12 @@ scene("placement_call", {
     { show: "tomi" },
     { when: (s)=>!s.flags["met_tomi"], text: "A boy in a yellow bandana is hammering up the boardwalk at a dead run." },
     { when: (s)=>!!s.flags["met_tomi"], text: "Tomi is hammering up the boardwalk at a dead run." },
-    { say: "tomi", text: "\"WILDCARD! Placements! They're calling the whole first year, it's half one! All thirty-eight at once, twenty tables, three rounds, Swiss!\"" },
+    { say: "tomi", text: "\"WILDCARD! Placements! They're calling the whole first year, it's one-thirty! All thirty-eight at once, nineteen tables, three rounds, Swiss!\"" },
     { jump: "called" },
     { label: "talking" },
     { show: "tomi" },
     { text: "Tomi's phone buzzes in his pocket. He glances at it mid-sentence, then at you, and his eyes go very wide." },
-    { say: "tomi", text: "\"It's half one. Wildcard, it's HALF ONE. Placements! They're calling the whole first year, all thirty-eight at once, twenty tables, three rounds, Swiss!\"" },
+    { say: "tomi", text: "\"It's one-thirty. Wildcard, it's ONE-THIRTY. Placements! They're calling the whole first year, all thirty-eight at once, nineteen tables, three rounds, Swiss!\"" },
     { label: "called" },
     { say: "tomi", text: "\"Every hall in together: Commons, Rare Hall, the Tower, no favorites. And you're Dome two, the feature table, where the judge can see you. Lucky you.\"" },
     { say: "tomi", text: "\"Come ON. I've got ten Smug Coins on you not throwing up.\"" },
@@ -701,7 +419,7 @@ scene("placement_duel", {
       text: "Upper years fill the benches along the sides. Forty strangers, and every one of them looks at the feature table first. They are, in their way, the first people who have ever looked at your hands."
     },
     { enter: "hana" },
-    { text: "A young woman in a pencil skirt, with a sleek black bob, red-framed glasses and a slim black brace on her right wrist stands at the judge's chair." },
+    { text: "A young woman in a pencil skirt, with a sleek indigo-black bob, red-framed glasses and a slim black brace on her right wrist stands at the judge's chair." },
     LEARN("hana_3"),
     { show: "zeynep" },
     { text: "A slim, straight-backed girl with short black hair and one silver-white lock at the front stands behind a table at the side with a stamp the size of her fist and the expression of someone who has never once misfiled anything." },
@@ -897,7 +615,7 @@ scene("placement_r2", {
     { when: (s)=>!!s.flags["pl_has_locust"] && !s.flags["pl_locust_back"], show: "zeynep" },
     { when: (s)=>!!s.flags["pl_has_locust"] && !s.flags["pl_locust_back"], text: "On the way to your chair you leave the sleeved Locust on the console by Zeynep's ledger. \"Marika's,\" you tell her. She writes that down too." },
     { when: (s)=>!!s.flags["pl_has_locust"] && !s.flags["pl_locust_back"], flag: "pl_locust_zeynep" },
-    { text: "Dome 2 again. Every table in both domes is full for the second time, thirty-eight people in new pairs, and the benches are filling too: some of the same faces, and some who have heard there might be something to see." },
+    { text: "Dome 2 again. Every table but the spare in Dome 1 is full for the second time, thirty-eight people in new pairs, and the benches are filling too: some of the same faces, and some who have heard there might be something to see." },
     { when: (s)=>!!s.flags["pl_r2_late"], say: "hana", text: "\"Mr. Vance. Round two was called twelve minutes ago. Thirty-six people sat down on time. I have written down twelve.\"" },
     Object.assign(LEARN("hana_dislike_7"), { when: (s)=>!!s.flags["pl_r2_late"] }),
     Object.assign(WITNESS(["hana", "zeynep"], "rowan_x_late_placement"), { when: (s)=>!!s.flags["pl_r2_late"] }),
@@ -935,7 +653,7 @@ scene("placement_r3", {
   steps: [
     { run: (s) => { s.vars["pl_phase"] = "r3"; } },
     { text: "The third time, the walk from the door to the chair is eleven steps. You know, because you counted them, because your hands needed something to do." },
-    { text: "Twenty tables, thirty-eight people, the last round. Both domes are quieter than they were at half past one; everybody in them now knows exactly what one game is worth." },
+    { text: "Nineteen tables, thirty-eight people, the last round. Both domes are quieter than they were at half past one; everybody in them now knows exactly what one game is worth." },
     { when: (s)=>!!s.flags["pl_r3_late"] && !!s.flags["pl_r2_late"], say: "hana", text: "\"Mr. Vance. Late twice is a habit, and a habit is a matter for this office. I have written it down.\"" },
     { when: (s)=>!!s.flags["pl_r3_late"] && !s.flags["pl_r2_late"], say: "hana", text: "\"Mr. Vance. The last round was called some time ago. I have written down how long.\"" },
     Object.assign(AFF("hana", -1, "Late to the table"), { when: (s)=>!!s.flags["pl_r3_late"] }),
@@ -958,7 +676,7 @@ scene("placement_r3", {
     { say: "zeynep", text: (s) => "\"Vance, " + ["no wins in three", "one win in three", "two wins in three", "three in three"][PL_W(s, 3)] + ". Recorded.\" She looks up for once. \"Your rank, when every table is done. Not before.\"" },
     WITNESS(["zeynep", "hana"], "rowan_x_placement_record"),
     { say: "hana", text: "\"A rank is a comparison, Mr. Vance, and a comparison needs everyone in it. Tiebreaks are your opponents' results. Some of your opponents are still playing.\"" },
-    { text: "For the third time your table is the first to go dark. Around it the rest of the year plays on, nineteen games for one last result each." },
+    { text: "For the third time your table is the first to go dark. Around it the rest of the year plays on, eighteen games for one last result each." },
     { think: "Three games. Fast ones. It's done, and it isn't, because a number has to wait for eighteen other tables." },
     { time: 3 },
     { run: (s) => { s.vars["pl_end3"] = s.minutes; s.vars["pl_phase"] = "p3"; } },
@@ -995,7 +713,7 @@ scene("welcome_supper", {
       text: "Mama Odalys is carrying a pot that ought to need two people. She sets it down in the center of the table, in a cloud of steam, with a clang like the end of a bell."
     },
     { say: "odalys", text: "\"Sit! Sit! Eighteen of you, one bench each, no corners!\"" },
-    { text: "Everyone sits. It takes four minutes, three arguments and one mild fire at the end of the table." },
+    { text: "Everyone sits. It takes four minutes, three arguments and one mild fire at the end of the table. A thin girl with a clipboard settles two of the arguments for a coin each. The third one is the fire." },
     {
       say: "odalys",
       text: "\"Names! I want every one of you to say your bungalow, your name and one true thing. Left of me. Go!\""
@@ -1019,9 +737,11 @@ scene("welcome_supper", {
     WITNESS(["rowan", "odalys", "freya", "hedda", "trixie", "livvie", "rana", "maisie", "freddie", "fiona", "leona", "ed", "tomi", "sammy", "tobias", "dmitri", "nathan", "baylee"], "inya_x_dorm", "inya_2"),
     {
       say: "livvie",
-      text: "\"Olivia Thana. Livvie. Three. I've eaten. I had a big breakfast.\" Everyone looks at her. \"Yesterday counts.\""
+      text: "\"Olivia Thana. Livvie. Three. If anybody needs anything carried, sorted, mended or counted, I'm quick and I'm cheap.\""
     },
-    WITNESS(["rowan", "odalys", "freya", "hedda", "trixie", "inya", "rana", "maisie", "freddie", "fiona", "leona", "ed", "tomi", "sammy", "tobias", "dmitri", "nathan", "baylee"], "livvie_x_dorm", "livvie_7"),
+    { say: "odalys", text: "\"And skinny as a fork.\" Mama Odalys points the ladle at her like a verdict. \"You sit nearer the pot, child. Nearer. There.\"" },
+    { text: "Livvie moves one place nearer the pot and says nothing at all. Across the table Tomi catches her eye, taps his binder, and mouths: *later*." },
+    WITNESS(["rowan", "odalys", "freya", "hedda", "trixie", "inya", "rana", "maisie", "freddie", "fiona", "leona", "ed", "tomi", "sammy", "tobias", "dmitri", "nathan", "baylee"], "livvie_x_dorm", "livvie_11", "livvie_x_pale_thin"),
     { say: "rana", text: "\"Rana. Three.\" Silence. \"That's all you get.\"" },
     WITNESS(["rowan", "odalys", "freya", "hedda", "trixie", "inya", "livvie", "maisie", "freddie", "fiona", "leona", "ed", "tomi", "sammy", "tobias", "dmitri", "nathan", "baylee"], "rana_x_dorm"),
     { say: "maisie", text: "\"Maisie Voltage! Four! It's meant to hum like that, I swear.\"" },
@@ -1242,7 +962,7 @@ scene("welcome_supper", {
     { label: "opt_7" },
     { show: "inya" },
     {
-      text: "A small girl with long mint-green hair in two tails is sitting cross-legged on a bench, an oversized hoodie round her like a tent. She sees you coming. Her eyes narrow."
+      text: "A small girl with long mint-green hair in two tails is sitting cross-legged on a bench, an oversized hoodie bunched up under her red jacket. She sees you coming. Her eyes narrow."
     },
     { say: "inya", text: "\"Don't sit here to be nice.\"" },
     LEARN("inya_x_suspects_niceness"),
@@ -1250,7 +970,7 @@ scene("welcome_supper", {
     { say: "inya", text: "\"…Fine.\" A beat. \"That's better.\"" },
     { show: "livvie" },
     {
-      text: "Next to her, a pale girl with a violet-black bob is eating very fast and very neatly, as if each forkful is a transaction. She looks at your plate, looks at hers, and with a very slight movement pushes the last piece of plantain towards you."
+      text: "Next to her, a pale girl with a violet-black bob is eating very fast and very neatly, as if each forkful is a transaction. She looks at your plate, looks at hers, and with a very slight movement pushes the last piece of plantain toward you."
     },
     { say: "livvie", text: "\"Quick thing. You can have that. I've had enough.\"" },
     LEARN("livvie_habit", "livvie_7"),
@@ -1330,7 +1050,7 @@ scene("welcome_supper", {
       text: "From bungalow 6: Sammy, silent at people. Tobias, eating like someone who counts meals. Dmitri, wide awake when everyone else is fading."
     },
     LEARN("tobias_x_counts_meals", "dmitri_1"),
-    { think: "Eighteen of us, and a swimmer from the tower. Nineteen names. I'm going to be here for two hundred days." },
+    { think: "Eighteen of us, and a swimmer from the tower. Nineteen names. I'm going to be here for two hundred and ten days." },
     { say: "odalys", text: "\"House rules!\"" },
     { text: "The spoon hits a pan. The whole table goes silent." },
     {
@@ -1403,7 +1123,7 @@ scene("welcome_supper", {
     },
     {
       say: "odalys",
-      text: "\"Eleven, the campus tours from the fountain, one for each dorm, and you go with the Commons. Lunch at the Mess at half past twelve, and you are done by three. Tomorrow you are all early. Understood?\""
+      text: "\"Eleven, the campus tours from the fountain, one for each dorm, and you go with the Commons. Lunch at the Mess at half past twelve, and you are done by two. Tomorrow you are all early. Understood?\""
     },
     { text: "A ragged, well-fed chorus: \"Yes, Mama.\"" },
     { flag: "heard_day2_plan" },
@@ -1413,13 +1133,58 @@ scene("welcome_supper", {
     { say: "ed", text: "\"And the forbidden part?\"" },
     { say: "odalys", text: "\"Is still not being answered.\" She points the spoon at him until he puts the notebook away." },
     { flag: "heard_zone_rule" },
+    // Rafa am Abwasch, Mama prüft ihn und gibt ihm ihre Spüle (O-018, Spielgestalter 9.12.2026)
+    { scene: "supper_dishes" },
     {
-      text: "By the time the last plate is dry the stars have come out over the cove and the radio has gone to a slow song that Mama hums, quietly, over the sink."
+      text: "By the time the last plate is dry the stars have come out over the cove and the radio has gone to a slow song that Mama hums, quietly, to the drying rack."
     },
     { flag: "supper_done" },
     { time: 120 },
     // Danach ist der Abend frei (Gesprächsstufe evening1); die erste Nacht beginnt, wenn Rowan Bungalow 7 betritt, spätestens um 23:00 (45-days.js).
     { text: "Mama Odalys shoos the last of you out of her kitchen with a tea towel. The row is lit, the night is young, and bungalow 7 will keep until you want it." }
+  ]
+});
+
+// SUPPER_DISHES (O-018, Spielgestalter 9.12.2026): Rafa (Rare Hall) wäscht nach dem ersten Abendessen ab und zeigt, dass er Ahnung
+// hat (Reihenfolge, Messer nie in der Lauge, Gusseisen nicht einweichen, Reste werden Fond, „behind“ am Herd). Mama Odalys stellt ihm
+// drei prüfende Fragen und gibt ihm ihre Spüle, „any night you want it“: ab hier hilft er in ihrer Küche aus (Bibel: Bindung
+// rafa–odalys ab Tag 1). Gerufen am Ende von welcome_supper (Pflicht); Rowan bringt die abgekratzten Teller oder sieht zu.
+// Rückbezüge: talk_rafa_evening1 (danach an der Spüle), talk_rafa_day2 („Today I wash.“), talk_rafa_week2 (Schäler am Donnerstag).
+// Rafas Namen nennt hier niemand (Mama sagt „the tall one“); ohne met_rafa bleibt er der Junge mit dem Kopftuch.
+scene("supper_dishes", {
+  background: "commons_kitchen",
+  steps: [
+    { text: "Plates come back up the table in towers. At the big sink [[rafa|a boy in a chef's bandana]], who spent the whole of supper at the range behind Mama and never once gave his name and one true thing, has his sleeves rolled to the elbow." },
+    { text: "He works in an order. Glasses first, while the water is clean. Plates scraped into a bowl, not the bin. The knives go on a board beside him, out of the suds, all their blades one way." },
+    { text: "Mama's big black skillet never goes in the water at all. A hot rinse, a fistful of salt, a rag; then back on the flame to dry, and a spoon of oil wiped round it while it ticks." },
+    { choice: [
+      { text: "Scrape the next stack and carry it over.", steps: [
+        { text: "You scrape the stack into the top plate and bring it over, the forks bunched in your fist. He takes the plates without looking round. Then he does look round, at the forks." },
+        { say: "rafa", alias: "Boy in a chef's bandana", text: "\"Forks on the board, by the knives. Handles to me.\" A nod at the bowl. \"Scraps in there, not the bin. Those are tomorrow.\"" },
+        AFF("rafa", 1, "Brought the plates scraped")
+      ] },
+      { text: "Stay at the table and watch.", steps: [
+        { text: "You stay where you are with the last of the bread. From here you can see the whole of it: him at the sink, and Mama by the radio, watching him." }
+      ] }
+    ] },
+    { text: "Mama Odalys has stopped humming." },
+    { say: "odalys", text: "\"You. The tall one from up the hill.\" She does not come any closer. \"Why are my knives on a board and not in my water?\"" },
+    { say: "rafa", alias: "Boy in a chef's bandana", text: "\"Nobody puts a hand in water they can't see the bottom of.\" The plate in his hands keeps moving. \"A knife in the suds is a finger in the soup.\"" },
+    { say: "odalys", text: "\"Hm.\" The spoon finds the bowl of scrapings. \"And that? That is for the pig I do not have?\"" },
+    { say: "rafa", alias: "Boy in a chef's bandana", text: "\"Bones and onion ends, ma'am. In the big pot tonight with cold water, back ring, low. Stock by breakfast.\"" },
+    { say: "odalys", text: "\"And at six o'clock, when I am at the stove with both hands full, and you are behind me with a hot tray?\"" },
+    { say: "rafa", alias: "Boy in a chef's bandana", text: "\"I say 'behind'. Loud. Every time.\" A beat. \"Even when you've seen me.\"" },
+    { text: "Mama crosses the kitchen, lifts the skillet off the flame, turns it over under the bulb, and sets it down again exactly where it was." },
+    { say: "odalys", text: "\"Six o'clock is supper. After supper is my sink.\" She drops a clean dishcloth over his shoulder. \"Any night you want it, it is yours. You wash. When I have watched you wash, we see what else.\"" },
+    { say: "rafa", alias: "Boy in a chef's bandana", text: "\"Every night.\" Too fast; he hears it, and does not take it back. \"Yes, ma'am.\"" },
+    { say: "odalys", text: "\"Not ma'am. In my kitchen, everybody says Mama.\"" },
+    { say: "rafa", alias: "Boy in a chef's bandana", text: "\"…Yes, Mama.\"" },
+    { text: "He goes back to the plates. He is not humming, exactly. The radio is doing it for him." },
+    WITNESS(["rowan", "odalys"], "rafa_x_kitchen_offer"),
+    FEEL("rafa", "odalys", 1, "Gave him her sink"),
+    FEEL("odalys", "rafa", 1, "Washed up as if he meant it"),
+    NOTE("rafa", "Washed up after the first Commons supper. Mama Odalys asked him three questions and gave him her sink, any night he wants it."),
+    NOTE("odalys", "Watched the boy from Rare Hall wash up on the first night, asked him three questions, and gave him her sink.")
   ]
 });
 
@@ -1453,14 +1218,14 @@ scene("first_night", {
     LEARN("baylee_x_still_listening"),
     {
       choice: [
-        { text: "\"They did, honestly. My hands shook the whole time.\"", goto: "opt_2" },
+        { text: "\"I was, honestly. My hands shook the whole time.\"", goto: "opt_2" },
         { text: "\"It was fine, really. I've done harder things.\"", goto: "opt_3" },
         { text: "\"Were you, Nathan? Scared, I mean?\"", goto: "opt_4" }
       ]
     },
     { jump: "choiceend_1" },
     { label: "opt_2" },
-    { say: "rowan", text: "\"They did, honestly. My hands shook the whole time.\"" },
+    { say: "rowan", text: "\"I was, honestly. My hands shook the whole time.\"" },
     WITNESS(["nathan", "baylee"], "rowan_x_hands_shake"),
     { say: "nathan", text: "\"…Huh.\" A pause. \"I would've said they didn't. I was watching. Honest.\"" },
     { say: "baylee", text: "\"Yup. Didn't see it.\"" },
@@ -1534,29 +1299,6 @@ scene("first_night", {
     },
     { flag: "day1_complete" },
     { time: 60 }
-  ]
-});
-
-scene("sleep", {
-  steps: [
-    { fx: "fadeout", ms: 700 },
-    { text: "You sleep. Somewhere on the island a bell rings. Somewhere on the row, a chainsaw, friendly, goes on." },
-    { when: (s)=>!(!!s.flags["day1_complete"]), jump: "next_2" },
-    { run: (s)=>{ s.day += 1; s.minutes = 420; } },
-    { goto: "commons_room", travel: 0 },
-    { fx: "fadein", ms: 700 },
-    {
-      gameOver: "END OF THE CURRENT BUILD. Day 1 is complete; Day 2 (Orientation Day) is not written yet. Your save is kept."
-    },
-    { jump: "end_1" },
-    { label: "next_2" },
-    { run: (s)=>{ s.day += 1; s.minutes = 420; } },
-    { goto: "commons_room", travel: 0 },
-    { fx: "fadein", ms: 700 },
-    {
-      text: "Morning on Caldera Key. Day 2 has not been written yet. You are free to wander the row, but there is nothing waiting for you."
-    },
-    { label: "end_1" }
   ]
 });
 

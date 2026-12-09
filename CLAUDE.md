@@ -2,7 +2,7 @@
 
 ## Nicht ins Repository: Tests, Audits, Berichte, Dokumentation
 
-Ins Git-Projekt gehört **nur, was zum Spiel selbst gehört** (Server, Client, `cards/`, `data/`, Bau-/Prüfskripte, `test/` für `npm test`, `bot/`, `skilltest/`, `deploy/`, `electron/`). **Niemals** committen: Niche-/Repro-Tests samt Harness (`docs/niche-tests/**`), alles unter `docs/`, Audit-Tabellen, Nacht-/Skilltest-Berichte, Markdown-Dokus/Briefs/Notizen (außer `CLAUDE.md`, `README.md`, `cards/effects/CARD_API.md`), Berichtsdateien (`*.trail.json`, `*_report.csv`). Sie bleiben lokal beim Arbeitenden und sind per `.gitignore` ausgeschlossen — auch Subagenten und Worktrees halten sich daran (Ergebnisse in den Bericht, nicht ins Repo). Was für andere wichtig ist, gehört als Kommentar ins betroffene Kartenskript oder knapp in `cards/effects/CARD_API.md`.
+Ins Git-Projekt gehört **nur, was zum Spiel selbst gehört** (Server, Client, `cards/`, `data/`, Bau-/Prüfskripte, `test/` für `npm test`, `bot/`, `skilltest/`, `deploy/`, `electron/`). **Niemals** committen: Niche-/Repro-Tests samt Harness (`docs/niche-tests/**`), alles unter `docs/`, Audit-Tabellen, Nacht-/Skilltest-Berichte, Markdown-Dokus/Briefs/Notizen (außer `CLAUDE.md`, `README.md`, `cards/effects/CARD_API.md` und dem Schreibsystem der Kampagne `academy/writing/**`), Berichtsdateien (`*.trail.json`, `*_report.csv`). Sie bleiben lokal beim Arbeitenden und sind per `.gitignore` ausgeschlossen — auch Subagenten und Worktrees halten sich daran (Ergebnisse in den Bericht, nicht ins Repo). Was für andere wichtig ist, gehört als Kommentar ins betroffene Kartenskript oder knapp in `cards/effects/CARD_API.md`.
 
 ## Bugfixes: Fehlerbeschreibung für den Discord-Kanal (MoniaBot)
 
@@ -36,9 +36,30 @@ Bugfix-Note: _alice-shared | Summons no longer stay on the board after their own
   * **Eine zu Unrecht geschriebene `Bugfix-Note` lässt sich nicht mehr durch einen späteren Skip zurücknehmen.** Das Ziel erscheint dann im Bugfix-Kanal (der Bot zeigt eine Karte mit Note auch ohne erkannte Skript-Änderung) — im Zweifel die Meldung dort löschen; vor dem Merge lässt sich der Commit-Text noch korrigieren.
     Einen Skip also nur in dem Commit schreiben, der selbst kein Bugfix ist — nie in dem Commit, der den echten Fehler behebt.
 
+## Kampagne „Pixel Academy“ (`academy/`): Schreibsystem
+
+Wer Story-, Freetime- oder Figurentext der Kampagne schreibt oder ändert, arbeitet mit dem Schreibsystem `academy/writing/` (Einstieg: `academy/writing/README.md`). **Vor dem Schreiben** das Briefing ziehen und ganz lesen: `node academy/tools/writing/brief.js <karten-id>` (bzw. `--new …` / `--freetime <figur>`). **Danach** die Szenenkarte (`writing/scenes/…`) und die betroffenen Figurenakten (`writing/characters/<id>/profile.md`) von Hand nachziehen und `node academy/tools/writing/sync.js` laufen lassen. `npm test` (`test/academy-writing.test.js`) schlägt fehl, solange eine erzählte Szene keine Karte hat, ein erzeugter Block veraltet ist oder ein Handteil noch `TODO` enthält. Das gilt auch für reine Code-Änderungen an Szenen (Flags, Optionen): danach `sync.js`.
+
 ## Kampagne „Pixel Academy“ (`academy/`): amerikanische Schreibweise
 
-Alle Kampagnentexte stehen in amerikanischer Schreibweise (color, apologize, center, gray …), außer in der Rede von Figuren mit ausdrücklich britischem Akzent (derzeit nur Maisie). Prüfen/nachziehen: `python3 academy/tools/us_spelling.py --dry`.
+Alle Kampagnentexte stehen in amerikanischer Schreibweise (color, apologize, center, gray …), außer in der Rede von Figuren mit ausdrücklich britischem Akzent: Maisie und Tobias. Die beiden sprechen deutlich verschiedene Mundarten (Maisie warm-ländlich: „love“, „aye“, „owt“, „I were“; Tobias hart-städtisch: „you was“, „never“ für „didn't“, „ain't“, „graft“, „skint“) und teilen sich kein Merkmal; jeder ganze Satz von Tobias trägt mindestens eines seiner Merkmale (`academy/writing/characters/tobias/profile.md`). Dritte, eigene Ausnahme ist die Inselmundart der Einheimischen und Seeleute (Silas, Abel, Hob, Jory, Finnian): nur Satzbau und Wortwahl („I'll not“, „I've a …“, „the both of you“), amerikanische Schreibweise, nie Maisies oder Tobias' Merkmale. Prüfen/nachziehen: `python3 academy/tools/us_spelling.py --dry` und `python3 academy/tools/dialect.py tobias` / `maisie` / `insel`.
+
+Spielernamen: Rowans Vor- und Nachname wählt der Spieler. Texte schreiben „Rowan“ und „Vance“ wörtlich (die Anzeige ersetzt sie); Ableitungen (Initiale „R.“, Buchstabieren, Namensraten, Spitznamen) nie fest verdrahten, sondern `PNAME`/`LNAME`/`INIT`/`NAMEGUESS` aus `academy/src/05-helpers.js`. `npm test` prüft das (`node academy/tools/names.js`).
+
+**Geschlossene Systeme** (Spielgestalter 8.12.2026: „Die Regel ‚System soll abgekapselt sein‘ soll für jedes in sich geschlossene System gelten“): Jedes in sich geschlossene System lebt in eigenen Dateien, beginnt mit einem Kopfblock „GESCHLOSSENES MODUL“ und bietet eine kleine Schnittstelle `STORY.<name>`. Story-Dateien müssen solche Module nicht lesen und benutzen nur die Schnittstelle; was ein Modul intern speichert (Flags, Vars), ist für andere Dateien höchstens lesbar und nur über die dokumentierten Namen. Neue Systeme genauso anlegen und hier eintragen:
+
+* Ladder (geheime Stärke, NPC-Ranked, Herausforderungen, Schiedsrichter-Rotation): `50l-ladder.js`, `50l-ladder-lines.js` (Figurenzeilen), `50l-ladder-refs.js` (Schiedsrichter und ihre Zeilen), `99z-ladder-event.js` — `STORY.ladder.rank/line/my/board/booked`.
+* Freyas Abende: `41-freya-evenings.js` — `STORY.freya.visits/nights/tier/slept/openSecret/friendsOnly/tonight`.
+* Truth or Dare (Fionas Abend, Tag 3): `42-truth-or-dare.js` — `STORY.tod.day/invited/attended/skipped/tonight/route`; Routenwahl `STORY.romance` (`42b-romance-route.js`).
+* Rallye: `97-rally.js`, `97a…97t` — `STORY.rally.done/live/rank/marbles/tokens`.
+* Schlafenszeit (Heimweg, Nathan/Baylee, Tagesrückblick): `45b-bedtime.js` — Abende enden wie bisher mit `{ scene: "sleep" }`.
+* Hook-Up Haunting (erstes Rätsel): `60-hookup-haunting.js` — `STORY.haunting.due/morning`.
+* Abschied bei Zeitschwelle (Figur sagt tschüss und geht sichtbar weg, wenn ein Gespräch über ihre Zeit läuft): `92-farewell.js`, `92-farewell-lines.js` (Zeilen je Figur) — läuft von selbst; neue Figuren bekommen einen Eintrag in `92-farewell-lines.js`.
+* Wetter: `weather.js` — `STORY.weather`.
+
+Harte Schnitte räumen die Bühne: Tagesende, `fx: "daybreak"`, Ortswechsel bei Schwarzblende und Zeitsprünge ab vier Stunden entfernen alle Figuren (`clearStage` in `academy/src/_tail.html`); wer danach spricht oder per `show` auftritt, steht wieder da.
+
+Abgänge: Wer in einer Szene geht, verschwindet von der Bühne (Porträt weg) — die Engine erkennt das selbst am Erzähltext („Trixie skips off round the side“, „The door bangs behind Hedda“, „the porch empties of roommates: …“; `cmpDepartures` in `academy/src/_head.html`). Geht jemand mit Rowan mit („sets off for the Terraces“), kein Abgang; wird trotzdem einer erkannt: `stay: true` an die Zeile. Nicht erkannter Abgang: `{ exit: "id" }` danach. Prüfen: `node academy/tools/exits.js`.
 
 Kartentypen werden in Kampagnentexten immer großgeschrieben, wenn die Spielkarten gemeint sind: Hero/Heroes, Creature(s), Spell(s), Artifact(s), Ability/Abilities, Potion(s), Attack(s) (als Kartentyp; das Verb „attack“ bleibt klein). Nicht gemeint sind z. B. der Held eines Films oder eine „sea creature“.
 

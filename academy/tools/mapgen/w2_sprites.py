@@ -107,10 +107,12 @@ def townhall():
             if y < 29 and (x - 6 < 29 - y or 15 - x < 29 - y):
                 continue
             tf.p(x, y, RAMP['dark'][1] if y < 34 else RAMP['gold'][2 if x < 11 else 1])
-    M.box(W // 2 - tw // 2, 10, H, tw, tw, 46, tex=T(tf, ('white', 2)))
-    M.hip(W // 2 - tw // 2 - 2, 8, H + 46, tw + 4, tw + 4, 16, tex=L.tiles('blue', 2.2, 5, 5))
-    M.box(W // 2 - 1, 20, H + 60, 2, 2, 12, tex=m3.flat('gold', 3.0))
-    M.box(W // 2 + 1, 20, H + 66, 8, 1, 5, tex=m3.flat('red', 2.6))
+    for Mo in [M] + ([M.plan[0]] if getattr(M, 'plan', None) else []):     # the turret rides the ridge, however deep the hall is (plan: its first outline)
+        o = (Mo.foot[3] - B3.D0) // 2
+        Mo.box(W // 2 - tw // 2, 10 + o, H, tw, tw, 46, tex=T(tf, ('white', 2)))
+        Mo.hip(W // 2 - tw // 2 - 2, 8 + o, H + 46, tw + 4, tw + 4, 16, tex=L.tiles('blue', 2.2, 5, 5))
+        Mo.box(W // 2 - 1, 20 + o, H + 60, 2, 2, 12, tex=m3.flat('gold', 3.0))
+        Mo.box(W // 2 + 1, 20 + o, H + 66, 8, 1, 5, tex=m3.flat('red', 2.6))
     return M
 
 
@@ -1552,6 +1554,8 @@ def register(reg0):
     S = house_specs()
     models = [B3.building3(*a, **k) for _, _, _, a, k in S] + [f() for _, f, _, _ in SOLIDS]
     spec = [(n, d, tuple(dr)) for n, d, dr, _, _ in S] + [(n, d, dr) for n, _, d, dr in SOLIDS]
+    for M, (name, door, dirs) in zip(models, spec):
+        m3.deep_views(M, name)
     done = B3.render_all(models)
     for i, (name, door, dirs) in enumerate(spec):
         M = models[i]

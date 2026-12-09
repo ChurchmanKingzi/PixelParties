@@ -22,12 +22,16 @@ function saveState(){ if (!(busy && cutSnap)) return S; if (S.rally && cutSnap.r
 window.ppSaveState = saveState;
 function save(){markPos();try{localStorage.setItem(KEY,JSON.stringify(saveState()));localStorage.setItem(KEY+'_at',String(Date.now()));}catch(e){} if(window.ppAcademyHooks)window.ppAcademyHooks.saved();}
 function load(){try{const r=localStorage.getItem(KEY);if(r){const s=JSON.parse(r);if(s&&s.v===3)return s;}}catch(e){}return null;}
-const mutate = (fn) => { const b = { c: S.coins, it: Object.assign({}, S.items), co: Object.assign({}, S.collection) }; fn(S); save(); renderTop(); foundToasts(b); };
+const mutate = (fn) => { const b = { c: S.coins, it: Object.assign({}, S.items), co: Object.assign({}, S.collection) }; fn(S); for (const h of (STORY.afterMutate || [])) { try { h(S); } catch (e) { console.warn('[Kampagne] afterMutate', e); } } save(); renderTop(); foundToasts(b); };
 // Gefundenes zeigt eine Einblendung UND ist hörbar (je Änderung ein Klang: Karte > Gegenstand > Münzen).
 function foundToasts(b){
   try {
     let snd = null;
-    if (S.coins !== b.c) { const d = S.coins - b.c; const coin = window.ppSvg ? '<span class="ppcoin">' + window.ppSvg('coin') + '</span>' : ' SC'; if (d > 0) { toast('coin', '+' + d + coin, ''); snd = snd || 'gold_gain'; } else if (d < 0 && b.c !== undefined) toast('down coin', '−' + (-d) + coin, ''); }
+    if (S.coins !== b.c) { const d = S.coins - b.c; const coin = window.ppSvg ? '<span class="ppcoin">' + window.ppSvg('coin') + '</span>' : ' SC'; if (d > 0) { toast('coin', '+' + d + coin, ''); snd = snd || 'gold_gain'; } else if (d < 0 && b.c !== undefined) { toast('down coin', '−' + (-d) + coin, '');
+      // Ausgeben klingt auch (Spielgestalter 8.12.2026: Wette bei der Tour ohne Klang); Läden spielen ihren Kauf-Klang selbst,
+      // dann keinen zweiten (vor oder kurz nach dieser Änderung gespielt)
+      const t0 = performance.now(), last = () => window.ppLastSfx ? window.ppLastSfx() : 0;
+      if (last() < t0 - 250) setTimeout(() => { if (last() < t0 - 250) sfx('shop_purchase', .4); }, 80); } }
     for (const k of Object.keys(S.items)) if ((S.items[k] || 0) > (b.it[k] || 0)) { toast('deck', 'Item found', esc(k)); snd = 'shop_purchase'; }
     for (const k of Object.keys(b.it)) if ((S.items[k] || 0) < b.it[k]) toast('', 'Item handed over', esc(k));
     let cards = 0;
@@ -53,16 +57,16 @@ function whereText(){
   return A.name || name;
 }
 // Hintergrund eines Gesprächs: steht Rowan in einem Raum ohne eigenes Bild, dient das passende Zimmerbild bzw. der Raum selbst als Kulisse.
-const mapPics = {};
+const mapPics = {}, mapPicWait = {};
 // (Autor: Gespräche im Freien zeigen wieder das gemalte Bild des Ortes, auch wenn es ein Innenraum ist – kein Kartenausschnitt.)
 function roomBg(){
   const A = CMAP && CMAP.A;
-  if (A && /^campus_west__[12]$/.test(A.id)) return 'trial_dome';
+  if (A && /^campus_west__[1-4]$/.test(A.id)) return 'trial_dome';
   if (!A || !A.inside || view !== 'map') return null;
   if ((A.places || []).some(p => p.id === S.location)) return null;                    // der Ort der Geschichte hat sein eigenes Bild
   const n = window.CalderaIsland && CalderaIsland.bungalow(A.id);
   if (n === 1) return 'commons_kitchen'; if (n >= 2 && n <= 7) return 'commons_room';
-  if (/^campus_west__[12]$/.test(A.id)) return 'trial_dome';                         // in den Domes das gemalte Dome-Innere, nie ein Kartenbild
+  if (/^campus_west__[1-4]$/.test(A.id)) return 'trial_dome';                         // in den Domes das gemalte Dome-Innere, nie ein Kartenbild
   return '@' + A.id;
 }
 // Gespräch mit einer Person auf einer AUSSENKARTE (talkTo/talkFollower setzen talkConv): Gehört der Ort der Geschichte zu einem Gebäude
@@ -70,6 +74,31 @@ function roomBg(){
 // einer anderen Karte, zeigt das Gespräch das gemalte Bild des Außengebiets, in dem Rowan steht — nie ein Innenraum unter freiem Himmel.
 // talkView: diese Außenkulisse gilt das ganze Gespräch über auch für „@view“ (Begleitgespräche setzen ihr Ortsbild selbst).
 let talkConv = false, talkView = null;
+// talkAt: Ort (W.locations) der angesprochenen Person. hereView: Kulisse des Standorts beim Gesprächsbeginn, wenn sie NICHT das Bild des
+// Ortes der Geschichte ist (Rowan steht in einem Raum, der Ort der Geschichte liegt davor – oder umgekehrt); gilt für „@view“, solange der
+// Ort der Geschichte derselbe bleibt (hereLoc). Ohne sie fiele „@view“ in einem Wohnhaus auf das Straßenbild des Ortes davor zurück.
+let talkAt = null, hereView = null, hereLoc = null;
+function viewBg(){ return talkView || (hereView && S && S.location === hereLoc ? hereView : null) || (W.locations[S.location] || {}).background || curBg; }
+// Gespräch mit einer Person IN EINEM RAUM: Liegt ihr Ort selbst im Raum (z. B. das Kartenarchiv in der Bibliothek), gilt dessen Bild; sonst
+// das Bild des Raums (data/bg-areas.json) – auch wenn der Ort der Geschichte ein anderer Ort desselben Raums ist. Wer in der Bibliothek
+// jemanden am Lesetisch anspricht, sieht die Bibliothek, nicht den Tresorraum des Archivs.
+function indoorTalkBg(){
+  const A = CMAP && CMAP.A;
+  if (!A || !A.inside || view !== 'map' || !S) return null;
+  const b = talkAt && (W.locations[talkAt] || {}).background;
+  if (b && BG_PNG.has(b) && (A.places || []).some(p => p.id === talkAt)) return b === (W.locations[S.location] || {}).background ? null : b;
+  const r = roomBg(); if (r) return r;
+  const k = '@' + A.id; return bgPainted(k) && bgPainted(k) !== (W.locations[S.location] || {}).background ? k : null;
+}
+// Gespräch OHNE angesprochene Person (Ereignis, Aktion) auf einer AUSSENKARTE, während der Ort der Geschichte noch auf einer ANDEREN Karte
+// liegt (Rowan ist aus der Tür getreten und der Ort ist noch der im Raum, oder er ist über den Rand in ein Gebiet ohne Ort im Freien
+// gegangen): das Bild des Außengebiets, in dem er steht – nie ein Inneres unter freiem Himmel oder das Bild des Nachbargebiets. Nur wenn die Karte zum Ort passt (lastMapLoc) – setzt eine Szene den Ort selbst um, gilt dessen Bild.
+function outdoorStaleBg(){
+  const A = CMAP && CMAP.A;
+  if (!A || A.inside || view !== 'map' || !S || lastMapLoc !== S.location) return null;
+  const pm = CMAP.placeOf(S.location); if (!pm || pm === A.id) return null;   // Orte ohne Kartenplatz (Fest, Dachgarten …) behalten ihr Bild
+  const k = '@' + A.id; return bgPainted(k) ? k : null;
+}
 function outdoorTalkBg(){
   const A = CMAP && CMAP.A;
   if (!A || A.inside || view !== 'map' || !S) return null;
@@ -89,6 +118,15 @@ function bgMapId(name){
   if (name[0] !== '@') return CMAP.placeOf(W.locations[name] ? name : S.location) || CMAP.placeOf(S.location);
   return name === '@map' ? CMAP.placeOf(S.location) : name.slice(1);
 }
+// Bild eines Kartengebiets (data/bg-areas.json): der Eintrag der Karte; für einen INNENRAUM ohne eigenen Eintrag das Bild seiner Raumart
+// („room__<Raumname>“, z. B. „room__A House“; „room__*“ = jeder andere Raum; das „__“ weist den Eintrag überall als Innenraum aus) – nie das Außenbild der Karte vor der Tür (sonst stünde man im Wohnzimmer
+// vor der Straße). Ohne Treffer bleibt der Raum ohne gemaltes Bild und zeigt sein Kartenbild (bgUrl).
+function bgAreaPic(id){
+  const a = PA_BG_.area; if (a[id]) return a[id];
+  const m = CMAP && CMAP.D && CMAP.D.maps && CMAP.D.maps[id];
+  if (m && m.inside) return a['room__' + m.name] || a['room__*'] || null;
+  return a[String(id).replace(/__\d+$/, '')] || null;
+}
 // Das gemalte Bild zu einer Kulisse: der Name selbst, sonst das Bild des Kartengebiets (PA_BG.area; Räume „id__N“ auch über „id“).
 // „@map“ bleibt immer das Kartenbild.
 function bgPainted(name){
@@ -96,7 +134,7 @@ function bgPainted(name){
   if (name[0] !== '@' && BG_PNG.has(name)) return name;
   if (name === '@map') return null;
   const id = name[0] === '@' ? name.slice(1) : bgMapId(name);
-  const p = id && (PA_BG_.area[id] || PA_BG_.area[String(id).replace(/__\d+$/, '')]);
+  const p = id && bgAreaPic(id);
   return p && BG_PNG.has(p) ? p : null;
 }
 const bgHasTime = (p, t) => (PA_BG_.time[p] || []).includes(t);
@@ -109,14 +147,20 @@ function bgUrl(name){
   const p = bgPainted(name); if (p) return 'url("assets/bg/' + bgFile(p) + '.png")';
   const id = name[0] !== '@' ? (CMAP && (CMAP.placeOf(W.locations[name] ? name : S.location) || CMAP.placeOf(S.location)))
     : name === '@map' ? (CMAP && CMAP.placeOf(S.location)) : name.slice(1); if (!id || !CMAP) return 'none';
-  try { if (!mapPics[id]) mapPics[id] = CMAP.picture(id).toDataURL(); return 'url("' + mapPics[id] + '")'; } catch (e) { return 'none'; }
+  try { if (!mapPics[id]) mapPics[id] = CMAP.picture(id).toDataURL(); return 'url("' + mapPics[id] + '")'; } catch (e) {
+    // Die Objektblätter dieser Karte sind noch nicht im Speicher (engine.js lädt sie nur bei Bedarf): holen, dann das Bild einsetzen
+    if (CMAP.pictureReady && !mapPicWait[id]) { mapPicWait[id] = true; CMAP.pictureReady(id).then(() => {
+      try { mapPics[id] = CMAP.picture(id).toDataURL(); } catch (e2) { return; } finally { mapPicWait[id] = false; }
+      if (curBg === name && bgShown === 'none') { $('conv').style.backgroundImage = bgShown = 'url("' + mapPics[id] + '")'; try { convTint(); } catch (e3) {} } }); }
+    return 'none'; }
 }
 const PN = () => (S && S.vars && S.vars.pn) || 'Rowan';
 const LN = () => (S && S.vars && S.vars.pl) || 'Vance';
 // [[id|Beschreibung]] in Texten und Antworten: der Name, sobald Rowan die Figur kennt (met_id), sonst die Beschreibung
 function knownRef(s){ return String(s).replace(/\[\[([a-z_]+)\|([^\]]+)\]\]/g, (m, id, d) => named(id) ? (STAFF_TITLE.test(castName(id) || '') ? tagName(id) : callName(id)) : d); }
 // Rufname: der Spitzname in Anführungszeichen, falls der volle Name einen hat (Winifred "Freddie" Camara → Freddie), sonst der Vorname
-function callName(id){ const n = shownName(id) || '', q = /"([^"]+)"/.exec(n); return q ? q[1] : n.split(' ')[0]; }
+// Erwachsene mit Titel (Prof. Helical, Mr. Grieve, Old Tamsin): ganzer Name, sonst bliebe nur „Prof.“ stehen
+function callName(id){ const n = shownName(id) || '', q = /"([^"]+)"/.exec(n); return q ? q[1] : STAFF_TITLE.test(n) ? n : n.split(' ')[0]; }
 function sub(s){
   if (s == null) return s;
   if (typeof s === 'string' && s.indexOf('[[') >= 0) s = knownRef(s);
@@ -162,7 +206,7 @@ let duckT = null;
 function duck(ms){ if (!musicEl) return; const a = musicEl; try { a.volume = 0.05; } catch (e) {} clearTimeout(duckT); duckT = setTimeout(() => { if (musicEl === a) fadeTo(a, 0.3, 700); }, ms); }
 function sfx(name, vol){ if (!audioOn || !audioUnlocked || !name) return; if (name === 'victory') { vol = 0.95; duck(3600); } const a = new Audio('sounds/' + name + '.ogg'); a.volume = vol == null ? 0.45 : vol; const p = a.play(); if (p && p.catch) p.catch(() => {}); }
 window.playSFX = (n) => sfx(n);
-function unlockAudio(){ if (audioUnlocked) return; audioUnlocked = true; if (curMusic) { const k = curMusic; curMusic = null; setMusic(k); } }
+function unlockAudio(){ if (audioUnlocked) return; audioUnlocked = true; if (audioOn && window.ppVoice) window.ppVoice.warm(); if (curMusic) { const k = curMusic; curMusic = null; setMusic(k); } }
 function toggleSound(){
   audioOn = !audioOn; try { localStorage.setItem(KEY + '_snd', audioOn ? '1' : '0'); } catch (e) {}
   $('bSnd').textContent = audioOn ? '♪ On' : '♪ Off';
@@ -185,7 +229,12 @@ function loadFig(id){
   rec.p = figChain = figChain.then(() => new Promise(done => {
     const im = new Image();
     im.onload = () => {
-      if (isPx) { try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0); c.ppNative = true; rec.px = c; rec.small = c; rec.ok = true; } catch (e) { console.warn('sprite', id, e); } im.src = ''; done(rec); return; }
+      if (isPx) { try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0); c.ppNative = true; rec.px = c; rec.small = c; rec.ok = true; } catch (e) { console.warn('sprite', id, e); } im.onerror = null; im.src = '';   // (das Leeren löst sonst onerror aus und meldete fertig, bevor das Charset da ist)
+        // 8-Wege-Charset (assets/charsets/<id>.png: 8 Ansichten nebeneinander, S SE E NE N NW W SW) für die Karte; ohne bleibt der Sprite
+        if (rec.ok && (DATA.cs || []).indexOf(id) >= 0) { const cs = new Image();
+          cs.onload = () => { try { const c = document.createElement('canvas'); c.width = cs.width; c.height = cs.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(cs, 0, 0); c.ppNative = true; c.ppDirs = 8; c.ppFW = cs.width / 8; if (c.ppFW === Math.floor(c.ppFW)) rec.cs = c; } catch (e) { console.warn('charset', id, e); } cs.src = ''; done(rec); };
+          cs.onerror = () => done(rec); cs.src = 'assets/charsets/' + id + '.png'; return; }
+        done(rec); return; }
       try { const c = document.createElement('canvas'); c.width = 256; c.height = 320; c.getContext('2d').drawImage(im, 0, 0, 256, 320, 0, 0, 256, 320); rec.big = c; rec.ok = true;
         if (window.CalderaMap) { try { rec.small = window.CalderaMap.shrink(im, 0, 0, 256, 320); } catch (e) {} } } catch (e) { console.warn('figure', id, e); }
       im.src = ''; done(rec);
@@ -233,6 +282,34 @@ function spoke(id){ for (let i = sceneLines.length - 1; i >= 0; i--) { const m =
 const stayUntil = {};
 // Gesprächspartner (die angesprochene Figur) bleibt für das ganze Gespräch stehen – Gesprächsmenüs laufen in Schleifen.
 let convKeep = new Set();
+// Abgänge (cmpDepartures in _head.html): wer in der Zeile geht, verschwindet mit der nächsten Textbox (oder Auswahl).
+const goneNext = new Set();
+const spriteOf = (id) => (W.cast[id] && W.cast[id].sprite) || id;
+function stageNames(){ const out = {};
+  for (const id of Object.keys(W.cast)) { const sp = spriteOf(id); if (!actors.includes(sp) && !actors.includes(id)) continue;
+    const L = new Set(); const add = (x) => { x = String(x || '').replace(/\s*\(.*?\)/g, '').trim(); if (x.length > 1) L.add(x); };
+    const nm = String(castName(id) || ''); const nick = /"([^"]+)"/.exec(nm); if (nick) add(nick[1]);
+    const plain = nm.replace(/\s*"[^"]*"/g, '').replace(/\s+/g, ' ').trim(); add(plain); const parts = plain.split(' ');
+    if (/^(Mr|Ms|Mrs|Dr|Mama|Coach|Professor|Prof)\.?$/.test(parts[0]) && parts[1]) { add(parts[0] + ' ' + parts[parts.length - 1]); add(parts[0] + '. ' + parts[parts.length - 1]); } else add(parts[0]);
+    const p = DATA.people[id]; if (p && p.first) add(p.first); if (S.names && S.names[id]) add(S.names[id]);
+    out[id] = [...L]; }
+  return out; }
+function noteDepartures(l){ try {
+  if (l.stay === true || typeof cmpDepartures !== 'function') return;
+  const ids = cmpDepartures(sub(l.text || ''), l.speaker && l.speaker !== 'rowan' ? l.speaker : null, stageNames());
+  for (const id of ids) if (id !== l.stay) goneNext.add(spriteOf(id));
+} catch (e) { console.error('[Kampagne] Abgang:', e); } }
+function applyDepartures(keep){ if (!goneNext.size) return; actors = actors.filter(a => a === keep || !goneNext.has(a));
+  for (const a of goneNext) { if (a === keep) continue; delete stayUntil[a]; convKeep.delete(a); } goneNext.clear(); }
+// Harter Schnitt (Spielgestalter 8.12.2026: „Bei jedem harten Szenenwechsel, etwa einem neuen Tag, sollen alle Figuren on-screen
+// entfernt werden“): Tagesende (afterScene), io.fx('daybreak'), ein Ortswechsel bei Schwarzblende (fadeout … goto) und jeder Zeitsprung
+// von vier Stunden oder mehr zwischen zwei Textboxen (Nacht durchgeschlafen, run-Schritt mit s.day + 1) räumen die Bühne. Wer danach
+// spricht oder per show/enter auftritt, steht wieder da. Mitternacht in einem laufenden Gespräch (addTime) ist kein Schnitt.
+let stageClock = null, blackout = false;
+const stageNow = () => (S ? S.day * 1440 + S.minutes : null);
+let stageCuts = 0;   // zählt harte Schnitte (Abschied bei Zeitschwelle: nach einem Schnitt kein Abschied)
+function clearStage(){ stageCuts++; actors = []; for (const k of Object.keys(stayUntil)) delete stayUntil[k]; convKeep = new Set(); goneNext.clear(); speakerId = null; stageClock = stageNow(); renderConv(); }
+function stageCheck(){ const t = stageNow(); if (t == null) return; if (stageClock != null && Math.abs(t - stageClock) >= 240 && actors.length) clearStage(); stageClock = t; }
 function expireActors(cur){ const n = actors.length; actors = actors.filter(a => a === cur || convKeep.has(a) || (stayUntil[a] || -1) >= hist.length || ((hist.length - (lastSpoke[a] || 0)) <= 8 && !(sceneLines.length && linesLeft(a) === 0))); return actors.length !== n; }
 function renderConv(){
   const box = $('cactors'); box.innerHTML = '';
@@ -294,8 +371,8 @@ function bgDissolve(){
   };
   setTimeout(step, 33);
 }
-function sceneBg(name){ if (name === '@view') name = talkView || (W.locations[S.location] || {}).background || curBg; if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
-function setBg(name){ if (name === '@view') name = talkView || (W.locations[S.location] || {}).background || curBg;   // „@view“ (Szenen im Freien) = das gemalte Bild des Ortes
+function sceneBg(name){ if (name === '@view') name = viewBg(); if ((name || null) !== curBg) { bgDissolve(); actors = []; speakerId = null; renderConv(); } setBg(name); }
+function setBg(name){ if (name === '@view') name = viewBg();   // „@view“ (Szenen im Freien) = das gemalte Bild des Ortes
   curBg = name || null; bgWant = ''; $('conv').style.backgroundImage = bgShown = bgUrl(name); $('bglabel').textContent = name && name[0] !== '@' && BG_PNG.has(name) ? pretty(name) : ''; try { convTint(); } catch (e) {}
   const p = bgPainted(curBg); if (p) bgPreNext(p); }
 // Tageszeit-Fassungen: Das Bild folgt der Uhr. Wechselt die Tageszeit mitten im Gespräch (bgClock, von renderTop aus), wird die
@@ -354,14 +431,14 @@ function renderSegs(segs, count, shake){
 }
 let typeTimer = null, typing = null, typingDone = true;
 // Zwischenszene auf der Karte: Sprite der Sprechenden als Porträt in der Textbox. Alle Sprites teilen eine Pixelgröße
-// (Zelle = PXW×PXH wie in der Gesprächsansicht), unten mittig; Rowan aus der Kleidung (playerSprite), sonst assets/sprites.
-let cportWho = null;
+// (Zelle = PXW×PXH wie in der Gesprächsansicht), mittig; Rowan aus der Kleidung (playerSprite), sonst assets/sprites.
+let cportWho = null, fitLine = null;
 function cutPort(who){
   const cv = $('cport'), box = $('box'); if (!cv) return;
   let src = null;
   if (view === 'cut' && who) {
     if (who === 'rowan') { try { src = window.playerSprite ? window.playerSprite(1, 0) : null; } catch (e) { src = null; } }
-    else { const r = figs.get(who); if (r && r.ok && r.px) src = r.px; else if (DATA.px.indexOf(who) >= 0) loadFig(who).then(() => { if (cportWho === who) cutPort(who); }); }
+    else { const r = figs.get(who); if (r && r.ok && r.px) src = r.px; else if (DATA.px.indexOf(who) >= 0) loadFig(who).then(() => { if (cportWho === who) { cutPort(who); fitTxt(); } }); }
   }
   cportWho = who;
   if (!src || !src.width) { cv.hidden = true; box.classList.remove('hasport'); return; }
@@ -369,22 +446,44 @@ function cutPort(who){
   const w = Math.max(PXW, src.width), h = Math.max(PXH, src.height);
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, w, h);
-  g.drawImage(src, Math.floor((w - src.width) / 2), h - src.height);
+  g.drawImage(src, Math.floor((w - src.width) / 2), Math.floor((h - src.height) / 2));   // mittig im Rahmen (Spielgestalter 8.12.2026), nicht am Boden
   cv.style.width = (w * Sc) + 'px'; cv.style.height = (h * Sc) + 'px';
   cv.hidden = false; box.style.setProperty('--portL', (16 + w * Sc + 18) + 'px'); box.classList.add('hasport');
 }
 function showLine(h, old){
-  clearInterval(typeTimer);
+  clearTimeout(typeTimer);
   $('spk').hidden = !h.name; $('spk').textContent = h.name || '';
   cutPort(h.who);
   $('txt').className = (h.think ? 'think ' : '') + (old ? 'old' : '');
   const segs = parseInline(h.text);
+  fitLine = { segs, shake: h.shake }; fitTxt();
   if (old) { $('txt').innerHTML = renderSegs(segs, 99999, h.shake); typingDone = true; return; }
-  typing = { segs, len: plainLen(segs), n: 0, shake: h.shake }; typingDone = false;
-  typeTimer = setInterval(() => { typing.n += 1; if (typing.n >= typing.len) { typing.n = typing.len; typingDone = true; clearInterval(typeTimer); } $('txt').innerHTML = renderSegs(typing.segs, typing.n, typing.shake); updateMore(); }, 20);
+  // Sprech-Stimmen (voices.js): wörtliche Rede einer bekannten Figur (kein Gedanke) läuft im Takt ihrer Stimme und klingt je Silbe.
+  const vp = (h.who && !h.think && window.ppVoice) ? window.ppVoice.plan(h.who, segs.map(s => s.t).join('')) : null;
+  typing = { segs, len: plainLen(segs), n: 0, shake: h.shake, vp }; typingDone = false;
+  const tick = () => {
+    const i = typing.n; typing.n += 1;
+    if (typing.n >= typing.len) { typing.n = typing.len; typingDone = true; }
+    $('txt').innerHTML = renderSegs(typing.segs, typing.n, typing.shake); updateMore();
+    if (vp && vp.blip[i] && audioOn && audioUnlocked) window.ppVoice.play(vp.vo, vp.blip[i]);
+    if (!typingDone) typeTimer = setTimeout(tick, vp ? vp.delay[i] : 20);
+  };
+  typeTimer = setTimeout(tick, 20);
   $('txt').innerHTML = '';
 }
-function finishTyping(){ if (!typing || typingDone) return; clearInterval(typeTimer); typing.n = typing.len; typingDone = true; $('txt').innerHTML = renderSegs(typing.segs, typing.n, typing.shake); updateMore(); }
+// Passt der volle Text nicht in die Box (sehr kleines Fenster, langer zusammengesetzter Satz), wird nur diese Box
+// schrittweise verkleinert, statt über den Rand zu laufen. Gemessen am fertigen Text, nicht am Schreibmaschinen-Stand.
+function fitTxt(){
+  const t = $('txt'), box = $('box'); t.style.fontSize = '';
+  if (!fitLine || !box.offsetParent || !t.offsetParent) return;
+  const keep = t.innerHTML; t.innerHTML = renderSegs(fitLine.segs, 99999, fitLine.shake);
+  const lim = box.clientHeight - (parseFloat(getComputedStyle(box).paddingBottom) || 0) + 1;
+  let fs = parseFloat(getComputedStyle(t).fontSize) || 30;
+  while (fs > 16 && t.offsetTop + t.offsetHeight > lim) { fs -= 1; t.style.fontSize = fs + 'px'; }
+  t.innerHTML = keep;
+}
+window.addEventListener('resize', () => fitTxt());
+function finishTyping(){ if (!typing || typingDone) return; clearTimeout(typeTimer); typing.n = typing.len; typingDone = true; $('txt').innerHTML = renderSegs(typing.segs, typing.n, typing.shake); updateMore(); }
 function updateMore(){ $('more').hidden = !(typingDone && waiter && review === null); }
 const choosingNow = () => $('box').classList.contains('choosing');
 function updateReview(){
@@ -410,27 +509,38 @@ function advance(){
 function say(l){
   return new Promise(res => {
     affNow = {};
-    $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive');
+    $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); $('box').classList.remove('choosing', 'picklive', 'cardpick');
     const name = sub(l.name || (l.speaker ? ((l.alias && !met(l.speaker)) ? l.alias : tagName(l.speaker)) : (l.think ? 'Rowan' : null)));
     if (l.speaker && l.speaker !== 'rowan' && !l.name && !l.alias && !met(l.speaker)) { S.named = S.named || {}; S.named[l.speaker] = 1; }
     speakerId = l.speaker && l.speaker !== 'rowan' ? l.speaker : ((l.speaker === 'rowan' || l.think) ? '__rowan' : null);
     if (view === 'cut' && CMAP && CMAP.cutActive) CMAP.cutSpeaker(l.speaker === 'rowan' || l.think ? 'rowan' : (l.speaker || null));
+    stageCheck(); applyDepartures(speakerId && speakerId !== '__rowan' ? spriteOf(speakerId) : null);
     if (speakerId && speakerId !== '__rowan') { addActor(speakerId); markSeen(speakerId); spoke(speakerId); }
     expireActors(speakerId);
     renderConv();
+    if (!l.think) noteDepartures(l);
     hist.push({ name, text: sub(l.text), think: !!l.think, shake: !!l.shake, who: l.speaker === 'rowan' || l.think ? 'rowan' : (l.speaker || null) }); if (hist.length > 300) hist.shift();
     review = null;
     waiter = () => { $('more').hidden = true; res(); };
     updateReview();
   });
 }
+// Deck einer Figur fürs People-Fenster: wechselnde Decks (Magnus, 09-magnus-decks.js STORY.deckRota.shown) zeigen das Deck der Woche
+function deckOf(id){ try { const r = STORY.deckRota && STORY.deckRota.shown(id, S); if (r) return r; } catch (e) {} const p = DATA.people[id]; return (p && p.deck) || null; }
 function markSeen(id){ if (!DATA.people[id]) return; if (!S.seen) S.seen = {}; if (!S.seen[id]) { S.seen[id] = 1; save(); } }
 async function choose(c){
   if (c.prompt) await say({ text: c.prompt });   // der Prompt ist eine eigene Textbox; danach kommt nur die Liste
   return new Promise(res => {
-    const box = $('choices'); box.innerHTML = ''; review = null; speakerId = null; renderConv(); affNow = {};
-    clearInterval(typeTimer); typingDone = true;
-    c.options.forEach((o, i) => { const b = document.createElement('button'); const who = (o.who || []).filter(met).map(w => shownName(w).split(' ')[0]); b.innerHTML = renderSegs(parseInline(sub(o.text)), 9999) + ((o.hint || who.length) ? '<small>' + esc((who.length ? 'with ' + who.join(', ') : '') + (who.length && o.hint ? ' · ' : '') + (o.hint || '')) + '</small>' : ''); b.onclick = (e) => { e.stopPropagation(); unlockAudio(); sfx('ui_click', .4); box.innerHTML = ''; res(i); }; box.appendChild(b); });
+    stageCheck(); applyDepartures(null);
+    const box = $('choices'); box.innerHTML = ''; box.classList.remove('cardpick'); review = null; speakerId = null; renderConv(); affNow = {};
+    clearTimeout(typeTimer); typingDone = true;
+    c.options.forEach((o, i) => { const b = document.createElement('button'); const who = (o.who || []).filter(met).map(w => callName(w)); b.innerHTML = renderSegs(parseInline(sub(o.text)), 9999) + ((o.hint || who.length) ? '<small>' + esc((who.length ? 'with ' + who.join(', ') : '') + (who.length && o.hint ? ' · ' : '') + (o.hint || '')) + '</small>' : ''); b.onclick = (e) => { e.stopPropagation(); unlockAudio(); sfx('ui_click', .4); box.innerHTML = ''; box.classList.remove('cardpick'); $('box').classList.remove('cardpick'); res(i); }; box.appendChild(b); });
+    // Kartenwahl: haben ALLE Optionen eine Karte (o.card: Name oder (s) => Name), zeigt die Auswahl die Kartenbilder nebeneinander
+    // (Bild wie bei gewonnenen Karten, cards-ui.js io.cardPic), Text darunter. Die Textbox wird dafür höher (#box.cardpick).
+    const cardOf = (o) => { try { const v = typeof o.card === 'function' ? o.card(S) : o.card; return v ? String(v) : ''; } catch (e) { return ''; } };
+    const cards = c.options.map(cardOf), pics = !!(cards.length && cards.every(Boolean) && typeof io !== 'undefined' && io.cardPic);
+    box.classList.toggle('cardpick', pics); $('box').classList.toggle('cardpick', pics);
+    if (pics) [...box.children].forEach((b, k) => { try { b.prepend(io.cardPic(cards[k], c.options[k].rarity)); } catch (e) {} });
     $('more').hidden = true; $('choices').hidden = false; $('choices').scrollTop = 0; $('box').classList.add('choosing', 'picklive'); $('bPresent').hidden = true; $('review').hidden = true; $('bBack').disabled = hist.length < 1;
   });
 }
@@ -472,7 +582,7 @@ function popup(p){
     const el = toast(p.n > 0 ? 'up' : p.n < 0 ? 'down' : '', affHtml(nm, p.n), esc(p.why || ''), p.id);
     affNow[p.id] = { el, n: p.n, why: p.why || '', log };
   }
-  else if (p.type === 'deck') { sfx('ping', .5); const d = DATA.people[p.id]; toast('deck', 'Deck learned', esc((d && d.deck ? d.deck.name : '') + ' · ' + nm), p.id); }
+  else if (p.type === 'deck') { sfx('ping', .5); const d = deckOf(p.id); toast('deck', 'Deck learned', esc((d ? d.name : '') + ' · ' + nm), p.id); }
 }
 function affection(id){ let v = (DATA.startAff[id] != null ? DATA.startAff[id] : DATA.startAff['default'] != null ? DATA.startAff['default'] : 8); v += (S.vars['aff_' + id] || 0); return Math.max(0, Math.min(100, v)); }
 function stageOf(id, v){ const bs = typeof STORY !== 'undefined' && STORY.bondStage ? STORY.bondStage(id, S) : null; if (bs) return { name: bs, cap: 100 };   // Schmiedestück geschenkt (96-lanes.js): feste Stufe
@@ -482,18 +592,18 @@ const io = {
   state: () => S, mutate, sleep, say, choose, addTime, popup,
   setBg(n){ if (hist.length === convStartHist) setBg(n); else sceneBg(n); },   // vor der ersten Zeile: nur das Bild, Figuren bleiben
   clearActors(){ actors = []; renderConv(); },
-  enter(id){ const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = hist.length + 3; addActor(sp); markSeen(sp); },
+  enter(id){ stageCheck(); const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = hist.length + 3; addActor(sp); markSeen(sp); },
   skipped(step){ skipSays(step); },
-  show(ids, n){ for (const id of [].concat(ids)) { const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = Math.max(stayUntil[sp] || -1, hist.length + Math.max(1, n || 2) - 1); addActor(sp); markSeen(sp); } },
-  exit(id){ actors = actors.filter(a => a !== id); renderConv(); },
+  show(ids, n){ stageCheck(); for (const id of [].concat(ids)) { const sp = (W.cast[id] && W.cast[id].sprite) || id; stayUntil[sp] = Math.max(stayUntil[sp] || -1, hist.length + Math.max(1, n || 2) - 1); addActor(sp); markSeen(sp); } },
+  exit(ids){ const sp = [].concat(ids).map(spriteOf); actors = actors.filter(a => !sp.includes(a)); for (const a of sp) { delete stayUntil[a]; convKeep.delete(a); goneNext.delete(a); } renderConv(); },
   move(){}, face(){}, dim(){}, music(n){ if (MUSIC[n]) { musicOverride = true; setMusic(n); } },
   // fx als Funktion: Zwischenszene auf der Karte, (CUT, S) => Promise (siehe CUT unten)
-  fx: async (name, ms) => { if (typeof name === 'function') { try { await name(CUT, S); } catch (e) { console.error('[Kampagne] fx warf:', e); } return; } const f = $('fade'); if (name === 'fadeout') { f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); $('box').classList.add('overfade'); } else if (name === 'fadein') { $('box').classList.remove('overfade'); f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'daybreak') { try { await daybreak(); } catch (e) { console.error('[Kampagne] daybreak:', e); $('box').classList.remove('overfade'); f.classList.remove('on'); } } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
+  fx: async (name, ms) => { if (typeof name === 'function') { try { await name(CUT, S); } catch (e) { console.error('[Kampagne] fx warf:', e); } return; } const f = $('fade'); if (name === 'fadeout') { blackout = true; f.classList.add('on'); await sleep(Math.min(ms || 400, 900)); $('box').classList.add('overfade'); } else if (name === 'fadein') { blackout = false; $('box').classList.remove('overfade'); f.classList.remove('on'); await sleep(Math.min(ms || 400, 900)); } else if (name === 'daybreak') { blackout = false; clearStage(); try { await daybreak(); } catch (e) { console.error('[Kampagne] daybreak:', e); $('box').classList.remove('overfade'); f.classList.remove('on'); } } else if (name === 'flash' || name === 'shake') { await sleep(150); } }, revealCards: async () => {},
   applyReward: async (r) => { mutate(s => { if (r.coins) s.coins = Math.max(0, s.coins + r.coins); for (const f of r.flags || []) s.flags[f] = true; }); },
   duel: (step) => new Promise(res => {
     $('spk').hidden = false; $('spk').textContent = 'DUEL'; $('txt').className = '';
     $('txt').innerHTML = 'Duel vs. <strong>' + esc(met(step.opponent) ? (S.names && S.names[step.opponent]) || step.opponentName || step.opponent : aliasName(step.opponent)) + '</strong>' + (step.ante ? ' (ante)' : '') + '. <span class="note">Preview build: the real game plays this out. Pick the result to test the branches.</span>';
-    const box = $('choices'); box.innerHTML = '';
+    const box = $('choices'); box.innerHTML = ''; box.classList.remove('cardpick');
     // Duellziel (step.goal, game-bridge.js): Ausgänge mit Zugzahl, damit sich alle Zweige prüfen lassen (io.lastDuel wie im Spiel)
     const g = step.goal || null, X = g && (g.winBy || g.survive);
     const opts = !g ? [['I win', true, true, 5, 'all_heroes_dead'], ['I lose', false, false, 5, 'all_heroes_dead']]
@@ -505,7 +615,7 @@ const io = {
   deckEdit: async () => {},
   gameOver: async (t) => { await new Promise(res => showPanel('The end of this build', '<pre>' + esc(t || '') + '</pre>', res)); },
   playScene: (id, nested) => playScene(id, nested),
-  goTo: async (id, cost) => travel(id, cost, true),
+  goTo: async (id, cost) => { if (blackout && id !== S.location) clearStage(); return travel(id, cost, true); },
   mapTo: async (t) => { if (CMAP && t && CMAP.D.maps[t[0]]) pendingMapTo = t.slice(0, 3); },
 };
 const runner = cmpMakeRunner(io);
@@ -514,7 +624,7 @@ const runner = cmpMakeRunner(io);
 async function fade(fn){ const f = $('fade'); f.classList.add('on'); await sleep(300); await fn(); await sleep(70); $('box').classList.remove('overfade'); f.classList.remove('on'); }
 function setView(v){ view = v; if (v !== 'cut') cutPort(null); $('app').classList.toggle('mapview', v === 'map'); $('app').classList.toggle('cutview', v === 'cut');
   // Zurück auf der Karte: die Szene davor ist vorbei, also keine offene Textbox mehr (weder die Szenen-Box noch eine Lesebox der Karte)
-  if (v === 'map') { $('txt').innerHTML = ''; $('spk').hidden = true; $('choices').innerHTML = ''; $('more').hidden = true; $('review').hidden = true; if (CMAP && CMAP.hideSay && !CMAP.panning) CMAP.hideSay(); } $('conv').hidden = v !== 'conv'; $('cactors').hidden = v !== 'conv'; $('mapRoot').hidden = v !== 'map' && v !== 'cut'; if (CMAP) CMAP.pause(v !== 'map'); renderTop(); }
+  if (v === 'map') { $('txt').innerHTML = ''; $('spk').hidden = true; $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); $('more').hidden = true; $('review').hidden = true; if (CMAP && CMAP.hideSay && !CMAP.panning) CMAP.hideSay(); } $('conv').hidden = v !== 'conv'; $('cactors').hidden = v !== 'conv'; $('mapRoot').hidden = v !== 'map' && v !== 'cut'; if (CMAP) CMAP.pause(v !== 'map'); renderTop(); }
 async function playScene(id, nested){
   const sc = STORY.scenes[id];
   if (!sc) { console.error('Scene missing', id); return null; }
@@ -522,7 +632,7 @@ async function playScene(id, nested){
   if (!cmpCond(S, sc.when)) return null;
   // Hintergrund der Szene: steht noch keine Zeile dieses Gesprächs da, nur das Bild tauschen – die Figuren, mit denen das
   // Gespräch begonnen hat (z. B. die angesprochene Person), bleiben stehen; später im Gespräch ist es ein Ortswechsel.
-  if (sc.background !== undefined) { if (hist.length === convStartHist) setBg(sc.background === '@view' ? talkView || (W.locations[S.location] || {}).background || curBg : sc.background); else sceneBg(sc.background); }
+  if (sc.background !== undefined) { if (hist.length === convStartHist) setBg(sc.background === '@view' ? viewBg() : sc.background); else sceneBg(sc.background); }
   if (sc.music !== undefined) io.music(sc.music);
   let res = null;
   const lines = countSays(sc.steps || []); sceneLines.push(lines);
@@ -557,7 +667,7 @@ function arriveScene(){ const loc = W.locations[S.location] || {}, arr = loc.onA
 const hasPending = () => dayEndDue() || !!pickEvent();
 async function afterScene(){
   const de = W.dayEnd;
-  if (dayEndDue()) { cutPoint(); save(); if (de.scene && STORY.scenes[de.scene]) await playScene(de.scene, true); else mutate(s => { s.day++; s.minutes = cmpTime(de.wake, 420); }); if (de.location) mutate(s => { s.location = de.location; }); }
+  if (dayEndDue()) { cutPoint(); save(); clearStage(); if (de.scene && STORY.scenes[de.scene]) await playScene(de.scene, true); else mutate(s => { s.day++; s.minutes = cmpTime(de.wake, 420); }); if (de.location) mutate(s => { s.location = de.location; }); }
   let guard = 0, ev;
   // Automatische Szene (Ansage, Rundenende …): wer noch auf der Bühne steht, geht vorher ab
   // Ausnahme: Spricht man gerade mit jemandem, den die Szene in `keepTalk` nennt, bleibt er stehen (die Szene spielt dann aus dem Gespräch heraus, siehe TALKING).
@@ -565,7 +675,7 @@ async function afterScene(){
     cutPoint(); save();   // Speicherpunkt: Neuladen spielt dieses Ereignis von vorn
     mutate(s => { s.eventsDone[ev.id || ev.scene] = true; });
     const sc = STORY.scenes[ev.scene], bleibt = sc && Array.isArray(sc.keepTalk) && convWith && sc.keepTalk.indexOf(convWith) >= 0 && actors.indexOf(convWith) >= 0 ? convWith : null;
-    actors = bleibt ? [bleibt] : []; speakerId = null; convKeep = new Set(bleibt ? [bleibt] : []); renderConv(); await playScene(ev.scene, true);
+    actors = bleibt ? [bleibt] : []; speakerId = null; convKeep = new Set(bleibt ? [bleibt] : []); stageClock = stageNow(); renderConv(); await playScene(ev.scene, true);
   }
 }
 // Mit wem das laufende Gespräch geführt wird (Sprite-ID; null bei Ortswechsel, Warten, Aktionen). Szenen fragen es über TALKING(id) ab (05-helpers).
@@ -573,16 +683,82 @@ let convWith = null;
 // Ein Gespräch: Überblendung ins Gespräch, Szene(n) spielen, danach zurück zur Karte.
 // keepLoc: Ort, an dem Rowan nach dem Gespräch weiterläuft; steht er dort noch, kehrt er auf den Pixel zurück (kein Teleport zum Ortsanfang).
 let convStartHist = -1;
+// ───────── Abschied bei Zeitschwelle (92-farewell.js; Spielgestalter 8.12.2026) ─────────
+// Läuft ein Gespräch (oder ein Duell darin) über die Uhrzeit hinaus, zu der die angesprochene Figur woanders sein sollte, sagt sie
+// tschüss (STORY.farewell.line) und geht auf der Karte sichtbar weg, bis sie aus dem Bild ist; erst dann verschwindet sie.
+// Nur, wenn allein die Uhr schuld ist: mit der Spiellage von jetzt, aber der Uhrzeit vom Gesprächsbeginn stünde sie noch dort.
+let convObj = null;   // das angesprochene Kartenobjekt (talkTo)
+const castOf = (sprite) => (W.cast[sprite] ? sprite : (Object.keys(W.cast).find(k => spriteOf(k) === sprite) || sprite));
+function farewellStart(){
+  try {
+    const o = convObj; if (!o || !o.sprite || !o.id || !S) return null;
+    let tile = null; try { const p = CMAP && CMAP.peopleNow ? CMAP.peopleNow().find(q => q.id === o.id) : null; if (p) tile = [p.map, p.tx, p.ty]; } catch (e) {}
+    return { obj: o.id, sprite: o.sprite, id: castOf(o.sprite), day: S.day, min: S.minutes, loc: S.location, cuts: stageCuts, duel: io.lastDuel || null, tile };
+  } catch (e) { return null; }
+}
+function farewellCheck(fw, keepLoc){
+  try {
+    if (!fw || !S || fw.cuts !== stageCuts) return null;
+    if (S.flags['follow_' + fw.sprite]) return null;
+    const here = (list) => list.find(p => p.who === fw.sprite && (p.id === fw.obj || (fw.tile && p.near && p.near[0] === fw.tile[0] && Math.abs(p.near[1] - fw.tile[1]) + Math.abs(p.near[2] - fw.tile[2]) <= 2)));
+    const now = mapPeople().filter(p => p.who === fw.sprite);
+    if (here(now)) return null;
+    const keep = [S.day, S.minutes]; let then = false;
+    try { S.day = fw.day; S.minutes = fw.min; then = !!here(mapPeople()); } finally { S.day = keep[0]; S.minutes = keep[1]; }
+    if (!then) return null;   // weg wegen Spiellage (Flags, Szene), nicht wegen der Uhr
+    let destMap = null; try { const d = CMAP && CMAP.placeDry ? CMAP.placeDry(peopleSpec(now)).find(q => q.who === fw.sprite) : null; if (d) destMap = d.map; } catch (e) {}
+    const stays = S.location === fw.loc && keepLoc != null && S.location === keepLoc;
+    return Object.assign({}, fw, { lid: now[0] ? now[0].place : null, destMap, duelNow: !!io.lastDuel && io.lastDuel !== fw.duel, onStage: actors.includes(fw.sprite), walk: stays && !!fw.tile });
+  } catch (e) { console.warn('[Kampagne] Abschied:', e); return null; }
+}
+async function farewellSay(fg){
+  if (!fg.onStage || !STORY.farewell || !STORY.farewell.line) return;
+  let text = ''; try { text = STORY.farewell.line(fg.id, S, { lid: fg.lid, duel: fg.duelNow }); } catch (e) { console.warn(e); }
+  if (!text) return;
+  await say({ speaker: fg.id, text, alias: met(fg.id) ? undefined : aliasName(fg.id), stay: fg.id });
+}
+// Ziel des Weggehens: die Tür bzw. der Kartenrand zur Karte ihres neuen Platzes; sonst der Rand, der von Rowan weg liegt
+function farewellExit(fg, me){
+  const A = CMAP.A, [_, x, y] = fg.tile, cl = (v, n) => Math.max(1, Math.min(n - 2, v));
+  if (fg.destMap && fg.destMap !== A.id) {
+    const d = (A.doors || []).find(d => d[2] === fg.destMap); if (d) return [d[0], d[1]];
+    for (const [k, v] of Object.entries(A.exits || {})) if (v === fg.destMap) return k === 'W' ? [0, y] : k === 'E' ? [A.w - 1, y] : k === 'N' ? [x, 0] : [x, A.h - 1];
+  }
+  // Innenraum (A.inside): zum Ausgang am unteren Rand (Fußmatte bei spawn[0]) hinaus
+  if (A.inside && A.spawn) return [A.spawn[0], A.h - 1];
+  // sonst ohne Kartenränder nach draußen: durch die nächste Tür hinaus
+  const doors = A.doors || [], inner = !Object.keys(A.exits || {}).length;
+  if (inner && doors.length) { let best = doors[0], bd = Infinity; for (const d of doors) { const k = Math.abs(d[0] - x) + Math.abs(d[1] - y); if (k < bd) { bd = k; best = d; } } return [best[0], best[1]]; }
+  const dx = x - me[0], dy = y - me[1];
+  if (Math.abs(dx) >= Math.abs(dy)) return [dx >= 0 ? cl(x + 26, A.w) : cl(x - 26, A.w), y];
+  return [x, dy >= 0 ? cl(y + 20, A.h) : cl(y - 20, A.h)];
+}
+async function farewellWalk(fg, pos, toMap){
+  try {
+    const me = [Math.floor(pos.x / 16), Math.floor((pos.y - 1) / 16)];
+    await CUT.start({ map: pos.map, at: me, actors: [{ id: fg.sprite, at: [fg.tile[1], fg.tile[2]] }] });
+    const to = farewellExit(fg, me);
+    let off = null; const skip = new Promise(r => { off = () => { removeEventListener('pointerdown', off, true); removeEventListener('keydown', off, true); r(); }; setTimeout(() => { addEventListener('pointerdown', off, true); addEventListener('keydown', off, true); }, 250); });
+    const gone = new Promise(r => { let n = 0; const tick = () => { n++; if (!CMAP.cutActive || (n > 6 && CMAP.cutSeen && !CMAP.cutSeen(fg.sprite))) { r(); return; } setTimeout(tick, 100); }; setTimeout(tick, 100); });
+    await Promise.race([CMAP.cutGroup([fg.sprite], to, { speed: 2 }), gone, sleep(8000), skip]); off();
+    CUT.remove(fg.sprite);
+  } catch (e) { console.warn('[Kampagne] Abschied (Weg):', e); }
+  if (CMAP && CMAP.cutActive) await cutLeave(toMap); else await fade(toMap);
+}
 async function conversation(fn, preset, keepLoc, instantBg, replay){
   if (busy) return; markPos(); cutPoint(replay); busy = true; save(); updateBar(); convStartHist = hist.length;
   const pos = CMAP && view === 'map' ? { map: CMAP.A.id, x: CMAP.P.x, y: CMAP.P.y } : null;
   convKeep = new Set(preset || []);
-  const enterConv = async () => { actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; setBg(instantBg || talkView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; };
+  const enterConv = async () => { stageClock = stageNow(); blackout = false; actors = []; lastSpoke = {}; (preset || []).forEach(id => { actors.push(id); lastSpoke[id] = hist.length; loadFig(id); }); speakerId = null; talkView = talkConv ? outdoorTalkBg() : null; hereLoc = S.location; hereView = talkView ? null : talkConv ? indoorTalkBg() : (roomBg() || outdoorStaleBg()); setBg(instantBg || talkView || hereView || roomBg() || (W.locations[S.location] || {}).background); talkConv = false; setView('conv'); renderConv(); $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); };
   if (instantBg) await enterConv(); else await fade(enterConv);   // instantBg: Szene beim Betreten einer Karte – gleich ihr Bild, keine Abblende
+  const fw = farewellStart();
   try { await fn(); await afterScene(); } catch (e) { console.error(e); }
-  convWith = null; talkConv = false; talkView = null;
-  const toMap = () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('box').classList.remove('choosing', 'picklive', 'overfade'); setView('map'); syncMap(pos, keepLoc); };
-  if (CMAP && CMAP.cutActive && view === 'cut') await cutLeave(toMap);   // Zwischenszene auf der Karte: die Leute gehen auseinander, dann Raster-Übergang
+  const fg = farewellCheck(fw, keepLoc); convObj = null;
+  if (fg) { try { await farewellSay(fg); } catch (e) { console.warn(e); } }
+  convWith = null; talkConv = false; talkView = null; talkAt = null; hereView = null; hereLoc = null;
+  const toMap = () => { actors = []; speakerId = null; $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); $('box').classList.remove('choosing', 'picklive', 'cardpick', 'overfade'); setView('map'); syncMap(pos, keepLoc); };
+  if (fg && fg.walk && pos && view === 'conv' && !(CMAP && CMAP.cutActive) && CMAP && CMAP.cutSeen) await farewellWalk(fg, pos, toMap);   // Abschied: sichtbar weggehen
+  else if (CMAP && CMAP.cutActive && view === 'cut') await cutLeave(toMap);   // Zwischenszene auf der Karte: die Leute gehen auseinander, dann Raster-Übergang
   else { if (CMAP && CMAP.cutActive) CUT.end(); await fade(toMap); }   // eine Zwischenszene endet spätestens mit dem Gespräch
   busy = false; cutSnap = null; save(); locationMusic(); refresh();
 }
@@ -601,7 +777,7 @@ async function talkTo(o){
   const hier = !!(o.at && o.at !== S.location && !o.free && o.spot && CMAP && CMAP.A && o.spot[0] === CMAP.A.id && !nah(o.at, S.location));
   if (hier) mutate(s => { s.location = o.at; if (s.known.indexOf(o.at) < 0) s.known.push(o.at); });
   const walk = !!(o.at && o.at !== S.location && !o.free && !nah(o.at, S.location));
-  convWith = sprite || null; talkConv = !walk;
+  convWith = sprite || null; talkConv = !walk; talkAt = walk ? null : (o.at || null); convObj = o;
   await conversation(async () => {
     let alone = false;
     if (walk) {
@@ -717,9 +893,9 @@ const baseMap = (id) => String(id || '').replace(/__\d+$/, '');
 function zoneRule(){
   if (!S) return null;
   { const xr = typeof window.ppZoneExtra === 'function' ? window.ppZoneExtra(S) : null; if (xr) return xr; }   // Sonderregel anderer Dateien (Town Rally, 97t)
-  // Tag 2 bis nach Orientation (Tour vorbei, spätestens 15 Uhr): nur der Campus im engeren Sinn (Wunsch des Autors), ohne
+  // Tag 2 bis nach Orientation (Tour vorbei, spätestens 14 Uhr): nur der Campus im engeren Sinn (Wunsch des Autors), ohne
   // Klippenweg, Landzunge und Wellenbrecher; Haupttor (Station der Tour) und Spectral Tower gehören dazu (Mama an Tag 1)
-  if (S.day === 2 && !(S.flags && S.flags.or_tour_done) && S.minutes < 900) return { ok: (m) => DAY2_CAMPUS.indexOf(baseMap(m)) >= 0, say: "Mama said campus only until Orientation's done." };
+  if (S.day === 2 && !(S.flags && S.flags.or_tour_done) && S.minutes < 840) return { ok: (m) => DAY2_CAMPUS.indexOf(baseMap(m)) >= 0, say: "Mama said campus only until Orientation's done." };
   if (S.day !== 1) return zoneSteps();
   const ph = S.vars && S.vars.pl_phase;
   if (!ph && S.minutes < 810 && S.flags && (S.scenesDone || {}).commons_arrival) return { ok: (m) => baseMap(m) === 'commons', say: "I should look around here first and get to know people." };
@@ -738,7 +914,7 @@ const DAY2_CAMPUS = ['campus_west', 'campus_core', 'campus_east', 'campus_sw', '
 const ZONE_CAMPUS = ['campus_west', 'campus_core', 'campus_east', 'campus_sw', 'commons', 'gate', 'spectral', 'south_walk', 'cliff_walk', 'headland', 'breakwater'];
 const ZONE_STEPS = [
   { maps: ['town_north', 'harbour', 'lighthouse', 'tide', 'harbor_road', 'toll_bridge', 'ferry_bay', 'saltings', 'fields', 'old_lanes', 'church_hill', 'terraces', 'market', 'shipyard', 'fishers_row', 'point_road', 'cove_path', 'spit'], name: 'Port Mulligan, Mulligan Point and Driftwood Cove',
-    open: (s) => s.day > 2 || (s.day === 2 && (!!(s.flags || {}).or_tour_done || s.minutes >= 900)) },
+    open: (s) => s.day > 2 || (s.day === 2 && (!!(s.flags || {}).or_tour_done || s.minutes >= 840)) },
   { maps: ['umbra', 'jungle', 'pine_stair', 'foothills', 'high_meadow'], name: 'Umbra Heights and the Jungle Trail', open: (s) => s.day >= 4 },
   { maps: ['falls', 'orchard', 'river_run', 'honey_hollow', 'plantation'], name: 'Falls and Springs, Orchard and Campsite', open: (s) => s.day >= 5 },
   { maps: ['radio', 'sea_cave', 'ruins', 'signal_ridge', 'far_gorge', 'pine_cliffs', 'gull_stacks'], name: 'Radio Ridge, the Singing Cave and the Ruins', open: (s) => s.day >= 8 },
@@ -841,8 +1017,14 @@ async function oneHour(){ if (busy) return; addTime(60); if (hasPending()) await
 // ───────── Karte (CalderaMap aus dem alten Artefakt) ─────────
 let mapPeopleKey = '', alertFrame = 0, followKey = '';
 function blankSprite(col){ const c = document.createElement('canvas'); c.width = 18; c.height = 22; const g = c.getContext('2d'); g.fillStyle = '#141020'; g.fillRect(5, 1, 8, 8); g.fillRect(3, 9, 12, 12); g.fillStyle = col; g.fillRect(6, 2, 6, 6); g.fillRect(4, 10, 10, 10); return c; }
-function bangSprite(base, up){ const w = Math.max(18, base.width), h = Math.max(22, base.height); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (base.ppNative) { c.ppNative = true; g.drawImage(base, Math.round((w - base.width) / 2), (h - base.height) + (up ? -1 : 0)); } else g.drawImage(base, 0, up ? -1 : 0); g.fillStyle = '#000'; g.fillRect(w - 6, 0, 5, 9); g.fillStyle = '#e8c170'; g.fillRect(w - 5, 1, 3, 5); g.fillRect(w - 5, 7, 3, 1); return c; }
-function smallOf(id){ const r = figs.get(id) || (loadFig(id), figs.get(id)); return (r && r.small) || blankSprite('#a79fc0'); }
+function bangSprite(base, up){
+  if (base.ppDirs) {   // Charset: das Ausrufezeichen in jede der Ansichten
+    // eine Zeile Luft über dem Sprite: beim Hüpfen (up) rückt er um 1 px hoch, ohne dass hohe Figuren oben gekappt werden
+    const n = base.ppDirs, fw = base.ppFW, w = Math.max(18, fw), h = Math.max(22, base.height + 1), c = document.createElement('canvas'); c.width = w * n; c.height = h; const g = c.getContext('2d');
+    for (let k = 0; k < n; k++) { const x = k * w; g.drawImage(base, k * fw, 0, fw, base.height, x + Math.round((w - fw) / 2), (h - base.height) + (up ? -1 : 0), fw, base.height); g.fillStyle = '#000'; g.fillRect(x + w - 6, 0, 5, 9); g.fillStyle = '#e8c170'; g.fillRect(x + w - 5, 1, 3, 5); g.fillRect(x + w - 5, 7, 3, 1); }
+    c.ppNative = true; c.ppDirs = n; c.ppFW = w; return c; }
+  const w = Math.max(18, base.width), h = base.ppNative ? Math.max(22, base.height + 1) : 22; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (base.ppNative) { c.ppNative = true; g.drawImage(base, Math.round((w - base.width) / 2), (h - base.height) + (up ? -1 : 0)); } else g.drawImage(base, 0, up ? -1 : 0); g.fillStyle = '#000'; g.fillRect(w - 6, 0, 5, 9); g.fillStyle = '#e8c170'; g.fillRect(w - 5, 1, 3, 5); g.fillRect(w - 5, 7, 3, 1); return c; }
+function smallOf(id){ const r = figs.get(id) || (loadFig(id), figs.get(id)); return (r && (r.cs || r.small)) || blankSprite('#a79fc0'); }   // Kartenfigur: Charset, wenn es eines gibt
 function mapPeople(){
   const list = [];
   for (const [lid, loc] of Object.entries(W.locations)) for (const o of (loc.objects || [])) {
@@ -908,6 +1090,7 @@ async function initMap(){
       roomLit: (id, ph) => { const v = STORY.ambient && STORY.ambient.lit ? STORY.ambient.lit(id, ph) : undefined; if (v !== undefined) return !!v; return !!(CMAP && (CMAP.people.some(p => p.map === id) || (CMAP.followers && CMAP.followers.length))); },
       overlay: (...a) => { if (window.ppWeatherOverlay) window.ppWeatherOverlay(...a); },
       minutes: () => (S ? S.minutes : 0),   // Spielzeit für die Uhren der Karte (map-anim.js)
+      phase: S ? mapPhase(S.minutes) : 2,   // gleich in der Tageszeit des Spielstands beginnen: sonst lüde die Karte erst die Nachmittagsblätter und dann die richtigen
       canEnter: (to, from) => !zoneBlocked(to, from) && !(STORY.ambient && STORY.ambient.blocked && STORY.ambient.blocked(to, from)),
       onTalk: (npc) => { if (DATA.followers[npc.id]) { if (view === 'map') { sfx('ui_prompt_open', .4); talkFollower(npc.id); } return; } const all = Object.entries(W.locations).flatMap(([lid, l]) => (l.objects || []).map(o => Object.assign({}, o, { at: lid }))); const o = all.find(x => x.id === npc.id); if (o && view === 'map') { sfx('ui_prompt_open', .4); talkTo(o); } },
     });
@@ -922,7 +1105,7 @@ async function initMap(){
 // Tagesplatz (cutHide). Wechsel Gespräch <-> Karte: 4×4-Bayer-Abdeckung in der Pixelgröße der Karte (keine Alpha-Blende).
 const cutHide = new Set(), cutHideFix = new Set();   // Mitspieler (Figuren der Szene) und weitere, die solange nicht an ihren Tagesplätzen stehen
 let cutBlank = null;
-const cutSprite = (id) => () => { const r = figs.get(id); return (r && r.small) || cutBlank || (cutBlank = blankSprite('#a79fc0')); };
+const cutSprite = (id) => () => { const r = figs.get(id); return (r && (r.cs || r.small)) || cutBlank || (cutBlank = blankSprite('#a79fc0')); };
 function cutInsetNow(){ try { const st = $('stage').getBoundingClientRect(), bx = $('box').getBoundingClientRect(); if (!st.height || !bx.height) return 0.36; return Math.max(0, Math.min(0.6, (st.bottom - bx.top) / st.height)); } catch (e) { return 0.36; } }
 function ditherCover(cover){
   return new Promise(res => {
@@ -1004,8 +1187,10 @@ const CUT = {
   async walk(moves, o){ if (!this.on) return; await this.map(); return CMAP.cutWalk(moves, o); },
   async group(ids, to, o){ if (!this.on) return; if (!(o && o.instant)) await this.map(); return CMAP.cutGroup(ids, to, o); },
   async cam(t, o){ if (!this.on) return; await this.map(); return CMAP.cutCam(t, o); },
+  anchor(id){ if (this.on) CMAP.cutAnchor(id); },
   place(list){ if (this.on) CMAP.cutPlace(list); },
   face(id, f){ if (this.on) CMAP.cutFace(id, f); },
+  gaze(t){ if (this.on && view === 'cut' && CMAP.cutGaze) CMAP.cutGaze(t); },
   where(id){ return this.on ? CMAP.cutWhere(id) : null; },
   async area(map, o){
     if (!this.on) return; o = Object.assign({}, o);
@@ -1043,7 +1228,7 @@ async function cutLeave(toMap){
       moves.push({ id, to: [Math.max(0, Math.min(A.w - 1, c[0])), Math.max(0, Math.min(A.h - 1, c[1]))] });
     }
     if (moves.length) {   // Klick oder Taste kürzt ab
-      $('choices').innerHTML = ''; let off = null; const skip = new Promise(r => { off = () => { removeEventListener('pointerdown', off, true); removeEventListener('keydown', off, true); r(); }; addEventListener('pointerdown', off, true); addEventListener('keydown', off, true); });
+      $('choices').innerHTML = ''; $('choices').classList.remove('cardpick'); let off = null; const skip = new Promise(r => { off = () => { removeEventListener('pointerdown', off, true); removeEventListener('keydown', off, true); r(); }; addEventListener('pointerdown', off, true); addEventListener('keydown', off, true); });
       await Promise.race([CMAP.cutWalk(moves, { stagger: 1 }), sleep(2200), skip]); off();
     }
   } catch (e) { console.warn('cutLeave', e); }
@@ -1183,7 +1368,8 @@ function peoplePanel(sel, draw){
     const log = (S.affLog || []).filter(a => a.id === sel).slice(-6).reverse();
     if (log.length) h += '<div class="note">' + log.map(a => (a.n > 0 ? '▲ +' : '▼ ') + a.n + ' ' + esc(a.why || '')).join(' · ') + '</div>';
     if (met(sel)) h += '<div class="hh">DECK</div>';
-    if (met(sel) && S.flags['deck_known_' + sel] && p.deck) h += '<div><b>' + esc(p.deck.name) + '</b></div><div class="note">Heroes: ' + esc(p.deck.heroes.join(', ')) + '</div>' + p.deck.key.map(k => '<div class="eff"><b>' + esc(k[0]) + '</b>: ' + esc(k[1]) + '</div>').join('');
+    const pd = deckOf(sel);
+    if (met(sel) && S.flags['deck_known_' + sel] && pd) h += '<div><b>' + esc(pd.name) + '</b></div><div class="note">Heroes: ' + esc(pd.heroes.join(', ')) + '</div>' + pd.key.map(k => '<div class="eff"><b>' + esc(k[0]) + '</b>: ' + esc(k[1]) + '</div>').join('');
     else if (met(sel)) h += '<div class="note">You do not know what ' + esc(callName(sel)) + ' plays yet. Ask, or guess from the clues.</div>';
     const gk = met(sel) && window.PPGifts && window.PPSPR ? window.PPGifts.knownFor(sel) : [];   // Geschenke, von denen Rowan weiß, dass sie ihr gefallen würden
     if (gk.length) h += '<div class="hh">GIFTS THEY WOULD LIKE</div>' + gk.map(gid => { const g = window.PPSPR.gifts[gid], n = (S.items || {})[g.name] || 0; return '<div class="pgift">' + window.PPSPR.svg(g.px, 2) + '<span>' + esc(g.name) + (n ? ' <span class="note">· you have ' + n + '</span>' : '') + '</span></div>'; }).join('');
@@ -1338,7 +1524,10 @@ function askName(){
 <script src="sleeves-data.js"></script>
 <script src="drinks.js"></script>
 <script src="snacks.js"></script>
+<script src="house-finds.js"></script>
 <script src="arcade-data.js"></script>
 <script src="arcade.js"></script>
 <script src="fnd-data.js"></script>
 <script src="fnd.js"></script>
+<script src="voices-data.js"></script>
+<script src="voices.js"></script>

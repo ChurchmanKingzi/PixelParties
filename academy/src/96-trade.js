@@ -4,7 +4,13 @@
 //      Festland, jede Woche vier neue Angebote. Rowan schickt seine Kopie für 2 SC Porto ab; die Gegenkarte kommt mit der ersten
 //      Fähre ab drei Tagen später zu Cati (STORY.post.send, Brief „packet“ mit einem Zettel des Sammlers).
 //   2. BRETT: Zettel unter „Trade offers“ am Schwarzen Brett auf dem Campus (drei je Woche, Studierende) und am Aushang in der Stadt
-//      (drei je Woche, Leute aus Port Mulligan) über den Haken von 96-jobs.js (STORY.jobs.board.extra). Tausch sofort.
+//      (drei je Woche, Leute aus Port Mulligan) über den Haken von 96-jobs.js (STORY.jobs.board.extra). Jeder Zettel ist von einer
+//      NAMENTLICHEN Figur unterschrieben (SIGN; Spielgestalter 8.12.2026: „Man findet Zettel mit Angeboten, unterzeichnet von einem
+//      namentlichen Charakter. Mit diesem Wissen spricht man den Charakter an und vollzieht, sofern man die Karte hat, den Trade“).
+//      Lesen merkt den Zettel vor (s.trade.seen, Notiz zur Figur); getauscht wird im Gespräch mit ihr („I saw your note on the
+//      board.“, trade_b_<id>). Die Gegenkarte stammt aus ihrem Deck. Jeder Zettel hat einen Aushangtag (o.day): Erstsemester
+//      hängen frühestens an Tag 3 etwas aus („An Tag 2 darf noch KEIN First-Year ein Trade-Offer gepostet haben“), höhere Jahrgänge
+//      ab Tag 2. Es gibt kein „Uncommon House“: Häuser sind die Commons, Rare Hall und Spectral Tower.
 //   3. MITSCHÜLER: „Want to trade cards?“ im Gespräch, sobald Rowan ihr Deck kennt (deck_known_<id>). Sie wollen eine Karte aus IHREM
 //      Deck, die Rowan übrig hat, und geben eine Karte aus ihrem Deck; einmal je Woche und Person; Zuneigung +1 (beim ersten Tausch +2).
 // Regeln: dieselbe Seltenheit hin und zurück („whatever copy you send is the copy you get back“), nur Common bis Spectral (Storm,
@@ -13,7 +19,7 @@
 //   Die Wahl der Kopie: Fenster mit Kartenbildern (io.fx("trade"), installiert beim Laden der Seite), sonst Auswahl im Text.
 // Angebote: jede Woche neu (Saat s.vars.trade_seed + Woche), ungefähr die Hälfte will eine Karte, die Rowan gerade übrig hat;
 //   die Gegenkarte ist möglichst eine, die er noch nicht besitzt.
-// ZUSTAND: s.trade = { wk, off: { post: [], campus: [], town: [] }, done: { angebotId: Tag }, met: { id: n }, n, log: [[A, B, r, wo, Tag]] }.
+// ZUSTAND: s.trade = { wk, off: { post: [], campus: [], town: [] }, done: { angebotId: Tag }, seen: { angebotId: Tag }, met: { id: n }, n, log: [[A, B, r, wo, Tag]] }.
 // VARS: trade_seed, tr_offer (laufendes Angebot), tr_rar (gewählte Kopie). Keine Flags, keine Gegenstände.
 // API: STORY.trade.offers(s, place), find(s, id), spare(s, name) → { total, by: { seltenheit: n } }, postOpen(s).
 (function (world, scene) {
@@ -58,8 +64,124 @@ const COLLECTORS = [
   { k: "agathe", who: "Sister Agathe", town: "St. Brennock's", ad: "For the convent's Thursday games, kindly offered in exchange:", back: "\"God bless, and thank you. The other sisters are going to be furious. Sr. A.\"" },
   { k: "lindqvist", who: "K. Lindqvist", town: "Northpoint", ad: "Grinding the ladder, need", back: "\"Trade received. If you're ever on the ladder at three in the morning, look for me. I'll be there. K.L.\"" },
 ];
-const CAMPUS = ["a Rare Hall second-year", "somebody in Spectral Tower", "a Commons third-year", "\"the Friday drafter with the green sleeves\"", "a first-year in Uncommon House", "an anonymous note signed only with a drawing of a frog"];
-const TOWN = ["the barman at the Mulligan", "a fisherman's kid from the harbor", "the girl at the bakery counter", "a sailor waiting for the Saturday boat", "a retired schoolteacher on Main Street", "a deckhand off the ferry"];
+// Unterschriften der Zettel (aus der Bibel, cast.CAST: Name, Jahrgang (0 = Stadt), Haus). Nur Figuren mit Deck; aushängen darf nur,
+// wer eine Gesprächsszene hat (sonst könnte man den Tausch nicht abschließen).
+const SIGN = {
+  inya: ["Inya Bell", 1, "the Commons"],
+  lilia: ["Lilia Mann", 4, "Spectral Tower"],
+  willas: ["Willas Tann", 4, "Spectral Tower"],
+  ashton: ["Ashton Beaumont-Lyle", 1, "Spectral Tower"],
+  baylee: ["Baylee Halvorsen", 1, "the Commons"],
+  jessica: ["Jessica Montclair", 1, "Spectral Tower"],
+  georgie: ["Georgie Santa", 1, "Spectral Tower"],
+  livvie: ["Livvie Thana", 1, "the Commons"],
+  marit: ["Marit Solberg", 1, "Rare Hall"],
+  nathan: ["Nathan Whisper", 1, "the Commons"],
+  rana: ["Rana Marika", 1, "the Commons"],
+  teobalt: ["Teobalt Fullington", 1, "Rare Hall"],
+  viktor: ["Viktor Hale", 1, "the Commons"],
+  noor: ["Noor Al-Sayed", 1, "Rare Hall"],
+  pippa: ["Pippa Lund", 1, "Rare Hall"],
+  sunny: ["Sunny Aldane", 1, "Rare Hall"],
+  tomi: ["Tomi Reyes", 1, "the Commons"],
+  gideon: ["Gideon Pryce", 1, "Spectral Tower"],
+  brant: ["Brant Kessler", 2, "Rare Hall"],
+  dom: ["Dominic Achterberg", 3, "Spectral Tower"],
+  saoirse: ["Saoirse Flynn", 3, ""],
+  kenji: ["Kenji Watanabe", 2, "Rare Hall"],
+  priya: ["Priya Raman", 2, "Rare Hall"],
+  octavia: ["Octavia Sterling", 4, "Spectral Tower"],
+  bex: ["Bex Calloway", 2, "Rare Hall"],
+  wren: ["Wren Ishikawa", 3, ""],
+  felix: ["Felix Okoro", 2, "Rare Hall"],
+  dex: ["Dex Quill", 0, ""],
+  mika: ["Mika Tanabe", 0, ""],
+  josie: ["Josie Hart", 0, ""],
+  selene: ["Selene Vasquez", 0, ""],
+  abel: ["Captain Abel Stroud", 0, ""],
+  oru: ["Madame Oru", 0, ""],
+  sammy: ["Sammy Counts", 1, "the Commons"],
+  leona: ["Leona Helical", 1, "the Commons"],
+  victoria: ["Victoria Capulet", 1, "Rare Hall"],
+  ophelia: ["Ophelia Capulet", 2, "Rare Hall"],
+  eberhart: ["Eberhart von Düsterwald", 1, "Rare Hall"],
+  magnus: ["Magnus Prospero", 1, "Spectral Tower"],
+  maisie: ["Maisie Voltage", 1, "the Commons"],
+  mikoto: ["Mikoto Yamaguchi", 1, "Rare Hall"],
+  fiona: ["Fiona Blackwood", 1, "the Commons"],
+  freya: ["Freya Nordlicht", 1, "the Commons"],
+  hedda: ["Hedda Njord", 1, "the Commons"],
+  tobias: ["Tobias Crowe", 1, "the Commons"],
+  ed: ["Ed Venture", 1, "the Commons"],
+  eloise: ["Eloise Lafayette", 1, "Rare Hall"],
+  trixie: ["Trixie Hollis", 1, "the Commons"],
+  dmitri: ["Dmitri Volkov", 1, "the Commons"],
+  rafa: ["Rafa Okonjo", 1, "Rare Hall"],
+  cas: ["Cas Abernathy", 1, "Rare Hall"],
+  junho: ["Park Jun-ho", 1, "Rare Hall"],
+  anni: ["Anni Brandt", 1, "Spectral Tower"],
+  lucas: ["Lucas Brennan", 3, "Rare Hall"],
+  tariq: ["Tariq Aziz", 2, "Rare Hall"],
+  sebastian: ["Sebastian Thorne", 3, "Spectral Tower"],
+  imara: ["Imara Adeyemi", 3, "Rare Hall"],
+  tavita: ["Tavita Leota", 4, "the Commons"],
+  pilar: ["Pilar Estévez", 2, "Rare Hall"],
+  thandi: ["Thandi Mokoena", 4, "Spectral Tower"],
+  keoni: ["Keoni Kahale", 3, "the Commons"],
+  zeynep: ["Zeynep Arslan", 3, "Rare Hall"],
+  shirin: ["Shirin Daneshvar", 3, "Rare Hall"],
+  baraka: ["Baraka Otieno", 4, "Spectral Tower"],
+  cati: ["Cati Fagundes", 2, "the Commons"],
+  gani: ["Gani Villaluz", 2, "Rare Hall"],
+  branden: ["Branden Sunflower", 1, "Spectral Tower"],
+  ines: ["Inês Carvalho", 0, ""],
+  ravi: ["Ravi Menon", 0, ""],
+  tinka: ["Tinka Horvath", 0, ""],
+  hesper: ["Hesper Quigley", 0, ""],
+  sal: ["Sal Benedetti", 0, ""],
+  yusuf: ["Dr. Yusuf Aydın", 0, ""],
+  dot: ["Dot Pryor", 0, ""],
+  nell: ["Nell Fairweather", 0, ""],
+  leo: ["Leo Ruiz", 0, ""],
+  luz: ["Luz Ruiz", 0, ""],
+  ezekiel: ["Ezekiel Marsh", 0, ""],
+  juno: ["Juno Castellanos", 0, ""],
+  ola: ["Ola Bergsland", 0, ""],
+  tomasz: ["Ox Wierzbicki", 0, ""],
+  hob: ["Hob Penhallow", 0, ""],
+  bess: ["Bess Kalloway", 0, ""],
+  constance: ["Constance Kalloway", 0, ""],
+  imogen: ["Imogen Ashby", 0, ""],
+  fergus: ["Fergus Mallory", 0, ""],
+  gus: ["Gus Pallino", 0, ""],
+  wynn: ["Wynn Achterberg", 0, ""],
+  enzo: ["Enzo Bassi", 0, ""],
+  hamish: ["Hamish Rourke", 0, ""],
+  laszlo: ["László Vrba", 0, ""],
+  greta: ["Greta Holm", 0, ""],
+  marisol: ["Marisol Ortega", 0, ""],
+  bray: ["Rev. Lorcan Bray", 0, ""],
+  dorrit: ["Dorrit Ames", 0, ""],
+  merrick: ["Merrick Sloane", 0, ""],
+  maeve: ["Maeve Tolland", 0, ""],
+  vigo: ["Vigo Stahl", 0, ""],
+  dunstan: ["Dunstan Keel", 0, ""],
+  kerensa: ["Kerensa Voss", 0, ""],
+  jory: ["Jory Penhallow", 0, ""],
+  edda: ["Edda Vossberg", 0, ""],
+  finnian: ["Finnian Roe", 0, ""],
+  odhran: ["Odhran Vail", 0, ""],
+  petra: ["Petra Nyqvist", 0, ""],
+  wilf: ["Wilf Kettering", 0, ""],
+  xavi: ["Xavi Montes", 0, ""],
+  ansel: ["Ansel Pruitt", 0, ""],
+  hattie: ["Hattie Tuttle", 0, ""]
+};
+let talkers = null;
+const canTalk = (id) => { if (!talkers) { talkers = new Set(); for (const k of Object.keys(STORY.scenes || {})) { const m = /^talk_([a-z]+)_/.exec(k); if (m) talkers.add(m[1]); } } return talkers.has(id); };
+const deckNames = (id) => (CG().names ? CG().names(id) : []).filter(n => n);
+const signers = (place) => Object.keys(SIGN).filter(id => (place === "town" ? SIGN[id][1] === 0 : SIGN[id][1] > 0) && canTalk(id) && deckNames(id).length > 1);
+const signOf = (id) => { const g = SIGN[id]; return g ? g[0] + (g[2] ? ", " + g[2] : "") : id; };
 const STUDENTS = new Set("inya willas ashton baylee jessica georgie livvie marit nathan rana teobalt viktor noor pippa sunny tomi gideon brant dom saoirse kenji priya octavia bex wren felix sammy leona victoria ophelia eberhart magnus maisie mikoto fiona freya hedda tobias ed eloise trixie dmitri rafa cas junho anni lucas tariq sebastian imara tavita pilar thandi keoni zeynep shirin baraka gani branden".split(" "));
 
 // ── Angebote erzeugen (wöchentlich, fest je Spielstand) ──
@@ -75,7 +197,17 @@ function gen(s, place, k) {
     if (!want || !give || give === want || out.some(o => o.want === want)) continue;
     const o = { id: place.charAt(0) + WK(s) + "_" + i, place, want, give };
     if (place === "post") { const c = COLLECTORS[Math.floor(R() * COLLECTORS.length)]; o.who = c.who; o.town = c.town; o.c = c.k; }
-    else o.who = pk(place === "town" ? TOWN : CAMPUS);
+    else {
+      // unterschrieben von einer Figur, die noch keinen Zettel dieser Woche hat; ihre Karte stammt aus ihrem Deck
+      // der erste Zettel der Woche hängt schon am zweiten Tag (Campus: von einem höheren Jahrgang), die übrigen am zweiten bis vierten
+      let ids = signers(place).filter(id => !out.some(x => x.npc === id)); if (i === 0 && place !== "town") ids = ids.filter(id => SIGN[id][1] > 1);
+      if (!ids.length) continue;
+      const id = pk(ids), mine = deckNames(id).filter(n => n !== want), news = mine.filter(n => !own[n]);
+      o.give = news.length ? pk(news) : mine.length ? pk(mine) : give; if (o.give === want) continue;
+      o.npc = id; o.who = SIGN[id][0];
+      const d0 = WK(s) * 7 + 2 + (i === 0 ? 0 : Math.floor(R() * 3));         // Aushang: zweiter bis vierter Tag der Woche
+      o.day = Math.max(d0, SIGN[id][1] === 1 ? 3 : 2);                         // Erstsemester frühestens an Tag 3
+    }
     out.push(o);
   }
   return out;
@@ -87,14 +219,20 @@ function genClass(s, id) {
   if (!g2.length) return null;
   return { id: "k_" + id + "_" + WK(s), place: "cls", npc: id, want: a, give: g2[Math.floor(R() * g2.length)] };
 }
-const ensure = (s) => { const t = TR(s); if (t.wk !== WK(s)) { t.wk = WK(s); t.off = { post: gen(s, "post", 4), campus: gen(s, "campus", 3), town: gen(s, "town", 3) }; t.cls = {}; } return t; };
-const offers = (s, place) => (ensure(s).off[place] || []).filter(o => !TR(s).done[o.id]);
+const ensure = (s) => { const t = TR(s); t.seen = t.seen || {};
+  if (t.wk !== WK(s)) { t.wk = WK(s); t.off = { post: gen(s, "post", 4), campus: gen(s, "campus", 3), town: gen(s, "town", 3) }; t.cls = {}; }
+  // alte Spielstände: Zettel ohne Unterschrift (anonym, „Uncommon House“) durch unterschriebene ersetzen
+  for (const pl of ["campus", "town"]) if ((t.off[pl] || []).some(o => !o.npc)) t.off[pl] = gen(s, pl, 3);
+  return t; };
+const offers = (s, place) => (ensure(s).off[place] || []).filter(o => !TR(s).done[o.id] && (o.day || 0) <= (s.day || 1));
+// Zettel, den Rowan gelesen hat und den die Figur noch offen hat
+const boardOffer = (s, id) => { const t = ensure(s); for (const pl of ["campus", "town"]) for (const o of offers(s, pl)) if (o.npc === id && t.seen[o.id]) return o; return null; };
 const clsOffer = (s, id) => { const t = ensure(s); if (!(id in t.cls)) t.cls[id] = genClass(s, id); const o = t.cls[id]; return o && !t.done[o.id] ? o : null; };
 const find = (s, oid) => { const t = ensure(s); for (const L of Object.values(t.off)) for (const o of L || []) if (o.id === oid) return o; for (const o of Object.values(t.cls || {})) if (o && o.id === oid) return o; return null; };
 const curO = (s) => find(s, (s.vars || {}).tr_offer);
 
 const T = STORY.trade = STORY.trade || {};
-Object.assign(T, { offers, find, spare, spareNames, clsOffer, postOpen: (s) => (s.day || 1) >= 2, LBL, OK_R, COLLECTORS });
+Object.assign(T, { offers, find, spare, spareNames, clsOffer, boardOffer, postOpen: (s) => (s.day || 1) >= 2, LBL, OK_R, COLLECTORS, SIGN });
 
 // ── Der Tausch selbst ──
 const UI = () => typeof window !== "undefined" && !!window.PPTradeUI;
@@ -103,7 +241,7 @@ scene("trade_do", { steps: [
   { run: (s) => { delete s.vars.tr_rar; } },
   { when: (s) => !curO(s), text: "The offer has been crossed out. Somebody got there first." },
   { when: (s) => !curO(s), end: true },
-  { text: (s) => { const o = curO(s); return (o.place === "post" ? "On the sheet, from " + o.who + " in " + o.town + ": " : o.place === "cls" ? "" : "On the slip, from " + o.who + ": ") + (o.place === "cls" ? "Your " : "your ") + o.want + " for their " + o.give + ". Same rarity both ways: whatever copy you send is the copy you get back."; } },
+  { text: (s) => { const o = curO(s); return (o.place === "post" ? "On the sheet, from " + o.who + " in " + o.town + ": your " : o.npc ? "Your " : "On the slip, from " + o.who + ": your ") + o.want + " for their " + o.give + ". Same rarity both ways: whatever copy you send is the copy you get back."; } },
   { when: (s) => spare(s, curO(s).want).total < 1, text: (s) => "You don't have a spare " + curO(s).want + ". Every copy you own is in one of your decks, and they stay there." },
   { when: (s) => spare(s, curO(s).want).total < 1, end: true },
   { when: (s) => curO(s).place === "post" && (s.coins || 0) < 2, text: "Postage to the mainland is two coins, and you don't have two coins." },
@@ -120,7 +258,7 @@ scene("trade_do", { steps: [
     if (!s.owned || !s.deck) { const b = CG().build ? CG().build(s) : { owned: {}, deck: null }; if (!s.owned) s.owned = b.owned; if (!s.deck && b.deck) s.deck = b.deck; }
     const own = s.owned[o.want] = s.owned[o.want] || {}; own[r] = Math.max(0, (own[r] || 0) - 1); if (!own[r]) delete own[r]; if (!Object.keys(own).length) delete s.owned[o.want];
     if (s.collection && s.collection[o.want]) { s.collection[o.want] = Math.max(0, s.collection[o.want] - 1); if (!s.collection[o.want]) delete s.collection[o.want]; }
-    t.done[o.id] = s.day; t.n++; t.log.push([o.want, o.give, r, o.place === "cls" ? o.npc : o.place, s.day]); if (t.log.length > 60) t.log.shift();
+    t.done[o.id] = s.day; t.n++; t.log.push([o.want, o.give, r, o.npc || o.place, s.day]); if (t.log.length > 60) t.log.shift();
     if (o.place === "post" && STORY.post && STORY.post.send) {
       const c = COLLECTORS.find(x => x.k === o.c) || COLLECTORS[0], P = STORY.post;
       P.send(s, { type: "trade", kind: "packet", at: P.nextFerry(s.day + 3), title: "from " + o.who + ", " + o.town, lines: [c.back, "Inside, in two sleeves: " + o.give + ", " + LBL[r] + ", exactly as promised."], card: [o.give, r] });
@@ -129,9 +267,9 @@ scene("trade_do", { steps: [
   { when: (s) => curO(s).place === "post", coins: -2 },
   { when: (s) => curO(s).place === "post", say: "cati", text: (s) => "Cati weighs the padded envelope, writes the grams down, and drops it in the mainland sack. \"Two coins. " + curO(s).who + " gets it off the next boat. Theirs comes back on one after that, if they're honest.\" She glances at the address. \"" + curO(s).town + ". They're usually honest in " + curO(s).town + ".\"" },
   { when: (s) => curO(s).place === "post", ...LEARN("cati_7") },
-  { when: (s) => curO(s).place !== "post", text: (s) => curO(s).place === "cls" ? "You swap cards across the table, both of you checking the rarity twice." : "The trade is done in the time it takes to tear off a tab: their card in a sleeve, pinned to the board with your name on it by the afternoon." },
+  { when: (s) => curO(s).place !== "post", text: (s) => curO(s).place === "cls" ? "You swap cards across the table, both of you checking the rarity twice." : curO(s).npc ? "You swap cards on the spot, both of you checking the rarity twice. The note on the board can come down." : "The trade is done in the time it takes to tear off a tab: their card in a sleeve, pinned to the board with your name on it by the afternoon." },
   { when: (s) => curO(s).place !== "post", cards: (s) => [[curO(s).give, 1, s.vars.tr_rar]] },
-  { when: (s) => curO(s).place === "cls", run: (s, io) => { const id = curO(s).npc, t = TR(s), first = !t.met[id]; t.met[id] = (t.met[id] || 0) + 1; const n = first ? 2 : 1;
+  { when: (s) => !!curO(s).npc, run: (s, io) => { const id = curO(s).npc, t = TR(s), first = !t.met[id]; t.met[id] = (t.met[id] || 0) + 1; const n = first ? 2 : 1; if (STORY.ladder) STORY.ladder.grow(s, id, "trade");
     s.vars["aff_" + id] = (s.vars["aff_" + id] || 0) + n; if (io && io.popup) io.popup({ type: "aff", id, n, why: first ? "Your first card trade" : "A fair trade" }); } },
   { time: 5 }
 ] });
@@ -152,10 +290,15 @@ scene("trade_post", { steps: [
 
 // ── Brett (96-jobs.js: STORY.jobs.board.extra) ──
 STORY.jobs = STORY.jobs || {}; STORY.jobs.board = STORY.jobs.board || {}; STORY.jobs.board.extra = STORY.jobs.board.extra || [];
-STORY.jobs.board.extra.push((s, where) => offers(s, where === "town" ? "town" : "campus").map(o => ({ id: o.id, hint: "Trade",
-  title: "\"WANTED: " + o.want + ". Will swap " + o.give + ".\"",
-  text: "A white card pinned with a red tack, from " + o.who + ". Same rarity both ways; tear off a tab and it's done.",
-  steps: [{ run: (s2) => { s2.vars.tr_offer = o.id; } }, { scene: "trade_do" }] })));
+const dot = (n) => /[.!?]$/.test(n) ? n : n + ".";   // Satzende nach einem Kartennamen („REVENGE!!!“ braucht keinen Punkt mehr)
+// Lesen merkt den Zettel vor (seen) und schreibt eine Notiz zur Figur; getauscht wird im Gespräch mit ihr (trade_b_<id>).
+STORY.jobs.board.extra.push((s, where) => offers(s, where === "town" ? "town" : "campus").filter(o => o.npc).map(o => ({ id: o.id, hint: TR(s).seen[o.id] ? "Read" : "Trade",
+  title: "\"WANTED: " + dot(o.want) + " Will swap " + dot(o.give) + "\"",
+  text: "A white card pinned with a red tack. \"Same rarity both ways. Find me.\" Signed: " + signOf(o.npc) + ".",
+  steps: [{ run: (s2) => { ensure(s2).seen[o.id] = s2.day; } },
+    NOTE(o.npc, "Note on the " + (where === "town" ? "town" : "campus") + " board: " + o.want + " wanted, " + o.give + " offered (same rarity)."),
+    { when: (s2) => spare(s2, o.want).total > 0, text: "You have a spare " + dot(o.want) + " All that's left is to find " + o.who + " and ask." },
+    { when: (s2) => spare(s2, o.want).total < 1, text: "You haven't got a spare " + dot(o.want) + " Every copy you own is in a deck, if you own one at all." }] })));
 
 // ── Mitschüler ──
 STORY.talkExtra = STORY.talkExtra || [];
@@ -180,7 +323,7 @@ const TLINES = {
   "rana": {"offer": "\"Your {want}. My {give}. Same rarity. Yes or no?\"", "done": "\"Fine. Good.\" She is already slotting the {want} between two bugs. \"It chains off the ants. Not that you asked. Whatever.\""},
   "teobalt": {"offer": "\"Three things. One: I'd like your {want}. Two: I offer my {give}. Three: same rarity, as the rules require.\"", "done": "\"Excellent. I'll log it: date, cards, rarity. Purely for the record. You may request a copy of the record.\""},
   "viktor": {"offer": "\"Your {want}. I'd give the {give} for it. Same rarity.\" A long pause. \"Found that one under a jetty. It wants to move on.\"", "done": "\"Mm.\" He turns the {want} over twice. \"Man in Gull Reach traded his whole binder for one card, '91. They found the binder.\""},
-  "noor": {"offer": "\"I'd propose your {want} for my {give}. Same rarity, as the trade rules require, so neither of us has grounds to appeal.\"", "done": "\"Then it's settled, and fairly. To be precise, it was settled the moment you let go of the card.\""},
+  "noor": {"offer": "\"I would propose your {want} for my {give}. Same rarity, as the trade rules require, so neither of us has grounds to appeal.\"", "done": "\"Then it is settled, and fairly. To be precise, it was settled the moment you let go of the card.\""},
   "pippa": {"offer": "\"Ooh, okay: your {want} for my {give}? Same rarity, I promise, I checked it under the lamp.\"", "done": "\"Hang on — don't move — okay. Got it. You, holding my {give} like it might bite. That one's going on the wall.\""},
   "sunny": {"offer": "\"Swap? Your {want} for my {give}, same rarity, no dramas. Shake on it.\"", "done": "\"Sorted! The {want} is gonna slide all over the place. Nice doing business with you, wildcard.\""},
   "tomi": {"offer": "\"Now we're talking. Your {want}, my {give}, same rarity, straight across. Friend price, which is the price.\"", "done": "\"Pleasure doing business. Don't tell anyone what I gave you for it. They'll all want the same deal, and they can't have it.\""},
@@ -205,13 +348,13 @@ const TLINES = {
   "fiona": {"offer": "\"Your {want}. My {give} in exchange, same rarity.\" A pause, placed like a candle. \"Everything changes hands eventually.\"", "done": "\"Thank you. The {give} will outlive us both, you know. Cards usually do.\""},
   "freya": {"offer": "\"Your {want} for my {give}. Same rarity. I'd call that a fair trade sober, so it is one.\"", "done": "\"Good. I'd propose a toast to the {want}, but it's daylight. Remind me after ten.\""},
   "hedda": {"offer": "\"Fair trade proposal: your {want} for my {give}. Same rarity, no exploitation. I'll put it in writing if you want.\"", "done": "\"There. A fair exchange between equals. Do you know how rare that is on this island? Don't answer. I have figures.\""},
-  "tobias": {"offer": "\"Your {want}. My {give} for it, same rarity. You won't miss it. I don't take what people would miss.\"", "done": "\"Fair and square.\" He weighs the {want} in his hand. \"Six coins on the docks. Worth more in the deck.\""},
+  "tobias": {"offer": "\"Your {want}. My {give} for it, same rarity. You won't miss it. I ain't one to take what people would miss.\"", "done": "\"Fair and square.\" He weighs the {want} in his hand. \"Six coins on the docks, dead cheap. Worth more in the deck.\""},
   "ed": {"offer": "\"Hey, trade ya! Your {want} for my {give}, same rarity. Is it a dangerous card? Please say it's a dangerous card.\"", "done": "\"Yeehaw! The monkees are gonna go wild for the {want}. Thanks, partner. I owe you one.\""},
   "eloise": {"offer": "\"Your {want}... the light in it is wrong for you and right for me. My {give} for it? Same rarity. Yes, the same.\"", "done": "\"Thank you. I'm going to paint it six feet tall and then—\" She has stopped to stare at the window. \"Sorry. Thank you.\""},
   "trixie": {"offer": "\"Ooh, swap? Your {want} for my {give}, same rarity, honest as a hive. Oh, hello, little beetle! Sorry. Swap?\"", "done": "\"Thank you! Buzz, buzz, bang. The {want} goes right in. Dad'll say it's not respectful to bees.\""},
   "dmitri": {"offer": "\"Your {want}. I give my {give}, same rarity. I decided this at 2:47 last night. It seemed a good idea then also.\"", "done": "\"Good. I will try it tonight, on the porch, around the second pot of tea. Come by, if you are awake.\""},
   "rafa": {"offer": "\"You eaten? Good. Your {want} for my {give}, same rarity. Fair as a loaf cut down the middle.\"", "done": "\"There we go. A fair trade deserves a fair plate. Kitchen's open at six; come hungry.\""},
-  "cas": {"offer": "\"And here's the offer: Abernathy puts his {give} on the table for the {want}, same rarity. The crowd leans in.\"", "done": "\"The trade is complete! Clean exchange, nobody dies, somebody wins a little cup.\" Then, in his own voice: \"Th-thanks. Really.\""},
+  "cas": {"offer": "\"And here's the offer: Abernathy puts his {give} on the table for the {want}, same rarity. The crowd leans in.\"", "done": "\"The trade is complete! Clean exchange, nobody dies, somebody wins a little cup.\" Then, in his own voice: \"Thanks. M-much appreciated.\""},
   "junho": {"offer": "\"Proposal: your {want} for my {give}. Same rarity, so the trade is balanced. I've run it twice.\"", "done": "\"Thank you. Patch note: deck is now one card closer to finished. I'll update the version number tonight.\""},
   "anni": {"offer": "\"I would like to propose an exchange: your {want} for my {give}. Same rarity, as the rule requires. Do you accept?\"", "done": "\"Accepted, and correctly done. Both rarities matched; I watched. You may consider this a properly conducted trade.\""},
   "lucas": {"offer": "\"If you'd like — no rush — I could give you my {give} for your {want}. Same rarity, of course. Only if it suits you.\"", "done": "\"Thank you. I'll keep it beside the deck for now.\" He looks at the {want} as if it might ask him to decide something."},
@@ -242,6 +385,22 @@ for (const id of STUDENTS) {
     { run: (s) => { delete s.vars.tr_offer; delete s.vars.tr_rar; } }
   ] });
 }
+// Zettel vom Brett: wer ihn gelesen hat, spricht die Unterzeichnerin oder den Unterzeichner darauf an
+const BLINE = (id, o) => TLINES[id] ? fill(TLINES[id].offer, o) : "\"That's mine, yes. Your " + o.want + " for my " + o.give + ". Same rarity, straight swap.\"";
+for (const id of Object.keys(SIGN)) {
+  scene("trade_b_" + id, { steps: [
+    { run: (s) => { const o = boardOffer(s, id); s.vars.tr_offer = o ? o.id : ""; } },
+    { when: (s) => !s.vars.tr_offer, end: true },
+    ME("\"I saw your note on the board.\""),
+    { say: id, text: (s) => BLINE(id, curO(s)) },
+    { scene: "trade_do" },
+    { when: (s) => !!(s.trade && s.trade.done && s.trade.done[s.vars.tr_offer]), say: id, text: (s) => { const o = curO(s) || { want: "card", give: "card" }; return TLINES[id] ? fill(TLINES[id].done, o) : "\"Good. I'll take the note down.\""; } },
+    { run: (s) => { delete s.vars.tr_offer; delete s.vars.tr_rar; } }
+  ] });
+}
+STORY.talkExtra.push((id) => !SIGN[id] ? null : [
+  { text: "\"I saw your note on the board.\"", hint: "Trade", when: (s) => !!boardOffer(s, id), steps: [{ scene: "trade_b_" + id }] }
+]);
 STORY.talkExtra.push((id) => !STUDENTS.has(id) ? null : [
   { text: "\"Want to trade cards?\"", hint: "Trade", when: (s) => !!(s.flags || {})["deck_known_" + id] && (s.day || 1) >= 2 && !!clsOffer(s, id), steps: [{ scene: "trade_k_" + id }] }
 ]);

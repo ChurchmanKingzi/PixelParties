@@ -128,6 +128,7 @@ const LATER = [
   ["tf3", ROW, "teobalt", "tf_beach", { spot: ["commons", 30, 41] }, 5, 7, 390, 435, (s) => DAYS.tfMorning(s) === "tf_beach"],
   ["tf4", "bonfire_pit", "teobalt", "tf_choice", { spot: ["commons", 44, 34] }, 7, 9, 1230, 1350, (s) => TFS(s) === 3 && TFNEW(s) && !DAYS.todTonight(s)],
   ["tf5", ROW, "teobalt", "tf_coda", { spot: ["commons", 30, 41] }, 2, 999, 390, 435, (s) => DAYS.tfMorning(s) === "tf_coda"],
+  ["tf6", ROW, "teobalt", "tf_race", { spot: ["commons", 30, 41] }, 4, 999, 390, 435, (s) => DAYS.tfMorning(s) === "tf_race"],
 ];
 for (const [tag, lid, id, scene, extra, d0, d1, m0, m1, cond] of LATER)
   add(lid, id, scene, Object.assign({ tag, cond: cond || undefined }, extra), (s) => s.day >= d0 && s.day <= d1 && s.minutes >= m0 && s.minutes < m1);

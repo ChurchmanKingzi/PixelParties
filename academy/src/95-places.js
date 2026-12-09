@@ -24,7 +24,7 @@ const P = [
   ["w_smokehouse", "fishers_row", "The Smokehouse", "harbor", "town", "town", "factory", "A tarred shed at the end of the row; the whole quarter smells of it on a still day."],
   ["w_toll_bridge", "toll_bridge", "The Toll Bridge", "main_street", "town", "town", "bridge", "A stone bridge over the mill stream at the edge of town, with a toll hut that has not taken a coin in years."],
   ["w_windmill", "fields", "The Windmill", "orchard", "festival", "wild", "house", "A whitewashed tower mill on the rise behind the town, its sails tied off, flour dust still in the cracks of its door."],
-  ["w_gate_hill", "harbor_road", "Gate Hill", "campus_south_walk", "plaza", "wild", "sign", "The harbor road tops a low hill here; from the milestone you can see the campus roofs behind you and the town ahead."],
+  ["w_gate_hill", "harbor_road", "Gate Hill", "night_path", "plaza", "wild", "sign", "The harbor road tops a low hill here; from the milestone you can see the campus roofs behind you and the town ahead."],
   ["w_bay_chapel", "ferry_bay", "The Sailors' Chapel", "harbor", "beach", "wild", "shrine", "A chapel no bigger than a boat shed where the coast road meets the sand, one candle always lit in its window."],
   ["w_bird_hide", "saltings", "The Bird Hide", "harbor", "beach", "wild", "hut", "A plank hut on stilts at the end of a boardwalk through the reeds, where the mill stream runs out into the bay."],
   ["w_point_wreck", "point_road", "The Wreck on the Point", "headland", "beach", "wild", "boat", "A trawler's hull lies where a winter left it, hard against the causeway to the light."],

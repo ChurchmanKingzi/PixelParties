@@ -41,7 +41,7 @@ const FREE = (s, n) => ((((RL.st(s).owned || {})[n]) || {}).common || 0) - used(
 const CAN = (n) => (s) => IS(n)(s) && FREE(s, n);
 const STUCK = (s) => !!ITEM(s) && !FREE(s, ITEM(s));
 const SWAP = (a, b) => ({ run: (s) => { RL.addCard(s, a, -1); RL.addCard(s, b, 1); const z = SS(s); z.item = b; z.log = (z.log || []).concat([[a, b]]);
-  try { setTimeout(() => { try { toast("", "Traded " + a, "for " + b + " · in your rally box"); sfx("draw", .45); } catch (e) {} }, 40); } catch (e) {} } });
+  RL.showCard(b, "Traded " + a, b + " · in your rally box"); } });
 const ON = (s) => RL.on(s) && (SS(s).stage || 0) >= 1 && !RL.has(s, ID);
 const OPEN = (s) => RL.open(s, ID);
 // pro Besuch: nach einem Tausch keine Rückfrage im selben Gespräch („Changed your mind?“ erst beim nächsten Besuch)
@@ -76,7 +76,7 @@ scene("rl_trade", { steps: [
   { when: (s) => !SS(s).stage, say: "merrick", text: "\"Rules of the trade-up! I give you one card off the top of an unsorted box. You trade it in town for something better, and that for something better, until somebody hands you a Rat. Bring me the Rat, the marble's yours.\"" },
   { when: (s) => !SS(s).stage, text: "He slits the tape on a sealed box with his thumbnail, takes the top card without looking at it, and holds it up to the sky like a winning ticket." },
   { when: (s) => !SS(s).stage, say: "merrick", text: "\"Cute Cheese! Every trade starts with cheese, my friend. Ask any rat.\"" },
-  { when: (s) => !SS(s).stage, run: (s) => { const z = SS(s); z.stage = 1; z.item = CHEESE; RL.addCard(s, CHEESE, 1); try { setTimeout(() => { try { toast("", "Rally box: Cute Cheese", "Your first trade card"); sfx("draw", .45); } catch (e) {} }, 40); } catch (e) {} } },
+  { when: (s) => !SS(s).stage, run: (s) => { const z = SS(s); z.stage = 1; z.item = CHEESE; RL.addCard(s, CHEESE, 1); RL.showCard(CHEESE, "Rally box: " + CHEESE, "Your first trade card"); } },
   { when: (s) => SS(s).stage === 1 && !SS(s).told, say: "merrick", text: "\"And a free rumor, because I like your face! Old Tamsin's gull came down on the harbor this morning with a card in his beak. Had a rat on it. Or the gull had a rat. One of those.\"" },
   { when: (s) => SS(s).stage === 1 && !SS(s).told, say: "victoria", text: "\"Then we know where the card is. We do not know what she wants for it.\"" },
   { when: (s) => SS(s).stage === 1 && !SS(s).told, say: "ashton", text: "\"Leave the old lady to me, Vance. Old ladies adore me. It's a burden.\"" },
@@ -187,7 +187,7 @@ scene("rl_tr_hob", { steps: [
       { say: "hob", text: "He tucks the Coffee card into his oilskins over his heart. \"Don't tell Yusuf. Nelson won't.\"" }] },
     PAY_OPT({ hint: "Tokens", when: (s) => !IS(GULLS)(s) && RL.tokens(s) >= PRICE(s),
       steps: [{ run: (s) => { const z = SS(s), p = PRICE(s); z.paid = p; RL.addCard(s, GULLS, 1); z.item = GULLS; z.hob = 1; z.log = (z.log || []).concat([["tokens", GULLS]]); } },
-        { run: (s) => { const p = SS(s).paid || 2; RL.st(s).tok = Math.max(0, (RL.st(s).tok || 0) - p); try { setTimeout(() => { try { toast("", "−" + p + " " + RL.TOKEN + (p === 1 ? "" : "s"), "For Hob's grandson. Crying Seagulls in your rally box."); sfx("ui_click", .35); sfx("draw", .45); } catch (e) {} }, 40); } catch (e) {} } },
+        { run: (s) => { const p = SS(s).paid || 2; RL.st(s).tok = Math.max(0, (RL.st(s).tok || 0) - p); try { setTimeout(() => { try { toast("", "−" + p + " " + RL.TOKEN + (p === 1 ? "" : "s"), "For Hob's grandson."); sfx("ui_click", .35); } catch (e) {} }, 40); } catch (e) {} RL.showCard(GULLS, "Bought from Hob", GULLS + " · in your rally box"); } },
         { say: "hob", text: "He bites the coin. \"Brass. Good. The boy'll be pleased.\" The Crying Seagulls card comes out of a tobacco tin, smelling faintly of herring." }] }),
     { text: "Let Ashton haggle.", hint: "Ashton", when: (s) => !HAGGLE(s) && !IS(GULLS)(s), steps: [
       { say: "ashton", text: "\"Two coins? For a card of birds?\" He lays a hand on his Spectral collar as if wounded there. \"Mr. Penhallow. I've seen your windows. You're a man of taste.\"" },

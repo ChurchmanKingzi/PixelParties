@@ -472,7 +472,7 @@ scene("post_magnus", {
 scene("ferry_noor", {
   steps: [
     { when: (s)=>!!s.flags["met_noor"], jump: "again" },
-    { text: "A calm girl in a blue hijab sits on a window bench with a heavy book open on her knee. Its margins bristle with pencil tabs. Her jacket is black; the brooch that pins the hijab is a very small silver gavel." },
+    { text: "A calm girl in a blue hijab sits on a window bench with a heavy book open on her knee. Its margins bristle with pencil tabs. Her jacket is black; the brooch that pins the hijab is a very small gold gavel." },
     LEARN("noor_x_gavel_brooch"),
     { text: "The window above her is spotless, and full of sea. She is not looking at the sea. She is reading, with the complete stillness of someone who finishes the sentence before reacting." },
     { text: "Around her the saloon is a fairground of duffel bags and raised voices. Her bench has a clear half-meter on either side, as if the whole crowd had agreed on it without being told." },
@@ -944,10 +944,11 @@ scene("ferry_livvie", {
     { say: "livvie", text: "\"It's the best business on this boat. I'm not buying one. I'm *studying* one.\"" },
     LEARN("livvie_x_counts_sales"),
     { text: "Her stomach growls. It is a small, distinct, entirely audible sound. She does not hear it. She very clearly does not hear it." },
-    { say: "livvie", text: "\"I've eaten. I had a big breakfast.\"" },
-    { text: "A longer pause. The cinnamon is warm and loud and unfair." },
-    { say: "livvie", text: "\"Yesterday counts.\"" },
-    LEARN("livvie_7"),
+    { text: "A longer pause. The cinnamon is warm and loud and unfair. The pencil does not stop." },
+    { say: "livvie", text: "\"Have you got anything that wants doing at the other end? Carrying, sorting, a list run. Two coins an errand.\"" },
+    { say: "rowan", text: "\"It's one bag and a deck box.\"" },
+    { say: "livvie", text: "\"Then you're no good to me.\" Not unkindly. \"I'll ask the boy with the trunks. He looks like he pays.\"" },
+    LEARN("livvie_11"),
     NOTE("livvie", "Trades, runs lists, plays for ten a side. Counted every cinnamon roll sold on the ferry and bought none."),
     { choice: [
       { text: "\"I'm getting one, and I can't manage a whole one this early. Take half off my hands?\"", when: (s)=>(s.coins||0)>=3, steps: [
@@ -1985,7 +1986,7 @@ scene("isle_noor", {
   steps: [
     { when: (s)=>!!s.flags["isle_noor_done"], jump: "again" },
     { text: "The library closes the north end of the Quad like the last word of an argument: white steps, a deep arcade, and shade." },
-    { text: "Halfway up the steps, exactly in the middle, a girl in a black jacket and a blue hijab, pinned with a very small silver gavel, is reading a heavy blue book bristling with pencil tabs." },
+    { text: "Halfway up the steps, exactly in the middle, a girl in a black jacket and a blue hijab, pinned with a very small gold gavel, is reading a heavy blue book bristling with pencil tabs." },
     LEARN("noor_x_gavel_brooch"),
     { text: "The lawn below her is all noise and blankets. Nobody has sat within two steps of her." },
     { when: (s)=>!!s.flags["met_noor"], jump: "known" },
@@ -2109,9 +2110,10 @@ scene("isle_livvie", {
       ] },
       { text: "\"And the second plate? Did you eat it?\"", steps: [
         { say: "rowan", text: "\"And the second plate? Did you eat it?\"" },
-        { say: "livvie", text: "\"…I had some.\"" },
-        { say: "livvie", text: "\"I had most of some. She *watched*.\" A small sideways look. \"It's very hard to not eat at that woman. I'll have to budget for it.\"" },
-        LEARN("livvie_7")
+        { say: "livvie", text: "\"I've eaten.\"" },
+        { text: "Two words, and the pencil has already moved on." },
+        { say: "livvie", text: "\"Quick thing — does your bungalow want anything doing before the domes? A bed moved, a shelf up, a list of who's got what. I've till half one.\"" },
+        LEARN("livvie_7", "livvie_11")
       ] },
       { text: "\"Is the bungalow all right?\"", steps: [
         { say: "rowan", text: "\"Is the bungalow all right?\"" },

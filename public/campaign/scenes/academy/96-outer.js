@@ -367,6 +367,32 @@ CARDS("maud", {
     high: ["\"Too good for a woman who doesn't play.\" She keeps it anyway, in the notebook, flat as a pressed flower."], top: ["She looks at it a long while. \"I'll give it to Hedda one day, when she's old and I'm older.\""] },
 });
 SMALL("maud", { card: ["\"Somebody left it in the hide. A card, between the boards. Birds don't play.\""], coins: ["\"For the bus. You walked here. Next time, walk slower.\""], thing: ["\"Found on the tide line. It isn't a bird. You have it.\""] });
+// Ortsfassung (T.placeTalk, 94-town-b.js): die Grundfassung spielt morgens am Möwenpfahl des Spit; nachmittags in der Vogelhütte ein eigenes Gespräch
+STORY.talkHome.maud_day2 = ["w_spit_wreck"];
+if (T.placeTalk) T.placeTalk("maud", "w_bird_hide", {
+  intro: [N("In the hide on the saltings Maud sits on the bench with her notebook on her knee and a thermos lid of tea going cold beside her. Through the long slot in the boards the marsh is all silver channels and gray light.")],
+  main: [
+    Mu("\"Come in. Close the flap. Slowly. Good,\" she whispers. \"Afternoons the tide's off the saltings and the waders come in to feed. Mornings are the Spit. Afternoons are this.\""),
+    N("She makes a tiny tick in the notebook without looking down."),
+    Mu("\"Redshank, twelve.\" Still a whisper. \"Sit, if you like. The bench creaks at the left end. The birds know that creak. They don't mind it. They'd mind a new one.\""),
+    { choice: [
+      O("Lift the flap a little higher, so she can see better.", [
+        N("Light floods the hide. Out on the mud forty heads come up at once, and the nearest redshank goes off along the channel, scolding."),
+        Mu("\"...They can see us now,\" she whispers, not angry, only sorry. \"The slot's narrow on purpose. We see them; they don't see us. That's the whole hide.\""),
+        N("She lowers the flap again, an inch at a time."),
+        DOWN("maud", "Opened the flap of the hide")]),
+      O("Sit down at the left end of the bench, very slowly, and say nothing.", [
+        N("The bench creaks, exactly as promised. Out on the mud nothing so much as lifts its head."),
+        N("After a long while she tilts the notebook toward you so you can see the page: dates, numbers, tiny drawings of beaks, all in pencil."),
+        Mu("\"Good,\" she whispers. \"You sit like somebody who has done it before. Or who means to.\""),
+        LEARN("maud_5"), AFF("maud", 2, "Sat still in the hide")]),
+      O("Whisper: \"What are you counting today?\"", [
+        ME("\"What are you counting today?\""),
+        Mu("\"Everything that lands,\" she whispers. \"Redshank, dunlin, two curlew, and one heron who doesn't count, because he's asleep.\" A pause. \"He counts. I'm being unkind.\"")])] }],
+  hello: [
+    { w: F("ws_spoonbill_seen"), n: "Maud looks round as you duck into the hide, and her eyes are smiling before her mouth.", t: "\"Our friend,\" she whispers. \"Sit. The heron's back.\"" },
+    { n: "Maud has her binoculars up. She raises one finger without lowering them: wait. Then a tick in the notebook.", t: "\"...Dunlin. Hello,\" she whispers, to you or to the bird." }]
+});
 
 // ── Der neue Vogel: Gezeitentümpel des Spit in der Morgendämmerung ──
 const DAWNWX = (s) => s.minutes >= 330 && s.minutes < 480 && !WX("rain", "storm", "fog")(s);
@@ -685,10 +711,12 @@ if (STORY.homes && STORY.homes.add) {
     sleep: "Odhran's house is dark. First light on the breakwater comes early.",
     away: "Nobody answers at Odhran's. Mornings he's at the end of the breakwater." });
   // Inselfiguren, die bisher nur in der Bibel stehen (Plan Runde 7): Wohnsitz vermerkt, noch kein Heimplatz und keine Szenen;
-  // open: Haus bleibt offen (die Räume nutzen andere Dateien, z. B. Ranger's Lodge, Gatehouse)
+  // open: Raum bleibt offen, nur wo andere Dateien ihn nutzen (Ranger's Lodge, Gatehouse); die Wohnhäuser und Hütten sind zu,
+  // solange niemand drin ist (95-homes.js, Spielgestalter 8.12.2026)
   const NOTEONLY = [["senna", "point_road__0", "Senna's House"], ["morwenna", "toll_bridge__2", "Morwenna's House"], ["ilse", "terraces__5", "Ilse's House"],
     ["halvard", "terraces__17", "Halvard's House"], ["greer", "pine_stair__1", "Greer's Hut"], ["runa", "church_hill__17", "Dr. Albrecht's House"],
     ["cormac", "foothills__0", "The Ranger's Lodge"], ["linnea", "river_run__0", "Linnea's Hut"], ["barnaby", "works_road__0", "The Gatehouse"]];
-  for (const [id, room, label] of NOTEONLY) HA(id, room, label, { nohome: true, open: true, name: false });
+  const USED = { cormac: 1, barnaby: 1 };
+  for (const [id, room, label] of NOTEONLY) HA(id, room, label, { nohome: true, open: !!USED[id], name: false });
 }
 })(defineWorld, defineScene);

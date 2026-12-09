@@ -831,7 +831,7 @@
   "sammy_x_fiona_jar": {
    "who": "sammy",
    "cat": "relation",
-   "text": "After the Night Market he bought a jar and a black candle for it, like the one on Fiona's sill. He says it's a coincidence.",
+   "text": "He keeps a black candle in a jam jar from the Commons kitchen, the same kind as Fiona's. He says it's a coincidence.",
    "deep": false
   },
   "rowan_x_slept_with_freya": {
@@ -1004,18 +1004,6 @@
   }
  },
  "sources": [
-  {
-   "key": "fiona_x_dorm",
-   "scene": "tod_invite",
-   "file": "42-truth-or-dare.js",
-   "day": 3,
-   "from": "07:00",
-   "to": "18:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "when tod_fiona_new",
-   "note": "Tag 3: morgens 07:00–08:25 oder nachmittags 16:45–18:00; der erste, an dem Rowan kommt), hier 5 geschätzt"
-  },
   {
    "key": "fiona_1",
    "scene": "tod_invite",

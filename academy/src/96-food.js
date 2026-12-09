@@ -199,7 +199,7 @@ function fgReact(id, name) {
   const steps = [N("You take the " + low + " out of your bag and hold " + (/s$/.test(name) ? "them" : "it") + " out."),
     { run: (s) => { take(s, name); V(s)["gift_day_" + id] = s.day; V(s).gifts_given = (V(s).gifts_given || 0) + 1; s.flags["gift_" + id + "_" + gid] = true;
       (s.giftLog = s.giftLog || []).push([gid, id, s.day, kind]); if (s.giftLog.length > 60) s.giftLog.shift(); } },
-    line.charAt(0) === "\"" ? { say: id, text: line } : N(line)];
+    line.charAt(0) === "\"" ? { say: id, text: ADDRFIX(id, line) } : N(line)];   // ADDRFIX: feste Anrede (Jessica, Gideon, Anni, Kirishima; 05-helpers.js)
   if (lv) steps.push(AFF(id, 3, "Loved the " + low + " you gave"), NOTE(id, "Lit up at the " + low + " you gave."));
   else if (hate) steps.push(AFF(id, -1, "Did not care for the " + low), NOTE(id, "Was not taken with the " + low + " you gave."));
   else steps.push(AFF(id, 1, "A little present"));
@@ -335,7 +335,7 @@ scene("fd_pretzel", { steps: [
   Object.assign(GET("Early Bird Pretzel"), { when: firstIn }),
   Object.assign(UP("bram", "First one through the door"), { when: (s) => firstIn(s) && !(s.flags || {}).fd_pretzel_once }),
   { when: firstIn, flag: "fd_pretzel_once" },
-  { when: (s) => !firstIn(s), say: "bram", text: (s) => "\"No.\" He nods at the empty hook by the door. \"" + ["Hedda. Half five. Again.", "Ox's boy, on the way to the boats.", "Elowen. For her lodger.", "The postman. He runs."][HASH("who|" + s.day) % 4] + "\" A pause. \"Tomorrow. Earlier.\"" },
+  { when: (s) => !firstIn(s), say: "bram", text: (s) => "\"No.\" He nods at the empty hook by the door. \"" + ["Hedda. Five-thirty. Again.", "Ox's boy, on the way to the boats.", "Elowen. For her lodger.", "The postman. He runs."][HASH("who|" + s.day) % 4] + "\" A pause. \"Tomorrow. Earlier.\"" },
   { run: (s) => { V(s).fd_pretzel_d = s.day; } },
   LEARN("bram_x_pretzel"),
 ] });
@@ -627,7 +627,7 @@ TALK("ansel", {
       { choice: [
         O("\"Open it. Whatever it says, you'll know.\"", [A("\"Knowing is the trouble.\" He turns the envelope over, once. \"Not today.\" But he leaves it on the table, not in the drawer.")]),
         O("\"Take it down to the smithy. Open it together.\"", [N("Something moves in his face, like a sail catching for a second and letting go."), A("\"Together.\" He says the word as if he has not used it for a long time. \"Hm.\""), UP("ansel", "Thought of the smith too")]),
-        O("\"Some things can stay in the drawer.\"", [A("\"Aye.\" He puts it back, very gently. \"Some things.\"")])] },
+        O("\"Some things can stay in the drawer.\"", [A("\"Mm.\" He puts it back, very gently. \"Some things.\"")])] },
       LEARN("ansel_secret", "ansel_x_letter", "ansel_want"), AFF("ansel", 3, "Let him show you the letter"),
       NOTE("ansel", "Has kept the rules committee's answer about the island final unopened for twelve years, in the drawer under the kitchen clock.")],
       { noEcho: false, when: (s) => !!(s.flags || {}).mill_fixed && AFFD(s, "ansel") >= 6 && !!(s.flags || {}).t8_ansel_final }),

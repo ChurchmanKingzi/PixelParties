@@ -26,6 +26,10 @@ RL.npc("kerensa", "w_customs", ["shipyard__6", 9, 5], "rl_customs");
 
 // ═══════════ Rätselsätze ═══════════
 // docs[0] Manifest (Absender), docs[1] Ladeliste der Fähre, docs[2] Wiegeschein (immer richtig). bad: [Dokument, Zeile] der falschen Zeile.
+// Eindeutigkeit (geprüft 8.12.2026): Die falsche Zeile muss der Wand oder dem Wiegeschein WIDERSPRECHEN, nicht nur unbelegt sein; jede
+// andere Zeile ist belegt oder mit beidem verträglich. Sonst wäre jede unbelegte Zeile ein gleich guter Kandidat (darum „nothing else“
+// bei twins: ohne das könnte Kiste 11 auch Booster enthalten; und „Count“ statt „Declared count“ bei playsets: eine Angabe darüber,
+// was jemand erklärt hat, kann wahr sein, obwohl die Zahl falsch ist).
 const FACTS = ["The ferry crosses on Wednesdays and Saturdays. Never on other days.", "One sealed Booster Pack weighs 22 g.",
   "An empty standard card crate weighs 1,500 g.", "A playset is four copies of one card.", "Kerensa's ticket is always right."];
 const SETS = [
@@ -44,12 +48,12 @@ const SETS = [
   { id: "twins", crate: "Crates 11 and 12", bad: [1, 1],
     docs: [{ t: "Shipper's manifest", by: "Harrow & Sons, card wholesalers, mainland", l: ["Crate 11: Card sleeves, 600", "Crate 12: Booster Packs, 24", "Posted: Saturday"] },
       { t: "Ferry cargo list", by: "Purser, MV Kittiwake", l: ["Crate 11: sleeves", "Crate 11: booster packs", "Came over: Wednesday ferry"] },
-      { t: "Customs ticket", by: "K. Voss", l: ["Crate 11: 600 sleeves, counted", "Crate 12, net: 528 g", "Both seals intact"] }],
+      { t: "Customs ticket", by: "K. Voss", l: ["Crate 11: 600 sleeves, nothing else", "Crate 12, net: 528 g", "Both seals intact"] }],
     hint: "\"Two crates went on that ferry. Count the numbers on them, not what is inside.\"",
     why: "\"Two crates, both called eleven. The boosters were in twelve. Five hundred and twenty-eight grams, twenty-four packs, exactly as declared.\"" },
   { id: "playsets", crate: "One binder", bad: [1, 1],
     docs: [{ t: "Shipper's manifest", by: "A. Penrose, private seller, mainland", l: ["Binder: 9 playsets of Commons", "Total: 36 cards", "Including: Summoning Magic, four"] },
-      { t: "Ferry cargo list", by: "Purser, MV Kittiwake", l: ["One binder, cards", "Declared count: 40 cards", "Came over: Saturday ferry"] },
+      { t: "Ferry cargo list", by: "Purser, MV Kittiwake", l: ["One binder, cards", "Count: 40 cards", "Came over: Saturday ferry"] },
       { t: "Customs ticket", by: "K. Voss", l: ["Binder: 36 cards, counted", "Commons only", "Weighed: Saturday"] }],
     hint: "\"Four copies make a set. Nine sets make a number. Only one of these papers has a different number.\"",
     why: "\"Nine playsets. Thirty-six cards. The purser wrote forty because forty is a nicer number. Round numbers are for people who stopped counting.\"" },
@@ -149,7 +153,7 @@ const OPEN = (s) => RL.open(s, ID);
 const NOT_OPEN = (s) => !OPEN(s);
 scene("rl_customs", { steps: [
   // nicht (mehr) spielbar
-  { when: (s) => RL.has(s, ID), say: "kerensa", text: "\"Pearl marble, issued. Two crates, cleared.\" She does not look up from the scale. \"The ferry has gone. So should you. Pleasantly.\"" },
+  { when: (s) => RL.has(s, ID), say: "kerensa", text: "\"Pearl marble, issued. Two crates, cleared.\" She does not look up from the scale. \"There is no ferry until Wednesday. You, however, may go now. Pleasantly.\"" },
   { when: (s) => !RL.has(s, ID) && RL.on(s) && RL.marbles(s) >= RL.NEED, say: "kerensa", text: "\"Five marbles. Declared and accounted for. The Market Square is expecting you, and I am expecting a parcel.\"" },
   { when: (s) => !RL.has(s, ID) && !RL.on(s), say: "kerensa", text: "\"The cart is locked for the evening. Customs closes on the minute, rally or no rally.\"" },
   { when: NOT_OPEN, end: true },
@@ -175,6 +179,7 @@ scene("rl_customs", { steps: [
   RL.CLOCK(true),
   { fx: "rl:customs" },
   RL.CLOCK(false),
+  { when: Z(z => z.res === "no"), ...RL.MISS(ID) },
   // richtig
   { when: Z(z => z.res === "ok"), say: "kerensa", text: "\"Correct.\" She stamps the ticket once, firmly, like a judge." },
   { when: Z(z => z.res === "ok" && !!z.why), say: "kerensa", text: (s) => SS(s).why },

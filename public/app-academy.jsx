@@ -31,6 +31,11 @@
 //      der Kinder, ohne Lobby, ohne Wertung (keine SC/Elo, server.js). Hier laufen Vorbereitung (SkillTestPrepScreen) und Brett
 //      (GameBoard); danach geht { type:'skilltest_result', stId, placement, winner, places, rounds } zurück (Rowans Platz 1…n,
 //      winner/places mit den ids der Sitze), bei Abbruch placement:null.
+//    • DRAFT (Town Rally, academy/src/97a-rally-shop.js): { type:'draft_view', mode:'pick'|'build', draft|build, talk, note, problems }
+//      zeigt die Draft-Screens des Spiels (CubeDraftScreen / CubeDraftBuildScreen aus app-main.jsx) ohne Server; die Academy
+//      rechnet Packs, Mitspieler und Deckvorschlag selbst und schickt nach jedem Schritt eine neue Ansicht. Zurück gehen
+//      { type:'draft_pick', name }, { type:'draft_ready', deck } (Form des Cube-Deckbaus) und { type:'draft_closed' } (LEAVE);
+//      { type:'draft_end' } schließt den Screen. Musik: der Draft-Track, solange er offen ist.
 
 //  Der iframe bleibt während des Duells eingehängt (nur verborgen), damit
 //  die laufende Szene auf das Ergebnis warten kann.
@@ -238,6 +243,10 @@ function AcademyScreen() {
   const pendingStartRef = useRef(null);             // Duell-Anfrage, die nach dem Zulaufen der Blöcke abgeschickt wird
   const [booster, setBooster] = useState(null);     // { packs, boosters } während ein Kampagnen-Booster geöffnet wird
   const [deckEdit, setDeckEdit] = useState(null);   // { deck, collection } solange der Deck-Editor offen ist
+  const deckBoxRef = useRef(null);                  // Hülle des Deck-Builders: bekommt beim Öffnen den Tastaturfokus (Escape)
+  const [stExplain, setStExplain] = useState(null);   // Skill Test: einmalige Erklärung des Formats im Setup-Screen ([[Überschrift, Text]…], aus game-bridge.js)
+  const [draftUi, setDraftUi] = useState(null);     // Rallye-Draft: { mode, draft, build, talk, note } solange der Draft-Screen offen ist
+  const draftOpenRef = useRef(false);
   const [stRoom, setStRoom] = useState(null);       // Skill-Test-Runde (Kartenclub): der Raum (sanitizeRoom) von room_joined bis zum Ende
   const stRoomRef = useRef(null);
   const saveRef = useRef({ busy: false, next: null });   // Autosave am Account: höchstens eine Anfrage gleichzeitig
@@ -254,6 +263,7 @@ function AcademyScreen() {
     outcomeRef.current = null;
     stRoomRef.current = null;
     setStRoom(null);
+    setStExplain(null);
     setDuelState(null);
     setBgmMode(musicRef.current ? 'campaign:' + musicRef.current : 'menu');
     if (p && p.stId) post({ type: 'skilltest_result', stId: p.stId, placement: (st && st.placement) || null, winner: (st && st.winner) || null, places: (st && st.places) || null, rounds: (st && st.rounds) || 0, error: error || null });
@@ -299,7 +309,18 @@ function AcademyScreen() {
         post({ type: 'sound_state', on: acadSoundOn() });
       } else if (m.type === 'music') {
         musicRef.current = m.track || null;
-        if (!pendingRef.current) setBgmMode(m.track ? 'campaign:' + m.track : 'menu');
+        if (!pendingRef.current && !draftOpenRef.current) setBgmMode(m.track ? 'campaign:' + m.track : 'menu');
+      } else if (m.type === 'draft_view' && (m.mode === 'pick' || m.mode === 'build') && window.CubeDraftScreen) {
+        // Rallye-Draft im Draft-Screen des Spiels (Tooltips, Pool-Leiste, Ring der Mitspieler, Deckbau mit freien Abilities)
+        const strs = (a, n) => (Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(0, n) : []);
+        const talk = Array.isArray(m.talk) ? m.talk.filter(t => Array.isArray(t) && typeof t[0] === 'string' && typeof t[1] === 'string').slice(0, 4) : [];
+        if (!draftOpenRef.current) { draftOpenRef.current = true; setBgmMode('draft'); if (window.playSFX) window.playSFX('ui_prompt_open'); }
+        const pr = strs(m.problems, 6);
+        if (pr.length) notify('Deck not ready: ' + pr.join(' · '), 'error');
+        setDraftUi({ key: m.mode === 'build' ? 'b' : 'p', mode: m.mode, draft: m.draft || null, build: m.build || null, talk, note: typeof m.note === 'string' ? m.note : '' });
+      } else if (m.type === 'draft_end') {
+        if (draftOpenRef.current) { draftOpenRef.current = false; setBgmMode(musicRef.current ? 'campaign:' + musicRef.current : 'menu'); }
+        setDraftUi(null);
       } else if (m.type === 'sfx') {
         if (window.playSFX && typeof m.name === 'string' && /^[a-z0-9_]+$/.test(m.name)) window.playSFX(m.name, m.rate || m.delay
           ? { volume: Math.max(0, Math.min(1, Number(m.vol) || 0.45)), rate: Math.max(0.25, Math.min(4, Number(m.rate) || 1)), delay: Math.max(0, Math.min(20000, Number(m.delay) || 0)), dedupe: 0, category: null }
@@ -316,6 +337,10 @@ function AcademyScreen() {
           setBooster({ boosters: bl || { packs: [] }, packs: [{ id: 'academy-' + Date.now(), packId: pk ? pk.id : 'academy', variantId: v ? v.id : null, cards, sold: -1, source: 'academy' }] });
         };
         if (window.ppBoosterApi) window.ppBoosterApi.list().then(r => show(r.ok ? r.data : null)).catch(() => show(null)); else show(null);
+      } else if (m.type === 'deck_key' && m.key === 'Escape') {
+        // Escape, das im iframe der Academy gedrückt wurde, während der Deck-Builder offen ist (game-bridge.js): wie eine Taste
+        // im Spielfenster behandeln. Der Builder (app-deckbuilder.jsx) hört auf keydown am window und schließt bzw. fragt nach.
+        try { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true })); } catch (er) {}
       } else if (m.type === 'deck_edit' && Array.isArray(m.decks) && m.owned && typeof m.owned === 'object' && window.DeckBuilder) {
         // Der Deck-Builder des Spiels im Kampagnen-Modus (app-deckbuilder.jsx, ppAcadDeckApi): nur Rowans Sammlung, nur die
         // Kampagnen-Decks aus dem Spielstand der Academy (nie die Decks des Kontos). Jede gespeicherte Änderung geht sofort als
@@ -349,6 +374,7 @@ function AcademyScreen() {
         const seats = (Array.isArray(m.seats) ? m.seats : []).filter(x => x && typeof x === 'object').slice(0, 7)
           .map(x => ({ id: String(x.id || '').slice(0, 24), name: String(x.name || '').slice(0, 20) }));
         pendingRef.current = { stId: String(m.stId || 'club'), seats, playerName: typeof m.playerName === 'string' ? m.playerName.slice(0, 30) : null };
+        setStExplain(Array.isArray(m.explain) ? m.explain.filter(x => Array.isArray(x) && x.length === 2).slice(0, 8).map(([h, t]) => [String(h).slice(0, 40), String(t).slice(0, 400)]) : null);
         outcomeRef.current = null;
         const namen = seats.map(x => x.name).filter(Boolean);
         setIntro({ key: Date.now(), word: 'ROUND', name: namen.length > 1 ? namen.slice(0, -1).join(', ') + ' & ' + namen[namen.length - 1] : (namen[0] || 'Skill Test'), sprite: m.avatar || null, phase: 'in' });
@@ -370,6 +396,8 @@ function AcademyScreen() {
           opponentAvatar: m.avatar || null,
           academy: true,
           deck: m.deck,
+          playerFirst: typeof m.playerFirst === 'string' ? m.playerFirst : null,   // Rowans gewählter Name für die Sprüche (server.js academyNameSwap)
+          playerLast: typeof m.playerLast === 'string' ? m.playerLast : null,
           playerName: m.playerName || null,
           playerAvatar: m.playerAvatar || null,
           // Geschenkte seltenere Kopien im Gegnerdeck ({ Karte: [Seltenheit, …] }, Academy S.npcDeckUp[Figur]).
@@ -454,6 +482,16 @@ function AcademyScreen() {
     setBgmMode(satz ? 'battle:' + satz : duelState.cpuBgm ? 'battle:' + duelState.cpuBgm : 'battle');
   }, [duelState, setBgmMode]);
 
+  // Deck-Builder offen: Fokus aus dem iframe holen, damit Escape und Tastatur beim Builder ankommen; danach zurück an die Academy.
+  useEffect(() => {
+    if (deckEdit) {
+      const t = setTimeout(() => { try { if (frameRef.current) frameRef.current.blur(); if (deckBoxRef.current) deckBoxRef.current.focus({ preventScroll: true }); } catch (e) {} }, 30);
+      return () => clearTimeout(t);
+    }
+    const t = setTimeout(() => { try { frameRef.current && frameRef.current.focus(); } catch (e) {} }, 50);
+    return () => clearTimeout(t);
+  }, [deckEdit]);
+
   // Testtasten im Duell: 1 = Sieg, 0 = Niederlage (serverseitig nur in Kampagnen-Räumen).
   useEffect(() => {
     if (!duelState) return;
@@ -510,6 +548,24 @@ function AcademyScreen() {
     return () => clearTimeout(t);
   }, [duelState]);
 
+  // Rallye-Draft verlassen (LEAVE): Stand bleibt in der Academy, die Szene sagt „Your seat stays yours.“
+  const leaveDraft = useCallback(() => {
+    if (window.playSFX) window.playSFX('ui_click');
+    draftOpenRef.current = false;
+    setBgmMode(musicRef.current ? 'campaign:' + musicRef.current : 'menu');
+    setDraftUi(null);
+    post({ type: 'draft_closed' });
+  }, [post, setBgmMode]);
+  // Tischgespräch und Hinweis über dem Pack bzw. dem Deckbau (Farben der Oberfläche, harte Kante unten)
+  const draftBanner = draftUi && (draftUi.talk.length || draftUi.note) ? (
+    <div style={{ background: 'var(--bg2)', borderBottom: '2px solid var(--bg4)', padding: '6px 16px', fontSize: 13, lineHeight: 1.4, color: 'var(--text)' }}>
+      {draftUi.note && <div style={{ color: 'var(--text2)' }}>{draftUi.note}</div>}
+      {draftUi.talk.map(([who, t], i) => (
+        <div key={i}><span className="orbit-font" style={{ color: 'var(--accent)', fontWeight: 700, marginRight: 8 }}>{who.toUpperCase()}</span>{t}</div>
+      ))}
+    </div>
+  ) : null;
+
   const GameBoard = window.GameBoard;
   // Die Academy füllt das ganze Fenster (eigene Kopfleiste, eigene Pixel-Oberfläche); das Spielfeld steht im Duell
   // an derselben Stelle wie im Story-Modus, der iframe bleibt dahinter verborgen.
@@ -538,7 +594,7 @@ function AcademyScreen() {
           onClaimed={() => {}} local={{ onAdd: () => { setBooster(null); post({ type: 'booster_done' }); } }} />
       )}
       {deckEdit && deckEdit.builder && window.DeckBuilder && !duelState && (
-        <div className="academy-deckbuilder" style={{ position: 'fixed', inset: 0, zIndex: 45, background: 'var(--bg)' }}>
+        <div className="academy-deckbuilder" ref={deckBoxRef} tabIndex={-1} style={{ position: 'fixed', inset: 0, zIndex: 45, background: 'var(--bg)', outline: 'none' }}>
           <window.DeckBuilder key={deckEdit.key} campaign={{
             decks: deckEdit.decks,
             owned: deckEdit.owned,
@@ -553,7 +609,7 @@ function AcademyScreen() {
         </div>
       )}
       {deckEdit && !deckEdit.builder && window.CampaignDeckEditor && !duelState && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 45 }}>
+        <div ref={deckBoxRef} tabIndex={-1} style={{ position: 'fixed', inset: 0, zIndex: 45, outline: 'none' }}>
         <window.CampaignDeckEditor
           state={deckEdit}
           onClose={() => { if (window.playSFX) window.playSFX('ui_click'); setDeckEdit(null); post({ type: 'deck_closed' }); }}
@@ -561,9 +617,39 @@ function AcademyScreen() {
         />
         </div>
       )}
+      {draftUi && !duelState && (
+        <div className="academy-draft" style={{ position: 'fixed', inset: 0, zIndex: 45, background: 'var(--bg)', display: 'flex', flexDirection: 'column' }}>
+          {draftUi.mode === 'pick' && draftUi.draft && window.CubeDraftScreen && (
+            <window.CubeDraftScreen lobby={{ id: null }} draft={draftUi.draft} leaveRoom={leaveDraft} notify={notify} bgm={false}
+              title="🧊 RALLY DRAFT" banner={draftBanner} onPick={(name) => post({ type: 'draft_pick', name })} />
+          )}
+          {draftUi.mode === 'build' && draftUi.build && window.CubeDraftBuildScreen && (
+            <window.CubeDraftBuildScreen key={draftUi.build.buildKey || 'build'} lobby={{ id: null }} build={draftUi.build} leaveRoom={leaveDraft} notify={notify} user={user}
+              bgm={false} title="🧊 RALLY DRAFT: BUILD" readyLabel="✓ PLAY MIKA" banner={draftBanner}
+              onReady={(deck) => { if (window.playSFX) window.playSFX('ui_click'); post({ type: 'draft_ready', deck }); }} />
+          )}
+        </div>
+      )}
       {stRoom && !duelState && stRoom.skillTest && stRoom.skillTest.phase === 'prep' && window.SkillTestPrepScreen && (
         // Rowan baut unter dem Namen seiner Figur („Rowan Vance's Home Base“), nicht unter dem Kontonamen
         <window.SkillTestPrepScreen lobby={stFigur(stRoom)} user={stFigurUser} leaveRoom={leaveStPrep} notify={notify} />
+      )}
+      {stRoom && !duelState && stRoom.skillTest && stRoom.skillTest.phase === 'prep' && stExplain && (
+        // Einmalige Erklärung des Skill-Test-Formats (erste Runde der Kampagne): neutraler Text ohne Sprecher, harter Pixelrahmen
+        // (gestapelte box-shadow-Ringe), Palettenfarben, kein Weichzeichner, kein Alpha-Schleier.
+        <div style={{ position: 'fixed', inset: 0, zIndex: 60, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+          <div role="dialog" aria-label="Skill Test" style={{ pointerEvents: 'auto', width: 'min(640px, 92vw)', maxHeight: '86vh', overflowY: 'auto', background: '#12101f', color: '#ebdcc1',
+            boxShadow: '0 0 0 3px #a89370, 0 0 0 6px #12101f', padding: '14px 18px', fontFamily: "'Pixel Intv', monospace", fontSize: 16, lineHeight: 1.35 }}>
+            <div style={{ color: '#fbc86a', fontSize: 22, marginBottom: 8 }}>Skill Test: how it works</div>
+            {stExplain.map(([h, t], i) => (
+              <div key={i} style={{ margin: '0 0 8px' }}><span style={{ color: '#fbc86a' }}>{h}. </span>{t}</div>
+            ))}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 6 }}>
+              <button onClick={() => { if (window.playSFX) window.playSFX('ui_click'); setStExplain(null); }}
+                style={{ fontFamily: 'inherit', fontSize: 18, padding: '4px 14px', background: '#29663f', color: '#ffffff', border: 0, borderRadius: 0, boxShadow: '0 0 0 2px #12101f, 0 0 0 4px #a89370', cursor: 'pointer' }}>Got it</button>
+            </div>
+          </div>
+        </div>
       )}
       {stRoom && !duelState && stRoom.skillTest && stRoom.skillTest.phase !== 'prep' && window.SkillTestBattlePending && (
         <window.SkillTestBattlePending lobby={stRoom} leaveRoom={leaveStPrep} />

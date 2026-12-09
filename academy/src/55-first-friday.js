@@ -21,20 +21,28 @@
 //   · Heimweg (ff_walk): Schlüsselszene des Strangs. Freya flirtet ungeheuerlich, nichts passiert (ihre eine Regel); was sie sagt,
 //     wenn sie nicht spielt (freya_fear). An der Tür: Regel halten (mit freya_x_the_rule), Wasser und Bett, oder sich hineinziehen
 //     lassen (Fehlschlag der Bibel: Hedda in der Tür, Trixie und Hedda sorgen dafür, dass die Reihe es weiß: ff_door_fail).
+//     Der Fehlschlag ist ein peinlicher Fehltritt, kein Tribunal (Freya ist am Morgen kühl, weil ihre Regel beinahe gebrochen wäre).
+//     Mit freya_slept ist es eine komische Szene ohne Strafen: Freya schläft mitten im Satz auf der Schwelle ein, Hedda erklärt den
+//     Abend nach Dienstplan für beendet, Trixie sieht es, die Reihe erfährt nichts (ff_door_hedda, Variable ff_door_how); am Morgen
+//     neckt Freya ihn („lost to a torch“). Freyas Szenen sind leichtfüßig und flirty (Spielgestalter 9.12.2026).
+//     Mit Romance-Route (FF_HOLD) bittet Freya ihn an der Tür nicht herein.
 //     Hat Rowan zu viel getrunken (ff_drinks ab 3), bringt Sunny beide heim.
 //   · Am Morgen (Tag 13, 07:00–08:30, commons_shore) schwimmt Freya hinter der Reihe, klar (Plot-Schritt 2) → ff_dawn: sie fragt, was
 //     sie gesagt hat. Wahrheit und Bleiben (freya_like_7), schonen (freya_like_6) oder Vortrag (Fehlschlag: freya_no_invites).
 //   · Folgen in 41-freya-evenings.js: nach ff_door_fail spielt freya_evening zuerst ff_porch_cold (hier), bis ff_mended.
+//     93-talk-g1.js: Freya, Hedda und Trixie reagieren in ihrer Freetime (Tag 13–16, einmal) auf ff_door_hedda, ff_door_fail
+//     bzw. ff_kept_rule (Flags ff_react_freya, ff_react_hedda, ff_react_trixie).
 //     90-people.js: Freyas Verandaplatz ist an Tag 12 ab 20:25 aus (STORY.ffAway).
 // Freyas Stand (wie 42-truth-or-dare.js): FF_FS geschlafen (FF_FO offen bekannt) · FF_FK geküsst · FF_FN abgelehnt/Freunde ·
 //   FF_FV abends besucht · sonst kaum bekannt. Nichts davon wird erzwungen; alles bleibt dezent, das Nachtschwimmen ohne Beschreibung
-//   von Körpern. Alle Beteiligten sind volljährig.
+//   von Körpern. Alle Beteiligten sind volljährig. Hat Rowan es beendet (freya_ended, freya_end in 41-freya-evenings.js), gilt
+//   jeder Stand als FF_FN: Freunde, an der Tür kein Hereinbitten („friend“).
 // Flags: ff_card · ff_cup · ff_rule_asked · ff_pit_seen_<id> · ff_proc · ff_skip (bewusst nicht hingegangen) · ff_arrived ·
 //   ff_attended · ff_jar (ohne Becher: Freyas Strafglas) · ff_swim_done · ff_swam · ff_swim_guess_right · ff_reckless ·
 //   ff_toast_done · ff_lectured · freya_no_invites · ff_water · ff_late_done · ff_left_early · ff_danced · ff_walked · ff_kept_rule ·
-//   ff_sat_step · ff_door_fail · ff_sunny_walked · ff_rowan_drunk · ff_freya_home · ff_wake · ff_dawn_done · ff_dawn_truth ·
+//   ff_sat_step · ff_door_fail · ff_door_hedda · ff_sunny_walked · ff_rowan_drunk · ff_freya_home · ff_wake · ff_dawn_done · ff_dawn_truth ·
 //   ff_dawn_spared · ff_mended · ff_swing (Saoirses Mutprobe) · ff_t_<id> (Gespräch geführt) · ff_sammy_coached.
-// Variablen: ff_drinks (Rowans Gläser), ff_voice (wessen Stimme im Wasser).
+// Variablen: ff_drinks (Rowans Gläser), ff_voice (wessen Stimme im Wasser), ff_door_how (lover-Pfad an der Tür: boots/line/charm).
 (function(world, scene){
 const W = STORY.world, L = W.locations;
 const COMMONS = (STORY.days && STORY.days.COMMONS) || ["commons_beach", "commons_room", "commons_kitchen", "commons_laundry", "commons_shore", "bonfire_pit"];
@@ -53,13 +61,17 @@ const SAY = (id, text, extra) => Object.assign({ say: id, text }, ALIAS[id] ? { 
 // Nacht von Tag 12: von a (Minuten an Tag 12) bis b (Minuten nach Mitternacht, also an Tag 13)
 const N12 = (a, b) => (s) => (s.day === 12 && s.minutes >= a) || (b != null && s.day === 13 && s.minutes < b);
 // Freyas Stand (wie TOD_F* in 42-truth-or-dare.js)
-const FF_FS = (s) => !!s.flags.freya_slept;
+const FF_FS = (s) => !!s.flags.freya_slept && !s.flags.freya_ended;
 const FF_FO = (s) => FF_FS(s) && !!s.flags.freya_open_secret;
-const FF_FN = (s) => !FF_FS(s) && (!!s.flags.freya_declined || !!s.flags.freya_friends);
+const FF_FN = (s) => !FF_FS(s) && (!!s.flags.freya_declined || !!s.flags.freya_friends || !!s.flags.freya_ended);
 const FF_FK = (s) => !FF_FS(s) && !FF_FN(s) && !!s.flags.freya_kissed;
 const FF_FV = (s) => !FF_FS(s) && !FF_FN(s) && !FF_FK(s) && (s.vars.freya_visits || 0) > 0;
 const FF_F0 = (s) => !FF_FS(s) && !FF_FN(s) && !FF_FK(s) && !FF_FV(s);
 const RULE = (s) => KNOWS(s, "freya_x_the_rule");
+// Romance-Route (42b-romance-route.js; wie FHOLD in 41-freya-evenings.js): mit Route oder offener Kandidatin flirtet Freya leiser
+// und wird nie körperlich, auch betrunken nicht: an ihrer Tür bittet sie ihn dann nicht herein (ff_walk, Label „hold“).
+const FF_HOLD = (s) => !!(STORY.romance && (STORY.romance.committed(s) || (STORY.romance.candidate(s) && !STORY.romance.none(s))));
+const FF_DATE = (s) => (STORY.romance && STORY.romance.committed(s) && STORY.romance.NAME[STORY.romance.route(s)]) || "somebody";
 const SOBER = (s) => (s.day === 12 && s.minutes < 1245);   // Freya ist bis etwa Viertel vor neun nüchtern genug für die Regel
 
 STORY.ffAway = (s) => !!s && s.day === 12 && s.minutes >= 1225;   // 90-people.js: Freyas Verandaplatz an diesem Abend aus
@@ -101,7 +113,7 @@ if (typeof window !== "undefined") {
     if (st.day >= 9 && st.day <= 12 && !st.flags.ff_card)
       out.push({ id: "commons_room:ff_card", label: "A card on the floor", map: "commons__6", tx: 7, ty: 8, lid: "commons_room", action: { id: "ff_card", scene: "ff_card" } });
     if (st.day === 12 && st.minutes >= 1020 && st.minutes < 1290 && !st.flags.ff_cup && !st.flags.ff_arrived)
-      out.push({ id: "commons_room:ff_cup", label: "Take your tin cup", map: "commons__6", tx: 3, ty: 4, lid: "commons_room", action: { id: "ff_cup", scene: "ff_cup" } });
+      out.push({ id: "commons_room:ff_cup", label: "Take your tin cup", map: "commons__6", tx: ROWAN_BED(st) === "window" ? 12 : 3, ty: ROWAN_BED(st) === "window" ? 5 : 4, lid: "commons_room", action: { id: "ff_cup", scene: "ff_cup" } });
     if (st.day === 12 && st.minutes >= 1225 && st.minutes < 1390 && !st.flags.ff_arrived)
       out.push({ id: "beach_cove:ff_fire", label: "Walk up to the driftwood fire", map: "tide", tx: 50, ty: 36, lid: "beach_cove", action: { id: "ff_fire", scene: "ff_arrive" } });
     return out;
@@ -132,7 +144,7 @@ scene("ff_card", {
 });
 scene("ff_cup", {
   steps: [
-    { text: "Your tin cup from the ferry is on the shelf above your bed: dented, blue enamel, chipped at the rim where a deck box once landed on it." },
+    { text: (s) => "Your tin cup from the ferry is " + (ROWAN_BED(s) === "window" ? "on the windowsill above your bed" : "on the shelf above your bed, under the poster") + ": dented, blue enamel, chipped at the rim where a deck box once landed on it." },
     { flag: "ff_cup" },
     { think: "Bring a cup, she said. Here's a cup." },
     { time: 1 }
@@ -343,22 +355,24 @@ scene("ff_t_freya", {
     { say: "freya", text: "\"VANCE. Are you happy? Say yes. It's a rule. Not the rule. A different rule. I make them up as I go.\"" },
     { choice: [
       { text: "\"Yes.\"", steps: [ME("\"Yes.\""), { say: "freya", text: "\"Good. Correct answer.\" She toasts you with the bottle." }] },
-      { text: "\"Don't you think you've had enough?\"", hint: "Lecture her", when: (s) => !s.flags.ff_lectured, steps: [{ scene: "ff_lecture" }] }
+      { text: "\"Don't you think you've had enough?\"", hint: "Lecture her", when: (s) => !s.flags.ff_lectured, steps: [ME("\"Don't you think you've had enough, Freya?\""), { scene: "ff_lecture" }] }
     ] },
     { time: 2 }
   ]
 });
 // Vortrag über das Trinken: Fehlschlag laut Plot-Datei („she laughs, kisses the top of his head and stops inviting him“)
+// Rowans Satz steht an der Aufrufstelle; nach ff_dawn_done die nüchterne Morgenfassung am Strand (ohne Zeugen).
 scene("ff_lecture", {
   steps: [
-    ME("\"Don't you think you've had enough, Freya?\""),
-    { text: "She laughs: a big, warm, genuinely amused laugh. Then she leans over, takes your head in both hands and kisses the top of it, very firmly, like a grandmother." },
-    { say: "freya", text: "\"Darling. No.\" And she lets go and turns to someone else, still laughing, and that is the end of that." },
+    WH((s) => !s.flags.ff_dawn_done, { text: "She laughs: a big, warm, genuinely amused laugh. Then she leans over, takes your head in both hands and kisses the top of it, very firmly, like a grandmother." }),
+    WH((s) => !s.flags.ff_dawn_done, { say: "freya", text: "\"Darling. No.\" And she lets go and turns to someone else, still laughing, and that is the end of that." }),
+    WH((s) => !!s.flags.ff_dawn_done, { text: "She looks at you for a long, level moment. Then she laughs, sober and genuinely amused, leans over and kisses the top of your head, very firmly, like a grandmother." }),
+    WH((s) => !!s.flags.ff_dawn_done, { say: "freya", text: "\"Darling. No.\" She drops the towel on the step, walks back into the sea, and does not look back." }),
     { flag: "ff_lectured" }, { flag: "freya_no_invites" },
     AFF("freya", -2, "Lectured her about drinking at her own party"),
     LEARN("freya_dislike_1"),
     TELL("freya", "rowan_x_ff_lectured"),
-    WITNESS(["trixie", "hedda"], "rowan_x_ff_lectured")
+    WH((s) => !s.flags.ff_dawn_done, WITNESS(["trixie", "hedda"], "rowan_x_ff_lectured"))
   ]
 });
 
@@ -418,7 +432,7 @@ scene("ff_t_hedda", {
     { time: 3 },
     { end: true },
     { label: "again" },
-    { say: "hedda", text: (s) => "\"" + (s.minutes < 1290 ? "Twenty-one in the water at the last count. Twenty-one." : "Everybody's out. Everybody. I counted twice.") + "\"" },
+    { say: "hedda", text: (s) => "\"" + (s.minutes < 1275 ? "Twenty here, with you. I counted twice." : s.minutes < 1305 ? "Sixteen in the water at the last count. Sixteen." : "Everybody's out. Everybody. I counted twice.") + "\"" },
     { time: 1 }
   ]
 });
@@ -449,7 +463,7 @@ scene("ff_t_sunny", {
     { time: 3 },
     { end: true },
     { label: "again" },
-    SAY("sunny", "", { text: (s) => s.minutes >= 1320 ? "\"Everyone's out of the water. Fine. No dramas.\" She is still watching it anyway." : "\"Twenty-three. Twenty-four with you.\"" }),
+    SAY("sunny", "", { text: (s) => s.minutes >= 1305 ? "\"Everyone's out of the water. Fine. No dramas.\" She is still watching it anyway." : s.minutes >= 1275 ? "\"Sixteen in. Sixteen. Good.\"" : "\"Nineteen. Twenty with you.\"" }),
     { time: 1 }
   ]
 });
@@ -589,7 +603,7 @@ scene("ff_swim", {
         { run: (s) => { s.vars.ff_voice = VOICE(s); } },
         { when: (s) => s.vars.ff_voice === "freya", text: "Very close by, a voice, low, with a lilt from somewhere a long way north: \"Colder past the rocks. Ten strokes of it. The best thing on this island.\"" },
         { when: (s) => s.vars.ff_voice === "saoirse", text: "Very close by, a lazy voice from someone floating on her back: \"Don't fight it, so. Lie back. The sea holds you up if you let it.\"" },
-        { when: (s) => s.vars.ff_voice === "sunny", text: "Very close by, a voice, quick and certain: \"Nineteen. Twenty. And you. Twenty-one. Stay where I can hear you.\"" },
+        { when: (s) => s.vars.ff_voice === "sunny", text: "Very close by, a voice, quick and certain: \"Fifteen. Sixteen. And you. Seventeen. Stay where I can hear you.\"" },
         { prompt: "Whose voice is that?", choice: [
           { text: "[[freya|The girl from bungalow 2]]?", steps: [{ run: (s) => { s.vars.ff_guess = "freya"; } }] },
           { text: "[[saoirse|The girl from the boathouse]]?", when: MT("saoirse"), steps: [{ run: (s) => { s.vars.ff_guess = "saoirse"; } }] },
@@ -654,7 +668,7 @@ scene("ff_swim", {
     { label: "dry" },
     { text: "You stay by the fire with the people who stayed dry: the boy on the towel, Hedda with her notebook, Trixie with her jar at the water's edge." },
     { show: "hedda" },
-    { say: "hedda", text: "\"Twenty-one in. I'll count them out. Twice.\" She doesn't look up. \"Thank you for being one fewer.\"" },
+    { say: "hedda", text: "\"Sixteen in. I'll count them out. Twice.\" She doesn't look up. \"Thank you for being one fewer.\"" },
     LEARN("hedda_x_counts_twice"),
     { show: "cas" },
     SAY("cas", "\"And from the dry seats, folks, a fine view of the whole cove lighting up like a switchboard. The box recommends it.\""),
@@ -694,7 +708,7 @@ scene("ff_toasts", {
     { text: "Bottles go round faster than is wise. Somebody starts the song about the fisherman and the goat, and Freya takes it over, all nineteen verses." },
     { when: (s) => !s.flags.ff_lectured, choice: [
       { text: "Sing along.", steps: [{ text: "You don't know the words. Nobody knows the words except Freya. It doesn't matter at all." }, AFF("freya", 1, "Sang the goat song with her")] },
-      { text: "\"Freya, don't you think you've had enough?\"", hint: "Lecture her", steps: [{ scene: "ff_lecture" }] },
+      { text: "\"Freya, don't you think you've had enough?\"", hint: "Lecture her", steps: [ME("\"Freya, don't you think you've had enough?\""), { scene: "ff_lecture" }] },
       { text: "Just listen.", steps: [{ text: "You just listen. The sparks go up, the song goes on, the sea keeps time." }] }
     ] },
     { time: 20 }, TO(1350),
@@ -844,6 +858,7 @@ scene("ff_walk", {
     { text: "Bungalow 2. The porch lamp is off; Hedda's doing. There is a row of empty bottles along the step like trophies, and Freya counts them out loud and gets a different number twice." },
     LEARN("freya_2"),
     { when: FF_FN, jump: "friend" },
+    { when: FF_HOLD, jump: "hold" },
     { text: "She turns round on the top step, which puts her face level with yours, and takes hold of your tie, or your collar, or whatever is there." },
     { say: "freya", text: "\"Come in,\" she says, outrageously, beautifully, swaying. \"I'll be magnificent.\"" },
     { choice: [
@@ -864,6 +879,25 @@ scene("ff_walk", {
         TELL("freya", "rowan_x_ff_walked_freya")
       ], goto: "inside" },
       { text: "Let her pull you in by the tie.", steps: [{ scene: "ff_door_fail" }, { end: true }] }
+    ] },
+    // Route oder offene Kandidatin: kein Griff nach der Krawatte, keine Einladung (FF_HOLD)
+    { label: "hold" },
+    { text: "She turns round on the top step, which puts her face level with yours, and looks at you for a long, swaying moment. Her hands stay on the rail." },
+    { say: "freya", text: (s) => "\"I'd ask you in.\" Solemn, swaying. \"I'm not going to. You've got " + FF_DATE(s) + ", and I've got manners. Drunk manners. They're the loudest kind.\"" },
+    { choice: [
+      { text: "\"Good manners. Water, then bed.\"", steps: [
+        ME("\"Good manners. Water, then bed.\""),
+        { say: "freya", text: "\"Water. Bed. Manners.\" Very solemnly. \"You're the kind that walks you home and doesn't paw. I like that kind. I'll forget I said it.\"" },
+        AFF("freya", 2, "Walked her home"),
+        LEARN("freya_like_4"),
+        TELL("freya", "rowan_x_ff_walked_freya")
+      ], goto: "inside" },
+      { text: "Say nothing. Get the door for her.", steps: [
+        { text: "You get the door. She goes through it with enormous dignity and only a little help." },
+        AFF("freya", 1, "Walked her home"),
+        LEARN("freya_like_4"),
+        TELL("freya", "rowan_x_ff_walked_freya")
+      ], goto: "inside" }
     ] },
     { label: "friend" },
     { text: "She turns round on the top step and looks at you, swaying gently, entirely friendly." },
@@ -895,19 +929,32 @@ scene("ff_walk", {
 });
 
 // Fehlschlag laut Plot-Datei: „Take advantage of her when she is blind drunk and Trixie and Hedda make sure the row knows.“
+// Grundpfad (noch keine gemeinsame Nacht): ein peinlicher Fehltritt vor der ganzen Reihe, kein Tribunal. Hedda hält Freyas eigene Regel
+// („never the first time when I am drunk“) für sie fest, Trixie ruft es laut genug, dass die Lampen angehen; Folgen: ff_door_fail,
+// Zuneigung runter, die Reihe weiß es (TELL), am Morgen ist Freya kühl (ff_dawn „cold“), abends die kalte Veranda bis ff_mended.
+// Hat Rowan schon mit Freya geschlafen (FF_FS, Label „lover“; Spielgestalter 9.12.2026: Freyas Szenen sind leichtfüßig und flirty,
+// kein Konsensdrama): eine komische Szene ohne Strafen. Freya schläft mitten im Satz auf der Schwelle ein, Hedda erklärt den Abend
+// nach Dienstplan für beendet, Rowan hilft mit den Stiefeln, verabschiedet sich mit einem Flirtsatz oder versucht, Hedda zu bezirzen
+// (sie schreibt es auf: vier von zehn). Trixie kommt mit den Bechern dazu und sieht es. Flag ff_door_hedda, Variable ff_door_how
+// ("boots" | "line" | "charm"; gelesen in den Folgezeilen in 93-talk-g1.js). Die Reihe erfährt nichts, keine kalte Veranda.
 scene("ff_door_fail", {
   steps: [
     { text: "She pulls. You let her. The door bangs open against the wall —" },
     { show: "hedda" },
     { text: "— and Hedda is standing in the dark doorway in a nightshirt with a torch in her fist, wide awake, pointing it at your face." },
+    { when: FF_FS, jump: "lover" },
     { say: "hedda", text: "\"No.\"" },
     { text: "Just that. She does not raise her voice. She takes Freya by the other arm, steers her past you to her bunk, and comes back to the door." },
-    { say: "hedda", text: "\"She's blind drunk. You know she is. You carried her.\" Each word set down separately. \"Go home, Rowan.\"" },
-    { text: "Behind you on the boardwalk, Trixie has stopped with the cups in her arms. She isn't bouncing at all." },
+    { say: "hedda", text: "\"She has ONE rule, and tonight she's in no state to keep it. So I'm keeping it for her.\" The torch doesn't move. \"That's what roommates are for.\"" },
+    { show: "trixie" },
+    { text: "Behind you on the boardwalk Trixie has stopped dead, with nineteen cups in her arms and the goat jar on top." },
+    { say: "trixie", text: "\"Rowan!\" Trixie has never said anything quietly in her life, and she does not start now. \"She's ever so drunk! She couldn't get up the HEADLAND!\"" },
+    { text: "Down the row a porch lamp comes on. Then another. Somewhere in bungalow 4 a shutter opens, to hear better." },
+    { say: "hedda", text: "\"Go home, Rowan. Drink a glass of water.\" Perfectly level. \"We'll discuss it at breakfast. Everybody will.\"" },
     { flag: "ff_door_fail" }, { flag: "ff_freya_home" },
-    AFF("hedda", -3, "Tried to go in with Freya when she was blind drunk"),
-    AFF("trixie", -2, "Tried to go in with Freya when she was blind drunk"),
-    AFF("freya", -3, "Tried it when she was drunk"),
+    AFF("hedda", -3, "Let Freya pull him in when she was too drunk to keep her rule"),
+    AFF("trixie", -2, "Went in with Freya when she couldn't get up the headland"),
+    AFF("freya", -3, "Nearly broke her rule for her"),
     LEARN("freya_dislike_4"),
     WITNESS(["hedda", "trixie"], "rowan_x_ff_door"),
     TELL("freya", "rowan_x_ff_door"),
@@ -916,9 +963,53 @@ scene("ff_door_fail", {
     TELL("rana", "rowan_x_ff_door"), TELL("maisie", "rowan_x_ff_door"), TELL("fiona", "rowan_x_ff_door"), TELL("leona", "rowan_x_ff_door"),
     TELL("tomi", "rowan_x_ff_door"), TELL("ed", "rowan_x_ff_door"), TELL("viktor", "rowan_x_ff_door"), TELL("sammy", "rowan_x_ff_door"),
     TELL("tobias", "rowan_x_ff_door"), TELL("dmitri", "rowan_x_ff_door"), TELL("odalys", "rowan_x_ff_door"),
-    FEEL("hedda", "rowan", -3, "Tried to go in with Freya when she was blind drunk"),
-    FEEL("trixie", "rowan", -2, "Tried to go in with Freya when she was blind drunk"),
-    { think: "That's on me. All of it." },
+    FEEL("hedda", "rowan", -3, "Let Freya pull him in when she was too drunk to keep her rule"),
+    FEEL("trixie", "rowan", -2, "Went in with Freya when she couldn't get up the headland"),
+    { think: "By breakfast the whole row will know. By lunch Nathan will have drawn a diagram." },
+    { time: 15 },
+    { goto: "commons_room", travel: 0 },
+    { scene: "sleep" },
+    { end: true },
+    // schon gemeinsame Nächte: Hedda kennt ihn (sie hat ihn nach der ersten Nacht bei den Möwen mitgezählt, freya_night)
+    { label: "lover" },
+    { say: "hedda", text: "\"Oh. It's you.\" The torch stays exactly where it is. \"I've had you down with the gulls for a while now, so this isn't news. It's just late.\"" },
+    { say: "freya", text: "\"Hedda.\" With tremendous dignity, from the doorway. \"Darling. Rowan and I are going to be extremely —\"" },
+    { text: "And she falls asleep. Standing up, on the threshold, in the middle of the sentence, with her forehead against the door frame and your tie still in her fist." },
+    { say: "hedda", text: "\"Right. That's the evening.\" She checks her watch by torchlight. \"After one o'clock this bunk is for sleeping in. It's on the rota by the kettle. Freya signed it. She signs everything.\"" },
+    { flag: "ff_door_hedda" }, { flag: "ff_freya_home" },
+    { choice: [
+      { text: "\"Then let's get her boots off.\"", steps: [
+        ME("\"Then let's get her boots off.\""),
+        { set: { ff_door_how: "boots" } },
+        { text: "Hedda considers this for one whole second, which for Hedda is a committee meeting. Then she turns the torch onto the bunk." },
+        { text: "Between you, you steer Freya the last four steps without waking her. You take the boots. Hedda takes a bottle out of the jacket pocket. Freya informs you both, eyes shut, that you are her favorite staff." },
+        { text: "There is already a glass of water on the crate, with a bee drawn on a note under it." },
+        LEARN("trixie_x_water_for_freya"),
+        { say: "hedda", text: "\"Boots: you. Water: Trixie. Torch: me.\" The volume goes right out of her voice. \"That's a good rota. I'm keeping it.\"" },
+        AFF("hedda", 1, "Took the boots, as per the rota")
+      ] },
+      { text: "\"Good night, Freya. You were magnificent.\"", steps: [
+        ME("\"Good night, Freya. You were magnificent.\""),
+        { set: { ff_door_how: "line" } },
+        { say: "freya", text: "\"I KNOW.\" To the door frame, and without waking up at all." },
+        { say: "hedda", text: "\"I'll tell her you said that. Word for word.\" She takes Freya's other arm. \"I'm not paraphrasing 'magnificent'. I haven't got the training.\"" }
+      ] },
+      { text: "\"That torch really suits you, Hedda.\"", hint: "Charm", steps: [
+        ME("\"That torch really suits you, Hedda.\""),
+        { set: { ff_door_how: "charm" } },
+        { text: "Hedda looks at you for a long moment over the torch. Then she takes a pencil from behind her ear and a notebook from the pocket of her nightshirt, and writes something down." },
+        { say: "hedda", text: "\"Attempted charm. Six minutes past one. Doorway.\" She underlines it. \"Four out of ten. The torch was a good choice. The delivery was tired.\"" },
+        { say: "hedda", text: "\"Now hold her up while I find her feet.\"" }
+      ] }
+    ] },
+    { show: "trixie" },
+    { text: "Up the boardwalk comes Trixie, nineteen cups stacked in her arms and the goat jar on top. At the bottom of the steps she stops and takes it all in: the torch, the nightshirt, you, and Freya, fast asleep." },
+    { say: "trixie", text: "\"Ooh. Did she fall asleep in the middle of a sentence? She does that.\" Delighted, and whispering, for once. \"Which sentence was it?\"" },
+    { say: "hedda", text: "\"A long one. Cups on the step, Trixie. Bed.\"" },
+    WITNESS(["hedda", "trixie"], "rowan_x_ff_door_hedda"),
+    TELL("freya", "rowan_x_ff_door_hedda"),   // Hedda liest ihr am Morgen das Protokoll vor; der Reihe erzählt es niemand
+    { text: "You walk back along the boardwalk to bungalow 7. Behind you the torch clicks off, and Trixie's whisper starts telling Freya all about the cups." },
+    { think: "Not the ending she had planned. Hedda's was better organized." },
     { time: 15 },
     { goto: "commons_room", travel: 0 },
     { scene: "sleep" }
@@ -930,9 +1021,10 @@ scene("ff_wake", {
   background: "commons_room",
   steps: [
     { flag: "ff_wake" },
-    { when: (s) => !!s.flags.ff_door_fail, think: "Morning. I remember Hedda's torch. I remember all of it." },
+    { when: (s) => !!s.flags.ff_door_fail, think: "Morning. Hedda's torch, Trixie's voice, and every porch lamp on the row." },
     { when: (s) => !s.flags.ff_door_fail, text: "Through the shutter, behind the row, somebody is swimming: long, slow strokes along the shore, a pale braid, in the gray light before the sun." },
-    { when: (s) => !s.flags.ff_door_fail, think: "Four hours ago she couldn't climb a headland. Of course she's in the sea." }
+    { when: (s) => !s.flags.ff_door_fail && !s.flags.ff_door_hedda, think: "Four hours ago she couldn't climb a headland. Of course she's in the sea." },
+    { when: (s) => !!s.flags.ff_door_hedda, think: "She fell asleep on her own doorstep, mid-sentence. I'd like to know how it ended." }
   ]
 });
 scene("ff_dawn", {
@@ -941,9 +1033,11 @@ scene("ff_dawn", {
     { flag: "ff_dawn_done" },
     { show: "freya" },
     { when: (s) => !!s.flags.ff_door_fail, jump: "cold" },
+    { when: (s) => !!s.flags.ff_door_hedda, jump: "lover" },
     { text: "She walks out of the sea as you come down the steps, wrings out her braid, and wraps herself in a towel. Her eyes are perfectly clear. She looks like an ice sculpture at breakfast, which is what she looks like at every breakfast." },
     { say: "freya", text: "\"Vance.\" Level, sparing, faintly amused, entirely sober. \"Trixie says you walked me home. Hedda says nothing, which from Hedda is a medal.\"" },
     WH((s) => !!s.flags.ff_kept_rule, { say: "freya", text: "\"And Trixie says that at my door you said the word 'rule'.\" A long, level look. \"Thank you. I mean it. I'm saying it sober so you know it isn't the aquavit.\"" }),
+    { label: "ask" },
     { text: "A pause. Then, quite lightly:" },
     { say: "freya", text: "\"What did I say?\"" },
     { choice: [
@@ -961,7 +1055,7 @@ scene("ff_dawn", {
             TELL("freya", "rowan_x_stayed_morning"),
             { flag: "ff_dawn_truth" }
           ] },
-          { text: "\"You should cut down, Freya.\"", hint: "Lecture her", steps: [{ scene: "ff_lecture" }] }
+          { text: "\"You should cut down, Freya.\"", hint: "Lecture her", when: (s) => !s.flags.ff_lectured, steps: [ME("\"You should cut down, Freya.\""), { scene: "ff_lecture" }] }
         ] }
       ] },
       { text: "\"You sang. Mostly the goat.\"", steps: [
@@ -972,16 +1066,47 @@ scene("ff_dawn", {
         AFF("freya", 1, "Spared her, and didn't talk about last night"),
         { flag: "ff_dawn_spared" }
       ] },
-      { text: "\"Freya, you can't keep drinking like that.\"", hint: "Lecture her", when: (s) => !s.flags.ff_lectured, steps: [{ scene: "ff_lecture" }] }
+      { text: "\"Freya, you can't keep drinking like that.\"", hint: "Lecture her", when: (s) => !s.flags.ff_lectured, steps: [ME("\"Freya, you can't keep drinking like that.\""), { scene: "ff_lecture" }] }
     ] },
     { time: 15 },
     { end: true },
+    // nach ff_door_fail: kühl, weil ihre Regel beinahe gebrochen worden wäre (kein Tribunal); abends ff_porch_cold bis ff_mended
     { label: "cold" },
     { text: "She walks out of the sea as you come down the steps and wraps herself in a towel. Her eyes are perfectly clear, and they go straight through you." },
-    { say: "freya", text: "\"Hedda told me.\" Level, sober, without any heat at all, which is worse. \"I don't remember it. That's the point of the rule, Vance. Never with anyone who's had a drink, and never the first time when I have.\"" },
+    WH(RULE, { say: "freya", text: "\"Hedda told me. Trixie told me louder.\" Level, sober, without any heat at all. \"You knew my rule, Vance. You asked me for it, sober. And then you very nearly broke it for me.\"" }),
+    WH(NOT(RULE), { say: "freya", text: "\"Hedda told me. Trixie told me louder.\" Level, sober, without any heat at all. \"I have one rule, Vance. Never the first time when I am drunk, and never with anyone who is. Last night you very nearly broke it for me.\"" }),
     LEARN("freya_x_the_rule"),
-    { say: "freya", text: "\"Don't come up my path for a while.\" And she walks past you up the beach, and does not look back." },
-    { time: 5 }
+    { say: "freya", text: "\"I have kept it since I was fifteen. I was rather proud of the streak.\" She tucks the towel in. \"Don't come up my path for a while.\"" },
+    { text: "She walks past you up the beach, and does not look back." },
+    { exit: "freya" },
+    { time: 5 },
+    { end: true },
+    // nach ff_door_hedda (schon gemeinsame Nächte; sie ist mitten im Satz auf der Schwelle eingeschlafen): Freya neckt ihn, flirty und
+    // amüsiert, mit einem Augenzwinkern zu ihrer Regel und Heddas neuer Regel am Wasserkessel; danach weiter mit „What did I say?“
+    { label: "lover" },
+    { text: "She walks out of the sea as you come down the steps, wrings out her braid, and wraps herself in a towel. Her eyes are perfectly clear, and very amused." },
+    { say: "freya", text: "\"Rowan.\" Sober, and enjoying herself enormously. \"I hear I tried to carry you off and lost to a torch.\"" },
+    { say: "freya", text: "\"Hedda read me the minutes over the kettle. I fell asleep in my own doorway in the middle of a sentence.\" A pause. \"'Rowan and I are going to be extremely —' Extremely WHAT? I've been guessing for six lengths.\"" },
+    { choice: [
+      { text: "\"Extremely quiet?\"", steps: [
+        ME("\"Extremely quiet?\""),
+        { say: "freya", text: "\"Never once in my life.\" The faintest gleam. \"Guess again some evening. I'll be sober for the whole sentence.\"" }
+      ] },
+      { text: "\"Extremely magnificent. You promised.\"", steps: [
+        ME("\"Extremely magnificent. You promised.\""),
+        { say: "freya", text: "\"Then I was right, and asleep.\" Very pleased. \"Those are my two best states.\"" }
+      ] },
+      { text: "Say nothing. Just grin.", steps: [
+        { text: "You grin. She points a dripping finger at you." },
+        { say: "freya", text: "\"That face. That is the face of a man who knows the end of the sentence and is keeping it.\"" }
+      ] }
+    ] },
+    WH(RULE, { say: "freya", text: "\"And you know my rule.\" A long, level, delighted look. \"It is about first times. This was not one, so my rule kept quiet. Hedda's did not.\"" }),
+    WH(NOT(RULE), { say: "freya", text: "\"I have one rule, you know. Never the first time when I am drunk, and never with anyone who is.\" A long, level, delighted look. \"This was not a first time. My rule kept quiet. Hedda's did not.\"" }),
+    LEARN("freya_x_the_rule"),
+    { say: "freya", text: "\"Hers is on the kettle: not after one o'clock, and not across her doorway. I signed it, apparently.\" She wrings out her braid. \"It is a fair rule. I sign all the fair ones.\"" },
+    AFF("freya", 1, "Laughed with her about the torch"),
+    { jump: "ask" }
   ]
 });
 

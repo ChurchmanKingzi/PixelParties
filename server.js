@@ -4389,6 +4389,25 @@ function academyLinesFromClient(raw) {
   for (const k of ['greeting', 'victory', 'defeat', 'heroKilled']) if (typeof raw[k] === 'string' && raw[k].length <= 240) out[k] = raw[k];
   return Object.keys(out).length ? out : null;
 }
+// Rowans Namen in den Sprüchen eines Academy-Duells: Der Spieler wählt Vor- und Nachnamen selbst (S.vars.pn/pl), die Texte sind mit
+// „Rowan“/„Vance“ geschrieben. Gleiche Ersetzung wie sub() in academy/src/_tail.html (auch „Vance, R.“, „Row-Row“, Großschreibung).
+function academyNameOf(v, fallback) {
+  const t = typeof v === 'string' ? v.replace(/[<>&\u0000-\u001f]/g, '').trim().slice(0, 14) : '';
+  return t || fallback;
+}
+function academyNameSwap(text, first, last) {
+  if (typeof text !== 'string' || (first === 'Rowan' && last === 'Vance')) return text;
+  const rr = first.slice(0, 3);
+  return text.replace(/Vance, R\./g, () => last + ', ' + first.charAt(0).toUpperCase() + '.').replace(/Row-Row/g, () => rr + '-' + rr)
+    .replace(/\bROWAN\b/g, () => first.toUpperCase()).replace(/\bVANCE\b/g, () => last.toUpperCase())
+    .replace(/\bRowan\b/g, () => first).replace(/\bVance\b/g, () => last);
+}
+function academyLinesNamed(lines, first, last) {
+  if (!lines || (first === 'Rowan' && last === 'Vance')) return lines;
+  const out = {};
+  for (const k of ['greeting', 'victory', 'defeat', 'heroKilled']) if (typeof lines[k] === 'string') out[k] = academyNameSwap(lines[k], first, last);
+  return out;
+}
 // Ziel eines Academy-Duells (academy/src/game-bridge.js `step.goal`; Renn- und Ausdauerduelle, zuerst Town Rally 97e):
 //   { winBy: X }   Rennen: Rowan muss bis zum ENDE SEINES X. EIGENEN ZUGS gewinnen — egal wer anfängt, er hat genau X eigene Züge.
 //                  Beginnt danach irgendein Zug (der des Gegners oder ein Extrazug Rowans), endet die Partie als verfehlt
@@ -20704,8 +20723,12 @@ io.on('connection', (socket) => {
   // createCpuBattle auch ausgewertet, fiel aber genau hier unter den
   // Tisch. Ergebnis: das Kampffeld fiel weiter auf den Zuschnitt des
   // mittleren Helden zurück.
-  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve, drinkFx, lines, opponentDeck, goal } = {}) => {
+  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve, drinkFx, lines, opponentDeck, goal, playerFirst, playerLast } = {}) => {
     if (!currentUser) return;
+    // Academy: Sprüche mit Rowans gewähltem Namen (academyNameSwap) — die mitgeschickten oder die der Figur aus academy-lines.json
+    const acadFirst = academyNameOf(playerFirst, 'Rowan'), acadLast = academyNameOf(playerLast, 'Vance');
+    const acadOpp = 'academy_' + String(opponent || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
+    const acadLines = academy ? academyLinesNamed(academyLinesFromClient(lines) || academyLinesFor('campaign-' + acadOpp), acadFirst, acadLast) : null;
     // opponentUp (nur Academy): { Karte: [Seltenheit, …] } — vom Spieler geschenkte seltenere Kopien im Gegnerdeck.
     const campaign = academy
       ? { duelId, opponent: 'academy_' + String(opponent || '').toLowerCase().replace(/[^a-z0-9_]/g, ''), opponentName, opponentAvatar,
@@ -20717,7 +20740,7 @@ io.on('connection', (socket) => {
           academyDrink: (drinkFx && typeof drinkFx === 'object') ? { mulligans: Math.max(0, Math.min(2, Math.floor(Number(drinkFx.mulligans) || 0))), peek: drinkFx.peek === true, first: drinkFx.first === true, second: drinkFx.second === true } : null,
           // Friday Night Draft (academy/src/fnd.js): die Figur spielt ein Deck aus dem Draft-Pool (academy_fnd_*) — ihre Sprüche zum eigenen
           // Deck passen dann nicht; die Academy schickt eigene ({ greeting, victory, defeat, heroKilled }, nur Text)
-          academyLines: academyLinesFromClient(lines),
+          academyLines: acadLines,
           // Renn-/Ausdauerduell (Town Rally 97e-rally-harbor.js): Ziel { winBy } / { survive }, optional foe { extraAction, first }
           // (academyGoalFromClient, academyGoalWrap, academyFirstPlayer)
           goal: academyGoalFromClient(goal),

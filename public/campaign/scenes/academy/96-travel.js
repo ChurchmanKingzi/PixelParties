@@ -550,40 +550,42 @@ const stampCanvas = (r) => { const [c, g] = canvasOf(16, 16); px(g, 2, 1, 12, 14
 // ometaP[4]) und je Ort ein Objekt samt gesperrter Fußzelle in die Weltdaten ein – so bleibt das Häuschen auch in Karten, die andere
 // Dateien zur Laufzeit neu setzen (Werft: leere Helling). Die Stelle davor liefert window.ppSpotProviders; ihr Karo (über dem Dach)
 // blinkt von weitem nur, solange der Ort mit Pass noch ungestempelt ist, sonst erst aus der Nähe.
-// BOOTH: Ort → [Karte, Zelle x, Zelle y] der Fußzelle. Orte mit eigenem Raum (Tür am Ortspunkt) haben ihr Häuschen innen, Orte im
-// Freien außen (Commons Beach: außen am Strand, die Tür dort führt in Rowans Bungalow). Jede Zelle per Skript geprüft: begehbar, nicht
+// BOOTH: Ort → [Karte, Zelle x, Zelle y] der Fußzelle. Häuschen stehen NUR auf Außenkarten (Vorgabe des Spielgestalters, nie in
+// Innenräumen): Orte mit eigenem Raum haben ihres draußen neben der Haustür, Orte im Freien am Ortspunkt. Jede Zelle per Skript geprüft: begehbar, nicht
 // auf/vor Türen, nicht auf Stellen oder Figurenplätzen anderer Dateien, Zelle davor frei und erreichbar, zerschneidet keinen Weg.
+// Pixelgenau nachgeprüft (8.12.2026, Kollision der Engine): w_church stand auf dem einreihigen Weg vor der Kirche und schnitt ihn
+// durch; jetzt am Fuß der Kirchentreppe.
 // Neuer Stempelort → hier eine Zelle eintragen (ohne Eintrag gibt es kein Häuschen und damit keinen Stempel).
 const BOOTH = {
-  spectral_lobby: ["spectral__0", 9, 12], cliff_path: ["spectral", 20, 10], spectral_terrace: ["spectral", 21, 36],
-  great_arena: ["campus_west__0", 15, 18], trial_dome: ["campus_west__1", 16, 16], duel_terraces: ["campus_west", 53, 42],
-  library: ["campus_core__0", 10, 14], lecture_hall: ["campus_core__1", 9, 14], classroom: ["campus_core__2", 6, 4],
-  clock_tower: ["campus_core__3", 4, 9], quad: ["campus_core", 30, 29], faculty_wing: ["campus_core__4", 11, 10],
-  chancellor_office: ["campus_core__5", 12, 6], council_room: ["campus_core__6", 16, 8], cafeteria: ["campus_core__7", 17, 9],
-  design_lab: ["campus_east__0", 12, 5], broadcast_studio: ["campus_east__1", 12, 9], chuck_workshop: ["campus_east__2", 6, 5],
-  greenhouse: ["campus_east__3", 5, 10], theatre: ["campus_east__4", 20, 13], student_lounge: ["campus_east__5", 8, 12],
-  infirmary: ["campus_sw__0", 15, 12], pool: ["campus_sw__1", 2, 3], spa: ["campus_sw__2", 15, 8], gym: ["campus_sw__3", 6, 11],
-  commons_beach: ["commons", 51, 26], commons_kitchen: ["commons__0", 10, 13], bonfire_pit: ["commons", 46, 39], commons_shore: ["commons", 27, 34],
-  main_gate: ["gate", 37, 14], rare_lobby: ["gate__0", 12, 11], campus_store: ["gate__1", 8, 8], job_board: ["gate__2", 4, 7],
-  boathouse: ["gate__3", 6, 7], ferry_dock: ["gate", 40, 37], w_bandstand: ["south_walk", 28, 20], w_cliff_lookout: ["cliff_walk", 20, 8],
+  spectral_lobby: ["spectral", 35, 30], cliff_path: ["spectral", 20, 10], spectral_terrace: ["spectral", 21, 36],
+  great_arena: ["campus_west", 37, 40], trial_dome: ["campus_west", 5, 46], duel_terraces: ["campus_west", 51, 40],
+  library: ["campus_core", 37, 11], lecture_hall: ["campus_core", 17, 12], classroom: ["campus_core", 59, 16],
+  clock_tower: ["campus_core", 22, 25], quad: ["campus_core", 30, 29], faculty_wing: ["campus_core", 15, 30],
+  chancellor_office: ["campus_core", 63, 31], council_room: ["campus_core", 14, 42], cafeteria: ["campus_core", 47, 43],
+  design_lab: ["campus_east", 17, 11], broadcast_studio: ["campus_east", 35, 14], chuck_workshop: ["campus_east", 54, 13],
+  greenhouse: ["campus_east", 49, 33], theatre: ["campus_east", 33, 36], student_lounge: ["campus_east", 8, 31],
+  infirmary: ["campus_sw", 12, 11], pool: ["campus_sw", 41, 11], spa: ["campus_sw", 61, 34], gym: ["campus_sw", 61, 15],
+  commons_beach: ["commons", 51, 26], commons_kitchen: ["commons", 7, 21], bonfire_pit: ["commons", 46, 39], commons_shore: ["commons", 27, 34],
+  main_gate: ["gate", 37, 14], rare_lobby: ["gate", 18, 17], campus_store: ["gate", 55, 16], job_board: ["gate", 59, 28],
+  boathouse: ["gate", 15, 34], ferry_dock: ["gate", 40, 37], w_bandstand: ["south_walk", 28, 20], w_cliff_lookout: ["cliff_walk", 20, 8],
   w_headland_light: ["headland", 31, 18], w_breakwater_end: ["breakwater", 37, 27],
-  cafe: ["town_north__0", 17, 6], boutique: ["town_north__1", 6, 8], card_shop: ["town_north__2", 9, 15], pawn_shop: ["town_north__3", 6, 10],
-  main_street: ["town_north", 34, 26], fish_market: ["harbour__0", 6, 8], bar: ["harbour__1", 7, 9], arcade: ["harbour__2", 18, 10],
-  inn: ["harbour__3", 13, 12], harbor: ["harbour", 40, 33], night_market: ["harbour", 35, 19], w_toll_bridge: ["toll_bridge__0", 3, 5],
-  w_well_court: ["old_lanes", 24, 35], w_graveyard: ["church_hill", 19, 17], w_church: ["church_hill__8", 15, 12], w_terrace_view: ["terraces", 60, 16],
-  w_market: ["market", 36, 25], w_townhall: ["market__19", 5, 13], w_slip: ["shipyard", 15, 39], w_customs: ["shipyard__6", 4, 12],
-  w_net_green: ["fishers_row", 25, 35], w_smokehouse: ["fishers_row__4", 7, 9],
-  tide_pools: ["tide", 27, 25], beach_cove: ["tide", 45, 29], lighthouse: ["lighthouse__0", 3, 10], w_cove_boatshed: ["cove_path__0", 5, 8],
-  w_spit_wreck: ["spit", 25, 33], w_gate_hill: ["harbor_road", 31, 23], w_bay_chapel: ["ferry_bay__0", 7, 5], w_bird_hide: ["saltings__0", 12, 10],
-  w_windmill: ["fields__0", 8, 8], w_point_wreck: ["point_road", 24, 23],
-  umbra_house: ["umbra__0", 15, 4], old_observatory: ["umbra__1", 6, 11], jungle_trail: ["jungle", 18, 35], rope_bridge: ["jungle", 39, 24],
-  w_shepherd_shelter: ["high_meadow", 21, 22], w_pine_chapel: ["pine_stair__0", 2, 8], w_ranger_lodge: ["foothills__0", 8, 7],
-  waterfall: ["falls", 32, 22], hot_springs: ["falls", 47, 33], orchard: ["orchard__0", 6, 8], campsite: ["orchard", 50, 49],
-  w_stone_bridge: ["river_run", 23, 20], w_beekeeper: ["honey_hollow__0", 14, 8], w_planter_house: ["plantation__0", 15, 4],
-  radio_tower: ["radio__0", 6, 8], ruin_gate: ["ruins__0", 5, 8], ruins_field: ["ruins", 36, 40], sea_cave: ["sea_cave__0", 11, 10],
-  w_stacks_view: ["gull_stacks", 22, 23], w_pines_lodge: ["pine_cliffs__0", 9, 7], w_signal_tower: ["signal_ridge", 27, 32], w_survey_camp: ["far_gorge", 14, 20],
-  volcano_rim: ["caldera", 38, 35], lava_tubes: ["caldera__0", 7, 10], summit_shrine: ["caldera", 53, 16], old_print_works: ["print_works__0", 9, 11],
-  w_refuge: ["ash_fields__0", 12, 6], w_works_gatehouse: ["works_road__0", 6, 8], w_flow_edge: ["black_flow", 28, 23], w_quarry_pit: ["quarry", 37, 26],
+  cafe: ["town_north", 20, 11], boutique: ["town_north", 48, 14], card_shop: ["town_north", 21, 30], pawn_shop: ["town_north", 42, 28],
+  main_street: ["town_north", 34, 26], fish_market: ["harbour", 15, 21], bar: ["harbour", 53, 14], arcade: ["harbour", 61, 25],
+  inn: ["harbour", 51, 30], harbor: ["harbour", 40, 33], night_market: ["harbour", 35, 19], w_toll_bridge: ["toll_bridge", 44, 19],
+  w_well_court: ["old_lanes", 24, 35], w_graveyard: ["church_hill", 19, 17], w_church: ["church_hill", 42, 26], w_terrace_view: ["terraces", 60, 16],
+  w_market: ["market", 36, 25], w_townhall: ["market", 26, 20], w_slip: ["shipyard", 15, 39], w_customs: ["shipyard", 54, 12],
+  w_net_green: ["fishers_row", 25, 35], w_smokehouse: ["fishers_row", 47, 21],
+  tide_pools: ["tide", 27, 25], beach_cove: ["tide", 45, 29], lighthouse: ["lighthouse", 40, 23], w_cove_boatshed: ["cove_path", 18, 37],
+  w_spit_wreck: ["spit", 25, 33], w_gate_hill: ["harbor_road", 31, 23], w_bay_chapel: ["ferry_bay", 24, 22], w_bird_hide: ["saltings", 52, 37],
+  w_windmill: ["fields", 52, 20], w_point_wreck: ["point_road", 24, 23],
+  umbra_house: ["umbra", 18, 21], old_observatory: ["umbra", 45, 19], jungle_trail: ["jungle", 18, 35], rope_bridge: ["jungle", 39, 24],
+  w_shepherd_shelter: ["high_meadow", 21, 22], w_pine_chapel: ["pine_stair", 26, 26], w_ranger_lodge: ["foothills", 16, 18],
+  waterfall: ["falls", 32, 22], hot_springs: ["falls", 47, 33], orchard: ["orchard", 9, 12], campsite: ["orchard", 50, 49],
+  w_stone_bridge: ["river_run", 23, 20], w_beekeeper: ["honey_hollow", 24, 21], w_planter_house: ["plantation", 26, 39],
+  radio_tower: ["radio", 37, 23], ruin_gate: ["ruins", 38, 10], ruins_field: ["ruins", 36, 40], sea_cave: ["sea_cave", 27, 22],
+  w_stacks_view: ["gull_stacks", 22, 23], w_pines_lodge: ["pine_cliffs", 24, 33], w_signal_tower: ["signal_ridge", 27, 32], w_survey_camp: ["far_gorge", 14, 20],
+  volcano_rim: ["caldera", 38, 35], lava_tubes: ["caldera", 15, 16], summit_shrine: ["caldera", 53, 16], old_print_works: ["print_works", 37, 20],
+  w_refuge: ["ash_fields", 28, 21], w_works_gatehouse: ["works_road", 48, 25], w_flow_edge: ["black_flow", 28, 23], w_quarry_pit: ["quarry", 37, 26],
   north_shore: ["north_shore", 37, 23], crater: ["crater", 37, 33], w_sulfur_pools: ["fumaroles", 21, 24], w_stair_rest: ["storm_stair", 28, 21],
 };
 // Häuschen 16 × 35 Kartenpixel (eine Zelle breit, ragt 19 px in die Zelle dahinter; Wimpel links, damit Dach und Wimpel auch über

@@ -45,10 +45,14 @@ def base():
         h = habit_of(c.get('voice'))
         if h: add(f'{cid}_habit', cid, 'habit', h)
         dk = c.get('deck')
-        if isinstance(dk, str) and dk.startswith('('):                  # z. B. Tomi: „(does not play …)“, spielt in der Kampagne aber ein Deck
+        geliehen = False
+        if isinstance(dk, str) and dk.startswith('('):                  # z. B. Tomi: „(does not play …)“, spielt in der Kampagne aber ein geliehenes Deck
             st = ((c.get('duel') or {}).get('style') or '')
-            if ':' in st[:40]: dk = st.split(':')[0].strip()
-        if dk: add(f'{cid}_deck', cid, 'deck', 'Plays ' + (dk if isinstance(dk, str) else (dk.get('name') if isinstance(dk, dict) else str(dk))) + '.', False, 'Deck talk (flag deck_known_' + cid + ').')
+            if ':' in st[:40]: dk, geliehen = st.split(':')[0].strip(), True
+        if dk:
+            name = dk if isinstance(dk, str) else (dk.get('name') if isinstance(dk, dict) else str(dk))
+            txt = ('Keeps no deck of his own; plays a borrowed ' + name + ' deck.') if geliehen else ('Plays ' + name + '.')
+            add(f'{cid}_deck', cid, 'deck', txt, False, 'Deck talk (flag deck_known_' + cid + ').')
         for b, v in (c.get('bonds') or {}).items():
             if isinstance(v, dict):
                 rel[cid + '>' + b] = {'v': LABEL.get(v.get('label'), 0), 'from': v.get('from') or 0, 'label': v.get('label'), 'text': v.get('text', ''), 'public': bool(v.get('public'))}

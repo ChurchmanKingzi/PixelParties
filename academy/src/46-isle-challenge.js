@@ -53,7 +53,7 @@ scene("chal_freya", { steps: CHAL("freya", {
   table: "You deal on a folding stool between the two chairs. Freya plays without sitting up, holding her cards above her face like a second book.",
   rules: [ { duel: true, steps: [
     { text: "The book does not move." },
-    "\"Before ten at night I play badly and lose gracefully. It is very dull to watch.\"",
+    "\"Before ten at night I play carefully. It is dreadful to watch.\"",
     LEARN("freya_x_bad_before_ten"),
     "\"Deal them on the stool, then. If you win, you fetch the water. If I win, you fetch the water. It is very hot, and I am lying down.\"", LEARN("freya_6") ] } ],
   win: [ "\"There. Now you have seen me lose sober. Very few people have. Water, please.\"", LEARN("freya_3"),
@@ -80,7 +80,7 @@ scene("chal_trixie", { steps: CHAL("trixie", {
   lose: [ "\"I WON! Did you hear it, at the end, where it all went bzzz — BOOM?\" She claps, carefully, round the bee. \"Sorry, Belinda.\"", LEARN("trixie_4") ],
   affWin: [2, "Played on the step"], affLose: [1, "Good sport"],
   again: [ "\"Again? Ooh — no, I promised Hedda I'd do the second banner. Tomorrow! Belinda's booking you.\"", LEARN("trixie_x_helps_hedda_banners") ],
-  late: [ "\"Not now, it's nearly half one! They'll be calling us. Go, go, shoo — not you, Belinda.\"" ]
+  late: [ "\"Not now, it's nearly one-thirty! They'll be calling us. Go, go, shoo — not you, Belinda.\"" ]
 }) });
 
 // ── Bungalow 4 ──
@@ -187,29 +187,29 @@ scene("chal_tobias", { steps: CHAL("tobias", {
     { text: "He looks at you for a while, hands in his pockets." },
     "\"For what?\"" ],
     plain: "\"Nothing. Just the game.\"",
-    plainYes: [ "\"Good. I don't play the row for money.\" He gets up off the step. \"The tower, I'd take a week's pocket money off. Here it's a spare card off me if you win, and nothing off you. Go on.\"", LEARN("tobias_x_no_money_row") ],
+    plainYes: [ "\"Good. Ain't playing the row for money.\" He gets up off the step. \"The posh lot in the tower, I'd take a week's pocket money off. Here it's a spare card off me if you win, and nothing off you. Go on.\"", LEARN("tobias_x_no_money_row") ],
     haggle: [
       { text: "\"Ten a side?\"", when: COINS(10), steps: [
-        "\"No.\" No heat in it at all. \"I don't play the row for money. Nobody on it has any to spare, you included.\"",
+        "\"No.\" No heat in it at all. \"I don't play the row for money. We're all skint down here, you included.\"",
         LEARN("tobias_2"),
-        "\"The tower, I'd take a week's pocket money off. Here it's a spare card off me if you win, and nothing off you. Go on.\"", LEARN("tobias_x_no_money_row") ] },
+        "\"The posh lot in the tower, I'd take a week's pocket money off. Here it's a spare card off me if you win, and nothing off you. Go on.\"", LEARN("tobias_x_no_money_row") ] },
       { text: "\"Loser owes the other a favor.\"", steps: [
         { text: "He looks at the offer the way he looks at everything, as if pricing it, and seems to find it has no price." },
         LEARN("tobias_habit"),
-        "\"A favor I'll play for. Nothing with a number on it, mind. Something you'd do anyway, for a mate.\"" ],
+        "\"A favour I'll play for. Nothing with a number on it. Something you'd do anyway, for a mate.\"" ],
         noteWin: "Lost a game to you for a favor, and owes you one: nothing with a number on it.",
         noteLose: "Won a favor off you on the porch step: something you would do anyway, for a mate.",
         prize: { flag: "tobias_owes_favor",
-          say: [ "\"I owe you one, then.\" He says it as if it were a plain fact about the weather. \"Don't spend it on something stupid.\"" ] },
+          say: [ "\"I owe you one, then.\" He says it as if it were a plain fact about the weather. \"Don't spend it like a mug.\"" ] },
         stake: { flag: "rowan_owes_tobias" } } ] } ],
-  win: [ "\"Fair.\" A dry beat. \"You don't look like much. That's useful. Keep it.\"", LEARN("tobias_x_fast_hands") ],
-  lose: [ { when: (s)=>!s.flags["wager_isle_tobias"], say: "tobias", text: "\"There.\" He gathers the cards. \"Nothing of yours on it, so nothing owed. That's how it should be on a porch.\"" },
+  win: [ "\"Fair.\" A dry beat. \"You ain't much to look at. That's useful. Keep it.\"", LEARN("tobias_x_fast_hands") ],
+  lose: [ { when: (s)=>!s.flags["wager_isle_tobias"], say: "tobias", text: "\"There.\" He gathers the cards. \"Nothing of yours on it, so ain't nothing owed. That's how it should be on a porch.\"" },
   LEARN("tobias_x_fast_hands"),
-    { when: (s)=>!!s.flags["wager_isle_tobias"], say: "tobias", text: "\"There.\" He gathers the cards. \"One favor. I'll know it when I need it, and so will you.\"" } ],
+    { when: (s)=>!!s.flags["wager_isle_tobias"], say: "tobias", text: "\"There.\" He gathers the cards. \"One favour. I'll know it when I need it, and so will you, yeah?\"" } ],
   affWin: [1, "Played him straight"], affLose: [1, "Didn't sulk"],
   noteWin: "Won't play the Commons for money, only for a spare card of his own; says he would only take money off the tower.",
   noteLose: "Won't play the Commons for money, only for a spare card of his own; says he would only take money off the tower.",
-  again: [ "\"Once'll do. Can't have six getting a name for gambling. Not on day one.\"", LEARN("tobias_x_dorm") ],
+  again: [ "\"Once'll do. Ain't having six getting a name for gambling. Not on day one.\"", LEARN("tobias_x_dorm") ],
   late: [ "\"Half one, Vance. You don't want to be the one they wait for.\"" ]
 }) });
 
@@ -254,7 +254,7 @@ scene("chal_inya", { steps: CHAL("inya", {
   lose: [ "\"HA.\" Then, already writing in a notebook: \"Good game. You went for the bunnies too early. Everybody goes for the bunnies too early.\"" ],
   affWin: [2, "Didn't go easy"], affLose: [2, "Didn't go easy"],
   again: [ "\"Once before the domes. I need the rest of my head for mine.\"" ],
-  late: [ "\"It's nearly half one. I'm a B. I'm *early*. Out, I need to think.\"" ]
+  late: [ "\"It's nearly one-thirty. I'm a B. I'm *early*. Out, I need to think.\"" ]
 }) });
 
 // Livvie: nur um fünf auf jeder Seite, wie immer; ohne fünf Münzen spielt sie nicht. Zehn lehnt sie ab („the column knows“);
@@ -277,7 +277,7 @@ scene("chal_livvie", { steps: CHAL("livvie", {
           LEARN("livvie_x_budget_week"),
           "\"But if you win, I'll sleeve your deck. Free. That's not a present. It's advertising.\"", LEARN("livvie_x_sleeving", "livvie_dislike_1") ],
           counter: { take: "\"Ten and the sleeves. Deal.\"", leave: "\"Just the ten, then.\"", back: true,
-            prize: { coins: 10, flag: "livvie_owes_sleeves", text: "She counts ten Smug Coins into your hand, then writes SLEEVES, R. under the line, and underlines it twice.",
+            prize: { coins: 10, flag: "livvie_owes_sleeves", text: "She counts ten Smug Coins into your hand, then writes SLEEVES, VANCE under the line, and underlines it twice.",
               note: "Lost a game to you on her step: owes you a set of sleeves for your deck, free, as advertising." },
             stake: { coins: 10, text: "You pay her ten. She writes it down, then rubs out SLEEVES, R., a little regretfully." } } },
         { steps: [ "\"Ten.\" Eyes down. \"I wrote ten before you asked. If I rub it out, the column knows.\"" ] } ] } ],
@@ -292,7 +292,7 @@ scene("chal_livvie", { steps: CHAL("livvie", {
   noteWin: "Played you for ten a side on her step before the placements, and paid up.",
   noteLose: "Played you for ten a side on her step before the placements, and won.",
   again: [ "\"Once a day. It's in the column. Otherwise I'd play you till the money ran out, and it'd be mine.\"" ],
-  late: [ "\"They call us at half one. A game's thirty minutes. I've done the sum, and it doesn't fit.\"" ]
+  late: [ "\"They call us at one-thirty. A game's thirty minutes. I've done the sum, and it doesn't fit.\"" ]
 }) });
 
 // Rana: vor einem Placement spielt sie niemanden.
@@ -333,7 +333,7 @@ scene("chal_ed", { steps: CHAL("ed", {
   lose: [ "\"WHOOP! Grab the shiny thing and figure it out on the way down! That's my whole plan, Rowan, and it worked!\"", LEARN("ed_1") ],
   affWin: [1, "Played in the sand"], affLose: [1, "Played in the sand"],
   again: [ "\"Again? I'd love to! But I promised the tree I'd come back up. Tomorrow! Best of three!\"" ],
-  late: [ "\"Is it half one already? It can't be! …Huh. Tomi said he'd come running. You'd better be where he can find you.\"" ]
+  late: [ "\"Is it one-thirty already? It can't be! …Huh. Tomi said he'd come running. You'd better be where he can find you.\"" ]
 }) });
 
 // Viktor: Karten haben Zeit, das Licht nicht; erst nach Einbruch der Dunkelheit.
@@ -358,11 +358,16 @@ scene("chal_freddie", { steps: CHAL("freddie", {
     { when: (s)=>!!s.flags["flag_freddie_game"], say: "freddie", text: "\"Round two! I've been thinking about your last turn from the boat. Underwater. It's where I think best.\"" },
     Object.assign(LEARN("freddie_x_thinks_underwater"), { when: (s)=>!!s.flags["flag_freddie_game"] }),
     "\"Loser holds the next thing I bring up. Whatever it is. That's not a threat, it's a treat.\"" ] } ],
-  win: [ "\"Oh, you beat me! Good. Fair's fair.\" She is already pulling the goggles down. \"Stay there. You won, so you don't have to hold it.\"" ],
-  lose: [ "\"I WON! With the *sea*!\"", "\"Right. Hold out your hand when I come up. Don't look like that, it might be lovely.\"" ],
+  // „Loser holds the next thing I bring up“ (erledigt O-036): sie taucht in beiden Fällen; was sie heraufholt, hält der Verlierer
+  win: [ "\"Oh, you beat me! Good. Fair's fair.\" She is already pulling the goggles down. \"Stay there. You won, so you don't have to hold it.\"",
+    { text: "She goes under. When she comes up she has a starfish in each hand, and she holds them both herself, beaming, as if she had won after all." },
+    "\"Loser's prize! They're very rough on the bottom. Feel. No — you won. I'll feel for both of us.\"" ],
+  lose: [ "\"I WON! With the *sea*!\"", "\"Right. Hold out your hand when I come up. Don't look like that, it might be lovely.\"",
+    { text: "She goes under and stays under for a long minute by your count, long enough that the lifeguard up the beach takes a step. Then she surfaces and drops something into your palm: a sea cucumber, warm from the shallows, which squirts politely at you." },
+    "\"Isn't he *lovely?* Give him back now, he's got things to do.\" She carries him out to exactly where she found him." ],
   affWin: [1, "Played on the wet sand"], affLose: [2, "Agreed to hold it"],
   again: [ "\"Once is lovely. Twice and I'll miss the big thing down there. Tomorrow!\"" ],
-  late: [ "\"Isn't it nearly half one? They're calling all of us at once! Go!\"" ]
+  late: [ "\"Isn't it nearly one-thirty? They're calling all of us at once! Go!\"" ]
 }) });
 
 // Sunny: nicht, solange jemand im Wasser ist; nicht mal für zehn Liegestütze.
@@ -405,19 +410,19 @@ scene("chal_rafa", { steps: CHAL("rafa", {
     { bet: { prize: RAFA_JAR,
       take: "Take a knife and help with the prep.",
       leave: "\"I'll leave you to the prep.\"",
-      yes: [ { text: "You chop. He turns your wrist a quarter, once, without a word, and the board clears twice as fast with two." },
+      terms: [ { text: "You chop. He turns your wrist a quarter, once, without a word, and the board clears twice as fast with two." },
         { flag: "rafa_chopped_together" }, AFF("rafa", 1, "Chopped for his game"),
-        { say: "odalys", text: "\"Cards off my table by six, both of you. I count the forks.\"" },
-        "\"You win, you take a jar of the red home. You lose, you eat it here.\"" ],
+        { say: "odalys", text: "\"Cards off my table by six, both of you. I count the forks.\"" } ],
       no: [ "\"Mm. Then the prep wins.\" Not unkindly. \"Come back hungry.\"" ] },
       steps: [
-      "\"A game?\" The knife does not stop. \"In a kitchen the prep comes first. Take a knife. When the board is clear, we play.\"", LEARN("rafa_like_4") ] }
+      "\"A game?\" The knife does not stop. \"In a kitchen the prep comes first. Take a knife. When the board is clear, we play.\"", LEARN("rafa_like_4"),
+      "\"You win, you take a jar of the red home. You lose, you eat it here.\"" ] }
   ],
   win: [ "\"Okay. Okay.\" He nods at the board as if it were a dish that had come out right. \"That was cooked properly. No shortcuts.\"", LEARN("rafa_5", "rafa_x_red_sauce") ],
   lose: [ "\"Ha. You played hungry. Everybody plays hungry on the first day.\" He pushes the saucer across. \"Eat that, then think about it.\"", LEARN("rafa_x_red_sauce") ],
   affWin: [1, "Played clean"], affLose: [1, "Ate afterwards"],
   again: [ "\"One game, then the board. That was the deal. Look at it. It's waiting.\"" ],
-  late: [ "\"Half one. You go in fed, not late. Take the bread with you.\"", LEARN("rafa_dislike_1") ]
+  late: [ "\"One-thirty. You go in fed, not late. Take the bread with you.\"", LEARN("rafa_dislike_1") ]
 }) });
 
 // ── Quad ──
@@ -433,7 +438,7 @@ scene("chal_pippa", { steps: CHAL("pippa", {
   lose: [ "\"I won? I *won*?\" She looks at the camera as if it might have done it. \"Don't tell anyone. They'll stop asking me to take pictures and start asking me to play.\"", LEARN("pippa_habit") ],
   affWin: [1, "Let her take the picture"], affLose: [1, "Let her take the picture"],
   again: [ "\"Once! I'm a photographer. I've only got so much losing in me. Or winning. Either.\"" ],
-  late: [ "\"Isn't it nearly half one? Go on, run. I'll get you from behind.\"" ]
+  late: [ "\"Isn't it nearly one-thirty? Go on, run. I'll get you from behind.\"" ]
 }) });
 
 // Teobalt: nimmt an, nach Plan (er hat die dreißig Minuten).
@@ -444,7 +449,10 @@ scene("chal_teobalt", { steps: CHAL("teobalt", {
     { text: "He looks at the clipboard, then at the clock tower." },
     LEARN("teobalt_x_clipboard"),
     "\"Three things. A game is thirty minutes. I have thirty minutes. And I should like to see the Wildcard play before the domes do.\"", LEARN("teobalt_habit") ] } ],
-  win: [ "\"Noted.\" He writes. \"You played the fourth turn faster than the third. I shall not tell you why that is interesting.\"" ],
+  // schlechter Verlierer (Bibel teobalt_9): die Ausrede ist immer prozedural; die Entschuldigung folgt in talk_teobalt_post_placement
+  win: [ "\"That doesn't count.\" At once. \"I chose this bench for the sun, and the sun has moved. Eleven degrees. I watched it go.\"",
+    { text: "He writes something, crosses it out, and writes it again, smaller." },
+    "\"You played the fourth turn faster than the third. I shall not tell you why that is interesting. I am also not conceding the sun.\"" ],
   lose: [ "\"Thank you. That was orderly.\" A very small, pleased pause. \"I shall give it a line of its own.\"" ],
   affWin: [1, "Played to time"], affLose: [1, "Played to time"],
   again: [ "\"Once is in the schedule. Twice would need a new column. Ask me next week; I shall have one.\"" ],
@@ -567,7 +575,7 @@ scene("chal_mikoto", { steps: CHAL("mikoto", {
   lose: [ "\"I won? Sorry! I'm so —\" He stops himself, with an effort you can see. \"No. I'm not sorry. I'm writing it down. On the nice list. In ink.\"", LEARN("mikoto_2", "mikoto_8", "mikoto_x_nice_list") ],
   affWin: [2, "Practiced with him"], affLose: [2, "Practiced with him"],
   again: [ "\"Again? I'd love — no. If I play again I'll use up all my luck before the dome. I've worked it out. Tomorrow?\"" ],
-  late: [ "\"It's nearly half one! They call you at half one! Go — sorry — go!\"" ]
+  late: [ "\"It's nearly one-thirty! They call you at one-thirty! Go — sorry — go!\"" ]
 }) });
 
 // Marit: mit Vergnügen und Echo.
@@ -594,7 +602,7 @@ scene("chal_gideon", { steps: CHAL("gideon", {
   table: "He does not sit on the grass. He finds the end of a bench by the path, wipes nothing off it, and deals with the gloves on.",
   rules: [
     { when: (s)=>(s.coins || 0) < 10, steps: [
-      "\"I play for a stake, Vance. Ten Smug Coins.\" His glance takes in your pockets. \"I should not dream of playing you for what you have not got.\"", LEARN("gideon_x_never_for_nothing") ] },
+      "\"I play for a stake, Mr. Vance. Ten Smug Coins.\" His glance takes in your pockets. \"I should not dream of playing you for what you have not got.\"", LEARN("gideon_x_never_for_nothing") ] },
     { bet: {
       take: "\"Ten. Done.\"",
       leave: "\"I'll keep my ten.\"",
@@ -693,6 +701,72 @@ scene("chal_jessica", { steps: CHAL("jessica", {
     NOTE("jessica", "Will play you, she says, at a time and place she sets in writing; not on a lawn.") ] } ]
 }) });
 
+// ── Jessicas schriftliche Einladung (erledigt O-033) ──
+// Versprochen auf dem Rasen („a time and a place, in writing“: isle_jessica → jessica_game_promised, oder chal_jessica oben).
+//   · jessica_card: Tag 2–3 ab 17:00 oder Tag 4 bis 14:00 in Bungalow 7: gravierte Karte unter der Tür (Donnerstag = Tag 4, 16:00,
+//     Terrasse des Spectral Tower). Flag jessica_card_got (gelesen: jessica_tea, jessica_tea_cold, calendar-ui.js).
+//   · jessica_tea: Tag 4, 15:45–17:15 am Spectral Terrace; Tee und eine Partie ohne Einsatz; ab 16:11 „zu spät“. Flag jessica_tea_done.
+//   · jessica_tea_cold: nicht gekommen → Tag 4 ab 19:00 (bis Tag 6) eine zweite Karte unter der Tür.
+const J_PROMISED = (s)=>!!s.flags["jessica_game_promised"] || !!(s.scenesDone || {})["chal_jessica"];
+scene("jessica_card", {
+  background: "commons_room",
+  steps: [
+    { text: "Under the door of bungalow 7, face down on the boards, lies a small white card. It is heavier than a card has any need to be, and its edges are gilded." },
+    { text: "On the front, engraved, a swallow. On the back, in violet ink, in a hand that has been taught:" },
+    { text: "\"Mr. Vance. Thursday, at four o'clock, the terrace of the Spectral Tower. Two chairs, tea, and a game. Be punctual. — J. M.\"" },
+    { when: (s)=>s.day >= 4, think: "Thursday is today. Four o'clock, the Spectral Terrace." },
+    { when: (s)=>s.day < 4, think: "A time and a place, in writing. She said she would." },
+    NOTE("jessica", "Sent an engraved card under the door of bungalow 7: Thursday at four, the Spectral Terrace. Two chairs, tea and a game. Be punctual."),
+    { flag: "jessica_card_got" },
+    { time: 2 }
+  ]
+});
+
+scene("jessica_tea", {
+  steps: [
+    { show: "jessica" },
+    { text: "At the far end of the Spectral Terrace, under the one umbrella that does not flap, two chairs face each other across a small iron table. On it: a teapot, two cups, and a deck, already squared." },
+    { when: (s)=>s.minutes <= 970, say: "jessica", text: "\"Mr. Vance. You are punctual. I had a small wager with myself, and I have won it.\"" },
+    { when: (s)=>s.minutes <= 970, ...AFF("jessica", 1, "Came to tea on time") },
+    { when: (s)=>s.minutes > 970, say: "jessica", text: "\"You are late, Mr. Vance. I have poured the tea twice. The first pot I drank myself, out of spite.\"" },
+    { when: (s)=>s.minutes > 970, ...AFF("jessica", -1, "Came late to tea") },
+    { say: "jessica", text: "\"Sit. The milk is in the little jug. The game is the reason; the tea is the manners. We play for nothing. I find it is the only stake that keeps people honest.\"" },
+    { duel: "jessica_tea", arena: "dueltisch", opponent: "jessica", opponentName: "Jessica Montclair", mustWin: false,
+      onWin: [
+        { say: "jessica", text: "\"Well played.\" She sets her cup down without a sound. \"Not beautifully. Well. I find I prefer it.\"" },
+        AFF("jessica", 1, "Played her well"),
+        NOTE("jessica", "Lost to you over tea on the Spectral Terrace, at the time she had set in writing. 'Not beautifully. Well. I find I prefer it.'") ],
+      onLose: [
+        { say: "jessica", text: "\"Thank you for the game.\" She fills your cup before her own. \"You played to win, and not to be watched. That is rarer on this island than you would think.\"" },
+        AFF("jessica", 1, "Played to win, not to be watched"),
+        NOTE("jessica", "Beat you over tea on the Spectral Terrace, at the time she had set in writing, and poured your cup first.") ] },
+    { say: "jessica", text: "\"Another time, perhaps. I shall send another card.\" The corner of her mouth moves. \"I am fond of the engraver.\"" },
+    { flag: "jessica_tea_done" },
+    { time: 40 }
+  ]
+});
+
+scene("jessica_tea_cold", {
+  background: "commons_room",
+  steps: [
+    { text: "Under the door of bungalow 7 there is a second white card with gilded edges. The swallow on the front is the same. The ink on the back is a shade darker." },
+    { text: "\"Mr. Vance. The tea went cold at a quarter past five. I drank both cups. — J. M.\"" },
+    { think: "Thursday at four. I wasn't there." },
+    AFF("jessica", -1, "Didn't come to tea"),
+    NOTE("jessica", "Waited on the Spectral Terrace with tea and a deck at the time she had set in writing; you did not come. 'I drank both cups.'"),
+    { time: 1 }
+  ]
+});
+
+STORY.world.events.push(
+  { id: "ev_jessica_card", scene: "jessica_card", at: "commons_room",
+    when: (s)=>J_PROMISED(s) && !s.flags["jessica_card_got"] && ((s.day >= 2 && s.day <= 3 && s.minutes >= 1020) || (s.day === 4 && s.minutes < 840)) },
+  { id: "ev_jessica_tea", scene: "jessica_tea", at: "spectral_terrace", day: 4, from: "15:45", to: "17:15",
+    when: (s)=>!!s.flags["jessica_card_got"] && !s.flags["jessica_tea_done"] },
+  { id: "ev_jessica_tea_cold", scene: "jessica_tea_cold", at: "commons_room",
+    when: (s)=>!!s.flags["jessica_card_got"] && !s.flags["jessica_tea_done"] && ((s.day === 4 && s.minutes >= 1140) || (s.day >= 5 && s.day <= 6)) }
+);
+
 // Georgie: ja; Warten ist schlimmer. Hat Rowan auf der Fähre „später“ gesagt, ist jetzt später.
 scene("chal_georgie", { steps: CHAL("georgie", {
   name: "Georgie Santa",
@@ -735,11 +809,11 @@ scene("chal_branden", { steps: CHAL("branden", {
   lose: [ "\"YES! HA! Practice counts when I win! Write it DOWN!\"" ],
   affWin: [2, "Played him first"], affLose: [2, "Played him first"],
   again: [ "\"No! I'm *warmed up* now. If I play you again I'll be warmed *down*. Come back when I've won.\"" ],
-  late: [ "\"It's nearly half one, ancient person. They'll call *you*. Go! Shoo!\"" ]
+  late: [ "\"It's nearly one-thirty, ancient person. They'll call *you*. Go! Shoo!\"" ]
 }) });
 
 // ── Bungalow 7: Rowans Mitbewohner ──
-// Die Zimmer-Szenen aus 13-13-ferry-docks.js, unverändert, nur mit der Option zum Herausfordern.
+// Die Zimmer-Szenen von Nathan und Baylee (früher auch in 13-13-ferry-docks.js), mit der Option zum Herausfordern.
 scene("bungalow_nathan", {
   steps: [
     { when: (s)=>!!s.flags["nathan_room_talked"], jump: "again" },
@@ -827,7 +901,7 @@ scene("chal_nathan", { steps: CHAL("nathan", {
   noteWin: "Played you in bungalow 7 before the placements, and lost loudly.",
   noteLose: "Beat you in bungalow 7 before the placements, with Baylee as witness.",
   again: [ "\"Again? I'd LOVE to, but I've got to finish the base, or the socks win.\"" ],
-  late: [ "\"It's nearly half one! Tomi's going to come running! GO, Rowan, go and be early for once!\"" ]
+  late: [ "\"It's nearly one-thirty! Tomi's going to come running! GO, Rowan, go and be early for once!\"" ]
 }) });
 
 // Baylee: ruhig ja, „quick one, casual“ — mit Bezug auf das Angebot und das Spiel auf der Fähre.
@@ -845,7 +919,7 @@ scene("chal_baylee", { steps: CHAL("baylee", {
   noteWin: "Played you a quick, casual game in bungalow 7 before the placements.",
   noteLose: "Played you a quick, casual game in bungalow 7 before the placements.",
   again: [ "\"One's plenty.\" He puts the hat back on. \"Save some for the dome.\"" ],
-  late: [ "\"Half one.\" He nods at the door. \"Go on.\"" ]
+  late: [ "\"One-thirty.\" He nods at the door. \"Go on.\"" ]
 }) });
 
 })(defineWorld,defineScene);</script>

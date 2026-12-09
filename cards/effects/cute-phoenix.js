@@ -95,6 +95,17 @@ module.exports = {
   //     active per side. Multiple copies (e.g. 1 on board + 1 in
   //     hand) take the MAX weight (1.0), not summed.
   cpuMeta: {
+    /**
+     * Kann ihr Tod durch diesen Treffer abgewendet werden? (CPU-Verteilung von Schaden auf eigene Ziele, `_cpu-eigenschaden.js`)
+     * Wie `onCreatureDeath`: Quelle des Gegners, kein Status-Tick, 2 Handkarten für die Wiederbelebung.
+     */
+    todAbwendbar(engine, inst, { quelle, damageType } = {}) {
+      const pi = inst?.controller ?? inst?.owner;
+      const ursache = quelle?.controller ?? quelle?.owner ?? -1;
+      if (ursache < 0 || ursache === pi) return false;
+      if (['status', 'burn', 'poison'].includes(damageType)) return false;
+      return (engine.gs.players[pi]?.hand || []).length >= 2;
+    },
     chainSource: {
       isArmed(engine, inst) {
         if (!inst) return false;

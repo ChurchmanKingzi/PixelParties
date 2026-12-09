@@ -67,9 +67,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
 #box.picklive #txt,#box.picklive #spk,#box.picklive #more{display:none}
 #choices{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:6px;scrollbar-color:var(--gold) var(--edge);scrollbar-width:thin}
 #choices::-webkit-scrollbar{width:10px}#choices::-webkit-scrollbar-track{background:var(--edge)}#choices::-webkit-scrollbar-thumb{background:var(--gold);border:2px solid var(--edge);border-radius:0}
-#spk{align-self:flex-start;font-family:var(--title);font-size:16px;background:var(--gold);color:#1a1626;padding:0 10px;margin-top:-28px;box-shadow:3px 3px 0 #000}
+#spk{align-self:flex-start;font-family:var(--title);font-size:max(19px,min(2.4vh,1.35vw));background:var(--gold);color:#1a1626;padding:0 10px;margin-top:-28px;box-shadow:3px 3px 0 #000}
 #review{position:absolute;right:10px;top:-14px;font-family:var(--title);font-size:12px;background:var(--cyan);color:#1a1626;padding:0 8px;border:2px solid #000}
-#txt{font-size:25px;white-space:pre-wrap;min-height:2.4em;overflow-wrap:anywhere}
+/* Textgröße wächst mit der Bühne (mind. 30 px); passt ein Text auf sehr kleinen Fenstern nicht, verkleinert fitTxt() ihn nur für diese Box */
+#txt{font-size:max(30px,min(4vh,2.25vw));line-height:1.15;white-space:pre-wrap;min-height:2.3em;overflow-wrap:anywhere}
 #txt.think{color:var(--dim);font-style:italic}
 #txt.old{color:#c9c2dc}
 #txt em{font-style:italic;color:#f1dfae}
@@ -80,20 +81,26 @@ button:disabled{opacity:.4;cursor:not-allowed}
 #more{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);color:var(--gold);animation:bl 1s steps(1) infinite}
 @keyframes bl{50%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#more{animation:none}}
-#choices{display:flex;flex-direction:column;gap:6px}#choices>button{flex:0 0 auto}
-#choices small{color:var(--dim);font-family:var(--title);font-size:12px;margin-left:8px}
+#choices{display:flex;flex-direction:column;gap:6px}#choices>button{flex:0 0 auto;font-size:max(25px,min(3.3vh,1.85vw))}
+#choices small{color:var(--dim);font-family:var(--title);font-size:14px;margin-left:8px}
+/* Kartenwahl (choose() mit o.card): Bilder nebeneinander, harte Rahmen, ganzzahlig ohne Glättung; Box höher */
+#box.cardpick{height:52%}
+#choices.cardpick{flex-direction:row;justify-content:center;align-items:stretch;gap:16px}
+#choices.cardpick>button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;flex:0 1 auto;max-width:32%;font-size:max(18px,min(2.4vh,1.35vw));text-align:center}
+#choices.cardpick>button small{margin-left:0}
+#choices.cardpick .cardpic{height:calc(min(52vh,29.25vw) - 140px)!important;width:auto!important;max-width:100%;object-fit:contain;flex:0 0 auto;border:3px solid var(--edge);image-rendering:pixelated}
 #prompt{color:var(--cyan)}
-#bBack,#bPresent{position:absolute;bottom:8px;font-family:var(--title);font-size:13px;padding:2px 10px}
+#bBack,#bPresent{position:absolute;bottom:8px;font-family:var(--title);font-size:15px;padding:2px 10px}
 #bBack{left:10px}
 /* Einstellung „Hold to skip“ (Textbox): eigenes Pixel-Kästchen statt System-Checkbox, harte Ringe (keine Unschärfe) */
-#holdSkip{position:absolute;bottom:10px;left:104px;display:flex;align-items:center;gap:6px;font-family:var(--title);font-size:12px;color:var(--dim);cursor:pointer;user-select:none}
+#holdSkip{position:absolute;bottom:10px;left:112px;display:flex;align-items:center;gap:6px;font-family:var(--title);font-size:14px;color:var(--dim);cursor:pointer;user-select:none}
 #holdSkip input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
 #holdSkip .pxbox{width:8px;height:8px;background:var(--bg);box-shadow:0 0 0 2px var(--edge)}
 #holdSkip input:checked+.pxbox{background:var(--gold);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--edge)}
 #holdSkip:hover{color:var(--gold)}
 #box.picklive #holdSkip{display:none}
 /* Zwischenszene auf der Karte: Sprite der sprechenden Figur als Porträt links in der Textbox (ganzzahlig vergrößert, harter Rahmen) */
-#cport{position:absolute;left:16px;top:16px;background:var(--bg);box-shadow:0 0 0 2px var(--edge),0 0 0 4px #000;image-rendering:pixelated}
+#cport{position:absolute;left:16px;top:16px;background:var(--panel);box-shadow:0 0 0 2px var(--edge),0 0 0 4px #000;image-rendering:pixelated}
 #box.hasport{padding-left:var(--portL,16px)}
 #box.picklive #cport{display:none}#box.picklive.hasport{padding-left:16px}
 #bPresent{right:10px;background:var(--cyan);color:#1a1626;border-color:#000}
@@ -381,7 +388,7 @@ function cmpMakeRunner(io) {
       await io.say({
         speaker: step.say, text: (typeof step.text === 'function' ? step.text(io.state()) : step.text) || step.think || '',
         think: !!step.think, side: step.side, speed: step.speed,
-        portrait: step.portrait, color: step.color, name: step.name, alias: step.alias,
+        portrait: step.portrait, color: step.color, name: step.name, alias: step.alias, stay: step.stay,
       });
     }
     if (step.wait) await io.sleep(step.wait);
@@ -407,11 +414,25 @@ function cmpMakeRunner(io) {
       const ts = timeAhead.get(step);
       if (ts) { timeDone.add(ts); io.addTime(ts.time); }
       if (step.goal) io.lastDuel = null;
-      let won = await io.duel(step);
+      // Figuren mit wechselndem Deck (09-magnus-decks.js, STORY.deckRota): ohne eigenes Gegnerdeck im Schritt spielt die Figur ihr Deck
+      // der Woche. Object.create statt Kopie, damit Getter des Schritts (opponentDeckOverride …) erst beim Senden gelesen werden.
+      const rotaOpp = typeof step.opponent === 'string' ? step.opponent : null;
+      let duelStep = step, rota = false;
+      try {
+        const rid = rotaOpp && STORY.deckRota && !('deckId' in step) && !('deckOverride' in step) && !('opponentDeckOverride' in step) && !step.swap
+          ? STORY.deckRota.deckId(rotaOpp, io.state()) : null;
+        if (rid) rota = true;
+        if (rid && rid !== rotaOpp) duelStep = Object.create(step, { deckId: { value: rid, enumerable: true } });
+      } catch (e) {}
+      let won = await io.duel(duelStep);
       // Duellziel (game-bridge.js, Town Rally): mit step.goal zählt „Ziel erreicht“ (io.lastDuel.goalMet) statt des Siegs — für s.duels,
       // onWin/onLose, gotoWin/gotoLose, reward und mustWin
       if (step.goal) won = !!(io.lastDuel && io.lastDuel.duel === step.duel && io.lastDuel.goalMet);
       io.mutate(s => { s.duels[step.duel] = won ? 'won' : 'lost'; });
+      // Geheime Spielstärke (Ladder-Modul, 50l-ladder.js): wer mit Rowan spielt, wird langsam stärker
+      if (typeof step.opponent === 'string' && typeof STORY !== 'undefined' && STORY.ladder && STORY.ladder.grow) io.mutate(s => { STORY.ladder.grow(s, step.opponent, 'duel'); });
+      // Deck der Woche: Rowan hat gewonnen → die Figur wechselt morgen (Magnus, STORY.deckRota.after); nur, wenn sie ihr Rotationsdeck spielte
+      if (rota) io.mutate(s => { try { STORY.deckRota.after(rotaOpp, s, won); } catch (e) {} });
       // Wer gegen jemanden gespielt hat, kennt danach dessen Deck (wie DECK(id) in 05-helpers.js: Flag, Wissens-Katalog, Einblendung)
       const opp = typeof step.opponent === 'string' ? step.opponent : null;
       const pp = opp && typeof DATA !== 'undefined' && DATA.people && DATA.people[opp];
@@ -450,6 +471,57 @@ function cmpTravelCost(world, state, targetId) {
   return 10;
 }
 function cmpSfx(k){ var m = { coins: 'shop_purchase', item: 'reveal', itemLoss: 'debuff', spend: 'ui_click', learn: 'ping' }; if (m[k] && window.playSFX) window.playSFX(m[k]); }
+// ABGÄNGE (Regel des Spielgestalters 8.12.2026, gilt für jede Szene): Wer im Erzähltext die Szene verlässt, verschwindet von der
+// Bühne. Erkannt werden Abgänge im Erzähltext einer Zeile (wörtliche Rede in "…" zählt nicht): „Trixie skips off round the side“,
+// „The door bangs behind Hedda“, „off they go“, „Hedda heads home“, „she is gone“ … Subjekt ist ein genannter Name einer Figur auf der
+// Bühne; „she/he/they“ ohne Namen ist in einer Sprecherzeile die Sprecherin selbst (they: dazu die in der Zeile Genannten), im reinen
+// Erzähltext die einzige darin genannte Figur. Die Figur bleibt während ihrer Abgangszeile stehen und verschwindet mit der nächsten
+// Textbox; spricht sie später wieder, steht sie wieder da. Ausnahme je Zeile: stay: true (oder stay: "id"); ausdrücklich: { exit: "id" }.
+//   names: { id: [Namen, unter denen die Figur im Text vorkommen kann] } für die Figuren auf der Bühne. Liefert die Ids der Gehenden.
+function cmpDepartures(text, speaker, names) {
+  if (!text || !names) return [];
+  // Sätze, in denen die Figur gleich wieder da ist („stomps off three steps, then comes back“), zählen nicht
+  const narr = String(text).replace(/\*/g, '').replace(/[“”]/g, '"').replace(/"[^"]*"?/g, ' | ');
+  if (/\b(?:comes?|came|is|are|wanders?|trots?|bounces?|hurries|runs?) (?:back|out again|straight back)\b|\b(?:returns?|reappears?|comes? out with)\b/i.test(narr)) return [];
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const ids = Object.keys(names); if (!ids.length) return [];
+  const byName = {}; const alts = [];
+  for (const id of ids) for (const n of names[id] || []) { if (!n || n.length < 2) continue; byName[n.toLowerCase()] = id; alts.push(esc(n)); }
+  alts.sort((a, b) => b.length - a.length);
+  const NAME = alts.length ? '(' + alts.join('|') + ')' : '(?!)';
+  const ADV = '(?:\\s+(?:\\w+ly|then|just|finally|already|simply|promptly|at last|at once))?';
+  const MOVE = '(?:withdraws|scurries|withdraw|retreats|shuffles|thunders|clatters|traipses|saunters|scuttles|bustles|thunder|traipse|strides|trudges|wanders|saunter|hurries|clatter|shuffle|scuttle|retreat|marches|bounces|drifts|scurry|storms|tramps|sweeps|cycles|wander|clumps|sidles|trudge|ambles|stomps|bustle|wheels|dashes|stumps|troops|stalks|bounce|stride|skips|melts|amble|clump|peels|plods|cycle|march|stump|walks|storm|hurry|heads|tramp|flees|wheel|sweep|swims|slips|troop|drift|trots|stalk|limps|stomp|sidle|sails|zooms|lopes|bolts|rows|dash|melt|slip|peel|jogs|plod|pads|zoom|sail|goes|bolt|lope|walk|limp|flee|trot|swim|runs|head|skip|jog|run|row|pad|go)';
+  const DIR = '(?:off(?! (?:the |his |her |their |a ))|away(?! from (?:the )?(?:table|screen|board))|out(?=[\\s.,;!|]+(?:of (?:the|sight|earshot|the door)|into|[.,;!|]|$))|inside|indoors|in(?=\\s*[.,;!|]|\\s*$)|home|to bed|round the (?:side|back|corner)|around the (?:side|back|corner)|out of sight|into the (?:house|bungalow|dark|darkness|night|crowd|building|trees|rain|fog|dusk|evening|kitchen|shop|hall|water|sea|dunes|stacks|back))';
+  const GONE = '(?:disappears|vanishes)(?=\\s*[.,;!|]|\\s*$|\\s+(?:into the (?:night|dark|darkness|crowd|house|bungalow|building|trees|dunes|stacks|back|fog|rain)|inside|indoors|round the|around the|through the door|out of sight))|(?:is|are) going (?:home|to bed|inside|indoors)\\b|(?:is|are|has|have)(?: already| long| just)? gone(?=\\s*[.;!|]|\\s*$|\\s+(?:before|by the time|to (?:bed|fetch|find|get|lie|sleep)|inside|in\\b|home))|(?:is|are) off(?=\\s+(?:along|down|up|across|toward|towards|into|after|round|around|at a)\\b)|leaves(?=\\s*[.,;!|]|\\s*$|\\s+without\\b|\\s+for (?:bed|the night)|\\s+you (?:to it|alone|with))|takes (?:her|his|their) leave|excuses (?:herself|himself|themselves)|go(?:es)?(?=\\s*[.;!|]|\\s*$)';
+  const VERB = '(?:' + MOVE + ADV + '\\s+' + DIR + '|' + GONE + ')';
+  const out = new Set();
+  const add = (w) => { if (!w) return; const id = byName[w.toLowerCase()]; if (id) out.add(id); };
+  const named = () => { const s = new Set(); if (!alts.length) return s; const re = new RegExp('\\b' + NAME + '\\b', 'g'); let m; while ((m = re.exec(narr))) { const id = byName[m[1].toLowerCase()]; if (id) s.add(id); } return s; };
+  const pron = (p) => { p = p.toLowerCase(); const nm = named();
+    if (speaker && names[speaker]) { out.add(speaker); if (p === 'they') nm.forEach(i => out.add(i)); return; }
+    if (p === 'they') { nm.forEach(i => out.add(i)); return; } if (nm.size === 1) nm.forEach(i => out.add(i)); };
+  let m;
+  // Name (und Name) + Verb
+  const reN = new RegExp('\\b' + NAME + '(?:\\s+and\\s+' + NAME + ')?(?:,[^,.;!?|]{1,30},)?' + ADV + '\\s+' + VERB, 'g');
+  while ((m = reN.exec(narr))) { add(m[1]); add(m[2]); }
+  // „Freya says goodnight and goes“: Name, dann im selben Satzteil „and“ + Abgang
+  const reA = new RegExp('\\b' + NAME + '\\b[^.;!?|"]{1,60}?\\band\\s+(?:then\\s+)?' + VERB, 'g');
+  while ((m = reA.exec(narr))) add(m[1]);
+  // Pronomen + Verb (Satzanfang oder nach Komma/„and“)
+  const reP = new RegExp('(?:^|[.!?;|]\\s*|,\\s*|\\band\\s+|\\bthen\\s+)(she|he|they)' + ADV + '\\s+' + VERB, 'gi');
+  while ((m = reP.exec(narr))) pron(m[1]);
+  // „off she goes“, „off go Hedda and Trixie“, „off they go“
+  const reO = new RegExp('\\b(?:and\\s+)?off (she|he|they) go(?:es)?\\b', 'gi'); while ((m = reO.exec(narr))) pron(m[1]);
+  const reO2 = new RegExp('\\boff go(?:es)? ' + NAME + '(?:\\s+and\\s+' + NAME + ')?', 'g'); while ((m = reO2.exec(narr))) { add(m[1]); add(m[2]); }
+  // „the porch empties of roommates: Hedda …, Trixie …“, „… leaving you alone“: alle in diesem Satz Genannten gehen
+  for (const sen of narr.split(/(?<=[.!?|])\s*/)) if (/\b(?:empties|empty|clears) of\b|\bleaving (?:you|the two of you|you two)(?: \w+)? alone\b|\bleave(?:s)? (?:you|the two of you|you two) alone\b/i.test(sen) && alts.length) {
+    const re = new RegExp('\\b' + NAME + '\\b', 'g'); let k; while ((k = re.exec(sen))) add(k[1]);
+    if (/\b(?:she|he|they)\s+leaves? you\b/i.test(sen) && speaker && names[speaker]) out.add(speaker); }
+  // Tür/Tor schließt sich hinter jemandem
+  const reD = new RegExp('\\b(?:door|gate|screen door|hatch)s? (?:bangs|slams|clicks|swings|closes|shuts|thuds|clatters|bumps)(?: shut| to)? behind ' + '(?:' + NAME + '|(her|him|them))', 'gi');
+  while ((m = reD.exec(narr))) { if (m[1]) add(m[1]); else pron(m[2] === 'him' ? 'he' : m[2] === 'her' ? 'she' : 'they'); }
+  return [...out];
+}
 </script>
 <script src="map-anim.js"></script>
 <script src="engine.js"></script>
@@ -457,5 +529,7 @@ function cmpSfx(k){ var m = { coins: 'shop_purchase', item: 'reveal', itemLoss: 
 <script src="island.js"></script>
 <script src="map-geo.js"></script>
 <script src="map-panel.js"></script>
+<script src="map-states.js"></script>
+<script src="arena-board.js"></script>
 <script src="bg-index.js"></script>
 <script src="bg-anim.js"></script>

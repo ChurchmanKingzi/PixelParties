@@ -97,7 +97,7 @@ const PLAN = [
   ["willas", "gate", "main_gate", ["gate", 40, 12], ON(TUE), "18:00", "22:00"],
   ["zeynep", "harbor", "harbor", ["harbour", 38, 36], D2, "07:00", "11:00"],
   ["zeynep", "arena", "great_arena", ["campus_west__0", 21, 8], WD, "15:00", "18:00"],
-  ["zeynep", "terraces", "duel_terraces", ["campus_west", 54, 46], D2, "18:00", "22:00"],
+  ["zeynep", "terraces", "duel_terraces", ["campus_west", 54, 46], (s) => D2(s) && !(STORY.ladder && STORY.ladder.zeynepOff && STORY.ladder.zeynepOff(s)), "18:00", "22:00"],   // freie Abende: Dienstplan im Ladder-Modul
   ["bex", "studio", "broadcast_studio", ["campus_east__1", 10, 9], WD, "11:00", "14:00"],
   ["bex", "east", "broadcast_studio", ["campus_east", 34, 17], WD, "14:00", "18:00"],
   ["bex", "studio", "broadcast_studio", ["campus_east__1", 10, 9], ON(TUE, FRI), "18:30", "21:00"],
@@ -175,7 +175,8 @@ const PLAN = [
   ["maisie", "harbor", "harbor", ["harbour", 30, 30], D2, "14:00", "18:00"],
   ["fiona", "lib", "library", ["campus_core__0", 8, 6], D2, "18:00", "21:00"],
   ["leona", "cafe", "cafe", ["town_north__0", 4, 8], D2, "08:00", "14:00"],
-  ["leona", "light", "lighthouse", ["lighthouse", 48, 26], D2, "14:00", "18:00"],
+  ["leona", "light", "lighthouse", ["lighthouse", 48, 26], NOT(SAT, SUN), "14:00", "18:00"],
+  ["leona", "arch", "card_archive", ["campus_core__0", 12, 9], ON(SAT, SUN), "14:00", "18:00"],
   ["leona", "lib", "library", ["campus_core__0", 26, 6], D2, "18:00", "22:00"],
   ["sammy", "theater", "theatre", ["campus_east__4", 9, 9], D2, "18:00", "21:00"],
   ["tobias", "laundry", "commons_laundry", ["commons__7", 6, 5], D2, "07:00", "11:00"],
@@ -254,10 +255,11 @@ const EVE = (function () {
     willas: [17, 40], octavia: [34, 39], dom: [35, 40], sebastian: [32, 40], baraka: [18, 39], branden: null, thandi: null };
   const AWAY = new Set(["cati", "keoni", "tavita"]);                          // Commons ohne Bungalow (Steward, Proctor, Botin): nur Wohnbereich
   const OWN = { wren: ["design_lab"], saoirse: ["boathouse", "beach_cove"] };   // wohnen, wo sie arbeiten (Bibel schedule Night)
+  const DUTY = { zeynep: ["duel_terraces"] };                                   // Dienstplätze: bleiben bis zum Ende ihrer Zeile (Zeyneps Stempeltisch bis 22:00)
   const STAFF = new Set(["camille", "odalys", "rox", "hana", "ashdown", "vivienne", "santangel", "helical", "blum", "vicar", "chuck", "silas",
     "dex", "mika", "josie", "selene", "oru", "abel", "marrow", "isolde", "rex"]);
   const NIGHT = { camille: 1440, josie: 1440, tavita: 1410 };                    // Nachtdienst: Krankenstation, Tresen, Laternenrunde
-  const KIDS = { branden: [1140, 1140], georgie: [1200, 1230] };               // Branden (10) und Georgie (14) gehen früh hinein
+  const KIDS = { branden: [1140, 1140], georgie: [1140, 1170] };               // Branden (10) und Georgie (14) gehen früh hinein (Thandi: Georgie „in bed by eight“)
   const COMMONS = ["commons_beach", "commons_room", "commons_kitchen", "commons_laundry", "commons_shore", "bonfire_pit"];
   const HOMEZONE = { c: COMMONS, a: COMMONS, r: ["rare_lobby", "rare_common_room"], s: ["spectral_lobby", "spectral_terrace", "cliff_path"] };
   const EVENING_PLACES = ["bar", "night_market", "cafe", "main_street", "harbor", "festival_grounds", "boutique", "inn", "spectral_terrace", "rooftop_garden"];
@@ -283,6 +285,7 @@ const EVE = (function () {
     if (NIGHT[id] && m < NIGHT[id]) return false;
     if (m < dep(id)) return false;
     if (m >= 1380) return true;                                                    // ab 23:00 schlafen alle
+    if ((DUTY[id] && DUTY[id].indexOf(lid) >= 0) || (lid === "duel_terraces" && STORY.ladder && STORY.ladder.onDuty && STORY.ladder.onDuty(s, id))) return false;   // Stempeltisch-Dienst (Ladder-Modul)
     if ((k === "o" ? OWN[id] : HOMEZONE[k]).indexOf(lid) >= 0) return k === "o" ? false : m >= (k === "r" ? Math.min(bed(id), 1320) : bed(id));
     for (const [l, f] of EVX) if (l === lid && f(s)) return false;
     if (EVENING_PLACES.indexOf(lid) >= 0) return m >= Math.max(dep(id), 1320 + (hash(id) % 3) * 10);
@@ -397,7 +400,7 @@ const LOCKS = {
     : "The lighthouse door is locked. VISITORS CLIMB BY THE KEEPER'S LEAVE. No keeper in sight."],
   spectral__0: [NEVER, "Spectral Tower. BY INVITATION, the sign says, and the concierge behind the glass looks as if he means it."],
   umbra__0: [NEVER, "Umbra House is a building site behind a steel fence: RESTORATION WORKS · NO UNAUTHORIZED ENTRY. On the old gate, the old notice: STRUCTURAL DAMAGE · NO ENTRY · BY ORDER."],
-  umbra__1: [NEVER, "The Old Observatory is padlocked. ASTRONOMY CLUB · CLEAR WEDNESDAYS."],
+  umbra__1: [NEVER, "The Old Observatory is padlocked. A card in the door: ASTRONOMY CLUB · OPEN NIGHT ON THE NOTICEBOARD."],
   radio__0: [NEVER, "A relay hut with a padlock and a warning sign. Nothing in there for me."],
   radio__1: [NEVER, "A store room, padlocked. Nothing in there for me."],
   ruins__0: [NEVER, "The gate in the rock doesn't open. It doesn't even look like it was meant to."],
@@ -717,7 +720,7 @@ scene("amb_priya", {
   steps: [
     ...ROUTE("priya", ["pool", "caf", "gym", "arena"]),
     { label: "meet" },
-    { text: "A long black braid, a leather archery guard on the left wrist, a red jacket with a blue collar and a gray-rimmed Battle Team pin." },
+    { text: "A long midnight-blue braid, a leather archery guard on the left wrist, a red jacket with a blue collar and a gray-rimmed Battle Team pin." },
     { say: "priya", alias: "Girl with an archer's wrist guard", text: "\"Priya Raman. Second year, Rare Hall, Battle Team reserve.\" A breath before the rest. \"You're the Wildcard. I'd assumed the online rank was soft. We'll see.\"" },
     TELL("priya", "rowan_x_online_handle"),
     MET("priya", "Priya Raman"),
@@ -750,12 +753,12 @@ scene("amb_willas", {
   steps: [
     ...ROUTE("willas", ["gate", "caf", "arena", "bar"]),
     { label: "meet" },
-    { when: (s)=>s.day === 1, text: "A stocky upper-year with red-brown spiky hair and a scar through one eyebrow is hauling a steamer trunk up the path towards Rare Hall. It is plastered with concert-hall stickers, and it is very obviously not his." },
+    { when: (s)=>s.day === 1, text: "A stocky upper-year with bright red spiky hair and a scar through one eyebrow is hauling a steamer trunk up the path toward Rare Hall. It is plastered with concert-hall stickers, and it is very obviously not his." },
     { when: (s)=>s.day === 1, say: "willas", alias: "Red-haired boy with rolled sleeves", text: "\"It's the singer's. Tall one, at the arch, clapping to hear the walls answer. This has been sitting on the path since the ferry, and she keeps walking past it to sing.\"" },
     Object.assign(LEARN("willas_x_trunk"), { when: (s)=>s.day === 1 }),
     { when: (s)=>s.day === 1, say: "willas", text: "\"Willas. Battle Team. I carry things, mostly other people's. That sounded rude. It wasn't meant rude. Most things aren't.\"" },
     Object.assign(LEARN("willas_2", "willas_3"), { when: (s)=>s.day === 1 }),
-    { when: (s)=>s.day > 1, text: "Stocky, red-brown spiky hair, a scar through one eyebrow, sleeves rolled to the elbow, and a Battle Team pin on a jacket he is not wearing so much as carrying." },
+    { when: (s)=>s.day > 1, text: "Stocky, bright red spiky hair, a scar through one eyebrow, sleeves rolled to the elbow, and a Battle Team pin on his red jacket." },
     { when: (s)=>s.day > 1, say: "willas", alias: "Red-haired boy with rolled sleeves", text: "\"You're the Wildcard. Willas. Battle Team. Sorry if I stared; I stare. It comes out wrong. Most things do.\"" },
     Object.assign(LEARN("willas_3"), { when: (s)=>s.day > 1 }),
     MET("willas", "Willas Tann"),
@@ -770,7 +773,7 @@ scene("amb_willas", {
     LEARN("willas_like_5", "willas_1"),
     { jump: "out" },
     { label: "arena" },
-    { when: ODD, say: "willas", text: "\"Captain's not in. She hardly ever is. She knows what we'll do before we do it.\" He shrugs, too hard. \"Don't look at the chair. Everybody looks at the chair.\"" },
+    { when: ODD, say: "willas", text: "\"Captain's not in. Mainland, and even when she's back she hardly comes. She knows what we'll do before we do it.\" He shrugs, too hard. \"Don't look at the chair. Everybody looks at the chair.\"" },
     Object.assign(LEARN("lilia_x_skips_practice"), { when: ODD }),
     { when: EVEN, say: "willas", text: "\"I know what they say about me. Average player on a team of monsters. I can read. I'm standing right here.\" He bangs a card down. \"Again.\"" },
     Object.assign(LEARN("willas_4"), { when: EVEN }),
@@ -1211,7 +1214,8 @@ scene("amb_magnus", {
     { say: "magnus", text: "\"Draft night on Fridays. Expected value of a booster here is lower than on the mainland by six percent. I come anyway. Don't tell anyone.\"" },
     { jump: "out" },
     { label: "any" },
-    { say: "magnus", text: "\"Vance. Still ranked below me.\" He doesn't check." },
+    { when: (s)=>STORY.ladder.rank(s, "magnus") < STORY.ladder.rank(s, "rowan"), say: "magnus", text: "\"Vance. Still ranked below me.\" He doesn't check." },
+    { when: (s)=>!(STORY.ladder.rank(s, "magnus") < STORY.ladder.rank(s, "rowan")), say: "magnus", text: "\"Vance. Above me on the sheet.\" He doesn't check. \"Temporarily.\"" },
     TELL("magnus", "rowan_x_placement_record"),
     LEARN("magnus_habit"),
     ...DONE
@@ -1267,7 +1271,8 @@ scene("amb_jessica", {
     ...ROUTE("jessica", ["boutique", "town", "caf"]),
     { label: "meet" },
     MET("jessica", "Jessica Montclair"),
-    { say: "jessica", text: "\"Rowan. Jessica Montclair. We've been near each other twice and introduced never. Let's mend that.\"" },
+    // Anrede „Mr. Vance“, bis Rowan sie um den Vornamen bittet (JV, 05-helpers.js; talk_jessica_name)
+    { say: "jessica", text: "\"Mr. Vance. Jessica Montclair. We've been near each other twice and introduced never. Let's mend that.\"" },
     { jump: "go" },
     { label: "boutique" },
     { say: "jessica", text: "\"Madame lets me sit while she pins. I don't buy anything. I find it restful to watch someone be very good at a small thing.\"" },
@@ -1280,7 +1285,7 @@ scene("amb_jessica", {
     { say: "jessica", text: "\"The Mess at dinner is a theater in the round. Everyone performs; nobody admits to the audience.\" She lets the silence sit. \"You're performing too. Not badly.\"" },
     { jump: "out" },
     { label: "any" },
-    { say: "jessica", text: "\"Rowan.\" Unhurried, warm, finished." },
+    { say: "jessica", text: (s) => "\"" + JV(s) + ".\" Unhurried, warm, finished." },
     ...DONE
   ]
 });
@@ -1498,7 +1503,7 @@ scene("amb_maisie", {
     { jump: "go" },
     { label: "east" },
     { text: "Maisie is sitting on an upturned crate behind the workshops, goggles pushed up, with half a projector lamp in her lap and the other half in a puddle." },
-    { say: "maisie", text: "\"Found it in the skip behind the theater. Perfectly good, this, just sulking. Like me dad's van. You hit it in the right place and it remembers itself.\"" },
+    { say: "maisie", text: "\"Found it in the skip behind the theatre. Perfectly good, this, just sulking. Like me dad's van. You hit it in the right place and it remembers itself.\"" },
     LEARN("maisie_2"),
     { jump: "out" },
     { label: "harbor" },
@@ -1516,21 +1521,21 @@ scene("amb_fiona", {
     { label: "meet" },
     { label: "lib" },
     { text: "In the darkest alcove of the Library, under a reading lamp turned low, Fiona sits with a book of old sea ballads and an expression of deep, professional gloom." },
-    { when: ODD, say: "fiona", text: "\"Rowan. You've found me in my natural habitat.\" A slow pause. \"The fog's due at nine. I'm waiting for it.\"" },
+    { when: ODD, say: "fiona", text: "\"Rowan Vance. You have found me in my natural habitat.\" A slow pause. \"The fog is due at nine. I am waiting for it.\"" },
     Object.assign(LEARN("fiona_like_4"), { when: ODD }),
-    { when: EVEN, say: "fiona", text: "\"Every ballad in this book ends with somebody walking into the sea.\" Her mouth twitches. \"I'm on page forty. Nobody's walked in yet. I'm getting impatient.\"" },
+    { when: EVEN, say: "fiona", text: "\"Every ballad in this book ends with somebody walking into the sea.\" Her mouth twitches. \"I am on page forty. Nobody has walked in yet. I am getting impatient.\"" },
     Object.assign(LEARN("fiona_habit"), { when: EVEN }),
     MET("fiona", "Fiona Blackwood"),
     { jump: "out" },
     { label: "any" },
-    { say: "fiona", text: "\"Rowan.\" Placed like a candle." },
+    { say: "fiona", text: "\"Rowan Vance.\" She does not look up from the ballads." },
     ...DONE
   ]
 });
 
 scene("amb_leona", {
   steps: [
-    ...ROUTE("leona", ["cafe", "light", "lib"]),
+    ...ROUTE("leona", ["cafe", "light", "arch", "lib"]),
     { label: "meet" },
     MET("leona", "Leona"),
     { say: "leona", text: "\"Hello, Rowan. Leona. Bungalow 4. The satchel.\"" },
@@ -1546,6 +1551,10 @@ scene("amb_leona", {
     { label: "light" },
     { say: "leona", text: "\"A lighthouse is a locked-room mystery with a view. Agatha Christie would have liked it here, I think.\"" },
     LEARN("leona_13"),
+    { jump: "out" },
+    { label: "arch" },
+    { text: "Leona has the corner table in the archive's reading room, a binder of old purchase ledgers open in front of her and her Design Lab reading pass laid square beside it, where anyone can see it." },
+    { say: "leona", text: "\"Card frames, for Templating. Very dull.\" She turns a page without looking at it. \"You'd hate it. Everyone does. That's why it's quiet.\"" },
     { jump: "out" },
     { label: "lib" },
     { say: "leona", text: "\"The crime shelf is in the far corner, behind atlases nobody reads. I think that's deliberate. I think the librarian is a sensible person.\"" },
@@ -1582,22 +1591,22 @@ scene("amb_tobias", {
     ...ROUTE("tobias", ["laundry", "boat", "harbor"]),
     { label: "meet" },
     MET("tobias", "Tobias Crowe"),
-    { say: "tobias", text: "\"Tobias. Crowe. We've crossed paths.\" A level look. \"That's all right with me.\"" },
+    { say: "tobias", text: "\"Tobias. Crowe. We've crossed paths.\" A level look. \"Ain't no harm in it.\"" },
     { jump: "go" },
     { label: "laundry" },
     { text: "In the laundry Tobias is folding a basket of somebody else's shirts into squares you could build a wall with." },
-    { say: "tobias", text: "\"Bungalow 5 left them in the drum overnight. They'd have soured. Nobody's paying me.\" A level look. \"Don't tell them it was me. They'll start leaving more.\"" },
+    { say: "tobias", text: "\"Bungalow 5 left them in the drum overnight. They'd have soured. Ain't nobody paying me.\" A level look. \"Don't grass me up to them. They'll start leaving more.\"" },
     LEARN("tobias_x_quiet_favors"),
     { jump: "out" },
     { label: "boat" },
-    { say: "tobias", text: "\"Saoirse's at practice. She said I could fix the latch if I left her the screws.\" He holds one up. \"It's a good lock. Somebody gave up on it.\"" },
+    { say: "tobias", text: "\"Saoirse's at practice. She said I could fix the latch if I left her them screws.\" He holds one up. \"It's a dead good lock. Somebody gave up on it.\"" },
     LEARN("tobias_like_3"),
     { jump: "out" },
     { label: "harbor" },
-    { say: "tobias", text: "\"Harbor at night's the same everywhere. Somebody's always walking home who shouldn't be.\" He watches the water. \"Not you. You're fine.\"" },
+    { say: "tobias", text: "\"Harbour at night's the same everywhere. There's always some kid walking home who ain't meant to be.\" He watches the water. \"Not you. You're fine.\"" },
     { jump: "out" },
     { label: "any" },
-    { say: "tobias", text: "\"Rowan.\"" },
+    { say: "tobias", text: "\"Vance.\"" },
     ...DONE
   ]
 });
@@ -1690,7 +1699,7 @@ scene("amb_anni", {
     { say: "anni", text: "\"The spa is free for Tower residents. It would be wasteful not to come. I am being thrifty.\" She closes her eyes with great correctness." },
     { jump: "out" },
     { label: "any" },
-    { say: "anni", text: "\"Good day, Rowan.\"" },
+    { say: "anni", text: "\"Good day, Mr. Vance.\"" },
     ...DONE
   ]
 });
@@ -1856,10 +1865,11 @@ scene("amb_arena_banners", {
 scene("amb_arena_cabinet", {
   steps: [
     { text: "A glass cabinet by the stairs: the Interschool Cup, three engraved plates on its base, and a row of medals on faded ribbons." },
-    { text: "Behind the cup, a framed photograph of the team on this stage under full lights. The captain stands in the middle, half turned away, as if something past the camera had just become more interesting: long dark-blue hair under a gold circlet, a red jacket, the armband." },
-    { think: "Everybody else in the picture is looking at the lens. She's looking at the next thing." },
+    { text: "Behind the cup, a framed photograph of the team on this stage under full lights. The captain stands in the middle and smiles straight into the lens: long dark-blue hair under a gold circlet, a red jacket, a pale-blue tie." },
+    { text: "It is a lovely smile, warm and even. It is also exactly the smile on the Pro League poster by the doors, to the tooth, and it stops at her mouth. Her eyes have gone somewhere past the camera." },
+    { think: "Everybody else in the picture is grinning at the lens. She's smiling at it, and looking at the next thing." },
     LEARN("lilia_x_looks"),
-    NOTE("lilia", "In the team photo in the arena's trophy cabinet she is half turned away from the camera: long dark-blue hair under a gold circlet, red jacket, captain's armband."),
+    NOTE("lilia", "In the team photo in the arena's trophy cabinet she smiles straight into the lens, the same smile as on the Pro League poster, with her eyes somewhere past the camera: long dark-blue hair under a gold circlet, red jacket, pale-blue tie."),
     { time: 2 }
   ]
 });
@@ -1888,7 +1898,7 @@ scene("amb_arena_notice", {
     VIEW,
     { text: "A glass notice case by the arena doors. BATTLE TEAM PRACTICE · WEEKDAYS 3–6 PM · STANDS OPEN DURING PRACTICE · NO FLASH. Under it, a typed sheet: LADDER · TOP TEN, the first line already printed in bold." },
     { when: (s)=>s.day === 1, text: "Somebody has chalked on the glass, in capitals: FIRST PRACTICE OF TERM · TUESDAY, 3 PM." },
-    { text: "1. MANN, L. · 4TH YEAR · SPECTRAL. Pinned beside it, a poster for the Saturday stream: KABOOM PRO LEAGUE · LIVE ON THE TOP DECK. Somebody has circled one name on the poster and written OURS." },
+    { text: "1. MANN, L. · 4TH YEAR · SPECTRAL. Pinned beside it, a poster for the Saturday stream: KABOOM PRO LEAGUE · LIVE ON THE TOP DECK. Most of it is one face, smiling the smile they print on everything. Somebody has circled the name under it and written OURS." },
     { think: "Two years at number one. And still in the case, every week, like a fixture." },
     LEARN("lilia_x_number_one", "lilia_x_spectral_fourth", "lilia_x_pro_league"),
     NOTE("lilia", "Listed first on the ladder sheet in the notice case outside the Great Arena: '1. MANN, L. · 4TH YEAR · SPECTRAL'."),

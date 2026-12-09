@@ -3,7 +3,8 @@
 //
 // options
 //   stage      element the map fills (position it yourself; the engine adds a canvas and small overlays)
-//   base       url prefix of world.json, ground.png, objects.png            (default '')
+//   base       url prefix of world.json, ground.png and the object sheets obj_*.png (default '')
+//   sheetBudget  pixels of object sheets kept in memory before the least recently used are dropped (default 12 million)
 //   hero       url of the hero sheet (36x22: two 18x22 frames) or a canvas  (default base + 'hero.png')
 //   start      { map, x, y } in pixels, or null for the world's own start
 //   minimap    true to offer the world map with fast travel (key M)        (default false)
@@ -19,12 +20,12 @@
 //   canAct     () => bool                       false while the host wants the map frozen (dialogue, menus)
 //   canEnter   (toMapId, fromMapId) => bool     false keeps a door (or the way out of a room) shut
 //   phase      0..4 time of day to start with (morning, midday, afternoon, evening, night); api.setTime(p) changes it:
-//              each phase has its own object sheet (shadows) and palette (day, dusk, night) — see the block above enter()
+//              each phase has its own version of the object sheets (shadows) and palette (day, dusk, night) — see the block above enter()
 //   minutes    () => number   minutes of the day in the game; the clocks on the map show it (map-anim.js). Default: the real time.
 //   roomLit    (mapId, phase) => bool   in the evening and at night: is the light on in this room? false shows the
 //              room dark (own sheets); default: always lit. Call api.relight() when the answer may have changed.
 // api
-//   setPeople(list)   list of { id, name, sprite (canvas 18x22), place (place id) | near: [map, tx, ty] (a free cell at or close to that cell) | map + x + y (pixels) | map alone (a free spot in that room) }
+//   setPeople(list)   list of { id, name, sprite (canvas 18x22, or a charset like setHero's: turns to the player when spoken to), place (place id) | near: [map, tx, ty] (a free cell at or close to that cell) | map + x + y (pixels) | map alone (a free spot in that room) }
 //   goPlace(id), goTo(map, tx, ty), where() -> { map, x, y, place, inside }, say(title, text), pause(bool),
 //   shrink(image, sx, sy, sw, sh) -> canvas 18x22 (a small outlined figure from a portrait), destroy(), D, P, area(id)
 //   hasPlace(id), placeOf(id) -> map id, setHero(canvas; Charset: canvas.ppDirs Ansichten à canvas.ppFW px nebeneinander, Reihenfolge S SE E NE N NW W SW; canvas.ppRows = 3: Zeilen Stand, linker Fuß vor, rechter Fuß vor), setGerman(bool) (switch the interface language later),
@@ -32,7 +33,8 @@
 //   floor cell below a wall opens a door in that wall; the room behind it names its way back in `out`),
 //   setFollowers(list of { id, name, sprite }) figures that trail the player; route(map, tx, ty) -> { dist, step, maps } the walking
 //   distance in cells to a spot anywhere in the world and a cell to point at,
-//   picture(mapId) -> canvas with the whole room drawn (no figures);
+//   picture(mapId) -> canvas with the whole room drawn (no figures); it needs the room's object sheets in memory and throws until
+//   pictureReady(mapId) (a Promise) has resolved; sheetsReady(mapId) / sheetsLoad(mapId): the sheets a map needs right now;
 //   inner(placeId) -> map id of the room behind the door at that place or null; a person with `indoors: true` stands in that
 //   room instead of at the door, and goPlace(id, true) puts the player into it; people -> the placed list ({ id, name, map, x, y })
 // cutscene (Zwischenszene: der Spieler steuert nichts; Takt 30 Hz, ganze Pixel; Zellen [tx, ty]; Figur 'rowan' = der Held):
@@ -43,7 +45,8 @@
 //   verteilen sich um `around`) -> Promise bei Ankunft; cutCam([tx, ty] | id, { snap, max }) fährt die Kamera (Id = ihr folgen) -> Promise;
 //   cutArea(map, { ids, from: 'N'|'S'|'W'|'E', toward, at, cam, dark }) Gebietswechsel mit Bayer-Blende, die Gruppe steht am Eingang;
 //   cutLook(map, from, to) zeigt ein anderes Gebiet ohne Helden (Kamerafahrt from -> to), cutLookBack() kehrt zurück; cutFade(bool);
-//   cutSpeaker(id) Pfeil über der sprechenden Figur; cutFace(id, ±1); cutWhere(id) -> [map, tx, ty]; cutHurry() vierfaches Tempo;
+//   cutAnchor(id) Figur, der die Kamera standardmäßig folgt (sonst Rowan; spricht jemand außerhalb des Bildes, fährt sie zu ihm);
+//   cutSpeaker(id) Pfeil über der sprechenden Figur; cutFace(id, ±1); cutWhere(id) -> [map, tx, ty]; cutSeen(id) -> noch im Bild?; cutHurry() vierfaches Tempo;
 //   cutFinish() alles sofort ans Ziel; cutActive, cutBusy.
 (function () {
   'use strict';
@@ -52,9 +55,9 @@
 .cm-root canvas.cm-view{image-rendering:pixelated;display:block;position:absolute;left:0;top:0}
 .cm-fade{position:absolute;inset:0;background:#0d0b14;pointer-events:none}
 .cm-area{position:absolute;left:50%;top:18%;transform:translateX(-50%);font-family:"Pixelify Sans","Courier New",monospace;font-size:24px;color:#e8c170;background:#08060d;border:2px solid #e8c170;box-shadow:4px 4px 0 #000;padding:4px 18px;white-space:nowrap;pointer-events:none;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
-.cm-say{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(640px,calc(100% - 24px));background:#1a1626;border:3px solid #e8c170;box-shadow:0 0 0 3px #000,6px 6px 0 3px #000;padding:8px 14px 10px;font-family:"VT323","Courier New",monospace;font-size:22px;line-height:1.15;color:#ece6f5;cursor:pointer}
-.cm-say b{display:block;font-family:"Pixelify Sans","Courier New",monospace;font-size:15px;color:#e8c170;font-weight:600;margin-bottom:2px}
-.cm-say i{display:block;font-style:normal;color:#a79fc0;font-size:16px;text-align:right;margin-top:2px}
+.cm-say{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));background:#1a1626;border:3px solid #e8c170;box-shadow:0 0 0 3px #000,6px 6px 0 3px #000;padding:8px 14px 10px;font-family:"VT323","Courier New",monospace;font-size:27px;line-height:1.15;color:#ece6f5;cursor:pointer}
+.cm-say b{display:block;font-family:"Pixelify Sans","Courier New",monospace;font-size:18px;color:#e8c170;font-weight:600;margin-bottom:2px}
+.cm-say i{display:block;font-style:normal;color:#a79fc0;font-size:19px;text-align:right;margin-top:2px}
 .cm-tip{position:absolute;font-family:"Pixelify Sans","Courier New",monospace;font-size:13px;color:#141020;background:#e8c170;border:2px solid #141020;padding:0 6px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-100%)}
 .cm-mapbtn{position:absolute;right:12px;top:12px;font-family:"Pixelify Sans","Courier New",monospace;font-size:14px;color:#ece6f5;background:#262038;border:2px solid #4a3f6b;padding:4px 10px;cursor:pointer;box-shadow:0 3px 0 #000}
 .cm-map{position:absolute;inset:0;background:#000c;display:grid;place-items:center;padding:16px}
@@ -226,6 +229,8 @@
     [/^stall_/, 'A market stall. The owner is somewhere near; the prices are on a card.'],
     [/^boat_/, 'A small boat, pulled up above the tide line.'],
     [/^mailbox/, 'A mailbox.'],
+    [/^duel_table_p/, 'Two students in the middle of a duel. Neither of them looks up.'],
+    [/^duel_fan/, 'A student watching the game at the next table.'],
     [/^duel_table/, 'An outdoor duel table, bolted down against the wind.'],
   ];
   const LOOK_DE = 'Leertaste / Enter: ansehen, ansprechen';
@@ -258,26 +263,89 @@
     root.innerHTML = '<canvas class="cm-view"></canvas><div class="cm-tip" hidden></div><div class="cm-area" hidden></div><div class="cm-say" hidden></div><div class="cm-fade" hidden></div>';
     stage.append(root);
     const cv = root.querySelector('.cm-view'), g = cv.getContext('2d'), elTip = root.querySelector('.cm-tip'), elArea = root.querySelector('.cm-area'), elSay = root.querySelector('.cm-say'), elFade = root.querySelector('.cm-fade');
-    const [D, ground, objects, heroImg] = await Promise.all([
+    const [D, ground, heroImg] = await Promise.all([
       opt.world || fetch(base + 'world.json').then(r => { if (!r.ok) throw new Error('world.json ' + r.status); return r.json(); }),
-      loadImg(base + 'ground.png'), loadImg(base + 'objects.png'),
+      loadImg(base + 'ground.png'),
       opt.hero && typeof opt.hero !== 'string' ? opt.hero : loadImg(opt.hero || base + 'hero.png')]);
     let hero = heroImg;
     const T = D.tile, COLS = D.cols, WATER = 2;
     const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
     const rowsOf = D.terrains.map(n => D.rows[n]);
     const baseName = D.names.map(n => n.replace(DIRS, ''));
+    const OLDN = {};   // neuer Grundname -> alte Grundnamen (für die Beschreibungen in LOOK)
+    for (const o of Object.keys(D.replace || {})) { const k = D.replace[o].replace(DIRS, ''), v = o.replace(DIRS, ''); if (!OLDN[k]) OLDN[k] = []; if (OLDN[k].indexOf(v) < 0) OLDN[k].push(v); }
     // Lebendige Karte (map-anim.js): Uhrzeiger nach Spielzeit (opt.minutes), Rauch, Dampf, Kielwasser. Fehlt die Datei, bleibt alles still.
-    const AN = window.ppMapAnim ? window.ppMapAnim.create({ D, T, day: objects, minutes: opt.minutes }) : null;
+    // ── Objektblätter (world.json › sheets, tools/mapgen/sheets.py): Die Sprites liegen nach Gruppen auf mehreren Blättern
+    //    (Natur, Campus-, Stadt-, Inselteile, Schiff, Möbel …), jedes in sieben Fassungen: obj_<id>.png (Nachmittag), _p0/_p1/_p3/_p4
+    //    (Schatten und Farben der anderen Tageszeiten), _in_dusk/_in_night (Räume ohne Licht). D.ometa[i][11] nennt das Blatt
+    //    eines Sprites (Zahl) — oder ist die eigene Leinwand eines Sprites, das der Wirt zur Laufzeit ergänzt hat.
+    //    Geladen wird nur, was eine Karte zeigt (shNeed), in der Fassung, die gerade gilt; der Rest bei Bedarf. Im Speicher
+    //    bleiben höchstens opt.sheetBudget Pixel; was am längsten nicht gebraucht wurde, wird freigegeben (LRU).
+    if (!D.sheets) throw new Error('world.json has no object sheets (sheets) — build the map again: academy/tools/mapgen/build.py');
+    const SH = D.sheets, PHV = ['p0', 'p1', '', 'p3', 'p4'], NBASE = D.ometaP && D.ometaP[2] ? D.ometaP[2].length : D.ometa.length;
+    const shFile = (s, v) => 'obj_' + SH[s].id + (v ? '_' + v : '') + '.png';
+    const shStore = new Map(), shBy = {};                 // Datei -> { s, v, img, p (Promise), t, px, bad };  shBy[Fassung][Blatt] = Bild
+    const SH_BUDGET = opt.sheetBudget || 12e6; let shClock = 0, shPinned = [];
+    function shGet(s, v) {
+      const f = shFile(s, v); let e = shStore.get(f);
+      if (!e) {
+        e = { s, v, f, img: null, bad: false, px: 0, t: ++shClock };
+        e.p = loadImg(base + f).then(i => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => i)).then(i => {
+          e.img = i; e.px = i.naturalWidth * i.naturalHeight; if (shStore.get(f) === e) (shBy[v] || (shBy[v] = []))[s] = i;
+        }, () => { e.bad = true; console.warn('map sheet missing: ' + f); }).then(() => e);
+        shStore.set(f, e);
+      }
+      return e;
+    }
+    // die Blätter einer Karte: [mit Fassung der Tageszeit …], [immer in der Nachmittagsfassung …] (Stücke, die der Wirt aus einem
+    // Blatt geschnitten hat und die es nur dort gibt, z. B. die Front des Deckshauses). Beide Zustände einer Karte zählen mit.
+    const needOf = {};
+    function shNeed(id) {
+      if (needOf[id]) return needOf[id];
+      const m = D.maps[id], a = new Set(), d = new Set(); if (!m) return [[], []];
+      const add = o => { const r = D.ometa[o[0]], s = r && r[11]; if (typeof s === 'number' && SH[s]) (o[0] < NBASE ? a : d).add(s); };
+      for (const o of m.objs || []) add(o);
+      if (m.states) for (const k of Object.keys(m.states)) for (const o of (m.states[k].drop || []).concat(m.states[k].add || [])) add(o);
+      return (needOf[id] = [[...a], [...d]]);
+    }
+    const shDay = i => { const s = D.ometa[i] && D.ometa[i][11]; if (typeof s !== 'number' || !SH[s]) return null; const e = shGet(s, ''); e.t = ++shClock; return e.img; };
+    // Lebendige Karte (map-anim.js): day(i) = das Nachmittagsblatt eines Sprites, sobald es geladen ist (Masken der Flammen und des Wassers)
+    const AN = window.ppMapAnim ? window.ppMapAnim.create({ D, T, day: shDay, minutes: opt.minutes }) : null;
     let animT = 0, roomDark = false;
     const placeOf = {};                                    // place id -> [map id, place]
     for (const id of Object.keys(D.maps)) for (const p of D.maps[id].places) if (!placeOf[p.id]) placeOf[p.id] = [id, p];
     const ready = {};
+    // Runde Bauten (Trommeln) auf elliptischem Grund: die Great Arena (tools/mapgen/big.py arena(): Rand-Ellipse rx 316, ry 188 px,
+    // ihr Mittelpunkt 196 px unter der Oberkante des Sprites, Mauer 64 px hoch; Anker = Mitte). Ihre Vorderkante ist eine Ellipse,
+    // keine Gerade: wer seitlich vor der Mauer steht, steht vor ihr, auch wenn ihr tiefster Punkt (Mitte unten) weiter unten liegt.
+    // Die Kachelsperre ist dort zu grob (eine Kachel zählt, wenn ihre Mitte im Grund liegt), darum sperrt der Grund pixelgenau mit
+    // (Befund 8.12.2026: man lief seitlich halb unter die Arena, und sie wurde über den Spieler gezeichnet).
+    const DRUM = {}; D.names.forEach((n, i) => { if (/^arena(_live|_crowd)?$/.test(n)) DRUM[i] = [196, 316, 188, 64]; });
+    // im Grund der Trommel: zwischen hinterem Rand oben und vorderem Rand am Boden der Mauer
+    const inDrum = (d, x, y) => { const u = (x - d.cx) / d.rx; if (u <= -1 || u >= 1) return false; const s = d.ry * Math.sqrt(1 - u * u); return y > d.top - s && y < d.top + d.wall + s; };
     function area(id) {
       if (ready[id]) return ready[id];
       const m = D.maps[id], raw = v => (typeof v === 'string' ? bytes(v) : v), a = { id, name: m.name, w: m.w, h: m.h, terr: raw(m.terr), block: raw(m.block), deco: typeof m.deco === 'string' ? new Uint16Array(bytes(m.deco).buffer) : m.deco, exits: m.exits, places: m.places, grid: m.grid, doors: m.doors || [], inside: !!m.inside, out: m.out, spawn: m.spawn, objs: m.objs, rects: m.rects || [], signs: m.signs, cold: m.cold };
       a.rows = Array.from({ length: a.h + 1 }, () => []);
-      for (const o of m.objs) a.rows[Math.min(a.h, Math.max(0, Math.floor((o[2] - 1) / T)))].push(o);
+      // Kleines Ding vor einer schrägen Hauswand oder der Arena-Trommel (z. B. ein Stempelhäuschen davor): Es steht unten tiefer als die
+      // Wand an seiner Stelle, aber in einer früheren Zeile als die Grundzeile des Baus — dann gehört es in dessen Zeile, nach ihm gemalt,
+      // sonst deckt die Wand es zu (Spielgestalter 8.12.2026).
+      const rowOf = o => Math.min(a.h, Math.max(0, Math.floor((o[2] - 1) / T)));
+      const wallY = (b, px) => { const mb = D.ometa[b[0]], d = DRUM[b[0]]; if (d) { const u = (px - b[1]) / d[1]; return Math.abs(u) >= 1 ? 1e9 : b[2] - mb[3] + d[0] + d[3] + d[2] * Math.sqrt(1 - u * u); }
+        return b[2] - Math.min(mb[10], Math.abs(px - (b[1] + mb[9]))); };
+      const walls = m.objs.filter(b => DRUM[b[0]] || D.ometa[b[0]][9] != null);
+      const late = new Map();
+      if (walls.length) for (const o of m.objs) {
+        const mo = D.ometa[o[0]]; if (DRUM[o[0]] || mo[9] != null) continue;
+        let r = rowOf(o);
+        for (const b of walls) { const mb = D.ometa[b[0]], bx = b[1] - mb[8];
+          if (rowOf(b) <= r || o[1] - mo[8] >= bx + mb[2] || o[1] - mo[8] + mo[2] <= bx || o[2] <= b[2] - mb[3]) continue;
+          if (o[2] > wallY(b, o[1])) r = rowOf(b); }
+        if (r !== rowOf(o)) late.set(o, r);
+      }
+      for (const o of m.objs) if (!late.has(o)) a.rows[rowOf(o)].push(o);
+      for (const [o, r] of late) a.rows[r].push(o);
+      a.drums = []; for (const o of m.objs) { const d = DRUM[o[0]]; if (d) a.drums.push({ cx: o[1], top: o[2] - D.ometa[o[0]][3] + d[0], rx: d[1], ry: d[2], wall: d[3] }); }
       return (ready[id] = a);
     }
     let A = null, people = [], here, alive = true, paused = false, followers = [], trail = [], spots = [];   // spots: anklickbare Stellen (Aktionen des Ortes)
@@ -286,7 +354,8 @@
     // rects: pixelgenaue Sperrflächen [x, y, w, h] in Kartenpixeln, wo eine Grafik nicht an der Kachelgrenze endet (sonst stünde
     // man eine halbe Kachel vor ihr still). Geprüft wird derselbe Fußkasten wie bei den Kacheln (x ± 3, y − 4 … y).
     const rectHit = (a, x, y) => { const R = a.rects; if (!R || !R.length) return false; for (const r of R) if (x + 3 >= r[0] && x - 3 < r[0] + r[2] && y >= r[1] && y - 4 < r[1] + r[3]) return true; return false; };
-    const hitIn = (a, x, y) => rectHit(a, x, y) || solidIn(a, Math.floor((x - 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x - 3) / T), Math.floor(y / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor(y / T));
+    const drumHit = (a, x, y) => { const R = a.drums; if (!R || !R.length) return false; for (const d of R) if (inDrum(d, x - 3, y) || inDrum(d, x + 3, y) || inDrum(d, x - 3, y - 4) || inDrum(d, x + 3, y - 4)) return true; return false; };
+    const hitIn = (a, x, y) => rectHit(a, x, y) || drumHit(a, x, y) || solidIn(a, Math.floor((x - 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x - 3) / T), Math.floor(y / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor(y / T));
     const hitPerson = (x, y) => people.some(p => p.map === A.id && Math.abs(p.x - x) < 9 && Math.abs(p.y - y) < 7);
     const hit = (x, y) => hitIn(A, x, y) || hitPerson(x, y);
 
@@ -319,31 +388,62 @@
     // ── Tageszeit: je Phase ein eigenes Objektblatt (0 Morgen, 1 Mittag, 2 Nachmittag, 3 Abend/Dämmerung, 4 Nacht — die
     //    Schatten sind je Phase neu gerechnet und wandern) und je Palette ein Bodenblatt (day, dusk, night). Dämmerung und
     //    Nacht sind die Tagblätter Farbe für Farbe umgefärbt; Lichter behalten ihre Farbe, Fensterglas wird zu erleuchteten
-    //    Fenstern. Räume sind beleuchtet: drinnen immer die Nachmittagsblätter. objects.png / ground.png = Nachmittag / Tag.
+    //    Fenstern. Räume sind beleuchtet: drinnen immer die Nachmittagsblätter. obj_<Blatt>.png / ground.png = Nachmittag / Tag.
     //    Sprites, die der Wirt zur Laufzeit ergänzt (eigene Bilder, m[11]), stehen nur in D.ometa und bleiben, wie sie sind.
-    let OMp = null, gCur = ground, oCur = objects, phase = opt.phase == null ? 2 : opt.phase, shownPhase = 2, timeFx = null;
+    let OMp = null, gCur = ground, oVar = '', oCur = [], oDay = [], phase = opt.phase == null ? 2 : opt.phase, shownPhase = 2, timeFx = null;
+    let veil = false, shownMap = null, preT = 0, aheadKey = '';         // veil: die Karte ist betreten, ihre Blätter sind noch nicht da — das Bild bleibt zu
     const OMf = i => (OMp && OMp[i]) || D.ometa[i];
-    const sheets = { 'objects.png': objects, 'ground.png': ground }, glowIdx = D.names.indexOf('lamp_glow');
-    const objFile = p => p === 2 ? 'objects.png' : 'objects_p' + p + '.png', gndFile = pal => pal === 'day' ? 'ground.png' : 'ground_' + pal + '.png';
+    const sheets = { 'ground.png': ground }, glowIdx = D.names.indexOf('lamp_glow');
+    const gndFile = pal => pal === 'day' ? 'ground.png' : 'ground_' + pal + '.png';
     const sheet = file => sheets[file] !== undefined ? sheets[file] : (sheets[file] = loadImg(base + file).then(i => (sheets[file] = i), () => (sheets[file] = null)));
     const litRoom = () => A.inside && !(D.maps[A.id] && D.maps[A.id].ship);
+    // Was eine Karte zu einer Tageszeit zeigt. Räume: bei Tageslicht oder brennendem Licht die hellen Blätter; abends und nachts
+    // ohne Licht (opt.roomLit gibt false) eigene dunkle Blätter — Lampen aus, in den Fenstern der Himmel draußen (…_in_dusk/night).
+    function lookOf(id, ph) {
+      const m = D.maps[id] || {}, room = !!m.inside && !m.ship;
+      if (!D.ometaP) return { p: 2, dark: false, v: '', g: 'ground.png' };
+      const dark = room && ph >= 3 && !!opt.roomLit && !opt.roomLit(id, ph), p = room ? 2 : ph, pal = room && !dark ? 'day' : D.palOf[ph];
+      return { p, dark, v: dark ? 'in_' + pal : PHV[p], g: dark ? 'ground_in_' + pal + '.png' : gndFile(pal) };
+    }
+    // Die Blätter einer Karte für einen Anblick anfordern: { es: Einträge, g: Bodenblatt oder Promise, ok: alles da }
+    function shWant(id, L) {
+      const [a, d] = shNeed(id), es = a.map(s => shGet(s, L.v)).concat(d.map(s => shGet(s, ''))), g = sheet(L.g);
+      for (const e of es) e.t = ++shClock;
+      return { es, g, ok: !(g instanceof Promise) && es.every(e => e.img || e.bad) };
+    }
+    const shWait = w => Promise.all(w.es.map(e => e.p).concat([w.g]));
+    /** Sind die Blätter einer Karte (zur jetzigen Tageszeit) geladen? Fordert sie an, falls nicht. */
+    const sheetsReady = id => shWant(id, lookOf(id, timeFx ? timeFx.to : phase)).ok;
+    const sheetsLoad = id => { const w = shWant(id, lookOf(id, timeFx ? timeFx.to : phase)); return w.ok ? Promise.resolve() : shWait(w).then(() => {}); };
+    function shTrim() {                                    // über dem Budget: am längsten Ungebrauchtes freigeben (nie, was die Karte gerade zeigt)
+      let sum = 0; for (const e of shStore.values()) sum += e.px;
+      if (sum <= SH_BUDGET) return;
+      const old = [...shStore.values()].filter(e => (e.img || e.bad) && shPinned.indexOf(e) < 0).sort((x, y) => x.t - y.t);
+      for (const e of old) { if (sum <= SH_BUDGET) break; sum -= e.px; shStore.delete(e.f); if (shBy[e.v] && shBy[e.v][e.s] === e.img) shBy[e.v][e.s] = undefined; e.img = null; }
+    }
+    // Im Leerlauf: die Blätter der Nachbarkarten und der Räume hinter den Türen holen, damit der Wechsel dorthin nicht wartet
+    function shAhead() {
+      if (!alive || !A || veil || aheadKey === A.id + '|' + phase) return; aheadKey = A.id + '|' + phase;
+      const ids = Object.values(A.exits || {}).concat((A.doors || []).map(d => d[2]), A.out ? [A.out[0]] : []);
+      for (const id of ids) if (id && D.maps[id]) shWant(id, lookOf(id, phase));
+    }
     function applySheets() {
-      if (!D.ometaP || !A) return;
-      // Räume: bei Tageslicht oder brennendem Licht die hellen Blätter; abends und nachts ohne Licht (opt.roomLit gibt
-      // false) eigene dunkle Blätter — Lampen aus, in den Fenstern der Himmel draußen (objects_in_*.png, ground_in_*.png).
-      const room = litRoom(), dark = room && phase >= 3 && !!opt.roomLit && !opt.roomLit(A.id, phase);
-      const lit = room && !dark, p = room ? 2 : phase, pal = lit ? 'day' : D.palOf[phase];
-      roomDark = dark;
-      const so = sheet(dark ? 'objects_in_' + pal + '.png' : objFile(p)), sg = sheet(dark ? 'ground_in_' + pal + '.png' : gndFile(pal));
-      if (so && !(so instanceof Promise)) { oCur = so; OMp = D.ometaP[p]; shownPhase = p; }
-      if (sg && !(sg instanceof Promise)) gCur = sg;
-      if (so instanceof Promise || sg instanceof Promise) Promise.all([so, sg]).then(() => { if (alive) applySheets(); });
+      if (!A) return;
+      const L = lookOf(A.id, phase), w = shWant(A.id, L);
+      if (!w.ok) {                                         // erst umschalten, wenn alles geladen ist; eine neue Karte bleibt so lange verdeckt
+        veil = shownMap !== A.id; const id = A.id, ph = phase;
+        shWait(w).then(() => { if (alive && A && A.id === id && phase === ph) applySheets(); });
+        return;
+      }
+      oVar = L.v; oCur = shBy[L.v] || (shBy[L.v] = []); oDay = shBy[''] || (shBy[''] = []); OMp = D.ometaP ? D.ometaP[L.p] : null; shownPhase = L.p; roomDark = L.dark; gCur = w.g || gCur;
+      veil = false; shownMap = A.id; shPinned = w.es; shTrim();
+      if (aheadKey !== A.id + '|' + phase) { clearTimeout(preT); preT = setTimeout(shAhead, 250); }
     }
     /** Tageszeit setzen (0…4). Draußen in harten Stufen abdunkeln, Blätter tauschen, aufhellen; instant = ohne Übergang. */
     function setTime(p, instant) {
       p = Math.max(0, Math.min(4, p | 0)); if (p === (timeFx ? timeFx.to : phase)) return;
       if (!D.ometaP) { phase = p; return; }
-      sheet(objFile(p)); sheet(gndFile(D.palOf[p]));          // schon laden, bevor es dunkel wird
+      if (A) shWant(A.id, lookOf(A.id, p));                  // schon laden, bevor es dunkel wird
       if (instant || !A || litRoom()) { phase = p; timeFx = null; applySheets(); return; }
       timeFx = { t: 0, to: p, done: false };
     }
@@ -361,7 +461,10 @@
     // Placements are remembered per person and request, so a list that only changes in looks (an alert blinking) moves nobody.
     const placeMemo = new Map();
     function setPeople(list) {
+      // Blickrichtung (Charset) bleibt, solange die Figur an ihrem Platz steht: wer angesprochen wurde, schaut weiter zum Spieler
+      const was = new Map(people.map(p => [p.id, p]));
       people = placeList(list);
+      for (const p of people) { const o = was.get(p.id); p.dir = o && o.map === p.map && o.x === p.x && o.y === p.y ? o.dir || 0 : 0; }
       // never stand on the player
       for (const p of people) if (A && p.map === A.id && Math.abs(p.x - P.x) < 9 && Math.abs(p.y - P.y) < 7) { for (const [dx, dy] of [[0, 16], [16, 0], [-16, 0], [0, -16], [16, 16], [-16, 16]]) if (!hitIn(A, P.x + dx, P.y + dy)) { P.x += dx; P.y += dy; break; } }
     }
@@ -483,6 +586,8 @@
         return { kind: 'object', title: '', text: NOTICES[best && best.id] || NOTICES[''], name: n };
       }
       for (const [re, text] of LOOKS) if (re.test(n)) return text ? { kind: 'object', title: '', text, name: n } : null;
+      // Ein Nachfolge-Möbel (world.json replace: alter Name -> neuer in Figurengröße) sagt, was sein Vorgänger sagte.
+      for (const old of OLDN[n] || []) for (const [re, text] of LOOKS) if (re.test(old)) return text ? { kind: 'object', title: '', text, name: n } : null;
       return null;
     }
     function targets() {
@@ -506,6 +611,17 @@
         const inBox = t.spot ? Math.abs(wx - t.x) < 12 && Math.abs(wy - t.y) < 12 : t.npc ? Math.abs(wx - t.x) < 10 && wy > t.npc.y - 22 && wy < t.npc.y + 2 : wx > t.obj[1] - m[8] && wx < t.obj[1] - m[8] + m[2] && wy > t.obj[2] - m[3] && wy < t.obj[2];
         if (!inBox) continue;
         const d = (t.x - wx) ** 2 + (t.y - wy) ** 2; if (d < bd) { bd = d; best = t; }
+      }
+      return best;
+    }
+    // Nächste Tür im Umkreis von gut drei Kacheln (Mitte der Tür; d[5]/d[6] Pixel, sonst die Zelle) mit dem Namen des Raums dahinter;
+    // Zusätze wie „— Lobby“ entfallen (das Gebäude heißt Rare Hall). Schild etwas über dem Türsturz.
+    function doorTip() {
+      let best = null, bd = 52;
+      for (const d of A.doors || []) {
+        const m = D.maps[d[2]]; if (!m || !m.name) continue;
+        const x = d[5] != null ? d[5] : d[0] * T + 8, y = d[6] != null ? d[6] : d[1] * T + 8, dd = Math.hypot(x - P.x, y - (P.y - 6));
+        if (dd < bd) { bd = dd; best = { name: String(m.name).replace(/\s+[—–-]\s+.*$/, ''), x, y: y - 18 }; }
       }
       return best;
     }
@@ -539,7 +655,7 @@
     function act(t) {
       t = t || facing(); if (!t) return false;
       keys.clear(); pointer = null;
-      if (t.npc) { turnTo(t.npc.x, t.npc.y - 8); t.npc.face = t.npc.x < P.x ? 1 : -1; if (opt.onTalk) opt.onTalk(t.npc); return true; }
+      if (t.npc) { turnTo(t.npc.x, t.npc.y - 8); t.npc.face = t.npc.x < P.x ? 1 : -1; t.npc.dir = dirOf(P.x - t.npc.x, P.y - t.npc.y); if (opt.onTalk) opt.onTalk(t.npc); return true; }
       if (t.spot) { turnTo(t.spot.x, t.spot.y - 8); if (opt.onSpot) opt.onSpot(t.spot); return true; }
       if (t.x != null && t.y != null) turnTo(t.x, t.y);
       let info = lookText(t.obj);
@@ -603,12 +719,28 @@
       }
       return out;
     }
+    const cutVH = () => Math.max(40, Math.round(VH * (1 - (cut.inset || 0))));
     function cutCamWant(pt) {
-      const mw = A.w * T, mh = A.h * T, vh = Math.max(40, Math.round(VH * (1 - (cut.inset || 0))));
+      const mw = A.w * T, mh = A.h * T, vh = cutVH();
       return { x: mw <= VW ? Math.round((mw - VW) / 2) : Math.max(0, Math.min(mw - VW, Math.round(pt[0]) - (VW >> 1))),
         y: mh <= vh ? Math.round((mh - vh) / 2) : Math.max(0, Math.min(mh - vh, Math.round(pt[1]) - 12 - (vh >> 1))) };
     }
-    function cutCamPoint() { const t = cut.camAt; if (Array.isArray(t)) return t; const o = cutObj(t || 'rowan') || cut.me; return [o.x, o.y]; }
+    // Kamera folgt einer Figur (camAt = Id, sonst dem Ankerpunkt cut.anchor, Standard Rowan; in der Campus-Tour Tavita). Spricht jemand,
+    // der vom Anker aus nicht im Bild wäre, fährt sie zu ihm (Spielgestalter 8.12.2026: „die Kamera sollte zu Imara pannen, wenn sie
+    // spricht“) und danach von selbst zurück. Ein fester Punkt (CAM auf eine Zelle) bleibt stehen, auch wenn jemand spricht.
+    function cutCamPoint() {
+      const t = cut.camAt; if (Array.isArray(t)) return t;
+      const id = t || cut.anchor || 'rowan', o = cutObj(id) || cut.me, base = [o.x, o.y];
+      // nur, wenn sie dem Anker folgt (nicht, wenn eine Szene sie auf eine bestimmte Figur gesetzt hat), und nicht zu jemandem, der
+      // gerade aus dem Bild geht (Befund 8.12.2026: der abziehende Sebastian zog die Kamera beim Beschleunigen weit weg)
+      const sp = cut.speaker && cut.speaker !== id && id === (cut.anchor || 'rowan') ? cutObj(cut.speaker) : null;
+      if (sp && objMap(sp) === A.id && !(sp === cut.me && cut.hideMe)) {
+        const w = cutCamWant(base), vh = cutVH(), out = (x, y) => x < w.x + 12 || x > w.x + VW - 12 || y - 30 < w.y || y + 4 > w.y + vh;
+        const dst = sp.path && sp.path.length ? sp.path[sp.path.length - 1] : null;
+        if (out(sp.x, sp.y) && !(dst && out(dst[0], dst[1]))) return [sp.x, sp.y];
+      }
+      return base;
+    }
     function cutStepObj(o) {
       if (o.delay > 0) { o.delay--; o.moving = false; return; }
       if (!o.path || !o.path.length) { o.moving = false; return; }
@@ -696,6 +828,9 @@
     // eine Gruppe an einen Ort: der Erste (lead) genau auf `to`, die anderen auf freie Zellen um `around` (Standard: zwei Zellen darunter)
     function cutFormation(ids, to, o) {
       o = o || {}; const a = area(o.map || A.id), lead = o.lead === false ? null : ids[0], rest = lead ? ids.slice(1) : ids.slice();
+      // Ziel der Leitung in einem Gebäude (gesperrte Zelle): die nächste freie Zelle. Sonst stünde sie dort fest und käme nie mehr
+      // heraus (Befund 8.12.2026: Sebastian blieb im Trial Dome stecken, und die Kamera fuhr zu ihm, als er sprach).
+      if (lead && !cellFree(a, to[0], to[1])) { ring: for (let r = 1; r < 10; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (cellFree(a, to[0] + dx, to[1] + dy)) { to = [to[0] + dx, to[1] + dy]; break ring; } }
       const around = o.around || [to[0], to[1] + 2], taken = lead ? [to[0] + ',' + to[1]] : [];
       const cells = cutSpread(a, around, rest.length, taken), moves = [];
       if (lead) moves.push({ id: lead, to });
@@ -742,7 +877,7 @@
       // Beginn: { actors: [{ id, name, sprite (Canvas oder Funktion), at: [tx, ty] | [map, tx, ty], face }], inset: Anteil unten, den die Textbox verdeckt }
       cutscene(o) {
         if (!o) { if (!cut) return; const home = cut.home; cut.waits.forEach(w => w.res()); cut = null; if (home) { enter(home.map, false); P.x = home.x; P.y = home.y; } P.moving = false; return; }
-        cut = { actors: new Map(), me: { id: 'rowan', x: Math.round(P.x), y: Math.round(P.y), face: P.face, dir: P.dir, path: [], delay: 0, step: 0 }, camAt: 'rowan', camSnap: !o.keepCam, inset: o.inset || 0, fade: 0, fadeDir: 0, waits: [], speaker: null, hideMe: false, home: null };
+        cut = { actors: new Map(), me: { id: 'rowan', x: Math.round(P.x), y: Math.round(P.y), face: P.face, dir: P.dir, path: [], delay: 0, step: 0 }, anchor: o.anchor || 'rowan', camAt: o.anchor || 'rowan', camSnap: !o.keepCam, inset: o.inset || 0, fade: 0, fadeDir: 0, waits: [], speaker: null, hideMe: false, home: null };
         keys.clear(); pointer = null; elSay.hidden = true;
         for (const a of o.actors || []) cut.actors.set(a.id, cutMake(a));
       },
@@ -767,7 +902,7 @@
       // Kamera: Ziel [tx, ty] (Zelle) oder Figuren-Id ('rowan' = folgt dem Helden); o.snap: sofort; o.max: Pixel je Takt (Standard 5)
       cutCam(t, o) {
         if (!cut) return Promise.resolve(); o = o || {};
-        cut.camAt = Array.isArray(t) ? [t[0] * T + 8, t[1] * T + 12] : (t || 'rowan'); cut.camMax = o.max || 5; cut.camRun = 0; cut.camStill = false; if (o.snap) cut.camSnap = true;
+        cut.camAt = Array.isArray(t) ? [t[0] * T + 8, t[1] * T + 12] : (t || cut.anchor || 'rowan'); cut.camMax = o.max || 5; cut.camRun = 0; cut.camStill = false; if (o.snap) cut.camSnap = true;
         return cutWait(() => cut.camStill);
       },
       cutFade(v) { return cutFadeTo(v ? 16 : 0); },
@@ -786,7 +921,7 @@
         at = at || [a.w >> 1, a.h >> 1];
         const cells = cutSpread(a, at, ids.length);
         ids.forEach((id, i) => { const ob = cutObj(id); if (!ob) return; const c = cells[i] || at; if (ob !== cut.me) ob.map = map; ob.x = c[0] * T + 8; ob.y = c[1] * T + 12; ob.path = []; ob.delay = 0; });
-        P.x = cut.me.x; P.y = cut.me.y; cut.camAt = o.cam ? [o.cam[0] * T + 8, o.cam[1] * T + 12] : 'rowan'; cut.camSnap = true;
+        P.x = cut.me.x; P.y = cut.me.y; cut.camAt = o.cam ? [o.cam[0] * T + 8, o.cam[1] * T + 12] : (cut.anchor || 'rowan'); cut.camSnap = true;
         await new Promise(r => setTimeout(r, 60)); await cutFadeTo(0);
       },
       // nur hinschauen: anderes Gebiet zeigen (ohne Helden), Kamera von `from` nach `to`; cutLookBack kehrt zurück
@@ -799,12 +934,30 @@
       },
       async cutLookBack() {
         if (!cut || !cut.home) return; await cutFadeTo(16); const h = cut.home; cut.home = null; cut.hideMe = false;
-        enter(h.map, false); cut.me.x = h.x; cut.me.y = h.y; P.x = h.x; P.y = h.y; cut.camAt = 'rowan'; cut.camSnap = true;
+        enter(h.map, false); cut.me.x = h.x; cut.me.y = h.y; P.x = h.x; P.y = h.y; cut.camAt = cut.anchor || 'rowan'; cut.camSnap = true;
         await new Promise(r => setTimeout(r, 60)); await cutFadeTo(0);
       },
       cutSpeaker(id) { if (cut) cut.speaker = id && cutObj(id) ? id : null; },
+      // Ankerpunkt der Kamera (Figur, der sie folgt, wenn nichts anderes gezeigt wird); folgt sie gerade einer Figur, wechselt sie mit
+      cutAnchor(id) { if (!cut) return; cut.anchor = id || 'rowan'; if (!Array.isArray(cut.camAt)) { cut.camAt = cut.anchor; cut.camRun = 0; cut.camStill = false; } },
       cutFace(id, f) { const o = cutObj(id); if (o) { setFace(o, f); if (o === cut.me) { P.face = o.face; P.dir = o.dir || 0; } } },
+      // Hinsehen (Spielgestalter 8.12.2026: „Wird ein Gebäude oder Ort eingeführt, sollen die NPCs ihn auch ansehen“): alle
+      // stehenden Figuren der Szene auf dieser Karte drehen sich zu t = [tx, ty] (Zelle) oder zu einer Figur (Id); t leer = zur
+      // Kamera-Ankerfigur (in der Tour Tavita), die selbst zur Mitte der Gruppe sieht. Helden-Charsets nehmen genau die Ansicht
+      // (acht Richtungen), einfache Sprites spiegeln nur nach rechts/links. Gehende behalten ihre Laufrichtung.
+      cutGaze(t) {
+        if (!cut) return; const here = A.id, all = [cut.me, ...cut.actors.values()].filter(o => objMap(o) === here && !(o.path && o.path.length) && !o.delay);
+        let tx, ty, src = null;
+        if (Array.isArray(t)) { tx = t[0] * T + 8; ty = t[1] * T + 8; }
+        else { src = cutObj(t || cut.anchor || 'rowan'); if (!src || objMap(src) !== here) return; tx = src.x; ty = src.y - 8; }
+        for (const o of all) { if (o === src) continue; const d = dirOf(tx - o.x, ty - (o.y - 8)); o.dir = d; o.face = dirFace(d, o.face); }
+        if (src && !t) { const rest = all.filter(o => o !== src); if (rest.length) { const cx = rest.reduce((a, o) => a + o.x, 0) / rest.length, cy = rest.reduce((a, o) => a + o.y, 0) / rest.length; src.dir = dirOf(cx - src.x, cy - src.y); src.face = dirFace(src.dir, src.face); } }
+        if (cut.actors && cutObj('rowan')) { P.dir = cut.me.dir || 0; P.face = cut.me.face; }
+      },
+      cutDir(id) { const o = cutObj(id); return o ? o.dir || 0 : null; },   // Blickrichtung 0–7 (S SE E NE N NW W SW)
       cutWhere(id) { const o = cutObj(id); return o ? [objMap(o), Math.round((o.x - 8) / T), Math.round((o.y - 12) / T)] : null; },
+      // steht die Figur der Zwischenszene noch im Bild? (Abschied bei Zeitschwelle, _tail.html farewellWalk: gehen, bis sie draußen ist)
+      cutSeen(id) { const o = cutObj(id); if (!o || objMap(o) !== A.id) return false; const x = o.x - cam.x, y = o.y - cam.y; return x > -10 && x < VW + 10 && y > -2 && y - 34 < VH; },
       // Leertaste während einer Fahrt: alles läuft viermal so schnell (nicht die Blenden)
       cutHurry() { if (cut && (cutMovers() || !cut.camStill)) cut.hurry = true; },
       // alles sofort ans Ziel (bevor die Karte verborgen wird, sonst warten die Versprechen auf Takte, die nicht kommen)
@@ -820,7 +973,8 @@
       if (cut) { cutUpdate(dt); return; }
       if (pending) {
         fade += dt * 4;
-        if (fade >= 1 && pending.to) { enter(pending.to, undefined, pending.edge ? { edge: pending.edge, from: pending.from } : null); P.x = pending.x; P.y = pending.y; pending.to = null; }
+        if (pending.to && !sheetsReady(pending.to) && fade >= 1) fade = 1;   // die Blätter der nächsten Karte laden noch: das Bild bleibt so lange zu
+        else if (fade >= 1 && pending.to) { enter(pending.to, undefined, pending.edge ? { edge: pending.edge, from: pending.from } : null); P.x = pending.x; P.y = pending.y; pending.to = null; }
         if (fade >= 2) { pending = null; fade = 0; }
       }
       if (camPan) {
@@ -904,12 +1058,14 @@
         g.drawImage(gCur, (k % COLS) * T, Math.floor(k / COLS) * T, T, T, x * T - cam.x, y * T - cam.y, T, T);
       }
     }
-    const frontY = (o, px) => { const m = OMf(o[0]); return m[9] == null ? o[2] : o[2] - Math.min(m[10], Math.abs(px - (o[1] + m[9]))); };
+    const frontY = (o, px) => { const d = DRUM[o[0]]; if (d) { const u = (px - o[1]) / d[1]; return Math.abs(u) >= 1 ? -1e9 : o[2] - OMf(o[0])[3] + d[0] + d[3] + d[2] * Math.sqrt(1 - u * u); }   // Trommel: vordere Ellipse
+      const m = OMf(o[0]); return m[9] == null ? o[2] : o[2] - Math.min(m[10], Math.abs(px - (o[1] + m[9]))); };
     // Farbton der Animationen: 0 Tag oder heller Raum, 1 Dämmerung, 2 Nacht oder dunkler Raum; Wind nur im Freien und an Deck
     const animTone = () => litRoom() ? (roomDark ? 2 : 0) : shownPhase >= 4 ? 2 : shownPhase === 3 ? 1 : 0;
     const animWindy = () => !A.inside || !litRoom();
     function drawObj(o) {
-      const m = OMf(o[0]), img = m[11] || (OMp && !OMp[o[0]] ? objects : oCur);   // m[11]: a sprite's own picture (things added at runtime)
+      const m = OMf(o[0]), s = m[11], img = typeof s === 'number' ? (OMp && !OMp[o[0]] ? oDay : oCur)[s] : s;   // m[11]: number of the sprite's sheet, or its own picture (things added at runtime)
+      if (!img) return;
       g.drawImage(img, m[0], m[1], m[2], m[3], o[1] - m[8] - cam.x, o[2] - m[3] - cam.y, m[2], m[3]);
       if (AN && AN.has(o[0])) AN.obj(g, o, m, img, cam, animT, animTone(), animWindy());   // Uhrzeiger, Rauch und Dampf des Objekts in seiner Tiefenordnung
     }
@@ -953,10 +1109,11 @@
       // Follower stehen eine feste Wegstrecke hinter dem Spieler auf seiner Spur (zwischen den Spurpunkten genau eingepasst):
       // so laufen sie so gleichmäßig wie er. Früher sprangen sie von Spurpunkt zu Spurpunkt und zitterten gegen den pixelfesten Spieler.
       const along = (dist) => { let px = P.x, py = P.y, left = dist; for (const t of trail) { const d = Math.hypot(t[0] - px, t[1] - py); if (d >= left && d > 0) { const k = left / d; return [px + (t[0] - px) * k, py + (t[1] - py) * k]; } left -= d; px = t[0]; py = t[1]; } return trail.length ? [px, py] : null; };
-      if (!cut) followers.forEach((f, i) => { const t = along(20 * (i + 1)) || [P.x, P.y - 1]; f.x = t[0]; f.y = t[1]; f.face = t[0] < P.x - 1 ? 1 : t[0] > P.x + 1 ? -1 : P.face; figs.push({ y: f.y - 0.01, x: f.x, p: f, walk: true, sheet: f.sprite }); });
+      if (!cut) followers.forEach((f, i) => { const t = along(20 * (i + 1)) || [P.x, P.y - 1]; { const dx = t[0] - f.x, dy = t[1] - f.y; if (f.dir == null) f.dir = P.dir || 0; else if (Math.abs(dx) + Math.abs(dy) > 0.2) f.dir = dirOf(dx, dy, f.dir); }   // Charset: schaut, wohin er geht
+        f.x = t[0]; f.y = t[1]; f.face = t[0] < P.x - 1 ? 1 : t[0] > P.x + 1 ? -1 : P.face; figs.push({ y: f.y - 0.01, x: f.x, p: f, walk: true, sheet: f.sprite }); });
       if (noFigs) figs.length = 0;
       figs.sort((a, b) => a.y - b.y);
-      const drawFig = f => f.cut ? drawFigure(f.sheet, walkFrame(f.sheet, f.p.moving, f.p.step), f.p.x, f.p.y, f.p.face, f.p.dir) : f.me ? drawFigure(hero, walkFrame(hero, P.moving, P.step), P.x, P.y, P.face, P.dir) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face);
+      const drawFig = f => f.cut ? drawFigure(f.sheet, walkFrame(f.sheet, f.p.moving, f.p.step), f.p.x, f.p.y, f.p.face, f.p.dir) : f.me ? drawFigure(hero, walkFrame(hero, P.moving, P.step), P.x, P.y, P.face, P.dir) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face, f.p.dir);
       const list = [];
       for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (!OMf(o[0])[6] && o[1] > xa && o[1] < xb) list.push(o);
       let floor = 0;
@@ -994,23 +1151,34 @@
       }
       if (cut) { cutDrawSpeaker(time); cutDrawFade(); }
       const t = paused || !elSay.hidden || pending || (opt.canAct && !opt.canAct()) ? null : facing();
-      if (t) { elTip.hidden = false; elTip.textContent = t.npc ? t.npc.name : t.spot ? t.spot.label : (de ? 'ansehen' : 'look'); elTip.style.left = (t.x - cam.x) * scale + 'px'; elTip.style.top = ((t.npc ? t.npc.y - 24 : t.top) - cam.y) * scale - 2 + 'px'; } else elTip.hidden = true;
+      // Kein Ziel vor der Nase, aber eine Tür in der Nähe: der Name des Gebäudes als Schild über der Tür (Spielgestalter 8.12.2026:
+      // „Nähert man sich einem Gebäude, soll, wie bei den Stamp Booths, dessen Name als Pop-up erscheinen“)
+      const dt = t || cut || paused || !elSay.hidden || pending || A.inside || (opt.canAct && !opt.canAct()) ? null : doorTip();
+      if (t) { elTip.hidden = false; elTip.textContent = t.npc ? t.npc.name : t.spot ? t.spot.label : (de ? 'ansehen' : 'look'); elTip.style.left = (t.x - cam.x) * scale + 'px'; elTip.style.top = ((t.npc ? t.npc.y - 24 : t.top) - cam.y) * scale - 2 + 'px'; }
+      else if (dt) { elTip.hidden = false; elTip.textContent = dt.name; elTip.style.left = (dt.x - cam.x) * scale + 'px'; elTip.style.top = (dt.y - cam.y) * scale - 2 + 'px'; }
+      else elTip.hidden = true;
       let v = pending ? (fade <= 1 ? fade : 2 - fade) : 0;
       if (timeFx) {                                        // das Licht wechselt: vier harte Stufen ab, tauschen, vier auf
         timeFx.t += 0.04;
-        if (timeFx.t >= 1 && !timeFx.done) { timeFx.done = true; phase = timeFx.to; applySheets(); }
+        if (timeFx.t >= 1 && !timeFx.done) { if (sheetsReady(A.id)) { timeFx.done = true; phase = timeFx.to; applySheets(); } else timeFx.t = 1; }   // dunkel bleiben, bis die Blätter der neuen Tageszeit da sind
         v = Math.max(v, (timeFx.t <= 1 ? timeFx.t : 2 - timeFx.t) * 0.75);
         if (timeFx.t >= 2) timeFx = null;
       }
+      if (veil) v = 1;
       elFade.hidden = v <= 0; if (v > 0) elFade.style.opacity = String(Math.round(v * 4) / 4);
     }
 
     // the whole of a room as one picture (a backdrop for the host's dialogue view); outdoor maps give their things on plain ground
+    // Die Nachmittagsblätter der Karte müssen geladen sein (pictureReady(id) → Promise); sonst wirft picture().
+    const picWant = id => { const [a, d] = shNeed(id), es = a.concat(d).map(s => shGet(s, '')); for (const e of es) e.t = ++shClock; return es; };
+    const pictureReady = id => Promise.all(picWant(id).map(e => e.p)).then(() => {});
     function picture(id) {
+      if (!picWant(id).every(e => e.img || e.bad)) throw new Error('map sheets of ' + id + ' not loaded yet');
+      const srcOf = m => typeof m[11] === 'number' ? (shBy[''] || [])[m[11]] : m[11];
       const B = area(id), c = document.createElement('canvas'); c.width = B.w * T; c.height = B.h * T; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
       x.fillStyle = B.inside ? '#0e0c16' : '#62a84a'; x.fillRect(0, 0, c.width, c.height);
       for (let y = 0; y < B.h; y++) for (let i = 0; i < B.w; i++) { const k = B.deco[y * B.w + i]; if (k) x.drawImage(ground, (k % COLS) * T, Math.floor(k / COLS) * T, T, T, i * T, y * T, T, T); }
-      const put = o => { const m = D.ometa[o[0]]; x.drawImage(m[11] || objects, m[0], m[1], m[2], m[3], o[1] - m[8], o[2] - m[3], m[2], m[3]); if (AN && AN.has(o[0])) AN.obj(x, o, m, m[11] || objects, { x: 0, y: 0 }, performance.now(), 0, false); };
+      const put = o => { const m = D.ometa[o[0]], im = srcOf(m); if (!im) return; x.drawImage(im, m[0], m[1], m[2], m[3], o[1] - m[8], o[2] - m[3], m[2], m[3]); if (AN && AN.has(o[0])) AN.obj(x, o, m, im, { x: 0, y: 0 }, performance.now(), 0, false); };
       for (const o of B.objs) if (D.ometa[o[0]][6]) put(o);
       for (const o of B.objs.filter(o => !D.ometa[o[0]][6]).sort((a, b) => a[2] - b[2])) put(o);
       return c;
@@ -1105,6 +1273,7 @@
       mini.addEventListener('click', e => { const r = mini.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * mini.width, y = (e.clientY - r.top) / r.height * mini.height; const id = ids.find(k => D.maps[k].grid[0] === Math.floor(x / CW) && D.maps[k].grid[1] === Math.floor(y / CH)); if (id) goTo(id, Math.floor(x % CW), Math.floor(y % CH)); });
     }
 
+    await sheetsLoad(startMap);                          // das erste Bild ist vollständig
     enter(startMap, opt.announce);
     let last = performance.now();
     function tick(now) {
@@ -1115,7 +1284,10 @@
     }
     requestAnimationFrame(tick);
     const api = {
-      D, P, area, hitIn, goTo, goPlace, setPeople, say, shrink, root, picture,
+      D, P, area, hitIn, goTo, goPlace, setPeople, say, shrink, root, picture, pictureReady, sheetsReady, sheetsLoad,
+      // Prüfhilfe: welche Objektblätter gerade im Speicher liegen ([{ file, px }]) und ob das Bild auf Blätter wartet
+      sheetsNow: () => [...shStore.values()].filter(e => e.img).map(e => ({ file: e.f, px: e.px })), get veiled() { return veil; },
+      get camNow() { return { x: cam.x, y: cam.y, at: cut && cut.camAt, sp: cut && cut.speaker, hurry: !!(cut && cut.hurry) }; },   // Prüfhilfe: Kamera
       get A() { return A; }, get people() { return people; },
       setHero(c) { hero = c; }, inner, route, setTime, get phase() { return phase; }, relight: () => applySheets(),
       // people who walk behind the player ({ id, name, sprite }); they follow his trail and block nothing
@@ -1129,7 +1301,7 @@
       peopleNow() { return people.filter(Boolean).map(p => ({ id: p.id, map: p.map, tx: Math.round((p.x - 8) / T), ty: Math.round((p.y - 12) / T) })); },
       setGerman(v) { de = !!v; },
       // registers (or replaces) a map made at runtime: same fields as a map in world.json; terr/block/deco may be typed arrays
-      addMap(id, m) { D.maps[id] = m; delete ready[id]; for (const p of m.places || []) if (!placeOf[p.id]) placeOf[p.id] = [id, p]; if (A && A.id === id) { A = area(id); if (AN) AN.enter(A); } },
+      addMap(id, m) { D.maps[id] = m; delete ready[id]; delete needOf[id]; for (const p of m.places || []) if (!placeOf[p.id]) placeOf[p.id] = [id, p]; if (A && A.id === id) { A = area(id); applySheets(); if (AN) AN.enter(A); } },
       pause(v) { paused = !!v; if (paused) { keys.clear(); pointer = null; } },
       // Kamerafahrt über Kachelpunkte [[tx, ty], …], msPer je Strecke; endet wieder beim Spieler. Liefert ein Promise.
       // msPer: Mindestdauer je Strecke; längere Strecken fahren mit höchstens pxPerS Pixeln je Sekunde; an jedem Ort holdMs Halt.
@@ -1157,7 +1329,7 @@
       hideSay() { elSay.hidden = true; },
       where() { return { map: A.id, x: Math.round(P.x), y: Math.round(P.y), place: here ? here.id : null, inside: A.inside }; },
       hasPlace: pid => !!placeOf[pid], placeOf: pid => placeOf[pid] ? placeOf[pid][0] : null,
-      destroy() { alive = false; ro.disconnect(); removeEventListener('keydown', onKeyDown); removeEventListener('keyup', onKeyUp); removeEventListener('blur', onBlur); root.remove(); },
+      destroy() { alive = false; clearTimeout(preT); ro.disconnect(); removeEventListener('keydown', onKeyDown); removeEventListener('keyup', onKeyUp); removeEventListener('blur', onBlur); root.remove(); },
     };
     Object.defineProperties(api, Object.getOwnPropertyDescriptors(cutApi));
     return api;

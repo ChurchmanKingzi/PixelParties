@@ -58,8 +58,8 @@ def wall_s(kind):
                 c = C('slate', 1 if (y % 4) < 2 else 0)
             im.p(x, y, c)
     # top of the wall
-    if kind == 'brick':
-        cap_band(im, 5, 11, 0, 16, 'cobble', 8, 2.4)
+    if kind == 'brick':                                       # a brick-on-edge coping: as red as the wall it tops (it used to be grey stone)
+        cap_band(im, 5, 11, 0, 16, 'brick', 4, 2.3)
     elif kind == 'stone':
         cap_band(im, 5, 11, 0, 16, 'slate', 8, 2.3)
         for y in (3, 12):

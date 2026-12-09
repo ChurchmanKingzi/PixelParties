@@ -2541,6 +2541,14 @@ as needed; omit entirely if the card has no special CPU semantics.
 
 ```js
 cpuMeta: {
+  // Karten mit KARTENVORTEIL (Elixir of Quickness: 3): so viele Karten zieht das Ausspielen. Handwert
+  // 25 + 20 je Netto-Karte (begrenzt durch das Restdeck; Hand-/Zieh-Sperre 10, Trank-Sperre nur dieses Zuges ×0,75)
+  // statt des Tutor-Deckels (≤ 12), der sonst für jede reine Zieh-Karte (`blockedByHandLock`) gilt — mit ihm war
+  // Quickness die billigste Abwurfkarte der Hand. Der gelernte Wert darf ihn nur heben (`kartenvorteilHandwert`, `_cpu.js`).
+  // Solche Tränke trinkt die Main Phase zusätzlich direkt VOR den Brett-Effekten (`playPotions(…, { nurKartenvorteil })`),
+  // damit ein im selben Durchgang gezogener Quickness nicht als Abwurf-Kosten eines Helden-/Fähigkeits-Effekts endet.
+  handValueAsCardDraw: <number>,
+
   // Creatures: value to OWNER when this Creature dies. Used to
   // discount the slot's "alive value" — own copies become attractive
   // sacrifice targets, opp copies become unattractive Attack targets
@@ -2548,6 +2556,20 @@ cpuMeta: {
   // Example: Hell Fox = 12 (deck-search → +20 hand value, less the
   // corpse delete and animation cost).
   onDeathBenefit: <number>,
+
+  // Schaden auf EIGENE Ziele verteilen (`_cpu-eigenschaden.js`, Spielgestalter 8.12.2026: Gathering Storm, Kit, Big Oopsie,
+  // Chain Lightning, Qinglong, Bottled Lightning, Rückstoß …). Reihenfolge: 1. Ziele, deren Tod nützt → 2. schadensimmune →
+  // 3. Ziele, deren Tod abwendbar ist → 4. kleinster Wert / hält am meisten aus (Überlebende: Wert × HP-Anteil des Treffers;
+  // ein Tod kostet mehr als jeder Kratzer, ein Held mehr als jede Kreatur, der letzte Held fast unendlich). Stufe 1 und 3
+  // zählen nur, wenn der Treffer das Ziel besiegt. Ohne `todNuetzt` gilt: `preferDead` mit Todesnutzen > 0, sonst Todesnutzen
+  // inkl. Kettenquellen ≥ max(25, Brettwert). Greift bei nicht abbrechbaren Zielwahlen, deren Ziele alle dem Wählenden
+  // gehören und die `damage`/`baseDamage` angeben, und bei `chainTargetPick` unter eigenen Zielen (`heroesFirst` wird
+  // beachtet). Wer ein solches Prompt baut: Schaden angeben, bei `promptChainTargets` auch `sourceOwner` (Verursacher) und
+  // `damageType`, wenn der Wählende den Schaden nicht selbst verursacht bzw. die Art eine Immunität entscheidet.
+  // Beispiele: Cute Bird (`todNuetzt`: Phoenix im Deck, keiner draußen, 2 Handkarten), Cute Phoenix (`todAbwendbar`:
+  // Gegnerquelle, kein Status-Tick, 2 Handkarten).
+  todNuetzt(engine, inst, { quelle, damageType, schaden, waehler }) → bool | number,
+  todAbwendbar(engine, inst, { quelle, damageType, schaden, waehler }) → bool,
 
   // Creatures: I'm a "chain source" — when an ALLY Creature dies and
   // my `triggersOn` predicate matches, my owner gets `valuePerTrigger`
@@ -2746,6 +2768,10 @@ Paritäten über mehrere Karten), stehen als eigener Baustein `_leitplanke-<name
 | `bewertung(engine, pi)` | Zuschlag auf die Stellung im Evaluator (`evaluateState`); der des Gegners zählt gegen uns. Nur kleine, weiche Anreize. |
 | `abwurfWert(engine, pi, name, promptData)` | Zuschlag auf den Abwurf-Preis einer Handkarte im Abwurf-Bewerter (`forceDiscard…`, auch Monia-Kosten): negativ = zuerst abwerfen, positiv = behalten. Summe aller aktiven Leitplanken; der gelernte Evaluator-Verlust zählt weiter mit. |
 
+**Bestätigungen (`confirm`): ein Nein ist `null`, nie `{ confirmed: false }`** — das ist ein wahrheitsfähiges Objekt, und Kartenskripte, die
+`if (!confirmed)` prüfen (Cute Annoyance Mini, Cute Dog, Cute Bunny), lasen es als Ja. Das Gehirn bringt `antwort` bei `confirm` darum wie die
+Karten-Antworten auf die duale Form (`{ confirmed: false }` → `null`, sonst `normalizeConfirm`).
+
 `aktion.art` ist `'karte'` (mit `cardType`, `zusatz`), `'artefakt'`, `'kreaturEffekt'` (mit `inst`), `'heldEffekt'` (mit `heroIdx`),
 `'trank'` (Tränke, `playPotions`) oder `'faehigkeit'` (freie Fähigkeiten wie Occultism, `activateFreeAbilities`, mit `heroIdx`).
 Antworten und Vetos gelten auch in den MCTS-Rollouts (die Simulation spielt dieselbe Reihenfolge), Vorränge nur im echten Zug.
@@ -2786,7 +2812,18 @@ einen eigenen Phoenix gegen Effekte des Gegners immer. Deck nicht leerziehen: be
 Gigantisaur, Cute Dog und Heinz nur noch neue Kreaturen bzw. Karten mit Abwurf-Effekt ab; Elixir of Quickness (Veto-Art `trank`),
 Populated Island Turtle und Cute Cat ruhen. Bird wird proaktiv nur getötet, wenn danach 2 Handkarten bleiben. `bewertung`: gerade
 Handkartenzahl ≥ 2 als Futter. Phoenix-Wiederbelebung, außer die zwei billigsten Handkarten sind nach gelernten Werten zusammen
-mehr als 150 wert.
+mehr als 150 wert. Liegt ein beschwörbarer Phoenix auf der Hand (Stufe erreichbar, keiner draußen), kommt ER: kein Vorrang für
+Mini und Bird, Mini ruht, solange sie nur mit ihm bezahlen könnte, lehnt die Sofort-Beschwörung des Birds ab, wenn dafür der Phoenix
+gehen müsste, und der einzige Phoenix der Hand ist als Abwurf tabu. Ruht Elixir of Quickness wegen dünnen Decks, ist er nur noch Futter
+(`handwert` 8). Geschützt (nie als Kosten) sind der einzige beschwörbare Phoenix der Hand und ein trinkbarer Quickness (Deck > 25):
+eigene Aktionen mit Abwurf-Kosten (Kartentext „discard a/1/up to …": Inventing, Training, Mini, Cute Dog, Heinz) warten, solange sie nur
+mit geschützten Karten bezahlt werden könnten, ebenso Minis Sofort-Beschwörung des Birds; freiwillige Zusatz-Abwürfe („bis zu 2":
+Inventing, Cute Dog) hören auf, sobald nur noch geschützte Karten wählbar sind; Monia schützt fremde Ziele nicht, wenn sie dafür den
+einzigen beschwörbaren Phoenix abwerfen müsste (Phoenix-Kopien zählen unter den WÄHLBAREN Karten — Monia wählt ihre 2 Kosten nacheinander).
+**Phoenix-Reserve** (Spielgestalter 8.12.2026): Liegt schon ein Phoenix in der Ablage, füttert ein weiterer dort nichts mehr (Phoenix zählt
+Namen) — die letzte Kopie der Hand bleibt als Reserve, falls der auf dem Brett fällt: Abwurf-Wert 160 (≥ 150, also hören auch freiwillige
+Abwürfe wie Frolakes Nachziehen vor ihr auf), sie gilt als geschützt (Aktionen warten, Monia zahlt nicht mit ihr), und Heinz, der alle Kopien
+eines Namens abwirft, lässt eine übrig.
 
 **Elven Leader** (`_leitplanke-elven-leader.js`, jedes Deck mit Elven Leader in Deck, Hand oder auf dem Brett; Vorgabe des
 Spielgestalters: Leader erst einsetzen, wenn so viele Kreaturen wie möglich liegen): Der Leader-Effekt wartet in Main Phase 1,

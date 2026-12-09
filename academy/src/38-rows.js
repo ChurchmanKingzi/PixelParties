@@ -4,7 +4,7 @@ scene("ferry_maisie", {
   steps: [
     { when: (s)=>!!s.flags["met_maisie"], jump: "again" },
     { text: "The port side is a narrow walkway under the lifeboats, out of the worst of the wind. Halfway along it a girl in oil-stained overalls is standing on an upturned bucket with her arm up to the elbow in a bulkhead lamp." },
-    { text: "The lamp's wire cage hangs open. A black jacket is knotted round her waist by the sleeves, and a pair of welding goggles is holding back a great deal of copper-brown hair." },
+    { text: "The lamp's wire cage hangs open. A black jacket hangs open over her overalls, sleeves shoved right up, and a pair of welding goggles is holding back a great deal of copper-brown hair." },
     { text: "The lamp is on, in broad daylight. It is also ticking." },
     LEARN("maisie_2"),
     { say: "maisie", alias: "Girl in welding goggles", text: "\"Flickering since the harbour, this. Broad daylight, sun out, and it's sat there going tick, tick, tick like it wants a word with somebody.\"" },
@@ -38,7 +38,7 @@ scene("ferry_maisie", {
     ] },
     { say: "maisie", alias: "Girl in welding goggles", text: "\"Hold that a sec.\" Two screws and a washer land in your palm, warm from hers. \"Don't drop 'em. The sea's had enough off me today, it had my good pencil at the gangway.\"" },
     LEARN("maisie_habit"),
-    { say: "maisie", alias: "Girl in welding goggles", text: "\"Maisie Voltage. Table tech — black jacket, when I've got it on.\" She nods down at the knotted sleeves, then at you. \"And you've not got one at all.\"" },
+    { say: "maisie", alias: "Girl in welding goggles", text: "\"Maisie Voltage. Table tech — black jacket, oil and all.\" She tugs at an oily lapel, then nods at you. \"And you've not got one at all.\"" },
     LEARN("maisie_x_table_tech"),
     TELL("maisie", "rowan_x_no_jacket"),
     MET("maisie", "Maisie Voltage"),
@@ -253,7 +253,7 @@ scene("ferry_fiona", {
   steps: [
     { when: (s)=>!!s.flags["met_fiona"], jump: "again" },
     { text: "At the stern end of the port walkway, in the deepest shade a lifeboat can throw, a girl in black lace is sitting very straight on a life-jacket locker under a black parasol." },
-    { text: "Black lipstick. Black hair, dead straight to the waist. A red jacket whose gray collar is pinned with a small silver coffin. A leather-bound book lies shut in her lap." },
+    { text: "Black lipstick. Blue-black hair, dead straight to the waist. A red jacket whose gray collar is pinned with a small silver coffin. A leather-bound book lies shut in her lap." },
     { text: "On the locker beside her stands a little storm lantern with its door open. She strikes a match. The wind takes it. She lays it down next to six others, in a row." },
     { say: "fiona", alias: "Girl in black lace", text: "\"Seven.\" Low, slow, each syllable set down with care. \"The sea does not care for atmosphere.\"" },
     LEARN("fiona_1"),
@@ -1026,7 +1026,7 @@ scene("chat_sammy_ferry", {
           { text: "\"You could carry it over one arm. Still counts.\"", steps: [
             { say: "rowan", text: "\"You could carry it over one arm. Still counts.\"" },
             { text: "He considers this as a serious tactical proposal. He tries the arm, without the coat." },
-            { say: "sammy", text: "\"Over one arm. Like a — like a duellist. Hm.\"" },
+            { say: "sammy", text: "\"Over one arm. Like a — like a duelist. Hm.\"" },
             { say: "sammy", text: "\"No. If I take it off once, I'm the boy who used to have a coat. I'd rather be damp.\"" },
             AFF("sammy", 1, "Tried to help")
           ] },
@@ -1044,13 +1044,13 @@ scene("chat_sammy_ferry", {
       ] },
       { text: "\"Do you know the two on the benches behind us?\"", when: (s)=>!s.flags["chat_sammy_ferry_3"], steps: [
         { when: (s)=>!s.flags["met_tobias"] && !s.flags["met_dmitri"], show: ["tobias", "dmitri"] },
-        { when: (s)=>!s.flags["met_tobias"] && !s.flags["met_dmitri"], text: "On the middle bench a black-haired boy with a broken nose is sitting with his hands in his pockets. On the bench nearest the bow somebody long is laid out flat under a gray blanket." },
+        { when: (s)=>!s.flags["met_tobias"] && !s.flags["met_dmitri"], text: "On the middle bench a black-haired boy with a broken nose is sitting with his hands in his pockets. On the bench nearest the bow somebody long is laid out flat under a striped blanket." },
         { when: (s)=>!!s.flags["met_tobias"] && !s.flags["met_dmitri"], show: ["tobias", "dmitri"] },
-        { when: (s)=>!!s.flags["met_tobias"] && !s.flags["met_dmitri"], text: "On the middle bench Tobias is sitting with his hands in his pockets. On the bench nearest the bow somebody long is laid out flat under a gray blanket." },
+        { when: (s)=>!!s.flags["met_tobias"] && !s.flags["met_dmitri"], text: "On the middle bench Tobias is sitting with his hands in his pockets. On the bench nearest the bow somebody long is laid out flat under a striped blanket." },
         { when: (s)=>!s.flags["met_tobias"] && !!s.flags["met_dmitri"], show: ["tobias", "dmitri"] },
-        { when: (s)=>!s.flags["met_tobias"] && !!s.flags["met_dmitri"], text: "On the middle bench a black-haired boy with a broken nose is sitting with his hands in his pockets. On the bench nearest the bow Dmitri is laid out flat under his gray blanket." },
+        { when: (s)=>!s.flags["met_tobias"] && !!s.flags["met_dmitri"], text: "On the middle bench a black-haired boy with a broken nose is sitting with his hands in his pockets. On the bench nearest the bow Dmitri is laid out flat under his striped blanket." },
         { when: (s)=>!!s.flags["met_tobias"] && !!s.flags["met_dmitri"], show: ["tobias", "dmitri"] },
-        { when: (s)=>!!s.flags["met_tobias"] && !!s.flags["met_dmitri"], text: "On the middle bench Tobias is sitting with his hands in his pockets. On the bench nearest the bow Dmitri is laid out flat under his gray blanket." },
+        { when: (s)=>!!s.flags["met_tobias"] && !!s.flags["met_dmitri"], text: "On the middle bench Tobias is sitting with his hands in his pockets. On the bench nearest the bow Dmitri is laid out flat under his striped blanket." },
         { say: "rowan", text: "\"Do you know the two on the benches behind us?\"" },
         { say: "sammy", text: "\"No. The one with the nose looked at me when I came up the steps, and I checked my pockets. I don't know why. Then he looked at the coat and he didn't laugh.\"" },
         LEARN("tobias_1"),
@@ -1125,32 +1125,32 @@ scene("ferry_tobias", {
     { when: (s)=>!!s.flags["met_tobias"], jump: "again" },
     { text: "On the middle bench of the fore deck a black-haired boy with a broken nose is sitting with his boots crossed and his hands in his pockets, a gray hood hanging down over the plain collar of his red jacket." },
     { text: "A yard along the same bench lies a deck box: silver, engraved, the kind with a clasp. He is not looking at it so thoroughly that it amounts to a conversation." },
-    { say: "tobias", alias: "Boy with a broken nose", text: "\"Not mine.\" He has not turned his head. \"Before you ask. Lad with a blue collar put it down to tie his shoe, twenty minutes back, and walked off with both laces done.\"" },
+    { say: "tobias", alias: "Boy with a broken nose", text: "\"Ain't mine.\" He has not turned his head. \"Before you ask. Posh kid in a blue collar put it down to tie his shoe, twenty minutes back, and walked off with both laces done.\"" },
     { choice: [
       { text: "\"And you've been guarding it ever since.\"", steps: [
         { say: "rowan", text: "\"And you've been guarding it ever since.\"" },
         { say: "tobias", alias: "Boy with a broken nose", text: "\"Sitting near it. Different thing.\"" },
-        { say: "tobias", alias: "Boy with a broken nose", text: "\"Guarding's when your hands are out.\"" },
+        { say: "tobias", alias: "Boy with a broken nose", text: "\"Guarding's when your hands are out, yeah?\"" },
         AFF("tobias", 1, "Saw what he was doing")
       ] },
       { text: "\"Why not take it back to him?\"", steps: [
         { say: "rowan", text: "\"Why not take it back to him?\"" },
-        { say: "tobias", alias: "Boy with a broken nose", text: "\"Because then I'm the lad off the bungalows stood in front of him with his silver in my fist.\"" },
-        { say: "tobias", alias: "Boy with a broken nose", text: "\"I know how that story goes. I've been in it.\"" },
+        { say: "tobias", alias: "Boy with a broken nose", text: "\"Because then I'm some skint kid off the bungalows, stood in front of him with his silver in my fist.\"" },
+        { say: "tobias", alias: "Boy with a broken nose", text: "\"I know how them stories go. I've been in one.\"" },
         LEARN("tobias_x_expects_suspicion")
       ] },
       { text: "\"Somebody could walk off with that.\"", steps: [
         { say: "rowan", text: "\"Somebody could walk off with that.\"" },
         { say: "tobias", alias: "Boy with a broken nose", text: "\"Somebody could.\"" },
         { text: "For the first time he looks at you: a once-over so smooth you would not know it was a once-over." },
-        { say: "tobias", alias: "Boy with a broken nose", text: "\"Not you. You looked at me first and the box second. A thief does it the other way about.\"" },
+        { say: "tobias", alias: "Boy with a broken nose", text: "\"Not you. You was looking at me first and the box second. A thief does it the other way about.\"" },
         LEARN("tobias_1"),
         AFF("tobias", 1, "Looked at him first")
       ] }
     ] },
     { say: "tobias", alias: "Boy with a broken nose", text: "\"Plate, that. Not solid. Forty quid, and he'll have been told two hundred.\"" },
     LEARN("tobias_habit"),
-    { say: "tobias", alias: "Boy with a broken nose", text: "\"No jacket. So you're not one of his lot, and you're not one of mine yet. What do they call you?\"" },
+    { say: "tobias", alias: "Boy with a broken nose", text: "\"No jacket. So you ain't one of his lot, and you're not one of mine yet. What do they call you?\"" },
     TELL("tobias", "rowan_x_no_jacket"),
     { say: "rowan", text: "\"Rowan Vance.\"" },
     { say: "tobias", alias: "Boy with a broken nose", text: "\"Tobias.\"" },
@@ -1164,35 +1164,35 @@ scene("ferry_tobias", {
     { choice: [
       { text: "\"He counted them. In front of you.\"", steps: [
         { say: "rowan", text: "\"He counted them. In front of you.\"" },
-        { say: "tobias", text: "\"They always count. Wouldn't have been worth sitting by if he was the sort that didn't.\"" },
-        { say: "tobias", text: "\"Doesn't sting. It's information. Now I know what he thinks a gray collar's for.\"" },
+        { say: "tobias", text: "\"Them lot always count. Wouldn't have been worth sitting by if he was the sort that didn't.\"" },
+        { say: "tobias", text: "\"It ain't a sting. It's information. Now I know what he thinks a grey collar's for.\"" },
         LEARN("tobias_x_expects_suspicion"),
         AFF("tobias", 2, "Saw the insult")
       ] },
       { text: "\"You could have said something.\"", steps: [
         { say: "rowan", text: "\"You could have said something.\"" },
-        { say: "tobias", text: "\"I did. I said, 'All there, is it.'\"" },
-        { say: "tobias", text: "\"He'll hear that tonight when he's trying to get to sleep. That's plenty.\"" },
+        { say: "tobias", text: "\"Did. Was you not listening? 'All there, is it.'\"" },
+        { say: "tobias", text: "\"He'll hear that tonight when he's trying to get to sleep. That's plenty, yeah?\"" },
         AFF("tobias", 1, "Wanted better for him")
       ] },
       { text: "Say nothing. Sit down where the box was.", hint: "Quiet", steps: [
         { text: "You sit down where the box was. The bench is warm from the sun and smells of salt and old paint. Neither of you says anything for a while. The island gets a little larger." },
-        { say: "tobias", text: "\"Most people fill that up with talk.\"" },
-        { say: "tobias", text: "\"Ta.\"" },
+        { say: "tobias", text: "\"Most people fill that up with talk. You never did.\"" },
+        { say: "tobias", text: "\"Cheers.\"" },
         AFF("tobias", 2, "Sat and said nothing")
       ] }
     ] },
-    { say: "tobias", text: "\"What about you, then, Vance. What've you got on you that's worth counting?\"" },
+    { say: "tobias", text: "\"What about you, then, Vance. Anything in them pockets worth counting?\"" },
     { choice: [
       { text: "\"A deck and a phone with a cracked screen.\"", steps: [
         { say: "rowan", text: "\"A deck and a phone with a cracked screen.\"" },
-        { say: "tobias", text: "\"Then you're safe as houses. Sit where you like.\"" },
+        { say: "tobias", text: "\"Then you're safe as houses. Nobody robs the skint. Sit where you like.\"" },
         AFF("tobias", 2, "Straight answer")
       ] },
       { text: "\"Nothing. I checked before I left.\"", hint: "Dry", steps: [
         { say: "rowan", text: "\"Nothing. I checked before I left.\"" },
         { text: "A short breath through the broken nose. It may have been a laugh." },
-        { say: "tobias", text: "\"Good answer. Keep giving it, whoever asks.\"" },
+        { say: "tobias", text: "\"Dead good answer. Keep giving it, whoever asks.\"" },
         AFF("tobias", 2, "Nothing to hide")
       ] }
     ] },
@@ -1214,12 +1214,12 @@ scene("ferry_tobias", {
       ] },
       { text: "\"Anybody else leave their silver lying about?\"", when: (s)=>!!s.flags["chat_tobias_ferry_done"], steps: [
         { say: "rowan", text: "\"Anybody else leave their silver lying about?\"" },
-        { say: "tobias", text: "\"A parasol, a fountain pen and a lad's whole wallet. All back where they belong, and not by me. I just cough when the owner goes past.\"" },
+        { say: "tobias", text: "\"A parasol, a fountain pen and a posh kid's whole wallet. All back where they belong, and not by me. I just cough when the owner goes past.\"" },
         LEARN("tobias_x_minds_lost_property")
       ] },
       { text: "\"Another time.\"", steps: [
         { say: "rowan", text: "\"Another time.\"" },
-        { say: "tobias", text: "\"It'll be here. Bolted down, like.\"" }
+        { say: "tobias", text: "\"Ain't going nowhere. Bolted down, like.\"" }
       ] }
     ] },
     { time: 3 }
@@ -1231,30 +1231,30 @@ scene("chat_tobias_ferry", {
     { label: "top" },
     { when: (s)=>!(s.flags["chat_tobias_ferry_1"] && s.flags["chat_tobias_ferry_2"]) || (!!s.flags["chat_sammy_ferry_3"] && !s.flags["chat_tobias_ferry_3"]), jump: "menu" },
     { flag: "chat_tobias_ferry_done" },
-    { say: "tobias", text: "\"That's me talked out till dinner, Vance. No offense in it. Mind how you go.\"" },
+    { say: "tobias", text: "\"That's me talked out till dinner, Vance. Ain't no offence in it. Mind how you go.\"" },
     { end: true },
     { label: "menu" },
     { choice: [
       { text: "\"The nose. Do I ask?\"", when: (s)=>!s.flags["chat_tobias_ferry_1"], steps: [
         { say: "rowan", text: "\"The nose. Do I ask?\"" },
         { say: "tobias", text: "\"You just did.\"" },
-        { say: "tobias", text: "\"Twice. First was a lad called Dean at a church boxing club. Fair and square. I'd dropped my left.\"" },
+        { say: "tobias", text: "\"Twice. First was a kid called Dean at a church boxing club. Fair and square. Never kept my left up.\"" },
         LEARN("tobias_x_nose_broken_twice", "tobias_x_church_boxing"),
-        { say: "tobias", text: "\"Second one wasn't in a ring.\"" },
+        { say: "tobias", text: "\"Second one never had a ring round it.\"" },
         { choice: [
           { text: "\"Do you still box?\"", steps: [
             { say: "rowan", text: "\"Do you still box?\"" },
-            { say: "tobias", text: "\"When there's a bag to hit. There a gym on this rock, d'you know?\"" },
+            { say: "tobias", text: "\"When there's a bag to hit. Was you told if there's a gym on this rock?\"" },
             { say: "rowan", text: "\"No idea. I've only seen the brochure.\"" },
-            { say: "tobias", text: "\"Then I'll find out. Boxing done properly's the politest thing two people can do to each other. There's rules, and there's a bell, and after it you shake hands.\"" },
+            { say: "tobias", text: "\"Then I'll find out. Boxing done properly ain't brawling. Politest thing two people can do to each other. There's rules, and there's a bell, and after it you shake hands.\"" },
             LEARN("tobias_like_5"),
             AFF("tobias", 2, "Asked about the boxing")
           ] },
           { text: "\"What happened the second time?\"", steps: [
             { say: "rowan", text: "\"What happened the second time?\"" },
-            { say: "tobias", text: "\"Nothing I'm telling a lad I met this morning.\" Level; not unfriendly. \"Ask me at Christmas.\"" },
+            { say: "tobias", text: "\"Nothing I'm telling a bloke I met this morning.\" Level; not unfriendly. \"Ask me at Christmas.\"" },
             { say: "rowan", text: "\"Fair.\"" },
-            { say: "tobias", text: "\"It is, yeah. You'll find I like fair. It's about all I'm fussy on.\"" },
+            { say: "tobias", text: "\"It is, yeah. You'll find I like fair. Ain't much else I'm fussy on.\"" },
             LEARN("tobias_like_1"),
             AFF("tobias", 1, "Took no for an answer")
           ] }
@@ -1265,28 +1265,28 @@ scene("chat_tobias_ferry", {
       ] },
       { text: "\"Where's the accent from? I can't place it.\"", when: (s)=>!s.flags["chat_tobias_ferry_2"], steps: [
         { say: "rowan", text: "\"Where's the accent from? I can't place it.\"" },
-        { say: "tobias", text: "\"Saltgate.\" A dry beat. \"It's a mill town. Nobody's heard of it.\"" },
+        { say: "tobias", text: "\"Saltgate.\" A dry beat. \"It's a mill town. You never heard of it.\"" },
         LEARN("tobias_x_from_saltgate"),
         { flag: "tobias_said_saltgate" },
         { choice: [
           { text: "\"I've heard of mills.\"", hint: "Dry", steps: [
             { say: "rowan", text: "\"I've heard of mills.\"" },
-            { say: "tobias", text: "\"Then you're a length ahead of this boat.\"" }
+            { say: "tobias", text: "\"Then you're a length ahead of them lot on this boat.\"" }
           ] },
           { text: "\"What's it like?\"", steps: [
             { say: "rowan", text: "\"What's it like?\"" },
-            { say: "tobias", text: "\"Wet. Brick. One mill left, and it makes carpet for hotels none of us'll ever stop in.\"" }
+            { say: "tobias", text: "\"Wet. Brick. One mill left, and it makes carpet for posh hotels none of us'll ever stop in.\"" }
           ] }
         ] },
         { say: "tobias", text: "\"You?\"" },
         { say: "rowan", text: "\"Over a laundromat. My aunt's.\"" },
         TELL("tobias", "rowan_x_aunt_dee"),
-        { say: "tobias", text: "\"Her name over the door, or somebody else's?\"" },
+        { say: "tobias", text: "\"Her name over the door, or some other bloke's?\"" },
         { say: "rowan", text: "\"Hers.\"" },
-        { say: "tobias", text: "\"Good. Tell her to keep it that way.\"" },
+        { say: "tobias", text: "\"Dead right. Tell her to keep it that way.\"" },
         { flag: "tobias_knows_laundromat" },
         { text: "He looks down the deck, to where the white-and-gold collars have collected in the sun like something expensive that has been spilled." },
-        { say: "tobias", text: "\"Every one of them's got a house to go back to if this goes wrong. I've a holdall.\"" },
+        { say: "tobias", text: "\"Them lot have all got a house to go back to if this goes wrong. I've a holdall.\"" },
         LEARN("tobias_x_one_holdall"),
         { choice: [
           { text: "\"Is it a good holdall?\"", hint: "Dry", steps: [
@@ -1296,12 +1296,12 @@ scene("chat_tobias_ferry", {
           ] },
           { text: "\"Then this had better not go wrong.\"", steps: [
             { say: "rowan", text: "\"Then this had better not go wrong.\"" },
-            { say: "tobias", text: "\"That's the plan, yeah. It's not a long plan. It's a good one, though.\"" },
+            { say: "tobias", text: "\"That's the plan, yeah. Ain't a long plan. It's a good one, though.\"" },
             AFF("tobias", 1, "Took it seriously")
           ] },
           { text: "\"That's grim. I'm really sorry.\"", steps: [
             { say: "rowan", text: "\"That's grim. I'm really sorry.\"" },
-            { say: "tobias", text: "\"Don't be. It's a holdall, not a funeral.\"" },
+            { say: "tobias", text: "\"Don't be. It's a holdall, it ain't a funeral.\"" },
             { text: "He shifts on the bench, as if the sympathy were a draft he could get out of." },
             AFF("tobias", -1, "Pitied him")
           ] }
@@ -1312,7 +1312,7 @@ scene("chat_tobias_ferry", {
       ] },
       { text: "\"The boy in the black coat says you looked at him and he checked his pockets.\"", when: (s)=>!!s.flags["chat_sammy_ferry_3"] && !s.flags["chat_tobias_ferry_3"], hint: "From Sammy", steps: [
         { say: "rowan", text: "\"The boy in the black coat says you looked at him and he checked his pockets.\"" },
-        { say: "tobias", text: "\"I looked at everybody's pockets. His have a notebook, a comb and a bag of mints in. He's safe.\"" },
+        { say: "tobias", text: "\"I looked at everybody's pockets. His have a notebook, a comb and a bag of mints in. He ain't a worry.\"" },
         LEARN("tobias_1"),
         { say: "rowan", text: "\"He also said you didn't laugh at the coat.\"" },
         { say: "tobias", text: "\"Why would I? He's skint, by the shoes, and he's spent what he had on turning up as somebody. That's the bravest thing on this deck.\"" },
@@ -1321,14 +1321,14 @@ scene("chat_tobias_ferry", {
         { choice: [
           { text: "\"You should tell him that.\"", steps: [
             { say: "rowan", text: "\"You should tell him that.\"" },
-            { say: "tobias", text: "\"I should not. He'd write it down. Then he'd read it back to me.\"" }
+            { say: "tobias", text: "\"I should not. He'd write it down. Then he'd read it back to me, dead slow.\"" }
           ] },
           { text: "\"He thinks you're terrifying.\"", steps: [
             { say: "rowan", text: "\"He thinks you're terrifying.\"" },
-            { say: "tobias", text: "\"Good. So will anybody who fancies a go at him. Saves me getting up.\"" }
+            { say: "tobias", text: "\"Good. So will any mug who fancies a go at him. Saves me getting up.\"" }
           ] }
         ] },
-        { say: "tobias", text: "\"Don't pass it on, Vance. Lad wants to be a mystery. Let him be one.\"" },
+        { say: "tobias", text: "\"Don't pass it on, Vance. Kid wants to be a mystery. Let him be one, yeah?\"" },
         AFF("tobias", 2, "Spoke up for the kid"),
         NOTE("tobias", "Thinks the boy in the black coat is the bravest person on the fore deck, and does not want him told."),
         { flag: "chat_tobias_ferry_3" },
@@ -1336,7 +1336,7 @@ scene("chat_tobias_ferry", {
       ] },
       { text: "\"I'll leave you the bench.\"", steps: [
         { say: "rowan", text: "\"I'll leave you the bench.\"" },
-        { say: "tobias", text: "\"It's not mine, Vance. That's the whole point of a bench.\"" },
+        { say: "tobias", text: "\"It ain't mine, Vance. That's the whole point of a bench.\"" },
         { end: true }
       ] }
     ] },
@@ -1347,7 +1347,7 @@ scene("chat_tobias_ferry", {
 scene("ferry_dmitri", {
   steps: [
     { when: (s)=>!!s.flags["met_dmitri"], jump: "again" },
-    { text: "The bench nearest the bow has been taken whole. A long, loose-limbed boy is laid out along it under a gray blanket, a beanie pulled down to his eyebrows, dark stubble, one hand trailing on the deck beside a dented steel thermos." },
+    { text: "The bench nearest the bow has been taken whole. A long, loose-limbed boy is laid out along it under a cream blanket striped with purple, a beanie pulled down to his eyebrows, dark stubble, one hand trailing on the deck beside a dented steel thermos." },
     { text: "His eyes are open. He is looking at the sky, or through it." },
     { choice: [
       { text: "\"Morning.\"", steps: [
@@ -1692,8 +1692,8 @@ scene("row_b4", {
         AFF("leona", 3, "Sat with her")
       ] },
       { text: "Nod to all three, and keep it short.", steps: [
-        { say: "rowan", text: "\"Afternoon.\"" },
-        { say: "maisie", text: "\"Afternoon, love.\" Without looking up from the bench." },
+        { say: "rowan", text: (s)=>s.minutes < 720 ? "\"Morning.\"" : "\"Afternoon.\"" },
+        { say: "maisie", text: (s)=>(s.minutes < 720 ? "\"Mornin', love.\"" : "\"Afternoon, love.\"") + " Without looking up from the bench." },
         { text: "Fiona inclines her head a precise half-inch. Leona nods back, exactly as much as you nodded." }
       ] }
     ] },
@@ -1904,7 +1904,7 @@ scene("row_b4_candle", {
         { say: "maisie", text: "\"She IS a right laugh!\"" },
         LEARN("maisie_like_8"),
         TELL("maisie", "fiona_x_hides_jokes"),
-        { say: "fiona", text: "\"You see what I live with. Since noon.\"" }
+        { say: "fiona", text: "\"You see what I live with. Since this morning.\"" }
       ] }
     ] },
     AFF("fiona", 2, "Matched her deadpan"),
@@ -1945,8 +1945,8 @@ scene("row_b6", {
     { when: (s)=>!s.flags["met_tobias"], jump: "tobias_new" },
     { show: "tobias" },
     { text: "Tobias is sitting on the step with a gray hoodie under his red jacket and his hands in his pockets." },
-    { when: (s)=>!!s.flags["tobias_ferry_met"], say: "tobias", text: "\"Vance.\" A nod from the step. \"They found you a jacket, then. It's new. Sleeves still creased. Better than none.\"" },
-    { when: (s)=>!s.flags["tobias_ferry_met"], say: "tobias", text: "\"Vance.\" A once-over so smooth you would not know it was one. \"Nice jacket. It's new. Standard issue. Thought so.\"" },
+    { when: (s)=>!!s.flags["tobias_ferry_met"], say: "tobias", text: "\"Vance.\" A nod from the step. \"They found you a jacket, then. Ain't been worn. Sleeves still creased. Better than none.\"" },
+    { when: (s)=>!s.flags["tobias_ferry_met"], say: "tobias", text: "\"Vance.\" A once-over so smooth you would not know it was one. \"Nice jacket. Ain't been worn. Standard issue. Thought so.\"" },
     { when: (s)=>!s.flags["tobias_ferry_met"], ...TELL("tobias", "rowan_x_no_jacket") },
     LEARN("tobias_1", "tobias_habit"),
     { jump: "tobias_done" },
@@ -1955,14 +1955,14 @@ scene("row_b6", {
     { text: "A black-haired boy with a broken nose is sitting on the step with a gray hoodie under his red jacket and his hands in his pockets." },
     { say: "tobias", alias: "Boy with a broken nose", text: "\"Tobias.\"" },
     { text: "He does not take his hands out of his pockets. He gives you a once-over so smooth you would not know it was a once-over." },
-    { say: "tobias", alias: "Boy with a broken nose", text: "\"Nice jacket. It's new. Standard issue. Thought so.\"" },
+    { say: "tobias", alias: "Boy with a broken nose", text: "\"Nice jacket. Ain't been worn. Standard issue. Thought so.\"" },
     LEARN("tobias_1", "tobias_habit"),
     TELL("tobias", "rowan_x_no_jacket"),
     MET("tobias", "Tobias"),
     { label: "tobias_done" },
     { when: (s)=>!s.flags["met_dmitri"], jump: "dmitri_new" },
     { show: "dmitri" },
-    { text: "In the hammock, under a gray blanket, Dmitri has one eye open." },
+    { text: "In the hammock, under a striped blanket, Dmitri has one eye open." },
     { when: (s)=>!!s.flags["dmitri_ferry_met"], say: "dmitri", text: (s)=>"\"Rowan Vance. You find me horizontal again. They tell me it is " + (s.minutes < 720 ? "nearly noon" : "afternoon now") + ", which is apparently worse.\"" },
     { when: (s)=>!!s.flags["dmitri_ferry_tea"], say: "dmitri", text: "\"I have not forgotten the tea. You are owed a fresh one. I pay my debts at midnight.\"" },
     { when: (s)=>!s.flags["dmitri_ferry_met"], say: "dmitri", text: "\"…Rowan. You find me horizontal. I am keeping my strength.\"" },
@@ -1979,9 +1979,9 @@ scene("row_b6", {
     LEARN("sammy_x_dorm", "tobias_x_dorm", "dmitri_x_dorm"),
     { when: (s)=>!!s.flags["row_b6_names"], say: "rowan", text: "\"Rowan Vance. Seven, next door.\"" },
     { when: (s)=>!!s.flags["row_b6_names"], ...WITNESS(["sammy", "tobias", "dmitri"], "rowan_x_bungalow7") },
-    { when: (s)=>!!s.flags["row_b6_names"], say: "tobias", text: "\"We know. We can hear seven.\"" },
+    { when: (s)=>!!s.flags["row_b6_names"], say: "tobias", text: "\"We know. Can hear seven.\"" },
     { when: (s)=>!!s.flags["chat_sammy_ferry_3"], say: "sammy", text: "\"It was them.\" Quietly, to you, in the ordinary voice. \"The two off the benches. Both of them. In six. With me.\"" },
-    { when: (s)=>!!s.flags["chat_sammy_ferry_3"], say: "tobias", text: "\"He checked his pockets when I came through the door. Then he offered me a mint.\"" },
+    { when: (s)=>!!s.flags["chat_sammy_ferry_3"], say: "tobias", text: "\"He checked them pockets when I came through the door. Then he offered me a mint.\"" },
     { when: (s)=>!!s.flags["chat_sammy_ferry_3"], ...FEEL("tobias", "sammy", 1, "Offered him a mint") },
     { when: (s)=>!!s.flags["chat_sammy_ferry_3"], say: "dmitri", text: "\"He also asked whether I was breathing. Twice in one day. I am touched.\"" },
     { choice: [
@@ -2002,17 +2002,17 @@ scene("row_b6", {
       ] },
       { text: "\"Where are you from, Tobias? I can't place the accent.\"", when: (s)=>!s.flags["tobias_said_saltgate"], hint: "Plain", steps: [
         { say: "rowan", text: "\"Where are you from, Tobias? I can't place the accent.\"" },
-        { say: "tobias", text: "\"Saltgate.\" A dry beat. \"It's a mill town. Nobody's heard of it.\"" },
+        { say: "tobias", text: "\"Saltgate.\" A dry beat. \"It's a mill town. You never heard of it.\"" },
         LEARN("tobias_x_from_saltgate"),
         { flag: "tobias_said_saltgate" },
         { say: "rowan", text: "\"I've heard of mills.\"" },
-        { say: "tobias", text: "\"Good. That's the first right answer today.\"" },
+        { say: "tobias", text: "\"Good. You was the first to get that right today.\"" },
         AFF("tobias", 3, "Plain question")
       ] },
       { text: "\"Is the row anything like Saltgate, Tobias?\"", when: (s)=>!!s.flags["tobias_said_saltgate"], hint: "From what he said", steps: [
         { say: "rowan", text: "\"Is the row anything like Saltgate, Tobias?\"" },
-        { say: "tobias", text: "\"It's got a beach. Saltgate's got a canal with a trolley in it.\"" },
-        { say: "tobias", text: "\"Same sort of people, mind.\" A dry beat. \"That's a compliment to the row.\"" },
+        { say: "tobias", text: "\"It's got a beach. Saltgate ain't. Got a canal with a trolley in it.\"" },
+        { say: "tobias", text: "\"Same sort of people, though.\" A dry beat. \"That ain't an insult. Compliment to the row.\"" },
         AFF("tobias", 3, "Remembered Saltgate")
       ] },
       { text: "\"Why are you in the hammock, Dmitri, and not in a bed?\"", hint: "Curious", steps: [
@@ -2023,7 +2023,7 @@ scene("row_b6", {
         AFF("dmitri", 3, "Curious")
       ] },
       { text: "Nod to all three, and keep it short.", steps: [
-        { say: "rowan", text: "\"Afternoon.\"" },
+        { say: "rowan", text: (s)=>s.minutes < 720 ? "\"Morning.\"" : "\"Afternoon.\"" },
         { say: "tobias", text: "\"Vance.\"" },
         { text: "Sammy raises a hand and then, on second thought, makes it a slower and more mysterious hand. The hammock does not comment." }
       ] }
@@ -2085,25 +2085,25 @@ scene("chat_row_b6", {
         { choice: [
           { text: "\"Is the new jacket really that obvious?\"", when: (s)=>!s.flags["chat_tobias_1"], steps: [
             { say: "rowan", text: "\"Is the new jacket really that obvious?\"" },
-            { say: "tobias", text: "\"Stiff. Smells of the shop. Sleeves still creased.\"" },
+            { say: "tobias", text: "\"Stiff. Smells of the shop. Them sleeves are still creased.\"" },
             TELL("tobias", "rowan_x_no_jacket"),
             { text: "He does not take his hands out of his pockets." },
-            { say: "tobias", text: "\"Don't worry. Give it a week. Then nobody can tell the new ones from the old ones.\"" },
+            { say: "tobias", text: "\"Don't worry. Give it a week. Then nobody can tell them jackets apart, new or old.\"" },
             { say: "rowan", text: "\"Is that a good thing?\"" },
-            { say: "tobias", text: "\"It's the only thing. A place like this works hardest at hiding who's new.\"" },
+            { say: "tobias", text: "\"It's the only thing. A posh place like this works hardest at hiding who's new.\"" },
             { choice: [
               { text: "\"And the ones with no money? Do they get hidden too?\"", steps: [
                 { say: "rowan", text: "\"And the ones with no money? Do they get hidden too?\"" },
-                { say: "tobias", text: "\"No. Us you can always tell. We press our own collars.\"" },
-                { say: "tobias", text: "\"Yours is pressed wrong, by the way. Hold still.\"" },
+                { say: "tobias", text: "\"No. Us skint lot you can always tell. We press our own collars.\"" },
+                { say: "tobias", text: "\"Yours ain't pressed right, by the way. Hold still.\"" },
                 { text: "One hand comes out of its pocket, for the first time since you met him: scarred knuckles, surprisingly careful. He turns your collar down flat. The hand goes back." },
                 LEARN("tobias_x_scarred_knuckles"),
                 { say: "tobias", text: "\"There. Now you're only new.\"" }
               ] },
               { text: "\"You don't seem worried about blending in.\"", steps: [
                 { say: "rowan", text: "\"You don't seem worried about blending in.\"" },
-                { say: "tobias", text: "\"I'm not here to blend. I'm here to be let through the door. After that they can look all they like.\"" },
-                { say: "tobias", text: "\"You blend, Vance. You've the face for it. I'll stand next to you and be the one they watch.\"" }
+                { say: "tobias", text: "\"I ain't here to blend. I'm here to be let through the door. After that they can look all they like.\"" },
+                { say: "tobias", text: "\"You blend, Vance. You've the face for it. I'll stand next to you and be the one them lot watch.\"" }
               ] }
             ] },
             AFF("tobias", 2, "Asked his opinion"),
@@ -2111,8 +2111,8 @@ scene("chat_row_b6", {
           ] },
           { text: "\"What do you make of the Academy so far?\"", when: (s)=>!s.flags["chat_tobias_2"], steps: [
             { say: "rowan", text: "\"What do you make of the Academy so far?\"" },
-            { when: (s)=>!!s.flags["tobias_said_saltgate"], say: "tobias", text: "\"A club for fat cats.\" Flat. \"Nothing against the cats. They can't help it. But I want a sister out of Saltgate, and this is the only door with my name on it.\"" },
-            { when: (s)=>!s.flags["tobias_said_saltgate"], say: "tobias", text: "\"A club for fat cats.\" Flat. \"Nothing against the cats. They can't help it. But I want a sister out of Saltgate — that's home, don't bother looking for it — and this is the only door with my name on it.\"" },
+            { when: (s)=>!!s.flags["tobias_said_saltgate"], say: "tobias", text: "\"A club for fat cats.\" Flat. \"Nothing against the cats. Ain't their fault. But I want a sister out of Saltgate, and this is the only door with my name on it.\"" },
+            { when: (s)=>!s.flags["tobias_said_saltgate"], say: "tobias", text: "\"A club for fat cats.\" Flat. \"Nothing against the cats. Ain't their fault. But I want a sister out of Saltgate — that's home, don't bother looking for it — and this is the only door with my name on it.\"" },
             LEARN("tobias_4", "tobias_want", "tobias_x_from_saltgate"),
             { flag: "tobias_said_saltgate" },
             { choice: [
@@ -2122,12 +2122,12 @@ scene("chat_row_b6", {
               ] },
               { text: "\"How old is she?\"", steps: [
                 { say: "rowan", text: "\"How old is she?\"" },
-                { say: "tobias", text: "\"Sixteen. Sharper than me, and she knows it.\"" },
+                { say: "tobias", text: "\"Sixteen. Dead sharp. Sharper than me, and she knows it.\"" },
                 LEARN("tobias_x_sister_sixteen"),
-                { say: "tobias", text: "\"She's the reason. The only one. I've not got a spare.\"" }
+                { say: "tobias", text: "\"She's the reason. The only one. Ain't got a spare.\"" }
               ] }
             ] },
-            { say: "tobias", text: "\"And that's the last you'll hear of it.\" A dry, level glance. \"Where I come from, you tell people your reasons, they know how to use them. So tell nobody yours. And mind your pockets.\"" },
+            { say: "tobias", text: "\"And that's the last you'll hear of it, yeah?\" A dry, level glance. \"Where I come from, you tell people your reasons, they know how to use them. So tell nobody yours. And mind them pockets.\"" },
             LEARN("tobias_x_keeps_reasons"),
             AFF("tobias", 2, "Heard his reason"),
             { flag: "chat_tobias_2" }
@@ -2213,7 +2213,7 @@ scene("row_b6_coat", {
         { say: "rowan", text: "\"Sammy. Drink some water.\"" },
         { say: "sammy", text: "\"I'm perfectly —\" He sways, very slightly. \"Yes. All right. Water.\"" },
         LEARN("sammy_dislike_4"),
-        { say: "tobias", text: (s) => { const d = s.minutes - 680, t = d < 45 ? "when we got in" : d < 105 ? "an hour back" : "hours back"; return "\"There's a jug inside the door. I put it there " + t + ". He's been walking round it.\""; } },
+        { say: "tobias", text: (s) => { const d = s.minutes - 680, t = d < 45 ? "when we got in" : d < 105 ? "an hour back" : "hours back"; return "\"There's a jug inside the door. I put it there " + t + ". He's been walking round it, dead careful.\""; } },
         LEARN("tobias_2"),
         FEEL("sammy", "tobias", 1, "Put out a jug of water for him")
       ] }

@@ -5,6 +5,10 @@
 const ABOARD = (s) => ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0;
 const ASHORE = (s) => !ABOARD(s);
 const FMET = (id) => (s) => ABOARD(s) || !!(s.scenesDone && s.scenesDone["ferry_" + id]);   // auf der Fähre kennengelernt
+// Jessica kennt Rowans Nachnamen (für „Mr. Vance“), sobald sie ihn am Heck erfragt hat (ferry_jessica); wer sie erst beim Einlaufen
+// kennenlernt (arrival_stern), ist bis zum Quad nur ein Gesicht ohne Namen. JN(s): ", Mr. Vance" als Anrede-Einschub, sonst nichts.
+const JSUR = (s) => !!s.flags["chat_jessica_offered"] || ASHORE(s);
+const JN = (s) => JSUR(s) ? ", Mr. Vance" : "";
 /* ===================================================================== JESSICA */
 scene("ferry_jessica", {
   steps: [
@@ -45,8 +49,11 @@ scene("ferry_jessica", {
       ] }
     ] },
     MET("jessica", "Jessica Montclair"),
+    // Anrede: Jessica sagt „Mr. Vance“, bis Rowan sie bittet, ihn beim Vornamen zu nennen (talk_jessica_name, 93-talk-g4.js; JV in 05-helpers.js).
+    { say: "jessica", text: "\"That is what your friends call you, I expect.\" A small, polite pause. \"And the rest of it?\"" },
+    { say: "rowan", text: "\"Vance.\"" },
     { text: "Her eyes go, once, over the rain jacket: the shoulders, the place where a collar would be." },
-    { say: "jessica", text: "\"You have no collar, Rowan. Everyone else aboard can be placed at a glance. You, one must actually ask. Where are they putting you?\"" },
+    { say: "jessica", text: "\"You have no collar, Mr. Vance. Everyone else aboard can be placed at a glance. You, one must actually ask. Where are they putting you?\"" },
     TELL("jessica", "rowan_x_no_jacket"),
     { say: "rowan", text: "\"The Commons. Bungalow seven.\"" },
     TELL("jessica", "rowan_x_bungalow7"),
@@ -97,7 +104,7 @@ scene("ferry_jessica", {
       ] }
     ] },
     { when: (s)=>!s.flags["met_ashton"], say: "jessica", text: "\"That is Ashton Beaumont-Lyle. You will hear this by luncheon from somebody less accurate, so I prefer to be the source: we were one season in the city, last spring. I ended it by letter.\"" },
-    { when: (s)=>!!s.flags["met_ashton"], say: "jessica", text: "\"You have met Mr Beaumont-Lyle; I saw you at the rail. You will hear this by luncheon from somebody less accurate, so I prefer to be the source: we were one season in the city, last spring. I ended it by letter.\"" },
+    { when: (s)=>!!s.flags["met_ashton"], say: "jessica", text: "\"You have met Mr. Beaumont-Lyle; I saw you at the rail. You will hear this by luncheon from somebody less accurate, so I prefer to be the source: we were one season in the city, last spring. I ended it by letter.\"" },
     { say: "jessica", text: "\"It was a very good letter.\" A pause. \"He is not a bad man. He is a rehearsed one. I should like to know what he says when the script runs out, and I am no longer the person to find out.\"" },
     LEARN("jessica_x_dated_ashton", "jessica_x_ended_by_letter", "jessica_x_ashton_rehearsed"),
     { flag: "jessica_ex_known" },
@@ -116,7 +123,7 @@ scene("ferry_jessica", {
     ] },
     { say: "jessica", text: "\"I planned this crossing rather carefully, you see. The hour, the side of the ship with the light, this chair. The one thing I neglected to plan was the rest of the passenger list.\"" },
     { flag: "jessica_said_planned" },
-    { say: "jessica", text: "\"But you have let me talk, which is either manners or strategy.\" She turns to you properly. \"Did anyone see you off this morning, Rowan?\"" },
+    { say: "jessica", text: "\"But you have let me talk, which is either manners or strategy.\" She turns to you properly. \"Did anyone see you off this morning, Mr. Vance?\"" },
     { choice: [
       { text: "\"My aunt. She runs a laundromat. Two weeks ago I was still folding sheets in it.\"", hint: "Honest", steps: [
         { say: "rowan", text: "\"My aunt. She runs a laundromat. Two weeks ago I was still folding sheets in it.\"" },
@@ -148,15 +155,15 @@ scene("ferry_jessica", {
 
     { label: "again" },
     { text: "She is exactly where you left her: upright beside the trolley, one hand on the smallest casket, the swallow charm catching the light at her throat." },
-    { when: (s)=>!!s.flags["chat_jessica_done"], say: "jessica", text: "\"Rowan. Again. I begin to think you cross decks habitually.\"" },
-    { when: (s)=>!s.flags["chat_jessica_done"], say: "jessica", text: "\"Rowan. Do sit.\"" },
+    { when: (s)=>!!s.flags["chat_jessica_done"], say: "jessica", text: (s) => (JSUR(s) ? "\"Mr. Vance. Again." : "\"Again.") + " I begin to think you cross decks habitually.\"" },
+    { when: (s)=>!s.flags["chat_jessica_done"], say: "jessica", text: (s) => JSUR(s) ? "\"Mr. Vance. Do sit.\"" : "\"Do sit.\"" },
     { time: 3 },
     { label: "menu" },
     { choice: [
       { text: "\"May I keep you company for a while? I'm not much of a talker, but I'd like to hear about your crossing.\"", when: (s)=>!s.flags["jessica_sat"], steps: [
         { say: "rowan", text: "\"May I keep you company for a while? I'm not much of a talker, but I'd like to hear about your crossing.\"" },
         { text: "For a few minutes the two of you watch the wake. She asks you real questions, and waits for the answers. It is an odd and pleasant feeling, like being held in warm light." },
-        { say: "jessica", text: "\"I don't chase, Rowan. It isn't pride. It's that I should like to know someone crossed the room on purpose.\"" },
+        { say: "jessica", text: (s) => "\"I don't chase" + JN(s) + ". It isn't pride. It's that I should like to know someone crossed the room on purpose.\"" },
         LEARN("jessica_want"),
         { say: "rowan", text: "\"This was on purpose.\"" },
         { say: "jessica", text: "\"Yes.\" She does not look at you when she says it. \"I had noticed.\"" },
@@ -167,7 +174,7 @@ scene("ferry_jessica", {
       { text: "\"I've a message from the rail. He says hello. Or that he said nothing. He left the choice to me.\"", hint: "From Ashton", when: (s)=>!!s.flags["ashton_sent_hello"] && !s.flags["jessica_got_hello"], steps: [
         { say: "rowan", text: "\"I've a message from the rail. He says hello. Or that he said nothing. He left the choice to me.\"" },
         { say: "jessica", text: "\"And you have delivered both, which is the only honest way to do it.\"" },
-        { text: "For the first time she glances, very briefly, towards the rail. Thirty feet away a rose is lowered an inch." },
+        { text: "For the first time she glances, very briefly, toward the rail. Thirty feet away a rose is lowered an inch." },
         { say: "jessica", text: "\"Tell him — no. Tell him nothing. He will make a great deal more of nothing than of anything I could say.\"" },
         { choice: [
           { text: "\"That's a little cruel.\"", steps: [
@@ -339,7 +346,7 @@ scene("chat_jessica", {
           ] },
           { text: "\"Then plan one for the island. I'll turn up.\"", hint: "Bold", steps: [
             { say: "rowan", text: "\"Then plan one for the island. I'll turn up.\"" },
-            { say: "jessica", text: "\"One does not *turn up*, Rowan. One is invited: a time, a place, a plan, in writing. And then one is punctual.\"" },
+            { say: "jessica", text: (s) => "\"One does not *turn up*" + JN(s) + ". One is invited: a time, a place, a plan, in writing. And then one is punctual.\"" },
             { say: "jessica", text: "\"But I shall consider the guest list open.\" It is the candle smile again, briefly. \"I am very rarely asked, you understand. It is a great waste. I am extremely good at it.\"" },
             LEARN("jessica_x_rarely_invited", "jessica_like_1", "jessica_like_8"),
             AFF("jessica", 1, "Asked to be invited")
@@ -382,12 +389,12 @@ scene("chat_jessica", {
       ] },
       { text: "\"I'll let you enjoy the crossing, Jessica.\"", when: ABOARD, steps: [
         { say: "rowan", text: "\"I'll let you enjoy the crossing, Jessica.\"" },
-        { say: "jessica", text: "\"Thank you, Rowan. It was a pleasure to be crossed to.\"" },
+        { say: "jessica", text: (s) => "\"Thank you" + JN(s) + ". It was a pleasure to be crossed to.\"" },
         { end: true }
       ] },
       { text: "\"I'll let you enjoy the evening, Jessica.\"", when: ASHORE, steps: [
         { say: "rowan", text: "\"I'll let you enjoy the evening, Jessica.\"" },
-        { say: "jessica", text: "\"Thank you, Rowan. It was a pleasure to be called on.\"" },
+        { say: "jessica", text: "\"Thank you, Mr. Vance. It was a pleasure to be called on.\"" },
         { end: true }
       ] }
     ] },
@@ -408,7 +415,7 @@ scene("deck_jessica", {
         { say: "rowan", text: "\"Three caskets of jewelry. Is the deck the same idea — everything you own, hung on one Hero?\"" },
         { say: "jessica", text: "\"How lovely.\" The most gracious tilt of the head. \"That was a considered guess. Dowry.\"" },
         LEARN("jessica_habit"),
-        { say: "jessica", text: "\"I out-spend people, Rowan. Willy takes five cards or a pile of gold, and all of it goes into jewelry for Boris.\"" },
+        { say: "jessica", text: (s) => "\"I out-spend people" + JN(s) + ". Willy takes five cards or a pile of gold, and all of it goes into jewelry for Boris.\"" },
         AFF("jessica", 3, "Read her deck")
       ] },
       { text: "\"What do you play, Jessica? I'd like to hear what a person with your taste builds.\"", steps: [
@@ -1649,9 +1656,9 @@ scene("isle_jessica", {
     { when: (s)=>!!s.flags["isle_jessica_done"], jump: "again" },
     { text: "The lawn by the Trial Domes is full of white-and-gold collars standing about in the heat, pretending not to listen to the loudspeaker on the nearest dome." },
     { text: "One person on it is sitting down. She has found the only folding chair on the island, and the smallest of three leather caskets is on her knee." },
-    { when: (s)=>!!s.flags["met_jessica"], say: "jessica", text: "\"Rowan. You have crossed a lawn. I had begun to wonder whether it was only decks.\"" },
+    { when: (s)=>!!s.flags["met_jessica"], say: "jessica", text: "\"Mr. Vance. You have crossed a lawn. I had begun to wonder whether it was only decks.\"" },
     { when: (s)=>!s.flags["met_jessica"], text: "Long golden curls under a small gold coronet, a swallow charm on a fine chain, rings on three fingers. She watches you cross the grass with the mild patience of somebody who has been approached a great deal." },
-    { when: (s)=>!s.flags["met_jessica"], say: "jessica", alias: "Girl with the caskets", text: "\"Mr Vance. You were read out on the Quad, and one does listen. Jessica Montclair. Spectral Tower, Auxiliary track. I am watching the upper years and disapproving of the loudspeaker.\"" },
+    { when: (s)=>!s.flags["met_jessica"], say: "jessica", alias: "Girl with the caskets", text: "\"Mr. Vance. You were read out on the Quad, and one does listen. Jessica Montclair. Spectral Tower, Auxiliary track. I am watching the upper years and disapproving of the loudspeaker.\"" },
     { when: (s)=>!s.flags["met_jessica"], ...LEARN("jessica_1") },
     { when: (s)=>!s.flags["met_jessica"], ...LEARN("jessica_x_spectral_tower", "jessica_x_commentary_track") },
     MET("jessica", "Jessica Montclair"),
@@ -1678,6 +1685,14 @@ scene("isle_jessica", {
         LEARN("jessica_like_1", "jessica_like_8"),
         AFF("jessica", 2, "Remembered to ask"),
         { flag: "jessica_game_promised" }
+      ] },
+      // Ashtons Wetteinsatz (chal_ashton, 46-isle-challenge.js: ashton_owed_word) einlösen (erledigt O-035); auch im again-Zweig und am Abend
+      { text: "\"Ashton asked me to tell you he played beautifully. In those words.\"", hint: "A lost bet", when: (s)=>!!s.flags["ashton_owed_word"] && !KNOWS(s, "jessica_x_ashton_watched"), steps: [
+        { say: "rowan", text: "\"Ashton asked me to tell you he played beautifully. In those words.\"" },
+        { say: "jessica", text: "\"Did he say 'beautifully'? Of course he did.\" She does not look toward the grass." },
+        { say: "jessica", text: "\"He plays beautifully until somebody is watching, Mr. Vance. Then he plays to be watched.\" A breath. \"You have paid his bet. You may tell him I received it.\"" },
+        LEARN("jessica_x_ashton_watched"),
+        AFF("jessica", 1, "Paid a debt to the letter")
       ] }
     ] },
     { when: (s)=>!!s.flags["jessica_plain"] || !!s.flags["jessica_cheesy"] || !!s.flags["jessica_ex_known"], say: "jessica", text: "\"They have given me the second floor and the volcano, as threatened. It is very large. So is the room. I have not yet decided about either.\"" },
@@ -1690,15 +1705,23 @@ scene("isle_jessica", {
     { when: (s)=>!!s.flags["jessica_ex_known"], say: "jessica", text: "\"He is nervous. He straightens his cuffs when he is nervous. Do not tell him that I know.\"" },
     { when: (s)=>!!s.flags["jessica_ex_known"], ...LEARN("ashton_x_cuffs_nervous") },
     { when: (s)=>!s.flags["placement_done"], say: "jessica", text: "\"They call all of us at half past one, every hall at once. Do not be late. It is the only thing they will not forgive.\"" },
-    { when: (s)=>!!s.flags["placement_done"], say: "jessica", text: "\"And yours is done, and you are upright. I shall not ask the result on a lawn. Tell me when there is somewhere to sit.\"" },
     { flag: "isle_jessica_done" },
     CHAL_ASK("jessica", "Leave her to the loudspeaker."),
     { time: 5 },
     { end: true },
     { label: "again" },
-    { say: "jessica", text: "\"Rowan. Five, now.\"" },
+    { say: "jessica", text: "\"Mr. Vance. Five, now.\"" },
     { text: "The loudspeaker shouts something. She raises one finger from the casket lid, by way of a tally, and puts it down again." },
     { say: "jessica", text: "\"Go and be somewhere cooler. I am quite content. I have a chair and a grievance.\"" },
+    { when: (s)=>!!s.flags["ashton_owed_word"] && !KNOWS(s, "jessica_x_ashton_watched"), choice: [
+      { text: "\"Ashton asked me to tell you he played beautifully. In those words.\"", steps: [
+        { say: "rowan", text: "\"Ashton asked me to tell you he played beautifully. In those words.\"" },
+        { say: "jessica", text: "\"Did he say 'beautifully'? Of course he did.\" The finger stays on the casket lid." },
+        { say: "jessica", text: "\"He plays beautifully until somebody is watching, Mr. Vance. Then he plays to be watched.\" A breath. \"You have paid his bet. You may tell him I received it.\"" },
+        LEARN("jessica_x_ashton_watched"),
+        AFF("jessica", 1, "Paid a debt to the letter") ] },
+      { text: "Leave Ashton's message for another time.", steps: [] }
+    ] },
     CHAL_ASK("jessica", "Leave her to the grievance."),
     { time: 2 }
   ]
@@ -1749,12 +1772,24 @@ scene("isle_ashton", {
         { say: "ashton", text: "\"…Which is precisely the fault you diagnosed on the boat. How tiresome of you to be right at a distance.\"" },
         AFF("ashton", 2, "Remembered the sentence"),
         NOTE("ashton", "Has written Jessica a sentence of eleven words with no rose in it, and has not yet said it.")
+      ] },
+      // Sein Gruß von der Reling (jessica_got_hello, chat_jessica oben): Jessica ließ „nothing“ ausrichten (erledigt O-034)
+      { text: "\"I gave Jessica your hello on the ferry. She said to tell you nothing.\"", hint: "From the ferry", when: (s)=>!!s.flags["jessica_got_hello"] && !KNOWS(s, "ashton_x_nothing_heard"), steps: [
+        { say: "rowan", text: "\"I gave Jessica your hello on the ferry. She said to tell you nothing.\"" },
+        { say: "ashton", text: "\"Nothing?\" The deck stops halfway through being squared. \"Then she heard it. Nothing is what she says when she has heard something.\"" },
+        { say: "ashton", text: "\"Thank you, Vance. You've no idea what you've just carried. Neither have I. I shall think about it all afternoon.\"" },
+        LEARN("ashton_x_nothing_heard"),
+        AFF("ashton", 1, "Brought back her nothing")
+      ] },
+      // Wetteinsatz eingelöst (isle_jessica: jessica_x_ashton_watched)
+      { text: "\"I told her you played beautifully. She says she received it.\"", hint: "Your bet", when: (s)=>KNOWS(s, "jessica_x_ashton_watched") && !KNOWS(s, "ashton_x_received"), steps: [
+        { say: "rowan", text: "\"I told her you played beautifully. She says she received it.\"" },
+        { say: "ashton", text: "\"Received it.\" He tries the words like a wine. \"Not 'liked'. Not 'believed'. Received.\" The rose is straightened again. \"I'll take it. It's more than I sent.\"" },
+        LEARN("ashton_x_received"),
+        AFF("ashton", 1, "Paid the bet in full")
       ] }
     ] },
     { when: (s)=>!s.flags["placement_done"], say: "ashton", text: "\"We all go in at half past one, don't we. A word of advice from a man who talks too much: look at the cards, not the faces. The faces will keep.\"" },
-    { when: (s)=>!!s.flags["placement_won"], say: "ashton", text: "\"I hear you won yours. Of course you did. I shall want it turn by turn, at supper time, with the hesitations left in.\"" },
-    { when: (s)=>!!s.flags["placement_done"] && !s.flags["placement_won"], say: "ashton", text: "\"I hear yours went against you. It will have been the room, not the cards. Rooms pass, Vance. I have lost in some excellent ones.\"" },
-    { when: (s)=>!!s.flags["placement_done"], ...TELL("ashton", "rowan_x_placement_record") },
     { say: "ashton", text: "\"Now go away, before I start performing for you instead of worrying properly. If I lose, I was unwell. If I win, do mention that you saw it.\"" },
     { flag: "isle_ashton_done" },
     CHAL_ASK("ashton", "Leave him to his line."),
@@ -1780,7 +1815,7 @@ scene("isle_victoria", {
     { when: (s)=>!s.flags["met_victoria"], ...LEARN("victoria_x_one_thing") },
     MET("victoria", "Victoria Capulet"),
     { text: "She turns it so that you can read it. A quick, round hand has written out the afternoon in ink: ROOM. BENCH (the one in the shade). LUNCH — I'll fetch you. BENCH again, if you like. 6:00 SUPPER. At the bottom, underlined: P. writes tomorrow's tonight." },
-    { say: "victoria", text: "\"My room-mate wrote it. Miss Lund. It says where I am at each hour until supper. At present it says that I am on a bench. I am on a bench. It is a very accurate card.\"" },
+    { say: "victoria", text: "\"My roommate wrote it. Miss Lund. It says where I am at each hour until supper. At present it says that I am on a bench. I am on a bench. It is a very accurate card.\"" },
     LEARN("victoria_5", "victoria_x_roommate_pippa"),
     { when: (s)=>!!s.flags["victoria_said_sister"], say: "victoria", text: "\"You will remember that the part after the pier was blank. It is not blank now.\"" },
     { choice: [
@@ -1791,7 +1826,7 @@ scene("isle_victoria", {
         LEARN("victoria_10"),
         FEEL("victoria", "pippa", 2, "Asked what she would like on her card"),
         AFF("victoria", 2, "Asked what she chose"),
-        NOTE("victoria", "Her room-mate writes her day on a card, and asked what she would like on it. She chose a bench in the shade.")
+        NOTE("victoria", "Her roommate writes her day on a card, and asked what she would like on it. She chose a bench in the shade.")
       ] },
       { text: "\"What happens when the card runs out?\"", steps: [
         { say: "rowan", text: "\"What happens when the card runs out?\"" },
@@ -1799,7 +1834,7 @@ scene("isle_victoria", {
         { say: "victoria", text: "\"I read that one first, and then I began at the top.\"" },
         LEARN("victoria_fear"),
         AFF("victoria", 1, "Asked the right worry"),
-        NOTE("victoria", "Her room-mate writes her day on a card. The best line on it is the one that promises tomorrow's.")
+        NOTE("victoria", "Her roommate writes her day on a card. The best line on it is the one that promises tomorrow's.")
       ] },
       { text: "\"Is it as good as the bench on the ferry?\"", hint: "From the ferry", when: (s)=>!!s.flags["isle_victoria_knew"], steps: [
         { say: "rowan", text: "\"Is it as good as the bench on the ferry?\"" },
@@ -1843,7 +1878,7 @@ scene("isle_cas", {
     MET("cas", "Caspian \"Cas\" Abernathy"),
     { say: "cas", text: "\"It's been a lively first day here on the Quad. We've had a trunk go down the Rare Hall steps unaccompanied, we've had a gentleman bow to the wrong statue, and the fountain, I'm told, is in the form of its life.\"" },
     { when: (s)=>!!s.flags["chat_cas_3"], say: "cas", text: "\"And an update for you: Okonjo, R. has been found. He was the catering. He has unpacked forty jars of spice and one shirt, and I have described every jar.\"" },
-    { when: (s)=>!s.flags["chat_cas_3"], say: "cas", text: "\"My room-mate, meanwhile, has unpacked forty jars of spice and one shirt. I've been describing it from the doorway. He has started holding the jars up to the light for me.\"" },
+    { when: (s)=>!s.flags["chat_cas_3"], say: "cas", text: "\"My roommate, meanwhile, has unpacked forty jars of spice and one shirt. I've been describing it from the doorway. He has started holding the jars up to the light for me.\"" },
     LEARN("rafa_3"),
     { choice: [
       { text: "\"And he doesn't mind? The describing?\"", steps: [
@@ -1854,7 +1889,7 @@ scene("isle_cas", {
         LEARN("cas_7"),
         FEEL("cas", "rafa", 1, "Said he did not mind the commentary"),
         AFF("cas", 2, "Asked how it really went"),
-        NOTE("cas", "Asked his room-mate, without the broadcast voice, whether he minded the commentary. He does not.")
+        NOTE("cas", "Asked his roommate, without the broadcast voice, whether he minded the commentary. He does not.")
       ] },
       { text: "\"Do you ever have to play one instead of calling it?\"", steps: [
         { say: "rowan", text: "\"Do you ever have to play one instead of calling it?\"" },

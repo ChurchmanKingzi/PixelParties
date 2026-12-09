@@ -440,7 +440,8 @@ TALK("proprietor", {
       P("\"The Academy pays this whole street to keep its first-years amused. Amusement, young man, is a full-time occupation.\" The loupe turns your way. \"When your hunt is over, I'll sell to you. Until then, I am merely charming.\"")]),
     // Kleidung (clothes.js): der Kleiderständer an der Tür und die Schale an der Kasse (Oberteile = unter der Uniformjacke)
     TOPIC("prop_rack", "Look at the clothes rack by the door.", [
-      P("\"Shirts nobody came back for. Hats from the same people. Spectacles from cleverer ones. Bags from people who decided to travel light. A different few on the rack each day; I rotate my regrets.\" The loupe takes in your red jacket. \"You'll be wanting things that go under the uniform, I expect. Each one has a story. The stories are free. The shirts are not.\""),
+      P("\"Shirts nobody came back for. Hats from the same people. Spectacles from cleverer ones. Bags from people who decided to travel light. A different few on the rack each day; I rotate my regrets.\""),
+      P("The loupe takes in your red jacket. \"You'll be wanting things that go under the uniform, I expect. Each one has a story. The stories are free. The shirts are not.\""),
       { choice: [
         WEAR("The faded denim shirt. (16 Smug Coins)", 16, "denim_shirt", "Denim shirt", [P("\"A guitarist's, once. He played on my step. I charged him for the noise. He paid in shirt.\"")]),
         WEAR("The cream rollneck. (20 Smug Coins)", 20, "rollneck", "Cream rollneck", [P("\"From a trawlerman who retired to somewhere dry. He left the sou'wester too. He said he never wanted to see weather again.\"")]),
@@ -699,13 +700,13 @@ TALK("bram", {
       B("\"Quiet is good for dough. And for people.\""),
       LEARN("bram_2", "bram_like_1"), UP("bram", "Kept the morning quiet with him")], { when: EARLY, noEcho: true, time: 10 }),
     TOPIC("bram_hedda", "\"Does a girl called Hedda come by? She knows a lot about birds.\"", [
-      B("\"Hedda.\" Something in his face warms. \"Comes at half six. Tells me about the birds on the roof. Rock pipits. Jackdaws.\""),
+      B("\"Hedda.\" Something in his face warms. \"Comes at six-thirty. Tells me about the birds on the roof. Rock pipits. Jackdaws.\""),
       B("\"I listen. Then she gets a roll.\""),
       LEARN("bram_3", "bram_like_2")]),
     TOPIC("bram_job", "\"The notice says you need a helper at half past four in the morning.\"", [
-      B("\"Yes. Half four. Every day.\" He looks at you, measuring. \"Students don't come. Students sleep.\""),
+      B("\"Yes. Four-thirty. Every day.\" He looks at you, measuring. \"Students don't come. Students sleep.\""),
       { choice: [
-        O("\"Half four's brutal. I'd be late.\"", [B("\"Then don't come.\" Not unkind. Just a fact, like the time."), LEARN("bram_dislike_3")]),
+        O("\"Four-thirty's brutal. I'd be late.\"", [B("\"Then don't come.\" Not unkind. Just a fact, like the time."), LEARN("bram_dislike_3")]),
         O("\"I'm up early anyway.\"", [B("\"Hm.\" He puts a ginger biscuit in your hand. \"Then you know the best hour.\""), LEARN("bram_like_3"), UP("bram", "An early riser, like him")])] }]),
     TOPIC("bram_bench", "\"Who's the extra loaf for? You've put one aside.\"", [
       N("One loaf, wrapped in a cloth, sits apart from the rest on the shelf. Every morning, the same."),

@@ -471,37 +471,56 @@
     else { const g = cv.getContext('2d'); for (let y = 0; y < 51 * k; y += 4) for (let x = 0; x < 76 * k; x += 4) { g.fillStyle = ((x + y) / 4) % 2 ? '#291f3d' : '#1a1a2e'; g.fillRect(x, y, 4, 4); } }
     return cv;
   };
-  io.revealCards = async (list) => { ensure(); await load(); for (const [n, k, r] of list) {
-    const t = toast('up', 'Card received', esc(n) + (r && r !== 'common' ? ' · ' + esc(LABEL[r] || r) : '') + (k > 1 ? ' ×' + k : ''));
+  // Eintrag [Name, Anzahl, Seltenheit, o]: o.head / o.body ersetzen Überschrift und Zeile („Card received“, Name), z. B. bei Tauschgeschäften
+  io.revealCards = async (list) => { ensure(); await load(); for (const [n, k, r, o] of list) {
+    const t = toast('up', (o && o.head) || 'Card received', (o && o.body != null) ? esc(o.body) : esc(n) + (r && r !== 'common' ? ' · ' + esc(LABEL[r] || r) : '') + (k > 1 ? ' ×' + k : ''));
     // Die Kartenbilder des Spiels gibt es nicht als Dateien: der Karten-Shim des HAUPTFENSTERS fängt `/cards/…`-Quellen ab und lässt die
     // Karte zeichnen. Ein <img> dieses iframes sieht den Shim nicht (eigener Prototyp) und bekäme nur einen 404 — darum das Bild mit dem
     // `Image` des Hauptfensters anfordern und das fertige Bild auf eine eigene Leinwand kopieren (der Blob im Shim-Cache kann später verfallen).
+    t.prepend(cardPic(n, r, 'height:128px;width:auto;flex:0 0 auto;border:3px solid var(--edge);image-rendering:pixelated'));
+    setTimeout(() => t.remove(), 7000);
+  } };
+  // Kartenbild als Element: erst das Motiv (artCanvas), dann die fertige Karte aus dem Hauptfenster (siehe oben). css: Stil des fertigen Bilds.
+  // Auch für Kartenwahlen (choose() in _tail.html, Optionen mit `card`).
+  const cardPic = (n, r, css) => {
     let url = null, P = null; try { if (window.parent && window.parent !== window && window.parent.cardImageUrl) { P = window.parent; url = P.cardImageUrl(n); if (url && P.ppRarityUrl) url = P.ppRarityUrl(url, r, true); } } catch (e) {}
-    const fallback = () => artCanvas(n, 2);
+    const ph = artCanvas(n, 2); ph.classList.add('cardpic-ph');   // Motiv in fester, ganzzahliger Größe, bis die Karte da ist
     if (url) {
-      const ph = fallback(); t.prepend(ph);
       const im = new P.Image();
       im.onload = () => {
         if (!im.naturalWidth) return;
-        const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+        const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.className = 'cardpic';
         const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0);
-        cv.style.cssText = 'height:128px;width:auto;flex:0 0 auto;border:3px solid var(--edge);image-rendering:pixelated';
-        ph.replaceWith(cv);
+        if (css) cv.style.cssText = css;
+        if (ph.isConnected) ph.replaceWith(cv); else ph._pp = cv;
       };
       im.src = url;
     }
-    else t.prepend(fallback());
-    setTimeout(() => t.remove(), 7000);
-  } };
+    return ph;
+  };
+  io.cardPic = (n, r) => { ensure(); return cardPic(n, r || 'common', ''); };
   // Läden: die Theke im Laden ist eine anklickbare Stelle auf der Karte (statt eines Knopfes unter der Textbox)
   const SHOP_COUNTER = { campus_store: [5, 7], card_shop: [3, 16] };
+  const COUNTER_PEOPLE = { card_shop: ['mika', 'dex'] };
+  // Person hinter der Theke: ein Figurenobjekt (Ortsobjekte wie in mapPeople, _tail.html), das jetzt gilt und auf der Ladenkarte steht
+  const counterPerson = (id, room) => {
+    const ids = COUNTER_PEOPLE[id]; if (!ids || typeof W === 'undefined' || typeof cmpCond !== 'function') return null;
+    for (const who of ids) for (const [lid, loc] of Object.entries(W.locations)) for (const o of (loc.objects || [])) {
+      if (o.sprite !== who || !Array.isArray(o.spot) || o.spot[0] !== room) continue;
+      try { if (cmpCond(S, o.when)) return Object.assign({}, o, { at: lid }); } catch (e) {}
+    }
+    return null;
+  };
   (window.ppSpotProviders = window.ppSpotProviders || []).push(() => {
     const out = [];
     for (const id of Object.keys(SHOPS)) {
       let room = null; try { room = CMAP && CMAP.inner ? CMAP.inner(id) : null; } catch (e) {}
       const at = SHOP_COUNTER[id]; if (!room || !at) continue;
-      out.push({ id: 'shop:' + id + (shopOpen(id) ? '' : ':closed'), label: shopOpen(id) ? 'Browse ' + SHOPS[id].name : SHOPS[id].name + ' (not selling yet)', map: room, tx: at[0], ty: at[1],
-        act: () => { if (shopOpen(id)) shop(id); else showPanel(SHOPS[id].name, SHUT[id] || '<p>Closed to you for now.</p>'); } });
+      // Verkauft der Laden (noch) nicht, spricht die Theke die Person dahinter an (Spielgestalter 8.12.2026: derselbe Dialog wie bei Mika,
+      // keine Info-Box): wer gerade dort steht (COUNTER_PEOPLE, in dieser Reihenfolge; auch Rallye-Figuren aus RL.npc). Sonst die Info-Box.
+      const who = shopOpen(id) ? null : counterPerson(id, room);
+      out.push({ id: 'shop:' + id + (shopOpen(id) ? '' : who ? ':talk' : ':closed'), label: shopOpen(id) ? 'Browse ' + SHOPS[id].name : who ? (who.label || SHOPS[id].name) : SHOPS[id].name + ' (not selling yet)', map: room, tx: at[0], ty: at[1],
+        act: () => { if (shopOpen(id)) { shop(id); return; } const w = counterPerson(id, room); if (w && typeof talkTo === 'function') { sfx('ui_prompt_open', .4); talkTo(w); return; } showPanel(SHOPS[id].name, SHUT[id] || '<p>Closed to you for now.</p>'); } });
     }
     return out;
   });

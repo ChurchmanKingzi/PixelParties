@@ -20,6 +20,14 @@ const WH = (cond, step) => Object.assign({}, step, { when: cond });
 const ME = (t) => ({ say: "rowan", text: t });
 const TO = (m) => ({ run: (s) => { if (s.minutes < m) s.minutes = m; } });
 const RICH = (s) => (s.coins || 0) >= 150;
+// Rowans eigener Abend (fnd.js): S.fnd.cur bleibt bis zum Heimweg stehen, S.fnd.history trägt record/top/dropped (O-029)
+const CUR26 = (s) => { const c = s.fnd && s.fnd.cur; return c && c.day === 26 && c.rec && c.results ? c : null; };
+const NIGHT = (s) => (((s.fnd && s.fnd.history) || []).find((h) => h.day === 26)) || null;
+const VSN = (won) => (s) => { const c = CUR26(s), r = c && c.results.find((x) => x.opp === "nathan"); return !!r && !!r.won === won; };
+// Nathans Siege (nur nach drei vollen Runden verlässlich; sonst -1 = Bibel-Fassung „I won one“)
+const NREC = (s) => { const c = CUR26(s), i = c ? c.seats.indexOf("nathan") : -1; return c && i >= 0 && c.r >= 3 ? c.rec[i] : -1; };
+const MINE = (k) => (s) => { const h = NIGHT(s); return !!h && k(h); };
+const WINS = (h) => parseInt(String(h.record || "0"), 10) || 0;
 
 W.events.push(
   { id: "fd_notice", scene: "fd_notice", at: "card_shop", when: (s) => s.day >= 12 && s.day < 26 && !s.flags.fd_notice },
@@ -93,7 +101,7 @@ scene("fd_eve_nathan", {
     ] }),
     WH((s) => !RICH(s), { choice: [
       { text: "\"I'm short.\"", steps: [ME("\"I'm short.\""), { say: "nathan", text: "\"Oh.\" Real disappointment, then immediately not. \"Then come watch from the rail, it's free. Somebody has to tell me which of my picks were bad. Not that they'll be bad.\"" }] },
-      { text: "\"I'll find it somehow.\"", steps: [ME("\"I'll find it somehow.\""), { say: "nathan", text: "\"That's the spirit. Sell a kidney. You've got two, I checked. ...That was a joke. Don't sell a kidney. Sell Tomi something.\"" }] }
+      { text: "\"I'll find it somehow.\"", steps: [ME("\"I'll find it somehow.\""), { flag: "fd_eve_find" }, { say: "nathan", text: "\"That's the spirit. Sell a kidney. You've got two, I checked. ...That was a joke. Don't sell a kidney. Sell Tomi something.\"" }] }
     ] }),
     { say: "nathan", text: "\"Six-thirty,\" he says again, and goes back to his fan of cards, and starts telling them about tomorrow, quietly, the way other people talk to dogs." },
     { time: 10 }
@@ -114,9 +122,11 @@ scene("fd_sign", {
     { say: "mika", text: "\"I'm the judge. If you have a question, raise your hand. If it's a dumb question, raise it higher. I'm sleepy and I'll need the help.\"" },
     { show: "nathan" },
     { say: "nathan", text: "\"THERE you are.\" Both arms over his head, from the far end of a table. \"I saved you a seat. Dex says I can't save seats. I saved it emotionally.\"" },
-    { text: "Around him, the rest of what Dex's bag will turn into your pod: [[inya|a girl with a bunny keychain]], already sitting, chin on her fist; [[tomi|a boy]] flipping through a binder of prices; [[kenji|a boy]] with headphones round his neck, who has not looked up." },
+    WH((s) => !!s.flags.fd_eve_find && RICH(s), { say: "nathan", text: "\"You FOUND it? You found it! I didn't ask how. I'm not asking how. Was it Tomi?\"" }),
+    WH((s) => !!s.flags.fd_eve_find && !RICH(s), { say: "nathan", text: "\"You didn't find it.\" Not a question. Then, fast: \"The rail's better anyway. You get to see everybody's mistakes. Mostly mine.\"" }),
+    { text: "Around him, the rest of what Dex's bag will turn into your pod: [[inya|a girl with a bunny keychain]], already sitting, chin on her fist; [[tomi|a boy]] flipping through a binder of prices; [[kenji|a boy with headphones round his neck]], who has not looked up." },
     { text: "And three people from town who look like they have been coming every Friday since before you were born: [[hob|an old fisherman with a glass eye]] and [[ola|a busker in patched overalls]]," },
-    { text: "and [[laszlo|a man in a waistcoat]] with a ring on every finger, shuffling a deck very fast." },
+    { text: "and [[laszlo|a man in a waistcoat with a ring on every finger]], shuffling a deck very fast." },
     WH(RICH, { think: "A hundred and fifty at the counter. Forty-eight cards I keep. Here goes." }),
     WH((s) => !RICH(s), { think: "A hundred and fifty. I don't have it. The rail it is, then." }),
     { time: 5 }
@@ -167,7 +177,15 @@ scene("fd_walk", {
     { text: "Nathan talks the whole way. His picks, in order, with commentary. Which ones were mistakes (none of them, he has decided). His brothers, all three, and what each of them would have drafted, and why each of them would have been wrong." },
     WH((s) => !!s.flags.fd_railed, { say: "nathan", text: "\"And you watched the whole thing! From the RAIL! Like a scout! Did you see the fisherman? Did you see what he did to me? He did it so NICELY.\"" }),
     WH((s) => !s.flags.fd_railed, { say: "nathan", text: "\"And the fisherman! Did you play the fisherman? He beat me so NICELY. He said 'good game, son' and I almost cried. He has a glass eye. I think the glass eye is the good one.\"" }),
-    { say: "nathan", text: "\"I won one. I know I said it was a title. It's not a title. It's a win, though. A real one, at a real table, in front of people.\" A big satisfied breath of sea air. \"In front of PEOPLE, Rowan.\"" },
+    WH(VSN(true), { say: "nathan", text: "\"And YOU beat me. Then you shook my hand like a dad at a bank. I'm going to remember that handshake forever.\"" }),
+    WH(VSN(false), { say: "nathan", text: "\"And I beat YOU. I want that on record. I want it on a plaque. A small plaque. Tasteful.\"" }),
+    WH(MINE((h) => h.top && !h.dropped), { say: "nathan", text: "\"And you WON the POD. I was IN the pod you won. That's basically half mine.\"" }),
+    WH(MINE((h) => !!h.dropped), { say: "nathan", text: "\"You left early. That's fine. That's a strategy. I'll tell my brothers it was a strategy.\"" }),
+    WH(MINE((h) => !h.dropped && WINS(h) === 0), { say: "nathan", text: "\"And zero and three is a record too. Ask the fisherman. He says everybody has one, and it's character.\"" }),
+    WH((s) => NREC(s) === 0, { say: "nathan", text: "\"I didn't win one. I know. But I PLAYED three. At a real table, in front of people.\" A big breath of sea air. \"In front of PEOPLE, Rowan.\"" }),
+    WH((s) => NREC(s) >= 2, { say: "nathan", text: "\"I won TWO. Two! I know I said it was a title. It's not a title. It's two wins, at a real table, in front of people.\" A big satisfied breath of sea air. \"In front of PEOPLE, Rowan.\"" }),
+    WH((s) => NREC(s) === 1 || NREC(s) < 0, { say: "nathan", text: "\"I won one. I know I said it was a title. It's not a title. It's a win, though. A real one, at a real table, in front of people.\" A big satisfied breath of sea air. \"In front of PEOPLE, Rowan.\"" }),
+    WH((s) => !!s.flags.team_pick, { say: "nathan", text: "\"And you're on the BATTLE TEAM. My roommate. I tell people. I tell people who didn't ask. I told the guard on the ferry dock, and he hadn't asked either.\"" }),
     { time: 15 },
     { bg: "main_street" },
     { text: "Up the avenue, past the closed shutters and the one café still open, the hill getting steeper. Nathan gets quieter as it gets steeper, which you have never seen happen before." },

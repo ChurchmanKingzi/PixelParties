@@ -106,9 +106,12 @@
 
   // Klick-Sound für JEDEN Knopf (Menüs, Panels, Speichern/Laden, Deck-Editor …): Wer keinen eigenen Sound spielt, bekommt einen.
   // Schließen/Zurück/Abbrechen klingen wie „cancel“, gesperrte Knöpfe nach „error“. Eigene Sounds (z. B. ui_prompt_open) gehen vor.
-  let lastSfx = 0;
-  const wrapSfx = () => { const orig = window.sfx; if (!orig || orig.__ppWrapped) return; const w = function () { lastSfx = performance.now(); return orig.apply(this, arguments); }; w.__ppWrapped = true; window.sfx = w; };
+  let lastSfx = 0, lastReal = 0;
+  const wrapSfx = () => { const orig = window.sfx; if (!orig || orig.__ppWrapped) return; const w = function (n) { lastSfx = performance.now(); if (!/^ui_/.test(String(n || ''))) lastReal = lastSfx; return orig.apply(this, arguments); }; w.__ppWrapped = true; window.sfx = w; };
   wrapSfx(); setTimeout(wrapSfx, 0);
+  // Zeitpunkt des letzten Klangs außer Bedien-Klicks (ui_*): foundToasts spielt beim Münzen-Ausgeben nur dann einen Klang, wenn kein
+  // eigener (z. B. Kauf im Laden) gerade klingt; der Klick beim Weiterblättern zählt nicht
+  window.ppLastSfx = () => lastReal;
   const CANCEL = /^\s*(✕|×|x|close|back|cancel|leave|no|not now|◀\s*back|◀\s*all people|done)\b/i;
   document.addEventListener('click', (e) => {
     const b = e.target && e.target.closest && e.target.closest('button, [role="button"]'); if (!b) return;

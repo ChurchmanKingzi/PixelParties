@@ -165,7 +165,7 @@
       for: ["pippa"], bible: "A photograph of HER, taken by you and printed",
       px: [".YYYYYYYYYYYYKK.", "YWWWWWWWWW11111K", "YW1YYYYYYYYYYYYK", "Y1YDDDDZzzZDHDW1", "YWYDUDZzFFzZUWYK", "YWYUDUzFfSFzuWYK", "YWYDDUzfKfKUzWYK", "YWYDUUzSfxSzuWYK", "YWYUuUZFxXFZuWYK", "YWYuUuUFSSFuuWYK", "YWYUU0pp0ppp0WYK", "K1W1W1W1W11111YK", "KW1W1W1W1W12111K", "KWYYYYYYYYYYY1YK", ".KKKKKKKKKKKKKK.", "................"] },
     g1_liquorice: { name: "Licorice Twists", text: "A bundle of black licorice twists tied with a red ribbon. You either love it or you are wrong.",
-      for: ["pippa"], bible: "Liquorice from the boutique", shop: "Maison Topdeck",
+      for: ["pippa"], bible: "Licorice from the boutique", shop: "Maison Topdeck",
       px: ["..ky4Ky4Ky4K....", "..k33K33K33K....", "..ky4Ky4Ky4K....", "..k33K33K33K....", "..ky4Ky4Ky4K....", ".rk33K33K33KK...", "rXRKXHXXXXKXXK..", "rXXXX0XXX0xXxK..", "rXrKx0xrxrK0xK..", ".KKy4Ky4Ky4KK...", "..K3kX34X33K....", "..Ky4XKXKy4K....", "..K33XK3XK34K...", "..Ky40K340KK....", "..K34KK34K......", "...KK..KK......."] },
     g1_lens_cloth: { name: "Embroidered Lens Cloth", text: "A soft lavender lens cloth with a tiny flower embroidered in one corner. Too pretty to wipe anything with.",
       for: ["pippa"], bible: "A lens cloth embroidered by Livvie",

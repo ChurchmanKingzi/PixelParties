@@ -147,6 +147,10 @@ const AL = (id) => (typeof DATA !== "undefined" && DATA.alias && DATA.alias[id])
 const T = (id, text, o) => Object.assign({ say: id, text, alias: AL(id) }, o || {});
 const ME = (text) => ({ say: "rowan", text });
 const ALL = (...f) => (s) => f.every(g => g(s));
+// Romance nach dem Mixer (42b-romance-route.js, 52b-mixer-dance.js): Route, abgelehnte Einladung, Kuss nach dem Date (O-049)
+const RROUTE = (id) => (s) => !!(STORY.romance && STORY.romance.route(s) === id);
+const RDECL = (id) => (s) => !!s.flags["romance_declined_" + id];
+const RKISS = (id) => (s) => !!s.flags["date_kiss_" + id];
 const NEW = (id) => (s) => !s.flags["met_" + id];
 const FULL = { freya: "Freya Nordlicht", hedda: "Hedda Njord", trixie: "Trixie Hollis", inya: "Inya Bell", livvie: "Livvie Thana", rana: "Rana",
   maisie: "Maisie Voltage", fiona: "Fiona Blackwood", leona: "Leona" };
@@ -165,6 +169,11 @@ const SEEN = (id, e) => "talk_" + id + "_" + e + "_seen";
 // Anfang: Ansicht, Wiederholung → „again“, Kennenlernen (wenn Rowan die Figur noch nicht kennt)
 const IN = (id, e) => [VIEW, { when: (s) => !!s.flags[SEEN(id, e)], jump: "again" }, T(id, INTRO[id], { when: NEW(id) }), MET(id, FULL[id])];
 const OUT = (id, e, t) => [{ flag: SEEN(id, e) }, { time: t || 5 }, { end: true }, { label: "again" }];
+// Ortsfassungen (talk_<id>_<stufe>@<lid>, 99-talk-route.js): wie IN, davor ein Satz, wo die Figur steht und was sie tut
+//   (known: Rowan kennt sie, stranger: Beschreibung ohne Namen); danach Kennenlernen wie in IN. Ende wie gewohnt mit OUT, nach „again“ eine Wiedersehenszeile.
+const HERE = (id, e, known, stranger) => [VIEW, { when: (s) => !!s.flags[SEEN(id, e)], jump: "again" },
+  { text: (s) => { const x = s.flags["met_" + id] ? known : stranger; return typeof x === "function" ? x(s) : x; } },
+  T(id, INTRO[id], { when: NEW(id) }), MET(id, FULL[id])];
 // Placements (Tag 1): gegen wen Rowan gespielt hat und wie es ausging (Runde 1 immer Rana; 2 und 3 nach placement_r2/_r3)
 const KEY = (id, s) => id === "rana" ? "placement_rana" : (s.vars || {})["placement_r2"] === id ? "placement_r2" : (s.vars || {})["placement_r3"] === id ? "placement_r3" : null;
 const WON = (id) => (s) => { const k = KEY(id, s); return !!k && (s.duels || {})[k] === "won"; };     // Rowan hat gewonnen
@@ -196,8 +205,8 @@ const UPS = [
   ["board", 2, 0, 2, 465, 1, null, () => "the board does its big clatter at quarter to eight, and all thirty-eight of us go up on it"],
   ["orient", 2, 465, 2, 540, 1, null, () => "orientation is at nine in the Lecture Hall"],
   ["tours", 2, 540, 2, 660, 1, null, () => "the campus tours go from the fountain at eleven, by dorm"],
-  ["orient2", 2, 660, 2, 900, 1, null, () => "the second half of orientation runs till about three"],
-  ["classes", 2, 900, 3, 520, 1, null, (s) => "first bell is at twenty to nine " + ON_(s, 3) + ", and the first class is at nine"],
+  ["orient2", 2, 660, 2, 840, 1, null, () => "the second half of orientation runs till about two"],
+  ["classes", 2, 840, 3, 520, 1, null, (s) => "first bell is at twenty to nine " + ON_(s, 3) + ", and the first class is at nine"],
   ["fair", 3, 520, 3, 870, 2, null, () => "the Club Fair opens on the Quad at half past two"],
   ["fairnow", 3, 870, 3, 1020, 2, null, () => "the sign-up sheets at the fair close at five"],
   ["bonfire", 3, 1020, 5, 1080, 2, null, (s) => "the Bonfire Mixer at the pit is " + ON_(s, 5, true) + ": wood at six, fire at a quarter to seven"],
@@ -252,6 +261,19 @@ const POOL = (id, lines) => [
 ];
 
 
+// Die Nacht an Freyas Tür (First Friday, Tag 12; 55-first-friday.js ff_walk/ff_door_fail): Freya, Hedda und Trixie reagieren je einmal
+// in den Tagen danach (Tag 13–16), im ersten week2-Gespräch, ob Grundfassung oder Wiedersehen (Sprungmarke „ffr“ statt Hauptteil bzw.
+// Zeilenvorrat; der Hauptteil bleibt fürs nächste Treffen offen). Ausgänge: ff_door_hedda (lover-Pfad, komisch, Variable ff_door_how:
+// boots/line/charm), ff_door_fail (peinlicher Fehltritt vor der Reihe), ff_kept_rule (Rowan hat ihre Regel gehalten). Flags ff_react_<id>.
+const FF_OUT = (s) => !!s.flags["ff_door_hedda"] || !!s.flags["ff_door_fail"] || !!s.flags["ff_kept_rule"];
+const FFR = (id) => (s) => s.day >= 13 && s.day <= 16 && FF_OUT(s) && !s.flags["ff_react_" + id];
+const FFX = (s) => !!s.flags["ff_door_fail"];
+const FFK = (s) => !!s.flags["ff_kept_rule"] && !s.flags["ff_door_hedda"] && !s.flags["ff_door_fail"];
+const FFHOW = (v) => (s) => (s.vars || {}).ff_door_how === v;
+const FFHOW0 = (s) => !(s.vars || {}).ff_door_how;
+const DAWNED = (s) => !!s.flags["ff_dawn_done"];
+const NOT_ = (f) => (s) => !f(s);
+
 // ════════ FREYA (Bungalow 2) ════════
 const FR_FERRY = (s) => !!(s.scenesDone || {})["ferry_freya"];
 const P_FREYA = [
@@ -262,7 +284,9 @@ const P_FREYA = [
   { when: (s) => s.minutes >= 1260, t: "\"Late. Go to bed or come and sit. Not both.\"" },
   { when: LADDER, t: (s) => "\"Number " + LADDER(s) + ". Twenty places either way, Vance. Pick somebody slow and play him before lunch.\"" },
   { when: (s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080, t: "\"The Battle Team trains in the Great Arena after three. I looked through the door. Nobody in there smiles until six.\"" },
-  { when: (s) => !!s.flags["met_hedda"] && s.minutes >= 1110 && s.minutes < 1320, t: "\"Hedda is usually in the laundry at this hour, arguing with the machines. The machines are losing.\"" }
+  { when: (s) => !!s.flags["met_hedda"] && s.minutes >= 1110 && s.minutes < 1320, t: "\"Hedda is usually in the laundry at this hour, arguing with the machines. The machines are losing.\"" },
+  // Rowan hat es beendet (freya_end, 41-freya-evenings.js): zwischen ihnen ist alles gut
+  { when: (s) => !!s.flags["freya_ended"], t: "\"Vance. Still friends, still fine, still far too hot.\" A level look. \"Two out of three. Here, that is a good day.\"" }
 ];
 scene("talk_freya_post_placement", {
   steps: [
@@ -353,7 +377,7 @@ scene("talk_freya_evening1", {
         ] } ] },
       { text: "\"Should you be drinking that on the first night?\"", steps: [
         ME("\"Should you be drinking that on the first night?\""),
-        T("freya", "\"Should you be asking?\" Level, and one degree cooler. \"I have a mother, Vance. She stayed at home. That is where I like her.\""),
+        T("freya", "\"Should you be asking?\" Level, and one degree cooler. \"I have a mother, Vance. She lives a long way from here. That is where I like her.\""),
         { text: "She drinks, rather pointedly, and looks at the porches instead of at you." },
         LEARN("freya_dislike_1"),
         AFF("freya", -1, "Moralized about her glass") ] },
@@ -414,6 +438,88 @@ scene("talk_freya_day2", {
     { label: "pre" },
     T("freya", "\"The board goes at quarter to eight. I'm going to stand at the back and watch everybody find their own name.\""),
     { time: 2 }
+  ]
+});
+
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt am Board auf dem Quad; an jedem anderen Ort des Tages ein eigenes Gespräch
+STORY.talkHome.freya_day2 = ["quad"];
+scene("talk_freya_day2@cafeteria", {
+  steps: [
+    ...HERE("freya", "day2@cafeteria",
+      "At the bungalow end of a long table in the Mess, Freya has pushed her tray aside and is reading, one finger keeping her place, while the noise of the whole island goes on around her like weather.",
+      "At the bungalow end of a long table in the Mess, a tall girl with an ice-blonde braid has pushed her tray aside and is reading, one finger keeping her place, while the noise goes on around her like weather."),
+    T("freya", "\"Vance. Sit, if you're sitting. I'm on a good chapter, and the fish was better than it needed to be.\""),
+    T("freya", "\"Free lunch. Half the table is working out what it cost somebody.\" A level look over the book. \"I prefer not to know what things cost. It spoils the taste.\""),
+    { choice: [
+      { text: "\"What are you reading?\"", steps: [
+        ME("\"What are you reading?\""),
+        T("freya", "\"A lighthouse keeper who doesn't speak to anybody for two hundred pages.\" Faintly amused. \"I'm enjoying him very much.\"") ] },
+      { text: "\"Come and sit at the noisy end. You look a bit on your own.\"", steps: [
+        ME("\"Come and sit at the noisy end. You look a bit on your own.\""),
+        T("freya", "\"I am on my own. On purpose.\" Level, not unkind. \"It's the only quiet I'll get between here and the porch.\""),
+        AFF("freya", -1, "Thought she looked lonely") ] },
+      { text: "Sit across from her and say nothing at all.", steps: [
+        { text: "You sit down opposite and eat the rest of your rice in silence. She turns two pages. Somewhere far down the hall a tray goes over." },
+        T("freya", "Without looking up: \"You can sit quietly. That's rarer than it should be, Vance.\""),
+        AFF("freya", 1, "Sat with her without talking"),
+        NOTE("freya", "Reads through lunch in the Mess and likes company that can keep quiet.") ] }
+    ] },
+    ...OUT("freya", "day2@cafeteria"),
+    T("freya", "\"Still the good chapter.\" She doesn't look up. \"Tavita will count us soon. He counts like a drum.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_freya_day2@gym", {
+  steps: [
+    ...HERE("freya", "day2@gym",
+      "In the shade of the gym wall Freya has found the one bench on the terrace and is lying full length along it, eyes closed, jacket still buttoned, as if the sun were a rumor she has decided not to believe.",
+      "In the shade of the gym wall a tall girl with an ice-blonde braid has found the one bench on the terrace and is lying full length along it, eyes closed, jacket still buttoned."),
+    T("freya", "\"I said if there was a bench on this tour I'd take it.\" Her eyes stay shut. \"There was. I have.\""),
+    T("freya", "\"Twenty seconds of plank on hot concrete, and the coach timed it as if it mattered.\" A pause. \"Where I'm from, we'd call that lying down.\""),
+    { choice: [
+      { text: "\"You should drink something. The nurse said water.\"", steps: [
+        ME("\"You should drink something. The nurse said water.\""),
+        T("freya", "\"The nurse said water, sunscreen, sleep.\" One eye opens. \"I've chosen sleep, Vance. I'm doing them in my own order.\""),
+        AFF("freya", -1, "Fussed over her in the heat") ] },
+      { text: "Sit on the end of the bench and keep a lookout for Tavita.", steps: [
+        { text: "She draws her boots up an inch to make room. That is all the invitation you get, and it seems to be plenty." },
+        T("freya", "\"Good. Wake me when he starts counting.\" A faint smile. \"Not when he starts thinking about counting.\""),
+        AFF("freya", 1, "Kept watch while she rested"),
+        NOTE("freya", "Took the one bench on the orientation tour and slept on it in the shade of the gym.") ] },
+      { text: "\"The Battle Team trains at three. Going to watch?\"", steps: [
+        ME("\"The Battle Team trains at three. Going to watch?\""),
+        T("freya", "\"Maybe. From the top row, where it's cool.\" A pause. \"I like watching people work hard. It's very restful.\"") ] }
+    ] },
+    ...OUT("freya", "day2@gym"),
+    T("freya", "\"Still lying down, Vance.\" Eyes closed. \"Greenhouse at twenty to. I heard.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_freya_day2@spa", {
+  steps: [
+    ...HERE("freya", "day2@spa",
+      "In the spa Freya is stretched out on the bench by the sauna door in a robe, her hair out of its braid and wet, a tin bucket of cold water standing at her feet.",
+      "In the spa a tall, pale girl is stretched out on the bench by the sauna door in a robe, her long blonde hair wet, a tin bucket of cold water standing at her feet."),
+    T("freya", "\"Vance.\" One eye opens. \"Three hours of tour. I've earned this, and I'm going to have all of it.\""),
+    T("freya", "\"Steam, then the bucket, then steam. It's the only sensible thing anybody has shown me today.\" The eye closes. \"Nobody showed me. I found it.\""),
+    { choice: [
+      { text: "\"Careful. Hot to cold like that can't be good for you.\"", steps: [
+        ME("\"Careful. Hot to cold like that can't be good for you.\""),
+        T("freya", "\"It's very good for me.\" Level. \"It's only bad for people who weren't raised on it.\""),
+        { text: "She tips the bucket over her own feet, deliberately, and does not so much as blink." },
+        AFF("freya", -1, "Worried she'd overdo the cold") ] },
+      { text: "\"Isn't the Battle Team training right now?\"", steps: [
+        ME("\"Isn't the Battle Team training right now?\""),
+        T("freya", "\"It is. In the Arena, in the heat, with a coach who times planks.\" Unbothered. \"Somebody should. It doesn't have to be me today.\"") ] },
+      { text: "Wait for her nod, then pour the bucket over her feet.", steps: [
+        { text: "She nods. You pour. She breathes out slowly, like a door being shut on a cold night." },
+        T("freya", "\"Good. You didn't ask if it was too cold.\" A level look. \"It's never too cold.\""),
+        AFF("freya", 2, "Poured the cold bucket for her"),
+        NOTE("freya", "Spends the afternoon after the tour at the spa: steam, then a bucket of cold water, then steam.") ] }
+    ] },
+    ...OUT("freya", "day2@spa"),
+    T("freya", "\"Steam, bucket, steam.\" Eyes closed. \"The bucket's free after me, Vance. Nobody else in here is brave enough.\""),
+    { time: 1 }
   ]
 });
 
@@ -645,9 +751,59 @@ scene("talk_freya_beach", {
   ]
 });
 
+// Folgezeilen zur Nacht an der Tür (FFR oben): neckt nach dem lover-Pfad, kühl nach ff_door_fail, „lighthouse“ nach ff_kept_rule
+const FFR_FREYA = [
+  { label: "ffr" },
+  { when: FFX, jump: "ffr_fail" },
+  { when: FFK, jump: "ffr_kept" },
+  { when: NOT_(DAWNED), say: "freya", text: "\"Vance.\" The faintest gleam. \"I hear I tried to carry you off and lost to a torch.\"" },
+  { when: FFHOW("boots"), say: "freya", text: "\"Hedda has the rota on the kettle now. Your name is under 'boots'.\" A level look, entirely pleased. \"I have added a column. It is not for boots.\"" },
+  { when: FFHOW("charm"), say: "freya", text: "\"I have read Hedda's minutes. Your charm got a four.\" She considers you. \"From Hedda, a four is very nearly a proposal. Don't let it go to your head.\"" },
+  { when: FFHOW("line"), say: "freya", text: "\"Hedda tells me you said I was magnificent. And that I said 'I know'.\" Not remotely embarrassed. \"I stand by it. Even asleep, I am well informed.\"" },
+  { when: FFHOW0, say: "freya", text: "\"Hedda has written the whole night up. Four pages. She has drawn the torch.\" Level, and delighted. \"It is a very good torch.\"" },
+  { choice: [
+    { text: "\"Same time next Friday?\"", steps: [
+      ME("\"Same time next Friday?\""),
+      T("freya", "\"Earlier.\" Level, and quite wicked. \"Before Hedda has the batteries in.\""),
+      AFF("freya", 1, "Asked for next Friday") ] },
+    { text: "\"I'm framing Hedda's rota.\"", steps: [
+      ME("\"I'm framing Hedda's rota.\""),
+      T("freya", "\"Do. Hang it over your bed, where I can check it.\"") ] }
+  ] },
+  { jump: "ffr_end" },
+  { label: "ffr_fail" },
+  { when: NOT_(DAWNED), say: "freya", text: "\"Hedda told me about my door. Trixie told me louder.\" Level, sober, without any heat at all. \"Never the first time when I am drunk, Vance. I have kept that since I was fifteen. I'd like to keep the streak.\"" },
+  Object.assign(LEARN("freya_x_the_rule"), { when: NOT_(DAWNED) }),
+  { when: NOT_(DAWNED), say: "freya", text: "\"Don't come up my path for a while.\"" },
+  { when: (s) => DAWNED(s) && !s.flags["ff_mended"], say: "freya", text: "\"Vance.\" Polite, level, and about two degrees above freezing. \"I said a while. It has not been a while.\"" },
+  { when: (s) => DAWNED(s) && !!s.flags["ff_mended"], say: "freya", text: "\"Vance.\" Level, and very slightly warmer than the sea. \"We are starting from the step. I meant it. Don't look so worried; it's a good step.\"" },
+  { choice: [
+    { text: "\"Understood.\"", steps: [
+      ME("\"Understood.\""),
+      T("freya", "\"Good.\" A short nod, and that is all.") ] },
+    { text: "Leave her be.", steps: [] }
+  ] },
+  { jump: "ffr_end" },
+  { label: "ffr_kept" },
+  { when: NOT_(DAWNED), say: "freya", text: "\"Trixie tells me you said 'rule' at my door. Out loud. To me.\" The faintest gleam. \"Sober me promised to be unbearable about it. Here I am.\"" },
+  T("freya", "\"You remembered my rule when I didn't. That makes you a lighthouse.\" A level look. \"Dmitri will have to share. I've told him. He took it badly, for Dmitri.\""),
+  { choice: [
+    { text: "\"Does the lighthouse get a drink?\"", steps: [
+      ME("\"Does the lighthouse get a drink?\""),
+      T("freya", "\"Water. Lighthouses run on water.\" A pause. \"And one aquavit on Fridays, at a respectful distance.\""),
+      AFF("freya", 1, "Took the lighthouse in good part") ] },
+    { text: "\"Dmitri can keep it.\"", steps: [
+      ME("\"Dmitri can keep it.\""),
+      T("freya", "\"No. He's had it long enough.\" Quite final, and quite pleased.") ] }
+  ] },
+  { label: "ffr_end" },
+  { flag: "ff_react_freya" },
+  { time: 3 }
+];
 scene("talk_freya_week2", {
   steps: [
     ...IN("freya", "week2"),
+    { when: FFR("freya"), jump: "ffr" },
     { when: (s) => s.day === 8 && s.minutes < 465, jump: "pre" },
     T("freya", "\"The weekly sheet had a pencil arrow by my name. Going the right way, for once.\""),
     LEARN("freya_x_week1_rise"),
@@ -680,11 +836,14 @@ scene("talk_freya_week2", {
         T("freya", "\"Like snow. Slowly, and then all at once.\" A shrug. \"The second-years are stronger than they look. The Tower ones are weaker than they dress.\"") ] }
     ] },
     ...OUT("freya", "week2"),
+    { when: FFR("freya"), jump: "ffr" },
     ...POOL("freya", P_FREYA),
     { end: true },
     { label: "pre" },
     T("freya", "\"The first printed sheet goes up at quarter to eight. I'll be there with a pencil.\""),
-    { time: 2 }
+    { time: 2 },
+    { end: true },
+    ...FFR_FREYA
   ]
 });
 
@@ -730,7 +889,9 @@ const P_HEDDA = [
   { when: (s) => !!s.flags["met_trixie"] && s.minutes >= 840 && s.minutes < 1140, t: "\"Trixie's usually in the greenhouse in the afternoons. If you can't see her, listen for the humming. Some of it is the bees.\"" },
   { when: AFTN, t: "\"It's hot. The gulls are standing in the shade of the boats. The gulls have more sense than the Tower, and I'm prepared to say so on a banner.\"" },
   { when: (s) => s.minutes >= 1110 && s.minutes < 1320, t: "\"Laundry. The second machine eats socks. I've drafted a motion. It's a sock motion.\"" },
-  "\"The Battle Team has no sign-up sheet. A team that picks its own members with no posted criteria? I have QUESTIONS. Nobody will take them.\""
+  "\"The Battle Team has no sign-up sheet. A team that picks its own members with no posted criteria? I have QUESTIONS. Nobody will take them.\"",
+  // Eberhart (Bibel plot.ENTITIES.hookup_haunting; OPEN O-046): Komödie, Verfahren statt Gefühl, erst wenn Rowan es gesehen hat
+  { when: (s) => KNOWS(s, "eberhart_x_smitten_hedda"), t: "\"That boy from Rare Hall with the scar has carried four of my crates this week. Nobody asked him. I've asked him to put it in writing.\" A pause. \"He did. It rhymes.\"" }
 ];
 // Rowan hat Heddas Satz gleich nach Runde 3 schon gehört (pl3_opp, 47-placement-afternoon.js)
 const HE_R3SEEN = (s) => (s.vars || {})["placement_r3"] === "hedda" && !!(s.scenesDone || {})["pl3_opp"];
@@ -739,6 +900,8 @@ scene("talk_hedda_post_placement", {
     ...IN("hedda", "post_placement"),
     { text: "By the path to the clock tower Hedda has found a lamppost, a roll of tape and a sheet of card: ABOLISH ROUND THREE · IT IS DECIDED BY THEN ANYWAY · 3 SIGNATURES." },
     LEARN("hedda_4"),
+    // Verlorene Wette auf der Veranda (chal_hedda, 46-isle-challenge.js: hedda_bet_lost): kein Fragen bis zum Abendessen (O-035)
+    { when: (s) => !!s.flags.hedda_bet_lost && !s.flags.hedda_signed, say: "hedda", text: "\"I'm not asking you to sign anything. I said until supper.\" She smooths the tape very hard. \"I'm just standing next to a petition, near you. That's allowed.\"" },
     { when: ALL(WON("hedda"), (s) => KEY("hedda", s) === "placement_r2"), say: "hedda", text: "\"You beat me in round two. I'm not upset. I've drafted a motion.\"" },
     { when: ALL(LOST("hedda"), (s) => KEY("hedda", s) === "placement_r2"), say: "hedda", text: "\"I beat you! Round two! The forest DEFENDED itself!\" Then, quieter: \"Sorry. I'm still a bit loud about it.\"" },
     { when: ALL(WON("hedda"), (s) => KEY("hedda", s) === "placement_r3", (s) => !HE_R3SEEN(s)), say: "hedda", text: "\"The Pre-Winners' Final. You won it. It turns out it was the Not-Winners' Final, which is exactly my point.\"" },
@@ -810,6 +973,7 @@ scene("talk_hedda_evening1", {
     { text: "Hedda kneels on the porch boards of bungalow two, painting a banner by the light from the window: COMMONS LANE, NOT THE DRAIN." },
     LEARN("hedda_3"),
     T("hedda", "\"Fine. The rice was good. I'm on record.\" She dips the brush. \"I said 'mostly' about the stew and Mama laughed at me. She laughed WITH me. I've decided she laughed with me.\""),
+    { when: (s) => !!s.flags.hedda_bet_lost && !s.flags.hedda_signed, say: "hedda", text: "\"And it's after supper.\" She does not look up from the brush. \"I said until supper. I keep my word. My word has just run out. Sign it when you've read it.\"" },
     { when: (s) => !!s.flags["told_row_laundromat"], say: "hedda", text: "\"And you fold sheets. That's honest work. I put you down as a reasonable person. In pencil.\"" },
     { when: (s) => !!s.flags["row_knows_handle"], say: "hedda", text: "\"And you're famous, apparently. Tomi dropped his pencil. I've never heard of you, which I think is healthy.\"" },
     { choice: [
@@ -911,6 +1075,142 @@ scene("talk_hedda_day2", {
   ]
 });
 
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt am Board auf dem Quad; an jedem anderen Ort des Tages ein eigenes Gespräch
+STORY.talkHome.hedda_day2 = ["quad"];
+scene("talk_hedda_day2@commons_shore", {
+  steps: [
+    ...HERE("hedda", "day2@commons_shore",
+      "Down on the beach behind the row Hedda stands at the waterline with a notebook in one hand and a pencil in her teeth, counting gulls under her breath.",
+      "Down on the beach behind the row a tiny girl with green hair and a crown of wildflowers stands at the waterline with a notebook in one hand and a pencil in her teeth, counting gulls under her breath."),
+    T("hedda", "\"Thirty-eight, thirty-nine —\" The pencil comes out of her teeth. \"Don't TALK. Numbers are fragile at this hour.\""),
+    T("hedda", "\"Second count. The first one said forty-one. One count is an anecdote. Two counts is the start of a baseline.\""),
+    T("hedda", "\"Forty.\" She writes it down and frowns at it. \"One has gone somewhere. I'll find out where.\""),
+    { choice: [
+      { text: "\"Want me to get them up in the air? They'd be easier to count flying.\"", steps: [
+        ME("\"Want me to get them up in the air? They'd be easier to count flying.\""),
+        T("hedda", "\"NO.\" Then, much quieter: \"They're resting. Some of them flew all night. You don't wake something up just to count it.\""),
+        AFF("hedda", -1, "Offered to scare the gulls up") ] },
+      { text: "Take the rocks and count the gulls there for her.", steps: [
+        { text: "You take the rocks; she keeps the sand. You get nine. She checks it against her own tally and nods once, as if signing something." },
+        T("hedda", "\"Nine. Agreed.\" A sideways look. \"You count properly. Most people only count the ones they like.\""),
+        AFF("hedda", 2, "Counted the gulls on the rocks with her"),
+        NOTE("hedda", "Counted the gulls twice on her first morning: one count is an anecdote, two is the start of a baseline.") ] },
+      { text: "\"What happens if the number goes down?\"", steps: [
+        ME("\"What happens if the number goes down?\""),
+        T("hedda", "\"Then I find out why.\" The volume drops away entirely. \"And then I make somebody fix it. That's the part I'm good at.\"") ] }
+    ] },
+    ...OUT("hedda", "day2@commons_shore"),
+    T("hedda", "\"Forty. Still forty.\" Without looking up. \"The board's at quarter to eight. Don't make me lose count.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_hedda_day2@cafeteria", {
+  steps: [
+    ...HERE("hedda", "day2@cafeteria",
+      "Hedda is working her way down the long tables of the Mess with a clipboard, sheet by sheet, collar by collar, and the blue and white ends of the hall have started to look nervous.",
+      "A tiny girl with green hair and a crown of wildflowers is working her way down the long tables of the Mess with a clipboard, collar by collar, and the blue and white ends of the hall have started to look nervous."),
+    T("hedda", "\"Seating by collar. Gray by the doors, blue in the middle, white on the RAISED end. A raised end! In a dining hall!\""),
+    T("hedda", "\"It's unofficial, Freya says. Unofficial is the worst kind. Nobody wrote it down, so nobody can cross it out.\""),
+    T("hedda", "\"I'm going up to the white end next.\" She settles the megaphone strap on her shoulder. \"I won't need this. I'm bringing it.\""),
+    { choice: [
+      { text: "\"I'll walk up to the white end with you.\"", steps: [
+        ME("\"I'll walk up to the white end with you.\""),
+        T("hedda", "She looks at you sideways, then nods once. \"Stand slightly behind me and look reasonable. You've got a reasonable face. It's very useful.\""),
+        AFF("hedda", 2, "Walked her petition up to the white end"),
+        NOTE("hedda", "Took her petition against seating by collar table by table through the Mess at orientation lunch, right up to the white end.") ] },
+      { text: "\"How many names do you need?\"", steps: [
+        ME("\"How many names do you need?\""),
+        T("hedda", "\"There's no number. The council wants 'broad support'.\" A dark look. \"I've asked them to define broad. They've asked me to stop asking.\"") ] },
+      { text: "\"Maybe people just like sitting with their friends?\"", steps: [
+        ME("\"Maybe people just like sitting with their friends?\""),
+        T("hedda", "\"Then they can sit with their friends at ANY table.\" She studies you like a draft amendment. \"That's a good argument. For the other side. Don't make it again near me.\""),
+        AFF("hedda", -1, "Argued the other side of her petition") ] }
+    ] },
+    ...OUT("hedda", "day2@cafeteria"),
+    T("hedda", "\"One from the blue middle!\" She waves the clipboard. \"Progress goes a table at a time.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_hedda_day2@gym", {
+  steps: [
+    ...HERE("hedda", "day2@gym",
+      "In the shade by the gym Hedda is measuring the terrace steps with a folding rule and writing the numbers on the back of a seed packet.",
+      "In the shade by the gym a tiny girl with green hair and a crown of wildflowers is measuring the terrace steps with a folding rule and writing the numbers on the back of a seed packet."),
+    T("hedda", "\"Four steps up to the gym. Three to the pool. Two to the infirmary porch. Not one ramp. Not ONE.\""),
+    T("hedda", "\"And our lane rope is on the outside, next to the sea. I'm not saying it's a pattern. I'm saying I've started a page called PATTERNS.\""),
+    { choice: [
+      { text: "\"Who gets the page?\"", steps: [
+        ME("\"Who gets the page?\""),
+        T("hedda", "\"The Student Council, first. Then whoever's above them.\" A pause. \"There's always somebody above them. It's the only thing I'm sure of so far.\"") ] },
+      { text: "\"Do you ever take a day off?\"", steps: [
+        ME("\"Do you ever take a day off?\""),
+        T("hedda", "\"This IS the day off. Classes start tomorrow.\" She snaps the rule shut. \"A day off is when you do the things nobody pays you for. I thought everybody knew that.\""),
+        AFF("hedda", -1, "Suggested she take a day off") ] },
+      { text: "Hold the other end of the rule for her.", steps: [
+        { text: "You hold it against the next step. She reads it off twice and writes it once, very neatly." },
+        T("hedda", "\"Seven inches. A wheelchair can't do seven inches.\" Then, much quieter: \"Thank you. It's quicker with two.\""),
+        AFF("hedda", 1, "Held the rule for her"),
+        NOTE("hedda", "Measured every step on the south terrace during the orientation tour: not one ramp.") ] }
+    ] },
+    ...OUT("hedda", "day2@gym"),
+    T("hedda", "\"Seven inches!\" To nobody in particular. \"Greenhouse at twenty to. I'm measuring its door as well.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_hedda_day2@job_board", {
+  steps: [
+    ...HERE("hedda", "day2@job_board",
+      "At the Job Board Hedda is pinning a petition over the top of her own earlier petition, after first moving somebody's lost-cat notice, very carefully, to the top corner.",
+      "At the Job Board a tiny girl with green hair and a crown of wildflowers is pinning a petition over another petition, after first moving somebody's lost-cat notice, very carefully, to the top corner."),
+    T("hedda", "\"Somebody took my petition down at lunch. So I've put it back up. Twice the size.\" She steps back to admire it. \"That's how a dialogue works.\""),
+    T("hedda", "The volume drops away. \"The cat's still lost, though. Gray tabby, white socks. I'm keeping her on top. Nobody moves the cat.\""),
+    { choice: [
+      { text: "\"Who took it down?\"", steps: [
+        ME("\"Who took it down?\""),
+        T("hedda", "\"Unknown. I've got a list of suspects. It's long. Everybody's on it except me and the cat.\"") ] },
+      { text: "\"I'll keep an eye out for the cat.\"", steps: [
+        ME("\"I'll keep an eye out for the cat.\""),
+        T("hedda", "\"Would you?\" Very young, very quick. \"White socks. She'll be somewhere shady. Cats know about heat.\""),
+        AFF("hedda", 2, "Promised to look out for the lost cat"),
+        NOTE("hedda", "Moves lost-pet notices to the top of the Job Board, above her own petitions.") ] },
+      { text: "\"Maybe pin it beside the job slips instead of over them? People need those.\"", steps: [
+        ME("\"Maybe pin it beside the job slips instead of over them? People need those.\""),
+        { text: "She looks at the slips, then at you, then moves the petition two inches to the left with very bad grace." },
+        T("hedda", "\"There. Livelihoods.\" She is clearly not happy about livelihoods. \"Happy?\""),
+        AFF("hedda", -1, "Asked her to move her petition off the job slips") ] }
+    ] },
+    ...OUT("hedda", "day2@job_board"),
+    T("hedda", "\"Still up!\" She taps the petition. \"Forty minutes. That's a record. I'm writing it down.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_hedda_day2@commons_laundry", {
+  steps: [
+    ...HERE("hedda", "day2@commons_laundry",
+      "In the Commons laundry Hedda stands in front of the second washing machine with her arms folded, as if waiting for it to confess.",
+      "In the Commons laundry a tiny girl with green hair and a crown of wildflowers stands in front of the second washing machine with her arms folded, as if waiting for it to confess."),
+    T("hedda", "\"It ate a sock. Trixie's. Yellow, with a bee on it.\" She raps on the drum. \"It knows what it did.\""),
+    T("hedda", "\"First day of the rota, and three people have already gone out of turn. I'm writing the turns in pen now. Pencil is an invitation.\""),
+    { choice: [
+      { text: "\"It's only a sock, Hedda.\"", steps: [
+        ME("\"It's only a sock, Hedda.\""),
+        T("hedda", "\"It's only a sock TODAY. Tomorrow it's a shirt. Then it's a policy.\" Then, a little less loudly: \"And it was Trixie's favorite.\""),
+        AFF("hedda", -1, "Said it was only a sock") ] },
+      { text: "Get down on the floor and fish behind the drum.", steps: [
+        { text: "You lie on the cool tiles and reach into the gap behind the drum. Lint, a coin, and something soft. You pull out a yellow sock with a bee on it." },
+        T("hedda", "She holds it up like a verdict. \"EVIDENCE.\" Then, folding it very gently: \"She'll be so pleased.\""),
+        AFF("hedda", 2, "Rescued Trixie's sock from the machine"),
+        NOTE("hedda", "Waged war on the second washing machine in the Commons laundry over one of Trixie's socks.") ] },
+      { text: "\"Have you looked behind the drum?\"", steps: [
+        ME("\"Have you looked behind the drum?\""),
+        T("hedda", "\"Twice. With a flashlight. There's a gap at the back, and everything that goes in there is gone forever.\" Darkly. \"Like a council budget.\"") ] }
+    ] },
+    ...OUT("hedda", "day2@commons_laundry"),
+    T("hedda", "\"One sock in, one sock out.\" She has chalked it on the machine. \"It's been warned.\""),
+    { time: 1 }
+  ]
+});
+
 scene("talk_hedda_classes", {
   steps: [
     ...IN("hedda", "classes"),
@@ -1004,7 +1304,7 @@ scene("talk_hedda_bonfire", {
   steps: [
     ...IN("hedda", "bonfire"),
     { when: AT_FIRE, text: "Hedda stands guard over the far grill with a pair of tongs she has no intention of handing to anybody." },
-    { when: AT_FIRE, say: "hedda", text: "\"Corn, peppers, courgettes. This is the clean grill. It is the most popular grill at this fire, and nobody will admit it.\"" },
+    { when: AT_FIRE, say: "hedda", text: "\"Corn, peppers, zucchini. This is the clean grill. It is the most popular grill at this fire, and nobody will admit it.\"" },
     Object.assign(LEARN("hedda_x_clean_grill"), { when: AT_FIRE }),
     { when: (s) => !AT_FIRE(s) && !DAY6AM(s), say: "hedda", text: "\"The bonfire. The clean grill held. Nobody put a sausage on it. I watched it for three hours.\" She considers. \"Tonight was good. I'm allowed to say that.\"" },
     { when: DAY6AM, say: "hedda", text: "\"The clean grill held. Nobody put a sausage on it. I watched it for three hours.\"" },
@@ -1152,9 +1452,54 @@ scene("talk_hedda_beach", {
   ]
 });
 
+// Folgezeilen zur Nacht an der Tür (FFR oben): Protokoll nach dem lover-Pfad, höflich-kühl nach ff_door_fail, Liste nach ff_kept_rule
+const FFR_HEDDA = [
+  { label: "ffr" },
+  { when: FFX, jump: "ffr_fail" },
+  { when: FFK, jump: "ffr_kept" },
+  { when: FFHOW("charm"), say: "hedda", text: "\"Your attempt is in the notebook. Six minutes past one, doorway, four out of ten.\" She doesn't look up. \"Trixie wanted to give it a seven. Trixie isn't on the panel.\"" },
+  { when: FFHOW("boots"), say: "hedda", text: "\"Boots: you. Water: Trixie. Torch: me.\" She taps the notebook. \"The rota held. Things that hold go in the minutes. You're in the minutes.\"" },
+  { when: FFHOW("line"), say: "hedda", text: "\"I told her. 'You were magnificent.' Word for word.\" Flat as the minutes. \"She made me say it twice. I am not saying it a third time.\"" },
+  { when: FFHOW0, say: "hedda", text: "\"Friday. One door, one torch, one Freya asleep standing up.\" She writes it down. \"I've never seen anybody do that. I counted it twice.\"" },
+  T("hedda", "\"She's signed the new rota. Not after one, not across my doorway.\" A pause. \"First petition of mine she's ever read before signing.\""),
+  { choice: [
+    { text: "\"Put me down for boots again.\"", steps: [
+      ME("\"Put me down for boots again.\""),
+      T("hedda", "\"There's a waiting list.\" A pause, and she writes something down. \"You're at the top of it. Don't tell anybody.\""),
+      AFF("hedda", 1, "Volunteered for the rota") ] },
+    { text: "\"Do I get a second go at the charm?\"", when: FFHOW("charm"), steps: [
+      ME("\"Do I get a second go at the charm?\""),
+      T("hedda", "\"Appeals go in writing.\" Not a flicker. \"I'll give it a five if the spelling's good.\"") ] },
+    { text: "Leave it in the minutes.", steps: [] }
+  ] },
+  { jump: "ffr_end" },
+  { label: "ffr_fail" },
+  T("hedda", "\"Vance.\" Not unfriendly. Not friendly either. \"Thirty-four gulls this morning. None of them tried to follow anybody home.\""),
+  { choice: [
+    { text: "\"I'm sorry about Friday. It was stupid.\"", steps: [
+      ME("\"I'm sorry about Friday. It was stupid.\""),
+      T("hedda", "\"It was.\" A tick in the notebook. \"Noted. Stupid is fixable. I've got a form for it.\""),
+      AFF("hedda", 1, "Called Friday stupid, without a speech"),
+      FEEL("hedda", "rowan", 1, "Called Friday stupid, without a speech") ] },
+    { text: "\"She did ask me in, Hedda.\"", steps: [
+      ME("\"She did ask me in, Hedda.\""),
+      T("hedda", "\"She also told the porch rail she loved it. It's still a porch rail.\" Flat. \"Next question.\""),
+      AFF("hedda", -1, "Explained Friday away") ] },
+    { text: "Leave her to the gulls.", steps: [] }
+  ] },
+  { jump: "ffr_end" },
+  { label: "ffr_kept" },
+  T("hedda", "\"Freya told me at breakfast. Twice. Once for each of us.\" She writes something down, carefully. \"You said 'rule' at the door. I've put you on the list of reasonable adults.\""),
+  T("hedda", "\"Provisionally. It's a short list. Mama's on it under protest.\""),
+  AFF("hedda", 1, "Kept Freya's rule for her"),
+  { label: "ffr_end" },
+  { flag: "ff_react_hedda" },
+  { time: 3 }
+];
 scene("talk_hedda_week2", {
   steps: [
     ...IN("hedda", "week2"),
+    { when: FFR("hedda"), jump: "ffr" },
     { when: (s) => s.day === 8 && s.minutes < 465, jump: "pre" },
     T("hedda", "\"The sheet's out. I'm up four places and down three. That's a net of one, which is a trend.\""),
     LEARN("hedda_x_week1"),
@@ -1180,11 +1525,14 @@ scene("talk_hedda_week2", {
         T("hedda", "\"It is if you're the one trending.\"") ] }
     ] },
     ...OUT("hedda", "week2"),
+    { when: FFR("hedda"), jump: "ffr" },
     ...POOL("hedda", P_HEDDA),
     { end: true },
     { label: "pre" },
     T("hedda", "\"The sheet goes up at quarter to eight. I'll be there from seven. Somebody has to hold the pencil.\""),
-    { time: 2 }
+    { time: 2 },
+    { end: true },
+    ...FFR_HEDDA
   ]
 });
 
@@ -1275,7 +1623,7 @@ scene("talk_trixie_post_placement", {
         { choice: [
           { text: "\"Tell me about the moths.\"", steps: [
             ME("\"Tell me about the moths.\""),
-            T("trixie", "\"They go towards the brightest thing, every time, even when it's a bad idea. So their cards get stronger the more light there is.\" She beams. \"And weaker in the dark. That's fair, isn't it? Everybody's weaker in the dark.\""),
+            T("trixie", "\"They go toward the brightest thing, every time, even when it's a bad idea. So their cards get stronger the more light there is.\" She beams. \"And weaker in the dark. That's fair, isn't it? Everybody's weaker in the dark.\""),
             LEARN("trixie_like_5"),
             AFF("trixie", 1, "Asked about the insect families") ] },
           { text: "\"Forty-one is a lot.\"", steps: [
@@ -1419,6 +1767,144 @@ scene("talk_trixie_day2", {
   ]
 });
 
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt am Board auf dem Quad; an jedem anderen Ort des Tages ein eigenes Gespräch
+STORY.talkHome.trixie_day2 = ["quad"];
+scene("talk_trixie_day2@infirmary", {
+  steps: [
+    ...HERE("trixie", "day2@infirmary",
+      "By the path to the infirmary Trixie is crouched in the hedge, very still, her nose a hand's width from the wooden bench, talking to something underneath it.",
+      "By the path to the infirmary a girl in a striped shirt with honey-blonde bunches is crouched in the hedge, very still, her nose a hand's width from the wooden bench, talking to something underneath it."),
+    T("trixie", "\"Shh — not you. Well, you as well. Good morning!\" Then, under the bench: \"Not you, you're still asleep.\""),
+    T("trixie", "\"There's a nest under here! Ground bees, the ones that each dig their own burrow. Dozens of tiny front doors in a row, like the bungalows.\""),
+    T("trixie", "\"The nurse came out with her tea and said 'Oh, them.' She's known all along!\" Delighted. \"She just steps round them.\""),
+    T("trixie", "\"I'll look at the board on my way to the hall. My name won't fly off.\"", { when: (s) => s.minutes >= 465 }),
+    { choice: [
+      { text: "\"Should we tell somebody? Somebody might sit on them.\"", steps: [
+        ME("\"Should we tell somebody? Somebody might sit on them.\""),
+        T("trixie", "\"…Oh.\" Her face falls a little, then she rallies. \"If we tell, somebody'll move them. Moving's the worst thing you can do to a burrow bee.\" Quietly: \"Let's not. Please.\""),
+        AFF("trixie", -1, "Wanted to report the bees") ] },
+      { text: "Crouch down beside her, slowly.", steps: [
+        { text: "You fold down into the hedge as slowly as you can. A small brown bee lands on the bench, looks at you both, and walks in at her own front door." },
+        T("trixie", "\"She LIKES you,\" Trixie whispers. \"That was a proper look.\""),
+        AFF("trixie", 2, "Crouched by the bee burrows with her"),
+        NOTE("trixie", "Found a row of ground-bee burrows under the bench by the infirmary path on her first morning.") ] },
+      { text: "\"Do they sting?\"", steps: [
+        ME("\"Do they sting?\""),
+        T("trixie", "\"Hardly ever. The girls can, but they'd rather not. It's a lot of bother for a bee.\" She thinks. \"Like shouting, for people.\"") ] }
+    ] },
+    ...OUT("trixie", "day2@infirmary"),
+    T("trixie", "\"Shh!\" A finger to her lips, then a wave. \"Another one's just gone in. That's eleven front doors with somebody home.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_trixie_day2@cafeteria", {
+  steps: [
+    ...HERE("trixie", "day2@cafeteria",
+      "In the Mess Trixie has two puddings in front of her and is eating neither, because a small green beetle has walked onto the rim of the second bowl and she is waiting politely for him to finish.",
+      "In the Mess a girl in a striped shirt with honey-blonde bunches has two puddings in front of her and is eating neither, because a small green beetle has walked onto the rim of one bowl."),
+    T("trixie", "\"He came in with the salad! I'm not going to rush him. You can't rush a beetle. They just go slower to make a point.\""),
+    T("trixie", "\"And no bees yet. A whole morning of tour and not one. And the greenhouse isn't even ON it.\" She hugs herself. \"I'm going after. The best bit's always after.\""),
+    { choice: [
+      { text: "\"Which pudding is that?\"", steps: [
+        ME("\"Which pudding is that?\""),
+        T("trixie", "\"Coconut! And that one's mango. I took two because they're free, and free things taste better.\" Very seriously. \"That's a known fact.\"") ] },
+      { text: "Lay a napkin from the bowl to the table as a gangplank.", steps: [
+        { text: "You lay a napkin from the rim to the table. The beetle considers it for a long time, then walks down it like a guest leaving a party." },
+        T("trixie", "She claps, very quietly. \"A GANGPLANK! Rowan, you're a natural.\""),
+        AFF("trixie", 2, "Made a gangplank for her beetle"),
+        NOTE("trixie", "Won't start a pudding while a beetle is still on the bowl.") ] },
+      { text: "\"Want me to flick him off so you can eat?\"", steps: [
+        ME("\"Want me to flick him off so you can eat?\""),
+        T("trixie", "\"No! No flicking.\" Then, kindly and carefully: \"He's ever so small, and the floor's ever so far. It'd be like you falling off the clock tower.\""),
+        AFF("trixie", -1, "Offered to flick the beetle away") ] }
+    ] },
+    ...OUT("trixie", "day2@cafeteria"),
+    T("trixie", "\"Still here, little one?\" That is to the beetle. To you: \"I'm saving the mango for after the greenhouse.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_trixie_day2@gym", {
+  steps: [
+    ...HERE("trixie", "day2@gym",
+      "In the shade of the gym Trixie sits on the low wall with her sketchbook on her knees, drawing a wasp that is sitting, quite still, on the wall beside her.",
+      "In the shade of the gym a girl in a striped shirt with honey-blonde bunches sits on the low wall with a sketchbook, drawing a wasp that is sitting, quite still, on the wall beside her."),
+    T("trixie", "\"Don't move! He's posing. Wasps never pose. This is the best day of my life.\" A beat. \"So far.\""),
+    T("trixie", "\"And after the tour, the greenhouse. It isn't on the tour, so I'm going on my own.\" She bounces a little without moving her pencil. \"I've been good all day so they'll let me in.\""),
+    { choice: [
+      { text: "\"Careful. Wasps sting.\"", steps: [
+        ME("\"Careful. Wasps sting.\""),
+        T("trixie", "She keeps drawing, but her voice goes small and practical. \"Only if you're careful at them. Slow hands. No flapping. He's decided we're fine.\""),
+        AFF("trixie", -1, "Warned her off the wasp") ] },
+      { text: "\"Can I see the drawing?\"", steps: [
+        ME("\"Can I see the drawing?\""),
+        { text: "She turns the sketchbook round. It is a very good wasp, with every stripe in place, and a little speech bubble that says HELLO." },
+        T("trixie", "\"He didn't say it. But he looked like he might.\""),
+        AFF("trixie", 1, "Asked to see her wasp"),
+        NOTE("trixie", "Draws insects in her sketchbook wherever she stops; on the tour it was a wasp on the gym wall.") ] },
+      { text: "\"Did you hold the plank?\"", steps: [
+        ME("\"Did you hold the plank?\""),
+        T("trixie", "\"Nearly! Then an ant came past my hand and I had to say hello.\" Cheerfully. \"The coach said 'Hollis.' Just that. I think it's my name now.\"") ] }
+    ] },
+    ...OUT("trixie", "day2@gym"),
+    T("trixie", "\"He's gone! He went toward the greenhouse.\" Overjoyed. \"He's showing us the way!\""),
+    { time: 1 }
+  ]
+});
+scene("talk_trixie_day2@greenhouse", {
+  steps: [
+    ...HERE("trixie", "day2@greenhouse",
+      "In the warm green fog of the greenhouse Trixie kneels beside a white wooden hive in the far corner, humming one low note to it.",
+      "In the warm green fog of the greenhouse a girl in a striped shirt with honey-blonde bunches kneels beside a white wooden hive in the far corner, humming one low note to it."),
+    T("trixie", "\"They're settling in! New house, new flowers, new girl humming at them.\" She doesn't stop humming between sentences. \"That's a big week for a bee.\""),
+    T("trixie", "\"Hum with me. Low. They like a low note. It tells them nobody's in a hurry.\""),
+    T("trixie", "\"And the jasmine by the door's opened! It waits till after four. I came at four to watch it go.\"", { when: (s) => s.minutes >= 960 }),
+    T("trixie", "\"The jasmine by the door opens after four. Stay and watch, if you like. It's ever so slow. It's the best show on the island.\"", { when: (s) => s.minutes < 960 }),
+    { choice: [
+      { text: "Hum the low note with her.", steps: [
+        { text: "You hum. It comes out a bit wobbly. The hum of the hive shifts, very slightly, as if something inside had turned round to listen." },
+        { text: "Trixie grins at you, gap-toothed and enormous, and does not stop humming." },
+        AFF("trixie", 2, "Hummed to the hive with her"),
+        NOTE("trixie", "Hums one low note to her hive in the greenhouse so the bees know nobody's in a hurry.") ] },
+      { text: "\"Shouldn't you be wearing a veil or something?\"", steps: [
+        ME("\"Shouldn't you be wearing a veil or something?\""),
+        T("trixie", "\"I've got one. It's in my bag.\" She doesn't take it out. \"They know my face. A veil would be like going to tea at Gran's in a mask.\" Kindly: \"You can borrow it, if you're worried.\""),
+        AFF("trixie", -1, "Worried about her not wearing a veil") ] },
+      { text: "\"How many are in there?\"", steps: [
+        ME("\"How many are in there?\""),
+        T("trixie", "\"About ten thousand. I haven't counted. Hedda offered.\" A giggle. \"I said no. They don't like being counted. Nobody does, really.\"") ] }
+    ] },
+    ...OUT("trixie", "day2@greenhouse"),
+    T("trixie", "\"Still humming!\" She doesn't turn round. \"Don't stop if you start. They notice when you stop.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_trixie_day2@commons_beach", {
+  steps: [
+    ...HERE("trixie", "day2@commons_beach",
+      "On the porch of bungalow two Trixie lies flat on her stomach on the boards, chin on her hands, watching the little bee hotel under the eaves.",
+      "On the porch of bungalow two a girl in a striped shirt with honey-blonde bunches lies flat on her stomach on the boards, chin on her hands, watching a little bee hotel under the eaves."),
+    T("trixie", "\"Somebody's moved in! Room two. Just after supper. She went in carrying a bit of leaf and hasn't come out.\""),
+    T("trixie", "\"That's a leafcutter. They line the room first, like putting sheets on.\" A happy sigh. \"She's making her bed. Everybody on the row's making their bed tonight.\""),
+    { choice: [
+      { text: "Lie down on the boards beside her and watch.", steps: [
+        { text: "You lie down. The boards are still warm from the day. After a long minute a small dark head appears in the doorway of room two, looks out at the evening, and goes back in." },
+        T("trixie", "\"Did you SEE that?\" she breathes. \"She said goodnight.\""),
+        AFF("trixie", 2, "Watched the bee hotel with her"),
+        NOTE("trixie", "Lies on the porch of bungalow two in the evenings watching her bee hotel; the first guest was a leafcutter.") ] },
+      { text: "\"Classes tomorrow. Ready?\"", steps: [
+        ME("\"Classes tomorrow. Ready?\""),
+        T("trixie", "\"I've packed my bag three times. A sketchbook, four pencils and a jar.\" A pause. \"The jar's for emergencies.\"") ] },
+      { text: "Tap on the little box to see if she'll come out.", steps: [
+        { text: "Your finger is halfway to the box when Trixie catches your wrist, very gently." },
+        T("trixie", "\"Don't knock! She's got her hands full.\" Then, quickly, to make it all right: \"You weren't to know. It looks like a door. It IS a door. Just not ours.\""),
+        AFF("trixie", -1, "Nearly knocked on the bee hotel") ] }
+    ] },
+    ...OUT("trixie", "day2@commons_beach"),
+    T("trixie", "\"Night, room two,\" she says to the eaves. Then, to you: \"Night, Rowan! First bell's at twenty to nine!\""),
+    { time: 1 }
+  ]
+});
+
 scene("talk_trixie_classes", {
   steps: [
     ...IN("trixie", "classes"),
@@ -1487,7 +1973,7 @@ scene("talk_trixie_club_fair", {
         T("trixie", "\"Something outdoors! Or the astronomy club, they meet on clear Wednesdays at night. Sheets close at five, so be quick and be slow at the same time.\"") ] },
       { text: "\"What do moths think of astronomy?\"", steps: [
         ME("\"What do moths think of astronomy?\""),
-        T("trixie", "\"They don't think, exactly. They sort of… vote. Towards whatever's brightest.\" A pause. \"Same as people at a fair, really.\""),
+        T("trixie", "\"They don't think, exactly. They sort of… vote. Toward whatever's brightest.\" A pause. \"Same as people at a fair, really.\""),
         { choice: [
           { text: "\"So who's the brightest thing here?\"", steps: [
             ME("\"So who's the brightest thing here?\""),
@@ -1641,9 +2127,62 @@ scene("talk_trixie_beach", {
   ]
 });
 
+// Folgezeilen zur Nacht an der Tür (FFR oben): sie war jedes Mal mit den Bechern auf dem Steg und hat es gesehen bzw. gehört
+const FFR_TRIXIE = [
+  { label: "ffr" },
+  { when: FFX, jump: "ffr_fail" },
+  { when: FFK, jump: "ffr_kept" },
+  T("trixie", "\"Rowan! Freya fell asleep in the DOOR! Standing up!\" Enormously pleased about it. \"Herons do that. I didn't know people could.\""),
+  { when: FFHOW("charm"), say: "trixie", text: "\"And you tried to charm HEDDA! With a torch in your face! She gave you a four. I've asked for a recount.\"" },
+  { when: FFHOW("boots"), say: "trixie", text: "\"And Hedda's made a rota for it now. It's on the kettle. You're under 'boots'. I'm under 'water', which I was anyway.\"" },
+  { when: FFHOW("line"), say: "trixie", text: "\"And she said 'I know'! In her SLEEP! I've put it in my notebook, on the page for things people say asleep. It's a short page. It's mostly bees.\"" },
+  { when: FFHOW0, say: "trixie", text: "\"And Hedda had the torch! She keeps it under her pillow, for emergencies. She says you were one. A small one.\"" },
+  T("trixie", "\"Are you all right, though? Properly? It was ever such a late night.\""),
+  { choice: [
+    { text: "\"Properly. It was a good night.\"", steps: [
+      ME("\"Properly. It was a good night.\""),
+      T("trixie", "\"Good. I thought so. You had a good-night face, going home.\""),
+      AFF("trixie", 1, "Answered her properly") ] },
+    { text: "\"Did Freya get her honey?\"", steps: [
+      ME("\"Did Freya get her honey?\""),
+      T("trixie", "\"Two spoons, on toast. She ate it lying down. That's allowed on Saturdays.\""),
+      AFF("trixie", 1, "Asked after Freya") ] }
+  ] },
+  { jump: "ffr_end" },
+  { label: "ffr_fail" },
+  T("trixie", "\"I was ever so loud on Friday. At the door.\" She scuffs a foot. \"Sorry. Not for what I said. Just for the volume.\""),
+  T("trixie", "\"Why did you, though? I'd rather know than wonder.\""),
+  { choice: [
+    { text: "\"I wasn't thinking. I'm sorry.\"", steps: [
+      ME("\"I wasn't thinking. I'm sorry.\""),
+      T("trixie", "\"That's a proper answer.\" She nods, satisfied. \"Bees do that too, sometimes. Then they go home and think about it.\""),
+      AFF("trixie", 1, "Gave her a proper answer") ] },
+    { text: "\"She asked me in.\"", steps: [
+      ME("\"She asked me in.\""),
+      T("trixie", "\"She asked the moon to dance, on the headland. Twice.\" Not cross; quite certain. \"You can't go by what Freya says after midnight. Everybody knows that.\""),
+      AFF("trixie", -1, "Said Freya asked him in") ] }
+  ] },
+  { jump: "ffr_end" },
+  { label: "ffr_kept" },
+  T("trixie", "\"I HEARD you! At the door! You said 'You've got a rule', and she laughed so hard she had to hold on to the frame!\""),
+  T("trixie", "\"That's my favorite thing anybody's said all term. I've told Mama. And Baylee. And a moth, but the moth was going anyway.\""),
+  { choice: [
+    { text: "\"Somebody had to remember it.\"", steps: [
+      ME("\"Somebody had to remember it.\""),
+      T("trixie", "\"That's what Hedda said! Only crosser.\""),
+      AFF("trixie", 1, "Kept Freya's rule for her") ] },
+    { text: "\"Did you have to tell the moth?\"", steps: [
+      ME("\"Did you have to tell the moth?\""),
+      T("trixie", "\"Moths should know things too.\" Very seriously. \"They're out at night. It's practically their business.\"") ] }
+  ] },
+  { label: "ffr_end" },
+  { flag: "ff_react_trixie" },
+  { time: 3 }
+];
 scene("talk_trixie_week2", {
   steps: [
     ...IN("trixie", "week2"),
+    { when: FFR("trixie"), jump: "ffr" },
     { when: (s) => s.day === 8 && s.minutes < 465, jump: "pre" },
     { say: "trixie", text: "\"The sheet says I went UP! Three places! I played a girl from Rare Hall and my bees went off all at once, like a sneeze.\"" },
     LEARN("trixie_x_week1_rise"),
@@ -1651,12 +2190,17 @@ scene("talk_trixie_week2", {
     Object.assign(LEARN("trixie_x_birthday"), { when: (s) => s.day < 10 }),
     { when: (s) => s.day === 10, say: "trixie", text: "\"And it's my BIRTHDAY! Today! Cake at Mama's after supper, about seven!\"" },
     Object.assign(LEARN("trixie_x_birthday"), { when: (s) => s.day === 10 }),
-    { when: (s) => s.day > 10, say: "trixie", text: "\"And Mama made me a cake with a bee on it, for my birthday. The bee was almond. I couldn't eat him for ages.\"" },
+    // Kuchen (trixie_cake, 43c-freetime-duos.js): da gewesen, versprochen und nicht gekommen, sonst (O-048)
+    //   (versprochen geht nur bis Tag 10 im ersten Gespräch dieser Stufe; die Folge dazu steht unten nach „again“, CAKE_AFTER)
+    { when: (s) => s.day > 10 && !!s.flags.trixie_cake_came, say: "trixie", text: "\"And you came to my cake! With the bee on it! Mama says whoever's at your cake is in your year for good. She made that up just now, but it counts.\"" },
+    { when: (s) => s.day > 10 && !s.flags.trixie_cake_came, say: "trixie", text: "\"And Mama made me a cake with a bee on it, for my birthday. The bee was almond. I couldn't eat him for ages.\"" },
+    { when: (s) => s.day > 10, run: (s) => { s.vars.trixie_cake_told = 1; } },
     Object.assign(LEARN("trixie_x_birthday"), { when: (s) => s.day > 10 }),
     { when: (s) => s.day <= 10, choice: [
       { text: "\"I'll be there.\"", steps: [
         ME("\"I'll be there.\""),
         T("trixie", "\"Promise? Properly?\" She holds out her little finger, very seriously, and waits until you hook it."),
+        { flag: "trixie_cake_promised" },
         AFF("trixie", 1, "Promised to come to the cake") ] },
       { text: "\"I'll try. If nothing better comes up.\"", steps: [
         ME("\"I'll try. If nothing better comes up.\""),
@@ -1676,11 +2220,24 @@ scene("talk_trixie_week2", {
         T("trixie", "\"Up a bit and down a bit, like a bee deciding.\" She nods, satisfied. \"Bees always decide in the end.\"") ] }
     ] },
     ...OUT("trixie", "week2"),
+    { when: FFR("trixie"), jump: "ffr" },
+    // CAKE_AFTER: erstes Wiedersehen nach dem Geburtstag (Tag 10), wenn das Hauptgespräch schon vorher war (O-048)
+    { when: (s) => s.day > 10 && !s.vars.trixie_cake_told, jump: "cake_after" },
     ...POOL("trixie", P_TRIXIE),
+    { end: true },
+    { label: "cake_after" },
+    { run: (s) => { s.vars.trixie_cake_told = 1; } },
+    { when: (s) => !!s.flags.trixie_cake_came, say: "trixie", text: "\"You came to my cake! Mama says whoever's at your cake is in your year for good. She made that up just now, but it counts.\"" },
+    { when: (s) => !s.flags.trixie_cake_came && !!s.flags.trixie_cake_promised, say: "trixie", text: "\"Mama made me a cake with a bee on it. The bee was almond.\" A small pause. \"You didn't come. That's all right. I saved you the stinger. It's almond too.\"" },
+    { when: (s) => !s.flags.trixie_cake_came && !!s.flags.trixie_cake_promised, ...AFF("trixie", -1, "Promised to come to the cake, and didn't") },
+    { when: (s) => !s.flags.trixie_cake_came && !s.flags.trixie_cake_promised, say: "trixie", text: "\"Mama made me a cake with a bee on it, for my birthday. The bee was almond. I couldn't eat him for ages.\"" },
+    { time: 2 },
     { end: true },
     { label: "pre" },
     T("trixie", "\"The printed sheet goes up at quarter to eight! I'm going to read it from the bottom up. That's where my name lives.\""),
-    { time: 2 }
+    { time: 2 },
+    { end: true },
+    ...FFR_TRIXIE
   ]
 });
 
@@ -1692,7 +2249,7 @@ scene("talk_trixie_tod", {
 
 // ════════ INYA (Bungalow 3) ════════
 // Notizbuch (Wunsch des Autors): die Frage danach gibt es nur, solange Rowan inya_3 nicht kennt; danach setzt sie chat_inya_3,
-// damit die Fragerunde (16-16-chat-hubs.js, 33-lounge-a.js) nicht noch einmal fragt, was Inya nach einer Niederlage tut.
+// damit die Fragerunde (chat_inya, 33-lounge-a.js) nicht noch einmal fragt, was Inya nach einer Niederlage tut.
 const P_INYA = [
   { when: UPK(), t: (s) => "\"" + CAP(UP(s).t) + ".\" A short look. \"Be there. Don't be early. Early is showing off.\"" },
   { when: LADDER, t: (s) => "\"You're at " + LADDER(s) + ". Challenge up, never down. Down is for people who want to feel nice about themselves.\"" },
@@ -1843,11 +2400,11 @@ scene("talk_inya_day2", {
         T("inya", "\"Lilia Mann. Two years. She plays pro at weekends.\" A flat beat. \"I'm not circling her.\" Another beat. \"Yet.\""), LEARN("lilia_x_number_one", "lilia_x_pro_league") ] },
       { text: "\"What's after orientation?\"", steps: [
         ME("\"What's after orientation?\""),
-        T("inya", "\"Tours at eleven, by dorm, from the fountain. Lunch. More talking till three.\" She sounds personally wronged. \"Then the Terraces. Ranked counts from today.\"") ] },
+        T("inya", "\"Tours at eleven, by dorm, from the fountain. Lunch. More talking till two.\" She sounds personally wronged. \"Then the Terraces. Ranked counts from today.\"") ] },
       // Echo der Tour (51-orientation-tours.js, Beat N): Inyas Versprecher über Umbra House; sie lässt es nicht zu (Tag 19 in ihrem Strang)
-      { text: "\"Green door?\"", when: (s) => !!s.flags["or_inya_green_door"] && !s.flags["inya_deflected_door"] && s.minutes >= 900, steps: [
+      { text: "\"Green door?\"", when: (s) => !!s.flags["or_inya_green_door"] && !s.flags["inya_deflected_door"] && s.minutes >= 840, steps: [
         ME("\"Green door?\""),
-        T("inya", "\"Brochures lie.\" She is already checking the time. \"Ranked at three-oh-one.\""),
+        T("inya", "\"Brochures lie.\" She is already checking the time. \"Ranked at two-oh-one.\""),
         { flag: "inya_deflected_door" } ] }
     ] },
     { when: (s) => !!s.flags["inya_rematch_promised"], say: "inya", text: "\"And you said you'd play me. I wrote it down.\"" },
@@ -1857,6 +2414,118 @@ scene("talk_inya_day2", {
     { label: "pre" },
     T("inya", "\"Quarter to eight. Then we're on it, and then it counts.\" She is bouncing very slightly on her heels. \"I've been up since six. Rude of the board to be so slow.\""),
     { time: 2 }
+  ]
+});
+
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt am Board auf dem Quad; an jedem anderen Ort des Tages ein eigenes Gespräch.
+// Terraces: in der Tour-Pause kundschaftet sie die Tische aus, nach der Tour (ab 14:00) spielt sie Ranked.
+STORY.talkHome.inya_day2 = ["quad"];
+const IN_RANKED = (s) => s.minutes >= 840;
+scene("talk_inya_day2@duel_terraces", {
+  steps: [
+    ...HERE("inya", "day2@duel_terraces",
+      (s) => IN_RANKED(s) ? "On the Duel Terraces Inya sits cross-legged on the bench of a corner table in the shade, deck in one hand, a notebook open on her knee, waiting for the next opponent." : "Up on the Duel Terraces, away from the tour, Inya is walking the rows of stone tables one by one, touching each with two fingers as if taking its pulse.",
+      (s) => IN_RANKED(s) ? "On the Duel Terraces a small girl with mint-green hair and a bunny clip sits cross-legged at a corner table in the shade, deck in one hand, a notebook on her knee." : "Up on the Duel Terraces, away from the tour, a small girl with mint-green hair and a bunny clip is walking the rows of stone tables, touching each with two fingers as if taking its pulse."),
+    T("inya", "\"Scouting. Fourteen tables. Six are in the shade at two o'clock.\" A short look. \"I'm having one of the six.\"", { when: (s) => !IN_RANKED(s) }),
+    T("inya", "\"Then ranked. Today. Two-oh-one.\"", { when: (s) => !IN_RANKED(s) }),
+    T("inya", "\"One win, one loss. The loss was a Tower girl with birds.\" Four seconds of sulk; then a laugh, quick and surprised. \"Rude. She was good.\"", { when: (s) => s.minutes >= 885 }),
+    T("inya", "\"Ranked counts from today. I want my first week to look like a staircase.\"", { when: IN_RANKED }),
+    { choice: [
+      { text: "\"Go easy on the first-years, maybe? It's only the first day.\"", steps: [
+        ME("\"Go easy on the first-years, maybe? It's only the first day.\""),
+        T("inya", "\"Easy is rude.\" Very flat. \"If you go easy on somebody, you're telling them they can't take it.\" She looks back at the tables. \"I'd want to know.\""),
+        AFF("inya", -1, "Asked her to go easy on people") ] },
+      { text: "\"Why the shade?\"", steps: [
+        ME("\"Why the shade?\""),
+        T("inya", "\"Heat makes people play fast. Fast people make mistakes.\" Flat as tax law. \"Rabbits lie in the shade all afternoon. Rabbits are never wrong about heat.\"") ] },
+      { text: "\"Save me the seat across from you.\"", steps: [
+        ME("\"Save me the seat across from you.\""),
+        T("inya", "\"Seats aren't saved. Seats are taken.\" A short look. Then, quieter: \"…Fine. The one opposite. Don't be late, or I'll give it away.\""),
+        AFF("inya", 1, "Asked for the seat across from her"),
+        NOTE("inya", "Picked her table on the Duel Terraces on the first day: one of the six that are in the shade at two o'clock.") ] }
+    ] },
+    ...OUT("inya", "day2@duel_terraces"),
+    T("inya", (s) => IN_RANKED(s) ? "\"Next game.\" She doesn't look up from the notebook. \"Sit or watch, Rowan. Don't hover.\"" : "\"Fourteen tables. Six in the shade.\" She doesn't look round. \"Two-oh-one.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_inya_day2@cafeteria", {
+  steps: [
+    ...HERE("inya", "day2@cafeteria",
+      "In the Mess Inya sits cross-legged on the bench at the end of the bungalow table, hoodie sleeves pulled over her knuckles, taking the radishes out of everybody's salad and lining them up by size.",
+      "In the Mess a small girl with mint-green hair and a bunny clip sits cross-legged on the bench at the end of a table, taking the radishes out of everybody's salad and lining them up by size."),
+    T("inya", "\"Nobody eats the radishes. So they're mine. That isn't stealing. That's a market.\""),
+    T("inya", "\"Another hour and a half of walking. Then the Terraces.\" She points a radish at you. \"Don't eat too much. Full people lose.\""),
+    { choice: [
+      { text: "Pick the radishes out of your own salad and add them to her row.", steps: [
+        { text: "You add yours to the end of the line. She reorders the whole row so that yours fit in by size, without a word, which seems to be the word." },
+        T("inya", "\"Good radishes.\" A short look. \"Fair trade. I owe you one game.\""),
+        AFF("inya", 2, "Gave her my radishes"),
+        NOTE("inya", "Collects the radishes nobody eats in the Mess and lines them up by size.") ] },
+      { text: "\"You should eat something proper as well, you know.\"", steps: [
+        ME("\"You should eat something proper as well, you know.\""),
+        T("inya", "\"I did eat. I ate first.\" Four seconds of sulk. \"Everybody watches what the small one eats. It's very boring for the small one.\""),
+        AFF("inya", -1, "Fussed about what she ate") ] },
+      { text: "\"Are you going to eat all of those?\"", steps: [
+        ME("\"Are you going to eat all of those?\""),
+        T("inya", "\"Some now. Some on the Terraces. Radishes are good for concentrating.\" A pause. \"I made that up. It works anyway.\"") ] }
+    ] },
+    ...OUT("inya", "day2@cafeteria"),
+    T("inya", "\"Eleven radishes.\" A short look. \"Ten. Don't watch me eat.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_inya_day2@arcade", {
+  steps: [
+    ...HERE("inya", "day2@arcade",
+      "In the arcade by the harbor Inya stands on a crate in front of an old cabinet with a cracked marquee, both hands on the stick, not blinking.",
+      "In the arcade by the harbor a small girl with mint-green hair and a bunny clip stands on a crate in front of an old cabinet with a cracked marquee, both hands on the stick, not blinking."),
+    T("inya", "\"Don't talk. Level six.\" A blip, a crash, a sad little tune. She stares at the screen for exactly four seconds."),
+    T("inya", "\"Nobody's beaten this machine. The high score is older than me. The initials are A, A, A.\" Flat. \"Somebody lazy did that. Somebody lazy is beating me.\""),
+    T("inya", "\"Ranked till half past four, then this. A machine doesn't care what number you are.\""),
+    { choice: [
+      { text: "\"What's on level six?\"", steps: [
+        ME("\"What's on level six?\""),
+        T("inya", "\"Bats. Bats in a pattern. Except the pattern changes once you've learned it.\" A beat. \"Like a good deck.\"") ] },
+      { text: "\"It's probably rigged. Nobody's beaten it for a reason.\"", steps: [
+        ME("\"It's probably rigged. Nobody's beaten it for a reason.\""),
+        T("inya", "\"It's not rigged. It's hard.\" She grips the stick. \"Rigged is when you can't win. Hard is when you haven't.\" A beat. \"Yet.\""),
+        AFF("inya", -1, "Said the machine was rigged") ] },
+      { text: "Drop a coin in the slot for her.", steps: [
+        { text: "You drop a coin in. She looks at it, then at you, with deep suspicion." },
+        T("inya", "\"…Why?\" Then, quickly, before you can answer: \"Doesn't matter. Thanks. Watch level six. There's a gap at the top. I just have to find it before it finds me.\""),
+        AFF("inya", 1, "Paid for her next game"),
+        NOTE("inya", "Plays the old cabinet in the harbor arcade that nobody has beaten; the high score belongs to somebody called AAA.") ] }
+    ] },
+    ...OUT("inya", "day2@arcade"),
+    T("inya", "\"Level five.\" Eyes on the screen. \"Don't jinx it.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_inya_day2@commons_beach", {
+  steps: [
+    ...HERE("inya", "day2@commons_beach",
+      "On the steps of bungalow three Inya sits cross-legged with a deck box on her knee and a paper bag of radishes beside her, shuffling the same thirty cards over and over without looking at them.",
+      "On the steps of bungalow three a small girl with mint-green hair and a bunny clip sits cross-legged with a deck box on her knee, shuffling the same thirty cards over and over without looking."),
+    T("inya", "\"First day of ranked. I've written it all down.\" She pats the notebook. \"Wins on the left. Losses on the right. The right page is where you learn things.\""),
+    T("inya", "\"Rana's off somewhere being alone. Livvie's out earning something. So it's me and the steps.\""),
+    { choice: [
+      { text: "\"What's on the right page?\"", steps: [
+        ME("\"What's on the right page?\""),
+        T("inya", "\"Two names. A Tower girl with birds, and a boy with a very slow deck.\" She frowns. \"The slow one's worse. He made me hurry. I don't hurry.\"") ] },
+      { text: "Sit a step below her and cut the deck.", steps: [
+        { text: "You cut. She deals two hands on the step between you without asking whether you want to play, which is how you find out that you do." },
+        T("inya", "\"Rematch rules,\" she says. \"Whoever loses picks the next one.\""),
+        AFF("inya", 2, "Played her on the steps"),
+        NOTE("inya", "Shuffles on the steps of bungalow three after supper and deals in anybody who sits down.") ] },
+      { text: "\"Don't you ever stop playing?\"", steps: [
+        ME("\"Don't you ever stop playing?\""),
+        T("inya", "\"I stopped for lunch.\" A short look. Then, flatter: \"People who stop are people who've decided they're as good as they get. I haven't decided.\""),
+        AFF("inya", -1, "Asked if she ever stops playing") ] }
+    ] },
+    ...OUT("inya", "day2@commons_beach"),
+    T("inya", "\"Still shuffling.\" Thirty cards, over and over. \"Sit or don't. Don't stand.\""),
+    { time: 1 }
   ]
 });
 
@@ -1885,7 +2554,7 @@ scene("talk_inya_classes", {
         ] } ] },
       { text: "\"Club Fair this afternoon?\"", when: (s) => s.day === 3, steps: [
         ME("\"Club Fair this afternoon?\""),
-        T("inya", "\"Half two. Demonstration games on the fountain steps at half three.\" Instantly. \"I'm going for the demonstrations. Clubs second.\""),
+        T("inya", "\"Two-thirty. Demonstration games on the fountain steps at three-thirty.\" Instantly. \"I'm going for the demonstrations. Clubs second.\""),
         { choice: [
           { text: "\"You'll have them all in awe. Everyone says you're the best first-year here.\"", steps: [
             ME("\"You'll have them all in awe. Everyone says you're the best first-year here.\""),
@@ -1944,12 +2613,13 @@ scene("talk_inya_club_fair", {
         T("inya", "\"There's a second-year who plays storm clouds. I beat him twice.\" Satisfied. \"He asked for a rematch. I liked him at once. I'll beat him again on Thursday.\""),
         LEARN("inya_like_1"),
         { choice: [
-          { text: "\"Storm clouds? Your grandfather would know that deck inside out, I bet.\"", steps: [
-            ME("\"Storm clouds? Your grandfather would know that deck inside out, I bet.\""),
-            T("inya", "\"He would.\" Short. \"I don't ask him.\""),
-            { text: "The rabbit charm on her deck box gets turned the other way, so it faces the wall." },
-            LEARN("inya_dislike_2"),
-            AFF("inya", -1, "Brought up my grandfather") ] },
+          { text: "\"Storm clouds? Is that hard to beat?\"", steps: [
+            ME("\"Storm clouds? Is that hard to beat?\""),
+            T("inya", "\"Not if you count to four.\" She doesn't explain.") ] },
+          { text: "\"Storm clouds? I'll play him for you, save you the trouble.\"", steps: [
+            ME("\"Storm clouds? I'll play him for you, save you the trouble.\""),
+            T("inya", "\"No.\" Flat. \"He asked me. Get your own second-year.\""),
+            AFF("inya", -1, "Tried to take my rematch") ] },
           { text: "\"Thursday, then. I'll come and watch.\"", steps: [
             ME("\"Thursday, then. I'll come and watch.\""),
             T("inya", "\"Bring a chair. It won't take long, but you'll want to be comfortable.\"") ] }
@@ -2003,6 +2673,7 @@ scene("talk_inya_bonfire", {
 scene("talk_inya_town", {
   steps: [
     ...IN("inya", "town"),
+    T("inya", "\"The plank thing.\" She is not looking at you. \"I wrote it in the front of the notebook. With the date. Don't make it weird.\"", { when: RKISS("inya") }),
     { when: MARKET, jump: "market" },
     { when: ALL(TOWNDAY, (s) => s.minutes < 780), text: "Inya stands on Main Street with a shopping list in one hand and a paper bag of radishes in the other." },
     T("inya", "\"Carrots. Radishes. The crunchy peas. Then sleeves. Then I'm done.\" She holds out the bag. \"Radish?\""),
@@ -2018,7 +2689,7 @@ scene("talk_inya_town", {
     ] },
     { when: (s) => !s.flags["livvie_town_rare"] && s.day === 6, say: "inya", text: "\"Livvie came down on the same cart as me with one rare in a hard case and nothing else. She's selling it. She won't say for how much.\" A beat. \"So it's a lot.\"" },
     Object.assign(LEARN("livvie_x_sells_rare"), { when: (s) => !s.flags["livvie_town_rare"] && s.day === 6 }),
-    { when: (s) => s.day === 7, say: "inya", text: "\"Beach Day this afternoon. Volleyball at half two. Commons against everybody.\" A short look at your hands. \"Bring them.\"" },
+    { when: (s) => s.day === 7, say: "inya", text: "\"Beach Day this afternoon. Volleyball at two-thirty. Commons against everybody.\" A short look at your hands. \"Bring them.\"" },
     { jump: "end" },
     { label: "market" },
     { text: "Under the lanterns of the Night Market, Inya has a plush rabbit tucked under one arm like a prisoner." },
@@ -2072,7 +2743,7 @@ scene("talk_inya_beach", {
     ...POOL("inya", P_INYA),
     { end: true },
     { label: "pre" },
-    T("inya", "\"Beach Day. Volleyball at half two. The Commons against everybody.\" She is already counting on her fingers. \"We're short. Be at the net, east end of the cove. Bring hands.\""),
+    T("inya", "\"Beach Day. Volleyball at two-thirty. The Commons against everybody.\" She is already counting on her fingers. \"We're short. Be at the net, east end of the cove. Bring hands.\""),
     { time: 2 },
     { end: true },
     { label: "vb" },
@@ -2098,7 +2769,7 @@ scene("talk_inya_beach", {
           { text: "Stay at the net and try to block her.", steps: [
             { text: "She is a head taller than you. The block is a formality; the ball goes over your fingertips and into the corner, twice." } ] }
         ] },
-        { text: "Match point. The sand has gone cold under your feet, and the ball is high over the Commons side, falling towards you." },
+        { text: "Match point. The sand has gone cold under your feet, and the ball is high over the Commons side, falling toward you." },
         { choice: [
           { text: "Set it up for Inya.", steps: [
             { flag: "vb_set" },
@@ -2127,6 +2798,8 @@ scene("talk_inya_week2", {
     { when: (s) => s.day === 8 && s.minutes < 465, jump: "pre" },
     T("inya", "\"First sheet. I'm up eleven. I drew the arrow myself, so it's straight.\""),
     LEARN("inya_x_week1_rise"),
+    T("inya", "\"You're in the front of the notebook now. Not the back. The back is people I'm going to beat.\" A beat. \"You're also in the back. Both. I checked, it's allowed.\"", { when: RROUTE("inya") }),
+    T("inya", "\"You said no straight, at the mixer. I'd rather lose to a straight answer.\" She marks something on the sheet. \"Still beating you on the plank, though. That was the deal.\"", { when: RDECL("inya") }),
     { when: (s) => KNOWS(s, "inya_3"), say: "inya", text: "She flips to the back of the notebook. \"Three new lines. All fixed.\"" },
     T("inya", "\"Rabbits can't be sick, did you know? That's not relevant. Tomi asked what I'd do if I lost to you, and I told him that instead.\""),
     LEARN("inya_2"),
@@ -2217,7 +2890,10 @@ const P_LIVVIE = [
   { when: MET_("tomi"), t: "\"Tomi's binder pays a coin a dozen for commons. That's under.\" Flat. \"Don't tell him I told you. Do tell him.\"" },
   { when: (s) => s.minutes >= 1200 && s.minutes < 1290, t: "\"I'm on Mama's sink from eight. She pays in leftovers.\" The sideways look. \"Best rate on the island.\"" },
   { when: (s) => !!s.flags["met_inya"] && s.minutes >= 840 && s.minutes < 1080, t: "\"Inya's usually at the arcade in town in the afternoons. If you need her, follow the swearing at the cabinet.\"" },
-  "\"Somebody sold a prismatic on the Terraces today for less than a sleeve costs.\" Very quietly. \"I nearly cried. Professionally.\""
+  "\"Somebody sold a prismatic on the Terraces today for less than a sleeve costs.\" Very quietly. \"I nearly cried. Professionally.\"",
+  "\"Quick thing — anything want carrying, sorting, mending, counting? No? Ask me again tomorrow. The answer's the same and I'm cheaper in the mornings.\"",
+  { when: (s) => s.day >= 3, t: "\"Ed and Viktor had a row on the steps about whose turn it was in the hammock. I settled it. A coin each.\" A small sideways look. \"Ed paid in buttons. I've accepted the buttons.\"" },
+  { when: (s) => s.day >= 4 && !!s.flags["met_tomi"], t: "\"Tomi wants me on his Friday book as referee. Neutral party, a coin a dispute.\" Flat. \"I said a coin and a half. He said that was robbery. I said that was the half.\"" }
 ];
 scene("talk_livvie_post_placement", {
   steps: [
@@ -2226,7 +2902,7 @@ scene("talk_livvie_post_placement", {
     T("livvie", "\"It's shut till tomorrow. The slips aren't. Kitchen shift, card-shop counter, glass-washing in town.\" She writes. \"First one in at eight gets the good ones.\""),
     LEARN("livvie_1"),
     T("livvie", (s) => { const g = PL_GAME(s, "livvie", 2), o = g && g.opp === "trixie" ? "Trixie" : "Hedda";
-      const r3 = PL_GAME(s, "livvie", 3), z = r3 && r3.opp === "fiona" ? "Fiona Blackwood, who said 'how fitting', which I'm still pricing" : "Tobias Crowe, who took my best card off the top of my deck and said 'ta'";
+      const r3 = PL_GAME(s, "livvie", 3), z = r3 && r3.opp === "fiona" ? "Fiona Blackwood, who said 'how fitting', which I'm still pricing" : "Tobias Crowe, who took my best card off the top of my deck and said 'cheers'";
       return "\"One and two. Gideon first. He said 'thank you' as if I'd brought him a coffee. Then " + o + ", and I said sorry after, and that made it worse.\" Flat. \"Then " + z + ".\""; }),
     LEARN("livvie_x_placement"),
     T("livvie", (s) => "\"You came out at " + PLACEMENT(s).rec + ". I've got it in pencil. I've got everybody in pencil.\""),
@@ -2282,7 +2958,9 @@ scene("talk_livvie_evening1", {
     { text: "Livvie sits on the step of Mama's kitchen with a tea towel over her shoulder and a stack of dry plates beside her." },
     T("livvie", "\"Mama let me dry. Two plates a minute. She pays in leftovers, which is the best rate on the island.\""),
     LEARN("livvie_x_dries_for_mama"),
-    T("livvie", "\"I had three helpings.\" A pause. \"She gave me a fourth. I didn't ask.\" Quietly: \"Don't make it a thing.\""),
+    { text: "Through the door Mama's voice carries, not quietly: \"Four plates, and still a coat hanger with a clipboard. Next week I want to see cheeks on that one.\"" },
+    { text: "Livvie dries a plate. Then she dries the same plate again." },
+    T("livvie", "\"Don't make it a thing.\""),
     LEARN("livvie_dislike_1"),
     { when: (s) => !!s.flags["supper_with_inya"], say: "livvie", text: "\"And you got my plantain. Don't read anything into it. It was surplus.\" It was not surplus. \"It was a transaction.\"" },
     { choice: [
@@ -2325,7 +3003,7 @@ scene("talk_livvie_day2", {
     { choice: [
       { text: "\"Did you eat?\"", steps: [
         ME("\"Did you eat?\""),
-        T("livvie", "\"I've eaten. Big breakfast.\" A beat. \"Today's counts as well.\""), LEARN("livvie_7") ] },
+        T("livvie", "\"I've eaten.\" Two words; the pencil does not stop. \"Quick thing — Mama's short of hands at five. Want half of it?\""), LEARN("livvie_7", "livvie_11") ] },
       { text: "\"Save me a slip?\"", steps: [
         ME("\"Save me a slip?\""),
         T("livvie", "\"Fourteen percent.\" A pause just long enough. \"That was a joke. Ten.\""),
@@ -2346,6 +3024,143 @@ scene("talk_livvie_day2", {
     { label: "pre" },
     T("livvie", "\"The board goes at quarter to eight. I've got it in pencil already.\" She taps the receipt. \"I'll tell you after if I was right. I'll be right.\""),
     { time: 2 }
+  ]
+});
+
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt am Board auf dem Quad; an jedem anderen Ort des Tages ein eigenes Gespräch
+STORY.talkHome.livvie_day2 = ["quad"];
+scene("talk_livvie_day2@job_board", {
+  steps: [
+    ...HERE("livvie", "day2@job_board",
+      "At the Job Board Livvie stands closest to the slips, clipboard flat against the glass, copying hours and rates in tiny pencil before anybody else has finished reading the headings.",
+      "At the Job Board a thin, pale girl with a clipboard stands closest to the slips, copying hours and rates in tiny pencil before anybody else has finished reading the headings."),
+    T("livvie", "\"The good slips go in the first ten minutes after it opens. I like to be minute one.\" Eyes down. \"Minute zero, if they'd let me.\""),
+    T("livvie", "\"Walking a professor's dog. Five an hour, and the dog's old, so it's slow work.\" A small sideways look. \"Slow work is the best-paid work there is.\""),
+    { choice: [
+      { text: "\"Do you really need that many jobs? You'll wear yourself out.\"", steps: [
+        ME("\"Do you really need that many jobs? You'll wear yourself out.\""),
+        T("livvie", "\"I'll be worn out and paid.\" Eyes down. \"The other way round is worse. I've tried it.\""),
+        AFF("livvie", -1, "Worried she was taking on too much") ] },
+      { text: "Plant yourself in the doorway so the crowd reads slower.", steps: [
+        { text: "You plant yourself in the doorway. Two Tower boys stop, look at you, and go and read the timetable on the wall instead. Livvie writes faster." },
+        T("livvie", "\"Thank you.\" Flat, quick, a sideways look. \"That was worth about six SC. I'll owe you in kind.\""),
+        AFF("livvie", 2, "Held the doorway while she copied slips"),
+        NOTE("livvie", "Is at the Job Board the minute it opens, copying hours and rates onto her clipboard before anybody else.") ] },
+      { text: "\"Anything on there for me?\"", steps: [
+        ME("\"Anything on there for me?\""),
+        T("livvie", "She runs the pencil down her list without looking up. \"Glass-washing at the Mess. Three an hour.\" A pause. \"I'm only telling you because I'm not taking it.\"") ] }
+    ] },
+    ...OUT("livvie", "day2@job_board"),
+    T("livvie", "\"Minute nine.\" She taps her watch. \"Bell's at ten to. I'll be in my seat at eleven to.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_livvie_day2@cafeteria", {
+  steps: [
+    ...HERE("livvie", "day2@cafeteria",
+      "At the bungalow end of the Mess Livvie has her clipboard propped against the water jug and is noting down what the table ate, item by item, in very small figures.",
+      "At the gray end of the Mess a thin, pale girl has her clipboard propped against the water jug and is noting down what the table ate, item by item, in very small figures."),
+    T("livvie", "\"Fish, rice, pudding. Somebody took three puddings.\" Eyes down. \"It wasn't me. I took two. Two is reasonable. Three is a statement.\""),
+    T("livvie", "\"The two at the end are arguing about whose the third pudding was. I've offered to settle it. A coin each.\" Eyes down. \"Nobody's paid yet. They're still enjoying the argument.\""),
+    LEARN("livvie_12"),
+    { choice: [
+      { text: "\"Who took three puddings?\"", steps: [
+        ME("\"Who took three puddings?\""),
+        T("livvie", "\"Can't say. Client confidentiality.\" A pause just long enough. \"Gray collar. Hat. Climbs things.\"") ] },
+      { text: "Slide your untouched pudding across to her.", steps: [
+        { text: "She looks at the pudding. Then at you. Then, briefly, at the pudding again." },
+        T("livvie", "\"I'll pay you back.\" She won't let you say no. \"Not money. A favor. Favors keep better than pudding.\""),
+        AFF("livvie", 1, "Gave her my pudding"),
+        NOTE("livvie", "Won't take anything free from a person without turning it into a trade.") ] },
+      { text: "\"You don't have to count everything, you know. It's free today.\"", steps: [
+        ME("\"You don't have to count everything, you know. It's free today.\""),
+        T("livvie", "\"Free is when somebody else does the counting.\" Eyes down. \"I'd rather know.\""),
+        { text: "She writes something down and does not show you what." },
+        AFF("livvie", -1, "Told her to stop counting") ] }
+    ] },
+    ...OUT("livvie", "day2@cafeteria"),
+    T("livvie", "\"Two puddings.\" Eyes down. \"Still reasonable.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_livvie_day2@gym", {
+  steps: [
+    ...HERE("livvie", "day2@gym",
+      "In the shade by the gym Livvie sits on the step with her clipboard on her knees, crossing out a line at the top of a page with a single, satisfied stroke.",
+      "In the shade by the gym a thin, pale girl sits on the step with a clipboard on her knees, crossing out a line at the top of a page with a single, satisfied stroke."),
+    T("livvie", "\"Infirmary. Nothing. It's in the fees.\" She says it the way other people say grace. \"I've had a line on this page since the ferry: DOCTOR — HOW MUCH. I've crossed it out.\""),
+    T("livvie", "\"Best thing anybody's said on the whole tour.\" A pause. \"The pool's nice as well. The pool's free.\""),
+    { choice: [
+      { text: "\"Good. One less thing to carry.\"", steps: [
+        ME("\"Good. One less thing to carry.\""),
+        T("livvie", "\"One less thing.\" She looks at the crossed-out line a little longer than she needs to. \"Yes. That's what it feels like.\""),
+        AFF("livvie", 2, "Understood the crossed-out line"),
+        NOTE("livvie", "Crossed DOCTOR — HOW MUCH off her list on the orientation tour: the infirmary is in the fees.") ] },
+      { text: "\"Were you really that worried about a doctor?\"", steps: [
+        ME("\"Were you really that worried about a doctor?\""),
+        T("livvie", "\"No.\" Too quick. Then, flatter: \"I was budgeting. It's different.\""),
+        { text: "She turns the page over, so the crossed-out line is underneath." },
+        AFF("livvie", -1, "Asked if she'd been worried") ] },
+      { text: "\"What else is on the page?\"", steps: [
+        ME("\"What else is on the page?\""),
+        T("livvie", "\"Laundry, free. Library, free. Sunscreen.\" Flat. \"Not free. The nurse says it's essential. Essential things are never free. That's how you know.\"") ] }
+    ] },
+    ...OUT("livvie", "day2@gym"),
+    T("livvie", "\"Greenhouse at twenty to.\" Eyes down. \"Also free. I asked.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_livvie_day2@commons_beach", {
+  steps: [
+    ...HERE("livvie", "day2@commons_beach",
+      "On the steps of bungalow three Livvie has a shoebox of cards open on her knees and is dealing commons into piles on the step, one pile per price, her lips moving.",
+      "On the steps of bungalow three a thin, pale girl in a mended cardigan has a shoebox of cards on her knees and is dealing commons into piles on the step, one pile per price."),
+    T("livvie", "\"Commons. A hundred and twelve of them.\" Eyes down. \"Most people throw these away. Most people are wrong by about a coin a dozen.\""),
+    T("livvie", "\"Supper at six, Mama's sink at eight. Until then, piles.\""),
+    { choice: [
+      { text: "\"I've got a stack of commons I was going to throw out. Want them?\"", steps: [
+        ME("\"I've got a stack of commons I was going to throw out. Want them?\""),
+        { text: "She goes very still." },
+        T("livvie", "\"You were going to throw them OUT.\" A long breath. \"Yes. I want them. Please never say that sentence near me again.\""),
+        AFF("livvie", -1, "Nearly threw away commons") ] },
+      { text: "Sit down and sort the Creature pile for her.", steps: [
+        { text: "You take the Creatures. She checks your first ten, moves one, and then stops checking, which from her is a medal." },
+        T("livvie", "\"You've got an eye.\" Flat. \"Don't tell anybody. They'll want you to sort theirs for free.\""),
+        AFF("livvie", 2, "Sorted her commons with her"),
+        NOTE("livvie", "Sorts commons by price on the steps of bungalow three; says most people undervalue them by about a coin a dozen.") ] },
+      { text: "\"What's the most a common can be worth?\"", steps: [
+        ME("\"What's the most a common can be worth?\""),
+        T("livvie", "\"To the right person at the right time, a sleeve.\" A small sideways look. \"To the wrong person, nothing. My job is finding the right person.\"") ] }
+    ] },
+    ...OUT("livvie", "day2@commons_beach"),
+    T("livvie", "\"Pile four.\" Eyes down. \"Don't sit on pile four.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_livvie_day2@commons_kitchen", {
+  steps: [
+    ...HERE("livvie", "day2@commons_kitchen",
+      "In Mama's kitchen in bungalow one Livvie stands at the big sink with her sleeves pushed up and her cardigan on the back of the door, washing the supper plates faster than anybody could dry them.",
+      "In Mama's kitchen in bungalow one a thin, pale girl stands at the big sink with her sleeves pushed up, washing the supper plates faster than anybody could dry them."),
+    T("livvie", "\"Mama pays in leftovers.\" Eyes on the water. \"Tonight it's the end of the stew and half a loaf. That's two lunches.\""),
+    T("livvie", "\"Thirty-eight plates, thirty-eight bowls, and one pot the size of a bath.\" A small sideways look. \"The pot's the job. The plates are the interview.\""),
+    { choice: [
+      { text: "Pick up a towel and start drying.", steps: [
+        { text: "You dry. She washes. After ten plates she slows down by about a plate a minute, so that you can keep up, and says nothing about it." },
+        T("livvie", "\"You're not getting a cut,\" she says at last. \"You're getting company. It's worth less. It's still worth something.\""),
+        AFF("livvie", 2, "Dried the plates with her"),
+        NOTE("livvie", "Washes up Mama's supper plates in the Commons kitchen in the evenings, paid in leftovers.") ] },
+      { text: "\"How's the stew?\"", steps: [
+        ME("\"How's the stew?\""),
+        T("livvie", "\"Better tomorrow. Stew always is.\" A pause just long enough. \"So am I. I'm a lot like stew.\"") ] },
+      { text: "\"Shouldn't Mama pay you properly? In money, I mean.\"", steps: [
+        ME("\"Shouldn't Mama pay you properly? In money, I mean.\""),
+        T("livvie", "\"She does pay me properly.\" Quiet and quick. \"Stew is money I don't have to spend.\" She turns back to the sink. \"Don't go asking her for me. Please.\""),
+        AFF("livvie", -1, "Wanted Mama to pay her in money") ] }
+    ] },
+    ...OUT("livvie", "day2@commons_kitchen"),
+    T("livvie", "\"Pot next.\" She eyes it. \"It's looking at me. I'm looking back.\""),
+    { time: 1 }
   ]
 });
 
@@ -2409,7 +3224,7 @@ scene("talk_livvie_club_fair", {
         AFF("livvie", 1, "Asked why") ] },
       { text: "\"Anything paid at the bonfire?\"", when: (s) => s.day <= 5, steps: [
         ME("\"Anything paid at the bonfire?\""),
-        T("livvie", "\"Mama needs grill hands from six on Friday. Skewers, not coins.\" A pause. \"Skewers are credits you can eat.\"") ] }
+        T("livvie", "\"Mama needs grill hands from six on Friday. Skewers, not coins.\" A pause. \"Skewers are wages you can eat.\"") ] }
     ] },
     ...OUT("livvie", "club_fair"),
     ...POOL("livvie", P_LIVVIE)
@@ -2479,7 +3294,7 @@ scene("talk_livvie_town", {
       { text: "\"Don't sell it. You'll regret it.\"", steps: [
         ME("\"Don't sell it. You'll regret it.\""),
         { text: "The man behind the counter hears the word 'regret' and brightens like a lamp." },
-        { text: "\"Fifteen,\" he says. It takes Livvie four minutes of flat, polite walking towards the door to get him back to sixteen." },
+        { text: "\"Fifteen,\" he says. It takes Livvie four minutes of flat, polite walking toward the door to get him back to sixteen." },
         T("livvie", "Outside, quietly: \"Never say that in front of a counter. He heard 'regret' and took a coin off me.\" A pause. \"I know you meant it nicely. Nicely cost a credit.\""),
         AFF("livvie", -2, "Undercut her price in front of the dealer") ] },
       { text: "\"Isn't that your one good card?\"", steps: [
@@ -2489,8 +3304,13 @@ scene("talk_livvie_town", {
     { jump: "end" },
     { label: "market" },
     { text: "At a skewer stall in the Night Market, Livvie works the grill in an apron two sizes too big." },
-    T("livvie", "\"Six an hour and all the burnt ones.\" A beat. \"I've eaten. I had a burnt one.\" Another beat. \"Half of one.\""),
-    LEARN("livvie_x_market_shift", "livvie_7"),
+    T("livvie", "\"Six an hour and all the burnt ones.\""),
+    { text: "The woman at the next stall leans over with a skewer that is not burnt at all. \"Eat that, love. You're thinner than the stick.\" Livvie wraps it in a napkin, puts it in her apron pocket for later, and asks the woman whether she needs anybody on Sundays." },
+    LEARN("livvie_x_market_shift", "livvie_11"),
+    { text: "Tomi drifts up with his ledger under his arm, orders one skewer, and spends four minutes trying to get it for a coin less, purely for the pleasure of it. She does not move a coin. He pays the full price and looks delighted." },
+    { say: "tomi", text: "\"Best price on the street. She won't budge for anybody.\" He bites the skewer. \"I'm writing that down as a compliment.\"" },
+    T("livvie", "\"Write it down as six an hour.\" To the grill. \"And go and stand somewhere else, you're blocking my paying customers.\""),
+    LEARN("livvie_x_tomi_partner"),
     T("livvie", "\"Last cart's half past nine. I finish at nine. That's thirty minutes to walk four streets.\" Flat. \"I've timed it.\""),
     { label: "end" },
     ...OUT("livvie", "town"),
@@ -2503,7 +3323,7 @@ scene("talk_livvie_beach", {
     ...IN("livvie", "beach"),
     { when: (s) => s.day === 7 && s.minutes < 840, jump: "pre" },
     { when: AT_COVE, text: "Livvie sits on Mama's cool box in the shade of the lifeguard chair, selling cold drinks at a coin a can." },
-    T("livvie", "\"Mama gets the credits. I get one can in ten.\" A beat. \"I've had none. I'm saving them.\""),
+    T("livvie", "\"Mama gets the credits. I get one can in ten.\" A beat. \"I sell those as well.\""),
     LEARN("livvie_x_beach_drinks"),
     { choice: [
       { text: "Buy two. Hand her one.", when: (s) => AT_COVE(s) && (s.coins || 0) >= 2, steps: [
@@ -2631,7 +3451,7 @@ scene("talk_rana_post_placement", {
       { text: "\"Why up here?\"", steps: [
         ME("\"Why up here?\""),
         T("rana", "\"Why are you?\" A pause, and then, grudging: \"Nobody comes up on the first day. I like the tables before anybody's played on them.\""), LEARN("rana_x_unplayed_tables"),
-        { text: "There is a steel flask on the step beside her and a paper twist of salted crackers. She pushes the crackers an inch towards you without looking." },
+        { text: "There is a steel flask on the step beside her and a paper twist of salted crackers. She pushes the crackers an inch toward you without looking." },
         T("rana", "\"Coffee's mine. Crackers aren't.\" Flat. \"I'm up late. Always.\""),
         LEARN("rana_like_5") ] },
       { text: "\"Show me that cut again.\"", steps: [
@@ -2760,6 +3580,90 @@ scene("talk_rana_day2", {
   ]
 });
 
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt am Board auf dem Quad; an jedem anderen Ort des Tages ein eigenes Gespräch
+STORY.talkHome.rana_day2 = ["quad"];
+scene("talk_rana_day2@duel_terraces", {
+  steps: [
+    ...HERE("rana", "day2@duel_terraces",
+      "Alone on the empty Duel Terraces, Rana sits at a corner table with two hands dealt face up, playing both sides against each other, and losing to herself by the look of it.",
+      "Alone on the empty Duel Terraces, a scowling girl with two long blonde braids sits at a corner table with two hands dealt face up, playing both sides against each other."),
+    T("rana", "\"What.\" A card flips. \"It's seven. Nobody's up here at seven. That's the point of seven.\""),
+    T("rana", "\"Left hand's winning. Left hand's always winning. Right hand plays like it's got somewhere to be.\""),
+    { choice: [
+      { text: "\"Which hand are you?\"", steps: [
+        ME("\"Which hand are you?\""),
+        T("rana", "\"Both.\" Too quick. Then, almost interested despite herself: \"Right's the deck I've got. Left's the deck I'd build if I had the cards.\" A flat look. \"Whatever.\"") ] },
+      { text: "\"Want company on the walk down to the board?\"", steps: [
+        ME("\"Want company on the walk down to the board?\""),
+        T("rana", "\"No.\" Flat as a tabletop. \"I'll go when it's full. Nobody looks at you when it's full.\""),
+        { text: "She flips the next card harder than it needs." },
+        AFF("rana", -1, "Offered to walk her to the board") ] },
+      { text: "Sit down across from her and take over the right hand.", steps: [
+        { text: "She looks at you for a long second. Then she pushes the right hand across without a word. You play three turns. She takes them apart in two, fast and exact, and very nearly smiles." },
+        T("rana", "\"Again. Slower.\" A finger on one of your cards. \"You're giving it away on turn two.\""),
+        AFF("rana", 2, "Took the right hand at her table"),
+        NOTE("rana", "Plays both sides of a game against herself on the empty Duel Terraces early in the morning.") ] }
+    ] },
+    ...OUT("rana", "day2@duel_terraces"),
+    T("rana", "\"Left hand's still winning.\" Not looking up. \"Don't say anything clever.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_rana_day2@cafeteria", {
+  steps: [
+    ...HERE("rana", "day2@cafeteria",
+      "At the far end of the bungalow table in the Mess Rana sits sideways on the bench with her back to the room, picking the bones out of her fish with great care and no interest in anything else.",
+      "At the far end of a gray table in the Mess a scowling girl with two long blonde braids sits with her back to the room, picking the bones out of her fish with great care."),
+    T("rana", "\"Same lunch as last year.\" Flat. \"Same fish. Same jokes from the guide.\""),
+    T("rana", "\"Mama's is better.\" A short look. \"Don't tell her I said so. She'll make a face. A pleased face. It's worse.\""),
+    { choice: [
+      { text: "Sit down with your back to the room as well.", steps: [
+        { text: "You sit the same way, facing the wall. She glances at you, then at the wall." },
+        T("rana", "\"Good wall,\" she says at last, very dry. \"Best view in the place.\""),
+        AFF("rana", 1, "Sat with my back to the room as well"),
+        NOTE("rana", "Sits with her back to the room in the Mess; calls the wall the best view in the place.") ] },
+      { text: "\"What was last year like?\"", steps: [
+        ME("\"What was last year like?\""),
+        T("rana", "\"Over.\""),
+        { text: "One word, and every letter of it a wall. She goes back to the fish." },
+        AFF("rana", -1, "Asked about last year") ] },
+      { text: "\"Coming to the Terraces at three?\"", steps: [
+        ME("\"Coming to the Terraces at three?\""),
+        T("rana", "\"Bell's been asking me all morning.\" A pause. \"Yes. Somebody has to beat her before she gets ideas.\"") ] }
+    ] },
+    ...OUT("rana", "day2@cafeteria"),
+    T("rana", "\"Still fish.\" Not looking round. \"Still bones.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_rana_day2@gym", {
+  steps: [
+    ...HERE("rana", "day2@gym",
+      "In the shade by the gym Rana leans against the wall with her arms folded, a little apart from the other gray collars, watching the pool gate with her eyes half shut.",
+      "In the shade by the gym a scowling girl with two long blonde braids leans against the wall with her arms folded, a little apart from the other gray collars."),
+    T("rana", "\"Twenty seconds of plank.\" A flat look. \"Last year it was thirty. Everything's easier the second time. That's not a compliment.\""),
+    T("rana", "\"Greenhouse next. Trixie's going to cry. Happy crying.\" A pause. \"I'm standing at the back.\""),
+    { choice: [
+      { text: "\"You'll make the team, you know. You're better than half of them.\"", steps: [
+        ME("\"You'll make the team, you know. You're better than half of them.\""),
+        T("rana", "\"Don't.\" Flat. \"You haven't seen half of them.\""),
+        { text: "She pushes off the wall and goes to lean somewhere else." },
+        AFF("rana", -1, "Pep talk") ] },
+      { text: "\"Want to stand at the back together?\"", steps: [
+        ME("\"Want to stand at the back together?\""),
+        T("rana", "\"…Fine.\" A pause. \"Back left. Near the door. In case.\""),
+        AFF("rana", 2, "Offered to stand at the back with her"),
+        NOTE("rana", "Stands at the back on the tour, near the door.") ] },
+      { text: "\"Watching the Battle Team at three?\"", steps: [
+        ME("\"Watching the Battle Team at three?\""),
+        T("rana", "\"From the top row. Where nobody sits.\" A short look. \"I want to see how they sequence. Not how they look.\"") ] }
+    ] },
+    ...OUT("rana", "day2@gym"),
+    T("rana", "\"Greenhouse at twenty to.\" Arms still folded. \"Back left.\""),
+    { time: 1 }
+  ]
+});
+
 scene("talk_rana_classes", {
   steps: [
     ...IN("rana", "classes"),
@@ -2779,7 +3683,7 @@ scene("talk_rana_classes", {
         T("rana", "\"'Same as last year, Marika.'\" A very good impression of a whistle being put away. \"Like it was a compliment. Maybe it was. She's hard to read.\"") ] },
       { text: "\"Club Fair this afternoon.\"", when: (s) => s.day === 3, steps: [
         ME("\"Club Fair this afternoon.\""),
-        T("rana", "\"Half two. Demonstrations on the fountain steps at half three.\" A pause. \"I'll watch those. The stalls can have the rest of you.\"") ] },
+        T("rana", "\"Two-thirty. Demonstrations on the fountain steps at three-thirty.\" A pause. \"I'll watch those. The stalls can have the rest of you.\"") ] },
       { text: "\"Bonfire tonight.\"", when: (s) => s.day === 5, steps: [
         ME("\"Bonfire tonight.\""),
         T("rana", "\"Mama will make me go.\" Flat. \"Mama makes everybody go.\"") ] }
@@ -3002,7 +3906,13 @@ const P_MAISIE = [
   { when: AFTN, t: "\"Hot again. Me solder's going soft in the tin.\" Cheerfully. \"That's not a complaint. That's a fact about solder.\"" },
   "\"Ladder's a machine an' all, love. Put summat in, summat comes out. Mostly what you put in, if you've wired it right.\"",
   { when: (s) => !!s.flags["met_fiona"] && s.minutes >= 1080 && s.minutes < 1260, t: "\"Fiona's usually in the Library after six. Says it's for the quiet. It's for the dark corner by the old atlases.\"" },
-  "\"The holo on one of the Dome tables still comes on a tick late. Somebody'll lose a game over it one day.\" A grim little nod. \"Not if I get there first.\""
+  "\"The holo on one of the Dome tables still comes on a tick late. Somebody'll lose a game over it one day.\" A grim little nod. \"Not if I get there first.\"",
+  // Fiona, Mitbewohnerin in Bungalow 4 (Spielgestalter 9.12.2026; k68)
+  { when: (s) => s.day >= 9 && !!s.flags["met_fiona"], t: "\"Fiona's candle's on the sill again. I've put a tray under it, and a bucket by it. She says the bucket's morbid.\"" },
+  { when: (s) => !!s.flags["mf_toaster_gift"], t: "\"Fiona's sleeves are champion, love. Grinder threw a spark right on me elbow this morning. Nowt. Not a mark.\"" },
+  { when: RROUTE("fiona"), t: "\"You and Fiona, eh? Don't pull that face, love, I live with her. She hums now. Low, mind. Like a fridge.\"" },
+  { when: ALL(RROUTE("fiona"), (s) => s.day >= 17 && s.day <= 23 && !(s.scenesDone || {})["fiona_porch_supper"]), t: "\"She's asked you to supper on our porch? Aye, I'm cooking. Well. I'm carrying. Mama does the cooking bit.\"" },
+  { when: (s) => !!(s.scenesDone || {})["fiona_porch_supper"], t: "\"Proper guest, you, love. Ate what you were given and never once looked at the fire blanket.\"" }
 ];
 scene("talk_maisie_post_placement", {
   steps: [
@@ -3159,6 +4069,148 @@ scene("talk_maisie_day2", {
   ]
 });
 
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben erzählt ab elf von den Trial Domes (Tour-Station 12:14) und spielt darum
+// in der Mess (Mittagspause der Tour); an jedem anderen Ort des Tages ein eigenes Gespräch (Quad: Board am Morgen, Brunnen in Pause 1)
+STORY.talkHome.maisie_day2 = ["cafeteria"];
+scene("talk_maisie_day2@chuck_workshop", {
+  steps: [
+    ...HERE("maisie", "day2@chuck_workshop",
+      "Behind the workshops, outside a bolted half-door, Maisie sits on an upturned crate with her goggles pushed up and half a projector lamp in her lap, listening to something tick inside.",
+      "Behind the workshops, outside a bolted half-door, a girl in welding goggles and oily overalls sits on an upturned crate with half a projector lamp in her lap, listening to something tick inside."),
+    MA("\"Ey up. Shh a sec, love.\" She tilts her head toward the door. \"Hear that? Summat in there's keeping time. Not a clock. Better than a clock.\""),
+    MA("\"Nobody's opened up yet. I've been here since half six. I'm not breaking in, mind. I'm just being nearby. In case.\""),
+    MA("\"Board's at quarter to eight. I'll go and watch the flaps after. Can't miss the flaps.\""),
+    { choice: [
+      { text: "Sit on the step beside her and listen.", steps: [
+        { text: "You sit. For a minute neither of you says a word. Inside, something ticks, stops, and starts again a hair faster." },
+        MA("Her eyes go wide. \"Did you hear that? It corrected itself.\" Very quietly: \"That's a proper machine, that is.\""),
+        AFF("maisie", 2, "Sat and listened to the workshop with her"),
+        NOTE("maisie", "Sits outside the bolted workshop behind the Design Lab first thing in the morning, listening to the machines inside.") ] },
+      { text: "\"What's wrong with the lamp?\"", steps: [
+        ME("\"What's wrong with the lamp?\""),
+        MA("\"Nowt much. A cracked lead and a bad attitude.\" She taps it. \"Solder for the lead. Patience for the attitude. Hold that a sec.\""),
+        { text: "She hands you the lamp, does something quick with a screwdriver, and takes it back as if it had never left her." } ] },
+      { text: "\"Want me to knock? Somebody might be up.\"", steps: [
+        ME("\"Want me to knock? Somebody might be up.\""),
+        MA("\"Nay, leave it, love.\" Gently, quick. \"Bolted means somebody wants it bolted. You don't knock on a man's workshop at seven. That's like waking a kettle.\""),
+        AFF("maisie", -1, "Offered to knock on the bolted door") ] }
+    ] },
+    ...OUT("maisie", "day2@chuck_workshop"),
+    MA("\"Still ticking, love.\" She doesn't look away from the door. \"I'll go and watch the flaps in a minute. Nearly.\""),
+    { time: 1 }
+  ]
+});
+const MA_BOARD = (s) => s.minutes < 600;   // Quad: vor der Orientation am Board, sonst in der ersten Tour-Pause am Brunnen
+scene("talk_maisie_day2@quad", {
+  steps: [
+    ...HERE("maisie", "day2@quad",
+      (s) => MA_BOARD(s) ? "At the side of the board, away from the crowd reading names, Maisie has her cheek almost against the casing, listening to the flaps as they settle." : "By the fountain on the Quad, while the rest of the tour finds shade, Maisie lies on her back on the warm stone with her head under the lip of the basin, looking up at a pipe.",
+      (s) => MA_BOARD(s) ? "At the side of the board, away from the crowd reading names, a girl in welding goggles has her cheek almost against the casing, listening to the flaps as they settle." : "By the fountain on the Quad, while the rest of the tour finds shade, a girl in welding goggles lies on her back with her head under the lip of the basin, looking up at a pipe."),
+    MA("\"A hundred and forty-four flaps, love, and every one with its own little motor. You can hear which ones are tired.\"", { when: MA_BOARD }),
+    MA("\"Third column down, somebody's R sticks.\" Not really a question: \"Nobody's going to fix that, are they.\"", { when: MA_BOARD }),
+    MA("\"Fountain's got a pump in the plinth. Cheap one. Doing its best.\" A fond pat on the stone. \"Somebody's put it on a timer and forgot to tell it about the heat.\"", { when: (s) => !MA_BOARD(s) }),
+    MA("\"And that hologram table down in the Lecture Hall pit, love. Somebody's going to have to look at that an' all.\"", { when: (s) => !MA_BOARD(s) }),
+    { choice: [
+      { text: "\"Shouldn't you leave it alone? It's not yours.\"", steps: [
+        ME("\"Shouldn't you leave it alone? It's not yours.\""),
+        MA("\"I'm not touching, love. I'm listening.\" Cheerful enough, but she sits back a little. \"Nobody owns listening. Not yet, anyroad.\""),
+        AFF("maisie", -1, "Told her to leave it alone") ] },
+      { text: "\"Show me what you're listening to.\"", steps: [
+        ME("\"Show me what you're listening to.\""),
+        { text: "She grabs your sleeve and pulls you down to her level. \"There. Hear it? That little catch in the middle.\" You hear it. You think you hear it." },
+        MA("She beams as if you had passed an exam. \"Now you'll never not hear it. Sorry, love.\""),
+        AFF("maisie", 2, "Listened to the machine with her"),
+        NOTE("maisie", "Listens to machines the way other people listen to music, and can hear which part of one is tired.") ] },
+      { text: "\"Could you fix it?\"", steps: [
+        ME("\"Could you fix it?\""),
+        MA("\"Course I could. Question is whether anybody wants it fixing.\" She thinks about that. \"Folk get used to a thing being a bit wrong. Then they miss it when it's right.\"") ] }
+    ] },
+    ...OUT("maisie", "day2@quad"),
+    MA((s) => MA_BOARD(s) ? "\"Third column, love. Listen for the R.\"" : "\"Still pumping.\" From under the basin. \"Arena at five past. I'll be there. I'll be wet.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_maisie_day2@gym", {
+  steps: [
+    ...HERE("maisie", "day2@gym",
+      "In the shade by the gym Maisie has her ear pressed to the white wall of the pool house, eyes shut, as if listening to somebody's heart.",
+      "In the shade by the gym a girl in welding goggles has her ear pressed to the white wall of the pool house, eyes shut, as if listening to somebody's heart."),
+    MA("\"Pool pump. Big lad. Two of 'em, actually, and one's doing all the work.\" She opens her eyes. \"Story of the world, that.\""),
+    MA("\"And the studio, love. Three monitors off one feed. I said so. Didn't I say so?\""),
+    MA("\"Nurse Moreau's got a bandage on her own thumb. Bet you it's that drawer in her dispensary. It sticks. I could hear it from the door.\""),
+    { choice: [
+      { text: "\"Which one's the lazy pump?\"", steps: [
+        ME("\"Which one's the lazy pump?\""),
+        MA("\"Left one. Hums a semitone flat.\" She hums both, badly, to demonstrate. \"Hear that? That's a pump that's given up on itself.\"") ] },
+      { text: "\"Don't you ever switch off?\"", steps: [
+        ME("\"Don't you ever switch off?\""),
+        MA("\"Me? Nay.\" She laughs, then thinks about it, and the grin goes a size smaller. \"Folk ask that like it's a fault, love. You don't ask a fridge if it switches off.\""),
+        AFF("maisie", -1, "Asked if she ever switches off") ] },
+      { text: "\"You should go back and fix that drawer for the nurse.\"", steps: [
+        ME("\"You should go back and fix that drawer for the nurse.\""),
+        MA("\"Should I?\" She considers it. \"Aye. Thursday, when the doctor's in. He'll be too busy to say no.\" A grin. \"You're a bad influence, love. I like it.\""),
+        AFF("maisie", 1, "Encouraged her to fix the nurse's drawer"),
+        NOTE("maisie", "Heard the dispensary drawer in the infirmary sticking from the doorway on the tour, and wants to fix it.") ] }
+    ] },
+    ...OUT("maisie", "day2@gym"),
+    MA("\"Left one's still flat, love.\" Ear to the wall. \"Greenhouse at twenty to. I hope it's got a boiler.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_maisie_day2@harbor", {
+  steps: [
+    ...HERE("maisie", "day2@harbor",
+      "Down at the harbor Maisie is waist-deep in the boatyard skip, goggles on, handing things out over the side to nobody in particular: a brass cleat, a coil of copper, half an outboard motor.",
+      "Down at the harbor a girl in welding goggles is waist-deep in the boatyard skip, handing things out over the side to nobody in particular: a brass cleat, a coil of copper, half an outboard motor."),
+    MA("\"Ey up, love! Hold that a sec.\" A brass cleat lands in your hands. \"Best skip on the island, this. The boatmen chuck out stuff that only wants talking to.\""),
+    MA("\"This motor, see. They've binned it 'cause it won't start. It won't start 'cause somebody's put a washer in backwards.\" Pityingly: \"Daft. Not the motor. The somebody.\""),
+    { choice: [
+      { text: "Help her heave the motor out over the edge.", steps: [
+        { text: "It is heavier than it looks, and it looks heavy. Between you, you get it onto the quay with only one bad word, which is hers, aimed cheerfully at the motor." },
+        MA("\"Grand. That's a team, that is.\""),
+        AFF("maisie", 2, "Helped her rescue a motor from the skip"),
+        NOTE("maisie", "Rescues motors from the boatyard skip at the harbor in the afternoons; most of them only want one washer turning round.") ] },
+      { text: "\"Is it all right to take things out of a skip? Won't the boatmen mind?\"", steps: [
+        ME("\"Is it all right to take things out of a skip? Won't the boatmen mind?\""),
+        MA("\"They chucked it, love.\" The grin goes a size smaller. \"Rubbish is the one thing on this island nobody's charging for. Don't go spoiling it.\""),
+        AFF("maisie", -1, "Worried the boatmen would mind") ] },
+      { text: "\"What will you do with it?\"", steps: [
+        ME("\"What will you do with it?\""),
+        MA("\"Get it running. Then decide.\" A shrug. \"Half the fun's finding out what a thing wants to be once it's well again.\"") ] }
+    ] },
+    ...OUT("maisie", "day2@harbor"),
+    MA("\"Washer's round the right way now, love.\" A cough from the motor. \"Nearly. Nearly's a start.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_maisie_day2@commons_beach", {
+  steps: [
+    ...HERE("maisie", "day2@commons_beach",
+      "On the porch of bungalow four Maisie's workbench is lit by a lamp she has clearly built herself, and she is bent over it with a soldering iron, humming.",
+      "On the porch of bungalow four a girl in welding goggles is bent over a workbench with a soldering iron, humming, by the light of a lamp she has clearly built herself."),
+    MA("\"Ey up. Mind the cable, love, it's live.\" A pause. \"Well. It's lively.\""),
+    MA("\"First night with the bench set up proper. Classes tomorrow, so I've cleaned me iron.\" A grin. \"Closest I come to ironing a shirt.\""),
+    { choice: [
+      { text: "\"Isn't it a bit late for soldering? People are trying to sleep.\"", steps: [
+        ME("\"Isn't it a bit late for soldering? People are trying to sleep.\""),
+        MA("\"Is it?\" She looks round at the row, honestly surprised, and turns the iron down. \"Aye. Sorry, love. When me hands are going I forget there's anybody else.\""),
+        { text: "She works on very quietly after that, a little deflated." },
+        AFF("maisie", -1, "Said it was too late for soldering") ] },
+      { text: "\"What are you building?\"", steps: [
+        ME("\"What are you building?\""),
+        MA("\"Dunno yet.\" Happily. \"It'll tell me. They always do, about halfway.\"") ] },
+      { text: "Hold the lamp closer while she works.", steps: [
+        { text: "You hold the lamp. She works faster and starts thinking aloud in half-sentences: this goes here, no, there, that's it. When she sits back there is a small neat joint and a smell of hot metal." },
+        MA("\"Third hand,\" she says, delighted. \"Best tool there is.\""),
+        AFF("maisie", 2, "Held the lamp at her bench"),
+        NOTE("maisie", "Works at her bench on the porch of bungalow four after supper, by a lamp she built herself.") ] }
+    ] },
+    ...OUT("maisie", "day2@commons_beach"),
+    MA("\"Mind the cable, love.\" Without looking up. \"Still lively.\""),
+    { time: 1 }
+  ]
+});
+
 scene("talk_maisie_classes", {
   steps: [
     ...IN("maisie", "classes"),
@@ -3204,7 +4256,7 @@ scene("talk_maisie_club_fair", {
     { when: AT_FAIR, text: "At the stall of The Top Deck, the campus stream, a projector has died, and Maisie is elbow-deep in it." },
     MA((s) => AT_FAIR(s) ? "\"Their projector packed up ten minutes into the fair, so I'm Top Deck now, apparently. If I fix it I get a crew badge.\" A clank. \"I'm fixing it.\""
       : "\"The Top Deck's projector packed up ten minutes into the fair, so I was Top Deck for the afternoon, apparently. Fixed it, an' all. Crew badge.\""),
-    MA("\"Joined the AV crew and the stage lights an' all. The stage has got a dimmer board older than me mam. I'm in love.\""),
+    MA("\"Joined the AV crew and the stage lights an' all. The stage has got a dimmer board older than me mum. I'm in love.\""),
     LEARN("maisie_x_clubs"),
     { choice: [
       { text: "\"Hold anything for you?\"", when: AT_FAIR, steps: [
@@ -3389,7 +4441,13 @@ const P_FIONA = [
   "\"The ladder is only a list of names in order.\" A slow tilt of the head. \"Every churchyard has one.\"",
   "\"I lost a game today to a deck that does nothing but return things to the hand.\" A pause. \"It felt like being tidied away.\"",
   { when: MET_("sammy"), t: "\"Mr. Counts is usually ten steps behind me. If you are looking for him, turn round.\"" },
-  { when: MORN, t: "\"Good morning.\" As if confirming a rumor. \"I am told they happen every day here.\"" }
+  { when: MORN, t: "\"Good morning.\" As if confirming a rumor. \"I am told they happen every day here.\"" },
+  // Maisie, Mitbewohnerin in Bungalow 4 (Spielgestalter 9.12.2026: fester Teil von Fionas Alltag, auf der Route prominent; k68)
+  { when: (s) => s.day >= 9 && !!s.flags["met_maisie"], t: "\"Maisie has rewired our kettle so that it sings when it boils. Nobody asked it to sing.\" A pause. \"It sings in a minor key, at least.\"" },
+  { when: (s) => !!s.flags["mf_toaster_gift"], t: "\"Maisie wears the sleeves I knitted her to bed.\" A slow blink. \"I asked her why. She said one never knows.\"" },
+  { when: RROUTE("fiona"), t: "\"Maisie asks after you every evening, Rowan Vance. As though you were a machine I had brought home on approval.\"" },
+  { when: ALL(RROUTE("fiona"), (s) => s.day >= 17 && s.day <= 23 && !(s.scenesDone || {})["fiona_porch_supper"]), t: "\"Supper on our porch, Rowan Vance. Any evening this week, at half past seven.\" A pause. \"Maisie is cooking. I apologize in advance.\"" },
+  { when: (s) => !!(s.scenesDone || {})["fiona_porch_supper"], t: "\"Maisie has written you up in her notebook, Rowan Vance. 'Guests: satisfactory.' It is the only entry. She is very proud of it.\"" }
 ];
 // Rowan hat Fionas Satz zum gemeinsamen Spiel schon gleich danach gehört (pl2_fiona, 47-placement-afternoon.js)
 const FI_SEEN = (s) => KEY("fiona", s) === "placement_r2" && !!(s.scenesDone || {})["pl2_fiona"];
@@ -3420,7 +4478,8 @@ scene("talk_fiona_post_placement", {
       { text: "\"Why the parasol?\"", steps: [
         ME("\"Why the parasol?\""),
         T("fiona", "\"I burn. It is very undignified. A pale girl in black, peeling like a gull.\""), LEARN("fiona_dislike_5"),
-        T("fiona", "\"I have already sent my mother a postcard. 'Arrived. Sunny. Regrettable.'\" The corner of her mouth moves. \"She will frame it.\""),
+        T("fiona", "\"I have already sent my mother a postcard. 'Arrived. Sunny. Regrettable.'\" The corner of her mouth moves. \"She will frame it.\"", { when: (s) => !KNOWS(s, "fiona_x_postcard_home") }),
+        T("fiona", "\"You have heard about the postcard.\" A slow blink. \"I have since sent a second: 'Parasol holding.' She will frame that too.\"", { when: (s) => KNOWS(s, "fiona_x_postcard_home") }),
         LEARN("fiona_x_postcard_home") ] },
       { text: "\"Do you always sit next to ash?\"", steps: [
         ME("\"Do you always sit next to ash?\""),
@@ -3532,12 +4591,124 @@ scene("talk_fiona_day2", {
   ]
 });
 
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt auf dem Quad (erste Tour-Pause); an jedem anderen Ort des Tages ein eigenes Gespräch
+STORY.talkHome.fiona_day2 = ["quad"];
+scene("talk_fiona_day2@cafeteria", {
+  steps: [
+    ...HERE("fiona", "day2@cafeteria",
+      "At the end of the long gray table in the Mess Fiona is eating a single pudding with a teaspoon, very slowly, as though it were the last pudding in the world and she had been asked to see it out.",
+      "At the end of the long gray table in the Mess a pale girl in black lace is eating a single pudding with a teaspoon, very slowly, as though it were the last pudding in the world."),
+    T("fiona", "\"Coconut.\" A pause, placed with care. \"I have decided to make it last until we are counted. It is the only thing on this tour I control.\""),
+    T("fiona", "\"They seat us by collar here, unofficially. Gray by the doors.\" A slow tilt of the head. \"Nearest the exit. I find that very reassuring.\""),
+    { choice: [
+      { text: "\"You'll be left behind at that rate. Want me to finish it for you?\"", steps: [
+        ME("\"You'll be left behind at that rate. Want me to finish it for you?\""),
+        T("fiona", "The teaspoon stops. \"No.\" Low and slow, and for once quite sincere. \"Some things one sees through oneself.\""),
+        { text: "She takes the smallest possible spoonful, pointedly." },
+        AFF("fiona", -1, "Offered to finish her pudding") ] },
+      { text: "Fetch a pudding and a teaspoon and eat yours just as slowly.", steps: [
+        { text: "You match her, spoon for spoon. A ridiculous solemnity settles over your end of the table." },
+        { text: "Somewhere around the fourth spoonful her composure goes, and the laugh that escapes is an octave higher and entirely ordinary. She clears her throat." },
+        T("fiona", "\"…That was beneath us both.\""),
+        AFF("fiona", 2, "Made her laugh over pudding"),
+        NOTE("fiona", "Ate one pudding as slowly as possible through the lunch break on the tour; laughed, an octave higher, when somebody matched her.") ] },
+      { text: "\"Why make it last?\"", steps: [
+        ME("\"Why make it last?\""),
+        T("fiona", "\"Because afterwards there will be walking.\" Gravely. \"My feet have written to me about it. I have not replied.\"") ] }
+    ] },
+    ...OUT("fiona", "day2@cafeteria"),
+    T("fiona", "\"Still coconut.\" One slow spoonful. \"Still mine.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_fiona_day2@gym", {
+  steps: [
+    ...HERE("fiona", "day2@gym",
+      "In the shade by the gym Fiona stands perfectly still under a small black parasol she has produced from somewhere, like a statue somebody has forgotten to put on a monument.",
+      "In the shade by the gym a pale girl in black lace stands perfectly still under a small black parasol, like a statue somebody has forgotten to put on a monument."),
+    T("fiona", "\"The infirmary was charming. Six beds, curtains that breathe, a nurse who is there day and night.\" A pause. \"I have known guesthouses with less to recommend them.\""),
+    T("fiona", "\"And the coach made us lie on hot concrete for twenty seconds. I lay very still.\" Gravely. \"I am good at lying very still. It runs in the family.\""),
+    { choice: [
+      { text: "Step in under the edge of the parasol with her.", steps: [
+        { text: "She tilts it, very slightly, so that it covers you as well. Neither of you mentions it." },
+        T("fiona", "\"There,\" she says at last. \"Now we are a procession.\""),
+        AFF("fiona", 1, "Shared her parasol"),
+        NOTE("fiona", "Carries a small black parasol against the sun on long walks.") ] },
+      { text: "\"Did you hold the plank?\"", steps: [
+        ME("\"Did you hold the plank?\""),
+        T("fiona", "\"For nineteen seconds. The twentieth I spent considering eternity.\" The faintest twitch at the corner of her mouth. \"The coach did not count it.\"") ] },
+      { text: "\"Aren't you roasting in all that black?\"", steps: [
+        ME("\"Aren't you roasting in all that black?\""),
+        T("fiona", "\"Yes.\" Placed like a candle. \"Everybody asks. Nobody asks whether it's worth it.\" A pause. \"It is.\""),
+        AFF("fiona", -1, "Asked if she was roasting in black") ] }
+    ] },
+    ...OUT("fiona", "day2@gym"),
+    T("fiona", "\"Still in the shade.\" The parasol does not move. \"The greenhouse is next. Things grow there. I shall try to bear it.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_fiona_day2@library", {
+  steps: [
+    ...HERE("fiona", "day2@library",
+      "In the darkest alcove of the Library, by the shelves of old atlases, Fiona sits with a reading lamp turned so low it barely counts, turning the pages of an enormous book of sea charts.",
+      "In the darkest alcove of the Library, by the old atlases, a pale girl in black lace sits with a reading lamp turned very low, turning the pages of an enormous book of sea charts."),
+    T("fiona", "\"Rowan Vance.\" Low, as if in church. \"Look. The old charts mark the wrecks. Little crosses, all the way round the island.\""),
+    T("fiona", "\"Somebody went to a great deal of trouble to write down every one.\" A slow pause. \"I find that very tender.\""),
+    { choice: [
+      { text: "\"Want me to turn the lamp up? You'll ruin your eyes.\"", steps: [
+        ME("\"Want me to turn the lamp up? You'll ruin your eyes.\""),
+        T("fiona", "\"Leave it.\" A slow look. \"I came here for the dark. It is the only dark corner on this island. Please don't spend it.\""),
+        AFF("fiona", -1, "Offered to turn up her lamp") ] },
+      { text: "\"How many are there?\"", steps: [
+        ME("\"How many are there?\""),
+        T("fiona", "\"Forty-three that I have found. There will be more.\" A slow turn of the page. \"There always are, on the old charts. They stop counting before the sea does.\"") ] },
+      { text: "Pull up a chair and help her look for crosses.", steps: [
+        { text: "You sit. She slides the lamp an inch toward you, which is clearly a great concession, and your heads bend over the chart together." },
+        T("fiona", "\"There,\" she murmurs. \"Off the Point. A small one. Nobody has looked at it in years.\" She seems very pleased that somebody now has."),
+        AFF("fiona", 2, "Looked for wrecks on the old charts with her"),
+        NOTE("fiona", "Reads the old sea charts in the dark corner of the Library and counts the little crosses that mark the wrecks.") ] }
+    ] },
+    ...OUT("fiona", "day2@library"),
+    T("fiona", "\"Forty-four.\" Without looking up. \"Another one. Just off the old harbor wall.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_fiona_day2@commons_beach", {
+  steps: [
+    ...HERE("fiona", "day2@commons_beach",
+      "On the porch of bungalow four, by the light of a single candle in a jar, Fiona sits in a wicker chair knitting something long and black.",
+      "On the porch of bungalow four, by the light of a single candle in a jar, a pale girl in black lace sits in a wicker chair knitting something long and black."),
+    T("fiona", "\"Good evening, Rowan Vance.\" The needles do not stop. \"You find me at my most domestic. Please tell no one.\""),
+    T("fiona", "\"A scarf. For winter.\" A slow pause. \"There isn't one here, I'm told. I am knitting it anyway. One should be prepared for what will probably never come.\""),
+    { choice: [
+      { text: "\"How long is it going to be?\"", steps: [
+        ME("\"How long is it going to be?\""),
+        T("fiona", "\"Until I run out of wool or patience.\" Gravely. \"Historically, the wool goes first.\"") ] },
+      { text: "\"Black again? You could do something cheerful. Yellow, maybe.\"", steps: [
+        ME("\"Black again? You could do something cheerful. Yellow, maybe.\""),
+        T("fiona", "The needles pause. \"I could.\" Low and slow. \"And you could wear a hat with a feather in it. We all have things we could do.\""),
+        { text: "The needles start again, a little faster." },
+        AFF("fiona", -1, "Suggested she knit something cheerful") ] },
+      { text: "Hold out your hands for her to wind the next skein.", steps: [
+        { text: "You hold your hands apart. She loops the wool over them and winds it into a ball, slow and steady, and the candle makes the whole thing look like a rite." },
+        T("fiona", "When it is done, very low: \"Thank you. That is a job for two people, and I usually have one.\""),
+        AFF("fiona", 2, "Held the wool for her"),
+        NOTE("fiona", "Knits on the porch of bungalow four at night by candlelight: a long black scarf, for a winter the island won't have.") ] }
+    ] },
+    ...OUT("fiona", "day2@commons_beach"),
+    T("fiona", "The needles answer for her: click, click. \"Good night, Rowan Vance. Mind the step. It creaks like a lid.\""),
+    { time: 1 }
+  ]
+});
+
 scene("talk_fiona_classes", {
   steps: [
     ...IN("fiona", "classes"),
     { when: (s) => s.day === 3 && s.minutes < 540, jump: "pre" },
     T("fiona", "\"Lore and History. Professor Ashdown told us about a king who was buried with his deck.\" Deep approval. \"Forty cards and a crown. I should like that. Without the crown.\""),
     T("fiona", "\"Then Coach Delgado asked me to stop making the room go quiet. I said I would try.\" A pause. \"I did not try.\""),
+    // Gewonnene Wette (chal_fiona, 46-isle-challenge.js: fiona_burial_card, Harpyformer Choir) (O-035)
+    { when: (s) => !!s.flags.fiona_burial_card, say: "fiona", text: "\"You already know mine, Rowan Vance. The Harpyformer Choir. I have decided it goes face up. It is no use singing face down.\"" },
     { choice: [
       { text: "\"What would you be buried with?\"", steps: [
         ME("\"What would you be buried with?\""),
@@ -3643,6 +4814,7 @@ scene("talk_fiona_town", {
   steps: [
     ...IN("fiona", "town"),
     { when: ALL(TOWNDAY, (s) => s.minutes >= 660 && s.minutes < 900), text: "Fiona stands in front of the bow window of Maison Topdeck, very still, looking at one particular mask." },
+    T("fiona", "\"Maisie says I laughed in my sleep last night. Twice.\" A pause, placed with care. \"I have told her it was the bell. She does not believe me, and neither do I.\"", { when: RKISS("fiona") }),
     T("fiona", "\"There is a mask in Maison Topdeck's window with no mouth. I looked at it for twenty minutes.\" A pause. \"Eighty SC. It would be worth it, for the effect on Maisie.\""),
     LEARN("fiona_x_mouthless_mask"),
     T("fiona", "\"At the top of Main Street there's a churchyard. The oldest stone says only 'a sailor', and a date.\" Quiet approval. \"I think that is very honest of them.\""),
@@ -3721,7 +4893,12 @@ scene("talk_fiona_week2", {
     { when: (s) => s.day === 8 && s.minutes < 465, jump: "pre" },
     T("fiona", "\"The weekly sheet. I have moved fourteen places, which is the distance from the back pew to the front.\""),
     LEARN("fiona_x_week1_rise"),
-    T("fiona", "\"And somebody keeps leaving flowers on our porch. Unsigned. From the Tower planters, I think.\" A pause. \"Maisie puts them in a jar. I am going to find out who.\""),
+    T("fiona", "\"We have an understanding, I think, Rowan Vance.\" Very low, very pleased. \"I do not care for the word 'dating'. It sounds like something one does to a fossil.\"", { when: RROUTE("fiona") }),
+    T("fiona", "\"Maisie asked me what an understanding is. I said it is like a fuse box: one does not discuss it, one keeps it in good order.\" A pause. \"She went quite pale with respect.\"", { when: RROUTE("fiona") }),
+    T("fiona", "\"I told you an honest no is the best kind.\" A pause, placed with care. \"I have checked it all week, Rowan Vance. It is still true. It is merely less fun than I had hoped.\"", { when: RDECL("fiona") }),
+    T("fiona", "\"And somebody keeps leaving flowers on our porch. Unsigned. From the Tower planters, I think.\" A pause. \"Maisie puts them in a jar. I am going to find out who.\"", { when: (s) => !KNOWS(s, "fiona_x_porch_flowers") }),
+    T("fiona", "\"The flowers still come. Unsigned, from the Tower planters.\" A pause. \"Maisie has run out of jars. I have not run out of patience.\"", { when: (s) => KNOWS(s, "fiona_x_porch_flowers") && !KNOWS(s, "tobias_x_knows_flowers") }),
+    T("fiona", "\"The flowers still come. Mr. Crowe still passes.\" A pause. \"I have decided to let him.\"", { when: (s) => KNOWS(s, "tobias_x_knows_flowers") }),
     LEARN("fiona_x_porch_flowers"),
     T("fiona", "\"They are alive, which is the trouble. Half the boys in this year seem to think I want things that are alive.\" Plainly more irritated than flattered. \"If one of them had the sense to leave dead ones, I would keep those.\""),
     LEARN("fiona_2", "fiona_like_8"),
@@ -3731,7 +4908,8 @@ scene("talk_fiona_week2", {
         T("fiona", "\"Maisie puts them in a jar.\" A slow blink. \"They are dying now, so I have come round to them.\"") ] },
       { text: "\"Who do you think it is?\"", steps: [
         ME("\"Who do you think it is?\""),
-        T("fiona", "\"Somebody who owns secateurs and no sense.\" Low. \"It narrows it down less than you would think.\"") ] },
+        T("fiona", "\"Somebody who owns secateurs and no sense.\" Low. \"It narrows it down less than you would think.\"", { when: (s) => !KNOWS(s, "tobias_x_knows_flowers") }),
+        T("fiona", "\"Mr. Crowe passed.\" Low. \"A pass is an answer with its coat on. I am waiting for him to take it off.\"", { when: (s) => KNOWS(s, "tobias_x_knows_flowers") }) ] },
       { text: "\"Maybe they just think you're pretty. Can't blame them.\"", steps: [
         ME("\"Maybe they just think you're pretty. Can't blame them.\""),
         T("fiona", "\"They don't think. They look.\" Low and even. \"Looking is not the same as speaking, Rowan Vance. You would be surprised how few of them know the difference.\""),
@@ -3804,7 +4982,42 @@ scene("talk_fiona_tod", {
 
 // ════════ LEONA (Bungalow 4) ════════
 const LE_NOVELS = (s) => !!s.flags["leona_said_novels"] || KNOWS(s, "leona_13");
+// Bibel leona_e1 „There was a form“: Rowan grüßt sie ab Tag 2 bis Tag 21 an drei verschiedenen Tagen mit Namen (vars.leona_named,
+//   leona_named_day) und greift einmal etwas auf, das sie gesagt hat (leona_echoed: die elf Notausgänge, leona_x_counts_exits; oder
+//   die Regel, leona_rule_asked). Dann einmal leona_e1_done; ihre Zeile dazu liest leona_asked_form (Frage auf der Fähre, 38-rows.js).
+//   Steht in jedem Wiedersehen ab Tag 2 vor der Pool-Zeile (LE_AGAIN statt POOL), höchstens einmal am Tag als Wahl.
+const LE_GREET_OK = (s) => s.day >= 2 && s.day <= 21 && !s.flags["leona_e1_done"] && (s.vars || {}).leona_named_day !== s.day;
+const LE_NAMED = { run: (s) => { s.vars = s.vars || {}; s.vars.leona_named = (s.vars.leona_named || 0) + 1; s.vars.leona_named_day = s.day; } };
+const LE_AGAIN = () => [
+  { when: (s) => !LE_GREET_OK(s), jump: "le_pool" },
+  { choice: [
+    { text: "\"Hello, Leona.\"", steps: [ME("\"Hello, Leona.\""), LE_NAMED, T("leona", "\"Hello.\" A small pause, as if she were writing it down somewhere. \"Rowan.\"")] },
+    { text: "\"Hello, Leona. Eleven exits, you said. I counted. You were right.\"", when: (s) => KNOWS(s, "leona_x_counts_exits") && !s.flags["leona_echoed"], steps: [
+      ME("\"Hello, Leona. Eleven exits, you said. I counted. You were right.\""), LE_NAMED, { flag: "leona_echoed" },
+      T("leona", "\"You counted.\" The mildness moves by a single degree. \"Most people don't remember the number. They remember that I was odd about it.\""),
+      AFF("leona", 1, "Remembered what I said") ] },
+    { text: "\"Hello, Leona. Is real life still cheating?\"", when: (s) => !!s.flags["leona_rule_asked"] && !s.flags["leona_echoed"], steps: [
+      ME("\"Hello, Leona. Is real life still cheating?\""), LE_NAMED, { flag: "leona_echoed" },
+      T("leona", "\"Daily.\" Mild, but she looks at you properly for once. \"You remembered which rule. That's rarer than you'd think.\""),
+      AFF("leona", 1, "Remembered what I said") ] },
+    { text: "Nod to her.", steps: [{ text: "She nods back, exactly as much." }] }
+  ] },
+  { when: (s) => ((s.vars || {}).leona_named || 0) >= 3 && !!s.flags["leona_echoed"] && !s.flags["leona_e1_done"], jump: "le_e1" },
+  { label: "le_pool" },
+  ...POOL("leona", P_LEONA),
+  { end: true },
+  { label: "le_e1" },
+  { flag: "leona_e1_done" },
+  T("leona", "\"That's the third time you've said my name.\" Mild. \"People usually stop at one. I wasn't counting.\" A pause. \"I was counting.\""),
+  { when: (s) => !!s.flags["leona_asked_form"], say: "leona", text: "\"You asked about the form once, on the ferry.\" A pause. \"You haven't asked since. I noticed that as well.\"" },
+  { when: (s) => !s.flags["leona_asked_form"], say: "leona", text: "\"And you've never asked how I got in.\" A pause. \"I noticed that as well.\"" },
+  AFF("leona", 2, "Remembered my name, and what I said"),
+  NOTE("leona", "Notices who remembers her name. You did, three times, and something she had said."),
+  { time: 1 },
+  { end: true }
+];
 const P_LEONA = [
+  { when: (s) => !!s.flags["leona_e1_done"], t: "\"Rowan.\" She says it first this time, before you can. That seems to be the point." },
   { when: UPK(), t: (s) => "\"" + CAP(UP(s).t) + ".\" Mild. \"I thought you'd want to know. People usually do, afterwards.\"" },
   { when: (s) => s.minutes >= 480 && s.minutes < 840, t: "\"I'm usually at the café in Port Mulligan in the mornings. The window table. You can see who gets off every cart.\"" },
   { when: (s) => s.minutes >= 840 && s.minutes < 1080, t: "\"Afternoons I'm at the lighthouse on Mulligan Point. The keeper's log hangs on a hook by the door. Nobody minds if you read it.\"" },
@@ -3904,8 +5117,8 @@ scene("talk_leona_evening1", {
     { when: (s) => !SUPPED(s), jump: "before" },
     { when: (s) => !!s.flags["supper_leona_viktor"], say: "leona", text: "\"Viktor Hale knows the Thornrigg Edge case.\" Mild. \"He said most people only ask about the rope. He's right.\"" },
     Object.assign(LEARN("leona_x_notices_viktor"), { when: (s) => !!s.flags["supper_leona_viktor"] }),
+    { when: (s) => !!s.flags["supper_leona_viktor"], say: "leona", text: "\"He came in last, with mud to the knee.\" A page turns. \"Nobody else noticed the mud was dry.\"" },
     { when: (s) => !!s.flags["supper_leona_viktor"], text: "It is the second time she has said something about him tonight. For Leona, that is very nearly a parade." },
-    { when: (s) => !s.flags["supper_leona_viktor"], say: "leona", text: "\"Supper was good. I had the seat by the door. Viktor Hale came in last, with mud to the knee.\" Mild. \"Nobody else noticed the mud was dry.\"" },
     { choice: [
       { text: "\"What are you reading?\"", steps: [
         ME("\"What are you reading?\""),
@@ -3968,11 +5181,150 @@ scene("talk_leona_day2", {
         LEARN("lilia_x_number_one") ] }
     ] },
     ...OUT("leona", "day2"),
-    ...POOL("leona", P_LEONA),
+    ...LE_AGAIN(),
     { end: true },
     { label: "pre" },
     T("leona", "\"The board goes at quarter to eight. I'll be there at twenty to.\" Mild. \"It's the best time to see who's nervous.\""),
     { time: 2 }
+  ]
+});
+
+// Ortsfassungen (99-talk-route.js): die Grundfassung oben spielt auf dem Quad (Board, erste Tour-Pause); an jedem anderen Ort des Tages ein eigenes Gespräch
+STORY.talkHome.leona_day2 = ["quad"];
+scene("talk_leona_day2@cafe", {
+  steps: [
+    ...HERE("leona", "day2@cafe",
+      "At the window table of Café Cantrip Leona has a pot of tea, a paperback with a cracked green spine and a clear view of the cart stop.",
+      "At the window table of Café Cantrip a young woman with a canvas satchel has a pot of tea, a paperback with a cracked green spine and a clear view of the cart stop."),
+    T("leona", "\"Good morning.\" Mild. \"The first cart came in at eight. Two Tower students, a delivery of bread, and a man who got off, looked at the sea and got back on.\""),
+    T("leona", "\"I've written him down. He's probably nothing. Most people are probably nothing. That's what makes the exceptions easy to see.\""),
+    T("leona", "\"The cart back is at twenty past. It gets me to the Hall at ten to nine.\""),
+    { choice: [
+      { text: "Sit down and watch the cart stop with her for a minute.", steps: [
+        { text: "You sit. There is no second cup, so she pours a little tea into her saucer and slides it across without comment. A cart comes in. Three people get off." },
+        T("leona", "\"Baker, baker's boy, a student who overslept.\" Mild. \"Nothing at all. It's very restful.\""),
+        AFF("leona", 2, "Watched the cart stop with her"),
+        NOTE("leona", "Takes the window table at Café Cantrip in the mornings and notes who gets off every cart.") ] },
+      { text: "\"You'll miss orientation if you're not careful.\"", steps: [
+        ME("\"You'll miss orientation if you're not careful.\""),
+        T("leona", "\"I won't.\" Mild. \"Twenty past. I checked the timetable twice.\" She turns back to the window. \"You're kind to worry. You needn't.\""),
+        AFF("leona", -1, "Worried she'd miss orientation") ] },
+      { text: "\"Why watch the cart stop?\"", steps: [
+        ME("\"Why watch the cart stop?\""),
+        T("leona", "\"Everybody who comes to the town comes past it.\" Mild. \"It's the one door that everybody uses. Doors are where things start.\"") ] }
+    ] },
+    ...OUT("leona", "day2@cafe"),
+    T("leona", "\"Twenty past.\" A glance at the wall clock. \"That clock is three minutes slow. I've allowed for it.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_leona_day2@cafeteria", {
+  steps: [
+    ...HERE("leona", "day2@cafeteria",
+      "In the Mess Leona sits in the exact middle of the long gray table, notebook open beside her tray, eating steadily and watching the three tours mix the way other people watch weather.",
+      "In the Mess a young woman with a canvas satchel sits in the exact middle of the long gray table, notebook open beside her tray, watching the three tours mix the way other people watch weather."),
+    T("leona", "\"Three dorms came in through three doors within a minute of each other.\" Mild. \"Somebody planned that. I'd like to meet her.\""),
+    T("leona", "\"Then everybody sat by collar without being told. Nobody planned that.\" A pause. \"That's the more interesting one.\""),
+    { choice: [
+      { text: "\"Come and sit at the noisy end. You're missing all the fun.\"", steps: [
+        ME("\"Come and sit at the noisy end. You're missing all the fun.\""),
+        T("leona", "\"I'm not, though.\" Mild. \"It's very good fun from here. I can see all of it.\""),
+        { text: "She stays exactly where she is." },
+        AFF("leona", -1, "Tried to move her to the noisy end") ] },
+      { text: "\"What do you write in the notebook?\"", steps: [
+        ME("\"What do you write in the notebook?\""),
+        T("leona", "\"Times, mostly.\" Mild. A small factual question of her own: \"What time did you come in?\"") ] },
+      { text: "\"Did anybody sit somewhere they shouldn't?\"", steps: [
+        ME("\"Did anybody sit somewhere they shouldn't?\""),
+        T("leona", "\"One.\" Mild, and pleased to be asked. \"A Rare girl walked the whole length of the hall to the Tower end, said something short and came back.\""),
+        T("leona", "\"Nobody else moved all lunch. That's why she's worth remembering.\""),
+        AFF("leona", 1, "Asked what she'd noticed"),
+        NOTE("leona", "Watches who sits where in the Mess, and remembers who moves.") ] }
+    ] },
+    ...OUT("leona", "day2@cafeteria"),
+    T("leona", "\"Tavita has looked at his watch twice.\" Mild. \"On the third look, we go.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_leona_day2@gym", {
+  steps: [
+    ...HERE("leona", "day2@gym",
+      "In the shade by the gym Leona stands a little apart from the group, satchel on her shoulder, looking back along the path toward the infirmary as if putting it away in her memory.",
+      "In the shade by the gym a young woman with a canvas satchel stands a little apart from the group, looking back along the path toward the infirmary as if putting it away in her memory."),
+    T("leona", "\"The jar on the nurse's desk held forty-one barley sugars when we went in and thirty-two when we came out.\" Mild. \"Eighteen of us. Nine took one.\""),
+    T("leona", "\"I didn't take one.\" A pause. \"Somebody has to be the control.\""),
+    { choice: [
+      { text: "\"Did I take one?\"", steps: [
+        ME("\"Did I take one?\""),
+        T("leona", (s) => KNOWS(s, "camille_x_barley_sugar") ? "\"Yes. You unwrapped it straight away.\" Mild. \"Most people put them in a pocket for later. Later is where barley sugars go to melt.\"" : "\"No. You looked at the eye chart.\" Mild. \"Most people who don't take one look at something else, so nobody sees them not taking one.\"") ] },
+      { text: "\"You should tell the nurse. She'd want to know who's taking them.\"", steps: [
+        ME("\"You should tell the nurse. She'd want to know who's taking them.\""),
+        T("leona", "\"She knows. That's why there's a jar.\" Mild; she agrees with it, which ends it. \"But you're right. Somebody should always tell somebody.\""),
+        AFF("leona", -1, "Wanted to report the barley sugars") ] },
+      { text: "\"You'd make a good detective.\"", steps: [
+        ME("\"You'd make a good detective.\""),
+        T("leona", "\"Detectives are in books.\" Still mild, but warmer by a single degree. \"In books somebody always tells them that. It's usually chapter two.\" A pause. \"Thank you.\""),
+        AFF("leona", 1, "Said she'd make a good detective"),
+        NOTE("leona", "Counts small things without seeming to: the barley sugars in the infirmary jar, before and after the tour.") ] }
+    ] },
+    ...OUT("leona", "day2@gym"),
+    T("leona", "\"Thirty-two.\" Mild. \"I'll count again if we pass that way.\""),
+    { time: 1 }
+  ]
+});
+scene("talk_leona_day2@lighthouse", {
+  steps: [
+    ...HERE("leona", "day2@lighthouse",
+      "At the foot of the lighthouse on Mulligan Point Leona is reading the keeper's log where it hangs on its hook by the door, one finger moving down the columns.",
+      "At the foot of the lighthouse on Mulligan Point a young woman with a canvas satchel is reading the logbook that hangs on a hook by the door, one finger moving down the columns."),
+    T("leona", "\"Good afternoon.\" Mild. \"The keeper writes down every ship. Time, flag, direction. Years of it, on one hook.\""),
+    T("leona", "\"Nobody minds if you read it. Nobody reads it.\" A pause. \"Those are usually the same thing.\""),
+    T("leona", "\"Yesterday: the ferry, in at two. A fishing boat, out at four. And a line that just says 'dolphins, nine'.\" Mild. \"I liked that line.\""),
+    { choice: [
+      { text: "\"Isn't it a bit dull? Just ships going past.\"", steps: [
+        ME("\"Isn't it a bit dull? Just ships going past.\""),
+        T("leona", "\"Yes.\" Mild; she agrees with it, which ends it. \"Dull is most of any mystery. People only remember the last chapter.\""),
+        { text: "She hangs the log back on its hook, exactly straight." },
+        AFF("leona", -1, "Called the keeper's log dull") ] },
+      { text: "\"Show me the oldest page.\"", steps: [
+        ME("\"Show me the oldest page.\""),
+        { text: "She lifts the log off its hook with both hands and turns back, carefully, to a page gone brown at the edges. The handwriting is different, upright and old-fashioned." },
+        T("leona", "\"Same columns,\" she says, and for a moment the mildness warms by a degree. \"All those years, and nobody has changed the columns. I find that very satisfying.\""),
+        AFF("leona", 2, "Asked to see the oldest page of the log"),
+        NOTE("leona", "Reads the keeper's log at the lighthouse on Mulligan Point in the afternoons: every ship, its time, flag and direction.") ] },
+      { text: "\"Have you been up the tower?\"", steps: [
+        ME("\"Have you been up the tower?\""),
+        T("leona", "\"Not yet.\" Mild. A small factual question of her own: \"Do you know how many steps it has?\"") ] }
+    ] },
+    ...OUT("leona", "day2@lighthouse"),
+    T("leona", "\"Dolphins, nine.\" Mild. She sounds faintly pleased about it every time."),
+    { time: 1 }
+  ]
+});
+scene("talk_leona_day2@library", {
+  steps: [
+    ...HERE("leona", "day2@library",
+      "In the local history corner of the Library Leona sits at a small table with three old almanacs open in front of her, making a neat list with a pencil sharpened to a chisel point.",
+      "In the local history corner of the Library a young woman with a canvas satchel sits with three old almanacs open in front of her, making a neat list with a pencil sharpened to a chisel point."),
+    T("leona", "\"Good evening.\" Mild. \"The almanacs give the year every building on campus was finished. Two of them disagree about the clock tower.\""),
+    T("leona", "\"Eleven years apart.\" A pause. \"Either somebody built it twice, or somebody made a mistake and somebody else copied it. Copying is usually the answer.\""),
+    { choice: [
+      { text: "\"Which one's right?\"", steps: [
+        ME("\"Which one's right?\""),
+        T("leona", "\"The older one, probably.\" Mild. \"Old mistakes get corrected. New ones get copied.\"") ] },
+      { text: "Pull up a chair and check the third almanac for her.", steps: [
+        { text: "You take the third one. It is dusty and smells of old glue, and the clock tower is on page ninety-one. You read the year out." },
+        T("leona", "She writes it beside the other two and looks at it for a long moment. \"That's the tiebreak. Thank you.\" Mild. \"I'd been putting it off. I like a question better than its answer.\""),
+        AFF("leona", 2, "Checked the third almanac for her"),
+        NOTE("leona", "Spends evenings in the local history corner of the Library, comparing old almanacs.") ] },
+      { text: "\"Does it matter? It's a clock.\"", steps: [
+        ME("\"Does it matter? It's a clock.\""),
+        T("leona", "\"Probably not.\" Mild. She agrees with it, which ends it, and turns the almanac face down."),
+        AFF("leona", -1, "Asked if the clock tower's date mattered") ] }
+    ] },
+    ...OUT("leona", "day2@library"),
+    T("leona", "\"Eleven years.\" Mild. \"I'll find out which. I'm in no hurry.\""),
+    { time: 1 }
   ]
 });
 
@@ -4002,7 +5354,7 @@ scene("talk_leona_classes", {
         LEARN("leona_like_7") ] }
     ] },
     ...OUT("leona", "classes"),
-    ...POOL("leona", P_LEONA),
+    ...LE_AGAIN(),
     { end: true },
     { label: "pre" },
     T("leona", "\"First bell is twenty to nine. My watch says quarter to.\" Mild. \"It's always a little ahead. So am I.\""),
@@ -4038,7 +5390,7 @@ scene("talk_leona_club_fair", {
         LEARN("fiona_x_ghost_story") ] }
     ] },
     ...OUT("leona", "club_fair"),
-    ...POOL("leona", P_LEONA)
+    ...LE_AGAIN()
   ]
 });
 
@@ -4069,7 +5421,7 @@ scene("talk_leona_bonfire", {
         T("leona", "\"On the nine o'clock cart. I want the window table at the café before anyone else does.\"") ] }
     ] },
     ...OUT("leona", "bonfire"),
-    ...POOL("leona", P_LEONA)
+    ...LE_AGAIN()
   ]
 });
 
@@ -4106,7 +5458,7 @@ scene("talk_leona_town", {
         T("leona", "\"I'll go over the headland for twenty minutes.\" Mild. \"Long enough to have been there. Short enough to leave before the photographs.\"") ] }
     ] },
     ...OUT("leona", "town"),
-    ...POOL("leona", P_LEONA)
+    ...LE_AGAIN()
   ]
 });
 
@@ -4136,7 +5488,7 @@ scene("talk_leona_beach", {
         T("leona", "\"Quarter to eight. I'll be there at twenty to.\" Mild. \"I'll have moved two places. I can feel it.\"") ] }
     ] },
     ...OUT("leona", "beach"),
-    ...POOL("leona", P_LEONA),
+    ...LE_AGAIN(),
     { end: true },
     { label: "pre" },
     T("leona", "\"Beach Day. Everybody goes over the headland at two.\" Mild. \"It's the best afternoon of the year to have the Library to yourself.\""),
@@ -4153,7 +5505,17 @@ scene("talk_leona_week2", {
     { when: (s) => !!s.flags["met_viktor"], say: "leona", text: "\"Viktor told me a case on Sunday. I told him which rule it broke. Then neither of us said anything for an hour.\" Mild. \"It was a very good hour.\"" },
     Object.assign(LEARN("leona_x_viktor_cases", "leona_like_11"), { when: (s) => !!s.flags["met_viktor"] }),
     Object.assign(FEEL("leona", "viktor", 1, "An hour of agreement over one of his cases"), { when: (s) => !!s.flags["met_viktor"] }),
+    // Roger Ackroyd (chal_leona, 46-isle-challenge.js): empfohlen (leona_book) oder geschuldet (leona_book_owed) (O-035)
+    { when: (s) => !!s.flags.leona_book_owed, say: "leona", text: "\"The Murder of Roger Ackroyd.\" Mild, as if reading it off a form. \"You owe me where you guessed wrong.\"" },
+    { when: (s) => !!s.flags.leona_book && !s.flags.leona_book_owed, say: "leona", text: "\"Have you started Roger Ackroyd? Don't tell me where you are.\" Mild. \"I'll know from your face.\"" },
     { choice: [
+      { text: "\"I trusted the wrong person.\"", when: (s) => !!s.flags.leona_book_owed, steps: [
+        ME("\"I trusted the wrong person.\""),
+        T("leona", "\"Everybody does. That's the book.\" A pause, which on her is warmth. \"Thank you. That's the debt paid. Honestly paid.\""),
+        AFF("leona", 1, "Paid the book debt honestly") ] },
+      { text: "\"I haven't finished it yet.\"", when: (s) => !!s.flags.leona_book_owed, steps: [
+        ME("\"I haven't finished it yet.\""),
+        T("leona", "\"Then don't let anybody tell you anything.\" Even. \"Anybody at all. I'll ask again.\"") ] },
       { text: "\"Which rule did it break?\"", when: (s) => !!s.flags["met_viktor"], steps: [
         ME("\"Which rule did it break?\""),
         T("leona", "\"The first. The criminal must be mentioned early. In his case, the culprit came in on the last page.\" A pause. \"Real life cheats. That is why I prefer novels.\""),
@@ -4174,7 +5536,7 @@ scene("talk_leona_week2", {
         T("leona", "\"No.\" She considers it fairly. \"I'd like to know which game it was. Then it's just a fact.\"") ] }
     ] },
     ...OUT("leona", "week2"),
-    ...POOL("leona", P_LEONA),
+    ...LE_AGAIN(),
     { end: true },
     { label: "pre" },
     T("leona", "\"The printed sheet goes up at quarter to eight.\" Mild. \"Printed is better than painted. You can take it away and check it.\""),
@@ -4213,7 +5575,7 @@ scene("talk_leona_tod", {
     ] },
     { when: UPK(), say: "leona", text: (s) => "\"And " + UP(s).t + ".\" Mild. \"The day goes on regardless. Days are very fair that way.\"" },
     ...OUT("leona", "tod"),
-    ...POOL("leona", P_LEONA)
+    ...LE_AGAIN()
   ]
 });
 

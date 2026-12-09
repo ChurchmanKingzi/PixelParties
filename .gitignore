@@ -58,6 +58,10 @@ bot/data/moniabot.db-*
 !/CLAUDE.md
 !/README.md
 !/cards/effects/CARD_API.md
+# Schreibsystem der Kampagne (Spielgestalter 8.12.2026: ausdrücklich im Repo): academy/writing/**/*.md, siehe academy/writing/README.md
+!/academy/writing/
+!/academy/writing/**/
+!/academy/writing/**/*.md
 *.trail.json
 *_report.csv
 electron/dist/

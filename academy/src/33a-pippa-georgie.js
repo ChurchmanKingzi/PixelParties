@@ -50,7 +50,8 @@ scene("ferry_pippa_georgie", {
       ] }
     ] },
     MET("georgie", "Georgie Santa"),
-    { say: "pippa", alias: "Girl with a camera", text: "\"The camera comes down, and its owner gives you a look of frank assessment, one eye half shut, as though weighing you for a composition. 'Pippa Lund. I'm the photographer. Nobody asked me to be; I just got here first.'\"" },
+    { text: "The camera comes down, and its owner gives you a look of frank assessment, one eye half shut, as though weighing you for a composition." },
+    { say: "pippa", alias: "Girl with a camera", text: "\"Pippa Lund. I'm the photographer. Nobody asked me to be; I just got here first.\"" },
     LEARN("pippa_x_photographer"),
     MET("pippa", "Pippa Lund"),
     { say: "pippa", text: "\"She's fourteen, you know.\" Quite gently. \"She's allowed to sit on the rope. I've told her. She doesn't believe me.\"" },
@@ -127,7 +128,8 @@ scene("ferry_pippa_georgie", {
         LEARN("georgie_x_met_pippa"),
         { say: "pippa", text: "\"I'm standing *right here*.\"" },
         { say: "georgie", text: "\"I know.\" A small pause. \"It's nice. I think it's nice. I don't know what you're supposed to do back.\"" },
-        { say: "pippa", text: "\"For once she has nothing ready. Then: 'You hold still. That's what you do back. You're very good at it.'\"" },
+        { text: "For once she has nothing ready." },
+        { say: "pippa", text: "\"You hold still. That's what you do back. You're very good at it.\"" },
         LEARN("pippa_2"),
         { flag: "pg_harbour" },
         AFF("georgie", 1, "Asked me, not her"),
@@ -136,7 +138,8 @@ scene("ferry_pippa_georgie", {
       { text: "Sit down on the other end of the rope.", steps: [
         { text: "You sit down on the far end of the coil. It is damp, and harder than it looks. The girl on the other end stares at you as if you had walked through a wall." },
         { say: "georgie", text: "\"…Oh. You can. It's — it's anybody's.\"" },
-        { say: "pippa", text: "\"Click. She is already back behind the lens. '*That's* the one. Two people on a rope, neither of them sure they're allowed.'\"" },
+        { text: "Click. She is already back behind the lens." },
+        { say: "pippa", text: "\"*That's* the one. Two people on a rope, neither of them sure they're allowed.\"" },
         PHOTO("rope_two", "Two people on a rope, neither of them sure they're allowed: Rowan and Georgie", { who: ["rowan", "georgie"] }),
         { flag: "pg_sat" },
         AFF("georgie", 2, "Sat down too")
@@ -196,11 +199,13 @@ scene("ferry_pippa_georgie", {
     PHOTO("rowan_frame_eleven", "Frame thirty-four: Rowan, rope, pocket", { who: ["rowan"] }),
     { say: "pippa", text: "\"Frame thirty-four. Rowan, rope, pocket.\" She blows on the pencil, which cannot need it. \"I'm doing everybody before we dock. Thirty-eight faces, before anyone's learned which face to make here. On film, so one go at every second, and no deleting.\"" },
     LEARN("pippa_x_all_faces", "pippa_4", "pippa_7"),
+    { text: "She turns the camera so that you can see it properly: dented brass at the corners, a strap mended with fishing line." },
+    { say: "pippa", text: "\"It was my grandfather's. There's a light leak in one corner; I say it gives them character.\"" },
     { say: "georgie", text: "\"If it's bad, you just have to be sorry about it afterwards.\" She says it like a quotation." },
     { say: "pippa", text: "\"She *listens*. Nobody warned me she listens.\"" },
     { flag: "pippa_film" },
-    NOTE("pippa", "Shoots on film: one go at every second, no deleting."),
-    { when: (s)=>!!s.flags["found_lenscap"]&&!s.flags["lenscap_returned"], think: "The gray sock on her lens. And in your pocket, a black lens cap with LUND P. scratched inside it." },
+    NOTE("pippa", "Shoots on film, on her grandfather's old camera: one go at every second, no deleting."),
+    { when: (s)=>!!s.flags["found_lenscap"]&&!s.flags["lenscap_returned"], think: "The gray sock on her lens. And in my pocket, a black lens cap with LUND P. scratched inside it." },
     { when: (s)=>!!s.flags["found_lenscap"]&&!s.flags["lenscap_returned"], scene: "pippa_lenscap" },
     { when: (s)=>!!s.flags["ship_knows_wildcard"], jump: "known" },
     { say: "pippa", text: "\"Rowan what, though? For the caption.\"" },
@@ -237,7 +242,8 @@ scene("ferry_pippa_georgie", {
     { when: (s)=>!!s.flags["pg_wild"], say: "pippa", text: "\"That's her impressed face. I've been after it since the harbor. It's very hard to photograph.\"" },
 
     // ---- Abschluss ----
-    { say: "pippa", text: "\"A gull goes over low, and the camera goes after it, and so, for a step or two, does Pippa. 'Go on, you two. Talk cards. I bet she goes all sharp. That'll be the best light she's got.'\"" },
+    { text: "A gull goes over low, and the camera goes after it, and so, for a step or two, does Pippa." },
+    { say: "pippa", text: "\"Go on, you two. Talk cards. I bet she goes all sharp. That'll be the best light she's got.\"" },
     PHOTO("gull_low", "A gull going over the foredeck, low", { who: [] }),
     { choice: [
       { text: "\"Would you like a game, Georgie? Nothing riding on it, just for fun.\"", steps: [
@@ -271,7 +277,6 @@ scene("pippa_lenscap", {
         { item: "Pippa's lens cap", n: -1 },
         { flag: "lenscap_returned" },
         { flag: "pippa_photo_promised" },
-        { coins: 5 },
         AFF("pippa", 4, "Returned her lens cap")
       ] },
       { text: "Keep it a little longer." }
@@ -311,6 +316,12 @@ scene("ferry_pippa", {
         { flag: "georgie_wants_game_now" }
       ] },
       { text: "Leave her to the light.", steps: [
+        // Einmalig: Pippa zeigt den Schatten der Reling.
+        { when: (s)=>!s.flags["pippa_showed_shadow"], say: "pippa", text: "\"Before you go — look. No, lower.\"" },
+        { when: (s)=>!s.flags["pippa_showed_shadow"], text: "You look. The shadow of the rail lies across the wet planks in five straight lines, like music paper, and tilts a little each time the ship rolls." },
+        { when: (s)=>!s.flags["pippa_showed_shadow"], say: "pippa", text: "\"In twenty minutes the sun's over the funnel and it's gone. Nobody will ever know it was there. Except me. And now you. Sorry, you're implicated.\"" },
+        Object.assign({ when: (s)=>!s.flags["pippa_showed_shadow"] }, AFF("pippa", 1, "Looked where she pointed")),
+        { flag: "pippa_showed_shadow" },
         { text: "She is already squinting past you at something only she can see. You leave her to it." }
       ] }
     ] },
@@ -512,7 +523,7 @@ scene("chat_georgie", {
             { say: "georgie", text: "\"She'd want the one with the window. She's called Ember. She's been to nationals twice.\"" },
             LEARN("georgie_2"),
             { when: ABOARD, show: "pippa" },
-            { when: ABOARD, text: "Pippa, passing, reaches for the plush to tilt it towards the light." },
+            { when: ABOARD, text: "Pippa, passing, reaches for the plush to tilt it toward the light." },
             { when: ABOARD, say: "georgie", text: "\"Not by the wing.\"" },
             { when: ABOARD, text: "It comes out exactly like *slower clumps*. Pippa's hand changes course at once and takes the dragon round the middle, very respectfully." },
             { when: ABOARD, say: "pippa", text: "\"Sorry, Ember.\"" },
@@ -587,6 +598,14 @@ scene("chat_georgie", {
         { say: "georgie", text: "\"People share them. Everyone. Even the people who lost. It's the only time I'm in a room where nobody's looking at the table.\" A tiny, private smile. \"I like that part very much.\"" },
         LEARN("georgie_x_after_handshake"),
         { choice: [
+          { text: "\"Really? I'd have guessed lifting the trophy.\"", steps: [
+            { say: "rowan", text: "\"Really? I'd have guessed lifting the trophy.\"" },
+            { say: "georgie", text: "\"…Oh.\"" },
+            { text: "Something closes, very politely, behind her eyes." },
+            { say: "georgie", text: "\"The trophy's nice too.\" She says it the way she must have said it to a hundred people with microphones. \"Thank you for asking.\"" },
+            { flag: "georgie_winning_push" },
+            AFF("georgie", -1, "Asked about the trophies")
+          ] },
           { text: "\"I'll bring sandwiches.\"", steps: [
             { say: "rowan", text: "\"I'll bring sandwiches.\"" },
             { text: "She looks at you for a long second." },
@@ -602,7 +621,7 @@ scene("chat_georgie", {
             NOTE("georgie", "Sandwich rulings: cheese, never tuna.")
           ] }
         ] },
-        AFF("georgie", 2, "Liked the sandwich part too"),
+        Object.assign({ when: (s)=>!s.flags["georgie_winning_push"] }, AFF("georgie", 2, "Liked the sandwich part too")),
         { flag: "chat_georgie_x" },
         NOTE("georgie", "Likes the part of a tournament after the last handshake, when people share sandwiches."),
         { time: 3 }

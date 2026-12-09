@@ -1,0 +1,124 @@
+{
+ "facts": {
+  "sunny_x_brochure": {
+   "who": "sunny",
+   "cat": "history",
+   "deep": false,
+   "text": "She says the Academy wanted 'a lifeguard and a face for the brochure' when it gave her the sports scholarship; she is on page four, in the pool, laughing at nothing."
+  },
+  "sunny_x_likes_rowan": {
+   "who": "sunny",
+   "cat": "relation",
+   "deep": false,
+   "text": "She told Rowan straight out that she likes him, 'the other kind', because he gets in and finishes, and asked him where she stood."
+  },
+  "sunny_x_no_later": {
+   "who": "sunny",
+   "cat": "history",
+   "deep": false,
+   "text": "She doesn't do 'later': if she has something good, she holds on to it now, because things have gone before, from one day to the next. The long story is 'not today's'."
+  }
+ },
+ "sources": [
+  {
+   "key": "sunny_x_brochure",
+   "scene": "talk_sunny_brochure",
+   "file": "42c-sunny-route.js",
+   "day": 12,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „Why did the Academy want you? The scholarship, I mean.“ in ihrer Gesprächshülle, ab Tag 12 und Stufe Friend",
+   "note": "k65: Spielgestalter 9.12.2026, Aufbau der späten Sunny-Route (O-015)"
+  },
+  {
+   "key": "sunny_like_3",
+   "scene": "talk_sunny_advice",
+   "file": "42c-sunny-route.js",
+   "day": 9,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „Can I ask your advice? A real matchup.“ in ihrer Gesprächshülle, ab Tag 9 und Stufe Friendly",
+   "note": "k65"
+  },
+  {
+   "key": "rowan_deck",
+   "scene": "talk_sunny_advice",
+   "file": "42c-sunny-route.js",
+   "day": 9,
+   "how": "seen",
+   "learner": "sunny",
+   "cond": "Rowan zeigt ihr sein Deck",
+   "note": "k65"
+  },
+  {
+   "key": "sunny_dislike_1",
+   "scene": "talk_sunny_advice",
+   "file": "42c-sunny-route.js",
+   "day": 9,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „Bit much deck theory for a lifeguard.“",
+   "note": "k65"
+  },
+  {
+   "key": "sunny_x_likes_rowan",
+   "scene": "sunny_stand",
+   "file": "42c-sunny-route.js",
+   "day": 20,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Ereignis pp_sunny_stand (Tag 20 ab 17:45, Tag 21 07:30–20:30), ab Stufe Friend",
+   "note": "k65: Bibel sunny_e3 „Where do I stand“"
+  },
+  {
+   "key": "sunny_dislike_2",
+   "scene": "sunny_stand",
+   "file": "42c-sunny-route.js",
+   "day": 20,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „I don't know. Maybe? I haven't really thought about it.“",
+   "note": "k65"
+  },
+  {
+   "key": "rowan_x_slept_with_freya",
+   "scene": "sunny_stand",
+   "file": "42c-sunny-route.js",
+   "day": 20,
+   "how": "told",
+   "learner": "sunny",
+   "cond": "Option „There's Freya. …“ (nur wenn Rowan aktuell mit Freya schläft und keine Route hat)",
+   "note": "k65"
+  },
+  {
+   "key": "sunny_x_no_later",
+   "scene": "sunny_hold",
+   "file": "42c-sunny-route.js",
+   "day": 23,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Sunny-Route nach sunny_cove (Ereignis pp_sunny_hold, Commons, 11:00–19:30)",
+   "note": "k65: O-066, Spielgestalter 9.12.2026"
+  },
+  {
+   "key": "sunny_like_7",
+   "scene": "sunny_cove",
+   "file": "42c-sunny-route.js",
+   "day": 22,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Sunny-Route: Baylee floats on his own with Rowan and Sunny helping",
+   "note": "k65: O-066, Bibel sunny_e2"
+  },
+  {
+   "key": "sunny_2",
+   "scene": "sunny_dawn",
+   "file": "42c-sunny-route.js",
+   "day": 21,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Sunny-Route: Morgen nach dem Nachtschwimmen, Becken um sechs",
+   "note": "k65: O-066"
+  }
+ ]
+}

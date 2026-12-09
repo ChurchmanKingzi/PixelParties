@@ -1,0 +1,48 @@
+{
+ "facts": {
+  "rowan_x_ended_freya": {
+   "who": "rowan",
+   "cat": "relation",
+   "deep": false,
+   "text": "He ended things with Freya himself, to her face, and they stayed friends."
+  },
+  "freya_x_takes_endings": {
+   "who": "freya",
+   "cat": "habit",
+   "deep": false,
+   "text": "She takes being ended the way she takes a plain no: at once, with a joke, and she keeps the person as a friend."
+  }
+ },
+ "sources": [
+  {
+   "key": "rowan_x_ended_freya",
+   "scene": "freya_end",
+   "file": "41-freya-evenings.js",
+   "day": 4,
+   "how": "told",
+   "learner": "freya",
+   "cond": "Option „Tell her you want to end it.“ in freya_again, mit einem Grund (nicht „Never mind“)",
+   "note": "k66: Spielgestalter 9.12.2026, Rowan kann die Freya-Sache beenden (O-067)"
+  },
+  {
+   "key": "rowan_x_ended_freya",
+   "scene": "freya_end",
+   "file": "41-freya-evenings.js",
+   "day": 8,
+   "how": "overheard",
+   "learner": "hedda,trixie",
+   "cond": "nur mit freya_open_secret (Fassung „open“, durchs Fenster)",
+   "note": "k66"
+  },
+  {
+   "key": "freya_x_takes_endings",
+   "scene": "freya_end",
+   "file": "41-freya-evenings.js",
+   "day": 4,
+   "how": "seen",
+   "learner": "rowan",
+   "cond": "Option „Tell her you want to end it.“ in freya_again, mit einem Grund",
+   "note": "k66"
+  }
+ ]
+}

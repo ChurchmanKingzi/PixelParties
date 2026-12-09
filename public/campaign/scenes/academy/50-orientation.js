@@ -130,28 +130,31 @@ function boardBase(s) {
     rest.filter(id => Wn[id] === w).forEach((id, i) => { slot[free[i]] = id; }); }
   return { slot, Wn };
 }
+// Die Startordnung der First-Years (107–144) samt dem Tausch mit Magnus (or_swap). Die ganze Tafel (Oberstufe, alle späteren Platztausche,
+// Ranked-Regeln) gehört dem Ladder-Modul (50l-ladder*.js, STORY.ladder); Story-Dateien fragen nur STORY.ladder bzw. STORY.orBoard.
 function boardOrder(s) {
   const b = boardBase(s); if (!b) return null;
   const sw = (s.vars || {}).or_swap;                       // Ranked-Duell mit Magnus: [neuer Rang Rowan, neuer Rang Magnus]
   if (Array.isArray(sw)) { b.slot[sw[0]] = "rowan"; b.slot[sw[1]] = "magnus"; }
   return b;
 }
-const rankOf = (s, id) => { const b = boardOrder(s); if (!b) return id === "rowan" ? ((s.vars || {}).ladder || null) : null;
-  for (const [r, x] of Object.entries(b.slot)) if (x === id) return +r; return null; };
+const FULL = (s) => (STORY.ladder && STORY.ladder.board) ? STORY.ladder.board(s) : boardOrder(s);
+const rankOf = (s, id) => { const b = FULL(s); if (b) for (const [r, x] of Object.entries(b.slot)) if (x === id) return +r;
+  return id === "rowan" ? ((s.vars || {}).ladder || null) : null; };
 const lineOf = (s, id) => {
   if (id === "rowan") { const v = s.vars || {}; return String(v.pl || "Vance").toUpperCase() + ", " + String(v.pn || "Rowan").charAt(0).toUpperCase() + "."; }
-  return (SUR[id] || id).toUpperCase() + ", " + (INI[id] || id.charAt(0).toUpperCase()) + ".";
+  return (SUR[id] || (STORY.ladder && STORY.ladder.surname(id)) || id).toUpperCase() + ", " + (INI[id] || id.charAt(0).toUpperCase()) + ".";
 };
-const REC = (b, id) => b.Wn[id] + "–" + (3 - b.Wn[id]);
-STORY.orBoard = { order: (s) => { const b = boardOrder(s); return b ? b.slot : null; }, rank: rankOf, line: lineOf };
+const REC = (b, id) => b.Wn[id] == null ? "" : b.Wn[id] + "–" + (3 - b.Wn[id]);
+STORY.orBoard = { base: boardOrder, order: (s) => { const b = FULL(s); return b ? b.slot : null; }, rank: rankOf, line: lineOf };
 // Ausschnitt der Tafel als Text: Zeilen von a bis e
-const ROWS = (s, a, e) => { const b = boardOrder(s); if (!b) return "";
-  const out = []; for (let r = a; r <= e; r++) { const id = b.slot[r]; if (id) out.push(r + " " + lineOf(s, id) + " " + REC(b, id)); } return out.join(" · "); };
+const ROWS = (s, a, e) => { const b = FULL(s); if (!b) return "";
+  const out = []; for (let r = a; r <= e; r++) { const id = b.slot[r]; if (id) out.push((r + " " + lineOf(s, id) + " " + REC(b, id)).trim()); } return out.join(" · "); };
 const MYRANK = (s) => rankOf(s, "rowan") || (s.vars || {}).ladder || 143;
 const NATHAN_RANK = (s) => rankOf(s, "nathan") || 120;
 const MAG_RANK = (s) => rankOf(s, "magnus") || 121;
 const RW = (n) => n >= 100 ? "a hundred and " + WORDS(n - 100) : WORDS(n);
-const NEIGH = (s) => { const r = MYRANK(s), b = boardOrder(s); if (!b) return "";
+const NEIGH = (s) => { const r = MYRANK(s), b = FULL(s); if (!b) return "";
   const up = b.slot[r - 1], dn = b.slot[r + 1];
   return (up && r - 1 >= 107 ? "Above you: " + (r - 1) + " " + lineOf(s, up) + " " : "") + (dn ? "Below you: " + (r + 1) + " " + lineOf(s, dn) : "Below you: nothing. The board ends with you."); };
 // Von irgendwo zur Lecture Hall: ein fester Weg von acht Minuten (or_late bis 10:40, Ankunft spätestens 10:48)
@@ -169,12 +172,15 @@ const OBJ = (lid, id, scene, spot, open, tag) => {
   objs.push(mk("_m", (W.cast[id] && W.cast[id].name) || id, (s) => !!s.flags["met_" + id]));
 };
 // Gesprächshülle der Stufe day2 (99-talk-route.js legt talkw_<id>_day2 an, falls es Menüpunkte gibt)
-const TALKD2 = (id) => () => STORY.scenes["talkw_" + id + "_day2"] ? "talkw_" + id + "_day2" : STORY.scenes["talk_" + id + "_day2"] ? "talk_" + id + "_day2" : "or_watch";
+// Gesprächsszene am Ort lid: Ortsfassung talk_<id>_day2@<lid>, sonst die Grundfassung (99-talk-route.js), jeweils in ihrer Hülle talkw_
+const TALKD2 = (id, lid) => () => { const SC = STORY.scenes, st = (typeof S !== "undefined" && S) || null;
+  const k = (st && STORY.talkScene && STORY.talkScene(id, st, lid)) || (SC["talk_" + id + "_day2"] ? "talk_" + id + "_day2" : null);
+  return k ? (SC["talkw_" + k.slice(5)] ? "talkw_" + k.slice(5) : k) : "or_watch"; };
 const WIN = (a, b) => (s) => s.day === 2 && s.minutes >= a && s.minutes < b;
 // Quad, 07:40–08:51: wer die Tafel sehen will (dazu die Figuren, die der Tagesplan ohnehin auf den Quad stellt)
 const QUAD = [["nathan", 31, 29], ["jessica", 35, 27], ["branden", 37, 27], ["gideon", 26, 28], ["maisie", 28, 28], ["hedda", 30, 25],
   ["ed", 36, 29], ["tomi", 39, 28], ["pippa", 34, 29], ["cas", 32, 29], ["anni", 24, 28]];
-for (const [id, x, y] of QUAD) OBJ("quad", id, TALKD2(id), ["campus_core", x, y], WIN(HM("07:40"), HM("08:52")), "q");
+for (const [id, x, y] of QUAD) OBJ("quad", id, TALKD2(id, "quad"), ["campus_core", x, y], WIN(HM("07:40"), HM("08:52")), "q");
 // Terraces, 08:10–08:49: Dom, Kenji, Priya mit ihren Schlangen
 for (const [id, x, y] of [["dom", 50, 44], ["kenji", 55, 43], ["priya", 60, 44]])
   OBJ("duel_terraces", id, "or_terr_" + id, ["campus_west", x, y], WIN(HM("08:10"), HM("08:50")), "t");
@@ -290,13 +296,13 @@ scene("or_board", {
     LEARN("nathan_x_cant_look"),
     AT(HM("07:45")),
     N("The clock tower strikes the three-quarter. Two seconds later the board answers it, as if somebody had kicked it into life: a dry roar of little flaps, a hundred and forty-four rows of them, turning all at once."),
-    { when: MT("magnus"), say: "magnus", text: "\"The bell's two seconds fast.\" Very quietly. \"It's always two seconds fast. Somebody should tell the man with the keys.\"" },
+    { when: MT("magnus"), say: "magnus", text: "\"The bell's two minutes fast.\" Very quietly. \"It's always two minutes fast. Somebody should tell the man with the keys.\"" },
     IF(MT("magnus"), LEARN("silas_x_bell_fast")),
     N("Line one settles first. MANN, L. Then nothing, for the length of a breath: under her name the board leaves a row empty, a gap exactly one name high, before line two clatters down after it like rain on a tin roof."),
     LEARN("lilia_x_board_gap"),
     N("The hundred and six upper years shuffle and stop. Two of them have traded places overnight; one line now ends in a small red flap. A third-year groans. Somebody laughs at him, not unkindly."),
     N("Then the bottom quarter, the rows that were blank all yesterday. They spin, and spin, and the first of them stops: 107 SANTA, G."),
-    N("The whole Quad turns around to look at a small girl with a violet feather in her hair. She takes one step sideways and is entirely behind [[jessica|a girl with golden curls]], who stands a little straighter, as if she had been asked to."),
+    N("The whole Quad turns around to look at a small girl with a dark-purple feather in her hair. She takes one step sideways and is entirely behind [[jessica|a girl with golden curls]], who stands a little straighter, as if she had been asked to."),
     WITNESS(["rowan", "jessica", "magnus", "zeynep"], "georgie_x_stared_at", "georgie_x_hides_behind_jessica"),
     { when: (s) => MYRANK(s) === 108, jump: "second" },
     N((s) => "The three-and-nothings drop in under her, then the rest, row after row, the clatter rolling downhill. You stop breathing when it passes a hundred and ten, and start again when it reaches " + RW(MYRANK(s)) + "."),
@@ -426,6 +432,7 @@ scene("or_season", {
 const SWAP = (won) => ({ run: (s) => {
   const r = MYRANK(s), m = MAG_RANK(s);
   if ((won && r > m) || (!won && r < m)) { s.vars.or_swap = [m, r]; s.vars.ladder = m; }
+  if (STORY.ladder) STORY.ladder.booked(s, "magnus", won, won && r > m);   // zählt für die Ranked-Schranken des Ladder-Moduls
   s.vars["duelw_day_magnus"] = s.day; s.vars["duelw_n_magnus"] = (s.vars["duelw_n_magnus"] || 0) + 1; if (won) s.vars["duelw_w_magnus"] = (s.vars["duelw_w_magnus"] || 0) + 1;
 } });
 scene("or_magnus", {
@@ -541,7 +548,7 @@ scene("or_bell", {
     { mapTo: ["campus_core__1", 12, 15] },
     { end: true },
     { label: "here" },
-    N("The clock tower rings ten to nine, two seconds early, and the Quad empties toward the Lecture Hall. Not by order: the first-years simply start walking, the Commons in a loose gray clump, Rare Hall in a neat blue file, the Tower in ones and twos."),
+    N("The clock tower rings ten to nine, two minutes early, and the Quad empties toward the Lecture Hall. Not by order: the first-years simply start walking, the Commons in a loose gray clump, Rare Hall in a neat blue file, the Tower in ones and twos."),
     { when: MT("nathan"), say: "nathan", text: "\"Come ON, Rowan! Mama said we walk up together! Nobody gets lost in a row!\"" },
     { when: MT("baylee"), text: "Baylee falls in on your other side without a word, the straw hat pushed back, and adjusts his stride to yours." },
     { choice: [
@@ -821,7 +828,7 @@ scene("or_hall", {
     SAY("bex", "\"BREAKING: The Top Deck goes back on air next week. Tuesdays and Fridays. Be interesting, and I'll find you.\""),
     LEARN("bex_habit", "bex_1"),
     SAY("vicar", "\"The Ladder, for those of you who were not on the Quad at five past eight.\""),
-    ...LADDER_AGAIN("b3", "Prof. Santángel gives it again, more slowly, for the ones who missed it: one Ladder, a hundred and forty-four lines, twenty places either way, the stamp, the morning run at a quarter to eight, the Monday sheet, the top eight. Each major's own Standing list decides next year's dorm. You know it already; you listen anyway."),
+    ...LADDER_AGAIN("b3", "Prof. Santángel gives it again, more slowly, for the ones who missed it: one Ladder, a hundred and forty-four lines, twenty places either way, the stamp, the run at a quarter to eight, the Monday sheet, the top eight. Each major's Standing decides next year's dorm. You listen anyway."),
     LEARN("santangel_x_season_rules"),
     N("Then a girl with a ledger and a key on a string around her neck."),
     MET("imara", "Imara Adeyemi"),
@@ -865,7 +872,7 @@ scene("or_hall", {
     ] },
     { when: SEAT("back"), say: "pippa", text: "\"Do you think Lilia Mann minded? That they clapped a chair?\" Pippa is winding on her film. \"I'd mind. I'd want them to clap me.\"" },
     { when: SEAT("back"), choice: [
-      { text: "\"Maybe she wanted the chair to get it.\"", steps: [ME("\"Maybe she wanted the chair to get it.\""), SAY("pippa", "\"Ohh. That's sad and nice at the same time.\" She writes something on the film box."), AFF("pippa", 1, "Wondered about it with her")] },
+      { text: "\"Maybe she wanted the chair to get it.\"", steps: [ME("\"Maybe she wanted the chair to get it.\""), SAY("pippa", "\"Ohh. That's sad and nice at the same time.\" She writes something on the film box."), SAY("pippa", "\"Every picture of her is the same picture, did you notice? Same smile, poster to poster.\" She taps the camera. \"I want the other one. Everybody has another one.\""), AFF("pippa", 1, "Wondered about it with her")] },
       { text: "\"I'd mind too.\"", steps: [ME("\"I'd mind too.\""), SAY("pippa", "\"Right? Clap ME.\" She claps, once, very quietly, for herself.")] }
     ] },
     { jump: "b4" },
@@ -938,7 +945,7 @@ scene("or_hall", {
     // ── B5 10:47: der Gründer, Stundenpläne, Tour-Gruppen ──
     { label: "b5" },
     AT(T_B5),
-    N("The side door bangs open so hard that the hologram table flickers. A big old man in a salt-stained coat comes in backward, talking over his shoulder to somebody outside, drops a sheaf of notes on the steps and leaves them there."),
+    N("The side door bangs open so hard that the hologram table flickers. A wiry old man in a salt-stained field jacket comes in backward, talking over his shoulder to somebody outside, drops a sheaf of notes on the steps and leaves them there."),
     MET("chuck", "Chuck Kaboom"),
     SAY("chuck", "\"Sorry! Sorry. The tide.\" He beams up at thirty-seven first-years and a hundred and sixty-odd empty seats. \"Have I missed me? Founder, honorary lecturer, gloriously unreliable. Hello, Wren!\""),
     N("He waves at the third-year in the gold jacket. Wren waves back, with the scalpel she has been trimming card stock with all morning. The two people on either side of her move a seat away."),

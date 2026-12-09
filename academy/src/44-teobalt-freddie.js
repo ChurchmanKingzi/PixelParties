@@ -39,6 +39,9 @@
 //                 wenn Rowan den Strang nie oder nur teilweise gesehen hat (tf_stage 0–3), dann in der langsamen Fassung.
 //                 Bedingung: !tf_coda_done && (tf_stage 4 && day > tf_day+2 || day >= 12). Setzt: tf_stage=5, tf_coda_done,
 //                 tf_together, ggf. tf_slow_way.
+// 6. tf_race    – frühestens zwei Tage nach tf_coda, morgens 06:30–07:15 an der Wasserkante: Freddie schlägt Teobalt im
+//                 Wettschwimmen, er ist ein schlechter Verlierer und entschuldigt sich eine Stunde später („well swum“-Regel).
+//                 Bedingung: tf_coda_done && !tf_race_done && day > tf_day + 1. Setzt: tf_race_done, vars.tf_race_day.
 //
 // Andere Figuren: Baylee (Stufe 1), Sunny (Stufe 3, nur mit met_sunny), Nathan und Baylee (Stufe 4). Nathan und Baylee
 // gelten immer als bekannt (sie stellen sich in der ersten Szene auf der Fähre vor). Fremdflags, die gelesen werden:
@@ -52,7 +55,7 @@ const TFDAY = { run: (s)=>{ s.vars.tf_day = s.day; } };
 scene("tf_notice", {
   background: "commons_shore",   // hinter der Bungalow-Reihe, an den Stelzen von Bungalow 4
   steps: [
-    { text: "Supper is over and the light has gone the color of weak tea. Behind the bungalow row, at the stilts of bungalow 4, somebody in a long red coat buttoned to the collar is kneeling in the sand." },
+    { text: "Supper is over and the light has gone thin and amber. Behind the bungalow row, at the stilts of bungalow 4, somebody in a long red coat buttoned to the collar is kneeling in the sand." },
     { when: (s)=>!!s.flags["met_teobalt"], text: "Teobalt. He has a clipboard, a torch, a folding ruler and a pen behind one ear, and he is following an orange extension cord down off the porch of bungalow 4 and in under the boards, with the air of a man taking a pulse." },
     { when: (s)=>!s.flags["met_teobalt"], text: "A boy with dark-blue hair in neat spikes. He has a clipboard, a torch, a folding ruler and a pen behind one ear, and he is following an orange extension cord down off the porch of bungalow 4 and in under the boards, like a man taking a pulse." },
     LEARN("teobalt_x_clipboard"),
@@ -142,12 +145,13 @@ scene("tf_notice", {
     { when: (s)=>!!s.flags["freddie_jumped"], ...NOTE("teobalt", "Timed Freddie's swim to the pier on the first morning: eight minutes and four seconds.") },
     { show: "baylee" },
     { text: "Baylee goes past on the boardwalk behind you with a mug in each hand. He looks at the coat, then at the water, then at you." },
-    { say: "baylee", text: "\"Third night running.\"" },
+    { say: "baylee", text: (s)=> s.day <= 2 ? "\"Second night running.\"" : "\"Third night running.\"" },
     TELL("baylee", "teobalt_x_fond_of_freddie"),
     { say: "teobalt", text: "\"The survey is thorough,\" Teobalt agrees, and Baylee nods slowly, as if that were one way of putting it, and walks on." },
-    NOTE("baylee", "Has noticed Teobalt at bungalow 4 three nights running."),
+    Object.assign(NOTE("baylee", "Has noticed Teobalt at bungalow 4 two nights running."), { when: (s)=>s.day <= 2 }),
+    Object.assign(NOTE("baylee", "Has noticed Teobalt at bungalow 4 three nights running."), { when: (s)=>s.day > 2 }),
     { say: "teobalt", text: "\"Bungalow five,\" he says. \"Tomorrow.\"" },
-    { text: "He makes no move towards it. The water under bungalow 4 has gone still, and he is watching the place where it went still." },
+    { text: "He makes no move toward it. The water under bungalow 4 has gone still, and he is watching the place where it went still." },
     { think: "Everyone on this beach can see it except the man holding the clipboard." },
     LEARN("teobalt_x_fond_of_freddie"),
     REL("teobalt", "freddie"),
@@ -165,7 +169,7 @@ scene("tf_advice", {
     { text: "Midday on the Quad. Teobalt is crossing it with his clipboard held level and the pen behind his ear." },
     { text: "He is not crossing it in a straight line, which in Teobalt looks almost alarming. He is walking in a slight, worried curve, and the curve ends at you." },
     { say: "teobalt", text: "\"Rowan. Have you four minutes? I have a problem, and it is a question of logistics.\"" },
-    { when: (s)=>!!s.flags["tf_pointed"], say: "teobalt", text: "\"You asked me what the gold was for. I have spent two evenings on the question. I have an answer, and I do not care for it.\"" },
+    { when: (s)=>!!s.flags["tf_pointed"], say: "teobalt", text: (s)=>{ const n = s.day - (s.vars.tf_day || s.day - 2); return "\"You asked me what the gold was for. I have spent " + (n <= 1 ? "an evening" : n === 2 ? "two evenings" : "three evenings") + " on the question. I have an answer, and I do not care for it.\""; } },
     { when: (s)=>!!s.flags["tf_teased"], say: "teobalt", text: "\"You asked whether I had asked her. I had not. It has since become apparent that writing a thing down is not very nearly the same.\"" },
     { when: (s)=>!!s.flags["tf_silent"] && !!s.flags["rel_junho_teobalt"], say: "teobalt", text: "\"Jun-ho read my bungalow survey last night. He returned it with one comment. It said: 'Column G?' With a question mark. He never uses them.\"" },
     { when: (s)=>!!s.flags["tf_silent"] && !s.flags["rel_junho_teobalt"], say: "teobalt", text: "\"My roommate, Park Jun-ho, read my bungalow survey last night. He returned it with one comment. It said: 'Column G?' With a question mark. He never uses them.\"" },
@@ -439,7 +443,7 @@ scene("tf_choice", {
     NOTE("nathan", "Has noticed how Teobalt looks at Freddie."),
     { say: "baylee", text: "\"Leave him be.\"" },
     { text: "You sit down on the log beside him. He moves the clipboard an inch to make room, which is as near to a welcome as the clipboard gets." },
-    { when: (s)=>!!s.flags["tf_sums"], say: "teobalt", text: "\"She asked me to do the numbers for her crab. 'Some time.' It has been three days. I do not know when some time is, and I find I cannot ask.\"" },
+    { when: (s)=>!!s.flags["tf_sums"], say: "teobalt", text: (s)=>{ const n = Math.max(1, Math.min(4, s.day - (s.vars.tf_day || s.day - 3))); return "\"She asked me to do the numbers for her crab. 'Some time.' " + (n === 1 ? "It has been a day." : "It has been " + ["", "", "two", "three", "four"][n] + " days.") + " I do not know when some time is, and I find I cannot ask.\""; } },
     { when: (s)=>!!s.flags["tf_left_towel"], say: "teobalt", text: "\"She has used the towel every morning since. I have watched from the boardwalk. I have not gone down to the water to ask for it back.\"" },
     { when: (s)=>!!s.flags["tf_left_towel"], ...NOTE("freddie", "Has used the towel Teobalt left her every morning since.") },
     { say: "teobalt", text: "\"I have identified the color, by the way. Of the column.\"" },
@@ -614,7 +618,7 @@ scene("tf_coda", {
     { show: "freddie" },
     { text: "Freddie is wading alongside him, waist-deep, with his stopwatch held up out of the splash." },
     LEARN("freddie_x_teaching_teobalt"),
-    { say: "freddie", text: "\"FORTY-ONE SECONDS! That's a PERSONAL BEST! It's your *only* best, but it COUNTS!\"" },
+    { say: "freddie", text: "\"FIFTY-ONE SECONDS! That's a PERSONAL BEST! It's your *only* best, but it COUNTS!\"" },
     { say: "teobalt", text: "\"It counts,\" Teobalt agrees, out of breath, and touches the rope at the end of the lane as if signing for it." },
     { when: (s)=>!!s.flags["met_marit"], show: "marit" },
     { when: (s)=>!!s.flags["met_marit"], text: "On the boardwalk above the cove Marit is sitting on the rail with a mug, collar turned up against the early wind, and an audience of two gulls, broadcasting." },
@@ -654,6 +658,63 @@ scene("tf_coda", {
     { flag: "tf_coda_done" },
     TFDAY,
     { time: 15 }
+  ]
+});
+
+// 6. tf_race – Teobalt als schlechter Verlierer, Stufe 1 (Bibel teobalt.secret „WORST TRAIT“): Freddie schlägt ihn im Wettschwimmen
+//    zwischen den Bahnen, er bestreitet das Ergebnis (Seil, Strömung, Licht), sie bestreitet seinen Einspruch auf Lautstärke vier;
+//    eine Stunde später entschuldigt er sich in vier Punkten auf der Treppe von Bungalow 4, und sie macht daraus eine Regel:
+//    Wer verliert, sagt zuerst „well swum“ und streitet erst nach dem Frühstück. Bedingung: tf_coda_done && !tf_race_done &&
+//    day > tf_day + 1 (STORY.days.tfMorning, frühes Wecken). Setzt: tf_race_done, vars.tf_race_day. Die Stufen 2–4 sind in
+//    05-helpers.js (VORGEMERKTE SZENEN) vorgemerkt; Duell-Zeilen nach Niederlagen lesen tf_race_done (49-card-gifts.js).
+scene("tf_race", {
+  background: "commons_shore",
+  steps: [
+    { text: "Twenty to seven. The rope of floats across the cove has a second rope beside it now, and at the shallow end a laminated card on a stick: LANES, VERSION 7. RACE CONDITIONS APPLY." },
+    { show: "freddie" },
+    { text: "Teobalt and Freddie stand waist-deep at the start, one in a white swimming cap, one with diving goggles pushed up into her hair. Between them, on a post, the stopwatch sits in a jam jar where it can see them both." },
+    { say: "freddie", text: "\"ROWAN! You're the JUDGE! One length, rope to rope, first hand on the far float wins! He's been practicing for DAYS! I've been practicing since I was FOUR!\"" },
+    { say: "teobalt", text: "\"I have read the conditions. I drafted the conditions.\" He moves the cap a millimeter. \"We go on three. I shall say three.\"" },
+    { text: "He says three. Freddie goes in like something let off a leash. Teobalt goes in like a man lowering himself into a decision." },
+    { text: "It isn't close. It isn't anywhere near close. Freddie touches the far float, turns, treads water and has a good fifteen seconds of shouting encouragement before a white cap arrives at the rope, very upright and very determined." },
+    { say: "freddie", text: "\"FACT: I WON! FACT: that's your best time EVER! FACT: that was BRILLIANT!\"" },
+    { say: "teobalt", text: "\"It doesn't count.\" He has one hand on the float and is breathing hard. \"The rope in my lane was slack. Four centimeters; I could feel it. And there's a current on the east side. I was on the east side. You gave me the east side.\"" },
+    { say: "freddie", text: "\"YOU picked the east side! You said it had BETTER LIGHT!\"" },
+    { say: "teobalt", text: "\"Then the light was a factor I failed to weigh, which makes the conditions defective, which makes the result —\"" },
+    { say: "freddie", text: "\"THE RESULT IS I WON, TEOBALT FULLINGTON, AND THE SEA DOESN'T DO APPEALS!\"" },
+    { text: "Two gulls leave. Along the row a shutter opens. It is, you would guess, about volume four." },
+    { say: "teobalt", text: "\"I am going to get dressed.\" Every word buttoned to the collar. \"Good morning, Rowan.\"" },
+    { text: "He wades out, picks up the long red coat, puts it on over his wet things and walks up the beach in it, dripping, without once looking back. Freddie stays out by the float, treading water, watching him go." },
+    { say: "freddie", text: "\"He does that.\" Not loud, for once. \"My brothers did that. Mom always said, give it an hour.\" A sniff. \"FACT: I'm giving it an hour. Not one minute more.\"" },
+    LEARN("teobalt_9", "freddie_x_five_brothers"),
+    { choice: [
+      { text: "Go after him.", steps: [
+        { say: "rowan", text: "\"Teobalt —\"" },
+        { say: "teobalt", text: "He doesn't stop walking. \"Not now, Rowan. I am being unreasonable, and I should like to finish.\"" },
+        { text: "It is, you think, the most honest thing you have heard anybody say on this island." }
+      ] },
+      { text: "\"How fast was he, actually?\"", steps: [
+        { say: "rowan", text: "\"How fast was he, actually?\"" },
+        { say: "freddie", text: "\"Forty-seven seconds for a length!\" Then, fairly: \"That's not good. It's good for HIM. It's four seconds better than his first one, and he KNOWS it, and he's still cross.\"" }
+      ] },
+      { text: "\"Was the rope slack?\"", steps: [
+        { say: "rowan", text: "\"Was the rope slack?\"" },
+        { say: "freddie", text: "\"He measured it LAST NIGHT! With a RULER! He wrote it on a CARD!\" She points at the laminated card on its stick. \"It's on the card, Rowan.\"" }
+      ] }
+    ] },
+    { time: 45 },
+    { text: "Twenty-five to eight. On your way past to breakfast, Teobalt is sitting on the bottom step of bungalow 4, dressed properly, hair still wet, and Freddie is a step above him, eating a pear." },
+    { say: "teobalt", text: "\"Item one: the rope was not slack. I measured it again. Item two: there is no current on the east side. Item three: the light was excellent.\" He looks at his shoes. \"Item four: I was a poor sport and a worse loser, and I'm sorry, in all four items. You swam beautifully.\"" },
+    { say: "freddie", text: "\"ACCEPTED!\" Through the pear. \"NEW RULE. Whoever loses says 'well swum' FIRST. Then you can argue all you like. After breakfast.\"" },
+    { say: "teobalt", text: "\"After breakfast.\" He writes it down, in gold. \"That's a reasonable procedure.\"" },
+    { think: "He knew. The whole way up the beach, he knew. He just couldn't stop walking." },
+    LEARN("teobalt_10", "teobalt_11", "freddie_x_well_swum"),
+    NOTE("teobalt", "Lost a race to Freddie in the cove and disputed it (slack rope, a current, the light). An hour later he apologized in four numbered items on the steps of bungalow 4."),
+    NOTE("freddie", "After beating Teobalt in a race, she made a rule: whoever loses says 'well swum' first, and argues after breakfast."),
+    FEEL("freddie", "teobalt", 1, "He came back and apologized in four numbered items"),
+    { flag: "tf_race_done" },
+    { run: (s)=>{ s.vars.tf_race_day = s.day; } },
+    { time: 10 }
   ]
 });
 

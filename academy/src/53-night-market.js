@@ -18,8 +18,9 @@
 //   nm_missed    ab 21:31 in der Stadt, ohne Karren: Fußweg über die Hafenstraße, Tor zu, Tavita mit der Laterne am
 //                Pförtchen: keine Ausgangssperre (Spielgestalter 6.12.2026), seine eine freie Warnung gilt dem Heimweg allein im Dunkeln (tavita_habit „First one’s free“); keine Suppe mehr.
 //   nm_soup      nach dem Karren, 21:45–22:30 in Mamas Küche: „If you are on it, there is soup“ (talk_odalys_town).
-// Figuren: die Gesprächsdateien setzen den Markt (18:00–21:30). Hier nur: Teobalt mit dem Buch am Tor (21:40–22:10, nach dem
-//   Karren) und Tavita am Tor (nach nm_missed).
+// Figuren: die Gesprächsdateien setzen den Markt (18:00–21:30). Hier nur: Teobalt mit dem Buch am Tor (21:40–22:00, nach dem
+//   Karren; wer zu Fuß vor zehn ankommt, bekommt „You came back on foot“) und Tavita am Tor (nach nm_missed; Ankunft frühestens
+//   22:04, darum hat Tavita dann Teobalts Buch und hakt Rowan selbst ab).
 // Flags: nm_lanterns_done, nm_band_done, nm_far_done, nm_cart_home, nm_cart_left (verpasst), nm_missed_done, nm_soup_done,
 //   nm_skewer, nm_printing, nm_bet_inya, nm_rings, nm_sat_oru (zu Oru gegangen), nm_shore_path, nm_gate_warned (Tavitas freie Warnung).
 (function(world, scene){
@@ -34,7 +35,7 @@ const ME = (text) => ({ say: "rowan", text });
 const TOWN = ["night_market", "main_street", "harbor", "bar", "arcade", "cafe", "card_shop", "fish_market", "pawn_shop", "boutique", "inn"];
 const IN_TOWN = (s) => TOWN.indexOf(s.location) >= 0;
 const AL = { livvie: "Girl in a big apron", mika: "Young woman with teal hair", tomi: "Boy with a ledger", inya: "Small girl with a rabbit", marit: "Girl with a lantern",
-  cas: "Boy with a microphone", ed: "Boy in a cowboy hat", pippa: "Girl lying on the cobbles", trixie: "Girl looking up", nathan: "Nathan", teobalt: "Boy with a clipboard",
+  cas: "Boy with a microphone", ed: "Boy in a battered hat", pippa: "Girl lying on the cobbles", trixie: "Girl looking up", nathan: "Nathan", teobalt: "Boy with a clipboard",
   tavita: "Huge boy with a lantern badge", odalys: "Woman with a wooden spoon", sammy: "Boy in a long black coat" };
 const SAY = (id, text, o) => Object.assign({ say: id, alias: AL[id], text }, o || {});
 const clk = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60, H = h % 12 || 12; return H + (mm ? ":" + (mm < 10 ? "0" : "") + mm : " o'clock"); };
@@ -231,8 +232,10 @@ scene("nm_missed", {
     { when: MT("tavita"), text: "Tavita lifts the lantern to look at you, unhurried, and unlocks the small door in the big one." },
     SAY("tavita", "\"Have you eaten?\" He waits for a real answer. Then: \"Last cart is half past nine. You walked it. In the dark. On your own.\""),
     LEARN("tavita_x_have_you_eaten"),
+    // Teobalt steht nur bis 22:00 mit dem Buch am Tor (nm_fig_teobalt); wer den Karren verpasst hat, kommt danach: das Buch hat Tavita
+    { text: "Under his other arm is a clipboard that is plainly somebody else's, open at today's page of the sign-out book." },
+    SAY("tavita", "\"Teobalt waited at the gate till ten. Then he gave me his book.\" He ticks something on the page, slowly. \"He counts. I'm the one who minds.\""),
     { when: F("nm_shore_path"), say: "tavita", text: "He looks down at your shoe. \"The shore path. At night. On your own.\" Very gently, which is worse. \"Don't.\"" },
-    { when: F("nm_shore_path"), ...LEARN("tavita_like_4") },
     { when: NF("met_tavita"), say: "tavita", alias: AL.tavita, text: "\"Tavita. Head proctor. Big gate shuts at ten, the small door is mine.\" He does not take out a pad. \"No slip for coming home late. You are grown. But that road alone at night? First one's free.\"" },
     { when: MT("tavita"), say: "tavita", text: "\"No slip for coming home late. You are grown.\" He does not take out a pad. \"That road alone at night, though. First one's free. I remember who has had theirs.\"" },
     MET("tavita", "Tavita Leota"),
@@ -241,7 +244,7 @@ scene("nm_missed", {
     { choice: [
       { text: "\"Thanks. It won't happen again.\"", steps: [ME("\"Thanks. It won't happen again.\""),
         SAY("tavita", "\"Good.\" He means it as an instruction rather than a compliment. \"Bed. Mama's kitchen is dark; she waited.\""),
-        AFF("tavita", 1, "Took the warning as a warning")] },
+        AFF("tavita", 1, "Took the warning as a warning"), LEARN("tavita_like_2")] },
       { text: "\"Could you make an exception and not count this one?\"", steps: [ME("\"Could you make an exception and not count this one?\""),
         { text: "The lantern does not move. Neither does he, for a long moment." },
         SAY("tavita", "\"This is the exception.\" Quietly. \"There is only ever one.\""),
@@ -301,7 +304,7 @@ function put(lid, map, id, spot, sc, open) {
   objs.push({ id: key + "_m", sprite: id, scene: sc, spot: [map, spot[0], spot[1]], free: true, label: name, when: (s) => !!open(s) && !!(s.flags || {})["met_" + id] });
 }
 scene("nm_fig_teobalt", { steps: [
-  { say: "teobalt", alias: AL.teobalt, text: (s) => s.flags.nm_cart_home ? "\"Forty-one out. Forty-one back, nearly.\" He looks down the road. \"I'll wait till ten. Somebody always runs.\"" : "\"You came back on foot.\" He writes it down. \"I'm only counting. Tavita's the one who minds.\"" },
+  { say: "teobalt", alias: AL.teobalt, text: (s) => (!s.flags.nm_cart_home && !s.flags.nm_town_day6 && !s.flags.nm_lanterns_done) ? "\"Forty-one out.\" He checks the page. \"You weren't one of them. Then you're already home, and I don't need to count you.\"" : s.flags.nm_cart_home ? "\"Forty-one out. Forty-one back, nearly.\" He looks down the road. \"I'll wait till ten. Somebody always runs.\"" : "\"You came back on foot.\" He writes it down. \"I'm only counting. Tavita's the one who minds.\"" },
   { time: 2 }] });
 scene("nm_fig_tavita", { steps: [
   { say: "tavita", alias: AL.tavita, text: "\"Bed.\" Not unkindly. The lantern swings on toward the Quad. \"Everyone on my list in their own bed by morning. You are on my list.\"" },
