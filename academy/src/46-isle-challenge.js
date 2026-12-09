@@ -80,7 +80,7 @@ scene("chal_trixie", { steps: CHAL("trixie", {
   lose: [ "\"I WON! Did you hear it, at the end, where it all went bzzz — BOOM?\" She claps, carefully, round the bee. \"Sorry, Belinda.\"", LEARN("trixie_4") ],
   affWin: [2, "Played on the step"], affLose: [1, "Good sport"],
   again: [ "\"Again? Ooh — no, I promised Hedda I'd do the second banner. Tomorrow! Belinda's booking you.\"", LEARN("trixie_x_helps_hedda_banners") ],
-  late: [ "\"Not now, it's nearly half one! They'll be calling us. Go, go, shoo — not you, Belinda.\"" ]
+  late: [ "\"Not now, it's nearly one-thirty! They'll be calling us. Go, go, shoo — not you, Belinda.\"" ]
 }) });
 
 // ── Bungalow 4 ──
@@ -254,7 +254,7 @@ scene("chal_inya", { steps: CHAL("inya", {
   lose: [ "\"HA.\" Then, already writing in a notebook: \"Good game. You went for the bunnies too early. Everybody goes for the bunnies too early.\"" ],
   affWin: [2, "Didn't go easy"], affLose: [2, "Didn't go easy"],
   again: [ "\"Once before the domes. I need the rest of my head for mine.\"" ],
-  late: [ "\"It's nearly half one. I'm a B. I'm *early*. Out, I need to think.\"" ]
+  late: [ "\"It's nearly one-thirty. I'm a B. I'm *early*. Out, I need to think.\"" ]
 }) });
 
 // Livvie: nur um fünf auf jeder Seite, wie immer; ohne fünf Münzen spielt sie nicht. Zehn lehnt sie ab („the column knows“);
@@ -292,7 +292,7 @@ scene("chal_livvie", { steps: CHAL("livvie", {
   noteWin: "Played you for ten a side on her step before the placements, and paid up.",
   noteLose: "Played you for ten a side on her step before the placements, and won.",
   again: [ "\"Once a day. It's in the column. Otherwise I'd play you till the money ran out, and it'd be mine.\"" ],
-  late: [ "\"They call us at half one. A game's thirty minutes. I've done the sum, and it doesn't fit.\"" ]
+  late: [ "\"They call us at one-thirty. A game's thirty minutes. I've done the sum, and it doesn't fit.\"" ]
 }) });
 
 // Rana: vor einem Placement spielt sie niemanden.
@@ -333,7 +333,7 @@ scene("chal_ed", { steps: CHAL("ed", {
   lose: [ "\"WHOOP! Grab the shiny thing and figure it out on the way down! That's my whole plan, Rowan, and it worked!\"", LEARN("ed_1") ],
   affWin: [1, "Played in the sand"], affLose: [1, "Played in the sand"],
   again: [ "\"Again? I'd love to! But I promised the tree I'd come back up. Tomorrow! Best of three!\"" ],
-  late: [ "\"Is it half one already? It can't be! …Huh. Tomi said he'd come running. You'd better be where he can find you.\"" ]
+  late: [ "\"Is it one-thirty already? It can't be! …Huh. Tomi said he'd come running. You'd better be where he can find you.\"" ]
 }) });
 
 // Viktor: Karten haben Zeit, das Licht nicht; erst nach Einbruch der Dunkelheit.
@@ -362,7 +362,7 @@ scene("chal_freddie", { steps: CHAL("freddie", {
   lose: [ "\"I WON! With the *sea*!\"", "\"Right. Hold out your hand when I come up. Don't look like that, it might be lovely.\"" ],
   affWin: [1, "Played on the wet sand"], affLose: [2, "Agreed to hold it"],
   again: [ "\"Once is lovely. Twice and I'll miss the big thing down there. Tomorrow!\"" ],
-  late: [ "\"Isn't it nearly half one? They're calling all of us at once! Go!\"" ]
+  late: [ "\"Isn't it nearly one-thirty? They're calling all of us at once! Go!\"" ]
 }) });
 
 // Sunny: nicht, solange jemand im Wasser ist; nicht mal für zehn Liegestütze.
@@ -417,7 +417,7 @@ scene("chal_rafa", { steps: CHAL("rafa", {
   lose: [ "\"Ha. You played hungry. Everybody plays hungry on the first day.\" He pushes the saucer across. \"Eat that, then think about it.\"", LEARN("rafa_x_red_sauce") ],
   affWin: [1, "Played clean"], affLose: [1, "Ate afterwards"],
   again: [ "\"One game, then the board. That was the deal. Look at it. It's waiting.\"" ],
-  late: [ "\"Half one. You go in fed, not late. Take the bread with you.\"", LEARN("rafa_dislike_1") ]
+  late: [ "\"One-thirty. You go in fed, not late. Take the bread with you.\"", LEARN("rafa_dislike_1") ]
 }) });
 
 // ── Quad ──
@@ -433,7 +433,7 @@ scene("chal_pippa", { steps: CHAL("pippa", {
   lose: [ "\"I won? I *won*?\" She looks at the camera as if it might have done it. \"Don't tell anyone. They'll stop asking me to take pictures and start asking me to play.\"", LEARN("pippa_habit") ],
   affWin: [1, "Let her take the picture"], affLose: [1, "Let her take the picture"],
   again: [ "\"Once! I'm a photographer. I've only got so much losing in me. Or winning. Either.\"" ],
-  late: [ "\"Isn't it nearly half one? Go on, run. I'll get you from behind.\"" ]
+  late: [ "\"Isn't it nearly one-thirty? Go on, run. I'll get you from behind.\"" ]
 }) });
 
 // Teobalt: nimmt an, nach Plan (er hat die dreißig Minuten).
@@ -570,7 +570,7 @@ scene("chal_mikoto", { steps: CHAL("mikoto", {
   lose: [ "\"I won? Sorry! I'm so —\" He stops himself, with an effort you can see. \"No. I'm not sorry. I'm writing it down. On the nice list. In ink.\"", LEARN("mikoto_2", "mikoto_8", "mikoto_x_nice_list") ],
   affWin: [2, "Practiced with him"], affLose: [2, "Practiced with him"],
   again: [ "\"Again? I'd love — no. If I play again I'll use up all my luck before the dome. I've worked it out. Tomorrow?\"" ],
-  late: [ "\"It's nearly half one! They call you at half one! Go — sorry — go!\"" ]
+  late: [ "\"It's nearly one-thirty! They call you at one-thirty! Go — sorry — go!\"" ]
 }) });
 
 // Marit: mit Vergnügen und Echo.
@@ -738,7 +738,7 @@ scene("chal_branden", { steps: CHAL("branden", {
   lose: [ "\"YES! HA! Practice counts when I win! Write it DOWN!\"" ],
   affWin: [2, "Played him first"], affLose: [2, "Played him first"],
   again: [ "\"No! I'm *warmed up* now. If I play you again I'll be warmed *down*. Come back when I've won.\"" ],
-  late: [ "\"It's nearly half one, ancient person. They'll call *you*. Go! Shoo!\"" ]
+  late: [ "\"It's nearly one-thirty, ancient person. They'll call *you*. Go! Shoo!\"" ]
 }) });
 
 // ── Bungalow 7: Rowans Mitbewohner ──
@@ -830,7 +830,7 @@ scene("chal_nathan", { steps: CHAL("nathan", {
   noteWin: "Played you in bungalow 7 before the placements, and lost loudly.",
   noteLose: "Beat you in bungalow 7 before the placements, with Baylee as witness.",
   again: [ "\"Again? I'd LOVE to, but I've got to finish the base, or the socks win.\"" ],
-  late: [ "\"It's nearly half one! Tomi's going to come running! GO, Rowan, go and be early for once!\"" ]
+  late: [ "\"It's nearly one-thirty! Tomi's going to come running! GO, Rowan, go and be early for once!\"" ]
 }) });
 
 // Baylee: ruhig ja, „quick one, casual“ — mit Bezug auf das Angebot und das Spiel auf der Fähre.
@@ -848,7 +848,7 @@ scene("chal_baylee", { steps: CHAL("baylee", {
   noteWin: "Played you a quick, casual game in bungalow 7 before the placements.",
   noteLose: "Played you a quick, casual game in bungalow 7 before the placements.",
   again: [ "\"One's plenty.\" He puts the hat back on. \"Save some for the dome.\"" ],
-  late: [ "\"Half one.\" He nods at the door. \"Go on.\"" ]
+  late: [ "\"One-thirty.\" He nods at the door. \"Go on.\"" ]
 }) });
 
 })(defineWorld,defineScene);</script>

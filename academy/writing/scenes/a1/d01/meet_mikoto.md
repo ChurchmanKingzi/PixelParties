@@ -39,13 +39,13 @@ Zart, komisch und rührend; Mikoto in Gedankenstrichen, Entschuldigungen und unt
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~4176 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~4174 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_mikoto` — 32-deck-b.js:52 · ~1269 Wörter
 - `deck_mikoto` — 32-deck-b.js:456 · ~250 Wörter
 - `post_mikoto` — 32-deck-b.js:495 · ~420 Wörter
 - `chat_mikoto` — 32-deck-b.js:224 · ~1351 Wörter
 - `isle_mikoto` — 32-deck-b.js:1361 · ~695 Wörter
-- `chal_mikoto` — 46-isle-challenge.js:561 · ~191 Wörter
+- `chal_mikoto` — 46-isle-challenge.js:561 · ~189 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (mikoto) → `ferry_mikoto`

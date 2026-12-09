@@ -335,7 +335,7 @@ scene("fd_pretzel", { steps: [
   Object.assign(GET("Early Bird Pretzel"), { when: firstIn }),
   Object.assign(UP("bram", "First one through the door"), { when: (s) => firstIn(s) && !(s.flags || {}).fd_pretzel_once }),
   { when: firstIn, flag: "fd_pretzel_once" },
-  { when: (s) => !firstIn(s), say: "bram", text: (s) => "\"No.\" He nods at the empty hook by the door. \"" + ["Hedda. Half five. Again.", "Ox's boy, on the way to the boats.", "Elowen. For her lodger.", "The postman. He runs."][HASH("who|" + s.day) % 4] + "\" A pause. \"Tomorrow. Earlier.\"" },
+  { when: (s) => !firstIn(s), say: "bram", text: (s) => "\"No.\" He nods at the empty hook by the door. \"" + ["Hedda. Five-thirty. Again.", "Ox's boy, on the way to the boats.", "Elowen. For her lodger.", "The postman. He runs."][HASH("who|" + s.day) % 4] + "\" A pause. \"Tomorrow. Earlier.\"" },
   { run: (s) => { V(s).fd_pretzel_d = s.day; } },
   LEARN("bram_x_pretzel"),
 ] });

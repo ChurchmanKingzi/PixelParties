@@ -37,12 +37,12 @@ Lebhaft, warm, voller Fotografen-Sprache und Selbstironie; kleine Pausen, die si
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~2750 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (5, zusammen ~2749 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_pippa` — 33a-pippa-georgie.js:287 · ~213 Wörter
 - `deck_pippa` — 32-deck-b.js:9 · ~245 Wörter
 - `chat_pippa` — 33a-pippa-georgie.js:734 · ~1613 Wörter
 - `isle_pippa` — 32-deck-b.js:1294 · ~520 Wörter
-- `chal_pippa` — 46-isle-challenge.js:425 · ~159 Wörter
+- `chal_pippa` — 46-isle-challenge.js:425 · ~158 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (pippa) → `ferry_pippa`

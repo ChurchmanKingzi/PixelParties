@@ -642,7 +642,7 @@ scene("chat_baylee", {
       ] },
       { text: "\"What's a morning like, on the farm?\"", when: (s)=>!s.flags["chat_baylee_x"], steps: [
         { say: "rowan", text: "\"What's a morning like, on the farm?\"" },
-        { say: "baylee", text: "\"Half four. Never learned how not to.\"" },
+        { say: "baylee", text: "\"Four-thirty. Never learned how not to.\"" },
         LEARN("baylee_1"),
         { say: "baylee", text: "\"Milk. Feed. Fix whatever broke in the night. Then breakfast, which is the good bit.\"" },
         LEARN("baylee_like_4"),
@@ -654,8 +654,8 @@ scene("chat_baylee", {
             { say: "baylee", text: "\"…A bit.\" Simply. \"Not so much as I thought. There's a lot of weather here, too.\"" },
             AFF("baylee", 1, "Asked about the mornings")
           ] },
-          { text: "\"Half four. So you were up before the ship was.\"", steps: [
-            { say: "rowan", text: "\"Half four. So you were up before the ship was.\"" },
+          { text: "\"Four-thirty. So you were up before the ship was.\"", steps: [
+            { say: "rowan", text: "\"Four-thirty. So you were up before the ship was.\"" },
             { say: "baylee", text: "\"Walked the deck. You were asleep on the bench under the lifeboat.\"" },
             TELL("baylee", "rowan_x_slept_on_deck"),
             { say: "baylee", text: "\"Your bag had slid. Put it back under your arm. Didn't seem right to wake you for it.\"" },

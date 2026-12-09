@@ -44,11 +44,11 @@ Schnelle Händler-Patter, warm und komisch, mit kurzen Momenten, in denen das Gr
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~3896 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (5, zusammen ~3895 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_tomi` — 33-lounge-a.js:1059 · ~1913 Wörter
 - `deck_tomi` — 33-lounge-a.js:1445 · ~232 Wörter
 - `chat_tomi` — 33-lounge-a.js:1293 · ~1052 Wörter
-- `isle_tomi` — 33-lounge-a.js:3051 · ~605 Wörter
+- `isle_tomi` — 33-lounge-a.js:3051 · ~604 Wörter
 - `chal_tomi` — 46-isle-challenge.js:309 · ~94 Wörter
 
 **Auslöser:**

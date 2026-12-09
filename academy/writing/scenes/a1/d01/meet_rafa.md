@@ -35,11 +35,11 @@ Ruhig, warm, unaufgeregt; Rafa trägt die Szene mit kurzen, bestimmten Sätzen u
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2640 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (4, zusammen ~2639 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_rafa` — 36-stern-b.js:1339 · ~727 Wörter
 - `chat_rafa` — 36-stern-b.js:1459 · ~829 Wörter
 - `isle_rafa` — 36-stern-b.js:1814 · ~619 Wörter
-- `chal_rafa` — 46-isle-challenge.js:396 · ~465 Wörter
+- `chal_rafa` — 46-isle-challenge.js:396 · ~464 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` (rafa) → `ferry_rafa`

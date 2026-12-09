@@ -39,11 +39,11 @@ Stachelig, karg, mit sehr trockener Komik in Ranas Einwortsätzen; die Szene leb
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~2775 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (5, zusammen ~2774 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_rana` — 37-bridge.js:357 · ~1143 Wörter
 - `deck_rana` — 37-bridge.js:764 · ~16 Wörter
 - `chat_rana` — 37-bridge.js:586 · ~943 Wörter
-- `isle_rana` — 37-bridge.js:2249 · ~604 Wörter
+- `isle_rana` — 37-bridge.js:2249 · ~603 Wörter
 - `chal_rana` — 46-isle-challenge.js:299 · ~69 Wörter
 
 **Auslöser:**

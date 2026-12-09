@@ -521,7 +521,7 @@ scene("or_s_fountain", { steps: [
   N("Bronze Chuck Kaboom, mustache and all, flings them over the heads of thirty-seven first-years, three guides, and a gull that has decided to come too."),
   T("pilar", `"Rare Hall! With me! Blue collars, find the red ribbon!" [[pilar|The girl with the red-ribboned ponytail]] holds her clipboard over her head like a flag.`),
   CAM("pilar"),
-  T("pilar", `"Library first, then the council chamber, then the Workshops, and lunch at half twelve! We are going to be ON TIME!" A gust takes one of the stickers off her clipboard. "Ish!"`),
+  T("pilar", `"Library first, then the council chamber, then the Workshops, and lunch at twelve-thirty! We are going to be ON TIME!" A gust takes one of the stickers off her clipboard. "Ish!"`),
   T("sebastian", `"Tower, if you'd follow me." [[sebastian|A tall boy with a silver star pin on his sash]] doesn't raise his voice. He doesn't need to; the white collars are already there.`),
   CAM("sebastian"),
   // Rare Hall geht auf die andere Seite des Beckens (dort zählt Pilar, bis sie beim Nordblick zur Bibliothek aufbricht)
@@ -591,7 +591,7 @@ scene("or_s_fountain", { steps: [
   VISIT([48, 45], [45, 46]),
   N("Round the bottom of the Quad, toward a chimney and a smell of onions."),
   ARRIVED(),
-  T("tavita", `"The Mess. You'll find it on your own at half twelve. Everybody does."`),
+  T("tavita", `"The Mess. You'll find it on your own at twelve-thirty. Everybody does."`),
   VISIT([18, 43], [21, 43]),
   N("West along the south path, to the little building with the red roof in the far corner."),
   ARRIVED(),
@@ -865,7 +865,7 @@ scene("or_s_domes", { steps: [
       T("zeynep", `"Name, opponent, time. Twenty places either way on the ladder. I write it in, I stamp it out." A pause. "You asked before you needed to. Good."`), LEARN("zeynep_x_booking"), AFF("zeynep", 1, "Asked properly")] },
     { text: "Ask the professor what's down there.", steps: [ME(`"What's down there, sir?"`),
       T("helical", `"Projectors, cable, cooling, and a great deal of patience, mostly mine." A tired half-smile. "Magic lanterns with good manners. Thank you for asking instead of looking."`), LEARN("helical_2"), AFF("helical", 1, "Asked instead of looking")] } ] },
-  T("tavita", `"Table Practicum's in here from tomorrow. Some of you have it Wednesday at half eleven. Check your sheet."`),
+  T("tavita", `"Table Practicum's in here from tomorrow. Some of you have it Wednesday at eleven-thirty. Check your sheet."`),
   T("freya", "[[freya|The tall girl with the pale braid]] has sat down on the witness bench and stretched out her legs. \"Comfortable,\" she says, like a verdict."),
   { time: 4 },
   T("tavita", `"Terraces. Then food. I can hear some of you thinking about food."`),
@@ -893,7 +893,7 @@ scene("or_s_terraces", { steps: [
     { text: "\"I'll find you after two, Inya.\"", steps: [ME(`"I'll find you after two, Inya."`), T("inya", `"Find me? I'll be first in the queue."`), AFF("inya", 1, "Up for it")] },
     { text: "Look at the sea.", steps: [CAM([57, 51]), TH("Below the tables, the sea. Above, the white domes. Somewhere in between, a hundred people about to find out where they stand."), BACK()] } ] },
   { time: 4 },
-  T("tavita", `"Food. The Mess. Half twelve. Walk, don't run; it's free, it'll still be there."`),
+  T("tavita", `"Food. The Mess. Twelve-thirty. Walk, don't run; it's free, it'll still be there."`),
   DONE(IX.terraces)
 ] });
 

@@ -2289,7 +2289,7 @@ scene("isle_rana", {
         AFF("rana", 2, "Took the next rock")
       ] }
     ] },
-    { say: "rana", text: "\"Domes are at half one. Don't be early. Somebody'll want to play you before your real games have even started.\"" },
+    { say: "rana", text: "\"Domes are at one-thirty. Don't be early. Somebody'll want to play you before your real games have even started.\"" },
     { jump: "end" },
     { label: "after" },
     { say: "rana", text: "\"Don't.\"" },

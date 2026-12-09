@@ -38,13 +38,13 @@ Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unte
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3382 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~3381 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_branden` — 32-deck-b.js:552 · ~773 Wörter
 - `deck_branden` — 32-deck-b.js:905 · ~268 Wörter
 - `post_branden` — 32-deck-b.js:948 · ~404 Wörter
 - `chat_branden` — 32-deck-b.js:686 · ~1199 Wörter
 - `isle_branden` — 32-deck-b.js:1508 · ~582 Wörter
-- `chal_branden` — 46-isle-challenge.js:728 · ~156 Wörter
+- `chal_branden` — 46-isle-challenge.js:728 · ~155 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (branden) → `ferry_branden`

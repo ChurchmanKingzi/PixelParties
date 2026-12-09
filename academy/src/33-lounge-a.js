@@ -3016,7 +3016,7 @@ scene("isle_inya", {
     { when: (s)=>!!s.flags["placement_won"], say: "inya", text: "\"You won your placements. It's all over the row.\" A narrow look. \"Good. Then you're still worth beating.\"" },
     { when: (s)=>!!s.flags["placement_lost"], say: "inya", text: "\"You lost your placements. It's all over the row.\" She holds out a pencil stub, not a notebook. \"One line. What you should have done. Your own paper.\"" },
     Object.assign(TELL("inya", "rowan_x_placement_record"), { when: (s)=>!!s.flags["placement_won"] || !!s.flags["placement_lost"] }),
-    { when: (s)=>!s.flags["placement_won"] && !s.flags["placement_lost"], say: "inya", text: "\"They call us at half one, the whole year at once. Three rounds, Swiss, winners play winners. You could get me in the last one.\" A quick, narrow grin. \"I can't decide if I want that.\"" },
+    { when: (s)=>!s.flags["placement_won"] && !s.flags["placement_lost"], say: "inya", text: "\"They call us at one-thirty, the whole year at once. Three rounds, Swiss, winners play winners. You could get me in the last one.\" A quick, narrow grin. \"I can't decide if I want that.\"" },
     NOTE("inya", "Has the bed by the door in bungalow 3 and calls it the best room she has ever had."),
     { flag: "isle_inya_done" },
     { choice: [
@@ -3062,7 +3062,7 @@ scene("isle_tomi", {
     MET("tomi", "Tomás Reyes"),
     { when: (s)=>!!s.flags["placement_won"] || !!s.flags["placement_lost"], say: "tomi", text: "\"And you didn't throw up! In front of the whole dome!\" He shows you a line in the binder with a tick beside it. \"Ten coins. I'd buy you something, but I'm thinking it very warmly instead.\"" },
     Object.assign(TELL("tomi", "rowan_x_placement_record"), { when: (s)=>!!s.flags["placement_won"] || !!s.flags["placement_lost"] }),
-    { when: (s)=>!s.flags["placement_won"] && !s.flags["placement_lost"], say: "tomi", text: "\"They call the whole year at half one, every hall at once. I'm doing the running for the cove; nobody asked me to, I just know where everybody is. And I've got ten on you not throwing up, so eat light.\"" },
+    { when: (s)=>!s.flags["placement_won"] && !s.flags["placement_lost"], say: "tomi", text: "\"They call the whole year at one-thirty, every hall at once. I'm doing the running for the cove; nobody asked me to, I just know where everybody is. And I've got ten on you not throwing up, so eat light.\"" },
     { when: (s)=>!!s.flags["tomi_honest"], say: "tomi", text: "\"Ferry book's closed, by the way. Both sides, paid at the dock, like I said. It's in the lid if you want to check. Nobody ever checks. I leave it open anyway.\"" },
     { say: "tomi", text: "\"I told people everything's cheaper on the island by Friday.\" He turns one binder round. Every penciled price has a fresh line through it. \"It's cheaper by *lunch*. There's a shop. I'm ruined, in a very small way.\"" },
     { say: "tomi", text: "\"And the roommates. One's circled every forbidden place on that map and numbered them. The other one made his bed, put a coil of rope on it, and left. I've opened a book. I feel bad about the odds.\"" },

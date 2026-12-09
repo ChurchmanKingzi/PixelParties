@@ -41,14 +41,14 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~2295 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (7, zusammen ~2292 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_baylee` — 31-deck-a.js:359 · ~880 Wörter
 - `bungalow_baylee` — 46-isle-challenge.js:781 · ~115 Wörter
 - `deck_baylee` — 31-deck-a.js:686 · ~58 Wörter
 - `mutter_baylee` — 31-deck-a.js:714 · ~105 Wörter
 - `post_baylee` — 31-deck-a.js:731 · ~332 Wörter
-- `chat_baylee` — 31-deck-a.js:526 · ~678 Wörter
-- `chal_baylee` — 46-isle-challenge.js:837 · ~127 Wörter
+- `chat_baylee` — 31-deck-a.js:526 · ~676 Wörter
+- `chal_baylee` — 46-isle-challenge.js:837 · ~126 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (baylee) → `ferry_baylee`
@@ -130,7 +130,7 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
   - „"Honestly, at your size I'd stand however I liked."“ → +baylee_barn_door
 - `chat_baylee` Auswahl [Option „"What's a morning like, on the farm?"“ › wenn !chat_baylee_x]
   - „"Do you miss it?"“ → Affection baylee +1 (Asked about the mornings)
-  - „"Half four. So you were up before the ship was."“ → baylee erfährt von Rowan rowan_x_slept_on_deck („He spent the night of the crossing out on deck, asleep against the rail and on the bench …“); Rowan erfährt baylee_x_tucked_bag („At dawn on the ferry he tucked the sleeping Rowan's sliding bag back under his a…
+  - „"Four-thirty. So you were up before the ship was."“ → baylee erfährt von Rowan rowan_x_slept_on_deck („He spent the night of the crossing out on deck, asleep against the rail and on the bench …“); Rowan erfährt baylee_x_tucked_bag („At dawn on the ferry he tucked the sleeping Rowan's sliding bag back under his a…
 - `chat_baylee` Auswahl
   - „"How long have you been playing, Baylee?"“ (nur wenn !chat_baylee_1) → Rowan erfährt baylee_3 („He found the game at nineteen, from a starter deck left on a feed-store counter.“); Rowan erfährt baylee_like_2 („Help with reading card text carefully (he is slow, not dim)“); Rowan erfährt baylee_4 („He knows the real dinosaur behin…
   - „"It's a long way from a dairy farm to a card academy. What brought you?"“ (nur wenn !chat_baylee_2) → Rowan erfährt baylee_x_farm_money („His father put farm money by for the Academy, to go on something that mattered.“); Rowan erfährt baylee_want („To make the farm money mean something.“); +chat_baylee_2; Notiz baylee: „His father put the farm money by for so…

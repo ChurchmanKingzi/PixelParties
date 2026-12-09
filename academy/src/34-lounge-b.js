@@ -2103,7 +2103,7 @@ scene("isle_livvie", {
         { say: "rowan", text: "\"And the second plate? Did you eat it?\"" },
         { say: "livvie", text: "\"I've eaten.\"" },
         { text: "Two words, and the pencil has already moved on." },
-        { say: "livvie", text: "\"Quick thing — does your bungalow want anything doing before the domes? A bed moved, a shelf up, a list of who's got what. I've till half one.\"" },
+        { say: "livvie", text: "\"Quick thing — does your bungalow want anything doing before the domes? A bed moved, a shelf up, a list of who's got what. I've got till one-thirty.\"" },
         LEARN("livvie_7", "livvie_11")
       ] },
       { text: "\"Is the bungalow all right?\"", steps: [
@@ -2117,7 +2117,7 @@ scene("isle_livvie", {
         { flag: "rel_livvie_inya" }
       ] },
     ] },
-    { when: (s)=>!s.flags["placement_done"], say: "livvie", text: "\"They call the whole year at half one, for the domes. I've no idea what I'm worth in there. It's the first thing all day I can't put a number on.\"" },
+    { when: (s)=>!s.flags["placement_done"], say: "livvie", text: "\"They call the whole year at one-thirty, for the domes. I've no idea what I'm worth in there. It's the first thing all day I can't put a number on.\"" },
     { when: (s)=>!!s.flags["placement_done"], say: "livvie", text: "\"I've done my dome. I'm not saying how. I've put it in the column in pencil.\"" },
     { flag: "isle_livvie_done" },
     NOTE("livvie", "Found out the Commons meals are free: a week now costs her seventy Smug Coins, not ninety."),
