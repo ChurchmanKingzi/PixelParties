@@ -140,7 +140,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:275` (8 Zeilen):
+`93-talk-g1.js:275` (9 Zeilen):
 
 - [UPK()] + CAP(UP(s).t) + … A level look. \"I am telling you so you can't say nobody did.\"
 - [MORN] \"Morning, Vance. The sea is cold for another half hour. After that it's soup.\"
@@ -150,6 +150,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [LADDER] \"Number … . Twenty places either way, Vance. Pick somebody slow and play him before lunch.\"
 - [(s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080] \"The Battle Team trains in the Great Arena after three. I looked through the door. Nobody in there smiles until six.\"
 - [(s) => !!s.flags["met_hedda"] && s.minutes >= 1110 && s.minutes < 1320] met_hedda … \"Hedda is usually in the laundry at this hour, arguing with the machines. The machines are losing.\"
+- [(s) => !!s.flags["freya_ended"]] freya_ended … \"Vance. Still friends, still fine, still far too hot.\" A level look. \"Two out of three. Here, that is a good day.\"
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 

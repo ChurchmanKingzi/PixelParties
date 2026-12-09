@@ -36,7 +36,7 @@ Feierlich-übermütig, Freya als Gastgeberin mit Pomp; viel Licht, Lärm und Cha
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~597 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_arrive` — 55-first-friday.js:275 · ~597 Wörter
+- `ff_arrive` — 55-first-friday.js:276 · ~597 Wörter
 
 **Auslöser:**
 - Ereignis `ff_enter` → `ff_arrive`, Tag 12 20:25–23:10
@@ -54,6 +54,7 @@ Feierlich-übermütig, Freya als Gastgeberin mit Pomp; viel Licht, Lärm und Cha
 - `ff_attended` ← (Motor/Hülle oder nie gesetzt)
 - `ff_cup` ← `ff_cup` (Tag 12, „Der Blechbecher“)
 - `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [über bf_dance › Option „Find Freya.“ › wenn !(s.flags || {})[k] › wen…]
+- `freya_ended` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_open_secret` ← `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)

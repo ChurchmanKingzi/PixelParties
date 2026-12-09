@@ -127,7 +127,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:4938` (8 Zeilen):
+`93-talk-g1.js:4940` (8 Zeilen):
 
 - [UPK()] + CAP(UP(s).t) + … Mild. \"I thought you'd want to know. People usually do, afterwards.\"
 - [(s) => s.minutes >= 480 && s.minutes < 840] \"I'm usually at the café in Port Mulligan in the mornings. The window table. You can see who gets off every cart.\"

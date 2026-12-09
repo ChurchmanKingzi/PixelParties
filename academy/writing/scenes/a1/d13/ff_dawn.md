@@ -37,7 +37,7 @@ Klar, kühl, leise; Freya nüchtern und sparsam, ein stiller Sonnenaufgang als L
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~715 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_dawn` — 55-first-friday.js:1029 · ~715 Wörter
+- `ff_dawn` — 55-first-friday.js:1030 · ~715 Wörter
 
 **Auslöser:**
 - Platz `commons_shore` (freya) → `ff_dawn`

@@ -31,7 +31,7 @@ Zwei Zeilen Requisite, Freyas großspurige Handschrift gegen Heddas trockenen Na
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~92 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_card` — 55-first-friday.js:132 · ~92 Wörter
+- `ff_card` — 55-first-friday.js:133 · ~92 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

@@ -127,7 +127,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:2227` (8 Zeilen):
+`93-talk-g1.js:2229` (8 Zeilen):
 
 - [UPK()] + CAP(UP(s).t) + … A short look. \"Be there. Don't be early. Early is showing off.\"
 - [LADDER] \"You're at … . Challenge up, never down. Down is for people who want to feel nice about themselves.\"

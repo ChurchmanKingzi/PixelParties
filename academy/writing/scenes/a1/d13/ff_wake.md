@@ -32,7 +32,7 @@ Ein, zwei Zeilen, still und klar; Morgenluft nach der lauten Nacht.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~66 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_wake` — 55-first-friday.js:1019 · ~66 Wörter
+- `ff_wake` — 55-first-friday.js:1020 · ~66 Wörter
 
 **Auslöser:**
 - Ereignis `ff_wake` → `ff_wake`, Tag 13 06:00–07:45

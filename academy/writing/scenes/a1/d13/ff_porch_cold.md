@@ -31,7 +31,7 @@ Kühl, sachlich, ohne Drama; Freya urteilt wie über ein Brett vor der ersten Ka
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~164 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_porch_cold` — 55-first-friday.js:1113 · ~164 Wörter
+- `ff_porch_cold` — 55-first-friday.js:1114 · ~164 Wörter
 
 **Auslöser:**
 - aufgerufen von `freya_evening` in `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)

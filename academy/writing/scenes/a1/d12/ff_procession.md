@@ -31,7 +31,7 @@ Kurzer Aufbruch, festlich und ein wenig anarchisch; Freya als Anführerin.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~162 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_procession` — 55-first-friday.js:249 · ~162 Wörter
+- `ff_procession` — 55-first-friday.js:250 · ~162 Wörter
 
 **Auslöser:**
 - Ereignis `ff_proc` → `ff_procession`, Tag 12 20:15–20:45

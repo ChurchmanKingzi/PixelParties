@@ -32,7 +32,7 @@ Tischkomödie, laut und schnell; Freya souverän, Rowan rot, Hedda empört, Nath
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~280 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `freya_public` — 41-freya-evenings.js:1018 · ~280 Wörter
+- `freya_public` — 41-freya-evenings.js:1069 · ~280 Wörter
 
 **Auslöser:**
 - aufgerufen von `commons_supper` in `commons_supper` (täglich, „Abendessen in den Commons“)

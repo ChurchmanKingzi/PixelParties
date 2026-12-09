@@ -32,7 +32,7 @@ Direkt und warm; Sunny ohne Grinsen, einmal. Kein Drama, keine Kränkung bei Nei
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~707 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sunny_stand` — 42c-sunny-route.js:141 · ~707 Wörter
+- `sunny_stand` — 42c-sunny-route.js:142 · ~707 Wörter
 
 **Auslöser:**
 - Ereignis `pp_sunny_stand` → `sunny_stand`, Tag 20 17:45–22:00

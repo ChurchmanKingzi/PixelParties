@@ -137,7 +137,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:878` (8 Zeilen):
+`93-talk-g1.js:880` (8 Zeilen):
 
 - [UPK()] \"Reminder: … .\" A leaflet is already on its way to your hand. \"It's on the leaflet. Everything is on a leaflet.\"
 - [(s) => HE_BIRDS(s) && MORN(s)] \"Forty gulls on the beach this morning, give or take the one that won't hold still. I've given him a name. It's a stern name.\"

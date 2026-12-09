@@ -31,7 +31,7 @@ Leicht und sportlich; ein kurzer ernster Moment, den sie sofort weglacht.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~193 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `talk_sunny_advice` — 42c-sunny-route.js:69 · ~193 Wörter
+- `talk_sunny_advice` — 42c-sunny-route.js:70 · ~193 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_sunny_post_placement` in Freetime sunny

@@ -133,7 +133,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:1570` (8 Zeilen):
+`93-talk-g1.js:1572` (8 Zeilen):
 
 - [UPK()] \"Ooh, and … ! I've written it on my hand.\" She shows you. It is written on a leaf. \"Same thing.\"
 - [(s) => MORN(s) && KNOWS(s, "trixie_2")] trixie_2 … \"Good morning! The bee hotel's got a new guest. She checked in at six and she's ever so particular about the end room.\"

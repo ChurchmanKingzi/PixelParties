@@ -44,14 +44,15 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~4783 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `freya_evening` — 41-freya-evenings.js:122 · ~93 Wörter
-- `freya_visit1` — 41-freya-evenings.js:170 · ~1098 Wörter
-- `freya_visit2` — 41-freya-evenings.js:290 · ~579 Wörter
-- `freya_blink` — 41-freya-evenings.js:382 · ~436 Wörter
-- `freya_visit3` — 41-freya-evenings.js:454 · ~828 Wörter
-- `freya_again` — 41-freya-evenings.js:802 · ~1214 Wörter
-- `freya_night_again` — 41-freya-evenings.js:952 · ~535 Wörter
+**Code-Szenen** (8, zusammen ~5866 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `freya_evening` — 41-freya-evenings.js:155 · ~93 Wörter
+- `freya_visit1` — 41-freya-evenings.js:204 · ~1098 Wörter
+- `freya_visit2` — 41-freya-evenings.js:324 · ~579 Wörter
+- `freya_blink` — 41-freya-evenings.js:416 · ~436 Wörter
+- `freya_visit3` — 41-freya-evenings.js:488 · ~828 Wörter
+- `freya_again` — 41-freya-evenings.js:836 · ~1350 Wörter
+- `freya_night_again` — 41-freya-evenings.js:1003 · ~535 Wörter
+- `freya_end` — 41-freya-evenings.js:1174 · ~947 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (freya) → `freya_evening`
@@ -71,12 +72,17 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - `freya_declined` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [über bf_dance › Option „Find Freya.“ › wenn !(s.flags || {})[k] › wen…]
 - `freya_not_yet` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"…Actually — not tonight. Sorry."“]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [über bf_dance › Option „Find Freya.“ › wenn !(s.flags || {})[k] › wen…]
 - $freya_cap ← (Motor/Hülle oder nie gesetzt)
+- $freya_ended_day ← (Motor/Hülle oder nie gesetzt)
+- $freya_ends ← (Motor/Hülle oder nie gesetzt)
 - $freya_reask_last ← (Motor/Hülle oder nie gesetzt)
 - $freya_visits ← (Motor/Hülle oder nie gesetzt)
 - `freya_nathan_done` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [über freya_morning › wenn !freya_nathan_done]
 - `freya_nathan_secret` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [über freya_morning › wenn !freya_nathan_done › Option „"That's the ri…]; `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [über freya_morning › wenn !freya_nathan_done › Option „"You'll last u…]
 - `freya_open_secret` ← `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
 - $freya_night_day ← (Motor/Hülle oder nie gesetzt)
+- hat gehört `hedda:rowan_x_slept_with_freya` ← (Motor/Hülle oder nie gesetzt)
+- weiß `freya_x_unread_ending` („She has never read the end of the book she keeps over her face, thoug…“) ← (Motor/Hülle oder nie gesetzt)
+- weiß `rowan_x_slept_with_freya` („He sometimes spends the night with Freya in Bungalow 2; both say it i…“) ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
 - `freya_visit1` Auswahl [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn nicht $fr…]
@@ -124,11 +130,13 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
   - „"Still no. But I like the way you ask."“ → Notiz freya: „Asks now and then whether his answer has changed, and drops it at once if it has not.“; $freya_reask_no += 1
 - `freya_again` Auswahl [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn nicht $fr…]
   - „Sit, and stay a while.“
-  - „"Is that standing offer still standing?"“ (nur wenn freya_slept && !FHOLD(s))
-  - „"That offer of yours. Does it keep?"“ (nur wenn !FHOLD(s) && !freya_slept && !freya_reoffered && FRLAST(s) !== FVIS(s) && !!(freya_not_yet || freya_declined)) → +freya_reoffered; +freya_ask_now
-  - „"I said I might change my mind. I have."“ (nur wenn !FHOLD(s) && !freya_slept && !freya_reoffered && freya_door_open && !freya_not_yet && !freya_declined) → +freya_reoffered; +freya_ask_now
+  - „"Is that standing offer still standing?"“ (nur wenn freya_slept && !FHOLD(s) && !FEND(s))
+  - „"That offer of yours. Does it keep?"“ (nur wenn !FHOLD(s) && !FEND(s) && !freya_slept && !freya_reoffered && FRLAST(s) !== FVIS(s) && !!(freya_not_yet || freya_decline…) → +freya_reoffered; +freya_ask_now
+  - „"I said I might change my mind. I have."“ (nur wenn !FHOLD(s) && !FEND(s) && !freya_slept && !freya_reoffered && freya_door_open && !freya_not_yet && !freya_declined) → +freya_reoffered; +freya_ask_now
   - „"Ease off a little tonight? You're winning by a mile."“ (nur wenn FTIER(s) >= 2) → Notiz freya: „Eases off at once if he asks, without sulking, and waits for him to say when.“; $freya_cap = 1; +freya_eased
-  - „"You've been very well-behaved lately. You don't have to be."“ (nur wenn $freya_cap > 0) → $freya_cap = 0
+  - „"You've been very well-behaved lately. You don't have to be."“ (nur wenn !FEND(s) && $freya_cap > 0) → $freya_cap = 0
+  - „Tell her you want to end it.“ (nur wenn !FEND(s) && (FE_S(s) || FE_K(s) || FE_V(s)))
+  - „"About ending it. I think I've changed my mind."“ (nur wenn FEND(s) && !FHOLD(s) && $freya_ends < 2 && $freya_ended_day < s.day) → Notiz freya: „When he took his ending back, she allowed it once, from the next evening on: "I do not do…“; −freya_ended
   - „"Just passing. Goodnight, Freya."“
 - `freya_again` Auswahl [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn nicht $fr…]
   - „"Tonight."“ → −freya_ask_now
@@ -136,6 +144,16 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - `freya_night_again` Auswahl [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn nicht $fr…]
   - „"Yes."“ → +freya_tonight; $freya_nights += 1
   - „"Actually — just the step tonight."“
+- `freya_end` Auswahl [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn nicht $fr…]
+  - „"I'm with somebody now. This has to stop."“ (nur wenn FBACK(s)) → Affection freya +1 (Shut one door first)
+  - „"There's somebody I like. I want to be free for that."“ (nur wenn !FBACK(s)) → Affection freya +1 (Told me before, not after)
+  - „"I'd like us to be friends. Just friends."“ → Affection freya +1 (Asked to stay friends)
+  - „"No big reason. I just want to stop."“ → Rowan erfährt freya_like_1 („Plain speaking about wanting“); Affection freya +1 (Said it plainly)
+  - „"…Never mind. It'll keep."“
+- `freya_end` Auswahl [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn nicht $fr…]
+  - „"Still friends, then?"“
+  - „"Are you sure you're all right?"“ → Rowan erfährt freya_dislike_3 („Being handled as fragile“); Affection freya -1 (Handled me like glass)
+  - „Say nothing. Sit with her a while.“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan erfährt freya_x_book_on_face („She lies on the porch bench with a paperback over her face, sometimes even after dark, in…“) — wenn nicht !met_freya › wenn s.minutes < 1080 (`freya_evening`)
@@ -198,9 +216,9 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - +freya_friends — über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn nicht $freya_day === s.day › … (`freya_visit3`)
 - $freya_visits += 1 — über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn nicht $freya_day === s.day › … (`freya_again`)
 - Notiz hedda: „Paints protest banners and dries them on the porch rail of bungalow 2.“ — über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn nicht $freya_day === s.day › … (`freya_again`)
-- … und 20 weitere
+- … und 21 weitere
 
-**Figuren (Anzahl Redezeilen):** freya (116), hedda (13), trixie (10), nathan (1)
+**Figuren (Anzahl Redezeilen):** freya (154), hedda (14), trixie (11), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `hedda_5` („She counts the birds on the island every morning and keeps the figure…“) → Freetime hedda
@@ -208,7 +226,7 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - `freya_v1` → `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
 - $freya_visits → `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - weiß `freya_x_asks_first` („She asks before she kisses anyone, wants a yes out loud at the door, …“) → `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
-- `freya_kissed` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Logik in 42-truth-or-dare.js, Logik in 55-first-friday.js
+- `freya_kissed` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Logik in 41-freya-evenings.js, Logik in 42-truth-or-dare.js, +1
 - `freya_no_kiss` → `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
 - `freya_v2` → `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
 - `freya_invited` → `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
@@ -219,4 +237,5 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - weiß `hedda_4` („She starts a new petition roughly every week and actually collects th…“) → Freetime teobalt
 - `freya_reask_final` → Logik in 41-freya-evenings.js
 - $freya_nights → Freetime freya
+- `freya_ended` → `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Logik in 41-freya-evenings.js, Logik in 42c-sunny-route.js, +2
 <!-- GEN:END -->

@@ -53,9 +53,9 @@ Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Üb
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~2145 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_late` — 55-first-friday.js:722 · ~659 Wörter
-- `ff_walk` — 55-first-friday.js:826 · ~862 Wörter
-- `ff_door_fail` — 55-first-friday.js:939 · ~624 Wörter
+- `ff_late` — 55-first-friday.js:723 · ~659 Wörter
+- `ff_walk` — 55-first-friday.js:827 · ~862 Wörter
+- `ff_door_fail` — 55-first-friday.js:940 · ~624 Wörter
 
 **Auslöser:**
 - Ereignis `ff_late` → `ff_late`, Tag 12 22:50–23:29
@@ -64,6 +64,7 @@ Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Üb
 - `ff_rowan_drunk` ← (Motor/Hülle oder nie gesetzt)
 - `bf_walked_freya` ← `bf_embers` (Tag 5, „Glut“) [Option „Help Hedda and Trixie get Freya home.“ › wenn !(s.flags || {}…]
 - `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [über bf_dance › Option „Find Freya.“ › wenn !(s.flags || {})[k] › wen…]
+- `freya_ended` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]

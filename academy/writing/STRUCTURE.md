@@ -239,7 +239,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Abend**
 
-- 22:00 [Freyas Abende auf der Veranda von Bungalow 2](scenes/a1/d02/freya_evening.md) `side` `optional` — Ab Tag 2 kann Rowan Freya jeden Abend ab 22:00 auf der Veranda bzw. den Hinterstufen von Bungalow 2 besuchen (ein Besuch pro Abend; am Truth-or-Dare-Abend, Tag 3, ist sie nicht da). Besuch 1: Flirt, Anisschnaps, Heddas Motten-Lampe; Besuch 2: Starr-Spiel bei Kerze und die Frage nach einem Gutenachtkuss; Besuch 3: ausdrückliche Einladung über Nacht (nach einem Nein zum Kuss stattdessen ein Freundschaftsabend). Danach wiederkehrende Abende (`freya_again`) mit Flirt-Stufen, Nachfragen und Bremse, nach einer ersten Nacht auch weitere Nächte (`freya_night_again`).
+- 22:00 [Freyas Abende auf der Veranda von Bungalow 2](scenes/a1/d02/freya_evening.md) `side` `optional` — Ab Tag 2 kann Rowan Freya jeden Abend ab 22:00 auf der Veranda bzw. den Hinterstufen von Bungalow 2 besuchen (ein Besuch pro Abend; am Truth-or-Dare-Abend, Tag 3, ist sie nicht da). Besuch 1: Flirt, Anisschnaps, Heddas Motten-Lampe; Besuch 2: Starr-Spiel bei Kerze und die Frage nach einem Gutenachtkuss; Besuch 3: ausdrückliche Einladung über Nacht (nach einem Nein zum Kuss stattdessen ein Freundschaftsabend). Danach wiederkehrende Abende (`freya_again`) mit Flirt-Stufen, Nachfragen und Bremse, nach einer ersten Nacht auch weitere Nächte (`freya_night_again`). In `freya_again` kann Rowan es beenden (`freya_end`): je nach Stand ein Achselzucken mit Toast, eine „gute Kurzgeschichte“, das stehende Angebot, das sich „hinsetzt“, oder (offen bekannt) Trixie, die ihn durchs Fenster vom Honig-Dienstplan streicht; danach sind sie Freunde.
 ### Tag 2
 
 **Campus-Tour**

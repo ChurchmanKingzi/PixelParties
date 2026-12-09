@@ -33,9 +33,9 @@ Vorabend-Wuseln, freundlich und geschäftig; Freya noch souverän-nüchtern, Hed
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~672 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_pit_freya` — 55-first-friday.js:163 · ~374 Wörter
-- `ff_pit_hedda` — 55-first-friday.js:191 · ~143 Wörter
-- `ff_pit_trixie` — 55-first-friday.js:219 · ~155 Wörter
+- `ff_pit_freya` — 55-first-friday.js:164 · ~374 Wörter
+- `ff_pit_hedda` — 55-first-friday.js:192 · ~143 Wörter
+- `ff_pit_trixie` — 55-first-friday.js:220 · ~155 Wörter
 
 **Auslöser:**
 - Platz `bonfire_pit` (freya) → `ff_pit_freya`
@@ -45,6 +45,7 @@ Vorabend-Wuseln, freundlich und geschäftig; Freya noch souverän-nüchtern, Hed
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `ff_cup` ← `ff_cup` (Tag 12, „Der Blechbecher“)
 - `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [über bf_dance › Option „Find Freya.“ › wenn !(s.flags || {})[k] › wen…]
+- `freya_ended` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]
