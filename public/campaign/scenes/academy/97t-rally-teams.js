@@ -70,7 +70,7 @@ RL.FISH = { rowan: "Herrings", inya: "Gulls", gideon: "Eels", magnus: "Marlins",
   branden: "Sprats", fiona: "Squids", tobias: "Groupers", sammy: "Anchovies", maisie: "Lobsters", rana: "Urchins" };
 // Tafel: Fischname, dazu die Vornamen aller drei
 RL.teamLabel = (k) => { const t = RL.TEAMS[k]; if (!t) return k; const s = (typeof S !== "undefined" && S) || null;
-  if (k === "rowan") return "The Herrings · " + ((s && s.vars && s.vars.pn) || "Rowan") + ", Victoria, Ashton";
+  if (k === "rowan") return "The Herrings · " + ((s && s.vars && s.vars.pn) || "Roman") + ", Victoria, Ashton";
   // alle drei: der Bürgermeister hat bei der Auslosung jeden Namen laut verlesen (Spielgestalter 8.12.2026)
   return "The " + RL.FISH[k] + " · " + (t.members || []).map(first).join(", "); };
 RL.FIRST_YEARS = [].concat(...Object.values(RL.TEAMS).map(t => t.members || [])).concat(["tomi", "freddie"]).filter(id => id !== "rowan");

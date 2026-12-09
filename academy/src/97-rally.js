@@ -298,7 +298,7 @@ RL.sheet = () => {
 };
 // Tafel: Murmeln aller Teams zur aktuellen Uhrzeit (fester Plan RL.TEAMS[k].m), Rowans echter Stand
 RL.teamName = (k) => { const t = RL.TEAMS[k]; if (!t) return k; if (typeof RL.teamLabel === "function") { try { const x = RL.teamLabel(k); if (x) return x; } catch (e) {} }
-  if (k === "rowan") return "Team " + ((S && S.vars && S.vars.pn) || "Rowan");
+  if (k === "rowan") return "Team " + ((S && S.vars && S.vars.pn) || "Roman");
   const c = (W.cast && W.cast[k]) || {}; return "Team " + String(c.name || k).split(" ")[0]; };
 RL.boardRows = (s) => { const step = Math.max(0, Math.min(7, Math.floor((s.minutes - RL.START) / RL.STEP)));
   return Object.keys(RL.TEAMS).map(k => ({ k, name: RL.teamName(k), n: k === "rowan" ? RL.marbles(s) : (RL.TEAMS[k].m || [])[step] || 0 })).sort((a, b) => b.n - a.n || (a.k === "rowan" ? -1 : 0)); };

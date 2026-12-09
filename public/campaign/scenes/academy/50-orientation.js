@@ -142,7 +142,7 @@ const FULL = (s) => (STORY.ladder && STORY.ladder.board) ? STORY.ladder.board(s)
 const rankOf = (s, id) => { const b = FULL(s); if (b) for (const [r, x] of Object.entries(b.slot)) if (x === id) return +r;
   return id === "rowan" ? ((s.vars || {}).ladder || null) : null; };
 const lineOf = (s, id) => {
-  if (id === "rowan") { const v = s.vars || {}; return String(v.pl || "Vance").toUpperCase() + ", " + String(v.pn || "Rowan").charAt(0).toUpperCase() + "."; }
+  if (id === "rowan") { const v = s.vars || {}; return String(v.pl || "Carter").toUpperCase() + ", " + String(v.pn || "Roman").charAt(0).toUpperCase() + "."; }
   return (SUR[id] || (STORY.ladder && STORY.ladder.surname(id)) || id).toUpperCase() + ", " + (INI[id] || id.charAt(0).toUpperCase()) + ".";
 };
 const REC = (b, id) => b.Wn[id] == null ? "" : b.Wn[id] + "–" + (3 - b.Wn[id]);
