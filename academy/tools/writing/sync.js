@@ -191,6 +191,13 @@ for (const c of Object.values(M.cards)) {
   put(c.path, text);
 }
 for (const id of allStory) if (!seen[id] && CHECK) { /* oben gemeldet */ }
+// Offene Punkte (writing/OPEN.md): jedes Kennzeichen muss eine Szene, Karte oder Figur sein, jede Nummer einmalig
+{ const OP = require('./open'), ids = new Set();
+  for (const o of OP.load()) {
+    if (ids.has(o.id)) problems.push('writing/OPEN.md: ' + o.id + ' doppelt'); ids.add(o.id);
+    if (!o.tags.length) problems.push('writing/OPEN.md: ' + o.id + ' ohne Kennzeichen {…}');
+    for (const t of o.tags) if (!M.I.scenes[t] && !M.cards[t] && !M.I.CAST[t] && !(M.I.W.cast || {})[t] && !M.mates.includes(t)) problems.push('writing/OPEN.md: ' + o.id + ' nennt unbekanntes Kennzeichen `' + t + '` (Szene, Karte oder Figur)');
+  } }
 put(path.join(WR, 'STRUCTURE.md'), genStructure());
 put(path.join(WR, 'SYSTEMS.md'), genSystems());
 { const p = path.join(WR, 'MAIN_PLOT.md'); if (fs.existsSync(p)) { const s = C.split(fs.readFileSync(p, 'utf8')); put(p, C.join(s.fm, ['title'], s.hand, genMainPlot())); } else problems.push('fehlt: ' + REL(p)); }

@@ -19,6 +19,7 @@ academy/writing/
   MAIN_PLOT.md     Makroplot (von Hand) + Verlauf des Hauptplots (erzeugt aus den main-Karten)
   STRUCTURE.md     Makrostruktur: Akt → Tag → Block → Szene, mit Kurzfassung und Flags (erzeugt)
   SYSTEMS.md       Mechanik-Module ohne Erzählstrang (Jobs, Handel, Ladder …; erzeugt)
+  OPEN.md          bekannte offene Punkte: Widersprüche, Gestalterfragen, Entscheidungen ohne Folge (von Hand)
   scenes/a<Akt>/d<Tag>/<id>.md     eine Szenenkarte je Erzähleinheit
   scenes/rahmen/<id>.md            tägliche Rahmenszenen (Schlafen, Abendessen …)
   characters/<id>/profile.md       Figurenakte (Klassenkameraden): Stimme, Geheimnisse, Haltung, Wissen, Affection
@@ -27,9 +28,10 @@ academy/tools/writing/
   sync.js    erzeugt/aktualisiert alles Erzeugte; --check prüft (läuft in npm test)
   brief.js   Briefing: Lesestoff und Zustand für genau eine Szene
   state.js   Zustand einer Figur an Tag N (Kennenlernen, Affection-Spanne, sicheres/mögliches Wissen)
+  open.js    liest OPEN.md (brief.js zeigt die Punkte zu Szene und Figuren, sync.js --check prüft die Kennzeichen)
 ```
 
-**Vorrang bei Widersprüchen:** `plot.CANON` der Bibel > übrige Bibel (`academy/pa-data.json`) > Code > Szenenkarten > Figurenakten. Wer einen Widerspruch findet, behebt ihn an der unteren Stelle oder fragt den Spielgestalter.
+**Vorrang bei Widersprüchen:** „Feste Fakten des Spielgestalters“ (unten) > `plot.CANON` der Bibel > übrige Bibel (`academy/pa-data.json`) > Code > Szenenkarten > Figurenakten. Wer einen Widerspruch findet, behebt ihn an der unteren Stelle oder fragt den Spielgestalter. Was nicht sofort behoben wird, kommt als Punkt in `OPEN.md` (Format im Kopf der Datei); wer einen Punkt erledigt, löscht ihn dort. Das Briefing zeigt die Punkte zu jeder Szene und Figur (Abschnitt 6).
 
 ## Begriffe
 
@@ -160,6 +162,7 @@ Sprache: Kartentext, Titel und Akten auf Deutsch; Zitate aus dem Spiel wörtlich
 | `node academy/tools/writing/brief.js …` | Briefing (siehe oben) |
 | `node academy/tools/writing/state.js <figur> --day N` | Zustand einer Figur an Tag N |
 | `node academy/tools/writing/sync.js [--check]` | Karten, Struktur, Akten aktualisieren / prüfen |
+| `python3 academy/tools/dialect.py tobias\|maisie` | Mundart der zwei britischen Figuren prüfen |
 | `node academy/tools/dump.js <szene…>` | Code-Szene als lesbares Drehbuch |
 | `node academy/tools/flags.js <szene…>` | welche Flags eine Szene setzt/liest und wer sie sonst nutzt |
 | `python3 academy/tools/knowledge_report.py --char <id> [--day N] [--open]` | Wissenskatalog einer Figur |

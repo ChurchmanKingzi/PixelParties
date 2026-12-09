@@ -83,8 +83,8 @@ Auslassung immer als ein Zeichen `…` (1042 Belege; `...` nur einmal, s. Abschn
 **Lautstärke und Betonung.** GROSSBUCHSTABEN für Lautstärke (Nathan, Hedda, Branden, Marit), `*kursiv*` für Betonung, `**fett**` fast nur
 für Marits Ansagen. Die Sternchen zählen bei der Boxlänge nicht mit.
 
-**Wie Figuren Rowan anreden** (aus den Referenzszenen; nicht wechseln): Nathan „Rowan!“, später „Wildcard“; Gideon, Freya, Inya,
-Eberhart „Vance“; Fiona „Rowan Vance“ (sie benutzt Nachnamen: „Mr Counts“, „Miss Bell“ – Schreibweise s. Abschnitt 7);
+**Wie Figuren Rowan anreden** (aus den Referenzszenen; nicht wechseln): Nathan „Rowan!“, später „Wildcard“; Gideon „Mr. Vance“ (er redet alle mit Titel
+an: „Miss Bell“, „Mr. Crowe“, „Professor Hale“; Spielgestalter 9.12.2026); Freya, Inya, Eberhart „Vance“; Fiona „Rowan Vance“ (sie benutzt Nachnamen: „Mr Counts“, „Miss Bell“ – Schreibweise s. Abschnitt 7);
 Ms. Kirishima „Mr. Vance“; Mama Odalys „mijo“; Ashton „old thing“; Tavita „bros“.
 
 **Stimme je Figur.** Grundlage sind `voice` und die Akte (`characters/<id>/profile.md`). Jede Figur hat eine „RARE habit“, die laut Bibel

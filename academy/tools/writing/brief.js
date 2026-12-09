@@ -5,7 +5,7 @@
 //   node academy/tools/writing/brief.js --freetime <figur> [--day N]       für Freetime-Gespräche einer Figur
 // Regeln, die dahinterstehen: academy/writing/README.md (Lesepflicht).
 const fs = require('fs'), path = require('path');
-const MD = require('./model'), C = require('./cards'), ST = require('./state');
+const MD = require('./model'), C = require('./cards'), ST = require('./state'), OP = require('./open');
 const M = MD.model(), I = M.I, a = process.argv.slice(2);
 const opt = (k) => { const i = a.indexOf('--' + k); return i >= 0 ? a[i + 1] : null; };
 const rel = (p) => 'academy/' + path.relative(path.join(C.WR, '..'), p).split(path.sep).join('/');
@@ -35,6 +35,8 @@ if (a.includes('--freetime')) {
   out.push('## 2. Zustand', '', ST.render(ST.stateOf(id, day, M), M, false), '');
   out.push('## 3. Was um Tag ' + day + ' herum passiert (Karten Tag ' + (day - 2) + '–' + day + ')', '');
   for (const c of cardsSorted) { const d = startDay(c); if (d >= day - 2 && d <= day && c.fm.strand !== 'frame') out.push('- ' + MD.dayStr(c.fm.day) + ' `' + c.id + '` ' + I.short((c.sec['Kurzfassung'] || '').split('\n')[0], 180)); }
+  out.push('');
+  openPoints([id, ...Object.keys(I.scenes).filter(s => s.startsWith('talk_' + id + '_') || s === 'talk_' + id)]);
   finish(); process.exit(0);
 }
 if (a.includes('--new')) {
@@ -89,13 +91,23 @@ if (target.covers.length) {
   const gen = C.split(fs.readFileSync(target.path, 'utf8')).gen;
   const m = /\*\*Liest[\s\S]*?(?=\n\*\*Entscheidungen)/.exec(gen); if (m) out.push('## 5. Frühere Entscheidungen, die hier gelesen werden', '', m[0].replace(/^\*\*[^\n]*\n/, ''), '');
 }
+openPoints([target.id, ...target.covers, ...cast]);
 finish();
+
+// 6. Bekannte offene Punkte (academy/writing/OPEN.md) zu diesen Szenen und Figuren
+function openPoints(ids) {
+  const items = OP.about(ids);
+  out.push('## 6. Bekannte offene Punkte (`academy/writing/OPEN.md`)', '');
+  if (!items.length) { out.push('_keine_', ''); return; }
+  out.push('Nicht auf diesen Punkten aufbauen, als wären sie richtig. `fix`: beim Schreiben gleich mit beheben, wenn die Stelle berührt wird; `entscheidung`: nicht selbst entscheiden, die Lesart offen lassen; `ausbau`: hier anknüpfen, wenn es passt. Erledigte Punkte aus OPEN.md löschen.', '', OP.render(items), '');
+}
 
 function finish() {
   out.push('## Nach dem Schreiben (Pflicht)', '',
     '1. Szenenkarte anlegen/ergänzen: Titel, Kurzfassung, **Festgelegt** (jede neue Tatsache, jede Folge einer Entscheidung, wer jetzt was weiß), Ton, Offene Fäden; `strand`, `duty`, `day`, `time`, `thread` (README.md).',
     '2. Neues Wissen im Code mit `LEARN`/`TELL`/`WITNESS` und im Wissenskatalog (`data/knowledge/*.json`, dann `python3 academy/tools/knowledge.py`) eintragen; neue Fakten über Figuren auch in deren `profile.md` (Kontinuität/Wissenstore).',
     '3. `node academy/tools/writing/sync.js`, dann `node academy/tools/check.js <ids>`, `python3 academy/tools/knowledge_check.py`, `node academy/tools/exits.js`, `python3 academy/tools/us_spelling.py --dry`.',
-    '4. Selbstprüfung gegen dieses Briefing: Wird etwas wiederholt, das Rowan sicher weiß? Stellt sich jemand ein zweites Mal vor? Wird eine frühere Entscheidung ignoriert, die oben unter „Liest“ oder „Festgelegt“ steht? Passt der Ton zur Tonvorlage?');
+    '4. Erledigte Punkte aus `academy/writing/OPEN.md` löschen; neu entdeckte Widersprüche, die du nicht behebst, dort eintragen (Format siehe Kopf der Datei).',
+    '5. Selbstprüfung gegen dieses Briefing: Wird etwas wiederholt, das Rowan sicher weiß? Stellt sich jemand ein zweites Mal vor? Wird eine frühere Entscheidung ignoriert, die oben unter „Liest“ oder „Festgelegt“ steht? Passt der Ton zur Tonvorlage?');
   console.log(out.join('\n'));
 }

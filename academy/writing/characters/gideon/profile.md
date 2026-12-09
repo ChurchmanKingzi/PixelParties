@@ -16,7 +16,7 @@ Gideon ist neunzehn, trägt weiße Handschuhe und den Namen einer Firma, die es 
 - **Komplimente, die Spuren hinterlassen.** Lob ist bei ihm immer eine Bewertung: „You've beaten somebody worth beating. That makes you eligible.“
 - **Tick sparsam:** „How resourceful.“ höchstens einmal je Szene, meist gar nicht. Wenn er es ernst meint, sagt er es nicht.
 - **Körpersprache statt Gefühl:** Handschuhe Finger für Finger zurechtzupfen (`gideon_x_gloves_nervous`), Deck auf dem Filz ausrichten, um ein Thema zu schließen (`gideon_x_squares_deck`).
-- **Anrede für Rowan:** „Vance.“ (Bibel, `meet_gideon`, STYLE). Die Talks schreiben „Mr. Vance“. Vorschlag: „Mr. Vance“ nur, wenn er auf Abstand geht (kalt, förmlich); sonst „Vance“. „Rowan“ nie in Akt 1.
+- **Anrede mit Titel** (Spielgestalter 9.12.2026): Gideon redet Rowan mit „Mr. Vance“ an und alle anderen ebenso mit Titel und Nachnamen („Miss Bell“, „Mr. Crowe“, „Miss Blackwood“, „Professor Hale“; Personal „Mr. Tavita“). Die Höflichkeit ist der Abstand. Nie bloß „Vance“, nie „Rowan“ in Akt 1. Spöttisch darf er einen Spitznamen mit Titel verbinden („Mr. Wildcard“), höchstens einmal je Szene.
 - **NIE:** laut werden; schwören oder fluchen; „sorry“ (das ist Georgies Wort und er hasst es); über den Zustand der Firma reden („How is the business?“ ist die eine Frage, die er nicht beantwortet); Gefühle beim Namen nennen; über Fiona reden, außer spöttisch.
 
 ## Dialogproben
