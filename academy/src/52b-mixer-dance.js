@@ -743,7 +743,8 @@ scene("bf_dance_freya", {
     // abgelehnt oder Freunde: nur ein Tanz. Vor diesem Tanz (Tag 5, ~20:10) sind höchstens Freya-Besuch 1 und 2 möglich (Tag 2
     // und 4; Tag 3 ist Truth or Dare): erreichbar ist hier nur freya_no_kiss. freya_declined/freya_friends (Besuch 3) und
     // freya_slept („again“): unerreichbar seit TOD_DAY = 3 (Reserve, falls der Tag wandert).
-    { when: (s) => !!(s.flags.freya_declined || s.flags.freya_friends || s.flags.freya_no_kiss), jump: "friends" },
+    // freya_ended (Rowan hat es beendet, freya_end in 41-freya-evenings.js; ab Tag 4 mit offener Kandidatin möglich): ebenso nur ein Tanz
+    { when: (s) => !!(s.flags.freya_declined || s.flags.freya_friends || s.flags.freya_no_kiss || s.flags.freya_ended), jump: "friends" },
     { when: F("freya_slept"), jump: "again" },
     { when: (s) => !KNOWS(s, "freya_x_asks_first"), say: "freya", text: "\"I switched to water at the second song. On purpose. Ask me why.\"" },
     { when: (s) => !KNOWS(s, "freya_x_asks_first"), say: "rowan", text: "\"Why?\"" },

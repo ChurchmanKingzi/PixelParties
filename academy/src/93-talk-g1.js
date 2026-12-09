@@ -280,7 +280,9 @@ const P_FREYA = [
   { when: (s) => s.minutes >= 1260, t: "\"Late. Go to bed or come and sit. Not both.\"" },
   { when: LADDER, t: (s) => "\"Number " + LADDER(s) + ". Twenty places either way, Vance. Pick somebody slow and play him before lunch.\"" },
   { when: (s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080, t: "\"The Battle Team trains in the Great Arena after three. I looked through the door. Nobody in there smiles until six.\"" },
-  { when: (s) => !!s.flags["met_hedda"] && s.minutes >= 1110 && s.minutes < 1320, t: "\"Hedda is usually in the laundry at this hour, arguing with the machines. The machines are losing.\"" }
+  { when: (s) => !!s.flags["met_hedda"] && s.minutes >= 1110 && s.minutes < 1320, t: "\"Hedda is usually in the laundry at this hour, arguing with the machines. The machines are losing.\"" },
+  // Rowan hat es beendet (freya_end, 41-freya-evenings.js): zwischen ihnen ist alles gut
+  { when: (s) => !!s.flags["freya_ended"], t: "\"Vance. Still friends, still fine, still far too hot.\" A level look. \"Two out of three. Here, that is a good day.\"" }
 ];
 scene("talk_freya_post_placement", {
   steps: [

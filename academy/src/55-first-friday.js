@@ -35,7 +35,8 @@
 //     90-people.js: Freyas Verandaplatz ist an Tag 12 ab 20:25 aus (STORY.ffAway).
 // Freyas Stand (wie 42-truth-or-dare.js): FF_FS geschlafen (FF_FO offen bekannt) · FF_FK geküsst · FF_FN abgelehnt/Freunde ·
 //   FF_FV abends besucht · sonst kaum bekannt. Nichts davon wird erzwungen; alles bleibt dezent, das Nachtschwimmen ohne Beschreibung
-//   von Körpern. Alle Beteiligten sind volljährig.
+//   von Körpern. Alle Beteiligten sind volljährig. Hat Rowan es beendet (freya_ended, freya_end in 41-freya-evenings.js), gilt
+//   jeder Stand als FF_FN: Freunde, an der Tür kein Hereinbitten („friend“).
 // Flags: ff_card · ff_cup · ff_rule_asked · ff_pit_seen_<id> · ff_proc · ff_skip (bewusst nicht hingegangen) · ff_arrived ·
 //   ff_attended · ff_jar (ohne Becher: Freyas Strafglas) · ff_swim_done · ff_swam · ff_swim_guess_right · ff_reckless ·
 //   ff_toast_done · ff_lectured · freya_no_invites · ff_water · ff_late_done · ff_left_early · ff_danced · ff_walked · ff_kept_rule ·
@@ -60,9 +61,9 @@ const SAY = (id, text, extra) => Object.assign({ say: id, text }, ALIAS[id] ? { 
 // Nacht von Tag 12: von a (Minuten an Tag 12) bis b (Minuten nach Mitternacht, also an Tag 13)
 const N12 = (a, b) => (s) => (s.day === 12 && s.minutes >= a) || (b != null && s.day === 13 && s.minutes < b);
 // Freyas Stand (wie TOD_F* in 42-truth-or-dare.js)
-const FF_FS = (s) => !!s.flags.freya_slept;
+const FF_FS = (s) => !!s.flags.freya_slept && !s.flags.freya_ended;
 const FF_FO = (s) => FF_FS(s) && !!s.flags.freya_open_secret;
-const FF_FN = (s) => !FF_FS(s) && (!!s.flags.freya_declined || !!s.flags.freya_friends);
+const FF_FN = (s) => !FF_FS(s) && (!!s.flags.freya_declined || !!s.flags.freya_friends || !!s.flags.freya_ended);
 const FF_FK = (s) => !FF_FS(s) && !FF_FN(s) && !!s.flags.freya_kissed;
 const FF_FV = (s) => !FF_FS(s) && !FF_FN(s) && !FF_FK(s) && (s.vars.freya_visits || 0) > 0;
 const FF_F0 = (s) => !FF_FS(s) && !FF_FN(s) && !FF_FK(s) && !FF_FV(s);

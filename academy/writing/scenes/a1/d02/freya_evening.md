@@ -7,14 +7,14 @@ block: Abend
 strand: side
 duty: optional
 thread: freya-nights
-covers: [freya_evening, freya_visit1, freya_visit2, freya_blink, freya_visit3, freya_again, freya_night_again]
+covers: [freya_evening, freya_visit1, freya_visit2, freya_blink, freya_visit3, freya_again, freya_night_again, freya_end]
 status: ok
 ---
 
 # Freyas Abende auf der Veranda von Bungalow 2
 
 ## Kurzfassung
-Ab Tag 2 kann Rowan Freya jeden Abend ab 22:00 auf der Veranda bzw. den Hinterstufen von Bungalow 2 besuchen (ein Besuch pro Abend; am Truth-or-Dare-Abend, Tag 3, ist sie nicht da). Besuch 1: Flirt, Anisschnaps, Heddas Motten-Lampe; Besuch 2: Starr-Spiel bei Kerze und die Frage nach einem Gutenachtkuss; Besuch 3: ausdrückliche Einladung über Nacht (nach einem Nein zum Kuss stattdessen ein Freundschaftsabend). Danach wiederkehrende Abende (`freya_again`) mit Flirt-Stufen, Nachfragen und Bremse, nach einer ersten Nacht auch weitere Nächte (`freya_night_again`).
+Ab Tag 2 kann Rowan Freya jeden Abend ab 22:00 auf der Veranda bzw. den Hinterstufen von Bungalow 2 besuchen (ein Besuch pro Abend; am Truth-or-Dare-Abend, Tag 3, ist sie nicht da). Besuch 1: Flirt, Anisschnaps, Heddas Motten-Lampe; Besuch 2: Starr-Spiel bei Kerze und die Frage nach einem Gutenachtkuss; Besuch 3: ausdrückliche Einladung über Nacht (nach einem Nein zum Kuss stattdessen ein Freundschaftsabend). Danach wiederkehrende Abende (`freya_again`) mit Flirt-Stufen, Nachfragen und Bremse, nach einer ersten Nacht auch weitere Nächte (`freya_night_again`). In `freya_again` kann Rowan es beenden (`freya_end`): je nach Stand ein Achselzucken mit Toast, eine „gute Kurzgeschichte“, das stehende Angebot, das sich „hinsetzt“, oder (offen bekannt) Trixie, die ihn durchs Fenster vom Honig-Dienstplan streicht; danach sind sie Freunde.
 
 ## Festgelegt
 - **Verteilung:** ohne `freya_v1` → Besuch 1; Route committed und noch kein `freya_stepped_back` → `freya_step_back`; ohne FHOLD → Besuch 2, dann 3; sonst `freya_again`. Zweiter Besuch am selben Abend: "Twice in one evening, Rowan? … Come tomorrow." Vor 18:00 schläft sie unter dem Buch ("wicked by ten", mit `freya_said_wicked`).
@@ -29,13 +29,15 @@ Ab Tag 2 kann Rowan Freya jeden Abend ab 22:00 auf der Veranda bzw. den Hinterst
 - **Nachfragen (FREASK):** bei `freya_not_yet` höchstens dreimal, frühestens drei Besuche nach dem letzten Nein (vars.freya_reask_no/_last); bei `freya_declined` genau einmal ab Besuch 9 (`freya_reask_final`); bei `freya_friends` nie. Rowan kann selbst fragen ("Does it keep?" bzw. mit `freya_door_open` "I said I might change my mind") → `freya_reoffered`, dann "Tonight" → `freya_night`.
 - **Weitere Nächte** (nur nach `freya_slept`): "Is that standing offer still standing?" → lautes Ja an der Tür jedes Mal, Abblende, Morgen in drei Fassungen (Kaffee aus dem Flask, sie schwimmt bei elf Grad, Trixie mit Honigtoast: Trixie weiß davon). vars.freya_nights +1. Nächte geben keine Zuneigung.
 - Nathan-Echo am Morgen danach (mit `freya_nathan_secret`, solange kein `freya_open_secret`): Verandalicht, zweites Frühstück, Husten; nach dem offenen Geheimnis fragt er laut "How's FREYA?".
+- **Rowan beendet es (`freya_end`, aus `freya_again`, Option „Tell her you want to end it.“):** nur wenn es etwas zu beenden gibt (Besuche/Flirt, Kuss oder Nächte; nicht nach `freya_declined`/`freya_friends` ohne Nacht), auch mit Route/Kandidatin. Grund: „I'm with somebody now“ (nur committed; mit `freya_stepped_back` „I said it first, on this step“), „There's somebody I like“ (ohne Route), „friends“, „No big reason“ (je Freya +1) oder Rückzug „It'll keep“ (nichts passiert). Fassungen: (a) nur Flirt: „End what? … That is weather“, Toast „To the shortest affair on the island“; (b) Kuss: „exactly the right size … the whole size“, „a good short story beats a bad long one“; (c) Nächte, heimlich: „the standing offer sits down“, Hedda zählt ihn nicht mehr zu den Möwen (nur wenn sie es weiß), Kaffee um sechs bleibt für einen Freund; (d) Nächte, offen: Trixie streicht ihn durchs Fenster vom Honig-Dienstplan („Can he stay on as a guest?“), Hedda darf wieder drinnen schlafen, die Reihe hört es beim Abendessen von Freya („I give excellent reviews“); Hedda und Trixie wissen es (`rowan_x_ended_freya`). Danach Regeln (Komplimente ja; Hände, Küsse, Türen nein), Fehlgriff „Are you sure you're all right?“ (−1), letztes Wort „Goodnight, friend Rowan …“. Setzt `freya_ended`, vars.freya_ended_day (R.freyaNow, Sunny) und vars.freya_ends.
+- **Danach (`freya_ended`):** Stufe 1, kein Nachfragen, keine Angebote, Besuch 2/3 entfallen, eigene Freundes-Begrüßung in drei Fassungen; `freya_public`/`freya_open` laufen nicht mehr; am First Friday gilt sie als „Freunde“ (FF_FN), am Mixer nur ein Tanz. Einmal zurücknehmbar („About ending it. I think I've changed my mind.“, ab dem nächsten Abend, ohne Route; „I do not do thirds“); ein zweites Ende ist endgültig.
 - Kleine Fakten aus `freya_again`: Hedda malt Protestbanner (SHARE THE BEACH WITH THE CRABS) und startete eine Petition gegen Freyas Singen, die Freya unterschrieb; Trixie redet im Schlaf mit den Bienen; Freya liegt manchmal nachts unterm Buch, aus Protest gegen die Hitze.
 
 ## Ton
 Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drängend, jedes Nein gibt eher Zuneigung; Sex nur als Abblende, beide erwachsen. Hedda und Trixie sind der komische Chor.
 
 ## Offene Fäden
-- vars.freya_nights und `freya_open_secret` sollen die Romance-Stränge (Pippa, Fiona, Marit, Inya) lesen: Eifersucht, Gerede, ob Rowan es beendet; Freya mag keine Eifersuchtsszenen.
+- vars.freya_nights und `freya_open_secret` sollen die Romance-Stränge (Pippa, Fiona, Marit, Inya) lesen: Eifersucht, Gerede; Freya mag keine Eifersuchtsszenen. Ob Rowan es beendet hat, steht in `freya_ended`.
 - Freyas "eine Regel" (Bibel) und Bezüge zu Dmitri/Josie/Tobias sind noch offen.
 - Freya's First Friday (Tag 12, `ff_*`) liest `freya_kissed`/`freya_declined`/`freya_friends`.
 

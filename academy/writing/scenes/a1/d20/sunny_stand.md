@@ -26,7 +26,7 @@ Nach dem Freshman Cup fragt Sunny Rowan geradeheraus, wo sie bei ihm steht – u
 Direkt und warm; Sunny ohne Grinsen, einmal. Kein Drama, keine Kränkung bei Nein.
 
 ## Offene Fäden
-- Kein ausdrückliches Beenden der Freya-Sache möglich (O-067).
+- Rowan kann die Freya-Sache jetzt ausdrücklich beenden (`freya_end` in 41-freya-evenings.js, Flag `freya_ended`); `R.freyaNow` liest das, also öffnet ein Ende vor Tag 20 die Route ohne die sieben Tage.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
