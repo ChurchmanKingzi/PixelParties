@@ -48,7 +48,7 @@ Kühl, trocken, langsam; Freya spricht in knappen, präzisen Sätzen und versche
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
-- `met_freya` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn $placement_r2 === id]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn !b2_knew_freya && !supper_done]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen]; +6
+- `met_freya` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn $placement_r2 === id]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn !b2_knew_freya && !supper_done]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen]; +5
 
 **Entscheidungen des Spielers:**
 - `ferry_freya` Auswahl [wenn nicht met_freya]
@@ -105,7 +105,7 @@ Kühl, trocken, langsam; Freya spricht in knappen, präzisen Sätzen und versche
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `freya_book_told` → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)
-- `freya_said_wicked` → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
+- `freya_said_wicked` → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `freya_5` („She grew up in Frostmark, a mining town on an island in the far north…“) → Freetime freya
 <!-- GEN:END -->

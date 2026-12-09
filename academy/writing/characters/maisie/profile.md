@@ -77,6 +77,7 @@ Maisie ist neunzehn, Table Tech auf dem Auxiliary-Track und die Tochter von Dere
 - **Flags, auf die Text reagieren MUSS:** `maisie_ferry_met`, `maisie_ferry_holo`, `maisie_bench_held`, `tod_asked_maisie`/`tod_dared_maisie`, `tod_fiona_secret`.
 - **Ungelesene Flags:** `chal_maisie_no`, `rel_maisie_fiona`, `rel_maisie_leona`, `maisie_holo_island` (nur in `row_b4`).
 - **Akt-1-Grenzen:** keine Andeutung von Medium, Mosaikstaub, Umbra Rares, Marrow (ab Tag 61) oder Santángels „additive“ (ab Tag 62). Kein Flirt mit Rowan.
+- **Tag 3, `tod_night` (Ausbau 9.12.2026):** Ihre ungefragte Wahrheit: ein Toaster, der nur im Dunkeln toastet (Lichtsensor verkehrt herum; me dad aß einen Monat lang im Schuppen bei geschlossener Tür). Sie hat Fiona so einen **versprochen** („Done, love. It'll catch fire, mind.“), noch nicht eingelöst.
 
 ## Beziehungen
 - **Fiona:** Mitbewohnerin. Den Spitzenvorhang hat Maisie zweimal angezündet, als Entschuldigung die Kerzenhalterung neu verdrahtet. Fionas Stimme spielt sie nie nach. Sie ist stolz, wenn Fiona in die Sonne geht.
@@ -103,7 +104,7 @@ Maisie ist neunzehn, Table Tech auf dem Auxiliary-Track und die Tochter von Dere
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 6 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 15:13 · `placement_r3` (spine/mandatory, 3 Zeilen) — Die letzte Runde: elf Schritte von der Tür zum Stuhl. Rowans Gegnerin oder Gegner kommt aus der Commons-Reihe oder deren Umfeld (Nathan, Baylee, Leona, Dmitri,…
 - Tag 2 11:00 · `or_tour_stations` (spine/mandatory, 5 Zeilen) — Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, der jeden Namen aufruft („Seventeen of eighteen“, Hale fehlt). Die Quad-Runde en…
-- Tag 3 21:45 · `tod_night` (side/mandatory, 34 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 3 21:45 · `tod_night` (side/mandatory, 37 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_lunch_tables`, `or_tour_commons_talks`, `sf_lesson`, `sf_friends`
 
 ### Kennenlernen (`met_maisie`)

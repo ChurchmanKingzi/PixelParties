@@ -83,6 +83,7 @@ Ashton ist neunzehn, der zweite Sohn einer Lösungsmittel-Dynastie, und er führ
   - `ashton_tip_refused`: „Nobody has ever handed one of those back.“ Stärkster ungelesener Haken; sollte in Woche 2 nachklingen.
   - `ashton_owed_word`: Rowan schuldet Jessica das Wort „beautifully“. Eine Szene, in der Ashton es einfordert oder großmütig erlässt.
   - `chal_ashton_no`, `rel_ashton_*`, `wager_isle_ashton_*`, `deck_remark_ashton`/`skipped`.
+- **Tag 3, `tod_turn` (Ausbau 9.12.2026):** Truth „never make it into a speech“: Cartoons, japanische; Clemmie (elf) schickt mit jedem Brief eine Liste, er schaut alles und schreibt Notizen zurück (`ashton_x_anime` damit erzählt). Die Serie mit dem maskierten Prinzen „fell apart in its second season“; Sammy widerspricht, Ashton will „words“ mit ihm.
 
 ## Beziehungen
 - **Gideon:** sein nächster männlicher Freund, und Ashton weiß nichts über ihn. Er bewundert die Handschuhe. Dass er an Gideon in der Lounge verloren hat, erzählt er als Kompliment an Gideon.
@@ -117,7 +118,7 @@ Ashton ist neunzehn, der zweite Sohn einer Lösungsmittel-Dynastie, und er führ
 - Tag 2 · `rl_trade` (spine/optional, 6 Zeilen) — Merrick, der Marktschreier, will Guardian Beast Shu, die Ratte, für sein Tierkreis-Deck. Rowan beginnt mit Cute Cheese und tauscht sich durch die Stadt: bei In…
 - Tag 2 · `rl_nell` (spine/optional, 14 Zeilen) — Am Well Court hält die barfüßige Nell Fairweather die goldene Murmel. Sie versteckt sich an einem von sechs Orten und wechselt, wenn Rowan falsch sucht. Die Na…
 - Tag 2 · `rl_teammates` (spine/optional, 6 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
-- Tag 3 21:45 · `tod_night` (side/mandatory, 35 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 3 21:45 · `tod_night` (side/mandatory, 39 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Kurzauftritte (1–2 Zeilen): `meet_jessica`, `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `or_tour_rare_tower_talks`, `rl_tips`, `bf_crowd`, `bf_round`
 
 ### Kennenlernen (`met_ashton`)
@@ -130,7 +131,7 @@ Ashton ist neunzehn, der zweite Sohn einer Lösungsmittel-Dynastie, und er führ
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
 - `ashton_habit` [habit] 'old thing' or 'darling' for people he has known five minutes — *möglich*: `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton › Option „"That's — actually quite nice."“]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"A rose, and you trim the thorns yourself. A flower with a very sharp e…]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [über ferry_ashton › Option „"Would you fancy a casual game, Ashton? No stake, j…]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to the stern…]
-- `ashton_x_anime` [hobby] He watches whatever anime his little sister Clemmie orders him to in her letters, and has extremely detailed opinions on all of it. — **offen**
+- `ashton_x_anime` [hobby] He watches whatever anime his little sister Clemmie orders him to in her letters, and has extremely detailed opinions on all of it. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › wenn ni…]
 - `ashton_x_asked_sunny` [relation] On day 2 he asked Sunny, the Rare Hall lifeguard who laughed at his rose, to dinner. — *möglich*: Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]; `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“) [wenn !T_(k)(s)]
 - `ashton_x_clubs` [hobby] He joined the Little Theater, 'purely for the lighting'; someone there says he is 'structurally a villain'. — *möglich*: Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
 - `ashton_x_courting_jessica` [relation] He is courting Jessica Montclair with a rose and a four-paragraph speech, so far without success. — *möglich*: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to the stern…]
@@ -231,7 +232,7 @@ Once the collapses begin his real character shows: he is a physical coward and a
 
 - Start: **6** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("ashton", n)` prüft den Zuwachs ab Start (n = Zielwert − 6).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +2 → mindestens 8.
-- Quellen (59):
+- Quellen (60):
   - +1 `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) „Teased him, with wit“ [wenn nicht met_ashton › Option „"How many lines is that since the harbor?"“]
   - +1 `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) „Praised the line“ [wenn nicht met_ashton › Option „"It's a good line. It might be a better one ind…]
   - +1 `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) „Saw the courtesy“ [wenn nicht met_ashton › Option „"That's — actually quite nice."“]
@@ -263,6 +264,7 @@ Once the collapses begin his real character shows: he is a physical coward and a
   - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Got me a real one“ [Option „Toward Tobias.“ › wenn !tod_asked_tobias && !tod_dared_tobias › wenn $t…]
   - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Laughed with me“ [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › wenn ni…]
   - -1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Asked in front of her“ [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › wenn ni…]
+  - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Asked for the true thing, not the speech“ [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › wenn ni…]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Made me speak plainly“ [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › wenn $t…]
   - -3 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Told her about my words“ [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_dared_ashton › wenn $t…]
   - +1 `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“) „Asked for a rose, and wore it“ [Option „Hold out a hand when Ashton comes past with the bucket.“]
@@ -328,6 +330,7 @@ Once the collapses begin his real character shows: he is a physical coward and a
 - Haltung marit→ashton -1 (Dared her into a minute of silence) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - Haltung ashton→tobias +1 (Said something true and kind about him) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Tobias.“ › wenn !tod_asked_tobias && !tod_da…]
 - Haltung ashton→jessica +1 (Let him keep his version in front of everyone) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_da…]
+- Haltung ashton→sammy +1 (Took his cartoons seriously enough to disagree) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_da…]
 - Haltung hedda→ashton +1 (Told her a plain true thing about her play) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Ashton.“ › wenn !tod_asked_ashton && !tod_da…]
 - Haltung ashton→marit +1 (Praised his deck and meant it) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Marit.“ › wenn !tod_asked_marit && !tod_dare…]
 - Haltung marit→ashton +1 (Found she admired his deck) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Marit.“ › wenn !tod_asked_marit && !tod_dare…]

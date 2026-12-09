@@ -92,7 +92,8 @@ Sanfte Slapstick-Komödie auf einem vollen Platz: Sammys zwei Stimmen, Marits Ko
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `sammy_4` („He keeps a small notebook of mysterious things to say, numbered.“) → Freetime sammy
-- `sf_shadow_went` → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
-- `sf_shadow_told` → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
+- `sf_shadow_went` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
+- `sf_shadow_teased` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- `sf_shadow_told` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
 - $sf_stage → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“), `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
 <!-- GEN:END -->

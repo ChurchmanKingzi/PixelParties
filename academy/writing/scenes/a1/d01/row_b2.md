@@ -45,7 +45,7 @@ Turbulent und herzlich: drei sehr verschiedene Mitbewohnerinnen, die sich gegens
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `hedda_signed` ← `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [wenn nicht met_hedda › Option „Take the pen and sign it.“]; `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [wenn nicht met_hedda › Option „"'Legibly.' Who decides what counts as…]; `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [wenn met_hedda › Option „"Give me the pen. I've thought about it."“ ›…]; `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht hedda_sausage_joke › w…]
-- `met_freya` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn $placement_r2 === id]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) [wenn nicht met_freya]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +5
+- `met_freya` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn $placement_r2 === id]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) [wenn nicht met_freya]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +4
 - `met_hedda` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [wenn nicht met_hedda]; +6
 - `met_trixie` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [wenn nicht met_trixie]; +4
 - `supper_done` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
@@ -140,7 +140,7 @@ Turbulent und herzlich: drei sehr verschiedene Mitbewohnerinnen, die sich gegens
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `b2_saw_petition` → Logik in 46-isle-challenge.js
-- `freya_said_wicked` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
+- `freya_said_wicked` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - `hedda_sausage_joke` → `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `hedda_4` („She starts a new petition roughly every week and actually collects th…“) → Freetime teobalt

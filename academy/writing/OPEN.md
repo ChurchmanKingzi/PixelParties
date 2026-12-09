@@ -135,3 +135,6 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
   Fundstellen: src/53-night-market.js:303
 - **O-062** [ausbau] {ff_door_fail, ff_dawn, hedda, freya} First Friday, Pfad mit `freya_slept`: Heddas und Freyas Freetime lesen `ff_door_hedda`/`ff_door_argued` noch nicht
   Vorschlag: Hedda einmal knapp „One door. One turn-round. I wrote down both.“, nach Widerspruch ein paar Tage kurz angebunden; Freya kann `freya_x_remember_yes` später als Insider wieder aufgreifen.
+- **O-063** [fix] {tod_night, welcome_supper, leona, hedda, inya, freya, dmitri} welcome_supper setzt `met_` für 16 Figuren fest; die Zweige `!met_leona`, `!met_hedda`, `!met_inya`, `!met_freya`, `!met_dmitri` in tod_night (samt Aliassen) sind damit sicher tot und können weg
+- **O-064** [ausbau] {tod_night, maisie, fiona} Maisie verspricht Fiona am Truth-or-Dare-Feuer einen Toaster, der nur im Dunkeln toastet („Done, love. It'll catch fire, mind.“) — noch nicht eingelöst
+- **O-065** [ausbau] {tod_turn, ashton, sammy} Ashton und Sammy wollen „words“ über die zweite Staffel ihrer Serie wechseln — greift noch keine Szene auf

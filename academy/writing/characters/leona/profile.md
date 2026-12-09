@@ -101,6 +101,7 @@ Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist
   - `leona_rule_asked` (Freetime): Rowan fragte nach einer Regel; spätere Szene kann die nächste Regel nachliefern.
   - `chal_leona_no`: Er lehnte ihr Duell ab; später bietet sie es nicht noch einmal an, er muss fragen.
 - **Gelesene Flags, die stimmen müssen:** `leona_said_face`, `leona_said_novels`, `leona_said_knox`, `leona_told_b4`, `tod_asked_leona` / `tod_pried_leona` / `tod_dared_leona`, `umb_inquest_public` / `_private` / `_other`.
+- **Tag 3, `tod_turn` (Ausbau 9.12.2026):** Truth „best murderer? In a book.“: Knox' erste Regel, dann Christies „least likely person“ → Hedda („Nobody would ever check the glass.“). Nicht wiederholen.
 
 ## Beziehungen
 - **Maisie:** Leona hört sich alles über den Projektor an und mag sie mehr als geplant. Maisie fragt sie offen nach dem Professor (`leona_4`), Leona stimmt zu und ist fertig.
@@ -124,7 +125,7 @@ Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist
 - Tag 1 15:13 · `placement_r3` (spine/mandatory, 3 Zeilen) — Die letzte Runde: elf Schritte von der Tür zum Stuhl. Rowans Gegnerin oder Gegner kommt aus der Commons-Reihe oder deren Umfeld (Nathan, Baylee, Leona, Dmitri,…
 - Tag 1 18:00 · `supper_call` (spine/mandatory, 3 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
 - Tag 3–19 19:30 · `umb_inquest` (main/optional, 8 Zeilen) — Nach dem Abendessen sitzen Viktor und Leona am Ende von Mamas langer Tafel, ein Salzstreuer zwischen ihnen wie eine Schachuhr: Er erzählt alte ungelöste Fälle,…
-- Tag 3 21:45 · `tod_night` (side/mandatory, 20 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 3 21:45 · `tod_night` (side/mandatory, 24 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 4–26 08:00 · `umb_fence` (main/optional, 4 Zeilen) — Rowan steigt den Kammweg hinauf zum Bauzaun um Umbra House: Gerüst an der Südfront, Bautrupp, vernagelte Fenster, ein zurückgebundener Vorhang, ein frisch geöl…
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_opponents`, `day2_morning`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `rl_teammates`
 
@@ -165,7 +166,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `leona_10` [trait] Her card frames and rules text are templated to the millimeter: Ms. Kirishima has twice returned her Templating work without a single ambiguity circled, which no first-year can remember happening. — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540]
 - `leona_11` [trait] She sees where the eye slides past on a card — the corner, the credit line, the small print — because the eye slides past her. Felix calls her layouts 'perfectly clear and impossible to remember', and she thanked him. — **offen**
 - `leona_12` [trait] She initials her design sketches 'M.V.' in the bottom corner, where a card's credit line goes, and rubs it out before anyone looks. — **offen**
-- `leona_13` [trait] She is devoted to classic detective novels (Agatha Christie, S. S. van Dine, Dorothy L. Sayers), rereads them to see how fair the author is, and can recite Father Ronald Knox's ten rules for a fair detective story, whole or one at a time; she leaves out the fifth, 'a prejudice, not a rule'. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [über ferry_leona › wenn nicht met_leona › über chat_leona_ferry › wenn !(chat_l…]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !(chat_maisie_done && chat_fiona_done && chat_leona_done) || ["maisie", "f…]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); Freetime leona [wenn nicht !s.flags["met_" + id] › wenn at(id, s) === k › wenn s.day % 2 === 1]; +6
+- `leona_13` [trait] She is devoted to classic detective novels (Agatha Christie, S. S. van Dine, Dorothy L. Sayers), rereads them to see how fair the author is, and can recite Father Ronald Knox's ten rules for a fair detective story, whole or one at a time; she leaves out the fifth, 'a prejudice, not a rule'. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [über ferry_leona › wenn nicht met_leona › über chat_leona_ferry › wenn !(chat_l…]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !(chat_maisie_done && chat_fiona_done && chat_leona_done) || ["maisie", "f…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn nicht…]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); +7
 - `leona_x_accounts` [trait] She prefers accounts to events: you can check an account. — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)]]
 - `leona_x_avoids_photos` [trait] She leaves before anybody takes a photograph. — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 840]
 - `leona_x_broken_buckle` [trait] She has never replaced the broken buckle on her satchel, and would rather not explain why. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [über ferry_leona › wenn nicht met_leona › wenn !(chat_leona_ferry_1 && chat_leo…]
@@ -252,7 +253,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("leona", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (60):
+- Quellen (61):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
   - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked what she was doing“ [wenn nicht met_leona › Option „"You counted the lifeboats?"“]
@@ -278,6 +279,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 `meet_leona` (Tag 1, „Leona am Musterplan“) „Played her properly“ [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.v…]
   - +3 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Asked what I think“ [Option „Toward Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn nicht…]
   - -3 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Pried about how I got in“ [Option „Toward Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn nicht…]
+  - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Asked about the books, sideways“ [Option „Toward Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn nicht…]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „A dare I could win“ [Option „Toward Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn $tod_…]
   - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „A fair dare“ [Option „Toward Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › wenn $tod_…]
   - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Brought a real case“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Put the Umbra House case on …]

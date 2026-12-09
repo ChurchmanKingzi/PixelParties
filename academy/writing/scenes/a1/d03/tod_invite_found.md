@@ -21,7 +21,7 @@ Wer Fionas Runde an Bungalow 7 verpasst hat, wird von ihr aufgespürt, wo er ger
 - Fiona: „I have left one of these on every porch on the row, and you were not on yours. Twice.“ Einladungstext wie in `tod_invite`, aber verkürzt (*Candor required. Refusals honored. Adults only. Bring something to sit on.* – ohne den Satz über den Schlüssel).
 - Fiona: „You need not answer. I have counted you in.“ Beide Antworten setzen `tod_invited` und `tod_accepted`; „I'll come and watch“ zusätzlich `tod_maybe`.
 - Kein Branden, kein Baylee, keine Blumen, kein Georgie-Brief: Diese Fakten erfährt Rowan auf diesem Pfad nicht. Dass Baylee Branden hütet, sieht er trotzdem zu Beginn von `tod_night`.
-- Kennt Rowan Fiona noch nicht, heißt sie „Girl in black lace“ (praktisch tot, weil `met_fiona` aus `welcome_supper` kommt).
+- Rowan kennt Fiona hier immer (`met_fiona` aus dem Pflicht-`welcome_supper`); die Fassung als „Girl in black lace“ ist gestrichen (OPEN O-003).
 
 ## Ton
 Kurz und trocken: Fiona als gekränkte Gastgeberin, die trotzdem niemanden auslässt. Ihr Abgang „like a small black moon“ schließt die Szene.
@@ -32,8 +32,8 @@ Kurz und trocken: Fiona als gekränkte Gastgeberin, die trotzdem niemanden ausl�
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~209 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tod_invite_found` — 42-truth-or-dare.js:259 · ~209 Wörter
+**Code-Szenen** (1, zusammen ~170 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tod_invite_found` — 42-truth-or-dare.js:261 · ~170 Wörter
 
 **Auslöser:**
 - Ereignis `pp_tod_invite_late` → `tod_invite_found`, Tag 3 18:00–21:44
@@ -41,7 +41,7 @@ Kurz und trocken: Fiona als gekränkte Gastgeberin, die trotzdem niemanden ausl�
 - aufgerufen von `tod_night_hook` in `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_fiona` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn nicht met_fiona]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen › wenn !met_fiona]; +5
+- nichts
 
 **Entscheidungen des Spielers:**
 - Auswahl

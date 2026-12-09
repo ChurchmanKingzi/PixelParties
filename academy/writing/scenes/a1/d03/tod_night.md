@@ -18,18 +18,22 @@ Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier
 
 ## Festgelegt
 - Pflicht: Ereignis `pp_tod_night` ab 21:45 von überall (außerhalb der Commons geht Rowan erst zurück), Fiona als Figur an der Pit, `sleep` döst an Tag 3 bis 21:45. Setzt `tod_attended`; Ende gegen 00:30 in Bungalow 7, danach `sleep` (kein neuer Kalendertag).
+- Club Fair vom Nachmittag (`sf_shadow`): In der Vorstellungsrunde greift Fiona auf, wie es ausging. `sf_shadow_went`: Sammy hat ihr „ominous weather“ gesagt („It was not. I have been thinking about it ever since.“ / Sammy: „It may yet turn.“); `sf_shadow_teased`: er folgte ihr hinter einer Wimpelstange („It was a very good pole.“ / „It was a *tactical* pole.“); `sf_shadow_told`: „He paused very creditably … on the record.“ Damit weiß der ganze Kreis, dass Sammy Fiona nachahmt (`sammy_x_imitates_fiona`).
+- Freya ohne Abendbesuch, aber mit `freya_said_wicked` (Fähre): „I said *find me tonight*. I never said which night.“
 - Auf dem Hinweg bringt Baylee Branden (in eine Decke gewickelt, „I won FOUR“) zum Tower; Branden: „Grown-ups.“ / „Nope.“
 - Der Kreis: Fiona, Sammy, Tobias (mit dem Rücken zum einzigen Felsen, zählt drei Auswege, „Four if you swim“), Freya, Hedda, Maisie, Leona, Jessica, Ashton, Pippa, Marit, Inya und Rowan. Die Vorstellungsrunde setzt `met_*` für alle. Kerzen in Marmeladengläsern im Sand.
 - Die vier Regeln: (1) was am Feuer gesagt wird, bleibt dort; (2) jeder darf alles ablehnen, „A refusal is not a forfeit. It is a door“; (3) wen die Flasche wählt, wählt Truth oder Dare, wer gedreht hat, fragt; man darf die Flasche anstupsen. (4) Pippas Kamera („It's got film in“) und Heddas Megafon kommen in Fionas Samtkasten („a coffin for objects“).
 - Freya ist Dare-Spielerin und küsst Sammy auf Fionas Dare („the most frightened person“) auf die Stirn. Dann dreht sie auf Rowan: Truth „Who in this circle have you thought about kissing? Since the ferry.“ oder Dare „Kiss somebody in this circle … in front of your grandmother“. Wählbar sind nur Figuren mit angezeigter Zuneigung ≥ 20 (`TOD_OK`), außerdem Flasche/„Nobody“/Pass. Flags `tod_named_<id>` bzw. `tod_kissed_<id>`, dazu `tod_rowan_truth` / `tod_rowan_dare` / `tod_rowan_passed`.
 - Route: Am Ende ruft die Szene `STORY.romance.decide`. Genannt oder geküsst wurde Fiona, Pippa, Marit oder Inya → `vars.tod_route` = id (Kandidatin, Einladung in `mixer_ask`); Freya (casual), Ashton (nicht romanceable), Flasche, Nobody oder Pass → `romance_none` (keine Romance in Akt 1). Hedda, Maisie, Leona und Jessica sitzen im Kreis, stehen aber nicht zur Wahl.
 - Rowans Züge (`tod_turn`, zweimal): Er dreht auf jemanden, die Figur wählt nach eigenem Muster (`TOD_PICK`), Rowan fragt oder stellt eine Aufgabe; Flags `tod_asked_<id>`, `tod_dared_<id>`, Nachhaken `tod_pried_<id>`, Sonderfälle `tod_ashton_betrayed`, `tod_pippa_photo`, `tod_pippa_golden_hour` (Pippa: „Six o'clock. Golden hour.“), `tod_marit_turn_warm`, `tod_jessica_sand` (Jessica sitzt in Seide im Sand), `tod_inya_threw`, `tod_kissed_bottle`. Bei Maisies Dare repariert sie Heddas quietschendes Megafon mit einer Haarnadel (`tod_maisie_fix`, „Told it off“).
+- Weitere Wahlen in `tod_turn` (ohne neue Flags): Leona (Truth) nennt nach Knox' erster Regel und Christies „least likely person“ Hedda als besten Mörder im Kreis („I don't even kill MOTHS. I put them out in a GLASS.“ / „Nobody would ever check the glass.“). Ashton (Truth, „never make it into a speech“) gesteht Cartoons: Seine elfjährige Schwester Clemmie schickt mit jedem Brief eine Liste (`ashton_x_anime`); Sammy widerspricht ihm über die zweite Staffel der Serie mit dem maskierten Prinzen („You and I are going to have words.“). Jessica (Dare) tauft die Flasche „Bertrand“ („a terrible gossip, and he has never once been wrong“; mit `tod_kissed_bottle`: „kissed once already tonight, by a gentleman“). Im zweiten Zug kann Rowan Tobias noch einmal nach den Blumen fragen: „Ain't my secret, Vance. Nobody likes a grass.“ (Fehlgriff, `tod_pried_tobias`).
 - Zwischenspiel: Tobias passt bei der Frage, wer Blumen an Bungalow 4 bringt (Rowan und Fiona merken, dass er es weiß); Freya springt ins schwarze Wasser; Sammy stolpert über einen Stamm, Tobias fängt ihn; Ashton zwingt Marit zu einer Minute Schweigen (`tod_marit_hushed`, „Don't do that to me again“); Inya zählt als Pferderennen-Kommentatorin 31 von 52 Kaninchenrassen auf.
 - Inya stupst die Flasche zu Rowan: Truth (wen er im Finale am wenigsten treffen will; „You“ → `tod_inya_final`) oder Dare-Duell (`tod_inya_chicken`): Mit dem harten Dare „hand in the sea“ wird Inyas Angst vor tiefem Wasser sichtbar (abbrechen → `inya_cocoa_owed`, `tod_inya_over`; mitgehen → `tod_inya_sea`, „Don't tell anyone“). Ist Inya genannt/geküsst, fordert sie einen (zweiten) Kuss: Kuss → `tod_inya_kiss2`, `tod_inya_draw`; „Tomorrow“ → `tod_inya_tomorrow`, `tod_inya_draw`; Pass → `inya_cocoa_owed`. Die Kakao-Schuld wird am Mixer eingelöst.
+- Maisies Truth nach Rowans Dreh: der Toaster, der nur im Dunkeln toastet (Lichtsensor verkehrt herum; ihr Vater aß einen Monat lang im Schuppen bei geschlossener Tür, „so as not to hurt its feelings“). Fiona hätte gern so einen; Maisie verspricht ihr einen („It'll catch fire, mind.“ / „Then it will feel at home among my curtains.“).
 - Maisie fragt Rowan: kaputtester Gegenstand (Trockner in Tante Dees Waschsalon, „It's always the belt“) oder Flasche aufstellen (mit `marit_knows_stagefright` lenkt Marit mit einer erfundenen Krabbe ab).
 - Fionas Geheimnis: Freya reicht ihre Frage an Rowan weiter; Rowan lässt Sammy fragen (`tod_sammy_asked_fiona`, Fiona sagt zum ersten Mal „Sammy“), nimmt Ashtons „Princess, or Empty Vessel?“ (`tod_asked_blackport`: mit vierzehn hieß sie in der Schule „Princess“) oder fragt selbst nach der Kerze. Kanon für alle: In ihrer Familie brennt eine Kerze im Fenster, bis die Abwesende heimkommt; ihre Mutter hält eine für sie. Fiona ist **neunzehn**, hat Heimweh seit der Fähre; „I miss my mom“ rutscht ihr in ihrer echten, hohen, nördlichen Stimme heraus. Alle im Kreis wissen das (`fiona_x_homesick`, `fiona_x_nineteen`); `tod_fiona_secret`. Marit hält die Stille (Rowan schüttelt den Kopf) oder füllt sie leise.
 - Mitternacht: „Literature has lied to me again.“ Pippa fotografiert nur die Füße im Kreis (`tod_feet`). Dmitri holt Freya nach Bungalow 2 („My lighthouse!“). Abschiedszeilen je nach Flags von Pippa, Marit und Inya. Fiona löscht die Kerzen, Sammy hilft. Zu Hause spricht Baylee im Schlaf mit der Kuh Daisy; auf dem Fensterbrett liegt Brandens Zettel „REMATCH. I WAS TIRED. — B. SUNFLOWER (CHAMPION).“
-- Freya-Zweige: Nach einem Besuch an Tag 2 grüßt sie Rowan als „Out after dark“; Zweige für `freya_slept`, `freya_open_secret`, `freya_kissed`, `freya_declined`/`freya_friends` und Marits Wissen sind bei festem ToD-Tag 3 unerreichbar (siehe Offene Fäden).
+- Freya-Zweige: Nach einem Besuch an Tag 2 grüßt sie Rowan als „Out after dark“. Zweige für `freya_slept`, `freya_open_secret`, `freya_kissed`, `freya_declined`/`freya_friends` (samt Marits Wissen und Freyas „you pick“) sowie `sf_stage` ≥ 2 sind bei festem ToD-Tag 3 unerreichbar; sie bleiben als Reserve stehen und sind im Code mit „unerreichbar seit TOD_DAY = 3“ markiert (Entscheidung des Spielgestalters zu O-003, 9.12.2026).
 
 ## Ton
 Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit kommentiert, Freya stiftet Unruhe. Die Komik trägt bis zu Fionas Geheimnis, dann wird es still und zart; der Schluss ist müde und freundlich.
@@ -37,15 +41,16 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 ## Offene Fäden
 - Wer die Blumen an Bungalow 4 bringt (Tobias weiß es).
 - Inyas Angst vor tiefem Wasser kennt nur Rowan (bei `tod_inya_sea`).
-- Toter Code: Freya-Zweige für Nächte, Küsse, Absage und offenes Geheimnis sowie `sf_stage` ≥ 2 können am festen Tag 3 nicht eintreten; entweder streichen oder den ToD-Tag wieder variabel machen.
+- Maisie hat Fiona einen Toaster versprochen, der nur im Dunkeln toastet (kein Flag; NOTE bei beiden): Geschenkidee für einen späteren Fiona- oder Maisie-Moment.
+- Ashton und Sammy haben „words“ über eine zweite Staffel (nur bei Ashtons neuem Truth, FEEL ashton→sammy): Anknüpfung für eine Begegnung der beiden.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~13821 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tod_night` — 42-truth-or-dare.js:281 · ~8447 Wörter
-- `tod_turn` — 42-truth-or-dare.js:1212 · ~5261 Wörter
-- `tod_maisie_fix` — 42-truth-or-dare.js:2226 · ~113 Wörter
+**Code-Szenen** (3, zusammen ~14437 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tod_night` — 42-truth-or-dare.js:282 · ~8678 Wörter
+- `tod_turn` — 42-truth-or-dare.js:1245 · ~5646 Wörter
+- `tod_maisie_fix` — 42-truth-or-dare.js:2308 · ~113 Wörter
 
 **Auslöser:**
 - aufgerufen von `tod_night_hook` in `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“)
@@ -62,6 +67,7 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_open_secret` ← `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
+- `freya_said_wicked` ← `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) [wenn nicht met_freya]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen]
 - `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]
 - `hedda_signed` ← `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [wenn nicht met_hedda › Option „Take the pen and sign it.“]; `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [wenn nicht met_hedda › Option „"'Legibly.' Who decides what counts as…]; `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [wenn met_hedda › Option „"Give me the pen. I've thought about it."“ ›…]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn nicht chat_hedda_done && chat_freya_done && chat_trixie_done && …]; +1
 - `isle_pippa_done` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht isle_pippa_done]
@@ -69,7 +75,7 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - `marit_cast_rowan` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_ma…]
 - `marit_knows_stagefright` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht met_marit › Option „"What kind of arc? I'd like to know wh…]; `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_ma…]
 - `met_dmitri` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [wenn nicht met_dmitri]; `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn !row_b6_seen › wenn !met_dmitri]; +4
-- `met_freya` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn $placement_r2 === id]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) [wenn nicht met_freya]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn !b2_knew_freya && !supper_done]; +6
+- `met_freya` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn $placement_r2 === id]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) [wenn nicht met_freya]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn !b2_knew_freya && !supper_done]; +5
 - `met_hedda` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [wenn nicht met_hedda]; +6
 - `met_inya` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › Option „"Then I'll play her, the way you said."“ ›…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn table_resolved]; +13
 - `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; +5
@@ -80,6 +86,9 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - `pippa_owes_portrait` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht chat_pippa_1&&chat_pippa_2&&chat_pippa_3&&chat_pippa_x&&(d…]
 - `row_b4_seen` ← `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen]
 - `rowan_beat_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg]
+- `sf_shadow_teased` ← `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"You've been doing her walk at the tomatoes for five minutes.…]
+- `sf_shadow_told` ← `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"Stay here. I'll have a word with her."“]
+- `sf_shadow_went` ← `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"Go over and say hello. In the other voice."“]
 - $freya_visits ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - $sf_stage ← `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“); `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“); `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“); `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
 - `ashton_says_ended` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton › Option „"She told me about the season in the …]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_as…]
@@ -168,7 +177,7 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - `tod_turn` Auswahl [Option „Toward Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › wenn nicht $tod_pick…]
   - „"Why the coat? The real reason."“ → Rowan und 11 Anwesende bezeugen sammy_x_coat_reason („He wears the coat so that somebody will ask about him; at home you ha…“); Notiz sammy: „Wears the coat so that somebody will ask about him; at home you had to count him twice to…“
   - „"Who in this circle would you most like to be?"“
-- … und 136 weitere Zeilen
+- … und 140 weitere Zeilen
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan erfährt branden_like_1 („Fire, volcanoes and anything that burns on the card table“) (`tod_night`)
@@ -185,6 +194,7 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - Notiz sammy: „Copies Fiona down to the jam jar she keeps her candle in.“ (`tod_night`)
 - Rowan und 10 Anwesende bezeugen sammy_x_fiona_jar („He keeps a black candle in a jam jar from the Commons kitchen, the sa…“) (`tod_night`)
 - lernt sammy kennen (Sammy Counts) (`tod_night`)
+- Rowan und 9 Anwesende bezeugen sammy_x_imitates_fiona („He copies Fiona's walk, her pauses and her manner, and takes notes on…“) — wenn !!(sf_shadow_went || sf_shadow_teased || sf_shadow_told) (`tod_night`)
 - lernt tobias kennen (Tobias Crowe) (`tod_night`)
 - Notiz tobias: „Sits with his back to a wall, and counts the ways out of a place.“ (`tod_night`)
 - Rowan und 10 Anwesende bezeugen tobias_x_counts_exits („He sits with his back to a wall and counts the ways out of a place.“) (`tod_night`)
@@ -230,10 +240,9 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - weiß von Beziehung ashton–marit (`tod_night`)
 - +rel_ashton_marit (`tod_night`)
 - Rowan erfährt marit_x_sweet_on_rowan („She is sweeter on Rowan than her performance lets on.“) — wenn TOD_FS(s) && freya_open_secret (`tod_night`)
-- 12 Anwesende bezeugen rowan_x_fiona_candle („On the ferry he kept Fiona's candle alight for her in a high wind.“) — wenn fiona_ferry_candle (`tod_night`)
-- … und 52 weitere
+- … und 55 weitere
 
-**Figuren (Anzahl Redezeilen):** fiona (102), freya (79), inya (74), marit (45), ashton (35), maisie (34), pippa (31), hedda (28), tobias (25), jessica (21), sammy (21), leona (20), branden (4), baylee (3), dmitri (2)
+**Figuren (Anzahl Redezeilen):** fiona (107), freya (81), inya (74), marit (45), ashton (39), maisie (37), pippa (31), hedda (29), tobias (26), jessica (24), leona (24), sammy (24), branden (4), baylee (3), dmitri (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `tod_attended` → `sleep` (täglich, „Schlafen und Aufwachen“), `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“), Logik in 06-talk.js, Logik in 45-days.js, Logik in 93-talk-g5.js

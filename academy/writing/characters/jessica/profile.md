@@ -77,6 +77,7 @@ Jessica ist die Dame aus altem Geld, die jeden Morgen beschließt, wer sie heute
 - **Feste Termine:** Tee mit Victoria sonntags um vier (Victoria-Freetime Tag 7); Kochstunde donnerstags (ab Tag 11); Pfandhaus Tag 13; Swim Meet Tag 17: präsidiert vom Liegestuhl; Victorias Second Desk Tag 19; Gala-Komitee bei Pilar (ab Tag 14).
 - **Entscheidungs-Flags, auf die Text reagieren MUSS:** `jessica_plain` / `jessica_cheesy` (erste Anrede), `jessica_sat` (blieb sitzen; wirkt in ToD), `jessica_game_promised` (Spiel „a time and a place, in writing“, nie eingelöst), `tod_ashton_betrayed`, `tod_jessica_sand`, `tod_pried_jessica`, `tod_asked_jessica` (alle in `talk_jessica_tod`, danach vergessen).
 - **Ungelesene Flags (Anknüpfung):** `chal_jessica_no`, `deck_skipped_jessica`, `rel_ashton_jessica`, `rl_tm_jessica`; `jessica_game_promised` (offen seit Tag 1).
+- **Tag 3, `tod_turn` (Ausbau 9.12.2026):** Dare „Give the bottle a name“: Sie tauft die Flasche „Bertrand“ („came a very long way south … a terrible gossip, and he has never once been wrong“); spricht Rowan dabei nicht mit Namen an (Anrede offen, O-028).
 
 ## Beziehungen
 - **Georgie:** Suite nebenan; Haare, Feder, Hausaufgaben, „She always tells me where she'll be. In case.“ Jessica ist die Wand, hinter der Georgie steht, und will niemanden aus ihr ein Maskottchen machen lassen.
@@ -101,7 +102,7 @@ Jessica ist die Dame aus altem Geld, die jeden Morgen beschließt, wer sie heute
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 6 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 15:24 · `pl_r3_opponents` (spine/optional, 4 Zeilen) — Nach Runde 3 warten alle auf die Karten. Rowans letzter Gegner kommentiert das Spiel, Rana und Nathan nennen ihre Bilanzen, Inya kommt auf ihn zu. Nach den Ran…
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
-- Tag 3 21:45 · `tod_night` (side/mandatory, 21 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 3 21:45 · `tod_night` (side/mandatory, 24 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 5 20:05 · `bf_dance` (spine/skippable, 3 Zeilen) — Nach dem Singen tragen Rafa und Baylee ein Bankett auf ausgehängten Bungalowtüren heran, Ed spielt seine drei Akkorde, Jessica holt ihre Geige, Tobias erkennt …
 - Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `rl_auction`, `or_tour_rare_tower_talks`, `date_fiona`, `bf_crowd`, `bf_round`
 
@@ -138,7 +139,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `jessica_3` [trait] She brushes the wild hair of the fourteen-year-old in the next suite every morning, pins her feather straight and checks her homework. — *möglich*: Freetime jessica [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
 - `jessica_4` [trait] She speaks four languages and reads the financial pages before breakfast. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › wenn…]
 - `jessica_5` [trait] She loses duels gracefully and far less often than her rank suggests she should win. — *möglich*: `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“); Freetime jessica [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
-- `jessica_6` [trait] Every piece of jewelry has a name and a story, and she tells them like introductions. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: Freetime jessica [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"That's a …]
+- `jessica_6` [trait] Every piece of jewelry has a name and a story, and she tells them like introductions. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › wenn…]; Freetime jessica [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"That's a …]
 - `jessica_7` [trait] She has never cooked a meal, and is secretly taking lessons from Mama Odalys on Thursdays. — **offen**
 - `jessica_8` [trait] Her late grandmother Eugénie, who once sat at a commentary desk herself, taught her that a lady is never in a hurry and never in debt; she repeats only the first half. — **offen**
 - `jessica_9` [trait] She would like, once, to be surprised by someone, and has almost stopped expecting it. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › wenn…]
@@ -227,7 +228,7 @@ Dark turn: she is not brave about monsters and does not pretend to be. Once the 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("jessica", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (61):
+- Quellen (62):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +2 `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) „Crossed the deck plainly“ [wenn nicht met_jessica › Option „"Hello. I'm Rowan. I only came over to say tha…]
@@ -260,6 +261,7 @@ Dark turn: she is not brave about monsters and does not pretend to be. Once the 
   - -2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Pressed about the casket“ [Option „Toward Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › wenn…]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Surprised me“ [Option „Toward Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › wenn…]
   - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „A wicked dare, well chosen“ [Option „Toward Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › wenn…]
+  - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Asked me to name something“ [Option „Toward Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jessica › wenn…]
   - +1 `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“) „Asked how she found us“ [Option „Ask Jessica how the other half is looking so far.“]
   - -1 Freetime jessica „Said 'must be nice'“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Seven o'c…]
   - +1 Freetime jessica „Very nearly invited me properly“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Come down…]

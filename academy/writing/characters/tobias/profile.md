@@ -98,7 +98,7 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 - Tag 1 14:29 · `placement_r2` (spine/mandatory, 3 Zeilen) — Zweite Runde am selben Feature-Tisch. Je nach Ergebnis gegen Rana spielt Rowan gegen eine von neun festgelegten Gegnerinnen bzw. Gegnern; danach ist er mit 0, …
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 3 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
-- Tag 3 21:45 · `tod_night` (side/mandatory, 25 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
+- Tag 3 21:45 · `tod_night` (side/mandatory, 26 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 5 20:05 · `bf_dance` (spine/skippable, 3 Zeilen) — Nach dem Singen tragen Rafa und Baylee ein Bankett auf ausgehängten Bungalowtüren heran, Ed spielt seine drei Akkorde, Jessica holt ihre Geige, Tobias erkennt …
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `supper_call`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `date_fiona`, `bf_embers`
 
@@ -223,7 +223,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("tobias", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (63):
+- Quellen (64):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn $placement_r2 === id › Sieg]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn $placement_r2 === id › Niederlage]
   - +1 `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) „Saw what he was doing“ [wenn nicht met_tobias › Option „"And you've been guarding it ever since."“]
@@ -253,6 +253,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
   - -2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Fished for more“ [Option „Toward Tobias.“ › wenn !tod_asked_tobias && !tod_dared_tobias › wenn ni…]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Didn't ask whose“ [Option „Toward Tobias.“ › wenn !tod_asked_tobias && !tod_dared_tobias › wenn ni…]
   - -1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Asked whose“ [Option „Toward Tobias.“ › wenn !tod_asked_tobias && !tod_dared_tobias › wenn ni…]
+  - -1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Asked again what I'd passed on“ [Option „Toward Tobias.“ › wenn !tod_asked_tobias && !tod_dared_tobias › wenn ni…]
   - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Fair dare“ [Option „Toward Tobias.“ › wenn !tod_asked_tobias && !tod_dared_tobias › wenn $t…]
   - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Good sport“ [Option „Toward Tobias.“ › wenn !tod_asked_tobias && !tod_dared_tobias › wenn $t…]
   - +1 `bf_embers` (Tag 5, „Glut“) „Raked the ash with me“ [Option „Help Tobias rake the ash over the embers.“]

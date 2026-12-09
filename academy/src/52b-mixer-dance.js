@@ -737,12 +737,12 @@ scene("bf_dance_freya", {
   steps: [
     { show: "freya" },
     { text: "Freya is at the crates, and she has not touched a bottle since the singing. Hedda has noticed. Hedda keeps touching Freya's forehead, as if water might be a fever." },
-    { when: NF("met_freya"), say: "freya", text: "\"You are the one who keeps looking at me and then at the fire. I am Freya. You may stop looking at the fire.\"" },
-    { when: NF("met_freya"), ...MET("freya", "Freya Nordlicht") },
     { say: "freya", text: "\"Dance with me. I am very good, and you will be adequate, and that is an excellent ratio.\"" },
     { text: "She leads, frankly and without hurry, close enough that you can feel her laughing. She is very good. You are, by a generous measure, adequate." },
     LEARN("freya_like_8"),
-    // abgelehnt oder Freunde: nur ein Tanz
+    // abgelehnt oder Freunde: nur ein Tanz. Vor diesem Tanz (Tag 5, ~20:10) sind höchstens Freya-Besuch 1 und 2 möglich (Tag 2
+    // und 4; Tag 3 ist Truth or Dare): erreichbar ist hier nur freya_no_kiss. freya_declined/freya_friends (Besuch 3) und
+    // freya_slept („again“): unerreichbar seit TOD_DAY = 3 (Reserve, falls der Tag wandert).
     { when: (s) => !!(s.flags.freya_declined || s.flags.freya_friends || s.flags.freya_no_kiss), jump: "friends" },
     { when: F("freya_slept"), jump: "again" },
     { when: (s) => !KNOWS(s, "freya_x_asks_first"), say: "freya", text: "\"I switched to water at the second song. On purpose. Ask me why.\"" },
@@ -775,6 +775,7 @@ scene("bf_dance_freya", {
         AFF("freya", 2, "Gave her a real answer") ] }
     ] },
     { end: true },
+    // unerreichbar seit TOD_DAY = 3 (Reserve, falls der Tag wandert): freya_slept gibt es frühestens in der Nacht nach dem Mixer
     { label: "again" },
     { say: "freya", text: "\"I have been on water since the second song. You know why.\" Low, under the music. \"My door is open tonight, as it always is. I only say it out loud because I like saying it.\"" },
     { choice: [
