@@ -18,9 +18,6 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
   Fundstellen: src/57-arc1-rope.js:499, pa-data.json plot.CANON.chuck
   Rückfrage des Gestalters (9.12.2026): „gab es nicht eine Zeit-Diskrepanz?“ — Kanon (`plot.CANON`): „time passes the same on both sides“; Chuck lebte JAHRE drüben. Antwort steht aus.
   Frage/Optionen: Frage: Ist 'by his count' Chucks Deckgeschichte (passt zur öffentlichen Legende 'eleven weeks alone') oder ein Fehler? Optionen: (a) so lassen, Lesart 'Chucks Zahl, nicht Silas'' – Empfehlung; ggf. Silas' Zusatz im Logbuch: 'Wreck was logged three winters back.' als stille Spur; (b) 'eleven weeks' streichen: 'Took off one man, N shore. Would not say how long.'
-- **O-015** [entscheidung] {sunny} sunny_e3 ('Where do I stand', Frage nach Gefühlen, um den Freshman Cup = Tag 19/20, Akt 1) vs romanceLater/keine Romanze in Akt 1
-  Fundstellen: pa-data.json:16361-16369, writing/characters/sunny/profile.md:81
-  Frage/Optionen: Optionen: (a) Zeitpunkt in Akt 2 schieben ('around the Battle Team trials' o. ä.) – Empfehlung; (b) e3 in Akt 1 als Freundschaftsfrage ohne Romanze lesen und Text der Bibel anpassen. Kein Code betroffen.
 - **O-016** [entscheidung] {meet_marit, marit} Marit: Rolle für Rowan 'Second Storm Cloud' (Bibel-Event/Trait) vs 'BROODING STRANGER' (Code, auch Bibel-Flirttext)
   Fundstellen: pa-data.json:14405, pa-data.json:14487, src/36-stern-b.js:737, src/36-stern-b.js:743
   Frage/Optionen: Optionen: (a) Bibel an Code anpassen (Trait-'how' und e1-Titel 'Brooding Stranger') – Empfehlung, da auch der Bibel-Flirttext 'brooding stranger' sagt; (b) Second Storm Cloud als spätere zweite Rolle in der Revue einführen.

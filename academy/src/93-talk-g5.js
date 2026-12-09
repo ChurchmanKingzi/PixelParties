@@ -1050,6 +1050,9 @@ TOD("saoirse", ["post_placement", "day2", "classes", "club_fair", "bonfire", "to
 
 // ═══════════ PRIYA ═══════════ (Rare Hall, 2. Jahr, erste Reserve des Battle Teams, Bogenschützin; „Fair.“)
 SMALL5.priya = [
+  // Aufbau der späten Sunny-Route (42c-sunny-route.js): Priya trainiert morgens mit Sunny und bemerkt es
+  SM((s) => s.day >= 13 && !!s.flags["met_sunny"] && BOND(s, "sunny") >= 2 && !(STORY.romance && STORY.romance.route(s)),
+    "\"Sunny asked me at the gym this morning whether you ever train. Then she asked again, differently.\" A breath. \"She doesn't ask about people. I thought you'd want the data.\""),
   SM(D2_, (s) => "\"Training's at three. " + BTNEXT(s, true) + ". Sit where Coach can see you. She remembers who comes twice.\""),
   SM(EVN_, EVL((e) => "\"" + CAP(e.txt) + ", " + e.when + ". " + CAP(e.det) + ".\" A level look. \"I'll be there for an hour. Then I'll train.\"")),
   SM(D2_, "\"Play up your window. You learn from losing to better players, not from beating worse ones.\" A breath. \"Fair.\""),
