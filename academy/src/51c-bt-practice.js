@@ -57,7 +57,7 @@ scene("bt_fetch", { steps: [
   { when: (s) => WITH("magnus")(s) && s.duels["or_magnus_ranked"] === "won", say: "magnus", text: "\"I've replayed this morning nine times.\" Still to the tablet. \"You win it in seven. I'd like to know what the other two were.\"" },
   { when: (s) => WITH("magnus")(s) && s.duels["or_magnus_ranked"] === "lost", say: "magnus", text: "\"This morning's stamp is still on the board. I checked on the way.\" A small pause. \"Twice.\"" },
   { when: (s) => WITH("magnus")(s) && !!s.flags["or_magnus_later"] && !s.flags["or_magnus_ranked"], say: "magnus", text: "\"'This week' is still open, Vance. The model has noticed.\"" },
-  { when: WITH("gideon"), say: "gideon", text: "[[gideon|Gideon]] stops beside you in his white gloves as if by chance. \"Vance. I'm told the Battle Team plays at three. One ought to see what one is aiming at.\" A small pause. \"You may sit with me. The Tower has the good bench.\"" },
+  { when: WITH("gideon"), say: "gideon", text: "[[gideon|Gideon]] stops beside you in his white gloves as if by chance. \"Mr. Vance. I'm told the Battle Team plays at three. One ought to see what one is aiming at.\" A small pause. \"You may sit with me. The Tower has the good bench.\"" },
   { when: WITH("gideon"), text: "It is, unmistakably, an invitation. He walks off as if you had already accepted it." },
   { run: (s) => { s.minutes = Math.max(s.minutes, HM(14, 58)); s.location = "great_arena"; } },
   { scene: "bt_practice" }
@@ -197,7 +197,7 @@ scene("bt_practice", { background: "great_arena", steps: [
   { when: WITH("nathan"), say: "nathan", text: "[[nathan|Nathan]], at the top of the stairs, suddenly remembering: \"The RALLY's at four! Town! Is it at four? It's at four!\" He is already running." },
   { when: WITH("inya"), say: "inya", text: "[[inya|Inya]] checks the clock over the tunnel. \"Rally's at four. I'm going to the Terraces to warm up. Don't be late.\" She goes, at speed." },
   { when: WITH("magnus"), say: "magnus", text: "[[magnus|Magnus]] stands. \"Thirty-five minutes to the rally. A ranked game's thirty. I'm going to see if anybody's at the Terraces.\" He leaves at precisely the speed of four minutes ten." },
-  { when: WITH("gideon"), say: "gideon", text: "[[gideon|Gideon]] rises, adjusts one glove. \"The town at four, I believe. Do try to be on time, Vance. It reflects on whoever invited you.\"" },
+  { when: WITH("gideon"), say: "gideon", text: "[[gideon|Gideon]] rises, adjusts one glove. \"The town at four, I believe. Do try to be on time, Mr. Vance. It reflects on whoever invited you.\"" },
   { run: (s) => { V(s).bt_with = null; s.location = "great_arena"; } },
   { mapTo: ["campus_west__0", 15, 17] }
 ] });

@@ -61,11 +61,11 @@ Großer, warmer Ensemble-Moment mit Kamerafahrt über das Deck: jede Gruppe ein 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~8473 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (7, zusammen ~8479 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_arrival` — 39-arrival.js:3 · ~583 Wörter
 - `arrival_hub` — 39-arrival.js:73 · ~196 Wörter
 - `arrival_bow` — 39-arrival.js:213 · ~1455 Wörter
-- `arrival_stairs` — 39-arrival.js:452 · ~2032 Wörter
+- `arrival_stairs` — 39-arrival.js:452 · ~2038 Wörter
 - `arrival_stern` — 39-arrival.js:822 · ~1741 Wörter
 - `arrival_mid` — 39-arrival.js:1188 · ~1850 Wörter
 - `arrival_finale` — 39-arrival.js:1549 · ~616 Wörter

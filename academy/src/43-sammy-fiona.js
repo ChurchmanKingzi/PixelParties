@@ -402,7 +402,7 @@ scene("sf_defend", {
     { choice: [
       { text: "\"Nobody asked you, Pryce.\"", when: (s)=>!!s.flags["met_gideon"], hint: "Step in", steps: [
         { say: "rowan", text: "\"Nobody asked you, Pryce.\"" },
-        { say: "gideon", text: "\"Vance. Nobody ever does ask me, and yet I always seem to know.\"" },
+        { say: "gideon", text: "\"Mr. Vance. Nobody ever does ask me, and yet I always seem to know.\"" },
         { flag: "sf_defend_rowan" }
       ] },
       { text: "\"Nobody asked you.\"", when: (s)=>!s.flags["met_gideon"], hint: "Step in", steps: [

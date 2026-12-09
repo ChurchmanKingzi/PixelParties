@@ -43,12 +43,12 @@ Gideon trägt alles: gedrechselte, kühle Höflichkeit, jede Frage ein Verhör, 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~4330 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_gideon` — 33-lounge-a.js:8 · ~1185 Wörter
-- `deck_gideon` — 33-lounge-a.js:438 · ~276 Wörter
-- `chat_gideon` — 33-lounge-a.js:211 · ~1496 Wörter
-- `isle_gideon` — 33-lounge-a.js:2837 · ~683 Wörter
-- `chal_gideon` — 46-isle-challenge.js:595 · ~690 Wörter
+**Code-Szenen** (5, zusammen ~4351 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_gideon` — 33-lounge-a.js:8 · ~1191 Wörter
+- `deck_gideon` — 33-lounge-a.js:438 · ~277 Wörter
+- `chat_gideon` — 33-lounge-a.js:211 · ~1505 Wörter
+- `isle_gideon` — 33-lounge-a.js:2837 · ~687 Wörter
+- `chal_gideon` — 46-isle-challenge.js:595 · ~691 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` (gideon) → `ferry_gideon`

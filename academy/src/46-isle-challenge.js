@@ -597,7 +597,7 @@ scene("chal_gideon", { steps: CHAL("gideon", {
   table: "He does not sit on the grass. He finds the end of a bench by the path, wipes nothing off it, and deals with the gloves on.",
   rules: [
     { when: (s)=>(s.coins || 0) < 10, steps: [
-      "\"I play for a stake, Vance. Ten Smug Coins.\" His glance takes in your pockets. \"I should not dream of playing you for what you have not got.\"", LEARN("gideon_x_never_for_nothing") ] },
+      "\"I play for a stake, Mr. Vance. Ten Smug Coins.\" His glance takes in your pockets. \"I should not dream of playing you for what you have not got.\"", LEARN("gideon_x_never_for_nothing") ] },
     { bet: {
       take: "\"Ten. Done.\"",
       leave: "\"I'll keep my ten.\"",

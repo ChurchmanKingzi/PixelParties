@@ -50,8 +50,8 @@ Schnelle Bühnenszene vor Publikum: Gideons gedrechselte Kälte gegen Inyas scha
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1466 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lounge_first` — 33-lounge-a.js:2198 · ~1466 Wörter
+**Code-Szenen** (1, zusammen ~1471 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lounge_first` — 33-lounge-a.js:2198 · ~1471 Wörter
 
 **Auslöser:**
 - aufgerufen von `ferry_prologue` in `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)

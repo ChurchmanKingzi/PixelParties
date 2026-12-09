@@ -37,8 +37,8 @@ Höfliches Duell der Worte; Gideon seidig-abweisend, Rowan ehrlich oder forsch. 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~224 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `table_vouch` — 11-11-ferry-lounge.js:201 · ~224 Wörter
+**Code-Szenen** (1, zusammen ~225 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `table_vouch` — 11-11-ferry-lounge.js:201 · ~225 Wörter
 
 **Auslöser:**
 - aufgerufen von `ferry_gideon` in `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)

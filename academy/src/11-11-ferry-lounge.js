@@ -296,7 +296,7 @@ scene("table_vouch", {
     { say: "gideon", text: "\"An honest man. How rare. And how entirely without effect.\"" },
     {
       say: "gideon",
-      text: "\"A voucher is only as good as his wins. Beat somebody of standing aboard this ship, Vance, and I shall listen to you with great attention.\""
+      text: "\"A voucher is only as good as his wins. Beat somebody of standing aboard this ship, Mr. Vance, and I shall listen to you with great attention.\""
     },
     {
       add: { aff_gideon: 1 }

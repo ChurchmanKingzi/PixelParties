@@ -35,8 +35,8 @@ Kurz und mitreißend, ganz in der Stimme des jeweiligen Begleiters.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~234 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bt_fetch` — 51c-bt-practice.js:50 · ~234 Wörter
+**Code-Szenen** (1, zusammen ~235 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `bt_fetch` — 51c-bt-practice.js:50 · ~235 Wörter
 
 **Auslöser:**
 - Ereignis `bt_fetch` → `bt_fetch`, Tag 2 14:50–15:15

@@ -983,7 +983,7 @@ CGL["gideon"] = {
   tiers: { low: ["\"How kind.\" He files the card and, you suspect, the moment. \"I'll remember it.\""],
     mid: ["\"A gift.\" Softly. \"People usually want something when they do this. I'll wait to find out what.\" A pause. \"Thank you.\""],
     high: ["\"Few people give me anything,\" he says, very quietly. \"Fewer give me something good. Thank you.\""],
-    top: ["\"I don't know what to do with this,\" he says, very low, and seems to mean the gesture rather than the card. \"Thank you, Rowan.\""] },
+    top: ["\"I don't know what to do with this,\" he says, very low, and seems to mean the gesture rather than the card. \"Thank you, Mr. Vance.\""] },
   key: { "Guardian Beast Ma": "\"Guardian Beast Ma. It sends the top cards of both decks to the discard piles each turn. Fuel, for the others. Thank you.\"",
     "Guardian Beast Hou": "\"Hou deletes cards from either discard pile to hit that many targets.\" A thin smile. \"You'll have noticed I never attack first.\"",
     "Guardian Beast Hu": "\"Hu. Five cards deleted, one extra action. Patient things are rewarded, eventually.\"",

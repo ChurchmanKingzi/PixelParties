@@ -475,7 +475,7 @@ scene("arrival_stairs", {
     {
       text: "Gideon is standing on the bottom step with a single duffel at his feet. It is the first time you have seen him without all four of his cases within arm's reach. He is looking at the island with the controlled attention of a man re-reading a contract."
     },
-    { say: "gideon", alias: "Boy in white gloves", text: "\"Vance.\"" },
+    { say: "gideon", alias: "Boy in white gloves", text: "\"Mr. Vance.\"" },
     { say: "rowan", text: "\"Gideon.\"" },
     {
       say: "gideon",
@@ -498,7 +498,7 @@ scene("arrival_stairs", {
     {
       text: "Gideon is leaning against the rail, immaculate. Four dark leather cases stand at his heels like well-trained dogs."
     },
-    { say: "gideon", alias: "Boy in white gloves", text: "\"Vance. I trust you are rested. The hill is — considerable.\"" },
+    { say: "gideon", alias: "Boy in white gloves", text: "\"Mr. Vance. I trust you are rested. The hill is — considerable.\"" },
     { say: "rowan", text: "\"I'll manage.\"" },
     {
       say: "gideon",
@@ -518,7 +518,7 @@ scene("arrival_stairs", {
     { when: (s)=>!!s.flags["met_gideon"], text: "Gideon has two bruise-colored shadows under his eyes that were not there an hour ago. He stands apart from the others, gloved hands folded. Beside his feet there is a small rucksack, which is not his. It belongs to someone shorter." },
     { when: (s)=>!s.flags["met_gideon"], show: "gideon" },
     { when: (s)=>!s.flags["met_gideon"], text: "The pale boy in the white gloves has two bruise-colored shadows under his eyes that were not there an hour ago. He stands apart from the others, hands folded. Beside his feet there is a small rucksack, which is not his. It belongs to someone shorter." },
-    { say: "gideon", alias: "Boy in white gloves", text: "\"I am told you have an opinion of the outcome, Vance.\"" },
+    { say: "gideon", alias: "Boy in white gloves", text: "\"I am told you have an opinion of the outcome, Mr. Vance.\"" },
     { say: "rowan", text: "\"I think it was a very good game.\"" },
     { say: "gideon", alias: "Boy in white gloves", text: "\"It was a very good game.\"" },
     { text: "He says it like pulling a thread." },
@@ -533,7 +533,7 @@ scene("arrival_stairs", {
     { when: (s)=>!!s.flags["met_gideon"], text: "Gideon is standing on the bottom step with his gloves on and nothing at all in his hands. His four dark cases stand three steps higher, round the feet of a girl who is not looking at them." },
     { when: (s)=>!s.flags["met_gideon"], show: "gideon" },
     { when: (s)=>!s.flags["met_gideon"], text: "The pale boy in the white gloves is standing on the bottom step with nothing at all in his hands. Four dark leather cases stand three steps higher, round the feet of a girl who is not looking at them." },
-    { say: "gideon", alias: "Boy in white gloves", text: "\"Vance.\"" },
+    { say: "gideon", alias: "Boy in white gloves", text: "\"Mr. Vance.\"" },
     { say: "gideon", alias: "Boy in white gloves", text: "\"She attacked on turn one. People do.\" A glance up the stairs, and away again. \"I had rather hoped, this once, that somebody would not.\"" },
     LEARN("gideon_5"),
     { jump: "end_1" },
@@ -546,7 +546,7 @@ scene("arrival_stairs", {
     {
       say: "gideon",
       alias: "Boy in white gloves",
-      text: "\"The second table, Vance. I am told it will be called the Commons Table, and that Miss Al-Sayed has taken the precaution of writing it into the Charter.\" A beat. \"I did not know it was possible to be outflanked by an article.\""
+      text: "\"The second table, Mr. Vance. I am told it will be called the Commons Table, and that Miss Al-Sayed has taken the precaution of writing it into the Charter.\" A beat. \"I did not know it was possible to be outflanked by an article.\""
     },
     {
       add: { aff_gideon: 1 }
@@ -560,7 +560,7 @@ scene("arrival_stairs", {
     { when: (s)=>!!s.flags["met_gideon"], text: "Gideon is standing at the foot of the stairs exactly as he stood at the end of his table, gloves on, hands folded, although the table is now a deck below him. The habit seems to be stronger than the room." },
     { when: (s)=>!s.flags["met_gideon"], show: "gideon" },
     { when: (s)=>!s.flags["met_gideon"], text: "The pale boy in the white gloves is standing at the foot of the stairs exactly as he stood at the end of the card table, hands folded, although the table is now a deck below him. The habit seems to be stronger than the room." },
-    { say: "gideon", alias: "Boy in white gloves", text: "\"Vance.\"" },
+    { say: "gideon", alias: "Boy in white gloves", text: "\"Mr. Vance.\"" },
     { text: "A very small, very formal nod." },
     { say: "gideon", alias: "Boy in white gloves", text: "\"The table remains closed. I find that I am less pleased about it than I expected.\"" },
     { label: "end_1" },

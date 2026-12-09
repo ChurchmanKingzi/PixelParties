@@ -321,7 +321,7 @@ scene("dock_cases_lost", {
   steps: [
     {
       say: "gideon",
-      text: "\"Four cases, Vance. To the Spectral Tower, which is at the top of the hill. I will lead the way.\""
+      text: "\"Four cases, Mr. Vance. To the Spectral Tower, which is at the top of the hill. I will lead the way.\""
     },
     LEARN("gideon_x_dorm"),
     {
@@ -393,7 +393,7 @@ scene("dock_cases_lost", {
     { label: "choiceend_1" },
     { text: "The Spectral Tower stands on the hill above the Quad, a white spire with gold at the lip of its balconies and a doorman who has plainly seen better luggage. Gideon gives the concierge your name so that you are let in." },
     { text: "The atrium floor is marble, the staircase is lined with portraits of previous year-captains, and you set four cases down in a neat row beside a very large, very silent potted palm." },
-    { say: "gideon", text: "\"Thank you, Vance. That will be all.\"" },
+    { say: "gideon", text: "\"Thank you, Mr. Vance. That will be all.\"" },
     { text: "He says it quite courteously. He does not gloat. He does not need to." },
     { when: (s)=>!(!!!s.flags["carried_all_four"]), jump: "next_7" },
     { when: (s)=>!((!!!s.flags["nathan_carried"]&&!!!s.flags["baylee_carried"])), jump: "next_9" },
@@ -796,7 +796,7 @@ scene("commons_arrival", {
     },
     { text: "The whole row watches a white collar do it." },
     WITNESS(["freya", "hedda", "trixie", "inya", "livvie", "rana", "maisie", "fiona", "leona", "ed", "tomi", "viktor", "sammy", "tobias", "dmitri", "baylee", "nathan"], "rowan_x_beat_gideon_ferry"),
-    { say: "gideon", text: "\"Vance. A wager is a debt, and I pay my debts in person, wherever the creditor happens to live.\" The smallest glance along the row. \"A small courtesy, paid in full. I congratulate you on a well-played game.\"" },
+    { say: "gideon", text: "\"Mr. Vance. A wager is a debt, and I pay my debts in person, wherever the creditor happens to live.\" The smallest glance along the row. \"A small courtesy, paid in full. I congratulate you on a well-played game.\"" },
     WITNESS(["rowan", "freya", "hedda", "trixie", "inya", "livvie", "rana", "maisie", "fiona", "leona", "ed", "tomi", "viktor", "sammy", "tobias", "dmitri", "baylee", "nathan"], "gideon_x_pays_debts"),
     { text: "He pauses. A quarter-inch smile." },
     { say: "gideon", text: "\"I should dislike it very much if it were an accident.\"" },
