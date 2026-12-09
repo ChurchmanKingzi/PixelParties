@@ -97,7 +97,7 @@ Gideon ist neunzehn, trägt weiße Handschuhe und den Namen einer Firma, die es 
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CP · spectral S5 · Deck „Guardians of the Treasure Cave (Guardian Beasts)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (26)
+### Auftritte in erzählten Szenen (29)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 14 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 10:40 · `ferry_docks` (spine/mandatory, 8 Zeilen) — Kapitän Stroud zählt alle von Bord, Rowan betritt den Steg und lernt Cati von der Post kennen. Auf dem Quad begrüßt Kanzlerin Vicar den Jahrgang, Octavia Sterl…
@@ -117,14 +117,17 @@ Gideon ist neunzehn, trägt weiße Handschuhe und den Namen einer Firma, die es 
 - Tag 9–10 12:00 · `rep_leaflets` (side/optional, 4 Zeilen) — Mittags am Uhrturm verteilt Teobalt seine Wahl-Flugblätter (FULLINGTON · 1. THE COMMONS BOILER …) und bietet Rowan Flugblatt und Helferliste an. Hilft Rowan ei…
 - Tag 12 07:45 · `sf_defend` (side/optional, 7 Zeilen) — Vor dem Ladder Board auf dem Quad spottet Gideon Pryce über „the cove's witch“ und ihren „apprentice“. Je nachdem, ob Rowan einschreitet, Sammy Raum lässt oder…
 - Tag 12 08:00 · `rep_result` (side/mandatory, 6 Zeilen) — Auf dem Quad wird das Ergebnis ausgehängt: Teobalt gewinnt 24 zu 13 (elf Stimmen Vorsprung, Bibel gideon_3). Gideon gratuliert; kennt Rowan Gideons Kandidatur,…
+- Tag 15–17 16:00 · `inya_gid_terraces` (side/optional, 8 Zeilen) — Inya holt Rowan zu einem Übungsspiel auf die Duel Terraces. Gideon kommt vorbei und sagt höflich Dinge, die stimmen und sie treffen: der Pfad hinter dem Leucht…
+- Tag 18 16:00 · `inya_gid_bday` (side/optional, 4 Zeilen) — Auf Inyas Route flieht Inya vor ihrem Geburtstag über den Quad. Gideon gratuliert ihr laut: „Registrars keep such interesting files.“ Rowan kann sagen, der Geb…
+- Tag 23–25 12:00 · `inya_gid_lunch` (side/optional, 5 Zeilen) — Mittag in der Mensa. Gideon setzt sich dazu und spricht über Inyas Hand am Bleistift und eine Organisatorin auf dem Festland mit denselben Händen. Wer ihn dana…
 - Kurzauftritte (1–2 Zeilen): `table_default`, `pl_r1_watch`, `pl_r3_watch`, `or_lunch_tables`, `bt_fetch`, `or_tour_rare_tower_talks`, `bf_figures`, `bf_duels`
 
 ### Kennenlernen (`met_gideon`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_gideon` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
-- Möglich auch in: `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime gideon, `rl_finale` (Tag 2, „Gauntlet und Siegerehrung der Town Rally“), `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
+- Möglich auch in: `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `inya_gid_terraces` (Tag 15–17, „Gideon misst“), `inya_gid_bday` (Tag 18, „Inyas Geburtstag“), `inya_gid_lunch` (Tag 23–25, „Gideon über Hände“), Freetime gideon, `rl_finale` (Tag 2, „Gauntlet und Siegerehrung der Town Rally“), `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Gideon Pryce erfahren kann (65 Fakten)
+### Was Rowan über Gideon Pryce erfahren kann (66 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -138,6 +141,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `gideon_x_keeps_keys` [habit] He keeps keys whose locks he has never seen, until he knows what they open. — **offen**
 - `gideon_x_knows_nobody` [history, tief] From his suite he can see the whole campus, and nobody in it he knows. — *möglich*: `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn nicht isle_gideon_done › Option „"And the view from suite five?"“ › wenn g…]
 - `gideon_x_learned_from_book` [history] He learned the game from a book, and then from losing to people who had not read it. — *möglich*: `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn !((chat_gideon_1 || !FMET("gideon")(s)) && chat_gideon_2 && chat_gideon_3 …]
+- `gideon_x_measures_inya` [relation] Whenever he passes Miss Bell he stops long enough to say something courteous about her that she never told him (the island paths, a date on her file, her hands), and watches her bristle. — *möglich*: `inya_gid_terraces` (Tag 15–17, „Gideon misst“); `inya_gid_bday` (Tag 18, „Inyas Geburtstag“); `inya_gid_lunch` (Tag 23–25, „Gideon über Hände“)
 - `gideon_x_never_invited` [history] People seldom invite him to anything; they inform him of it. — *möglich*: `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn !((chat_gideon_1 || !FMET("gideon")(s)) && chat_gideon_2 && chat_gideon_3 …]
 - `gideon_x_no_handshake` [habit] He never shakes hands before a game. — *möglich*: `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › wenn nicht gideon_talked › wenn nicht met_gideon]; `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn nicht isle_gideon_done › wenn !met_gideon]
 - `gideon_x_reads_faces` [habit] He reads faces while he waits and can tell what people play from the way they leave a room. — *möglich*: `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn !((chat_gideon_1 || !FMET("gideon")(s)) && chat_gideon_2 && chat_gideon_3 …]; `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn nicht isle_gideon_done]
@@ -152,7 +156,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `gideon_1` [trait] He wears white gloves at all times except when shuffling. — **sicher**: `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); *möglich*: `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › wenn nicht gideon_talked]; `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn !((chat_gideon_1 || !FMET("gideon")(s)) && chat_gideon_2 && chat_gideon_3 …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +6
 - `gideon_2` [trait] He refers to the Commons as 'the cove' and never sets foot in it of his own accord; a debt of honor is the one thing that will take him there. — *möglich*: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(ferry_table_won)]; `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › wenn nicht gideon_first_done]; `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn !((chat_gideon_1 || !FMET("gideon")(s)) && chat_gideon_2 && chat_gideon_3 …]; Freetime gideon [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
 - `gideon_3` [trait] He lost the first-year representative election by eleven votes and congratulated the winner flawlessly. — **sicher**: `rep_result` (Tag 12, „Teobalt gewinnt die Wahl“); *möglich*: Freetime gideon [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]; Freetime gideon [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn s.day > 12 ||…]
-- `gideon_4` [trait] He asks a great many questions about other students and remembers every answer. — *möglich*: `table_vouch` (Tag 1, „Rowan bürgt für Inya“) [wenn !(table_resolved) › wenn nicht !(((beat_magnus||beat_georgie)||beat_ashton…]; `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(ferry_table_won)]; `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › wenn nicht gideon_first_done › Option „"Is that a casual que…]; `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn !((chat_gideon_1 || !FMET("gideon")(s)) && chat_gideon_2 && chat_gideon_3 …]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves › Option „"All right. If she's willing, I'll play …]; +6
+- `gideon_4` [trait] He asks a great many questions about other students and remembers every answer. — *möglich*: `table_vouch` (Tag 1, „Rowan bürgt für Inya“) [wenn !(table_resolved) › wenn nicht !(((beat_magnus||beat_georgie)||beat_ashton…]; `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(ferry_table_won)]; `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › wenn nicht gideon_first_done › Option „"Is that a casual que…]; `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn !((chat_gideon_1 || !FMET("gideon")(s)) && chat_gideon_2 && chat_gideon_3 …]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves › Option „"All right. If she's willing, I'll play …]; +7
 - `gideon_5` [trait] His deck is a row of guardians that punish whoever attacks first; he never attacks first. — *möglich*: `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“) [wenn !(table_resolved) › wenn !(saw_counter)]; `lounge_binder` (Tag 1, „Tomis Tauschordner und das Notizbuch“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › wenn nicht !table_resolved || gideon_after_said › wenn ferry…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn !inya_after_said › wenn nicht ferry_inya_won › wenn nic…]; `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"You write down every game at that table. What have you got on him?"“ ›…]; +5
 - `gideon_6` [trait] His family's firm makes licensed Pixel Parties sleeves and deck boxes; half the school is using his surname without knowing it. — *möglich*: Freetime gideon [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]; Freetime gideon [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Pryce. An…]
 - `gideon_7` [trait] He speaks about his father with a stiff, careful pride, as if describing someone who has been ill. — *möglich*: Freetime gideon [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Who do yo…]
@@ -225,7 +229,7 @@ Canon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitme
 
 - Start: **3** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("gideon", n)` prüft den Zuwachs ab Start (n = Zielwert − 3).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 3.
-- Quellen (61):
+- Quellen (62):
   - +1 `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) „Answered plainly“ [wenn lounge_seen › wenn nicht gideon_first_done › Option „"They never sent one.…]
   - +2 `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) „Heard the real question“ [wenn lounge_seen › wenn nicht gideon_first_done › Option „"Is that a casual que…]
   - +1 `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) „Saw the arrangement“ [wenn lounge_seen › wenn nicht gideon_first_done › wenn nicht table_resolved › O…]
@@ -254,6 +258,7 @@ Canon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitme
   - -1 `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“) „Sat at the Tower end“
   - +1 `rep_result` (Tag 12, „Teobalt gewinnt die Wahl“) „Noticed that I meant it“ [wenn KNOWS(s, "gideon_x_runs_for_rep") › Option „"You shook his hand like you m…]
   - -1 `rep_result` (Tag 12, „Teobalt gewinnt die Wahl“) „Rubbed it in“ [wenn KNOWS(s, "gideon_x_runs_for_rep") › Option „"Eleven's a lot. Maybe they ju…]
+  - +1 `inya_gid_terraces` (Tag 15–17, „Gideon misst“) „Answered my question with a question“ [Option „"Which gardener?"“]
   - -1 System 50l-ladder.js „Turned down their ranked challenge“ [Option „"Not today."“]
   - -1 Freetime gideon „Was careless about it“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Two and o…]
   - -2 Freetime gideon „Reached for my notebook“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Flip his n…]
@@ -336,6 +341,12 @@ Canon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitme
 - Haltung sammy→gideon -2 (Mocked Fiona as the cove witch) — `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“)
 - Haltung fiona→gideon -1 (Called her a witch and Sammy her apprentice) — `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“)
 - Haltung gideon→rowan -1 (Saw me at the cove) — `bf_ghost` (Tag 5, „Fionas Geistergeschichte“) [Option „Watch the boy at the edge of the light instead.“]
+- Haltung gideon→rowan -1 (Spoke for Miss Bell at the Terraces) — `inya_gid_terraces` (Tag 15–17, „Gideon misst“) [Option „"She's busy, Gideon. So am I."“]
+- Haltung inya→gideon -1 (Measured me at the Terraces in front of Vance) — `inya_gid_terraces` (Tag 15–17, „Gideon misst“)
+- Haltung gideon→rowan -1 (Told me what to read) — `inya_gid_bday` (Tag 18, „Inyas Geburtstag“) [Option „"Read something else, Pryce."“]
+- Haltung inya→gideon -1 (Read my birthday off a file and said so) — `inya_gid_bday` (Tag 18, „Inyas Geburtstag“)
+- Haltung gideon→rowan -1 (Moved me out of the light) — `inya_gid_lunch` (Tag 23–25, „Gideon über Hände“) [Option „"You're in her light, Gideon."“]
+- Haltung inya→gideon -1 (Talked about hands and organizers at my table) — `inya_gid_lunch` (Tag 23–25, „Gideon über Hände“)
 
 ### Flags rund um Gideon Pryce (gesetzt → gelesen)
 

@@ -104,7 +104,7 @@ Pippa ist die selbsternannte Fotografin des Jahrgangs („Nobody asked me to be;
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · CM · rare R203 · Deck „Slimy Infestation (Slimes)“ · romanceable
 
-### Auftritte in erzählten Szenen (25)
+### Auftritte in erzählten Szenen (27)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 15 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 3 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
@@ -116,9 +116,11 @@ Pippa ist die selbsternannte Fotografin des Jahrgangs („Nobody asked me to be;
 - Tag 2 09:00 · `or_hall` (spine/mandatory, 5 Zeilen) — Rowan wählt einen Platz (bei den Commons, vorn an der Grube, am Gang bei Fiona oder hinten) und erlebt die Orientation in fünf Teilen:
 - Tag 3 21:45 · `tod_night` (side/mandatory, 31 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 4–5 12:00 · `mixer_ask` (side/branch, 6 Zeilen) — Die Kandidatin aus Truth or Dare sucht Rowan selbst auf und fragt ihn, ob er mit ihr zum Bonfire Mixer am Freitag geht. Sagt er ja, ist die Route für Akt 1 fes…
-- Tag 4 17:40 · `pippa_golden_hour` (side/optional, 11 Zeilen) — Rowan löst das Truth-or-Dare-Versprechen ein: Pippa holt ihn am Commons Beach ab, und er fotografiert sie, einmal ist sie selbst im Bild. Oder er lässt sie zue…
-- Tag 5 16:15 · `date_pippa` (side/branch, 23 Zeilen) — Pippa nimmt Rowan zur Golden Hour mit an die Tide Pools, wo die Felsen orange werden; er trägt den Reflektor und kann ihr die Kamera abnehmen, damit sie einmal…
-- Tag 11 19:30 · `mn_pippa` (character/branch, 20 Zeilen) — Pippa sitzt an der Wand, weil man von dort im Licht der Leinwand die Gesichter sieht. Im Dunkeln fragt sie, ob sie Rowan mit vier Sekunden Belichtung fotografi…
+- Tag 4 17:40 · `pippa_golden_hour` (side/optional, 14 Zeilen) — Rowan löst das Truth-or-Dare-Versprechen ein: Pippa holt ihn am Commons Beach ab, und er fotografiert sie, einmal ist sie selbst im Bild. Georgie isst auf der …
+- Tag 5 16:15 · `date_pippa` (side/branch, 24 Zeilen) — Pippa nimmt Rowan zur Golden Hour mit an die Tide Pools, wo die Felsen orange werden; er trägt den Reflektor und kann ihr die Kamera abnehmen, damit sie einmal…
+- Tag 11 19:30 · `mn_pippa` (character/branch, 21 Zeilen) — Pippa sitzt an der Wand, weil man von dort im Licht der Leinwand die Gesichter sieht. Im Dunkeln fragt sie, ob sie Rowan mit vier Sekunden Belichtung fotografi…
+- Tag 18 15:30 · `pippa_darkroom` (side/optional, 26 Zeilen) — Donnerstag, Pippas zwei Stunden in der Dunkelkammer des Fotoklubs (Schrank hinter der Pinnwand der Student Lounge). Georgie ist „die Uhr“ und sagt Belichtung, …
+- Tag 21–22 19:10 · `pippa_tower_walk` (side/optional, 11 Zeilen) — Pippa und Rowan bringen Georgie vor acht zum Spectral Tower. Unterwegs fragt Georgie ein Verb ab, an der Tür trägt Pippa sie selbst in Thandis grünes Buch ein,…
 - Tag 24 22:00 · `umb_star_fig` (main/optional, 6 Zeilen) — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitr…
 - Tag 25 11:00 · `umb_plate` (main/skippable, 10 Zeilen) — Am Tag nach der Sternennacht zeigt Pippa ihren entwickelten Abzug: Sternspuren wie Rillen einer Schallplatte über dem Nordkamm und im schwarzen Block des Hause…
 - Kurzauftritte (1–2 Zeilen): `pl_r2_watch`, `pippa_lenscap`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `rl_teammates`, `bf_dance`, `nm_band`, `mn_film`, `umb_field`, `lilia_recruit`
@@ -128,7 +130,7 @@ Pippa ist die selbsternannte Fotografin des Jahrgangs („Nobody asked me to be;
 - **Sicher** kennengelernt in: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Pippa Lund **nie wieder vor**.
 - Möglich auch in: `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `mn_pippa` (Tag 11, „Neben Pippa im Kino“), `mn_film` (Tag 11, „Der Piratenfilm“), `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“), Freetime pippa
 
-### Was Rowan über Pippa Lund erfahren kann (66 Fakten)
+### Was Rowan über Pippa Lund erfahren kann (68 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -138,6 +140,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `pippa_x_asks_first` [habit] She always asks before she takes someone's photograph. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: `mn_pippa` (Tag 11, „Neben Pippa im Kino“); `mn_pippa` (Tag 11, „Neben Pippa im Kino“) [Option „"No pictures. Just watch the film."“]; Freetime eloise [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime eloise [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
 - `pippa_x_camera` [hobby] She carries a camera everywhere and labels its gear with her name. — *möglich*: `stern_wake` (Tag 1, „Am Kielwasser – Pippas Objektivdeckel“) [wenn nicht !(!found_lenscap)]; `stern_cage` (Tag 1, „Der Gepäckkäfig am Heck“); `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl2_nathan_done]; +2
 - `pippa_x_cute_camera` [history] Her first-ever pulled card was a Cute Camera; she built the whole slime deck around it. — *möglich*: `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [Option „"There'll be a Cute Camera in there somewhere. For the deck, or for you…]
+- `pippa_x_darkroom_georgie` [relation] On Thursday afternoons Georgie keeps the clock for her in the photo club's darkroom; Pippa checks first that she has eaten and sends her off with an apple at half past four. — *möglich*: `pippa_darkroom` (Tag 18, „Die Dunkelkammer“)
 - `pippa_x_develops_film` [habit] She shoots on film, and nobody sees a picture until it is developed a week later, not even she. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl_enc_pippa]; `mn_pippa` (Tag 11, „Neben Pippa im Kino“) [Option „"Go on."“]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `pippa_x_dorm` [history] She lives in Rare Hall. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); *möglich*: `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht isle_pippa_done]
 - `pippa_x_event_staff_stills` [history] She is on the event-staff track doing stills, and Bex wants her for The Top Deck: "Somebody *wants* me for something." — *möglich*: Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
@@ -155,11 +158,12 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `pippa_x_rooms_with_victoria` [relation] She shares her Rare Hall room with the girl with the parasol (Victoria), who has asked her to stop narrating the light. — *möglich*: `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht isle_pippa_done]; `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“) [über isle_victoria › wenn nicht isle_victoria_done › wenn CHAL_PRE(s) && !!s.fl…]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `pippa_x_sharp_focus` [habit] She photographs people she dislikes very sharply: perfect focus is the meanest thing she knows how to do. — *möglich*: `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht chat_pippa_1&&chat_pippa_2&&chat_pippa_3&&chat_pippa_x&&(deck_known_…]
 - `pippa_x_show_first` [habit] She shows people their photographs before anybody else sees them, a rule she made herself. — *möglich*: `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht chat_pippa_1&&chat_pippa_2&&chat_pippa_3&&chat_pippa_x&&(deck_known_…]; `mn_pippa` (Tag 11, „Neben Pippa im Kino“) [wenn !!mn_pippa_shot_by_rowan]
+- `pippa_x_signs_georgie_in` [habit] Before lights-out at eight she walks Georgie up the hill to the Tower herself and signs her in at the door, in Thandi's green book. — *möglich*: `pippa_tower_walk` (Tag 21–22, „Georgie heimbringen“)
 - `pippa_x_silent_minute` [skill] She lasted fifty seconds of the silent minute on stage without her camera: "like being in the bath in the middle of the Quad". — *möglich*: Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 - `pippa_x_tod_kiss` [relation] She has 'decided she was there' for the kiss at Truth or Dare, and goes pink about it. — *möglich*: Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
 - `pippa_1` [trait] She photographs everything on her grandfather's old film camera; nothing can be seen until the rolls are developed, and she has already shot four. — *möglich*: `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
-- `pippa_2` [trait] She has appointed herself Georgie Santa's big sister and checks she has eaten. — *möglich*: `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Does she always tell people how old you are?"“]; `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht chat_pippa_1&&chat_pippa_2&&chat_pippa_3&&chat_pippa_x&&(deck_known_…]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; Freetime pippa [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
-- `pippa_3` [trait] She never appears in her own photographs. — *möglich*: `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht chat_pippa_1&&chat_pippa_2&&chat_pippa_3&&chat_pippa_x&&(deck_known_…]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the middle of …]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa › wenn nicht…]; `mn_pippa` (Tag 11, „Neben Pippa im Kino“) [Option „"Only if I get to take one of you."“ › wenn AF(s, "pippa") >= 5 || !!to…]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]; +2
+- `pippa_2` [trait] She has appointed herself Georgie Santa's big sister and checks she has eaten. — *möglich*: `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Does she always tell people how old you are?"“]; `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht chat_pippa_1&&chat_pippa_2&&chat_pippa_3&&chat_pippa_x&&(deck_known_…]; `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“); `pippa_darkroom` (Tag 18, „Die Dunkelkammer“); Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]; +2
+- `pippa_3` [trait] She never appears in her own photographs. — *möglich*: `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht chat_pippa_1&&chat_pippa_2&&chat_pippa_3&&chat_pippa_x&&(deck_known_…]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the middle of …]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa › wenn nicht…]; `mn_pippa` (Tag 11, „Neben Pippa im Kino“) [Option „"Only if I get to take one of you."“ › wenn AF(s, "pippa") >= 5 || !!to…]; `pippa_darkroom` (Tag 18, „Die Dunkelkammer“) [wenn !f(s) › Option „"You should have one of you on that line."“]; +3
 - `pippa_4` [trait] Her camera was her grandfather's and takes only film; she develops the prints herself, so nobody sees a picture for a week. — *möglich*: `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht isle_pippa_done › wenn !met_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa › Option „"Do I get to see it, at least?"“]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“); `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht !pg_met]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})["met_" + id]]; +3
 - `pippa_5` [trait] She notices things nobody else does — a habit, a look, who stands next to whom — and for some reason has more pictures of the Wildcard than of anyone else in the year. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa › wenn nicht…]; System 96-church.js [wenn nicht HELPER(s) === "pippa" && V(s, "tut_h_pippa") === 3 && !tut_pippa3 › …]
 - `pippa_6` [trait] She has three younger brothers at home in Ambermouth and misses being needed. — *möglich*: `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht chat_pippa_1&&chat_pippa_2&&chat_pippa_3&&chat_pippa_x&&(deck_known_…]; System 96-church.js [wenn HELPER(s) === "pippa" && V(s, "tut_h_pippa") === 0]
@@ -187,7 +191,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `pippa_like_3` [like] Kindness to Georgie — **offen**
 - `pippa_like_4` [like] Noticing small things and saying so — *möglich*: `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht isle_pippa_done › Option „"What did we look like?"“]
 - `pippa_like_5` [like] Help carrying gear or holding a reflector — **offen**
-- `pippa_like_6` [like] Honest reactions to her photos, even critical — *möglich*: `date_pippa` (Tag 5, „Das Date mit Pippa“) [Option „"What are you taking? Show me."“]
+- `pippa_like_6` [like] Honest reactions to her photos, even critical — *möglich*: `date_pippa` (Tag 5, „Das Date mit Pippa“) [Option „"What are you taking? Show me."“]; `pippa_darkroom` (Tag 18, „Die Dunkelkammer“) [Option „Tell her it's a good picture, and say exactly why.“]
 - `pippa_like_7` [like] Golden hour, tide pools, anything with texture — *möglich*: `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht isle_pippa_done › Option „"Not one day here and you're already soake…]; Freetime pippa [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
 - `pippa_like_8` [like] Being chosen first, not as a way to someone else — **offen**
 - `pippa_dislike_1` [dislike] Being asked to introduce him to a prettier friend — *möglich*: `mn_pippa` (Tag 11, „Neben Pippa im Kino“) [Option „"Is your roommate seeing anyone, by the way?"“ › wenn !!s.flags["met_" …]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
@@ -257,7 +261,7 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("pippa", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (99):
+- Quellen (105):
   - +1 `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) „Asked about her deck“ [Option „"I've been wondering what a photographer plays. What's yours?"“]
   - +2 `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) „Knew her deck“
   - +1 `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) „Asked what she saw“ [wenn nicht isle_pippa_done › Option „"What did we look like?"“]
@@ -313,6 +317,12 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
   - -5 `mn_pippa` (Tag 11, „Neben Pippa im Kino“) „Asked about Victoria after all“ [Option „"Is your roommate seeing anyone, by the way?"“ › wenn !!s.flags["met_" …]
   - -2 `mn_pippa` (Tag 11, „Neben Pippa im Kino“) „Asked her about her roommate“ [Option „"Is your roommate seeing anyone, by the way?"“ › wenn !!s.flags["met_" …]
   - +1 `umb_field` (Tag 13, „Field Section I: das Ruinenfeld“) „Posed without fuss“ [Option „Sit with Pippa and Noor on the wall.“]
+  - +1 `pippa_darkroom` (Tag 18, „Die Dunkelkammer“) „Honest about a print“ [Option „Tell her it's a good picture, and say exactly why.“]
+  - +1 `pippa_darkroom` (Tag 18, „Die Dunkelkammer“) „Wanted to make a print himself“ [Option „"Can I do the next one?"“]
+  - +1 `pippa_darkroom` (Tag 18, „Die Dunkelkammer“) „Kept my promise, finally“ [wenn !!(s.flags || {})[k]]
+  - +1 `pippa_darkroom` (Tag 18, „Die Dunkelkammer“) „Came into the cupboard“ [wenn !f(s) › Option „"Thanks for showing me, Pippa."“]
+  - +2 `pippa_darkroom` (Tag 18, „Die Dunkelkammer“) „Kissed me in the darkroom“ [wenn !!(STORY.romance && STORY.romance.route(s) === id) › Option „Kiss her. Ask…]
+  - +1 `pippa_darkroom` (Tag 18, „Die Dunkelkammer“) „Held my hand in the red“ [wenn !!(STORY.romance && STORY.romance.route(s) === id) › Option „Take her hand…]
   - +1 `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) „Kept still beside her camera“ [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})[k] …]
   - +1 `umb_plate` (Tag 25, „Pippas Abzug mit dem Fensterstrich“) „Bought a print“ [Option „"Can I have a print?"“ › wenn !umb_plate_print && !s.vars.umb_plate_q2 …]
   - -1 `umb_plate` (Tag 25, „Pippas Abzug mit dem Fensterstrich“) „Called her plate a smudge“ [Option „"Don't show it around."“ › wenn !umb_pippa_quiet && !umb_pippa_lied › O…]
@@ -322,13 +332,7 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
   - +3 Freetime pippa „Took her picture with her own camera“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - -1 Freetime pippa „Called her the photo girl“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +2 Freetime pippa „Asked about her own card“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime pippa „Asked Victoria rather than about her“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -2 Freetime pippa „Asked her to introduce a friend“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime pippa „Asked about her photographs“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime pippa „Posed for her“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +2 Freetime pippa „Framed her, for once“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime pippa „Asked to be in her pictures“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - … und 29 weitere
+  - … und 35 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -389,7 +393,8 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
 - `pippa_georgie_sister` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) → nirgends gelesen
 - `pippa_gh_off` ← `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“) → Logik in 42-truth-or-dare.js
 - `pippa_owes_portrait` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime pippa
-- `pippa_photo_promised` ← `pippa_lenscap` (Tag 1, „Pippa bekommt ihren Objektivdeckel zurück“) → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `pippa_photo_given` ← `pippa_darkroom` (Tag 18, „Die Dunkelkammer“) → nirgends gelesen
+- `pippa_photo_promised` ← `pippa_lenscap` (Tag 1, „Pippa bekommt ihren Objektivdeckel zurück“) → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pippa_darkroom` (Tag 18, „Die Dunkelkammer“)
 - `pippa_photographed` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“), Freetime pippa → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“), `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Logik in 52b-mixer-dance.js, +1
 - `pippa_said_behind` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) → nirgends gelesen
 - `pippa_said_brothers` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) → nirgends gelesen

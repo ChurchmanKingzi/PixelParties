@@ -36,8 +36,8 @@ Spröde, knapp, sehr leise Verletzlichkeit; Inya trägt die Szene mit Ein-Wort-S
 
 **Code-Szenen** (3, zusammen ~750 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `mn_p_inya` — 54-movie-night.js:240 · ~203 Wörter
-- `mn_dark_inya` — 54-movie-night.js:644 · ~411 Wörter
-- `mn_walk_inya` — 54-movie-night.js:905 · ~136 Wörter
+- `mn_dark_inya` — 54-movie-night.js:646 · ~411 Wörter
+- `mn_walk_inya` — 54-movie-night.js:907 · ~136 Wörter
 
 **Auslöser:**
 - Platz `student_lounge` (inya) → `mn_p_inya`

@@ -120,7 +120,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · rare R201 · Deck „Phoenix Encore (Cute, Cute Phoenix)“ · romanceable
 
-### Auftritte in erzählten Szenen (28)
+### Auftritte in erzählten Szenen (29)
 
 - Tag 1 08:00 · `meet_marit` (character/optional, 117 Zeilen) — Auf einem Poller am Heck rezitiert Marit Solberg mit unsichtbarem Schwert für die Möwen, begrüßt Rowan als „AUDIENCE!“ und „BROODING STRANGER“, gründet für ihn…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 8 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -141,7 +141,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 - Tag 14–18 15:00 · `marit_rehearsal` (side/optional, 40 Zeilen) — Marit holt Rowan zur Probe ins Little Theater: Er ist der Brooding Stranger in ihrem Stück „The Second Storm Cloud“. Cas spielt den Herold, Sammy „berät“, Rowa…
 - Tag 21 11:15 · `marit_matinee` (side/mandatory, 28 Zeilen) — Sonntagsvorstellung von „The Second Storm Cloud“ vor sieben Zuschauern. Marit überspielt Rowans zitternde Hände; er kann ihr die Jacke geben, sie gewinnen lass…
 - Tag 21–25 13:30 · `marit_matinee_missed` (side/optional, 5 Zeilen) — Rowan hat die Matinee verpasst. Cas hat den Stranger vom Blatt gelesen; Marit sagt es ihm in der großen Stimme und meint es in der kleinen.
-- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `sf_shadow`, `bf_crowd`, `bf_dance`, `nm_far_end`, `tf_choice`, `tf_coda`
+- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `sf_shadow`, `bf_crowd`, `bf_dance`, `nm_far_end`, `tf_choice`, `tf_coda`, `lilia_gossip`
 
 ### Kennenlernen (`met_marit`)
 

@@ -35,8 +35,8 @@ Die laute Marit wird im Dunkeln leise; zärtlich, zurückhaltend, mit kurzen Mom
 
 **Code-Szenen** (3, zusammen ~854 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `mn_p_marit` — 54-movie-night.js:205 · ~225 Wörter
-- `mn_dark_marit` — 54-movie-night.js:564 · ~474 Wörter
-- `mn_walk_marit` — 54-movie-night.js:891 · ~155 Wörter
+- `mn_dark_marit` — 54-movie-night.js:566 · ~474 Wörter
+- `mn_walk_marit` — 54-movie-night.js:893 · ~155 Wörter
 
 **Auslöser:**
 - Platz `student_lounge` (marit) → `mn_p_marit`

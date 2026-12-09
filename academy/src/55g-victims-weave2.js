@@ -6,7 +6,8 @@
 //   PIPPA → GEORGIE (Pippas „kleine Schwester“ seit der Fähre; Pippa prüft, ob sie gegessen hat):
 //     · pippa_darkroom (Ereignis pp_pippa_darkroom, Tag 18 = Donnerstag, Pippas zwei Stunden in der Dunkelkammer, 15:30–17:00, nur auf dem
 //       Campus): mit Pippa-Route ODER wenn Rowan die Dunkelkammer sehen wollte (talk_pippa_darkroom, 93-talk-g3.js; damit wird der Haken
-//       eingelöst). Der Schrank des Fotoklubs hinter der Pinnwand der Student Lounge (dort hängt die Rota, 54-movie-night.js). Georgie ist
+//       eingelöst). Der Schrank des Fotoklubs hinter der Pinnwand der Student Lounge (dort hängt die Rota, 54-movie-night.js; Pippas
+//       eigene Kammer im alten Zählerraum der Tunnel, Bibel, richtet sie sich erst später ein, weil die Klubkammer ausgebucht ist). Georgie ist
 //       „die Uhr“ (Belichtung, Entwickler, Stopp, Fixierer in ihrer Tischsprache). Der erste Abzug: Pippa am Strand (Foto pippa_gh_by_rowan
 //       aus pippa_golden_hour) oder Georgie am Strandtisch (Tag 6). Georgie geht um halb fünf (Thandis Buch bzw. Donnerstagsanruf, georgie_6);
 //       an der Tür sagt sie Rowan, was Pippa über ihn sagt. Danach allein: das versprochene Foto (pippa_photo_promised → pippa_photo_given,

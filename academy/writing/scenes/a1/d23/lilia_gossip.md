@@ -29,8 +29,8 @@ Komik, Klatsch.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~169 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lilia_gossip` — 55e-captains-choice.js:248 · ~169 Wörter
+**Code-Szenen** (1, zusammen ~261 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lilia_gossip` — 55e-captains-choice.js:248 · ~261 Wörter
 
 **Auslöser:**
 - Ereignis `lilia_gossip` → `lilia_gossip` 07:30–13:00
@@ -47,7 +47,7 @@ Komik, Klatsch.
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - keine
 
-**Figuren (Anzahl Redezeilen):** tomi (5)
+**Figuren (Anzahl Redezeilen):** tomi (5), cas (1), marit (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

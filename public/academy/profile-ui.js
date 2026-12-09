@@ -106,7 +106,7 @@
     ['georgie_bench_promise', null, () => 'You will sit at the side for ' + nm('georgie') + "'s placement duel, not at the front."],
     ['mikoto_owed_nickname', null, () => 'You owe ' + nm('mikoto') + ' a nickname. He has a page for it.'],
     ['pippa_owes_portrait', null, () => nm('pippa', 1) + ' owes you a portrait of herself, on the island. You said you would hold her to it.'],
-    ['pippa_photo_promised', null, () => nm('pippa', 1) + ' promised you a good photograph by the end of the week.'],
+    ['pippa_photo_promised', 'pippa_photo_given', () => nm('pippa', 1) + ' promised you a good photograph by the end of the week.'],
     ['eberhart_shuffle_owed', null, () => nm('eberhart', 1) + ' will ask you about the shuffle: tomorrow, after supper.'],
     ['jessica_game_promised', null, () => nm('jessica', 1) + ' will send you a time and a place for a game, in writing. Be punctual.'],
     ['gideon_invited', null, () => 'You invited ' + nm('gideon') + ' to the cove. He is considering it.'],

@@ -34,8 +34,8 @@ Theatralisch laut mit einem leisen, verletzlichen Kern; das Date kreist um Marit
 
 **Code-Szenen** (3, zusammen ~878 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `date_marit` — 52b-mixer-dance.js:140 · ~419 Wörter
-- `date_dance_marit` — 52b-mixer-dance.js:355 · ~233 Wörter
-- `date_after_marit` — 52b-mixer-dance.js:511 · ~226 Wörter
+- `date_dance_marit` — 52b-mixer-dance.js:357 · ~233 Wörter
+- `date_after_marit` — 52b-mixer-dance.js:513 · ~226 Wörter
 
 **Auslöser:**
 - Ereignis `date_marit` → `date_marit`, Tag 5 14:30–17:30

@@ -53,5 +53,5 @@ Kurzer Freudenmoment, überschwänglich und komisch.
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `lenscap_returned` → `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“)
-- `pippa_photo_promised` → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `pippa_photo_promised` → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pippa_darkroom` (Tag 18, „Die Dunkelkammer“)
 <!-- GEN:END -->

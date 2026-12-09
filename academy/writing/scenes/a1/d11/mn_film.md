@@ -36,9 +36,9 @@ Gemütliches, lautes Gemeinschaftskino mit vielen kleinen Pointen; Marit und Bex
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~1523 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mn_film` — 54-movie-night.js:387 · ~1376 Wörter
-- `mn_dark_alone` — 54-movie-night.js:877 · ~109 Wörter
-- `mn_walk_alone` — 54-movie-night.js:966 · ~38 Wörter
+- `mn_film` — 54-movie-night.js:389 · ~1376 Wörter
+- `mn_dark_alone` — 54-movie-night.js:879 · ~109 Wörter
+- `mn_walk_alone` — 54-movie-night.js:968 · ~38 Wörter
 
 **Auslöser:**
 - Ereignis `mn_lights` → `mn_film`, Tag 11 19:58–21:30

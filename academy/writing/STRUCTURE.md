@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 348 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 24 · main/skippable 28 · side/branch 13 · side/mandatory 7 · side/optional 45 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 353 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 24 · main/skippable 28 · side/branch 13 · side/mandatory 7 · side/optional 50 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -359,7 +359,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 15:00 [„One more, pet.“](scenes/a1/d04/sfan_call.md) `side` `optional` — Saoirse fordert Rowan immer wieder zu einem Spiel heraus: „One more, pet. I want to see that line again.“ Annehmen führt zu Tischpreis, Linie, Duell und ihrem Wort zur Linie.
 ### Tag 4
 
-- 17:40 [Golden Hour mit Pippa](scenes/a1/d04/pippa_golden_hour.md) `side` `optional` — Rowan löst das Truth-or-Dare-Versprechen ein: Pippa holt ihn am Commons Beach ab, und er fotografiert sie, einmal ist sie selbst im Bild. Oder er lässt sie zuerst ihn fotografieren, und das Licht ist weg.
+- 17:40 [Golden Hour mit Pippa](scenes/a1/d04/pippa_golden_hour.md) `side` `optional` — Rowan löst das Truth-or-Dare-Versprechen ein: Pippa holt ihn am Commons Beach ab, und er fotografiert sie, einmal ist sie selbst im Bild. Georgie isst auf der untersten Strandstufe ihr Abendbrot, wo Pippa sie sehen kann, und wird danach von ihr zum Tower gebracht. Oder er lässt sie zuerst ihn fotografieren, und das Licht ist weg.
 ### Tag 4–26 (frei im Zeitraum)
 
 **Abend**
@@ -677,6 +677,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 15:00 [Nach der Story Hour bei Chuck](scenes/a1/d15/umb_chuck_roof_sh.md) `main` `optional` — Ersatzweg für die Umbra-Frage: Montags ab Tag 15 nach der Story Hour in Chucks Werkstatt (Stelle „Ask Chuck about Umbra House“), während Chuck eine Schiffsuhr aufzieht, die nie richtig geht. Danach läuft `umb_chuck_roof`.
 ### Tag 15–17 (frei im Zeitraum)
 
+- 16:00 [Gideon misst](scenes/a1/d15/inya_gid_terraces.md) `side` `optional` — Inya holt Rowan zu einem Übungsspiel auf die Duel Terraces. Gideon kommt vorbei und sagt höflich Dinge, die stimmen und sie treffen: der Pfad hinter dem Leuchtturm, „summers here“. Rowan versteht die Anspielung nicht; Inya wird schroff.
 **Bewegung III „Inside“**
 
 - 17:30 [Eine Lampe halten im Ruinenfeld](scenes/a1/d15/umb_ruins_ask.md) `main` `skippable` — Am Abend von Tag 15 (sonst Tag 17) sitzt Viktor mit Seil und Planrolle auf den Stufen von Bungalow 5: „Tonight. The ruins field. I need somebody to hold a lamp who won't talk to it.“ Rowan sagt zu, fragt erst, was man nachts sieht, oder lehnt ab.
@@ -711,6 +712,8 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 10:30 [Was in Konservierung liegt](scenes/a1/d17/umb_ashdown_after.md) `main` `skippable` — Weil Rowan nach Hales Bericht gefragt (Tariq hat es gemeldet) oder sie auf dem Feld nach Hale gefragt hat, hält Ashdown ihn an – nach Lore auf dem Quad an Tag 17 oder in ihrer Sprechstunde. Sie sagt den ehrlichsten Satz ihrer Woche: manches liege in Konservierung, weil es zerbrechlich sei, manches, weil die Menschen es sind. Rowan fragt sanft nach, lässt es, oder nennt Viktors Namen.
 ### Tag 18
 
+- 15:30 [Die Dunkelkammer](scenes/a1/d18/pippa_darkroom.md) `side` `optional` — Donnerstag, Pippas zwei Stunden in der Dunkelkammer des Fotoklubs (Schrank hinter der Pinnwand der Student Lounge). Georgie ist „die Uhr“ und sagt Belichtung, Entwickler, Stopp und Fixierer in ihrer Spieltisch-Sprache an; Pippa prüft vorher, ob sie gegessen hat. Um halb fünf geht Georgie und sagt Rowan an der Tür, was Pippa über ihn sagt. Danach sind die beiden allein im Rotlicht.
+- 16:00 [Inyas Geburtstag](scenes/a1/d18/inya_gid_bday.md) `side` `optional` — Auf Inyas Route flieht Inya vor ihrem Geburtstag über den Quad. Gideon gratuliert ihr laut: „Registrars keep such interesting files.“ Rowan kann sagen, der Geburtstag gehöre zu ihm, und Inya lädt ihn zum Kuchen um sieben in Mamas Küche ein.
 **Bewegung III „Inside“**
 
 - 19:00 [Charter Reading Group: Artikel 4, Anmerkung 2](scenes/a1/d18/umb_noor_note.md) `main` `optional` — Donnerstagabend in der Bibliothek: Noor und Jun-ho bilden mit Rowan die Charter Reading Group. Bevor sie Artikel eins lesen, zeigt Noor in einer alten Ausgabe der „Notes to the Charter“ eine Anmerkung aus dem dritten Jahr der Akademie: Umbra House ist ein Ort, den kein Student betreten und zu dem kein Student „gerufen“ werden darf. Rowan rechnet nach, fragt warum, oder beginnt mit dem Lesen.
@@ -742,6 +745,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 21–26 (frei im Zeitraum)
 
 - 17:00 [Die Möwe](scenes/a1/d21/sunfred_gull.md) `side` `optional` — Das Zählen ist Alltag geworden: 350 s, Sunny sagt 345. Freddie hat Sunny als Karte gezeichnet, als Möwe, die laut ist, alles zählt und Pommes klaut („a safety chip“). Auf Sunnys Route verrät Freddie, dass Sunny dauernd von Rowan redet.
+### Tag 21–22 (frei im Zeitraum)
+
+- 19:10 [Georgie heimbringen](scenes/a1/d21/pippa_tower_walk.md) `side` `optional` — Pippa und Rowan bringen Georgie vor acht zum Spectral Tower. Unterwegs fragt Georgie ein Verb ab, an der Tür trägt Pippa sie selbst in Thandis grünes Buch ein, und Georgie lädt Rowan wieder ein: „She said yes too fast, so it's a real yes.“
 ### Tag 22–24 (frei im Zeitraum)
 
 - 07:30 [Der Herold: Die Kapitänin kommt](scenes/a1/d22/lilia_herald.md) `main` `skippable` — Am Morgen des Rekrutierungstags erzählt Zeynep, die Kapitänin habe alle Game Sheets von Rowan angefordert; Willas sagt im Vorbeigehen: „She's coming to look at you. Don't be weird about it.“
@@ -772,7 +778,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 07:00 [Nathan erzählt von der Geisterwache](scenes/a1/d23/umb_gw_tell.md) `main` `branch` — Wer die Geisterwache verpasst hat, bekommt sie am Morgen von Nathan nachgespielt: das Licht, Sammys Satz, Tavitas tiefe Stimme („Ghosts don't need matches.“) und die nie gebrauchte Pfanne.
 ### Tag 23–26 (frei im Zeitraum)
 
-- 07:30 [Die Insel redet über Lilia](scenes/a1/d23/lilia_gossip.md) `main` `skippable` — Am Morgen nach der Rekrutierung redet die Insel von nichts anderem; Tomis Fassung ist an drei Stellen falsch.
+- 07:30 [Die Insel redet über Lilia](scenes/a1/d23/lilia_gossip.md) `main` `skippable` — Am Morgen nach der Rekrutierung redet die Insel von nichts anderem; Tomis Fassung ist an drei Stellen falsch. Daneben sendet Cas die Geschichte als Reportage für ein Publikum von einer: Marit, die sie als Tragödie nimmt.
 ### Tag 23
 
 **Bewegung III „Inside“**
@@ -781,6 +787,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 23–25 (frei im Zeitraum)
 
 - 11:00 [Zu viel](scenes/a1/d23/sunny_hold.md) `side` `optional` — Es wird zu viel: Sunny ist überall. Rowan spricht es an; sie sagt „I don't do ‚later‘“ und deutet an, warum sie festhält. Danach neue Regeln: morgens und abends zählen, dazwischen „allowed out of my sight“.
+- 12:00 [Gideon über Hände](scenes/a1/d23/inya_gid_lunch.md) `side` `optional` — Mittag in der Mensa. Gideon setzt sich dazu und spricht über Inyas Hand am Bleistift und eine Organisatorin auf dem Festland mit denselben Händen. Wer ihn danach nach Inya fragt, verliert bei ihr.
 ### Tag 23–26 (frei im Zeitraum)
 
 - 14:40 [Aufnahme ins Battle Team](scenes/a1/d23/bt_induction.md) `main` `mandatory` — Am Nachmittag nach der Rekrutierung wird Rowan in der Great Arena ins Battle Team aufgenommen; kommt er nicht von selbst, holt Willas ihn („She said you'd come. I said I'd make sure.“). Rox steckt ihm die Nadel schief an, das Team reagiert, Lilia kommt die letzten Minuten herein und sagt einen Satz.

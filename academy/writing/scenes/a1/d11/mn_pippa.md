@@ -35,10 +35,10 @@ Schüchtern, warm, leise komisch (Pippa verheddert sich in ihren Sätzen); der V
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~767 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mn_p_pippa` — 54-movie-night.js:268 · ~188 Wörter
-- `mn_dark_pippa` — 54-movie-night.js:714 · ~458 Wörter
-- `mn_walk_pippa` — 54-movie-night.js:920 · ~121 Wörter
+**Code-Szenen** (3, zusammen ~790 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `mn_p_pippa` — 54-movie-night.js:268 · ~211 Wörter
+- `mn_dark_pippa` — 54-movie-night.js:716 · ~458 Wörter
+- `mn_walk_pippa` — 54-movie-night.js:922 · ~121 Wörter
 
 **Auslöser:**
 - Platz `student_lounge` (pippa) → `mn_p_pippa`
@@ -79,7 +79,7 @@ Schüchtern, warm, leise komisch (Pippa verheddert sich in ihren Sätzen); der V
 - Rowan erfährt pippa_x_asks_first („She always asks before she takes someone's photograph.“) (`mn_dark_pippa`)
 - Rowan erfährt pippa_x_show_first („She shows people their photographs before anybody else sees them, a rule she made herself.“) — wenn !!mn_pippa_shot_by_rowan (`mn_walk_pippa`)
 
-**Figuren (Anzahl Redezeilen):** pippa (20)
+**Figuren (Anzahl Redezeilen):** pippa (21)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

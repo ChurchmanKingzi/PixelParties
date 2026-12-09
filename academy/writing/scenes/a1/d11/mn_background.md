@@ -31,9 +31,9 @@ Je eine kurze Charakterzeile, trocken (Jun-ho), zerknirscht (Mikoto), düster-ko
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~196 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mn_bg_junho` — 54-movie-night.js:356 · ~39 Wörter
-- `mn_bg_mikoto` — 54-movie-night.js:365 · ~42 Wörter
-- `mn_bg_sf` — 54-movie-night.js:374 · ~115 Wörter
+- `mn_bg_junho` — 54-movie-night.js:358 · ~39 Wörter
+- `mn_bg_mikoto` — 54-movie-night.js:367 · ~42 Wörter
+- `mn_bg_sf` — 54-movie-night.js:376 · ~115 Wörter
 
 **Auslöser:**
 - Platz `student_lounge` (junho) → `mn_bg_junho`
