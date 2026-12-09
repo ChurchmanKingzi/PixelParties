@@ -24,7 +24,7 @@ In der Great Arena stellt Gani über die Lautsprecher das Battle Team vor, jedes
   - Priya Raman: First Reserve, zweites Jahr, Rare Hall; Deck „Pew-Pew!“, Bogenschütze im Hologramm. Sie blickt zur weißen Bank und zu Rana am Ende der grauen Reihen (`met_priya`, `priya_1`).
   - Kenji Watanabe: Starter, zweites Jahr, Rare Hall; Deck „Future Tech, version nine“. „Fourteen hours yesterday. Thirteen and a half. … GG in advance.“ (`met_kenji`, `kenji_1`).
   - Willas Tann: Starter, viertes Jahr, Spectral, „formerly of the Commons“; Deck „Suicide Bombers“ mit Ida, Adept of Destruction. „Hurts us first. Hurts them worse.“ Er isst sonntags bei Mama (`met_willas`, `willas_1`).
-  - Saoirse Flynn: Starter, drittes Jahr, Rare Hall; Deck „Deepsea Terror“ mit Siphem. Sie kommt 41 Sekunden zu spät, barfuß und mit Apfel über die Ränge („Tide was doing something.“, `met_saoirse`, `saoirse_2`).
+  - Saoirse Flynn: Starter, drittes Jahr, wohnt im Bootshaus (Ansage „the Boathouse“, Gideon: „The Boathouse. How irritating.“); Deck „Deepsea Terror“ mit Siphem. Sie kommt 41 Sekunden zu spät, barfuß und mit Apfel über die Ränge („Tide was doing something.“, `met_saoirse`, `saoirse_2`).
   - Dominic Achterberg: Vize-Captain, drittes Jahr, Spectral; Deck „Endgame Study“ mit Kasperov. „Sixty-three and a half percent, not sixty-four.“ (`met_dom`, `dom_1`).
   - Lilia Mann: Captain, viertes Jahr, zwei Jahre in Folge auf Ladder-Zeile eins; Deck „Cool Gang“ mit Thorad, „Currently abroad.“ Saoirse: „She says hello. She says don't be weird about the spotlight.“ (`saoirse_x_lilia_best_friend`).
 - Der Schaukampf Dom gegen Saoirse, „Exhibition. Not ranked, not stamped.“:

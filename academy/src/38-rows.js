@@ -1026,7 +1026,7 @@ scene("chat_sammy_ferry", {
           { text: "\"You could carry it over one arm. Still counts.\"", steps: [
             { say: "rowan", text: "\"You could carry it over one arm. Still counts.\"" },
             { text: "He considers this as a serious tactical proposal. He tries the arm, without the coat." },
-            { say: "sammy", text: "\"Over one arm. Like a — like a duellist. Hm.\"" },
+            { say: "sammy", text: "\"Over one arm. Like a — like a duelist. Hm.\"" },
             { say: "sammy", text: "\"No. If I take it off once, I'm the boy who used to have a coat. I'd rather be damp.\"" },
             AFF("sammy", 1, "Tried to help")
           ] },
@@ -1692,8 +1692,8 @@ scene("row_b4", {
         AFF("leona", 3, "Sat with her")
       ] },
       { text: "Nod to all three, and keep it short.", steps: [
-        { say: "rowan", text: "\"Afternoon.\"" },
-        { say: "maisie", text: "\"Afternoon, love.\" Without looking up from the bench." },
+        { say: "rowan", text: (s)=>s.minutes < 720 ? "\"Morning.\"" : "\"Afternoon.\"" },
+        { say: "maisie", text: (s)=>(s.minutes < 720 ? "\"Mornin', love.\"" : "\"Afternoon, love.\"") + " Without looking up from the bench." },
         { text: "Fiona inclines her head a precise half-inch. Leona nods back, exactly as much as you nodded." }
       ] }
     ] },
@@ -1904,7 +1904,7 @@ scene("row_b4_candle", {
         { say: "maisie", text: "\"She IS a right laugh!\"" },
         LEARN("maisie_like_8"),
         TELL("maisie", "fiona_x_hides_jokes"),
-        { say: "fiona", text: "\"You see what I live with. Since noon.\"" }
+        { say: "fiona", text: "\"You see what I live with. Since this morning.\"" }
       ] }
     ] },
     AFF("fiona", 2, "Matched her deadpan"),
@@ -2023,7 +2023,7 @@ scene("row_b6", {
         AFF("dmitri", 3, "Curious")
       ] },
       { text: "Nod to all three, and keep it short.", steps: [
-        { say: "rowan", text: "\"Afternoon.\"" },
+        { say: "rowan", text: (s)=>s.minutes < 720 ? "\"Morning.\"" : "\"Afternoon.\"" },
         { say: "tobias", text: "\"Vance.\"" },
         { text: "Sammy raises a hand and then, on second thought, makes it a slower and more mysterious hand. The hammock does not comment." }
       ] }

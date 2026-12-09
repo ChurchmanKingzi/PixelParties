@@ -101,7 +101,6 @@ Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist
   - `leona_rule_asked` (Freetime): Rowan fragte nach einer Regel; spätere Szene kann die nächste Regel nachliefern.
   - `chal_leona_no`: Er lehnte ihr Duell ab; später bietet sie es nicht noch einmal an, er muss fragen.
 - **Gelesene Flags, die stimmen müssen:** `leona_said_face`, `leona_said_novels`, `leona_said_knox`, `leona_told_b4`, `tod_asked_leona` / `tod_pried_leona` / `tod_dared_leona`, `umb_inquest_public` / `_private` / `_other`.
-- **Toter Zweig:** `supper_leona_viktor` wird bedingungslos gesetzt; der `!supper_leona_viktor`-Zweig in `talk_leona_evening1` ist unerreichbar.
 
 ## Beziehungen
 - **Maisie:** Leona hört sich alles über den Projektor an und mag sie mehr als geplant. Maisie fragt sie offen nach dem Professor (`leona_4`), Leona stimmt zu und ist fertig.

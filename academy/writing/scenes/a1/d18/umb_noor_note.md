@@ -19,9 +19,9 @@ Donnerstagabend in der Bibliothek: Noor und Jun-ho bilden mit Rowan die Charter 
 ## Festgelegt
 - Tag 18 (Do), 19:00–20:30, Bibliothek, Tisch unter dem Westfenster; Karte "CHARTER READING GROUP" ("It is nine articles. You have signed it. Have you read it?").
 - Noor Al-Sayed (Rare Hall, blaues Hijab, Regelbuch kantengenau) stellt sich vor, falls nötig (`met_noor`); Jun-ho mit Karteikarten ("Patch one: …", "An observation: …").
-- Die neue Ausgabe der Notes hat hinten eine Karte, Umbra House ist ohne Datum durchgestrichen (jede andere Änderung hat ein Datum). Vier ältere Drucke; im ältesten fehlt der Strich, aber: "Article Four, Note 2. Amended in the Academy's third year: 'Umbra House is a place no student may enter, and to which no student may be called.'"
+- Die neue Ausgabe der Notes hat hinten eine Karte, Umbra House ist ohne Datum durchgestrichen (jede andere Änderung hat ein Datum). Kennt Rowan das schon vom Brunnen (`noor_x_undated_line` aus `or_umbra`), erzählt Noor es nicht neu („You were at the fountain, I think …“). Vier ältere Drucke; im ältesten fehlt der Strich, aber: "Article Four, Note 2. Amended in the Academy's third year: 'Umbra House is a place no student may enter, and to which no student may be called.'"
 - Einziges namentlich genanntes Gebäude in den Notes. „Called“ heißt in der Charta: herausgefordert. Noor deutet es als Regel gegen Mutproben: "An empty house on a hill is a dare with a roof on." Nicht geändert, obwohl jetzt Gerüst steht ("I asked at the desk."). → `noor_x_article4_note` (Jun-ho Zeuge).
-- „The third year. That's nine years ago.“ → "We're the twelfth intake. Yes." `umb_noor_year`, noor +1. „Why would anybody call a student up there?“ → "I don't know. … I dislike not knowing." „Shall we start on Article One?“ → `umb_noor_read`, noor +1.
+- „The third year. That's nine years ago.“ → "We are the twelfth intake. Yes." `umb_noor_year`, noor +1. „Why would anybody call a student up there?“ → "I do not know. … I dislike not knowing." „Shall we start on Article One?“ → `umb_noor_read`, noor +1.
 - Kanon: Die Akademie ist im zwölften Jahr; ihr drittes Jahr war vor neun Jahren (passt zu Jahrbuch Band drei). `charter_studied` wird NICHT gesetzt (K6). Die Charta bleibt eine Schultradition.
 - Danach liest die Gruppe Artikel eins und zwei; um 20:30 gehen die Lampen aus.
 

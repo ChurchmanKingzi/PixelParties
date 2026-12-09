@@ -1213,7 +1213,8 @@ scene("amb_magnus", {
     { say: "magnus", text: "\"Draft night on Fridays. Expected value of a booster here is lower than on the mainland by six percent. I come anyway. Don't tell anyone.\"" },
     { jump: "out" },
     { label: "any" },
-    { say: "magnus", text: "\"Vance. Still ranked below me.\" He doesn't check." },
+    { when: (s)=>STORY.ladder.rank(s, "magnus") < STORY.ladder.rank(s, "rowan"), say: "magnus", text: "\"Vance. Still ranked below me.\" He doesn't check." },
+    { when: (s)=>!(STORY.ladder.rank(s, "magnus") < STORY.ladder.rank(s, "rowan")), say: "magnus", text: "\"Vance. Above me on the sheet.\" He doesn't check. \"Temporarily.\"" },
     TELL("magnus", "rowan_x_placement_record"),
     LEARN("magnus_habit"),
     ...DONE
@@ -1518,14 +1519,14 @@ scene("amb_fiona", {
     { label: "meet" },
     { label: "lib" },
     { text: "In the darkest alcove of the Library, under a reading lamp turned low, Fiona sits with a book of old sea ballads and an expression of deep, professional gloom." },
-    { when: ODD, say: "fiona", text: "\"Rowan. You've found me in my natural habitat.\" A slow pause. \"The fog's due at nine. I'm waiting for it.\"" },
+    { when: ODD, say: "fiona", text: "\"Rowan Vance. You have found me in my natural habitat.\" A slow pause. \"The fog is due at nine. I am waiting for it.\"" },
     Object.assign(LEARN("fiona_like_4"), { when: ODD }),
-    { when: EVEN, say: "fiona", text: "\"Every ballad in this book ends with somebody walking into the sea.\" Her mouth twitches. \"I'm on page forty. Nobody's walked in yet. I'm getting impatient.\"" },
+    { when: EVEN, say: "fiona", text: "\"Every ballad in this book ends with somebody walking into the sea.\" Her mouth twitches. \"I am on page forty. Nobody has walked in yet. I am getting impatient.\"" },
     Object.assign(LEARN("fiona_habit"), { when: EVEN }),
     MET("fiona", "Fiona Blackwood"),
     { jump: "out" },
     { label: "any" },
-    { say: "fiona", text: "\"Rowan.\" Placed like a candle." },
+    { say: "fiona", text: "\"Rowan Vance.\" She does not look up from the ballads." },
     ...DONE
   ]
 });
@@ -1692,7 +1693,7 @@ scene("amb_anni", {
     { say: "anni", text: "\"The spa is free for Tower residents. It would be wasteful not to come. I am being thrifty.\" She closes her eyes with great correctness." },
     { jump: "out" },
     { label: "any" },
-    { say: "anni", text: "\"Good day, Rowan.\"" },
+    { say: "anni", text: "\"Good day, Mr. Vance.\"" },
     ...DONE
   ]
 });

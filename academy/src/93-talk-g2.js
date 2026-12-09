@@ -2652,7 +2652,7 @@ TALK("sammy", "week2", [
   SAY("sammy", `"Fiona gave me a lesson on her porch. 'Look glad,' she said, at the end." A pause. "I've been practicing looking glad. It's harder than ominous."`, { when: (s) => SFS(s) >= 2 }),
   SAY("sammy", `"The Monday sheet's out. I went down two places, quietly. Nobody noticed." Ordinary: "That's — I mean, that's good. That's what I wanted."`, { when: (s) => SFS(s) < 2 }),
   Object.assign(LEARN("sammy_x_week1_down"), { when: (s) => SFS(s) < 2 }),
-  SAY("sammy", `"I've a new line. Number thirty-one. 'The second week is when they start to wonder.'" He looks at you, hopeful. "Are they wondering?"`),
+  SAY("sammy", `"I've got a new line. Number thirty-one. 'The second week is when they start to wonder.'" He looks at you, hopeful. "Are they wondering?"`),
   LEARN("sammy_4"),
   { choice: [
     OPT(`"They're wondering."`, [
@@ -2741,10 +2741,10 @@ TALK("tobias", "post_placement", [
             AFF("tobias", -1, "Said the Rare lot earned it") ])
         ] } ]),
     OPT(`"Where are you from, Tobias?"`, { when: NF("tobias_said_saltgate"), steps: [
-      SAY("tobias", `"Saltgate." A pause, while he decides what that costs. "Docks like these. Greyer. Ain't nobody leaves their trunks out."`),
+      SAY("tobias", `"Saltgate." A pause, while he decides what that costs. "Mill town. Greyer than this, and wetter. Ain't nobody leaves their trunks out."`),
       LEARN("tobias_x_saltgate"),
       { flag: "tobias_said_saltgate" } ] }),
-    OPT(`"Like the docks at Saltgate?"`, { when: F("tobias_said_saltgate"), steps: [
+    OPT(`"Like Saltgate?"`, { when: F("tobias_said_saltgate"), steps: [
       SAY("tobias", `"Greyer, Saltgate." A pause. "And ain't nobody leaves their trunks out."`) ] }),
     OPT(`"How'd you break your nose?"`, { when: NOT(KN("tobias_x_boxing")), steps: [
       SAY("tobias", `"Boxing. Church club, back home." He touches the bent bridge of it, briefly. "Bloke called Dean. Good left. Better than mine."`),
