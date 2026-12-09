@@ -68,6 +68,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 - **Fiona-Strang:** `sf_lesson` (Tag 6–8: Pause, Kerze, Mantel, „look glad“; `sf_lesson_matches`, `sf_lesson_kind`, `sf_lesson_glad`), `sf_defend` (Tag 12, Gideon; `sf_defend_rowan`/`_room`/`_hushed`, `sf_sammy_spoke`), `ff_talks` (Tag 12, „practice looking glad“), `sf_friends` (Tag 16–18, schwarzer Schal, „Three, if you'd like to be counted“, Dmitris Licht). Stufen in `s.vars.sf_stage` (2/3/4).
 - **Nummern bisher:** 12, 17, 31 (32 wurde angelesen, nur „The“). Sätze gelten als verbraucht.
 - **Ungelesene Flags als Anknüpfung:** `sammy_ferry_umbrella` (Nathan-Spannung), `sammy_ferry_line` (er hat den Satz nur Rowan und dem Spiegel gesagt), `rel_sammy_tobias`, `rel_sammy_dmitri`, `rel_sammy_fiona`, `chal_sammy_no`.
+- **Tag 3, `tod_night` (Ausbau 9.12.2026):** Antwortet auf Fionas Club-Fair-Bemerkung tief („It may yet turn.“ / „It was a *tactical* pole.“); mit `sf_shadow_told` bleibt das Notizbuch im Mantel. Bei Ashtons Cartoon-Wahrheit widerspricht er ihm über die zweite Staffel der Serie mit dem maskierten Prinzen („Sorry. It is, though.“); Ashton: „You and I are going to have words.“ (Anknüpfung, ungelesen).
 
 ## Beziehungen
 - **Tobias:** macht ihm Angst und ist der Grund, warum zweimal jemand aufgehört hat, über den Mantel zu lachen. Sammy sagt es Tobias nie; er beschützt ihn zurück, indem er nicht erzählt, dass Tobias beim Lagerfeuer den Atem anhielt.

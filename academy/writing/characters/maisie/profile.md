@@ -77,6 +77,7 @@ Maisie ist neunzehn, Table Tech auf dem Auxiliary-Track und die Tochter von Dere
 - **Flags, auf die Text reagieren MUSS:** `maisie_ferry_met`, `maisie_ferry_holo`, `maisie_bench_held`, `tod_asked_maisie`/`tod_dared_maisie`, `tod_fiona_secret`.
 - **Ungelesene Flags:** `chal_maisie_no`, `rel_maisie_fiona`, `rel_maisie_leona`, `maisie_holo_island` (nur in `row_b4`).
 - **Akt-1-Grenzen:** keine Andeutung von Medium, Mosaikstaub, Umbra Rares, Marrow (ab Tag 61) oder Santángels „additive“ (ab Tag 62). Kein Flirt mit Rowan.
+- **Tag 3, `tod_night` (Ausbau 9.12.2026):** Ihre ungefragte Wahrheit: ein Toaster, der nur im Dunkeln toastet (Lichtsensor verkehrt herum; me dad aß einen Monat lang im Schuppen bei geschlossener Tür). Sie hat Fiona so einen **versprochen** („Done, love. It'll catch fire, mind.“), noch nicht eingelöst.
 
 ## Beziehungen
 - **Fiona:** Mitbewohnerin. Den Spitzenvorhang hat Maisie zweimal angezündet, als Entschuldigung die Kerzenhalterung neu verdrahtet. Fionas Stimme spielt sie nie nach. Sie ist stolz, wenn Fiona in die Sonne geht.

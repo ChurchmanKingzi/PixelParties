@@ -23,8 +23,8 @@ Nach dem Singen tragen Rafa und Baylee ein Bankett auf ausgehängten Bungalowtü
 - Auftritte auf jedem Pfad: Mama tanzt mit Baylee („Since now.“); Freddie holt Teobalt, er schreibt den Tanz erst auf die Rota (`bf_tf_dance`, „THERE he is!“); Ashton und Jessica walzern („One song.“ – es werden drei); Mikoto tanzt aus dem Buch, Trixie mit der Motte Florence, Livvie mit Pappteller; Dmitri „Three minutes forty“; Viktor und Eloise zeichnen auf der Düne; Tomi nimmt Wetten an; Sunny tanzt mit Nathan im Flachwasser; Victoria tanzt nicht; Maisie allein in Schweißerbrille; Rafa mit Grillzange, ohne Bandana. Ohne Inya-Route: Tanzduell Inya gegen Sunny im Wasser, Inya verliert („Rude.“). Ohne Fiona-Route: Sammy tanzt allein, Fiona korrigiert ihn im Vorbeigehen („Chin up, Sammy. Coat open.“).
 - Mit Route (`romance_route`): Freya geht vorbei, „you dance like a wardrobe being moved … Wardrobes are very reliable“, fasst Rowan nicht an; dann folgt `date_dance_<id>` (siehe Date-Karten).
 - Ohne Route: bis zu zwei Tänze (`bf_danced_<id>`, Zähler `vars.bf_dances`): Freya (→ `bf_dance_freya`), Sunny (Wettlauf zum Wasser, „You try things you're bad at“), Mama Odalys („All elbows. Like my boy was.“ – mehr sagt sie nicht), Trixie (für Florence langsam), sowie Inya, Marit, Pippa, Fiona, jeweils nur ohne `romance_declined_<id>`. „Sit this one out, and eat“ beendet das Tanzen.
-- `bf_dance_freya`: Freya ist seit der zweiten Strophe auf Wasser; Hedda fühlt ihr immer wieder die Stirn. Ohne `met_freya` stellt sie sich vor (praktisch tot nach ToD). Sie führt, „I am very good, and you will be adequate“.
-  - Bei `freya_declined`/`freya_friends`/`freya_no_kiss`: nur „Friend Rowan … like a wardrobe being moved, and I mean it fondly.“
+- `bf_dance_freya`: Freya ist seit der zweiten Strophe auf Wasser; Hedda fühlt ihr immer wieder die Stirn. Rowan kennt sie sicher (`welcome_supper`; die frühere Vorstellungsfassung ohne `met_freya` ist gestrichen, OPEN O-003). Sie führt, „I am very good, and you will be adequate“.
+  - Bei `freya_no_kiss` (Besuch 2 an Tag 4; `freya_declined`/`freya_friends` aus Besuch 3 sind vor dem Mixer unerreichbar, Reserve im Code): nur „Friend Rowan … like a wardrobe being moved, and I mean it fondly.“
   - Bei `freya_slept` (Zweig `again`): „My door is open tonight, as it always is.“ → „After the embers“ setzt `bf_freya_invite`.
   - Sonst die nüchterne Einladung, ihre Regel „I ask sober, and only people who are sober“ (kennt Rowan `freya_x_asks_first` schon aus ihren Abenden, fragt er nicht mehr „Why?“: „You know my rule“): zur Tür von Bungalow 2 nach der Glut, Hedda und Trixie machen bis zum Morgen die Motten; „no love story. A good night, and coffee in the morning … no is a perfectly good word.“ (mit `freya_x_no_love_story`: „The terms are the ones I gave you on the step“) Ja → `bf_freya_invite`, `freya_invited`; „Not tonight“ → `freya_invited`, `freya_v2`, `freya_not_yet` („It is not milk.“); Nein → `freya_invited`, `freya_v2`, `freya_declined` (+2 Zuneigung).
 
@@ -33,7 +33,7 @@ Der warme Höhepunkt des Abends: viel Ensemble, viel Komik, ein überraschend st
 
 ## Offene Fäden
 - Mamas „my boy“ wird nicht erklärt.
-- Der `again`-Zweig (`freya_slept`) ist praktisch unerreichbar, weil die erste Nacht bei Freya frühestens nach dem Mixer möglich ist.
+- Der `again`-Zweig (`freya_slept`) ist unerreichbar, weil die erste Nacht bei Freya frühestens nach dem Mixer möglich ist (Tag 3 ist Truth or Dare, vor dem Tanz also höchstens Besuch 1 und 2); er bleibt als Reserve stehen und ist im Code mit „unerreichbar seit TOD_DAY = 3“ markiert.
 - Tobias' Radio „in the home“ (Heim) wird nicht vertieft.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->

@@ -83,6 +83,7 @@ Ashton ist neunzehn, der zweite Sohn einer Lösungsmittel-Dynastie, und er führ
   - `ashton_tip_refused`: „Nobody has ever handed one of those back.“ Stärkster ungelesener Haken; sollte in Woche 2 nachklingen.
   - `ashton_owed_word`: Rowan schuldet Jessica das Wort „beautifully“. Eine Szene, in der Ashton es einfordert oder großmütig erlässt.
   - `chal_ashton_no`, `rel_ashton_*`, `wager_isle_ashton_*`, `deck_remark_ashton`/`skipped`.
+- **Tag 3, `tod_turn` (Ausbau 9.12.2026):** Truth „never make it into a speech“: Cartoons, japanische; Clemmie (elf) schickt mit jedem Brief eine Liste, er schaut alles und schreibt Notizen zurück (`ashton_x_anime` damit erzählt). Die Serie mit dem maskierten Prinzen „fell apart in its second season“; Sammy widerspricht, Ashton will „words“ mit ihm.
 
 ## Beziehungen
 - **Gideon:** sein nächster männlicher Freund, und Ashton weiß nichts über ihn. Er bewundert die Handschuhe. Dass er an Gideon in der Lounge verloren hat, erzählt er als Kompliment an Gideon.

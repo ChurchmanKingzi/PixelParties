@@ -21,7 +21,7 @@ Wer Fionas Runde an Bungalow 7 verpasst hat, wird von ihr aufgespürt, wo er ger
 - Fiona: „I have left one of these on every porch on the row, and you were not on yours. Twice.“ Einladungstext wie in `tod_invite`, aber verkürzt (*Candor required. Refusals honored. Adults only. Bring something to sit on.* – ohne den Satz über den Schlüssel).
 - Fiona: „You need not answer. I have counted you in.“ Beide Antworten setzen `tod_invited` und `tod_accepted`; „I'll come and watch“ zusätzlich `tod_maybe`.
 - Kein Branden, kein Baylee, keine Blumen, kein Georgie-Brief: Diese Fakten erfährt Rowan auf diesem Pfad nicht. Dass Baylee Branden hütet, sieht er trotzdem zu Beginn von `tod_night`.
-- Kennt Rowan Fiona noch nicht, heißt sie „Girl in black lace“ (praktisch tot, weil `met_fiona` aus `welcome_supper` kommt).
+- Rowan kennt Fiona hier immer (`met_fiona` aus dem Pflicht-`welcome_supper`); die Fassung als „Girl in black lace“ ist gestrichen (OPEN O-003).
 
 ## Ton
 Kurz und trocken: Fiona als gekränkte Gastgeberin, die trotzdem niemanden auslässt. Ihr Abgang „like a small black moon“ schließt die Szene.

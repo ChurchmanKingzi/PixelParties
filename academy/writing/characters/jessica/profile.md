@@ -77,6 +77,7 @@ Jessica ist die Dame aus altem Geld, die jeden Morgen beschließt, wer sie heute
 - **Feste Termine:** Tee mit Victoria sonntags um vier (Victoria-Freetime Tag 7); Kochstunde donnerstags (ab Tag 11); Pfandhaus Tag 13; Swim Meet Tag 17: präsidiert vom Liegestuhl; Victorias Second Desk Tag 19; Gala-Komitee bei Pilar (ab Tag 14).
 - **Entscheidungs-Flags, auf die Text reagieren MUSS:** `jessica_plain` / `jessica_cheesy` (erste Anrede), `jessica_sat` (blieb sitzen; wirkt in ToD), `jessica_game_promised` (Spiel „a time and a place, in writing“, nie eingelöst), `tod_ashton_betrayed`, `tod_jessica_sand`, `tod_pried_jessica`, `tod_asked_jessica` (alle in `talk_jessica_tod`, danach vergessen).
 - **Ungelesene Flags (Anknüpfung):** `chal_jessica_no`, `deck_skipped_jessica`, `rel_ashton_jessica`, `rl_tm_jessica`; `jessica_game_promised` (offen seit Tag 1).
+- **Tag 3, `tod_turn` (Ausbau 9.12.2026):** Dare „Give the bottle a name“: Sie tauft die Flasche „Bertrand“ („came a very long way south … a terrible gossip, and he has never once been wrong“); spricht Rowan dabei nicht mit Namen an (Anrede offen, O-028).
 
 ## Beziehungen
 - **Georgie:** Suite nebenan; Haare, Feder, Hausaufgaben, „She always tells me where she'll be. In case.“ Jessica ist die Wand, hinter der Georgie steht, und will niemanden aus ihr ein Maskottchen machen lassen.

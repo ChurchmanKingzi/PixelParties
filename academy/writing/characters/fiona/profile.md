@@ -159,6 +159,7 @@ Fiona Blackwood ist die Tochter eines Bestattungshauses aus Hollowcliff, die aus
   - `rel_fiona_leona`, `rel_maisie_fiona`, `rel_sammy_fiona`.
 - **Brüche im Bestand:**
   - Der Code mischt „Mr Counts“ (Szenen) und „Mr. Counts“ (Freetime).
+- **Tag 3, `tod_night` (Ausbau 9.12.2026):** Greift in der Vorstellungsrunde den Club-Fair-Nachmittag auf (`sf_shadow_went`: „ominous weather … It was not“; `_teased`: „a very good pole“; `_told`: „paused very creditably … on the record“). Wünscht sich Maisies Dunkel-Toaster („Then it will feel at home among my curtains.“); Maisie hat ihn versprochen.
 
 ## Beziehungen
 - **Maisie:** Lärm, Funken, Güte. Fiona strickt ihr feuerfeste Ärmel und droht, sie „noch zu Lebzeiten“ heimzusuchen. Wenn Maisie etwas kaputtgeht, kommt sie zu Fiona.
