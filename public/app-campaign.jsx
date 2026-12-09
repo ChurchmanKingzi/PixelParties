@@ -421,12 +421,12 @@ function cmpApplyAnte(s, card, youWon) {
 //                 duelWon:'ethan_1', visited:'dock', var:{name:wert} }
 //   Array       alle Bedingungen müssen zutreffen
 // Frei wählbarer Spielername: Eine Kampagne kann in der Welt einen Platzhalter-Namen festlegen,
-//   world.player = { first: 'Rowan', last: 'Vance', firstVar: 'pn', lastVar: 'pl' }.
+//   world.player = { first: 'Rowan', last: 'Vance', def: ['Roman', 'Carter'], firstVar: 'pn', lastVar: 'pl' } (def: Name, wenn der Spieler keinen einträgt).
 // Die Szenen schreiben den Platzhalter; angezeigt wird der Name aus state.vars (auch GROSS geschrieben und als „Vance, R.“).
 function cmpPlayerName(world, state, text) {
   const p = world && world.player;
   if (!p || typeof text !== 'string' || !state || !state.vars) return text;
-  const f = state.vars[p.firstVar || 'pn'] || p.first, l = state.vars[p.lastVar || 'pl'] || p.last;
+  const d = p.def || [], f = state.vars[p.firstVar || 'pn'] || d[0] || p.first, l = state.vars[p.lastVar || 'pl'] || d[1] || p.last;
   if (f === p.first && l === p.last) return text;
   const esc = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   let t = text;

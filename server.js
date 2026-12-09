@@ -20726,7 +20726,7 @@ io.on('connection', (socket) => {
   socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve, drinkFx, lines, opponentDeck, goal, playerFirst, playerLast } = {}) => {
     if (!currentUser) return;
     // Academy: Sprüche mit Rowans gewähltem Namen (academyNameSwap) — die mitgeschickten oder die der Figur aus academy-lines.json
-    const acadFirst = academyNameOf(playerFirst, 'Rowan'), acadLast = academyNameOf(playerLast, 'Vance');
+    const acadFirst = academyNameOf(playerFirst, 'Roman'), acadLast = academyNameOf(playerLast, 'Carter');
     const acadOpp = 'academy_' + String(opponent || '').toLowerCase().replace(/[^a-z0-9_]/g, '');
     const acadLines = academy ? academyLinesNamed(academyLinesFromClient(lines) || academyLinesFor('campaign-' + acadOpp), acadFirst, acadLast) : null;
     // opponentUp (nur Academy): { Karte: [Seltenheit, …] } — vom Spieler geschenkte seltenere Kopien im Gegnerdeck.

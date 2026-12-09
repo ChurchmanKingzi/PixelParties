@@ -1749,7 +1749,7 @@ const ALPHA = (s) => {
   const others = ['Whisper', 'Halvorsen', 'Venture', 'Santa', 'Hale', 'Lund', 'Yamaguchi', 'Sunflower', 'Düsterwald', 'Pryce', 'Bell', 'Reyes', 'Brandt',
     'Prospero', 'Al-Sayed', 'Thana', 'Park', 'Lafayette', 'Montclair', 'Beaumont-Lyle', 'Capulet', 'Abernathy', 'Aldane', 'Solberg', 'Camara', 'Okonjo',
     'Marika', 'Fullington', 'Njord', 'Nordlicht', 'Hollis', 'Voltage', 'Blackwood', 'Helical', 'Counts', 'Crowe', 'Volkov'];
-  const me = String((s && s.vars && s.vars.pl) || 'Vance').trim() || 'Vance';
+  const me = String((s && s.vars && s.vars.pl) || 'Carter').trim() || 'Carter';
   const pos = 1 + others.filter(n => n.localeCompare(me, 'en', { sensitivity: 'base' }) < 0).length, of = others.length + 1;
   const where = pos === 1 ? 'first' : pos === of ? 'last' : pos <= 10 ? 'front' : pos <= 28 ? 'middle' : 'end';
   return { pos, of, letter: me.charAt(0).toUpperCase(), where };
@@ -40387,7 +40387,7 @@ const FULL = (s) => (STORY.ladder && STORY.ladder.board) ? STORY.ladder.board(s)
 const rankOf = (s, id) => { const b = FULL(s); if (b) for (const [r, x] of Object.entries(b.slot)) if (x === id) return +r;
   return id === "rowan" ? ((s.vars || {}).ladder || null) : null; };
 const lineOf = (s, id) => {
-  if (id === "rowan") { const v = s.vars || {}; return String(v.pl || "Vance").toUpperCase() + ", " + String(v.pn || "Rowan").charAt(0).toUpperCase() + "."; }
+  if (id === "rowan") { const v = s.vars || {}; return String(v.pl || "Carter").toUpperCase() + ", " + String(v.pn || "Roman").charAt(0).toUpperCase() + "."; }
   return (SUR[id] || (STORY.ladder && STORY.ladder.surname(id)) || id).toUpperCase() + ", " + (INI[id] || id.charAt(0).toUpperCase()) + ".";
 };
 const REC = (b, id) => b.Wn[id] == null ? "" : b.Wn[id] + "–" + (3 - b.Wn[id]);
@@ -49449,7 +49449,7 @@ const PLACE = (id, s) => { try { return STORY.talkHelp && STORY.talkHelp.place ?
 const AMB = (id, s) => { try { return STORY.ambient && STORY.ambient.at ? STORY.ambient.at(id, s) : null; } catch (e) { return null; } };
 // Rowan weiß, dass es Umbra House gibt und dass es zu ist (Tour, Saal, Gerücht)
 const UMB_SEEN = (s) => !!(s.flags || {}).or_umbra_seen || KNOWS(s, "tavita_x_umbra") || KNOWS(s, "vicar_x_umbra_closed");
-const SURNAME = (s) => String(((s.vars || {}).pl) || "Vance").trim() || "Vance";
+const SURNAME = (s) => String(((s.vars || {}).pl) || "Carter").trim() || "Carter";
 const BEFORE_HALE = (s) => SURNAME(s).localeCompare("Hale", "en", { sensitivity: "base" }) < 0;
 const VIK = "[[viktor|the man with the compass]]";
 
@@ -53382,7 +53382,9 @@ STORY.visitorHost = (s) => {
 const W = STORY.world, L = W.locations, has = (id) => !!STORY.scenes[id];
 // Der Spielername ist frei wählbar: Die Szenen schreiben „Rowan“/„Vance“ als Platzhalter, angezeigt wird der gewählte Name
 // (Variablen pn/pl; im Spiel ersetzt cmpPlayerName in app-campaign.jsx, im Playtest sub()).
-W.player = { first: "Rowan", last: "Vance", firstVar: "pn", lastVar: "pl" };
+// Bleiben die Namensfelder im Brief leer, gilt der Standardname def (Roman Carter; Rückfall auch in PN/LN in _tail.html,
+// save-ui.js, game-bridge.js, server.js academyNameOf).
+W.player = { first: "Rowan", last: "Vance", def: ["Roman", "Carter"], firstVar: "pn", lastVar: "pl" };
 // Personen, die das People-Fenster noch nicht kannte
 Object.assign(DATA.people, {"eberhart":{"name":"Eberhart von Düsterwald","first":"Eberhart","romance":false,"deck":{"name":"Iron Parade","heroes":["Toras, Master of all Weapons","Boris, the Guardian of Blackport","Alex, Trainer of Heroes"],"key":[]},"bonds":[{"w":"mikoto","label":"roommates","pub":true,"from":1},{"w":"victoria","label":"friends","pub":true,"from":7},{"w":"priya","label":"friends","pub":true,"from":6},{"w":"rox","label":"protégé","pub":true,"from":3},{"w":"noor","label":"friends","pub":true,"from":9},{"w":"baylee","label":"friends","pub":true,"from":12},{"w":"willas","label":"friends","pub":true,"from":1},{"w":"isolde","label":"rivals","pub":true,"from":68},{"w":"teobalt","label":"friends","pub":true,"from":4}]},"eloise":{"name":"Eloise Lafayette","first":"Eloise","romance":false,"deck":{"name":"Vernissage","heroes":["Tushu, the Knowledge Keeper","Atta, Speaker of Desires","Silent Water Mizune"],"key":[]},"bonds":[{"w":"marit","label":"roommates","pub":true,"from":1},{"w":"victoria","label":"friends","pub":true,"from":10},{"w":"felix","label":"crush","pub":true,"from":6},{"w":"wren","label":"protégé","pub":true,"from":9},{"w":"chuck","label":"protégé","pub":false,"from":5},{"w":"livvie","label":"teammates","pub":true,"from":5},{"w":"camille","label":"owes","pub":false,"from":20},{"w":"junho","label":"friends","pub":true,"from":6},{"w":"tariq","label":"friends","pub":true,"from":9}]},"rafa":{"name":"Rafael \"Rafa\" Okonjo","first":"Rafa","romance":false,"deck":{"name":"Secret Recipe","heroes":["Zamorin, the Spice Rajah","Nicolas, the Hidden Alchemist","Kerthwack, the Reality Breaker"],"key":[]},"bonds":[{"w":"cas","label":"roommates","pub":true,"from":1},{"w":"hedda","label":"crush","pub":true,"from":6},{"w":"odalys","label":"protégé","pub":true,"from":1},{"w":"livvie","label":"friends","pub":true,"from":7},{"w":"baylee","label":"friends","pub":true,"from":5},{"w":"camille","label":"friends","pub":true,"from":24},{"w":"willas","label":"rivals","pub":true,"from":12},{"w":"nathan","label":"friends","pub":true,"from":5},{"w":"wren","label":"friends","pub":true,"from":20}]},"cas":{"name":"Caspian \"Cas\" Abernathy","first":"Cas","romance":false,"deck":{"name":"Regatta","heroes":["Madaga, the Forsaken Seafarer","Codumbus, the Clueless Voyager","Champion, the Stormbringer"],"key":[]},"bonds":[{"w":"rafa","label":"roommates","pub":true,"from":1},{"w":"victoria","label":"teammates","pub":true,"from":4},{"w":"marit","label":"crush","pub":true,"from":5},{"w":"bex","label":"mentor","pub":true,"from":14},{"w":"vivienne","label":"protégé","pub":true,"from":4},{"w":"jessica","label":"rivals","pub":true,"from":6},{"w":"abel","label":"friends","pub":true,"from":6},{"w":"pippa","label":"friends","pub":true,"from":5},{"w":"lucas","label":"friends","pub":true,"from":8}]},"junho":{"name":"Park Jun-ho","first":"Jun-ho","romance":false,"deck":{"name":"Patch Notes","heroes":["Garius, the Great Reformer","Kit, the Shark Researcher","Maya, the Nature Fairy"],"key":[["Garius, the Great Reformer","Once per turn trades one of his older Creatures for a different one of the same or a lower level from his deck, which may act at once."],["Kit, the Shark Researcher","Every Ability she gains reveals a Creature from the deck: into his hand, a small hit on two of your targets, or a random card from your hand."],["Maya, the Nature Fairy","Each Creature placed on his side makes one of his targets sturdier."]]},"bonds":[{"w":"teobalt","label":"roommates","pub":true,"from":1},{"w":"maisie","label":"friends","pub":true,"from":8},{"w":"eloise","label":"crush","pub":true,"from":6},{"w":"wren","label":"protégé","pub":true,"from":6},{"w":"octavia","label":"protégé","pub":true,"from":15},{"w":"livvie","label":"rivals","pub":true,"from":5},{"w":"chuck","label":"protégé","pub":true,"from":4},{"w":"ashdown","label":"friends","pub":true,"from":10},{"w":"felix","label":"friends","pub":true,"from":8},{"w":"tariq","label":"protégé","pub":true,"from":6}]},"anni":{"name":"Anneliese \"Anni\" Brandt","first":"Anni","romance":false,"deck":{"name":"Man's Best Friends","heroes":["Ingo, Investor of Evil","Orthos, the Loyal Guard Dog","Alice, the Puppeteer Girl"],"key":[]},"bonds":[{"w":"teobalt","label":"friends","pub":true,"from":10},{"w":"noor","label":"rivals","pub":true,"from":4},{"w":"hana","label":"protégé","pub":true,"from":4},{"w":"mika","label":"teammates","pub":true,"from":13},{"w":"gideon","label":"distrusts","pub":true,"from":5},{"w":"saoirse","label":"enemies","pub":true,"from":9},{"w":"georgie","label":"friends","pub":true,"from":2},{"w":"ashton","label":"distrusts","pub":true,"from":3},{"w":"lucas","label":"protégé","pub":true,"from":4},{"w":"sebastian","label":"distrusts","pub":true,"from":10},{"w":"tavita","label":"protégé","pub":true,"from":14},{"w":"thandi","label":"protégé","pub":true,"from":4}]},"keoni":{"name":"Keoni Kahale","first":"Keoni","romance":false,"deck":{"name":"Lost and Found","heroes":["Darion, the Blood-Crazy Groundskeeper","Cecilia, the Harrowing Crusader","Fern, the Ship Slave"],"key":[]},"bonds":[{"w":"odalys","label":"protégé","pub":true,"from":0},{"w":"tavita","label":"friends","pub":true,"from":0},{"w":"silas","label":"protégé","pub":true,"from":0},{"w":"chuck","label":"protégé","pub":true,"from":0},{"w":"imara","label":"friends","pub":true,"from":0},{"w":"wren","label":"friends","pub":true,"from":0},{"w":"baylee","label":"friends","pub":true,"from":2},{"w":"nathan","label":"friends","pub":true,"from":1},{"w":"maisie","label":"mentor","pub":true,"from":5},{"w":"rana","label":"friends","pub":true,"from":6},{"w":"hedda","label":"friends","pub":true,"from":5},{"w":"teobalt","label":"friends","pub":true,"from":6},{"w":"sebastian","label":"distrusts","pub":true,"from":0},{"w":"cati","label":"crush","pub":true,"from":0},{"w":"shirin","label":"friends","pub":true,"from":0}]},"tavita":{"name":"Tavita \"Tavi\" Leota","first":"Tavita","romance":false,"deck":{"name":"Night Watch","heroes":["Diamond, the Keeper of Peace","Broghan, the Frozen Guardian of the North","Xal, the Animated Armor"],"key":[]},"bonds":[{"w":"sebastian","label":"enemies","pub":true,"from":0},{"w":"imara","label":"friends","pub":true,"from":0},{"w":"pilar","label":"friends","pub":true,"from":0},{"w":"octavia","label":"colleagues","pub":true,"from":0},{"w":"noor","label":"friends","pub":true,"from":14},{"w":"teobalt","label":"mentor","pub":true,"from":13},{"w":"camille","label":"crush","pub":true,"from":0},{"w":"odalys","label":"friends","pub":true,"from":0},{"w":"willas","label":"friends","pub":true,"from":0},{"w":"rox","label":"protégé","pub":true,"from":0},{"w":"anni","label":"mentor","pub":true,"from":14},{"w":"dmitri","label":"friends","pub":true,"from":20},{"w":"silas","label":"friends","pub":true,"from":0},{"w":"keoni","label":"friends","pub":true,"from":0}]}});
 // Bezeichnung, solange Rowan den Namen nicht kennt
@@ -53967,7 +53969,7 @@ const blocked = (to, from) => {
   const st = (typeof S !== "undefined") ? S : null, txt = lockText(to, st); if (!txt) return false;
   const now = Date.now();
   if (lastLock.to !== to || now - lastLock.t > 2500) {
-    const who = (typeof PN === "function") ? PN() : "Rowan", say = (typeof sub === "function") ? sub(txt) : txt;
+    const who = (typeof PN === "function") ? PN() : "Roman", say = (typeof sub === "function") ? sub(txt) : txt;
     try { if (typeof CMAP !== "undefined" && CMAP && CMAP.say) CMAP.say(who, say, true); } catch (e) {}
   }
   lastLock = { to, t: now };
@@ -94078,7 +94080,7 @@ RL.sheet = () => {
 };
 // Tafel: Murmeln aller Teams zur aktuellen Uhrzeit (fester Plan RL.TEAMS[k].m), Rowans echter Stand
 RL.teamName = (k) => { const t = RL.TEAMS[k]; if (!t) return k; if (typeof RL.teamLabel === "function") { try { const x = RL.teamLabel(k); if (x) return x; } catch (e) {} }
-  if (k === "rowan") return "Team " + ((S && S.vars && S.vars.pn) || "Rowan");
+  if (k === "rowan") return "Team " + ((S && S.vars && S.vars.pn) || "Roman");
   const c = (W.cast && W.cast[k]) || {}; return "Team " + String(c.name || k).split(" ")[0]; };
 RL.boardRows = (s) => { const step = Math.max(0, Math.min(7, Math.floor((s.minutes - RL.START) / RL.STEP)));
   return Object.keys(RL.TEAMS).map(k => ({ k, name: RL.teamName(k), n: k === "rowan" ? RL.marbles(s) : (RL.TEAMS[k].m || [])[step] || 0 })).sort((a, b) => b.n - a.n || (a.k === "rowan" ? -1 : 0)); };
@@ -96204,7 +96206,7 @@ RL.FISH = { rowan: "Herrings", inya: "Gulls", gideon: "Eels", magnus: "Marlins",
   branden: "Sprats", fiona: "Squids", tobias: "Groupers", sammy: "Anchovies", maisie: "Lobsters", rana: "Urchins" };
 // Tafel: Fischname, dazu die Vornamen aller drei
 RL.teamLabel = (k) => { const t = RL.TEAMS[k]; if (!t) return k; const s = (typeof S !== "undefined" && S) || null;
-  if (k === "rowan") return "The Herrings · " + ((s && s.vars && s.vars.pn) || "Rowan") + ", Victoria, Ashton";
+  if (k === "rowan") return "The Herrings · " + ((s && s.vars && s.vars.pn) || "Roman") + ", Victoria, Ashton";
   // alle drei: der Bürgermeister hat bei der Auslosung jeden Namen laut verlesen (Spielgestalter 8.12.2026)
   return "The " + RL.FISH[k] + " · " + (t.members || []).map(first).join(", "); };
 RL.FIRST_YEARS = [].concat(...Object.values(RL.TEAMS).map(t => t.members || [])).concat(["tomi", "freddie"]).filter(id => id !== "rowan");
@@ -97301,8 +97303,8 @@ function bgUrl(name){
       if (curBg === name && bgShown === 'none') { $('conv').style.backgroundImage = bgShown = 'url("' + mapPics[id] + '")'; try { convTint(); } catch (e3) {} } }); }
     return 'none'; }
 }
-const PN = () => (S && S.vars && S.vars.pn) || 'Rowan';
-const LN = () => (S && S.vars && S.vars.pl) || 'Vance';
+const PN = () => (S && S.vars && S.vars.pn) || 'Roman';
+const LN = () => (S && S.vars && S.vars.pl) || 'Carter';
 // [[id|Beschreibung]] in Texten und Antworten: der Name, sobald Rowan die Figur kennt (met_id), sonst die Beschreibung
 function knownRef(s){ return String(s).replace(/\[\[([a-z_]+)\|([^\]]+)\]\]/g, (m, id, d) => named(id) ? (STAFF_TITLE.test(castName(id) || '') ? tagName(id) : callName(id)) : d); }
 // Rufname: der Spitzname in Anführungszeichen, falls der volle Name einen hat (Winifred "Freddie" Camara → Freddie), sonst der Vorname
@@ -98597,7 +98599,7 @@ function askName(){
     const L = DATA.letter;
     const inp = 'font:inherit;font-size:24px;color:#2b2117;background:#e6d8ae;border:0;border-bottom:3px solid #6b4f1d;padding:2px 6px;width:11ch;margin:0 2px;outline:none';
     o.innerHTML = '<div style="max-width:760px;background:#f1e6c3;color:#2b2117;border:4px solid #c8a85a;padding:24px 32px 0;line-height:1.45;font-size:18px">'
-      + '<p style="font-size:24px;margin:0 0 14px">' + esc(L.salutation) + ' <input id="pnIn" maxlength="14" value="' + esc(PN()) + '" style="' + inp + '" aria-label="First name"> <input id="plIn" maxlength="14" value="' + esc(LN()) + '" style="' + inp + '" aria-label="Last name">,</p>'
+      + '<p style="font-size:24px;margin:0 0 14px">' + esc(L.salutation) + ' <input id="pnIn" maxlength="14" value="' + esc((S.vars && S.vars.pn) || '') + '" style="' + inp + '" aria-label="First name"> <input id="plIn" maxlength="14" value="' + esc((S.vars && S.vars.pl) || '') + '" style="' + inp + '" aria-label="Last name">,</p>'
       + L.paragraphs.map(x => '<p style="margin:0 0 12px;text-align:justify">' + esc(x) + '</p>').join('')
       + '<p style="margin:18px 0 0">' + esc(L.closing) + '</p>'
       + '<p style="margin:6px 0 0;font-size:21px"><b>' + esc(L.signature[0]) + '</b><br><span style="font-size:17px">' + esc(L.signature[1]) + '</span></p>'
@@ -98612,7 +98614,7 @@ function askName(){
       const step = () => { if (!card.isConnected) return; k -= 1; if (k <= 0) { card.style.webkitMaskImage = card.style.maskImage = ''; return; } setM(k); setTimeout(step, 66); };
       let go = false; askName.fadeIn = () => { if (go) return; go = true; setTimeout(step, 66); }; setTimeout(askName.fadeIn, 4000); }
     const clean = (v, d) => (v || '').replace(/[<>&]/g, '').trim().slice(0, 14) || d;
-    const go = () => { S.vars = S.vars || {}; S.vars.pn = clean($('pnIn').value, 'Rowan'); S.vars.pl = clean($('plIn').value, 'Vance'); S.flags.pn_set = true; save(); renderTop(); unlockAudio(); sfx('reveal', .5); o.hidden = true; o.innerHTML = ''; o.style.background = ''; res(); };
+    const go = () => { S.vars = S.vars || {}; S.vars.pn = clean($('pnIn').value, 'Roman'); S.vars.pl = clean($('plIn').value, 'Carter'); S.flags.pn_set = true; save(); renderTop(); unlockAudio(); sfx('reveal', .5); o.hidden = true; o.innerHTML = ''; o.style.background = ''; res(); };
     $('pnOk').onclick = go; for (const id of ['pnIn', 'plIn']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     setTimeout(() => { try { $('pnIn').focus(); $('pnIn').select(); } catch (e) {} }, 50);
   });

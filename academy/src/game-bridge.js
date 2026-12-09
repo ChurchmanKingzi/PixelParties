@@ -159,7 +159,7 @@
         try { toast('up', 'Deck saved', esc((S.deck && S.deck.name) || '')); } catch (er) {}
       } else if (m.type === 'deck_saved' && m.deck) {
         const count = (list) => { const o = {}; for (const n of list || []) o[n] = (o[n] || 0) + 1; return o; };
-        mutate(st => { st.deck = { id: (st.deck && st.deck.id) || 'd1', name: (st.deck && st.deck.name) || m.deck.name || 'Rowan', heroes: (m.deck.heroes || []).map(h => h && h.hero).filter(Boolean), main: count(m.deck.mainDeck), potions: count(m.deck.potionDeck) }; if (window.PPCards && window.PPCards.syncDecks) window.PPCards.syncDecks(); });
+        mutate(st => { st.deck = { id: (st.deck && st.deck.id) || 'd1', name: (st.deck && st.deck.name) || m.deck.name || 'Roman', heroes: (m.deck.heroes || []).map(h => h && h.hero).filter(Boolean), main: count(m.deck.mainDeck), potions: count(m.deck.potionDeck) }; if (window.PPCards && window.PPCards.syncDecks) window.PPCards.syncDecks(); });
         try { toast('up', 'Deck saved', ''); } catch (er) {}
       }
       if (m.type === 'deck_saved' && m.keep) return;
@@ -209,7 +209,7 @@
   window.deckPanel = () => { gameEditor(); };
   const deckForServer = (over) => {
     const d = over || S.deck || {};
-    return { name: d.name || 'Rowan', heroes: (d.heroes || []).slice(0, 3), main: Object.assign({}, d.main || {}), potions: Object.assign({}, d.potions || {}), rar: d.rar && typeof d.rar === 'object' ? JSON.parse(JSON.stringify(d.rar)) : null };
+    return { name: d.name || 'Roman', heroes: (d.heroes || []).slice(0, 3), main: Object.assign({}, d.main || {}), potions: Object.assign({}, d.potions || {}), rar: d.rar && typeof d.rar === 'object' ? JSON.parse(JSON.stringify(d.rar)) : null };
   };
   // Grobe Prüfung eines ausdrücklich übergebenen Gegnerdecks (step.opponentDeckOverride ohne checkDeck); genauer prüft server.js
   const basicProblems = (d) => {
@@ -281,7 +281,7 @@
       waiter = res;
       flush();
       let me = null; try { me = window.playerSprite ? window.playerSprite(1).toDataURL('image/png') : null; } catch (e) {}
-      const pv = (S.vars && S.vars.pn) || 'Rowan', pl = (S.vars && S.vars.pl) || 'Vance';
+      const pv = (S.vars && S.vars.pn) || 'Roman', pl = (S.vars && S.vars.pl) || 'Carter';
       // opponentUp: Karten, die Rowan der Figur in höherer Seltenheit geschenkt hat (S.npcDeckUp, 49-card-gifts.js); der Server ersetzt
       // damit im Gegnerdeck je eine niedrigere Kopie (server.js, academyOpponentRarities).
       const up = step.up || (S.npcDeckUp && S.npcDeckUp[id]) || null;
@@ -331,7 +331,7 @@
       waiter = res;
       flush();
       let me = null; try { me = window.playerSprite ? window.playerSprite(1).toDataURL('image/png') : null; } catch (e) {}
-      const pv = (S.vars && S.vars.pn) || 'Rowan', pl = (S.vars && S.vars.pl) || 'Vance';
+      const pv = (S.vars && S.vars.pn) || 'Roman', pl = (S.vars && S.vars.pl) || 'Carter';
       send({ type: 'skilltest', stId: String(o.id || 'club'), seats, explain, simplified: o.simplified !== false, ranked: false, playerName: pv + ' ' + pl, playerAvatar: me,
         avatar: avatarOf(/^[a-z0-9_]{1,24}$/.test(String(o.avatar || '')) ? o.avatar : (seats[0].id || 'dorrit')), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null });
     });
@@ -349,7 +349,7 @@
     const result = await new Promise(res => {
       waiter = res; flush();
       let me = null; try { me = window.playerSprite ? window.playerSprite(1).toDataURL('image/png') : null; } catch (e) {}
-      const pv = (S.vars && S.vars.pn) || 'Rowan', pl = (S.vars && S.vars.pl) || 'Vance';
+      const pv = (S.vars && S.vars.pn) || 'Roman', pl = (S.vars && S.vars.pl) || 'Carter';
       send({ type: 'puzzle', puzzleId: String(id), playerName: pv + ' ' + pl, playerAvatar: me });
     });
     duelEndedAt = Date.now(); window.ppDuelOn = false;

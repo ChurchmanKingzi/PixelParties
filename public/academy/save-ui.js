@@ -9,7 +9,7 @@
   const read = (n) => { try { const r = localStorage.getItem(slotKey(n)); return r ? JSON.parse(r) : null; } catch (e) { return null; } };
   const canSave = () => !!S && view === 'map' && !busy;
   const placeName = (s) => (W.locations[s.location] && W.locations[s.location].name) || s.location;
-  const who = (s) => ((s.vars && s.vars.pn) || 'Rowan') + ' ' + ((s.vars && s.vars.pl) || 'Vance');
+  const who = (s) => ((s.vars && s.vars.pn) || 'Roman') + ' ' + ((s.vars && s.vars.pl) || 'Carter');
   const stamp = (t) => { const d = new Date(t); const p = (x) => String(x).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
   const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const when = (s) => 'Day ' + s.day + ' · ' + DAYS[(s.day - 1) % 7] + ' ' + cmpFmtTime(s.minutes);
