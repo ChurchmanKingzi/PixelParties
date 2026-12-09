@@ -101,17 +101,21 @@ Mikoto ist der dünne Junge mit der runden Brille, der sich bei einer Möwe ents
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · GD · rare R101 · Deck „Tiny Bone Friends (Skeletons: healers and mages)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (9)
+### Auftritte in erzählten Szenen (13)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 7 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 3 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
 - Tag 1 · `meet_mikoto` (character/optional, 141 Zeilen) — Auf dem Vordeck entschuldigt sich ein dünner Junge mit runder Brille bei einer Möwe, die sein Sandwich frisst: Mikoto Yamaguchi, der lacht, wenn er Angst hat, …
+- Tag 19 09:00 · `cup_r1` (main/optional, 3 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
+- Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
+- Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
+- Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
 - Kurzauftritte (1–2 Zeilen): `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `w2_brant`, `mn_bex`, `mn_background`
 
 ### Kennenlernen (`met_mikoto`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_mikoto` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
-- Möglich auch in: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“), Freetime mikoto
+- Möglich auch in: `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), Freetime mikoto
 
 ### Was Rowan über Mikoto Yamaguchi erfahren kann (53 Fakten)
 
@@ -171,7 +175,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `mikoto_secret` [secret, tief] Mikoto was raised in a cold northern city by his grandmother Yamaguchi Setsuko after his parents' divorce: a loving woman convinced that the gas would leak, the roof would fall and the boy would catch something, who taught him to rehearse every possible calamity before breakfast. He arrived at school already braced, and other children did the rest. The laugh is not amusement; it is what his body does with fear, and it has cost him every friendship he nearly had. The nicknames have a reason he has never told anyone: he is mildly face-blind. He knows people by voice, by walk, by the sound of their shoes, and a silly name is the peg he hangs all that on. He is not stupid and not weak — a sharp, patient Skeleton player whose minions keep getting up, which is the only philosophy that has ever comforted him — and he is entirely without malice, which is why being disliked bewilders him afresh each time. Contradiction: the most frightened boy in the year shares a room with the most forbidding one and is not in the least afraid of him; he worked out in two days that 'Ebi' is safe, and trails him like a small boat behind a ship. His best friend on the row is Trixie Hollis, the one person who laughs WITH him and gives nicknames back.
 The face-blindness makes him a witness. From Day 27 he says, in passing and to general irritation, {H=nathan?'Nate-kun walks wrong now. He used to stamp. Now every step is the same size.'|'{H} walks wrong now. Every step is the same size.'} He hears it before anyone sees it. After the first collapse his lists get very long and, for once, everyone else's are just as long; frightened people turn out to like having someone around who has always been frightened and gets up every morning anyway. He is at risk only by accident — he might laugh at the wrong moment in front of the wrong person — and the thing in question, puzzled, would ask him what was funny and accept 'nothing, I'm scared' as a complete answer.
 Why the makers' major. He is not there for mechanics; he is there because the name is half the card. Nobody knows it better: he cannot hold a face, so he holds a name, and a player who cannot remember what a card is called cannot ask a judge about it, call for it across a table or love it. He names cards as he names people — on sight, sweetly, and right — and writes the small line of flavor under the rules text that makes a stranger smile ('They get up again. Nothing is ever properly finished.' is on three skeleton prototypes already). Within a fortnight half the working titles on the first-year pinboards are his, and the playtest table in the design lab is the first table of his life where people are glad when he sits down: they slide their nameless prototypes across to him. In Templating & Rules Text the worry turns out to be a talent: he imagines every way a sentence can go wrong, which is the whole job. He would like, one day, to be the person at Kaboom who names a set. He would not dare say so aloud. — **offen**
-- `mikoto_deck` [deck] Plays Tiny Bone Friends (Skeletons: healers and mages). — *möglich*: Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `mikoto_deck` [deck] Plays Tiny Bone Friends (Skeletons: healers and mages). — *möglich*: `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; Freetime mikoto [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
 
 ### Was Mikoto Yamaguchi über Rowan erfahren kann
 
@@ -183,7 +187,7 @@ Why the makers' major. He is not there for mechanics; he is there because the na
 - `rowan_x_first_table` He had never played on a physical table in front of people before the placements. — `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht (chat_mikoto_1 || !FMET("mikoto")(s)) && (chat_mikoto_2 ||…]
 - `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht (chat_mikoto_1 || !FMET("mikoto")(s)) && (chat_mikoto_2 ||…]
 - `rowan_x_reads_decks` Given a deck's name, he recites its whole plan and its weak point under his breath, as if reading it off a bo… — `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“)
-- `rowan_deck` Plays Gather That Storm!. — `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [über ferry_mikoto › wenn met_mikoto › Option „"Sure, let's play. I'd …]
+- `rowan_deck` Plays Gather That Storm!. — `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [über ferry_mikoto › wenn met_mikoto › Option „"Sure, let's play. I'd …]; `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; +1
 - `rowan_x_laundromat_light` His aunt leaves the laundromat light on when he is out. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
 - `rowan_x_aunt_dee` He was raised by his Aunt Dee above her laundromat. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them about the light in the laundromat.“]
 - `rowan_2` Learned the game on a cracked phone between folding shifts. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
@@ -197,7 +201,7 @@ Why the makers' major. He is not there for mechanics; he is there because the na
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("mikoto", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (74):
+- Quellen (82):
   - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Laughed with him“ [wenn nicht met_mikoto › Option „"It's a little bit funny. I'm Rowan. And the gu…]
   - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Asked if he was all right“ [wenn nicht met_mikoto › Option „"Don't apologize to the gull. I'm Rowan. Are yo…]
   - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Stayed after the laugh“ [wenn nicht met_mikoto › Option „"Am I on it?"“]
@@ -228,6 +232,14 @@ Why the makers' major. He is not there for mechanics; he is there because the na
   - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Made the room sound safe“ [wenn nicht isle_mikoto_done › Option „"He carried your trunk before you could a…]
   - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Practiced with him“ [über isle_mikoto › wenn nicht isle_mikoto_done › wenn CHAL_PRE(s) && !!s.flags[…]
   - +2 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Practiced with him“ [über isle_mikoto › wenn nicht isle_mikoto_done › wenn CHAL_PRE(s) && !!s.flags[…]
+  - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - -1 Freetime mikoto „Told him to calm down“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime mikoto „Asked about the gull“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +2 Freetime mikoto „Called him a worthy foe“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
@@ -260,15 +272,7 @@ Why the makers' major. He is not there for mechanics; he is there because the na
   - +1 Freetime mikoto „Offered to stand next to him at the fair“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - -1 Freetime mikoto „Teased me about the girl“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime mikoto „Said two was a good choice“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +1 Freetime mikoto „Promised to listen“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
-  - -2 Freetime mikoto „Made him jump“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
-  - +1 Freetime mikoto „Sat with him at the fire“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
-  - +1 Freetime mikoto „Liked his story at the fire“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
-  - +2 Freetime mikoto „Asked, and listened“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]
-  - +1 Freetime mikoto „Offered to stand next to him“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - -1 Freetime mikoto „Said to send it home“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
-  - +2 Freetime mikoto „Took him into the sea, up to the knees“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
-  - … und 4 weitere
+  - … und 12 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

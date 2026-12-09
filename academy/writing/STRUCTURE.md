@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 357 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 24 · main/skippable 28 · side/branch 13 · side/mandatory 7 · side/optional 53 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 368 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 2 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 13 · side/mandatory 7 · side/optional 53 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -702,6 +702,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 17:30 [Halb elf hinter der Sternwarte](scenes/a1/d16/umb_sc_ask.md) `main` `skippable` — Nachdem Rowan das Tagebuch gesehen hat, geht Viktor in der Abenddämmerung ein Stück neben ihm her und nennt eine Nacht: „Half past ten. Behind the observatory. Bring nothing that rattles.“ Wohin, muss er nicht sagen. Rowan sagt zu, fragt, ob das klug sei, oder sagt ab; wer nicht kommt, wird genau ein weiteres Mal gefragt.
 ### Tag 16–18 (frei im Zeitraum)
 
+- 18:25 [Anmeldung zum Freshman Cup](scenes/a1/d16/cup_signup.md) `main` `optional` — Practice Night auf den Duel Terraces: Zeynep nimmt neben ihrem Ladder-Stempel die Cup-Anmeldungen an. Rowan unterschreibt, fragt nach dem Preis, sagt „Not this year“ oder „Not yet“. Nachzügler können sich bis Donnerstag um sechs bei Zeynep auf dem Campus eintragen.
 **Abend**
 
 - 21:00 [Ein schwarzer Schal für einen Winter, den es nicht gibt](scenes/a1/d16/sf_friends.md) `side` `optional` — Spätabends auf den Stufen von Bungalow 4 strickt Fiona bei Kerzenlicht einen langen schwarzen Schal, und Sammy hält die Wolle. Die beiden vollenden einander die düsteren Sätze; jeder sagt Rowan leise, was der andere ihm bedeutet.
@@ -730,8 +731,20 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 22:00 [Zehn Uhr: losgehen oder bleiben](scenes/a1/d18/umb_sc_leave.md) `main` `skippable` — Am vereinbarten Abend um zehn in den Commons: Wer um halb elf hinter der Sternwarte sein will, muss jetzt gehen. Rowan geht (`umb_scullery`) oder bleibt.
 - 22:30 [Durch die Spülküche ins Haus](scenes/a1/d18/umb_scullery.md) `main` `skippable` — Viktor führt Rowan nachts hinter der Sternwarte den Kamm hinauf, durch die von ihm geflickte Zaunlücke zu einem lockeren Laden an der Spülküche. Rowan hält draußen Wache oder geht mit hinein: ein angehaltener Oktober – Teller im Trockengestell, ein Küchenplan mit „J. HART“, ein Kalender mit eingekreistem THURSDAY 13, schwarze Kragen an den Haken, ein halb gespieltes Duell, oben acht offene Zimmer und die verschlossene Tür von Zimmer 9 mit einem abgegriffenen hellen Fleck. Nichts wird mitgenommen.
+### Tag 19
+
+- 07:40 [KABOOM, Inya](scenes/a1/d19/cup_roster.md) `main` `optional` — Zeynep pinnt die Cup-Liste in Klarnamen an die Arenatüren: „KABOOM, Inya.“ Eine Menge bildet sich, Magnus hält die Heldenkarte neben ihr Gesicht, Gideon sagt „Miss Bell“ wie immer. Wie Rowan sie in dieser Stunde behandelt, zählt viel.
+- 09:00 [Cup, Einchecken und Runde 1](scenes/a1/d19/cup_r1.md) `main` `optional` — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung und Rowans erstes Turnierduell; danach auf dem Schirm die zweite Desk: Cas kommentiert, Victoria beschreibt die Karten, Nathan sagt seine Hand laut an und verliert.
+- 10:40 [Cup von außen](scenes/a1/d19/cup_watch.md) `main` `optional` — Ohne Anmeldung sieht Rowan den Cup von außen: Pilars Läuferjob (20 SC), Tomis Buch, die zweite Desk, Rana am Geländer, der Cut.
+- 11:50 [Cup, Runde 2 und Mittag](scenes/a1/d19/cup_r2.md) `main` `optional` — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Tabelle, Tisch-Wahl und einem Tipp zum nächsten Gegner.
+- 13:20 [Cup, Runde 3 und Rana](scenes/a1/d19/cup_r3.md) `main` `optional` — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Blick oder zwei Wörter halten sie; Coaching bringt „Hold.“
+- 14:10 [Cup, die Bubble und der Cut](scenes/a1/d19/cup_r4.md) `main` `optional` — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
 ### Tag 20
 
+- 10:00 [Auslosung und Wooden Spoon](scenes/a1/d20/cup_draw.md) `main` `optional` — Top 8: Auslosung in der Arena mit Hana; Gani führt über die Bühne, Georgie zählt Schritte. Wer draußen ist, spielt auf den Terraces in Nathans Wooden-Spoon-Klammer ein lockeres Duell.
+- 14:00 [Tunnel und Viertelfinale](scenes/a1/d20/cup_f8_a.md) `main` `optional` — Türen um 14:00, Rowan wartet im Tunnel, wo der Lärm am schlimmsten ist; Viertelfinale auf der Arena-Bühne (Duell = Spiel 1, Spiel 2 erzählt). Zuschauer wählen ihren Platz.
+- 15:30 [Halbfinale](scenes/a1/d20/cup_f8_b.md) `main` `optional` — Halbfinale (1–1, das Duell entscheidet). In der Pause der leere Stuhl mit „L. MANN“; Inya setzt sich nach ihrem Halbfinale neben Rowan, wenn er sie an der Tür richtig behandelt hat.
+- 16:40 [Finale und Preis](scenes/a1/d20/cup_f8_c.md) `main` `optional` — Finale: Spiel 1 in Zug sechs verloren, weil Rowan den Counter hielt; Spiel 2 gewonnen; das Duell ist Spiel 3. Preisverleihung um 17:30. Gideon zerbricht im Gang einen Stift. Tomi zahlt offene Wetten nach.
 - 17:45 [Where do I stand](scenes/a1/d20/sunny_stand.md) `side` `skippable` — Nach dem Freshman Cup fragt Sunny Rowan geradeheraus, wo sie bei ihm steht – und sagt zuerst selbst, dass sie ihn mag und warum. Rowan antwortet: dieselbe Art, vergeben, Freya, Freund oder ein Herumdrucksen.
 ### Tag 20–25 (frei im Zeitraum)
 

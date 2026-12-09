@@ -102,14 +102,14 @@ Anni ist neunzehn, Auxiliary auf dem Richterweg und hat sich selbst zur Aufsicht
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · spectral S3 · Deck „Man's Best Friends (Loyals)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (9)
+### Auftritte in erzählten Szenen (10)
 
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 6 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
 - Tag 1 14:29 · `placement_r2` (spine/mandatory, 3 Zeilen) — Zweite Runde am selben Feature-Tisch. Je nach Ergebnis gegen Rana spielt Rowan gegen eine von neun festgelegten Gegnerinnen bzw. Gegnern; danach ist er mit 0, …
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 3 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 · `meet_anni` (character/optional, 99 Zeilen) — Am Bankende neben dem Kartentisch steht Anni mit Verhaltensbüchlein und rotem Stift und stellt fest, dass Rowan nicht in Uniform ist; je nach Antwort notiert s…
 - Tag 2 · `rl_teammates` (spine/optional, 3 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `meet_tomi`, `or_tour_rare_tower_talks`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `meet_tomi`, `or_tour_rare_tower_talks`, `cup_r1`
 
 ### Kennenlernen (`met_anni`)
 

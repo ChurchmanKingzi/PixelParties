@@ -120,7 +120,7 @@ Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist
 
 **Stammdaten (Bibel):** 25 J. · **weiblich (she/her)** · GD · commons B4 · Deck „Borrowed Brilliance (Enigma and Lilly: plays your cards)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (18)
+### Auftritte in erzählten Szenen (22)
 
 - Tag 1 08:00 · `meet_leona` (character/optional, 80 Zeilen) — Am Bug-Ende des Backbord-Laufgangs bemerkt Rowan beim dritten Vorbeigehen ein Mädchen vor dem Rettungsplan – und ahnt, dass sie die beiden Male davor auch scho…
 - Tag 1 11:20 · `row_b4` (character/optional, 26 Zeilen) — Auf der Veranda von Bungalow 4 lötet Maisie an den Eingeweiden eines Projektors, Fiona sitzt mit Kerze und Sonnenschirm im tiefen Schatten, und Leona sitzt so …
@@ -130,12 +130,16 @@ Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist
 - Tag 3–19 19:30 · `umb_inquest` (main/optional, 8 Zeilen) — Nach dem Abendessen sitzen Viktor und Leona am Ende von Mamas langer Tafel, ein Salzstreuer zwischen ihnen wie eine Schachuhr: Er erzählt alte ungelöste Fälle,…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 24 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 4–26 08:00 · `umb_fence` (main/optional, 4 Zeilen) — Rowan steigt den Kammweg hinauf zum Bauzaun um Umbra House: Gerüst an der Südfront, Bautrupp, vernagelte Fenster, ein zurückgebundener Vorhang, ein frisch geöl…
+- Tag 19 09:00 · `cup_r1` (main/optional, 3 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
+- Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
+- Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
+- Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r2_watch`, `pl_r3_opponents`, `day2_morning`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `rl_teammates`
 
 ### Kennenlernen (`met_leona`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Leona Helical **nie wieder vor**.
-- Möglich auch in: `placement_r3` (Tag 1, „Placement Runde 3“), `meet_leona` (Tag 1, „Leona am Musterplan“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“), Freetime leona
+- Möglich auch in: `placement_r3` (Tag 1, „Placement Runde 3“), `meet_leona` (Tag 1, „Leona am Musterplan“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“), Freetime leona
 
 ### Was Rowan über Leona Helical erfahren kann (67 Fakten)
 
@@ -207,7 +211,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `leona_dislike_7` [dislike] Being steered toward Professor Helical 'since you must be related' — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540 ›…]
 - `leona_dislike_8` [dislike] Mysteries that cheat: the twin nobody mentioned, the poison nobody has heard of — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
 - `leona_secret` [secret, tief] What she is, exactly (canon v2). 'Leona Helical' is a cover. She is a government FIELD AGENT in her mid-twenties posing as a nineteen-year-old first-year, enrolled on a faculty dependant's waiver as the daughter of Professor Helical, whom she in fact handles (in public both say the surname is a coincidence, which is part of the cover: it keeps people from treating her as staff's child). Her real name is not known; the initials M.V. that she writes in the credit-line corner of her sketches and rubs out are hers. The agency suspects a private weapons program on the island (plot.CANON.government); her task is to find it: tunnels, locked rooms, archives, the ruins, whoever is buying strange cards. Her love of mysteries and of classic detective novels is the only real thing about her and the reason she chose this work; she quotes Knox's rules because she believes them, rule two above all ('all supernatural agencies are ruled out'). She is an average player and does not care; her deck steals because that is her job. She is excellent at being overlooked. When the supernatural begins she is badly out of her league, and the professional mask and the detective-story fan in her will pull in opposite directions. — **offen**
-- `leona_deck` [deck] Plays Borrowed Brilliance (Enigma and Lilly: plays your cards). — *möglich*: `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
+- `leona_deck` [deck] Plays Borrowed Brilliance (Enigma and Lilly: plays your cards). — *möglich*: `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]; `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn V(s)["cup_o" + r] === id]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [wenn V(s)["cup_o" + r] === id]; `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) [wenn V(s)["cup_o" + r] === id]; `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) [wenn V(s)["cup_o" + r] === id]
 
 ### Was Leona Helical über Rowan erfahren kann
 
@@ -216,7 +220,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [über dock_consequences › wenn nicht !(ferry_table_lost)]
 - `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Rowan Vance. Seven. I'm — happy to be here."“]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen › wenn row_b4_names]
 - `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(ferry_table_won)]
-- `rowan_deck` Plays Gather That Storm!. — `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]
+- `rowan_deck` Plays Gather That Storm!. — `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]; `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn V(s)["cup_o" + r] === id]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [wenn V(s)["cup_o" + r] === id]; +2
 - `rowan_x_fast_deck` His deck is very fast; he finishes games long before most tables. — `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]
 - `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]
 - `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Rowan. I fold sheets. Aunt Dee's laundromat."“]
@@ -256,7 +260,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("leona", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (86):
+- Quellen (94):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn $place…]
   - +2 `meet_leona` (Tag 1, „Leona am Musterplan“) „Asked what she was doing“ [wenn nicht met_leona › Option „"You counted the lifeboats?"“]
@@ -289,6 +293,14 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Listened properly“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Just listen.“]
   - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Remembered my eleven exits“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Bring another case.“ › Optio…]
   - +1 `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) „Brought a small real puzzle“ [wenn nicht V(s, "umb_inq_day") === s.day › Option „Bring another case.“ › Optio…]
+  - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn V(s)["cup_o" + r] === id › Sieg]
+  - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn V(s)["cup_o" + r] === id › Niederlage]
+  - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn V(s)["cup_o" + r] === id › Sieg]
+  - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn V(s)["cup_o" + r] === id › Niederlage]
+  - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn V(s)["cup_o" + r] === id › Sieg]
+  - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn V(s)["cup_o" + r] === id › Niederlage]
+  - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn V(s)["cup_o" + r] === id › Sieg]
+  - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn V(s)["cup_o" + r] === id › Niederlage]
   - +1 Freetime leona „Remembered the novels“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Read any good murders lately?"“ › …]
   - -1 Freetime leona „Sent me to Professor Helical“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What are you looking for in the ma…]
   - -2 Freetime leona „Asked how she got in“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"How did you get in, anyway? Nobody…]
@@ -319,15 +331,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
   - +2 Freetime leona „Remembered my name, and what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › wenn ((s.vars || {})…]
   - -1 Freetime leona „Called her evening sad“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"A Library on a bonfire night? That…]
-  - +1 Freetime leona „An alibi“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"I didn't go either."“]
-  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
-  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
-  - +2 Freetime leona „Remembered my name, and what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › wenn ((s.vars || {})…]
-  - -1 Freetime leona „Picked up her book without asking“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Pick up her paperback to read the b…]
-  - -1 Freetime leona „Tried to rescue me from my window table“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Who else got off the carts?"“ › Op…]
-  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
-  - +1 Freetime leona „Remembered what I said“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht !LE_GREET_OK(s) › Option „"Hello, Leon…]
-  - … und 16 weitere
+  - … und 24 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

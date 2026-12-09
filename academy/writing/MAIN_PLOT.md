@@ -630,6 +630,15 @@ Festgelegt:
 - Zusage `umb_sc_yes` ("Good."); Absage `umb_sc_no` ("Then I'll go alone. I usually do.") – endgültig.
 - Zweite Frage nach Nichterscheinen (`umb_sc_asked2`): "You didn't come. … Once more. Then I stop asking."
 
+### Tag 16–18, 18:25 — Anmeldung zum Freshman Cup (`cup_signup`, optional)
+
+Practice Night auf den Duel Terraces: Zeynep nimmt neben ihrem Ladder-Stempel die Cup-Anmeldungen an. Rowan unterschreibt, fragt nach dem Preis, sagt „Not this year“ oder „Not yet“. Nachzügler können sich bis Donnerstag um sechs bei Zeynep auf dem Campus eintragen.
+
+Festgelegt:
+- Tag 16, 18:25–21:15; Nachtrag `cup_signup_late` Tag 17–18, 12:00–17:30, nur ohne beide Flags.
+- Flags `cup_registered` / `cup_declined`; ohne Anmeldung spielt Rowan nicht, sieht aber zu (`cup_watch`) und verliert bei Coach Rox an Ansehen.
+- Erstis, freier Eintritt; Preis 400 SC und eine Zeile an der Arena-Wand.
+
 ### Tag 17–19, 10:30 — Was in Konservierung liegt (`umb_ashdown_after`, überspringbar)
 
 Weil Rowan nach Hales Bericht gefragt (Tariq hat es gemeldet) oder sie auf dem Feld nach Hale gefragt hat, hält Ashdown ihn an – nach Lore auf dem Quad an Tag 17 oder in ihrer Sprechstunde. Sie sagt den ehrlichsten Satz ihrer Woche: manches liege in Konservierung, weil es zerbrechlich sei, manches, weil die Menschen es sind. Rowan fragt sanft nach, lässt es, oder nennt Viktors Namen.
@@ -689,6 +698,82 @@ Je nach Wahl:
 - Schlussworte an Bungalow 5: drin und nichts genommen → "You didn't take anything. Good."; Jacke → "You put it back. … Keep them in your pockets next time."; Wache → "Next time you come in."
 
 Nicht aufgeklärt: wer die Tür 9 berührt und die Scharniere ölt (Silas, `umb_door`), was dahinter ist. Kein Spuk: alles hat eine menschliche Erklärung (Viktor sucht, Silas ölt). Rowan betritt das Haus in Bewegung III nur dieses eine Mal (F1).
+
+### Tag 19, 07:40 — KABOOM, Inya (`cup_roster`, optional)
+
+Zeynep pinnt die Cup-Liste in Klarnamen an die Arenatüren: „KABOOM, Inya.“ Eine Menge bildet sich, Magnus hält die Heldenkarte neben ihr Gesicht, Gideon sagt „Miss Bell“ wie immer. Wie Rowan sie in dieser Stunde behandelt, zählt viel.
+
+Festgelegt:
+- Tag 19 ab 07:40, überall. Setzt `knows_inya_name` und `inya_name_out`; Wissen `inya_secret`, `inya_8`, `inya_x_roster`.
+- Wahl `vars.cup_inya`: same +3, quiet +2, shield −1, claim −2 (nur mit `inya_told_rowan`), ask −2, chuck −3. Mit `inya_told_rowan` eigene Fassung.
+- same/quiet: Inya setzt sich am Tag 20 nach ihrem Halbfinale neben ihn.
+
+### Tag 19, 09:00 — Cup, Einchecken und Runde 1 (`cup_r1`, optional)
+
+Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung und Rowans erstes Turnierduell; danach auf dem Schirm die zweite Desk: Cas kommentiert, Victoria beschreibt die Karten, Nathan sagt seine Hand laut an und verliert.
+
+Festgelegt:
+- Swiss-Paarung nach Bilanz (keine Georgie vor dem K.-o.); Duell `cup_r1`, Gegner `vars.cup_o1`; Tomi spielt nicht, er führt das Buch.
+- Georgie gewinnt in elf Minuten, nie im Bild. `vars.cup_st` steuert den Tag (2 eingecheckt, 3 Runde 1).
+
+### Tag 19, 10:40 — Cup von außen (`cup_watch`, optional)
+
+Ohne Anmeldung sieht Rowan den Cup von außen: Pilars Läuferjob (20 SC), Tomis Buch, die zweite Desk, Rana am Geländer, der Cut.
+
+Festgelegt:
+- Tag 19, 10:40–14:30, Campus, nur ohne `cup_registered`.
+
+### Tag 19, 11:50 — Cup, Runde 2 und Mittag (`cup_r2`, optional)
+
+Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Tabelle, Tisch-Wahl und einem Tipp zum nächsten Gegner.
+
+Festgelegt:
+- Duell `cup_r2`, Gegner `vars.cup_o2`; Baylee gewinnt ein Spiel.
+
+### Tag 19, 13:20 — Cup, Runde 3 und Rana (`cup_r3`, optional)
+
+Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Blick oder zwei Wörter halten sie; Coaching bringt „Hold.“
+
+Festgelegt:
+- Duell `cup_r3`, Gegner `vars.cup_o3`; `vars.cup_rana`: steady/coach/choke (Standard laut Bibel: sie verschluckt sich).
+
+### Tag 19, 14:10 — Cup, die Bubble und der Cut (`cup_r4`, optional)
+
+Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
+
+Festgelegt:
+- Duell `cup_r4`. 4 Siege = Setzplatz 2 (statt Ashton fällt raus), 3 Siege = Setzplatz 8, sonst draußen (`vars.cup_seed`).
+- Setzliste: Georgie, Gideon, Magnus, Inya, Eberhart, Fiona, Noor, Ashton. Georgie 4–0; Fiona gewinnt ihr viertes.
+
+### Tag 20, 10:00 — Auslosung und Wooden Spoon (`cup_draw`, optional)
+
+Top 8: Auslosung in der Arena mit Hana; Gani führt über die Bühne, Georgie zählt Schritte. Wer draußen ist, spielt auf den Terraces in Nathans Wooden-Spoon-Klammer ein lockeres Duell.
+
+Festgelegt:
+- `cup_draw` nur für die Top 8 (10:00, Arena); `cup_spoon` 11–13 Uhr auf den Terraces für die anderen.
+- Klammer siehe `BR(s)`; Standard wie t_cup_final.
+
+### Tag 20, 14:00 — Tunnel und Viertelfinale (`cup_f8_a`, optional)
+
+Türen um 14:00, Rowan wartet im Tunnel, wo der Lärm am schlimmsten ist; Viertelfinale auf der Arena-Bühne (Duell = Spiel 1, Spiel 2 erzählt). Zuschauer wählen ihren Platz.
+
+Festgelegt:
+- `vars.cup_seat`: room/maisie/pippa für Zuschauer. Bex nennt Rowan auf der Bühne „the Wildcard“.
+
+### Tag 20, 15:30 — Halbfinale (`cup_f8_b`, optional)
+
+Halbfinale (1–1, das Duell entscheidet). In der Pause der leere Stuhl mit „L. MANN“; Inya setzt sich nach ihrem Halbfinale neben Rowan, wenn er sie an der Tür richtig behandelt hat.
+
+Festgelegt:
+- Standard: Georgie schlägt Inya, Gideon schlägt Magnus.
+
+### Tag 20, 16:40 — Finale und Preis (`cup_f8_c`, optional)
+
+Finale: Spiel 1 in Zug sechs verloren, weil Rowan den Counter hielt; Spiel 2 gewonnen; das Duell ist Spiel 3. Preisverleihung um 17:30. Gideon zerbricht im Gang einen Stift. Tomi zahlt offene Wetten nach.
+
+Festgelegt:
+- Sieg: 400 SC, Unwarranted Burst of Courage, Flag `freshman_cup_won` (55e setzt daraus `lilia_due`), Rox +1.
+- Fertig vor `sunny_stand` (17:45). `cup_tomi_pays` Tag 20 abends bis 22.
 
 ### Tag 22–24, 07:30 — Der Herold: Die Kapitänin kommt (`lilia_herald`, überspringbar)
 

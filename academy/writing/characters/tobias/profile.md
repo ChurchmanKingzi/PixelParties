@@ -91,7 +91,7 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 
 **Stammdaten (Bibel):** 20 J. · **männlich (he/him)** · CP · commons B6 · Deck „Smash and Grab (Andras, with Sid)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (18)
+### Auftritte in erzählten Szenen (22)
 
 - Tag 1 08:00 · `meet_tobias` (character/optional, 58 Zeilen) — Auf der mittleren Bank des Vordecks sitzt ein schwarzhaariger Junge mit gebrochener Nase, Hände in den Taschen, neben einer silbernen Deckbox, die nicht ihm ge…
 - Tag 1 11:20 · `row_b6` (character/optional, 29 Zeilen) — Auf der Veranda von Bungalow 6, gleich neben Rowans eigenem, halten drei Jungen sorgfältig Abstand voneinander: Sammy brütet im schwarzen Mantel am Rand des Sc…
@@ -101,12 +101,16 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 26 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 5 20:05 · `bf_dance` (spine/skippable, 3 Zeilen) — Nach dem Singen tragen Rafa und Baylee ein Bankett auf ausgehängten Bungalowtüren heran, Ed spielt seine drei Akkorde, Jessica holt ihre Geige, Tobias erkennt …
+- Tag 19 09:00 · `cup_r1` (main/optional, 3 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
+- Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
+- Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
+- Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `supper_call`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `date_fiona`, `bf_embers`
 
 ### Kennenlernen (`met_tobias`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Tobias Crowe **nie wieder vor**.
-- Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“), `row_b6` (Tag 1, „Die Veranda von Bungalow 6“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Freetime tobias
+- Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“), `row_b6` (Tag 1, „Die Veranda von Bungalow 6“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), Freetime tobias
 
 ### Was Rowan über Tobias Crowe erfahren kann (62 Fakten)
 
@@ -175,7 +179,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `tobias_secret` [secret, tief] Tobias Crowe went into care in Saltgate at seven with his sister Keeley, then three, and came out of it at eighteen alone, because the system separated them at her second placement. He boxed, he thieved, he did four months in a young offenders' unit for a warehouse job, and he has a code as rigid as Eberhart's regimen: never from the weak, never with violence against someone who cannot hit back, and a share always goes to somebody worse off — beginning, he says with a straight face, with himself, since he is poor. He sees himself as a modern Robin Hood and is honest enough to grin at the description. He qualified at an open regional with a deck built entirely from stolen cards and regards the Academy as the richest building he has ever been let into by the front door: 'a club for fat cats', with a founder who keeps sixty cards worth a street of houses in a sea-chest. He is here to rob it. He has smuggled in a crowbar (under the floorboard, with a roll of coins, a set of picks and Keeley's school photograph), and he has a list: Ashton Beaumont-Lyle's cufflinks and cravat pins; Jessica Montclair's three caskets; the campus store's cash box; and, as the season's real prize, the Card Archive.
 Complications, in the order he meets them. Jessica: he cases her suite within a fortnight, follows her into town, and sees her come out of the pawn shop with a ticket — and understands at once, as only someone who has pawned things can, that the caskets are all she has. He crosses her off the list and tells no one; it is the first crack in his theory about the rich. Brant Kessler: a bully who robs the poor is, to Tobias, the lowest thing alive; from about Day 9 the cards Brant extorts start reappearing on their owners' pillows, and Brant never works out how. Leona Helical: he knows a professional's walk when he sees one and has kept quiet about hers. Fiona Blackwood: he knows who leaves flowers lifted from the Spectral terrace planters on her porch, and will not say (who it is: OPEN). Marrow: from Day 61 a man in a gray suit is exactly the fat cat Tobias came to rob, and Tobias is exactly the kind of tool such a man would try to hire (what Marrow wants on the island is OPEN); he would enjoy robbing Marrow more.
 After Brant's collapse: he took Brant's hoard back from him card by card, and then saw what was done to him in a single night — everything taken, by the rules, with the owner's consent. It is the purest robbery he has ever heard of, and it turns his stomach. 'That ain't thieving. A thief leaves you yourself.' He is at risk because he would stake anything on a job, and an asset because the Card Archive, Chuck's sea-chest and Umbra House are all doors, and he opens doors. Arc: from robbing the school to robbing FOR it. — **offen**
-- `tobias_deck` [deck] Plays Smash and Grab (Andras, with Sid). — *möglich*: `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn $placement_r2 === id]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id] › wenn !R2W(s)]
+- `tobias_deck` [deck] Plays Smash and Grab (Andras, with Sid). — *möglich*: `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn $placement_r2 === id]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn NEXT(pid)(s) && !s.flags[NK(pid)(s)]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id] › wenn !R2W(s)]; `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; +2
 
 ### Was Tobias Crowe über Rowan erfahren kann
 
@@ -184,7 +188,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
 - `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [über dock_consequences › wenn nicht !(ferry_table_lost)]
 - `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Rowan Vance. Seven. I'm — happy to be here."“]; `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn !row_b6_seen › wenn row_b6_names]
 - `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(ferry_table_won)]
-- `rowan_deck` Plays Gather That Storm!. — `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn $placement_r2 === id]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]
+- `rowan_deck` Plays Gather That Storm!. — `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn $placement_r2 === id]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]; `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; +2
 - `rowan_x_fast_deck` His deck is very fast; he finishes games long before most tables. — `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn $placement_r2 === id]
 - `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn $placement_r2 === id]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id] › wenn !R2W(s)]
 - `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Rowan. I fold sheets. Aunt Dee's laundromat."“]
@@ -224,7 +228,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("tobias", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (68):
+- Quellen (76):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn $placement_r2 === id › Sieg]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn $placement_r2 === id › Niederlage]
   - +1 `meet_tobias` (Tag 1, „Tobias und die silberne Deckbox“) „Saw what he was doing“ [wenn nicht met_tobias › Option „"And you've been guarding it ever since."“]
@@ -258,6 +262,14 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
   - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Fair dare“ [Option „Toward Tobias.“ › wenn !tod_asked_tobias && !tod_dared_tobias › wenn $t…]
   - +1 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Good sport“ [Option „Toward Tobias.“ › wenn !tod_asked_tobias && !tod_dared_tobias › wenn $t…]
   - +1 `bf_embers` (Tag 5, „Glut“) „Raked the ash with me“ [Option „Help Tobias rake the ash over the embers.“]
+  - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - -1 Freetime tobias „Said the Rare lot earned it“ [wenn nicht !!s.flags[k] › Option „"You're definitely looking."“ › Option „"Well…]
   - -1 Freetime tobias „Wanted staff to let me in“ [wenn nicht !!s.flags[k] › Option „"How'd you break your nose?"“ › wenn !f(s) › …]
   - +1 Freetime tobias „Understood about Dean“ [wenn nicht !!s.flags[k] › Option „"How'd you break your nose?"“ › wenn !f(s) › …]
@@ -287,12 +299,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
   - -1 Freetime tobias „Sneered at the pawnshops“ [wenn nicht !!s.flags[k] › Option „"Going to town?"“ › wenn !f(s) › Option „"Paw…]
   - +1 Freetime tobias „Asked about the watch“ [wenn nicht !!s.flags[k] › Option „"Are you going to buy it?"“]
   - -2 Freetime tobias „Asked where I learned prices“ [wenn nicht !!s.flags[k] › Option „"Where'd you learn prices like that? Did you …]
-  - +2 Freetime tobias „Watched the bags with me“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „Sit down and …]
-  - -1 Freetime tobias „Wanted me to charge for it“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „Sit down and …]
-  - -1 Freetime tobias „Thought I hadn't got trunks“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Don't you wa…]
-  - -1 Freetime tobias „Wanted to tell on me“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"I'll tell th…]
-  - -1 Freetime tobias „Pried about Freya“ [wenn nicht !!s.flags[k] › Option „"So you fancy Freya, then?"“]
-  - +1 Freetime tobias „Teased me fair“ [wenn nicht !!s.flags[k] › Option „"Your ears went red."“]
+  - … und 6 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

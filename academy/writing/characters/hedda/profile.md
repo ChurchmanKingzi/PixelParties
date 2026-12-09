@@ -104,7 +104,7 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B2 · Deck „Elven Vanguard (Elven)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (34)
+### Auftritte in erzählten Szenen (38)
 
 - Tag 1 08:00 · `meet_hedda` (character/optional, 67 Zeilen) — Auf dem schmalen Steuerbord-Seitendeck versperrt eine winzige Grünhaarige mit Blumenkranz, Megafon und Lavendeltopf Rowan den Weg und hält ihm ihre Petition hi…
 - Tag 1 11:00 · `row_b2` (character/optional, 43 Zeilen) — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Prote…
@@ -120,12 +120,16 @@ Hedda ist achtzehn, Erstsemester in Game Design, kommt von den Gannet Isles und 
 - Tag 12 19:30 · `ff_pit` (character/optional, 4 Zeilen) — Am gewöhnlichen Freitagsfeuer der Commons-Pit (19:30–20:25) stehen Freyas „Staff“: Freya hakt mit Heddas Klemmbrett Becher ab (und nennt, nüchtern, auf Nachfra…
 - Tag 12 20:25 · `ff_talks` (character/optional, 7 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
 - Tag 12 22:50 · `ff_late` (side/skippable, 10 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
+- Tag 19 09:00 · `cup_r1` (main/optional, 3 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
+- Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
+- Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
+- Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `ferry_docks`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_commons_talks`, `rl_teammates`, `bf_wood`, `bf_crowd`, `bf_song`, `bf_shell`, `bf_round`, `freya_night`, `freya_open`, `trixie_cake`, `ff_swim`, `lilia_recruit`
 
 ### Kennenlernen (`met_hedda`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“). Ab dann stellt sich Hedda Njord **nie wieder vor**.
-- Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“), `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime hedda
+- Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“), `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), Freetime hedda
 
 ### Was Rowan über Hedda Njord erfahren kann (58 Fakten)
 
@@ -190,7 +194,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `hedda_secret` [secret, tief] Hedda Njord comes from the Gannet Isles, from five generations of fishermen. At thirteen she stood on a beach and watched her father and uncles take part in a whale drive — the sea red to the knees — and something in her closed like a door. She has been at war with the world ever since, beginning with her own kitchen. She left at sixteen for a school on the mainland and has not been home; her father writes; she does not answer; her mother sends dried fish she cannot bring herself either to eat or to throw away. The militancy is grief in armor. She is loud because she was once a child nobody listened to on a beach, and she has divided the world into people who hurt things and people who stop them because any other map is unbearable. Contradiction: the most uncompromising person in the year is hungry to be proved wrong about people, and is — one enemy at a time, with terrible reluctance. Mama Odalys, whom she denounced on Day 2, keeps a separate pot for her without a word and has never once argued back. Baylee Halvorsen turned out to be a dairy farmer who names seagulls. Rafa Okonjo answered her leaflet by cooking her something. And at night, when the kitchen is empty, she eats Mama's flan, which is made of eggs and milk, and hates herself and has another spoonful.
 She is a Game Design student for a reason: she wants to make a game in which nothing has to be killed to win. Her Elven deck is the nearest existing thing.
 Plot: she is the island's best naturalist by accident. She counts birds. She is therefore the first person to have NUMBERS for what happens after Day 27 — forty gulls on the Commons roofs, then thirty, then none within the week; the cats; the geckos — and she makes a public cause of it ('WHERE ARE THE BIRDS?', megaphone, quad) weeks before anyone wants to hear. She borrows a boat and finds them all on Gull Rock, silent, facing the row, and for once has nothing to shout. She feuds openly with anyone, which is exactly the opening the thing {H=@near?on the steps of|in} bungalow 7 looks for: a conflict offered. Default, it finds her interesting and does not challenge her ('She is in conflict with everyone. That cannot be the kind you mean'); but if she decides IT is what frightened the animals she will say so to its face, by name, in front of people. Her route is hard-won: she has to stop treating Rowan as a case to be argued. — **offen**
-- `hedda_deck` [deck] Plays Elven Vanguard (Elven). — *möglich*: `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) === "hedda" && !R2W(s)]
+- `hedda_deck` [deck] Plays Elven Vanguard (Elven). — *möglich*: `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) === "hedda" && !R2W(s)]; `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; +3
 
 ### Was Hedda Njord über Rowan erfahren kann
 
@@ -199,7 +203,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 - `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [über dock_consequences › wenn nicht !(ferry_table_lost)]
 - `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Rowan Vance. Seven. I'm — happy to be here."“]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_hedda_seen › Option „"He's my roommate."“]
 - `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(ferry_table_won)]
-- `rowan_deck` Plays Gather That Storm!. — `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]
+- `rowan_deck` Plays Gather That Storm!. — `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]; `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; +3
 - `rowan_x_fast_deck` His deck is very fast; he finishes games long before most tables. — `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]
 - `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]
 - `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Rowan. I fold sheets. Aunt Dee's laundromat."“]; `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [über ferry_hedda › wenn nicht met_hedda › wenn nicht chat_hedda_ferry…]
@@ -252,7 +256,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("hedda", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (93):
+- Quellen (101):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -301,6 +305,14 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
   - -1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Told her to lighten up“ [wenn nicht !!ff_t_hedda › Option „"Lighten up, it's Friday."“]
   - -3 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Let Freya pull him in when she was too drunk to keep her rule“ [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › über ff_walk…]
   - +1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Took the boots, as per the rota“ [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › über ff_walk…]
+  - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 Freetime hedda „Signed the round-three petition“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Sign it.“]
   - +1 Freetime hedda „Argued back properly“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What's wrong with round three?"“ ›…]
   - -1 Freetime hedda „Said it's just how things are“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"It's just how the board works, isn…]
@@ -315,15 +327,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
   - -1 Freetime hedda „Argued the other side of her petition“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Maybe people just like sitting wit…]
   - -1 Freetime hedda „Suggested she take a day off“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Do you ever take a day off?"“]
   - +1 Freetime hedda „Held the rule for her“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Hold the other end of the rule for …]
-  - +2 Freetime hedda „Promised to look out for the lost cat“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"I'll keep an eye out for the cat."“]
-  - -1 Freetime hedda „Asked her to move her petition off the job slips“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Maybe pin it beside the job slips …]
-  - -1 Freetime hedda „Said it was only a sock“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"It's only a sock, Hedda."“]
-  - +2 Freetime hedda „Rescued Trixie's sock from the machine“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Get down on the floor and fish behi…]
-  - -1 Freetime hedda „Offered to sign unread“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1080…]
-  - +1 Freetime hedda „Took the fish seriously“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1080…]
-  - -2 Freetime hedda „Joked about her being vegan“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 5 && s.minutes >= 1080…]
-  - +1 Freetime hedda „Signed at the fair“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „Sign the gull sheet.“ › wenn s.day …]
-  - … und 23 weitere
+  - … und 31 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

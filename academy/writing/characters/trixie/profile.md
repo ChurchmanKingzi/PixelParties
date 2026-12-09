@@ -95,7 +95,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B2 · Deck „Bzzz-BOOM (Bomblebees)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (25)
+### Auftritte in erzählten Szenen (29)
 
 - Tag 1 08:00 · `meet_trixie` (character/optional, 54 Zeilen) — Rowan will an der Steuerbordreling vorbei und wird von einem wippenden Mädchen gestoppt: Direkt unter seiner Hand läuft eine erschöpfte Honigbiene. Trixie Holl…
 - Tag 1 11:00 · `row_b2` (character/optional, 16 Zeilen) — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Prote…
@@ -108,12 +108,16 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 - Tag 12 19:30 · `ff_pit` (character/optional, 4 Zeilen) — Am gewöhnlichen Freitagsfeuer der Commons-Pit (19:30–20:25) stehen Freyas „Staff“: Freya hakt mit Heddas Klemmbrett Becher ab (und nennt, nüchtern, auf Nachfra…
 - Tag 12 20:25 · `ff_talks` (character/optional, 5 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
 - Tag 12 22:50 · `ff_late` (side/skippable, 3 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
+- Tag 19 09:00 · `cup_r1` (main/optional, 3 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
+- Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
+- Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
+- Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_stations`, `or_tour_commons_talks`, `rl_teammates`, `bf_dance`, `bf_embers`, `freya_public`, `freya_open`, `umb_ed_two`, `umb_ghost_watch`
 
 ### Kennenlernen (`met_trixie`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Beatrix "Trixie" Hollis **nie wieder vor**.
-- Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“), `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime trixie
+- Möglich auch in: `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“), `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), Freetime trixie
 
 ### Was Rowan über Beatrix "Trixie" Hollis erfahren kann (58 Fakten)
 
@@ -180,7 +184,7 @@ By default she is the first-year Brant Kessler is shaking down on the evening he
 Her bees are an instrument. The greenhouse hive (Chancellor Vicar gave her the corner; they get on unexpectedly well) changes its sound on the morning of Day 27; from then on the foragers will not fly over the Commons, and the waggle dance — which gives direction and distance, and which she reads as easily as print — points again and again to nothing a bee should want: north-north-west, three hours' flight, the crater. Then, some days, due south and close: bungalow 7. 'They don't dance for flowers that aren't there. They're telling each other where NOT to go.' On the nights it plays someone for their memories the whole hive goes silent at once, which bees do not do. She is the second time in her life truly frightened, stops bouncing, and tells the first person who will listen properly. The thing itself is fond of her insects ('they agree on everything; it is very restful') and they will not go near it.
 Romance: she is forward in a guileless way — she will simply say 'I like you, do you like me?' — and under the bounce she is steadier than most.
 Why the makers' major. She does not want to beat anyone with bees; she wants there to be MORE of them. In thirty years the game has five insect families — the Bomblebees, the Sparkfly hive, the Cybugs, the Spiders and a single Motharch Squire with no court at all — and Trixie has a notebook of forty-one more: dung-beetle rollers that push a ball of Gold bigger every turn, water-striders nobody can touch while the board is 'wet', a moth court drawn to the brightest card on the table, leafcutter ants that carry pieces of the opponent's board home, fireflies that blink on and off between turns. Insects are the one subject on which she is completely patient, and the design lab is the first classroom in her life where being 'a lot' — forty ideas before lunch — is the job. Chuck adores her pages and tells her what each queen had for breakfast; Wren, who runs the playtest lab, teaches her the hard part, which is cutting thirty-nine of them. Her bees are her design teacher too: a hive works because every small thing does one job, and so do her swarms. Mikoto names her families and she draws his skeletons. Her ambition for the year is a full twenty-card Motharch court — the moth gets her friends at last — in time for the Design Contest; her ambition for her life is a printed set of insects with 'Hollis' on the credit line and a jar of honey for whoever names the queen. — **offen**
-- `trixie_deck` [deck] Plays Bzzz-BOOM (Bomblebees). — *möglich*: `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]; `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [über ferry_trixie › wenn nicht met_trixie › wenn nicht chat_trixie_ferry_1 && c…]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) === "trixie" && !R2W(s)]; +1
+- `trixie_deck` [deck] Plays Bzzz-BOOM (Bomblebees). — *möglich*: `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]; `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [über ferry_trixie › wenn nicht met_trixie › wenn nicht chat_trixie_ferry_1 && c…]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn X2(s) === "trixie" && !R2W(s)]; +5
 
 ### Was Beatrix "Trixie" Hollis über Rowan erfahren kann
 
@@ -189,7 +193,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
 - `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [über dock_consequences › wenn nicht !(ferry_table_lost)]
 - `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Rowan Vance. Seven. I'm — happy to be here."“]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn !b2_knew_trixie && supper_done]
 - `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(ferry_table_won)]
-- `rowan_deck` Plays Gather That Storm!. — `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]; `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [über ferry_trixie › wenn nicht met_trixie › wenn nicht chat_trixie_fe…]
+- `rowan_deck` Plays Gather That Storm!. — `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]; `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [über ferry_trixie › wenn nicht met_trixie › wenn nicht chat_trixie_fe…]; +4
 - `rowan_x_fast_deck` His deck is very fast; he finishes games long before most tables. — `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]
 - `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]
 - `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Rowan. I fold sheets. Aunt Dee's laundromat."“]
@@ -216,7 +220,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("trixie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (71):
+- Quellen (79):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -246,6 +250,14 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
   - +1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Clapped along“ [Option „Clap along with Trixie.“]
   - +1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Listened all the way to the end“ [Option „Trixie, with her jar.“]
   - -2 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Went in with Freya when she couldn't get up the headland“ [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › über ff_walk…]
+  - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - +1 Freetime trixie „Answered honestly“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Honestly? Tired."“]
   - +1 Freetime trixie „Asked about the insect families“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Honestly? Tired."“ › Option „"Tell…]
   - +1 Freetime trixie „Told her a true thing“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"I'm fine."“ › Option „"The domes w…]
@@ -279,15 +291,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
   - -1 Freetime trixie „Wanted to take the starfish“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minutes < 810 ›…]
   - +1 Freetime trixie „Promised to come to the cake“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
   - -1 Freetime trixie „Might have something better than her cake“ [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF…]
-  - -1 Freetime trixie „Promised to come to the cake, and didn't“ [wenn !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <= 16 && FF_OUT(s…]
-  - +1 Freetime trixie „Answered her properly“ [wenn nicht ff_door_fail › wenn nicht ff_kept_rule && !ff_door_hedda && !ff_door…]
-  - +1 Freetime trixie „Asked after Freya“ [wenn nicht ff_door_fail › wenn nicht ff_kept_rule && !ff_door_hedda && !ff_door…]
-  - +1 Freetime trixie „Gave her a proper answer“ [wenn ff_door_fail › Option „"I wasn't thinking. I'm sorry."“]
-  - -1 Freetime trixie „Said Freya asked him in“ [wenn ff_door_fail › Option „"She asked me in."“]
-  - +1 Freetime trixie „Kept Freya's rule for her“ [wenn nicht ff_door_fail › wenn ff_kept_rule && !ff_door_hedda && !ff_door_fail …]
-  - +1 System 96-outer.js „Took Edda's queen home properly“ [wenn nicht !open(s) › Option „"Your queen. Home again."“ › wenn (o.repeat || !(…]
-  - +2 System 96-outer.js „Brought a queen for the hive“
-  - … und 1 weitere
+  - … und 9 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

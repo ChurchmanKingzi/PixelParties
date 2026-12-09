@@ -51,7 +51,7 @@ Ruhiger, sinnlicher Einstieg in zweiter Person mit leiser Selbstironie, dann bri
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `met_baylee` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn $placement_r3 === id]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“)
-- `met_nathan` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn $placement_r3 === id]
+- `met_nathan` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn $placement_r3 === id]; `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; +1
 
 **Entscheidungen des Spielers:**
 - „How do you introduce yourself?“

@@ -28,7 +28,7 @@
 //     · inya_gid_lunch (Ereignis pp_inya_gid_lunch, Tag 23–25, 12:00–13:30, Campus): Route oder Inya ab Friend. Mittag in der Mess;
 //       Gideon über ihre Hand am Bleistift und eine Organisatorin auf dem Festland. Fehlgriff: ihn danach fragen (Inya −2).
 //     Flags: inya_gid_terraces_done, inya_gid_bday_done, inya_gid_lunch_done; Wahl in vars.inya_gid_t / inya_gid_b / inya_gid_l
-//       (step/stand/ask/quiet). Gelesen: knows_inya_name (Bibel, Freshman-Cup-Liste Tag 19; im Code noch nicht gesetzt) und
+//       (step/stand/ask/quiet). Gelesen: knows_inya_name (Freshman-Cup-Liste Tag 19, gesetzt in 55h-freshman-cup.js cup_roster) und
 //       inya_told_rowan (sie hat es ihm am Abend ihres Geburtstags selbst gesagt, inya_bday_walk in 55i): nur Rowans Gedanke.
 //   MARIT → CAS: Cas steht auf der Route in Probe (Tag 14–18) und Matinee (Tag 21) neben ihr (42c-marit-play.js); dazu lilia_gossip
 //     (55e-captains-choice.js, Tag 23–26): Cas erzählt die Rekrutierung als Sendung für Marit.

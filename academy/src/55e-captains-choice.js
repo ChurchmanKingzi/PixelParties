@@ -5,7 +5,7 @@
 //   Ausland, dann Eröffnungstour der Pro League; zurück mit dem späten Launch Sonntag, Tag 21), die Rekrutierung ist einer ihrer ersten
 //   Abende zurück. Er soll der größte Moment von Akt 1 vor Tag 26 sein.
 //   · AUSLÖSER (lilia_due, Haken in STORY.afterMutate, bis Tag 24, solange nicht rekrutiert; das Erste zählt, vars.lilia_why):
-//       "cup"    Flag freshman_cup_won (Bibel-Flag; den Cup schreibt noch niemand, die Szene muss es setzen)
+//       "cup"    Flag freshman_cup_won (Bibel-Flag; gesetzt von 55h-freshman-cup.js, Cup-Sieg)
 //       "ranked" ein gewonnenes Ranked-Duell gegen Dom, Kenji, Saoirse oder Willas: Eintrag in vars.lad_sw mit Sieger "rowan"
 //                (50l-ladder.js; vars.lilia_why_id = Gegner). Ein verteidigtes Spiel von oben (kein Tausch) zählt nicht; praktisch belanglos.
 //       "top30"  ab Tag 21 STORY.ladder.my(s) <= 30

@@ -67,5 +67,6 @@ Kühl, Stich unter Höflichkeit; Gideon ruhig, Inya gereizt.
 **Figuren (Anzahl Redezeilen):** inya (10), gideon (8)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `inya_gid_terraces_done` → Logik in 55g-victims-weave2.js
+- `inya_gid_terraces_done` → `cup_roster` (Tag 19, „KABOOM, Inya“), Logik in 55g-victims-weave2.js
+- weiß `inya_x_green_door` („On the tour she said Umbra House's door used to be green, then said s…“) → `cup_roster` (Tag 19, „KABOOM, Inya“)
 <!-- GEN:END -->

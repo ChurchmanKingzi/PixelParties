@@ -79,4 +79,5 @@ Der einzige leise unheimliche Ton des Rundgangs: eine verbarrikadierte Kuriosit�
 - weiß `baylee_x_roof_straight` („He looked at Umbra House from the Quad and said the roof was straight…“) → `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“), `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“)
 - weiß `noor_x_undated_line` („She noticed that Umbra House is struck through on the map in the Char…“) → `umb_noor_note` (Tag 18, „Charter Reading Group: Artikel 4, Anmerkung 2“)
 - `or_inya_green_door` → Freetime inya
+- weiß `inya_x_green_door` („On the tour she said Umbra House's door used to be green, then said s…“) → `cup_roster` (Tag 19, „KABOOM, Inya“)
 <!-- GEN:END -->

@@ -97,7 +97,7 @@ Magnus ist neunzehn, online Prospero_GG, zwei Jahre lang Nummer sechs direkt unt
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CP · spectral S6 · Deck „This Week: … (a different Starter or Structure Deck every week or two, from the lists nobody else on campus plays; see deckPool)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (11)
+### Auftritte in erzählten Szenen (17)
 
 - Tag 1 · `meet_magnus` (character/optional, 128 Zeilen) — Zwei Bänke hinter dem Kartentisch führt ein blonder Junge auf dem Tablet Buch über die Spiele – und über Rowan: Magnus Prospero, Prospero_GG, seit zwei Jahren …
 - Tag 2 07:30 · `or_board` (spine/mandatory, 5 Zeilen) — Rowan kommt mit den Commons auf den vollen Quad, wo die Fallblatt-Tafel unter dem Uhrturm um 07:45 alle 144 Namen durchklappert. Ganz oben steht MANN, L. mit e…
@@ -105,12 +105,16 @@ Magnus ist neunzehn, online Prospero_GG, zwei Jahre lang Nummer sechs direkt unt
 - Tag 2 14:50 · `bt_fetch` (spine/skippable, 5 Zeilen) — Um zehn vor drei holt einer der bekannten First-Years Rowan zum ersten Training des Battle Teams in der Great Arena ab: Nathan, Inya, Magnus oder Gideon, je na…
 - Tag 2 15:00 · `bt_practice` (spine/skippable, 4 Zeilen) — In der Great Arena stellt Gani über die Lautsprecher das Battle Team vor, jedes Mitglied mit Deck und Hologramm. Lilia Mann ist nur ein leerer Scheinwerfer mit…
 - Tag 2 · `rl_teammates` (spine/optional, 10 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
-- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `rl_auction`, `or_tour_rare_tower_talks`
+- Tag 19 09:00 · `cup_r1` (main/optional, 3 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
+- Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
+- Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
+- Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
+- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `rl_auction`, `or_tour_rare_tower_talks`, `cup_roster`, `cup_watch`
 
 ### Kennenlernen (`met_magnus`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_magnus` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
-- Möglich auch in: `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), Freetime magnus, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
+- Möglich auch in: `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), `cup_watch` (Tag 19, „Cup von außen“), Freetime magnus, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
 ### Was Rowan über Magnus Prospero erfahren kann (53 Fakten)
 
@@ -150,7 +154,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `magnus_x_saturday_sanctioned` [event] On the town Saturday he played the Sanctioned at the Sleeve & Binder, talking to his tablet between games, and lost the final to an old harbor net-mender with a card he can't find in any database. — *möglich*: Freetime gideon [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]; Freetime magnus [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day =…]; Freetime magnus [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn s.day === 6 &…]
 - `magnus_x_week1` [event] In the first ladder week he won seven ranked games, all within his model; he finds being right very boring. — *möglich*: Freetime magnus [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Show me y…]
 - `magnus_x_never_gg` [opinion] What he resented most was that Rowan never once typed "gg" to him in two years. — *möglich*: `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [wenn nicht chat_magnus_1 && chat_magnus_2 && chat_magnus_3 && chat_magnus_x && …]; `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [wenn nicht isle_magnus_done › wenn nicht met_magnus]
-- `magnus_x_no_loved_deck` [opinion] He plays the best list of the week, never a deck he loves: "love has a win rate, and it is poor." — *möglich*: `meet_magnus` (Tag 1, „Magnus, Nummer sechs“)
+- `magnus_x_no_loved_deck` [opinion] He plays the best list of the week, never a deck he loves: "love has a win rate, and it is poor." — *möglich*: `meet_magnus` (Tag 1, „Magnus, Nummer sechs“); `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
 - `magnus_want` [want, tief] To be ranked above Rowan Vance, once, with everyone watching. — *möglich*: Freetime magnus [wenn nicht !s.flags["met_" + id] › wenn nicht at(id, s) === k › wenn at(id, s) …]; Freetime magnus [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn RANK(s) > 121]; Freetime magnus [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Why is mi…]
 - `magnus_x_make_noise` [want, tief] Online a rank only blinks; on the island board it clatters, and he wants to be the reason it makes the noise. — *möglich*: Freetime magnus [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
 - `magnus_fear` [fear, tief] Being the assistant — second, and unnoticed — for the rest of his life. — *möglich*: `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [wenn nicht chat_magnus_1 && chat_magnus_2 && chat_magnus_3 && chat_magnus_x && …]
@@ -171,7 +175,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 His rivalry is one-sided and very aggressive: he challenges Rowan on the ladder whenever the rules allow, turns up at his matches to take notes, trash-talks on the stream, and will go on doing so. He is not malicious — he is honest about results, shakes hands, and is quietly fair to weaker players — and he is desperately easy to wound by indifference. The way to him is to remember one of the forty-one games. Ophelia Capulet, who beat him with a deck he had dismissed and did not even look pleased, has got under his skin as a rival.
 From Day 30 the ladder acquires a problem he cannot solve: a Commons nobody climbing faster than is arithmetically reasonable. He is the first to chart it and the first to be beaten by it in a ranked game (around Day 36), and it does not gloat, which he finds unbearable. In the weeks that follow he rotates decks at it like a man trying keys. Not in the default order, but he is a standing risk: he declares rivalries out loud, which is exactly the conflict it needs, and he would accept a formal rematch on any terms, even the stake it always names: his memories.
 THE DECK OF THE WEEK (author, 8.12.2026: he really does it): he rotates through every Starter and Structure Deck nobody else at the Academy plays (deckPool), unmodified, a new one most Mondays and always the day after Rowan beats him. It is the creed in practice: a favorite is a liability, so nothing is allowed to become one. Under it, each new deck is another key tried in the same lock; the one list he will not touch is Rowan's own. — **offen**
-- `magnus_deck` [deck] Plays This Week: … (a different Starter or Structure Deck every week or two, from the lists nobody else on campus plays; see deckPool). — **offen**
+- `magnus_deck` [deck] Plays This Week: … (a different Starter or Structure Deck every week or two, from the lists nobody else on campus plays; see deckPool). — *möglich*: `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
 
 ### Was Magnus Prospero über Rowan erfahren kann
 
@@ -179,7 +183,7 @@ THE DECK OF THE WEEK (author, 8.12.2026: he really does it): he rotates through 
 - `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
 - `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [über dock_consequences › wenn nicht !(ferry_table_lost)]
 - `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
-- `rowan_deck` Plays Gather That Storm!. — `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved)]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved)]
+- `rowan_deck` Plays Gather That Storm!. — `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved)]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved)]; `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; +2
 - `rowan_x_ferry_table` How his game at the ferry lounge table went (against Inya or Gideon, won or lost). — `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Niederlage]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Niederlage]
 - `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [wenn nicht met_magnus]; Freetime magnus [wenn nicht !!s.flags[k] › wenn !s.flags["met_" + id]]
 - `rowan_x_names_off` Online he played with his opponents' names switched off and only ever saw their decks. — `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [wenn nicht met_magnus › Option „"I don't. I'm sorry. I play with the …]
@@ -197,7 +201,7 @@ THE DECK OF THE WEEK (author, 8.12.2026: he really does it): he rotates through 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("magnus", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (52):
+- Quellen (60):
   - +1 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Knew his own row“ [wenn nicht met_magnus › Option „Look at what is on the tablet.“]
   - +3 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Remembered the game“ [wenn nicht met_magnus › Option „"The Nightfall Open, game three. You were on th…]
   - -1 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Was only a decklist“ [wenn nicht met_magnus › Option „"I don't. I'm sorry. I play with the names swit…]
@@ -224,6 +228,14 @@ THE DECK OF THE WEEK (author, 8.12.2026: he really does it): he rotates through 
   - +1 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Said it beforehand“ [wenn nicht isle_magnus_done › Option „"You will be. Probably the morning it ope…]
   - +2 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Saw it and stayed“ [wenn nicht isle_magnus_done › Option „"You're nervous."“]
   - -1 `or_magnus` (Tag 2, „Magnus fordert das erste Ranked-Duell“) „Turned down his first ranked challenge“ [wenn nicht !f(s) › wenn nicht !INRANGE(s) › Option „"Not today, Magnus."“]
+  - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - -1 System 50l-ladder.js „Turned down their ranked challenge“ [Option „"Not today."“]
   - +1 Freetime magnus „Told me to ask nicely“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Ask her f…]
   - -1 Freetime magnus „Said it was only a ladder“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"So, forty…]

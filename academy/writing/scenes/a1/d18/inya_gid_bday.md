@@ -63,5 +63,5 @@ Gestört-festlich; Inya stachlig, Gideon samtig-unangenehm.
 **Figuren (Anzahl Redezeilen):** inya (10), gideon (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `inya_gid_bday_done` → Logik in 55g-victims-weave2.js, Logik in 55i-inya-pippa.js
+- `inya_gid_bday_done` → `cup_roster` (Tag 19, „KABOOM, Inya“), Logik in 55g-victims-weave2.js, Logik in 55i-inya-pippa.js
 <!-- GEN:END -->

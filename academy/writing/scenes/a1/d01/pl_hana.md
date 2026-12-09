@@ -61,5 +61,5 @@ Hana streng, genau, mit seltenen Rissen in der Fassade; ihre Freundlichkeit komm
 **Figuren (Anzahl Redezeilen):** hana (13)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- weiß `hana_x_use_the_pause` („She thinks the pause a fast deck buys is for watching other games, no…“) → `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“)
 <!-- GEN:END -->

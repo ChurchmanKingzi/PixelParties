@@ -99,16 +99,20 @@ Eberhart ist der breite Junge mit der Narbe, der auf dem Vordeck fremde Koffer r
 
 **Stammdaten (Bibel):** 20 J. · **männlich (he/him)** · CP · rare R101 · Deck „Iron Parade (Fighting, Toras)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (8)
+### Auftritte in erzählten Szenen (13)
 
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 4 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 · `meet_eberhart` (character/optional, 88 Zeilen) — Auf dem Vordeck schichtet ein breiter Junge mit Narbe fremde Koffer rechtwinklig, ohne darum gebeten worden zu sein: Eberhart von Düsterwald, der nur auf Frage…
-- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `rl_teammates`, `bf_figures`, `mn_bex`
+- Tag 19 09:00 · `cup_r1` (main/optional, 3 Zeilen) — Einchecken bei Lucas und Anni am Richtertisch, Pilars Armbinden und Tomis Wettbuch (eine Wette, 5/10/20 SC; Georgie hat keine Linie). Dann Spielerbesprechung u…
+- Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
+- Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
+- Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
+- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `rl_teammates`, `bf_figures`, `mn_bex`, `cup_watch`
 
 ### Kennenlernen (`met_eberhart`)
 
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_eberhart` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
-- Möglich auch in: `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“), Freetime eberhart, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
+- Möglich auch in: `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“), `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“), `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“), `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“), `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“), `cup_watch` (Tag 19, „Cup von außen“), Freetime eberhart, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
 ### Was Rowan über Eberhart von Düsterwald erfahren kann (60 Fakten)
 
@@ -175,7 +179,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `eberhart_secret` [secret, tief] Eberhart is the third son of an old landed family whose name is older than its roof: Schloss Düsterwald is a conference hotel now, and his father manages its car park with great dignity. He grew up among portraits of men with swords and no money, and took from it one usable thing — that what you are is what you have trained yourself to be. An older brother, Konrad, the gifted one, drank himself out of university and came home; Eberhart, sixteen, concluded that talent is nothing and discipline is everything, and has kept a daily log ever since. He fenced Mensur with a student corps at eighteen (the scar: one cut, taken without flinching, which was the point), found Pixel Parties in the corps house, and understood it at once as a martial art: a contest of nerve, distance and timing in which the cards are only the weapon. Toras, master of all weapons, is not a mascot to him; it is the correct tool.
 He is not unfriendly. He is unsocial: company costs him effort he would rather spend on training, small talk is a language he does not speak, and he has never learned to refuse warmly, so he refuses briefly. He wants to be left in peace and, to his steady bewilderment, is not: his roommate Mikoto has attached himself like a burr ('Ebi'); the Rare Hall cat sleeps on his regimen; a girl in ribbons has decided he is a knight because he once carried her parasol stand up two flights without a word; Freya Nordlicht treats his composure as a personal challenge. Contradiction: the man who wants only solitude cannot see a heavy box, a frightened first-year or a stray animal without doing something about it. He reads old romantic poets at night. He respects Priya Raman — the dawn range, the stillness before release — as the one person on the island who trains the way he does, and would no more say so than miss a session.
 After the first collapse he draws the soldier's conclusion: there is an opponent, it fights by rules, therefore it can be fought. He studies its games as one studies a fencer, and within weeks he believes he sees an opening. He does not. Not in the default order, but he is exactly the kind to issue a formal challenge out of principle, correctly worded, with a bow. If North Crown's captain is on the island he will have found the one other person who thinks as he does, which helps or makes it worse. — **offen**
-- `eberhart_deck` [deck] Plays Iron Parade (Fighting, Toras). — **offen**
+- `eberhart_deck` [deck] Plays Iron Parade (Fighting, Toras). — *möglich*: `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]; `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
 
 ### Was Eberhart von Düsterwald über Rowan erfahren kann
 
@@ -190,6 +194,7 @@ After the first collapse he draws the soldier's conclusion: there is an opponent
 - `mikoto_2` He laughs when he is nervous, which is nearly always, and it is never at the right time. — `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) [wenn nicht chat_eberhart_1 && chat_eberhart_2 && (!chat_mikoto_offere…]
 - `mikoto_x_apologizes` He apologizes constantly: to people, to a gull, to his own stomach. — `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) [wenn nicht chat_eberhart_1 && chat_eberhart_2 && (!chat_mikoto_offere…]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) [wenn nicht isle_eberhart_done › wenn placement_won]; `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) [wenn nicht isle_eberhart_done › wenn placement_lost]; Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
+- `rowan_deck` Plays Gather That Storm!. — `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]
 - `mikoto_x_two_clubs` He signed six sheets at the Club Fair and kept two: the Design Guild and, unexpectedly, the gardening club. — Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 - `nathan_x_shell_story` At the Bonfire Mixer his shell story about his brothers and a canoe went on so long that Mama took the shell … — Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
 
@@ -197,7 +202,7 @@ After the first collapse he draws the soldier's conclusion: there is an opponent
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("eberhart", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (50):
+- Quellen (58):
   - +2 `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) „Caught the case“ [wenn nicht met_eberhart › Option „Catch the case before it goes.“]
   - +1 `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) „Gave a useful warning“ [wenn nicht met_eberhart › Option „"That one at the top is about to go."“]
   - -1 `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) „Asked about the 'von'“ [wenn nicht met_eberhart › Option „"What's the 'v' for, on your trunk?"“]
@@ -212,6 +217,14 @@ After the first collapse he draws the soldier's conclusion: there is an opponent
   - +1 `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) „Noticed the cat“ [wenn nicht isle_eberhart_done › Option „"Whose cat is that?"“]
   - +2 `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) „A clean bout“ [über isle_eberhart › wenn nicht isle_eberhart_done › Option „Challenge Eberhart…]
   - +1 `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“) „Stood to the end“ [über isle_eberhart › wenn nicht isle_eberhart_done › Option „Challenge Eberhart…]
+  - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
+  - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wen…]
   - -1 System 50l-ladder.js „Turned down their ranked challenge“ [Option „"Not today."“]
   - -1 Freetime eberhart „Gave him a nickname“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]
   - +1 Freetime eberhart „Said he would come at five“ [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › Op…]

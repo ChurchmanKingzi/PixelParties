@@ -109,7 +109,7 @@ Rana ist die Einzige ihres Jahrgangs, die zurückgestellt wurde, und trägt das 
 
 **Stammdaten (Bibel):** 20 J. · **weiblich (she/her)** · CP · commons B3 · Deck „Debug Mode (Cybugs)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (15)
+### Auftritte in erzählten Szenen (18)
 
 - Tag 1 08:00 · `meet_rana` (character/optional, 109 Zeilen) — Oben an der Eisentreppe vor dem Steuerhaus sitzt eine Blonde mit zwei Zöpfen und roten Schleifen, sagt „No.“ bevor Rowan etwas fragt, und lässt ihn – wenn er n…
 - Tag 1 08:00 · `answer_rana` (character/optional, 13 Zeilen) — Unterszene von `meet_rana`: Fragt Rowan Rana vorsichtig, was sie spielt („I'm not asking for a game“), nennt sie widerwillig Debug Mode. Rowan zählt die Cybugs…
@@ -118,14 +118,14 @@ Rana ist die Einzige ihres Jahrgangs, die zurückgestellt wurde, und trägt das 
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 14 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 9 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 18:00 · `supper_call` (spine/mandatory, 6 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
-- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `pl_r3_opponents`, `day2_morning`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `bf_round`, `inya_bday_cake`
+- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `pl_r3_opponents`, `day2_morning`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `bf_round`, `inya_bday_cake`, `cup_watch`, `cup_r2`, `cup_r3`
 
 ### Kennenlernen (`met_rana`)
 
 - **Sicher** kennengelernt in: `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Rana Marika **nie wieder vor**.
 - Möglich auch in: `meet_rana` (Tag 1, „Rana auf der Eisentreppe“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime rana
 
-### Was Rowan über Rana Marika erfahren kann (64 Fakten)
+### Was Rowan über Rana Marika erfahren kann (65 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -140,7 +140,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `rana_x_knew_storm_deck` [history] She knew Best_Tarleinn's Storm deck from the online ladder before she knew his face. — *möglich*: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]
 - `rana_x_knows_abel_jokes` [history] She knows the ferry captain's jokes by heart, pauses included. — *möglich*: `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [über ferry_abel › wenn nicht abel_t_dock && abel_t_jokes && abel_game_may && ha…]; `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [wenn nicht met_rana › wenn nicht rana_pressed || rana_left_first]
 - `rana_x_last_year_stall` [history] Last year she was up twenty places by the second week, and then she stopped climbing. — *möglich*: Freetime rana [wenn nicht s.minutes >= 1200 && s.day >= 3 › wenn nicht !!s.flags[SEEN(id, e)] …]
-- `rana_x_reads_games` [skill] She can read a game from thirty feet away, off the backs of the cards and the way the players hold their elbows. — *möglich*: `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [wenn nicht chat_rana_1 && chat_rana_2 && chat_rana_3 › Option „Sit quietly, and…]
+- `rana_x_reads_games` [skill] She can read a game from thirty feet away, off the backs of the cards and the way the players hold their elbows. — *möglich*: `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) [wenn nicht chat_rana_1 && chat_rana_2 && chat_rana_3 › Option „Sit quietly, and…]; `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) [Option „Next to Rana, who is sitting alone.“ › wenn !!(s.flags || {})["met_" + …]
 - `rana_x_reads_hands` [skill] She reads a player's hand, not the board: from across the fair she can tell he is holding Gold for a Reaction he hasn't got. — *möglich*: Freetime rana [wenn nicht s.minutes >= 1200 && s.day >= 3 › wenn nicht !!s.flags[SEEN(id, e)] …]
 - `rana_x_replays_losses` [habit] She replays every lost game the same night, every turn. — *möglich*: Freetime priya [wenn nicht !s.flags["met_" + id] › wenn nicht !!s.flags[seen] › wenn PLACEMENT(…]
 - `rana_x_seen_island_before` [history, tief] She has seen the island before, last year, and will not say why. — *möglich*: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the middle of …]
@@ -160,6 +160,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `rana_9` [trait] She would rather be hated than pitied, and has arranged things accordingly. — **offen**
 - `rana_x_watched_hands` [trait] Her hands only give her away when somebody who matters is watching; in practice they never do anything. — *möglich*: Freetime rana [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540 ›…]
 - `rana_x_announced_repeating` [event] At the placements her name was read out with 'repeating year' after it. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_rana_done › Option „Sit down on the curb, a few feet away, and s…]; Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
+- `rana_x_cup_match_point` [event] In round three of the Freshman Cup she had Freya at match point with lethal in hand, and her hand stalled over the card in front of the whole rail. — *möglich*: `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“); `cup_watch` (Tag 19, „Cup von außen“)
 - `rana_x_hand_froze` [event] In her placement game against Inya her hand froze over a winning line on turn seven. — *möglich*: `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl2_rana_done]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl2_inya_seen]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [Option „"Standings?"“]
 - `rana_x_passed_shell` [event] At the Bonfire Mixer she passed the talking shell without telling a story. — *möglich*: `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“); Freetime rana [wenn nicht !!s.flags[SEEN(id, e)] › wenn s.day === 5 && s.minutes >= 1140 && s.…]; Freetime rana [wenn nicht !!s.flags[SEEN(id, e)] › wenn !AT_FIRE(s)]
 - `rana_x_placement` [event] In the placements she lost to Inya and beat Tomi; her record turned on her first game, against Rowan. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn s.duels["placement_rana"] === "won"]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn !R1W(s)]; `pl_final` (Tag 1, „Rangkarten“) [wenn s.duels["placement_rana"] === "won"]; `pl_final` (Tag 1, „Rangkarten“) [wenn s.duels["placement_rana"] !== "won"]; +2
@@ -230,7 +231,7 @@ Dark turn: she despised Brant and still goes pale when he is taken. She understa
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("rana", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (72):
+- Quellen (77):
   - +2 `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“) „Respected the game“ [Sieg]
   - +1 `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“) „Won without gloating“ [Niederlage]
   - +2 `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) „Didn't push“ [wenn nicht met_rana › Option „Sit down on the stair, two steps below her, and s…]
@@ -273,6 +274,11 @@ Dark turn: she despised Brant and still goes pale when he is taken. She understa
   - +1 `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) „Found her Locust“ [wenn nicht pl2_rana_done › wenn pl_locust_zeynep && !pl_locust_back]
   - +1 `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) „Sat and said nothing“ [Option „Go and sit across from Rana, and say nothing.“]
   - +1 `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) „Passed the shell, like me“ [Option „Pass it on, the way Rana did.“]
+  - +1 `cup_r2` (Tag 19, „Cup, Runde 2 und Mittag“) „Sat with me and did not mention it“ [Option „Next to Rana, who is sitting alone.“ › wenn !!(s.flags || {})["met_" + …]
+  - +1 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „Did not make it a thing“ [wenn V(s).cup_rana === "steady"]
+  - -2 `cup_r3` (Tag 19, „Cup, Runde 3 und Rana“) „Coached me from the rail“ [wenn V(s).cup_rana === "coach"]
+  - +1 `cup_watch` (Tag 19, „Cup von außen“) „Did not make it a thing“ [wenn V(s).cup_rana === "steady"]
+  - -2 `cup_watch` (Tag 19, „Cup von außen“) „Coached me from the rail“ [wenn V(s).cup_rana === "coach"]
   - -1 System 50l-ladder.js „Turned down their ranked challenge“ [Option „"Not today."“]
   - +2 Freetime rana „Asked about her build“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Show me that cut again."“]
   - -1 Freetime rana „Said it was only the placements“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Don't take it so hard. It's only t…]
@@ -296,12 +302,7 @@ Dark turn: she despised Brant and still goes pale when he is taken. She understa
   - +1 Freetime rana „Offered to pass with her“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"I'll pass it too, if you like."“ ›…]
   - -1 Freetime rana „Pushed her to take the shell“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Come on, say something when it com…]
   - +2 Freetime rana „Tested her deck“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Testing anything?"“ › wenn KNOWS(s…]
-  - -2 Freetime rana „Brought up Santángel respectfully“ [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Professor Santángel could help you…]
-  - +1 Freetime rana „Stayed in the quiet“ [wenn nicht s.minutes >= 1200 && s.day >= 3 › wenn nicht !!s.flags[SEEN(id, e)] …]
-  - -1 Freetime rana „Pitied her“ [wenn nicht s.minutes >= 1200 && s.day >= 3 › wenn nicht !!s.flags[SEEN(id, e)] …]
-  - -1 Freetime rana „Mentioned my extra year“ [wenn nicht s.minutes >= 1200 && s.day >= 3 › wenn nicht !!s.flags[SEEN(id, e)] …]
-  - -1 Freetime rana „Gave me advice I didn't ask for“ [wenn nicht s.minutes >= 1200 && s.day >= 3 › wenn nicht !!s.flags[SEEN(id, e)] …]
-  - … und 2 weitere
+  - … und 7 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
