@@ -15,6 +15,5 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 ## Fragen an den Spielgestalter
 
 ## Ausbau: Entscheidungen ohne Folge, fehlende Szenen
-- **O-128** [ausbau] {pippa, inya, marit, georgie} Host-Läufe brauchen eigene Zweige für Stellen, die die Figur als sich selbst voraussetzen: Pippas Beweisfotos (secret, c_m1_pippa_dawn), bday_pippa (Tag 28), bday_georgie (Tag 32), Top Deck Tag 27; inya_e3, marit_e3, Marits Night of Masks, bday_marit (Tag 56)
 - **O-130** [ausbau] {lilia_recruit} Freshman Cup ist nicht geschrieben; freshman_cup_won wird nirgends gesetzt, die Cup-Fassung der Rekrutierung läuft daher nie
 
