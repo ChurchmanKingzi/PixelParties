@@ -42,6 +42,8 @@ const IS = (id) => (s) => R.candidate(s) === id;
 const NAMED = (id) => (s) => !!s.flags["tod_named_" + id], KISSED = (id) => (s) => !!s.flags["tod_kissed_" + id];
 const YES = (id) => ({ run: (s) => R.commit(s, id) });
 const NO = (id) => ({ run: (s) => R.decline(s, id) });
+// Tag 4: „Friday“; Tag 5 (der Mixer-Tag selbst): „tonight“
+const FRI = (s, a, b) => s.day >= 5 ? b : a;
 const askDue = (s) => !!R.candidate(s) && !s.flags.mixer_asked && !R.committed(s) && !R.none(s);
 
 W.events.push(
@@ -58,11 +60,11 @@ scene("mixer_ask_fiona", { steps: [
   { text: (s) => s.minutes >= 1140 ? "Fiona finds you at dusk, which is her hour. She has brought the parasol anyway, and the air of a person delivering news to the family." : "Fiona finds you in broad daylight, which is not her hour. She has brought the parasol, and the air of a person delivering news to the family." },
   { when: NAMED("fiona"), say: "fiona", text: (s) => "\"You said my name at my own fire, Rowan Vance. In a truth round. I have spent " + FI_SPENT(s) + " deciding what to do about it.\"" },
   { when: KISSED("fiona"), say: "fiona", text: (s) => "\"You kissed my hand at my own fire, Rowan Vance, and correctly. I have spent " + FI_SPENT(s) + " deciding what to do about it.\"" },
-  { say: "fiona", text: "\"The Commons has a bonfire on Friday. Mama Odalys calls it a mixer. I call it a wake for the first week.\" A pause. \"I should like to go with somebody. Not with everybody. With somebody.\"" },
+  { say: "fiona", text: (s) => FRI(s, "\"The Commons has a bonfire on Friday. Mama Odalys calls it a mixer. I call it a wake for the first week.\" A pause. \"I should like to go with somebody. Not with everybody. With somebody.\"", "\"The Commons has a bonfire tonight. Mama Odalys calls it a mixer. I call it a wake for the first week.\" A pause. \"I should like to go with somebody. Not with everybody. With somebody.\"") },
   { say: "fiona", text: "\"With you. If you would. You may say no; I shall write you a very good letter about it.\"" },
   { choice: [
-    { text: "\"I'd like that. Friday.\"", hint: "Mixer date", steps: [
-      { say: "rowan", text: "\"I'd like that. Friday.\"" },
+    { text: "\"I'd like that. Very much.\"", hint: "Mixer date", steps: [
+      { say: "rowan", text: "\"I'd like that. Very much.\"" },
       { say: "fiona", text: "\"Good.\" For one syllable the low voice slips, up into the other one. She clears her throat at it. \"…Good. I shall come for you at dusk, not a minute before. Wear something that will survive smoke.\"" },
       NOTE("fiona", "Asked Rowan to the Commons bonfire mixer, 'with somebody, not with everybody'. He said yes."),
       AFF("fiona", 2, "Said yes to Friday"), YES("fiona") ] },
@@ -79,7 +81,7 @@ scene("mixer_ask_fiona", { steps: [
 scene("mixer_ask_pippa", { steps: [
   { show: "pippa" },
   { text: "Pippa is there with the camera half raised. She lowers it. Raises it. Lowers it again and holds it against her chest, with both hands." },
-  { say: "pippa", text: "\"Okay. Okay okay okay.\" A breath. \"So. The mixer. Friday. Would you — do you want to go. With me. As in *with* me. Not as in 'Pippa's there too with her camera'. As in —\"" },
+  { say: "pippa", text: (s) => FRI(s, "\"Okay. Okay okay okay.\" A breath. \"So. The mixer. Friday. Would you — do you want to go. With me. As in *with* me. Not as in 'Pippa's there too with her camera'. As in —\"", "\"Okay. Okay okay okay.\" A breath. \"So. The mixer. Tonight. Would you — do you want to go. With me. As in *with* me. Not as in 'Pippa's there too with her camera'. As in —\"") },
   { text: "She runs out of sentence." },
   { when: NAMED("pippa"), say: "pippa", text: "\"You said my name. At the fire. First. I've been the color of a fire about it ever since, so I thought I'd better just ask before I can talk myself out of it.\"" },
   { when: KISSED("pippa"), say: "pippa", text: "\"You kissed my cheek. At the fire. I've been standing very still about it ever since, so I thought I'd better just ask before I can talk myself out of it.\"" },
@@ -102,7 +104,7 @@ scene("mixer_ask_pippa", { steps: [
 // ── Marit ──
 scene("mixer_ask_marit", { steps: [
   { show: "marit" },
-  { say: "marit", text: "\"ROWAN VANCE!\" From forty yards, and closing. \"Act Two! Scene One! The MIXER! Friday! The brooding stranger and the — the —\"" },
+  { say: "marit", text: (s) => FRI(s, "\"ROWAN VANCE!\" From forty yards, and closing. \"Act Two! Scene One! The MIXER! Friday! The brooding stranger and the — the —\"", "\"ROWAN VANCE!\" From forty yards, and closing. \"Act Two! Scene One! The MIXER! TONIGHT! The brooding stranger and the — the —\"") },
   { text: "She loses the word. She stands in front of you with both hands up, the way she held them at the fire, and for once nothing comes to fill them." },
   { when: NAMED("marit"), say: "marit", text: "\"You said 'really'. At the fire. Nobody ever says 'really' to me; they say 'oh, Marit'.\" The ordinary voice, quick and quiet." },
   { when: KISSED("marit"), say: "marit", text: "\"You kissed me and I forgot to perform it. That has never happened. I've been trying to remember how.\" The ordinary voice, quick and quiet." },
@@ -110,7 +112,7 @@ scene("mixer_ask_marit", { steps: [
   { choice: [
     { text: "\"Not as a bit. Yes.\"", hint: "Mixer date", steps: [
       { say: "rowan", text: "\"Not as a bit. Yes.\"" },
-      { say: "marit", text: "\"Oh.\" The ordinary voice, and nothing else, for a whole second. Then: \"CURTAIN! — no. No curtain. Just Friday. Rehearsal in the afternoon; I'll come and get you. I'll be on time.\" A pause. \"Probably.\"" },
+      { say: "marit", text: (s) => FRI(s, "\"Oh.\" The ordinary voice, and nothing else, for a whole second. Then: \"CURTAIN! — no. No curtain. Just Friday. Rehearsal in the afternoon; I'll come and get you. I'll be on time.\" A pause. \"Probably.\"", "\"Oh.\" The ordinary voice, and nothing else, for a whole second. Then: \"CURTAIN! — no. No curtain. Just tonight. Rehearsal this afternoon; I'll come and get you. I'll be on time.\" A pause. \"Probably.\"") },
       NOTE("marit", "Asked Rowan to the mixer 'not as a bit', in her ordinary voice. He said yes."),
       AFF("marit", 2, "Said yes to the real line"), YES("marit") ] },
     { text: "\"Marit, I can't. I'm sorry.\"", steps: [
@@ -127,13 +129,13 @@ scene("mixer_ask_inya", { steps: [
   { show: "inya" },
   { text: "Inya plants herself in front of you with her deck box under one arm and her chin up, like somebody calling a match." },
   { when: (s) => !!s.flags["tod_inya_tomorrow"], say: "inya", text: (s) => s.day <= 4 ? "\"You said tomorrow. It's tomorrow. This counts.\"" : "\"You said tomorrow. That was yesterday. I'm counting it anyway.\"" },
-  { say: "inya", text: "\"Friday. The mixer. There's a plank by the fire, winner stays. I'm going to hold it all night.\"" },
+  { say: "inya", text: (s) => FRI(s, "\"Friday. The mixer. There's a plank by the fire, winner stays. I'm going to hold it all night.\"", "\"Tonight. The mixer. There's a plank by the fire, winner stays. I'm going to hold it all night.\"") },
   { say: "inya", text: "\"I want you there. Not just to play me. Well — to play me. And then sit with me after.\" Her ears go scarlet; her voice does not budge. \"That's a date. I'm asking you on a date. Don't make it weird. Answer.\"" },
   { when: (s) => !!s.flags["inya_cocoa_owed"], say: "inya", text: "\"And you can buy the cocoa there. Two birds.\"" },
   { choice: [
     { text: "\"It's a date. And I'm not letting you win.\"", hint: "Mixer date", steps: [
       { say: "rowan", text: "\"It's a date. And I'm not letting you win.\"" },
-      { say: "inya", text: "\"Obviously.\" Then a grin she cannot hold down, however hard she tries, and she tries very hard. \"Friday. Don't be late. I'll know.\"" },
+      { say: "inya", text: (s) => FRI(s, "\"Obviously.\" Then a grin she cannot hold down, however hard she tries, and she tries very hard. \"Friday. Don't be late. I'll know.\"", "\"Obviously.\" Then a grin she cannot hold down, however hard she tries, and she tries very hard. \"Tonight. Don't be late. I'll know.\"") },
       NOTE("inya", "Asked Rowan to the mixer: a game on the plank, and then sitting together after. 'That's a date.' He said yes."),
       AFF("inya", 2, "Said yes, no easy wins"), YES("inya") ] },
     { text: "\"I'll play you, Inya. But not a date. I'm sorry.\"", steps: [

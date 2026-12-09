@@ -35,12 +35,12 @@ Vier kleine Mutproben in der jeweiligen Stimme der Figur; jede legt ihre Rolle f
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~842 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mixer_ask` — 42b-romance-route.js:52 · ~0 Wörter
-- `mixer_ask_fiona` — 42b-romance-route.js:56 · ~244 Wörter
-- `mixer_ask_pippa` — 42b-romance-route.js:79 · ~203 Wörter
-- `mixer_ask_marit` — 42b-romance-route.js:103 · ~210 Wörter
-- `mixer_ask_inya` — 42b-romance-route.js:126 · ~185 Wörter
+**Code-Szenen** (5, zusammen ~1011 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `mixer_ask` — 42b-romance-route.js:54 · ~0 Wörter
+- `mixer_ask_fiona` — 42b-romance-route.js:58 · ~280 Wörter
+- `mixer_ask_pippa` — 42b-romance-route.js:81 · ~239 Wörter
+- `mixer_ask_marit` — 42b-romance-route.js:105 · ~266 Wörter
+- `mixer_ask_inya` — 42b-romance-route.js:128 · ~226 Wörter
 
 **Auslöser:**
 - Ereignis `pp_mixer_ask` → `mixer_ask`, Tag 4 12:00–22:00
@@ -52,7 +52,7 @@ Vier kleine Mutproben in der jeweiligen Stimme der Figur; jede legt ihre Rolle f
 
 **Entscheidungen des Spielers:**
 - `mixer_ask_fiona` Auswahl [über mixer_ask › wenn R.candidate(s) === id]
-  - „"I'd like that. Friday."“ → Notiz fiona: „Asked Rowan to the Commons bonfire mixer, 'with somebody, not with everybody'. He said ye…“; Affection fiona +2 (Said yes to Friday)
+  - „"I'd like that. Very much."“ → Notiz fiona: „Asked Rowan to the Commons bonfire mixer, 'with somebody, not with everybody'. He said ye…“; Affection fiona +2 (Said yes to Friday)
   - „"I don't think so, Fiona. I'm sorry."“ → Notiz fiona: „Asked Rowan to the mixer. He said no, honestly, to her face.“
 - `mixer_ask_pippa` Auswahl [über mixer_ask › wenn R.candidate(s) === id]
   - „"Yes. As in with you."“ → Notiz pippa: „Asked Rowan to the mixer, 'as in with me', before she could talk herself out of it. He sa…“; Affection pippa +2 (Said yes, as in with me)
@@ -67,7 +67,7 @@ Vier kleine Mutproben in der jeweiligen Stimme der Figur; jede legt ihre Rolle f
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - keine
 
-**Figuren (Anzahl Redezeilen):** fiona (12), inya (7), marit (6), pippa (5)
+**Figuren (Anzahl Redezeilen):** fiona (13), inya (9), marit (8), pippa (6)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

@@ -18,7 +18,7 @@
       for: ["freya"], bible: "A bottle of aquavit, to be shared",
       px: ["......xXXK......", "......xRXK......", "......iHIK......", "......iHIK......", ".....iHIIDK.....", "....iHIjjIDK....", "....iHjjjGgK....", "....iHjjGjgK....", "....iWWWWW1K....", "....iWXXXXxK....", "....iW0r0r1K....", "....iWWWWWYK....", "....iHjjjGgK....", "....iGjGgg6K....", "....iIDDDDiK....", "....KKKKKKKK...."] },
     g3_salt_licorice: { name: "Salt Licorice", text: "Black diamonds of licorice, dusted with salt that bites back. An acquired taste, and proud of it.",
-      for: ["freya"], bible: "Salt liquorice from the boutique", shop: "Maison Topdeck",
+      for: ["freya"], bible: "Salt licorice from the boutique", shop: "Maison Topdeck",
       px: [".......y........", "......y2K.......", ".....yYW3K......", "....y2H132K.....", "...y2W1334kK....", "..y2Y3313k4kK...", ".y2W33344414kK..", "..K233344W4kK...", "...K23344k4K....", "...yKk414kK.y...", "..y2KKk4kK.yYK..", ".yW14KKkK.yH14K.", "y2Y43kKK.y2W34kK", ".K434K....K43kK.", "..KkK......KkK..", "...K........K..."] },
     g3_seabird_guide: { name: "Seabird Field Guide", text: "A blue field guide to ocean seabirds, with a gull on the cover and plates of terns and petrels inside.",
       for: ["hedda"], bible: "A field guide to ocean seabirds",

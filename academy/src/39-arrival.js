@@ -701,7 +701,7 @@ scene("arrival_stairs", {
     { text: "She does not look up from the Charter, which she is reading as the ship slides in." },
     {
       say: "noor",
-      text: "\"I am on article seven again. Arrival. I find it comforting that there is a rule for it. Clause four: no one may disembark before the gangway. I thought you would like to know.\""
+      text: "\"I am on article twelve again. Arrival. I find it comforting that there is a rule for it. Clause four: no one may disembark before the gangway. I thought you would like to know.\""
     },
     LEARN("noor_1"),
     { say: "rowan", text: "\"Thank you, Noor.\"" },

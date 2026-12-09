@@ -99,6 +99,13 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
   Fundstellen: src/35-stern-a.js:49,119,151,159, src/13-13-ferry-docks.js:97, src/91-ambient.js:1272,1285, src/93-talk-g4.js, writing/characters/jessica/profile.md:21
   Frage/Optionen: Heute rückwärts (erst Vorname, dann Titel). A) überall 'Rowan' (Bibel-Zeilen); B) 'Mr. Vance' bis Friend, dann einmal angekündigt 'Rowan' (Akte) – verlangt Umstellung der ~17 Tag-1-Zeilen; C) Fähre 'Rowan' als ihr Charme, Talks 'Mr. Vance' als Rückzug. Empfehlung B (passt zu Gideon/Anni-Titelkultur im Tower), sonst A.
 
+- **O-059** [entscheidung] {chal_freya, talk_freya_day2, freya} Freya „before ten I play badly“ (chal_freya, Brücke, Abend-Motiv) vs. Fakt freya_8: morgens, verkatert, die schärfste Taktikerin des Bungalows
+  Fundstellen: src/46-isle-challenge.js:56-64, src/37-bridge.js:1592, src/37-bridge.js:2170-2172, data/knowledge/k*.json freya_8
+  Frage/Optionen: (a) beides gilt: morgens kalt-scharf beim Analysieren, abends erst „wicked“ im Spiel; chal_freya-Zeile auf „Before ten I play *carefully*. It is very dull to watch.“ ändern, damit kein Widerspruch bleibt; (b) freya_8 auf den Abend umdeuten; (c) so lassen. Empfehlung (a).
+- **O-060** [entscheidung] {ferry_abel, abel, jory, finnian} Weitere Mundarten? Inselbewohner Abel, Jory und Finnian sprechen nordenglisch/irisch gefärbt („I'll not“, „I've three boats“, „jumper“, „mam/Da“), Regel sagt: nur Maisie und Tobias britisch
+  Fundstellen: src/37-bridge.js:125, src/37-bridge.js:194-195, src/96-outer.js:223, src/96-outer.js:488-546
+  Frage/Optionen: (a) Insel-Mundart als dritte, eigene Ausnahme für Einheimische der Außeninseln festhalten (dann in STYLE.md mit Merkmalen, klar getrennt von Maisie und Tobias); (b) auf Amerikanisch glätten. Empfehlung (a): gibt den Inseln Farbe, betrifft nur Nebenfiguren.
+
 ## Ausbau: Entscheidungen ohne Folge, fehlende Szenen
 
 - **O-029** [ausbau] {fd_eve_nathan, fd_sign, fd_walk, nathan} fd_eve_nathan/fd_walk reagieren nur auf fd_railed: Rowans Antworten am Vorabend (short/find it), sein eigenes Ergebnis (S.fnd.history: record/top/dropped) und ein Duell gegen Nathan werden nicht aufgegriffen
@@ -139,7 +146,7 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
   Vorschlag: or_lt_rare: bei or_saw_misprint Rowan-Antwort "\"'Shall' for 'may'. I saw it too.\"" + Noor: "\"Then there are three of us.\"" (AFF noor +1); Anni in 93-talk-g4: bei or_saw_misprint statt Erklärung "\"You noticed. Nobody notices.\""
 - **O-041** [ausbau] {or_s_arena, viktor} or_viktor_keeper wird nicht gelesen
   Fundstellen: src/51-orientation-tours.js:792
-  Vorschlag: An den Leuchtturm-Termin im Umbra-Strang (umb_sunday, 59-arc1-door.js) anknüpfen: Viktor: "\"After half nine. The keeper's on the Quad. You worked that out on the first day.\""
+  Vorschlag: An den Leuchtturm-Termin im Umbra-Strang (umb_sunday, 59-arc1-door.js) anknüpfen: Viktor: "\"After nine-thirty. The keeper's on the Quad. You worked that out on the first day.\""
 - **O-042** [ausbau] {or_s_gate, umb_door, viktor} or_viktor_ridgepath wird nicht gelesen (59-arc1-door.js nennt es nur im Kopfkommentar als gelesen)
   Fundstellen: src/51-orientation-tours.js:1230, src/59-arc1-door.js:35
   Vorschlag: Entweder in 59-arc1-door.js eine Zeile mit F("or_viktor_ridgepath") ergänzen (z. B. Rowan denkt an Viktors Frage nach dem Pfad am Tor) oder den Eintrag aus dem Kopfkommentar streichen.
@@ -192,3 +199,5 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
   Fundstellen: pa-data.json cast.CAST.anni ('each named after a famous jurist'), src/33-lounge-a.js:1754
   Vorschlag: Vier bis fünf Kartenhunde mit Juristennamen in der Bibel festlegen (offene Fakten für spätere Szenen).
 
+- **O-061** [ausbau] {nm_fig_teobalt, nm_figures, teobalt} Teobalts „You came back on foot“-Fassung trifft nur, wer vor 21:31 zu Fuß aus der Stadt zurück ist; wer den Karren verpasst (nm_missed, 22:04), ist nach Teobalts Fenster da. Fenster verlängern oder eigene Zeile beim Ankommen
+  Fundstellen: src/53-night-market.js:303
