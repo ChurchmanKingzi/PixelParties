@@ -1270,7 +1270,8 @@ scene("amb_jessica", {
     ...ROUTE("jessica", ["boutique", "town", "caf"]),
     { label: "meet" },
     MET("jessica", "Jessica Montclair"),
-    { say: "jessica", text: "\"Rowan. Jessica Montclair. We've been near each other twice and introduced never. Let's mend that.\"" },
+    // Anrede „Mr. Vance“, bis Rowan sie um den Vornamen bittet (JV, 05-helpers.js; talk_jessica_name)
+    { say: "jessica", text: "\"Mr. Vance. Jessica Montclair. We've been near each other twice and introduced never. Let's mend that.\"" },
     { jump: "go" },
     { label: "boutique" },
     { say: "jessica", text: "\"Madame lets me sit while she pins. I don't buy anything. I find it restful to watch someone be very good at a small thing.\"" },
@@ -1283,7 +1284,7 @@ scene("amb_jessica", {
     { say: "jessica", text: "\"The Mess at dinner is a theater in the round. Everyone performs; nobody admits to the audience.\" She lets the silence sit. \"You're performing too. Not badly.\"" },
     { jump: "out" },
     { label: "any" },
-    { say: "jessica", text: "\"Rowan.\" Unhurried, warm, finished." },
+    { say: "jessica", text: (s) => "\"" + JV(s) + ".\" Unhurried, warm, finished." },
     ...DONE
   ]
 });

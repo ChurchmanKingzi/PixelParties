@@ -94,7 +94,8 @@ scene("ferry_docks", {
     { label: "end_8" },
     { when: (s)=>!(!!s.flags["met_jessica"]), jump: "next_11" },
     { enter: "jessica" },
-    { say: "jessica", text: "\"Rowan.\"" },
+    // Anrede „Mr. Vance“ (05-helpers.js, JV); den Nachnamen hat sie im Gespräch am Heck erfragt (ferry_jessica), sonst kennt sie ihn noch nicht
+    { say: "jessica", text: (s) => s.flags["chat_jessica_offered"] ? "\"Mr. Vance.\"" : "\"Good morning.\"" },
     {
       text: "She passes, with two ship's porters behind her wheeling three leather caskets on a trolley, and a graciousness so complete that nobody dares to hurry her."
     },

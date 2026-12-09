@@ -1059,7 +1059,7 @@ scene("arrival_stern", {
     { jump: "choiceend_12" },
     { label: "choiceend_12" },
     { when: (s)=>!(!!s.flags["met_jessica"]), jump: "next_17" },
-    { say: "jessica", text: "\"Rowan.\"" },
+    { say: "jessica", text: "\"Mr. Vance.\"" },
     {
       text: "She is the only person on the stern who is not in motion. She stands a little apart, with one ringed hand on the smallest of her caskets, and the gold chain at her throat catching the morning light."
     },

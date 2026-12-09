@@ -85,7 +85,7 @@ für Marits Ansagen. Die Sternchen zählen bei der Boxlänge nicht mit.
 
 **Wie Figuren Rowan anreden** (aus den Referenzszenen; nicht wechseln): Nathan „Rowan!“, später „Wildcard“; Gideon „Mr. Vance“ (er redet alle mit Titel
 an: „Miss Bell“, „Mr. Crowe“, „Professor Hale“; Spielgestalter 9.12.2026); Freya, Inya, Eberhart „Vance“; Fiona „Rowan Vance“ (sie benutzt Nachnamen: „Mr Counts“, „Miss Bell“ – Schreibweise s. Abschnitt 7);
-Ms. Kirishima „Mr. Vance“; Mama Odalys „mijo“; Ashton „old thing“; Tavita „bros“.
+Ms. Kirishima „Mr. Vance“; Jessica konstant „Mr. Vance“, „Rowan“ erst, wenn er sie darum bittet (`talk_jessica_name`, Flag `jessica_calls_rowan`, Helfer `JV(s)`; Spielgestalter 9.12.2026); Mama Odalys „mijo“; Ashton „old thing“; Tavita „bros“.
 
 **Stimme je Figur.** Grundlage sind `voice` und die Akte (`characters/<id>/profile.md`). Jede Figur hat eine „RARE habit“, die laut Bibel
 sparsam vorkommt, in den meisten Szenen gar nicht (Inya „Rude.“, Nathan „No offense“, Odalys „mijo“, Viktor „Mm.“,

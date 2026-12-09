@@ -1,0 +1,32 @@
+{
+ "facts": {
+  "jessica_x_first_names": {
+   "who": "jessica",
+   "cat": "habit",
+   "deep": false,
+   "text": "She calls almost everyone by title and surname. In her family a first name is not used but given, seldom, and never taken back; she gave Rowan his when he asked her for it."
+  }
+ },
+ "sources": [
+  {
+   "key": "jessica_x_first_names",
+   "scene": "talk_jessica_name",
+   "file": "93-talk-g4.js",
+   "day": 10,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „Jessica. Please, call me Rowan.“ in ihrer Gesprächshülle, ab Tag 10 und Stufe Friend (Flag jessica_calls_rowan)",
+   "note": "k64: Spielgestalter 9.12.2026, Jessica sagt „Mr. Vance“ bis zu dieser Bitte"
+  },
+  {
+   "key": "jessica_like_6",
+   "scene": "talk_jessica_name",
+   "file": "93-talk-g4.js",
+   "day": 10,
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „Take your time. I'm not in a hurry.“",
+   "note": "k64"
+  }
+ ]
+}
