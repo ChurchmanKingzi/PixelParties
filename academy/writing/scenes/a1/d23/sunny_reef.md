@@ -31,14 +31,14 @@ Ruhig, staunend; Vertrauen statt Kontrolle.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~585 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sunny_reef` — 42c-sunny-route.js:489 · ~585 Wörter
+**Code-Szenen** (1, zusammen ~749 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `sunny_reef` — 42c-sunny-route.js:515 · ~749 Wörter
 
 **Auslöser:**
 - Ereignis `pp_sunny_reef` → `sunny_reef` 07:00–09:30, wiederholbar
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [wenn nicht met_freddie]; `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“) [wenn nicht isle_freddie_done › wenn !met_freddie]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; +8
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -54,10 +54,13 @@ Ruhig, staunend; Vertrauen statt Kontrolle.
   - „Splash her.“ → Affection sunny +1 (Started a war)
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
+- lernt freddie kennen (Freddie Camara)
+- weiß von Beziehung sunny–freddie
+- +rel_sunny_freddie
 - $sunny_step = 4
 - Notiz sunny: „Took Rowan down the reef edge off Driftwood Cove to seven meters, and made herself hang b…“
 
-**Figuren (Anzahl Redezeilen):** sunny (18)
+**Figuren (Anzahl Redezeilen):** sunny (20), freddie (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

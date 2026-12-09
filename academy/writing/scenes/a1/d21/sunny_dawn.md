@@ -31,14 +31,14 @@ Sportlich, verschlafen-komisch, sie ist schon hellwach.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~628 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sunny_dawn` — 42c-sunny-route.js:274 · ~628 Wörter
+**Code-Szenen** (1, zusammen ~653 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `sunny_dawn` — 42c-sunny-route.js:280 · ~653 Wörter
 
 **Auslöser:**
 - Ereignis `pp_sunny_dawn` → `sunny_dawn` 05:30–10:00
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [wenn nicht met_freddie]; `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“) [wenn nicht isle_freddie_done › wenn !met_freddie]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; +9
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -58,7 +58,7 @@ Sportlich, verschlafen-komisch, sie ist schon hellwach.
 - $sunny_step = 1
 - Notiz sunny: „Fetched Rowan for a dawn swim the morning after their night swim, and taught him to hold …“
 
-**Figuren (Anzahl Redezeilen):** sunny (15)
+**Figuren (Anzahl Redezeilen):** sunny (16)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

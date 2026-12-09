@@ -31,7 +31,7 @@ Ehrlich und zart, ohne Drama; Sunny ohne Grinsen, kurz.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~631 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sunny_hold` — 42c-sunny-route.js:435 · ~631 Wörter
+- `sunny_hold` — 42c-sunny-route.js:461 · ~631 Wörter
 
 **Auslöser:**
 - Ereignis `pp_sunny_hold` → `sunny_hold` 11:00–19:30

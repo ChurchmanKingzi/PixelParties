@@ -37,8 +37,8 @@ Schnell, kompetitiv, verlegen-zärtlich; Inya führt durch jede Minute, Zuneigun
 
 **Code-Szenen** (3, zusammen ~1259 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `date_inya` — 52b-mixer-dance.js:59 · ~755 Wörter
-- `date_dance_inya` — 52b-mixer-dance.js:300 · ~175 Wörter
-- `date_after_inya` — 52b-mixer-dance.js:414 · ~329 Wörter
+- `date_dance_inya` — 52b-mixer-dance.js:307 · ~175 Wörter
+- `date_after_inya` — 52b-mixer-dance.js:421 · ~329 Wörter
 
 **Auslöser:**
 - Ereignis `date_inya` → `date_inya`, Tag 5 10:00–15:00

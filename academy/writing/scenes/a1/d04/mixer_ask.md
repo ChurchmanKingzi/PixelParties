@@ -35,12 +35,12 @@ Vier kleine Mutproben in der jeweiligen Stimme der Figur; jede legt ihre Rolle f
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~1011 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (5, zusammen ~1041 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `mixer_ask` — 42b-romance-route.js:58 · ~0 Wörter
-- `mixer_ask_fiona` — 42b-romance-route.js:62 · ~280 Wörter
-- `mixer_ask_pippa` — 42b-romance-route.js:85 · ~239 Wörter
-- `mixer_ask_marit` — 42b-romance-route.js:109 · ~266 Wörter
-- `mixer_ask_inya` — 42b-romance-route.js:132 · ~226 Wörter
+- `mixer_ask_fiona` — 42b-romance-route.js:62 · ~310 Wörter
+- `mixer_ask_pippa` — 42b-romance-route.js:87 · ~239 Wörter
+- `mixer_ask_marit` — 42b-romance-route.js:111 · ~266 Wörter
+- `mixer_ask_inya` — 42b-romance-route.js:134 · ~226 Wörter
 
 **Auslöser:**
 - Ereignis `pp_mixer_ask` → `mixer_ask`, Tag 4 12:00–22:00
@@ -67,7 +67,7 @@ Vier kleine Mutproben in der jeweiligen Stimme der Figur; jede legt ihre Rolle f
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - keine
 
-**Figuren (Anzahl Redezeilen):** fiona (13), inya (9), marit (8), pippa (6)
+**Figuren (Anzahl Redezeilen):** fiona (14), inya (9), marit (8), pippa (6)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

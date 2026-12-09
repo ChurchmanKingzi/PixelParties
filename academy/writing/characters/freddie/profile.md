@@ -104,7 +104,7 @@ Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und e
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · GD · spectral S7 · Deck „Aquatic (Silent Water Mizune)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (18)
+### Auftritte in erzählten Szenen (22)
 
 - Tag 1 08:00 · `ferry_freddie` (character/optional, 87 Zeilen) — Kopfüber über der Heckreling hängt Freddie Camara, Algen im nassen roten Haar, und will von Rowan wissen, ob das da unten ein Rochen ist – er ist es, und sie z…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 13 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -118,14 +118,18 @@ Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und e
 - Tag 7–9 20:30 · `tf_choice` (side/optional, 9 Zeilen) — An der Bonfire Pit sitzt Teobalt am Rand des Lichts und sieht über das Feuer zu Freddie. Er hat erkannt, dass sein Gold die Farbe ihrer Jacke ist, und nennt zw…
 - Tag 10–26 06:30 · `tf_coda` (side/optional, 5 Zeilen) — Ein Morgen in der Bucht, nachdem Teobalt und Freddie zusammengefunden haben: Entweder schwimmt Teobalt schon in Freddies Seilbahnen und sie stoppen sich gegens…
 - Tag 12–26 06:30 · `tf_race` (side/optional, 8 Zeilen) — Rowan ist Schiedsrichter bei einem Wettschwimmen über eine Bahn. Freddie gewinnt haushoch, Teobalt bestreitet das Ergebnis und stapft im nassen Mantel davon. E…
+- Tag 13–19 17:00 · `sunfred_count` (side/optional, 10 Zeilen) — Vor Mamas Abendessen zählt Sunny in der Commons-Bucht laut Freddies Tauchgänge, seit der Fähre und immer abgerundet; Freddie bleibt jedes Mal länger unten. Row…
+- Tag 21–26 17:00 · `sunfred_gull` (side/optional, 8 Zeilen) — Das Zählen ist Alltag geworden: 350 s, Sunny sagt 345. Freddie hat Sunny als Karte gezeichnet, als Möwe, die laut ist, alles zählt und Pommes klaut („a safety …
+- Tag 22–25 16:45 · `sunny_cove` (side/optional, 3 Zeilen) — Baylee schwimmt zwölf Sekunden allein (Bibel `sunny_e2`). Danach zweite Tauchstunde: Druckausgleich und Flossen, auf fünf Meter. Rowan holt sich einen Sonnenbr…
+- Tag 23–25 07:00 · `sunny_reef` (side/optional, 4 Zeilen) — Ein einziges Klopfen um sieben (die neuen Regeln halten). Dritte Tauchstunde an der Riffkante auf sieben Meter; Sunny lässt Rowan die Kante allein sehen. Ein W…
 - Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r1_watch`, `pl_r2_watch`, `supper_call`, `or_lunch_tables`, `or_tour_rare_tower_talks`
 
 ### Kennenlernen (`met_freddie`)
 
 - **Sicher** kennengelernt in: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“). Ab dann stellt sich Winifred "Freddie" Camara **nie wieder vor**.
-- Möglich auch in: `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime freddie
+- Möglich auch in: `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `sunny_cove` (Tag 22–25, „Driftwood Cove: Baylee schwimmt, zweite Tauchstunde“), `sunny_reef` (Tag 23–25, „Die Riffkante“), `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“), `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Freetime freddie
 
-### Was Rowan über Winifred "Freddie" Camara erfahren kann (76 Fakten)
+### Was Rowan über Winifred "Freddie" Camara erfahren kann (78 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -156,6 +160,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `freddie_x_shells` [hobby] She collects shells from the beach and lines them up, largest to smallest. — *möglich*: `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen › wenn met_freddie]
 - `freddie_x_spectral` [history] She lives in Spectral Tower, and doesn't want it held against her. — *möglich*: `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [wenn !met_freddie]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_freddie_seen › wenn !s.flags["met_" + id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl_enc_freddie › wenn !s.flags["met_" + id]]
 - `freddie_x_spectral_suite` [history] She lives in Spectral Tower, in a suite of her own: the first room she has ever had to herself. — *möglich*: `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [wenn nicht !!(chat_freddie_1 && chat_freddie_2 && chat_freddie_3) && !chat_fred…]; `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“) [wenn nicht isle_freddie_done › wenn !met_freddie]; `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“) [wenn nicht isle_freddie_done]
+- `freddie_x_stays_down` [relation] Every time Sunny counts her, she stays down a little longer; Sunny thinks it is to keep her interested. Whoever is wrong about the count says 'well swum' first. — *möglich*: `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“)
 - `freddie_x_stays_under` [relation] Sunny has been counting how long she stays under since the ferry, so Freddie stays down a little longer each time, 'to keep her interested'. — *möglich*: Freetime freddie [wenn nicht !!s.flags[k] › Option „"Sunny's been keeping an eye on you, hasn't s…]
 - `freddie_x_swim_island` [plan] She means to swim round the whole island in her first week, and then round the other way. — *möglich*: `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [wenn nicht met_freddie]; `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“) [wenn nicht isle_freddie_done › wenn freddie_swim_in]; Freetime freddie [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s))]
 - `freddie_x_swimmer` [hobby] She swims; she came to the first supper with her hair still wet. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to the stern…]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „"How did yours go?"“]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_freddie_seen › wenn !s.flags["met_" + id]]; +2
@@ -164,12 +169,13 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `freddie_x_thinks_underwater` [habit] She says she thinks best underwater. — *möglich*: `chal_freddie` (Tag 1, „Duell mit Freddie im Flachwasser“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn flag_fred…]
 - `freddie_x_waterproof_books` [hobby] Her seven waterproof sketchbooks came on the Saturday boat, so she can draw underwater, starting with the bottom of the cove. — *möglich*: Freetime freddie [wenn nicht !!s.flags[k]]; Freetime freddie [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s))]
 - `freddie_x_well_swum` [habit] She is teaching Teobalt to lose. Her rule: whoever loses says 'well swum' first, and argues after breakfast. — *möglich*: `tf_race` (Tag 12–26, „Teobalt verliert ein Rennen“)
-- `freddie_1` [trait] She teaches people to lose: whoever loses says 'well swum' first and argues after breakfast. — **offen**
+- `freddie_1` [trait] She teaches people to lose: whoever loses says 'well swum' first and argues after breakfast. — *möglich*: `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“)
 - `freddie_x_always_speaks_first` [trait] She always speaks first, even from underwater. — *möglich*: `tf_advice` (Tag 4–5, „Plan für einen Zufall“)
 - `freddie_x_asks_afterwards` [trait] She never asks permission first: best not to ask until afterwards, and then it's just a story. — *möglich*: `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [wenn nicht met_freddie › Option „"Has anybody told you that you're allowed to?"“]; Freetime freddie [wenn nicht !!s.flags[k] › Option „"Does it count?"“ › Option „"Ask Sunny before…]
 - `freddie_x_breath_claim` [trait] She claims she stayed under the harbor water for eight and a half minutes; Sunny says it was seven and a half. — *möglich*: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(freddie_jumped)]
 - `freddie_x_no_secrets` [trait] She tells everybody everything, so there is nothing left to dare; Fiona didn't ask her to Truth or Dare. — *möglich*: Freetime freddie [wenn nicht !!s.flags[k]]
 - `freddie_x_sea_her_own` [trait] At home the sea was the one place that was all hers; she was the one who could swim. — *möglich*: `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [wenn nicht !!(chat_freddie_1 && chat_freddie_2 && chat_freddie_3) && !chat_fred…]; `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“)
+- `freddie_x_gull_card` [event] She has drawn Sunny as a card: a gull that counts every Creature on the board, out loud, every turn. Cost: one whistle. Sunny objects. — *möglich*: `sunfred_gull` (Tag 21–26, „Die Möwe“)
 - `freddie_x_jumped_ferry` [event] On arrival day she dived off the ferry's stern and swam for the pier, with Sunny going in after her. — *möglich*: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to the stern…]
 - `freddie_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; Freetime freddie [wenn nicht !!s.flags[k]]
 - `freddie_x_placement_r1` [event] She beat Tomi in her first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „"How did yours go?"“]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_freddie_seen]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl_enc_freddie]
@@ -182,12 +188,12 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `freddie_want` [want, tief] To draw every creature in the sea as a card and decide what each one does — and, though she would laugh if you said it, somebody waiting on the beach when she comes out. — **offen**
 - `freddie_x_nobody_waited` [want, tief] Nobody ever waited on the beach for her at home; that was the point of the sea. She would quite like somebody to. — *möglich*: `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) [Option „"Wait here." Go round the fire to Freddie.“]
 - `freddie_fear` [fear, tief] Quiet rooms, sums, and the sea staying hers alone for good. — **offen**
-- `freddie_like_1` [like] Being timed properly, with every length counted — **offen**
+- `freddie_like_1` [like] Being timed properly, with every length counted — *möglich*: `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“) [Option „Count her honestly, and say the number.“]
 - `freddie_like_2` [like] Having her sea facts written down — **offen**
 - `freddie_like_3` [like] Noise: the Commons at supper, Mama's table, a full bench — **offen**
-- `freddie_like_4` [like] Anyone who gets in the water, however badly — **offen**
+- `freddie_like_4` [like] Anyone who gets in the water, however badly — *möglich*: `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“) [Option „Go down with her.“]
 - `freddie_like_5` [like] Octopuses, eels and anything that leaves its tank — **offen**
-- `freddie_like_6` [like] Being asked what a creature would do as a card — **offen**
+- `freddie_like_6` [like] Being asked what a creature would do as a card — *möglich*: `sunfred_gull` (Tag 21–26, „Die Möwe“) [Option „"What does the gull card do?"“]
 - `freddie_like_7` [like] Losing well and breakfast afterwards — **offen**
 - `freddie_like_8` [like] Shells lined up from largest to smallest — **offen**
 - `freddie_x_came_for_noise` [like] She came down to the Commons supper for the noise. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
@@ -239,7 +245,7 @@ Contradiction: the loudest girl on the island spends her best hours underwater, 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("freddie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (59):
+- Quellen (62):
   - +2 `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) „Looked where she pointed“ [wenn nicht met_freddie › Option „"I can't see anything. I think that's the shad…]
   - +1 `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) „Asked straight“ [wenn nicht met_freddie › Option „"Should you be hanging off the stern like that…]
   - +3 `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) „Helped without making it weird“ [wenn nicht met_freddie › Option „"I'm Rowan. I can hold your jacket, if you wan…]
@@ -269,6 +275,9 @@ Contradiction: the loudest girl on the island spends her best hours underwater, 
   - +1 `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) „Mentioned the rota“ [Option „"Teobalt, tell her about the bathroom rota."“ › wenn chat_teobalt_2 && …]
   - +1 `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) „Sent him over“ [Option „"Ask her to teach you. Lanes and all. You time her, she times you."“]
   - +2 `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) „Told me straight“ [Option „"Wait here." Go round the fire to Freddie.“]
+  - +1 `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“) „Counted me properly“ [Option „Count her honestly, and say the number.“]
+  - +1 `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“) „Came down with me“ [Option „Go down with her.“]
+  - +1 `sunfred_gull` (Tag 21–26, „Die Möwe“) „Asked what the card does“ [Option „"What does the gull card do?"“]
   - +1 Freetime freddie „Looked in the pool“ [wenn nicht !!s.flags[k] › Option „"What's in the pool?"“]
   - -1 Freetime freddie „Wanted to flip the starfish“ [wenn nicht !!s.flags[k] › Option „"What's in the pool?"“ › Option „"Here, I'll …]
   - -1 Freetime freddie „Called me Winifred“ [wenn nicht !!s.flags[k] › Option „"Nice to meet you, Winifred."“ › wenn /Winifr…]
@@ -314,6 +323,8 @@ Contradiction: the loudest girl on the island spends her best hours underwater, 
 - Haltung sunny→freddie +1 (Liked that Freddie is scheming to beat her) — `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht !!(chat_sunny_1 && chat_sunny_2 && chat_sunny_3 …]
 - Haltung freddie→baylee +1 (Said the seaweed suits her) — `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [wenn nicht met_freddie › wenn follow_nathan && follow_baylee]
 - Haltung freddie→sunny +1 (Jumped in after her) — `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „…]
+- Haltung sunny→freddie +1 (Stays down longer every time I count) — `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“)
+- Haltung freddie→sunny +1 (Counts me every day, nearly properly) — `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“)
 - Haltung freddie→teobalt +1 (Times her swims properly) — `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“)
 - Haltung freddie→teobalt +1 (Wrote her sea facts down) — `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“)
 - Haltung freddie→teobalt +1 (Kept a towel warm for her in his coat) — `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [Option „"Did you bring her a towel as well, Teobalt?"“]
@@ -345,7 +356,7 @@ Contradiction: the loudest girl on the island spends her best hours underwater, 
 - `freddie_talked_down` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) → nirgends gelesen
 - `fullname_freddie` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `pl_enc_freddie` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)
-- `rel_sunny_freddie` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → nirgends gelesen
+- `rel_sunny_freddie` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `sunny_cove` (Tag 22–25, „Driftwood Cove: Baylee schwimmt, zweite Tauchstunde“), +2 → nirgends gelesen
 - `rel_teobalt_freddie` ← `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) → nirgends gelesen
 - `tf_freddie_knows_towel` ← `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) → nirgends gelesen
 

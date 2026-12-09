@@ -39,8 +39,8 @@ Weich, goldenes Licht, verlegen; Pippa redet über Licht wie über Freunde. Der 
 
 **Code-Szenen** (3, zusammen ~1066 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `date_pippa` — 52b-mixer-dance.js:214 · ~615 Wörter
-- `date_dance_pippa` — 52b-mixer-dance.js:323 · ~183 Wörter
-- `date_after_pippa` — 52b-mixer-dance.js:463 · ~268 Wörter
+- `date_dance_pippa` — 52b-mixer-dance.js:330 · ~183 Wörter
+- `date_after_pippa` — 52b-mixer-dance.js:470 · ~268 Wörter
 
 **Auslöser:**
 - Ereignis `date_pippa` → `date_pippa`, Tag 5 16:15–17:30

@@ -34,10 +34,10 @@ Gotische Romantik mit trockenem Witz; langsam, feierlich, nachtschwarz. Fionas e
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~893 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `date_fiona` — 52b-mixer-dance.js:273 · ~166 Wörter
-- `date_dance_fiona` — 52b-mixer-dance.js:376 · ~263 Wörter
-- `date_after_fiona` — 52b-mixer-dance.js:533 · ~464 Wörter
+**Code-Szenen** (3, zusammen ~1048 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `date_fiona` — 52b-mixer-dance.js:273 · ~235 Wörter
+- `date_dance_fiona` — 52b-mixer-dance.js:383 · ~263 Wörter
+- `date_after_fiona` — 52b-mixer-dance.js:540 · ~550 Wörter
 
 **Auslöser:**
 - Ereignis `date_fiona` → `date_fiona`, Tag 5 18:50–19:45
@@ -71,9 +71,9 @@ Gotische Romantik mit trockenem Witz; langsam, feierlich, nachtschwarz. Fionas e
 - Notiz fiona: „Waltzed with Rowan at the mixer, the way they dance after funerals at Hollowcliff; laughe…“ (`date_dance_fiona`)
 - Notiz fiona: „Kept Rowan out until long past one on mixer night: the cliff path, the lighthouse, 'until…“ (`date_after_fiona`)
 
-**Figuren (Anzahl Redezeilen):** fiona (19), jessica (1), tobias (1)
+**Figuren (Anzahl Redezeilen):** fiona (21), maisie (3), jessica (1), tobias (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `date_fiona_laugh` → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
-- `date_kiss_fiona` → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
+- `date_kiss_fiona` → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), `fiona_porch_supper` (Tag 18–23, „Abendessen auf der Veranda“)
 <!-- GEN:END -->

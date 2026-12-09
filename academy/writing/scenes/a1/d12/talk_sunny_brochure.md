@@ -31,7 +31,7 @@ Heiter an der Oberfläche, darunter ein Spalt, der sich sofort wieder schließt.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~152 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `talk_sunny_brochure` — 42c-sunny-route.js:116 · ~152 Wörter
+- `talk_sunny_brochure` — 42c-sunny-route.js:122 · ~152 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_sunny_post_placement` in Freetime sunny

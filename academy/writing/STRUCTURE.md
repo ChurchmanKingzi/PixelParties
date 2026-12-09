@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 345 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 24 · main/skippable 28 · side/branch 13 · side/mandatory 7 · side/optional 42 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 348 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 24 · main/skippable 28 · side/branch 13 · side/mandatory 7 · side/optional 45 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -654,6 +654,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung II „Rope“**
 
 - 11:00 [Field Section I: das Ruinenfeld](scenes/a1/d13/umb_field.md) `main` `optional` — Samstag, Tag 13: Professor Ashdown führt fünf Studenten (Felix, Noor, Pippa, Rowan, Viktor) über die Hängebrücke zum Ruinenfeld der „tile-makers“. Rowan sieht das Reisenden-Mosaik, Ashdowns Narbe und die Allee aus Baumstümpfen, die „to a rock face“ führt. In der Mittagspause bleibt er bei Viktor, bei Pippa und Noor, geht zum abgedeckten Graben oder steckt einen Fliesensplitter ein; beim Abreiben kann er Ashdown nach Hale fragen; am Tor kann er ihr eine echte Frage über die Ränder stellen.
+### Tag 13–19 (frei im Zeitraum)
+
+- 17:00 [Sunny zählt Freddie](scenes/a1/d13/sunfred_count.md) `side` `optional` — Vor Mamas Abendessen zählt Sunny in der Commons-Bucht laut Freddies Tauchgänge, seit der Fähre und immer abgerundet; Freddie bleibt jedes Mal länger unten. Rowan soll als Neutraler mitzählen. Am Ende steht die Abmachung: Wer bei der Zahl falsch liegt, sagt zuerst „well swum“.
 ### Tag 13–105 (frei im Zeitraum)
 
 **Freyas Veranda**
@@ -711,6 +714,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Bewegung III „Inside“**
 
 - 19:00 [Charter Reading Group: Artikel 4, Anmerkung 2](scenes/a1/d18/umb_noor_note.md) `main` `optional` — Donnerstagabend in der Bibliothek: Noor und Jun-ho bilden mit Rowan die Charter Reading Group. Bevor sie Artikel eins lesen, zeigt Noor in einer alten Ausgabe der „Notes to the Charter“ eine Anmerkung aus dem dritten Jahr der Akademie: Umbra House ist ein Ort, den kein Student betreten und zu dem kein Student „gerufen“ werden darf. Rowan rechnet nach, fragt warum, oder beginnt mit dem Lesen.
+### Tag 18–23 (frei im Zeitraum)
+
+- 19:30 [Abendessen auf der Veranda](scenes/a1/d18/fiona_porch_supper.md) `side` `optional` — Auf Fionas Route lädt sie Rowan zum Abendessen auf die Veranda von Bungalow 4 ein; Maisie ist „the staff“, mit Geschirrtuch über dem Arm und Mamas Eintopf. Eine Kerze erwischt die Fransen der Decke, Maisie löscht sie nebenbei. Danach geht Maisie hinein, die Tür bleibt einen Zoll offen.
 ### Tag 18–21 (frei im Zeitraum)
 
 **Bewegung III „Inside“**
@@ -733,6 +739,9 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 12:30 [Zettel an Bungalow 7](scenes/a1/d21/sunny_notes.md) `side` `optional` — Vier Zettel von Sunny an der Tür von Bungalow 7 („Not worried. Counting.“, eine große Eins). Nathan liest sie alle vor und legt eine ROMANCE-Seite an.
 - 13:30 [Die verpasste Matinee](scenes/a1/d21/marit_matinee_missed.md) `side` `optional` — Rowan hat die Matinee verpasst. Cas hat den Stranger vom Blatt gelesen; Marit sagt es ihm in der großen Stimme und meint es in der kleinen.
+### Tag 21–26 (frei im Zeitraum)
+
+- 17:00 [Die Möwe](scenes/a1/d21/sunfred_gull.md) `side` `optional` — Das Zählen ist Alltag geworden: 350 s, Sunny sagt 345. Freddie hat Sunny als Karte gezeichnet, als Möwe, die laut ist, alles zählt und Pommes klaut („a safety chip“). Auf Sunnys Route verrät Freddie, dass Sunny dauernd von Rowan redet.
 ### Tag 22–24 (frei im Zeitraum)
 
 - 07:30 [Der Herold: Die Kapitänin kommt](scenes/a1/d22/lilia_herald.md) `main` `skippable` — Am Morgen des Rekrutierungstags erzählt Zeynep, die Kapitänin habe alle Game Sheets von Rowan angefordert; Willas sagt im Vorbeigehen: „She's coming to look at you. Don't be weird about it.“

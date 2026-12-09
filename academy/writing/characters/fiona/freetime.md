@@ -168,15 +168,15 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | bonfire | 5–6 | `Grund` | 16 | 4 | 0 | **0** | 3 Fakten |
 | town | 6–7 | `Grund` | 12 | 3 | 0 | **0** | 1 Fakten |
 | beach | 7 | `Grund` | 13 | 6 | 1 | **0** | 2 Fakten |
-| week2 | ab 8 | `Grund` | 21 | 4 | 2 | **0** | 5 Fakten |
+| week2 | ab 8 | `Grund` | 22 | 4 | 2 | **0** | 5 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 20 | 8 | 0 | **0** | 1 Fakten |
 | ambient | — | `Grund` | 3 | 0 | 0 | **0** | 2 Fakten |
-| week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
-| week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
+| week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | 1 Vorrat-Zeilen | | | | |
+| week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | 1 Vorrat-Zeilen | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:4430` (8 Zeilen):
+`93-talk-g1.js:4436` (13 Zeilen):
 
 - [UPK()] + CAP(UP(s).t) + … A pause, placed with care. \"I mention it so that nobody can say they were not warned.\"
 - [(s) => s.minutes >= 1080 && s.minutes < 1260] \"I am usually in the Library after six, in the corner by the old atlases. It is the only dark corner on this island.\"
@@ -186,6 +186,11 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] \"I lost a game today to a deck that does nothing but return things to the hand.\" A pause. \"It felt like being tidied away.\"
 - [MET_("sammy")] \"Mr. Counts is usually ten steps behind me. If you are looking for him, turn round.\"
 - [MORN] \"Good morning.\" As if confirming a rumor. \"I am told they happen every day here.\"
+- [(s) => s.day >= 9 && !!s.flags["met_maisie"]] met_maisie … \"Maisie has rewired our kettle so that it sings when it boils. Nobody asked it to sing.\" A pause. \"It sings in a minor key, at least.\"
+- [(s) => !!s.flags["mf_toaster_gift"]] mf_toaster_gift … \"Maisie wears the sleeves I knitted her to bed.\" A slow blink. \"I asked her why. She said one never knows.\"
+- [RROUTE("fiona")] \"Maisie asks after you every evening, Rowan Vance. As though you were a machine I had brought home on approval.\"
+- [ALL(RROUTE("fiona"), (s) => s.day >= 17 && s.day <= 23 && !(s.scenesDone || {})["fiona_po…] ), (s) => s.day >= 17 && s.day <= 23 && !(s.scenesDone || {})[ … \"Supper on our porch, Rowan Vance. Any evening this week, at half past seven.\" A pause. \"Ma…
+- [(s) => !!(s.scenesDone || {})["fiona_porch_supper"]] fiona_porch_supper … \"Maisie has written you up in her notebook, Rowan Vance. 'Guests: satisfactory.' It is the only entry. She is very proud of it.\"
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 
@@ -200,8 +205,8 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | town | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | beach | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | tod | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
-| Woche 2 (Tag 8–14) | week2 + Vorrat | week2 + Vorrat | week2 + Vorrat | week2 + Vorrat |
-| Woche 3 (Tag 15–21) | — | — | — | — |
+| Woche 2 (Tag 8–14) | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen |
+| Woche 3 (Tag 15–21) | 1 Tageszeilen | 1 Tageszeilen | 1 Tageszeilen | 1 Tageszeilen |
 | Woche 4 bis Aktende (Tag 22–26) | — | — | — | — |
 
 **Kein Gespräch dieser Figur prüft bisher die Affection**: Jede Stufe klingt gleich, egal wie nah Rowan ihr ist. Neue Zeilen mit `BONDV("fiona", n)` bzw. `BOND(s, "fiona")` (0 Stranger … 3 Trusted, `05-helpers.js`) staffeln.

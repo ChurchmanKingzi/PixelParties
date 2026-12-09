@@ -72,5 +72,5 @@ Warmer Feuerabend, leise Spannung, dann eine öffentliche, unbeholfene, sehr sü
 **Figuren (Anzahl Redezeilen):** teobalt (18), freddie (9), baylee (1), marit (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `tf_together` → `tf_coda` (Tag 10–26, „Bahnen in der Bucht“)
+- `tf_together` → `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“)
 <!-- GEN:END -->

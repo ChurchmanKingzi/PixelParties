@@ -133,7 +133,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:2789` (16 Zeilen):
+`93-talk-g3.js:2789` (18 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … Heads up: … + e.when + … + e.where +
 - [immer] \"Two k done before breakfast! Pool was empty. Just me and the line on the bottom. Best conversation I've had all day.\"
@@ -150,6 +150,8 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] ) && ((s.vars || {}).sunny_step || 0) >= 1 && (s.vars || {}).sunny_step < 3, t: … I came past twice. You weren't here either time, so I came a third time, and …
 - [immer] ) && ((s.vars || {}).sunny_step || 0) >= 2, t: … How're the ears? Pinch and blow, early and often. Say it back. Good.\"
 - [immer] ) && ((s.vars || {}).sunny_step || 0) >= 3, t: … Hi! I'm not counting you. I'm just saying hi. The counting happened this morning, separately.\"
+- [immer] \"Freddie stayed down longer again today. I told her the number, rounded. She's drawing me a graph out of spite. It's got fish on it.\"
+- [immer] ) && ((s.vars || {}).sunny_step || 0) >= 2, t: … Freddie wants in on every lesson now. I said only if she brings the float. She brought a lilo with a shark on …
 - [immer] \"Hey, Wildcard!\" A wet high five, whether you wanted one or not. \"Nothing to report. Water's good. That's the report.\"
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)

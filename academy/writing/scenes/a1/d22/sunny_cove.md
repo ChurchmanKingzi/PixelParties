@@ -31,14 +31,14 @@ Warm und stolz; Baylees Moment gehört ihm.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~661 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sunny_cove` — 42c-sunny-route.js:373 · ~661 Wörter
+**Code-Szenen** (1, zusammen ~855 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `sunny_cove` — 42c-sunny-route.js:380 · ~855 Wörter
 
 **Auslöser:**
 - Ereignis `pp_sunny_cove` → `sunny_cove` 16:45–18:15, wiederholbar
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- `met_freddie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [wenn nicht met_freddie]; `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“) [wenn nicht isle_freddie_done › wenn !met_freddie]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; +8
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -56,10 +56,14 @@ Warm und stolz; Baylees Moment gehört ihm.
 - Rowan erfährt sunny_like_7 („Kindness to Baylee“)
 - Haltung baylee→rowan +1 (Held him up in the water)
 - Affection sunny +2 (Helped with Baylee)
+- lernt freddie kennen (Freddie Camara)
+- Rowan erfährt sunny_x_counts_freddie („She has counted Freddie's dives since the ferry: every day before Mama's supper, in the C…“) — wenn !(s.scenesDone || {})[id]
+- weiß von Beziehung sunny–freddie
+- +rel_sunny_freddie
 - $sunny_step = 2
 - Notiz sunny: „Taught Rowan to equalize and dive with fins at Driftwood Cove, after Baylee floated on hi…“
 
-**Figuren (Anzahl Redezeilen):** sunny (10), baylee (2)
+**Figuren (Anzahl Redezeilen):** sunny (15), freddie (3), baylee (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

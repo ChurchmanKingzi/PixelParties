@@ -31,7 +31,7 @@ Komischer Fan-Streit in beiden Stimmen; kippt am Ende in etwas Ernsthaftes zwisc
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~495 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `as_season` — 43c-freetime-duos.js:121 · ~495 Wörter
+- `as_season` — 43c-freetime-duos.js:127 · ~495 Wörter
 
 **Auslöser:**
 - Platz `theatre` (ashton) → `as_season`

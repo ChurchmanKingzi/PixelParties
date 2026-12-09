@@ -29,7 +29,7 @@ Komisch, dann ernsthaft; Ashton als überraschend guter Lehrer.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~263 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `as_entrance` — 43c-freetime-duos.js:186 · ~263 Wörter
+- `as_entrance` — 43c-freetime-duos.js:192 · ~263 Wörter
 
 **Auslöser:**
 - Platz `theatre` (ashton) → `as_entrance`

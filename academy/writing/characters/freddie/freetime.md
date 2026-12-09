@@ -133,7 +133,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:3675` (8 Zeilen):
+`93-talk-g2.js:3675` (10 Zeilen):
 
 - [UPK()] "Ooh! …! Is there water involved? There should always be water involved."
 - [(s) => s.minutes >= 420 && s.minutes < 540] "Morning swim behind the Commons row, twenty to seven, out to the buoy and back! The water's warm and the fish are rude!"
@@ -143,6 +143,8 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] "I'm in the hundred-and-thirties on the ladder! It's like being a very old lady. I'm enjoying it enormously."
 - [KN("freddie_x_mizune")] freddie_x_mizune … "Mizune won me a game on the Terraces yesterday. I just held the cards. He's very modest about it."
 - [immer] "The Tower's lovely, but it's QUIET. I go down to the Commons for the noise." A conspiratorial lean. "Don't tell the concierge."
+- [(s) => !!(s.scenesDone || {}).sunfred_count] "Sunny counts me every day before supper! She rounds DOWN. It's the only thing wrong with her. Well. The main thing."
+- [(s) => !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_s…] ) && ((s.vars || {}).sunny_step || 0) >= 2, t: `
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 

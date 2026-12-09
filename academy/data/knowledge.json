@@ -12698,7 +12698,17 @@
    "text": "She teaches people to lose: whoever loses says 'well swum' first and argues after breakfast.",
    "deep": false,
    "how": "Lose to her at anything, or watch her race Teobalt.",
-   "sources": []
+   "sources": [
+    {
+     "scene": "sunfred_count",
+     "file": "43c-freetime-duos.js",
+     "day": 13,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "ohne „Leave them to it.“",
+     "note": "k68"
+    }
+   ]
   },
   "freddie_like_1": {
    "who": "freddie",
@@ -12706,7 +12716,17 @@
    "text": "Being timed properly, with every length counted",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "sunfred_count",
+     "file": "43c-freetime-duos.js",
+     "day": 13,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option „Count her honestly, and say the number.“",
+     "note": "k68"
+    }
+   ]
   },
   "freddie_like_2": {
    "who": "freddie",
@@ -12730,7 +12750,17 @@
    "text": "Anyone who gets in the water, however badly",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "sunfred_count",
+     "file": "43c-freetime-duos.js",
+     "day": 13,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option „Go down with her.“",
+     "note": "k68"
+    }
+   ]
   },
   "freddie_like_5": {
    "who": "freddie",
@@ -12746,7 +12776,17 @@
    "text": "Being asked what a creature would do as a card",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "sunfred_gull",
+     "file": "43c-freetime-duos.js",
+     "day": 21,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „What does the gull card do?“",
+     "note": "k68"
+    }
+   ]
   },
   "freddie_like_7": {
    "who": "freddie",
@@ -31766,7 +31806,17 @@
    "text": "Practical kindness to her roommates",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "fiona_porch_supper",
+     "file": "43c-freetime-duos.js",
+     "day": 18,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Option „Pull out the third chair for Maisie.“",
+     "note": "k68"
+    }
+   ]
   },
   "fiona_like_8": {
    "who": "fiona",
@@ -110620,6 +110670,91 @@
     }
    ],
    "added_by": "k67-saoirse-fan"
+  },
+  "fiona_x_porch_supper": {
+   "who": "fiona",
+   "cat": "event",
+   "text": "She gave Rowan supper on the porch of bungalow 4, with Maisie as 'the staff', a tea towel over one arm; a candle caught the tablecloth fringe and Maisie had it out at once.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "fiona_porch_supper",
+     "file": "43c-freetime-duos.js",
+     "day": 18,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "nur mit Fiona-Route, Tag 18–23, 19:30–21:00, Veranda von Bungalow 4",
+     "note": "k68: Spielgestalter 9.12.2026, Maisie als engste Person der Partnerin (Bibel plot.HOSTS.fiona.victims)"
+    }
+   ],
+   "added_by": "k68-victims-weave"
+  },
+  "sunny_x_counts_freddie": {
+   "who": "sunny",
+   "cat": "relation",
+   "text": "She has counted Freddie's dives since the ferry: every day before Mama's supper, in the Commons cove, out loud and rounded down.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "sunfred_count",
+     "file": "43c-freetime-duos.js",
+     "day": 13,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Tag 13–19, 17:00–18:00, Commons-Bucht, met_sunny",
+     "note": "k68: Spielgestalter 9.12.2026, Freddie als engste Person der Partnerin (Bibel plot.HOSTS.sunny.victims)"
+    },
+    {
+     "scene": "sunny_cove",
+     "file": "42c-sunny-route.js",
+     "day": 21,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Sunny-Route, zweite Tauchstunde, wenn sunfred_count nicht gesehen",
+     "note": "k68"
+    }
+   ],
+   "added_by": "k68-victims-weave"
+  },
+  "freddie_x_stays_down": {
+   "who": "freddie",
+   "cat": "relation",
+   "text": "Every time Sunny counts her, she stays down a little longer; Sunny thinks it is to keep her interested. Whoever is wrong about the count says 'well swum' first.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "sunfred_count",
+     "file": "43c-freetime-duos.js",
+     "day": 13,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "ohne „Leave them to it.“",
+     "note": "k68"
+    }
+   ],
+   "added_by": "k68-victims-weave"
+  },
+  "freddie_x_gull_card": {
+   "who": "freddie",
+   "cat": "event",
+   "text": "She has drawn Sunny as a card: a gull that counts every Creature on the board, out loud, every turn. Cost: one whistle. Sunny objects.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "sunfred_gull",
+     "file": "43c-freetime-duos.js",
+     "day": 21,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Tag 21–26, 17:00–18:00, nach sunfred_count",
+     "note": "k68"
+    }
+   ],
+   "added_by": "k68-victims-weave"
   },
   "ines_x_lisbon_card": {
    "who": "ines",

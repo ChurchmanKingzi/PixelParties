@@ -31,7 +31,7 @@ Erschöpft, warm, albern; der leise Schluss gehört Rowan.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~582 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sunny_springs` — 42c-sunny-route.js:545 · ~582 Wörter
+- `sunny_springs` — 42c-sunny-route.js:587 · ~582 Wörter
 
 **Auslöser:**
 - Ereignis `pp_sunny_springs` → `sunny_springs` 16:00–17:15

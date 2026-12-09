@@ -30,7 +30,7 @@ Gemütlich, Honig und Kerzen; Mama trägt die Wärme.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~244 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `trixie_cake` — 43c-freetime-duos.js:224 · ~244 Wörter
+- `trixie_cake` — 43c-freetime-duos.js:230 · ~244 Wörter
 
 **Auslöser:**
 - Ereignis `ev_trixie_cake` → `trixie_cake`, Tag 10 19:00–21:30

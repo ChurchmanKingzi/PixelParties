@@ -30,8 +30,8 @@ Slapstick mit Herz; das Geschenk zurück ist der leise Moment.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~433 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mf_toaster_gift` — 43c-freetime-duos.js:72 · ~433 Wörter
+**Code-Szenen** (1, zusammen ~451 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `mf_toaster_gift` — 43c-freetime-duos.js:77 · ~451 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (maisie) → `mf_toaster_gift`
@@ -55,8 +55,8 @@ Slapstick mit Herz; das Geschenk zurück ist der leise Moment.
 - Notiz fiona: „Owns a black toaster that only toasts in the dark. She eats the gold side and keeps the b…“
 - +mf_toaster_gift
 
-**Figuren (Anzahl Redezeilen):** maisie (8), fiona (4)
+**Figuren (Anzahl Redezeilen):** maisie (9), fiona (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `mf_toaster_gift` → Logik in 90-people.js
+- `mf_toaster_gift` → `fiona_porch_supper` (Tag 18–23, „Abendessen auf der Veranda“), Logik in 90-people.js, Logik in 93-talk-g1.js
 <!-- GEN:END -->

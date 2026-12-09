@@ -129,12 +129,12 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | week2 | ab 8 | `Grund` | 15 | 5 | 1 | **0** | 3 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 13 | 2 | 0 | **0** | 1 Fakten |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 3 Fakten |
-| week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
-| week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
+| week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | 1 Vorrat-Zeilen | | | | |
+| week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | 1 Vorrat-Zeilen | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:3901` (8 Zeilen):
+`93-talk-g1.js:3901` (13 Zeilen):
 
 - [UPK()] \"Oh, and … , love. I've written it on me hand.\" She shows you. It is written in solder.
 - [(s) => s.minutes >= 420 && s.minutes < 660] \"Mornings I'm round the back of the Design Lab, at the Founder's workshop. He lets me sort his drawer of bits. It's a very big drawer.\"
@@ -144,6 +144,11 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] \"Ladder's a machine an' all, love. Put summat in, summat comes out. Mostly what you put in, if you've wired it right.\"
 - [(s) => !!s.flags["met_fiona"] && s.minutes >= 1080 && s.minutes < 1260] met_fiona … \"Fiona's usually in the Library after six. Says it's for the quiet. It's for the dark corner by the old atlases.\"
 - [immer] \"The holo on one of the Dome tables still comes on a tick late. Somebody'll lose a game over it one day.\" A grim little nod. \"Not if I get there first.\"
+- [(s) => s.day >= 9 && !!s.flags["met_fiona"]] met_fiona … \"Fiona's candle's on the sill again. I've put a tray under it, and a bucket by it. She says the bucket's morbid.\"
+- [(s) => !!s.flags["mf_toaster_gift"]] mf_toaster_gift … \"Fiona's sleeves are champion, love. Grinder threw a spark right on me elbow this morning. Nowt. Not a mark.\"
+- [RROUTE("fiona")] \"You and Fiona, eh? Don't pull that face, love, I live with her. She hums now. Low, mind. Like a fridge.\"
+- [ALL(RROUTE("fiona"), (s) => s.day >= 17 && s.day <= 23 && !(s.scenesDone || {})["fiona_po…] ), (s) => s.day >= 17 && s.day <= 23 && !(s.scenesDone || {})[ … \"She's asked you to supper on our porch? Aye, I'm cooking. Well. I'm carrying. Mama does the …
+- [(s) => !!(s.scenesDone || {})["fiona_porch_supper"]] fiona_porch_supper … \"Proper guest, you, love. Ate what you were given and never once looked at the fire blanket.\"
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 
@@ -158,8 +163,8 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | town | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | beach | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | tod | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
-| Woche 2 (Tag 8–14) | week2 + Vorrat | week2 + Vorrat | week2 + Vorrat | week2 + Vorrat |
-| Woche 3 (Tag 15–21) | — | — | — | — |
+| Woche 2 (Tag 8–14) | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen |
+| Woche 3 (Tag 15–21) | 1 Tageszeilen | 1 Tageszeilen | 1 Tageszeilen | 1 Tageszeilen |
 | Woche 4 bis Aktende (Tag 22–26) | — | — | — | — |
 
 **Kein Gespräch dieser Figur prüft bisher die Affection**: Jede Stufe klingt gleich, egal wie nah Rowan ihr ist. Neue Zeilen mit `BONDV("maisie", n)` bzw. `BOND(s, "maisie")` (0 Stranger … 3 Trusted, `05-helpers.js`) staffeln.

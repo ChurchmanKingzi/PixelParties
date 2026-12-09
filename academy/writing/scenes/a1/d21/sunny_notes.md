@@ -31,7 +31,7 @@ Komödie; Nathan laut und begeistert.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~388 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sunny_notes` — 42c-sunny-route.js:332 · ~388 Wörter
+- `sunny_notes` — 42c-sunny-route.js:339 · ~388 Wörter
 
 **Auslöser:**
 - Ereignis `pp_sunny_notes` → `sunny_notes` 12:30–18:30

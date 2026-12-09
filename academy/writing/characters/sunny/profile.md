@@ -135,7 +135,7 @@ Sunny ist genau so fröhlich, wie sie wirkt, und das ist auch eine Disziplin: Si
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CP · rare R202 · Deck „Slip 'n Slide“ · romanceable
 
-### Auftritte in erzählten Szenen (26)
+### Auftritte in erzählten Szenen (28)
 
 - Tag 1 08:00 · `meet_sunny` (character/optional, 120 Zeilen) — Auf der unteren Relingstange über dem Kielwasser sitzt Sunny Aldane barfuß, fängt einen halben Kartenstapel blind hinterm Rücken, macht Rowan ein Kompliment üb…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 12 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
@@ -149,12 +149,14 @@ Sunny ist genau so fröhlich, wie sie wirkt, und das ist auch eine Disziplin: Si
 - Tag 12 21:15 · `ff_swim` (spine/skippable, 5 Zeilen) — Um Viertel nach neun rennen alle ins schwarze, grün leuchtende Wasser. Geht Rowan hinein, hört er eine Stimme im Dunkeln (Freya, Saoirse oder Sunny) und rät, w…
 - Tag 12 22:50 · `ff_late` (side/skippable, 4 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
 - Tag 12 · `talk_sunny_brochure` (side/optional, 6 Zeilen) — Rowan fragt, warum die Akademie Sunny wollte. Offizielle Antwort: Stipendium; echte: „a lifeguard and a face for the brochure“. Die zweite Frage – was *sie* wo…
+- Tag 13–19 17:00 · `sunfred_count` (side/optional, 11 Zeilen) — Vor Mamas Abendessen zählt Sunny in der Commons-Bucht laut Freddies Tauchgänge, seit der Fähre und immer abgerundet; Freddie bleibt jedes Mal länger unten. Row…
 - Tag 20 17:45 · `sunny_stand` (side/skippable, 32 Zeilen) — Nach dem Freshman Cup fragt Sunny Rowan geradeheraus, wo sie bei ihm steht – und sagt zuerst selbst, dass sie ihn mag und warum. Rowan antwortet: dieselbe Art,…
 - Tag 20–25 · `sunny_swim` (side/optional, 9 Zeilen) — Das erste Date der Sunny-Route: Nachtschwimmen innerhalb der Felsen, ein Wettrennen zur Boje oder gemeinsames Treiben, und am Ende ihr ehrliches „You right?“.
-- Tag 21–25 05:45 · `sunny_dawn` (side/optional, 15 Zeilen) — Am Morgen nach dem Nachtschwimmen klopft Sunny um Viertel vor sechs an Bungalow 7 und holt Rowan zum Pool. Erste Tauchstunde am Beckenrand: Atemanhalten von 34…
+- Tag 21–25 05:45 · `sunny_dawn` (side/optional, 16 Zeilen) — Am Morgen nach dem Nachtschwimmen klopft Sunny um Viertel vor sechs an Bungalow 7 und holt Rowan zum Pool. Erste Tauchstunde am Beckenrand: Atemanhalten von 34…
 - Tag 21–25 12:30 · `sunny_notes` (side/optional, 6 Zeilen) — Vier Zettel von Sunny an der Tür von Bungalow 7 („Not worried. Counting.“, eine große Eins). Nathan liest sie alle vor und legt eine ROMANCE-Seite an.
-- Tag 22–25 16:45 · `sunny_cove` (side/optional, 10 Zeilen) — Baylee schwimmt zwölf Sekunden allein (Bibel `sunny_e2`). Danach zweite Tauchstunde: Druckausgleich und Flossen, auf fünf Meter. Rowan holt sich einen Sonnenbr…
-- Tag 23–25 07:00 · `sunny_reef` (side/optional, 18 Zeilen) — Ein einziges Klopfen um sieben (die neuen Regeln halten). Dritte Tauchstunde an der Riffkante auf sieben Meter; Sunny lässt Rowan die Kante allein sehen. Ein W…
+- Tag 21–26 17:00 · `sunfred_gull` (side/optional, 7 Zeilen) — Das Zählen ist Alltag geworden: 350 s, Sunny sagt 345. Freddie hat Sunny als Karte gezeichnet, als Möwe, die laut ist, alles zählt und Pommes klaut („a safety …
+- Tag 22–25 16:45 · `sunny_cove` (side/optional, 15 Zeilen) — Baylee schwimmt zwölf Sekunden allein (Bibel `sunny_e2`). Danach zweite Tauchstunde: Druckausgleich und Flossen, auf fünf Meter. Rowan holt sich einen Sonnenbr…
+- Tag 23–25 07:00 · `sunny_reef` (side/optional, 20 Zeilen) — Ein einziges Klopfen um sieben (die neuen Regeln halten). Dritte Tauchstunde an der Riffkante auf sieben Meter; Sunny lässt Rowan die Kante allein sehen. Ein W…
 - Tag 23–25 11:00 · `sunny_hold` (side/optional, 15 Zeilen) — Es wird zu viel: Sunny ist überall. Rowan spricht es an; sie sagt „I don't do ‚later‘“ und deutet an, warum sie festhält. Danach neue Regeln: morgens und abend…
 - Tag 23–25 16:00 · `sunny_springs` (side/optional, 13 Zeilen) — Lauf auf dem Cliff Path mit aufgeschürftem Knie, dann die Hot Springs: ihre Beine auf seinem Schoß, höchstens ein Kuss. Rowan zählt sie zurück: „Two. You forgo…
 - Kurzauftritte (1–2 Zeilen): `ferry_docks`, `pl_r2_watch`, `pl_r3_watch`, `or_lunch_tables`, `rl_finale`, `or_tour_rare_tower_talks`
@@ -164,7 +166,7 @@ Sunny ist genau so fröhlich, wie sie wirkt, und das ist auch eine Disziplin: Si
 - Kein sicheres Kennenlernen (keine Pflichtszene ohne Bedingung). Jede Szene muss `met_sunny` prüfen, bevor sie die Figur vorstellt oder voraussetzt.
 - Möglich auch in: `meet_sunny` (Tag 1, „Sunny auf der Reling“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `ff_talks` (Tag 12, „Gespräche an der Cove“), Freetime sunny, `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 
-### Was Rowan über Sunniva "Sunny" Aldane erfahren kann (61 Fakten)
+### Was Rowan über Sunniva "Sunny" Aldane erfahren kann (62 Fakten)
 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
@@ -172,6 +174,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `sunny_x_anime` [hobby] She only watches sports anime, and only to shout at the technique. — *möglich*: Freetime bex [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn !!s.vars && s…]
 - `sunny_x_brochure` [history] She says the Academy wanted 'a lifeguard and a face for the brochure' when it gave her the sports scholarship; she is on page four, in the pool, laughing at nothing. — *möglich*: `talk_sunny_brochure` (Tag 12, „Das Gesicht für die Broschüre“)
 - `sunny_x_card_tricks` [skill] She can flip half a deck into the air and catch every card behind her back without looking. — *möglich*: `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht met_sunny]
+- `sunny_x_counts_freddie` [relation] She has counted Freddie's dives since the ferry: every day before Mama's supper, in the Commons cove, out loud and rounded down. — *möglich*: `sunny_cove` (Tag 22–25, „Driftwood Cove: Baylee schwimmt, zweite Tauchstunde“) [wenn !(s.scenesDone || {})[id]]; `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“)
 - `sunny_x_counts_heads` [habit] At a night swim she stands in the shallows and counts heads out loud, off duty or not. — *möglich*: `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_sunny]; `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) [wenn nicht s.vars.ff_voice === "freya" › wenn nicht s.vars.ff_voice === "saoirs…]
 - `sunny_x_dorm` [history] She lives in Rare Hall. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
 - `sunny_x_evening_swim` [habit] She swims five lengths of the Commons cove at six every evening, two hundred meters point to point. — *möglich*: Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id] › we…]; Freetime sunny [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" + id]]
@@ -265,7 +268,7 @@ Dark turn: she is the pool's trained first-aider, and it is Sunny, out on her da
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("sunny", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (107):
+- Quellen (110):
   - +2 `meet_sunny` (Tag 1, „Sunny auf der Reling“) „Took the compliment“ [wenn nicht met_sunny › Option „"Thank you, I think. Nobody has ever complimente…]
   - +1 `meet_sunny` (Tag 1, „Sunny auf der Reling“) „Watched the trick“ [wenn nicht met_sunny › Option „"How did you catch all of those without looking?…]
   - +1 `meet_sunny` (Tag 1, „Sunny auf der Reling“) „Noticed the hair“ [wenn nicht met_sunny › Option „"Your hair is wet. It hasn't rained."“]
@@ -302,6 +305,8 @@ Dark turn: she is the pool's trained first-aider, and it is Sunny, out on her da
   - +1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Kept her company on watch“ [Option „[[sunny|The lifeguard]], who is still watching the water.“]
   - +1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Trusted her with it“ [wenn nicht DR(s) >= 3 › Option „"Sunny, can you? I'll carry the cups."“]
   - +1 `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) „Got walked home“ [wenn DR(s) >= 3]
+  - +1 `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“) „Rounded down with me“ [Option „Count her, and round down with Sunny.“]
+  - +1 `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“) „Got in the water“ [Option „Go down with her.“]
   - +2 `sunny_stand` (Tag 20, „Where do I stand“) „Said it straight back“ [Option „"The same kind. I like you too."“ › wenn R.lateOpen(s)]
   - +1 `sunny_stand` (Tag 20, „Where do I stand“) „Told me straight“ [Option „"I'm with Inya. I should have said."“ › wenn R.route(s) === id]
   - +1 `sunny_stand` (Tag 20, „Where do I stand“) „Told me straight“ [Option „"I'm with Pippa. I should have said."“ › wenn R.route(s) === id]
@@ -322,6 +327,7 @@ Dark turn: she is the pool's trained first-aider, and it is Sunny, out on her da
   - +1 `sunny_notes` (Tag 21–25, „Zettel an Bungalow 7“) „Said it kindly“ [Option „"One note's plenty. I'll find you; I know where the pool is."“]
   - +1 `sunny_notes` (Tag 21–25, „Zettel an Bungalow 7“) „Teased me back“ [Option „"Four by lunchtime. What happens by supper?"“]
   - -1 `sunny_notes` (Tag 21–25, „Zettel an Bungalow 7“) „Snapped at me“ [Option „"Do you ever give anybody a minute off?"“]
+  - +1 `sunfred_gull` (Tag 21–26, „Die Möwe“) „Took my side against the gull“ [Option „"She's more of a dolphin."“]
   - +2 `sunny_cove` (Tag 22–25, „Driftwood Cove: Baylee schwimmt, zweite Tauchstunde“) „Helped with Baylee“
   - +1 `sunny_cove` (Tag 22–25, „Driftwood Cove: Baylee schwimmt, zweite Tauchstunde“) „Let me hold on“ [Option „Let her keep hold.“]
   - +1 `sunny_cove` (Tag 22–25, „Driftwood Cove: Baylee schwimmt, zweite Tauchstunde“) „Did it on his own“ [Option „Tap her hand, gently, and go down on your own.“]
@@ -333,10 +339,7 @@ Dark turn: she is the pool's trained first-aider, and it is Sunny, out on her da
   - +1 `sunny_hold` (Tag 23–25, „Zu viel“) „Didn't push“ [Option „"Tell me the long story whenever you want."“]
   - +1 `sunny_reef` (Tag 23–25, „Die Riffkante“) „Said the rules back“ [Option „"Daylight, flat sea, the float, and you."“]
   - +1 `sunny_reef` (Tag 23–25, „Die Riffkante“) „Noticed“ [Option „"I saw. Thank you."“]
-  - +1 `sunny_reef` (Tag 23–25, „Die Riffkante“) „Wanted me closer“ [Option „"Next time, come closer. I like you there too."“]
-  - +1 `sunny_reef` (Tag 23–25, „Die Riffkante“) „Started a war“ [Option „Splash her.“]
-  - +1 `sunny_springs` (Tag 23–25, „Cliff Path und Hot Springs“) „Raced me“ [Option „"You're on."“]
-  - … und 37 weitere
+  - … und 40 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -368,6 +371,8 @@ Dark turn: she is the pool's trained first-aider, and it is Sunny, out on her da
 Änderungen in Szenen:
 - Haltung sunny→freddie +1 (Liked that Freddie is scheming to beat her) — `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht !!(chat_sunny_1 && chat_sunny_2 && chat_sunny_3 …]
 - Haltung freddie→sunny +1 (Jumped in after her) — `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „…]
+- Haltung sunny→freddie +1 (Stays down longer every time I count) — `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“)
+- Haltung freddie→sunny +1 (Counts me every day, nearly properly) — `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“)
 - Haltung baylee→sunny +1 (Offered to teach him to swim and didn't laugh) — Freetime baylee [wenn nicht !!s.flags[k] › Option „"Sunny will teach you."“]
 - Haltung bex→sunny +1 (Caught one of her references) — Freetime bex [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] …]
 
@@ -383,7 +388,7 @@ Dark turn: she is the pool's trained first-aider, and it is Sunny, out on her da
 - `fullname_sunny` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) → nirgends gelesen
 - `pl2_sunny` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Logik in 47-placement-afternoon.js
 - `rel_ashton_sunny` ← Freetime ashton → nirgends gelesen
-- `rel_sunny_freddie` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → nirgends gelesen
+- `rel_sunny_freddie` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `sunny_cove` (Tag 22–25, „Driftwood Cove: Baylee schwimmt, zweite Tauchstunde“), +2 → nirgends gelesen
 - `sunny_advice_taken` ← `talk_sunny_advice` (Tag 9, „Sunny gibt Rat“) → `sunny_stand` (Tag 20, „Where do I stand“), Logik in 93-talk-g3.js
 - `sunny_asked_want` ← `talk_sunny_brochure` (Tag 12, „Das Gesicht für die Broschüre“) → `sunny_stand` (Tag 20, „Where do I stand“)
 - `sunny_gave_pengu` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) → nirgends gelesen

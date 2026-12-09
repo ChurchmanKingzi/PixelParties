@@ -30,8 +30,8 @@ Warme Bastelkomik in zwei Stimmen: Maisie ländlich-britisch, Fiona gotisch-för
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~362 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mf_toaster_bench` — 43c-freetime-duos.js:25 · ~362 Wörter
+**Code-Szenen** (1, zusammen ~392 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `mf_toaster_bench` — 43c-freetime-duos.js:28 · ~392 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (maisie) → `mf_toaster_bench`
@@ -53,7 +53,7 @@ Warme Bastelkomik in zwei Stimmen: Maisie ländlich-britisch, Fiona gotisch-för
 - Notiz fiona: „Has given Maisie three rules for her toaster: it does not toast while watched, it rings o…“
 - +mf_toaster_bench
 
-**Figuren (Anzahl Redezeilen):** maisie (6), fiona (5)
+**Figuren (Anzahl Redezeilen):** maisie (7), fiona (6)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `mf_toaster_bench` → `mf_toaster_gift` (Tag 15–22, „Die Übergabe des Toasters“), Logik in 90-people.js
