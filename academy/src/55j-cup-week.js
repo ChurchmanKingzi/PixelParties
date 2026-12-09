@@ -28,7 +28,14 @@
 //       „Felt like you needed it“ kosten −2 und schließen die Bucht (vars.cupwk_cove = fail); Trost ist knapp daneben (soft, sie
 //       bleibt in der Bucht, man kann wiederkommen). Wer an der Tür nach der Einführung fragte (cup_inya = chuck), wird abgewiesen.
 //       Gelesen: inya_e2_done in 55g (inya_gid_lunch) und 93-talk-g1 (P_INYA); vars.cupwk_cove = fail sperrt inya_gid_lunch.
-// Akt 1: keine Vorzeichen auf Tag 26 oder den Visitor. Neue Fakten: data/knowledge/k70-cup-week.json.
+//     · Inyas Tief auf der Tafel (STORY.ladder.form, Schnittstelle im Ladder-Modul): Tag 21–25 verliert sie im NPC-Lauf jeden Tag eine
+//       Zeile an jemanden von unten (manchmal zwei; etwa sechs), bis Rowan sie in der Bucht gefunden hat; danach holt sie sich ihre Zeile
+//       vom 21. in einem Aufstieg zurück. Nathan (cupwk_row) und P_INYA lesen die Tafel (STORY.cupWeek.inyaDip).
+//     · inya_just_bell (Bibel q_inya_just_bell, Schritt 3 und 4; Tag 21–26, 19:45–21:45 in den Commons, frühestens am Tag nach der
+//       Bucht): nach einem echten Spiel nach der Liste (Cup-Halbfinale, Ranked ab Tag 21 oder das Duell in der Bucht) holt Inya Rowan an
+//       ihr kleines Feuer in der Bonfire Pit: Sie bat um die Commons, damit niemand sagen kann, der Name habe ihr das Bett gekauft.
+//       Cute Bunny und Bunny Bombs (Common, von ihr), Inya +4, Flag inya_equal (gelesen in P_INYA und inya_gid_lunch, 55g).
+// Akt 1: keine Vorzeichen auf Tag 26 oder den Visitor. Neue Fakten: data/knowledge/k70-cup-week.json, k71-inya-equal.json.
 (function(world, scene){
 const W = STORY.world, L = W.locations;
 const V = (s) => s.vars || (s.vars = {});
@@ -57,7 +64,7 @@ const COINS = (n) => (s) => (s.coins || 0) >= n;
 const ON_CAMPUS = (s) => { try { const P = STORY.places; let m = P.mapOf(s.location);
   if (!m && typeof CMAP !== "undefined" && CMAP && CMAP.placeOf) m = CMAP.placeOf(s.location); return !m || P.regionOfMap(m) === "academy"; } catch (e) { return true; } };
 const IN_COMMONS = (s) => ((STORY.days && STORY.days.COMMONS) || ["commons_beach", "commons_room", "commons_kitchen", "commons_laundry", "commons_shore", "bonfire_pit"]).indexOf(s.location) >= 0;
-const MINE = new Set(["cup_practice", "cup_cap_pays", "cupwk_row", "cupwk_row2"]);
+const MINE = new Set(["cup_practice", "cup_cap_pays", "cupwk_row", "cupwk_row2", "inya_just_bell"]);
 let probing = false;
 const QUIET = (s) => {
   if (probing) return false;
@@ -85,6 +92,9 @@ const CLOSE_INYA = AND(INYA_OK, (s) => ROUTE("inya")(s) || BOND(s, "inya") >= 2)
 // Quoten wie am Cup-Morgen (55h-freshman-cup.js, ODDS); Rückfall nur, falls 55h fehlt
 const ODDS = () => (STORY.cup && STORY.cup.ODDS) || { own8: 2, own: 6, fiona8: 4, gideon: 2, inya: 4 };
 const WORDS = (n) => ({ 5: "five", 10: "ten", 20: "twenty", 55: "fifty-five" })[n] || String(n);
+const NUMS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+// Inyas Tief auf der Tafel (FORM unten): verlorene Ranked-Spiele seit der Liste (gestempelt oder im Morgenlauf), vor heute
+const INYA_LOSSES = (s) => (V(s).lad_sw || []).filter(p => p.length >= 5 && p[4] === "inya" && p[2] >= 21 && p[2] < s.day).length;
 
 // ═══════════════ Practice Night: Testduelle (cp_test) ═══════════════
 // Ein Testspiel ohne Einsatz; pre/win/lose: Zeilen der Figur, table: Erzählsatz am Tisch
@@ -348,7 +358,10 @@ scene("cupwk_row", { steps: [
   SAY("hedda", "\"She said 'Inya Bell, bungalow three' to my FACE. On the FIRST day.\""),
   SAY("hedda", "\"I put it on the Commons team sheet. In INK.\""),
   SAY("tobias", "\"Name's on every box of them cards.\" He hasn't looked up from his boots. \"Mine never got on nothing but a list at the docks.\""),
-  SAY("nathan", "\"And she's lost THREE ranked games since the list went up. Three! One was to Mikoto. He apologized for eleven minutes. I TIMED it.\""),
+  SAY("nathan", (s) => { const n = INYA_LOSSES(s);
+    return n === 0 ? "\"And she hasn't been up the Terraces ONCE since the list went up. Not once! She LIVES up there.\""
+      : n === 1 ? "\"And she lost a ranked game yesterday. INYA. I read it off the board twice. I thought the board was broken.\""
+      : "\"And she's lost " + NUMS[Math.min(n, 10)].toUpperCase() + " ranked games since the list went up. I read the board every MORNING.\""; }),
   { choice: [
     OPT("\"She never lied. She just didn't put it on her jacket.\"", [SET("cupwk_row", "defend"),
       SAY("hedda", "\"That's a DISTINCTION.\" She thinks about it, visibly, and hates it. \"It's a real one. I hate that it's real.\""),
@@ -545,8 +558,109 @@ if (L.beach_cove) {
   (L.beach_cove.objects = L.beach_cove.objects || []).push(o);
 }
 
+// ═══════════════ Inyas Tief auf der Tafel (STORY.ladder.form, 50l-ladder.js) ═══════════════
+// Ab dem ersten Lauf nach dem Cup (Tag 21; an Cup-Tagen wird nicht gestempelt) bis Tag 25 fordert jeden Tag jemand von unten Inya und
+// gewinnt (eine Zeile, an jedem fünften Tag zwei; im Schnitt sechs über die Woche), ihre Stärke ist ×0,7. Hat Rowan sie in der Bucht
+// gefunden (inya_e2_done / cupwk_late_ok, Tag cupwk_cove_day), endet das Tief nach diesem Tag; ab dem Tag danach holt sie sich ihre
+// Zeile vom Morgen des 21. in einem einzigen Aufstieg zurück (einer je Ladder-Woche, wie für alle). Ohne Rowan erholt sie sich nur
+// im normalen Lauf. Gelesen: Nathan in cupwk_row (INYA_LOSSES), P_INYA in 93-talk-g1.js („Down …“ / „Up …“ über STORY.cupWeek.inyaDip).
+const FOUND = (s) => { const f = s.flags || {}; return (f.inya_e2_done || f.cupwk_late_ok) ? (V(s).cupwk_cove_day || s.day) : 0; };
+const LWEEK = (d) => Math.floor((d - 1) / 7);
+if (STORY.ladder && STORY.ladder.form) STORY.ladder.form.push((s, id, d, r) => {
+  if (id !== "inya" || !(s.flags || {}).inya_name_out || d < 21) return null;
+  const up = FOUND(s);
+  if (d <= 25 && !(up && up < d)) return { str: 0.7, lose: r < 0.2 ? 2 : 1 };
+  if (!up || up >= d || d > 33) return null;
+  const now = STORY.ladder.rank(s, "inya"), pre = STORY.ladder.rankOn(s, "inya", 21);
+  if (!now || !pre || now <= pre) return null;
+  if ((V(s).lad_sw || []).some(p => p.length >= 5 && p[3] === "inya" && LWEEK(p[2]) === LWEEK(d))) return null;
+  return { win: now - pre };
+});
+// Für Freetime-Zeilen: pre = Zeile am Morgen des 21., now = jetzt, low = tiefster Stand seither; down/up daraus
+STORY.cupWeek = STORY.cupWeek || {};
+let DIPC = null;
+STORY.cupWeek.inyaDip = (s) => {
+  const LD = STORY.ladder; if (!LD || !LD.rankOn || !s || s.day < 21) return null;
+  const key = s.day + "|" + (V(s).lad_sw || []).length + "|" + V(s).ladder;
+  if (DIPC && DIPC.s === s && DIPC.key === key) return DIPC.r;
+  const pre = LD.rankOn(s, "inya", 21), now = LD.rank(s, "inya"); let r = null;
+  if (pre && now) { let low = now; for (let d = 22; d <= s.day; d++) { const x = LD.rankOn(s, "inya", d); if (x && x > low) low = x; }
+    r = { pre, now, low, down: now - pre, up: low - now }; }
+  DIPC = { s, key, r };
+  return r;
+};
+
+// ═══════════════ „Just Bell“: Inya an der Feuerstelle (Bibel q_inya_just_bell, Schritt 3 und 4) ═══════════════
+// Schritt 3 („play her for real“) gilt als erfüllt, wenn Rowan sie nach der Liste wirklich gespielt hat: im Cup-Halbfinale (Setzplatz 8,
+// duels.cup_sf), ranked ab Tag 21 (vars.lad_vs_inya, Ergebnis duels.lr_inya_<Tag>) oder in der Bucht (vars.cupwk_d; wer dort „Felt like
+// you needed it“ sagt, hat die Bucht verloren). Schritt 4: diese Szene, Tag 21–26 abends in den Commons, frühestens am Tag nach der
+// Bucht (inya_e2_done / cupwk_late_ok). Nie nach cup_inya = chuck oder vars.cupwk_cove = fail (Fail der Quest). Belohnung: zwei
+// Commons aus ihrem Deck (Geschenke von Figuren sind Common, 05-helpers.js), Inya +4, Flag inya_equal (gelesen in 93-talk-g1.js P_INYA
+// und 55g inya_gid_lunch; später Bibel q_chuck/v_inya_table). Die „technique“ go_wide der Bibel hat kein System im Code.
+const JB_CUP = (s) => V(s).cup_seed === 8 && (s.duels || {}).cup_sf != null;
+const JB_RANKED = (s) => V(s).lad_vs_inya != null && V(s).lad_vs_inya >= 21;
+const JB_COVE = (s) => V(s).cupwk_d === "won" || V(s).cupwk_d === "lost";
+const JB_HOW = (s) => JB_CUP(s) ? "cup" : JB_RANKED(s) ? "ranked" : JB_COVE(s) ? "cove" : null;
+const JB_WON = (s) => { const h = JB_HOW(s), d = s.duels || {};
+  return h === "cup" ? d.cup_sf === "won" : h === "ranked" ? d["lr_inya_" + V(s).lad_vs_inya] === "won" : V(s).cupwk_d === "won"; };
+const JB = (h, won) => (s) => JB_HOW(s) === h && JB_WON(s) === won;
+scene("inya_just_bell", { steps: [
+  N("Evening on the row. At the far end of the beach a small fire is going in the bonfire pit, one person's worth, and somebody is feeding it driftwood a stick at a time."),
+  N("From the fire, without getting up: \"Vance. Pit. Bring nothing. I've got carrots.\""),
+  { when: (s) => s.location !== "bonfire_pit", goto: "bonfire_pit", travel: 4 },
+  { show: "inya" },
+  N("The pit is still black from the night of the bonfire. Her fire is the size of a dinner plate, built properly, with a wall of stones on the sea side. The notebook lies shut on the log."),
+  IF(JB("cup", true), SAY("inya", "\"Semi-final, game three. Half the arena shouting my name, and you played the line that kills me anyway.\" She snaps a stick. \"Good.\"")),
+  IF(JB("cup", false), SAY("inya", "\"Semi-final, game three. You lost it sitting up straight. You never once looked at the stands.\"")),
+  IF(JB("ranked", true), SAY("inya", "\"The Terraces. You took my line with half the hill on my side.\" She snaps a stick. \"Nobody else this week would have. Good.\"")),
+  IF(JB("ranked", false), SAY("inya", "\"The Terraces. You lost, you signed second, and you didn't say well played like it was a present.\"")),
+  IF(JB("cove", true), SAY("inya", "\"On my rock. You beat me, and you didn't say sorry.\" She snaps a stick in half. \"Nobody else has managed that this week.\"")),
+  IF(JB("cove", false), SAY("inya", "\"On my rock. I beat you, and you didn't make it sound like a present.\"")),
+  SAY("inya", "\"Everybody else has been letting me have things. Cards. The last shower. The good chair at Mama's.\" A carrot comes out of her sleeve. \"Half.\""),
+  N("The fire pops. She watches it the way she watches a board when she has already decided and is only checking the sum."),
+  IF((s) => KNOWS(s, "inya_1"), SAY("inya", "\"I asked for the Commons. You know that bit.\"")),
+  IF((s) => !KNOWS(s, "inya_1"), SAY("inya", "\"My entrance rank said Rare Hall. I asked for the Commons instead.\"")),
+  IF((s) => KNOWS(s, "inya_x_likes_loud"), SAY("inya", "\"I said it was the noise. It's the noise too.\"")),
+  SAY("inya", "\"Rare Hall, with that name on my file, and somebody says the name bought the bed. So I asked for the one bed nobody can say anything about.\""),
+  SAY("inya", "\"By the door. In bungalow three.\" To the fire. \"It turned out to be the best one. That wasn't the plan.\""),
+  LEARN("inya_1", "inya_x_commons_name"),
+  { choice: [
+    OPT("\"It's a good bed. I can hear your radio from mine.\"", [
+      SAY("inya", "\"Livvie's batteries.\" Nearly a laugh. \"You're welcome. The whole row's welcome.\""),
+      AFF("inya", 1, "Made it about the radio")]),
+    OPT("\"Nobody's going to say that. I've watched you play.\"", [
+      SAY("inya", "\"They'll say it.\" A shrug. \"Now they'll be wrong. That's the difference.\"")], { hint: "Honest" }),
+    OPT("Pass her a stick for the fire. Say nothing.", [
+      N("She puts it on the fire without a word, which from her is most of a paragraph."),
+      AFF("inya", 1, "Passed me a stick and didn't talk")]),
+    OPT("\"You could've had carpets. Nobody would've said a word to your face.\"", [
+      SAY("inya", "\"To my face.\" Flat. \"That's the whole problem, Vance.\""),
+      AFF("inya", -1, "Thought 'not to my face' was good enough")])
+  ] },
+  N("She opens the deck box, takes out two cards without having to look for them, and holds them out between two fingers."),
+  SAY("inya", "\"Spares. Cute Bunny. Don't say it.\" The second card. \"Bunny Bombs. You pick when it goes. That's the whole card.\""),
+  { card: "Cute Bunny", rarity: "common", from: "inya" },
+  { card: "Bunny Bombs", rarity: "common", from: "inya" },
+  SAY("inya", "\"It's not a present. Presents are for cheering people up.\" She shuts the box. \"It's what you trade somebody who plays you properly. Equal's equal.\""),
+  { flag: "inya_equal" },
+  LEARN("inya_x_equal"),
+  AFF("inya", 4, "Played me properly, the week everybody else didn't"),
+  FEEL("inya", "rowan", 2, "Didn't let me have anything the week of the list"),
+  NOTE("inya", "At the bonfire pit she told Rowan why she asked for the Commons: so nobody could say the name bought her bed. She gave him two spare bunnies, as an equal."),
+  IF(ROUTE("inya"), N("She shifts along the log until her shoulder is against yours, and looks very hard at the fire while she does it.")),
+  TH("Two spare bunnies and a rule. From her, that's a speech."),
+  N("The little fire burns down to a red plate. Up on the row the porch lamps come on one by one."),
+  SAY("inya", "\"Don't tell Rana about the bed.\" She kicks sand over the embers. \"She thinks I'm here for the radio.\""),
+  N("Inya walks up the beach toward bungalow 3 with the notebook under her arm, already writing."),
+  { exit: "inya" },
+  { time: 30 }
+] });
+
 // ═══════════════ Ereignisse ═══════════════
-const ROW_DUE = (s) => !!(s.flags || {}).inya_name_out && MT("inya")(s) && !V(s).cupwk_row && IN_COMMONS(s) && QUIET(s);
+const JB_DUE = (s) => { const f = s.flags || {}, v = V(s);
+  return s.day >= 21 && s.day <= 26 && INYA_OK(s) && !f.inya_equal && !!(f.inya_e2_done || f.cupwk_late_ok) && (v.cupwk_cove_day || 0) < s.day
+    && !!JB_HOW(s) && v.cup_inya !== "chuck" && v.cupwk_cove !== "fail" && IN_COMMONS(s) && QUIET(s); };
+const ROW_DUE =(s) => !!(s.flags || {}).inya_name_out && MT("inya")(s) && !V(s).cupwk_row && IN_COMMONS(s) && QUIET(s);
 W.events = W.events || [];
 W.events.push(
   { id: "cup_practice", scene: "cup_practice", day: 16, at: "duel_terraces", from: "18:25", to: "20:50",
@@ -554,7 +668,8 @@ W.events.push(
   { id: "cup_cap_pays", scene: "cup_cap_pays", from: "12:30", to: "21:00",
     when: (s) => !!V(s).cup_cap_bet && !V(s).cup_cap_paid && !!(s.flags || {}).lilia_recruited && s.day > (V(s).lilia_rec_day || 99) && ON_CAMPUS(s) && QUIET(s) },
   { id: "cupwk_row", scene: "cupwk_row", day: 21, from: "08:30", to: "12:00", when: ROW_DUE },
-  { id: "cupwk_row2", scene: "cupwk_row", day: 22, from: "16:00", to: "18:15", when: ROW_DUE }
+  { id: "cupwk_row2", scene: "cupwk_row", day: 22, from: "16:00", to: "18:15", when: ROW_DUE },
+  { id: "inya_just_bell", scene: "inya_just_bell", from: "19:45", to: "21:45", when: JB_DUE }
 );
 })(defineWorld, defineScene);
 </script>

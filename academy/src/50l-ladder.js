@@ -4,6 +4,8 @@
 //   STORY.ladder.rank(s, id)  Zeile einer Figur (oder "rowan")      STORY.ladder.my(s)          Rowans Zeile
 //   STORY.ladder.line(s, id)  Tafelname „SURNAME, I.“                STORY.ladder.booked(s, id, won, climbed)  ein in der Geschichte
 //   STORY.ladder.board(s)     { slot: {Zeile: id}, Wn }                 gespieltes Ranked-Duell für die Schranken verbuchen (ohne Tausch)
+//   STORY.ladder.rankOn(s, id, d)  Zeile einer Figur am Morgen von Tag d (nach dem Morgenlauf; nur Tausche vor Tag d)
+//   STORY.ladder.form         Liste von Funktionen für Form-Schwankungen im NPC-Lauf (siehe FORM unten); Story-Dateien pushen hinein
 // Dateien: 50l-ladder-lines.js (eigene Zeilen jeder Figur), 50l-ladder.js (alles andere), 99z-ladder-event.js (das Ereignis, ganz
 // hinten in der Liste). Eingehängt außerdem: _head.html (Duell → grow), _tail.html (STORY.afterMutate), 96-trade.js und 49-card-gifts.js
 // (grow), 50-orientation.js (Startordnung der First-Years über STORY.orBoard.base, Magnus' Tausch an Tag 2 über booked).
@@ -32,6 +34,14 @@
 // HERAUSFORDERUNGEN AN ROWAN (Ereignis lad_call): ab Tag 3 in der freien Zeit (15:10–21:00) auf dem Campus, wenn ein Schiedsrichter da ist, wenn Rowan heute noch nicht
 //   ranked gespielt hat und in den nächsten 75 Minuten kein anderes Ereignis ansteht. Vor allem ehrgeizige Figuren UNTER Rowan, sehr
 //   ehrgeizige selten auch von oben. Tageschance bis 35 %.
+// FORM (Schnittstelle für Story-Dateien, Spielgestalter 9.12.2026): STORY.ladder.form.push((s, id, d, r) => null | { str, lose, win }).
+//   Gefragt wird beim Morgenlauf für jede Figur und jeden simulierten Tag d (r: fester Zufallswert 0–1 aus lad_seed, Figur und Tag; die
+//   Funktion liest Flags/Vars zum Zeitpunkt des Laufs, das Ergebnis steht danach fest in lad_sw). str: Faktor auf die geheime Stärke der
+//   Figur für alle Spiele des Tages (mehrere Einträge multiplizieren sich). lose: n → vor dem übrigen Lauf fordert sie die Zeile n tiefer
+//   und verliert sicher (sie fällt um n); win: n → sie fordert die Zeile n höher und gewinnt sicher. Belegte Ziele werden übersprungen
+//   (Rowan, Lilia, Zeynep, wer heute schon gespielt hat, dieselben zwei Namen innerhalb von 7 Tagen, außerhalb 2–144); dann versucht
+//   lose n+1, n+2, win n−1 … 1; sonst fällt das Spiel aus. Nie an Cup-Tagen, nie mit Rowan. Die Tafel zeigt die Spiele wie jedes andere.
+//   Eingetragen: Inyas Tief nach der Cup-Liste (55j-cup-week.js).
 // ZUFALL: Jeder Spielstand würfelt einmal einen eigenen Startwert (vars.lad_seed). Daraus folgen je Tag Uhrzeit, Ob und Wer der
 //   Herausforderung sowie die NPC-Spiele: in jedem Spiel anders und ohne Wochenmuster, aber fest je Tag (Neuladen würfelt nicht neu).
 //
@@ -58,7 +68,7 @@ const SUR_UP = { lilia: "Mann", saoirse: "Flynn", dom: "Achterberg", kenji: "Wat
   willas: "Tann", baraka: "Otieno", ophelia: "Capulet", zeynep: "Arslan", tariq: "Aziz", wren: "Ishikawa", lucas: "Brennan", imara: "Adeyemi",
   shirin: "Daneshvar", tavita: "Leota", thandi: "Mokoena", keoni: "Kahale", brant: "Kessler", cati: "Fagundes", bex: "Calloway", gani: "Villaluz",
   pilar: "Estévez", felix: "Okoro" };
-const SWAPS = (s, slot) => { for (const p of ((s.vars || {}).lad_sw || [])) { const a = slot[p[0]], b = slot[p[1]];
+const SWAPS = (s, slot, before) => { for (const p of ((s.vars || {}).lad_sw || [])) { if (before != null && !(p[2] < before)) continue; const a = slot[p[0]], b = slot[p[1]];
   if (b) slot[p[0]] = b; else delete slot[p[0]]; if (a) slot[p[1]] = a; else delete slot[p[1]]; } };
 let CACHE = null;
 function board(s) {
@@ -72,6 +82,17 @@ function board(s) {
     CACHE = { s, key, slot, Wn: base ? base.Wn : {} };
   }
   return { slot: Object.assign({}, CACHE.slot), Wn: CACHE.Wn };
+}
+// Zeile am Morgen von Tag d: wie board, aber nur die Tausche vor Tag d (Rowans eigene Spiele von Tag d zählen nicht mit)
+function rankOn(s, id, d) {
+  try {
+    const v = (s && s.vars) || {}, base = OB().base ? OB().base(s) : null, slot = base ? base.slot : {};
+    for (const [k, r] of Object.entries(UPPER)) if (!slot[r]) slot[r] = k;
+    if (!base) { const start = Array.isArray(v.or_swap) ? v.or_swap[0] : null; slot[(v.lad_sw || []).length ? (v.lad_l0 || start || v.ladder || 143) : (v.ladder || 143)] = "rowan"; }
+    SWAPS(s, slot, d);
+    for (const r in slot) if (slot[r] === id) return +r;
+  } catch (e) {}
+  return null;
 }
 const rank = (s, id) => { const b = board(s).slot; for (const r in b) if (b[r] === id) return +r; return id === "rowan" ? (V(s).ladder || null) : null; };
 const LINE = (s, id) => { try { return rank(s, id) || null; } catch (e) { return null; } };
@@ -127,21 +148,47 @@ const WINP = (a, b) => Math.pow(a, 3) / (Math.pow(a, 3) + Math.pow(b, 3));
 
 // ═════════════════════ NPC-RANKED (Morgenlauf) ═════════════════════
 const NO_SIM = new Set(["rowan", "lilia", "zeynep"]);
+const FORMS = [];
+// Form einer Figur an Tag d (FORM oben): { str, lose, win } aus allen eingetragenen Funktionen
+function formOf(s, id, d) {
+  let str = 1, lose = 0, win = 0;
+  if (!FORMS.length) return { str, lose, win };
+  const r = (HASH(SEED(s) + "|form|" + id + "|" + d) % 100000) / 100000;
+  for (const f of FORMS) { let x = null; try { x = f(s, id, d, r); } catch (e) { x = null; } if (!x) continue;
+    if (x.str > 0) str *= x.str; if (!lose && x.lose > 0) lose = Math.floor(x.lose); if (!win && x.win > 0) win = Math.floor(x.win); }
+  return { str, lose: win ? 0 : lose, win };
+}
+// dieselben zwei Namen in den 7 Tagen vor Tag d schon gegeneinander (gestempelt oder im Lauf)?
+const MET7 = (s, a, b, d) => !!a && !!b && ((s.vars || {}).lad_sw || []).some(p => p.length >= 5 && d - p[2] < 7 && p[2] <= d && ((p[3] === a && p[4] === b) || (p[3] === b && p[4] === a)));
 function simDay(s, d, slot) {
   if (d === 19 || d === 20) return [];
   const rnd = RNG(HASH(SEED(s) + "|sim|" + d)), out = [], played = new Set();
   const lineOf = {}; for (const [r, id] of Object.entries(slot)) lineOf[id] = +r;
   const ids = Object.keys(STR).filter(id => !NO_SIM.has(id) && lineOf[id]).sort();
+  const FX = {};
+  const swap = (hi, lo) => { const idHi = slot[hi] || "", idLo = slot[lo] || "";
+    if (idLo) slot[hi] = idLo; else delete slot[hi]; if (idHi) slot[lo] = idHi; else delete slot[lo];
+    if (idLo) lineOf[idLo] = hi; if (idHi) lineOf[idHi] = lo;
+    out.push([lo, hi, d, idLo, idHi]); };
   const play = (hi, lo) => {
     const idHi = slot[hi] || "", idLo = slot[lo] || "";
-    const sHi = (idHi ? STRENGTH(s, idHi) : ANON(hi)) * EDGE(idHi, idLo), sLo = (idLo ? STRENGTH(s, idLo) : ANON(lo)) * EDGE(idLo, idHi);
+    const sHi = (idHi ? STRENGTH(s, idHi) * (FX[idHi] || 1) : ANON(hi)) * EDGE(idHi, idLo), sLo = (idLo ? STRENGTH(s, idLo) * (FX[idLo] || 1) : ANON(lo)) * EDGE(idLo, idHi);
     if (idHi) played.add(idHi); if (idLo) played.add(idLo);
-    if (rnd() < WINP(sLo, sHi)) {
-      if (idLo) slot[hi] = idLo; else delete slot[hi]; if (idHi) slot[lo] = idHi; else delete slot[lo];
-      if (idLo) lineOf[idLo] = hi; if (idHi) lineOf[idHi] = lo;
-      out.push([lo, hi, d, idLo, idHi]);
-    }
+    if (rnd() < WINP(sLo, sHi)) swap(hi, lo);
   };
+  // Form (STORY.ladder.form): Stärkefaktoren, dann die erzwungenen Spiele vor dem übrigen Lauf (eigener Zufall, der Lauf bleibt gleich)
+  for (const id of ids) {
+    const fm = formOf(s, id, d); if (fm.str !== 1) FX[id] = fm.str;
+    if (played.has(id) || (!fm.lose && !fm.win)) continue;
+    const L = lineOf[id], tries = fm.lose ? [fm.lose, fm.lose + 1, fm.lose + 2] : Array.from({ length: fm.win }, (_, k) => fm.win - k);
+    for (const n of tries) {
+      const T = fm.lose ? L + n : L - n, o = slot[T];
+      if (T < 2 || T > 144 || NO_SIM.has(o) || (o && played.has(o)) || MET7(s, id, o, d)) continue;
+      played.add(id); if (o) played.add(o);
+      if (fm.lose) swap(L, T); else swap(T, L);
+      break;
+    }
+  }
   for (const id of ids) {
     if (played.has(id)) continue;
     const L = lineOf[id], r = rnd();
@@ -497,7 +544,7 @@ if (typeof window !== "undefined") {                       // Stelle am Uhrturm 
   });
 }
 
-STORY.ladder = { board, rank, line: lineName, my: MY, booked, grow, surname: (id) => SUR_UP[id] || null,
+STORY.ladder = { board, rank, rankOn, line: lineName, my: MY, booked, grow, surname: (id) => SUR_UP[id] || null, form: FORMS,
   // intern (Tests): Regeln, Zufall, Simulation
   can: CAN, verdict: VERDICT, referee: REF, onCampus: ON_CAMPUS, onDuty, rota, zeynepOff, need: NEED, ensure, moves, due, pick, callers, sim: simDay, anon: ANON, upper: UPPER, _str: STRENGTH, _dice: DICE };
 })(defineWorld, defineScene);

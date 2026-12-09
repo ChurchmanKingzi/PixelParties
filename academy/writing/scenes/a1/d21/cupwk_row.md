@@ -19,12 +19,13 @@ Am Sonntag nach dem Cup liegt Gebäck „FOR MISS KABOOM“ auf Inyas Stufe; Hed
 ## Festgelegt
 - Tag 21 vormittags in den Commons, sonst Tag 22 nachmittags; einmal.
 - `vars.cupwk_row`: defend/ask/agree/where; Fakt `inya_x_cove_week`.
+- Nathan zählt, was die Tafel zeigt (`INYA_LOSSES`: Inyas verlorene Ranked-Spiele ab Tag 21 vor heute; an Cup-Tagen wird nicht gestempelt): an Tag 21 „hasn't been up the Terraces ONCE“, an Tag 22 meist eins von gestern (Inyas Tief im Ladder-Lauf, `55j-cup-week.js`).
 
 ## Ton
 Schief, gekränkt, ein bisschen komisch; die Reihe sortiert sich neu.
 
 ## Offene Fäden
-- Die Ladder-Ränge spiegeln Inyas Tief noch nicht wider („Down six“).
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

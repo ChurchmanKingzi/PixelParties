@@ -68,7 +68,7 @@ Inya klingt in der Freetime wie eine Spielerin zwischen zwei Partien: Lage zuers
   - Fr (ab 15, vor 19): „There's a thing about me you'll hear. When you hear it, be exactly this.“ Option: „"I'm not planning on being anything else."“ → +2 „Promised to stay the same“, setzt `inya_same_promise` (neu). Option: „"What thing?"“ → „You'll hear.“ +0.
   - T / nach `inya_name_out` (Cove, Abend): „Don't bow. Don't say his name. Say what you'd have said on Thursday.“ Option: „"You still owe me a ranked game."“ → +3 „Same as before“ (`inya_e2`). Fehlgriff: „"Can you get us into the workshop?"“ → −3, schließt Woche 4 (`inya_dislike_4`).
 - **Woche 4 (Tag 22–26):** Sie spielt eine Woche schlechter (Bibel), dann wieder hart; Arc 1 läuft an ihr vorbei (sie weiß davon nichts außer Gerüchten über Geisterwachen).
-  - S: „Down six. It's a dip. Dips end.“
+  - S: „Down <n>. It's a dip. Dips end.“ (n von der Tafel: Inyas Form im Ladder-Lauf, `STORY.cupWeek.inyaDip`; nur solange sie unter ihrer Zeile vom 21. steht und Rowan sie nicht in der Bucht gefunden hat). Danach „Up <n>. Back where I was.“ bzw. „<n> to go.“ (nur wenn sie wirklich gestiegen ist). Ab `inya_equal` (Feuerstelle): „Rana asked why you get the good carrots.“
   - F: (nur Tag 22) „Nathan asked me to a ghost watch. Twice. I said no twice. He wrote it down as a maybe.“ Option: „"Is it a maybe?"“ → „It's a no with a pencil.“ +1.
   - Fr: (mit `inya_name_out`) „People keep holding doors for me. I've started using the other door.“ Option: „"Use mine."“ → +1. Ohne Enthüllung: „I played badly on purpose once this week, to see if anyone would notice. Nobody did. That's worse.“ Option: „"I noticed."“ → +2, `inya_x_tested_room` (neu).
   - T: (mit `inya_name_out` und `inya_same_promise`) „The hair's not mine. The color.“ (`inya_10`, nur hier) Option: „"Keep it, if you like it."“ → +2 „Didn't ask what's under it“.
@@ -92,7 +92,7 @@ Inya klingt in der Freetime wie eine Spielerin zwischen zwei Partien: Lage zuers
 - `{ when: (s) => BOND(s, "inya") >= 2 && s.minutes >= 1140, t: "\"Steps. Bring the deck. Bring the bad cards too, I want to see what you're scared to cut.\"" }`
 - `{ when: (s) => KNOWS(s, "inya_5") && AFTN(s), t: "\"Everybody's swimming. I'm guarding the towels. Somebody has to, and I'm good at it.\"" }`
 - `{ when: (s) => s.day >= 15 && s.day < 19, t: "\"Cup's on Saturday. Swiss rounds. I've already lost three of them in my head and fixed all three.\"" }`
-- `{ when: (s) => s.day >= 22 && BOND(s, "inya") >= 2, t: "\"Up four. Back where I was. That's not a comeback. It's housekeeping.\"" }`
+- (umgesetzt, an die Tafel gebunden) `"Up four. Back where I was. That's not a comeback. It's housekeeping."`
 - `{ when: (s) => KNOWS(s, "inya_x_colonel") && s.day >= 8, t: "\"Letter from the neighbor. Colonel ate a whole sleeve of my hoodie. I'm counting it as missing me.\"" }`
 - `{ when: (s) => !!s.flags["met_ed"] && s.day >= 8, t: "\"Ed asked me what's past the fence. I said a fence. Somebody has to keep count of him.\"" }`
 

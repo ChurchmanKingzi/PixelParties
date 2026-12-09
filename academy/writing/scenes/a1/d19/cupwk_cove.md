@@ -26,7 +26,8 @@ Nach der Liste sitzt Inya abends in der Driftwood Cove und spielt schlechter. Ro
 Abendlicht, Treibholz, Trotz; Inya stachlig, Rowan unbeeindruckt.
 
 ## Offene Fäden
-- `inya_equal` und Schritt 4 von `q_inya_just_bell` sind noch nicht umgesetzt.
+- Das Duell hier (`vars.cupwk_d`) zählt als Schritt 3 von `q_inya_just_bell`; Schritt 4 ist `inya_just_bell` (Feuerstelle, frühestens am Tag nach der Bucht, setzt `inya_equal`).
+- Solange Rowan sie nicht gefunden hat, verliert sie Tag 21–25 auf der Tafel täglich eine Zeile (STORY.ladder.form); ab dem Tag nach der Bucht holt sie sie in einem Aufstieg zurück.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

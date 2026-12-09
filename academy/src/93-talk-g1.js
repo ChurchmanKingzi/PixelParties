@@ -2250,6 +2250,7 @@ scene("talk_trixie_tod", {
 // ════════ INYA (Bungalow 3) ════════
 // Notizbuch (Wunsch des Autors): die Frage danach gibt es nur, solange Rowan inya_3 nicht kennt; danach setzt sie chat_inya_3,
 // damit die Fragerunde (chat_inya, 33-lounge-a.js) nicht noch einmal fragt, was Inya nach einer Niederlage tut.
+const INYA_DIP = (s, k) => { const D = STORY.cupWeek && STORY.cupWeek.inyaDip ? STORY.cupWeek.inyaDip(s) : null; return D ? D[k] : 0; };
 const P_INYA = [
   { when: UPK(), t: (s) => "\"" + CAP(UP(s).t) + ".\" A short look. \"Be there. Don't be early. Early is showing off.\"" },
   { when: LADDER, t: (s) => "\"You're at " + LADDER(s) + ". Challenge up, never down. Down is for people who want to feel nice about themselves.\"" },
@@ -2259,10 +2260,17 @@ const P_INYA = [
   { when: AFTN, t: "\"It's hot. Rabbits hate heat.\" A pause. \"I'm not a rabbit. I still hate it.\"" },
   { when: (s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080, t: "\"The Battle Team's in the Great Arena till six. Nobody gets in. I've looked through the door twice.\" A pause. \"Three times.\"" },
   { when: (s) => s.day >= 7 && !!s.flags["met_rana"], t: "\"Rana re-sleeved her Cybugs black. Black on black. She thinks nobody notices.\" A short look. \"I noticed.\"" },
-  // Woche nach der Cup-Liste (55j-cup-week.js): ohne die Bucht ein Tief, mit ihr (inya_e2_done / cupwk_late_ok) wieder sie selbst
-  { when: (s) => s.day >= 20 && s.day <= 26 && !!s.flags["inya_name_out"] && !s.flags["inya_e2_done"] && !s.flags["cupwk_late_ok"],
-    t: "\"Down six.\" She doesn't look up from the notebook. \"It's a dip. Dips end.\"" },
-  { when: (s) => s.day >= 20 && !!s.flags["inya_e2_done"], t: "\"Up four. Back where I was.\" A short look. \"That's not a comeback. It's housekeeping.\"" },
+  // Woche nach der Cup-Liste (55j-cup-week.js): ohne die Bucht ein Tief, mit ihr (inya_e2_done / cupwk_late_ok) wieder sie selbst.
+  // Die Zahlen stehen so auf der Tafel (Inyas Form im Ladder-Lauf, STORY.cupWeek.inyaDip in 55j): down = Zeilen unter dem 21.,
+  // up = Zeilen über ihrem Tiefpunkt seither.
+  { when: (s) => s.day >= 21 && s.day <= 26 && !!s.flags["inya_name_out"] && !s.flags["inya_e2_done"] && !s.flags["cupwk_late_ok"] && INYA_DIP(s, "down") >= 1,
+    t: (s) => "\"Down " + WORDS(INYA_DIP(s, "down")) + ".\" She doesn't look up from the notebook. \"It's a dip. Dips end.\"" },
+  { when: (s) => s.day >= 21 && s.day <= 26 && !!(s.flags["inya_e2_done"] || s.flags["cupwk_late_ok"]) && INYA_DIP(s, "up") >= 1,
+    t: (s) => "\"Up " + WORDS(INYA_DIP(s, "up")) + "." + (INYA_DIP(s, "down") <= 0 ? " Back where I was." : " " + CAP(WORDS(INYA_DIP(s, "down"))) + " to go.")
+      + "\" A short look. \"That's not a comeback. It's housekeeping.\"" },
+  // Nach der Feuerstelle (inya_just_bell, 55j): inya_equal
+  { when: (s) => s.day <= 26 && !!s.flags["inya_equal"],
+    t: "\"Rana asked why you get the good carrots.\" She hands you one. \"I said you're the one who didn't let me win anything that week. She said that's a weird reason. It isn't.\"" },
   { when: (s) => s.day >= 20 && s.day <= 26 && !!(s.flags["inya_e2_done"] || s.flags["cupwk_late_ok"]),
     t: "\"Pastries on my step again. From the Tower.\" She eats one. \"I'm keeping the pastry. I'm not keeping the box. Those are different.\"" }
 ];

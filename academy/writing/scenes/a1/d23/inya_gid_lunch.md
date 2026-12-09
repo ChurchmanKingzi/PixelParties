@@ -21,6 +21,7 @@ Mittag in der Mensa. Gideon setzt sich dazu und spricht über Inyas Hand am Blei
 - Wahl (`vars.inya_gid_l`): stehen bleiben (Radieschen statt Worte, Inya +1), Gideon nach ihr fragen (Inya −2) oder einfach essen (+1).
 - Mit `knows_inya_name` nur ein Gedanke Rowans (derzeit inaktiv, O-130). Flag `inya_gid_lunch_done`.
 - Mit `inya_e2_done` (Bucht, `55j-cup-week.js`) ein Gedanke zu „Miss Bell“; nach `vars.cupwk_cove` = `fail` kommt die Einladung nicht.
+- Mit `inya_equal` (Feuerstelle, `inya_just_bell`) und ohne „ask“: „He'd love to know why I'm in the Commons. … You know. That's one more person than I planned on.“
 
 ## Ton
 Gedämpft, unangenehm nah an Tag 26, aber ohne Vorzeichen.
