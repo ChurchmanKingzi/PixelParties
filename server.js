@@ -4390,7 +4390,7 @@ function academyLinesFromClient(raw) {
   return Object.keys(out).length ? out : null;
 }
 // Rowans Namen in den Sprüchen eines Academy-Duells: Der Spieler wählt Vor- und Nachnamen selbst (S.vars.pn/pl), die Texte sind mit
-// „Rowan“/„Vance“ geschrieben. Gleiche Ersetzung wie sub() in academy/src/_tail.html (auch „Vance, R.“, „Row-Row“, Großschreibung).
+// „Rowan“/„Vance“ geschrieben. Gleiche Ersetzung wie sub() in academy/src/_tail.html (auch „Vance, R.“/„VANCE, R.“/„SLEEVES, R.“, „Row-Row“, Großschreibung).
 function academyNameOf(v, fallback) {
   const t = typeof v === 'string' ? v.replace(/[<>&\u0000-\u001f]/g, '').trim().slice(0, 14) : '';
   return t || fallback;
@@ -4398,7 +4398,8 @@ function academyNameOf(v, fallback) {
 function academyNameSwap(text, first, last) {
   if (typeof text !== 'string' || (first === 'Rowan' && last === 'Vance')) return text;
   const rr = first.slice(0, 3);
-  return text.replace(/Vance, R\./g, () => last + ', ' + first.charAt(0).toUpperCase() + '.').replace(/Row-Row/g, () => rr + '-' + rr)
+  const ini = first.charAt(0).toUpperCase() + '.';
+  return text.replace(/\b(Vance|VANCE|SLEEVES), R\./g, (m, w) => (w === 'Vance' ? last : w === 'VANCE' ? last.toUpperCase() : w) + ', ' + ini).replace(/Row-Row/g, () => rr + '-' + rr)
     .replace(/\bROWAN\b/g, () => first.toUpperCase()).replace(/\bVANCE\b/g, () => last.toUpperCase())
     .replace(/\bRowan\b/g, () => first).replace(/\bVance\b/g, () => last);
 }

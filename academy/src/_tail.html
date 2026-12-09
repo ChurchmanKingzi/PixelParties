@@ -167,7 +167,9 @@ function sub(s){
   const f = PN(), l = LN();
   if (f === 'Rowan' && l === 'Vance') return s;
   const rr = f.slice(0, 3);
-  return String(s).replace(/Vance, R\./g, l + ', ' + f.charAt(0).toUpperCase() + '.').replace(/Row-Row/g, rr + '-' + rr)
+  // Initiale hinter Nachnamen/Notizen: „Vance, R.“, „VANCE, R.“, Livvies „SLEEVES, R.“ → Initiale des gewählten Vornamens
+  const ini = f.charAt(0).toUpperCase() + '.';
+  return String(s).replace(/\b(Vance|VANCE|SLEEVES), R\./g, (m, w) => (w === 'Vance' ? l : w === 'VANCE' ? l.toUpperCase() : w) + ', ' + ini).replace(/Row-Row/g, rr + '-' + rr)
     .replace(/\bROWAN\b/g, f.toUpperCase()).replace(/\bVANCE\b/g, l.toUpperCase()).replace(/\bRowan\b/g, f).replace(/\bVance\b/g, l);
 }
 const castName = (id) => { const c = W.cast[id]; return c ? c.name : id; };

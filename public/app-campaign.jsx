@@ -430,7 +430,9 @@ function cmpPlayerName(world, state, text) {
   if (f === p.first && l === p.last) return text;
   const esc = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   let t = text;
-  if (p.first && p.last) t = t.replace(new RegExp(esc(p.last) + ', ' + esc(p.first.charAt(0)) + '\\.', 'g'), l + ', ' + f.charAt(0).toUpperCase() + '.');
+  // Initiale hinter dem Nachnamen („Vance, R.“, „VANCE, R.“) und hinter Livvies Notiz „SLEEVES, R.“
+  if (p.first && p.last) t = t.replace(new RegExp('\\b(' + esc(p.last) + '|' + esc(p.last.toUpperCase()) + '|SLEEVES), ' + esc(p.first.charAt(0)) + '\\.', 'g'),
+    (m, w) => (w === p.last ? l : w === p.last.toUpperCase() ? l.toUpperCase() : w) + ', ' + f.charAt(0).toUpperCase() + '.');
   if (p.first) t = t.replace(new RegExp('\\b' + esc(p.first.toUpperCase()) + '\\b', 'g'), f.toUpperCase()).replace(new RegExp('\\b' + esc(p.first) + '\\b', 'g'), f);
   if (p.last) t = t.replace(new RegExp('\\b' + esc(p.last.toUpperCase()) + '\\b', 'g'), l.toUpperCase()).replace(new RegExp('\\b' + esc(p.last) + '\\b', 'g'), l);
   return t;
