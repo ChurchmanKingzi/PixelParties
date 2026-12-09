@@ -53,7 +53,7 @@ scene("ferry_nathan", {
         LEARN("nathan_x_bet_no_wildcard"),
         { say: "rowan", text: "\"That's a lot of theory for one line of ink.\"" },
         { say: "nathan", text: "\"One line's how it starts! It's always one line!\"" },
-        { think: "Four Smug Coins on your not existing. On the whole, it is a relief." },
+        { think: "Four Smug Coins on my not existing. On the whole, it's a relief." },
         { flag: "nathan_bet_test" }
       ] }
     ] },
@@ -247,7 +247,7 @@ scene("chat_nathan", {
           { text: "\"And you still do it.\"", steps: [
             { say: "rowan", text: "\"And you still do it.\"" },
             { say: "nathan", text: "\"I still do it! What's the other way? NOT say hi? Then nobody says hi! I've been on that bus, Rowan. It's a worse bus.\"" },
-            { think: "He wanted to die for a month, and what he took away from it was that you should say hello more. You are not sure you have ever been that brave." },
+            { think: "He wanted to die for a month, and what he took away from it was: say hello more. I'm not sure I've ever been that brave." },
             AFF("nathan", 1, "Saw the point of it")
           ] }
         ] },
@@ -432,7 +432,8 @@ scene("ferry_baylee", {
         { say: "baylee", text: "\"Ears go back. Tail goes. She'll stand off from the rest, with her face to the fence.\"" },
         { text: "He has not hurried once this morning, and he does not hurry now. But this he knows, and it comes out whole." },
         { say: "baylee", text: "\"Folks do the same. They're only quieter about it.\"" },
-        { think: "You have been standing a little apart from thirty-seven people since dawn, with your face to the water. He does not look at you while he says it. He does not need to." },
+        { text: "He does not look at you while he says it. He does not need to." },
+        { think: "I've been standing a little apart from thirty-seven people since dawn. With my face to the water." },
         AFF("baylee", 2, "Asked about the cows")
       ] },
       { text: "\"People are harder. I'm a bit nervous about today, to be honest. First real table, first real people.\"", steps: [
@@ -659,7 +660,7 @@ scene("chat_baylee", {
             TELL("baylee", "rowan_x_slept_on_deck"),
             { say: "baylee", text: "\"Your bag had slid. Put it back under your arm. Didn't seem right to wake you for it.\"" },
             LEARN("baylee_x_tucked_bag"),
-            { think: "He was looking after you an hour before he knew your name. He reports it the way he would report closing a gate." },
+            { think: "He was looking after me an hour before he knew my name. And he reports it like closing a gate." },
             { say: "rowan", text: "\"Thank you.\"" },
             { say: "baylee", text: "\"It was sliding.\"" },
             AFF("baylee", 2, "Said thank you")
@@ -999,7 +1000,7 @@ scene("chat_ed", {
             { text: "He takes the question seriously. He actually stops moving to think about it, which you have not seen him do before." },
             { say: "ed", text: "\"…Nope. I've checked. I get the feeling, the one in your stomach. It just feels like Christmas.\"" },
             LEARN("ed_x_scared_christmas"),
-            { think: "He means it. That is the part that worries you." },
+            { think: "He means it. That's the part that worries me." },
             NOTE("ed", "Says being scared feels like Christmas."),
             AFF("ed", 2, "Didn't tell him off")
           ] },
@@ -1381,7 +1382,8 @@ scene("ferry_viktor", {
         { say: "viktor", text: "\"The *Saltwren* crossing, sixty-one. A girl in a yellow oilskin, the only color on a gray deck. Forty passengers remembered the coat.\"" },
         LEARN("viktor_12", "viktor_habit"),
         { say: "viktor", text: "\"At the quay it came down the gangway on a man who said he'd found it on a bench. Nobody found her. Nobody could say what her face was like.\"" },
-        { think: "He tells it the way other people give the forecast. You find you are holding your rain jacket closed at the neck." },
+        { think: "He tells it the way other people give the forecast." },
+        { text: "You find you are holding your rain jacket closed at the neck." },
         { flag: "viktor_case_ferry" },
         NOTE("viktor", "Collects real, unsolved murder cases and tells them flat, as warnings.")
       ] },
@@ -1461,7 +1463,7 @@ scene("chat_viktor", {
             { say: "rowan", text: "\"And after that, a volcano with a school on it. Why here?\"" },
             { text: "He checks the compass. It has not changed, and he does not seem to have expected it to." },
             { say: "viktor", text: "\"Volcanic ground is young. Some of what is under that smoke will be younger than I am. I have never walked on anything so new.\"" },
-            { think: "That was not an answer. It was a very interesting way of not giving one, and you find you do not mind." },
+            { think: "That wasn't an answer. It was a very interesting way of not giving one. I find I don't mind." },
             AFF("viktor", 1, "Didn't push")
           ] }
         ] },
@@ -1709,7 +1711,7 @@ scene("isle_viktor", {
         { say: "viktor", text: "\"I heard. She said it to me in particular. Twice.\"" },
         { text: "He looks at the mountain, and then at the angle of the sun, like a man doing a sum he already knows the answer to." },
         { say: "viktor", text: "\"I'll try.\"" },
-        { think: "You would not put Smug Coins on it." }
+        { think: "I wouldn't put Smug Coins on it." }
       ] }
     ] },
     { when: (s)=>!!s.flags["placement_done"], say: "viktor", text: "\"They called me to the domes at half past one, with the rest of the year. I went. It seemed polite. The light is better down here.\"" },
@@ -1744,8 +1746,9 @@ scene("isle_viktor", {
     { say: "viktor", text: "\"Stay this side of that rock when the tide turns. Past it the sand goes soft.\"" },
     { say: "viktor", text: "\"The Pennick Strand case. A man on a rock like that one, at low water. One line of footprints out to him in the wet sand. None back. They weren't his size.\"" },
     LEARN("viktor_12", "viktor_habit"),
-    { when: (s)=>!!s.flags["viktor_case_ferry"] || !!s.flags["viktor_case_crater"], think: "Another one. He tells them the way other people tell you to mind the step." },
-    { when: (s)=>!s.flags["viktor_case_ferry"] && !s.flags["viktor_case_crater"], think: "He tells it the way other people tell you to mind the step. You take a small step back from the wet sand anyway." },
+    { when: (s)=>!!s.flags["viktor_case_ferry"] || !!s.flags["viktor_case_crater"], think: "Another one. He tells them the way other people tell me to mind the step." },
+    { when: (s)=>!s.flags["viktor_case_ferry"] && !s.flags["viktor_case_crater"], think: "He tells it the way other people tell me to mind the step." },
+    { when: (s)=>!s.flags["viktor_case_ferry"] && !s.flags["viktor_case_crater"], text: "You take a small step back from the wet sand anyway." },
     { flag: "viktor_case_strand" },
     NOTE("viktor", "Collects real, unsolved murder cases and tells them flat, as warnings."),
     NOTE("viktor", "Spent the first day pacing out the Commons cove and correcting the printed map. Looks at the volcano, not the sea."),
@@ -1759,7 +1762,7 @@ scene("isle_viktor", {
     { when: (s)=>!s.flags["viktor_baseline_stick"], say: "rowan", text: "\"Is it a good likeness?\"" },
     { when: (s)=>!s.flags["viktor_baseline_stick"], say: "viktor", text: "\"It's where you were. That's all a map can promise.\"" },
     { when: (s)=>!!s.flags["viktor_baseline_stick"], say: "viktor", text: "\"A hundred and twelve. The stick is in the triangle now, as a dot. It hasn't moved once.\"" },
-    { when: (s)=>!!s.flags["viktor_baseline_stick"], think: "You get the feeling that this is a compliment to the stick, and not to you." },
+    { when: (s)=>!!s.flags["viktor_baseline_stick"], think: "I get the feeling that's a compliment to the stick, not to me." },
     CHAL_ASK("viktor", "Leave him to the tide line."),
     { time: 3 }
   ]
@@ -1783,15 +1786,6 @@ scene("isle_georgie", {
     { say: "georgie", text: "\"They call all of us at half past one. Every hall at once, at twenty tables.\" Her fingers are white on the box. \"I don't mind the duel. I mind the walking in.\"" },
     LEARN("georgie_x_minds_walking_in"),
     { choice: [
-      { text: "\"I've done mine. The walking in is the worst of it. After that it's only cards.\"", when: (s)=>!!s.flags["placement_done"], steps: [
-        { say: "rowan", text: "\"I've done mine. The walking in is the worst of it. After that it's only cards.\"" },
-        { say: "georgie", text: "\"Did your hands —\" She stops. \"That's the question I hate. You don't have to.\"" },
-        { say: "rowan", text: "\"They shook. Then they stopped.\"" },
-        TELL("georgie", "rowan_x_hands_shake"),
-        { say: "georgie", text: "\"They do stop.\"" },
-        { text: "She nods, relieved, as if you had confirmed a ruling." },
-        AFF("georgie", 2, "Told her how it went")
-      ] },
       { text: "\"Mine's still to come. I'm trying not to think about the walking in either.\"", when: (s)=>!s.flags["placement_done"], steps: [
         { say: "rowan", text: "\"Mine's still to come. I'm trying not to think about the walking in either.\"" },
         { say: "georgie", text: "\"Count the steps. It's usually about fourteen. Then there's a table, and you know what to do at a table.\"" },

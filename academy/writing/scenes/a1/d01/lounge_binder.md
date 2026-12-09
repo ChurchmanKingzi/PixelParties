@@ -3,7 +3,7 @@ id: lounge_binder
 title: Tomis Tauschordner und das Notizbuch
 day: 1
 time: 
-block: Fähre
+block: Fähre (Lounge)
 strand: spine
 duty: optional
 thread: ferry-table

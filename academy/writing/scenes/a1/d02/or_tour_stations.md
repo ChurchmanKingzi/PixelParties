@@ -111,23 +111,23 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 
 **Code-Szenen** (18, zusammen ~7044 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `or_s_fountain` — 51-orientation-tours.js:506 · ~1248 Wörter
-- `or_s_arcade` — 51-orientation-tours.js:682 · ~505 Wörter
-- `or_s_library` — 51-orientation-tours.js:722 · ~488 Wörter
-- `or_s_arena` — 51-orientation-tours.js:758 · ~800 Wörter
-- `or_bet_settle` — 51-orientation-tours.js:835 · ~56 Wörter
-- `or_s_domes` — 51-orientation-tours.js:843 · ~413 Wörter
-- `or_s_terraces` — 51-orientation-tours.js:875 · ~283 Wörter
-- `or_s_lunch` — 51-orientation-tours.js:900 · ~74 Wörter
-- `or_t2_start` — 51-orientation-tours.js:1017 · ~120 Wörter
-- `or_s_lab` — 51-orientation-tours.js:1028 · ~413 Wörter
-- `or_s_studio` — 51-orientation-tours.js:1059 · ~283 Wörter
-- `or_s_gym` — 51-orientation-tours.js:1084 · ~378 Wörter
-- `or_s_infirmary` — 51-orientation-tours.js:1117 · ~323 Wörter
-- `or_s_greenhouse` — 51-orientation-tours.js:1140 · ~273 Wörter
-- `or_s_theater` — 51-orientation-tours.js:1163 · ~231 Wörter
-- `or_s_rare` — 51-orientation-tours.js:1182 · ~358 Wörter
-- `or_s_gate` — 51-orientation-tours.js:1212 · ~340 Wörter
-- `or_s_end` — 51-orientation-tours.js:1246 · ~458 Wörter
+- `or_s_arcade` — 51-orientation-tours.js:683 · ~505 Wörter
+- `or_s_library` — 51-orientation-tours.js:723 · ~488 Wörter
+- `or_s_arena` — 51-orientation-tours.js:759 · ~800 Wörter
+- `or_bet_settle` — 51-orientation-tours.js:836 · ~56 Wörter
+- `or_s_domes` — 51-orientation-tours.js:844 · ~413 Wörter
+- `or_s_terraces` — 51-orientation-tours.js:876 · ~283 Wörter
+- `or_s_lunch` — 51-orientation-tours.js:901 · ~74 Wörter
+- `or_t2_start` — 51-orientation-tours.js:1018 · ~120 Wörter
+- `or_s_lab` — 51-orientation-tours.js:1029 · ~413 Wörter
+- `or_s_studio` — 51-orientation-tours.js:1060 · ~283 Wörter
+- `or_s_gym` — 51-orientation-tours.js:1085 · ~378 Wörter
+- `or_s_infirmary` — 51-orientation-tours.js:1118 · ~323 Wörter
+- `or_s_greenhouse` — 51-orientation-tours.js:1141 · ~273 Wörter
+- `or_s_theater` — 51-orientation-tours.js:1164 · ~231 Wörter
+- `or_s_rare` — 51-orientation-tours.js:1183 · ~358 Wörter
+- `or_s_gate` — 51-orientation-tours.js:1213 · ~340 Wörter
+- `or_s_end` — 51-orientation-tours.js:1247 · ~458 Wörter
 
 **Auslöser:**
 - aufgerufen von `or_tour` in `or_tour` (Tag 2, „Tour-Steuerung und Pause bis zur Arena“)

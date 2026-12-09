@@ -34,8 +34,8 @@ Leise Komödie über einen Mann, der Gefühle als Sicherheitsdaten führt. Teoba
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1062 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tf_notice` — 44-teobalt-freddie.js:55 · ~1062 Wörter
+**Code-Szenen** (1, zusammen ~1060 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tf_notice` — 44-teobalt-freddie.js:55 · ~1060 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (teobalt) → `tf_notice`

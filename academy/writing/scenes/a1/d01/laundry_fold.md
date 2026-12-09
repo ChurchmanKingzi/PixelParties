@@ -3,7 +3,7 @@ id: laundry_fold
 title: Fremde Wäsche falten
 day: 1
 time: 
-block: Commons
+block: Insel (Commons)
 strand: character
 duty: optional
 covers: [laundry_fold]

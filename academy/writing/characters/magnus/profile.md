@@ -99,7 +99,7 @@ Magnus ist neunzehn, online Prospero_GG, zwei Jahre lang Nummer sechs direkt unt
 
 ### Auftritte in erzählten Szenen (11)
 
-- Tag 1 · `meet_magnus` (character/optional, 129 Zeilen) — Zwei Bänke hinter dem Kartentisch führt ein blonder Junge auf dem Tablet Buch über die Spiele – und über Rowan: Magnus Prospero, Prospero_GG, seit zwei Jahren …
+- Tag 1 · `meet_magnus` (character/optional, 128 Zeilen) — Zwei Bänke hinter dem Kartentisch führt ein blonder Junge auf dem Tablet Buch über die Spiele – und über Rowan: Magnus Prospero, Prospero_GG, seit zwei Jahren …
 - Tag 2 07:30 · `or_board` (spine/mandatory, 5 Zeilen) — Rowan kommt mit den Commons auf den vollen Quad, wo die Fallblatt-Tafel unter dem Uhrturm um 07:45 alle 144 Namen durchklappert. Ganz oben steht MANN, L. mit e…
 - Tag 2 08:10 · `or_magnus` (spine/mandatory, 14 Zeilen) — Nach der Rede kommt Magnus mit dem Tablet und fordert Rowan, wenn dieser in Reichweite ist, zum ersten Ranked-Duell der Saison auf den Terraces heraus. Rowan s…
 - Tag 2 14:50 · `bt_fetch` (spine/skippable, 5 Zeilen) — Um zehn vor drei holt einer der bekannten First-Years Rowan zum ersten Training des Battle Teams in der Great Arena ab: Nathan, Inya, Magnus oder Gideon, je na…
@@ -188,16 +188,16 @@ THE DECK OF THE WEEK (author, 8.12.2026: he really does it): he rotates through 
 - `rowan_x_one_deck` He has played the same deck for two years and never changed it. — `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [wenn nicht chat_magnus_1 && chat_magnus_2 && chat_magnus_3 && chat_ma…]
 - `rowan_x_chat_off` Online he kept the chat switched off for everyone and never typed a word. — `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [wenn nicht chat_magnus_1 && chat_magnus_2 && chat_magnus_3 && chat_ma…]
 - `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [wenn s.duels["ferry_magnus"] !== "won" › Option „"I did hurry. Online…]
-- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [wenn nicht isle_magnus_done › Option „"I've had mine already."“ › wen…]; Freetime magnus [wenn nicht !s.flags["met_" + id] › wenn nicht at(id, s) === k › wenn …]; Freetime magnus [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nic…]; Freetime magnus [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn RAN…]
 - `rowan_x_placement_r1` How his first placement game, against Rana Marika, went. — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id]]
 - `rowan_x_placement_r2` How his second placement game went. — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id]]
 - `rowan_x_asked_santangel` On the opening morning he asked Prof. Santángel a real question about the twenty-place rule, in front of the … — `or_season` (Tag 2, „Santángel eröffnet Season 1“) [Option „"When does 'within twenty' count: when it's said, or when it'…]
+- `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime magnus [wenn nicht !s.flags["met_" + id] › wenn nicht at(id, s) === k › wenn …]; Freetime magnus [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nic…]; Freetime magnus [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn RAN…]
 
 ### Affection zu Rowan
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("magnus", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (53):
+- Quellen (52):
   - +1 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Knew his own row“ [wenn nicht met_magnus › Option „Look at what is on the tablet.“]
   - +3 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Remembered the game“ [wenn nicht met_magnus › Option „"The Nightfall Open, game three. You were on th…]
   - -1 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Was only a decklist“ [wenn nicht met_magnus › Option „"I don't. I'm sorry. I play with the names swit…]
@@ -223,7 +223,6 @@ THE DECK OF THE WEEK (author, 8.12.2026: he really does it): he rotates through 
   - +1 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Talked it through“ [wenn s.duels["ferry_magnus"] !== "won"]
   - +1 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Said it beforehand“ [wenn nicht isle_magnus_done › Option „"You will be. Probably the morning it ope…]
   - +2 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Saw it and stayed“ [wenn nicht isle_magnus_done › Option „"You're nervous."“]
-  - +1 `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) „Told him himself“ [wenn nicht isle_magnus_done › Option „"I've had mine already."“ › wenn placemen…]
   - -1 `or_magnus` (Tag 2, „Magnus fordert das erste Ranked-Duell“) „Turned down his first ranked challenge“ [wenn nicht !f(s) › wenn nicht !INRANGE(s) › Option „"Not today, Magnus."“]
   - -1 System 50l-ladder.js „Turned down their ranked challenge“ [Option „"Not today."“]
   - +1 Freetime magnus „Told me to ask nicely“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Ask her f…]
@@ -295,7 +294,7 @@ THE DECK OF THE WEEK (author, 8.12.2026: he really does it): he rotates through 
 - `deck_remark_magnus` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → nirgends gelesen
 - `flag_magnus_played` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → `meet_magnus` (Tag 1, „Magnus, Nummer sechs“)
 - `magnus_knows_no_table` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → `meet_magnus` (Tag 1, „Magnus, Nummer sechs“)
-- `magnus_ranked_owed` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → Freetime magnus, Logik in 34-lounge-b.js
+- `magnus_ranked_owed` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → `meet_magnus` (Tag 1, „Magnus, Nummer sechs“), Freetime magnus, Logik in 34-lounge-b.js
 - `magnus_recalled` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → nirgends gelesen
 - `magnus_said_superstition` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → `meet_magnus` (Tag 1, „Magnus, Nummer sechs“)
 - `magnus_saw_print` ← `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) → nirgends gelesen

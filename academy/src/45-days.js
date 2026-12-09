@@ -108,7 +108,7 @@ scene("sleep", {
     // Tageswechsel als eigene Überblendung (_tail.html daybreak): Titelkarte „DAY N · Wochentag“, Nacht → Dämmerung → Morgen im Raster
     { fx: "daybreak" },
     { when: (s)=>!s.flags["pp_day2_note"], jump: "first" },
-    { when: (s)=>!!tfMorning(s), think: "Awake before seven, for no reason you can name. Through the shutters the cove is gray and glassy, and very nearly empty." },
+    { when: (s)=>!!tfMorning(s), text: "Awake before seven, for no reason you can name. Through the shutters the cove is gray and glassy, and very nearly empty." },
     { when: (s)=>s.day === 3, say: "nathan", text: "\"Rowan! CLASSES! First bell's at twenty to nine, they hand the timetables out on the Quad! I've been up since six! I've been dressed since five past six!\"" },
     { when: (s)=>s.day === 3, text: "Somebody has pushed a flyer under the door in the night: CLUB FAIR — THE QUAD — THIS AFTERNOON, HALF PAST TWO TILL HALF PAST FOUR · DEMONSTRATIONS ON THE FOUNTAIN STEPS AT HALF PAST THREE. Nathan has circled it twice." },
     { when: (s)=>s.day === TOD_DAY && !s.flags["tod_invited"], say: "baylee", text: "\"Porch chair's broke.\" From the doorway, already dressed. \"Fixing it. Out front.\"" },

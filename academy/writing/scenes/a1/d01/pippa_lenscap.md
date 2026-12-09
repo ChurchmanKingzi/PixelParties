@@ -3,7 +3,7 @@ id: pippa_lenscap
 title: Pippa bekommt ihren Objektivdeckel zurück
 day: 1
 time: 
-block: Fähre
+block: Fähre (Deck)
 strand: character
 duty: skippable
 thread: ferry-finds

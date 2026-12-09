@@ -27,9 +27,11 @@ scene("stern_wake", {
       text: "The wake is a long white seam, stitched behind the ship and closing as it goes. Gulls ride the air above it with their wings fixed, barely moving. They watch the water like accountants."
     },
     {
+      when: (s)=>!s.flags["follow_nathan"],
       text: "You stand at the rail with the wind behind you and say nothing to anyone. It is, you realize, the longest you have been quiet since you got on the boat."
     },
-    { think: "Nobody is looking at me. Nobody is waiting for me to do anything." },
+    { when: (s)=>!s.flags["follow_nathan"], think: "Nobody is looking at me. Nobody is waiting for me to do anything." },
+    { when: (s)=>!!s.flags["follow_nathan"], text: "You stand at the rail with the wind behind you. Nathan does the talking for all three of you, which leaves you free to watch the water." },
     { text: "It feels, for a moment, like a gift." },
     { when: (s)=>!(!!!s.flags["found_lenscap"]), jump: "next_2" },
     {
@@ -104,7 +106,8 @@ scene("bridge_overlook", {
   steps: [
     { text: "You step back out onto the wing. From up here you can see who is where. A knot of people at the lounge stair. A girl on the stern rail with her feet over the wake." },
     { show: ["nathan", "baylee"] },
-    { text: "A small crowd round a bollard where somebody is waving an arm at the gulls. Nathan, a spiky dot, in motion on the fore deck, talking at a very tall dot." },
+    { text: "A small crowd round a bollard where somebody is waving an arm at the gulls." },
+    { when: (s)=>!s.flags["follow_nathan"], text: "Nathan, a spiky dot, in motion on the fore deck, talking at a very tall dot." },
     { when: (s)=>!(!!s.flags["table_resolved"]), jump: "next_2" },
     {
       text: "The lounge door lets out a ripple of noise, and then another. Whatever was going to happen at the table has happened."
@@ -112,7 +115,7 @@ scene("bridge_overlook", {
     { jump: "end_1" },
     { label: "next_2" },
     {
-      text: "A small dot with a deck box stands at the end of a table. The deck has gone quiet, in the way decks do before something happens."
+      text: "Through the lounge windows, a small figure with a deck box stands at the end of a table. The deck has gone quiet, in the way decks do before something happens."
     },
     { label: "end_1" },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_5" },

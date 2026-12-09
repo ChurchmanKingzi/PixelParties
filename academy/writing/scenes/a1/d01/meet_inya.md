@@ -48,12 +48,12 @@ Inya trägt: kurze, scharfe Sätze, Stolz als Panzer, darunter blitzartig Jünge
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~4008 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~4103 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_inya` — 33-lounge-a.js:482 · ~1321 Wörter
 - `deck_inya` — 33-lounge-a.js:978 · ~304 Wörter
 - `post_inya` — 33-lounge-a.js:1033 · ~224 Wörter
 - `chat_inya` — 33-lounge-a.js:790 · ~1035 Wörter
-- `isle_inya` — 33-lounge-a.js:2967 · ~682 Wörter
+- `isle_inya` — 33-lounge-a.js:2966 · ~777 Wörter
 - `chal_inya` — 46-isle-challenge.js:231 · ~442 Wörter
 
 **Auslöser:**
@@ -240,7 +240,7 @@ Inya trägt: kurze, scharfe Sätze, Stolz als Panzer, darunter blitzartig Jünge
 - Rowan erfährt inya_dislike_1 („Being let win, or 'going easy'“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.duels["ferry_inya"] === "won" › wenn nicht inya_shut_out && … (`chal_inya`)
 - +chal_inya_no — wenn !!s.flags[P + "_done"] (`chal_inya`)
 
-**Figuren (Anzahl Redezeilen):** inya (156)
+**Figuren (Anzahl Redezeilen):** inya (160)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `inya_engaged` → Logik in 00-world.js

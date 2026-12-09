@@ -36,9 +36,9 @@ Turbulent und herzlich: drei sehr verschiedene Mitbewohnerinnen, die sich gegens
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~2114 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `row_b2` — 37-bridge.js:1948 · ~729 Wörter
-- `chat_row_b2` — 37-bridge.js:2072 · ~1385 Wörter
+**Code-Szenen** (2, zusammen ~2214 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `row_b2` — 37-bridge.js:1948 · ~826 Wörter
+- `chat_row_b2` — 37-bridge.js:2080 · ~1388 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
@@ -51,7 +51,9 @@ Turbulent und herzlich: drei sehr verschiedene Mitbewohnerinnen, die sich gegens
 - `supper_done` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
 - `trixie_ferry_belinda` ← `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [wenn nicht met_trixie]
 - `trixie_held_belinda` ← `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [wenn nicht chat_trixie_ferry_1 && chat_trixie_ferry_2 && chat_trixie_…]
+- Szene `ferry_freya` gesehen ← (Motor/Hülle oder nie gesetzt)
 - Szene `ferry_hedda` gesehen ← (Motor/Hülle oder nie gesetzt)
+- Szene `ferry_trixie` gesehen ← (Motor/Hülle oder nie gesetzt)
 - `freya_book_told` ← `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) [wenn nicht met_freya › Option „"Neither. I was wondering what the boo…]
 - `freya_said_wicked` ← `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) [wenn nicht met_freya]
 - `hedda_signed_bet` ← `meet_hedda` (Tag 1, „Heddas Petition auf dem Seitendeck“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht hedda_sausage_joke › w…]
@@ -85,8 +87,8 @@ Turbulent und herzlich: drei sehr verschiedene Mitbewohnerinnen, die sich gegens
   - „"And before ten?"“
   - „"I'll need a run-up for that."“
 - `chat_row_b2` Auswahl [wenn nicht chat_hedda_done && chat_freya_done && chat_trixie_done && !["hedda", "freya", …]
-  - „"Do you always lie on two chairs with a book on your face?"“ (nur wenn !chat_freya_1 && !b2_knew_freya) → Rowan erfährt freya_x_night_owl („She is no use to anybody before ten at night, and says she is 'wicked by ten'.“), freya_x_book_hide („She lies with a paperback over her face (a murder in her own language) and hears the whol…“); Affection freya +2 (Played al…
-  - „"A bench this morning, two chairs now. Has the book moved at all?"“ (nur wenn !chat_freya_1 && b2_knew_freya) → Rowan erfährt freya_x_night_owl („She is no use to anybody before ten at night, and says she is 'wicked by ten'.“), freya_x_book_hide („She lies with a paperback over her face (a murder in her own language) and hears the whol…“); Affection freya +2 (Played al…
+  - „"Do you always lie on two chairs with a book on your face?"“ (nur wenn !chat_freya_1 && !b2_ferry_freya) → Rowan erfährt freya_x_night_owl („She is no fun to anybody before ten at night, and says she is 'wicked by ten'.“), freya_x_book_hide („She lies with a paperback over her face (a murder in her own language) and hears the whol…“); Affection freya +2 (Played al…
+  - „"A bench this morning, two chairs now. Has the book moved at all?"“ (nur wenn !chat_freya_1 && b2_ferry_freya) → Rowan erfährt freya_x_night_owl („She is no fun to anybody before ten at night, and says she is 'wicked by ten'.“), freya_x_book_hide („She lies with a paperback over her face (a murder in her own language) and hears the whol…“); Affection freya +2 (Played al…
   - „"You said 'wicked by ten'. What does that mean, exactly?"“ (nur wenn !chat_freya_2 && freya_said_wicked) → Rowan erfährt freya_4 („She says what she likes about a person to their face, and what she would like to do about…“); +chat_freya_2
   - „Back to the porch.“
 - `chat_row_b2` Auswahl [wenn nicht chat_hedda_done && chat_freya_done && chat_trixie_done && !["hedda", "freya", …]
@@ -115,12 +117,14 @@ Turbulent und herzlich: drei sehr verschiedene Mitbewohnerinnen, die sich gegens
 - +b2_saw_petition — wenn !row_b2_seen › wenn !!(s.scenesDone && s.scenesDone["ferry_hedda"]) (`row_b2`)
 - +b2_knew_freya — wenn !row_b2_seen › wenn met_freya (`row_b2`)
 - +b2_knew_trixie — wenn !row_b2_seen › wenn met_trixie (`row_b2`)
+- +b2_ferry_freya — wenn !row_b2_seen › wenn !!(s.scenesDone && s.scenesDone["ferry_freya"]) (`row_b2`)
+- +b2_ferry_trixie — wenn !row_b2_seen › wenn !!(s.scenesDone && s.scenesDone["ferry_trixie"]) (`row_b2`)
 - Rowan erfährt hedda_3 („There are protest banners drying on the porch rail of her bungalow most days.“), hedda_x_dorm („She lives in Bungalow 2 in the Commons, with Freya and Trixie.“), freya_x_dorm („She lives in Bungalow 2 in the Commons, with Hedda and Trixie.“), trixie_x_dorm („She lives in Bungalow 2 in the Commons, with Freya and Hedda.“) — wenn !row_b2_seen (`row_b2`)
 - Rowan erfährt hedda_2 („She eats nothing from an animal and regards people who do as morally lost, at least until…“) — wenn !row_b2_seen (`row_b2`)
 - lernt hedda kennen (Hedda) — wenn !row_b2_seen (`row_b2`)
 - lernt freya kennen (Freya Nordlicht) — wenn !row_b2_seen › wenn !b2_knew_freya && !supper_done (`row_b2`)
-- Rowan erfährt freya_4 („She says what she likes about a person to their face, and what she would like to do about…“), freya_x_night_owl („She is no use to anybody before ten at night, and says she is 'wicked by ten'.“) — wenn !row_b2_seen › wenn !b2_knew_freya && !supper_done (`row_b2`)
-- Rowan erfährt freya_4 („She says what she likes about a person to their face, and what she would like to do about…“), freya_x_night_owl („She is no use to anybody before ten at night, and says she is 'wicked by ten'.“) — wenn !row_b2_seen › wenn !b2_knew_freya && supper_done (`row_b2`)
+- Rowan erfährt freya_4 („She says what she likes about a person to their face, and what she would like to do about…“), freya_x_night_owl („She is no fun to anybody before ten at night, and says she is 'wicked by ten'.“) — wenn !row_b2_seen › wenn !b2_knew_freya && !supper_done (`row_b2`)
+- Rowan erfährt freya_4 („She says what she likes about a person to their face, and what she would like to do about…“), freya_x_night_owl („She is no fun to anybody before ten at night, and says she is 'wicked by ten'.“) — wenn !row_b2_seen › wenn !b2_knew_freya && supper_done (`row_b2`)
 - freya erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) — wenn !row_b2_seen › wenn !b2_knew_freya && supper_done (`row_b2`)
 - lernt freya kennen (Freya Nordlicht) — wenn !row_b2_seen (`row_b2`)
 - +freya_said_wicked — wenn !row_b2_seen (`row_b2`)
@@ -132,7 +136,7 @@ Turbulent und herzlich: drei sehr verschiedene Mitbewohnerinnen, die sich gegens
 - $ferry_talked += 1 — wenn !row_b2_seen (`row_b2`)
 - +chat_row_b2_done — wenn chat_hedda_done && chat_freya_done && chat_trixie_done && !["hedda", "freya", "trixie"].some(id => CHAL_… (`chat_row_b2`)
 
-**Figuren (Anzahl Redezeilen):** hedda (42), freya (22), trixie (15)
+**Figuren (Anzahl Redezeilen):** hedda (43), freya (23), trixie (16)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `b2_saw_petition` → Logik in 46-isle-challenge.js

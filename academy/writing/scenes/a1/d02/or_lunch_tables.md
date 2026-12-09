@@ -54,11 +54,11 @@ Warm und komisch an den Commons-Tischen, höflich-reserviert am Tower. Jede Tisc
 ## Aus dem Code
 
 **Code-Szenen** (5, zusammen ~1165 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_lt_nathan` — 51-orientation-tours.js:939 · ~218 Wörter
-- `or_lt_bungalows` — 51-orientation-tours.js:955 · ~215 Wörter
-- `or_lt_b4` — 51-orientation-tours.js:969 · ~258 Wörter
-- `or_lt_rare` — 51-orientation-tours.js:985 · ~285 Wörter
-- `or_lt_tower` — 51-orientation-tours.js:1003 · ~189 Wörter
+- `or_lt_nathan` — 51-orientation-tours.js:940 · ~218 Wörter
+- `or_lt_bungalows` — 51-orientation-tours.js:956 · ~215 Wörter
+- `or_lt_b4` — 51-orientation-tours.js:970 · ~258 Wörter
+- `or_lt_rare` — 51-orientation-tours.js:986 · ~285 Wörter
+- `or_lt_tower` — 51-orientation-tours.js:1004 · ~189 Wörter
 
 **Auslöser:**
 - aufgerufen von `or_lunch` in `or_lunch` (Tag 2, „Orientierungsmittag in der Mess“)

@@ -41,7 +41,7 @@ scene("ferry_sunny", {
       ] }
     ] },
     { say: "rowan", text: "\"I'm Rowan, by the way. Rowan Vance.\"" },
-    { say: "sunny", alias: "Girl on the rail", text: "\"Sunny Aldane. Sports scholarship. I'm the lifeguard, as of — what — Monday. Everything on the island's going to fall in the water, and I'm the one who fishes it out. It's literally the job.\"" },
+    { say: "sunny", alias: "Girl on the rail", text: "\"Sunny Aldane. Sports scholarship. I'm the lifeguard, as of — what — tomorrow. Everything on the island's going to fall in the water, and I'm the one who fishes it out. It's literally the job.\"" },
     LEARN("sunny_1"),
     { when: (s)=>!!s.flags["follow_nathan"], ...WITNESS(["nathan", "baylee"], "sunny_1") },
     MET("sunny", "Sunny Aldane"),
@@ -327,8 +327,8 @@ scene("chat_sunny", {
         ] },
         { when: ABOARD, text: "She looks down the deck at the red head hanging over the stern rail, and for a moment the breeziness goes out of her face and something short and practical looks out instead." },
         { when: ASHORE, text: "For a moment the breeziness goes out of her face, and something short and practical looks out instead." },
-        { when: ABOARD, say: "sunny", text: "\"Tell you what, though. She's been measuring the drop off this stern all morning. With her eyes. I know that look; I've *had* that look. I'm not on shift till Monday and I can already tell who's going in after her.\"" },
-        { when: ASHORE, say: "sunny", text: "\"Tell you what, though. She spent the whole crossing measuring the drop off that stern. With her eyes. I know that look; I've *had* that look. I'm not on shift till Monday and I can already tell who's going in after her.\"" },
+        { when: ABOARD, say: "sunny", text: "\"Tell you what, though. She's been measuring the drop off this stern all morning. With her eyes. I know that look; I've *had* that look. I'm not on shift till tomorrow and I can already tell who's going in after her.\"" },
+        { when: ASHORE, say: "sunny", text: "\"Tell you what, though. She spent the whole crossing measuring the drop off that stern. With her eyes. I know that look; I've *had* that look. I'm not on shift till tomorrow and I can already tell who's going in after her.\"" },
         LEARN("freddie_x_eyes_the_drop", "sunny_x_watches_freddie"),
         { flag: "chat_sunny_4" },
         REL("sunny", "freddie"),
@@ -340,12 +340,12 @@ scene("chat_sunny", {
       ] },
       { text: "\"I'd better see the rest of the ship.\"", when: ABOARD, steps: [
         { say: "rowan", text: "\"I'd better see the rest of the ship.\"" },
-        { say: "sunny", text: "\"Go! See you on land! Don't fall in. I'm not on shift till Monday, so if you must, make it Monday.\"" },
+        { say: "sunny", text: "\"Go! See you on land! Don't fall in. I'm not on shift till tomorrow, so if you must, make it tomorrow.\"" },
         { end: true }
       ] },
       { text: "\"I'd better get going.\"", when: ASHORE, steps: [
         { say: "rowan", text: "\"I'd better get going.\"" },
-        { say: "sunny", text: "\"Go! Don't fall in anything. I'm not on shift till Monday, so if you must, make it Monday.\"" },
+        { say: "sunny", text: "\"Go! Don't fall in anything. I'm not on shift till tomorrow, so if you must, make it tomorrow.\"" },
         { end: true }
       ] }
     ] },
@@ -1510,13 +1510,13 @@ scene("chat_rafa", {
             LEARN("rafa_x_homesick")
           ] }
         ] },
-        { say: "rafa", text: "\"Aunty's place is in a port city a long way from here. I grew up over it — born somewhere else again, raised on the smell coming up through the floor. You learn what time it is by what's frying.\"" },
+        { say: "rafa", text: "\"Aunty's place is in an oil town, hot and flat, a long way from here. I grew up over it. Born in a port city across the ocean, raised on the smell coming up through the floor. You learn what time it is by what's frying.\"" },
         LEARN("rafa_6"),
         { say: "rowan", text: "\"What time is it now?\"" },
         { when: ABOARD, say: "rafa", text: "\"On this boat?\" He sniffs. \"Diesel and yesterday's cinnamon rolls. That is no time at all. That's why I had to do something.\"" },
         { when: ASHORE, say: "rafa", text: "\"Here?\" He sniffs. \"Onions, and somebody's rice. That is a proper time. On the boat it was diesel and yesterday's cinnamon rolls, which is no time at all. That's why I had to do something.\"" },
         { flag: "chat_rafa_2" },
-        NOTE("rafa", "Born far from here, raised over his aunt's restaurant in a big port city. Always chewing something, and knows what it is good for."),
+        NOTE("rafa", "Born in a port city across the ocean, raised over his aunt's restaurant in a hot, flat oil town. Always chewing something, and knows what it is good for."),
         { time: 3 }
       ] },
       { text: "\"Black jacket. Auxiliary. And you spent the crossing in a galley.\"", when: (s)=>!s.flags["chat_rafa_3"], steps: [
@@ -1594,7 +1594,7 @@ scene("isle_sunny", {
     { say: "sunny", alias: "Girl with a towel", text: "\"You're the Wildcard! Vance, from the roll call. Nice shoulders, by the way. That's a compliment, don't make it weird.\"" },
     TELL("sunny", "rowan_x_wildcard"),
     { say: "rowan", text: "\"Rowan. Thank you. I think.\"" },
-    { say: "sunny", alias: "Girl with a towel", text: "\"Sunny Aldane. Sports scholarship, lifeguard from Monday. If it falls in the water, I'm the one who fishes it out.\"" },
+    { say: "sunny", alias: "Girl with a towel", text: "\"Sunny Aldane. Sports scholarship, lifeguard from tomorrow. If it falls in the water, I'm the one who fishes it out.\"" },
     LEARN("sunny_1"),
     MET("sunny", "Sunny Aldane"),
     NOTE("sunny", "Lifeguard on a sports scholarship. Says what she thinks the moment she thinks it."),

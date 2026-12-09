@@ -3,7 +3,7 @@ id: stern_cage
 title: Der Gepäckkäfig am Heck
 day: 1
 time: 
-block: Fähre
+block: Fähre (Heck)
 strand: spine
 duty: optional
 covers: [stern_cage]
@@ -32,7 +32,7 @@ Leise Komik über die Anhänger, dann ein kurzer warmer, etwas wehmütiger Momen
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~143 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `stern_cage` — 12-12-ferry-stern-bridge.js:62 · ~143 Wörter
+- `stern_cage` — 12-12-ferry-stern-bridge.js:64 · ~143 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` → `stern_cage`

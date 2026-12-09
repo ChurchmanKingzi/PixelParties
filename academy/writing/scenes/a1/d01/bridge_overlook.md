@@ -3,7 +3,7 @@ id: bridge_overlook
 title: Von der Brückennock über das Schiff
 day: 1
 time: 
-block: Fähre
+block: Fähre (Brücke)
 strand: spine
 duty: optional
 covers: [bridge_overlook]
@@ -29,8 +29,8 @@ Ruhige Vogelperspektive, Figuren als Punkte; trockene Komik am Schluss.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~135 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bridge_overlook` — 12-12-ferry-stern-bridge.js:103 · ~135 Wörter
+**Code-Szenen** (1, zusammen ~139 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `bridge_overlook` — 12-12-ferry-stern-bridge.js:105 · ~139 Wörter
 
 **Auslöser:**
 - Platz `ferry_bridge` → `bridge_overlook`

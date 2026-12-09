@@ -3,7 +3,7 @@ id: bridge_plate
 title: Das Schild am Ruderhaus – Second Chance
 day: 1
 time: 
-block: Fähre
+block: Fähre (Brücke)
 strand: spine
 duty: optional
 covers: [bridge_plate]
@@ -30,7 +30,7 @@ Einzeilige Pointe mit Rowans trockenem Humor; das Motto klingt thematisch an (zw
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~40 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bridge_plate` — 12-12-ferry-stern-bridge.js:130 · ~40 Wörter
+- `bridge_plate` — 12-12-ferry-stern-bridge.js:133 · ~40 Wörter
 
 **Auslöser:**
 - Platz `ferry_bridge` → `bridge_plate`

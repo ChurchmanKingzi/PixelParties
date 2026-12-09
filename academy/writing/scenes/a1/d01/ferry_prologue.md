@@ -3,7 +3,7 @@ id: ferry_prologue
 title: Prolog auf dem Vordeck – Nathan und Baylee
 day: 1
 time: "08:00"
-block: Fähre
+block: Fähre (Deck)
 strand: spine
 duty: mandatory
 thread: wildcard
@@ -43,8 +43,8 @@ Ruhiger, sinnlicher Einstieg in zweiter Person mit leiser Selbstironie, dann bri
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1743 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_prologue` — 10-10-ferry-deck.js:3 · ~1743 Wörter
+**Code-Szenen** (1, zusammen ~1744 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_prologue` — 10-10-ferry-deck.js:3 · ~1744 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
@@ -70,7 +70,7 @@ Ruhiger, sinnlicher Einstieg in zweiter Person mit leiser Selbstironie, dann bri
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan erfährt nathan_1 („He says whatever he is thinking, at full volume, and is honestly surprised when it lands …“)
 - Rowan erfährt baylee_x_holds_small („He is the tallest first-year by a head and a half and holds his shoulders in so that peop…“)
-- Rowan erfährt nathan_deck („Plays War Room (War Counselors).“), nathan_x_dorm („He lives in Bungalow 7 in the Commons, with Baylee and Rowan.“), nathan_x_loves_gray („He has decided gray is the best color because it goes with everything.“)
+- Rowan erfährt nathan_deck („Plays War Room (War Counselors).“), nathan_x_loves_gray („He has decided gray is the best color because it goes with everything.“)
 - +met_nathan
 - +deck_known_nathan
 - Rowan erfährt baylee_x_dorm („He lives in Bungalow 7 in the Commons, with Nathan and Rowan.“)

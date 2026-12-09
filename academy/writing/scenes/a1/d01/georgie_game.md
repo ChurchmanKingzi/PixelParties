@@ -3,7 +3,7 @@ id: georgie_game
 title: Fährspiel gegen Georgie
 day: 1
 time: 
-block: Fähre
+block: Fähre (Deck)
 strand: character
 duty: skippable
 thread: pippa-georgie
@@ -34,7 +34,7 @@ Konzentriert und still; Georgie wechselt von zaghaft zu klar und bestimmt, Rowan
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~282 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `georgie_game` — 33a-pippa-georgie.js:380 · ~282 Wörter
+- `georgie_game` — 33a-pippa-georgie.js:379 · ~282 Wörter
 
 **Auslöser:**
 - aufgerufen von `ferry_pippa` in `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)

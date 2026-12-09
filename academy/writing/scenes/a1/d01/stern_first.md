@@ -3,7 +3,7 @@ id: stern_first
 title: Erster Gang zum Achterdeck
 day: 1
 time: 
-block: Fähre
+block: Fähre (Heck)
 strand: spine
 duty: optional
 covers: [stern_first]

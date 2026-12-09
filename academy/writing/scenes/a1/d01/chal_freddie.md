@@ -3,7 +3,7 @@ id: chal_freddie
 title: Duell mit Freddie im Flachwasser
 day: 1
 time: "11:00"
-block: Commons
+block: Insel (Commons)
 strand: character
 duty: optional
 covers: [chal_freddie]

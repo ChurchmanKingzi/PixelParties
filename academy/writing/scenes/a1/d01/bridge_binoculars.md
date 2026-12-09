@@ -3,7 +3,7 @@ id: bridge_binoculars
 title: Durchs Fernglas – sieben Dächer
 day: 1
 time: 
-block: Fähre
+block: Fähre (Brücke)
 strand: spine
 duty: optional
 covers: [bridge_binoculars]
@@ -31,7 +31,7 @@ Staunend-genau, mit Rowans leiser Selbstironie über den Nachrücker-Platz.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~93 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bridge_binoculars` — 12-12-ferry-stern-bridge.js:159 · ~93 Wörter
+- `bridge_binoculars` — 12-12-ferry-stern-bridge.js:162 · ~93 Wörter
 
 **Auslöser:**
 - Platz `ferry_bridge` → `bridge_binoculars`

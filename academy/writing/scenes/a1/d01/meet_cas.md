@@ -40,7 +40,7 @@ Sanfte Sportreporter-Komik in voller Baritonlage, im Wechsel mit kurzen, langsam
 **Code-Szenen** (4, zusammen ~2491 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_cas` — 35-stern-a.js:1387 · ~931 Wörter
 - `chat_cas` — 35-stern-a.js:1509 · ~844 Wörter
-- `isle_cas` — 35-stern-a.js:1832 · ~501 Wörter
+- `isle_cas` — 35-stern-a.js:1828 · ~501 Wörter
 - `chal_cas` — 46-isle-challenge.js:503 · ~215 Wörter
 
 **Auslöser:**
@@ -120,7 +120,7 @@ Sanfte Sportreporter-Komik in voller Baritonlage, im Wechsel mit kurzen, langsam
   - „"Room 103, you said. Who are you sharing with?"“ (nur wenn !chat_cas_3 && ABOARD(s)) → Rowan erfährt cas_x_roommate_rafa („His roommate is Rafa Okonjo.“); +chat_cas_3; Notiz cas: „Shares Rare Hall 103 with an R. Okonjo, and hopes he is somebody who does not mind noise.“
   - „"I'll let you get back on air."“
 - `isle_cas` Auswahl [wenn nicht isle_cas_done]
-  - „"And he doesn't mind? The describing?"“ → Rowan erfährt cas_7 („Without the commentary voice he speaks slowly and carefully, and it costs him something.“); Haltung cas→rafa +1 (Said he did not mind the commentary); Affection cas +2 (Asked how it really went); Notiz cas: „Asked his room-mate, without …
+  - „"And he doesn't mind? The describing?"“ → Rowan erfährt cas_7 („Without the commentary voice he speaks slowly and carefully, and it costs him something.“); Haltung cas→rafa +1 (Said he did not mind the commentary); Affection cas +2 (Asked how it really went); Notiz cas: „Asked his roommate, without t…
   - „"Do you ever have to play one instead of calling it?"“ → Rowan erfährt cas_x_dreads_quiet_duel („He had to play his placement duel without the microphone and dreaded the quiet.“); Affection cas +2 (Booked the replay); +isle_cas_booked; Notiz cas: „Has to play his placement duel without the microphone, and is not lo…
   - „"What's the line on the Wildcard?"“ → Affection cas +1 (Asked for his call)
 - `isle_cas` Auswahl [wenn nicht isle_cas_done › wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_"…]

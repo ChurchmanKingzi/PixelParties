@@ -3,7 +3,7 @@ id: deck_collars
 title: Kragen zählen auf dem Vordeck
 day: 1
 time: 
-block: Fähre
+block: Fähre (Deck)
 strand: spine
 duty: optional
 covers: [deck_collars]
@@ -32,7 +32,7 @@ Beobachtend, leicht soziologisch-ironisch („Rank, printed on every shoulder“
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~161 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `deck_collars` — 10-10-ferry-deck.js:407 · ~161 Wörter
+- `deck_collars` — 10-10-ferry-deck.js:408 · ~161 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` → `deck_collars`

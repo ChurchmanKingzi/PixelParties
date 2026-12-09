@@ -39,12 +39,12 @@ Zart, komisch und rührend; Mikoto in Gedankenstrichen, Entschuldigungen und unt
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~4147 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_mikoto` — 32-deck-b.js:52 · ~1270 Wörter
+**Code-Szenen** (6, zusammen ~4176 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_mikoto` — 32-deck-b.js:52 · ~1269 Wörter
 - `deck_mikoto` — 32-deck-b.js:456 · ~250 Wörter
 - `post_mikoto` — 32-deck-b.js:495 · ~420 Wörter
 - `chat_mikoto` — 32-deck-b.js:224 · ~1351 Wörter
-- `isle_mikoto` — 32-deck-b.js:1361 · ~665 Wörter
+- `isle_mikoto` — 32-deck-b.js:1361 · ~695 Wörter
 - `chal_mikoto` — 46-isle-challenge.js:561 · ~191 Wörter
 
 **Auslöser:**
@@ -204,7 +204,7 @@ Zart, komisch und rührend; Mikoto in Gedankenstrichen, Entschuldigungen und unt
 - +chal_mikoto_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_mikoto`)
 - +chal_mikoto_no — wenn !!s.flags[P + "_done"] (`chal_mikoto`)
 
-**Figuren (Anzahl Redezeilen):** mikoto (140), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** mikoto (141), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)

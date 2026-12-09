@@ -3,7 +3,7 @@ id: bridge_chart
 title: Die Seekarte auf dem Kartentisch
 day: 1
 time: 
-block: Fähre
+block: Fähre (Brücke)
 strand: spine
 duty: optional
 covers: [bridge_chart]
@@ -31,7 +31,7 @@ Kurze, verschmitzte Entdeckungsszene; die Warnung „DO NOT“ wird beiläufig, 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~95 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bridge_chart` — 12-12-ferry-stern-bridge.js:141 · ~95 Wörter
+- `bridge_chart` — 12-12-ferry-stern-bridge.js:144 · ~95 Wörter
 
 **Auslöser:**
 - Platz `ferry_bridge` → `bridge_chart`

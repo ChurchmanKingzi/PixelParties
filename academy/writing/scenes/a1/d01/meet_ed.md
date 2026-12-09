@@ -40,12 +40,12 @@ Am Bug hängt ein Junge mit Cowboyhut an einer Hand über dem Meer und will in d
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3594 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_ed` — 31-deck-a.js:787 · ~1108 Wörter
-- `deck_ed` — 31-deck-a.js:1118 · ~255 Wörter
-- `post_ed` — 31-deck-a.js:1151 · ~365 Wörter
-- `chat_ed` — 31-deck-a.js:952 · ~1039 Wörter
-- `isle_ed` — 31-deck-a.js:1581 · ~615 Wörter
+**Code-Szenen** (6, zusammen ~3593 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_ed` — 31-deck-a.js:788 · ~1108 Wörter
+- `deck_ed` — 31-deck-a.js:1119 · ~255 Wörter
+- `post_ed` — 31-deck-a.js:1152 · ~365 Wörter
+- `chat_ed` — 31-deck-a.js:953 · ~1038 Wörter
+- `isle_ed` — 31-deck-a.js:1583 · ~615 Wörter
 - `chal_ed` — 46-isle-challenge.js:320 · ~212 Wörter
 
 **Auslöser:**

@@ -96,7 +96,7 @@ Erschöpfte Bilanz, leicht feierlich; die Danach-Szenen schon gelöst.
 - Rowan erfährt nathan_x_placement („He beat Hedda and Pippa in the placements and finished 2–1 or 3–0, depending on his last …“) — wenn Y3(s) === "nathan" (`pl3_opp`)
 - Rowan erfährt rana_x_placement („In the placements she lost to Inya and beat Tomi; her record turned on her first game, ag…“), rana_habit („a muttered 'whatever' to close a subject she cares about“) — wenn s.duels["placement_rana"] === "won" (`pl3_rana`)
 - Rowan erfährt rana_x_placement („In the placements she lost to Inya and beat Tomi; her record turned on her first game, ag…“), rana_habit („a muttered 'whatever' to close a subject she cares about“) — wenn !R1W(s) (`pl3_rana`)
-- Rowan erfährt tomi_x_placement („He went 0–3 in the placements.“), tomi_deck („Plays Free Port.“) (`pl3_tomi`)
+- Rowan erfährt tomi_x_placement („He went 0–3 in the placements.“), tomi_deck („Keeps no deck of his own; plays a borrowed Free Port deck.“) (`pl3_tomi`)
 - Rowan erfährt junho_x_rooms_with_teobalt („He shares a room in Rare Hall with Teobalt Fullington.“), tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) (`pl3_tomi`)
 - Rowan erfährt nathan_x_placement („He beat Hedda and Pippa in the placements and finished 2–1 or 3–0, depending on his last …“), inya_x_placement („She went 3–0 in the placements.“) — wenn nicht Y3(s) === "nathan" (`pl3_nathan`)
 - Rowan erfährt baylee_x_yup („He answers most things with a single 'yup'.“) — wenn nicht Y3(s) === "nathan" (`pl3_nathan`)

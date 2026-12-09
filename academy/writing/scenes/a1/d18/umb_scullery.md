@@ -47,8 +47,8 @@ Atemlose, aber ruhige Einbruchsszene; das Haus als angehaltene Zeit, nicht als G
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1801 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_scullery` — 58-arc1-inside.js:374 · ~1801 Wörter
+**Code-Szenen** (1, zusammen ~1798 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_scullery` — 58-arc1-inside.js:374 · ~1798 Wörter
 
 **Auslöser:**
 - Ereignis `umb_sc_go` → `umb_scullery` 22:00–23:20, wiederholbar

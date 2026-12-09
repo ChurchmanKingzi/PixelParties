@@ -493,12 +493,12 @@ scene("ferry_noor", {
         { say: "noor", alias: "Girl with a rulebook", text: "\"So I returned to something that does.\" She lifts the book half an inch: a heavy, official, very worn blue. \"The Academy Charter. Nine articles, with the Handbook bound in.\"" }
       ] }
     ] },
-    { say: "noor", alias: "Girl with a rulebook", text: "\"I am on article seven, for the third time. It is the one about conflicts.\"" },
+    { say: "noor", alias: "Girl with a rulebook", text: "\"I am on article seven, for the third time. It is the one about debts.\"" },
     LEARN("noor_x_reads_charter"),
     { choice: [
       { text: "\"Three times. Is it that hard, or that good?\"", steps: [
         { say: "rowan", text: "\"Three times. Is it that hard, or that good?\"" },
-        { say: "noor", alias: "Girl with a rulebook", text: "\"It is that short. Four sentences. Each of them can be read two ways, and I should like to know which way before somebody else decides it for me.\"" },
+        { say: "noor", alias: "Girl with a rulebook", text: "\"It is that short. Two sentences. Each of them can be read two ways, and I should like to know which way before somebody else decides it for me.\"" },
         { say: "rowan", text: "\"And which way is it?\"" },
         { say: "noor", alias: "Girl with a rulebook", text: "\"I shall tell you after the fourth reading.\" A very faint, very dry smile. \"I find that it repays attention.\"" }
       ] },
@@ -525,7 +525,7 @@ scene("ferry_noor", {
     { when: (s)=>!!s.flags["follow_nathan"] && !!s.flags["follow_baylee"], say: "baylee", text: "\"She's read it.\"" },
     { when: (s)=>!!s.flags["follow_nathan"] && !!s.flags["follow_baylee"], ...WITNESS(["baylee"], "noor_x_reads_charter") },
     { add: { ferry_talked: 1 } },
-    NOTE("noor", "Reads the Academy Charter for pleasure. On article seven, the one about conflicts, for the third time."),
+    NOTE("noor", "Reads the Academy Charter for pleasure. On article seven, the one about debts, for the third time."),
     { when: (s)=>!!s.flags["ship_knows_wildcard"], say: "noor", text: "\"And you are the entrant in ink. I read the list twice. It was nicely typed, apart from you.\" A pause. \"I believe it is considered rude to mention it. I find that I cannot help myself.\"" },
     { when: (s)=>!!s.flags["ship_knows_wildcard"], ...TELL("noor", "rowan_x_wildcard") },
     { when: (s)=>!(s.flags["rowan_singled_out"] && !s.flags["table_resolved"]), jump: "quiet" },
@@ -1908,9 +1908,10 @@ scene("isle_magnus", {
     { say: "magnus", text: "\"I had a speech prepared for the ferry. You did not come past. I have decided not to give it on a lawn.\"" },
     { jump: "beat" },
     { label: "known" },
-    { say: "magnus", text: "\"Vance.\" The thumb comes down on something. \"Dome three averages fourteen minutes. Dome one, nine. I am drawn for three.\"" },
+    { say: "magnus", text: "\"Vance.\" The thumb comes down on something. \"Dome two averages fourteen minutes. Dome one, nine. I am drawn for two.\"" },
     { when: (s)=>!!s.flags["magnus_knows_no_table"] && !s.flags["placement_done"], say: "magnus", text: "\"Your first real table is in one of those. I should like it on record that I was told before anyone.\"" },
     { when: (s)=>!!s.flags["beat_magnus"], say: "magnus", text: "\"The ferry did not count. This counts. I mention it for completeness.\"" },
+    { when: (s)=>!!s.flags["magnus_ranked_owed"], say: "magnus", text: "\"And the ranked game. First week. I have not forgotten; I have scheduled it.\"" },
     { label: "beat" },
     { say: "magnus", text: "\"Have you stood under the board on the Quad? A hundred and six names, on flaps, upper years only. When a rank changes, it *clatters*. Online it only blinks.\"" },
     { say: "magnus", text: "\"Tomorrow morning they put the rest of us up. A hundred and forty-four. I stood under it for twenty minutes. I should like to be the reason it makes that noise.\"" },
@@ -1937,13 +1938,6 @@ scene("isle_magnus", {
         AFF("magnus", 2, "Saw it and stayed"),
         NOTE("magnus", "Was nervous before his placement duel, and logged it.")
       ] },
-      { text: "\"I've had mine already.\"", when: (s)=>!!s.flags["placement_done"], steps: [
-        { say: "rowan", text: "\"I've had mine already.\"" },
-        { when: (s)=>!!s.flags["placement_won"], say: "magnus", text: "\"I know. I logged the door. You came out and did not look pleased. Nobody who wins looks like that. You will explain it to me some time.\"" },
-        { when: (s)=>!s.flags["placement_won"], say: "magnus", text: "\"I know. I logged the door. I did not log the result. I looked at it. I did not log it.\"" },
-        TELL("magnus", "rowan_x_placement_record"),
-        AFF("magnus", 1, "Told him himself")
-      ] },
     ] },
     { flag: "isle_magnus_done" },
     { time: 5 },
@@ -1961,7 +1955,7 @@ scene("isle_magnus", {
     ] },
     { end: true },
     { label: "again" },
-    { say: "magnus", text: "\"Dome three is now averaging thirteen. That is everything I have.\"" },
+    { say: "magnus", text: "\"Dome two is now averaging thirteen. That is everything I have.\"" },
     { when: (s)=>(!s.flags["chat_magnus_done"]) || CHAL_OPEN("magnus")(s), choice: [
       { text: "\"Then spare me a question while the doors are shut.\"", when: (s)=>!s.flags["chat_magnus_done"], steps: [
         { say: "rowan", text: "\"Then spare me a question while the doors are shut.\"" },
@@ -2011,7 +2005,7 @@ scene("isle_noor", {
         { say: "noor", text: "\"I went and looked.\" She turns a page that did not need turning. \"I am aware of what that makes me.\"" },
         AFF("noor", 1, "Followed the argument")
       ] },
-      { text: "\"Did you hear about the boy who cried in Dome one? Everybody's talking about it.\"", steps: [
+      { text: "\"Did you hear about the boy who cried in Dome one? Everybody's talking about it.\"", when: (s)=>!!s.flags["placement_done"], steps: [
         { say: "rowan", text: "\"Did you hear about the boy who cried in Dome one? Everybody's talking about it.\"" },
         { say: "noor", text: "\"I heard the ruling.\"" },
         { text: "She marks her place without looking up." },
@@ -2085,6 +2079,7 @@ scene("isle_livvie", {
     { label: "known" },
     { say: "livvie", text: "\"Rowan.\" She moves the folded jacket an inch, which makes room on the step. \"I've had to redo the whole week.\"" },
     { when: (s)=>!!s.flags["livvie_fed"], say: "livvie", text: "\"We're square for the roll, by the way. I checked the column. You're allowed to sit down without it costing anything.\"" },
+    { when: (s)=>!!s.flags["flag_livvie_played"], say: "livvie", text: "\"You're still in the column from the boat. Ten a side, settled. I checked it twice.\"" },
     { label: "beat" },
     { say: "livvie", text: "\"The breakfast in bungalow one's *free*. And the supper. I asked the lady what the catch was, and she gave me a second plate and told me to sit.\"" },
     { say: "livvie", text: "\"I'd worked a week out at ninety coins. It's seventy. I've been twenty a week wrong since March. I've never been so pleased to be wrong, and I don't like it; I keep adding it up again in case it stops.\"" },

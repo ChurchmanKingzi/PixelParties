@@ -3,7 +3,7 @@ id: bridge_list
 title: Die Passagierliste am Ruderhaus
 day: 1
 time: 
-block: Fähre
+block: Fähre (Brücke)
 strand: spine
 duty: optional
 thread: wildcard
@@ -33,7 +33,7 @@ Kurz, leicht beklemmend: Rowan sieht seinen Namen als Fremdkörper auf der Liste
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~161 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bridge_list` — 12-12-ferry-stern-bridge.js:179 · ~161 Wörter
+- `bridge_list` — 12-12-ferry-stern-bridge.js:182 · ~161 Wörter
 
 **Auslöser:**
 - Platz `ferry_bridge` → `bridge_list`

@@ -41,13 +41,13 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~2299 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_baylee` — 31-deck-a.js:359 · ~881 Wörter
+**Code-Szenen** (7, zusammen ~2295 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_baylee` — 31-deck-a.js:359 · ~880 Wörter
 - `bungalow_baylee` — 46-isle-challenge.js:781 · ~115 Wörter
-- `deck_baylee` — 31-deck-a.js:685 · ~58 Wörter
-- `mutter_baylee` — 31-deck-a.js:713 · ~105 Wörter
-- `post_baylee` — 31-deck-a.js:730 · ~332 Wörter
-- `chat_baylee` — 31-deck-a.js:525 · ~681 Wörter
+- `deck_baylee` — 31-deck-a.js:686 · ~58 Wörter
+- `mutter_baylee` — 31-deck-a.js:714 · ~105 Wörter
+- `post_baylee` — 31-deck-a.js:731 · ~332 Wörter
+- `chat_baylee` — 31-deck-a.js:526 · ~678 Wörter
 - `chal_baylee` — 46-isle-challenge.js:837 · ~127 Wörter
 
 **Auslöser:**

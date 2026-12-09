@@ -41,7 +41,7 @@ Präzise, freundlich-sachliche Komik aus Jun-hos technischer Sprache für Gefüh
 **Code-Szenen** (4, zusammen ~2542 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_junho` — 34-lounge-b.js:1318 · ~855 Wörter
 - `chat_junho` — 34-lounge-b.js:1436 · ~919 Wörter
-- `isle_junho` — 34-lounge-b.js:2160 · ~611 Wörter
+- `isle_junho` — 34-lounge-b.js:2155 · ~611 Wörter
 - `chal_junho` — 46-isle-challenge.js:473 · ~157 Wörter
 
 **Auslöser:**

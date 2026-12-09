@@ -45,7 +45,7 @@ Trocken, gemessen, juristisch präzise; feine Ironie („Otherwise the gulls wou
 - `deck_noor` — 34-lounge-b.js:810 · ~237 Wörter
 - `post_noor` — 34-lounge-b.js:845 · ~255 Wörter
 - `chat_noor` — 34-lounge-b.js:625 · ~1123 Wörter
-- `isle_noor` — 34-lounge-b.js:1980 · ~595 Wörter
+- `isle_noor` — 34-lounge-b.js:1974 · ~595 Wörter
 - `chal_noor` — 46-isle-challenge.js:458 · ~162 Wörter
 
 **Auslöser:**
@@ -78,6 +78,7 @@ Trocken, gemessen, juristisch präzise; feine Ironie („Otherwise the gulls wou
 - `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
 - `table_resolved` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +3
 - `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]
+- `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 
 **Entscheidungen des Spielers:**
 - `ferry_noor` Auswahl [wenn nicht met_noor]
@@ -144,7 +145,7 @@ Trocken, gemessen, juristisch präzise; feine Ironie („Otherwise the gulls wou
   - „"I'll leave you to article seven."“
 - `isle_noor` Auswahl [wenn nicht isle_noor_done]
   - „"So the Chancellor got her own Charter wrong?"“ → Affection noor +1 (Followed the argument)
-  - „"Did you hear about the boy who cried in Dome one? Everybody's talking about it."“ → Rowan erfährt noor_dislike_6 („Gossip“)
+  - „"Did you hear about the boy who cried in Dome one? Everybody's talking about it."“ (nur wenn placement_done) → Rowan erfährt noor_dislike_6 („Gossip“)
   - „"What are the two exceptions?"“ → Affection noor +2 (Agreed to check her); +noor_article_seven_homework
   - „"Will you tell her?"“
 - `isle_noor` Auswahl [wenn nicht isle_noor_done]
@@ -164,7 +165,7 @@ Trocken, gemessen, juristisch präzise; feine Ironie („Otherwise the gulls wou
 - nathan bezeugen noor_x_reads_charter („She reads the Academy Charter for pleasure, one article at a time, se…“) — wenn nicht met_noor › wenn follow_nathan (`ferry_noor`)
 - baylee bezeugen noor_x_reads_charter („She reads the Academy Charter for pleasure, one article at a time, se…“) — wenn nicht met_noor › wenn follow_nathan && follow_baylee (`ferry_noor`)
 - $ferry_talked += 1 — wenn nicht met_noor (`ferry_noor`)
-- Notiz noor: „Reads the Academy Charter for pleasure. On article seven, the one about conflicts, for th…“ — wenn nicht met_noor (`ferry_noor`)
+- Notiz noor: „Reads the Academy Charter for pleasure. On article seven, the one about debts, for the th…“ — wenn nicht met_noor (`ferry_noor`)
 - noor erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn nicht met_noor › wenn ship_knows_wildcard (`ferry_noor`)
 - Rowan erfährt noor_5 („Her deck counts down to a fixed turn, and she always tells her opponent the number.“) (`deck_noor`)
 - kennt Deck von noor (`deck_noor`)

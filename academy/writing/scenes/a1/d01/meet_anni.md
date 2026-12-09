@@ -40,10 +40,10 @@ Trockene, präzise Komik aus Annis Ernst; kurze Sätze wie Protokolleinträge, d
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2926 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_anni` — 33-lounge-a.js:1477 · ~1250 Wörter
-- `chat_anni` — 33-lounge-a.js:1630 · ~1065 Wörter
-- `isle_anni` — 33-lounge-a.js:2906 · ~533 Wörter
+**Code-Szenen** (4, zusammen ~2934 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_anni` — 33-lounge-a.js:1479 · ~1258 Wörter
+- `chat_anni` — 33-lounge-a.js:1632 · ~1065 Wörter
+- `isle_anni` — 33-lounge-a.js:2905 · ~533 Wörter
 - `chal_anni` — 46-isle-challenge.js:718 · ~78 Wörter
 
 **Auslöser:**

@@ -44,11 +44,11 @@ Schnelle Händler-Patter, warm und komisch, mit kurzen Momenten, in denen das Gr
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~3824 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_tomi` — 33-lounge-a.js:1059 · ~1869 Wörter
-- `deck_tomi` — 33-lounge-a.js:1443 · ~204 Wörter
-- `chat_tomi` — 33-lounge-a.js:1291 · ~1052 Wörter
-- `isle_tomi` — 33-lounge-a.js:3048 · ~605 Wörter
+**Code-Szenen** (5, zusammen ~3896 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_tomi` — 33-lounge-a.js:1059 · ~1913 Wörter
+- `deck_tomi` — 33-lounge-a.js:1445 · ~232 Wörter
+- `chat_tomi` — 33-lounge-a.js:1293 · ~1052 Wörter
+- `isle_tomi` — 33-lounge-a.js:3051 · ~605 Wörter
 - `chal_tomi` — 46-isle-challenge.js:309 · ~94 Wörter
 
 **Auslöser:**
@@ -202,13 +202,13 @@ Schnelle Händler-Patter, warm und komisch, mit kurzen Momenten, in denen das Gr
 - Rowan erfährt ed_2 („There is a hand-drawn map over his bunk with red crosses on everything marked DANGER, and…“), viktor_1 („He is almost never in bungalow 5; his bed is made and unslept in, with a rope coiled on i…“), tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“) — wenn nicht isle_tomi_done (`isle_tomi`)
 - Notiz tomi: „Trades from the step of bungalow 5, and has opened a book on which limb his roommate brea…“ — wenn nicht isle_tomi_done (`isle_tomi`)
 - +isle_tomi_done — wenn nicht isle_tomi_done (`isle_tomi`)
-- Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“), tomi_deck („Plays Free Port.“) — wenn nicht !!s.flags[P + "_done"] (`chal_tomi`)
+- Rowan erfährt tomi_2 („He takes bets on everything from the Freshman Cup to what Mama Odalys cooks on Friday.“), tomi_deck („Keeps no deck of his own; plays a borrowed Free Port deck.“) — wenn nicht !!s.flags[P + "_done"] (`chal_tomi`)
 - tomi erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn nicht !!s.flags[P + "_done"] (`chal_tomi`)
 - Notiz tomi: „Doesn't play cards himself: he holds the book, and says you can't do both.“ — wenn nicht !!s.flags[P + "_done"] (`chal_tomi`)
 - +chal_tomi_no — wenn nicht !!s.flags[P + "_done"] (`chal_tomi`)
 - +chal_tomi_no — wenn !!s.flags[P + "_done"] (`chal_tomi`)
 
-**Figuren (Anzahl Redezeilen):** tomi (123), livvie (4), anni (1), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** tomi (125), livvie (4), anni (1), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `tomi_anni_odds` → `meet_anni` (Tag 1, „Anni und das rote Register“)

@@ -41,13 +41,13 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~3642 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (7, zusammen ~3658 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_livvie` — 34-lounge-b.js:887 · ~1101 Wörter
 - `deck_livvie` — 34-lounge-b.js:1261 · ~52 Wörter
 - `mutter_livvie` — 34-lounge-b.js:1272 · ~108 Wörter
 - `post_livvie` — 34-lounge-b.js:1286 · ~190 Wörter
 - `chat_livvie` — 34-lounge-b.js:1054 · ~1232 Wörter
-- `isle_livvie` — 34-lounge-b.js:2070 · ~554 Wörter
+- `isle_livvie` — 34-lounge-b.js:2064 · ~570 Wörter
 - `chal_livvie` — 46-isle-challenge.js:262 · ~405 Wörter
 
 **Auslöser:**
@@ -207,7 +207,7 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
 - +chal_livvie_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_livvie`)
 - +chal_livvie_no — wenn !!s.flags[P + "_done"] (`chal_livvie`)
 
-**Figuren (Anzahl Redezeilen):** livvie (129), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** livvie (130), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)

@@ -41,8 +41,8 @@ Der einzige leise unheimliche Ton des Rundgangs: eine verbarrikadierte Kuriosit�
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~694 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_umbra` — 51-orientation-tours.js:620 · ~694 Wörter
+**Code-Szenen** (1, zusammen ~691 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `or_umbra` — 51-orientation-tours.js:620 · ~691 Wörter
 
 **Auslöser:**
 - aufgerufen von `or_s_fountain` in `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“)

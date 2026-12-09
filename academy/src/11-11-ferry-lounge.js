@@ -126,11 +126,11 @@ scene("lounge_galley", {
     { flag: "had_roll" },
     { jump: "choiceend_1" },
     { label: "opt_4" },
-    { text: "Eight Smug Coins' worth of will power. You move off." },
+    { text: "Five Smug Coins' worth of willpower. You move off." },
     { jump: "choiceend_1" },
     { label: "choiceend_1" },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_6" },
-    { say: "nathan", text: "\"A ROLL! Rowan, do you have three coins? I have… a button.\"", mood: "happy" },
+    { say: "nathan", text: "\"A ROLL! Rowan, do you have three coins? Mine are in my trunk, and my trunk is in the hold. I have… a button.\"", mood: "happy" },
     LEARN("nathan_like_2", "nathan_x_no_coins"),
     { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_8" },
     { say: "baylee", text: "\"No.\"" },
@@ -356,7 +356,7 @@ scene("table_settle", {
       text: "A silence. He looks at the new table. At Noor, standing beside it with her rulebook open to a marked page. At the crowd, who are starting, slowly, to look at the new table too."
     },
     { text: "The room has two centers. His is no longer the only one." },
-    { say: "noor", text: "\"To be precise, a winner who declines every challenger has not defended the seat.\"" },
+    { say: "noor", text: "\"A winner who declines every challenger has not defended the seat.\"" },
     LEARN("noor_1"),
     FEEL("gideon", "noor", -1, "She ruled against him in front of the whole lounge."),
     { say: "gideon", text: "\"No luggage.\"" },
@@ -380,7 +380,7 @@ scene("table_settle", {
     { text: "Gideon puts down two coins without looking at her, one for himself and one for Inya. Inya takes hers back off the felt and puts down her own. The girl writes both names at the top of the page, alphabetically." },
     LEARN("livvie_12"),
     {
-      text: "The game takes twenty minutes, and it is, by all accounts, quite good. Inya waits him out for six turns, and he finally attacks first, and she loses by the width of a single rabbit. She shakes his hand afterwards and says \"Rematch\" and he says \"I should be delighted.\""
+      text: "The game takes twenty minutes, and it is, by all accounts, quite good. Inya waits him out for six turns. On the seventh she blinks and swings first, and he takes the counter, and she loses by the width of a single rabbit. She shakes his hand afterwards and says \"Rematch\" and he says \"I should be delighted.\""
     },
     LEARN("inya_deck", "inya_like_1"),
     FEEL("inya", "gideon", 1, "He finally played her and agreed to a rematch."),
@@ -458,7 +458,7 @@ scene("inya_rematch", {
       onLose: [
         { say: "inya", text: "\"HA.\"" },
         { text: "She slaps the table. Then, remembering herself:" },
-        { say: "inya", text: "\"Good game. Accurate. Your storm was wrong for my bunnies and I told you so.\"" },
+        { say: "inya", text: "\"Good game. Accurate. Your storm was wrong for my bunnies. I could have told you so.\"" },
         { say: "inya", text: "\"I'll take the rolls. Six Smug Coins. You said.\"" },
         {
           add: { aff_inya: 4 }
@@ -509,7 +509,12 @@ scene("table_payout", {
     { coins: 10 },
     { show: "tomi" },
     {
+      when: (s)=>!s.flags["ferry_table_settled"],
       text: "Tomi finds you afterwards and presses your ten Smug Coins back into your hand. \"No result, no money. All bets void.\""
+    },
+    {
+      when: (s)=>!!s.flags["ferry_table_settled"],
+      text: "Tomi finds you afterwards and presses your ten Smug Coins back into your hand. \"Not the game I wrote. No luggage, no stake, so no book. All bets void.\""
     },
     LEARN("tomi_2"),
     { jump: "end_1" },

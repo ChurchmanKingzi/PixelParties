@@ -38,7 +38,7 @@ Kurz und drängend: Inya als kleine, wütende Naturgewalt, der die Ideen ausgega
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~378 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `inya_finds_rowan` — 33-lounge-a.js:2589 · ~378 Wörter
+- `inya_finds_rowan` — 33-lounge-a.js:2591 · ~378 Wörter
 
 **Auslöser:**
 - Ereignis `inya_finds_rowan` → `inya_finds_rowan`, Tag 1 09:30

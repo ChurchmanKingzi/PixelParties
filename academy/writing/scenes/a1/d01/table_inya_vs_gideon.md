@@ -37,7 +37,7 @@ Rowan als Zuschauer mit Herzklopfen; langsame, zählende Prosa (Zug drei, vier, 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~419 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `table_inya_vs_gideon` — 33-lounge-a.js:2070 · ~419 Wörter
+- `table_inya_vs_gideon` — 33-lounge-a.js:2072 · ~419 Wörter
 
 **Auslöser:**
 - aufgerufen von `table_vouch` in `table_vouch` (Tag 1, „Rowan bürgt für Inya“)

@@ -3,7 +3,7 @@ id: row_mama
 title: Gespräch mit Mama Odalys am Herd
 day: 1
 time: "11:30"
-block: Commons
+block: Insel (Commons)
 strand: character
 duty: optional
 covers: [row_mama]

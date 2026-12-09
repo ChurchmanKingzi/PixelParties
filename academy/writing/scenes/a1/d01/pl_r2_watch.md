@@ -109,7 +109,7 @@ Wie Pause 1.
 - +plw2_inya-rana — wenn nicht !!s.flags[id] (`plw2_inya-rana`)
 - Rowan erfährt cas_1 („He commentates whatever is in front of him, in a caster's voice, whether or not anyone is…“), cas_x_the_box („When he commentates he calls himself 'the box'.“) — wenn nicht !!s.flags[id] (`plw2_cas-victoria`)
 - +plw2_cas-victoria — wenn nicht !!s.flags[id] (`plw2_cas-victoria`)
-- Rowan erfährt tomi_deck („Plays Free Port.“) — wenn nicht !!s.flags[id] (`plw2_dmitri-tomi`)
+- Rowan erfährt tomi_deck („Keeps no deck of his own; plays a borrowed Free Port deck.“) — wenn nicht !!s.flags[id] (`plw2_dmitri-tomi`)
 - +plw2_dmitri-tomi — wenn nicht !!s.flags[id] (`plw2_dmitri-tomi`)
 - Rowan erfährt junho_x_notes_games („He notes every turn of a game on his tablet and goes over it afterward.“) — wenn nicht !!s.flags[id] (`plw2_junho-rafa`)
 - +plw2_junho-rafa — wenn nicht !!s.flags[id] (`plw2_junho-rafa`)

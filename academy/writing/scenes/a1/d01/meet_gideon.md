@@ -43,11 +43,11 @@ Gideon trägt alles: gedrechselte, kühle Höflichkeit, jede Frage ein Verhör, 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~4344 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (5, zusammen ~4330 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_gideon` — 33-lounge-a.js:8 · ~1185 Wörter
 - `deck_gideon` — 33-lounge-a.js:438 · ~276 Wörter
 - `chat_gideon` — 33-lounge-a.js:211 · ~1496 Wörter
-- `isle_gideon` — 33-lounge-a.js:2835 · ~697 Wörter
+- `isle_gideon` — 33-lounge-a.js:2837 · ~683 Wörter
 - `chal_gideon` — 46-isle-challenge.js:595 · ~690 Wörter
 
 **Auslöser:**
@@ -210,7 +210,6 @@ Gideon trägt alles: gedrechselte, kühle Höflichkeit, jede Frage ein Verhör, 
 - Rowan erfährt gideon_x_pays_stakes („He pays his own stakes in person and without fuss.“) — wenn nicht isle_gideon_done › wenn ferry_table_won (`isle_gideon`)
 - Haltung gideon→inya +1 (Carried all four cases herself and refused the porter) — wenn nicht isle_gideon_done › wenn ferry_inya_lost (`isle_gideon`)
 - Rowan erfährt gideon_x_reads_faces („He reads faces while he waits and can tell what people play from the way they leave a roo…“) — wenn nicht isle_gideon_done (`isle_gideon`)
-- gideon erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_gideon_done › wenn placement_won || placement_lost (`isle_gideon`)
 - Rowan erfährt gideon_x_watching_rowan („He has taken a particular interest in Rowan, the one name the office wrote in by hand, an…“) — wenn nicht isle_gideon_done (`isle_gideon`)
 - Notiz gideon: „Waited an hour at the Trial Domes reading other people's decks off their faces. Reads the…“ — wenn nicht isle_gideon_done (`isle_gideon`)
 - +isle_gideon_done — wenn nicht isle_gideon_done (`isle_gideon`)
@@ -236,7 +235,7 @@ Gideon trägt alles: gedrechselte, kühle Höflichkeit, jede Frage ein Verhör, 
 - +chal_gideon_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht (s.coins || 0) < 10 › wenn nicht s.minutes > 780 › wenn nicht … (`chal_gideon`)
 - +chal_gideon_no — wenn !!s.flags[P + "_done"] (`chal_gideon`)
 
-**Figuren (Anzahl Redezeilen):** gideon (154), inya (3), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** gideon (152), inya (3), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)

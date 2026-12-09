@@ -38,12 +38,12 @@ Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unte
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3399 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~3382 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_branden` — 32-deck-b.js:552 · ~773 Wörter
 - `deck_branden` — 32-deck-b.js:905 · ~268 Wörter
 - `post_branden` — 32-deck-b.js:948 · ~404 Wörter
 - `chat_branden` — 32-deck-b.js:686 · ~1199 Wörter
-- `isle_branden` — 32-deck-b.js:1507 · ~599 Wörter
+- `isle_branden` — 32-deck-b.js:1508 · ~582 Wörter
 - `chal_branden` — 46-isle-challenge.js:728 · ~156 Wörter
 
 **Auslöser:**
@@ -68,7 +68,6 @@ Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unte
 - `met_branden` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_branden)]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl_enc_branden]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +2
 - `met_georgie` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_georgie)]; +4
 - `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
-- `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
 - `ferry_branden` Auswahl [wenn nicht met_branden]
@@ -175,7 +174,6 @@ Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unte
 - branden erfährt von Rowan rowan_x_age_19 („He is nineteen.“) — wenn nicht isle_branden_done › wenn !met_branden (`isle_branden`)
 - lernt branden kennen (Branden Sunflower) — wenn nicht isle_branden_done (`isle_branden`)
 - Rowan erfährt branden_x_minds_georgie_first („He grumbles, not quietly enough, that Georgie is always first.“) — wenn nicht isle_branden_done › wenn met_georgie (`isle_branden`)
-- branden erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_branden_done › wenn placement_won (`isle_branden`)
 - branden erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_branden_done › wenn placement_lost (`isle_branden`)
 - Notiz branden: „Waiting for his placement duel by the Trial Domes. Has found out there is no ten-and-unde…“ — wenn nicht isle_branden_done (`isle_branden`)
 - +isle_branden_done — wenn nicht isle_branden_done (`isle_branden`)
@@ -186,7 +184,7 @@ Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unte
 - +chal_branden_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_branden`)
 - +chal_branden_no — wenn !!s.flags[P + "_done"] (`chal_branden`)
 
-**Figuren (Anzahl Redezeilen):** branden (134), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** branden (133), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `branden_prank_buddy` → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)

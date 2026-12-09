@@ -36,8 +36,8 @@ Kühl, trocken, langsam; Freya spricht in knappen, präzisen Sätzen und versche
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1364 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_freya` — 37-bridge.js:1520 · ~570 Wörter
+**Code-Szenen** (3, zusammen ~1365 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_freya` — 37-bridge.js:1520 · ~571 Wörter
 - `chat_freya_ferry` — 37-bridge.js:1620 · ~622 Wörter
 - `chal_freya` — 46-isle-challenge.js:50 · ~172 Wörter
 
@@ -87,7 +87,7 @@ Kühl, trocken, langsam; Freya spricht in knappen, präzisen Sätzen und versche
 - freya erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) — wenn nicht met_freya (`ferry_freya`)
 - lernt freya kennen (Freya Nordlicht) — wenn nicht met_freya (`ferry_freya`)
 - freya erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“) — wenn nicht met_freya (`ferry_freya`)
-- Rowan erfährt freya_x_night_owl („She is no use to anybody before ten at night, and says she is 'wicked by ten'.“) — wenn nicht met_freya (`ferry_freya`)
+- Rowan erfährt freya_x_night_owl („She is no fun to anybody before ten at night, and says she is 'wicked by ten'.“) — wenn nicht met_freya (`ferry_freya`)
 - +freya_said_wicked — wenn nicht met_freya (`ferry_freya`)
 - $ferry_talked += 1 — wenn nicht met_freya (`ferry_freya`)
 - Notiz freya: „Lies under a book until evening, and says what she likes about a person straight out.“ — wenn nicht met_freya (`ferry_freya`)

@@ -3,7 +3,7 @@ id: ship_figures_it_out
 title: Das Schiff rechnet es aus
 day: 1
 time: "09:45"
-block: Fähre
+block: Fähre (Deck)
 strand: spine
 duty: branch
 thread: wildcard
@@ -32,7 +32,7 @@ Kurzer, trockener Pointen-Moment: Massenblick, dann Rowans lakonisches „Well. 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~90 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ship_figures_it_out` — 10-10-ferry-deck.js:344 · ~90 Wörter
+- `ship_figures_it_out` — 10-10-ferry-deck.js:345 · ~90 Wörter
 
 **Auslöser:**
 - Ereignis `ship_figures_it_out` → `ship_figures_it_out`, Tag 1 09:45

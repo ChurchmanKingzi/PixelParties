@@ -3,7 +3,7 @@ id: table_vouch
 title: Rowan bürgt für Inya
 day: 1
 time: 
-block: Fähre
+block: Fähre (Lounge)
 strand: spine
 duty: skippable
 thread: ferry-table

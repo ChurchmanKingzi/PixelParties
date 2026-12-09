@@ -3,7 +3,7 @@ id: deck_seasick
 title: Seekrankheit spielen
 day: 1
 time: 
-block: Fähre
+block: Fähre (Deck)
 strand: spine
 duty: optional
 covers: [deck_seasick]
@@ -30,7 +30,7 @@ Reine Albernheit, Slapstick in drei Zeilen; Rowans trockene Selbstironie („Not
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~69 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `deck_seasick` — 10-10-ferry-deck.js:456 · ~69 Wörter
+- `deck_seasick` — 10-10-ferry-deck.js:457 · ~69 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` → `deck_seasick`

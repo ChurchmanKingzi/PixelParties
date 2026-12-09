@@ -35,7 +35,7 @@ Lärm, Tabletts und Erleichterung, ein Ensemble-Moment.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~196 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_lunch` — 51-orientation-tours.js:916 · ~196 Wörter
+- `or_lunch` — 51-orientation-tours.js:917 · ~196 Wörter
 
 **Auslöser:**
 - Ereignis `or_lunch_in` → `or_lunch`, Tag 2 12:26–13:15

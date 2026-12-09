@@ -39,12 +39,12 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3577 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_georgie` — 33a-pippa-georgie.js:333 · ~215 Wörter
-- `deck_georgie` — 31-deck-a.js:1194 · ~245 Wörter
-- `post_georgie` — 31-deck-a.js:1239 · ~421 Wörter
-- `chat_georgie` — 33a-pippa-georgie.js:430 · ~1832 Wörter
-- `isle_georgie` — 31-deck-a.js:1768 · ~678 Wörter
+**Code-Szenen** (6, zusammen ~3528 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_georgie` — 33a-pippa-georgie.js:332 · ~215 Wörter
+- `deck_georgie` — 31-deck-a.js:1195 · ~245 Wörter
+- `post_georgie` — 31-deck-a.js:1240 · ~421 Wörter
+- `chat_georgie` — 33a-pippa-georgie.js:429 · ~1832 Wörter
+- `isle_georgie` — 31-deck-a.js:1771 · ~629 Wörter
 - `chal_georgie` — 46-isle-challenge.js:700 · ~186 Wörter
 
 **Auslöser:**
@@ -141,7 +141,6 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
   - „Steer the talk to cards.“ (nur wenn !deck_known_georgie)
   - „"I'll leave you in peace, Georgie. Thank you."“ → Rowan erfährt georgie_x_apologizes („She apologizes for almost everything, not only for winning.“)
 - `isle_georgie` Auswahl [wenn nicht isle_georgie_done]
-  - „"I've done mine. The walking in is the worst of it. After that it's only cards."“ (nur wenn placement_done) → georgie erfährt von Rowan rowan_x_hands_shake („His hands shake at a physical table until the first card goes down.“); Affection georgie +2 (Told her how it went)
   - „"Mine's still to come. I'm trying not to think about the walking in either."“ (nur wenn !placement_done) → Rowan erfährt georgie_x_counts_steps („She counts her steps under her breath when she is nervous.“); Affection georgie +2 (Admitted it too)
   - „"Just have fun with it. It's only a placement, it doesn't really count."“ → Affection georgie -1 (Said it didn't count)
   - „"Would it help to have a friendly face on the benches?"“ → +georgie_bench_promise; Affection georgie +2 (Offered to sit in)
@@ -190,7 +189,7 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
 - +chal_georgie_no — wenn !!s.flags[P + "_done"] (`chal_georgie`)
 - Rowan erfährt georgie_x_hates_waiting („She finds waiting before a match the worst part, and counts her steps going in.“) — wenn nicht !!s.flags[P + "_done"] › wenn s.minutes > 780 (`chal_georgie`)
 
-**Figuren (Anzahl Redezeilen):** georgie (124), pippa (7)
+**Figuren (Anzahl Redezeilen):** georgie (122), pippa (7)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `georgie_said_after` → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)

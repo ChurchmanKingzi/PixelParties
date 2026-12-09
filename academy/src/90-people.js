@@ -138,6 +138,7 @@ for (const [tag, lid, id, scene, extra, d0, d1, m0, m1, cond] of LATER)
 if (has("pl_zeynep")) {
   const PL_CALLED = (s) => s.day === 1 && !!(s.eventsDone && s.eventsDone["placement_call"]);
   const PL_ON = (s) => PL_CALLED(s) && !s.flags["placement_done"];
+  // Die Wartenden vor den Domes (trial_dome) gibt es nur bis zum Aufruf: in ihren isle_*-Szenen keine placement_done-Zweige schreiben.
   for (const [lid, id, scene] of ISLE) {
     if (id === "odalys" || !L[lid]) continue;
     for (const o of L[lid].objects || []) if (o.sprite === id && o.scene === scene) {

@@ -43,11 +43,11 @@ Laut, überdreht, in Großbuchstaben, aber mit plötzlichen leisen Stellen (der 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~2703 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_nathan` — 31-deck-a.js:8 · ~991 Wörter
+**Code-Szenen** (5, zusammen ~2697 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_nathan` — 31-deck-a.js:8 · ~990 Wörter
 - `bungalow_nathan` — 46-isle-challenge.js:746 · ~123 Wörter
 - `shop_nathan` — 31-deck-a.js:314 · ~313 Wörter
-- `chat_nathan` — 31-deck-a.js:157 · ~1093 Wörter
+- `chat_nathan` — 31-deck-a.js:157 · ~1088 Wörter
 - `chal_nathan` — 46-isle-challenge.js:818 · ~183 Wörter
 
 **Auslöser:**

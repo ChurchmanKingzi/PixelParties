@@ -55,7 +55,7 @@ const TFDAY = { run: (s)=>{ s.vars.tf_day = s.day; } };
 scene("tf_notice", {
   background: "commons_shore",   // hinter der Bungalow-Reihe, an den Stelzen von Bungalow 4
   steps: [
-    { text: "Supper is over and the light has gone the color of weak tea. Behind the bungalow row, at the stilts of bungalow 4, somebody in a long red coat buttoned to the collar is kneeling in the sand." },
+    { text: "Supper is over and the light has gone thin and amber. Behind the bungalow row, at the stilts of bungalow 4, somebody in a long red coat buttoned to the collar is kneeling in the sand." },
     { when: (s)=>!!s.flags["met_teobalt"], text: "Teobalt. He has a clipboard, a torch, a folding ruler and a pen behind one ear, and he is following an orange extension cord down off the porch of bungalow 4 and in under the boards, with the air of a man taking a pulse." },
     { when: (s)=>!s.flags["met_teobalt"], text: "A boy with dark-blue hair in neat spikes. He has a clipboard, a torch, a folding ruler and a pen behind one ear, and he is following an orange extension cord down off the porch of bungalow 4 and in under the boards, like a man taking a pulse." },
     LEARN("teobalt_x_clipboard"),

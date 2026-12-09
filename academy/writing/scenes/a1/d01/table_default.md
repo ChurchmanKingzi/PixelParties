@@ -33,7 +33,7 @@ Leise Antiklimax: höfliche Kälte von Gideon, Inya als stumme kleine Figur am l
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~150 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `table_default` — 33-lounge-a.js:2694 · ~150 Wörter
+- `table_default` — 33-lounge-a.js:2696 · ~150 Wörter
 
 **Auslöser:**
 - Ereignis `table_default` → `table_default`, Tag 1 10:05

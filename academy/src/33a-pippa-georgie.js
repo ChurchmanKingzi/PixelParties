@@ -205,7 +205,7 @@ scene("ferry_pippa_georgie", {
     { say: "pippa", text: "\"She *listens*. Nobody warned me she listens.\"" },
     { flag: "pippa_film" },
     NOTE("pippa", "Shoots on film, on her grandfather's old camera: one go at every second, no deleting."),
-    { when: (s)=>!!s.flags["found_lenscap"]&&!s.flags["lenscap_returned"], think: "The gray sock on her lens. And in your pocket, a black lens cap with LUND P. scratched inside it." },
+    { when: (s)=>!!s.flags["found_lenscap"]&&!s.flags["lenscap_returned"], think: "The gray sock on her lens. And in my pocket, a black lens cap with LUND P. scratched inside it." },
     { when: (s)=>!!s.flags["found_lenscap"]&&!s.flags["lenscap_returned"], scene: "pippa_lenscap" },
     { when: (s)=>!!s.flags["ship_knows_wildcard"], jump: "known" },
     { say: "pippa", text: "\"Rowan what, though? For the caption.\"" },
@@ -277,7 +277,6 @@ scene("pippa_lenscap", {
         { item: "Pippa's lens cap", n: -1 },
         { flag: "lenscap_returned" },
         { flag: "pippa_photo_promised" },
-        { coins: 5 },
         AFF("pippa", 4, "Returned her lens cap")
       ] },
       { text: "Keep it a little longer." }

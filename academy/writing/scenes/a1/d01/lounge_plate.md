@@ -3,7 +3,7 @@ id: lounge_plate
 title: Die Messingplakette am Kartentisch
 day: 1
 time: 
-block: Fähre
+block: Fähre (Lounge)
 strand: spine
 duty: optional
 thread: ferry-table

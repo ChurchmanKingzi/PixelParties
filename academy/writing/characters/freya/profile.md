@@ -95,7 +95,7 @@ Freya ist zwanzig, kommt aus Frostmark hoch im Norden und hat ihr Leben so einge
 ### Auftritte in erzählten Szenen (34)
 
 - Tag 1 08:00 · `meet_freya` (character/optional, 52 Zeilen) — Auf der Steuerbordseite liegt eine große Blonde mit Taschenbuch über dem Gesicht auf einer Bank im Schatten; Rowan setzt sich ans Ende, und Freya Nordlicht tax…
-- Tag 1 11:00 · `row_b2` (character/optional, 22 Zeilen) — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Prote…
+- Tag 1 11:00 · `row_b2` (character/optional, 23 Zeilen) — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Prote…
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 4 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
 - Tag 1 14:29 · `placement_r2` (spine/mandatory, 3 Zeilen) — Zweite Runde am selben Feature-Tisch. Je nach Ergebnis gegen Rana spielt Rowan gegen eine von neun festgelegten Gegnerinnen bzw. Gegnern; danach ist er mit 0, …
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 3 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
@@ -149,7 +149,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `freya_x_hedda_labels` [relation] Hedda reads her the ingredients of every bottle; Freya drinks them anyway and lets Hedda win the argument. — *möglich*: Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465]
 - `freya_x_ice_fishing` [skill] She beat Tobias, a boxer, at arm-wrestling: 'Ice fishing. Forearms.' — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Tobias.“ › wenn !tod_asked_tobias && !tod_dared_tobias › wenn $t…]
 - `freya_x_morning_swim` [habit] She swims behind the row at half past six, when the sea is 'the only cold thing on this island'. — *möglich*: Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540 ›…]
-- `freya_x_night_owl` [habit] She is no use to anybody before ten at night, and says she is 'wicked by ten'. — *möglich*: `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) [wenn nicht met_freya]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn !b2_knew_freya && !supper_done]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn !b2_knew_freya && supper_done]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn nicht chat_hedda_done && chat_freya_done && chat_trixie_done && !["hedda",…]
+- `freya_x_night_owl` [habit] She is no fun to anybody before ten at night, and says she is 'wicked by ten'. — *möglich*: `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) [wenn nicht met_freya]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn !b2_knew_freya && !supper_done]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn !b2_knew_freya && supper_done]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn nicht chat_hedda_done && chat_freya_done && chat_trixie_done && !["hedda",…]
 - `freya_x_northern_home` [family] She comes from somewhere far north where snow always wins in the end. — *möglich*: `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id] › wenn !R2W(s)]; `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) [Option „"Why a cup?"“]; Freetime freya [wenn s.day % 2 === 1]
 - `freya_x_plays_cold` [skill] Coach Delgado told her she plays as if she were cold. She agreed. — *möglich*: Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540 ›…]
 - `freya_x_polar_night` [history] Where she comes from, the sun goes away for three months, and you learn to make your own entertainment. — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
@@ -371,6 +371,7 @@ Under the noise she is clever, a Mischief Militia player with a real sense of te
 
 ### Flags rund um Freya Nordlicht (gesetzt → gelesen)
 
+- `b2_ferry_freya` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)
 - `b2_knew_freya` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)
 - `bf_danced_freya` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) → nirgends gelesen
 - `bf_freya_encore` ← `bf_song` (Tag 5, „Singen am Feuer“) → nirgends gelesen

@@ -3,7 +3,7 @@ id: table_settle
 title: Der Behelfstisch an der Kombüse
 day: 1
 time: 
-block: Fähre
+block: Fähre (Lounge)
 strand: spine
 duty: branch
 thread: ferry-table
@@ -36,8 +36,8 @@ Leise Diplomatie mit kleiner Triumphpointe; Noor trocken-genau mit einem Hauch F
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~455 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `table_settle` — 11-11-ferry-lounge.js:326 · ~455 Wörter
+**Code-Szenen** (1, zusammen ~460 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `table_settle` — 11-11-ferry-lounge.js:326 · ~460 Wörter
 
 **Auslöser:**
 - aufgerufen von `ferry_gideon` in `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)

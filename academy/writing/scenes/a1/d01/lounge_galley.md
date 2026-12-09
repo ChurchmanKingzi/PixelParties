@@ -3,7 +3,7 @@ id: lounge_galley
 title: An der Kombüsenluke
 day: 1
 time: 
-block: Fähre
+block: Fähre (Lounge)
 strand: spine
 duty: optional
 covers: [lounge_galley]
@@ -30,8 +30,8 @@ Kleine Alltagsszene, warm und komisch; das Essen als Trost nach der Nacht.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~111 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lounge_galley` — 11-11-ferry-lounge.js:101 · ~111 Wörter
+**Code-Szenen** (1, zusammen ~122 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lounge_galley` — 11-11-ferry-lounge.js:101 · ~122 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` → `lounge_galley`

@@ -3,7 +3,7 @@ id: inya_rematch
 title: Bankspiel gegen Inya um Zimtschnecken
 day: 1
 time: 
-block: Fähre
+block: Fähre (Lounge)
 strand: spine
 duty: skippable
 covers: [inya_rematch]
@@ -34,8 +34,8 @@ Schnell, kampflustig, Inya trägt die Szene mit knappen, trotzigen Sätzen; Ehrg
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~128 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `inya_rematch` — 11-11-ferry-lounge.js:414 · ~128 Wörter
+**Code-Szenen** (1, zusammen ~129 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `inya_rematch` — 11-11-ferry-lounge.js:414 · ~129 Wörter
 
 **Auslöser:**
 - aufgerufen von `ferry_inya` in `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)

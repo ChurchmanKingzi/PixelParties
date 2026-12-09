@@ -119,7 +119,7 @@ Panorama des Jahrgangs, kurze, pointierte Tischszenen.
 - +plw1_eloise-mikoto — wenn nicht !!s.flags[id] (`plw1_eloise-mikoto`)
 - Rowan erfährt branden_x_plays_standing („He plays standing up and counts his turns out loud.“), maisie_x_ta_love („She calls everybody 'love' and says 'ta' for thanks.“) — wenn nicht !!s.flags[id] (`plw1_branden-maisie`)
 - +plw1_branden-maisie — wenn nicht !!s.flags[id] (`plw1_branden-maisie`)
-- Rowan erfährt freddie_x_swimmer („She swims; she came to the first supper with her hair still wet.“), freddie_x_deck („Her deck leans on Silent Water Mizune; she says Mizune does everything.“), tomi_deck („Plays Free Port.“) — wenn nicht !!s.flags[id] (`plw1_freddie-tomi`)
+- Rowan erfährt freddie_x_swimmer („She swims; she came to the first supper with her hair still wet.“), freddie_x_deck („Her deck leans on Silent Water Mizune; she says Mizune does everything.“), tomi_deck („Keeps no deck of his own; plays a borrowed Free Port deck.“) — wenn nicht !!s.flags[id] (`plw1_freddie-tomi`)
 - +plw1_freddie-tomi — wenn nicht !!s.flags[id] (`plw1_freddie-tomi`)
 - Rowan erfährt anni_habit („citing the paragraph number of whatever has just been broken“) — wenn nicht !!s.flags[id] (`plw1_inya-anni`)
 - +plw1_inya-anni — wenn nicht !!s.flags[id] (`plw1_inya-anni`)

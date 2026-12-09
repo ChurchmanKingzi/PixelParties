@@ -3,7 +3,7 @@ id: ferry_pippa_georgie
 title: Pippa und Georgie auf der Taurolle
 day: 1
 time: 
-block: Fähre
+block: Fähre (Deck)
 strand: character
 duty: optional
 thread: pippa-georgie

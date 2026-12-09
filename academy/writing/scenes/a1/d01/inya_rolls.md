@@ -38,7 +38,7 @@ Kleine, warme Pause nach dem Lärm des Morgens; Inyas trockene Regeln und Fachvo
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~446 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `inya_rolls` — 33-lounge-a.js:2726 · ~446 Wörter
+- `inya_rolls` — 33-lounge-a.js:2728 · ~446 Wörter
 
 **Auslöser:**
 - aufgerufen von `inya_rematch` in `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“)

@@ -60,7 +60,7 @@ Trocken und rührend: Teobalts Ordnungsliebe stößt auf etwas Unmessbares. Klei
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Notiz teobalt: „Shares a room in Rare Hall with Park Jun-ho.“ — wenn tf_silent && !rel_junho_teobalt
-- Rowan erfährt teobalt_x_roommate_junho („He shares a room in Rare Hall with Park Jun-ho, who returned his room rules with eleven n…“) — wenn tf_silent && !rel_junho_teobalt
+- Rowan erfährt teobalt_x_roommate_junho („He shares a room in Rare Hall with Park Jun-ho, and sent Jun-ho's room document back with…“) — wenn tf_silent && !rel_junho_teobalt
 - weiß von Beziehung junho–teobalt — wenn tf_silent && !rel_junho_teobalt
 - +rel_junho_teobalt — wenn tf_silent && !rel_junho_teobalt
 - Notiz junho: „Returned Teobalt's bungalow survey with one comment: 'Column G?'“ — wenn tf_silent && met_junho

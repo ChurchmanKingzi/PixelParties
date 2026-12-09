@@ -41,7 +41,7 @@ Knapp, förmlich, deutsch geprägte Satzstellung, ohne Smalltalk; trockene Komik
 **Code-Szenen** (4, zusammen ~2206 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_eberhart` — 32-deck-b.js:1013 · ~715 Wörter
 - `chat_eberhart` — 32-deck-b.js:1148 · ~744 Wörter
-- `isle_eberhart` — 32-deck-b.js:1430 · ~580 Wörter
+- `isle_eberhart` — 32-deck-b.js:1431 · ~580 Wörter
 - `chal_eberhart` — 46-isle-challenge.js:546 · ~167 Wörter
 
 **Auslöser:**

@@ -43,7 +43,7 @@ Still, langsam, genau; Komik entsteht aus Victorias wörtlicher Logik und den la
 - `ferry_victoria` — 35-stern-a.js:926 · ~1085 Wörter
 - `deck_victoria` — 35-stern-a.js:1335 · ~393 Wörter
 - `chat_victoria` — 35-stern-a.js:1080 · ~1494 Wörter
-- `isle_victoria` — 35-stern-a.js:1771 · ~541 Wörter
+- `isle_victoria` — 35-stern-a.js:1767 · ~541 Wörter
 - `chal_victoria` — 46-isle-challenge.js:522 · ~230 Wörter
 
 **Auslöser:**
@@ -144,8 +144,8 @@ Still, langsam, genau; Komik entsteht aus Victorias wörtlicher Logik und den la
   - „"Do you play, Victoria? Or did you come for something else?"“ (nur wenn !deck_known_victoria)
   - „"I'll let you look. Thank you, Victoria."“
 - `isle_victoria` Auswahl [wenn nicht isle_victoria_done]
-  - „"Did you choose the bench, or did she?"“ → Rowan erfährt victoria_10 („She has never been asked what she wants, only what she needs.“); Haltung victoria→pippa +2 (Asked what she would like on her card); Affection victoria +2 (Asked what she chose); Notiz victoria: „Her room-mate writes her day on a ca…
-  - „"What happens when the card runs out?"“ → Rowan erfährt victoria_fear („A day with no card by the door — being left somewhere without knowing what comes next.“); Affection victoria +1 (Asked the right worry); Notiz victoria: „Her room-mate writes her day on a card. The best line on it is the one that…
+  - „"Did you choose the bench, or did she?"“ → Rowan erfährt victoria_10 („She has never been asked what she wants, only what she needs.“); Haltung victoria→pippa +2 (Asked what she would like on her card); Affection victoria +2 (Asked what she chose); Notiz victoria: „Her roommate writes her day on a car…
+  - „"What happens when the card runs out?"“ → Rowan erfährt victoria_fear („A day with no card by the door — being left somewhere without knowing what comes next.“); Affection victoria +1 (Asked the right worry); Notiz victoria: „Her roommate writes her day on a card. The best line on it is the one that …
   - „"Is it as good as the bench on the ferry?"“ (nur wenn isle_victoria_knew) → Affection victoria +1 (Remembered her bench)
 - `isle_victoria` Auswahl [wenn nicht isle_victoria_done › wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["c…]
   - „Challenge Victoria to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])

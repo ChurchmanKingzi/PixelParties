@@ -42,11 +42,11 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~3877 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (5, zusammen ~3852 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_jessica` — 35-stern-a.js:9 · ~1518 Wörter
 - `deck_jessica` — 35-stern-a.js:403 · ~341 Wörter
 - `chat_jessica` — 35-stern-a.js:206 · ~1372 Wörter
-- `isle_jessica` — 35-stern-a.js:1646 · ~546 Wörter
+- `isle_jessica` — 35-stern-a.js:1646 · ~521 Wörter
 - `chal_jessica` — 46-isle-challenge.js:690 · ~100 Wörter
 
 **Auslöser:**
@@ -197,7 +197,7 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 - +chal_jessica_no — wenn nicht !!s.flags[P + "_done"] (`chal_jessica`)
 - +chal_jessica_no — wenn !!s.flags[P + "_done"] (`chal_jessica`)
 
-**Figuren (Anzahl Redezeilen):** jessica (118), nathan (2), ashton (1), baylee (1)
+**Figuren (Anzahl Redezeilen):** jessica (117), nathan (2), ashton (1), baylee (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `jessica_ex_known` → `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)

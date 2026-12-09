@@ -35,9 +35,9 @@ Ruhig, warm, unaufgeregt; Rafa trägt die Szene mit kurzen, bestimmten Sätzen u
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2634 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (4, zusammen ~2640 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_rafa` — 36-stern-b.js:1339 · ~727 Wörter
-- `chat_rafa` — 36-stern-b.js:1459 · ~823 Wörter
+- `chat_rafa` — 36-stern-b.js:1459 · ~829 Wörter
 - `isle_rafa` — 36-stern-b.js:1814 · ~619 Wörter
 - `chal_rafa` — 46-isle-challenge.js:396 · ~465 Wörter
 
@@ -109,7 +109,7 @@ Ruhig, warm, unaufgeregt; Rafa trägt die Szene mit kurzen, bestimmten Sätzen u
   - „"Spices. So cooking's a hobby you brought into the game?"“ → Rowan erfährt rafa_dislike_3 („'It's just cooking'“); Affection rafa -1 (Called cooking a hobby)
 - `chat_rafa` Auswahl [wenn nicht !!((chat_rafa_1 || ASHORE(s)) && chat_rafa_2 && chat_rafa_3) && !chat_rafa_done]
   - „"You let that whistling boy walk straight past. Why did I get a mug?"“ (nur wenn !chat_rafa_1 && ABOARD(s)) → Rowan erfährt rafa_1 („He cooks for anyone who looks sad, and has an unsettling knack for knowing who that is.“); +chat_rafa_1; Notiz rafa: „Says hungry people mostly look 'fine', and can tell who has eaten by how they hold a mug.“
-  - „"What is that you're chewing?"“ (nur wenn !chat_rafa_2) → Rowan erfährt rafa_4 („He is always chewing something, and can tell you what it does for the digestion.“); Rowan erfährt rafa_6 („He was born in one great port city across the ocean and raised over his aunt's restaurant…“); +chat_rafa_2; Notiz rafa: „Born far…
+  - „"What is that you're chewing?"“ (nur wenn !chat_rafa_2) → Rowan erfährt rafa_4 („He is always chewing something, and can tell you what it does for the digestion.“); Rowan erfährt rafa_6 („He was born in one great port city across the ocean and raised over his aunt's restaurant…“); +chat_rafa_2; Notiz rafa: „Born in …
   - „"Black jacket. Auxiliary. And you spent the crossing in a galley."“ (nur wenn !chat_rafa_3) → Rowan erfährt rafa_x_event_staff („He is on the Auxiliary event-staff track and means to cater tournaments.“), rafa_deck („Plays Secret Recipe (Spices).“); Rowan erfährt rafa_5 („His deck is built on secret spices, and he says a good game and a good stew fail…
   - „"I'll let you get back to the kettle."“ (nur wenn ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0)
   - „"I'll let you get back to it."“ (nur wenn !ABOARD(s))

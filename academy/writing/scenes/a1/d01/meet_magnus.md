@@ -40,12 +40,12 @@ Komik der Besessenheit: Magnus spricht in Statistik und Aktenvermerken, höflich
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3709 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~3670 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_magnus` — 34-lounge-b.js:27 · ~1522 Wörter
 - `deck_magnus` — 34-lounge-b.js:390 · ~224 Wörter
 - `post_magnus` — 34-lounge-b.js:425 · ~290 Wörter
 - `chat_magnus` — 34-lounge-b.js:207 · ~1053 Wörter
-- `isle_magnus` — 34-lounge-b.js:1894 · ~520 Wörter
+- `isle_magnus` — 34-lounge-b.js:1894 · ~481 Wörter
 - `chal_magnus` — 46-isle-challenge.js:650 · ~100 Wörter
 
 **Auslöser:**
@@ -79,7 +79,6 @@ Komik der Besessenheit: Magnus spricht in Statistik und Aktenvermerken, höflich
 - `rowan_commons_seen` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"Could I look through one of those binders?"“ › Option „"Wher…]; `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_li…]; +2
 - `table_resolved` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +3
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
-- `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
 - `ferry_magnus` Auswahl [wenn nicht met_magnus]
@@ -151,7 +150,6 @@ Komik der Besessenheit: Magnus spricht in Statistik und Aktenvermerken, höflich
   - „"You will be. Probably the morning it opens."“ → Affection magnus +1 (Said it beforehand)
   - „"Want to see a card trick while you wait? Somebody showed me one on the ferry."“ → Rowan erfährt magnus_dislike_5 („Card tricks“)
   - „"You're nervous."“ → Rowan erfährt magnus_x_placement_nerves („He was nervous before his placement duel, with cold hands, and logged it as nervous.“); Affection magnus +2 (Saw it and stayed); Notiz magnus: „Was nervous before his placement duel, and logged it.“
-  - „"I've had mine already."“ (nur wenn placement_done) → magnus erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“); Affection magnus +1 (Told him himself)
 - `isle_magnus` Auswahl [wenn nicht isle_magnus_done]
   - „"While you're waiting: can I ask you something?"“ (nur wenn !(chat_magnus_done))
   - „Challenge Magnus to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
@@ -185,7 +183,7 @@ Komik der Besessenheit: Magnus spricht in Statistik und Aktenvermerken, höflich
 - +chal_magnus_no — wenn nicht !!s.flags[P + "_done"] (`chal_magnus`)
 - +chal_magnus_no — wenn !!s.flags[P + "_done"] (`chal_magnus`)
 
-**Figuren (Anzahl Redezeilen):** magnus (129), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** magnus (128), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)

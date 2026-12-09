@@ -3,7 +3,7 @@ id: lounge_benches
 title: Unter den Lounge-Bänken – Teobalts Hefter
 day: 1
 time: 
-block: Fähre
+block: Fähre (Lounge)
 strand: spine
 duty: optional
 thread: ferry-finds

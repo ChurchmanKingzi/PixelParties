@@ -3,7 +3,7 @@ id: room_unpack
 title: Den Seesack auspacken
 day: 1
 time: 
-block: Commons
+block: Insel (Commons)
 strand: character
 duty: optional
 covers: [room_unpack]

@@ -25,7 +25,7 @@ Vor der Steuerhaustür fragt ein Junge mit Klemmbrett Rowan, in welcher Reihenfo
 - Farbcode (`teobalt_x_color_code`, `chat_teobalt_x`, wirkt in `tf_notice`): Teal Sorgen, Orange gewöhnlich, Violett gelöst, Grau unentschieden – „the whole of the island“ ist grau. Rowan war grau, „At present you are orange.“ Mit „Start with the pier“ gibt Rowan ihm eine Methode (Aff +3, PIER auf neuer Seite).
 - Deck (`deck_teobalt`): Order of Tusca, Kontrolle; Hatusbal verbietet das Mischen, jede Tuscan-Karte fügt eine Klausel hinzu. Rowan zählt die Liste auswendig auf (Teobalt weiß `rowan_x_reads_decks`; bei „On a screen“ auch `rowan_x_plays_online`).
 - Spiel am Donnerstag (`teobalt_thursday`, `teobalt_x_game_thursday`): „This one“ – Tag 4.
-- Insel (`isle_teobalt`, Quad): Rare Hall bis zur Wegkreuzung 212 Schritte (`teobalt_x_paces`). Er teilt sein Zimmer in Rare Hall mit Park Jun-ho, der sein einseitiges Zimmerdokument mit elf nummerierten Kommentaren zurückgab, neun davon richtig; Version drei vor dem Abendessen, später Version vier (`teobalt_x_roommate_junho`, `rel_junho_teobalt`, wirkt in `tf_advice`). Rowan nennt Bungalow 7; Teobalt will die Commons-Bungalows auflisten, „how much of it the rules know about“ (`teobalt_x_bungalow_list`); kennt Rowan Maisies Werkbank, erfährt Teobalt `maisie_1`. Nach den Placements kennt er Rowans Ergebnis (`rowan_x_placement_record`, Dome 2). `isle_teobalt_done` wirkt in `tf_notice`.
+- Insel (`isle_teobalt`, Quad): Rare Hall bis zur Wegkreuzung 212 Schritte (`teobalt_x_paces`). Er teilt sein Zimmer in Rare Hall mit Park Jun-ho; dessen Zimmerdokument (nur Überschriften) hat Teobalt binnen einer Stunde mit elf nummerierten Kommentaren zurückgegeben, neun davon hat Jun-ho übernommen (wie `isle_junho` und die Bibel: Jun-ho schreibt, Teobalt kommentiert nummeriert); Version drei vor dem Abendessen, später Version vier (`teobalt_x_roommate_junho`, `rel_junho_teobalt`, wirkt in `tf_advice`). Rowan nennt Bungalow 7; Teobalt will die Commons-Bungalows auflisten, „how much of it the rules know about“ (`teobalt_x_bungalow_list`); kennt Rowan Maisies Werkbank, erfährt Teobalt `maisie_1`. Nach den Placements kennt er Rowans Ergebnis (`rowan_x_placement_record`, Dome 2). `isle_teobalt_done` wirkt in `tf_notice`.
 - Herausforderung (`chal_teobalt`) nur bis 13:00: „Three things. A game is thirty minutes …“; nach dem Spiel bestreitet er bei Niederlage den Sonnenstand („Eleven degrees“). Danach `chal_teobalt_done`, ein zweites Spiel lehnt er ab.
 
 ## Ton
@@ -39,12 +39,12 @@ Höflich-pedantische Komik mit großer Wärme: Teobalt redet in nummerierten Pun
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3238 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~3237 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_teobalt` — 37-bridge.js:837 · ~717 Wörter
 - `deck_teobalt` — 37-bridge.js:1231 · ~284 Wörter
 - `chat_teobalt` — 37-bridge.js:1052 · ~1162 Wörter
 - `teobalt_list` — 37-bridge.js:978 · ~218 Wörter
-- `isle_teobalt` — 37-bridge.js:2334 · ~675 Wörter
+- `isle_teobalt` — 37-bridge.js:2342 · ~674 Wörter
 - `chal_teobalt` — 46-isle-challenge.js:440 · ~182 Wörter
 
 **Auslöser:**
@@ -147,7 +147,7 @@ Höflich-pedantische Komik mit großer Wärme: Teobalt redet in nummerierten Pun
   - „"Who would take a stapler?"“ (nur wenn !stapler_returned && !found_stapler)
 - `isle_teobalt` Auswahl [wenn nicht isle_teobalt_done]
   - „"Eleven. Is that a declaration of war?"“ → Affection teobalt +1 (Asked about the comments)
-  - „"How many of the eleven were right?"“ → Affection teobalt +2 (Asked for the number)
+  - „"How many of the eleven did he take?"“ → Affection teobalt +2 (Asked for the number)
   - „"It sounds as if they've given you a roommate exactly like you."“ → Affection teobalt +2 (Saw the resemblance)
 - `isle_teobalt` Auswahl [wenn nicht isle_teobalt_done]
   - „"I've hardly unpacked. Ask me in a week."“ → Rowan erfährt teobalt_x_bungalow_list („He means to list the Commons bungalows: everything that goes on down there, and how much …“)
@@ -185,14 +185,14 @@ Höflich-pedantische Komik mit großer Wärme: Teobalt redet in nummerierten Pun
 - teobalt erfährt von Rowan rowan_x_wildcard („He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour.“) — wenn nicht isle_teobalt_done › wenn !met_teobalt (`isle_teobalt`)
 - lernt teobalt kennen (Teobalt Fullington) — wenn nicht isle_teobalt_done (`isle_teobalt`)
 - Rowan erfährt teobalt_x_paces („He paces out distances and writes them down: Rare Hall to the middle of the Quad is 212 p…“) — wenn nicht isle_teobalt_done (`isle_teobalt`)
-- Rowan erfährt teobalt_x_roommate_junho („He shares a room in Rare Hall with Park Jun-ho, who returned his room rules with eleven n…“) — wenn nicht isle_teobalt_done (`isle_teobalt`)
-- Haltung teobalt→junho +1 (Corrected his room document, mostly rightly) — wenn nicht isle_teobalt_done (`isle_teobalt`)
+- Rowan erfährt teobalt_x_roommate_junho („He shares a room in Rare Hall with Park Jun-ho, and sent Jun-ho's room document back with…“) — wenn nicht isle_teobalt_done (`isle_teobalt`)
+- Haltung teobalt→junho +1 (Took his eleven comments well) — wenn nicht isle_teobalt_done (`isle_teobalt`)
 - +rel_junho_teobalt — wenn nicht isle_teobalt_done (`isle_teobalt`)
 - teobalt erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_teobalt_done › wenn placement_won (`isle_teobalt`)
 - teobalt erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_teobalt_done › wenn placement_done && !placement_won (`isle_teobalt`)
 - teobalt erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) — wenn nicht isle_teobalt_done (`isle_teobalt`)
 - +isle_teobalt_done — wenn nicht isle_teobalt_done (`isle_teobalt`)
-- Notiz teobalt: „Shares a room in Rare Hall with Park Jun-ho, who sent his room rules back with eleven num…“ — wenn nicht isle_teobalt_done (`isle_teobalt`)
+- Notiz teobalt: „Shares a room in Rare Hall with Park Jun-ho, whose room document he sent back with eleven…“ — wenn nicht isle_teobalt_done (`isle_teobalt`)
 - Rowan erfährt teobalt_x_clipboard („He carries a clipboard.“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 (`chal_teobalt`)
 - Rowan erfährt teobalt_habit („numbering his points aloud ('Three things.')“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 (`chal_teobalt`)
 - Affection teobalt +1 (Played to time) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_teobalt`)

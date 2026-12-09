@@ -464,7 +464,7 @@ scene("quad_address", {
     { text: "Thirty-eight new heartbeats, all in tempo." },
     {
       say: "vicar",
-      text: "\"I am Dr Marguerite Vicar. I am Chancellor of Pixel Academy, and I have been for a very long time.\""
+      text: "\"I am Dr. Marguerite Vicar. I am Chancellor of Pixel Academy, and I have been for a very long time.\""
     },
     LEARN("vicar_1"),
     {
@@ -485,7 +485,7 @@ scene("quad_address", {
     LEARN("vicar_habit"),
     {
       say: "vicar",
-      text: "\"For today, you will be assigned a dormitory. The lists will be read in rank order. Do not take your assignment as a verdict. It is merely an arrangement. Verdicts, on this island, are earned at the table.\""
+      text: "\"You have had your housing letters. Today the lists are read aloud, in rank order, so that you know who you are sleeping beside. Do not take your assignment as a verdict. It is merely an arrangement. Verdicts, on this island, are earned at the table.\""
     },
     {
       say: "vicar",
@@ -538,7 +538,7 @@ scene("quad_address", {
     { label: "next_9" },
     { label: "end_8" },
     {
-      text: "It is a long list. You start counting, and stop, and start again, because it is easier than thinking about what it means that your name has not been read."
+      text: "It is a long list. You start counting, and stop, and start again, because it is easier than thinking about what it means to be read out last."
     },
     {
       text: "The Spectral cluster is gone. The Rare cluster is gone. The lawn has a hole in it where twenty people used to be, and the remainder are all clutching their bags a little tighter."

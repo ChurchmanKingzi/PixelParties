@@ -3,7 +3,7 @@ id: stern_wake
 title: Am Kielwasser – Pippas Objektivdeckel
 day: 1
 time: 
-block: Fähre
+block: Fähre (Heck)
 strand: spine
 duty: optional
 thread: ferry-finds
@@ -31,8 +31,8 @@ Still, fast meditativ, mit einem leisen Fundmoment; die Begleiter brechen die Ru
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~160 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `stern_wake` — 12-12-ferry-stern-bridge.js:24 · ~160 Wörter
+**Code-Szenen** (1, zusammen ~187 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `stern_wake` — 12-12-ferry-stern-bridge.js:24 · ~187 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` → `stern_wake`

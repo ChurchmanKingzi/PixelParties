@@ -40,10 +40,10 @@ Karg und trocken; Viktor spricht in kurzen, sachlichen Sätzen ohne Gesichtsregu
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2758 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_viktor` — 31-deck-a.js:1289 · ~989 Wörter
-- `chat_viktor` — 31-deck-a.js:1433 · ~864 Wörter
-- `isle_viktor` — 31-deck-a.js:1660 · ~832 Wörter
+**Code-Szenen** (4, zusammen ~2751 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_viktor` — 31-deck-a.js:1290 · ~989 Wörter
+- `chat_viktor` — 31-deck-a.js:1435 · ~861 Wörter
+- `isle_viktor` — 31-deck-a.js:1662 · ~828 Wörter
 - `chal_viktor` — 46-isle-challenge.js:340 · ~73 Wörter
 
 **Auslöser:**

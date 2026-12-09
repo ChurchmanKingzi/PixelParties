@@ -41,12 +41,12 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3873 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~3824 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_ashton` — 35-stern-a.js:448 · ~1248 Wörter
 - `deck_ashton` — 35-stern-a.js:824 · ~233 Wörter
 - `post_ashton` — 35-stern-a.js:866 · ~359 Wörter
 - `chat_ashton` — 35-stern-a.js:653 · ~1164 Wörter
-- `isle_ashton` — 35-stern-a.js:1707 · ~590 Wörter
+- `isle_ashton` — 35-stern-a.js:1706 · ~541 Wörter
 - `chal_ashton` — 46-isle-challenge.js:664 · ~279 Wörter
 
 **Auslöser:**
@@ -88,7 +88,6 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 - `rowan_commons_seen` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"Could I look through one of those binders?"“ › Option „"Wher…]; `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“]; `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; +2
 - `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn !(met_jessica)]; +6
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
-- `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
 **Entscheidungen des Spielers:**
 - `ferry_ashton` Auswahl [wenn nicht met_ashton]
@@ -201,7 +200,6 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 - Rowan erfährt ashton_x_family_name („He expects everyone to know his family name.“) — wenn nicht isle_ashton_done › wenn !met_ashton (`isle_ashton`)
 - lernt ashton kennen (Ashton Beaumont-Lyle) — wenn nicht isle_ashton_done (`isle_ashton`)
 - Rowan erfährt ashton_x_nervous_jessica („He was nervous before his placement duel because Jessica would be watching.“) — wenn nicht isle_ashton_done (`isle_ashton`)
-- ashton erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_ashton_done › wenn placement_done (`isle_ashton`)
 - +isle_ashton_done — wenn nicht isle_ashton_done (`isle_ashton`)
 - Rowan erfährt ashton_x_eyes_jessica („He still watches Jessica Montclair when he thinks nobody notices.“), ashton_1 („He buys roses at the town boutique on account and has given one to every woman in the yea…“) — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
 - +wager_isle_ashton_won — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
@@ -217,7 +215,7 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 - +chal_ashton_done — wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780 › wenn nicht s.vars[V] === -1 › wenn nicht s.v… (`chal_ashton`)
 - +chal_ashton_no — wenn !!s.flags[P + "_done"] (`chal_ashton`)
 
-**Figuren (Anzahl Redezeilen):** ashton (133), baylee (1), cas (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** ashton (131), baylee (1), cas (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `cas_heard` → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)

@@ -13,7 +13,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 ### Tag 1
 
-**Fähre**
+**Fähre (Deck)**
 
 - 08:00 [Prolog auf dem Vordeck – Nathan und Baylee](scenes/a1/d01/ferry_prologue.md) `spine` `mandatory` — Rowan wacht um acht Uhr an der Bugreling der Fähre auf, sieht Caldera Key auftauchen und erinnert sich an Laundromat, Online-Ladder, Wildcard-Sieg, Preisdeck und Uniformregeln. Nathan und Baylee sprechen ihn an; je nach Vorstellung erfahren sie (nur bei vollem Namen), dass er „Vance, R. — Wildcard“ von der Passagierliste ist. Danach geht Rowan mit ihnen in die Lounge zum Kartentisch, macht mit ihnen einen Schiffsrundgang oder bleibt allein an der Reling.
 **Fähre (Heck)**
@@ -49,7 +49,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Fähre (Lounge)**
 
 - 09:30 [Inya holt sich ihren Gegner](scenes/a1/d01/inya_finds_rowan.md) `spine` `skippable` — Um halb zehn hat Inya alle anderen gefragt und von allen „after docking“ gehört; sie marschiert zu Rowan, wo immer er an Bord ist, und verlangt, dass er sich setzt. Rowan kann sofort zusagen, auf einem echten Spiel bestehen, erst mit Gideon reden wollen oder gestehen, dass er noch nie an einem echten Tisch gespielt hat.
-**Fähre**
+**Fähre (Deck)**
 
 - 09:45 [Das Schiff rechnet es aus](scenes/a1/d01/ship_figures_it_out.md) `spine` `branch` — Um 09:45, falls noch niemand Rowans Geheimnis verbreitet hat, ruft ein Mädchen über das ganze Deck „It's the one without the jacket!“: Die Passagierliste ist gelesen, die Rechnung gemacht, alle drehen sich zu Rowan um.
 **Fähre (Lounge)**
@@ -59,23 +59,15 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 10:25 [Einlaufen vor Caldera Key](scenes/a1/d01/ferry_arrival.md) `spine` `mandatory` — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis zu drei der vier Grüppchen besuchen (Bug, Salontreppe, Heck, Fotogruppe mittschiffs) oder einfach allein zusehen. Das Finale zeigt alle an der Reling; um 10:40 legt die Fähre an.
 - 10:40 [Anlegen, Quad und Einzug in Bungalow 7](scenes/a1/d01/ferry_docks.md) `spine` `mandatory` — Kapitän Stroud zählt alle von Bord, Rowan betritt den Steg und lernt Cati von der Post kennen. Auf dem Quad begrüßt Kanzlerin Vicar den Jahrgang, Octavia Sterling verliest die Wohnheime, Rowan wird als Letzter und als „Wildcard“ den Commons zugeteilt und bekommt seine rote Jacke. Mama Odalys führt die achtzehn Commons zur Bungalow-Reihe; in Bungalow 7 verteilen Rowan, Nathan und Baylee die Betten.
-**Commons**
+**Insel (Commons)**
 
 - 11:00 [Spaziergang über die Bungalow-Reihe](scenes/a1/d01/row_boardwalk.md) `character` `optional` — Rowan geht den geflickten Plattenweg der Commons einmal ganz ab und liest an den Veranden ab, wer wo wohnt. Unterwegs findet er drei Smug Coins im Sand.
-**Insel (Commons)**
-
 - 11:00 [Freddie und der Einsiedlerkrebs](scenes/a1/d01/isle_freddie.md) `character` `optional` — In den Untiefen hinter der Bungalowreihe taucht Freddie mit einem Einsiedlerkrebs in den Händen auf und legt ihn Rowan in die Hand (wenn er will). Sie zeichnet ihn, schwärmt von ihrer Suite im Spectral Tower mit eckigem Terrassenpool, den sie gegen die Bucht eintauscht, und spürt Sunnys Zählen im Nacken. Kennt Rowan sie noch nicht, stellt sie sich hier vor; vor den Placements ist danach eine Herausforderung möglich (eigene Karte `chal_freddie`).
 - 11:00 [Die Veranda von Bungalow 2](scenes/a1/d01/row_b2.md) `character` `optional` — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Protestbanner gegen die Wurst im Abendeintopf, Freya liegt mit dem Buch auf dem Gesicht quer über zwei Stühlen, Trixie unterhält sich mit Belinda. Rowan muss sich zu Heddas vierseitigem Flugblatt verhalten und kann danach mit allen dreien reden oder eine Partie vorschlagen.
-**Commons**
-
 - 11:00 [Mama Odalys in ihrer Küche (Tag 1)](scenes/a1/d01/meet_odalys.md) `character` `optional` — Spricht Rowan an Tag 1 Mama Odalys in der Küche (Bungalow 1) an, schickt der Knoten ihn vor 14:00 und ohne Mittagessen zum Mittagessen (`row_lunch`), beim ersten Mal danach ins Gespräch (`row_mama`). Später steht sie beschäftigt am Herd: Rowan kann schälen, sie fragen, ob sie Karten spielt, oder versprechen, um sechs da zu sein.
 - 11:00 [Duell mit Freddie im Flachwasser](scenes/a1/d01/chal_freddie.md) `character` `optional` — Rowan fordert Freddie, die hinter der Bungalow-Reihe im Flachwasser taucht, vor den Placements zu einem Spiel heraus. Sie spielt sofort, im nassen Sand, um einen Tischpreis; wer verliert, soll halten, was sie als Nächstes vom Grund heraufholt.
-**Insel (Commons)**
-
 - 11:20 [Die Veranda von Bungalow 4](scenes/a1/d01/row_b4.md) `character` `optional` — Auf der Veranda von Bungalow 4 lötet Maisie an den Eingeweiden eines Projektors, Fiona sitzt mit Kerze und Sonnenschirm im tiefen Schatten, und Leona sitzt so unauffällig auf der Stufe, dass Rowan sie zuerst übersieht. Rowan kann Maisie nach dem Hologramm fragen, Fiona nach der Nadel oder ihrer Mutter, sich zu Leona setzen oder nur grüßen; danach bleibt er bei einer der drei oder fordert eine heraus.
 - 11:20 [Die Veranda von Bungalow 6](scenes/a1/d01/row_b6.md) `character` `optional` — Auf der Veranda von Bungalow 6, gleich neben Rowans eigenem, halten drei Jungen sorgfältig Abstand voneinander: Sammy brütet im schwarzen Mantel am Rand des Schattens, Tobias sitzt auf der Stufe, Dmitri liegt in der Hängematte. Rowan kann Sammy nach dem Mantel fragen, Tobias nach Saltgate, Dmitri nach der Hängematte oder nur grüßen; danach bleibt er bei einem von ihnen oder fordert einen heraus.
-**Commons**
-
 - 11:30 [Mittagessen bei Mama Odalys](scenes/a1/d01/row_lunch.md) `character` `optional` — Mama Odalys lässt Rowan gar nicht erst ablehnen: Er bekommt schwarze Bohnen, Reis und frittierte Kochbanane, das beste Essen seit zwei Wochen. Dabei wiederholt sie ihre Hausregeln und erklärt, dass „Ruhe ab zehn“ keine Sperrstunde ist.
 - 11:30 [Gespräch mit Mama Odalys am Herd](scenes/a1/d01/row_mama.md) `character` `optional` — Nach dem Mittagessen steht Odalys an einem Topf, „that could comfortably contain a person“. Rowan fragt nach ihrer Geschichte, bietet Hilfe beim Abwasch an oder lässt sich erklären, wer auf der Reihe wohnt.
 **Placement-Nachmittag**
@@ -95,12 +87,14 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Abend**
 
 - 18:00 [Willkommensessen bei Mama Odalys](scenes/a1/d01/supper_call.md) `spine` `mandatory` — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, Rowan wählt seine Vorstellung und seinen Platz, Viktor kommt zu spät und findet in Leona eine Gesprächspartnerin. Zum Schluss verkündet Odalys den Plan für Tag 2 und die Campus-Regel.
-**Fähre**
+**Fähre (Deck)**
 
 - [An der Bugreling](scenes/a1/d01/deck_rail.md) `spine` `optional` — Rowan stützt sich auf die nasse Bugreling und sieht die Insel je nach Uhrzeit als Fleck, als Vulkan mit Leuchtturm oder schon mit Bucht, Pier und Dächern. Er redet sich Mut zu und findet beim ersten Mal zwei eingeklemmte Smug Coins.
 - [Kragen zählen auf dem Vordeck](scenes/a1/d01/deck_collars.md) `spine` `optional` — Rowan lehnt an einem Poller und zählt Jacken und Kragen der Erstsemester; das Ergebnis ist genau die Rangordnung des Jahrgangs, mit ihm als Achtunddreißigstem ohne Kragen.
 - [Der Leuchtturm am Südkliff](scenes/a1/d01/deck_lighthouse.md) `spine` `optional` — Rowan späht über den Bug und entdeckt den Leuchtturm auf dem Kliff südlich der Bucht, dahinter einen zweiten Turm und den weißen Strand mit einer Reihe kleiner Dächer – den Commons.
 - [Seekrankheit spielen](scenes/a1/d01/deck_seasick.md) `spine` `optional` — Rowan, der die ganze Überfahrt nicht seekrank war, spielt es probehalber an der Leereling; eine Möwe durchschaut ihn sofort.
+**Fähre (Lounge)**
+
 - [Die Messingplakette am Kartentisch](scenes/a1/d01/lounge_plate.md) `spine` `optional` — Rowan liest die Plakette des Lounge-Tischs: „WINNER STAYS“, darunter eingekratzt „(he doesn't have to play you though)“, daneben Gideons Einsatz-Schild.
 - [Gideon gegen den Deckmatrosen](scenes/a1/d01/lounge_watch.md) `spine` `optional` — Solange der Tisch noch offen ist und Rowan Gideons Muster noch nicht aus Tomis Notizbuch kennt, sieht er zu, wie Gideon einen Deckmatrosen in fünf Zügen auskontert. Gideon bemerkt den Beobachter und fragt, ob es lehrreich war.
 - [An der Kombüsenluke](scenes/a1/d01/lounge_galley.md) `spine` `optional` — An der Kombüsenluke der Lounge kann Rowan Kaffee oder eine Zimtschnecke kaufen oder widerstehen; Nathan hätte gern eine, besitzt aber nur einen Knopf.
@@ -110,16 +104,20 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - [Der Behelfstisch an der Kombüse](scenes/a1/d01/table_settle.md) `spine` `branch` — Mit Noors Charta-Auslegung im Rücken baut Rowan aus zwei Bänken, einer Reisetasche und einer Jacke einen zweiten Tisch an der Kombüse und fordert Gideon öffentlich auf, dort ohne Einsatz gegen Inya zu spielen. Gideon nimmt an, Livvie führt Protokoll, Inya verliert knapp, und niemand trägt Gepäck.
 - [Bankspiel gegen Inya um Zimtschnecken](scenes/a1/d01/inya_rematch.md) `spine` `skippable` — Auf Rowans Angebot („Loser buys the rolls“) spielt Inya mit ihm auf einer Bank bei der Kombüse, Einsatz zwei Zimtschnecken für sechs Smug Coins. Gewinnt Rowan, schmollt sie vier Sekunden und fordert eine Revanche an einem echten Tisch; verliert er, triumphiert sie.
 - [Tomi zahlt die Wetten aus](scenes/a1/d01/table_payout.md) `spine` `branch` — Nach der Entscheidung am Lounge-Tisch rechnet Tomi Rowans Wette ab: Gewinn, Rückzahlung bei ungültiger Wette oder ein mitleidiges Achselzucken.
+**Fähre (Heck)**
+
 - [Erster Gang zum Achterdeck](scenes/a1/d01/stern_first.md) `spine` `optional` — Rowan geht am Schornstein vorbei nach achtern, wo es still wird: Kielwasser, Möwen, ein Gepäckkäfig, eine trockene Bank unter einer Markise und ein halbes Dutzend Leute, jede in ihrer eigenen kleinen Ruhe.
 - [Am Kielwasser – Pippas Objektivdeckel](scenes/a1/d01/stern_wake.md) `spine` `optional` — Rowan steht still an der Heckreling und genießt, dass niemand etwas von ihm will. Beim ersten Mal findet er in der Ecke an den Speigatten einen Objektivdeckel mit „LUND P.“ darin.
 - [Der Gepäckkäfig am Heck](scenes/a1/d01/stern_cage.md) `spine` `optional` — Rowan liest die Anhänger im Gepäckkäfig am Heck und findet ganz unten seine eigene Reisetasche mit einer Nachricht von Aunt Dee.
+**Fähre (Brücke)**
+
 - [Erster Blick ins Ruderhaus](scenes/a1/d01/bridge_first.md) `spine` `optional` — Rowan steigt die Eisentreppe zur Brückennock hinauf und blickt durch die offene Tür ins Ruderhaus, wo ein Mann mit blauer Melone am Steuer steht und redet, ohne sich umzudrehen.
 - [Von der Brückennock über das Schiff](scenes/a1/d01/bridge_overlook.md) `spine` `optional` — Von der Brückennock überblickt Rowan das ganze Schiff: Leute an der Lounge-Treppe, ein Mädchen mit den Füßen über dem Kielwasser, Nathan als stacheliger Punkt im Gespräch. Je nach Stand ist am Lounge-Tisch schon etwas passiert oder es liegt noch in der Luft.
 - [Das Schild am Ruderhaus – Second Chance](scenes/a1/d01/bridge_plate.md) `spine` `optional` — Rowan liest die kleine Messingplakette an der Ruderhaustür mit dem Namen und Motto der Fähre.
 - [Die Seekarte auf dem Kartentisch](scenes/a1/d01/bridge_chart.md) `spine` `optional` — Rowan betrachtet die Seekarte im Ruderhaus: die Insel als stumpfes Oval mit Vulkan, Pier im Süden, Stadt an der Bucht und eine gepunktete Linie an der Nordküste mit der Aufschrift „DO NOT“.
 - [Durchs Fernglas – sieben Dächer](scenes/a1/d01/bridge_binoculars.md) `spine` `optional` — Rowan leiht sich das Fernglas im Ruderhaus und sieht die Insel scharf: Kraterrand, Leuchtturm auf dem Südkliff und am hellen Strand eine Reihe von sieben kleinen Dächern, von denen er das letzte für seins hält.
 - [Die Passagierliste am Ruderhaus](scenes/a1/d01/bridge_list.md) `spine` `optional` — Rowan liest die Passagierliste auf dem Klemmbrett an der Ruderhaustür: 37 getippte Namen und darunter, schräg mit Tinte nachgetragen, „Vance, R. — Wildcard.“
-**Commons**
+**Insel (Commons)**
 
 - [Zwanzig Minuten in der Hängematte](scenes/a1/d01/row_hammock.md) `character` `optional` — Rowan legt sich in die Hängematte zwischen Palme und Wegweiser und genießt, dass hier niemand weiß, wer er ist. Beim Aufstehen fällt eine Karte aus dem Netz.
 - [Den Seesack auspacken](scenes/a1/d01/room_unpack.md) `character` `optional` — Rowan packt in Bungalow 7 seinen Seesack aus; es ist schnell erledigt. Ganz unten findet er eine Karte im Sleeve, die Tante Dee ihm heimlich eingepackt hat.
@@ -152,7 +150,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - [Inya gegen Gideon](scenes/a1/d01/table_inya_vs_gideon.md) `spine` `branch` — Inya hat sich ihren Platz verdient (durch einen Sieg über Rowan oder durch seine Fürsprache) und spielt Gideon um die vier Koffer, Rowan zwei Bänke entfernt. Kennt sie Gideons Geheimnis – nie zuerst angreifen –, wartet sie ihn aus und gewinnt mit einer Kette von Bunny Bombs; sonst greift sie in Zug eins an, läuft in seinen Konter und verliert.
 - [Die Lounge und der Tisch mit dem Messingrand](scenes/a1/d01/lounge_first.md) `spine` `optional` — Rowan steigt zum ersten Mal in die Lounge hinab und gerät mitten in den Streit am einzigen echten Kartentisch: Gideon verweigert der grauen Kragenträgerin Inya ein Spiel und benennt vor dem ganzen Saal den „Wildcard“ ohne Jacke als Hürde, die sie erst schlagen muss. Rowan kann Inya verteidigen, sich mit ihr oder Gideon direkt anlegen, nachfragen, schweigen, Inya bevormunden oder wieder gehen; zwei Kurzfassungen laufen, wenn der Tisch schon entschieden ist oder Rowan Inya vorher seine Nervosität gestanden hat.
 - [Zimtschnecken mit Inya](scenes/a1/d01/inya_rolls.md) `character` `optional` — Nach dem Bankspiel um die Zimtschnecken (`inya_rematch`) zahlt der Verlierer an der Galley-Luke sechs Smug Coins, und Rowan und Inya essen unter dem Fenster mit der Insel darin. Rowan kann nach ihren Kaninchen fragen, nach ihrer Meinung über Gideon oder einfach schweigend essen; zum Schluss kündigt sie eine laute Revanche an.
-**Fähre**
+**Fähre (Deck)**
 
 - [Pippa und Georgie auf der Taurolle](scenes/a1/d01/ferry_pippa_georgie.md) `character` `optional` — Auf dem Vordeck sitzt ein kleines Mädchen mit Plüschdrachen und Deckbox auf einer Taurolle, umkreist von einer Fotografin: Rowan lernt Georgie Santa und Pippa Lund gemeinsam kennen. Je nachdem, wen er zuerst anspricht, beginnt die Szene bei Georgie oder bei Pippas Schnappschuss von ihm; danach mischt Georgie für Pippas Kamera, verwandelt sich mit Karten in der Hand, und Pippa fragt nach Rowans Nachnamen für die Bildunterschrift. Am Ende kann Rowan Georgie um ein Spiel bitten.
 - [Pippa bekommt ihren Objektivdeckel zurück](scenes/a1/d01/pippa_lenscap.md) `character` `skippable` — Hat Rowan am Heck den Objektivdeckel „LUND P.“ gefunden, kann er ihn Pippa zurückgeben; sie ist überglücklich, weil sie seit dem Verlust Georgies Socke als Kappe benutzt hat, und verspricht ihm ein gutes Foto.
@@ -164,7 +162,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - [Livvie zählt Zimtschnecken](scenes/a1/d01/meet_livvie.md) `character` `optional` — An der Galley-Luke zählt Livvie auf ihrem Klemmbrett jede verkaufte Zimtschnecke, ohne selbst eine zu kaufen, und bemerkt Rowans Griff an die linke Tasche. Rowan kann ihr eine halbe oder ganze Schnecke ausgeben, nach ihren Preisen fragen, um zehn Münzen gegen sie spielen und über ihre Kartenentwürfe, ihr Budget und ihre Herkunft reden; an Land sitzt sie auf der Stufe von Bungalow 3 und hat gerade erfahren, dass die Commons-Mahlzeiten nichts kosten.
 - [Jun-ho schreibt die Messingplakette neu](scenes/a1/d01/meet_junho.md) `character` `optional` — Am Fenster der Lounge nennt Jun-ho Rowan „the edge case“: die Plakette „WINNER STAYS“ sei an diesem Morgen auf vier Arten gelesen worden, und er schreibt sie ungefragt neu. Rowan liest seine Fassung als Betroffener gegen, bekommt dafür eine Notiz über seine Hand an der linken Tasche und kann über Hüllenfarben, Notizen als Freundlichkeit und Jun-hos Zimmerdokument reden. An Land sitzt Jun-ho am Brunnen des Quad und entwirft einen Namensindex für das Ladder-Brett.
 - [Eloise malt den Salon](scenes/a1/d01/meet_eloise.md) `character` `optional` — Unter einem offenen Fenster der Lounge kniet Eloise auf der Bank und malt den Salon als Farbstreifen; sie bittet Rowan, stillzustehen, weil das Licht durch sein Ohr fällt, und zeigt ihm, dass sie ihn als einzigen Menschen im Raum eigens mischen musste – graugrün. Im langen Gespräch geht es um die Insel, ihre Karnevalsfamilie und das Zimmer auf ihrer Hand; an Land malt sie auf dem Quad den Uhrturm, und Rowan kann ihr die Zeit sagen oder sie herausfordern.
-**Commons**
+**Insel (Commons)**
 
 - [Fremde Wäsche falten](scenes/a1/d01/laundry_fold.md) `character` `optional` — In der Waschküche (Bungalow 8) steht ein Korb mit fremder, trockener Wäsche und einem uralten Zettel „BACK IN FIVE“. Rowan faltet ihn zusammen, ohne nachzudenken, und fühlt sich zum ersten Mal seit dem Hafen völlig kompetent.
 **Placement-Nachmittag**

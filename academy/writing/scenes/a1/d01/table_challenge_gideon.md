@@ -38,7 +38,7 @@ Stilles Duell vor lautem Publikum; Gideons trockene Diagnosen („I should call 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~888 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `table_challenge_gideon` — 33-lounge-a.js:1935 · ~888 Wörter
+- `table_challenge_gideon` — 33-lounge-a.js:1937 · ~888 Wörter
 
 **Auslöser:**
 - aufgerufen von `ferry_gideon` in `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)

@@ -97,7 +97,7 @@ Georgie ist vierzehn, weit weg von zu Hause und wird als Kind geschrieben: klug 
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 6 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 15:24 · `pl_r3_opponents` (spine/optional, 8 Zeilen) — Nach Runde 3 warten alle auf die Karten. Rowans letzter Gegner kommentiert das Spiel, Rana und Nathan nennen ihre Bilanzen, Inya kommt auf ihn zu. Nach den Ran…
-- Tag 1 · `meet_georgie` (character/optional, 124 Zeilen) — Nach der Begegnung auf der Taurolle kann Rowan Georgie wieder besuchen, mit ihr spielen, ihr Drachen-Eier-Deck erraten und sie nach Feder, Händen, Turm-Suite, …
+- Tag 1 · `meet_georgie` (character/optional, 122 Zeilen) — Nach der Begegnung auf der Taurolle kann Rowan Georgie wieder besuchen, mit ihr spielen, ihr Drachen-Eier-Deck erraten und sie nach Feder, Händen, Turm-Suite, …
 - Tag 1 · `meet_pippa` (character/optional, 5 Zeilen) — Nach der gemeinsamen Begegnung auf der Taurolle findet Rowan Pippa an Bord wieder beim Filmwechsel zwischen den Rettungsbootklampen; er kann den Objektivdeckel…
 - Tag 1 · `ferry_pippa_georgie` (character/optional, 30 Zeilen) — Auf dem Vordeck sitzt ein kleines Mädchen mit Plüschdrachen und Deckbox auf einer Taurolle, umkreist von einer Fotografin: Rowan lernt Georgie Santa und Pippa …
 - Tag 1 · `georgie_game` (character/skippable, 10 Zeilen) — Auf einem windgeschützten Stück Deck spielt Rowan ohne Einsatz gegen Georgie; mit den Karten in der Hand ist sie ruhig und sicher und liest sein Deck an den dr…
@@ -195,11 +195,11 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
 - `rowan_x_reads_decks` Given a deck's name, he recites its whole plan and its weak point under his breath, as if reading it off a bo… — `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
 - `rowan_x_plays_online` He knows most decks from playing against them online, never from across a real table. — `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
 - `rowan_deck` Plays Gather That Storm!. — `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“); `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“]
-- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done › Option „"I've done mine. The walking i…]; `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „"Your hands went dead still the second you had the cards. Min…]
 - `rowan_x_slept_on_deck` He spent the night of the crossing out on deck, asleep against the rail and on the bench under the lifeboat. — `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa › Option „"Sit wherever you like. I spent th…]
 - `rowan_x_checks_pocket` He keeps touching the deck in his pocket, as if checking it is still there. — `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“)
 - `rowan_x_first_table` He had never played on a physical table in front of people before the placements. — `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"I've never shuffled for a real game in my life. Online, the …]; `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „"Your hands went dead still the second you had the cards. Min…]
 - `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“]
+- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „"Your hands went dead still the second you had the cards. Min…]
 - `rowan_x_commons` He is housed in the Commons, the gray-collar dorm on the beach. — `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „"White and gold on your collar. That's the tower, isn't it?"“…]
 - `rowan_x_covered_branden` He backed up Branden's lifebuoy 'exercise' in front of the captain: eleven seconds, he said. — `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn nicht !(met_branden) › wenn nicht !(branden_prank_buddy)]
 - `rowan_x_photographed_pippa` He took Pippa's own photograph with her camera as the island arrived. — `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [wenn nicht !(met_pippa) › Option „"Wait. Give me the camera. You shou…]
@@ -210,13 +210,12 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("georgie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (76):
+- Quellen (75):
   - +3 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Noticed Ember“ [Option „"That dragon of yours. Is the deck dragons?"“ › wenn georgie_ember]
   - +2 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Guessed by accident“ [Option „"You went very quiet when I said 'eggs'. Was I close?"“ › wenn georgie_…]
   - +2 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Asked gently“ [Option „"Would it be all right if I asked what you play? You can say no."“]
   - +1 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Knew the order of her deck“
   - +1 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Talked it through“
-  - +2 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Told her how it went“ [wenn nicht isle_georgie_done › Option „"I've done mine. The walking in is the w…]
   - +2 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Admitted it too“ [wenn nicht isle_georgie_done › Option „"Mine's still to come. I'm trying not to…]
   - -1 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Said it didn't count“ [wenn nicht isle_georgie_done › Option „"Just have fun with it. It's only a plac…]
   - +2 `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) „Offered to sit in“ [wenn nicht isle_georgie_done › Option „"Would it help to have a friendly face o…]
@@ -281,7 +280,8 @@ The dark turn is hard on her. She is observant in the way prodigies are, and by 
   - +2 Freetime georgie „Just sat with her“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
   - -1 Freetime georgie „Talked about being good after all“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht s.day !…]
   - +2 Freetime georgie „Asked her to explain a line of play“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Walk me t…]
-  - … und 6 weitere
+  - -1 Freetime georgie „Offered to ask her opponents to go easy“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Your nose…]
+  - … und 5 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

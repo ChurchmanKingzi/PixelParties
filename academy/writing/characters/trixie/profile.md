@@ -97,7 +97,7 @@ Trixie ist achtzehn, die Jüngste und das einzige Mädchen von Hollis Honey am R
 ### Auftritte in erzählten Szenen (24)
 
 - Tag 1 08:00 · `meet_trixie` (character/optional, 54 Zeilen) — Rowan will an der Steuerbordreling vorbei und wird von einem wippenden Mädchen gestoppt: Direkt unter seiner Hand läuft eine erschöpfte Honigbiene. Trixie Holl…
-- Tag 1 11:00 · `row_b2` (character/optional, 15 Zeilen) — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Prote…
+- Tag 1 11:00 · `row_b2` (character/optional, 16 Zeilen) — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Prote…
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 6 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
 - Tag 1 14:29 · `placement_r2` (spine/mandatory, 3 Zeilen) — Zweite Runde am selben Feature-Tisch. Je nach Ergebnis gegen Rana spielt Rowan gegen eine von neun festgelegten Gegnerinnen bzw. Gegnern; danach ist er mit 0, …
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 6 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
@@ -141,7 +141,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `trixie_9` [trait] When she is truly frightened she stops bouncing altogether, and that has only happened twice in her life. — **offen**
 - `trixie_10` [trait] Her design notebook holds forty-one insect archetypes she means to invent, one family to a page, each with a name, a queen and a list of who it is friends with. — *möglich*: Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Honestly? Tired."“]
 - `trixie_11` [trait] She knows every insect family already in the game — Bomblebees, Sparkfly, Cybug, the Spiders and one lonely Motharch Squire — and is personally upset that the moth has no court. — *möglich*: `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [Option „Trixie, with her jar.“]; Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 3 && s.minutes < 540]
-- `trixie_12` [trait] She designs swarms the way bees build: lots of small, cheap cards that each do one job and only matter together. Dr Blum's cost curves made her cry once and then made her better. — **offen**
+- `trixie_12` [trait] She designs swarms the way bees build: lots of small, cheap cards that each do one job and only matter together. Dr. Blum's cost curves made her cry once and then made her better. — **offen**
 - `trixie_x_belinda` [event] She adopted Belinda, a stowaway honeybee who rode aboard the ferry on Hedda's hair, and is finding her a home. — *möglich*: `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [wenn nicht met_trixie]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen › wenn trixie_ferry_belinda]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn nicht chat_hedda_done && chat_freya_done && chat_trixie_done && !["hedda",…]
 - `trixie_x_birthday` [event] Her birthday is on day 10, the second Wednesday; Mama bakes her a cake after supper. — *möglich*: Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 8 && s.minutes < 465 ›…]
 - `trixie_x_placement` [event] She won at most one of her three placement games. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“) [wenn Y3(s) === "trixie"]; Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn !WON(id)(s) && !LOST(id)(s)]
@@ -311,6 +311,7 @@ Why the makers' major. She does not want to beat anyone with bees; she wants the
 
 ### Flags rund um Beatrix "Trixie" Hollis (gesetzt → gelesen)
 
+- `b2_ferry_trixie` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)
 - `b2_knew_trixie` ← `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)
 - `bf_danced_trixie` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) → nirgends gelesen
 - `chal_trixie_no` ← `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) → nirgends gelesen

@@ -3,7 +3,7 @@ id: deck_lighthouse
 title: Der Leuchtturm am Südkliff
 day: 1
 time: 
-block: Fähre
+block: Fähre (Deck)
 strand: spine
 duty: optional
 covers: [deck_lighthouse]
@@ -30,7 +30,7 @@ Kurz, bildhaft, staunend; Nathans Übermut als Schlusspointe.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~93 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `deck_lighthouse` — 10-10-ferry-deck.js:435 · ~93 Wörter
+- `deck_lighthouse` — 10-10-ferry-deck.js:436 · ~93 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` → `deck_lighthouse`

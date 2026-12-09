@@ -215,7 +215,7 @@ scene("umb_ruins_night", {
         { text: "You fill his cup from the pot and give it back. He holds it with both hands and doesn't drink it for a long time." },
         AFF("viktor", 2, "Said nothing when it mattered") ] }
     ] }),
-    W_(JOURNAL, { think: "Everybody dreams in a dead man's voice sometimes. You've done it yourself." }),
+    W_(JOURNAL, { think: "Everybody dreams in a dead man's voice sometimes. I've done it myself." }),
     W_(NF("viktor_trust"), AFF("viktor", 1, "A second night out with him")),
     TRUST_STEP,
     { time: 30 },
@@ -392,7 +392,7 @@ scene("umb_scullery", {
     { text: "The walls stand plumb. On the second floor, between two boards, a curtain is still tied back, as if somebody meant to open the window in the morning." },
     { text: "Crickets all over the ridge. An owl somewhere downhill, asking the same question twice. The house sits in the middle of the noise and adds nothing to it, the way stone houses don't." },
     { text: "On the north side of the fence Viktor kneels by a post. A square of chain-link there has been cut and closed again with green garden wire. He untwists it like a man opening a parcel he has opened before." },
-    W_(F("umb_fence_cut_seen"), { think: "The mended place in the fence. You found it by daylight and wondered who. Of course it was him." }),
+    W_(F("umb_fence_cut_seen"), { think: "The mended place in the fence. I found it by daylight and wondered who. Of course it was him." }),
     { text: "He holds the flap for you, follows, and twists the wire shut behind you both. Round the back, under the eaves, one low shutter hangs a finger's width crooked on its hinge." },
     SAY("viktor", `"Scullery." He lifts the shutter; it comes away from the frame without a sound. "Somebody oils this one too." A pause. "Not me."`),
     LEARN("viktor_x_scullery"),
@@ -407,7 +407,7 @@ scene("umb_scullery", {
     { text: "He climbs in over the sill and is gone. For a moment a slit of light moves in the room behind the shutter; then not even that." },
     { text: "You stand under the tree. The noise of the ridge comes back. Far below, the campus is a handful of lit windows, and out past it the lighthouse turns, steady, minding the sea." },
     { text: "Now and then a thin line of light shows between two boards: the ground floor first, then higher, then higher again, moving from window to window like somebody going through a house one room at a time." },
-    { think: "Nothing comes up the path. An owl. A moth the size of your palm. Once, a long way off on the Quad, a lantern that stops, and goes on, and is somebody else's business." },
+    { text: "Nothing comes up the path. An owl. A moth the size of your palm. Once, a long way off on the Quad, a lantern that stops, and goes on, and is somebody else's business." },
     { time: 25 },
     { text: "He comes back out over the sill with dust on his knees and nothing in his hands. He sets the shutter back as he found it and stands a moment with one palm flat against the wall." },
     SAY("viktor", `"Every room but one."`),
@@ -427,7 +427,7 @@ scene("umb_scullery", {
     { bg: "umbra_kitchen" },
     { text: "Through the kitchen into the house, and within ten steps you understand what whoever boarded it up must have understood too: nothing here is broken. The floors are level. The plaster is whole. The doors hang true." },
     { think: "And the men outside haven't been in. There's scaffolding on every wall and not one bootprint in this dust." },
-    { think: "Structural damage. You've lived in buildings with more damage than this. You've lived above one." },
+    { think: "Structural damage. I've lived in buildings with more damage than this. I've lived above one." },
     { text: "It isn't damage. It's a pause. An October nine years gone, held exactly where somebody let go of it." },
     { label: "rooms" },
     { choice: [
@@ -444,9 +444,9 @@ scene("umb_scullery", {
             SAY("viktor", `"She pours me doubles." A pause. "She tears up my tab, every time. She's never once said why."`),
             LEARN("josie_x_umbra_first_year"), { flag: "umb_sc_jhart" }, AFF("viktor", 1, "Made the connection, quietly") ] },
           { text: "Keep it to yourself for now.", steps: [
-            { think: "J. Hart. You know where you've seen that. You put it away to think about in daylight." } ] }
+            { think: "J. Hart. I know where I've seen that. I'll put it away and think about it in daylight." } ] }
         ] }),
-        W_(NF("umb_mulligan_sign"), { think: "J. Hart. The name means nothing to you. To whoever wrote it four days running, it looks as if it meant a lot." }),
+        W_(NF("umb_mulligan_sign"), { think: "J. Hart. The name means nothing to me. To whoever wrote it four days running, it meant a lot." }),
         { time: 4 } ], goto: "rooms" },
       { text: "The common room.", when: NF("umb_sc_c"), steps: [
         { flag: "umb_sc_c" },
@@ -462,7 +462,7 @@ scene("umb_scullery", {
         { bg: "umbra_hall" },
         { text: "Rows of coat hooks down both sides of the hall, and on the hooks, jackets: red, gold, black, all three majors, all with the same black collar. Here and there a scarf. Boots under them, toes together." },
         { text: "Your own collar is gray. Theirs are black, every one, the black the rumor promises the new Umbras: nine years of dust on it, and it's still the darkest thing in the hall." },
-        { think: "You find you've put a hand up to your own collar without meaning to." },
+        { text: "You find you've put a hand up to your own collar without meaning to." },
         { choice: [
           { text: "Take one of the jackets down.", steps: [
             { text: "It comes off the hook lighter than you expect, stiff at the folds. Dust slides off the shoulders in a soft gray sheet." },
@@ -476,7 +476,7 @@ scene("umb_scullery", {
         { flag: "umb_sc_d" },
         { text: "A long room with three stone tables, their playmats gone the color of dust. On the middle table, a game is still going." },
         { text: "Two hands face down at either end. A board laid out between them: Heroes in their rows, a Potion half played, a counter left on six, everything under the same gray fur of years." },
-        W_(F("umb_courier_index"), { think: "'House cup: Umbra take the stone table.' The Courier's index. You're standing next to the stone table." }),
+        W_(F("umb_courier_index"), { think: "'House cup: Umbra take the stone table.' The Courier's index. I'm standing next to the stone table." }),
         { choice: [
           { text: "Read the board. Who was winning?", steps: [
             { text: "You can't help it; you read it the way you'd read any board. The window seat. Lethal next turn, if they'd seen it. Two turns at most." },
@@ -590,7 +590,7 @@ scene("umb_ed_two", {
     { text: "Ed sets off along the fence at a jog, rattling nothing, which for Ed is an act of great restraint. On the north side, by a post, he stops dead." },
     SAY("ed", `"Somebody's been IN." He points at a square of chain-link closed with green garden wire. "Look! Somebody cut it and wired it SHUT again. Neat, too."`),
     LEARN("ed_x_expedition_two"), WITNESS(["tomi", "trixie"], "ed_x_expedition_two"),
-    W_(F("umbra_entered"), { think: "You know exactly whose wire that is. You've been through it." }),
+    W_(F("umbra_entered"), { think: "I know exactly whose wire that is. I've been through it." }),
     W_(AND(F("umb_viktor_asked_ed"), NF("umbra_entered")), { think: "'The fence on the north side. Keep him off it.'" }),
     SAY("tomi", `"Through is through, my friend." Pencil hovering. "Halfway is a matter for the stewards."`),
     { choice: [
@@ -871,7 +871,7 @@ scene("umb_storm", {
   background: "commons_beach",   // der Sturm über der Reihe; goto commons_kitchen wechselt in die Küche
   steps: [
     { flag: "umb_storm_done" },
-    W_((s) => s.minutes < HM(19, 15), { text: "At a quarter to seven the sky over the cove goes the color of a bruise, every palm on the row leans the same way at once, and the squall arrives: not falling but coming sideways, like something thrown." }),
+    W_((s) => s.minutes < HM(19, 15), { text: "At a quarter to seven the sky over the cove goes from gold to slate in a minute, every palm on the row leans the same way at once, and the squall arrives: not falling but coming sideways, like something thrown." }),
     W_((s) => s.minutes >= HM(19, 15), { text: "The squall has been at the row for a while by the time you're in it: rain coming sideways off the sea, the boardwalk under an inch of water, every palm leaning the same way." }),
     { goto: "commons_kitchen", travel: 0 },
     { text: "Bungalow 1 becomes the lifeboat. Mama's kitchen fills with the Commons, wet to the knees and laughing, and with buckets, because the roof over the pantry has discovered a talent." },

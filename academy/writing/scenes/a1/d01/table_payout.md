@@ -3,7 +3,7 @@ id: table_payout
 title: Tomi zahlt die Wetten aus
 day: 1
 time: 
-block: Fähre
+block: Fähre (Lounge)
 strand: spine
 duty: branch
 thread: ferry-table
@@ -33,8 +33,8 @@ Kurze, trockene Abrechnung; Tomi geschäftsmäßig-charmant.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~100 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `table_payout` — 11-11-ferry-lounge.js:479 · ~100 Wörter
+**Code-Szenen** (1, zusammen ~129 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `table_payout` — 11-11-ferry-lounge.js:479 · ~129 Wörter
 
 **Auslöser:**
 - aufgerufen von `table_settle` in `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“)
