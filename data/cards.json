@@ -18689,7 +18689,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "Play this card immediately when an opponent's Hero uses a Spell. Increase that Spell's level by 1. If the Spell's level is now too high for that Hero to use it, it is negated and sent to the discard pile. If it does, your opponent may immediately perform an additional Action afterwards.",
+    "effect": "Play this card immediately when an opponent's Hero uses a Spell. Increase that Spell's level by 1. If the Spell's level is now too high for that Hero to use it, it is negated and sent to the discard pile. If it is, your opponent may immediately perform an additional Action afterwards.",
     "archetype": "",
     "setID": "PP MOE",
     "banned": "",
