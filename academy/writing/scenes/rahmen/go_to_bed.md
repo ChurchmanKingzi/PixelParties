@@ -30,7 +30,7 @@ Knapp, alltäglich.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~17 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `go_to_bed` — 45-days.js:140 · ~17 Wörter
+- `go_to_bed` — 45-days.js:147 · ~17 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

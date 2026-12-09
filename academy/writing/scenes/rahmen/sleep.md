@@ -32,7 +32,7 @@ Ruhig, wiederkehrend, gemütlich; ein Ritual mit kleinen Variationen.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~379 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sleep` — 45-days.js:83 · ~379 Wörter
+- `sleep` — 45-days.js:88 · ~379 Wörter
 
 **Auslöser:**
 - Ereignis `pp_day1_bed` → `sleep`, Tag 1

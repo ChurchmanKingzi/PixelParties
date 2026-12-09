@@ -87,3 +87,4 @@ Neue Punkte bekommen die nächste freie Nummer. Erledigte Punkte werden gelösch
 - **O-069** [fix] {talk_rafa_day2, rafa} talk_rafa_day2 sagt „a week“, der Schäler kommt aber schon „Thursday“ (Tag 4)
 - **O-070** [ausbau] {odalys} Mama Odalys hat noch keine Figurenakte (writing/characters/odalys/profile.md)
 - **O-071** [ausbau] {chat_marit, marit} Probe ohne Romance-Route (Bibel marit_e1: einmal zur Probe ins Theater) ist ungeschrieben; heute nur Angebot bzw. Ablehnung „I'd rather watch“
+- **O-072** [ausbau] {sunny_dawn, sunny_springs, sunny} Sunny-Route: Liegt das Nachtschwimmen spät (Tag 23–25), sieht Rowan in Akt 1 nur die ersten Schritte (Ereignisse hart bis Tag 25); die übrigen Schritte in Akt 2 nachlaufen lassen

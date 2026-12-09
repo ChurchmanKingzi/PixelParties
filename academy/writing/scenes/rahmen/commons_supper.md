@@ -31,7 +31,7 @@ Behaglich, wiederkehrend; Odalys als feste Größe.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~224 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `commons_supper` — 45-days.js:148 · ~224 Wörter
+- `commons_supper` — 45-days.js:155 · ~224 Wörter
 
 **Auslöser:**
 - Platz `commons_kitchen` (odalys) → `commons_supper`

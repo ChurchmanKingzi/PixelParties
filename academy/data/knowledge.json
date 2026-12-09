@@ -12032,6 +12032,15 @@
      "to": "23:00",
      "how": "told",
      "learner": "rowan"
+    },
+    {
+     "scene": "sunny_dawn",
+     "file": "42c-sunny-route.js",
+     "day": 21,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Sunny-Route: Morgen nach dem Nachtschwimmen, Becken um sechs",
+     "note": "k65: O-066"
     }
    ]
   },
@@ -12336,7 +12345,17 @@
    "text": "Kindness to Baylee",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "sunny_cove",
+     "file": "42c-sunny-route.js",
+     "day": 22,
+     "how": "seen",
+     "learner": "rowan",
+     "cond": "Sunny-Route: Baylee floats on his own with Rowan and Sunny helping",
+     "note": "k65: O-066, Bibel sunny_e2"
+    }
+   ]
   },
   "sunny_like_8": {
    "who": "sunny",
@@ -110004,6 +110023,25 @@
      "learner": "rowan",
      "cond": "Ereignis pp_sunny_stand (Tag 20 ab 17:45, Tag 21 07:30–20:30), ab Stufe Friend",
      "note": "k65: Bibel sunny_e3 „Where do I stand“"
+    }
+   ],
+   "added_by": "k65-sunny-route"
+  },
+  "sunny_x_no_later": {
+   "who": "sunny",
+   "cat": "history",
+   "text": "She doesn't do 'later': if she has something good, she holds on to it now, because things have gone before, from one day to the next. The long story is 'not today's'.",
+   "deep": false,
+   "how": "",
+   "sources": [
+    {
+     "scene": "sunny_hold",
+     "file": "42c-sunny-route.js",
+     "day": 23,
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Sunny-Route nach sunny_cove (Ereignis pp_sunny_hold, Commons, 11:00–19:30)",
+     "note": "k65: O-066, Spielgestalter 9.12.2026"
     }
    ],
    "added_by": "k65-sunny-route"

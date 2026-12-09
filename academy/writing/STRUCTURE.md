@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 320 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 1 · main/optional 24 · main/skippable 26 · side/branch 13 · side/mandatory 3 · side/optional 25 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
+Karten: 326 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/mandatory 1 · frame/optional 2 · main/branch 11 · main/mandatory 1 · main/optional 24 · main/skippable 26 · side/branch 13 · side/mandatory 3 · side/optional 31 · side/skippable 5 · spine/branch 20 · spine/mandatory 22 · spine/optional 67 · spine/skippable 33
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -668,11 +668,15 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 ### Tag 20–25 (frei im Zeitraum)
 
 - [Nachtschwimmen an der Driftwood Cove](scenes/a1/d20/sunny_swim.md) `side` `optional` — Das erste Date der Sunny-Route: Nachtschwimmen innerhalb der Felsen, ein Wettrennen zur Boje oder gemeinsames Treiben, und am Ende ihr ehrliches „You right?“.
+### Tag 21–25 (frei im Zeitraum)
+
+- 05:45 [Pool um sechs: erste Tauchstunde](scenes/a1/d21/sunny_dawn.md) `side` `optional` — Am Morgen nach dem Nachtschwimmen klopft Sunny um Viertel vor sechs an Bungalow 7 und holt Rowan zum Pool. Erste Tauchstunde am Beckenrand: Atemanhalten von 34 auf 58 Sekunden, Regel „never alone“, dann „Same time tomorrow?“.
 ### Tag 21
 
 - 11:15 [Die Matinee](scenes/a1/d21/marit_matinee.md) `side` `mandatory` — Sonntagsvorstellung von „The Second Storm Cloud“ vor sieben Zuschauern. Marit überspielt Rowans zitternde Hände; er kann ihr die Jacke geben, sie gewinnen lassen oder die Kutsche absichtlich verpassen.
 ### Tag 21–25 (frei im Zeitraum)
 
+- 12:30 [Zettel an Bungalow 7](scenes/a1/d21/sunny_notes.md) `side` `optional` — Vier Zettel von Sunny an der Tür von Bungalow 7 („Not worried. Counting.“, eine große Eins). Nathan liest sie alle vor und legt eine ROMANCE-Seite an.
 - 13:30 [Die verpasste Matinee](scenes/a1/d21/marit_matinee_missed.md) `side` `optional` — Rowan hat die Matinee verpasst. Cas hat den Stranger vom Blatt gelesen; Marit sagt es ihm in der großen Stimme und meint es in der kleinen.
 ### Tag 22
 
@@ -680,15 +684,33 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 13:00 [Nathan ruft zur Geisterwache](scenes/a1/d22/umb_gw_invite.md) `main` `skippable` — Montag, Tag 22: Nathan kommt mit einer Bratpfanne angerannt: „GHOST WATCH. Tonight. The Quad. Ten o'clock.“ Leute hätten nachts ein Licht in Umbra House gesehen, und die Bauarbeiter gingen um drei.
 - 15:00 [Viktor geht trotzdem hinauf](scenes/a1/d22/umb_gw_viktor.md) `main` `skippable` — Viktor hat von Ed (zweimal) von der Geisterwache gehört und geht in der Nacht trotzdem hinauf. Wenn Rowan schon im Haus war oder Wache gehalten hat und Viktor ihm vertraut, bietet er an: „You could watch them watch me.“
+### Tag 22–25 (frei im Zeitraum)
+
+- 16:45 [Driftwood Cove: Baylee schwimmt, zweite Tauchstunde](scenes/a1/d22/sunny_cove.md) `side` `optional` — Baylee schwimmt zwölf Sekunden allein (Bibel `sunny_e2`). Danach zweite Tauchstunde: Druckausgleich und Flossen, auf fünf Meter. Rowan holt sich einen Sonnenbrand.
+### Tag 22
+
+**Bewegung III „Inside“**
+
 - 21:30 [Wache unter dem Baum, während der Quad zusieht](scenes/a1/d22/umb_ghost_inside.md) `main` `branch` — Fassung B: Rowan folgt Viktor um halb zehn hinauf und hält unter dem Baum Wache, während Viktor mit der Lampe durch das Erdgeschoss geht. Unten auf dem Quad blitzt zwischen den Taschenlampen Nathans Pfanne. Viktor löscht das Licht und wartet, bis den Zuschauern langweilig wird – elf Minuten.
 - 21:50 [Nathan holt Rowan ab](scenes/a1/d22/umb_gw_fetch.md) `main` `skippable` — Um kurz vor zehn steht Nathan mit Pfanne, zwei Decken und einer knisternden Tüte im Bungalow: „The ghost won't wait! Probably!“ Rowan kommt mit oder geht schlafen.
 - 22:15 [Geisterwache auf dem Quad](scenes/a1/d22/umb_ghost_watch.md) `main` `branch` — Fassung A: Auf den Nordstufen des Quads sitzt ein kleines Publikum in Decken und starrt zum Kamm. Um 22:40 wandert ein Lichtschlitz durch das Erdgeschoss von Umbra House. Tavita kommt mit Laterne und Kakao: „That's not a ghost. Ghosts don't need matches.“ Rowan schiebt es auf Mr. Grieve, spinnt mit Nathan Geistertheorien oder beobachtet Tavita.
+### Tag 23–25 (frei im Zeitraum)
+
+- 07:00 [Die Riffkante](scenes/a1/d23/sunny_reef.md) `side` `optional` — Ein einziges Klopfen um sieben (die neuen Regeln halten). Dritte Tauchstunde an der Riffkante auf sieben Meter; Sunny lässt Rowan die Kante allein sehen. Ein Wadenkrampf, harmlos.
 ### Tag 23
 
 **Bewegung III „Inside“**
 
 - 07:00 [Nathan erzählt von der Geisterwache](scenes/a1/d23/umb_gw_tell.md) `main` `branch` — Wer die Geisterwache verpasst hat, bekommt sie am Morgen von Nathan nachgespielt: das Licht, Sammys Satz, Tavitas tiefe Stimme („Ghosts don't need matches.“) und die nie gebrauchte Pfanne.
 - 07:30 [Somebody's ghost owes me a night's sleep](scenes/a1/d23/umb_gw_tavita.md) `main` `branch` — Nach Fassung B geht Tavita am Morgen mit seinem Kaffee an Rowan vorbei, ohne stehen zu bleiben: „Somebody's ghost owes me a night's sleep.“
+### Tag 23–25 (frei im Zeitraum)
+
+- 11:00 [Zu viel](scenes/a1/d23/sunny_hold.md) `side` `optional` — Es wird zu viel: Sunny ist überall. Rowan spricht es an; sie sagt „I don't do ‚later‘“ und deutet an, warum sie festhält. Danach neue Regeln: morgens und abends zählen, dazwischen „allowed out of my sight“.
+- 16:00 [Cliff Path und Hot Springs](scenes/a1/d23/sunny_springs.md) `side` `optional` — Lauf auf dem Cliff Path mit aufgeschürftem Knie, dann die Hot Springs: ihre Beine auf seinem Schoß, höchstens ein Kuss. Rowan zählt sie zurück: „Two. You forgot yourself.“
+### Tag 23
+
+**Bewegung III „Inside“**
+
 - 18:45 [Die Bö und das nasse Tagebuch](scenes/a1/d23/umb_storm.md) `main` `skippable` — Der angekündigte Squall fegt über die Commons; Mamas Küche wird zum Rettungsboot. Rowan sucht den Hammer für Baylee, schöpft mit Inya oder kommentiert mit Nathan. Kennt er das Tagebuch, kommt Viktor durchnässt herein, das Buch unter dem Arm: Im Hinterzimmer trocknen sie Seite für Seite, und Viktor liest Zeilen seines Vaters in einer fremden, älteren Stimme.
 ### Tag 24
 

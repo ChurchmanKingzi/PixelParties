@@ -32,14 +32,15 @@ Direkt und warm; Sunny ohne Grinsen, einmal. Kein Drama, keine Kränkung bei Nei
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~707 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sunny_stand` — 42c-sunny-route.js:142 · ~707 Wörter
+**Code-Szenen** (1, zusammen ~733 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `sunny_stand` — 42c-sunny-route.js:160 · ~733 Wörter
 
 **Auslöser:**
 - Ereignis `pp_sunny_stand` → `sunny_stand`, Tag 20 17:45–22:00
 - Ereignis `pp_sunny_stand21` → `sunny_stand`, Tag 21 07:30–20:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `freya_ended` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_open_secret` ← `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
 - `sunny_advice_taken` ← `talk_sunny_advice` (Tag 9, „Sunny gibt Rat“) [Option „"Then I'll play it your way."“]
 - `sunny_asked_want` ← `talk_sunny_brochure` (Tag 12, „Das Gesicht für die Broschüre“) [Option „"And what did you want?"“]
@@ -60,7 +61,7 @@ Direkt und warm; Sunny ohne Grinsen, einmal. Kein Drama, keine Kränkung bei Nei
 - +sunny_stand_asked
 - Rowan erfährt sunny_x_likes_rowan („She told Rowan straight out that she likes him, 'the other kind', because he gets in and …“)
 
-**Figuren (Anzahl Redezeilen):** sunny (31)
+**Figuren (Anzahl Redezeilen):** sunny (32)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `sunny_stand_asked` → Logik in 42c-sunny-route.js

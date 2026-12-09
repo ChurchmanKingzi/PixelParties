@@ -136,11 +136,12 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:2516` (8 Zeilen):
+`93-talk-g3.js:2516` (9 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … For the record: … + e.when + … + e.where +
 - [immer] \"Judge Circle tonight, seven o'clock, Seminar Room 2B. Bring a ruling you got wrong. Everybody has one by Monday. That is not a criticism. It is a statistic.\"
 - [immer] \"My roommate is at the pool. She is always at the pool. I have stopped stating it as a location and begun stating it as a condition.\"
+- [immer] ), (s) => !!(STORY.romance && STORY.romance.route(s) === … ) && ((s.vars || {}).sunny_step || 0) >= 1), t: … My roommate now reports your whereabouts to me at …
 - [immer] \"The library from two until six. The third step on the library side is still loose. I have reported it twice. Once is a complaint, twice is a record.\"
 - [immer] \"The fountain at this hour is the quietest place on the island. I go there to read the day's rulings back to myself. All of them held. That is a good day.\"
 - [immer] \"Card text beats rule text. Cannot beats can. If you remember only two things from this island, remember those. The third is to read to the end of the sentenc…

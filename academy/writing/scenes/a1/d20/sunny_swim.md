@@ -32,7 +32,7 @@ Salzig, albern, körperlich-sportlich und warm; leiser Moment nach dem Kuss.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~354 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sunny_swim` — 42c-sunny-route.js:195 · ~354 Wörter
+- `sunny_swim` — 42c-sunny-route.js:214 · ~354 Wörter
 
 **Auslöser:**
 - Ereignis `pp_sunny_swim` → `sunny_swim` 20:45–22:30
