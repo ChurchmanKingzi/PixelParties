@@ -816,7 +816,7 @@ scene("or_s_arena", { steps: [
     { text: "Glance at Tobias.", steps: [N("[[tobias|The black-haired boy with the broken nose]] hasn't moved, but he has somehow become slightly bigger."),
       T("tobias", `Level: "Top tier's where you can see who's bent."`), N("[[gideon|The boy in white gloves]] decides the tour is moving on, and moves with it."), AFF("tobias", 1, "Let him say it")] } ] },
   T("branden", `"Is Lilia Mann in there? Does she practice today? Does she come?" [[branden|The flame-haired kid]] has his face against the glass case.`),
-  T("tavita", `"Not this week, little man. She's off the island, playing a tournament."`), T("sebastian", `"Her chair is kept," says Sebastian, and takes his white collars away along the front of the arena.`), LEARN("lilia_x_abroad_orientation"),
+  T("tavita", `"Not for three weeks, little man. She's off the island. A tournament, then the league tour."`), T("sebastian", `"Her chair is kept," says Sebastian, and takes his white collars away along the front of the arena.`), LEARN("lilia_x_abroad_orientation"),
   GOING((c) => CROWD_GO(c, ["sebastian"].concat(TOWER), [62, 43], [62, 45])),
   // Ed auf dem Sims
   FX((c) => c.walk([{ id: "ed", to: [31, 40] }])),

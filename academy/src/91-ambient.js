@@ -773,7 +773,7 @@ scene("amb_willas", {
     LEARN("willas_like_5", "willas_1"),
     { jump: "out" },
     { label: "arena" },
-    { when: ODD, say: "willas", text: "\"Captain's not in. She hardly ever is. She knows what we'll do before we do it.\" He shrugs, too hard. \"Don't look at the chair. Everybody looks at the chair.\"" },
+    { when: ODD, say: "willas", text: "\"Captain's not in. Mainland, and even when she's back she hardly comes. She knows what we'll do before we do it.\" He shrugs, too hard. \"Don't look at the chair. Everybody looks at the chair.\"" },
     Object.assign(LEARN("lilia_x_skips_practice"), { when: ODD }),
     { when: EVEN, say: "willas", text: "\"I know what they say about me. Average player on a team of monsters. I can read. I'm standing right here.\" He bangs a card down. \"Again.\"" },
     Object.assign(LEARN("willas_4"), { when: EVEN }),

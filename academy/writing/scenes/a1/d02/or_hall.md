@@ -118,8 +118,8 @@ Eine lange, gut getaktete Ensembleszene. Die Redner sind trocken-komisch, jede m
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~5908 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_hall` — 50-orientation.js:572 · ~5908 Wörter
+**Code-Szenen** (1, zusammen ~5919 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `or_hall` — 50-orientation.js:572 · ~5919 Wörter
 
 **Auslöser:**
 - Ereignis `or_hall` → `or_hall`, Tag 2 08:30–10:54
@@ -220,7 +220,7 @@ Eine lange, gut getaktete Ensembleszene. Die Redner sind trocken-komisch, jede m
 - Rowan erfährt odalys_x_mrs_fuentes („Her surname is Fuentes: at Orientation the Chancellor introduced her as 'our Mrs. Fuentes…“)
 - Rowan erfährt sammy_x_imitates_fiona („He copies Fiona's walk, her pauses and her manner, and takes notes on them.“) — wenn s.vars.or_seat === k
 - Rowan erfährt dmitri_2 („He sleeps through most morning lectures with his eyes open.“) — wenn s.vars.or_seat === k
-- Rowan erfährt santangel_x_forgives („He tells first-years that the Ladder forgives everything except not playing.“), lilia_x_empty_chair („At Orientation the captain's chair stood empty beside Prof. Santángel with a folded card …“), lilia_x_abroad_orientation („In the first week of term she was abroad, playing a tournament; she missed Orientation an…“)
+- Rowan erfährt santangel_x_forgives („He tells first-years that the Ladder forgives everything except not playing.“), lilia_x_empty_chair („At Orientation the captain's chair stood empty beside Prof. Santángel with a folded card …“), lilia_x_abroad_orientation („She spent the first three weeks of term off the island, at a tournament abroad and then t…“)
 - lernt dom kennen (Dominic Achterberg)
 - Rowan erfährt dom_x_read_lilia_card („At Orientation he read the captain's three sentences off an index card, word for word and…“)
 - Pippa-Foto „the captain's empty chair at Orientation, a folded card on …“ — wenn s.vars.or_seat === k

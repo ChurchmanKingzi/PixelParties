@@ -802,7 +802,7 @@ scene("or_hall", {
     SAY("vicar", "\"The three majors.\""),
     N("Prof. Santángel again. Beside the pit, next to his chair, stands a second chair, empty, with a folded card on the seat: L. MANN."),
     SAY("santangel", "\"Competitive Play. The red jackets, and the largest of the three. Hours at a real table, in front of real people, and a life on the Ladder. It decides your events, your name and in the end your career.\""),
-    SAY("santangel", "\"The Ladder forgives everything except not playing.\" He lets that sit. \"The captain apologizes. She is abroad this week, playing a tournament, and sends the hall her regards.\""),
+    SAY("santangel", "\"The Ladder forgives everything except not playing.\" He lets that sit. \"The captain apologizes. She is abroad, playing a tournament and then the league's opening tour, and will be back in three weeks. She sends the hall her regards.\""),
     LEARN("santangel_x_forgives", "lilia_x_empty_chair", "lilia_x_abroad_orientation"),
     N("[[dom|A neat boy in an ironed red jacket]] stands up, takes an index card from his breast pocket and reads it off, word for word, with no inflection at all."),
     MET("dom", "Dominic Achterberg"),

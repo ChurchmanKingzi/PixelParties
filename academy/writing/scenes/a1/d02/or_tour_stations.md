@@ -109,11 +109,11 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (18, zusammen ~7040 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (18, zusammen ~7044 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `or_s_fountain` — 51-orientation-tours.js:508 · ~1246 Wörter
 - `or_s_arcade` — 51-orientation-tours.js:685 · ~505 Wörter
 - `or_s_library` — 51-orientation-tours.js:725 · ~488 Wörter
-- `or_s_arena` — 51-orientation-tours.js:761 · ~800 Wörter
+- `or_s_arena` — 51-orientation-tours.js:761 · ~804 Wörter
 - `or_bet_settle` — 51-orientation-tours.js:838 · ~56 Wörter
 - `or_s_domes` — 51-orientation-tours.js:846 · ~412 Wörter
 - `or_s_terraces` — 51-orientation-tours.js:878 · ~282 Wörter
@@ -230,7 +230,7 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 - Rowan erfährt viktor_x_skipped_hall („He skipped the morning of Orientation and joined the tour at the Great Arena, walking in …“) (`or_s_arena`)
 - Rowan erfährt viktor_x_saw_from_light („He had seen Umbra House from the lighthouse before the tour reached it.“) (`or_s_arena`)
 - Rowan erfährt sebastian_x_by_invitation („Showing the Tower's first-years round on Orientation Day, he said 'by invitation' so ofte…“) (`or_s_arena`)
-- Rowan erfährt lilia_x_abroad_orientation („In the first week of term she was abroad, playing a tournament; she missed Orientation an…“) (`or_s_arena`)
+- Rowan erfährt lilia_x_abroad_orientation („She spent the first three weeks of term off the island, at a tournament abroad and then t…“) (`or_s_arena`)
 - Rowan erfährt ed_x_arena_ledge („On the orientation tour he climbed onto the ledge under the Great Arena banners to see th…“) (`or_s_arena`)
 - $ort_bet = "paid" — über or_s_arena › wenn !!V(s, "ort_bet") && V(s, "ort_bet") !== "paid" › wenn nicht V(s, "ort_bet") === "none" (`or_bet_settle`)
 - $ort_bet = "paid" — über or_s_arena › wenn !!V(s, "ort_bet") && V(s, "ort_bet") !== "paid" › wenn V(s, "ort_bet") === "none" (`or_bet_settle`)
@@ -254,7 +254,7 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 - +or_quiz_won — wenn Q(s) === 3 (`or_s_end`)
 - Affection tavita +1 (All three right) — wenn Q(s) === 3 (`or_s_end`)
 - Rowan erfährt rowan_x_tour_quiz („He answered all three of Tavita's questions at the end of the orientation tour and won th…“) — wenn Q(s) === 3 (`or_s_end`)
-- Rowan erfährt rox_x_arena_practice („Battle Team practice is in the Great Arena on weekdays from three to six; the stands are …“), lilia_x_abroad_orientation („In the first week of term she was abroad, playing a tournament; she missed Orientation an…“) (`or_s_end`)
+- Rowan erfährt rox_x_arena_practice („Battle Team practice is in the Great Arena on weekdays from three to six; the stands are …“), lilia_x_abroad_orientation („She spent the first three weeks of term off the island, at a tournament abroad and then t…“) (`or_s_end`)
 
 **Figuren (Anzahl Redezeilen):** tavita (100), ed (11), viktor (10), tomi (7), inya (7), nathan (6), camille (6), maisie (5), rox (5), pilar (4), hedda (3), sebastian (3), dmitri (3), fiona (3), shirin (3), gideon (3), helical (3), leona (2), livvie (2), tobias (2), freya (2), zeynep (2), wren (2), sammy (2), baylee (2), cati (1), imara (1), branden (1), rana (1), trixie (1), bex (0)
 
